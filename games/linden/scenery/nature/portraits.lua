@@ -1,13 +1,8 @@
 local Species = require("games.linden.scenery.nature.species")
 local Trees = require("games.linden.scenery.nature.trees")
 local Portraits = {}
-local broadleaf = #Species.forms.broadleaf + 1
 
--- Every variant of both kinds has its own picture, the firs behind the broadleaf trees.
-function Portraits.layer(form, variant)
-    return variant + (form.kind == "fir" and broadleaf or 0)
-end
-
+-- One tree of unit height for each picture, in the order of Species.picture.
 function Portraits.all()
     local list = {}
     for _, kind in ipairs({"broadleaf", "fir"}) do

@@ -1,12 +1,15 @@
+local Riders = require("games.linden.vehicles.riders")
 local Scenes = require("tests.render_scenes")
 local Options = require("games.linden.settings.options")
 local Chassis = require("games.linden.vehicles.chassis")
 local Ground = require("games.linden.scenery.ground")
+local pilot = require("tests.road_pilot")
 local now, dt = clock.now, 1 / 60
 local sizes = {klein = {1280, 800}, gross = {2560, 1600}}
 local routes = {
     {name = "stadt", x = 192, z = 10.6, yaw = math.pi / 2, speed = 14, frames = 2220},
     {name = "forst", x = -2898.5, z = -2490, yaw = 0, speed = 18, frames = 1080},
+    {name = "jagd", road = "Talstraße", kind = 16, fastest = 60, speed = 0, frames = 1500},
 }
 local phases = {"frame", "cpu", "wait", "update", "render", "shadows", "finish", "tiles", "horizon",
                 "cells", "tile", "patch", "upload", "objects", "prepare", "draw", "load", "batch",
@@ -102,13 +105,24 @@ local function trace(file, route, pass, rows)
     file:flush()
 end
 
+-- Hold the speed of a quiet route. A chase follows its road as fast as the bends allow.
+local function driver(route)
+    if route.road then
+        local start, drive = pilot(route.road, route.fastest)
+        route.x, route.z, route.yaw = start.x, start.z, start.yaw
+        return drive
+    end
+    return function(car) return {forward = math.max(-1, math.min(1, route.speed - car.speed))} end
+end
+
 -- Start both passes in the same gear with a fresh suspension and no residual crosswind drift.
 local function start(client, game, route)
     local fleet = client.world.vehicles
-    local car = fleet:add(1, fleet.list[1].kind, route, route.yaw)
-    car.speed, car.driver = route.speed, 1
+    local car = fleet:add(1, route.kind or 1, route, route.yaw)
+    car.speed = route.speed
     local me = Scenes.start(client, game)
-    me.state.car, me.state.sitting, me.standing = 1, true, {x = car.x, z = car.z}
+    Riders.board(car, me, 1)
+    me.standing = {x = car.x, z = car.z}
     me.x, me.z = Chassis.point(car, Chassis.seatX, Chassis.seatZ)
     me.yaw, client.camera.car = car.yaw, nil
     client.world.environment = Scenes.climate(game, {sky = "sun", hour = 12})
@@ -121,12 +135,13 @@ end
 
 -- Drive with the game's collision and speed limits. The simulated server step and reset stay outside timing.
 local function measure(client, game, route, previous)
+    local drive = driver(route)
     local me, car = start(client, game, route)
-    local rows, gas, sky = {}, {forward = 1}, {sky = "sun"}
+    local rows, sky = {}, {sky = "sun"}
     local tiles, horizon = client.scene.tiles, client.scene.horizon
     for i = 1, route.frames do
         local time = i * dt
-        assert(client.world.vehicles:step(me, gas, dt) and car.speed > 0, "Drive blocked")
+        assert(client.world.vehicles:step(me, drive(car), dt) and car.speed > 0, "Drive blocked")
         if previous then assert(car.x == previous[i].x and car.z == previous[i].z, "Route changed") end
         client.world.environment = Scenes.climate(game, sky, 12 + time * 12 / 3600)
         row = {x = car.x, z = car.z}
@@ -150,10 +165,10 @@ local function measure(client, game, route, previous)
     return rows
 end
 
--- check3d stream [alle|stadt|forst] [1..4] [klein|gross]. RPC_STREAM_CSV optionally records each frame.
+-- check3d stream [alle|stadt|forst|jagd] [1..4] [klein|gross]. RPC_STREAM_CSV optionally records each frame.
 return function(client, game)
     local pick, level = arg[3] or "alle", tonumber(arg[4] or 2)
-    assert(pick == "alle" or pick == "stadt" or pick == "forst", "Unknown route")
+    assert(pick == "alle" or pick == "stadt" or pick == "forst" or pick == "jagd", "Unknown route")
     assert(level == 1 or level == 2 or level == 3 or level == 4, "Unknown quality")
     local size = assert(sizes[arg[5] or "klein"], "Unknown size")
     Scenes.resize(unpack(size))

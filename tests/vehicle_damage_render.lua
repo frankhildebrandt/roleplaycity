@@ -35,6 +35,12 @@ function mesh:box(x, y, z, w, h, d, color)
     self.count = self.count+12
 end
 
+-- The native geometry folds the panel. The place of an untouched one is what matters here.
+function mesh:crumple(x, y, z, w, h, d, dx, dy, dz)
+    assert(w > 0 and h > 0 and d > 0 and math.max(math.abs(x), math.abs(y), math.abs(z)) < 6)
+    assert(math.abs(dx) + math.abs(dy) + math.abs(dz) > 0)
+end
+
 function mesh:upload()
     assert(not self.ready and self.count > 0)
     self.ready, uploads = true, uploads+1

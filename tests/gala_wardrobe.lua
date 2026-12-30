@@ -1,23 +1,20 @@
 local Catalog = require("games.linden.editor.catalog")
 local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Preview = require("games.linden.editor.preview")
-local Sheet = require("games.linden.editor.sheet")
 
 -- This one-sided, fingerless Portier with classic gloves was saved before adding the gala cuts.
 local code = "d002070VVVVVVOOOOOJ0800000000-0000S00000000000000000000000000000Gc0000000000000000000000000000000000000000000r_qB"
 local previous = Look.decode(code)
-local owned, checksum = Ownership.initial(code), 0
-for i = 1, #owned do checksum = (checksum*131 + owned:byte(i)) % 2147483647 end
-assert(#owned == 2070 and checksum == 1837141320 and Ownership.valid(owned))
+local owned = Holdings.initial(code)
+assert(Holdings.valid(owned))
 assert(previous.armwear == 22 and previous.armEnd == 2 and Look.encode(previous) == code)
-assert(not Ownership.has(owned, "armEnd", 3))
 
-local function gallery(look, record)
+local function gallery(look)
     local rows = Catalog.rows(5, 26)
-    local picker = Picker.new(look, rows[1], rows.view, record)
+    local picker = Picker.new(look, rows[1], rows.view)
     for i, group in ipairs(picker.groups) do
         if group.name == "Abendmode" then
             picker:filter(i)
@@ -31,13 +28,12 @@ local function fitting(body, cut)
     local original = Look.decode(code)
     original.body, original.dress = body, body == 1 and 9 or 29
     local shop = assert(gallery(original))
-    assert(#shop.ids == 9 and not gallery(original, owned))
+    assert(#shop.ids == 9)
     shop:choose(cut - 22)
     local trial = shop.draft
     assert(trial.armwear == cut and trial.armEnd == 3 and trial.armSide == 2)
     assert(trial.dress == original.dress and trial.gloves == 3 and trial.armPrint == 117 and trial.armColor == 128)
-    assert(not Ownership.accept(owned, original, trial, false, false))
-    assert(Ownership.accept(owned, original, trial, false, true))
+    assert(not Holdings.accept(owned, original, trial))
     shop.history:step(shop, true)
     assert(Look.encode(shop.draft) == Look.encode(original))
     shop.history:step(shop, false)
@@ -45,19 +41,11 @@ local function fitting(body, cut)
     for hand = 1, 3 do
         Dressing.set(trial, "armEnd", hand)
         local saved = Look.decode(Look.encode(trial))
-        local items = Ownership.add(owned, saved)
-        local closet = assert(gallery(saved, items))
-        assert(#closet.ids == 1 and closet:chosen() == cut and closet.draft.armEnd == hand)
-        assert(Ownership.valid(items) and Ownership.has(items, "armEnd", 3))
-        local editor = {draft = Look.decode(Look.encode(original)), remember = {}, profile = {owned = items},
-                        preview = setmetatable({player = {}}, Preview)}
-        local sheet = Sheet.new(editor)
-        sheet:locate("armwear")
-        sheet:wear(cut)
-        assert(editor.draft.armwear == cut and editor.draft.armEnd == 3)
-        assert(Ownership.accept(items, original, editor.draft, false, false))
-        sheet:wear(hand, "armEnd")
-        assert(Look.encode(editor.draft) == Look.encode(saved))
+        local items = Holdings.add(owned, saved)
+        local closet = assert(gallery(saved))
+        assert(closet:chosen() == cut and closet.draft.armEnd == hand)
+        assert(Holdings.valid(items))
+        assert(Holdings.accept(items, original, saved))
     end
 end
 

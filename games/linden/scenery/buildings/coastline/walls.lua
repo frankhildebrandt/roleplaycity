@@ -1,6 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Downpipes = require("games.linden.scenery.buildings.downpipes")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Porch = require("games.linden.scenery.buildings.coastline.porch")
 local Store = require("games.linden.scenery.buildings.coastline.store")
@@ -40,8 +41,8 @@ local function row(face, p, y, height, count, door, front, boxes)
     local step = face.half*2/count
     local w = p.floors and math.min(step*0.54, 1.49) or math.min(step*0.475, 1.25)
     if k.detail >= 2 then
-        if door then face:row(0.43, 0.82, 1, step, w, p.paint) end
-        face:row(y, height, count, step, w, function(x, column)
+        if door then face:row(0.385, 0.72, 1, step, w + 2 * Materials.casing, p.paint) end
+        face:framed(y, height, count, step, w, function(x, column)
             if door and column == 0 then return p.paint end
             return Joinery.glass(k, x, y, z)
         end)
@@ -147,10 +148,10 @@ function Walls.draw(k, p)
             if p.form == "cape" or p.form == "gable" or p.form == "mansard" then
                 k:box(x, p.eave/2, z, 0.262, p.eave-0.845, 0.274, white)
             end
-            if not Frame.joined(k.b, s) then
-                k:box(x+s*0.149, p.eave/2, z+t*0.084, 0.082, p.eave-0.318, 0.084, k.iron)
-            end
         end
+    end
+    for _, pipe in ipairs(Downpipes.coastline(k.b, p.w, p.d)) do
+        k:box(pipe[1], p.eave/2, pipe[2], 0.082, p.eave-0.318, 0.084, k.iron)
     end
 end
 

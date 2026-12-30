@@ -1,7 +1,9 @@
 local Editor = require("games.linden.editor")
+local Commission = require("games.linden.closet.commission")
+local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
 local Roles = require("games.linden.editor.roles")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 
 -- Returning from a preview brings back even a custom, unsaved stack of clothes.
 local function fitting(body)
@@ -13,10 +15,10 @@ local function fitting(body)
     editor:prepare(original)
     Roles.move(editor, 1)
     assert(not editor.role and Look.encode(editor.draft) == original)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5)
     assert(#Roles == 58 and #Roles.groups == 5)
-    local owned = Ownership.initial(original)
+    local owned = Holdings.initial(original)
     local seen = {}
     for i, role in ipairs(Roles) do
         Roles.move(editor, 1)
@@ -25,11 +27,14 @@ local function fitting(body)
         assert(editor.role == i and editor.preview.zoom == 0 and not seen[code])
         seen[code] = true
         assert(Look.valid(code) and Look.encode(Look.decode(code)) == code)
-        assert(Ownership.accept(owned, start, draft, false, true))
-        assert(not Ownership.accept(owned, start, draft, false, false))
-        local acquired = Ownership.add(owned, draft)
-        assert(Ownership.valid(acquired) and Ownership.accept(acquired, start, draft, false, false))
-        for key, value in pairs(role[2]) do assert(Ownership.slot(key) and draft[key] == value, key) end
+        assert(not Holdings.accept(owned, start, draft))
+        local acquired = Holdings.add(owned, draft)
+        assert(Holdings.valid(acquired) and Holdings.accept(acquired, start, draft))
+        for key, value in pairs(role[2]) do
+            local kind = Kinds.byField[key]
+            assert(kind or Kinds.garment(key), key)
+            assert(draft[key] == ((not kind or Commission.sews(kind)) and value or start[key]), key)
+        end
         for _, key in ipairs({"bra", "briefs", "chest", "bust", "body"}) do assert(start[key] == draft[key], key) end
     end
     Roles.move(editor, 1)
@@ -60,7 +65,7 @@ local function gallery(body)
     editor:prepare(source)
     editor:gallery()
     assert(not editor.picker)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5)
     editor.preview.zoom = 0.75
     editor:gallery()

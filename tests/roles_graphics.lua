@@ -74,7 +74,7 @@ require("tests.revier_roles_graphics")(renderer, model)
 -- Render the selector at both ends of the supported width range.
 local editor = Editor.new({name = "Mika West", hidden = true}, fonts)
 editor:prepare(Look.encode(model(1, 2)))
-editor.mode = "shop"
+editor.mode = "tailor"
 editor:select(5)
 for _, width in ipairs({1280, 560}) do
     Studio.resize(width, width == 560 and 420 or 800)

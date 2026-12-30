@@ -21,6 +21,7 @@ vec3 position;
 #include "albedo.glsl"
 #include "daylight.glsl"
 #include "shadows.glsl"
+#include "backlight.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
 #include "brittle.glsl"
@@ -37,6 +38,7 @@ vec3 position;
 #include "looking_glass.glsl"
 #include "furnishings.glsl"
 #include "showroom.glsl"
+#include "sashes.glsl"
 #include "rooms.glsl"
 #include "glass.glsl"
 #include "water.glsl"
@@ -44,6 +46,7 @@ vec3 position;
 #include "swash.glsl"
 #include "wind.glsl"
 #include "weather.glsl"
+#include "pouring.glsl"
 #include "mirage.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"
@@ -51,11 +54,17 @@ vec3 position;
 #include "lamps.glsl"
 #include "objects.glsl"
 #include "window_light.glsl"
+#if defined(RPC_GPU) && !defined(RPC_PICTURES)
+#include "stamp_map.glsl"
+#include "trodden.glsl"
+#endif
+#include "ripples.glsl"
 #include "cards.glsl"
 #include "portrait.glsl"
 
 const int BLADE = 0x30;   // grass of the lawn, which only shaders/grass.vs draws
 
+#include "mirror_tags.glsl"
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
@@ -74,7 +83,7 @@ int tag() {
 }
 
 bool tagged(int value) {
-    return tag() == value;
+    return !drawnElsewhere(value) && tag() == value;
 }
 
 // The film dims only the share of light that came from the surroundings. Display values keep their cover.
@@ -99,19 +108,29 @@ float contactShade(float dist) {
     return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
 }
 
-// Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall.
-vec3 windowLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    LampRay ray = windowRay();
+// Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall. In
+// a room the scattered share is larger.
+vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     if (ray.energy == vec3(0.0)) return ray.energy;
-    vec3 light = base * (0.05 + 0.95 * max(dot(n, ray.direction), 0.0));
+    vec3 light = base * (scattered + (1.0 - scattered) * max(dot(n, ray.direction), 0.0));
     if (film > 0.0 || sheen != vec3(0.0)) light += glint(n, v, ray.direction, sheen, film, gloss) * 0.09;
     return ray.energy * light;
+}
+
+// Two headlights in one cone mirror in a wet road from their own places.
+vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, gloss);
+    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, gloss) +
+                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, gloss));
 }
 
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     bool shiny = film > 0.0 || sheen != vec3(0.0);
     uvec4 nearby = lampsNearby();
-    vec3 sum = windowLight(base, n, v, sheen, film, gloss);
+    LampRay daylight = daylightRay();
+    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, gloss)
+                 + windowLight(daylight, 0.45, base, n, v, sheen, film, gloss);
+    vec3 sum = vec3(0.0);
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
         if (a == 255) break;
@@ -121,10 +140,10 @@ vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
         vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
         sum += base * (first.energy * diffuse.x + second.energy * diffuse.y);
         if (!shiny) continue;
-        sum += first.energy * glint(n, v, first.direction, sheen, film, gloss) * 0.09;
-        sum += second.energy * glint(n, v, second.direction, sheen, film, gloss) * 0.09;
+        sum += lampGlint(first, n, v, sheen, film, gloss) * 0.09;
+        sum += lampGlint(second, n, v, sheen, film, gloss) * 0.09;
     }
-    return sum;
+    return sum * lampsBeside(daylight) + windows;
 }
 
 // Keep the distant glow independent of the number of visible rooms.
@@ -140,9 +159,11 @@ vec3 roomLight() {
 #include "panes.glsl"
 #ifdef RPC_PANE
 #include "pane_rain.glsl"
+#include "joints.glsl"
 #endif
 #include "immersion.glsl"
 #include "fountain.glsl"
+#include "runoff.glsl"
 #include "flakes.glsl"
 
 void main() {
@@ -167,7 +188,7 @@ void main() {
         return;
     }
     if (surface == 13) {
-        finalColor = secondary.y <= -100.0 ? flakeColor() : secondary.y < 0.0 ? fountainColor()
+        finalColor = secondary.y <= -100.0 ? flakeColor() : secondary.y <= -50.0 ? runoffColor() : secondary.y < 0.0 ? fountainColor()
                    : secondary.y < 2.0 ? rainColor() : sprayColor();
         return;
     }
@@ -180,6 +201,12 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
 #ifdef RPC_PANE
+    if (isJoint(secondary)) {
+        vec4 joint = jointShade(uv.x, secondary.x, tint.r, vec2(dFdx(uv.x), dFdy(uv.x)));
+        joint.a *= (1.0 - luma(hazeAt(dist))) * (1.0 - snow * surroundings(vec3(0.0, 1.0, 0.0)).x);
+        finalColor = joint;
+        return;
+    }
     finalColor = rainyPane(normalize(normal), v, dist);
     return;
 #elif !defined(RPC_GPU)
@@ -209,13 +236,14 @@ void main() {
     bool pavingStone = tagged(0x17) || tagged(0x1e);
     bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
+    float thick = leaf ? 0.0 : -1.0;
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
 #ifdef RPC_GRASS
     else if (tagged(BLADE)) blade(dist, base, finish);
 #endif
-    else if (tagged(CARD)) portrait(normal, uv, v, base, finish);
+    else if (tagged(CARD)) thick = portrait(normal, uv, secondary.x, v, base, finish);
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
@@ -242,6 +270,9 @@ void main() {
         bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
         wear(dist, traffic, edge, sealed, base, finish);
     }
+#if defined(RPC_GPU) && !defined(RPC_PICTURES)
+    if (tagged(0x10) || tagged(BLADE)) base *= trackShade(position.xz, base);
+#endif
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     base = linear(max(base, 0.0));
 
@@ -250,8 +281,10 @@ void main() {
     if (buried > 0.0) snowed(buried, free, facet, base, finish);
     metal *= 1.0 - buried;
     n = finish.normal;
+    sheltered = around.y * (1.0 - around.x);
     float open = around.x, hollow = finish.open * gorge(around, dist);
     float visible = sunlight(facet);
+    if (tagged(CARD)) visible *= ownShade(normal.z);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
     float moist = moisture(free) * (1.0 - buried);
@@ -268,9 +301,11 @@ void main() {
     bool mirroring = surface == 12 || tagged(0x3d);
     if (mirroring && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
-    if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
+    if (leaf && thick >= 0.0) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0);
+    if (tagged(BLADE)) incidence += 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
     vec3 soft = polished + diffuse * ambientLight(n, open) * hollow;
     vec3 rgb = soft + diffuse * sunLight * visible * incidence;
+    if (thick >= 0.0 && !tagged(BLADE)) rgb += diffuse * sunLight * backlight(v, thick);
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
@@ -280,22 +315,39 @@ void main() {
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72)
         rgb = mix(rgb, withEcho(skyMirror(reflect(-v, facet), 0.0), reflect(-v, facet), 0.02), paving * mirage(dot(facet, v)));
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
-    bool furnished = tagged(0x19) || tagged(0x1a);
+    bool framed = tagged(0x0a) || tagged(0x0b), furnished = framed || tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
-    if (amount < 1.0) {
+    if (amount < 1.0 || framed) {
         vec3 lamps = lampLight(diffuse, n, v, sheen, film, gloss);
         rgb += lamps;
         soft += 0.7 * lamps;
     }
     vec3 dark = rgb;
     if (tagged(0x15) || tagged(0x16) || furnished) {
-        bool lit = tagged(0x16) || tagged(0x1a);
-        float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
-        if (amount > 0.0) rgb = mix(rgb, room(n, v, panePixel, lit, night, open, visible), amount);
-        rgb = paneColor(rgb, n, v, open, visible);
-        if (lit && amount < 1.0) rgb += roomLight() * night * (1.0 - amount);
+        bool lit = tagged(0x16) || tagged(0x1a) || tagged(0x0b);
+        float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y), glass = 1.0;
+        vec3 wood = rgb * linear(joinery) / base, glowing = lit ? roomLight() * night * (1.0 - amount) : vec3(0.0);
+        vec2 askew = vec2(0.0);
+        if (furnished) {
+            Pane pane = paneHere(panePixel);
+            if (framed) {
+                pane = glazing(pane);
+                glass = glassShare(pane);
+            }
+            Room room = roomBehind(pane, n, v);
+            vec3 light = roomDaylight(n, open, visible), bulb = roomBulb(room, lit, night);
+            vec3 inside = amount > 0.0 ? mix(rgb, interior(room, pane, light, bulb), amount) : rgb;
+            rgb = dressed(room, pane, inside + 1.6 * glowing, light + 0.52 * amount * bulb + glowing);
+            glowing = vec3(0.0);
+            askew = 0.05 * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
+        }
+        rgb = paneColor(rgb, n, askew, v, open, visible) + glowing;
+        rgb = mix(wood, rgb, glass);
+        soft = mix(soft * linear(joinery) / base, soft, glass);
+        diffuse = mix(linear(joinery), diffuse * (1.0 - amount), glass);
     }
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
+    if (tagged(0x02)) rgb = linear(tint.rgb) * 9.0;
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
     if (tagged(0x3f)) rgb += linear(tint.rgb) * (0.12 * skySun.w);
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, POOL, 0.55 * waves());
@@ -314,6 +366,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
+    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

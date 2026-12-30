@@ -6,6 +6,7 @@ local rect, circle, line = overlay.rect, overlay.circle, overlay.line
 local ink, tile, border = 0x11232a, 0x203940, 0x355158
 local paper, soft, mint, gold = 0xfff9ee, 0xb2c5c6, 0x8ce3c2, 0xffcf8f
 local label = UI.label
+local following = {emote = "Gehstil", walk = "Sitzen", seat = "Gesten"}
 
 local function frame(fonts, l)
     local p, close = l.panel, l.close
@@ -15,7 +16,8 @@ local function frame(fonts, l)
     rect(p.x - 1, p.y - 1, p.w + 2, p.h + 2, radius + 1, 0x54628584)
     rect(p.x, p.y, p.w, p.h, radius, 0xf811232a)
     label(fonts.serif, "Gesten", left, l.title, l.titleSize, paper, p.w / 2)
-    label(fonts.serif, "Gehen und Warten", left, l.subtitle, l.titleSize - 3, paper, p.w / 2)
+    label(fonts.serif, "Gehen und Warten", left, l.headings.walk, l.titleSize - 3, paper, p.w / 2)
+    label(fonts.serif, "Sitzen", left, l.headings.seat, l.titleSize - 3, paper, p.w / 2)
     local hot = UI.hit(close, input.position())
     rect(close.x, close.y, close.w, close.h, l.radius - 1, hot and border or tile)
     label(fonts.bold, "Esc", close.cx - 9, close.cy, l.hint, hot and paper or soft, 32, "center")
@@ -33,18 +35,19 @@ local function gesture(font, l, r, id, focused)
     label(font, Catalog.emote[id], r.cx, r.cy + l.icon * 0.49, l.text, color, r.w - 8, "center")
 end
 
-local function gait(font, l, r, id, focused, current)
+-- Show a lasting choice and mark the current one.
+local function style(font, l, r, kind, id, focused, current)
     local bg = focused and mint or current and 0x2a4d4e or tile
     local color = focused and ink or current and mint or paper
     rect(r.x, r.y, r.w, r.h, l.radius, bg)
-    local x = r.x + l.gap + l.figure * 0.58
+    local x = r.x + l.gap + l.figure * 0.48
     overlay.push(x, r.cy, l.figure / 32)
-    Figures[id](focused and ink or mint, focused and 0x458876 or 0x56898a)
+    Figures[kind][id](focused and ink or mint, focused and 0x458876 or 0x56898a)
     overlay.pop()
-    x = x + l.figure * 0.65
-    label(font, Catalog.walk[id], x, r.cy, l.text, color, r.x + r.w - x - l.gap - 17)
+    x = x + l.figure * 0.60
+    label(font, Catalog[kind][id], x, r.cy, l.text, color, r.x + r.w - x - l.gap - (current and 17 or 0))
     if current then
-        x = r.x + r.w - l.gap - 9
+        x = r.x + r.w - 13
         circle(x, r.cy, 7.5, focused and ink or mint)
         line(x - 4, r.cy, x - 1, r.cy + 3, 1.8, bg)
         line(x - 1.7, r.cy + 3, x + 4, r.cy - 3, 1.8, bg)
@@ -65,15 +68,15 @@ return function(menu, l)
     local fonts = menu.fonts
     frame(fonts, l)
     for i, area in ipairs(l.items) do
-        if i <= #Catalog.emote then
-            gesture(fonts.bold, l, area, i, menu.index == i)
+        local kind, id = Catalog.find(i)
+        if kind == "emote" then
+            gesture(fonts.bold, l, area, id, menu.index == i)
         else
-            local id = i - #Catalog.emote
-            gait(fonts.bold, l, area, id, menu.index == i, menu.walk == id)
+            style(fonts.bold, l, area, kind, id, menu.index == i, menu[kind] == id)
         end
     end
-    local walk = menu.index > #Catalog.emote
-    hint(fonts, l, l.items[1], "Tab", walk and "Gesten" or "Gehstil")
+    local kind = Catalog.find(menu.index)
+    hint(fonts, l, l.items[1], "Tab", following[kind])
     hint(fonts, l, l.items[2], "Pfeile", "Auswählen")
-    hint(fonts, l, l.items[3], "Enter", walk and "Übernehmen" or "Ausführen")
+    hint(fonts, l, l.items[3], "Enter", kind == "emote" and "Ausführen" or "Übernehmen")
 end

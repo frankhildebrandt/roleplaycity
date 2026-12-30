@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local dark = Materials.glass + 0x31464b
 local Rural = {lookout = require("games.linden.scenery.buildings.lookout")}
 
 function Rural.barn(k, b)
@@ -12,10 +13,10 @@ function Rural.barn(k, b)
     local height, gate = y * 0.82, w * 0.28
     k:panel(0, height / 2, d / 2 + 0.095, gate, height, Materials.planks + 0x75392e)
     for s = -1, 1, 2 do
-        k:window(s * w * 0.33, y * 0.56, d / 2, 2.16, 1.45, k.iron)
+        k:window(s * w * 0.33, y * 0.56, d / 2, 2.16, 1.45, dark)
         if k.detail < 2 then
-            k:window(s * w * 0.33, y * 0.56, -d / 2, 2.16, 1.45, k.iron)
-            k:window(s * w * 0.12, y * 0.56, -d / 2, 2.16, 1.45, k.iron)
+            k:window(s * w * 0.33, y * 0.56, -d / 2, 2.16, 1.45, dark)
+            k:window(s * w * 0.12, y * 0.56, -d / 2, 2.16, 1.45, dark)
             k:panel(s * (b.w / 2 - 0.02), y + 0.88, 0, 1.56, 1.1, k.iron, true)
             k:box(s * w * 0.487, y / 2, d / 2, 0.25, y, 0.28, k.frame)
         end

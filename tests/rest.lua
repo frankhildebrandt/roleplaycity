@@ -185,7 +185,7 @@ room.occupants = nil
 approach(ward, 1, 0)
 assert(Rest.use(room, player, {player}))
 room.vehicles = require("games.linden.vehicles").new(room)
-room.vehicles.list = {{x = ward.x + 1.8, z = ward.z, yaw = 0}}
+room.vehicles.list = {{x = ward.x + 1.8, y = 0, z = ward.z, yaw = 0}}
 assert(room.vehicles:blocked(player.standing.x, player.standing.z, Game.radius))
 assert(Rest.use(room, player, {player}) and not room.vehicles:blocked(player.x, player.z, Game.radius))
 

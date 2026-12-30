@@ -4,6 +4,8 @@ local Lanes = require("games.linden.island.lanes")
 local Forecourts = require("games.linden.island.forecourts")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
+local Seating = require("games.linden.vehicles.seating")
+local lock = require("tests.steer")
 local Protocol = require("engine.protocol")
 
 -- Follow the right lane on the bend at Oststrand and both straight approaches.
@@ -29,7 +31,7 @@ end
 local function steer(car, x, z, sight)
     local bearing = math.atan2(car.x-x, car.z-z)
     local angle = math.atan(4 * car.spec.axle * math.sin(car.yaw-bearing) / sight)
-    return math.max(-1, math.min(1, angle / Chassis.lock(car.speed)))
+    return math.max(-1, math.min(1, angle / lock(car)))
 end
 
 -- Only place the vehicle at the start. Use ordinary control inputs, including the stop.
@@ -40,7 +42,8 @@ local function drive(world, site, kind, direction, id)
     car.x, car.z = aim(site, bay, direction*42, direction)
     car.y = world:height(car.x, car.z)
     car.yaw = site.yaw + (direction == 1 and 0 or math.pi)
-    driver.x, driver.z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
+    local entry = Seating.door(car, 1)
+    driver.x, driver.z = Chassis.point(car, entry.side*(car.spec.halfWidth+0.47), entry.z)
     assert(fleet:use(driver, {driver}), route)
     local sight, stopped = 5.5, false
     for tick = 1, 3000 do

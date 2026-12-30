@@ -23,7 +23,8 @@ local function draft(blocks)
     return {bounds = bounds, colliders = parts, blocks = parts}
 end
 
--- Model files are client-only. The server needs just the generated placement manifest.
+-- Model files are client-only. The server needs just the generated placement manifest. A draft that grows is
+-- drawn with its cell, see Objects:planted.
 function Prototype.load(id, config)
     assert(id:match("^[a-z][a-z0-9_]*$"), "Invalid object name " .. id)
     local path = "assets/objects/" .. id .. "/"
@@ -37,9 +38,11 @@ function Prototype.load(id, config)
         assert(config.draft, "Missing " .. id .. ". Import a GLB or define a draft")
         data = draft(config.draft)
     end
+    local drawn = not data.levels and config or {}
     return {
+        grow = drawn.grow, sketch = drawn.sketch,
         id = id, file = path .. "model.glb", levels = data.levels, blocks = data.blocks,
-        bounds = data.bounds, colliders = data.colliders, seats = config.seats, range = config.range, cloth = config.cloth,
+        bounds = drawn.bounds or data.bounds, colliders = data.colliders, seats = config.seats, range = config.range, cloth = config.cloth,
     }
 end
 

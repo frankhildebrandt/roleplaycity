@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Style = require("games.linden.client")
 local Scene = require("engine.client.scene")
 local Chassis = require("games.linden.vehicles.chassis")
+local Seating = require("games.linden.vehicles.seating")
 local Tuning = require("games.linden.vehicles.tuning")
 local world = require("engine.world").new(Game.layout)
 local fleet = require("games.linden.vehicles").new(world)
@@ -44,7 +45,8 @@ shot("east", 265,y+4,13, 265,y+1,1, 66)
 for i = 11, 24 do
     local car = fleet.list[i]
     local spec = car.spec
-    p.x, p.z = Chassis.point(car,-spec.halfWidth-0.47,spec.seatZ)
+    local entry = Seating.door(car,1)
+    p.x, p.z = Chassis.point(car,entry.side*(spec.halfWidth+0.47),entry.z)
     assert(fleet:use(p,actors) and p.state.car == i)
     car.fit.paint, car.fit.accent = 63+i, 33+i
     if not spec.cycle then

@@ -64,8 +64,12 @@ local function drawDraft(renderer, asset, item)
     local scale = item.scale
     if not asset.drafts[scale] then
         local g = Geometry.new()
-        for _, b in ipairs(item.shape.blocks) do
-            g:box(b.x * scale, b.y * scale, b.z * scale, b.w * scale, b.h * scale, b.d * scale, b.color)
+        if item.shape.sketch then
+            item.shape.sketch(g, scale)
+        else
+            for _, b in ipairs(item.shape.blocks) do
+                g:box(b.x * scale, b.y * scale, b.z * scale, b.w * scale, b.h * scale, b.d * scale, b.color)
+            end
         end
         g:upload()
         asset.drafts[scale] = g

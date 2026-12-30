@@ -12,6 +12,7 @@
 #include "objects.hpp"
 #include "marks.hpp"
 #include "puffs.hpp"
+#include "stamps.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
 #include "quarters.hpp"
@@ -35,7 +36,7 @@ inline FilmSettings readFilm(const sol::table& values) {
             on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
             on("skyline"), on("steam"), on("iris"), on("billows"),
             on("sunrays"), on("relief"), on("tracks"), on("chipped"), on("penumbra"), on("windows"),
-            on("raindrops"), on("highlights"), on("fineBloom"), on("fineShafts")};
+            on("daylight"), on("raindrops"), on("folds"), on("highlights"), on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -71,14 +72,18 @@ inline Cloth readCloth(const sol::table& values) {
     return cloth;
 }
 
-// Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
-template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
+// Visit the rows of a flat list. The callback gets a function that reads one number of its row.
+template <std::size_t stride, class Visit> void eachRow(const sol::table& values, Visit visit) {
     const auto count = values.size();
     if (count % stride) throw std::invalid_argument("Incomplete list for the renderer");
+    for (std::size_t i = 1; i <= count; i += stride) visit([&](std::size_t k) { return values.raw_get<float>(i + k); }, i);
+}
+
+// Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
+template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
     std::vector<Row> rows;
-    rows.reserve(count / stride);
-    for (std::size_t i = 1; i <= count; i += stride)
-        rows.push_back(make([&](std::size_t k) { return values.raw_get<float>(i + k); }, values.raw_get<uint32_t>(i + 3)));
+    rows.reserve(values.size() / stride);
+    eachRow<stride>(values, [&](const auto& at, std::size_t i) { rows.push_back(make(at, values.raw_get<uint32_t>(i + 3))); });
     return rows;
 }
 
@@ -99,7 +104,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                     "tile", &TerrainBatch::tile, "fade", &TerrainBatch::fade,
                                     "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
-                                "add", &SkinBatch::add, "drape", &SkinBatch::drape, "fasten", &SkinBatch::fasten,
+                                "add", &SkinBatch::add, "zone", &SkinBatch::zone, "drape", &SkinBatch::drape, "fasten", &SkinBatch::fasten,
+                                "fold", &SkinBatch::fold,
                                 "show", &SkinBatch::show, "draw", &SkinBatch::draw<Renderer>);
     auto create = [](int size, sol::function source, LoadingFrame draw) {
         const auto shader = [&](const char* name) { return source(name).get<std::string>(); };
@@ -140,7 +146,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
     });
     // The direction, the range and half the width at a distance of one. The table may add a line above which the light
-    // ends, half the distance between two headlights and the way to the first wall.
+    // ends, half the distance between two headlights, the way to the first wall and whether it is a faint one.
     renderer.set_function("spotLight", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
                                           float range, float slope, uint32_t rgb, float power,
                                           sol::optional<sol::table> shape) {
@@ -149,6 +155,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
             cone.lift = shape->get_or("lift", cone.lift);
             cone.twin = shape->get_or("twin", cone.twin);
             cone.stop = shape->get_or("stop", cone.stop);
+            cone.faint = shape->get_or("faint", cone.faint);
         }
         renderer.spotLight({x, y, z}, range, cone, rgb, power);
     });
@@ -183,6 +190,14 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.puff({{number("x"), number("y"), number("z")}, 0, {number("dx"), number("dy"), number("dz")},
                        number("life"), light("color"), number("cover"), light("glow") * number("shine"), number("grit"),
                        number("size"), number("growth"), number("rise"), number("puddle")});
+    });
+    // Seven numbers per stamp on the plants: both ends of its way, radius, strength and life, see stamps.hpp.
+    renderer.set_function("tread", [](Renderer& renderer, const sol::table& numbers) {
+        eachRow<7>(numbers, [&](const auto& at, std::size_t) { renderer.tread({{at(0), at(1)}, {at(2), at(3)}, at(4), at(5), at(6), 0}); });
+    });
+    // And per ring on the water: place, first radius, slope, length of the wave, foam and life.
+    renderer.set_function("ripple", [](Renderer& renderer, const sol::table& numbers) {
+        eachRow<7>(numbers, [&](const auto& at, std::size_t) { renderer.ripple({{at(0), at(1)}, at(2), at(3), at(4), at(5), at(6), 0}); });
     });
     renderer.set_function("showLawn", &Renderer::showLawn);
     // Four numbers per vertex of the tile: height, cover, colour and length of the blades.
@@ -246,6 +261,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     });
     renderer.set_function("endReflection", &Renderer::endReflection);
     renderer.set_function("particles", &Renderer::particles);
+    renderer.set_function("runoff", &Renderer::runoff);
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("weathered", &Renderer::weathered);
     renderer.set_function("attach", &Renderer::attach);

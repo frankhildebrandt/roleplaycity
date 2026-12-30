@@ -1,6 +1,7 @@
 local Costumes = require("games.linden.character.costumes")
 local Dressing = require("games.linden.editor.dressing")
-local Ownership = require("games.linden.character.ownership")
+local Commission = require("games.linden.closet.commission")
+local Kinds = require("games.linden.closet.kinds")
 local Style = require("games.linden.editor.style")
 
 -- The places on the figure from head to toe. Each one opens the listed style sections.
@@ -18,7 +19,7 @@ local Slots = {
     {name = "Brille", icon = "glasses", 24, 31},
     {name = "Maske", icon = "mask", 32},
     {name = "Einteiler", icon = "dress", 11, 16, 15},
-    {name = "Gürtel", icon = "belt", 25},
+    {name = "Gürtel & Harness", icon = "belt", 25, 35},
     {name = "Unterteil", icon = "trousers", 10, 22, 2},
     {name = "Überziehshorts", icon = "shorts", 20},
     {name = "Wäsche unten", icon = "briefs", 13, 28, 18},
@@ -49,17 +50,30 @@ function Slots.entry(field)
     return entries[field]
 end
 
+-- Tell a whole piece from its dye, its pattern or a choice of the tailor.
+function Slots.garment(field)
+    return entries[field] ~= nil and entries[field].garment
+end
+
 -- A costume can bring its own animal head, so the head slot looks beyond the saved field.
 function Slots.empty(look, field)
     if field == "mascotHead" then return not Costumes.head(look) end
-    return Dressing.value(look, field) == Ownership.empty(field)
+    return Dressing.value(look, field) == Kinds.empty(field)
 end
 
 -- Colours and patterns belong to a cut. Rings and other single pieces stand on their own.
-function Slots.rows(look, section)
+function Slots.visible(look, section)
     local rows = Style[section]
-    if not rows.pieces and Slots.empty(look, rows[1][1]) then return 1 end
-    return Dressing.available(look, rows[#rows][1]) and #rows or #rows - 1
+    local shown = {title = rows.title, view = rows.view, pieces = rows.pieces, reset = rows.reset, rows[1]}
+    if not rows.pieces and Slots.empty(look, rows[1][1]) then return shown end
+    for i = 2, #rows do
+        if Dressing.available(look, rows[i][1]) then shown[#shown+1] = rows[i] end
+    end
+    return shown
+end
+
+function Slots.rows(look, section)
+    return #Slots.visible(look, section)
 end
 
 function Slots.worn(look, slot)
@@ -92,6 +106,11 @@ end
 
 function Slots.next(section, by)
     return Slots[(bySection[section].index - 1 + by) % #Slots + 1]
+end
+
+-- Jewellery, glasses and masks come from shops only.
+function Slots.sewn(slot)
+    return Commission.sews(Kinds.byField[Dressing.slot(Style[slot[1]][1][1], 2)])
 end
 
 return Slots

@@ -1,0 +1,35 @@
+local function letter(name)
+    return string.byte(name)
+end
+
+-- Which key each button stands for, so everything the keyboard can do has one place. The names are those of SDL, "a"
+-- is always the lowest of the four buttons on the right.
+local common = {
+    x = letter("E"), y = letter("C"), back = key.tab, start = letter("O"), leftshoulder = letter("V"), dpup = letter("P"),
+}
+
+local function with(base, buttons)
+    local layout = {}
+    for name, code in pairs(base) do layout[name] = code end
+    for name, code in pairs(buttons) do layout[name] = code end
+    return layout
+end
+
+local menu = {
+    a = key.enter, b = key.escape, x = key.space, y = key.tab, back = key.escape, start = key.escape,
+    leftshoulder = letter("Q"), rightshoulder = letter("E"),
+    dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
+}
+
+return {
+    foot = with(common, {
+        a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
+        leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = letter("I"), dpright = letter("N"),
+    }),
+    wheel = with(common, {
+        a = key.space, b = letter("F"), rightshoulder = key.shift, dpdown = letter("K"), dpleft = letter("T"),
+        dpright = letter("N"),
+    }),
+    menu = menu,
+    pointer = with(menu, {a = pad and pad.click or key.enter}),
+}

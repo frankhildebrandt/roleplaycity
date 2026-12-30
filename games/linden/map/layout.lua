@@ -1,11 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
-local Places = require("games.linden.places")
-local Layout = {groups = Atlas.groups}
+local Layout = {}
 Layout.__index = Layout
-
-function Layout.bounds(group)
-    return Layout.groups[group] == Atlas.klint.stops and Atlas.klint.bounds or Atlas.bounds
-end
 
 local function clamp(value, lo, hi) return math.max(lo, math.min(hi, value)) end
 local function box(x, y, w, h)
@@ -62,11 +57,10 @@ for i = -2, 2 do
         if math.max(math.abs(i), math.abs(j)) == 2 then offsets[#offsets + 1] = {i, j} end
     end
 end
-local function pins(layout, group, active, first, last)
+local function pins(layout, group, active)
     local radius = active and layout.radius or 4
     local gap = radius * 2 + 6
-    for index = first or 1, last or #Layout.groups[group] do
-        local item = Layout.groups[group][index]
+    for index, item in ipairs(layout.groups[group].targets) do
         local px, py = layout:point(item)
         for _, offset in ipairs(offsets) do
             local x, y = px + offset[1] * gap, py + offset[2] * gap
@@ -103,34 +97,41 @@ function Layout:move(map, zoom, x, y, dx, dy)
     map.cz = clamp(cz, bounds.top + depth * factor, bounds.bottom - depth * factor)
 end
 
--- Each location page has five numbered destinations. Map and list share that range.
-local function places(layout, map, top)
-    local height = layout.small and 26 or 36
-    local page = Places.page(map.index)
-    local first = Places.first(page)
-    layout.page = Places.sections[page] .. "  ·  " .. page .. "/" .. #Places.sections
-    layout.prev = box(layout.x, top, height + 4, height)
-    layout.next = box(layout.x + layout.size - height - 4, top, height + 4, height)
-    return top + height + 4, first, Places.size
+-- Divide a row between captions in proportion to their length.
+local function captions(items, first, last, x, y, width, height)
+    local total, boxes = 0, {}
+    for i = first, last do total = total + #items[i].name + 3 end
+    for i = first, last do
+        local share = width * (#items[i].name + 3) / total
+        boxes[#boxes + 1] = box(x, y, share, height)
+        x = x + share
+    end
+    return boxes
+end
+
+-- The two excursion categories have long names and share the second row.
+local function tabs(layout, y, height)
+    local count = #layout.groups
+    local list = captions(layout.groups, 1, count - 2, layout.x, y, layout.size, height)
+    for _, tab in ipairs(captions(layout.groups, count - 1, count, layout.x, y + height, layout.size, height)) do
+        list[#list + 1] = tab
+    end
+    return list
 end
 
 -- Scroll just far enough to keep the selection visible, including after a resize.
 local function rows(layout, map, top)
-    local first, count
-    if layout.targets == Atlas.places then top, first, count = places(layout, map, top) end
     local space, total = layout.footer - top - 5, #layout.targets
-    if not first then
-        count = clamp(math.floor(space / (layout.small and 24 or 30)), 1, total)
-        first = clamp(map.first or 1, map.index - count + 1, map.index)
-        first = clamp(first, 1, total - count + 1)
-    end
+    local count = clamp(math.floor(space / (layout.small and 24 or 30)), 1, total)
+    local first = clamp(map.first or 1, map.index - count + 1, map.index)
+    first = clamp(first, 1, total - count + 1)
     local height = math.min(layout.small and 33 or 52, space / count)
     for i = 1, count do
         local row = box(layout.x, top + (i - 1) * height, layout.size, height)
         row.index = first + i - 1
         layout.rows[i] = row
     end
-    if not layout.page and count < total then
+    if count < total then
         local step = space / total
         layout.scroll = box(layout.x + layout.size + 4, top + (first - 1) * step, 3, count * step)
     end
@@ -143,40 +144,31 @@ function Layout.new(map, player)
     local small, stage = h < 640 or side < 325, w - side
     local pad = small and 12 or 23
     local x, size = stage + pad, side - pad * 2
-    local top, tabH = small and 60 or 96, small and 27 or 40
-    local rowsY = top + tabH + (small and 4 or 10)
+    local top, tabH = small and 60 or 96, small and 25 or 36
+    local rowsY = top + 2 * tabH + (small and 4 or 10)
     local footer = h - (small and 96 or 152)
-    local targets = Layout.groups[map.group]
-    local bounds = Layout.bounds(map.group)
+    local groups, bounds = map.island.groups, map.island.bounds
     local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
     local buttonH, closeW = small and 32 or 46, small and 39 or 54
     local scale = map.zoom * math.min((stage - 2 * pad) / width, (h - 5 * pad) / depth)
     local cy = h / 2 - pad / 2
     local self = setmetatable({
-        bounds = bounds, klint = targets == Atlas.klint.stops,
+        bounds = bounds, klint = bounds == Atlas.klint.bounds,
         w = w, h = h, stage = stage, pad = pad, x = x, size = size, small = small,
-        radius = small and 8 or 10, targets = targets, rows = {}, pins = {}, labels = {}, footer = footer,
+        radius = small and 8 or 10, groups = groups, targets = groups[map.group].targets,
+        rows = {}, pins = {}, labels = {}, footer = footer,
         bottom = h - (small and 29 or 42),
         close = box(x + size - closeW, pad, closeW, tabH),
         go = box(x, h - pad - buttonH, size, buttonH),
-        tabs = {},
+        islands = captions(Atlas.islands, 1, #Atlas.islands, x, pad, size - closeW - 8, tabH),
         cy = cy, scale = scale, zoom = map.zoom, ox = stage / 2 - map.cx * scale, oy = cy - map.cz * scale,
     }, Layout)
-    local tabWidth = size / #Layout.groups
-    for i = 1, #Layout.groups do
-        self.tabs[i] = box(x + (i - 1) * tabWidth, top, tabWidth, tabH)
-    end
+    self.tabs = tabs(self, top, tabH)
     rows(self, map, rowsY)
     self.px, self.py = self:point(player)
-    if self.page then
-        pins(self, map.group, true, self.rows[1].index, self.rows[#self.rows].index)
-    else
-        pins(self, map.group, true)
-        for group, items in ipairs(Layout.groups) do
-            if group ~= map.group and items ~= Atlas.places and Layout.bounds(group) == bounds then
-                pins(self, group, false)
-            end
-        end
+    pins(self, map.group, true)
+    for group in ipairs(groups) do
+        if group ~= map.group then pins(self, group, false) end
     end
     return self
 end

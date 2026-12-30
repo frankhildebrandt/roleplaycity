@@ -2,7 +2,6 @@ local Dressing = require("games.linden.editor.dressing")
 local Groups = require("games.linden.editor.garment_groups")
 local Look = require("games.linden.character.look")
 local Occasions = require("games.linden.editor.occasions")
-local Ownership = require("games.linden.character.ownership")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 
@@ -23,7 +22,7 @@ local function index(row, groups)
     return byCut
 end
 
--- Filtering keeps the selected item, its undo history and the inventory restriction.
+-- Filtering keeps the selected item, its undo history.
 local function compare(row, view)
     local field, look = row[1], Look.neutral()
     local last = #row[4]
@@ -41,15 +40,6 @@ local function compare(row, view)
     picker:arrange("cuts")
     picker.history:step(picker, true)
     assert(picker:chosen() == last and Look.encode(look) == source)
-    local owned = Ownership.initial(source)
-    picker = Picker.new(look, row, view, owned)
-    for _, kind in ipairs(picker.arrangements) do
-        picker:arrange(kind.key)
-        assert(picker.ids[picker.index] == last)
-        for _, group in ipairs(picker.groups) do
-            for _, id in ipairs(group.ids) do assert(Ownership.has(owned, Dressing.slot(field, id))) end
-        end
-    end
     return cuts
 end
 

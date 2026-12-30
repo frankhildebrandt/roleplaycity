@@ -2,6 +2,7 @@ local Plants = require("games.linden.scenery.nature.plants")
 local Shrubs = require("games.linden.scenery.nature.shrubs")
 local Species = require("games.linden.scenery.nature.species")
 local Stone = require("games.linden.scenery.nature.stone")
+local thicket = require("games.linden.scenery.nature.thicket")
 local Ground = {boulder = Stone.boulder, hedge = Species.hedge}
 local sin, cos, abs = math.sin, math.cos, math.abs
 
@@ -39,7 +40,7 @@ local function patch(x, z)
     return 0.5 + 0.27 * sin(x/6.1 - z/4.7) + 0.23 * cos(z/3.5 + x/8.9)
 end
 
--- Keep pockets of scrub in both near levels. Every satellite has its own terrain root.
+-- Keep pockets of scrub in both near levels, the forest has its thickets. Every satellite has its own terrain root.
 local function scrub(g, cell, detail, height, random)
     local terrain = cell.nature.terrain
     for i = 1, 21 do
@@ -51,7 +52,7 @@ local function scrub(g, cell, detail, height, random)
             local z = cell.z + cz + j * sin(a) * 1.37
             if abs(x-cell.x) < 24 and abs(z-cell.z) < 24 and group < patch(x,z) + 0.13 then
                 local y, biome = terrain.sample(x, z)
-                if biome == "forest" or biome == "grass" or (biome == "rock" and y < 330 and group < 0.23)
+                if biome == "grass" or (biome == "rock" and y < 330 and group < 0.23)
                     or (biome == "sand" and y > (terrain.sea or -3) + 1 and group < 0.25) then
                     Shrubs.place(g, cell, x, z, biome, (seed + j*0.39) % 1, detail, height)
                 end
@@ -60,7 +61,7 @@ local function scrub(g, cell, detail, height, random)
     end
 end
 
-local density = {forest = 0.64, grass = 0.88, field = 0.83, sand = 0.58, rock = 0.37}
+local density = {forest = 0.16, grass = 0.88, field = 0.83, sand = 0.58, rock = 0.37}
 
 local function clump(g, cell, x, z, biome, seed, cover, height)
     local count = math.floor(cover * (biome == "forest" and 3 or 5))
@@ -97,7 +98,7 @@ local function meadow(g, cell, detail, height, random)
     end
 end
 
-function Ground.scatter(g, cell, detail, random)
+function Ground.scatter(g, cell, detail, random, undergrowth)
     local terrain = cell.nature.terrain
     local height = detail == 0 and terrain.sampler and terrain.sampler() or terrain.height
     hedge(g, cell, detail, height)
@@ -108,6 +109,7 @@ function Ground.scatter(g, cell, detail, random)
         end
     end
     scrub(g, cell, detail, height, random)
+    thicket(g, cell, detail, height, undergrowth)
     meadow(g, cell, detail, height, random)
 end
 

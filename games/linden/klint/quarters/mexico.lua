@@ -85,10 +85,12 @@ local function shade(k)
         k:tri(x,3.63,-0.04, x+0.52,3.17,1.46, x+0.52,3.63,-0.04,colour)
         k:tri(x,3.63,-0.04, x+0.52,3.17,1.46, x,3.17,1.46,colour)
         k:tri(x,3.63,-0.04, x+0.52,3.63,-0.04, x+0.52,3.17,1.46,colour)
-        k:box(x+0.26,3.085,1.46, 0.52,0.17,0.038,colour)
-        if k.detail == 0 then
-            k:tri(x,3,1.475, x+0.26,2.89,1.475, x+0.52,3,1.475,colour)
-        end
+        k:hem(3.17, function()
+            k:box(x+0.26,3.085,1.46, 0.52,0.17,0.038,colour)
+            if k.detail == 0 then
+                k:tri(x,3,1.475, x+0.26,2.89,1.475, x+0.52,3,1.475,colour)
+            end
+        end)
     end
     k:box(5.16,3.14,1.4, 5.72,0.06,0.069,iron)
     for _,x in ipairs({2.32,8}) do k:rod(x,2.46,0,x,3.14,1.4,0.035,iron) end

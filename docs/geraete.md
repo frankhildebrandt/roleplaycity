@@ -26,7 +26,7 @@ Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gesprä
 
 Beide Geräte zeigen dieselben Kontakte und Unterhaltungen. Der Balken am unteren Rand führt zum Startbildschirm. Die Zahl am Nachrichtensymbol zählt ungelesene Einträge. Pro Nachricht sind bis zu 180 Zeichen möglich, einschließlich Umlauten und ß. Es gelten die druckbaren Zeichen der eingebauten Schriften aus ASCII und Latin-1. Erst die Bestätigung des Servers leert den Entwurf.
 
-Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten der 35 Ankunftspunkte aus den Reitern **Orte**, **Bauflächen** und **Gebäude**. Nach der Ankunft führt **Tab** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
+Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten Ankunftspunkt auf der Insel der Markierung. Bist du auf der anderen Insel, nennt die Karte den Anleger der [Fähre](insel.md#weitere-inseln). Nach der Ankunft führt **Tab** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
 

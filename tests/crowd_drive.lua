@@ -1,13 +1,32 @@
 local Scenes = require("tests.render_scenes")
+local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
+local Zones = require("games.linden.closet.zones")
 local Roles = require("games.linden.editor.roles")
 local Templates = require("games.linden.editor.templates")
 local Options = require("games.linden.settings.options")
 local dt, frames, warmup = 1 / 60, 180, 15
 
+-- Dress everybody in a piece of their own: four cuts, eleven motifs and changing cloths.
+local function tailored(id, look)
+    local cut = ({{"coat", 49}, {"coat", 163}, {"top", 60}, {"top", 24}})[id % 4 + 1]
+    local motif, finish = 2 + id % 11, {trim = {color = id % 100 + 1, cloth = 18}}
+    for i, place in ipairs(Finish.places) do
+        local wanted = place[1] == "front" and 13 + id % 3 or motif
+        if Zones.takes(cut[1], cut[2], place[1], wanted) then
+            finish[place[1]] = {motif = wanted, color = (id * 7 + i) % 100 + 1, cloth = 1}
+        end
+    end
+    look.dress, look.costume, look.swim, look.jacket, look.coat, look.outfit, look.top = 1, 1, 1, 1, 1, 8, 20
+    look[cut[1]], look[Finish.field[cut[1]]] = cut[2], Finish.encode(finish)
+    if arg[5] == "plain" then look[Finish.field[cut[1]]] = nil end
+    return Look.encode(look)
+end
+
 -- Cycle through the full gallery twice before repeating an outfit on the same body.
 local function costume(id)
     local source = Templates.codes[(id - 2) % (#Templates.names - 1) + 2]
+    if arg[4] == "tailored" then return tailored(id, Look.decode(source)) end
     if arg[4] ~= "roles" then return source end
     local look = Look.decode(source)
     look.body = math.floor((id - 2) / #Roles) % 2 + 1

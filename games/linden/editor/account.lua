@@ -14,6 +14,8 @@ function Account.begin(editor, reset)
     local code = reset and Look.encode(Identity.generate(math.random)) or editor.desired or editor.profile.code
     editor:prepare(code)
     editor.mode = reset and "reset" or "start"
+    editor:hang()
+    editor:replace(editor.draft)
     editor.form = Register.new(editor)
 end
 
@@ -44,10 +46,8 @@ function Account.sync(editor, session, me)
         if profile.status == "ready" then
             if not me then editor.profile = nil return end
             editor:finish()
-            editor.remember = {}
             if not profile.created then Account.begin(editor, false) end
         elseif profile.status == "saved" or profile.status == "reset" then
-            if profile.status == "reset" then editor.remember = {} end
             editor:finish()
         elseif profile.status == "permission" then
             if not profile.reset and (editor.mode == "reset" or editor.form and editor.form.confirm) then

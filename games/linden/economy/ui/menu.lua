@@ -3,6 +3,7 @@ local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
 local Panel = require("games.linden.ui.panel")
 local Slots = require("games.linden.economy.slots")
+local Weapons = require("games.linden.combat.weapons")
 local icon = require("games.linden.economy.ui.icons")
 local Menu = {}
 local label = Panel.label
@@ -19,13 +20,18 @@ local function bind(ui, id, add)
     if free then add("Auf Taste " .. free .. " legen", function() ui:send("bind " .. free .. " " .. id) end) end
 end
 
+local function usage(good)
+    if Weapons[good.id] then return "In die Hand nehmen oder wegstecken" end
+    if good.kind == "Zigaretten" then return "1 Packung verbrauchen" end
+    local use = good.food and "Essen" or (good.drink or good.kind == "Alkohol") and "Trinken" or "Konsumieren"
+    return use .. " · 1 Stück"
+end
+
 local function actions(ui, r, add)
     local id, kind = r.id, r.kind
     if kind == "quick" then kind = ui.state.pocket[id] and "pocket" or "pack" end
     if kind ~= "locker" and r.count > 0 then
-        local good = Goods[id]
-        local use = good.food and "Essen" or (good.drink or good.kind == "Alkohol") and "Trinken" or "Konsumieren"
-        add(good.kind == "Zigaretten" and "1 Packung verbrauchen" or use .. " · 1 Stück", function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
+        add(usage(Goods[id]), function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
     end
     if r.kind ~= "quick" then
         for _, target in ipairs({"pocket", "pack", "locker"}) do

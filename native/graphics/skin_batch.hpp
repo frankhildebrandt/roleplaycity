@@ -1,6 +1,7 @@
 #pragma once
 
 #include "color.hpp"
+#include "fabric.hpp"
 #include "rig.hpp"
 
 #include <sol/sol.hpp>
@@ -26,26 +27,32 @@ class SkinBatch {
         int kind;
         std::uint32_t color;
         Vector4 detail;
-        bool transparent, nearOnly;
+        bool transparent, nearOnly, farOnly;
         bool visible = true;
-        Vector3 motion{};
+        Fabric fabric{};
+        SkinZones zones{};
     };
 
   public:
     // A mobile cuff returns zero, a flared shirt its half-width at hand height, a fixed mesh nil.
     std::optional<float> add(sol::object mesh, sol::object texture, int kind, std::uint32_t color,
-                             std::uint32_t accent, float variant, bool transparent, bool nearOnly) {
+                             std::uint32_t accent, float variant, bool transparent, bool nearOnly,
+                             sol::optional<bool> farOnly) {
         const auto* shape = mesh.as<sol::optional<SkinMesh*>>().value_or(nullptr);
         const auto* surface = texture.as<sol::optional<Surface*>>().value_or(nullptr);
         if (!shape || !surface) throw std::invalid_argument("Missing character mesh or texture");
         parts.push_back({std::move(mesh), std::move(texture), shape, surface, kind, color,
-                         skinDetail(accent, variant), transparent, nearOnly});
+                         skinDetail(accent, variant), transparent, nearOnly, farOnly.value_or(false)});
         return shape->drapeWidth();
+    }
+
+    void zone(std::size_t index, std::size_t zone, std::uint32_t dye, float cloth) {
+        parts.at(index - 1).zones.at(zone - 1) = skinDetail(dye, cloth);
     }
 
     // Keep motion independent of dye, print and the current position of a jacket's fastener.
     void drape(std::size_t index, float side, float trail, float twist) {
-        parts.at(index - 1).motion = {side, trail, twist};
+        parts.at(index - 1).fabric.motion = {side, trail, twist};
     }
 
     void fasten(std::size_t index, float amount, float top, float bottom) {
@@ -53,13 +60,17 @@ class SkinBatch {
         detail = {amount, top, bottom, detail.w};
     }
 
+    // The cloth of this part gathers at bent joints, in folds of this depth and width in metres.
+    void fold(std::size_t index, float depth, float width) { parts.at(index - 1).fabric.folds = {depth, width}; }
+
     // Keep indices stable when a hand prop temporarily replaces a padded glove.
     void show(std::size_t index, bool visible) { parts.at(index - 1).visible = visible; }
 
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
-            if (!part.visible || (part.nearOnly && !detailed)) continue;
-            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent, part.motion);
+            if (!part.visible || (detailed ? part.farOnly : part.nearOnly)) continue;
+            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent, part.fabric,
+                          part.zones);
         }
     }
 

@@ -10,6 +10,20 @@ local function fall(player, impact)
     return true
 end
 
+-- Anything faster than a jog throws a person aside, at most a few metres and never through a wall. Whoever sits or lies
+-- stays where they are.
+function Gravity.strike(world, player, vx, vz)
+    local state = player.state
+    if vx*vx + vz*vz < 9 or state.ragdoll or state.sitting or state.bed or state.climb or player.flight
+        or player.admin and player.admin.immortal then return false end
+    if state.carry and world.props then world.props:leave(player) end
+    local speed = math.sqrt(vx*vx + vz*vz)
+    local reach = math.min(0.35, 2.5 / speed)
+    Levels.view(world, state.floor):move(player, vx * reach, vz * reach, 0.32)
+    state.lift, player.vertical, state.device = nil, nil, nil
+    return fall(player, math.min(14, speed))
+end
+
 -- Let other players clear the space before standing up.
 local function stand(world, player)
     local layer = Levels.view(world, player.state.floor)

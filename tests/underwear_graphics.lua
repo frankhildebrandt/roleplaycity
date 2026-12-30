@@ -16,7 +16,7 @@ if window.renderSize() > 1700 then window.resize(780, 525) end
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 9, 14, 11, 12, 4, 2, 6, 16, 3, 10}
-assert(#Underwear.bras == 27 and #Underwear.briefs == 41)
+assert(#Underwear.bras >= 112 and #Underwear.briefs >= 132)
 
 local designs = {}
 for i = 11, 24 do
@@ -26,6 +26,11 @@ for i = 11, 24 do
 end
 local studioInk = Ink.encode(designs)
 local angles = {0, 0.62, -1.31, math.pi}
+
+-- The bow of a halter hangs free as its own part, as long as nothing is worn over it.
+local function bow(look)
+    return (look.bra == 11 or look.bra == 21) and look.top == 1 and look.vest == 1 and look.jacket == 1 and look.coat == 1
+end
 
 -- Check the actual GPU parts before drawing a complete, dressed figure.
 local function fitted(look)
@@ -39,6 +44,8 @@ local function fitted(look)
     if look.top > 1 then expected[1] = "top" end
     if look.vest > 1 then expected[#expected + 1] = "vest" end
     if look.bra > 1 and look.outfit == 8 then expected[#expected + 1] = "bra" end
+    local tied = expected[#expected] == "bra" and bow(look)
+    if tied then expected[#expected + 1] = "bra" end
     if look.briefs > 1 and look.trousers == 8 then expected[#expected + 1] = "briefs" end
     if look.jacket > 1 then expected[#expected + 1] = "jacket" end
     if look.coat > 1 then expected[#expected + 1] = "coat" end
@@ -49,9 +56,9 @@ local function fitted(look)
             local slot = assert(expected[count])
             assert(part.mesh and part.texture and not part.transparent)
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
-            assert(part.variant == look[slot .. "Print"])
+            assert((part.variant - 1) % 128 + 1 == look[slot .. "Print"])
             if slot == "briefs" or (count == 1 and slot ~= "coat" and slot ~= "jacket") then
-                local skin = parts[i + 1]
+                local skin = parts[tied and count == 1 and i + 2 or i + 1]
                 assert(skin.mesh and skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
             end
         end

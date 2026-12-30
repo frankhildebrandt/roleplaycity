@@ -1,6 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 local Templates = require("games.linden.editor.templates")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 
 -- Render through the real client without touching the network, local saves or audio devices.
 return function(client, game)
@@ -17,7 +17,7 @@ return function(client, game)
         window.resize(unpack(size))
         local suffix = "-" .. size[1]
         player.state.look = Templates.codes[5]
-        player.wardrobe = Ownership.initial(player.state.look)
+        player.closet = Holdings.initial(player.state.look)
         player.created, player.characterName, player.characterAge = false, nil, nil
         local function profile(status)
             session.profile = assert(game.characters.parse(game.characters.packet(player, status)))
@@ -73,7 +73,7 @@ return function(client, game)
             editor:visit(slot)
             draw("garderobe-" .. i .. suffix)
         end
-        editor.sheet:locate("socks")
+        editor.rack:visit(require("games.linden.editor.slots").of(29))
         draw("garderobe-socken" .. suffix)
         assert(editor.preview.notice and editor:layout().zoom.w > 0)
         editor.preview.zoom = 0

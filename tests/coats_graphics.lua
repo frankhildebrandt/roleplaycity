@@ -70,7 +70,9 @@ local function fitted(look)
         if part.kind == 15 then
             local cut = look.coat
             local finish = (cut == 116 or cut == 131 or cut == 138) and Fabrics.finish.satin or
-                           (cut == 125 or cut == 140) and Fabrics.finish.velvet or 0
+                           (cut == 125 or cut == 140) and Fabrics.finish.velvet or
+                           cut == 52 and Fabrics.finish.ribbedLeather or
+                           (cut == 24 or cut == 126 or cut == 127 or cut == 129) and Fabrics.finish.leather or 0
             assert(not cloth and not part.transparent and part.variant == Tailoring.cloth(look, "coat") + finish)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.coatColor])
             if Coats.closed[look.coat] then
@@ -180,7 +182,8 @@ for body = 1, 2 do
         assert(a.mesh == b.mesh and a.texture == b.texture and pants == same)
         look.trousers = look.trousers % 8 + 1
         local c, other = fitted(look)
-        assert(c.mesh == b.mesh and other ~= same)
+        -- An open jacket hangs over the trousers it was fitted to.
+        assert((c.mesh == b.mesh) == (Coats.closed[look.coat] == true) and other ~= same)
     end
     if not arg[3] then series(body, pages[1]) end
     if arg[3] ~= "ride" and arg[3] ~= "new" then series(body, pages[2]) end

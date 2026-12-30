@@ -47,6 +47,7 @@ class Renderer {
         surface = person.uniform("surface");
         detail = person.uniform("detail");
         fabricMotion = person.uniform("fabricMotion");
+        zones = person.uniform("zones[0]");
         const auto white = rlGetTextureIdDefault();
         rpc::bindTexture(rpc::objectNormalUnit, GL_TEXTURE_2D, white);
         rpc::bindTexture(rpc::objectFinishUnit, GL_TEXTURE_2D, white);
@@ -130,8 +131,11 @@ class Renderer {
     void steam(const std::vector<rpc::Plume>&) {}
     void mark(const rpc::Mark&) {}
     void puff(const rpc::Puff&) {}
+    void tread(const rpc::Tread&) {}
+    void ripple(const rpc::Ripple&) {}
     void portraits(const std::vector<const rpc::Geometry*>&) {}
     void showLawn(bool) {}
+    void runoff() {}
     void lawn(float, float, std::span<const Vector4>) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
     void sight(float meters) { frame.fogDistance = meters; }
@@ -287,21 +291,32 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 layer, bool translucent, Vector3 motion = {}) {
-        if (translucent && scenery == &depth) return;
+              Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& tailored = {}) {
+        const bool openwork = kind == 15 && translucent;
+        if (translucent && !openwork && scenery == &depth) return;
         setSurface(kind);
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);
-        if (kind == 15 || kind == 4) SetShaderValue(skin.shader, fabricMotion, &motion, SHADER_UNIFORM_VEC3);
+        if (kind == 15 || kind == 4) SetShaderValue(skin.shader, fabricMotion, &fabric.motion, SHADER_UNIFORM_VEC3);
+        if (kind == 15) SetShaderValueV(skin.shader, zones, tailored.data(), SHADER_UNIFORM_VEC4,
+                                         static_cast<int>(tailored.size()));
         auto& diffuse = skin.maps[MATERIAL_MAP_DIFFUSE];
         const auto previous = diffuse;
         diffuse.texture = texture.texture();
         if (const auto sheet = texture.patternMap()) rpc::bindTexture(rpc::fabricUnit, GL_TEXTURE_2D, sheet);
         diffuse.color = rpc::color(tint);
-        rlDisableBackfaceCulling();
-        if (translucent) rlDisableDepthMask();
-        DrawMesh(mesh.mesh(), skin, transform);
-        if (translucent) rlEnableDepthMask();
-        rlEnableBackfaceCulling();
+        if (openwork && scenery != &depth) {
+            rlEnableBackfaceCulling();
+            rlSetCullFace(RL_CULL_FACE_FRONT);
+            DrawMesh(mesh.mesh(), skin, transform);
+            rlSetCullFace(RL_CULL_FACE_BACK);
+            DrawMesh(mesh.mesh(), skin, transform);
+        } else {
+            rlDisableBackfaceCulling();
+            if (translucent && !openwork) rlDisableDepthMask();
+            DrawMesh(mesh.mesh(), skin, transform);
+            if (translucent && !openwork) rlEnableDepthMask();
+            rlEnableBackfaceCulling();
+        }
         diffuse = previous;
     }
 
@@ -381,7 +396,7 @@ class Renderer {
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
                std::optional<rpc::Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
+        lamps.add({position, radius, rpc::Lamps::color(rgb, cone) * intensity, mount, cone});
     }
 
     void cast(int layer) {
@@ -428,7 +443,7 @@ class Renderer {
     rpc::PostProcess post;
     rpc::Reflection reflection;
     Material skin;
-    int joints, blend, soak, surface, detail, fabricMotion, currentSurface = 0;
+    int joints, blend, soak, surface, detail, fabricMotion, zones, currentSurface = 0;
     bool markingOwner = false;
     int segments = 0;
     std::optional<int> cube;

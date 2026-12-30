@@ -6,6 +6,7 @@ local world = require("engine.world").new(Game.layout)
 local fleet = {world=world, list={}}
 local player = Game.spawn(1,"Nora")
 local terrain = world.terrain
+player.x,player.z = Plan.stops[1].x,Plan.stops[1].z
 
 for _, target in ipairs(Plan.stops) do
     assert(Game.action(world,player,{player},"travel:"..target.id),target.name)

@@ -39,10 +39,14 @@ Stages stages(Program program) {
         return {"world.vs", "transition.fs", MeshBuffer::input(false)};
     case Program::canopy:
         return {"world.vs", "canopy.fs", MeshBuffer::input(false)};
+    case Program::mirror:
+        return {"world.vs", "mirror.fs", MeshBuffer::input(false)};
     case Program::card:
         return {"world.vs", "card.fs", MeshBuffer::input(false)};
     case Program::grass:
         return {"grass.vs", "grass.fs", {}};
+    case Program::runoff:
+        return {"runoff.vs", "world.fs", {}};
     case Program::pane:
         return {"world.vs", "pane.fs", MeshBuffer::input(false)};
     case Program::depth:
@@ -64,7 +68,7 @@ Stages stages(Program program) {
 // Hair, glasses and lashes can blend even on parts that write depth.
 SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat target, bool translucent) {
     const bool glow = program == Program::glow;
-    const bool alpha = program == Program::person || program == Program::pane ||
+    const bool alpha = program == Program::person || program == Program::pane || program == Program::runoff ||
                        (program == Program::world && translucent);
     if (!glow && !alpha) return {};
 
@@ -114,9 +118,9 @@ SDL_GPUShader* Pipelines::shader(const char* name) {
     return handle.get();
 }
 
-SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, bool doubleSided,
+SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, SDL_GPUCullMode cull,
                                         bool translucent) {
-    auto& pipeline = pipelines[{program, target, doubleSided, translucent}];
+    auto& pipeline = pipelines[{program, target, cull, translucent}];
     if (pipeline) return pipeline.get();
 
     const bool color = target.color != SDL_GPU_TEXTUREFORMAT_INVALID;
@@ -131,7 +135,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
     info.vertex_input_state = input;
     info.primitive_type = glow || program == Program::grass ? SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP : SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
-    info.rasterizer_state.cull_mode = doubleSided || glow ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK;
+    info.rasterizer_state.cull_mode = glow ? SDL_GPU_CULLMODE_NONE : cull;
     info.rasterizer_state.enable_depth_clip = !target.clamp;
     info.multisample_state.sample_count = target.samples;
     info.depth_stencil_state.enable_depth_test = depth;

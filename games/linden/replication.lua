@@ -2,6 +2,7 @@ local Buckets = require("engine.world.buckets")
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Garage = require("games.linden.replication.garage")
+local Helm = require("games.linden.replication.helm")
 local Receiver = require("games.linden.replication.receiver")
 local temporary = require("games.linden.admin.replication")
 local Replication = {receiver = Receiver.new}
@@ -29,7 +30,7 @@ end
 local function reliable(p, last)
     if Pose.jump(p, last) then return true end
     if p.yaw then
-        return p.driver ~= last.driver or (p.speed == 0 and (last.speed ~= 0 or not p.driver))
+        return p.driver ~= last.driver or p.tumbling ~= last.tumbling or (p.speed == 0 and (last.speed ~= 0 or not p.driver))
     end
     return p.held ~= last.held or p.asleep ~= last.asleep or (p.asleep and not p.held)
 end
@@ -78,6 +79,12 @@ local function sendGarage(id, packets, send)
     for _, data in ipairs(packets) do send(id, data, true) end
 end
 
+-- Only the driver needs the inner state of a car.
+local function helm(self, id, player, tick, send)
+    local car = player.state and self.fleet.list[player.state.car]
+    if car and car.driver == player.id and car.clock then send(id, Helm.write(car, tick), false) end
+end
+
 -- Sample the world once at 20 Hz. Whole 100 m cells cover the 300 m view with some
 -- overlap. Distant players get motion at 1 Hz and the same reliable events as everyone.
 function Sender:step(tick, players, send)
@@ -115,6 +122,7 @@ function Sender:step(tick, players, send)
             emit(id, tick, events, send, true)
             sendGarage(id, changes, send)
             emit(id, tick, distant and motion or nearby:at(player.x, player.z), send, false)
+            helm(self, id, player, tick, send)
         end
     end
 end

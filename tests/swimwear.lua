@@ -41,7 +41,7 @@ assert(Swimwear.names[19] == "Triangel-Bikini · Knapp" and Swimwear.names[20] =
 local animated = {"blink1", "speech", "smile", "brow"}
 local function fit(look)
     local texture, calls = {}, 0
-    local parts = {{color = 0xe9c5af}}
+    local parts = {{color = 0xe9c5af}, worn = {}}
     local targets = {shape = look.build .. look.fitness}
     local function add(name, file, kind, color, shape, rig)
         local body = look.body == 1 and "male" or "female"
@@ -109,13 +109,13 @@ for body, rig in ipairs({"male", "female"}) do
             assert(Pieces[slot][id] == item[1] and not select(2, Pieces.previous(slot, id)))
             if look.swimTop then assert(Swimwear.topCut(id) == mesh) end
             local prefix = look.swimTop and "tops-" or "bottoms-"
-            local parts = {}
+            local parts = {worn = {}}
             local function add(name, file, kind, color, shape, library)
                 assert(library.path == "assets/characters/swimwear-klint-" .. prefix .. rig .. ".glb")
                 parts[name] = {kind = kind, color = color}
                 return parts[name]
             end
-            local legs = Swimwear.half(look, add, slot, "54", {}, 123)
+            local legs = Swimwear.half(look, add, parts, slot, "54", {}, 123)
             assert(parts[slot .. mesh].variant == look[slot .. "Print"])
             assert(parts[slot .. mesh].color == Fabrics.palette[look[slot .. "Color"]])
             assert(parts[slot .. "Edge" .. mesh].variant == 1 and parts[slot .. "Trim" .. mesh].kind == 1)

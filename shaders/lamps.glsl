@@ -56,7 +56,16 @@ float lampOpen(int i, vec3 n) {
 struct LampRay {
     vec3 direction;
     vec3 energy;
+    vec3 twin;      // turns the direction from the middle of two headlights to one of them
 };
+
+// Shape the light of a cone.
+void aimed(int i, vec3 n, inout float energy, inout vec3 twin) {
+    if (energy <= 0.0 || lamp[i].place > -1.5) return;
+    int spot = int(-1.5 - lamp[i].place);
+    energy *= spotShare(spot, lamp[i].position - position, n);
+    twin = spotTwin(spot);
+}
 
 // Fetch two independent shadows in parallel. An odd tail reuses a valid lamp with zero energy.
 void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
@@ -77,8 +86,9 @@ void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
     vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
     energy *= mix(vec2(1.0), vec2(left, right), shade);
     energy = mix(vec2(0.0), 2.0 * energy, valid);
-    if (energy.x > 0.0 && lamp[a].place < -1.5) energy.x *= spotShare(int(-1.5 - lamp[a].place), lamp[a].position - position, n);
-    if (energy.y > 0.0 && lamp[b].place < -1.5) energy.y *= spotShare(int(-1.5 - lamp[b].place), lamp[b].position - position, n);
-    first = LampRay(u, energy.x * lamp[a].light);
-    second = LampRay(w, energy.y * lamp[b].light);
+    vec3 p = vec3(0.0), q = vec3(0.0);
+    aimed(a, n, energy.x, p);
+    aimed(b, n, energy.y, q);
+    first = LampRay(u, energy.x * lamp[a].light, p * inverseLength.x);
+    second = LampRay(w, energy.y * lamp[b].light, q * inverseLength.y);
 }

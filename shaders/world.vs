@@ -12,6 +12,8 @@ in vec2 vertexTexCoord2;
 #include "cloth.glsl"
 #include "fire_uv.glsl"
 #include "cards.glsl"
+#include "joints.glsl"
+#include "casing.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -22,6 +24,8 @@ out vec3 rest;          // in the frame of the mesh
 flat out vec3 weathered; // how wet and dirty a vehicle is and how fast it moves
 #ifdef RPC_GPU
 out vec3 former;
+#include "stamp_map.glsl"
+#include "trodden.glsl"
 #else
 vec3 former;
 #endif
@@ -64,6 +68,7 @@ vec4 spray() {
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
 
+#include "pouring.glsl"
 #include "drops.glsl"
 #include "drift.glsl"
 
@@ -76,6 +81,21 @@ vec2 wind(vec3 point, float seconds) {
     float ripple = sin(dot(point - model[3].xyz, vec3(2.7, 1.31, 4.4)) + phase + 3.3 * seconds);
     return vertexTexCoord2.x * speed * (downwind + vec2(0.03, 0.09) * ripple);
 }
+
+bool isFoliage(vec2 mark) {
+    return mark.y <= -4.0 && mark.y > -5.0;
+}
+
+#ifdef RPC_GPU
+// Low plants carry their height above the root, see foliageMark() in native/graphics/plants.cpp. They bend away from
+// whoever brushes past, and feet and wheels crush what grows right below them.
+vec3 giving(vec4 tread) {
+    float rise = (-4.0 - vertexTexCoord2.y) / 0.3;
+    float crushed = tread.w * (1.0 - smoothstep(0.35, 0.8, rise));
+    vec2 aside = tread.xy * max(tread.z * min(0.6 * rise, 0.3), crushed * 0.5 * rise);
+    return vec3(aside.x, -0.9 * crushed * rise - 0.3 * length(aside), aside.y);
+}
+#endif
 
 void main() {
     lodStep = surface == 0 ? model[0].w : 0.0;
@@ -107,12 +127,16 @@ void main() {
     tint = vertexColor;
     uv = corner;
     secondary = vertexTexCoord2;
+    if (pictured) secondary = vec2(card.height, 0.0);
     if (surface == 13 && vertexTexCoord2.y <= -100.0) {
         point = drift(vertexTexCoord, normal, secondary.x);
+    } else if (surface == 13 && vertexTexCoord2.y <= -50.0) {
+        point = vertexPosition - origin;
     } else if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
         vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
         point = moved.xyz;
         tint.a = moved.w;
+        if (vertexTexCoord2.y < 0.0) tint.a *= fed();
     } else if (surface != 13 && pass == 0 && isCloth(vertexTexCoord2)) {
         Sway sway = placedSway(point, time);
         former += (tracking > 0.0 ? placedSway(point, previousTime).shift : sway.shift);
@@ -120,11 +144,27 @@ void main() {
         normal = leaned(normal, sway);
         secondary = vec2(0.0);
     }
+    if (surface == 0 && isJoint(vertexTexCoord2)) {
+        vec3 fromEye = point - (eye - origin);
+        uv.x *= jointReach(vertexTexCoord2.x, fromEye);
+        // A step toward the eye keeps its place on the screen and lifts it off the floor.
+        vec3 moved = normal * uv.x - 0.003 * fromEye;
+        point += moved;
+        former += moved;
+    }
     offset = point;
-    if (surface == 0 && vertexTexCoord2.y == -4.0) {
+    if (surface == 0 && isFoliage(vertexTexCoord2)) {
         vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
         if (tracking > 0.0) former.xz += wind(point, previousTime) - bend;
         point.xz += bend;
+#ifdef RPC_GPU
+        if (pass == 0 && vertexTexCoord2.y < -4.0) {
+            vec2 place = offset.xz + origin.xz;
+            vec3 pushed = giving(treadAt(trodden[0], place));
+            if (tracking > 0.0) former += giving(treadAt(trodden[1], place)) - pushed;
+            point += pushed;
+        }
+#endif
         // A plant's root is only needed for wind. Pass triangle coordinates on to the foliage mask.
         int corner = gl_VertexID % 3;
         uv = vec2(corner == 1, corner == 2);
@@ -142,14 +182,17 @@ void main() {
         }
     }
     // Painted quads are two independent triangles, BL-BR-TR and BL-TR-TL.
-    int pane = int(vertexColor.a * 255.0 + 0.5) - 0x19;
+    int tag = int(vertexColor.a * 255.0 + 0.5);
+    bool framed = tag >= 0x0a && tag < 0x0e;
+    int pane = tag - (framed ? 0x0a : 0x19);
     if (surface == 0 && pass == 0 && pane >= 0 && pane < 4) {
         int corner = gl_VertexID % 3;
         uv = vec2(corner > 0, corner == 2);
         if (pane >= 2) uv = vec2(corner == 1, corner > 0);
-        tint.a = float(0x19 + (pane & 1)) / 255.0;
+        tint.a = float(tag - (pane & 2)) / 255.0;
         // Both triangles start at the same lower left. Interpolate its room number and weight together.
-        vec3 cornerCell = floor(vertexPosition + 0.37) + round(model[3].xyz + origin);
+        vec3 start = vertexPosition + (framed ? casing : 0.0) * vec3(vertexNormal.z, 1.0, -vertexNormal.x);
+        vec3 cornerCell = floor(start + 0.37) + round(model[3].xyz + origin);
         float key = mod(dot(cornerCell, vec3(432, 137, 581)), 1021.0);
         secondary = corner == 0 ? vec2(key, 1.0) : vec2(0.0);
     }

@@ -79,19 +79,19 @@ local function click(area)
 end
 click(first.sections[2])
 local second = settings:layout()
-assert(second.offset == 8 and #second.rows == 4 and settings.row == 9)
-click(second.rows[4])
-assert(settings.row == 12 and settings.draft.shadow == 3 and settings.draft.glow == 3)
+assert(second.offset == 8 and #second.rows == 5 and settings.row == 9)
+click(second.rows[5])
+assert(settings.row == 13 and settings.draft.shadow == 3 and settings.draft.glow == 3)
 width, height = 1440, 900
 local full = settings:layout()
-assert(full.offset == 0 and #full.rows == 12 and not full.sections)
-click(full.rows[12])
-assert(settings.row == 12 and settings.draft.shadow == 4)
+assert(full.offset == 0 and #full.rows == 13 and not full.sections)
+click(full.rows[13])
+assert(settings.row == 13 and settings.draft.shadow == 4)
 width, height = 560, 420
 assert(settings:layout().offset == 8)
 click(settings:layout().sections[1])
 step(key.up)
-assert(settings.row == 12 and settings:layout().offset == 8)
+assert(settings.row == 13 and settings:layout().offset == 8)
 step(key.down)
 assert(settings.row == 1 and settings:layout().offset == 0)
 step(key.tab)
@@ -241,7 +241,7 @@ for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. "
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "222222222219922222222222")
+assert(Options.pack(migrated) == ultra45 .. "222222222219922222222222222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -366,6 +366,46 @@ local beforeHeat = Options.read(Options.pack(beforeDrift):sub(1, 59))
 assert(beforeHeat.drift == 1 and Options.graphics(beforeHeat).heat)
 beforeHeat.heat = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeHeat))).heat and low50.heat == 1)
+-- Daylight in rooms is on in older profiles as well.
+local beforeDaylight = Options.read(Options.pack(beforeHeat):sub(1, 60))
+assert(beforeDaylight.heat == 1 and Options.graphics(beforeDaylight).film.daylight)
+beforeDaylight.daylight = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeDaylight))).film.daylight and low50.daylight == 1)
+-- Profiles from before the folds in cloth show them.
+local beforeFolds = Options.read(Options.pack(beforeDaylight):sub(1, 61))
+assert(beforeFolds.daylight == 1 and Options.graphics(beforeFolds).film.folds)
+beforeFolds.folds = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeFolds))).film.folds and low50.folds == 1)
+-- So are the rings around swimmers.
+local beforeWakes = Options.read(Options.pack(beforeFolds):sub(1, 62))
+assert(beforeWakes.folds == 1 and Options.graphics(beforeWakes).wakes)
+beforeWakes.wakes = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeWakes))).wakes and low50.wakes == 1)
+-- Rain runs off the roofs in older profiles as well.
+local beforeRunoff = Options.read(Options.pack(beforeWakes):sub(1, 63))
+assert(beforeRunoff.wakes == 1 and Options.graphics(beforeRunoff).runoff)
+beforeRunoff.runoff = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeRunoff))).runoff and low50.runoff == 1)
+-- The picture eases off at the wheel only, as far as the player allows, and comes back in full afterwards.
+local beforeDriving = Options.read(Options.pack(beforeRunoff):sub(1, 64))
+assert(beforeDriving.runoff == 1 and beforeDriving.driving == 2)
+local beforeRumble = Options.read(Options.pack(beforeDriving):sub(1, 65))
+assert(beforeRumble.runoff == 1 and beforeRumble.driving == 2 and beforeRumble.rumble == 2)
+local full = Options.graphics(settings.values)
+for level, scale in ipairs({full.scale, 0.77, 0.67}) do
+    settings.values.driving, settings.graphics = level, nil
+    me.state = {}
+    settings:apply(client)
+    assert(client.scene.applied.scale == full.scale and client.scene.applied.film.relief == full.film.relief)
+    me.state.car = 3
+    settings:apply(client)
+    local eased = client.scene.applied
+    assert(eased.scale == scale and eased.reflections == (full.reflections and level < 3))
+    assert(eased.range == full.range and eased.detail == full.detail and eased.grain == full.grain)
+end
+me.state = nil
+settings:apply(client)
+assert(client.scene.applied.scale == full.scale)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

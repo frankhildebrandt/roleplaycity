@@ -3,11 +3,11 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "contacts", "phone", "capacity",
-                "look", "lookout", "activation", "corners", "nature", "lawn", "drift", "marks", "wake", "heat", "fountains", "materials", "facades", "visibility", "glazing", "accessories", "jewellery",
+                "look", "lookout", "activation", "corners", "nature", "lawn", "forest_floor", "drift", "marks", "wake", "trample", "wading", "heat", "fountains", "runoff", "materials", "facades", "visibility", "glazing", "accessories", "jewellery",
                 "cosmetics",
                 "cape",
                 "doors", "profiles", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
-                "characters", "settings", "hair", "hair_picker", "beards",
+                "characters", "settings", "hair", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
                 "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
@@ -15,6 +15,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "drivetrain",
                 "grime",
                 "wipers",
+                "blinkers",
                 "roles",
                 "kaje",
                 "revier_details",
@@ -22,7 +23,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "spatial",
                 "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "labor",
-                "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
+                "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
                 "tattoos",
@@ -31,14 +32,14 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "lichtflut", "speicher", "waescherei", "pizzeria", "zweitfaden",
                 "stories", "fishery", "marsh", "asphalt", "woodland", "docks",
                 "windows", "coastline", "traces", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
-                "mascots", "skirts", "belts", "armwear", "headwear", "masks", "eyewear", "nightlife", "tops_night", "bottoms_night",
+                "mascots", "skirts", "crossing", "belts", "harness", "armwear", "headwear", "masks", "eyewear", "nightlife", "tops_night", "bottoms_night",
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "coat_closure",
                 "stege", "swimwear", "diving",
                 "outfit_layers", "separates", "wardrobe_fit", "workwear",
-                "neighbours", "collection", "footwear", "klint_outer", "klint_fashion",
-                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "summer"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "diving", "packages", "photos"} end
+                "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
+                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "summer"}
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "combat", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

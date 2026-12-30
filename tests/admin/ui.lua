@@ -69,6 +69,15 @@ ui:key(key.up)
 assert(ui.menu.index == #ui.menu.list)
 ui:click(ui.layout.next)
 assert(me.admin.car.kind == ui.menu.index and inbox.admin.status == "parked")
+-- At the wheel, the same page releases the limiter of this car.
+local car, fleet = me.admin.car, f.sim.world.vehicles
+assert(fleet:use(me, {me}) and not car.unleashed)
+ui:step()
+ui:click(ui.layout.next)
+assert(ui.last == "app admin limiter 0" and car.unleashed and inbox.admin.status == "limiter")
+ui:click(ui.layout.next)
+assert(ui.last == "app admin limiter 1" and not car.unleashed)
+assert(fleet:leave(me))
 
 ui.width, ui.height = 1280, 800
 for i = 1, 4 do ui:step() ui:tab(i) end

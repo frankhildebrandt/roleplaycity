@@ -72,6 +72,22 @@ FASHION = {
 }
 
 
+def shirt_front(x, y):
+    """Open a blouse in a steep V down to the ribs. The cloth of a bandeau closes its lower part."""
+    side = abs(x)
+    return np.maximum(side - 88, (2.75 * side - 214 - y) / 2.93)
+
+
+def torn_neck(x, y):
+    """Let a wide neckline slip towards one shoulder."""
+    return scoop(abs(x), y, 142, 0.20 * x - 118, 70)
+
+
+def bralette(side, y, level):
+    """Keep a bralette with broad straps behind a wide neckline."""
+    return scoop(side, y, 94, level, 40)
+
+
 def openings(cut, x, y, back):
     """Draft the inside and outside edges of the straps independently on each side."""
     side, style = abs(x), cut.style
@@ -124,6 +140,11 @@ def openings(cut, x, y, back):
         outer -= 94 * back * fade(47, -58, y)
     elif style == "loop":
         rear = scoop(side, y, cut.inside, 41, 28)
+    elif style == "bandeau_shirt":
+        front = np.maximum(shirt_front(x, y), -cut.front - y)
+    elif style == "torn":
+        front = np.maximum(torn_neck(x, y), bralette(side, y, -cut.front))
+        rear = np.maximum(torn_neck(x, y), bralette(side, y, -cut.back))
     neck = front + back * (rear - front)
     descent = np.clip((25 - y) / (191 if style == "muscle" else 164), 0, 1)
     arm = outer + (182 - outer) * descent**2 - side
@@ -143,6 +164,8 @@ def hemline(cut, x, y, back):
         distance -= 0.23 * x
     elif cut.style == "wrap":
         distance += (1 - back) * 0.10 * x
+    elif cut.style == "torn":
+        distance += 0.17 * x + 9 * abs(np.sin(0.06 * x + 0.6))
     elif cut.style == "bandeau":
         distance -= 15 * np.exp(-(x / 39)**2)
     elif cut.style == "muscle":

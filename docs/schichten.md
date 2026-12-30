@@ -60,9 +60,8 @@ unter den Stoff. Nur der verdeckte Bund ist geschlossen.
 ## Daten und Prüfung
 
 Alte Auswahlen bleiben lesbar. Die [Zuordnung](../games/linden/character/separates.lua)
-teilt bisherige Kombinationen erst beim Umziehen auf. Wer einen Zweiteiler besaß,
-behält beide Teile. Das [Inventar](../games/linden/character/ownership.lua) prüft
-Einzelkäufe separat. Neue Felder folgen den bisherigen Daten. Neutrale Werte am
+teilt bisherige Kombinationen erst beim Umziehen auf. Jedes Einzelteil
+ist ein eigenes [Stück](kleidung.md#für-entwickler) im Kleiderschrank. Neue Felder folgen den bisherigen Daten. Neutrale Werte am
 Ende entfallen. Die Spielstände verwenden weiter `linden5`.
 
 Die Grundshorts liegen in `layers-{male,female}.glb`, die Kombinationen in

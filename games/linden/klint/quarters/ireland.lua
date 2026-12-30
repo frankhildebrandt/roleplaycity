@@ -3,7 +3,20 @@ local face = require("games.linden.scenery.traces.paint").face
 local navy, pine, red = M.planks+0x173749, M.planks+0x195345, M.planks+0x963c32
 local iron, brass, cream = M.iron+0x243336, 0xd5a657, 0xf1dfb8
 
--- The mast sits on the pier beside the working hoist. Both faces of the cloth are visible.
+-- Both faces of the cloth are visible. The short pieces let it wave.
+local function tricolour(k,x,z)
+    local colors = {0x149062,0xfff9e9,0xf2893b}
+    local high,low = 7.72,6.3
+    for i=1,9 do
+        local a,b,color = x+(i-1)*0.29,x+i*0.29,colors[math.ceil(i/3)]
+        k:tri(a,high,z,a,low,z,b,high,z,color)
+        k:tri(b,high,z,a,low,z,b,low,z,color)
+        k:tri(a,high,z,b,high,z,a,low,z,color)
+        k:tri(b,high,z,b,low,z,a,low,z,color)
+    end
+end
+
+-- The mast sits on the pier beside the working hoist.
 local function warehouse(k,b)
     local x = b.w/6
     k:box(x,5.68,0.27,0.32,0.96,0.14,iron)
@@ -11,17 +24,7 @@ local function warehouse(k,b)
     k:rod(x,6.08,0.3,x,6.08,1.42,0.055,iron)
     k:post(x,6,1.42,0.044,1.88,cream)
     k:ball(x,7.88,1.42,0.085,brass)
-    local colors = {0x149062,0xfff9e9,0xf2893b}
-    local y,z = 7.72,1.42
-    for i=1,9 do
-        local u,v,w = x+0.29,7.72-i*0.041,1.42+0.19*math.sin(i*1.35)
-        local color = colors[math.ceil(i/3)]
-        k:tri(x,y,z,x,y-1.42,z,u,v,w,color)
-        k:tri(u,v,w,x,y-1.42,z,u,v-1.42,w,color)
-        k:tri(x,y,z,u,v,w,x,y-1.42,z,color)
-        k:tri(u,v,w,u,v-1.42,w,x,y-1.42,z,color)
-        x,y,z = u,v,w
-    end
+    k:flag(x,1.42,function() tricolour(k,x,1.42) end)
     for side=-1,1,2 do
         k:box(side*2.39,1.85,0.13,0.23,3.34,0.29,pine)
         if k.detail==0 then

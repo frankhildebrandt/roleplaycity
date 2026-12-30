@@ -31,6 +31,17 @@ function Mesh:still()
     end
 end
 
+-- The picture of a distant tree has no stem to bend. Its root counts like the one of a model.
+function Mesh:card(x, y, z, h, yaw, layer, reach, middle)
+    assert(not self.root and h > 0 and yaw and layer >= 0 and layer % 1 == 0)
+    assert(reach > 0 and reach < 0.33 and middle > 0.2 and middle < 1)
+    self.roots[#self.roots + 1] = {
+        x = x, y = y, z = z, h = h, yaw = yaw, key = 129 + layer, radius = reach * h, crown = (middle - reach) * h,
+        bark = true, leaves = true, needles = true, card = true, signature = 0, flex = 0,
+    }
+    self.triangles = self.triangles + 2
+end
+
 -- Undo scale, yaw and translation to compare independent builds of the same prototype.
 function Mesh:point(x, y, z, foliage)
     assert(math.abs(x) < 100 and math.abs(y) < 500 and math.abs(z) < 100)

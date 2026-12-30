@@ -130,6 +130,8 @@ assert(ui.packs.reloadMap() and ui.admin and ui.me.teamRoles.team)
 print("PASS Ironhook local admin, flight, diagnostics, menu and reload")
 require("tests.labor_panels")(ui, run)
 
+require("tests.labor_wardrobe")(ui, run)
+
 -- Exercise the ordinary cart and the in-process cashier in the same scene.
 ui.me.x,ui.me.z = 91.4,13096.5
 local menu = require("games.linden.labor.inventory").new(ui)
@@ -178,7 +180,7 @@ assert(not ui.admin.menu)
 press(key.tab)
 press(key.down)
 local map = ui.admin.menu.map
-local target = require("games.linden.map.layout").groups[map.group][map.index]
+local target = map:target()
 assert(target.id=="klintcentral")
 run(2,"klint-map")
 press(key.enter)

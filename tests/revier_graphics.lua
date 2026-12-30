@@ -66,7 +66,7 @@ local function fittingRoom(renderer, body)
         look.top = slot == "coat" and 66 or 1
         local code = Look.encode(look)
         editor:prepare(code)
-        editor.mode = "shop"
+        editor.mode = "tailor"
         editor:select(5, section)
         editor:browse(1)
         local picker = editor.picker

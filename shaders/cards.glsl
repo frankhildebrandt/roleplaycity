@@ -2,6 +2,7 @@
 const int CARD = 0x2f;
 const vec2 cardSize = vec2(0.66, 1.14);     // in heights of the tree
 const vec2 cardViews = vec2(8.0, 3.0);      // around the tree and from level to straight above
+const float firstFir = 30.0;                // pictures of firs follow those of the broadleaf trees
 
 struct Card {
     vec3 middle, side, up;
@@ -28,9 +29,10 @@ vec3 cardCorner(Card card, vec2 corner) {
     return card.middle + card.side * at.x + card.up * at.y;
 }
 
-// A simple crown is enough for the shadow. It moves behind the tree, so the picture itself stays in the light.
-vec3 cardShadow(Card card, vec2 corner, vec3 toward) {
-    vec2 crown = corner.y == corner.x ? vec2(0.5, corner.y) : vec2(corner.x, 0.55);
-    crown.x = mix(0.5, crown.x, 0.62);
-    return cardCorner(card, crown) - 0.2 * card.height * normalize(toward);
+// A kite is enough for the shadow, as wide as the crown and widest where the crown is. It moves behind the tree, so the
+// picture itself stays in the light.
+vec3 cardShadow(Card card, vec2 corner, vec2 crown, vec3 toward) {
+    vec2 at = corner.y == corner.x ? vec2(0.0, corner.y - 0.5) : vec2(corner.x * 2.0 - 1.0, 0.0);
+    if (corner.y != corner.x) at = vec2(at.x * crown.x, crown.y - 0.49) / cardSize;
+    return cardCorner(card, at + 0.5) - 0.2 * card.height * normalize(toward);
 }

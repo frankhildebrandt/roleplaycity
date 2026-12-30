@@ -27,7 +27,7 @@ local function sync()
         assert(#data <= 1024 and receivers[id]:receive(data))
         if id == 1 then packets[#packets+1] = {data = data, reliable = reliable} end
     end)
-    for _, receiver in ipairs(receivers) do receiver:update(0.1) end
+    for _, receiver in ipairs(receivers) do receiver:update(0.5) end
 end
 
 -- Every model is reachable. A replacement has a real network identity, never an off-map placeholder.

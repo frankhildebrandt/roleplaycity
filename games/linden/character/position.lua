@@ -1,3 +1,4 @@
+local Atlas = require("games.linden.island.atlas")
 local Levels = require("games.linden.levels")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
@@ -97,7 +98,8 @@ return function(world, player, players, floor, pose, standing, radius)
     if not view then
         if floor > 0 and place(world, player, players, point, 0, radius) then return true end
         if Arrivals.zone(point.x, point.z) then return false end
-        return place(world, player, players, player, 0, radius) ~= nil
+        local fallback = Atlas.fallback(point, player)
+        return place(world, player, players, fallback, 0, radius) ~= nil
     end
     if standing and (floor <= 2 or floor >= 5) then
         local seat = Seats.nearest(view, player, peers)

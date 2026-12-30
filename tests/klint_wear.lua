@@ -28,7 +28,7 @@ local function counts(detail,style)
     local function triangle(_,x)
         if x<10.2 then crossing=crossing+1 else straight=straight+1 end
     end
-    local k = Frame.new({triangle=triangle,box=function() end},origin,origin,detail)
+    local k = Frame.new({triangle=triangle,box=function() end,joint=function() end},origin,origin,detail)
     for seed=1,16 do Walk.draw(k,1,1,seed,{{7.2,48}},nil,style) end
     return crossing,straight
 end

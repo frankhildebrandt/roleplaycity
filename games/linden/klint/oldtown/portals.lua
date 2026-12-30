@@ -15,8 +15,10 @@ local function awning(k,z,w,color)
         local u = s*x
         k:tri(u,3.54,z,u,2.88,z+0.56+s*0.56,u,2.88,z+0.56-s*0.56,color)
     end
-    k:box(0,2.79,z+1.12,w,0.19,0.087,color)
-    Paint.face(k,0,2.72,z+1.17,w,0.033,0xb6a57f)
+    k:hem(2.88, function()
+        k:box(0,2.79,z+1.12,w,0.19,0.087,color)
+        Paint.face(k,0,2.72,z+1.17,w,0.033,0xb6a57f)
+    end)
 end
 
 local function shutter(k,z,w,seed)

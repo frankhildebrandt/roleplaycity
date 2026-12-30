@@ -1,10 +1,10 @@
 # Rollenmode 02 · Kopf, Hände und Gürtelschmuck
 
-Im Modehaus öffnet **K** die Anprobe. Wähle **Betriebe** bei **Hüte & Caps**,
+Beim [Schneider](kleidung.md#beim-schneider) öffnet **K** das Zeichenbrett. Wähle **Betriebe** bei **Hüte & Caps**,
 **Maske**, **Stulpen** oder **Gürtel**. Die vier Fassungen liegen unter
 **Brillen** bei **Klarglas** und **Sonnenbrillen**. Alle zwölf Modelle passen
-beiden erwachsenen Figuren. Erst **Mitnehmen** übernimmt die Auswahl kostenlos
-in die Garderobe.
+beiden erwachsenen Figuren. Erst **Beauftragen** bestellt die Auswahl
+für deinen Kleiderschrank.
 
 ![Wattfein, Glutmöwe und Zweitfaden in der Anprobe. Unter den vier Porträts folgen Waschhandschuh, Taschenuhr, Knopfkette und die Naht der Jeansmaske.](betriebsmode-details.png)
 

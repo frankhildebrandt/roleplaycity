@@ -2,7 +2,7 @@ if arg and arg[3] == "poses" then return require("tests.kaje_poses") end
 
 local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 
@@ -15,16 +15,16 @@ local catalogue = {
 local function previous(body)
     local look = Look.neutral()
     look.body, look.swim = body, 15
-    local owned = Ownership.initial(Look.encode(look))
-    assert(Ownership.has(owned, "swimTop", 11) and Ownership.has(owned, "swimBottom", 11))
-    assert(not Ownership.has(owned, "swimBottom", 15))
+    local owned = Holdings.initial(Look.encode(look))
+    assert(Holdings.has(owned, "swimTop", 11) and Holdings.has(owned, "swimBottom", 11))
+    assert(not Holdings.has(owned, "swimBottom", 15))
     Dressing.set(look, "swimBottom", 15)
     assert(look.swim == 1 and look.swimTop == 11 and look.swimBottom == 15)
-    assert(not Ownership.has(Ownership.initial(Look.encode(look)), "swimBottom", 11))
+    assert(not Holdings.has(Holdings.initial(Look.encode(look)), "swimBottom", 11))
 end
 
-local function filtered(look, section, brand, owned)
-    local picker = Picker.new(look, section[1], section.view, owned)
+local function filtered(look, section, brand)
+    local picker = Picker.new(look, section[1], section.view)
     picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand then
@@ -39,13 +39,13 @@ local function shop(body)
     local start = Look.neutral()
     start.body = body
     local code = Look.encode(start)
-    local owned = Ownership.initial(code)
+    local owned = Holdings.initial(code)
     for _, row in ipairs(catalogue) do
         local slot, id, first, last = unpack(row)
         local shoe = slot == "shoeCut"
         local brand = shoe and "Rostblüte" or "Kantwasser"
         local picker = assert(filtered(start, Style[id], brand))
-        assert(#picker.ids == last - first + 1 and not filtered(start, Style[id], brand, owned))
+        assert(#picker.ids == last - first + 1)
         for cut = first, last do
             local index = cut - first + 1
             picker:choose(index)
@@ -54,15 +54,10 @@ local function shop(body)
             Dressing.set(draft, shoe and "shoeAccent" or slot .. "Print", 128)
             assert(Look.encode(start) == code and draft[slot] == cut)
             local saved = Look.decode(Look.encode(draft))
-            assert(saved[slot] == cut and not Ownership.has(owned, slot, cut))
-            assert(not Ownership.accept(owned, start, saved, false, false))
-            assert(Ownership.accept(owned, start, saved, false, true))
-            owned = Ownership.add(owned, saved)
-            assert(Ownership.valid(owned) and Ownership.accept(owned, start, saved, false, false))
-            local home = filtered(start, Style[id], brand, owned)
-            assert(#home.ids == index)
-            home:choose(index)
-            assert(home.draft[slot] == cut)
+            assert(saved[slot] == cut and not Holdings.has(owned, slot, cut))
+            assert(not Holdings.accept(owned, start, saved))
+            owned = Holdings.add(owned, saved)
+            assert(Holdings.valid(owned) and Holdings.accept(owned, start, saved))
         end
     end
 end

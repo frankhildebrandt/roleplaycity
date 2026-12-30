@@ -9,10 +9,11 @@ out vec2 cover;
 #include "lawn.glsl"
 
 // Height above the block and how much light it stops. Crowns let a good part through. Open terrain beyond the shoulder
-// of a road is marked for the grass.
+// of a road is marked for the grass and water for the drops that fall from roofs.
 void main() {
     int layer = int(tint.a * 255.0 + 0.5) - 0x20;
     bool leaf = surface == 0 && (layer == LEAVES || layer == NEEDLES);
     bool open = surface == 0 && layer == 0x10 - 0x20 && uv.x > 1.2;
-    cover = vec2(offset.y, leaf ? crownCover : open ? openCover : 1.0);
+    bool wet = surface == 0 && layer == 0x03 - 0x20;
+    cover = vec2(offset.y, leaf ? crownCover : open ? openCover : wet ? waterCover : 1.0);
 }

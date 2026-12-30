@@ -6,6 +6,8 @@ local Quay = require("games.linden.scenery.coast.quay")
 local Beach = require("games.linden.scenery.coast.beach")
 local Pier = require("games.linden.scenery.coast.pier")
 local Moorings = require("games.linden.scenery.coast.moorings")
+local ropes = require("games.linden.scenery.coast.ropes")
+local boat = require("games.linden.scenery.coast.boat")
 local Dives = require("games.linden.scenery.dives")
 local Coast = {}
 local cells = Buckets.new(48)
@@ -26,7 +28,9 @@ end
 local function landing(port, x, z, signX, signZ, yaw, color)
     add(Pier.deck, x, z, yaw, 3.7, 23, 2.45, color, Terrain.sea)
     local u, v = x + 4.8 * math.cos(yaw) - 3 * math.sin(yaw), z - 4.8 * math.sin(yaw) - 3 * math.cos(yaw)
-    Moorings[#Moorings + 1] = add(nil, u, v, yaw, 3.9, 10.4, 3.4, color, Terrain.sea)
+    local berth = add(nil, u, v, yaw, 3.9, 10.4, 3.4, color, Terrain.sea)
+    berth.hull, berth.reachX, berth.reachZ, berth.links = boat, 2.8, 7.6, ropes
+    Moorings[#Moorings + 1] = berth
     local board = add(Quay.board, signX, signZ, yaw, 3.9, 0.28, 2.72)
     board.title, board.route = port.name, port.target
 end
