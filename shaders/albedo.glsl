@@ -1,6 +1,6 @@
 // Records the colour of a surface without its light, so the light of its neighbours can fall on it later.
 #ifdef RPC_GPU
-out vec4 finalAlbedo; // square root of the reflected share, then the cover
+out vec4 finalAlbedo; // square root of the reflected share, then the cover, see brittle.glsl
 
 void recordAlbedo(vec3 reflected, float cover) {
     finalAlbedo = vec4(sqrt(clamp(reflected, 0.0, 1.0)), cover);

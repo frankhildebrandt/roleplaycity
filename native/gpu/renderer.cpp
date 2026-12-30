@@ -5,6 +5,7 @@
 #include "recorder.hpp"
 #include "skyline.hpp"
 #include "steam.hpp"
+#include "chipped.hpp"
 #include "tracks.hpp"
 #include "sunrays.hpp"
 #include "swapchain.hpp"
@@ -45,6 +46,7 @@ struct Scene {
     Skyline skyline;
     Steam steam;
     Tracks tracks;
+    Chipped chipped;
     Billows billows;
     Sunrays sunrays;
     Recorder recorder;
@@ -141,13 +143,14 @@ class Renderer {
         scene().skyline.show(settings.skyline);
         scene().steam.show(settings.steam);
         scene().tracks.show(settings.tracks);
+        scene().chipped.show(settings.chipped);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);
         scene().post.configure(settings);
         highRange().want(settings.highlights);
         scene().targets.collectLight(settings.hdr);
-        scene().targets.recordAlbedo(settings.bounce);
+        scene().targets.recordAlbedo(settings.bounce || settings.chipped);
         scene().warmScene();
     }
     void antialias(int level) {
@@ -416,13 +419,15 @@ class Renderer {
     }
 
   private:
-    // What lies on the ground, then steam, then the rays of the sun between everything.
+    // What lies on the ground and what broke off the edges, then steam, then the rays of the sun between everything.
     void fillAir() {
         auto& world = scene();
         auto* light = world.post.target();
         auto* depth = world.targets.surfaces().depth;
         const auto daylight = world.recorder.samplers.daylight();
         world.tracks.draw(light, {world.frame, world.recorder.samplers.noise(), depth, depthScale});
+        if (const auto camera = world.post.lens())
+            world.chipped.draw(light, world.post.extent(), {*camera, world.targets.surfaces(), world.recorder.samplers.noise()});
         world.steam.draw(light, {world.frame, world.lamps, daylight, depth, depthScale});
         if (const auto camera = world.post.lens())
             world.sunrays.draw(light, world.post.extent(), {world.frame, ViewRays(*camera), daylight, depth});

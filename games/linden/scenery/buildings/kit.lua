@@ -1,5 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
-local Kit = {trim = 0xf1dfbc, slate = Materials.roof + 0x425665, iron = 0x31464b, glass = Materials.glass + 0x4b6979}
+-- Pillars, cornices and sills are stone, the frames and bars of windows are painted in the same colour.
+local cream = 0xf1dfbc
+local Kit = {trim = Materials.concrete + cream, frame = cream, slate = Materials.roof + 0x425665, iron = 0x31464b, glass = Materials.glass + 0x4b6979}
 Kit.__index = Kit
 
 function Kit.new(g, b, detail)
@@ -94,10 +96,10 @@ function Kit:window(x, y, z, w, h, color)
         panel(self, x, y, z + s * 0.06, w, h, color, false, true)
         return
     end
-    self:panel(x, y, z + s * 0.03, w + 0.22, h + 0.2, self.trim)
+    self:panel(x, y, z + s * 0.03, w + 0.22, h + 0.2, self.frame)
     panel(self, x, y, z + s * 0.055, w, h, color, false, true)
-    self:panel(x, y, z + s * 0.07, 0.065, h, self.trim)
-    self:panel(x, y + h * 0.21, z + s * 0.07, w, 0.065, self.trim)
+    self:panel(x, y, z + s * 0.07, 0.065, h, self.frame)
+    self:panel(x, y + h * 0.21, z + s * 0.07, w, 0.065, self.frame)
     self:box(x, y - h / 2 - 0.08, z + s * 0.08, w + 0.35, 0.14, 0.29, self.trim)
 end
 

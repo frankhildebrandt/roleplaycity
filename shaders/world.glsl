@@ -21,6 +21,7 @@ vec3 position;
 #include "shadows.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "brittle.glsl"
 #include "wear.glsl"
 #include "facade.glsl"
 #include "landscape.glsl"
@@ -276,6 +277,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0);
+    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }
