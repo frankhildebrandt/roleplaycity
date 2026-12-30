@@ -113,9 +113,12 @@ function Editor:choose(row)
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
 end
 
--- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
+-- One key opens the list of the selected row. Rows without a list lead to the hairstyles or beards.
+-- The same key frees the view of the face, so its lists only open by a click.
 function Editor:listed()
-    return Catalog.rows(self.page, self.section)[self.row].catalogue and self.row or 1
+    if self.page ~= 4 then return end
+    local row = Catalog.rows(4, self.section)[self.row]
+    return (row.catalogue or row.groups) and self.row or 1
 end
 
 function Editor:gallery()
@@ -151,16 +154,18 @@ function Editor:browse(row, trial)
             self.sheet and self.profile.owned)
         self.picker.shop = self.mode == "shop" and self.profile and self.profile.owned
         if row == 1 and not rows.pieces then self.picker:relate(self) end
-    else
+    elseif rows[row].catalogue then
         self.picker = HairPicker.new(self.draft, rows[row].catalogue)
+    else
+        self.picker = WardrobePicker.new(self.draft, rows[row], rows.view)
     end
     self.picker.before = before
 end
 
 function Editor:layout()
     if self.sheet and self.sheet.duty then return Duty.layout(self) end
-    local wardrobe = self.picker and self.picker.wardrobe or self.page == 5
-    local l = Layout.new(wardrobe and 5 or self.page, self.section, self.picker, self.draft, self.mode)
+    local wardrobe = self.page == 5
+    local l = Layout.new(self.page, self.section, self.picker, self.draft, self.mode)
     if wardrobe then WardrobeView.layout(self, l) end
     if self.page == 5 and not self.picker then
         if self.row > #l.rows then self:choose(1) end
@@ -205,7 +210,8 @@ end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
-    if value == (Dressing.value(self.draft, field) or self.template) then return end
+    local current = Dressing.value(self.draft, field) or self.template
+    if value == current and not Dressing.washes(self.draft, field) then return end
     if self.sheet and not self.sheet:has(field, value) then return end
     self.history:record(self)
     if field == "template" then
@@ -246,6 +252,11 @@ function Editor:randomize()
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
         Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+        -- Dye every third roll. Seeded names and passers-by keep their natural hair.
+        if self.page == 4 and math.random(3) == 1 then
+            self.draft.hairDye = math.random(2, Look.limits.hairDye)
+            if math.random(2) == 1 then self.draft.tipDye = math.random(2, Look.limits.tipDye) end
+        end
     end
 end
 

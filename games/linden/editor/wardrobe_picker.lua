@@ -27,7 +27,9 @@ local function choices(entry, owned, arrangement)
         if #choices > 0 then groups[#groups + 1] = {name = name, ids = choices, brand = brand} end
     end
     local families = arrangement or entry[4] == Fabrics.prints and Fabrics.families or Garments[entry[1]]
-    if entry[4] == Fabrics.palette or entry[4] == Fabrics.custom then
+    if entry.groups then
+        for _, f in ipairs(entry.groups) do group(f.name, f.ids) end
+    elseif entry[4] == Fabrics.palette or entry[4] == Fabrics.custom then
         local custom = entry[4] == Fabrics.custom
         for i, f in ipairs(Fabrics.colorFamilies) do
             local ids = custom and i == 1 and {1} or {}

@@ -91,6 +91,8 @@ end
 local compact = {shoeCut = 256, neck = 16, bustGap = 3}
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
 for _, key in ipairs(Collection.fits) do compact[key] = 1 end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do compact[key] = 1 end
+compact.lipstick, compact.eyeshadow = 8, 8
 local function layered(coat, limits, longest)
     local look = Look.neutral()
     for key, value in pairs(Look.limits) do look[key] = limits[key] or value end

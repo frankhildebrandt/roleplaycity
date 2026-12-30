@@ -10,6 +10,16 @@ float fiberNoise(float x) {
     return (value - 0.5) * (1.0 - smoothstep(0.45, 1.7, width));
 }
 
+// Blend into the second dye along the length of the cut. Deeper layers and single strands turn earlier.
+vec3 hairDye(float path) {
+    int length = int(detail.w);
+    if (length == 0) return colDiffuse.rgb;
+    float crown = length < 128 ? 1.71 : 1.82;
+    float along = (crown - rest.y) / (0.01 * float(length & 127));
+    along += 0.16 * (1.0 - tint.a) + 0.13 * fiberNoise(path * 95.0) + 0.09 * fiberNoise(path * 390.0);
+    return mix(colDiffuse.rgb, detail.rgb, smoothstep(0.44, 0.84, along));
+}
+
 vec3 hairColor(vec4 texel, out float opacity) {
     if (surface == 2 && texel.a < 0.73) discard;
     if (surface == 8 && texel.a >= 0.73) discard;
@@ -20,16 +30,16 @@ vec3 hairColor(vec4 texel, out float opacity) {
     float coverage = smoothstep(0.70, 0.998, texel.a);
     float contrast = coverage * (strand - average) / max(0.075, average);
     // Keep the fine texture while letting the scene supply the broad highlights.
-    float exposure = (average + 0.018) / (detail.w + 0.018);
+    float exposure = (average + 0.018) / (fract(detail.w) + 0.018);
     float value = mix(0.88, 0.67 + 0.33 * min(1.65, exposure), coverage);
     if (secondary == vec2(0.0)) {
         float curl = tissue(rest * 245.0) + 0.66 * tissue(rest * 632.0);
-        return colDiffuse.rgb * (0.63 + 0.22 * value + 0.78 * curl);
+        return hairDye(0.0) * (0.63 + 0.22 * value + 0.78 * curl);
     }
     float path = secondary.x + 0.00022 * sin(secondary.y * 103.0 + secondary.x * 139.0);
     float fibers = 0.22 * fiberNoise(path * 460.0) + 0.39 * fiberNoise(path * 1285.0);
     float light = 0.24 + 0.86 * value / (1.0 + value * 0.32);
-    return colDiffuse.rgb * light * (1.0 + 0.36 * clamp(contrast, -0.55, 0.55) + fibers);
+    return hairDye(secondary.x) * light * (1.0 + 0.36 * clamp(contrast, -0.55, 0.55) + fibers);
 }
 
 float hairDepth = 1.0;

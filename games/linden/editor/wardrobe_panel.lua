@@ -114,7 +114,8 @@ end
 function Panel.draw(picker, l, fonts, renderer)
     local size, title = l.compact and 14 or 17, l.compact and 21 or 32
     local cat, reset = picker.catalogue, l.reset
-    local id = picker:chosen()
+    local id, place = picker:chosen(), Slots.entry(cat.field)
+    local garment = place and place.garment
     local brand = Garments.brands[cat.field] and Garments.brands[cat.field][id]
     local note = cat.labels[id]
     for _, detail in ipairs({picker:status(id) or false, brand or false}) do
@@ -124,7 +125,7 @@ function Panel.draw(picker, l, fonts, renderer)
     label(fonts.serif, cat.title, l.x, l.titleY - (l.compact and 8 or 12), title, paper, width)
     label(fonts.bold, note, l.x, l.titleY + (l.compact and 11 or 17), size-1, mint, width)
     if id ~= picker.empty then
-        local clear = not picker.role and Slots.entry(cat.field).garment and "Ablegen" or "Original"
+        local clear = garment and not picker.role and "Ablegen" or "Original"
         UI.button(fonts.bold, reset, "R   " .. clear, false, l.compact)
     end
     switch(fonts.bold, l.arrangements, size-1)
@@ -142,7 +143,7 @@ function Panel.draw(picker, l, fonts, renderer)
     label(fonts.body, count, l.x + l.size / 2, l.next.cy, size, soft, l.size - 2*l.next.w, "center")
     overlay.rect(l.x, l.footer, l.size, 1, 0, border)
     UI.button(fonts.bold, l.cancel, "Zurück", false, l.compact)
-    UI.button(fonts.bold, l.save, (picker.role or Slots.entry(cat.field).garment) and "Anziehen" or "Auswählen", true, l.compact)
+    UI.button(fonts.bold, l.save, (picker.role or garment) and "Anziehen" or "Auswählen", true, l.compact)
 end
 
 return Panel

@@ -42,7 +42,8 @@ local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, co
                   skirt = 32, belt = 32, headwear = 64, eyewear = 64}
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
 local spacious = {shoeCut = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1,
-                  braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3}
+                  braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3,
+                  hairDye = 1, tipDye = 1, beardDye = 1, browDye = 1, eyeStyle = 1, lipstick = 8, eyeshadow = 8}
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)

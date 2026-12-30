@@ -64,6 +64,8 @@ end
 local finishes = {
     [116] = Fabrics.finish.satin, [125] = Fabrics.finish.velvet, [131] = Fabrics.finish.satin,
     [138] = Fabrics.finish.satin, [140] = Fabrics.finish.velvet,
+    [24] = Fabrics.finish.leather, [52] = Fabrics.finish.ribbedLeather, [126] = Fabrics.finish.leather,
+    [127] = Fabrics.finish.leather, [129] = Fabrics.finish.leather,
 }
 
 -- Keep the trim alive across dye changes. A different tattoo still needs a fresh surface.

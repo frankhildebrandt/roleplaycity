@@ -5,6 +5,7 @@ local Masks = require("games.linden.character.accessories.mask_layers")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
+local Dyes = require("games.linden.character.dyes")
 local Costumes = require("games.linden.character.costumes")
 local Coats = require("games.linden.character.coats")
 local Beards = require("games.linden.character.beard_catalog")
@@ -34,8 +35,7 @@ local glasses = {"frame", "reader", "round"}
 local complexion = {
     {1, 0xffffff}, {1, 0xf2ddcd}, {2, 0xe9c5af}, {2, 0xd3aa8c}, {3, 0xffffff}, {3, 0xb89c91},
 }
-Wardrobe.hair = {0x251e1c, 0x513425, 0x825132, 0xb3794f, 0xd2ab76, 0x956456, 0xb8b6ae,
-                 0x812d27, 0x493854}
+Wardrobe.hair = Dyes.natural
 Wardrobe.dye = {0xffffff, 0x78a4aa, 0xc36d5f, 0xdfb66f, 0x7680b3, 0x504f59, 0x91ab71, 0xbc809e}
 Wardrobe.pants = {0xffffff, 0x32405a, 0x675654, 0xa39a80, 0x566149, 0x48515e, 0x845060, 0x292934}
 
@@ -219,11 +219,11 @@ function Wardrobe.fit(look, ink)
         return parts[#parts]
     end
     -- Drawn hair consists of closed surfaces and soft tips, which blend with everything behind them.
-    local function drawn(kind, name, pack, dye, shape)
+    local function drawn(kind, name, pack, dye, shape, tips)
         local library = ("%s-%s-%d"):format(kind, body, pack)
         rigs[library] = rigs[library] or Rig.new(directory .. library .. ".glb")
-        add(name, "strands.png", 2, dye, shape, rigs[library]).variant = 85 / 255
-        add(name, "strands.png", 8, dye, shape, rigs[library]).variant = 85 / 255
+        Dyes.apply(add(name, "strands.png", 2, dye, shape, rigs[library]), look, name, tips)
+        Dyes.apply(add(name, "strands.png", 8, dye, shape, rigs[library]), look, name, tips)
     end
     local tone = complexion[look.skin]
     local skin = body .. tone[1] .. look.age .. ".jpg"
@@ -239,7 +239,7 @@ function Wardrobe.fit(look, ink)
         Costumes.fitMascot(look, add)
         return rig:pose(), parts
     end
-    local cut, color = haircut(look), Wardrobe.hair[look.color]
+    local cut, dyes = haircut(look), Dyes.of(look)
     local head = table.concat({look.profile, look.shape, look.age})
     local bodyShape = look.build .. look.fitness
     local eyes = head .. look.spacing .. look.eyeSize .. look.tilt .. look.fold
@@ -248,8 +248,8 @@ function Wardrobe.fit(look, ink)
     for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
     local face = head .. table.concat(shape)
     add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
-    local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
-    parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
+    local beard = Beards.cuts[Beards.chosen(look)]
+    parts[1].accent, parts[1].variant = dyes.beard, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
         if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
@@ -271,12 +271,12 @@ function Wardrobe.fit(look, ink)
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]
-    add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
+    add(brow, brow .. ".png", 5, dyes.brows, eyes .. look.browHeight .. look.browTilt)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
     local covered = Outfit.masked(look)
     local masked = covered or Masks.coversEyes(look) or Headwear.fullFace(look)
     if beard.pack and not Headwear.fullFace(look) and (look.mask == 1 or covered or Masks.eyesOnly(look)) then
-        drawn("beards", beard[4], beard.pack, beardColor, face)
+        drawn("beards", beard[4], beard.pack, dyes.beard, face)
     end
     local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
     if frame then
@@ -286,9 +286,9 @@ function Wardrobe.fit(look, ink)
     end
     targets.opening = opening
     local style = Hair.cuts[cut]
-    if style.pack then drawn("styles", style[4], style.pack, color, head) end
+    if style.pack then drawn("styles", style[4], style.pack, dyes.hair, head, dyes.tips) end
     local lengths = not animal and Headwear.lengths(look)
-    if lengths then drawn("street-hair", lengths, 1, color, head) end
+    if lengths then drawn("street-hair", lengths, 1, dyes.hair, head, dyes.tips) end
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
     return rig:pose(), parts

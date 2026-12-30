@@ -70,7 +70,9 @@ local function fitted(look)
         if part.kind == 15 then
             local cut = look.coat
             local finish = (cut == 116 or cut == 131 or cut == 138) and Fabrics.finish.satin or
-                           (cut == 125 or cut == 140) and Fabrics.finish.velvet or 0
+                           (cut == 125 or cut == 140) and Fabrics.finish.velvet or
+                           cut == 52 and Fabrics.finish.ribbedLeather or
+                           (cut == 24 or cut == 126 or cut == 127 or cut == 129) and Fabrics.finish.leather or 0
             assert(not cloth and not part.transparent and part.variant == Tailoring.cloth(look, "coat") + finish)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.coatColor])
             if Coats.closed[look.coat] then

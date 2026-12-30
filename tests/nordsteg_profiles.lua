@@ -59,6 +59,8 @@ local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32,
 local Collection = require("games.linden.character.collection")
 for _, key in ipairs(Collection.trims) do releasedSizes[key] = 1 end
 for _, key in ipairs(Collection.fits) do releasedSizes[key] = 1 end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do releasedSizes[key] = 1 end
+releasedSizes.lipstick, releasedSizes.eyeshadow = 8, 8
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()

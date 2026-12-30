@@ -3,6 +3,8 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
+local Cosmetics = require("games.linden.character.cosmetics")
+local Dyes = require("games.linden.character.dyes")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -56,7 +58,7 @@ for _, group in ipairs(cosmetics) do
     groups[#groups + 1] = group
     for _, key in ipairs(group) do
         Look.fields[#Look.fields + 1] = key
-        Look.limits[key] = #group == 2 and 8 or 4
+        Look.limits[key] = #Cosmetics.labels[key]
     end
 end
 
@@ -75,6 +77,8 @@ local details = {
 }
 for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
 for _, key in ipairs(Torso.spacious) do details[#details + 1] = key end
+for _, key in ipairs(Dyes.fields) do details[#details + 1] = key end
+details[#details + 1] = "eyeStyle"
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -82,6 +86,8 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+for _, key in ipairs(Dyes.fields) do detail(key, #Dyes.labels[key], 1) end
+detail("eyeStyle", #Cosmetics.labels.eyeStyle, 1)
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)

@@ -3,11 +3,13 @@ local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
 local trims, fits, extraTorso = Collection.trims, Collection.fits, Torso.spacious
-local tail = #trims + #fits + #extraTorso
+-- Colours of the salon with their widths. Each dye has room for 255 shades.
+local salon = {{"hairDye", 8}, {"tipDye", 8}, {"beardDye", 8}, {"browDye", 8}, {"eyeStyle", 3}}
+local tail = #trims + #fits + #extraTorso + #salon
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
@@ -110,6 +112,16 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
             default = (defaults[key] - 1) * scale, limit = limit, spacious = true,
         }
         bits = bits + count
+    end
+    local salonStart = torsoStart + #extraTorso
+    for i, field in ipairs(salon) do
+        local key, count = unpack(field)
+        assert(keys[salonStart + i] == key and limits[key] <= 2^count)
+        append(key, 1, roomy and count or 0, roomy and limits[key] or 1)
+    end
+    for _, key in ipairs({"lipstick", "eyeshadow"}) do
+        assert(limits[key] == 2 * Details.base[key])
+        append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
     end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")

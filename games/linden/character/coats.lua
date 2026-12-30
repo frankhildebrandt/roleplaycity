@@ -95,6 +95,8 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+local leather = {[24] = "leather", [52] = "ribbedLeather", [126] = "leather", [127] = "leather", [129] = "leather"}
+
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
     local cut = look and look.coat
@@ -122,6 +124,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if model and model.finish then coat.variant = coat.variant + Fabrics.finish[model.finish] end
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
+    if leather[cut] then coat.variant = coat.variant + Fabrics.finish[leather[cut]] end
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)

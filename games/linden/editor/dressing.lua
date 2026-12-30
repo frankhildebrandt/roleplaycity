@@ -101,8 +101,14 @@ local function wear(look, key, value)
     end
 end
 
+-- Choosing the current natural shade again washes out the dye above it.
+function Dressing.washes(look, key)
+    return key == "color" and look.hairDye > 1 or key == "beardColor" and look.beardDye > 1
+end
+
 function Dressing.set(look, key, value)
-    if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
+    if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value
+        and not Dressing.washes(look, key) then return end
     if key == "coatClosure" then look.coatClosure = value return end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
@@ -136,6 +142,10 @@ function Dressing.set(look, key, value)
         look.shoes = 4
     elseif key == "shoes" then
         look.shoeCut = 1
+    elseif key == "color" then
+        look.hairDye = 1
+    elseif key == "beardColor" then
+        look.beardDye = 1
     elseif key == "beardCut" then
         look.beard = 1
     elseif key == "beard" then
