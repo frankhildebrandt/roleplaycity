@@ -91,7 +91,7 @@ for cut, code in pairs({
 end
 assert(#Footwear.names == 257 and #Dressing.pairs == 260)
 assert(Look.limits.shoeCut == #Footwear.names)
-for body = 1, 2 do
+for _, body in ipairs(bodies) do
     palette(body)
     closeups(body)
 end
