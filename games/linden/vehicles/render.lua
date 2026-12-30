@@ -12,7 +12,12 @@ local plates = require("games.linden.vehicles.plates")
 local slope = require("games.linden.vehicles.slope")
 
 local Parts = require("games.linden.vehicles.articulation")
+local Aero = require("games.linden.vehicles.custom.aero")
 local Custom = require("games.linden.vehicles.custom")
+local Flames = require("games.linden.vehicles.custom.flames")
+local Crush = require("games.linden.vehicles.damage.crush")
+local Debris = require("games.linden.vehicles.doors.debris")
+local Doors = require("games.linden.vehicles.doors.draw")
 local Materials = require("games.linden.scenery.materials")
 local models = require("games.linden.vehicles.catalog")
 local palette = require("games.linden.palette").palette
@@ -41,6 +46,11 @@ local function bays(fleet, renderer, eye, cache)
     end
 end
 
+-- Factory colours of the first car stay with its body.
+local function lacquer(color)
+    return color and Materials.lacquer + color
+end
+
 local function shell(g, car, level, fit, paint, accent, trim, separate)
     local spec = car.spec
     if spec == Chassis then
@@ -53,6 +63,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     if level ~= 0 and not separate then Wheels.fixed(g, level == 2, spec, trim) end
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
+    Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 
@@ -72,9 +83,51 @@ local function meshes(cache, car, fit)
     return entry
 end
 
--- Factory colours of the first car stay with its body.
-local function lacquer(color)
-    return color and Materials.lacquer + color
+local function fold(g, dents, car, make, ...)
+    make(g, ...)
+    Crush.apply(g, car.spec, dents, car.id)
+end
+
+-- Where a car keeps its bodywork: in "parts" with all others of its kind, or folded in an entry of its own until the
+-- next blow or the repair.
+local function shelf(cache, parts, car)
+    local dents = car.dents or 0
+    if dents == 0 or car.spec.cycle then
+        cache.wrecks[car] = nil
+        return parts, 0
+    end
+    local stage, entry = Crush.stage(dents), cache.wrecks[car]
+    if not entry or entry.stage ~= stage or entry.fit ~= car.fit then
+        entry = {stage = stage, fit = car.fit}
+        cache.wrecks[car] = entry
+    end
+    return entry, dents
+end
+
+-- Build a part of the body once.
+local function bodywork(cache, parts, car, key, make, ...)
+    local entry, dents = shelf(cache, parts, car)
+    if not entry[key] then
+        entry[key] = dents == 0 and build(make, ...) or build(fold, dents, car, make, ...)
+    end
+    return entry[key]
+end
+
+-- The body without its doors, and the doors next to it.
+local function dismantled(cache, parts, car, key, ...)
+    local entry, dents = shelf(cache, parts, car)
+    local pieces = entry.pieces or {}
+    entry.pieces = pieces
+    if not pieces[key] then
+        local doors
+        local body = build(function(g, ...)
+            shell(g, ...)
+            doors = Doors.split(g, car, dents)
+            if dents > 0 then Crush.apply(g, car.spec, dents, car.id) end
+        end, ...)
+        pieces[key] = {body = body, doors = doors}
+    end
+    return pieces[key]
 end
 
 -- Water and dirt belong to the outside of a vehicle. Wheels turn, so nothing runs down on them.
@@ -109,21 +162,35 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     local lod = parts[key]
     if not lod then
         lod = {hull = build(shell, car, level, fit, paint, accent, trim, separate)}
-        parts[key] = lod
+        lod[key], parts[key] = lod.hull, lod
     end
     local pitch, roll = slope(fleet, car)
     local height = Chassis.bodyY(car)
     weather(renderer, look)
-    renderer:draw(lod.hull, car.x, height, car.z, car.yaw, pitch, roll)
+    if level < 2 and Doors.apart(car) then
+        local pieces = dismantled(cache, lod, car, key, car, level, fit, paint, accent, trim, separate)
+        renderer:draw(pieces.body, car.x, height, car.z, car.yaw, pitch, roll)
+        Doors.doors(renderer, pieces.doors, car, pitch, roll)
+        Debris.keep(fleet, car, pieces.doors)
+    else
+        local body = level == 2 and lod.hull
+            or bodywork(cache, lod, car, key, shell, car, level, fit, paint, accent, trim, separate)
+        renderer:draw(body, car.x, height, car.z, car.yaw, pitch, roll)
+    end
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
     if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, palette[fit.accent]) end
     dry(renderer, look)
+    local flame, flicker = Flames.lit(car, clock.now())
+    if flame and level < 2 and not shadow then
+        parts.flames = parts.flames or {}
+        local key = flame .. flicker
+        parts.flames[key] = parts.flames[key] or build(Flames.build, car.kind, fit, flame, flicker)
+        renderer:draw(parts.flames[key], car.x, height, car.z, car.yaw, pitch, roll)
+    end
     local lamps = car.driver and not shadow and Lenses.read(car, fleet.lit)
     if lamps then
-        local lenses = cache.lenses[spec] or {}
-        cache.lenses[spec] = lenses
-        lenses[lamps.key] = lenses[lamps.key] or build(Lenses.build, spec, lamps)
-        renderer:draw(lenses[lamps.key], car.x, height, car.z, car.yaw, pitch, roll)
+        local lenses = bodywork(cache, parts, car, "lenses" .. lamps.key, Lenses.build, spec, lamps)
+        renderer:draw(lenses, car.x, height, car.z, car.yaw, pitch, roll)
         if fit.service == 1 and spec.roofY and level < 2 then
             local phase = math.floor(clock.now()*4) % 2 + 1
             parts.beams = parts.beams or {}
@@ -143,8 +210,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     if level ~= 0 then return end
     if distance2 < 14^2 then
         cache.plates = cache.plates or {}
-        cache.plates[car.id] = cache.plates[car.id] or build(plates, car.id, spec)
-        renderer:draw(cache.plates[car.id], car.x, height, car.z, car.yaw, pitch, roll)
+        renderer:draw(bodywork(cache, cache.plates, car, "plate" .. car.id, plates, car.id, spec), car.x, height, car.z, car.yaw, pitch, roll)
         Wipers.draw(renderer, parts, lod.hull, car, pitch, roll, look and look.wipers or Wipers.longest)
     end
     if distance2 < 5^2 then
@@ -179,7 +245,7 @@ end
 
 -- Cull by the chassis extent so the long bus remains visible from the driver’s seat.
 return function(fleet, renderer, camera, shadow, lod, grime)
-    fleet.meshes = fleet.meshes or {stock = {}, custom = {}, lines = {}, lenses = {}}
+    fleet.meshes = fleet.meshes or {stock = {}, custom = {}, wrecks = {}, lines = {}}
     fleet.meshes.levels = fleet.meshes.levels or {}
     local eye = camera.eye
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
@@ -200,4 +266,5 @@ return function(fleet, renderer, camera, shadow, lod, grime)
             draw(fleet, renderer, fleet.meshes, car, level, false, scaled, condition(fleet, car, grime))
         end
     end
+    Debris.draw(fleet, renderer, eye)
 end

@@ -2,6 +2,11 @@ local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Ride = require("games.linden.vehicles.ride")
 local Garage = require("games.linden.replication.garage")
+local Riders = require("games.linden.vehicles.riders")
+local Passage = require("games.linden.vehicles.passage")
+local Pilot = require("games.linden.replication.pilot")
+local Swing = require("games.linden.vehicles.doors.swing")
+local Timeline = require("games.linden.replication.timeline")
 local temporary = require("games.linden.admin.replication")
 local Receiver = {}
 Receiver.__index = Receiver
@@ -22,15 +27,18 @@ function Receiver.new(world)
         end
     end
     Garage.reset(cars)
+    world.vehicles.passages, world.vehicles.seen, world.vehicles.debris = nil, nil, nil
     world.replicationOrigins = {}
     return setmetatable({
-        world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {},
+        timeline = Timeline.new(), pilot = Pilot.new(world), world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {},
         edge = world.grid and world.grid.edge or 24600,
     }, Receiver)
 end
 
--- Joining and teleporting must never animate an object across the island.
+-- Joining and teleporting must never animate an object across the island. The forecast shows the driver's own car, so
+-- the common motion of that car waits until the driver leaves it.
 local function accept(self, p, target, initial)
+    if self.pilot:claims(p, target) then return end
     if type(p) == "number" then
         p = temporary.receive(self, p, target)
         if not p then return end
@@ -48,46 +56,66 @@ local function accept(self, p, target, initial)
         if p.yaw then p.suspension, p.previousSpeed = nil, nil end
         Pose.apply(self.world, p, target, 1)
     else
-        Pose.align(p, target)
+        local queue = self.pending[p]
+        Pose.align(queue and queue[#queue] or p, target)
         if p.held ~= target.held or p.asleep ~= target.asleep or p.driver ~= target.driver then
             Pose.apply(self.world, p, target, 0)
         end
-        target.remaining = 1 / 20
-        self.pending[p] = target
+        if not queue then
+            queue = {since = math.max(self.timeline.shown, target.since)}
+            self.pending[p] = queue
+        end
+        queue[#queue+1] = target
     end
 end
 
 -- A late reliable packet can contain both an outdated car and a still-current chair.
 function Receiver:receive(data)
-    if type(data) == "string" and data:sub(1, 5) == "obj G" then return Garage.receive(self, data) end
+    local kind = type(data) == "string" and data:sub(1, 5)
+    if kind == "obj G" then return Garage.receive(self, data) end
+    if kind == "obj O" then return self.pilot:correct(data) end
     local tick, changes, initial = Packet.decode(data, self)
     if not tick then return false end
+    self.timeline:arrive(tick)
     local applied = false
     for object, target in pairs(changes) do
         local last = self.ticks[object]
         if not last or tick > last then
-            self.ticks[object], applied = tick, true
+            self.ticks[object], applied, target.tick = tick, true, tick
+            target.since = last and tick - last <= 9 and last or tick - 3
             accept(self, object, target, initial)
         end
     end
     return applied
 end
 
--- Finish each transition in one sample interval even when the frame rate varies.
-function Receiver:update(dt)
-    if not (dt > 0) then return end
-    Garage.update(self, dt)
-    for object, target in pairs(self.pending) do
-        local remaining = target.remaining
-        if remaining - dt < 1e-8 then
-            Pose.apply(self.world, object, target, 1)
-            self.pending[object] = nil
-        else
-            Pose.apply(self.world, object, target, dt / remaining)
-            target.remaining = remaining - dt
-        end
+-- Move one object through its confirmed places. Each stretch takes as long as it took on the server.
+local function follow(self, object, queue, from, now)
+    from = math.max(from, queue.since)
+    while queue[1] and queue[1].tick <= now + 1e-6 do
+        from = queue[1].tick
+        Pose.apply(self.world, object, table.remove(queue, 1), 1)
     end
-    Ride.observe(self.world, self.cars, dt)
+    local target = queue[1]
+    if not target then self.pending[object] = nil
+    elseif now > from then Pose.apply(self.world, object, target, (now - from) / (target.tick - from)) end
+end
+
+function Receiver:update(dt, players)
+    if not (dt > 0) then return end
+    Riders.observe(self.world.vehicles, players or {})
+    Garage.update(self, dt)
+    self.age = (self.age or 0) + dt
+    Passage.observe(self.world.vehicles, players or {}, dt)
+    Swing.step(self.world.vehicles, dt, self.age < 1)
+    local from, now = self.timeline:advance(dt)
+    for object, queue in pairs(self.pending) do follow(self, object, queue, from, now) end
+    Ride.observe(self.world, self.cars, dt, self.pilot.car)
+end
+
+-- Drive the own car ahead of the server. Return the stamp that belongs to this input, or nothing on foot.
+function Receiver:steer(...)
+    return self.pilot:steer(...)
 end
 
 return Receiver

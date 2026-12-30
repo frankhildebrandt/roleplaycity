@@ -241,7 +241,7 @@ for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. "
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "2222222222199222222222222222")
+assert(Options.pack(migrated) == ultra45 .. "222222222219922222222222222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -386,6 +386,26 @@ local beforeRunoff = Options.read(Options.pack(beforeWakes):sub(1, 63))
 assert(beforeRunoff.wakes == 1 and Options.graphics(beforeRunoff).runoff)
 beforeRunoff.runoff = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeRunoff))).runoff and low50.runoff == 1)
+-- The picture eases off at the wheel only, as far as the player allows, and comes back in full afterwards.
+local beforeDriving = Options.read(Options.pack(beforeRunoff):sub(1, 64))
+assert(beforeDriving.runoff == 1 and beforeDriving.driving == 2)
+local beforeRumble = Options.read(Options.pack(beforeDriving):sub(1, 65))
+assert(beforeRumble.runoff == 1 and beforeRumble.driving == 2 and beforeRumble.rumble == 2)
+local full = Options.graphics(settings.values)
+for level, scale in ipairs({full.scale, 0.77, 0.67}) do
+    settings.values.driving, settings.graphics = level, nil
+    me.state = {}
+    settings:apply(client)
+    assert(client.scene.applied.scale == full.scale and client.scene.applied.film.relief == full.film.relief)
+    me.state.car = 3
+    settings:apply(client)
+    local eased = client.scene.applied
+    assert(eased.scale == scale and eased.reflections == (full.reflections and level < 3))
+    assert(eased.range == full.range and eased.detail == full.detail and eased.grain == full.grain)
+end
+me.state = nil
+settings:apply(client)
+assert(client.scene.applied.scale == full.scale)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

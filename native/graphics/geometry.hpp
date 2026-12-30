@@ -1,6 +1,7 @@
 #pragma once
 
 #include "cloth.hpp"
+#include "cut.hpp"
 #include "frustum.hpp"
 #include "grid_indices.hpp"
 #ifdef RPC_GPU
@@ -45,6 +46,10 @@ class Geometry {
     void joint(Vector3 center, float width, float depth, float darkness, float yaw);
     void wallUV(std::size_t first, float x, float y, float z, float w, float d);
     void smooth(float degrees, std::size_t from);
+    // Dent the sheet metal inside an ellipsoid. Panels are cut into pieces small enough to fold.
+    void crumple(Vector3 center, Vector3 radius, Vector3 push);
+    // Move everything inside a shape to another geometry. Both sides of the seam get a rim down to the inner plane.
+    void cut(Geometry& part, const cut::Shape& shape);
     void particle(float x, float y, float z, float phase, float seed);
     void drop(Vector3 place, Vector3 speed, float phase, float life, Color look);
     void stream(Vector3 from, Vector3 to, Vector2 across, Vector2 way, Vector2 share);
@@ -78,6 +83,10 @@ class Geometry {
   private:
     template <class Mark> void hang(std::size_t first, Mark mark);
     void vertex(Vector3 point, Vector3 normal, Color color);
+    void halve(std::size_t triangle, int edge);
+    void add(const cut::Piece& piece);
+    void keep(std::size_t from, std::size_t to);
+    void rim(const cut::Piece& piece, const cut::Shape& shape);
     void quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t color);
 #ifdef RPC_GPU
     gpu::MeshBuffer buffer;

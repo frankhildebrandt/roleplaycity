@@ -10,7 +10,7 @@ local distant = require("games.linden.vehicles.touring.distant")
 local function model(s)
     s.frontZ, s.rearZ = -s.halfLength+0.035, s.halfLength-0.035
     s.lightZ, s.tailZ = s.frontZ-0.016, s.rearZ+0.016
-    s.turn = {
+    s.indicators = {
         {(s.lightX+s.width)/2+0.02, s.lightY-0.009, s.lightZ-0.003, s.width-s.lightX-0.176, 0.034},
         {(s.tailX+s.width)/2-0.0485, s.tailY-0.052, s.tailZ+0.003, s.width-s.tailX-0.185, 0.028},
     }

@@ -95,7 +95,7 @@ local function run()
     assert(math.abs(slots[6].roll - slots[7].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
     car.speed = 20
     draw(2)
-    assert(slots[5].roll < speedometer - math.pi and uploads == 10, "Speedometer did not advance")
+    assert(math.abs(speedometer - slots[5].roll - 72/280 * 4*math.pi/3) < 1e-5 and uploads == 10, "Speedometer does not show 72 km/h")
     car.driver, second.driver = 1, 2
     function fleet.world:trace() return 1 end
     draw(6, true)

@@ -6,42 +6,52 @@ Ein langsamer Rempler beim Einparken bleibt folgenlos. Bei höheren Geschwindigk
 
 [Collision.blocked](../games/linden/vehicles/collision.lua) liefert weiterhin zuerst den bisherigen Sperrwert. Bei einem festen Hindernis oder einem anderen Fahrzeug folgt ein Kontakt mit der Einheitsnormalen `nx, nz` vom fahrenden Fahrzeug zum Hindernis. Die Achse mit der kleinsten Überdeckung der beiden gedrehten Rechtecke bestimmt die Richtung. Bei einem Fahrzeug enthält `hit.other` außerdem den Unfallgegner. Fußgänger, Wassergrenzen und der Kartenrand sperren die Fahrt ohne Blechschaden.
 
-[Damage.impact](../games/linden/vehicles/damage.lua) bekommt die mittlere Geschwindigkeit des blockierten Teilschritts in m/s und die Fahrzeugmassen in kg. Das Vorzeichen bleibt beim Rückwärtsfahren erhalten. Die zwei Rückgabewerte zeigen an, an welchem der beiden Fahrzeuge sich der Zustand geändert hat.
+[Impact.move](../games/linden/vehicles/dynamics/impact.lua) sucht die Berührungsstelle und tauscht dort Impuls aus. Dabei zählt auch die Drehung beider Autos. Ein Rest von 14 Prozent des Aufpralltempos federt zurück, an der Seite bremst Reibung. Ein geparkter Wagen rutscht weg, bis seine Reifen ihn halten. Wer eine Person mit mindestens 3 m/s trifft, wirft sie um und verliert selbst kaum Tempo. Ihre Gesundheit ändert sich nicht.
 
-```lua
-local blocked, hit = Collision.blocked(fleet, car, x, y, z, yaw)
-if blocked then
-    local other = hit and hit.other
-    local changed, otherChanged = Damage.impact(car, hit, (car.speed + nextSpeed)/2,
-        Power.spec(car).mass, other and Power.spec(other).mass)
-    car.speed = 0
-end
-```
+[Damage.impact](../games/linden/vehicles/damage.lua) bekommt dafür die Annäherung in m/s, die am Kontakt wirksame Masse und die Fahrzeugmassen in kg. Ein Treffer neben der Mitte dreht das Auto und verformt es weniger. Die zwei Rückgabewerte zeigen an, an welchem der beiden Fahrzeuge sich der Zustand geändert hat.
 
-Die Annäherung `v` ist die Differenz der Geschwindigkeitsvektoren entlang der Normalen. Bis einschließlich 2,5 m/s (9 km/h) entsteht kein Schaden. Ein bereits verbuchter Kontakt kann nicht erneut verrechnet werden. Der Aufprall stoppt den blockierten Wagen und entgegenkommende Fahrzeuge. Ein vorausfahrender Wagen oder ein quer vorbeifahrendes Fahrzeug behält seine Fahrt, sofern es fahrfähig bleibt. Beim Anfahren direkt am Hindernis bleibt der nächste Teilschritt unter der Freigrenze.
+Die Annäherung `v` ist die Differenz der Geschwindigkeitsvektoren entlang der Normalen. Bis einschließlich 2,5 m/s (9 km/h) entsteht kein Schaden. Ein bereits verbuchter Kontakt kann nicht erneut verrechnet werden.
 
-Für zwei Fahrzeuge gilt die reduzierte Masse `μ = m₁ m₂ / (m₁ + m₂)`. An einer festen Wand ist `μ` gleich der Fahrzeugmasse. Oberhalb der Freigrenze verteilt sich die Energie `E = ½ μ (v² − 2,5²)` mit dem Anteil `μ / mᵢ` auf jedes Fahrzeug. Der leichtere Unfallgegner nimmt den größeren Anteil auf.
+Für zwei Fahrzeuge gilt die reduzierte Masse `μ = m₁ m₂ / (m₁ + m₂)`. An einer festen Wand ist `μ` gleich der Fahrzeugmasse. Oberhalb der Freigrenze verteilt sich die Energie `E = ½ μ (v² − 2,5²)` mit dem Anteil `μ / mᵢ` auf jedes Fahrzeug. Der leichtere Unfallgegner nimmt den größeren Anteil auf. Ist die wirksame Masse am Kontakt kleiner als `μ`, zählt sie für die Energie.
 
-Der Schaden wächst um den Energieanteil geteilt durch das Verformungsbudget `½ (0,8 mᵢ + 0,2 m₀) (v₀² − 2,5²)`. Der feste Anteil bildet eine gemeinsame Grundfestigkeit pro Fahrzeugklasse ab. Die Werte sind für das Spiel abgestimmt. Das Modell simuliert weder Rückprall noch ein Verschieben oder Drehen der Fahrzeuge.
+Der Schaden wächst um den Energieanteil geteilt durch das Verformungsbudget `½ (0,8 mᵢ + 0,2 m₀) (v₀² − 2,5²)`. Der feste Anteil bildet eine gemeinsame Grundfestigkeit pro Fahrzeugklasse ab. Die Werte sind für das Spiel abgestimmt.
 
 | Fahrzeug | Bezugsmasse m₀ | Frontaler Ausfall an einer Wand bei Bezugsmasse v₀ |
 | --- | ---: | ---: |
-| Pkw, Lkw, Bus | 1.350 kg | 54 km/h |
+| Pkw, Lkw, Bus | 1.350 kg | 94 km/h |
 | Fahrrad | 140 kg | 21,6 km/h |
 | E-Scooter | 140 kg | 18 km/h |
-| Motorroller und Motorrad | 140 kg | 36 km/h |
+| Motorroller und Motorrad | 140 kg | 50 km/h |
 
-Fehlt eine Masse, gilt die Bezugsmasse der Klasse. Ein Wagen mit 1.350 kg nimmt bei 18 km/h frontal an der Wand 8,6 Prozent Schaden, bei 36 km/h 42,9 Prozent. Trifft er mit 36 km/h auf einen gleich schweren stehenden Wagen, nehmen beide jeweils 10,7 Prozent Schaden.
+Fehlt eine Masse, gilt die Bezugsmasse der Klasse. Ein Wagen mit 1.350 kg nimmt bei 18 km/h frontal an der Wand 2,8 Prozent Schaden, bei 36 km/h 14 Prozent. Trifft er mit 36 km/h auf einen gleich schweren stehenden Wagen, nehmen beide jeweils 3,5 Prozent Schaden.
 
 ## Zustand und Darstellung
 
-`car.damage` liegt zwischen 0 und 1. Der Antrieb muss den Stillstand bei 1 auch in folgenden Schritten durchsetzen. Pannenhilfe und die Bezahlung mit Spielgeld liegen beim aufrufenden Spielsystem. Nach erfolgreicher Abrechnung setzt `Damage.repair(car)` ausschließlich `damage` und `dents` auf null.
+`car.damage` liegt zwischen 0 und 1. Der Antrieb muss den Stillstand bei 1 auch in folgenden Schritten durchsetzen. Pannenhilfe und die Bezahlung mit Spielgeld liegen beim aufrufenden Spielsystem. Nach erfolgreicher Abrechnung setzt `Damage.repair(car)` ausschließlich `damage`, `dents` und die Türen in `doors` auf null.
 
-Für die [Trefferzonen](../games/linden/vehicles/damage/zones.lua) genügt eine weitere vorzeichenlose 16-Bit-Zahl. In `car.dents` belegen Front, Heck, links und rechts jeweils vier Bit von niedrig nach hoch. `0x0502` steht für Stufe 2 vorn und Stufe 5 links. Fehlende Felder entsprechen null. Die Stufen sind für die Anzeige gerundet. Maßgeblich für Fahrfähigkeit und Kosten bleibt `car.damage`.
+Für die [Trefferzonen](../games/linden/vehicles/damage/zones.lua) genügen 20 Bit. In `car.dents` belegen Front, Heck, links, rechts und Dach jeweils vier Bit von niedrig nach hoch. `0x0502` steht für Stufe 2 vorn und Stufe 5 links. Fehlende Felder entsprechen null. Die Stufen sind für die Anzeige gerundet. Maßgeblich für Fahrfähigkeit und Kosten bleibt `car.damage`. Die Zone bestimmt, [was leidet](../games/linden/vehicles/damage/wear.lua): vorn die Leistung und der Luftwiderstand, an den Seiten die Haftung und der Geradeauslauf.
 
 Der [Renderer](../games/linden/vehicles/damage/render.lua) hängt über `fleet.drawDamage = Damage.draw` an der Originalkarosserie. Die Stufen 1 bis 3 zeigen Kratzer, 4 bis 9 zusätzlich Dellen, gebrochenes Lampenglas oder verbogene Felgen. Ab Stufe 10 und an der am stärksten beschädigten Zone eines Totalausfalls knicken größere Teile ein oder hängen lose. Die Geometrie folgt der gefederten Höhe, Neigung und Lenkung. Die Räder der Zweiräder drehen ihre Schäden mit. In mittlerer Entfernung und im Schatten entfallen feine Kratzer, in der Ferne alle Zusatzflächen.
 
-Die Schäden sind aufgesetzte Geometrie. Kollisionsmaße, Lichtkegel und die gemeinsame Originalhülle bleiben erhalten. Die vier Zonen speichern die getroffene Seite, nicht die genaue Position innerhalb einer Tür.
+![Ein Sielbrand liegt mit zusammengeschobener Front auf der Seite](fahrphysik/wrack.jpg)
+
+Ab einem Treffer knickt auch die Karosserie selbst ein. [crush.lua](../games/linden/vehicles/damage/crush.lua) legt je Zone und in fünf Stufen fest, wo das Blech nachgibt, [crumple.hpp](../native/graphics/crumple.hpp) unterteilt und faltet die Flächen. Eine neue Stufe kostet einmalig Rechenzeit, im schlechtesten Fall mit allen fünf Zonen auf der höchsten Stufe 17 ms auf einem M5 Pro. Kollisionsmaße und Lichtkegel bleiben gleich. Die Zonen speichern die getroffene Seite, nicht die genaue Position innerhalb einer Tür.
+
+## Türen
+
+![Einsteigen durch die Fahrertür, Aussteigen aus dem Bus, Wechsel auf den Beifahrersitz und eine abgerissene Tür](fahrphysik/tueren.jpg)
+
+Ein Treffer in die Seite verbiegt die Tür an dieser Stelle. Ab Stufe 4 klemmt sie, ab Stufe 9 fällt sie ab. Steht sie gerade offen, reicht dafür Stufe 4. Klemmende Türen öffnen nicht mehr. Wer dahinter sitzt, rutscht auf den freien Sitz daneben und steigt auf der anderen Seite aus. Ist der belegt oder klemmt dort auch die Tür, tritt die Person die eigene Tür aus den Angeln. Von außen gilt dasselbe: Über die Beifahrerseite kommt man ans Steuer. Klemmen beide vorderen Türen, gibt eine nach.
+
+Eine offene Tür mit Scharnier bleibt an Hindernissen und anderen Wagen hängen. Ab 1,5 m/s reißt sie ab, darunter drückt der Kontakt sie zu. Neben einer Wand geht sie nur so weit auf, wie Platz ist. Durch ein Loch kann man jederzeit ein- und aussteigen. Die Werkstatt hängt bei der Reparatur alle Türen wieder ein.
+
+Der Server führt je Tür zwei Bit in `car.doors`: zu, offen, verklemmt oder weg. [hinges.lua](../games/linden/vehicles/doors/hinges.lua) schaltet sie, [garage.lua](../games/linden/replication/garage.lua) überträgt sie mit dem Schaden. Die Bewegung rechnet jeder Client [selbst](../games/linden/vehicles/doors/swing.lua), ebenso die [Flugbahn](../games/linden/vehicles/doors/debris.lua) einer abgerissenen Tür. Diese ist nur Zierde, versperrt also niemandem den Weg und verschwindet nach einer Minute.
+
+[shapes.lua](../games/linden/vehicles/doors/shapes.lua) beschreibt die Umrisse je Modell, [cut.hpp](../native/graphics/cut.hpp) schneidet sie aus der fertigen Karosserie. Solange alle Türen zu sind, bleibt es bei einem Mesh pro Modell. Das erste Öffnen kostet einmalig 4 bis 9 ms auf einem M5 Pro.
+
+## Überschlag
+
+Beim [Überschlag](fahrphysik.md#unfälle) zählt jede Berührung mit dem Boden für sich. Karosserie nimmt ab 1,6 m/s Schaden, ein Rad ab 6,5 m/s. Die Zone folgt der Stelle, die aufschlägt. So bekommt auch das Dach Beulen. Ein Wagen auf der Seite oder dem Dach braucht jemanden, der ihn mit **E** aufrichtet. Repariert ist er damit nicht.
 
 ## Schmutz und Nässe
 
@@ -62,10 +72,12 @@ Wie nass ein Fahrzeug ist, berechnet jeder Client [selbst](../games/linden/vehic
 
 ## Lokale Prüfung
 
+`car_doors` prüft Klemmen, Abreißen, Sitzwechsel und Übertragung der Türen. `check3d doors` fotografiert alle Modelle mit offenen, verbeulten und abgerissenen Türen, `check3d boarding` das Ein- und Aussteigen in Einzelbildern.
+
 `grime` prüft Strecken, Regen, Dach und Übertragung an zwei Clients, die Grafikprüfung `bodywork` Wasser, Schmutzhöhe, Lesbarkeit und Ruhe aus der Ferne.
 
 
-`luajit tests/vehicle_damage.lua` prüft die beiden Geschwindigkeitsgrenzen in 3.601 Richtungen, Gegenverkehr, Auffahren, Quertreffer, Reparatur und wiederholte Kontaktversuche. Die [Geometrieprobe](../tests/vehicle_damage_render.lua) durchläuft alle 15 Modelle mit vier Seiten und drei Schadensstufen.
+`luajit tests/vehicle_damage.lua` prüft die beiden Geschwindigkeitsgrenzen in 3.601 Richtungen, Gegenverkehr, Auffahren, Quertreffer, Reparatur und wiederholte Kontaktversuche. Die [Geometrieprobe](../tests/vehicle_damage_render.lua) durchläuft alle 16 Modelle mit vier Seiten und drei Schadensstufen.
 
 Die [Bildprobe](../tests/vehicle_damage_graphics.lua) läuft mit dem vorhandenen Grafikprogramm in einem unsichtbaren Fenster. Im Projektstamm lässt sich dafür eine temporäre Ressourcenwurzel anlegen. Über `RPC_BINARY` lässt sich ein vorhandener Build aus einem anderen Arbeitsverzeichnis auswählen.
 

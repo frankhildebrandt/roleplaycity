@@ -131,6 +131,7 @@ function Hud:present(view, time)
         local cars = view.world and view.world.vehicles
         local car = cars and cars.list[view.me.state.car]
         view.vehicleService = view.vehicleService or car and require("games.linden.vehicles.assistance").prompt(car)
+            or car and require("games.linden.vehicles.instruments.hint")(car)
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
         if shortcut or admin and admin.debug then edge = 0 end
@@ -142,6 +143,7 @@ function Hud:present(view, time)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     require("games.linden.klint.rental.prompt")(view,self.fonts)
+    require("games.linden.vehicles.prompt")(view, self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

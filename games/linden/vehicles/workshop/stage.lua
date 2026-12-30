@@ -1,5 +1,6 @@
 local render = require("games.linden.vehicles.render")
 local Parts = require("games.linden.vehicles.articulation")
+local Underglow = require("games.linden.vehicles.custom.underglow")
 local Tuning = require("games.linden.vehicles.tuning")
 local Stage = {}
 Stage.__index = Stage
@@ -10,7 +11,7 @@ local floor = {height = function() return 0 end}
 function Stage.new(source)
     local car = {
         spec = source.spec, kind = source.kind, id = source.id, model = source.model,
-        display = source.display,
+        display = source.display, studio = true,
         x = 0, y = 0, z = 0, yaw = -0.91, steer = 0, speed = 0, wheel = 0, crank = 0, roof = source.roof,
     }
     Tuning.apply(car, source.code)
@@ -41,6 +42,8 @@ function Stage:render(renderer, layout)
     overlay.clear(0x10232b)
     overlay.glow(cx, h*0.41, w*0.84, h*0.83, 0x84a8a2)
     renderer:atmosphere(0.52,0.68,-0.49, 0,0,0,0,0)
+    if Underglow.lit(car) then Underglow.light(renderer, car, clock.now(), 9) end
+    renderer:illuminate(0,1,0)
     renderer:beginShadow(0,0, -0.35,0.82,0.61, size*1.35,target,size*2.7)
     render(self, renderer, camera, true)
     renderer:endShadow()

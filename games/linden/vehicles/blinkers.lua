@@ -4,7 +4,7 @@ local beat = 0.7
 -- Only the driver switches the indicators. The same choice again turns them off.
 function Blinkers.toggle(world, player, choice)
     local car = world.vehicles and world.vehicles.list[player.state.car]
-    if not car or car.driver ~= player.id or not car.spec.turn then return end
+    if not car or car.driver ~= player.id or not car.spec.indicators then return end
     car.signal = car.signal ~= choice and choice or 0
 end
 

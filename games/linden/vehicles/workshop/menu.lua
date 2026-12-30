@@ -1,26 +1,18 @@
 local Panel = require("games.linden.ui.panel")
 local Palette = require("games.linden.palette")
+local Parts = require("games.linden.vehicles.tuning.parts")
 local Money = require("games.linden.economy.money")
-local Custom = require("games.linden.vehicles.custom")
+local Names = require("games.linden.vehicles.workshop.names")
+local Tabs = require("games.linden.vehicles.workshop.tabs")
 local Menu = {}
-local titles = {"Lack", "Akzent", "Details", "Felgen", "Folie", "Dienst", "Technik"}
-local fields = {"paint", "accent", "trim", "rim", "wrap", "service", "motor", "brakes"}
-local names = {rim = Custom.rims, wrap = Custom.wraps, service = Custom.services,
-    motor = {"Serie", "Sport", "Rennsport"}, brakes = {"Serie", "Sport", "Rennsport"}}
 local paper, mint, soft, ink = 0xfff9ee, 0x91e2c6, 0xaac0c2, 0x11232a
 
 local function choice(key, index)
     return {field = key, value = index}
 end
 
-local function name(field, value)
-    local list = names[field]
-    if list then return list[value+1] end
-    return Palette.colors[value] or "Werksfarbe"
-end
-
 function Menu.layout(self)
-    local layout = Panel.layout(self.stage.car.spec.cycle and 2 or #titles, 10)
+    local layout = Panel.layout(#self.tabs, 10)
     layout.items = {}
     return layout
 end
@@ -71,12 +63,12 @@ local function palette(self, l, fonts, key, value)
     end
     button(l, fonts, split(rows[9],1,2), choice(key,0), "Werksfarbe", value == 0)
     button(l, fonts, split(rows[9],2,2), "page", "Palette  " .. self.page .. " / 2   >")
-    local label = key == "trim" and "Felgen und Folie" or titles[self.tab]
-    Panel.label(fonts.bold, label .. "  ·  " .. name(key,value), l.x, rows[10].cy, size, paper, l.size)
+    local label = key == "trim" and "Felgen und Folie" or Names.field(key)
+    Panel.label(fonts.bold, label .. "  ·  " .. Names.choice(key,value), l.x, rows[10].cy, size, paper, l.size)
 end
 
 local function catalogue(self, l, fonts, key, value)
-    local list = names[key]
+    local list = Names.list(key)
     local columns = #list > 10 and 2 or 1
     for i, label in ipairs(list) do
         local r = split(l.rows[math.ceil(i/columns)], (i-1)%columns+1, columns)
@@ -93,31 +85,48 @@ local function catalogue(self, l, fonts, key, value)
     end
 end
 
-local function engineering(self, l, fonts, fit)
-    for i, key in ipairs({"motor","brakes"}) do
-        local start = (i-1)*4
-        local label = i == 1 and "Beschleunigung" or "Bremskraft"
-        Panel.label(fonts.bold, label, l.x, l.rows[start+1].cy, 18, paper, l.size)
-        for j, title in ipairs(names[key]) do
-            button(l, fonts, split(l.rows[start+2],j,3), choice(key,j-1), title, fit[key] == j-1)
-        end
-        local units = i == 1 and 16 or 14
-        local text = "Sport  +" .. units .. " %     ·     Rennsport  +" .. units*2 .. " %"
-        Panel.label(fonts.body, text, l.x, l.rows[start+3].cy, 15, soft, l.size)
-    end
-    Panel.label(fonts.body, "Die Höchstgeschwindigkeit bleibt gleich.", l.x, l.rows[10].cy, 16, soft, l.size)
+-- One coloured button for each tube light.
+local function lights(l, r, key, index, selected)
+    area(l, r, choice(key, index))
+    if selected or Panel.hit(r, input.position()) then overlay.rect(r.x, r.y, r.w, r.h, 9, selected and mint or paper) end
+    overlay.rect(r.x+3, r.y+3, r.w-6, r.h-6, 7, Parts.glow[index+1].color)
 end
 
-local function review(self, l, fonts, fit)
-    local size, row = l.small and 14 or 17, 1
-    for i, key in ipairs(fields) do
-        if fit[key] ~= self.base[key] then
-            local r = l.rows[row]
-            local label = i == 7 and "Motor" or i == 8 and "Bremsen" or titles[i]
-            Panel.label(fonts.body, label, r.x, r.cy, size, soft, r.w*0.36)
-            Panel.label(fonts.bold, name(key,fit[key]), r.x+r.w, r.cy, size, paper, r.w*0.6,"right")
-            row = row+1
+-- Every part has a line that tells what the chosen one does and its choices below.
+local function parts(self, l, fonts, fields, fit)
+    local size, row = l.small and 13 or 16, 1
+    for _, key in ipairs(fields) do
+        local value, list, r = fit[key], Names.list(key), l.rows[row]
+        local price = Parts[key][value+1].price
+        local text = Names.effect(key, value)
+        if price then text = (text == "" and "" or text .. "  ·  ") .. Money.format(price) end
+        if key == "glow" then text = list[value+1] end
+        Panel.label(fonts.bold, Names.field(key), l.x, r.cy, size+2, paper, l.size*0.3)
+        Panel.label(fonts.body, text, l.x+l.size, r.cy, size-1, soft, l.size*0.68, "right")
+        local columns = #list > 6 and 4 or #list > 4 and 3 or #list
+        for i, title in ipairs(list) do
+            local cell = split(l.rows[row+math.ceil(i/columns)], (i-1)%columns+1, columns)
+            if key == "glow" then lights(l, cell, key, i-1, value == i-1)
+            else button(l, fonts, cell, choice(key,i-1), title, value == i-1) end
         end
+        row = row + 1 + math.ceil(#list/columns)
+    end
+end
+
+-- A long list of changes takes two columns.
+local function review(self, l, fonts, fit)
+    local size, changes = l.small and 14 or 17, {}
+    for _, key in ipairs(Tabs.fields) do
+        if fit[key] ~= self.base[key] then changes[#changes+1] = key end
+    end
+    local columns = #changes > 8 and 2 or 1
+    local lines = math.max(8, math.ceil(#changes/columns))
+    local top, height = l.rows[1].y, (l.rows[9].y - l.rows[1].y)/lines
+    for i, key in ipairs(changes) do
+        local r = split(l.rows[1], math.ceil(i/lines), columns)
+        local y = top + ((i-1)%lines + 0.5)*height
+        Panel.label(fonts.body, Names.field(key), r.x, y, size, soft, r.w*0.4)
+        Panel.label(fonts.bold, Names.choice(key,fit[key]), r.x+r.w-6, y, size, paper, r.w*0.55, "right")
     end
     if self:price() == 0 then
         Panel.label(fonts.bold, "Kostenloser Umbau", l.x, l.rows[10].cy, size, mint, l.size)
@@ -129,18 +138,19 @@ local function review(self, l, fonts, fit)
     end
 end
 
+local pages = {palette = palette, catalogue = catalogue}
+
 function Menu.draw(self, fonts)
     local l, car = self.layout, self.stage.car
-    local key = fields[self.tab]
+    local tab = self.tabs[self.tab]
     local size = l.small and 13 or 16
-    Panel.draw(l, fonts, car.spec.name, car.spec.category, titles, self.review and 0 or self.tab)
+    Panel.draw(l, fonts, car.spec.name, car.spec.category, Tabs.titles(self.tabs), self.review and 0 or self.tab)
     if self.review then
         review(self, l, fonts, car.fit)
     else
         for i, tab in ipairs(l.tabs) do area(l, tab, {tab=i}) end
-        if self.tab <= 3 then palette(self, l, fonts, key, car.fit[key])
-        elseif self.tab == 7 then engineering(self,l,fonts,car.fit)
-        else catalogue(self,l,fonts,key,car.fit[key]) end
+        if tab.page == "parts" then parts(self, l, fonts, tab.fields, car.fit)
+        else pages[tab.page](self, l, fonts, tab.fields[1], car.fit[tab.fields[1]]) end
     end
     local notice = self.waiting and (self.waiting == "save" and "Umbau wird gespeichert …" or "Konto wird geladen …")
         or self.note or (self.review and "Ersetzt den Ausbau für dieses Modell." or "Vorschau  ·  Änderungen erst nach Bestätigung")

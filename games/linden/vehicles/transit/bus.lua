@@ -14,7 +14,7 @@ local bus = {
     frontZ = -4.239, rearZ = 4.22, plateY = 0.407,
     lightX = 0.762, lightY = 0.722, lightZ = -4.251,
     tailX = 0.903, tailY = 0.862, tailZ = 4.246, third = {2.385,4.207,0.626,0.044},
-    turn = {{0.918,0.779,-4.253,0.036,0.15}, {0.903,0.738,4.248,0.19,0.062}},
+    indicators = {{0.918,0.779,-4.253,0.036,0.15}, {0.903,0.738,4.248,0.19,0.062}},
     paint = 0x07828a, accent = 0xfaecd3,
     roofY = 2.827, roofZ = -2.539,
     stripeX = 1.165, stripeY = 0.73, stripeZ = -0.75, stripeLength = 1.62,

@@ -3,6 +3,7 @@ local Packet = {}
 local Fleet = require("games.linden.admin.fleet")
 local floor, abs, char = math.floor, math.abs, string.char
 local angle = 32767 / math.pi
+local pace, burning = 300, 32768     -- up to 109 m/s in either direction. The top bit of the gear marks nitrous oxide.
 local width, limit = 24, 1024
 local ground = 2^20     -- millimetres below zero that fit into a car's elevation
 local perPacket = floor((limit - #"obj 999999999999 U99\n") / width)
@@ -28,17 +29,20 @@ local function orientation(p)
     return scaled(p.qx, scale) .. scaled(p.qy, scale) .. scaled(p.qz, scale) .. scaled(p.qw, scale)
 end
 
--- Each row carries an absolute pose, including ownership, even on the lossy channel.
+-- Each row carries an absolute pose, including ownership, even on the lossy channel. A car that rolls over does not
+-- steer and sends its tilt instead.
 function Packet.row(p)
     if p.yaw then
         -- A car ID fits in a byte, elevation in 21 bits. Three bits above it hold the brake lamps and the indicators.
-        local engine = (1 + (p.gear or 0)) * 4096 + floor((p.rpm or 0) / 5 + 0.5)
+        local engine = (p.burning and burning or 0) + (1 + (p.gear or 0)) * 4096 + floor((p.rpm or 0) / 5 + 0.5)
         local lamps = (p.braking and 1 or 0) + 2 * (p.signal or 0)
         local y = floor(p.y * 1000 + 0.5) + ground + lamps * 2 * ground
-        return "C" .. char(floor(engine/256), p.id, p.driver or 0) .. position(p.x)
+        local kind, a, b = "C", scaled(p.steer, 10000), scaled(p.wheel, angle)
+        if p.tumbling then kind, a, b = "T", scaled(p.pitch, angle), scaled(p.roll, angle) end
+        return kind .. char(floor(engine/256), p.id, p.driver or 0) .. position(p.x)
             .. char(floor(y/65536)) .. word(y % 65536) .. char(engine % 256) .. position(p.z)
-            .. scaled(p.yaw, angle) .. scaled(p.speed, 1000)
-            .. scaled(p.steer, 10000) .. scaled(p.wheel, angle)
+            .. scaled(p.yaw, angle) .. scaled(p.speed, pace)
+            .. a .. b
     end
     return (p.asleep and "S" or "A") .. word(p.id) .. char(p.held or 0)
         .. position(p.x) .. position(p.y) .. position(p.z) .. orientation(p)
@@ -76,21 +80,25 @@ local function read(data, i, receiver)
         end
         return
     end
-    if owner > 128 or (kind ~= "C" and kind ~= "A" and kind ~= "S") then return end
-    if kind == "C" then id = data:byte(i + 2) end
-    local object = (kind == "C" and receiver.cars or receiver.bodies)[id]
-    if kind == "C" and Fleet.extra(id) then object = id end
+    if owner > 128 or (kind ~= "C" and kind ~= "T" and kind ~= "A" and kind ~= "S") then return end
+    local vehicle = kind == "C" or kind == "T"
+    if vehicle then id = data:byte(i + 2) end
+    local object = (vehicle and receiver.cars or receiver.bodies)[id]
+    if vehicle and Fleet.extra(id) then object = id end
     if not object then return end
     local x, z = metres(data, i + 4), metres(data, i + 12)
-    local y = kind == "C" and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
+    local y = vehicle and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
     if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
     local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
     local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
     if owner == 0 then owner = nil end
-    if kind == "C" then
-        local speed, steer = b / 1000, c / 10000
-        if abs(a) > 32767 or abs(d) > 32767 or speed < -5 or speed > 20 or abs(steer) > 0.62 then return end
+    if vehicle then
+        local tumbling = kind == "T"
+        local speed, steer = b / pace, tumbling and 0 or c / 10000
+        if abs(a) > 32767 or abs(d) > 32767 or abs(speed) > 105 or abs(steer) > 0.62 then return end
         local engine = data:byte(i+1) * 256 + data:byte(i+11)
+        local boosted = engine >= burning
+        engine = engine % burning
         local gear, rpm = floor(engine / 4096) - 1, (engine % 4096) * 5
         local model = Fleet.extra(id) and Fleet.kind(id) or object.kind
         local spec = profiles[model or 1]
@@ -98,7 +106,8 @@ local function read(data, i, receiver)
         local lamps = floor(data:byte(i+8) / 32)
         return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
             braking = lamps % 2 == 1, signal = floor(lamps / 2),
-            yaw = a / angle, speed = speed, steer = steer, wheel = d / angle}
+            burning = boosted, yaw = a / angle, speed = speed, steer = steer, wheel = not tumbling and d / angle or nil,
+            tumbling = tumbling or nil, pitch = tumbling and c / angle or nil, roll = tumbling and d / angle or nil}
     end
     local norm = math.sqrt(a*a + b*b + c*c + d*d)
     if abs(norm - 32767) > 1 or math.min(a, b, c, d) < -32767 then return end

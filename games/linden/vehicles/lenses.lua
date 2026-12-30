@@ -58,7 +58,7 @@ function Lenses.build(g, spec, state)
         local y, z, w, h = unpack(spec.third)
         g:box(0, y, z, w, h, 0.006, stop)
     end
-    for _, lens in ipairs(spec.turn or {}) do
+    for _, lens in ipairs(spec.indicators or {}) do
         Lenses.turn(g, lens, state.signal, lens[3] < 0 and {-1, 1} or state.rear)
     end
 end

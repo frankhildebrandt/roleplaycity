@@ -96,7 +96,8 @@ local function roadside()
     f.store.failed = false
     f:action(player, cmd, "serviced")
     assert(car.damage == 0 and car.dents == 0 and car.energy == 0.15 and player.economy.bank == bank-offer.price)
-    assert(Power.step(car, 1, false, 14, 1/60) > 0)
+    assert(fleet:step(player, {forward=1}, 0.5) and car.speed > 0)
+    assert(fleet:step(player, nil, 1) and car.speed == 0)
     car.energy, car.damage, car.dents = 0, 0.6, 9
     local fuelOnly = Assistance.offer(car).price
     assert(fuelOnly == 8500 + math.floor(Power.spec(car).capacity * 0.15 * Stations.prices.diesel + 0.5))

@@ -35,7 +35,10 @@ function Draw.layout(ui, a)
         l.page, l.pages = math.ceil(ui.index/5), math.ceil(#ui.list/5)
         l.first = (l.page-1)*5 + 1
         l.previous, l.more = pager(row, row.x), pager(row, row.x+row.w*0.68)
-        if ui.tab == 2 then
+        if item.command then
+            l.action, l.command = item.active and "Ausschalten" or "Einschalten", item.command
+            l.hint = "Gilt für dieses Fahrzeug, bis das Serverteam sie wieder ändert."
+        elseif ui.tab == 2 then
             l.action, l.command = "Hinzufügen", "item " .. a.revision .. " " .. item.id
             l.hint = "Eine Einheit ins eigene Inventar übernehmen"
         else

@@ -39,6 +39,7 @@ else()
         native/gpu/sunrays.cpp
         native/gpu/occlusion.cpp
         native/graphics/noise.cpp
+        native/gpu/gamepad.cpp
         native/gpu/input.cpp
         native/gpu/lamp.cpp
         native/gpu/materials.cpp

@@ -25,7 +25,7 @@ end
 -- The headlight and the indicators that turn with the handlebars.
 local function steered(g, spec, signal)
     spec.headlight(g)
-    if spec.barTurn then Lenses.turn(g, spec.barTurn, signal, {-1, 1}) end
+    if spec.barIndicator then Lenses.turn(g, spec.barIndicator, signal, {-1, 1}) end
 end
 
 -- An occupied cycle also names the indicators that are lit.

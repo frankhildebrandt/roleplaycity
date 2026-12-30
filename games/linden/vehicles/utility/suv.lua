@@ -15,7 +15,7 @@ local car = {
     frontZ = -2.33, rearZ = 2.33, plateY = 0.455,
     lightX = 0.653, lightY = 0.779, lightZ = -2.281,
     tailX = 0.641, tailY = 0.795, tailZ = 2.281, third = {1.622,1.74,0.474,0.037},
-    turn = {{0.654,0.692,-2.283,0.184,0.02}, {0.789,0.8,2.283,0.036,0.1}},
+    indicators = {{0.654,0.692,-2.283,0.184,0.02}, {0.789,0.8,2.283,0.036,0.1}},
     roofY = 1.8, roofZ = 0.23,
     stripeX = 0.955, stripeY = 0.636, stripeZ = 0, stripeLength = 1.75,
     bodyZ = 2.25, sill = 0.256, belt = 0.92, bevel = 0.102, flare = 0.048, lip = 0.124,

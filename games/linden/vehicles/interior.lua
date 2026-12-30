@@ -63,12 +63,12 @@ function Interior.hour(g)
     g:box(0, 0.016, 0, 0.008, 0.034, 0.003, cabin)
 end
 
--- The left instrument reads 0–80 km/h. The right shares Lindenholm's civic clock.
+-- The left instrument reads 0–280 km/h and stops at its end. The right shares Lindenholm's civic clock.
 function Interior.gauges(renderer, cache, car, pitch, roll, stamp)
     local spec = car.spec or Chassis
     local h, d = spec.seatY + 0.927, spec.seatZ - 0.599
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX-0.087, h, d)
-    local fraction = math.abs(car.speed)*3.6/80
+    local fraction = math.min(1, math.abs(car.speed)*3.6/280)
     renderer:draw(cache.needle, x, y, z, car.yaw, pitch, roll + (1 - 2*fraction)*2*math.pi/3)
     local hour, minute = Clocks.angles(stamp)
     x, y, z = Chassis.mount(car, pitch, roll, spec.seatX+0.087, h, d)

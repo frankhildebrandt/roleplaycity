@@ -124,7 +124,7 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
-    if session.replication then session.replication:update(dt) end
+    if session.replication then session.replication:update(dt, session.players) end
     self.actors:update(session.players, dt, session.tick)
     if session.inbox and session.inbox.ink then
         for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
@@ -160,6 +160,7 @@ end
 function Client:control(dt)
     local editing = self.editor and self.editor.active
     local settings = self.settings
+    if self.style.handheld then self.style.handheld(self, dt) end
     if self.photos then self.photos:update(self) end
     if self.session.closed then
         if settings and settings.active then settings:cancel() settings:apply(self) end
@@ -205,7 +206,12 @@ function Client:control(dt)
             automatic = true
         end
     end
-    self.session:move(x, z, run, control)
+    local replication, stamp = self.session.replication, nil
+    if replication and replication.steer then
+        local id = self.session.id
+        stamp = replication:steer(self.session.players[id], self.actors.visible[id], dt, x, z, run, control)
+    end
+    self.session:move(x, z, run, control, stamp)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
     modal = modal or (self.gestures and self.gestures.active) or (self.photos and self.photos.mode)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit

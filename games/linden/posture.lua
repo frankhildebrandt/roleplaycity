@@ -9,8 +9,13 @@ local floor, min = math.floor, math.min
 -- the hand timer for grip strength. Unmounted poses retain their original encoding.
 local stride = 65536
 assert(101 * 6 * 12 * 6 < stride and #Plan.sites <= 3)
+
+-- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
+local row = 128
+assert(Posture.maxCar < row)
+
 local function slot(state)
-    if state.car then return state.car end
+    if state.car then return state.car + row * ((state.seat or 1) - 1) end
     if state.bed then return state.bed + 63 end
     if state.carry then return state.carry + 2047 end
     return 0
@@ -59,9 +64,12 @@ function Posture.read(state, data)
     state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
     if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
     local object = n[4] * 64 + n[5]
-    if object > 2047 then state.carry = object - 2047
     -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
-    elseif state.sitting and object > 0 and object <= Posture.maxCar then state.car = object
+    if state.sitting and object > 0 then
+        local car, seat = object % row, floor(object / row) + 1
+        if car == 0 or car > Posture.maxCar then return end
+        state.car, state.seat = car, seat > 1 and seat or nil
+    elseif object > 2047 then state.carry = object - 2047
     elseif object > 63 then state.bed = object - 63
     elseif object > 0 then return end
     local lift = n[6] * 64 + n[7]

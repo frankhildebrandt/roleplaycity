@@ -74,7 +74,7 @@ end
 local function request(exchange, player, here, data)
     if data == "view" or data == "conway" then return "ready" end
     local revision, action = data:match("^(%d+) (.+)$")
-    if not revision or #data > 72 then return "invalid" end
+    if not revision or #data > 96 then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
     local draft = Record.decode(Record.encode(player.economy))
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end

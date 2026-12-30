@@ -56,11 +56,20 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
     }, Motion)
 end
 
+-- Follow a way into a car or out of it.
+local function board(self)
+    local x, z, yaw, seated, pace = self.passage:sample()
+    self.x, self.z, self.yaw, self.seated, self.seat = x, z, yaw, seated, seated
+    self.eyeY = self.height + (self.gait.gain * (1 - seated) - self.drop * seated) * self.scale
+    return seated, pace
+end
+
 -- Interpolate only the visible skeleton. The server and collision system retain the actual seat.
 function Motion:place(player, dt)
     local seated = player.state.sitting
     local current = seated and self.sitting or self.standing
     current.x, current.z, current.yaw = player.x, player.z, player.yaw
+    if self.passage then return board(self) end
     local target = seated and 1 or 0
     self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
     local blend = ease(self.seat)
@@ -108,15 +117,15 @@ function Motion:apply(player, time, actors, world)
     local dt = self.time and time - self.time or 1
     if self.ladder ~= player.state.climb then self.ladder, self.grip, dt = player.state.climb, nil, 1 end
     if dt <= 0 or dt > 0.25 then dt = 1 end
-    local state, distance, seated = player.state, player.distance or 0, self:place(player, dt)
+    local state, distance, seated, pace = player.state, player.distance or 0, self:place(player, dt)
     local pose, gait, act, face, now, torso = self.pose, self.gait, self.act, self.face, self.now, self.torso
-    local speed, scale, stagger = player.speed * (1 - seated), self.scale, self.stagger
+    local speed, scale, stagger = (pace or player.speed) * (1 - seated), self.scale, self.stagger
     stagger:update(player, dt)
     self.strayX, self.strayZ = stagger.x, stagger.z
     self.x, self.z = self.x + stagger.x, self.z + stagger.z
     self.leap:update(state.climb and 0 or player.lift or state.lift or 0, dt)
     local walking = speed > 0 and self.leap.height < 0.03
-    local travel = walking and max(0, distance - (self.distance or 0)) or 0
+    local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
     self.time, self.distance = time, distance
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)

@@ -1,6 +1,7 @@
 local Tuning = require("games.linden.vehicles.tuning")
 local Stage = require("games.linden.vehicles.workshop.stage")
 local Menu = require("games.linden.vehicles.workshop.menu")
+local Tabs = require("games.linden.vehicles.workshop.tabs")
 local Workshop = {}
 Workshop.__index = Workshop
 local notes = {
@@ -12,7 +13,7 @@ local notes = {
 function Workshop.new(car, hud)
     return setmetatable({
         hud = hud, source = car, stage = Stage.new(car), base = car.fit, original = car.code,
-        tab = 1, page = 1, payment = "bank",
+        tabs = Tabs.list(car.spec), tab = 1, page = 1, payment = "bank",
     }, Workshop)
 end
 
@@ -47,6 +48,7 @@ function Workshop:choose(field, value)
     local car = self.stage.car
     local fit = Tuning.decode(car.spec, car.code)
     fit[field] = value
+    if field == "glow" and fit.pulse == 0 then fit.pulse = 1 end
     local code = Tuning.encode(fit)
     if code ~= car.code then Tuning.apply(car, code) end
     self.note = nil

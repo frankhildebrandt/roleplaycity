@@ -32,6 +32,15 @@ local function toggle(title, detail, on, command)
     return {title = title, detail = detail, active = on, value = on and "An" or "Aus", command = command}
 end
 
+-- At the wheel, offer the settings of this car. On foot, offer all models.
+function Catalog.garage(view)
+    local me, fleet = view.me, view.world and view.world.vehicles
+    local car = fleet and me and me.state.car and fleet.list[me.state.car]
+    if not car or car.driver ~= me.id then return Catalog.cars end
+    local held = not car.unleashed
+    return {toggle("Drosselung bei 280 km/h", car.spec.name, held, held and "limiter 0" or "limiter 1")}
+end
+
 function Catalog.session(a)
     local fly, noclip = a.mode == "fly", a.mode == "noclip"
     return {

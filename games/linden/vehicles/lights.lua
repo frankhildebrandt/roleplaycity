@@ -5,13 +5,14 @@ local Lights = {}
 
 -- Queue contact shadows before Renderer:begin consumes the next pass's lighting.
 function Lights.contacts(renderer, car, pitch, roll)
+    if car.tumbling then return end
     local spec = car.spec or Chassis
     for side = -1, spec.cycle and -1 or 1, 2 do
         for axle = -1, 1, 2 do
             local u, v = side*spec.track, axle*spec.axle
             local wheel = Chassis.wheel(car, u, v)
             if not wheel or wheel.contact then
-                local h = wheel and wheel.travel or 0
+                local h = Chassis.tread(car, wheel)
                 local x, y, z = Chassis.mount(car, pitch, roll, u-0.085, h, v)
                 renderer:contact(x, y, z, Chassis.mount(car, pitch, roll, u+0.085, h, v))
             end
@@ -81,10 +82,17 @@ end
 function Lights.road(renderer, world, car)
     local power = world.environment and world.environment.lamps or 0
     if power <= 0 then return end
-    local spec, ride = car.spec or Chassis, car.suspension
+    local spec, ride = car.spec or Chassis, car.tumbling and car or car.suspension
     local pitch, roll = ride and ride.pitch or 0, ride and ride.roll or 0
     ahead(renderer, world, car, spec, pitch, roll, power)
     behind(renderer, world, car, spec, pitch, roll, power)
+end
+
+-- Burning nitrous oxide throws its blue light on the road behind the car.
+function Lights.flame(renderer, car)
+    local spec = car.spec or Chassis
+    local x, y, z = Chassis.mount(car, 0, 0, 0, 0.3, spec.halfLength + 0.45)
+    renderer:movingLight(x, y, z, 4.5, 0x5a9cff, 3 + 0.8 * math.sin(clock.now() * 90))
 end
 
 return Lights

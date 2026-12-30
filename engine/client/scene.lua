@@ -184,8 +184,9 @@ local function behind(glass, camera)
     return result
 end
 
+-- The player's own choice, and what the camera adds to it at speed.
 function Scene:fov()
-    return self.graphics and self.graphics.fov or self.style.fov
+    return math.min(100, (self.graphics and self.graphics.fov or self.style.fov) + (self.widen or 0))
 end
 
 -- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
@@ -265,6 +266,7 @@ end
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
+    self.widen = camera.widen
     window.begin()
     local sun = climate and climate.light or style.sun
     if climate then

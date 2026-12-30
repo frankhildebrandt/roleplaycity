@@ -29,6 +29,7 @@ und 1.600 kg Ladung angesetzt. Füllstand und Umbauten ändern die Masse im Spie
 | 13 | Kaimücke | 97 | Elektro | 0,48 kWh | 1 | 1,00 |
 | 14 | Fährliebe 50 | 178 | Benzin | 5,5 l | 3 | 8,92 |
 | 15 | Wattfalke 72 | 272 | Benzin | 16 l | 6 | 5,32 |
+| 16 | Kliffwerk Orkan | 1.420 | Benzin | 72 l | 6 | 3,44 |
 
 Bei den Zweirädern fasst die letzte Spalte die festen Antriebsstufen zusammen. Beim
 Fahrrad dreht sich das Rad pro Kurbelumdrehung 2,5-mal. Der E-Scooter hat einen Radnabenmotor.
@@ -40,7 +41,7 @@ Die [Automatik](../games/linden/vehicles/power/gearbox.lua) berechnet die Drehza
 Gang dreht der Lindenkai 4 mit 0,325 m Radradius und 2,05 × 4,11 rund 3.218 U/min.
 Beim Anfahren hält eine vereinfachte Kupplung mindestens die Leerlaufdrehzahl.
 Unter Teillast schaltet die Automatik früher hoch. Die niedrigere Rückschaltdrehzahl
-verhindert Pendeln. Am Berg muss der nächste Gang nach der Schaltpause noch genügend
+verhindert Pendeln. Bei Vollgas wählt sie den Gang mit der größten Zugkraft. Am Berg muss der nächste Gang nach der Schaltpause noch genügend
 Zugkraft liefern. Die Pause dauert je nach Modell 0,10 bis 0,29 Sekunden.
 
 Die [Längsdynamik](../games/linden/vehicles/power.lua) interpoliert die Drehmomentkurve
@@ -48,10 +49,9 @@ der Verbrenner in Nm. Bei E-Motoren begrenzt zunächst das Drehmoment, dann die 
 den Vortrieb. Beim Fahrrad gilt dasselbe Prinzip für die Tretleistung im Sprint.
 Das Motormoment mal Gesamtübersetzung und Wirkungsgrad, geteilt durch den Radradius,
 ergibt die Radkraft in Newton. Diese Kraft geteilt durch die Masse ergibt die Beschleunigung.
-Der Katalogwert `acceleration` begrenzt sie beim Anfahren. Jede Motorstufe erhöht den
-Vortrieb um 16 %, jede Bremsstufe die Bremskraft um 14 %. Modell- und Straßenlimit bleiben
-erhalten. Die Gegentaste bremst zunächst bis zum Stillstand. Nach 0,18 Sekunden in Neutral
-beginnt die Gegenfahrt. Rückwärts gelten höchstens 5 m/s, bei Zweirädern 1,3 m/s.
+Bei Autos begrenzt die Haftung der Antriebsachse den Vortrieb, siehe [Fahrphysik](fahrphysik.md).
+Bei Zweirädern gilt der Katalogwert `acceleration`. Die Gegentaste bremst zunächst bis zum
+Stillstand, danach beginnt die Gegenfahrt. Rückwärts gelten höchstens 12 m/s, bei Zweirädern 1,3 m/s.
 
 ## Energie und Schäden
 
@@ -66,8 +66,8 @@ die tatsächliche Bremsarbeit, maximal 2,4 m/s² Verzögerung und die Ladeleistu
 Die mechanische Bremse übernimmt den Rest, auch bei vollem Akku. Ein vollständig leerer
 Speicher bleibt bis zum Tanken oder Laden ohne Vortrieb. Das Fahrrad braucht keinen Speicher.
 
-Schäden mindern den Vortrieb mit dem Faktor `1 − 0,70 × Schaden²`. Bei halbem Schaden
-bleiben 82,5 % verfügbar. Bei Totalschaden bleibt das Fahrzeug bis zur Pannenhilfe stehen.
+Schäden mindern bei Autos den Vortrieb mit dem Faktor `1 − 0,55 × Schaden²`, eine eingedrückte
+Front kostet bis zu 25 % zusätzlich. Bei Zweirädern gilt `1 − 0,70 × Schaden²`. Bei Totalschaden bleibt das Fahrzeug bis zur Pannenhilfe stehen.
 
 ## Schnittstelle und Prüfung
 
