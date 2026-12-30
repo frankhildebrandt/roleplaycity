@@ -12,9 +12,16 @@ local function climate(fronts, seconds)
     return {seconds = seconds, weather = base, base = base, cells = fronts:read(seconds, 1)}
 end
 
+-- The first showers differ after every start of a server. The tests need the same ones each time.
+local function predictable(options)
+    local server = Environment.new(options)
+    server.fronts = Fronts.new(rule, 1767000000)
+    return server
+end
+
 -- A player who joins later computes the same weather as the server and everybody else.
 local function synchronous()
-    local server = Environment.new()
+    local server = predictable()
     server.origin = server.origin - 5000
     local early = assert(Environment.decode(server:packet(), nil, 10))
     server.origin = server.origin - 30
@@ -119,7 +126,7 @@ end
 
 -- A chosen weather takes over everywhere, and the cells come back with "auto".
 local function override()
-    local server = Environment.new()
+    local server = predictable()
     server.origin = server.origin - 5000
     server:setWeather("rain", 0)
     assert(#server:conditions().cells == 0)
@@ -131,8 +138,8 @@ end
 -- The rainbow follows from the same numbers, so everybody at a place sees it at the same time. No hour of a day and no
 -- passing shower lets it jump.
 local function rainbow()
-    local server = Environment.new({time = {mode = "cycle", startHour = 6, startMinute = 0, dayMinutes = 120},
-                                    weather = {fadeSeconds = 45, sequence = {{"sun", 420}, {"clouds", 180}}}, fronts = rule})
+    local server = predictable({time = {mode = "cycle", startHour = 6, startMinute = 0, dayMinutes = 120},
+                                weather = {fadeSeconds = 45, sequence = {{"sun", 420}, {"clouds", 180}}}, fronts = rule})
     local early = assert(Environment.decode(server:packet(), nil, 0))
     local here, shown, last = {x = 0, z = 0}, 0, nil
     for seconds = 0, 7200, 60 do
