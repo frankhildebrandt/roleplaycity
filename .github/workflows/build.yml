@@ -65,12 +65,15 @@ jobs:
           $vcpkg = $env:VCPKG_INSTALLATION_ROOT
           if (-not $vcpkg) { $vcpkg = "C:/vcpkg" }
           cmake -B build -G "Visual Studio 17 2022" -A x64 -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DCMAKE_TOOLCHAIN_FILE=$vcpkg/scripts/buildsystems/vcpkg.cmake"
-      - name: Configure dedicated Ubuntu server
+      - name: Configure portable Linux client, launcher UI and server
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libluajit-5.1-dev libopus-dev ninja-build
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRPC_SERVER_ONLY=ON
+          sudo apt-get install -y --no-install-recommends libluajit-5.1-dev libopus-dev ninja-build pkg-config libgtk-3-dev \
+            libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxinerama-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRPC_PORTABLE=ON
       - run: cmake --build build --config Release --parallel 3
       - run: ctest --test-dir build -C Release --output-on-failure
       - name: Test Discord simulation, ENet over WSS, voice and updater
@@ -94,7 +97,6 @@ jobs:
           python scripts/package/native.py build build/stage
           python scripts/package/release.py notices build/stage
       - name: Package native launcher
-        if: runner.os != 'Linux'
         run: python scripts/package/launcher.py build/stage build/dist/launcher.zip
       - name: Verify the unpacked Windows launcher and artwork
         if: runner.os == 'Windows'
@@ -116,6 +118,13 @@ jobs:
           build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --check
           build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
           test "$(shasum -a 256 build/preview-*.png | cut -d' ' -f1 | sort -u | wc -l)" -eq 6
+      - name: Verify the unpacked Linux launcher and artwork
+        if: runner.os == 'Linux'
+        run: |
+          unzip -q build/dist/launcher.zip -d build/app
+          build/app/RoleplayCity/RoleplayCity --check
+          build/app/RoleplayCity/RoleplayCity --preview "$PWD/build/preview"
+          test "$(sha256sum build/preview-*.png | cut -d' ' -f1 | sort -u | wc -l)" -eq 6
       - name: Exercise two game clients on a Metal-capable Mac
         if: runner.os == 'macOS'
         run: |
@@ -148,7 +157,6 @@ jobs:
           unzip -q "build/dist/server-${{ matrix.target }}.zip" -d build/standalone
           RPC_TEST_SERVER="$PWD/build/standalone/roleplaycity-server" go test -count=1 -v -run '^TestNative$' ./internal/access
       - name: Exercise packaged native client with a signed incremental update
-        if: runner.os != 'Linux'
         shell: bash
         run: |
           cp -R engine games shaders assets build/stage/client/
@@ -162,7 +170,6 @@ jobs:
           if-no-files-found: error
           retention-days: 10
       - name: Keep the desktop launcher
-        if: runner.os != 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: launcher-${{ matrix.target }}

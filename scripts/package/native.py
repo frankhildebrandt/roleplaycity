@@ -33,10 +33,11 @@ def main() -> None:
     args = parser.parse_args()
     stage(args.build, args.output, "server", "roleplaycity-server")
     cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
+    if sys.platform == "linux" and "RPC_PORTABLE:BOOL=ON" not in cache:
+        parser.error("Configure Linux release packages with -DRPC_PORTABLE=ON")
     if "RPC_SERVER_ONLY:BOOL=ON" not in cache:
         stage(args.build, args.output, "client", "roleplaycity")
-        if sys.platform in ("darwin", "win32"):
-            stage(args.build, args.output, "ui", "roleplaycity-ui")
+        stage(args.build, args.output, "ui", "roleplaycity-ui")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,9 @@ import (
 	"strings"
 )
 
-func platformOK(p string) bool { return p == "darwin-arm64" || p == "windows-amd64" }
+func platformOK(p string) bool {
+	return p == "darwin-arm64" || p == "windows-amd64" || p == "linux-amd64"
+}
 
 func binary(platform string) string {
 	if platform == "windows-amd64" {
