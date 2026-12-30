@@ -8,9 +8,14 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
--- Match the pigment order in cosmetics.glsl. The first swatch leaves the skin unpainted.
-local function pigment(key, name, ...)
-    return {key, name, "swatches", {false, ...}, Cosmetics.labels[key]}
+local function pigment(key, name, groups)
+    return {key, name, "swatches", Cosmetics.pigments[key], Cosmetics.labels[key], groups = groups}
+end
+
+-- Longer palettes open as tiles, sorted into groups.
+local function makeup(classic)
+    return {{name = classic, ids = {1, 2, 3, 4, 5, 6, 7, 8}},
+            {name = "Auffällig", ids = {9, 10, 11, 12, 13, 14, 15, 16}}}
 end
 
 -- Pages of one area share a button in the upper row. The turn shows the figure from a helpful side, in radians.
@@ -186,9 +191,10 @@ return {
     },
     {
         area = "Make-up", title = "Make-up", reset = 1,
-        pigment("lipstick", "Lippenstift", 0xd96375, 0xed5238, 0xc71321, 0xa31f52, 0x6e111c, 0xa14a40, 0x6b214d),
-        pigment("eyeshadow", "Lidschatten", 0xedbf82, 0xa15729, 0x99597d, 0x5e2957, 0x5e7d5c, 0x263b61, 0x332e36),
-        pigment("blush", "Rouge", 0xff703b, 0xf04561, 0xbd472b),
+        pigment("lipstick", "Lippenstift", makeup("Klassisch")),
+        pigment("eyeshadow", "Lidschatten", makeup("Dezent")),
+        stepper("eyeStyle", "Augen-Make-up", Cosmetics.labels.eyeStyle),
+        pigment("blush", "Rouge"),
         stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
         stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
         stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),

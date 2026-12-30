@@ -5,17 +5,20 @@ local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local Face = require("games.linden.character.face")
 local trims, alterations, layers, fits = Collection.trims, Collection.alterations, Collection.layers, Collection.fits
--- Features that only the spacious page stores, with their widths. Append new ones. The original facial sliders
--- keep their whole step in the head of the code and store just the sixteenths above it here.
+-- Features that only the spacious page stores, with their widths. Append new ones. Each dye has room for 255 shades.
 local late = {}
 for _, key in ipairs(Torso.spacious) do late[#late + 1] = {key, 7} end
-late[#late + 1] = {"hairDye", 8}
-for _, key in ipairs(Face.fields) do late[#late + 1] = {key, 8} end
-for _, key in ipairs(Face.refined) do late[#late + 1] = {key, 4, steps = Face.scale[key]} end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye"}) do late[#late + 1] = {key, 8} end
+late[#late + 1] = {"eyeStyle", 3}
+-- They follow the second half of the makeup palettes. The original facial sliders keep their whole step in the head
+-- of the code and store just the sixteenths above it here.
+local visage = {}
+for _, key in ipairs(Face.fields) do visage[#visage + 1] = {key, 8} end
+for _, key in ipairs(Face.refined) do visage[#visage + 1] = {key, 4, steps = Face.scale[key]} end
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
@@ -27,8 +30,10 @@ for _, source in ipairs({Torso.scale, Face.scale}) do
     for key, steps in pairs(source) do Details.scale[key] = steps end
 end
 for _, key in ipairs(Face.refined) do Details.refined[key] = true end
-for _, field in ipairs(late) do
-    if not field.steps then Details.late[#Details.late + 1] = field[1] end
+for _, group in ipairs({late, visage}) do
+    for _, field in ipairs(group) do
+        if not field.steps then Details.late[#Details.late + 1] = field[1] end
+    end
 end
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
@@ -124,7 +129,7 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     for _, key in ipairs(alterations) do extend(key, alterationBits[key:sub(-5)]) end
     for _, key in ipairs(layers) do extend(key, layerBits[key]) end
     for _, key in ipairs(fits) do extend(key, trimBits) end
-    for _, field in ipairs(late) do
+    local function settle(field)
         local key, count, steps = field[1], roomy and field[2] or 0, field.steps
         local neutral = steps and 1 or defaults[key]
         local scale = roomy and not steps and Details.scale[key] or 1
@@ -136,6 +141,12 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         }
         bits = bits + count
     end
+    for _, field in ipairs(late) do settle(field) end
+    for _, key in ipairs({"lipstick", "eyeshadow"}) do
+        assert(limits[key] == 2 * Details.base[key])
+        append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
+    end
+    for _, field in ipairs(visage) do settle(field) end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize

@@ -64,7 +64,7 @@ end
 
 -- The mirror takes off outer clothes on every body section, but never the lower layer.
 local seen, preview = 0, Preview.new()
-for section = 2, Catalog.sectionCount(4) do
+for section = 3, Catalog.sectionCount(4) do
     for _, row in ipairs(Catalog.rows(4, section)) do
         preview:frame(row.view, look)
         for i = 2, #Templates.codes do

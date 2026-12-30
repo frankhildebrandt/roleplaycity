@@ -11,8 +11,8 @@ return {
     tonal = 47,
     -- Matt leather with seams in its own tone and dark metal.
     hide = 48,
-    -- Surface 15 stores the finish in bits 20–21, above print, decal, panel and sock choices.
-    finish = {satin = 2^20, lace = 2 * 2^20, velvet = 3 * 2^20},
+    -- Surface 15 stores the finish in bits 20–22, above print, decal, panel and sock choices.
+    finish = {satin = 2^20, lace = 2 * 2^20, velvet = 3 * 2^20, leather = 2^22, ribbedLeather = 5 * 2^20},
     palette = Palette.palette,
     custom = {false, unpack(Palette.palette)},
     colors = Palette.colors,

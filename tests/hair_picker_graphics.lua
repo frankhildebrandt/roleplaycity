@@ -56,15 +56,8 @@ return function(client, game)
         assert(editor.preview.notice and Look.encode(editor.draft) == editor.profile.code)
         editor:cancel()
 
-        editor:browse(3)
-        editor.picker:filter(#editor.picker.groups)
-        editor.picker:choose(#editor.picker.ids - 1)
-        assert(editor.picker.draft.hairDye == editor.picker:chosen())
-        capture("faerbung", width)
-        editor:save()
-        capture("gefaerbt", width)
-
-        editor:browse(4)
+        editor:select(4, 2)
+        editor:browse(1)
         for view, name in ipairs({"bart", "bart-profil", "bart-hinten"}) do
             editor.preview:angle(view)
             capture(name, width)
@@ -77,9 +70,9 @@ return function(client, game)
         assert(editor.draft.beardCut == Look.limits.beardCut and editor.draft.beard == 1)
 
         -- Each part of the body turns towards the viewer without clothes on top, but always in underwear.
-        for section, parts in ipairs({{}, {{1, "brust"}, {4, "ruecken"}}, {{1, "oberarme"}, {4, "unterarme"}},
-                                      {{1, "beine"}, {4, "po"}}, {{1, "intim"}}}) do
-            if section > 1 then editor:focus(section) end
+        for i, parts in ipairs({{{1, "brust"}, {4, "ruecken"}}, {{1, "oberarme"}, {4, "unterarme"}},
+                                {{1, "beine"}, {4, "po"}}, {{1, "intim"}}}) do
+            editor:focus(i + 2)
             for _, part in ipairs(parts) do
                 local row, name = unpack(part)
                 editor:choose(row)
@@ -90,7 +83,7 @@ return function(client, game)
                 local visible = editor.preview.avatar.look
                 assert(visible.briefs == 5 and visible.outfit == 8 and visible[field] == 5 and editor.preview.notice)
             end
-            assert(section == 1 or not editor:listed())
+            assert(not editor:listed())
         end
         editor:cancel()
     end
