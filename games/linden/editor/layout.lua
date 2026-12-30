@@ -20,6 +20,14 @@ end
 
 local rect = Layout.rect
 
+-- Move a control beside its label when the window has no room for a line above each one.
+local function beside(row, space)
+    local label = math.floor(row.w * 0.36)
+    row.beside = {x = row.x, w = label - 8}
+    row.x, row.w, row.cx = row.x + label, row.w - label, row.x + (row.w + label) / 2
+    row.y, row.h = row.cy - space / 2 + 2, space - 4
+end
+
 -- Fit longer groups into a compact grid with balanced rows.
 local function sections(layout, page, section, y)
     local count = Catalog.sectionCount(page)
@@ -81,43 +89,47 @@ function Layout.new(page, section, picker, draft, mode)
     end
     if mode == "sheet" or mode == "shop" then layout.tabs = {} end
     if mode == "shop" then layout.roles = rect(x, tabsY, size, tabHeight) end
-    local entries = Catalog.rows(page, section)
+    local entries = page == 5 and draft and Slots.rows(draft, section or 1) or Catalog.rows(page, section)
     local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
     local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
-    local count = page == 5 and draft and Slots.rows(draft, section or 1) or #entries
+    local count = #entries
     local floor = layout.note and layout.note - (compact and 9 or 14) or footer
     local space = math.min(page == 5 and 104 or 145, (floor - start - 5) / count)
     local rowH = math.min(tabHeight, space * 0.48)
     local labelH = math.min(compact and 20 or 31, space - rowH - (layout.dense and 3 or 4))
-    layout.fontSize = clamp(labelH - 2, 10, compact and 15 or 19)
+    local crowded = page == 5 and labelH < 14
+    layout.fontSize = crowded and 12 or clamp(labelH - 2, 10, compact and 15 or 19)
     for i = 1, count do
         local entry = entries[i]
         local y = start + (i - 0.5) * space
-        local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
+        local row = rect(x, y + (crowded and -rowH or labelH - rowH) / 2, size, rowH)
+        if crowded then beside(row, space) end
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
         if row.kind == "swatches" and #row.options > 16 then
             row.kind, row.palette, row.options = "stepper", row.options, row.names
         end
         if entry.catalogue or page == 5 and row.kind == "stepper" then
-            row.open = rect(x + 40, row.y, size - 80, rowH)
+            row.open = rect(row.x + (crowded and 32 or 40), row.y, row.w - (crowded and 64 or 80), row.h)
         end
-        row.top = row.y - labelH
-        row.count = Look.limits[row.id] or #row.options
+        row.top = crowded and row.y or row.y - labelH
+        -- A slider with named steps counts them, all others only name their two ends.
+        row.steps = row.kind == "slider" and #row.options > 2
+        row.count = row.steps and #row.options or Look.limits[row.id] or #row.options
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.precision = Torso.scale[row.id]
         row.inset = row.precision and 7 or 0
         if Torso.legacy[row.id] then row.reset = Torso.neutral end
         if page == 5 then
-            row.reset = Ownership.empty(row.id)
-            if row.open then
+            row.reset = row.steps and 0 or Ownership.empty(row.id)
+            if row.open and not crowded then
                 local span = compact and 61 or 80
                 row.clear = rect(x + size - span, row.top, span, labelH)
             end
         end
         row.tight = space < 70
         if row.kind == "swatches" then
-            row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)
-            row.gap = math.min((size - 2 * row.radius - 6) / (#row.options - 1), row.radius * 3.2)
+            row.radius = math.min(row.h / 2 - 1, row.w / #row.options / 2 - 4)
+            row.gap = math.min((row.w - 2 * row.radius - 6) / (#row.options - 1), row.radius * 3.2)
         end
         layout.rows[i] = row
     end

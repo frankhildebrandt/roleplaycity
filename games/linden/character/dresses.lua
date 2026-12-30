@@ -97,7 +97,7 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 119 or cut == 120 and look.dressGraphic == 2 then
         fabric.variant = Fabrics.style(look.dressPrint, cut == 119 and 41 or 42) + (look.body - 1) * 32768
     end
-    parts.skirt = #parts
+    parts.skirt, parts.worn.dress = #parts, fabric
     local legs = Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
         skin(body, rig, "dressTrim" .. name, shape, parts, targets, animated, lowerSkin)
     end)

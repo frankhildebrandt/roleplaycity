@@ -11,7 +11,7 @@ local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
 local function step(editor, row, by)
     if by == 0 then return end
-    if editor.sheet then return editor:set(row.id, editor.sheet:choice(by)) end
+    if editor.sheet and row.kind ~= "slider" then return editor:set(row.id, editor.sheet:choice(by)) end
     local n, limit = Dressing.value(editor.draft, row.id) or editor.template, row.count
     local value = row.kind == "slider" and clamp(n + by / (row.precision or 1), 1, limit) or (n + by - 1) % limit + 1
     editor:set(row.id, value)

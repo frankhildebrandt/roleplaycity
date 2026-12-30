@@ -44,22 +44,24 @@ local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15
 -- A zero pitch still compensates for the slouch over bare knees. Longer hems lift the fingers.
 local lapPitch = {[16] = 0, [17] = 0, [18] = 0, [19] = 0.005, [20] = 0, [21] = 0.010, [22] = 0.030, [23] = 0.010}
 
--- Bind the top and bottom independently, with one continuous surface at the waistband.
 -- Meshes 1–20 belong to released sets. Standalone bottoms start at slot 15 and mesh 21.
-function Swimwear.half(look, add, slot, fit, texture, tone, suit)
+function Swimwear.source(look, slot)
     local index = look[slot]
-    local cut, pack = suit or Pieces.pairs[index]
-    if not suit and slot == "swimTop" and index >= 15 then
-        cut, pack = Swimwear.topCut(index), "swimwear-klint-tops"
-    elseif not suit and slot == "swimBottom" and index >= 15 then
-        cut = index + 6
-        pack = index >= 24 and "swimwear-klint-bottoms" or index == 15 and "swimwear-kaje" or "swimwear-sielkante"
-    end
+    if index < 15 then return Pieces.pairs[index] end
+    if slot == "swimTop" then return Swimwear.topCut(index), "swimwear-klint-tops" end
+    return index + 6, index >= 24 and "swimwear-klint-bottoms" or index == 15 and "swimwear-kaje" or "swimwear-sielkante"
+end
+
+-- Bind the top and bottom independently, with one continuous surface at the waistband.
+function Swimwear.half(look, add, parts, slot, fit, texture, tone, suit)
+    local index, cut, pack = look[slot], suit, nil
+    if not suit then cut, pack = Swimwear.source(look, slot) end
     local source = suit and "swim" or slot
     local color = look[source .. "Color"] or 1
     local rig = Tailoring.rig(look.body, pack)
     local cloth = add(slot .. cut, Fabrics.texture, 15, Fabrics.palette[color], fit, rig)
     cloth.variant = look[source .. "Print"] or 1
+    parts.worn[source] = cloth
     local contrast = Fabrics.palette[light[color] and 1 or 2]
     add(slot .. "Edge" .. cut, Fabrics.texture, 15, contrast, fit, rig).variant = 1
     if not texture then return end
@@ -88,7 +90,8 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
         targets.underShirt = (look.vest or 1) > 1 and 1 or 0
         shape = shape .. targets.underShirt
     end
-    add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth).variant = pattern
+    parts.worn.swim = add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth)
+    parts.worn.swim.variant = pattern
     if cut == 11 then parts.skirt, parts.border = #parts, #parts + 1 end
     local neoprene = cut == 16 or cut == 17
     local contrast = Fabrics.palette[light[look.swimColor] and 1 or neoprene and 13 or 2]
@@ -109,14 +112,14 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
 end
 
 -- Tuck only the hidden half inside a trouser waist. The owner still wears a single garment.
-function Swimwear.tuck(look, add, targets, texture, tone)
+function Swimwear.tuck(look, add, parts, targets, texture)
     local cut = Pieces.suit(look.swim)
     if texture then targets.opening = Swimwear.openings[cut] end
     local before, back = targets.underShirt, targets.backEase
     targets.underShirt = texture and 0 or 1
     targets.backEase = targets.underShirt
     local fit = look.build .. look.fitness .. targets.underShirt
-    Swimwear.half(look, add, "swimTop", fit, texture, tone, cut)
+    Swimwear.half(look, add, parts, "swimTop", fit, texture, parts[1].color, cut)
     targets.underShirt, targets.backEase = before, back
 end
 

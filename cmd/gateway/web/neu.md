@@ -3,6 +3,7 @@
 **Kleidung bewegt sich mit dir**
 • Röcke, Kleider, weite Hosen, Ärmel und offene Jacken schwingen beim Gehen nach und kommen im Stehen zur Ruhe.
 • Hosenbeine, Ärmel und Säume haben jetzt eine offene Kante. Du siehst, wo Arm oder Bein aus dem Stoff kommt.
+• Beim Hinsetzen legt sich der Rock auf die Oberschenkel und fällt an den Seiten herab.
 • Dunkle Anzüge tragen ihre Kanten, Nähte und Knöpfe jetzt im Ton des Stoffs.
 
 **Der neue Kleiderschrank**
@@ -10,6 +11,13 @@
 • Unter dem gewählten Teil siehst du die Farben und Muster, die dir gehören. F zeigt alle Teile als Bilder an deiner Figur.
 • Mit L blendest du Lagen aus, zum Beispiel bis auf die Unterwäsche. Nach der Anprobe steht deine Figur wieder an ihrem Platz.
 • Die Klint-Kollektion hat keine eigene Seite mehr. Die Teile liegen bei Hosen, Kleidern, Schuhen und den übrigen Arten. Mit M sortierst du nach Schnitt, Anlass oder Marke.
+
+**Dein Stoff, deine Wahl**
+• Schneide deine Teile im Kleiderschrank aus einem von 24 Stoffen, von Batist über Leder bis Spitze. Das kostet nichts.
+• Mit „Blickdichte“ stellst du ein, wie viel vom Darunter zu sehen ist. Netz und Spitze bringen ein Futter mit, dessen Form du wählst.
+
+**Corvane in der Chain Street**
+• Das neue Wäschehaus in Klint führt 600 Schnitte, von schlichten Slips und BHs über Bodys bis zu Nachthemden und Schlafanzügen.
 
 **15 neue Straßenlooks**
 • Kapuzenjacken, Strickpullover, weite Jeans, Zehentrenner, Helm und mehr. Jedes Teil lässt sich einzeln tragen und einfärben.

@@ -53,7 +53,7 @@ local animated = {"blink1", "speech", "smile", "brow"}
 local function fit(look)
     local model = street[look.dress] or look.dress
     local texture = {}
-    local parts = {{color = 0xe9c5af}}
+    local parts = {{color = 0xe9c5af}, worn = {}}
     local targets = {shape = look.build .. look.fitness}
     Torso.bind(targets, look)
     local ornament

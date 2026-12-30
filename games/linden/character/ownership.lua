@@ -77,8 +77,11 @@ extend("bra", 1024)
 extend("briefs", 1024)
 for _, key in ipairs({"dress", "top", "bottom", "coat"}) do extend(key, 1024) end
 
+local free = {}
+for _, key in ipairs(Collection.alterations) do free[key] = true end
+
 function Ownership.slot(key)
-    return index[key] ~= nil
+    return index[key] ~= nil or free[key] == true
 end
 
 -- A record leaves out its neutral rest, so later slots read as empty in every older one.
@@ -96,9 +99,10 @@ local function unlocked(owned, key, value)
 end
 
 function Ownership.has(owned, key, value)
-    if not index[key] or type(value) ~= "number" or value % 1 ~= 0 or value < 1 or value > Look.limits[key] then
+    if not Ownership.slot(key) or type(value) ~= "number" or value % 1 ~= 0 or value < 1 or value > Look.limits[key] then
         return false
     end
+    if free[key] then return true end
     if key == "bra" and value == 17 or unlocked(owned, key, value) then return true end
     if key == "mascotHead" then
         local suit = Costumes.suits[value]
@@ -151,7 +155,7 @@ end
 function Ownership.accept(owned, before, after, salon, shop)
     for _, key in ipairs(Look.fields) do
         if before[key] ~= after[key] then
-            if index[key] then
+            if Ownership.slot(key) then
                 if not shop and not Ownership.has(owned, key, after[key]) then return false end
             elseif not salon then
                 return false

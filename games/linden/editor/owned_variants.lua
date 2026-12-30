@@ -1,5 +1,4 @@
 local Look = require("games.linden.character.look")
-local Catalog = require("games.linden.editor.catalog")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Tiles = require("games.linden.editor.wardrobe_tiles")
 local UI = require("games.linden.ui.panel")
@@ -8,8 +7,8 @@ local mint, soft, ink = 0x91e2c6, 0xb8c9cd, 0xf511232a
 
 -- Reuse the owned-only catalogue and its fitted thumbnails until the outfit changes.
 local function catalogue(editor)
-    local sheet, rows = editor.sheet, Catalog.rows(5, editor.section)
-    local entry, picker = rows[editor.row], sheet.variants
+    local sheet, rows = editor.sheet, editor:rows()
+    local entry, picker = sheet:entry(), sheet.variants
     local owned = editor.profile.owned
     if picker and picker.entry == entry and picker.source == Look.encode(editor.draft) and picker.owned == owned then
         return picker
@@ -25,6 +24,7 @@ end
 
 -- Keep the selector between the slot columns and above the zoom and jacket buttons.
 function Variants.layout(editor, l)
+    if editor.sheet:entry()[3] == "slider" then return end
     local picker = catalogue(editor)
     local ids, index = picker.all, picker.position or 1
     if #ids < 2 then return end

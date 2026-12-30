@@ -4,8 +4,10 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
+local Materials = require("games.linden.character.materials")
 local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
+local Sheer = require("games.linden.character.sheer")
 local Stockings = require("games.linden.character.stockings")
 local Dressing = {}
 
@@ -47,8 +49,17 @@ for i = 2, #Clothing.labels.bra do
 end
 Dressing.bras = picker("foundation", "bra", bras, "Ohne BH")
 
+-- Slider steps lie one above the saved value, whose first choice follows the cloth.
+local sheer = {}
+for _, slot in ipairs(Materials.slots) do sheer[slot .. "Sheer"] = slot end
+
+function Dressing.locked(look, key)
+    return sheer[key] ~= nil and Materials.opaque(Pieces.view(look), sheer[key])
+end
+
 function Dressing.value(look, key)
     look = Pieces.view(look)
+    if sheer[key] then return Materials.stage(look, sheer[key]) end
     local list = pickers[key]
     if (key == "hat" or key == "headwear") and Costumes.head(look) then return 1 end
     if key == "shirt" and look.top > 1 then return 1 end
@@ -66,6 +77,7 @@ function Dressing.slot(key, value)
     local list = pickers[key]
     if list then return list.slot, list.order[value] end
     if key == "beardStyle" then return Beards.slot(value) end
+    if sheer[key] then return key, value + 1 end
     if key ~= "shoePair" then return key, value end
     if value > #classic then return "shoeCut", value - #classic + 1 end
     return "shoes", value == 1 and #classic or value - 1
@@ -121,7 +133,10 @@ function Dressing.set(look, key, value)
         end
     end
     look[key] = value
-    if key == "armwear" and Armwear.gloves[value] then
+    local cloth = key:match("^(.*)Cloth$")
+    if cloth then
+        look[cloth .. "Sheer"] = 1
+    elseif key == "armwear" and Armwear.gloves[value] then
         look.armEnd = 3
     elseif key == "glasses" and value > 1 then
         look.eyewear = 1
@@ -147,11 +162,12 @@ function Dressing.toggleable(key)
     return key ~= "dye" and key ~= "pants"
 end
 
--- Only the last detail on these pages depends on a particular cut.
+-- Some details depend on a particular cut. A lining only matters where it can be seen.
 function Dressing.available(look, key)
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end
+    if Materials.lined[key] then return Sheer.lined(Pieces.view(look), key) end
     return true
 end
 

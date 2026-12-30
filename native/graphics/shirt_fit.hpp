@@ -28,6 +28,7 @@ struct ShirtFit {
     float build{};
     const LapFit* lap{};
     float underlay{};
+    bool silhouette{};
 };
 
 namespace shirt {

@@ -1,4 +1,6 @@
+if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
+if arg[2] == "sheer" then return require("tests.sheer_graphics") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end

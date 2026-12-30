@@ -15,13 +15,14 @@ end
 
 function Sheet:entry()
     local editor = self.editor
-    return Style[editor.section][editor.row]
+    local rows = Slots.rows(editor.draft, editor.section)
+    return rows[editor.row] or rows[1]
 end
 
 -- Keep the chosen angle until the selected item needs a different close-up.
 function Sheet:locate(field)
     local editor, entry = self.editor, Slots.entry(field)
-    editor.section, editor.row = entry.section, entry.row
+    editor.section, editor.row = entry.section, Slots.position(editor.draft, field)
     if self.duty or editor.preview.view == entry.view then return end
     editor.preview:frame(entry.view, editor.draft)
 end

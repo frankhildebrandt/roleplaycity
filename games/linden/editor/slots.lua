@@ -58,8 +58,20 @@ end
 -- Colours and patterns belong to a cut. Rings and other single pieces stand on their own.
 function Slots.rows(look, section)
     local rows = Style[section]
-    if not rows.pieces and Slots.empty(look, rows[1][1]) then return 1 end
-    return Dressing.available(look, rows[#rows][1]) and #rows or #rows - 1
+    local shown = {title = rows.title, view = rows.view, pieces = rows.pieces, rows[1]}
+    if not rows.pieces and Slots.empty(look, rows[1][1]) then return shown end
+    for i = 2, #rows do
+        if Dressing.available(look, rows[i][1]) then shown[#shown + 1] = rows[i] end
+    end
+    return shown
+end
+
+-- Return the position of a field among the rows that are shown now.
+function Slots.position(look, field)
+    for i, row in ipairs(Slots.rows(look, entries[field].section)) do
+        if row[1] == field then return i end
+    end
+    return 1
 end
 
 function Slots.worn(look, slot)

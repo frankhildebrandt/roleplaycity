@@ -1,7 +1,8 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
-local trims = require("games.linden.character.collection").trims
+local Collection = require("games.linden.character.collection")
+local trims, alterations = Collection.trims, Collection.alterations
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -31,6 +32,7 @@ for _, key in ipairs({"top", "bottom", "shoeCut", "coat", "dress", "bra", "brief
     spare[key] = 10
 end
 local trimBits = 3
+local alterationBits = {Cloth = 7, Sheer = 3, Cover = 4}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
 -- Widths are part of the save format, independent of how many cuts are currently offered.
@@ -51,7 +53,8 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    for i = 1, #keys - #trims do
+    local first = #keys - #trims - #alterations
+    for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
         local scale = fine and Torso.scale[key] or 1
@@ -85,11 +88,16 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     append("mask", 16, 1)
     -- Published pages carry empty slots here, which keeps them byte-identical.
     for i, key in ipairs(trims) do
-        assert(keys[#keys - #trims + i] == key and limits[key] <= 2^trimBits)
+        assert(keys[first + i] == key and limits[key] <= 2^trimBits)
         append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
     end
     assert(limits.neck <= 64)
     append("neck", 16, roomy and 2 or 0)
+    for i, key in ipairs(alterations) do
+        local count = alterationBits[key:sub(-5)]
+        assert(keys[first + #trims + i] == key and limits[key] <= 2^count)
+        append(key, 1, roomy and count or 0, roomy and limits[key] or 1)
+    end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
