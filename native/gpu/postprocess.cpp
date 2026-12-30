@@ -30,6 +30,7 @@ bool PostProcess::setup(const std::string&, const std::function<void()>& redraw)
             program = {ScreenPass("post.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
                        clampSampler(SDL_GPU_FILTER_NEAREST)};
             film.setup();
+            bokeh.setup();
             temporal.setup();
         });
         // SMAA also uploads lookup textures through the shared mesh transfer buffer.
@@ -47,12 +48,13 @@ void PostProcess::print(SDL_GPUTextureFormat format) {
     if (tones == format) return;
     color.reset();
     film.print(format);
+    bokeh.print(format);
     smaa.print(format);
     tones = format;
 }
 
 // The film and the edge filter work at the size of the scene. Only collected frames already have the one of the canvas.
-bool PostProcess::resize(Extent wanted) {
+bool PostProcess::resize(Extent wanted, bool blurred) {
     const auto format = highRange().active() ? lightFormat : displayFormat;
     const bool sized = color && size == wanted && tones == format;
     if (!sized) resetHistory();
@@ -60,6 +62,7 @@ bool PostProcess::resize(Extent wanted) {
         print(format);
         const auto [w, h] = wanted;
         film.resize(w, h);
+        bokeh.resize(blurred ? w : 0, blurred ? h : 0);
         const bool shaped = edges == Antialias::smaa, collects = edges == Antialias::taa;
         smaa.resize(shaped ? w : 0, shaped ? h : 0);
         temporal.resize(collects ? width() : 0, collects ? height() : 0);
@@ -81,7 +84,7 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
         resetHistory();
         return false;
     }
-    if (!resize(wanted)) return false;
+    if (!resize(wanted, blur > 0)) return false;
     draw = {};
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
     contacts.quality = std::clamp(quality, 0, 3);
@@ -123,15 +126,20 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const 
                   offsetof(Draw, edges) == 160 && offsetof(Draw, lightBlur) == 164 &&
                   offsetof(Draw, entranced) == 168 && offsetof(Draw, glowing) == 172 && offsetof(Draw, trance) == 176);
     const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
-                                                {seen.depth, program.nearest.get()},
-                                                {seen.motion ? seen.motion : picture, program.nearest.get()}};
+                                                {seen.depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
     return program.lens.draw(output, inputs, uniforms);
 }
 
-SDL_GPUTexture* PostProcess::smoothed(const Surfaces& seen) {
-    if (edges == Antialias::taa && hasCamera) return temporal.draw({color.get(), seen.motion, seen.depth});
-    return smaa.draw(color.get());
+SDL_GPUTexture* PostProcess::focused(const Surfaces& seen) const {
+    if (!hasCamera || draw.lens.y <= 0) return color.get();
+    return bokeh.draw(color.get(), seen,
+                      {ViewRays(*current).depth, std::max(draw.lens.z, 0.1f), draw.lens.y, edges == Antialias::taa});
+}
+
+SDL_GPUTexture* PostProcess::smoothed(SDL_GPUTexture* picture, const Surfaces& seen) {
+    if (edges == Antialias::taa && hasCamera) return temporal.draw({picture, seen.motion, seen.depth});
+    return smaa.draw(picture);
 }
 
 // Without a camera there are no light cones, but the picture still has to become display values.
@@ -157,14 +165,15 @@ void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skylin
         return;
     }
     if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
-    auto* picture = smoothed(seen);
+    auto* sharp = focused(seen);
+    auto* picture = smoothed(sharp, seen);
     if (hasCamera && seen.depth && render(output, picture, seen)) {
         highRange().mark(draw.glowing);
         return;
     }
     resetHistory();
     SDL_GPUBlitInfo copy{};
-    const auto [w, h] = picture == color.get() ? size : Extent{width(), height()};
+    const auto [w, h] = picture == sharp ? size : Extent{width(), height()};
     copy.source = {picture, 0, 0, 0, 0, w, h};
     copy.destination = {output, 0, 0, 0, 0, width(), height()};
     copy.load_op = SDL_GPU_LOADOP_DONT_CARE;

@@ -39,28 +39,23 @@ vec3 blurTap(vec2 uv) {
     return lightBlur ? undisplay(color) : color;
 }
 
-// Test the visible silhouette, independent of the focus ray, camera distance and pose.
-bool onSubject(vec2 uv, float alpha) {
+// Radius of a small disc in pixels. The camera owner has cleared alpha and stays sharp. SDL GPU has blurred the picture
+// before, see bokeh.fs.
+float discRadius(float depth, float alpha, vec2 size) {
 #ifdef RPC_GPU
-    vec4 sampleValue = textureLod(subjectMap, renderUV(uv), 0.0);
-    return (antialias == 2 ? sampleValue.b : sampleValue.r) > 0.5;
+    return 0.0;
 #else
-    return alpha < 0.5;
+    if (alpha < 0.5) return 0.0;
+    return lens.y * min(5.0, size.y * 0.004) * abs(confusion(depth, max(lens.z, nearDistance())));
 #endif
 }
 
-// Share the colour and depth taps between the shutter and a small disc of confusion.
+// Share the colour and depth taps between the shutter and the disc of the reference renderer.
 vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
     vec4 source = textureLod(texture0, renderUV(uv), 0.0);
     vec3 center = source.rgb;
     vec2 motion = motionPixels(uv, position, size);
-    float depth = -position.z;
-    // At the trace limit focus approaches infinity. A distant coast should stay as sharp as the horizon.
-    float focus = max(lens.z, nearDistance());
-    float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
-    float defocus = smoothstep(0.08, 0.95, min(focus, 6.0) * abs(power - 1.0 / depth));
-    float radius = lens.y * min(5.0, size.y * 0.004) * defocus;
-    if (radius >= 0.35 && onSubject(uv, source.a)) radius = 0.0;
+    float depth = -position.z, radius = discRadius(depth, source.a, size);
     if (radius < 0.35 && dot(motion, motion) < 0.49)
         return antialias == 0 ? center : antialias == 1 ? smoothEdge(uv, 1.0 / size, center) : crisp(uv, 1.0 / size, center);
 

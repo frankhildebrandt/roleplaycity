@@ -23,6 +23,7 @@ else()
         native/gpu/display.cpp
         native/gpu/billows.cpp
         native/gpu/bloom.cpp
+        native/gpu/bokeh.cpp
         native/gpu/bounce.cpp
         native/gpu/echo.cpp
         native/gpu/film.cpp

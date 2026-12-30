@@ -2,6 +2,7 @@
 
 #include <raylib.h>
 
+#include "gpu/bokeh.hpp"
 #include "gpu/display.hpp"
 #include "gpu/film.hpp"
 #include "gpu/smaa.hpp"
@@ -83,14 +84,17 @@ class PostProcess {
 
     // Light beyond white needs finer steps just below it than eight bits have.
     void print(SDL_GPUTextureFormat format);
-    bool resize(Extent wanted);
+    bool resize(Extent wanted, bool blurred);
+    // Blur what is out of focus. The edges follow, so they also smooth the rim of a sharp figure.
+    SDL_GPUTexture* focused(const Surfaces& seen) const;
     // Return the finished picture without jagged edges.
-    SDL_GPUTexture* smoothed(const Surfaces& seen);
+    SDL_GPUTexture* smoothed(SDL_GPUTexture* picture, const Surfaces& seen);
     void develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen);
     bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const Surfaces& seen) const;
 
     Program program;
     Film film;
+    Bokeh bokeh;
     Smaa smaa;
     Temporal temporal;
     Antialias edges = Antialias::fxaa;

@@ -41,6 +41,10 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | iris.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, ein Punkt, gewohnte Helligkeit und Belichtung |
 | screen.vs | billows.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, 1536 × 48, ein Streifen der Wolkenkuppel |
 | screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, für ein HDR-Display RGBA16_FLOAT, danach post.fs |
+| screen.vs | bokeh_split.fs | keine | Draw 32 | RGBA16_FLOAT in halber Größe, Licht und Unschärfe, nur mit Tiefenunschärfe |
+| screen.vs | bokeh_reach.fs | keine | keine | RGBA16_FLOAT, eine Kachel je 16 × 16 Punkte |
+| screen.vs | bokeh_far.fs, bokeh_fill.fs, bokeh_near.fs | keine | Draw 16 | RGBA16_FLOAT in halber Größe, Licht mal Deckung und Deckung |
+| screen.vs | bokeh.fs | keine | Draw 32 | dasselbe Format wie film.fs |
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
 | screen.vs | smaa_blend.fs | keine | Draw 16 | dasselbe Format wie film.fs, danach post.fs |
 | screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
@@ -201,9 +205,8 @@ legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel, Verdeckung und Ab
 ## Postprozess
 
 `post.fs` liest in Slot 0 die Farbe linear und in Slot 1 die Tiefe mit nearest ohne Vergleich.
-Auf der GPU liegt in Slot 2 die Maske der eigenen Figur mit nearest. Bleibt die Tiefenunschärfe
-abgeschaltet, darf dort stattdessen die Farbe gebunden sein. Alle Sampler verwenden clamp.
-Die OpenGL-Referenz kennzeichnet die sichtbare Figur im Alphakanal des Farbbilds mit 0.
+Alle Sampler verwenden clamp. Die Tiefenunschärfe ist auf der GPU schon im Bild, `lens.y` wirkt
+nur in der OpenGL-Referenz. Diese kennzeichnet die sichtbare Figur im Alphakanal des Farbbilds mit 0.
 Vor der Erzeugung die Unterstützung für
 `DEPTH_STENCIL_TARGET | SAMPLER` prüfen, D16_UNORM ist eine Alternative. SDL 3.4.22 unterstützt
 weder einen Depth-Resolve noch das Binden von MSAA-Texturen an Fragment-Sampler. Für Tiefe sind
@@ -223,7 +226,12 @@ und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
 Mit TAA hat die Szene ein zweites Farbziel in RG16_FLOAT. Mit zusätzlicher Tiefenunschärfe
 wird daraus RGBA16_FLOAT, mit der Maske der eigenen Figur in B. Ohne TAA genügt für die
 Maske ein R8_UNORM-Ziel. Der Tiefentest lässt nur sichtbare Teile der Figur durch.
-Die Maske setzt ausschließlich den Radius der Tiefenunschärfe auf null.
+Nur die Pässe der Tiefenunschärfe lesen die Maske.
+
+`bokeh_split.fs` und `bokeh.fs` teilen sich `depthScale` bei 0, `focus` bei 8, `tracked` bei 12 und `reach` bei 16.
+`tracked` wählt den Kanal der Maske. Alpha der verkleinerten Ebene geht von -1 im Vordergrund bis 1 im Hintergrund,
+2 steht für die eigene Figur. `bokeh_reach.fs` hält je Kachel die größte Unschärfe des Vordergrunds fest.
+Ohne Tiefenunschärfe laufen diese Pässe nicht und ihre Texturen sind freigegeben.
 
 `recordMotion` aus `motion.glsl` schreibt dort, um welchen
 Anteil des Bilds sich eine Fläche seit dem letzten Bild bewegt hat, nach rechts und nach oben. Der Löschwert ist 0.

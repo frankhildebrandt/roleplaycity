@@ -2,13 +2,12 @@
 
 #include "projection.glsl"
 #include "tone.glsl"
+#include "beyond_white.glsl"
+#include "confusion.glsl"
 in vec2 fragTexCoord;
 out vec4 finalColor;
 uniform sampler2D texture0;
 uniform sampler2D depthMap;
-#ifdef RPC_GPU
-uniform sampler2D subjectMap;
-#endif
 uniform mat4 cameraProjection;
 uniform mat4 previousClip;
 uniform vec3 lens; // shutter fraction, defocus strength, focal distance in metres
@@ -57,15 +56,6 @@ vec3 colorAt(vec2 uv) {
 #include "post_contacts.glsl"
 #include "post_lens.glsl"
 #include "post_trance.glsl"
-
-// The film pressed strong light into the last steps below white. Undo its curve to tell a lamp from paper. A white wall
-// in the midday sun reaches 3 and goes only a little beyond.
-float beyondWhite(vec3 color) {
-    float top = max(color.r, max(color.g, color.b));
-    float peak = -log(max(1.0 - top * top, 0.001));
-    float share = clamp((peak - 2.2) / 2.8, 0.0, 1.0);
-    return share * share;
-}
 
 void main() {
     vec2 size = vec2(textureSize(texture0, 0));

@@ -33,6 +33,7 @@ local variants = {
     {"hdr+laub", "hdr", drift = true},
     {"hdr+heller", "hdr", "highlights"},
     {"hdr+schnee", "hdr", snow = 1},
+    {"hdr+fokus", "hdr", focus = 1},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
      "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", "tracks", "chipped",
@@ -63,6 +64,7 @@ local function configure(client, values, variant)
     for name in pairs(graphics.film) do graphics.film[name] = false end
     for i = 2, #variant do graphics.film[variant[i]] = true end
     for _, name in ipairs({"grass", "grime", "rainbow", "milkyway", "drift"}) do graphics[name] = variant[name] or false end
+    graphics.focus = variant.focus or 0
     graphics.antialias, graphics.scale = variant.edges or 1, variant.scale or 1
     client.scene:configure(graphics)
     if client.world.environment then client.world.environment.snow = variant.snow or 0 end

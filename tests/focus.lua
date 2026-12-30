@@ -72,6 +72,8 @@ local function verify(aa, hdr, scale)
     if aa == 3 then shot(1, 0, frames) end
     local reference = shot(1, 0, frames, label .. "off")
     for owner = 1, 2 do
+        -- The collected frames still remember the blur around the owner before.
+        if aa == 3 then shot(owner, 1, 2 * frames) end
         local image = shot(owner, 1, frames, label .. owner)
         local own = difference(reference, image, owner)
         local other = difference(reference, image, 3-owner)
@@ -81,6 +83,7 @@ local function verify(aa, hdr, scale)
         assert(own < other * 0.15, "Depth of field blurred the camera owner")
     end
     camera.inside = true
+    if aa == 3 then shot(1, 1, 2 * frames) end
     local first = shot(1, 1, frames)
     assert(difference(reference, first, 1) > 2, "The owner's body is visible in first person")
     assert(difference(reference, first, 2) > 0.1, "The owner mask leaked into first person")
