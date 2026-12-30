@@ -1,5 +1,7 @@
 #pragma once
 
+#include "applique.hpp"
+
 #include <raylib.h>
 #ifdef RPC_GPU
 #include "gpu/mesh.hpp"
@@ -18,8 +20,9 @@ struct cgltf_skin;
 struct cgltf_mesh;
 
 namespace rpc {
-// Dye and material of the main cloth, the trim, the accents and the fittings. A material of zero keeps the cut.
-using SkinZones = std::array<Vector4, 4>;
+// Dye and material of the main cloth, the trim, the accents, the fittings and the four applique places.
+// A material of zero keeps the cut.
+using SkinZones = std::array<Vector4, 8>;
 
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
@@ -46,7 +49,8 @@ class SkinMesh {
 
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+             const Appliques& appliques = {});
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }

@@ -37,6 +37,28 @@ assert(look.coatPrint == 7 and Finish.decode(look.coatFinish).main.cloth == 12)
 Dressing.set(look, "coat.main.cloth", 1)
 assert(look.coatFinish == nil and look.coatPrint == 7)
 
+-- A place offers its motif first, then the dye and cloth of the applique sewn on there.
+Dressing.set(look, "coat", 163)
+assert(table.concat(Rows.places(look, section), " ") == "chestL chestR front back")
+assert(ids("chestL") == "coat coat.chestL.motif" and ids("back") == "coat coat.back.motif")
+local function motifs(place) return Rows.of(look, section, place)[2] end
+assert(motifs("chestL")[4][1] == "Original" and motifs("chestL").allows(2))
+assert(motifs("back")[4][1] == "Nichts" and not motifs("back").allows(2) and motifs("back").allows(3))
+assert(motifs("front").allows(14) and not motifs("front").allows(3))
+Dressing.set(look, "coat.chestL.motif", 2)
+assert(ids("chestL") == "coat coat.chestL.motif" and Dressing.value(look, "coat.chestL.motif") == 2)
+Dressing.set(look, "coat.back.motif", 10)
+Dressing.set(look, "coat.back.cloth", 18)
+Dressing.set(look, "coat.back.motif", 3)
+assert(ids("back") == "coat coat.back.motif coat.back.color coat.back.cloth")
+saved = Look.decode(Look.encode(look))
+assert(Dressing.value(saved, "coat.back.motif") == 3 and Dressing.value(saved, "coat.back.cloth") == 18)
+assert(Dressing.value(saved, "coat.back.color") > 1 and Dressing.value(saved, "coat.chestL.motif") == 2)
+Dressing.set(look, "coat.back.motif", 1)
+Dressing.set(look, "coat.chestL.motif", 1)
+assert(look.coatFinish == nil)
+Dressing.set(look, "coat", 19)
+
 -- Each list offers only what suits the zone.
 for _, row in ipairs(Rows.of(look, section, "metal")) do
     if row.allows then assert(row.allows(21) and not row.allows(7)) end

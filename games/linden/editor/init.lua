@@ -25,6 +25,7 @@ local Shops = require("games.linden.closet.catalog")
 local venue = require("games.linden.character.venues")
 local Account = require("games.linden.editor.account")
 local Roles = require("games.linden.editor.roles")
+local Motifs = require("games.linden.closet.motifs")
 local ZoneRows = require("games.linden.editor.zone_rows")
 local edit = require("games.linden.editor.input")
 local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm}
@@ -129,9 +130,10 @@ function Editor:focus(section)
     self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
 end
 
--- Look at another zone of the same cut.
+-- Look at another zone of the same cut. A place for an applique turns the figure and opens on its motif.
 function Editor:shift(zone)
-    self.zone, self.row, self.drag = zone, 1, nil
+    self.zone, self.drag = zone, nil
+    self:choose(Motifs.places[zone] and 2 or 1)
 end
 
 -- Keep a manually chosen angle while comparing items on the same body part.

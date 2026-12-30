@@ -35,6 +35,11 @@ local views = {
 }
 views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
 views.shirt, views.cuff, views.briefs = views.torso, views.hosiery, views.waist
+-- Appliques, seen by the wearer.
+views.chestL = {down = 0.36, height = 0.62, width = 0.46, yaw = 0.30}
+views.chestR = {down = 0.36, height = 0.62, width = 0.46, yaw = -0.30}
+views.front = {down = 0.46, height = 0.80, width = 0.60, yaw = 0.25}
+views.back = {down = 0.40, height = 0.80, width = 0.60, yaw = math.pi}
 views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
 local boots = {y = 0.283, height = 0.765, width = 0.61, lift = 0}
@@ -130,6 +135,10 @@ end
 
 -- Centre thumbnails on the item. The main view still shows the surrounding outfit.
 local details = {
+    chestL = {down = 0.35, height = 0.17, width = 0.17, side = -0.155},
+    chestR = {down = 0.35, height = 0.17, width = 0.17, side = 0.155},
+    front = {down = 0.46, height = 0.34, width = 0.30},
+    back = {down = 0.37, height = 0.36, width = 0.36},
     galaL = {bone = "lowerarm_l", to = "hand_l", offset = -0.02, height = 0.84, width = 0.44},
     galaR = {bone = "lowerarm_r", to = "hand_r", offset = -0.02, height = 0.84, width = 0.44},
     portrait = {down = 0.006, height = 0.22, width = 0.235},
@@ -169,6 +178,7 @@ function Framing.tile(preview, renderer, rect)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale
     if view.depth then x = -math.sin(player.yaw) * view.depth * scale end
+    if view.side then x = view.side * math.cos(player.yaw) * scale end
     if view.y then y = (view.y + (view.lift or 1) * motion.gait.gain) * scale end
     if view.bone then x, y = anchor(avatar, view, scale) end
     local ratio = math.max(view.height / rect.h, view.width / rect.w) * scale

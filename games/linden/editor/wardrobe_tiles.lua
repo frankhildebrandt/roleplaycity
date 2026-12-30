@@ -2,6 +2,7 @@ local Armwear = require("games.linden.character.armwear")
 local Fabrics = require("games.linden.character.fabrics")
 local Framing = require("games.linden.editor.framing")
 local Layout = require("games.linden.editor.layout")
+local Motifs = require("games.linden.closet.motifs")
 local Pieces = require("games.linden.character.separates")
 local Preview = require("games.linden.editor.preview")
 local Wardrobe = require("games.linden.character.wardrobe")
@@ -12,6 +13,8 @@ local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
     if cat.field == "shirt" or cat.field == "top" then
         look.coat, look.jacket = 1, 1
+    elseif Motifs.places[cat.view] then
+        look.hair = 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then
         if look.armwear == 1 then look.armwear = 3 end
     elseif cat.field == "belt" and look.trousers == 8 and look.bottom == 1 and look.skirt == 1 then

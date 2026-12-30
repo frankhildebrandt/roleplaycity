@@ -4,13 +4,18 @@ local Fabrics = require("games.linden.character.fabrics")
 local Fields = require("games.linden.editor.zone_fields")
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
+local Motifs = require("games.linden.closet.motifs")
 local Slots = require("games.linden.editor.slots")
 local Style = require("games.linden.editor.style")
 local Zones = require("games.linden.closet.zones")
 
 -- The drawing board of the tailor: the rows of a style, seen through one of the zones of its cut.
 local Rows = {}
-local names = {main = "Stoff", trim = "Besatz", accent = "Akzent", metal = "Beschläge"}
+local names = {main = "Stoff", trim = "Besatz", accent = "Akzent", metal = "Beschläge",
+               chestL = "Brust links", chestR = "Brust rechts", front = "Vorderkante", back = "Rücken"}
+local original, bare = {"Original"}, {"Nichts"}
+for i, motif in ipairs(Motifs) do original[i + 1], bare[i + 1] = motif[2], motif[2] end
+Rows.names = names
 local matching = {"Passend zum Hauptstoff", unpack(Fabrics.colors)}
 local entries = {}
 
@@ -22,14 +27,14 @@ end
 
 local function cloth(slot, zone)
     return entry(Fields.id(slot, zone, "cloth"), function(id)
-        return {id, "Material", "stepper", Cloths.names, title = names[zone] .. " · Material",
+        return {id, "Material", "stepper", Cloths.names, title = names[zone] .. " · Material", view = Motifs.places[zone] and zone,
                 allows = function(value) return Cloths.suits(zone, value) end}
     end)
 end
 
 local function color(slot, zone)
     return entry(Fields.id(slot, zone, "color"), function(id)
-        return {id, "Farbe", "swatches", Fabrics.custom, matching, title = names[zone] .. " · Farbe"}
+        return {id, "Farbe", "swatches", Fabrics.custom, matching, title = names[zone] .. " · Farbe", view = Motifs.places[zone] and zone}
     end)
 end
 
@@ -38,6 +43,17 @@ local function pattern(slot)
         return {id, "Muster", "stepper", Fabrics.prints, title = "Stoff · Muster", fabric = {slot, "Print"},
                 allows = function(value) return not Cloths.prints[value] end}
     end)
+end
+
+-- What the place offers depends on the cut, so every cut gets its own row.
+local function motif(slot, cut, place)
+    local key = Fields.id(slot, place, "motif")
+    entries[key .. cut] = entries[key .. cut] or {
+        key, "Motiv", "stepper", Zones.takes(slot, cut, place, Motifs.index.none) and original or bare,
+        title = names[place] .. " · Motiv", view = place,
+        allows = function(value) return value == 1 or Zones.takes(slot, cut, place, value - 1) end,
+    }
+    return entries[key .. cut]
 end
 
 local function plain(rows, count)
@@ -64,10 +80,29 @@ function Rows.zones(look, section)
     return zones
 end
 
+-- List the places for appliques the worn cut offers.
+function Rows.places(look, section)
+    local slot, cut = sewn(look, section)
+    local places = {}
+    for _, place in ipairs(slot and Finish.places or {}) do
+        if Zones.has(slot, cut, place[1]) then places[#places + 1] = place[1] end
+    end
+    return places
+end
+
+-- Dye and cloth of an applique only matter once the tailor sews one on.
+local function applique(rows, look, slot, cut, place)
+    local list = plain(rows, 1)
+    list[2] = motif(slot, cut, place)
+    if Fields.value(look, list[2][1]) > 2 then list[3], list[4] = color(slot, place), cloth(slot, place) end
+    return list
+end
+
 function Rows.of(look, section, zone)
     local rows, slot, cut = Style[section], sewn(look, section)
     local list = plain(rows, Slots.rows(look, section))
     if not slot then return list end
+    if Motifs.places[zone] and Zones.has(slot, cut, zone) then return applique(rows, look, slot, cut, zone) end
     if zone ~= "main" and Zones.has(slot, cut, zone) then
         list = plain(rows, 1)
         list[2], list[3] = color(slot, zone), cloth(slot, zone)

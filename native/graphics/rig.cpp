@@ -22,6 +22,34 @@
 #include <utility>
 
 namespace {
+std::vector<Vector2> readLine(const sol::table& values) {
+    std::vector<Vector2> line;
+    for (std::size_t i = 1; i < values.size(); i += 2)
+        line.push_back({values.get<float>(i), values.get<float>(i + 1)});
+    return line;
+}
+
+// Read the places prepared by games/linden/character/appliques.lua. All lengths are in metres.
+rpc::Appliques readAppliques(const sol::optional<sol::table>& places) {
+    rpc::Appliques result;
+    for (std::size_t i = 1; places && i <= places->size(); ++i) {
+        const sol::table place = (*places)[i];
+        const auto number = [&](const char* key) { return place.get_or(key, 0.0f); };
+        auto& target = result.emplace_back(rpc::AppliquePlace{
+            place.get_or("back", false), place.get_or("edge", false),
+            {number("x"), number("y")}, {number("left"), number("bottom"), number("width"), number("height")}, {}});
+        const sol::table patches = place["patches"];
+        for (std::size_t p = 1; p <= patches.size(); ++p) {
+            const sol::table patch = patches[p];
+            target.patches.push_back({patch.get<int>("role"), patch.get<float>("lift"), readLine(patch["left"]),
+                                      readLine(patch["right"])});
+            if (target.patches.back().left.size() < 2 || target.patches.back().left.size() != target.patches.back().right.size())
+                throw std::invalid_argument("An applique patch needs two edges of equal length");
+        }
+    }
+    return result;
+}
+
 class Rig {
   public:
     explicit Rig(const std::string& path) : data(rpc::loadGlb(path)) {
@@ -72,7 +100,8 @@ class Rig {
                                     weights.get_or("croppedJacket", false)};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
-                                                   channels, shape, fit, figure, pick);
+                                                   channels, shape, fit, figure, pick,
+                                                   readAppliques(weights["appliques"]));
         }
         throw std::runtime_error("Missing mesh " + name);
     }

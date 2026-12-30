@@ -1,6 +1,7 @@
 local decode = require("scripts.characters.zones.json")
 
--- Count the material roles in the meshes of one GLB. Only the header and the second UV set are read from disk.
+-- Read the meshes of one GLB: how often each material role occurs, and the shape of the cloth.
+-- Only the header and the streams somebody asks for are read from disk.
 local Library = {}
 Library.__index = Library
 
@@ -18,9 +19,9 @@ function Library.open(path)
     return self
 end
 
--- Roles are plain numbers, so infinities and tiny fractions need no care.
-local function float(raw)
-    local a, b, c, d = raw:byte(1, 4)
+-- Roles and lengths are plain numbers, so infinities and tiny fractions need no care.
+local function float(raw, at)
+    local a, b, c, d = raw:byte(at or 1, (at or 1) + 3)
     if d % 128 == 0 then return 0 end
     local exponent = 2 * (d % 128) + math.floor(c / 128)
     return math.ldexp(1 + (a + 256 * (b + 256 * (c % 128))) / 2^23, exponent - 127) * (d > 127 and -1 or 1)
@@ -60,6 +61,27 @@ function Library:roles(name)
         if index then count(self, self.json.accessors[index + 1], roles) end
     end
     return roles
+end
+
+local function packed(self, index, width)
+    local source = self.json.accessors[index + 1]
+    local view = self.json.bufferViews[source.bufferView + 1]
+    self.file:seek("set", self.start + (view.byteOffset or 0) + (source.byteOffset or 0))
+    return self.file:read(source.count * width), source.count
+end
+
+-- Return the corners as flat coordinates in metres and the triangles as corners counted from one.
+function Library:shape(name)
+    local primitive = self.names[name].primitives[1]
+    local raw, count = packed(self, primitive.attributes.POSITION, 12)
+    local points, corners = {}, {}
+    for i = 1, 3 * count do points[i] = float(raw, 4 * i - 3) end
+    raw, count = packed(self, primitive.indices, 2)
+    for i = 1, count do
+        local low, high = raw:byte(2 * i - 1, 2 * i)
+        corners[i] = low + 256 * high + 1
+    end
+    return points, corners
 end
 
 return Library

@@ -1,5 +1,6 @@
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
+if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end

@@ -2,8 +2,8 @@ local Money = require("games.linden.economy.money")
 local Slots = require("games.linden.editor.slots")
 local Style = require("games.linden.editor.style")
 local UI = require("games.linden.ui.panel")
+local ZoneRows = require("games.linden.editor.zone_rows")
 local Panel = {}
-local names = {main = "Stoff", trim = "Besatz", accent = "Akzent", metal = "Beschläge"}
 local paper, soft, ink, mint = 0xfff9ee, 0xb2c5c6, 0x11232a, 0x8ce3c2
 
 -- Name the selected place once. A place with several categories gets one compact switch below.
@@ -25,25 +25,35 @@ function Panel.head(l, section, y)
     return y
 end
 
-local function known(zones, selected)
-    for _, zone in ipairs(zones) do
-        if zone == selected then return zone end
+local function known(lists, selected)
+    for _, list in ipairs(lists) do
+        for _, zone in ipairs(list) do
+            if zone == selected then return zone end
+        end
     end
-    return zones[1]
+    return lists[1][1]
 end
 
--- A cut with a trim, an accent or fittings gets a switch between its zones. Another cut may lack the last one.
-function Panel.zones(l, zones, selected, y)
-    l.zones = {}
-    if #zones < 2 then return y end
-    selected = known(zones, selected)
-    local bar, width = l.compact and 25 or 36, l.size / #zones
-    for i, zone in ipairs(zones) do
-        local r = UI.rect(l.x + (i-1) * width, y, width, bar)
-        r.zone, r.label, r.selected = zone, names[zone], zone == selected
-        l.zones[i] = r
+-- A cut with more than its plain cloth gets a switch between its zones and one between its places for appliques.
+-- Another cut may lack the last one.
+function Panel.zones(l, zones, places, selected, y)
+    l.zones, l.bars = {}, {}
+    if #zones + #places < 2 then return y end
+    selected = known({zones, places}, selected)
+    local bar, gap = l.compact and 25 or 36, l.compact and 4 or 10
+    for _, list in ipairs({zones, places}) do
+        local width, areas = l.size / #list, {}
+        for i, zone in ipairs(list) do
+            local r = UI.rect(l.x + (i-1) * width, y, width, bar)
+            r.zone, r.label, r.selected = zone, ZoneRows.names[zone], zone == selected
+            areas[i], l.zones[#l.zones + 1] = r, r
+        end
+        if #areas > 0 then
+            l.bars[#l.bars + 1] = areas
+            y = y + bar + gap
+        end
     end
-    return y + bar + (l.compact and 4 or 10)
+    return y
 end
 
 -- An empty place explains the next step in the space its colours and patterns will use later.
@@ -103,7 +113,7 @@ function Panel.draw(editor, l)
     local status = #worn == 0 and "Frei" or #worn > 1 and #worn .. " angelegt" or "Angezogen"
     UI.label(fonts.bold, status, l.x + l.size, l.slot.cy, size, #worn > 0 and mint or soft, l.size * 0.38, "right")
     switch(fonts.bold, l.sections, size, true)
-    switch(fonts.bold, l.zones or {}, size)
+    for _, areas in ipairs(l.bars or {}) do switch(fonts.bold, areas, size) end
     if l.empty then empty(editor, l, size) end
     UI.label(fonts.body, outcome(editor), l.x, l.note, small and 12 or 15, soft, l.size)
 end

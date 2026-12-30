@@ -1,3 +1,4 @@
+local Appliques = require("games.linden.character.appliques")
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 local Palette = require("games.linden.palette")
@@ -54,15 +55,31 @@ local function tailor(part, look, slot, base)
             if i == 1 and base ~= "main" then part.color = rgb end
         end
     end
+    for i, place in ipairs(base == "main" and Finish.places or {}) do
+        local choice = finish[place[1]]
+        if choice then part.zones[#part.zones + 1] = {#Finish.zones + i, dye(look, slot, choice), choice.cloth} end
+    end
+end
+
+local function finished(look, name)
+    if look.duty or look.studio then return end
+    local slots, base = Zoning.owner(name)
+    for _, slot in ipairs(slots or {}) do
+        if look[Finish.field[slot]] then return slot, base end
+    end
+end
+
+-- The appliques belong to the mesh itself. The tag keeps it apart from the untouched cut in the cache.
+function Zoning.appliques(look, name)
+    local slot, base = finished(look, name)
+    if base ~= "main" then return end
+    return Appliques.of(decode(look[Finish.field[slot]]), slot, look[slot], look.body)
 end
 
 -- Mark a garment part with the choices of the piece it belongs to.
 function Zoning.apply(part, look, name)
-    if look.duty or look.studio then return end
-    local slots, base = Zoning.owner(name)
-    for _, slot in ipairs(slots or {}) do
-        if look[Finish.field[slot]] then return tailor(part, look, slot, base) end
-    end
+    local slot, base = finished(look, name)
+    if slot then tailor(part, look, slot, base) end
 end
 
 return Zoning

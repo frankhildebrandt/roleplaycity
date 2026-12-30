@@ -293,7 +293,8 @@ class Renderer {
         setSurface(kind);
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);
         if (kind == 15 || kind == 4) SetShaderValue(skin.shader, fabricMotion, &motion, SHADER_UNIFORM_VEC3);
-        if (kind == 15) SetShaderValueV(skin.shader, zones, tailored.data(), SHADER_UNIFORM_VEC4, 4);
+        if (kind == 15) SetShaderValueV(skin.shader, zones, tailored.data(), SHADER_UNIFORM_VEC4,
+                                         static_cast<int>(tailored.size()));
         auto& diffuse = skin.maps[MATERIAL_MAP_DIFFUSE];
         const auto previous = diffuse;
         diffuse.texture = texture.texture();

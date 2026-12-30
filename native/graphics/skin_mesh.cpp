@@ -51,7 +51,8 @@ void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+                        const Appliques& appliques) {
     const auto& part = mesh.primitives[0];
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -92,6 +93,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
+    clearAppliques(positions, indices, appliques);
+    const auto sewn = appliques.empty() ? std::vector<float>{} : positions;
     tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
     if (lining) jacketLining(positions, mask, shape.body);
     const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
@@ -161,6 +164,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
+    layAppliques({positions, normals, uv, secondary, mask, light, joints, weights, deltas, indices}, sewn, appliques);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);

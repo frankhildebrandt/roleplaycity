@@ -38,7 +38,7 @@ struct Costume {
     alignas(16) SkinZones zones;
     Vector4 blend;
 };
-static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 128 && offsetof(Costume, soak) == 36 &&
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 192 && offsetof(Costume, soak) == 36 &&
               offsetof(Costume, cameraOwner) == 40 && offsetof(Costume, zones) == 48);
 
 Program program(Layer layer, Program solid) {

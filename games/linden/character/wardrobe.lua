@@ -210,7 +210,11 @@ function Wardrobe.fit(look, ink)
             targets.jacketTrousers = trousers
             key = key .. ":" .. (insideKey or "base") .. ":" .. (trousersKey or "bare")
         end
+        local tag
+        if kind == 15 then targets.appliques, tag = Zoning.appliques(look, name) end
+        if tag then key = key .. ":" .. tag end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
+        targets.appliques = nil
         if targets.outerSleeve and not inside then
             inside, insideKey = mesh, key
             local light = name:match("^bra") or name:match("^swimTop")

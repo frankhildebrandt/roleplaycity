@@ -1,8 +1,9 @@
-// What the tailor made of the main cloth, the trim, the accents and the fittings. The dye is followed by the
+// What the tailor made of the main cloth, the trim, the accents, the fittings and the four applique places. The dye is followed by the
 // number of the material from games/linden/character/cloths.lua. Zero keeps the cut as its maker drew it.
 const int zoneWeaves[17] = int[17](1, 1, 81, 82, 83, 84, 85, 86, 87, 88, 73, 74, 75, 76, 1, 1, 33);
 
 int zoneOf(int role) {
+    if (role >= 14) return role - 10;
     if (role == 1) return 1;
     if (role == 4) return 3;
     return role == 2 || role == 3 || role == 5 || (role >= 10 && role <= 13) ? 2 : 0;
