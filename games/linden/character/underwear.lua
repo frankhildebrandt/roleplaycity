@@ -105,9 +105,8 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local bathing = swim and swim > 1
     local under = separate and (bathing or (look.bra or 1) > 1 and look.bra ~= 17)
     if not top and not bottom and not under then return end
-    local mannequin = top and not bathing and look.bra == 17
-    local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
-    local skin = (bottom or top and not mannequin) and lowerSkin()
+    local bare = top and not bathing and look.bra == 17
+    local skin = (bottom or top) and lowerSkin()
     local body = bodies[look.body]
     local shape = look.build .. look.fitness
 
@@ -139,14 +138,31 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             targets.underShirt = 0
         else
             local family = braPacks[look.bra]
-            if top then targets.opening = Underwear.openings[look.bra] end
-            if not mannequin then wear("bra", fit, family) end
+            if top then targets.opening = (bare and look.body == 2) and cups or Underwear.openings[look.bra] end
+            if not bare then wear("bra", fit, family) end
             if top then
-                exposed("torso" .. look.bra, fit, mask, family)
-                exposed("arms", shape, mask)
+                if bare and look.body == 2 then
+                    local savedBust, savedGather = targets.bust, targets.gather
+                    local bust, lift, gather = savedBust or 0, targets.neckline or 0, savedGather or 0
+                    local large = math.max(0, math.min(1, bust))
+                    targets.bustSmall = math.max(0, math.min(1, -bust))
+                    targets.bustLarge = large
+                    targets.bustFull = math.max(0, math.min(1, (bust - 1) * 1.5))
+                    targets.bustLift = large * math.max(0, math.min(1, lift))
+                    targets.bustClose = math.max(0, math.min(1, gather))
+                    targets.bustWide = math.max(0, math.min(1, -gather))
+                    targets.bust, targets.gather, targets.sculpted = 0, gather * 0.45, 1
+                    exposed("torsoBare", fit, nil, family)
+                    targets.bust, targets.gather, targets.sculpted = savedBust, savedGather, nil
+                    targets.bustSmall, targets.bustLarge, targets.bustFull = nil, nil, nil
+                    targets.bustLift, targets.bustClose, targets.bustWide = nil, nil, nil
+                else
+                    exposed(bare and "torsoBare" or "torso" .. look.bra, fit, nil, family)
+                end
+                exposed("arms", shape)
             end
         end
-        if top and not bottom then exposed(Underwear.waist(look), fit, mask) end
+        if top and not bottom then exposed(Underwear.waist(look), fit) end
     end
     if bottom and separate and look.top == 50 then
         targets.backEase = 0
@@ -164,7 +180,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             fitBriefs(look, targets)
             fit = shape .. targets.underShirt .. targets.backEase .. (targets.underPoint or "")
         end
-        exposed("waist" .. look.briefs, fit, mask, family)
+        exposed("waist" .. look.briefs, fit, nil, family)
         wear("briefs", fit, family)
         legs = exposed("legs" .. look.briefs, fit, nil, family)
         targets.underPoint = point

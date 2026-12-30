@@ -32,7 +32,7 @@ end
 local clothes = {}
 local function check(look, hidden)
     local top, bottom = look.bra > 1 and not hidden, look.briefs > 1
-    local mannequin = top and look.bra == 17
+    local bare = top and look.bra == 17
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
@@ -58,8 +58,8 @@ local function check(look, hidden)
         return mask
     end
     local legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
-    assert(masks == (mannequin and 1 or 0))
-    assert(skins == ((bottom or top and not mannequin) and 1 or 0))
+    assert(masks == 0)
+    assert(skins == ((bottom or top) and 1 or 0))
     assert(targets.underShirt == nil and targets.backEase == nil and targets.underPoint == nil)
     assert(bottom and legs == parts[#parts] or not bottom and legs == nil)
     local worn = {}
@@ -83,9 +83,7 @@ local function check(look, hidden)
         end
         assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
-        if mannequin and (mesh.name == "torso17" or mesh.name == "arms" or mesh.name:match("^waist")) then
-            assert(part.kind == 17 and part.texture == mask and part.color == tone and part.variant == 0)
-        elseif part.kind == 1 then
+        if part.kind == 1 then
             assert(part.texture == texture and part.color == tone and part.variant == 0)
         else
             assert(part.kind == 15)
@@ -95,17 +93,19 @@ local function check(look, hidden)
         end
         worn[mesh.name] = part
     end
+    local torsoName = bare and "torsoBare" or "torso" .. look.bra
     if top then
-        assert((worn["bra" .. look.bra] == nil) == mannequin)
-        assert(worn["torso" .. look.bra] and worn.arms)
-        assert(targets.opening == Underwear.openings[look.bra])
-        assert(worn["torso" .. look.bra].mesh.back == (bottom and 0 or 1))
+        assert((worn["bra" .. look.bra] == nil) == bare)
+        assert(worn[torsoName] and worn.arms)
+        local opening = (bare and look.body == 2) and 1 or Underwear.openings[look.bra]
+        assert(targets.opening == opening)
+        assert(worn[torsoName].mesh.back == (bottom and 0 or 1))
         local expected = look.bottom == 2 and "waist" or waists[look.trousers] or "waist"
         assert(Underwear.waist(look) == expected)
         assert(bottom or worn[expected])
     else
         assert((worn["bra" .. look.bra] ~= nil) == under and not worn.arms)
-        assert(not worn["torso" .. look.bra] and not targets.opening)
+        assert(not worn[torsoName] and not targets.opening)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
@@ -118,15 +118,8 @@ local function check(look, hidden)
             assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
         end
     end
-    local upper = mannequin and 2 or top and 3 or under and 1 or 0
+    local upper = bare and 2 or top and 3 or under and 1 or 0
     assert(#parts == 1 + upper + (bottom and 3 or top and 1 or 0))
-end
-
--- A missing studio mask must never substitute the ordinary skin or mutate the outfit.
-local function missingMask(mask)
-    local parts, targets = {{}}, {}
-    local ok, err = pcall(Underwear.fit, {body = 1, bra = 17}, nil, parts, targets, {}, nil, true, true, mask)
-    assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
 catalogue(Underwear.bras, 102)
@@ -160,8 +153,6 @@ for bra, code in pairs({[14] = "C002077VVVVVVOOOOOJZ00000000033022222000DB8C7F",
     assert(old.bra == bra and old.briefs == 13 and Look.encode(old) == code)
     assert(old.braColor == 12 and old.braPrint == 9 and old.briefsColor == 8 and old.briefsPrint == 16)
 end
-missingMask()
-missingMask(function() return nil end)
 assert(Underwear.waist({trousers = 8, briefs = 2}) == "waist")
 assert(Underwear.waist({trousers = 2, briefs = 2}) == "waistDenim")
 assert(Underwear.waist({outfit = 8}) == "waistShorts")
@@ -213,3 +204,37 @@ for body = 1, 2 do
         end
     end
 end
+
+-- Verify breast spacing, extreme push-up bra presets, and corset tailoring round-trips and availability.
+local Torso = require("games.linden.character.torso")
+local Dressing = require("games.linden.editor.dressing")
+local bare = Look.neutral()
+bare.body, bare.bra, bare.bustGap = 2, 17, 1
+local bareTargets = {}
+Torso.bind(bareTargets, bare)
+assert(bareTargets.gather == 1)
+assert(Torso.braShape(bare) == nil)
+assert(Look.decode(Look.encode(bare)).bustGap == 1)
+
+local extremeBra = Look.neutral()
+extremeBra.body, extremeBra.bra, extremeBra.braLift, extremeBra.braGather = 2, 15, 8, 7
+local braTargets = {}
+Torso.bind(braTargets, extremeBra)
+assert(braTargets.neckline == 1 and braTargets.gather == 2 and braTargets.cleavage == 1)
+local decodedBra = Look.decode(Look.encode(extremeBra))
+assert(decodedBra.braLift == 8 and decodedBra.braGather == 7)
+
+local corset = Look.neutral()
+corset.body, corset.bra, corset.top, corset.corsetFit = 2, 17, 101, 7
+assert(Torso.corsetTop(101) and not Torso.corsetTop(20))
+assert(Dressing.available(corset, "corsetFit"))
+local corsetTargets = {}
+Torso.bind(corsetTargets, corset)
+assert(corsetTargets.neckline == 1 and corsetTargets.gather == 2 and corsetTargets.cleavage == 1)
+assert(Look.decode(Look.encode(corset)).corsetFit == 7)
+
+local plainTop = Look.neutral()
+plainTop.body, plainTop.bra, plainTop.top, plainTop.corsetFit = 2, 17, 20, 7
+assert(not Dressing.available(plainTop, "corsetFit"))
+assert(Torso.braShape(plainTop) == nil)
+

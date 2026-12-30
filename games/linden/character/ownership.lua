@@ -15,15 +15,21 @@ for _, group in ipairs(Clothing.groups) do
     for _, key in ipairs(group) do keys[#keys + 1] = key end
 end
 local released = #keys * 2
-for i = 1, #Collection.fields - #Collection.trims do keys[#keys + 1] = Collection.fields[i] end
+local tail = #Collection.trims + #Collection.fits
+for i = 1, #Collection.fields - tail do keys[#keys + 1] = Collection.fields[i] end
 
 function Ownership.empty(key)
     return empty[key] or 1
 end
 
+local fitKeys = {}
+for _, key in ipairs(Collection.fits) do fitKeys[key] = true end
+
 local index, neutral = {}, ""
 local function reserve(key, room)
-    local free = (key == "mascotHead" or key == "coatClosure") and 3 or 2 ^ (Ownership.empty(key) - 1)
+    local free = fitKeys[key] and 2 ^ Look.limits[key] - 1
+        or (key == "mascotHead" or key == "coatClosure") and 3
+        or 2 ^ (Ownership.empty(key) - 1)
     neutral = neutral .. string.rep("0", room / 4 - 2) .. ("%02x"):format(free)
     index[key] = {last = #neutral, room = room}
 end
@@ -73,6 +79,10 @@ for _, key in ipairs(Collection.trims) do
 end
 extend("neck", 64)
 extend("shoeCut", 1024)
+for _, key in ipairs(Collection.fits) do
+    keys[#keys + 1] = key
+    reserve(key, 16)
+end
 
 function Ownership.slot(key)
     return index[key] ~= nil

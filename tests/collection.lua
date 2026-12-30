@@ -40,13 +40,19 @@ end
 assert(not Look.valid(rest .. symbols[1]))
 
 -- Fine controls survive restarts and use their own encoding only between or beyond the old stops.
+local spaciousTorso = {}
+for _, key in ipairs(Torso.spacious) do spaciousTorso[key] = true end
 for key, scale in pairs(Torso.scale) do
     local draft = Look.neutral()
     for step = 0, (Look.limits[key] - 1) * scale do
         draft[key] = 1 + step / scale
         local code = Look.encode(draft)
-        local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)
-        assert((code:sub(30, 30) == symbols[61]) == fine, key)
+        if spaciousTorso[key] then
+            assert((code:sub(30, 30) == symbols[54]) == (draft[key] ~= plain[key]), key)
+        else
+            local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)
+            assert((code:sub(30, 30) == symbols[61]) == fine, key)
+        end
         assert(Look.valid(code) and Look.decode(code)[key] == draft[key], key)
         assert(Look.encode(Look.decode(code)) == code)
     end
@@ -88,6 +94,8 @@ for _ = 1, 400 do
 end
 
 -- A high palette entry cannot change the ownership bits of the adjacent cut or the old palette.
+local freeFit = {mascotHead = true, coatClosure = true}
+for _, key in ipairs(Collection.fits) do freeFit[key] = true end
 for _, key in ipairs(details) do
     for _, n in ipairs({2, 31, 32, 33, 64, 65, 66, 103, 127, 128, 129, 147, 148}) do
         if n <= Look.limits[key] then
@@ -98,7 +106,7 @@ for _, key in ipairs(details) do
             if Ownership.slot(key) then
                 local owned = Ownership.add(nil, draft)
                 assert(Ownership.valid(owned) and Ownership.has(owned, key, n) and Ownership.has(owned, key, 1), key)
-                if n > 2 and key ~= "mascotHead" then assert(not Ownership.has(owned, key, n-1), key) end
+                if n > 2 and not freeFit[key] then assert(not Ownership.has(owned, key, n-1), key) end
                 for _, other in ipairs(Collection.fields) do
                     if other ~= key and n > 64 then assert(not Ownership.has(owned, other, 64), other) end
                 end

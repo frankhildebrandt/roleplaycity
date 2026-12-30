@@ -55,8 +55,10 @@ end
 -- Exercise the reserved range without adding future labels to the public catalogue.
 Look.limits.coat, Look.limits.hair = 192, 138
 local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32, top = 97, bottom = 96,
-             headwear = 49, eyewear = 51, shoeCut = 256, neck = 16}
-for _, key in ipairs(require("games.linden.character.collection").trims) do releasedSizes[key] = 1 end
+             headwear = 49, eyewear = 51, shoeCut = 256, neck = 16, bustGap = 3}
+local Collection = require("games.linden.character.collection")
+for _, key in ipairs(Collection.trims) do releasedSizes[key] = 1 end
+for _, key in ipairs(Collection.fits) do releasedSizes[key] = 1 end
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()

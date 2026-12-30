@@ -1,7 +1,9 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
-local trims = require("games.linden.character.collection").trims
+local Collection = require("games.linden.character.collection")
+local trims, fits, extraTorso = Collection.trims, Collection.fits, Torso.spacious
+local tail = #trims + #fits + #extraTorso
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -51,7 +53,7 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    for i = 1, #keys - #trims do
+    for i = 1, #keys - tail do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
         local scale = fine and Torso.scale[key] or 1
@@ -84,12 +86,31 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     assert(limits.mask <= 32)
     append("mask", 16, 1)
     -- Published pages carry empty slots here, which keeps them byte-identical.
+    local trimStart = #keys - tail
     for i, key in ipairs(trims) do
-        assert(keys[#keys - #trims + i] == key and limits[key] <= 2^trimBits)
+        assert(keys[trimStart + i] == key and limits[key] <= 2^trimBits)
         append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
     end
     assert(limits.neck <= 64)
     append("neck", 16, roomy and 2 or 0)
+    local fitStart = trimStart + #trims
+    for i, key in ipairs(fits) do
+        assert(keys[fitStart + i] == key and limits[key] <= 2^trimBits)
+        append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
+    end
+    local torsoStart = fitStart + #fits
+    for i, key in ipairs(extraTorso) do
+        assert(keys[torsoStart + i] == key)
+        local scale = roomy and (Torso.scale[key] or 1) or 1
+        local count = roomy and 7 or 0
+        local limit = roomy and limits[key] or defaults[key]
+        if roomy then assert((limit - 1) * scale < 2^count, key) end
+        slots[#slots + 1] = {
+            key = key, bits = count, mask = 2^count - 1, scale = scale,
+            default = (defaults[key] - 1) * scale, limit = limit, spacious = true,
+        }
+        bits = bits + count
+    end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
@@ -113,6 +134,7 @@ function Details.new(keys, limits, defaults)
 
     -- Only choices beyond the last published page select the spacious one.
     local function beyond(value, i)
+        if open[i].spacious then return value ~= defaults[open[i].key] end
         return value > (open[i].key == "coat" and 256 or city[i].limit)
     end
 
@@ -121,7 +143,7 @@ function Details.new(keys, limits, defaults)
         local slots, prefix, fine, current, grown = classic, compact, false, false, false
         for i, slot in ipairs(larger) do
             local value = look[slot.key]
-            local scale = refined[i].scale
+            local scale = open[i].scale
             assert(value and value >= 1 and value <= limits[slot.key] and value * scale % 1 == 0, slot.key)
             local own = stored(value, open[i], true, true)
             if beyond(own, i) then grown = true end

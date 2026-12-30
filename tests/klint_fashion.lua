@@ -88,8 +88,9 @@ end
 
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
 -- A cut beyond the published page may use the full profile length, older ones must stay compact.
-local compact = {shoeCut = 256, neck = 16}
+local compact = {shoeCut = 256, neck = 16, bustGap = 3}
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
+for _, key in ipairs(Collection.fits) do compact[key] = 1 end
 local function layered(coat, limits, longest)
     local look = Look.neutral()
     for key, value in pairs(Look.limits) do look[key] = limits[key] or value end

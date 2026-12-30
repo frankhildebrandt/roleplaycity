@@ -199,6 +199,7 @@ int main() {
         unchanged({body, 0, 0, 0, 0, -1, 0, 1}, {-0.08f, shoulder(body) - 0.13f, -0.15f});
         unchanged({body, 0, 0, 0, 1, -1, 1, -1}, {0, shoulder(body) - 0.13f, -0.15f});
         unchanged({body, 0, 0, 0, 0, 0, 0, 0, 1}, {0.03f, shoulder(body) - 0.11f, -0.15f});
+        unchanged({body, 0, 0, 0, 0, 0, 0, 0, 0, 0.22f, 0, 1}, {0.09f, shoulder(body) - 0.11f, -0.15f});
         for (float chest : {-1.0f, 0.0f, 0.5f, 1.0f, 5.0f / 3.0f}) {
             for (float bust : {-1.0f, -0.25f, 0.0f, 1.0f, 5.0f / 3.0f}) {
                 for (float neckline : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
@@ -206,12 +207,15 @@ int main() {
                     if (bust > 0) fold(symmetric);
                     for (float opening : {0.0f, 0.08f, 1.0f}) {
                         const float cleavage = neckline - 0.5f;
-                        const rpc::TorsoShape opposite{body, chest, bust, neckline, 1, -1, -1, 1, cleavage, opening};
-                        unchanged(opposite, {0, shoulder(body) + 0.01f, -0.1f, 0.22f, shoulder(body) - 0.1f, 0, 0,
-                                             shoulder(body) - 0.3f, 0});
-                        border(opposite);
-                        tangents(opposite);
-                        tangents({body, chest, bust, neckline, 0, 0, 0, 0, cleavage, opening});
+                        for (float gather : {-1.0f, 0.0f, 1.0f, 2.0f}) {
+                            const rpc::TorsoShape opposite{body, chest, bust,     neckline, 1,     -1,
+                                                           -1,   1,     cleavage, opening,  gather};
+                            unchanged(opposite, {0, shoulder(body) + 0.01f, -0.1f, 0.22f, shoulder(body) - 0.1f, 0, 0,
+                                                 shoulder(body) - 0.3f, 0});
+                            border(opposite);
+                            tangents(opposite);
+                            tangents({body, chest, bust, neckline, 0, 0, 0, 0, cleavage, opening, gather});
+                        }
                     }
                 }
             }

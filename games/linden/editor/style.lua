@@ -34,8 +34,11 @@ local function garment(key, title, view)
         rows[1] = {"suit", "Schnitt", "stepper", Dressing.suits, fields = {"swim"}}
     elseif key == "bra" then
         rows[1] = {"foundation", "Schnitt", "stepper", Dressing.bras, fields = {"bra"}}
+        rows[4] = item("braLift", "Form & Halt")
+        rows[5] = item("braGather", "Zusammenschieben")
     elseif key == "top" then
         rows[4] = item("topMotif", "Aufdruck")
+        rows[5] = item("corsetFit", "Schnürung & Form")
     elseif key == "dress" then
         rows[4] = item("dressGraphic", "Aufdruck")
     elseif key == "bottom" then
