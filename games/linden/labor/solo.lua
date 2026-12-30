@@ -118,11 +118,11 @@ function Solo:update(dt, move, use)
     self.actors:update(self.sim.players, dt)
 end
 
-function Solo:renderWorld()
+function Solo:renderWorld(capture)
     local actors, lab = self.actors.visible, self.packs.labor
     local player = actors[1]
     local warmup = self.photos:prepare(self, player)
-    local after = self.scene:update(player, actors, self.time, warmup or path ~= nil, window.backend ~= nil)
+    local after = self.scene:update(player, actors, self.time, warmup or capture, window.backend ~= nil)
     local anchor = self.scene.style.viewpoint(self.camera, self.me, self.scene.avatars[1])
     self.camera:place(self.world, anchor or player)
     self.scene:render(player, actors, self.camera, self.time)
@@ -144,7 +144,7 @@ function Solo:render(path)
     if self.editor.active then
         self.editor:render(self.scene.renderer, self.time)
     else
-        after = self:renderWorld()
+        after = self:renderWorld(path ~= nil)
     end
     self.packs:capture()
     if path then assert(window.screenshot(path)) end

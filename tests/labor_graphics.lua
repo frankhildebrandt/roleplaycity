@@ -14,7 +14,15 @@ local function run(count,path)
         end
     end
 end
+-- An explicit capture must finish streaming the scenery before taking the shot.
+local update, warmup = ui.scene.update
+function ui.scene:update(player, actors, time, ready, defer)
+    warmup = ready
+    return update(self, player, actors, time, ready, defer)
+end
 run(2,"geschlossen")
+ui.scene.update = nil
+assert(warmup, "Lab screenshot did not request the complete scene")
 if arg[4] then
     local path = arg[4]
     assert(path:match("/test%-werkstatt/%.roleplaycity/linden/werkstatt$") and os.ensureDirectory(path))
