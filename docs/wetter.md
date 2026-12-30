@@ -106,6 +106,23 @@ Kein Abend sieht aus wie der vorige. Morgen, Mittag, Abend und Nacht bekommen an
 
 Farben, Dunst und Wolken stehen in [moods.lua](../games/linden/environment/moods.lua). Ein neuer Eintrag kommt von selbst in die Auswahl. Unter Regenwolken und im Nebel bleibt das Licht grau wie bisher. Mit **O → Welt → Wechselnde Lichtstimmung: Aus** sind alle Tage gleich gefärbt.
 
+### Mond, Sterne und Milchstraße
+
+![Zunehmende Sichel mit Erdlicht, Vollmond und die Milchstraße über dem Seehaus](wetter/nachthimmel.jpg)
+
+Der Mond nimmt in 29,5 Inseltagen zu und ab. Seine Phase folgt aus dem Datum der gemeinsamen Uhr und passt auf etwa einen Tag genau zum echten Mond. Alle Spieler sehen dieselbe, ohne dass der Server etwas zusätzlich überträgt. Bei zwei Stunden pro Inseltag dauert ein Monat knapp 60 echte Stunden. Startet der Server neu, gilt wieder die Phase des Kalendertags.
+
+[calendar.lua](../games/linden/environment/calendar.lua) lässt den Mond der Sonne auf ihrer Bahn hinterherlaufen, bei Vollmond genau gegenüber. Der zunehmende Halbmond steht abends hoch und geht um Mitternacht unter, der abnehmende geht dann auf. Tagsüber ist der Mond blass zu sehen. [night.glsl](../shaders/night.glsl) beleuchtet ihn als Kugel von dort, wo die Sonne steht. Die helle Seite zeigt deshalb immer richtig, und die dunkle schimmert schwach.
+
+- **Mondlicht und Schatten** kommen aus der Richtung des Mondes. Ihre Stärke folgt der Phase und der Höhe. Abends und morgens wechselt die Richtung, während weder Sonne noch Mond Licht geben.
+- **Mondlose Nächte** bleiben spielbar. Fehlt das Mondlicht, wird das Licht des Himmels am Boden heller. Bei Neumond erreicht der Boden im Bild etwa 80 Prozent der Helligkeit von Vollmond, nur ohne Schatten. Wolken bleiben dann dunkel.
+- **Sterne** haben verschiedene Helligkeiten und Farben und drehen sich mit der Nacht um denselben Pol wie Sonne und Mond.
+- **Die Milchstraße** tritt nur in klaren Nächten ohne helles Mondlicht hervor. In Lindenholm, Klint, Westhafen und Südhafen überstrahlen sie die Laternen. Orte und Reichweiten stehen in [night.lua](../games/linden/environment/night.lua).
+
+Wolken, Regen und Nebel verdecken alles davon. Mit **O → Welt → Milchstraße** lässt sich das Band abschalten. Mond, Phasen und Sterne bleiben, damit die Nacht für alle gleich hell ist.
+
+Gemessen bei 2.560 × 1.600 Pixeln auf einem gedrosselten M5 Pro mit Metal, in jeder Reihe abwechselnd. Der Blick ging am Silbersee steil nach oben, der Himmel füllte also fast das ganze Bild. Der frühere Nachthimmel brauchte in zwei Reihen 10,9 und 7,1 ms, der neue 11,1 und 7,6 ms, mit Milchstraße 12,1 und 7,8 ms. In einer Straße in Lindenholm lag der Unterschied im Messrauschen.
+
 ## Im laufenden Spiel per Lua umstellen
 
 Serverseitiger Spielcode hat über die Simulation `sim` Zugriff auf `sim.environment`. Liegt dir die Serverinstanz vor, ist es `server.sim.environment`. Die folgenden Aufrufe sind einzelne Beispiele für verschiedene Situationen.
@@ -157,7 +174,7 @@ Das Wetter je Stelle und die beiden Boote haben keinen eigenen Schalter, weil si
 
 Regen macht auch [die Figuren](charaktere.md#nasse-figuren) und [die Fahrzeuge](unfallschaeden.md#schmutz-und-nässe) nass.
 
-Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge und den ziehenden Zellen.
+Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Nachts übernehmen [Mond und Sterne](#mond-sterne-und-milchstraße). Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge und den ziehenden Zellen.
 
 Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfenstandort die höchste feste Kollisionsfläche. Bei eigenen Blender-Gebäuden braucht ein dichtes Dach dafür einen passenden flachen Kollisionskörper über dem Innenraum. Ein rein sichtbares Dach genügt dafür nicht. Auf ebenen Straßen wird die Umgebung über eine gespiegelte Kamera bis 640 Pixel Breite gerendert. Auf Gefällen kommt der Glanz aus Himmel und Lichtquellen.
 
@@ -165,10 +182,12 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity test environment
 ./build/roleplaycity test fronts
 ./build/roleplaycity test moods
+./build/roleplaycity test night
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
 ./build/roleplaycity check3d fronts
 ./build/roleplaycity check3d rainbow
+./build/roleplaycity check3d night
 ./build/roleplaycity test sea
 ./build/roleplaycity check3d sea
 ./build/roleplaycity test swell

@@ -24,6 +24,7 @@ local levels = {
     windows     = {1, 2, 2, 2},
     grime       = {1, 2, 2, 2},
     rainbow     = {1, 2, 2, 2},
+    milkyway    = {1, 2, 2, 2},
     billows     = {1, 2, 2, 2},
     sunrays     = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},

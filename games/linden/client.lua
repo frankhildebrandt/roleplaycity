@@ -125,6 +125,7 @@ return {
     look = WaterView.look, lightning = require("games.linden.environment.lightning").at,
     fronts = require("games.linden.environment.view").fronts,
     rainbow = require("games.linden.environment.view").rainbow,
+    milkyWay = require("games.linden.environment.night").milkyWay,
     mood = require("games.linden.environment.mood").numbers,
     vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),

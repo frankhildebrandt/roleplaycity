@@ -84,7 +84,7 @@ void main() {
         if (absorbed <= 0.0) continue;
         float open = exp(-0.9 * crossed(p, height));
         vec3 direct = sunLight * (0.76 * open * glow + 0.04);
-        vec3 around = domeLight * mix(0.36, 1.05, height / thickness) + 0.22 * airLight;
+        vec3 around = cloudDome() * mix(0.36, 1.05, height / thickness) + 0.22 * airLight;
         vec3 below = lateLight * mix(1.5, 0.35, height / thickness) * (0.4 + 0.9 * low * low);
         vec3 lit = (direct + below + around) * mix(0.55, 1.0, daylight());
         vec3 grey = overcastLight(2.2 * cloudAt(p) - 0.62 + 0.5 * height / thickness);

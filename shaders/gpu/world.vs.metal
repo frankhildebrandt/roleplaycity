@@ -128,6 +128,8 @@ struct Frame
     float4 seaWeather;
     int seaFronts;
     float rainbow;
+    float milky;
+    float4 moon;
 };
 
 struct Draw

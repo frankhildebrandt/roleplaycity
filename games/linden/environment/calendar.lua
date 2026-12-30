@@ -38,13 +38,34 @@ function Calendar:read(elapsed, unix)
 end
 
 -- The orbit is tilted towards the south. The western sun lights the quay in late afternoon.
-function Calendar.sun(stamp)
-    local angle = (stamp % day / day - 0.25) * 2 * math.pi
-    local tilt = 0.18
-    local orbit = math.sqrt(1 - tilt * tilt)
-    local east, up = math.cos(angle) * orbit, math.sin(angle) * orbit
+local function orbit(angle, tilt)
+    local flat = math.sqrt(1 - tilt * tilt)
+    local east, up = math.cos(angle) * flat, math.sin(angle) * flat
     local south = up * 0.6 - tilt * 0.8
     return {east * 0.8660254 + south * 0.5, up * 0.8 + tilt * 0.6, south * 0.8660254 - east * 0.5}
+end
+
+local tilt = 0.18
+
+local function turn(stamp)
+    return (stamp % day / day - 0.25) * 2 * math.pi
+end
+
+function Calendar.sun(stamp)
+    return orbit(turn(stamp), tilt)
+end
+
+-- The age of the moon as a share of its month: zero is new, a quarter is the first half moon, one half is full. The
+-- real new moon of 6 January 2000 and the mean month make it match the calendar to within about a day.
+function Calendar.phase(stamp)
+    return ((stamp - 947182440) / (29.530588853 * day)) % 1
+end
+
+-- The moon falls behind the sun in the course of its month. A new one rises with the sun, a full one stands opposite
+-- and takes the high path of winter nights while the sun takes the low one.
+function Calendar.moon(stamp, phase)
+    local behind = 2 * math.pi * phase
+    return orbit(turn(stamp) - behind, tilt * math.cos(behind))
 end
 
 return Calendar

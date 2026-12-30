@@ -53,7 +53,7 @@ bool Billows::leaps(const Frame& frame) const {
         return Vector3Distance({a.x, a.y, a.z}, {b.x, b.y, b.z}) > 0.1f;
     };
     return std::abs(frame.time - last.time) > 5 || Vector3Distance(frame.eye, last.eye) > 200 ||
-           far(frame.skySun, last.skySun) || far(frame.weather, last.weather);
+           far(frame.skySun, last.skySun) || far(frame.moon, last.moon) || far(frame.weather, last.weather);
 }
 
 void Billows::advance(const Frame& frame, const SDL_GPUTextureSamplerBinding& noise) {

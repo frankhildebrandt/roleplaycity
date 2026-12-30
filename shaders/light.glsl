@@ -39,10 +39,20 @@ vec3 throughAir(float height) {
     return vec3(3.0, 2.86, 2.62) * exp(-path * (1.0 + 0.45 * duskGlow.a) * vec3(0.040, 0.088, 0.185));
 }
 
+// Share of the night that has come. It starts after the sun has lost its light.
+float nightfall() {
+    return smoothstep(0.02, 0.30, -skySun.y);
+}
+
+// Light of the moon as a share of a night with a full one high in the sky.
+float moonlight() {
+    return nightfall() * moon.w;
+}
+
 // The brighter of sun and moon. The moon takes over at night, bright enough under a clear sky for shadows on the ground.
 vec3 sunColor() {
     vec3 key = throughAir(max(skySun.y, 0.0)) * smoothstep(0.0, 0.075, skySun.y)
-             + vec3(0.150, 0.222, 0.345) * smoothstep(0.02, 0.30, -skySun.y);
+             + vec3(0.150, 0.222, 0.345) * moonlight();
     return key * (1.0 - 0.95 * weather.x) * (1.0 - 0.75 * weather.z);
 }
 
@@ -56,12 +66,14 @@ float gloom() {
     return 1.0 - 0.45 * thunder;
 }
 
-// Light of the whole sky on a level surface. A closed cloud cover glows evenly and takes the colour out.
+// Light of the whole sky on a level surface. A closed cloud cover glows evenly and takes the colour out. Without a moon
+// the eye finds its way by the stars, so nobody walks in the dark.
 vec3 domeColor() {
     float day = daylight();
     vec3 clear = mix(vec3(0.028, 0.044, 0.094), vec3(0.45, 0.53, 0.66), day)
                + (0.19 * duskGlow.rgb + vec3(0.0, 0.0, 0.006)) * dusk()
-               + vec3(0.050, 0.092, 0.205) * twilight() + 0.20 * afterglow.rgb * late();
+               + vec3(0.050, 0.092, 0.205) * twilight() + 0.20 * afterglow.rgb * late()
+               + vec3(0.050, 0.072, 0.112) * (nightfall() - moonlight());
     vec3 cover = mix(vec3(0.045, 0.056, 0.080), vec3(0.72, 0.76, 0.82), day);
     return mix(clear, cover, max(weather.x, 0.7 * weather.z)) * (1.0 - 0.22 * weather.y) * gloom() + flashLight();
 }

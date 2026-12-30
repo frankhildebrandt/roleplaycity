@@ -204,12 +204,17 @@ class Renderer {
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
                     float wetness, sol::optional<float> storm) {
-        scene().frame.skySun = {x, y, z, lampsOn};
+        scene().frame.setSun({x, y, z, lampsOn});
         scene().frame.setWeather({clouds, rain, fog, wetness}, storm.value_or(0));
     }
     // Let the weather differ from place to place, once per frame after atmosphere().
     void fronts(const Vector4& between, float thunder, std::span<const float> numbers, bool shown) {
         scene().frame.setFronts(between, thunder, numbers, shown);
+    }
+    // Place the moon with its light and show the Milky Way, once per frame after atmosphere().
+    void moon(float x, float y, float z, float light, float milky) {
+        scene().frame.moon = {x, y, z, light};
+        scene().frame.milky = milky;
     }
     // Let the sun draw a bow into the rain of the fronts, once per frame after atmosphere().
     void rainbow(float strength) { scene().frame.rainbow = strength; }

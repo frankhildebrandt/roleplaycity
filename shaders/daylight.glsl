@@ -27,6 +27,11 @@ void setDaylight() {
     thunder = loud;
 }
 
+// Clouds stay dark in front of the stars. The light that helps the eye in moonless nights is only for the ground.
+vec3 cloudDome() {
+    return domeLight * (1.0 - 0.66 * (nightfall() - moonlight()));
+}
+
 // The light at a place under its own weather.
 void setDaylight(vec2 place) {
     visitWeather(place);

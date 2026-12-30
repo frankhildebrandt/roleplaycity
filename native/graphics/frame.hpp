@@ -48,7 +48,15 @@ struct Frame {
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
     alignas(sizeof(Vector4)) Vector4 seaWeather;
     int seaFronts;
-    float rainbow;
+    float rainbow, milky;
+    alignas(sizeof(Vector4)) Vector4 moon;
+
+    // Unless somebody places the moon, it is full and stands opposite the sun.
+    void setSun(Vector4 toSun) {
+        skySun = toSun;
+        moon = {-toSun.x, -toSun.y, -toSun.z, 1};
+        milky = 0;
+    }
 
     // Without weather fronts every place shares the weather of the viewer.
     void setWeather(Vector4 here, float thunder) {

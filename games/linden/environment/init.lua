@@ -3,6 +3,7 @@ local Weather = require("games.linden.environment.weather")
 local Cells = require("games.linden.environment.cells")
 local Fronts = require("games.linden.environment.fronts")
 local Mood = require("games.linden.environment.mood")
+local Night = require("games.linden.environment.night")
 local defaults = require("games.linden.environment.config")
 local clear = Weather.new(defaults.weather):read(0)
 local Environment = {}
@@ -42,19 +43,21 @@ function Environment:packet()
     return table.concat(parts, " ")
 end
 
--- Add the light of the hour to the weather of a place.
-local function frame(climate, stamp, conditions)
-    local sun = Calendar.sun(stamp)
-    local sign = sun[2] >= 0 and 1 or -1
-    climate.stamp, climate.weather, climate.sun = stamp, conditions, sun
-    climate.light = {sun[1] * sign, math.max(0.08, math.abs(sun[2])), sun[3] * sign}
+-- Add the light of the hour to the weather of a place. It comes from the sun by day and from the moon at night. Both are
+-- dark while they change places.
+local function frame(climate, stamp, conditions, phase)
+    local sun, moon = Calendar.sun(stamp), Calendar.moon(stamp, phase)
+    local source = sun[2] >= 0 and sun or moon
+    climate.stamp, climate.weather, climate.sun, climate.moon = stamp, conditions, sun, moon
+    climate.moonlight = Night.moonlight(moon[2], phase)
+    climate.light = {source[1], math.max(0.08, source[2]), source[3]}
     climate.lamps = math.min(1, math.max(0, (0.14 - sun[2]) * 6 + conditions[2] * 0.65))
     return climate
 end
 
--- Offline editors and render tests use a fixed clock, independent of the workstation.
-function Environment.preview(hour, seconds, conditions)
-    return frame({seconds = seconds or 0}, hour * 3600, conditions or clear)
+-- Offline editors and render tests use a fixed clock, independent of the workstation, and a full moon by default.
+function Environment.preview(hour, seconds, conditions, phase)
+    return frame({seconds = seconds or 0}, hour * 3600, conditions or clear, phase or 0.5)
 end
 
 local Sample = {}
@@ -70,7 +73,7 @@ function Sample:at(now, viewer)
     local climate = {seconds = self.seconds + age, weather = sky, base = sky, cells = self.cells}
     local stamp = self.stamp + age * self.rate
     climate.mood = Mood.at(stamp)
-    return frame(climate, stamp, viewer and Cells.at(climate, viewer.x, viewer.z) or sky)
+    return frame(climate, stamp, viewer and Cells.at(climate, viewer.x, viewer.z) or sky, Calendar.phase(stamp))
 end
 
 local function numbers(data)

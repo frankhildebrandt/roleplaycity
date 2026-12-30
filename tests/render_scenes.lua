@@ -41,6 +41,7 @@ Scenes.list = {
     {name = "himmel-abend", x = -914, z = -4001, yaw = -1.3, pitch = -0.30, hour = 17.7, sky = "sun", first = true},
     {name = "himmel-wolken", x = -914, z = -4001, yaw = 2.2, pitch = -0.42, hour = 13, sky = "clouds", first = true},
     {name = "sterne", x = -914, z = -4001, yaw = 0.13, pitch = -0.15, hour = 23, sky = "sun"},
+    {name = "milchstrasse", x = 1303, z = -2386, yaw = 0.4, pitch = -0.75, hour = 24, sky = "sun", phase = 0, first = true},
     {name = "leuchtturm-nacht", x = -952, z = -6490, yaw = -0.06, pitch = -0.16, hour = 22, sky = "sun"},
     {name = "leuchtturm-tag", x = -952, z = -6490, yaw = -0.06, pitch = -0.16, hour = 13, sky = "sun"},
     {name = "leuchtturm-nebel", x = -952, z = -6513, yaw = -0.06, pitch = -0.10, hour = 22, sky = "fog"},
@@ -86,7 +87,7 @@ end
 function Scenes.climate(game, scene, hour)
     local weather = Weather.new(Schedule.weather)
     weather:set(scene.sky, 0, 0)
-    local climate = game.environment.preview(hour or scene.hour, 12, weather:read(1))
+    local climate = game.environment.preview(hour or scene.hour, 12, weather:read(1), scene.phase)
     climate.base, climate.cells = climate.weather, scene.cells
     climate.weather = Cells.at(climate, scene.x, scene.z)
     return climate

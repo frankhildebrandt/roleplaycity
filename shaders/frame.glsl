@@ -45,6 +45,8 @@ layout(std140) uniform Frame {
     vec4 seaWeather;        // like baseWeather, also when all places in the picture share the weather of the viewer
     int seaFronts;          // cells that roughen the sea, the same for everyone
     float rainbow;          // strength of the bow that sunlight draws into distant rain
+    float milky;            // strength of the Milky Way, zero in bright nights and towns
+    vec4 moon;              // direction to the moon, its light as a share of a full one high in the sky
 };
 
 // The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.

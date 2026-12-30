@@ -264,6 +264,11 @@ function Scene:render(player, actors, camera, time, guides)
     if climate then
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
+        if climate.moon then
+            local x, y, z = unpack(climate.moon)
+            local milky = style.milkyWay and self.graphics and self.graphics.milkyway
+            renderer:moon(x, y, z, climate.moonlight, milky and style.milkyWay(climate, player.x, player.z) or 0)
+        end
         local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
         if mood then renderer:mood(mood) end
         if climate.cells and style.fronts then

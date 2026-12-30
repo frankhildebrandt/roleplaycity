@@ -27,6 +27,6 @@ vec3 behindWisps(vec3 sky, vec3 ray, float toward) {
     cover *= 0.8 * smoothstep(0.02, 0.16, ray.y);
     float above = max(skySun.y + 0.07, 0.0);
     vec3 direct = throughAir(above) * smoothstep(0.0, 0.10, above) * (0.24 + 0.5 * pow(toward, 8.0));
-    vec3 light = direct + 0.75 * domeLight + lateLight * (0.9 + 0.9 * toward * toward);
+    vec3 light = direct + 0.75 * cloudDome() + lateLight * (0.9 + 0.9 * toward * toward);
     return mix(sky, light, cover);
 }
