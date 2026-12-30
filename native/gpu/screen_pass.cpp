@@ -14,17 +14,25 @@ template <class T> T checked(T value, const char* operation) {
     if (!value) throw std::runtime_error(std::string(operation) + ": " + SDL_GetError());
     return value;
 }
+
+SDL_GPUColorTargetBlendState blending(Blend blend) {
+    SDL_GPUColorTargetBlendState state{};
+    if (blend == Blend::replace) return state;
+    const bool veil = blend == Blend::veil;
+    state.enable_blend = true;
+    state.src_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+    state.dst_color_blendfactor = veil ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+    state.src_alpha_blendfactor = veil ? SDL_GPU_BLENDFACTOR_ZERO : SDL_GPU_BLENDFACTOR_ONE;
+    state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    return state;
+}
 } // namespace
 
-ScreenPass::ScreenPass(const char* fragment, SDL_GPUTextureFormat format, bool additive) : additive(additive) {
+ScreenPass::ScreenPass(const char* fragment, SDL_GPUTextureFormat format, Blend blend) : blend(blend) {
     const ShaderHandle vertex(loadShader("screen.vs")), pixel(loadShader(fragment));
     SDL_GPUColorTargetDescription output{};
     output.format = format;
-    output.blend_state.enable_blend = additive;
-    output.blend_state.src_color_blendfactor = output.blend_state.dst_color_blendfactor =
-        output.blend_state.src_alpha_blendfactor = output.blend_state.dst_alpha_blendfactor =
-            SDL_GPU_BLENDFACTOR_ONE;
-    output.blend_state.color_blend_op = output.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    output.blend_state = blending(blend);
     SDL_GPUGraphicsPipelineCreateInfo info{};
     info.vertex_shader = vertex.get();
     info.fragment_shader = pixel.get();
@@ -41,7 +49,7 @@ bool ScreenPass::draw(SDL_GPUTexture* output, std::span<const SDL_GPUTextureSamp
                       std::span<SDL_GPUBuffer* const> buffers) const {
     SDL_GPUColorTargetInfo target{};
     target.texture = output;
-    target.load_op = additive ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
+    target.load_op = blend == Blend::replace ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
     target.store_op = SDL_GPU_STOREOP_STORE;
     auto* pass = SDL_BeginGPURenderPass(commands(), &target, 1, nullptr);
     if (!pass) {

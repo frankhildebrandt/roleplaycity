@@ -23,10 +23,16 @@ void Smaa::setup() {
     resize(0, 0);
     find = ScreenPass("smaa_edges.fs", SDL_GPU_TEXTUREFORMAT_R8G8_UNORM);
     weigh = ScreenPass("smaa_weights.fs", SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
-    blend = ScreenPass("smaa_blend.fs", displayFormat);
+    print(displayFormat);
     linear = clampSampler(SDL_GPU_FILTER_LINEAR);
     area = table("assets/smaa/area.png");
     search = table("assets/smaa/search.png");
+}
+
+void Smaa::print(SDL_GPUTextureFormat format) {
+    resize(0, 0);
+    blend = ScreenPass("smaa_blend.fs", format);
+    tones = format;
 }
 
 void Smaa::resize(Uint32 width, Uint32 height) {
@@ -38,7 +44,7 @@ void Smaa::resize(Uint32 width, Uint32 height) {
     if (!width) return;
     edges = screenTexture(width, height, SDL_GPU_TEXTUREFORMAT_R8G8_UNORM);
     weights = screenTexture(width, height, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
-    smooth = screenTexture(width, height, displayFormat);
+    smooth = screenTexture(width, height, tones);
     w = width;
     h = height;
 }

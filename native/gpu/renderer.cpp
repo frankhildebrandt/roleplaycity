@@ -1,9 +1,12 @@
 #include "billows.hpp"
 #include "canvas.hpp"
+#include "portraits.hpp"
 #include "postprocess.hpp"
 #include "recorder.hpp"
 #include "skyline.hpp"
 #include "steam.hpp"
+#include "tracks.hpp"
+#include "sunrays.hpp"
 #include "swapchain.hpp"
 #include "graphics/camera.hpp"
 #include "graphics/color.hpp"
@@ -41,8 +44,12 @@ struct Scene {
     Beams beams;
     Skyline skyline;
     Steam steam;
+    Tracks tracks;
     Billows billows;
+    Sunrays sunrays;
     Recorder recorder;
+    Portraits portraits;
+    Lawn lawn;
     PostProcess post;
     Targets targets;
 };
@@ -127,14 +134,18 @@ class Renderer {
         auto& frame = scene().frame;
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.relief = settings.relief;
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().skyline.show(settings.skyline);
         scene().steam.show(settings.steam);
+        scene().tracks.show(settings.tracks);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
+        scene().sunrays.show(settings.sunrays);
         scene().post.configure(settings);
+        highRange().want(settings.highlights);
         scene().targets.collectLight(settings.hdr);
         scene().targets.recordAlbedo(settings.bounce);
         scene().warmScene();
@@ -158,14 +169,19 @@ class Renderer {
     void endEffects() {
         scene().post.surfaces(scene().targets.surfaces());
         if (scene().post.target()) submitPasses();
-        if (scene().post.collectsLight()) steamUp();
+        if (scene().post.collectsLight()) fillAir();
         scene().post.finish(scene().frame, scene().beams, scene().skyline);
     }
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
-                    float wetness) {
+                    float wetness, sol::optional<float> storm) {
         scene().frame.skySun = {x, y, z, lampsOn};
         scene().frame.weather = {clouds, rain, fog, wetness};
+        scene().frame.storm = {0, 0, 0, storm.value_or(0)};
+    }
+    // The light of a flash above this place, once per frame after atmosphere().
+    void lightning(float x, float z, float light) {
+        scene().frame.storm = {x, z, light, scene().frame.storm.w};
     }
 
     // Lamps in the open carry farther and show a halo.
@@ -198,6 +214,29 @@ class Renderer {
     void skyline(std::vector<DistantLamp> lamps) { scene().skyline.light(std::move(lamps)); }
     // Everything around that gives off steam or smoke. It stays until the next call.
     void steam(const std::vector<Plume>& sources) { scene().steam.rise(sources); }
+    // Leave a cloud of spray, dust or exhaust behind. It counts its age from the frame before.
+    void puff(Puff puff) {
+        puff.born = scene().frame.time;
+        scene().steam.puff(puff);
+    }
+    // Leave a footprint or a tyre mark. It counts its age from the frame before.
+    void mark(Mark mark) {
+        mark.born = scene().frame.time;
+        scene().tracks.add(mark);
+    }
+    // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
+    void portraits(const std::vector<const rpc::Geometry*>& plants) {
+        auto& world = scene();
+        world.recorder.samplers.scene(world.materials, world.sky, world.shadows, world.targets, world.lamps, true);
+        Frame plain{};
+        plain.sun = {0, 1, 0};
+        plain.fogDistance = 1e6f;
+        world.portraits.bake(world.recorder, plants, world.targets.format(true).depth, plain);
+        world.recorder.samplers.portray(world.portraits.texture());
+    }
+    void showLawn(bool wanted) { scene().lawn.show(wanted); }
+    // The ground of a tile for the grass around the camera. See LawnTiles.
+    void lawn(float x, float z, std::span<const Vector4> samples) { scene().lawn.fill(x, z, samples); }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
@@ -263,6 +302,8 @@ class Renderer {
     // Panes cover the finished scenery and figures. Light in the air lies in front of both.
     void halos() {
         submit();
+        // Grass is too fine for the images in water and mirrors.
+        if (scene().lawn && scene().frame.reflectionPlane.y >= 0) scene().recorder.grass(scene().lawn, scene().sky);
         list.glaze({scene().recorder});
         scene().recorder.halos(scene().lamps, scene().skyline);
     }
@@ -372,10 +413,16 @@ class Renderer {
     }
 
   private:
-    void steamUp() {
+    // What lies on the ground, then steam, then the rays of the sun between everything.
+    void fillAir() {
         auto& world = scene();
-        world.steam.draw(world.post.target(), {world.frame, world.lamps, world.recorder.samplers.daylight(),
-                                               world.targets.surfaces().depth, depthScale});
+        auto* light = world.post.target();
+        auto* depth = world.targets.surfaces().depth;
+        const auto daylight = world.recorder.samplers.daylight();
+        world.tracks.draw(light, {world.frame, world.recorder.samplers.noise(), depth, depthScale});
+        world.steam.draw(light, {world.frame, world.lamps, daylight, depth, depthScale});
+        if (const auto camera = world.post.lens())
+            world.sunrays.draw(light, world.post.extent(), {world.frame, ViewRays(*camera), daylight, depth});
     }
 
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,

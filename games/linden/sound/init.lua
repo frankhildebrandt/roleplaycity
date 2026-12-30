@@ -5,7 +5,7 @@ local cars = require("games.linden.sound.cars")
 local Wind = require("games.linden.environment.wind")
 local Sound = {}
 Sound.__index = Sound
-local clear = {0.17, 0, 0.035, 0}
+local clear = {0.17, 0, 0.035, 0, 0}
 local actions = {paid = "coins", bought = "coins", moved = "bag", used = "cap"}
 
 function Sound.new(offline)
@@ -17,7 +17,7 @@ end
 function Sound:reset()
     self.bank:clear()
     self.people, self.cars, self.doors = {}, {}, {}
-    self.listener, self.now, self.nextScene, self.suspended = nil, nil, nil, nil
+    self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
     self.inventory, self.receipt, self.credit, self.alert = nil, nil, nil, nil
 end
 

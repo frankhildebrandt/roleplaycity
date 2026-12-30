@@ -2,6 +2,7 @@
 #include "canvas.hpp"
 #include "photo/photo.hpp"
 #include "display.hpp"
+#include "pipelines.hpp"
 
 #include <SDL3/SDL.h>
 #include <raylib.h>
@@ -19,6 +20,9 @@ SDL_GPUTexture* target{};
 SDL_GPUTexture* marker{};
 SDL_GPUCommandBuffer* buffer{};
 uint32_t targetWidth{}, targetHeight{};
+HighRange range;
+SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
+SDL_GPUSwapchainComposition composition = SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
 
 // Keep the current frame's attachments intact until the next window.begin().
 void resizeTarget() {
@@ -62,6 +66,29 @@ void acquire() {
     retainCanvas();
 }
 
+bool compose(SDL_GPUSwapchainComposition next) {
+    if (!SDL_SetGPUSwapchainParameters(device(), claimed, next, mode)) return false;
+    composition = next;
+    return true;
+}
+
+// Follow the window to another display and the player's choice. An ordinary display keeps the ordinary output.
+void fitDisplay() {
+    if (!claimed) return;
+    range.measure(claimed);
+    const bool bright = composition == SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR;
+    if (bright == range.active()) return;
+    try {
+        range.prepare();
+        if (compose(bright ? SDL_GPU_SWAPCHAINCOMPOSITION_SDR : SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR)) return;
+        SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "HDR output: %s", SDL_GetError());
+    } catch (const std::runtime_error& error) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "HDR output: %s", error.what());
+    }
+    range.refuse();
+    if (!compose(SDL_GPU_SWAPCHAINCOMPOSITION_SDR)) displayError("configure SDR presentation");
+}
+
 // The swapchain can change size or disappear while the game is drawing.
 void presentCanvas() {
     SDL_GPUTexture* output{};
@@ -69,6 +96,7 @@ void presentCanvas() {
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(buffer, claimed, &output, &w, &h))
         displayError("acquire swapchain texture");
     if (!output) return;
+    if (composition == SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR && range.draw(output, target)) return;
     SDL_GPUBlitInfo blit{};
     blit.source = {target, 0, 0, 0, 0, targetWidth, targetHeight};
     blit.destination = {output, 0, 0, 0, 0, w, h};
@@ -77,10 +105,9 @@ void presentCanvas() {
     SDL_BlitGPUTexture(buffer, &blit);
 }
 
-// Read the actual SDR bytes, including HUD elements drawn before window.finish().
-void download(SDL_GPUTransferBuffer* transfer) {
-    endFrame();
-    const SDL_GPUTextureRegion source{target, 0, 0, 0, 0, 0, targetWidth, targetHeight, 1};
+// Read the actual bytes, including HUD elements drawn before window.finish().
+void download(SDL_GPUTransferBuffer* transfer, SDL_GPUTexture* picture) {
+    const SDL_GPUTextureRegion source{picture, 0, 0, 0, 0, 0, targetWidth, targetHeight, 1};
     const SDL_GPUTextureTransferInfo destination{transfer, 0, 0, 0};
     auto* pass = SDL_BeginGPUCopyPass(buffer);
     if (!pass) displayError("begin screenshot copy");
@@ -94,9 +121,15 @@ void download(SDL_GPUTransferBuffer* transfer) {
     acquire();
 }
 
+// Alpha marks light beyond white on the canvas. A saved picture is opaque.
+void cover(uint8_t* pixels, Uint32 bytes) {
+    for (Uint32 i = 3; i < bytes; i += 4) pixels[i] = 255;
+}
+
 // The postprocess tests compare uncompressed pixels. SDL handles UTF-8 filenames on Windows.
-bool save(const std::string& path, void* pixels, Uint32 bytes) {
-    if (path.ends_with(".raw")) return SDL_SaveFile(path.c_str(), pixels, bytes);
+bool save(const std::string& path, uint8_t* pixels, Uint32 bytes) {
+    if (path.ends_with(".raw") || path.ends_with(".light")) return SDL_SaveFile(path.c_str(), pixels, bytes);
+    cover(pixels, bytes);
     const Image image{pixels, static_cast<int>(targetWidth), static_cast<int>(targetHeight), 1,
                       PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     if (!path.ends_with(".png")) return ExportImage(image, path.c_str());
@@ -120,10 +153,10 @@ SDL_GPUTexture* canvas() {
 void claimWindow(SDL_Window* window) {
     if (!SDL_ClaimWindowForGPUDevice(device(), window)) displayError("claim window");
     claimed = window;
-    for (auto mode : {SDL_GPU_PRESENTMODE_MAILBOX, SDL_GPU_PRESENTMODE_IMMEDIATE}) {
-        if (!SDL_WindowSupportsGPUPresentMode(device(), window, mode)) continue;
-        if (!SDL_SetGPUSwapchainParameters(device(), window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode))
-            displayError("configure SDR presentation");
+    for (auto quick : {SDL_GPU_PRESENTMODE_MAILBOX, SDL_GPU_PRESENTMODE_IMMEDIATE}) {
+        if (!SDL_WindowSupportsGPUPresentMode(device(), window, quick)) continue;
+        mode = quick;
+        if (!compose(SDL_GPU_SWAPCHAINCOMPOSITION_SDR)) displayError("configure SDR presentation");
         break;
     }
 }
@@ -131,8 +164,14 @@ void claimWindow(SDL_Window* window) {
 void beginDrawing() {
     if (!device() || buffer)
         throw std::logic_error("window.begin requires an open window and no active frame");
+    fitDisplay();
+    range.mark(false);
     resizeTarget();
     acquire();
+}
+
+HighRange& highRange() {
+    return range;
 }
 
 // Start finished passes while the CPU records the next ones. Commands on this queue stay ordered.
@@ -149,16 +188,16 @@ void finishDrawing(bool present) {
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit frame");
 }
 
-static bool readPixels(const auto& consume) {
+static bool readPixels(const auto& consume, SDL_GPUTexture* picture, Uint32 pixelBytes = 4) {
     if (!buffer) return false;
-    const uint64_t bytes = uint64_t{targetWidth} * targetHeight * 4;
+    const uint64_t bytes = uint64_t{targetWidth} * targetHeight * pixelBytes;
     if (bytes > std::numeric_limits<Uint32>::max()) return false;
     const SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, Uint32(bytes), 0};
     const auto release = [](SDL_GPUTransferBuffer* value) { SDL_ReleaseGPUTransferBuffer(device(), value); };
     std::unique_ptr<SDL_GPUTransferBuffer, decltype(release)> transfer(
         SDL_CreateGPUTransferBuffer(device(), &info), release);
     if (!transfer) displayError("allocate screenshot buffer");
-    download(transfer.get());
+    download(transfer.get(), picture);
     auto* pixels = SDL_MapGPUTransferBuffer(device(), transfer.get(), false);
     if (!pixels) displayError("map screenshot buffer");
     const bool written = consume(static_cast<uint8_t*>(pixels), info.size);
@@ -167,17 +206,27 @@ static bool readPixels(const auto& consume) {
 }
 
 bool screenshot(const std::string& path) {
-    return readPixels([&](void* pixels, Uint32 bytes) { return save(path, pixels, bytes); });
+    if (!buffer) return false;
+    endFrame();
+    const auto keep = [&](uint8_t* pixels, Uint32 bytes) { return save(path, pixels, bytes); };
+    if (!path.ends_with(".light")) return readPixels(keep, target);
+    range.prepare();
+    const auto light = screenTexture(targetWidth, targetHeight, lightFormat);
+    return range.draw(light.get(), target) && readPixels(keep, light.get(), 8);
 }
 
 static photo::Frame copyFrame() {
     if (uint64_t{targetWidth} * targetHeight > 40'000'000) return {};
     photo::Frame frame{static_cast<int>(targetWidth), static_cast<int>(targetHeight), {}};
     frame.pixels.resize(size_t(targetWidth) * targetHeight * 4);
-    if (!readPixels([&](const uint8_t* pixels, Uint32 bytes) {
-            SDL_memcpy(frame.pixels.data(), pixels, bytes);
-            return true;
-        })) return {};
+    if (!buffer) return {};
+    endFrame();
+    const auto copy = [&](uint8_t* pixels, Uint32 bytes) {
+        cover(pixels, bytes);
+        SDL_memcpy(frame.pixels.data(), pixels, bytes);
+        return true;
+    };
+    if (!readPixels(copy, target)) return {};
     return frame;
 }
 
@@ -188,6 +237,8 @@ void releaseTargets() {
     }
     SDL_WaitForGPUIdle(device());
     shutdown();
+    range.release();
+    composition = SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
     if (marker) SDL_ReleaseGPUTexture(device(), std::exchange(marker, nullptr));
     if (target) SDL_ReleaseGPUTexture(device(), std::exchange(target, nullptr));
     if (claimed) SDL_ReleaseWindowFromGPUDevice(device(), std::exchange(claimed, nullptr));

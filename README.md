@@ -105,7 +105,7 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
-Unter **O → Ton** kannst du die [Spielgeräusche](docs/klang.md) getrennt vom Sprachchat regeln. Die Änderung ist sofort hörbar. **Esc** stellt die bisherige Mischung wieder her.
+Unter **O → Ton** regelst du [Spielgeräusche](docs/klang.md), [Sprachchat in der Nähe und Telefon](docs/sprache.md) unabhängig voneinander. Du hörst die Änderung sofort. **Übernehmen** speichert die Mischung auf diesem Gerät. **Esc** stellt die bisherige Mischung wieder her.
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 

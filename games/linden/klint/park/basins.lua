@@ -2,7 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Basins = {}
 local pi, sin, cos = math.pi, math.sin, math.cos
 local granite, joint = M.rock + 0x7f807b, M.concrete + 0x494944
-local copper, bronze, brass = M.iron + 0x395950, M.iron + 0x423e32, 0xbc9047
+local bronze = M.iron + 0x423e32
 
 -- Overlapping chords fill the pool without a square invisible wall at its corners.
 function Basins.populate(cell, x, z, radius)
@@ -32,42 +32,6 @@ function Basins.reservoir(k, cx, cz)
             wall:box(0,1.08,37.47, 2.46,0.079,0.079,bronze)
             wall:post(0,0.65,37.47, 0.056,0.49,bronze)
         end
-    end
-end
-
-local function jet(k)
-    local u, y = 0.98, 1.49
-    for j = 1, 10 do
-        local t = j/10
-        local x, h = 0.98+3.46*t, 1.49+5.4*t-6.49*t*t
-        k:rod(u,y,0, x,h,0, 0.036,0x0392afb0,4)
-        u, y = x, h
-    end
-    k:oval(u,y,0,0.26,0.08,0.18,7,0xb3c5bf)
-end
-
--- Swept ribs of the lantern rise above a stepped cast-bronze bowl.
-function Basins.fountain(k)
-    k:post(0,-0.05,0, 17.5,0.084,M.pavers+0x62584d,17.5,48)
-    k:post(0,0.033,0, 16.4,0.008,M.flags+0x928879,16.4,48)
-    k:post(0,0,0, 5.36,0.39,joint,5.25,40)
-    k:post(0,0.39,0, 5.1,0.012,0x033d6665,5.1,40)
-    k:post(0,0.4,0, 1.82,0.64,granite,1.33,16)
-    k:post(0,1.01,0, 1.33,0.78,bronze,0.93,16)
-    k:post(0,1.79,0, 1.28,1.15,copper,0.53,12)
-    k:post(0,2.88,0, 0.55,0.67,bronze,2.29,24)
-    k:post(0,3.54,0, 2.29,0.15,brass,2.32,24)
-    k:post(0,3.66,0, 0.77,0.52,copper,0.59,8)
-    k:post(0,4.1,0, 0.22,3.13,bronze,0.17,8)
-    k:ball(0,7.49,0,0.54,brass)
-    k:post(0,7.85,0, 0.18,1.42,bronze,0.011,6)
-    for i = 1, 8 do
-        local rib = k:at(0,0,0,i*45)
-        rib:cord(0.103,copper,{0.53,4,0, 1.17,5.5,0, 0.78,6.52,0, 0.18,7.33,0})
-        if k.detail == 0 then jet(rib) end
-    end
-    for i = 1, 40 do
-        k:at(0,0,0,i*9):box(0,0.493,5.09, 0.796,0.248,0.52,granite)
     end
 end
 

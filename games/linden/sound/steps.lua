@@ -1,27 +1,15 @@
-local Terrain = require("games.linden.island.terrain")
-local Lanes = require("games.linden.island.lanes")
+local Underfoot = require("games.linden.island.underfoot")
 local Wind = require("games.linden.environment.wind")
 local min = math.min
 local heels = {[9] = true, [10] = true, [11] = true, [15] = true, [16] = true, [17] = true,
                [18] = true, [19] = true, [27] = true, [28] = true, [29] = true, [31] = true}
-
-local function ground(actor, outside, moisture)
-    if not outside then return "inside" end
-    local x, z = actor.x, actor.z
-    local height, biome = Terrain.sample(x, z)
-    if height < Terrain.level(x, z) + 0.22 then return "wet" end
-    local gap = Lanes.nearest(x, z)
-    if gap <= 0 or biome == "town" then return moisture > 0.66 and "wet" or "stone" end
-    if gap < 1 or biome == "rock" then return "gravel" end
-    return biome == "sand" and "sand" or "grass"
-end
 
 local function footfall(bus, actor, avatar, volume, pan, track)
     local look, landed = avatar.look, track.air
     local cut = look.shoeCut or 1
     local bare = cut == 1 and look.shoes == 4
     local heelsOn = heels[cut]
-    local surface = ground(actor, avatar.motion.openAir, bus.weather[4])
+    local surface = avatar.motion.openAir and Underfoot.surface(actor.x, actor.z, bus.weather[4]) or "inside"
     if surface == "inside" then surface = bare and "soft" or "wood" end
     if surface == "stone" then
         if bare then surface = "soft" elseif heelsOn then surface = "wood" end

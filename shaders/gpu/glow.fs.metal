@@ -34,6 +34,8 @@ struct Frame
     float mirrors;
     float4 glass[2];
     float4 billowView[2];
+    float4 storm;
+    float relief;
     float4 contact[64];
 };
 

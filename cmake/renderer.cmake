@@ -30,6 +30,10 @@ else()
         native/gpu/shafts.cpp
         native/gpu/skyline.cpp
         native/gpu/steam.cpp
+        native/gpu/tracks.cpp
+        native/gpu/lawn.cpp
+        native/gpu/portraits.cpp
+        native/gpu/sunrays.cpp
         native/gpu/occlusion.cpp
         native/graphics/noise.cpp
         native/gpu/input.cpp
@@ -44,6 +48,7 @@ else()
         native/gpu/shader.cpp
         native/gpu/shadows.cpp
         native/gpu/skylight.cpp
+        native/gpu/high_range.cpp
         native/gpu/swapchain.cpp
         native/gpu/typeface.cpp
         native/gpu/targets.cpp

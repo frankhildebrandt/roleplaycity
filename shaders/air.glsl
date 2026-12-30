@@ -3,6 +3,14 @@ bool submerged() {
     return fogDistance < 0.0;
 }
 
+// Clouds and damp air shine all around the lightning.
+vec3 flashGlow(vec3 ray) {
+    if (storm.z <= 0.0) return vec3(0.0);
+    vec3 strike = normalize(vec3(storm.x - eye.x, 420.0, storm.y - eye.z));
+    float toward = max(dot(ray, strike), 0.0);
+    return flashLight() * (0.30 + 0.45 * toward * toward + 1.6 * pow(toward, 14.0));
+}
+
 // Haze glows toward the sun. The sky uses the same colour at the horizon, so hills dissolve into it.
 vec3 airColor(vec3 ray) {
     if (submerged()) {
@@ -13,7 +21,13 @@ vec3 airColor(vec3 ray) {
     }
     float toward = max(dot(ray, skySun.xyz), 0.0);
     float glow = 0.055 * pow(toward, 5.0) + 0.13 * pow(toward, 40.0);
-    return airLight + sunLight * glow * daylight();
+    return airLight + sunLight * glow * daylight() + flashGlow(ray);
+}
+
+// Share of light that a metre of air close to the ground scatters.
+float airDensity() {
+    float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
+    return 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * weather.z * weather.z * weather.z;
 }
 
 // Share of the view that the air covers. Blue scatters first, fog hides all colours alike.
@@ -25,7 +39,7 @@ vec3 hazeAt(float distanceToEye) {
     }
     float fog = weather.z;
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
-    float density = 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * fog * fog * fog;
+    float density = airDensity();
     // Estimate the path through the low mist, including rays descending from a lookout.
     vec2 ends = max(vec2(position.y, eye.y), vec2(0.0));
     vec2 low = exp(-0.006 * ends);

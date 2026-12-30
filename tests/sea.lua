@@ -36,7 +36,8 @@ assert(crest > 1 and crest < 2.4, "Troughs must stay above the distant plane")
 local surf = tonumber(waves:match("mix%([%d.]+, ([%d.]+), swell%) %* exposure"))
 assert((1.35 * crest + 1.35 * surf) * 0.2 < 0.89, "Harbour waves reach the pier")
 local limit = tonumber(world:match("position%.y < secondary%.y %+ ([%d.]+)"))
-assert(limit and limit <= 0.8 and swash:find("mix(0.10, 0.58, swell) * exposure", 1, true))
+assert(limit and limit <= 0.8 and waves:find("mix(0.10, 0.58, seaState().x) * exposure", 1, true))
+assert(swash:find("surfTop(exposure)", 1, true), "The beach knows another highest wave")
 
 -- Only bare terrain below this limit can get wet. No house, plot or arrival may stand there.
 local function dry(name, x, z, w, d)

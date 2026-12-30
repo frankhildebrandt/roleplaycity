@@ -7,6 +7,7 @@
 #include <cstring>
 #include <iterator>
 #include <stdexcept>
+#include <utility>
 
 namespace rpc::gpu {
 namespace {
@@ -156,9 +157,17 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
 }
 
 void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
-    const auto leaves = count - panes - foliage, glass = count - panes;
-    const auto first = range == Range::foliage ? leaves : range == Range::panes ? glass : 0;
-    const auto end = range == Range::opaque ? leaves : range == Range::foliage ? glass : count;
+    const auto glass = count - panes, pictures = glass - cards, leaves = pictures - foliage;
+    const auto [first, end] = [&]() -> std::pair<uint32_t, uint32_t> {
+        switch (range) {
+        case Range::opaque: return {0, leaves};
+        case Range::foliage: return {leaves, pictures};
+        case Range::cards: return {pictures, glass};
+        case Range::panes: return {glass, count};
+        case Range::all: break;
+        }
+        return {0, count};
+    }();
     if (first == end) return;
     const SDL_GPUBufferBinding vertex{vertices.get(), 0};
     if (!vertex.buffer || !instances) return;

@@ -52,6 +52,7 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[11] = person[5] = {lamps.shadows().texture(), compare.get()};
     person[6] = person[0];
     world[12] = world[13] = {white.get(), tiled.get()};
+    world[14] = {portraits ? portraits : materials.colors(), clamp.get()};
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
 }

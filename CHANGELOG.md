@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.53 · Gewitter über Lindenholm und ein neuer Treffpunkt im Ravenmere Park](cmd/lindenbote/history/2026.12.53.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587603319512371322) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b9a1dbe8dfcc20bc3134710e45e01580b6db0f76)
+
 - **[2026.12.52 · Klint · Polizeizentrale, Mietwagen und neue Straßenbilder](cmd/lindenbote/history/2026.12.52.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587590610641231933) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/cb55f44b468c05332dcf0b349329c72123c240d0)
 
 - **[2026.12.51 · Windows · Startfehler beim Öffnen des Spielfensters behoben](cmd/lindenbote/history/2026.12.51.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587566325885177897) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f03ed554f7f8e473f54125e712d8d48c62bbfadf)

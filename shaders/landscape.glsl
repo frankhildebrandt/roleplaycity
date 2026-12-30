@@ -54,6 +54,15 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
     finish.gloss *= 1.0 - green;
 }
 
+// A blade has the colour of the ground it stands on, darker between the stems and lighter at its tip. Where the grass
+// ends it looks just like the ground.
+void blade(float dist, inout vec3 color, inout Finish finish) {
+    vec3 up = finish.normal;
+    openGround(dist, color, finish);
+    color *= mix(1.0, mix(0.74, 1.20, uv.x), uv.y);
+    finish = Finish(up, 0.0, mix(1.0, mix(0.70, 1.0, uv.x), uv.y));
+}
+
 // Match the hedge contour in scenery/nature/species.lua even on a 48 m terrain grid.
 // World coordinates keep crop rows, clearings and scree fixed when a patch changes level.
 void distantGround(inout vec3 color, vec3 normal) {

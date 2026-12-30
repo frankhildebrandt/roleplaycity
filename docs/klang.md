@@ -6,11 +6,17 @@ vorige Einstellung zurück. Die Seite **Sprache** regelt das Mikrofon getrennt.
 
 | Regler | Zu hören | Vorgabe |
 | --- | --- | --- |
-| Spielgeräusche | Alle vier Gruppen gemeinsam | 75 % |
-| Insel & Wetter | Wind, Regen und Brandung | 62,5 % |
+| Spielgeräusche | Insel & Wetter, Schritte, Fahrzeuge und Aktionen gemeinsam | 75 % |
+| Insel & Wetter | Wind, Regen, Donner und Brandung | 62,5 % |
 | Schritte | Eigene Schritte, Landungen und Personen in der Nähe | 75 % |
 | Fahrzeuge | Türen, Motor, Fahrt und Bremsen | 62,5 % |
 | Aktionen | Gebäudetüren, Gegenstände, Inventar und Zahlungen | 75 % |
+| Sprachchat in der Nähe | Stimmen in deiner Umgebung | 100 % |
+| Telefon | Stimme am anderen Ende der Leitung | 100 % |
+
+Die beiden [Sprachregler](sprache.md) wirken unabhängig voneinander und von den
+Spielgeräuschen. Mit **M** schaltest du beide zusammen stumm und wieder ein.
+Die gewählten Lautstärken bleiben dabei erhalten.
 
 Am Strand kommen die Wellen aus Richtung Wasser. Innenräume dämpfen Wetter und
 Außengeräusche. Die Kamera bestimmt, was links und rechts zu hören ist. Der
@@ -29,7 +35,7 @@ Sekunde. Das Verdeck und jede Wand einzeln werden akustisch nicht simuliert.
 
 Der [Mischer](../native/audio/mixer.hpp) spielt über SDL3 mit 48 kHz in Stereo.
 Er verarbeitet bis zu 24 einzelne Geräusche gleichzeitig und hält für Wind,
-Wellen, Regen und Fahrzeuge 36 Plätze für Schleifen frei. Die 57 Effekte
+Wellen, Regen und Fahrzeuge 36 Plätze für Schleifen frei. Die 59 Effekte
 liegen als Mono-WAV mit 24 kHz und 16 Bit im Spiel. Der Client lädt sie vor
 dem Start der Wiedergabe. Fehlende Dateien betreffen nur das jeweilige Geräusch.
 Bei fehlender Audioausgabe bleibt das Spiel bedienbar.
@@ -38,6 +44,9 @@ Bei Verbrennern folgt die Tonhöhe der Motordrehzahl. Das Abrollen folgt
 der Geschwindigkeit und bleibt auch beim Schalten oder Ausrollen hörbar.
 Elektrofahrzeuge verwenden eine eigene, rechnerisch erzeugte Motorschleife,
 die im Stand verstummt. Das Fahrrad hat kein Motorgeräusch.
+
+Donner und Elektromotor berechnet der Zuschnitt ohne Aufnahme. Der Donner
+addiert die Druckwellen eines gezackten Blitzes und das Echo der Landschaft.
 
 Die neun Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 [Der Zuschnitt](../scripts/sounds/bake.py) benötigt NumPy und die separaten

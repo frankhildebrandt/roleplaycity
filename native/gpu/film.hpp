@@ -17,6 +17,8 @@ class Film {
     // Throws std::runtime_error if a shader or texture is not available.
     void setup();
     void configure(const FilmSettings& next);
+    // The format of the output. Throws std::runtime_error if the driver refuses it.
+    void print(SDL_GPUTextureFormat format);
     bool wantsBeams() const { return settings.shafts && scene; }
     void grade(const Look& next) { look = next; }
     void resize(Uint32 width, Uint32 height);
@@ -44,7 +46,7 @@ class Film {
 
     FilmSettings settings;
     Look look;
-    ScreenPass print;
+    ScreenPass press;
     Bloom bloom;
     Shafts shafts;
     Occlusion occlusion;

@@ -5,7 +5,7 @@ local Wind = {}
 function Wind.speed(x, z, t, weather)
     local wave = 0.044*x - 0.013*z + 1.49*t
     local gust = 0.65 + 0.22*math.sin(wave) + 0.13*math.sin(wave*1.73 - t*0.8)
-    return gust * (0.32 + 0.25*weather[1] + 0.43*weather[2])
+    return gust * (0.32 + 0.25*weather[1] + 0.43*weather[2] + 0.55*(weather[5] or 0))
 end
 
 -- Tell whether wind and rain reach a figure. Cache shelter between steps. Walking through a doorway must

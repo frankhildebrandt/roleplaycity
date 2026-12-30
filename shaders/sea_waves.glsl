@@ -45,6 +45,22 @@ float surfStrength(float number) {
     return 0.64 + 0.36 * sin(2.4 * number) * sin(0.77 * number + 1.0);
 }
 
+// How far up the highest waves of this weather run on a beach, in metres above the still water.
+float surfTop(float exposure) {
+    return mix(0.10, 0.58, seaState().x) * exposure;
+}
+
+// Each wave reads the noise of its reach at another place.
+vec2 surfShift(float number) {
+    return fract(number * vec2(0.3719, 0.2137));
+}
+
+// The height one wave reaches, from three samples of noise at that place.
+float surfPeak(float number, float top, vec3 cloud) {
+    float lobes = 0.6 * (0.72 * cloud.x + 0.28 * cloud.y) + 0.4 * cloud.z;
+    return top * surfStrength(number) * (0.15 + 1.75 * lobes);
+}
+
 struct Surf {
     float height, slope;    // slope towards the shore
     float broken, phase, front;

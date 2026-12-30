@@ -1,11 +1,21 @@
-# Klint · Polizeizentrale, Mietwagen und neue Straßenbilder
+# Klint · Neue Viertel, 775 Teile für die Garderobe und mehr Platz auf der Hochstraße
 
-In Gilt Terrace führt die breite Freitreppe zum Empfang des Klint City Police Department. Über das Treppenhaus oder mit **E** im Aufzug erreichst du alle sieben Ebenen von der Tiefgarage bis zum Helipad. Die Anlieferung rechts führt zum Gewahrsam. Zum Testen sind alle Bereiche für alle offen. Mit **F** kannst du die beiden Garagenzugänge auf- und abschließen.
+**Eine Runde durch die Stadt**
 
-Im Erdgeschoss gibt es einen Presseraum, einzelne Räume für Aussagen und zwei Verhörräume mit verbundenen Zuhörräumen. Beim Booking liegen die Zellen und zwei Anwaltszimmer. Im ersten Stock liegen Großraumbüro, Aufenthaltsraum mit Küche, Waffenkammer, Spinde und Fitnessbereich mit zwei Unisex-Bädern. Im zweiten Stock sitzen die Abteilungsleitungen. Im dritten findest du Forensik, Fotolabor, Asservatenkammer und Briefing. Chief und Deputy haben im vierten Stock eine eigene Dachterrasse. Hinter der Zentrale liegt ein kleiner Park mit dem Denkmal „The Watch“.
+Am Hafen beginnt Little China bei Pier Coffee. Von dort geht es über die East Cut Avenue durch Little Italy bis zur Musikbar Side B im Hinterhof von Haus 20. In der 31 führt eine Treppe zum Tattoo-Studio Drypoint. Auch Little Moscow, Little Mexico, Little Japan, Little Korea und Little Ireland haben eigene Straßenzüge bekommen.
 
-**Conway Car Rental** vermietet an der Vorfahrt von Ironhook Field drei Fahrzeugklassen. Sprich Avery Cole mit **E** an. Je nach Modell zahlst du 100 bis 200 € Kaution, 25 bis 50 € je angefangene 24 Stunden und 0,30 bis 0,50 € pro Kilometer. Die Mietzeit läuft auch offline weiter. Tanken und Laden sind inklusive.
+In The Breakers kannst du die Häuser 2 und 6 am Crown Walk bis zur Dachterrasse erkunden. Wer die Stadt lieber von weiter oben sehen möchte, nimmt den Aufzug im Hotel Vesper an der Pilot Avenue. Im Vesper, im Porter Inn und im Ravel sind jeweils sechs Gästeetagen mit Fluren und Zimmern zugänglich.
 
-Für die Rückgabe parkst du in der goldenen Markierung und steigst aus. Geh am Flughafen zu Avery oder drücke **F** an einem Conway-Automaten in Mist Wharf, Klint Central, Crown Point, Slate Row, Ashbank oder Spindle Yard. Mit **Enter** bestätigst du die Abrechnung. Auf der Karte erkennst du die Stationen am goldenen Schlüssel.
+**Unterwegs auf Klint**
 
-Auf The Breakers stehen Villen und Apartments am Hang. Rund um Crown Point wurden die Brückenzufahrten überarbeitet. Am Park schließen die Wege an die Fußgängerüberwege an. Der Asphalt ist matter, und an den Straßen wechseln sich Wohnhäuser, Hotels, Ateliers und Hafenbetriebe mit neuen Fassaden ab. Die Fassaden sind von außen zu sehen. Bei Morrow’s kannst du die größere Küche, die Nebenräume und die neuen Toiletten betreten.
+• Die Auf- und Abfahrten im Westen und Osten teilen sich je Richtung eine 72 Meter lange Zusatzspur. Am Fährhafen und am Park kommen noch 36 Meter zum Ein- oder Ausfädeln dazu. Richtungspfeile zeigen den Weg. Gelb-schwarze Anpralldämpfer an den Leitplanken mindern den Schaden bei einem frontalen Treffer.
+• Die Läden unter der Hochstraße bleiben erreichbar. Unterwegs findest du Tankstellen mit Ladeplätzen und Rook-Märkte mit unterschiedlichem Sortiment. Parkhäuser gibt es in 11 Pilot Avenue und 17 Civic Avenue.
+• Die Notaufnahme des sechsstöckigen East Cut Medical Center liegt in 41 East Cut Avenue. An der Civic Avenue findest du das Rathaus in Haus 14 und das Gericht in Haus 27.
+
+**Neue Kleidung anprobieren**
+
+Öffne im Charaktereditor die Seite **Stil** und drücke **B** für die Klint-Kollektion. Mit **Tab** wechselst du die Kategorie, mit **Q** und **E** den Stil. Zur Auswahl stehen 500 neue Kleidungsstücke und Accessoires von Business bis Club, 150 Teile Unterwäsche, 100 Teile Bademode und 25 zusätzliche Korsagen.
+
+**Drinnen und draußen**
+
+In den Wohnungen gibt es neue Bilder und Teppiche, Küchen mit eingelassenen Spülen und animiertes Kaminfeuer. Auf der Straße siehst du je nach Viertel unterschiedliche Schaufenster, neue Bepflanzung und Gebrauchsspuren an Wegen und Fassaden.

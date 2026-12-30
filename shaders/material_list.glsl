@@ -5,3 +5,7 @@ const int PLASTER = 7, BRICK = 8, ROOF = 9, PLANKS = 10, BARK = 11, LEAVES = 12,
 // How many tiles of each one fit into a metre.
 const float tilesPerMetre[15] = float[15](0.55, 0.50, 0.80, 0.33, 0.28, 0.62, 0.42,
                                           0.50, 0.50, 0.42, 0.62, 0.70, 0.45, 0.55, 0.13);
+
+// How deep the hollows of each one lie in metres. Zero stays flat.
+const float depthOf[15] = float[15](0.0, 0.012, 0.030, 0.0, 0.040, 0.0, 0.0,
+                                    0.0, 0.012, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);

@@ -61,14 +61,35 @@ struct Grain {
 // Blades and leaves shimmer in motion when they are filtered as sharply as a photo would be.
 const float calm = 1.4;
 
+// Follow the view into the hollows of a material and return how far the visible place lies from the one on the surface,
+// in tiles. The highest stones touch the surface, so feet and wheels stand on them. Bent surfaces stay flat, because
+// their pattern is projected from the side.
+vec2 sunk(int layer, Face face, vec3 at, vec2 dx, vec2 dy) {
+    float deep = relief * depthOf[layer] * (1.0 - smoothstep(6.0, 12.0, length(offset)));
+    if (deep <= 0.0) return vec2(0.0);
+    vec3 view = normalize(offset), front = cross(face.side, face.up);
+    deep *= smoothstep(0.80, 0.95, abs(dot(front, normalize(cross(stepX, stepY)))));
+    float facing = max(abs(dot(view, front)), 0.12);
+    vec2 reach = along(face, view) * deep / facing * tilesPerMetre[layer];
+    float mip = 0.5 * log2(max(length(dx) * length(dy), 1e-12)) + log2(float(textureSize(materialMap, 0).x));
+    float stride = 1.0 / mix(26.0, 9.0, facing), depth = 0.0, above = 1.0 - textureLod(materialMap, at, mip).a, last = above;
+    while (depth < 1.0 && above > 0.0) {
+        depth += stride;
+        last = above;
+        above = 1.0 - depth - textureLod(materialMap, at + vec3(reach * depth, 0.0), mip).a;
+    }
+    return reach * (depth - stride * above / min(above - last, -0.0001));
+}
+
 // The tone averages one, so paint decides the colour and a far wall looks just like a near one.
 Grain material(int layer, Face face, vec2 shift) {
     float scale = tilesPerMetre[layer];
     vec3 at = vec3(pattern(face, scale) + shift, layer);
     vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
-    vec4 texel = textureGrad(materialMap, at, dx, dy), relief = textureGrad(reliefMap, at, dx, dy);
+    at.xy += sunk(layer, face, at, dx, dy);
+    vec4 texel = textureGrad(materialMap, at, dx, dy), shape = textureGrad(reliefMap, at, dx, dy);
     vec3 mean = textureLod(materialMap, vec3(0.5, 0.5, layer), 16.0).rgb;
-    return Grain(sqrt(texel.rgb / max(mean, 0.01)), relief.xy * 2.0 - 1.004, texel.a, 1.0 - relief.z, relief.w);
+    return Grain(sqrt(texel.rgb / max(mean, 0.01)), shape.xy * 2.0 - 1.004, texel.a, 1.0 - shape.z, shape.w);
 }
 
 // Everything the light has to know about a surface besides its colour.

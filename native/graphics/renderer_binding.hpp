@@ -8,6 +8,8 @@
 #include "looking_glass.hpp"
 #include "spots.hpp"
 #include "objects.hpp"
+#include "marks.hpp"
+#include "puffs.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
 #include "quarters.hpp"
@@ -28,7 +30,7 @@ inline FilmSettings readFilm(const sol::table& values) {
     return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
             on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
             on("skyline"), on("steam"), on("iris"), on("billows"),
-            on("fineBloom"), on("fineShafts")};
+            on("sunrays"), on("relief"), on("tracks"), on("highlights"), on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -142,6 +144,34 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
             return Plume{{at(0), at(1), at(2)}, at(5), linear(color(rgb)), at(4)};
         }));
     });
+    renderer.set_function("portraits", [](Renderer& renderer, sol::table values) {
+        std::vector<const Geometry*> plants;
+        for (std::size_t i = 1; i <= values.size(); ++i) plants.push_back(&values.get<Geometry&>(i));
+        renderer.portraits(plants);
+    });
+    renderer.set_function("mark", [](Renderer& renderer, const sol::table& values) {
+        const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
+        renderer.mark({{number("x"), number("y"), number("z")}, number("yaw"), number("length"), number("width"),
+                       number("shape"), number("matter"), number("rise"), number("strength"), number("life"), 0,
+                       number("above"), number("exposure"), number("open"), 0});
+    });
+    renderer.set_function("puff", [](Renderer& renderer, const sol::table& values) {
+        const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
+        const auto light = [&](const char* name) { return linear(color(values.get_or(name, uint32_t{0}))); };
+        renderer.puff({{number("x"), number("y"), number("z")}, 0, {number("dx"), number("dy"), number("dz")},
+                       number("life"), light("color"), number("cover"), light("glow") * number("shine"), number("grit"),
+                       number("size"), number("growth"), number("rise"), number("puddle")});
+    });
+    renderer.set_function("showLawn", &Renderer::showLawn);
+    // Four numbers per vertex of the tile: height, cover, colour and length of the blades.
+    renderer.set_function("lawn", [](Renderer& renderer, float x, float z, sol::table values) {
+        std::vector<Vector4> samples(values.size() / 4);
+        for (std::size_t i = 1; auto& sample : samples) {
+            const auto next = [&] { return values.raw_get<float>(i++); };
+            sample = {next(), next(), next(), next()};
+        }
+        renderer.lawn(x, z, samples);
+    });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("shadowSize", &Renderer::shadowSize);
     renderer.set_function("lampShadows", &Renderer::lampShadows);
@@ -151,6 +181,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("halos", &Renderer::halos);
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
+    renderer.set_function("lightning", &Renderer::lightning);
     renderer.set_function("beginReflection", [](Renderer& renderer, float height, sol::optional<int> width) {
         return renderer.beginReflection(height, std::clamp(width.value_or(640), 640, 1920));
     });

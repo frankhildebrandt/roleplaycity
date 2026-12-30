@@ -30,7 +30,7 @@ function Panel.layout(count, rows, zoom)
     local pad = small and 14 or 28
     local x, size = w - side + pad, side - 2*pad
     local top, tab = small and 55 or 94, small and 31 or 43
-    local perLine = count == 6 and size >= 444 and 6 or 5
+    local perLine = count <= 7 and size >= 69 * count and count or 5
     local lines = math.max(1, math.ceil(count / perLine))
     local columns = math.ceil(count / lines)
     local footer = h - (small and 78 or 121)

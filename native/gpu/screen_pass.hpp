@@ -5,12 +5,16 @@
 #include <span>
 
 namespace rpc::gpu {
+// What a pass does with the picture below it: replace it, brighten it, or cover a share of it given by alpha. The last
+// one leaves the alpha of the picture alone.
+enum class Blend { replace, add, veil };
+
 // One fragment shader over a whole texture. The passes of the film differ only in what they read and write.
 class ScreenPass {
   public:
     ScreenPass() = default;
-    // An additive pass keeps the picture below and brightens it. Any other pass leaves discarded pixels black.
-    ScreenPass(const char* fragment, SDL_GPUTextureFormat output, bool additive = false);
+    // A pass that replaces the picture leaves discarded pixels black.
+    ScreenPass(const char* fragment, SDL_GPUTextureFormat output, Blend blend = Blend::replace);
     explicit operator bool() const { return pipeline != nullptr; }
 
     // The uniforms fill the fragment slots in order. Return false when the driver refuses the pass.
@@ -20,7 +24,7 @@ class ScreenPass {
 
   private:
     PipelineHandle pipeline;
-    bool additive{};
+    Blend blend{};
 };
 
 SamplerHandle clampSampler(SDL_GPUFilter filter);

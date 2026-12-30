@@ -140,5 +140,5 @@ local function basin(z,r)
     end
 end
 basin(11880,38)
-basin(11976,5.35)
+basin(11976,require("games.linden.klint.park.fountain").radius)
 print(("Klint · %d quay sections, %d dry access points, %d runs, %d swims"):format(walls,open,runs,swims))

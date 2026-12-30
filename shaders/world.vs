@@ -10,6 +10,7 @@ in vec2 vertexTexCoord2;
 #include "sea_waves.glsl"
 #include "wind.glsl"
 #include "fire_uv.glsl"
+#include "cards.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -22,18 +23,20 @@ out vec3 former;
 vec3 former;
 #endif
 
-// Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
+// Drops fall along a fixed column, which the gusts of a thunderstorm tilt and stretch. Expand each one to a narrow triangle facing
+// the camera.
 vec3 raindrop() {
     vec3 point = vertexPosition;
     vec2 lateral = eye.xz - point.xz;
     float distanceXZ = max(length(lateral), 0.05);
     float seed = vertexTexCoord2.y;
     float height = fract(vertexTexCoord2.x - time * (0.67 + 0.18 * seed)) * 11.0;
-    height += vertexTexCoord.y * (0.14 + 0.13 * seed);
+    height += vertexTexCoord.y * (0.14 + 0.13 * seed) * (1.0 + 1.1 * storm.w);
     point.y += height;
-    point.xz += vec2(-0.085, 0.024) * height;
+    float tilt = 0.0885 + 0.30 * storm.w * gust(gustPhase(point.xz, time), time);
+    point.xz += tilt * downwind * height;
     vec2 right = vec2(lateral.y, -lateral.x) / distanceXZ;
-    point.xz += right * vertexTexCoord.x * (0.002 + 0.0007 * distanceXZ);
+    point.xz += right * vertexTexCoord.x * (0.002 + 0.0007 * distanceXZ) * (1.0 + 0.6 * storm.w);
     return point - origin;
 }
 
@@ -54,6 +57,8 @@ vec4 spray() {
     point.y += (vertexTexCoord.y - 0.36) * size;
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
+
+#include "drops.glsl"
 
 // Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space, so the former
 // place of a plant differs from it only by what the wind changed.
@@ -81,14 +86,21 @@ void main() {
         // The sea follows the camera, but its waves stay in place.
         former = point;
     }
+    Card card;
+    bool pictured = surface == 0 && int(vertexColor.a * 255.0 + 0.5) == CARD;
+    if (pictured) {
+        card = cardFacing(point, vertexNormal, vertexTexCoord.y, eye - origin - point);
+        former = point = cardCorner(card, vertexTexCoord);
+        normal = card.view;
+    }
     tint = vertexColor;
-    if (surface == 13 && vertexTexCoord2.y >= 2.0) {
-        vec4 puff = spray();
-        point = puff.xyz;
-        tint.a = puff.w;
+    uv = vertexTexCoord;
+    if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
+        vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
+        point = moved.xyz;
+        tint.a = moved.w;
     }
     offset = point;
-    uv = vertexTexCoord;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
         vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
         if (tracking > 0.0) former.xz += wind(point, previousTime) - bend;

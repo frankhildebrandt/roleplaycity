@@ -44,12 +44,12 @@ float viewDepth(thread const float& raw, thread const float& near, thread const 
 }
 
 static inline __attribute__((always_inline))
-float4 enlarged(texture2d<float> map, sampler mapSmplr, thread const int& channel, thread const float& depth, thread float2& fragTexCoord)
+float4 enlarged(texture2d<float> map, sampler mapSmplr, thread const int& channel, thread const float& depth, thread const float2& uv)
 {
     int2 size = int2(map.get_width(), map.get_height());
-    float2 param = fragTexCoord;
-    float2 _188 = renderUV(param);
-    float2 place = (_188 * float2(size)) - float2(0.5);
+    float2 param = uv;
+    float2 _125 = renderUV(param);
+    float2 place = (_125 * float2(size)) - float2(0.5);
     int2 base = int2(floor(place));
     float2 part = place - float2(base);
     float4 sum = float4(0.0);
@@ -94,97 +94,100 @@ float luma(thread const float3& color)
 }
 
 static inline __attribute__((always_inline))
-float3 graded(thread float3& color, constant Draw& _128)
+float3 graded(thread float3& color, constant Draw& _231)
 {
     float3 param = color;
     float tone = luma(param);
     float middle = (4.0 * tone) * (1.0 - tone);
-    color += (mix(float3(_128.shadows), float3(_128.lights), float3(tone)) * middle);
+    color += (mix(float3(_231.shadows), float3(_231.lights), float3(tone)) * middle);
     float3 param_1 = color;
-    color = mix(float3(luma(param_1)), color, float3(1.0 + _128.saturation));
+    color = mix(float3(luma(param_1)), color, float3(1.0 + _231.saturation));
     color = fast::clamp(color, float3(0.0), float3(1.0));
-    return mix(color, (color * color) * (float3(3.0) - (color * 2.0)), float3(_128.contrast));
+    return mix(color, (color * color) * (float3(3.0) - (color * 2.0)), float3(_231.contrast));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _128 [[buffer(0)]], texture2d<float> scene [[texture(0)]], texture2d<float> bloom [[texture(1)]], texture2d<float> shafts [[texture(2)]], texture2d<float> depthMap [[texture(3)]], texture2d<float> occlusion [[texture(4)]], texture2d<float> bounce [[texture(5)]], texture2d<float> albedoMap [[texture(6)]], texture2d<float> pupil [[texture(7)]], sampler sceneSmplr [[sampler(0)]], sampler bloomSmplr [[sampler(1)]], sampler shaftsSmplr [[sampler(2)]], sampler depthMapSmplr [[sampler(3)]], sampler occlusionSmplr [[sampler(4)]], sampler bounceSmplr [[sampler(5)]], sampler albedoMapSmplr [[sampler(6)]], sampler pupilSmplr [[sampler(7)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _231 [[buffer(0)]], texture2d<float> scene [[texture(0)]], texture2d<float> bloom [[texture(1)]], texture2d<float> shafts [[texture(2)]], texture2d<float> depthMap [[texture(3)]], texture2d<float> occlusion [[texture(4)]], texture2d<float> bounce [[texture(5)]], texture2d<float> albedoMap [[texture(6)]], texture2d<float> pupil [[texture(7)]], sampler sceneSmplr [[sampler(0)]], sampler bloomSmplr [[sampler(1)]], sampler shaftsSmplr [[sampler(2)]], sampler depthMapSmplr [[sampler(3)]], sampler occlusionSmplr [[sampler(4)]], sampler bounceSmplr [[sampler(5)]], sampler albedoMapSmplr [[sampler(6)]], sampler pupilSmplr [[sampler(7)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
-    float2 _367 = renderUV(param);
-    float4 collected = scene.sample(sceneSmplr, _367, level(0.0));
-    float _385;
-    if (((_128.hasShafts != 0u) || (_128.hasOcclusion != 0u)) || (_128.hasBounce != 0u))
+    float2 _368 = renderUV(param);
+    float4 collected = scene.sample(sceneSmplr, _368, level(0.0));
+    float _386;
+    if (((_231.hasShafts != 0u) || (_231.hasOcclusion != 0u)) || (_231.hasBounce != 0u))
     {
         float2 param_1 = in.fragTexCoord;
-        float2 _392 = renderUV(param_1);
-        float param_2 = depthMap.sample(depthMapSmplr, _392, level(0.0)).x;
-        float param_3 = _128.depthScale.x;
-        float param_4 = _128.depthScale.y;
-        _385 = viewDepth(param_2, param_3, param_4);
+        float2 _393 = renderUV(param_1);
+        float param_2 = depthMap.sample(depthMapSmplr, _393, level(0.0)).x;
+        float param_3 = _231.depthScale.x;
+        float param_4 = _231.depthScale.y;
+        _386 = viewDepth(param_2, param_3, param_4);
     }
     else
     {
-        _385 = 1.0;
+        _386 = 1.0;
     }
-    float depth = _385;
-    float3 _410;
-    if (_128.hasBounce != 0u)
+    float depth = _386;
+    float3 _411;
+    if (_231.hasBounce != 0u)
     {
-        _410 = albedoMap.read(uint2(int2(gl_FragCoord.xy)), 0).xyz;
+        _411 = albedoMap.read(uint2(int2(gl_FragCoord.xy)), 0).xyz;
     }
     else
     {
-        _410 = float3(0.0);
+        _411 = float3(0.0);
     }
-    float3 reflected = _410;
-    float3 _430;
-    if (_128.hasBounce != 0u)
+    float3 reflected = _411;
+    float3 _431;
+    if (_231.hasBounce != 0u)
     {
         int param_5 = 3;
         float param_6 = depth;
-        _430 = (reflected * reflected) * enlarged(bounce, bounceSmplr, param_5, param_6, in.fragTexCoord).xyz;
+        float2 param_7 = in.fragTexCoord;
+        _431 = (reflected * reflected) * enlarged(bounce, bounceSmplr, param_5, param_6, param_7).xyz;
     }
     else
     {
-        _430 = float3(0.0);
+        _431 = float3(0.0);
     }
-    float3 found = _430;
-    float4 _449;
-    if (_128.hasOcclusion != 0u)
+    float3 found = _431;
+    float4 _452;
+    if (_231.hasOcclusion != 0u)
     {
-        int param_7 = 1;
-        float param_8 = depth;
-        _449 = enlarged(occlusion, occlusionSmplr, param_7, param_8, in.fragTexCoord);
+        int param_8 = 1;
+        float param_9 = depth;
+        float2 param_10 = in.fragTexCoord;
+        _452 = enlarged(occlusion, occlusionSmplr, param_8, param_9, param_10);
     }
     else
     {
-        _449 = float4(1.0, 0.0, 0.0, 0.0);
+        _452 = float4(1.0, 0.0, 0.0, 0.0);
     }
-    float4 corner = _449;
-    float4 param_9 = collected;
-    float param_10 = corner.x;
-    float param_11 = corner.z;
-    float3 param_12 = found;
-    float3 light = occluded(param_9, param_10, param_11, param_12);
-    if (_128.bloomStrength > 0.0)
+    float4 corner = _452;
+    float4 param_11 = collected;
+    float param_12 = corner.x;
+    float param_13 = corner.z;
+    float3 param_14 = found;
+    float3 light = occluded(param_11, param_12, param_13, param_14);
+    if (_231.bloomStrength > 0.0)
     {
-        float2 param_13 = in.fragTexCoord;
-        float2 _484 = renderUV(param_13);
-        light += (bloom.sample(bloomSmplr, _484, level(0.0)).xyz * _128.bloomStrength);
+        float2 param_15 = in.fragTexCoord;
+        float2 _489 = renderUV(param_15);
+        light += (bloom.sample(bloomSmplr, _489, level(0.0)).xyz * _231.bloomStrength);
     }
-    if (_128.hasShafts != 0u)
+    if (_231.hasShafts != 0u)
     {
-        int param_14 = 3;
-        float param_15 = depth;
-        light += enlarged(shafts, shaftsSmplr, param_14, param_15, in.fragTexCoord).xyz;
+        int param_16 = 3;
+        float param_17 = depth;
+        float2 param_18 = in.fragTexCoord;
+        light += enlarged(shafts, shaftsSmplr, param_16, param_17, param_18).xyz;
     }
-    if (_128.adapts != 0u)
+    if (_231.adapts != 0u)
     {
         light *= pupil.read(uint2(int2(0)), 0).y;
     }
-    float3 param_16 = light * (1.0 + _128.exposureShift);
-    float3 param_17 = display(param_16);
-    float3 _526 = graded(param_17, _128);
-    out.finalColor = float4(_526, 1.0);
+    float3 param_19 = light * (1.0 + _231.exposureShift);
+    float3 param_20 = display(param_19);
+    float3 _533 = graded(param_20, _231);
+    out.finalColor = float4(_533, 1.0);
     return out;
 }

@@ -4,7 +4,10 @@ local Voice = {}
 Voice.__index = Voice
 
 function Voice.new(devices)
-    return setmetatable({devices = devices or audio, listeners = {}, muted = false, headphones = true}, Voice)
+    return setmetatable({
+        devices = devices or audio, listeners = {}, muted = false, headphones = true,
+        nearVolume = 1, callVolume = 1,
+    }, Voice)
 end
 
 function Voice:stop()
@@ -70,7 +73,7 @@ function Voice:receive(speaker, listener, camera, gain, packet, sequence, rise)
     local azimuth = math.atan2(right, forward)
     local elevation = math.atan2(up, math.sqrt(right*right + forward*forward))
     local spatial = self.headphones and self.devices.binaural
-    if not track:play(packet, sequence, gain, azimuth, elevation, spatial) then
+    if not track:play(packet, sequence, gain * self.nearVolume, azimuth, elevation, spatial) then
         self.issue = "Audioausgabe gestört"
     end
 end
@@ -78,7 +81,9 @@ end
 -- A remote line has no world position and gets its own decoder and playback queue.
 function Voice:direct(line, packet, sequence)
     local track = self:track(0, packet, line)
-    if track and not track:play(packet, sequence, 0.85) then self.issue = "Audioausgabe gestört" end
+    if track and not track:play(packet, sequence, 0.85 * self.callVolume) then
+        self.issue = "Audioausgabe gestört"
+    end
 end
 
 function Voice:track(id, packet, line)
