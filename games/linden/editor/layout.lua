@@ -90,7 +90,7 @@ function Layout.new(page, section, picker, draft, mode, zone)
     local entries = tailor and ZoneRows.of(draft, section, zone) or Catalog.rows(page, section)
     local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
     local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
-    if tailor then 
+    if tailor then
         start = Garment.zones(layout, ZoneRows.zones(draft, section), ZoneRows.places(draft, section), zone, start)
      end
     local count = page == 5 and draft and not tailor and Slots.rows(draft, section or 1) or #entries
