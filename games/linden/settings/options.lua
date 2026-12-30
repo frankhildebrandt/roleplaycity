@@ -22,6 +22,7 @@ Options.pages = {
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen. Braucht HDR."},
         {"chipped", "Bestoßene Kanten", switch, 2, "Stein, Ziegel und Putz sind abgenutzt und angeschlagen. Braucht HDR."},
         {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
+        {"folds", "Falten in Kleidung", switch, 2, "Stoff staucht sich an gebeugten Armen, Beinen und am Bauch"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
@@ -88,7 +89,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -179,7 +180,7 @@ function Options.graphics(values)
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
                 tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2, windows = values.windows == 2,
-                raindrops = values.raindrops == 2, daylight = values.daylight == 2, highlights = values.highlights == 2,
+                raindrops = values.raindrops == 2, daylight = values.daylight == 2, folds = values.folds == 2, highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

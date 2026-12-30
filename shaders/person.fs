@@ -40,6 +40,7 @@ uniform sampler2D fabricSheet;
 #include "stockings.glsl"
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
+#include "folds.glsl"
 #include "window_light.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
@@ -195,6 +196,7 @@ void main() {
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     feelSkin(n);
+    foldCloth(base, n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     if (surface == 17) {

@@ -28,6 +28,7 @@ class SkinBatch {
         Vector4 detail;
         bool transparent, nearOnly;
         bool visible = true;
+        Vector2 folds{};
     };
 
   public:
@@ -46,13 +47,17 @@ class SkinBatch {
         detail = {side, trail, twist, detail.w};
     }
 
+    // The cloth of this part gathers at bent joints, in folds of this depth and width in metres.
+    void fold(std::size_t index, float depth, float width) { parts.at(index - 1).folds = {depth, width}; }
+
     // Keep indices stable when a hand prop temporarily replaces a padded glove.
     void show(std::size_t index, bool visible) { parts.at(index - 1).visible = visible; }
 
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
             if (!part.visible || (part.nearOnly && !detailed)) continue;
-            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent);
+            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent,
+                          part.folds);
         }
     }
 

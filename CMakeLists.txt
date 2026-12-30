@@ -103,6 +103,7 @@ add_executable(roleplaycity
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
     native/graphics/rig.cpp
+    native/graphics/creases.cpp
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp

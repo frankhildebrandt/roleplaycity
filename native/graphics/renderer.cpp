@@ -286,7 +286,7 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 layer, bool translucent) {
+              Vector4 layer, bool translucent, Vector2 = {}) {
         if (translucent && scenery == &depth) return;
         setSurface(kind);
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);

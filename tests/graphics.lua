@@ -99,6 +99,7 @@ if arg[2] == "puffs" then return require("tests.puffs") end
 if arg[2] == "highlights" then return require("tests.highlights") end
 if arg[2] == "fountain" then return require("tests.fountain") end
 if arg[2] == "billows" then return require("tests.billows") end
+if arg[2] == "folds" then return require("tests.folds") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end

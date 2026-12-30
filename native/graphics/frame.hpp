@@ -53,6 +53,7 @@ struct Frame {
     alignas(sizeof(Vector4)) float raindrops;
     float windowDay = 0;
     alignas(sizeof(Vector2)) Vector2 heat{};
+    alignas(sizeof(Vector4)) float folds{};
 
     // Unless somebody places the moon, it is full and stands opposite the sun.
     void setSun(Vector4 toSun) {

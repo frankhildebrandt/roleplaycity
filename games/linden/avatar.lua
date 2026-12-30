@@ -45,6 +45,7 @@ local function dress(self, player, look)
     for i, part in ipairs(self.parts) do
         self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
                        (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
+        if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
     end
     self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
     self.motion.flex = Hair.flex(look)

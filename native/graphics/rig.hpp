@@ -101,6 +101,7 @@ class Pose {
     std::tuple<float, float, float, float> orientation(const std::string& joint) const;
     void blend(const std::string& joint, float x, float y, float z, float w, float weight);
     std::tuple<float, float, float> pivot(const std::string& joint) const;
+    Vector3 pivot(std::size_t joint) const { return joints.at(joint).pivot; }
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
     const auto& transforms() {
         update();

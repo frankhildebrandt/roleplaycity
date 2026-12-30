@@ -35,7 +35,7 @@ inline FilmSettings readFilm(const sol::table& values) {
             on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
             on("skyline"), on("steam"), on("iris"), on("billows"),
             on("sunrays"), on("relief"), on("tracks"), on("chipped"), on("penumbra"), on("windows"),
-            on("daylight"), on("raindrops"), on("highlights"), on("fineBloom"), on("fineShafts")};
+            on("daylight"), on("raindrops"), on("folds"), on("highlights"), on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -100,6 +100,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                     "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
                                 "add", &SkinBatch::add, "drape", &SkinBatch::drape,
+                                "fold", &SkinBatch::fold,
                                 "show", &SkinBatch::show, "draw", &SkinBatch::draw<Renderer>);
     auto create = [](int size, sol::function source, LoadingFrame draw) {
         const auto shader = [&](const char* name) { return source(name).get<std::string>(); };

@@ -28,7 +28,7 @@ class Recorder {
     void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);
+              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, Vector2 folds = {});
     // Blades on the ground around the camera, among the scenery and before anything that blends.
     void grass(const Lawn& lawn, const Skylight& sky);
     void halos(const Lamps& lamps, const Skyline& skyline);
@@ -49,7 +49,7 @@ class Recorder {
     float soak{};
     bool cameraOwner{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2144);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2160);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

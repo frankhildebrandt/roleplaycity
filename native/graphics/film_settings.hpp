@@ -29,6 +29,7 @@ struct FilmSettings {
     bool daylight = false;     // the sky lights rooms through their clear panes
 
     bool raindrops = false;    // rain leaves drops on clear panes
+    bool folds = false;        // cloth gathers where a figure bends its joints
 
     bool highlights = false;   // lamps and glints go beyond white on a display that can show it, needs hdr
 
@@ -39,7 +40,7 @@ struct FilmSettings {
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
                 scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
-                hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, windows, daylight, raindrops,
+                hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, windows, daylight, raindrops, folds,
                 hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.

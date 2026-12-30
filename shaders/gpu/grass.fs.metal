@@ -205,6 +205,7 @@ struct Frame
     float raindrops;
     float windowDay;
     float2 heat;
+    float clothFolds;
 };
 
 struct Cells

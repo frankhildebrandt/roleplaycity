@@ -1,11 +1,16 @@
-// Bend the normal along the slope of a fine relief in metres. Derivatives replace stored tangents. Hair has gaps
-// cut by discard, where they are undefined, so it must stay out.
-vec3 dented(vec3 n, float height) {
+// Bend the normal along a relief that rises by this much towards the next pixel on the right and below, in metres.
+vec3 sloped(vec3 n, vec2 rise) {
     vec3 x = dFdx(offset), y = dFdy(offset);
     vec3 across = cross(y, n), along = cross(n, x);
     float area = dot(x, across);
-    vec3 slope = sign(area) * (dFdx(height) * across + dFdy(height) * along);
+    vec3 slope = sign(area) * (rise.x * across + rise.y * along);
     return normalize(max(abs(area), 1e-12) * n - slope);
+}
+
+// The same for a fine relief in metres. Derivatives replace stored tangents. Hair has gaps cut by discard, where they
+// are undefined, so it must stay out.
+vec3 dented(vec3 n, float height) {
+    return sloped(n, vec2(dFdx(height), dFdy(height)));
 }
 
 bool cloth() {

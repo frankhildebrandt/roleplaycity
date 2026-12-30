@@ -241,7 +241,7 @@ for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. "
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "2222222222199222222222222")
+assert(Options.pack(migrated) == ultra45 .. "22222222221992222222222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -371,6 +371,11 @@ local beforeDaylight = Options.read(Options.pack(beforeHeat):sub(1, 60))
 assert(beforeDaylight.heat == 1 and Options.graphics(beforeDaylight).film.daylight)
 beforeDaylight.daylight = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeDaylight))).film.daylight and low50.daylight == 1)
+-- Profiles from before the folds in cloth show them.
+local beforeFolds = Options.read(Options.pack(beforeDaylight):sub(1, 61))
+assert(beforeFolds.daylight == 1 and Options.graphics(beforeFolds).film.folds)
+beforeFolds.folds = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeFolds))).film.folds and low50.folds == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

@@ -51,6 +51,7 @@ layout(std140) uniform Frame {
     float raindrops;        // one when rain leaves drops on clear panes
     float windowDay;        // one when daylight falls through clear panes into rooms
     vec2 heat;              // strength of the hot air above the ground, height of that ground
+    float clothFolds;       // one when cloth gathers where a figure bends its joints
 };
 
 // The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.

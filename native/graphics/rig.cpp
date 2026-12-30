@@ -239,8 +239,8 @@ void bindRig(sol::state& lua) {
                               "patterns", &Surface::patterns);
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
-                           &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
-                           &Pose::blend);
+                           sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
+                           "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);
     lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
                           &Rig::pose);
 }
