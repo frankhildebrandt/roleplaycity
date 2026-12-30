@@ -32,9 +32,9 @@ bool PostProcess::setup(const std::string&, const std::function<void()>& redraw)
             film.setup();
             bokeh.setup();
             temporal.setup();
+            smaa.compile();
         });
-        // SMAA also uploads lookup textures through the shared mesh transfer buffer.
-        smaa.setup();
+        smaa.uploadTables();
         tones = displayFormat;
         return true;
     } catch (const std::runtime_error& error) {

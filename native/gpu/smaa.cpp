@@ -19,12 +19,15 @@ TextureHandle table(const char* path) {
 }
 } // namespace
 
-void Smaa::setup() {
+void Smaa::compile() {
     resize(0, 0);
     find = ScreenPass("smaa_edges.fs", SDL_GPU_TEXTUREFORMAT_R8G8_UNORM);
     weigh = ScreenPass("smaa_weights.fs", SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
     print(displayFormat);
     linear = clampSampler(SDL_GPU_FILTER_LINEAR);
+}
+
+void Smaa::uploadTables() {
     area = table("assets/smaa/area.png");
     search = table("assets/smaa/search.png");
 }

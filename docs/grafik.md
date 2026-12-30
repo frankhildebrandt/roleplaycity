@@ -21,8 +21,12 @@ den Client. Der Hafen verschwindet mit dem ersten Spielbild oder der Charakterer
 
 `./build/roleplaycity check3d loading` prüft den Start, einen simulierten Ausfall des Servers,
 den zweiten Versuch und den Übergang in die Stadt. Vergleichsbilder landen in
-`build/ankunft`. Mit `check3d loading visible` lässt sich auch der erste sichtbare
-Fensterinhalt prüfen. Beide Varianten laufen ohne Spielkonto.
+`build/ankunft`. Der Test meldet die längste Pause zwischen zwei Hafenbildern beim
+Initialisieren und den dabei sichtbaren Ladeschritt. Mit `check3d loading 1000`
+schlägt er bei einer Pause über einer Sekunde fehl. Für den Vergleich auf demselben
+Rechner jeweils den ersten und einen weiteren Start messen. Mit
+`check3d loading visible` lässt sich der erste sichtbare Fensterinhalt prüfen.
+Alle Varianten laufen ohne Spielkonto.
 
 ### Bildwechsel im Vulkan-Client
 

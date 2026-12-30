@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 30. Dezember 2026
 
+- **[2026.12.55 · Wenn der Regen über die Inseln zieht](cmd/lindenbote/history/2026.12.55.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587673406357246034) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/8e21a3056309f60930c14305b756d9fafc8ea918)
+
 - **[2026.12.54 · Klint · Neue Viertel, 775 Teile für die Garderobe und mehr Platz auf der Hochstraße](cmd/lindenbote/history/2026.12.54.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587663717670195251) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/6629273f13d2c5c85ff9a44b1189282a050fd408)
 
 ## 29. Dezember 2026
