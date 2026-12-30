@@ -4,6 +4,7 @@ local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Stockings = require("games.linden.character.stockings")
 local Atelier = require("games.linden.character.atelier")
+local Corvane = require("games.linden.character.corvane")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -64,11 +65,16 @@ end
 
 for id, name in pairs(Atelier.bras) do Underwear.bras[id], braPacks[id] = name, "atelier" end
 for id, name in pairs(Atelier.briefs) do Underwear.briefs[id], briefPacks[id] = name, "atelier" end
+Corvane.extend("bra", "name", Underwear.bras)
+Corvane.extend("briefs", "name", Underwear.briefs)
+Corvane.extend("bra", "pack", braPacks)
+Corvane.extend("briefs", "pack", briefPacks)
 
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
-    local pack = family and family .. "-" .. body or body
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/underwear-" .. pack .. ".glb")
+    local pack = (family and family .. "-" or "") .. body
+    if not pack:match("^corvane") then pack = "underwear-" .. pack end
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/" .. pack .. ".glb")
     return rigs[pack]
 end
 
@@ -92,21 +98,30 @@ Underwear.openings = {
     [94] = cups, [95] = cups, [97] = cups, [98] = cups, [99] = 0.0736, [100] = cups, [101] = cups, [102] = 0.092,
     [103] = cups, [104] = cups, [105] = cups, [106] = cups, [107] = cups, [108] = 0.060, [112] = cups,
 }
+for cut, row in pairs(Corvane.cuts.bra) do
+    Underwear.openings[cut] = row.opening == "cups" and cups or row.opening
+end
 
--- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs.
+-- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs. A one-piece has no
+-- elastic there and stays in line with its upper half.
 local recess = {[4] = 0.6, [50] = 0.25}
-local function fitBriefs(look, targets)
+local function fitBriefs(look, elastic, targets)
     if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
-    elseif look.briefs >= 22 then
+    elseif elastic then
         if look.top == 4 then targets.underPoint = 1 end
         targets.underShirt = recess[look.top] or 0.4
     end
 end
 
 -- Ruffles, fringes and bows need room. Nothing may be worn over them.
-local function loose(look, slot, separate)
-    return Atelier.trims[slot][look[slot]] and not separate and (look.coat or 1) == 1 and (look.jacket or 1) == 1
+local function loose(look, separate)
+    return not separate and (look.coat or 1) == 1 and (look.jacket or 1) == 1
+end
+
+-- A one-piece keeps its lower half unless trousers or a skirt cover it. Those only show the cloth at the waist.
+function Underwear.body(look)
+    return (look.swimTop or 1) == 1 and Corvane.body(look.bra)
 end
 
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
@@ -119,7 +134,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local mannequin = top and not bathing and look.bra == 17
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
-    local body = bodies[look.body]
+    local body, onePiece = bodies[look.body], not bathing and Underwear.body(look)
     local shape = look.build .. look.fitness
 
     local function exposed(name, fit, stencil, family)
@@ -132,13 +147,14 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         return part
     end
 
-    local function wear(slot, fit, family)
-        local dye = Fabrics.palette[look[slot .. "Color"] or 1]
-        local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
-        cloth.variant = look[slot .. "Print"] or 1
-        if not loose(look, slot, separate) then return end
-        local trim = add(slot .. "Trim" .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
-        trim.variant = cloth.variant
+    local function wear(slot, fit, family, finish)
+        local rig, cut = library(body, family), look[finish]
+        local function sew(name)
+            local cloth = add(name, Fabrics.texture, 15, Fabrics.palette[look[finish .. "Color"] or 1], fit, rig)
+            cloth.variant = look[finish .. "Print"] or 1
+        end
+        sew(slot .. cut)
+        if loose(look, separate) and rig:has(slot .. "Trim" .. cut) then sew(slot .. "Trim" .. cut) end
     end
 
     local shirt, back = targets.underShirt, targets.backEase
@@ -154,33 +170,41 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         else
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
-            if not mannequin then wear("bra", fit, family) end
+            if not mannequin then wear("bra", fit, family, "bra") end
             if top then
                 exposed("torso" .. look.bra, fit, mask, family)
                 exposed("arms", shape, mask)
             end
         end
-        if top and not bottom then exposed(Underwear.waist(look), fit, mask) end
+        if top and not bottom and not onePiece then exposed(Underwear.waist(look), fit, mask) end
+        if onePiece and not bottom then
+            local bridge = add("body" .. Underwear.waist(look), Fabrics.texture, 15,
+                Fabrics.palette[look.braColor or 1], fit, library(body, "corvane-waist"))
+            bridge.variant = look.braPrint or 1
+        end
     end
     if bottom and separate and look.top == 50 then
         targets.backEase = 0
         fit = shape .. targets.underShirt .. targets.backEase
     end
     local legs
-    if bottom and Stockings.tights(look) then
+    if bottom and not onePiece and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)
-    elseif bottom and (look.swimBottom or 1) > 1 then
+    elseif bottom and not onePiece and (look.swimBottom or 1) > 1 then
         legs, parts.lapRest = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
-        local family = briefPacks[look.briefs]
+        local slot = onePiece and "bra" or "briefs"
+        local cut, family = look[slot], (onePiece and braPacks or briefPacks)[look[slot]]
         local point = targets.underPoint
         if separate then
-            fitBriefs(look, targets)
+            fitBriefs(look, not onePiece and cut >= 22, targets)
             fit = shape .. targets.underShirt .. targets.backEase .. (targets.underPoint or "")
         end
-        exposed("waist" .. look.briefs, fit, mask, family)
-        wear("briefs", fit, family)
-        legs = exposed("legs" .. look.briefs, fit, nil, family)
+        -- Bodies and briefs count separately, so the key tells two lower halves with one number apart.
+        fit = fit .. slot
+        if not onePiece or library(body, family):has("waist" .. cut) then exposed("waist" .. cut, fit, mask, family) end
+        wear("briefs", fit, family, slot)
+        legs = exposed("legs" .. cut, fit, nil, family)
         targets.underPoint = point
     end
     targets.underShirt, targets.backEase = shirt, back

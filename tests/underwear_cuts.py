@@ -28,7 +28,7 @@ def bras(parts, shoulder):
                 x = side * (0.035 if back else 0.052)
                 assert covers(parts[name], x, middle + offset, back=back)
     assert not covers(parts["bra21"], 0, shoulder - 0.085)
-    assert covers(parts["bra21"], 0, shoulder + 0.030, back=True)
+    assert covers(parts["bra21"], 0, shoulder + 0.062, back=True)
     assert not covers(parts["bra21"], 0, shoulder - 0.100, back=True)
     assert covers(parts["bra22"], 0.110, shoulder)
     assert not covers(parts["bra22"], -0.110, shoulder)

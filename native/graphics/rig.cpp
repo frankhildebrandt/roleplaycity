@@ -29,6 +29,11 @@ class Rig {
             throw std::runtime_error("Expected a single embedded character rig in " + path);
     }
 
+    bool has(const std::string& name) const {
+        return std::any_of(data->meshes, data->meshes + data->meshes_count,
+                           [&](const cgltf_mesh& mesh) { return mesh.name && name == mesh.name; });
+    }
+
     rpc::Pose pose() const { return rpc::Pose(data->skins[0]); }
 
     std::unique_ptr<rpc::SkinMesh> part(const std::string& name, const sol::table& weights,
@@ -248,7 +253,7 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
                            &Pose::blend);
-    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
-                          &Rig::pose);
+    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has,
+                          "part", &Rig::part, "pose", &Rig::pose);
 }
 } // namespace rpc

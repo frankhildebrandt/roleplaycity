@@ -3,11 +3,13 @@
 import numpy as np
 
 from complexion import fade
+from dresses.applique import Surface
 from dresses.details import line
 from underwear.bras import scoop
 from underwear.panels import BAND, CLOTH, STITCH
+from underwear.ties import NAPE, TURN, parts, strap
 
-from .facings import knot, ribbon, support
+from .facings import support
 from .hardware import eyelet
 
 
@@ -25,7 +27,6 @@ def halter(cut, x, y, back):
         if cut.style == "halter_crop":
             keyhole = np.hypot(x, (y + 31) * 0.61) - 23
             front = np.minimum(front, keyhole)
-    rear = scoop(side, y, inner, 56, 23)
     descent = np.clip((30 - y) / 170, 0, 1)
     arm = outer + (183 - outer) * descent**1.5 - side
     band = -cut.back - y
@@ -33,10 +34,9 @@ def halter(cut, x, y, back):
         band += 0.29 * side
     if cut.style == "halter_wrap":
         band += 0.14 * x
-    gather = 18 * fade(63, 0, side)
-    strap = np.minimum(outer - side, y - 22 - 0.0016 * x**2 - gather)
+    rear, tie = strap(side, y, inner, outer, tip=6)
     band = np.minimum(179 - side, band)
-    return front + back * (rear - front), arm + back * (np.maximum(band, strap) - arm)
+    return front + back * (rear - front), arm + back * (np.maximum(band, tie) - arm)
 
 
 def wrap(front, y):
@@ -54,24 +54,25 @@ def wrap(front, y):
 
 
 def nape(shell, piece, y):
-    """Wrap two crossed turns around the gathered band and let the ends follow the bare back."""
+    """Tie both straps into a bow and let its ends follow the bare back."""
     skin = support(shell, piece, back=True, skin=True)
-    h = y + 0.048
-    t = np.linspace(0, 1, 16)
-    for side in (-1, 1):
-        x = side * (0.004 + 0.011 * t + 0.015 * np.sin(3.0 * t)) + 0.008 * t**2
-        drop = (0.108 + side * 0.014) * t
-        path = np.column_stack((x, h - drop))
-        width = np.column_stack((0.004 + 0.005 * np.sin(2.4 * t), side * 0.005 * t**4))
-        height = 0.006 + 0.0015 * np.cos(7 * t + side) + 0.002 * fade(0.22, 0, t)
-        curl = 0.0015 * np.sin(8 * t + side)
-        left, right = skin.pin(path - width, height - curl), skin.pin(path + width, height + curl)
-        ribbon(shell, left, right, 0.0009, ridge=0.0006)
-    knot(skin, [0, h], 1, 0.005)
+    h = y + 0.001 * NAPE
+    lower, centre, upper = Surface(shell, back=True).pin([[0, h - 0.004], [0, h], [0, h + 0.004]], 0)
+    rise = (upper - lower)[1:3] / np.linalg.norm((upper - lower)[1:3])
+    for local, faces, free in parts(108):
+        rows = np.repeat(centre[None], len(local), axis=0)
+        rows[:, 0] += 0.001 * local[:, 0]
+        rows[:, 1:3] += 0.001 * (np.outer(local[:, 1], rise) + np.outer(local[:, 2], rise[::-1] * [-1, 1]))
+        if free.any():
+            rings = rows[:, :2].reshape(-1, len(TURN), 2).mean(axis=1)
+            on = np.repeat(skin.pin(rings, 0.002), len(TURN), axis=0)
+            rows[:, 2] = on[:, 2] + 0.001 * np.maximum(0, local[:, 2])
+            rows[:, 3:] += np.sqrt(free)[:, None] * (on - rows)[:, 3:]
+        shell.panel(faces + shell.add(rows)[0], CLOTH)
 
 
 def decorate(front, y, style, piece):
-    """Tie the nape, then bind or gather each neckline at the front."""
+    """Tie the bow at the nape, then bind or gather each neckline at the front."""
     nape(front.shell, piece, y)
     if style == "halter_high":
         for side in (-1, 1):

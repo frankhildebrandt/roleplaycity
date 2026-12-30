@@ -63,6 +63,9 @@ stop("klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 120
 for _, site in ipairs(require("games.linden.klint.stores")) do
     Plan.stops[#Plan.stops+1] = site
 end
+for _, site in ipairs(require("games.linden.klint.community.stores")) do
+    Plan.stops[#Plan.stops+1] = site
+end
 
 function Plan.district(x, z)
     if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end

@@ -6,6 +6,7 @@ local sites = {
     {"15 Blackwater Boulevard",571,12061,6.6,-2.7,-12},
     {"19 Chain Street",475,11773,2.6,-15.3,-15.3},
     {"21 Chain Street",533,11773,1.6,-13.3,-13.3},
+    {"25 Chain Street",629,11773,5.6,-23.3,-23.3},
 }
 
 -- Exercise the full facade, near interior and distant meshes without a graphics context.
@@ -87,6 +88,9 @@ local function visit(world,site)
     assert(math.abs(world:height(x,z-2)-0.02)<0.001)
     visitRooms(side,rooms)
     if address=="19 Chain Street" then visitRooms(3.92,-10.9) end
+    if address=="25 Chain Street" then
+        for _,v in ipairs({-14.9,-18.7}) do visitRooms(7.6,v) end
+    end
     if address=="35 East Cut Avenue" or address=="15 Blackwater Boulevard" then
         local v = address=="35 East Cut Avenue" and -9.16 or -8.37
         walk(0,v)

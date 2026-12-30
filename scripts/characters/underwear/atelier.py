@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 
 from complexion import fade
 from dresses.shell import loops
-from underwear import bras, briefs, finish, hems, openwork, tangas, weights
+from underwear import bras, briefs, finish, hems, openwork, tangas, ties, weights
 from underwear.flounces import Trim
 from underwear.panels import BAND, CLOTH, LACE, LEGS, SKIN, STITCH
 
@@ -114,6 +114,7 @@ def bodice(piece, block, index, cut):
         trim.flounce(v["hem"] - 5, 66, flare=0.42, fold=7, pitch=46, rows=6)
     elif index == 105:
         trim.fringe(v["hem"] - 6, 92)
+        ties.bow(trim)
     elif index == 106:
         for depth, length in ((3, 44), (12, 30)):
             trim.flounce(v["arm"] - depth, length, keep=v["y"] > -96, out=0.9, flare=0.45, fold=4, pitch=27)

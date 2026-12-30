@@ -1,4 +1,5 @@
 local Collection = require("games.linden.character.collection")
+local Corvane = require("games.linden.character.corvane")
 local Dressing = require("games.linden.editor.dressing")
 local Finishes = {}
 
@@ -14,6 +15,13 @@ for _, file in ipairs({"tops", "corsets", "outer", "bottoms", "dresses", "shoes"
         pieces[slot] = pieces[slot] or {}
         assert(not pieces[slot][fields[slot]], name)
         pieces[slot][fields[slot]] = {occasion = occasion, fields = fields, slot = slot}
+    end
+end
+
+for slot, cuts in pairs(Corvane.cuts) do
+    for cut, row in pairs(cuts) do
+        local fields = {[slot] = cut, [slot .. "Color"] = row.color, [slot .. "Print"] = row.print}
+        pieces[slot][cut] = {occasion = row.occasion, fields = fields, slot = slot}
     end
 end
 

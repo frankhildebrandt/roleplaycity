@@ -75,6 +75,7 @@ extend("neck", 64)
 extend("shoeCut", 1024)
 extend("bra", 1024)
 extend("briefs", 1024)
+for _, key in ipairs({"dress", "top", "bottom", "coat"}) do extend(key, 1024) end
 
 function Ownership.slot(key)
     return index[key] ~= nil

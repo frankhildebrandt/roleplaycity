@@ -11,7 +11,7 @@ local function rig(path)
         return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
                 ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
-    return {part = part, pose = function() return path end}
+    return {part = part, has = function() return false end, pose = function() return path end}
 end
 
 -- Keep the fake rigs, tattoo surfaces and all garment caches private to this test.

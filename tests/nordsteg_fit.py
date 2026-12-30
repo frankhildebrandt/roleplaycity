@@ -38,7 +38,7 @@ def cloth(lib, cut):
     assert uv["componentType"] == 5123 and uv["normalized"]
     x, y, z = part.points.T
     grain = np.column_stack((0.5 + 0.065 * np.arctan2(x, -z - 0.035), 1 - 0.5 * y))
-    assert np.allclose(part.uv / 65535, grain, rtol=0, atol=1 / 65535)
+    assert np.allclose(part.uv, grain, rtol=0, atol=1 / 65535)
     assert np.allclose(np.linalg.norm(attribute(lib, name, "NORMAL", 3), axis=1), 1)
     role, across = attribute(lib, name, "TEXCOORD_1", 2).T
     assert {0, 1, 2, 4} <= set(role) <= {0, 1, 2, 4, 6, 12}

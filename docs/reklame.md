@@ -271,4 +271,5 @@ Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
 | Threadline | 23 Blackwater Boulevard | Nadel mit Faden | #30345a und #d3e9df | Antiqua |
 | Vellum Bridal | 19 Chain Street | Gefaltetes V | #426456 und #ffefda | Antiqua |
 | Alder & Vale | 21 Chain Street | Geschliffenes A | #163f43 und #dec18a | Grotesk |
+| Corvane | 25 Chain Street | Drei Bögen einer Spitzenkante mit Perlen | #3b1f33 und #f0c6b4 | Antiqua |
 | East Cut Medical Center | 41 East Cut Avenue | Helles Kreuz mit korallroter Linie | #125359 und #d95643 | Grotesk |

@@ -3,6 +3,7 @@ for _, site in ipairs(require("games.linden.klint.salons.sites")) do
     if site.service == "salon" then venues[#venues+1] = site end
 end
 for _, site in ipairs(require("games.linden.klint.stores")) do venues[#venues+1] = site end
+for _, site in ipairs(require("games.linden.klint.community.stores")) do venues[#venues+1] = site end
 
 for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
     if site.service then venues[#venues+1] = site end
