@@ -1,3 +1,4 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Buckets = require("engine.world.buckets")
 local Belt = require("games.linden.klint.expressway.belt")
 local bins = Buckets.new(48)
@@ -16,7 +17,9 @@ end
 for _,p in ipairs(Belt.spans) do
     box(p.x,p.z,p.length,15.6,7.85,1.08,p.yaw)
     for side=-1,1 do
-        if side==0 or p.open~="both" and p.open~=side then
+        if p[side] then
+            Lane.colliders(box,p[side],p.x,p.z,p.c,p.s)
+        elseif side~=p.open then
             local v = side*7.55
             local u = (p.left+p.right)*v/2
             box(p.x+p.c*u+p.s*v,p.z-p.s*u+p.c*v,p.length+(p.right-p.left)*v+0.04,0.5,9,1.08,p.yaw)

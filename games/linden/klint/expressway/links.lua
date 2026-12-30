@@ -1,3 +1,4 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Route = require("games.linden.klint.expressway.route")
 local Frame = require("games.linden.scenery.city.frame")
 local Mesh = require("games.linden.klint.expressway.mesh")
@@ -7,10 +8,10 @@ local Links = {}
 -- Close the end of the spur and taper the two loop barriers back into the median.
 local nose = 5.6-Width.rail-Width.overhang
 local function taper(emit)
-    emit(24,12148.4,0,2*nose)
+    emit(24,12168-Lane.loop,0,2*nose)
     for sign=-1,1,2 do
         local dx = nose*sign
-        emit(24+dx/2,12157.4,math.atan2(-18,-dx),math.sqrt(dx*dx+18^2))
+        emit(24+dx/2,12168-Lane.loop+9,math.atan2(-18,-dx),math.sqrt(dx*dx+18^2))
     end
 end
 local sections,bins = {},Buckets.new(48)
@@ -19,6 +20,13 @@ local function segment(x,a,b,height,open)
         local z = math.floor((a+24)/48)*48
         local top = math.min(z+24,b)
         local p = {x=x,y=0,z=0,yaw=-math.pi/2,a=a,b=top,height=height,open=open}
+        if open then
+            for s=-1,1,2 do
+                p[s] = Lane.new(a,top,0,0,s,Lane.spur(a),Lane.spur(top),height(a),height(top))
+            end
+            if top==12352-Lane.taper then p[1].arrow = "merge" end
+            if a==12268 then p[-1].arrow = "exit" end
+        end
         if z>=a and z<top and math.abs(z-12168)>12 then
             p.lamp = z
             if z>=12288 then p.pier = z end
@@ -29,9 +37,9 @@ local function segment(x,a,b,height,open)
     end
 end
 
-local cuts = {-19.6,70.15,100,184,336,408}
+local cuts = {-Lane.loop,96,100,184-Lane.taper,184,336,408}
 for i=2,#cuts do
-    segment(24,12168+cuts[i-1],12168+cuts[i],Route.spur,i==3)
+    segment(24,12168+cuts[i-1],12168+cuts[i],Route.spur,i>=3 and i<=5)
 end
 
 function Links.draw(g,cell,detail)
@@ -50,6 +58,7 @@ function Links.draw(g,cell,detail)
     for _,p in ipairs(list) do
         local k = Frame.new(g,origin,p,detail)
         Mesh.span(k,p.a,p.b,p.height,p.open,true)
+        if p.open then for s=-1,1,2 do Lane.draw(k,p[s]) end end
         if p.lamp then Mesh.lamp(k,p.lamp,p.height(p.lamp)) end
         if p.pier then Mesh.marine(k:at(0,p.height(p.pier)-9,0),p.pier) end
     end
@@ -64,6 +73,7 @@ end
 function Links.colliders(box)
     taper(function(x,z,yaw,length) box(x,z,length,0.39,2,1.08,yaw) end)
     for _,p in ipairs(sections) do
+        if p.open then for s=-1,1,2 do Lane.colliders(box,p[s],p.x,0,0,-1) end end
         local n = math.ceil((p.b-p.a)/2)
         for i=1,n do
             local a,b = p.a+(p.b-p.a)*(i-1)/n,p.a+(p.b-p.a)*i/n

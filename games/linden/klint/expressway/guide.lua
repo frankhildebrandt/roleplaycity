@@ -19,9 +19,9 @@ local function add(x,z,yaw,straight,right)
     boards[tile(x,z)] = {x=x,y=9,z=z,yaw=yaw,rows={{straight,0},{right,1}}}
 end
 
-add(512,11688,math.pi/2,"Slate Row","Mist Wharf")
-add(316,12168,-math.pi/2,"Spindle Yard","Ravenmere Park")
-add(163,12168,math.pi/2,"Cinder Works","Ironhook")
+add(610,11688,math.pi/2,"Slate Row","Mist Wharf")
+add(240,12168,-math.pi/2,"Spindle Yard","Ravenmere Park")
+add(276,12168,math.pi/2,"Cinder Works","Ironhook")
 add(984,11983,0,"Mist Wharf","Ashbank")
 add(984,11845,math.pi,"Crown Point","Spindle Yard")
 add(-168,11983,0,"Mist Wharf","Slate Row")
@@ -30,7 +30,7 @@ add(24,12404,0,"Cinder Works","Crown Point")
 
 -- Follow the tangent on the bend approaching the Ironhook fork from the west.
 for _,p in ipairs(Belt.spans) do
-    if p.x< -118 and p.z>12154 then
+    if p.x< -164 and p.z>12100 then
         add(p.x,p.z,p.yaw+math.pi/2,"Ravenmere Park","Ironhook")
         break
     end

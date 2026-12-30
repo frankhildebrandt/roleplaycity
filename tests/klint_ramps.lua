@@ -26,6 +26,32 @@ local function pairsAtGrade()
     assert(entries==6 and not next(exits))
 end
 
+-- Keep the vehicle in the auxiliary lane first, then change into the outer through lane.
+local function merge(path,entry)
+    local join = path[entry and #path or 1]
+    local result = {}
+    local function point(i)
+        local f = math.max(0,math.min(1,(i-26)/40))
+        local offset = 10.5-5.1*f*f*(3-2*f)
+        local x,z
+        if join.z<11700 then
+            x,z = join.x+(entry and -i or i),11688-offset
+        elseif join.z>12100 then
+            x,z = join.x-i,12168+(entry and -offset or offset)
+        else
+            local cx = join.x<408 and -168 or 984
+            local s = join.x<cx and -1 or 1
+            x,z = cx+s*offset,join.z+(entry and -s or s)*i
+        end
+        assert(Belt.height(x,z)==9,"Missing merge deck")
+        result[#result+1] = {x=x,y=9,z=z,speed=math.min(13,4+i/5)}
+    end
+    if not entry then for i=72,2,-2 do point(i) end end
+    for _,p in ipairs(path) do result[#result+1] = p end
+    if entry then for i=2,72,2 do point(i) end end
+    return result
+end
+
 -- Join the street lane two metres from its centre with a nine-metre right turn.
 local function street(path)
     local entry = path[1].y==0
@@ -43,7 +69,7 @@ local function street(path)
     if entry then for i=26,0,-1 do turn(i) end end
     for _,p in ipairs(path) do result[#result+1]=p end
     if not entry then for i=0,26 do turn(i) end end
-    return result
+    return merge(result,entry)
 end
 
 local function distance(p,x,z)
@@ -66,7 +92,7 @@ local function run(world,path,kind)
     for tick = 1,4000 do
         while i<#path and distance(path[i+1],car.x,car.z)<distance(path[i],car.x,car.z) do i=i+1 end
         if i==#path and distance(finish,car.x,car.z)<6 then return end
-        local speed = car.y<1 and 3 or 4
+        local speed = path[i].speed or (car.y<1 and 3 or 4)
         local lookahead = car.y<1 and 3.5 or 5
         local j = i
         while j<=#path and distance(path[j],car.x,car.z)<lookahead do j=j+1 end

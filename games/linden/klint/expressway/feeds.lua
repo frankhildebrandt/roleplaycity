@@ -1,3 +1,4 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Wharf = require("games.linden.klint.expressway.ramps")
 local Width = require("games.linden.klint.expressway.width")
 local Buckets = require("engine.world.buckets")
@@ -9,22 +10,24 @@ local origin = {x=0,y=0,z=0,yaw=0}
 local bins,spans = Buckets.new(48),{}
 local concrete = M.concrete+0x66655e
 
--- Leave the through lane parallel at both ends of the 44 m acceleration section.
+local join = 132-Lane.run/2
+
+-- Finish outside the two through lanes, parallel to the new shoulder.
 local function centre(u)
-    local f = math.max(0,(u-72)/44)
-    return 15-9.5*f*f*(3-2*f)
+    local f = math.max(0,(u-72)/(join-72))
+    return 15-(15-Lane.centre)*f*f*(3-2*f)
+end
+
+local function onRamp(v,u)
+    if u<=join and math.abs(math.abs(v)-centre(u))<=Width.taper(join-u)+Width.flare(u/8) then
+        return math.min(9,u/8)
+    end
 end
 
 function Feeds.height(x,z)
-    if x>=376 and x<=492 and math.abs(math.abs(z-12168)-centre(492-x))<=Width.half+Width.flare((492-x)/8) then
-        return math.min(9,(492-x)/8)
-    end
+    if x>=492-join and x<=492 then return onRamp(z-12168,492-x) end
     if z < 11796 or z > 12060 then return end
-    local offset = x-(x<408 and -168 or 984)
-    local u = math.min(z-11796,12060-z)
-    if u<=116 and math.abs(math.abs(offset)-centre(u))<=Width.half+Width.flare(u/8) then
-        return math.min(9,u/8)
-    end
+    return onRamp(x-(x<408 and -168 or 984),math.min(z-11796,12060-z))
 end
 
 local function store(p)
@@ -35,17 +38,17 @@ end
 
 local function build(cx,s,exit,park)
     local path,prev = {}
-    local start = exit and (s>0 and 11912 or 11944) or (s>0 and 12060 or 11796)
-    for j = 0,116,2 do
-        local u = exit and 116-j or j
+    local start = 11928+s*(exit and join-132 or 132)
+    for j = 0,join,2 do
+        local u = exit and join-j or j
         local x,y,z = cx+s*centre(u),math.min(9,u/8),start-s*j
         local dx,dz = -s,0
         if park then x,z,dx,dz = 492-u,12168+s*centre(u),0,-s end
-        local p = {x=x,y=y,z=z,dx=dx,dz=dz,outer=Width.taper(116-u,5.5)}
+        local p = {x=x,y=y,z=z,dx=dx,dz=dz,half=Width.taper(join-u)}
         path[#path+1] = p
         if prev then
             local edge = exit and u+2 or u
-            local span = {a=prev,b=p,clear=edge<=92,reflect=edge%6==0,bank=edge<=72,arrow=edge==48}
+            local span = {a=prev,b=p,clear=true,reflect=edge%6==0,bank=edge<=72,arrow=edge==48}
             store(span)
         end
         prev = p

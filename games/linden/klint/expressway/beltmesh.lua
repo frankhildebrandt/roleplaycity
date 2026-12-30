@@ -1,3 +1,4 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Mesh = require("games.linden.klint.expressway.mesh")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
@@ -115,7 +116,9 @@ return function(k,p)
     barrier(k,p,0)
     for s = -1,1,2 do
         local open = p.open=="both" or p.open==s
-        if not open then
+        if p[s] then
+            Lane.draw(k,p[s])
+        elseif not open then
             local z = s*7.55
             local a,b = ends(p,z)
             Mesh.rail(k,a,9,z,b,9,z,s,true)

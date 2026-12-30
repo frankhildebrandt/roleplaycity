@@ -1,3 +1,4 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local draw = require("games.linden.klint.expressway.clover.mesh")
@@ -8,14 +9,21 @@ local origin,horizon = {x=cx,y=0,z=cz,yaw=0},{x=0,z=0}
 local bins,spans = Buckets.new(48),{}
 local abs,pi,sin,cos = math.abs,math.pi,math.sin,math.cos
 local turns = {
-    {centre=100,r=94.4,sign=-1,step=pi/60,count=30},
-    {centre=19.6,r=14,sign=1,step=pi/24,count=36},
+    {centre=96,start=96,r=96-Lane.centre,sign=-1,step=pi/60,count=30},
+    {centre=19.6,start=Lane.loop,r=14,sign=1,step=pi/24,count=36},
 }
+
+local function shoulder(t,i)
+    return Width.taper((t.sign==1 and i or math.min(i,t.count-i))*t.step*t.r)
+end
 
 -- A bus following the 14 m loop with its rear axle needs space for the front overhang.
 local function overhang(t,i)
     if t.sign<0 then return 0 end
-    return Width.overhang*math.min(1,i/4)
+    if i<=3 then
+        return (Lane.loop-Lane.edge)/cos(i*t.step)-t.r-shoulder(t,i)
+    end
+    return Width.overhang
 end
 
 -- The first and last six panels share their grade with the adjacent carriageway.
@@ -30,13 +38,14 @@ function Clover.height(x,z)
     local u,v = abs(x-cx),abs(z-cz)
     if u > 100.001 or v > 100.001 or u < 2.59-Width.overhang or v < 2.59 then return end
     local t = turns[z<cz and 2 or 1]
-    local dx,dz = (u-t.centre)*t.sign,t.centre-v
+    local dx,dz = (u-t.centre)*t.sign,t.start-v
     local r2 = dx*dx+dz*dz
-    if r2 >= (t.r-Width.half-0.04)^2 and r2 <= (t.r+Width.half+Width.overhang+0.01)^2 then
+    if r2 >= (t.r-Width.half-0.04)^2 and r2 <= (t.r+Lane.nose)^2 then
         local angle = math.atan2(dx,dz)
         if angle < -0.00001 then angle = angle+2*pi end
         local i = angle/t.step
-        if i<=t.count+0.0001 and r2 <= (t.r+Width.half+overhang(t,i)+0.01)^2 then
+        local half = shoulder(t,i)
+        if i<=t.count+0.0001 and r2>=(t.r-half-0.045)^2 and r2 <= (t.r+half+overhang(t,i)+0.015)^2 then
             return height(t,i)
         end
     end
@@ -49,17 +58,17 @@ local function build(t,sx,sz)
     for i = 0,t.count do
         local a = i*t.step
         local dx,dz = sx*t.sign*sin(a),-sz*cos(a)
-        local x,z = sx*t.centre+t.r*dx,sz*t.centre+t.r*dz
+        local x,z = sx*t.centre+t.r*dx,sz*t.start+t.r*dz
         local y = height(t,i)
         path[forward and i+1 or t.count+1-i] = {x=cx+x,z=cz+z,y=y}
-        local distance = math.min(i,t.count-i)*t.step*t.r
-        local p = {x=x,z=z,y=y,dx=dx,dz=dz,outer=Width.taper(distance,5.6),extra=overhang(t,i)}
+        local half = shoulder(t,i)
+        local p = {x=x,z=z,y=y,dx=dx,dz=dz,half=half,extra=overhang(t,i)}
         if prev then
             local u,v = (p.x+prev.x)/2,(p.z+prev.z)/2
             local a1,b1 = prev,p
             if not forward then a1,b1 = p,prev end
             local span = {
-                a=a1,b=b1,clear=i>6 and (t.sign==1 or i<=t.count-6),
+                a=a1,b=b1,clear=t.sign<0 or i>3,
                 pier=t.sign==1 and (i==12 or i==24) or t.sign==-1 and (i==10 or i==15 or i==21),
                 reflect=i%2==0,arrow=i==t.count/2,
             }

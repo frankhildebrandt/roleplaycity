@@ -68,6 +68,11 @@ local function build(cell, x, width, seed, shop)
     if style == "finance" and cell.x == 384 and cell.z == 12336 then h = 175 end
     local d = 29 + math.floor(seed/19)%6
     local z = cell.z + facing*(13-d/2)
+    -- Set back the facades along the widened shoulders, keeping the rear walls in place.
+    if cell.z==11664 and (x==283 or x==341 or x==475 or x==533)
+        or cell.z==12192 and (x==149 or x==187 or x==341) then
+        d,z = d-4,z-facing*2
+    end
     if cell.fuel then d,z,h = 11,cell.z-17.5,math.min(h,24) end
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
     Construction.assign(cell,b)
