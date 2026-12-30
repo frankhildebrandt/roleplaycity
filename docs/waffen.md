@@ -1,6 +1,6 @@
 # Waffen und Verletzungen
 
-Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballschläger, Brechstange und Pistole. Reise über **Tab → Gebäude** hin und geh rechts an die Kasse. Der Einkauf läuft wie in jedem anderen Laden über [Taschen & Geld](wirtschaft.md#einkaufen).
+Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballschläger, Brechstange und Pistole. Reise über **Tab → Klint** hin und geh rechts an die Kasse. Der Einkauf läuft wie in jedem anderen Laden über [Taschen & Geld](wirtschaft.md#einkaufen).
 
 ## Ziehen, heben, zuschlagen
 
