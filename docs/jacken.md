@@ -105,6 +105,22 @@ ist eine erfundene Inselwache. Ihre Weste verleiht keine Dienstrechte. Die fünf
 [Metal-Kutten](../scripts/characters/coats/metal.py) haben eigene, direkt aus
 Stoffbahnen, Nähten und Beschlägen aufgebaute Rückenbilder.
 
+## Leder
+
+Café-Racer (24), Fliegerjacke (52), Zweitakt (126), Kernbruch (127) und
+Langstrecke (129) sind aus Leder. Es ist fein genarbt, wirft an den Ärmeln
+glänzende Falten und nimmt jede Stofffarbe an. Säume und Blenden bestehen aus
+demselben Leder, Nieten, Schnallen und Reißverschlüsse aus Stahl. Die
+Fliegerjacke behält Kragen und Bündchen aus hellem Strick.
+
+Wählt jemand am Schrank oder beim [Schneider](kleidung.md) einen anderen Stoff,
+ersetzt er das Leder. Gefärbte Säume, Knöpfe und Applikationen behalten ihre
+eigene Farbe.
+
+[`Coats.fit`](../games/linden/character/coats.lua) wählt die Oberfläche
+`leather` oder `ribbedLeather`. Den Glanz und die Falten zeichnet
+[leather.glsl](../shaders/leather.glsl).
+
 ## Einbindung
 
 [`Coats.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/coats.lua)

@@ -54,6 +54,8 @@ for _, key in ipairs(require("games.linden.character.collection").trims) do rele
 for _, key in ipairs(require("games.linden.character.materials").fields) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").layers) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.body_hair").fields) do releasedSizes[key] = 1 end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do releasedSizes[key] = 1 end
+releasedSizes.lipstick, releasedSizes.eyeshadow = 8, 8
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()

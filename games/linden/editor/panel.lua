@@ -1,4 +1,5 @@
 local Roles = require("games.linden.editor.roles")
+local Catalog = require("games.linden.editor.catalog")
 local Layout = require("games.linden.editor.layout")
 local BodyHair = require("games.linden.character.body_hair")
 local Fabrics = require("games.linden.character.fabrics")
@@ -62,7 +63,7 @@ local function identity(editor, layout)
     local fonts = editor.fonts
     local small = layout.compact
     local pad = small and 16 or 34
-    local wardrobe = editor.page == 5 or editor.picker and editor.picker.wardrobe
+    local wardrobe = editor.page == 5
     if wardrobe and editor.preview.zoom >= 0.5 then
         overlay.glow(pad + 46, pad + 20, small and 130 or 210, small and 80 or 110, 0xcb0d1d24)
     end
@@ -88,7 +89,7 @@ end
 local function stage(editor, layout, over)
     identity(editor, layout)
     local fonts, zoom, small = editor.fonts, layout.zoom, layout.compact
-    local wardrobe = editor.page == 5 or editor.picker and editor.picker.wardrobe
+    local wardrobe = editor.page == 5
     local history = (editor.picker or editor).history
     if layout.pockets then
         local label = layout.pockets.w > 140 and "B   Taschen & Geld" or layout.pockets.w > 65 and "Taschen" or "B"
@@ -164,7 +165,7 @@ local function roll(editor, layout, over)
     button(area, over(area) and border or track)
     dice(area.x + (small and 16 or 21), area.cy)
     local label = editor.page == 1 and (editor.mode == "salon" and "Aussehen" or "Alles würfeln")
-        or (editor.page == 5 and "Würfeln" or "Nur " .. (editor.page == 4 and layout.sections[editor.section].label or Layout.tabs[editor.page]))
+        or (editor.page == 5 and "Würfeln" or "Nur " .. Catalog.rolled(editor.page, editor.section))
     centered(editor.fonts.bold, label, area.cx + 12, area.cy, small and 14 or 17, paper)
 end
 
@@ -240,7 +241,7 @@ local function controls(row, value, font, size, active, look)
             local area = row.open
             rect(area.x, area.y, area.w, area.h, 0, active and border or 0x2a474e)
             local edge = math.floor(math.min(24, area.h * 0.62))
-            if look then chip(row, value, look, edge) end
+            if look or row.palette then chip(row, value, look, edge) end
             UI.label(font, row.options[value], row.cx, row.cy, size, paper, area.w - 2 * edge - 22, "center")
         else
             centered(font, row.options[value], row.cx, row.cy, size, paper)

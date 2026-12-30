@@ -123,10 +123,10 @@ function Layout.new(page, section, picker, draft, mode, zone)
         if crowded then beside(row, space) end
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
         row.allows, row.fabric = entry.allows, entry.fabric
-        if row.kind == "swatches" and (#row.options > 16 or size / #row.options < 22) then
+        if row.kind == "swatches" and (entry.groups or #row.options > 16 or size / #row.options < 22) then
             row.kind, row.palette, row.options = "stepper", row.options, row.names
         end
-        if entry.catalogue or page == 5 and row.kind == "stepper" then
+        if entry.catalogue or entry.groups or page == 5 and row.kind == "stepper" then
             row.open = rect(row.x + (crowded and 32 or 40), row.y, row.w - (crowded and 64 or 80), row.h)
         end
         row.top = crowded and row.y or row.y - labelH
