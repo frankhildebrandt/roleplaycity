@@ -125,7 +125,7 @@ class Renderer {
     }
 
     void bakeSky() {
-        scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice); });
+        scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice, scene().sky.fromAbove()); });
     }
     // The mirror image of the world in level water. It keeps the proportions of the canvas.
     bool beginReflection(float height, int widest) {
@@ -169,7 +169,7 @@ class Renderer {
         scene().steam.show(settings.steam);
         scene().tracks.show(settings.tracks);
         scene().chipped.show(settings.chipped);
-        scene().windows.show(settings.windows);
+        scene().windows.show(settings.windows, settings.daylight);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);

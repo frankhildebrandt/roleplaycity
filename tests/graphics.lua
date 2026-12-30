@@ -84,6 +84,7 @@ if arg[2] == "moods" then return require("tests.moods_graphics") end
 if arg[2] == "chipped" then return require("tests.chipped") end
 if arg[2] == "penumbra" then return require("tests.penumbra") end
 if arg[2] == "window_light" then return require("tests.window_light") end
+if arg[2] == "daylight" then return require("tests.daylight") end
 if arg[2] == "bodywork" then return require("tests.bodywork") end
 if arg[2] == "snow" then return require("tests.snow") end
 if arg[2] == "rainbow" then return require("tests.rainbow") end

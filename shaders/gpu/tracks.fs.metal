@@ -53,6 +53,7 @@ struct Frame
     float snow;
     float4 moon;
     float raindrops;
+    float windowDay;
     float2 heat;
 };
 

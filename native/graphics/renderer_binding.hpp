@@ -35,7 +35,7 @@ inline FilmSettings readFilm(const sol::table& values) {
             on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
             on("skyline"), on("steam"), on("iris"), on("billows"),
             on("sunrays"), on("relief"), on("tracks"), on("chipped"), on("penumbra"), on("windows"),
-            on("raindrops"), on("highlights"), on("fineBloom"), on("fineShafts")};
+            on("daylight"), on("raindrops"), on("highlights"), on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {

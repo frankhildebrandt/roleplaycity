@@ -99,11 +99,11 @@ float contactShade(float dist) {
     return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
 }
 
-// Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall.
-vec3 windowLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    LampRay ray = windowRay();
+// Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall. In
+// a room the scattered share is larger.
+vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     if (ray.energy == vec3(0.0)) return ray.energy;
-    vec3 light = base * (0.05 + 0.95 * max(dot(n, ray.direction), 0.0));
+    vec3 light = base * (scattered + (1.0 - scattered) * max(dot(n, ray.direction), 0.0));
     if (film > 0.0 || sheen != vec3(0.0)) light += glint(n, v, ray.direction, sheen, film, gloss) * 0.09;
     return ray.energy * light;
 }
@@ -111,7 +111,10 @@ vec3 windowLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss)
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     bool shiny = film > 0.0 || sheen != vec3(0.0);
     uvec4 nearby = lampsNearby();
-    vec3 sum = windowLight(base, n, v, sheen, film, gloss);
+    LampRay daylight = daylightRay();
+    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, gloss)
+                 + windowLight(daylight, 0.45, base, n, v, sheen, film, gloss);
+    vec3 sum = vec3(0.0);
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
         if (a == 255) break;
@@ -124,7 +127,7 @@ vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
         sum += first.energy * glint(n, v, first.direction, sheen, film, gloss) * 0.09;
         sum += second.energy * glint(n, v, second.direction, sheen, film, gloss) * 0.09;
     }
-    return sum;
+    return sum * lampsBeside(daylight) + windows;
 }
 
 // Keep the distant glow independent of the number of visible rooms.
@@ -257,6 +260,7 @@ void main() {
     if (buried > 0.0) snowed(buried, free, facet, base, finish);
     metal *= 1.0 - buried;
     n = finish.normal;
+    sheltered = around.y * (1.0 - around.x);
     float open = around.x, hollow = finish.open * gorge(around, dist);
     float visible = sunlight(facet);
     float gloss = finish.gloss, film = 0.0;

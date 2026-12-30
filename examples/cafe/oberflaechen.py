@@ -27,6 +27,14 @@ def planks():
     return board
 
 
+def butt():
+    """The end of two boards. It covers the place where they meet, for the same reason as the joints of planks()."""
+    ends = planks()[:, 96:160].copy()
+    for column, light in ((30, 0.62), (31, 0.35), (32, 0.35), (33, 0.62)):
+        ends[:, column] = (ends[:, column] * light).astype("uint8")
+    return ends
+
+
 def stone():
     v, u = np.indices((256, 256)) / 256
     w = tau * (2 * u - 1.1 * v + 0.13 * np.sin(6 * v + 2 * u) + 0.039 * np.sin(30 * v + 18 * u))

@@ -22,6 +22,7 @@ local levels = {
     chipped     = {1, 2, 2, 2},
     penumbra    = {1, 2, 2, 2},
     windows     = {1, 2, 2, 2},
+    daylight    = {1, 2, 2, 2},
     grime       = {1, 2, 2, 2},
     rainbow     = {1, 2, 2, 2},
     milkyway    = {1, 2, 2, 2},

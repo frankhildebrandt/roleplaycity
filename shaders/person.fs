@@ -210,6 +210,7 @@ void main() {
     soakSurface(base, n);
     vec2 around = surroundings(vec3(0.0));
     float open = around.x;
+    sheltered = around.y * (1.0 - open);
     vec3 key = sunLight * besideShade(sunlight(n)), glow = sunLight * sunThrough(n);
     float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
     if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
@@ -217,6 +218,8 @@ void main() {
     vec3 total = dome + key * received(n, sun) + glow;
     vec3 rgb = base * (dome + glow) + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
     if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);
+    LampRay daylight = daylightRay();
+    float lamps = lampsBeside(daylight);
     uvec4 nearby = lampsNearby();
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
@@ -224,11 +227,14 @@ void main() {
         int b = lampAt(nearby, i + 1);
         LampRay first, second;
         lampPair(a, b, n, first, second);
+        first.energy *= lamps;
+        second.energy *= lamps;
         addLamp(first, base, n, v, pore, total, rgb);
         if (b == 255) break;
         addLamp(second, base, n, v, pore, total, rgb);
     }
     addLamp(windowRay(), base, n, v, pore, total, rgb);
+    addLamp(daylight, base, n, v, pore, total, rgb);
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);
