@@ -1,8 +1,7 @@
 local Beards = require("games.linden.character.beard_catalog")
 local BodyHair = require("games.linden.character.body_hair")
-local Fabrics = require("games.linden.character.fabrics")
+local Dyes = require("games.linden.character.dyes")
 local Hair = require("games.linden.character.hair_catalog")
-local Wardrobe = require("games.linden.character.wardrobe")
 local Templates = require("games.linden.editor.templates")
 local Catalog = {}
 
@@ -14,9 +13,12 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
+local function dye(key, name, view)
+    return {key, name, "swatches", Dyes.colors, Dyes.labels[key], groups = Dyes.families, view = view}
+end
+
 local colors = {"Schwarz", "Braun", "Kastanie", "Kupfer", "Blond", "Rosé", "Grau", "Rot", "Violett"}
 local beardColors = {"Wie Haarfarbe", unpack(colors)}
-local dyes = {"Naturton", unpack(Fabrics.colors)}
 
 Catalog.tabs = {"Basis", "Körper", "Gesicht", "Haare", "Stil"}
 
@@ -73,12 +75,17 @@ local tabs = {
     }},
     require("games.linden.editor.face_catalog"),
     {{
-        title = "Kopf", view = "hair",
+        title = "Haare", view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},
-        {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
-        {"hairDye", "Färbung", "swatches", Fabrics.custom, dyes},
-        {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, view = "beard", fields = {"beard", "beardCut"}},
-        {"beardColor", "Bartfarbe", "stepper", beardColors, view = "beard"},
+        {"color", "Naturfarbe", "swatches", Dyes.natural, colors},
+        dye("hairDye", "Färbung"),
+        dye("tipDye", "Verlauf"),
+    }, {
+        title = "Bart & Brauen", rolled = "Bart", view = "beard",
+        {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, fields = {"beard", "beardCut"}},
+        {"beardColor", "Bartfarbe", "stepper", beardColors},
+        dye("beardDye", "Bart färben"),
+        dye("browDye", "Brauen färben", "portrait"),
     }, bodyHair("Rumpf", "chest", "back"), bodyHair("Arme", "arms", "forearms"), bodyHair("Beine", "legs", "buttocks"), intimate},
     require("games.linden.editor.style"),
 }
@@ -91,9 +98,16 @@ function Catalog.rows(page, section)
     return tabs[page][section or 1]
 end
 
-function Catalog.each(page, visit)
+-- Name what the dice change. Each section about hair has its own roll.
+function Catalog.rolled(page, section)
+    local rows = tabs[page][section]
+    return page == 4 and (rows.rolled or rows.title) or Catalog.tabs[page]
+end
+
+-- Visit the saved fields of a page, or only those of one section.
+function Catalog.each(page, visit, section)
     if page == 5 then visit("coatClosure") end
-    for _, rows in ipairs(tabs[page]) do
+    for _, rows in ipairs(section and {tabs[page][section]} or tabs[page]) do
         for _, entry in ipairs(rows) do
             if entry.fields then
                 for _, key in ipairs(entry.fields) do visit(key) end

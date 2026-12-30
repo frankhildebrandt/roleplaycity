@@ -150,9 +150,12 @@ function Editor:choose(row)
 end
 
 -- One key opens the list of the selected row. Rows without a list lead to the first one of their section.
+-- The same key frees the view of the face, so its lists only open by a click.
 function Editor:listed()
-    local rows = self:layout().rows
-    return rows[self.row].open and self.row or rows[1].open and 1
+    if self.page == 3 then return end
+    local rows = self:rows()
+    local row = rows[self.row]
+    return (row.catalogue or row.groups) and self.row or rows[1].catalogue and 1
 end
 
 function Editor:gallery()
@@ -185,11 +188,13 @@ function Editor:browse(row, trial)
     local before = trial and trial.before or self.preview:framing()
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
-    if rows[row].catalogue then
+    if self.page == 5 then
+        self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view)
+        if row == 1 and not rows.pieces then self.picker:relate(self) end
+    elseif rows[row].catalogue then
         self.picker = HairPicker.new(self.draft, rows[row].catalogue)
     else
-        self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view)
-        if self.page == 5 and row == 1 and not rows.pieces then self.picker:relate(self) end
+        self.picker = WardrobePicker.new(self.draft, rows[row], rows.view)
     end
     self.picker.before = before
 end
@@ -252,7 +257,8 @@ end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
-    if value == (Dressing.value(self.draft, field) or self.template) then return end
+    local current = Dressing.value(self.draft, field) or self.template
+    if value == current and not Dressing.washes(self.draft, field) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
@@ -293,7 +299,7 @@ function Editor:randomize()
         self.preview.zoom = 0
         return
     end
-    if self.page == 4 and self.section > 1 then
+    if self.page == 4 and BodyHair.labels[Catalog.rows(4, self.section)[1][1]] then
         for _, row in ipairs(Catalog.rows(4, self.section)) do self.draft[row[1]] = math.random(Look.limits[row[1]]) end
         return
     end
@@ -303,11 +309,16 @@ function Editor:randomize()
         choices.chest, choices.bust = math.random(Look.limits.chest), math.random(Look.limits.bust)
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
-        -- New hair on the head leaves the hair on the body alone.
+        -- New hair leaves the beard alone, and a new beard the hair and the brows.
         Catalog.each(self.page, function(field)
-            if not BodyHair.labels[field] then self.draft[field] = choices[field] end
-        end)
+            if field ~= "browDye" then self.draft[field] = choices[field] end
+        end, self.page == 4 and self.section)
         if self.page == 3 then Face.vary(self.draft, math.random) end
+        -- Dye every third roll. Seeded names and passers-by keep their natural hair.
+        if self.page == 4 and self.section == 1 and math.random(3) == 1 then
+            self.draft.hairDye = math.random(2, Look.limits.hairDye)
+            if math.random(2) == 1 then self.draft.tipDye = math.random(2, Look.limits.tipDye) end
+        end
     end
 end
 

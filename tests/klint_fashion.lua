@@ -111,6 +111,8 @@ for _, key in ipairs(Collection.alterations) do compact[key] = 1 end
 for _, key in ipairs(Collection.layers) do compact[key] = 1 end
 for _, key in ipairs(require("games.linden.character.body_hair").fields) do compact[key] = 1 end
 for _, key in ipairs(Face.fields) do compact[key] = Face.neutral[key] end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do compact[key] = 1 end
+compact.lipstick, compact.eyeshadow = 8, 8
 local function layered(coat, limits, longest)
     local look = Look.neutral()
     for key, value in pairs(Look.limits) do look[key] = math.min(limits[key] or value, value) end

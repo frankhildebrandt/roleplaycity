@@ -9,7 +9,7 @@ local Denim = {
     [175] = {name = "streetRipped", dye = 30, legs = true},
     [176] = {name = "streetLow", dye = 27, boxers, belt},
     [177] = {name = "streetMini", dye = 19, legs = true, belt},
-    [198] = {name = "streetHide", dye = 23, finish = 48},
+    [198] = {name = "streetHide", dye = 23, finish = Fabrics.hide},
 }
 
 -- Check the actual draw order, including the independent print on the exposed boxers.

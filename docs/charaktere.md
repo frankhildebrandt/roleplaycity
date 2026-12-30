@@ -4,7 +4,7 @@
 
 ## Ein eigenes Gesicht
 
-Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 16 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
+Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 17 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
 Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für alle Merkmale dieses Reiters. Die feinen Regler verändert er nur leicht. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
@@ -15,7 +15,7 @@ Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereic
 | Nase | Form, Rücken, Spitze und Flügel |
 | Mund | Form, Oberlippe, Unterlippe und Winkel mit Grübchen und Lachfalten |
 | Ohren | Größe, Stellung und Form |
-| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich, Wimpern und fünf Stufen für Sommersprossen |
+| Make-up | Je 15 Farben für Lippenstift und Lidschatten, Augen-Make-up von klassisch bis zu verlaufener Mascara, Rouge, Lidstrich, Wimpern und fünf Stufen für Sommersprossen |
 
 Die obere Knopfreihe wählt den Bereich, die untere eine der 22 [Unterseiten](../games/linden/editor/face_catalog.lua). Dort stehen 102 Schieberegler. Zwischen zwei ganzen Stufen liegen je 16 Schritte, die Pfeiltasten bewegen den Regler um einen davon. **R** oder ein Rechtsklick stellt den neutralen Wert wieder her. Umrisse und Ohrformen wachsen vom neutralen Gesicht aus nur in eine Richtung. Beim Kinngrübchen und bei den Lachfalten liegt die glatte Haut in der Mitte.
 
@@ -54,7 +54,7 @@ Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](http
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Der Schrank zeigt sie mit Bild, Name und Marke. Hände, Ohren und alle zehn Finger sind unabhängig.
 5. Erst die Bestätigung des Entwurfs sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/closet/init.lua) anhand seiner eigenen Daten. Andere sehen nur bestätigte Änderungen.
 
-Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform und feiner Gesichtswerte auf 384 Zeichen. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
+Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform, Färbung und feiner Gesichtswerte auf 384 Zeichen. Färbungen, Augen-Make-up und die zweite Hälfte der Lippenstifte und Lidschatten stehen dahinter, danach die feinen Gesichtswerte. Figuren ohne diese Merkmale behalten ihren bisherigen Code. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
 
 Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen dieselbe [Protokollversion](../engine/protocol.lua) und denselben Modellkatalog. Hinter den Schnitten folgt für jedes veränderte Stück seine [Ausführung](../games/linden/closet/finish.lua) mit Farben, Materialien und Applikationen.
 
@@ -82,7 +82,7 @@ Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielb
 
 Der [Hautshader](../shaders/skin.glsl) berechnet Poren und kleine Farbunterschiede auf dem unverformten Modell. So bleiben die Details beim Sprechen an derselben Stelle. Wangen und Ohren erhalten bei Gegenlicht einen wärmeren Ton. Stirn, Nase und Lippen reflektieren Licht unterschiedlich stark. In der Ferne blendet der Shader feine Details aus. Die weicheren Lichtübergänge sind eine Annäherung an die Lichtstreuung in der Haut.
 
-Sommersprossen liegen fest auf Nase und Wangen. Bartstoppeln zeichnet derselbe Shader auf die Haut. Alle anderen [Bärte](#bärte) sind eigene Netze und folgen Kiefer, Mimik und Gesichtsform. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Ponys enden über der Brillenfassung, die Bügel verschwinden unter dem Haar. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
+Sommersprossen liegen fest auf Nase und Wangen. Bartstoppeln zeichnet derselbe Shader auf die Haut. Alle anderen [Bärte](#bärte) sind eigene Netze und folgen Kiefer, Mimik und Gesichtsform. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Der [Kosmetikshader](../shaders/cosmetics.glsl) trägt Lippenstift, Lidschatten und Mascara auf derselben Haut auf. Seine Farben müssen zu den Mustern in [cosmetics.lua](../games/linden/character/cosmetics.lua) passen, der [Kosmetiktest](../tests/cosmetics.lua) vergleicht beide. Ponys enden über der Brillenfassung, die Bügel verschwinden unter dem Haar. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
 
 Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Jede Frisur und jeder Bart besteht aus einem geschlossenen Netz mit einzelnen Strähnen darüber. Der Client zeichnet zuerst die deckenden Haare und danach die weich auslaufenden Spitzen. Haar im Inneren eines Schnitts und unter anderen Lagen ist dunkler. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt.
 
@@ -133,17 +133,21 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 
 Im Haarreiter öffnet **F** den [Katalog](../games/linden/character/hair_catalog.lua). Dasselbe bewirkt ein Klick auf die Mitte der Zeile oder auf **Alle anzeigen**. Die 73 Einträge inklusive rasierter Kopf stehen allen Figuren offen. **Q** wechselt die Länge, **E** den Stil. **R** leert die Filter. Navigiere mit den Pfeiltasten und drehe die Vorschau mit **1**, **2**, **3**. **Enter** übernimmt die Auswahl in den Entwurf. Die Änderung wird mit dem Speichern der ganzen Figur wirksam. Im Salon kannst du einen Hut zur Vorschau abnehmen. Im Spiel verstaut er das Haar, beim Ablegen erscheint deine gewählte Frisur wieder.
 
-Die Zeile **Färbung** legt einen Ton aus der [Farbpalette](../games/linden/palette.lua) über das Kopfhaar. **F** zeigt alle 128 Töne nach Farbfamilien, **R** stellt den Naturton wieder her. Augenbrauen und Bart behalten die Haarfarbe darunter. Die Vorlage Hagebutte kombiniert gefärbtes Haar mit dunklen Brauen.
-
 Die Auswahl reicht von kurzen Fades und Tollen über Stufenbobs und Locken bis zu Cornrows, Flechtkranz und Hochsteckfrisuren. Zur Orientierung dienten die öffentlichen Schnitt- und Stilbeispiele von [DIBO](https://barbershop-dibo.de/haarschnitt-trends-maenner/), [Friseur.com](https://www.friseur.com/frisuren/damen), [Friseur.org](https://www.friseur.org/damenfrisuren/kurzhaarfrisuren/), [Jeniz](https://jenizafrostyleshop.de/galerie/) und [Visavis](https://visavis-friseur.de/damen/hochsteckfrisuren/). Formen und Textur entstehen vollständig im [Generator](../scripts/characters/bake_styles.py). Bei den [Föhnwellen](../scripts/characters/salon/blowout.py) liegen drei Stufen über der langen Länge. Ihre Enden drehen sich vom Gesicht weg, feine Haare am Ansatz verdecken die Kante zur Stirn. Fotos aus den Katalogen werden weder ausgeliefert noch zur Texturierung benutzt.
 
 Die beweglichen Haarpartien folgen zwei gewichteten Gelenken. Lange offene Haare, Flechtzöpfe und Pferdeschwänze federn bei Richtungswechseln und Bremsen unterschiedlich stark nach. Draußen wirkt der Wind, den auch der Wetterverlauf beeinflusst. Das geschieht lokal auf den Clientfiguren. Unter einem Hut, bei kurzem Haar und bei festgesteckten Knoten bleibt die Form stabil. Die Simulation nähert die Lage am Kragen an, einzelne Strähnen kollidieren nicht miteinander.
 
 `check3d styles` erzeugt 24 Vergleichsbilder aller Schnitte und Bärte mit beiden Grundkörpern. `check3d hair_picker` prüft beide Kataloge im Salon und bei der Erstellung in zwei Fenstergrößen.
 
+### Haare färben
+
+Unter **Haare** steht neben den neun Naturfarben die **Färbung** mit den 128 Farben der [gemeinsamen Palette](../games/linden/palette.lua) in 16 Gruppen. **Verlauf** legt eine zweite Farbe auf die unteren Längen, etwa Schwarz unter Blau. Unter **Bart & Brauen** lassen sich beide ebenfalls frei färben. Ohne eigene Farbe folgt der Bart dem gefärbten Haar, die Brauen behalten die Naturfarbe. Wer danach eine Naturfarbe wählt, wäscht die Färbung heraus. Der Verlauf bleibt. Die Vorlage Hagebutte kombiniert gefärbtes Haar mit dunklen Brauen.
+
+[dyes.lua](../games/linden/character/dyes.lua) bestimmt die vier Farben einer Figur. Für den Verlauf braucht der [Haarshader](../shaders/hair.glsl) die Länge des Schnitts ab dem Scheitel. Trage neue Frisuren, die unter den Nacken reichen, in `Hair.reach` im [Katalog](../games/linden/character/hair_catalog.lua) ein.
+
 ### Bärte
 
-Ist die Zeile **Bart** ausgewählt, öffnet **F** den [Bartkatalog](../games/linden/character/beard_catalog.lua). Er wird genauso bedient wie der Frisurenkatalog. Zur Wahl stehen rasiert und 31 Bärte in den Stilen Stoppeln, Schnurrbart, Kinnbart, Backenbart und Vollbart, zum Beispiel Zwirbelbart, Kinnriemen, Van Dyck und Rauschebart. Alle Formen stehen beiden Grundkörpern offen.
+Unter **Bart & Brauen** öffnet **F** den [Bartkatalog](../games/linden/character/beard_catalog.lua). Er wird genauso bedient wie der Frisurenkatalog. Zur Wahl stehen rasiert und 31 Bärte in den Stilen Stoppeln, Schnurrbart, Kinnbart, Backenbart und Vollbart, zum Beispiel Zwirbelbart, Kinnriemen, Van Dyck und Rauschebart. Alle Formen stehen beiden Grundkörpern offen.
 
 Zum Anpassen an ein Gesicht folgen die Haarwurzeln Kinn, Kiefer, Wangen, Lippen und Alter. Beim Sprechen bewegt sich der Bart mit. Lange Bärte liegen auf der Brust auf. Eine Maske verdeckt den Bart im Spiel. In der Anprobe wird sie dafür abgenommen.
 
