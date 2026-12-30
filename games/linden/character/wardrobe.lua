@@ -1,4 +1,5 @@
 local Armwear = require("games.linden.character.armwear")
+local BodyHair = require("games.linden.character.body_hair")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 local Headwear = require("games.linden.character.accessories.headwear")
 local Masks = require("games.linden.character.accessories.mask_layers")
@@ -292,6 +293,13 @@ function Wardrobe.fit(look, ink)
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
     return rig:pose(), parts
+end
+
+-- Body hair roots in the finished outfit. Return the index of its first part, or nothing without any.
+function Wardrobe.grow(look, pose, parts)
+    local first = #parts + 1
+    BodyHair.fit(look, pose, parts, Wardrobe.hair[look.color])
+    return parts[first] and first
 end
 
 return Wardrobe

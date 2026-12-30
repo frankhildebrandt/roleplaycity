@@ -98,14 +98,21 @@ local function fitBriefs(look, targets)
     end
 end
 
--- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
+-- Slot 17 leaves the chest bare. The first body shows its own skin there, which has a plain fill without any detail.
+-- The second body and the tattoo studio keep the stylised torso, whose mask covers the whole upper body.
+function Underwear.natural(look)
+    return look.body == 1 and not look.studio
+end
+
+-- Only the last skin part receives legwear.
 function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local swim = Swimwear.topCut(look.swimTop)
     local bathing = swim and swim > 1
     local under = separate and (bathing or (look.bra or 1) > 1 and look.bra ~= 17)
     if not top and not bottom and not under then return end
-    local mannequin = top and not bathing and look.bra == 17
+    local bare = top and not bathing and look.bra == 17
+    local mannequin = bare and not Underwear.natural(look)
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
     local body = bodies[look.body]
@@ -140,7 +147,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         else
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
-            if not mannequin then wear("bra", fit, family) end
+            if not bare then wear("bra", fit, family) end
             if top then
                 exposed("torso" .. look.bra, fit, mask, family)
                 exposed("arms", shape, mask)

@@ -1,4 +1,5 @@
 local Figure = require("games.linden.character.figure")
+local BodyHair = require("games.linden.character.body_hair")
 
 -- Cups follow each side, so their neckline never ends. The third fold step is the natural one.
 local Torso = {
@@ -32,6 +33,9 @@ function Torso.bind(targets, look)
         targets[key], chosen[i] = (value - neutral) / ((Torso.legacy[key] or steps) - neutral), value
     end
     targets.body, targets.fitKey = look.body, table.concat(chosen, ",")
+    -- Hair needs the triangles of skin and cloth. Meshes that keep them are cached separately.
+    targets.hairy = BodyHair.any(look)
+    if targets.hairy then targets.fitKey = targets.fitKey .. ":hairy" end
 end
 
 function Torso.key(body, name, shape, targets)

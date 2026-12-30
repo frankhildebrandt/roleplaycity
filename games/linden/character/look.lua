@@ -3,6 +3,7 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
+local BodyHair = require("games.linden.character.body_hair")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -74,6 +75,7 @@ local details = {
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
 for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
+for _, key in ipairs(BodyHair.fields) do details[#details + 1] = key end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -81,6 +83,7 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+for _, key in ipairs(BodyHair.fields) do detail(key, #BodyHair.labels[key], 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)

@@ -67,6 +67,7 @@ vec3 albedo(out float opacity) {
     if (surface == 18) return shoeColor();
     if (surface == 17) return texture(texture0, uv).rgb;
     if (surface == 0) return tint.rgb;
+    if (surface == 19) return tuftColor(opacity);
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
     if ((surface == 1 || surface == 16) && pass != 1) {

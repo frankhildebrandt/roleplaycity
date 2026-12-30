@@ -2,6 +2,7 @@ local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 local trims = require("games.linden.character.collection").trims
+local BodyHair = require("games.linden.character.body_hair")
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -51,7 +52,8 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    for i = 1, #keys - #trims do
+    local garments = #keys - #trims - #BodyHair.fields
+    for i = 1, garments do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
         local scale = fine and Torso.scale[key] or 1
@@ -85,11 +87,16 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     append("mask", 16, 1)
     -- Published pages carry empty slots here, which keeps them byte-identical.
     for i, key in ipairs(trims) do
-        assert(keys[#keys - #trims + i] == key and limits[key] <= 2^trimBits)
+        assert(keys[garments + i] == key and limits[key] <= 2^trimBits)
         append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
     end
     assert(limits.neck <= 64)
     append("neck", 16, roomy and 2 or 0)
+    -- Body hair came later than the spacious page and continues behind its last bit.
+    for i, key in ipairs(BodyHair.fields) do
+        assert(keys[garments + #trims + i] == key and limits[key] <= 2^BodyHair.bits[key])
+        append(key, 1, roomy and BodyHair.bits[key] or 0, roomy and limits[key] or 1)
+    end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize

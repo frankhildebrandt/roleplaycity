@@ -1,5 +1,6 @@
 local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
+local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
@@ -103,6 +104,7 @@ end
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if BodyHair.labels[key] then return BodyHair.choose(look, key, value) end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
     if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")

@@ -141,3 +141,19 @@ Ist die Zeile **Bart** ausgewählt, öffnet **F** den [Bartkatalog](../games/lin
 Zum Anpassen an ein Gesicht folgen die Haarwurzeln Kinn, Kiefer, Wangen, Lippen und Alter. Beim Sprechen bewegt sich der Bart mit. Lange Bärte liegen auf der Brust auf. Eine Maske verdeckt den Bart im Spiel. In der Anprobe wird sie dafür abgenommen.
 
 Neue Frisuren und Bärte kommen ans Ende ihres Katalogs, weil ihre Position gespeichert wird. Die Form dazu entsteht im Generator für [Frisuren](../scripts/characters/salon) oder [Bärte](../scripts/characters/barber). Der [Test](../tests/beards.lua) prüft, ob beide Körper alle Formen mitbringen und jede Bartauswahl erhalten bleibt.
+
+## Körperhaare
+
+Im Haarreiter wechselt **Q/E** zwischen Kopf, Rumpf, Armen, Beinen und Intim. Brust und Bauch, Rücken, Oberarme, Unterarme, Beine, Po und Intimbereich haben je eine Form, eine Länge und eine Farbe. Die [Auswahl](../games/linden/character/body_hair.lua) steht beiden Grundkörpern offen, bei der Erstellung und beim Friseur. Neue Figuren beginnen glatt rasiert. Wer eine Form wählt, sieht sie zuerst in mittlerer Länge.
+
+Zu den Formen gehören natürlicher Wuchs, Teppich, Glückspfad und Pelzhose. Dazu kommen Muster: Herz, Blitz, Pfeil, Ringe und Streifen, stehen gelassen oder ausrasiert, außerdem ein ausrasiertes Sixpack und Engelsflügel. An der Kante eines Musters sind die Haare kürzer, damit es klar bleibt. Sechs Längen reichen von 3,5 Millimetern bis 12 Zentimeter. Neben den Haarfarben gibt es Weiß, Pink, Türkis, Grün, Blau und Orange.
+
+Unter **Intim** stehen auch die beiden Einstellungen für den ganzen Körper. Die Kräuselung reicht von glatt bis kraus. **Abstehen** bestimmt, wie die Haare fallen: natürlich, anliegend, abstehend oder zerzaust. Lange Haare hängen bei den ersten beiden nach unten.
+
+Die Vorschau legt die Oberbekleidung ab, die Unterwäsche bleibt immer an. Intimhaare sind deshalb nur neben und über dem Slip zu sehen, abhängig von seinem Schnitt.
+
+Der Client pflanzt die Haare in [C++](../native/graphics/body_hair.cpp) auf die Haut des fertigen Outfits. Wo Stoff anliegt, wächst nichts. Unter weiter Kleidung bleiben die Haare kurz und schauen höchstens am Bündchen heraus. Strümpfe verdecken sie, Netzstrümpfe lassen sie durch. Der [Haarshader](../shaders/hair.glsl) zeichnet pro Büschel fünf einzelne Haare. Ab sieben Metern genügt ein Drittel der Büschel, zwischen 11 und 14 Metern blenden sie aus. Die Formen stehen in [hair_forms.hpp](../native/graphics/hair_forms.hpp). Neue Formen, Längen und Farben kommen ans Ende ihrer Liste, weil ihre Position gespeichert wird.
+
+`check3d body_hair` erzeugt unter `build/` Vergleichsbilder aller Formen, Längen und Lagen. `check3d body_hair_cost` misst zwölf gleich gekleidete Figuren mit und ohne Haare aus der Nähe. Auf einer Intel HD 630 dauerte ein Bild in 1280 × 800 ohne Haare 113 Millisekunden, mit natürlichem Wuchs am ganzen Körper 161 und mit der größten Länge 271. Das Einpflanzen kostete je Figur einmal pro Outfit etwa 20 Millisekunden, erst sobald sie näher als 14 Meter ist.
+
+Der [Test](../tests/body_hair.lua) prüft das Speicherformat, die Vorschau und ob jede Form in Lua und C++ existiert.

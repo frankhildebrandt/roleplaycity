@@ -20,7 +20,7 @@ local shoes = {0xffffff, 0xe9e5db, 0x894527}
 -- Use the same stylised torso and opaque briefs on both studio rigs.
 local function studio(look)
     return {
-        body = look.body, build = look.build, fitness = look.fitness,
+        studio = true, body = look.body, build = look.build, fitness = look.fitness,
         bra = 17, braColor = 1, braPrint = 1, briefs = 5, briefsColor = 1, briefsPrint = 1,
     }
 end

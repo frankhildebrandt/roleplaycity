@@ -1,5 +1,7 @@
 #include "rig.hpp"
 
+#include "body_hair.hpp"
+#include "body_shape.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "jacket_fit.hpp"
@@ -49,7 +51,8 @@ void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+                        bool keepShape) {
     const auto& part = mesh.primitives[0];
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -62,6 +65,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     };
     auto positions = unpack(base, base->count, cgltf_type_vec3);
     auto normals = read(cgltf_attribute_type_normal, cgltf_type_vec3);
+    std::vector<float> rest;
+    if (keepShape) rest = positions;
     auto uv = read(cgltf_attribute_type_texcoord, cgltf_type_vec2);
     std::vector<float> secondary;
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
@@ -82,6 +87,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         }
         if (fit.jacket && name == "_FRINGE") fringe = unpack(attribute.data, base->count, cgltf_type_vec2);
     }
+    // The plain torso carries no detail. Without a mask the skin shader would flush it all over.
+    if (mask.empty() && mesh.name && std::string_view(mesh.name) == "torso17") mask.assign(positions.size(), 0.0f);
     auto weights = read(cgltf_attribute_type_weights, cgltf_type_vec4);
     auto joints = read(cgltf_attribute_type_joints, cgltf_type_vec4);
     if (std::any_of(joints.begin(), joints.end(), [=](float n) { return !(n >= 0 && n < jointCount); }))
@@ -115,6 +122,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (const TorsoField torso(shape); torso.open()) {
         const TorsoDetail detail(positions, indices, torso);
         detail.extend(normals, 3);
+        detail.extend(rest, 3);
         detail.extend(uv, 2);
         detail.extend(secondary, 2);
         detail.extend(mask, 3);
@@ -151,6 +159,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     for (size_t i = 0; i < mask.size(); i += 3)
         colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], light.empty() ? 1 : light[i / 3]}));
 
+    if (keepShape)
+        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices});
+
 #ifdef RPC_GPU
     Mesh gpu{};
 #endif
@@ -162,23 +173,50 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     gpu.texcoords2 = secondary.empty() ? nullptr : secondary.data();
     gpu.colors = colors.empty() ? nullptr : &colors.front().r;
     gpu.boneWeights = weights.data();
+    upload(gpu, joints, indices, deltas);
+    if (pickPart >= 0) {
+        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
+                                   std::move(joints), std::move(weights), std::move(indices)});
+    }
+}
+
+// Tufts have no targets of their own. Their roots already sit on the finished figure.
+rpc::SkinMesh::SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices) {
+    if (tufts.positions.empty() || tufts.size() > 65535) throw std::runtime_error("Unsupported number of hairs");
 #ifdef RPC_GPU
-    gpu.indices = indices.data();
-    buffer = rpc::gpu::MeshBuffer(gpu, joints, deltas);
+    Mesh gpu{};
+#endif
+    gpu.vertexCount = static_cast<int>(tufts.size());
+    gpu.triangleCount = static_cast<int>(indices.size() / 3);
+    gpu.vertices = tufts.positions.data();
+    gpu.normals = tufts.normals.data();
+    gpu.texcoords = tufts.uv.data();
+    gpu.texcoords2 = tufts.tangents.data();
+    gpu.colors = &tufts.colors.front().r;
+    gpu.boneWeights = tufts.weights.data();
+    upload(gpu, tufts.joints, indices, {});
+}
+
+// Borrow the arrays only until the buffers are filled.
+void rpc::SkinMesh::upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
+                           const std::array<std::vector<float>, 2 * morphCount>& deltas) {
+#ifdef RPC_GPU
+    data.indices = indices.data();
+    buffer = rpc::gpu::MeshBuffer(data, joints, deltas);
 #else
     std::vector<unsigned char> bones(joints.begin(), joints.end());
-    gpu.boneIndices = bones.data();
+    data.boneIndices = bones.data();
     // DrawMesh selects indexed rendering by the presence of the CPU index buffer.
-    gpu.indices = static_cast<unsigned short*>(MemAlloc(indices.size() * sizeof(unsigned short)));
-    if (!gpu.indices) throw std::bad_alloc();
-    std::copy(indices.begin(), indices.end(), gpu.indices);
-    UploadMesh(&gpu, false);
-    gpu.vertices = gpu.normals = gpu.texcoords = gpu.texcoords2 = gpu.boneWeights = nullptr;
-    gpu.boneIndices = nullptr;
-    gpu.colors = nullptr;
+    data.indices = static_cast<unsigned short*>(MemAlloc(indices.size() * sizeof(unsigned short)));
+    if (!data.indices) throw std::bad_alloc();
+    std::copy(indices.begin(), indices.end(), data.indices);
+    UploadMesh(&data, false);
+    data.vertices = data.normals = data.texcoords = data.texcoords2 = data.boneWeights = nullptr;
+    data.boneIndices = nullptr;
+    data.colors = nullptr;
     // The element buffer uses no vertex attribute. Slot 6 is available alongside 9 through 15.
     constexpr std::array<unsigned int, 2 * morphCount> slots{9, 10, 11, 12, 13, 14, 15, 6};
-    rlEnableVertexArray(gpu.vaoId);
+    rlEnableVertexArray(data.vaoId);
     for (size_t i = 0; i < buffers.size(); ++i) {
         if (deltas[i].empty()) continue;
         const auto slot = slots[i];
@@ -189,10 +227,6 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     rlDisableVertexArray();
     rlDisableVertexBuffer();
 #endif
-    if (pickPart >= 0) {
-        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
-                                   std::move(joints), std::move(weights), std::move(indices)});
-    }
 }
 
 #ifdef RPC_GPU

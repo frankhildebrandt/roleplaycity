@@ -24,6 +24,10 @@ using MorphChannels = std::array<int, morphCount>;
 struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
+struct BodyShape;
+namespace hair {
+struct Tufts;
+}
 
 class JacketPanel;
 class Pose;
@@ -36,13 +40,20 @@ class SkinMesh {
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
     std::optional<float> looseWidth;
+    std::unique_ptr<BodyShape> source;
+    void upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
+                const std::array<std::vector<float>, 2 * morphCount>& deltas);
 
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+             bool keepShape = false);
+    SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }
+    // Only parts of a figure with body hair keep their triangles in memory.
+    const BodyShape* shape() const { return source.get(); }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();
@@ -98,6 +109,7 @@ class Surface {
 class Pose {
   public:
     explicit Pose(const cgltf_skin& skin);
+    std::size_t index(const std::string& name) const;
     void rotate(const std::string& joint, float pitch, float yaw, float roll);
     void turn(const std::string& joint, float pitch, float yaw, float roll);
     std::tuple<float, float, float, float> orientation(const std::string& joint) const;
@@ -129,7 +141,6 @@ class Pose {
     std::array<float16, jointLimit> columns{};
 #endif
     bool dirty = true;
-    std::size_t index(const std::string& name) const;
     void update();
 };
 } // namespace rpc
