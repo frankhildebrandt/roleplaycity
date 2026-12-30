@@ -1,6 +1,7 @@
 #include "rig.hpp"
 
 #include "arm_room.hpp"
+#include "cinch.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "hip_room.hpp"
@@ -10,6 +11,7 @@
 #include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
+#include "strap_bed.hpp"
 #include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
@@ -71,6 +73,26 @@ void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const
         std::copy_n(&turn.x, 3, &turns[i]);
     }
 }
+
+// The share of both arms in one vertex sets a sleeve apart from the trunk.
+float armShare(const std::vector<float>& joints, const std::vector<float>& weights, size_t vertex, std::uint64_t arms) {
+    float share = 0;
+    for (size_t i = 4 * vertex; i < 4 * vertex + 4; ++i)
+        if (arms >> int(joints[i]) & 1) share += weights[i];
+    return share;
+}
+
+// Pull loose cloth in below a harness. Sleeves hang beside it and keep their shape.
+void gather(std::vector<float>& positions, std::vector<float>& normals, const std::vector<float>& joints,
+            const std::vector<float>& weights, const rpc::ShirtFit& fit) {
+    const auto before = positions, turned = normals;
+    fitField(positions, normals, *fit.cinch);
+    for (size_t i = 0; i < positions.size(); ++i) {
+        const float share = armShare(joints, weights, i / 3, fit.arms);
+        positions[i] += share * (before[i] - positions[i]);
+        normals[i] += share * (turned[i] - normals[i]);
+    }
+}
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
@@ -118,6 +140,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         throw std::runtime_error("Invalid triangle indices");
     clearAppliques(positions, indices, appliques);
     const auto sewn = appliques.empty() ? std::vector<float>{} : positions;
+    std::pair<std::vector<float>, std::vector<float>> neutral;
+    if (fit.bed) neutral = {positions, normals};
     tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
     if (lining) jacketLining(positions, mask, shape.body);
     const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
@@ -148,6 +172,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         detail.extend(secondary, 2);
         detail.extend(mask, 3);
         detail.extend(fringe, 2);
+        detail.extend(neutral.first, 3);
+        detail.extend(neutral.second, 3);
         for (auto& delta : deltas)
             detail.extend(delta, 3);
         detail.rig(joints, weights);
@@ -168,6 +194,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
             layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
         }
     }
+    if (fit.harness && !fit.bed) grip = std::make_unique<Cinch>(shape.body, positions, indices);
+    if (fit.cinch) gather(positions, normals, joints, weights, fit);
     if (lining) panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
     if (fit.jacket && fit.allowance > 0) {
         JacketPanel drape(shape.body, positions, indices, true);
@@ -193,8 +221,10 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
+    if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
     if (fit.silhouette) {
-        outer = {positions, {}, indices};
+        outer = {positions, {}, {}, indices};
+        for (size_t i = 0; i < weights.size() / 4; ++i) outer.arm.push_back(armShare(joints, weights, i, fit.arms));
         for (size_t i = 0; i < secondary.size(); i += 2)
             outer.relief.push_back(secondary[i] >= 0.5f && secondary[i] < 4.5f ? 1.0f : 0.6f);
     }

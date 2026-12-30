@@ -11,6 +11,7 @@ local sites = {
     Build.new(4,"19 Chain Street",475,11773,8,18,require("games.linden.klint.community.bridal")),
     Build.new(5,"21 Chain Street",533,11773,7,16,require("games.linden.klint.community.jeweller")),
     Build.new(6,"25 Chain Street",629,11773,11,26,require("games.linden.klint.community.lingerie")),
+    Build.new(7,"15 Chain Street",245,11773,7,18,require("games.linden.klint.community.leather")),
 }
 local byAddress = {}
 local stores = {}
@@ -72,8 +73,9 @@ function Community.label(fonts,cell)
     end
 end
 
+-- Rooms without daylight keep their lamps on around the clock.
 function Community.lights(renderer,cell,power)
-    if not cell.community or power<=0 then return end
+    if not cell.community or power<=0 and not cell.community.design.curtained then return end
     for _,l in ipairs(cell.community.lights) do renderer:light(unpack(l)) end
 end
 

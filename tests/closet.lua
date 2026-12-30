@@ -57,7 +57,7 @@ for _, bad in ipairs({plain .. "~", plain .. "~0", plain .. "~3" .. code, full .
 end
 local rich = {}
 for _, field in ipairs(Finish.fields) do rich[#rich + 1] = "~0" .. code end
-assert(192 + #table.concat(rich) + 32 <= Protocol.stateLimit)
+assert(require("games.linden.character.details").longest + #table.concat(rich) + 32 <= Protocol.stateLimit)
 Dressing.set(look, "coat", 1)
 assert(Look.encode(look):find("~", 1, true) == nil)
 

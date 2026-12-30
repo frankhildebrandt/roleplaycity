@@ -77,6 +77,7 @@ local details = {
 }
 for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
 for _, key in ipairs(Collection.alterations) do details[#details + 1] = key end
+for _, key in ipairs(Collection.layers) do details[#details + 1] = key end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -85,6 +86,7 @@ end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
 for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key), 1) end
+for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)

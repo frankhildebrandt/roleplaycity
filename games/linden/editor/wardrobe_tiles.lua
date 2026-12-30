@@ -1,4 +1,5 @@
 local Armwear = require("games.linden.character.armwear")
+local Cloths = require("games.linden.character.cloths")
 local Fabrics = require("games.linden.character.fabrics")
 local Framing = require("games.linden.editor.framing")
 local Layout = require("games.linden.editor.layout")
@@ -11,12 +12,16 @@ local Tiles = {}
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
-    if cat.field == "shirt" or cat.field == "top" then
+    local slot = cat.field:match("^(%a+)%.main%.cloth$") or cat.field:match("^(%a+)Cloth$")
+    local under = slot and slot ~= "coat" and slot ~= "jacket"
+    if cat.field == "shirt" or cat.field == "top" or under or cat.field:find("Cover$") then
         look.coat, look.jacket = 1, 1
     elseif Motifs.places[cat.view] then
         look.hair = 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then
         if look.armwear == 1 then look.armwear = 3 end
+    elseif cat.field:find("^harness") then
+        if look.harness == 1 then look.harness = 2 end
     elseif cat.field == "belt" and look.trousers == 8 and look.bottom == 1 and look.skirt == 1 then
         look.bottom = 14
     elseif cat.field == "stockingsWeave" then
@@ -66,7 +71,7 @@ end
 -- Cache the static poses of just the visible page. No character is refitted during a normal redraw.
 function Tiles.draw(picker, renderer, r, value, visible)
     if picker.print or picker.motif then return Tiles.fabric(picker.draft, picker.catalogue, r, value) end
-    if picker.material then
+    if picker.material and value <= #Cloths.names then
         return require("games.linden.editor.material_preview").draw(picker.draft, picker.catalogue.field, square(r), value)
     end
     if picker.palette then

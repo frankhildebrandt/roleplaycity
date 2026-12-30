@@ -19,7 +19,7 @@ local Slots = {
     {name = "Brille", icon = "glasses", 24, 31},
     {name = "Maske", icon = "mask", 32},
     {name = "Einteiler", icon = "dress", 11, 16, 15},
-    {name = "Gürtel", icon = "belt", 25},
+    {name = "Gürtel & Harness", icon = "belt", 25, 35},
     {name = "Unterteil", icon = "trousers", 10, 22, 2},
     {name = "Überziehshorts", icon = "shorts", 20},
     {name = "Wäsche unten", icon = "briefs", 13, 28, 18},
@@ -62,10 +62,18 @@ function Slots.empty(look, field)
 end
 
 -- Colours and patterns belong to a cut. Rings and other single pieces stand on their own.
-function Slots.rows(look, section)
+function Slots.visible(look, section)
     local rows = Style[section]
-    if not rows.pieces and Slots.empty(look, rows[1][1]) then return 1 end
-    return Dressing.available(look, rows[#rows][1]) and #rows or #rows - 1
+    local shown = {title = rows.title, view = rows.view, pieces = rows.pieces, reset = rows.reset, rows[1]}
+    if not rows.pieces and Slots.empty(look, rows[1][1]) then return shown end
+    for i = 2, #rows do
+        if Dressing.available(look, rows[i][1]) then shown[#shown+1] = rows[i] end
+    end
+    return shown
+end
+
+function Slots.rows(look, section)
+    return #Slots.visible(look, section)
 end
 
 function Slots.worn(look, slot)

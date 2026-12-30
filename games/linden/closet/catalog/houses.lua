@@ -49,4 +49,5 @@ return {
         slogan = "Cut against it.",
     },
     {site = "corvane", maker = "corvane", occasions = {}, lines = {}},
+    {site = "thornbuckle", maker = "thornbuckle", occasions = {}, lines = {}},
 }

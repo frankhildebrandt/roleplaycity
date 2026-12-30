@@ -1,5 +1,6 @@
 local Article = require("games.linden.closet.article")
 local Corvane = require("games.linden.character.corvane")
+local Harness = require("games.linden.character.harness")
 local Houses = require("games.linden.closet.catalog.houses")
 local Island = require("games.linden.closet.catalog.island")
 local Kinds = require("games.linden.closet.kinds")
@@ -113,6 +114,10 @@ for _, kind in ipairs(Kinds) do
             end
         end
     end
+end
+for cut = 2, #Harness.names do
+    local item = Harness.cuts[cut]
+    stock("thornbuckle", "thornbuckle", item[1], Harness.design(cut), item.price)
 end
 for _, item in ipairs(require("games.linden.closet.catalog.cabinet")) do
     stock(item.shop, item.maker, item.name, item.fields, price(Houses[item.shop]))

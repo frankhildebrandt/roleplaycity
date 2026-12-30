@@ -1,10 +1,12 @@
 local Leaf = require("games.linden.doors.leaf")
 local Materials = require("games.linden.scenery.materials")
 local clear = Materials.pane + 0xf2f6f4
+local solid = {privacy = true, ebony = true}
 local Doors = {}
 local palettes = {
     lift = {0x283238, 0x9ba5a8, 0xb9a17c},
     privacy = {0x253c3c, 0x345551, 0xb9b6a8},
+    ebony = {0x1b1a20, Materials.lacquer+0x25222a, 0xc9764a},
     quay = {0x173e39, 0x296556, 0xe9b86c},
     crown = {0x283333, Materials.planks+0x7d4631, 0xb1905d},
     oak = {0x553229, 0x8c5340, 0xe4b263},
@@ -44,7 +46,7 @@ end
 local function panel(door, leaf)
     local g = Geometry.new()
     local rail, paint, metal = unpack(palettes[door.style])
-    local opaque = door.style == "privacy"
+    local opaque = solid[door.style]
     local w, h = leaf.box.w - (opaque and 0 or 0.012), leaf.box.h
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0

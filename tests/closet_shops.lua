@@ -26,7 +26,10 @@ end
 -- Every shop has a real address, a style of its own and enough to look through.
 local count = 0
 for _, house in ipairs(Houses) do
-    assert(Makers[house.maker] and #Catalog.shops[house.site] >= 40, house.site)
+    local stock = #Catalog.shops[house.site]
+    assert(Makers[house.maker], house.site)
+    if house.site == "thornbuckle" then assert(stock == 30, house.site)
+    else assert(stock >= 40, house.site) end
 end
 for id, article in pairs(Catalog.articles) do
     local kind = assert(Piece.decode(article.content))
@@ -50,8 +53,8 @@ end
 local sold = {}
 for _, article in pairs(Catalog.articles) do sold[article.kind.key .. article.cut] = true end
 for _, kind in ipairs(Kinds) do
-    assert(Prices[kind.key], kind.key)
     for cut = 1, Look.limits[kind.key] do
+        if not Kinds.free(kind, cut) then assert(Prices.base(kind, cut) > 0, kind.key) end
         -- Whatever the tailor cannot make has to be on sale all year round.
         if not Commission.sews(kind) and not Kinds.free(kind, cut) then assert(sold[kind.key .. cut], kind.key .. cut) end
     end

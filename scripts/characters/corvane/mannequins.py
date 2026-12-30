@@ -62,7 +62,7 @@ def rims(faces):
 
 
 def sawn(points, faces, height):
-    """Cut every leg at one height."""
+    """Cut everything at one height."""
     low = points[faces][:, :, 1] < height
     kept = faces[~low.any(axis=1)]
     crossing, added, extra = faces[low.any(axis=1) & ~low.all(axis=1)], [], []
@@ -77,11 +77,12 @@ def sawn(points, faces, height):
                 ring.append(len(points) + len(extra))
                 extra.append(points[p] + share * (points[q] - points[p]))
         added.extend((ring[0], ring[i], ring[i + 1]) for i in range(1, len(ring) - 1))
+    extra, added = np.reshape(extra, (-1, 3)), np.reshape(added, (-1, 3))
     return weld(np.vstack((points, extra)), np.vstack((kept, added)).astype(int))
 
 
-def form(body):
-    """Close the plain underwear skin at the neck, shoulders and thighs, just inside every garment."""
+def form(body, low=LEG):
+    """Close the plain underwear skin at the neck, the shoulders and its lower end, just inside every garment."""
     library = Library("underwear-" + body)
     points, faces, count = [], [], 0
     for name in BLANK:
@@ -91,7 +92,7 @@ def form(body):
         count += len(shape)
     points, faces = weld(np.vstack(points), np.vstack(faces))
     points = points - 0.004 * normals(points, faces)
-    points, faces = sawn(points, faces, LEG)
+    points, faces = sawn(points, faces, low)
     caps, centres = [], []
     for loop in rims(faces):
         centre = len(points) + len(centres)
@@ -143,10 +144,10 @@ def paint(output, color, metal=0):
 
 def level(output, index, batches):
     primitives = []
-    for material, meshes in batches:
+    for material, meshes, detail in batches:
         shape, sides, turned, count = [], [], [], 0
         for points, faces in meshes:
-            points, faces = coarse(points, faces, CELLS[index])
+            points, faces = coarse(points, faces, CELLS[index] * detail)
             shape.append(points)
             turned.append(normals(points, faces))
             sides.append(faces + count)
@@ -168,13 +169,21 @@ def array(values, kind):
 
 
 def build(name, figure):
-    output, skin = Output(), form(figure.body)
-    batches = {(FORM, 0): [skin], (METAL, 1): [stand(LEG + 0.01)]}
+    batches = [((FORM, 0), [form(figure.body)], 1)]
     for color, points, faces in garments(figure):
-        batches.setdefault((color, 0), []).append((points, faces))
-    batches = [(paint(output, *key), meshes) for key, meshes in batches.items()]
+        batches.append(((color, 0), [(points, faces)], 1))
+    dress(f"corvane_figur_{name}", batches)
+
+
+def dress(name, layers, low=LEG):
+    """Write a figure on its stand. Each layer names (colour, metal), its meshes and the size of its grid."""
+    batches = {}
+    for paints, meshes, detail in layers[0], ((METAL, 1), [stand(low + 0.01)], 1), *layers[1:]:
+        batches.setdefault((paints, detail), []).extend(meshes)
+    output = Output()
+    batches = [(paint(output, *paints), meshes, detail) for (paints, detail), meshes in batches.items()]
     levels = [level(output, index, batches) for index in range(3)]
-    folder = ROOT / "assets/objects" / f"corvane_figur_{name}"
+    folder = ROOT / "assets/objects" / name
     folder.mkdir(exist_ok=True)
     (folder / "model.glb").write_bytes(output.encode())
     top = output.high[1]

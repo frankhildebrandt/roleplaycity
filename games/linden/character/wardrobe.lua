@@ -1,5 +1,6 @@
 local Armwear = require("games.linden.character.armwear")
 local Eyewear = require("games.linden.character.accessories.eyewear")
+local Harness = require("games.linden.character.harness")
 local Headwear = require("games.linden.character.accessories.headwear")
 local Masks = require("games.linden.character.accessories.mask_layers")
 local Torso = require("games.linden.character.torso")
@@ -235,7 +236,7 @@ function Wardrobe.fit(look, ink)
         targets.jacketTrousers, targets.croppedJacket, targets.skirt = nil, nil, nil
         meshes[key] = mesh
         local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
-        parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
+        parts[#parts + 1] = {mesh = mesh, key = key, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8, folds = {folds(name)}}
         if kind == 15 then Zoning.apply(parts[#parts], look, name) end
         return parts[#parts]
@@ -273,9 +274,13 @@ function Wardrobe.fit(look, ink)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     look = Stockings.held(look)
+    local harness = not suit and Harness.worn(look)
+    if harness then targets.cinch, targets.gathered = Harness.outline(look, targets), look.harness end
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
         if not look.studio then dress(look, add, targets, parts.worn, skin, tone[2], bodyShape, upper, lower) end
+        targets.cinch, targets.gathered = nil, nil
+        if harness then Harness.fit(look, add, parts, targets, upper, layer) end
         if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
         Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)

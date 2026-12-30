@@ -81,9 +81,17 @@ field("dressGraphic", {"Ohne Aufdruck", "Off Duty"})
 -- The look mirrors the cloth, sheerness and lining of each equipped piece.
 Collection.alterations = Materials.fields
 
+-- Layers worn over other garments follow every earlier block, both in the profile and in the wardrobe.
+local Harness = require("games.linden.character.harness")
+Collection.layers = {"harness", "harnessColor", "harnessMetal", "harnessFinish"}
+Collection.labels.harness, Collection.cuts.harness = Harness.names, true
+Collection.labels.harnessColor, Collection.labels.harnessMetal = Fabrics.colors, Fabrics.colors
+Collection.labels.harnessFinish = Harness.finishes
+
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end
     for _, key in ipairs(Collection.alterations) do look[key] = 1 end
+    for _, key in ipairs(Collection.layers) do look[key] = 1 end
 end
 
 return Collection

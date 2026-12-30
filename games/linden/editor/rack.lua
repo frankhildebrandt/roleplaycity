@@ -19,6 +19,10 @@ Rack.__index = Rack
 function Rack.new(editor, goods, sets)
     local self = setmetatable({editor = editor, goods = goods, sets = sets, tiles = {}, wheel = 0, first = 1, place = 1}, Rack)
     self:visit(Slots.of(8))
+    if editor.mode == "shop" and #self.items == 0 then
+        local first = goods()[1]
+        if first then self:visit(Rail.entry(first.kind).slot) end
+    end
     return self
 end
 

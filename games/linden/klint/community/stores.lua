@@ -9,4 +9,14 @@ function corvane.sales(x, z)
     return math.abs(x) < 10.9 and z < -0.35 and z > -20.4
 end
 
-return {corvane}
+local thornbuckle = {
+    id="thornbuckle", name="Thornbuckle", description="Korsagen, Harnesse und Ledermode · 15 Chain Street",
+    service="shop", origin={x=245, z=11773, yaw=0}, x=245, z=11776.5, yaw=0,
+}
+
+-- The workshop, the sales floor and both cabins count. The passage to the office does not.
+function thornbuckle.sales(x, z)
+    return math.abs(x) < 6.9 and z < -0.35 and z > -12.5
+end
+
+return {corvane, thornbuckle}

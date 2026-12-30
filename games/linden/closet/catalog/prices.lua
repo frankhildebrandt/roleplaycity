@@ -1,4 +1,5 @@
 local Corvane = require("games.linden.character.corvane")
+local Harness = require("games.linden.character.harness")
 
 -- Everyday prices in cents.
 local Prices = {
@@ -24,12 +25,16 @@ function Prices.set(total)
     return rounded(total * 0.9)
 end
 
--- Corvane sets a price per cut. Add each zone and applique once, after multiplying the base price.
-function Prices.tailor(kind, cut, choices)
-    local cuts = Corvane.cuts[kind.key]
+-- Corvane and Thornbuckle price each cut individually.
+function Prices.base(kind, cut)
+    local cuts = kind.key == "harness" and Harness.cuts or Corvane.cuts[kind.key]
     local item = cuts and cuts[cut]
-    local base = item and item.price or Prices[kind.key]
-    return base * bespoke + extra * choices
+    return item and item.price or Prices[kind.key]
+end
+
+-- Apply the multiplier before adding the surcharge for each changed area or applique.
+function Prices.tailor(kind, cut, choices)
+    return Prices.base(kind, cut) * bespoke + extra * choices
 end
 
 Prices.highest = bespoke

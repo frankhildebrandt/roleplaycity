@@ -4,6 +4,7 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
+local Harness = require("games.linden.character.harness")
 local Materials = require("games.linden.character.materials")
 local Outfit = require("games.linden.character.outfit")
 local Sheer = require("games.linden.character.sheer")
@@ -127,6 +128,10 @@ end
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if key == "harness" then
+        for field, choice in pairs(Harness.design(value)) do look[field] = choice end
+        return
+    end
     if sheer[key] then
         if Dressing.locked(look, key) then return end
         -- Returning to the natural step removes the override and its surcharge.
@@ -134,8 +139,14 @@ function Dressing.set(look, key, value)
         if Dressing.value(look, key) ~= value then look[key] = value + 1 end
         return
     end
-    if ZoneFields.split(key) then
+    local slot, zone, part = ZoneFields.split(key)
+    if slot then
         Pieces.unpack(look)
+        if zone == "main" and part == "cloth" and Kinds.byField[slot].fabric then
+            local material, finish = ZoneFields.material(value)
+            Dressing.set(look, slot .. "Cloth", material)
+            value = finish
+        end
         return ZoneFields.set(look, key, value)
     end
     key, value = Dressing.slot(key, value)

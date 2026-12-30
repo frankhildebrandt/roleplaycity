@@ -163,4 +163,9 @@ return {
         title = "Armschmuck", view = "wristL", pieces = true,
         item("wristL", "Links", "wristL"), item("wristR", "Rechts", "wristR"),
     },
+    {
+        title = "Harnesse & Mieder", view = "harness",
+        item("harness", "Modell"), item("harnessFinish", "Material"),
+        palette("harnessColor", "Riemen"), palette("harnessMetal", "Metall"),
+    },
 }

@@ -138,7 +138,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving
-              mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
+              mascots skirts belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden

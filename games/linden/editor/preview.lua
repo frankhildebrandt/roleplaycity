@@ -3,6 +3,7 @@ local Armwear = require("games.linden.character.armwear")
 local Coats = require("games.linden.character.coats")
 local Finish = require("games.linden.closet.finish")
 local Outfit = require("games.linden.character.outfit")
+local Harness = require("games.linden.character.harness")
 local Look = require("games.linden.character.look")
 local Masks = require("games.linden.character.accessories.mask_layers")
 local Pieces = require("games.linden.character.separates")
@@ -22,7 +23,7 @@ local layers = {
     {label = "Ohne Jacke", coat = 1, jacket = 1, coatClosure = 1},
     {label = "Unterwäsche", coat = 1, jacket = 1, coatClosure = 1, top = 1, outfit = 8,
         dress = 1, costume = 1, mascotHead = 2, swim = 1, swimTop = 1, swimBottom = 1,
-        skirt = 1, shorts = 1, trousers = 8, bottom = 1, belt = 1, shoes = 4, shoeCut = 1,
+        skirt = 1, shorts = 1, trousers = 8, bottom = 1, belt = 1, harness = 1, shoes = 4, shoeCut = 1,
         gloves = 1, armwear = 1, hat = 1, headwear = 1, neck = 1, mask = 1},
 }
 
@@ -58,11 +59,13 @@ local closeups = {
         notice = "Vorschau mit freien Armen"},
     belt = {dress = 1, costume = 1, swim = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, top = 5,
         notice = "Vorschau mit freier Taille"},
-    suit = {skirt = 1, belt = 1, top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, bottom = 1,
+    harness = {coat = 1, jacket = 1, vest = 2, notice = "Vorschau über einem Unterhemd"},
+    open = {coat = 1, jacket = 1, notice = "Vorschau ohne Jacke"},
+    suit = {harness = 1, skirt = 1, belt = 1, top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, bottom = 1,
         shorts = 1, trousers = 8, stockings = 1, notice = "Vorschau ohne Oberbekleidung"},
-    vest = {top = 1, coat = 1, jacket = 1, outfit = 8, dress = 1, costume = 1, swim = 1,
+    vest = {harness = 1, top = 1, coat = 1, jacket = 1, outfit = 8, dress = 1, costume = 1, swim = 1,
         notice = "Vorschau ohne Oberbekleidung"},
-    foundation = {top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, swim = 1,
+    foundation = {harness = 1, top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, swim = 1,
         notice = "Vorschau ohne Oberbekleidung"},
     waist = {skirt = 1, belt = 1, bottom = 1, shorts = 1, trousers = Look.limits.trousers, dress = 1, costume = 1, swim = 1, jacket = 1, coat = 1, stockings = 1,
         notice = "Vorschau ohne Überbekleidung"},
@@ -79,6 +82,7 @@ closeups.briefs = setmetatable({outfit = 8, top = 1, vest = 1, swimBottom = 1}, 
 
 -- A closed pullover masks the shirt. Tights have no cuff to display.
 local function closeup(view, look)
+    if view == "harness" then return Harness.bare(look) and closeups.harness or closeups.open end
     if view == "head" and Masks.coversHat(look) or view == "portrait" and Masks.coversEyes(look) then
         return closeups.beard
     end

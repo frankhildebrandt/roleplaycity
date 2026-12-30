@@ -87,13 +87,15 @@ function Layout.new(page, section, picker, draft, mode, zone)
     end
     if mode == "tailor" then layout.roles = rect(x, tabsY, size, tabHeight) end
     local tailor = mode == "tailor" and page == 5
-    local entries = tailor and ZoneRows.of(draft, section, zone) or Catalog.rows(page, section)
+    local entries = tailor and ZoneRows.of(draft, section, zone)
+        or page == 5 and draft and Slots.visible(draft, section or 1)
+        or Catalog.rows(page, section)
     local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
     local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
     if tailor then
         start = Garment.zones(layout, ZoneRows.zones(draft, section), ZoneRows.places(draft, section), zone, start)
      end
-    local count = page == 5 and draft and not tailor and Slots.rows(draft, section or 1) or #entries
+    local count = #entries
     local floor = layout.note and layout.note - (compact and 9 or 14) or footer
     local space = math.min(page == 5 and 104 or 145, (floor - start - 5) / count)
     local rowH = math.min(tabHeight, space * 0.48)

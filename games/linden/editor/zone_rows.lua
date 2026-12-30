@@ -27,8 +27,11 @@ end
 
 local function cloth(slot, zone)
     return entry(Fields.id(slot, zone, "cloth"), function(id)
-        return {id, "Material", "stepper", Cloths.names, title = names[zone] .. " · Material", view = Motifs.places[zone] and zone,
-                allows = function(value) return Cloths.suits(zone, value) end}
+        local labels = zone == "main" and Kinds.byField[slot].fabric and Fields.main or Cloths.names
+        return {id, "Material", "stepper", labels, title = names[zone] .. " · Material", view = Motifs.places[zone] and zone,
+                allows = function(value)
+                    return labels[value] ~= nil and (value > #Cloths.names or Cloths.suits(zone, value))
+                end}
     end)
 end
 
@@ -100,8 +103,12 @@ end
 
 function Rows.of(look, section, zone)
     local rows, slot, cut = Style[section], sewn(look, section)
-    local list = plain(rows, Slots.rows(look, section))
+    local list = Slots.visible(look, section)
     if not slot then return list end
+    -- Physical fabrics share one selector with the original main finish.
+    for i = #list, 2, -1 do
+        if list[i][1] == slot .. "Cloth" then table.remove(list, i) end
+    end
     if Motifs.places[zone] and Zones.has(slot, cut, zone) then return applique(rows, look, slot, cut, zone) end
     if zone ~= "main" and Zones.has(slot, cut, zone) then
         list = plain(rows, 1)

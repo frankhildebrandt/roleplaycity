@@ -38,6 +38,7 @@ local Kinds = {
     {"wristL", twins = {"wristR"}},
     {"earL", twins = {"earR"}},
     {"ringL1", twins = {"ringL2", "ringL3", "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"}},
+    {"harness", "harnessColor", "harnessMetal", "harnessFinish"},
 }
 
 -- Most places are bare at 1. The first classic clothes put their bare choice last.

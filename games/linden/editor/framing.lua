@@ -22,6 +22,7 @@ local views = {
     arms = {y = 1.14, height = 1.24, width = 0.94, yaw = 0.35},
     mascot = {down = 0.03, height = 1.20, width = 0.92, yaw = 0.35},
     belt = {y = 1.01, height = 0.92, width = 0.90},
+    harness = {down = 0.40, height = 0.98, width = 0.78, yaw = 0.35},
     legs = {y = 0.54, height = 1.42, width = 0.72, lift = 0.5},
     hosiery = {y = 0.51, height = 1.47, width = 0.66, lift = 0.5},
     suit = {y = 1.02, height = 1.53, width = 0.86},
@@ -153,6 +154,7 @@ local details = {
     briefsBack = {down = 0.74, height = 0.43, width = 0.51},
     mask = {down = 0.083, height = 0.28, width = 0.26, depth = 0.125},
     belt = {y = 0.97, height = 0.32, width = 0.55},
+    harness = {down = 0.38, height = 0.66, width = 0.58},
     head = {down = -0.080, height = 0.46, width = 0.41},
     mascot = {down = -0.055, height = 0.88, width = 0.61},
 }

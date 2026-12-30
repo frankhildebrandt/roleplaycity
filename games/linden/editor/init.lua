@@ -105,13 +105,14 @@ function Editor:select(index, section)
     self.page = index
     section = section or self.sectionByPage[index]
     if section or index < 5 then return self:focus(section or 1) end
-    self:visit(Slots.of(8))
+    self:visit(self.mode == "shop" and self.rack and self.rack.slot or Slots.of(8))
     self.preview.zoom = 0
 end
 
 -- The rows of the open section. The tailor shows them through the selected zone.
 function Editor:rows()
     if self.mode == "tailor" and self.page == 5 then return ZoneRows.of(self.draft, self.section, self.zone) end
+    if self.page == 5 and self.draft then return Slots.visible(self.draft, self.section) end
     return Catalog.rows(self.page, self.section)
 end
 

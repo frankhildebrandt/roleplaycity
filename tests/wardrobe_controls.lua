@@ -202,6 +202,10 @@ local function take(field, id)
             if value == id then
                 if #picker.groups > 1 then click(filter(l, i)) end
                 l = layout()
+                for _ = picker.first, index + 1, -picker.capacity do
+                    click(l.previous)
+                    l = layout()
+                end
                 for _ = picker.first + picker.capacity, index, picker.capacity do
                     click(l.next)
                     l = layout()
@@ -224,6 +228,21 @@ local function details()
     take("top.trim.color", 9)
     take("top.trim.cloth", 18)
     assert(editor.draft.top == 22 and editor.draft.topColor == 40 and editor.draft.topPrint == 65)
+    take("top.main.cloth", #require("games.linden.character.cloths").names + 14)
+    assert(editor.draft.topCloth == 15 and editor.draft.topPrint == 65)
+    take("top.main.cloth", 15)
+    assert(editor.draft.topCloth == 1 and editor.draft.topPrint == 65)
+    take("harness", 2)
+    assert(editor.draft.harnessColor == 23 and editor.draft.harnessMetal == 19)
+    take("harnessFinish", 3)
+    take("harnessColor", 7)
+    take("harnessMetal", 25)
+    focus("harness")
+    press(key.right)
+    assert(editor.draft.harness == 3 and editor.draft.harnessFinish == 1)
+    assert(editor.draft.harnessColor == 6 and editor.draft.harnessMetal == 62)
+    press(key.left)
+    assert(editor.draft.harness == 2 and editor.draft.harnessColor == 23 and editor.draft.harnessMetal == 19)
     -- These details only exist on one cut. The neighbouring cut hides their row again.
     for _, pair in ipairs({{"shoePair", "shoeCut", "shoePattern"}, {"trouserCut", "bottom", "boxerPattern"}, {"dress", "dress", "dressGraphic"}}) do
         local field, slot, detail = unpack(pair)

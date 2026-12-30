@@ -7,6 +7,7 @@ return {
     fundstueck = "Fundstück",
     havn = "Atelier Havn",
     corvane = "Corvane",
+    thornbuckle = "Thornbuckle",
 
     cutler = "Cutler & Pike",
     mercer = "Mercer Marine",

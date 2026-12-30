@@ -1,6 +1,7 @@
 local Cloths = require("games.linden.character.cloths")
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
+local Fields = require("games.linden.editor.zone_fields")
 local Finishes = require("games.linden.editor.finishes")
 local Garments = require("games.linden.editor.garment_groups")
 local History = require("games.linden.editor.history")
@@ -109,7 +110,7 @@ function Picker.new(draft, entry, view)
         source = Look.encode(draft), groups = choices(entry), tiles = {}, wheel = 0,
         entry = entry, arrangements = arrangements(field), arrangement = "cuts",
         catalogue = {id = field, fabric = entry.fabric, field = field, title = title, labels = entry[5] or options, view = entry.view or view},
-        print = options == Fabrics.prints, motif = options == Fabrics.motifs, material = options == Cloths.names,
+        print = options == Fabrics.prints, motif = options == Fabrics.motifs, material = options == Cloths.names or options == Fields.main,
         palette = entry[3] == "swatches" and options, empty = Kinds.empty(field),
     }, Picker)
     self.history = History.new(self.chosen, select)
