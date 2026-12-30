@@ -114,6 +114,7 @@ function Hud:present(view, time)
     if self.preview then return self.preview:draw() end
     if self.counter then return self.counter:draw() end
     self:sync(view)
+    require("games.linden.klint.airport.marks").draw(view)
     if self.device then return display(self, view, time) end
     local admin = view.inbox and view.inbox.admin
     if admin and view.packages and view.packages.labor then
@@ -145,11 +146,11 @@ function Hud:present(view, time)
     end
     require("games.linden.klint.rental.prompt")(view,self.fonts)
     require("games.linden.vehicles.prompt")(view, self.fonts)
-    if view.active and view.automatic then
+    if view.active and (view.automatic or view.radio) then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30
         overlay.circle(x, h - 30, 16, 0xdf11232a)
-        Icons.draw("audio", x, h - 30, 19, 0x91e2c6)
+        Icons.draw(view.radio and "speaker" or "audio", x, h - 30, 19, view.radio and 0xf2b45c or 0x91e2c6)
     end
 end
 

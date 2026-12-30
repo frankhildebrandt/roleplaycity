@@ -53,6 +53,8 @@ Stages stages(Program program) {
         return {"caster.vs", "depth.fs", MeshBuffer::input(false)};
     case Program::cover:
         return {"caster.vs", "cover.fs", MeshBuffer::input(false)};
+    case Program::solidSkinDepth:
+        return {"person.vs", "depth.fs", MeshBuffer::input(true)};
     case Program::person:
     case Program::personDepth:
         return {"person.vs", "person.fs", MeshBuffer::input(true)};

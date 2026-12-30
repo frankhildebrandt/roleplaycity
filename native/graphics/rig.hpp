@@ -10,6 +10,7 @@
 #endif
 
 #include <array>
+#include "outfit_lod.hpp"
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -69,7 +70,7 @@ class SkinMesh {
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
              const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
-             const Appliques& appliques = {}, bool keepShape = false);
+             const Appliques& appliques = {}, bool keepShape = false, BodyLod* lod = nullptr, bool simplify = false);
     SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
@@ -88,10 +89,16 @@ class SkinMesh {
     ~SkinMesh();
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU
-    const gpu::MeshBuffer& mesh() const { return buffer; }
+    const gpu::MeshBuffer& mesh(bool distant = false) const;
+    int distantTriangles() const;
+    int triangles() const { return originalTriangles; }
+    bool lodReady() const { return !topology.valid() || topology.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }
 
   private:
     gpu::MeshBuffer buffer;
+    int originalTriangles{};
+    BodyLod topology;
+    mutable std::unique_ptr<gpu::MeshBuffer> reduced;
 #else
     const Mesh& mesh() const { return gpu; }
 
@@ -148,6 +155,10 @@ class Pose {
     std::tuple<float, float, float> pivot(const std::string& joint) const;
     Vector3 pivot(std::size_t joint) const { return joints.at(joint).pivot; }
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
+    // Move points of the bind pose with their four weighted joints, like the vertex shader.
+    std::vector<Vector3> carry(const std::vector<float>& positions, const std::vector<float>& bones,
+                               const std::vector<float>& weights);
+    std::vector<int> parents() const;
     const auto& transforms() {
         update();
         return matrices;

@@ -2,6 +2,7 @@ local Text = require("games.linden.social.text")
 local Closet = require("games.linden.closet")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
+local Marks = require("games.linden.klint.airport.marks")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -85,6 +86,8 @@ local function call(self, data)
         self.line, self.call.state, self.call.at = key, state, clock.now()
         self.speaker = contact.slot
         self.alert = nil
+    elseif (state == "speaker" or state == "ear") and self.line == key then
+        self.call.speaker = state == "speaker"
     end
 end
 
@@ -109,9 +112,10 @@ function Inbox:receive(data, environment)
         return
     end
     if data:sub(1, 8) == "arrival " then
-        self.arrival = {text=data:sub(9), untilTime=clock.now()+5}
+        self.arrival = {text=data:sub(9), untilTime=clock.now()+6}
         return
     end
+    if data:sub(1, 6) == "marks " then return Marks.receive(self, data:sub(7)) end
     if data:sub(1, 6) == "admin " then return require("games.linden.admin.inbox")(self, data:sub(7)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if data:sub(1, 7) == "closet " then return Closet.receive(self, data:sub(8)) end
@@ -127,7 +131,7 @@ function Inbox:receive(data, environment)
         end
     elseif action == "duty" then
         local rank = require("games.linden.duty.ranks")[tonumber(detail)]
-        if rank then self:notify("Dienst angetreten", rank)
+        if rank then self:notify("Dienst angetreten", rank .. " · Y halten zum Funken")
         elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")
         else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
     elseif action == "number" then

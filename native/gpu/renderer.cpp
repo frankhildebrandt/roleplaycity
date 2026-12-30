@@ -421,10 +421,13 @@ class Renderer {
                               owner.value_or(false));
     }
 
+    bool shadowPass() { return scene().recorder.shadowPass(); }
+
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 detail, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& zones = {}) {
-        scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
-                              detail, translucent, texture.patternMap(), fabric, zones);
+              Vector4 detail, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& zones = {},
+              bool distant = false, float lodFade = 0, float backing = 0, bool solidShadow = false) {
+        scene().recorder.part(mesh.mesh(distant), transform, texture.texture(), kind, ColorNormalize(color(tint)),
+                              detail, translucent, texture.patternMap(), fabric, zones, lodFade, backing, solidShadow);
     }
 
     bool visible(double x, double y, double z, float radius) const {

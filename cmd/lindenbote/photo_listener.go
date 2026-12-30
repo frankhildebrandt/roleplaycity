@@ -7,41 +7,64 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
-// Only the game service may open the systemd socket. A single worker bounds
-// decoding memory, and an approval lives for this connection only.
-func (b *bot) listenPictures() (func() error, error) {
-	if os.Getenv("LISTEN_FDS") == "" {
-		return func() error { return nil }, nil
+// systemd hands over the pictures socket of the game service and the roles socket of the gateway.
+// Each has a single worker. It bounds decoding memory, and an approval lives for one connection only.
+func (b *bot) listen() (func(), error) {
+	workers := map[string]func(net.Conn){
+		"pictures": func(conn net.Conn) { servePicture(conn, b.sendPhoto) },
+		"roles":    func(conn net.Conn) { serveWhitelist(conn, b.grantWhitelist) },
 	}
-	if os.Getenv("LISTEN_PID") != strconv.Itoa(os.Getpid()) || os.Getenv("LISTEN_FDS") != "1" || os.Getenv("LISTEN_FDNAMES") != "pictures" {
-		return nil, errors.New("unerwarteter Bilderanschluss")
-	}
-	socket := os.NewFile(3, "pictures")
-	if socket == nil {
-		return nil, errors.New("Bilderanschluss fehlt")
-	}
-	defer socket.Close()
-	listener, err := net.FileListener(socket)
-	if err != nil {
-		return nil, err
-	}
-	if listener.Addr().Network() != "unix" {
-		listener.Close()
-		return nil, errors.New("Bilderanschluss ist kein lokaler Socket")
-	}
-	go func() {
-		for {
-			conn, err := listener.Accept()
-			if err != nil {
-				return
-			}
-			servePicture(conn, b.sendPhoto)
+	var open []net.Listener
+	closeAll := func() {
+		for _, listener := range open {
+			listener.Close()
 		}
-	}()
-	return listener.Close, nil
+	}
+	if os.Getenv("LISTEN_FDS") == "" {
+		return closeAll, nil
+	}
+	names := strings.Split(os.Getenv("LISTEN_FDNAMES"), ":")
+	if os.Getenv("LISTEN_PID") != strconv.Itoa(os.Getpid()) || os.Getenv("LISTEN_FDS") != strconv.Itoa(len(names)) {
+		return nil, errors.New("unerwartete Anschlüsse")
+	}
+	for i, name := range names {
+		worker := workers[name]
+		delete(workers, name)
+		if worker == nil {
+			closeAll()
+			return nil, errors.New("unerwarteter Anschluss")
+		}
+		socket := os.NewFile(uintptr(3+i), name)
+		if socket == nil {
+			closeAll()
+			return nil, errors.New("Anschluss fehlt")
+		}
+		listener, err := net.FileListener(socket)
+		socket.Close()
+		if err != nil {
+			closeAll()
+			return nil, err
+		}
+		open = append(open, listener)
+		if listener.Addr().Network() != "unix" {
+			closeAll()
+			return nil, errors.New("Anschluss ist kein lokaler Socket")
+		}
+		go func() {
+			for {
+				conn, err := listener.Accept()
+				if err != nil {
+					return
+				}
+				worker(conn)
+			}
+		}()
+	}
+	return closeAll, nil
 }
 
 // One length-prefixed JPEG in, one fixed status out. A zero length is a

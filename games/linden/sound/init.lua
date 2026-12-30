@@ -19,7 +19,7 @@ function Sound:reset()
     self.bank:clear()
     self.people, self.fighters, self.cars, self.doors = {}, {}, {}, {}
     self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
-    self.inventory, self.receipt, self.credit, self.alert = nil, nil, nil, nil
+    self.inventory, self.receipt, self.credit, self.alert, self.scanner = nil, nil, nil, nil, nil
 end
 
 function Sound:close()

@@ -43,14 +43,20 @@ local function release(sim, player)
     end
 end
 
--- Replicate only the existing prone pose. The countdown and its cause belong to the owner.
-function Recovery.asleep(exchange, player)
-    local state, sim = player.state, exchange.sim
+-- Leave every call, vehicle, seat and load behind and drop to the ground.
+function Recovery.collapse(exchange, player)
+    local state = player.state
     exchange:interrupt(player)
-    release(sim, player)
+    release(exchange.sim, player)
     state.activity, state.remaining, state.emote, state.wave = nil, nil, nil, 0
     state.device, player.device, player.move, player.speed = nil, nil, nil, 0
     state.lift, player.vertical, player.down, state.impact, state.ragdoll = nil, nil, nil, nil, true
+end
+
+-- Replicate only the existing prone pose. The countdown and its cause belong to the owner.
+function Recovery.asleep(exchange, player)
+    local sim = exchange.sim
+    Recovery.collapse(exchange, player)
     player.economy.revision = Record.next(player.economy)
     if sim.profiles then sim.profiles:save(player) end
     exchange.send(player.id, "econ sleep " .. player.economy.rest)

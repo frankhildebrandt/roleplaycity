@@ -24,7 +24,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Launcher erforderlich.", http.StatusBadRequest)
 		return
 	}
-	if _, busy := s.active.LoadOrStore(user.name, true); busy {
+	if _, busy := s.active.LoadOrStore(user.name, user); busy {
 		deny(w, ErrConnected)
 		return
 	}
@@ -57,28 +57,42 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	go func() {
 		defer close(done)
 		defer cancel()
-		tick := time.NewTicker(s.recheck)
+		tick := time.NewTicker(s.poll)
 		defer tick.Stop()
 		for {
 			select {
 			case <-ctx.Done():
 				return
+			case <-user.wake:
 			case <-tick.C:
-				if s.verify(ctx, user, true) != nil {
+			}
+			if s.discord.throttled() && user.fresh(s.recheck) {
+				continue
+			}
+			if err := s.verify(ctx, user, true); err != nil {
+				if err == errUnavailable && user.fresh(s.recheck) {
+					continue
+				}
+				return
+			}
+			if current := user.admission(); current != record {
+				if admit(file, current) != nil {
 					return
 				}
-				if current := user.admission(); current != record {
-					if admit(file, current) != nil {
-						return
-					}
-					record = current
-				}
+				record = current
 			}
 		}
 	}()
 	relay(ctx, ws, udp)
 	cancel()
 	<-done
+}
+
+// A short Discord outage keeps the last confirmed roles. An outage beyond the limit ends the session.
+func (a *account) fresh(limit time.Duration) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return time.Since(a.checked) < limit
 }
 
 // Only the game service sees these flags. The reset grant keeps its original position.

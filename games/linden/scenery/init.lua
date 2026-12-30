@@ -18,6 +18,7 @@ local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Fixtures = require("games.linden.placements.lamps")
 local Beacon = require("games.linden.scenery.beacon")
+local Scanner = require("games.linden.klint.airport.scanner")
 local WaterView = require("games.linden.diving.view")
 local Dives = require("games.linden.scenery.dives")
 local Corners = require("games.linden.scenery.corners")
@@ -52,10 +53,12 @@ function Scenery.beacon(renderer, player, climate)
     if player.state and (player.state.depth or 0) > 0 then return WaterView.lamp(renderer, player, climate) end
     Fixtures.flicker(renderer, climate.seconds)
     Beacon.light(renderer, player, climate)
+    Scanner.light(renderer)
 end
 
 function Scenery.update(world, time)
     if world.objects then Motion.display(world, time) end
+    Scanner.update(world)
 end
 
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
@@ -164,7 +167,7 @@ end
 
 function Scenery.labels(fonts, cell, open, world)
     Port.label(fonts, cell)
-    if cell.klint then return Klint.label(fonts, cell) end
+    if cell.klint then return Klint.label(fonts, cell, open) end
     if cell.terminal then Terminal.label(fonts, cell.terminal) end
     if cell.station then Stations.label(fonts, cell.station) end
     if not cell.quay then

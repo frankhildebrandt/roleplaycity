@@ -43,9 +43,10 @@ return function(site)
     F.sign(site,"SECURITY",lane,3.72,18.43,0,3.66)
     F.sign(site,"CITY EXIT",84,3.54,2.34,0,6.7)
     F.sign(site,"ARRIVALS",84,3.68,44,180,6.31)
-    site.part(scanner,lane,19.65,0)
+    local z = require("games.linden.klint.airport.clearance").detector-13056
+    site.part(scanner,lane,z,0)
     for s = -1,1,2 do
-        site.solid(lane+s*1.14,19.65,0.35,1.01,2.68)
+        site.solid(lane+s*1.14,z,0.35,1.01,2.68)
     end
     site.part(conveyor,lane+2.85,20.29,0)
     site.solid(lane+2.85,20.29,1.94,5.28,2.23)

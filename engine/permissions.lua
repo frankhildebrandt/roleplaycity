@@ -5,6 +5,9 @@ local grants = {
     adminMenu = {"leadership"},
     postPhoto = {"leadership"},
     airportDoors = {"team"},
+    leaveAirport = {"whitelist"},
+    whitelistMarks = {"team", "support", "moderation", "development", "leadership"},
+    grantWhitelist = {"team", "support", "moderation", "development", "leadership"},
 }
 
 function Permissions.allows(player, permission)

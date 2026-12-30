@@ -14,7 +14,7 @@ local function actor(i, top, bottom)
     end
     return {
         id = i + 1, x = (i % 10 - 4.5) * 1.1, z = (math.floor(i / 10) - 3.5) * 1.1,
-        distance = 0, avatar = Avatar.new(), state = {walk = 1, wave = 0, look = Look.encode(look)},
+        distance = 0, avatar = Avatar.new(i + 1), state = {walk = 1, wave = 0, look = Look.encode(look)},
     }
 end
 
@@ -29,18 +29,25 @@ local function advance(players, frame)
 end
 
 return function(renderer, top, bottom)
+    local metres = tonumber(arg[6]) or 15
     local players, poses, cpu, total = {}, {}, {}, {}
     for i = 0, 79 do players[i + 1] = actor(i, top, bottom) end
     local w, h = window.size()
     assert(window.syncGPU(), "The skirt benchmark requires GPU synchronization")
-    for frame = 1, 120 do
+    if arg[6] == "compare" then
+        return require("tests.lod_crowd")(renderer, players, advance)
+    end
+    local sweep = arg[6] == "fade" and {24, 27.5, 29, 30, 31, 32.5, 35}
+    local samples = {}
+    for frame = 1, sweep and 30 + #sweep * 40 or 120 do
+        if sweep then metres = sweep[(frame - 31) % #sweep + 1] end
         local start = clock.now()
         advance(players, frame)
         local animated = clock.now()
         window.begin()
         overlay.clear(0x243b42)
         renderer:studio(23, 0.85, 26, w / 2, h / 2, false, -0.5)
-        for _, p in ipairs(players) do p.avatar:draw(renderer, p, frame / 60, 15) end
+        for _, p in ipairs(players) do p.avatar:draw(renderer, p, frame / 60, metres) end
         renderer:finish()
         window.finish()
         local submit = clock.now()
@@ -49,7 +56,20 @@ return function(renderer, top, bottom)
             poses[#poses + 1] = 1000 * (animated - start)
             cpu[#cpu + 1] = 1000 * (submit - start)
             total[#total + 1] = 1000 * (clock.now() - start)
+            if sweep then
+                local bucket = samples[metres] or {}
+                bucket[#bucket + 1] = total[#total]
+                samples[metres] = bucket
+            end
         end
+    end
+    if sweep then
+        for _, distance in ipairs(sweep) do
+            local bucket = samples[distance]
+            table.sort(bucket)
+            print(("metres=%g median_ms=%.3f p95_ms=%.3f"):format(distance, (bucket[20]+bucket[21])/2, bucket[38]))
+        end
+        return
     end
     table.sort(poses)
     table.sort(cpu)

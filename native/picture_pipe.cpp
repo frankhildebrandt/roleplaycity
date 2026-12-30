@@ -19,16 +19,20 @@
 namespace {
 // The game only sees a private local socket. Neither Discord credentials nor
 // channel names are part of the game protocol. No I/O may stall the simulation.
-class PicturePipe {
+class LocalPipe {
+    const char* path;
+    size_t limit;
     int fd{-1};
     std::string outgoing, reply;
     size_t position{};
 
   public:
-    PicturePipe() = default;
-    PicturePipe(const PicturePipe&) = delete;
-    PicturePipe& operator=(const PicturePipe&) = delete;
-    ~PicturePipe() { reset(); }
+    LocalPipe(const char* variable, const char* standard, size_t limit) : path(std::getenv(variable)), limit(limit) {
+        if (!path) path = standard;
+    }
+    LocalPipe(const LocalPipe&) = delete;
+    LocalPipe& operator=(const LocalPipe&) = delete;
+    ~LocalPipe() { reset(); }
 
     void reset() {
         if (fd >= 0) close(std::exchange(fd, -1));
@@ -37,10 +41,8 @@ class PicturePipe {
         position = 0;
     }
 
-    bool begin(std::string jpeg) {
-        if (fd >= 0 || jpeg.empty() || jpeg.size() > 1536 * 1024) return false;
-        const char* path = std::getenv("RPC_PICTURE_SOCKET");
-        if (!path) path = "/run/roleplaycity-pictures.sock";
+    bool begin(std::string request) {
+        if (fd >= 0 || request.empty() || request.size() > limit) return false;
         sockaddr_un address{};
         address.sun_family = AF_UNIX;
         if (*path != '/' || std::strlen(path) >= sizeof(address.sun_path)) return false;
@@ -52,9 +54,9 @@ class PicturePipe {
             reset();
             return false;
         }
-        const auto size = htonl(static_cast<uint32_t>(jpeg.size()));
+        const auto size = htonl(static_cast<uint32_t>(request.size()));
         outgoing.assign(reinterpret_cast<const char*>(&size), sizeof(size));
-        outgoing += jpeg;
+        outgoing += request;
         return true;
     }
 
@@ -83,9 +85,15 @@ class PicturePipe {
 
 void rpc::bindPicturePipe(sol::state& lua) {
     sol::table net = lua["net"];
-    net.new_usertype<PicturePipe>("PicturePipe", sol::no_constructor, "begin", &PicturePipe::begin,
-                                 "poll", &PicturePipe::poll, "reset", &PicturePipe::reset);
-    net.set_function("pictures", [] { return std::make_unique<PicturePipe>(); });
+    net.new_usertype<LocalPipe>("LocalPipe", sol::no_constructor, "begin", &LocalPipe::begin,
+                               "poll", &LocalPipe::poll, "reset", &LocalPipe::reset);
+    net.set_function("pictures", [] {
+        return std::make_unique<LocalPipe>("RPC_PICTURE_SOCKET", "/run/roleplaycity-pictures.sock", 1536 * 1024);
+    });
+    // The gateway resolves both names, checks the officer's role again and asks the bot.
+    net.set_function("grants", [] {
+        return std::make_unique<LocalPipe>("RPC_GRANT_SOCKET", "/run/roleplaycity-sessions/grant.sock", 64);
+    });
 }
 #else
 void rpc::bindPicturePipe(sol::state&) {}

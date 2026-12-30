@@ -234,10 +234,10 @@ function City.horizon(g, patch)
     end
 end
 
-function City.label(fonts, cell)
+function City.label(fonts, cell, open)
     Projects.label(fonts,cell)
     Street.label(fonts,cell)
-    KCPD.label(fonts,cell)
+    KCPD.label(fonts,cell,open)
     Transit.label(fonts,cell)
     Terminal.label(fonts,cell)
     Guide.label(fonts,cell)

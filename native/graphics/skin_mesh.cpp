@@ -1,4 +1,5 @@
 #include "rig.hpp"
+#include "body_lod.hpp"
 
 #include "arm_room.hpp"
 #include "cinch.hpp"
@@ -91,6 +92,14 @@ void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const
     }
 }
 
+// Mark the points that shaders/person.vs moves on top of the joints: free skirt panels and hanging edges.
+std::vector<unsigned char> loosePoints(const std::vector<float>& uv, const std::vector<float>& drape) {
+    std::vector<unsigned char> loose(uv.size() / 2);
+    for (size_t i = 0; i < loose.size(); ++i)
+        loose[i] = uv[2 * i] < -0.75f || (!drape.empty() && drape[3 * i + 1] > 0);
+    return loose;
+}
+
 // The share of both arms in one vertex sets a sleeve apart from the trunk.
 float armShare(const std::vector<float>& joints, const std::vector<float>& weights, size_t vertex, std::uint64_t arms) {
     float share = 0;
@@ -114,7 +123,7 @@ void gather(std::vector<float>& positions, std::vector<float>& normals, const st
 
 rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
                         const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
-                        const Appliques& appliques, bool keepShape) {
+                        const Appliques& appliques, bool keepShape, BodyLod* lod, bool simplify) {
     const auto& part = mesh.primitives[0];
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -159,6 +168,12 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
+#ifdef RPC_GPU
+    if (lod && appliques.empty()) {
+        if (!lod->valid()) *lod = std::async(std::launch::async, bodyLod, positions, normals, indices, std::span<const unsigned>{}).share();
+        topology = *lod;
+    }
+#endif
     clearAppliques(positions, indices, appliques);
     const auto sewn = appliques.empty() ? std::vector<float>{} : positions;
     std::pair<std::vector<float>, std::vector<float>> neutral;
@@ -265,7 +280,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], light.empty() ? 1 : light[i / 3]}));
 
     if (keepShape)
-        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices});
+        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices,
+                                   loosePoints(uv, looseWidth ? mask : std::vector<float>{})});
 
 #ifdef RPC_GPU
     Mesh gpu{};
@@ -279,6 +295,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     gpu.colors = colors.empty() ? nullptr : &colors.front().r;
     gpu.boneWeights = weights.data();
     upload(gpu, joints, indices, deltas);
+#ifdef RPC_GPU
+    originalTriangles = gpu.triangleCount;
+    if (simplify && !lod && pickPart < 0 && appliques.empty() && originalTriangles >= 256) {
+        topology = outfitLod(std::move(positions), std::move(normals), std::move(indices),
+                             std::move(secondary), std::move(mask), std::move(joints), std::move(weights));
+    }
+#endif
     if (pickPart >= 0) {
         pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
                                    std::move(joints), std::move(weights), std::move(indices)});
@@ -335,6 +358,17 @@ void rpc::SkinMesh::upload(Mesh& data, std::vector<float>& joints, std::vector<u
 }
 
 #ifdef RPC_GPU
+int rpc::SkinMesh::distantTriangles() const {
+    if (!topology.valid() || !lodReady()) return 0;
+    return static_cast<int>(topology.get().size() / 3);
+}
+
+const rpc::gpu::MeshBuffer& rpc::SkinMesh::mesh(bool distant) const {
+    if (!distant) return buffer;
+    if (!reduced && distantTriangles()) reduced = std::make_unique<gpu::MeshBuffer>(buffer, topology.get());
+    return reduced ? *reduced : buffer;
+}
+
 rpc::SkinMesh::~SkinMesh() = default;
 #else
 rpc::SkinMesh::~SkinMesh() {
