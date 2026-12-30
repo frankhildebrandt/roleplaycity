@@ -6,7 +6,7 @@ local black,copper,tin = 0x1b1a20,0xc9764a,0xcfd6dd
 local shade,gloss,satin,drape = 0x111013,M.lacquer+0x0d0c10,M.lacquer+0x1e1b24,M.wear+0x131216
 local neon = 0xff3d68
 local Leather = {
-    shop=true, curtained=true, dim=0.5, trim=black, floor=gloss,
+    shop=true, curtained=true, dim=0.25, trim=black, floor=gloss,
     skin=M.exterior(M.plaster)+0x474649, stone=M.exterior(M.plaster)+0x2c2b2f,
 }
 local front,back = -9.6,-12.6
