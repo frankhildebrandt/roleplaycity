@@ -56,4 +56,4 @@ Für einen Schlag mit einer Brechstange, einen Messerstoß in Ganzkörperansicht
 
 ## Prüfung
 
-`roleplaycity-server test combat` prüft Übertragung, Besitz, Reichweite, Sichtlinie, Schaden und Heilung. `roleplaycity test combat` ergänzt Steuerung, Kamera und Körperhaltung. `roleplaycity check3d waffen` legt Bilder aller Haltungen in `build/waffen` ab, mit `knife`, `bat`, `crowbar` oder `pistol` nur die einer Waffe. `roleplaycity check3d klint build/klint vanefront,vaneroom,vanetill,vanerack,vaneroof` zeigt den Laden und die Dachreklame.
+`roleplaycity-server test combat` prüft Übertragung, Besitz, Reichweite, Sichtlinie, Schaden und Heilung. Dazu gehört ein Schusswechsel zwischen zwei Clients über eine lokale Netzwerkverbindung. `roleplaycity test combat` ergänzt Steuerung, Kamera und Körperhaltung. `roleplaycity check3d waffen` legt Bilder aller Haltungen in `build/waffen` ab, mit `knife`, `bat`, `crowbar` oder `pistol` nur die einer Waffe. `roleplaycity check3d klint build/klint vanefront,vaneroom,vanetill,vanerack,vaneroof` zeigt den Laden und die Dachreklame.
