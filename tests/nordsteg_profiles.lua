@@ -48,7 +48,8 @@ end
 -- Exercise the reserved range without adding future labels to the public catalogue.
 Look.limits.coat, Look.limits.hair = 192, 138
 local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32, top = 97, bottom = 96,
-             headwear = 49, eyewear = 51, shoeCut = 256, neck = 16}
+             headwear = 49, eyewear = 51, shoeCut = 256, neck = 16, bustGap = 3}
+for _, key in ipairs(require("games.linden.character.collection").fits) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").trims) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.materials").fields) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").layers) do releasedSizes[key] = 1 end

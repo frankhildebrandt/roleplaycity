@@ -42,13 +42,19 @@ end
 assert(not Look.valid(rest .. symbols[1]))
 
 -- Fine controls survive restarts and use their own encoding only between or beyond the old stops.
+local spaciousTorso = {}
+for _, key in ipairs(Torso.spacious) do spaciousTorso[key] = true end
 for key, scale in pairs(Torso.scale) do
     local draft = Look.neutral()
     for step = 0, (Look.limits[key] - 1) * scale do
         draft[key] = 1 + step / scale
         local code = Look.encode(draft)
-        local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)
-        assert((code:sub(30, 30) == symbols[61]) == fine, key)
+        if spaciousTorso[key] then
+            assert((code:sub(30, 30) == symbols[54]) == (draft[key] ~= plain[key]), key)
+        else
+            local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)
+            assert((code:sub(30, 30) == symbols[61]) == fine, key)
+        end
         assert(Look.valid(code) and Look.decode(code)[key] == draft[key], key)
         assert(Look.encode(Look.decode(code)) == code)
     end

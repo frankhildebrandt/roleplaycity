@@ -45,7 +45,7 @@ local Kinds = {
 local empty = {outfit = 8, trousers = 8, lower = 5, shoes = 4, socks = 4, mascotHead = 2}
 
 -- How a piece is worn stays free: open or closed, one arm or both, bare fingers or covered ones.
-Kinds.worn = {coatClosure = true, armSide = true, armEnd = true}
+Kinds.worn = {coatClosure = true, armSide = true, armEnd = true, braLift = true, braGather = true, corsetFit = true}
 Kinds.byField, Kinds.bySymbol = {}, {}
 
 for i, kind in ipairs(Kinds) do

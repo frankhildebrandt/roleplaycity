@@ -130,7 +130,7 @@ function Underwear.body(look)
     return (look.swimTop or 1) == 1 and Corvane.body(look.bra)
 end
 
--- Slot 17 leaves the chest bare. The first body shows its own skin there, which has a plain fill without any detail.
+-- The first body uses its own skin for the fitted silhouette outside the tattoo studio.
 -- The second body and the tattoo studio keep the stylised torso, whose mask covers the whole upper body.
 function Underwear.natural(look)
     return look.body == 1 and not look.studio
@@ -144,6 +144,8 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local under = separate and (bathing or (look.bra or 1) > 1 and look.bra ~= 17)
     if not top and not bottom and not under then return end
     local bare = top and not bathing and look.bra == 17
+    -- Tattoo journals use the original face numbers of torso17 on both rigs.
+    local fitted = bare and not look.studio and not targets.picking
     local mannequin = bare and not Underwear.natural(look)
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
@@ -197,7 +199,24 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             if top then targets.opening = Underwear.openings[look.bra] end
             if not bare then wear("bra", fit, family, "bra") end
             if top then
-                exposed("torso" .. look.bra, fit, mask, family)
+                if fitted and look.body == 2 then
+                    local savedBust, savedGather = targets.bust, targets.gather
+                    local bust, lift, gather = savedBust or 0, targets.neckline or 0, savedGather or 0
+                    local large = math.max(0, math.min(1, bust))
+                    targets.bustSmall = math.max(0, math.min(1, -bust))
+                    targets.bustLarge = large
+                    targets.bustFull = math.max(0, math.min(1, (bust - 1) * 1.5))
+                    targets.bustLift = large * math.max(0, math.min(1, lift))
+                    targets.bustClose = math.max(0, math.min(1, gather))
+                    targets.bustWide = math.max(0, math.min(1, -gather))
+                    targets.bust, targets.gather, targets.sculpted = 0, gather * 0.45, 1
+                    exposed("torsoBare", fit, mask, family)
+                    targets.bust, targets.gather, targets.sculpted = savedBust, savedGather, nil
+                    targets.bustSmall, targets.bustLarge, targets.bustFull = nil, nil, nil
+                    targets.bustLift, targets.bustClose, targets.bustWide = nil, nil, nil
+                else
+                    exposed(fitted and "torsoBare" or "torso" .. look.bra, fit, mask, family)
+                end
                 exposed("arms", shape, mask)
             end
         end

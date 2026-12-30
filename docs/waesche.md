@@ -111,19 +111,15 @@ Der hohe Bund der Taillenpanty kann Motive an der Taille verdecken.
 
 ### Stilisierte Studioform
 
-`bra = 17` wählt das geschlossene Schaufensterpuppenmodell `torso17`. Die
-Vorderseite folgt einer glatten, durchgehenden Wölbung. Ihre Tiefe verändert
-sich bei Gewicht und Fitness gleichmäßig. Der [Generator](../scripts/characters/underwear/mannequin.py)
-übernimmt die UV-Dreiecke für Tätowierungen und formt die Fläche aus der
-geglätteten Schneiderform. Das Mesh hat eine einfarbige, blickdichte
-Grundfläche ohne Fototextur. Der Unterkörper bleibt mit einem Slip, Shorts
-oder einer Hose bedeckt.
+`bra = 17` nutzt im Spiel das angepasste Modell `torsoBare`. Beim Platzieren
+von Tattoos und in der Studioansicht bleibt `torso17` aktiv. Seine festen
+Dreiecksnummern halten vorhandene Tätowierungen an derselben Stelle.
+Der [Generator](../scripts/characters/underwear/mannequin.py) erstellt
+beide Formen mit passenden Übergängen an Armen und Taille.
 
-Typ A trägt mit `bra = 17` seinen eigenen Hautton statt der Puppenfläche.
-Oberkörper, Arme und Taille benutzen dann `lowerSkin()` wie bei jedem anderen
-Oberteil. Der Brustbereich der Textur ist einfarbig gefüllt und zeigt keine
-Einzelheiten. Typ B und beide Figuren im Tätowierstudio (`studio = true`)
-behalten die stilisierte Form mit der Tattoo-Maske.
+Typ A trägt außerhalb des Studios seinen eigenen Hautton. Typ B und beide
+Figuren im Tätowierstudio behalten die stilisierte Fläche mit der Tattoo-Maske.
+Der Unterkörper bleibt mit einem Slip, Shorts oder einer Hose bedeckt.
 
 Bei Wäsche und Badetops beträgt der Abstand zur Haut an der Kante jetzt
 1,3 mm. Der Texturcompiler blendet im Bereich der Grundschicht die letzten

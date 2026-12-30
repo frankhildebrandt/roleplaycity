@@ -66,6 +66,7 @@ def bake(gender, height, output, collection=False):
         hems.garment(piece, model, f"briefs{index}")
     if not collection:
         mannequin.export(block)
+        mannequin.export_bare(block)
         waist.export(block)
     prefix = "underwear-shifts" if collection else "underwear"
     path = output / f"{prefix}-{gender}.glb"

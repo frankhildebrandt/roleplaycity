@@ -76,10 +76,10 @@ local details = {
     "vest", "vestColor", "vestPrint",
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
-for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
-for _, key in ipairs(BodyHair.fields) do details[#details + 1] = key end
-for _, key in ipairs(Collection.alterations) do details[#details + 1] = key end
-for _, key in ipairs(Collection.layers) do details[#details + 1] = key end
+for i = Collection.released + 1, #Collection.fields - #Collection.fits do details[#details + 1] = Collection.fields[i] end
+for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.layers, Collection.fits, Torso.spacious}) do
+    for _, key in ipairs(group) do details[#details + 1] = key end
+end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)

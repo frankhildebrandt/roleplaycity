@@ -21,7 +21,7 @@ collect("Reviere", require("games.linden.editor.roles.revier"))
 collect("Herren", require("games.linden.editor.roles.herren"))
 collect("Streetwear", require("games.linden.editor.roles.street"))
 
-local base = {lower = true, bra = true, briefs = true}
+local base = {lower = true, bra = true, briefs = true, braLift = true, braGather = true}
 
 -- Start from the wearer's own measurements, undergarments and jewellery, even when switching between full outfits.
 function Roles.fit(source, index)
@@ -29,7 +29,7 @@ function Roles.fit(source, index)
     local look = Look.neutral()
     for _, key in ipairs(Look.fields) do
         local kind = Kinds.byField[key]
-        if not Kinds.garment(key) or kind and (base[kind.key] or not Commission.sews(kind)) then
+        if not Kinds.garment(key) or base[key] or kind and (base[kind.key] or not Commission.sews(kind)) then
             look[key] = source[key]
         end
     end

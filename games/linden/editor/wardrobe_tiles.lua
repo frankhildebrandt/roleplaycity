@@ -6,6 +6,7 @@ local Layout = require("games.linden.editor.layout")
 local Motifs = require("games.linden.closet.motifs")
 local Pieces = require("games.linden.character.separates")
 local Preview = require("games.linden.editor.preview")
+local Torso = require("games.linden.character.torso")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Tiles = {}
 
@@ -26,6 +27,15 @@ local function fitting(picker, id)
         look.bottom = 14
     elseif cat.field == "stockingsWeave" then
         if look.stockings == 1 then look.stockings = 9 end
+    elseif cat.field == "braLift" or cat.field == "braGather" then
+        if look.bra == 1 or look.bra == 17 then look.bra = 5 end
+        look.body = 2
+        if (look.bust or 4) < 6 then look.bust = 6 end
+    elseif cat.field == "corsetFit" then
+        look.coat, look.jacket = 1, 1
+        if not Torso.corsetTop(look.top) then look.top = 101 end
+        look.body = 2
+        if (look.bust or 4) < 6 then look.bust = 6 end
     elseif cat.field == "trousers" or cat.field == "trouserCut" or cat.field == "skirt" or cat.field == "shorts" then
         look.dress, look.costume, look.swim, look.jacket, look.coat = 1, 1, 1, 1, 1
         if cat.field ~= "shorts" then look.shorts = 1 end

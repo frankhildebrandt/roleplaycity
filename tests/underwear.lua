@@ -102,7 +102,7 @@ local function check(look, hidden)
         end
         assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
-        if mannequin and (mesh.name == "torso17" or mesh.name == "arms" or mesh.name:match("^waist")) then
+        if mannequin and (mesh.name == "torsoBare" or mesh.name == "arms" or mesh.name:match("^waist")) then
             assert(part.kind == 17 and part.texture == mask and part.color == tone and part.variant == 0)
         elseif part.kind == 1 then
             assert(part.texture == texture and part.color == tone and part.variant == 0)
@@ -114,17 +114,18 @@ local function check(look, hidden)
         end
         worn[mesh.name] = part
     end
+    local torsoName = bare and "torsoBare" or "torso" .. look.bra
     if top then
         assert((worn["bra" .. look.bra] == nil) == bare)
-        assert(worn["torso" .. look.bra] and worn.arms)
+        assert(worn[torsoName] and worn.arms)
         assert(targets.opening == Underwear.openings[look.bra])
-        assert(worn["torso" .. look.bra].mesh.back == (bottom and 0 or 1))
+        assert(worn[torsoName].mesh.back == (bottom and 0 or 1))
         local expected = look.bottom == 2 and "waist" or waists[look.trousers] or "waist"
         assert(Underwear.waist(look) == expected)
         assert(bottom or worn[expected] or onePiece and worn["body" .. expected])
     else
         assert((worn["bra" .. look.bra] ~= nil) == under and not worn.arms)
-        assert(not worn["torso" .. look.bra] and not targets.opening)
+        assert(not worn[torsoName] and not targets.opening)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. lower])

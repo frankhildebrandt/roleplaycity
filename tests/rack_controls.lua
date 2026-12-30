@@ -149,6 +149,30 @@ local function suit(site)
     assert(not rack.open and rack:heading() == rack.slot.name)
 end
 
+-- Fit choices stay free and never change which pieces belong to the wearer.
+local function fitting(body)
+    local look = basics(body)
+    look.bra, look.top, look.outfit = 5, 101, 8
+    local closet = Closet.from(Look.encode(look), "grundton")
+    open(look, closet)
+    for _, row in ipairs({{12, "braLift", 1}, {12, "braGather", 2}, {8, "corsetFit", 1}}) do
+        local section, field, index = unpack(row)
+        editor:visit(Slots.of(section))
+        for i = 1, Look.limits[field] do
+            local button = layout().manners[index]
+            assert(button.field == field)
+            click(button)
+            assert(editor.draft[field] == i % Look.limits[field] + 1, field)
+            assert(Closet.accepts(closet, look, editor.draft))
+            assert(Look.decode(Look.encode(editor.draft))[field] == editor.draft[field])
+        end
+        click(layout().reset)
+        assert(#layout().manners == 0)
+        press(string.byte("Z"))
+    end
+    assert(Look.encode(look) == Look.encode(editor.draft))
+end
+
 local shop
 for _, site in ipairs(require("games.linden.island.venues")) do
     if site.id == "zweitfaden" then shop = site end
@@ -156,6 +180,7 @@ end
 for _, dimensions in ipairs({{560, 420}, {800, 600}, {1280, 720}, {1920, 1080}}) do
     window.size = function() return unpack(dimensions) end
     for body = 1, 2 do
+        fitting(body)
         local closet = {}
         for _, article in ipairs(Basics) do closet = Closet.with(closet, article) end
         open(basics(body), closet)

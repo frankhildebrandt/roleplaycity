@@ -88,6 +88,14 @@ Collection.labels.harness, Collection.cuts.harness = Harness.names, true
 Collection.labels.harnessColor, Collection.labels.harnessMetal = Fabrics.colors, Fabrics.colors
 Collection.labels.harnessFinish = Harness.finishes
 
+-- Free fit adjustments follow the published trims and extended cut ranges.
+Collection.fits = {"braLift", "braGather", "corsetFit"}
+field("braLift", {"Standard", "Natürlich", "Abgeflacht", "Gestützt", "Angehoben", "Push-up", "Starkes Push-up",
+                  "Extremes Push-up"})
+field("braGather", {"Standard", "Locker", "Leicht", "Deutlich", "Stark", "Sehr eng", "Berührend"})
+field("corsetFit", {"Standard", "Locker", "Gestützt", "Angehoben", "Stark geschnürt", "Extrem · Eng",
+                    "Extrem · Berührend"})
+
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end
     for _, key in ipairs(Collection.alterations) do look[key] = 1 end

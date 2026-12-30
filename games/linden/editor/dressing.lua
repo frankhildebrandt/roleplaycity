@@ -14,6 +14,7 @@ local Stockings = require("games.linden.character.stockings")
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 local ZoneFields = require("games.linden.editor.zone_fields")
+local Torso = require("games.linden.character.torso")
 local Dressing = {}
 
 local complete = {dress = true, costume = true, swim = true}
@@ -214,6 +215,8 @@ function Dressing.available(look, key)
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end
+    if key == "braLift" or key == "braGather" then return look.bra > 1 and look.bra ~= 17 end
+    if key == "corsetFit" then return Torso.corsetTop(look.top) end
     return true
 end
 

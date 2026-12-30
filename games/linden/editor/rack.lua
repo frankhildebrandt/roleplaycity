@@ -1,6 +1,8 @@
 local Armwear = require("games.linden.character.armwear")
 local Basics = require("games.linden.closet.basics")
 local Closet = require("games.linden.closet")
+local Collection = require("games.linden.character.collection")
+local Dressing = require("games.linden.editor.dressing")
 local Kinds = require("games.linden.closet.kinds")
 local Layout = require("games.linden.editor.layout")
 local Look = require("games.linden.character.look")
@@ -175,10 +177,21 @@ function Rack:photo(item)
     }
 end
 
--- Sleeves can cover one arm or both, with bare or covered fingers.
+-- Fit is how a piece is worn. Changing it never orders another piece or alters its fabric.
+local function cycle(draft, field, title)
+    if not Dressing.available(draft, field) then return end
+    local choices, value = Collection.labels[field], draft[field]
+    return {field = field, value = value % #choices + 1, name = title .. " · " .. choices[value]}
+end
+
 function Rack:manners()
     local draft, list = self.editor.draft, {}
-    if self.open or draft.armwear == 1 or self.slot ~= Slots.of(26) then return list end
+    if self.open then return list end
+    if self.slot == Slots.of(12) then
+        return {cycle(draft, "braLift", "Halt"), cycle(draft, "braGather", "Form")}
+    end
+    if self.slot == Slots.of(8) then return {cycle(draft, "corsetFit", "Schnürung")} end
+    if draft.armwear == 1 or self.slot ~= Slots.of(26) then return list end
     for i, name in ipairs(Armwear.sides) do list[#list + 1] = {field = "armSide", value = i, name = name} end
     for i, name in ipairs(Armwear.ends) do list[#list + 1] = {field = "armEnd", value = i, name = name} end
     return list

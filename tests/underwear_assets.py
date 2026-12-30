@@ -137,7 +137,7 @@ def check(body, stream):
     parts = {name: Part(library, name) for name in library.meshes if name not in ("torso17", "inkLining")}
     trims = {name: parts.pop(name) for name in list(parts) if "Trim" in name}
     assert set(trims) == {f"braTrim{index}" for index in HALTERS}
-    assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES)
+    assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES) + 1
     atlas(library, parts, body)
     roles = set()
     for name, part in parts.items():
@@ -183,6 +183,12 @@ def check(body, stream):
     underwear_cuts.shifts(parts, shoulder, hip)
     outline = border(form, parts["arms"])
     tops = [{(b, a) for a, b in outline if a not in head}]
+    bare = parts["torsoBare"]
+    assert border(bare, parts["arms"]) == outline
+    assert joined(bare, parts["arms"]) == 58
+    assert all(joined(bare, waist) == 59 for waist in bridges + [parts[f"waist{i}"] for i in briefs])
+    assert len(border(bare, parts["arms"], fitted=True)) == 140
+    bare.check_atlas()
     bottoms = []
     fitted_waists = [{(b, a) for a, b in border(part, fitted=True)} for part in bridges]
     fitted_form = border(form, parts["arms"], fitted=True)

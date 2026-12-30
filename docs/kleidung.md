@@ -65,6 +65,11 @@ und mit den drei Änderungen am Hauptstoff insgesamt 102 €.
 Stücke, die dir gehören. Neue Figuren suchen sich zu Beginn eine schlichte
 Ausstattung von **Grundton** aus.
 
+Bei einem angelegten BH wechselst du unter **Wäsche oben** durch Klicks auf
+**Halt** und **Form** die Passform. Bei einer Korsage wählst du unter
+**Oberteil** die **Schnürung**. Diese Einstellungen sind kostenlos. Stoff,
+Blickdichte und Futter bleiben am gekauften Stück.
+
 Bei älteren Spielständen bleibt das zuletzt getragene Outfit unverändert und
 liegt als einzelne Stücke im Schrank. Unter Dienstkleidung zählt das private
 Outfit. Der übrige frühere Kleidungsbesitz entfällt. Aussehen, Geld und Taschen

@@ -214,17 +214,17 @@ local function studio(look)
     look.swim, look.gloves, look.shoes, look.socks = 1, 1, 4, 4
     look.outfit, look.trousers, look.bra, look.briefs = 8, 8, 17, 5
     look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
-    local chosen = fit(look, expected)
-    assert(chosen.torso17.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
+    local chosen = fit(look, "torsoBare arms waist5 briefs5 legs5 feet")
+    assert(chosen.torsoBare.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
     -- Outside the studio only the second body wears the stylised torso.
     local bare = look.body == 1 and 1 or 17
-    assert(chosen.torso17.kind == bare and chosen.arms.kind == bare and chosen.waist5.kind == bare)
+    assert(chosen.torsoBare.kind == bare and chosen.arms.kind == bare and chosen.waist5.kind == bare)
     look.picking = true
     local pick = fit(look, expected)
     assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
     look.picking = nil
     look.briefs = 1
-    worn = fit(look, "torso17 arms waistShorts shorts legs feet")
+    worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
     assert(worn.waistShorts.kind == bare and worn.waistShorts.mesh.back == 1)
 end
 
