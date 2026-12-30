@@ -86,6 +86,36 @@ target_include_directories(projection-test PRIVATE native)
 target_link_libraries(projection-test PRIVATE raylib)
 add_test(NAME projection COMMAND projection-test)
 
+add_library(rpc-cloth STATIC
+    native/graphics/cloth/disk.cpp
+    native/graphics/cloth/workshop.cpp
+    native/graphics/cloth/block.cpp
+    native/graphics/cloth/cache.cpp
+    native/graphics/cloth/design.cpp
+    native/graphics/cloth/draft.cpp
+    native/graphics/cloth/edges.cpp
+    native/graphics/cloth/mesh.cpp
+    native/graphics/cloth/panels.cpp
+    native/graphics/cloth/refine.cpp
+    native/graphics/cloth/waist.cpp
+)
+target_compile_features(rpc-cloth PUBLIC cxx_std_20)
+if(NOT MSVC)
+    target_compile_options(rpc-cloth PRIVATE -ffp-contract=off)
+endif()
+find_package(Threads REQUIRED)
+target_link_libraries(rpc-cloth PRIVATE raylib rpc-runtime Threads::Threads)
+
+add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp)
+target_link_libraries(body-lod-test PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME body-lod COMMAND body-lod-test)
+set_tests_properties(body-lod PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(crop-test tests/crop.cpp)
+target_link_libraries(crop-test PRIVATE rpc-cloth rpc-runtime raylib)
+add_test(NAME crop COMMAND crop-test)
+set_tests_properties(crop PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
@@ -102,6 +132,7 @@ add_executable(roleplaycity
     native/graphics/lamp_grid.cpp
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
+    native/graphics/cloth/binding.cpp
     native/graphics/rig.cpp
     native/graphics/creases.cpp
     native/graphics/tattoos.cpp
@@ -112,12 +143,13 @@ add_executable(roleplaycity
     native/graphics/applique.cpp
     native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
+    native/graphics/body_lod.cpp
+    native/graphics/outfit_lod.cpp
     native/graphics/body_hair.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
-find_package(Threads REQUIRED)
-target_link_libraries(roleplaycity PRIVATE rpc-runtime raylib SDL3::SDL3 Threads::Threads)
+target_link_libraries(roleplaycity PRIVATE rpc-cloth rpc-runtime raylib SDL3::SDL3 Threads::Threads)
 if(APPLE)
     target_sources(roleplaycity PRIVATE native/audio/permission.mm)
     target_link_libraries(roleplaycity PRIVATE "-framework AVFoundation" "-framework Foundation")

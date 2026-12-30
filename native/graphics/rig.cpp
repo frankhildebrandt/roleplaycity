@@ -1,4 +1,6 @@
 #include "rig.hpp"
+#include "cloth/pattern.hpp"
+#include "cloth/workshop.hpp"
 #include "body_hair.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
@@ -19,6 +21,7 @@
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <unordered_map>
 #include <memory>
 #include <stdexcept>
 #include <string_view>
@@ -72,60 +75,81 @@ class Rig {
         for (size_t i = 0; i < data->meshes_count; ++i) {
             const auto& mesh = data->meshes[i];
             if (!mesh.name || name != mesh.name || mesh.primitives_count != 1) continue;
-            const auto& primitive = mesh.primitives[0];
-            if (mesh.target_names_count != primitive.targets_count)
-                throw std::runtime_error("Expected named morph targets for " + name);
-            std::vector<float> targets(primitive.targets_count);
-            rpc::MorphChannels channels;
-            channels.fill(-1);
-            for (size_t t = 0; t < mesh.target_names_count; ++t) {
-                const auto* key = mesh.target_names[t];
-                targets[t] = std::clamp(weights.get_or(key, 0.0f), 0.0f, 1.0f);
-                for (size_t c = 0; c < channels.size(); ++c)
-                    if (animated.get_or(c + 1, std::string{}) == key) channels[c] = static_cast<int>(t);
-            }
-            const rpc::TorsoShape shape{weights.get_or("body", 0), weights.get_or("chest", 0.0f),
-                                        weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
-                                        weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
-                                        weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
-                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f),
-                                        weights.get_or("gather", 0.0f), weights.get_or("sculpted", 0.0f)};
-            const rpc::FigureShape figure{
-                weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
-                weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
-                weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
-            const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
-            const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
-            const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
-            const sol::optional<rpc::SkinMesh*> cinch = weights["cinch"];
-            const sol::optional<rpc::StrapBed*> bed = weights["strapBed"];
-            const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
-                                    name.starts_with("upper") || name.starts_with("top"),
-                                    name.starts_with("openCoat") || name.starts_with("jacket"),
-                                    name.starts_with("bra") || name.starts_with("swimTop"),
-                                    inside && *inside ? (*inside)->front() : nullptr,
-                                    weights.get_or("jacketAllowance", 0.0f), name.starts_with("armwear"),
-                                    weights.get_or("overWaist", false), weights.get_or("trousers", false),
-                                    trousers && *trousers ? (*trousers)->hips() : nullptr,
-                                    inside && *inside ? (*inside)->shoulders() : nullptr,
-                                    name.starts_with("topTrim"),
-                                    weights.get_or("croppedJacket", false),
-                                    weights.get_or("build-incr", 0.0f) - weights.get_or("build-decr", 0.0f),
-                                    skirt && *skirt ? (*skirt)->lap() : nullptr,
-                                    name.starts_with("costume") ? .020f : 0,
-                                    weights.get_or("silhouette", false) || cinch,
-                                    bed && *bed ? *bed : nullptr, arms(),
-                                    cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness")};
-            const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
-            return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
-                                                   channels, shape, fit, figure, pick,
-                                                   readAppliques(weights["appliques"]),
-                                                   weights.get_or("hairy", false));
+            return fit(mesh, name, weights, animated);
         }
         throw std::runtime_error("Missing mesh " + name);
     }
 
+    std::unique_ptr<rpc::SkinMesh> sew(const std::string& name, const sol::table& weights,
+                                       const sol::table& animated, const rpc::cloth::Job& job) {
+        const auto& mesh=job.mesh();
+        if(name!=mesh.name)throw std::invalid_argument("Wrong garment part");
+        return fit(mesh,name,weights,animated);
+    }
+
   private:
+    std::unique_ptr<rpc::SkinMesh> fit(const cgltf_mesh& mesh, const std::string& name,
+                                       const sol::table& weights, const sol::table& animated) const {
+        const auto& primitive = mesh.primitives[0];
+        if (mesh.target_names_count != primitive.targets_count)
+            throw std::runtime_error("Expected named morph targets for " + name);
+        std::vector<float> targets(primitive.targets_count);
+        rpc::MorphChannels channels;
+        channels.fill(-1);
+        for (size_t t = 0; t < mesh.target_names_count; ++t) {
+            const auto* key = mesh.target_names[t];
+            targets[t] = std::clamp(weights.get_or(key, 0.0f), 0.0f, 1.0f);
+            for (size_t c = 0; c < channels.size(); ++c)
+                if (animated.get_or(c + 1, std::string{}) == key) channels[c] = static_cast<int>(t);
+        }
+        const rpc::TorsoShape shape{weights.get_or("body", 0),        weights.get_or("chest", 0.0f),
+                                    weights.get_or("bust", 0.0f),     weights.get_or("neckline", 0.0f),
+                                    weights.get_or("bustL", 0.0f),    weights.get_or("bustR", 0.0f),
+                                    weights.get_or("liftL", 0.0f),    weights.get_or("liftR", 0.0f),
+                                    weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f),
+                                    weights.get_or("gather", 0.0f),   weights.get_or("sculpted", 0.0f)};
+        const rpc::FigureShape figure{weights.get_or("fullness", 0.0f),  weights.get_or("belly", 0.0f),
+                                      weights.get_or("hipWidth", 0.0f),  weights.get_or("glutes", 0.0f),
+                                      weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
+                                      weights.get_or("thighGap", 0.0f),  weights.get_or("calfSize", 0.0f)};
+        const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
+        const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
+        const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
+        const sol::optional<rpc::SkinMesh*> cinch = weights["cinch"];
+        const sol::optional<rpc::StrapBed*> bed = weights["strapBed"];
+        const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f),
+                                name.starts_with("dress"),
+                                name.starts_with("upper") || name.starts_with("top"),
+                                name.starts_with("openCoat") || name.starts_with("jacket"),
+                                name.starts_with("bra") || name.starts_with("swimTop"),
+                                inside && *inside ? (*inside)->front() : nullptr,
+                                weights.get_or("jacketAllowance", 0.0f),
+                                name.starts_with("armwear"),
+                                weights.get_or("overWaist", false),
+                                weights.get_or("trousers", false),
+                                trousers && *trousers ? (*trousers)->hips() : nullptr,
+                                inside && *inside ? (*inside)->shoulders() : nullptr,
+                                name.starts_with("topTrim"),
+                                weights.get_or("croppedJacket", false),
+                                weights.get_or("build-incr", 0.0f) - weights.get_or("build-decr", 0.0f),
+                                skirt && *skirt ? (*skirt)->lap() : nullptr,
+                                name.starts_with("costume") ? .020f : 0,
+                                weights.get_or("silhouette", false) || cinch,
+                                bed && *bed ? *bed : nullptr,
+                                arms(),
+                                cinch && *cinch ? (*cinch)->cinch() : nullptr,
+                                name.starts_with("harness")};
+        const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
+        rpc::BodyLod* lod = nullptr;
+#ifdef RPC_GPU
+        if ((name == "skin" || name == "skinHead" || name == "skinHands") && weights.get_or("bodyLod", false))
+            lod = &topologies[name];
+#endif
+        return std::make_unique<rpc::SkinMesh>(
+            mesh, std::move(targets), data->skins[0].joints_count, channels, shape, fit, figure, pick,
+            readAppliques(weights["appliques"]), weights.get_or("hairy", false), lod, weights.get_or("outfitLod", false));
+    }
+    mutable std::unordered_map<std::string, rpc::BodyLod> topologies;
     rpc::Glb data;
 
     // One bit for every joint of both arms.
@@ -333,6 +357,7 @@ void Pose::upload(int location) {
 #endif
 
 void bindRig(sol::state& lua) {
+    cloth::bind(lua);
     lua.set_function("growHair", growHair);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel);
@@ -353,11 +378,14 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
                                [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); });
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
+#ifdef RPC_GPU
+                               "distantTriangles", &SkinMesh::distantTriangles, "triangles", &SkinMesh::triangles, "lodReady", &SkinMesh::lodReady,
+#endif
                                "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
                            "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);
-    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has,
-                          "part", &Rig::part, "pose", &Rig::pose);
+    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has, "part",
+                          &Rig::part, "sew", &Rig::sew, "pose", &Rig::pose);
 }
 } // namespace rpc

@@ -6,6 +6,9 @@ window.open(1560, 1000, "Stofffall", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
+if arg[3] == "fade" then return require("tests.lod_fade")(renderer) end
+if arg[3] == "arrivals" then return require("tests.crop_arrivals")(renderer) end
+if arg[3] == "crops" then return require("tests.crop_timing") end
 if arg[3] == "pixels" then return require("tests.cloth_pixels")(renderer) end
 if arg[3] == "reel" then return require("tests.cloth_reel")(renderer, arg[4] or "top=16,bottom=60") end
 
@@ -15,7 +18,10 @@ assert(top or slot == "dress" or slot == "coat" or slot == "costume", "Expected 
 assert(not top or top >= 2 and top <= Look.limits.top)
 assert(cut and cut >= 2 and cut <= Look.limits[top and "bottom" or slot])
 if arg[5] == "crowd" then return require("tests.skirt_crowd")(renderer, assert(top), cut) end
-local fitting = arg[5] == "fit"
+local fitting = arg[5] == "fit" or arg[5] == "lod"
+if arg[5] == "lod" then
+    require("tests.outfit_lod")(tonumber(arg[6]) or 35)
+end
 
 -- Match the same outfit at eye level, below each opening and across two different strides.
 local views = fitting and {
@@ -31,6 +37,10 @@ local views = fitting and {
 for body = 1, 2 do
     local name = ("stoff-%s-%d-%d"):format(slot, cut, body)
     if fitting then name = name .. "-fit" end
+    if arg[5] == "lod" then
+        name = name .. "-lod-" .. (os.getenv("RPC_BODY_LOD") or "1") .. (os.getenv("RPC_OUTFIT_LOD") or "1")
+            .. "-" .. (arg[6] or "35")
+    end
     Studio.sheet(renderer, name, 4, 2, function(p, i)
         local look, view = Look.neutral(), views[i]
         look.body, look.hair, look.outfit, look.trousers = body, 59, 8, 8

@@ -16,6 +16,9 @@ uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
 uniform bool cameraOwner;
+#ifdef RPC_GPU
+uniform float lodFade;
+#endif
 uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl
 out vec4 finalColor;
 #include "motion.glsl"
@@ -43,6 +46,11 @@ uniform sampler2D fabricSheet;
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
 #include "folds.glsl"
+#ifdef RPC_GPU
+uniform float lodBacking;
+#else
+const float lodBacking = 0.0;
+#endif
 #include "window_light.glsl"
 #include "sheer.glsl"
 
@@ -190,13 +198,29 @@ void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 tota
     rgb += (0.18 * base + 0.82 * (lit(base, n, v, ray.direction, pore) + wetSheen(n, v, ray.direction))) * ray.energy;
 }
 
+#ifdef RPC_GPU
+// Each pixel belongs to exactly one mesh, including in the shadow pass.
+// Keep the pattern fixed between frames so a stationary camera never shimmers.
+void lodCoverage() {
+    float rank = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+    if ((rank < abs(lodFade)) == (lodFade > 0.0)) discard;
+}
+#endif
+
 void main() {
+#ifdef RPC_GPU
+    bool softLayer = surface == 6 || surface == 8 || surface == 19;
+    if (lodFade != 0.0 && (!softLayer || pass == 1)) lodCoverage();
+#endif
     recordMotion(true, cameraOwner);
     recordAlbedo(vec3(0.0), 1.0);
     position = offset + origin;
     setDaylight(position.xz);
     float opacity;
     vec3 base = albedo(opacity);
+#ifdef RPC_GPU
+    if (softLayer) opacity *= 1.0 - lodFade;
+#endif
     if (pass == 1) {
         finalColor = vec4(1.0);
         return;

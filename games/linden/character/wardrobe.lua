@@ -23,6 +23,8 @@ local Tailoring = require("games.linden.character.tailoring")
 local folds = require("games.linden.character.folds")
 local Zoning = require("games.linden.character.zoning")
 local Wardrobe = {}
+local bodyLod = os.getenv("RPC_CROP_PILOT") == "1" and os.getenv("RPC_BODY_LOD") ~= "0"
+local outfitLod = bodyLod and os.getenv("RPC_OUTFIT_LOD") ~= "0"
 local directory = "assets/characters/"
 local rigs = {}
 local surfaces = setmetatable({}, {__mode = "v"})
@@ -200,6 +202,7 @@ function Wardrobe.fit(look, ink)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
+    targets.bodyLod = bodyLod
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve, cropped = Coats.sleeve(look), Coats.cropped(look)
@@ -247,7 +250,9 @@ function Wardrobe.fit(look, ink)
     local function drawn(kind, name, pack, dye, shape)
         local library = ("%s-%s-%d"):format(kind, body, pack)
         rigs[library] = rigs[library] or Rig.new(directory .. library .. ".glb")
+        targets.outfitLod = outfitLod and not targets.picking
         add(name, "strands.png", 2, dye, shape, rigs[library]).variant = 85 / 255
+        targets.outfitLod = nil
         add(name, "strands.png", 8, dye, shape, rigs[library]).variant = 85 / 255
     end
     local tone = complexion[look.skin]
@@ -278,7 +283,8 @@ function Wardrobe.fit(look, ink)
     look = Stockings.held(look)
     local harness = not suit and Harness.worn(look)
     if harness then targets.cinch, targets.gathered = Harness.outline(look, targets), look.harness end
-    local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
+    targets.outfitLod = outfitLod and not targets.picking
+    local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask, rig)
     if not suit then
         if not look.studio then dress(look, add, targets, parts.worn, skin, tone[2], bodyShape, upper, lower) end
         targets.cinch, targets.gathered = nil, nil
@@ -295,6 +301,7 @@ function Wardrobe.fit(look, ink)
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
     Sheer.skin(look, parts.worn, add, lowerSkin, tone[2], targets, animated)
+    targets.outfitLod = nil
     Materials.dress(look, parts.worn, function(slot)
         return Sheer.fit(slot, parts.worn, look, targets, animated)
     end)
