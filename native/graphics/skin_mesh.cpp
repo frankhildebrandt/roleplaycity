@@ -1,7 +1,9 @@
 #include "rig.hpp"
 
+#include "arm_room.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
+#include "hip_room.hpp"
 #include "jacket_fit.hpp"
 #include "jacket_fringe.hpp"
 #include "jacket_panel.hpp"
@@ -92,6 +94,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         throw std::runtime_error("Invalid triangle indices");
     tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
     if (lining) jacketLining(positions, mask, shape.body);
+    const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
     if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
@@ -143,6 +146,19 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
             uv[2 * i + 1] -= drape.at({p[0], p[1], p[2]}).z;
         }
         fitField(positions, normals, drape);
+    }
+    if (fit.shirt && fit.sleeve < 0) shoulder = std::make_unique<ArmRoom>(shape.body, positions, indices);
+    if (fit.jacket && fit.shoulders) {
+        ArmRoom room(shape.body, positions, indices, true);
+        room.settle(*fit.shoulders);
+        fitField(positions, normals, room);
+    }
+    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices);
+    if (fit.jacket && fit.over) {
+        HipRoom room(shape.body, positions, indices, true);
+        room.settle(*fit.over);
+        fitField(positions, normals, room);
+        if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);

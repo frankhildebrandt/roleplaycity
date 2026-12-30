@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Stockings = require("games.linden.character.stockings")
+local Atelier = require("games.linden.character.atelier")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -61,6 +62,9 @@ for _, item in ipairs(require("games.linden.character.klint.underwear")) do
     end
 end
 
+for id, name in pairs(Atelier.bras) do Underwear.bras[id], braPacks[id] = name, "atelier" end
+for id, name in pairs(Atelier.briefs) do Underwear.briefs[id], briefPacks[id] = name, "atelier" end
+
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
     local pack = family and family .. "-" .. body or body
@@ -86,16 +90,23 @@ Underwear.openings = {
     [73] = cups, [74] = cups, [75] = 0.077, [76] = cups, [77] = cups, [78] = cups, [79] = cups,
     [80] = cups, [81] = cups, [84] = 0.078, [88] = cups, [89] = cups, [92] = cups, [93] = cups,
     [94] = cups, [95] = cups, [97] = cups, [98] = cups, [99] = 0.0736, [100] = cups, [101] = cups, [102] = 0.092,
+    [103] = cups, [104] = cups, [105] = cups, [106] = cups, [107] = cups, [108] = 0.060, [112] = cups,
 }
 
--- A long hem covers the whole elastic. Recess just the tip or the blouse edges on the finer cuts.
+-- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs.
+local recess = {[4] = 0.6, [50] = 0.25}
 local function fitBriefs(look, targets)
     if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
     elseif look.briefs >= 22 then
         if look.top == 4 then targets.underPoint = 1 end
-        if look.top == 50 then targets.underShirt = 0.25 end
+        targets.underShirt = recess[look.top] or 0.4
     end
+end
+
+-- Ruffles, fringes and bows need room. Nothing may be worn over them.
+local function loose(look, slot, separate)
+    return Atelier.trims[slot][look[slot]] and not separate and (look.coat or 1) == 1 and (look.jacket or 1) == 1
 end
 
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
@@ -125,6 +136,9 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         local dye = Fabrics.palette[look[slot .. "Color"] or 1]
         local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
         cloth.variant = look[slot .. "Print"] or 1
+        if not loose(look, slot, separate) then return end
+        local trim = add(slot .. "Trim" .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
+        trim.variant = cloth.variant
     end
 
     local shirt, back = targets.underShirt, targets.backEase

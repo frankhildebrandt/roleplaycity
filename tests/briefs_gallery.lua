@@ -4,7 +4,7 @@ local Look = require("games.linden.character.look")
 -- Try the cuts in the real shop. The preview must not change the stored outfit.
 return function(renderer, fonts)
     local editor = Editor.new({name = "Mika", hidden = true}, fonts)
-    for page, family in ipairs({"Tangas", "Stringtangas", "Slips"}) do
+    for page, family in ipairs({"Tangas", "Stringtangas", "Taillenslips"}) do
         local body = page == 1 and 1 or 2
         local look = Look.neutral()
         look.body, look.skin, look.outfit, look.trousers = body, 2, 4, 4

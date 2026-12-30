@@ -100,7 +100,7 @@ local function shirt(look, add, upper, name, dye, shape)
 end
 
 -- Preserve the original single draw call only when both halves of a set are visible.
-local function dress(look, add, skin, tone, shape, newUpper, newLower)
+local function dress(look, add, targets, skin, tone, shape, newUpper, newLower)
     local lower = look.trousers or look.outfit
     local matching = lower == look.outfit and clothes[lower]
     local pants = Wardrobe.trouserColor(look)
@@ -123,11 +123,13 @@ local function dress(look, add, skin, tone, shape, newUpper, newLower)
     if not newLower and clothes[lower] then
         local original = matching and denim[lower]
         local mesh = (original and "denim" or "trousers") .. lower
+        targets.trousers = true
         if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 then
             add(mesh, Fabrics.texture, 15, pants, shape).variant = 8192 + (look.trousersPrint or 1)
         else
             add(mesh, clothes[lower] .. ".jpg", 4, nil, shape).accent = pants
         end
+        targets.trousers = nil
     end
 end
 
@@ -189,21 +191,23 @@ function Wardrobe.fit(look, ink)
     local rig, targets, parts = rigs[body], morphs(look), {}
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
-    local sleeve = Coats.sleeve(look)
+    local sleeve, cropped = Coats.sleeve(look), Coats.cropped(look)
     local inside, insideKey, allowance
+    local trousers, trousersKey
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top")
             or name:match("^bra%d") or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress")) then
-            targets.outerSleeve = sleeve
+            targets.outerSleeve, targets.croppedJacket = sleeve, cropped
             if kind == 15 then
                 parts.underCoat = parts.underCoat or {}
                 table.insert(parts.underCoat, #parts + 1)
             end
-            key = key .. ":" .. sleeve
+            key = key .. ":" .. sleeve .. (cropped and "crop" or "")
         elseif sleeve and (name:match("^openCoat%d") or name:match("^jacket%d")) then
             targets.jacketInside, targets.jacketAllowance = inside, allowance or 0.006
-            key = key .. ":" .. (insideKey or "base")
+            targets.jacketTrousers = trousers
+            key = key .. ":" .. (insideKey or "base") .. ":" .. (trousersKey or "bare")
         end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         if targets.outerSleeve and not inside then
@@ -211,7 +215,9 @@ function Wardrobe.fit(look, ink)
             local light = name:match("^bra") or name:match("^swimTop")
             allowance = light and 0.022 or name:match("^vest") and 0.015 or 0.010
         end
+        if targets.trousers and not trousers then trousers, trousersKey = mesh, key end
         targets.outerSleeve, targets.jacketInside, targets.jacketAllowance = nil, nil, nil
+        targets.jacketTrousers, targets.croppedJacket = nil, nil
         meshes[key] = mesh
         local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
@@ -252,7 +258,7 @@ function Wardrobe.fit(look, ink)
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
-        if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
+        if not look.studio then dress(look, add, targets, skin, tone[2], bodyShape, upper, lower) end
         if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
         Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)

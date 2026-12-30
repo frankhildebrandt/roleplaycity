@@ -73,6 +73,8 @@ for _, key in ipairs(Collection.trims) do
 end
 extend("neck", 64)
 extend("shoeCut", 1024)
+extend("bra", 1024)
+extend("briefs", 1024)
 
 function Ownership.slot(key)
     return index[key] ~= nil

@@ -42,6 +42,29 @@ eine Korsage unter einem Bolero breit genug, und auf der offenen Seite des
 einseitigen Crop-Tops bleibt der Bikiniträger sichtbar. Die Unterlage behält
 ihre eigene Farbe und ihren Aufdruck.
 
+### Jacke über der Hose
+
+Weite Hosen sind an der Hüfte oft ein bis zwei Zentimeter breiter als eine
+schmale Jacke. [`HipRoom`](../native/graphics/hip_room.hpp) misst deshalb beim
+Erzeugen der Jacke rundum die äußerste Stofflage der getragenen Hose, samt
+Taschen und Knöpfen. Wo das Futter enger ist, weicht die Jacke bis 5 mm vor die
+Hose aus. Die Verschiebung ist auf 45 mm begrenzt und läuft weich aus. Die
+Hände rücken seitlich mit nach außen. Schmale Hosen verändern den Schnitt nicht.
+Lua reicht die Hose über `targets.jacketTrousers` weiter.
+
+Unter einer Jacke endet ein loses Shirt an den Seiten 16 mm höher, damit es im
+Sitzen nicht unter dem Saum hervorschaut. Unter kurzen Jacken behält es seine Länge. Unter einer Weste gibt
+nur die Seite des Shirts nach. Der Ärmel hängt außen und behält seinen Abstand
+zum Arm.
+
+### Weste an der Schulter
+
+[`ArmRoom`](../native/graphics/arm_room.hpp) misst das Shirt rund um beide
+Schultergelenke. Eine Weste legt sich hinten und oben bis auf 7 mm an, höchstens
+35 mm weit. Der kleinste Abstand in der Nachbarschaft zählt, damit Falten nicht
+durchstoßen. Brust und Achsel behalten ihren Schnitt. Beide Messungen teilen
+sich das Raster aus [`PolarGrid`](../native/graphics/polar_grid.hpp).
+
 ### Bewegliche Säume
 
 Nach dem Nähen misst [`release`](../scripts/characters/coats/edges.py) die

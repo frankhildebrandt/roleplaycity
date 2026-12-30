@@ -25,6 +25,8 @@ struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
 
+class ArmRoom;
+class HipRoom;
 class JacketPanel;
 class Pose;
 class SkinMesh {
@@ -35,6 +37,8 @@ class SkinMesh {
     };
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
+    std::unique_ptr<HipRoom> outline;
+    std::unique_ptr<ArmRoom> shoulder;
     std::optional<float> looseWidth;
 
   public:
@@ -43,6 +47,8 @@ class SkinMesh {
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }
+    const HipRoom* hips() const { return outline.get(); }
+    const ArmRoom* shoulders() const { return shoulder.get(); }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();

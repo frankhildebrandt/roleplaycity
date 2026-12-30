@@ -12,7 +12,7 @@ local first = {top = 98, coat = 146, bottom = 97, skirt = 25, dress = 59, shoeCu
                headwear = 50, eyewear = 52, belt = 33, armwear = 41, bra = 28, briefs = 42,
                swim = 24, swimTop = 15, swimBottom = 24}
 -- The streetwear that followed starts right behind this collection.
-local last = {top = 222, bottom = 172, skirt = 48, dress = 118, shoeCut = 256, headwear = 73}
+local last = {top = 222, bottom = 172, skirt = 48, dress = 118, shoeCut = 256, headwear = 73, bra = 102, briefs = 116}
 local expected = {tops = 100, outer = 80, bottoms = 100, dresses = 60, shoes = 64, extras = 96,
                   underwear = 150, swim = 100, corsets = 25}
 local everyday = {tops = true, outer = true, bottoms = true, dresses = true, shoes = true, extras = true}
@@ -88,7 +88,7 @@ end
 
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
 -- A cut beyond the published page may use the full profile length, older ones must stay compact.
-local compact = {shoeCut = 256, neck = 16}
+local compact = {shoeCut = 256, neck = 16, briefs = 128}
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
 local function layered(coat, limits, longest)
     local look = Look.neutral()

@@ -16,7 +16,7 @@ if window.renderSize() > 1700 then window.resize(780, 525) end
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 9, 14, 11, 12, 4, 2, 6, 16, 3, 10}
-assert(#Underwear.bras == 27 and #Underwear.briefs == 41)
+assert(#Underwear.bras == 112 and #Underwear.briefs == 132)
 
 local designs = {}
 for i = 11, 24 do
@@ -49,7 +49,7 @@ local function fitted(look)
             local slot = assert(expected[count])
             assert(part.mesh and part.texture and not part.transparent)
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
-            assert(part.variant == look[slot .. "Print"])
+            assert((part.variant - 1) % 128 + 1 == look[slot .. "Print"])
             if slot == "briefs" or (count == 1 and slot ~= "coat" and slot ~= "jacket") then
                 local skin = parts[i + 1]
                 assert(skin.mesh and skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)

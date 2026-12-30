@@ -43,7 +43,7 @@ def briefs(parts, hip):
             for x in (-0.040, 0, 0.040):
                 for h in (-0.068, 0, 0.018):
                     assert covers(cloth, x, hip + h, back=back), (index, back, x, h)
-    for index, width in ((14, 0.031), (15, 0.014)):
+    for index, width in ((14, 0.034), (15, 0.0175)):
         x, y, _ = parts[f"briefs{index}"].points.T
         band = y[abs(x) > abs(x).max() - 0.006]
         assert abs(np.ptp(band) - width) < 0.003

@@ -64,7 +64,7 @@ local function mask(red, blue, changed)
     return region
 end
 
-local function check(renderer, pixels, changed, body, tops)
+local function check(renderer, pixels, changed, body, tops, cuts)
     local function capture(cut, dye, shirt)
         return pixels(renderer, function(p, i)
             return outfit(p, i, body, tops, cut, dye, shirt)
@@ -73,7 +73,7 @@ local function check(renderer, pixels, changed, body, tops)
     local first, second = capture(5, 3, 46), capture(5, 3, 12)
     if tops[3] == 50 then back(first, second, changed) end
     local region = mask(first, second, changed)
-    for cut = 22, 32 do
+    for _, cut in ipairs(cuts) do
         local red, blue = capture(cut, 46, 3), capture(cut, 12, 3)
         for _, pixel in ipairs(region) do
             if changed(red, blue, pixel) then
@@ -87,9 +87,9 @@ local function check(renderer, pixels, changed, body, tops)
     end
 end
 
-return function(renderer, pixels, changed)
+return function(renderer, pixels, changed, cuts)
     for body = 1, 2 do
-        for _, tops in ipairs(groups) do check(renderer, pixels, changed, body, tops) end
+        for _, tops in ipairs(groups) do check(renderer, pixels, changed, body, tops, cuts) end
     end
-    print("PASS briefs | 1056 moving shirt hems over visible briefs")
+    print("PASS briefs | 1632 moving shirt hems over visible briefs")
 end

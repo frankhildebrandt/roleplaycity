@@ -69,7 +69,8 @@ def check(body):
     waists = {name: library.garment(name) for name in set(WAISTS)}
     packs = ((library, BRIEFS), (Library("underwear-shifts-" + body), SHIFT_BRIEFS),
              (Library("underwear-briefs-" + body), CUTS), (Library("underwear-service-" + body), (33,)),
-             (Library("underwear-backbord-" + body), range(34, 42)))
+             (Library("underwear-backbord-" + body), range(34, 42)),
+             (Library("underwear-atelier-" + body), range(123, 133)))
     cuts = {i: [pack.garment(name + str(i)) for name in ("briefs", "legs", "waist")]
             for pack, ids in packs for i in ids}
     if body == "female":

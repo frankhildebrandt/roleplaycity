@@ -95,6 +95,11 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+-- A shirt keeps its full length where the jacket already ends above the waist.
+function Coats.cropped(look)
+    return short[look.coat] == true
+end
+
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
     local cut = look and look.coat
