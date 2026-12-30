@@ -29,7 +29,7 @@ func TestCommunityPermissions(t *testing.T) {
 		}
 		if r.kind == d.ChannelTypeGuildForum {
 			const write = d.PermissionSendMessages | d.PermissionSendMessagesInThreads
-			if rules[0].Allow&write != write || rules[0].Allow&d.PermissionManageThreads != 0 {
+			if r.name != feedback && rules[0].Allow&write != write || rules[0].Allow&d.PermissionManageThreads != 0 {
 				t.Error(r.name)
 			}
 			tags := forumTags(&d.Channel{Name: r.name})
@@ -42,5 +42,21 @@ func TestCommunityPermissions(t *testing.T) {
 				t.Error("tag identities were lost")
 			}
 		}
+	}
+}
+
+func TestOnlyTheTeamAsksInTheFeedbackForum(t *testing.T) {
+	b := bot{guild: "1", roles: map[string]string{leadership: "2", dev: "3", moderation: "4"}}
+	rules := b.permissions(room{name: feedback, kind: d.ChannelTypeGuildForum})
+	everyone := rules[0]
+	if everyone.Deny&d.PermissionSendMessages == 0 || everyone.Allow&d.PermissionSendMessagesInThreads == 0 {
+		t.Error("players must answer questions without opening their own")
+	}
+	asks := map[string]bool{}
+	for _, role := range rules[1:] {
+		asks[role.ID] = role.Allow&d.PermissionSendMessages != 0
+	}
+	if !asks["2"] || !asks["3"] || asks["4"] {
+		t.Error("only leadership and development ask", asks)
 	}
 }

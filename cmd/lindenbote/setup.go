@@ -11,7 +11,8 @@ import (
 )
 
 // Only the operator's setup command can change the guild. Never grant a role to a member.
-func (b *bot) setup(g *d.Guild, onlySupport bool) error {
+// A nil filter sets up and orders the whole layout, a filter touches only the rooms it selects.
+func (b *bot) setup(g *d.Guild, only func(room) bool) error {
 	if err := b.teamRoles(g.Roles); err != nil {
 		return err
 	}
@@ -22,7 +23,7 @@ func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 	order := []*d.Channel{}
 	positions := map[d.ChannelType]int{}
 	for _, r := range layout(g) {
-		if onlySupport && !supportRoom(r) {
+		if only != nil && !only(r) {
 			continue
 		}
 		ch, err := b.room(current, r)
@@ -37,7 +38,7 @@ func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 		order = append(order, &d.Channel{ID: ch.ID, Position: positions[group]})
 		positions[group]++
 	}
-	if onlySupport {
+	if only != nil {
 		return nil
 	}
 	return b.GuildChannelsReorder(g.ID, order)
@@ -47,6 +48,11 @@ func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 func supportRoom(r room) bool {
 	return r.name == support || r.parent == support || r.name == team ||
 		(r.parent == team && (r.name == "team" || r.name == "support-intern" || r.name == "Teambesprechung"))
+}
+
+// Limit a feedback rollout to its forum and the category that holds it.
+func feedbackRoom(r room) bool {
+	return r.name == feedback || r.name == plaza
 }
 
 func (b *bot) teamRoles(existing []*d.Role) error {

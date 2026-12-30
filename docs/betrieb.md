@@ -114,3 +114,9 @@ build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/pre
 Im öffentlichen Supportforum wählt der Verfasser eines von sieben Themen. Das zuständige Team kann Beiträge mit **In Betreuung**, **Rückfrage** oder **Gelöst** kennzeichnen. Vertrauliches gehört ins Gespräch. Der öffentliche Warteraum ist für Hilfesuchende stumm. Support, Moderation und Serverleitung ziehen die wartende Person in einen freien Raum **Support 1** bis **Support 3**. Andere Mitglieder können die Räume sehen, aber selbst nicht beitreten. Textchat, Soundboard und Kamera sind dort deaktiviert. Die Rollen erhalten keine globalen Verwaltungsrechte.
 
 Nach dem Einrichten mit einer normalen Mitgliedschaft und einem Supportkonto den Wechsel aus dem Warteraum prüfen. Ein Administrator umgeht die Kanalbeschränkungen. Für neue Teammitglieder die benötigte Rolle in Discord einzeln vergeben.
+
+## Fragen an die Spieler
+
+`lindenbote feedback` legt unter **Inselgemeinschaft** das Forum `testfragen` an und stellt dort die Fragen aus [questions.go](../cmd/lindenbote/questions.go). Der Befehl braucht dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Andere Kanäle bleiben unverändert.
+
+Alle Mitglieder können antworten. Neue Beiträge eröffnen nur Serverleitung und Entwicklung. Für eine weitere Frage einen Eintrag ergänzen, den Bot neu bauen und den Befehl noch einmal ausführen. Fragen mit bereits bekanntem Titel stellt er nicht erneut. Ein geänderter Text wirkt deshalb nur auf neue Fragen. Ist genug zusammengekommen, setzt das Team den Tag **Beantwortet**.
