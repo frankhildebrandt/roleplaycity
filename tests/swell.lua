@@ -6,7 +6,9 @@ local Weather = require("games.linden.environment.weather")
 local rule = require("games.linden.environment.config").fronts
 local waves = require("games.linden.diving.waves")
 local Coast = require("games.linden.scenery.coast")
+require("games.linden.klint.ferry_port")
 local Moorings = require("games.linden.scenery.coast.moorings")
+local boat = require("games.linden.scenery.coast.boat")
 local sun = Weather.types.sun
 
 -- A thunderstorm with a radius of 700 m that crosses the open water in front of the eastern beach.
@@ -94,10 +96,13 @@ local function sail(site, weather)
     return high - low, lean, free, room
 end
 
-assert(#Moorings == 2, "A pier lost its boat")
-local open = {x = 3345, y = -3, z = -2110, yaw = 0.4}
+-- The boats of the two piers and the ferries of Südhafen and Klint.
+local boats, ferries = {}, {}
+for _, site in ipairs(Moorings) do table.insert(site.hull == boat and boats or ferries, site) end
+assert(#boats == 2 and #ferries == 2, "A pier lost its boat")
+local open = setmetatable({x = 3345, y = -3, z = -2110, yaw = 0.4}, {__index = boats[1]})
 local wild = sail(open, Weather.types.storm)
-for i, site in ipairs(Moorings) do
+for i, site in ipairs(boats) do
     for _, kind in ipairs({"sun", "clouds", "rain", "storm"}) do
         local lift, lean, free, room = sail(site, Weather.types[kind])
         print(("boat %d in %s: lift %.3f m, lean %.1f, side above water %.2f m, room to the pier %.2f m"):format(
@@ -109,13 +114,31 @@ for i, site in ipairs(Moorings) do
 end
 
 -- The solid box of each boat stays level at its berth, and the scenery no longer draws the boat itself.
-for _, site in ipairs(Moorings) do
+for _, site in ipairs(boats) do
     local cell = {x = 48 * math.floor(site.x / 48 + 0.5), z = 48 * math.floor(site.z / 48 + 0.5), solids = {}}
     Coast.populate(cell)
     local found
     for _, box in ipairs(cell.solids) do found = found or box == site end
     assert(found and site.h == 3.4 and site.y == -3 and not site.draw, "The boat lost its solid box")
     for _, item in ipairs(cell.coast or {}) do assert(item ~= site, "The boat is drawn twice") end
+end
+
+-- A ferry moves, but its gangway always meets the deck and hardly gets steeper.
+for i, site in ipairs(ferries) do
+    for _, kind in ipairs({"sun", "storm"}) do
+        local low, high, turned = math.huge, -math.huge, 0
+        for step = 0, 1200 do
+            local ride = Moorings.ride(site, {seconds = step / 4, weather = Weather.types[kind]})
+            local x, y, z, yaw, pitch = site.links[1].place(site, ride)
+            local gangway = {x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = 0}
+            local _, tip = Moorings.point(gangway, 0, site.rise, -20)
+            local _, edge = Moorings.point(ride, 0, 2, 4.35)
+            assert(math.abs(tip - edge) < 0.01, "The gangway leaves the ferry")
+            low, high, turned = math.min(low, ride.y), math.max(high, ride.y), math.max(turned, math.abs(pitch))
+        end
+        print(("ferry %d in %s: lift %.3f m, gangway %.2f degrees"):format(i, kind, high - low, math.deg(turned)))
+        assert(high - low > 0.01 and high - low < 0.4 and math.deg(turned) < 1.5, "A ferry is stiff or wild")
+    end
 end
 
 -- Without a boat in reach nothing is computed. Each boat brings its two ropes, and they reach their cleats.
@@ -126,7 +149,7 @@ Geometry = {new = function()
 end}
 local moorings, drawn = Moorings.new(), 0
 local renderer = {draw = function() drawn = drawn + 1 end}
-local site, now = Moorings[1], {seconds = 5, weather = sun}
+local site, now = boats[1], {seconds = 5, weather = sun}
 moorings:update(now, {x = 0, z = 0}, 240, 1)
 moorings:draw(renderer)
 assert(built == 0 and drawn == 0)

@@ -19,5 +19,6 @@ return function(cell, visit)
     for _, item in ipairs(cell.city or {}) do
         if item.kind == "tree" or item.kind == "lime" then show(item.x, item.z, street) end
     end
+    for _, tree in ipairs(cell.streetTrees or {}) do show(tree.x, tree.z, tree) end
     for _, tree in ipairs(cell.trees or {}) do show(cell.x + tree.x, cell.z + tree.z, street) end
 end

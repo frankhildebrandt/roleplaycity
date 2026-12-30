@@ -14,6 +14,12 @@ function Frame:box(x, y, z, w, h, d, color)
         w, h, d, color, self.yaw)
 end
 
+-- A dark line on a level floor that swallows this share of its light, see Geometry::joint.
+function Frame:joint(x, y, z, w, d, darkness)
+    self.g:joint(self.x + x * self.c + z * self.s, self.y + y, self.z + z * self.c - x * self.s,
+        w, d, darkness, math.deg(self.yaw))
+end
+
 function Frame:tube(x, y, z, u, v, w, r, tip, sides, color)
     local c, s = self.c, self.s
     self.g:tube(self.x + x*c + z*s, self.y + y, self.z + z*c - x*s,

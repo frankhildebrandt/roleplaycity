@@ -64,9 +64,8 @@ function Morrow.draw(k,z)
     end
     if k.detail>0 then return end
     Washrooms.draw(k,z)
-    local grout = 0x595949
-    for i=-14,14 do k:box(i*0.6,0.011,center+0.035,0.012,0.006,depth-0.09,grout) end
-    for i=1,20 do k:box(0,0.011,z-Morrow.front-i*0.6,17.92,0.006,0.012,grout) end
+    for i=-14,14 do k:joint(i*0.6,0.014,center+0.035,0.012,depth-0.09,0.5) end
+    for i=1,20 do k:joint(0,0.014,z-Morrow.front-i*0.6,17.92,0.012,0.5) end
     for _,r in ipairs(rooms) do
         local x,v = (r[1]+r[2])/2,z+Morrow.doors
         local w = r[2]-r[1]-0.17

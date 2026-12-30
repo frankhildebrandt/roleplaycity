@@ -14,6 +14,11 @@ function geometry:box(x,y,z,w,h,d) assert(w>0 and h>0 and d>0) end
 function geometry:triangle() end
 function geometry:tube(x,y,z,u,v,w,r,tip) assert(r>0 and tip>=0) end
 function geometry:oval(x,y,z,rx,ry,rz) assert(rx>0 and ry>0 and rz>0) end
+function geometry:joint() end
+function geometry:hem() end
+function geometry:sheet() end
+function geometry:flag() end
+function geometry:vertexCount() return 0 end
 
 local function visit(world,site)
     local address,x,z,side,rooms,aisle = unpack(site)

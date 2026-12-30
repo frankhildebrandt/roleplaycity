@@ -53,14 +53,18 @@ local function canopy(k,w,color)
         k:tri(-u,3.59,0.08,-u,3.06,1.17,u,3.06,1.17,color)
         k:tri(-u,3.59,0.08,u,3.06,1.17,u,3.59,0.08,color)
     end
-    k:box(0,2.95,1.17,w,0.23,0.068,color)
-    Paint.face(k,0,2.88,1.211,w,0.035,brass)
+    k:hem(3.06, function()
+        k:box(0,2.95,1.17,w,0.23,0.068,color)
+        Paint.face(k,0,2.88,1.211,w,0.035,brass)
+        if k.detail==0 then
+            for s=-1,1,2 do k:box(s*(x-0.12),2.95,1.209,0.044,0.23,0.012,cream) end
+        end
+    end)
     for s=-1,1,2 do
         local u = s*(x-0.12)
         k:rod(u,2.78,0.1,u,3.04,1.16,0.034,bronze)
         if k.detail==0 then
             k:rod(u,3.6,0.08,u,3.07,1.17,0.022,cream)
-            k:box(u,2.95,1.209,0.044,0.23,0.012,cream)
         end
     end
 end

@@ -185,7 +185,7 @@ Der Seegang folgt dem Wetter an der jeweiligen Stelle im Wasser. Unter einer Gew
 
 Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den ersten vier Wetterwerten an diesem Ort. Alle Spieler sehen dieselbe Welle gleich hoch, egal wo sie stehen und welche Grafikstufe sie gewählt haben. Der Server überträgt dafür nichts zusätzlich. [waves.lua](../games/linden/diving/waves.lua) rechnet für Schwimmer, Bojen und Boote mit denselben Formeln. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
 
-[exposure.lua](../games/linden/island/exposure.lua) legt fest, wie viel Seegang eine Stelle erreicht. An der offenen Küste ist der Wert 1, in den beiden Häfen und am Silbersee höchstens 0,2. Buchten liegen dazwischen. [sea.lua](../games/linden/scenery/sea.lua) legt das Wasser auf dasselbe Raster wie das Gelände. Nur unbebauter Boden bis 80 cm über dem Meer kann nass werden. Der Test `sea` prüft, dass dort kein Haus und kein Ankunftspunkt steht.
+[exposure.lua](../games/linden/island/exposure.lua) legt fest, wie viel Seegang eine Stelle erreicht. An der offenen Küste ist der Wert 1, in den beiden Häfen, am Anleger von Klint und am Silbersee höchstens 0,2. Buchten liegen dazwischen. [sea.lua](../games/linden/scenery/sea.lua) legt das Wasser auf dasselbe Raster wie das Gelände. Nur unbebauter Boden bis 80 cm über dem Meer kann nass werden. Der Test `sea` prüft, dass dort kein Haus und kein Ankunftspunkt steht.
 
 Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am Ufer stehen.
 
@@ -193,9 +193,11 @@ Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am U
 
 Die Boote am West- und Südhafen heben, senken und neigen sich mit den Wellen, ihre Leinen gehen mit. [moorings.lua](../games/linden/scenery/coast/moorings.lua) liest dafür einmal je Bild die Wasserhöhe an Bug, Heck und beiden Seiten. Im geschützten Hafen sind das bei Sonne 3 cm Hub und bei Regen oder Gewitter 9 cm mit knapp einem Grad Neigung. An der offenen Küste hebt dieselbe Rechnung ein Boot im Gewitter um mehr als einen Meter. Der feste Körper für Spieler und Kamera bleibt an seinem Platz.
 
-Die Fähren zwischen Südhafen und Klint liegen still, weil ihr Rumpf zusammen mit der festen Rampe gezeichnet wird. Übungsboot und Beiboot liegen an Land.
+Die beiden Fähren zwischen Südhafen und Klint schwimmen genauso. Ihr Steg dreht sich am Tor um ein Scharnier und liegt mit dem anderen Ende immer auf dem Deck, im Gewitter sind das weniger als 0,3°. Fahrgäste steigen vor dem Tor ein, das fest steht. Der Anleger in Klint gilt jetzt wie die beiden Häfen als geschützt, sonst stünde die Fähre dort in der offenen See. Übungsboot und Beiboot liegen an Land.
 
-Das Wetter je Stelle und die beiden Boote haben keinen eigenen Schalter, weil sich ihre Kosten nicht messen lassen. Auf einem Mac mit Apple M5 Pro (Metal, 1920 × 1200, Szenen Westhafen, Oststrand und offene See) lag die Bildzeit ohne Wetterzellen im Wasser bei 10,50, 10,06 und 10,65 ms, mit neun Zellen bei 10,45, 10,15 und 10,55 ms. Der Median aus je 260 abwechselnd gemessenen Bildpaaren unterscheidet sich um höchstens 0,06 ms. Mit und ohne Boot im Westhafen lag der Unterschied mit 0,2 ms unter dem Rauschen der Messung.
+Ein weiteres Boot braucht nur einen Eintrag in `Moorings` mit Ort, Rumpf, Länge und Breite sowie seinen Leinen oder einem Steg, siehe [ropes.lua](../games/linden/scenery/coast/ropes.lua) und [ferry_port.lua](../games/linden/klint/ferry_port.lua).
+
+Das Wetter je Stelle und die Boote haben keinen eigenen Schalter, weil sich ihre Kosten nicht messen lassen. Auf einem Mac mit Apple M5 Pro (Metal, 1920 × 1200, Szenen Westhafen, Oststrand und offene See) lag die Bildzeit ohne Wetterzellen im Wasser bei 10,50, 10,06 und 10,65 ms, mit neun Zellen bei 10,45, 10,15 und 10,55 ms. Der Median aus je 260 abwechselnd gemessenen Bildpaaren unterscheidet sich um höchstens 0,06 ms. Mit und ohne Boot im Westhafen lag der Unterschied mit 0,2 ms unter dem Rauschen der Messung.
 
 ## Darstellung und Prüfung
 

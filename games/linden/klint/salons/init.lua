@@ -54,7 +54,7 @@ function Salons.draw(g,cell,detail)
     local k = Frame.new(g,detail==3 and horizon or cell,b.site.origin,detail)
     frontage(k,b.site)
     if detail>1 then return end
-    for _,part in ipairs(b.parts) do k:box(unpack(part)) end
+    for _,part in ipairs(b.parts) do k[part.kind or "box"](k,unpack(part)) end
     if b.site.floor>0 then Stairs.draw(k) end
 end
 

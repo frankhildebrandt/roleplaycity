@@ -38,6 +38,13 @@ function Kit:hem(top, draw, heading)
     self.g:hem(first, self.b.y + top, heading or 0)
 end
 
+-- Washing hangs from this height and swings as a whole.
+function Kit:sheet(top, draw)
+    local first = self.g:vertexCount()
+    draw()
+    self.g:sheet(first, self.b.y + top, 0)
+end
+
 -- What the callback draws flies from the pole at this place.
 function Kit:flag(x, z, draw)
     local first, b = self.g:vertexCount(), self.b

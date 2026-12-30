@@ -84,8 +84,8 @@ local function room(k, site, z)
     end
     if market then
         groceries(k,site,z)
-        for i = -6,6 do k:box(i,0.012,z-6,0.018,0.003,12,0x64645b) end
-        for i = 1,11 do k:box(0,0.012,z-i,13.92,0.003,0.018,0x64645b) end
+        for i = -6,6 do k:joint(i,0.013,z-6,0.018,12,0.45) end
+        for i = 1,11 do k:joint(0,0.013,z-i,13.92,0.018,0.45) end
     elseif not diner then
         for i = -3,3 do
             k:box(i*1.95,1.85,z-11.97,0.075,3.7,0.075,iron)
