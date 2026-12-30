@@ -82,6 +82,13 @@ Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit da
 4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
 5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben und Kompression gehören noch nicht zum unterstützten Umfang.
 
+### Fugen in Böden
+
+Eine Fuge ist schon nach wenigen Metern schmaler als ein Bildpunkt. Als echter Spalt oder als dünne Leiste zerfällt sie dann in Punkte. Deshalb Bretter und Platten ohne Lücke aneinandersetzen und die Fuge anders zeigen:
+
+- **Importierte Modelle:** Die Fuge in die Farbtextur malen, zum Beispiel an den Rand eines Bretts, siehe `planks` in [oberflaechen.py](../examples/cafe/oberflaechen.py). Kleinere Stufen der Textur machen sie von allein blasser.
+- **Geometrie in Lua:** `g:joint(x, y, z, breite, tiefe, dunkelheit, drehung)` legt eine dunkle Linie knapp über einen ebenen Boden. Die längere Seite ist ihr Verlauf, die Dunkelheit liegt zwischen 0 und 1. [joints.glsl](../shaders/joints.glsl) macht sie so breit wie einen Bildpunkt und im selben Maß blasser. Im [Baukasten](../games/linden/scenery/buildings/kit.lua) heißt sie genauso.
+
 ### Leuchtende Flächen
 
 Lampenschirme, Schilder und Displays bekommen ein eigenes Material mit **Emission**. Die Farbe ist dieselbe Bilddatei wie bei **Base Color** oder ein fester Farbwert ohne Bild. Eine andere Bilddatei lehnt der Importer ab, weil das Spiel nur ein Farbbild je Material liest. Die Stärke darf bis 16 gehen. Als Anhalt nutzen die Python-Bausätze 1,2 für Displays, 2,2 für Schilder und 4 für Lampen. Die Fläche leuchtet erst, wenn die Laternen angehen, und beleuchtet ihre Umgebung nicht. Dafür gehört ein Licht in den [Lichthaken](grafik.md#lampen).

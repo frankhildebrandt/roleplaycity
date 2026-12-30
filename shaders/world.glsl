@@ -140,6 +140,7 @@ vec3 roomLight() {
 #include "panes.glsl"
 #ifdef RPC_PANE
 #include "pane_rain.glsl"
+#include "joints.glsl"
 #endif
 #include "immersion.glsl"
 #include "fountain.glsl"
@@ -180,6 +181,12 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
 #ifdef RPC_PANE
+    if (isJoint(secondary)) {
+        vec4 joint = jointShade(uv.x, secondary.x, tint.r, vec2(dFdx(uv.x), dFdy(uv.x)));
+        joint.a *= (1.0 - luma(hazeAt(dist))) * (1.0 - snow * surroundings(vec3(0.0, 1.0, 0.0)).x);
+        finalColor = joint;
+        return;
+    }
     finalColor = rainyPane(normalize(normal), v, dist);
     return;
 #elif !defined(RPC_GPU)

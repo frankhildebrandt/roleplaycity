@@ -35,6 +35,8 @@ class Geometry {
     // Tell the shader where the wipers of a windscreen turn, see games/linden/vehicles/wipers.lua. Only panes in the
     // plane through the left pivot that leans back by this angle take the place in it.
     void windscreen(Vector3 pivot, float lean, float spacing, float reach);
+    // A dark line on a level floor, at least as wide as a pixel. shaders/joints.glsl pales it instead of breaking it up.
+    void joint(Vector3 center, float width, float depth, float darkness, float yaw);
     void wallUV(std::size_t first, float x, float y, float z, float w, float d);
     void smooth(float degrees, std::size_t from);
     void particle(float x, float y, float z, float phase, float seed);

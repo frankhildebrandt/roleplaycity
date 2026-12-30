@@ -45,6 +45,21 @@ void Geometry::wallUV(std::size_t first, float x, float y, float z, float w, flo
     }
 }
 
+void Geometry::joint(Vector3 center, float width, float depth, float darkness, float yaw) {
+    if (width <= 0 || depth <= 0) throw std::invalid_argument("A joint needs a length and a width");
+    const float turn = (yaw + (width > depth ? 0.0f : 90.0f)) * DEG2RAD;
+    const Vector3 along{std::cos(turn), 0, -std::sin(turn)}, across{-along.z, 0, along.x};
+    const float half = 0.5f * std::max(width, depth), thin = 0.5f * std::min(width, depth);
+    const auto shade = static_cast<unsigned char>(255 * std::clamp(darkness, 0.0f, 1.0f));
+    uv.resize(vertices.size());
+    secondary.resize(vertices.size());
+    for (const Vector2 corner : {Vector2{-1, 1}, {1, 1}, {1, -1}, {-1, 1}, {1, -1}, {-1, -1}}) {
+        vertex(center + along * (corner.x * half), across, Color{shade, shade, shade, 0x3e});
+        uv.push_back({corner.y, 0});
+        secondary.push_back({thin, -5});
+    }
+}
+
 void Geometry::windscreen(Vector3 pivot, float lean, float spacing, float reach) {
     const Vector3 up{0, std::cos(lean), std::sin(lean)}, outward{0, up.z, -up.y};
     uv.resize(vertices.size());
@@ -384,6 +399,11 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("vertexCount", &Geometry::vertexCount);
     shape.set_function("wallUV", &Geometry::wallUV);
+    // Place, the two sides on the floor, how much of its light it swallows, and a turn in degrees like that of a box.
+    shape.set_function("joint", [](Geometry& g, float x, float y, float z, float w, float d, float darkness,
+                                   sol::optional<float> yaw) {
+        g.joint({x, y, z}, w, d, darkness, yaw.value_or(0));
+    });
     shape.set_function("windscreen", [](Geometry& g, float x, float y, float z, float lean, float spacing, float reach) {
         g.windscreen({x, y, z}, lean, spacing, reach);
     });

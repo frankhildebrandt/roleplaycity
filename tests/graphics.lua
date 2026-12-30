@@ -62,6 +62,7 @@ if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end
 if arg[2] == "mirrors" then return require("tests.mirrors") end
+if arg[2] == "joints" then return require("tests.joints") end
 if arg[2] == "panes" then return require("tests.panes") end
 if arg[2] == "looking_glass" then return require("tests.looking_glass") end
 if arg[2] == "spots" then return require("tests.spots") end

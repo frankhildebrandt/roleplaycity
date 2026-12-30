@@ -12,6 +12,7 @@ in vec2 vertexTexCoord2;
 #include "cloth.glsl"
 #include "fire_uv.glsl"
 #include "cards.glsl"
+#include "joints.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -119,6 +120,14 @@ void main() {
         point += sway.shift;
         normal = leaned(normal, sway);
         secondary = vec2(0.0);
+    }
+    if (surface == 0 && isJoint(vertexTexCoord2)) {
+        vec3 fromEye = point - (eye - origin);
+        uv.x *= jointReach(vertexTexCoord2.x, fromEye);
+        // A step toward the eye keeps its place on the screen and lifts it off the floor.
+        vec3 moved = normal * uv.x - 0.003 * fromEye;
+        point += moved;
+        former += moved;
     }
     offset = point;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {

@@ -14,6 +14,12 @@ function Kit:box(x, y, z, w, h, d, color, roll, pitch)
     g:box(b.x + s * x, b.y + y, b.z + s * z, w, h, d, color, 0, (pitch or 0) * s, (roll or 0) * s)
 end
 
+-- A dark line on a level floor that swallows this share of its light, see Geometry::joint.
+function Kit:joint(x, y, z, w, d, darkness)
+    local g, b, s = self.g, self.b, self.b.facing
+    g:joint(b.x + s * x, b.y + y, b.z + s * z, w, d, darkness)
+end
+
 function Kit:tube(x, y, z, tx, ty, tz, r, tip, sides, color)
     local g, b, s = self.g, self.b, self.b.facing
     g:tube(b.x + s * x, b.y + y, b.z + s * z, b.x + s * tx, b.y + ty, b.z + s * tz, r, tip, sides, color)

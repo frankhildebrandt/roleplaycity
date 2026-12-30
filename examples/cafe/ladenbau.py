@@ -2,22 +2,22 @@
 
 from math import atan, cos, degrees, hypot, pi, sin
 
-from oberflaechen import mosaic, tiles, timber
+from oberflaechen import mosaic, planks, tiles, timber
 
 
 def floor(k):
-    """Set the mosaic between the planks with a recessed subfloor under the joints."""
-    k.texture("holz", timber(light=True))
+    """Set the mosaic between the planks. Their joints are painted, because real gaps would break up into dots."""
+    k.texture("holz", planks())
     k.texture("fliesen", mosaic())
     k.block("nuss", (0, 5.5, -0.039), (12.78, 11.25, 0.05))
     for j in range(32):
         y = 0.02 + (j + 0.5) * 0.34
         turn = (-90, 0, 180 * (j % 2))
         if j >= 21:
-            k.print("holz", (0, y, 0.008), 12.35, 0.337, turn=turn, tiles=(3, 1))
+            k.print("holz", (0, y, 0.008), 12.35, 0.34, turn=turn, tiles=(3, 1))
         for sign in (-1, 1):
             if j < 21:
-                k.print("holz", (sign * 3.7875, y, 0.008), 4.775, 0.337, turn=turn)
+                k.print("holz", (sign * 3.7875, y, 0.008), 4.775, 0.34, turn=turn)
             x = sign * (2.45 + (j * 17 % 11) * 0.29)
             k.block("nuss", (x, y, 0.009), (0.004, 0.337, 0.006), group="fine")
     k.print("fliesen", (0, 3.58, 0.008), 2.8, 7.16, turn=(-90, 0, 0), tiles=(3, 8))
