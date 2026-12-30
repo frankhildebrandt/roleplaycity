@@ -1,0 +1,73 @@
+local Client = require("engine.client")
+local Loading = require("engine.client.loading")
+local folder = "build/ankunft"
+assert(os.ensureDirectory(folder))
+local visible = arg[3] == "visible"
+local open = window.open
+window.open = function(w, h, title)
+    open(w, h, title, not visible)
+    if window.backend then assert(not window.visible()) end
+end
+
+local steps, frames = {}, 0
+local draw = Loading.draw
+local start = clock.now()
+local previous, longest = start, 0
+function Loading:draw(message, elapsed, retry)
+    frames = frames+1
+    local now = clock.now()
+    if frames > 1 then longest = math.max(longest, now-previous) end
+    previous = now
+    if steps[#steps] ~= message then
+        steps[#steps+1] = message
+        print(("%7.3f  %3d  %s"):format(now-start, frames, message))
+        io.flush()
+    end
+    draw(self, message, elapsed, retry)
+end
+
+local config = {game = "linden", slot = 0, name = "Ladekai", host = "127.0.0.1", port = 21702}
+local searcher, count = package.loaders[1], #package.loaders
+local client = Client.new(nil, config)
+local loading = assert(client.loading)
+assert(not pcall(loading.load, loading, "tests.missing_game_for_loading_test"))
+assert(package.loaders[1] == searcher and #package.loaders == count, "Loader leaked into gameplay")
+window.limit(0)
+assert(window.visible() == visible)
+print(("Longest interval during initialization: %d ms"):format(1000*longest))
+local function snapshot(name, elapsed, w, h)
+    window.resize(w, h)
+    window.begin()
+    draw(loading, "Küste und Landschaft aufbauen", elapsed)
+    assert(window.screenshot(folder .. "/" .. name .. ".png"))
+    window.finish()
+end
+
+net.connect = function()
+    return {poll = function() return "" end, disconnect = function() end, flush = function() end}
+end
+client:connect()
+client:render(clock.now())
+client.session.deadline = 0
+client:poll(0)
+assert(client.session.closed and client.session.status == "Server nicht erreichbar")
+client:render(clock.now(), folder .. "/timeout.png")
+client:connect()
+client.session.id = 1
+client:render(clock.now())
+local me = client.game.spawn(1, config.name)
+client.session.players[1] = me
+client.actors:update({[1] = me}, 0)
+client:render(clock.now(), folder .. "/city.png")
+assert(not client.loading and not client.scene.loading)
+local last = frames
+client:render(clock.now())
+assert(frames == last and #steps >= 8)
+client:close()
+if visible then return end
+
+snapshot("start", 0, 1280, 800)
+snapshot("licht", 1.4, 1280, 800)
+snapshot("compact", 3.9, 560, 420)
+snapshot("wide", 5.2, 1920, 800)
+print(("PASS loading: %d phases, %d frames, timeout, retry and first scene"):format(#steps, frames))

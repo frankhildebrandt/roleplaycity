@@ -26,6 +26,8 @@
 #include <vector>
 
 namespace rpc {
+using LoadingFrame = sol::optional<sol::protected_function>;
+
 inline FilmSettings readFilm(const sol::table& values) {
     const auto on = [&](const char* name) { return values.get_or(name, false); };
     return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
@@ -81,12 +83,11 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
                                 "add", &SkinBatch::add, "drape", &SkinBatch::drape,
                                 "show", &SkinBatch::show, "draw", &SkinBatch::draw<Renderer>);
-    auto renderer =
-        lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
-                                       return std::make_unique<Renderer>(size, [&](const char* name) {
-                                           return source(name).get<std::string>();
-                                       });
-                                   }));
+    auto create = [](int size, sol::function source, LoadingFrame draw) {
+        const auto shader = [&](const char* name) { return source(name).get<std::string>(); };
+        return std::make_unique<Renderer>(size, shader, draw);
+    };
+    auto renderer = lua.new_usertype<Renderer>("Renderer", sol::factories(create));
     renderer.set_function("beginShadow", &Renderer::beginShadow);
     renderer.set_function("beginLayer", &Renderer::beginLayer);
     renderer.set_function("endShadow", &Renderer::endShadow);
@@ -94,7 +95,9 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("endCover", &Renderer::endCover);
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
-    renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
+    renderer.set_function("film", [](Renderer& renderer, sol::table values, LoadingFrame draw) {
+        renderer.film(readFilm(values), draw);
+    });
     renderer.set_function("antialias", &Renderer::antialias);
     renderer.set_function("resolution", &Renderer::resolution);
     renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });

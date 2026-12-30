@@ -50,13 +50,13 @@ elseif mode == "labor" then
     require("games.linden.labor.solo").run(arg[2] or "lotse")
 elseif mode == "workshop" then
     require("games.linden.workshop").run()
-elseif mode == "play" or mode == "check" or mode == "server" or mode == "client" or mode == "pair" then
+elseif mode == "client" then
+    require("engine.client").run(options(mode))
+elseif mode == "play" or mode == "check" or mode == "server" or mode == "pair" then
     local config = options(mode)
     local game = require("games." .. config.game)
     if mode == "pair" then
         require("tests.pair")(game, config)
-    elseif mode == "client" then
-        require("engine.client").run(game, config)
     else
         require("engine.launch")(game, config, mode)
     end

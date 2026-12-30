@@ -147,7 +147,7 @@ local function publish(self, cache)
     end
 end
 
-function Horizon:update(player, warmup, tiles, deadline, objects)
+function Horizon:update(player, warmup, tiles, deadline, objects, loading)
     local x = tiles and tiles.cx or floor(player.x / 48 + 0.5) * 48
     local z = tiles and tiles.cz or floor(player.z / 48 + 0.5) * 48
     local cache = tiles and tiles.cache
@@ -159,6 +159,7 @@ function Horizon:update(player, warmup, tiles, deadline, objects)
             local patch = table.remove(self.queue)
             patch.mesh = cache and cache:take(patch) or Ground.patch(patch, objects)
             self.known[patch.key] = patch.lamps or self.known[patch.key]
+            if loading then loading:pulse() end
             if #self.queue > 0 and clock.now() >= deadline then return end
         end
         if tiles and #tiles.queue > 0 then return end

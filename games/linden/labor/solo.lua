@@ -9,8 +9,6 @@ local Scene = require("engine.client.scene")
 local Fonts = require("engine.client.fonts")
 local Options = require("games.linden.settings.options")
 local Panel = require("games.linden.ui.panel")
-local Game = require("games.linden")
-local Style = require("games.linden.client")
 local shader = require("engine.client.shader")
 local Solo = {}
 Solo.__index = Solo
@@ -25,12 +23,17 @@ function Solo.new(id, hidden)
     assert(require("engine.packages.recipe").identifier(id), "Paketkennung prüfen")
     window.open(1280, 800, "RoleplayCity  ·  Lokales Lua-Labor", hidden or false)
     window.limit(hidden and 0 or 60)
-    local sim, fonts, camera = Simulation.new(Game), Fonts.new(), Camera.new()
+    local fonts = Fonts.new()
+    local loading = require("engine.client.loading").new(fonts, hidden)
+    if loading then loading:show("Lokale Spielwelt aufbauen") end
+    local Game = loading and loading:load("games.linden") or require("games.linden")
+    local Style = require("games.linden.client")
+    local sim, camera = Simulation.new(Game), Camera.new()
     local packs = require("engine.packages.client").new(Game.packages)
     packs.labor = Lab.new()
     local self = setmetatable({
         id=id, sim=sim, world=sim.world, me=sim:join(1, "Probe"), actors=Actors.new(Style.snap),
-        scene=Scene.new(sim.world, Style, fonts), packs=packs, camera=camera, fonts=fonts, time=0, lag=0,
+        scene=Scene.new(sim.world, Style, fonts, loading), packs=packs, camera=camera, fonts=fonts, time=0, lag=0,
         session={players=sim.players, id=1, inbox={}}, settings={values=Options.read()}, photos=Style.photos.new(fonts),
     }, Solo)
     self.scene:configure(Options.graphics(self.settings.values))
@@ -47,6 +50,7 @@ function Solo.new(id, hidden)
         elseif action == "capture" then camera.locked = not camera.locked
         elseif action == "lock" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
     end
+    if loading then loading:show("Lua-Labor einrichten") end
     self:reload(true)
     if id == "ironhook" then self.admin = Admin.new(self) end
     if not hidden and os.getenv("RPC_LAB_MCP") == "1" then Bridge.enable(packs) end
@@ -91,7 +95,7 @@ function Solo:control(dt)
         end
     end
     self.camera:capture(focused)
-    local x, z, run, _, control = Style.controls(self.camera, dt, self.dispatch, self.me, self.session.inbox)
+    local x, z, run, _, control = self.scene.style.controls(self.camera, dt, self.dispatch, self.me, self.session.inbox)
     return {x=x, z=z, run=run, control=control}, focused and input.pressed(string.byte("Y"))
 end
 
@@ -103,7 +107,7 @@ function Solo:update(dt, move, use)
     local frame = lab.frame
     world.labor = frame
     self.scene.objects:probe(frame)
-    world.environment = Game.environment.preview(frame and frame.hour or 14.5, self.time, frame and frame.weather)
+    world.environment = self.sim.game.environment.preview(frame and frame.hour or 14.5, self.time, frame and frame.weather)
     local factor = frame and frame.walk or 1
     self.sim:input(player, {x=move.x*factor, z=move.z*factor, run=move.run, control=move.control})
     self.lag = self.lag+dt
@@ -119,7 +123,7 @@ function Solo:render(path)
     local player = actors[1]
     local warmup = self.photos:prepare(self, player)
     local after = self.scene:update(player, actors, self.time, warmup or path ~= nil, window.backend ~= nil)
-    local anchor = Style.viewpoint(self.camera, self.me, self.scene.avatars[1])
+    local anchor = self.scene.style.viewpoint(self.camera, self.me, self.scene.avatars[1])
     self.camera:place(self.world, anchor or player)
     self.scene:render(player, actors, self.camera, self.time)
     self.photos:expose()

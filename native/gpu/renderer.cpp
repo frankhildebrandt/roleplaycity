@@ -2,6 +2,7 @@
 #include "canvas.hpp"
 #include "portraits.hpp"
 #include "postprocess.hpp"
+#include "prepare.hpp"
 #include "recorder.hpp"
 #include "skyline.hpp"
 #include "steam.hpp"
@@ -23,18 +24,31 @@
 
 namespace rpc::gpu {
 namespace {
+// The worker compiles private pipelines. Keep Lua, the window and shared upload buffers on this thread.
+std::function<void()> redraw(LoadingFrame& draw) {
+    if (!draw || commands()) return {};
+    return [&draw] {
+        auto result = (*draw)();
+        if (!result.valid()) throw result.get<sol::error>();
+    };
+}
+
 // A Lua renderer can live longer than the display. Drop its resources before destroying the device.
 struct Scene {
-    explicit Scene(int size) : shadows(size) {
+    explicit Scene(int size, LoadingFrame& draw) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
-        recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
-        warmScene();
+        warmScene(draw, true);
     }
     // Compile the pipelines for the current kind of scene before the player can see it.
-    void warmScene() {
+    void warmScene(LoadingFrame& draw, bool initial = false) {
         const auto format = targets.sceneFormat();
-        recorder.warmScene(format);
+        const bool trees = initial && draw.has_value();
+        prepare(redraw(draw), [&] {
+            if (initial) recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
+            if (trees) recorder.warmPortraits(Portraits::format(format.depth));
+            recorder.warmScene(format);
+        });
         prepareInk(format.depth, format.color);
     }
     Frame frame{};
@@ -58,7 +72,8 @@ struct Scene {
 
 class Renderer {
   public:
-    Renderer(int size, const std::function<std::string(const char*)>&) : resources(std::in_place, size) {
+    Renderer(int size, const std::function<std::string(const char*)>&, LoadingFrame draw)
+        : resources(std::in_place, size, draw) {
         live.insert(this);
     }
     Renderer(const Renderer&) = delete;
@@ -129,9 +144,11 @@ class Renderer {
     }
     void endReflection() { finish(); }
 
-    bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
+    bool effects(const std::string& fragment, LoadingFrame draw) {
+        return scene().post.setup(fragment, redraw(draw));
+    }
     // Both ways to draw stay ready: straight to display values or as light for the film.
-    void film(const FilmSettings& wanted) {
+    void film(const FilmSettings& wanted, LoadingFrame draw) {
         const auto settings = wanted.resolved();
         auto& frame = scene().frame;
         frame.emission = settings.emission;
@@ -151,13 +168,15 @@ class Renderer {
         highRange().want(settings.highlights);
         scene().targets.collectLight(settings.hdr);
         scene().targets.recordAlbedo(settings.bounce || settings.chipped);
-        scene().warmScene();
+        scene().warmScene(draw);
     }
-    void antialias(int level) {
+    void antialias(int level, LoadingFrame draw, sol::optional<float> focus) {
         const auto wanted = readAntialias(level);
         scene().post.antialias(wanted);
         scene().targets.trackMotion(wanted == Antialias::taa);
-        scene().warmScene();
+        // The subject mask can change the motion attachment format on the very first frame.
+        if (focus) scene().targets.protectSubject(*focus > 0);
+        scene().warmScene(draw);
     }
     // Draw the scene with this share of the pixels of the canvas along each side. Menus stay as they are.
     void resolution(float scale) { scene().post.resolution(scale); }

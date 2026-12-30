@@ -32,7 +32,7 @@ using rpc::aim;
 class Renderer {
   public:
     // The loader returns the complete source of a shader by its file name.
-    Renderer(int resolution, const std::function<std::string(const char*)>& source)
+    Renderer(int resolution, const std::function<std::string(const char*)>& source, rpc::LoadingFrame)
         : shadows(resolution), world(source("world.vs"), source("world.fs"), true),
           depth(source("caster.vs"), source("depth.fs"), false),
           cover(source("caster.vs"), source("cover.fs"), false),
@@ -111,9 +111,9 @@ class Renderer {
         reflection.finish();
     }
 
-    bool effects(const std::string& fragment) { return post.setup(fragment); }
+    bool effects(const std::string& fragment, rpc::LoadingFrame) { return post.setup(fragment); }
     // The reference draws display values only. It shows the surface effects without the film.
-    void film(const rpc::FilmSettings& settings) {
+    void film(const rpc::FilmSettings& settings, rpc::LoadingFrame) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
         frame.relief = settings.relief;
@@ -121,7 +121,7 @@ class Renderer {
         frame.cloudShade = settings.cloudShade();
     }
     // The film and the choice of edges need the passes of SDL GPU. The reference always filters with FXAA.
-    void antialias(int) {}
+    void antialias(int, rpc::LoadingFrame, sol::optional<float>) {}
     void resolution(float) {}
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}

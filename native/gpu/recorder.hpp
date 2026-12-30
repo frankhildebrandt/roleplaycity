@@ -17,6 +17,7 @@ enum class Layer { solid, foliage, cards, panes, weather };
 class Recorder {
   public:
     Samplers samplers;
+    void warmPortraits(const Target& color);
     void warmScene(const Target& color);
     void warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover);
 

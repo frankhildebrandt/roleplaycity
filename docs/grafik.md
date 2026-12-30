@@ -12,6 +12,18 @@ Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beid
 
 Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Tests auf echter Windows-Hardware bleiben erforderlich.
 
+### Ankunft in Lindenholm
+
+Der Client zeichnet beim Start den Hafen mit Leuchtturm und Fähre. Der Text folgt dem
+tatsächlichen Ladeschritt. Nach drei Sekunden steht rechts unten die verstrichene Zeit.
+Bei einer unterbrochenen Verbindung startet **Enter** einen neuen Versuch, **Esc** beendet
+den Client. Der Hafen verschwindet mit dem ersten Spielbild oder der Charaktererstellung.
+
+`./build/roleplaycity check3d loading` prüft den Start, einen simulierten Ausfall des Servers,
+den zweiten Versuch und den Übergang in die Stadt. Vergleichsbilder landen in
+`build/ankunft`. Mit `check3d loading visible` lässt sich auch der erste sichtbare
+Fensterinhalt prüfen. Beide Varianten laufen ohne Spielkonto.
+
 ### Bildwechsel im Vulkan-Client
 
 Im unsichtbaren Grafiktest auf macOS mit MoltenVK blieben beim Wechsel zwischen

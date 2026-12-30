@@ -1,6 +1,7 @@
 #include "postprocess.hpp"
 #include "display.hpp"
 #include "pipelines.hpp"
+#include "prepare.hpp"
 #include "swapchain.hpp"
 
 #include <SDL3/SDL_log.h>
@@ -19,17 +20,20 @@ Uint32 scaled(Uint32 pixels, float scale) {
 } // namespace
 
 // Lua still supplies GLSL. SDL loads the matching offline pair through the asset loader.
-bool PostProcess::setup(const std::string&) {
+bool PostProcess::setup(const std::string&, const std::function<void()>& redraw) {
     active = false;
     scenery = {};
     resetHistory();
     color.reset();
     try {
-        program = {ScreenPass("post.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
-                   clampSampler(SDL_GPU_FILTER_NEAREST)};
-        film.setup();
+        prepare(redraw, [&] {
+            program = {ScreenPass("post.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
+                       clampSampler(SDL_GPU_FILTER_NEAREST)};
+            film.setup();
+            temporal.setup();
+        });
+        // SMAA also uploads lookup textures through the shared mesh transfer buffer.
         smaa.setup();
-        temporal.setup();
         tones = displayFormat;
         return true;
     } catch (const std::runtime_error& error) {

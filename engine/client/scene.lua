@@ -9,14 +9,15 @@ local sight = require("engine.client.sight")
 local Scene = {}
 Scene.__index = Scene
 
-function Scene.new(world, style, fonts)
+function Scene.new(world, style, fonts, loading)
+    if loading then loading:show("Licht und Schatten vorbereiten") end
     return setmetatable({
-        world = world, style = style, fonts = fonts,
+        world = world, style = style, fonts = fonts, loading = loading,
         horizon = style.scenery.horizon and style.scenery.horizon.new(),
         fixtures = style.scenery.fixtures and style.scenery.fixtures.new(),
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
-        renderer = Renderer.new(style.shadowSize, shader),
+        renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
@@ -27,14 +28,16 @@ function Scene.new(world, style, fonts)
 end
 
 function Scene:configure(graphics)
-    if not self.graphics then self.lens = Lens.new(self.renderer) end
+    local refresh = self.loading and self.loading.refresh
+    if self.loading then self.loading:show("Grafikeffekte vorbereiten") end
+    if not self.graphics then self.lens = Lens.new(self.renderer, refresh) end
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
     self.lod = graphics.lod or 1
     self.sight = sight[self.range].haze
     self.appliedSight = nil
-    self.renderer:film(graphics.film or {})
-    self.renderer:antialias(graphics.antialias or 1)
+    self.renderer:film(graphics.film or {}, refresh)
+    self.renderer:antialias(graphics.antialias or 1, refresh, graphics.focus)
     self.renderer:resolution(graphics.scale or 1)
     local size = graphics.shadowSize or self.style.shadowSize
     if size and size ~= self.shadows.resolution then
@@ -59,8 +62,13 @@ end
 -- Rebuild the draw list here so the next frame can start drawing as soon as the camera moves.
 function Scene:stream(player, warmup)
     self.tiles.transition = self.graphics and self.graphics.transition or 0
-    local deadline = self.tiles:update(player, warmup and 10 or nil, warmup)
-    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline, self.world.objects) end
+    local loading = self.loading
+    if loading then loading:show("Straßen und Häuser aufbauen") end
+    local deadline = self.tiles:update(player, warmup and 10 or nil, warmup, loading)
+    if self.horizon then
+        if loading then loading:show("Küste und Landschaft aufbauen") end
+        self.horizon:update(player, warmup, self.tiles, deadline, self.world.objects, loading)
+    end
     if self.objects and not warmup then self.objects:prepare(deadline) end
     self.tiles:view()
 end
@@ -81,6 +89,8 @@ function Scene:update(player, actors, time, warmup, defer)
         self.objects:update(player, not warmup)
     end
     if not defer then self:stream(player, warmup) end
+    local loading = self.loading
+    if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end
@@ -88,6 +98,11 @@ function Scene:update(player, actors, time, warmup, defer)
         local avatar = self.avatars[id] or self.style.avatar.new(id)
         self.avatars[id] = avatar
         if avatar.animate then avatar:animate(actor, time, actors, self.world) end
+        if loading then loading:pulse() end
+    end
+    if loading then
+        loading:show("Erstes Bild zeichnen")
+        self.loading = nil
     end
     if self.objects then self.objects:poses(self.world.dynamic, self.avatars) end
     if defer then

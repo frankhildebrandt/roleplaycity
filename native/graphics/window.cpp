@@ -62,6 +62,7 @@ void rpc::bindWindow(sol::state& lua) {
     photo::bind(lua);
     auto window = lua.create_named_table("window");
     window.set_function("open", &openWindow);
+    window.set_function("title", &SetWindowTitle);
     window.set_function("closing", &WindowShouldClose);
     window.set_function("focused", &IsWindowFocused);
     window.set_function("visible",

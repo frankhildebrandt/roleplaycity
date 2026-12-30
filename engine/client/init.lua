@@ -5,11 +5,16 @@ local Camera = require("engine.client.camera")
 local Scene = require("engine.client.scene")
 local Session = require("engine.client.session")
 local Fonts = require("engine.client.fonts")
+local Loading = require("engine.client.loading")
 local Client = {}
 Client.__index = Client
 
+local function title(game, config)
+    return "RoleplayCity  ·  " .. game.title .. "  |  " .. config.name
+end
+
 local function open(game, config)
-    window.open(1280, 800, "RoleplayCity  ·  " .. game.title .. "  |  " .. config.name, config.hidden or false)
+    window.open(1280, 800, game and title(game, config) or "RoleplayCity", config.hidden or false)
     window.limit(60)
     if config.slot ~= 0 then
         local x, y, w, h = window.monitor()
@@ -22,13 +27,25 @@ end
 
 function Client.new(game, config, devices)
     open(game, config)
-    local fonts, world = Fonts.new(), World.new(game.layout)
+    local fonts = Fonts.new()
+    local loading = Loading.new(fonts, config.hidden)
+    if loading then loading:show("Spielwelt einlesen") end
+    if not game then
+        local module = "games." .. config.game
+        game = loading and loading:load(module) or require(module)
+        window.title(title(game, config))
+    end
+    if window.closing() then return end
+    if loading then loading:show("Gebäude und Fahrzeuge vorbereiten") end
+    local world = World.new(game.layout)
     if game.prepare then game.prepare(world) end
     local style = require("games." .. game.id .. ".client")
     local self = setmetatable({
         game = game, config = config, style = style, voice = Voice.new(devices), world = world,
-        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts),
+        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts, loading),
+        fonts = fonts, loading = loading,
     }, Client)
+    if loading then loading:pulse() end
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
     if style.sound and not config.hidden then self.sound = style.sound.new() end
@@ -43,6 +60,11 @@ function Client.new(game, config, devices)
 end
 
 function Client:connect()
+    if self.session then
+        self.loading = Loading.new(self.fonts, self.config.hidden)
+        if not self.scene.tiles.x then self.scene.loading = self.loading end
+    end
+    if self.loading then self.loading:show("Mit dem Server verbinden") end
     if self.sound then self.sound:reset() end
     if self.hud.reset then self.hud:reset() end
     self.voice:close()
@@ -193,14 +215,27 @@ function Client:control(dt)
     self.session.host:flush()
 end
 
+local function finish(capture, afterSubmit)
+    if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
+    window.finish(afterSubmit)
+end
+
 function Client:render(time, capture)
     local inbox = self.session.inbox
     self.voice:update(self.session.players, inbox and inbox.line)
     local player = self.actors.visible[self.session.id]
+    if self.loading and not player then
+        local status = self.session.closed and self.session.status
+            or self.session.id and "Spielfigur und Startposition abrufen" or "Mit dem Server verbinden"
+        window.begin()
+        self.loading:draw(status, clock.now() - self.loading.start, self.session.closed)
+        return finish(capture)
+    end
     local paused = player and inbox and inbox.paused
     local editing = not paused and self.editor and self.editor.active and player
     local afterSubmit
     if editing then
+        if self.loading then self.loading:show("Charaktererstellung vorbereiten") end
         self.editor:render(self.scene.renderer, time)
     elseif player and not paused and self.hud and self.hud.preview then
         self.hud.preview:render(self.scene.renderer, time)
@@ -228,6 +263,7 @@ function Client:render(time, capture)
     else
         window.begin()
     end
+    self.loading = nil
     if self.sound then
         local listening = player and not paused and not self.session.closed and window.focused()
         self.sound:update(self, listening and player or nil, time)
@@ -247,8 +283,7 @@ function Client:render(time, capture)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end
     if self.session.packages then self.session.packages:capture() end
-    if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
-    window.finish(afterSubmit)
+    finish(capture, afterSubmit)
     if self.photos then self.photos:finish(self) end
 end
 
@@ -259,9 +294,10 @@ function Client:close()
     self.session:close("Beendet")
 end
 
-function Client.run(game, config)
+function Client.run(config)
     math.randomseed(os.time() + math.floor(clock.now() * 1e6))
-    local client = Client.new(game, config)
+    local client = Client.new(nil, config)
+    if not client or window.closing() then return end
     client:connect()
     local last = clock.now()
     local announced = false

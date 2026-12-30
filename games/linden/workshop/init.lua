@@ -1,7 +1,5 @@
 local Scene = require("engine.client.scene")
 local Fonts = require("engine.client.fonts")
-local style = require("games.linden.client")
-local layout = require("games.linden.layout")
 local Camera = require("games.linden.workshop.camera")
 local Map = require("games.linden.map")
 local Project = require("games.linden.workshop.project")
@@ -20,9 +18,14 @@ function Workshop.new(hidden, filename)
         local _, _, w, h = window.monitor()
         window.resize(math.min(1320, w - 24), math.min(820, h - 110))
     end
-    local fonts, project = Fonts.new(), Project.load(layout, nil, filename)
+    local fonts = Fonts.new()
+    local loading = require("engine.client.loading").new(fonts, hidden)
+    if loading then loading:show("Bauplan laden") end
+    local layout = loading and loading:load("games.linden.layout") or require("games.linden.layout")
+    local style = require("games.linden.client")
+    local project = Project.load(layout, nil, filename)
     local self = setmetatable({
-        time = 0, project = project, scene = Scene.new(project.world, style, fonts), fonts = fonts,
+        time = 0, project = project, scene = Scene.new(project.world, style, fonts, loading), fonts = fonts,
         camera = Camera.new(style.fov), map = Map.new(fonts), ui = UI.new(fonts),
         view = {scroll = 1, yaw = 0, x = 1303, y = 0.5, z = -2406, location = "Silbersee", snap = true},
     }, Workshop)

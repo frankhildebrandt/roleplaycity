@@ -61,6 +61,12 @@ MeshBuffer::Range range(Layer layer) {
 constexpr float softLight = 0.65f;
 } // namespace
 
+// The tree atlas uses its own render targets, independent of the player's graphics settings.
+void Recorder::warmPortraits(const Target& color) {
+    pipelines.get(Program::world, color);
+    pipelines.get(Program::canopy, color);
+}
+
 // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
 void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);

@@ -3,9 +3,9 @@ local shader = require("engine.client.shader")
 local Lens = {}
 Lens.__index = Lens
 
-function Lens.new(renderer)
+function Lens.new(renderer, refresh)
     local ok, source = pcall(shader, "post.fs")
-    if not ok or not renderer:effects(source) then return end
+    if not ok or not renderer:effects(source, refresh) then return end
     return setmetatable({renderer = renderer}, Lens)
 end
 

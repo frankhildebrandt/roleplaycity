@@ -47,7 +47,7 @@ void Portraits::bake(Recorder& recorder, std::span<const Geometry* const> trees,
     info.num_levels = levels;
     pictures.reset(checked(SDL_CreateGPUTexture(device(), &info), "create pictures"));
 
-    const Target target{lightFormat, depth, SDL_GPU_SAMPLECOUNT_1, false, true, true};
+    const auto target = format(depth);
     const auto light = screenTexture(info.width, info.height, target.color);
     const auto motion = screenTexture(info.width, info.height, target.motionFormat());
     info.type = SDL_GPU_TEXTURETYPE_2D;

@@ -1,3 +1,4 @@
+if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "driver" then

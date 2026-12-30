@@ -111,7 +111,7 @@ function Tiles:request(point)
 end
 
 -- Include cell generation in the budget shared with the horizon and upcoming object materials.
-function Tiles:update(point, budget, warmup)
+function Tiles:update(point, budget, warmup, loading)
     self.now = clock.now()
     local fade = not warmup and self.transition > 0
     expire(self, fade and self.now or math.huge)
@@ -144,6 +144,7 @@ function Tiles:update(point, budget, warmup)
         elseif old then
             retire(self, old)
         end
+        if loading then loading:pulse() end
         if clock.now() >= deadline then break end
     end
     return deadline

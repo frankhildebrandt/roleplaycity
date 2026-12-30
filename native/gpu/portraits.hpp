@@ -16,6 +16,10 @@ class Recorder;
 // eight directions and three elevations. The layout must match shaders/cards.glsl.
 class Portraits {
   public:
+    static Target format(SDL_GPUTextureFormat depth) {
+        return {lightFormat, depth, SDL_GPU_SAMPLECOUNT_1, false, true, true};
+    }
+
     // Draw one layer for each tree with the shaders of the scene. The recorder must hold the inputs of a scene.
     void bake(Recorder& recorder, std::span<const Geometry* const> trees, SDL_GPUTextureFormat depth, Frame frame);
     SDL_GPUTexture* texture() const { return pictures.get(); }

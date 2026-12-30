@@ -12,6 +12,7 @@
 #include "graphics/trance.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <string>
 
@@ -22,7 +23,7 @@ class PostProcess {
     PostProcess(const PostProcess&) = delete;
     PostProcess& operator=(const PostProcess&) = delete;
 
-    bool setup(const std::string& fragment);
+    bool setup(const std::string& fragment, const std::function<void()>& redraw);
     void configure(const FilmSettings& settings) { film.configure(settings); }
     void antialias(Antialias wanted) { edges = wanted; }
     void resolution(float share) { scale = std::clamp(share, 0.5f, 2.0f); }

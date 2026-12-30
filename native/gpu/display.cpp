@@ -40,7 +40,7 @@ const char* compiledBackend() {
 struct Display {
     DisplayWindow screen;
     SDL_GPUDevice* device{};
-    bool initialized{}, hidden{}, closing{};
+    bool initialized{}, hidden{}, closing{}, firstFrame{};
     int limit{}, fps{}, frames{};
     uint32_t photoWidth{};
     Uint64 deadline{}, sample{};
@@ -98,8 +98,7 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
     display.initialized = true;
     display.hidden = hidden;
     try {
-        const auto flags =
-            surface | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (hidden ? SDL_WINDOW_HIDDEN : 0);
+        const auto flags = surface | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
         display.screen.create(w, h, title.c_str(), flags);
         display.device = SDL_CreateGPUDevice(shaders, false, driver);
         if (!display.device) displayError("create GPU device");
@@ -109,6 +108,7 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
         if (!hidden) {
             claimWindow(display.screen.get());
             icon();
+            display.firstFrame = true;
         }
         resetInput(display.screen.get());
         display.closing = pollInput(display.screen.scale);
@@ -121,13 +121,18 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
 
 // Stream on the main thread while the GPU renders, before waiting for the frame limiter.
 void finish(sol::optional<sol::protected_function> afterSubmit) {
+    // Keep driver startup and the empty swapchain behind the launcher until we have content.
+    if (display.firstFrame) {
+        if (!SDL_ShowWindow(display.screen.get())) displayError("show game window");
+        display.firstFrame = false;
+    }
     finishDrawing(!display.photoWidth && display.screen.visible());
     if (afterSubmit) {
         auto result = (*afterSubmit)();
         if (!result.valid()) throw result.get<sol::error>();
     }
     pace();
-    display.closing = pollInput(display.screen.scale);
+    if (pollInput(display.screen.scale)) display.closing = true;
     display.screen.measure();
 }
 } // namespace
@@ -174,6 +179,7 @@ void rpc::closeWindow() {
 void rpc::bindWindow(sol::state& lua) {
     auto window = lua.create_named_table("window");
     window.set_function("open", &openWindow);
+    window.set_function("title", [](const char* title) { SDL_SetWindowTitle(display.screen.get(), title); });
     window.set_function("compiledBackend", &compiledBackend);
     window.set_function("backend",
                         [] { return display.device ? SDL_GetGPUDeviceDriver(display.device) : ""; });
