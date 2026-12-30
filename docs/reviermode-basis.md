@@ -1,10 +1,10 @@
 # Rollenmode 03 · Revierwechsel
 
 Sechs Hosen, Box- und Neoprenshorts, ein Kilt und sieben Schuhpaare
-für beide erwachsenen Figuren. Im Laden unter **Stil** die Kategorie
+für beide erwachsenen Figuren. Beim [Schneider](kleidung.md#beim-schneider) unter **Stil** die Kategorie
 **Hosen**, **Shorts**, **Röcke**, **Badehosen** oder **Schuhe** wählen und
 nach **Revierwechsel** filtern. Die Stücke lassen sich einzeln anprobieren,
-einfärben und kostenlos für die Garderobe mitnehmen.
+einfärben und für den Kleiderschrank nähen lassen.
 
 ![Die 16 Entwürfe im Spiel. Die ersten neun Felder zeigen Kantwasser, die letzten sieben Rostblüte.](reviermode-basis.png)
 

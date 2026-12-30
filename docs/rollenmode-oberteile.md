@@ -68,10 +68,9 @@ Die Taschen und der kurze Reißverschluss am Shirt sind fest vernäht.
 | `coat` | 104–110 | 7 im erweiterten Format | 111–128 |
 | `vest` | 8–10 | 6 | 11–64 |
 
-Der [Shop](../games/linden/character/service.lua) schaltet die Auswahl mit **Mitnehmen** frei.
-Es gibt keinen Einzelpreis im Kleidungskatalog. Bargeld und Konto bleiben unverändert. Nur erworbene
-Schnitte erscheinen im persönlichen Schrank. Die vorhandenen [Feldbreiten](../games/linden/character/details.lua)
-und [Besitzpositionen](../games/linden/character/ownership.lua) bleiben erhalten.
+Beim [Schneider](kleidung.md#beim-schneider) lässt sich jeder Schnitt als eigenes Stück bestellen. Nur erworbene
+Stücke erscheinen im Kleiderschrank. Die vorhandenen [Feldbreiten](../games/linden/character/details.lua)
+bleiben erhalten.
 
 Zum Bauen braucht der Generator die [lokalen CC0-Quellen](../assets/characters/README.md) unter `build/characters/mpfb/data` und
 `build/characters/system` sowie Python mit NumPy. Beide Generatoren akzeptieren `--output` für einen

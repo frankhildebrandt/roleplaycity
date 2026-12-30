@@ -1,10 +1,10 @@
 # Rollenmode 03 · Revierwechsel
 
-Geh im Modehaus in die Anprobe und öffne mit **G** die Galerie. Unter **Reviere**
+Öffne am Zeichenbrett beim [Schneider](kleidung.md#beim-schneider) mit **G** die Galerie. Unter **Reviere**
 siehst du jeden Look an deiner Figur. **Q/E** wechselt die Kollektion, die Pfeile
-wechseln den Look. **R** holt deinen Entwurf zurück. Mit **Anziehen** kommst du
-zurück in die Anprobe und kannst weitere Teile austauschen. Erst **Mitnehmen**
-legt die Auswahl kostenlos in die Garderobe.
+wechseln den Look. **R** holt deinen Entwurf zurück. Mit **Auswählen** kommst du
+zurück und kannst weitere Teile austauschen. Erst **Beauftragen**
+bestellt die Auswahl für deinen Schrank.
 
 ![Zwölf Rollen zwischen Fischmarkt und Zolltor](reviermode.png)
 

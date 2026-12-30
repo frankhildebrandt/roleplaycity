@@ -63,7 +63,7 @@ und Texte für spätere Werbetafeln. Die Namen in der Anprobe stammen aus dersel
   Beide [Detailformate](../games/linden/character/details.lua) verwenden für die
   hohen Bits die Positionen 550 und 551. Im kompakten Format bleiben 547–549
   null. Ältere Codes erhalten die fehlenden Bits automatisch als null.
-- Im [Besitz](../games/linden/character/ownership.lua) belegen 5–8 die freie Hälfte
+- Im früheren Besitzformat belegen 5–8 die freie Hälfte
   des bisherigen Maskenbytes. 9–16 nutzen zwei zusätzliche Hexzeichen am Ende
   des bisherigen Blocks. Hüte nutzen den bestehenden Platz von `headwear`.
 - Die [Schnitte](../games/linden/character/accessories/mask_patterns.lua) sitzen am

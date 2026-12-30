@@ -50,6 +50,16 @@ und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
 | 15 | Blumen Voss | Blüte | #592a47 | #d9555e | Antiqua |
 | 16 | Flimmerkorn | Kinostand | #832839 | #df972b | Grotesk |
 
+## Kleidermarken ohne eigene Fassade
+
+Beide Namen stehen nur an der Kleidung im Spiel: beim Kauf und im Kleiderschrank.
+Ein Schild am Haus oder ein Plakat gibt es für sie nicht.
+
+| Marke | Zeichen | Grundton | Akzent | Schrift |
+| --- | --- | --- | --- | --- |
+| Nadelöhr, Schneider im Nähzimmer des Zweitfadens | Nadelöhr, durch das ein Goldfaden läuft | #23323b | #c9a14a | Antiqua, kursiv |
+| Grundton, Grundausstattung neuer Figuren | Ausgefüllter Kreis über einer Linie | #4b5a5e | #e9e2d3 | Grotesk |
+
 ## Aushang
 
 Die [acht Plakate](../assets/brands/posters.png) haben das Seitenverhältnis
