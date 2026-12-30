@@ -95,6 +95,7 @@ struct rpc_main_out
     float2 corner [[user(locn0)]];
     float3 glow [[user(locn1)]];
     float spread [[user(locn2)]];
+    float remote [[user(locn3)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];
@@ -274,10 +275,11 @@ vertex rpc_main_out rpc_main(constant Frame& _62 [[buffer(0)]], const device Lam
     float3 ray = position - float3(_62.eye);
     float dist = length(ray);
     out.spread = fast::clamp(weather.z + (0.3499999940395355224609375 * weather.y), 0.0, 1.0);
+    out.remote = smoothstep(70.0, 150.0, dist);
     float size = fast::max(mix(1.2000000476837158203125, 2.599999904632568359375, out.spread), 0.007000000216066837310791015625 * dist) * source.halo;
     float param = dist;
-    float3 _720 = hazeAt(param, _62, veil, veilLight, position);
-    out.glow = ((source.light * mix(1.0, _62.skySun.w, source.distant)) * (float3(1.0) - _720)) * fast::min(1.0, 1100.0 / dist);
+    float3 _724 = hazeAt(param, _62, veil, veilLight, position);
+    out.glow = ((source.light * mix(1.0, _62.skySun.w, source.distant)) * (float3(1.0) - _724)) * fast::min(1.0, 1100.0 / dist);
     float4 center = _62.viewProjection * float4((position - float3(_62.origin)) - ((ray / float3(dist)) * 0.4000000059604644775390625), 1.0);
     float2 focal = float2(length(float3(_62.viewProjection[0].x, _62.viewProjection[1].x, _62.viewProjection[2].x)), length(float3(_62.viewProjection[0].y, _62.viewProjection[1].y, _62.viewProjection[2].y)));
     out.gl_Position = center + float4((out.corner * size) * focal, 0.0, 0.0);

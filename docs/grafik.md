@@ -70,6 +70,7 @@ Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argumen
 
 - Gleichzeitig leuchten bis zu 223 feste und 32 bewegte Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
 - Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.
+- Das Licht darf etwas unter der Leuchte hängen, damit es Gehäuse und Mast gut trifft. Bis 70 m zeichnet der Renderer dort nur einen weichen Schein. Hell ist allein das Lampenglas. Gib ihm deshalb das Material `0x18…` oder im Blender-Modell `lamp`. Erst ab 150 m, wenn das Glas zu klein wird, steht ein heller Punkt an der Stelle des Lichts.
 - Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
 - Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
 - Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand.
@@ -526,6 +527,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
+- `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.

@@ -65,6 +65,7 @@ if arg[2] == "panes" then return require("tests.panes") end
 if arg[2] == "looking_glass" then return require("tests.looking_glass") end
 if arg[2] == "spots" then return require("tests.spots") end
 if arg[2] == "lit_signs" then return require("tests.lit_signs") end
+if arg[2] == "lamp_glass" then return require("tests.lamp_glass") end
 if arg[2] == "gorge" then return require("tests.gorge") end
 if arg[2] == "skyline" then return require("tests.skyline") end
 if arg[2] == "steam" then return require("tests.steam") end
