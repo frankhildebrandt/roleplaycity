@@ -111,6 +111,9 @@ for motif = 2, 33 do
     preview(2, 128, motif, 384, 429+motif)
 end
 
+-- The black facings of the contrast blazer keep the chosen pattern too.
+assert(Tailoring.cloth({coat = 236, coatPrint = 4}, "coat") == Fabrics.style(4, Fabrics.contrast))
+
 -- Suits keep their pattern under the tonal trim. Workwear and jeans keep their contrast seams.
 for slot, cuts in pairs({coat = {{57, 146, 204}, {23, 194}}, jacket = {{3}, {2, 4}}, bottom = {{71, 104}, {26, 141}}}) do
     for i, list in ipairs(cuts) do

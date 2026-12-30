@@ -24,6 +24,11 @@ Blockabsatz, die Akzentfarbe den V-Riemen und den Zehensteg. Unter **Riemen & Ab
 wählst du für dasselbe Paar zwischen Uni, Blütenbatik, Holzmaserung und Holz & Batik.
 Beide Farben lassen sich unabhängig vom Muster ändern.
 
+Der **Lammfellstiefel Leopard** hat einen dicken, umgeschlagenen Schaft ohne Schnürung.
+Die Hauptfarbe färbt das Fell, die Akzentfarbe wärmt es rund um die Flecken. Die Flecken
+bleiben immer dunkelbraun. Der Shader setzt sie räumlich um den Fuß, damit sie sich an
+Spitze und Schienbein nicht verziehen.
+
 | Ursprüngliche Gruppe | Modelle in der Reihenfolge der gespeicherten Schnitte 2 bis 47 |
 | --- | --- |
 | Sport und Straße | Laufschuh, Hallenschuh, Basketballschuh, Skateschuh, Stadtsneaker |
@@ -80,7 +85,7 @@ Es zieht auch den Fächer und die hohe Schnürung unter eng anliegende Hosenbein
 
 Das gemeinsame Feld `shoePair` im [Editor](../games/linden/editor/dressing.lua) ordnet
 die Auswahl den vorhandenen Inventarplätzen zu. Bei `shoeCut = 1` bestimmt `shoes`
-das klassische Paar oder die bloßen Füße. Die Modelle mit `shoeCut` 2 bis 257 stehen
+das klassische Paar oder die bloßen Füße. Die Modelle mit `shoeCut` 2 bis 258 stehen
 in der Auswahl jeweils drei Plätze weiter hinten. Die bisherigen Nummern bleiben
 erhalten. Die Farben stehen in `shoeColor` und `shoeAccent`. Im Dienst hat die Uniform Vorrang.
 
@@ -99,7 +104,8 @@ die Modelle 32 bis 47. Für beide Grundkörper liegen die Dateien getrennt in
 `assets/characters` als `footwear-<Körper>.glb` und `footwear-extra-<Körper>.glb`.
 Die weiteren Bibliotheken entstehen jeweils mit `--pack <Paket>`.
 Das Paket `boardwalk` enthält den [Plateau-Zehentrenner](../scripts/characters/footwear/boardwalk.py)
-mit der Nummer 257, dem offenen Fuß und seiner Sockenvariante.
+mit der Nummer 257, dem offenen Fuß und seiner Sockenvariante. Das Paket `plush` enthält
+den [Lammfellstiefel](../scripts/characters/footwear/plush.py) mit der Nummer 258.
 Die Kimmnaht-Overknees tragen die Nummern 58 bis 67 und 148. Ihr Schaft ist zusätzlich
 an den Oberschenkel gebunden. Die Anprobe zeigt den gesamten Schaft, auch in der Kachel.
 Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen. Nach Änderungen
@@ -111,7 +117,7 @@ Die beiden Varianten entstehen zusammen mit den [Grundkörpern](../assets/charac
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py --extra
-for pack in harbour overknees elegance platforms track salon breeze quarter service kaje docklauf boardwalk; do
+for pack in harbour overknees elegance platforms track salon breeze quarter service kaje docklauf boardwalk plush; do
     build/characters/venv/bin/python -B scripts/characters/footwear/build.py --pack "$pack"
 done
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py --profiles games/linden/character/animation/lasts.lua

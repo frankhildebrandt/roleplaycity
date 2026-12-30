@@ -79,8 +79,9 @@ local function belongs(field, cuts)
 end
 
 belongs("top", {[12] = "Hemden", [55] = "Pullis", [98] = "Korsagen", [103] = "Korsagen", [223] = "Tops", [228] = "Blusen"})
-belongs("coat", {[4] = "Hoodies", [50] = "Mäntel", [115] = "Dienst", [146] = "Blazer"})
-belongs("shoePair", {[6] = "Sneaker", [29] = "High Heels", [148] = "Overknees", [193] = "Halbschuhe", [257] = "Plateaus"})
+belongs("coat", {[4] = "Hoodies", [50] = "Mäntel", [115] = "Dienst", [146] = "Blazer", [236] = "Blazer"})
+belongs("shoePair", {[6] = "Sneaker", [29] = "High Heels", [148] = "Overknees", [193] = "Halbschuhe", [257] = "Plateaus",
+                      [258] = "Boots"})
 belongs("trouserCut", {[25] = "Jeans", [97] = "Anzughosen", [173] = "Shorts"})
 belongs("stockingLength", {[23] = "Strumpfhosen", [36] = "Overknees", [37] = "Overknees"})
 belongs("headwear", {[50] = "Hüte", [53] = "Kopfschmuck", [74] = "Helme"})

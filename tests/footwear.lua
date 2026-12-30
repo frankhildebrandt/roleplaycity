@@ -89,7 +89,7 @@ for cut, code in pairs({
     local owned = Holdings.initial(code)
     assert(Holdings.has(owned, "shoeCut", cut) and not Holdings.has(owned, "shoeCut", 32))
 end
-assert(#Footwear.names == 257 and #Dressing.pairs == 260)
+assert(#Footwear.names == 258 and #Dressing.pairs == 261)
 assert(Look.limits.shoeCut == #Footwear.names)
 for _, body in ipairs(bodies) do
     palette(body)

@@ -1,3 +1,21 @@
+// Solid spots of uneven size sit in a loose lattice around the boot. The bind pose keeps them round
+// across the toe and shin, where a flat print would stretch. The second value is the warm halo around each spot.
+vec2 leopardSpots(vec3 p) {
+    p += 0.17 * sin(p.yzx * 2.3) + 0.06 * sin(p.zxy * 7.1);
+    vec3 base = floor(p - 0.5);
+    float nearest = 1.0;
+    for (int i = 0; i < 8; i++) {
+        vec3 cell = base + vec3(i & 1, (i >> 1) & 1, i >> 2);
+        vec4 id = fract(sin(vec4(dot(cell, vec3(12.99, 78.23, 37.72)), dot(cell, vec3(39.35, 11.14, 83.16)),
+                                 dot(cell, vec3(73.16, 52.24, 9.15)), dot(cell, vec3(26.65, 61.71, 45.43)))) * 437.585);
+        vec3 from = p - cell - 0.5 - 0.44 * (id.xyz - 0.5);
+        float along = dot(from, normalize(id.zxy - 0.5 + vec3(0.0, 0.01, 0.0)));
+        nearest = min(nearest, sqrt(max(dot(from, from) - 0.55 * along * along, 0.0)) - 0.31 - 0.16 * id.w);
+    }
+    float soft = clamp(0.7 * fwidth(nearest), 0.02, 0.4);
+    return 1.0 - smoothstep(vec2(-soft, 0.0), vec2(soft, 0.42), vec2(nearest));
+}
+
 // TEXCOORD_1.x stores the panel type, shared by every shoe on both rigs.
 vec3 shoeColor() {
     if (pass == 1) return vec3(1.0);
@@ -25,6 +43,12 @@ vec3 shoeColor() {
             float field = uv.y + 0.003 * sin(42.0 * uv.x + 0.25 * sin(75.0 * uv.y));
             return dye * (1.0 + 0.11 * layerRib(field, 0.005) + 0.07 * layerRib(field, 0.013));
         }
+    }
+    if (int(detail.w) == 258 && role < 2) {
+        // The accent warms the main dye around the spots, which always stay a dark brown.
+        vec2 spots = leopardSpots(rest * 56.0);
+        vec3 pelt = mix(dye, accent, 0.30 + 0.45 * spots.y) * (0.94 + 0.55 * grain);
+        return mix(pelt, vec3(0.062, 0.039, 0.030), spots.x);
     }
     float cut = detail.w;
     bool canvas = cut <= 6.0 || cut == 26.0 || (cut >= 98.0 && cut <= 115.0) ||

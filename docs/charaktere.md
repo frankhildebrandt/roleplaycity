@@ -4,7 +4,7 @@
 
 ## Ein eigenes Gesicht
 
-Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 16 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
+Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 17 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
 Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für alle Merkmale dieses Reiters. Die feinen Regler verändert er nur leicht. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
@@ -133,8 +133,6 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 
 Im Haarreiter öffnet **F** den [Katalog](../games/linden/character/hair_catalog.lua). Dasselbe bewirkt ein Klick auf die Mitte der Zeile oder auf **Alle anzeigen**. Die 72 Einträge inklusive rasierter Kopf stehen allen Figuren offen. **Q** wechselt die Länge, **E** den Stil. **R** leert die Filter. Navigiere mit den Pfeiltasten und drehe die Vorschau mit **1**, **2**, **3**. **Enter** übernimmt die Auswahl in den Entwurf. Die Änderung wird mit dem Speichern der ganzen Figur wirksam. Im Salon kannst du einen Hut zur Vorschau abnehmen. Im Spiel verstaut er das Haar, beim Ablegen erscheint deine gewählte Frisur wieder.
 
-Die Zeile **Färbung** legt einen Ton aus der [Farbpalette](../games/linden/palette.lua) über das Kopfhaar. **F** zeigt alle 128 Töne nach Farbfamilien, **R** stellt den Naturton wieder her. Augenbrauen und Bart behalten die Haarfarbe darunter. Die Vorlage Hagebutte kombiniert gefärbtes Haar mit dunklen Brauen.
-
 Die Auswahl reicht von kurzen Fades und Tollen über Stufenbobs und Locken bis zu Cornrows, Flechtkranz und Hochsteckfrisuren. Zur Orientierung dienten die öffentlichen Schnitt- und Stilbeispiele von [DIBO](https://barbershop-dibo.de/haarschnitt-trends-maenner/), [Friseur.com](https://www.friseur.com/frisuren/damen), [Friseur.org](https://www.friseur.org/damenfrisuren/kurzhaarfrisuren/), [Jeniz](https://jenizafrostyleshop.de/galerie/) und [Visavis](https://visavis-friseur.de/damen/hochsteckfrisuren/). Formen und Textur entstehen vollständig im [Generator](../scripts/characters/bake_styles.py). Fotos aus den Katalogen werden weder ausgeliefert noch zur Texturierung benutzt.
 
 Die beweglichen Haarpartien folgen zwei gewichteten Gelenken. Lange offene Haare, Flechtzöpfe und Pferdeschwänze federn bei Richtungswechseln und Bremsen unterschiedlich stark nach. Draußen wirkt der Wind, den auch der Wetterverlauf beeinflusst. Das geschieht lokal auf den Clientfiguren. Unter einem Hut, bei kurzem Haar und bei festgesteckten Knoten bleibt die Form stabil. Die Simulation nähert die Lage am Kragen an, einzelne Strähnen kollidieren nicht miteinander.
@@ -143,7 +141,7 @@ Die beweglichen Haarpartien folgen zwei gewichteten Gelenken. Lange offene Haare
 
 ### Haare färben
 
-Unter **Haare** steht neben den neun Naturfarben die **Färbung** mit den 128 Farben der [gemeinsamen Palette](../games/linden/palette.lua) in 16 Gruppen. **Verlauf** legt eine zweite Farbe auf die unteren Längen, etwa Schwarz unter Blau. Unter **Bart & Brauen** lassen sich beide ebenfalls frei färben. Ohne eigene Farbe folgt der Bart dem gefärbten Haar, die Brauen behalten die Naturfarbe. Wer danach eine Naturfarbe wählt, wäscht die Färbung heraus. Der Verlauf bleibt.
+Unter **Haare** steht neben den neun Naturfarben die **Färbung** mit den 128 Farben der [gemeinsamen Palette](../games/linden/palette.lua) in 16 Gruppen. **Verlauf** legt eine zweite Farbe auf die unteren Längen, etwa Schwarz unter Blau. Unter **Bart & Brauen** lassen sich beide ebenfalls frei färben. Ohne eigene Farbe folgt der Bart dem gefärbten Haar, die Brauen behalten die Naturfarbe. Wer danach eine Naturfarbe wählt, wäscht die Färbung heraus. Der Verlauf bleibt. Die Vorlage Hagebutte kombiniert gefärbtes Haar mit dunklen Brauen.
 
 [dyes.lua](../games/linden/character/dyes.lua) bestimmt die vier Farben einer Figur. Für den Verlauf braucht der [Haarshader](../shaders/hair.glsl) die Länge des Schnitts ab dem Scheitel. Trage neue Frisuren, die unter den Nacken reichen, in `Hair.reach` im [Katalog](../games/linden/character/hair_catalog.lua) ein.
 

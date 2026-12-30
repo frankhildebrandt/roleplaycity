@@ -39,6 +39,7 @@ for _, item in ipairs(require("games.linden.character.klint.shoes")) do
     Footwear.names[cut], packs[cut] = item[1], klintPack(cut)
 end
 Footwear.names[257], packs[257] = "Seepromenade · Plateau-Zehentrenner", "boardwalk"
+Footwear.names[258], packs[258] = "Lammfellstiefel · Leopard", "plush"
 
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
 function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)

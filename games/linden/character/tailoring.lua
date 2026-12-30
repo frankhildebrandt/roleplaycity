@@ -11,9 +11,10 @@ for _, cut in ipairs({19, 25, 30, 54, 55, 56, 57, 58, 59, 64, 65, 113, 135, 136,
 end
 for _, cut in ipairs({58, 71, 72, 74, 75, 97, 98, 100, 104, 105, 107, 109}) do suits.bottom[cut] = true end
 
--- Combine the chosen pattern with the tonal trim of a suit.
+-- Combine the chosen pattern with the tonal trim of a suit, or with the black facings of the contrast blazer.
 function Tailoring.cloth(look, slot)
     local pattern = look[slot .. "Print"] or 1
+    if slot == "coat" and look.coat == 236 then return Fabrics.style(pattern, Fabrics.contrast) end
     return suits[slot][look[slot]] and Fabrics.style(pattern, Fabrics.tonal) or pattern
 end
 
