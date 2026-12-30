@@ -107,7 +107,7 @@ function Layout.new(page, section, picker, draft, mode, zone)
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
         row.allows, row.fabric = entry.allows, entry.fabric
-        if row.kind == "swatches" and #row.options > 16 then
+        if row.kind == "swatches" and (#row.options > 16 or size / #row.options < 22) then
             row.kind, row.palette, row.options = "stepper", row.options, row.names
         end
         if entry.catalogue or page == 5 and row.kind == "stepper" then

@@ -112,6 +112,7 @@ add_executable(roleplaycity
     native/graphics/applique.cpp
     native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
+    native/graphics/body_hair.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
@@ -132,7 +133,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
-              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
+              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea swell gardens alleys influence combat summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice

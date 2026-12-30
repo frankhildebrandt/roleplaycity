@@ -107,6 +107,7 @@ local compact = {shoeCut = 256, neck = 16, briefs = 128, bra = 128, dress = 128,
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
 for _, key in ipairs(Collection.alterations) do compact[key] = 1 end
 for _, key in ipairs(Collection.layers) do compact[key] = 1 end
+for _, key in ipairs(require("games.linden.character.body_hair").fields) do compact[key] = 1 end
 local function layered(coat, limits, longest)
     local look = Look.neutral()
     for key, value in pairs(Look.limits) do look[key] = math.min(limits[key] or value, value) end

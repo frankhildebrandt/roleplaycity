@@ -1,6 +1,7 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
+local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local trims, alterations, layers = Collection.trims, Collection.alterations, Collection.layers
 
@@ -11,7 +12,7 @@ local Details = {
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
-Details.longest = 192
+Details.longest = 197
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
@@ -32,7 +33,8 @@ for _, key in ipairs({"top", "bottom", "shoeCut", "coat", "dress", "bra", "brief
     spare[key] = 10
 end
 local trimBits = 3
-local alterationBits = {Cloth = 7, Sheer = 3, Cover = 4}
+-- Only the new material fields are packed this tightly. Keep the published prefix intact.
+local alterationBits = {Cloth = 5, Sheer = 3, Cover = 3}
 local layerBits = {harness = 10, harnessColor = 7, harnessMetal = 7, harnessFinish = 4}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
@@ -54,7 +56,7 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    local first = #keys - #trims - #alterations - #layers
+    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers
     for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
@@ -94,15 +96,16 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     end
     assert(limits.neck <= 64)
     append("neck", 16, roomy and 2 or 0)
-    for i, key in ipairs(alterations) do
-        local count = alterationBits[key:sub(-5)]
-        assert(keys[first + #trims + i] == key and limits[key] <= 2^count)
+    -- New defaults are encoded as zero, so they cost nothing in existing profiles.
+    local index = first + #trims
+    local function extend(key, count)
+        index = index + 1
+        assert(keys[index] == key and limits[key] <= 2^count, key)
         append(key, 1, roomy and count or 0, roomy and limits[key] or 1)
     end
-    for i, key in ipairs(layers) do
-        assert(keys[first + #trims + #alterations + i] == key and limits[key] <= 2^layerBits[key])
-        append(key, 1, roomy and layerBits[key] or 0, roomy and limits[key] or 1)
-    end
+    for _, key in ipairs(BodyHair.fields) do extend(key, BodyHair.bits[key]) end
+    for _, key in ipairs(alterations) do extend(key, alterationBits[key:sub(-5)]) end
+    for _, key in ipairs(layers) do extend(key, layerBits[key]) end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize

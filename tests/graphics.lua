@@ -63,6 +63,8 @@ if arg[2] == "closure" then return require("tests.coat_closure_graphics") end
 if arg[2] == "coats" then return require("tests.coats_graphics") end
 if arg[2] == "swimwear" then return require("tests.swimwear_graphics") end
 if arg[2] == "costumes" then return require("tests.costumes_graphics") end
+if arg[2] == "body_hair" then return require("tests.body_hair_graphics") end
+if arg[2] == "body_hair_cost" then return require("tests.body_hair_cost") end
 if arg[2] == "underwear" then return require("tests.underwear_graphics") end
 if arg[2] == "briefs" then return require("tests.briefs_graphics") end
 if arg[2] == "shadows" then return require("tests.shadow_origin") end

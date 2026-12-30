@@ -1,5 +1,6 @@
 local Roles = require("games.linden.editor.roles")
 local Layout = require("games.linden.editor.layout")
+local BodyHair = require("games.linden.character.body_hair")
 local Fabrics = require("games.linden.character.fabrics")
 local Tiles = require("games.linden.editor.wardrobe_tiles")
 local Dressing = require("games.linden.editor.dressing")
@@ -96,7 +97,8 @@ local function stage(editor, layout, over)
     historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))
     historyButton(layout.redo, 1, #history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
-    for i, label in ipairs({editor.page == 2 and "Oberkörper" or wardrobe and "Nahansicht" or "Porträt", "Ganzkörper"}) do
+    local below = editor.page == 4 and editor.section > 1
+    for i, label in ipairs({editor.page == 2 and "Oberkörper" or (wardrobe or below) and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
         local x = zoom.x + (i - 1) * zoom.w / 2
         if selected then rect(x + 4, zoom.y + 4, zoom.w / 2 - 8, zoom.h - 8, zoom.h / 2, 0x385158) end
@@ -162,7 +164,7 @@ local function roll(editor, layout, over)
     button(area, over(area) and border or track)
     dice(area.x + (small and 16 or 21), area.cy)
     local label = editor.page == 1 and (editor.mode == "salon" and "Aussehen" or "Alles würfeln")
-        or (editor.page == 5 and "Würfeln" or "Nur " .. Layout.tabs[editor.page])
+        or (editor.page == 5 and "Würfeln" or "Nur " .. (editor.page == 4 and layout.sections[editor.section].label or Layout.tabs[editor.page]))
     centered(editor.fonts.bold, label, area.cx + 12, area.cy, small and 14 or 17, paper)
 end
 
@@ -273,6 +275,7 @@ local function description(row, value, look)
         return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
     end
     if row.allows then return end
+    if BodyHair.shaved(look, row.id) then return "Glatt rasiert" end
     if row.kind == "stepper" then return value .. " / " .. row.count end
     if row.precision then
         if value == row.reset then return row.id == "neckline" and "Natürlich" or "Neutral" end

@@ -1,5 +1,6 @@
 local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
+local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
@@ -128,6 +129,7 @@ end
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if BodyHair.labels[key] then return BodyHair.choose(look, key, value) end
     if key == "harness" then
         for field, choice in pairs(Harness.design(value)) do look[field] = choice end
         return

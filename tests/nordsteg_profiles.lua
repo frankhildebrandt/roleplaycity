@@ -52,6 +52,7 @@ local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32,
 for _, key in ipairs(require("games.linden.character.collection").trims) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.materials").fields) do releasedSizes[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").layers) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.body_hair").fields) do releasedSizes[key] = 1 end
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()

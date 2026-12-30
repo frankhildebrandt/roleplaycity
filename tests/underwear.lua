@@ -40,7 +40,8 @@ local function check(look, hidden)
     local top, bottom = look.bra > 1 and not hidden, look.briefs > 1
     local onePiece = Corvane.body(look.bra)
     local lower = onePiece and look.bra or look.briefs
-    local mannequin = top and look.bra == 17
+    local bare = top and look.bra == 17
+    local mannequin = bare and look.body == 2
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
@@ -114,7 +115,7 @@ local function check(look, hidden)
         worn[mesh.name] = part
     end
     if top then
-        assert((worn["bra" .. look.bra] == nil) == mannequin)
+        assert((worn["bra" .. look.bra] == nil) == bare)
         assert(worn["torso" .. look.bra] and worn.arms)
         assert(targets.opening == Underwear.openings[look.bra])
         assert(worn["torso" .. look.bra].mesh.back == (bottom and 0 or 1))
@@ -136,23 +137,23 @@ local function check(look, hidden)
             assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
         end
     end
-    local upper = mannequin and 2 or top and 3 or under and 1 or 0
-    local bare = not separate and (look.jacket or 1) == 1
+    local upper = bare and 2 or top and 3 or under and 1 or 0
+    local loose = not separate and (look.jacket or 1) == 1
     local trims = 0
     for slot, shown in pairs({bra = top, briefs = bottom}) do
         local cut = slot == "briefs" and lower or look[slot]
         local trim = worn[slot .. "Trim" .. cut]
-        local sold = not mannequin or slot == "briefs"
-        assert((trim ~= nil) == (shown and bare and sold and cut % 3 == 0))
+        local sold = not bare or slot == "briefs"
+        assert((trim ~= nil) == (shown and loose and sold and cut % 3 == 0))
         trims = trims + (trim and 1 or 0)
     end
     assert(#parts == 1 + upper + trims + (bottom and 3 or (top or under and onePiece) and 1 or 0))
 end
 
 -- A missing studio mask must never substitute the ordinary skin or mutate the outfit.
-local function missingMask(mask)
+local function missingMask(mask, body, studio)
     local parts, targets = {{}}, {}
-    local ok, err = pcall(Underwear.fit, {body = 1, bra = 17}, nil, parts, targets, {}, nil, true, true, mask)
+    local ok, err = pcall(Underwear.fit, {body = body, studio = studio, bra = 17}, nil, parts, targets, {}, nil, true, true, mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
@@ -188,8 +189,9 @@ for bra, code in pairs({[14] = "C002077VVVVVVOOOOOJZ00000000033022222000DB8C7F",
     assert(old.bra == bra and old.briefs == 13 and Look.encode(old) == code)
     assert(old.braColor == 12 and old.braPrint == 9 and old.briefsColor == 8 and old.briefsPrint == 16)
 end
-missingMask()
-missingMask(function() return nil end)
+missingMask(nil, 2)
+missingMask(function() return nil end, 2)
+missingMask(nil, 1, true)
 assert(Underwear.waist({trousers = 8, briefs = 2}) == "waist")
 assert(Underwear.waist({trousers = 2, briefs = 2}) == "waistDenim")
 assert(Underwear.waist({outfit = 8}) == "waistShorts")

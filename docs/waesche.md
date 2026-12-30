@@ -119,13 +119,19 @@ geglätteten Schneiderform. Das Mesh hat eine einfarbige, blickdichte
 Grundfläche ohne Fototextur. Der Unterkörper bleibt mit einem Slip, Shorts
 oder einer Hose bedeckt.
 
+Typ A trägt mit `bra = 17` seinen eigenen Hautton statt der Puppenfläche.
+Oberkörper, Arme und Taille benutzen dann `lowerSkin()` wie bei jedem anderen
+Oberteil. Der Brustbereich der Textur ist einfarbig gefüllt und zeigt keine
+Einzelheiten. Typ B und beide Figuren im Tätowierstudio (`studio = true`)
+behalten die stilisierte Form mit der Tattoo-Maske.
+
 Bei Wäsche und Badetops beträgt der Abstand zur Haut an der Kante jetzt
 1,3 mm. Der Texturcompiler blendet im Bereich der Grundschicht die letzten
 48 Pixel der freigegebenen Flächen zur Farbe der Schulter aus. Alle
 abgedeckten Bereiche behalten den einfarbigen Füllwert.
 
-Die Garderobe entscheidet, wann diese Variante sichtbar ist. Nur bei
-`top = true` und `bra = 17` braucht `fit` als neuntes Argument die Funktion
+Die Garderobe entscheidet, wann diese Variante sichtbar ist. Nur für die
+stilisierte Form mit `top = true` und `bra = 17` braucht `fit` als neuntes Argument die Funktion
 `studioMask()`. Sie liefert eine reine Tattoo-Maske, bei fehlenden Motiven
 eine leere Maske. Fehlt die Funktion oder liefert sie keinen Wert, bricht
 die Auswahl vor dem Anfügen der Teile ab.

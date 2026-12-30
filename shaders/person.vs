@@ -69,6 +69,25 @@ vec3 formerPosition(vec3 rested, vec3 folded, ivec4 bone) {
 #endif
 }
 
+// Body hair stores the direction of each tuft on an octahedron.
+vec3 tuftDirection(vec2 p) {
+    vec3 n = vec3(p, 1.0 - abs(p.x) - abs(p.y));
+    if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0);
+    return normalize(n);
+}
+
+// Both edges of a tuft lie on its middle line. Move them apart square to the view.
+void spreadTuft() {
+    vec3 across = cross(fiber, offset);
+    across *= uv.x * length(matModel[0].xyz) / max(length(across), 0.00001);
+    offset += across;
+#ifdef RPC_GPU
+    former += across;
+#endif
+    uv.x = uv.x < 0.0 ? -1.0 : 1.0;
+    secondary = vec2(1.0);
+}
+
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
     vec4 point = vec4(vertexPosition, 1.0);
@@ -107,6 +126,7 @@ void main() {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
             tint.a = min(1.0, length(vertexColor.xyz * 2.0 - 1.0));
         }
+        if (surface == 19) fiber = normalize(mat3(matModel) * mat3(pose) * tuftDirection(vertexTexCoord2));
     }
     rest = vertexPosition;
     offset = vec3(matModel * point);
@@ -116,6 +136,7 @@ void main() {
 #endif
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
+    if (surface == 19) spreadTuft();
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
     gl_ClipDistance[0] = mirrorDistance(offset);
 }

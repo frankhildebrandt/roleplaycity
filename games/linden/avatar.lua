@@ -2,6 +2,7 @@ local KCPD = require("games.linden.duty.kcpd")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
+local BodyHair = require("games.linden.character.body_hair")
 local Motion = require("games.linden.character.motion")
 local Hair = require("games.linden.character.hair_motion")
 local Coat = require("games.linden.character.coat_motion")
@@ -18,6 +19,7 @@ local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
 local Avatar = {}
 Avatar.__index = Avatar
+local hairRange = 14 -- metres, where the shader has faded the last body hair
 
 function Avatar.new()
     return setmetatable({}, Avatar)
@@ -43,17 +45,29 @@ local function dyed(part)
     return part.color + ((part.cloth or 0) > 0 and (255 - part.cloth) * 2^24 or 0)
 end
 
+local function attach(self, i)
+    local part = self.parts[i]
+    local span = self.batch:add(part.mesh, part.texture, part.kind, dyed(part), part.accent or 0,
+        (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false, part.far)
+    if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
+    for _, zone in ipairs(part.zones or {}) do self.batch:zone(i, zone[1], zone[2], zone[3]) end
+    return span
+end
+
+-- Only figures in reach grow their body hair, once per outfit.
+local function sprout(self)
+    self.shaved = true
+    for i = Wardrobe.grow(self.look, self.pose, self.parts) or math.huge, #self.parts do attach(self, i) end
+end
+
 local function dress(self, player, look)
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
-    self.batch = SkinBatch.new()
+    self.batch, self.shaved = SkinBatch.new(), not BodyHair.any(look)
     local loose, width = nil, 0
-    for i, part in ipairs(self.parts) do
-        local span = self.batch:add(part.mesh, part.texture, part.kind, dyed(part), part.accent or 0,
-            (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
-        if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
-        for _, zone in ipairs(part.zones or {}) do self.batch:zone(i, zone[1], zone[2], zone[3]) end
+    for i in ipairs(self.parts) do
+        local span = attach(self, i)
         if span and i ~= self.parts.skirt and i ~= self.parts.border then
             loose = loose or {}
             loose[#loose + 1] = i
@@ -126,6 +140,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
     if distance and not self.ragdoll.rig
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
+    if not self.shaved and (not distance or distance < hairRange) then sprout(self) end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale,
                   player.wetness and player.wetness.amount or 0, owner)

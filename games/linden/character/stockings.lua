@@ -53,6 +53,20 @@ function Stockings.closedToe(cut)
     return cut >= 27 and cut <= 31 or cut == 34 or cut == 36 or cut == 37
 end
 
+-- Upper edges in metres on the taller rig, from the second length on. Keep them in step with stocking_cuffs.glsl.
+Stockings.tops = {
+    0.142, 0.254, 0.362, 0.430, 0.501, 0.568, 0.614, 0.711, 0.662, 0.686,
+    0.591, 0.790, 0.174, 0.212, 0.308, 0.397, 0.467, 0.537, 0.638, 0.747,
+    1.080, 1.080, 0.484, 0.604, 0.412, 0.493,
+    0.453, 0.323, 0.567, 0.513, 0.473, 0.526, 0.463, 0.655,
+    0.695, 0.750,
+}
+
+function Stockings.height(look)
+    local top = Stockings.tops[look.stockings - 1]
+    return top and top * (look.body == 2 and 0.903 or 1) or -1
+end
+
 -- A reinforced opaque upper panel meets the knitted legs on the same moving seam.
 function Stockings.waist(look, add, shape, skin, tone)
     local rig, cut = Tailoring.rig(look.body), look.stockings

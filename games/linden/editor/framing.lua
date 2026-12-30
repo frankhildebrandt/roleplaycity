@@ -35,6 +35,15 @@ local views = {
     ringsL = {bone = "middle_01_l", offset = 0.01, height = 0.24, width = 0.19, yaw = -1.30},
     ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
 }
+-- Body hair. The names match the forms of each area.
+views.chestHair = {down = 0.44, height = 0.92, width = 0.74, yaw = 0}
+views.backHair = {down = 0.44, height = 0.92, width = 0.74, yaw = math.pi}
+views.armsHair = {y = 1.28, height = 0.70, width = 0.66, yaw = -1.05}
+views.forearmsHair = {y = 1.06, height = 0.62, width = 0.60, yaw = -1.05}
+views.legsHair = {y = 0.50, height = 1.24, width = 0.72, yaw = 0.40, lift = 0.5}
+views.buttocksHair = {y = 0.90, height = 0.72, width = 0.66, yaw = math.pi}
+views.intimateHair = {y = 0.94, height = 0.72, width = 0.66, yaw = 0.25}
+views.bodyHair = {y = 0.88, height = 2.05, width = 0.95, yaw = 0.25, lift = 0.5}
 views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
 views.shirt, views.cuff, views.briefs = views.torso, views.hosiery, views.waist
 -- Appliques, seen by the wearer.

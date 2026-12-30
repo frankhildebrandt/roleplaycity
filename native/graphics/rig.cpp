@@ -1,4 +1,5 @@
 #include "rig.hpp"
+#include "body_hair.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "gpu/mesh_image.hpp"
@@ -117,7 +118,8 @@ class Rig {
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick,
-                                                   readAppliques(weights["appliques"]));
+                                                   readAppliques(weights["appliques"]),
+                                                   weights.get_or("hairy", false));
         }
         throw std::runtime_error("Missing mesh " + name);
     }
@@ -137,6 +139,33 @@ class Rig {
         return result;
     }
 };
+
+// One call covers a whole figure: skins as {mesh, knit}, the meshes above them, and one row per hairy area.
+sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::table& skins, const sol::table& cloth,
+                    const sol::table& growth) {
+    std::vector<rpc::hair::Skin> roots;
+    for (std::size_t i = 1; i <= skins.size(); ++i) {
+        const sol::table skin = skins[i];
+        roots.push_back({skin.get<rpc::SkinMesh*>(1), skin.get_or(2, -1.0f)});
+    }
+    std::vector<const rpc::SkinMesh*> covers;
+    for (std::size_t i = 1; i <= cloth.size(); ++i)
+        covers.push_back(cloth.get<rpc::SkinMesh*>(i));
+    std::vector<rpc::hair::Growth> rows;
+    for (std::size_t i = 1; i <= growth.size(); ++i) {
+        const sol::table row = growth[i];
+        const int area = row.get<int>("area");
+        if (area < 1 || area > rpc::hair::areas) throw std::invalid_argument("Unknown area for body hair");
+        rows.push_back({static_cast<rpc::hair::Area>(area - 1), row.get<int>("form"),
+                        std::clamp(row.get<float>("length"), 0.0f, 0.25f), std::clamp(row.get<float>("curl"), 0.0f, 1.0f),
+                        std::clamp(row.get<float>("lift"), 0.0f, 10.0f), std::clamp(row.get<float>("mess"), 0.0f, 1.0f),
+                        row.get<std::uint32_t>("color")});
+    }
+    sol::table result(state, sol::create);
+    for (auto& mesh : rpc::hair::grow(pose, roots, covers, rows))
+        result.add(std::move(mesh));
+    return result;
+}
 } // namespace
 
 namespace rpc {
@@ -303,6 +332,7 @@ void Pose::upload(int location) {
 #endif
 
 void bindRig(sol::state& lua) {
+    lua.set_function("growHair", growHair);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,

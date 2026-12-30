@@ -1,3 +1,4 @@
+local BodyHair = require("games.linden.character.body_hair")
 local Dressing = require("games.linden.editor.dressing")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
@@ -122,7 +123,7 @@ function Editor:focus(section)
     self.preview.view = nil
     if self.page >= 4 then self:choose(1) end
     if self.page == 5 then return end
-    if self.page == 4 then return self.preview:angle(1) end
+    if self.page == 4 then return section == 1 and self.preview:angle(1) end
     if self.page == 2 then
         self.preview:frame("proportions", self.draft)
         if section ~= 2 then self.preview.zoom = 0 end
@@ -147,9 +148,10 @@ function Editor:choose(row)
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
 end
 
--- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
+-- One key opens the list of the selected row. Rows without a list lead to the first one of their section.
 function Editor:listed()
-    return self:rows()[self.row].catalogue and self.row or 1
+    local rows = self:rows()
+    return rows[self.row].catalogue and self.row or rows[1].catalogue and 1
 end
 
 function Editor:gallery()
@@ -287,13 +289,20 @@ function Editor:randomize()
         self.preview.zoom = 0
         return
     end
+    if self.page == 4 and self.section > 1 then
+        for _, row in ipairs(Catalog.rows(4, self.section)) do self.draft[row[1]] = math.random(Look.limits[row[1]]) end
+        return
+    end
     local choices = Identity.generate(math.random, self.draft)
     if self.page == 2 then
         choices.neckline = math.random(Look.limits.neckline)
         choices.chest, choices.bust = math.random(Look.limits.chest), math.random(Look.limits.bust)
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
-        Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+        -- New hair on the head leaves the hair on the body alone.
+        Catalog.each(self.page, function(field)
+            if not BodyHair.labels[field] then self.draft[field] = choices[field] end
+        end)
     end
 end
 
