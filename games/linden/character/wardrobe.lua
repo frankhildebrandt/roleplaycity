@@ -275,7 +275,8 @@ function Wardrobe.fit(look, ink)
     local face = head .. table.concat(shape)
     add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
-    parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
+    -- Skin without stubble lends its second colour to the brow pencil.
+    parts[1].accent, parts[1].variant = beard[5] and beardColor or color, (beard[5] or 0) + 8 * (look.freckles - 1)
     look = Stockings.held(look)
     local harness = not suit and Harness.worn(look)
     if harness then targets.cinch, targets.gathered = Harness.outline(look, targets), look.harness end
@@ -307,7 +308,8 @@ function Wardrobe.fit(look, ink)
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]
-    add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
+    -- Bold make-up paints the brow on the skin instead.
+    if look.glam ~= 2 then add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt) end
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
     local covered = Outfit.masked(look)
     local masked = covered or Masks.coversEyes(look) or Headwear.fullFace(look)

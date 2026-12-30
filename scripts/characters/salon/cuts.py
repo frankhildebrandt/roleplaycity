@@ -74,5 +74,6 @@ CUTS = {
     "curls": Cut(back=318, side=286, part=12, volume=24, front=.8, flare=12, split=.46, tip=40, wave=(6, 56, .4)),
     "box": Cut(back=392, side=360, volume=10, front=.9, flare=4, split=.44),
     "braidbob": Cut(back=128, side=124, volume=10, front=.9, flare=6),
+    "full": Cut(back=262, side=238, volume=39, front=.46, face=(68, 0, -60), bow=1.2, flare=13, curl=-16, split=.62, tip=22, ragged=.04),
     "halfbun": Cut(back=300, side=280, volume=11, split=.46, wave=(5, 118, .3), tip=22, ragged=.05, tied=.13),
 }

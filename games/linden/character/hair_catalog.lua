@@ -79,6 +79,7 @@ Hair.cuts = {
     {"Messy Bun", 2, 5, "messybun"},
     {"Banane", 2, 5, "roll"},
     {"Bubble Ponytail", 3, 5, "bubble"},
+    {"Volle Längen", 3, 1, "full"},
 }
 
 -- A tint only colours the hair on the head. Brows and beard keep the natural shade.

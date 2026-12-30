@@ -37,6 +37,20 @@ for body = 1, 2 do
     assert(parts[3].variant == -64 and parts[4].variant == 9)
 end
 
+-- Bold make-up tells the pencil which brow it fills. The highest code still fits a 32-bit float exactly.
+for brow = 1, Look.limits.brows do
+    for glam = 1, Look.limits.glam do
+        local parts = {{kind = 1, variant = 65535}}
+        Cosmetics.bones({body = 1, build = 1, fullness = 1, brows = brow, glam = glam}, parts)
+        assert(parts[1].variant == 65535 + 65536 * (15 + 16 * (glam - 1) * brow) and parts[1].variant < 2^24)
+    end
+end
+local bold, thick = Look.neutral(), {}
+bold.glam, bold.lashes = 2, 3
+Cosmetics.apply(bold, {variant = 0}, thick)
+assert(thick.variant == 6)
+assert(Look.decode(Look.encode(bold)).glam == 2 and Look.decode(Look.encode(bare)).glam == 1)
+
 for beard = 0, Look.limits.beard - 1 do
     for freckles = 0, Look.limits.freckles - 1 do check(beard + 8 * freckles) end
 end

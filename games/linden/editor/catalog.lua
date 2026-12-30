@@ -69,6 +69,7 @@ local face = {
     },
     {
         title = "Make-up", reset = 1,
+        stepper("glam", "Wirkung", Cosmetics.labels.glam),
         pigment("lipstick", "Lippenstift", 0xd96375, 0xed5238, 0xc71321, 0xa31f52, 0x6e111c, 0xa14a40, 0x6b214d),
         pigment("eyeshadow", "Lidschatten", 0xedbf82, 0xa15729, 0x99597d, 0x5e2957, 0x5e7d5c, 0x263b61, 0x332e36),
         pigment("blush", "Rouge", 0xff703b, 0xf04561, 0xbd472b),

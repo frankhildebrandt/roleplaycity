@@ -32,7 +32,7 @@ return function(client, game)
         local picker = editor.picker
         picker:filter(3, 5)
         picker:choose(#picker.ids)
-        assert(picker.draft.hair == #Hair.cuts)
+        assert(picker.draft.hair == picker.ids[#picker.ids] and Hair.cuts[picker.draft.hair][3] == 5)
         editor.preview:angle(2)
         capture("profil", width)
         editor.preview:angle(3)

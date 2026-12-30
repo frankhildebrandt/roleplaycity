@@ -5,7 +5,7 @@ local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local trims, alterations, layers = Collection.trims, Collection.alterations, Collection.layers
 local fits, extraTorso = Collection.fits, Torso.spacious
-local tail = #trims + #BodyHair.fields + #alterations + #layers + #fits + #extraTorso + 1
+local tail = #trims + #BodyHair.fields + #alterations + #layers + #fits + #extraTorso + 2
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -37,6 +37,7 @@ end
 local trimBits = 3
 -- Only the new material fields are packed this tightly. Keep the published prefix intact.
 local alterationBits = {Cloth = 5, Sheer = 3, Cover = 3}
+local finish = {hairTint = 4, glam = 1}
 local layerBits = {harness = 10, harnessColor = 7, harnessMetal = 7, harnessFinish = 4}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
@@ -122,10 +123,13 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         }
         bits = bits + count
     end
-    -- The hair tint closes the spacious page. Its five bits leave room for 32 shades.
-    assert(keys[#keys] == "hairTint" and limits.hairTint <= 32)
-    append("hairTint", 1, roomy and 5 or 0, roomy and limits.hairTint or 1)
-    slots[#slots].spacious = true
+    -- The hair tint and the bold make-up fill the spacious page to its last bit.
+    assert(keys[#keys - 1] == "hairTint" and keys[#keys] == "glam")
+    for key, count in pairs(finish) do assert(limits[key] == 2^count, key) end
+    for i = #keys - 1, #keys do
+        append(keys[i], 1, roomy and finish[keys[i]] or 0, roomy and limits[keys[i]] or 1)
+        slots[#slots].spacious = true
+    end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize

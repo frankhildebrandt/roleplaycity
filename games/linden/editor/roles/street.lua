@@ -66,10 +66,10 @@ return {
     {"Glutherz", {
         top = 280, topColor = 23, bottom = 198, bottomColor = 21, shoeCut = 6, shoeColor = 3, shoeAccent = 17,
     }, {
-        body = 2, profile = 1, hair = 8, color = 1, hairTint = 2, skin = 1, eyes = 4, brows = 5,
-        browTilt = 7, browHeight = 2, lipstick = 6, eyeshadow = 8, eyeliner = 4, lashes = 3, blush = 1,
-        shape = 4, cheeks = 2, bones = 6, jaw = 2, chin = 3, nose = 3, lips = 6, width = 3, tilt = 7,
+        body = 2, profile = 1, hair = 72, color = 1, hairTint = 2, skin = 2, eyes = 4, brows = 5,
+        browTilt = 7, browHeight = 2, glam = 2, lipstick = 4, eyeshadow = 8, eyeliner = 4, lashes = 3,
+        shape = 4, cheeks = 5, bones = 4, jaw = 3, chin = 3, nose = 3, lips = 7, width = 3, tilt = 7,
         bust = 7, bustL = 5, bustR = 5, build = 4, belly = 2, fitness = 1,
-        fullness = 1, armSize = 3,
+        fullness = 3, armSize = 3,
     }},
 }

@@ -15,7 +15,7 @@ Im Reiter **Gesicht** wechselt **Q/E** zwischen sechs Bereichen. Der Würfel erz
 | Nase | Breite, Länge, Tiefe, Rücken und Spitze |
 | Mund | Lippenfülle, Mundbreite, Position, Winkel und Kinnlänge |
 | Details | Fünf Brauenformen, Höhe, Winkel, Ohrengröße und fünf Stufen für Sommersprossen |
-| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern. Lidschatten Anthrazit und Lidstrich Flügel ergeben zusammen Smokey Eyes |
+| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern. **Wirkung** wechselt von dezent zu ausdrucksstark: Der Brauenstift füllt die gewählte Brauenform, der Lidschatten wird zu Smokey Eyes in seinem Farbton, die Lippen bekommen eine dunkle Kontur und Grundierung nimmt den Wangen die Röte |
 
 In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/editor/catalog.lua). Grundkörper, Profil, Alter, Hautton, Frisur, Kleidung, Pose und Beleuchtung bleiben pro Reihe gleich.
 
@@ -128,7 +128,7 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 
 ## Frisuren
 
-Im Haarreiter öffnet **F** den [Katalog](../games/linden/character/hair_catalog.lua). Dasselbe bewirkt ein Klick auf die Mitte der Zeile oder auf **Alle anzeigen**. Die 71 Einträge inklusive rasierter Kopf stehen allen Figuren offen. **Q** wechselt die Länge, **E** den Stil. **R** leert die Filter. Navigiere mit den Pfeiltasten und drehe die Vorschau mit **1**, **2**, **3**. **Enter** übernimmt die Auswahl in den Entwurf. Die Änderung wird mit dem Speichern der ganzen Figur wirksam. Im Salon kannst du einen Hut zur Vorschau abnehmen. Im Spiel verstaut er das Haar, beim Ablegen erscheint deine gewählte Frisur wieder.
+Im Haarreiter öffnet **F** den [Katalog](../games/linden/character/hair_catalog.lua). Dasselbe bewirkt ein Klick auf die Mitte der Zeile oder auf **Alle anzeigen**. Die 72 Einträge inklusive rasierter Kopf stehen allen Figuren offen. **Q** wechselt die Länge, **E** den Stil. **R** leert die Filter. Navigiere mit den Pfeiltasten und drehe die Vorschau mit **1**, **2**, **3**. **Enter** übernimmt die Auswahl in den Entwurf. Die Änderung wird mit dem Speichern der ganzen Figur wirksam. Im Salon kannst du einen Hut zur Vorschau abnehmen. Im Spiel verstaut er das Haar, beim Ablegen erscheint deine gewählte Frisur wieder.
 
 Die Auswahl reicht von kurzen Fades und Tollen über Stufenbobs und Locken bis zu Cornrows, Flechtkranz und Hochsteckfrisuren. Zur Orientierung dienten die öffentlichen Schnitt- und Stilbeispiele von [DIBO](https://barbershop-dibo.de/haarschnitt-trends-maenner/), [Friseur.com](https://www.friseur.com/frisuren/damen), [Friseur.org](https://www.friseur.org/damenfrisuren/kurzhaarfrisuren/), [Jeniz](https://jenizafrostyleshop.de/galerie/) und [Visavis](https://visavis-friseur.de/damen/hochsteckfrisuren/). Formen und Textur entstehen vollständig im [Generator](../scripts/characters/bake_styles.py). Fotos aus den Katalogen werden weder ausgeliefert noch zur Texturierung benutzt.
 
