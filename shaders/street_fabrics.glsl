@@ -150,6 +150,16 @@ vec3 heartDenim(vec3 dye, int role, float along) {
     return mix(dye, vec3(0.90, 0.89, 0.86), 0.92 * thread);
 }
 
+// The contrast blazer cuts collar, lapels and pocket flaps from black cloth, whatever the chosen dye and pattern.
+vec3 blackFacing(int role, vec3 fabric, float along) {
+    if (role == 0) return fabric;
+    if (role == 1) return mix(colDiffuse.rgb, fabric, 0.09);
+    float twill = layerRib(along + rest.y, 0.0036);
+    vec3 cloth = vec3(0.047, 0.043, 0.048) * (1.0 + 0.24 * twill);
+    if (role == 5) return cloth;
+    return role == 2 ? vec3(0.085, 0.078, 0.082) : cloth * 1.7;
+}
+
 vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
     if (style == 33) return polishedHide(fabric * (role == 2 ? 0.65 : 1.0));
     if (style == 34) {
@@ -190,6 +200,7 @@ vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
         return yarn * (0.97 + 0.14 * rib);
     }
     if (style == 47) return suitTrim(role, fabric);
+    if (style == 48) return blackFacing(role, fabric, along);
     if (style == 49) {
         // Fine, slightly uneven ribs in soft jersey. The raised loops catch just enough light to read on black.
         float course = knitCourse((variant & 32768) != 0);

@@ -63,11 +63,17 @@ return {
         top = 227, topColor = 17, bottom = 177, bottomColor = 19, eyewear = 2, frameColor = 18, neck = 18,
         shoeCut = 6, shoeColor = 17, shoeAccent = 19,
     }, {body = 2, hair = 69, color = 2, skin = 3}},
+    {"Samtpfote", {
+        coat = 236, coatColor = 118, top = 225, topColor = 17, bottom = 2, bottomColor = 82,
+        eyewear = 72, frameColor = 23, shoeCut = 258, shoeColor = 5, shoeAccent = 7,
+    }, {body = 2, hair = 30, color = 7, beardCut = 6, beardColor = 9, lipstick = 4, age = 3, skin = 4,
+        shape = 7, jaw = 6, cheeks = 4, nose = 6, lips = 6, height = 6, build = 4, fitness = 7,
+        bust = 3, hipWidth = 4, thighSize = 4, glutes = 4}},
     {"Glutherz", {
         top = 280, topColor = 23, bottom = 198, bottomColor = 21, shoeCut = 6, shoeColor = 3, shoeAccent = 17,
     }, {
-        body = 2, profile = 1, hair = 72, color = 1, hairTint = 2, skin = 2, eyes = 4, brows = 5,
-        browTilt = 7, browHeight = 2, glam = 2, lipstick = 4, eyeshadow = 8, eyeliner = 4, lashes = 3,
+        body = 2, profile = 1, hair = 72, color = 1, hairDye = 54, skin = 2, eyes = 4, brows = 5,
+        browTilt = 7, browHeight = 2, lipstick = 4, eyeshadow = 8, eyeliner = 4, lashes = 3,
         shape = 4, cheeks = 5, bones = 4, jaw = 3, chin = 3, nose = 3, lips = 7, width = 3, tilt = 7,
         bust = 7, bustL = 5, bustR = 5, build = 4, belly = 2, fitness = 1,
         fullness = 3, armSize = 3,

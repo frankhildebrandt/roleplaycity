@@ -128,7 +128,9 @@ vec3 fabricColor() {
     int role = panel != 0 ? 0 : int(round(secondary.x));
     // Inside a fold, the reverse of the cloth shares the unprinted, shaded dye of its facing.
     bool reverse = !gl_FrontFacing && (uv.x < -0.75 || (role <= 2 && tint.g > 0.0 && tint.g < 1.0));
-    if (reverse || role == 6 || (role == 7 && uv.x < -0.75)) return colDiffuse.rgb * 0.44;
+    if (reverse || (role == 6 && !hide()) || (role == 7 && uv.x < -0.75)) return colDiffuse.rgb * 0.44;
+    // Bindings and lapels are cut from the same hide. Only the shell can carry a painted pattern.
+    if (hide() && (role != 0 || (material() == 0 && (variant & 127) == 0))) return leatherColor(role, colDiffuse.rgb);
     int id = (role >= 1 && role <= 4) ? 128 + role : 1 + (variant & 127);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
@@ -195,7 +197,8 @@ vec3 fabricColor() {
         return mix(0.77 * fabric, vec3(0.87, 0.92, 1.0), glint + rim + 0.27 * edge * edge);
     }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
-    int finish = (variant >> 20) & 3;
+    int finish = (variant >> 20) & 7;
+    if (finish >= 4) return hide() ? leatherColor(role, fabric) : fabric;
     if (finish != 0) return fabricFinish(finish, role, id, fabric);
     return fabric;
 }

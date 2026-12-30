@@ -5,16 +5,17 @@ local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local trims, alterations, layers = Collection.trims, Collection.alterations, Collection.layers
 local fits, extraTorso = Collection.fits, Torso.spacious
-local tail = #trims + #BodyHair.fields + #alterations + #layers + #fits + #extraTorso + 2
+-- Colours of the salon with their widths. Each dye has room for 255 shades.
+local salon = {{"hairDye", 8}, {"tipDye", 8}, {"beardDye", 8}, {"browDye", 8}, {"eyeStyle", 3}}
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
-Details.longest = 200
+Details.longest = 208
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
@@ -37,7 +38,6 @@ end
 local trimBits = 3
 -- Only the new material fields are packed this tightly. Keep the published prefix intact.
 local alterationBits = {Cloth = 5, Sheer = 3, Cover = 3}
-local finish = {hairTint = 4, glam = 1}
 local layerBits = {harness = 10, harnessColor = 7, harnessMetal = 7, harnessFinish = 4}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
@@ -59,7 +59,7 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    local first = #keys - tail
+    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #extraTorso - #salon
     for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
@@ -123,12 +123,10 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         }
         bits = bits + count
     end
-    -- The hair tint and the bold make-up fill the spacious page to its last bit.
-    assert(keys[#keys - 1] == "hairTint" and keys[#keys] == "glam")
-    for key, count in pairs(finish) do assert(limits[key] == 2^count, key) end
-    for i = #keys - 1, #keys do
-        append(keys[i], 1, roomy and finish[keys[i]] or 0, roomy and limits[keys[i]] or 1)
-        slots[#slots].spacious = true
+    for _, field in ipairs(salon) do extend(unpack(field)) end
+    for _, key in ipairs({"lipstick", "eyeshadow"}) do
+        assert(limits[key] == 2 * Details.base[key])
+        append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
     end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")

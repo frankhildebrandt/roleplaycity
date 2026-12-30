@@ -4,7 +4,7 @@ from importlib import import_module
 
 PACKS = ("harbour", "overknees", "elegance", "platforms", "track", "salon", "breeze",
          "quarter", "service", "kaje", "docklauf",
-         "klint-city", "klint-night", "klint-day", "klint-studio", "boardwalk")
+         "klint-city", "klint-night", "klint-day", "klint-studio", "boardwalk", "plush")
 
 
 def load(pack):

@@ -54,7 +54,7 @@ def hood(shell, edge, shoulder, radial, style):
     shell.facing(rows, [BAND, STITCH, CLOTH, CLOTH, BAND], inner, closed=False)
 
 
-def collar(shell, guide, shoulder, cut):
+def collar(shell, guide, shoulder, cut, role=CLOTH):
     """Level the stand above the neckline, then roll the outside over the shoulder seam."""
     edge, angle = neckline(guide, 48)
     edge, angle = edge[8:-7], angle[8:-7]
@@ -73,4 +73,4 @@ def collar(shell, guide, shoulder, cut):
     spread = 0.008 + (width - 0.008) * fade(-0.49, 0.15, radial[:, 2])
     outside = shifted(edge, spread[:, None] * radial + [0, -0.011, 0])
     inside = shifted(edge, -0.004 * radial + [0, -0.015, 0])
-    shell.facing([top, turn, outside], [STITCH, BAND if cut.collar == "rib" else CLOTH], inside, closed=False)
+    shell.facing([top, turn, outside], [STITCH, BAND if cut.collar == "rib" else role], inside, closed=False)

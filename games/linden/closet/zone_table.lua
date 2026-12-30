@@ -1,6 +1,6 @@
 -- Written by scripts/characters/zones/bake.lua. One digit per cut: 1 main cloth, 2 trim, 4 accent, 8 fittings.
 return {
-    coat = "0ffff7ff7fffffff7ff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffffff7ffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffffffffffffff7ff7ffff77",
+    coat = "0ffff7ff7fffffff7ff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffffff7ffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffffffffffffff7ff7ffff777",
     jacket = "07ff",
     top = "0ffff77f7ffffffffff7f77ff77ff77fff77ffff77f7ffffff7f7f7ff7f7f7ffff7ff7f7f77777fffff7ffffffffff77f77f7f7ffffffffffffffffff77ffffffffff7ffffff7ffffffffffff7fff7ffffffffffffff7f7ffffff77ffff7ffffffffffffffffffffffffffffffffff5d7f5f7ffffff777f7ff7ff77f77f7777f7777777f777f7777ff7f77f1",
     vest = "007777777777777777",

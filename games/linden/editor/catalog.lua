@@ -1,8 +1,8 @@
 local Beards = require("games.linden.character.beard_catalog")
 local BodyHair = require("games.linden.character.body_hair")
 local Cosmetics = require("games.linden.character.cosmetics")
+local Dyes = require("games.linden.character.dyes")
 local Hair = require("games.linden.character.hair_catalog")
-local Wardrobe = require("games.linden.character.wardrobe")
 local Templates = require("games.linden.editor.templates")
 local Catalog = {}
 
@@ -14,9 +14,18 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
--- Match the pigment order in cosmetics.glsl. The first swatch leaves the skin unpainted.
-local function pigment(key, name, ...)
-    return {key, name, "swatches", {false, ...}, Cosmetics.labels[key]}
+local function pigment(key, name, groups)
+    return {key, name, "swatches", Cosmetics.pigments[key], Cosmetics.labels[key], groups = groups}
+end
+
+-- Longer palettes open as tiles, sorted into groups.
+local function makeup(classic)
+    return {{name = classic, ids = {1, 2, 3, 4, 5, 6, 7, 8}},
+            {name = "Auffällig", ids = {9, 10, 11, 12, 13, 14, 15, 16}}}
+end
+
+local function dye(key, name, view)
+    return {key, name, "swatches", Dyes.colors, Dyes.labels[key], groups = Dyes.families, view = view}
 end
 
 local colors = {"Schwarz", "Braun", "Kastanie", "Kupfer", "Blond", "Rosé", "Grau", "Rot", "Violett"}
@@ -69,10 +78,10 @@ local face = {
     },
     {
         title = "Make-up", reset = 1,
-        stepper("glam", "Wirkung", Cosmetics.labels.glam),
-        pigment("lipstick", "Lippenstift", 0xd96375, 0xed5238, 0xc71321, 0xa31f52, 0x6e111c, 0xa14a40, 0x6b214d),
-        pigment("eyeshadow", "Lidschatten", 0xedbf82, 0xa15729, 0x99597d, 0x5e2957, 0x5e7d5c, 0x263b61, 0x332e36),
-        pigment("blush", "Rouge", 0xff703b, 0xf04561, 0xbd472b),
+        pigment("lipstick", "Lippenstift", makeup("Klassisch")),
+        pigment("eyeshadow", "Lidschatten", makeup("Dezent")),
+        stepper("eyeStyle", "Augen-Make-up", Cosmetics.labels.eyeStyle),
+        pigment("blush", "Rouge"),
         stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
         stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
     },
@@ -131,12 +140,17 @@ local tabs = {
     }},
     face,
     {{
-        title = "Kopf", view = "hair",
+        title = "Haare", view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},
-        {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
-        {"hairTint", "Tönung", "swatches", Hair.dyes, Hair.tints},
-        {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, view = "beard", fields = {"beard", "beardCut"}},
-        {"beardColor", "Bartfarbe", "stepper", beardColors, view = "beard"},
+        {"color", "Naturfarbe", "swatches", Dyes.natural, colors},
+        dye("hairDye", "Färbung"),
+        dye("tipDye", "Verlauf"),
+    }, {
+        title = "Bart & Brauen", rolled = "Bart", view = "beard",
+        {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, fields = {"beard", "beardCut"}},
+        {"beardColor", "Bartfarbe", "stepper", beardColors},
+        dye("beardDye", "Bart färben"),
+        dye("browDye", "Brauen färben", "portrait"),
     }, bodyHair("Rumpf", "chest", "back"), bodyHair("Arme", "arms", "forearms"), bodyHair("Beine", "legs", "buttocks"), intimate},
     require("games.linden.editor.style"),
 }
@@ -149,9 +163,16 @@ function Catalog.rows(page, section)
     return tabs[page][section or 1]
 end
 
-function Catalog.each(page, visit)
+-- Name what the dice change. Each section about hair has its own roll.
+function Catalog.rolled(page, section)
+    local rows = tabs[page][section]
+    return page == 4 and (rows.rolled or rows.title) or Catalog.tabs[page]
+end
+
+-- Visit the saved fields of a page, or only those of one section.
+function Catalog.each(page, visit, section)
     if page == 5 then visit("coatClosure") end
-    for _, rows in ipairs(tabs[page]) do
+    for _, rows in ipairs(section and {tabs[page][section]} or tabs[page]) do
         for _, entry in ipairs(rows) do
             if entry.fields then
                 for _, key in ipairs(entry.fields) do visit(key) end

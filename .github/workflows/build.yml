@@ -75,7 +75,8 @@ jobs:
             libxinerama-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRPC_PORTABLE=ON
       - run: cmake --build build --config Release --parallel 3
-      - run: ctest --test-dir build -C Release --output-on-failure
+      # Pull requests run the core. Every push, and so every release, has to pass the full suite.
+      - run: ctest --test-dir build -C Release --output-on-failure ${{ github.event_name == 'pull_request' && '-L core' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater
         if: runner.os != 'Windows'
         run: RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...

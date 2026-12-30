@@ -37,6 +37,7 @@ bool skinSurface();
 #include "lamps.glsl"
 // Keep the atlas at SDL GPU sampler 6, after the sky volume and lamp shadows.
 uniform sampler2D fabricSheet;
+#include "leather.glsl"
 #include "fabrics.glsl"
 #include "footwear.glsl"
 #include "stockings.glsl"
@@ -150,6 +151,7 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
         color += clothShine(base, n, v, key) * visibility + 0.5 * clothShine(base, n, v, rim);
         color += fuzz(base, n, v) + clothMirror(n, v) * studioMirror(n, v);
     }
+    if (leather()) color += leatherGloss(n, v, key) * visibility + 0.55 * leatherGloss(n, v, rim);
     if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
     return hair() ? softHighlights(color) : color;
 }
@@ -164,6 +166,7 @@ vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     if (skinSurface()) return skinLight(base, n, v, l, pore);
     vec3 color = base * max(dot(n, l), 0.0);
     if (surface == 18) return color + shoeGloss(n, v, l);
+    if (leather()) return color + leatherGloss(n, v, l);
     if (hair()) return color + hairSheen(base, n, v, l);
     if (!cloth()) return color;
     return color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) + clothShine(base, n, v, l);
@@ -208,6 +211,7 @@ void main() {
     showBones(base, n);
     feelSkin(n);
     foldCloth(base, n);
+    if (leather()) n = leatherNormal(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     clothSurface(base, n);
