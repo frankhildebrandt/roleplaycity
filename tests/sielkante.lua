@@ -1,6 +1,6 @@
 local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 
@@ -18,7 +18,7 @@ local function shop(body)
     local start = Look.neutral()
     start.body = body
     local source = Look.encode(start)
-    local owned = Ownership.initial(source)
+    local owned = Holdings.initial(source)
     local count = 0
     for _, row in ipairs(catalogue) do
         local slot, id, brand, first, last = unpack(row)
@@ -43,11 +43,10 @@ local function shop(body)
             Dressing.set(picker.draft, print, 127)
             local saved = Look.decode(Look.encode(picker.draft))
             assert(saved[slot] == cut and saved[dye] == 128 and saved[print] == 127)
-            assert(not Ownership.has(owned, slot, cut))
-            assert(not Ownership.accept(owned, start, saved, false, false))
-            assert(Ownership.accept(owned, start, saved, false, true))
-            owned = Ownership.add(owned, saved)
-            assert(Ownership.valid(owned) and Ownership.accept(owned, start, saved, false, false))
+            assert(not Holdings.has(owned, slot, cut))
+            assert(not Holdings.accept(owned, start, saved))
+            owned = Holdings.add(owned, saved)
+            assert(Holdings.valid(owned) and Holdings.accept(owned, start, saved))
             count = count + 1
         end
     end
@@ -59,12 +58,12 @@ local function swim(body)
     for cut = 16, 23 do
         local look = Look.neutral()
         look.body, look.swim, look.swimColor, look.swimPrint = body, 15, 91, 3
-        local owned = Ownership.initial(Look.encode(look))
+        local owned = Holdings.initial(Look.encode(look))
         Dressing.set(look, "swimBottom", cut)
         Dressing.set(look, "swimBottomColor", 82)
         assert(look.swim == 1 and look.swimTop == 11 and look.swimBottom == cut)
         assert(look.swimTopColor == 91 and look.swimTopPrint == 3 and look.swimBottomColor == 82)
-        assert(Ownership.has(owned, "swimBottom", 11) and not Ownership.has(owned, "swimBottom", cut))
+        assert(Holdings.has(owned, "swimBottom", 11) and not Holdings.has(owned, "swimBottom", cut))
     end
 end
 

@@ -1,6 +1,6 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 34, interval = 2}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 35, interval = 2}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
 Protocol.stateLimit, Protocol.requestLimit = 1024, 1024
@@ -66,7 +66,7 @@ end
 
 local function playerRow(p, game)
     local extra = game.state and game.state.encode(p.state) or "-"
-    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:%-]+$"), "Invalid game state")
+    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:~%-]+$"), "Invalid game state")
     return extra, round(p.x), round(p.z), round(p.yaw), round(p.speed)
 end
 
@@ -85,7 +85,7 @@ local function decode(game, id, name, x, z, yaw, speed, extra, old)
     local state
     if old and old.extra == extra then
         state = old.state
-    elseif #extra > Protocol.stateLimit or not extra:match("^[%w_:%-]+$") then
+    elseif #extra > Protocol.stateLimit or not extra:match("^[%w_:~%-]+$") then
         return
     elseif game.state then
         state = game.state.decode(extra)
@@ -99,7 +99,7 @@ end
 
 local function readFull(line, game)
     local id, name, x, z, yaw, speed, extra =
-        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:%-]+)$")
+        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:~%-]+)$")
     if id then return decode(game, tonumber(id), name, tonumber(x), tonumber(z), tonumber(yaw), tonumber(speed), extra) end
 end
 

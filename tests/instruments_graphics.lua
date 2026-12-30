@@ -123,7 +123,7 @@ for _, size in ipairs({{1280, 800}, {560, 420}}) do
     capture("gestures")
     client.gestures:close()
     client:action("sheet")
-    assert(client.editor.sheet)
+    assert(client.editor.rack)
     capture("sheet")
     client.editor:finish()
     client:action("garage")

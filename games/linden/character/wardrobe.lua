@@ -14,6 +14,7 @@ local Layers = require("games.linden.character.layers")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
+local Zoning = require("games.linden.character.zoning")
 local Wardrobe = {}
 local directory = "assets/characters/"
 local rigs = {}
@@ -222,6 +223,7 @@ function Wardrobe.fit(look, ink)
         local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8}
+        if kind == 15 then Zoning.apply(parts[#parts], look, name) end
         return parts[#parts]
     end
     -- Drawn hair consists of closed surfaces and soft tips, which blend with everything behind them.

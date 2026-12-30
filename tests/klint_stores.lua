@@ -1,6 +1,6 @@
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local venue = require("games.linden.character.venues")
 local Places = require("games.linden.economy.places")
 local Cart = require("games.linden.economy.cart")
@@ -43,9 +43,10 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
             assert(venue(player)=="shop" and select(2,venue(player))==site)
             walk(0,-9.6)
         end
-        assert(not Ownership.has(player.wardrobe,"hat",4))
-        assert(Game.characters.equip(player,Look.encode(look)))
-        assert(Ownership.has(player.wardrobe,"hat",4))
+        assert(not Holdings.has(player.closet,"hat",4))
+        assert(not Game.characters.equip(player,Look.encode(look)))
+        assert(Holdings.wear(player,Look.encode(look)))
+        assert(Holdings.has(player.closet,"hat",4))
         walk(0,-2)
     else
         local counter = Places[site.id]

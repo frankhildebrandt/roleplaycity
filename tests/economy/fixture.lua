@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Profiles = require("engine.profiles")
@@ -28,7 +29,7 @@ function Fixture:join(id, name, draft)
     Game.characters.join(p)
     self.sim.service:join(p)
     if not draft and not p.created then
-        assert(Game.characters.request(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
+        assert(Holdings.start(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
         p = self.sim.players[id]
         -- Public-world scenarios begin after admission, at the original Lindenkai meeting point.
         local start = Game.spawn(id, name)

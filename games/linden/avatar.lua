@@ -1,4 +1,5 @@
 local KCPD = require("games.linden.duty.kcpd")
+local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
@@ -24,7 +25,7 @@ end
 
 -- A fastening changes neither the fitted meshes nor the current step, grip or seat.
 local function closureOnly(before, after)
-    if before.coatClosure == after.coatClosure then return false end
+    if before.coatClosure == after.coatClosure or not Finish.same(before, after) then return false end
     for _, key in ipairs(Look.fields) do
         if key ~= "coatClosure" and before[key] ~= after[key] then return false end
     end
@@ -46,6 +47,7 @@ local function dress(self, player, look)
     for i, part in ipairs(self.parts) do
         local span = self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
             (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
+        for _, zone in ipairs(part.zones or {}) do self.batch:zone(i, zone[1], zone[2], zone[3]) end
         if span and i ~= self.parts.skirt and i ~= self.parts.border then
             loose = loose or {}
             loose[#loose + 1] = i

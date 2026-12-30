@@ -2,9 +2,11 @@ local Game = require("games.linden")
 local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 local Torso = require("games.linden.character.torso")
+local Pieces = require("games.linden.character.separates")
+local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
 local Collection = require("games.linden.character.collection")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Characters = Game.characters
 local Atlas = require("games.linden.island.atlas")
 local Ink = require("games.linden.tattoos.codec")
@@ -57,14 +59,11 @@ local previous = "LMvUNfnFWgxDN5MkEcB3avEJavEevp_pCOocF5VWO3KGg6wRODpO3x_qbmLuD-
 local saved = Look.decode(previous)
 assert(saved.coat == 53 and saved.shoeCut == 47 and saved.glovesColor == 129 and saved.coatClosure == 1)
 assert(Look.encode(saved) == previous)
-local oldRecord = Ownership.initial(previous)
-local checksum = 0
-for i = 1, #oldRecord do checksum = (checksum*131 + oldRecord:byte(i)) % 2147483647 end
-assert(#oldRecord == 2012 and checksum == 1307794820 and Ownership.valid(oldRecord))
-assert(Ownership.has(oldRecord, "coatClosure", 2))
+local oldRecord = Holdings.initial(previous)
+assert(Holdings.valid(oldRecord))
 saved.coatClosure = 2
-assert(Ownership.accept(oldRecord, Look.decode(previous), saved, false, false))
-assert(Ownership.add(oldRecord, saved) == oldRecord)
+assert(Holdings.accept(oldRecord, Look.decode(previous), saved))
+assert(Holdings.same(Holdings.add(oldRecord, saved), oldRecord))
 assert(Look.decode(Look.encode(saved)).coatClosure == 2)
 
 -- Accepted prefixes must have a unique representation even when the last symbol spans two fields.
@@ -87,7 +86,7 @@ for _ = 1, 400 do
     end
 end
 
--- A high palette entry cannot change the ownership bits of the adjacent cut or the old palette.
+-- A high palette entry stays apart from its neighbours.
 for _, key in ipairs(details) do
     for _, n in ipairs({2, 31, 32, 33, 64, 65, 66, 103, 127, 128, 129, 147, 148}) do
         if n <= Look.limits[key] then
@@ -95,27 +94,15 @@ for _, key in ipairs(details) do
             draft[key] = n
             local code = Look.encode(draft)
             assert(Look.decode(code)[key] == n, key)
-            if Ownership.slot(key) then
-                local owned = Ownership.add(nil, draft)
-                assert(Ownership.valid(owned) and Ownership.has(owned, key, n) and Ownership.has(owned, key, 1), key)
-                if n > 2 and key ~= "mascotHead" then assert(not Ownership.has(owned, key, n-1), key) end
-                for _, other in ipairs(Collection.fields) do
-                    if other ~= key and n > 64 then assert(not Ownership.has(owned, other, 64), other) end
-                end
+            local kind = Kinds.byField[key]
+            if kind and key == kind.key and Pieces.view(draft)[key] == n then
+                local owned = Holdings.add({}, draft)
+                assert(Holdings.valid(owned) and Holdings.has(owned, key, n), key)
+                if n > 2 then assert(not Holdings.has(owned, key, n-1), key) end
             end
         end
     end
 end
--- A released full suit includes its own hood, even if the owner takes it off first.
-for suit = 17, 19 do
-    local old = Look.neutral()
-    old.costume = suit
-    local owned = Ownership.initial(Look.encode(old))
-    for value = 1, 5 do
-        assert(Ownership.has(owned, "mascotHead", value) == (value <= 2 or value == suit - 14))
-    end
-end
-
 local high = Look.neutral()
 for _, key in ipairs(Look.fields) do high[key] = Look.limits[key] end
 local encoded = Look.encode(high)
@@ -135,7 +122,7 @@ look.shoeCut, look.shoeColor, look.shoeAccent = 31, 16, 16
 look.stockings, look.stockingsCuff = 21, 16
 local name = string.rep("ä", 32)
 local creation = "start 99 " .. Look.encode(look) .. " " .. name
-assert(#creation <= Protocol.requestLimit and Characters.request(sim, p, creation) == "saved")
+assert(#creation <= Protocol.requestLimit and Holdings.start(sim, p, creation) == "saved")
 p = sim.players[1]
 local function visit(id)
     local origin = Atlas.targets[id].origin
@@ -143,11 +130,9 @@ local function visit(id)
     p.x, p.z = origin.x - math.sin(yaw) * 3, origin.z - math.cos(yaw) * 3
 end
 
--- A shop changes the wardrobe, a salon changes the body. Neither operation grants duty clothing.
+-- The closet offers clothes, a salon changes the body. Neither replaces duty clothing.
 local oldX, oldZ = p.x, p.z
 look.bustR = 4
-assert(not Characters.equip(p, Look.encode(look)))
-visit("wind")
 assert(not Characters.equip(p, Look.encode(look)))
 visit("friseur")
 assert(Characters.equip(p, Look.encode(look)))
@@ -155,15 +140,16 @@ look.bust = 2
 assert(Characters.equip(p, Look.encode(look)))
 look.top = 23
 assert(not Characters.equip(p, Look.encode(look)))
-visit("wind")
+p.x, p.z = oldX, oldZ
+look.top = 2
 for _, key in ipairs(Collection.fields) do look[key] = Look.limits[key] end
 look.coatClosure = 1
-assert(Characters.equip(p, Look.encode(look)))
-p.x, p.z = oldX, oldZ
-assert(Ownership.has(p.wardrobe, "top", 2) and Ownership.has(p.wardrobe, "top", look.top))
+assert(not Characters.equip(p, Look.encode(look)) and Holdings.wear(p, Look.encode(look)))
+assert(Holdings.has(p.closet, "top", 2) and Holdings.has(p.closet, "top", look.top))
 look.top = 22
 assert(not Characters.equip(p, Look.encode(look)))
 look.top = 2
+assert(not Characters.equip(p, Look.encode(look)) and Holdings.wear(p, Look.encode(look)))
 assert(Characters.equip(p, Look.encode(look)))
 p.state.duty = 1
 assert(not Characters.equip(p, Look.encode(look)))
@@ -179,9 +165,9 @@ assert(#record <= require("engine.profiles").limit and #p.ink == 336)
 sim:leave(1)
 local nextPlayer = Game.spawn(2, "Local")
 assert(Game.profile.restore(sim.world, nextPlayer, {}, record, Game.radius))
-assert(nextPlayer.state.look == p.state.look and nextPlayer.wardrobe == p.wardrobe)
+assert(nextPlayer.state.look == p.state.look and Holdings.same(nextPlayer.closet, p.closet))
 assert(nextPlayer.ink == p.ink and nextPlayer.characterName == name and nextPlayer.characterAge == 99)
-local legacy = Ownership.initial(Look.encode(Look.neutral()))
-assert(#legacy == 54 and Ownership.has(legacy, "bra", 17) and not Ownership.has(legacy, "bra", 16))
+local legacy = Holdings.initial(Look.encode(Look.neutral()))
+assert(Holdings.has(legacy, "bra", 17) and not Holdings.has(legacy, "bra", 16))
 print(("%d later features, %d-byte profile, %d-byte owner record"):format(#details, #record, #packet))
 require("tests.quarter_wardrobe")(sim.world)

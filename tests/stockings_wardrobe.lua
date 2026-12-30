@@ -1,24 +1,23 @@
 local Stockings = require("games.linden.character.stockings")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Dressing = require("games.linden.editor.dressing")
 local Preview = require("games.linden.editor.preview")
-local Sheet = require("games.linden.editor.sheet")
 local symbols = require("games.linden.symbols")
 
 -- A later sock must not move either neighbour or grant its low-bit counterpart.
 local function socks()
     local old = {
-        {"C002070VVVVVVOOOOOJ00F0000000", "810101018111010109090909010101010101010101010101010101"},
-        {"C002070VVVVVVOOOOOJ00O0000000", "8101010181110101090a0501010101010101010101010101010101"},
-        {"C002070VVVVVVOOOOOJ00b0000000", "8101010181110101090c0303010101010101010101010101010101"},
-        {"C002070VVVVVVOOOOOJ00o0000000", "810101018111010109080105010101010101010101010101010101"},
+        "C002070VVVVVVOOOOOJ00F0000000",
+        "C002070VVVVVVOOOOOJ00O0000000",
+        "C002070VVVVVVOOOOOJ00b0000000",
+        "C002070VVVVVVOOOOOJ00o0000000",
     }
     for pair, fixture in ipairs(old) do
-        local code, owned = unpack(fixture)
+        local code, owned = fixture, Holdings.initial(fixture)
         local look = Look.decode(code)
-        assert(look.socks == pair and Look.encode(look) == code and Ownership.initial(code) == owned)
-        for id = 5, 8 do assert(not Ownership.has(owned, "socks", id)) end
+        assert(look.socks == pair and Look.encode(look) == code)
+        for id = 5, 8 do assert(not Holdings.has(owned, "socks", id)) end
         for neck = 1, 4 do
             for hat = 1, 4 do
                 look.socks, look.neck, look.hat = pair, neck, hat
@@ -29,25 +28,26 @@ local function socks()
                 assert(extended:sub(1, #base) == base)
                 local copy = Look.decode(extended)
                 assert(copy.socks == pair + 4 and copy.neck == neck and copy.hat == hat)
-                local plain = Ownership.initial(extended)
-                assert(Ownership.has(plain, "socks", pair) == (pair == 4))
-                assert(Ownership.has(plain, "socks", pair + 4))
-                assert(Ownership.valid(plain) and #plain == #owned)
+                local plain = Holdings.initial(extended)
+                assert(Holdings.has(plain, "socks", pair) == (pair == 4))
+                assert(Holdings.has(plain, "socks", pair + 4))
+                assert(Holdings.valid(plain))
             end
         end
     end
 end
 
 -- Fixtures produced by release 2026.12.4, before either stocking picker existed.
-local function legacy(code, owned)
+local function legacy(code)
+    local owned = Holdings.initial(code)
     local look = Look.decode(code)
     assert(Look.encode(look) == code and look.stockings == 1 and look.stockingsCuff == 1)
-    assert(Ownership.valid(owned) and Ownership.initial(code) == owned)
-    assert(Ownership.has(owned, "stockingsCuff", 1) and not Ownership.has(owned, "stockingsCuff", 7))
+    assert(Holdings.valid(owned))
+    assert(not Holdings.has(owned, "stockingsCuff", 7))
     look.stockings, look.stockingsCuff = 21, 14
-    local nextItems = Ownership.add(owned, look)
-    assert(Ownership.valid(nextItems) and Ownership.has(nextItems, "shoes", look.shoes))
-    assert(Ownership.has(nextItems, "stockings", 21) and Ownership.has(nextItems, "stockingsCuff", 14))
+    local nextItems = Holdings.add(owned, look)
+    assert(Holdings.valid(nextItems) and Holdings.has(nextItems, "shoes", look.shoes))
+    assert(Holdings.has(nextItems, "stockings", 21) and Holdings.has(nextItems, "stockingsCuff", 14))
 end
 
 -- Swapping a hem must leave the height, weave, dyes, print, footwear and body untouched.
@@ -83,32 +83,22 @@ local function combinations(body, shape)
     end
 end
 
--- Cycling in the inventory may combine separately collected items but may not grant a matching cuff.
+-- A cuff belongs to its pair. Owning both separately does not grant their combination.
 local function inventory()
     local look = Look.neutral()
     look.stockings, look.stockingsCuff = 11, 1
-    local owned = Ownership.initial(Look.encode(look))
-    assert(Ownership.valid(owned) and not Ownership.has(owned, "stockingsCuff", 7))
+    local owned = Holdings.initial(Look.encode(look))
+    assert(Holdings.valid(owned) and not Holdings.has(owned, "stockingsCuff", 7))
     local nextLook = Look.decode(Look.encode(look))
     nextLook.stockingsCuff = 15
-    assert(not Ownership.accept(owned, look, nextLook, false, false))
-    assert(Ownership.accept(owned, look, nextLook, false, true))
+    assert(not Holdings.accept(owned, look, nextLook))
     nextLook.stockings = 2
-    local profile = {owned = Ownership.add(owned, nextLook)}
-    local preview = setmetatable({player = {}}, Preview)
-    local sheet = Sheet.new({draft = look, remember = {}, profile = profile, preview = preview})
-    sheet:locate("stockingLength")
-    assert(preview.view == "hosiery")
-    sheet:locate("stockingsCuff")
-    sheet:change(1)
-    assert(look.stockings == 11 and look.stockingsCuff == 15)
-    sheet:locate("stockingLength")
-    sheet:change(-1)
-    assert(look.stockings == 2 and look.stockingsCuff == 15)
-    sheet:change()
-    assert(look.stockings == 1 and look.stockingsCuff == 15)
-    sheet:change()
-    assert(look.stockings == 2 and look.stockingsCuff == 15)
+    owned = Holdings.add(owned, nextLook)
+    assert(Holdings.accept(owned, look, nextLook))
+    look.stockingsCuff = 15
+    assert(not Holdings.accept(owned, nextLook, look))
+    look.stockings = 2
+    local preview = setmetatable({player = {}, view = "hosiery", zoom = 1}, Preview)
     local before = Look.encode(look)
     local close = Look.decode(preview:selection(look, false))
     assert(close.stockingsCuff == 15 and close.briefs == 6 and close.shoes == 4)
@@ -118,8 +108,8 @@ local function inventory()
     assert(close.socks == 4 and close.stockings == 1 and look.socks == 2)
 end
 
-legacy("C052070VVVVVVOOOOOJA000000000", "810101018411010109090101010101010101010101010101010101")
-legacy("d0t2070VVVVVVOOOOOJF100000000p", "81010101881101010a090101010101010101010101010101010101")
+legacy("C052070VVVVVVOOOOOJA000000000")
+legacy("d0t2070VVVVVVOOOOOJF100000000p")
 socks()
 inventory()
 require("tests.shifts_wardrobe")

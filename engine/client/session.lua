@@ -50,7 +50,7 @@ function Session:receive(channel, data, onVoice)
                 if self.packages then self.packages:disconnect() end
                 local previous = self.inbox
                 self.inbox = self.game.inbox.new()
-                self.inbox.number = previous.number
+                self.inbox.number, self.inbox.closet = previous.number, previous.closet
                 if previous.ink then self.inbox.ink[self.id] = previous.ink[self.id] end
                 if previous.streams then self.inbox.streams[self.id] = previous.streams[self.id] end
             end

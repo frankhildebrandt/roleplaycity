@@ -1,0 +1,22 @@
+-- Everyday prices in cents. A tailor charges more than any shop for the same kind of piece.
+local Prices = {
+    coat = 7900, jacket = 7900, top = 2900, outfit = 2500, vest = 1500, dress = 6900, costume = 6900, swim = 3900,
+    bottom = 4900, skirt = 3900, shorts = 2900, trousers = 3900, bra = 2400, briefs = 1200, lower = 1200,
+    swimTop = 2400, swimBottom = 1900, stockings = 1200, socks = 600, shoeCut = 6900, shoes = 4900, headwear = 2400,
+    hat = 1900, mascotHead = 4900, eyewear = 3900, glasses = 2900, mask = 900, belt = 1900, armwear = 1900,
+    gloves = 1900, neck = 2900, wristL = 3900, earL = 2900, ringL1 = 3900,
+}
+local bespoke, extra = 3, 1500
+
+-- Shops round to the familiar ninety cents.
+function Prices.shop(kind, level)
+    return math.floor(Prices[kind.key] * level / 100 + 0.5) * 100 - 10
+end
+
+-- Each chosen zone and each applique adds the same surcharge.
+function Prices.tailor(kind, choices)
+    return Prices[kind.key] * bespoke + extra * choices
+end
+
+Prices.highest = bespoke
+return Prices

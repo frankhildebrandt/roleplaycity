@@ -1,0 +1,114 @@
+local Article = require("games.linden.closet.article")
+local Houses = require("games.linden.closet.catalog.houses")
+local Makers = require("games.linden.closet.makers")
+local Palette = require("games.linden.palette")
+local Prices = require("games.linden.closet.catalog.prices")
+local Season = require("games.linden.closet.catalog.season")
+
+-- Finished pieces on sale. Shops share one numbering by id, so a purchase names nothing else.
+local Catalog = {articles = {}, shops = {}}
+
+local function number(shop, article)
+    local base = ("%s-%s%d"):format(shop, article.kind.key:lower(), article.cut)
+    local id, count = base, 1
+    while Catalog.articles[id] do
+        count = count + 1
+        id = base .. "-" .. count
+    end
+    return id
+end
+
+local function stock(shop, maker, name, fields, price, season)
+    assert(Season.valid(season), name)
+    for _, article in ipairs(Article.list(maker, name, fields, price)) do
+        article.id, article.shop, article.season = number(shop, article), shop, season
+        Catalog.articles[article.id] = article
+        table.insert(Catalog.shops[shop], article)
+    end
+end
+
+local function shades(colors)
+    local ids = {}
+    for _, rgb in ipairs(colors) do
+        for id, shade in ipairs(Palette.palette) do
+            if shade == rgb then ids[#ids + 1] = id break end
+        end
+    end
+    return ids
+end
+
+-- Walk through the house colours, so a rail shows more than one of them.
+local function collection(shop, maker, line, price, field, color, accent)
+    local ids = shades(line.colors)
+    for i, label in ipairs(line.models) do
+        local shade = ids[(i - 1) % math.max(1, #ids) + 1] or 3
+        local fields = {[field] = line.ids and line.ids[i] or line.first + i - 1}
+        if color then fields[color] = shade end
+        if accent then fields[accent] = ids[i % math.max(1, #ids) + 1] or 17 end
+        stock(shop, maker, label, fields, price)
+    end
+end
+
+local designs = {}
+for _, file in ipairs({"tops", "corsets", "outer", "bottoms", "dresses", "shoes", "extras", "underwear", "swim"}) do
+    for _, row in ipairs(require("games.linden.character.klint." .. file)) do
+        designs[row[2]] = designs[row[2]] or {}
+        table.insert(designs[row[2]], row)
+    end
+end
+
+local libraries = {
+    {require("games.linden.brands.jackets"), "coat", "coatColor"},
+    {require("games.linden.brands.footwear"), "shoeCut", "shoeColor", "shoeAccent"},
+    {require("games.linden.brands.headwear").hats, "headwear", "hatColor"},
+    {require("games.linden.brands.headwear").masks, "mask"},
+}
+local function price(house)
+    return function(kind) return Prices.shop(kind, house.level) end
+end
+
+local function brand(house, maker)
+    local found = false
+    for _, library in ipairs(libraries) do
+        for _, line in ipairs(library[1]) do
+            if line.name == Makers[maker] then
+                collection(house.site, maker, line, price(house), unpack(library, 2))
+                found = true
+            end
+        end
+    end
+    assert(found, maker)
+end
+
+for _, house in ipairs(Houses) do
+    Catalog.shops[house.site], Houses[house.site] = {}, house
+    for _, occasion in ipairs(house.occasions) do
+        for _, row in ipairs(assert(designs[occasion], occasion)) do
+            stock(house.site, house.maker, row[1], row[3], price(house))
+        end
+    end
+    for _, maker in ipairs(house.lines) do brand(house, maker) end
+end
+for _, item in ipairs(require("games.linden.closet.catalog.cabinet")) do
+    stock(item.shop, item.maker, item.name, item.fields, price(Houses[item.shop]))
+end
+for _, row in ipairs(require("games.linden.closet.catalog.seasonal")) do
+    local house = Houses[row[1]]
+    stock(house.site, house.maker, row[2], row[3], price(house), row[4])
+end
+
+-- What a shop hands out today. The rest of its stock waits for its season.
+function Catalog.offers(shop, now)
+    local offers = {}
+    for _, article in ipairs(Catalog.shops[shop] or {}) do
+        if Season.open(article.season, now) then offers[#offers + 1] = article end
+    end
+    return offers
+end
+
+function Catalog.sold(shop, id, now)
+    local article = Catalog.articles[id]
+    if article and article.shop == shop and Season.open(article.season, now) then return article end
+end
+
+return Catalog

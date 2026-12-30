@@ -4,12 +4,12 @@ local site = assert(require("games.linden.island.atlas").targets.zweitfaden)
 local venue = require("games.linden.character.venues")
 local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local sim = require("engine.simulation").new(Game)
 local world, origin = sim.world, site.origin
 local player = assert(sim:join(1, "Mira"))
 local start = "start 28 " .. Look.encode(Look.neutral()) .. " Mira West"
-assert(Game.characters.request(sim, player, start) == "saved")
+assert(Holdings.start(sim, player, start) == "saved")
 player = sim.players[1]
 require("tests.zweitfaden_plan")(world, origin)
 
@@ -50,18 +50,21 @@ local function cross(x, side)
     use("close")
 end
 
-local function fit(hat)
+-- Take a piece from the rail, buy it and wear it.
+local function fit(index)
     local editor = Editor.new({name = "Mira", hidden = true}, {})
-    editor:sync({managed = true, id = 1, players = sim.players,
+    editor:sync({managed = true, id = 1, players = sim.players, inbox = {closet = player.closet},
                  profile = assert(Game.characters.parse(Game.characters.packet(player, "ready")))})
     editor:open(player)
     assert(editor.mode == "shop" and select(2, venue(player)) == site)
-    editor:set("hat", hat)
-    assert(not Ownership.has(player.wardrobe, "hat", hat))
-    sim.tick = sim.tick+9
-    assert(Game.characters.request(sim, player, "ch:" .. Look.encode(editor.draft)) == "saved")
-    player = sim.players[1]
-    assert(Ownership.has(player.wardrobe, "hat", hat))
+    local item = editor.rack.items[index]
+    editor.rack:toggle(item)
+    assert(#editor:orders() == 1 and editor:orders()[1].id == item.id)
+    sim.tick = sim.tick + 9
+    local change = "ch:" .. Look.encode(editor.draft)
+    assert(Game.characters.request(sim, player, change) == "denied")
+    player.closet, sim.tick = Holdings.add(player.closet, editor.draft), sim.tick + 9
+    assert(Game.characters.request(sim, player, change) == "saved")
 end
 
 -- The shopping route starts on the public side of the airport.
@@ -109,7 +112,7 @@ cross(1.07, 1)
 walk(1.285, 13.51)
 sit()
 walk(4.04, 13.45)
-assert(not venue(player))
+assert(venue(player) == "tailor")
 local look = Look.decode(player.state.look)
 look.hat = 4
 assert(not Game.characters.equip(player, Look.encode(look)))

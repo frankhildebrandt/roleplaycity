@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Collision = require("games.linden.vehicles.collision")
@@ -9,7 +10,7 @@ local world = sim.world
 local function passenger(id, name)
     local p = assert(sim:join(id, name))
     Game.characters.join(p)
-    assert(Game.characters.request(sim, p, "start 28 "..p.state.look.." Taylor Price") == "saved")
+    assert(Holdings.start(sim, p, "start 28 "..p.state.look.." Taylor Price") == "saved")
     return sim.players[id]
 end
 

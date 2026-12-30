@@ -44,21 +44,28 @@ local function dye(look, slot)
     return Fabrics.palette[look[slot .. "Color"] or 1]
 end
 
+-- Swatches keep their weave undistorted and start on a full pixel.
+local function square(r)
+    local edge = math.floor(math.min(r.w, r.h))
+    return Layout.rect(math.floor(r.cx - edge / 2), math.floor(r.cy - edge / 2), edge, edge)
+end
+
 -- Show a pattern or print in the colour of the garment that carries it.
-function Tiles.fabric(look, field, r, value)
+function Tiles.fabric(look, row, r, value)
     look = Pieces.view(look)
-    local slot, kind = field:match("^(.-)(%u%l+)$")
+    local slot, kind = unpack(row.fabric or {row.id:match("^(.-)(%u%l+)$")})
     local color = dye(look, slot)
     local pattern = kind == "Print" and value or look[slot .. "Print"]
     local motif = kind == "Motif" and value or look[slot .. "Motif"]
-    local edge = math.floor(math.min(r.w, r.h))
-    local tile = Layout.rect(math.floor(r.cx - edge / 2), math.floor(r.cy - edge / 2), edge, edge)
-    require("games.linden.editor.fabric_preview").draw(tile, color, pattern, motif or 1)
+    require("games.linden.editor.fabric_preview").draw(square(r), color, pattern, motif or 1)
 end
 
 -- Cache the static poses of just the visible page. No character is refitted during a normal redraw.
 function Tiles.draw(picker, renderer, r, value, visible)
-    if picker.print or picker.motif then return Tiles.fabric(picker.draft, picker.catalogue.field, r, value) end
+    if picker.print or picker.motif then return Tiles.fabric(picker.draft, picker.catalogue, r, value) end
+    if picker.material then
+        return require("games.linden.editor.material_preview").draw(picker.draft, picker.catalogue.field, square(r), value)
+    end
     if picker.palette then
         local color = picker.palette[value]
         overlay.rect(r.x, r.y, r.w, r.h, 6, color or 0x243b42)

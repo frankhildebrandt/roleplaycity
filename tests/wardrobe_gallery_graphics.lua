@@ -1,8 +1,8 @@
 local Editor = require("games.linden.editor")
 local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
-local Sheet = require("games.linden.editor.sheet")
+local Holdings = require("tests.holdings")
+local Places = require("games.linden.editor.slots")
 local Slots = require("games.linden.editor.gear_slots")
 
 -- Use the real modal panels without opening a client session or enabling voice.
@@ -39,8 +39,7 @@ return function(renderer, fitting)
     end
     local look = fitting(2, 4)
     editor:prepare(Look.encode(look))
-    editor.mode = "shop"
-    editor.profile = {name = "Mika", age = 31, owned = Ownership.initial(Look.encode(look))}
+    editor.mode = "tailor"
     editor:select(5, 8)
     image("anprobe")
     editor:browse(1)
@@ -140,34 +139,25 @@ return function(renderer, fitting)
     catalogue("tierkoepfe", 27, 1, 4)
     catalogue("farbpalette", 8, 2, 125)
     editor.draft = look
-    local owned = Ownership.initial(Look.encode(look))
-    for i = 1, 3 do owned = Ownership.add(owned, fitting(2, i)) end
-    editor.mode, editor.remember, editor.economy = "sheet", {}, true
-    editor.profile = {name = "Mika", age = 31, owned = owned}
-    editor.sheet = Sheet.new(editor)
+    local owned = Holdings.initial(Look.encode(look))
+    for i = 1, 3 do owned = Holdings.add(owned, fitting(2, i)) end
+    local code = Look.encode(look)
+    editor.profile, editor.economy, editor.closet = {name = "Mika", age = 31, code = code}, {}, owned
+    editor:open({x = 0, z = 0, state = {look = code}}, true)
     image("inventar")
-    editor.sheet:locate("top")
-    image("varianten")
-    editor.sheet:locate("topColor")
-    image("farben")
+    editor:visit(Places.of(8))
+    image("besitz")
     editor.preview:layer(-1)
     editor.preview:reset()
     image("ebenen")
     editor.preview:layer(1)
-    editor.sheet:locate("top")
-    editor:browse(1)
-    image("besitz")
-    editor:cancel()
     small()
     image("klein-inventar")
-    editor.sheet:locate("topColor")
-    image("klein-varianten")
-    editor.sheet:locate("top")
-    editor:browse(1)
-    image("klein-besitz")
-    editor:cancel()
-    editor.mode, editor.sheet = "shop", nil
+    editor:finish()
+    editor:prepare(code)
+    editor.profile, editor.mode = nil, "tailor"
     editor:select(5, 1)
+    editor:set("shirt", 2)
     image("klein-anprobe")
     editor:browse(1)
     image("klein-tshirts")

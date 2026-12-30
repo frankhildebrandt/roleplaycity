@@ -11,7 +11,7 @@ return function(renderer, fonts)
         look.briefs, look.briefsColor = 5, body == 1 and 14 or 47
         local original = Look.encode(look)
         editor:prepare(original)
-        editor.mode = "shop"
+        editor.mode = "tailor"
         editor:select(5, 13)
         editor:browse(1)
         local picker = editor.picker

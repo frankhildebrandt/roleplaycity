@@ -3,6 +3,7 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
+local Finish = require("games.linden.closet.finish")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -129,7 +130,9 @@ local function validate(code, look)
 end
 
 function Look.valid(code)
-    return validate(code) ~= nil
+    if type(code) ~= "string" then return false end
+    local cuts = Finish.read(code)
+    return cuts ~= nil and validate(cuts) ~= nil
 end
 
 function Look.size(code)
@@ -140,6 +143,7 @@ end
 
 function Look.decode(code)
     local look = {}
+    code = assert(Finish.read(code, look), "Invalid character")
     local base, hair = validate(code, look)
     assert(base, "Invalid character")
     for i, group in ipairs(groups) do
@@ -178,7 +182,7 @@ function Look.encode(look)
         end
         code[i] = symbols[value]
     end
-    return codec.write(code, look)
+    return codec.write(code, look) .. Finish.write(look)
 end
 
 function Look.neutral()
