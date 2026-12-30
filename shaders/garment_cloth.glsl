@@ -122,10 +122,10 @@ vec2 clothWrap() {
 // Share of this point that thread covers. Only the holes of an open cloth lower it.
 float threads = 1.0;
 
-// Hems, collars and other trims are sewn from closed cloth.
+// Hems, collars, sequins and other trims are sewn from closed cloth.
 bool trimmed() {
     float role = round(secondary.x);
-    return role >= 1.0 && role <= 4.0;
+    return role >= 1.0 && role <= 5.0;
 }
 
 bool holed() {

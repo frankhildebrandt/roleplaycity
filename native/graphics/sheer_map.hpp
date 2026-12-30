@@ -16,15 +16,18 @@ class SheerMap {
   public:
     static constexpr int side = 256;
     SheerMap();
+    // Allow open cloth holes below the waist to cut through to real 3D legs and the background.
+    void allowCutout() { cutout = true; }
     // A layer that only covers the front leaves the back view as it is.
     // An optional shape name clips the lining to a smaller cut on the same fitted surface.
-    void add(const Silhouette& layer, unsigned int color, bool cloth, bool front = false, const char* shape = nullptr);
+    void add(const Silhouette& layer, unsigned int color, bool cloth, bool front = false, const char* shape = nullptr,
+             bool solid = true);
     // Coverage, relief, depth and presence on top, the colour of the outermost layer below.
     Image image();
 
   private:
     struct Texel {
-        float depth = -1, coverage = 0, relief = 0;
+        float depth = -1, coverage = 0, relief = 0, present = 0;
         Vector3 color{};
         float rank = -1;
     };
@@ -35,9 +38,10 @@ class SheerMap {
     };
     static Mask measure(const Silhouette& layer, const char* shape);
     void draw(const Vector3 (&corners)[3], const float (&relief)[3], Vector3 color, bool cloth, int view,
-              const Mask& mask);
+              const Mask& mask, bool solid);
     void spread(int view);
     void soften(int view);
+    bool cutout = false;
     std::vector<Texel> views[2];
 };
 } // namespace rpc

@@ -37,6 +37,12 @@ void showBelow(inout vec3 base, inout vec3 n, vec3 v) {
     float touch = exp(-gap / 0.016);
     float facing = clamp(dot(n, v), 0.0, 1.0);
     if (holed()) {
+        float bodyHere = mix(front.a, back.a, side);
+        // Where a loose skirt or dress hangs clear of the hips, open holes cut straight through to the legs and scene.
+        if (bodyHere < 0.5 && sheerness() >= 0.60) {
+            if (threads < 0.35) discard;
+            return;
+        }
         fillHoles(base, below.rgb * mix(0.62, 1.0, exp(-gap / 0.05)), facing);
         return;
     }

@@ -33,11 +33,12 @@ local function lower(look)
     return below
 end
 
-local function silhouette(look, upper, under, targets, animated)
+local function silhouette(look, upper, under, targets, animated, cutout)
     local map = SheerMap.new()
+    if cutout then map:cutout() end
     local tone = tones[look.skin]
-    local function add(rig, name, color, cloth, front, shape)
-        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape)
+    local function add(rig, name, color, cloth, front, shape, solid)
+        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape, solid)
     end
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, "briefs", under.cut)
     local base = Underwear.library(look.body)
@@ -110,11 +111,12 @@ function Sheer.fit(slot, worn, look, targets, animated, open)
         if look.body == 2 then line(look, upper, "swimTop", shapes.ChestCover, look[slot .. "ChestCover"], dye) end
         line(look, under, "swimBottom", shapes.HipCover, look[slot .. "HipCover"], dye)
     end
+    local cutout = slot == "dress" or slot == "skirt"
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
-        signature(upper), signature(under)}, ":")
+        signature(upper), signature(under), tostring(cutout)}, ":")
     if not maps[key] then
         local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
-        maps[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated))
+        maps[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated, cutout))
     end
     return maps[key]
 end
