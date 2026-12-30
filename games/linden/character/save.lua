@@ -1,3 +1,4 @@
+local Crossing = require("games.linden.character.animation.crossing")
 local KCPD = require("games.linden.duty.kcpd")
 local Look = require("games.linden.character.look")
 local Closet = require("games.linden.closet")
@@ -37,6 +38,7 @@ function Save.encode(player)
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1
     if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
+    if state.legPose and not Crossing.styles[state.legPose] then return end
     local closet = Closet.encode(player.closet or Closet.from(state.look))
     local registration = "-"
     if player.created ~= nil and type(player.created) ~= "boolean" then return end
@@ -55,6 +57,7 @@ function Save.encode(player)
         or state.sitting or state.climb or state.bed) then return end
     local cleared = player.created and player.cleared and 1 or 0
     local header = ("linden7 %d %s %s %d %d"):format(cleared, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
+    if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
     if player.shore then standing, floor = player.shore, 0 end
@@ -82,6 +85,11 @@ end
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
+    local pose = tonumber(data:match("^linden8 (%d) linden7 "))
+    if pose then
+        if pose < 2 or not Crossing.styles[pose] then return false end
+        data = data:sub(#"linden8 0 " + 1)
+    end
     local record, closet = split(data)
     if not record or closet == false then return false end
     local cleared = record:match("^linden6 ([01]) ") == "1"
@@ -118,6 +126,7 @@ function Save.restore(world, player, players, data, radius)
     if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
+    player.state.legPose = pose
     player.closet, player.created, player.resetUsed = closet or Closet.from(look), registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
     player.cleared = cleared or nil

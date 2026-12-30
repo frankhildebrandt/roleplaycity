@@ -344,6 +344,18 @@ void lap(int body, float hip) {
         widest = std::max(widest, point.x);
     }
     check(widest > outside + .008f && widest < outside + .110f);
+    // Crossed legs share one band. It lies on the right thigh in front, on the left one underneath and stays closed.
+    const auto crossed = [&](int degrees, float drop) {
+        const float a = degrees * std::numbers::pi_v<float> / 180, x = std::sin(a), z = -std::cos(a);
+        return fit.crossed({.24f * x, hip - drop, .24f * z - .024f}, {x, 0, z});
+    };
+    check(crossed(0, .30f).share == 1 && crossed(180, .30f).share == 0);
+    for (const float drop : {.16f, .30f, .37f}) {
+        for (int d = -180; d < 180; ++d) {
+            const auto from = crossed(d, drop), to = crossed(d + 1, drop);
+            check(from.share >= 0 && from.share <= 1 && std::abs(to.share - from.share) < .10f);
+        }
+    }
 }
 
 int main() {

@@ -206,6 +206,12 @@ einem Bauch reicht die Vorderbahn weiter zum Knie. Kostüme lassen 20 mm Platz
 für die Hose darunter. Die Ruhelage steht im ersten Morphkanal, den sonst nur
 Gesichter nutzen, und folgt im Shader dem jeweiligen Bein. Unterhalb der Knie
 fallen lange Röcke wieder frei. Die Hände ruhen auf dem Stoff.
+
+Für [übereinandergeschlagene Beine](emotes.md#beine-im-sitzen) rechnet `LapFit::crossed`
+eine zweite Ruhelage als Band um beide Schenkel. Die Morphkanäle zwei bis vier
+halten die Lage am rechten und linken Bein und deren Anteile. Der Shader blendet
+mit der Bewegung zwischen beiden Lagen über. Kurz heißt: Der Saum endet über dem Knie.
+
 Mit `check3d drape seat` zeigt die Anprobe kurze und lange Säume
 im Profil und schräg von vorn. Das Badekleid nutzt dieselbe Bewegung.
 Die Innenseite bleibt eine dunklere, unbedruckte Fläche.

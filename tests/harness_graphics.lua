@@ -1,4 +1,4 @@
--- Usage: check3d harness NAME CUT DISTANCE TARGET "body field=value ...;..." [yaws] [sit|walk|run|wave]
+-- Usage: check3d harness NAME CUT DISTANCE TARGET "body field=value ...;..." [yaws] [sit|cross|walk|run|wave]
 local Look = require("games.linden.character.look")
 local Studio = require("tests.studio")
 local name, cut = arg[3], tonumber(arg[4])
@@ -18,7 +18,8 @@ Studio.sheet(renderer, name, columns, math.ceil(#spec / columns), function(p, i)
     look.briefs, look.briefsColor = 5, 9
     for key, value in row:gmatch("(%a+)=(%d+)") do look[key] = tonumber(value) end
     p.yaw, p.id = yaw, 1
-    p.state.look, p.state.sitting = Look.encode(look), arg[9] == "sit"
+    p.state.look, p.state.sitting = Look.encode(look), arg[9] == "sit" or arg[9] == "cross"
+    p.state.legPose = arg[9] == "cross" and 3 or 2
     local speed = ({walk = 1.55, run = 7.6})[arg[9]]
     if speed then p.speed, p.lead = speed, 84 end
     p.state.wave = arg[9] == "wave" and 1 or 0

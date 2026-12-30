@@ -19,7 +19,7 @@ function Gait.new(pose, sole)
         gain = sole and sole.gain or 0, arch = sole and sole.pitch or 0,
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
-        stagger = 0, sway = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
+        stagger = 0, sway = 0, crossed = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
 
@@ -68,7 +68,7 @@ local function yield(self, dt)
     self.offset = self.offset - self.sag
 end
 
-local fields = {"x", "y", "z", "yaw", "pitch", "bend", "knee", "free", "droop", "low"}
+local fields = {"x", "y", "z", "yaw", "pitch", "bend", "knee", "free", "droop", "low", "inward"}
 local goal = {}
 
 -- Blend an ankle towards the shared goal.
@@ -81,7 +81,7 @@ end
 
 -- Bring both ankles in front of a seat, a thigh's length ahead of the hips.
 local function sit(self, seated)
-    goal.pitch, goal.bend, goal.knee, goal.free, goal.droop, goal.low = 0, 0, 0, 0, 0, 0
+    goal.pitch, goal.bend, goal.knee, goal.free, goal.droop, goal.low, goal.inward = 0, 0, 0, 0, 0, 0, 0
     for i, foot in ipairs(self.feet) do
         local leg, sign = self.legs[i], foot.sign
         goal.x, goal.y, goal.yaw = leg.hx + 0.054 * sign, foot.height, -0.055 * sign
@@ -90,12 +90,37 @@ local function sit(self, seated)
     end
 end
 
+-- Rest the right thigh on the left one. The lower leg hangs across the supporting shin with a loose foot.
+-- Every angle leans a leg inwards or upwards, in radians. A tall figure stretches the supporting leg, so its knee
+-- stays level with the seat.
+local crossed = {turn = 0.807, rise = 0.467, swing = 0.65, lean = -0.375, support = 0.27, back = 0.107, stretch = 2.6}
+
+local function cross(self, amount, seatHeight)
+    local left, right = self.legs[1], self.legs[2]
+    goal.pitch, goal.bend, goal.free, goal.droop, goal.low, goal.inward = 0, 0, 0, 0, 0, 1
+    goal.knee = -crossed.support
+    goal.x = left.hx + left.upper * sin(crossed.support)
+    goal.y, goal.yaw = self.feet[1].height, 0.02
+    local slope = (goal.y + left.lower - left.height - left.hy + seatHeight) / left.upper
+    goal.z = left.hz + left.depth - left.upper + crossed.back - crossed.stretch * max(0, slope)
+    approach(self.feet[1].ankle, amount)
+    local rise = crossed.rise + min(0, slope)
+    local forward = right.upper * cos(rise) + right.lower * sin(crossed.swing)
+    local drop = right.lower * cos(crossed.swing) - right.upper * sin(rise)
+    local across, turn = -drop * sin(crossed.lean), crossed.turn
+    goal.free, goal.droop, goal.low, goal.knee, goal.yaw = 1, -0.35, -1, turn, 0
+    goal.x = right.hx + across * cos(turn) - forward * sin(turn)
+    goal.z = right.hz + right.depth - across * sin(turn) - forward * cos(turn)
+    goal.y = right.height + right.hy - seatHeight - drop * cos(crossed.lean)
+    approach(self.feet[2].ankle, amount)
+end
+
 -- Trail the legs after a take-off, draw them up at the top and reach for the ground again. At a run one leg leads.
 local function hover(self, leap)
     local rise = max(-1, min(1, leap.speed / 3.8))
     local tuck, fall, wide = 1 - rise^2, max(0, -rise), 0.05 + 0.24 * self.move
     local leading = self.feet[1].at.z <= self.feet[2].at.z and 1 or 2
-    goal.pitch, goal.bend, goal.free, goal.low = 0, 0, 0.85, -1
+    goal.pitch, goal.bend, goal.free, goal.low, goal.inward = 0, 0, 0.85, -1, 0
     goal.droop = -0.45 * max(0, rise) - 0.12 * tuck
     for i, foot in ipairs(self.feet) do
         local front = i == leading
@@ -147,6 +172,7 @@ function Gait:stand(now, leap, seated, seatHeight, dt)
     self.offset = (self.offset + self.gain) * (1 - seated) - seatHeight * seated
     if leap.air > 0 then hover(self, leap) end
     if seated > 0 then sit(self, seated) end
+    if self.crossed > 0 then cross(self, self.crossed, seatHeight) end
     self:solve()
     return self.offset
 end

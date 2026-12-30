@@ -61,18 +61,32 @@ float pelvis(const std::vector<float>& uv) {
     return 0;
 }
 
-// The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh.
+// A short skirt covers no more than the kneecap. Free panels store the height of the knee as their negative second
+// coordinate.
+bool endsAtKnee(const std::vector<float>& positions, const std::vector<float>& uv) {
+    for (size_t i = 0; i < uv.size(); i += 2)
+        if (uv[i] < -0.75f && positions[i / 2 * 3 + 1] < -uv[i + 1] - 0.04f) return false;
+    return true;
+}
+
+// The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh. The next two
+// hold the same cloth around crossed legs, once for each leg, and the last one the share of the right leg.
 void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const std::vector<float>& positions,
               const std::vector<float>& normals, const std::vector<float>& uv, const rpc::LapFit& lap) {
-    auto &moves = deltas[0], &turns = deltas[rpc::morphCount];
-    moves.resize(positions.size());
-    turns.resize(positions.size());
+    for (size_t slot = 0; slot < 2 * rpc::morphCount - 1; ++slot) deltas[slot].resize(positions.size());
     for (size_t i = 0; i < positions.size(); i += 3) {
         if (uv[i / 3 * 2] >= -0.75f) continue;
-        const auto [move, turn] = lap.at({positions[i], positions[i + 1], positions[i + 2]},
-                                         {normals[i], normals[i + 1], normals[i + 2]});
-        std::copy_n(&move.x, 3, &moves[i]);
-        std::copy_n(&turn.x, 3, &turns[i]);
+        const rpc::Offset point{positions[i], positions[i + 1], positions[i + 2]};
+        const rpc::Offset normal{normals[i], normals[i + 1], normals[i + 2]};
+        const auto keep = [&](size_t slot, const std::array<rpc::Offset, 2>& way) {
+            std::copy_n(&way[0].x, 3, &deltas[slot][i]);
+            std::copy_n(&way[1].x, 3, &deltas[slot + rpc::morphCount][i]);
+        };
+        const auto crossed = lap.crossed(point, normal);
+        keep(0, lap.at(point, normal));
+        keep(1, {crossed.right, crossed.rightTurn});
+        keep(2, {crossed.left, crossed.leftTurn});
+        deltas[3][i] = crossed.share;
     }
 }
 
@@ -198,6 +212,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hip > 0) {
             if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
                                                           indices);
+            aboveKnee = endsAtKnee(positions, uv);
             layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
         }
     }

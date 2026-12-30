@@ -92,7 +92,7 @@ Regen durchnässt eine Figur im Freien in 45 Sekunden, wer schwimmt, ist sofort 
 
 ### Animation in Lua
 
-Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist beim Gehen und beim Warten sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
+Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist beim Gehen und beim Warten sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Unter **Sitzen** legst du fest, ob deine Figur die [Beine übereinanderschlägt](emotes.md#beine-im-sitzen). Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
 
 Mit **WASD** gehst du. Halte **Strg** zum Joggen, **Shift** zum Rennen oder **Strg und Shift** zum Sprinten. Wer einen Gegenstand trägt, geht immer im Schritttempo. Beim [Richtungswechsel](gangreferenzen.md#richtungswechsel) bestimmt die Eingabe sofort die Laufrichtung. Blick, Schultern und Becken folgen mit eigenem Tempo. Beschleunigung und Abbremsen beim Gangwechsel berechnet der Server.
 

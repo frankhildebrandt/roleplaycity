@@ -55,6 +55,7 @@ class SkinMesh {
     std::unique_ptr<LapFit> seat;
     std::unique_ptr<Cinch> grip;
     std::optional<float> looseWidth;
+    bool aboveKnee{};
     Silhouette outer;
     std::unique_ptr<BodyShape> source;
     void upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
@@ -73,6 +74,7 @@ class SkinMesh {
     const LapFit* lap() const { return seat.get(); }
     const Cinch* cinch() const { return grip.get(); }
     bool hangs() const { return seat != nullptr; }
+    bool shortened() const { return aboveKnee; }
     const Silhouette& silhouette() const { return outer; }
     // Only parts of a figure with body hair keep their triangles in memory.
     const BodyShape* shape() const { return source.get(); }

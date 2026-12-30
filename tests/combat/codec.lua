@@ -26,6 +26,19 @@ for index, weapon in ipairs(Weapons) do
     end
 end
 
+-- A seat is a position in the car, independent of how the actor sits outside it.
+for _, pose in ipairs({2, 3}) do
+    for _, seat in ipairs({1, 2, 3, 32}) do
+        local state = {floor = 0, mode = 1, wave = 0, look = look, sitting = true,
+                       car = 5, seat = seat, legPose = pose, influence = 2}
+        local copy = assert(Game.state.decode(Game.state.encode(state)))
+        assert((copy.seat or 1) == seat and copy.car == 5 and copy.legPose == pose and not copy.weapon)
+        state.car, state.seat, state.sitting, state.weapon = nil, nil, nil, 3
+        copy = assert(Game.state.decode(Game.state.encode(state)))
+        assert(copy.legPose == pose and copy.weapon == 3 and copy.influence == 2 and not copy.seat)
+    end
+end
+
 local lowered = Game.state.encode({floor = 0, mode = 1, wave = 0, look = look, weapon = 1})
 assert(lowered == "000" .. look .. ":000000000010" and not Game.state.decode(lowered).aim)
 assert(Game.state.encode({floor = 0, mode = 1, wave = 0, look = look}) == "000" .. look)

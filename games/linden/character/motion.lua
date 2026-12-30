@@ -9,6 +9,7 @@ local Armed = require("games.linden.combat.armed")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
+local Crossing = require("games.linden.character.animation.crossing")
 local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
@@ -36,7 +37,7 @@ local function shirtRoom(body, halfWidth)
     return max(0, (halfWidth or 0) - wrist) / 0.45
 end
 
-function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
+function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSkirt)
     local scale = Stature.scale(body, height)
     local gait, drop = Gait.new(pose, sole), Stature.seatDrop(body, scale)
     local skirt = look and Outfit.skirt(look)
@@ -51,7 +52,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
         arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
-        stagger = Stagger.new(),
+        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
         belly = look and Figure.belly(look) or 0,
@@ -96,7 +97,7 @@ local function describe(self, time, player, seated)
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
     frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
-    frame.belly, frame.skirt = self.belly, self.skirt
+    frame.belly, frame.skirt, frame.crossed = self.belly, self.skirt, self.gait.crossed
     frame.lapRest = seated > 0 and not player.state.car and not player.state.activity and self.lapRest
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
@@ -143,6 +144,7 @@ function Motion:apply(player, time, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt)
     if seated == 0 then self.idle:tread(gait.feet) end
+    gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act.bow)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale

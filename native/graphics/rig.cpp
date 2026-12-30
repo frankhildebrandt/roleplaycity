@@ -352,7 +352,7 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
                                [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); });
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
-                               "hangs", &SkinMesh::hangs);
+                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
                            "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);

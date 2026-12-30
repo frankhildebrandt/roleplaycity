@@ -1,3 +1,14 @@
+// Tell how far the right thigh is raised onto the left knee.
+float skirtCrossing() {
+    return smoothstep(0.08, 0.28, joints[10][1].y - joints[18][1].y);
+}
+
+// Both thighs point forward on a seat. A crossing leg points inwards as well.
+float skirtSeat() {
+    vec3 upper = joints[18][1].xyz;
+    return smoothstep(0.30, 0.97, min(joints[10][1].z, mix(upper.z, length(upper.xz), skirtCrossing())));
+}
+
 // Keep the panel behind the line from the hip to the raised heel, and behind the toes of the lifted foot
 // below it. A steep arch turns the toes further back. A hem above the heel stays clear of the shoe.
 float skirtSole(vec2 shift, vec2 tip, float drop, float depth) {
@@ -91,9 +102,10 @@ vec3 skirtDrape(vec4 rest, DrapePose pose, float hip, vec2 radial, inout vec3 no
     return hang + shift + vec3(offset.x, 0.0, offset.y);
 }
 
-// As the knee rises above the seat, carry its slope up to the waist and fade it along the lap.
+// As the knee rises above the seat, carry its slope up to the waist and fade it along the lap. The leg on top of
+// the other one does not count.
 float skirtKneeLift(float drop) {
-    float slope = min(joints[10][1].y, joints[18][1].y);
+    float slope = mix(min(joints[10][1].y, joints[18][1].y), joints[10][1].y, skirtCrossing());
     return max(0.0, 0.12 - slope) * max(0.0, 0.25 - drop);
 }
 
@@ -132,12 +144,22 @@ vec3 skirtLap(vec4 rest, vec3 point, float hip, float knee, float seat, inout ve
 }
 
 // Rest the cloth on both thighs. It keeps the shape measured for this body and moves with the leg below it.
-// Past the knee a long skirt falls freely again.
+// Past the knee a long skirt falls freely again. Crossed legs hold it between them all the way down.
 vec3 skirtRest(vec4 rest, mat4 left, mat4 right, vec3 point, float hip, float knee, float seat, inout vec3 normal) {
-    float hold = seat * smoothstep(0.02, 0.13, hip - rest.y) * smoothstep(-0.16, -0.02, rest.y - knee);
+    float crossing = skirtCrossing();
+    float hold = seat * smoothstep(0.02, 0.13, hip - rest.y);
+    hold *= max(crossing, smoothstep(-0.16, -0.02, rest.y - knee));
     vec4 lap = vec4(rest.xyz + deltaA.xyz, 1.0);
     vec3 facing = vertexNormal + normalA;
     float share = smoothstep(-0.04, 0.04, lap.x);
-    normal = mix(normal, mix(mat3(left) * facing, mat3(right) * facing, share), hold);
-    return mix(point, mix((left * lap).xyz, (right * lap).xyz, share), hold);
+    vec3 laid = mix((left * lap).xyz, (right * lap).xyz, share);
+    vec3 turned = mix(mat3(left) * facing, mat3(right) * facing, share);
+    if (crossing > 0.0) {
+        vec4 upper = vec4(rest.xyz + deltaB.xyz, 1.0), lower = vec4(rest.xyz + deltaC.xyz, 1.0);
+        laid = mix(laid, mix((left * lower).xyz, (right * upper).xyz, deltaD.x), crossing);
+        turned = mix(turned, mix(mat3(left) * (vertexNormal + normalC), mat3(right) * (vertexNormal + normalB), deltaD.x),
+                     crossing);
+    }
+    normal = mix(normal, turned, hold);
+    return mix(point, laid, hold);
 }

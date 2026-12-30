@@ -2,6 +2,7 @@ local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
+local Crossing = require("games.linden.character.animation.crossing")
 local Arms = require("games.linden.combat.codec")
 local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
@@ -26,8 +27,15 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol,
--- a drawn weapon two more behind it.
+-- Keep the optional effect and weapon offsets stable. A sitting preference occupies the last
+-- symbol even on foot, so entering a vehicle never changes the seat number or the preference.
+local function tail(state)
+    local pose = (state.legPose or 1) > 1 and symbols[state.legPose]
+    if not (state.influence or state.weapon or pose) then return "" end
+    local arms = state.weapon and Arms.encode(state) or pose and "00" or ""
+    return symbols[state.influence or 0] .. arms .. (pose or "")
+end
+
 function Posture.encode(state)
     local hand = (state.activity or 0) + activities * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
@@ -37,21 +45,27 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    if gesture + object + lift + fall == 0 and not state.duty and not state.influence and not state.weapon then return "" end
+    local extra = tail(state)
+    if gesture + object + lift + fall == 0 and not state.duty and extra == "" then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
         .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
-        .. ((state.influence or state.weapon) and symbols[state.influence or 0] or "") .. Arms.encode(state)
+        .. extra
 end
 
 function Posture.read(state, data)
-    if #data ~= 9 and #data ~= 10 and #data ~= 12 then return end
+    if #data ~= 9 and #data ~= 10 and #data ~= 12 and #data ~= 13 then return end
     local n = {}
     for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if not KCPD.read(state, n[9]) then return end
-    if n[11] and not Arms.read(state, n[11], n[12]) then return end
+    if n[13] then
+        if n[13] < 2 or not Crossing.styles[n[13]] then return end
+        state.legPose = n[13]
+    end
+    local unarmed = n[13] and n[11] == 0 and n[12] == 0
+    if n[11] and not unarmed and not Arms.read(state, n[11], n[12]) then return end
     if n[10] and not (n[11] and n[10] == 0) then
         if not Influence[n[10]] then return end
         state.influence = n[10]
