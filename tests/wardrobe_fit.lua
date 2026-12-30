@@ -29,7 +29,7 @@ local function rig(path)
         local function weight(key)
             return (targets[key .. "-incr"] or 0) - (targets[key .. "-decr"] or 0)
         end
-        return {name = name, path = path, build = weight("build"), fitness = weight("fitness"),
+        return {hangs = function() end, name = name, path = path, build = weight("build"), fitness = weight("fitness"),
                 short = targets.short, tucked = targets.tucked, nose = targets["nose-incr"] or 0,
                 depth = targets["depth-incr"] or 0}
     end

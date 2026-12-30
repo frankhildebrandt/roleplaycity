@@ -8,7 +8,7 @@ local tailored = {coat = true, jacket = true, bottom = true}
 -- Capture the weights before the next garment reuses the same target table.
 local function rig(path)
     local function part(_, name, targets)
-        return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
+        return {hangs = function() end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
                 ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
     return {part = part, has = function() return false end, pose = function() return path end}

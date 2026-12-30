@@ -44,7 +44,7 @@ local function back(red, blue, changed)
     end
 end
 
--- A complete 3x3 neighbourhood avoids comparing the antialiased edge of the hem.
+-- Two shirt rows on either side avoid comparing the antialiased edge of the hem.
 local function mask(red, blue, changed)
     local w, h = window.renderSize()
     local step = w * 4
@@ -52,8 +52,8 @@ local function mask(red, blue, changed)
         return changed(red, blue, i) and changed(red, blue, i - 4) and changed(red, blue, i + 4)
     end
     local region, seen = {}, {}
-    for i = step + 5, #red - step - 4, 4 do
-        if row(i) and row(i - step) and row(i + step) then
+    for i = 2 * step + 5, #red - 2 * step - 4, 4 do
+        if row(i) and row(i - step) and row(i + step) and row(i - 2 * step) and row(i + 2 * step) then
             local pixel = (i - 1) / 4
             local tile = 1 + math.floor(pixel % w / (w/4)) + math.floor(pixel / w / (h/3)) * 4
             seen[tile] = true

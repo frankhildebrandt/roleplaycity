@@ -64,6 +64,7 @@ class Rig {
                 weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
             const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
             const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
+            const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                     name.starts_with("upper") || name.starts_with("top"),
                                     name.starts_with("openCoat") || name.starts_with("jacket"),
@@ -74,7 +75,10 @@ class Rig {
                                     trousers && *trousers ? (*trousers)->hips() : nullptr,
                                     inside && *inside ? (*inside)->shoulders() : nullptr,
                                     name.starts_with("topTrim"),
-                                    weights.get_or("croppedJacket", false)};
+                                    weights.get_or("croppedJacket", false),
+                                    weights.get_or("build-incr", 0.0f) - weights.get_or("build-decr", 0.0f),
+                                    skirt && *skirt ? (*skirt)->lap() : nullptr,
+                                    name.starts_with("costume") ? .020f : 0};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick);
@@ -249,7 +253,8 @@ void bindRig(sol::state& lua) {
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
-    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
+    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
+                               "hangs", &SkinMesh::hangs);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
                            &Pose::blend);

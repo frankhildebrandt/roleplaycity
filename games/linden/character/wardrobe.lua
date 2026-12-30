@@ -194,7 +194,7 @@ function Wardrobe.fit(look, ink)
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve, cropped = Coats.sleeve(look), Coats.cropped(look)
     local inside, insideKey, allowance
-    local trousers, trousersKey
+    local trousers, trousersKey, skirt
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top")
@@ -210,7 +210,10 @@ function Wardrobe.fit(look, ink)
             targets.jacketTrousers = trousers
             key = key .. ":" .. (insideKey or "base") .. ":" .. (trousersKey or "bare")
         end
+        -- Borders and ornaments follow the skirt they are sewn to.
+        targets.skirt = skirt
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
+        skirt = skirt or mesh:hangs() and mesh or nil
         if targets.outerSleeve and not inside then
             inside, insideKey = mesh, key
             local light = name:match("^bra") or name:match("^swimTop")
@@ -218,7 +221,7 @@ function Wardrobe.fit(look, ink)
         end
         if targets.trousers and not trousers then trousers, trousersKey = mesh, key end
         targets.outerSleeve, targets.jacketInside, targets.jacketAllowance = nil, nil, nil
-        targets.jacketTrousers, targets.croppedJacket = nil, nil
+        targets.jacketTrousers, targets.croppedJacket, targets.skirt = nil, nil, nil
         meshes[key] = mesh
         local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,

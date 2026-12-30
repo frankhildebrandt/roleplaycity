@@ -9,6 +9,7 @@ namespace rpc {
 class ArmRoom;
 class HipRoom;
 class JacketPanel;
+class LapFit;
 struct ShirtFit {
     float sleeve{};
     bool dress{};
@@ -24,6 +25,9 @@ struct ShirtFit {
     const ArmRoom* shoulders{};
     bool skin{};
     bool cropped{};
+    float build{};
+    const LapFit* lap{};
+    float underlay{};
 };
 
 namespace shirt {

@@ -89,7 +89,7 @@ local function swing(self, arm, now, frame)
     local shoulder = base(1, 1) + 0.35 * lift + now.back * body + now.swing * wave * (1 - 0.55 * brace)
     Rotation.euler(shown[1], shoulder + 0.014 * breath + 0.12 * air,
                    -base(1, 2) + now.cross * follow * body, -base(1, 3) + room + now.flare * body + 0.58 * air + 0.26 * brace)
-    local lapFold = frame.skirt and 0.20 * seated or 0
+    local lapFold = frame.skirt and 0.09 * seated or 0
     Rotation.euler(shown[2], base(2, 1) + lift + lapFold, -base(2, 2), -base(2, 3))
     local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     flexion = flexion + (1.14 - flexion) * brace

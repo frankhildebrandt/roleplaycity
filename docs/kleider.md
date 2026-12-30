@@ -196,8 +196,16 @@ bleiben die Gelenkgewichte erhalten. Der Saum folgt erst, wenn der Stoff
 nicht mehr locker fällt. Beim Rennen hebt die Figur den zurückschwingenden
 Fuß weniger weit an. Das verändert weder die abgesetzten Schritte noch das Tempo.
 Die Vorderbahn folgt dem führenden Knie, der Saum hinten der angehobenen Ferse.
-Im Sitzen liegt die Vorderbahn auf den Oberschenkeln. Zwischen den
-Knien und an den Außenseiten fällt überschüssiger Stoff nach unten.
+
+Im Sitzen liegt der Rock auf den Oberschenkeln. [`LapFit`](../native/graphics/lap_fit.hpp)
+misst beim Anziehen den Umfang des Stoffs und legt ihn um die Beinkontur dieser
+Figur: Er hängt zwischen den Schenkeln durch, liegt oben auf, fällt außen herab
+und schließt unter dem Bein. Überschuss sammelt sich neben dem Schenkel. Weitere
+Lagen, Blenden und Ornamente behalten ihren Abstand zur innersten Stofflage. Vor
+einem Bauch reicht die Vorderbahn weiter zum Knie. Kostüme lassen 20 mm Platz
+für die Hose darunter. Die Ruhelage steht im ersten Morphkanal, den sonst nur
+Gesichter nutzen, und folgt im Shader dem jeweiligen Bein. Unterhalb der Knie
+fallen lange Röcke wieder frei. Die Hände ruhen auf dem Stoff.
 Mit `check3d drape seat` zeigt die Anprobe kurze und lange Säume
 im Profil und schräg von vorn. Das Badekleid nutzt dieselbe Bewegung.
 Die Innenseite bleibt eine dunklere, unbedruckte Fläche.

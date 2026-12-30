@@ -28,6 +28,7 @@ struct ShirtFit;
 class ArmRoom;
 class HipRoom;
 class JacketPanel;
+class LapFit;
 class Pose;
 class SkinMesh {
     struct Picking {
@@ -39,6 +40,7 @@ class SkinMesh {
     std::unique_ptr<JacketPanel> panel;
     std::unique_ptr<HipRoom> outline;
     std::unique_ptr<ArmRoom> shoulder;
+    std::unique_ptr<LapFit> seat;
     std::optional<float> looseWidth;
 
   public:
@@ -49,6 +51,8 @@ class SkinMesh {
     const JacketPanel* front() const { return panel.get(); }
     const HipRoom* hips() const { return outline.get(); }
     const ArmRoom* shoulders() const { return shoulder.get(); }
+    const LapFit* lap() const { return seat.get(); }
+    bool hangs() const { return seat != nullptr; }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();

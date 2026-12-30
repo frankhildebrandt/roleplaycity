@@ -3,6 +3,7 @@
 #include "graphics/hip_room.hpp"
 #include "graphics/jacket_fringe.hpp"
 #include "graphics/jacket_panel.hpp"
+#include "graphics/lap_fit.hpp"
 #include "graphics/shirt_fit.hpp"
 #include "graphics/waist_fit.hpp"
 
@@ -309,7 +310,45 @@ extern "C" void frontFit(int body, float bust, float* lining, int n, const unsig
     std::copy(outside.begin(), outside.end(), coat);
 }
 
+// A seated skirt sags between the thighs, rests above them, closes underneath and never turns inside out.
+void lap(int body, float hip) {
+    constexpr int n = 72;
+    const float thigh = body == 2 ? -.129f : -.116f, outside = body == 2 ? .185f : .208f;
+    std::vector<float> points, uv;
+    std::vector<unsigned short> faces;
+    for (int i = 0; i < n; ++i) {
+        const float a = 2 * std::numbers::pi_v<float> * i / n, x = .24f * std::cos(a), z = .24f * std::sin(a) - .024f;
+        points.insert(points.end(), {x, hip, z, x, hip - .38f, z});
+        uv.insert(uv.end(), {-hip, -.5f * hip, -hip, -.5f * hip});
+        const int b = 2 * i, c = 2 * ((i + 1) % n);
+        for (int v : {b, b + 1, c, c, b + 1, c + 1}) faces.push_back(static_cast<unsigned short>(v));
+    }
+    const rpc::FigureField figure(body, {});
+    const rpc::LapFit fit(body, hip, figure, 0, 0, points, uv, faces);
+    auto rest = [&](float degrees) {
+        const float a = degrees * std::numbers::pi_v<float> / 180, x = std::sin(a), z = -std::cos(a);
+        const rpc::Offset p{.24f * x, hip - .30f, .24f * z - .024f};
+        const auto [move, turn] = fit.at(p, {x, 0, z});
+        return std::pair{p + move, rpc::Offset{x, 0, z} + turn};
+    };
+    const auto valley = rest(0).first, crest = rest(35).first, seat = rest(180).first;
+    check(crest.z < thigh - .008f && crest.z > thigh - .030f);
+    check(valley.z > crest.z + .008f && valley.z < crest.z + .040f);
+    check(seat.z > 0 && std::abs(seat.x) < .002f && rest(180).second.z > .9f);
+    float widest = 0;
+    for (int d = 0; d <= 180; d += 5) {
+        const auto [point, normal] = rest(d);
+        const auto mirrored = rest(-d).first;
+        check(std::abs(point.x + mirrored.x) < 1e-3f && std::abs(point.z - mirrored.z) < 1e-3f);
+        check(std::abs(std::hypot(normal.x, normal.z) - 1) < .02f);
+        widest = std::max(widest, point.x);
+    }
+    check(widest > outside + .008f && widest < outside + .110f);
+}
+
 int main() {
+    lap(1, rpc::shirt::male.hip);
+    lap(2, rpc::shirt::female.hip);
     hemWidth();
     armwear(1, rpc::shirt::male);
     armwear(2, rpc::shirt::female);
