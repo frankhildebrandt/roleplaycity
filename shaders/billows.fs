@@ -65,8 +65,9 @@ void main() {
         finalColor = vec4(0.0);
         return;
     }
-    setDaylight();
+    setDaylight(cloudsAbove(ray, eye.xz));
     float toward = dot(ray, sun);
+    float low = max(dot(ray, skySun.xyz), 0.0);
     float glow = 0.55 + 1.6 * pow(max(toward, 0.0), 8.0);
     vec2 above = cloudDrift(eye.xz, time), reach = cloudsAlong(ray, eye.xz) - above;
     float stride = thickness / float(steps), slant = min(1.0 / (ray.y + 0.10), 4.0);
@@ -84,7 +85,8 @@ void main() {
         float open = exp(-0.9 * crossed(p, height));
         vec3 direct = sunLight * (0.76 * open * glow + 0.04);
         vec3 around = domeLight * mix(0.36, 1.05, height / thickness) + 0.22 * airLight;
-        vec3 lit = (direct + around) * mix(0.55, 1.0, daylight());
+        vec3 below = lateLight * mix(1.5, 0.35, height / thickness) * (0.4 + 0.9 * low * low);
+        vec3 lit = (direct + below + around) * mix(0.55, 1.0, daylight());
         vec3 grey = overcastLight(2.2 * cloudAt(p) - 0.62 + 0.5 * height / thickness);
         light += clear * absorbed * mix(lit, grey, closed);
         clear *= 1.0 - absorbed;

@@ -26,6 +26,13 @@ vec2 cloudsAlong(vec3 ray, vec2 from) {
     return ray.xz * (1.55 / (ray.y + 0.10)) + cloudDrift(from, time);
 }
 
+// The place whose weather those clouds have, in metres. The noise frays the round edge of a front.
+vec2 cloudsAbove(vec3 ray, vec2 from) {
+    vec2 p = cloudsAlong(ray, from);
+    vec2 frayed = 1500.0 * (textureLod(noiseMap, p * 0.07, 3.0).ra - 0.5) + 900.0 * (textureLod(noiseMap, p * 0.19, 3.0).ar - 0.5);
+    return from + ray.xz * (CLOUD_BASE / (ray.y + 0.10)) + frayed;
+}
+
 // Clouds begin at this density. Bad weather closes the gaps.
 float cloudEdge() {
     return mix(0.555, 0.30, weather.x);

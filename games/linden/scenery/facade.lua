@@ -5,6 +5,7 @@ local walls = {
     plaster + 0xe2d4b8, brick + 0xbe806a, plaster + 0xd89a62,
 }
 local trim = 0xf4debb
+local stone = Materials.concrete + trim
 local slate, clay = Materials.roof + 0x415767, Materials.roof + 0x9c5040
 local dark = 0x31414a
 local frameW, frameH, paneW, paneH = 1.6, 2.18, 1.36, 1.93
@@ -32,8 +33,8 @@ local function window(g, x, y, z, mirror, detail, seed)
     if detail > 1 then return flatWindow(g, x, y, z + mirror * 0.125, mirror, blue) end
     g:box(x, y, z, frameW, frameH, 0.15, trim)
     strip(g, x, y, z + mirror * 0.125, mirror, paneW, paneH, Materials.window(blue))
-    g:box(x, y - 1.11, z + mirror * 0.11, 1.91, 0.15, 0.37, trim)
-    g:box(x, y + 1.14, z + mirror * 0.13, 1.83, 0.16, 0.29, trim)
+    g:box(x, y - 1.11, z + mirror * 0.12, 1.91, 0.15, 0.35, stone)
+    g:box(x, y + 1.14, z + mirror * 0.13, 1.83, 0.16, 0.29, stone)
     g:box(x, y, z + mirror * 0.16, 0.075, 2, 0.075, trim)
     g:box(x, y + 0.44, z + mirror * 0.16, 1.43, 0.072, 0.075, trim)
     if detail > 0 then return end
@@ -48,7 +49,7 @@ end
 
 local function roof(g, x, y, seed, detail)
     local tiles = seed % 3 == 2 and clay or slate
-    g:box(x, y, -5.5, 12.84, 0.32, 11.96, trim)
+    g:box(x, y, -5.5, 12.84, 0.32, 11.96, stone)
     g:box(x, y + 1.39, -2.52, 12.78, 0.22, 6.72, tiles, 0, 0.412)
     g:box(x, y + 1.39, -8.48, 12.78, 0.22, 6.72, tiles, 0, -0.412)
     for _, sign in ipairs({-1, 1}) do
@@ -56,7 +57,7 @@ local function roof(g, x, y, seed, detail)
         g:triangle(sx, y, -5.5 + 5.85 * sign, sx, y, -5.5 - 5.85 * sign, sx, y + 2.76, -5.5, tiles)
     end
     g:box(x + 4, y + 2.17, -6, 0.95, 3.33, 1.18, brick + 0x9b5846)
-    g:box(x + 4, y + 3.87, -6, 1.08, 0.19, 1.32, trim)
+    g:box(x + 4, y + 3.87, -6, 1.08, 0.19, 1.32, stone)
     if detail == 2 then return end
     for i = -1, 1 do
         local dx = x + i * 3.3
@@ -73,7 +74,7 @@ return function(g, shop, cell, detail)
     local top = 4.3 + floors * 3.15
     local wall = walls[seed % #walls + 1]
     g:box(x, (top + 4.12) / 2, -5.5, 12.76, top - 4.12, 11.27, wall)
-    g:box(x, 4.225, -5.5, 12.8, 0.33, 11.93, trim)
+    g:box(x, 4.225, -5.5, 12.8, 0.33, 11.93, stone)
     g:box(x, 4.56, -5.5, 12.8, 0.14, 11.6, wall)
     for i = 1, floors do
         local y = 4.25 + (i - 0.5) * 3.15
@@ -84,7 +85,7 @@ return function(g, shop, cell, detail)
         if detail == 0 then
             for _, side in ipairs({-1, 1}) do
                 for j = 0, 5 do
-                    g:box(x + side * 6.11, y - 1.32 + j * 0.525, 0.19, 0.45, 0.48, 0.18, trim)
+                    g:box(x + side * 6.11, y - 1.32 + j * 0.525, 0.19, 0.45, 0.48, 0.18, stone)
                 end
             end
         end

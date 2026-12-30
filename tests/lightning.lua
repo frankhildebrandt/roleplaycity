@@ -1,11 +1,12 @@
 -- Everybody sees the same strike, no setting flashes more than three times in a second, and thunder keeps its distance.
 local Lightning = require("games.linden.environment.lightning")
-local function light(seconds, x, z, calm, storm)
-    return select(3, Lightning.at({seconds = seconds, weather = {1, 1, 0.3, 1, storm or 1}}, x, z, calm))
+local storm = {weather = {1, 1, 0.3, 1, 1}}
+local function light(seconds, x, z, calm, strength)
+    return select(3, Lightning.at({seconds = seconds, weather = {1, 1, 0.3, 1, strength or 1}}, x, z, calm))
 end
 
 for index = 0, 400 do
-    local mine, yours = Lightning.strike(index, 10, 20), Lightning.strike(index, 60, -30)
+    local mine, yours = Lightning.strike(storm, index, 10, 20), Lightning.strike(storm, index, 60, -30)
     assert(mine.time == yours.time and mine.power == yours.power)
     assert(math.abs(mine.distance - yours.distance) < 80 or mine.x ~= yours.x or mine.z ~= yours.z)
     assert(mine.distance <= Lightning.spread, "The storm is on the other side of the sea")
@@ -26,7 +27,7 @@ end
 assert(light(12, 10, 20, false, 0) == 0)
 
 local count = 0
-Lightning.thunder(100, 700, 10, 20, function(strike)
+Lightning.thunder(storm, 100, 700, 10, 20, function(strike)
     count = count + 1
     assert(strike.time + strike.distance / Lightning.sound > 100)
 end)

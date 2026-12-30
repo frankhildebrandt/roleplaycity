@@ -6,7 +6,7 @@ out vec2 corner;
 flat out vec3 glow;
 flat out float spread;
 vec3 position;
-vec3 sunLight, domeLight, airLight, zenithLight;
+vec3 sunLight, domeLight, airLight, zenithLight, emberLight;
 
 #include "light.glsl"
 #include "air.glsl"

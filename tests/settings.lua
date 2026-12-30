@@ -240,7 +240,7 @@ assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and 
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "2222222222199")
+assert(Options.pack(migrated) == ultra45 .. "2222222222199222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -310,6 +310,21 @@ step(key.enter)
 local savedMix = Settings.new(config, {}).values
 assert(savedMix.nearVolume == 8 and savedMix.callVolume == 1 and savedMix.voice == 2)
 assert(voice.nearVolume == 0.875 and voice.callVolume == 0 and not voice.muted)
+-- Profiles from before the drifting weather see it from afar as well, except those with the low preset.
+local beforeFronts = Options.read(Options.pack(savedMix):sub(1, 49))
+assert(beforeFronts.callVolume == 1 and Options.graphics(beforeFronts).fronts)
+beforeFronts.fronts = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeFronts))).fronts and low50.fronts == 1)
+-- The same goes for worn stone.
+local beforeChipped = Options.read(Options.pack(beforeFronts):sub(1, 50))
+assert(beforeChipped.fronts == 1 and Options.graphics(beforeChipped).film.chipped)
+beforeChipped.chipped = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeChipped))).film.chipped and low50.chipped == 1)
+-- And for the light that changes from day to day. It costs next to nothing, so the low preset has it too.
+local beforeMoods = Options.read(Options.pack(beforeChipped):sub(1, 51))
+assert(beforeMoods.chipped == 1 and Options.graphics(beforeMoods).moods and low50.moods == 2)
+beforeMoods.moods = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeMoods))).moods and Presets.index(low50) == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

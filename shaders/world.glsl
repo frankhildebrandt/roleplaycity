@@ -21,6 +21,7 @@ vec3 position;
 #include "shadows.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "brittle.glsl"
 #include "wear.glsl"
 #include "facade.glsl"
 #include "landscape.glsl"
@@ -134,7 +135,7 @@ void main() {
     recordMotion(surface != 13, false);
     recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
-    setDaylight();
+    setDaylight(position.xz);
     if (submerged() && (tagged(0x08) || tagged(0x07))) {
         finalColor = vec4(exposed(underside(normalize(offset), length(offset))), 1.0);
         return;
@@ -162,7 +163,8 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     if (tagged(0x07)) {
-        finalColor = collected(mix(seaColor(v, dist), airColor(-v), hazeAt(dist)), vec3(0.0));
+        vec3 water = seaColor(v, dist), haze = hazeAt(dist);
+        finalColor = collected(mix(water, airColor(-v), haze), vec3(0.0));
         return;
     }
     vec2 panePixel = fwidth(uv);
@@ -275,6 +277,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0);
+    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

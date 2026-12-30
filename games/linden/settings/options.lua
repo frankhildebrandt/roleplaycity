@@ -20,6 +20,7 @@ Options.pages = {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen. Braucht HDR."},
+        {"chipped", "Bestoßene Kanten", switch, 2, "Stein, Ziegel und Putz sind abgenutzt und angeschlagen. Braucht HDR."},
         {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
@@ -39,6 +40,8 @@ Options.pages = {
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"fronts", "Wetter in der Ferne", switch, 2, "Zeigt Schauer, Nebelbänke und nasse Straßen dort, wo sie sind"},
+        {"moods", "Wechselnde Lichtstimmung", switch, 2, "Jeder Tag und jeder Sonnenuntergang hat eigene Farben und Schleierwolken"},
         {"billows", "Wolken mit Volumen", switch, 2, "Helle Ränder und dunkle Unterseiten. Braucht HDR."},
         {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken. Braucht HDR."},
         {"steam", "Dampf und Rauch", switch, 2, "Steigt aus Schornsteinen und Gullys auf. Braucht HDR."},
@@ -75,7 +78,7 @@ local saved = {
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "spatial",
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
-    "nearVolume", "callVolume",
+    "nearVolume", "callVolume", "fronts", "chipped", "moods",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -156,13 +159,14 @@ function Options.graphics(values)
         motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
         rays = values.rays - 1, antialias = values.antialias - 1,
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
+        fronts = values.fronts == 2, moods = values.moods == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
-                tracks = values.tracks == 2, highlights = values.highlights == 2,
+                tracks = values.tracks == 2, chipped = values.chipped == 2, highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

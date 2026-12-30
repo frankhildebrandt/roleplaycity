@@ -59,7 +59,7 @@ void main() {
     vec3 ray = rayForward + screen.x * rayRight + screen.y * rayUp;
     float scale = length(ray);
     ray /= scale;
-    float density = 0.0002 + airDensity();
+    float density = 0.0002 + airDensity(weather);
     float seen = 1.0 - exp(-density * min(depth * scale, longest));
     float near = sunBelowClouds(eye), far = sunBelowClouds(eye + ray * min(depth * scale, longest));
     float start = stagger(), lit = 0.0;

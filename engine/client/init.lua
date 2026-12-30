@@ -101,7 +101,7 @@ function Client:poll(dt)
         end
     end)
     self.world.open = session.open
-    self.world.environment = session.environment and session.environment:at(clock.now())
+    self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt) end
     self.actors:update(session.players, dt, session.tick)
     if session.inbox and session.inbox.ink then

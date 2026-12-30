@@ -74,9 +74,10 @@ void billow(vec3 middle, float radius, vec3 color, float spin, float number) {
     gl_Position = viewProjection * vec4(offset, 1.0);
     gl_ClipDistance[0] = 1.0;
 
-    setDaylight();
+    setDaylight(position.xz);
     vec3 toward = ray / max(length(ray), 0.001);
     vec3 normal = normalize(outward - 0.5 * forward);
     lit = color * (daylightIn(normal, toward) + lampsIn(normal, toward));
-    lit = mix(lit, airColor(toward), hazeAt(length(ray)));
+    vec3 haze = hazeAt(length(ray));
+    lit = mix(lit, airColor(toward), haze);
 }

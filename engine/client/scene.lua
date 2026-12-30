@@ -242,6 +242,11 @@ function Scene:render(player, actors, camera, time, guides)
     if climate then
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
+        local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
+        if mood then renderer:mood(mood) end
+        if climate.cells and style.fronts and self.graphics and self.graphics.fronts then
+            renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z))
+        end
         if style.lightning then renderer:lightning(style.lightning(climate, player.x, player.z, self.graphics and self.graphics.dim)) end
     end
     local distance = camera.sight or (self.horizon and self.horizon:visibility(self.tiles.now)) or self.sight or 3140

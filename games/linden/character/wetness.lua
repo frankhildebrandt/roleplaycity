@@ -1,3 +1,4 @@
+local Cells = require("games.linden.environment.cells")
 local Wind = require("games.linden.environment.wind")
 local Wetness = {soaking = 45, drying = 180}
 
@@ -5,7 +6,7 @@ local Wetness = {soaking = 45, drying = 180}
 local function goal(actor, motion, world, time)
     if actor.state.depth then return 1 end
     local climate = world and world.environment
-    local rain = climate and climate.weather and climate.weather[2] or 0
+    local rain = climate and climate.weather and Cells.at(climate, actor.x, actor.z)[2] or 0
     return rain > 0 and Wind.reaches(motion, world, actor, time) and rain or 0
 end
 

@@ -10,7 +10,7 @@ layout(std140) uniform Frame {
     vec3 sun;               // direction to the brighter of sun and moon
     float cloudShade;       // share of the sun that a cloud in the sky takes away
     vec4 skySun;            // direction to the sun, lamps
-    vec4 weather;           // clouds, rain, fog, wetness
+    vec4 weatherHere;       // clouds, rain, fog, wetness around the viewer
     vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it holds display values, 2 for light
     int contactCount;
     int pass;               // 0 world, 1 shadow, 2 studio, 3 studio with shadow
@@ -30,8 +30,23 @@ layout(std140) uniform Frame {
     vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
     vec4 storm;             // place of the lightning, its light at the moment, strength of the thunderstorm
     float relief;           // one when stones and joints have depth close to the camera
+    float baseThunder;      // strength of a thunderstorm above the whole world
+    int frontCount;         // showers, thunderstorms and fog banks in view, zero when all places share one weather
+    float ripples;          // share of small flakes among the high clouds instead of long streaks
+    vec4 baseWeather;       // the weather of places that no cell reaches
+    vec4 duskGlow;          // light around the low sun, haze in the air of this day from -1 to 1
+    vec4 afterglow;         // light that high clouds and the sky opposite receive from a sun below the horizon, cover
+                            // of the high clouds
+    vec4 front[24];         // three per cell: place, radius, seconds since its birth; drift, seconds since its rain
+                            // stopped, wetness; clouds, rain, fog, thunder
     vec4 contact[64];
 };
+
+// The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.
+vec4 weather = weatherHere;
+float thunder = storm.w;
+
+#include "fronts.glsl"
 
 // Camera matrices already emit reversed depth on SDL GPU. Only light passes need GL's depth remap.
 vec4 clipPosition(vec4 p) {

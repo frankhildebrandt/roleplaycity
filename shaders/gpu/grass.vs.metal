@@ -71,7 +71,7 @@ struct Frame
     packed_float3 sun;
     float cloudShade;
     float4 skySun;
-    float4 weather;
+    float4 weatherHere;
     float2 reflectionPlane;
     int contactCount;
     int pass;
@@ -90,6 +90,13 @@ struct Frame
     float4 billowView[2];
     float4 storm;
     float relief;
+    float baseThunder;
+    int frontCount;
+    float ripples;
+    float4 baseWeather;
+    float4 duskGlow;
+    float4 afterglow;
+    float4 front[24];
     float4 contact[64];
 };
 
@@ -99,7 +106,7 @@ struct Draw
     float4 tiles[9];
 };
 
-constant spvUnsafeArray<float, 3> _374 = spvUnsafeArray<float, 3>({ 6.0, 14.0, 32.0 });
+constant spvUnsafeArray<float, 3> _384 = spvUnsafeArray<float, 3>({ 6.0, 14.0, 32.0 });
 
 struct rpc_main_out
 {
@@ -130,22 +137,22 @@ float3 dice(thread const int2& cell, thread const int& ring)
 }
 
 static inline __attribute__((always_inline))
-float4 ground(thread const int2& at, constant Draw& _228, texture2d<float> lawnMap, sampler lawnMapSmplr)
+float4 ground(thread const int2& at, constant Draw& _239, texture2d<float> lawnMap, sampler lawnMapSmplr)
 {
     int2 tile = int2(floor(float2(at) / float2(24.0)));
     int2 slot = tile - (int2(3) * int2(floor(float2(tile) / float2(3.0))));
-    float4 filled = _228.tiles[(slot.y * 3) + slot.x];
-    bool _242 = filled.w == 0.0;
-    bool _258;
-    if (!_242)
+    float4 filled = _239.tiles[(slot.y * 3) + slot.x];
+    bool _252 = filled.w == 0.0;
+    bool _268;
+    if (!_252)
     {
-        _258 = any(filled.xy != (float2(tile * int2(24)) * 2.0));
+        _268 = any(filled.xy != (float2(tile * int2(24)) * 2.0));
     }
     else
     {
-        _258 = _242;
+        _268 = _252;
     }
-    if (_258)
+    if (_268)
     {
         return float4(0.0);
     }
@@ -154,42 +161,42 @@ float4 ground(thread const int2& at, constant Draw& _228, texture2d<float> lawnM
 }
 
 static inline __attribute__((always_inline))
-bool open(thread const float2& root, thread const float& free, constant Draw& _228, texture2d<float> coverMap, sampler coverMapSmplr)
+bool open(thread const float2& root, thread const float& free, constant Draw& _239, texture2d<float> coverMap, sampler coverMapSmplr)
 {
     int2 size = int2(coverMap.get_width(), coverMap.get_height());
-    int2 at = int2(floor(((root - _228.block.xz) / float2(144.0)) * float2(size)));
-    bool _323 = any(at < int2(0));
-    bool _331;
-    if (!_323)
+    int2 at = int2(floor(((root - _239.block.xz) / float2(144.0)) * float2(size)));
+    bool _333 = any(at < int2(0));
+    bool _341;
+    if (!_333)
     {
-        _331 = any(at >= size);
+        _341 = any(at >= size);
     }
     else
     {
-        _331 = _323;
+        _341 = _333;
     }
-    if (_331)
+    if (_341)
     {
         return false;
     }
     float top = coverMap.read(uint2(at), 0).y;
-    bool _347 = abs(top - 0.99800002574920654296875) < 0.0010999999940395355224609375;
-    bool _357;
-    if (!_347)
+    bool _357 = abs(top - 0.99800002574920654296875) < 0.0010999999940395355224609375;
+    bool _367;
+    if (!_357)
     {
-        _357 = (top < 0.709999978542327880859375) && (free > 0.0);
+        _367 = (top < 0.709999978542327880859375) && (free > 0.0);
     }
     else
     {
-        _357 = _347;
+        _367 = _357;
     }
-    return _357;
+    return _367;
 }
 
 static inline __attribute__((always_inline))
-float breeze(constant Frame& _92)
+float breeze(constant Frame& _64)
 {
-    return ((0.319999992847442626953125 + (0.25 * _92.weather.x)) + (0.430000007152557373046875 * _92.weather.y)) + (0.550000011920928955078125 * _92.storm.w);
+    return ((0.319999992847442626953125 + (0.25 * _64.weatherHere.x)) + (0.430000007152557373046875 * _64.weatherHere.y)) + (0.550000011920928955078125 * _64.storm.w);
 }
 
 static inline __attribute__((always_inline))
@@ -210,14 +217,16 @@ float3 unpacked(thread const float& _packed)
     return floor(mod(float3(_packed) / float3(65536.0, 256.0, 1.0), float3(256.0))) / float3(255.0);
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _92 [[buffer(0)]], constant Draw& _228 [[buffer(1)]], texture2d<float> lawnMap [[texture(0)]], texture2d<float> coverMap [[texture(1)]], sampler lawnMapSmplr [[sampler(0)]], sampler coverMapSmplr [[sampler(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+vertex rpc_main_out rpc_main(constant Frame& _64 [[buffer(0)]], constant Draw& _239 [[buffer(1)]], texture2d<float> lawnMap [[texture(0)]], texture2d<float> coverMap [[texture(1)]], sampler lawnMapSmplr [[sampler(0)]], sampler coverMapSmplr [[sampler(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
+    float4 weather = _64.weatherHere;
+    float thunder = _64.storm.w;
     int ring = int(gl_InstanceIndex) / 22500;
     int i = spvSMod(int(gl_InstanceIndex), 22500);
-    float reach = _374[ring];
+    float reach = _384[ring];
     float size = (2.0 * reach) / 150.0;
-    int2 cell = (int2(floor(float2(_92.eye[0], _92.eye[2]) / float2(size))) + int2(spvSMod(i, 150), i / 150)) - int2(75);
+    int2 cell = (int2(floor(float2(_64.eye[0], _64.eye[2]) / float2(size))) + int2(spvSMod(i, 150), i / 150)) - int2(75);
     int2 param = cell;
     int param_1 = ring;
     float3 chance = dice(param, param_1);
@@ -225,7 +234,7 @@ vertex rpc_main_out rpc_main(constant Frame& _92 [[buffer(0)]], constant Draw& _
     int param_3 = ring + 7;
     float3 look = dice(param_2, param_3);
     float2 root = (float2(cell) + chance.xy) * size;
-    float away = length(root - float2(_92.eye[0], _92.eye[2]));
+    float away = length(root - float2(_64.eye[0], _64.eye[2]));
     float grown = 1.0 - smoothstep(0.550000011920928955078125, 1.0, away / reach);
     float2 q = (root + float2(24.0)) / float2(2.0);
     float2 f = fract(q);
@@ -237,40 +246,40 @@ vertex rpc_main_out rpc_main(constant Frame& _92 [[buffer(0)]], constant Draw& _
         f = float2(1.0) - f;
     }
     int2 param_4 = at;
-    float4 a = ground(param_4, _228, lawnMap, lawnMapSmplr);
+    float4 a = ground(param_4, _239, lawnMap, lawnMapSmplr);
     int2 param_5 = at + int2(turn, 0);
-    float4 b = ground(param_5, _228, lawnMap, lawnMapSmplr);
+    float4 b = ground(param_5, _239, lawnMap, lawnMapSmplr);
     int2 param_6 = at + int2(0, turn);
-    float4 c = ground(param_6, _228, lawnMap, lawnMapSmplr);
+    float4 c = ground(param_6, _239, lawnMap, lawnMapSmplr);
     float3 share = float3((1.0 - f.x) - f.y, f);
     float cover = (2.0 * dot(share, abs(float3(a.y, b.y, c.y)))) - 1.0;
     float free = (2.0 * dot(share, step(float3(9.9999997473787516355514526367188e-05), float3(a.y, b.y, c.y)))) - 1.0;
-    float3 middle = float3(root.x, dot(share, float3(a.x, b.x, c.x)), root.y) - float3(_92.origin);
-    float4 spot = _92.viewProjection * float4(middle, 1.0);
-    bool _564 = spot.w > (-0.5);
-    bool _576;
-    if (_564)
+    float3 middle = float3(root.x, dot(share, float3(a.x, b.x, c.x)), root.y) - float3(_64.origin);
+    float4 spot = _64.viewProjection * float4(middle, 1.0);
+    bool _574 = spot.w > (-0.5);
+    bool _586;
+    if (_574)
     {
-        _576 = abs(spot.x) < ((spot.w * 1.10000002384185791015625) + 1.0);
+        _586 = abs(spot.x) < ((spot.w * 1.10000002384185791015625) + 1.0);
     }
     else
     {
-        _576 = _564;
+        _586 = _574;
     }
-    bool seen = _576;
-    bool _586 = ((chance.z >= cover) || (grown <= 0.0)) || (!seen);
-    bool _596;
-    if (!_586)
+    bool seen = _586;
+    bool _596 = ((chance.z >= cover) || (grown <= 0.0)) || (!seen);
+    bool _606;
+    if (!_596)
     {
         float2 param_7 = root;
         float param_8 = free;
-        _596 = !open(param_7, param_8, _228, coverMap, coverMapSmplr);
+        _606 = !open(param_7, param_8, _239, coverMap, coverMapSmplr);
     }
     else
     {
-        _596 = _586;
+        _606 = _596;
     }
-    if (_596)
+    if (_606)
     {
         out.former = float3(0.0);
         out.normal = float3(0.0);
@@ -284,44 +293,44 @@ vertex rpc_main_out rpc_main(constant Frame& _92 [[buffer(0)]], constant Draw& _
         out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
         return out;
     }
-    float _626;
+    float _636;
     if (int(gl_VertexIndex) == 4)
     {
-        _626 = 1.0;
+        _636 = 1.0;
     }
     else
     {
-        _626 = 0.5 * float(int(gl_VertexIndex) / 2);
+        _636 = 0.5 * float(int(gl_VertexIndex) / 2);
     }
-    float along = _626;
-    float _639;
+    float along = _636;
+    float _649;
     if (int(gl_VertexIndex) == 4)
     {
-        _639 = 0.0;
+        _649 = 0.0;
     }
     else
     {
-        _639 = float(spvSMod(int(gl_VertexIndex), 2)) - 0.5;
+        _649 = float(spvSMod(int(gl_VertexIndex), 2)) - 0.5;
     }
-    float side = _639;
+    float side = _649;
     float angle = 6.283185482025146484375 * look.x;
     float tall = (dot(share, float3(a.w, b.w, c.w)) * (0.550000011920928955078125 + (0.75 * look.y))) * grown;
     float2 facing = float2(cos(angle), sin(angle));
     float width = ((0.0089999996125698089599609375 + (0.001599999959580600261688232421875 * away)) * (1.0 - (0.550000011920928955078125 * along))) * (0.800000011920928955078125 + (0.5 * look.z));
-    float2 across = fast::normalize(mix(float2(-facing.y, facing.x), float2(root.y - _92.eye[2u], _92.eye[0u] - root.x) / float2(fast::max(away, 0.00999999977648258209228515625)), float2(0.60000002384185791015625)) + float2(9.9999997473787516355514526367188e-05));
+    float2 across = fast::normalize(mix(float2(-facing.y, facing.x), float2(root.y - _64.eye[2u], _64.eye[0u] - root.x) / float2(fast::max(away, 0.00999999977648258209228515625)), float2(0.60000002384185791015625)) + float2(9.9999997473787516355514526367188e-05));
     float2 lean = facing * (0.100000001490116119384765625 + (0.37999999523162841796875 * look.z));
-    float ripple = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _92.time) + (6.280000209808349609375 * look.y));
-    float earlier = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _92.previousTime) + (6.280000209808349609375 * look.y));
+    float ripple = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _64.time) + (6.280000209808349609375 * look.y));
+    float earlier = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _64.previousTime) + (6.280000209808349609375 * look.y));
     float2 param_9 = root;
-    float param_10 = _92.time;
+    float param_10 = _64.time;
     float param_11 = gustPhase(param_9, param_10);
-    float param_12 = _92.time;
-    float2 bend = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(ripple)) * 0.949999988079071044921875) * breeze(_92)) * gust(param_11, param_12));
+    float param_12 = _64.time;
+    float2 bend = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(ripple)) * 0.949999988079071044921875) * breeze(_64)) * gust(param_11, param_12));
     float2 param_13 = root;
-    float param_14 = _92.previousTime;
+    float param_14 = _64.previousTime;
     float param_15 = gustPhase(param_13, param_14);
-    float param_16 = _92.previousTime;
-    float2 bent = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(earlier)) * 0.949999988079071044921875) * breeze(_92)) * gust(param_15, param_16));
+    float param_16 = _64.previousTime;
+    float2 bent = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(earlier)) * 0.949999988079071044921875) * breeze(_64)) * gust(param_15, param_16));
     float curve = (along * along) * tall;
     float3 blade = middle + ((float3(across.x, 0.0, across.y) * side) * width);
     out.offset = blade + float3(bend.x * curve, ((tall * along) - ((0.3499999940395355224609375 * dot(bend, bend)) * curve)) - 0.0199999995529651641845703125, bend.y * curve);
@@ -332,15 +341,15 @@ vertex rpc_main_out rpc_main(constant Frame& _92 [[buffer(0)]], constant Draw& _
     float param_18 = b.z;
     float param_19 = c.z;
     out.tint = float4(((unpacked(param_17) * share.x) + (unpacked(param_18) * share.y)) + (unpacked(param_19) * share.z), 1.0);
-    float4 _939 = out.tint;
-    float3 _941 = _939.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(grown));
-    out.tint.x = _941.x;
-    out.tint.y = _941.y;
-    out.tint.z = _941.z;
+    float4 _949 = out.tint;
+    float3 _951 = _949.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(grown));
+    out.tint.x = _951.x;
+    out.tint.y = _951.y;
+    out.tint.z = _951.z;
     out.uv = float2(along, grown);
     out.secondary = float2(0.0);
     out.lodStep = 0.0;
-    out.gl_Position = _92.viewProjection * float4(out.offset, 1.0);
+    out.gl_Position = _64.viewProjection * float4(out.offset, 1.0);
     out.gl_ClipDistance[0] = 1.0;
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
     return out;

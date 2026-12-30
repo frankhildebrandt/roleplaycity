@@ -1,3 +1,4 @@
+local Cells = require("games.linden.environment.cells")
 local Wind = require("games.linden.environment.wind")
 local abs, min, sqrt, cos, sin = math.abs, math.min, math.sqrt, math.cos, math.sin
 local Air = {}
@@ -9,7 +10,7 @@ local area = {0.66, 0.63, 0.55, 0.69, 0.83, 1.02, 0.91, 4.65, 5.15, 0.59, 0.70, 
 function Air.forces(car, climate)
     local breeze = 0
     if climate and climate.weather then
-        breeze = 18 * Wind.speed(car.x, car.z, climate.seconds or 0, climate.weather)
+        breeze = 18 * Wind.speed(car.x, car.z, climate.seconds or 0, Cells.at(climate, car.x, car.z))
     end
     local c, s = cos(car.yaw), sin(car.yaw)
     local head = car.speed - breeze * (0.96*s - 0.28*c)

@@ -17,19 +17,19 @@ function Rural.barn(k, b)
             k:window(s * w * 0.33, y * 0.56, -d / 2, 2.16, 1.45, k.iron)
             k:window(s * w * 0.12, y * 0.56, -d / 2, 2.16, 1.45, k.iron)
             k:panel(s * (b.w / 2 - 0.02), y + 0.88, 0, 1.56, 1.1, k.iron, true)
-            k:box(s * w * 0.487, y / 2, d / 2, 0.25, y, 0.28, k.trim)
+            k:box(s * w * 0.487, y / 2, d / 2, 0.25, y, 0.28, k.frame)
         end
     end
     if k.detail == 2 then return end
-    k:box(0, height, d / 2 + 0.17, gate + 1.1, 0.29, 0.28, k.trim)
+    k:box(0, height, d / 2 + 0.17, gate + 1.1, 0.29, 0.28, k.frame)
     for i = -1, 1 do
-        k:box(i * gate / 2, height / 2, d / 2 + 0.13, 0.22, height, 0.17, k.trim)
+        k:box(i * gate / 2, height / 2, d / 2 + 0.13, 0.22, height, 0.17, k.frame)
     end
     if k.detail == 1 then return end
     for s = -1, 1, 2 do
         for t = -1, 1, 2 do
             k:box(s * gate / 4, height / 2, d / 2 + 0.14, math.sqrt(height ^ 2 + (gate / 2) ^ 2),
-                  0.16, 0.09, k.trim, t * math.atan(2 * height / gate))
+                  0.16, 0.09, k.frame, t * math.atan(2 * height / gate))
         end
         for j = -2, 2 do
             k:panel(s * (w / 2 + 0.04), y * 0.69, j * d * 0.18, 1.17, 1.47, k.glass, true)

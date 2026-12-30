@@ -22,13 +22,13 @@ local function coast(bus, x, z, cover)
 end
 
 -- Thunder follows the flash at the speed of sound. A near one cracks, a distant one rolls.
-local function thunder(bus, seconds, x, z, cover)
-    local storm, heard = bus.weather[5] or 0, bus.thunder
+local function thunder(bus, climate, seconds, x, z, cover)
+    local heard = bus.thunder
     bus.thunder = seconds
-    if storm <= 0 or not heard or seconds <= heard or seconds - heard > 1 then return end
-    Lightning.thunder(heard, seconds, x, z, function(strike)
+    if not climate or not heard or seconds <= heard or seconds - heard > 1 then return end
+    Lightning.thunder(climate, heard, seconds, x, z, function(strike)
         local dx, dz, far = strike.x - x, strike.z - z, strike.distance
-        local gain = storm * strike.power * math.max(cover, 0.22) / (1 + (far / 900)^2)
+        local gain = strike.strength * strike.power * math.max(cover, 0.22) / (1 + (far / 900)^2)
         local pan = 0.7 * (dx * bus.rightX + dz * bus.rightZ) / max(1, far)
         bus.bank:play("nature", far < 700 and "crack" or "thunder", 1.6 * gain, pan, 1.1 - 0.2 * strike.power)
     end)
@@ -70,7 +70,7 @@ return function(bus, world)
     local gust = Wind.speed(x, z, seconds, bus.weather)
     bus.bank:loop(1, "nature", "wind", cover * (0.069 + 0.23 * gust), 0.10 * math.sin(bus.now * 0.4), 0.94 + 0.14 * gust)
     bus.bank:loop(2, "nature", "rain", cover * bus.weather[2] * 0.42)
-    thunder(bus, seconds, x, z, cover)
+    thunder(bus, world.environment, seconds, x, z, cover)
     coast(bus, x, z, cover)
     doors(bus, world, player)
 end

@@ -170,7 +170,8 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
     vec3 color = mix(vec3(0.13, 0.20, 0.24), fill * canvas * band, smoothstep(0.10, 0.16, dot(n, view)));
     if (pass >= 2) return color;
     vec3 light = ambientLight(n, surroundings(vec3(0.0)).x) + sunLight * sunlight(n);
-    return mix(color * min(tone(light), vec3(1.05)), display(airColor(-view)), hazeAt(length(offset)));
+    vec3 haze = hazeAt(length(offset));
+    return mix(color * min(tone(light), vec3(1.05)), display(airColor(-view)), haze);
 }
 
 void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 total, inout vec3 rgb) {
@@ -181,8 +182,8 @@ void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 tota
 void main() {
     recordMotion(true, cameraOwner);
     recordAlbedo(vec3(0.0), 1.0);
-    setDaylight();
     position = offset + origin;
+    setDaylight(position.xz);
     float opacity;
     vec3 base = albedo(opacity);
     if (pass == 1) {

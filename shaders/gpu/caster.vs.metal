@@ -33,7 +33,7 @@ struct Frame
     packed_float3 sun;
     float cloudShade;
     float4 skySun;
-    float4 weather;
+    float4 weatherHere;
     float2 reflectionPlane;
     int contactCount;
     int pass;
@@ -52,6 +52,13 @@ struct Frame
     float4 billowView[2];
     float4 storm;
     float relief;
+    float baseThunder;
+    int frontCount;
+    float ripples;
+    float4 baseWeather;
+    float4 duskGlow;
+    float4 afterglow;
+    float4 front[24];
     float4 contact[64];
 };
 
@@ -82,9 +89,9 @@ struct rpc_main_in
 };
 
 static inline __attribute__((always_inline))
-float4 placedRotation(constant Draw& _106, thread uint& gl_InstanceIndex)
+float4 placedRotation(constant Draw& _120, thread uint& gl_InstanceIndex)
 {
-    float4 q = _106.placement[(2 * int(gl_InstanceIndex)) + 1];
+    float4 q = _120.placement[(2 * int(gl_InstanceIndex)) + 1];
     if (abs(q.x) >= 2.0)
     {
         q.x = 0.0;
@@ -99,17 +106,17 @@ float3 turn(thread const float3& point, thread const float4& q)
 }
 
 static inline __attribute__((always_inline))
-float3 placedPosition(constant Frame& _62, constant Draw& _106, thread uint& gl_InstanceIndex, thread float3& vertexPosition)
+float3 placedPosition(constant Frame& _66, constant Draw& _120, thread uint& gl_InstanceIndex, thread float3& vertexPosition)
 {
-    if (_106.surface != 12)
+    if (_120.surface != 12)
     {
-        return float3((_106.model * float4(vertexPosition, 1.0)).xyz);
+        return float3((_120.model * float4(vertexPosition, 1.0)).xyz);
     }
-    float4 place = _106.placement[2 * int(gl_InstanceIndex)];
-    float4 rotation = placedRotation(_106, gl_InstanceIndex);
+    float4 place = _120.placement[2 * int(gl_InstanceIndex)];
+    float4 rotation = placedRotation(_120, gl_InstanceIndex);
     float3 param = vertexPosition;
     float4 param_1 = rotation;
-    return (place.xyz - float3(_62.origin)) + (turn(param, param_1) * place.w);
+    return (place.xyz - float3(_66.origin)) + (turn(param, param_1) * place.w);
 }
 
 static inline __attribute__((always_inline))
@@ -120,29 +127,29 @@ Card cardFacing(thread const float3& point, thread const float3& shape, thread c
     card.middle = point + float3(0.0, (0.4900000095367431640625 - corner) * shape.x, 0.0);
     float3 dir = fast::normalize(toward);
     float level0 = length(dir.xz);
-    float3 _202;
+    float3 _215;
     if (level0 > 0.001000000047497451305389404296875)
     {
-        _202 = float3(dir.z, 0.0, -dir.x) / float3(level0);
+        _215 = float3(dir.z, 0.0, -dir.x) / float3(level0);
     }
     else
     {
-        _202 = float3(1.0, 0.0, 0.0);
+        _215 = float3(1.0, 0.0, 0.0);
     }
-    card.side = _202;
+    card.side = _215;
     card.up = cross(dir, card.side);
     float around = precise::atan2(dir.x, dir.z) - shape.y;
     float above = degrees(asin(fast::clamp(dir.y, 0.0, 1.0)));
-    float _248;
+    float _261;
     if (above < 30.0)
     {
-        _248 = above / 30.0;
+        _261 = above / 30.0;
     }
     else
     {
-        _248 = 0.5 + (above / 60.0);
+        _261 = 0.5 + (above / 60.0);
     }
-    card.view = float3(fract(around / 6.283185482025146484375) * 8.0, _248, shape.z);
+    card.view = float3(fract(around / 6.283185482025146484375) * 8.0, _261, shape.z);
     return card;
 }
 
@@ -156,16 +163,16 @@ float3 cardCorner(thread const Card& card, thread const float2& corner)
 static inline __attribute__((always_inline))
 float3 cardShadow(thread const Card& card, thread const float2& corner, thread const float3& toward)
 {
-    float2 _299;
+    float2 _312;
     if (corner.y == corner.x)
     {
-        _299 = float2(0.5, corner.y);
+        _312 = float2(0.5, corner.y);
     }
     else
     {
-        _299 = float2(corner.x, 0.550000011920928955078125);
+        _312 = float2(corner.x, 0.550000011920928955078125);
     }
-    float2 crown = _299;
+    float2 crown = _312;
     crown.x = mix(0.5, crown.x, 0.62000000476837158203125);
     Card param = card;
     float2 param_1 = crown;
@@ -173,45 +180,47 @@ float3 cardShadow(thread const Card& card, thread const float2& corner, thread c
 }
 
 static inline __attribute__((always_inline))
-float4 clipPosition(thread float4& p, constant Frame& _62)
+float4 clipPosition(thread float4& p, constant Frame& _66)
 {
-    if (_62.pass == 1)
+    if (_66.pass == 1)
     {
         p.z = (p.z + p.w) * 0.5;
     }
     return p;
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _62 [[buffer(0)]], constant Draw& _106 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _66 [[buffer(0)]], constant Draw& _120 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
 {
     rpc_main_out out = {};
-    out.offset = placedPosition(_62, _106, gl_InstanceIndex, in.vertexPosition);
+    float4 weather = _66.weatherHere;
+    float thunder = _66.storm.w;
+    out.offset = placedPosition(_66, _120, gl_InstanceIndex, in.vertexPosition);
     out.tint = in.vertexColor;
     out.uv = in.vertexTexCoord;
-    int _349;
-    if (_106.surface == 0)
+    int _362;
+    if (_120.surface == 0)
     {
-        _349 = int((in.vertexColor.w * 255.0) + 0.5);
+        _362 = int((in.vertexColor.w * 255.0) + 0.5);
     }
     else
     {
-        _349 = 0;
+        _362 = 0;
     }
-    int tag = _349;
+    int tag = _362;
     if (tag == 47)
     {
         float3 param = out.offset;
         float3 param_1 = in.vertexNormal;
         float param_2 = in.vertexTexCoord.y;
-        float3 param_3 = float3(_62.sun);
+        float3 param_3 = float3(_66.sun);
         Card param_4 = cardFacing(param, param_1, param_2, param_3);
         float2 param_5 = in.vertexTexCoord;
-        float3 param_6 = float3(_62.sun);
+        float3 param_6 = float3(_66.sun);
         out.offset = cardShadow(param_4, param_5, param_6);
     }
-    float4 param_7 = _62.viewProjection * float4(out.offset, 1.0);
-    float4 _399 = clipPosition(param_7, _62);
-    out.gl_Position = _399;
+    float4 param_7 = _66.viewProjection * float4(out.offset, 1.0);
+    float4 _412 = clipPosition(param_7, _66);
+    out.gl_Position = _412;
     if ((tag == 7) || (tag == 62))
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);

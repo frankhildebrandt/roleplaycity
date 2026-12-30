@@ -5,8 +5,8 @@ const float SURF_PERIOD = 7.4;
 
 // Long swell outlasts the wind that made it. Short wind waves follow cloud and rain at once.
 vec2 seaState() {
-    float swell = 0.33 + 0.20 * weather.x + 0.32 * weather.y + 0.15 * weather.w;
-    float wind = 0.13 + 0.34 * weather.x * (1.0 - 0.65 * weather.z) + 0.64 * weather.y;
+    float swell = 0.33 + 0.20 * weatherHere.x + 0.32 * weatherHere.y + 0.15 * weatherHere.w;
+    float wind = 0.13 + 0.34 * weatherHere.x * (1.0 - 0.65 * weatherHere.z) + 0.64 * weatherHere.y;
     return clamp(vec2(swell, wind), 0.0, 1.0);
 }
 

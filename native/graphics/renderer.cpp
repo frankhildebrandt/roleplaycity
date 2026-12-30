@@ -142,9 +142,12 @@ class Renderer {
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog, float wetness,
                     sol::optional<float> storm) {
         frame.skySun = {x, y, z, lampsOn};
-        frame.weather = {clouds, rain, fog, wetness};
-        frame.storm = {0, 0, 0, storm.value_or(0)};
+        frame.setWeather({clouds, rain, fog, wetness}, storm.value_or(0));
     }
+    void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
+        frame.setFronts(between, thunder, numbers);
+    }
+    void mood(const Vector4& glow, const Vector4& after, float ripples) { frame.setMood(glow, after, ripples); }
     void lightning(float x, float z, float light) { frame.storm = {x, z, light, frame.storm.w}; }
 
     // Lamps in the open carry farther and show a halo.

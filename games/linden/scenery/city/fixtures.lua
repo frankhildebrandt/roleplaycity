@@ -6,6 +6,7 @@ local Street = require("games.linden.scenery.city.street")
 local Harbour = require("games.linden.scenery.city.harbour")
 local Cycles = require("games.linden.scenery.city.cycles")
 local Neighbours = require("games.linden.scenery.city.neighbours")
+local Fountain = require("games.linden.scenery.city.fountain")
 local farmshop = {2.06, 0.9, 2.19, draw = require("games.linden.scenery.city.farmshop")}
 local kiosk = {3.71, 2.48, 3.48, draw = require("games.linden.scenery.city.kiosk"),
     sign = {2.837, 1.344, 0.391}, light = {2.217, 1.192, 5.4}}
@@ -36,7 +37,7 @@ local fixtures = {
     ice = {1.95, 0.72, 1.02, draw = Harbour.cargo},
     freight = {1.95, 0.72, 1.14, draw = Harbour.cargo},
     piles = {6, 0.42, 1.38, draw = Harbour.piles},
-    fountain = {4.89, 4.89, 2.71, draw = require("games.linden.scenery.city.fountain"),
+    fountain = {4.89, 4.89, 2.71, draw = Fountain.draw, water = Fountain.water,
         light = {1.36, 1.08, 4}},
     anchor = {3.68, 1.92, 3.78, draw = Harbour.anchor},
     shelter = {draw = Harbour.shelter, seat = 0.56,

@@ -6,11 +6,14 @@
 #include <raylib.h>
 #include <raymath.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstring>
+#include <span>
 
 namespace rpc {
-inline constexpr int contactLimit = 32, cascadeCount = 3;
+inline constexpr int contactLimit = 32, cascadeCount = 3, frontLimit = 8;
 enum UniformSlot : unsigned int { frameSlot, lampSlot };
 
 // Mirrors the std140 block in shaders/frame.glsl. Vectors of three are followed by a scalar.
@@ -24,7 +27,7 @@ struct Frame {
     float fogDistance;
     Vector3 sun;
     float cloudShade;
-    Vector4 skySun, weather;
+    Vector4 skySun, weather;     // around the viewer
     Vector2 reflectionPlane;
     int contactCount, pass;
     Vector4 skylight;
@@ -36,8 +39,35 @@ struct Frame {
     alignas(sizeof(Vector4)) std::array<Vector4, 2> glass;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> billowView;
     Vector4 storm;
-    float relief;
+    float relief, baseThunder;
+    int frontCount;
+    float ripples;
+    alignas(sizeof(Vector4)) Vector4 baseWeather;
+    Vector4 duskGlow{0.55f, 0.16f, 0.03f, 0}, afterglow;
+    std::array<Vector4, 3 * frontLimit> front;
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
+
+    // Without weather fronts every place shares the weather of the viewer.
+    void setWeather(Vector4 here, float thunder) {
+        weather = baseWeather = here;
+        storm = {0, 0, 0, thunder};
+        baseThunder = thunder;
+        frontCount = 0;
+        setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
+    }
+    // The light of the hour from games/linden/environment/mood.lua. The one above is the same on all days.
+    void setMood(Vector4 glow, Vector4 after, float flakes) {
+        duskGlow = glow;
+        afterglow = after;
+        ripples = flakes;
+    }
+    // The weather between the fronts and twelve numbers for each one of them.
+    void setFronts(Vector4 between, float thunder, std::span<const float> numbers) {
+        baseWeather = between;
+        baseThunder = thunder;
+        frontCount = int(std::min(numbers.size(), front.size() * 4) / 12);
+        std::memcpy(front.data(), numbers.data(), frontCount * 12 * sizeof(float));
+    }
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);
 

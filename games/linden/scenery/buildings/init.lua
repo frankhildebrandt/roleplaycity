@@ -29,7 +29,7 @@ function Buildings.draw(g, b, detail)
     local sign = signs[b.kind]
     if sign and detail <= 1 then
         local y, z = b.h * sign.y, b.d * sign.z
-        k:box(0, y, z + 0.11, 7.4, 1.11, 0.19, k.trim)
+        k:box(0, y, z + 0.11, 7.4, 1.11, 0.19, k.frame)
         k:box(0, y, z + 0.2, 7.21, 0.95, 0.13, sign.color)
     end
 end
@@ -47,7 +47,7 @@ function Buildings.label(fonts, b, x, z)
     if not sign then return end
     local front = z + b.facing * (b.d * sign.z + 0.29)
     local yaw = b.facing == 1 and 0 or math.pi
-    fonts[sign.font]:sign(sign.title, x, b.y + b.h * sign.y, front, 0.745, yaw, Kit.trim, 0.11)
+    fonts[sign.font]:sign(sign.title, x, b.y + b.h * sign.y, front, 0.745, yaw, Kit.frame, 0.11)
 end
 
 return Buildings
