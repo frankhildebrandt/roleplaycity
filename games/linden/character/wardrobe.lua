@@ -267,15 +267,16 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
-    Materials.dress(look, parts.worn, function(slot, open)
-        return Sheer.fit(slot, parts.worn, look, targets, animated, open)
+    local opening = long(cut) and targets.opening or nil
+    targets.opening = nil
+    Sheer.skin(look, parts.worn, add, lowerSkin, tone[2], targets, animated)
+    Materials.dress(look, parts.worn, function(slot)
+        return Sheer.fit(slot, parts.worn, look, targets, animated)
     end)
     if animal then
         Costumes.fitHead(look, add, targets)
         return rig:pose(), parts
     end
-    local opening = long(cut) and targets.opening or nil
-    targets.opening = nil
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]

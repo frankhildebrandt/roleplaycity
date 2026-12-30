@@ -1,6 +1,7 @@
 -- Thin garments show the shape and the colour of the underwear and the skin below them.
 local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
+local Openwork = require("games.linden.character.openwork")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Tailoring = require("games.linden.character.tailoring")
@@ -25,7 +26,7 @@ local function half(look, slot, swim, plain)
                 rig = Tailoring.rig(look.body), color = dye, front = shape.front,
                 edge = shape.edge and "swimTopEdge" .. shape.cut, shape = shape.shape}
     end
-    if cut > 1 and cut ~= 17 then return {cut = cut, dye = dye, visible = true} end
+    if cut > 1 and not (slot == "bra" and cut == 17) then return {cut = cut, dye = dye, visible = true} end
     return {cut = plain, dye = tone, visible = false}
 end
 
@@ -39,12 +40,11 @@ local function lower(look)
     return below
 end
 
-local function silhouette(look, upper, under, targets, animated, cutout)
+local function silhouette(look, upper, under, targets, animated)
     local map = SheerMap.new()
-    if cutout then map:cutout() end
     local tone = tones[look.skin]
-    local function add(rig, name, color, cloth, front, shape, solid)
-        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape, solid)
+    local function add(rig, name, color, cloth, front, shape)
+        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape)
     end
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, "briefs", under.cut)
     local base = Underwear.library(look.body)
@@ -75,13 +75,10 @@ local function signature(half)
         tostring(half.front), half.shape or ""}, ":")
 end
 
-local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
+local foundation = Materials.foundation
 
-local function occupied(half) return half.visible or half.extra ~= nil end
-
--- Sew an opaque lining into one half, unless something is worn there. The wearer chooses its shape.
+-- Fit an opaque patch to one half of the tattoo rig.
 local function line(look, half, slot, shapes, choice, dye)
-    if occupied(half) then return end
     local shape = shapes[choice or 1]
     if not shape.cut then
         half.dye, half.visible = dye, true
@@ -99,29 +96,43 @@ end
 -- Tell whether a garment shows the lining of one half, so that choosing its shape makes a difference.
 function Sheer.lined(look, key)
     local slot, chest = Materials.lined[key].slot, Materials.lined[key].half == "ChestCover"
-    if chest and look.body == 1 then return false end
+    if not foundation[slot] or chest and look.body == 1 then return false end
     -- Studiocover (bra 14) always offers its cover shape on a bare upper body, even when opaque.
     if key == "braChestCover" and look.bra == 14 then return true end
-    if Materials.stage(look, slot) == 1 then return false end
-    if foundation[slot] then return true end
-    return Materials.open(look, slot) and not occupied(chest and half(look, "bra", "swimTop", 2) or lower(look))
+    return Materials.stage(look, slot) > 1
 end
 
 local function coverMap(look, targets, animated)
     local map = SheerMap.new()
-    map:cover()
     local shape = Materials.linings.ChestCover[look.braChestCover]
     local rig = Tailoring.rig(look.body)
     local function add(name)
-        map:add(rig:part(name, targets, animated), 0xffffff, true, shape.front == true, shape.shape, true)
+        map:add(rig:part(name, targets, animated), 0xffffff, true, shape.front == true, shape.shape)
     end
     add("swimTop" .. shape.cut)
     if shape.edge then add("swimTopEdge" .. shape.cut) end
     return map
 end
 
--- All thin garments of one figure share their maps. A map depends on the body and on what lies below.
-function Sheer.fit(slot, worn, look, targets, animated, open)
+-- Cache each silhouette with its source surface. Tattoos belong only to that particular skin.
+local painted = setmetatable({}, {__mode = "k"})
+local function layered(texture, look, targets, animated, upper, under)
+    local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
+        signature(upper), signature(under)}, ":")
+    local cache = painted[texture]
+    if not cache then
+        cache = setmetatable({}, {__mode = "v"})
+        painted[texture] = cache
+    end
+    if not cache[key] then
+        local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
+        cache[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated))
+    end
+    return cache[key]
+end
+
+-- Closed thin fabrics show a softened projection of the layer beneath them.
+function Sheer.fit(slot, worn, look, targets, animated)
     local texture = worn[slot].texture
     if slot == "bra" and Materials.studioCover(look) then
         local key = table.concat({"cover", look.body, look.build, look.fitness, targets.fitKey, look.braChestCover}, ":")
@@ -134,21 +145,48 @@ function Sheer.fit(slot, worn, look, targets, animated, open)
     local first = foundation[slot]
     local upper = first and bare(look, 2) or half(look, "bra", "swimTop", 2)
     local under = first and bare(look, 3) or beneath(look, slot, worn)
-    if open or first then
-        -- A white lining leaves the dye of a thin closed cloth as it is.
-        local dye = open and worn[slot].color or 0xffffff
+    if first then
         local shapes = Materials.linings
-        if look.body == 2 then line(look, upper, "swimTop", shapes.ChestCover, look[slot .. "ChestCover"], dye) end
-        line(look, under, "swimBottom", shapes.HipCover, look[slot .. "HipCover"], dye)
+        if look.body == 2 then line(look, upper, "swimTop", shapes.ChestCover, look[slot .. "ChestCover"], 0xffffff) end
+        line(look, under, "swimBottom", shapes.HipCover, look[slot .. "HipCover"], 0xffffff)
     end
-    local cutout = slot == "dress" or slot == "skirt"
-    local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
-        signature(upper), signature(under), tostring(cutout)}, ":")
-    if not maps[key] then
-        local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
-        maps[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated, cutout))
+    return layered(texture, look, targets, animated, upper, under)
+end
+
+-- The two halves resolve independently. Saved cover settings on outer garments never enter the choice.
+local function lining(look, outer, chest, worn, add)
+    local piece = bare(look, chest and 2 or 3)
+    if not outer then return piece end
+    local choice, dye = Openwork.cover(look, outer, chest, worn, add)
+    if not choice then return chest and half(look, "bra", "swimTop", 2) or lower(look) end
+    if not chest or look.body == 2 then
+        local key = chest and "ChestCover" or "HipCover"
+        line(look, piece, chest and "swimTop" or "swimBottom", Materials.linings[key], choice, dye)
     end
-    return maps[key]
+    return piece
+end
+
+-- Garments normally replace the skin they hide. Restore the tattoo rig and put both covers on it.
+function Sheer.skin(look, worn, add, lowerSkin, tone, targets, animated)
+    local chest, hips = Openwork.exposed(look, worn)
+    if not chest and not hips then return end
+    local upper = lining(look, chest, true, worn, add)
+    local under = lining(look, hips, false, worn, add)
+    local texture = layered(lowerSkin(), look, targets, animated, upper, under)
+    local rig, shape = Underwear.library(look.body), look.build .. look.fitness
+    -- A negative multiple of 64 marks inset skin without enabling freckles or facial hair.
+    local function skin(name)
+        add(name, texture, 1, tone, shape, rig).variant = -64
+    end
+    if chest then
+        skin("torso17")
+        skin("arms")
+    end
+    skin("waist5")
+    if hips then
+        skin("inkLining")
+        skin("legs5")
+    end
 end
 
 return Sheer

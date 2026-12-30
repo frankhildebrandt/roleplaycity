@@ -75,7 +75,7 @@ function Dresses.lower(look, add, parts, targets, animated, lowerSkin, color, tr
     local body, shape = bodies[look.body], look.build .. look.fitness
     local rig = base(body)
     local slot = parts.worn.dress and "dress" or parts.worn.skirt and "skirt"
-    if not (slot and Materials.open(look, slot) and Materials.stage(look, slot) >= 5) then
+    if not (slot and Materials.seeThrough(look, slot)) then
         add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
     end
     if trim then trim() end

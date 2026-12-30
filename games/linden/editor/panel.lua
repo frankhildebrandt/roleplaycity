@@ -302,7 +302,9 @@ function Panel.draw(editor, layout, renderer)
         local active = over(row) or (editor.keyboard and editor.row == i)
         local title = row.label
         local detail = description(row, value, editor.draft)
-        if row.clear then
+        if row.beside then
+            UI.label(fonts.bold, title, row.beside.x, row.cy, size, active and mint or paper, row.beside.w)
+        elseif row.clear then
             local r = row.clear
             local word = Slots.entry(row.id).garment and "Ablegen" or "Original"
             local worn = row.reset ~= value
@@ -318,7 +320,7 @@ function Panel.draw(editor, layout, renderer)
         elseif detail then
             right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
         end
-        if not row.clear then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
+        if not row.clear and not row.beside then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
         controls(row, value, fonts.bold, size, active, editor.page == 5 and editor.draft)
     end
     local cancel, save = layout.cancel, layout.save

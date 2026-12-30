@@ -39,8 +39,11 @@ local Materials = {
     fields = {},
 }
 
--- Shapes of the opaque lining below open cloths, from the smallest one up. Every shape covers the intimate areas
--- completely. The cuts belong to the bikinis in separates.lua. Shorts are the plain trunks of the figure itself.
+-- Only underwear and swimwear own a cover. Missing halves use the smallest opaque patch.
+Materials.foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
+Materials.minimum = {ChestCover = 7, HipCover = 7}
+
+-- The cuts belong to the bikinis in separates.lua. Shorts use the plain trunks of the figure.
 -- Saved indices, append only.
 Materials.linings = {
     ChestCover = {
@@ -68,7 +71,7 @@ for half, shapes in pairs(Materials.linings) do
     for i, shape in ipairs(shapes) do Materials.covers[half][i] = shape[1] end
 end
 
--- Each garment chooses the lining of the areas it covers.
+-- Retain the original field order for saved outfits. Outer cuts only identify which skin to restore.
 local covering = {
     {"ChestCover", "top", "vest", "shirt", "dress", "bra", "swim", "swimTop"},
     {"HipCover", "bottom", "skirt", "shorts", "trousers", "dress", "briefs", "swim", "swimBottom", "lower"},
@@ -136,19 +139,23 @@ function Materials.stage(look, slot)
     return cloth == cloths[1] and slot == "top" and thin[look.top] and 3 or cloth.stage or 1
 end
 
--- A female Studiocover (bra 14) set to "Nur Brustwarze" (7) renders directly on bare skin.
-function Materials.studioCover(look)
-    return look.body == 2 and look.bra == 14 and look.braChestCover == 7
+-- Open stitches reveal the animated skin unless the slider closes the backing.
+function Materials.seeThrough(look, slot)
+    return Materials.open(look, slot) and Materials.stage(look, slot) > 1
 end
 
--- One byte carries the cloth in its low five bits and the step of the slider above them.
+-- A female Studiocover (bra 14) set to "Nur Brustwarze" (7) renders directly on bare skin.
+function Materials.studioCover(look)
+    return look.body == 2 and look.bra == 14 and look.braChestCover == Materials.minimum.ChestCover
+end
+
+-- One byte carries the cloth and its opacity. The seventh stage clips the studio patches.
 function Materials.dress(look, worn, below)
     for slot, part in pairs(worn) do
-        local stage = Materials.stage(look, slot)
         local cover = slot == "bra" and Materials.studioCover(look)
-        if cover and stage == 1 then stage = 2 end
+        local stage = cover and 7 or Materials.stage(look, slot)
         part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
-        if stage > 1 then part.texture = below(slot, Materials.open(look, slot)) end
+        if cover or stage > 1 and not Materials.open(look, slot) then part.texture = below(slot) end
     end
 end
 

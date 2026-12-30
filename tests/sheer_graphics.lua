@@ -20,6 +20,8 @@ local function figure(p, change)
     p.state.look = Look.encode(look)
 end
 
+if view == "ink" then return require("tests.sheer_ink")(renderer, body, figure) end
+
 local views = {
     stoffe = {6, 4, function(p, i)
         figure(p, function(look)
@@ -81,9 +83,9 @@ local views = {
     formen = {7, 2, function(p, i)
         p.yaw = i > 7 and 2.8 or p.yaw
         figure(p, function(look)
-            look.topCloth, look.bottomCloth, look.bra, look.briefs, look.lower = 16, 16, 1, 1, 5
-            look.topColor, look.bottomColor = 9, 21
-            look.topChestCover, look.bottomHipCover = (i - 1) % 7 + 1, (i - 1) % 7 + 1
+            look.top, look.bottom, look.dress, look.dressCloth, look.dressColor = 1, 1, 5, 16, 9
+            look.braCloth, look.briefsCloth, look.braColor, look.briefsColor = 16, 16, 9, 21
+            look.braChestCover, look.briefsHipCover = (i - 1) % 7 + 1, (i - 1) % 7 + 1
         end)
         return 3.6, body == 1 and 1.08 or 0.98
     end},
@@ -151,10 +153,11 @@ for _, size in ipairs({{1640, 1050}, {960, 600}}) do
     local editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
     editor.profile, editor.remember = {name = "Mika Albers", age = 31, code = code, owned = Ownership.initial(code)}, {}
     editor:open({x = 0, z = 0, state = {look = code}}, true)
-    -- Shirt and trousers with their usual rows, then a net dress on bare skin with every row there is.
-    for _, section in ipairs({8, 10, 11}) do
-        if section == 11 then
-            look.dress, look.dressCloth, look.dressColor, look.bra, look.lower, look.dressChestCover = 5, 16, 9, 17, 5, 3
+    -- The dress has no lining picker. Its underwear owns the selectable cover.
+    for _, section in ipairs({8, 10, 11, 13}) do
+        if section >= 11 then
+            look.dress, look.dressCloth, look.dressColor, look.bra, look.lower = 5, 16, 9, 17, 5
+            look.briefs, look.briefsCloth = 5, 16
             look.top, look.bottom = 1, 1
             local worn = Look.encode(look)
             editor.profile.owned, editor.draft = Ownership.initial(worn), Look.decode(worn)
@@ -163,8 +166,8 @@ for _, size in ipairs({{1640, 1050}, {960, 600}}) do
         editor:render(renderer, 0)
         assert(window.screenshot(("build/stoffe-menue-%d-%d.png"):format(section, size[1])))
         window.finish()
-        if section == 11 then
-            editor:browse(Slots.position(editor.draft, "dressChestCover"))
+        if section == 13 then
+            editor:browse(Slots.position(editor.draft, "briefsHipCover"))
             for _ = 1, 12 do
                 editor:render(renderer, 0.1)
                 window.finish()

@@ -99,7 +99,7 @@ bool SheerMap::Mask::inside(float wx, float wy, int view) const {
     return true;
 }
 
-void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth, bool front, const char* shape, bool solid) {
+void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth, bool front, const char* shape) {
     const Vector3 dye{(color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f};
     const Mask mask = measure(layer, shape);
     for (std::size_t i = 0; i + 2 < layer.indices.size(); i += 3) {
@@ -112,14 +112,14 @@ void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth, bool
                 corners[k] = {(p[0] + span / 2) * texels, (p[1] - bottom) * texels, view ? p[2] : -p[2]};
                 relief[k] = !cloth || layer.relief.empty() ? 0 : layer.relief[v];
             }
-            draw(corners, relief, dye, cloth, view, mask, solid);
+            draw(corners, relief, dye, cloth, view, mask);
         }
     }
 }
 
 // The outermost surface of each view wins, like in a depth buffer. Cloth beats skin that lies as high.
 void SheerMap::draw(const Vector3 (&p)[3], const float (&relief)[3], Vector3 color, bool cloth, int view,
-                    const Mask& mask, bool solid) {
+                    const Mask& mask) {
     const float area = edge(p[0], p[1], p[2].x, p[2].y);
     if (std::abs(area) < 1e-6f) return;
     const auto [left, right] = std::minmax({p[0].x, p[1].x, p[2].x});
@@ -135,8 +135,7 @@ void SheerMap::draw(const Vector3 (&p)[3], const float (&relief)[3], Vector3 col
             auto& texel = views[view][y * side + x];
             const float rank = depth + (cloth ? 0.05f : 0.0f);
             if (rank <= texel.rank) continue;
-            texel = {depth, cloth ? 1.0f : 0.0f, u * relief[0] + v * relief[1] + w * relief[2], solid ? 1.0f : 0.0f,
-                     color, rank};
+            texel = {depth, cloth ? 1.0f : 0.0f, u * relief[0] + v * relief[1] + w * relief[2], 1.0f, color, rank};
         }
     }
 }
@@ -189,17 +188,10 @@ Image SheerMap::image() {
         spread(view);
         soften(view);
         for (int y = 0; y < side; ++y) {
-            const float wy = (y + 0.5f) / texels + bottom;
             for (int x = 0; x < side; ++x) {
                 const auto& t = views[view][y * side + x];
                 const int at = y * 2 * side + view * side + x;
-                // Fitted garments stay solid (mode 0). Skirts and dresses (mode 1) keep the bodice and upper thighs
-                // solid where no separate leg mesh exists, and cut through air and lower legs. Studio covers (mode 2)
-                // keep only the chosen cover shape solid so bare skin shows everywhere around it.
-                float solid = 1.0f;
-                if (mode == 1) solid = wy >= 0.88f ? 1.0f : (wy < 0.69f ? 0.0f : t.present);
-                else if (mode == 2) solid = t.present;
-                pixels[at] = {byte(t.coverage), byte(t.relief), byte(t.depth), byte(solid)};
+                pixels[at] = {byte(t.coverage), byte(t.relief), byte(t.depth), byte(t.present)};
                 pixels[at + 2 * side * side] = {byte(t.color.x), byte(t.color.y), byte(t.color.z), 255};
             }
         }

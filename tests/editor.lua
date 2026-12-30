@@ -7,6 +7,7 @@ local Catalog = require("games.linden.editor.catalog")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
 local Slots = require("games.linden.editor.slots")
+local Materials = require("games.linden.character.materials")
 local Voice = require("engine.voice")
 require("tests.editor_preview")
 require("tests.garment_groups")
@@ -133,7 +134,9 @@ local function checkRows(layout)
     local bottom = last and last.y + last.h or layout.slot.y + layout.slot.h
     for _, row in ipairs(layout.rows) do
         assert(row.top >= bottom and row.y + row.h <= (layout.note or layout.footer), row.id)
-        assert(row.y - row.top > layout.fontSize and row.h > layout.fontSize, row.id)
+        local label = row.beside
+        assert(label and label.x + label.w < row.x or row.y - row.top > layout.fontSize, row.id)
+        assert(row.h > layout.fontSize, row.id)
         bottom = row.y + row.h
     end
 end
@@ -191,11 +194,15 @@ local function wardrobe()
         chooseType(section)
         local layout = Layout.new(5, section)
         assert(layout.fontSize >= 12, "unreadable wardrobe labels")
-        assert(editor.section == section and editor.row == 1 and #layout.rows <= 5)
-        checkRows(layout)
+        assert(editor.section == section and editor.row == 1)
         for i, entry in ipairs(layout.rows) do
             local prerequisite = {shoePattern = {"shoeCut", 257}, boxerPattern = {"bottom", 176}, dressGraphic = {"dress", 120}}
-            local cut = prerequisite[entry.id]
+            local lining = Materials.lined[entry.id]
+            if lining then
+                assert(Materials.foundation[lining.slot], entry.id)
+                editor.draft.body = 2
+            end
+            local cut = prerequisite[entry.id] or lining and {lining.slot .. "Cloth", 14}
             local first = layout.rows[1].id
             if i > 1 and not Catalog.rows(5, section).pieces and Slots.empty(editor.draft, first) then
                 local shown = editor:layout()
@@ -203,14 +210,18 @@ local function wardrobe()
                 Dressing.set(editor.draft, first, first == "mascotHead" and 4 or 2)
             end
             if cut then
-                assert(#editor:layout().rows == i-1)
+                for _, shown in ipairs(editor:layout().rows) do assert(shown.id ~= entry.id, entry.id) end
                 editor.draft[cut[1]] = cut[2]
             end
             local before = Look.encode(editor.draft)
-            checkRows(editor:layout())
-            local row = editor:layout().rows[i]
-            assert(row.id == entry.id)
-            local choices = Clothing.labels[row.id]
+            local shown = editor:layout()
+            assert(shown.fontSize >= 12, "unreadable choices")
+            checkRows(shown)
+            local position = Slots.position(editor.draft, entry.id)
+            local row = shown.rows[position]
+            assert(row.id == entry.id, entry.id)
+            local choices = Clothing.labels[row.id] or row.id:match("Cloth$") and Materials.names
+                or lining and Materials.covers[lining.half] or Materials.stages
             if row.id == "shoePair" then
                 seen.shoeCut, seen.shoes, choices = true, true, Dressing.pairs
             elseif row.id == "stockingLength" then
@@ -224,7 +235,7 @@ local function wardrobe()
             elseif row.id == "trouserCut" then
                 seen.bottom, choices = true, Dressing.bottoms
             end
-            assert(not seen[row.id] and row.count == (Look.limits[row.id] or #choices))
+            assert(not seen[row.id] and row.count == (row.steps and #choices or Look.limits[row.id] or #choices))
             seen[row.id] = true
             local value = Dressing.value(editor.draft, row.id)
             if row.kind == "swatches" then
@@ -234,11 +245,18 @@ local function wardrobe()
                 swatch(row, 1)
                 assert(editor.draft[row.id] == 1)
                 swatch(row, value)
+            elseif row.kind == "slider" then
+                assert(row.options == Materials.stages)
+                click(row, 0.99)
+                assert(Dressing.value(editor.draft, row.id) == row.count)
+                -- Thin underwear adds its lining below, so the slider can move.
+                click(editor:layout().rows[position], 0)
+                assert(Dressing.value(editor.draft, row.id) == 1)
             else
-                assert(row.kind == "stepper" and row.options == choices)
+                assert(row.kind == "stepper" and row.options == choices, row.id)
                 for n = 1, row.count do
                     if n == 1 then click(row, 0.96) else press(key.right) end
-                    assert(editor.row == i and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
+                    assert(editor.row == position and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
                 end
             end
             if row.id == "coat" then
