@@ -1,6 +1,6 @@
 # Kostüme für Lindenholm
 
-Alle 22 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
+Alle 23 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
 [Stofffarben und Muster](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
 Ist seine Farbe dem Hauptstoff zu ähnlich, wechselt es zur zweiten Akzentfarbe des
 Schnitts. Bei dunklen Stoffen, die beiden Farben ähneln, hebt sich Elfenbein ab.
@@ -30,6 +30,11 @@ Schnitts. Bei dunklen Stoffen, die beiden Farben ähneln, hebt sich Elfenbein ab
 | 21 | Hubkolben · Werkoverall | Kurze Ärmel, Kniebesätze und Maulschlüssel |
 | 22 | Zimmerklar · Serviceoverall | Geschwungene Knopfleiste und gefaltetes Tuch |
 | 23 | Logenplatz · Smokingoverall | Überlappendes Revers und weites Bein |
+| 36 | Abendebbe · Zipoverall | Tief geöffneter Reißverschluss, Hemdkragen, Taillennaht und schräge Hüfttaschen |
+
+Die Nummern 24 bis 35 stehen bei ihren Herstellern: [Faltensteg](betriebsmode-schnitte.md),
+[Revier](reviermode-schnitte.md) und [Backbord](herrenbackbord.md). Zum Zipoverall gehört
+die feine Kette `neck=21` mit einer Goldperle. Beides trägt die Vorlage **Abendebbe**.
 
 Beim Einhorn sitzen die Pailletten in versetzten Reihen auf dem ganzen Anzug,
 dem Tierkopf samt Ohren, am Hals und auf den goldenen Hufen. Der Verlauf reicht
@@ -142,8 +147,10 @@ getrennt getragenen Teilen an.
 ```sh
 build/characters/venv/bin/python -B scripts/characters/garments.py
 build/characters/venv/bin/python -B scripts/characters/costumes/build.py
+build/characters/venv/bin/python -B scripts/characters/street/overall.py
 build/characters/venv/bin/python -B tests/wardrobe_assets.py
 build/characters/venv/bin/python -B tests/costumes_fit.py
+build/characters/venv/bin/python -B tests/street_overall.py
 LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/costumes.lua
 ./build-public/roleplaycity check3d costumes
 ```

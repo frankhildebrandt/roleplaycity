@@ -48,7 +48,7 @@ local Occasions = {
         Abend = "8 23 31",
         Sport = "Sport",
         Arbeit = "Dienst 20-22 24 26",
-        Street = "35",
+        Street = "35 36",
     },
     trouserCut = {
         Alltag = "Jeans 31 33 47 91",

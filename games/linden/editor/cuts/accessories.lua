@@ -17,7 +17,7 @@ return {
     },
     neck = {
         {"Ketten", "1 2 5 7-9 12 20"},
-        {"Anhänger", "6 10 11 14-16 19"},
+        {"Anhänger", "6 10 11 14-16 19 21"},
         {"Schleifen", "17 18"},
         {"Tuch & Schal", "3 4 13"},
     },

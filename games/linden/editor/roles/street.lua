@@ -71,4 +71,21 @@ return {
         brows = 4, browHeight = 1, browTilt = 4, browDepth = 5, foldVolume = 6, lidMiddle = 3, lidOuter = 3,
         nose = 5, noseVolume = 5, tipWidth = 5, width = 3, lowerVolume = 6, lowerHeight = 5, upperMiddle = 5,
         cupidBow = 6, corners = 2, eyeshadow = 8, eyeliner = 2, lipstick = 7}},
+    {"Abendebbe", {
+        costume = 36, costumeColor = 10, neck = 21, earL = 2, earR = 2, shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {
+        body = 2, build = 2, fitness = 5, fullness = 3, armSize = 2, thighSize = 2, height = 6, skin = 3,
+        hair = 73, hairDye = 33, color = 4, eyes = 3, brows = 1, lashes = 4, eyeliner = 2, blush = 3,
+        shape = 4.5, cheeks = 4.75, bones = 4.75, jaw = 3, chin = 4.75, chinHeight = 3.5, jawDrop = 3.75,
+        headHeight = 3.5, headFat = 3.5, foreheadHeight = 3.75, temples = 3.75, headDiamond = 1.25,
+        headOblong = 1.25, headHeart = 1.25,
+        eyeSize = 3.5, tilt = 4.25, spacing = 3.25, eyeHeight = 4.75, eyeInner = 3.5, foldVolume = 3.75, lidInner = 3.5,
+        lidMiddle = 4.75, lidOuter = 5, eyePushInner = 4.25, eyePushOuter = 4.25,
+        browHeight = 5, browTilt = 3.25,
+        nose = 3.25, depth = 3.5, bridge = 3.5, tip = 3, noseLength = 4.5, noseVolume = 4.75, noseY = 2.5,
+        nosePress = 4.25, tipWidth = 4.75, septum = 5, nostrilWidth = 3.75, nostrilAngle = 5,
+        lips = 5, corners = 5.75, mouthHeight = 4.25, upperVolume = 6.25,
+        upperMiddle = 3.5, upperCorner = 3.5, lowerHeight = 3.75, lowerMiddle = 4.5, lowerCorner = 4.5, cupidBow = 4.25,
+        cupidWidth = 4.25,
+    }},
 }

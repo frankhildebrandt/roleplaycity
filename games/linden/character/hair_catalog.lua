@@ -80,6 +80,7 @@ Hair.cuts = {
     {"Banane", 2, 5, "roll"},
     {"Bubble Ponytail", 3, 5, "bubble"},
     {"Über die Schulter", 3, 1, "swept"},
+    {"Föhnwellen", 3, 2, "blowout"},
 }
 
 return number(Hair)

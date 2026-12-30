@@ -8,7 +8,7 @@ local lines = {
     {"zweitfaden", "zweitfaden", "neck", 2, 4}, {"zweitfaden", "zweitfaden", "wristL", 2, 4},
     {"zweitfaden", "zweitfaden", "ringL1", 2, 4}, {"zweitfaden", "zweitfaden", "earL", 2, 4},
     {"zweitfaden", "zweitfaden", "glasses", 2, 4}, {"zweitfaden", "zweitfaden", "mask", 2, 4},
-    {"fundstueck", "fundstueck", "neck", 17, 20},
+    {"fundstueck", "fundstueck", "neck", 17, 21},
     {"seide", "molenbruch", "neck", 5, 8}, {"seide", "molenbruch", "wristL", 5, 8}, {"seide", "molenbruch", "ringL1", 5, 8},
     {"wind", "lotfaden", "neck", 9, 12}, {"wind", "lotfaden", "wristL", 9, 12}, {"wind", "lotfaden", "ringL1", 9, 12},
     {"klintcutler", "salzgold", "neck", 13, 16}, {"klintcutler", "salzgold", "wristL", 13, 16},

@@ -74,7 +74,7 @@ local collections = {
     },
     costume = {
         line("Overalls", "Werksiel", 20, 23), trade(24), revier(25),
-        line("Backbord", "Dockfalte", 26, 35),
+        line("Backbord", "Dockfalte", 26, 35), line("Streetwear", nil, 36),
     },
     foundation = {
         line("Rollenmode", nil, 24, 26), line("Betriebe", "Fadengang", 27),
@@ -123,6 +123,6 @@ local jewellery = {
 }
 for _, key in ipairs(require("games.linden.character.details").jewellery) do collections[key] = jewellery end
 collections.neck = {unpack(jewellery)}
-collections.neck[#jewellery+1] = line("Streetwear", nil, 17, 20)
+collections.neck[#jewellery+1] = line("Streetwear", nil, 17, 21)
 
 return collections

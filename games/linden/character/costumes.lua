@@ -17,11 +17,14 @@ Costumes.names = {
     "Stegruf · Rettungsdienst", "Auslaufrunde · Rennkombi", "Lichtfächer · Bühnenanzug",
     "Eilfach · Kurieranzug", "Reusengang · Wathose", "Bodengriff · Ringertrikot",
     "Betonwelle · Kapuzenoverall",
+    "Abendebbe · Zipoverall",
 }
 
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
 Costumes.headColors = {"Automatisch", unpack(Fabrics.colors)}
 Costumes.suits = {[3] = 17, [4] = 18, [5] = 19}
+-- A deep neckline lets necklaces rest on the skin.
+Costumes.openings = {[36] = true}
 -- The open tails in costumes/tails.py span both fabric colours and share the same heel clearance.
 Costumes.tails = {[7] = true, [8] = true, [9] = true, [11] = true, [12] = true, [13] = true, [14] = true, [16] = true}
 local natural = {[17] = 6, [18] = 7, [19] = 2}
@@ -32,6 +35,7 @@ local accents = {
     {7, 1}, {7, 6}, {10, 16}, {13, 14}, {7, 3}, {8, 3}, {2, 6}, {6, 7}, {13, 14},
     {24, 30}, {53, 30}, {2, 85}, {62, 23}, {24, 30}, {61, 30},
     {39, 30}, {2, 30}, {30, 2}, {24, 30}, {66, 30}, {61, 30}, {60, 30}, {32, 30}, {2, 30}, {80, 30},
+    {38, 62},
 }
 
 -- The extended palette also has shades close to both accents. Use ivory on those dark fabrics.
@@ -74,6 +78,7 @@ end
 
 local coveralls = {[24] = "coveralls-trade-", [25] = "coveralls-revier-"}
 for cut = 26, 35 do coveralls[cut] = "coveralls-backbord-" end
+coveralls[36] = "coveralls-street-"
 
 -- A separate animal head always lives in the original library, even over a coverall.
 local function library(look, coverall)
