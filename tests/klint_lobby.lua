@@ -14,7 +14,7 @@ local function delivery()
     assert(fleet:use(p, players))
     for _ = 1, 900 do
         Game.updateDoors(world, players, 1/60, Game.radius)
-        local move = van.z < Site.z + 20.5 and {forward = 1} or nil
+        local move = van.z < Site.z + 23 and {forward = van.speed < 12 and 1 or 0} or nil
         assert(fleet:step(p, move, 1/60))
         assert(van.damage == 0, "KCPD intake collision")
         if not move and van.speed == 0 then break end

@@ -34,6 +34,7 @@ behält die bisherige Grundschicht mit ihren eigenen Farben.
 | 24 | Deichfaden · Knopfleiste | – |
 | 25 | Krachgarn · Karree | – |
 | 26 | Taktstrom · Blitz | – |
+| 103–112 | [Atelierkollektion](#atelierkollektion) | – |
 
 Für den Alltag lassen sich etwa Bustier und Hipster kombinieren. Unter
 Businesskleidung passen ein schlichtes Trägerhemd und ein Taillenslip zusammen.
@@ -44,7 +45,7 @@ Auch die Spitze bleibt blickdicht.
 
 ## Schnitte und Träger
 
-Die [elf zusätzlichen Slips](slips.md) belegen die Unterteil-IDs 22 bis 32.
+Die [27 zusätzlichen Slips](slips.md) belegen die Unterteil-IDs 22 bis 32 und 117 bis 132.
 Im Kleiderladen haben Tangas und Stringtangas eigene Gruppen. Die Kacheln
 zeigen das Rückenteil, damit sich die verschiedenen Stege vergleichen lassen.
 
@@ -67,6 +68,38 @@ V-Ausschnitt mit einer Spitzenborte am unteren Rand. Beim Einträger-BH
 verläuft die Kante schräg über eine Schulter. Der Schlüsselloch-BH hat
 eine eingefasste, tropfenförmige Öffnung unter dem Ausschnitt.
 
+## Atelierkollektion
+
+Zehn BHs und zehn [Slips](slips.md) unterscheiden sich in der Silhouette statt
+nur im Ausschnitt. Volants, Rüschen, Fransen und Schleifen sind eigene,
+abstehende Stoffteile.
+
+| ID | Oberteil | Form |
+| --- | --- | --- |
+| 103 | Volant-Bandeau | Trägerlos, mit einem breiten Volant am oberen Rand |
+| 104 | Schößchen-Bustier | Bustier mit ausgestelltem Schößchen |
+| 105 | Fransen-Neckholder | Im Nacken gehalten, Fransen am unteren Rand |
+| 106 | Flügel-Bralette | Gekräuselte Flügel über den Trägern |
+| 107 | Riemen-Bandeau | Bandeau mit Halsband und fünf Riemen |
+| 108 | Schnür-Bustier | Vorn über einem Schlitz geschnürt |
+| 109 | Rüschenhemd | Trägerhemd mit vier umlaufenden Rüschen |
+| 110 | Einträger mit Volant | Schräge Kante über eine Schulter, vom Volant begleitet |
+| 111 | Stehkragen-Top | Vorn bis zum Hals geschlossen, runde Öffnung im Rücken |
+| 112 | Schleifen-Bandeau | Bandeau mit großer Schleife |
+
+[`atelier.py`](../scripts/characters/underwear/atelier.py) enthält die Schnitte,
+[`flounces.py`](../scripts/characters/underwear/flounces.py) die losen Teile.
+Letztere liegen als `braTrimN` und `briefsTrimN` in der Bibliothek
+`underwear-atelier-*.glb`. Das [Lua-Modul](../games/linden/character/atelier.lua)
+nennt die Namen und die Schnitte mit losen Teilen. Unter einem Oberteil, einer
+Weste, einem Mantel oder einer Jacke bleiben die losen Teile weg, damit sie
+nicht durch den Stoff stoßen.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/underwear/build_atelier.py
+build/characters/venv/bin/python -B tests/atelier_assets.py
+```
+
 ## Tätowierstudio
 
 Das selbsthaftende Studiocover (`bra = 14`) bedeckt die Vorderseite. Es hat
@@ -78,21 +111,23 @@ Der hohe Bund der Taillenpanty kann Motive an der Taille verdecken.
 
 ### Stilisierte Studioform
 
-`bra = 17` wählt das geschlossene Schaufensterpuppenmodell `torso17`. Die
-Vorderseite folgt einer glatten, durchgehenden Wölbung. Ihre Tiefe verändert
-sich bei Gewicht und Fitness gleichmäßig. Der [Generator](../scripts/characters/underwear/mannequin.py)
-übernimmt die UV-Dreiecke für Tätowierungen und formt die Fläche aus der
-geglätteten Schneiderform. Das Mesh hat eine einfarbige, blickdichte
-Grundfläche ohne Fototextur. Der Unterkörper bleibt mit einem Slip, Shorts
-oder einer Hose bedeckt.
+`bra = 17` nutzt im Spiel das angepasste Modell `torsoBare`. Beim Platzieren
+von Tattoos und in der Studioansicht bleibt `torso17` aktiv. Seine festen
+Dreiecksnummern halten vorhandene Tätowierungen an derselben Stelle.
+Der [Generator](../scripts/characters/underwear/mannequin.py) erstellt
+beide Formen mit passenden Übergängen an Armen und Taille.
+
+Typ A trägt außerhalb des Studios seinen eigenen Hautton. Typ B und beide
+Figuren im Tätowierstudio behalten die stilisierte Fläche mit der Tattoo-Maske.
+Der Unterkörper bleibt mit einem Slip, Shorts oder einer Hose bedeckt.
 
 Bei Wäsche und Badetops beträgt der Abstand zur Haut an der Kante jetzt
 1,3 mm. Der Texturcompiler blendet im Bereich der Grundschicht die letzten
 48 Pixel der freigegebenen Flächen zur Farbe der Schulter aus. Alle
 abgedeckten Bereiche behalten den einfarbigen Füllwert.
 
-Die Garderobe entscheidet, wann diese Variante sichtbar ist. Nur bei
-`top = true` und `bra = 17` braucht `fit` als neuntes Argument die Funktion
+Die Garderobe entscheidet, wann diese Variante sichtbar ist. Nur für die
+stilisierte Form mit `top = true` und `bra = 17` braucht `fit` als neuntes Argument die Funktion
 `studioMask()`. Sie liefert eine reine Tattoo-Maske, bei fehlenden Motiven
 eine leere Maske. Fehlt die Funktion oder liefert sie keinen Wert, bricht
 die Auswahl vor dem Anfügen der Teile ab.

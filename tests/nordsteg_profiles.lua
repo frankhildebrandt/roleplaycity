@@ -1,22 +1,21 @@
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 
 -- Captured with the released codec, including the last seven-bit value in a 128-entry catalogue.
 local fixtures = {
-    {"C002070VVVVVVOOOOOJ000000000033022222000000000000000000_", 64, 343, 352310988},
-    {"C002070VVVVVVOOOOOJ0000000000-000000000000000000000000s1", 119, 2047, 625374749},
-    {"C002070VVVVVVOOOOOJ0000000000-000000000000000000000000_1", 128, 2045, 593563338},
-    {"C002070VVVVVVOOOOOJ0000000000z08000000000000000000000000000mV0000000000000000000000000000000000000000000000000000000000000000001", 128, 2045, 593563338},
-    {"C0t2070VVVVVVOOOOOJ00m0000300xy080000000000000000000002100000_100000000000000000000000000000000000000000000000000000010000000000m0000S", 128, 2172, 1896889004},
+    {"C002070VVVVVVOOOOOJ000000000033022222000000000000000000_", 64},
+    {"C002070VVVVVVOOOOOJ0000000000-000000000000000000000000s1", 119},
+    {"C002070VVVVVVOOOOOJ0000000000-000000000000000000000000_1", 128},
+    {"C002070VVVVVVOOOOOJ0000000000z08000000000000000000000000000mV0000000000000000000000000000000000000000000000000000000000000000001", 128},
+    {"C0t2070VVVVVVOOOOOJ00m0000300xy080000000000000000000002100000_100000000000000000000000000000000000000000000000000000010000000000m0000S", 128},
 }
 
-local function released(code, coat, length, checksum)
+local function released(code, coat)
     local look = Look.decode(code)
     assert(look.coat == coat and Look.encode(look) == code)
-    local owned, hash = Ownership.initial(code), 0
-    for i = 1, #owned do hash = (hash * 131 + owned:byte(i)) % 2147483647 end
-    assert(#owned == length and hash == checksum and Ownership.valid(owned))
-    assert(Ownership.has(owned, "coat", coat) and Ownership.add(owned, look) == owned)
+    local owned = Holdings.initial(code)
+    assert(Holdings.valid(owned))
+    assert(Holdings.has(owned, "coat", coat) and Holdings.same(Holdings.add(owned, look), owned))
     return owned
 end
 
@@ -36,18 +35,12 @@ for _, layout in ipairs(layouts) do
     assert(not Look.valid(plain .. marker .. Look.encode(low):sub(31)))
 end
 
--- Bits 129..192 count backwards through sixteen new digits after all published jewellery.
-local function acquired(cut)
-    local digit = ("%x"):format(2^((cut - 129) % 4))
-    return inventory .. string.rep("0", math.floor((192 - cut) / 4)) .. digit
-end
-
 local published, hair = Look.limits.coat, Look.limits.hair
 for cut = published + 1, 192 do
     local look = Look.neutral()
     look.coat = cut - 64
     local code = plain .. "x" .. Look.encode(look):sub(31)
-    assert(not Look.valid(code) and not Ownership.valid(acquired(cut)))
+    assert(not Look.valid(code))
     look.coat = cut
     assert(not pcall(Look.encode, look))
 end
@@ -56,22 +49,26 @@ end
 Look.limits.coat, Look.limits.hair = 192, 138
 local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32, top = 97, bottom = 96,
              headwear = 49, eyewear = 51, shoeCut = 256, neck = 16, bustGap = 3}
-local Collection = require("games.linden.character.collection")
-for _, key in ipairs(Collection.trims) do releasedSizes[key] = 1 end
-for _, key in ipairs(Collection.fits) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.collection").fits) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.collection").trims) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.materials").fields) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.collection").layers) do releasedSizes[key] = 1 end
+for _, key in ipairs(require("games.linden.character.body_hair").fields) do releasedSizes[key] = 1 end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do releasedSizes[key] = 1 end
+releasedSizes.lipstick, releasedSizes.eyeshadow = 8, 8
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()
     look.coat = cut
     local purchase = Look.decode(fixtures[#fixtures][1])
     purchase.coat = cut
-    local owned = Ownership.add(inventory, purchase)
-    all = Ownership.add(all, purchase)
-    assert(owned == acquired(cut) and Ownership.valid(owned))
+    local owned = Holdings.add(inventory, purchase)
+    all = Holdings.add(all, purchase)
+    assert(#owned == #inventory + 1 and Holdings.valid(owned))
     for n = 1, 192 do
-        assert(Ownership.has(owned, "coat", n) == (n == 1 or n == 128 or n == cut))
+        assert(Holdings.has(owned, "coat", n) == (n == 1 or n == 128 or n == cut))
     end
-    assert(Ownership.has(owned, "ringR5", 12) and not Ownership.has(inventory, "coat", cut))
+    assert(Holdings.has(owned, "ringR5", 12) and not Holdings.has(inventory, "coat", cut))
     for _, layout in ipairs(layouts) do
         local base, marker, old = unpack(layout)
         if base == 30 then look.hair, look.bust, look.coatClosure = 71, 8.0625, 2 end
@@ -89,8 +86,7 @@ for cut = 129, 192 do
         assert(Look.encode(copy) == code:sub(1, base) .. old .. code:sub(base + 2))
     end
 end
-assert(all == inventory .. string.rep("f", 16) and Ownership.valid(all))
-assert(Ownership.add(all, Look.decode(fixtures[#fixtures][1])) == all)
+assert(#all == #inventory + 64 and Holdings.valid(all))
+assert(Holdings.same(Holdings.add(all, Look.decode(fixtures[#fixtures][1])), all))
 Look.limits.coat, Look.limits.hair = published, hair
-assert(Ownership.valid(all) == (published >= 192))
-print("PASS Nordsteg profiles | released bytes, 64 additional coat bits, three layouts within 136 symbols")
+print("PASS Nordsteg profiles | released bytes, 64 additional coats, three layouts within 136 symbols")

@@ -81,4 +81,13 @@ Hair.cuts = {
     {"Bubble Ponytail", 3, 5, "bubble"},
 }
 
+-- How far the ends hang below the crown, in centimetres. Every cut without an entry ends at the nape.
+Hair.reach = {
+    short = 20,
+    helmetBraids = 73, hoodLocks = 60, sidebob = 22, ponytail = 39, backbraid = 55, long = 54, asym = 23,
+    mullet = 31, twists = 27, aline = 25, stacked = 22, lob = 28, wavy = 23, spiral = 23, shag = 28, wolf = 37,
+    butterfly = 44, fringe = 45, beach = 47, sleek = 50, side = 41, curls = 42, box = 50, braidbob = 24,
+    sidebraid = 48, twinbraids = 45, highpony = 35, lowpony = 45, ponies = 38, halfbun = 41, bubble = 41,
+}
+
 return number(Hair)

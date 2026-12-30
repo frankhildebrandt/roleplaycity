@@ -45,7 +45,7 @@ end
 function Pair:walk(me, other, elapsed, received)
     local session, state = self.client.session, self.state
     local x, z = 0, 0
-    local doorOpen = next(session.open) ~= nil
+    local doorOpen = session.open[self.cafe]
     if state == "editor" then
         if elapsed > 0.35 then
             assert(me.state.look ~= selected[self.slot], "An unsaved draft was replicated")
@@ -90,12 +90,10 @@ function Pair:walk(me, other, elapsed, received)
             self:stage("approach")
         end
     elseif state == "approach" then
+        -- Walk into the automatic sensor. A late manual toggle can close the door behind an older snapshot.
         if me.x < -0.2 then x = 1
-        elseif me.z > 1.65 then z = -1
-        else
-            session:action("use")
-            self:stage("waiting")
-        end
+        elseif doorOpen then self:stage("open")
+        else z = -1 end
     elseif state == "waiting" and doorOpen then
         self:stage("open")
     elseif state == "open" then
@@ -230,5 +228,6 @@ return function(game, config)
     local client = Client.new(game, config, devices)
     warmup(client, game.spawn(config.slot, config.name))
     client:connect()
-    setmetatable({client = client, slot = config.slot, stats = devices.stats}, Pair):run()
+    local cafe = client.world.grid:at(0, 0).shops[2].door
+    setmetatable({client = client, slot = config.slot, stats = devices.stats, cafe = cafe.id}, Pair):run()
 end

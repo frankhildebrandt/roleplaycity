@@ -46,6 +46,11 @@ end
 assert(pine, "Missing lakeside pine")
 assert(world:blocked(pine.x, pine.z, Game.radius))
 assert(not world:blocked(pine.x + 1.5, pine.z, Game.radius))
+local grown
+for _, tree in ipairs(world.grid:at(pine.x, pine.z).planted) do
+    if tree.x == pine.x and tree.z == pine.z then grown = tree end
+end
+assert(grown and grown.species == "pine" and math.abs(grown.h - 12.4 * pine.scale) < 0.001, "The pine is not drawn with its cell")
 
 -- A small prop stays visible across the dining room. Furniture and explicit ranges win.
 local dining = objects:group(require("games.linden.island.atlas").targets.restaurant.origin)

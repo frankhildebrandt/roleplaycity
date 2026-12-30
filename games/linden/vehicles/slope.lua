@@ -3,6 +3,7 @@ local Route = require("games.linden.klint.expressway.route")
 
 -- Read the simulated pose for every pass. Parked cars and previews share a cached road plane.
 return function(fleet, car)
+    if car.tumbling then return car.pitch, car.roll end
     local ride = car.suspension
     if ride then return ride.pitch, ride.roll end
     if not fleet.slopes then fleet.slopes = {} end

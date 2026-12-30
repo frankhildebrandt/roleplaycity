@@ -1,3 +1,4 @@
+local Gamepad = require("games.linden.gamepad")
 local Icons = require("games.linden.devices.icons")
 local Settings = {}
 local ink, soft, teal = 0x112f39, 0x526975, 0x116c61
@@ -7,7 +8,9 @@ local rows = {
     {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
     {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
-    {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
+    {"Maus rechts + links", "Waffe heben + einsetzen"}, {"L", "Maus einfangen"},
+    {"Leertaste im Auto", "Handbremse"}, {"Shift im Auto", "NOS öffnen"},
+    {"1 / 2 / 3 im Auto", "Blinker links / rechts / Warnblinker"},
     {"F im Stand", "Tanken, laden, Pannenhilfe"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},
@@ -24,7 +27,23 @@ local rows = {
     {"H / F1", "Handbuch"}, {"Esc", "Freigeben, schließen, beenden"},
 }
 
+-- The handbook follows the device in the hands of the reader.
+local buttons = {
+    {"Linker Stick", "Gehen / Lenken / Zeiger im Menü"}, {"Rechter Stick", "Umsehen / Blättern"},
+    {"RT / LT", "Rennen / Joggen, abtauchen"}, {"A", "Springen, auftauchen / Bestätigen"},
+    {"X", "Tür, Sitz, Bett oder Auto"}, {"B", "Heben, ablegen / Zurück"},
+    {"Y", "Ansicht wechseln"}, {"LB halten", "Sprechen"},
+    {"RB", "Gesten und Gehstil"}, {"Rechten Stick drücken", "Fallen, aufstehen"},
+
+    {"RT / LT im Auto", "Gas / Bremse, rückwärts"}, {"A im Auto", "Handbremse"},
+    {"RB im Auto", "NOS öffnen"}, {"B im Stand", "Tanken, laden, Pannenhilfe"},
+    {"Kreuz unten im Stand", "Fahrzeug umbauen"}, {"Kreuz rechts", "Bus / Verdeck im Stand bewegen"},
+    {"Kreuz oben / unten", "Telefon / Tablet"}, {"Kreuz links", "Kleidung / Tablet im Auto"},
+    {"Zurück-Taste", "Inselkarte und Reise"}, {"Start-Taste", "Einstellungen"},
+}
+
 function Settings.help(ui)
+    local rows = Gamepad.used() and buttons or rows
     local count = math.ceil(#rows / 2)
     local height = math.min(59, (ui.h - 151) / count)
     local keyHeight = math.min(30, height - 3)

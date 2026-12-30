@@ -2,6 +2,7 @@ local Stature = require("games.linden.character.stature")
 local Armwear = require("games.linden.character.armwear")
 local Headwear = require("games.linden.character.accessories.headwear")
 local Masks = require("games.linden.character.accessories.mask_layers")
+local Corvane = require("games.linden.character.corvane")
 local Framing = {}
 
 -- Spans are in metres at the rig's original height. Head and torso anchors follow eye height.
@@ -21,6 +22,7 @@ local views = {
     arms = {y = 1.14, height = 1.24, width = 0.94, yaw = 0.35},
     mascot = {down = 0.03, height = 1.20, width = 0.92, yaw = 0.35},
     belt = {y = 1.01, height = 0.92, width = 0.90},
+    harness = {down = 0.40, height = 0.98, width = 0.78, yaw = 0.35},
     legs = {y = 0.54, height = 1.42, width = 0.72, lift = 0.5},
     hosiery = {y = 0.51, height = 1.47, width = 0.66, lift = 0.5},
     suit = {y = 1.02, height = 1.53, width = 0.86},
@@ -33,8 +35,22 @@ local views = {
     ringsL = {bone = "middle_01_l", offset = 0.01, height = 0.24, width = 0.19, yaw = -1.30},
     ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
 }
+-- Body hair. The names match the forms of each area.
+views.chestHair = {down = 0.44, height = 0.92, width = 0.74, yaw = 0}
+views.backHair = {down = 0.44, height = 0.92, width = 0.74, yaw = math.pi}
+views.armsHair = {y = 1.28, height = 0.70, width = 0.66, yaw = -1.05}
+views.forearmsHair = {y = 1.06, height = 0.62, width = 0.60, yaw = -1.05}
+views.legsHair = {y = 0.50, height = 1.24, width = 0.72, yaw = 0.40, lift = 0.5}
+views.buttocksHair = {y = 0.90, height = 0.72, width = 0.66, yaw = math.pi}
+views.intimateHair = {y = 0.94, height = 0.72, width = 0.66, yaw = 0.25}
+views.bodyHair = {y = 0.88, height = 2.05, width = 0.95, yaw = 0.25, lift = 0.5}
 views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
 views.shirt, views.cuff, views.briefs = views.torso, views.hosiery, views.waist
+-- Appliques, seen by the wearer.
+views.chestL = {down = 0.36, height = 0.62, width = 0.46, yaw = 0.30}
+views.chestR = {down = 0.36, height = 0.62, width = 0.46, yaw = -0.30}
+views.front = {down = 0.46, height = 0.80, width = 0.60, yaw = 0.25}
+views.back = {down = 0.40, height = 0.80, width = 0.60, yaw = math.pi}
 views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
 local boots = {y = 0.283, height = 0.765, width = 0.61, lift = 0}
@@ -48,10 +64,17 @@ local longBriefs = {
 }
 longBriefs[37], longBriefs[41] = longBriefs[21], longBriefs[33]
 
+-- Corvane lists the hems of its long underwear in millimetres.
+local function underwear(look)
+    local hem = Corvane.hem(look, "briefs")
+    if hem then return longBriefs[hem < 330 and 40 or hem < 520 and 39 or 33] end
+    return longBriefs[look.briefs] or views.waist
+end
+
 -- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.
 local function fitting(view, look)
     if view == views.mask and (look.mask == Masks.veil or look.mask == Masks.snorkel) then return views.head end
-    if view == views.waist then return longBriefs[look.briefs] or view end
+    if view == views.waist then return underwear(look) end
     if view ~= views.feet then return view end
     local cut = look.shoeCut or 1
     if cut == 148 or cut >= 58 and cut <= 67 then return overknees end
@@ -130,12 +153,17 @@ end
 
 -- Centre thumbnails on the item. The main view still shows the surrounding outfit.
 local details = {
+    chestL = {down = 0.35, height = 0.17, width = 0.17, side = -0.155},
+    chestR = {down = 0.35, height = 0.17, width = 0.17, side = 0.155},
+    front = {down = 0.46, height = 0.34, width = 0.30},
+    back = {down = 0.37, height = 0.36, width = 0.36},
     galaL = {bone = "lowerarm_l", to = "hand_l", offset = -0.02, height = 0.84, width = 0.44},
     galaR = {bone = "lowerarm_r", to = "hand_r", offset = -0.02, height = 0.84, width = 0.44},
     portrait = {down = 0.006, height = 0.22, width = 0.235},
     briefsBack = {down = 0.74, height = 0.43, width = 0.51},
     mask = {down = 0.083, height = 0.28, width = 0.26, depth = 0.125},
     belt = {y = 0.97, height = 0.32, width = 0.55},
+    harness = {down = 0.38, height = 0.66, width = 0.58},
     head = {down = -0.080, height = 0.46, width = 0.41},
     mascot = {down = -0.055, height = 0.88, width = 0.61},
 }
@@ -169,6 +197,7 @@ function Framing.tile(preview, renderer, rect)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale
     if view.depth then x = -math.sin(player.yaw) * view.depth * scale end
+    if view.side then x = view.side * math.cos(player.yaw) * scale end
     if view.y then y = (view.y + (view.lift or 1) * motion.gait.gain) * scale end
     if view.bone then x, y = anchor(avatar, view, scale) end
     local ratio = math.max(view.height / rect.h, view.width / rect.w) * scale

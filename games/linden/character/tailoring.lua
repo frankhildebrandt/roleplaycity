@@ -11,9 +11,10 @@ for _, cut in ipairs({19, 25, 30, 54, 55, 56, 57, 58, 59, 64, 65, 113, 135, 136,
 end
 for _, cut in ipairs({58, 71, 72, 74, 75, 97, 98, 100, 104, 105, 107, 109}) do suits.bottom[cut] = true end
 
--- Combine the chosen pattern with the tonal trim of a suit.
+-- Combine the chosen pattern with the tonal trim of a suit, or with the black facings of the contrast blazer.
 function Tailoring.cloth(look, slot)
     local pattern = look[slot .. "Print"] or 1
+    if slot == "coat" and look.coat == 236 then return Fabrics.style(pattern, Fabrics.contrast) end
     return suits[slot][look[slot]] and Fabrics.style(pattern, Fabrics.tonal) or pattern
 end
 
@@ -33,16 +34,17 @@ function Tailoring.print(look, slot)
     return pattern + 128 * (motif - 1) + 32768 * (look.body - 1) + (crop and 65536 or 0)
 end
 
-function Tailoring.outer(look, add, slot)
+function Tailoring.outer(look, add, parts, slot)
     local name = (slot == "coat" and "openCoat" or "jacket") .. look[slot]
     local dye = Fabrics.palette[look[slot .. "Color"] or 1]
     local shape = look.build .. look.fitness
     local coat = add(name, Fabrics.texture, 15, dye, shape, Tailoring.rig(look.body))
     coat.variant = Tailoring.cloth(look, slot)
+    parts.worn[slot] = coat
 end
 
 -- Only the outermost shirt contributes the exposed neck and arms.
-function Tailoring.vest(look, add, targets, skin, tone)
+function Tailoring.vest(look, add, parts, targets, skin, tone)
     local index = look.vest
     local family = index >= 13 and "tops-hansekontor" or index >= 11 and "tops-trade" or
                    index >= 8 and "tops-shift" or nil
@@ -59,6 +61,7 @@ function Tailoring.vest(look, add, targets, skin, tone)
     local vest = add("vest" .. index, Fabrics.texture, 15, dye, fit, rig)
     local rib = index == 3 and 16384 or index == 4 and 24576 or 0
     vest.variant = rib + look.vestPrint
+    parts.worn.vest = vest
     if skin then add("vestTrim" .. index, skin, 1, tone, fit, rig) end
     targets.underShirt, targets.backEase, targets.underPoint = before, back, point
 end

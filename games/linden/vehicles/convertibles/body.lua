@@ -95,7 +95,9 @@ local function skin(g, model, level, paint, accent)
     cap(g, lastSide, lastTop, paint, false)
 end
 
+-- A folding roof needs a well behind the seats.
 local function locker(g, model)
+    if not model.wellStart then return end
     local a, b = model.wellStart, model.wellEnd
     local high, low, x = model.deck, model.deck-0.168, 0.744
     quad(g, {x,high,a}, {x,low,a}, {x,low,b}, {x,high,b}, liner)

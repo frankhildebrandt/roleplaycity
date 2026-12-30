@@ -65,8 +65,7 @@ Die Taschen und der Bügel sind Kostümdetails ohne zusätzliche Inventarplätze
 Ein langes Oberteil verdeckt den Gürtel teilweise. Bei langen Ärmeln bleibt
 der gewählte Handabschluss sichtbar. Die Seite und der Abschluss sind frei wählbar.
 
-**Mitnehmen** ist wie bei der übrigen Kleidung kostenlos. Das Spiel ergänzt nur den
-Besitz der Auswahl. Die Schuhgalerie zählt drei Plätze weiter als `shoeCut`.
+Der [Kleidungskauf](kleidung.md) ergänzt nur den Besitz der bezahlten Stücke. Die Schuhgalerie zählt drei Plätze weiter als `shoeCut`.
 Die gespeicherten Felder bleiben bei 8 Bit für Schuhe und je 5 Bit für Gürtel
 und Armstulpen. Der [Profiltest](../tests/quarter_wardrobe.lua) prüft den alten
 Look 148/21/17, Anprobe, Rückgängig, Abbruch beim Speichern, Bargeld, Konto und

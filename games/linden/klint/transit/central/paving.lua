@@ -4,7 +4,7 @@ local repair = require("games.linden.scenery.traces.models.repairs")
 local spill = require("games.linden.scenery.traces.models.spills")
 local wrappers = require("games.linden.scenery.traces.models.wrappers")
 local line, yellow = M.chalk+0xbfb9a5, M.chalk+0xc28b33
-local joint, curb = M.concrete+0x53504a, M.concrete+0x9d998e
+local curb = M.concrete+0x9d998e
 local grate = M.iron+0x373a38
 
 local function crossing(k)
@@ -30,7 +30,7 @@ local function edge(k)
         Paint.sheet(k,3.52+i*0.104,0.121,0,0.039,37.98,M.chalk+0xe2af52)
     end
     for i = -12,12 do
-        Paint.sheet(k,3.65,0.125,i*1.5,0.67,0.029,joint)
+        k:joint(3.65,0.125,i*1.5,0.67,0.029,0.5)
     end
     for i = -1,1,2 do
         Paint.sheet(k,4.32,0.036,i*10.4,0.39,1.05,grate)
@@ -66,7 +66,7 @@ return function(k,bay)
         Paint.sheet(k,3.96*s,0.04,-28.5*s,0.11,19,line)
     end
     if k.detail > 1 then return end
-    for i = -6,6 do Paint.sheet(k,0,0.113,3*i,6.33,0.022,joint) end
-    for i = -1,1 do Paint.sheet(k,2.09*i,0.114,0,0.021,38,joint) end
+    for i = -6,6 do k:joint(0,0.113,3*i,6.33,0.022,0.5) end
+    for i = -1,1 do k:joint(2.09*i,0.114,0,0.021,38,0.5) end
     if k.detail == 0 then grime(k,bay) end
 end

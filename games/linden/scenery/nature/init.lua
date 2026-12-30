@@ -1,3 +1,4 @@
+local Fallen = require("games.linden.scenery.nature.fallen")
 local Ground = require("games.linden.scenery.nature.ground")
 local Species = require("games.linden.scenery.nature.species")
 local Trees = require("games.linden.scenery.nature.trees")
@@ -26,9 +27,9 @@ local function dimensions(name, biome, size, seed)
     return form.kind, diameter, diameter, h, radius, form.first + seed % form.count
 end
 
--- Keep every solid inside its own tile so a neighbour can be evicted independently.
-function Nature.populate(cell, terrain, clear)
-    local plants = {terrain = terrain, clear = clear}
+-- Keep every solid inside its own tile so a neighbour can be evicted independently. The floor below the crowns is optional.
+function Nature.populate(cell, terrain, clear, floor)
+    local plants = {terrain = terrain, clear = clear, floor = floor}
     cell.nature = plants
     local random = sequence(cell.i, cell.j)
     local step = 48 / 7
@@ -51,15 +52,22 @@ function Nature.populate(cell, terrain, clear)
             end
         end
     end
+    Fallen.populate(cell, plants, sequence(cell.i, cell.j + 3571))
 end
 
-local draw = {fir = Trees.fir, broadleaf = Trees.broadleaf, boulder = Ground.boulder, bale = Ground.bale}
+local draw = {
+    fir = Trees.fir, broadleaf = Trees.broadleaf, boulder = Ground.boulder, bale = Ground.bale, log = Fallen.draw,
+}
 
-function Nature.draw(g, cell, detail)
-    for _, plant in ipairs(cell.nature) do
+function Nature.stand(g, plants, cell, detail)
+    for _, plant in ipairs(plants) do
         draw[plant.kind](g, plant.x - cell.x, plant.y, plant.z - cell.z, plant, detail)
     end
-    Ground.scatter(g, cell, detail, sequence(cell.i, cell.j + 1277))
+end
+
+function Nature.draw(g, cell, detail)
+    Nature.stand(g, cell.nature, cell, detail)
+    Ground.scatter(g, cell, detail, sequence(cell.i, cell.j + 1277), sequence(cell.i, cell.j + 2203))
 end
 
 return Nature

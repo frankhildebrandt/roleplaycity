@@ -32,9 +32,7 @@ return function(objects)
         draft = {{w = 0.54, d = 0.54, h = 0.48, color = 0x875b37}},
         seats = {{z = 0.0725}},
     })
-    objects:define("kiefer", {
-        draft = {{w = 0.4, h = 7, d = 0.4, color = 0x734931}, {w = 3, d = 3, h = 5, y = 6, color = 0x496d46}},
-    })
+    objects:define("kiefer", require("games.linden.placements.pine"))
     objects:define("pavillon", {
         draft = {
             {x = -2.4, z = -1.9, w = 0.2, d = 0.2, h = 3}, {x = 2.4, z = -1.9, w = 0.2, d = 0.2, h = 3},

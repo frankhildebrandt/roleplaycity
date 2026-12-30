@@ -3,7 +3,7 @@ local Houses = require("games.linden.klint.houses")
 local Old = require("games.linden.klint.oldtown")
 
 local function ignore() end
-local mesh = {box=ignore,tube=ignore,oval=ignore,plant=ignore,still=ignore,grass=ignore,wallUV=ignore,vertexCount=ignore}
+local mesh = {box=ignore,tube=ignore,oval=ignore,plant=ignore,still=ignore,grass=ignore,wallUV=ignore,vertexCount=ignore,hem=ignore,sheet=ignore,flag=ignore,joint=ignore}
 
 -- Read the first triangle of each assigned pane exactly as room_sets.glsl does.
 function mesh:triangle(x,y,z,_,_,_,_,_,_,color)

@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Ink = require("games.linden.tattoos.codec")
@@ -182,7 +183,7 @@ actor = join(1, "Nora")
 assert(not actor.ink)
 visit(actor,1)
 edit(actor, request(actor,1), "saved")
-local reset = "reset 30 " .. actor.state.look .. " Nele West"
+local reset = "reset 30 " .. Holdings.basic(actor.state.look) .. " Nele West"
 assert(Game.characters.request(sim, actor, reset) == "denied")
 sim.tick, actor.resetGranted, store.failed = sim.tick+8, true, true
 assert(Game.characters.request(sim, actor, reset) == "error" and actor.book.count == 1)

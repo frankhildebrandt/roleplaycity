@@ -62,6 +62,7 @@ def pearl(front, back, shoulder, waist):
 
 
 def decorate(shell, model, cut):
+    """Pin the trim of a gown to its bodice. Return a sculpted collar that cannot fit under a jacket."""
     front, back = Surface(shell), Surface(shell, back=True)
     shoulder, waist = model.joints["upperarm_r"][1], model.joints["spine_02"][1]
     style = cut.style
@@ -89,7 +90,6 @@ def decorate(shell, model, cut):
         lacing(front, shoulder - 0.096, waist, 0.055, 6)
         bow(back, 0, waist, 0.167, 0.26)
     elif style == "plume":
-        fans.peacock(back, shoulder)
         for side in (-1, 1):
             front.tape(line([0, waist - 0.057], [side * 0.115, shoulder - 0.014], 22), 0.014, 1)
         flower(front, 0, waist - 0.052, 0.034)
@@ -104,28 +104,20 @@ def decorate(shell, model, cut):
         flower(front, 0.085, waist - 0.042, 0.039)
         lacing(back, shoulder - 0.165, waist + 0.007, 0.034, 4)
     elif style == "shards":
-        fans.crystals(back, shoulder)
-        for side in (-1, 1):
-            back.button(side * 0.06, shoulder - 0.168, 0.023, 0.016)
         for x in (-0.111, -0.052, 0.052, 0.111):
             front.tape(line([0, waist - 0.043], [x, shoulder - 0.083], 19), 0.011, 2)
         front.button(0, waist - 0.044, 0.019)
     elif style == "storm":
-        fans.scroll(back, shoulder)
-        flower(back, 0.075, shoulder - 0.115, 0.056)
         for offset in (0, 0.069, 0.138):
             path = line([0.114, shoulder - 0.008 - offset], [-0.108, waist + 0.078 - offset], 20)
             path[:, 1] -= 0.04 * np.sin(np.linspace(0, np.pi, len(path)))
             front.tape(path, 0.028, 1, 0.005)
     elif style == "lily":
-        fans.lily(back, waist)
-        flower(back, 0, waist + 0.036, 0.043)
         for x, y, r in ((-0.085, 0.119, 0.035), (0.081, 0.140, 0.032), (0, 0.106, 0.054)):
             flower(front, x, shoulder - y, r)
         for sign in (-1, 1):
             front.tape(line([sign * 0.083, shoulder - 0.118], [0, waist], 17), 0.012, 2)
     elif style == "eclipse":
-        fans.eclipse(back, shoulder)
         for side in (-1, 1):
             t = np.linspace(0, 1, 22)
             seam = np.column_stack((side * (0.012 + 0.124 * t), shoulder - 0.218 + 0.220 * t**2))
@@ -133,7 +125,7 @@ def decorate(shell, model, cut):
             front.tape(seam, 0.012, 4, 0.009)
         front.button(0, shoulder - 0.198, 0.025, 0.012)
     elif style == "ruff":
-        couture.ruff(front, back, shoulder, waist)
+        couture.placket(front, back, shoulder, waist)
     elif style == "blossom":
         couture.blossom(front, back, shoulder, waist)
     elif style == "weave":
@@ -144,3 +136,16 @@ def decorate(shell, model, cut):
                 path = line([0, waist + 0.091 - i * 0.054], [sign * 0.112, shoulder - 0.061 - i * 0.056], 17)
                 front.tape(path, 0.022, 1 if i == 1 else 2, 0.007)
         flower(front, 0, waist + 0.042, 0.033)
+    return collar(front, back, shoulder, waist, style)
+
+
+def collar(front, back, shoulder, waist, style):
+    """Raise the sculpted piece of a gown as a separate part."""
+    start = len(back.shell.faces)
+    if style in fans.COLLARS:
+        fans.COLLARS[style](back, shoulder, waist)
+    elif style == "ruff":
+        couture.ruff(front, shoulder)
+    else:
+        return None
+    return back.shell.detach(start)

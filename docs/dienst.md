@@ -21,7 +21,7 @@ Im Dienst hältst du **Y** gedrückt und sprichst. Auf einer amerikanischen Tast
 
 Mit einer Kugelschutzweste des KCPD kommt der Funk aus dem Gerät rechts auf der Brust. Zu jeder anderen Dienstkleidung gehört ein Headset am linken Ohr. Am Modell ist es noch nicht zu sehen. Während eines Anrufs hörst du beides getrennt: das Telefon rechts, das Headset links. Solange du funkst, hört dich die Person am Telefon nicht.
 
-Beim Loslassen endet der Funkspruch. Eine noch gehaltene Taste **V** sendet erst nach erneutem Drücken wieder in den Raum. Der [Server](../games/linden/duty/radio.lua) prüft für jedes Paket Dienst und Fraktion.
+Beim Loslassen endet der Funkspruch. Nach einem Fensterwechsel oder einem Wechsel der Fraktion musst du die Taste neu drücken. Eine noch gehaltene Taste **V** sendet erst nach erneutem Drücken wieder in den Raum. Der [Server](../games/linden/duty/radio.lua) prüft für jedes Paket Dienst und Fraktion.
 
 ## Ränge auf Lindenholm
 

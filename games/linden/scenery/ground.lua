@@ -16,21 +16,41 @@ local exposure = require("games.linden.island.exposure")
 local stations = require("games.linden.island.stations").list
 local Stations = require("games.linden.scenery.stations")
 local Glimmer = require("games.linden.scenery.glimmer")
+local Island = require("games.linden.island")
+local Meadow = require("games.linden.scenery.nature.meadow")
 local Hedge = require("games.linden.scenery.nature.ground").hedge
 local Ground = {}
 
 local palette = {
     grass = 0x879e58, forest = 0x486541, sand = 0xd5c598, rock = 0x88887c,
-    town = 0xbeb9ac, garden = 0x728a50, sea = 0xd5c598, field = 0xcbb15e,
+    needles = 0x665140, leaves = 0x735433, meadow = 0x93a650, town = 0xbeb9ac, garden = 0x728a50, sea = 0xd5c598, field = 0xcbb15e,
 }
 local styles = {main = 1, ["local"] = 0, street = -1, trail = -2}
 
+local function mix(a, b, share)
+    local rgb = 0
+    for _, unit in ipairs({0x10000, 0x100, 1}) do
+        local from, to = math.floor(a / unit) % 256, math.floor(b / unit) % 256
+        rgb = rgb + math.floor(from + (to - from) * share + 0.5) * unit
+    end
+    return rgb
+end
+
 local function color(x, z, biome)
     if z > 10000 and biome == "town" then return 0x696761 end
+    if biome == "grass" then return mix(palette.grass, palette.meadow, Meadow.patch(x, z)) end
     if biome ~= "field" then return palette[biome] end
     local field = math.floor(Hedge(x, z) / 138 - z * 0.19 / 138 + 0.5) + math.floor(z / 260)
     if field % 5 == 0 then return 0x859e4a end
     return field % 3 == 0 and 0xafae58 or 0xd3b961
+end
+
+-- Needles and old leaves colour the ground below the crowns. The shader tells them by their paint.
+local function littered(floor, x, z, biome)
+    local rgb = color(x, z, biome)
+    if not floor or z > 10000 then return rgb end
+    local kind, share = floor:below(x, z, biome)
+    return kind and mix(rgb, palette[kind], share) or rgb
 end
 
 -- Keep the verge distance continuous at junctions. Signed centre and station drive the paint.
@@ -75,6 +95,7 @@ function Ground.patch(p, objects)
     local height = surface(p, beds, n, step)
     local edge = objects and not p.near and (detailed or p.full and step <= 6)
     local cover = {}
+    local floor = detailed and objects and Island.floor(objects)
     for row = 0, n - 1 do
         local z = p.z + row * step
         for col = 0, n - 1 do
@@ -83,7 +104,7 @@ function Ground.patch(p, objects)
             count = count + 1
             beds[count], shores[count] = y, distance
             if p.near then y = Terrain.bed(x, z, y) end
-            local rgb = color(x, z, biome)
+            local rgb = littered(floor, x, z, biome)
             if biome ~= "sea" then dry = true end
             if detailed then
                 rgb = rgb + 0x10000000

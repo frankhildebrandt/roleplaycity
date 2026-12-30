@@ -229,6 +229,8 @@ local function listener(x,z)
 end
 local gain = Game.voice.gain
 local a,b = listener(-13,27),listener(-13,32)
+-- Runtime.afterStep also settles the vehicles, which this world lacks.
+world.vehicles = world.vehicles or {settle = function() end}
 local heads = setmetatable({},{__index=function() return {earY=Site.heights[0]+1.62} end})
 local function switch(p,name)
     assert(Game.action(world,p,{p},name))

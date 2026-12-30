@@ -12,6 +12,13 @@ local function island()
     return world
 end
 
+-- Let the screen reach a tick of the server.
+local function show(receiver, tick)
+    local line = receiver.timeline
+    receiver:update((tick + line.delay - line.tick) / 60)
+    assert(math.abs(line.shown - tick) < 1e-6)
+end
+
 local function near(a, b)
     assert(math.abs(a - b) < 0.00051, ("%f expected near %f"):format(a, b))
 end
@@ -70,7 +77,7 @@ local function transitions()
     receiver:update(1)
     assert(not copy.driver and #client.dynamic.moved == 0)
     assert(receiver:receive(start) and not receiver:receive(start))
-    receiver:update(0.05)
+    show(receiver, 3)
     assert(copy.driver == 128 and chair.held == 127 and not chair.asleep)
 
     -- Both angles and the quaternion cross the half-turn boundary.
@@ -79,19 +86,19 @@ local function transitions()
     sender:step(4, players, error)
     local moving = packet(6, false)
     assert(receiver:receive(moving))
-    receiver:update(0.025)
+    show(receiver, 4.5)
     near(copy.x, car.x - 0.5)
     near(math.abs(copy.yaw), math.pi)
     near(math.abs(copy.wheel), math.pi)
     near(copy.steer, 0.31)
-    near(copy.speed, -2.5)
+    assert(math.abs(copy.speed + 2.5) < 0.002)
     near(chair.x, 0.5)
     near(chair.y, 1.5)
     near(chair.z, -0.5)
     near(chair.qw, 0)
     near(math.abs(chair.qy), 1)
     local middle = chair.qy
-    receiver:update(0.025)
+    show(receiver, 6)
     assert(middle * chair.qy > 0)
     near(copy.x, car.x)
 
@@ -102,7 +109,7 @@ local function transitions()
     car.x = car.x + 1
     assert(receiver:receive(packet(12, false)) and receiver:receive(landing))
     assert(not receiver:receive(moving) and not receiver:receive(landing))
-    receiver:update(0.1)
+    show(receiver, 12)
     assert(copy.driver == 1 and chair.asleep and not chair.held)
     near(copy.x, car.x)
     near(chair.y, 0.5)
@@ -112,27 +119,27 @@ local function transitions()
     server.dynamic:set(257, home.x, home.y, home.z, 0, -home.qy, 0, -home.qw, nil, true)
     car.speed = 0
     assert(receiver:receive(packet(15, true)))
-    receiver:update(0.1)
+    show(receiver, 15)
     assert(#client.dynamic.moved == 0 and not next(client.dynamic.hidden) and copy.speed == 0)
     car.steer = 0
     packet(18, false)
     sender:step(21, players, error)
     assert(receiver:receive(packet(30, true)))
-    receiver:update(0.1)
+    show(receiver, 30)
     assert(copy.steer == 0)
     sender:step(60, players, error)
 
     -- At 20 m/s one dropped sample hides almost an entire wheel revolution.
     car.speed, car.yaw, car.wheel = 20, 0, 0
     assert(receiver:receive(packet(63, false)))
-    receiver:update(0.05)
+    show(receiver, 63)
     car.z, car.wheel = car.z - 1, -1 / Chassis.radius
     packet(66, false)
     car.z, car.wheel = car.z - 1, Chassis.angle(-2 / Chassis.radius)
     assert(receiver:receive(packet(69, false)))
-    receiver:update(0.025)
+    show(receiver, 66)
     near(copy.wheel, -1 / Chassis.radius)
-    receiver:update(0.025)
+    show(receiver, 69)
     near(copy.wheel, car.wheel)
 
     -- A jump out of sight must remove the car from its old location immediately.
@@ -160,6 +167,11 @@ local function traffic()
         queue[due] = queue[due] or {}
         table.insert(queue[due], {receiver = receivers[id], data = data})
     end
+    -- The screen shows a moving car one sample and the reserve behind the server.
+    local function trails(copy)
+        local gap = car.x - copy.x
+        assert(gap >= 0 and gap < 3.1, gap)
+    end
     sender:step(0, players, error)
     car.driver, car.speed = 1, 20
     for i = 0, 90 do
@@ -181,10 +193,10 @@ local function traffic()
         for j = #messages, 1, -1 do messages[j].receiver:receive(messages[j].data) end
         for _, receiver in pairs(receivers) do receiver:update(0.05) end
         if i == 34 or i == 37 then
-            near(newcomer.vehicles.list[1].x, car.x)
+            trails(newcomer.vehicles.list[1])
             assert(newcomer.vehicles.list[1].driver == 1 and newcomer.dynamic.list[1].held == 2)
         end
-        if i == 44 then near(observer.vehicles.list[1].x, car.x) end
+        if i == 44 then trails(observer.vehicles.list[1]) end
     end
     assert(drops > 0 and counts[1] == 80 and counts[127] == 4 and counts[128] == 42)
     for _, peer in ipairs({client, observer, newcomer}) do

@@ -1,7 +1,8 @@
 local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
-local Sheet = require("games.linden.editor.sheet")
+local Holdings = require("tests.holdings")
+local Piece = require("games.linden.closet.piece")
+local Places = require("games.linden.editor.slots")
 local Slots = require("games.linden.editor.gear_slots")
 
 local function resize(w, h)
@@ -13,7 +14,7 @@ local function resize(w, h)
     end
 end
 
--- Exercise the shop and owned-only inventory through their real equipment buttons.
+-- Exercise the tailor and the closet through the real equipment buttons.
 return function(renderer, fonts)
     local editor = Editor.new({name = "Mika", hidden = true}, fonts)
     local function image(name)
@@ -42,7 +43,7 @@ return function(renderer, fonts)
     local source = Look.encode(look)
     resize(1536, 960)
     editor:prepare(source)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, 32)
     button()
     editor.picker:filter(2)
@@ -76,46 +77,36 @@ return function(renderer, fonts)
     image("revier")
     editor:cancel()
     assert(Look.encode(editor.draft) == source)
-    local owned
-    for _, id in ipairs({5, 6, 8, 10, 13, 14, 15, 16, 17, 19, 20}) do
+    -- The closet shows the same masks as finished pieces and nothing the player does not own.
+    local owned = Holdings.initial(source)
+    for _, id in ipairs({5, 8, 10, 13, 15, 17, 20}) do
         look.mask = id
-        owned = Ownership.add(owned, look)
+        owned = Holdings.add(owned, look)
     end
-    editor.mode, editor.remember, editor.economy = "sheet", {}, true
-    editor.profile = {name = "Mika", age = 31, owned = owned}
-    editor.sheet = Sheet.new(editor)
-    editor.sheet:locate("mask")
-    button()
-    editor.picker:filter(2)
-    assert(#editor.picker.ids == 1 and editor.picker.ids[1] == 10)
-    editor.picker:filter(3)
-    editor.picker:choose(3)
+    editor.profile, editor.economy, editor.closet = {name = "Mika", age = 31, code = source}, {}, owned
+    editor:open({x = 0, z = 0, state = {look = source}}, true)
+    local rack = editor.rack
+    local function wear(id)
+        for _, item in ipairs(rack.items) do
+            local _, fields = Piece.decode(item.content)
+            if fields.mask == id then return rack:toggle(item) end
+        end
+        error("Missing mask " .. id)
+    end
+    for _, slot in ipairs(Places) do
+        if slot.name == "Maske" then editor:visit(slot) end
+    end
+    editor:layout()
+    assert(#rack.items == 7)
+    wear(15)
+    assert(editor.draft.mask == 15 and editor.preview.view == "mask")
     image("besitz")
-    editor:save()
-    assert(editor.draft.mask == 15)
-    image("garderobe")
-    button(true)
+    wear(15)
     assert(Look.encode(editor.draft) == source)
-    editor.sheet:change()
-    assert(editor.draft.mask == 15)
-    editor.sheet:wear(12)
-    assert(editor.draft.mask == 15 and editor.profile.owned == owned)
     resize(560, 420)
-    button()
-    editor.picker:filter(4)
-    assert(#editor.picker.ids == 1 and editor.picker.ids[1] == 17)
-    editor.picker:choose(1)
-    assert(editor.picker.draft.mask == 17 and editor.draft.mask == 15)
+    wear(17)
     image("betriebe-klein")
-    editor.picker:filter(5)
-    assert(#editor.picker.ids == 2 and editor.picker.ids[2] == 20)
-    editor.picker:choose(1)
+    wear(20)
+    assert(editor.draft.mask == 20 and editor.closet == owned)
     image("revier-klein")
-    editor.picker:filter(1)
-    editor.picker:choose(3)
-    assert(editor.picker:chosen() == 8 and editor.draft.mask == 15)
-    image("klein")
-    editor.picker:reset()
-    editor:save()
-    assert(Look.encode(editor.draft) == source)
 end

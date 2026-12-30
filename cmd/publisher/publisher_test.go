@@ -154,7 +154,7 @@ func TestUploadSize(t *testing.T) {
 	p := publisher{root: t.TempDir(), auth: func(*http.Request, string) (release.Build, error) {
 		return release.Build{Sequence: 1}, nil
 	}}
-	for size, want := range map[int64]int{1536 << 20: 400, (1536 << 20) + 1: 413} {
+	for size, want := range map[int64]int{2048 << 20: 400, (2048 << 20) + 1: 413} {
 		r := httptest.NewRequest("POST", "/deploy", strings.NewReader("invalid archive"))
 		r.ContentLength = size
 		r.Header.Set("X-Release-SHA256", strings.Repeat("0", 64))
@@ -171,14 +171,14 @@ func TestReleaseSizes(t *testing.T) {
 		return &zip.File{FileHeader: zip.FileHeader{Name: "world/assets/" + name, UncompressedSize64: size}}
 	}
 	var files []*zip.File
-	for i := 0; i < 6; i++ {
+	for i := 0; i < 8; i++ {
 		files = append(files, file(fmt.Sprint(i), 512<<20))
 	}
 	if err := checkEntries(files); err != nil {
 		t.Fatal(err)
 	}
 	if err := checkEntries(append(files, file("d", 1))); err == nil {
-		t.Error("accepted a release larger than 3072 MiB")
+		t.Error("accepted a release larger than 4096 MiB")
 	}
 	if err := checkEntries([]*zip.File{file("a", 512<<20+1)}); err == nil {
 		t.Error("accepted an individual file larger than 512 MiB")

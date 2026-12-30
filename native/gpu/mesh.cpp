@@ -157,10 +157,12 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
 }
 
 void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
-    const auto glass = count - panes, pictures = glass - cards, leaves = pictures - foliage;
+    const auto glass = count - panes, pictures = glass - cards, leaves = pictures - foliage,
+               reflecting = leaves - mirrors;
     const auto [first, end] = [&]() -> std::pair<uint32_t, uint32_t> {
         switch (range) {
-        case Range::opaque: return {0, leaves};
+        case Range::opaque: return {0, reflecting};
+        case Range::mirrors: return {reflecting, leaves};
         case Range::foliage: return {leaves, pictures};
         case Range::cards: return {pictures, glass};
         case Range::panes: return {glass, count};

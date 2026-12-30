@@ -10,10 +10,9 @@ bis sieben Hauptäste. In der Nähe verzweigt sich jeder Ast in drei Zweige mit
 eigenen Blattgruppen. Versetzt angeordnete Flächen lassen zwischen den Gruppen
 Licht durch. Bei Birken hängen die äußeren Blattspitzen weiter herab.
 
-Die mittlere Detailstufe behält die Spitzen der Hauptäste und fasst deren Laub
-jeweils zusammen. In der Ferne bleiben Stamm und eine einzelne Blattgruppe.
-Alle drei Stufen nutzen weiter dieselben Cache-Schlüssel, Windparameter und
-Materialien. Die Geometrie bleibt im bestehenden Zeichenaufruf der Kachel.
+Die mittlere Detailstufe behält die Hauptäste und alle Blattgruppen an ihrem Platz,
+mit weniger Blättern je Gruppe. In der Ferne steht das
+[Bild des Baums](grafik.md#ferne-bäume) auf zwei Dreiecken. Die Geometrie bleibt im bestehenden Zeichenaufruf der Kachel.
 Die Laubbäume im Wald und an den Alleen teilen sich ihre Modelle mit
 55 weiteren Bäumen in Pflanzbeeten. 31 davon stehen in der Altstadt,
 je sechs am Lindenkai und an der Speicherstraße und zwölf am Brunnenplatz.
@@ -37,8 +36,8 @@ sich die Stufen je nach Abstand zur Kachel.
 | Detailstufe | Dreiecke vorher | Dreiecke jetzt | Änderung |
 |---|---:|---:|---:|
 | Nah | 153.406 | 112.871 | −26,4 % |
-| Mittel | 22.020 | 21.600 | −1,9 % |
-| Fern | 4.715 | 4.715 | 0 % |
+| Mittel | 22.020 | 43.560 | +97,8 % |
+| Fern | 4.715 | 410 | −91,3 % |
 
 Im Projektverzeichnis prüft `luajit tests/avenue_crowns.lua` die Dreieckszahlen,
 die Astspitzen beim Detailwechsel, die lichte Höhe unter dem Laub und den

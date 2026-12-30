@@ -2,6 +2,7 @@ local Materials = require("games.linden.scenery.materials")
 local Surface = require("games.linden.island.streets.surface")
 local Sections = require("games.linden.island.streets.sections")
 local Plan = require("games.linden.island.streets.plan")
+local Gutters = require("games.linden.island.streets.gutters")
 local Paving = {}
 local stone, brick = Materials.flags, Materials.pavers
 local granite, bevel, face = stone + 0xd5c9b4, stone + 0xe7ddc9, stone + 0xa69e90
@@ -61,8 +62,7 @@ local function joints(m, p)
     for t = math.ceil(p.a / 1.2) * 1.2, p.b - 0.025, 1.2 do
         mark(t, t + 0.015, 0.027, 0.20, p.h + 0.003, joint)
     end
-    if p.h < Sections.full then return end
-    for t = math.ceil((p.a + 0.32) / 18) * 18, p.b - 0.32, 18 do
+    for _, t in ipairs(Gutters.drains(p)) do
         mark(t - 0.29, t + 0.29, -0.216, -0.01, 0.012, 0x3e4444)
         for i = -3, 3 do
             local u = t + i * 0.073
@@ -77,7 +77,7 @@ function Paving.walk(m, p)
     local x, z = Plan.point(r, p.a, side * p.edge)
     local u, v = Plan.point(r, p.b, side * p.endEdge)
     connect(m, row(m, x, z, nx, nz, p.h, p.width), row(m, u, v, nx, nz, p.endH, p.width), paving(p))
-    if m.detail == 0 and p.h == p.endH and p.edge == p.endEdge then joints(m, p) end
+    if m.detail == 0 and Gutters.straight(p) then joints(m, p) end
 end
 
 function Paving.corner(m, p)

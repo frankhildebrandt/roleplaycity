@@ -11,4 +11,10 @@ return {
     [30] = "Muschelslip",
     [31] = "Wickelslip",
     [32] = "Paspelslip · Taille",
+    [117] = "Fensterslip",
+    [118] = "Schrägbundslip",
+    [119] = "Dreibandslip",
+    [120] = "Kreuzbundslip",
+    [121] = "Tropfenslip",
+    [122] = "Miederslip",
 }

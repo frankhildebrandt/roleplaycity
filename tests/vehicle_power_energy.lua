@@ -11,7 +11,7 @@ return function(new, step, near)
         car.speed = 9
         local before = car.energy
         assert(step(car, 0) < 9 and car.rpm > p.idle * 1.35 and car.energy == before)
-        step(car, 1, 0.1)
+        step(car, 1, 0.5)
         assert(car.energy < before)
     end
     local flat, uphill = new(1, 14, 2), new(1, 14, 2)

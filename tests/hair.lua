@@ -1,7 +1,7 @@
 local Game = require("games.linden")
 local Hair = require("games.linden.character.hair_catalog")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Save = require("games.linden.character.save")
 local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
@@ -17,7 +17,7 @@ assert(Look.encode(old) == original and Look.encode(Look.neutral()) == "C002070V
 local sim = Simulation.new(Game)
 local player = sim:join(1, "Mika")
 player.created, player.characterName, player.characterAge = true, "Mika Mai", 31
-player.wardrobe = Ownership.initial(original)
+player.closet = Holdings.initial(original)
 local labels, assets = {}, {}
 assert(#Hair.cuts == Look.limits.hair and #Hair.cuts == 71)
 for id, cut in ipairs(Hair.cuts) do
@@ -30,9 +30,9 @@ for id, cut in ipairs(Hair.cuts) do
     for body = 1, 2 do
         local draft = Look.decode(original)
         draft.body, draft.hair = body, id
-        assert(Ownership.accept(player.wardrobe, old, draft, true, false))
+        assert(Holdings.accept(player.closet, old, draft, true, false))
         if id ~= old.hair then
-            assert(not Ownership.accept(player.wardrobe, old, draft, false, true))
+            assert(not Holdings.accept(player.closet, old, draft, false, true))
         end
         for spots = 1, 5 do
             draft.freckles = spots
@@ -47,7 +47,7 @@ for id, cut in ipairs(Hair.cuts) do
         end
         local other = Game.spawn(1, player.name)
         assert(Save.restore(sim.world, other, {}, assert(Save.encode(player)), Game.radius))
-        assert(other.state.look == player.state.look and other.wardrobe == player.wardrobe)
+        assert(other.state.look == player.state.look and Holdings.same(other.closet, player.closet))
     end
 end
 

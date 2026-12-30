@@ -1,13 +1,21 @@
 uniform vec4 blend;
+float grain(vec3 p);
+float tissue(vec3 p);
 
 // Keep palette order in sync with games/linden/character/cosmetics.lua. Index zero is bare skin.
-const vec3 lipColors[7] = vec3[7](
+const vec3 lipColors[15] = vec3[15](
     vec3(0.85, 0.39, 0.46), vec3(0.90, 0.33, 0.24), vec3(0.75, 0.085, 0.13),
-    vec3(0.64, 0.12, 0.32), vec3(0.43, 0.065, 0.11), vec3(0.63, 0.29, 0.25), vec3(0.42, 0.13, 0.30)
+    vec3(0.64, 0.12, 0.32), vec3(0.43, 0.065, 0.11), vec3(0.63, 0.29, 0.25), vec3(0.42, 0.13, 0.30),
+    vec3(0.769, 0.537, 0.435), vec3(0.949, 0.541, 0.42), vec3(0.941, 0.337, 0.114),
+    vec3(0.831, 0.122, 0.557), vec3(0.416, 0.173, 0.612), vec3(0.137, 0.267, 0.71),
+    vec3(0.059, 0.129, 0.345), vec3(0.09, 0.075, 0.102)
 );
-const vec3 shadowColors[7] = vec3[7](
+const vec3 shadowColors[15] = vec3[15](
     vec3(0.93, 0.75, 0.51), vec3(0.63, 0.34, 0.16), vec3(0.60, 0.35, 0.49),
-    vec3(0.37, 0.16, 0.34), vec3(0.37, 0.49, 0.36), vec3(0.15, 0.23, 0.38), vec3(0.20, 0.18, 0.21)
+    vec3(0.37, 0.16, 0.34), vec3(0.37, 0.49, 0.36), vec3(0.15, 0.23, 0.38), vec3(0.20, 0.18, 0.21),
+    vec3(0.953, 0.89, 0.812), vec3(0.851, 0.627, 0.184), vec3(0.941, 0.498, 0.69),
+    vec3(0.659, 0.122, 0.173), vec3(0.122, 0.655, 0.659), vec3(0.141, 0.282, 0.769),
+    vec3(0.059, 0.478, 0.298), vec3(0.071, 0.059, 0.075)
 );
 const vec3 cheekColors[3] = vec3[3](
     vec3(1.0, 0.51, 0.28), vec3(0.93, 0.29, 0.40), vec3(0.81, 0.20, 0.11)
@@ -62,15 +70,49 @@ vec3 eyeMakeup(vec3 base, vec2 p, int shadowIndex, int liner, float value) {
     return base;
 }
 
+// Smoky eyes surround the whole lid and darken towards the lashes. Smudged ones also reach below the eye.
+vec3 smokyEyes(vec3 base, vec2 p, int shadowIndex, int style, float value) {
+    vec2 eye = p - vec2(34.6, 839.5);
+    eye.y += 0.10 * eye.x;
+    float reach = eye.y < 0.0 ? 13.0 : (style == 3 ? 15.0 : 9.5);
+    float rim = length(eye / vec2(19.5, reach)) + 0.10 * tissue(vec3(p * 0.21, 3.0));
+    vec3 pigment = shadowIndex > 0 ? shadowColors[shadowIndex - 1] : vec3(0.075, 0.062, 0.075);
+    vec3 kohl = min(pigment, vec3(0.10, 0.085, 0.10));
+    base = mix(base, pigment * value, 0.86 * (1.0 - smoothstep(0.52, 1.02, rim)));
+    return mix(base, kohl * value, 0.80 * (1.0 - smoothstep(0.40, 0.78, rim)));
+}
+
+// Tears carry the mascara down the cheek. Both sides differ in length and position.
+vec3 mascaraTears(vec3 base, vec2 p, float side, float value) {
+    float ink = 0.0;
+    for (int i = 0; i < 3; i++) {
+        vec3 seed = vec3(float(i), side, 7.0);
+        float start = 27.0 + 6.2 * float(i) + 4.2 * (grain(seed) - 0.5);
+        float fall = 13.0 + 36.0 * grain(seed + vec3(0.0, 0.0, 1.0));
+        float t = (p.y - 843.0) / fall;
+        if (t < 0.0 || t > 1.0) continue;
+        float path = start + 1.8 * t + 0.55 * sin(p.y * 0.17 + float(i) * 2.1 + side);
+        float width = mix(2.0, 0.75, smoothstep(0.0, 0.7, t));
+        float line = 1.0 - smoothstep(0.15 * width, 1.4 * width, abs(p.x - path));
+        ink = max(ink, line * (1.0 - smoothstep(0.55, 1.0, t)) * (0.72 + 0.5 * tissue(vec3(p * 0.33, 11.0))));
+    }
+    return mix(base, vec3(0.060, 0.050, 0.062) * value, 0.84 * clamp(ink, 0.0, 1.0));
+}
+
 // The MakeHuman face is sideways in UV0. Mirror across the nose and work in thousandths of the atlas.
 vec3 cosmetics(vec3 base) {
     vec2 p = vec2(abs(uv.y - 0.516832), uv.x) * 1000.0;
     if (p.y < 820.0 || p.y > 926.0 || p.x > 90.0) return base;
     int fields = int(detail.w) >> 6;
-    int lip = fields & 7;
+    int later = fields >> 10;
+    int lip = (fields & 7) + 8 * (later & 1);
+    int shadowIndex = ((fields >> 3) & 7) + 4 * (later & 2);
+    int style = (later >> 2) + 1;
     int blush = (fields >> 6) & 3;
     float value = 0.36 + 1.06 * dot(base, vec3(0.35, 0.54, 0.11));
-    if (p.y < 846.0) return eyeMakeup(base, p, (fields >> 3) & 7, fields >> 8, value);
+    if (style > 1 && p.y < 856.0) base = smokyEyes(base, p, shadowIndex, style, value);
+    if (style == 4) base = mascaraTears(base, p, uv.y < 0.516832 ? 0.0 : 1.0, value);
+    if (p.y < 846.0) return eyeMakeup(base, p, style > 1 ? 0 : shadowIndex, (fields >> 8) & 3, value);
     if (blush > 0 && p.y < 891.0) {
         vec2 cheek = p - vec2(49.0, 868.0);
         cheek.y += 0.31 * cheek.x;

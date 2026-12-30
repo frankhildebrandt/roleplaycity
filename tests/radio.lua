@@ -114,5 +114,23 @@ focus = false
 assert(not transmit(false, true))
 focus, me.state.duty = true, nil
 assert(not transmit(false, true), "Nobody transmits off duty")
+
+-- A key held through a lost focus or a change of department stays silent until it is pressed again.
+client.session.inbox.line, me.state.duty = nil, 2
+transmit(false, false)
+assert(transmit(false, true) == Protocol.radio)
+focus = false
+assert(not transmit(false, true))
+focus = true
+assert(not transmit(false, true) and client.blocked, "The radio resumed with the window")
+transmit(false, false)
+assert(transmit(false, true) == Protocol.radio)
+me.state.duty = 7
+assert(not transmit(false, true) and client.blocked, "Police speech reached the hospital")
+assert(not transmit(true, true), "A cut radio key opened the room")
+transmit(false, false)
+assert(not client.blocked and transmit(false, true) == Protocol.radio)
+transmit(false, false)
+assert(transmit(true, false) == "room")
 client.voice:close()
 print("PASS radio channels, body positions, wire format and key handover")

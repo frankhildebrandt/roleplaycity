@@ -5,7 +5,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local models = require("games.linden.vehicles.catalog")
 local abs, max = math.abs, math.max
 local flat = {height = function() return 7 end}
-local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272}
+local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420}
 
 local function vehicle(kind)
     return {x = 0, y = 7, z = 0, yaw = 0, kind = kind, spec = models[kind], speed = 8, steer = 0, wheel = 0}
@@ -33,7 +33,7 @@ local function transfer(kind, mass)
     local wheels = s.wheels
     assert(#wheels == (car.spec.cycle and 2 or 4) and s.y == 7 and s.pitch == 0 and s.roll == 0)
     for _, wheel in ipairs(wheels) do close(wheel.load, mass*9.81/#wheels, 1e-6) end
-    hold(car, mass, car.spec.acceleration, 0)
+    hold(car, mass, car.spec.acceleration or 5, 0)
     assert(s.pitch > 0 and wheels[1].load < wheels[2].load and wheels[1].travel < 0)
     hold(car, mass, -car.spec.brake, 0)
     assert(s.pitch < 0 and wheels[1].load > wheels[2].load and wheels[1].travel > 0)

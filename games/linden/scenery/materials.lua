@@ -18,6 +18,8 @@ Materials.iron, Materials.salt = 0x3b000000, 0x3c000000
 Materials.lacquer = 0x3d000000
 -- Clear glass for thin boxes with a faint mirror image. White lets all light through, a darker grey tints the pane.
 Materials.pane = 0x3e000000
+-- Brake lamps and indicators, bright in sunlight and brighter than a tail light at night.
+Materials.signal = 0x02000000
 -- Dials and keys with a small lamp behind them. They stay readable at night without lighting the room.
 Materials.backlit = 0x3f000000
 
@@ -26,13 +28,25 @@ function Materials.exterior(color)
     return 0x10000000 + color
 end
 
--- Both halves keep the pane's tint. The two tags give world.vs its local corners.
+-- Both halves keep the pane's tint. The two tags give world.vs its local corners. Framed panes have tags of their own.
 function Materials.window(color)
+    if color < Materials.glass then return color, color + 0x02000000 end
     return color + 0x04000000, color + 0x06000000
+end
+
+-- The shader paints a frame as wide as the casing and two bars on this pane, see shaders/sashes.glsl. Other colours stay.
+Materials.casing = 0.11
+function Materials.framed(color)
+    return color >= Materials.glass and color < 0x17000000 and color - 0x0b000000 or color
+end
+
+function Materials.isFramed(color)
+    return color >= 0x0a000000 and color < 0x0e000000
 end
 
 function Materials.isPane(color)
     return (color >= Materials.glass and color < 0x17000000) or (color >= 0x19000000 and color < 0x1d000000)
+        or Materials.isFramed(color)
 end
 
 -- Give every colour of a palette the same material.

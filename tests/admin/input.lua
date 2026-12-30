@@ -18,7 +18,7 @@ function Input.new()
     local font = {width = function(_, text, size) return #text*size*0.52 end}
     function font.draw(_, text, x, y, size)
         assert(x >= -1 and x + font:width(text,size) <= self.width + 1 and y >= 0 and y+size <= self.height+1, text)
-        if not self.hud.device then assert(x + font:width(text,size) < self.width/2, text) end
+        if not self.hud.device and y < self.height*0.6 then assert(x + font:width(text,size) < self.width/2, text) end
         self.labels[text] = true
     end
     fonts.serif, fonts.bold, fonts.body = font, font, font

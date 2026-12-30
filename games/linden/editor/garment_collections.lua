@@ -23,10 +23,10 @@ local function streetwear(catalogue, first, last)
 end
 
 local collections = {
-    coat = Catalogue.coats.groups,
+    coat = streetwear(Catalogue.coats, 236),
     mask = Catalogue.masks.groups,
     headwear = streetwear(Catalogue.hats, 74, 77),
-    shoePair = streetwear(Catalogue.shoes, 257),
+    shoePair = streetwear(Catalogue.shoes, 257, 258),
     top = {
         line("Nachtleben", nil, 43, 54),
         line("Tidenbruch", "Tidenbruch", 55, 62),
@@ -35,6 +35,7 @@ local collections = {
         line("Bar & Büro", "Federkai", 80, 87),
         line("Livemusik", "Bruchlicht", 88, 97),
         line("Streetwear", nil, 223, 229),
+        line("Underboob", nil, 250, 269),
     },
     vest = {
         line("Tidenbruch", "Tidenbruch", 8, 10), trade(11, 12),
@@ -77,6 +78,7 @@ local collections = {
     },
     foundation = {
         line("Rollenmode", nil, 24, 26), line("Betriebe", "Fadengang", 27),
+        line("Underboob", nil, 388, 400),
     },
     briefs = {
         line("Rollenmode", nil, 19, 21), line("Betriebe", "Fadengang", 33),
@@ -93,6 +95,10 @@ local collections = {
     belt = {
         line("Viertel", "Sielschloss", 22, 26), line("Betriebe", "Flohgold", 27, 28),
         line("Revier", "Hakenort", 29, 30), line("Kaizeug", "Faltmaß", 31, 32),
+    },
+    harness = {
+        line("Klassisches Leder", "Thornbuckle", 2, 11), line("Gothic", "Thornbuckle", 12, 21),
+        line("Clubwear", "Thornbuckle", 22, 31),
     },
     armwear = {
         line("Viertel", "Stichlot", 18, 22), line("Abendmode", nil, 23, 31),

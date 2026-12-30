@@ -15,12 +15,14 @@ Streetwear (79–91), Arbeits- und Wetterjacken (92–103) sowie
 [Jacken der Betriebe](betriebsmode-schnitte.md) (111–113) und sechs Schnitte
 von [Kaimasche](reviermode-schnitte.md) (114–119). Die fünf Häuser am
 [Nordsteg](herrennordsteg.md) ergänzen 26 weitere Schnitte (120–145).
+Der [Blazer mit schwarzem Revers](../scripts/characters/street/blazer.py) (236) behält Kragen,
+Revers und Taschenpatten bei jeder Stofffarbe in Schwarz.
 Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
 ## Öffnen und schließen
 
-Bei 116 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
+Bei 194 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
 eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
 oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe und im
 eigenen Kleiderschrank lässt sich der Wechsel wie ein Kleidungswechsel
@@ -104,6 +106,22 @@ ist eine erfundene Inselwache. Ihre Weste verleiht keine Dienstrechte. Die fünf
 [Motorradkutten](../scripts/characters/coats/riders.py) und fünf
 [Metal-Kutten](../scripts/characters/coats/metal.py) haben eigene, direkt aus
 Stoffbahnen, Nähten und Beschlägen aufgebaute Rückenbilder.
+
+## Leder
+
+Café-Racer (24), Fliegerjacke (52), Zweitakt (126), Kernbruch (127) und
+Langstrecke (129) sind aus Leder. Es ist fein genarbt, wirft an den Ärmeln
+glänzende Falten und nimmt jede Stofffarbe an. Säume und Blenden bestehen aus
+demselben Leder, Nieten, Schnallen und Reißverschlüsse aus Stahl. Die
+Fliegerjacke behält Kragen und Bündchen aus hellem Strick.
+
+Wählt jemand am Schrank oder beim [Schneider](kleidung.md) einen anderen Stoff,
+ersetzt er das Leder. Gefärbte Säume, Knöpfe und Applikationen behalten ihre
+eigene Farbe.
+
+[`Coats.fit`](../games/linden/character/coats.lua) wählt die Oberfläche
+`leather` oder `ribbedLeather`. Den Glanz und die Falten zeichnet
+[leather.glsl](../shaders/leather.glsl).
 
 ## Einbindung
 

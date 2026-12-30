@@ -47,7 +47,7 @@ Vom Vorplatz rechts dem Wegweiser **Gewahrsam** und dem Pflaster bis zum [überd
 * Für **E** mittig bis auf rund einen Meter an die Tür treten. Die Außentür, die [drei Gittertüren](polizei/zellentrakt.png) und beide WC-Türen starten geschlossen und lassen sich von beiden Seiten bedienen. Sie schließen nur bei freiem Durchgang.
 * Jede Zelle hat ein Oberlicht, ein Fliesenbild, eine [Pritsche mit Sitzplatz](polizei/pritsche.png) und einen Sanitärbereich mit Sichtschutz. Der Spieltest zeigt den [Blick vom Gang](polizei/zellenblick.png) und die [Sitzperspektive im Verhörzimmer](polizei/sitzblick.png).
 
-Die Demo hat keine Schlüssel, Haftzeiten oder Rollenrechte. Die Waffenausgabe dient dem Rollenspiel am Schalter. Es gibt kein Waffeninventar und keinen Kampf. In der Stadtwache können eingetragene Mitglieder im ersten Obergeschoss ihre [Dienstkleidung](dienst.md) wechseln. Die übrigen Geräte und Schränke sind Requisiten.
+Die Demo hat keine Schlüssel, Haftzeiten oder Rollenrechte. Die Waffenausgabe dient dem Rollenspiel am Schalter und gibt nichts aus. [Waffen zum Mitnehmen](waffen.md) verkauft der Ausrüster Thornvane auf Klint. In der Stadtwache können eingetragene Mitglieder im ersten Obergeschoss ihre [Dienstkleidung](dienst.md) wechseln. Die übrigen Geräte und Schränke sind Requisiten.
 
 ## Als Bausatz verwenden
 

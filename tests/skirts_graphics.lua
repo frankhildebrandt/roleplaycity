@@ -25,6 +25,7 @@ cuts.rows = math.ceil(#cuts / cuts.columns)
 window.resize(256 * cuts.columns, 256 * cuts.rows)
 if arg[3] == "pixels" then return require("tests.skirt_pixels")(renderer, cuts) end
 require("tests.skirt_lap")
+require("tests.crossing_pose")
 
 local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11, 47, 85, 47, 43, 23}
 local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45, 7, 82, 9, 1, 1}

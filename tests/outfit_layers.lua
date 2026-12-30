@@ -8,19 +8,24 @@ local tailored = {coat = true, jacket = true, bottom = true}
 -- Capture the weights before the next garment reuses the same target table.
 local function rig(path)
     local function part(_, name, targets)
-        return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
+        return {hangs = function() end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
                 ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
-    return {part = part, pose = function() return path end}
+    return {part = part, has = function() return false end, pose = function() return path end}
 end
 
 -- Keep the fake rigs, tattoo surfaces and all garment caches private to this test.
 local function fixture()
     local function surface(path, body, ink)
+        if type(path) == "table" then return setmetatable({mask = body}, {__index = path}) end
         if type(path) == "number" then return {body = path, ink = body, stencil = true} end
         return {path = path, body = body, ink = ink, patterns = function(self, atlas) self.atlas = atlas end}
     end
-    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface}}, {__index = _G})
+    local function capture(map, mesh, dye, cloth, front, shape)
+        if cloth then map[mesh.name] = {dye = dye, shape = shape} end
+    end
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface},
+        SheerMap = {new = function() return {add = capture} end}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
     for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
         loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end
@@ -197,10 +202,10 @@ local function studio(look)
     duty.swim, duty.costume, duty.bottom, duty.stockings = 8, 18, 2, 3
     assert(fit(duty, "trim1 duty1 dutyTrousers shoes03").reader)
     duty.studio, duty.bra, duty.briefs, duty.braColor, duty.briefsPrint = true, 3, 7, 6, 8
-    local expected = "torsoBare arms waist5 briefs5 legs5 feet"
+    local expected = "torso17 arms waist5 briefs5 legs5 feet"
     local worn = fit(duty, expected)
     assert(worn.feet.kind == 1 and worn.feet.mesh.ankle == 0 and worn.legs5.kind == 1)
-    assert(worn.torsoBare.kind == 1 and worn.arms.kind == 1 and worn.waist5.kind == 1)
+    assert(worn.torso17.kind == 17 and worn.arms.kind == 17 and worn.waist5.kind == 17)
     assert(duty.bra == 3 and duty.briefs == 7 and duty.braColor == 6 and duty.briefsPrint == 8)
     look.studio, look.swim, look.gloves = true, 8, 4
     local cover = fit(look, expected)
@@ -209,16 +214,18 @@ local function studio(look)
     look.swim, look.gloves, look.shoes, look.socks = 1, 1, 4, 4
     look.outfit, look.trousers, look.bra, look.briefs = 8, 8, 17, 5
     look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
-    local chosen = fit(look, expected)
-    assert(chosen.torsoBare.kind == 1)
-    assert(chosen.torsoBare.mesh ~= cover.torsoBare.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
+    local chosen = fit(look, "torsoBare arms waist5 briefs5 legs5 feet")
+    assert(chosen.torsoBare.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
+    -- Outside the studio only the second body wears the stylised torso.
+    local bare = look.body == 1 and 1 or 17
+    assert(chosen.torsoBare.kind == bare and chosen.arms.kind == bare and chosen.waist5.kind == bare)
     look.picking = true
     local pick = fit(look, expected)
-    assert(pick.torsoBare.mesh == cover.torsoBare.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
+    assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
     look.picking = nil
     look.briefs = 1
     worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
-    assert(worn.waistShorts.kind == 1 and worn.waistShorts.mesh.back == 1)
+    assert(worn.waistShorts.kind == bare and worn.waistShorts.mesh.back == 1)
 end
 
 -- Only the mascot is visible. The saved outfit returns when the wearer changes.
@@ -379,6 +386,15 @@ local function trade(body)
     fit(look, "costume24 costumeAccent24 costumeTrim24" .. boots)
     look.costume, look.coat = 1, 1
     fit(look, apron .. boots)
+    for _, cut in ipairs({20, 49}) do
+        local dress = ("dress%d danceShorts dressTrim%d dressLegs"):format(cut, cut)
+        look.dress, look.coat = cut, 1
+        fit(look, dress .. " dressOrnament" .. cut .. boots)
+        for _, coat in ipairs({6, 163}) do
+            look.coat = coat
+            fit(look, dress .. " openCoat" .. coat .. boots)
+        end
+    end
 end
 
 for body = 1, 2 do
@@ -398,4 +414,5 @@ for body = 1, 2 do
     end
 end
 require("tests.wardrobe_materials")(Wardrobe)
+require("tests.openwork")(Wardrobe)
 print("PASS outfit layers | " .. count .. " fits on both rigs, waist, ankles, masks, tattoos, duty, studio and mascots")

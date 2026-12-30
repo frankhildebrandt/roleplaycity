@@ -1,6 +1,8 @@
 """Measure the shipped fabric in metres, independent of vertex order and material seams."""
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from tattoo_layers import at_origin
 
@@ -37,15 +39,24 @@ def depths(part, point, axis=2):
 
 
 def ties(part, shoulder):
-    """Require two distinct, free ends below the crossed turns and above the open back."""
-    x, y, z, gauge = paired_edges(part, shoulder)
-    tails = (abs(x) < 0.045) & (z > 0.01) & (y < -0.01) & (y > -0.090)
-    assert np.allclose(gauge[tails], 0.0009, atol=1e-6)
-    ends = [y[tails & (side * x > 0)].min() for side in (-1, 1)]
-    assert max(ends) < -0.04 and abs(ends[1] - ends[0]) > 0.015
-    centres = depths(part, [0, shoulder + 0.048])
-    turns = centres[centres > 0]
-    assert len(turns) >= 5 and 0.005 < np.ptp(turns) < 0.015
+    """Require a bow at the nape: a pair of loops, a knot and two free ends of different length, each sewn shut."""
+    _, welded = np.unique(np.round(part.points, 6), axis=0, return_inverse=True)
+    faces = welded.reshape(-1)[part.faces]
+    a, b = faces.ravel(), np.roll(faces, -1, axis=1).ravel()
+    count, label = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(a.max() + 1,) * 2))
+    x, y, z = part.points.T
+    y = y - shoulder
+    spans = []
+    for piece in range(count):
+        on = label[welded.reshape(-1)] == piece
+        if on.any() and abs(x[on]).max() < 0.055 and z[on].min() > 0 and y[on].max() < 0.085:
+            edges = np.sort(np.column_stack((a, b))[label[a] == piece], axis=1)
+            assert (np.unique(edges, axis=0, return_counts=True)[1] == 2).all()
+            spans.append((x[on].min(), x[on].max(), y[on].min(), y[on].max()))
+    assert len(spans) == 4
+    low = sorted(bottom for *_, bottom, _ in spans)
+    assert max(low[:2]) < -0.02 and low[1] - low[0] > 0.008 and low[2] > 0.035
+    assert min(left for left, *_ in spans) < -0.030 and max(right for _, right, *_ in spans) > 0.030
 
 
 def cuffs(part, shoulder):

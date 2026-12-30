@@ -14,6 +14,11 @@ end
 function geometry:triangle() end
 function geometry:tube() end
 function geometry:oval() end
+function geometry:joint() end
+function geometry:hem() end
+function geometry:sheet() end
+function geometry:flag() end
+function geometry:vertexCount() return 0 end
 
 return function(world)
     local grid,rows,seen = 0,0,{}

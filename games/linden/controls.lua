@@ -1,8 +1,22 @@
 local KCPD = require("games.linden.duty.kcpd")
+local Gamepad = require("games.linden.gamepad")
 local Shortcuts = require("games.linden.economy.shortcuts")
+local Combat = require("games.linden.combat.control")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
+end
+
+local function within(value)
+    return math.max(-1, math.min(1, value))
+end
+
+-- Keys and sticks add up, so nobody has to choose a device. At the wheel the triggers are the pedals.
+local function direction(driving)
+    local right, forward = axis(string.byte("D"), string.byte("A")), axis(string.byte("W"), string.byte("S"))
+    local x, y = Gamepad.stick("left")
+    if driving then x, y = Gamepad.wheel() else y = -y end
+    return within(right + x), within(forward + y)
 end
 
 local function pressed(letter)
@@ -32,8 +46,9 @@ local function read(camera, dt, dispatch, me, inbox)
         return 0, 0, false, false
     end
     camera:orbit(dt)
+    Gamepad.look(camera, dt, me and me.state and me.state.car)
 
-    if pressed("E") then dispatch("use") end
+    if pressed("E") and not (me and me.boarding) then dispatch("use") end
     if pressed("F") then
         dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock"
             or require("games.linden.klint.kcpd.lobby.loudspeaker").near(me) and (input.down(key.shift) and "talk" or "listen") or "take")
@@ -42,8 +57,8 @@ local function read(camera, dt, dispatch, me, inbox)
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch("fall") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
-    local swimming = me and me.state and me.state.depth
-    if not flying and not swimming and input.pressed(key.space) then dispatch("jump") end
+    local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
+    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch("jump") end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if pressed("M") then dispatch("mute") end
@@ -51,14 +66,19 @@ local function read(camera, dt, dispatch, me, inbox)
     if pressed("L") then dispatch("capture") end
     if pressed("C") then dispatch("camera") end
 
-    local forward = axis(string.byte("W"), string.byte("S"))
+    if me and me.boarding then return 0, 0, false, input.down(string.byte("V")) end
+    local right, forward = direction(driving)
     if me and me.state and me.state.climb then return 0, -forward, false, input.down(string.byte("V")) end
-    local right = axis(string.byte("D"), string.byte("A"))
-    if me and me.state and me.state.car then
+    -- At the wheel, the space bar pulls the handbrake and shift opens the nitrous oxide.
+    if driving then
         if pressed("N") then dispatch("app roof") end
-        return right, -forward, input.down(key.shift), input.down(string.byte("V"))
+        for choice = 1, 3 do
+            if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+        end
+        return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
     Shortcuts.control(me, inbox, dispatch)
+    Combat.update(camera, me, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     local run, control = input.down(key.shift), input.down(key.ctrl)

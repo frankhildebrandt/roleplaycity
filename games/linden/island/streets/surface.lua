@@ -1,6 +1,7 @@
 local Buckets = require("engine.world.buckets")
 local Plan = require("games.linden.island.streets.plan")
 local Sections = require("games.linden.island.streets.sections")
+local Gutters = require("games.linden.island.streets.gutters")
 local abs = math.abs
 local surfaces = Buckets.new(6)
 local Surface = {tiles = Buckets.new(48), gutter = 0.24, channel = 0.007, setts = 0.014, facets = 10}
@@ -18,6 +19,7 @@ function Surface.own(item, x, z)
     Surface.tiles:add(item, x + 24, z + 24, x + 24, z + 24)
 end
 
+local walks = {}
 local function add(p)
     local x1, z1, x2, z2
     if p.kind == "corner" then
@@ -28,6 +30,7 @@ local function add(p)
         local outer = math.max(p.edge, p.endEdge) + p.width
         x1, z1 = Plan.point(p.run, p.a, inner * p.side)
         x2, z2 = Plan.point(p.run, p.b, outer * p.side)
+        walks[#walks + 1] = p
     else
         x1, z1 = Plan.point(p.run, p.a, -p.radius)
         x2, z2 = Plan.point(p.run, p.b, p.radius)
@@ -48,6 +51,8 @@ for _, r in ipairs(Plan.roads) do
         course(r.setts[2])
     end
 end
+
+Gutters.build(walks)
 
 -- Leave a level bed for the cast-iron tree grilles, including their outer rim.
 function Surface.apron(width)

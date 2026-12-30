@@ -1,6 +1,7 @@
 #pragma once
 
 #include "beams.hpp"
+#include "color.hpp"
 #include "lamp_grid.hpp"
 #include "lamp_shadows.hpp"
 #include "spots.hpp"
@@ -46,6 +47,8 @@ class Lamps {
 #endif
 
     void add(const Lamp& lamp) { submitted.push_back(lamp); }
+    // The light of a lamp as the eye sees it.
+    static Vector3 color(uint32_t rgb, const std::optional<Cone>& cone);
 
     // The scene submits fixed fixtures first. Moving lights are appended independently on each frame.
     void saveFixtures() { fixtures = submitted; }

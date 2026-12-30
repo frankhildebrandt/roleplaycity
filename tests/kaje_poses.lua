@@ -9,6 +9,7 @@ local Plan = require("games.linden.walkways.plan")
 local cycles = require("games.linden.vehicles.cycles")
 local ride = require("games.linden.vehicles.rider")
 local drive = require("games.linden.vehicles.pose")
+local Seating = require("games.linden.vehicles.seating")
 local sole = require("games.linden.character.animation.soles")
 local world = require("engine.world").new(require("games.linden").layout)
 
@@ -96,7 +97,8 @@ local function travel(actor)
     end
     local driver = actor({sitting = true, car = 1})
     driver:apply(1)
-    drive(nil, {x = 0, y = 0, z = 0, yaw = 0, steer = 0.2, suspension = {pitch = 0.12, roll = -0.07}}, driver.motion)
+    drive(nil, {x = 0, y = 0, z = 0, yaw = 0, steer = 0.2, suspension = {pitch = 0.12, roll = -0.07}}, driver.motion,
+          Seating.of()[1], true)
     sample(driver)
     for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike}) do
         local f = actor({sitting = true, car = 1})

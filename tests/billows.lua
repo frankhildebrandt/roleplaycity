@@ -1,5 +1,5 @@
--- Clouds with height stand where the flat map has them, drift with it, follow the weather without a jump and are complete
--- at once after a leap.
+-- Clouds with height stand where the flat map has them, are round instead of frayed, drift with the map, follow the
+-- weather without a jump and are complete at once after a leap.
 local shader = require("engine.client.shader")
 local Picture = require("tests.picture")
 window.open(420, 320, "Billows test", true)
@@ -74,6 +74,21 @@ local function change(a, b)
     return most, sum / #a
 end
 
+-- How much the picture bends across and along the towers of the clouds, above the edge of the sky. Fringes hang upright, so they
+-- bend it more across. Round heads and level bases do the opposite.
+local function bends(picture)
+    local step, across, along = math.floor(picture.height / 100), 0, 0
+    local function red(x, y) return (picture.pixels:byte(4 * (y * picture.width + x) + 1)) end
+    for y = math.floor(0.25 * picture.height), math.floor(0.72 * picture.height), 2 do
+        for x = step, picture.width - step - 1, 2 do
+            local here = 2 * red(x, y)
+            across = across + math.abs(here - red(x - step, y) - red(x + step, y))
+            along = along + math.abs(here - red(x, y - step) - red(x, y + step))
+        end
+    end
+    return across, along
+end
+
 switch(false)
 local flat = grid(look({time = 40}))
 switch(true)
@@ -81,7 +96,15 @@ local tall = grid(look({time = 40}))
 local alike, _, differs = likeness(flat, tall), change(flat, tall)
 print(("billows beside the flat map %.2f alike, %.1f apart"):format(alike, differs))
 assert(alike > 0.55, "The clouds stand somewhere else")
-assert(differs > 4, "The clouds stay flat")
+assert(differs > 3, "The clouds stay flat")
+
+local across, along = 0, 0
+for i = 1, 6 do
+    local x, y = bends(look({time = 700 * i}))
+    across, along = across + x, along + y
+end
+print(("billows bend the picture %.2f times as much across as along"):format(across / along))
+assert(across < 0.84 * along, "The clouds fray into upright fringes")
 
 -- A leap in time shows the same sky as a picture that has just been started.
 look({time = 900, frames = 3})

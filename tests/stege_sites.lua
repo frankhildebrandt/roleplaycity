@@ -51,6 +51,7 @@ local function geometry(cell)
         n = n + 12
     end
     function g:triangle() n = n + 1 end
+    function g:joint() n = n + 2 end
     function g:tube(x, y, z, a, b, c, base, tip, sides)
         assert((x-a)^2 + (y-b)^2 + (z-c)^2 > 0 and base > 0 and tip >= 0)
         n = n + sides*(tip == 0 and 2 or 4)

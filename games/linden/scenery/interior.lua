@@ -55,7 +55,7 @@ end
 return function(g, shop, accent)
     local x = shop.x
     g:box(x, -0.035, -5.5, 12.35, 0.08, 10.96, 0xcc996e)
-    for i = -16, 16 do g:box(x + i * 0.37, 0.007, -5.5, 0.013, 0.006, 10.88, 0xa27855) end
+    for i = -16, 16 do g:joint(x + i * 0.37, 0.01, -5.5, 0.013, 10.88, 0.5) end
     g:box(x, 3.93, -5.5, 12.6, 0.16, 11, 0xf0cd99)
     for i = 1, 4 do g:box(x, 3.75, -i * 2.42, 12.4, 0.24, 0.2, walnut) end
     g:box(x, 0.015, -2.25, 2.64, 0.02, 3.28, accent)

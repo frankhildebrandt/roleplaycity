@@ -1,6 +1,6 @@
 return {
     {model="mercer",x=-244,y=25.12,z=11795.76,angle=180},
-    {model="cutler",x=158,y=22.12,z=11699.76,angle=180},
+    {model="thornvane",x=158,y=22.12,z=11699.76,angle=180},
     {model="mercer",x=952,y=31.12,z=12060.24,angle=0},
     {model="cutler",x=245,y=37.12,z=12156.24,angle=0},
     {model="cutler",x=19,y=15.12,z=13035.75,angle=180},

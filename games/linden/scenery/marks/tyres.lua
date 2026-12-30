@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Slide = require("games.linden.vehicles.slide")
 local slope = require("games.linden.vehicles.slope")
 local Underfoot = require("games.linden.island.underfoot")
 local exposure = require("games.linden.island.exposure")
@@ -8,14 +9,14 @@ local soft = {sand = {strength = 0.9, life = 110}, earth = {strength = 0.6, life
 local abs, atan2, max, min, sqrt = math.abs, math.atan2, math.max, math.min, math.sqrt
 local locked = 6.4   -- deceleration in m/s² at which tyres leave rubber, the same as in sound/cars.lua
 
--- Speeds arrive in steps, so compare them over a tenth of a second.
+-- Tyres leave rubber when they slide, spin or lock. Speeds arrive in steps, so compare them over a tenth of a second.
 local function skids(track, car, time)
     local dt, speed = time - track.time, abs(car.speed)
     if dt >= 0.12 then
         track.skid = dt < 0.3 and abs(track.speed) - speed > dt * locked and not car.spec.crank
         track.speed, track.time = speed, time
     end
-    return track.skid and speed > 1
+    return speed > 1 and (track.skid or Slide.amount(car) > 0.25)
 end
 
 -- What the wheel leaves here, or nothing on a hard road.

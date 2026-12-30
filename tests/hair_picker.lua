@@ -34,21 +34,22 @@ local function click(area)
     step({x = area.cx, y = area.cy, click = true})
 end
 
--- The rows of the hair page that open a list.
-local lists = {[1] = Hair, [3] = Beards}
+-- The first row of both sections of the hair page opens a list.
+local lists = {Hair, Beards}
 
 -- Every saved id must be reachable by its own name with either body.
-local function sweep(body, row)
-    local catalogue, draft = lists[row], Look.neutral()
+local function sweep(body, section)
+    local catalogue, draft = lists[section], Look.neutral()
     draft.body, draft.hat, draft.mask = body, 2, 2
     local before = Look.encode(draft)
     editor:prepare(before)
     editor:select(3)
     press("F")
     press(key.tab)
+    click(editor:layout().sections[section])
     local page = editor:layout()
-    assert(editor.preview.clear and page.rows[row].options == catalogue.labels and #page.angles == 3)
-    click(page.rows[row])
+    assert(editor.preview.clear and page.rows[1].options == catalogue.labels and #page.angles == 3)
+    click(page.rows[1])
     local picker, l = editor.picker, editor:layout()
     assert(#l.rows >= 5 and #picker.ids == #catalogue.cuts and picker.catalogue == catalogue)
     assert(l.styles[#l.styles].cy < l.previous.cy and l.previous.cy < l.rows[1].y)
@@ -86,9 +87,9 @@ local function sweep(body, row)
     assert(not editor.picker and editor.active and Look.encode(editor.draft) == before)
 end
 
-local function filters(row)
-    local catalogue, last = lists[row], #lists[row].cuts
-    editor:choose(row)
+local function filters(section)
+    local catalogue, last = lists[section], #lists[section].cuts
+    editor:choose(1)
     press("F")
     local picker, l = editor.picker, editor:layout()
     for length = 0, #catalogue.lengths do
@@ -146,14 +147,86 @@ end
 
 for _, bounds in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}}) do
     width, height = unpack(bounds)
-    for row in pairs(lists) do
-        for body = 1, Look.limits.body do sweep(body, row) end
-        filters(row)
+    for section in ipairs(lists) do
+        for body = 1, Look.limits.body do sweep(body, section) end
+        filters(section)
     end
 end
 
+-- The dyes and pigments open as tiles and keep the undyed choice in front.
+local function tiles(page, section, row, field, first, last)
+    editor:prepare(Look.encode(Look.neutral()))
+    editor:select(page, section)
+    local l = editor:layout()
+    for i, area in ipairs(l.rows) do
+        assert(area.top >= l.sections[#l.sections].y + l.sections[1].h, area.id)
+        assert(area.y + area.h <= l.footer and i <= 8, area.id)
+    end
+    assert(l.rows[row].id == field)
+    click(l.rows[row])
+    local picker, seen = editor.picker, {}
+    assert(picker.wardrobe and picker:chosen() == 1 and picker.empty == 1)
+    for group in ipairs(picker.groups) do
+        picker:filter(group)
+        l = editor:layout()
+        assert(not l.layers and #l.angles == 3 and l.rows[1].y > l.groups[#l.groups].y)
+        for i, id in ipairs(picker.ids) do
+            picker:choose(i)
+            assert(picker.draft[field] == id and picker.catalogue.labels[id] and not seen[id])
+            seen[id] = true
+        end
+    end
+    assert(#seen == Look.limits[field] and #picker.catalogue.labels == #seen)
+    picker:filter(first)
+    picker:choose(last)
+    local chosen = picker:chosen()
+    click(editor:layout().save)
+    assert(not editor.picker and editor.draft[field] == chosen and chosen > 1 and #editor.history.past == 1)
+    press("Z")
+    assert(editor.draft[field] == 1)
+end
+
+for _, bounds in ipairs({{560, 420}, {1240, 780}}) do
+    width, height = unpack(bounds)
+    tiles(4, 1, 3, "hairDye", 12, 6)
+    tiles(4, 1, 4, "tipDye", 1, 9)
+    tiles(4, 2, 3, "beardDye", 15, 3)
+    tiles(4, 2, 4, "browDye", 4, 2)
+    tiles(3, 6, 1, "lipstick", 2, 7)
+    tiles(3, 6, 2, "eyeshadow", 2, 8)
+end
+
+-- A natural shade replaces the dye, otherwise the choice would stay invisible.
+editor:prepare(Look.encode(Look.neutral()))
+editor:select(4)
+editor:set("hairDye", 97)
+editor:set("beardDye", 97)
+editor:set("color", 5)
+assert(editor.draft.hairDye == 1 and editor.draft.beardDye == 97)
+editor:set("beardColor", 3)
+assert(editor.draft.beardDye == 1)
+editor:set("hairDye", 97)
+editor:set("color", 5)
+assert(editor.draft.color == 5 and editor.draft.hairDye == 1)
+editor:finish()
+editor:prepare(Look.encode(Look.neutral()))
+editor:select(4)
+
+-- The dice change the hair or the beard, but never both and never the brows.
+for section, others in ipairs({{"beard", "beardCut", "beardColor", "beardDye", "browDye"},
+                               {"hair", "color", "hairDye", "tipDye", "browDye"}}) do
+    editor:focus(section)
+    for i, field in ipairs(others) do editor.draft[field] = 1 + i % math.min(4, Look.limits[field]) end
+    local before = Look.decode(Look.encode(editor.draft))
+    for _ = 1, 20 do editor:randomize() end
+    for _, field in ipairs(others) do assert(editor.draft[field] == before[field], field) end
+end
+editor:finish()
+editor:prepare(Look.encode(Look.neutral()))
+editor:select(4)
+
 -- Resize both with and without the selected row on screen.
-editor:choose(1)
+editor:focus(1)
 press("F")
 local picker, large = editor.picker, editor:layout()
 click(large.rows[#large.rows])
@@ -184,10 +257,11 @@ click(editor:layout().save)
 assert(editor.template == 2 and editor.custom == custom and #editor.history.past == 1)
 
 -- Accepting a preview is a single editor edit. Only the outer save may submit it.
-local function accept(row)
+local function accept(section)
+    editor:focus(section)
     local before = Look.encode(editor.draft)
-    local count, field = #editor.history.past, lists[row].field
-    click(editor:layout().rows[row])
+    local count, field = #editor.history.past, lists[section].field
+    click(editor:layout().rows[1])
     press(key.down)
     press(key.down)
     local id = editor.picker:chosen()
@@ -215,7 +289,7 @@ editor.form.name, editor.form.age = "Mia Albers", "29"
 editor.form:next()
 editor:select(4)
 accept(1)
-local code = accept(3)
+local code = accept(2)
 click(editor:layout().save)
 assert(editor.pending and editor.request == "start 29 " .. code .. " Mia Albers")
 editor:finish()
@@ -225,7 +299,8 @@ player.z = o.z - 3 * math.cos(math.rad(o.yaw))
 editor:open(player)
 assert(editor.mode == "salon" and editor.page == 4)
 accept(1)
-code = accept(3)
+editor:set("hairDye", 97)
+code = accept(2)
 press(key.enter)
 assert(editor.pending and editor.request == "ch:" .. code)
 editor:finish()

@@ -1,19 +1,24 @@
-# Lindenholm läuft jetzt auch unter Linux
+# Stimmen durch Türen, Telefonton, Dienstfunk und Gegensprechanlage
 
-**Der Launcher für Linux x64**
-• Lade das ZIP von der Downloadseite, entpacke es vollständig und öffne **RoleplayCity**. Anmeldung über Discord, Updates und Spielstart laufen wie unter macOS und Windows.
-• Du brauchst einen Vulkan-Treiber für deine Grafikkarte, GTK 3 und eine Distribution mit glibc ab 2.39, zum Beispiel Ubuntu 24.04 oder ein aktuelles Arch.
-• Die Spieldateien liegen unter ~/.local/share/RoleplayCity/Game.
+**Stimmen im Raum**
+• Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
+
+**Telefon**
+• Anrufe klingen nach Telefon und liegen am rechten Ohr. Mit **Lautsprecher** hörst du sie normal auf beiden Seiten.
+
+**Funk für Polizei und Klinik**
+• Im Dienst hat jede der beiden Fraktionen einen eigenen Kanal. Er reicht über beide Inseln.
+• Halte **Y** gedrückt und sprich, auf US-Tastaturen **Z**. Nach einem Fensterwechsel musst du neu drücken.
+• Der Funk kommt aus dem Headset am linken Ohr oder aus dem Gerät an der KCPD-Schutzweste.
+
+**Verhörzimmer im KCPD**
+• Am Pult im Beobachtungsraum schaltest du mit **F** das Mithören über die Lautsprecher ein und aus.
+• **Umschalt+F** überträgt deine Stimme ins Verhörzimmer. Das endet von selbst, wenn niemand mehr am Pult steht.
+
+**Aussehen und Kleidung**
+• Haare gibt es in 128 weiteren Farben und mit Verlauf in die Spitzen. Bart und Brauen lassen sich einzeln färben.
+• Beim Make-up sind neue Farben, Smokey Eyes und verlaufene Mascara dazugekommen.
+• Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und das Outfit „Samtpfote“.
 
 **Bekannte Einschränkungen**
-• Die Linux-Version ist neu. Ausprobiert ist sie bisher unter Arch Linux mit Hyprland auf einer Intel-Grafik. Melde Probleme bitte mit Distribution, Desktop und Grafikkarte bei den Fehlerberichten.
-• Bei zwei Grafikkarten nimmt das Spiel die Karte, die dein System vorgibt.
-
-**Stimmen, Telefon und Funk**
-• Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
-• Das Telefon klingt nach Telefon und liegt am rechten Ohr. Mit **Lautsprecher** hörst du den Anruf normal auf beiden Seiten.
-• Polizei und Klinik haben im Dienst einen eigenen Funkkanal. Halte **Y** gedrückt, auf US-Tastaturen **Z**. Der Funk kommt aus dem Headset links oder aus dem Gerät an der KCPD-Schutzweste.
-• Die Verhörzimmer im KCPD haben eine Gegensprechanlage. Am Pult im Beobachtungsraum schaltest du mit **F** das Mithören und mit **Umschalt+F** das Sprechen.
-
-**Für alle**
-• An Figuren und Spielständen ändert dieses Update nichts.
+• Klang und Lautstärke sind neu abgestimmt. Melde bitte, wenn Stimmen zu leise, zu dumpf oder zu weit zu hören sind.

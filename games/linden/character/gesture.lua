@@ -26,6 +26,8 @@ local loads = {
 }
 -- Width of a load in metres that fits between the hands of either goal.
 local widths = {{0.373, 0.754}, {0.311, 0.649}}
+-- The raised thigh of crossed legs lifts both forearms, the left one up to the knee.
+local raised = {l = 0.34, r = 0.07}
 local cache = {}
 
 -- Solve the goals of all gestures once per rig.
@@ -89,8 +91,8 @@ local function swing(self, arm, now, frame)
     local shoulder = base(1, 1) + 0.35 * lift + now.back * body + now.swing * wave * (1 - 0.55 * brace)
     Rotation.euler(shown[1], shoulder + 0.014 * breath + 0.12 * air,
                    -base(1, 2) + now.cross * follow * body, -base(1, 3) + room + now.flare * body + 0.58 * air + 0.26 * brace)
-    local lapFold = frame.skirt and 0.20 * seated or 0
-    Rotation.euler(shown[2], base(2, 1) + lift + lapFold, -base(2, 2), -base(2, 3))
+    local lapFold = frame.skirt and 0.09 * seated or 0
+    Rotation.euler(shown[2], base(2, 1) + lift + lapFold + raised[arm.name] * frame.crossed, -base(2, 2), -base(2, 3))
     local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     flexion = flexion + (1.14 - flexion) * brace
     if flexion ~= 0 then Rotation.multiply(shown[2], Rotation.around(turn, h[1], h[2], h[3], flexion), shown[2]) end
@@ -141,6 +143,7 @@ local function pose(self, arm, now, frame, act, hold)
         local goal = middle(coat.goals[arm.name], coat.amount, coat.amount)
         mix(shown, goal, Hands.grip, coat.reach * free * (1 - act.load))
     end
+    if self.armed then self.armed:reach(arm, mix, free * (1 - act.load)) end
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)

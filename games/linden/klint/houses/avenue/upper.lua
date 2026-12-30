@@ -56,8 +56,10 @@ end
 local function shade(k, x, y, z, w, color)
     local edge = z+0.82
     k:box(x,y-0.21,z+0.35, w,0.075,1.08,color,nil,0.43)
-    k:box(x,y-0.505,edge, w+0.014,0.19,0.072,color)
-    k:panel(x,y-0.551,edge+0.056,w,0.037,0xbdaa86)
+    k:hem(y-0.41, function()
+        k:box(x,y-0.505,edge, w+0.014,0.19,0.072,color)
+        k:panel(x,y-0.551,edge+0.056,w,0.037,0xbdaa86)
+    end)
 end
 
 local function garden(k, x, y, z, seed)

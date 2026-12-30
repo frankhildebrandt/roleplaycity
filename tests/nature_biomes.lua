@@ -58,10 +58,14 @@ function probe:grass() end
 function probe:fern() end
 function probe:tube() end
 function probe:still() end
+function probe:card() end
 function probe:plant(dx, y, dz, h, flex, key)
     local x, z = self.cell.x + dx, self.cell.z + dz
     local _, biome = Terrain.sample(x, z)
-    assert(biome ~= "town" and biome ~= "sea" and math.abs(Terrain.height(x, z) - y) < 0.00001)
+    assert(biome ~= "town" and biome ~= "sea")
+    -- Only the stems of young trees reach below the ground.
+    local below = Terrain.height(x, z) - y
+    assert(math.abs(below) < 0.00001 or h < 3.5 and below > 0 and below < 0.4 * h)
     assert(Lanes.nearest(x, z) >= 1.6)
     for _, lot in ipairs(Atlas.plots) do
         assert(math.abs(x-lot.x) > lot.w/2 + 2.5 or math.abs(z-lot.z) > lot.d/2 + 2.5, lot.id)
@@ -87,7 +91,7 @@ end
 -- Dense stands from the island survey exercise the worst cases of all three levels.
 for _, ij in ipairs({{-47, 17}, {-53, -12}, {8, -119}}) do
     local cell = island.grid:get(ij[1], ij[2])
-    for level, limit in ipairs({55000, 6800, 1200}) do
+    for level, limit in ipairs({55000, 11500, 300}) do
         local g = Mesh.new()
         Nature.draw(g, cell, level-1)
         assert(g.triangles < limit and not g.root)

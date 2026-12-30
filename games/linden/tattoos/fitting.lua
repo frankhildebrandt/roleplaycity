@@ -1,6 +1,6 @@
 local Clothing = require("games.linden.character.clothing")
 local Costumes = require("games.linden.character.costumes")
-local Ownership = require("games.linden.character.ownership")
+local Kinds = require("games.linden.closet.kinds")
 local Pieces = Clothing.labels.swimTop and require("games.linden.character.separates")
 local Fitting = {}
 Fitting.__index = Fitting
@@ -34,7 +34,7 @@ local function worn(look, slot)
     for i = 3, #slot do
         local field = slot[i]
         local cut = look[field]
-        if cut and cut ~= Ownership.empty(field) and not (field == "bra" and cut == 17) then
+        if cut and cut ~= Kinds.empty(field) and not (field == "bra" and cut == 17) then
             return key, Clothing.labels[field][cut]
         end
     end
@@ -59,7 +59,7 @@ function Fitting:selection()
         if self.hidden[slot[2]] then
             for i = 3, #slot do
                 local field = slot[i]
-                view[field] = Ownership.empty(field)
+                view[field] = Kinds.empty(field)
             end
         end
     end

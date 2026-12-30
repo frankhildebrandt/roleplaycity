@@ -33,4 +33,6 @@ local parking = {
 for _, bus in ipairs(require("games.linden.klint.transit.bus")) do
     parking[#parking+1] = bus
 end
+-- New bays go to the end, so all others keep their network IDs.
+parking[#parking+1] = {x = 279.9, z = 2, yaw = 180, kind = 16}
 return parking

@@ -131,7 +131,7 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
-    if session.replication then session.replication:update(dt) end
+    if session.replication then session.replication:update(dt, session.players) end
     self.actors:update(session.players, dt, session.tick)
     if session.inbox and session.inbox.ink then
         for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
@@ -151,19 +151,33 @@ function Client:tuned()
     return self.game.radio and me and self.game.radio.channel(me)
 end
 
+-- A press belongs to the channel it began on. After losing focus or changing departments the key must be released.
+function Client:radioing(permitted)
+    if not (self.style.pushToRadio and self.style.pushToRadio()) then
+        self.pressed = nil
+    else
+        local channel = permitted and self:tuned() or false
+        if self.pressed == nil then self.pressed = channel end
+        if self.pressed ~= channel then self.pressed = false end
+    end
+    return self.pressed
+end
+
 -- Require a fresh press after typing, losing focus or changing the destination of speech. The radio key names its
 -- own destination, so it may interrupt the room or a call. Letting go of it never reopens the previous one.
 function Client:transmit(talk, permitted)
     local session = self.session
     local line = session.inbox and session.inbox.line
     local held = self.style.pushToTalk and self.style.pushToTalk()
-    local radio = permitted and self.style.pushToRadio and self.style.pushToRadio() and self:tuned()
+    local radio = self:radioing(permitted)
     if radio then line, held, talk = Protocol.radio, Protocol.radio, true end
     if not held or radio and self.held ~= Protocol.radio then
         self.blocked = false
     elseif not talk or (self.held and self.line ~= line) then
         self.blocked = true
     end
+    -- Someone still holding a cut radio key expects the channel, so an open microphone must not fill the room.
+    if self.pressed == false and self:tuned() then self.blocked = true end
     if self.line and self.line ~= line then self.resumeAt = clock.now() + 0.6 end
     self.held, self.line = held, line
     local active = self.game.voice and session.id and talk and not self.blocked
@@ -175,6 +189,7 @@ end
 function Client:control(dt)
     local editing = self.editor and self.editor.active
     local settings = self.settings
+    if self.style.handheld then self.style.handheld(self, dt) end
     if self.photos then self.photos:update(self) end
     if self.session.closed then
         if settings and settings.active then settings:cancel() settings:apply(self) end
@@ -220,7 +235,12 @@ function Client:control(dt)
             automatic = true
         end
     end
-    self.session:move(x, z, run, control)
+    local replication, stamp = self.session.replication, nil
+    if replication and replication.steer then
+        local id = self.session.id
+        stamp = replication:steer(self.session.players[id], self.actors.visible[id], dt, x, z, run, control)
+    end
+    self.session:move(x, z, run, control, stamp)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
     modal = modal or (self.gestures and self.gestures.active) or (self.photos and self.photos.mode)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit

@@ -115,8 +115,10 @@ vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
     return fabric * (1.0 - min(cover, 1.0) * fade) + paint * (fade / max(1.0, cover));
 }
 
+int material();
 #include "knitwear.glsl"
 #include "street_fabrics.glsl"
+#include "zones.glsl"
 
 // Wrap the front and back panels towards the side seams in the bind pose.
 vec3 fabricColor() {
@@ -126,7 +128,9 @@ vec3 fabricColor() {
     int role = panel != 0 ? 0 : int(round(secondary.x));
     // Inside a fold, the reverse of the cloth shares the unprinted, shaded dye of its facing.
     bool reverse = !gl_FrontFacing && (uv.x < -0.75 || (role <= 2 && tint.g > 0.0 && tint.g < 1.0));
-    if (reverse || role == 6 || (role == 7 && uv.x < -0.75)) return colDiffuse.rgb * 0.44;
+    if (reverse || (role == 6 && !hide()) || (role == 7 && uv.x < -0.75)) return colDiffuse.rgb * 0.44;
+    // Bindings and lapels are cut from the same hide. Only the shell can carry a painted pattern.
+    if (hide() && (role != 0 || (material() == 0 && (variant & 127) == 0))) return leatherColor(role, colDiffuse.rgb);
     int id = (role >= 1 && role <= 4) ? 128 + role : 1 + (variant & 127);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
@@ -156,11 +160,22 @@ vec3 fabricColor() {
         }
 #endif
     }
-    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
+    vec3 relief = fabricMask(texture0, tile, at, du, dv);
+    vec4 zone = zones[zoneOf(role)];
+    if (zone.w > 0.0 && zoneOf(role) != 0) return zoneTrim(zone, role, relief, at / tile.w, du / tile.w, dv / tile.w);
+    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, relief), 0.0, 1.0);
     if (role >= 9 && role <= 13) return shiftPanel(role, fabric, along);
     int sock = (variant >> 17) & 7;
     if (panel == 1 && sock != 0) return knitSock(sock, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
+    if (zone.w > 1.0) {
+        fabric = zoneCloth(int(zone.w), fabric, at / tile.w, du / tile.w, dv / tile.w);
+        if (decal == 0 || decal > 32) return fabric;
+    }
+    // A chosen cloth replaces the one that came with the cut, but keeps its print, graphic, seams and buttons.
+    if (material() > 0 && (role == 0 || role == 8) && (decal == 0 || decal > 32)) {
+        return decal == 42 ? headline(fabric, (variant & 32768) != 0) : fabric;
+    }
     if (decal > 32) return streetFabric(decal, role, variant, fabric, along);
     if (role == 0 && decal > 0 && decal <= 32) {
         return shirtPrint(fabric, decal - 1, (variant & 32768) != 0, (variant & 65536) != 0);
@@ -182,7 +197,8 @@ vec3 fabricColor() {
         return mix(0.77 * fabric, vec3(0.87, 0.92, 1.0), glint + rim + 0.27 * edge * edge);
     }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
-    int finish = (variant >> 20) & 3;
+    int finish = (variant >> 20) & 7;
+    if (finish >= 4) return hide() ? leatherColor(role, fabric) : fabric;
     if (finish != 0) return fabricFinish(finish, role, id, fabric);
     return fabric;
 }

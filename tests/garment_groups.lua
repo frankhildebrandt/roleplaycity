@@ -2,7 +2,6 @@ local Dressing = require("games.linden.editor.dressing")
 local Groups = require("games.linden.editor.garment_groups")
 local Look = require("games.linden.character.look")
 local Occasions = require("games.linden.editor.occasions")
-local Ownership = require("games.linden.character.ownership")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 
@@ -23,7 +22,7 @@ local function index(row, groups)
     return byCut
 end
 
--- Filtering keeps the selected item, its undo history and the inventory restriction.
+-- Filtering keeps the selected item, its undo history.
 local function compare(row, view)
     local field, look = row[1], Look.neutral()
     local last = #row[4]
@@ -41,15 +40,6 @@ local function compare(row, view)
     picker:arrange("cuts")
     picker.history:step(picker, true)
     assert(picker:chosen() == last and Look.encode(look) == source)
-    local owned = Ownership.initial(source)
-    picker = Picker.new(look, row, view, owned)
-    for _, kind in ipairs(picker.arrangements) do
-        picker:arrange(kind.key)
-        assert(picker.ids[picker.index] == last)
-        for _, group in ipairs(picker.groups) do
-            for _, id in ipairs(group.ids) do assert(Ownership.has(owned, Dressing.slot(field, id))) end
-        end
-    end
     return cuts
 end
 
@@ -89,8 +79,9 @@ local function belongs(field, cuts)
 end
 
 belongs("top", {[12] = "Hemden", [55] = "Pullis", [98] = "Korsagen", [103] = "Korsagen", [223] = "Tops", [228] = "Blusen"})
-belongs("coat", {[4] = "Hoodies", [50] = "Mäntel", [115] = "Dienst", [146] = "Blazer"})
-belongs("shoePair", {[6] = "Sneaker", [29] = "High Heels", [148] = "Overknees", [193] = "Halbschuhe", [257] = "Plateaus"})
+belongs("coat", {[4] = "Hoodies", [50] = "Mäntel", [115] = "Dienst", [146] = "Blazer", [236] = "Blazer"})
+belongs("shoePair", {[6] = "Sneaker", [29] = "High Heels", [148] = "Overknees", [193] = "Halbschuhe", [257] = "Plateaus",
+                      [258] = "Boots"})
 belongs("trouserCut", {[25] = "Jeans", [97] = "Anzughosen", [173] = "Shorts"})
 belongs("stockingLength", {[23] = "Strumpfhosen", [36] = "Overknees", [37] = "Overknees"})
 belongs("headwear", {[50] = "Hüte", [53] = "Kopfschmuck", [74] = "Helme"})

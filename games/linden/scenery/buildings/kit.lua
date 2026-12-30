@@ -14,6 +14,12 @@ function Kit:box(x, y, z, w, h, d, color, roll, pitch)
     g:box(b.x + s * x, b.y + y, b.z + s * z, w, h, d, color, 0, (pitch or 0) * s, (roll or 0) * s)
 end
 
+-- A dark line on a level floor that swallows this share of its light, see Geometry::joint.
+function Kit:joint(x, y, z, w, d, darkness)
+    local g, b, s = self.g, self.b, self.b.facing
+    g:joint(b.x + s * x, b.y + y, b.z + s * z, w, d, darkness)
+end
+
 function Kit:tube(x, y, z, tx, ty, tz, r, tip, sides, color)
     local g, b, s = self.g, self.b, self.b.facing
     g:tube(b.x + s * x, b.y + y, b.z + s * z, b.x + s * tx, b.y + ty, b.z + s * tz, r, tip, sides, color)
@@ -30,6 +36,13 @@ function Kit:hem(top, draw, heading)
     local first = self.g:vertexCount()
     draw()
     self.g:hem(first, self.b.y + top, heading or 0)
+end
+
+-- Washing hangs from this height and swings as a whole.
+function Kit:sheet(top, draw)
+    local first = self.g:vertexCount()
+    draw()
+    self.g:sheet(first, self.b.y + top, 0)
 end
 
 -- What the callback draws flies from the pole at this place.
@@ -82,7 +95,7 @@ end
 -- Flat facade details keep window rows cheap, including the two side walls.
 local function panel(self, x, y, z, w, h, color, side, window)
     local upper = color
-    if window and self.detail < 2 and color >= Materials.glass and color < 0x17000000 then
+    if window and Materials.isPane(color) then
         color, upper = Materials.window(color)
     end
     local dx = side and 0 or (z < 0 and -w or w) / 2
@@ -92,12 +105,13 @@ local function panel(self, x, y, z, w, h, color, side, window)
     self:tri(x - dx, lo, z - dz, x + dx, hi, z + dz, x - dx, hi, z - dz, upper)
 end
 
--- Only these empty buildings also use plain panels for windows. Coastal shop doors use Kit.glass.
+-- Only these empty buildings also use plain panels for windows, except in the skyline. Coastal shop doors use Kit.glass.
 local panes = {house = true, chalet = true, block = true, barn = true, depot = true, terminal = true, captain = true, terrace = true}
 function Kit:panel(x, y, z, w, h, color, side)
     local kind = self.b.kind
-    local window = panes[kind] or (kind == "frontage" and color ~= self.glass)
-    panel(self, x, y, z, w, h, color, side, window and h >= 0.9 and h <= 3.2)
+    local furnished = panes[kind] or (kind == "frontage" and color ~= self.glass)
+    local window = Materials.isFramed(color) or (furnished and self.detail < 3 and h >= 0.9 and h <= 3.2)
+    panel(self, x, y, z, w, h, color, side, window)
 end
 
 function Kit:windowColor(x, y, z, color)
@@ -105,18 +119,19 @@ function Kit:windowColor(x, y, z, color)
     return color
 end
 
+-- Glass of this size with a painted frame around it, which looks the same from every distance.
+function Kit:framed(x, y, z, w, h, color, side)
+    self:panel(x, y, z, w + 2 * Materials.casing, h + 2 * Materials.casing, Materials.framed(color), side)
+end
+
 function Kit:window(x, y, z, w, h, color)
     local s = z < 0 and -1 or 1
-    color = self:windowColor(x, y, z, color)
-    if self.detail > 0 then
-        panel(self, x, y, z + s * 0.06, w, h, color, false, true)
-        return
+    self:framed(x, y, z + s * 0.055, w, h, self:windowColor(x, y, z, color))
+    if self.detail == 0 then
+        self:box(x, y - h / 2 - 0.08, z + s * 0.08, w + 0.35, 0.14, 0.29, self.trim)
+    else
+        self:panel(x, y - h / 2 - 0.08, z + s * 0.07, w + 0.35, 0.14, self.trim)
     end
-    self:panel(x, y, z + s * 0.03, w + 0.22, h + 0.2, self.frame)
-    panel(self, x, y, z + s * 0.055, w, h, color, false, true)
-    self:panel(x, y, z + s * 0.07, 0.065, h, self.frame)
-    self:panel(x, y + h * 0.21, z + s * 0.07, w, 0.065, self.frame)
-    self:box(x, y - h / 2 - 0.08, z + s * 0.08, w + 0.35, 0.14, 0.29, self.trim)
 end
 
 function Kit:door(x, z, w, h, color)

@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Style = require("games.linden.client")
 local Scene = require("engine.client.scene")
 local Chassis = require("games.linden.vehicles.chassis")
+local Seating = require("games.linden.vehicles.seating")
 local Suspension = require("games.linden.vehicles.suspension")
 local bays = require("games.linden.vehicles.parking")
 local world = require("engine.world").new(Game.layout)
@@ -24,7 +25,8 @@ local function enter(id, kg)
         car.y, car.suspension = world:height(car.x, car.z), nil
     end
     car, mass, standalone = fleet.list[id], kg, false
-    player.x, player.z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
+    local entry = Seating.door(car, 1)
+    player.x, player.z = Chassis.point(car, entry.side*(car.spec.halfWidth+0.47), entry.z)
     assert(fleet:use(player, actors) and player.state.car == id)
 end
 

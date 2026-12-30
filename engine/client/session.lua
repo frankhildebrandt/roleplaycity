@@ -50,7 +50,7 @@ function Session:receive(channel, data, onVoice)
                 if self.packages then self.packages:disconnect() end
                 local previous = self.inbox
                 self.inbox = self.game.inbox.new()
-                self.inbox.number = previous.number
+                self.inbox.number, self.inbox.closet = previous.number, previous.closet
                 if previous.ink then self.inbox.ink[self.id] = previous.ink[self.id] end
                 if previous.streams then self.inbox.streams[self.id] = previous.streams[self.id] end
             end
@@ -112,8 +112,9 @@ function Session:poll(onVoice)
     if not self.closed and now > self.deadline then self:close("Server nicht erreichbar") end
 end
 
--- Repeat a changed input for two more ticks before going to 15 Hz. Only small steering corrections may wait.
-function Session:move(x, z, run, control)
+-- Repeat a changed input for two more ticks before going to 15 Hz. Only small steering corrections may wait. With a
+-- stamp somebody drives, and the server also needs to hear that the pedals are free.
+function Session:move(x, z, run, control, stamp)
     if not self.id then return end
     local now, data = clock.now(), Protocol.move(x, z, run, control)
     local changed = data ~= self.previousMove
@@ -121,7 +122,7 @@ function Session:move(x, z, run, control)
     if changed and self.previousMove and now < self.lastMove + 1 / 60 and
        self.run == run and self.control == control and (x ~= 0 or z ~= 0) and
        (self.x ~= 0 or self.z ~= 0) and (x - self.x)^2 + (z - self.z)^2 < 0.04 then return end
-    if not changed and self.retry == 0 and x == 0 and z == 0 and not run and not control then
+    if not changed and not stamp and self.retry == 0 and x == 0 and z == 0 and not run and not control then
         if self.ackDue then self:acknowledge() end
         self.nextMove = now + 1 / 15
         return
@@ -130,6 +131,7 @@ function Session:move(x, z, run, control)
     self.previousMove, self.lastMove = data, now
     self.retry = changed and 2 or math.max(0, self.retry - 1)
     self.nextMove = now + (self.retry > 0 and 1 / 60 or 1 / 15)
+    if stamp then data = data .. string.char(stamp) end
     if self.tick >= 0 then
         data = data .. Protocol.receipt(self.tick)
         self.ackDue = nil
