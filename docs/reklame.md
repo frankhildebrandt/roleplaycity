@@ -184,6 +184,23 @@ das Hausschild mit Mondsichel und Segel aus dem Westhafen.
 | Side B | 20 East Cut Avenue, Hinterhof | Schallplatte mit Tonarm | #292039 | #e79772 | Grotesk |
 | Blue Hour | 5 Crown Street, Hotelbar | Sonne über zwei Wellen | #162d4d | #efc678 | Antiqua |
 
+Acht [Modemarken](kleidung.md#einkaufen) hängen in vier Läden auf Klint. Stoopline und
+Offgrain haben dort je eine eigene Fassade. Die übrigen Zeichen stehen auf den
+Plakaten, gezeichnet in [marks.py](../examples/klint_ads/marks.py). Strobelles
+Zeichen besteht aus drei versetzten Formen um eine Mitte. Vereinfache es nicht zu
+parallelen Blitzen, das erinnert an Sigrunen.
+
+| Marke | Laden | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Seradine | Cutler & Pike | Collier mit Stein | #241a2e | #ecd2a8 | Didot |
+| Strobelle | Stoopline | Versetzte Lichtformen | #14131f | #ff3f8e | Futura |
+| Stoopline | Slate Row | Feuertreppe | #2b2f36 | #f15a29 | Impact |
+| Plainfare | Cutler & Pike am Flughafen | Knopf | #e9dcc3 | #2f5d7c | Gill Sans |
+| Ironhook Athletic | Offgrain | Laufbahn | #1c3f94 | #fff1d6 | Rockwell |
+| Kilnhand | Offgrain | Arbeitshandschuh | #3a2a24 | #ff7a2f | DIN Condensed |
+| Penny Loom | Stoopline | Gewebe im Kreis | #b3372f | #fbe6c2 | Super Clarendon |
+| Offgrain | Spindle Yard | Schräg geteiltes Quadrat | #e7e6e1 | #141414 | Helvetica Neue |
+
 Am Nordrand von Ravenmere Park liegen drei [begehbare Geschäfte](../games/linden/klint/stores.lua)
 in den Erdgeschossen von Gilt Terrace. Ihre Eingänge zeigen zum Park.
 Die Blende über jedem Eingang trägt links das Signet. Im Markt wiederholt
@@ -213,9 +230,9 @@ denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.
 | Conway Car Rental | Schlüssel | #9d672f | #ffedcb | Grotesk |
 | Klint Transit | Ockerstreifen | #193342 | #ffbb4e | Grotesk |
 
-Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
-In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
-und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
+Die [14 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
+In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
+Langford, Vega und den acht Modemarken ab. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
 
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)

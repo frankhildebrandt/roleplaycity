@@ -12,13 +12,25 @@ Bargeld. **Eingabe** bezahlt den ganzen Korb auf einmal.
 
 | Laden | Stil | Preislage |
 | --- | --- | --- |
-| Zweitfaden | Retro und Poolmode aus zweiter Hand | sehr günstig |
-| Fundstück | Street und Club | günstig |
-| Wind und Wetter | Sport, Arbeit und Strand | mittel |
-| airwear am Flughafen Klint | Alltag und Sommer | mittel |
-| Cutler & Pike auf Klint | Business | gehoben |
-| Saum & Seide | Abendmode und schlichte Schnitte | gehoben |
-| Atelier Havn | Avantgarde | teuer |
+| Zweitfaden | Klassiker und Poolmode aus zweiter Hand | sehr günstig |
+| Fundstück | Laut, mit Leder, Nieten und Bandshirts | günstig |
+| Wind und Wetter | Draußen, Werft und Strand | mittel |
+| Saum & Seide | Hemden, Anzughosen und Abendkleider | gehoben |
+| Atelier Havn | Korsagen, Roben und Brautmode | teuer |
+
+Auf Klint gibt es eigene Marken. Mehrere teilen sich einen Laden, jede hat ihre
+eigene Preislage.
+
+| Laden | Marken |
+| --- | --- |
+| Cutler & Pike, Gilt Terrace | Cutler & Pike (Business), Seradine (Abend) |
+| Cutler & Pike, Flughafen Ironhook Field | Mercer Marine (Sommer), Plainfare (Alltag) |
+| Stoopline, Slate Row | Stoopline (Street), Strobelle (Club), Penny Loom (Retro) |
+| Offgrain, Spindle Yard | Offgrain (Avantgarde), Ironhook Athletic (Sport), Kilnhand (Arbeit) |
+
+**G** zeigt in den Klinter Läden fertige **Sets**. Ein Set kostet rund ein Zehntel
+weniger als seine Teile. Was du davon schon besitzt, wird nicht berechnet. Danach
+liegen die Teile einzeln in deinem Schrank.
 
 Einige Stücke hängen nur zu ihrer Jahreszeit am Ständer. Gekaufte Teile bleiben
 auch danach in deinem Schrank.
@@ -67,6 +79,8 @@ Buchung. Eine doppelt gesendete Anfrage läuft deshalb ins Leere.
 | Aufgabe | Datei |
 | --- | --- |
 | Läden, Marken und Stil | [houses.lua](../games/linden/closet/catalog/houses.lua) |
+| Inselschnitte der Läden in Lindenholm | [island.lua](../games/linden/closet/catalog/island.lua) |
+| Sets | [sets.lua](../games/linden/closet/catalog/sets.lua) |
 | Saisonware | [seasonal.lua](../games/linden/closet/catalog/seasonal.lua) |
 | Preise | [prices.lua](../games/linden/closet/catalog/prices.lua) |
 | Hersteller | [makers.lua](../games/linden/closet/makers.lua) |
@@ -85,10 +99,36 @@ einer flachen Zeichnung. Sie übernimmt Gelenkgewichte, Falten und Körperformen
 des Stoffs darunter und gehört danach zum Kleidungsmodell. Es gibt weder
 vorgefertigte Kombinationen noch einen weiteren Zeichenaufruf.
 
+## Kosten im Bild
+
+`check3d crowd 128` zeichnet 128 Figuren in 2560 × 1600. Je drei Läufe vor und nach
+dem Umbau, abwechselnd auf demselben Rechner:
+
+| Messwert | Vorher | Nachher |
+| --- | ---: | ---: |
+| CPU-Zeit je Bild, Mittel | 9,5 ms | 9,3 ms |
+| Höchster Speicherbedarf | 3,05 GB | 3,07 GB |
+
+Beide Unterschiede liegen in der Streuung. Die Wartezeit auf die GPU lag vorher bei
+155 bis 195 ms und nachher bei 104 bis 163 ms. Sie ist nicht belastbar, weil andere
+Programme mitgezeichnet haben. Tragen alle 128 Figuren ein eigenes Stück mit
+Applikationen, kostet das im Mittel weitere 1,9 ms CPU-Zeit gegenüber denselben
+Schnitten ohne Ausführung. Der Speicherbedarf stieg dabei in einem Lauf von 3,17 auf
+3,52 GB, im zweiten blieb er bei 3,18 GB.
+
+```sh
+./build/roleplaycity check3d crowd 128
+./build/roleplaycity check3d crowd 128 tailored
+./build/roleplaycity check3d crowd 128 tailored plain
+```
+
+## Prüfen
+
 ```sh
 ./build/roleplaycity test zones
 ./build/roleplaycity test closet_shops
 ./build/roleplaycity check3d appliques 1
 ./build/roleplaycity check3d tailor_zones 1 appliques back
 ./build/roleplaycity check3d combinations screens
+./build/roleplaycity check3d sets
 ```
