@@ -292,7 +292,7 @@ local function tour()
                 editor:focus(section)
                 local l = layout()
                 assert(l.slot and l.gear[slot.index].selected and #l.sections == (#slot > 1 and #slot or 0))
-                assert(#l.rows == Slots.rows(editor.draft, section))
+                assert(#l.rows == #Slots.rows(editor.draft, section))
                 for row = 1, #l.rows do
                     editor:browse(row)
                     for _, kind in ipairs(editor.picker and editor.picker.arrangements or {}) do

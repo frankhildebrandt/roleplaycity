@@ -7,6 +7,7 @@ local Costumes = require("games.linden.character.costumes")
 local Materials = require("games.linden.character.materials")
 local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
+local Sheer = require("games.linden.character.sheer")
 local Stockings = require("games.linden.character.stockings")
 local Dressing = {}
 
@@ -161,11 +162,12 @@ function Dressing.toggleable(key)
     return key ~= "dye" and key ~= "pants"
 end
 
--- Only the last detail on these pages depends on a particular cut.
+-- Some details depend on a particular cut. A lining only matters where it can be seen.
 function Dressing.available(look, key)
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end
+    if Materials.lined[key] then return Sheer.lined(Pieces.view(look), key) end
     return true
 end
 

@@ -16,11 +16,18 @@ local function custom(slot)
     return {slot .. "Color", "Farbe", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
 end
 
--- Offer the cloth and its sheerness together. A row that depends on the cut has to stay the last one.
-local function sewn(slot, rows, last)
-    local at = last and #rows or #rows + 1
-    table.insert(rows, at, {slot .. "Cloth", "Stoff", "stepper", Materials.names})
-    table.insert(rows, at + 1, {slot .. "Sheer", "Blickdichte", "slider", Materials.stages})
+-- Offer the cloth, its sheerness and the shape of its lining together.
+local function sewn(slot, rows)
+    rows[#rows + 1] = {slot .. "Cloth", "Stoff", "stepper", Materials.names}
+    rows[#rows + 1] = {slot .. "Sheer", "Blickdichte", "slider", Materials.stages}
+    local chest, hip = slot .. "ChestCover", slot .. "HipCover"
+    local both = Materials.lined[chest] and Materials.lined[hip]
+    if Materials.lined[chest] then
+        rows[#rows + 1] = {chest, both and "Futter oben" or "Futter", "stepper", Materials.covers.ChestCover}
+    end
+    if Materials.lined[hip] then
+        rows[#rows + 1] = {hip, both and "Futter unten" or "Futter", "stepper", Materials.covers.HipCover}
+    end
     return rows
 end
 
@@ -59,7 +66,7 @@ local function garment(key, title, view)
         rows[5] = item("stockingsWeave", "Gewebe")
     end
     if key == "coat" or key == "jacket" then rows[4] = {key .. "Cloth", "Stoff", "stepper", Materials.names} end
-    if sewable[key] then return sewn(key, rows, key == "dress" or key == "bottom") end
+    if sewable[key] then return sewn(key, rows) end
     return rows
 end
 
@@ -156,7 +163,4 @@ return {
         title = "Armschmuck", view = "wristL", pieces = true,
         item("wristL", "Links", "wristL"), item("wristR", "Rechts", "wristR"),
     },
-    -- The lining is no garment of its own. It only shows below open cloths.
-    {title = "Futter", view = "torso", fitting = true, {"chestCover", "Form", "stepper", Materials.covers.chestCover}},
-    {title = "Futter", view = "legs", fitting = true, {"hipCover", "Form", "stepper", Materials.covers.hipCover}},
 }

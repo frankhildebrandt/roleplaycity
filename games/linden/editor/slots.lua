@@ -11,7 +11,7 @@ local Slots = {
     {name = "Jacke", icon = "jacket", 9, 19},
     {name = "Oberteil", icon = "top", 8, 1},
     {name = "Unterhemd", icon = "vest", 21},
-    {name = "Wäsche oben", icon = "foundation", 12, 17, 35},
+    {name = "Wäsche oben", icon = "foundation", 12, 17},
     {name = "Hände", icon = "gloves", 5, 26},
     {name = "Armschmuck", icon = "wrist", 34},
     {name = "Ringe", icon = "rings", 6, 7},
@@ -21,7 +21,7 @@ local Slots = {
     {name = "Gürtel", icon = "belt", 25},
     {name = "Unterteil", icon = "trousers", 10, 22, 2},
     {name = "Überziehshorts", icon = "shorts", 20},
-    {name = "Wäsche unten", icon = "briefs", 13, 28, 18, 36},
+    {name = "Wäsche unten", icon = "briefs", 13, 28, 18},
     {name = "Strümpfe", icon = "hosiery", 14},
     {name = "Socken", icon = "socks", 29},
     {name = "Schuhe", icon = "shoes", 4},
@@ -35,7 +35,7 @@ for i, slot in ipairs(Slots) do
         for row, entry in ipairs(Style[section]) do
             entries[entry[1]] = {
                 section = section, row = row, view = entry.view or Style[section].view,
-                garment = row == 1 and not Style[section].fitting or Style[section].pieces,
+                garment = row == 1 or Style[section].pieces,
             }
         end
     end
@@ -58,15 +58,27 @@ end
 -- Colours and patterns belong to a cut. Rings and other single pieces stand on their own.
 function Slots.rows(look, section)
     local rows = Style[section]
-    if not rows.pieces and not rows.fitting and Slots.empty(look, rows[1][1]) then return 1 end
-    return Dressing.available(look, rows[#rows][1]) and #rows or #rows - 1
+    local shown = {title = rows.title, view = rows.view, pieces = rows.pieces, rows[1]}
+    if not rows.pieces and Slots.empty(look, rows[1][1]) then return shown end
+    for i = 2, #rows do
+        if Dressing.available(look, rows[i][1]) then shown[#shown + 1] = rows[i] end
+    end
+    return shown
+end
+
+-- Return the position of a field among the rows that are shown now.
+function Slots.position(look, field)
+    for i, row in ipairs(Slots.rows(look, entries[field].section)) do
+        if row[1] == field then return i end
+    end
+    return 1
 end
 
 function Slots.worn(look, slot)
     local worn = {}
     for _, section in ipairs(slot) do
         local rows = Style[section]
-        for row = 1, rows.pieces and #rows or rows.fitting and 0 or 1 do
+        for row = 1, rows.pieces and #rows or 1 do
             local field, labels = rows[row][1], rows[row][4]
             if not Slots.empty(look, field) then
                 local title = labels[Dressing.value(look, field)]

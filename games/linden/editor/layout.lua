@@ -81,10 +81,10 @@ function Layout.new(page, section, picker, draft, mode)
     end
     if mode == "sheet" or mode == "shop" then layout.tabs = {} end
     if mode == "shop" then layout.roles = rect(x, tabsY, size, tabHeight) end
-    local entries = Catalog.rows(page, section)
+    local entries = page == 5 and draft and Slots.rows(draft, section or 1) or Catalog.rows(page, section)
     local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
     local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
-    local count = page == 5 and draft and Slots.rows(draft, section or 1) or #entries
+    local count = #entries
     local floor = layout.note and layout.note - (compact and 9 or 14) or footer
     local space = math.min(page == 5 and 104 or 145, (floor - start - 5) / count)
     local rowH = math.min(tabHeight, space * 0.48)

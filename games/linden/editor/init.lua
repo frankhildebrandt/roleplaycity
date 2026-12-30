@@ -104,18 +104,25 @@ function Editor:focus(section)
     self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
 end
 
+-- Return the rows of the open section. Those of a garment depend on what is worn.
+function Editor:rows()
+    if self.page == 5 then return Slots.rows(self.draft, self.section) end
+    return Catalog.rows(self.page, self.section)
+end
+
 -- Keep a manually chosen angle while comparing items on the same body part.
 function Editor:choose(row)
     self.row = row
     if self.page < 4 then return end
-    local rows = Catalog.rows(self.page, self.section)
+    local rows = self:rows()
+    if not rows[row] then self.row, row = 1, 1 end
     local view = rows[row].view or rows.view
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
 end
 
 -- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
 function Editor:listed()
-    return Catalog.rows(self.page, self.section)[self.row].catalogue and self.row or 1
+    return self:rows()[self.row].catalogue and self.row or 1
 end
 
 function Editor:gallery()
@@ -141,7 +148,7 @@ function Editor:kind(section)
 end
 
 function Editor:browse(row, trial)
-    local rows = Catalog.rows(self.page, self.section)
+    local rows = self:rows()
     if rows[row][3] == "slider" then return end
     if self.sheet and (self.sheet.duty or #self.sheet:owned(rows[row][1]) < 2) and not trial then return end
     local before = trial and trial.before or self.preview:framing()

@@ -72,7 +72,7 @@ local views = {
         figure(p, function(look)
             look.topCloth, look.bottomCloth, look.bra, look.briefs, look.lower = 16, 16, 1, 1, 5
             look.topColor, look.bottomColor = 9, 21
-            look.chestCover, look.hipCover = (i - 1) % 5 + 1, math.min(4, (i - 1) % 5 + 1)
+            look.topChestCover, look.bottomHipCover = (i - 1) % 5 + 1, math.min(4, (i - 1) % 5 + 1)
         end)
         return 3.6, body == 1 and 1.08 or 0.98
     end},
@@ -129,28 +129,37 @@ print(("PASS cloth | %d cloths, %.1f ms per new thin outfit, %.1f ms per opaque 
 -- Show both new rows in the real wardrobe, in a large and in a small window.
 local Editor = require("games.linden.editor")
 local Ownership = require("games.linden.character.ownership")
+local Slots = require("games.linden.editor.slots")
 look = Look.neutral()
 look.body, look.outfit, look.trousers, look.top, look.topColor = body, 8, 8, top, 17
 look.bra, look.braColor, look.bottom, look.bottomCloth, look.bottomColor = 5, 23, bottom, 21, 23
 local code = Look.encode(look)
 for _, size in ipairs({{1640, 1050}, {960, 600}}) do
+    look = Look.decode(code)
     Studio.resize(unpack(size))
     local editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
     editor.profile, editor.remember = {name = "Mika Albers", age = 31, code = code, owned = Ownership.initial(code)}, {}
     editor:open({x = 0, z = 0, state = {look = code}}, true)
-    for _, section in ipairs({8, 10, 35, 36}) do
+    -- Shirt and trousers with their usual rows, then a net dress on bare skin with every row there is.
+    for _, section in ipairs({8, 10, 11}) do
+        if section == 11 then
+            look.dress, look.dressCloth, look.dressColor, look.bra, look.lower, look.dressChestCover = 5, 16, 9, 17, 5, 3
+            look.top, look.bottom = 1, 1
+            local worn = Look.encode(look)
+            editor.profile.owned, editor.draft = Ownership.initial(worn), Look.decode(worn)
+        end
         editor:focus(section)
         editor:render(renderer, 0)
         assert(window.screenshot(("build/stoffe-menue-%d-%d.png"):format(section, size[1])))
         window.finish()
-        if section >= 35 then
-            editor:browse(1)
+        if section == 11 then
+            editor:browse(Slots.position(editor.draft, "dressChestCover"))
             for _ = 1, 12 do
                 editor:render(renderer, 0.1)
                 window.finish()
             end
             editor:render(renderer, 0)
-            assert(window.screenshot(("build/stoffe-futter-%d-%d.png"):format(section, size[1])))
+            assert(window.screenshot(("build/stoffe-futter-%d.png"):format(size[1])))
             window.finish()
             editor.picker = nil
         end

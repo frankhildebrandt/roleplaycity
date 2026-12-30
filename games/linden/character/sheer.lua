@@ -70,10 +70,12 @@ end
 
 local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
 
+local function occupied(half) return half.visible or half.extra ~= nil end
+
 -- Sew an opaque lining into one half, unless something is worn there. The wearer chooses its shape.
-local function line(look, half, slot, key, dye)
-    if half.visible or half.extra then return end
-    local shape = Materials.linings[key][look[key] or 1]
+local function line(look, half, slot, shapes, choice, dye)
+    if occupied(half) then return end
+    local shape = shapes[choice or 1]
     if not shape.cut then
         half.dye, half.visible = dye, true
         return
@@ -87,6 +89,14 @@ local function bare(look, cut)
     return {cut = cut, dye = tones[look.skin], visible = false}
 end
 
+-- Tell whether a garment shows the lining of one half, so that choosing its shape makes a difference.
+function Sheer.lined(look, key)
+    local slot, chest = Materials.lined[key].slot, Materials.lined[key].half == "ChestCover"
+    if chest and look.body == 1 or Materials.stage(look, slot) == 1 then return false end
+    if foundation[slot] then return true end
+    return Materials.open(look, slot) and not occupied(chest and half(look, "bra", "swimTop", 2) or lower(look))
+end
+
 -- All thin garments of one figure share their maps. A map depends on the body and on what lies below.
 function Sheer.fit(slot, worn, look, targets, animated, open)
     local texture = worn[slot].texture
@@ -96,8 +106,9 @@ function Sheer.fit(slot, worn, look, targets, animated, open)
     if open or first then
         -- A white lining leaves the dye of a thin closed cloth as it is.
         local dye = open and worn[slot].color or 0xffffff
-        if look.body == 2 then line(look, upper, "swimTop", "chestCover", dye) end
-        line(look, under, "swimBottom", "hipCover", dye)
+        local shapes = Materials.linings
+        if look.body == 2 then line(look, upper, "swimTop", shapes.ChestCover, look[slot .. "ChestCover"], dye) end
+        line(look, under, "swimBottom", shapes.HipCover, look[slot .. "HipCover"], dye)
     end
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
         signature(upper), signature(under)}, ":")
