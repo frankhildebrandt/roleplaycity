@@ -42,6 +42,7 @@ uniform sampler2D fabricSheet;
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
 #include "window_light.glsl"
+#include "sheer.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -198,6 +199,7 @@ void main() {
     feelSkin(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
+    if (sheer()) showBelow(base, n, v);
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;

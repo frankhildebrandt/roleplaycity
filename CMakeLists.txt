@@ -108,6 +108,7 @@ add_executable(roleplaycity
     native/graphics/ink_pick.cpp
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
+    native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
 )
 include(cmake/renderer.cmake)

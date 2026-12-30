@@ -149,6 +149,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
         local style = cut == 229 and 46 or 33 + cut - 223
         cloth.variant = Fabrics.style(look.topPrint, style) + (cut == 229 and (look.body - 1)*32768 or 0)
     end
+    parts.top = cloth
     if cut == 224 then
         add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1
     end

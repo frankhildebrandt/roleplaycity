@@ -145,6 +145,11 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         fitField(positions, normals, drape);
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
+    if (fit.silhouette) {
+        outer = {positions, {}, indices};
+        for (size_t i = 0; i < secondary.size(); i += 2)
+            outer.relief.push_back(secondary[i] >= 0.5f && secondary[i] < 4.5f ? 1.0f : 0.6f);
+    }
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);

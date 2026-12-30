@@ -17,6 +17,7 @@ struct ShirtFit {
     float allowance{};
     bool armwear{};
     bool covered{};
+    bool silhouette{};
 };
 
 namespace shirt {

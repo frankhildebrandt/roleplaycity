@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Stockings = require("games.linden.character.stockings")
+local Sheer = require("games.linden.character.sheer")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -141,6 +142,10 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
             if not mannequin then wear("bra", fit, family) end
+            if parts.top and under then
+                Sheer.fit(look, parts.top, Fabrics.palette[look.braColor or 1], targets, animated,
+                          library(body), library(body, family))
+            end
             if top then
                 exposed("torso" .. look.bra, fit, mask, family)
                 exposed("arms", shape, mask)
