@@ -5,8 +5,9 @@ local bins = Buckets.new(48)
 local abs = math.abs
 
 -- Every box is shared by the tiles it intersects, including the two halves of a street.
-local function box(x,z,w,d,y,h,yaw,step)
+local function box(x,z,w,d,y,h,yaw,step,cushionJoules)
     local b = {x=x,z=z,w=w,d=d,y=y,h=h,volume=true,step=step or (y == 7.85 and 0.8 or nil)}
+    b.cushionJoules = cushionJoules
     if yaw then
         b.cos,b.sin = math.cos(yaw),math.sin(yaw)
         w,d = abs(b.cos)*w+abs(b.sin)*d,abs(b.cos)*d+abs(b.sin)*w

@@ -32,6 +32,7 @@ end
 
 local function store(p)
     local x,z = (p.a.x+p.b.x)/2+24,(p.a.z+p.b.z)/2+24
+    Width.terminal(p)
     bins:add(p,x,z,x,z)
     spans[#spans+1] = p
 end
@@ -119,7 +120,7 @@ end
 
 -- The street ends six metres from the centreline. Meet the first ramp face at twelve.
 function Feeds.apron(distance)
-    return 0.03+(0.055-0.03)*(distance-6)/6
+    return 0.03+(0.049-0.03)*(distance-6)/6
 end
 
 local function approach(k,entry)

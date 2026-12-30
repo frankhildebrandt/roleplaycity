@@ -1,3 +1,4 @@
+local Cushion = require("games.linden.klint.expressway.cushion")
 local M = require("games.linden.scenery.materials")
 local Width = require("games.linden.klint.expressway.width")
 local Mesh = require("games.linden.klint.expressway.mesh")
@@ -19,13 +20,13 @@ end
 -- Use the radial offsets at each station to keep both sides of the sloping deck continuous.
 return function(k,p)
     local a,b = p.a,p.b
-    local function face(o,y,u,h,color)
+    local function face(o,y,u,h,color,by,bh)
         local ax,az = point(a,o)
         local bx,bz = point(b,o)
         local cx,cz = point(b,u)
         local dx,dz = point(a,u)
-        k:tri(ax,a.y+y,az,bx,b.y+y,bz,cx,b.y+h,cz,color)
-        k:tri(ax,a.y+y,az,cx,b.y+h,cz,dx,a.y+h,dz,color)
+        k:tri(ax,a.y+y,az,bx,b.y+(by or y),bz,cx,b.y+(bh or h),cz,color)
+        k:tri(ax,a.y+y,az,cx,b.y+(bh or h),cz,dx,a.y+h,dz,color)
     end
     local x,y,z = (a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2
     local yaw = math.deg(math.atan2(a.z-b.z,b.x-a.x))
@@ -56,23 +57,23 @@ return function(k,p)
     -- Break the steep, twisted panels along their painted lines to keep the paint above asphalt.
     if a.extra and a.extra>0 and a.y~=b.y then
         local d = Width.stripe
-        face(-w,0.055,-d,0.055,road)
-        face(-d,0.055,0,0.055,road)
-        face(0,0.055,d,0.055,road)
-        face(d,0.055,w,0.055,road)
+        face(-w,0.049,-d,0.049,road)
+        face(-d,0.049,0,0.049,road)
+        face(0,0.049,d,0.049,road)
+        face(d,0.049,w,0.049,road)
     elseif p.arrow then
-        face(-w,0.055,0,0.055,road)
-        face(0,0.055,w,0.055,road)
+        face(-w,0.049,0,0.049,road)
+        face(0,0.049,w,0.049,road)
     else
-        face(-w,0.055,w,0.055,road)
+        face(-w,0.049,w,0.049,road)
     end
-    face(-w,-1.06,-w,0.055,iron)
-    face(w,0.055,w,-1.06,iron)
-    face(w,-1.06,-w,-1.06,base)
-    if k.detail < 2 then
-        face(-w-0.01,-0.35,-w-0.01,-0.01,stone)
-        face(w+0.01,-0.01,w+0.01,-0.35,stone)
-    end
+    local l,r = -Width.web(a),-Width.web(b)
+    face(-w,l,-w,-0.55,iron,r,-0.55)
+    face(w,-0.55,w,l,iron,-0.55,r)
+    face(w,l,-w,l,base,r,r)
+    face(-w,-0.55,-w,0.049,stone)
+    face(w,0.049,w,-0.55,stone)
+    if p.cushion then Cushion.draw(k,p.cushion) end
     rail(-1)
     if p.clear then rail(1) end
     if p.arrow and k.detail<3 then arrow(k,a,b) end

@@ -1,3 +1,4 @@
+local Cushion = require("games.linden.klint.expressway.cushion")
 local Lane = require("games.linden.klint.expressway.auxiliary")
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
@@ -72,6 +73,12 @@ local function build(t,sx,sz)
                 pier=t.sign==1 and (i==12 or i==24) or t.sign==-1 and (i==10 or i==15 or i==21),
                 reflect=i%2==0,arrow=i==t.count/2,
             }
+            if t.sign<0 then
+                Width.terminal(span)
+            elseif i==4 then
+                -- Set the nose back from the swept path of the bus on the tight loop.
+                span.cushion = Cushion.new(sx*(t.centre+Lane.nose),y,-Lane.edge+0.29,-sx,0)
+            end
             spans[#spans+1] = span
             bins:add(span,cx+u+24,cz+v+24,cx+u+24,cz+v+24)
         end

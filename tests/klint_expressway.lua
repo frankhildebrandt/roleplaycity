@@ -30,6 +30,7 @@ for _,module in ipairs({"clover","feeds"}) do
     end
 end
 assert(#require("games.linden.klint.expressway.clover").paths==4)
+require("tests.klint_cushions")(world)
 require("tests.klint_ramps")(world)
 assert(not Route.deck(24,12072))
 local walker = {x=18.6,z=12150,state={floor=Route.lower}}

@@ -204,7 +204,7 @@ local function check(detail)
             for _,offset in ipairs({-3.75,0,3.75}) do
                 paved(x+(b.z-a.z)*offset/2,z-(b.x-a.x)*offset/2)
             end
-            assert(math.abs(Walk.lift(x,z)-(0.055-0.025*i/6))<1e-6,("Ramp at %g, %g"):format(x,z))
+            assert(math.abs(Walk.lift(x,z)-(0.049-0.019*i/6))<1e-6,("Ramp at %g, %g"):format(x,z))
         end
     end
     print(("Klint · LOD %d · %d asphalt faces, %d road samples"):format(detail,faces,samples))
