@@ -1,4 +1,4 @@
-"""Package the verified-update launcher next to its native window on macOS and Windows."""
+"""Package the verified-update launcher next to its native window."""
 
 import argparse
 import os
@@ -14,6 +14,8 @@ from release_sources import target
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTWORK = ("assets/roleplaycity.png", "assets/launcher/lindenkai.jpg")
+PLATFORMS = {"darwin-arm64": ("darwin", "arm64"), "windows-amd64": ("windows", "amd64"), "linux-amd64": ("linux", "amd64")}
+PROGRAMS = ("RoleplayCity", "roleplaycity-ui")
 NOTICES = ("LICENSE", "NOTICE.md", "go.txt", "source.txt")
 
 
@@ -25,16 +27,17 @@ def public_key() -> str:
     return key[:-1]
 
 
-def build_controller(executable: Path, work: Path, windows: bool) -> None:
+def build_controller(executable: Path, work: Path, system: str) -> None:
     flags = ["-s", "-w", "-X", "main.publicKey=" + public_key()]
     source = ROOT
-    if windows:
+    goos, goarch = PLATFORMS[system]
+    if goos == "windows":
         source = work / "module"
         prepare_module(ROOT, source)
         flags.append("-H=windowsgui")
     env = dict(
         os.environ, GOENV="off", GOFLAGS="", GOWORK="off", GOPROXY="off", GOTOOLCHAIN="local",
-        CGO_ENABLED="0", GOOS="windows" if windows else "darwin", GOARCH="amd64" if windows else "arm64",
+        CGO_ENABLED="0", GOOS=goos, GOARCH=goarch,
     )
     subprocess.run(
         ["go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false", "-ldflags", " ".join(flags),
@@ -62,19 +65,20 @@ def resources(stage: Path, destination: Path) -> None:
         (destination / path).write_bytes(regular(ROOT / path))
 
 
-def assemble(stage: Path, work: Path, windows: bool) -> Path:
-    suffix = ".exe" if windows else ""
-    package = work / ("RoleplayCity" if windows else "RoleplayCity.app")
-    binaries = package if windows else package / "Contents/MacOS"
-    files = package if windows else package / "Contents/Resources"
+def assemble(stage: Path, work: Path, system: str) -> Path:
+    suffix = ".exe" if system == "windows-amd64" else ""
+    mac = system == "darwin-arm64"
+    package = work / ("RoleplayCity.app" if mac else "RoleplayCity")
+    binaries = package / "Contents/MacOS" if mac else package
+    files = package / "Contents/Resources" if mac else package
     binaries.mkdir(parents=True)
     resources(stage, files)
     helper = binaries / ("roleplaycity-ui" + suffix)
     helper.write_bytes(regular(stage / "ui" / helper.name))
     helper.chmod(0o755)
     executable = binaries / ("RoleplayCity" + suffix)
-    build_controller(executable, work, windows)
-    if not windows:
+    build_controller(executable, work, system)
+    if mac:
         seal(ROOT, package)
     return package
 
@@ -85,7 +89,7 @@ def archive(package: Path, destination: Path) -> None:
     with Archive(temporary) as output:
         for path in sorted(package.rglob("*")):
             if path.is_file():
-                executable = path.parent.name == "MacOS" or path.suffix == ".exe"
+                executable = path.stem in PROGRAMS and path.suffix in ("", ".exe")
                 output.add(path.relative_to(package.parent).as_posix(), regular(path), executable)
     os.replace(temporary, destination)
 
@@ -95,13 +99,10 @@ def main() -> None:
     parser.add_argument("stage", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    host = target()
-    if host not in ("darwin-arm64", "windows-amd64"):
-        parser.error("Build the launcher on macOS or Windows")
     result = args.output.resolve()
     result.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=result.parent) as work:
-        package = assemble(args.stage.resolve(), Path(work), host == "windows-amd64")
+        package = assemble(args.stage.resolve(), Path(work), target())
         archive(package, result)
 
 

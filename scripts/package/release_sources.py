@@ -87,6 +87,13 @@ def native_fingerprint(stage: Path, system: str, revision: str) -> bytes:
     trees = git("rev-parse", *(f"{revision}:{name}" for name in NATIVE)).decode("ascii").splitlines()
     if system == "windows-amd64":
         versions = vcpkg_versions(stage.parent / "vcpkg_installed/vcpkg/status")
+    elif system == "linux-amd64":
+        # cmake/dependencies.cmake pins SDL3, so its version is part of the Git trees.
+        packages = ("libluajit-5.1-dev", "libopus-dev")
+        command = ["dpkg-query", "--show", "--showformat=${Package} ${Version}\\n", *packages]
+        versions = subprocess.check_output(command, text=True).splitlines()
+        if {line.split()[0] for line in versions} != set(packages):
+            raise ValueError("Missing native library versions in dpkg")
     else:
         env = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_ANALYTICS="1")
         command = ["brew", "list", "--versions", *LIBRARIES]

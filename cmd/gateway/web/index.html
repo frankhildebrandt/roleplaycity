@@ -10,7 +10,7 @@
 {{range $id, $file := .Downloads}}
 <div>
 <a class="download" href="/downloads/RoleplayCity-{{$id}}.zip">
-<span>{{if eq $id "darwin-arm64"}}macOS{{else}}Windows{{end}}<small>{{if eq $id "darwin-arm64"}}Apple Silicon{{else}}x64{{end}} · {{mb $file.Size}}</small></span>
+<span>{{if eq $id "darwin-arm64"}}macOS{{else if eq $id "linux-amd64"}}Linux{{else}}Windows{{end}}<small>{{if eq $id "darwin-arm64"}}Apple Silicon{{else}}x64{{end}} · {{mb $file.Size}}</small></span>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" height="21" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
 <a class="check" href="/downloads/RoleplayCity-{{$id}}.zip.sha256">SHA-256 prüfen</a>
 </div>{{end}}</div>
@@ -20,7 +20,7 @@
 <section class="how">
 <p class="kicker">Deine Ankunft</p>
 <div class="steps">
-<article><b>01</b><h2>Launcher öffnen</h2><p>Entpacke das ZIP vollständig. Öffne <strong>RoleplayCity</strong>. Die Testversion ist noch ohne Apple-Notarisierung oder Windows-Herausgebersignatur. Dein System kann den Start blockieren.</p></article>
+<article><b>01</b><h2>Launcher öffnen</h2><p>Entpacke das ZIP vollständig. Öffne <strong>RoleplayCity</strong>. Die Testversion ist noch ohne Apple-Notarisierung oder Windows-Herausgebersignatur. Dein System kann den Start blockieren. Unter Linux brauchst du einen Vulkan-Treiber, GTK 3 und glibc ab 2.39.</p></article>
 <article><b>02</b><h2>Mit Discord anmelden</h2><p>Dein Browser öffnet Discord. Melde dich mit dem Konto an, das Mitglied unserer Community ist. Der Launcher prüft anschließend die Spieldateien und lädt Änderungen.</p></article>
 <article><b>03</b><h2>Am Lindenkai ankommen</h2><p>Klicke auf <strong>Spielen</strong>. Das Launcher-Fenster schließt sich beim Start und öffnet sich nach dem Spiel wieder. Gestalte beim ersten Besuch deine Figur. Später geht das bei Küstenschnitt. Mit <kbd>I</kbd> öffnest du die Garderobe. Halte <kbd>V</kbd> zum Sprechen.</p></article>
 </div>

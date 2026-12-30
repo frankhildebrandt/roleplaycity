@@ -20,14 +20,14 @@ const (
 	entryLimit    = 512 << 20
 )
 
-var packageFile = regexp.MustCompile(`^(world/(engine|games|assets|shaders)/|client/(darwin-arm64|windows-amd64)/|server/licenses/)[a-zA-Z0-9_][a-zA-Z0-9_./-]*$`)
+var packageFile = regexp.MustCompile(`^(world/(engine|games|assets|shaders)/|client/(darwin-arm64|windows-amd64|linux-amd64)/|server/licenses/)[a-zA-Z0-9_][a-zA-Z0-9_./-]*$`)
 
 func allowedFile(name string) bool {
 	if len(name) > 240 || !fs.ValidPath(name) || strings.Contains(name, "/.") {
 		return false
 	}
 	switch name {
-	case "roleplaycity-gate", "server/roleplaycity-server", "world/LICENSE", "world/NOTICE.md", "downloads/darwin-arm64.zip", "downloads/windows-amd64.zip":
+	case "roleplaycity-gate", "server/roleplaycity-server", "world/LICENSE", "world/NOTICE.md", "downloads/darwin-arm64.zip", "downloads/windows-amd64.zip", "downloads/linux-amd64.zip":
 		return true
 	default:
 		return packageFile.MatchString(name)

@@ -37,7 +37,7 @@ func example(platform string) Manifest {
 
 func TestSignatureAndPlatform(t *testing.T) {
 	pub, key := keys(t)
-	for _, platform := range []string{"darwin-arm64", "windows-amd64"} {
+	for _, platform := range []string{"darwin-arm64", "windows-amd64", "linux-amd64"} {
 		m := example(platform)
 		m.Files = append(m.Files, file("LICENSE", "gpl"), file("NOTICE.md", "credits"), file("licenses/sample.txt", "notice"))
 		if platform == "darwin-arm64" {
@@ -58,7 +58,11 @@ func TestSignatureAndPlatform(t *testing.T) {
 		if _, err = Verify(body, other, platform); !errors.Is(err, ErrIntegrity) {
 			t.Fatal("wrong key accepted")
 		}
-		if _, err = Verify(body, pub, "linux-amd64"); !errors.Is(err, ErrIntegrity) {
+		wrong := "darwin-arm64"
+		if platform == wrong {
+			wrong = "linux-amd64"
+		}
+		if _, err = Verify(body, pub, wrong); !errors.Is(err, ErrIntegrity) {
 			t.Fatal("wrong platform accepted")
 		}
 		var env envelope

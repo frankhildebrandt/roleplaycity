@@ -135,7 +135,7 @@ func (r release) files(ctx context.Context, cache *os.Root) (map[string]string, 
 		if err != nil || !info.Mode().IsRegular() {
 			return ErrCache
 		}
-		if info.Size() != file.Size || (file.executable() && info.Mode()&0111 == 0 && r.manifest.Platform == "darwin-arm64") {
+		if info.Size() != file.Size || (file.executable() && info.Mode()&0111 == 0 && r.manifest.Platform != "windows-amd64") {
 			complete = false
 			return nil
 		}

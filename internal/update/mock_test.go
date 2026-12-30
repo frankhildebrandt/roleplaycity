@@ -30,8 +30,11 @@ func host(t *testing.T) *repository {
 	srv.StartTLS()
 	t.Cleanup(srv.Close)
 	platform := "darwin-arm64"
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		platform = "windows-amd64"
+	case "linux":
+		platform = "linux-amd64"
 	}
 	h.opt = Options{BaseURL: srv.URL, Token: "local-fixture", Platform: platform, CacheDir: t.TempDir(), PublicKey: pub, Client: srv.Client()}
 	return h

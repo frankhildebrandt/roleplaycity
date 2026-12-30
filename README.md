@@ -8,11 +8,11 @@ Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwi
 
 ![Frank und Mira vor dem Café Linde im nativen 3D-Client](docs/lindenkai.png)
 
-Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
+Ein Prototyp für macOS, Windows und Linux mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
 
 ## Gemeinsam auf Lindenholm spielen
 
-1. Lade den [Launcher für macOS auf Apple Silicon oder Windows x64](https://roleplaycity.hildebrandt.io/) herunter. Entpacke die ganze ZIP-Datei und öffne **RoleplayCity**.
+1. Lade den [Launcher für macOS auf Apple Silicon, Windows x64 oder Linux x64](https://roleplaycity.hildebrandt.io/) herunter. Entpacke die ganze ZIP-Datei und öffne **RoleplayCity**. Unter Linux brauchst du einen Vulkan-Treiber, GTK 3 und glibc ab 2.39, etwa Ubuntu 24.04 oder ein aktuelles Arch.
 2. Klicke **Mit Discord anmelden** und bestätige im Browser den Zugriff mit deinem Konto auf dem Discord-Server RoleplayCity. Der Launcher prüft den Spielstand und lädt fehlende oder geänderte Dateien.
 3. Klicke auf **Spielen**. Das Launcher-Fenster schließt sich beim Spielstart und öffnet sich wieder, sobald du das Spiel beendest. Die verschlüsselte Verbindung für Spiel und Sprache bleibt im Hintergrund aktiv. Mit **H** findest du im Spiel das Handbuch. Beim ersten Besuch gibst du deiner Figur einen Rollenspielnamen und ein Alter. Später kehrst du zu deiner gespeicherten Figur zurück.
 
@@ -145,7 +145,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 
 ## Aus dem Quellcode starten
 
-Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Der Spielclient nutzt [Metal auf macOS und Vulkan auf Windows](docs/grafik.md). Auf Windows braucht ihr zum Spielen einen Vulkan-fähigen Grafiktreiber. Das Startfenster verwendet GDI+ unter Windows und AppKit auf macOS und braucht kein OpenGL. Die vorbereiteten Shader liegen im Repository.
+Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Der Spielclient nutzt [Metal auf macOS und Vulkan auf Windows und Linux](docs/grafik.md). Auf Windows und Linux braucht ihr zum Spielen einen Vulkan-fähigen Grafiktreiber. Das Startfenster verwendet GDI+ unter Windows und AppKit auf macOS und braucht kein OpenGL. Die vorbereiteten Shader liegen im Repository.
 
 ### macOS auf Apple Silicon
 
@@ -167,6 +167,21 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_TOOLCHAIN_FILE=$e
 cmake --build build --config Release --parallel
 .\build\Release\roleplaycity.exe
 ```
+
+### Linux x64
+
+Der Client ist unter Arch Linux mit Wayland erprobt. Er braucht SDL ab 3.2 und einen Vulkan-Treiber für die Grafikkarte, zum Beispiel `vulkan-radeon` oder `vulkan-intel`.
+
+```sh
+sudo pacman -S --needed base-devel cmake pkgconf gtk3 sdl3 luajit opus vulkan-icd-loader mesa libx11 libxrandr libxinerama libxcursor libxi
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/roleplaycity play --lan 127.0.0.1
+```
+
+Der letzte Befehl startet einen lokalen Server und ein Fenster. Ohne Argumente öffnen sich zwei Fenster für Frank und Mira. Unter Wayland ordnet der Fenstermanager sie an.
+
+Die Pakete für andere Distributionen entstehen unter Ubuntu 24.04 mit `-DRPC_PORTABLE=ON`. SDL3, LuaJIT und Opus stecken dann in den Programmen. Die nötigen Entwicklungspakete stehen im [Workflow](.github/workflows/build.yml).
 
 ## Zwei Geräte im selben LAN
 

@@ -16,9 +16,9 @@ func TestPublicSurface(t *testing.T) {
 	}
 	build := release.Build{Revision: strings.Repeat("a", 40), Sequence: 1, Version: release.Version{Year: 2026, Month: 12, Number: 3}}
 	c := &release.Catalog{Info: release.Info{Build: build, Downloads: map[string]release.Download{
-		"darwin-arm64": {SHA256: "abc", Size: 1000000}, "windows-amd64": {SHA256: "def", Size: 2000000},
+		"darwin-arm64": {SHA256: "abc", Size: 1000000}, "windows-amd64": {SHA256: "def", Size: 2000000}, "linux-amd64": {SHA256: "123", Size: 3000000},
 	}}}
-	c.Manifests = map[string][]byte{"darwin-arm64": []byte("first"), "windows-amd64": []byte("second")}
+	c.Manifests = map[string][]byte{"darwin-arm64": []byte("first"), "windows-amd64": []byte("second"), "linux-amd64": []byte("third")}
 	online := false
 	mux := routes(auth, c, func() bool { return online })
 	for path, want := range map[string]int{"/": 200, "/privacy": 200, "/terms": 200, "/changelog": 200, "/style.css": 200, "/healthz": 503, "/play": 401, "/update/darwin-arm64/manifest.json": 401, "/update/blobs/foo": 401, "/auth/discord/start": 400, "/auth/discord/callback": 401, "/engine/main.lua": 404, "/downloads/foo": 404, "/deploy": 404, "/downloads/RoleplayCity-darwin-arm64.zip.sha256": 200} {
@@ -32,7 +32,7 @@ func TestPublicSurface(t *testing.T) {
 			t.Error("Missing versioned release notes")
 		}
 		if path == "/" {
-			for _, word := range []string{"RoleplayCity-darwin-arm64.zip", "RoleplayCity-windows-amd64.zip", "Version 2026.12.3", "</html>"} {
+			for _, word := range []string{"RoleplayCity-darwin-arm64.zip", "RoleplayCity-windows-amd64.zip", "RoleplayCity-linux-amd64.zip", "Linux<small>x64", "Version 2026.12.3", "</html>"} {
 				if !strings.Contains(w.Body.String(), word) {
 					t.Error("page lacks", word)
 				}

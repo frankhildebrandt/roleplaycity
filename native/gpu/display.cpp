@@ -70,7 +70,7 @@ void pace() {
 }
 
 void icon() {
-#ifdef _WIN32
+#ifndef __APPLE__
     auto image = LoadImage("assets/roleplaycity.png");
     if (!IsImageValid(image)) return;
     ImageFormat(&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
