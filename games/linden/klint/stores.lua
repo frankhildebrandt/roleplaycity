@@ -41,10 +41,15 @@ branch("rookash", "Ashbank", "Frisches Obst und Küsteneintopf", 917,11869, -3,
 branch("rookspindle", "Spindle Yard", "Getränke und Abendbrot", 1013,12253, 3,
     {"water","beer","spirit","bread"})
 
-stores[#stores+1] = clothier(store("klintstoop", "Stoopline", "Streetwear, Club und Retro in Slate Row",
+-- The fascia carries the word mark in its own spelling and a plain face.
+local function label(brand, site)
+    site.brand, site.sans = brand, true
+    stores[#stores+1] = clothier(site)
+end
+
+label("STOOPLINE", store("klintstoop", "Stoopline", "Streetwear, Club und Retro in Slate Row",
     -136,11869, 0x2b2f36, 0xf15a29, "stoop", 0xffd9b0))
-stores[#stores+1] = clothier(store("klintoffgrain", "Offgrain", "Avantgarde, Sport und Arbeitskleidung in Spindle Yard",
+label("offgrain", store("klintoffgrain", "Offgrain", "Avantgarde, Sport und Arbeitskleidung in Spindle Yard",
     1016,12061, 0xe7e6e1, 0x141414, "grain", 0xfff4e4))
-stores[#stores].sans, stores[#stores-1].sans = true, true
 
 return stores
