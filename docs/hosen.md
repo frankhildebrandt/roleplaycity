@@ -3,7 +3,7 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 177 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 198 sind
 einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
 neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
@@ -90,6 +90,9 @@ bringen ein eigenes Beinsegment mit. Unter längeren Leggings bleibt es ausgeble
 Unter einem locker getragenen Shirt drückt die [Bundanpassung](../native/graphics/waist_fit.hpp)
 Raffungen und Schleifen flach. Ein hoher Bund folgt dabei der Taille bis ins
 Hohlkreuz. Kurze und eingesteckte Oberteile lassen den Bund frei.
+Der dünne Rollkragen 229 trägt im Bund nicht auf. Hosen, Röcke und Gürtel rücken
+darüber 5,5 Millimeter näher an den Körper. Die Jeans 174 und 175 und die Lederhose
+198 haben am Bund keine Zugabe.
 `check3d cloth pixels` prüft die Rückansicht der Hosen 33, 75, 127 und 175
 mit dem klassischen T-Shirt und dem V-Shirt auf beiden Körpern.
 
@@ -186,10 +189,10 @@ der Arme und Sitzen. Die Tafeln `stride` zeigen den Bund beim Sprint aus der Nä
 Die Nahaufnahmen `waist` und `stage` zeigen dieselben Details
 an beiden Figuren übereinander.
 
-## Streetwear aus Denim
+## Streetwear aus Denim und Leder
 
 Der [Jeansgenerator](../scripts/characters/street/jeans.py) schreibt je Figur
-`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Alle fünf Schnitte
+`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Alle sechs Schnitte
 haben zwei offene, bewegliche Beinabschlüsse. Die
 [Taschen, Steppnähte und Beschläge](../scripts/characters/street/denim.py)
 folgen der fertigen Außenbahn.
@@ -201,6 +204,7 @@ folgen der fertigen Außenbahn.
 | 175 | Zündfunke | Vier offene Risse über den Oberschenkeln und Knien mit einzelnen Querfäden |
 | 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
 | 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
+| 198 | Sperrstunde | Enge Lederhose mit zwei Druckknöpfen, freiem Reißverschluss und Schnürung am Schienbein |
 
 Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
 `Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)
@@ -208,6 +212,10 @@ der Rissjeans ist der gewählte Strumpf auf der Haut sichtbar. Der frei hängend
 Teil der Taschenbeutel von 173 hat maximal 5 mm Spiel. Bei 176 folgen
 [Gürtel und Boxershorts](../scripts/characters/street/sag.py) dem gleichen
 Bundziel wie die Hose. `boxerPattern` wechselt das Muster unabhängig vom Denim.
+
+Die [Lederhose](../scripts/characters/street/leather.py) 198 liegt am Bein an und
+schwingt deshalb nicht mit. Stoffart 48 zeichnet mattes Leder mit feiner Narbung,
+Nähten Ton in Ton und dunklem Metall.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/street/jeans.py
@@ -223,4 +231,4 @@ Klettern und Sitzen aufgezeichneten Gelenkstellungen dazu.
 [Prüfung der Denimschichten](../tests/street_denim.lua). Sie vergleicht
 die Farbe und das Muster der Hose, der Taschen, der Boxershorts und des
 Gürtels. Die Tafeln `build/bottoms-street-1.png` und `build/bottoms-street-2.png`
-zeigen die fünf Schnitte von vorn, von hinten, im Sprint und im Sitzen.
+zeigen die Schnitte von vorn, von hinten, im Sprint und im Sitzen.

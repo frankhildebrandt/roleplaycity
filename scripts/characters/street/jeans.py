@@ -1,4 +1,4 @@
-"""Bake five denim cuts with their exposed pockets, leg skin and layered waistbands."""
+"""Bake five denim cuts and one in leather with their exposed pockets, leg skin and layered waistbands."""
 
 import argparse
 from pathlib import Path
@@ -18,7 +18,7 @@ from dresses.pack import compact
 from dresses.shell import unit
 from layers_mesh import Model
 from source import OUTPUT
-from street import denim, distress, sag
+from street import denim, distress, leather, sag
 from underwear.block import Block
 from underwear.finish import skin
 from underwear.panels import BAND, CLOTH, LEGS
@@ -29,6 +29,8 @@ JEANS = Cut("high", 853, 103, 39, 3, 5, (6, 8, 10, 8, 14), 1)
 RIPPED = Cut("torn", 872, 75, 38, 4, 9, (11, 12, 14, 14, 21), 2)
 LOW = Cut("low", 878, 14, 41, 5, 38, (21, 21, 18, 24, 37), 3)
 MINI = Cut("mini", 185, 56, 32, 3, 5, (13, 11, 0, 0, 0), 1)
+HIDE = Cut("hide", 853, 72, 36, 3, 4, (4, 5, 7, 6, 10), 1)
+HIGH = (JEANS, RIPPED, HIDE)
 
 
 class Denim(Pattern):
@@ -87,8 +89,10 @@ class Denim(Pattern):
 
 
 def fit(pattern, piece, cut):
-    """Clear the hip under the bare midriff and compress only the slack at the ankles."""
+    """Clear the hip under the bare midriff on low and short cuts. High waists keep the close block."""
     drape(pattern, piece, cut._replace(style="puddle") if cut == LOW else cut)
+    if cut in HIGH:
+        return
     v = piece.values
     x, y, z = piece.points.T
     radial = unit(np.column_stack((x, np.zeros_like(y), z + 0.026)))
@@ -105,7 +109,7 @@ def make(pattern, name, cut):
     piece = pattern.cut(cut)
     fit(pattern, piece, cut)
     shell = sew(piece, model, cut, folded=True)
-    denim.details(shell, pattern, cut)
+    (leather if cut == HIDE else denim).details(shell, pattern, cut)
     rise = sag.ELASTIC if cut == LOW else None
     if cut.cropped:
         if cut == SHORTS:
@@ -124,12 +128,13 @@ def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     pattern = Denim(Block(model))
-    for name, cut in (("Shorts", SHORTS), ("Jeans", JEANS), ("Ripped", RIPPED), ("Low", LOW), ("Mini", MINI)):
+    for name, cut in (("Shorts", SHORTS), ("Jeans", JEANS), ("Ripped", RIPPED), ("Low", LOW), ("Mini", MINI),
+                      ("Hide", HIDE)):
         make(pattern, "street" + name, cut)
     compact(model.library)
     path = output / f"street-bottoms-{body}.glb"
     model.library.save(path)
-    print(f"{path}  5 cuts, {path.stat().st_size / 2**20:.2f} MiB")
+    print(f"{path}  6 cuts, {path.stat().st_size / 2**20:.2f} MiB")
 
 
 if __name__ == "__main__":

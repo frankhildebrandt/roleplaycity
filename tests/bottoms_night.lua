@@ -43,8 +43,8 @@ local function check(look, path)
         assert(texture == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.bottomColor])
         local back = look.top > 1 and 1 or 0
         assert(targets.backEase == back and targets.underShirt == 1 - back)
-        assert(targets.overWaist == Tops.overWaist(look))
-        assert(fit == look.build .. look.fitness .. back .. (targets.overWaist and "flat" or ""))
+        assert(targets.overWaist == Tops.overWaist(look) and targets.snugWaist == Tops.snug(look))
+        assert(fit == look.build .. look.fitness .. back .. (targets.overWaist and "flat" or targets.snugWaist and "snug" or ""))
         parts[2] = {}
         return parts[2]
     end

@@ -18,7 +18,8 @@
 **Aussehen und Kleidung**
 • Haare gibt es in 128 weiteren Farben und mit Verlauf in die Spitzen. Bart und Brauen lassen sich einzeln färben.
 • Beim Make-up sind neue Farben, Smokey Eyes und verlaufene Mascara dazugekommen.
-• Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und das Outfit „Samtpfote“.
+• Das Gesicht formst du mit 60 zusätzlichen Reglern. Haare, Brillen und Hüte passen sich an.
+• Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und die Outfits „Samtpfote“ und „Hagebutte“.
 
 **Bekannte Einschränkungen**
 • Klang und Lautstärke sind neu abgestimmt. Melde bitte, wenn Stimmen zu leise, zu dumpf oder zu weit zu hören sind.

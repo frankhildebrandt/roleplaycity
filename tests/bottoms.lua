@@ -37,7 +37,7 @@ function env.require(name)
     return require(name)
 end
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 197)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 198)
 assert(Bottoms.names[96] == "Sattelholz · Westernjeans" and Bottoms.names[173] == "Nachtfahrt · Fransenshorts")
 assert(Bottoms.names[70] == "Zollsiegel · Einsatzcargo" and Bottoms.names[71] == "Kontobuch · Anzughose")
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
@@ -82,7 +82,7 @@ local function check(look)
         local suffix = #parts == 1 and "" or street[#parts - 1].suffix
         assert(name == clothName .. suffix and library == rigs[path])
         assert(file == Fabrics.texture and kind == 15)
-        assert(fit == shape .. targets.backEase .. (targets.overWaist and "flat" or ""))
+        assert(fit == shape .. targets.backEase .. (targets.overWaist and "flat" or targets.snugWaist and "snug" or ""))
         local key = street and name .. fit or fit
         clothes[key] = clothes[key] or library:part(name, targets, animated)
         parts[#parts + 1] = {mesh = clothes[key], color = color, texture = file, kind = kind}

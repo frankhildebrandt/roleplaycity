@@ -1,3 +1,4 @@
+local Face = require("games.linden.character.face")
 local Mesh = require("games.linden.character.accessories.mesh")
 local gold, light = 0xe9a551, 0xffdf98
 
@@ -31,7 +32,9 @@ local profiles = {
     {{75.35, 1544.33, -51.65}, {72.89, 1548.10, -57.42}, {74.77, 1537.21, -55.70}},
 }
 
-return function(renderer, pose, look)
+-- Return the piercing in metres of the bind pose. The finer face adds the same movement for as long as it is worn.
+local moved = setmetatable({}, {__mode = "k"})
+local function lobe(look)
     local x, y, z = unpack(profiles[look.body][look.profile or 1])
     local ear, age = ((look.ears or 4) - 4) / 3, ((look.age or 1) - 1) / 2
     local round = math.max(0, 5 - (look.shape or 5)) / 4
@@ -42,10 +45,23 @@ return function(renderer, pose, look)
         x, y = x + 7.5*round - 0.8*ear, y - 5.8*ear - 1.6*age - 1.1*jaw
         z = z - 2.2*ear - 0.8*age + 0.45*jaw
     end
+    x, y, z = x/1000, y/1000, z/1000
+    local move = moved[look]
+    if not move then
+        local field = Face.field(look)
+        move = field and {field:at(x, y, z)} or {0, 0, 0}
+        moved[look] = move
+    end
+    return x + move[1], y + move[2], z + move[3]
+end
+
+return function(renderer, pose, look)
+    if (look.earL or 1) == 1 and (look.earR or 1) == 1 then return end
+    local x, y, z = lobe(look)
     if (look.earL or 1) > 1 then
-        renderer:attach(jewel(look, look.earL, look.earL), pose, "head", -x/1000, y/1000, z/1000, 0.94, 0, 0)
+        renderer:attach(jewel(look, look.earL, look.earL), pose, "head", -x, y, z, 0.94, 0, 0)
     end
     if (look.earR or 1) > 1 then
-        renderer:attach(jewel(look, look.earR, look.earR), pose, "head", x/1000, y/1000, z/1000, -0.94, 0, 0)
+        renderer:attach(jewel(look, look.earR, look.earR), pose, "head", x, y, z, -0.94, 0, 0)
     end
 end

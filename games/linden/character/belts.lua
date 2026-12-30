@@ -83,14 +83,15 @@ function Belts.fit(look, add, parts, targets, animated)
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")
     local layer = cover(look, key)
     local shape = look.build .. look.fitness .. (key or "") .. (layer or "")
+        .. (Tops.snug(look) and "snug" or "")
     local before, top, tools = targets[key], targets.underTop, targets.stowTools
     if key then targets[key] = 1 end
-    targets.underTop = layer == "underTop" and 1 or 0
+    targets.underTop, targets.snugWaist = layer == "underTop" and 1 or 0, Tops.snug(look)
     if layer == "stowTools" then targets.stowTools = 1 end
     local color = Fabrics.palette[look.beltColor] or Fabrics.palette[6]
     local belt = add(prefix .. cut, Fabrics.texture, 18, color, shape, rigs[pack])
     if key then targets[key] = before end
-    targets.underTop, targets.stowTools = top, tools
+    targets.underTop, targets.stowTools, targets.snugWaist = top, tools, nil
     belt.accent, belt.variant = Fabrics.palette[look.buckleColor] or Fabrics.palette[2], finish(cut)
 end
 

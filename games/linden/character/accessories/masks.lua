@@ -71,27 +71,32 @@ local mask = Mesh.cached(function(mesh, look, far)
         end
         Straps.loops(mesh, rows[1], rows[#rows], shape, edge)
     end
-end)
+end, Mesh.eyes)
+
+-- Facial sliders move in sixteenths.
+local function fine(value, neutral)
+    return 16 * (value or neutral)
+end
 
 -- Known shells ignore saved frames. Keep the nose, jaw and beekeeper's collar in their respective fits.
 local function key(look, far)
     if shells[look.mask] then
         local nose = Masks.eyesOnly(look) or look.mask == Masks.snorkel
         local strap = look.mask == Masks.domino or Masks.harness(look)
-        return string.char(look.body, look.mask, far and 1 or 0, look.profile, look.shape,
-                           nose and look.depth or 0, nose and look.bridge or 0,
-                           look.mask == Masks.cage and look.chinHeight or 0, Masks.highCollar(look) and 1 or 0,
+        return string.char(look.body, look.mask, far and 1 or 0, look.profile, fine(look.shape),
+                           nose and fine(look.depth) or 0, nose and fine(look.bridge) or 0,
+                           look.mask == Masks.cage and fine(look.chinHeight) or 0, Masks.highCollar(look) and 1 or 0,
                            strap and look.hair == 9 and 1 or 0)
     end
-    return string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
-                       look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,
-                       look.bridge or 4, look.tip or 4, look.chin or 5, look.chinHeight or 4,
-                       look.age or 1, look.lips or 5, look.glasses or 1, look.eyewear or 1,
-                       look.nose or 5, look.noseLength or 4, look.ears or 4)
+    return string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, fine(look.shape, 5),
+                       fine(look.cheeks, 5), fine(look.bones, 4), fine(look.jaw, 4), fine(look.depth, 4),
+                       fine(look.bridge, 4), fine(look.tip, 4), fine(look.chin, 5), fine(look.chinHeight, 4),
+                       look.age or 1, fine(look.lips, 5), look.glasses or 1, look.eyewear or 1,
+                       fine(look.nose, 5), fine(look.noseLength, 4), fine(look.ears, 4))
 end
 
 return function(renderer, pose, look, far)
-    local female = look.body == 2
     local model = mask(look, key(look, far), far)
-    renderer:attach(model, pose, "head", 0, female and 1.588 or 1.7, 0, 0, 0, 0)
+    local x, y, z = Mesh.eyes(look)
+    renderer:attach(model, pose, "head", x, y, z, 0, 0, 0)
 end

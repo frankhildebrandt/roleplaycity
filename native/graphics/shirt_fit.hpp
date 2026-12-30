@@ -9,6 +9,7 @@
 namespace rpc {
 class ArmRoom;
 class Cinch;
+class HeadField;
 class HipRoom;
 class JacketPanel;
 class LapFit;
@@ -36,6 +37,8 @@ struct ShirtFit {
     std::uint64_t arms{};
     const Cinch* cinch{};
     bool harness{};
+    bool snug{};
+    const HeadField* head{};
 };
 
 namespace shirt {

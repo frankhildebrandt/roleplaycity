@@ -2,6 +2,7 @@ local Collection = require("games.linden.character.collection")
 local Details = require("games.linden.character.details")
 local Dressing = require("games.linden.editor.dressing")
 local Groups = require("games.linden.editor.garment_groups")
+local Face = require("games.linden.character.face")
 local Finishes = require("games.linden.editor.finishes")
 local Look = require("games.linden.character.look")
 local Holdings = require("tests.holdings")
@@ -103,12 +104,13 @@ end
 
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
 -- A cut beyond the published page may use the full profile length, older ones must stay compact.
-local compact = {shoeCut = 256, neck = 16, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 192, bustGap = 3}
+local compact = {shoeCut = 256, neck = 16, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 192, bustGap = 3, hairDye = 1}
 for _, key in ipairs(Collection.fits) do compact[key] = 1 end
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
 for _, key in ipairs(Collection.alterations) do compact[key] = 1 end
 for _, key in ipairs(Collection.layers) do compact[key] = 1 end
 for _, key in ipairs(require("games.linden.character.body_hair").fields) do compact[key] = 1 end
+for _, key in ipairs(Face.fields) do compact[key] = Face.neutral[key] end
 for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye", "eyeStyle"}) do compact[key] = 1 end
 compact.lipstick, compact.eyeshadow = 8, 8
 local function layered(coat, limits, longest)
