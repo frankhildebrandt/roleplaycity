@@ -1,5 +1,6 @@
 local Look = require("games.linden.character.look")
 local Commission = require("games.linden.closet.commission")
+local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 
 -- A look is a fitting-room suggestion. It never sets a job, permissions or permanent ink.
@@ -20,8 +21,7 @@ collect("Reviere", require("games.linden.editor.roles.revier"))
 collect("Herren", require("games.linden.editor.roles.herren"))
 collect("Streetwear", require("games.linden.editor.roles.street"))
 
-local base = {lower = true, lowerColor = true, lowerPrint = true, bra = true, braColor = true, braPrint = true,
-              briefs = true, briefsColor = true, briefsPrint = true}
+local base = {lower = true, bra = true, briefs = true}
 
 -- Start from the wearer's own measurements, undergarments and jewellery, even when switching between full outfits.
 function Roles.fit(source, index)
@@ -29,7 +29,12 @@ function Roles.fit(source, index)
     local look = Look.neutral()
     for _, key in ipairs(Look.fields) do
         local kind = Kinds.byField[key]
-        if base[key] or not Kinds.garment(key) or kind and not Commission.sews(kind) then look[key] = source[key] end
+        if not Kinds.garment(key) or kind and (base[kind.key] or not Commission.sews(kind)) then
+            look[key] = source[key]
+        end
+    end
+    for slot, field in pairs(Finish.field) do
+        if base[slot] then look[field] = source[field] end
     end
     look.outfit, look.trousers, look.socks, look.shoes = 8, 8, 4, 4
     for key, value in pairs(Roles[index][2]) do

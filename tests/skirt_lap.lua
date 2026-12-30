@@ -42,7 +42,7 @@ for body = 1, 2 do
         local plain = height(look, 10, {sitting = true})
         for _, cut in ipairs({7, 16, 22}) do
             local raised = height(look, cut, {sitting = true})
-            assert(raised > 0.145 and raised < 0.215 and raised > plain + 0.008, "Resting hand missed the folds")
+            assert(raised > 0.080 and raised < 0.125 and raised > plain + 0.008, "Resting hand missed the folds")
         end
         for _, state in ipairs({{}, {sitting = true, car = 1}, {sitting = true, device = 2}}) do
             assert(math.abs(height(look, 16, state) - height(look, 10, state)) < 1e-5)

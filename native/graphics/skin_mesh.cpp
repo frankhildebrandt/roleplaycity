@@ -7,6 +7,7 @@
 #include "jacket_fit.hpp"
 #include "jacket_fringe.hpp"
 #include "jacket_panel.hpp"
+#include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
 #include "waist_fit.hpp"
@@ -47,6 +48,28 @@ void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
         targets[i] = 0;
     }
     rpc::flattenWaist(positions, body);
+}
+
+// Free panels store the height of the hip as their negative first coordinate. Other cloth returns zero.
+float pelvis(const std::vector<float>& uv) {
+    for (size_t i = 0; i < uv.size(); i += 2)
+        if (uv[i] < -0.75f) return -uv[i];
+    return 0;
+}
+
+// The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh.
+void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const std::vector<float>& positions,
+              const std::vector<float>& normals, const std::vector<float>& uv, const rpc::LapFit& lap) {
+    auto &moves = deltas[0], &turns = deltas[rpc::morphCount];
+    moves.resize(positions.size());
+    turns.resize(positions.size());
+    for (size_t i = 0; i < positions.size(); i += 3) {
+        if (uv[i / 3 * 2] >= -0.75f) continue;
+        const auto [move, turn] = lap.at({positions[i], positions[i + 1], positions[i + 2]},
+                                         {normals[i], normals[i + 1], normals[i + 2]});
+        std::copy_n(&move.x, 3, &moves[i]);
+        std::copy_n(&turn.x, 3, &turns[i]);
+    }
 }
 } // namespace
 
@@ -134,10 +157,16 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (shape.body == 1 || shape.body == 2) {
         const FigureField field(shape.body, figure);
         if (fit.jacket) JacketFront(positions, indices).bind(positions, uv, field);
+        const float hip = pelvis(uv);
         if (uv[0] < -0.75f)
             fitField(positions, normals, SkirtField(field, -uv[0]));
         else
             fitField(positions, normals, field);
+        if (hip > 0) {
+            if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
+                                                          indices);
+            layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
+        }
     }
     if (lining) panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
     if (fit.jacket && fit.allowance > 0) {
@@ -156,7 +185,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         room.settle(*fit.shoulders);
         fitField(positions, normals, room);
     }
-    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices);
+    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices, false, uv[0] < -0.75f);
     if (fit.jacket && fit.over) {
         HipRoom room(shape.body, positions, indices, true);
         room.settle(*fit.over);
@@ -164,6 +193,11 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
+    if (fit.silhouette) {
+        outer = {positions, {}, indices};
+        for (size_t i = 0; i < secondary.size(); i += 2)
+            outer.relief.push_back(secondary[i] >= 0.5f && secondary[i] < 4.5f ? 1.0f : 0.6f);
+    }
     layAppliques({positions, normals, uv, secondary, mask, light, joints, weights, deltas, indices}, sewn, appliques);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;

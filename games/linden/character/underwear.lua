@@ -78,6 +78,12 @@ local function library(body, family)
     return rigs[pack]
 end
 
+-- Return the collection that holds a cut. Without a cut, the original rig has the arms.
+function Underwear.library(body, slot, cut)
+    local packs = slot == "bra" and braPacks or briefPacks
+    return library(bodies[body], cut and packs[cut])
+end
+
 -- All closed knits share the original compression sock's toe box when worn without shoes.
 function Underwear.stockingFeet(look, add, skin, tone, tucked)
     local shape = look.build .. look.fitness .. tucked
@@ -150,8 +156,11 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         local function sew(name)
             local cloth = add(name, Fabrics.texture, 15, Fabrics.palette[look[finish .. "Color"] or 1], fit, rig)
             cloth.variant = look[finish .. "Print"] or 1
+            return cloth
         end
-        sew(slot .. cut)
+        local cloth = sew(slot .. cut)
+        local first = parts.worn[finish]
+        if first then table.insert(first.rest, cloth) else cloth.rest, parts.worn[finish] = {}, cloth end
         if loose(look, separate) and rig:has(slot .. "Trim" .. cut) then sew(slot .. "Trim" .. cut) end
     end
 
@@ -163,7 +172,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         if bathing then
             if top then targets.opening = Swimwear.openings[swim] end
             targets.underShirt = under and 1 or 0
-            Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
+            Swimwear.half(look, add, parts, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
         else
             local family = braPacks[look.bra]
@@ -179,6 +188,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             local bridge = add("body" .. Underwear.waist(look), Fabrics.texture, 15,
                 Fabrics.palette[look.braColor or 1], fit, library(body, "corvane-waist"))
             bridge.variant = look.braPrint or 1
+            table.insert(parts.worn.bra.rest, bridge)
         end
     end
     if bottom and separate and look.top == 50 then
@@ -189,7 +199,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if bottom and not onePiece and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)
     elseif bottom and not onePiece and (look.swimBottom or 1) > 1 then
-        legs, parts.lapRest = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
+        legs, parts.lapRest = Swimwear.half(look, add, parts, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
         local slot = onePiece and "bra" or "briefs"
         local cut, family = look[slot], (onePiece and braPacks or briefPacks)[look[slot]]

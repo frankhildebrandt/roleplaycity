@@ -4,6 +4,7 @@ local Finish = require("games.linden.closet.finish")
 local Name = require("games.linden.closet.name")
 local Piece = require("games.linden.closet.piece")
 local Prices = require("games.linden.closet.catalog.prices")
+local Underwear = require("games.linden.character.underwear")
 local Zones = require("games.linden.closet.zones")
 
 -- The tailor sews one new piece at a time. The same rules guide the drawing board and the server.
@@ -27,12 +28,23 @@ function Commission.suggest(content)
     return Name.clean(name) and name or cut
 end
 
+-- The main cloth, its sheerness and both lining choices share one surcharge.
+local function material(kind, fields)
+    if not kind.fabric then return false end
+    for i = kind.fabric, #kind do
+        if fields[kind[i]] ~= 1 then return true end
+    end
+    return false
+end
+
 -- Return the price and kind, or nil when the cut cannot carry these choices.
 function Commission.price(content)
     local kind, fields = Piece.decode(content)
     if not kind or not Commission.sews(kind) then return end
     local code, count = fields[Finish.field[kind.key]], 0
     local finish = code and Finish.decode(code) or {}
+    if (fields.braHipCover or 1) > 1 and not Underwear.body(fields) then return end
+    if not finish.main and material(kind, fields) then count = count + 1 end
     for part, choice in pairs(finish) do
         if not Zones.allows(kind.key, fields[kind.key], part, choice) then return end
         count = count + 1

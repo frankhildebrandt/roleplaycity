@@ -61,17 +61,15 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     vec3 normal = vertexNormal;
     DrapePose pose = drapePose(rest, left, right, hip);
     vec3 target = skirtDrape(rest, pose, hip, radial, normal);
-    float edge = 0.0;
     if (seat > 0.0) {
         vec4 panel = rest;
-        edge = lapEdge(hip - rest.y, hip - knee);
         float thigh = smoothstep(0.06, 0.21, hip - rest.y) * smoothstep(knee - 0.07, knee + 0.08, rest.y);
         float depth = -panel.z - 0.024;
         float front = 0.108 + 0.045 * smoothstep(0.14, 0.30, abs(rest.x));
         front += mix(0.045, 0.018, smoothstep(0.88, 0.975, hip)) * smoothstep(0.143, 0.218, depth);
         panel.z += thigh * (max(depth - front, 0.0) * 0.86 - max(-depth - 0.12, 0.0) * 0.82);
         float outside = smoothstep(0.10, 0.20, abs(rest.x));
-        panel.x *= 1.0 + (0.07 + 0.09 * outside) * thigh * (1.0 - edge);
+        panel.x *= 1.0 + (0.07 + 0.09 * outside) * thigh;
         float train = smoothstep(0.02, 0.19, panel.z) * smoothstep(0.00, 0.19, knee - rest.y);
         panel.z -= train * 0.08;
         vec3 a = (left * panel).xyz;
@@ -82,12 +80,12 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
         target = mix(target, mix(a, b, share), seat);
         // Carry the upper front over the abdomen, fading the extra reach toward the knees.
         float lap = smoothstep(0.15, 0.239, depth) * max(0.0, rest.y - hip + 0.46);
-        lap = max(lap, edge * 0.11 * smoothstep(0.06, 0.16, depth));
         target.yz -= seat * lap * vec2(0.097, 0.60);
         normal = mix(normal, mix(mat3(left) * vertexNormal, mat3(right) * vertexNormal, share), seat);
     }
     point.xyz = mix(point.xyz, target, support);
-    if (seat > 0.0) point.xyz = mix(point.xyz, skirtLap(rest, point.xyz, hip, knee, seat, edge, normal), seat);
+    if (seat > 0.0) point.xyz = mix(point.xyz, skirtLap(rest, point.xyz, hip, knee, seat, normal), seat);
+    if (seat > 0.0) point.xyz = skirtRest(rest, left, right, point.xyz, hip, knee, seat, normal);
     point.y = max(point.y, pose.floor);
     n = mix(n, normal, support);
 }

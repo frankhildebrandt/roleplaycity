@@ -48,9 +48,15 @@ Weite Hosen sind an der Hüfte oft ein bis zwei Zentimeter breiter als eine
 schmale Jacke. [`HipRoom`](../native/graphics/hip_room.hpp) misst deshalb beim
 Erzeugen der Jacke rundum die äußerste Stofflage der getragenen Hose, samt
 Taschen und Knöpfen. Wo das Futter enger ist, weicht die Jacke bis 5 mm vor die
-Hose aus. Die Verschiebung ist auf 45 mm begrenzt und läuft weich aus. Die
+Hose aus. Die Verschiebung ist auf 300 mm begrenzt und läuft weich aus. Die
 Hände rücken seitlich mit nach außen. Schmale Hosen verändern den Schnitt nicht.
 Lua reicht die Hose über `targets.jacketTrousers` weiter.
+
+Kleider und Röcke liefern dieselbe Kontur. Ein langer Mantel fällt so über einen
+weiten Rock. Weil der Rock schon im Stand schwingt, wächst der Abstand unterhalb
+der Hüfte um 16 mm je 10 cm. Ab dort reicht auch die Messung weiter nach außen.
+Oberhalb zählt nur, was näher als 30 cm liegt, damit die Arme nicht stören.
+Sehr weite Ärmel eines Kleides rafft `gather` auf 38 mm um den Armknochen.
 
 Unter einer Jacke endet ein loses Shirt an den Seiten 16 mm höher, damit es im
 Sitzen nicht unter dem Saum hervorschaut. Unter kurzen Jacken behält es seine Länge. Unter einer Weste gibt

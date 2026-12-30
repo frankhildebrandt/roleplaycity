@@ -45,7 +45,7 @@ local function check(look, hidden)
     local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
     local masks, skins = 0, 0
-    local parts = {{kind = 1, color = tone}}
+    local parts = {{kind = 1, color = tone}, worn = {}}
     local targets = {build = look.build, fitness = look.fitness}
     local animated, path = {"blink1"}, "assets/characters/underwear-" .. bodies[look.body] .. ".glb"
     local function add(name, file, kind, color, shape, library)

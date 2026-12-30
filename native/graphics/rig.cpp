@@ -92,6 +92,7 @@ class Rig {
                 weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
             const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
             const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
+            const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                     name.starts_with("upper") || name.starts_with("top"),
                                     name.starts_with("openCoat") || name.starts_with("jacket"),
@@ -102,7 +103,11 @@ class Rig {
                                     trousers && *trousers ? (*trousers)->hips() : nullptr,
                                     inside && *inside ? (*inside)->shoulders() : nullptr,
                                     name.starts_with("topTrim"),
-                                    weights.get_or("croppedJacket", false)};
+                                    weights.get_or("croppedJacket", false),
+                                    weights.get_or("build-incr", 0.0f) - weights.get_or("build-decr", 0.0f),
+                                    skirt && *skirt ? (*skirt)->lap() : nullptr,
+                                    name.starts_with("costume") ? .020f : 0,
+                                    weights.get_or("silhouette", false)};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick,
@@ -125,6 +130,18 @@ Surface::Surface(int body, const std::string& ink) {
     MeshImage mask(GenImageColor(side, side, WHITE));
     if (!IsImageValid(mask.image)) throw std::runtime_error("Could not allocate tattoo canvas");
     upload(mask.image, body, ink);
+}
+
+Surface::Surface(const Surface& cloth, SheerMap& below) : map(cloth.map), sheet(std::make_shared<Map>()) {
+    MeshImage pixels(below.image());
+#ifdef RPC_GPU
+    *sheet = gpu::MeshTexture(gpu::uploadTexture(pixels.image, false));
+#else
+    sheet->texture = LoadTextureFromImage(pixels.image);
+    if (!IsTextureValid(sheet->texture)) throw std::runtime_error("Could not upload sheer map");
+    GenTextureMipmaps(&sheet->texture);
+    SetTextureFilter(sheet->texture, TEXTURE_FILTER_TRILINEAR);
+#endif
 }
 
 Surface::Surface(const std::string& path, int body, const std::string& code) {
@@ -274,11 +291,17 @@ void bindRig(sol::state& lua) {
                                 "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&), Surface(int, const std::string&),
+                                                Surface(const Surface&, SheerMap&),
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
-    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
+    lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
+                               [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front) {
+                                   map.add(layer.silhouette(), color, cloth, front);
+                               });
+    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
+                               "hangs", &SkinMesh::hangs);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
                            "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);

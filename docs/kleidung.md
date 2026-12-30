@@ -1,8 +1,8 @@
 # Kleidung kaufen und schneidern lassen
 
-Jedes Kleidungsstück hat einen Namen, eine Marke, Farben und Stoffe. Daran
-ändert sich nach dem Kauf nichts mehr. Offen oder geschlossen, hochgekrempelt
-oder lang getragen entscheidest du weiterhin selbst.
+Name, Marke, Farben, Muster, Stoff, Blickdichte und Futter gehören fest zum
+gekauften Stück. Du entscheidest weiterhin selbst, ob du die Jacke offen
+oder geschlossen trägst oder die Ärmel hochkrempelst.
 
 ## Einkaufen
 
@@ -54,7 +54,10 @@ Schneider nicht.
 
 Für Corvane berechnet Nadelöhr den dreifachen Ladenpreis des jeweiligen
 Stücks. Für alle anderen Schnitte gilt der dreifache Grundpreis der Kategorie.
-Jeder geänderte Bereich und jede Applikation kosten zusätzlich 15 €.
+Für jeden geänderten Bereich kommen einmal 15 € dazu. Änderst du im selben
+Bereich Stoff, Blickdichte und Futter, bleibt es bei 15 €. Jede Applikation
+kostet weitere 15 €. Ein Corvane-Stück für 29 € kostet beim Schneider 87 €
+und mit den drei Änderungen am Hauptstoff insgesamt 102 €.
 
 ## Kleiderschrank
 

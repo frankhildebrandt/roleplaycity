@@ -8,7 +8,7 @@ local tailored = {coat = true, jacket = true, bottom = true}
 -- Capture the weights before the next garment reuses the same target table.
 local function rig(path)
     local function part(_, name, targets)
-        return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
+        return {hangs = function() end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
                 ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
     return {part = part, has = function() return false end, pose = function() return path end}
@@ -17,10 +17,12 @@ end
 -- Keep the fake rigs, tattoo surfaces and all garment caches private to this test.
 local function fixture()
     local function surface(path, body, ink)
+        if type(path) == "table" then return path end
         if type(path) == "number" then return {body = path, ink = body, stencil = true} end
         return {path = path, body = body, ink = ink, patterns = function(self, atlas) self.atlas = atlas end}
     end
-    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface}}, {__index = _G})
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface},
+        SheerMap = {new = function() return {add = function() end} end}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
     for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
         loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end

@@ -52,7 +52,7 @@ local function check(look, path)
         look.topColor, texture = dye, {}
         for pattern = 1, reference and #Fabrics.prints or 64 do
             look.topPrint = pattern
-            parts = {{kind = 1, color = 0xe9c5af}}
+            parts = {{kind = 1, color = 0xe9c5af}, worn = {}}
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
             local cloth, trim = parts[2], parts[#parts]
             assert(targets.opening == Tops.openings[look.top])
@@ -79,7 +79,7 @@ local function waistbands(body)
     look.bustL, look.bustR, look.liftL, look.liftR = 1, 5, 5, 1
     local function fit(trousers, waist, bottom)
         look.trousers, look.bottom = trousers, bottom or 1
-        local parts, targets = {{}}, {}
+        local parts, targets = {{}, worn = {}}, {}
         Torso.bind(targets, look)
         local function add()
             parts[2] = {}

@@ -86,7 +86,7 @@ local function layers(body)
                 clothes[name] = rig.path
                 return {}
             end
-            local legs = bottoms.fit(look, add, {{}}, targets, {}, function() return "skin" end)
+            local legs = bottoms.fit(look, add, {{}, worn = {}}, targets, {}, function() return "skin" end)
             assert(next(targets) == nil)
             assert(clothes["overShorts" .. cut]:find("bottoms-sielkante-", 1, true))
             local hidden = cut == 11 and inner == 7

@@ -115,6 +115,7 @@ vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
     return fabric * (1.0 - min(cover, 1.0) * fade) + paint * (fade / max(1.0, cover));
 }
 
+int material();
 #include "knitwear.glsl"
 #include "street_fabrics.glsl"
 #include "zones.glsl"
@@ -168,6 +169,10 @@ vec3 fabricColor() {
     if (zone.w > 1.0) {
         fabric = zoneCloth(int(zone.w), fabric, at / tile.w, du / tile.w, dv / tile.w);
         if (decal == 0 || decal > 32) return fabric;
+    }
+    // A chosen cloth replaces the one that came with the cut, but keeps its print, graphic, seams and buttons.
+    if (material() > 0 && (role == 0 || role == 8) && (decal == 0 || decal > 32)) {
+        return decal == 42 ? headline(fabric, (variant & 32768) != 0) : fabric;
     }
     if (decal > 32) return streetFabric(decal, role, variant, fabric, along);
     if (role == 0 && decal > 0 && decal <= 32) {

@@ -38,6 +38,11 @@ local function heelLift(parts, index)
     return hanging and parts.sole and parts.sole.rise or 0
 end
 
+-- The unused fourth byte of a dye holds the cloth. Zero means fully opaque and as sewn.
+local function dyed(part)
+    return part.color + ((part.cloth or 0) > 0 and (255 - part.cloth) * 2^24 or 0)
+end
+
 local function dress(self, player, look)
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
@@ -45,7 +50,7 @@ local function dress(self, player, look)
     self.batch = SkinBatch.new()
     local loose, width = nil, 0
     for i, part in ipairs(self.parts) do
-        local span = self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+        local span = self.batch:add(part.mesh, part.texture, part.kind, dyed(part), part.accent or 0,
             (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
         if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
         for _, zone in ipairs(part.zones or {}) do self.batch:zone(i, zone[1], zone[2], zone[3]) end

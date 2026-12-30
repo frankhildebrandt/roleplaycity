@@ -110,6 +110,7 @@ add_executable(roleplaycity
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
     native/graphics/applique.cpp
+    native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
 )
 include(cmake/renderer.cmake)
@@ -134,7 +135,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea swell gardens alleys influence combat summer
-              neighbours closet closet_shops zones collection klint_fashion klint_outer
+              neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving
               mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night

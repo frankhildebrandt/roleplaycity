@@ -64,7 +64,7 @@ local function layers(look, path)
         return part
     end
     local bare = look.top == 1
-    Tailoring.vest(look, add, targets, bare and "skin", 0xabcdef)
+    Tailoring.vest(look, add, {worn = {}}, targets, bare and "skin", 0xabcdef)
     local cloth, trim = parts["vest" .. look.vest], parts["vestTrim" .. look.vest]
     assert(cloth.kind == 15 and cloth.variant == look.vestPrint and cloth.tuck == (bare and 0 or 1))
     assert(cloth.ease == (look.top == 8 and 1 or 0))

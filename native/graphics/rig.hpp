@@ -1,6 +1,7 @@
 #pragma once
 
 #include "applique.hpp"
+#include "sheer_map.hpp"
 
 #include <raylib.h>
 #ifdef RPC_GPU
@@ -34,6 +35,7 @@ struct ShirtFit;
 class ArmRoom;
 class HipRoom;
 class JacketPanel;
+class LapFit;
 class Pose;
 class SkinMesh {
     struct Picking {
@@ -45,7 +47,9 @@ class SkinMesh {
     std::unique_ptr<JacketPanel> panel;
     std::unique_ptr<HipRoom> outline;
     std::unique_ptr<ArmRoom> shoulder;
+    std::unique_ptr<LapFit> seat;
     std::optional<float> looseWidth;
+    Silhouette outer;
 
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
@@ -56,6 +60,9 @@ class SkinMesh {
     const JacketPanel* front() const { return panel.get(); }
     const HipRoom* hips() const { return outline.get(); }
     const ArmRoom* shoulders() const { return shoulder.get(); }
+    const LapFit* lap() const { return seat.get(); }
+    bool hangs() const { return seat != nullptr; }
+    const Silhouette& silhouette() const { return outer; }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();
@@ -91,6 +98,8 @@ class Surface {
   public:
     explicit Surface(const std::string& path);
     Surface(int body, const std::string& ink);
+    // The same cloth, with the layers below it on the sampler for patterns.
+    Surface(const Surface& cloth, SheerMap& below);
     Surface(const std::string& path, int body, const std::string& code);
     Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
             const InkCanvas& draft);

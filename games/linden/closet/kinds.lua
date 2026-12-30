@@ -1,3 +1,4 @@
+local Materials = require("games.linden.character.materials")
 local symbols = require("games.linden.symbols")
 
 -- Every wearable thing in saving order: its cut first, then the choices fixed by its maker.
@@ -52,6 +53,15 @@ for i, kind in ipairs(Kinds) do
     Kinds.bySymbol[kind.symbol] = kind
     for _, field in ipairs(kind) do Kinds.byField[field] = kind end
     for _, place in ipairs(kind.places) do Kinds.byField[place] = kind end
+end
+
+-- Append the saved material choices to each piece. Its default choices leave old codes unchanged.
+for _, field in ipairs(Materials.fields) do
+    local lining = Materials.lined[field]
+    local slot = lining and lining.slot or field:match("^(.*)Cloth$") or field:match("^(.*)Sheer$")
+    local kind = assert(Kinds.byField[slot == "shirt" and "outfit" or slot], field)
+    kind.fabric = kind.fabric or #kind + 1
+    kind[#kind + 1], Kinds.byField[field] = field, kind
 end
 
 -- A bare torso and an animal head that only follows its suit are not pieces of their own.

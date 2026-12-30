@@ -5,6 +5,7 @@ local sole = require("games.linden.character.animation.soles")
 local Stockings = require("games.linden.character.stockings")
 local Underwear = require("games.linden.character.underwear")
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
 local Layers = {}
 local directory = "assets/characters/"
 local bodies = {"male", "female"}
@@ -61,9 +62,11 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
         local slot = color and (variant <= 5 and "lower" or variant <= 8 and "socks" or "gloves")
         local print = slot and look[slot .. "Print"] or 1
         local dye = slot and Fabrics.palette[(look[slot .. "Color"] or 1) - 1]
-        if print > 1 or dye then
+        local sewn = slot == "lower" and shorts[look.lower] and look.lower < 5
+        if print > 1 or dye or sewn and Materials.altered(look, slot) then
             local cloth = add(name, Fabrics.texture, 15, dye or color, shape, library())
             cloth.variant = 8192 + print
+            if sewn then parts.worn.lower = cloth end
             return cloth
         end
         parts[#parts + 1] = {

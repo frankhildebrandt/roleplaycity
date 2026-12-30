@@ -48,6 +48,11 @@ out vec3 fiber;
 out vec3 rest;
 
 #include "drape.glsl"
+
+// The free panels of a skirt use the first morph for their seated shape.
+bool skirted() {
+    return surface == 15 && vertexTexCoord.x < -0.75;
+}
 #include "jacket.glsl"
 
 // The face and the joints explain nearly all of the motion. Folds that a skirt or a jacket added stay as they are.
@@ -55,7 +60,7 @@ vec3 formerPosition(vec3 rested, vec3 folded, ivec4 bone) {
 #ifdef RPC_GPU
     if (surface == 0) return vec3(formerModel * vec4(rested, 1.0));
     vec4 shape = formerBlend - blend;
-    rested += deltaA.xyz * shape.x + deltaB.xyz * shape.y + deltaC.xyz * shape.z + deltaD.xyz * shape.w;
+    if (!skirted()) rested += deltaA.xyz * shape.x + deltaB.xyz * shape.y + deltaC.xyz * shape.z + deltaD.xyz * shape.w;
     mat4 pose = formerJoints[bone.x] * vertexBoneWeights.x + formerJoints[bone.y] * vertexBoneWeights.y
               + formerJoints[bone.z] * vertexBoneWeights.z + formerJoints[bone.w] * vertexBoneWeights.w;
     return vec3(formerModel * vec4(vec3(pose * vec4(rested, 1.0)) + folded, 1.0));
@@ -72,8 +77,10 @@ void main() {
     tint = vertexColor;
     vec3 rested = vertexPosition, folded = vec3(0.0);
     if (surface != 0) {
-        point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
-        n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
+        if (!skirted()) {
+            point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
+            n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
+        }
         // Align both upper lash strips in the atlas and curl only the tips with the blink.
         if (surface == 6 && detail.w == 3.0) {
             vec2 lash = vertexTexCoord;
@@ -92,7 +99,7 @@ void main() {
         rested = point.xyz;
         point = pose * point;
         n = mat3(pose) * n;
-        if (surface == 15 && vertexTexCoord.x < -0.75) drape(original, point, n);
+        if (skirted()) drape(original, point, n);
         if ((surface == 15 || surface == 4) && vertexColor.g > 0.0 && vertexColor.g < 1.0)
             hangEdge(point.xyz, n, mat3(pose), 1.0 - grip);
         folded = point.xyz - vec3(plain * original);

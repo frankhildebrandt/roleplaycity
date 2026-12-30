@@ -28,7 +28,7 @@ local function fit(look)
         assert(texture == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.coatColor])
         assert(shape == look.build .. look.fitness)
         return cloth
-    end)
+    end, {worn = {}})
     local pattern = Tailoring.cloth(look, "coat")
     assert(cloth.variant == pattern + (Fabrics.finish[model.finish] or 0))
     assert(not model.finish or pattern == look.coatPrint)

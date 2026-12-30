@@ -90,12 +90,14 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
     local name = street[cut] or cut
+    targets.trousers = true
     local fabric = add("dress" .. name, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
+    targets.trousers = nil
     fabric.variant = look.dressPrint
     if cut == 119 or cut == 120 and look.dressGraphic == 2 then
         fabric.variant = Fabrics.style(look.dressPrint, cut == 119 and 41 or 42) + (look.body - 1) * 32768
     end
-    parts.skirt = #parts
+    parts.skirt, parts.worn.dress = #parts, fabric
     local legs = Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
         skin(body, rig, "dressTrim" .. name, shape, parts, targets, animated, lowerSkin)
     end)

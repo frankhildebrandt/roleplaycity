@@ -4,10 +4,13 @@ local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
+local Materials = require("games.linden.character.materials")
 local Outfit = require("games.linden.character.outfit")
+local Sheer = require("games.linden.character.sheer")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Finish = require("games.linden.closet.finish")
+local Kinds = require("games.linden.closet.kinds")
 local ZoneFields = require("games.linden.editor.zone_fields")
 local Dressing = {}
 
@@ -49,8 +52,16 @@ for i = 2, #Clothing.labels.bra do
 end
 Dressing.bras = picker("foundation", "bra", bras, "Ohne BH")
 
+local sheer = {}
+for _, slot in ipairs(Materials.slots) do sheer[slot .. "Sheer"] = slot end
+
+function Dressing.locked(look, key)
+    return sheer[key] ~= nil and Materials.opaque(Pieces.view(look), sheer[key])
+end
+
 function Dressing.value(look, key)
     look = Pieces.view(look)
+    if sheer[key] then return Materials.stage(look, sheer[key]) end
     if ZoneFields.split(key) then return ZoneFields.value(look, key) end
     local list = pickers[key]
     if (key == "hat" or key == "headwear") and Costumes.head(look) then return 1 end
@@ -78,6 +89,10 @@ end
 local function assign(look, key, value)
     look[key] = value
     if Finish.field[key] then look[Finish.field[key]] = nil end
+    local kind = Kinds.byField[key]
+    if kind and kind.key == key and kind.fabric then
+        for i = kind.fabric, #kind do look[kind[i]] = 1 end
+    end
 end
 
 -- Only cuts sharing a physical layer replace each other. Removing a layer reveals the rest.
@@ -112,6 +127,13 @@ end
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if sheer[key] then
+        if Dressing.locked(look, key) then return end
+        -- Returning to the natural step removes the override and its surcharge.
+        look[key] = 1
+        if Dressing.value(look, key) ~= value then look[key] = value + 1 end
+        return
+    end
     if ZoneFields.split(key) then
         Pieces.unpack(look)
         return ZoneFields.set(look, key, value)
@@ -134,7 +156,15 @@ function Dressing.set(look, key, value)
         end
     end
     assign(look, key, value)
-    if key == "armwear" and Armwear.gloves[value] then
+    local cloth = key:match("^(.*)Cloth$")
+    if cloth and sheer[cloth .. "Sheer"] then
+        look[cloth .. "Sheer"] = 1
+        if Materials.stage(look, cloth) == 1 then
+            for field, lining in pairs(Materials.lined) do
+                if lining.slot == cloth then look[field] = 1 end
+            end
+        end
+    elseif key == "armwear" and Armwear.gloves[value] then
         look.armEnd = 3
     elseif key == "glasses" and value > 1 then
         look.eyewear = 1
@@ -160,8 +190,9 @@ function Dressing.toggleable(key)
     return key ~= "dye" and key ~= "pants"
 end
 
--- Only the last detail on these pages depends on a particular cut.
+-- Show linings only where the current layers reveal them.
 function Dressing.available(look, key)
+    if Materials.lined[key] then return Sheer.lined(Pieces.view(look), key) end
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end

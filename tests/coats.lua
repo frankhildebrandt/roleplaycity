@@ -72,7 +72,7 @@ for cut, row in pairs(Corvane.cuts.coat) do finishes[cut] = row.finish and Fabri
 local function fit(look)
     local targets = {build = look.build, fitness = look.fitness}
     local skin, animated = {}, {"blink1"}
-    local parts = {{kind = 1, color = 0xe9c5af}}
+    local parts = {{kind = 1, color = 0xe9c5af}, worn = {}}
     local function add(name, file, kind, color, shape, library)
         assert(name == (Coats.closed[look.coat] and "coat" or "openCoat") .. look.coat and file == Fabrics.texture)
         assert(shape == look.build .. look.fitness and kind == 15)
