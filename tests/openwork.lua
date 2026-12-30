@@ -11,13 +11,20 @@ return function(wardrobe)
     local function fitted(ink)
         local _, parts = wardrobe.fit(Look.decode(Look.encode(look)), ink)
         assert(parts.worn.dress and not parts.worn.dress.texture.mask)
-        local skin
-        for _, piece in ipairs(parts) do
+        local skin, underwear
+        assert(parts[parts.skirt] == parts.worn.dress)
+        for i, piece in ipairs(parts) do
+            if piece.transparent and (piece == parts.worn.bra or piece == parts.worn.briefs) then
+                assert(skin and i < parts.skirt)
+                underwear = true
+            end
             if piece.variant == -64 then
+                assert(not underwear and i < parts.skirt)
                 skin = skin or piece.texture
                 assert(piece.kind == 1 and piece.texture == skin and skin.ink == ink)
             end
         end
+        assert(parts.worn.dress.transparent == (skin ~= nil))
         return skin and skin.mask, parts.worn
     end
 
@@ -30,7 +37,7 @@ return function(wardrobe)
     Dressing.set(look, "briefs", 5)
     look.briefsCloth, look.briefsHipCover = 17, 6
     local mixed, worn = fitted("first")
-    assert(look.dress == 5 and worn.briefs and mixed.swimBottom19.shape == "strip")
+    assert(look.dress == 5 and worn.briefs.transparent and mixed.swimBottom19.shape == "strip")
     assert(mixed.swimTop9.shape == "nipple" and mixed.swimBottom19.dye == worn.briefs.color)
 
     Dressing.set(look, "foundation", 5)
@@ -46,4 +53,12 @@ return function(wardrobe)
     assert(not male.swimTop9 and male.briefs17)
     look.dressSheer = 2
     assert(not fitted("first"))
+
+    -- Changing draw order must not transfer the fastener or the glove pose to another mesh.
+    look.dressSheer, look.coat, look.armwear, look.armEnd = 1, 6, 34, 3
+    local _, parts = wardrobe.fit(look)
+    assert(parts[parts.coat] == parts.worn.coat and parts[parts.skirt] == parts.worn.dress)
+    assert(parts.underCoat[1] == parts.skirt)
+    assert(parts[parts.mittens.left].mesh.name == "boxGloveL")
+    assert(parts[parts.mittens.right].mesh.name == "boxGloveR")
 end

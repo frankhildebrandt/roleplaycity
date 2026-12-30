@@ -36,7 +36,10 @@ class Recorder {
   private:
     // The pass also writes how far everything moved since the last frame.
     bool tracks() const { return frame.tracking > 0; }
-    void bind(Program shader, bool twoSided = false, bool translucent = false);
+    void bind(Program shader, bool twoSided = false, bool translucent = false) {
+        bind(shader, twoSided ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK, translucent);
+    }
+    void bind(Program shader, SDL_GPUCullMode cull, bool translucent = false);
     void paint(const StaticModel::Part& part);
 
     struct alignas(16) World {

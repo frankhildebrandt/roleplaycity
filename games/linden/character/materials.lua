@@ -155,7 +155,11 @@ function Materials.dress(look, worn, below)
         local cover = slot == "bra" and Materials.studioCover(look)
         local stage = cover and 7 or Materials.stage(look, slot)
         part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
-        if cover or stage > 1 and not Materials.open(look, slot) then part.texture = below(slot) end
+        if cover or stage > 1 and not Materials.open(look, slot) then
+            part.texture = below(slot)
+        elseif stage > 1 then
+            part.transparent = true
+        end
     end
 end
 

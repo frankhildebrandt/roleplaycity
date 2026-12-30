@@ -114,9 +114,9 @@ SDL_GPUShader* Pipelines::shader(const char* name) {
     return handle.get();
 }
 
-SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, bool doubleSided,
+SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, SDL_GPUCullMode cull,
                                         bool translucent) {
-    auto& pipeline = pipelines[{program, target, doubleSided, translucent}];
+    auto& pipeline = pipelines[{program, target, cull, translucent}];
     if (pipeline) return pipeline.get();
 
     const bool color = target.color != SDL_GPU_TEXTUREFORMAT_INVALID;
@@ -131,7 +131,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
     info.vertex_input_state = input;
     info.primitive_type = glow || program == Program::grass ? SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP : SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
-    info.rasterizer_state.cull_mode = doubleSided || glow ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK;
+    info.rasterizer_state.cull_mode = glow ? SDL_GPU_CULLMODE_NONE : cull;
     info.rasterizer_state.enable_depth_clip = !target.clamp;
     info.multisample_state.sample_count = target.samples;
     info.depth_stencil_state.enable_depth_test = depth;

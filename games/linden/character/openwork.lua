@@ -59,4 +59,30 @@ function Openwork.cover(look, outer, chest, worn, add)
     return choice, worn[slot or outer].color
 end
 
+-- Blend over the finished skin, starting with the innermost open garment. Keep motion on the same meshes.
+function Openwork.order(parts)
+    local layers, open = {}, {}
+    for i = #Materials.slots, 1, -1 do
+        local part = parts.worn[Materials.slots[i]]
+        if part and part.transparent then
+            layers[#layers + 1], open[part] = part, true
+        end
+    end
+    if #layers == 0 then return end
+    local index, position = {}, 0
+    for i, part in ipairs(parts) do
+        index[part] = i
+        if not open[part] then
+            position = position + 1
+            parts[position] = part
+        end
+    end
+    for i, part in ipairs(layers) do parts[position + i] = part end
+    local moved = {}
+    for i, part in ipairs(parts) do moved[index[part]] = i end
+    parts.skirt, parts.border, parts.coat = moved[parts.skirt], moved[parts.border], moved[parts.coat]
+    for i, old in pairs(parts.underCoat or {}) do parts.underCoat[i] = moved[old] end
+    for side, old in pairs(parts.mittens or {}) do parts.mittens[side] = moved[old] end
+end
+
 return Openwork

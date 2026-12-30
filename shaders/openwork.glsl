@@ -31,7 +31,11 @@ float tulle(vec2 p, float size) {
     vec2 a = mod(p, row) - 0.5 * row, b = mod(p + 0.5 * row, row) - 0.5 * row;
     vec2 q = abs(dot(a, a) < dot(b, b) ? a : b);
     float away = 0.5 * size - max(q.x, 0.5 * q.x + 0.8660254 * q.y);
-    return mix(0.24, drawn(away, 0.065 * size), resolved(size));
+    // Fade to the average yarn area as a curved cell approaches the pixel grid.
+    float pixel = max(max(length(dFdx(p)), length(dFdy(p))), 1e-6);
+    float radius = 0.065 * size;
+    float yarn = clamp((radius - away) / pixel + 0.5, 0.0, min(1.0, 2.0 * radius / pixel));
+    return mix(yarn, 0.24, smoothstep(0.24, 0.78, pixel / size));
 }
 
 // A rosette of six petals with an eyelet. Fine gaps part the petals.

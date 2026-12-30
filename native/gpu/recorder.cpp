@@ -78,6 +78,8 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::grass, color, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
+    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_FRONT);
+    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_BACK);
     for (bool flag : {false, true}) {
         pipelines.get(Program::pane, color, flag, true);
         pipelines.get(Program::world, color, flag);
@@ -115,8 +117,8 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
         vertex(2, Vector4{});
 }
 
-void Recorder::bind(Program shader, bool twoSided, bool translucent) {
-    auto* pipeline = pipelines.get(shader, target, twoSided, translucent);
+void Recorder::bind(Program shader, SDL_GPUCullMode cull, bool translucent) {
+    auto* pipeline = pipelines.get(shader, target, cull, translucent);
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
@@ -195,17 +197,27 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
                     Vector4 detail, bool translucent, SDL_GPUTexture* patterns, Vector3 fabricMotion) {
     const bool depth = mode == Program::depth;
-    if (depth && translucent) return;
+    const bool openwork = kind == 15 && translucent;
+    if (depth && translucent && !openwork) return;
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
                                   : (depth ? Program::personDepth : Program::person);
-    bind(shader, kind != 0, translucent);
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
     vertex(1, Part{fabricMotion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
     fragment(1, Costume{tint, detail, kind, soak, cameraOwner, blend});
-    samplers.diffuse(pass, texture);
-    if (patterns && !depth) samplers.patterns(pass, patterns);
-    mesh.draw(pass);
+    const auto draw = [&](SDL_GPUCullMode cull) {
+        bind(shader, cull, translucent && !openwork);
+        samplers.diffuse(pass, texture);
+        if (patterns && !depth) samplers.patterns(pass, patterns);
+        mesh.draw(pass);
+    };
+    // Blend the inside of a flared hem before the outside, keeping depth for opaque trims.
+    if (openwork && !depth) {
+        draw(SDL_GPU_CULLMODE_FRONT);
+        draw(SDL_GPU_CULLMODE_BACK);
+    } else {
+        draw(kind == 0 ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE);
+    }
 }
 
 void Recorder::grass(const Lawn& lawn, const Skylight& sky) {

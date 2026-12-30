@@ -26,14 +26,18 @@ local function visibility(renderer, body, figure)
     local w, h = marked.width / 4, marked.height / 2
     for i = 1, 8 do
         local x, y = ((i - 1) % 4 + 0.5) * w, (i > 4 and 1.5 or 0.5) * h
-        local changed = 0
+        local changed, jumps = 0, 0
         for row = math.floor(y - h * 0.10), math.floor(y + h * 0.06) do
             for col = math.floor(x - w * 0.12), math.floor(x + w * 0.12) do
                 local index = 4 * (row * marked.width + col) + 1
-                if bare.pixels:byte(index) - marked.pixels:byte(index) > 25 then changed = changed + 1 end
+                local red = bare.pixels:byte(index)
+                if red - marked.pixels:byte(index) > 25 then changed = changed + 1 end
+                if math.abs(red - bare.pixels:byte(index + 4)) > 40 then jumps = jumps + 1 end
             end
         end
-        print("ink", body, i, changed)
+        print("ink", body, i, changed, jumps)
+        -- Fine yarn blends across a pixel. Only seams and buttons should leave hard edges on the plain panel.
+        if i % 4 == 1 then assert(jumps < w * h * 0.003, "Grainy fine net") end
         if i % 4 == 0 then assert(changed == 0, "Ink visible through opaque backing")
         else assert(changed > w * h * 0.001, "Missing ink through net " .. i) end
     end

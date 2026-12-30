@@ -45,13 +45,17 @@ class Pipelines {
     // Shadows have no color target. Both personDepth and rigidDepth keep the person fragment bindings.
     // Rigid attachments use a world mesh and surface zero in both person stages.
     SDL_GPUGraphicsPipeline* get(Program program, const Target& target, bool doubleSided = false,
-                                 bool translucent = false);
+                                 bool translucent = false) {
+        return get(program, target, doubleSided ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK, translucent);
+    }
+    SDL_GPUGraphicsPipeline* get(Program program, const Target& target, SDL_GPUCullMode cull, bool translucent = false);
 
   private:
     struct Key {
         Program program;
         Target target;
-        bool doubleSided, translucent;
+        SDL_GPUCullMode cull;
+        bool translucent;
         auto operator<=>(const Key&) const = default;
     };
 

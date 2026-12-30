@@ -13,13 +13,15 @@ vec4 sheerTexel(vec2 at, float view, float row, float lod) {
 }
 
 // The slider closes the holes between threads. Lace and crochet keep a fine gauze backing.
-void openStitches(inout vec3 base) {
+float openStitches(inout vec3 base) {
     int cloth = material();
     bool gauze = cloth == CROCHET || (cloth >= FLORAL && cloth <= DIAMONDS);
     float open = sheerness() / 0.80 * (gauze ? 0.72 : 1.0);
-    float pixel = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-    if (pixel < (1.0 - threads) * open) discard;
-    base *= mix(0.42, 1.0, threads);
+    float cover = mix(1.0, threads, open);
+    if (cover <= 0.0) discard;
+    // Only the backing is darker. A subpixel thread keeps its dye as its coverage falls.
+    base *= mix(0.42, 1.0, threads / cover);
+    return cover;
 }
 
 // Blend both views by how close each comes to this point, so the side seams show no border.

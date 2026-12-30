@@ -206,7 +206,7 @@ void main() {
     if (hair()) shadeHair(base, n, v);
     clothSurface(base, n);
     if ((surface == 1 && detail.w == -64.0) || clothCode() >= 192) showBelow(base, n, v);
-    else if (holed()) openStitches(base);
+    else if (holed()) opacity = openStitches(base);
     else if (sheer() && !openwork(material())) showBelow(base, n, v);
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
