@@ -72,7 +72,7 @@ def shape(pattern, piece, cut):
 
 
 def bake(model, cuts=None, *, fit=shape):
-    """Close each leg to the shoe or the exact skin ring of its own opening."""
+    """Keep the leg inside its own opening and leave room for a second layer."""
     if cuts is None:
         cuts = TROUSERS | SHORTS
     pattern = Pattern(Block(model))

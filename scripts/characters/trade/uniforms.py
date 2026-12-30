@@ -5,18 +5,17 @@ import numpy as np
 from coats.baltic_parts.panels import hemline
 from coats.collars import neckline
 from coats.cuts import Cut
+from coats.edges import jacket
 from coats.notions import Panel
 from coats.tailor import draft
 from complexion import fade
 from dresses.bindings import shifted
 from gltf import normals
 from needlework import FACING, piping, pocket
-from source import BONES
-from tops.sewing import garment, sew
+from tops.sewing import garment
 from underwear.block import Block
 from underwear.finish import skin
 from underwear.panels import BAND, CLOTH, STITCH
-from underwear.weights import blend
 
 from . import waistcoat
 from .trim import gull, linen, snap
@@ -41,17 +40,6 @@ def fall(piece, block, cut):
     puff = fade(0.10, 0.84, v["arm"]) * np.exp(-((v["wrist"] - cut.cuff - 26) / 28)**2)
     v["outer"] += (0.005 * puff)[:, None] * v["clothNormal"]
     v["clothNormal"] = normals(v["outer"], piece.faces)
-
-
-def lap(piece, cut):
-    """Share the closed front across both thighs so a long stride cannot tear the centre fold."""
-    v = piece.values
-    x, _, z = v["outer"].T
-    width = fade(-0.122, 0.122, x)
-    front = fade(0.018, -0.115, z) * fade(0.30, 0.06, v["arm"])
-    release = fade(106, -59, v["hem"] - cut.drop)
-    lift = 0.80 * fade(0, 130, cut.drop) * release
-    blend(v["weights"], BONES, front * lift, thigh_l=1 - width, thigh_r=width)
 
 
 def stand(shell, shoulder, chef):
@@ -109,10 +97,9 @@ def oven(front, back, end):
 
 
 def closed(block, number, cut, detail):
-    """Keep the original neck and wrists. Let the extended hem move with the nearer thigh."""
+    """Keep the original neck and wrists of the closed tunic and extend its hem."""
     piece = draft(block, cut, fall)
     v = piece.values
-    lap(piece, cut)
     hemline(piece, 9 * v["back"] - 25 * fade(137, 182, abs(v["x"])))
     if cut.style == "linen":
         piece.binding(v["neck"], 8, BAND)
@@ -121,7 +108,7 @@ def closed(block, number, cut, detail):
     piece.seam(v["wrist"] - cut.cuff - 6, 2.2, FACING)
     piece.seam(v["hem"] - cut.hem - 6, 1.8)
     piece.seam(np.maximum(v["y"] - 57, 110 - v["back"] * 175), 2)
-    shell = sew(piece, block.model)
+    shell = jacket(piece, block.model)
     front, back = (Panel(shell, block.shoulder, rear) for rear in (False, True))
     stand(shell, block.shoulder, cut.style == "oven")
     detail(front, back, 1000 * (block.shoulder - block.hip) + cut.drop - 8)

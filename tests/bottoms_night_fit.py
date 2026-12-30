@@ -3,15 +3,48 @@
 import numpy as np
 
 from bottoms_fit import fitted, material, waist
-from bottoms_legs import lining
+from bottoms_legs import hems, lining
 from tattoo_layers import Part, joined
-from underwear_assets import SHAPES, border, shapes
+from tops_relief import depths
+from underwear_assets import SHAPES, shapes
 from underwear_waist import closed, outside, section
 from wardrobe_assets import ASSETS, Library, morph
 
 
 CUTS = range(51, 61)
 SHORTS = (51, 52, 59)
+
+
+def belt(tops, part, hip):
+    """Keep the V-band visible on a bare waist, under fitted tops and in contact with the ring."""
+    shirts = [Part(tops, f"top{i}") for i in (20, 22)]
+    for sign in (-1, 1):
+        for x, y in ((0.090, 0.027), (0.105, 0.040), (0.113, 0.047)):
+            at = [sign * x, hip + y]
+            hits = depths(part, at)
+            tape, cloth, backing = sorted(hits[hits < -0.05])
+            assert 0.0007 < cloth - tape < 0.0025 and cloth < backing
+            assert all(tape - depths(shirt, at).min() > 0.002 for shirt in shirts)
+        hits = depths(part, [sign * 0.017, hip - 0.032])
+        outer, tape, cloth, backing, inner = sorted(hits[hits < -0.05])
+        assert outer < tape < cloth < backing < inner and inner - outer < 0.009
+
+
+def flounces(lib, part):
+    """Keep the triangulation and motion of both layers identical across all six flounces."""
+    attrs = lib.meshes["bottom60"]["primitives"][0]["attributes"]
+    role = lib.read(attrs["TEXCOORD_1"]).reshape(-1, 2)[:, 0]
+    travel = lib.read(attrs["_DRAPE"]).reshape(-1, 3)
+    key = np.column_stack((part.points[:, 1], part.keys[:, 3:], travel))
+    _, same = np.unique(key, axis=0, return_inverse=True)
+    inside = role[part.faces[:, 0]] == 6
+    front = {tuple(same[face]): face for face in part.faces[~inside]}
+    pairs = [(face, front[k]) for face in part.faces[inside, ::-1] if (k := tuple(same[face])) in front]
+    back, outer = np.array(pairs).transpose(1, 0, 2)
+    gap = np.linalg.norm(part.points[back] - part.points[outer], axis=2)
+    pleats = back[np.isclose(gap, 0.002, atol=1e-6).all(axis=1)]
+    assert len(pleats) == 6 * 6 * 48 * 2
+    assert travel[pleats, 1].min() == 0 and travel[pleats, 1].max() > 40
 
 
 def silhouettes(body, hip, lib):
@@ -28,8 +61,13 @@ def silhouettes(body, hip, lib):
     def rise(index):
         return items[index][0][:, 1].max() - hip
 
-    hem = [lib.garment(f"bottomLegs{i}")[0][:, 1].max() for i in SHORTS]
-    assert hem[0] > previous.garment("bottomLegs39")[0][:, 1].max() + 0.040
+    def top_of_hem(library, name):
+        cloth = Part(library, name)
+        _, _, rim, _ = hems(library, name, cloth)
+        return cloth.points[rim, 1].max()
+
+    hem = [top_of_hem(lib, f"bottom{i}") for i in SHORTS]
+    assert hem[0] > top_of_hem(previous, "bottom39") + 0.040
     assert hem[0] > hem[1] > hem[2] and rise(52) > rise(51) + 0.035
     assert width(59, 135) > width(51, 135) + 0.030
     assert width(53, 855) > width(53, 477) + 0.035
@@ -60,7 +98,8 @@ def check(body):
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
     assert set(lib.meshes) == {f"bottom{i}" for i in CUTS} | {f"bottomLegs{i}" for i in SHORTS}
     feet = [Part(layers, name) for name in ("feet", "ankles")]
-    trim = Library("tops-" + body).garment("topTrim5")
+    shirts = Library("tops-" + body)
+    trim = shirts.garment("topTrim5")
     for i in CUTS:
         name = f"bottom{i}"
         cloth = Part(lib, name)
@@ -71,18 +110,19 @@ def check(body):
         assert tuck[:, 1].max() > 0.020 and not back[:, :2].any()
         assert 0.005 < back[:, 2].max() <= 0.023001 and back.min() >= 0
         assert not back[cloth.points[:, 1] < hip[1] - 0.03].any()
+        if i == 60:
+            belt(shirts, cloth, hip[1])
+            flounces(lib, cloth)
         if i not in SHORTS:
-            assert not border(cloth, fitted=True)
+            lining(lib, name, cloth)
             continue
-        lining(lib, name, cloth)
         name = f"bottomLegs{i}"
         legs = Part(lib, name)
         material(lib, name, legs, body)
         legs.check_shapes()
         assert legs.points[:, 1].max() < hip[1] - 0.14
         assert not {"underShirt", "backEase", "underPoint"} & lib.garment(name)[2].keys()
-        legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
-        assert len(border(cloth, legs, fitted=True)) == 40
+        lining(lib, f"bottom{i}", cloth, legs)
         assert all(joined(legs, foot) == 42 for foot in feet)
     silhouettes(body, hip[1], lib)
     tops = waist(body, hip, base, lib, CUTS)

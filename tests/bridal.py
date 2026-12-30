@@ -1,14 +1,18 @@
 """Check the shipped bridal collection and its interfaces with the shared legs and opaque shorts."""
 
+from dataclasses import replace
+
 import numpy as np
 
+from cloth_edges import dress_hem
 from costumes_fit import SHAPES, envelope, layouts, poses
+from dress_sleeves import sleeve, tucked
 from tattoo_layers import Part, joined
 from underwear_assets import border
 from wardrobe_assets import ASSETS, Library
 
+from bridal.build import BODICES, CUTS
 
-CUTS = (*range(26, 38), *range(48, 56))
 
 
 def material(library, name, gown, hip, knee):
@@ -75,17 +79,20 @@ def check(body):
         material(bridal, name, gown, hip, knee)
         outer = border(gown, skin)
         assert expected <= outer | inner and not outer & inner
-        rim = np.array([a for a, _ in outer - expected])
+        vertices, faces, openings = envelope((gown, skin))
+        style = BODICES.get(CUTS[cut].style, CUTS[cut].style)
+        arm = sleeve(bridal, name, gown, replace(CUTS[cut], style=style))
+        rim = np.array([a for a, _ in dress_hem(outer, expected, openings, hip, arm)])
         assert len(rim) >= 48 and rim[:, 1].max() < hip
         assert np.ptp(rim[:, 0]) > 0.35 and np.ptp(rim[:, 2]) > 0.22
         patterns.add(tuple(sorted(map(tuple, rim[:, :3]))))
         silhouette(cut, gown, skin, shoulder, hip, rim)
         assert joined(skin, head) == 85
+        if cut in (27, 49):
+            tucked(bridal, skin, CUTS[cut])
         skin.check_atlas()
         skin.check_shapes()
         gown.check_shapes()
-        vertices, faces, openings = envelope((gown, skin))
-        assert len(openings) == len(outer)
         poses(bridal, np.vstack((vertices, shorts.keys)), np.vstack((faces, shorts.faces + len(vertices))))
     assert len(patterns) == len(CUTS), "Two dresses have the same hem"
 

@@ -2,7 +2,8 @@ local Catalog = require("games.linden.editor.catalog")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
-local Types = require("games.linden.editor.garment_types")
+local Slots = require("games.linden.editor.slots")
+local Garment = require("games.linden.editor.garment_panel")
 local Layout = {tabs = Catalog.tabs}
 
 local function clamp(value, lo, hi)
@@ -24,11 +25,6 @@ local function sections(layout, page, section, y)
     local count = Catalog.sectionCount(page)
     if count == 1 then return y end
     local height, gap = layout.compact and 26 or 36, 4
-    if layout.dense then height, gap = clamp((layout.h - 420) * 0.075 + 20, 20, 26), 3 end
-    if page == 5 then
-        layout.sections, y = Types.buttons(Types.style, section or 1, layout, y, height, gap)
-        return y + (layout.dense and 4 or 12)
-    end
     local rows = count <= 5 and 1 or math.ceil(count / (count > 16 and 5 or 4))
     local first = math.ceil(count / rows)
     for i = 1, count do
@@ -40,10 +36,10 @@ local function sections(layout, page, section, y)
         area.label = Catalog.rows(page, i).title
         layout.sections[i] = area
     end
-    return y + height + (layout.dense and 5 or clamp(layout.h * 0.019, 5, 20))
+    return y + height + clamp(layout.h * 0.019, 5, 20)
 end
 
-function Layout.new(page, section, picker)
+function Layout.new(page, section, picker, draft, mode)
     local w, h = window.size()
     local side, pad = clamp(w * 0.385, 292, 526), clamp(w * 0.027, 16, 40)
     local stage = w - side
@@ -83,13 +79,19 @@ function Layout.new(page, section, picker)
     for i = 1, #Layout.tabs do
         layout.tabs[i] = rect(x + (i - 1) * size / #Layout.tabs, tabsY, size / #Layout.tabs, tabHeight)
     end
+    if mode == "sheet" or mode == "shop" then layout.tabs = {} end
+    if mode == "shop" then layout.roles = rect(x, tabsY, size, tabHeight) end
     local entries = Catalog.rows(page, section)
-    local start = sections(layout, page, section, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
-    local space = math.min(145, (footer - start - 5) / #entries)
+    local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
+    local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
+    local count = page == 5 and draft and Slots.rows(draft, section or 1) or #entries
+    local floor = layout.note and layout.note - (compact and 9 or 14) or footer
+    local space = math.min(page == 5 and 104 or 145, (floor - start - 5) / count)
     local rowH = math.min(tabHeight, space * 0.48)
     local labelH = math.min(compact and 20 or 31, space - rowH - (layout.dense and 3 or 4))
     layout.fontSize = clamp(labelH - 2, 10, compact and 15 or 19)
-    for i, entry in ipairs(entries) do
+    for i = 1, count do
+        local entry = entries[i]
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
@@ -119,6 +121,7 @@ function Layout.new(page, section, picker)
         end
         layout.rows[i] = row
     end
+    if page == 5 and draft then Garment.hint(layout, draft, section or 1) end
     return layout
 end
 

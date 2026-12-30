@@ -80,7 +80,8 @@ def outline(piece, cut, *, design):
     elif shape in ("flash", "chevron", "bolt"):
         sign = 1 if shape == "flash" else -1
         slope = 0.41 * (abs(v["x"]) if shape == "chevron" else v["x"])
-        v["sash"] = v["y"] - 135 - sign * slope
+        depth = np.where(v["arm"] > 0.5, np.minimum(v["y"], 190), v["y"])
+        v["sash"] = depth - 135 - sign * slope
         piece.seam(v["sash"], 38, BAND)
         piece.seam(v["sash"] - 34, 8, BUTTON)
         stripes(piece, (120, 19, BAND), (145, 7, STITCH))
@@ -88,7 +89,7 @@ def outline(piece, cut, *, design):
     elif shape in ("balloon", "varsity"):
         gather(piece, cut, 0 if cut.drop < -100 else 9, 10)
         if shape == "varsity":
-            piece.cut(0.58 - v["arm"], BAND)
+            piece.cut(100 * (0.58 - v["arm"]), BAND)
         for distance in (12, 25):
             piece.seam(np.minimum(v["wrist"], v["hem"]) - distance, 5, STITCH)
     elif shape == "fork":

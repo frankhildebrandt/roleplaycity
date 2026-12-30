@@ -104,7 +104,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                     "tile", &TerrainBatch::tile, "fade", &TerrainBatch::fade,
                                     "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
-                                "add", &SkinBatch::add, "drape", &SkinBatch::drape,
+                                "add", &SkinBatch::add, "drape", &SkinBatch::drape, "fasten", &SkinBatch::fasten,
                                 "fold", &SkinBatch::fold,
                                 "show", &SkinBatch::show, "draw", &SkinBatch::draw<Renderer>);
     auto create = [](int size, sol::function source, LoadingFrame draw) {

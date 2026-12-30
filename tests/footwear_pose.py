@@ -16,11 +16,11 @@ PACKS = {
     "footwear-quarter": range(149, 155), "footwear-service": range(155, 158),
     "footwear-kaje": range(158, 165), "footwear-docklauf": range(165, 193),
     "footwear-klint-city": range(193, 207), "footwear-klint-night": range(207, 221),
-    "footwear-klint-day": range(221, 239), "footwear-klint-studio": range(239, 257),
+    "footwear-klint-day": range(221, 239), "footwear-klint-studio": range(239, 257), "footwear-boardwalk": (257,),
 }
 OPEN = {*range(21, 33), 34, *range(42, 48), *range(68, 83), 89, 90, 91, 92, 94, 95, 97,
         120, *range(122, 128), 130, *range(132, 148), 155, 162, 164, 168, 185, 187, 188, 191,
-        195, 200, 201, 203, 204, 205, 206, 208, 222, 224, 234, 241, 242, *range(245, 252), 253, 255}
+        195, 200, 201, 203, 204, 205, 206, 208, 222, 224, 234, 241, 242, *range(245, 252), 253, 255, 257}
 
 
 def profiles(body):

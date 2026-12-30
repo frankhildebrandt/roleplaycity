@@ -16,22 +16,26 @@ local font = fonts.bold
 
 if arg[3] == "fitting" then return require("tests.skirt_fitting")(renderer, fonts) end
 if arg[3] == "crowd" then return require("tests.skirt_crowd")(renderer) end
-window.resize(1280, 1280)
--- Reserve the last two tiles for the work skirts in a second fit and pose.
-local cuts = {}
+-- Repeat the work, punk and street skirts in a second fit and pose.
+local cuts = {columns = 6}
 for cut = 2, #Skirts.names do cuts[#cuts + 1] = cut end
-cuts[#cuts + 1], cuts[#cuts + 2] = 22, 23
+cuts.originals = #cuts
+for _, cut in ipairs({22, 23, 24, 49, 50}) do cuts[#cuts + 1] = cut end
+cuts.rows = math.ceil(#cuts / cuts.columns)
+window.resize(256 * cuts.columns, 256 * cuts.rows)
 if arg[3] == "pixels" then return require("tests.skirt_pixels")(renderer, cuts) end
 require("tests.skirt_lap")
 
-local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11, 47, 85, 47}
-local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45, 7, 82, 9}
-assert(#Skirts.names == #dyes + 1 and #prints == #dyes)
+local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11, 47, 85, 47, 43, 23}
+local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45, 7, 82, 9, 1, 1}
+assert(#prints == #dyes)
 
+-- Later catalogues repeat the dyes and prints of the first 25 cuts.
 local function outfit(body, cut)
+    local swatch = (cut - 2) % #dyes + 1
     local look = Look.neutral()
     look.body, look.skin, look.outfit, look.trousers = body, 3, 4, 4
-    look.skirt, look.skirtColor, look.skirtPrint = cut, dyes[cut - 1], prints[cut - 1]
+    look.skirt, look.skirtColor, look.skirtPrint = cut, dyes[swatch], prints[swatch]
     return look
 end
 
@@ -45,7 +49,8 @@ local function fit(look)
         if part.kind == 15 and shorts and shorts.kind == 15 and legs and legs.kind == 16 then
             assert(part.mesh ~= shorts.mesh and part.texture == shorts.texture and not part.transparent)
             assert(part.color == Fabrics.palette[look.skirtColor] and part.color == shorts.color)
-            assert(part.variant == look.skirtPrint and shorts.variant == 1 and not shorts.transparent)
+            local finish = look.skirt == 49 and 40 or look.skirt == 50 and 39 or 0
+            assert(part.variant == Fabrics.style(look.skirtPrint, finish) and shorts.variant == 1 and not shorts.transparent)
             return part.mesh
         end
     end
@@ -75,17 +80,17 @@ end
 
 -- Keep the camera level with each hem and advance a full step before the exposure.
 local function sheet(body, name, setup)
-    Studio.sheet(renderer, "skirts-" .. name .. "-" .. body, 5, 5, function(p, i)
+    Studio.sheet(renderer, "skirts-" .. name .. "-" .. body, cuts.columns, cuts.rows, function(p, i)
         local look = outfit(body, cuts[i])
         p.yaw, p.id, p.state.walk = 0.18, 1, 1
         setup(p, look, i)
-        if i > #dyes then
+        if i > cuts.originals then
             p.yaw, look.build, look.fitness = p.yaw + 1.05, 9, 7
             look.shoeCut = look.skirt == 22 and 157 or 156
         end
         local scale = Stature.scale(body, look.height) * (body == 1 and 1.075 or 1)
         p.state.look = Look.encode(look)
-        local zoom = 1.25 * scale
+        local zoom = 0.25 * cuts.rows * scale
         if p.state.sitting then return 9.5 * zoom, 0.52, 3 end
         if p.speed > 0 then return 11.6 * zoom, 0.52 * scale, 3 end
         local distance = i <= 5 and 5.7 or i <= 10 and 6.9 or i <= 15 and 8.3 or i <= 20 and 10.2 or 7.8
@@ -123,4 +128,4 @@ for body = 1, 2 do
         look.top, look.topColor, look.stockings, look.stockingsColor = 6, 2, 10, 3
     end)
 end
-print("PASS skirts | 23 cuts, two rigs, both waist fits, legwear, walking, sprint and seat")
+print("PASS skirts | all cuts, two rigs, both waist fits, legwear, walking, sprint and seat")

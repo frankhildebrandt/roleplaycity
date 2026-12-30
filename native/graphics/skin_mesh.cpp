@@ -7,6 +7,7 @@
 #include "jacket_panel.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
+#include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
 #ifndef RPC_GPU
@@ -33,10 +34,23 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
             dst[n] += weight * delta[n];
     }
 }
+
+// Set the garment's rise on the neutral block. Both layers then receive the same body changes.
+void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
+              std::vector<float>& positions, std::vector<float>& normals) {
+    for (size_t i = 0; i < targets.size(); ++i) {
+        const std::string_view name(mesh.target_names[i]);
+        if (targets[i] <= 0 || (name != "underShirt" && name != "backEase")) continue;
+        deform(positions, normals, mesh.primitives[0].targets[i], targets[i]);
+        targets[i] = 0;
+    }
+    rpc::flattenWaist(positions, body);
+}
 } // namespace
 
-rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
+rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
                         const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart) {
+    const auto& part = mesh.primitives[0];
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
         !part.indices || !part.indices->count || targets.size() > part.targets_count ||
@@ -52,12 +66,20 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     std::vector<float> secondary;
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
         secondary = unpack(data, base->count, cgltf_type_vec2);
+    const bool lining = fit.sleeve != 0 && !fit.armwear;
     std::vector<float> mask, fringe;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
         if (!attribute.name) continue;
         const std::string_view name(attribute.name);
         if (name == "_DETAIL") mask = unpack(attribute.data, base->count, cgltf_type_vec3);
+        if (name == "_DRAPE" && !lining) {
+            mask = unpack(attribute.data, base->count, cgltf_type_vec3);
+            looseWidth = fit.shirt ? shirt::hemWidth(positions, mask, shape.body) : 0.0f;
+            // Restore the signed origin on pinned vertices before the torso interpolates any edges.
+            for (size_t i = 0; i < mask.size(); i += 3)
+                if (mask[i + 1] == 0) mask[i] = mask[i + 2] = 128.0f / 255.0f;
+        }
         if (fit.jacket && name == "_FRINGE") fringe = unpack(attribute.data, base->count, cgltf_type_vec2);
     }
     auto weights = read(cgltf_attribute_type_weights, cgltf_type_vec4);
@@ -68,8 +90,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
-    tuckShirt(positions, shape.body, fit);
-    if (fit.sleeve != 0) jacketLining(positions, mask, shape.body);
+    tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
+    if (lining) jacketLining(positions, mask, shape.body);
+    if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
 
@@ -110,8 +133,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         else
             fitField(positions, normals, field);
     }
-    if (fit.sleeve != 0)
-        panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
+    if (lining) panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
     if (fit.jacket && fit.allowance > 0) {
         JacketPanel drape(shape.body, positions, indices, true);
         drape.settle(fit.under, fit.allowance);

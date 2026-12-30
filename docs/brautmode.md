@@ -39,7 +39,12 @@ freie Haut `dressTrimN`. Die [Kleiderbibliothek](kleider.md) stellt für
 alle Schnitte einmal je Körper die Beine `dressLegs` und die blickdichten,
 einfarbigen `danceShorts` bereit. Der Saum bleibt offen und ist schmal
 nach innen umgeschlagen. Die Hüft- und Kniehöhen für die Drapierung teilen
-sich im GLB denselben Datenblock. Beide Brautbibliotheken belegen 25,88 MiB.
+sich im GLB denselben Datenblock. Beide Brautbibliotheken belegen 25,85 MiB.
+
+Bei Standesamt, Mitternacht, Wirbelsturm und Blütenmantel läuft die Haut
+vier Zentimeter unter dem offenen Ärmel weiter. Am Blütenmantel reicht der
+Ärmel dafür bis knapp vor den Ellbogen. Bei Mitternacht und Wirbelsturm
+bleibt der linke Arm frei.
 
 Mit vorbereiteten Charakterdaten und der Python-Umgebung aus dem
 [Kleiderbau](kleider.md) lassen sich die Modelle neu erzeugen und prüfen.

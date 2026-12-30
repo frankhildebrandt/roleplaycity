@@ -6,7 +6,7 @@ from complexion import fade
 from needlework import FACING, SEQUIN
 from underwear.panels import BAND, BUTTON, STITCH
 
-from ..baltic_parts.panels import hemline, lap, reshape
+from ..baltic_parts.panels import hemline, reshape
 
 
 def zip_track(piece):
@@ -17,7 +17,6 @@ def zip_track(piece):
 def quay(piece, cut):
     """Seal the yoke with a reflective strip and ease the long skirt over the knees."""
     v = piece.values
-    lap(piece, cut)
     zip_track(piece)
     v["shield"] = v["y"] + 0.10 * abs(v["x"]) - 148
     piece.cut(v["shield"], BAND)
@@ -36,7 +35,6 @@ def static(piece, cut):
 
 def heirloom(piece, cut):
     """Turn up two uneven cuffs and let one side hang slightly lower."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["wrist"] - 57 - 0.011 * v["x"], 3)
     piece.seam(v["y"] + (1 - v["back"]) * 200 - 72, 2)
@@ -70,7 +68,6 @@ def crows(piece, cut):
 
 def house(piece, cut):
     """Give the fitted front rounded quarters and split the centre back above the seat."""
-    lap(piece, cut)
     v = piece.values
     piece.cut(v["gap"] - 16, FACING, BAND)
     piece.cut(v["wrist"] - 12, FACING, BAND)

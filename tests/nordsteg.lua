@@ -49,6 +49,7 @@ local function grant(look, trial, owned, brand)
     local added = Ownership.add(owned, trial)
     assert(Ownership.valid(added) and Ownership.accept(added, look, trial, false, false))
     local wardrobe = Picker.new(look, section[1], section.view, added)
+    wardrobe:arrange("brands")
     local count = 0
     for _, group in ipairs(wardrobe.groups) do
         if lines[group.brand] then
@@ -65,6 +66,7 @@ for body = 1, 2 do
     look.coatColor, look.coatPrint = 30, 82
     local code, owned = Look.encode(look), Ownership.add(nil, look)
     local shop = Picker.new(look, section[1], section.view)
+    shop:arrange("brands")
     local seen = {}
     for i, group in ipairs(shop.groups) do
         local range = lines[group.brand]

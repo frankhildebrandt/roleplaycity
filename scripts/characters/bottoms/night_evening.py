@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from complexion import fade
+from dresses.shell import strip
 from underwear.panels import BAND, CLOTH, STITCH
 
 from . import tailoring
@@ -78,39 +80,42 @@ def ring(shell, pattern, side, depth, angles):
 
 
 def tier(shell, rows, radial):
-    """Follow the scallops with a 4 mm lining so a straight return cannot pierce the folds."""
+    """Keep both plies on the same quad diagonal so no fold cuts through the front."""
     outer, lining = [], []
     for row in rows:
         outer.append(shell.add(row))
         inside = row.copy()
-        inside[:, [0, 2]] -= 0.004 * radial
+        inside[:, [0, 2]] -= 0.002 * radial
         lining.append(shell.add(inside))
     for i, trim in enumerate((CLOTH, CLOTH, CLOTH, CLOTH, STITCH, BAND)):
         shell.band(outer[i], outer[i + 1], trim)
-        shell.band(lining[i + 1], lining[i], CLOTH)
+        shell.panel(strip(lining[i], lining[i + 1])[:, ::-1], 6)
     shell.band(lining[0], outer[0], BAND)
     shell.band(outer[-1], lining[-1], STITCH)
+    shell.flounces.append((np.stack(outer), np.stack(lining)))
 
 
 def flounces(shell, pattern, cut):
-    """Turn three scalloped tiers over one another on each bell."""
-    with panel(shell, pattern) as front:
+    """Gather three overlapping flounces, letting the loose edges fall vertically."""
+    with panel(shell, pattern, fitted=True) as front:
         for i in (-1, 1):
-            edge = np.linspace([0.138 * i, pattern.hip + 0.053], [0, pattern.hip - 0.044], 17)
-            front.tape(edge, 0.024, BAND, 0.009)
-        Mount(front, [0, pattern.hip - 0.046], 0.021).ring((0, 1), 26, 19, 4)
+            edge = np.linspace([0.120 * i, pattern.hip + 0.053], [0.013 * i, pattern.hip - 0.034], 21)
+            front.tape(edge, 0.024, BAND, 0.003)
+        Mount(front, [0, pattern.hip - 0.046], 0.012).ring((0, 1), 26, 19, 4)
     angles = np.linspace(-np.pi, np.pi, 48, endpoint=False)
     radial = np.column_stack((np.sin(angles), -np.cos(angles)))
     for side in (-1, 1):
         spread = radial.copy()
-        spread[:, 0] *= np.where(side * radial[:, 0] < 0, 0.29, 1)
+        spread[:, 0] *= 0.20 + 0.80 * fade(-0.80, 0.15, side * radial[:, 0])
         for i, (start, end) in enumerate(((491, 632), (599, 751), (712, 873))):
+            allowance = (0.034 + i * 0.005) * min(1, 76 / cut.ease[-1])
+            phase = 7 * angles + 0.6 * np.sin(3 * angles + i) + 1.15 * i + 0.35 * side
             rows = []
-            for t in (0, 0.24, 0.52, 0.79, 0.91, 0.965, 1):
+            for t in (0, 0.20, 0.46, 0.73, 0.91, 0.96, 1):
                 row = ring(shell, pattern, side, start + t * (end - start), angles)
-                wave = np.cos(8 * angles + 1.8 * i - side * t)
-                lift = 0.004 + t**1.8 * (0.036 + i * 0.007 + 0.016 * wave)
+                wave = 0.85 * np.cos(phase - 0.65 * side * t) + 0.15 * np.sin(4 * angles - i)
+                lift = 0.003 + fade(0.18, 0.98, t) * (allowance + 0.019 * wave)
                 row[:, [0, 2]] += lift[:, None] * spread
-                row[:, 1] += 0.010 * wave * t
+                row[:, 1] += t * (0.010 * wave - 0.004 * np.cos(3 * angles + 0.35 * i))
                 rows.append(row)
             tier(shell, rows, radial)

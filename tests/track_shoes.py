@@ -39,9 +39,9 @@ def ankle(shoe, insert, pivot, case):
 
 
 def clearance(trousers, shoe, sock, pivot, case, shapes):
-    """Keep tongues, heel pulls and shafts beneath each long hem when tucked."""
+    """Keep tongues, heel pulls and shafts beneath each long hem when tucked, above its slanted edge."""
     origin = np.array([pivot[0], 0, pivot[2] + 0.009])
-    heights = np.arange(trousers[0][:, 1].min() + 0.002, 0.19, 0.004)
+    heights = np.arange(trousers[0][:, 1].min() + 0.006, 0.19, 0.004)
     for build, fitness in shapes:
         def shin(item, tucked=False):
             points = shape(item, build, fitness)

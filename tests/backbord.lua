@@ -15,6 +15,7 @@ local groups = {
 local function catalogue(look, group, owned)
     local section = Style[group.section]
     local picker = Picker.new(look, section[1], section.view, owned)
+    picker:arrange("brands")
     for i, family in ipairs(picker.groups) do
         if family.brand == group.brand then
             assert(family.name == "Backbord")

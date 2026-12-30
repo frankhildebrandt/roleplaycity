@@ -6,7 +6,7 @@ local Collection = {room = 64, fields = {}, labels = {}, cuts = {}}
 
 -- The wardrobe is saved in this order. Append fields and labels to keep the released ownership bits in place.
 local function field(key, labels)
-    assert(#labels <= 256, key)
+    assert(#labels <= 1024, key)
     Collection.fields[#Collection.fields + 1], Collection.labels[key] = key, labels
 end
 
@@ -70,6 +70,12 @@ for _, slot in ipairs({"mascot", "shirt", "trousers", "lower", "socks", "gloves"
 end
 
 field("coatClosure", {"Offen", "Geschlossen"})
+
+-- These short choices follow the last published ownership and profile blocks.
+Collection.trims = {"shoePattern", "boxerPattern", "dressGraphic"}
+field("shoePattern", {"Uni", "Blütenbatik", "Holzmaserung", "Holz & Batik"})
+field("boxerPattern", {"Uni", "Kussmund", "Bananen", "Karos"})
+field("dressGraphic", {"Ohne Aufdruck", "Off Duty"})
 
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end

@@ -422,9 +422,9 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 detail, bool translucent, Vector2 folds = {}) {
+              Vector4 detail, bool translucent, const rpc::Fabric& fabric = {}) {
         scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
-                              detail, translucent, texture.patternMap(), folds);
+                              detail, translucent, texture.patternMap(), fabric);
     }
 
     bool visible(double x, double y, double z, float radius) const {

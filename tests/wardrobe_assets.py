@@ -7,6 +7,8 @@ import struct
 
 import numpy as np
 
+from cloth_edges import open_legs
+
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "characters"
 ANGLES = np.linspace(0, 2 * np.pi, 72, endpoint=False)
@@ -38,11 +40,12 @@ class Library:
         if "bufferView" in item:
             return self.view(item["bufferView"], {5121: "u1", 5123: "<u2", 5126: "<f4"}[item["componentType"]])
         width = {"VEC2": 2, "VEC3": 3}[item["type"]]
-        points = np.zeros((item["count"], width), dtype=np.float32)
+        dtype = {5121: "u1", 5123: "<u2", 5126: "<f4"}[item["componentType"]]
+        points = np.zeros((item["count"], width), dtype=dtype)
         if "sparse" in item:
             sparse = item["sparse"]
             indices = self.view(sparse["indices"]["bufferView"], "<u2")
-            points[indices] = self.view(sparse["values"]["bufferView"], "<f4").reshape(-1, width)
+            points[indices] = self.view(sparse["values"]["bufferView"], dtype).reshape(-1, width)
         return points
 
     def garment(self, name):
@@ -57,7 +60,7 @@ class Library:
 
 
 def section(triangles, height, angles=ANGLES):
-    """Project the horizontal intersection segments onto rays from the pelvis."""
+    """Include both endpoints when the same seam rounds to either side of the zero ray."""
     above = triangles[:, :, 1] > height
     cross = above != np.roll(above, 1, axis=1)
     a, b = triangles[cross], np.roll(triangles, 1, axis=1)[cross]
@@ -66,7 +69,8 @@ def section(triangles, height, angles=ANGLES):
     left, right = np.arctan2(points[:, 0], points[:, 2]).reshape(-1, 2).T
     span = (right - left + np.pi) % (2 * np.pi) - np.pi
     start = left + np.minimum(span, 0)
-    return (((angles[:, None] - start) % (2 * np.pi)) <= abs(span)).any(axis=1)
+    distance = (angles[:, None] - start) % (2 * np.pi)
+    return ((distance <= abs(span) + 1e-12) | (distance >= 2 * np.pi - 1e-12)).any(axis=1)
 
 
 def morph(garment, pelvis, build, fitness, short=0):
@@ -198,10 +202,7 @@ def check(body):
     garments = {name: base.garment(name) for name in tops + bottoms + sets}
     cuts = lower_halves(base, garments, bottoms, sets)
     shorts = layers.garment("shorts")
-    faces = shorts[1]
-    edges = np.column_stack((faces.ravel(), np.roll(faces, 1, axis=1).ravel()))
-    _, counts = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
-    assert (counts == 2).all(), "Open base layer"
+    open_legs(*shorts[:2])
     for build, fitness in itertools.product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)):
         visible = {key: coverage(item, pelvis, build, fitness) for key, item in garments.items()}
         for name in sets:
@@ -218,7 +219,7 @@ def check(body):
             assert fly_covered(triangles), ("Seated shorts", body, cut, build, fitness)
         for top, bottom in itertools.product(tops, bottoms + [0, 1]):
             assert (visible[top] | visible[bottom]).all(), (body, build, fitness, top, bottom)
-    print(f"PASS {body} | 63 shapes, opaque waist, seated fly and jacket, closed shorts, matching skeletons and glasses")
+    print(f"PASS {body} | 63 shapes, opaque waist, seated fly and jacket, open shorts hems, matching skeletons and glasses")
 
 
 if __name__ == "__main__":

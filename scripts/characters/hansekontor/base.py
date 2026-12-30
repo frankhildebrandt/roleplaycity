@@ -12,7 +12,6 @@ from tops.tailor import draft
 from underwear.finish import back_ease, skin
 from underwear.panels import BAND, STITCH
 from underwear.shifts import INSERT, PIPING, WAFFLE
-from underwear.weights import stride
 
 
 VESTS = {
@@ -26,13 +25,9 @@ VESTS = {
 
 
 def fitted(block, cut, *, free_hem=False):
-    """Share the trouser waistband's thigh and pelvis weights while keeping the arms independent."""
+    """Keep long sleeve trims clear of the lower torso where the cutting plane crosses it."""
     piece = draft(block, cut, free_hem=free_hem)
     v = piece.values
-    arms = abs(v["x"]) > 260
-    hands = v["weights"][arms]
-    stride(piece, block)
-    v["weights"][arms] = hands
     if cut.sleeve:
         v["arm"] = np.maximum(v["arm"], np.minimum(-v["y"] - 255, 260 - abs(v["x"])))
     return piece

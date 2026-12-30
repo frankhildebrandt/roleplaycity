@@ -19,8 +19,9 @@ def gothic(s):
     role[-6] = BAND
     role[-5:-1, ::8] = BUTTON
     role[-1] = STITCH
-    flare = fade(1.50, 1.92, h) * (9 + 6 * np.cos(4 * a))
-    s.panel(h, a, ease(h) + flare, role, thickness=3)
+    opening = fade(1.50, 1.92, h)
+    flare = opening * (9 + 6 * np.cos(4 * a))
+    s.panel(h, a, ease(h) + flare, role, thickness=3, fall=3 * opening)
 
 
 def opera(s):
@@ -54,10 +55,11 @@ def ruche(s):
     h = np.linspace(0.85 + 0.07 * np.sin(a), WRIST, 42)
     phase = np.linspace(0, 2 * np.pi, len(h))[:, None]
     roll = 0.5 + 0.5 * np.cos(phase * 9 + 1.7 * np.sin(a) + 0.6 * np.sin(3 * a))
-    fullness = (4 + 11 * roll) * np.sin(phase / 2)**0.7
+    loose = np.sin(phase / 2)**0.7
+    fullness = (4 + 11 * roll) * loose
     role = np.zeros((41, len(a)), int)
     role[:2] = role[-3:] = BAND
-    s.panel(h, a, ease(h) + fullness, role)
+    s.panel(h, a, ease(h) + fullness, role, fall=2 * loose)
 
 
 def bell(s):
@@ -69,7 +71,8 @@ def bell(s):
     role = np.zeros((19, len(a)), int)
     role[0] = role[-2] = BAND
     role[-1] = STITCH
-    s.panel(h, a, ease(h) + flare, role, thickness=3)
+    fall = opening**2.5 * (12 + 3 * np.cos(a))
+    s.panel(h, a, ease(h) + flare, role, thickness=3, fall=fall)
 
 
 def balloon(s):
@@ -82,7 +85,7 @@ def balloon(s):
     role = np.zeros((27, len(a)), int)
     role[:2] = role[-2:] = BAND
     role[8] = STITCH
-    s.panel(h, a, ease(h) + (27 * puff + 11 * upper) * fold, role)
+    s.panel(h, a, ease(h) + (27 * puff + 11 * upper) * fold, role, fall=8 * puff)
 
 
 def flounces(s):
@@ -93,6 +96,8 @@ def flounces(s):
         wave = np.cos(8 * a + i * 0.86)
         start = 1.00 + i * 0.29
         h = start + t * (0.33 + 0.027 * wave)
-        rise = (16 + 5 * i + 6 * wave) * t**1.5
+        opening = t**1.5
+        rise = (16 + 5 * i + 6 * wave) * opening
         role = np.array([BAND, CLOTH, CLOTH, CLOTH, CLOTH, LACE, LACE])
-        s.panel(h, a, ease(h) + rise, role[:, None], lace=np.clip(3.5 * (1 - t), 0, 1), thickness=2)
+        s.panel(h, a, ease(h) + rise, role[:, None], lace=np.clip(3.5 * (1 - t), 0, 1),
+                thickness=2, fall=(5 + 2 * i) * opening)

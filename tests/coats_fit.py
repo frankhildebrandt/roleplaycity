@@ -2,8 +2,11 @@
 
 import numpy as np
 
+import coat_motion
+from cloth_edges import cuff_motion, one_loop, open_cuffs
+from costumes_fit import layouts
 from separates_fit import front
-from tattoo_layers import Part, joined
+from tattoo_layers import Part, at_origin, joined
 from underwear_assets import SHAPES, border
 from underwear_waist import closed
 from wardrobe_assets import ASSETS, Library
@@ -43,7 +46,8 @@ def material(library, name, part, cut, shoulder):
         part.check_atlas()
         return
     assert (np.ptp(part.uv, axis=0) > 0.1).all()
-    assert {0, 1, 2, 4} <= set(role) <= set(range(6))
+    assert {0, 1, 2, 4} <= set(role) <= set(range(7))
+    assert (6 in role) == (cut in CUTS)
     assert not np.ptp(role[part.faces], axis=1).any()
     assert not across[role != 3].any() and ((0 <= across) & (across <= 1)).all()
     assert (3 in role) == (cut in (17, 21, 37))
@@ -76,6 +80,22 @@ def sealed(part, hip, levels, name):
         for level in levels:
             row = triangles[(low <= level) & (high > level)]
             assert len(row) and closed(row, level), (name, build, fitness, level)
+
+
+def high_waist(body, coat, hip):
+    """Keep the back of the fan jacket clear of the high jeans waistband on each extreme build."""
+    jeans, _, shapes = Library("bottoms-extra-" + body).garment("bottom26")
+    fitted = jeans + shapes["underShirt"]
+    x, y, z = fitted.T
+    belt = (abs(x) < 0.090) & (y > hip + 0.118) & (z > 0.03)
+    assert belt.any()
+    for i, size in enumerate(("build-decr", "build-incr")):
+        for j, tone in enumerate(("fitness-decr", "fitness-incr"), 2):
+            jacket = (coat.points + coat.offsets[i] + coat.offsets[j])[coat.faces]
+            back = jacket[(jacket[:, :, 2].max(axis=1) > 0.02) & (jacket[:, :, 1].min(axis=1) < hip + 0.15)]
+            for x, y, z in (fitted + shapes[size] + shapes[tone])[belt]:
+                hit, weights = at_origin(back[:, :, :2] - [x, y])
+                assert hit.any() and (back[hit, :, 2] * weights).sum(axis=1).max() > z + 0.002
 
 
 def openings(part, arm, cut):
@@ -125,12 +145,14 @@ def check_open(body):
 
 def check(body):
     base, library = Library(body), Library("coats-" + body)
+    layouts(library)
     assert base.joints == library.joints and np.array_equal(base.bind, library.bind)
     assert set(library.meshes) == {prefix + str(i) for prefix in ("coat", "coatTrim") for i in CUTS}
     hip, shoulder = (-base.bind[base.joints.index(joint), 13] for joint in ("pelvis", "upperarm_r"))
     head = Part(base, "skin")
     keys = set(map(tuple, head.keys))
-    overlap = (-0.027, -0.012, 0.0)
+    elbow, wrist = (-base.bind[base.joints.index(joint), 12:15] for joint in ("lowerarm_r", "hand_r"))
+    overlap = (-0.027, -0.012, 0.0, 0.010, 0.020)
     for i in range(1, 8):
         name = f"trousers{i}"
         sealed(Part(base, name), hip, overlap, name)
@@ -139,17 +161,31 @@ def check(body):
     for i in CUTS:
         cloth, trim = (Part(library, f"{prefix}{i}") for prefix in ("coat", "coatTrim"))
         assert cloth.texture == "fabrics.png" and trim.texture == f"layers-{body}11.jpg"
-        for prefix, part in (("coat", cloth), ("coatTrim", trim)):
-            material(library, f"{prefix}{i}", part, i, shoulder)
-            part.check_shapes()
-        ends = {a for a, _ in border(cloth, trim)}
-        assert len(ends & keys) == 82 and joined(head, trim) == 85
-        waist = ends - keys
-        assert len(waist) >= 30 and all(abs(a[1] - hip + 0.045) < 1e-6 for a in waist)
+        role = material(library, f"coat{i}", cloth, i, shoulder)
+        material(library, f"coatTrim{i}", trim, i, shoulder)
+        cloth.check_shapes()
+        trim.check_shapes()
+        ends = border(cloth, trim)
+        free = {(a, b) for a, b in ends if a not in keys}
+        assert len(ends - free) == 82 and joined(head, trim) == 85
+        lining = set(map(tuple, cloth.keys[role == 6]))
+        waist = {(a, b) for a, b in free if a[1] < hip and abs(a[0]) < 0.26}
+        one_loop(waist)
+        assert all(a in lining for a, _ in waist)
+        rim = np.array([a[:3] for a, _ in waist])
+        assert np.ptp(rim[:, 0]) > 0.32 and np.ptp(rim[:, 2]) > 0.24
+        if i in (8, 11, 13, 14, 17, 18):
+            open_cuffs(free - waist, lining, wrist - elbow)
+            cuff_motion(library, f"coat{i}", cloth)
+        else:
+            assert free == waist
+        if i == 17:
+            high_waist(body, cloth, hip)
         x, y, _ = trim.points.T
         assert not ((abs(x) < 0.145) & (y < shoulder - 0.045)).any()
         chest = shoulder - hip
-        levels = overlap + (0.046, 0.124, chest - 0.180, chest - 0.130, chest - 0.087)
+        levels = tuple(h for h in overlap if hip + h > rim[:, 1].max())
+        levels += (0.046, 0.124, chest - 0.180, chest - 0.130, chest - 0.087)
         sealed(cloth, hip, levels, f"coat{i}")
         shapes.add(tuple(np.round(np.ptp(cloth.points, axis=0), 3)))
     assert len(shapes) == len(CUTS)
@@ -163,3 +199,4 @@ if __name__ == "__main__":
     for body in bodies:
         check(body)
         check_open(body)
+        coat_motion.check(body)

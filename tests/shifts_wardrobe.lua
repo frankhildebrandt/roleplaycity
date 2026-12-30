@@ -1,5 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 local Characters = require("games.linden.character.service")
+local Details = require("games.linden.character.details")
 local Economy = require("games.linden.economy.record")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -19,24 +20,28 @@ local function visit(player, id)
 end
 
 local function family(picker)
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.name == "Rollenmode" then return i, group.ids end
     end
 end
 
 -- Exercise both detail layouts with every high-bit pair and the longest hair escape.
+-- The newest shoe needs the spacious page, which may use the full profile length.
 local function packed()
     for pair = 5, 8 do
-        for _, coat in ipairs({1, 145, Look.limits.coat}) do
+        for _, set in ipairs({{1, 31, 127}, {145, 256, 127}, {Look.limits.coat, 256, 136},
+                {145, Look.limits.shoeCut, Details.longest}, {Look.limits.coat, Look.limits.shoeCut, Details.longest}}) do
+            local coat, shoeCut, longest = unpack(set)
             local look = Look.neutral()
             look.socks, look.neck, look.hat = pair, 4, 3
             look.socksColor, look.socksPrint = Look.limits.socksColor, 128
             look.hair, look.coat = Look.limits.hair, coat
-            look.shoeCut = coat == 1 and 31 or Look.limits.shoeCut
+            look.shoeCut = shoeCut
             look.stockings, look.stockingsCuff, look.stockingsWeave = 26, 16, 5
             local code = Look.encode(look)
             local copy = Look.decode(code)
-            assert(#code <= (coat > 192 and 136 or 127) and Look.encode(copy) == code)
+            assert(#code <= longest and Look.encode(copy) == code)
             for _, key in ipairs(Look.fields) do assert(copy[key] == look[key], key) end
             look.socks = pair - 4
             local previous = Look.encode(look)

@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Stature = require("games.linden.character.stature")
 local Studio = require("tests.studio")
+local Tailoring = require("games.linden.character.tailoring")
 local Wardrobe = require("games.linden.character.wardrobe")
 
 assert(os.ensureDirectory("build"))
@@ -51,12 +52,12 @@ local prints = {
     83, 82, 81, 73, 1, 1, 1, 1, 76, 1, 1, 1, 1, 1, 1,
     2, 3, 81, 1, 1, 1, 82, 3, 1, 1, 1,
 }
-assert(#Coats.names == #dyes + 1 and #prints == #dyes)
+assert(#Coats.names > #dyes and #prints == #dyes)
 
 local function outfit(body, i)
     local look = Look.neutral()
     look.body, look.skin, look.hair = body, (i - 1) % 6 + 1, 1
-    look.coat, look.coatColor, look.coatPrint = i + 1, dyes[i], prints[i]
+    look.coat, look.coatColor, look.coatPrint = i + 1, dyes[(i - 1) % #dyes + 1], prints[(i - 1) % #prints + 1]
     look.trousers, look.lower, look.shoes = (i - 1) % 8 + 1, 3, (i - 1) % 3 + 1
     return look
 end
@@ -70,7 +71,7 @@ local function fitted(look)
             local cut = look.coat
             local finish = (cut == 116 or cut == 131 or cut == 138) and Fabrics.finish.satin or
                            (cut == 125 or cut == 140) and Fabrics.finish.velvet or 0
-            assert(not cloth and not part.transparent and part.variant == look.coatPrint + finish)
+            assert(not cloth and not part.transparent and part.variant == Tailoring.cloth(look, "coat") + finish)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.coatColor])
             if Coats.closed[look.coat] then
                 local trim = parts[i + 1]

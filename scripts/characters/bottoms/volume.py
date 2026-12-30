@@ -50,6 +50,19 @@ def pooling(depth, angle, side):
     return fold * fade(885, 854, depth)
 
 
+def settle(spread, hem, angle):
+    """Spend excess width on folds. The binding spreads their weight across the whole cuff."""
+    offset = spread[:, [0, 2]]
+    slack = np.maximum(0, np.linalg.norm(offset, axis=1) - 0.023)
+    free = fade(175, 0, hem)
+    loose = slack * fade(0, 0.025, slack) * free
+    fold = np.sin(6 * angle + 0.6 * np.cos(3 * angle) + 0.003 * hem)
+    tuck = loose * (0.20 - 0.08 * fold)
+    spread[:, [0, 2]] -= tuck[:, None] * unit(offset)
+    drop = 0.40 * tuck[abs(hem) < 1].mean()
+    spread[:, 1] -= drop * free + 0.0008 * fade(0, 0.012, tuck)
+
+
 def drape(pattern, piece, cut):
     """Blend the seat into the two leg axes. Ease the inseam without crossing the centre plane."""
     v = piece.values
@@ -79,6 +92,8 @@ def drape(pattern, piece, cut):
         instep = np.maximum(0, np.cos(angle))
         spread[:, 1] -= (0.041 - 0.026 * instep + 0.005 * np.sin(4 * angle)) * fade(750, 897, d)
         spread[:, 2] -= 0.016 * instep * fade(792, 888, d)
+    else:
+        settle(spread, v["hem"], angle)
     if cut.style == "paperbag":
         gather = np.cos(18 * np.arctan2(x, -z))
         ruffle = fade(45, 0, v["rise"])

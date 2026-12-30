@@ -62,6 +62,7 @@ local function fittingRoom(renderer, body)
     end
     editor:browse(1)
     local picker = editor.picker
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if wardrobe[group.brand] then
             picker:filter(i)

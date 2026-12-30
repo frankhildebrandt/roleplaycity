@@ -42,16 +42,22 @@ local function dress(self, player, look)
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
     self.batch = SkinBatch.new()
+    local loose, width = nil, 0
     for i, part in ipairs(self.parts) do
-        self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                       (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
+        local span = self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+            (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
         if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
+        if span and i ~= self.parts.skirt and i ~= self.parts.border then
+            loose = loose or {}
+            loose[#loose + 1] = i
+            width = math.max(width, span)
+        end
     end
-    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
+    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width)
     self.motion.flex = Hair.flex(look)
     local slot = self.parts.skirt and self.motion.skirt
-    self.hem = slot and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border)
-    self.motion.lapRest = self.hem and Hem.armRest(look, self.motion) or self.parts.lapRest
+    self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
+    self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
     self.interactions = Interactions.new(self.pose, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
 end

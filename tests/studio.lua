@@ -32,10 +32,11 @@ local function approach(avatar, p, time)
     p.x, p.z, p.distance = x, z, p.lead * p.speed / 60
 end
 
+-- An unnamed sheet returns its pixels to the test instead of keeping a screenshot on disk.
 function Studio.sheet(renderer, name, columns, rows, setup, caption)
     local w, h = window.size()
     window.begin()
-    local raw = name:match("%.raw$")
+    local raw = not name or name:match("%.raw$")
     overlay.clear(raw and 0xff00ff or 0x243b42)
     if not raw then overlay.glow(w / 2, h / 2, w * 0.9, h, 0x86a8a0) end
     for i = 1, rows * columns do
@@ -55,6 +56,7 @@ function Studio.sheet(renderer, name, columns, rows, setup, caption)
         if caption then caption(i, x, y, w / columns, h / rows) end
         overlay.unclip()
     end
+    if not name then return require("tests.picture").take("build") end
     assert(window.screenshot("build/" .. name .. (raw and "" or ".png")))
     window.finish()
 end

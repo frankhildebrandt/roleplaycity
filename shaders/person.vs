@@ -19,6 +19,7 @@ layout(location = 6) in vec3 normalD;
 #ifdef RPC_GPU
 // Placement changes per attachment. All parts of one actor share the following joint palette.
 layout(std140) uniform Placement {
+    vec3 fabricMotion;
     int surface;
     vec4 detail;
     mat4 matModel;
@@ -31,6 +32,7 @@ layout(std140) uniform Former {
 };
 out vec3 former;
 #else
+uniform vec3 fabricMotion;
 uniform int surface;
 uniform vec4 detail;
 uniform mat4 matModel;
@@ -84,12 +86,15 @@ void main() {
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
         mat4 plain = pose;
-        if (surface == 15 && abs(detail.y) > 1.0) fastenJacket(point, n, pose, bone);
+        float grip = 0.0;
+        if (surface == 15 && abs(detail.y) > 1.0) grip = fastenJacket(point, n, pose, bone);
         vec4 original = point;
         rested = point.xyz;
         point = pose * point;
         n = mat3(pose) * n;
         if (surface == 15 && vertexTexCoord.x < -0.75) drape(original, point, n);
+        if ((surface == 15 || surface == 4) && vertexColor.g > 0.0 && vertexColor.g < 1.0)
+            hangEdge(point.xyz, n, mat3(pose), 1.0 - grip);
         folded = point.xyz - vec3(plain * original);
         if (surface == 2 || surface == 8) {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);

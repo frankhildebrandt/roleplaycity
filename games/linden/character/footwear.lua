@@ -34,10 +34,11 @@ local function klintPack(cut)
     return "klint-studio"
 end
 
-for _, item in ipairs(require("games.linden.editor.klint.shoes")) do
+for _, item in ipairs(require("games.linden.character.klint.shoes")) do
     local cut = item[3].shoeCut
     Footwear.names[cut], packs[cut] = item[1], klintPack(cut)
 end
+Footwear.names[257], packs[257] = "Seepromenade · Plateau-Zehentrenner", "boardwalk"
 
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
 function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
@@ -52,6 +53,7 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
     parts.sole = sole(look.body, cut)
     pair.accent, pair.variant = Fabrics.palette[look.shoeAccent], cut
+    if cut == 257 then pair.variant = cut + 1024 * ((look.shoePattern or 1) - 1) end
     local dye = Fabrics.palette[(look.socksColor or 1) - 1]
     local color = socks[look.socks]
     local name = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"

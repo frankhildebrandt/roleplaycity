@@ -87,7 +87,7 @@ for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85
                       105, 110, 113, 114, 115, 118, 122, 124, 125, 127, 131, 133, 134, 144, 145}) do
     short[cut] = true
 end
-for _, item in ipairs(require("games.linden.editor.klint.outer")) do
+for _, item in ipairs(require("games.linden.character.klint.outer")) do
     local cut = item[3].coat
     local pattern = klint[cut]
     Coats.names[cut] = item[1]
@@ -118,7 +118,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut
     local coat = add(piece, Fabrics.texture, 15, Fabrics.palette[look.coatColor or 1], shape, rig)
-    coat.variant = look.coatPrint or 1
+    coat.variant = Tailoring.cloth(look, "coat")
     if model and model.finish then coat.variant = coat.variant + Fabrics.finish[model.finish] end
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end

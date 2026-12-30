@@ -67,6 +67,7 @@ local function gallery(section, index, name, brand)
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker
+    picker:arrange("brands")
     local collection = brand and "Betriebe" or "Viertel"
     for i, group in ipairs(picker.groups) do
         if group.name == collection and (not brand or group.brand == brand) then

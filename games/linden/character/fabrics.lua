@@ -3,6 +3,12 @@ local Palette = require("games.linden.palette")
 
 return {
     texture = "fabrics.png",
+    -- Motifs 1..32 are prints. The upper half of the same field selects a cut-specific finish.
+    style = function(pattern, finish)
+        return (pattern or 1) + 128 * finish
+    end,
+    -- Cut-specific finish that dyes bindings, seams and buttons with the cloth.
+    tonal = 47,
     -- Surface 15 stores the finish in bits 20–21, above print, decal, panel and sock choices.
     finish = {satin = 2^20, lace = 2 * 2^20, velvet = 3 * 2^20},
     palette = Palette.palette,

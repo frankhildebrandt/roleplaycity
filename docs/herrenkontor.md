@@ -81,7 +81,9 @@ Bei der Anprobe der drei Lagen liegt die Arbeitsweste 117 über Hemd und Unterhe
 Der [Generator](../scripts/characters/hansekontor/build.py) verwendet die
 [lokalen CC0-Grundkörper](../assets/characters/README.md) und schreibt je ein
 `tops-hansekontor-<Rig>.glb` mit Stoff und passendem Hautausschnitt pro Modell.
-Die beiden Dateien belegen zusammen 41,70 MiB und teilen sich den vorhandenen Stoffatlas.
+Die beiden Dateien belegen zusammen 44,34 MiB und teilen sich den vorhandenen Stoffatlas.
+An den [offenen Säumen](oberteile.md#einbindung) reicht die Haut in den Ärmel und ins Hemd.
+Die Handschuhanprobe misst die Ärmellänge an der Haut unter dem Umschlag.
 Der [Bewegungstest](../tests/herrenkontor_motion.py) prüft 80 Spielposen pro Figur.
 Im Sitzen misst er rund um den Bund von Hose 67, ob der Saum auf der richtigen Seite bleibt.
 

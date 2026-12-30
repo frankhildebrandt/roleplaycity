@@ -31,39 +31,36 @@ return function(ui, run)
     run(1, "lab-picker")
     press(key.escape)
     assert(ui.editor.active and not ui.editor.picker)
-    local button = ui.editor:layout().klint
-    local clicked, position = input.clicked, input.position
-    input.clicked = function(which) return which == 0 end
-    input.position = function() return button.cx, button.cy end
-    press(-1)
-    input.clicked, input.position = clicked, position
-    assert(ui.editor.picker and ui.editor.picker.piece == 0)
-    press(key.escape)
-    press(string.byte("B"))
-    local rack = assert(ui.editor.picker)
-    assert(#rack.ids == 100)
-    rack.related[9].select()
-    assert(#rack.ids == 25)
-    press(key.right)
-    assert(rack.draft.top == 98 and rack.draft.outfit == 8)
-    run(1, "lab-klint")
-    press(string.byte("E"))
-    assert(#rack.ids == 5 and rack.group == 2)
-    press(key.right)
-    assert(rack.draft.top == 99 and rack.group == 2)
-    press(string.byte("Z"))
-    assert(rack.draft.top == 98)
-    press(key.enter)
-    assert(not ui.editor.picker and ui.editor.draft.top == 98)
+    ui.editor:select(5, 8)
     press(string.byte("F"))
     local tops = assert(ui.editor.picker)
-    assert(tops.groups[tops.group].name == "Korsagen" and #tops.ids == 29)
-    assert(tops.index == 5 and tops.ids[tops.index] == 98)
-    tops:choose(29)
-    assert(tops.draft.top == 122)
+    local function group(name)
+        for i, list in ipairs(tops.groups) do
+            if list.name == name then return tops:filter(i) end
+        end
+        error("Missing group " .. name)
+    end
+    local area = ui.editor:layout().arrangements[2]
+    local clicked, position = input.clicked, input.position
+    input.clicked = function(which) return which == 0 end
+    input.position = function() return area.cx, area.cy end
+    press(-1)
+    input.clicked, input.position = clicked, position
+    assert(tops.arrangement == "occasions")
+    group("Abend")
+    run(1, "lab-occasions")
+    tops:arrange("cuts")
+    group("Korsagen")
+    assert(#tops.ids == 35)
+    press(key.right)
+    assert(tops.draft.top == tops.ids[1] and tops.draft.outfit == 8)
+    press(key.right)
+    assert(tops.draft.top == tops.ids[2])
+    press(string.byte("Z"))
+    assert(tops.draft.top == tops.ids[1])
     run(1, "lab-corsets")
-    press(key.escape)
-    assert(ui.editor.draft.top == 98)
+    press(key.enter)
+    assert(not ui.editor.picker and ui.editor.draft.top == tops.ids[1])
     press(string.byte("Z"))
     assert(require("games.linden.character.look").encode(ui.editor.draft) == original)
     press(key.tab)

@@ -2,7 +2,7 @@
 
 Im Laden findest du die Gruppe **Rollenmode** unter **Wäsche → BHs**,
 **Wäsche → Slips**, **Beine → Strümpfe** und **Beine → Socken**. Mit
-**Übernehmen** probierst du das Teil im Entwurf an. **Mitnehmen** schaltet
+**Anziehen** probierst du das Teil im Entwurf an. **Mitnehmen** schaltet
 die gewählten Teile einzeln frei. Wie bei der bisherigen Kleidung bleiben
 Bargeld und Konto unverändert. Alle 13 Modelle passen auf beide erwachsenen
 Grundformen und lassen sich unabhängig färben und kombinieren.

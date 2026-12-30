@@ -151,8 +151,8 @@ Badeteilen. Er trägt `top=1`, `swimTop=11` und `swimTopColor=1`.
 ## Konstruktion und Nachbau
 
 Die [Hosen und Shorts](../scripts/characters/sielkante/trousers.py)
-haben 1,5 oder 2 mm dicke Umschlagkanten. Die kurzen Schnitte schließen
-über eine innenliegende Blende an die Haut an. Bei `bottom=5/6/7` tragen
+haben 1,5 oder 2 mm dicke Umschlagkanten. Unter den [offenen Säumen](hosen.md#herstellung-und-prüfung)
+der kurzen Schnitte reicht die Haut ein Stück ins Hosenbein. Bei `bottom=5/6/7` tragen
 die Shorts eine eng sitzende Lage darunter. Die langen Jorts 11 verdecken
 die Radlerhose 7 vollständig, deshalb entfällt deren Mesh bis zum Ausziehen.
 Unter dem eng anliegenden Laufshirt 18 rücken beide Bundlagen gemeinsam
@@ -160,9 +160,11 @@ nach innen. Die Anprobe prüft an acht Höhen, dass der Stoff von Leggings,
 Shorts und Shirt in der richtigen Reihenfolge liegt.
 Die [Badehosen](../scripts/characters/sielkante/water.py) verwenden
 1,4–2,6 mm Stoffzugabe vor dem Formen der losen Beine und Verstärkungen.
+Bei `swimBottom=20–23` hängen die Beinabschlüsse offen über der Haut.
+Sie nutzen den gleichen beweglichen Umschlag wie die [Boardshorts](bademode.md).
 
 Mit den [lokalen CC0-Grunddaten](../assets/characters/README.md), Python
-3.12 und NumPy 2.5.5 entstehen vier GLBs mit zusammen 34,11 MiB. Der
+3.12, NumPy 2.5.5 und SciPy 1.18.1 entstehen vier GLBs mit zusammen 35,27 MiB. Der
 Kontrollbau vergleicht jede Datei byteweise mit der ausgelieferten Fassung.
 
 ```sh

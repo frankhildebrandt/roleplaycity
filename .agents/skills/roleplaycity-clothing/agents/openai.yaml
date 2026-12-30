@@ -1,0 +1,4 @@
+interface:
+  display_name: "RoleplayCity · Kleidung und Stofffall"
+  short_description: "Schnitte, offene Säume und Bewegung prüfen"
+  default_prompt: "Prüfe mit $roleplaycity-clothing die Passform und den Stofffall eines Outfits in RoleplayCity."

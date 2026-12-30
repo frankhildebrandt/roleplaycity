@@ -83,6 +83,6 @@ SHIRTS = {
     138: Shirt(Cut("crew", 452, 1, -22, 74, 0, 1.66, 9, 4, 7), 61, 9, pleats, bar.bib, 9),
     139: Shirt(Cut("wing", 461, -14, -30, 75, 0, 1.89, 12, 6, 9), 49, 11, salon, sash(341, 0, 68, FACING)),
     140: Shirt(Cut("bell", 427, -9, -19, 76, 0, 1.47, 13, 4, 12), 38, 9, ivy, flare(8, 34, 15, -16)),
-    141: Shirt(Cut("halter_wrap", 450, 94, 110, 67, 104, 0, 9, 9, 19), 9, 12, pond, sash(285, -.22, 41)),
+    141: Shirt(Cut("halter_wrap", 452, 94, 110, 67, 104, 0, 9, 9, 19), 9, 12, pond, sash(285, -.22, 41)),
     142: Shirt(Cut("scoop", 439, 66, 98, 91, 145, 0, 7, 17, 9), 12, 8, stars, flank(151, 104, 136, SEQUIN)),
 }

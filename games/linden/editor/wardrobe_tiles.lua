@@ -1,5 +1,4 @@
 local Armwear = require("games.linden.character.armwear")
-local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
 local Framing = require("games.linden.editor.framing")
 local Layout = require("games.linden.editor.layout")
@@ -11,7 +10,6 @@ local Tiles = {}
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
-    if picker.piece then cat = picker.line.items[id].slot end
     if cat.field == "shirt" or cat.field == "top" then
         look.coat, look.jacket = 1, 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then
@@ -46,12 +44,13 @@ local function dye(look, slot)
     return Fabrics.palette[look[slot .. "Color"] or 1]
 end
 
-local function fabric(picker, r, value)
-    local look = Pieces.view(picker.draft)
-    local slot = picker.catalogue.field:gsub("Print$", ""):gsub("Motif$", "")
+-- Show a pattern or print in the colour of the garment that carries it.
+function Tiles.fabric(look, field, r, value)
+    look = Pieces.view(look)
+    local slot, kind = field:match("^(.-)(%u%l+)$")
     local color = dye(look, slot)
-    local pattern = picker.print and value or look[slot .. "Print"]
-    local motif = picker.motif and value or look[slot .. "Motif"]
+    local pattern = kind == "Print" and value or look[slot .. "Print"]
+    local motif = kind == "Motif" and value or look[slot .. "Motif"]
     local edge = math.floor(math.min(r.w, r.h))
     local tile = Layout.rect(math.floor(r.cx - edge / 2), math.floor(r.cy - edge / 2), edge, edge)
     require("games.linden.editor.fabric_preview").draw(tile, color, pattern, motif or 1)
@@ -59,7 +58,7 @@ end
 
 -- Cache the static poses of just the visible page. No character is refitted during a normal redraw.
 function Tiles.draw(picker, renderer, r, value, visible)
-    if picker.print or picker.motif then return fabric(picker, r, value) end
+    if picker.print or picker.motif then return Tiles.fabric(picker.draft, picker.catalogue.field, r, value) end
     if picker.palette then
         local color = picker.palette[value]
         overlay.rect(r.x, r.y, r.w, r.h, 6, color or 0x243b42)

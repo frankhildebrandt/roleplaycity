@@ -2,7 +2,7 @@
 
 Die beiden erwachsenen Figuren teilen sich die Nummern im
 [Katalog](../games/linden/character/skirts.lua). Nummer 1 bedeutet „Kein Rock“.
-Für die Schnitte 2 bis 21 lassen sich Oberteil, Jacke, Strümpfe und Schuhe
+Für die Schnitte 2 bis 26 lassen sich Oberteil, Jacke, Strümpfe und Schuhe
 getrennt wählen. `skirtColor` und `skirtPrint` bestimmen Farbe und Muster.
 Für den Kettenfaltenrock passt zum Beispiel Schottenkaro aus dem
 [Stoffkatalog](../games/linden/character/fabrics.lua).
@@ -33,6 +33,37 @@ die Grundlinie vor Falten, schrägen Säumen und Bewegungszugaben.
 | 19 | Fischschwanzrock | 12,8 % | Rückenknöpfe und tiefer, ausgestellter Saum mit Spitze |
 | 20 | Boho-Maxi | 12,6 % | Kordelzug, drei versetzte Faltenstufen und breite Abschlussborte |
 | 21 | Zipfelrock | 33,7 % | Vier lange Spitzen mit eingefassten Kanten |
+
+## Faltenminis
+
+Der [Streetwear-Zuschnitt](../scripts/characters/street/pleats.py) formt jede
+Falte aus zehn Stützpunkten. Beim **Kolleg · Schnürfaltenrock** (49) hängen
+18 schmale Falten unter einem hohen Bund mit acht Ösen und gekreuzten
+Schnürbändern. Die Grundlinie liegt bei 79,8 % der Hüfthöhe.
+Der **Vinyl · Lederfaltenrock** (50) hat zwölf breitere Falten mit gerundeten
+Glanzkanten und eine Grundlinie bei 77,4 %. Die Vorderbahn reicht jeweils etwas
+weiter über den Schoß. Unter den Händen gibt die Seitenbahn nach.
+
+Die beiden Röcke nutzen die Hüft- und Kniepunkte, die Saumbewegung und die
+Innenhose der übrigen Röcke. Beim Schnürfaltenrock stehen die Materialrollen
+0, 1, 2 und 4 für Stoff, Bund, Schnürbänder und Ösen. Rolle 7 markiert
+bei beiden die schmale Innenseite des offenen Saums.
+
+Mit `hemline(shell, hem, support_lap=True)` markiert der
+[Saumgenerator](../scripts/characters/dresses/lining.py) kurze Bahnen mit
+freier Weite über den Knien. Beim Export mit `draped=True` steht die mittlere
+Höhe der Außenkante abzüglich der Hüftgelenkhöhe in `TEXCOORD_1.y`, in Metern.
+Das negative Vorzeichen unterscheidet diese Angabe von einer Druckkoordinate.
+Der [Sitzshader](../shaders/skirt.glsl) lässt die Spannung an der freien
+Kante nach, sobald beide Oberschenkel angehoben sind. So legt sich die
+Vorderbahn auf den Schoß und die Seiten fallen an den Beinen herunter.
+Die zusätzliche Senkung setzt bei 45 % der Strecke von der Hüfte bis zum
+Saum ein. Über dem höchsten Punkt jedes Oberschenkels bleibt der Stoff
+abgestützt. Bei 62 bis 88 % der Oberschenkellänge klingt der Effekt aus.
+Beide Faltenminis und das weite Strickkleid 119 nutzen diese Angabe.
+Eng geschnittene Säume wie beim Bandeaukleid 120 und lange Röcke verwenden
+die normale Abstützung am Knie.
+Bei Spitze bleibt der Kanal für den Verlauf von Naht zu Kante reserviert.
 
 ## Passform und Bewegung
 
@@ -69,21 +100,26 @@ Lackglanz an Schnitt 4.
 
 Die [Saumbewegung](../games/linden/character/skirt_motion.lua) rechnet
 pro Figur mit drei gedämpften Federn für Seitenbewegung, Nachlauf und
-Verdrehung. Schrittphase, Tempoänderung und Drehung regen sie an. Im Sitzen
+Verdrehung. Schrittphase, Laufrichtung, Tempoänderung und Drehung regen sie an. Im Sitzen
 und nach dem Ausschwingen ruhen sie. Die drei Werte stehen in den freien
 Farbkanälen des Rocks. Kleider und das Badekleid samt Borte schwingen auf
-dieselbe Weise. Im vierten Kanal steht vor dem Komma die Musternummer,
+dieselbe Weise. Bei Kostümen teilen sich Schöße und Besatz diesen Nachlauf.
+Im vierten Kanal steht vor dem Komma die Musternummer,
 dahinter die Absatzhöhe des Schuhs in Metern. Der Absatz hält die hintere
 Bahn vom angehobenen Schuh frei und einen langen Saum über dem Boden.
 Der [Rockshader](../shaders/skirt.glsl) lässt die Bewegung erst unterhalb
-der Hüfte einsetzen. Er berücksichtigt die Beinstellung und die gehobene
-Ferse und legt den Stoff im Sitzen über die Knie. Bei hohen Knien steigt
+der Hüfte einsetzen. Erst wenn die Weite aufgebraucht ist, zieht der
+Oberschenkel die Bahn mit. In Knienähe kann die Ferse den hinteren Saum
+anheben. Bei flacher Sohle gleitet der Stoff leichter an der Wade herunter.
+Im Sitzen ruht der Stoff auf den Knien. Bei hohen Knien steigt
 die vordere Falte bis zum Bund an. Die äußere Bahn bleibt unter dem
 Unterarm. Schatten und Hauptbild verwenden denselben Zustand. Es gibt
 keine laufende Netzsimulation auf der CPU.
 
 `Skirts.fit(look, add, parts, targets, animated, lowerSkin)` lädt je Figur
-eine Bibliothek mit den 20 Außenröcken. `Dresses.lower` ergänzt die
+die Bibliothek für den gewählten Schnitt. Die Schnitte 2 bis 21 liegen in
+`skirts`, 22 und 23 in `skirts-service`, 24 in `skirts-kaje` und 49 und 50 in
+`skirts-street`. `Dresses.lower` ergänzt die
 blickdichten, einfarbigen `danceShorts` mit Rolle 6 und die `dressLegs`
 aus der [Kleiderbibliothek](kleider.md). Der Rückgabewert ist die
 Oberfläche der Beine, auf die die Garderobe die Strümpfe legt.
@@ -97,8 +133,10 @@ Mit `--output build/skirts` lässt sich ein zweiter Satz zum Vergleich erzeugen.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/skirts/build.py
+build/characters/venv/bin/python -B scripts/characters/street/pleats.py
 luajit tests/skirts.lua
 build/characters/venv/bin/python -B tests/skirts_fit.py
+build/characters/venv/bin/python -B tests/street_pleats.py
 cmake --build build-gpu --target roleplaycity figure-shape-test
 ctest --test-dir build-gpu -R '^(skirts|figure-shape)$' --output-on-failure
 build-gpu/roleplaycity check3d skirts
@@ -112,9 +150,14 @@ Der Lua-Test prüft die Schichten, die Muster und den Federverlauf bei
 misst Falten und Seitenlinie und prüft die offenen Kanten sowie alle
 63 Kombinationen aus Körperbau und Fitness je Grundkörper. Der native
 Test prüft beide Figuren an den 256 Extremkombinationen der Körperregler.
+Die [Probe der Faltenminis](../tests/street_pleats.py) kontrolliert die beiden
+offenen Kanten, Faltentiefe und Ösen. Sie misst den Abstand zu Strümpfen,
+Innenhose und Oberschenkeln auch in den extremen Körperformen.
 
 Der Grafiktest erzeugt unter `build/` für beide Figuren Vorder- und
-Rückansichten sowie Bildreihen beim Gehen, Sprinten und Sitzen. `pixels`
+Rückansichten sowie Bildreihen beim Gehen, Sprinten und Sitzen.
+Die Schnitte 22 bis 26 erscheinen zusätzlich mit kräftigerer Figur und
+weiter gedrehter Kamera. `pixels`
 misst durch Farbwechsel die Weite im Stand und die sichtbaren
 Strumpfflächen, auch bei hohen Absätzen im Sitzen. Eine Rückenansicht
 prüft, ob die Innenhose hinten unter dem Shirt hervorschaut.

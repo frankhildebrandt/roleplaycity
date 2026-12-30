@@ -39,11 +39,14 @@ end
 
 -- Exercise real exported meshes, ankle seams, stocking layers and the shape cache.
 local function check(look, bare)
-    local _, parts = Wardrobe.fit(Look.decode(Look.encode(look)))
+    local restored = Look.decode(Look.encode(look))
+    assert(restored.shoeCut == look.shoeCut and restored.shoePattern == look.shoePattern)
+    local _, parts = Wardrobe.fit(restored)
     local pair, stockings, printed = nil, 0, false
     for _, part in ipairs(parts) do
         if part.kind == 18 then
-            assert(not pair and not part.transparent and part.variant == look.shoeCut)
+            assert(not pair and not part.transparent and part.variant % 256 == look.shoeCut)
+            assert(math.floor(part.variant / 1024) == (look.shoeCut == 257 and look.shoePattern - 1 or 0))
             assert(part.color == Fabrics.palette[look.shoeColor] and part.accent == Fabrics.palette[look.shoeAccent])
             pair = part.mesh
         elseif part.kind == 16 then stockings = stockings + 1
@@ -53,6 +56,21 @@ local function check(look, bare)
     if look.stockings ~= 1 then assert(stockings == (look.bottom == 2 and 2 or 1)) end
     if look.socksPrint > 1 then assert(printed) end
     return pair
+end
+
+-- Material changes reuse one open pair and its foot mesh on each body.
+local function boardwalk()
+    local pairs = {}
+    Studio.sheet(renderer, "schuhmuster-193", 4, 2, function(p, i)
+        local body, pattern = i <= 4 and 1 or 2, (i - 1) % 4 + 1
+        local look = outfit(body, 257)
+        look.shoeColor, look.shoeAccent, look.shoePattern = 40, 46, pattern
+        local pair = check(look)
+        assert(not pairs[body] or pair == pairs[body])
+        pairs[body] = pair
+        p.id, p.yaw, p.tilt, p.state.look = 1, 0.71, -0.32, Look.encode(look)
+        return body == 1 and 2.85 or 2.65, body == 1 and 0.205 or 0.19, 3
+    end)
 end
 
 local function catalog(body, start, columns, rows)
@@ -102,11 +120,13 @@ local function extra(body)
     end)
 end
 
+boardwalk()
 for body = 1, 2 do
     for cut = 2, #Footwear.names do
         local look = outfit(body, cut)
         local original = check(look)
         look.shoeColor, look.shoeAccent = 1, 7
+        look.shoePattern = 4
         assert(check(look) == original)
         look.stockings, look.stockingsWeave = 9, 2
         assert(check(look) == original)

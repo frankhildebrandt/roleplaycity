@@ -97,12 +97,12 @@ local function inventory()
     local profile = {owned = Ownership.add(owned, nextLook)}
     local preview = setmetatable({player = {}}, Preview)
     local sheet = Sheet.new({draft = look, remember = {}, profile = profile, preview = preview})
-    sheet:select(12)
+    sheet:locate("stockingLength")
     assert(preview.view == "hosiery")
-    sheet.row = 2
+    sheet:locate("stockingsCuff")
     sheet:change(1)
     assert(look.stockings == 11 and look.stockingsCuff == 15)
-    sheet.row = 1
+    sheet:locate("stockingLength")
     sheet:change(-1)
     assert(look.stockings == 2 and look.stockingsCuff == 15)
     sheet:change()

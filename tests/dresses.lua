@@ -38,7 +38,8 @@ local Dresses = load("dresses")
 for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = #Dresses.names + 1}}) do
     assert(Dresses.fit(look) == nil)
 end
-assert(loads == 0 and #Dresses.names == 118 and Dresses.names[1] == "Kein Kleid")
+assert(loads == 0 and #Dresses.names == 120 and Dresses.names[1] == "Kein Kleid")
+local street = {[119] = "Mandarin", [120] = "Bandeau"}
 local names = {}
 for _, label in ipairs(Dresses.names) do
     assert(label:find("%S") and not names[label])
@@ -47,15 +48,17 @@ end
 
 local animated = {"blink1", "speech", "smile", "brow"}
 local function fit(look)
+    local model = street[look.dress] or look.dress
     local texture = {}
     local parts = {{color = 0xe9c5af}}
     local targets = {shape = look.build .. look.fitness}
     Torso.bind(targets, look)
     local function add(name, file, kind, color, shape, rig)
-        assert(name == (#parts == 1 and "dress" .. look.dress or "danceShorts") and shape == targets.shape)
+        assert(name == (#parts == 1 and "dress" .. model or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
         local cut = name ~= "danceShorts" and look.dress
-        local library = cut and cut >= 59 and "dresses-klint-" .. (1 + math.floor((cut - 59) / 6)) or
+        local library = street[cut] and "street-" .. street[cut]:lower() or
+                                cut and cut >= 59 and "dresses-klint-" .. (1 + math.floor((cut - 59) / 6)) or
                         cut and cut >= 57 and "dresses-revier" or cut == 56 and "dresses-trade" or
                         series.bridal.names[cut] and "bridal" or series.nightlife.names[cut] and "nightlife" or "dresses"
         assert(rig.path == "assets/characters/" .. library .. "-" .. body .. ".glb", name)
@@ -64,8 +67,11 @@ local function fit(look)
         return parts[#parts]
     end
     local legs = Dresses.fit(look, add, parts, targets, animated, function() return texture end)
-    assert(#parts == 5 and parts.skirt == 2 and legs == parts[5] and parts[3].variant == 1 and parts[2].variant == look.dressPrint)
-    for i, name in ipairs({"dressTrim" .. look.dress, "dressLegs"}) do
+    assert(#parts == 5 and parts.skirt == 2 and legs == parts[5] and parts[3].variant == 1)
+    local style = (parts[2].variant - look.dressPrint) / 128
+    local finish = look.dress == 119 and 41 or look.dress == 120 and look.dressGraphic == 2 and 42
+    assert(style == (finish and finish + (look.body - 1) * 256 or 0))
+    for i, name in ipairs({"dressTrim" .. model, "dressLegs"}) do
         local skin = parts[i + 3]
         assert(skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
         assert(skin.texture == texture and skin.variant == 0)
@@ -116,6 +122,8 @@ for body = 1, 2 do
                 mesh, count = legs, count + 1
             end
         end
+        look.dressGraphic = 2
+        assert(fit(look) == mesh)
         for build = 1, 9 do
             for fitness = 1, 7 do
                 look.build, look.fitness = build, fitness
@@ -125,5 +133,5 @@ for body = 1, 2 do
         contours(look)
     end
 end
-assert(loads == 30)
+assert(loads == 34)
 print("PASS dresses | " .. count .. " dye and print combinations, 63 shapes, torso controls, separate stockings")

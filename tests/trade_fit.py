@@ -6,14 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from baltic_coats_fit import openings, sleeve_radius
-from costumes_fit import envelope, layouts, poses, read
+from costumes_fit import coverall, envelope, layouts, poses, read
 from drape_fit import attribute, falls, hangs
 from separates_fit import front
 from tattoo_layers import Part, at_origin, joined
+from top_openings import check_join
 from tops_mode_fit import clasp
 from tops_night_fit import coverage
 from torso_fit import CORNERS, Mesh, build, garments
-from underwear_assets import border, shapes
+from underwear_assets import shapes
 from wardrobe_assets import ASSETS, Library
 from dresses.shell import loops
 
@@ -35,15 +36,14 @@ def fabric(lib, name):
 
 
 def covered(lib, head, rig, slot, cut):
-    """Join the neck and both arms exactly, leaving only the head and the lower opening."""
+    """Check the neck and arms, including the independent skin behind a hanging sleeve."""
     cloth = fabric(lib, f"{slot}{cut}")
     skin = f"{slot}Trim{cut}"
     trim = Part(lib, skin)
-    assert trim.texture == f"layers-{rig}11.jpg" and joined(head, trim) == 85
+    assert trim.texture == f"layers-{rig}11.jpg"
     trim.check_atlas()
     shapes(lib, skin, trim)
-    ends = {a for a, _ in border(cloth, trim)}
-    assert len(ends & set(map(tuple, head.keys))) == 82
+    check_join(lib, cloth, trim, head, cut if slot == "top" else None)
     _, weld = np.unique(cloth.keys, axis=0, return_inverse=True)
     assert len(list(loops(weld[cloth.faces]))) == 4
     return cloth, trim
@@ -102,9 +102,8 @@ def suit(lib, head, rig):
         parts.append(part)
     assert roles == {0, 1, 2, 4}
     assert parts[2].texture == f"layers-{rig}11.jpg" and joined(parts[2], head) == 85
-    assert len(border(*parts)) == 82
-    points, faces, rim = envelope(parts)
-    assert len(rim) == 82 and 0.06 < points[faces, 1].min() < 0.14
+    points, faces = coverall(parts)
+    assert 0.06 < points[faces, 1].min() < 0.14
     poses(lib, points.astype(float), faces)
 
 

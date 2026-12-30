@@ -16,10 +16,13 @@ Dresses.names = {
     "Herzrobe", "Karree-Mini", "Raffkleid", "Reverskleid",
     [56] = "Steinofen · Latzschürze",
     [57] = "Laubspiel · Bühnenkleid", [58] = "Jawort · Sommerkleid",
+    [119] = "Mandarine · Strickkleid", [120] = "Schlagzeile · Bandeau-Mini",
 }
+local street = {[119] = "Mandarin", [120] = "Bandeau"}
 
 -- Metres from the shoulder down to the end of each low neckline.
 Dresses.openings = {[21] = 0.109, [22] = 0.083, [23] = 0.107, [24] = 0.120, [67] = 0.109}
+Dresses.openings[119], Dresses.openings[120] = 0.086, 0.076
 
 for _, series in ipairs({Nightlife, Bridal}) do
     for cut, name in pairs(series.names) do
@@ -29,18 +32,19 @@ for _, series in ipairs({Nightlife, Bridal}) do
 end
 
 local packs = {[56] = "dresses-trade", [57] = "dresses-revier", [58] = "dresses-revier"}
+packs[119], packs[120] = "street-mandarin", "street-bandeau"
 
 -- Shoulder roll in radians leaves the fingertips outside the loose folds while standing.
 Dresses.hemRoom = {
     [57] = 0.10, [58] = 0.05,
     [66] = 0.08, [88] = 0.09, [101] = 0.06, [102] = 0.11, [103] = 0.06,
-    [104] = 0.08, [107] = 0.06, [111] = 0.10, [113] = 0.09, [118] = 0.12,
+    [104] = 0.08, [107] = 0.06, [111] = 0.10, [113] = 0.09, [118] = 0.12, [119] = 0.090,
 }
 
 -- Each Klint library holds six consecutive saved cuts and their matching exposed skin.
-for _, item in ipairs(require("games.linden.editor.klint.dresses")) do
+for _, item in ipairs(require("games.linden.character.klint.dresses")) do
     local cut = item[3].dress
-    assert(cut >= 59 and not Dresses.names[cut], cut)
+    assert(cut >= 59 and cut < 119 and not Dresses.names[cut], cut)
     Dresses.names[cut] = item[1]
     packs[cut] = "dresses-klint-" .. (1 + math.floor((cut - 59) / 6))
 end
@@ -75,11 +79,15 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body, packs[cut])
     local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
-    local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
+    local name = street[cut] or cut
+    local fabric = add("dress" .. name, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
     fabric.variant = look.dressPrint
+    if cut == 119 or cut == 120 and look.dressGraphic == 2 then
+        fabric.variant = Fabrics.style(look.dressPrint, cut == 119 and 41 or 42) + (look.body - 1) * 32768
+    end
     parts.skirt = #parts
     return Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
-        skin(body, rig, "dressTrim" .. cut, shape, parts, targets, animated, lowerSkin)
+        skin(body, rig, "dressTrim" .. name, shape, parts, targets, animated, lowerSkin)
     end)
 end
 

@@ -69,13 +69,13 @@ return function(client, game)
         player.resetGranted = true
         profile("saved")
         client:action("sheet")
-        for i = 1, 15 do
-            editor.sheet:select(i)
+        for i, slot in ipairs(require("games.linden.editor.slots")) do
+            editor:visit(slot)
             draw("garderobe-" .. i .. suffix)
         end
-        editor.sheet:focus(2)
+        editor.sheet:locate("socks")
         draw("garderobe-socken" .. suffix)
-        assert(editor.preview.notice and editor.sheet:layout().zoom.w > 0)
+        assert(editor.preview.notice and editor:layout().zoom.w > 0)
         editor.preview.zoom = 0
         draw("garderobe-kombination" .. suffix)
         assert(not editor.preview.notice and editor.preview.player.state.look == player.state.look)

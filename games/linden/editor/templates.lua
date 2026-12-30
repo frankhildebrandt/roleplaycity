@@ -51,4 +51,12 @@ add("Cem", {hair = 48, color = 2, eyes = 3, skin = 4, beard = 2, profile = 2, br
     jaw = 6, height = 6, build = 6, fitness = 7, armSize = 9, thighSize = 7,
     hipWidth = 4, belly = 3, outfit = 2, dye = 3, pants = 6})
 
+-- Character creation also offers styled models. The shop only changes clothing.
+for _, example in ipairs(require("games.linden.editor.roles.street")) do
+    local choices = {outfit = 8, trousers = 8, socks = 4, shoes = 4}
+    for key, value in pairs(example[2]) do choices[key] = value end
+    for key, value in pairs(example[3]) do choices[key] = value end
+    add(example[1], choices)
+end
+
 return Templates

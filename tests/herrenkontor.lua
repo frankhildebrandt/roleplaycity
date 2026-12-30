@@ -18,6 +18,7 @@ local function department(look, slot, brand)
     for _, section in ipairs(Style) do
         if section[1][1] == slot then
             local picker = Picker.new(look, section[1], section.view)
+            picker:arrange("brands")
             for i, group in ipairs(picker.groups) do
                 if group.brand == brand then
                     picker:filter(i)

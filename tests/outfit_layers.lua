@@ -2,6 +2,8 @@ local Look = require("games.linden.character.look")
 local Fabrics = require("games.linden.character.fabrics")
 local Coats = require("games.linden.character.coats")
 local Appearance = require("games.linden.duty.appearance")
+local Tailoring = require("games.linden.character.tailoring")
+local tailored = {coat = true, jacket = true, bottom = true}
 
 -- Capture the weights before the next garment reuses the same target table.
 local function rig(path)
@@ -61,7 +63,8 @@ local function fit(look, expected)
             elseif slot == "swimEdge" or slot == "costumeAccent" then
                 assert(part.variant == 1 and part.color ~= parts[i - 1].color)
             else
-                assert(part.variant == (look[slot .. "Print"] or 1))
+                local pattern = tailored[slot] and Tailoring.cloth(look, slot) or look[slot .. "Print"] or 1
+                assert(part.variant == pattern)
                 assert(part.color == Fabrics.palette[look[slot .. "Color"] or 1])
             end
         end
@@ -260,7 +263,9 @@ local function defaults(body)
     end
     look.stockingsWeave = nil
     fit(look, "trim1 male_casualsuit01 shoes03")
-    look.swim, look.costume, look.dress, look.bottom, look.coat, look.top = 99, 99, Look.limits.dress + 1, Look.limits.bottom + 1, Look.limits.coat + 1, Look.limits.top + 1
+    for _, key in ipairs({"swim", "costume", "dress", "bottom", "coat", "top"}) do
+        look[key] = Look.limits[key] + 1
+    end
     fit(look, "trim1 male_casualsuit01 shoes03")
     look.swim, look.costume, look.dress, look.coat = nil, nil, nil, nil
     look.bottom, look.top, look.stockings, look.socks = 2, 2, 3, 4

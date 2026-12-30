@@ -5,6 +5,19 @@ import numpy as np
 from tattoo_layers import at_origin
 
 
+def hanging_trim(lib, cut, part, shoulder):
+    """Keep the hanging fringe and peplum clear of the wrist. Each ply follows its neighbour."""
+    attrs = lib.meshes[f"top{cut}"]["primitives"][0]["attributes"]
+    drape = lib.read(attrs["_DRAPE"]).reshape(-1, 3)
+    x, y, _ = part.points.T
+    low = y < y.min() + 0.024
+    assert np.ptp(x[low]) < 0.40 and not drape[y > shoulder - 0.20].any()
+    assert drape[low, 1].min() >= 20
+    anchors = part.keys[low, 3:]
+    paired = np.column_stack((anchors, drape[low]))
+    assert len(np.unique(anchors, axis=0)) == len(np.unique(paired, axis=0))
+
+
 def paired_edges(part, shoulder):
     """Only pair faces with identical joint weights and body offsets through every fit."""
     keys = np.unique(part.keys, axis=0)

@@ -2,8 +2,9 @@
 
 import numpy as np
 
+import layers_drape
 from bottoms.pattern import Pattern
-from bottoms.sewing import close, turned
+from bottoms.sewing import cuffs, fold_thickness
 from complexion import fade
 from costumes.block import Block, openings
 from costumes.cuts import Cut
@@ -39,7 +40,7 @@ def binding_distance(points, edges):
 
 
 def foundation(block, cut, number):
-    """Join only the upper skin openings. Both ankles will be closed inside the cloth."""
+    """Join the upper skin openings and leave room for the independent ankle meshes."""
     model = block.model
     cuff = sleeve(model, cut)
     hem = model.points[:, 1] - block.hip * cut.hem
@@ -70,9 +71,10 @@ def foundation(block, cut, number):
 
 
 def leg_shape(piece, pattern, radii, style):
-    """Measure width along the bent leg, tapering the inner side before the legs meet."""
+    """Keep the original calf profile at the new length to measure the spare cloth at the ankle."""
     x, y, z = piece.points.T
     y -= 0.066 * fade(0.25, 0.12, y)
+    piece.values["untucked"] = piece.points.copy()
     depth = (pattern.hip - y) / pattern.scale
     cx, cz = pattern.axis(depth)
     angle = np.arctan2(abs(x) - cx, cz - z)
@@ -121,18 +123,14 @@ def inlays(piece, block, cut):
 
 
 def assemble(piece, pattern, block, cut, number):
-    """Turn both open ankles into the suit before attaching the surface details."""
+    """Turn a narrow facing up each leg, leaving the full opening clear for footwear."""
     shell = Suit()
-    rows = np.column_stack((piece.points, piece.values["rig"]))
-    shell.add(rows)
+    shell.add(np.column_stack((piece.points, piece.values["rig"])))
     keep = piece.material >= 0
     shell.panel(piece.faces[keep], piece.material[keep, None])
-    for edge in openings(piece.points, shell.faces[0])[3:]:
-        facing = rows[edge].copy()
-        inside = turned(shell, edge, facing, "utility")
-        facing += 0.27 * (facing.mean(axis=0) - facing)
-        facing[:, 1] += 0.032
-        close(shell, inside, facing)
+    edges = openings(piece.points, shell.faces[0])[3:]
+    cuffs(shell, edges, piece.values["hem"], "utility", folded=True, lining=0)
+    layers_drape.release(shell, piece, np.concatenate(edges), stiffness=fold_thickness("utility") / 0.0015)
     cut.decorate(shell, pattern, block)
     shell.save(block.model, number)
 

@@ -4,9 +4,7 @@ import numpy as np
 
 from complexion import fade
 from gltf import normals
-from source import BONES
 from underwear.panels import BAND, BUTTON, STITCH
-from underwear.weights import blend
 
 
 def reshape(piece, offset):
@@ -22,15 +20,6 @@ def zip_track(piece):
     piece.cut(piece.values["gap"] - 4, BUTTON, BAND)
 
 
-def lap(piece, cut):
-    """Lift each open front over the nearer thigh as the wearer sits or takes a long stride."""
-    v = piece.values
-    x, _, z = v["outer"].T
-    front = fade(0.018, -0.115, z) * fade(0.30, 0.06, v["arm"])
-    lift = 0.90 * fade(0, 130, cut.drop) * fade(125, -40, v["hem"] - cut.drop)
-    blend(v["weights"], BONES, front * lift, thigh_l=x < 0, thigh_r=x >= 0)
-
-
 def hemline(piece, drop):
     """Blend a change in hem length through the lower body, leaving the sleeves in place."""
     v = piece.values
@@ -40,7 +29,6 @@ def hemline(piece, drop):
 
 def rain(piece, cut):
     """Lift the curved storm yoke and round the corners of the shorter front."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["wrist"] - cut.cuff - 6, 4)
     v["shield"] = v["y"] + 0.0026 * v["x"]**2 + 220 * (1 - v["back"]) - 143
@@ -64,7 +52,6 @@ def regatta(piece, cut):
 
 def shipyard(piece, cut):
     """Turn up a double cuff and join the square yoke along the shoulder blades."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["wrist"] - cut.cuff - 8, 5)
     piece.seam(np.maximum(v["y"] - 72, 0.38 * abs(v["x"]) - 61 + 94 * (1 - v["back"])), 5)
@@ -72,7 +59,6 @@ def shipyard(piece, cut):
 
 def fishtail(piece, cut):
     """Draw two points either side of the centre seam, with a much shorter front."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["y"] - 296 - 180 * v["arm"], 18, BAND)
     x = abs(v["outer"][:, 0]) * 1000
@@ -99,7 +85,6 @@ def quilt(piece, cut):
 
 def trench(piece, cut):
     """Set a narrow cuff strap and a centre vent below the back belt."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["wrist"] - cut.cuff - 17, 18, BAND)
     hemline(piece, -72 * v["back"] * fade(47, 0, 1000 * abs(v["outer"][:, 0])))
@@ -115,7 +100,6 @@ def cutter(piece, cut):
 
 def duffle(piece, cut):
     """Carry the yoke around the upper arms and split off a second cuff band."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(v["y"] + 0.23 * abs(v["x"]) - 111, 7, BAND)
     piece.seam(v["wrist"] - cut.cuff - 25, 16, BAND)
@@ -139,7 +123,6 @@ def pontoon(piece, cut):
 
 def marsh(piece, cut):
     """Round the shirt tails and reinforce the shoulder seams against the rain."""
-    lap(piece, cut)
     v = piece.values
     piece.seam(abs(v["x"]) - 133 - 0.42 * v["y"], 7, BAND)
     hemline(piece, 19 * v["back"] - 33 * fade(114, 191, abs(v["x"])))

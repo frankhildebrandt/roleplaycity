@@ -78,7 +78,7 @@ local function typeAmount(text) step({text = {text:byte(1, -1)}}) end
 press("I")
 local sheet = editor.sheet
 assert(sheet and not editor.inventory and not session.sent)
-sheet:select(2)
+sheet:locate("hat")
 local draft = editor.draft
 local Look = require("games.linden.character.look")
 local coat = Look.neutral()
@@ -86,7 +86,7 @@ coat.outfit, coat.coat, coat.top = 8, 79, 23
 local owned = editor.profile.owned
 editor.draft = coat
 editor.profile.owned = require("games.linden.character.ownership").initial(Look.encode(coat))
-click(sheet:switch())
+click(editor:layout().pockets)
 assert(editor.inventory and labels["Hosentaschen"] and labels[Money.format(me.economy.cash)])
 assert(layout().jacket.label == "Jacke schließen")
 press("V")
@@ -104,7 +104,7 @@ assert(editor.draft.coatClosure == 1)
 sheet.duty, state.duty = duty, duty
 editor.draft, editor.profile.owned = draft, owned
 press("B")
-assert(editor.sheet == sheet and sheet.page == 2 and not editor.inventory and editor.draft == draft)
+assert(editor.sheet == sheet and editor.section == 3 and not editor.inventory and editor.draft == draft)
 press("B")
 -- The wallet gives directions away from a bank. A terminal offers no merchandise.
 tab(2)

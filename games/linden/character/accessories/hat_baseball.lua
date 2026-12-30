@@ -90,6 +90,10 @@ local function cap(cut)
 end
 
 return {
+    studio = cap({radius = 96, height = 145, fullness = 0.26, buckram = 0.13, strap = true, wave = true,
+                  width = 87, reach = 76, rise = -3, drop = 4, square = 0.38}),
+    hood = cap({radius = 90, height = 131, fullness = 0.18,
+                width = 79, reach = 95, base = 22, rise = -15, drop = 9}),
     classic = cap({radius = 92, height = 141, fullness = 0.21, buckram = 0.08,
                    width = 81, reach = 73, base = 40, rise = -6, drop = 14}),
     dad = cap({radius = 93, height = 134, fullness = 0.22, strap = true, wave = true,

@@ -13,8 +13,9 @@ Skirts.names = {
     "Godetrock", "Abendrock mit Schlitz", "Fischschwanzrock", "Boho-Maxi", "Zipfelrock",
     "Drehtakt · Tellerrock", "Sortierfach · Arbeitsrock",
     "Kurzschluss · Punkkilt",
+    [49] = "Kolleg · Schnürfaltenrock", [50] = "Vinyl · Lederfaltenrock",
 }
-for _, item in ipairs(require("games.linden.editor.klint.bottoms")) do
+for _, item in ipairs(require("games.linden.character.klint.bottoms")) do
     local cut = item[3].skirt
     if cut then Skirts.names[cut] = item[1] end
 end
@@ -24,7 +25,7 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local cut = look.skirt
     if cut == 1 or not Skirts.names[cut] then return end
     local body = bodies[look.body]
-    local pack = cut >= 25 and "klint-" .. body or cut >= 24 and "kaje-" .. body or cut >= 22 and "service-" .. body or body
+    local pack = cut >= 49 and "street-" .. body or cut >= 25 and "klint-" .. body or cut >= 24 and "kaje-" .. body or cut >= 22 and "service-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/skirts-" .. pack .. ".glb")
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
@@ -35,6 +36,7 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     parts.skirt = #parts
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look.skirtPrint or 1
+    if cut >= 49 then cloth.variant = Fabrics.style(cloth.variant, cut == 49 and 40 or 39) end
     return Dresses.lower(look, add, parts, targets, animated, lowerSkin, color)
 end
 

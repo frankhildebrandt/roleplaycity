@@ -7,10 +7,17 @@ from gltf import normals
 from layers_mesh import relax
 from underwear.finish import back_ease
 from underwear.panels import BAND, CLOTH, LACE, LEGS, SKIN, STITCH
+from underwear.weights import stride
 
 from .cuts import hemline, openings
 from .sport import inserts
 from .waists import release_tip
+
+
+FLARES = {
+    "bell": (174, 33), "heart": (82, 22), "candy": (91, 13),
+    "lace": (91, 23), "cape": (197, 34), "concert": (197, 21),
+}
 
 
 def cuff(points, joints, length):
@@ -24,8 +31,53 @@ def cuff(points, joints, length):
     return 1000 * ((length - segment) * span - (right - a) @ ((b - a) / span))
 
 
+def folds(points, model, sleeve, distance):
+    """Twist five uneven flutes around each arm segment, mirrored about the spine."""
+    arm = [model.joints[bone + "_r"] for bone in ("upperarm", "lowerarm", "hand")]
+    segment = int(sleeve >= 1)
+    axis = arm[segment + 1] - arm[segment]
+    side = np.cross(axis, [0, 0, 1])
+    radial = points.copy()
+    radial[:, 0] = abs(radial[:, 0])
+    radial -= arm[segment]
+    angle = np.arctan2(radial @ np.cross(side, axis) / np.linalg.norm(axis), radial @ side)
+    return np.cos(5 * angle + 0.009 * distance + 0.5 * np.sin(angle))
+
+
+def loose_sleeve(cut):
+    """Keep puffed sleeves gathered in their cuffs and leave ordinary short sleeves open."""
+    short = 0 < cut.sleeve < 1 and cut.ease >= 8
+    return cut.style in FLARES or (short and cut.style not in ("blouse", "tavern", "carmen", "braid"))
+
+
+def fullness(piece, model, cut):
+    """Release soft folds around the real sleeve, even where its cutting plane crosses the torso."""
+    v = piece.values
+    arms = [i for i, name in enumerate(model.joints) if name.startswith(("upperarm", "lowerarm", "hand"))]
+    v["sleeve"] = v["weights"][:, arms].sum(axis=1)
+    if cut.style == "cape":
+        v["sleeve"][v["x"] < 0] = 0
+    if cut.style not in FLARES:
+        return 0
+    depth, extra = FLARES[cut.style]
+    reach = fade(164, 232, abs(v["x"])) * fade(0.20, 0.84, v["sleeve"])
+    release = fade(depth, 0, v["arm"]) * reach
+    wave = folds(piece.points, model, cut.sleeve, v["arm"])
+    return extra * release * (1 + 0.19 * release * wave)
+
+
+def hip_weights(piece, block):
+    """Match the trouser weights on the uncut hip block, keeping sleeves and hands independent."""
+    v = piece.values
+    arms = abs(v["x"]) > 260
+    hands = v["weights"][arms]
+    stride(piece, block)
+    v["weights"][arms] = hands
+
+
 def shape(piece, block, cut):
     """Keep ease off the armpits and let loose cloth bridge the navel at every build."""
+    hip_weights(piece, block)
     v = piece.values
     points = piece.points
     x, y, z = points.T
@@ -34,24 +86,19 @@ def shape(piece, block, cut):
     if cut.style == "blouse":
         puff = np.exp(-((v["arm"] - 78) / 57)**2) * fade(155, 227, abs(v["x"]))
         ease += 43 * puff * fade(0.042, 0.102, armhole)
-    if cut.style == "bell":
-        ease += 51 * fade(174, 0, v["arm"])
-    if cut.style == "heart":
-        ease += 29 * fade(82, 0, v["arm"]) * fade(160, 222, abs(v["x"]))
     if cut.style in ("surplice", "tie"):
         ease += 24 * np.exp(-((v["arm"] - 88) / 57)**2) * fade(222, 277, abs(v["x"]))
     if cut.style == "carmen":
         ease += 16 * np.exp(-((v["neck"] - 47) / 33)**2) * fade(0.048, 0.098, armhole)
         ease += 13 * np.exp(-((v["arm"] - 62) / 45)**2) * fade(188, 240, abs(v["x"]))
-    if cut.style in ("candy", "lace"):
-        flare = 14 if cut.style == "candy" else 28
-        ease += flare * fade(91, 0, v["arm"]) * fade(161, 234, abs(v["x"]))
     if cut.style in ("fisher", "sailor", "hood", "muscle", "jersey", "track", "shirt",
                      "baseball", "polo", "tie", "crochet"):
         smooth = fade(-145, -270, v["y"]) * fade(200, 145, abs(v["x"]))
         ease += smooth * (10 + 3 * np.cos(10 * np.arctan2(x, -z - 0.035)))
     outward = relax(v["normal"], piece.faces, 5)
     outward[:, 0] *= fade(0, 0.045, abs(x))
+    if loose_sleeve(cut):
+        ease += fullness(piece, block.model, cut)
     v["outer"] = points + 0.001 * ease[:, None] * outward
 
 
@@ -78,6 +125,7 @@ def waist(piece, hip, material=CLOTH):
         piece.cut(1000 * (piece.points[:, 1] - hip) - level, LEGS, material)
     piece.values["untucked"] = piece.points.copy()
     x, y, z = piece.points.T
+    piece.values["waistHeight"] = (y - hip) * 1000
     back = back_ease(y, z, hip)
     angle = np.arctan2(abs(x), -z - 0.033)
     taper = fade(0.150, 0.049, y - hip) * fade(0.29, 0.22, abs(x))
@@ -127,6 +175,7 @@ def bands(piece, cut):
         piece.seam(v["y"] + 178 - abs(v["x"]) * 0.36, 6)
     if style == "peplum":
         piece.seam(v["y"] + 300, 33, BAND)
+        piece.seam(v["hem"] - cut.hem - 3, 3)
     if style == "vneck":
         piece.seam(v["neck"] - cut.binding - 6, 4)
     if style == "heart":

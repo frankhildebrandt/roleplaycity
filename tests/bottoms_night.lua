@@ -1,5 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
+local Tailoring = require("games.linden.character.tailoring")
+local Tops = require("games.linden.character.tops")
 local shorts = {[24] = true, [51] = true, [52] = true, [59] = true}
 local rigs, skin = {}, {}
 
@@ -41,13 +43,14 @@ local function check(look, path)
         assert(texture == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.bottomColor])
         local back = look.top > 1 and 1 or 0
         assert(targets.backEase == back and targets.underShirt == 1 - back)
-        assert(fit == look.build .. look.fitness .. back)
+        assert(targets.overWaist == Tops.overWaist(look))
+        assert(fit == look.build .. look.fitness .. back .. (targets.overWaist and "flat" or ""))
         parts[2] = {}
         return parts[2]
     end
     local legs = Bottoms.fit(saved, add, parts, targets, {}, function() return skin end)
-    assert(targets.backEase == 0.3 and targets.underShirt == 0.7)
-    assert(parts[2].variant == look.bottomPrint and not parts[2].transparent)
+    assert(targets.backEase == 0.3 and targets.underShirt == 0.7 and targets.overWaist == nil)
+    assert(parts[2].variant == Tailoring.cloth(look, "bottom") and not parts[2].transparent)
     if shorts[look.bottom] then
         assert(parts[3] == legs and legs.texture == skin and not legs.transparent)
         assert(legs.color == parts[1].color and legs.kind == 1 and legs.variant == 0)

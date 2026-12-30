@@ -17,10 +17,11 @@ Stockings.names = {
     "Schutzkante · Arbeitsstrumpf", "Kehre · Wandersocke", "Heimkurve · Fußballstutzen",
     "Abendkai · Feinkniestrumpf", "Kilometer · Wadenstulpe", "Außenbahn · Stegstutzen",
     "Fahnenpaar · Kiltstrumpf", "Annahme · Kniesleeve",
+    "Katzen-Overknees", "Kreuz-Overknees",
 }
 Stockings.order = {
     1, 2, 14, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 12, 8, 20, 10, 11, 9, 21, 13, 22, 23,
-    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37,
 }
 Stockings.cuffs = {
     "Feiner Saum", "Rippbund", "Rollsaum", "Sportstreifen", "College", "Halterlos · breit",
@@ -35,7 +36,7 @@ end
 
 -- Footless sleeves and stirrups keep the bare toes visible.
 function Stockings.closedToe(cut)
-    return cut >= 27 and cut <= 31 or cut == 34
+    return cut >= 27 and cut <= 31 or cut == 34 or cut == 36 or cut == 37
 end
 
 -- A reinforced opaque upper panel meets the knitted legs on the same moving seam.

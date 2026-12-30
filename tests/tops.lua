@@ -18,7 +18,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 222 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 229 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -29,14 +29,19 @@ end
 for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = #Tops.names + 1}}) do Tops.fit(look) end
 assert(next(rigs) == nil)
 
+local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood",
+                [227] = "Frill", [228] = "College", [229] = "Vinyl"}
 local function check(look, path)
     local shape = look.build .. look.fitness
+    local style = street[look.top]
+    local panel = style and "Street" .. style or look.top
     local targets = {shape = shape}
     local parts, texture, mesh
     local function lowerSkin() return texture end
     local function add(name, file, kind, color, fit, library)
-        assert(name == "top" .. look.top and fit == shape and library == rigs[path])
-        assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.topColor])
+        local trim = name == "streetLaceEyelets"
+        assert((trim and look.top == 224 or name == "top" .. panel) and fit == shape and library == rigs[path])
+        assert(file == Fabrics.texture and kind == 15 and color == (trim and 0xf3bd59 or Fabrics.palette[look.topColor]))
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
     end
@@ -48,12 +53,16 @@ local function check(look, path)
             look.topPrint = pattern
             parts = {{kind = 1, color = 0xe9c5af}}
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
-            local cloth, trim = parts[2], parts[3]
+            local cloth, trim = parts[2], parts[#parts]
             assert(targets.opening == Tops.openings[look.top])
-            assert(#parts == 3 and cloth.variant == pattern and not cloth.transparent)
+            local variant = pattern
+            if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
+            if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end
+            assert(#parts == (look.top == 224 and 4 or 3) and cloth.variant == variant and not cloth.transparent)
+            if look.top == 224 then assert(parts[3].variant == 1 and parts[3].mesh.name == "streetLaceEyelets") end
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)
             assert(trim.variant == 0 and trim.transparent == false)
-            assert(trim.mesh.name == "topTrim" .. look.top and trim.mesh.path == path)
+            assert(trim.mesh.name == "topTrim" .. panel and trim.mesh.path == path)
             assert(trim.mesh.shape == shape and (not mesh or trim.mesh == mesh))
             mesh = trim.mesh
             count = count + 1
@@ -114,6 +123,8 @@ local function waistbands(body)
     local folded = fit(2)
     assert(folded ~= sleeve and folded.fold == 1 and folded.coat == -1)
     look.vest = 13
+    assert(fit(2) == folded)
+    look.coat = 1
     assert(fit(2) == sleeve)
 end
 
@@ -137,7 +148,7 @@ local packs = {
     Sport = "sport", Arbeit = "work", Retro = "retro", Sommer = "summer", Avantgarde = "avantgarde",
 }
 local klint = {}
-for _, item in ipairs(require("games.linden.editor.klint.tops")) do
+for _, item in ipairs(require("games.linden.character.klint.tops")) do
     local cut = item[3].top
     assert(cut >= 123 and not klint[cut] and Tops.names[cut] == item[1])
     klint[cut] = "tops-klint-" .. assert(packs[item[2]])
@@ -148,7 +159,7 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
+        local library = cut >= 228 and "street-college" or cut >= 223 and "street-tops" or klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
                         cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
                         cut > 62 and "tops-trade" or
                         cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
@@ -167,4 +178,4 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 221 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, " .. #Tops.names-1 .. " cuts, cached waistbands, asymmetric fits and skin maps")

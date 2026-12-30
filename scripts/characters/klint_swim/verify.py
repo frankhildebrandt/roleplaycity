@@ -10,10 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
 
 from costumes_fit import layouts, poses
 from separates_fit import BOTTOM, TOP, combine, heights
-from swimwear_fit import panels
+from swimwear_fit import panels, swim_border
 from tattoo_layers import Part, joined
 from underwear_assets import border
 from wardrobe_assets import ASSETS, Library
+
+SHORTS = (30, 35, 36, 37, 40, 45, 49, 50, 51, 52, 53, 65, 66, 67, 69)
 
 
 def load(body, base, group, prefixes, indices):
@@ -57,13 +59,14 @@ def check(body):
     tops = load(body, base, "tops", TOP, range(115, 155))
     bottoms = load(body, base, "bottoms", BOTTOM, range(30, 70))
     hems, waists = [], []
-    for upper, lower in zip(tops, bottoms, strict=True):
+    pack = Library(f"swimwear-klint-bottoms-{body}")
+    for index, (upper, lower) in enumerate(zip(tops, bottoms, strict=True), 30):
         assert joined(upper[2], skin) == 85 and joined(lower[3], feet) == 42
         panels(combine(upper[:2]), combine(lower[:2]), shoulder, hip)
         pair = combine(upper + lower)
         poses(base, pair.keys.astype(float), pair.faces)
         hems.append(border(*upper))
-        waists.append(border(*lower))
+        waists.append(swim_border(pack, "swimBottom", index, lower, SHORTS))
     for (i, upper), (j, lower) in product(enumerate(hems, 15), enumerate(waists, 24)):
         assert outer <= upper | lower
         hem, waist = upper - outer, lower - outer

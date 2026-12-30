@@ -21,7 +21,7 @@ end
 local function fitted(look)
     local restored = Look.decode(Look.encode(look))
     assert(restored.dress == look.dress and restored.dressColor == look.dressColor)
-    assert(restored.dressPrint == look.dressPrint)
+    assert(restored.dressPrint == look.dressPrint and restored.dressGraphic == look.dressGraphic)
     assert(restored.stockings == look.stockings and restored.stockingsCuff == look.stockingsCuff)
     assert(restored.chest == look.chest and restored.bust == look.bust and restored.neckline == look.neckline)
     for _, key in ipairs(Torso.sides) do assert(restored[key] == look[key]) end
@@ -29,7 +29,9 @@ local function fitted(look)
     local cloth, hosiery = nil, 0
     for i, part in ipairs(parts) do
         if part.kind == 15 and not cloth then
-            assert(not cloth and part.variant == look.dressPrint)
+            local style = look.dress == 119 and 41 or look.dress == 120 and look.dressGraphic == 2 and 42
+            local code = style and Fabrics.style(look.dressPrint, style) + (look.body - 1) * 32768
+            assert(part.variant == (code or look.dressPrint))
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.dressColor])
             assert(not part.transparent)
             local shorts, trim, legs = parts[i + 1], parts[i + 2], parts[i + 3]
@@ -45,6 +47,21 @@ local function fitted(look)
     end
     assert(hosiery == (look.stockings > 1 and 2 or 0))
     return assert(cloth)
+end
+
+-- Switch the bandeau print without changing the cut, the dye or the separate stockings.
+local function street(renderer)
+    Studio.sheet(renderer, "dresses-street", 3, 2, function(p, i)
+        local column = (i - 1) % 3 + 1
+        local look = outfit(i <= 3 and 1 or 2, column == 1 and 119 or 120)
+        look.dressColor, look.dressPrint = column == 1 and 53 or 17, 1
+        look.dressGraphic, look.skin = column == 3 and 2 or 1, 3
+        look.stockings, look.stockingsColor = column == 1 and 36 or 37, 3
+        look.stockingsWeave = column == 1 and 6 or 1
+        fitted(look)
+        p.yaw, p.id, p.state.look = 0.06, 1, Look.encode(look)
+        return look.body == 1 and 5.55 or 5.0, look.body == 1 and 1.01 or 0.92, 0
+    end)
 end
 
 local function catalogue(renderer, first)
@@ -107,6 +124,7 @@ end
 
 return function(renderer)
     assert(#dyes == 24 and #prints == #dyes and #Dresses.names >= #dyes)
+    street(renderer)
     for _, first in ipairs({2, 7, 12, 17, 21}) do catalogue(renderer, first) end
     necklines(renderer, "necklines", 9, 7, 4, 4, 1)
     necklines(renderer, "contours", 9, 7, 7, 7, 5)

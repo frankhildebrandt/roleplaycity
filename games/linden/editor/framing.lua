@@ -65,6 +65,16 @@ function Framing.select(preview, name, look)
     preview.zoom = (name == "full" or name == "torso" and look.jacket == 1 and look.coat == 1) and 0 or 1
 end
 
+-- A catalogue may focus another body part before the first garment is selected.
+function Framing.capture(preview)
+    return {view = preview.view, yaw = preview.player.yaw, zoom = preview.zoom}
+end
+
+function Framing.restore(preview, frame)
+    preview.view, preview.player.yaw, preview.zoom = frame.view, frame.yaw, frame.zoom
+    preview.notice = nil
+end
+
 -- Follow the posed wrist or knuckle through breathing and rotation, including its depth.
 local function anchor(avatar, view, scale)
     local pose, motion = avatar.pose, avatar.motion
@@ -96,7 +106,9 @@ function Framing.place(preview, renderer, look, layout, time)
         base, span = eye - 0.62 * scale, 2.58 * scale
     end
     local full = math.max(span / fit, 0.82 * scale * h / w)
-    local height = full * (1 - zoom) + math.max(shoes and view.height / fit or view.height, view.width * h / w) * scale * zoom
+    local header = layout.layers and layout.layers.y + layout.layers.h + 8
+    local detail = header and view.height * h / (top - header) or shoes and view.height / fit or view.height
+    local height = full * (1 - zoom) + math.max(detail, view.width * h / w) * scale * zoom
     local target = base * (1 - zoom) + y * zoom
     avatar:studioShadow(renderer, player, time, target, height + (view.bone and 0.65 or 0.40))
     local x, z = -math.sin(player.yaw) * 0.060 * scale, -0.10
@@ -111,6 +123,7 @@ function Framing.place(preview, renderer, look, layout, time)
     local distance = height / (2 * math.tan(math.rad(13))) - z * zoom
     local cx = w / 2 + x * zoom * h / height
     local center = shoes and top * 0.50 or (layout.facial or preview.view) and top * 0.535 or h * 0.50
+    if header then center = (top + header) / 2 end
     local cy = 0.46 * fit * h * (1 - zoom) + center * zoom
     return distance, target, height, cx, cy
 end

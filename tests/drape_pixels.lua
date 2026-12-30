@@ -1,7 +1,8 @@
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
-local garments = {{"swim", 11}, {"skirt", 13}, {"skirt", 17}, {"skirt", 18}, {"skirt", 19}, {"skirt", 21}}
+local garments = {{"swim", 11}, {"skirt", 13}, {"skirt", 17}, {"skirt", 18}, {"skirt", 19}, {"skirt", 21},
+                  {"skirt", 49}, {"skirt", 50}, {"dress", 57}, {"dress", 119}, {"dress", 120}}
 for cut = 2, 55 do garments[#garments + 1] = {"dress", cut} end
 local aprons = {{"dress", 56}}
 for _, build in ipairs({1, 9}) do
@@ -22,6 +23,7 @@ local poses = {
     stand = {},
     sprint = {speed = 7.6, lead = 92, look = {shoeCut = 29}},
     recover = {speed = 7.6, lead = 84, look = {shoeCut = 29}},
+    barefoot = {speed = 7.6, lead = 84, look = {shoes = 4, socks = 4}},
     seat = {sitting = true, yaw = math.pi - 0.75, look = {
         build = 9, belly = 9, fullness = 9, hipWidth = 9, glutes = 9, thighSize = 9, calfSize = 9, armSize = 9,
     }},
@@ -147,5 +149,5 @@ return function(renderer, apronOnly)
             end
         end
     end
-    print(("PASS drape | %d fits standing, sprinting in heels and seated"):format(#page))
+    print(("PASS drape | %d fits standing, sprinting barefoot, in heels and seated"):format(#page))
 end

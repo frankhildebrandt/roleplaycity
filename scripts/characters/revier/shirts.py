@@ -10,11 +10,12 @@ from tops.collars import collar
 from tops.cuts import Cut
 from tops.sewing import garment, sew
 from tops.tailor import draft
+from tops.tucks import recess, tail
 from trade.shirts import cuffs
 from trade.trim import snap
 from trade.uniforms import stand
 from underwear.block import Block
-from underwear.finish import back_ease, skin
+from underwear.finish import skin
 from underwear.panels import BAND, CLOTH, STITCH
 
 
@@ -39,12 +40,8 @@ def fall(piece, cut, hip):
     outer[:, 0] += 0.001 * body * radius * np.sin(angle)
     outer[:, 2] -= 0.001 * body * radius * np.cos(angle)
     if cut.style != "auction":
-        height = v["untucked"][:, 1] - hip
-        waist = fade(0.137, 0.068, height) * fade(238, 190, abs(x))
-        inside = v["untucked"].copy()
-        inside[:, 2] += back_ease(inside[:, 1], inside[:, 2], hip)
-        inside -= (inside + [0, 0, 0.026]) * [0.09, 0, 0.09]
-        outer += waist[:, None] * (inside - outer)
+        waist = fade(0.137, 0.068, v["untucked"][:, 1] - hip) * fade(238, 190, abs(x))
+        outer += waist[:, None] * (tail(piece, hip, waist) - outer)
     v["clothNormal"] = normals(outer, piece.faces)
 
 
@@ -142,4 +139,6 @@ def bake(model):
         shell = sew(piece, model, cut)
         decorate(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
         garment(model, f"top{index}", shell, piece, flat_trim=True)
+        if cut.style != "auction":
+            recess(piece)
         skin(piece, model, f"topTrim{index}")

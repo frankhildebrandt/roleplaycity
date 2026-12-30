@@ -31,6 +31,7 @@ end
 -- Name the slot whose garment hangs freely around the legs.
 function Outfit.skirt(look)
     local cut = suit(look)
+    if cut == "costume" then return Costumes.tails[look.costume] and cut end
     if cut then return (cut == "dress" or cut == "swim" and look.swim == 11) and cut end
     return not look.studio and not look.duty and selected(look.skirt, Skirts.names) and "skirt"
 end

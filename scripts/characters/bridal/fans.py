@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from .trims import stiffen
+
 
 def section(anchor, x, y, z):
     """Keep the back piece rigid relative to its mount through every body morph and pose."""
@@ -55,6 +57,7 @@ def eclipse(back, shoulder):
 
 def scroll(back, shoulder):
     """Curl a single bias-cut ribbon up and away from the covered shoulder."""
+    first = back.shell.count
     anchor = back.pin([[0.075, shoulder - 0.115]], 0.003)
     t = np.linspace(0, 1, 91)
     a = 3.78 - t * 11.6
@@ -69,6 +72,7 @@ def scroll(back, shoulder):
     rows = [curl(s, z) for s, z in ((-1, 0), (-0.85, -0.013), (-0.45, -0.028),
                                    (0.45, -0.008), (0.82, -0.025), (1, -0.018))]
     back.shell.facing(rows, [1, 2, 0, 0, 1], curl(0, 0.009), closed=False)
+    stiffen(back, 0.075, shoulder - 0.115, first)
 
 
 def crystals(back, shoulder):

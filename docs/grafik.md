@@ -460,7 +460,7 @@ Mit **O → Effekte → Regen läuft ab** tropft es von Dächern, Vordächern un
 - **Fallrohre** stehen für Zeichnung und Wasser gemeinsam in [downpipes.lua](../games/linden/scenery/buildings/downpipes.lua).
 - **Rinnsteine** beschreibt [gutters.lua](../games/linden/island/streets/gutters.lua). Gullys sitzen alle 18 m. Bei Gefälle läuft das Wasser bergab, sonst zum näheren Gully. An den Rundungen der Kreuzungen und in Klint gibt es noch kein fließendes Wasser im Rinnstein.
 
-Bei 2.560 × 1.600 Pixeln auf Hoch stieg die Bildzeit in `kai-regen` von 57,8 auf 59,5 ms, in `strasse-nachtregen` lag sie mit 64,2 statt 65,8 ms sogar darunter. Die GPU rechnete nebenbei an anderer Arbeit, solche Unterschiede sind dort Rauschen. Deshalb zeichnete eine zweite Messung den Effekt 20-mal im selben Bild. Umgerechnet kostete er im Median 0,5 ms am Kai und 0,4 bis 0,5 ms auf der Straße. Der Test [`runoff`](../tests/runoff_graphics.lua) prüft das Bild, `test runoff` Gefälle, Gullys und Nachladen.
+Bei 2.560 × 1.600 Pixeln auf Hoch stieg die Bildzeit in `kai-regen` von 57,8 auf 59,5 ms, in `strasse-nachtregen` lag sie mit 64,2 statt 65,8 ms sogar darunter. Die GPU rechnete nebenbei an anderer Arbeit, solche Unterschiede sind dort Rauschen. Deshalb zeichnete eine zweite Messung den Effekt 20-mal im selben Bild. Umgerechnet kostete er im Median 0,5 ms am Kai und 0,4 bis 0,9 ms auf der Straße. Der Test [`runoff`](../tests/runoff_graphics.lua) prüft das Bild, `test runoff` Gefälle, Gullys und Nachladen.
 
 ### Hitzeflimmern
 

@@ -16,6 +16,7 @@ class Panels:
         self.uv = corners
         self.values = {name: data[ids] for name, data in values.items()}
         self.material = np.full(len(faces), CLOTH)
+        self.legs = None
 
     @property
     def points(self):

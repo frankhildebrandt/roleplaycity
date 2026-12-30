@@ -13,9 +13,13 @@ from underwear.panels import BAND, CLOTH, STITCH
 
 
 class Waist:
-    def __init__(self, model):
+    def __init__(self, model, *, rise=None):
+        """Raise the upper seam in metres without moving the join to the skirt panels."""
         pattern = Pattern(Block(model))
         cargo = CUTS[14]
+        if rise is not None:
+            height = round(rise / pattern.scale)
+            cargo = cargo._replace(rise=height, band=cargo.band + height - cargo.rise)
         piece = pattern.cut(cargo)
         drape(pattern, piece, cargo)
         ids, local = np.unique(piece.faces[piece.material == BAND], return_inverse=True)

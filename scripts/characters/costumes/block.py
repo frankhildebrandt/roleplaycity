@@ -3,11 +3,13 @@
 import numpy as np
 
 from complexion import fade
+from dresses import cuffs
 from dresses.bodice import neckline, sleeve
 from dresses.shell import loops, packed
 from gltf import normals
-from layers_sport import available, cover, stitch, straps, tailor
+from layers_sport import available, cover, straps, tailor
 from source import DATA, Mesh
+from tops.tailor import folds
 from underwear.panels import Panels
 
 from .fabric import ACCENT, BAND, PRINT, Suit
@@ -22,9 +24,12 @@ def openings(points, faces):
     return neck, left, right, leg_l, leg_r
 
 
-def panels(cloth, values, cut, waist):
+def panels(cloth, values, cut, waist, model, free):
     """Interpolate colour changes through triangles so belts and sleeves have clean edges."""
-    piece = Panels(cloth, np.zeros((*cloth.shape, 2)), {"points": values[:, :3], "rig": values[:, 3:]})
+    data = {"points": values[:, :3], "rig": values[:, 3:]}
+    if free:
+        data["rest"] = model.points
+    piece = Panels(cloth, np.zeros((*cloth.shape, 2)), data)
     x, y, z = piece.points.T
     if cut.style == "jester":
         piece.cut(1000 * x, ACCENT)
@@ -47,7 +52,10 @@ def panels(cloth, values, cut, waist):
     shell = Suit()
     shell.add(np.column_stack((piece.points, piece.values["rig"])))
     shell.panel(piece.faces, piece.material[:, None])
-    return shell
+    edges = openings(piece.points, shell.faces[0])
+    if free:
+        cuffs.turn(shell, edges, free, model, cut, piece.values["rest"])
+    return shell, edges
 
 
 class Block:
@@ -90,22 +98,30 @@ class Block:
         z += blend * (-0.025 - depth * np.cos(angle) - z)
 
     def sew(self, cut, number):
-        """Sew five seams with common joint weights, shape deltas and positions on both sides."""
+        """Keep fitted seams welded and extend the skin into the flared sleeves or trousers."""
         model = self.model
         cuff = sleeve(model, cut)
         hem = model.points[:, 1] - self.hip * cut.hem
         upper = np.maximum(self.minimum, np.minimum(neckline(model, cut.neck), cuff))
         distance = np.minimum(upper, hem)
-        covered = cover(model.faces, self.region, distance)
+        free, under = (), distance
+        if cut.style == "stars":
+            free, under = (1, 2), np.minimum(distance, cuff - 0.085)
+        if cut.style in ("sailor", "reef", "aurora"):
+            free, under = (3, 4), np.minimum(distance, hem - 0.085)
+        covered = cover(model.faces, self.region, under)
         exposed = self.region & ~covered
         fabric = self.helper[distance[self.helper].mean(axis=1) > 0.008]
         edges = openings(model.points, model.faces[covered])
         borders = openings(model.points, fabric)
         points = model.points.copy()
         ids = np.unique(fabric)
-        points[ids] += self.outward[ids] * self.shape(cut, cuff, hem)[ids, None]
-        seams = [list(stitch(points, a, b)) for a, b in zip(borders, edges)]
-        cloth = np.vstack((fabric, *seams))
+        ease = self.shape(cut, cuff, hem)
+        if cut.style == "stars":
+            wave = folds(model.points, model, cut.sleeve, cuff * 1000)
+            ease += (0.009 * wave - 0.006) * fade(0.138, 0, cuff)
+        points[ids] += self.outward[ids] * ease[ids, None]
+        cloth, edges = cuffs.seams(points, fabric, borders, edges, free)
         joined = np.vstack((model.faces[exposed], cloth))
         rings = [(edge, i >= 3) for i, edge in enumerate(edges)]
         values = tailor(packed(points, model.deltas, model.weights), joined, np.unique(cloth), rings)
@@ -117,5 +133,4 @@ class Block:
         for part, region in (("Trim", ~legs), ("Legs", legs)):
             model.skin(f"costume{part}{number}", exposed & region, values[:, :3], smooth,
                        weights=values[:, 15:], **shapes)
-        shell = panels(cloth, values, cut, self.waist)
-        return shell, openings(shell.rows[0][:, :3], shell.faces[0])
+        return panels(cloth, values, cut, self.waist, model, free)

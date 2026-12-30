@@ -12,9 +12,11 @@ def blend(weights, joints, strength, **shares):
         weights[:, joints.index(bone)] += strength * fraction
 
 
-def stride(piece, block, *, waist=(0.130, 0.090)):
-    """Keep the torso weights above the waist transition and share the lower panel between thighs."""
-    x, y, z = piece.points.T
+def stride(piece, block, points=None, *, waist=(0.130, 0.090)):
+    """Keep the torso weights above the waist transition and share the lower panel between thighs.
+
+    Loose garments pass their outer points, as their cloth hangs lower than the helper."""
+    x, y, z = (piece.points if points is None else points).T
     height = y - block.hip
     weights = piece.values["weights"]
     joints = list(block.model.joints)

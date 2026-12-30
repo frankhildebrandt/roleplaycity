@@ -87,7 +87,7 @@ def tavern(front, back):
 
 SHIRTS = {
     193: Shirt(Cut("sailor", 436, 46, 23, 103, 0, .73, 13, 9, 25), 27, 16, shore, sash(345, 0, 39)),
-    194: Shirt(Cut("blouse", 429, 39, 21, 94, 0, .61, 13, 13, 18), 29, 7, milk, flare(12, 27, 12)),
+    194: Shirt(Cut("blouse", 431, 39, 21, 94, 0, .61, 13, 13, 18), 29, 7, milk, flare(12, 27, 12)),
     195: Shirt(Cut("heart", 430, 67, 51, 117, 0, .47, 9, 15, 12), 17, 6, tea, sash(314, .08, 32)),
     196: Shirt(Cut("carmen", 444, 58, 64, 0, 0, 1.21, 15, 24, 27), 32, 13, poppy, flare(13, 31, 8), 13),
     197: Shirt(Cut("bodice", 417, 78, 57, 105, 150, 0, 6, 14, 21), 13, 5, meadow, flank(127, 85, 117, FACING)),

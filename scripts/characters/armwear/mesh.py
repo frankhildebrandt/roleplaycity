@@ -2,6 +2,7 @@
 
 import numpy as np
 
+import layers_drape
 from complexion import fade
 from gltf import normals
 from layers_mesh import boundary
@@ -28,12 +29,12 @@ class Sleeve:
         self.roles = []
         self.count = 0
 
-    def panel(self, length, angle, height, role=CLOTH, *, closed=True, lace=0, thickness=None):
-        """Join adjacent rows. Missing cells expose the original skin and any ink on it."""
-        length, angle, height, lace = np.broadcast_arrays(length, angle, height, lace)
+    def panel(self, length, angle, height, role=CLOTH, *, closed=True, lace=0, thickness=None, fall=0):
+        """Join adjacent rows. Fall measures the free length along the forearm in millimetres."""
+        length, angle, height, lace, fall = np.broadcast_arrays(length, angle, height, lace, fall)
         rows, columns = length.shape
         inside = np.full_like(height, -1) if thickness is None else height - thickness
-        self.patterns.append(np.column_stack([v.ravel() for v in (length, angle, height, lace, inside)]))
+        self.patterns.append(np.column_stack([v.ravel() for v in (length, angle, height, lace, inside, fall)]))
         ids = np.arange(self.count, self.count + length.size).reshape(rows, columns)
         self.count += length.size
         start = ids[:-1] if closed else ids[:-1, :-1]
@@ -69,7 +70,7 @@ class Sleeve:
 
     def save(self, name, *, grain=None):
         """Close fitted edges against the skin. Free hems and tapes keep a narrow turned edge."""
-        length, angle, height, lace, inside = np.vstack(self.patterns).T
+        length, angle, height, lace, inside, fall = np.vstack(self.patterns).T
         p, n, weights, deltas = self.arm.sample(length, angle)
         outer = p + height[:, None] * n * 0.001
         faces = np.vstack(self.faces)
@@ -86,5 +87,6 @@ class Sleeve:
         smooth = normals(outer, faces)
         smooth = np.vstack((smooth, normals(points, shell)[len(p):]))
         uv = extend(grain(length, angle)) if grain else None
+        drape = layers_drape.encode(0.001 * extend(fall)[:, None] * self.arm.forearm) if fall.any() else None
         export(self.arm.model, name, shell, trim, points, extend(weights),
-               {k: extend(v) for k, v in deltas.items()}, smooth, extend(lace), fabric_uv=uv)
+               {k: extend(v) for k, v in deltas.items()}, smooth, extend(lace), fabric_uv=uv, drape=drape)

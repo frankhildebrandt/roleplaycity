@@ -2,9 +2,11 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
-local columns, rows = 5, 5
-local variants = 2
 local tucked = {tucked = true, tuckedHeels = true}
+-- The Klint and street minis end above the knee. The rockabilly circle stands out over its petticoat.
+local minis = {[32] = true, [33] = true, [34] = true, [35] = true, [36] = true, [39] = true, [40] = true,
+               [45] = true, [49] = true, [50] = true}
+local flares = {[21] = 1.40, [43] = 1.80}
 
 -- The shorts normally share the outer dye. Give only the lining a contrasting test color.
 local function lining(fit, color)
@@ -16,11 +18,12 @@ local function lining(fit, color)
 end
 
 -- Change one dye at a time to isolate the visible cloth, lining or stockings in the framebuffer.
+-- The lens covers the whole sheet, so the camera backs away with every row to keep the figures in their tiles.
 local function capture(renderer, cuts, body, pose, color)
     local name = "skirts-layers.raw"
     local original = Wardrobe.fit
     if tucked[pose] then Wardrobe.fit = lining(original, color) end
-    Studio.sheet(renderer, name, columns, rows, function(p, i)
+    Studio.sheet(renderer, name, cuts.columns, cuts.rows, function(p, i)
         local look = Look.neutral()
         look.body, look.top, look.outfit, look.trousers = body, 30, 8, 8
         look.build, look.skirt, look.stockings = pose == "slim" and 1 or 9, cuts[i], 22
@@ -50,7 +53,7 @@ local function capture(renderer, cuts, body, pose, color)
             look.top, look.outfit, look.trousers, look.stockingsColor = 1, 4, 4, 3
             p.state.sitting, p.yaw = true, math.pi
         end
-        if i > #cuts - variants then
+        if i > cuts.originals then
             look.fitness, look.shoeCut = 7, look.skirt == 22 and 157 or 156
             if pose == "seat" then
                 look.top, look.fullness, look.glutes, look.calfSize = 11, 5, 5, 5
@@ -59,9 +62,10 @@ local function capture(renderer, cuts, body, pose, color)
         end
         p.state.look = Look.encode(look)
         local scale = body == 1 and 1.11 or 1
-        if pose == "seat" and i > #cuts - variants then return 9.5 * scale, 0.560 * scale, 0 end
-        if pose == "knees" then return 8.25 * scale, 0.45 * scale, 3 end
-        return 9.5 * scale, (p.state.sitting and 0.36 or 0.72) * scale, 3
+        local near, far = 1.65 * cuts.rows * scale, 1.9 * cuts.rows * scale
+        if pose == "seat" and i > cuts.originals then return far, 0.560 * scale, 0 end
+        if pose == "knees" then return near, 0.45 * scale, 3 end
+        return far, (p.state.sitting and 0.36 or 0.72) * scale, 3
     end)
     Wardrobe.fit = original
     local path = "build/" .. name
@@ -73,7 +77,8 @@ local function capture(renderer, cuts, body, pose, color)
 end
 
 -- Scan the continuous upper panel before measuring where the first stocking actually appears.
-local function scan(a, b, w, h, tile)
+local function scan(a, b, w, h, tile, cuts)
+    local columns, rows = cuts.columns, cuts.rows
     local width, height = w / columns, h / rows
     local left, top = (tile - 1) % columns * width, math.floor((tile - 1) / columns) * height
     local widths, count, first = {}, 0, height
@@ -103,7 +108,7 @@ local function standing(widths, height, cut, label)
     for y = math.floor(0.39 * height), height - 1 do
         widest = math.max(widest, widths[y])
     end
-    local limit = cut == 21 and 1.40 or 1.65
+    local limit = flares[cut] or 1.65
     assert(widest < limit * hip * height, label .. " flares too far at rest")
     if cut == 12 then
         local thigh, edge = width(0.55), width(0.70)
@@ -111,9 +116,20 @@ local function standing(widths, height, cut, label)
     end
 end
 
+-- The second seated camera looks along the thigh. The three minis end before the knee.
+-- Upright, the laced mini ends three percent of the hip height above the club skirt.
+local function coverage(cut, pose, second)
+    if pose == "seat" then
+        if not second then return 0.32 end
+        if cut >= 24 then return 0.38 end
+    elseif cut == 49 and pose ~= "knees" then
+        return 0.47
+    end
+    return 0.50
+end
+
 return function(renderer, cuts)
-    assert(#cuts == columns * rows)
-    window.resize(256 * columns, 256 * rows)
+    local columns, rows = cuts.columns, cuts.rows
     local w, h = window.renderSize()
     local poses = {"slim", "broad", "mixed", "walk", "sprint", "seat", "knees", "tucked", "tuckedHeels"}
     for body = 1, 2 do
@@ -121,7 +137,7 @@ return function(renderer, cuts)
             local a, b = capture(renderer, cuts, body, pose, 8), capture(renderer, cuts, body, pose, 12)
             assert(#a == w * h * 4 and #a == #b)
             for i, cut in ipairs(cuts) do
-                local first, count, widths = scan(a, b, w, h, i)
+                local first, count, widths = scan(a, b, w, h, i, cuts)
                 local label = ("Rig %d skirt %d %s"):format(body, cut, pose)
                 if pose == "slim" then
                     assert(first < 0.28 and count > 0.08 * w * h / (columns * rows), label .. " missing cloth")
@@ -129,9 +145,8 @@ return function(renderer, cuts)
                 elseif tucked[pose] then
                     assert(count == 0, label .. " lining visible below shirt")
                 else
-                    local level = pose == "seat" and i <= #cuts - variants and 0.32 or 0.50
-                    assert(first > level, label .. " exposed thigh")
-                    if cut <= (pose == "knees" and 4 or 12) then
+                    assert(first > coverage(cut, pose, i > cuts.originals), label .. " exposed thigh")
+                    if cut <= (pose == "knees" and 4 or 12) or minis[cut] then
                         assert(count > 100, label .. " missing stockings")
                     end
                     if cut == 17 or cut == 19 or cut == 20 then assert(count == 0, label .. " open panel") end

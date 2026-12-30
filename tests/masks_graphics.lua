@@ -20,24 +20,31 @@ window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local fonts = require("engine.client.fonts").new()
 
--- Count each accessory on its own. Hair and glasses are separate skinned parts.
+-- Count each accessory on its own, with every part it hangs on the figure. Hair and glasses are separate skinned parts.
 local function measure(key, id)
     local probe, look = {}, Look.neutral()
     look[key] = id
     function probe:attach(model, _, bone)
-        assert(not self.model and bone == "head")
-        self.model = model
+        assert(bone == "head" or key == "headwear" and bone == "spine_03")
+        self.models[#self.models+1] = model
     end
     local function draw(distance)
-        probe.model = nil
+        probe.models = {}
         Accessories.draw(probe, nil, look, distance)
-        return assert(probe.model)
+        return assert(probe.models[1] and probe.models)
     end
-    local near, far = draw(1), draw(12)
-    assert(near ~= far and draw(11.9) == near and draw(30) == far)
-    assert(near:bytes() > far:bytes() and far:bytes() > 0)
-    assert(near:bytes() < 1024^2 and far:bytes() < 256*1024)
-    print(("%02d %-18s %7d / %7d bytes"):format(id, Clothing.labels[key][id], near:bytes(), far:bytes()))
+    local function bytes(models)
+        local sum = 0
+        for _, model in ipairs(models) do sum = sum + model:bytes() end
+        return sum
+    end
+    local near, far, edge, distant = draw(1), draw(12), draw(11.9), draw(30)
+    assert(#near == #far)
+    for i, model in ipairs(near) do assert(model ~= far[i] and edge[i] == model and distant[i] == far[i]) end
+    local detail, simple = bytes(near), bytes(far)
+    assert(detail > simple and simple > 0)
+    assert(detail < 1024^2 and simple < 256*1024, Clothing.labels[key][id])
+    print(("%02d %-18s %7d / %7d bytes"):format(id, Clothing.labels[key][id], detail, simple))
 end
 for id = 5, Look.limits.mask do measure("mask", id) end
 for id = 26, Look.limits.headwear do measure("headwear", id) end

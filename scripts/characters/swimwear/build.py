@@ -8,12 +8,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import layers_drape
 from dresses.pack import compact
 from dresses.shell import drape_pivots, unit
 from gltf import normals
 from layers_mesh import Model
 from source import OUTPUT
-from tops.sewing import sew
 from underwear.block import Block
 from underwear.finish import export, skin, targets
 from underwear.panels import CLOTH, LEGS
@@ -21,6 +21,7 @@ from underwear.panels import CLOTH, LEGS
 from swimwear import panels
 from swimwear.cuts import CUTS
 from swimwear.details import collar, decorate
+from swimwear.hems import swim_shell
 from swimwear.skirt import drape
 from swimwear.tailor import EDGE, tailor
 
@@ -39,9 +40,11 @@ def fabric(shell, model, piece, number, prefix="swim", *, draped=False):
     edge = roles == EDGE
     weights = rows[:, 3 * (len(deltas) + 1):]
     pivots = drape_pivots(model) if draped else None
+    motion = layers_drape.motion(shell, points)
     for name, selected in ((prefix, ~edge), (prefix + "Edge", edge)):
         masks = np.where(edge[selected], CLOTH, roles[selected])
-        export(model, f"{name}{number}", faces[selected], masks, points, weights, deltas, smooth, lace, pivots=pivots)
+        export(model, f"{name}{number}", faces[selected], masks, points, weights, deltas, smooth, lace,
+               pivots=pivots, drape=motion)
 
 
 def bake(body, height, output):
@@ -55,7 +58,7 @@ def bake(body, height, output):
         panels.bikinis(piece, cut.style)
         panels.beach(piece, cut.style)
         panels.neoprene(piece, block, cut.style)
-        shell = sew(piece, model)
+        shell = swim_shell(piece, model, cut.style)
         if cut.style == "dress":
             drape(shell, model, index)
         if cut.style in ("shorty", "surf"):

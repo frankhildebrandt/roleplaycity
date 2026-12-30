@@ -2,7 +2,7 @@
 
 Geh im Modehaus in die Anprobe und öffne mit **G** die Galerie. Unter **Reviere**
 siehst du jeden Look an deiner Figur. **Q/E** wechselt die Kollektion, die Pfeile
-wechseln den Look. **R** holt deinen Entwurf zurück. Mit **Übernehmen** kommst du
+wechseln den Look. **R** holt deinen Entwurf zurück. Mit **Anziehen** kommst du
 zurück in die Anprobe und kannst weitere Teile austauschen. Erst **Mitnehmen**
 legt die Auswahl kostenlos in die Garderobe.
 

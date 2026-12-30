@@ -20,7 +20,7 @@ from workwear_fit import clearances, width
 
 
 def trousers(body, base, layers, lib):
-    """Distinguish the actual shin widths and weld all four shape targets along both leg openings."""
+    """Distinguish the actual shin widths and check both open hems across all shape targets."""
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
     trim = Library("tops-" + body).garment("topTrim5")
     cuts = range(65, 71)
@@ -33,10 +33,9 @@ def trousers(body, base, layers, lib):
             assert {"backEase", "underShirt"} <= lib.garment(name)[2].keys()
             coverage(lib, name, hip, trim)
         if name.startswith("bottom"):
-            assert not border(part, fitted=True)
+            lining(lib, name, part)
     shorts, legs = parts["overShorts9"], parts["overShortsLegs9"]
-    lining(lib, "overShorts9", shorts)
-    assert len(border(shorts, legs, fitted=True)) == 40
+    lining(lib, "overShorts9", shorts, legs)
     assert all(joined(legs, Part(layers, name)) == 42 for name in ("ankles", "feet"))
     clearances(body, lib, hip, (9,))
     waist(body, hip, base, lib, cuts)
@@ -57,7 +56,7 @@ def neoprene(body, layers, lib):
             part.check_atlas()
     upper = [Part(previous, key + "15") for key in TOP]
     assert joined(lower[-1], Part(layers, "feet")) == 42
-    assert border(*lower) == border(*(Part(previous, key + "15") for key in BOTTOM))
+    assert border(*lower) == border(*(Part(previous, key + "12") for key in BOTTOM))
     assert len(border(*lower, fitted=True)) == 98
     shoulder, hip = [-lib.bind[lib.joints.index(name), 13] for name in ("upperarm_r", "pelvis")]
     panels(combine(upper[:2]), combine(lower[:2]), shoulder, hip)

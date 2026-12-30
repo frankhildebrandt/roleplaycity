@@ -51,14 +51,6 @@ def sleeve_radius(part, arm, bones):
     return np.linalg.norm(delta[samples] - along[samples, None] * axis, axis=1).max(initial=0)
 
 
-def lap(part, joints, hip):
-    """Keep the two long front panels moving with their own thigh above seated trousers."""
-    x, y, z = part.points.T
-    for sign, bone in ((-1, "thigh_l"), (1, "thigh_r")):
-        panel = (z < -0.12) & (y < hip - 0.032) & (x * sign > 0.05) & (x * sign < 0.15)
-        assert panel.any() and influence(part, joints.index(bone))[panel].min() > 0.8
-
-
 def fishtail(edge):
     """Keep both points below the central notch and well below the front of the parka."""
     x, y, z = edge.T
@@ -91,14 +83,12 @@ def check(body, directory):
         waists[i] = np.ptp(x[(abs(x) < 0.235) & (abs(shoulder - y - 0.285) < 0.016)])
         edge = openings(part, arm, i)
         hems[i] = hip - edge[:, 1].min()
-        if i in (93, 96, 98, 100):
-            lap(part, base.joints, hip)
         if i == 96:
             fishtail(edge)
     assert {i for i in IDS if hems[i] < -0.045} == SHORT
     assert len({round(value, 3) for value in hems.values()}) == len(IDS)
     assert 0.017 < waists[96] - max(waists[i] for i in (92, 93, 98, 99)) < 0.030
-    print(f"PASS {body} | 12 Baltic jackets, 63 shapes, open fronts, sleeve radii, lap and split tails")
+    print(f"PASS {body} | 12 Baltic jackets, 63 shapes, open fronts, sleeve radii and split tails")
 
 
 if __name__ == "__main__":

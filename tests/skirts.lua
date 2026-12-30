@@ -21,7 +21,7 @@ function env.require(name)
 end
 local Skirts = setfenv(assert(loadfile("games/linden/character/skirts.lua")), env)()
 local unique = {}
-assert(#Skirts.names == 48 and Skirts.names[1] == "Kein Rock")
+assert(#Skirts.names == 50 and Skirts.names[1] == "Kein Rock")
 for _, label in ipairs(Skirts.names) do
     assert(label:find("%S") and not unique[label])
     unique[label] = true
@@ -37,7 +37,8 @@ local function check(look)
     local shape = look.build .. look.fitness
     local suffix = "-" .. bodies[look.body] .. ".glb"
     local skirts, dresses = "assets/characters/skirts" .. suffix, "assets/characters/dresses" .. suffix
-    if look.skirt >= 25 then skirts = "assets/characters/skirts-klint" .. suffix
+    if look.skirt >= 49 then skirts = "assets/characters/skirts-street" .. suffix
+    elseif look.skirt >= 25 then skirts = "assets/characters/skirts-klint" .. suffix
     elseif look.skirt == 24 then skirts = "assets/characters/skirts-kaje" .. suffix
     elseif look.skirt >= 22 then skirts = "assets/characters/skirts-service" .. suffix end
     local targets = {backEase = 0.3, underShirt = 0.6}
@@ -59,7 +60,10 @@ local function check(look)
         local legs = Skirts.fit(look, add, parts, targets, animated, lowerSkin)
         assert(targets.backEase == 0.3 and targets.underShirt == 0.6)
         local cloth, shorts = parts[2], parts[3]
-        assert(#parts == 4 and parts[parts.skirt] == cloth and cloth.variant == look.skirtPrint and shorts.variant == 1)
+        local variant = look.skirtPrint
+        if look.skirt == 49 then variant = Fabrics.style(variant, 40) end
+        if look.skirt == 50 then variant = Fabrics.style(variant, 39) end
+        assert(#parts == 4 and parts[parts.skirt] == cloth and cloth.variant == variant and shorts.variant == 1)
         assert(cloth.mesh.back == back and cloth.mesh.tuck == 1 - back)
         assert(shorts.mesh == meshes["danceShorts" .. shape] and shorts.mesh.path == dresses)
         assert(shorts.mesh.back == 0.3 and shorts.mesh.tuck == 0.6)
@@ -99,4 +103,4 @@ for body = 1, 2 do
     end
 end
 require("tests.skirt_motion")
-print("PASS skirts | " .. count .. " fits, 47 cuts, two rigs, shared shorts and legs, damped hems")
+print("PASS skirts | " .. count .. " fits, 49 cuts, two rigs, shared shorts and legs, damped hems")

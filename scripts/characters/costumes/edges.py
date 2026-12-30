@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from dresses.bindings import binding, shifted
+from dresses.bindings import binding, cuff, shifted
 from dresses.skirt import sample
 from gltf import normals
 
@@ -30,8 +30,9 @@ def belt(shell, waist, style):
     width = belt_width(style)
     top = ring(shell, waist + width / 2, angle)
     bottom = ring(shell, waist - width / 2, angle)
-    left = shifted(top, 0.009 * normal)
-    right = shifted(bottom, 0.010 * normal)
+    ease = 0.014 if style == "stars" else 0.009
+    left = shifted(top, ease * normal)
+    right = shifted(bottom, (ease + 0.001) * normal)
     inside = shifted((top + bottom) / 2, -0.003 * normal)
     material = ACCENT if style in ("forest", "bloom", "moth", "dragon", "aurora", "raven") else BAND
     shell.facing([left, right], [material], inside)
@@ -58,6 +59,6 @@ def finish(shell, edges, cut, waist):
             material = LACE
         elif style in ("forest", "moth") and not sleeve:
             width, material = 0.042, LACE
-        binding(shell, values[ids], smooth[ids], width, material, style in ("fjord", "sailor"))
+        cuff(shell, ids, smooth, width, material, style in ("fjord", "sailor"))
     if style not in ("pumpkin", "reef"):
         belt(shell, waist, style)

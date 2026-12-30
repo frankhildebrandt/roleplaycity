@@ -2,7 +2,7 @@
 
 In der Anprobe im Modehaus öffnet **G** oder ein Klick auf den Rollennamen die Galerie.
 Mit **Q/E** wechselst du die Kollektion, mit dem Mausrad die Seite. Klick auf eine Figur
-oder wähle sie mit den Pfeiltasten aus. **R** zeigt deinen eigenen Entwurf. Mit **Übernehmen**
+oder wähle sie mit den Pfeiltasten aus. **R** zeigt deinen eigenen Entwurf. Mit **Anziehen**
 probierst du den Look weiter an. **Abbrechen** bringt dich zur Auswahl vor der Galerie zurück.
 
 Ohne Galerie blätterst du mit **T** vorwärts und mit **Umschalt+T**

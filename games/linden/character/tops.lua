@@ -41,15 +41,25 @@ Tops.names = {
     "Fächerkorsage", "Schärpenkorsage", "Korsage mit Kettchen", "Kreuzmieder", "Broschenkorsage",
     "Kurzes Ringmieder", "Kurzes Knopfmieder", "Kurzes Fächermieder", "Kurzes Diagonalmieder", "Kurzes Neckholdermieder",
     "Zweireihige Langkorsage", "Langmieder mit Spitzenbesatz", "Doppelschnürkorsage", "Langkorsage mit Haken", "Schößchenkorsage",
+    [223] = "Nachtfahrt · Ledertop",
+    [224] = "Goldöse · Schnürtop",
+    [225] = "Zündfunke · Bandeau mit Ärmeln",
+    [226] = "Rotfuchs · Kapuzenjacke",
+    [227] = "Picknick · Rüschentop",
+    [228] = "Kolleg · Bluse mit Pullunder",
+    [229] = "Vinyl · Ripp-Rollkragen",
 }
 
 local klint = {
     "business", "evening", "club", "street", "daily",
     "sport", "work", "retro", "summer", "avantgarde",
 }
-for _, item in ipairs(require("games.linden.editor.klint.tops")) do
+for _, item in ipairs(require("games.linden.character.klint.tops")) do
     Tops.names[item[3].top] = item[1]
 end
+
+local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood", [227] = "Frill",
+                [228] = "College", [229] = "Vinyl"}
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
@@ -74,6 +84,7 @@ Tops.openings = {
     [200] = 0.0709, [201] = 0.102, [203] = 0.0698, [204] = 0.0852, [206] = 0.1076,
     [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
     [218] = 0.0898, [220] = 0.0809,
+    [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
 }
 
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
@@ -85,8 +96,18 @@ function Tops.tucked(look)
     return tails[look.top] and (vest == 1 or vest >= 13) or false
 end
 
+-- Classic shirts, loose tops and vests hang over the waistband. Crop tops and tucked tails leave it visible.
+function Tops.overWaist(look)
+    local top = look.top or 1
+    if Tops.tucked(look) then return false end
+    if top == 1 and (look.outfit or 8) ~= 8 then return true end
+    return (look.vest or 1) > 1 or top ~= 66 and top ~= 67 and not Pieces.midriff(top)
+end
+
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
+    if cut == 228 or cut == 229 then return Tailoring.rig(body, "street-college") end
+    if street[cut] then return Tailoring.rig(body, "street-tops") end
     if cut == 26 then return Tailoring.rig(body) end
     if cut >= 123 then return Tailoring.rig(body, "tops-klint-" .. klint[1 + math.floor((cut - 123) / 10)]) end
     if cut >= 98 then return Tailoring.rig(body, "tops-corsets") end
@@ -100,6 +121,7 @@ end
 -- Only cuts with exposed midriffs need the matching waistband of the original trousers.
 local function trimName(look)
     local cut = look.top
+    if street[cut] then return "topTrimStreet" .. street[cut] end
     local name = "topTrim" .. cut
     if Pieces.midriff(cut) then
         local waist = Underwear.waist(look)
@@ -109,6 +131,7 @@ local function trimName(look)
 end
 
 -- The matching trim carries the exposed arms, neck and waist on the tattooed layer map.
+-- Under a sleeveless coat it moves with the cloth, which keeps the bare arm inside a short sleeve.
 function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.top
     if cut == 1 or not Tops.names[cut] then return end
@@ -119,14 +142,21 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
         targets.underShirt, shape = 1, shape .. "loose"
     end
     targets.opening = Tops.openings[cut]
-    local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
+    local panel = street[cut] and "topStreet" .. street[cut] or "top" .. cut
+    local cloth = add(panel, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
     cloth.variant = Tailoring.print(look, "top")
+    if street[cut] and (look.topMotif or 1) == 1 then
+        local style = cut == 229 and 46 or 33 + cut - 223
+        cloth.variant = Fabrics.style(look.topPrint, style) + (cut == 229 and (look.body - 1)*32768 or 0)
+    end
+    if cut == 224 then
+        add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1
+    end
     local name = trimName(look)
     local key = Torso.key(body, name, shape, targets)
-    local sleeve = cut >= 68 and (look.vest or 1) >= 16 and Coats.sleeve(look)
     local outer, back = targets.outerSleeve, targets.backEase
-    if sleeve == -1 then
-        key, targets.outerSleeve, targets.backEase = key .. ":coat", sleeve, 1
+    if Coats.sleeve(look) == -1 then
+        key, targets.outerSleeve, targets.backEase = key .. ":coat", -1, 1
     end
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh

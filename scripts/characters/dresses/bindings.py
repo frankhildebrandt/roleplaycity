@@ -27,9 +27,15 @@ def binding(shell, edge, normal, width, trim, double=False, loft=CUFF):
     inside = shifted((first + end) / 2, -(high + 0.005) * normal)
     if double:
         bands = [first, 0.62 * first + 0.38 * end, 0.22 * first + 0.78 * end, end]
-        shell.facing(bands, [trim, 0, trim], inside)
-    else:
-        shell.facing([first, end], [trim], inside)
+        return shell.facing(bands, [trim, 0, trim], inside)
+    return shell.facing([first, end], [trim], inside)
+
+
+def cuff(shell, edge, smooth, width, trim, double=False, loft=CUFF):
+    """Keep the braid and its folded lining on the exact trajectory of the underlying rim."""
+    rows = binding(shell, shell.rows[0][edge], smooth[edge], width, trim, double, loft)
+    if shell.fall is not None:
+        shell.bindings.extend((edge, row) for row in rows)
 
 
 def roll_neck(shell, edge, shoulder):
@@ -62,5 +68,5 @@ def finish(model, shell, edges, cut):
              "dirndl": 0.019, "cabana": 0.020, "revers": 0.027}.get(style, 0.009)
     for edge in (left, right):
         color = 1 if cut.sleeve or style in ("tennis", "ball") else 2
-        binding(shell, values[edge], smooth[edge], width, color, style in ("polo", "sailor", "kaftan", "gothic"),
-                CUFF if cut.sleeve else FLAT)
+        cuff(shell, edge, smooth, width, color, style in ("polo", "sailor", "kaftan", "gothic"),
+             CUFF if cut.sleeve else FLAT)

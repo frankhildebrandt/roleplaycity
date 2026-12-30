@@ -1,5 +1,7 @@
+if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
+if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "driver" then
@@ -96,7 +98,7 @@ if arg[2] == "rainbow" then return require("tests.rainbow") end
 if arg[2] == "night" then return require("tests.night_graphics") end
 if arg[2] == "raindrops" then return require("tests.raindrops") end
 if arg[2] == "runoff" then return require("tests.runoff_graphics") end
-if arg[2] == "cloth" then return require("tests.cloth") end
+if arg[2] == "cloth" then return require(arg[3] and "tests.cloth_graphics" or "tests.cloth") end
 if arg[2] == "drift" then return require("tests.drift_graphics") end
 if arg[2] == "bokeh" then return require("tests.bokeh") end
 if arg[2] == "shimmer" then return require("tests.shimmer") end

@@ -1,129 +1,62 @@
 local Closure = require("games.linden.editor.coat_closure")
-local Dressing = require("games.linden.editor.dressing")
 local Icons = require("games.linden.editor.gear_icons")
-local Ownership = require("games.linden.character.ownership")
-local Pieces = require("games.linden.character.separates")
-local Style = require("games.linden.editor.style")
+local Slots = require("games.linden.editor.slots")
 local UI = require("games.linden.ui.panel")
-local Slots = {}
-
--- One physical slot may draw from several catalogues, including the original clothing IDs.
-local slots = {
-    {"Kopf", "hat", "hat", "headwear", "mascotHead"},
-    {"Hals", "neck", "neck"},
-    {"Jacke", "jacket", "jacket", "coat"},
-    {"Oberteil", "top", "top", "shirt"},
-    {"Unterhemd", "vest", "vest"},
-    {"Wäsche oben", "foundation", "foundation", "swimTop", "suit"},
-    {"Hände", "gloves", "gloves", "armwear"},
-    {"Armschmuck", "wrist", "wristL", "wristR"},
-    {"Brille", "glasses", "glasses", "eyewear"},
-    {"Einteiler", "dress", "dress", "costume"},
-    {"Überziehshorts", "shorts", "shorts"},
-    {"Unterteil", "trousers", "trousers", "trouserCut", "skirt"},
-    {"Wäsche unten", "briefs", "briefs", "swimBottom", "lower", "suit"},
-    {"Strümpfe", "hosiery", "stockingLength"},
-    {"Socken", "socks", "socks"},
-    {"Schuhe", "shoes", "shoePair"},
-    {"Gürtel", "belt", "belt"},
-    {"Maske", "mask", "mask"},
-}
-local labels = {glasses = "Klassisch", hat = "Klassisch", suit = "Badeanzug", swimTop = "Bikinitop", swimBottom = "Badehose", lower = "Boxer",
-    foundation = "BH", briefs = "Slips", jacket = "Sakkos", coat = "Jacken", trousers = "Jeans",
-    socks = "Socken", trouserCut = "Hosen", wristL = "Links", wristR = "Rechts"}
-local entries = {}
-for section, rows in ipairs(Style) do
-    for i, row in ipairs(rows) do
-        entries[row[1]] = {section = section, row = i, labels = row[4], name = labels[row[1]] or rows.title}
-    end
-end
-
-local function worn(look, slot)
-    if slot[2] == "hat" then
-        local cut = require("games.linden.character.costumes").head(look)
-        if cut then return "mascotHead", entries.costume.labels[cut] end
-    end
-    for i = 3, #slot do
-        local field = slot[i]
-        local value = Dressing.value(look, field)
-        if field ~= "mascotHead" and value ~= Ownership.empty(field) then return field, entries[field].labels[value] end
-    end
-    return slot[3]
-end
+local Gear = {}
 
 -- Share the footer with the zoom control, stacking the two buttons on narrow screens.
-local function closure(editor, l, small)
+local function closure(editor, l)
     local view = editor.preview.view
-    if editor.preview.zoom >= 0.5 and view ~= "jacket" and view ~= "full" and view ~= "torso" and view ~= "shirt" then return end
+    if editor.preview.zoom >= 0.5 and view and view ~= "jacket" and view ~= "full" and view ~= "torso" and view ~= "shirt" then return end
     local label = Closure.label(editor.draft)
     if not label then return end
     local zoom = l.zoom
-    local footer = zoom.w > 0 and zoom or l.back
-    local w, h = math.min(l.stage - 24, small and 154 or 195), footer.h
-    local x, y = (l.stage - w) / 2, footer.y
-    if zoom.w > 0 then
-        local left = (l.stage - w - zoom.w - 8) / 2
-        if left >= 12 then
-            x, zoom.x = left, left + w + 8
-            zoom.cx = zoom.x + zoom.w / 2
-        else
-            w = math.min(w, l.stage * 0.58)
-            x, y = (l.stage - w) / 2, y - h - 5
-        end
+    local w, h = math.min(l.stage - 24, l.compact and 154 or 195), zoom.h
+    local x, y = (l.stage - w) / 2, zoom.y
+    local left = (l.stage - w - zoom.w - 8) / 2
+    if left >= 12 then
+        x, zoom.x = left, left + w + 8
+        zoom.cx = zoom.x + zoom.w / 2
+    else
+        w = math.min(w, l.stage * 0.58)
+        x, y = (l.stage - w) / 2, y - h - 5
     end
     l.previewBottom = y
-    l.closure = {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2, label = label}
+    l.closure = UI.rect(x, y, w, h)
+    l.closure.label = label
 end
 
--- Anchor to the permanent footer so the slots stay put when the inventory hides the zoom switch.
-function Slots.layout(editor, l)
-    local look = Pieces.view(editor.draft)
-    local small = l.compact or l.small
-    closure(editor, l, small)
-    local pad, top = small and 8 or 24, small and 55 or 98
-    local span = (l.back or l.zoom).y - top - (small and 16 or 28)
-    local rows = math.ceil(#slots / 2)
-    local step = math.min(100, span / rows)
-    local size = math.floor(math.min(67, step - 8, l.stage * 0.145))
-    local w = l.stage >= 685 and size >= 44 and math.min(224, l.stage * 0.238) or size
+-- Two columns follow the body from head to toe. Names appear as soon as the stage has room.
+function Gear.layout(editor, l)
+    closure(editor, l)
+    local small = l.compact
+    local pad, top = small and 8 or 24, small and 55 or 90
+    local span = l.zoom.y - top - (small and 10 or 20)
+    local rows = #Slots / 2
+    local step = math.min(88, span / rows)
+    local size = math.floor(math.min(62, step - (step < 40 and 4 or 7), l.stage * 0.145))
+    local w = l.stage >= 685 and size >= 36 and math.min(218, l.stage * 0.238) or size
     local y = top + (span - rows * step) / 2
     l.gear = {}
-    for i, slot in ipairs(slots) do
-        local field, title = worn(look, slot)
-        local x = i <= rows and pad or l.stage - pad - w
+    for i, slot in ipairs(Slots) do
+        local worn = Slots.worn(editor.draft, slot)
         local cy = y + ((i - 1) % rows + 0.5) * step
-        l.gear[i] = {field = field, title = title, slot = slot, x = x, y = cy-size/2, cy = cy, w = w, h = size}
+        local r = UI.rect(i <= rows and pad or l.stage - pad - w, cy - size / 2, w, size)
+        r.slot, r.worn, r.title = slot, worn, Slots.summary(worn)
+        r.field = worn[1] and worn[1].field
+        r.selected = slot == Slots.of(editor.section)
+        l.gear[i] = r
     end
     return l
 end
 
--- Start each tab from the current outfit and commit only the active trial on confirmation.
-local function browse(editor, slot, field)
-    if editor.picker then editor:cancel() end
-    if editor.sheet then
-        editor.sheet:locate(field)
-        editor.sheet:browse()
-    else
-        local entry = entries[field]
-        editor:select(5, entry.section)
-        editor:browse(entry.row)
-    end
-    if #slot <= 3 then return end
-    local picker = editor.picker
-    picker.related = {}
-    for i = 3, #slot do
-        local key = slot[i]
-        picker.related[i-2] = {name = entries[key].name, select = function() browse(editor, slot, key) end}
-        if key == field then picker.current = i-2 end
-    end
-end
-
 local function close(r, x, y)
-    local size = math.min(22, r.h * 0.4)
-    return x >= r.x+r.w-size and y <= r.y+size
+    local size = math.min(22, r.h * 0.45)
+    return x >= r.x + r.w - size and y <= r.y + size
 end
 
-function Slots.click(editor, l, x, y, remove)
+-- The first click shows what is worn there. An empty or already open slot leads on to the selection.
+function Gear.click(editor, l, x, y, remove)
     if not l.gear then return end
     if not remove and l.closure and UI.hit(l.closure, x, y) then
         Closure.toggle(editor)
@@ -131,13 +64,11 @@ function Slots.click(editor, l, x, y, remove)
     end
     for _, r in ipairs(l.gear) do
         if UI.hit(r, x, y) then
-            local field = r.field
             if r.title and (remove or close(r, x, y)) then
-                local empty = Ownership.empty(field)
-                if editor.sheet then editor.sheet:wear(empty, field)
-                else editor:set(field, empty) end
+                editor:strip(r.slot)
             elseif not remove then
-                browse(editor, r.slot, field)
+                if not r.selected then editor:visit(r.slot) end
+                if r.selected or not r.title then editor:browse(editor.row) end
             end
             return true
         end
@@ -146,37 +77,42 @@ end
 
 local mint, soft, ink = 0x91e2c6, 0x9ab4bb, 0x10232b
 
-function Slots.draw(l, fonts)
+local function mark(r, color)
+    local pad = math.min(11, r.h * 0.22)
+    local cx, cy = r.x + r.w - pad, r.y + pad
+    if r.title then
+        overlay.line(cx-3, cy-3, cx+3, cy+3, 1.6, color)
+        overlay.line(cx-3, cy+3, cx+3, cy-3, 1.6, color)
+    else
+        overlay.line(cx-3, cy, cx+3, cy, 1.6, color)
+        overlay.line(cx, cy-3, cx, cy+3, 1.6, color)
+    end
+end
+
+function Gear.draw(l, fonts)
     if not l.gear then return end
     if l.closure then
-        UI.button(fonts.bold, l.closure, "V   " .. l.closure.label, false, l.small or l.compact)
+        UI.button(fonts.bold, l.closure, "V   " .. l.closure.label, false, l.compact)
     end
     local mx, my = input.position()
     local tip
     for _, r in ipairs(l.gear) do
         local x, y, w, h = r.x, r.y, r.w, r.h
         local hot = UI.hit(r, mx, my)
-        local tint = r.title and mint or soft
-        overlay.rect(x, y, w, h, 10, hot and 0xffc399 or r.title and 0xcd77c8b3 or 0x8759757d)
-        overlay.rect(x+1.5, y+1.5, w-3, h-3, 9, hot and 0xfe304c52 or 0xfa152b33)
-        Icons(r.field == "mascotHead" and r.field or r.slot[2], x + h * 0.46, r.cy, h * 0.55, tint)
+        local tint = (r.title or r.selected) and mint or soft
+        local edge = hot and 0xffc399 or r.selected and mint or r.title and 0xcd4f8b7f or 0x8759757d
+        local line = r.selected and 2.5 or 1.5
+        overlay.rect(x, y, w, h, 10, edge)
+        overlay.rect(x+line, y+line, w-2*line, h-2*line, 9, r.selected and 0xfe2d5553 or hot and 0xfe304c52 or 0xfa152b33)
+        Icons(r.slot.icon, x + math.min(h, w) * 0.48, r.cy, h * 0.58, tint)
         if w > h then
-            local size = math.min(16, h*0.26)
-            UI.label(fonts.bold, r.slot[1], x+h-4, r.cy-h*0.16, size, tint, w-h-16)
-            UI.label(fonts.body, r.title or "Frei", x+h-4, r.cy+h*0.16, size-1, r.title and 0xfff9ee or soft, w-h-4)
+            local size = math.min(16, h * 0.30)
+            UI.label(fonts.bold, r.slot.name, x+h, r.cy-h*0.18, size, tint, w-h-18)
+            UI.label(fonts.body, r.title or "Frei", x+h, r.cy+h*0.18, size, r.title and 0xfff9ee or soft, w-h-8)
         elseif hot then
-            tip = r.slot[1] .. " · " .. (r.title or "Frei")
+            tip = r.slot.name .. " · " .. (r.title or "Frei")
         end
-        local pad = math.min(11, h*0.19)
-        local cx, cy = x+w-pad, y+pad
-        local color = hot and r.title and close(r, mx, my) and 0xffc399 or tint
-        if r.title then
-            overlay.line(cx-3, cy-3, cx+3, cy+3, 1.6, color)
-            overlay.line(cx-3, cy+3, cx+3, cy-3, 1.6, color)
-        else
-            overlay.line(cx-3, cy, cx+3, cy, 1.6, color)
-            overlay.line(cx, cy-3, cx, cy+3, 1.6, color)
-        end
+        if w > h or hot or r.title then mark(r, hot and r.title and close(r, mx, my) and 0xffc399 or tint) end
     end
     if tip then
         local width, cy = math.min(l.stage - 16, 280), (l.previewBottom or l.zoom.y) - 16
@@ -185,4 +121,4 @@ function Slots.draw(l, fonts)
     end
 end
 
-return Slots
+return Gear

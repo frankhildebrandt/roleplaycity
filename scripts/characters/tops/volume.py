@@ -37,25 +37,30 @@ def fringe(shell, piece, shoulder):
         rows.append((shifted(row, edge), shifted(row, -edge), shifted(row, -0.003 * radial)))
     right, left, lining = np.array(rows).transpose(1, 2, 0, 3)
     for i, (a, b, c) in enumerate(zip(right, left, lining, strict=True)):
-        shell.facing([a, b], [BAND if i % 4 == 0 else CLOTH], c, closed=False)
+        role = BAND if i % 4 == 0 else CLOTH
+        first, last, back = shell.facing([a, b], [role], c, closed=False)
+        shell.flounces.append((back, np.stack((first, last))))
+
+
+def pleat_hips(piece):
+    """Release twelve pleats in the actual hip panel, with less spread beside the wrists."""
+    v = piece.values
+    x, _, z = v["untucked"].T
+    angle = np.arctan2(x, -z - 0.032)
+    fall = fade(146, -12, v["hem"]) * fade(230, 178, abs(v["x"]))
+    side = np.sin(angle)**2
+    pleat = (0.013 - 0.007 * side) * np.cos(12 * angle + 0.6 * fall + 0.5 * np.sin(3 * angle))
+    radius = fall * (0.031 - 0.020 * side + pleat)
+    v["outer"][:, 0] += radius * np.sin(angle)
+    v["outer"][:, 2] -= radius * np.cos(angle)
+    v["outer"][:, 1] -= fall * (0.012 + 0.024 * side + 0.24 * pleat)
 
 
 def peplum(shell, shoulder):
-    """Fan twelve rounded box pleats out from the waistband to a double hem."""
-    angle = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-    top = section(shell, shoulder - 0.307, angle)
-    lower = section(shell, shoulder - 0.390, angle)
-    radial = np.column_stack((np.sin(angle), np.zeros_like(angle), -np.cos(angle)))
-    folds = 0.018 * np.cos(12 * angle)
-    rows = []
-    for t in (0, 0.12, 0.48, 0.84, 0.93, 1):
-        radius = 0.006 + 0.064 * t + folds * t**1.4
-        edge = shifted(top + t * (lower - top), radius[:, None] * radial)
-        edge[:, 1] -= t * (0.057 + 0.027 * np.sin(angle)**2 + folds * 0.19)
-        rows.append(edge)
-    lining = [shifted(row, -0.005 * radial) for row in rows[::-1]]
-    shell.facing(rows + lining[:-1], [BAND, CLOTH, CLOTH, STITCH, BAND, STITCH,
-                                     BAND, STITCH, CLOTH, CLOTH], lining[-1])
+    """Anchor the pleated panel below the firm waistband, including the corset's boning."""
+    if shell.fall is not None:
+        drop = shoulder - shell.rows[0][:, 1]
+        shell.fall *= fade(0.315, 0.389, drop)[:, None]
 
 
 def collar(shell, style, shoulder):

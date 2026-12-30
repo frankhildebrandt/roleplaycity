@@ -5,8 +5,11 @@ import numpy as np
 from complexion import fade
 from gltf import normals
 from layers_mesh import relax
+from tops.tailor import folds
 from underwear.bras import scoop
+from underwear.finish import back_ease
 from underwear.panels import BAND, LACE, LEGS, SKIN, STITCH
+from underwear.weights import stride
 
 from .fit import measures
 
@@ -94,7 +97,7 @@ def hemline(style, x, back):
 
 
 def waist(piece, block, cut):
-    """Ease the lower panels over the trousers, returning the lining inside their recessed waist."""
+    """Ease the outer panels over the trousers independently of the recessed fitting block."""
     v = piece.values
     x, y, z = piece.points.T
     rise = y - block.hip
@@ -108,9 +111,22 @@ def waist(piece, block, cut):
     shift = (cut.drop + extra - 45) * blend
     v["outer"][:, 0] += blend * ((width + pleat) * np.sin(angle) - v["outer"][:, 0])
     v["outer"][:, 2] += blend * (-(depth + pleat) * np.cos(angle) - 0.022 - v["outer"][:, 2])
+    if cut.style == "fan":
+        v["outer"][:, 2] += 0.74 * back_ease(y, z, block.hip) * fade(0.171, 0.080, abs(x))
     v["outer"][:, 1] -= shift * 0.001
     v["hem"] = 1000 * (v["outer"][:, 1] - block.hip) + cut.drop + extra
+    v["untucked"] = piece.points.copy()
+    v["untucked"][:, 1] -= shift * 0.001
     piece.points[:, [0, 2]] -= 0.36 * blend[:, None] * (piece.points[:, [0, 2]] + [0, 0.03])
+
+
+def hip_weights(piece, block):
+    """Bend the finished cloth with the shirt and trousers below it, keeping sleeves independent."""
+    v = piece.values
+    arms = abs(v["x"]) > 260
+    sleeves = v["weights"][arms]
+    stride(piece, block, v["outer"])
+    v["weights"][arms] = sleeves
 
 
 def shape(piece, block, cut):
@@ -121,6 +137,9 @@ def shape(piece, block, cut):
     armhole = np.hypot(side - block.width, y - block.shoulder + 0.098)
     arm = fade(152, 238, abs(v["x"]))
     room = cut.chest + (sleeves(cut, v["along"], v["wrist"]) - cut.chest) * arm
+    if cut.style in ("fan", "studio", "kimono", "wings"):
+        wave = folds(piece.points, block.model, cut.sleeve, v["wrist"])
+        room += (9 * wave - 14) * fade(170, 0, v["wrist"])
     if cut.style == "down":
         room += 11 * np.cos(v["y"] * 0.072) * (1 - arm)
     if cut.style == "watch":
@@ -136,6 +155,7 @@ def shape(piece, block, cut):
         loose = 0.019 + cut.chest * 0.0009
         v["outer"][:, 0] *= 1 + loose * drape * fade(0.26, 0.012, v["arm"])
     waist(piece, block, cut)
+    hip_weights(piece, block)
     v["clothNormal"] = normals(v["outer"], piece.faces)
 
 

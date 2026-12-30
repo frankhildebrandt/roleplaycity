@@ -4,12 +4,10 @@ import numpy as np
 
 from coats.baltic_parts.panels import reshape
 from complexion import fade
-from source import BONES
-from underwear.weights import blend
 
 
 def tailor(piece, cut, *, panels, block):
-    """Grade the free front towards each chest and keep long panels on their own thigh."""
+    """Grade the free front towards each chest and keep the belt of long cuts close."""
     body = block.model.gender
     v = piece.values
     x, _, z = v["outer"].T
@@ -26,8 +24,6 @@ def tailor(piece, cut, *, panels, block):
     if cut.drop > 0:
         skirt(piece, cut, 248 if body == "male" else 200)
     panels(piece, cut)
-    if cut.drop > 0:
-        stride(piece, block.hip)
 
 
 def skirt(piece, cut, lap):
@@ -47,16 +43,6 @@ def skirt(piece, cut, lap):
     if cut.drop > lap:
         dy = 0.001 * (cut.drop - lap) * fade(80, cut.drop, drop) * fade(-0.015, -0.105, z)
     reshape(piece, np.column_stack((dx, dy, dz)))
-
-
-def stride(piece, hip):
-    """Keep curved quarters at the pelvis until their finished hem reaches the moving leg."""
-    v = piece.values
-    x, y, z = v["outer"].T
-    drop = (hip - y) * 1000
-    support = fade(0.022, -0.090, z) * fade(0.30, 0.06, v["arm"]) * fade(-148, -65, drop)
-    leg = fade(-90, 64, drop)
-    blend(v["weights"], BONES, support, pelvis=1 - leg, thigh_l=(x < 0) * leg, thigh_r=(x >= 0) * leg)
 
 
 def gather(piece, cut, waist, wrist):

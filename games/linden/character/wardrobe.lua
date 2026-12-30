@@ -19,7 +19,7 @@ local Wardrobe = {}
 local directory = "assets/characters/"
 local rigs = {}
 local surfaces = setmetatable({}, {__mode = "v"})
-local fabricAtlas
+local fabricAtlas, streetPrints
 local meshes = setmetatable({}, {__mode = "v"})
 
 local bodies = {"male", "female"}
@@ -179,6 +179,10 @@ end
 
 function Wardrobe.fit(look, ink)
     if not look.duty and not look.studio and (look.swim or 1) == 1 then look = Pieces.view(look) end
+    if not streetPrints and (look.dress == 120 and look.dressGraphic == 2 or look.top == 226 or look.bottom == 176) then
+        streetPrints = surface("street-prints.png")
+        surface(Fabrics.texture):patterns(streetPrints)
+    end
     -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
@@ -190,8 +194,8 @@ function Wardrobe.fit(look, ink)
     local inside, insideKey, allowance
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
-        if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top%d")
-            or name:match("^bra%d") or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress%d")) then
+        if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top")
+            or name:match("^bra%d") or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress")) then
             targets.outerSleeve = sleeve
             if kind == 15 then
                 parts.underCoat = parts.underCoat or {}
@@ -271,8 +275,8 @@ function Wardrobe.fit(look, ink)
     add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
     local covered = Outfit.masked(look)
-    local masked = covered or Masks.coversEyes(look)
-    if beard.pack and (look.mask == 1 or covered or Masks.eyesOnly(look)) then
+    local masked = covered or Masks.coversEyes(look) or Headwear.fullFace(look)
+    if beard.pack and not Headwear.fullFace(look) and (look.mask == 1 or covered or Masks.eyesOnly(look)) then
         drawn("beards", beard[4], beard.pack, beardColor, face)
     end
     local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
@@ -284,6 +288,8 @@ function Wardrobe.fit(look, ink)
     targets.opening = opening
     local style = Hair.cuts[cut]
     if style.pack then drawn("styles", style[4], style.pack, color, head) end
+    local lengths = not animal and Headwear.lengths(look)
+    if lengths then drawn("street-hair", lengths, 1, color, head) end
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
     return rig:pose(), parts

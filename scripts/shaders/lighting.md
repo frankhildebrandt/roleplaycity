@@ -66,7 +66,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   Statische Instanzen drehen sich nur um die Hochachse. In ihrem freien Quaternionfeld x
   codiert der Renderer die Maske mit Betrag 2 bis 3. Der Shader setzt x vor der Drehung
   auf 0 zurück. Alte und neue Stufe teilen sich komplementäre Pixel im Hauptbild.
-- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16, `matModel` bei 32
+- `person.vs` erhält in Slot 1 je Teil `fabricMotion` bei 0, `surface` bei 12, `detail` bei 16, `matModel` bei 32
   und `formerModel` bei 96. Slot 3 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16,
   Slot 2 dieselben Werte aus dem vorigen Bild. Ohne TAA liest sie niemand, dann genügen dort 16 Byte.
   In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak`, `cameraOwner` und `blend`

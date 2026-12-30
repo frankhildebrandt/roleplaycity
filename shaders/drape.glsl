@@ -1,3 +1,18 @@
+// The bind vector measures the free part of the cut in quarter millimetres. Rotate it away from
+// the moving limb towards gravity, limiting the displacement to the room left inside the opening.
+void hangEdge(inout vec3 point, inout vec3 n, mat3 pose, float freedom) {
+    vec3 drop = (vertexColor.rgb * 255.0 - vec3(128, 0, 128)) * vec3(0.00025, -0.00025, 0.00025);
+    vec3 carried = pose * drop;
+    float span = length(drop);
+    vec3 down = -normalize(vec3(matModel[0].y, matModel[1].y, matModel[2].y));
+    vec2 lag = fabricMotion.xy + fabricMotion.z * vec2(point.z, -point.x);
+    vec3 fall = down + 6.0 * vec3(lag.x, 0.0, lag.y);
+    vec3 settle = fall * (span / max(0.01, length(fall))) - carried;
+    settle *= freedom * min(1.0, 1.2 * span / max(0.0001, length(settle)));
+    point += settle;
+    n -= carried * (dot(n, settle) / (0.125 * span));
+}
+
 struct DrapePose {
     vec3 left, right, hang;
     vec2 heel, tip;
@@ -28,13 +43,13 @@ DrapePose drapePose(vec4 rest, mat4 left, mat4 right, float hip) {
 
 #include "skirt.glsl"
 
-// In a seated pose the cloth rests on the lap instead of hanging from the pelvis. The lower heel marks
+// The cloth moves onto the lap as both thighs rise and rests there in a seated pose. The lower heel marks
 // the ground, where a long hem comes to rest.
 void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     float hip = -vertexTexCoord.x;
     float knee = -vertexTexCoord.y;
     float lift = min(joints[10][1].z, joints[18][1].z);
-    float seat = smoothstep(0.65, 0.97, lift);
+    float seat = smoothstep(0.30, 0.97, lift);
     if (seat > 0.0) point.xyz = skirtCrease(rest, point.xyz, hip, seat);
     float support = smoothstep(-0.02, 0.18, hip - rest.y);
     if (support <= 0.0) return;
@@ -46,15 +61,17 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     vec3 normal = vertexNormal;
     DrapePose pose = drapePose(rest, left, right, hip);
     vec3 target = skirtDrape(rest, pose, hip, radial, normal);
+    float edge = 0.0;
     if (seat > 0.0) {
         vec4 panel = rest;
+        edge = lapEdge(hip - rest.y, hip - knee);
         float thigh = smoothstep(0.06, 0.21, hip - rest.y) * smoothstep(knee - 0.07, knee + 0.08, rest.y);
         float depth = -panel.z - 0.024;
         float front = 0.108 + 0.045 * smoothstep(0.14, 0.30, abs(rest.x));
         front += mix(0.045, 0.018, smoothstep(0.88, 0.975, hip)) * smoothstep(0.143, 0.218, depth);
         panel.z += thigh * (max(depth - front, 0.0) * 0.86 - max(-depth - 0.12, 0.0) * 0.82);
         float outside = smoothstep(0.10, 0.20, abs(rest.x));
-        panel.x *= 1.0 + (0.07 + 0.09 * outside) * thigh;
+        panel.x *= 1.0 + (0.07 + 0.09 * outside) * thigh * (1.0 - edge);
         float train = smoothstep(0.02, 0.19, panel.z) * smoothstep(0.00, 0.19, knee - rest.y);
         panel.z -= train * 0.08;
         vec3 a = (left * panel).xyz;
@@ -65,11 +82,12 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
         target = mix(target, mix(a, b, share), seat);
         // Carry the upper front over the abdomen, fading the extra reach toward the knees.
         float lap = smoothstep(0.15, 0.239, depth) * max(0.0, rest.y - hip + 0.46);
+        lap = max(lap, edge * 0.11 * smoothstep(0.06, 0.16, depth));
         target.yz -= seat * lap * vec2(0.097, 0.60);
         normal = mix(normal, mix(mat3(left) * vertexNormal, mat3(right) * vertexNormal, share), seat);
     }
     point.xyz = mix(point.xyz, target, support);
-    if (seat > 0.0) point.xyz = mix(point.xyz, skirtLap(rest, point.xyz, hip, knee, seat, normal), seat);
+    if (seat > 0.0) point.xyz = mix(point.xyz, skirtLap(rest, point.xyz, hip, knee, seat, edge, normal), seat);
     point.y = max(point.y, pose.floor);
     n = mix(n, normal, support);
 }

@@ -15,7 +15,7 @@
 #include <vector>
 
 struct cgltf_skin;
-struct cgltf_primitive;
+struct cgltf_mesh;
 
 namespace rpc {
 constexpr int jointLimit = 56;
@@ -35,13 +35,15 @@ class SkinMesh {
     };
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
+    std::optional<float> looseWidth;
 
   public:
-    SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
+    SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
              const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }
+    std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();
     SkinMesh& operator=(const SkinMesh&) = delete;

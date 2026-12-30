@@ -3,7 +3,7 @@
 Öffne im Modegeschäft mit **K** die Anprobe und mit **G** die Rollenlooks.
 Mit **Q/E** kommst du zur Gruppe **Herren**. Dort kannst du zwölf Outfits an
 deiner Figur ausprobieren. **R** stellt deinen vorherigen Entwurf wieder her.
-**Übernehmen** bringt dich zum Kombinieren in die Anprobe zurück. Erst mit
+**Anziehen** bringt dich zum Kombinieren in die Anprobe zurück. Erst mit
 **Mitnehmen** landen die gewählten Teile kostenlos in deiner Garderobe.
 
 ![Zwölf Rollenlooks für die Herrenmode in Lindenholm](herrenmode.png)

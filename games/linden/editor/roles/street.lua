@@ -1,0 +1,66 @@
+-- Only the fitting-room clothes travel with the outfit. The last column styles the example model.
+return {
+    {"Mandarine", {
+        dress = 119, dressColor = 53, stockings = 36, stockingsColor = 3, stockingsWeave = 6,
+        eyewear = 2, frameColor = 62, shoeCut = 6, shoeColor = 17, shoeAccent = 18,
+    }, {body = 2, hair = 65, color = 7, eyes = 2, skin = 4}},
+    {"Nachtfahrt", {
+        top = 223, topColor = 3, bottom = 173, bottomColor = 3, shoeCut = 18, shoeColor = 17, shoeAccent = 19,
+        headwear = 74, hatColor = 3,
+    }, {body = 2, hair = 61, color = 5, skin = 4}},
+    {"Goldöse", {
+        top = 224, topColor = 117, neck = 17, bottom = 174, bottomColor = 94, bottomPrint = 77,
+        shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {body = 2, hair = 59, color = 7, skin = 3}},
+    {"Schlagzeile", {
+        dress = 120, dressColor = 17, dressGraphic = 2, neck = 19, wristL = 4,
+        headwear = 76, hatColor = 3,
+        shoeCut = 44, shoeColor = 23, shoeAccent = 3,
+    }, {body = 2, hair = 37, color = 3, skin = 4}},
+    {"Hinterhof", {
+        top = 26, topColor = 17, coat = 120, coatColor = 22, bottom = 31, bottomColor = 3,
+        eyewear = 23, frameColor = 23, shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {body = 1, hair = 27, color = 2, beard = 4, skin = 3}},
+    {"Kolleg", {
+        top = 228, topColor = 36, skirt = 49, skirtColor = 43, skirtPrint = 2, stockings = 37, stockingsColor = 3,
+        eyewear = 6, frameColor = 3, shoeCut = 19, shoeColor = 23, shoeAccent = 3,
+    }, {body = 2, hair = 49, color = 2, skin = 2}},
+    {"Mischpult", {
+        coat = 4, coatColor = 22, bottom = 26, bottomColor = 24, bottomPrint = 74,
+        eyewear = 22, frameColor = 23, headwear = 77, hatColor = 22, shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {body = 1, hair = 3, color = 1, beard = 4, skin = 4}},
+    {"Kreidestreifen", {
+        top = 86, topColor = 18, topPrint = 2, coat = 204, coatColor = 22, coatClosure = 2,
+        bottom = 71, bottomColor = 22, shoeCut = 10, shoeColor = 3, shoeAccent = 23,
+    }, {body = 1, hair = 25, color = 2, skin = 3}},
+    {"Vinyl", {
+        top = 229, topColor = 3, skirt = 50, skirtColor = 23, stockings = 20, stockingsColor = 3,
+        stockingsCuff = 4, shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {body = 2, hair = 48, color = 7, skin = 5}},
+    {"Mitternacht", {
+        top = 132, topColor = 23, coat = 146, coatColor = 22, bottom = 71, bottomColor = 3,
+        shoeCut = 10, shoeColor = 23, shoeAccent = 3,
+    }, {body = 1, hair = 26, color = 1, skin = 3}},
+    {"Rotfuchs", {
+        top = 226, topColor = 46, bottom = 51, bottomColor = 23, stockings = 22, stockingsColor = 23,
+        stockingsWeave = 5, headwear = 18, hatColor = 17, neck = 20, ringR2 = 2, ringR4 = 2, ringL3 = 2,
+        shoeCut = 5, shoeColor = 46, shoeAccent = 17,
+    }, {body = 2, hair = 49, color = 1, skin = 4}},
+    {"Zündfunke", {
+        top = 225, topColor = 53, bottom = 175, bottomColor = 1, bottomPrint = 77,
+        stockings = 22, stockingsColor = 23, headwear = 75, hatColor = 3,
+        stockingsWeave = 5, gloves = 2, shoeCut = 39, shoeColor = 53, shoeAccent = 17,
+    }, {body = 2, hair = 61, color = 1, skin = 5}},
+    {"Seepromenade", {
+        top = 8, topColor = 17, bottom = 28, bottomColor = 17,
+        shoeCut = 257, shoeColor = 23, shoeAccent = 46, shoePattern = 2,
+    }, {body = 2, hair = 48, color = 3, skin = 3}},
+    {"Tiefgang", {
+        top = 35, topColor = 3, bottom = 176, bottomColor = 12, bottomPrint = 77,
+        boxerPattern = 2, shoeCut = 6, shoeColor = 17, shoeAccent = 17,
+    }, {body = 1, hair = 23, color = 1, skin = 3}},
+    {"Picknick", {
+        top = 227, topColor = 17, bottom = 177, bottomColor = 19, eyewear = 2, frameColor = 18, neck = 18,
+        shoeCut = 6, shoeColor = 17, shoeAccent = 19,
+    }, {body = 2, hair = 69, color = 2, skin = 3}},
+}

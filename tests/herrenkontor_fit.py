@@ -9,11 +9,12 @@ import numpy as np
 from costumes_fit import layouts
 from drape_fit import attribute
 from revier_fit import cuffs
-from tattoo_layers import Part, joined
+from tattoo_layers import Part
+from top_openings import check_join
 from tops_mode_fit import clasp
 from tops_night_fit import coverage
 from torso_fit import CORNERS, Mesh, build, closing, garments, openings
-from underwear_assets import border, material, shapes
+from underwear_assets import material, shapes
 from underwear_waist import outside, section
 from wardrobe_assets import ASSETS, Library
 from dresses.shell import loops
@@ -44,7 +45,6 @@ def seams(lib, head, rig, slot, cut, arm, sleeve):
     """Weld moving boundaries, including UV islands at the neck and hands."""
     name, skin = f"{slot}{cut}", f"{slot}Trim{cut}"
     cloth, trim = Part(lib, name), Part(lib, skin)
-    assert joined(head, trim) == 85
     material(lib, skin, trim, rig)
     shapes(lib, skin, trim)
     shapes(lib, name, cloth)
@@ -53,13 +53,12 @@ def seams(lib, head, rig, slot, cut, arm, sleeve):
     role, across = attribute(lib, name, "TEXCOORD_1", 2).T
     assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4, 5, 6, 9, 10, 12, 13}
     assert not np.ptp(role[cloth.faces], axis=1).any() and not across.any()
-    ends = {a for a, _ in border(cloth, trim)}
-    assert len(ends & set(map(tuple, head.keys))) == 82
+    check_join(lib, cloth, trim, head, cut if slot == "top" else None)
     keys, weld = np.unique(cloth.keys, axis=0, return_inverse=True)
     rings = [keys[edge, :3] for edge in loops(weld[cloth.faces])]
     assert len(rings) == 4
     if sleeve:
-        cuffs([cloth], arm, sleeve)
+        cuffs([cloth], arm, sleeve, trim)
     else:
         assert max(abs(p[:, 0]).max() for p in rings) < arm[0, 0] + 0.025
     return tuple(sorted(tuple(np.rint(1000 * p.mean(axis=0))) for p in rings))
@@ -71,6 +70,13 @@ def profile(lib, name, hip, target=None, levels=(0.051, 0.075, 0.110, 0.140)):
     triangles = (points + morphs.get(target, 0) - [0, hip, -0.026])[faces]
     torso = triangles[abs(triangles[:, :, 0]).max(axis=1) < 0.25]
     return np.array([outside(section(torso, y)) for y in levels])
+
+
+def covered(lib, cut, hip):
+    """Bare skin stays below the shirt tail, whether it is tucked in or let out."""
+    for target in (None, "underShirt"):
+        cloth, skin = (profile(lib, f"{name}{cut}", hip, target, (0.051,)) for name in ("top", "topTrim"))
+        assert np.min(cloth - skin) > 0.001, (cut, target, np.min(cloth - skin))
 
 
 def waistbands(lib, rig, hip):
@@ -88,6 +94,8 @@ def waistbands(lib, rig, hip):
         distance = waistband - worn[0] if cut in TUCKED else worn[0] - waistband
         assert distance.min() > 0.004, (rig, name, distance.min())
         assert np.min(profile(lib, name, hip, "underShirt") - older) > 0.004, (rig, name)
+        if cut in TUCKED:
+            covered(lib, cut, hip)
 
 
 def check(body, rig, fit):
@@ -134,6 +142,6 @@ if __name__ == "__main__":
     parser.add_argument("--torso", action="store_true", help="Also run the native fit tests")
     native = build()[0] if parser.parse_args().torso else None
     rigs = ("male", "female")
-    assert sum((ASSETS / f"{PACK}{rig}.glb").stat().st_size for rig in rigs) < 42 * 2**20
+    assert sum((ASSETS / f"{PACK}{rig}.glb").stat().st_size for rig in rigs) < 45 * 2**20
     for number, name in enumerate(rigs, start=1):
         check(number, name, native)

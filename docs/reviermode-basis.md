@@ -96,8 +96,8 @@ um 42,5 bzw. 38,5 mm und bei Souffleuse um 53,1 bzw. 48,0 mm
 (männliches bzw. weibliches Rig bei Standardgröße). Die Beschläge und
 Schutzflächen dienen der Darstellung.
 
-Mit den [lokalen CC0-Grunddaten](../assets/characters/README.md), Python 3.12
-und NumPy 2.5.5 entstehen acht GLBs mit zusammen 19,80 MiB. Der Kontrollbau
+Mit den [lokalen CC0-Grunddaten](../assets/characters/README.md), Python 3.12,
+NumPy 2.5.5 und SciPy 1.18.1 entstehen acht GLBs mit zusammen 20,07 MiB. Der Kontrollbau
 prüft zusätzlich die gesamte Kontaktpunkttabelle.
 
 ```sh

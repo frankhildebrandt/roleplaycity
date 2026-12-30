@@ -6,8 +6,17 @@ from dresses.bindings import shifted
 from dresses.shell import unit
 
 
+def stiffen(surface, x, y, first):
+    """Let every vertex added since the first one follow the cloth under its pin as one piece."""
+    shell = surface.shell
+    cloth = np.unique(shell.faces[0])
+    gap = np.linalg.norm(shell.rows[0][cloth, :3] - surface.pin([[x, y]], 0)[:, :3], axis=1)
+    shell.bindings.append((np.full(shell.count - first, cloth[gap.argmin()]), np.arange(first, shell.count)))
+
+
 def flower(surface, x, y, radius):
     """Cup five rippled petals around a domed centre."""
+    first = surface.shell.count
     a = np.linspace(0, -surface.outward * 2 * np.pi, 25, endpoint=False)
     pin = np.repeat(surface.pin([[x, y]], 0.007), len(a), axis=0)
 
@@ -19,6 +28,7 @@ def flower(surface, x, y, radius):
     rows = [petals(0.18, 0.25, 2), petals(0.55, 0.52, 2), petals(0.66, 0.25, 0), petals(1, 0.47, 0)]
     surface.shell.facing(rows, [0, 1, 0], petals(0.50, -0.29, 0))
     surface.button(x, y, radius * 0.246, 0.009 + radius * 0.49)
+    stiffen(surface, x, y, first)
 
 
 def bow(surface, x, y, span, tail):

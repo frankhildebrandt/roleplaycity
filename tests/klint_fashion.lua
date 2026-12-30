@@ -1,73 +1,106 @@
+local Collection = require("games.linden.character.collection")
+local Details = require("games.linden.character.details")
 local Dressing = require("games.linden.editor.dressing")
 local Groups = require("games.linden.editor.garment_groups")
-local Klint = require("games.linden.editor.klint")
+local Finishes = require("games.linden.editor.finishes")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
+local Style = require("games.linden.editor.style")
 
 -- Count new saved cuts, excluding colour, print and body variants.
 local first = {top = 98, coat = 146, bottom = 97, skirt = 25, dress = 59, shoeCut = 193,
                headwear = 50, eyewear = 52, belt = 33, armwear = 41, bra = 28, briefs = 42,
                swim = 24, swimTop = 15, swimBottom = 24}
-local expected = {100, 80, 100, 60, 64, 96, 150, 100, 25}
-local seen, styles, counts = {}, {}, {}
-for section, category in ipairs(Klint.sections) do
-    local n = 0
-    for _, group in ipairs(category.groups) do
-        if section <= 6 then styles[group.name] = (styles[group.name] or 0) + #group.ids end
-        for _, id in ipairs(group.ids) do
-            assert(not seen[id] and Klint.items[id])
-            seen[id], n = true, n + 1
+-- The streetwear that followed starts right behind this collection.
+local last = {top = 222, bottom = 172, skirt = 48, dress = 118, shoeCut = 256, headwear = 73}
+local expected = {tops = 100, outer = 80, bottoms = 100, dresses = 60, shoes = 64, extras = 96,
+                  underwear = 150, swim = 100, corsets = 25}
+local everyday = {tops = true, outer = true, bottoms = true, dresses = true, shoes = true, extras = true}
+
+-- Each saved cut belongs to one visible picker entry, whatever its label or grouping.
+local places = {}
+for _, section in ipairs(Style) do
+    local field = section[1][1]
+    for id = 1, #section[1][4] do
+        local slot, cut = Dressing.slot(field, id)
+        places[slot .. cut] = {field = field, id = id}
+    end
+end
+
+local function matches(groups, id)
+    local count, name = 0, nil
+    for _, group in ipairs(groups) do
+        for _, choice in ipairs(group.ids) do
+            if choice == id then count, name = count + 1, group.name end
         end
     end
-    assert(n == expected[section], category.name)
+    return count, name
+end
+
+local owned = Ownership.initial(Look.encode(Look.neutral()))
+local counts, styles, total = {}, {}, 0
+
+local function fit(name, occasion, fields)
+    local slot
+    for field in pairs(fields) do
+        if first[field] then slot = field end
+    end
+    local cut = fields[slot]
+    local key = slot .. cut
+    assert(cut >= first[slot] and not counts[key], key)
+    counts[key], total = true, total + 1
+    local place = places[key]
+    local field, id = place.field, place.id
+    assert(matches(Groups[field], id) == 1, key .. " cut")
+    local count, group = matches(Groups.occasions[field], id)
+    assert(count == 1 and group == occasion and Finishes.occasion(field, id) == occasion, key .. " occasion")
+    assert(not Ownership.has(owned, slot, cut), key)
+    for body = 1, 2 do
+        local look = Look.neutral()
+        look.body = body
+        Dressing.set(look, field, id)
+        Finishes.apply(look, field, id)
+        local code = Look.encode(look)
+        local saved = Look.decode(code)
+        assert(Look.valid(code) and Look.encode(saved) == code and saved.body == body, key)
+        for part, value in pairs(fields) do assert(saved[part] == value, key .. " " .. part) end
+        assert(Dressing.value(saved, field) == id, key)
+        if body == 1 then owned = Ownership.add(owned, saved) end
+        assert(Ownership.has(owned, slot, cut), key)
+    end
+end
+
+for file, amount in pairs(expected) do
+    local items = require("games.linden.character.klint." .. file)
+    assert(#items == amount, file)
+    for _, item in ipairs(items) do
+        fit(unpack(item))
+        if everyday[file] then styles[item[2]] = (styles[item[2]] or 0) + 1 end
+    end
 end
 for _, name in ipairs({"Business", "Abend", "Club", "Street", "Alltag", "Sport", "Arbeit", "Retro", "Sommer", "Avantgarde"}) do
     assert(styles[name] == 50, name)
 end
-
-local base = Look.neutral()
-local owned = Ownership.initial(Look.encode(base))
-for id, item in ipairs(Klint.items) do
-    local slot = item.slot
-    local field, cut = Dressing.slot(slot.field, slot.id)
-    local key = field .. cut
-    assert(seen[id] and first[field] and cut >= first[field] and item.fields[field] == cut, key)
-    assert(not counts[key], key)
-    counts[key] = true
-    local matches = 0
-    for _, group in ipairs(Groups[slot.field]) do
-        for _, choice in ipairs(group.ids) do
-            if choice == slot.id then matches = matches + 1 end
-        end
-    end
-    assert(matches == 1, key .. " picker count " .. matches)
-    assert(not Ownership.has(owned, field, cut), key)
-    for body = 1, 2 do
-        local look = Look.neutral()
-        look.body = body
-        Klint.fit(look, id)
-        local code = Look.encode(look)
-        local saved = Look.decode(code)
-        assert(Look.valid(code) and Look.encode(saved) == code and saved.body == body, key)
-        for k, v in pairs(item.fields) do assert(saved[k] == v, key .. " " .. k) end
-        assert(Dressing.value(saved, slot.field) == slot.id, key)
-        if body == 1 then owned = Ownership.add(owned, saved) end
-        assert(Ownership.has(owned, field, cut), key)
-    end
-end
-assert(#Klint.items == 775 and Ownership.valid(owned))
-for field, start in pairs(first) do
-    for cut = start, Look.limits[field] do assert(counts[field .. cut], field .. cut) end
+assert(total == 775 and Ownership.valid(owned))
+for field, from in pairs(first) do
+    for cut = from, last[field] or Look.limits[field] do assert(counts[field .. cut], field .. cut) end
 end
 
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
-for _, coat in ipairs({1, 128, 129, 192, 193, 225}) do
+-- A cut beyond the published page may use the full profile length, older ones must stay compact.
+local compact = {shoeCut = 256, neck = 16}
+for _, key in ipairs(Collection.trims) do compact[key] = 1 end
+local function layered(coat, limits, longest)
     local look = Look.neutral()
-    for key, value in pairs(Look.limits) do look[key] = value end
+    for key, value in pairs(Look.limits) do look[key] = limits[key] or value end
     look.coat, look.bust = coat, 8.0625
     local code = Look.encode(look)
     local saved = Look.decode(code)
-    assert(#code <= 136 and Look.valid(code) and Look.encode(saved) == code)
+    assert(#code <= longest and Look.valid(code) and Look.encode(saved) == code)
     for k, v in pairs(look) do assert(saved[k] == v, k) end
 end
-print("PASS Klint | 775 new cuts, both bodies, ten styles, wardrobe, ownership and saved profiles")
+for _, coat in ipairs({1, 128, 129, 192, 193, 225}) do
+    layered(coat, compact, 136)
+    layered(coat, {}, Details.longest)
+end
+print("PASS Klint | 775 new cuts, both bodies, ten occasions, wardrobe, ownership and saved profiles")

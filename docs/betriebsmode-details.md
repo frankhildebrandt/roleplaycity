@@ -1,7 +1,7 @@
 # Rollenmode 02 · Kopf, Hände und Gürtelschmuck
 
 Im Modehaus öffnet **K** die Anprobe. Wähle **Betriebe** bei **Hüte & Caps**,
-**Kopf → Maske**, **Stulpen** oder **Gürtel**. Die vier Fassungen liegen unter
+**Maske**, **Stulpen** oder **Gürtel**. Die vier Fassungen liegen unter
 **Brillen** bei **Klarglas** und **Sonnenbrillen**. Alle zwölf Modelle passen
 beiden erwachsenen Figuren. Erst **Mitnehmen** übernimmt die Auswahl kostenlos
 in die Garderobe.

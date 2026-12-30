@@ -11,13 +11,10 @@ function Closure.label(look)
     if choice then return choice == 1 and "Jacke öffnen" or "Jacke schließen" end
 end
 
--- Re-read the current draft at activation. Inventory changes use the owner's wear path,
--- while a fitting in the editor participates in undo, redo and the normal save action.
+-- Re-read the current draft at activation. The change takes part in undo, redo and saving.
 function Closure.toggle(editor)
     local choice = Closure.choice(editor.draft)
-    if not choice then return end
-    if editor.sheet then return editor.sheet:wear(choice, "coatClosure") end
-    editor:set("coatClosure", choice)
+    if choice then editor:set("coatClosure", choice) end
 end
 
 return Closure

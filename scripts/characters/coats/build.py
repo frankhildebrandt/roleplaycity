@@ -9,12 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coats.cuts import CUTS, OPEN
 from coats.details import decorate
+from coats.edges import jacket
 from coats.open_front import layer
 from coats.tailor import tailor
 from dresses.pack import compact
 from layers_mesh import Model
+from nightlife.pack import compact as compact_slices
 from source import OUTPUT
-from tops.sewing import garment, sew
+from tops.sewing import garment
 from underwear.block import Block
 from underwear.finish import skin
 
@@ -26,7 +28,8 @@ def original(block):
     model = block.model
     for index, cut in CUTS.items():
         piece = tailor(block, cut)
-        shell = sew(piece, model)
+        thickness = {"down": 8, "bomber": 5, "record": 4, "fan": 1.5, "studio": 1.5}.get(cut.style, 2.5)
+        shell = jacket(piece, model, thickness=thickness)
         decorate(shell, block, cut)
         garment(model, f"coat{index}", shell, piece)
         skin(piece, model, f"coatTrim{index}")
@@ -46,7 +49,10 @@ def bake(body, height, output, opened=False, pack=None):
             layer(block, index, cut, profile)
     else:
         original(block)
-    compact(model.library)
+    if opened or pack:
+        compact(model.library)
+    else:
+        compact_slices(model.library)
     prefix = f"coats-{pack}" if pack else "coats-open" if opened else "coats"
     count = len(collection.OPEN) if pack else len(OPEN if opened else CUTS)
     path = output / f"{prefix}-{body}.glb"

@@ -2,11 +2,11 @@ local T = {}
 local pi, sin, cos = math.pi, math.sin, math.cos
 local gold, white, ink, silver = 0xe7bd74, 0xfff1de, 0x192331, 0xbfcbd7
 
-local function cord(mesh, steps, path, radius, color)
+local function cord(mesh, steps, path, radius, color, sides)
     local last = path(0)
     for i = 1, steps do
         local point = path(i/steps)
-        mesh:tube(last, point, radius, color, nil, 5)
+        mesh:tube(last, point, radius, color, nil, sides or 5)
         last = point
     end
 end
@@ -84,11 +84,11 @@ end
 
 function T.braid(m, far, cloth, shade, seam)
     for s = -1, 1, 2 do
-        cord(m, far and 60 or 128, function(t)
+        cord(m, far and 45 or 128, function(t)
             local a = t*pi*2
             local r = s*3*cos(15*a)
             return {(96+r)*sin(a), 56+9*cos(a)+s*6*sin(15*a), -(123+r)*cos(a)}
-        end, 3.8, s == 1 and seam or shade)
+        end, 3.8, s == 1 and seam or shade, far and 3)
     end
 end
 

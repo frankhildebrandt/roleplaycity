@@ -13,13 +13,13 @@ window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
 local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49, 43, 42, 30, 45, 48, 39}
-assert(#dyes == #Belts.names - 1)
+assert(#dyes <= #Belts.names - 1)
 
 local function outfit(body, cut)
     local look = Look.neutral()
     look.body, look.top, look.outfit, look.topColor = body, 5, 8, 2
     look.trousers, look.bottom, look.bottomColor = 8, 14, 1
-    look.belt, look.beltColor, look.buckleColor = cut, dyes[cut - 1], ({2, 7, 13, 7})[cut % 4 + 1]
+    look.belt, look.beltColor, look.buckleColor = cut, dyes[(cut - 2) % #dyes + 1], ({2, 7, 13, 7})[cut % 4 + 1]
     return look
 end
 

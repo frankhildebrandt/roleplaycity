@@ -29,7 +29,7 @@ FINISH = {
 }
 
 OPTIONS = {
-    92: {"fit": "fitted", "thickness": 4, "paneling": panels.lap},
+    92: {"fit": "fitted", "thickness": 4},
     93: {"fit": "fitted", "thickness": 2, "paneling": panels.rain},
     94: {"fit": "regular", "paneling": panels.regatta},
     95: {"fit": "regular", "thickness": 2, "paneling": panels.shipyard},

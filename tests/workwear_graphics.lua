@@ -58,6 +58,7 @@ local function preview(look, slot, section, selection, brand, cut)
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand then picker:filter(i) end
     end

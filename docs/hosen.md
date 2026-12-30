@@ -3,7 +3,7 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 64 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 177 sind
 einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
 neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
@@ -87,6 +87,12 @@ Eine offene Jacke ändert diese Wahl nicht. `Bottoms.fit` setzt `backEase` und `
 vorübergehend für die Hose und stellt beide Werte danach wieder her. Überziehshorts
 bringen ein eigenes Beinsegment mit. Unter längeren Leggings bleibt es ausgeblendet.
 
+Unter einem locker getragenen Shirt drückt die [Bundanpassung](../native/graphics/waist_fit.hpp)
+Raffungen und Schleifen flach. Ein hoher Bund folgt dabei der Taille bis ins
+Hohlkreuz. Kurze und eingesteckte Oberteile lassen den Bund frei.
+`check3d cloth pixels` prüft die Rückansicht der Hosen 33, 75, 127 und 175
+mit dem klassischen T-Shirt und dem V-Shirt auf beiden Körpern.
+
 Die Schnitte 2, 3, 4, 6, 7, 8, 13, 16, 19, 24, 36, 38, 39, 40, 41, 47, 51, 52 und 59 geben das
 angefügte Beinsegment `bottomLegsN` zurück. Es nutzt die Hautfarbe der Figur und die Karte von `lowerSkin()` samt
 Tätowierungen. Die Garderobe reicht es an `Stockings.fit` weiter. Bei langen Hosen
@@ -95,14 +101,24 @@ bleibt der Rückgabewert `nil` und die Füße werden mit `covered = true` angepa
 ## Herstellung und Prüfung
 
 Der [Generator](../scripts/characters/bottoms/build.py) nutzt die lokalen
-[CC0-Quelldaten der Figuren](../assets/characters/README.md) und die gemeinsamen Schnittwerkzeuge
-für Unterwäsche und Kleider. Alle Hosen sind blickdicht. Die Taschen, Falten, Glieder und Werkzeuge
-folgen über die Gewichte dem Skelett der Figur. Sie haben keine eigene Physiksimulation.
-Die Verschlüsse sind rein optisch. Die nach innen gefaltete Stoffkante misst bei leichten Hosen 1,5 mm,
-bei normalen Hosen 2 mm und bei besonders festen Stoffen 3 mm. Bei kurzen Hosen schließt das Futter direkt an die Haut an.
+[CC0-Quelldaten der Figuren](../assets/characters/README.md), NumPy und SciPy.
+Jedes Hosenbein hat eine eigene Öffnung. Der [Umschlag](../scripts/characters/bottoms/sewing.py)
+folgt der Außenbahn im Schnittmuster 7 mm nach oben, mit `folded=True` 12 mm.
+Die doppelte Stoffkante misst bei leichten Hosen 1,5 mm, bei normalen Hosen 2 mm
+und bei besonders festen Stoffen 3 mm. Bei Shorts reicht das
+[Beinsegment](../scripts/characters/bottoms/pattern.py) bis zu 65 Schnittmillimeter
+in die Öffnung hinein. Seine obere Kante verläuft mindestens 145 mm unterhalb des
+Beckengelenks. Am Knöchel stimmen Form, Gewichte und Hautkoordinaten mit dem Fuß überein.
+
+Der [Zuschnitt](../scripts/characters/bottoms/volume.py) legt überschüssige Weite in weiche
+Falten und verteilt den Zug über den Umfang des Saums. Die Puddle-Jeans hat eigene
+Staufalten über dem Schuh. Bei der [Ausgabe](../scripts/characters/layers_drape.py) erhält der
+freie Stoff das Attribut `_DRAPE`. Seine Beweglichkeit hängt von der Stoffstärke,
+dem Abstand zum Bein und der Entfernung vom Saum ab. Taschen und Leisten folgen dem
+Stoff, die Verschlüsse bleiben rein optisch.
 
 Pro Schnitt enthält `bottomN` ein Stoffmesh mit Oberfläche 15. `TEXCOORD_0` speichert Umfang
-und Höhe, `TEXCOORD_1.x` markiert Grundstoff (0), Kontrastband (1), Naht (2) und Beschläge (4).
+und Höhe, `TEXCOORD_1.x` markiert Grundstoff (0), Kontrastband (1), Naht (2), Beschläge (4) und Futter (6).
 Der gemeinsame Stoffshader projiziert das Druckmuster in der Ruhepose.
 
 ```sh
@@ -121,8 +137,10 @@ sich alle vier Dateien getrennt erzeugen und mit den mitgelieferten GLBs bytewei
 Der Geometrietest prüft 63 Körperformen pro Grundkörper, die UV-Masken, die Dreiecksrichtung,
 die Anschlüsse am Fuß und den Bund mit neun Standardoberteilen, allen Tops und der BH-Taille.
 Für die Sitzprobe beugt er beide Oberschenkel um 82 Grad und prüft das Sakko und die BH-Taille.
-Querschnitte an Oberschenkel, Knie und Knöchel prüfen die Silhouetten. Bei den sechs kurzen
-Schnitten misst der Test die Saumstärke und prüft, ob das Futter im Hosenbein bleibt.
+Querschnitte an Oberschenkel, Knie und Knöchel prüfen die Silhouetten.
+Die [Saumprüfung](../tests/bottoms_legs.py) misst beide Öffnungen, die Kantenstärke
+und die Lage des Futters. Bei kurzen Schnitten muss die Haut den Saum an jedem Bein
+im Mittel um mindestens drei Zentimeter überlappen.
 Der Saum der Puddle-Jeans fällt bei allen geprüften Körperformen mindestens drei Zentimeter
 tiefer als bei der Baggy-Jeans.
 
@@ -139,7 +157,11 @@ Der [Abendhosen-Generator](../scripts/characters/bottoms/night.py) erzeugt aussc
 `bottoms-night-male.glb` und `bottoms-night-female.glb`. Die beiden Dateien dürfen zusammen
 höchstens 14 MiB belegen. Mit `--output build/hosen` lassen sie sich separat nachbauen.
 
-Die Hose bleibt unter den Rissen, Stegen und Volants geschlossen. Die Fransen folgen der
+Unter Rissen, Stegen und Volants verläuft die Grundhose durchgehend bis zum offenen Saum.
+Die drei [Volants](../scripts/characters/bottoms/night_evening.py) an jeder Wade
+haben versetzte Falten und schwingen von der Ansatznaht bis zur freien Kante aus.
+Innen- und Außenseite teilen sich die Dreiecksdiagonalen und Bewegungsgewichte.
+So bleibt das Futter auch in den Falten auf der Innenseite. Die Fransen folgen der
 gebogenen Saumkante. Die Schlaufen der Rave-Baggy halten ihre Breite auch an den Hüften.
 Die Kettenglieder übernehmen die Bewegung der gemeinsamen Kette, damit beim Sitzen
 keine Lücken zwischen den Gliedern entstehen.
@@ -163,3 +185,42 @@ Figur die Plätze 51 bis 60 von vorn und hinten, gemustert, beim Gehen, Laufen, 
 der Arme und Sitzen. Die Tafeln `stride` zeigen den Bund beim Sprint aus der Nähe.
 Die Nahaufnahmen `waist` und `stage` zeigen dieselben Details
 an beiden Figuren übereinander.
+
+## Streetwear aus Denim
+
+Der [Jeansgenerator](../scripts/characters/street/jeans.py) schreibt je Figur
+`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Alle fünf Schnitte
+haben zwei offene, bewegliche Beinabschlüsse. Die
+[Taschen, Steppnähte und Beschläge](../scripts/characters/street/denim.py)
+folgen der fertigen Außenbahn.
+
+| Nr. | Schnitt | Geometrie |
+| ---: | --- | --- |
+| 173 | Nachtfahrt | Kurze Fransenshorts mit zwei frei hängenden, hellen Taschenbeuteln |
+| 174 | Goldöse | Hoher Bund, Hosenschlitz, kupferner Knopf und Doppelnaht |
+| 175 | Zündfunke | Vier offene Risse über den Oberschenkeln und Knien mit einzelnen Querfäden |
+| 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
+| 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
+
+Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
+`Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)
+der Rissjeans ist der gewählte Strumpf auf der Haut sichtbar. Der frei hängende
+Teil der Taschenbeutel von 173 hat maximal 5 mm Spiel. Bei 176 folgen
+[Gürtel und Boxershorts](../scripts/characters/street/sag.py) dem gleichen
+Bundziel wie die Hose. `boxerPattern` wechselt das Muster unabhängig vom Denim.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/street/jeans.py
+build/characters/venv/bin/python -B tests/street_jeans.py ./build/roleplaycity
+```
+
+Der [Test](../tests/street_jeans.py) prüft in 63 Körperformen pro Figur die
+Saumöffnungen, die Sicht durch die Risse, die Lage der Taschen und den Sitz
+der Schichten am Bund. Mit dem optionalen Spielpfad kommen die beim Laufen,
+Klettern und Sitzen aufgezeichneten Gelenkstellungen dazu.
+
+`test bottoms` und `check3d bottoms` verwenden dieselbe
+[Prüfung der Denimschichten](../tests/street_denim.lua). Sie vergleicht
+die Farbe und das Muster der Hose, der Taschen, der Boxershorts und des
+Gürtels. Die Tafeln `build/bottoms-street-1.png` und `build/bottoms-street-2.png`
+zeigen die fünf Schnitte von vorn, von hinten, im Sprint und im Sitzen.

@@ -171,6 +171,7 @@ float stockingKnit(vec2 at, vec2 pixel) {
 #include "stocking_cuffs.glsl"
 #include "stocking_knits.glsl"
 #include "stocking_backbord.glsl"
+#include "stocking_overknees.glsl"
 
 // Follow the bent shin and thigh axes in the morphed bind pose. Both ankle parts share this frame.
 vec2 stockingRadial(vec3 p, bool second) {
@@ -213,8 +214,10 @@ vec3 stockingColor(vec3 skin) {
     if (cut == 28) top += 0.009 * cos(6.2831853 * u);
     if (cut == 32) top -= 0.012 * sin(6.2831853 * u);
     float width = cut >= 24 && finish == 1 ? 0.010 : stockingWidth(top, finish);
+    if (cut == 37 && finish == 1) width = 0.036;
     float depth = top - p.y;
     if (cut == 2) depth -= 0.17 * radial.y;
+    if (cut == 36) depth += catEars(u);
     vec2 scallop = stockingScallop(finish, u);
     float fade = 1.0 - smoothstep(0.25, 0.72, scallop.y * pixel.x);
     float hem = depth - scallop.x * fade;
@@ -259,8 +262,8 @@ vec3 stockingColor(vec3 skin) {
     if (cut == 25) cloth = punkKnit(cloth, at, pixel);
     if (cut == 26) cloth = clubKnit(cloth, at, pixel);
     if (cut == 27) cloth = compressionKnit(cloth, yarn, at, pixel, depth);
-    if (cut >= 28) cloth = backbordKnit(cut, cloth, yarn, at, pixel, opening, openingPixel);
-    if (weave == 6 || cut == 25) cloth *= stockingKnit(at, pixel);
+    if (cut >= 28 && cut <= 35) cloth = backbordKnit(cut, cloth, yarn, at, pixel, opening, openingPixel);
+    if (weave == 6 || cut == 25 || cut == 36) cloth *= stockingKnit(at, pixel);
     float rib = stockingStripe(64.0 * u, 0.22, 64.0 * pixel.x) - 0.44;
     float cuff = 0.0;
     if (width > 0.0) {
@@ -271,6 +274,8 @@ vec3 stockingColor(vec3 skin) {
             cloth *= 1.0 - 0.23 * stockingLine(depth - width + 0.003, 0.0011, pixel.y);
         }
     }
+    if (cut == 36) cloth = catKnit(cloth, at, pixel, top - p.y);
+    if (cut == 37) cloth = crossKnit(cloth, at, pixel, depth, width, density);
     float shaft = smoothstep(0.052, 0.105, p.y);
     stockingCover *= mix(1.0, density, shaft * (1.0 - cuff));
     if (straps) cloth = stockingStraps(cloth, u, -depth, pixel, top);

@@ -31,7 +31,7 @@ def bake(body, height, output):
         back.decorate(shell, block, cut.style)
         wings.frame(shell, block, cut.style)
         if cut.style == "reef":
-            fantasy.fins(shell, [shell.rows[0][edge] for edge in edges[3:]])
+            fantasy.fins(shell, edges[3:])
         if cut.style == "owl":
             shell.headpiece(owl.mask, shell, model)
         collar(shell, shell.rows[0][edges[0]], block, cut.style)

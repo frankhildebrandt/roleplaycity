@@ -47,6 +47,22 @@ def check_yarn(read, body):
             assert np.mean(contrast > 12) > 0.015, f"Indistinguishable yarn {body} / {i} and {j}"
 
 
+def check_motifs(sheet):
+    """Find both ears and embroidery on the front of each leg above the knee."""
+    for cat, row in zip((True, False), np.vsplit(sheet, 2)):
+        front = np.hsplit(row, 2)[0]
+        h, w = front.shape[:2]
+        for leg in np.hsplit(front[h//3:2*h//3, w//4:-w//4], 2):
+            red, green, blue = leg.transpose(2, 0, 1)
+            thread = (leg.min(axis=2) >= 128) & (np.ptp(leg, axis=2) < 30)
+            assert thread.mean() > 0.002, "Missing embroidery"
+            if cat:
+                pink = (red > 140) & (green > 74) & (blue > green) & (red > 1.15 * green)
+                assert pink.mean() > 0.001, "Missing pink ear lining"
+            else:
+                assert np.ptp(np.where(thread)[0]) > len(leg) / 2, "Missing long cross stitch"
+
+
 def check(folder):
     def read(name):
         with Image.open(folder / f"stockings-{name}.png") as image:
@@ -54,6 +70,7 @@ def check(folder):
 
     for body in (1, 2):
         check_yarn(read, body)
+        check_motifs(read(f"overknees-{body}"))
     reference, reference_ink = read("reference"), read("reference-ink")
     worn, worn_ink = read("worn"), read("worn-ink")
     tattoo = np.abs(reference.astype(np.int16) - reference_ink).max(axis=2) > 2

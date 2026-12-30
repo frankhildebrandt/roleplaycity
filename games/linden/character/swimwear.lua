@@ -14,7 +14,7 @@ Swimwear.names = {
     "Rashguard", "Neopren-Shorty", "Surfanzug", "Schnürbikini",
     "Triangel-Bikini · Knapp", "Bandeau-Bikini · Knapp",
 }
-for _, item in ipairs(require("games.linden.editor.klint.swim")) do
+for _, item in ipairs(require("games.linden.character.klint.swim")) do
     local id = item[3].swim
     if id then Swimwear.names[id] = item[1] end
 end

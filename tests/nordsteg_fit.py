@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from baltic_coats_fit import influence, lap, openings, sleeve_radius
+from baltic_coats_fit import influence, openings, sleeve_radius
 from coat_front_fit import clearances, front_fit
 from coats_fit import TARGETS
 from costumes_fit import layouts
@@ -65,7 +65,7 @@ def tails(edge):
 
 
 def quarters(part, joints, edge, hip, cut):
-    """Keep the pocket above a raised knee on the torso, with the longer hem riding the thigh."""
+    """Keep the pocket above a raised knee on the torso."""
     x, y, z = part.points.T
     front_hem = edge[edge[:, 2] < -0.07]
     if cut in (128, 133):
@@ -75,8 +75,6 @@ def quarters(part, joints, edge, hip, cut):
         belt = (z < -0.106) & (abs(x) < 0.14) & (y > hip + 0.045) & (y < hip + 0.090)
         legs = influence(part, [joints.index("thigh_l"), joints.index("thigh_r")])
         assert legs[belt].max() < 0.30, cut
-    if cut in (129, 132, 140, 141, 142):
-        lap(part, joints, hip)
     if cut == 139:
         tails(edge)
 
@@ -134,7 +132,7 @@ def check(native):
                 contact(rig, lib, fit)
                 with ThreadPoolExecutor(max_workers=2) as pool:
                     garments(torso, body, rig, shoulder, pool, (PACK,))
-            print(f"PASS {rig} | 26 distinct jackets, 63 shapes, turned edges, cuffs, lap and tails")
+            print(f"PASS {rig} | 26 distinct jackets, 63 shapes, turned edges, cuffs and tails")
     print(f"PASS Nordsteg | {size / 2**20:.2f} MiB across both rigs")
 
 

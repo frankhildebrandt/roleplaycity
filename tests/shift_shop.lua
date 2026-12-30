@@ -16,6 +16,7 @@ local function fitting(look, slot, id, owned)
     for _, section in ipairs(Style) do
         if section[1][1] == slot then
             local picker = Picker.new(look, section[1], section.view, owned)
+            picker:arrange("brands")
             for family, group in ipairs(picker.groups) do
                 if (group.brand or group.name) == "Tidenbruch" then
                     for index, value in ipairs(group.ids) do

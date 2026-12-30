@@ -22,19 +22,20 @@ def welts():
     tops, widths = table("stockingTops"), table("stockingWidths")
     order = catalogue.split("Stockings.order = {", 1)[1].split("}", 1)[0]
     slots = [int(x) for x in re.findall(r"\d+", order)]
-    assert len(tops) == 34 and len(widths) == 16 and sorted(slots) == list(range(1, 36))
+    assert len(tops) == 36 and len(widths) == 16 and sorted(slots) == list(range(1, 38))
     assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:21]) - 2]) >= 0.02).all()
-    assert slots[21:] == list(range(22, 36)) and (tops[20:22] == 1.080).all()
+    assert slots[21:] == list(range(22, 38)) and (tops[20:22] == 1.080).all()
     hosiery = (root / "shaders/stockings.glsl").read_text()
     assert "(cut == 22 || cut == 23) ? 16" in hosiery
     tops = np.delete(tops, [20, 21])
-    assert np.unique(tops).size == 32 and tops.max() <= 0.790
+    assert np.unique(tops).size == 34 and tops.max() <= 0.790
     assert np.count_nonzero(widths > 0) == 15 and widths[-1] == 0
     depth = np.minimum(widths, 0.028 + np.maximum(tops[:, None] - 0.142, 0) * 0.55)
     depth[20:, 0] = 0.010
+    depth[-1, 0] = 0.036
     lower = tops[:, None] - depth
     lower[0] -= 0.012
-    return np.unique(np.concatenate((lower.ravel(), tops)))
+    return np.unique(np.concatenate((lower.ravel(), tops, [tops[-2] + 0.027])))
 
 
 def seam(library, legs, layers, foot):
@@ -128,7 +129,7 @@ def check(body, scale):
             lower = shape(foot, build, fitness)
             assert np.array_equal(points[a], lower[b]), (body, build, fitness)
             circles(np.vstack((lower[foot[1]], points[legs[1]])), heights[heights < 0.24 * scale])
-    print(f"PASS {body} | 63 shapes, 512 lengths and finishes, three foot meshes and {total} alternate leg meshes")
+    print(f"PASS {body} | 63 shapes, 544 lengths and finishes, three foot meshes and {total} alternate leg meshes")
 
 
 if __name__ == "__main__":

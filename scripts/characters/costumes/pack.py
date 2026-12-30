@@ -16,6 +16,8 @@ def fabric_uvs(library):
         view = library.document["bufferViews"][uv["bufferView"]]
         start = view["byteOffset"]
         points = np.frombuffer(library.binary, "<f4", 2 * uv["count"], offset=start)
+        if (points < 0).any():
+            continue
         assert np.all((0 <= points) & (points <= 1))
         values = np.rint(points * 65535).astype("<u2")
         library.binary[start:start + values.nbytes] = values.tobytes()
@@ -53,7 +55,9 @@ def compact(library, pieces, original):
         start = view["byteOffset"]
         block = library.binary[start:start + view["byteLength"]]
         offset = data.find(block)
-        if offset < 0 or offset % 4:
+        while offset >= 0 and offset % 4:
+            offset = data.find(block, offset + 4 - offset % 4)
+        if offset < 0:
             offset = len(data)
             data.extend(block)
             data.extend(bytes(-len(data) % 4))

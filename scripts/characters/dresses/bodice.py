@@ -5,10 +5,11 @@ import numpy as np
 from complexion import fade
 from gltf import normals
 from layers_mesh import boundary, relax
-from layers_sport import available, cover, stitch, straps, tailor
+from layers_sport import available, cover, straps, tailor
 from source import DATA, Mesh
+from tops.tailor import folds
 
-from . import necklines
+from . import cuffs, necklines
 from .shell import loops, packed
 
 
@@ -80,7 +81,7 @@ class Bodice:
         self.limit = straps(abs(x), y - shoulder, z, width)
 
     def sew(self, shell, cut, number):
-        """Stitch to the original skin and keep the wrist and neck rings fixed."""
+        """Stitch the neck and bare armholes to the original skin and leave every sleeve open."""
         model = self.model
         cuff = sleeve(model, cut)
         distance = self.limit
@@ -89,7 +90,10 @@ class Bodice:
         if cut.style in necklines.OPEN:
             distance = np.minimum(distance, necklines.opening(model, cut.style))
         distance = np.minimum(distance, self.bottom)
-        covered = cover(model.faces, self.region, distance)
+        free = cuffs.free_arms(cut)
+        hang = np.where(model.points[:, 0] > 0, cuff, 1) if cut.style == "punk" else cuff
+        under = np.minimum(distance, hang - cuffs.reach(cut)) if free else distance
+        covered = cover(model.faces, self.region, under)
         exposed = self.upper & ~covered
         panels = self.helper[distance[self.helper].mean(axis=1) > 0.008]
         waistline, _ = openings(model.points, panels)
@@ -105,20 +109,25 @@ class Bodice:
             ease += 0.025 * fade(0.20, 0, cuff)
         if cut.style == "gothic":
             ease += 0.046 * fade(0.14, 0, cuff) + 0.015 * np.exp(-((cuff - 0.38) / 0.058)**2)
+        if cut.style in cuffs.BELLS:
+            wave = folds(model.points, model, cut.sleeve, cuff * 1000)
+            ease += (0.008 * wave - 0.006) * fade(0.145, 0, cuff)
+        elif free:
+            ease += (cuffs.room(cut) - cut.ease) * fade(0.170, 0, hang)
         points = model.points.copy()
         width, height, _ = model.joints["upperarm_r"]
         armpit = np.hypot(abs(points[:, 0]) - width, points[:, 1] - height + 0.09)
         ease = 0.006 + (ease - 0.006) * fade(0.045, 0.13, armpit)
         ids = np.unique(panels)
         points[ids] += self.outward[ids] * ease[ids, None]
-        seams = [list(stitch(points, a, b)) for a, b in zip(borders, edges)]
-        cloth = np.vstack((panels, *seams))
+        cloth, edges = cuffs.seams(points, panels, borders, edges, free)
         joined = np.vstack((model.faces[exposed], cloth))
         ids, local = np.unique(cloth, return_inverse=True)
         rings = [(edge, False) for edge in (*edges, waist)]
         values = tailor(packed(points, model.deltas, model.weights), joined, ids, rings, level_y=False)
         points = values[:, :3]
         points[waist, 1] = self.waist
+        cuffs.tuck(points, model.faces[exposed], free, model, cut, hang)
         if cut.style in ("sundress", "pinafore", "heart"):
             draw_straps(points, model.joints["upperarm_r"], cut.style, ids, model.faces[exposed])
         if cut.style == "heart":
@@ -133,13 +142,17 @@ class Bodice:
             model.skin(f"dressTrim{number}", exposed, points, smooth, weights=values[:, 15:], **shapes)
         upper = values[ids]
         faces = local.reshape(-1, 3)
+        rest = model.points[ids]
         if cut.style == "dirndl":
             distance = abs(upper[:, 0]) - width * (0.84 + 0.43 * fade(height - 0.025, height - 0.18, upper[:, 1]))
-            puff_sleeves(shell, upper, faces, distance)
+            rest = puff_sleeves(shell, upper, faces, distance, rest)
         else:
             shell.add(upper)
             shell.panel(faces)
-        return np.searchsorted(ids, waist), [np.searchsorted(ids, edge) for edge in edges]
+        rims = [np.searchsorted(ids, edge) for edge in edges]
+        if free:
+            cuffs.turn(shell, rims, free, model, cut, rest)
+        return np.searchsorted(ids, waist), rims
 
 
 def draw_straps(points, shoulder, style, cloth, skin):
@@ -157,8 +170,8 @@ def draw_straps(points, shoulder, style, cloth, skin):
     points += relax(shift, skin, 18, interior)
 
 
-def puff_sleeves(shell, values, faces, distance):
-    """Split the two-tone sleeve seams along a continuous curve through the helper triangles."""
+def puff_sleeves(shell, values, faces, distance, rest):
+    """Split the two-tone sleeve seams and the fitting surface along one curve through the helper triangles."""
     split = {}
 
     def joint(a, b):
@@ -180,6 +193,8 @@ def puff_sleeves(shell, values, faces, distance):
             panels[1 - lone].extend(((u, b, c), (u, c, v)))
     left, right = np.array(list(split)).T
     ratio = (distance[left] / (distance[left] - distance[right]))[:, None].clip(0.06, 0.94)
-    shell.add(np.vstack((values, values[left] + ratio * (values[right] - values[left]))))
+    values, rest = (np.vstack((rows, rows[left] + ratio * (rows[right] - rows[left]))) for rows in (values, rest))
+    shell.add(values)
     colors = np.repeat([0, 1], [len(group) for group in panels])
     shell.panel(np.vstack(panels), colors[:, None])
+    return rest

@@ -12,6 +12,7 @@ from underwear.panels import LEGS
 
 from . import casual, classics, metal, outdoor, riders, tailored
 from .cuts import ARMHOLES
+from .edges import release
 from .facings import collar
 from .fit import ease, measures
 from .notions import Panel
@@ -41,7 +42,7 @@ def coat_skirt(v, block, cut):
     pivots[:, 1] -= 0.060 * fade(0.020, -0.110, pivots[:, 2]) * fade(0, 0.19, drop)
     hem = (block.hip - cut.drop * 0.001) / model.joints["thigh_r"][1]
     stride = weights(model, pivots, SimpleNamespace(hem=hem, style=cut.style))
-    v["weights"] += (stride - v["weights"]) * fade(0.002, 0.125, drop)[:, None]
+    v["weights"] += (stride - v["weights"]) * fade(0.040, 0.160, drop)[:, None]
 
 
 def drape(piece, block, cut):
@@ -126,7 +127,8 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
     adjusted = measures(cut, fit)._replace(drop=max(8, cut.drop))
     piece = draft(block, adjusted, drape)
     guide = sew(piece, block.model) if cut.collar else None
-    opening(piece, block, cut, profile, armhole or ARMHOLES.get(cut.style))
+    armhole = armhole or ARMHOLES.get(cut.style)
+    opening(piece, block, cut, profile, armhole)
     bindings(piece, cut)
     panels(piece, cut.style, block.shoulder)
     if paneling:
@@ -137,6 +139,7 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
                      "felt": 5, "puffer": 8, "flight": 5, "wheel": 3, "raven": 3}.get(cut.style, 2)
     piece.points[:] = v["outer"] - thickness * 0.001 * v["clothNormal"]
     shell = sew(piece, block.model)
+    release(shell, piece, armhole=armhole, thickness=thickness)
     finish = finish or FINISH[cut.style]
     finish(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
     if guide:

@@ -1,6 +1,7 @@
 local pendants = require("games.linden.character.accessories.neck_pendants")
 local lotfaden = require("games.linden.character.accessories.lotfaden.neck")
 local salzgold = require("games.linden.character.accessories.salzgold.neck")
+local street = require("games.linden.character.accessories.street_chains")
 local steel, light = 0x82949e, 0xe9f8ff
 local gold, shine = 0xc98a3b, 0xffdd85
 
@@ -85,6 +86,7 @@ return function(mesh, look, depth, far)
         p[1] = p[1] * (1 + mass*.18*math.min(1, p[1]/55))
         p[2], p[3] = -p[2], p[3] and p[3]+mass*10 or -depth[i-3]
     end
+    if cut >= 17 then return street(mesh, look, route, depth, far, strand) end
     if cut >= 13 then return salzgold(mesh, look, route, depth, far, mass, strand) end
     if cut >= 9 then return lotfaden(mesh, look, route, depth, far, mass) end
     -- Equal depths on the shorter rig can put two vertical collar edges on the same line.

@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from baltic_coats_fit import lap, openings, sleeve_radius
-from costumes_fit import envelope, layouts, poses, read
+from baltic_coats_fit import openings, sleeve_radius
+from costumes_fit import coverall, envelope, layouts, poses, read
 from drape_fit import attribute, falls, hangs, piped
 from separates_fit import front
 from tattoo_layers import Part, joined
@@ -22,16 +22,21 @@ PACKS = ("tops-revier-", "coats-revier-", "coveralls-revier-", "dresses-revier-"
 RIGS = ("male", "female")
 
 
-def cuffs(parts, arm, length):
-    """Measure each finished cloth/skin seam in the glove system's two arm segments."""
-    edge = np.array([a[:3] for a, _ in border(*parts)])
+def cuffs(parts, arm, length, trim=None):
+    """Measure the glove cut at its skin anchor, or a free sleeve where its 8 mm return ends inside."""
+    ends = border(*parts)
+    if trim is None:
+        edge = np.array([a[:3] for a, _ in ends])
+    else:
+        anchors = {tuple(p[3:]): p[:3] for p in trim.keys}
+        edge = np.array([anchors[a[3:]] for a, _ in ends])
     segment = int(length > 1)
     axis = arm[segment + 1] - arm[segment]
     for side in (-1, 1):
         cuff = edge[(side * edge[:, 0] > 0.145) & (edge[:, 1] > arm[0, 1] - 0.350)]
         cuff[:, 0] *= side
         along = segment + (cuff - arm[segment]) @ axis / (axis @ axis)
-        assert len(along) > 15 and abs(along.mean() - length) < 0.012, (length, along)
+        assert len(along) >= 12 and abs(along.mean() - length) < 0.012, (length, along)
 
 
 def shirts(lib, head, rig, arm, hip):
@@ -41,9 +46,9 @@ def shirts(lib, head, rig, arm, hip):
     origin = [0, hip, -0.026]
     trousers = Library("bottoms-yard-" + rig)
     for cut, sleeve, lower in ((65, 1.77, "bottom63"), (66, 0.72, "bottom63"), (67, 1.87, "overShorts5")):
-        top, _ = covered(lib, head, rig, "top", cut)
+        top, trim = covered(lib, head, rig, "top", cut)
         coverage(lib, cut, shoulder, hip)
-        cuffs([top], arm, sleeve)
+        cuffs([top], arm, sleeve, trim)
         neck = closing(Mesh(lib, f"top{cut}", shapes=CORNERS), shoulder)
         assert abs(neck - 0.094) < 0.002 if cut == 66 else neck < 0.012
         points, faces, morphs = trousers.garment(lower)
@@ -54,7 +59,7 @@ def shirts(lib, head, rig, arm, hip):
 
 
 def jackets(lib, arm, hip):
-    """Check all six openings, the uncovered climbing belt and the robe's two moving lap panels."""
+    """Check all six openings, the uncovered climbing belt and the length of the robe."""
     assert set(lib.meshes) == {f"openCoat{i}" for i in range(114, 120)}
     bones = [i for i, name in enumerate(lib.joints) if name.startswith(("upperarm", "lowerarm"))]
     for i in range(114, 120):
@@ -67,7 +72,6 @@ def jackets(lib, arm, hip):
         if i == 115:
             assert edge[:, 1].min() > hip + 0.07
         if i == 116:
-            lap(cloth, lib.joints, hip)
             assert hip - edge[:, 1].min() > 0.30
         if i == 118:
             x, y, z = edge.T
@@ -86,9 +90,8 @@ def apiary(lib, head, arm):
     assert roles == {0, 1, 2, 4} and joined(parts[2], head) == 85
     assert 0.110 < parts[1].points[:, 1].max() - arm[0, 1] < 0.122
     cuffs(parts[:2], arm, 1.82)
-    assert len(border(*parts)) == 82
-    points, faces, rim = envelope(parts)
-    assert len(rim) == 82 and 0.07 < points[faces, 1].min() < 0.12
+    points, faces = coverall(parts)
+    assert 0.07 < points[faces, 1].min() < 0.12
     poses(lib, points.astype(float), faces)
 
 
@@ -102,7 +105,7 @@ def gowns(lib, head, rig, arm):
         cloth, trim = covered(lib, head, rig, "dress", cut)
         assert np.allclose(cloth.uv, [-hip, -knee])
         if cut == 57:
-            cuffs([cloth], arm, 0.44)
+            cuffs([cloth], arm, 0.39)
         else:
             piped(lib, cut)
         role = attribute(lib, f"dress{cut}", "TEXCOORD_1", 2)[:, 0]

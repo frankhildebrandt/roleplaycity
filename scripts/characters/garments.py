@@ -5,6 +5,9 @@ import struct
 
 import numpy as np
 
+from garments_drape import SHORT, arm_reach
+import garments_drape
+import layers_drape
 from bake import OUTFITS
 from complexion import fade
 from garments_fit import CUTS, separate, trousers, upper, work_jacket
@@ -21,8 +24,8 @@ def dense(document, data, index):
     return values.reshape(item["count"], -1)
 
 
-def ease_shoulder(points, joints, rows, ids, weights):
-    """Spread the sleeve's pull across the armhole as the arm lowers from the bind pose."""
+def ease_shoulder(points, joints, rows, ids, weights, *, short=False):
+    """Spread the sleeve's pull across the armhole as the arm lowers. A short cuff stays around the arm."""
     for side, sign in (("l", -1), ("r", 1)):
         name = "upperarm_" + side
         arm = ids[rows] == list(joints).index(name)
@@ -31,6 +34,8 @@ def ease_shoulder(points, joints, rows, ids, weights):
         x, y, z = (points[rows] - joints[name]).T
         blend = fade(0.020, -0.040, y) * fade(-0.215, -0.120, y)
         blend *= fade(0.117, 0.052, abs(x)) * fade(0.158, 0.080, abs(z))
+        if short:
+            blend *= fade(0.52, 0.28, arm_reach(points[rows], joints))
         seam = (blend > 0) & (share > 0) & (rest > 0)
         target = fade(-0.090, 0.060, sign * x[seam] + 0.20 * y[seam])
         carried = share[seam]
@@ -78,6 +83,10 @@ class Library(Wardrobe):
             sources = original.get("weights", {})
             for i, name in enumerate(OUTFITS, 1):
                 parts[name]["WEIGHTS_0"] = sources.get(name, parts[f"upper{i}"]["WEIGHTS_0"])
+                parts[name].pop("_DRAPE", None)
+        for name, accessors in original.get("skin", {}).items():
+            part, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == name)["primitives"]
+            part["attributes"]["WEIGHTS_0"], part["indices"] = accessors
         self.binary = bytearray(self.source[:original["bytes"]])
         for key in keys:
             del self.document[key][original[key]:]
@@ -86,16 +95,43 @@ class Library(Wardrobe):
         """Read the immutable source, even while the output buffer grows."""
         return dense(self.document, self.source, index)
 
-    def add(self, source, name, faces=None, **attributes):
+    def add(self, source, name, faces=None, *, fall=None, **attributes):
         """Store only changed attributes. Variations of the same cut share an index buffer."""
         primitive, = source["primitives"]
         replacements = {key: self.accessor(data, bounds=key == "POSITION") for key, data in attributes.items()}
         part = dict(primitive, attributes=primitive["attributes"] | replacements)
+        if fall is not None:
+            part["attributes"].pop("_DRAPE", None)
+            self.drape(part["attributes"], layers_drape.encode(fall))
         if faces is not None:
             part["indices"] = self.accessor(faces.reshape(-1, 1), "<u2")
         mesh = dict(source, name=name, primitives=[part])
         self.append("nodes", {"name": name, "mesh": self.append("meshes", mesh), "skin": 0})
         return mesh
+
+    def fall(self, number, points, top, legs, joints, *, attached=False):
+        """Visit only the active half of a shared vertex buffer, including both sides of UV seams."""
+        down = np.zeros_like(points)
+        if top is not None:
+            rows = np.unique(top)
+            down[rows] = garments_drape.upper(number, points[rows], joints, self.body, attached=attached)
+        if legs is not None:
+            rows = np.unique(legs)
+            down[rows] = garments_drape.legs(points[rows])
+        return down
+
+    def ease_skin(self, name, joints, sources):
+        """Carry the skin inside a short sleeve along the same eased path. End it well behind the cuff."""
+        part, = next(mesh for mesh in self.document["meshes"] if mesh["name"] == name)["primitives"]
+        attributes = part["attributes"]
+        sources[name] = [attributes["WEIGHTS_0"], part["indices"]]
+        points, faces = self.read(attributes["POSITION"]), self.read(part["indices"]).reshape(-1, 3)
+        along = arm_reach(points, joints)
+        faces = faces[(along[faces] > 0.48).any(axis=1) | (abs(points[faces, 0]) < 0.12).all(axis=1)]
+        weights = self.read(attributes["WEIGHTS_0"]).copy()
+        ease_shoulder(points, joints, np.unique(faces), self.read(attributes["JOINTS_0"]), weights, short=True)
+        attributes["WEIGHTS_0"] = self.accessor(weights)
+        part["indices"] = self.accessor(faces.reshape(-1, 1), "<u2")
 
     def split_skin(self, shoulder):
         """Allow either the head or both hands to stay visible, sharing every skin and morph attribute."""
@@ -121,27 +157,33 @@ class Library(Wardrobe):
             fabric = self.read(part["attributes"]["TEXCOORD_1"])
             faces = self.read(part["indices"]).reshape(-1, 3)
             top, legs = separate(i, points, faces, fabric, self.body)
+            combined = self.fall(i, points, top, legs, joints, attached=True)
+            self.drape(part["attributes"], layers_drape.encode(combined))
             fitted = upper(i, points, top, legs, joints["pelvis"][1], self.body)
-            shirt = self.add(source, f"upper{i}", top, **fitted)
+            fall = self.fall(i, fitted.get("POSITION", points), top, None, joints)
+            shirt = self.add(source, f"upper{i}", top, fall=fall, **fitted)
             cut = trousers(i, points, joints)
-            pants = self.add(source, f"trousers{i}", legs, **cut)
+            fall = self.fall(i, cut["POSITION"], None, legs, joints)
+            pants = self.add(source, f"trousers{i}", legs, fall=fall, **cut)
             variants = [source, shirt, pants]
             if i in CUTS:
                 # Preserve the original jeans when putting a jacket over a matching outfit.
                 cut = trousers(None, points, joints)
-                variants.append(self.add(pants, f"denim{i}", **cut))
+                fall = self.fall(i, cut["POSITION"], None, legs, joints)
+                variants.append(self.add(pants, f"denim{i}", fall=fall, **cut))
             ids = self.read(part["attributes"]["JOINTS_0"])
             source_weights[name] = part["attributes"]["WEIGHTS_0"]
             original = self.read(source_weights[name])
             weights = original.copy()
             ease_seat(cut["POSITION"], joints, np.unique(legs), ids, weights)
             assert np.array_equal(weights[top], original[top])
-            ease_shoulder(points, joints, np.unique(top), ids, weights)
+            ease_shoulder(points, joints, np.unique(top), ids, weights, short=i in SHORT)
             seams.append((variants, weights))
             if i == 2:
                 uv = self.read(part["attributes"]["TEXCOORD_0"])
                 jacket = work_jacket(fitted.get("POSITION", points), uv, joints)
-                variants.append(self.add(shirt, "upper9", **jacket))
+                fall = self.fall(i, jacket["POSITION"], top, None, joints)
+                variants.append(self.add(shirt, "upper9", fall=fall, **jacket))
             if i == 4:
                 # Sample the unprinted cotton below the chest logo for the plain undershirt.
                 uv = self.read(part["attributes"]["TEXCOORD_0"])
@@ -152,6 +194,9 @@ class Library(Wardrobe):
             index = self.accessor(weights)
             for mesh in variants:
                 mesh["primitives"][0]["attributes"]["WEIGHTS_0"] = index
+        sources = self.document["extras"]["garments"]["skin"] = {}
+        for i in SHORT:
+            self.ease_skin(f"trim{i}", joints, sources)
         self.split_skin(joints["upperarm_r"][1])
 
 

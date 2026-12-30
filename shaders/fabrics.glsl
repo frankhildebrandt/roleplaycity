@@ -116,6 +116,7 @@ vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
 }
 
 #include "knitwear.glsl"
+#include "street_fabrics.glsl"
 
 // Wrap the front and back panels towards the side seams in the bind pose.
 vec3 fabricColor() {
@@ -123,9 +124,9 @@ vec3 fabricColor() {
     int variant = max(0, int(detail.w) - 1);
     int panel = (variant >> 13) & 3;
     int role = panel != 0 ? 0 : int(round(secondary.x));
-    // The hem return and fitted inner shorts never carry the fashion print.
-    if (role == 6) return colDiffuse.rgb * 0.44;
-    if (uv.x < -0.75 && (!gl_FrontFacing || role == 7)) return colDiffuse.rgb * 0.56;
+    // Inside a fold, the reverse of the cloth shares the unprinted, shaded dye of its facing.
+    bool reverse = !gl_FrontFacing && (uv.x < -0.75 || (role <= 2 && tint.g > 0.0 && tint.g < 1.0));
+    if (reverse || role == 6 || (role == 7 && uv.x < -0.75)) return colDiffuse.rgb * 0.44;
     int id = (role >= 1 && role <= 4) ? 128 + role : 1 + (variant & 127);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
@@ -160,6 +161,7 @@ vec3 fabricColor() {
     int sock = (variant >> 17) & 7;
     if (panel == 1 && sock != 0) return knitSock(sock, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
+    if (decal > 32) return streetFabric(decal, role, variant, fabric, along);
     if (role == 0 && decal > 0 && decal <= 32) {
         return shirtPrint(fabric, decal - 1, (variant & 32768) != 0, (variant & 65536) != 0);
     }

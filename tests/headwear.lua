@@ -77,6 +77,11 @@ end}
 
 local renderer = {}
 function renderer:attach(piece, look, bone, x, y, z, yaw, pitch, roll)
+    if bone == "spine_03" then
+        assert(look.headwear == Headwear.studio and self.piece and piece.uploaded)
+        self.headset = piece
+        return
+    end
     assert(not self.piece and piece.uploaded and bone == "head")
     assert(x == 0 and yaw == 0 and roll == 0)
     assert((piece.smoothed == true) == (look.headwear ~= 17))
@@ -87,21 +92,23 @@ function renderer:attach(piece, look, bone, x, y, z, yaw, pitch, roll)
     end
     assert(y == (look.body == 1 and 1.700 or 1.588) and z == (look.body == 1 and -0.054 or -0.046))
     self.piece, self.pitch = piece, pitch
+    Geometry.front, Geometry.sample = nil, false
 end
 
 local function draw(look, distance)
     local id = look.headwear or 1
     Geometry.sample = look.body == 1 and (id == 1 or look.hatColor == 1)
     Geometry.bill = id >= 18 and (id == 25 and 0.145 or -0.145)
-    if id >= 33 and look.hatColor == 1 then
+    if id >= 33 and look.hatColor == 1 and not Headwear.fullFace(look) then
         local tilt = Headwear.tilt[id]
         Geometry.front = look.body == 1 and 0.054 or 0.046
         Geometry.sin, Geometry.cos = math.sin(tilt), math.cos(tilt)
     else
         Geometry.front = nil
     end
-    renderer.piece = nil
+    renderer.piece, renderer.headset = nil, nil
     Accessories.draw(renderer, look, look, distance)
+    assert((renderer.headset ~= nil) == (renderer.piece ~= nil and id == Headwear.studio))
     return renderer.piece
 end
 
@@ -112,7 +119,7 @@ local function eyewear(look, piece, distance)
         assert(draw(look, distance) == piece)
         local angle = renderer.pitch
         assert(angle >= 0 and angle <= 0.18)
-        if look.body == 1 then
+        if look.body == 1 and not Headwear.fullFace(look) then
             assert(piece.high*math.cos(angle) + 0.109*math.sin(angle) > 0.036)
         end
     end
@@ -157,8 +164,13 @@ end
 
 -- Open bands and the split headphone bow leave the very centre of the crown bare.
 local function clearance(piece, id)
+    if id == Headwear.road or id == Headwear.flame then
+        assert(piece.front < -0.126 and piece.width > 0.097 and piece.top > 0.124)
+        return
+    end
     assert(piece.temple > 0.029 and piece.frame > 0.022, "Hat crosses the glasses")
     local open = id == 11 or id == 31 or id == Headwear.headphones or id == Headwear.visor or id == Headwear.lamp
+        or id == Headwear.shades
     assert((piece.top > 0.120) ~= open, Headwear.names[id])
     if id >= 18 and id <= 25 or id == 27 then
         assert((piece.front < -0.170) == (id ~= 25))
@@ -169,7 +181,7 @@ local function clearance(piece, id)
     end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 73)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 77)
 assert(Look.limits.headwear == #Headwear.names)
 for body = 1, 2 do
     classics(body)

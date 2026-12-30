@@ -1,19 +1,25 @@
 # Kleidung in Schichten
 
-Im Editor und in der Anprobe findest du die Garderobe unter **Stil**. Mit **I**
-öffnest du deine eigenen Sachen. Klicke einen der 17 Plätze neben deiner Figur an.
-Ein Plus markiert einen freien Platz. Das Kreuz oder ein Rechtsklick legt das Teil ab.
-Mit **F** auf einer Zeile öffnest du dieselbe Galerie. Rechts kannst du erst die
-Art und dann den Schnitt wählen.
+Im Editor findest du die Kleidung unter **Stil**, im Laden in der Anprobe. Mit **I**
+öffnest du deine eigenen Sachen. Die 20 Plätze neben deiner Figur sind überall gleich.
+Klicke einen Platz an, um rechts seinen Schnitt, die Farbe und das Muster zu sehen.
+Ein Plus markiert einen freien Platz und öffnet direkt die Auswahl. Das Kreuz oder ein
+Rechtsklick legt alles an diesem Platz ab, zum Beispiel sämtliche Ringe.
 
-- Die kleinen Bilder zeigen die Schnitte am eigenen Körper. In der Nahansicht
-  blendet die Anprobe verdeckende Kleidung vorübergehend aus. **Ganzkörper**
-  zeigt, wie die gewählten Teile zusammen aussehen.
-- **Q/E** wechseln Gruppe oder Seite. **Tab** wechselt zwischen den Kategorien
-  eines Platzes. Mit den Pfeilen probierst du ein Teil an, mit **R** legst du
-  es ab. **Esc** verwirft die Anprobe, **Übernehmen** übernimmt sie in den Entwurf.
-- Bestätige den Entwurf im Laden mit **Mitnehmen**, im Inventar mit **Eingabe**.
-  **B** wechselt dort zwischen der Garderobe und den Taschen.
+- **Q/E** wechseln den Platz. Hat er mehrere Arten, etwa Jacken und Sakkos, wechselst
+  du sie rechts oder mit **1** bis **3**. Mit **↑ ↓** wählst du die Zeile und mit
+  **← →** die Variante.
+- **F** oder ein Klick auf den Namen zeigt alle Teile als Bilder am eigenen Körper.
+  Sortiere sie nach **Schnitten**, **Anlässen** oder **Marken**, auch mit **M**.
+  Zu Hause siehst du nur, was dir gehört.
+- In der Nahansicht blendet die Anprobe verdeckende Kleidung vorübergehend aus.
+  **Ganzkörper** zeigt, wie die gewählten Teile zusammen aussehen. **L** wechselt
+  die sichtbaren Lagen.
+- **Anziehen** behält das Teil im Entwurf, **Zurück** oder **Esc** verwirft die Anprobe.
+  **Z/Y** macht Schritte rückgängig oder wiederholt sie, auch zu Hause.
+- Erst **Outfit mitnehmen** im Laden oder **Outfit speichern** zu Hause ändert deine Figur.
+  Die Zeile darüber nennt neue Teile, die dabei in deinen Schrank kommen.
+- Zu Hause legt die **Leertaste** ein Teil ab und wieder an. **B** wechselt zu den Taschen.
 
 Unter **Einteiler → Kleider → Abendmode** stehen die 20 Brautkleider. Alle
 lassen sich einfärben. **Kopf → Tierköpfe → Automatisch** kombiniert Bär, Giraffe
@@ -21,7 +27,7 @@ und Einhorn wie bisher. **Ohne Tierkopf** lässt die Figur im Anzug ihr Gesicht
 zeigen. Du kannst einen vorhandenen Kopf mit einem anderen Anzug oder
 Alltagskleidung tragen. Ein früherer Kauf des Anzugs umfasst auch den Kopf.
 
-Unter **Unterteile** wählst du einen Rock anstelle einer Hose. Das Band und
+Unter **Unterteil** wählst du einen Rock anstelle einer Hose. Das Band und
 die Schließe eines Gürtels haben eigene Farben. Bei den Armstulpen unter
 **Hände** sind Schnitt, Seite und Handabschluss getrennt wählbar. Du kannst
 die Hand frei lassen, nur die Finger zeigen oder einen Vollhandschuh tragen.
@@ -47,6 +53,10 @@ Badekleid, Neopren- und Surfanzug bleiben ganze Kleidungsstücke. Geschlossene
 Jacken verdecken das Shirt. Ein blickdichter Unterkörper bleibt immer erhalten.
 Dienstuniformen gibt es ausschließlich mit Berechtigung an der Dienstumkleide.
 
+Die [Grundshorts](../scripts/characters/layers.py) haben zwei offene,
+nach innen umgelegte Beinsäume. Die separaten Oberschenkel reichen bis
+unter den Stoff. Nur der verdeckte Bund ist geschlossen.
+
 ## Daten und Prüfung
 
 Alte Auswahlen bleiben lesbar. Die [Zuordnung](../games/linden/character/separates.lua)
@@ -55,12 +65,15 @@ behält beide Teile. Das [Inventar](../games/linden/character/ownership.lua) pr�
 Einzelkäufe separat. Neue Felder folgen den bisherigen Daten. Neutrale Werte am
 Ende entfallen. Die Spielstände verwenden weiter `linden5`.
 
-Die Bibliotheken `separates-male.glb` und `separates-female.glb` entstehen aus
-den [lokalen Figurendaten](../assets/characters/README.md). Die Grafiktests
+Die Grundshorts liegen in `layers-{male,female}.glb`, die Kombinationen in
+`separates-{male,female}.glb`. Beide Bibliotheken entstehen aus den
+[lokalen Figurendaten](../assets/characters/README.md). Die Grafiktests
 öffnen nur ein verdecktes Fenster und schreiben die Ansichten nach `build/`.
 
 ```sh
+build/characters/venv/bin/python -B scripts/characters/layers.py --meshes-only
 build/characters/venv/bin/python -B scripts/characters/separates/build.py
+build/characters/venv/bin/python -B tests/wardrobe_assets.py
 build/characters/venv/bin/python -B tests/separates_fit.py
 ./build/roleplaycity test separates
 ./build/roleplaycity test outfit_layers

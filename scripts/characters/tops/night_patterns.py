@@ -158,8 +158,5 @@ def fullness(piece, style):
         tail = fade(-238, -400, v["y"]) * v["back"]
         v["outer"][:, 0] += 0.024 * tail * np.sin(angle)
         v["outer"][:, 1] -= 0.086 * tail
+        v["outer"][:, 2] += 0.037 * fade(-238, -340, v["y"]) * v["back"] * np.cos(angle)
         v["outer"][:, 2] += 0.024 * tail * np.cos(angle)
-    if style in ("concert", "cape"):
-        spread = 0.042 if style == "cape" else 0.027
-        radius = spread * fade(197, 0, v["arm"]) * fade(189, 261, side)
-        v["outer"] += radius[:, None] * relax(v["normal"], piece.faces, 5)

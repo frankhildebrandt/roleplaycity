@@ -225,14 +225,28 @@ local function shopping()
     local editor = Editor.new({name = "Mika", hidden = true}, {})
     editor.profile, editor.remember = Game.characters.parse(Game.characters.packet(p, "saved")), {}
     editor:open(p, true)
-    editor.sheet:select(16)
-    editor.sheet:browse()
-    assert(#editor.picker.ids == stores + 1 and editor.picker:chosen() == stores + 1)
-    editor.picker:choose(1)
+    editor.sheet:locate("swimTop")
+    editor:browse(editor.row)
+    -- The owned cuts may spread over several categories.
+    local function pick(id)
+        for i, group in ipairs(editor.picker.groups) do
+            for j, choice in ipairs(group.ids) do
+                if choice == id then
+                    editor.picker:filter(i)
+                    return editor.picker:choose(j)
+                end
+            end
+        end
+        error("Missing swim top " .. id)
+    end
+    local offered = 0
+    for _, group in ipairs(editor.picker.groups) do offered = offered + #group.ids end
+    assert(offered == stores + 1 and editor.picker:chosen() == stores + 1)
+    pick(1)
     editor:cancel()
     assert(editor.sheet and editor.draft.swimTop == stores + 1)
-    editor.sheet:browse()
-    editor.picker:choose(2)
+    editor:browse(editor.row)
+    pick(2)
     editor:save()
     assert(editor.draft.swimTop == 2 and not editor.pending)
     editor:save()
@@ -256,8 +270,10 @@ local function previews()
     local before = Look.encode(look)
     local picker = Picker.new(look, Style[8][1], Style[8].view)
     assert(picker.groups[picker.group].name == "Crops")
-    picker:filter(1)
-    picker:choose(2)
+    for i, group in ipairs(picker.groups) do
+        if group.name == "Korsagen" then picker:filter(i) end
+    end
+    picker:choose(1)
     assert(picker.draft.top == 2 and picker.draft.swimTop == 4 and picker.draft.jacket == 3)
     picker:reset()
     assert(picker.draft.top == 1 and picker.draft.swimTop == 4 and Look.encode(look) == before)

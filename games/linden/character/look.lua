@@ -76,7 +76,7 @@ local details = {
 for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
 local neutral = {}
 local function detail(key, limit, default)
-    assert(limit <= 256, key)
+    assert(limit <= 1024, key)
     Look.limits[key], neutral[key] = limit, default
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end

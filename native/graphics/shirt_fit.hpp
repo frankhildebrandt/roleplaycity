@@ -2,6 +2,8 @@
 
 #include "torso_shape.hpp"
 
+#include <span>
+
 namespace rpc {
 class JacketPanel;
 struct ShirtFit {
@@ -12,19 +14,61 @@ struct ShirtFit {
     bool fitted{};
     const JacketPanel* under{};
     float allowance{};
+    bool armwear{};
+    bool covered{};
 };
 
 namespace shirt {
+struct Arm {
+    Offset shoulder, elbow, wrist;
+    float hip, chest;
+};
+// Right arm and pelvis pivots of the two adult rigs in metres, with half the width of a bra front.
+// The left arm is mirrored.
+constexpr Arm male{{.192f, 1.454f, -.022f}, {.363f, 1.259f, -.020f}, {.498f, 1.129f, -.211f}, .984f, .122f};
+constexpr Arm female{{.163f, 1.354f, -.022f}, {.328f, 1.173f, -.026f}, {.443f, 1.047f, -.168f}, .892f, .118f};
+
+// Measure free folds beside the hip in the neutral cut. The figure already accounts for body width.
+inline float hemWidth(const std::vector<float>& points, const std::vector<float>& drape, int body) {
+    const auto& arm = body == 2 ? female : male;
+    float width = 0;
+    for (std::size_t i = 0; i < points.size(); i += 3) {
+        const float x = std::abs(points[i]);
+        if (drape[i + 1] > 0 && points[i + 1] < arm.wrist.y && x < .245f && std::abs(points[i + 2]) < .12f)
+            width = std::max(width, x);
+    }
+    return width;
+}
+
 inline float fade(float a, float b, float v) { return std::clamp((v - a) / (b - a), 0.f, 1.f); }
 
-// Keep front detail visible in the opening. Only the raised collar and the cloth under
-// the lapels need to turn in. Separate bra straps stay in their own layer.
+// The front rests on the fitted bra or swim top. Fade the underarm and waist folds
+// out before they can pull that panel behind its stationary underlayer.
+inline float chestSupport(const Offset& p, const Arm& arm) {
+    const float down = arm.shoulder.y - p.y;
+    const float panel = fade(arm.chest + .020f, arm.chest, p.x);
+    return panel * fade(-.042f, -.072f, p.z) * fade(-.024f, .039f, down) * fade(.225f, .185f, down);
+}
+
+// Keep front detail in the opening. Take in the upper chest gradually, then turn
+// the raised collar more sharply under the lapels.
 inline void lapels(Offset& p, float down, float blend) {
     const float panel = fade(.025f, .058f, p.x) * blend;
     const float chest = fade(.25f, .17f, down);
-    const float neck = fade(.085f, -.024f, down);
-    const float depth = .157f + .030f * chest - .065f * neck - 2.4f * p.x * p.x;
+    const float neck = .020f * fade(.110f, .036f, down) + .040f * fade(.039f, -.024f, down);
+    const float depth = .157f + .031f * chest - neck - 2.4f * p.x * p.x;
     p.z += panel * std::max(0.f, -p.z - depth);
+}
+
+// Hold the loose back of a shirt between the shoulder blades and the lining of the closest jackets.
+// The room narrows at the nape, widens beside the spine and slopes towards the armhole of a vest.
+inline void yoke(Offset& p, float down, float shoulder, bool female) {
+    const float across = fade(shoulder + .070f, shoulder + .010f, p.x);
+    const float blend = across * fade(-.090f, -.050f, down) * fade(.215f, .165f, down);
+    const float spine = female ? .065f - .018f * fade(.070f, .130f, down) : .066f + .016f * fade(0, .090f, down);
+    const float blade = .010f * fade(.020f, .060f, p.x) * fade(-.010f, .030f, down);
+    const float slope = .45f * std::max(0.f, p.x - (shoulder - .062f));
+    p.z -= blend * std::max(0.f, p.z - (spine + blade - slope));
 }
 
 // Fit excess cloth to the rib, waist and hip sections of each adult block, in metres.
@@ -33,7 +77,7 @@ inline void waist(Offset& p, float down, float blend, bool female, bool dress) {
     const float ribs = female ? fade(.225f, .135f, down) : fade(.285f, .150f, down);
     const float hips = female ? fade(.234f, .435f, down) : fade(.310f, .455f, down);
     const float width = (female ? .123f + .055f * hips : .142f + .024f * hips) + .027f * ribs;
-    const float back = female ? .032f + .023f * ribs + .074f * fade(.27f, .415f, down)
+    const float back = female ? .032f + .023f * ribs + .074f * fade(.28f, .43f, down)
                               : .069f + .017f * ribs + .035f * fade(.335f, .420f, down);
     const float centre = female ? -.052f + .027f * hips : -.033f + .01f * hips;
     const float x = p.x / (dress ? .925f * width : width);
@@ -49,22 +93,17 @@ inline void waist(Offset& p, float down, float blend, bool female, bool dress) {
 
 // Ease a loose sleeve towards the two arm bones in the neutral bind pose. The jacket and
 // the shirt then receive the same body morphs and skeletal pose, including at the elbow.
-inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
+// On a separate cuff, anchor only the portion covered by the sleeve.
+inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std::span<float> fall = {}) {
     const float sleeve = fit.sleeve;
     // Swim tops and bras share a cut edge with exposed skin. Moving that edge opens a hole.
     if (sleeve == 0 || fit.fitted) return;
-    struct Arm {
-        Offset shoulder, elbow, wrist;
-        float hip;
-    };
-    // Right arm and pelvis pivots of the two adult rigs in metres. The left arm is mirrored.
-    constexpr Arm male{{.192f, 1.454f, -.022f}, {.363f, 1.259f, -.020f}, {.498f, 1.129f, -.211f}, .984f};
-    constexpr Arm female{{.163f, 1.354f, -.022f}, {.328f, 1.173f, -.026f}, {.443f, 1.047f, -.168f}, .892f};
-    const Arm& arm = body == 2 ? female : male;
+    const auto& arm = body == 2 ? shirt::female : shirt::male;
     using shirt::fade;
     auto dot = [](Offset a, Offset b) { return a.x * b.x + a.y * b.y + a.z * b.z; };
     for (std::size_t i = 0; i + 2 < positions.size(); i += 3) {
         Offset p{std::abs(positions[i]), positions[i + 1], positions[i + 2]};
+        const float support = fit.shirt ? shirt::chestSupport(p, arm) : 0;
         if (fit.dress && p.y < arm.hip - .045f) continue;
         if (fit.dress && p.y > arm.shoulder.y - .035f && p.x > .09f) {
             const float fan = fade(-.035f, .022f, p.y - arm.shoulder.y) * fade(.09f, .126f, p.x);
@@ -85,17 +124,23 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
             const bool forearm = dot(l, l) < dot(u, u);
             const Offset radius = forearm ? l : u;
             const float length = forearm ? 1 + lower : upper;
+            const float cover = fade(sleeve + .10f, sleeve - .025f, length);
             const float blend = fade(fit.dress ? .027f : .018f, .010f, dot(radius, radius)) *
-                                fade(arm.shoulder.x - .03f, arm.shoulder.x + .035f, p.x) *
-                                fade(sleeve + .10f, sleeve - .025f, length);
+                                fade(arm.shoulder.x - .03f, arm.shoulder.x + .035f, p.x) * cover;
             p = p - radius * ((fit.dress ? .73f : .58f) * blend);
+            if (!fall.empty()) {
+                constexpr float centre = 128.f / 255.f;
+                fall[i] += (centre - fall[i]) * cover;
+                fall[i + 1] *= 1 - cover;
+                fall[i + 2] += (centre - fall[i + 2]) * cover;
+            }
         }
         if (sleeve > 0) {
             const float nape = std::max(fade(.026f, .073f, p.x), fade(0, .063f, arm.shoulder.y - p.y));
             const float across = fade(.31f, .22f, p.x) * fade(.19f, .35f, p.y - arm.hip) * nape;
             p.z -= .016f * across * fade(-.025f, .045f, p.z);
         }
-        const float underarm = fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
+        const float underarm = (1 - support) * fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
                                fade(.112f, .045f, std::abs(p.y - arm.shoulder.y + .112f));
         p.z -= .32f * underarm * (p.z - arm.shoulder.z);
         p.y += .014f * underarm;
@@ -104,8 +149,11 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
         if (p.x < .245f && down > -.10f && down < .56f) {
             const float release = fit.dress ? fade(-.045f, .012f, p.y - arm.hip) : fade(.56f, .47f, down);
             const float trunk = fade(.245f, .180f, p.x) * release;
-            if (fit.shirt || fit.dress) shirt::lapels(p, down, trunk);
-            if (down > .125f) shirt::waist(p, down, trunk, body == 2, fit.dress);
+            if (fit.shirt || fit.dress) {
+                shirt::lapels(p, down, trunk);
+                shirt::yoke(p, down, arm.shoulder.x, body == 2);
+            }
+            if (down > .125f) shirt::waist(p, down, trunk * (1 - support), body == 2, fit.dress);
         }
         positions[i] = std::copysign(p.x, positions[i]);
         positions[i + 1] = p.y;

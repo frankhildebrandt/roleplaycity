@@ -11,6 +11,10 @@ local usual = {
     upper = "shirt", top = "shirt", vest = "fine", dress = "fine", duty = "shirt", costume = "suit",
     trousers = "denim", denim = "denim", dutyTrousers = "denim", bottom = "denim", overShorts = "denim",
     jacket = "suit", openCoat = "coat", coat = "coat",
+    topStreetBiker = "leather", topStreetLace = "fine", topStreetRace = "tight", topStreetHood = "knit",
+    topStreetFrill = "fine", topStreetCollege = "shirt", topStreetVinyl = "tight",
+    streetShorts = "denim", streetJeans = "denim", streetRipped = "denim", streetLow = "wide",
+    dressMandarin = "knit", dressBandeau = "tight",
     male_casualsuit = "shirt", male_elegantsuit = "suit", male_worksuit = "denim",
 }
 

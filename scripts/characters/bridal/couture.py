@@ -70,7 +70,8 @@ def weave(front, back, shoulder, waist):
 
 
 def wings(model, shell, edges):
-    """Three fluted capes on each upper arm. Each tier folds outward below the previous tier."""
+    """Three fluted capes on each upper arm. Each tier folds outward below the previous tier
+    and follows the cuff as one stiff piece."""
     shoulder = model.joints["upperarm_r"]
     axis = unit(model.joints["lowerarm_r"] - shoulder)
     crest = unit(np.cross([0, 0, 1], axis))
@@ -94,4 +95,5 @@ def wings(model, shell, edges):
                 return values[::side]
 
             rows = [sweep(f, 0) for f in (0, 0.21, 0.42, 0.66, 0.87, 0.95, 1)]
-            shell.facing(rows, [0, 0, 0, 0, 1, 4], sweep(0.48, 0.043), closed=False)
+            folds = shell.facing(rows, [0, 0, 0, 0, 1, 4], sweep(0.48, 0.043), closed=False)
+            shell.bindings.extend((np.full_like(row, edge[0]), row) for row in folds)

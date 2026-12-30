@@ -7,13 +7,42 @@ local Masks = require("games.linden.character.accessories.mask_layers")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Framing = require("games.linden.editor.framing")
-local Preview = {frame = Framing.select}
+local Preview = {frame = Framing.select, framing = Framing.capture, restore = Framing.restore}
 Preview.__index = Preview
 
 local clearFace = {hair = 9, beard = 1, beardCut = 1, glasses = 1, eyewear = 1, hat = 1, headwear = 1, mask = 1, earL = 1, earR = 1, neck = 1}
 local bareHands = {gloves = 1, armwear = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
 local shirt = {coat = 1, notice = "Vorschau ohne geschlossene Jacke"}
+
+local layers = {
+    {label = "Automatisch"},
+    {label = "Ganzes Outfit"},
+    {label = "Ohne Jacke", coat = 1, jacket = 1, coatClosure = 1},
+    {label = "Unterwäsche", coat = 1, jacket = 1, coatClosure = 1, top = 1, outfit = 8,
+        dress = 1, costume = 1, mascotHead = 2, swim = 1, swimTop = 1, swimBottom = 1,
+        skirt = 1, shorts = 1, trousers = 8, bottom = 1, belt = 1, shoes = 4, shoeCut = 1,
+        gloves = 1, armwear = 1, hat = 1, headwear = 1, neck = 1, mask = 1},
+}
+
+function Preview:layerName()
+    return layers[self.level or 1].label
+end
+
+function Preview:layerActive()
+    return (self.level or 1) > 1
+end
+
+-- Compare layers in the same framing without changing the saved selection.
+function Preview:layer(delta)
+    self.level = ((self.level or 1) - 1 + delta) % #layers + 1
+    self.notice = nil
+    return self:layerName()
+end
+
+function Preview:reset()
+    self:restore({view = self.view, yaw = 0.16, zoom = 0})
+end
 
 -- A cropped view exposes the whole boot shaft or cuff while keeping the saved layers intact.
 local function bareLegs(view)
@@ -77,12 +106,14 @@ function Preview:angle(index)
 end
 
 -- Strip occluders only from the preview, never from a saved or replicated selection.
-function Preview:selection(look, facial, gallery)
+function Preview:selection(look, facial, gallery, allowLayers)
     self.notice = nil
-    if gallery then return Look.encode(look) end
-    if self.region then return Look.encode(look) end
-    local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeup(self.view, look)
-    local unmask = self.zoom >= 0.5 and self.view ~= "full" and self.view ~= "mascot" and Outfit.masked(look)
+    if self.region or gallery then return Look.encode(look) end
+    local manual = allowLayers ~= false and not facial and self:layerActive()
+    if manual and self.level == 2 then return Look.encode(look) end
+    local overrides = manual and layers[self.level] or self.clear and facial and clearFace
+        or self.zoom >= 0.5 and closeup(self.view, look)
+    local unmask = not manual and self.zoom >= 0.5 and self.view ~= "full" and self.view ~= "mascot" and Outfit.masked(look)
     if not overrides and not unmask then return Look.encode(look) end
     look = Pieces.view(look)
     local copy = {}
@@ -90,6 +121,7 @@ function Preview:selection(look, facial, gallery)
         copy[key] = (overrides and overrides[key]) or look[key]
         if copy[key] ~= look[key] then self.notice = overrides.notice end
     end
+    if manual then return Look.encode(copy) end
     if unmask then
         copy.costume, copy.mascotHead = 1, 2
         self.notice = self.notice or "Vorschau ohne Kostüm"
@@ -102,9 +134,9 @@ function Preview:selection(look, facial, gallery)
     return Look.encode(copy)
 end
 
-function Preview:draw(renderer, look, layout, time)
+function Preview:draw(renderer, look, layout, time, allowLayers)
     local w, h, zoom = layout.stage, layout.h, self.zoom
-    self.player.state.look = self:selection(look, layout.facial, layout.gallery)
+    self.player.state.look = self:selection(look, layout.facial, layout.gallery, allowLayers)
     local distance, target, height, cx, cy = Framing.place(self, renderer, look, layout, time)
     overlay.clear(0x10232b)
     overlay.glow(w / 2, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)

@@ -1,6 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
+local Tailoring = require("games.linden.character.tailoring")
 local Dressing = require("games.linden.editor.dressing")
 local bodies = {"male", "female"}
 local loads = {}
@@ -80,7 +81,9 @@ local function fit(look)
     Coats.fit(look, add, parts, targets, animated, function() return skin end)
     local cloth, trim = parts[2], parts[3]
     local finish = finishes[look.coat] or 0
-    assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint + finish)
+    assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == Tailoring.cloth(look, "coat") + finish)
+    -- A finish already dyes the trim, and both choices would share the same surface.
+    assert(finish == 0 or Tailoring.cloth(look, "coat") == look.coatPrint)
     if not Coats.closed[look.coat] then
         local cut = look.coat
         local family = cut <= 22 and "separates-" or cut <= 53 and "coats-open-" or

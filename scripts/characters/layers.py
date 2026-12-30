@@ -21,7 +21,7 @@ from source import OUTPUT, PACK, Garment
 
 
 def band(rings, waist=False):
-    """Turn the edge inwards to hide the openings even when viewed from below."""
+    """Sweep the fold about the waist or around each leg separately."""
     def profile(points, uv, _):
         centre = np.zeros_like(points)
         if waist:
@@ -93,11 +93,9 @@ def shorts(model):
     piece.uv[belt, 0] = 0
     piece.uv[:, 1] = y - hem
     top = piece.extend(belt, band([(0.003, 1.01), (0.031, 0.91), (0.034, 0.88), (0.032, 0.71)], waist=True))
-    bottom = piece.extend(ends, band([(-0.002, 1.015), (-0.012, 1.015), (-0.014, 0.99), (-0.010, 0.56)]))
+    piece.extend(ends, band([(-0.002, 1.015), (-0.012, 1.015), (-0.014, 0.99), (-0.001, 0.96)]))
     piece.close(top)
-    for sign in (-1, 1):
-        piece.close(bottom[sign * piece.points[bottom[:, 0], 0] > 0])
-    assert not len(boundary(piece.faces))
+    assert len(boundary(piece.faces)) == len(ends)
     lift = fade(hip * 0.88, hem, piece.points[:, 1])
     piece.shapes["short"] = lift[:, None] * [0, 0.018, 0]
     piece.export(model, "shorts")

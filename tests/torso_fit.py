@@ -31,6 +31,7 @@ WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 KLINT_TOPS = tuple("tops-klint-" + name for name in (
     "business", "evening", "club", "street", "daily", "sport", "work", "retro", "summer", "avantgarde"))
+STREET = {223: "Biker", 224: "Lace", 225: "Race", 226: "Hood", 227: "Frill", 228: "College", 229: "Vinyl"}
 KLINT_DRESSES = tuple(f"dresses-klint-{i}" for i in range(1, 11))
 KLINT_BRAS = tuple(f"underwear-klint{i}" for i in range(1, 6))
 KLINT_COATS = tuple(f"coats-klint-{i}" for i in range(146, 226, 8))
@@ -43,7 +44,7 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-",
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
             "tops-hansekontor-", "tops-corsets-", "coats-nordsteg-", "coveralls-backbord-",
-            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-")
+            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-")
 FAMILIES += tuple(pack + "-" for pack in KLINT_TOPS + KLINT_DRESSES + KLINT_BRAS + KLINT_COATS + KLINT_SWIM)
 
 
@@ -189,16 +190,18 @@ def independent(fit, body, rig, part, name):
 
 
 def seams(fit, body, rig, base, shoulder):
-    """Track fixed neck, hands, arm and waist joins plus a moving fabric seam and its skin trim."""
+    """Track fixed body joins and the moving collar. Shirt 20 hangs free at both arms and waist."""
     underwear, tops = Library("underwear-" + rig), Library("tops-" + rig)
     parts = {key: Mesh(underwear, key) for key in ("torso17", "arms", "waist")}
     parts.update(skin=Mesh(base, "skin"), top20=Mesh(tops, "top20"), trim=Mesh(tops, "topTrim20"))
     pairs = []
     for a, b, count in (("torso17", "arms", 58), ("torso17", "waist", 59), ("skin", "trim", 85),
-                        ("top20", "trim", 304 if body == 1 else 319)):
+                        ("top20", "trim", 114 if body == 1 else 132)):
         left, right = parts[a].seam(a != "top20"), parts[b].seam(a != "top20")
         common = left.keys() & right.keys()
         assert len(common) == count
+        if a == "top20":
+            assert all(abs(p[0]) < 0.09 and p[1] > shoulder - 0.05 for p in common)
         pairs.append((a, [left[k] for k in common], b, [right[k] for k in common]))
     for setting in SETTINGS:
         fitted = {key: part.fitted(fit, body, setting, key, key in ("arms", "waist", "skin"))
@@ -255,7 +258,7 @@ def closing(part, shoulder):
 
 
 def neckline_seam(cloth, skin, shoulder):
-    """Raised ornaments and crossed straps can sit above the opening. Use the actual skin join."""
+    """Raised ornaments, hoods and crossed straps can sit above the opening. Use the actual skin join."""
     neutral = len(cloth.points) // 2
     shared = set(map(tuple, cloth.points[neutral])) & set(map(tuple, skin.points[neutral]))
     x, y, z = np.asarray(list(shared)).T
@@ -269,12 +272,13 @@ def necklines(fit, seams, body, rig, shoulder, pool):
         names = WORN[family]
         if family == "swimwear" and cut >= 115:
             names = ("swimTop", "swimTopEdge", "swimTopTrim")
-        parts = [Mesh(library, f"{name}{cut}", shapes=CORNERS) for name in names]
+        label = f"Street{STREET[cut]}" if family == "tops" and cut in STREET else cut
+        parts = [Mesh(library, f"{name}{label}", shapes=CORNERS) for name in names]
         depth = closing(parts[0], shoulder)
         if not opening:
             assert depth <= 0.06, (rig, family, cut, depth)
             return 0
-        if family == "bridal" and abs(opening - depth) >= 0.005:
+        if depth < 0 or family == "bridal" and abs(opening - depth) >= 0.005:
             depth = neckline_seam(*parts, shoulder)
         assert opening == 1 or abs(opening - depth) < 0.005, (rig, family, cut, depth)
         for part in parts:
@@ -288,7 +292,8 @@ def necklines(fit, seams, body, rig, shoulder, pool):
                 part.fitted(fit, body, (*setting, opening), (rig, family, cut))
         return 1
 
-    packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade", "tops-revier", "tops-hansekontor", "tops-corsets", *KLINT_TOPS),
+    packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade", "tops-revier", "tops-hansekontor",
+                      "tops-corsets", "street-tops", "street-college", *KLINT_TOPS),
              "dresses": ("dresses", "dresses-trade", "dresses-revier", *KLINT_DRESSES),
              "underwear": ("underwear", "underwear-service", *KLINT_BRAS),
              "swimwear": ("swimwear", *KLINT_SWIM)}
@@ -299,6 +304,8 @@ def necklines(fit, seams, body, rig, shoulder, pool):
             library = Library(f"{pack}-{rig}")
             piece = "swimTop" if pack == "swimwear-klint-tops" else cloth
             cuts = {int(name[len(piece):]) for name in library.meshes if re.fullmatch(piece + r"\d+", name)}
+            if family == "tops":
+                cuts |= {cut for cut, name in STREET.items() if f"topStreet{name}" in library.meshes}
             assert seen.isdisjoint(cuts), (pack, seen & cuts)
             seen.update(cuts)
             jobs.extend((library, family, cut, depths.get(cut, 0)) for cut in sorted(cuts))
