@@ -41,14 +41,16 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
+# "ctest -L core" checks what costs players progress, access or the connection, and the mechanics everybody uses.
+# Plain "ctest" is the full suite. New suites belong there unless they guard one of these.
 foreach(suite protocol network capacity profiles economy combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
-    set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 set(test_records "${CMAKE_BINARY_DIR}/test-admissions")
 file(MAKE_DIRECTORY "${test_records}")
 add_test(NAME server-admissions COMMAND roleplaycity-server test admissions "${test_records}")
-set_tests_properties(server-admissions PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+set_tests_properties(server-admissions PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                      ENVIRONMENT "RPC_ADMISSIONS=${test_records}")
 if(RPC_SERVER_ONLY)
     return()
@@ -180,3 +182,17 @@ set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes underwear coats PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+set_tests_properties(
+    # World and arrivals
+    world seating streaming island island_map objects venues klint_airport doors environment
+    # Controls, voice and interface
+    controls steering playback audio activation spatial muffling radio intercom contacts phone settings editor admin.ui
+    # Characters, saved outfits and permissions
+    characters identity collection hair jewellery separates outfit_layers permissions duty
+    # Vehicles
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage maintenance
+    # Shared physics and occupancy
+    replication dynamics occupants movable rest
+    # Renderer contracts and launcher
+    visibility materials grid-indices smooth projection launcher
+    PROPERTIES LABELS core)
