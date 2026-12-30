@@ -237,6 +237,7 @@ assert(photo.scale == 1.5 and Presets.index(low45) == 1 and low45.spatial == 2)
 -- The same holds for effects that came after 2026.12.50.
 local low50 = Options.read("U1113212113133121117676712211112311211111")
 assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and low50.flashes == 2)
+for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. " does not fit into two sections") end
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)

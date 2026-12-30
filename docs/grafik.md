@@ -643,7 +643,8 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `fronts` prüft, dass Shader und Lua an jedem Ort dasselbe Wetter berechnen, dass ein Schauer nur in seiner Richtung zu sehen ist und dass beim Durchziehen nichts springt.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
-- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.
+- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160. `flicker all 11 schnee` legt überall Schnee, dort lag der höchste Wert bei 45.
+- Weiche Sonnenschatten, Licht aus Fenstern, nasse Autos, Scheibenregen, Regenbogen, Milchstraße, Laub und Hitzeflimmern kosteten zusammen 3,1 bis 3,6 ms, bei 32 bis 41 ms Bildzeit mit allen Effekten. Gemessen in `stadt`, `kai-mittag`, `auto-nachtregen` und `personen-nacht` bei 2.560 × 1.600 Pixeln im direkten Wechsel, auf einer gedrosselten GPU.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
 - `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft und dass höchstens vier Kegel ein Tiefenbild bekommen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.

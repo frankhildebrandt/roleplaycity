@@ -246,7 +246,7 @@ void main() {
     base = linear(max(base, 0.0));
 
     vec2 around = surroundings(facet);
-    float free = lane(), buried = snowOn(leaf ? finish.normal : facet, leaf, free, finish.open, around.y);
+    float free = lane(), buried = snowOn(leaf ? finish.normal : kerbed(facet, ground, dist), leaf, free, finish.open, around.y);
     if (buried > 0.0) snowed(buried, free, facet, base, finish);
     metal *= 1.0 - buried;
     n = finish.normal;

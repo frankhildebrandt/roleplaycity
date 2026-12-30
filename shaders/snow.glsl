@@ -30,6 +30,14 @@ float rime(vec3 n, float free, float sheltered) {
     return 0.5 * cold() * night * crystals * smoothstep(0.1, 0.8, n.y) * (1.0 - sheltered) * step(free, 0.3);
 }
 
+// The edges of kerbs and slabs are thinner than a pixel from afar and would blink between white ground. Snow fills them,
+// and it always hides joints that stand out by millimetres.
+// Models and the streets of the town stand at a height of zero.
+vec3 kerbed(vec3 n, bool ground, float dist) {
+    float height = abs(rest.y), filled = height < 0.02 ? 1.0 : smoothstep(25.0, 50.0, dist);
+    return ground || height < 0.12 ? normalize(mix(n, vec3(0.0, 1.0, 0.0), filled)) : n;
+}
+
 // Share of a surface that lies under snow. A thin cover leaves gaps, first in lee and hollows it closes. Steep places,
 // shelter and the wash of the waves stay free. A vehicle tells below zero which share it has lost on its way.
 float snowOn(vec3 n, bool leaf, float free, float hollow, float sheltered) {

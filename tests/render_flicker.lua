@@ -1,4 +1,4 @@
--- With a scene name, export raw frames. Measure four interiors by default or every camera with "all".
+-- With a scene name, export raw frames. Measure four interiors by default or every camera with "all". An hour and "schnee" may follow.
 local Scenes = require("tests.render_scenes")
 local Changes = require("tests.surface_changes")
 local film = require("tests.film")
@@ -138,6 +138,7 @@ function Flicker.run(client, game)
         if all or scene.name == arg[3] or not arg[3] and interiors[scene.name] then
             found = true
             scene.pitch, scene.hour, scene.sky = 0.1, tonumber(arg[4] or 14), "sun"
+            scene.snow = arg[5] == "schnee" and 1 or nil
             scene.first = not scene.outdoor
             Scenes.enter(client, game, scene)
             Scenes.settle(client)
