@@ -27,8 +27,9 @@ eigene Preislage.
 | Cutler & Pike, Flughafen Ironhook Field | Mercer Marine (Sommer), Plainfare (Alltag) |
 | Stoopline, Slate Row | Stoopline (Street), Strobelle (Club), Penny Loom (Retro) |
 | Offgrain, Spindle Yard | Offgrain (Avantgarde), Ironhook Athletic (Sport), Kilnhand (Arbeit) |
+| Corvane, 25 Chain Street | Wäsche, Bodys und Nachtmode |
 
-**G** zeigt in den Klinter Läden fertige **Sets**. Ein Set kostet rund ein Zehntel
+**G** zeigt in Klinter Läden mit Set-Angebot fertige **Sets**. Ein Set kostet rund ein Zehntel
 weniger als seine Teile. Was du davon schon besitzt, wird nicht berechnet. Danach
 liegen die Teile einzeln in deinem Schrank.
 
@@ -51,8 +52,9 @@ Schneider nicht.
 - **X** wechselt zwischen Bereichen und Plätzen, **F** zeigt alle Möglichkeiten.
 - Zum Schluss bekommt das Stück einen Namen. Der Vorschlag lässt sich ändern.
 
-Maßarbeit kostet das Dreifache des Grundpreises. Jeder geänderte Bereich und jede
-Applikation kosten weitere 15 €.
+Für Corvane berechnet Nadelöhr den dreifachen Ladenpreis des jeweiligen
+Stücks. Für alle anderen Schnitte gilt der dreifache Grundpreis der Kategorie.
+Jeder geänderte Bereich und jede Applikation kosten zusätzlich 15 €.
 
 ## Kleiderschrank
 

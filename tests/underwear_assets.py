@@ -6,12 +6,14 @@ import numpy as np
 
 import underwear_cuts
 from tattoo_layers import Part, anchors, joined
+from tops_relief import ties
 from underwear_mannequin import Mannequin
 from wardrobe_assets import ASSETS, Library
 from layers_mesh import boundary
 
 
 BRAS = (*range(2, 17), *range(18, 24))
+HALTERS = (11, 21)
 BRIEFS = range(2, 19)
 LOOSE = (3, 11, 13)
 SHIFT_BRAS = range(24, 27)
@@ -133,6 +135,8 @@ def check(body, stream):
     base, layers, library = map(Library, (body, "layers-" + body, "underwear-" + body))
     assert base.joints == library.joints and np.array_equal(base.bind, library.bind)
     parts = {name: Part(library, name) for name in library.meshes if name not in ("torso17", "inkLining")}
+    trims = {name: parts.pop(name) for name in list(parts) if "Trim" in name}
+    assert set(trims) == {f"braTrim{index}" for index in HALTERS}
     assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES)
     atlas(library, parts, body)
     roles = set()
@@ -171,6 +175,9 @@ def check(body, stream):
     form.profile(shoulder)
     studio(stream, base, layers, parts, shoulder)
     necklines(parts, shoulder)
+    for name, trim in trims.items():
+        shapes(library, name, trim)
+        ties(trim, shoulder)
     underwear_cuts.bras(parts, shoulder)
     underwear_cuts.briefs(parts, hip)
     underwear_cuts.shifts(parts, shoulder, hip)

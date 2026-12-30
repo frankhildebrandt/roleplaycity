@@ -6,12 +6,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dresses.bindings import finish
 from dresses.bodice import Bodice
 from dresses.contour import contour
-from dresses.shell import Shell
-from klint_dresses import daywear, occasion, skirts
-from klint_dresses.notions import BodicePanel
+from klint_dresses import daywear, gown, occasion
 from klint_dresses.patterns import PATTERNS
 from layers_mesh import Model
 from source import OUTPUT
@@ -26,20 +23,9 @@ def bake(group, body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     bodice = Bodice(model)
-    shoulder = model.joints["upperarm_r"][1]
     first = 59 + 6 * (group - 1)
     for index in range(first, first + 6):
-        pattern = PATTERNS[index]
-        shell = Shell()
-        waist, edges = bodice.sew(shell, pattern, index)
-        skirts.sew(shell, model, waist, pattern)
-        front = BodicePanel(shell, shoulder)
-        back = BodicePanel(shell, shoulder, back=True)
-        before = shell.count
-        STYLES[group - 1](index, front, back, (shoulder - bodice.waist) * 1000)
-        assert shell.count > before, index
-        finish(model, shell, edges, pattern)
-        shell.export(model, f"dress{index}", draped=True)
+        gown.make(model, bodice, index, PATTERNS[index], STYLES[group - 1])
     pack(model.library)
     path = output / f"dresses-klint-{group}-{body}.glb"
     model.library.save(path)

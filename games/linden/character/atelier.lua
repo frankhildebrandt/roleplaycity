@@ -1,10 +1,4 @@
--- Underwear with volume of its own. Loose trim is a separate mesh and stays off below other clothing.
-local function set(list)
-    local result = {}
-    for _, cut in ipairs(list) do result[cut] = true end
-    return result
-end
-
+-- Underwear with volume of its own.
 return {
     bras = {
         [103] = "Volant-Bandeau",
@@ -29,9 +23,5 @@ return {
         [130] = "Herzslip",
         [131] = "Volantslip",
         [132] = "Zweierlei-Slip",
-    },
-    trims = {
-        bra = set({103, 104, 105, 106, 109, 110, 112}),
-        briefs = set({123, 124, 125, 126, 127, 129, 131}),
     },
 }

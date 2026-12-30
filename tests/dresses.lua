@@ -1,3 +1,4 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Stockings = require("games.linden.character.stockings")
 local Torso = require("games.linden.character.torso")
@@ -38,7 +39,7 @@ local Dresses = load("dresses")
 for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = #Dresses.names + 1}}) do
     assert(Dresses.fit(look) == nil)
 end
-assert(loads == 0 and #Dresses.names == 120 and Dresses.names[1] == "Kein Kleid")
+assert(loads == 0 and #Dresses.names == 220 and Dresses.names[1] == "Kein Kleid")
 local street = {[119] = "Mandarin", [120] = "Bandeau"}
 local names = {}
 for _, label in ipairs(Dresses.names) do
@@ -64,7 +65,8 @@ local function fit(look)
         assert(name == (#parts == 1 and "dress" .. model or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
         local cut = name ~= "danceShorts" and look.dress
-        local library = street[cut] and "street-" .. street[cut]:lower() or
+        local row = Corvane.cuts.dress[cut]
+        local library = row and row.pack or street[cut] and "street-" .. street[cut]:lower() or
                                 cut and cut >= 59 and "dresses-klint-" .. (1 + math.floor((cut - 59) / 6)) or
                         cut and cut >= 57 and "dresses-revier" or cut == 56 and "dresses-trade" or
                         series.bridal.names[cut] and "bridal" or series.nightlife.names[cut] and "nightlife" or "dresses"
@@ -124,7 +126,8 @@ for body = 1, 2 do
         look.chest, look.bust, look.neckline, look.cleavage = Torso.neutral, Torso.neutral, 1, Torso.natural
         for _, key in ipairs(Torso.sides) do look[key] = 3 end
         local mesh
-        for color = 1, #Fabrics.palette do
+        -- Every nightgown shares one path through the wardrobe, so a few dyes are enough there.
+        for color = 1, Corvane.cuts.dress[dress] and 4 or #Fabrics.palette do
             for pattern = 1, #Fabrics.prints do
                 look.dressColor, look.dressPrint = color, pattern
                 local legs = fit(look)
@@ -143,5 +146,5 @@ for body = 1, 2 do
         contours(look)
     end
 end
-assert(loads == 34)
+assert(loads == 54)
 print("PASS dresses | " .. count .. " dye and print combinations, 63 shapes, torso controls, separate stockings")

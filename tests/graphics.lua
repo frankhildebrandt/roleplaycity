@@ -1,5 +1,7 @@
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
+if arg[2] == "underboob" then return require("tests.underboob_graphics") end
+if arg[2] == "corvane" then return require("tests.corvane_gallery") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
 if arg[2] == "appliques" then return require("tests.applique_graphics") end

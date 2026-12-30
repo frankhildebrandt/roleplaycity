@@ -166,10 +166,10 @@ class Trim:
                 strand = Strand(line, i)
                 self.sheet(strand, grid, t, role, np.zeros(5), swing)
 
-    def bow(self, x, height, scale, *, ribbons=0, depth=1):
-        """Tie a ribbon onto the front or the side of the cloth, with two loose ends of the given length. A low depth
+    def bow(self, x, height, scale, *, ribbons=0, depth=1, back=False):
+        """Tie a ribbon onto the front, the side or the back of the cloth, with two loose ends of the given length. A low depth
         presses the loops of a wide ribbon flat."""
-        face, mix = anchor(self.piece, height, x)
+        face, mix = anchor(self.piece, height, x, back=back)
         values = self.piece.values
         centre, normal = mix @ values["outer"][face], unit(mix @ values["normal"][face])
         across = unit(np.cross([0, 1, 0], normal))

@@ -48,4 +48,5 @@ return {
         },
         slogan = "Cut against it.",
     },
+    {site = "corvane", maker = "corvane", occasions = {}, lines = {}},
 }

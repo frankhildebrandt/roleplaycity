@@ -71,6 +71,15 @@ for body = 1, 2 do
     end
 end
 
+-- Only stockings sewn for suspenders follow a belt, and only while it is worn.
+local belt = {bra = 263, briefs = 283, stockings = 9, stockingsCuff = 15, stockingsColor = 4}
+local held = Stockings.held(belt)
+assert(held.stockings == 21 and held.stockingsCuff == 7 and held.stockingsColor == 4 and belt.stockings == 9)
+for field, value in pairs({briefs = 5, bra = 338, stockings = 2, stockingsCuff = 6, duty = 1}) do
+    local other = setmetatable({[field] = value}, {__index = belt})
+    assert(Stockings.held(other) == other, field)
+end
+
 local shoe = {kind = 14, variant = 12}
 local foot = skin("feet")
 Stockings.fit({stockings = 3}, shoe, foot)

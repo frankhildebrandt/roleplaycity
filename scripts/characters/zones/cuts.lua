@@ -1,13 +1,26 @@
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
+local Library = require("scripts.characters.zones.library")
 
 -- Dress a figure without a renderer and note the cloth meshes that every cut brings along.
 local function stage(run)
     local rig, surface = rawget(_G, "Rig"), rawget(_G, "Surface")
     local sheet = {patterns = function() end}
     Rig = {new = function(path)
-        return {part = function(_, name) return {path = path, name = name} end, pose = function() end}
+        local names
+        local function has(_, name)
+            if not names then
+                local library = Library.open(path)
+                names = library.names
+                library.file:close()
+            end
+            return names[name] ~= nil
+        end
+        local function part(_, name)
+            return {path = path, name = name, hangs = function() return false end}
+        end
+        return {has = has, part = part, pose = function() end}
     end}
     Surface = {new = function() return sheet end}
     local loaded = {}
@@ -50,6 +63,8 @@ return function()
                 for cut = 1, Look.limits[key] do
                     if not Kinds.free(Kinds.byField[key], cut) then
                         local look, meshes = bare(body), cuts[key][cut] or {}
+                        -- The fallback vest hides loose trim on briefs.
+                        if key == "briefs" then look.bra = 17 end
                         look[key], cuts[key][cut] = cut, meshes
                         for name, mesh in pairs(cloths(Wardrobe, look)) do
                             if not plain[name] then meshes[#meshes + 1] = mesh end

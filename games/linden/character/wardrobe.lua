@@ -13,6 +13,7 @@ local Outfit = require("games.linden.character.outfit")
 local Layers = require("games.linden.character.layers")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
+local Stockings = require("games.linden.character.stockings")
 local Tailoring = require("games.linden.character.tailoring")
 local folds = require("games.linden.character.folds")
 local Zoning = require("games.linden.character.zoning")
@@ -263,6 +264,7 @@ function Wardrobe.fit(look, ink)
     add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
+    look = Stockings.held(look)
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
         if not look.studio then dress(look, add, targets, skin, tone[2], bodyShape, upper, lower) end

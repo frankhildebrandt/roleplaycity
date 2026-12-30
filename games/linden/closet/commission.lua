@@ -27,7 +27,7 @@ function Commission.suggest(content)
     return Name.clean(name) and name or cut
 end
 
--- Return the kind and price, or nil when the cut cannot carry these choices.
+-- Return the price and kind, or nil when the cut cannot carry these choices.
 function Commission.price(content)
     local kind, fields = Piece.decode(content)
     if not kind or not Commission.sews(kind) then return end
@@ -37,7 +37,7 @@ function Commission.price(content)
         if not Zones.allows(kind.key, fields[kind.key], part, choice) then return end
         count = count + 1
     end
-    return Prices.tailor(kind, count), kind
+    return Prices.tailor(kind, fields[kind.key], count), kind
 end
 
 function Commission.read(maker, subject)

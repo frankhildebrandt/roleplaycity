@@ -43,8 +43,9 @@ def fastener(bow):
     yield points, faces, BUTTON
 
 
-def anchor(piece, height, across=0):
-    """Intersect the front panel at the requested height, or beside its centre, and carry its exact rigging to the clasp."""
+def anchor(piece, height, across=0, *, back=False):
+    """Intersect the front or back panel at the requested height, or beside its centre, and carry its exact rigging to
+    the clasp."""
     faces = piece.faces[piece.material >= 0]
     x = piece.points[:, 0] * 1000 - across
     y = piece.values["y"] - height
@@ -53,9 +54,9 @@ def anchor(piece, height, across=0):
     areas = np.column_stack((bx * cy - cx * by, cx * ay - ax * cy, ax * by - bx * ay))
     total = areas.sum(axis=1)
     hits = (abs(total) > 1e-10) & (areas * np.sign(total[:, None]) >= -1e-8).all(axis=1)
-    front = piece.values["outer"][faces, 2].mean(axis=1)
+    front = piece.values["outer"][faces, 2].mean(axis=1) * (-1 if back else 1)
     row = np.argmin(np.where(hits, front, np.inf))
-    assert hits[row] and front[row] < 0
+    assert hits[row] and (back or front[row] < 0)
     return faces[row], areas[row] / total[row]
 
 

@@ -2,6 +2,7 @@ local Stature = require("games.linden.character.stature")
 local Armwear = require("games.linden.character.armwear")
 local Headwear = require("games.linden.character.accessories.headwear")
 local Masks = require("games.linden.character.accessories.mask_layers")
+local Corvane = require("games.linden.character.corvane")
 local Framing = {}
 
 -- Spans are in metres at the rig's original height. Head and torso anchors follow eye height.
@@ -53,10 +54,17 @@ local longBriefs = {
 }
 longBriefs[37], longBriefs[41] = longBriefs[21], longBriefs[33]
 
+-- Corvane lists the hems of its long underwear in millimetres.
+local function underwear(look)
+    local hem = Corvane.hem(look, "briefs")
+    if hem then return longBriefs[hem < 330 and 40 or hem < 520 and 39 or 33] end
+    return longBriefs[look.briefs] or views.waist
+end
+
 -- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.
 local function fitting(view, look)
     if view == views.mask and (look.mask == Masks.veil or look.mask == Masks.snorkel) then return views.head end
-    if view == views.waist then return longBriefs[look.briefs] or view end
+    if view == views.waist then return underwear(look) end
     if view ~= views.feet then return view end
     local cut = look.shoeCut or 1
     if cut == 148 or cut >= 58 and cut <= 67 then return overknees end

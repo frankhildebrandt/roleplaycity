@@ -1,10 +1,10 @@
 -- Occasions for cuts that were published without one. A name stands for a whole cut category,
 -- a number for a single piece. Pieces without a clear occasion stay in the last group.
 local bath = {"Schlicht", "Sport", "Pool", "Strand", "Retro", "Verspielt", "Extravagant"}
-local under = {"Schlicht", "Alltag", "Sport", "Verspielt", "Extravagant"}
+local under = {"Schlicht", "Alltag", "Sport", "Verspielt", "Extravagant", "Lingerie"}
 local Occasions = {
     order = {"Alltag", "Business", "Abend", "Club", "Street", "Sport", "Arbeit", "Retro", "Sommer",
-        "Avantgarde", "Hochzeit", "Kostümfest"},
+        "Avantgarde", "Hochzeit", "Kostümfest", "Nacht", "Lingerie"},
     orders = {foundation = under, briefs = under, swimTop = bath, swimBottom = bath, suit = bath},
     top = {
         Alltag = "Pullis 20-22 24 39 40 59 79",

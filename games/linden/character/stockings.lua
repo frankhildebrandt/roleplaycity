@@ -1,3 +1,4 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Tailoring = require("games.linden.character.tailoring")
 local Stockings = {}
@@ -32,6 +33,19 @@ Stockings.weaves = {"Blickdicht", "Feinstrumpf", "Hauchzart", "Feinnetz", "Grobn
 
 function Stockings.tights(look)
     return look.stockings == 22 or look.stockings == 23
+end
+
+-- The clips of every suspender belt end at the hem of this cut, just as garters_straps.py bakes them.
+local clipped = 21
+local thighs = {[8] = true, [9] = true, [10] = true, [11] = true, [12] = true, [13] = true, [20] = true, [21] = true}
+-- The belt brings real straps, so a cuff with painted ones changes to its plain counterpart.
+local plain = {[8] = 6, [15] = 7}
+
+-- Clip long stockings made for suspenders to the belt worn with them.
+function Stockings.held(look)
+    local cuff = plain[look.stockingsCuff]
+    if not cuff or not thighs[look.stockings] or not Corvane.suspenders(look) then return look end
+    return setmetatable({stockings = clipped, stockingsCuff = cuff}, {__index = look})
 end
 
 -- Footless sleeves and stirrups keep the bare toes visible.
@@ -83,7 +97,7 @@ local function room(look, lower, cut)
     if lower == "costume" then return look.costume == 34 or look.costume == 32 end
     if lower == "briefs" and (look.swimBottom or 1) > 1 then lower = "swimBottom" end
     if lower == "bottom" and (hems.shorts[look.shorts] or math.huge) <= span[2] + 18 then return false end
-    local hem = hems[lower] and hems[lower][look[lower]]
+    local hem = hems[lower] and hems[lower][look[lower]] or Corvane.hem(look, lower)
     return not hem or hem > span[2] + 18
 end
 

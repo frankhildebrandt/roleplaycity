@@ -1,3 +1,4 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Torso = require("games.linden.character.torso")
@@ -18,7 +19,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 229 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 269 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -106,6 +107,11 @@ local function waistbands(body)
         look[key] = value
         assert(fit(2, "_waistDenim") == denim and fit(8, "_waistShorts") == shorts)
     end
+    for cut = 250, 269 do
+        look.top = cut
+        assert(Tops.openings[cut] == Torso.cups and not Tops.overWaist(look))
+        assert(fit(1, "_waistJeans") ~= fit(2, "_waistDenim"))
+    end
     look.top = 20
     assert(fit(2) == fit(3))
     look.top = 84
@@ -159,7 +165,8 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut >= 228 and "street-college" or cut >= 223 and "street-tops" or klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
+        local row = Corvane.cuts.top[cut]
+        local library = row and row.pack or cut >= 228 and "street-college" or cut >= 223 and "street-tops" or klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
                         cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
                         cut > 62 and "tops-trade" or
                         cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"

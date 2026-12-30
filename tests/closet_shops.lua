@@ -3,12 +3,14 @@ local Catalog = require("games.linden.closet.catalog")
 local Characters = require("games.linden.character.service")
 local Closet = require("games.linden.closet")
 local Commission = require("games.linden.closet.commission")
+local Finish = require("games.linden.closet.finish")
 local Game = require("games.linden")
 local Houses = require("games.linden.closet.catalog.houses")
 local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
 local Makers = require("games.linden.closet.makers")
 local Money = require("games.linden.economy.money")
+local Motifs = require("games.linden.closet.motifs")
 local Piece = require("games.linden.closet.piece")
 local Prices = require("games.linden.closet.catalog.prices")
 local Season = require("games.linden.closet.catalog.season")
@@ -22,7 +24,7 @@ local function date(year, month, number)
 end
 
 -- Every shop has a real address, a style of its own and enough to look through.
-local highest, count = {}, 0
+local count = 0
 for _, house in ipairs(Houses) do
     assert(Makers[house.maker] and #Catalog.shops[house.site] >= 40, house.site)
 end
@@ -30,11 +32,20 @@ for id, article in pairs(Catalog.articles) do
     local kind = assert(Piece.decode(article.content))
     assert(kind == article.kind and Makers[article.maker] and Money.valid(article.price) and article.price > 0, id)
     assert(id:match("^[%w%-]+$") and #id <= 40, id)
-    highest[kind.key] = math.max(highest[kind.key] or 0, article.price)
+    assert(article.price < Prices.tailor(kind, article.cut, 0), id)
     count = count + 1
 end
-for key, price in pairs(highest) do
-    assert(price < Prices.tailor(Kinds.byField[key], 0), key .. " is dearer in a shop than from the tailor")
+
+-- The tailor uses triple the price on each Corvane label, including the most expensive cuts.
+for slot, cuts in pairs(require("games.linden.character.corvane").cuts) do
+    for cut, item in pairs(cuts) do
+        local id = "corvane-" .. slot .. cut
+        local article = assert(Catalog.sold("corvane", id, date(2026, 12, 30)), id)
+        assert(article.price == item.price and Commission.price(article.content) == 3 * item.price, id)
+        local kind, fields = Piece.decode(article.content)
+        fields[Finish.field[slot]] = Finish.encode({main = {cloth = 15}})
+        assert(Commission.price(Piece.encode(kind, fields)) == 3 * item.price + 1500, id)
+    end
 end
 local sold = {}
 for _, article in pairs(Catalog.articles) do sold[article.kind.key .. article.cut] = true end
@@ -82,6 +93,7 @@ local sites = {}
 for _, site in ipairs(require("games.linden.island.venues")) do sites[site.id] = site end
 local klint = {}
 for _, site in ipairs(require("games.linden.klint.stores")) do klint[site.id] = site end
+for _, site in ipairs(require("games.linden.klint.community.stores")) do klint[site.id] = site end
 local function place(player, site, x, z)
     local a = math.rad(site.origin.yaw)
     player.x = site.origin.x + math.cos(a) * x + math.sin(a) * z
@@ -193,6 +205,7 @@ assert(Characters.equip(player, Look.encode(worn)))
 -- The tailor works in the sewing room only, checks the name and never repeats a commission.
 local design = Piece.encode(Kinds.byField.coat, {coat = 25, coatColor = 30})
 local price = Commission.price(design)
+assert(price == 3 * Prices.coat)
 local sew = ("sew bank %d %s Nachtblauer Kurzblazer"):format(price, design)
 assert(ask(sew) == "invalid")
 place(player, sites.zweitfaden, 1.2, -13.5)
@@ -203,6 +216,29 @@ local balance = player.economy.bank
 assert(ask(sew) == "dressed" and ask(sew) == "owned" and player.economy.bank == balance - price)
 local piece = player.closet[#player.closet]
 assert(piece.maker == "nadeloehr" and piece.name == "Nachtblauer Kurzblazer" and piece.content == design)
+
+-- A custom Corvane cut has the same base whatever the dye. A material change and an applique cost extra.
+local top = Catalog.articles["corvane-top230"]
+local custom = Piece.encode(top.kind, {top = top.cut, topColor = 30, topFinish = Finish.encode({
+    main = {cloth = 15}, back = {motif = Motifs.index.fox, color = 9, cloth = 18},
+})})
+local quote = top.price * 3 + 3000
+assert(Commission.price(custom) == quote)
+local order = "sew bank %d " .. custom .. " Nachtfuchs"
+balance = player.economy.bank
+assert(ask(order:format(quote - 1500)) == "changed" and player.economy.bank == balance)
+assert(ask(order:format(quote)) == "dressed" and ask(order:format(quote)) == "owned")
+assert(player.economy.bank == balance - quote)
+
+local store = assert(klint.corvane)
+local regular = Catalog.articles["corvane-bra113"]
+local sale = ("buy bank %d %s"):format(regular.price, regular.id)
+place(player, store, 0, -21)
+assert(ask(sale) == "far")
+place(player, store, 0, -5)
+balance = player.economy.bank
+assert(ask(sale) == "dressed" and ask(sale) == "owned")
+assert(player.economy.bank == balance - regular.price)
 
 -- The owner's client rebuilds the same closet from the pages it was sent.
 local inbox = {}

@@ -64,7 +64,7 @@ def skin(piece, model, name, material=SKIN, *, lining=False):
                        colors=np.zeros_like(piece.points), targets=deltas, visible=False)
 
 
-def waist(block):
+def rolled(block):
     """Roll the abdomen into the recessed waistband of the original trousers and shorts."""
     piece = block.piece(block.legs)
     fit_back(piece, block)
@@ -77,14 +77,21 @@ def waist(block):
     piece.points[:, 2] -= 0.095 * (piece.points[:, 2] + 0.005) * taper
     inside = 0.34 * fade(0.039, 0.036, height)
     piece.points[:] -= (piece.points + [0, 0, 0.030]) * [1, 0, 1] * inside[:, None]
-    skin(piece, block.model, "waist", CLOTH)
+    return piece
 
 
-def garment(piece, model, name, *, elastic=False):
-    """Build the facing from the cloth boundary to the exact positions on the skin and roll its elastics."""
+def waist(block):
+    skin(rolled(block), block.model, "waist", CLOTH)
+
+
+def garment(piece, model, name, *, elastic=False, rings=None):
+    """Build the facing from the cloth boundary to the exact positions on the skin and roll its elastics.
+    A list of rings limits both to those edges, so that two parts can continue each other's cloth."""
     selected = piece.material >= 0
     faces = piece.faces[selected]
     edges = boundary(faces)
+    if rings is not None:
+        edges = edges[np.isin(edges[:, 0], np.concatenate(rings))]
     rim, inverse = np.unique(edges, return_inverse=True)
     a, b = edges.T
     c, d = inverse.reshape(-1, 2).T + len(piece.points)
@@ -95,7 +102,7 @@ def garment(piece, model, name, *, elastic=False):
     positions = np.vstack((v["outer"], piece.points[rim]))
     smooth = unit(np.vstack((v["normal"], v["normal"][rim])))
     if elastic:
-        tubes, trim, points, turned, repeat = sew(piece, faces, len(positions))
+        tubes, trim, points, turned, repeat = sew(piece, faces, len(positions), rings)
         shell, roles = np.vstack((shell, tubes)), np.append(roles, trim)
         positions, smooth = np.vstack((positions, points)), np.vstack((smooth, turned))
 

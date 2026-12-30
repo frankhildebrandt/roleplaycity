@@ -1,5 +1,7 @@
 local Dressing = require("games.linden.editor.dressing")
+local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
+local Underwear = require("games.linden.character.underwear")
 
 -- Inspect the parts handed to the renderer, including decoupled material flags and the shared atlas.
 return function(wardrobe)
@@ -73,5 +75,16 @@ return function(wardrobe)
         end
         set(look, "stockingLength", 1)
         assert(parts(look).swimBottom20 and look.socks == 2)
+
+        -- A bodysuit keeps its own cloth over hidden briefs and at the waistband of trousers.
+        local suit = Look.neutral()
+        suit.body, suit.outfit, suit.trousers, suit.lower, suit.bra, suit.briefs = body, 8, 8, 5, 288, 295
+        suit.briefsFinish = Finish.encode({main = {cloth = 2}})
+        assert(not parts(suit).briefs288.zones)
+        suit.braFinish = Finish.encode({main = {cloth = 15}})
+        worn = parts(suit)
+        assert(worn.bra288.zones[1][3] == 15 and worn.briefs288.zones[1][3] == 15)
+        suit.trousers = 2
+        assert(parts(suit)["body" .. Underwear.waist(suit)].zones[1][3] == 15)
     end
 end

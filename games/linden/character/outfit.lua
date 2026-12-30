@@ -94,6 +94,7 @@ local function trousers(look)
     if selected(look.bottom, Bottoms.names) or selected(look.shorts, Pieces.shorts) then return "bottom" end
     if look.trousers ~= 8 then return end
     if Pieces.suit(look.swim) and not Stockings.tights(look) then return "swim" end
+    if look.outfit == 8 and Underwear.body(look) then return "briefs" end
     if Stockings.tights(look) or selected(look.swimBottom, Pieces.swimBottom) or selected(look.briefs, Underwear.briefs) then
         return "briefs"
     end

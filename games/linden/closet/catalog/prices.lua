@@ -1,4 +1,6 @@
--- Everyday prices in cents. A tailor charges more than any shop for the same kind of piece.
+local Corvane = require("games.linden.character.corvane")
+
+-- Everyday prices in cents.
 local Prices = {
     coat = 7900, jacket = 7900, top = 2900, outfit = 2500, vest = 1500, dress = 6900, costume = 6900, swim = 3900,
     bottom = 4900, skirt = 3900, shorts = 2900, trousers = 3900, bra = 2400, briefs = 1200, lower = 1200,
@@ -22,9 +24,12 @@ function Prices.set(total)
     return rounded(total * 0.9)
 end
 
--- Each chosen zone and each applique adds the same surcharge.
-function Prices.tailor(kind, choices)
-    return Prices[kind.key] * bespoke + extra * choices
+-- Corvane sets a price per cut. Add each zone and applique once, after multiplying the base price.
+function Prices.tailor(kind, cut, choices)
+    local cuts = Corvane.cuts[kind.key]
+    local item = cuts and cuts[cut]
+    local base = item and item.price or Prices[kind.key]
+    return base * bespoke + extra * choices
 end
 
 Prices.highest = bespoke

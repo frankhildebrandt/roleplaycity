@@ -2,6 +2,7 @@ local Appliques = require("games.linden.character.appliques")
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 local Palette = require("games.linden.palette")
+local Underwear = require("games.linden.character.underwear")
 
 -- Tell the renderer which zone every garment mesh shows and what the tailor made of it.
 local Zoning = {}
@@ -17,7 +18,7 @@ local owners = {
     top = {{"top"}, "main"}, streetLaceEyelets = {{"top"}, "metal"},
     bottom = {{"bottom"}, "main"}, shorts = {{"shorts", "bottom"}, "main"}, overShorts = {{"shorts"}, "main"},
     skirt = {{"skirt"}, "main"}, bra = {{"bra"}, "main"}, braTrim = {{"bra"}, "trim"},
-    briefs = {{"briefs"}, "main"}, armwear = {{"armwear"}, "main"},
+    briefs = {{"briefs"}, "main"}, briefsTrim = {{"briefs"}, "trim"}, armwear = {{"armwear"}, "main"},
     streetLowBelt = {{"bottom"}, "trim"}, streetMiniBelt = {{"bottom"}, "trim"},
 }
 for _, name in ipairs({"Biker", "College", "Frill", "Hood", "Lace", "Race", "Vinyl"}) do
@@ -64,6 +65,12 @@ end
 local function finished(look, name)
     if look.duty or look.studio then return end
     local slots, base = Zoning.owner(name)
+    -- A bodysuit owns the exposed waistband and the lower half, even with other briefs underneath.
+    if name:find("^bodywaist") then
+        slots, base = owners.bra[1], "main"
+    elseif slots and slots[1] == "briefs" and Underwear.body(look) then
+        slots = owners.bra[1]
+    end
     for _, slot in ipairs(slots or {}) do
         if look[Finish.field[slot]] then return slot, base end
     end

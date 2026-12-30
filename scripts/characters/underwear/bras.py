@@ -6,6 +6,7 @@ import numpy as np
 
 from complexion import fade
 from underwear.panels import BAND, LACE, SKIN, STITCH
+from underwear.ties import strap
 
 
 class Cut(NamedTuple):
@@ -18,6 +19,8 @@ class Cut(NamedTuple):
     band: int
     binding: int
 
+
+HALTERS = "halter", "halter_v"
 
 CUTS = {
     2: Cut("bustier", 73, 118, 91, 47, 207, 19, 7),
@@ -86,14 +89,14 @@ def straps(cut, x, y, back):
     armhole = outer + (180 - outer) * descent**2 - x
     if style == "tank":
         armhole -= 16 * fade(0, -90, y) * fade(-148, -94, y)
-    if style in ("halter", "halter_v"):
+    if style in HALTERS:
         if style == "halter":
             neckline = scoop(x, y, inner, -cut.front, 72)
         else:
             neckline = np.maximum(x - inner, 0.57 * (1.45 * x - cut.front - y))
             armhole -= 18 * fade(5, -63, y) * fade(-148, -77, y)
-        reverse = scoop(x, y, inner, 46, 26)
-        yoke = np.maximum(np.minimum(-cut.back - y, 179 - x), np.minimum(outer - x, y - 16))
+        reverse, tie = strap(x, y, inner, outer)
+        yoke = np.maximum(np.minimum(-cut.back - y, 179 - x), tie)
         armhole += back * (yoke - armhole)
     return neckline + back * (reverse - neckline), armhole
 

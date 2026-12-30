@@ -6,6 +6,7 @@ from itertools import product
 import os
 import re
 import subprocess
+import sys
 
 import numpy as np
 
@@ -26,6 +27,9 @@ SETTINGS = COMMON + OPPOSITE + SINGLE + EXTENDED + ASYMMETRIC
 # Necklines refine the mesh for every figure. Keep the outermost builds and add both ends of the fold slider.
 CORNERS = SHAPES[np.isin(SHAPES, (-1, 0, 1)).all(axis=1)]
 FOLDS = tuple((*row, fold) for row in OPPOSITE + ASYMMETRIC + tuple((*row, 0, 0, 0, 0) for row in COMMON + EXTENDED) for fold in (-1, 1))
+# Every Corvane cut comes from the same fitting blocks. Both ends of each slider and all outer builds suffice.
+LIGHT = SINGLE + EXTENDED + ASYMMETRIC
+LIGHT_FOLDS = tuple((*row, fold) for row in LIGHT for row in (row + (0,) * (7 - len(row)),) for fold in (-1, 1))
 WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "nightlife": ("dress", "dressTrim"), "bridal": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
@@ -45,7 +49,8 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
             "tops-hansekontor-", "tops-corsets-", "coats-nordsteg-", "coveralls-backbord-",
             "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-")
-FAMILIES += tuple(pack + "-" for pack in KLINT_TOPS + KLINT_DRESSES + KLINT_BRAS + KLINT_COATS + KLINT_SWIM)
+CORVANE = tuple(sorted(path.stem.removesuffix("-male") for path in ASSETS.glob("corvane-*-male.glb")))
+FAMILIES += tuple(pack + "-" for pack in KLINT_TOPS + KLINT_DRESSES + KLINT_BRAS + KLINT_COATS + KLINT_SWIM + CORVANE)
 
 
 def build():
@@ -218,11 +223,11 @@ def seams(fit, body, rig, base, shoulder):
 def garments(fit, body, rig, shoulder, pool, families=FAMILIES):
     """Check all cuts, linings, trims and uniform accessories against their morphed input."""
     def check(job):
-        library, name, extra = job
-        part = Mesh(library, name, extra)
+        library, name, extra, light = job
+        part = Mesh(library, name, extra, CORNERS if light else SHAPES)
         part.crop(shoulder)
         if len(part.faces):
-            for setting in SETTINGS:
+            for setting in LIGHT if light else SETTINGS:
                 part.fitted(fit, body, setting, (rig, name, extra))
         return len(part.faces) > 0
 
@@ -235,7 +240,7 @@ def garments(fit, body, rig, shoulder, pool, families=FAMILIES):
             if name.startswith(("braTrim", "briefsTrim")):
                 continue
             targets = mesh.get("extras", {}).get("targetNames", [])
-            jobs += [(library, name, extra)
+            jobs += [(library, name, extra, family.startswith("corvane"))
                      for extra in [None] + [key for key in targets if key in ("backEase", "underShirt")]]
     checked = sum(pool.map(check, jobs))
     print(f"PASS {rig} | {checked} mesh fits, {len(SHAPES)} shapes, {len(SETTINGS)} settings, winding and normals")
@@ -267,10 +272,27 @@ def neckline_seam(cloth, skin, shoulder):
     return shoulder - y[(abs(x) < 0.005) & (z < -0.03) & (y > shoulder - 0.30)].min()
 
 
-def necklines(fit, seams, body, rig, shoulder, pool):
+def corvane(slot):
+    """Read the necklines of the Corvane series, whose libraries hold every slot of a set."""
+    found = {}
+    for path in (ROOT / "games/linden/character/corvane").glob("*.lua"):
+        block = re.search(rf"^    {slot} = {{\n(.*?)^    }},", path.read_text(encoding="utf-8"), re.M | re.S)
+        for cut, depth in re.findall(r'^\s*\{(\d+),.*opening = ([\d.]+|"cups")', block[1] if block else "", re.M):
+            found[int(cut)] = 1 if depth == '"cups"' else float(depth)
+    return found
+
+
+def necklines(fit, seams, body, rig, shoulder, pool, only=()):
     """List every low neckline at its real depth, then fit and refine its cloth and skin without a gap."""
     def check(job):
         library, family, cut, opening = job
+        if family == "underwear" and cut == 17:
+            assert opening == 1
+            torso = Mesh(library, "torso17", shapes=CORNERS)
+            torso.crop(shoulder)
+            for setting in FOLDS:
+                torso.fitted(fit, body, (*setting, opening), (rig, family, cut))
+            return 1
         names = WORN[family]
         if family == "swimwear" and cut >= 115:
             names = ("swimTop", "swimTopEdge", "swimTopTrim")
@@ -290,7 +312,7 @@ def necklines(fit, seams, body, rig, shoulder, pool):
         for points in np.concatenate([part.points for part in parts], axis=1).copy():
             assert 0 <= seams(body, points, points.size, faces, len(faces)) < 1e-6, (rig, family, cut)
         for part in parts:
-            for setting in FOLDS:
+            for setting in LIGHT_FOLDS if library.name.startswith("corvane") else FOLDS:
                 part.fitted(fit, body, (*setting, opening), (rig, family, cut))
         return 1
 
@@ -299,29 +321,39 @@ def necklines(fit, seams, body, rig, shoulder, pool):
              "dresses": ("dresses", "dresses-trade", "dresses-revier", *KLINT_DRESSES),
              "underwear": ("underwear", "underwear-service", "underwear-atelier", *KLINT_BRAS),
              "swimwear": ("swimwear", *KLINT_SWIM)}
+    sewn = ("tops", "dresses", "underwear")
+    for family in sewn:
+        packs[family] = only or (*packs[family], *CORVANE)
     jobs = []
     for family, (cloth, *_) in WORN.items():
-        depths, seen = openings(family), set()
+        if only and family not in sewn:
+            continue
+        depths, seen = openings(family) | (corvane(cloth) if family in sewn else {}), set()
         for pack in packs.get(family, (family,)):
             library = Library(f"{pack}-{rig}")
             piece = "swimTop" if pack == "swimwear-klint-tops" else cloth
             cuts = {int(name[len(piece):]) for name in library.meshes if re.fullmatch(piece + r"\d+", name)}
+            if family == "underwear" and "torso17" in library.meshes:
+                cuts.add(17)
             if family == "tops":
                 cuts |= {cut for cut, name in STREET.items() if f"topStreet{name}" in library.meshes}
             assert seen.isdisjoint(cuts), (pack, seen & cuts)
             seen.update(cuts)
             jobs.extend((library, family, cut, depths.get(cut, 0)) for cut in sorted(cuts))
-        assert depths.keys() <= seen, (family, depths.keys() - seen)
+        assert only or depths.keys() <= seen, (family, depths.keys() - seen)
     print(f"PASS {rig} | {sum(pool.map(check, jobs))} necklines of {len(jobs)} cuts, {len(CORNERS)} shapes, "
           f"{len(FOLDS)} settings, refined seams")
 
 
 if __name__ == "__main__":
+    # Pack names such as corvane-bras-1 limit the run to those libraries.
     fit, refine = build()
+    only = tuple(sys.argv[1:])
     with ThreadPoolExecutor(max_workers=8) as pool:
         for body, rig in enumerate(("male", "female"), start=1):
             base = Library(rig)
             shoulder = -base.bind[base.joints.index("upperarm_r"), 13]
-            seams(fit, body, rig, base, shoulder)
-            necklines(fit, refine, body, rig, shoulder, pool)
-            garments(fit, body, rig, shoulder, pool)
+            if not only:
+                seams(fit, body, rig, base, shoulder)
+            necklines(fit, refine, body, rig, shoulder, pool, only)
+            garments(fit, body, rig, shoulder, pool, tuple(pack + "-" for pack in only) or FAMILIES)

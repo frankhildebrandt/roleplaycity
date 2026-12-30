@@ -1,9 +1,14 @@
-local Atelier = require("games.linden.character.atelier")
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local bodies = {"male", "female"}
 local waists = {"waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim",
                 "waistWork", "waistShorts"}
+
+-- Every third library part carries loose trim, and every body hides or shows its waist.
+local function sewn(_, name)
+    return not name:find("Trim") or tonumber(name:match("%d+$")) % 3 == 0
+end
 
 -- Capture morphs when the mesh is created, including the temporary fit under a shirt.
 local function rig(path)
@@ -14,7 +19,7 @@ local function rig(path)
             tuck = targets.underShirt, back = targets.backEase, point = targets.underPoint,
         }
     end
-    return {part = part}
+    return {part = part, has = sewn}
 end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
@@ -33,6 +38,8 @@ end
 local clothes = {}
 local function check(look, hidden)
     local top, bottom = look.bra > 1 and not hidden, look.briefs > 1
+    local onePiece = Corvane.body(look.bra)
+    local lower = onePiece and look.bra or look.briefs
     local mannequin = top and look.bra == 17
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local under = separate and look.bra > 1 and look.bra ~= 17
@@ -68,11 +75,17 @@ local function check(look, hidden)
         local part = parts[i]
         local mesh = part.mesh
         local slot, id = mesh.name:match("^(%a+)(%d+)$")
-        local first = (slot == "bra" or slot == "braTrim" or slot == "torso") and 24 or 19
+        local ownLower = onePiece and tonumber(id) == look.bra and slot ~= "braTrim"
+        local first = (ownLower or slot == "bra" or slot == "braTrim" or slot == "torso") and 24 or 19
         local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
         local klint = first == 24 and 28 or 42
-        if id and tonumber(id) >= (first == 24 and 103 or 123) then
+        local row = id and Corvane.cuts[first == 24 and "bra" or "briefs"][tonumber(id)]
+        if mesh.name:match("^bodywaist") then
+            expected = "assets/characters/corvane-waist-" .. bodies[look.body] .. ".glb"
+        elseif row then
+            expected = "assets/characters/" .. row.pack .. "-" .. bodies[look.body] .. ".glb"
+        elseif id and tonumber(id) >= (first == 24 and 103 or 123) then
             expected = "assets/characters/underwear-atelier-" .. bodies[look.body] .. ".glb"
         elseif first == 19 and id and tonumber(id) >= 117 then
             expected = "assets/characters/underwear-briefs-" .. bodies[look.body] .. ".glb"
@@ -94,7 +107,7 @@ local function check(look, hidden)
             assert(part.texture == texture and part.color == tone and part.variant == 0)
         else
             assert(part.kind == 15)
-            local slot = mesh.name:match("^%l+")
+            local slot = onePiece and "bra" or mesh.name:match("^%l+")
             assert(part.variant == look[slot .. "Print"])
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
         end
@@ -107,19 +120,19 @@ local function check(look, hidden)
         assert(worn["torso" .. look.bra].mesh.back == (bottom and 0 or 1))
         local expected = look.bottom == 2 and "waist" or waists[look.trousers] or "waist"
         assert(Underwear.waist(look) == expected)
-        assert(bottom or worn[expected])
+        assert(bottom or worn[expected] or onePiece and worn["body" .. expected])
     else
         assert((worn["bra" .. look.bra] ~= nil) == under and not worn.arms)
         assert(not worn["torso" .. look.bra] and not targets.opening)
     end
     if bottom then
-        assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
+        assert(legs.kind == 1 and legs == worn["legs" .. lower])
         local tucked = not top and (not separate or look.vest == 2 or look.top == 20)
         local back = separate and not tucked and look.top ~= 50 and 1 or 0
-        local tuck = tucked and 1 or separate and look.briefs >= 22 and (({[4] = 0.6, [50] = 0.25})[look.top] or 0.4) or 0
-        local point = look.top == 4 and look.briefs >= 22 and 1 or nil
+        local tuck = tucked and 1 or separate and not onePiece and lower >= 22 and (({[4] = 0.6, [50] = 0.25})[look.top] or 0.4) or 0
+        local point = not onePiece and look.top == 4 and lower >= 22 and 1 or nil
         for _, name in ipairs({"briefs", "waist", "legs"}) do
-            local mesh = worn[name .. look.briefs].mesh
+            local mesh = worn[name .. lower].mesh
             assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
         end
     end
@@ -127,11 +140,13 @@ local function check(look, hidden)
     local bare = not separate and (look.jacket or 1) == 1
     local trims = 0
     for slot, shown in pairs({bra = top, briefs = bottom}) do
-        local trim = worn[slot .. "Trim" .. look[slot]]
-        assert((trim ~= nil) == (shown and bare and Atelier.trims[slot][look[slot]] == true))
+        local cut = slot == "briefs" and lower or look[slot]
+        local trim = worn[slot .. "Trim" .. cut]
+        local sold = not mannequin or slot == "briefs"
+        assert((trim ~= nil) == (shown and bare and sold and cut % 3 == 0))
         trims = trims + (trim and 1 or 0)
     end
-    assert(#parts == 1 + upper + trims + (bottom and 3 or top and 1 or 0))
+    assert(#parts == 1 + upper + trims + (bottom and 3 or (top or under and onePiece) and 1 or 0))
 end
 
 -- A missing studio mask must never substitute the ordinary skin or mutate the outfit.
@@ -141,8 +156,9 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 112)
-catalogue(Underwear.briefs, 132)
+catalogue(Underwear.bras, 400)
+assert(Underwear.openings[17] == require("games.linden.character.torso").cups)
+catalogue(Underwear.briefs, 307)
 local klint = require("games.linden.character.klint.underwear")
 local counts = {Alltag = 0, Sport = 0, Schlicht = 0, Verspielt = 0, Extravagant = 0}
 local seen = {}

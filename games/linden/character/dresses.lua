@@ -1,4 +1,5 @@
 local Bridal = require("games.linden.character.bridal")
+local Corvane = require("games.linden.character.corvane")
 local Coats = require("games.linden.character.coats")
 local Nightlife = require("games.linden.character.nightlife")
 local Torso = require("games.linden.character.torso")
@@ -52,6 +53,11 @@ for _, item in ipairs(require("games.linden.character.klint.dresses")) do
     Dresses.names[cut] = item[1]
     packs[cut] = "dresses-klint-" .. (1 + math.floor((cut - 59) / 6))
 end
+
+Corvane.extend("dress", "name", Dresses.names)
+Corvane.extend("dress", "pack", packs)
+Corvane.extend("dress", "opening", Dresses.openings)
+Corvane.extend("dress", "hemRoom", Dresses.hemRoom)
 
 local function base(body, family)
     local key = (family or "dresses") .. "-" .. body

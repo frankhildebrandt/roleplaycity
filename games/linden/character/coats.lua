@@ -4,6 +4,7 @@ local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local models = require("games.linden.brands.collections").coats.models
 local klint = require("games.linden.character.klint_coats")
+local Corvane = require("games.linden.character.corvane")
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -95,6 +96,12 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+Corvane.extend("coat", "name", Coats.names)
+Corvane.extend("coat", "sleeve", sleeves)
+Corvane.extend("coat", "hood", hoods)
+Corvane.extend("coat", "raised", raised)
+Corvane.extend("coat", "short", short)
+
 -- A shirt keeps its full length where the jacket already ends above the waist.
 function Coats.cropped(look)
     return short[look.coat] == true
@@ -119,6 +126,10 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local model = models[cut] or klint[cut]
     local pack = model and model.pack or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
+    if Corvane.cuts.coat[cut] then
+        model = Corvane.cuts.coat[cut]
+        library = model.pack .. "-" .. body
+    end
     rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut

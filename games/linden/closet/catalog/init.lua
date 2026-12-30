@@ -1,6 +1,9 @@
 local Article = require("games.linden.closet.article")
+local Corvane = require("games.linden.character.corvane")
 local Houses = require("games.linden.closet.catalog.houses")
 local Island = require("games.linden.closet.catalog.island")
+local Kinds = require("games.linden.closet.kinds")
+local Look = require("games.linden.character.look")
 local Makers = require("games.linden.closet.makers")
 local Palette = require("games.linden.palette")
 local Prices = require("games.linden.closet.catalog.prices")
@@ -96,6 +99,20 @@ for _, house in ipairs(Houses) do
     for _, label in ipairs(house.brands or {}) do occasions(house.site, label) end
     Island.each(house.site, function(name, fields) stock(house.site, house.maker, name, fields, price(house)) end)
     for _, maker in ipairs(house.lines) do brand(house, maker) end
+end
+-- Keep the maker's own colours, patterns and exact prices in cut order.
+for _, kind in ipairs(Kinds) do
+    local slot = kind.key
+    local cuts = Corvane.cuts[slot]
+    if cuts then
+        for cut = 1, Look.limits[slot] do
+            local item = cuts[cut]
+            if item then
+                local fields = {[slot] = cut, [kind[2]] = item.color, [kind[3]] = item.print}
+                stock("corvane", "corvane", item.name, fields, item.price)
+            end
+        end
+    end
 end
 for _, item in ipairs(require("games.linden.closet.catalog.cabinet")) do
     stock(item.shop, item.maker, item.name, item.fields, price(Houses[item.shop]))

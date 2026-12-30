@@ -1,3 +1,4 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Holdings = require("tests.holdings")
@@ -18,7 +19,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 225 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 235 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -65,6 +66,7 @@ local finishes = {
     [116] = Fabrics.finish.satin, [125] = Fabrics.finish.velvet, [131] = Fabrics.finish.satin,
     [138] = Fabrics.finish.satin, [140] = Fabrics.finish.velvet,
 }
+for cut, row in pairs(Corvane.cuts.coat) do finishes[cut] = row.finish and Fabrics.finish[row.finish] end
 
 -- Keep the trim alive across dye changes. A different tattoo still needs a fresh surface.
 local function fit(look)
@@ -92,6 +94,8 @@ local function fit(look)
                        cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or
                        cut <= 119 and "coats-revier-" or cut <= 145 and "coats-nordsteg-" or
                        ("coats-klint-%d-"):format(146 + 8 * math.floor((cut - 146) / 8))
+        local row = Corvane.cuts.coat[cut]
+        if row then family = row.pack .. "-" end
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -121,6 +125,7 @@ for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
     finishes[cut] = Fabrics.finish[pattern.finish]
 end
 for cut = 40, 49 do sleeves[cut] = -1 end
+for cut, row in pairs(Corvane.cuts.coat) do sleeves[cut] = row.sleeve end
 for body = 1, 2 do
     for _, top in ipairs({1, 2, 6, 7, 20, 22, 63, 64, 65, 66, 67}) do choose(body, top) end
     local path = "assets/characters/coats-open-" .. bodies[body] .. ".glb"
