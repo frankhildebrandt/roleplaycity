@@ -51,13 +51,13 @@ Die Rolle `team` darf die Kontrolle auch ohne Whitelist passieren. Die anderen T
 
 ### Whitelist einführen
 
-1. In Discord eine Rolle ohne Serverrechte anlegen.
-2. Die Rolle allen geben, die weiterhin ein- und ausreisen dürfen.
-3. Ihre ID als `RPC_DISCORD_WHITELIST_ROLE` in `/etc/roleplaycity/discord.env` eintragen und das Gateway neu starten.
-4. Für die Vergabe im Spiel dem Lindenboten in Discord das Recht **Rollen verwalten** geben und seine Rolle über die Whitelist-Rolle ziehen.
-5. Den neuen [Lindenboten](../cmd/lindenbote/), seine [Dienstdatei](../deploy/systemd/roleplaycity-lindenbote.service) und den [Socket](../deploy/systemd/roleplaycity-roles.socket) [installieren](betrieb.md#installation-und-schlüssel). `lindenbote check-whitelist` prüft Rolle und Rechte, ohne etwas zu ändern.
+1. Dem Lindenboten in Discord das Recht **Rollen verwalten** geben.
+2. Den neuen [Lindenboten](../cmd/lindenbote/) [installieren](betrieb.md#installation-und-schlüssel) und einmal `lindenbote whitelist` mit seiner Dienstkonfiguration aufrufen. Der Befehl legt die Rolle **Whitelist** ohne Serverrechte an oder übernimmt sie, wenn es sie schon gibt. Mitglieder erhalten sie dadurch nicht.
+3. Die ausgegebene Zeile `RPC_DISCORD_WHITELIST_ROLE=…` in `/etc/roleplaycity/discord.env` eintragen und das Gateway neu starten.
+4. Die Rolle vor dem Update in Discord allen geben, die weiterhin ein- und ausreisen dürfen.
+5. Für die Vergabe im Spiel die [Dienstdatei](../deploy/systemd/roleplaycity-lindenbote.service) und den [Socket](../deploy/systemd/roleplaycity-roles.socket) installieren und den Boten neu starten. `lindenbote check-whitelist` prüft Rolle und Rechte, ohne etwas zu ändern. Die Rolle des Boten muss über der Whitelist-Rolle stehen.
 
-Ohne die Schritte 4 und 5 funktioniert die Whitelist weiterhin über Discord. Am Schalter erscheint dann eine Fehlermeldung.
+Ohne Schritt 5 funktioniert die Whitelist weiterhin über Discord. Am Schalter erscheint dann eine Fehlermeldung.
 
 Das Spiel nennt dem Gateway nur zwei verbundene Figuren. Das [Gateway](../internal/access/grant.go) prüft die Teamrolle direkt bei Discord und gibt die beiden Discord-IDs an den [Boten](../cmd/lindenbote/whitelist.go) weiter. Nur er kann Mitglieder ändern. Er vergibt ausschließlich die konfigurierte Rolle und lehnt sie ab, wenn sie mehr Serverrechte hat als `@everyone`.
 

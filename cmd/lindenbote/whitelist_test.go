@@ -89,6 +89,62 @@ func TestWhitelistAssignsOnlyTheConfiguredRole(t *testing.T) {
 	}
 }
 
+func TestWhitelistRoleIsCreatedOnce(t *testing.T) {
+	const guild, created = "12345678901234567", "12345678901234511"
+	s, err := d.New("Bot test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := bot{Session: s, guild: guild}
+	everyone := d.Role{ID: guild, Name: "@everyone", Permissions: 8 << 4}
+	roles, posts := []d.Role{everyone}, 0
+	s.Client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+		if !strings.HasSuffix(r.URL.Path, "/guilds/"+guild+"/roles") {
+			t.Fatalf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		var value any = roles
+		if r.Method == "POST" {
+			posts++
+			var sent map[string]any
+			if json.NewDecoder(r.Body).Decode(&sent) != nil || sent["name"] != "Whitelist" || sent["permissions"] != "0" {
+				t.Fatal("the new role must not carry any rights", sent)
+			}
+			role := d.Role{ID: created, Name: "Whitelist"}
+			roles, value = append(roles, role), role
+		}
+		data, _ := json.Marshal(value)
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(bytes.NewReader(data))}, nil
+	})
+	t.Setenv("RPC_DISCORD_WHITELIST_ROLE", "")
+	for range 2 {
+		if id, err := b.createWhitelist(); err != nil || id != created || posts != 1 {
+			t.Fatal(id, err, posts)
+		}
+	}
+	t.Setenv("RPC_DISCORD_WHITELIST_ROLE", created)
+	if id, err := b.createWhitelist(); err != nil || id != created {
+		t.Fatal(id, err)
+	}
+	t.Setenv("RPC_DISCORD_WHITELIST_ROLE", "12345678901234555")
+	if _, err := b.createWhitelist(); err == nil {
+		t.Fatal("a configured role was replaced")
+	}
+	t.Setenv("RPC_DISCORD_WHITELIST_ROLE", "")
+	for _, found := range [][]d.Role{
+		{everyone, {ID: created, Name: "Whitelist", Permissions: d.PermissionManageMessages}},
+		{everyone, {ID: created, Name: "Whitelist", Managed: true}},
+		{everyone, {ID: created, Name: "Whitelist"}, {ID: "12345678901234512", Name: "Whitelist"}},
+	} {
+		roles = found
+		if _, err := b.createWhitelist(); err == nil {
+			t.Fatal("adopted an unsafe or ambiguous role")
+		}
+	}
+	if posts != 1 {
+		t.Fatal("created a second role")
+	}
+}
+
 func TestWhitelistPipe(t *testing.T) {
 	const pair = "12345678901234522 12345678901234533"
 	for request, want := range map[string]string{

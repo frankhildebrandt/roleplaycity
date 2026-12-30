@@ -29,6 +29,11 @@ func (b *bot) whitelistRole(ctx context.Context) (*d.Role, []*d.Role, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	role, err := b.harmless(roles, id)
+	return role, roles, err
+}
+
+func (b *bot) harmless(roles []*d.Role, id string) (*d.Role, error) {
 	var role *d.Role
 	var common int64
 	for _, r := range roles {
@@ -40,9 +45,42 @@ func (b *bot) whitelistRole(ctx context.Context) (*d.Role, []*d.Role, error) {
 		}
 	}
 	if role == nil || role.Managed || role.Permissions&^common != 0 {
-		return nil, nil, errors.New("Whitelist-Rolle fehlt oder hat eigene Serverrechte")
+		return nil, errors.New("Whitelist-Rolle fehlt oder hat eigene Serverrechte")
 	}
-	return role, roles, nil
+	return role, nil
+}
+
+// Create the role once, without rights and without members. Later runs return the same role.
+// A configured role that no longer exists is an error, because a new one would withdraw every whitelist.
+func (b *bot) createWhitelist() (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	if os.Getenv("RPC_DISCORD_WHITELIST_ROLE") != "" {
+		role, _, err := b.whitelistRole(ctx)
+		if err != nil {
+			return "", err
+		}
+		return role.ID, nil
+	}
+	roles, err := b.GuildRoles(b.guild, d.WithContext(ctx))
+	if err != nil {
+		return "", err
+	}
+	id, err := roleID(roles, "Whitelist")
+	if err != nil {
+		return "", err
+	}
+	if id != "" {
+		_, err = b.harmless(roles, id)
+		return id, err
+	}
+	role, err := b.GuildRoleCreate(b.guild, &d.RoleParams{Name: "Whitelist", Permissions: new(int64(0)), Hoist: new(false), Mentionable: new(false)},
+		d.WithContext(ctx), d.WithRestRetries(0), d.WithAuditLogReason("Whitelist für den Flughafen eingerichtet"))
+	if err != nil {
+		return "", err
+	}
+	log.Println("Rolle erstellt", role.Name)
+	return role.ID, nil
 }
 
 // Check the deployment without changing any member.

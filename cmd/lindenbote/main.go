@@ -24,7 +24,7 @@ type bot struct {
 
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("Aufruf: lindenbote setup | support | feedback | posts | changelog | serve | check-pictures | check-whitelist")
+		log.Fatal("Aufruf: lindenbote setup | support | feedback | posts | changelog | serve | check-pictures | whitelist | check-whitelist")
 	}
 	if err := run(os.Args[1]); err != nil {
 		var api *d.RESTError
@@ -102,6 +102,13 @@ func run(action string) error {
 		return b.changelog(build)
 	case "check-pictures":
 		return b.checkPictures()
+	case "whitelist":
+		id, err := b.createWhitelist()
+		if err != nil {
+			return err
+		}
+		fmt.Println("RPC_DISCORD_WHITELIST_ROLE=" + id)
+		return nil
 	case "check-whitelist":
 		return b.checkWhitelist()
 	case "serve":
