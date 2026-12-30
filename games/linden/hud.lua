@@ -114,6 +114,7 @@ function Hud:present(view, time)
     if self.preview then return self.preview:draw() end
     if self.counter then return self.counter:draw() end
     self:sync(view)
+    require("games.linden.klint.airport.marks").draw(view)
     if self.device then return display(self, view, time) end
     local admin = view.inbox and view.inbox.admin
     if admin and view.packages and view.packages.labor then

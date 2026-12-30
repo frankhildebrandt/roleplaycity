@@ -55,8 +55,9 @@ function Save.encode(player)
     if not economy or not Ink.valid(ink) then return end
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
-    local cleared = player.created and player.cleared and 1 or 0
-    local header = ("linden7 %d %s %s %d %d"):format(cleared, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
+    -- Mode 1 was the former counter stamp. Only a confirmed Discord role is stored now.
+    local whitelist = player.created and player.whitelisted and 2 or 0
+    local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
     if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
@@ -77,7 +78,7 @@ end
 
 -- Split off the finished pieces and hand over the rest in the layout of version 6.
 local function split(data)
-    local head, closet = data:match("^linden7 ([01] [^\n]+\n[^\n]+\n[^\n]+\n[^\n]+\n)(.*)$")
+    local head, closet = data:match("^linden7 ([012] [^\n]+\n[^\n]+\n[^\n]+\n[^\n]+\n)(.*)$")
     if not head then return data:match("^linden[1-6] ") and upgrade(data) end
     return "linden6 " .. head, Closet.decode(closet) or false
 end
@@ -92,8 +93,8 @@ function Save.restore(world, player, players, data, radius)
     end
     local record, closet = split(data)
     if not record or closet == false then return false end
-    local cleared = record:match("^linden6 ([01]) ") == "1"
-    record = record:gsub("^linden6 [01] ", "linden5 ", 1)
+    local mode6 = record:match("^linden6 ([012]) ")
+    record = record:gsub("^linden6 [012] ", "linden5 ", 1)
     local economy
     if record:sub(1, 8) == "linden5 " then
         local code, tattoos, rest = record:match("^linden5 (%S+) (%S+) (.+)$")
@@ -122,14 +123,14 @@ function Save.restore(world, player, players, data, radius)
     local age, name = registration:match("^(%d+) (.+)$")
     age = tonumber(age)
     if registration ~= "-" and not Registration.valid(name, age) then return false end
-    if cleared and registration == "-" then return false end
+    if (mode6 == "1" or mode6 == "2") and registration == "-" then return false end
     if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
     player.state.legPose = pose
     player.closet, player.created, player.resetUsed = closet or Closet.from(look), registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
-    player.cleared = cleared or nil
+    player.whitelisted = mode6 == "2" or nil
     player.economy = economy or Economy.new()
     if player.economy.rest > 0 then player.state.ragdoll = true end
     if restored.duty and world.roster then

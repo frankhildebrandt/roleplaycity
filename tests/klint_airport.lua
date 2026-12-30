@@ -57,7 +57,7 @@ local function door(x,z,dx,dz)
     move(sim,p,x+dx,z+dz)
     local d = assert(sim.world:nearDoor(p,Game.reach))
     assert(d.teamOnly and not d.automatic and d.x == x and d.z == z)
-    for _,role in ipairs({"leadership","support","admin","moderation","development","unknown"}) do
+    for _,role in ipairs({"leadership","support","admin","moderation","development","whitelist","unknown"}) do
         p.teamRoles = {[role]=true}
         assert(not Permissions.allows(p,"airportDoors"))
         assert(not Game.action(sim.world,p,sim.players,"use") and not sim.world.open[d.id])
@@ -110,13 +110,14 @@ sim:leave(p.id)
 sim = Simulation.new(Game,store)
 p = assert(sim:join(1,"Replacement"))
 assert(p.x == 0 and p.z == 6 and p.created)
-p.resetGranted,p.teamRoles,p.cleared = true,{team=true},true
+p.resetGranted,p.teamRoles,p.whitelisted = true,{team=true},true
 local action = "reset 32 "..Holdings.basic(p.state.look).." Ava Reed"
 assert(Game.characters.request(sim,p,action) == "reset")
 p = sim.players[1]
-assert(p.x == 79.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team and not p.cleared)
+assert(p.x == 79.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team and not p.whitelisted)
 sim:leave(1)
 p = assert(sim:join(3,"Replacement"))
 assert(p.x == 79.25 and p.z == 13086 and p.resetUsed)
 require("tests.klint_clearance")
+require("tests.klint_whitelist")
 require("tests.klint_terminal")

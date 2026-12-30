@@ -1,3 +1,4 @@
+if arg[2] == "clipping" then return require("tests.clipping_graphics") end
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "underboob" then return require("tests.underboob_graphics") end
@@ -174,6 +175,7 @@ local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "photos" then return require("tests.photo_graphics")(client, Game) end
 if arg[2] == "packages" then return require("tests.packages.graphics")(client, Game) end
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
+if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end

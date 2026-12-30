@@ -5,6 +5,7 @@ import (
 	"slices"
 )
 
+// The whitelist belongs to a player rather than the team. It travels in the same verified record.
 type teamRole struct{ name, id string }
 
 // Keep the admission order stable even if Discord reorders the member's roles.
@@ -17,6 +18,7 @@ func (c Config) teamRoles() ([]teamRole, error) {
 		{"moderation", c.ModerationRoleID},
 		{"development", c.DevelopmentRoleID},
 		{"leadership", c.LeadershipRoleID},
+		{"whitelist", c.WhitelistRoleID},
 	} {
 		if role.id == "" {
 			continue

@@ -3,6 +3,7 @@ local Text = require("games.linden.social.text")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
+local Whitelist = require("games.linden.klint.airport.whitelist")
 local Combat = require("games.linden.combat")
 local Exchange = {}
 Exchange.__index = Exchange
@@ -148,6 +149,7 @@ function Exchange:line(player)
 end
 
 function Exchange:update()
+    if self.sim.game.id == "linden" then Whitelist.update(self) end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
