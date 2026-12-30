@@ -52,6 +52,7 @@ Options.pages = {
         {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen. Braucht HDR."},
         {"grime", "Nasse und schmutzige Autos", switch, 2, "Regen läuft über Lack und Blech, Straßen hinterlassen Staub und Spritzer"},
         {"raindrops", "Regen auf Scheiben", switch, 2, "Tropfen laufen über Autofenster, Schaufenster und Türen"},
+        {"drift", "Laub und Pollen", switch, 2, "Fallende Blätter, loses Papier und Staub im Gegenlicht"},
         {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
@@ -85,7 +86,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops",
+    "grime", "rainbow", "milkyway", "raindrops", "drift",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -167,7 +168,7 @@ function Options.graphics(values)
         rays = values.rays - 1, antialias = values.antialias - 1,
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
         fronts = values.fronts == 2, moods = values.moods == 2, rainbow = values.rainbow == 2,
-        grime = values.grime == 2, milkyway = values.milkyway == 2,
+        grime = values.grime == 2, milkyway = values.milkyway == 2, drift = values.drift == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

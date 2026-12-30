@@ -142,6 +142,7 @@ vec3 roomLight() {
 #endif
 #include "immersion.glsl"
 #include "fountain.glsl"
+#include "flakes.glsl"
 
 void main() {
 #if defined(RPC_FADE) || !defined(RPC_GPU)
@@ -165,7 +166,8 @@ void main() {
         return;
     }
     if (surface == 13) {
-        finalColor = secondary.y < 0.0 ? fountainColor() : secondary.y < 2.0 ? rainColor() : sprayColor();
+        finalColor = secondary.y <= -100.0 ? flakeColor() : secondary.y < 0.0 ? fountainColor()
+                   : secondary.y < 2.0 ? rainColor() : sprayColor();
         return;
     }
     float dist = length(offset);

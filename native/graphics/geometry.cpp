@@ -396,6 +396,12 @@ void bindGeometry(sol::state& lua) {
                                   float life, float width, float spread, float cover) {
         g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, 0, cover));
     });
+    // Something light that sinks onto this place and slides on over ground that rises with the way. Kind and phase go
+    // with it, see shaders/drift.glsl.
+    shape.set_function("drift", [](Geometry& g, float x, float y, float z, float fall, float run, float rise,
+                                   float phase, int kind, uint32_t paint) {
+        g.drop({x, y, z}, {fall, run, rise}, phase, 100.0f * static_cast<float>(kind), color(0xff000000 | paint));
+    });
     // A wave on level water that grows to this radius within its life.
     shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
                                     float cover) {

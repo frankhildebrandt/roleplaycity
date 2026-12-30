@@ -65,6 +65,7 @@ vec4 spray() {
 }
 
 #include "drops.glsl"
+#include "drift.glsl"
 
 // Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space, so the former
 // place of a plant differs from it only by what the wind changed.
@@ -105,13 +106,14 @@ void main() {
     }
     tint = vertexColor;
     uv = corner;
-    if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
+    secondary = vertexTexCoord2;
+    if (surface == 13 && vertexTexCoord2.y <= -100.0) {
+        point = drift(vertexTexCoord, normal, secondary.x);
+    } else if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
         vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
         point = moved.xyz;
         tint.a = moved.w;
-    }
-    secondary = vertexTexCoord2;
-    if (pass == 0 && isCloth(vertexTexCoord2)) {
+    } else if (surface != 13 && pass == 0 && isCloth(vertexTexCoord2)) {
         Sway sway = placedSway(point, time);
         former += (tracking > 0.0 ? placedSway(point, previousTime).shift : sway.shift);
         point += sway.shift;

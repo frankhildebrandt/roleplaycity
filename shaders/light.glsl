@@ -1,5 +1,5 @@
 #include "tone.glsl"
-#include "flakes.glsl"
+#include "frost.glsl"
 
 // A pass either collects light for the film or writes display values right away.
 vec3 exposed(vec3 light) {
