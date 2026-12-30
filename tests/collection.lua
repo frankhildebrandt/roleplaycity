@@ -176,4 +176,5 @@ assert(nextPlayer.ink == p.ink and nextPlayer.characterName == name and nextPlay
 local legacy = Holdings.initial(Look.encode(Look.neutral()))
 assert(Holdings.has(legacy, "bra", 17) and not Holdings.has(legacy, "bra", 16))
 print(("%d later features, %d-byte profile, %d-byte owner record"):format(#details, #record, #packet))
+require("tests.outfit_codes")
 require("tests.quarter_wardrobe")(sim.world)

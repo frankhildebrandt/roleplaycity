@@ -19,7 +19,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 235 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 236 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -65,6 +65,8 @@ end
 local finishes = {
     [116] = Fabrics.finish.satin, [125] = Fabrics.finish.velvet, [131] = Fabrics.finish.satin,
     [138] = Fabrics.finish.satin, [140] = Fabrics.finish.velvet,
+    [24] = Fabrics.finish.leather, [52] = Fabrics.finish.ribbedLeather, [126] = Fabrics.finish.leather,
+    [127] = Fabrics.finish.leather, [129] = Fabrics.finish.leather,
 }
 for cut, row in pairs(Corvane.cuts.coat) do finishes[cut] = row.finish and Fabrics.finish[row.finish] end
 
@@ -92,7 +94,7 @@ local function fit(look)
                        cut <= 66 and "coats-atelier-" or cut <= 78 and "coats-rider-" or
                        cut <= 91 and "coats-metro-" or cut <= 103 and "coats-baltic-" or
                        cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or
-                       cut <= 119 and "coats-revier-" or cut <= 145 and "coats-nordsteg-" or
+                       cut == 236 and "coats-contrast-" or cut <= 119 and "coats-revier-" or cut <= 145 and "coats-nordsteg-" or
                        ("coats-klint-%d-"):format(146 + 8 * math.floor((cut - 146) / 8))
         local row = Corvane.cuts.coat[cut]
         if row then family = row.pack .. "-" end

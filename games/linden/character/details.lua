@@ -5,15 +5,17 @@ local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local trims, alterations, layers = Collection.trims, Collection.alterations, Collection.layers
 local fits, extraTorso = Collection.fits, Torso.spacious
+-- Colours of the salon with their widths. Each dye has room for 255 shades.
+local salon = {{"hairDye", 8}, {"tipDye", 8}, {"beardDye", 8}, {"browDye", 8}, {"eyeStyle", 3}}
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
-Details.longest = 200
+Details.longest = 208
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
@@ -57,7 +59,7 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #extraTorso
+    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #extraTorso - #salon
     for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
@@ -120,6 +122,11 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
             default = (defaults[key] - 1) * scale, limit = limit, spacious = true,
         }
         bits = bits + count
+    end
+    for _, field in ipairs(salon) do extend(unpack(field)) end
+    for _, key in ipairs({"lipstick", "eyeshadow"}) do
+        assert(limits[key] == 2 * Details.base[key])
+        append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
     end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")

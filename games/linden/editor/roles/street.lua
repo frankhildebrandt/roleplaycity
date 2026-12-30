@@ -63,4 +63,10 @@ return {
         top = 227, topColor = 17, bottom = 177, bottomColor = 19, eyewear = 2, frameColor = 18, neck = 18,
         shoeCut = 6, shoeColor = 17, shoeAccent = 19,
     }, {body = 2, hair = 69, color = 2, skin = 3}},
+    {"Samtpfote", {
+        coat = 236, coatColor = 118, top = 225, topColor = 17, bottom = 2, bottomColor = 82,
+        eyewear = 72, frameColor = 23, shoeCut = 258, shoeColor = 5, shoeAccent = 7,
+    }, {body = 2, hair = 30, color = 7, beardCut = 6, beardColor = 9, lipstick = 4, age = 3, skin = 4,
+        shape = 7, jaw = 6, cheeks = 4, nose = 6, lips = 6, height = 6, build = 4, fitness = 7,
+        bust = 3, hipWidth = 4, thighSize = 4, glutes = 4}},
 }

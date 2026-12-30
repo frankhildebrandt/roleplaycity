@@ -17,7 +17,7 @@ local function fitting(body)
     assert(not editor.role and Look.encode(editor.draft) == original)
     editor.mode = "tailor"
     editor:select(5)
-    assert(#Roles == 58 and #Roles.groups == 5)
+    assert(#Roles == 59 and #Roles.groups == 5)
     local owned = Holdings.initial(original)
     local seen = {}
     for i, role in ipairs(Roles) do
