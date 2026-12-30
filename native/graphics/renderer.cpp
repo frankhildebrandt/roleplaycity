@@ -130,6 +130,7 @@ class Renderer {
     void mark(const rpc::Mark&) {}
     void puff(const rpc::Puff&) {}
     void tread(const rpc::Tread&) {}
+    void ripple(const rpc::Ripple&) {}
     void portraits(const std::vector<const rpc::Geometry*>&) {}
     void showLawn(bool) {}
     void lawn(float, float, std::span<const Vector4>) {}

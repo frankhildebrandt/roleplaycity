@@ -89,7 +89,8 @@ bool StampPass::draw(SDL_GPUTexture* maps, Uint32 layer, Vector4 place, float ti
 }
 
 StampMaps::StampMaps()
-    : maps(createMaps(side, count)), trample("trodden.vs", "trodden.fs", Uint32(Stamps<Tread>::limit * sizeof(Tread))) {}
+    : maps(createMaps(side, count)), trample("trodden.vs", "trodden.fs", Uint32(Stamps<Tread>::limit * sizeof(Tread))),
+      ruffle("ripples.vs", "ripples.fs", Uint32(Stamps<Ripple>::limit * sizeof(Ripple))) {}
 
 // Return where the layer lies, see Frame::trodden.
 template <class Stamp>
@@ -105,5 +106,6 @@ void StampMaps::draw(Frame& frame, bool grass) {
     latest = latest == trodden ? troddenBefore : trodden;
     frame.trodden[1] = frame.trodden[0];
     frame.trodden[0] = grass ? paint(trample, latest, treads, frame) : Vector4{};
+    frame.wakes = paint(ruffle, water, ripples, frame);
 }
 } // namespace rpc::gpu

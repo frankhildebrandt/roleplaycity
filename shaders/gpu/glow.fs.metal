@@ -56,6 +56,8 @@ struct Frame
     float windowDay;
     float2 heat;
     float clothFolds;
+    float4 trodden[2];
+    float4 wakes;
 };
 
 struct rpc_main_out
@@ -95,18 +97,18 @@ float3 undisplay(thread const float3& color)
     return fast::max(x, float3(0.0)) / float3(1.08000004291534423828125);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _35 [[buffer(0)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _36 [[buffer(0)]])
 {
     rpc_main_out out = {};
-    float4 weather = _35.weatherHere;
-    float thunder = _35.storm.w;
+    float4 weather = _36.weatherHere;
+    float thunder = _36.storm.w;
     float r = dot(in.corner, in.corner);
     float ring = fast::max(0.0, 1.0 - r);
     float centre = (0.89999997615814208984375 * in.remote) * exp((-mix(70.0, 320.0, in.spread)) * r);
     float light = centre + (((mix(0.026000000536441802978515625, 0.02199999988079071044921875, in.spread) * ring) * ring) / (mix(0.60000002384185791015625, 0.0500000007450580596923828125, in.remote) + (2.0 * r)));
-    float3 param = (in.glow * light) * (1.0 - _35.haloFade);
+    float3 param = (in.glow * light) * (1.0 - _36.haloFade);
     float3 shown = display(param);
-    if (_35.linearTarget > 0.0)
+    if (_36.linearTarget > 0.0)
     {
         float3 param_1 = shown + ((float3(1.0) - shown) * 0.119999997317790985107421875);
         float3 param_2 = float3(0.119999997317790985107421875);

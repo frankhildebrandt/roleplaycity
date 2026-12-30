@@ -31,19 +31,21 @@ class StampMaps {
     StampMaps();
     // Without a life the stamp lasts for the next frame only.
     void add(const Tread& tread) { treads.add(tread); }
+    void add(const Ripple& ripple) { ripples.add(ripple); }
     // Paint the layers for this frame and tell it where they lie. Without grass nothing can be trodden down.
     void draw(Frame& frame, bool grass);
     SDL_GPUTexture* texture() const { return maps.get(); }
 
   private:
     // Plants also need the map of the last frame to know how far they moved.
-    enum Layer : Uint32 { trodden, troddenBefore, count };
+    enum Layer : Uint32 { trodden, troddenBefore, water, count };
 
     template <class Stamp> Vector4 paint(const StampPass& pass, Uint32 layer, Stamps<Stamp>& stamps, const Frame& frame);
 
     TextureHandle maps;
     Stamps<Tread> treads;
-    StampPass trample;
+    Stamps<Ripple> ripples;
+    StampPass trample, ruffle;
     Uint32 latest = troddenBefore;
 };
 } // namespace rpc::gpu

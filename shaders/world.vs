@@ -24,6 +24,7 @@ out vec3 rest;          // in the frame of the mesh
 flat out vec3 weathered; // how wet and dirty a vehicle is and how fast it moves
 #ifdef RPC_GPU
 out vec3 former;
+#include "stamp_map.glsl"
 #include "trodden.glsl"
 #else
 vec3 former;

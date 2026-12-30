@@ -72,14 +72,18 @@ inline Cloth readCloth(const sol::table& values) {
     return cloth;
 }
 
-// Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
-template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
+// Visit the rows of a flat list. The callback gets a function that reads one number of its row.
+template <std::size_t stride, class Visit> void eachRow(const sol::table& values, Visit visit) {
     const auto count = values.size();
     if (count % stride) throw std::invalid_argument("Incomplete list for the renderer");
+    for (std::size_t i = 1; i <= count; i += stride) visit([&](std::size_t k) { return values.raw_get<float>(i + k); }, i);
+}
+
+// Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
+template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
     std::vector<Row> rows;
-    rows.reserve(count / stride);
-    for (std::size_t i = 1; i <= count; i += stride)
-        rows.push_back(make([&](std::size_t k) { return values.raw_get<float>(i + k); }, values.raw_get<uint32_t>(i + 3)));
+    rows.reserve(values.size() / stride);
+    eachRow<stride>(values, [&](const auto& at, std::size_t i) { rows.push_back(make(at, values.raw_get<uint32_t>(i + 3))); });
     return rows;
 }
 
@@ -189,12 +193,11 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     });
     // Seven numbers per stamp on the plants: both ends of its way, radius, strength and life, see stamps.hpp.
     renderer.set_function("tread", [](Renderer& renderer, const sol::table& numbers) {
-        const auto count = numbers.size();
-        if (count % 7) throw std::invalid_argument("Incomplete list of stamps");
-        for (std::size_t i = 1; i <= count; i += 7) {
-            const auto at = [&](std::size_t k) { return numbers.raw_get<float>(i + k); };
-            renderer.tread({{at(0), at(1)}, {at(2), at(3)}, at(4), at(5), at(6), 0});
-        }
+        eachRow<7>(numbers, [&](const auto& at, std::size_t) { renderer.tread({{at(0), at(1)}, {at(2), at(3)}, at(4), at(5), at(6), 0}); });
+    });
+    // And per ring on the water: place, first radius, slope, length of the wave, foam and life.
+    renderer.set_function("ripple", [](Renderer& renderer, const sol::table& numbers) {
+        eachRow<7>(numbers, [&](const auto& at, std::size_t) { renderer.ripple({{at(0), at(1)}, at(2), at(3), at(4), at(5), at(6), 0}); });
     });
     renderer.set_function("showLawn", &Renderer::showLawn);
     // Four numbers per vertex of the tile: height, cover, colour and length of the blades.

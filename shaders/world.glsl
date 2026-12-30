@@ -53,8 +53,10 @@ vec3 position;
 #include "objects.glsl"
 #include "window_light.glsl"
 #if defined(RPC_GPU) && !defined(RPC_CARD)
+#include "stamp_map.glsl"
 #include "trodden.glsl"
 #endif
+#include "ripples.glsl"
 #include "cards.glsl"
 #include "portrait.glsl"
 

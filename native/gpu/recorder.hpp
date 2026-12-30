@@ -49,7 +49,7 @@ class Recorder {
     float soak{};
     bool cameraOwner{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2192);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2208);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

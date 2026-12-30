@@ -55,6 +55,7 @@ struct Frame {
     alignas(sizeof(Vector2)) Vector2 heat{};
     alignas(sizeof(Vector4)) float folds{};
     alignas(sizeof(Vector4)) std::array<Vector4, 2> trodden{};
+    Vector4 wakes{};
 
     // Unless somebody places the moon, it is full and stands opposite the sun.
     void setSun(Vector4 toSun) {

@@ -24,6 +24,23 @@ struct Tread {
 };
 static_assert(sizeof(Tread) == 32);
 
+// A ring that opens on the water, with the foam in its middle. Mirrors two vectors in shaders/ripples.vs.
+struct Ripple {
+    static constexpr float speed = 0.7f; // metres per second
+
+    Vector2 place;      // x and z
+    float radius;       // at the start
+    float slope;
+    float length;       // of the wave
+    float foam;
+    float life;
+    float born;
+
+    Vector2 middle() const { return place; }
+    float reach() const { return radius + speed * life + 1.6f * length; }
+};
+static_assert(sizeof(Ripple) == 32);
+
 // What a map around the camera shows. Stamps with a life stay until it is over, and the oldest make room when there are
 // too many. The others last for a single frame.
 template <class Stamp> class Stamps {

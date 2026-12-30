@@ -37,16 +37,17 @@ local variants = {
     {"hdr+fokus", "hdr", focus = 1},
     {"hdr+hitze", "hdr", heat = true},
     {"hdr+falten", "hdr", "folds"},
+    {"hdr+wasser", "hdr", wakes = true},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
      "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", "tracks", "chipped",
-     "penumbra", "windows", "daylight", "raindrops", "folds", grass = true, grime = true, rainbow = true, milkyway = true, drift = true, heat = true},
+     "penumbra", "windows", "daylight", "raindrops", "folds", grass = true, grime = true, rainbow = true, milkyway = true, drift = true, heat = true, wakes = true},
 }
 local complete = variants[#variants]
 -- The edge filters and resolutions are measured with every effect, as they are played.
 for _, step in ipairs({{"aus", 0, 1}, {"smaa", 2, 1}, {"taa", 3, 1}, {"taa 77 %", 3, 0.77}, {"taa 67 %", 3, 0.67},
                        {"fxaa 150 %", 1, 1.5}}) do
-    local variant = {grass = true, grime = true, rainbow = true, milkyway = true, drift = true, heat = true, unpack(complete)}
+    local variant = {grass = true, grime = true, rainbow = true, milkyway = true, drift = true, heat = true, wakes = true, unpack(complete)}
     variant[1], variant.edges, variant.scale = "alles " .. step[1], step[2], step[3]
     table.insert(variants, variant)
 end
@@ -66,7 +67,7 @@ local function configure(client, values, variant)
     local graphics = Options.graphics(values)
     for name in pairs(graphics.film) do graphics.film[name] = false end
     for i = 2, #variant do graphics.film[variant[i]] = true end
-    for _, name in ipairs({"grass", "grime", "rainbow", "milkyway", "drift", "heat"}) do graphics[name] = variant[name] or false end
+    for _, name in ipairs({"grass", "grime", "rainbow", "milkyway", "drift", "heat", "wakes"}) do graphics[name] = variant[name] or false end
     graphics.focus = variant.focus or 0
     graphics.antialias, graphics.scale = variant.edges or 1, variant.scale or 1
     client.scene:configure(graphics)

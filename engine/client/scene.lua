@@ -22,6 +22,7 @@ function Scene.new(world, style, fonts, loading)
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         trodden = style.scenery.trodden and style.scenery.trodden.new(),
+        wakes = style.scenery.wakes and style.scenery.wakes.new(),
         heat = style.scenery.heat and style.scenery.heat.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
@@ -224,7 +225,7 @@ end
 function Scene:contents(player, actors, camera, time, climate)
     local renderer = self.renderer
     self:draw(player, actors, camera, time, false)
-    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars) end
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics) end
     renderer:halos()
 end
 
@@ -308,6 +309,9 @@ function Scene:render(player, actors, camera, time, guides)
         self.lawns:update(renderer, self.world.grid, camera.eye)
         if self.trodden then self.trodden:update(renderer, self.world, actors, self.avatars, camera.eye) end
     end
+    if self.wakes and self.graphics and self.graphics.wakes then
+        self.wakes:update(renderer, self.world, actors, self.avatars, camera.eye, climate and climate.seconds or time)
+    end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)
@@ -327,6 +331,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.lens:begin(self, camera, player.id, time)
     end
     self:colorPass(player, actors, camera, time, climate)
+    if self.wakes and not camera.submerged then self.wakes:draw(renderer, climate and climate.seconds or time) end
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate, camera, self.graphics) end
     if style.scenery.labels then
         overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z, climate and climate.lamps)

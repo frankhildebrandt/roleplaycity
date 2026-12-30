@@ -404,6 +404,22 @@ end}}
 
 `jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Auf dem Alten Markt speisen vier Strahlen das Becken unter dem [Bronzeschiff](../games/linden/scenery/city/fountain.lua). Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Dessen Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
 
+### Ringe und Gischt im Wasser
+
+Mit **O → Effekte → Ringe und Gischt im Wasser** schlägt Wellen, wer im Meer oder im See unterwegs ist. Beim Waten laufen Ringe von den Beinen weg, beim Rennen und nach einem Sprung kommen Schaum und Tropfen dazu. Schwimmer ziehen einen flachen Keil hinter sich her. Er entsteht von selbst, weil jeder Zug einen eigenen Ring aussendet. Wer tiefer als einen halben Meter taucht, stört die Oberfläche nicht. Die Ringe verbiegen Spiegelbild und Glanz wie im Brunnen und bündeln das Sonnenlicht am Grund. Im Sturm gehen sie in den Wellen unter.
+
+[wakes](../games/linden/scenery/wakes/init.lua) liest die Füße aus der Haltung der Figur. Ein Fuß spritzt so stark, wie er auf das Wasser fällt. Wer auf einem Steg steht, berührt es nicht. Jeder Client rechnet das im Umkreis von 32 m selbst, über das Netz geht nichts.
+
+```lua
+renderer:ripple({x, z, radius, slope, length, foam, life}) -- sieben Zahlen je Ring, beliebig viele hintereinander
+```
+
+Die Ringe liegen in derselben Karte wie die Druckstellen im [Gras](#gras), nur in einer eigenen Schicht ([ripples.fs](../shaders/ripples.fs)). Schaum erscheint deshalb nur dort, wo auch Wasser ist. Die Tropfen sind dieselben wie am Brunnen und fliegen ihre Bahn nur einmal. In der OpenGL-Referenz fehlen die Ringe. Ohne den Schalter bleibt Schwimmern die frühere, einfache Spur.
+
+Bugwelle und Kielwasser für Schiffe gibt es noch nicht. Die Fähren liegen fest, eine Überfahrt versetzt die Reisenden direkt, und vertäute Boote schaukeln nur.
+
+Mit 20 Personen im Wasser dauerte ein Bild bei 2.560 × 1.600 Pixeln abwechselnd gemessen 160,7 ms mit und 158,8 ms ohne Ringe, in einem zweiten Lauf 202,4 zu 197,2 ms. Die GPU war durch andere Programme völlig ausgelastet, deshalb zählt nur der Abstand, und auch der liegt in der Streuung. Lua brauchte 0,16 ms je Bild. Der Test [`ripples`](../tests/ripples.lua) prüft das Bild, `test wading` Orte und Stärke.
+
 ### Nasse und schmutzige Fahrzeuge
 
 Mit **O → Welt → Nasse und schmutzige Autos** liegen Regen und Schmutz auf Karosserien und Rädern. Woher die Werte kommen, steht unter [Schmutz und Nässe](unfallschaeden.md#schmutz-und-nässe). Der Client gibt sie mit `renderer:weathered(nässe, schmutz, tempo)` vor dem Zeichnen mit. Sie reisen in der freien vierten Zeile der Modellmatrix, kein Mesh entsteht neu.
@@ -598,7 +614,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/confusion.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung sowie Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser sowie Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -664,6 +680,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
+- `ripples` prüft, dass ein Ring mit der Zeit wächst und vergeht, der Sturm ihn verschluckt, Schaum nur auf dem Wasser liegt, Tropfen einmal fliegen und mit TAA nichts zurückbleibt.
 - `trodden` prüft, dass kein Halm einen Schuh verdeckt, dass sich das Gras in seiner Zeit aufrichtet, ein Busch ausweicht und ein Baum nicht, dass am Rand der Karte nichts springt, der Schalter alles entfernt und mit TAA nichts zurückbleibt. `test trample` prüft Füße, Reifen, Straßen und wer keine Pflanzen berührt.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.

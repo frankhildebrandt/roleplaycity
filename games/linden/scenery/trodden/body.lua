@@ -1,17 +1,10 @@
-local cos, sin, max, min = math.cos, math.sin, math.max, math.min
+local placed = require("games.linden.character.placed")
+local max, min = math.max, math.min
 local seconds = {foot = 16, body = 30}
 
 -- One on the ground, zero from this height on.
 local function weight(height, top)
     return max(0, min(1, 1.3 * (1 - height / top)))
-end
-
--- Return a function that takes points of the pose to the world, with their height above the ground.
-local function placed(motion, lift)
-    local c, s, scale = cos(motion.yaw) * motion.scale, sin(motion.yaw) * motion.scale, motion.scale
-    return function(x, y, z)
-        return motion.x + x*c + z*s, lift + motion.offset + y*scale, motion.z + z*c - x*s
-    end
 end
 
 -- Somebody who lies or crouches presses the whole length of the back down.

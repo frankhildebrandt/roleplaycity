@@ -8,6 +8,7 @@
 uniform sampler2D lawnMap;  // height and cover of the ground, packed colour, length of the blades. The cover is negative
                             // where houses, roads or gardens may stand
 uniform sampler2D coverMap; // what lies on top, seen from above
+#include "stamp_map.glsl"
 #include "trodden.glsl"
 uniform vec4 block;         // corner of that map
 uniform vec4 tiles[9];      // middle of the tile in each part of the map, one when it is filled

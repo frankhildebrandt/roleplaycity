@@ -40,6 +40,7 @@ local Scenery = {
     marks = require("games.linden.scenery.marks"),
     wake = require("games.linden.scenery.wake"),
     trodden = require("games.linden.scenery.trodden"),
+    wakes = require("games.linden.scenery.wakes"),
     heat = require("games.linden.scenery.heat"),
     moorings = require("games.linden.scenery.coast.moorings"),
     precipitation = require("games.linden.scenery.particles"),

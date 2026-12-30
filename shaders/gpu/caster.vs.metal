@@ -86,6 +86,8 @@ struct Frame
     float windowDay;
     float2 heat;
     float clothFolds;
+    float4 trodden[2];
+    float4 wakes;
 };
 
 struct Draw
@@ -116,9 +118,9 @@ struct rpc_main_in
 };
 
 static inline __attribute__((always_inline))
-float4 placedRotation(constant Draw& _165, thread uint& gl_InstanceIndex)
+float4 placedRotation(constant Draw& _166, thread uint& gl_InstanceIndex)
 {
-    float4 q = _165.placement[(2 * int(gl_InstanceIndex)) + 1];
+    float4 q = _166.placement[(2 * int(gl_InstanceIndex)) + 1];
     if (abs(q.x) >= 2.0)
     {
         q.x = 0.0;
@@ -133,17 +135,17 @@ float3 turn(thread const float3& point, thread const float4& q)
 }
 
 static inline __attribute__((always_inline))
-float3 placedPosition(constant Frame& _112, constant Draw& _165, thread uint& gl_InstanceIndex, thread float3& vertexPosition)
+float3 placedPosition(constant Frame& _113, constant Draw& _166, thread uint& gl_InstanceIndex, thread float3& vertexPosition)
 {
-    if (_165.surface != 12)
+    if (_166.surface != 12)
     {
-        return float3((_165.model * float4(vertexPosition, 1.0)).xyz);
+        return float3((_166.model * float4(vertexPosition, 1.0)).xyz);
     }
-    float4 place = _165.placement[2 * int(gl_InstanceIndex)];
-    float4 rotation = placedRotation(_165, gl_InstanceIndex);
+    float4 place = _166.placement[2 * int(gl_InstanceIndex)];
+    float4 rotation = placedRotation(_166, gl_InstanceIndex);
     float3 param = vertexPosition;
     float4 param_1 = rotation;
-    return (place.xyz - float3(_112.origin)) + (turn(param, param_1) * place.w);
+    return (place.xyz - float3(_113.origin)) + (turn(param, param_1) * place.w);
 }
 
 static inline __attribute__((always_inline))
@@ -153,26 +155,26 @@ bool isCloth(thread const float2& held)
 }
 
 static inline __attribute__((always_inline))
-float3 placedDirection(thread const float3& v, constant Draw& _165, thread uint& gl_InstanceIndex)
+float3 placedDirection(thread const float3& v, constant Draw& _166, thread uint& gl_InstanceIndex)
 {
-    float3 _531;
-    if (_165.surface == 12)
+    float3 _532;
+    if (_166.surface == 12)
     {
         float3 param = v;
-        float4 param_1 = placedRotation(_165, gl_InstanceIndex);
-        _531 = turn(param, param_1);
+        float4 param_1 = placedRotation(_166, gl_InstanceIndex);
+        _532 = turn(param, param_1);
     }
     else
     {
-        _531 = fast::normalize(float3x3(_165.model[0].xyz, _165.model[1].xyz, _165.model[2].xyz) * v);
+        _532 = fast::normalize(float3x3(_166.model[0].xyz, _166.model[1].xyz, _166.model[2].xyz) * v);
     }
-    return _531;
+    return _532;
 }
 
 static inline __attribute__((always_inline))
-float breeze(constant Frame& _112)
+float breeze(constant Frame& _113)
 {
-    return ((0.319999992847442626953125 + (0.25 * _112.weatherHere.x)) + (0.430000007152557373046875 * _112.weatherHere.y)) + (0.550000011920928955078125 * _112.storm.w);
+    return ((0.319999992847442626953125 + (0.25 * _113.weatherHere.x)) + (0.430000007152557373046875 * _113.weatherHere.y)) + (0.550000011920928955078125 * _113.storm.w);
 }
 
 static inline __attribute__((always_inline))
@@ -188,14 +190,14 @@ float gust(thread const float& phase, thread const float& seconds)
 }
 
 static inline __attribute__((always_inline))
-Sway flagSway(thread const float& loose, thread const float3& along, thread const float3& across, thread const float2& place, thread const float& seconds, constant Frame& _112)
+Sway flagSway(thread const float& loose, thread const float3& along, thread const float3& across, thread const float2& place, thread const float& seconds, constant Frame& _113)
 {
     float2 pole = place - (along.xz * loose);
     float2 param = pole;
     float param_1 = seconds;
     float param_2 = gustPhase(param, param_1);
     float param_3 = seconds;
-    float speed = breeze(_112) * gust(param_2, param_3);
+    float speed = breeze(_113) * gust(param_2, param_3);
     float full = fast::min(speed, 1.0);
     float sag = 1.25 * exp((-3.599999904632568359375) * speed);
     float start = dot(pole, float2(1.7000000476837158203125, 2.2999999523162841796875));
@@ -211,13 +213,13 @@ Sway flagSway(thread const float& loose, thread const float3& along, thread cons
 }
 
 static inline __attribute__((always_inline))
-Sway hemSway(thread const float& loose, thread const bool& sheet, thread const float3& along, thread const float3& across, thread const float2& place, thread const float& seconds, constant Frame& _112)
+Sway hemSway(thread const float& loose, thread const bool& sheet, thread const float3& along, thread const float3& across, thread const float2& place, thread const float& seconds, constant Frame& _113)
 {
     float2 param = place;
     float param_1 = seconds;
     float param_2 = gustPhase(param, param_1);
     float param_3 = seconds;
-    float speed = breeze(_112) * gust(param_2, param_3);
+    float speed = breeze(_113) * gust(param_2, param_3);
     float phase = ((sheet ? 0.20000000298023223876953125 : 3.099999904632568359375) * dot(place, along.xz)) - ((sheet ? 2.599999904632568359375 : 4.69999980926513671875) * seconds);
     float flutter = (0.699999988079071044921875 * sin(phase)) + (0.300000011920928955078125 * sin(((sheet ? 1.0 : 2.2999999523162841796875) * phase) - (3.099999904632568359375 * seconds)));
     float push = (sheet ? 0.60000002384185791015625 : 1.0) * (((0.449999988079071044921875 * speed) * dot(across.xz, float2(-0.959999978542327880859375, 0.2800000011920928955078125))) + ((0.0500000007450580596923828125 + (0.2599999904632568359375 * speed)) * flutter));
@@ -226,27 +228,27 @@ Sway hemSway(thread const float& loose, thread const bool& sheet, thread const f
 }
 
 static inline __attribute__((always_inline))
-Sway placedSway(thread const float3& point, thread const float& seconds, constant Frame& _112, constant Draw& _165, thread uint& gl_InstanceIndex, thread float2& vertexTexCoord2)
+Sway placedSway(thread const float3& point, thread const float& seconds, constant Frame& _113, constant Draw& _166, thread uint& gl_InstanceIndex, thread float2& vertexTexCoord2)
 {
     float _packed = -vertexTexCoord2.y;
     float heading = mod(_packed, 8.0);
-    float _571;
-    if (_165.surface == 12)
+    float _572;
+    if (_166.surface == 12)
     {
-        _571 = _165.placement[2 * int(gl_InstanceIndex)].w;
+        _572 = _166.placement[2 * int(gl_InstanceIndex)].w;
     }
     else
     {
-        _571 = length(float3x3(_165.model[0].xyz, _165.model[1].xyz, _165.model[2].xyz)[0]);
+        _572 = length(float3x3(_166.model[0].xyz, _166.model[1].xyz, _166.model[2].xyz)[0]);
     }
-    float size = _571;
+    float size = _572;
     float loose = vertexTexCoord2.x * size;
     float3 param = float3(cos(heading), 0.0, sin(heading));
-    float3 along = placedDirection(param, _165, gl_InstanceIndex);
+    float3 along = placedDirection(param, _166, gl_InstanceIndex);
     float3 param_1 = float3(-sin(heading), 0.0, cos(heading));
-    float3 across = placedDirection(param_1, _165, gl_InstanceIndex);
-    float2 place = point.xz + float2(_112.origin[0], _112.origin[2]);
-    Sway _624;
+    float3 across = placedDirection(param_1, _166, gl_InstanceIndex);
+    float2 place = point.xz + float2(_113.origin[0], _113.origin[2]);
+    Sway _625;
     if (_packed < 16.0)
     {
         float param_2 = loose;
@@ -254,7 +256,7 @@ Sway placedSway(thread const float3& point, thread const float& seconds, constan
         float3 param_4 = across;
         float2 param_5 = place;
         float param_6 = seconds;
-        _624 = flagSway(param_2, param_3, param_4, param_5, param_6, _112);
+        _625 = flagSway(param_2, param_3, param_4, param_5, param_6, _113);
     }
     else
     {
@@ -264,9 +266,9 @@ Sway placedSway(thread const float3& point, thread const float& seconds, constan
         float3 param_10 = across;
         float2 param_11 = place;
         float param_12 = seconds;
-        _624 = hemSway(param_7, param_8, param_9, param_10, param_11, param_12, _112);
+        _625 = hemSway(param_7, param_8, param_9, param_10, param_11, param_12, _113);
     }
-    return _624;
+    return _625;
 }
 
 static inline __attribute__((always_inline))
@@ -277,29 +279,29 @@ Card cardFacing(thread const float3& point, thread const float3& shape, thread c
     card.middle = point + float3(0.0, (0.4900000095367431640625 - corner) * shape.x, 0.0);
     float3 dir = fast::normalize(toward);
     float level0 = length(dir.xz);
-    float3 _682;
+    float3 _683;
     if (level0 > 0.001000000047497451305389404296875)
     {
-        _682 = float3(dir.z, 0.0, -dir.x) / float3(level0);
+        _683 = float3(dir.z, 0.0, -dir.x) / float3(level0);
     }
     else
     {
-        _682 = float3(1.0, 0.0, 0.0);
+        _683 = float3(1.0, 0.0, 0.0);
     }
-    card.side = _682;
+    card.side = _683;
     card.up = cross(dir, card.side);
     float around = precise::atan2(dir.x, dir.z) - shape.y;
     float above = degrees(asin(fast::clamp(dir.y, 0.0, 1.0)));
-    float _726;
+    float _727;
     if (above < 30.0)
     {
-        _726 = above / 30.0;
+        _727 = above / 30.0;
     }
     else
     {
-        _726 = 0.5 + (above / 60.0);
+        _727 = 0.5 + (above / 60.0);
     }
-    card.view = float3(fract(around / 6.283185482025146484375) * 8.0, _726, shape.z);
+    card.view = float3(fract(around / 6.283185482025146484375) * 8.0, _727, shape.z);
     return card;
 }
 
@@ -313,16 +315,16 @@ float3 cardCorner(thread const Card& card, thread const float2& corner)
 static inline __attribute__((always_inline))
 float3 cardShadow(thread const Card& card, thread const float2& corner, thread const float3& toward)
 {
-    float2 _777;
+    float2 _778;
     if (corner.y == corner.x)
     {
-        _777 = float2(0.5, corner.y);
+        _778 = float2(0.5, corner.y);
     }
     else
     {
-        _777 = float2(corner.x, 0.550000011920928955078125);
+        _778 = float2(corner.x, 0.550000011920928955078125);
     }
-    float2 crown = _777;
+    float2 crown = _778;
     crown.x = mix(0.5, crown.x, 0.62000000476837158203125);
     Card param = card;
     float2 param_1 = crown;
@@ -330,54 +332,54 @@ float3 cardShadow(thread const Card& card, thread const float2& corner, thread c
 }
 
 static inline __attribute__((always_inline))
-float4 clipPosition(thread float4& p, constant Frame& _112)
+float4 clipPosition(thread float4& p, constant Frame& _113)
 {
-    if (_112.pass == 1)
+    if (_113.pass == 1)
     {
         p.z = (p.z + p.w) * 0.5;
     }
     return p;
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _112 [[buffer(0)]], constant Draw& _165 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _113 [[buffer(0)]], constant Draw& _166 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
 {
     rpc_main_out out = {};
-    float4 weather = _112.weatherHere;
-    float thunder = _112.storm.w;
-    out.offset = placedPosition(_112, _165, gl_InstanceIndex, in.vertexPosition);
+    float4 weather = _113.weatherHere;
+    float thunder = _113.storm.w;
+    out.offset = placedPosition(_113, _166, gl_InstanceIndex, in.vertexPosition);
     float2 param = in.vertexTexCoord2;
     if (isCloth(param))
     {
         float3 param_1 = out.offset;
-        float param_2 = _112.time;
-        out.offset += placedSway(param_1, param_2, _112, _165, gl_InstanceIndex, in.vertexTexCoord2).shift;
+        float param_2 = _113.time;
+        out.offset += placedSway(param_1, param_2, _113, _166, gl_InstanceIndex, in.vertexTexCoord2).shift;
     }
     out.tint = in.vertexColor;
     out.uv = in.vertexTexCoord;
-    int _838;
-    if (_165.surface == 0)
+    int _839;
+    if (_166.surface == 0)
     {
-        _838 = int((in.vertexColor.w * 255.0) + 0.5);
+        _839 = int((in.vertexColor.w * 255.0) + 0.5);
     }
     else
     {
-        _838 = 0;
+        _839 = 0;
     }
-    int tag = _838;
+    int tag = _839;
     if (tag == 47)
     {
         float3 param_3 = out.offset;
         float3 param_4 = in.vertexNormal;
         float param_5 = in.vertexTexCoord.y;
-        float3 param_6 = float3(_112.sun);
+        float3 param_6 = float3(_113.sun);
         Card param_7 = cardFacing(param_3, param_4, param_5, param_6);
         float2 param_8 = in.vertexTexCoord;
-        float3 param_9 = float3(_112.sun);
+        float3 param_9 = float3(_113.sun);
         out.offset = cardShadow(param_7, param_8, param_9);
     }
-    float4 param_10 = _112.viewProjection * float4(out.offset, 1.0);
-    float4 _887 = clipPosition(param_10, _112);
-    out.gl_Position = _887;
+    float4 param_10 = _113.viewProjection * float4(out.offset, 1.0);
+    float4 _888 = clipPosition(param_10, _113);
+    out.gl_Position = _888;
     if ((tag == 7) || (tag == 62))
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);

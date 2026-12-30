@@ -285,6 +285,11 @@ class Renderer {
         tread.born = scene().frame.time;
         scene().stamps.add(tread);
     }
+
+    void ripple(Ripple ripple) {
+        ripple.born = scene().frame.time;
+        scene().stamps.add(ripple);
+    }
     // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
     void portraits(const std::vector<const rpc::Geometry*>& plants) {
         auto& world = scene();
