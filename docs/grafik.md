@@ -581,11 +581,9 @@ Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im
 
 Unter Nadelbäumen liegen braune Nadeln mit Moospolstern, unter Laubbäumen altes Laub, und es wächst weniger Gras. [floor.lua](../games/linden/scenery/nature/floor.lua) rechnet für jeden Punkt des Geländes aus, unter welcher Krone er liegt, auch über Kachelgrenzen hinweg. [ground.lua](../games/linden/scenery/ground.lua) färbt danach den Boden, [forest_floor.glsl](../shaders/forest_floor.glsl) erkennt die Farbe und zeichnet Nadeln, Moos oder Blätter. Für eine Kachel braucht das einmalig etwa 0,7 ms, danach liegt sie im Speicher.
 
-Farn, Heidelbeeren, junge Bäume und Äste stehen in [Gruppen](../games/linden/scenery/nature/thicket.lua): Heidelbeeren unter Nadelbäumen, Farn im Schatten der Laubbäume, Jungwuchs in den Lücken. Sie ersetzen den früheren gleichmäßigen Bewuchs. Einzelne [Stämme](../games/linden/scenery/nature/fallen.lua) liegen quer im Wald und sind fest. Wege, Straßen und Bauflächen bleiben frei. Alles entsteht aus dem Ort der Kachel, deshalb sehen alle dasselbe, ohne dass der Server etwas überträgt.
+Farn, Heidelbeeren, junge Bäume und Äste stehen in [Gruppen](../games/linden/scenery/nature/thicket.lua): Heidelbeeren unter Nadelbäumen, Farn im Schatten der Laubbäume, Jungwuchs in den Lücken. Sie ersetzen den früheren gleichmäßigen Bewuchs, eine nahe Waldkachel hat mit im Mittel 27.400 statt 28.300 Dreiecken nicht mehr als zuvor. Einzelne [Stämme](../games/linden/scenery/nature/fallen.lua) liegen quer im Wald und sind fest. Wege, Straßen und Bauflächen bleiben frei: Unter allen 2.317 Stämmen der Insel liegt der nächste 3,5 m neben einem Weg. Alles entsteht aus dem Ort der Kachel, deshalb sehen alle dasselbe, ohne dass der Server etwas überträgt.
 
 Bodenfarbe, Gruppen und Stämme gibt es auf jeder Grafikstufe, denn an den Stämmen stößt man sich überall. Halme und Blüten hängen an **Dichtes Gras**.
-
-ZEITEN101
 
 ### Stoff im Wind
 
@@ -613,9 +611,7 @@ Auf der fernen Stufe der Kacheln und überall dahinter steht statt eines Baummod
 
 Jede Karte dreht sich zum Standort der Kamera und nicht zu ihrer Blickrichtung. Beim Umsehen bewegt sie sich deshalb nicht. Zwischen den Richtungen blendet sie über. Den Schatten wirft ein Drachenviereck, so breit und so hoch angesetzt wie die Krone. Im Wind bewegen sich ferne Bäume nicht.
 
-Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 5 von 255 Stufen ab, die Fläche um höchstens 6 %. Der Test [`crowns`](../tests/crowns.lua) vergleicht alle Stufen miteinander bei 30, 60 und 150 m: Höchstens 12 % des Umrisses und 5,4 Farbstufen ändern sich beim Wechsel. Mit den früheren mittleren Modellen waren es bis zu 19 % und 7,2 Stufen. Die OpenGL-Referenz zeigt glatte Kronen mit Stamm.
-
-ZEITEN
+Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 5 von 255 Stufen ab, die Fläche um höchstens 6 %. Der Test [`crowns`](../tests/crowns.lua) vergleicht alle Stufen miteinander bei 30, 60 und 150 m: Höchstens 12 % des Umrisses und 5,4 Farbstufen ändern sich beim Wechsel. Mit den früheren mittleren Modellen waren es bis zu 19 % und 7,2 Stufen. Eine Waldkachel im Forst hat dadurch im Mittel 5.800 statt 3.360 Dreiecke auf der mittleren und 87 statt 638 auf der fernen Stufe. Die OpenGL-Referenz zeigt glatte Kronen mit Stamm.
 
 ## Grafikstufen
 
