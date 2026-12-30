@@ -2,7 +2,7 @@ local Profiles = require("engine.profiles")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Ink = require("games.linden.tattoos.codec")
 local Record = require("games.linden.economy.record")
 local Goods = require("games.linden.economy.goods")
@@ -18,18 +18,18 @@ end
 
 -- Fixtures are assembled from the released fields, independent of the current writer.
 local code = player.state.look
-local wardrobe = Ownership.initial(code)
-local appearance = code .. " " .. wardrobe .. " 2 0\n0 4 0\n-\n38 Anna Küste\n"
+local closet = Holdings.initial(code)
+local appearance = code .. " 8101010181110101 2 0\n0 4 0\n-\n38 Anna Küste\n"
 local tattoo = assert(Ink.encode({Ink.default()}))
 for i, header in ipairs({"linden1 ", "linden2 1 ", "linden3 3 0 1 ", "linden4 " .. tattoo .. " 3 0 1 "}) do
     local p = assert(restore(header .. appearance))
     assert(p.characterName == "Anna Küste" and p.characterAge == 38 and p.state.look == code)
     assert(p.resetUsed == (i > 1) and p.state.walk == (i >= 3 and 3 or 1))
-    assert(p.ink == (i == 4 and tattoo or nil) and p.wardrobe == wardrobe)
+    assert(p.ink == (i == 4 and tattoo or nil) and Holdings.same(p.closet, closet))
     assert(p.economy.cash == Money.cash and p.economy.bank == Money.bank)
     p.economy.cash, p.economy.bank, p.economy.pocket = 0, 0, {}
     local data = assert(Game.profile.encode(p))
-    assert(data:match("^linden5 "))
+    assert(data:match("^linden7 "))
     local back = assert(restore(data))
     assert(back.economy.cash == 0 and back.economy.bank == 0 and not next(back.economy.pocket))
 end
@@ -38,7 +38,7 @@ end
 local look = Look.neutral()
 for _, key in ipairs(Look.fields) do look[key] = Look.limits[key] end
 player.state.look = Look.encode(look)
-player.wardrobe = Ownership.initial(player.state.look)
+player.closet = Holdings.initial(player.state.look)
 local designs = {}
 for i = 1, #Ink.regions do designs[i] = Ink.default() end
 player.ink = Ink.encode(designs)
@@ -56,7 +56,7 @@ e.locker = {apple = 8, bread = 8, beer = 5, spirit = 2, coffee = 4, tide = 8, ha
 local full = assert(Game.profile.encode(player))
 assert(#full <= Profiles.limit)
 local back = assert(restore(full))
-assert(back.state.sitting and back.state.look == player.state.look and back.wardrobe == player.wardrobe)
+assert(back.state.sitting and back.state.look == player.state.look and Holdings.same(back.closet, player.closet))
 assert(back.characterName == player.characterName and back.ink == player.ink and #back.ink == 336)
 assert(Record.encode(back.economy) == Record.encode(e))
 print(("Economy with full wardrobe, all tattoos and all containers: %d / %d bytes"):format(#full, Profiles.limit))

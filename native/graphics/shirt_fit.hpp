@@ -6,6 +6,8 @@
 #include <span>
 
 namespace rpc {
+class ArmRoom;
+class HipRoom;
 class JacketPanel;
 struct ShirtFit {
     float sleeve{};
@@ -17,6 +19,11 @@ struct ShirtFit {
     float allowance{};
     bool armwear{};
     bool covered{};
+    bool trousers{};
+    const HipRoom* over{};
+    const ArmRoom* shoulders{};
+    bool skin{};
+    bool cropped{};
 };
 
 namespace shirt {
@@ -29,13 +36,14 @@ struct Arm {
 constexpr Arm male{{.192f, 1.454f, -.022f}, {.363f, 1.259f, -.020f}, {.498f, 1.129f, -.211f}, .984f, .122f};
 constexpr Arm female{{.163f, 1.354f, -.022f}, {.328f, 1.173f, -.026f}, {.443f, 1.047f, -.168f}, .892f, .118f};
 
-// Measure free folds beside the hip in the neutral cut. The figure already accounts for body width.
-inline float hemWidth(const std::vector<float>& points, const std::vector<float>& drape, int body) {
+// Measure the cloth beside the hip in the neutral cut, or only its free folds if their motion is given.
+// The figure already accounts for body width.
+inline float hemWidth(const std::vector<float>& points, std::span<const float> drape, int body) {
     const auto& arm = body == 2 ? female : male;
     float width = 0;
     for (std::size_t i = 0; i < points.size(); i += 3) {
         const float x = std::abs(points[i]);
-        if (drape[i + 1] > 0 && points[i + 1] < arm.wrist.y && x < .245f && std::abs(points[i + 2]) < .12f)
+        if ((drape.empty() || drape[i + 1] > 0) && points[i + 1] < arm.wrist.y && x < .245f && std::abs(points[i + 2]) < .12f)
             width = std::max(width, x);
     }
     return width;
@@ -133,6 +141,7 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std
         if (fit.shirt) {
             const float ridge = fade(.067f, .103f, p.x) * fade(.028f, .076f, p.y - arm.shoulder.y);
             p.y -= .008f * ridge;
+            if (!fit.cropped) p.y += .016f * fade(.08f, .12f, p.x) * fade(arm.hip + .085f, arm.hip + .040f, p.y);
         }
         if (sleeve > 0 && p.x > arm.shoulder.x - .03f) {
             auto segment = [&](Offset a, Offset b) {
@@ -161,11 +170,20 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std
             const float across = fade(.31f, .22f, p.x) * fade(.19f, .35f, p.y - arm.hip) * nape;
             p.z -= .016f * across * fade(-.025f, .045f, p.z);
         }
-        const float underarm = (bare ? 0 : 1 - support) * fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
+        // Under a vest only the side of the shirt gives way, not the sleeve that hangs outside.
+        const float outside = fit.shirt && sleeve < 0 && p.x > arm.shoulder.x ? .055f : .09f;
+        const float underarm = (bare ? 0 : 1 - support) * fade(outside, outside - .072f, std::abs(p.x - arm.shoulder.x)) *
                                fade(.112f, .045f, std::abs(p.y - arm.shoulder.y + .112f));
         p.z -= .32f * underarm * (p.z - arm.shoulder.z);
         p.y += .014f * underarm;
         p.x -= .037f * underarm;
+        if (fit.shirt && !fit.skin && sleeve < 0) {
+            // The creased sleeve keeps its distance to the bare arm inside it.
+            const float upper = fade(0, dot(arm.elbow - arm.shoulder, arm.elbow - arm.shoulder),
+                                     dot(p - arm.shoulder, arm.elbow - arm.shoulder));
+            const Offset radius = p - (arm.shoulder + (arm.elbow - arm.shoulder) * upper);
+            p = p + radius * (.14f * underarm * fade(0, .03f, p.x - arm.shoulder.x + .037f * underarm));
+        }
         const float down = arm.shoulder.y - p.y;
         if (p.x < .245f && down > -.10f && down < .56f) {
             const float release = fit.dress ? fade(-.045f, .012f, p.y - arm.hip) : fade(.56f, .47f, down);

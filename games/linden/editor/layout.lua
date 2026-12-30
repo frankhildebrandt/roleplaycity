@@ -1,9 +1,10 @@
 local Catalog = require("games.linden.editor.catalog")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Kinds = require("games.linden.closet.kinds")
 local Slots = require("games.linden.editor.slots")
 local Garment = require("games.linden.editor.garment_panel")
+local ZoneRows = require("games.linden.editor.zone_rows")
 local Layout = {tabs = Catalog.tabs}
 
 local function clamp(value, lo, hi)
@@ -39,7 +40,7 @@ local function sections(layout, page, section, y)
     return y + height + clamp(layout.h * 0.019, 5, 20)
 end
 
-function Layout.new(page, section, picker, draft, mode)
+function Layout.new(page, section, picker, draft, mode, zone)
     local w, h = window.size()
     local side, pad = clamp(w * 0.385, 292, 526), clamp(w * 0.027, 16, 40)
     local stage = w - side
@@ -75,16 +76,24 @@ function Layout.new(page, section, picker, draft, mode)
             left = left + block * factor
         end
     end
-    if picker then return picker:layout(layout) end
+    if picker and not picker.goods then return picker:layout(layout) end
     for i = 1, #Layout.tabs do
         layout.tabs[i] = rect(x + (i - 1) * size / #Layout.tabs, tabsY, size / #Layout.tabs, tabHeight)
     end
-    if mode == "sheet" or mode == "shop" then layout.tabs = {} end
-    if mode == "shop" then layout.roles = rect(x, tabsY, size, tabHeight) end
-    local entries = Catalog.rows(page, section)
+    if mode == "sheet" or mode == "shop" or mode == "tailor" then layout.tabs = {} end
+    if picker then
+        layout.fontSize = compact and 15 or 19
+        return picker:layout(layout, tabsY + (#layout.tabs > 0 and tabHeight + clamp(h * 0.02, 6, 20) or -4))
+    end
+    if mode == "tailor" then layout.roles = rect(x, tabsY, size, tabHeight) end
+    local tailor = mode == "tailor" and page == 5
+    local entries = tailor and ZoneRows.of(draft, section, zone) or Catalog.rows(page, section)
     local top = tabsY + (mode == "sheet" and -4 or tabHeight + clamp(h * 0.02, 6, 20))
     local start = page == 5 and Garment.head(layout, section or 1, top) or sections(layout, page, section, top)
-    local count = page == 5 and draft and Slots.rows(draft, section or 1) or #entries
+    if tailor then
+        start = Garment.zones(layout, ZoneRows.zones(draft, section), ZoneRows.places(draft, section), zone, start)
+     end
+    local count = page == 5 and draft and not tailor and Slots.rows(draft, section or 1) or #entries
     local floor = layout.note and layout.note - (compact and 9 or 14) or footer
     local space = math.min(page == 5 and 104 or 145, (floor - start - 5) / count)
     local rowH = math.min(tabHeight, space * 0.48)
@@ -95,6 +104,7 @@ function Layout.new(page, section, picker, draft, mode)
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
+        row.allows, row.fabric = entry.allows, entry.fabric
         if row.kind == "swatches" and #row.options > 16 then
             row.kind, row.palette, row.options = "stepper", row.options, row.names
         end
@@ -108,7 +118,7 @@ function Layout.new(page, section, picker, draft, mode)
         row.inset = row.precision and 7 or 0
         if Torso.legacy[row.id] then row.reset = Torso.neutral end
         if page == 5 then
-            row.reset = Ownership.empty(row.id)
+            row.reset = Kinds.empty(row.id)
             if row.open then
                 local span = compact and 61 or 80
                 row.clear = rect(x + size - span, row.top, span, labelH)

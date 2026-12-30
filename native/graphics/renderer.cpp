@@ -47,6 +47,7 @@ class Renderer {
         surface = person.uniform("surface");
         detail = person.uniform("detail");
         fabricMotion = person.uniform("fabricMotion");
+        zones = person.uniform("zones[0]");
         const auto white = rlGetTextureIdDefault();
         rpc::bindTexture(rpc::objectNormalUnit, GL_TEXTURE_2D, white);
         rpc::bindTexture(rpc::objectFinishUnit, GL_TEXTURE_2D, white);
@@ -290,11 +291,13 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}) {
+              Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& tailored = {}) {
         if (translucent && scenery == &depth) return;
         setSurface(kind);
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);
         if (kind == 15 || kind == 4) SetShaderValue(skin.shader, fabricMotion, &fabric.motion, SHADER_UNIFORM_VEC3);
+        if (kind == 15) SetShaderValueV(skin.shader, zones, tailored.data(), SHADER_UNIFORM_VEC4,
+                                         static_cast<int>(tailored.size()));
         auto& diffuse = skin.maps[MATERIAL_MAP_DIFFUSE];
         const auto previous = diffuse;
         diffuse.texture = texture.texture();
@@ -431,7 +434,7 @@ class Renderer {
     rpc::PostProcess post;
     rpc::Reflection reflection;
     Material skin;
-    int joints, blend, soak, surface, detail, fabricMotion, currentSurface = 0;
+    int joints, blend, soak, surface, detail, fabricMotion, zones, currentSurface = 0;
     bool markingOwner = false;
     int segments = 0;
     std::optional<int> cube;

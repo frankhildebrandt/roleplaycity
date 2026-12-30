@@ -2,8 +2,11 @@ local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Characters = Game.characters
 local Editor = require("games.linden.editor")
+local Basics = require("games.linden.closet.basics")
+local Closet = require("games.linden.closet")
+local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Registration = require("games.linden.character.registration")
 local Atlas = require("games.linden.island.atlas")
 local store = {records = {}}
@@ -19,6 +22,7 @@ local editor, sim, player
 local session = {managed = true, id = 1}
 local function sync(status)
     player = sim.players[1]
+    session.inbox = {closet = player.closet}
     session.profile = assert(Characters.parse(Characters.packet(player, status)))
     editor:sync(session)
 end
@@ -74,9 +78,6 @@ assert(form.error and editor.form)
 form.age = "28"
 form:next()
 assert(not editor.form and editor.registration and editor.draft.age == 1)
-editor:set("hat", 1)
-editor:set("outfit", 1)
-editor:set("ringR5", 1)
 local first = Look.encode(editor.draft)
 apply("saved")
 assert(player.created and not editor.active and player.characterName == "Mia Hafen")
@@ -87,6 +88,7 @@ changed.hat = 3
 assert(ask("ch:" .. Look.encode(changed)) == "denied")
 assert(not Game.action(sim.world, player, sim.players, "ch:" .. Look.encode(changed)))
 
+local bought
 for _, id in ipairs({"fundstueck", "wind", "seide", "havn"}) do
     enter(id)
     editor:open(player)
@@ -95,10 +97,16 @@ for _, id in ipairs({"fundstueck", "wind", "seide", "havn"}) do
     assert(editor.page == 5)
     changed.hair = original.hair % Look.limits.hair + 1
     assert(ask("ch:" .. Look.encode(changed)) == "denied")
-    editor:set("hat", 3)
-    editor:set("ringR5", 3)
+    local item = editor.rack.items[1]
+    editor.rack:toggle(item)
+    assert(#editor:orders() == 1 and editor:orders()[1].id == item.id)
+    player.closet = Holdings.add(player.closet, editor.draft)
+    editor:sync(session)
+    session.inbox.closet = player.closet
+    editor:sync(session)
+    assert(#editor:orders() == 0)
     apply("saved")
-    assert(Ownership.has(player.wardrobe, "hat", 3))
+    bought = item
 end
 local trip = Atlas.targets.wind
 player.x, player.z = trip.x, trip.z
@@ -106,9 +114,7 @@ player.x, player.z = trip.x, trip.z
 player.state.duty = 2
 editor:open(player, true)
 assert(editor.preview.player.state.duty == 2 and editor.sheet.duty == 2)
-editor.sheet:locate("hat")
-editor.sheet:change()
-assert(editor.draft.hat == 3)
+assert(not editor.rack)
 editor:save()
 assert(not editor.active and not editor.pending)
 player.z, player.state.vest = 12008.5, 2
@@ -118,19 +124,19 @@ editor:save()
 player.z, player.state.duty, player.state.vest = trip.z, nil, nil
 editor:open(player, true)
 assert(not editor.preview.player.kcpd)
-local sheet = editor.sheet
-assert(sheet)
-sheet:locate("hat")
-sheet:change()
-assert(editor.draft.hat == 1)
-sheet:locate("ringR5")
-sheet:change()
-assert(editor.draft.ringR5 == 1)
+local rack = assert(editor.rack)
+rack:visit(require("games.linden.editor.slots").of(8))
+for _, worn in ipairs({false, true}) do
+    for _, item in ipairs(rack.items) do
+        if item.content == bought.content then rack:toggle(item) end
+    end
+    assert(rack:wears(bought) == worn)
+end
+rack:toggle(bought)
 apply("saved")
 editor:open(player, true)
-editor.sheet:locate("hat")
-editor.sheet:change()
-assert(editor.draft.hat == 3)
+assert(not editor.rack:wears(bought))
+editor.rack:toggle(bought)
 apply("saved")
 assert(ask("ch:" .. Look.encode(changed)) == "denied")
 
@@ -142,7 +148,7 @@ assert(editor.page == 4)
 editor:select(1)
 editor:randomize()
 for _, field in ipairs(Look.fields) do
-    if Ownership.slot(field) then assert(editor.draft[field] == Look.decode(player.state.look)[field]) end
+    if Kinds.garment(field) then assert(editor.draft[field] == Look.decode(player.state.look)[field]) end
 end
 editor:set("hair", changed.hair)
 local haircut = Look.encode(editor.draft)
@@ -155,7 +161,7 @@ local x, z = player.x, player.z
 sim:leave(1)
 login()
 assert(not editor.active and player.created and player.state.look == haircut)
-assert(math.abs(x-player.x) + math.abs(z-player.z) < 0.01 and Ownership.has(player.wardrobe, "ringR5", 3))
+assert(math.abs(x-player.x) + math.abs(z-player.z) < 0.01 and Closet.owns(player.closet, bought.content))
 
 local reset = "reset 46 " .. first .. " Ida Fischer"
 assert(ask(reset) == "denied")
@@ -165,7 +171,7 @@ editor:open(player, true)
 editor:confirmReset()
 assert(editor.form.confirm)
 editor.form:back()
-assert(editor.sheet and not editor.form and player.characterName == "Mia Hafen")
+assert(editor.rack and not editor.form and player.characterName == "Mia Hafen")
 editor:confirmReset()
 editor.form:next()
 editor.form.name, editor.form.age = "Ida Fischer", "46"
@@ -179,8 +185,8 @@ store.failed = false
 apply("reset")
 assert(not editor.active and not session.profile.reset and player.resetUsed)
 assert(player.characterName == "Ida Fischer" and player.characterAge == 46)
-assert(player.wardrobe == Ownership.initial(first) and player.x == 79.25 and player.z == 13086)
-assert(not Ownership.has(player.wardrobe, "ringR5", 3))
+assert(Holdings.same(player.closet, Basics.closet(first)) and player.x == 79.25 and player.z == 13086)
+assert(not Closet.owns(player.closet, bought.content))
 sim:leave(1)
 login()
 player.resetGranted = true

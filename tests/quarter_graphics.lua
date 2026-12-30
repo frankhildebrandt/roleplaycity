@@ -63,7 +63,7 @@ local function gallery(section, index, name, brand)
     original.shoeCut, original.belt, original.armwear = 148, 21, 17
     local code = Look.encode(original)
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker

@@ -29,7 +29,8 @@ class Recorder {
     void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {});
+              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {},
+              const SkinZones& zones = {});
     // Blades on the ground around the camera, among the scenery and before anything that blends.
     void grass(const Lawn& lawn, const Skylight& sky);
     void runoff(const Skylight& sky);

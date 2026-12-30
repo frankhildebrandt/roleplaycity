@@ -4,7 +4,7 @@ local Dressing = require("games.linden.editor.dressing")
 local Groups = require("games.linden.editor.garment_groups")
 local Finishes = require("games.linden.editor.finishes")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Style = require("games.linden.editor.style")
 
 -- Count new saved cuts, excluding colour, print and body variants.
@@ -12,7 +12,7 @@ local first = {top = 98, coat = 146, bottom = 97, skirt = 25, dress = 59, shoeCu
                headwear = 50, eyewear = 52, belt = 33, armwear = 41, bra = 28, briefs = 42,
                swim = 24, swimTop = 15, swimBottom = 24}
 -- The streetwear that followed starts right behind this collection.
-local last = {top = 222, bottom = 172, skirt = 48, dress = 118, shoeCut = 256, headwear = 73}
+local last = {top = 222, bottom = 172, skirt = 48, dress = 118, shoeCut = 256, headwear = 73, bra = 102, briefs = 116}
 local expected = {tops = 100, outer = 80, bottoms = 100, dresses = 60, shoes = 64, extras = 96,
                   underwear = 150, swim = 100, corsets = 25}
 local everyday = {tops = true, outer = true, bottoms = true, dresses = true, shoes = true, extras = true}
@@ -37,7 +37,7 @@ local function matches(groups, id)
     return count, name
 end
 
-local owned = Ownership.initial(Look.encode(Look.neutral()))
+local owned = Holdings.initial(Look.encode(Look.neutral()))
 local counts, styles, total = {}, {}, 0
 
 local function fit(name, occasion, fields)
@@ -54,7 +54,7 @@ local function fit(name, occasion, fields)
     assert(matches(Groups[field], id) == 1, key .. " cut")
     local count, group = matches(Groups.occasions[field], id)
     assert(count == 1 and group == occasion and Finishes.occasion(field, id) == occasion, key .. " occasion")
-    assert(not Ownership.has(owned, slot, cut), key)
+    assert(not Holdings.has(owned, slot, cut), key)
     for body = 1, 2 do
         local look = Look.neutral()
         look.body = body
@@ -65,8 +65,8 @@ local function fit(name, occasion, fields)
         assert(Look.valid(code) and Look.encode(saved) == code and saved.body == body, key)
         for part, value in pairs(fields) do assert(saved[part] == value, key .. " " .. part) end
         assert(Dressing.value(saved, field) == id, key)
-        if body == 1 then owned = Ownership.add(owned, saved) end
-        assert(Ownership.has(owned, slot, cut), key)
+        if body == 1 then owned = Holdings.add(owned, saved) end
+        assert(Holdings.has(owned, slot, cut), key)
     end
 end
 
@@ -81,14 +81,14 @@ end
 for _, name in ipairs({"Business", "Abend", "Club", "Street", "Alltag", "Sport", "Arbeit", "Retro", "Sommer", "Avantgarde"}) do
     assert(styles[name] == 50, name)
 end
-assert(total == 775 and Ownership.valid(owned))
+assert(total == 775 and Holdings.valid(owned))
 for field, from in pairs(first) do
     for cut = from, last[field] or Look.limits[field] do assert(counts[field .. cut], field .. cut) end
 end
 
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
 -- A cut beyond the published page may use the full profile length, older ones must stay compact.
-local compact = {shoeCut = 256, neck = 16}
+local compact = {shoeCut = 256, neck = 16, briefs = 128}
 for _, key in ipairs(Collection.trims) do compact[key] = 1 end
 local function layered(coat, limits, longest)
     local look = Look.neutral()

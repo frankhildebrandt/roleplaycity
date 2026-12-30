@@ -1,6 +1,7 @@
 local Avatar = require("games.linden.avatar")
 local Armwear = require("games.linden.character.armwear")
 local Coats = require("games.linden.character.coats")
+local Finish = require("games.linden.closet.finish")
 local Outfit = require("games.linden.character.outfit")
 local Look = require("games.linden.character.look")
 local Masks = require("games.linden.character.accessories.mask_layers")
@@ -121,6 +122,7 @@ function Preview:selection(look, facial, gallery, allowLayers)
         copy[key] = (overrides and overrides[key]) or look[key]
         if copy[key] ~= look[key] then self.notice = overrides.notice end
     end
+    for _, field in ipairs(Finish.fields) do copy[field] = look[field] end
     if manual then return Look.encode(copy) end
     if unmask then
         copy.costume, copy.mascotHead = 1, 2

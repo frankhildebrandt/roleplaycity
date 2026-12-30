@@ -55,7 +55,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **→**
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 
-Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **K** die kostenlose Anprobe im Verkaufsraum und in der Umkleide. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
+Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **K** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
 
 Die sechs Wohnziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
 

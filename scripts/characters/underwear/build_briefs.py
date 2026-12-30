@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from layers_mesh import Model
 from source import OUTPUT
-from underwear import finish, tangas, weights
+from underwear import finish, openwork, tangas, weights
 from underwear.block import Block
 from underwear.build import pack
 from underwear.panels import LEGS
@@ -18,14 +18,15 @@ def bake(gender, height, output):
     model = Model(gender, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     block = Block(model)
-    for index, cut in tangas.CUTS.items():
+    cuts = [(tangas, *item) for item in tangas.CUTS.items()] + [(openwork, *item) for item in openwork.CUTS.items()]
+    for draft, index, cut in cuts:
         piece = block.piece(block.legs)
         weights.stride(piece, block, waist=(0.080, 0))
         finish.prepare(piece, block, lower=True, thickness=0.00065)
-        tangas.tailor(piece, block, cut)
+        draft.tailor(piece, block, cut)
         finish.skin(piece, model, f"waist{index}")
         finish.skin(piece, model, f"legs{index}", LEGS)
-        finish.garment(piece, model, f"briefs{index}")
+        finish.garment(piece, model, f"briefs{index}", elastic=True)
     path = output / f"underwear-briefs-{gender}.glb"
     pack(model.library)
     model.library.save(path)

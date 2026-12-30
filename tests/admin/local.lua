@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Holdings = require("tests.holdings")
 local Profiles = require("engine.profiles")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
@@ -20,7 +21,7 @@ local function check(name)
     end
     await(function() return client.profile and client.players[client.id] end)
     if not client.profile.created then
-        client:action("start 24 " .. client.profile.code .. " Test Nord")
+        client:action("start 24 " .. Holdings.basic(client.profile.code) .. " Test Nord")
         await(function() return client.profile.created end)
     end
     local player = server.sim.players[client.id]

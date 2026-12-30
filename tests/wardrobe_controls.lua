@@ -1,9 +1,10 @@
 local Dressing = require("games.linden.editor.dressing")
 local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Slots = require("games.linden.editor.slots")
 local Style = require("games.linden.editor.style")
+local hitboxes = require("tests.hitboxes")
 
 -- A deliberately patchy wardrobe leaves gaps between cuts, colours and patterns.
 local look = Look.neutral()
@@ -12,17 +13,27 @@ look.bra, look.briefs, look.stockings, look.socks = 5, 6, 36, 4
 look.shoes, look.shoeCut, look.shoePattern = 4, 257, 2
 look.topColor, look.topPrint = 12, 9
 local code = Look.encode(look)
-local owned = Ownership.initial(code)
+local owned = Holdings.initial(code)
 for i = 2, 22, 2 do
     look.top, look.topColor, look.topPrint, look.shoePattern = i, 40, 65, 4
-    owned = Ownership.add(owned, look)
+    owned = Holdings.add(owned, look)
 end
 for i = 98, 111 do
     look.top = i
-    owned = Ownership.add(owned, look)
+    owned = Holdings.add(owned, look)
 end
 look.top, look.dress, look.bottom = 55, 120, 176
-owned = Ownership.add(owned, look)
+owned = Holdings.add(owned, look)
+
+-- Stand in the sewing room of the Zweitfaden.
+local tailor = {state = {look = code}}
+for _, site in ipairs(require("games.linden.island.venues")) do
+    if site.workshop then
+        local o, a = site.origin, math.rad(site.origin.yaw)
+        tailor.x = o.x + math.cos(a) * 1.2 - math.sin(a) * 13.5
+        tailor.z = o.z - math.sin(a) * 1.2 - math.cos(a) * 13.5
+    end
+end
 
 local previous, size, focused = input, window.size, window.focused
 local event, editor
@@ -41,7 +52,7 @@ window.focused = function() return true end
 local function send(action)
     event = action
     editor:control(1 / 60)
-    assert(editor.profile.code == code and editor.profile.owned == owned and not editor.request)
+    assert(editor.profile.code == code and not editor.request)
 end
 
 local function press(k, shift)
@@ -56,36 +67,20 @@ local function wheel(area, by)
     send({x = area.cx, y = area.cy, wheel = by})
 end
 
--- Check sibling hit boxes, excluding intentionally nested buttons and hidden zoom switches.
 local function layout()
-    local l = editor:layout()
-    local boxes = {}
-    local function add(r, name)
-        if not r or name == "zoom" and r.w == 0 then return end
-        local top = r.top or r.y
-        assert(r.w > 0 and r.h > 0 and r.x >= 0 and top >= 0 and r.x+r.w <= l.w+0.001 and r.y+r.h <= l.h+0.001, name)
-        for id, other in pairs(boxes) do
-            assert(r.x+r.w <= other.x+0.001 or r.y+r.h <= (other.top or other.y)+0.001 or
-                other.x+other.w <= r.x+0.001 or other.y+other.h <= top+0.001, name .. " overlaps " .. id)
-        end
-        boxes[name] = r
-    end
-    for _, name in ipairs({"layers", "recenter", "pockets", "variants", "undo", "redo", "roles", "slot",
-            "empty", "reset", "cancel", "save", "closure", "zoom", "previous", "next"}) do
-        add(l[name], name)
-    end
-    if not editor.picker then add(l.random, "random") end
-    for _, name in ipairs({"gear", "sections", "tabs", "arrangements", "groups", "rows"}) do
-        for i, area in ipairs(l[name] or {}) do
-            add(area, name .. i)
-            if area.image then assert(area.image.h >= 24 and area.image.w >= 24) end
-        end
-    end
-    return l
+    return hitboxes(editor:layout(), editor.picker)
 end
 
 local function focus(field)
-    if editor.sheet then return editor.sheet:locate(field) end
+    local slot, zone = field:match("^(%a+)%.(%a+)%.")
+    if slot then
+        focus(slot)
+        editor:shift(zone)
+        for row, entry in ipairs(editor:rows()) do
+            if entry[1] == field then return editor:choose(row) end
+        end
+        error(field)
+    end
     for page, section in ipairs(Style) do
         for row, entry in ipairs(section) do
             if entry[1] == field then
@@ -149,14 +144,12 @@ local function catalogue()
         assert(#l.arrangements == 3 and picker.arrangement == arrangement)
         for _, group in ipairs(picker.groups) do
             for _, id in ipairs(group.ids) do
-                local have = Ownership.has(owned, "top", id)
-                assert(not seen[id] and (have or not editor.sheet))
-                assert(picker:status(id) == (have and "Im Schrank" or "Neu"))
+                assert(not seen[id])
                 seen[id] = true
             end
         end
         for id = 1, Look.limits.top do
-            assert((seen[id] or false) == (not editor.sheet or Ownership.has(owned, "top", id)))
+            assert(seen[id])
         end
         return l
     end
@@ -197,36 +190,6 @@ local function catalogue()
     assert(not editor.picker and Look.encode(editor.draft) == code)
 end
 
-local function variants()
-    local sheet = editor.sheet
-    for _, pair in ipairs({{"top", 22}, {"topColor", 40}, {"topPrint", 65}, {"shoePattern", 4}}) do
-        local field, nextId = unpack(pair)
-        focus(field)
-        local value = editor.draft[field]
-        local r = assert(layout().variants)
-        click(r.right)
-        assert(editor.draft[field] == nextId)
-        click(layout().variants.left)
-        assert(editor.draft[field] == value)
-        wheel(r, -1)
-        assert(editor.draft[field] == nextId)
-        press(key.left)
-        assert(editor.draft[field] == value)
-        if #r > 0 then
-            for _, tile in ipairs(r) do assert(Ownership.has(owned, field, tile.id)) end
-            local tile = r[1].id == value and r[2] or r[1]
-            click(tile)
-            assert(editor.draft[field] == tile.id)
-            sheet:wear(value)
-        else
-            click(r)
-            assert(editor.picker.catalogue.field == field)
-            click(layout().cancel)
-        end
-        assert(Look.encode(editor.draft) == code)
-    end
-end
-
 -- Choose a visible tile through its group and page, then accept the trial without buying it.
 local function take(field, id)
     focus(field)
@@ -257,7 +220,9 @@ end
 local function details()
     take("top", 22)
     take("topColor", 40)
-    take("topPrint", 65)
+    take("top.main.print", 65)
+    take("top.trim.color", 9)
+    take("top.trim.cloth", 18)
     assert(editor.draft.top == 22 and editor.draft.topColor == 40 and editor.draft.topPrint == 65)
     -- These details only exist on one cut. The neighbouring cut hides their row again.
     for _, pair in ipairs({{"shoePair", "shoeCut", "shoePattern"}, {"trouserCut", "bottom", "boxerPattern"}, {"dress", "dress", "dressGraphic"}}) do
@@ -292,9 +257,15 @@ local function tour()
                 editor:focus(section)
                 local l = layout()
                 assert(l.slot and l.gear[slot.index].selected and #l.sections == (#slot > 1 and #slot or 0))
-                assert(#l.rows == Slots.rows(editor.draft, section))
-                for row = 1, #l.rows do
-                    editor:browse(row)
+                assert(#l.rows >= Slots.rows(editor.draft, section) and (editor.mode ~= "tailor" or #l.rows == #editor:rows()))
+                local zones = l.zones and #l.zones > 1 and l.zones or {{zone = "main"}}
+                for i = 1, #zones * #l.rows do
+                    local zone = zones[math.ceil(i / #l.rows)].zone
+                    if editor.zone ~= zone then
+                        editor:shift(zone)
+                        layout()
+                    end
+                    editor:browse(math.min((i - 1) % #l.rows + 1, #editor:rows()))
                     for _, kind in ipairs(editor.picker and editor.picker.arrangements or {}) do
                         editor.picker:arrange(kind.key)
                         assert(#layout().rows > 0)
@@ -317,7 +288,6 @@ local function strip()
     local ring = Look.decode(code)
     ring.ringL2, ring.ringR3 = 2, 2
     editor.draft = ring
-    if editor.sheet then editor.profile.owned = Ownership.add(owned, ring) end
     local before = Look.encode(ring)
     local place = layout().gear[10]
     assert(place.slot.name == "Ringe" and place.title == "2 angelegt")
@@ -327,7 +297,7 @@ local function strip()
     event = {key = string.byte("Z")}
     editor:control(1 / 60)
     assert(Look.encode(editor.draft) == before)
-    editor.profile.owned, editor.draft = owned, Look.decode(code)
+    editor.draft = Look.decode(code)
 end
 
 -- Browsing variants keeps a manually chosen angle. Every exit from a catalogue restores it.
@@ -346,43 +316,32 @@ local function framing()
     kept(function() press("F") press(key.tab) press(key.escape) end)
     kept(function() press("F") click(layout().cancel) end)
     kept(function() press("F") click(layout().save) end)
-    if editor.sheet then
-        kept(function() click(layout().variants.right) end)
-        kept(function() click(layout().variants.left) end)
-    else
-        kept(function() press("G") press(key.right) press(key.escape) end)
-    end
+    kept(function() press("G") press(key.right) press(key.escape) end)
     assert(Look.encode(editor.draft) == code)
 end
 
 for _, dimensions in ipairs({{560, 420}, {800, 500}, {800, 600}, {960, 600}, {1280, 720}, {1640, 1050}, {1920, 1080}}) do
     window.size = function() return unpack(dimensions) end
-    for _, inventory in ipairs({false, true}) do
-        editor = Editor.new({name = "Mika", hidden = true})
-        editor.profile, editor.remember, editor.economy = {code = code, owned = owned}, {}, {}
-        editor:open({x = 330, z = 3454, state = {look = code}}, inventory)
-        assert(editor.mode == (inventory and "sheet" or "shop"))
-        focus("shoePair")
-        mirror()
-        press("F")
-        mirror()
-        press(key.escape)
-        catalogue()
-        if inventory then
-            variants()
-        else
-            press("G")
-            local gallery = layout()
-            assert(gallery.gallery and not gallery.layers and not gallery.recenter)
-            press("L")
-            assert(not editor.preview:layerActive())
-            press(key.escape)
-        end
-        framing()
-        strip()
-        tour()
-        details()
-    end
+    editor = Editor.new({name = "Mika", hidden = true})
+    editor.profile, editor.closet, editor.economy = {code = code}, owned, {}
+    editor:open(tailor)
+    assert(editor.mode == "tailor" and not editor.rack)
+    focus("shoePair")
+    mirror()
+    press("F")
+    mirror()
+    press(key.escape)
+    catalogue()
+    press("G")
+    local gallery = layout()
+    assert(gallery.gallery and not gallery.layers and not gallery.recenter)
+    press("L")
+    assert(not editor.preview:layerActive())
+    press(key.escape)
+    framing()
+    strip()
+    tour()
+    details()
     editor = Editor.new({name = "Mika", hidden = true})
     editor:prepare(code)
     editor:select(5)

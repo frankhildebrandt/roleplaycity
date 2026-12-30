@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Permissions = require("engine.permissions")
@@ -13,7 +14,7 @@ end
 local function create(sim,id,name)
     local p = assert(sim:join(id,name))
     Game.characters.join(p)
-    local line = "start 28 "..p.state.look.." Marlene Holt"
+    local line = "start 28 "..Holdings.basic(p.state.look).." Marlene Holt"
     assert(Game.characters.request(sim,p,line) == "saved",name)
     return sim.players[id]
 end
@@ -110,7 +111,7 @@ sim = Simulation.new(Game,store)
 p = assert(sim:join(1,"Replacement"))
 assert(p.x == 0 and p.z == 6 and p.created)
 p.resetGranted,p.teamRoles,p.cleared = true,{team=true},true
-local action = "reset 32 "..p.state.look.." Ava Reed"
+local action = "reset 32 "..Holdings.basic(p.state.look).." Ava Reed"
 assert(Game.characters.request(sim,p,action) == "reset")
 p = sim.players[1]
 assert(p.x == 79.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team and not p.cleared)

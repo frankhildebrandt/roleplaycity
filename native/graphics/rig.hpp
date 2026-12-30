@@ -1,5 +1,7 @@
 #pragma once
 
+#include "applique.hpp"
+
 #include <raylib.h>
 #ifdef RPC_GPU
 #include "gpu/mesh.hpp"
@@ -18,6 +20,10 @@ struct cgltf_skin;
 struct cgltf_mesh;
 
 namespace rpc {
+// Dye and material of the main cloth, the trim, the accents, the fittings and the four applique places.
+// A material of zero keeps the cut.
+using SkinZones = std::array<Vector4, 8>;
+
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
 using MorphChannels = std::array<int, morphCount>;
@@ -25,6 +31,8 @@ struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
 
+class ArmRoom;
+class HipRoom;
 class JacketPanel;
 class Pose;
 class SkinMesh {
@@ -35,14 +43,19 @@ class SkinMesh {
     };
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
+    std::unique_ptr<HipRoom> outline;
+    std::unique_ptr<ArmRoom> shoulder;
     std::optional<float> looseWidth;
 
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+             const Appliques& appliques = {});
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }
+    const HipRoom* hips() const { return outline.get(); }
+    const ArmRoom* shoulders() const { return shoulder.get(); }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();

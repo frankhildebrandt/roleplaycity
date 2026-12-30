@@ -1,6 +1,6 @@
 local KCPD = require("games.linden.duty.kcpd")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Closet = require("games.linden.closet")
 local Registration = require("games.linden.character.registration")
 local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
@@ -37,9 +37,7 @@ function Save.encode(player)
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1
     if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
-    local wardrobe = player.wardrobe
-    if wardrobe == nil then wardrobe = Ownership.initial(state.look) end
-    if not Ownership.valid(wardrobe) then return end
+    local closet = Closet.encode(player.closet or Closet.from(state.look))
     local registration = "-"
     if player.created ~= nil and type(player.created) ~= "boolean" then return end
     if player.resetUsed ~= nil and type(player.resetUsed) ~= "boolean" then return end
@@ -55,22 +53,37 @@ function Save.encode(player)
     if not economy or not Ink.valid(ink) then return end
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
-    local version = player.created and player.cleared and "linden6 1" or "linden5"
-    local header = ("%s %s %s %d %d"):format(version, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
+    local cleared = player.created and player.cleared and 1 or 0
+    local header = ("linden7 %d %s %s %d %d"):format(cleared, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
     if player.shore then standing, floor = player.shore, 0 end
     if state.climb then standing, floor = Ladder.exit(state) end
     if temporary and not validPose(standing) then return end
-    return ("%s %d %s %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
-        state.look, wardrobe, state.mode, floor, pose(temporary and standing or player),
-        state.sitting and not temporary and pose(standing) or "-", registration)
+    return ("%s %d %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
+        state.look, state.mode, floor, pose(temporary and standing or player),
+        state.sitting and not temporary and pose(standing) or "-", registration) .. closet
+end
+
+-- Records up to version 6 end with the registration and name single cuts and colours the player had unlocked.
+-- That wardrobe is given up once: only the private outfit worn now becomes finished pieces.
+local function upgrade(data)
+    local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    return (record:gsub("^(linden[2-6] .-) ([0-9a-f]+) (%d [0-6]\n[^\n]+\n[^\n]+\n[^\n]+\n)$", "%1 %3", 1))
+end
+
+-- Split off the finished pieces and hand over the rest in the layout of version 6.
+local function split(data)
+    local head, closet = data:match("^linden7 ([01] [^\n]+\n[^\n]+\n[^\n]+\n[^\n]+\n)(.*)$")
+    if not head then return data:match("^linden[1-6] ") and upgrade(data) end
+    return "linden6 " .. head, Closet.decode(closet) or false
 end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
-    local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    local record, closet = split(data)
+    if not record or closet == false then return false end
     local cleared = record:match("^linden6 ([01]) ") == "1"
     record = record:gsub("^linden6 [01] ", "linden5 ", 1)
     local economy
@@ -92,10 +105,10 @@ function Save.restore(world, player, players, data, radius)
         if not KCPD.read(restored, rank) then return false end
         record = record:gsub("^linden3 %d %d%d? ", "linden2 ", 1)
     end
-    local reset, look, wardrobe, mode, floor, position, exit, registration =
-        record:match("^linden2 ([01]) (%S+) (%S+) (%d) ([0-6])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
+    local reset, look, mode, floor, position, exit, registration =
+        record:match("^linden2 ([01]) (%S+) (%d) ([0-6])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
     mode, floor = tonumber(mode), tonumber(floor)
-    if not Look.valid(look) or not Ownership.valid(wardrobe) or not Voice.modes[mode] then return false end
+    if not Look.valid(look) or not Voice.modes[mode] then return false end
     local point, standing = readPose(position), readPose(exit)
     if not point or (exit ~= "-" and not standing) then return false end
     local age, name = registration:match("^(%d+) (.+)$")
@@ -105,7 +118,7 @@ function Save.restore(world, player, players, data, radius)
     if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
-    player.wardrobe, player.created, player.resetUsed = wardrobe, registration ~= "-", reset == "1"
+    player.closet, player.created, player.resetUsed = closet or Closet.from(look), registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
     player.cleared = cleared or nil
     player.economy = economy or Economy.new()

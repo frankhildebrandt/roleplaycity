@@ -43,10 +43,10 @@ def fastener(bow):
     yield points, faces, BUTTON
 
 
-def anchor(piece, height):
-    """Intersect the front panel at the requested height and carry its exact rigging to the clasp."""
+def anchor(piece, height, across=0):
+    """Intersect the front panel at the requested height, or beside its centre, and carry its exact rigging to the clasp."""
     faces = piece.faces[piece.material >= 0]
-    x = piece.points[:, 0] * 1000
+    x = piece.points[:, 0] * 1000 - across
     y = piece.values["y"] - height
     ax, bx, cx = x[faces].T
     ay, by, cy = y[faces].T

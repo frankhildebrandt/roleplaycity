@@ -1,33 +1,30 @@
-local Atlas = require("games.linden.island.atlas")
 local Catalog = require("games.linden.editor.catalog")
 local Dressing = require("games.linden.editor.dressing")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 
 -- Captured with Stillwasser, Mond und Sterne and Fächer before the three catalogues grew.
 local previous = "d002077VVVVVVOOOOOJZ300000000-00000000000000000G00G3000000000000ma0-30000000000000000000000000000000000000AW_G0-D"
 local saved = Look.decode(previous)
 assert(saved.shoeCut == 148 and saved.belt == 21 and saved.armwear == 17 and Look.encode(saved) == previous)
-local record, checksum = Ownership.initial(previous), 0
-for i = 1, #record do checksum = (checksum*131 + record:byte(i)) % 2147483647 end
-assert(#record == 2072 and checksum == 759626982 and Ownership.valid(record))
+local record = Holdings.initial(previous)
+assert(Holdings.valid(record))
 
--- A fingerless purchase also grants Flutgriff's default finish, even without any formal gloves.
+-- Open or covered fingers are a way of wearing the same pair.
 local open = Look.decode(previous)
 open.armwear, open.armEnd = 32, 2
-local bought = Ownership.add(record, open)
-assert(not Ownership.has(record, "armEnd", 3) and Ownership.has(bought, "armEnd", 3))
+local bought = Holdings.add(record, open)
 Dressing.set(open, "armwear", 32)
 assert(open.armEnd == 2)
 local worn = Look.decode(previous)
 Dressing.set(worn, "armwear", 32)
-assert(worn.armEnd == 3 and Ownership.accept(bought, saved, worn, false, false))
+assert(worn.armEnd == 3 and Holdings.accept(bought, saved, worn))
 
-local function browse(code, section, brand, owned)
+local function browse(code, section, brand)
     local rows = Catalog.rows(5, section)
-    local picker = Picker.new(Look.decode(code), rows[1], rows.view, owned)
+    local picker = Picker.new(Look.decode(code), rows[1], rows.view)
     picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand or group.name == brand then
@@ -39,18 +36,15 @@ local function browse(code, section, brand, owned)
     end
 end
 
--- Trial, undo and redo must leave the player untouched until the shop accepts the outfit.
+-- Trial, undo and redo must leave the player untouched until the server accepts the outfit.
 local function fitting(p, section, brand, field, first, count)
     local code, cash, bank = p.state.look, p.economy.cash, p.economy.bank
-    local x, z = p.x, p.z
-    local shop = Atlas.targets.wind.origin
-    local yaw = math.rad(shop.yaw)
     local picker = assert(browse(code, section, brand))
-    assert(#picker.ids == count and not browse(code, section, brand, p.wardrobe))
+    assert(#picker.ids == count)
     local sim = {tick = p.nextEdit or 0, profiles = {}}
     for i = 1, count do
-        local cut, owned = first + i - 1, p.wardrobe
-        assert(not Ownership.has(owned, field, cut))
+        local cut, owned = first + i - 1, p.closet
+        assert(not Holdings.has(owned, field, cut))
         local before = picker.draft[field]
         picker:choose(i)
         local trial = Look.encode(picker.draft)
@@ -61,19 +55,17 @@ local function fitting(p, section, brand, field, first, count)
         picker.history:step(picker, false)
         assert(Look.encode(picker.draft) == trial and p.state.look == code)
         assert(not Game.characters.equip(p, trial))
-        p.x, p.z = shop.x - math.sin(yaw)*3, shop.z - math.cos(yaw)*3
+        owned = Holdings.add(owned, picker.draft)
+        p.closet = owned
         sim.profiles.save = function() return false end
         assert(Game.characters.request(sim, p, "ch:" .. trial) == "error")
-        assert(p.state.look == code and p.wardrobe == owned)
+        assert(p.state.look == code and p.closet == owned)
         sim.tick = p.nextEdit
         sim.profiles.save = function(_, player) return Game.profile.encode(player) end
         assert(Game.characters.request(sim, p, "ch:" .. trial) == "saved")
         sim.tick = p.nextEdit
         assert(p.economy.cash == cash and p.economy.bank == bank)
-        assert(Ownership.has(p.wardrobe, field, cut) and Ownership.has(p.wardrobe, field, first - 1))
-        local closet = assert(browse(code, section, brand, p.wardrobe))
-        assert(#closet.ids == i and closet.ids[i] == picker.ids[i])
-        p.x, p.z = x, z
+        assert(Holdings.has(p.closet, field, cut))
         assert(Game.characters.equip(p, code) and Game.characters.equip(p, trial))
         assert(Game.characters.equip(p, code))
     end
@@ -84,7 +76,7 @@ return function(world)
         local p = Game.spawn(1, "Local")
         saved.body = body
         p.created, p.characterName, p.characterAge = true, "Mika", 31
-        p.state.look, p.wardrobe = Look.encode(saved), record
+        p.state.look, p.closet = Look.encode(saved), record
         if body == 2 then p.economy.cash, p.economy.bank = 0, 0 end
         fitting(p, 4, "Klinkertritt", "shoeCut", 149, 6)
         fitting(p, 25, "Sielschloss", "belt", 22, 5)
@@ -100,9 +92,9 @@ return function(world)
             assert(Game.characters.equip(p, Look.encode(look)))
             local nextPlayer = Game.spawn(2, "Local")
             assert(Game.profile.restore(world, nextPlayer, {}, assert(Game.profile.encode(p)), Game.radius))
-            assert(nextPlayer.wardrobe == p.wardrobe and nextPlayer.state.look == p.state.look)
+            assert(Holdings.same(nextPlayer.closet, p.closet) and nextPlayer.state.look == p.state.look)
             assert(Game.characters.equip(nextPlayer, Look.encode(saved)))
         end
     end
-    print("PASS quarter, gala and shops | both rigs, 28 free fittings, rollback, released inventory and profile restore")
+    print("PASS quarter, gala and shops | both rigs, 28 fittings, rollback and profile restore")
 end

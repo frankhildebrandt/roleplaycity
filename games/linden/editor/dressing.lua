@@ -7,6 +7,8 @@ local Costumes = require("games.linden.character.costumes")
 local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
+local Finish = require("games.linden.closet.finish")
+local ZoneFields = require("games.linden.editor.zone_fields")
 local Dressing = {}
 
 local complete = {dress = true, costume = true, swim = true}
@@ -49,6 +51,7 @@ Dressing.bras = picker("foundation", "bra", bras, "Ohne BH")
 
 function Dressing.value(look, key)
     look = Pieces.view(look)
+    if ZoneFields.split(key) then return ZoneFields.value(look, key) end
     local list = pickers[key]
     if (key == "hat" or key == "headwear") and Costumes.head(look) then return 1 end
     if key == "shirt" and look.top > 1 then return 1 end
@@ -71,6 +74,12 @@ function Dressing.slot(key, value)
     return "shoes", value == 1 and #classic or value - 1
 end
 
+-- A finish belongs to one piece. Another cut starts the way it was sewn.
+local function assign(look, key, value)
+    look[key] = value
+    if Finish.field[key] then look[Finish.field[key]] = nil end
+end
+
 -- Only cuts sharing a physical layer replace each other. Removing a layer reveals the rest.
 local function wear(look, key, value)
     Pieces.unpack(look)
@@ -90,7 +99,7 @@ local function wear(look, key, value)
             look.shorts = 1
         end
     end
-    look[key] = value
+    assign(look, key, value)
     if key == "costume" and Costumes.head(look) then look.hat, look.headwear = 1, 1 end
     if complete[key] and look.coatClosure == 2 and not Outfit.fastening(look) then
         look.coatClosure = 1
@@ -103,6 +112,10 @@ end
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if ZoneFields.split(key) then
+        Pieces.unpack(look)
+        return ZoneFields.set(look, key, value)
+    end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
     if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")
@@ -120,7 +133,7 @@ function Dressing.set(look, key, value)
             look.hat, look.headwear = 1, 1
         end
     end
-    look[key] = value
+    assign(look, key, value)
     if key == "armwear" and Armwear.gloves[value] then
         look.armEnd = 3
     elseif key == "glasses" and value > 1 then

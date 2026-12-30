@@ -1,6 +1,9 @@
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
+if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
+if arg[2] == "appliques" then return require("tests.applique_graphics") end
+if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end

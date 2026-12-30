@@ -30,6 +30,7 @@ class SkinBatch {
         bool transparent, nearOnly;
         bool visible = true;
         Fabric fabric{};
+        SkinZones zones{};
     };
 
   public:
@@ -42,6 +43,10 @@ class SkinBatch {
         parts.push_back({std::move(mesh), std::move(texture), shape, surface, kind, color,
                          skinDetail(accent, variant), transparent, nearOnly});
         return shape->drapeWidth();
+    }
+
+    void zone(std::size_t index, std::size_t zone, std::uint32_t dye, float cloth) {
+        parts.at(index - 1).zones.at(zone - 1) = skinDetail(dye, cloth);
     }
 
     // Keep motion independent of dye, print and the current position of a jacket's fastener.
@@ -63,7 +68,8 @@ class SkinBatch {
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
             if (!part.visible || (part.nearOnly && !detailed)) continue;
-            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent, part.fabric);
+            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent, part.fabric,
+                          part.zones);
         }
     }
 

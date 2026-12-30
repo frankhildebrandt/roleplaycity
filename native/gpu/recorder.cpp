@@ -36,11 +36,12 @@ struct Costume {
     int surface;
     float soak;
     Sint32 cameraOwner;
-    alignas(16) Vector4 blend;
+    alignas(16) SkinZones zones;
+    Vector4 blend;
     alignas(16) Vector2 folds;
 };
-static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 80 && offsetof(Costume, soak) == 36 &&
-              offsetof(Costume, cameraOwner) == 40);
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 208 && offsetof(Costume, soak) == 36 &&
+              offsetof(Costume, cameraOwner) == 40 && offsetof(Costume, zones) == 48 && offsetof(Costume, folds) == 192);
 
 Program program(Layer layer, Program solid) {
     switch (layer) {
@@ -205,7 +206,8 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns, const Fabric& fabric) {
+                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns, const Fabric& fabric,
+                    const SkinZones& zones) {
     const bool depth = mode == Program::depth;
     if (depth && translucent) return;
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
@@ -214,7 +216,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
     vertex(1, Part{fabric.motion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
-    fragment(2, Costume{tint, detail, kind, soak, cameraOwner, blend, fabric.folds});
+    fragment(2, Costume{tint, detail, kind, soak, cameraOwner, zones, blend, fabric.folds});
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);
     mesh.draw(pass);

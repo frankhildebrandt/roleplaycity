@@ -65,7 +65,7 @@ Drücke im Spiel eine belegte Ziffer, um **ein Stück** aus den Hosentaschen ode
 
 Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 € Bankguthaben**. Für jeweils **30 volle Minuten Onlinezeit** gehen **100 € Grundgehalt** auf das Konto. Auch angebrochene Minuten und Sekunden bleiben beim Abmelden erhalten. Die Zeit läuft während der aktiven Spielsitzung ab der abgeschlossenen Registrierung. Es gibt keine Offline-Zahlung. Die Anzeige unter **Gehalt** schätzt die verbleibende Zeit. Verbindlich ist die Gutschrift des Servers.
 
-- **Bar bezahlen** nutzt die Geldbörse, **Mit Karte bezahlen** das Bankkonto. Kleidung bleibt kostenlos.
+- **Bar bezahlen** nutzt die Geldbörse, **Mit Karte bezahlen** das Bankkonto. [Kleidung](kleidung.md) kostet Geld, im Laden weniger als beim Schneider.
 - **Einzahlen** und **Abheben** verschieben Geld zwischen Geldbörse und Bankkonto. Stell dich vor einen Automaten der Inselbank oder geh bei Korn & Koje an die Kasse. Öffne **I → B → Geld**. Außerhalb der Reichweite zeigt dir die Auswahl **Standorte** den Weg.
 - Für eine Zahlung an eine andere Figur tauscht ihr zuerst über **P → Kontakte** eure Telefonnummern aus. Für **Bargeld geben** braucht ihr Sichtkontakt auf derselben Ebene und höchstens 3,25 Meter Abstand. **Überweisen** geht am Automaten und an der Kasse von Korn & Koje auch an entfernte Kontakte. Der Empfänger muss online sein.
 - Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Telefonnummern gelten für die aktuelle Verbindung.

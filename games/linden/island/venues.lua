@@ -76,6 +76,11 @@ function thrift.sales(x, z)
     return math.abs(x) < 8.9 and z < -0.5 and z > -10.65
         or x > -5.15 and x < -1.05 and z <= -10.65 and z > -16.4
 end
+-- The sewing room around the machine belongs to the tailor.
+thrift.workshop = {id = "nadeloehr", name = "Nadelöhr", maker = "nadeloehr"}
+function thrift.workshop.covers(x, z)
+    return x > -0.95 and x < 4.5 and z < -11 and z > -16.4
+end
 venues[#venues + 1] = thrift
 
 return venues

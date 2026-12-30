@@ -1,4 +1,5 @@
 local Combat = require("games.linden.combat")
+local Closet = require("games.linden.closet")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
@@ -7,11 +8,13 @@ local Garage = require("games.linden.vehicles.purchase")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
+local Purchase = require("games.linden.closet.purchase")
 local Record = require("games.linden.economy.record")
 local Recovery = require("games.linden.economy.recovery")
 local Wounds = require("games.linden.combat.wounds")
 local nearby = require("games.linden.social.nearby")
-local Service = {}
+-- A tailored piece names its content and up to 48 letters, which leaves room below the packet limit.
+local Service = {order = 240}
 
 local changed = {paid = true, moved = true, used = true, bought = true, danger = true, bound = true}
 
@@ -22,9 +25,20 @@ local function keys(exchange, player)
     end
 end
 
+-- The owner's client keeps its copy of the closet and only needs the entries behind it.
+local function hang(exchange, player)
+    local first = (player.closetSent or 0) + 1
+    for from = first, #player.closet, Closet.page do
+        local page = {unpack(player.closet, from, math.min(#player.closet, from + Closet.page - 1))}
+        exchange.send(player.id, ("closet %d\n%s"):format(from, Closet.encode(page)))
+    end
+    player.closetSent = #player.closet
+end
+
 -- Reconnecting during the last warning must not silently skip it.
 function Service.join(exchange, player)
     if not player.created then return end
+    if player.closet then hang(exchange, player) end
     local e = player.economy
     if e.rest > 0 then return exchange.send(player.id, "econ sleep " .. e.rest) end
     Conditions.resume(exchange, player)
@@ -83,9 +97,11 @@ end
 local function request(exchange, player, here, data)
     if data == "view" or data == "conway" then return "ready" end
     local revision, action = data:match("^(%d+) (.+)$")
-    if not revision or #data > 96 then return "invalid" end
+    local fashion = revision and Purchase.handles(action)
+    if not revision or #data > (fashion and Service.order or 96) then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
     local draft = Record.decode(Record.encode(player.economy))
+    if fashion then return Purchase.request(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 5) == "tune " then return Garage(exchange.sim, player, action, draft, commit) end
     if Actions.busy(player) then return "busy" end
@@ -121,6 +137,7 @@ function Service.receive(exchange, player, data)
     player.tradeCredits, player.tradeTick = credits - 1, sim.tick
     local here = Places.at(sim.world, player)
     local status = request(exchange, player, here, data)
+    if status == "dressed" then hang(exchange, player) end
     if data == "conway" or data:match("^%d+ rent ") then
         exchange.send(player.id, ("conway %d %d"):format(player.rental and player.rental.id or 0, clock.unix()))
     end

@@ -1,6 +1,6 @@
 local bit = require("bit")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Characters = require("games.linden.character.service")
 local Preview = require("games.linden.editor.preview")
 local choose = require("tests.jewellery_trial")
@@ -8,8 +8,8 @@ local choose = require("tests.jewellery_trial")
 -- Captured with the four-choice catalogue, including the adjacent hat, socks, mask and earrings.
 local classic = "C002070VVVVVVOOOOOJ00lRbiSR00"
 local packed = "C0t2070VVVVVVOOOOOJ00lRbiSR00x-000000000000000000000000c100000000ma00000000000000000000000000000000000000uV0000000000000004"
-local inventory = "8101010181110101090c0909030509050303050901030901030509"
-assert(Ownership.initial(classic) == inventory and Ownership.valid(inventory))
+local inventory = Holdings.initial(classic)
+assert(Holdings.valid(inventory))
 local slots = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3", "ringL4", "ringL5",
                "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"}
 local old = {4, 3, 4, 2, 3, 4, 1, 2, 4, 1, 2, 3, 4}
@@ -17,7 +17,7 @@ for _, code in ipairs({classic, packed}) do
     local look = Look.decode(code)
     assert(Look.encode(look) == code and look.hat == 4 and look.socks == 3)
     assert(look.mask == 2 and look.earL == 3 and look.earR == 2)
-    for i, key in ipairs(slots) do assert(look[key] == old[i] and Ownership.has(inventory, key, old[i])) end
+    for i, key in ipairs(slots) do assert(look[key] == old[i] and Holdings.has(inventory, key, old[i])) end
 end
 
 -- Toggle every high bit in turn across all neighbouring groups.
@@ -40,8 +40,6 @@ for _, base in ipairs({classic, packed}) do
 end
 
 -- Try on the actual shop rows and verify the inventory for each side and finger separately.
-local shop = require("games.linden.island.atlas").targets.wind.origin
-local yaw = math.rad(shop.yaw)
 local function trial(key, cut)
     local draft = Look.decode(classic)
     assert(not choose(draft, key, cut, inventory))
@@ -50,13 +48,12 @@ local function trial(key, cut)
     local tried = Look.decode(preview:selection(picker.draft))
     assert(tried[key] == cut and Look.encode(draft) == classic)
     local code = Look.encode(picker.draft)
-    local player = {state = {look = classic}, created = true, wardrobe = inventory, x = 0, z = 0,
+    local player = {state = {look = classic}, created = true, closet = inventory, x = 0, z = 0,
                     economy = {cash = 46, bank = 130}}
     assert(not Characters.equip(player, code))
-    player.x, player.z = shop.x - math.sin(yaw)*3, shop.z - math.cos(yaw)*3
-    assert(Characters.equip(player, code))
-    local bought = player.wardrobe
-    assert(Ownership.valid(bought) and player.economy.cash == 46 and player.economy.bank == 130)
+    assert(Holdings.wear(player, code))
+    local bought = player.closet
+    assert(Holdings.valid(bought) and player.economy.cash == 46 and player.economy.bank == 130)
     if key == "eyewear" then picker:arrange("cuts") end
     local group = picker.groups[picker.group]
     if key == "eyewear" then
@@ -65,9 +62,9 @@ local function trial(key, cut)
         assert(group.name:find(clear and "^Klar·" or "^Sonne·"))
     else
         if cut <= 8 then
-            assert(#bought == #inventory and group.brand == "Molenbruch")
+            assert(group.brand == "Molenbruch")
         else
-            assert(#bought > #inventory and bought:sub(1, #inventory) == inventory)
+            assert(#bought == #inventory + 1 and bought[1] == inventory[1])
             assert(#group.ids == 4)
             if cut <= 12 then
                 assert(group.name == "Revierwechsel" and group.brand == "Lotfaden")
@@ -78,15 +75,13 @@ local function trial(key, cut)
             end
         end
         for i, other in ipairs(slots) do
-            assert(Ownership.has(bought, other, old[i]))
-            assert(Ownership.has(bought, other, cut) == (key == other))
             assert(picker.draft[other] == (key == other and cut or old[i]))
         end
     end
     player.x, player.z = 0, 0
     assert(Characters.equip(player, classic) and Characters.equip(player, code))
     local profile = assert(Characters.parse(Characters.packet(player, "saved")))
-    assert(profile.code == code and profile.owned == bought)
+    assert(profile.code == code)
     local closet = assert(choose(draft, key, cut, bought))
     closet:reset()
     assert(closet.draft[key] == 1 and tried[key] == cut)

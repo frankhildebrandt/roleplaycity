@@ -41,11 +41,11 @@ local function floorPlan(world, origin)
     end
 end
 
--- Two shops on Klint borrow furniture for their windows.
+-- The clothes shops on Klint borrow some of the furniture.
 local function borrowed(item)
-    for _, id in ipairs({"klintcutler", "klintvane"}) do
-        local shop = Atlas.targets[id].origin
-        if math.abs(item.x-shop.x) < 7 and item.z < shop.z and item.z > shop.z-12 then return true end
+    for _, site in ipairs(require("games.linden.klint.stores")) do
+        local x, z = item.x-site.origin.x, item.z-site.origin.z
+        if (site.service == "shop" or site.id == "klintvane") and math.abs(x) < 7 and z < 0 and z > -12 then return true end
     end
 end
 

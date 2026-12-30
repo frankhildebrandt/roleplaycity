@@ -1,8 +1,8 @@
 # Rollenmode 01 · Schichtwechsel
 
-In der Anprobe im Modehaus öffnet **G** oder ein Klick auf den Rollennamen die Galerie.
+Beim [Schneider](kleidung.md#beim-schneider) öffnet **G** oder ein Klick auf den Rollennamen die Galerie.
 Mit **Q/E** wechselst du die Kollektion, mit dem Mausrad die Seite. Klick auf eine Figur
-oder wähle sie mit den Pfeiltasten aus. **R** zeigt deinen eigenen Entwurf. Mit **Anziehen**
+oder wähle sie mit den Pfeiltasten aus. **R** zeigt deinen eigenen Entwurf. Mit **Auswählen**
 probierst du den Look weiter an. **Abbrechen** bringt dich zur Auswahl vor der Galerie zurück.
 
 Ohne Galerie blätterst du mit **T** vorwärts und mit **Umschalt+T**
@@ -10,8 +10,8 @@ zurück. Die beiden Pfeile neben dem Rollennamen tun dasselbe. Auf die ersten ze
 [neun Schichten für die Betriebe](betriebsmode.md) und [zwölf Looks für die Reviere](reviermode.md).
 Danach erscheint wieder dein eigener Entwurf. Körper, Haare, Wäsche und
 Tätowierungen bleiben beim Durchblättern erhalten. Du kannst jedes Teil einzeln austauschen.
-**Z** macht einen Schritt rückgängig, **Y** wiederholt ihn. Erst **Mitnehmen**
-legt die Auswahl kostenlos in deine Garderobe.
+**Z** macht einen Schritt rückgängig, **Y** wiederholt ihn. Erst **Beauftragen**
+bestellt die Auswahl für deinen Kleiderschrank.
 
 ![Die zehn Vorschläge aus der Anprobe](rollenmode.png)
 

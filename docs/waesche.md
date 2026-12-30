@@ -34,6 +34,7 @@ behält die bisherige Grundschicht mit ihren eigenen Farben.
 | 24 | Deichfaden · Knopfleiste | – |
 | 25 | Krachgarn · Karree | – |
 | 26 | Taktstrom · Blitz | – |
+| 103–112 | [Atelierkollektion](#atelierkollektion) | – |
 
 Für den Alltag lassen sich etwa Bustier und Hipster kombinieren. Unter
 Businesskleidung passen ein schlichtes Trägerhemd und ein Taillenslip zusammen.
@@ -44,7 +45,7 @@ Auch die Spitze bleibt blickdicht.
 
 ## Schnitte und Träger
 
-Die [elf zusätzlichen Slips](slips.md) belegen die Unterteil-IDs 22 bis 32.
+Die [27 zusätzlichen Slips](slips.md) belegen die Unterteil-IDs 22 bis 32 und 117 bis 132.
 Im Kleiderladen haben Tangas und Stringtangas eigene Gruppen. Die Kacheln
 zeigen das Rückenteil, damit sich die verschiedenen Stege vergleichen lassen.
 
@@ -66,6 +67,38 @@ einer dreieckigen Öffnung. Der zweite Neckholder kombiniert einen tiefen
 V-Ausschnitt mit einer Spitzenborte am unteren Rand. Beim Einträger-BH
 verläuft die Kante schräg über eine Schulter. Der Schlüsselloch-BH hat
 eine eingefasste, tropfenförmige Öffnung unter dem Ausschnitt.
+
+## Atelierkollektion
+
+Zehn BHs und zehn [Slips](slips.md) unterscheiden sich in der Silhouette statt
+nur im Ausschnitt. Volants, Rüschen, Fransen und Schleifen sind eigene,
+abstehende Stoffteile.
+
+| ID | Oberteil | Form |
+| --- | --- | --- |
+| 103 | Volant-Bandeau | Trägerlos, mit einem breiten Volant am oberen Rand |
+| 104 | Schößchen-Bustier | Bustier mit ausgestelltem Schößchen |
+| 105 | Fransen-Neckholder | Im Nacken gehalten, Fransen am unteren Rand |
+| 106 | Flügel-Bralette | Gekräuselte Flügel über den Trägern |
+| 107 | Riemen-Bandeau | Bandeau mit Halsband und fünf Riemen |
+| 108 | Schnür-Bustier | Vorn über einem Schlitz geschnürt |
+| 109 | Rüschenhemd | Trägerhemd mit vier umlaufenden Rüschen |
+| 110 | Einträger mit Volant | Schräge Kante über eine Schulter, vom Volant begleitet |
+| 111 | Stehkragen-Top | Vorn bis zum Hals geschlossen, runde Öffnung im Rücken |
+| 112 | Schleifen-Bandeau | Bandeau mit großer Schleife |
+
+[`atelier.py`](../scripts/characters/underwear/atelier.py) enthält die Schnitte,
+[`flounces.py`](../scripts/characters/underwear/flounces.py) die losen Teile.
+Letztere liegen als `braTrimN` und `briefsTrimN` in der Bibliothek
+`underwear-atelier-*.glb`. Das [Lua-Modul](../games/linden/character/atelier.lua)
+nennt die Namen und die Schnitte mit losen Teilen. Unter einem Oberteil, einer
+Weste, einem Mantel oder einer Jacke bleiben die losen Teile weg, damit sie
+nicht durch den Stoff stoßen.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/underwear/build_atelier.py
+build/characters/venv/bin/python -B tests/atelier_assets.py
+```
 
 ## Tätowierstudio
 

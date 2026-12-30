@@ -1,0 +1,50 @@
+local Clothing = require("games.linden.character.clothing")
+local Fabrics = require("games.linden.character.fabrics")
+local Finish = require("games.linden.closet.finish")
+local Name = require("games.linden.closet.name")
+local Piece = require("games.linden.closet.piece")
+local Prices = require("games.linden.closet.catalog.prices")
+local Zones = require("games.linden.closet.zones")
+
+-- The tailor sews one new piece at a time. The same rules guide the drawing board and the server.
+local Commission = {limit = 200}
+
+local bought = {eyewear = true, glasses = true, mask = true, neck = true, wristL = true, earL = true, ringL1 = true}
+
+-- Glasses, masks and jewellery are not sewn. They come from the shops.
+function Commission.sews(kind)
+    return not bought[kind.key]
+end
+
+-- Offer a plain first name such as "Kurzblazer in Nachtblau".
+function Commission.suggest(content)
+    local kind, fields = Piece.decode(content)
+    local cut = Name.cut(kind, fields):match("([^·]+)$"):match("^%s*(.-)%s*$")
+    local field = kind[2]
+    local custom = Clothing.labels[field] == Fabrics.colors and 0 or 1
+    local dye = field and field:find("Color$") and Fabrics.colors[(fields[field] or 1) - custom]
+    local name = dye and not cut:find(" in ", 1, true) and cut .. " in " .. dye or cut
+    return Name.clean(name) and name or cut
+end
+
+-- Return the kind and price, or nil when the cut cannot carry these choices.
+function Commission.price(content)
+    local kind, fields = Piece.decode(content)
+    if not kind or not Commission.sews(kind) then return end
+    local code, count = fields[Finish.field[kind.key]], 0
+    local finish = code and Finish.decode(code) or {}
+    for part, choice in pairs(finish) do
+        if not Zones.allows(kind.key, fields[kind.key], part, choice) then return end
+        count = count + 1
+    end
+    return Prices.tailor(kind, count), kind
+end
+
+function Commission.read(maker, subject)
+    local content, name = subject:match("^(%S+) (.+)$")
+    if not content or not Name.clean(name) then return end
+    local price = Commission.price(content)
+    if price then return {content = content, maker = maker, name = name}, price end
+end
+
+return Commission

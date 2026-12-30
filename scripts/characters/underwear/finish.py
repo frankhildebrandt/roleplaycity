@@ -6,6 +6,7 @@ import numpy as np
 
 from complexion import fade
 from layers_mesh import boundary
+from underwear.elastic import sew
 from underwear.panels import CLOTH, LACE, LEGS, SKIN, STITCH
 
 
@@ -79,8 +80,8 @@ def waist(block):
     skin(piece, block.model, "waist", CLOTH)
 
 
-def garment(piece, model, name):
-    """Build the facing from the cloth boundary to the exact positions on the skin."""
+def garment(piece, model, name, *, elastic=False):
+    """Build the facing from the cloth boundary to the exact positions on the skin and roll its elastics."""
     selected = piece.material >= 0
     faces = piece.faces[selected]
     edges = boundary(faces)
@@ -90,14 +91,20 @@ def garment(piece, model, name):
     shell = np.vstack((faces, np.column_stack((b, a, c)), np.column_stack((b, c, d))))
     roles = np.append(piece.material[selected], np.full(2 * len(edges), STITCH))
 
-    def lined(data):
-        return np.concatenate((data, data[rim]))
-
     v = piece.values
     positions = np.vstack((v["outer"], piece.points[rim]))
+    smooth = unit(np.vstack((v["normal"], v["normal"][rim])))
+    if elastic:
+        tubes, trim, points, turned, repeat = sew(piece, faces, len(positions))
+        shell, roles = np.vstack((shell, tubes)), np.append(roles, trim)
+        positions, smooth = np.vstack((positions, points)), np.vstack((smooth, turned))
+
+    def lined(data, key=None):
+        rows = [data, data[rim]]
+        return np.concatenate((*rows, repeat(data, key)) if elastic else rows)
+
     weights = lined(v["weights"])
-    deltas = {key: lined(data) for key, data in targets(piece, model).items() if np.any(abs(data[faces]) > 1e-7)}
-    smooth = unit(lined(v["normal"]))
+    deltas = {key: lined(data, key) for key, data in targets(piece, model).items() if np.any(abs(data[faces]) > 1e-7)}
     lace = lined(v.get("lace", np.zeros(len(piece.points))))
     fabric_uv = lined(v["fabric_uv"]) if "fabric_uv" in v else None
     export(model, name, shell, roles, positions, weights, deltas, smooth, lace, fabric_uv=fabric_uv)

@@ -39,7 +39,7 @@ KLINT_SWIM = ("swimwear-klint-suits", "swimwear-klint-tops")
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "kcpd-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
             "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-", "bottoms-yard-", "coveralls-",
-            "bottoms-service-", "skirts-service-", "underwear-service-",
+            "bottoms-service-", "skirts-service-", "underwear-service-", "underwear-atelier-",
             "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-",
             "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-",
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
@@ -232,6 +232,8 @@ def garments(fit, body, rig, shoulder, pool, families=FAMILIES):
         for name, mesh in library.meshes.items():
             if not family and not name.startswith(("male_", "upper", "trim", "trousers", "denim")):
                 continue
+            if name.startswith(("braTrim", "briefsTrim")):
+                continue
             targets = mesh.get("extras", {}).get("targetNames", [])
             jobs += [(library, name, extra)
                      for extra in [None] + [key for key in targets if key in ("backEase", "underShirt")]]
@@ -295,7 +297,7 @@ def necklines(fit, seams, body, rig, shoulder, pool):
     packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade", "tops-revier", "tops-hansekontor",
                       "tops-corsets", "street-tops", "street-college", *KLINT_TOPS),
              "dresses": ("dresses", "dresses-trade", "dresses-revier", *KLINT_DRESSES),
-             "underwear": ("underwear", "underwear-service", *KLINT_BRAS),
+             "underwear": ("underwear", "underwear-service", "underwear-atelier", *KLINT_BRAS),
              "swimwear": ("swimwear", *KLINT_SWIM)}
     jobs = []
     for family, (cloth, *_) in WORN.items():

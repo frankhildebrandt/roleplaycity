@@ -1,5 +1,6 @@
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Commission = require("games.linden.closet.commission")
+local Kinds = require("games.linden.closet.kinds")
 
 -- A look is a fitting-room suggestion. It never sets a job, permissions or permanent ink.
 local Roles = {groups = {}, labels = {[0] = "Eigener Look"}}
@@ -22,21 +23,25 @@ collect("Streetwear", require("games.linden.editor.roles.street"))
 local base = {lower = true, lowerColor = true, lowerPrint = true, bra = true, braColor = true, braPrint = true,
               briefs = true, briefsColor = true, briefsPrint = true}
 
--- Start from the wearer's own measurements and undergarments, even when switching between full outfits.
+-- Start from the wearer's own measurements, undergarments and jewellery, even when switching between full outfits.
 function Roles.fit(source, index)
     if index == 0 then return source end
     local look = Look.neutral()
     for _, key in ipairs(Look.fields) do
-        if base[key] or not Ownership.slot(key) then look[key] = source[key] end
+        local kind = Kinds.byField[key]
+        if base[key] or not Kinds.garment(key) or kind and not Commission.sews(kind) then look[key] = source[key] end
     end
     look.outfit, look.trousers, look.socks, look.shoes = 8, 8, 4, 4
-    for key, value in pairs(Roles[index][2]) do look[key] = value end
+    for key, value in pairs(Roles[index][2]) do
+        local kind = Kinds.byField[key]
+        if not kind or Commission.sews(kind) then look[key] = value end
+    end
     return look
 end
 
 -- Keep the custom draft as the first choice until the wearer edits a piece.
 function Roles.move(editor, delta, keepView)
-    if editor.mode ~= "shop" or editor.picker or delta == 0 then return end
+    if editor.mode ~= "tailor" or editor.picker or delta == 0 then return end
     editor.history:record(editor)
     if not editor.role then editor.custom = editor.draft end
     local index = ((editor.role or 0) + delta) % (#Roles + 1)
