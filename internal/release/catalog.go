@@ -16,7 +16,7 @@ import (
 	"github.com/frankhildebrandt/roleplaycity/internal/update"
 )
 
-var Targets = []string{"darwin-arm64", "windows-amd64"}
+var Targets = []string{"darwin-arm64", "windows-amd64", "linux-amd64"}
 
 type Build struct {
 	Revision string  `json:"revision"`

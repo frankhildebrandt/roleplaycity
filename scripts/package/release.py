@@ -33,7 +33,7 @@ def instructions(system: str) -> bytes:
     server = r".\roleplaycity-server.exe" if system == "windows-amd64" else "./roleplaycity-server"
     runtime = ""
     if system == "linux-amd64":
-        runtime = "Unter Ubuntu 24.04 werden libluajit-5.1-2 und libopus0 benötigt.\n\n"
+        runtime = "Benötigt wird eine Linux-Distribution mit glibc 2.39 oder neuer, etwa Ubuntu 24.04.\n\n"
     return (
         "RoleplayCity · Eigener Server\n\n"
         f"{runtime}Entpacke das vollständige Archiv. Öffne ein Terminal im entpackten Ordner und starte\n\n"
@@ -62,12 +62,11 @@ def pack(stage: Path, dist: Path, system: str, revision: str) -> None:
             server.add("START.txt", instructions(system))
             if linux:
                 ci.add("roleplaycity-gate", regular(stage / "roleplaycity-gate"), True)
-            else:
-                prefix = f"client/{system}/"
-                for name, data, executable in native_files(stage / "client", system, revision):
-                    ci.add(prefix + name, data, executable)
-                ci.add(prefix + "native.sha256", native_fingerprint(stage, system, revision))
-                ci.add(f"downloads/{system}.zip", regular(dist / "launcher.zip"))
+            prefix = f"client/{system}/"
+            for name, data, executable in native_files(stage / "client", system, revision):
+                ci.add(prefix + name, data, executable)
+            ci.add(prefix + "native.sha256", native_fingerprint(stage, system, revision))
+            ci.add(f"downloads/{system}.zip", regular(dist / "launcher.zip"))
             for name, data in world(revision):
                 server.add(name, data)
                 if linux:

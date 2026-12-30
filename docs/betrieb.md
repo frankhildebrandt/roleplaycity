@@ -10,7 +10,7 @@ Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderun
 
 | Ergebnis | Ziel |
 | --- | --- |
-| Launcher mit eigenem Fenster | macOS auf Apple Silicon und Windows x64, als ZIP auf der Downloadseite |
+| Launcher mit eigenem Fenster | macOS auf Apple Silicon, Windows x64 und Linux x64, als ZIP auf der Downloadseite |
 | Spielclient und Bibliotheken | Passende Plattform, nach Discord-Anmeldung über den Launcher |
 | Lua, Shader und Modelle | Ein gemeinsamer Stand aus `engine/`, `games/`, `shaders/` und `assets/` |
 | Eigenständiger Server | Je ein GitHub-Artefakt für macOS, Windows und Linux x64 mit `START.txt` |
@@ -18,7 +18,7 @@ Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderun
 
 Der Launcher prüft die Ed25519-Signatur des Dateiverzeichnisses, die Versionsfolge und die SHA-256-Prüfsummen nach der Anmeldung und direkt vor **Spielen**. Er lädt nur fehlende und veränderte Dateien, prüft den vollständigen neuen Ordner und schaltet dann um. Er verwendet bei reinen Inhaltsänderungen die bisherigen nativen Dateien, wenn Quellstand und Bibliotheksversionen des nativen Teils gleich geblieben sind. Die Quellenangabe ändert sich bei jedem Build.
 
-Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
+Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`, unter Linux in `~/.local/share/RoleplayCity/Game` oder dem Ordner aus `XDG_DATA_HOME`. Die [Figur](charaktere.md#lokale-profile) wird online unter dem unveränderten Kontopseudonym auf dem Spielserver gespeichert. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
 
 ## Anmeldung und Spielbetrieb
 
@@ -42,7 +42,7 @@ Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domai
 
 Der [Upload](../deploy/publish.py) bindet das GitHub-OIDC-Token an die Prüfsumme des Pakets. Der [Empfänger](../cmd/publisher/oidc.go) prüft unter anderem Repository, Besitzer-ID, Workflow, Ereignis, Branch und Commit. Es liegt kein SSH-Schlüssel für den Server in GitHub Actions. Wer auf `main` schreiben darf, kann ausführbaren Code verteilen. Schütze diesen Zugriff entsprechend.
 
-Das gemeinsame Paket der Spielwelt, beider Clients, beider Launcher und des Servers darf komprimiert 1536 MiB und entpackt 3072 MiB umfassen. Pro Datei gelten weiterhin 512 MiB. Der Upload wird direkt auf die Festplatte geschrieben. Der Empfänger prüft vor dem Entpacken die Größen und Pfade aller Einträge. Bei Änderungen der Paketgrenzen muss der Empfänger vor dem ersten größeren Upload separat aktualisiert werden.
+Das gemeinsame Paket der Spielwelt, aller Clients, aller Launcher und des Servers darf komprimiert 1536 MiB und entpackt 3072 MiB umfassen. Pro Datei gelten weiterhin 512 MiB. Der Upload wird direkt auf die Festplatte geschrieben. Der Empfänger prüft vor dem Entpacken die Größen und Pfade aller Einträge. Bei Änderungen der Paketgrenzen oder einer neuen Plattform muss der Empfänger vor dem ersten passenden Upload separat aktualisiert werden. Ein älterer Empfänger lehnt das Paket ab, der laufende Stand bleibt dabei aktiv.
 
 Der Empfänger entpackt in ein neues Verzeichnis unter `/srv/roleplaycity/releases`, signiert die Plattformverzeichnisse und prüft sie vor dem Wechsel. Der Link `current` und die Datei `activate` veranlassen systemd, genau die beiden Spieldienste neu zu starten. Erst ein passender Commit und die Buildnummer unter `/healthz` bestätigen den Start. Bei ausbleibender Bestätigung wird der vorherige Stand wieder ausgewählt. Nach einem erfolgreichen Start bleiben der aktuelle und der vorherige Stand erhalten.
 
@@ -88,11 +88,11 @@ python3 -B -m unittest discover -s scripts/objects
 
 Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
 
-Der Go-Teil des Launchers steuert Anmeldung, Updates und den Spielprozess. Das native Fenster verwendet AppKit auf macOS und GDI+ unter Windows. Es braucht keinen OpenGL-Kontext. Schlägt der Start des Fensters selbst fehl, meldet der Launcher den Fehler über einen Systemdialog.
+Der Go-Teil des Launchers steuert Anmeldung, Updates und den Spielprozess. Das native Fenster verwendet AppKit auf macOS, GDI+ unter Windows und GTK 3 unter Linux. Es braucht keinen OpenGL-Kontext. Schlägt der Start des Fensters selbst fehl, meldet der Launcher den Fehler über einen Systemdialog.
 
 Nach einem Spielabbruch wertet der Launcher den Exit-Code und die letzten 16 KiB der Standardfehlerausgabe im Arbeitsspeicher aus. Er übersetzt bekannte Fehler der Videoausgabe, der Grafikgeräte, des Netzwerks und der Spielskripte in kurze Hinweise. Bei unbekannten Fehlern zeigt er den vorhandenen Exit-Code. Ungefilterte Protokolle, lokale Pfade und Zugangsdaten gelangen dabei nicht ins Fenster.
 
-Die Paketprüfung `RoleplayCity --check` prüft das Zusammenspiel der beiden Programme und das verpackte Bildmaterial. `--preview` speichert die sechs Zustände als PNG-Dateien. Beide Befehle laufen ohne sichtbares Fenster oder Browser. Die CI prüft die Vorschauen auf beiden Desktop-Plattformen. Der getrennte Test mit zwei Spielclients auf dem Mac setzt ein Metal-Gerät voraus. Die CI prüft die Shader-Dateien vor dem Packen auf allen drei Plattformen.
+Die Paketprüfung `RoleplayCity --check` prüft das Zusammenspiel der beiden Programme und das verpackte Bildmaterial. `--preview` speichert die sechs Zustände als PNG-Dateien. Beide Befehle laufen ohne sichtbares Fenster oder Browser. Die CI prüft die Vorschauen auf allen drei Plattformen. Der getrennte Test mit zwei Spielclients auf dem Mac setzt ein Metal-Gerät voraus. Die CI prüft die Shader-Dateien vor dem Packen auf allen drei Plattformen.
 
 ```sh
 build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"

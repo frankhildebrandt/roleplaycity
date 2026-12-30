@@ -4,7 +4,7 @@ Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zei
 
 ## Grafiktreiber und Updates
 
-Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows **Vulkan** an. Der [Launcher](betrieb.md) zeichnet sein eigenes Fenster mit AppKit auf macOS und GDI+ unter Windows. Er kann einen fehlgeschlagenen Spielstart auch ohne OpenGL oder ein funktionierendes 3D-Gerät melden. Der dedizierte Server braucht keine Grafikkarte.
+Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows und Linux **Vulkan** an. Der [Launcher](betrieb.md) zeichnet sein eigenes Fenster mit AppKit auf macOS, GDI+ unter Windows und GTK 3 unter Linux. Er kann einen fehlgeschlagenen Spielstart auch ohne OpenGL oder ein funktionierendes 3D-Gerät melden. Der dedizierte Server braucht keine Grafikkarte.
 
 Unter Windows benötigt der Client das in [vcpkg.json](../vcpkg.json) aktivierte Feature `sdl3[vulkan]`. Der CTest `gpu-driver` führt `roleplaycity check3d driver` aus und prüft direkt im Client, ob SDL den vorgesehenen Grafiktreiber enthält. Das geht auch ohne Grafikkarte. Beim Packen muss das Feature für `x64-windows-static` installiert sein. Den tatsächlichen Fensterstart prüfst du auf dem Zielrechner mit `roleplaycity check3d display` aus dem Quellverzeichnis.
 

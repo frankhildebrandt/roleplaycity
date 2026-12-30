@@ -37,8 +37,7 @@ class ReleaseTest(unittest.TestCase):
         self.status.write_text("".join(row + tail for row in sorted(rows, reverse=reverse)))
 
     def prepare(self, system):
-        roles = ["server"] if system == LINUX else ["server", "client", "ui"]
-        for role in roles:
+        for role in ("server", "client", "ui"):
             folder = self.stage / role
             (folder / "licenses").mkdir(parents=True)
             binary = "roleplaycity" + ("" if role == "client" else "-" + role)
@@ -48,12 +47,13 @@ class ReleaseTest(unittest.TestCase):
             release.notices(self.stage, system, REVISION)
         if system == LINUX:
             (self.stage / "roleplaycity-gate").write_bytes(b"gateway")
-        else:
-            with ZipFile(self.dist / "launcher.zip", "w") as launcher:
-                launcher.writestr("RoleplayCity", b"launcher")
+        with ZipFile(self.dist / "launcher.zip", "w") as launcher:
+            launcher.writestr("RoleplayCity", b"launcher")
 
     def pack(self, system):
-        with patch("release.world", return_value=WORLD), patch("release_sources.git", return_value=b"trees"):
+        dpkg = "libluajit-5.1-dev 2.1\nlibopus-dev 1.4\n"
+        with patch("release.world", return_value=WORLD), patch("release_sources.git", return_value=b"trees"), \
+                patch("release_sources.subprocess.check_output", return_value=dpkg):
             release.pack(self.stage, self.dist, system, REVISION)
 
     def test_windows_handover(self):
@@ -77,8 +77,11 @@ class ReleaseTest(unittest.TestCase):
         with ZipFile(self.dist / f"{LINUX}.zip") as archive:
             self.assertEqual(archive.read("roleplaycity-gate"), b"gateway")
             self.assertEqual(archive.read("server/licenses/go.txt"), b"Go")
+            self.assertEqual(archive.read(f"client/{LINUX}/roleplaycity"), b"binary")
+            self.assertRegex(archive.read(f"client/{LINUX}/native.sha256"), rb"^[0-9a-f]{64}\n\Z")
             self.assertEqual(archive.read("server/licenses/enet.txt"), b"library")
-            self.assertTrue(all(path == "roleplaycity-gate" or path.startswith(("server/", "world/"))
+            self.assertTrue(all(path == "roleplaycity-gate" or path == f"downloads/{LINUX}.zip" or
+                                path.startswith(("server/", "world/", f"client/{LINUX}/"))
                                 for path in archive.namelist()))
             for name, data in WORLD:
                 self.assertEqual(archive.read("world/" + name), data)

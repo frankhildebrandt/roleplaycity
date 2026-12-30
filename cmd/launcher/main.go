@@ -88,11 +88,7 @@ func settings(origin, key string) (update.Options, error) {
 	if err != nil || key != strings.ToLower(key) || len(decoded) != ed25519.PublicKeySize || strings.Trim(key, "0") == "" {
 		return update.Options{}, errConfig
 	}
-	root := os.UserConfigDir
-	if runtime.GOOS == "windows" {
-		root = os.UserCacheDir
-	}
-	dir, err := root()
+	dir, err := dataDir()
 	if err != nil || !filepath.IsAbs(dir) {
 		return update.Options{}, update.ErrCache
 	}
@@ -100,4 +96,19 @@ func settings(origin, key string) (update.Options, error) {
 		BaseURL: origin, PublicKey: decoded, Platform: runtime.GOOS + "-" + runtime.GOARCH,
 		CacheDir: filepath.Join(dir, "RoleplayCity", "Game"),
 	}, nil
+}
+
+// Game files are data, not settings, wherever the system distinguishes between the two.
+func dataDir() (string, error) {
+	switch runtime.GOOS {
+	case "windows":
+		return os.UserCacheDir()
+	case "darwin":
+		return os.UserConfigDir()
+	}
+	if dir := os.Getenv("XDG_DATA_HOME"); filepath.IsAbs(dir) {
+		return dir, nil
+	}
+	home, err := os.UserHomeDir()
+	return filepath.Join(home, ".local", "share"), err
 }

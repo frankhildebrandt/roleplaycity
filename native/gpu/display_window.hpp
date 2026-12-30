@@ -64,6 +64,8 @@ class DisplayWindow {
     }
 
     void move(float x, float y) {
+        // Wayland leaves window placement to the compositor.
+        if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0) return;
         if (!SDL_SetWindowPosition(get(), units(x), units(y))) displayError("move window");
         SDL_SyncWindow(get());
         measure();

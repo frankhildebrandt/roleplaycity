@@ -3,6 +3,11 @@ if(APPLE)
     list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew" "/opt/homebrew/opt/sdl3"
          "/opt/homebrew/opt/luajit" "/opt/homebrew/opt/opus")
 endif()
+if(LINUX)
+    option(RPC_PORTABLE "Link SDL3, LuaJIT and Opus into the programs shipped to other distributions" OFF)
+    # raylib names desktop GL and X11 libraries that the SDL GPU client never calls.
+    add_link_options(-Wl,--as-needed)
+endif()
 find_path(luajit_include luajit.h PATH_SUFFIXES luajit-2.1 luajit REQUIRED)
 find_path(opus_include opus.h PATH_SUFFIXES opus REQUIRED)
 set(luajit_names luajit-5.1 luajit lua51)
@@ -15,6 +20,10 @@ if(WIN32 AND VCPKG_TARGET_TRIPLET)
     find_library(LUAJIT_LIBRARY_RELEASE NAMES ${luajit_names} PATHS "${triplet_dir}/lib" NO_DEFAULT_PATH REQUIRED)
     find_library(LUAJIT_LIBRARY_DEBUG NAMES ${luajit_names} PATHS "${triplet_dir}/debug/lib" NO_DEFAULT_PATH)
     select_library_configurations(LUAJIT)
+elseif(RPC_PORTABLE)
+    find_library(LUAJIT_LIBRARY NAMES libluajit-5.1.a REQUIRED)
+    find_library(opus_library NAMES libopus.a REQUIRED)
+    list(APPEND LUAJIT_LIBRARY m ${CMAKE_DL_LIBS})
 else()
     find_library(LUAJIT_LIBRARY NAMES ${luajit_names} REQUIRED)
     find_library(opus_library NAMES opus REQUIRED)
@@ -38,7 +47,20 @@ if(RPC_SERVER_ONLY)
     return()
 endif()
 
-find_package(SDL3 3.2 CONFIG REQUIRED)
+if(RPC_PORTABLE)
+    # SDL loads the display, sound and Vulkan libraries of the player's system at run time.
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(sdl3 SYSTEM
+        URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+        URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+        DOWNLOAD_DIR "${CMAKE_BINARY_DIR}/downloads" DOWNLOAD_NAME sdl3-3.4.22.tar.gz
+    )
+    FetchContent_MakeAvailable(sdl3)
+else()
+    find_package(SDL3 3.2 CONFIG REQUIRED)
+endif()
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
 # EndDrawing owns buffer swaps and input in the OpenGL reference client.

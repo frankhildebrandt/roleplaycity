@@ -1,4 +1,4 @@
-"""Offline release checks for both desktop layouts, independent of the build host."""
+"""Offline release checks for all desktop layouts, independent of the build host."""
 
 import os
 import tempfile
@@ -36,7 +36,7 @@ class LauncherTest(unittest.TestCase):
     @patch("launcher.prepare_module")
     @patch("launcher.subprocess.run")
     def test_embed_key_and_windows_gui(self, run, prepare):
-        launcher.build_controller(self.root / "RoleplayCity.exe", self.root, True)
+        launcher.build_controller(self.root / "RoleplayCity.exe", self.root, "windows-amd64")
         prepare.assert_called_once_with(self.root, self.root / "module")
         args = run.call_args.args[0]
         flags = args[args.index("-ldflags") + 1].split()
@@ -47,6 +47,16 @@ class LauncherTest(unittest.TestCase):
         env = run.call_args.kwargs["env"]
         self.assertEqual(env["GOFLAGS"], "")
         self.assertEqual(env["CGO_ENABLED"], "0")
+        self.assertEqual((env["GOOS"], env["GOARCH"]), ("windows", "amd64"))
+
+    @patch("launcher.prepare_module")
+    @patch("launcher.subprocess.run")
+    def test_linux_controller(self, run, prepare):
+        launcher.build_controller(self.root / "RoleplayCity", self.root, "linux-amd64")
+        prepare.assert_not_called()
+        args, env = run.call_args.args[0], run.call_args.kwargs["env"]
+        self.assertNotIn("-H=windowsgui", args[args.index("-ldflags") + 1])
+        self.assertEqual((env["GOOS"], env["GOARCH"]), ("linux", "amd64"))
 
     def test_missing_notices(self):
         with self.assertRaises(FileNotFoundError):
@@ -70,16 +80,19 @@ class LauncherTest(unittest.TestCase):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(name.encode())
         (stage / "ui/local.log").write_bytes(b"unrelated")
-        for windows in (True, False):
-            with self.subTest(windows=windows):
-                suffix = ".exe" if windows else ""
+        for system in launcher.PLATFORMS:
+            with self.subTest(system=system):
+                mac = system == "darwin-arm64"
+                suffix = ".exe" if system == "windows-amd64" else ""
                 (stage / ("ui/roleplaycity-ui" + suffix)).write_bytes(b"helper")
-                package = launcher.assemble(stage, self.root, windows)
+                work = self.root / system
+                work.mkdir()
+                package = launcher.assemble(stage, work, system)
                 path = self.root / "launcher.zip"
                 launcher.archive(package, path)
-                app = "RoleplayCity/" if windows else "RoleplayCity.app/Contents/"
-                binaries = app if windows else app + "MacOS/"
-                files = app if windows else app + "Resources/"
+                app = "RoleplayCity.app/Contents/" if mac else "RoleplayCity/"
+                binaries = app + "MacOS/" if mac else app
+                files = app + "Resources/" if mac else app
                 with ZipFile(path) as output:
                     self.assertIsNone(output.testzip())
                     self.assertFalse(any("local.log" in name for name in output.namelist()))
@@ -89,9 +102,10 @@ class LauncherTest(unittest.TestCase):
                         self.assertEqual(entry.external_attr >> 16 & 0o777, 0o755)
                     for name in (*launcher.NOTICES, "extra/grant.txt"):
                         self.assertEqual(output.read(files + "licenses/" + name), name.encode())
+                        self.assertEqual(output.getinfo(files + "licenses/" + name).external_attr >> 16 & 0o777, 0o644)
                     for name in launcher.ARTWORK:
                         self.assertEqual(output.read(files + name), name.encode())
-        seal.assert_called_once_with(self.root, self.root / "RoleplayCity.app")
+        seal.assert_called_once_with(self.root, self.root / "darwin-arm64/RoleplayCity.app")
 
 
 if __name__ == "__main__":

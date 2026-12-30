@@ -13,6 +13,8 @@ def system_notice(build: Path, name: str) -> Path:
     if sys.platform == "darwin":
         prefix = subprocess.check_output(["brew", "--prefix", name], text=True).strip()
         return Path(prefix) / {"luajit": "COPYRIGHT", "opus": "COPYING", "sdl3": "LICENSE.txt"}[name]
+    if name == "sdl3":
+        return build / "_deps/sdl3-src/LICENSE.txt"
     package = {"luajit": "libluajit-5.1-2", "opus": "libopus0"}[name]
     return Path("/usr/share/doc") / package / "copyright"
 

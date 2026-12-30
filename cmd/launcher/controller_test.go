@@ -20,7 +20,7 @@ func configured(t *testing.T) {
 	t.Cleanup(func() { publicKey, baseURL = oldKey, oldURL })
 	publicKey, baseURL = strings.Repeat("12", 32), testOrigin
 	home := t.TempDir()
-	for _, key := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+	for _, key := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "LOCALAPPDATA"} {
 		t.Setenv(key, home)
 	}
 }
