@@ -95,8 +95,19 @@ def woven(base, stripe):
             d.polygon([(x-16, y), (x, y-19), (x+16, y), (x, y+19)], stripe)
             d.polygon([(x-10, y), (x, y-12), (x+10, y), (x, y+12)], base)
             d.rectangle((x-3, y-3, x+3, y+3), fill=BRASS)
-    for i in range(0, 256, 4):
-        d.line((0, i, 319, i), fill=base)
+    y, x = np.indices((256, 320))
+    thread = np.where((y//2 + x//2) % 2, x, y)
+    tone = np.where(thread % 2, .92, 1.035)
+    return Image.fromarray((np.asarray(image)*tone[..., None]).clip(0, 255).astype("uint8"))
+
+
+def curtain():
+    image = Image.new("RGB", (64, 256), WHITE)
+    d = ImageDraw.Draw(image)
+    for x in range(0, 64, 16):
+        d.rectangle((x, 0, x+7, 255), fill=MINT)
+    for y in (4, 246, 250):
+        d.line((0, y, 63, y), fill=PETROL, width=2)
     return image
 
 

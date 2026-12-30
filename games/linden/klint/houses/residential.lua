@@ -65,7 +65,7 @@ end
 -- Sheets hang from their own poles, clear of the fire escape.
 local function laundry(k, x, y, z, seed)
     for s = -1, 1, 2 do
-        k:box(x+s*1.23,y,z+0.38, 0.047,0.048,1.18,iron)
+        k:box(x+s*1.23,y,z+0.41, 0.047,0.048,1.12,iron)
     end
     k:box(x,y,z+0.94, 2.49,0.024,0.023,iron)
     for i = -1, 1 do

@@ -46,12 +46,13 @@ def door(m):
 
 def light(m):
     """The mounting cap sits at ceiling level, the luminous bowl hangs below it."""
-    m.disc(TEAL, (0, 0, -.047), .232, .094, sides=16)
+    sides = 40 if m.fine else 16
+    m.disc(TEAL, (0, 0, -.047), .232, .094, sides=sides)
     m.lathe(GLOW, (0, 0, 0), [(0, -.265), (.133, -.252), (.259, -.193),
-                                (.304, -.114), (.296, -.083)], sides=16)
+                                (.304, -.114), (.296, -.083)], sides=sides)
     if m.near:
-        m.disc(BRASS, (0, 0, -.093), .313, .031, sides=16)
-        m.disc(BRASS, (0, 0, -.271), .047, .026, sides=8)
+        m.disc(BRASS, (0, 0, -.093), .313, .031, sides=sides)
+        m.disc(BRASS, (0, 0, -.271), .047, .026, sides=16 if m.fine else 8)
     if m.fine:
         for i in range(8):
             c, s = cos(tau*i/8), sin(tau*i/8)
@@ -61,18 +62,20 @@ def light(m):
 
 
 def reading(m):
-    m.disc(DARK, (0, 0, .03), .234, .06, sides=20)
+    sides = 48 if m.fine else 24
+    m.disc(DARK, (0, 0, .03), .234, .06, sides=36 if m.fine else 20)
     m.disc(OAK, (0, 0, .772), .032, 1.434, sides=12)
-    m.lathe(GLOW, (0, 0, 0), [(.316, 1.223), (.205, 1.681)], sides=24)
+    m.lathe(GLOW, (0, 0, 0), [(.316, 1.223), (.205, 1.681)], sides=sides)
     m.solid("lampe", (0, 0, .83), (.374, .374, 1.66))
     if m.near:
         for z, r in ((1.228, .318), (1.674, .212)):
-            m.disc(CHESTNUT, (0, 0, z), r, .024, sides=24)
+            m.disc(CHESTNUT, (0, 0, z), r, .024, sides=sides)
         m.disc(BRASS, (0, 0, .139), .047, .167, sides=12)
     if m.fine:
         for i in range(12):
             c, s = cos(tau*i/12), sin(tau*i/12)
             m.rail(SAND, [(.317*c, .317*s, 1.233), (.21*c, .21*s, 1.666)], .006, sides=5)
+        m.disc(BRASS, (0, 0, .062), .203, .009, sides=36)
         m.disc(BRASS, (.154, 0, 1.126), .004, .182, sides=6)
         m.oval(WHITE, (.154, 0, 1.031), (.019, .019, .023), sides=8)
 

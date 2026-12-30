@@ -23,6 +23,11 @@ counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "sp
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
 counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
 counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
+for _, site in ipairs(require("games.linden.klint.stores")) do
+    if site.till then
+        counter(site.id, site.till, -3, site.till<0 and "Kasse links" or "Kasse rechts", site.stock)
+    end
+end
 for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
     if site.stock then Places[#Places+1], Places[site.id] = site, site end
 end

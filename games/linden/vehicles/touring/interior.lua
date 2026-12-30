@@ -43,12 +43,13 @@ local function dashboard(p, w)
     g:box(0,y+0.814,z-0.783, 2*w,0.229,0.239,dark)
     if not p.near then return end
     local trim = s.sport and p.paint or s.upholstery
-    g:box(0,y+0.523,-s.footwell+0.006, 2*w,0.666,0.012,dark)
+    local top = y+0.856
+    g:box(0,(s.floorY+top)/2,-s.footwell+0.006, 2*w,top-s.floorY,0.012,dark)
     g:box(0,y+0.907,z-0.82, 2*w+0.053,0.057,0.274,edge)
-    g:box(0,y+0.821,z-0.665, 2*w,0.042,0.032,trim)
-    g:box(0,y+0.85,z-0.66, 2*w,0.01,0.025,metal)
+    g:box(0,y+0.821,z-0.665, 2*w-0.012,0.042,0.032,trim)
+    g:box(0,y+0.85,z-0.66, 2*w-0.012,0.01,0.025,metal)
     g:box(x,y+1.007,z-0.695, 0.359,0.028,0.119,dark,0,0.056)
-    g:tube(x,y+0.854,z-0.689, x,y+0.955,z-0.45, 0.059,0.044,8,dark)
+    g:tube(x,y+0.854,z-0.689, x,y+0.955,z-0.45, 0.059,0.044,12,dark)
     g:box(0,y+0.811,z-0.649, 0.307,0.215,0.064,0x101f27,0,0.116)
     g:box(0,y+0.846,z-0.621, 0.261,0.104,0.023,0x24414c,0,0.116)
     g:box(0,y+0.85,z-0.603, 0.183,0.006,0.011,0x1880d5c9)
@@ -57,12 +58,12 @@ local function dashboard(p, w)
         local u = sign*(w-0.081)
         g:box(u,y+0.881,z-0.657, 0.116,0.051,0.034,0x111d22)
         g:box(u,y+0.881,z-0.638, 0.109,0.009,0.011,metal)
-        g:tube(sign*0.095,y+0.751,z-0.613, sign*0.095,y+0.751,z-0.587, 0.021,0.019,8,metal)
+        g:tube(sign*0.095,y+0.751,z-0.613, sign*0.095,y+0.751,z-0.587, 0.021,0.019,12,metal)
     end
     g:box(0,y+0.334,z-0.177, 0.205,0.251,0.955,dark)
     g:box(0,y+0.472,z-0.346, 0.15,0.029,0.253,edge)
-    g:tube(0,y+0.482,z-0.359, 0,y+0.592,z-0.311, 0.033,0.022,6,metal)
-    g:oval(0,y+0.601,z-0.303, 0.042,0.038,0.054,6,dark)
+    g:tube(0,y+0.482,z-0.359, 0,y+0.592,z-0.311, 0.033,0.022,10,metal)
+    g:oval(0,y+0.601,z-0.303, 0.042,0.038,0.054,10,dark)
 end
 
 return function(p)

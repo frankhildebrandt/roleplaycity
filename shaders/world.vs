@@ -9,6 +9,7 @@ in vec2 vertexTexCoord2;
 #include "placement.glsl"
 #include "sea_waves.glsl"
 #include "wind.glsl"
+#include "fire_uv.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -97,6 +98,18 @@ void main() {
         uv = vec2(corner == 1, corner == 2);
     }
     secondary = vertexTexCoord2;
+    if (surface == 12 && hearthUV(uv)) {
+        vec4 place = placement[2 * gl_InstanceID];
+        secondary.x = fract(dot(place.xz, vec2(.173, .317))) * 17.0;
+        if (uv.x > -49.0) {
+            float tip = uv.y + 64.0;
+            float phase = (uv.x + 48.0) * 43.0 + secondary.x;
+            float wave = time * 8.7 + phase;
+            point.xz += place.w * tip * (.076 * vec2(sin(wave-tip*4.1), cos(wave*.79-tip*4.8))
+                       + .045 * tip * downwind);
+            point.y += place.w * tip * (.079*sin(wave) + .048*sin(wave*1.72));
+        }
+    }
     // Painted quads are two independent triangles, BL-BR-TR and BL-TR-TL.
     int pane = int(vertexColor.a * 255.0 + 0.5) - 0x19;
     if (surface == 0 && pass == 0 && pane >= 0 && pane < 4) {

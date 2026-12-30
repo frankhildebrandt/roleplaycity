@@ -16,6 +16,11 @@ local fixtures = {
     polizei_schreibtischlampe = {.24, .27, 2.35, 0xffe4be, .41},
 }
 
+fixtures.klint_kamin_flint = fixtures.eigenheim_kaminwand
+fixtures.klint_kamin_crown = fixtures.eigenheim_kaminwand
+fixtures.klint_wohn_korbleuchte = fixtures.eigenheim_korbleuchte
+fixtures.klint_wohn_tischlampe = fixtures.motel_tischlampe
+
 return function(items, first)
     local lights = {}
     for i = first, #items do
@@ -25,6 +30,7 @@ return function(items, first)
             local dy, dz, range, color, power, open = unpack(spec)
             lights[#lights+1] = {
                 x = item.x + item.s*dz, z = item.z + item.c*dz, y = item.y + dy*item.scale,
+                fire = spec == fixtures.eigenheim_ofen or spec == fixtures.eigenheim_kaminwand,
                 radius = range, color = color, power = power, open = open,
             }
         end

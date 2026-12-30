@@ -1,8 +1,9 @@
 """Original wall art, score slate and woven compass motif."""
 
 from math import cos, sin, tau
+from random import Random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageColor
 
 from brand import CREAM, GOLD, INK, MINT, NAVY, RED, badge, fascia, label, regulars, star, text, waves
 
@@ -122,9 +123,41 @@ def rug():
     return image
 
 
+def bottle_wrap(flavour, paper, glass):
+    """Bake the paper label and neck band into a cylindrical glass finish."""
+    image = Image.new("RGB", (432, 424))
+    d = ImageDraw.Draw(image)
+    for x in range(image.width):
+        angle = tau * x / image.width
+        gain = .87 + .21 * cos(2 * angle) + .36 * cos(3 * angle + .7) ** 16
+        colour = tuple(round(v * gain) for v in ImageColor.getrgb(glass))
+        d.line((x, 0, x, 423), colour)
+    for y, h, ink in ((0, 9, INK), (23, 40, paper), (24, 4, GOLD), (56, 4, GOLD),
+                      (67, 2, GOLD), (395, 4, paper), (411, 13, INK)):
+        d.rectangle((0, y, 431, y + h - 1), ink)
+    for x in range(24, 432, 48):
+        star(d, x, 42, 10)
+    image.paste(label(flavour, paper), (136, 186))
+    for x, width in ((105, 3), (112, 1), (307, 2)):
+        d.rounded_rectangle((x, 169, x + width, 373), width, "#E4BA82")
+    return image
+
+
+def foam():
+    image = Image.new("RGB", (96, 96), "#FFF1CD")
+    d = ImageDraw.Draw(image)
+    rng = Random(87)
+    for _ in range(180):
+        x, y = rng.randrange(96), rng.randrange(96)
+        r = rng.choice((1, 1, 2, 3))
+        d.ellipse((x - r, y - r, x + r, y + r), "#FFFAE3", "#EED6A6")
+    return image
+
+
 PRINTS = {
+    "foam": foam,
     "badge": badge, "stamp": lambda: badge().resize((128, 128)), "title": fascia,
-    "beer": lambda: label("KAIGOLD", NAVY), "soda": lambda: label("SANDDORN", "#802834"),
-    "dark": lambda: label("ROTER PRIEL", "#114C4A"),
+    "beer": lambda: bottle_wrap("KAIGOLD", NAVY, "#A54717"), "soda": lambda: bottle_wrap("SANDDORN", "#802834", "#23785A"),
+    "dark": lambda: bottle_wrap("ROTER PRIEL", "#114C4A", "#63281B"),
     "menu": menu, "darts": darts, "slate": chalk, "seascape": coast, "rug": rug, "reserve": regulars,
 }

@@ -65,7 +65,7 @@ for direction=1,-1,-2 do
                 for _,chair in ipairs({-5.01,-6.64}) do
                     walk(chair,2.77)
                     use()
-                    assert(p.state.sitting and p.seatObject.shape.id=="motel_sessel")
+                    assert(p.state.sitting and p.seatObject.shape.id=="klint_wohn_sessel")
                     use()
                     assert(not p.state.sitting)
                 end

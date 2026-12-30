@@ -21,20 +21,6 @@ local function aisle(site, side)
     site:place("shop_regalblende", {x = x, z = -5.922, lift = 0.01})
 end
 
-local function produce(site)
-    site:place("shop_obststand", {x = -3.72, z = -2.55, lift = 0.01})
-    site:row("shop_obstkiste", {x = -4.08, z = -2.55, lift = 0.204, count = 2, dx = 0.72})
-    for i, fruit in ipairs({"shop_apfel", "shop_birne", "shop_orange"}) do
-        local x = -3.72 + (i-2)*0.718
-        site:place("shop_obstkiste", {x = x, z = -2.55, lift = 0.81})
-        site:place("shop_kilopreis", {x = x, z = -2.32, lift = 0.9})
-        for row = -1, 1 do
-            site:row(fruit, {x = x-0.238, z = -2.55+row*0.119, lift = 0.836,
-                             count = 5, dx = 0.119, yaw = 71*row})
-        end
-    end
-end
-
 -- Join the register and espresso counter, leaving a staff entrance on the right.
 local function checkout(site)
     site:row("shop_kassenmodul", {x = 2.43, z = -3, lift = 0.01, count = 2, dx = 2.22})
@@ -54,7 +40,7 @@ return function(objects, origin)
     site:place("shop_korbstation", {x = -1.85, z = -0.83, lift = 0.01})
     site:place("shop_warenkorb", {x = -1.85, z = -0.83, lift = 0.57})
     checkout(site)
-    produce(site)
+    stock.produce(site,-3.72,-2.55)
     for _, side in ipairs({-1, 1}) do
         aisle(site, side)
         local cooler = site:place("shop_kuehlregal", {x = side*0.78, z = -11.42, lift = 0.01})

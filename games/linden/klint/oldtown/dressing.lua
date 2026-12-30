@@ -57,6 +57,30 @@ function accents.duct(k,w,seed,h)
     for _,y in ipairs({0,h}) do k:rod(0,y,-0.01,0,y,0.32,r,zinc,10) end
 end
 
+-- Brackets project beyond the window units. Keep the opposite end bay clear of the stair flights.
+local function laundry(k,b,p,x,width,y)
+    if b.seed%3==0 or math.abs(x)-width/2<2.4 then return end
+    if p.fixture=="bay" then
+        local centre = (b.seed%2==0 and 1 or -1)*b.w*0.17
+        if math.abs(x-centre)-width/2<2.4 then return end
+    elseif p.fixture~="stairs" then
+        return
+    end
+    local line = k:at(x,y,b.d/2+0.79)
+    for s=-1,1,2 do
+        local u = s*width/2
+        line:rod(u,0,-0.83,u,0,0.05,0.028,iron)
+        line:rod(u,0,0,0,-0.09,0,0.013,zinc)
+    end
+    for i=-1,1 do
+        local u,v = i*width*0.32,-0.09+0.058*math.abs(i)
+        local w,h = width*(i==0 and 0.32 or 0.23),0.49+(b.seed+3*i)%5*0.137
+        line:box(u,v-h/2,0,w,h,0.045,fabric[(b.seed+i)%#fabric+1])
+        line:box(u,v-h+0.085,0,w,0.038,0.056,0xe8dac0)
+        for s=-1,1,2 do line:box(u+s*w*0.38,v,0,0.033,0.116,0.066,0xc09865) end
+    end
+end
+
 -- Keep the loading hoist, central bays and ground-floor doors free.
 return function(k,b,p)
     local count = math.max(2,math.floor(b.w/p.pitch))
@@ -67,4 +91,5 @@ return function(k,b,p)
     local bay = k:at(x,y,b.d/2+0.11)
     local width = math.min(step-0.32,step*p.width+0.25)
     accents[p.accent](bay,width,b.seed,p.height)
+    laundry(k,b,p,-x,math.min(2.62,step-0.26),y+p.height-0.23)
 end

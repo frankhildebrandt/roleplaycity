@@ -69,7 +69,8 @@ end
 
 return function(site,parking)
     site.part(lot,147,13018,0)
-    parking(site,134,13013,180)
+    -- Keep a walk along the three façades ending at z=13013.5.
+    parking(site,128,13017.25,180)
     parking(site,166,13021,0)
     local poles = {123,147,174.8}
     for i,x in ipairs(poles) do
@@ -82,9 +83,9 @@ return function(site,parking)
     fixture(site,"lime",124,13010,0)
     fixture(site,"lime",140,13020,0)
     fixture(site,"lime",176,13018,0)
-    fixture(site,"cycles",148.1,13009.1,0)
-    fixture(site,"dumpster",150.53,13011,90)
-    fixture(site,"scrap",150.53,13014,90)
+    fixture(site,"cycles",146,13016.5,0)
+    fixture(site,"dumpster",150.53,13016.3,90)
+    fixture(site,"scrap",150.53,13019.4,90)
     fixture(site,"hydrant",120.7,13023.16,0)
     fixture(site,"mailbox",134.5,13023.21,0)
 end

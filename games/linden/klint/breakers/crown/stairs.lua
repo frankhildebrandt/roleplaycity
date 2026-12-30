@@ -1,3 +1,4 @@
+local shaft = require("games.linden.klint.breakers.shaft")
 local Site = require("games.linden.klint.breakers.crown.site")
 local M = require("games.linden.scenery.materials")
 local Stairs = {}
@@ -27,8 +28,7 @@ function Stairs.build(box,wall)
         local y = (n-1)*Site.pitch
         local mid = y+Site.pitch/2
         for side=-1,1,2 do
-            wall(x+side*w,mid,(front+back)/2,0.075,Site.pitch,span,glass)
-            for i=0,3 do box(x+side*w,mid,front-i*span/3,0.09,Site.pitch,0.09,metal) end
+            shaft(box,wall,x+side*w,mid,front,back,Site.pitch,metal,glass)
             for i=1,Site.count do
                 local z = front-length*(i-0.5)
                 local h = y+(side==1 and i or 2*Site.count-i+1)*rise
@@ -37,18 +37,18 @@ function Stairs.build(box,wall)
                 box(u,h-0.038,z+side*(length/2-0.01),w-0.08,0.017,0.022,0x01ffe0ab)
             end
         end
-        wall(x,mid,back,w*2,Site.pitch,0.09,metal)
-        wall(x,mid,(turn+front)/2,0.1,Site.pitch,front-turn,glass)
+        wall(x,mid,back,w*2-0.04,Site.pitch-0.018,0.09,metal)
+        wall(x,mid,(turn+front)/2,0.1,Site.pitch-0.024,front-turn-0.04,glass)
         box(x,mid-0.09,(turn+back)/2,w*2,0.18,turn-back,wood)
         box(x,mid+1.97,back+0.06,2.4,0.055,0.06,0x01ffe2bc)
     end
     -- A satin interlayer keeps the bedroom private from both flights, right up to the rear window.
     local rear = -6.395
     local centre = (front+rear)/2
-    wall(x-w,1.5*Site.pitch,(back+rear)/2,0.075,Site.pitch,back-rear,glass)
-    box(x-w,1.5*Site.pitch,centre,0.048,Site.pitch,front-rear,0xacc4c3)
+    wall(x-w,1.5*Site.pitch,(back+rear)/2,0.075,Site.pitch-0.024,back-rear-0.1,glass)
+    box(x-w,1.5*Site.pitch,centre,0.048,Site.pitch-0.04,front-rear-0.04,0xacc4c3)
     for _,h in ipairs({1.24,1.31}) do
-        box(x-w,Site.pitch+h,centre,0.056,0.024,front-rear,0xdbe7e2)
+        box(x-w,Site.pitch+h,centre,0.056,0.024,front-rear-0.06,0xdbe7e2)
     end
     -- Recess the cabinet under the last tread to clear the return lane at the floor switch.
     wall(x-w/2,1.50,front+0.46,w,3,0.12,wood)
@@ -62,8 +62,7 @@ function Stairs.build(box,wall)
         box(0.52,roof+0.009,-5.95+i*0.185,7.42,0.018,0.179,M.planks+0x9a6e4b)
     end
     for side=-1,1,2 do
-        wall(x+side*w,roof+1.16,(front+back)/2,0.075,2.32,span,glass)
-        for i=0,3 do box(x+side*w,roof+1.16,front-i*span/3,0.086,2.32,0.09,metal) end
+        shaft(box,wall,x+side*w,roof+1.16,front,back,2.32,metal,glass)
     end
     wall(x,roof+1.16,back,w*2,2.32,0.11,metal)
     wall(x+w/2,roof+1.16,front,w,2.32,0.1,wood)
@@ -77,7 +76,7 @@ function Stairs.rails(k)
             local u = x+side*(w-0.095)
             local y = n*Site.pitch+0.94
             k:rod(u,y+(side==1 and rise or Site.pitch),front-length/2,
-                u,y+Site.pitch/2,turn+length/2,0.038,metal,10)
+                u,y+Site.pitch/2,turn+length/2,0.038,metal,20)
         end
     end
 end

@@ -1,4 +1,5 @@
 local Plan = require("games.linden.island.atlas").klint
+local Stations = require("games.linden.island.stations")
 local Oldtown = require("games.linden.klint.oldtown")
 local Infill = require("games.linden.klint.infill")
 local Belt = require("games.linden.klint.expressway.belt")
@@ -142,6 +143,16 @@ return function(l)
     pad(994,12082,76,76,0x55595a)
     pad(996,12096,23,48,0x783c30)
     pad(1051,12094,15,23,0x918672)
+    if l.zoom>=2 then
+        for _,p in ipairs(Stations.klint) do
+            if p.office then
+                pad(p.x-18,p.z-14,36,25,0x7d8480)
+                for s=-1,1,2 do pad(p.x+s*12.5-4.5,p.z+11,9,5,road) end
+                pad(p.x-6.2,p.z-8.7,12.4,12.6,0x037879)
+                pad(p.office.x-5.65,p.office.z,11.3,5,0x174756)
+            end
+        end
+    end
     roofs(l,Oldtown.houses)
     roofs(l,Infill.houses)
     for _, lot in ipairs(Shipyard.lots) do

@@ -3,11 +3,12 @@
 from math import cos, sin, tau
 
 import greenware as gw
+import numpy as np
 from PIL import Image, ImageDraw
 
 from colour import (CEDAR, CHILLI, CORAL, CREAM, GOLD, HONEY, ICE, INK, JADE, MINT, NAVY,
-                    NUT, PEACH, SALT, SEA, STEEL, SURF, TIN, WINE)
-from prints import menu
+                    NUT, PEACH, SALT, SEA, SURF, TIN, WINE)
+from prints import clover, menu
 
 
 def placemat():
@@ -19,6 +20,9 @@ def placemat():
         draw.line((x, 0, x, 127), fill="#C5AE89")
     for x in (6, 14, 177, 185):
         draw.rectangle((x, 0, x + 3, 127), fill=NAVY)
+    for x in (24, 167):
+        for y in range(2, 128, 8):
+            draw.line((x, y, x, y + 4), GOLD, 2)
     return image
 
 
@@ -35,6 +39,13 @@ def glaze():
     d = ImageDraw.Draw(image)
     for offset, colour, width in ((11, SEA, 7), (25, GOLD, 3), (59, CREAM, 3)):
         d.ellipse((offset, offset, 383 - offset, 383 - offset), outline=colour, width=width)
+    for i in range(16):
+        a = i * tau / 16
+        x, y = 192 + 151 * cos(a), 192 + 151 * sin(a)
+        if i % 4:
+            d.ellipse((x - 3, y - 3, x + 3, y + 3), GOLD)
+        else:
+            clover(d, x, y, 9, SEA)
     return image
 
 
@@ -42,31 +53,43 @@ def teller(m):
     if not m.near:
         m.disc(CREAM, (0, 0, 0.012), 0.154, 0.024, sides=24)
         return
-    profile = [(0.084, 0), (0.155, 0.022), (0.154, 0.028), (0.129, 0.027), (0.106, 0.011)]
+    profile = [(0.084, 0), (0.088, 0.004), (0.114, 0.008), (0.153, 0.021),
+               (0.155, 0.025), (0.153, 0.028), (0.129, 0.027), (0.106, 0.011)]
     if not m.fine:
         profile = [(0.089, 0), (0.154, 0.026), (0.106, 0.011)]
-    dish = m.lathe(glaze, (0, 0, 0), profile, sides=28)
+    dish = m.lathe(glaze, (0, 0, 0), profile, sides=36 if m.fine else 28)
     dish.uv0 = dish.positions[:, :2] / 0.316 + 0.5
 
 
+def crystal():
+    """Continuous reflections and a water line around the opaque goblet."""
+    image = Image.new("RGB", (128, 128), "#8DCED3")
+    d = ImageDraw.Draw(image)
+    for y, colour in ((0, "#428D96"), (16, "#60B3BB"), (38, "#77C8D1"),
+                      (93, SURF), (96, "#9BD9DF"), (109, "#B8E4E4"), (121, ICE)):
+        d.rectangle((0, y, 127, 127), colour)
+    for x in (13, 51, 91, 116):
+        d.polygon([(x, 117), (x + 5, 116), (x + 2, 51), (x, 31)], ICE)
+        d.line((x + 8, 108, x + 6, 55), SURF)
+    return image
+
+
 def glas(m):
-    """Faceted blue glass with baked highlights, as the game accepts opaque base colour only."""
     if not m.near:
         m.disc(MINT, (0, 0, 0.079), 0.041, 0.158, sides=20)
         return
     if not m.fine:
-        m.lathe(JADE, (0, 0, 0), [(0.041, 0), (0.012, 0.023), (0.012, 0.06), (0.044, 0.082)])
-        m.disc("#86D5DC", (0, 0, 0.119), 0.044, 0.082, sides=14)
+        m.lathe(JADE, (0, 0, 0), [(0.041, 0), (0.01, 0.013), (0.01, 0.059),
+                                  (0.044, 0.092), (0.044, 0.16)], sides=18)
+        m.disc(SURF, (0, 0, 0.16), 0.04, 0.002, sides=16)
         return
-    m.lathe(JADE, (0, 0, 0), [(0.039, 0), (0.043, 0.005), (0.018, 0.013),
-                               (0.011, 0.046), (0.043, 0.088)], sides=12)
-    m.lathe("#86D5DC", (0, 0, 0), [(0.042, 0.084), (0.046, 0.129), (0.044, 0.16),
-                                    (0.04, 0.16), (0.039, 0.107)], sides=12)
-    m.disc(SURF, (0, 0, 0.119), 0.041, 0.005, sides=12)
-    m.lathe(ICE, (0, 0, 0), [(0.044, 0.157), (0.045, 0.161), (0.04, 0.161), (0.04, 0.157)], sides=12)
-    for i in (0, 3, 6, 9):
-        a = (i + 0.5) * tau / 12
-        m.box(ICE, (0.044 * cos(a), 0.044 * sin(a), 0.125), (0.003, 0.005, 0.051), turn=(0, 0, 360 * a / tau))
+    profile = [(0.039, 0), (0.043, 0.005), (0.016, 0.011), (0.009, 0.019),
+               (0.009, 0.05), (0.016, 0.061), (0.037, 0.077), (0.045, 0.098),
+               (0.046, 0.127), (0.044, 0.159), (0.043, 0.161), (0.04, 0.16),
+               (0.041, 0.121)]
+    glass = m.lathe(crystal, (0, 0, 0), profile, sides=20)
+    glass.uv0[:, 1] = 0.01 + 0.98 * glass.positions[:, 2] / 0.161
+    glass.uv0[glass.normals[:, 2] > 0.999] = (0.25, 0.74)
 
 
 def serviette(m):
@@ -92,16 +115,19 @@ def handle(m):
     m.box(GOLD, (0, -0.004, 0.006), (0.02, 0.014, 0.013), 0.003)
     if m.fine:
         for y in (-0.084, -0.031):
-            m.disc(HONEY, (0, y, 0.012), 0.003, 0.002, sides=6)
+            m.disc(HONEY, (0, y, 0.012), 0.003, 0.002, sides=8)
 
 
 def gabel(m):
     handle(m)
     if m.near:
         m.box(TIN, (0, 0.025, 0.009), (0.01, 0.061, 0.005), 0.002)
-        m.box(ICE, (0, 0.057, 0.011), (0.03, 0.023, 0.004))
+        shoulder = [(-0.005, 0.043), (0.005, 0.043), (0.015, 0.058),
+                    (0.015, 0.068), (-0.015, 0.068), (-0.015, 0.058)]
+        m.put(ICE, gw.loft([shoulder], 0.004, at=(0, 0, 0.009)))
         for i in (-1.5, -0.5, 0.5, 1.5):
-            m.box(TIN, (i * 0.008, 0.086, 0.013), (0.004, 0.043, 0.004), turn=(7, 0, 0))
+            m.put(TIN, gw.loft([(0.004, 0.004), (0.002, 0.002)], 0.042, axis="+y",
+                               at=(i * 0.008, 0.065, 0.011), turn=(7, 0, 0)))
 
 
 def messer(m):
@@ -109,17 +135,26 @@ def messer(m):
     if m.near:
         shape = [(-0.008, -0.003), (0.008, -0.003), (0.009, 0.116),
                  (-0.002, 0.114), (-0.013, 0.095), (-0.013, 0.03)]
+        if m.fine:
+            shape[2:5] = [(0.009, 0.111), (0.007, 0.115), (0.003, 0.116),
+                          (-0.004, 0.112), (-0.011, 0.102), (-0.013, 0.093)]
         m.put(TIN, gw.loft([shape], 0.005, at=(0, 0, 0.004)))
         if m.fine:
-            m.box(ICE, (0.007, 0.057, 0.009), (0.003, 0.113, 0.002))
+            m.box(ICE, (0.006, 0.056, 0.009), (0.003, 0.113, 0.002))
 
 
 def loeffel(m):
     handle(m)
     if m.near:
         m.box(TIN, (0, 0.022, 0.009), (0.011, 0.054, 0.004))
-        m.oval(STEEL, (0, 0.07, 0.008), (0.024, 0.036, 0.008), sides=10)
-        m.oval(ICE, (0, 0.07, 0.014), (0.021, 0.031, 0.004), sides=10)
+        profile = [(0.007, 0), (0.016, 0.004), (0.024, 0.012), (0.023, 0.014),
+                   (0.015, 0.006), (0.007, 0.002)]
+        if not m.fine:
+            profile = [(0.007, 0), (0.024, 0.014), (0.007, 0.002)]
+        bowl = m.lathe(TIN, (0, 0, 0), profile, sides=16)
+        bowl.positions[:, 1] = bowl.positions[:, 1] * 1.5 + 0.07
+        bowl.normals[:, 1] /= 1.5
+        bowl.normals /= np.linalg.norm(bowl.normals, axis=1, keepdims=True)
 
 
 def menue(m):

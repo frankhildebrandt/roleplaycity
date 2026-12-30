@@ -8,8 +8,9 @@ def caster(m, x, y, radius, brake=False):
     if m.lod:
         m.box("rubber", (x, y, r), (r, 1.65 * r, 2 * r))
         return
-    m.disc("rubber", (x, y, r), r, r * .78, 10, 0)
-    m.disc("steel", (x, y, r), r * .63, r * .91, 8, 0)
+    m.turned("rubber", [(-.39*r, .82*r), (-.28*r, r), (.28*r, r), (.39*r, .82*r)],
+             12, (x, y, r), axis=0)
+    m.disc("steel", (x, y, r), r * .63, r * .91, 12, 0)
     m.disc("marine", (x, y, r), r * .27, r * 1.04, 8, 0)
     m.box("zinc", (x, y + r * .65, r * 1.83), (.86 * r, .84 * r, r * 1.35), -.30)
     if brake:

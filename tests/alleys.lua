@@ -55,7 +55,7 @@ for _, door in pairs(world.objects.entrances) do
         for side = -1, 1, 2 do
             assert(not world:blocked(door.x + side*door.sin, door.z + side*door.cos, Game.radius))
         end
-    elseif (door.floor or 0) > 0 then
+    elseif door.interior or (door.floor or 0) > 0 then
         -- Interior and balcony thresholds lead onto their own floor, not onto a public street.
         local view = require("games.linden.levels").view(world,door.floor)
         for side = -1, 1, 2 do

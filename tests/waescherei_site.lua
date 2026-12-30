@@ -27,12 +27,16 @@ end
 
 local function assets(world, site)
     local used, lights = {}, 0
+    local shelter = {waescherei_waschmaschine=true,waescherei_trockner=true,waescherei_wagen=true}
     for _, item in ipairs(world.objects.all) do
         if math.abs(item.cx-site.x) < site.rx and math.abs(item.cz-site.z) < site.rz then
             local problem = Placement.check(world, item, item)
             assert(not problem, item.shape.id .. " " .. tostring(problem))
         end
-        if item.shape.id:match("^waescherei_") then
+        if item.shape.id:match("^waescherei_") and item.z>10000 then
+            assert(item.fixed and shelter[item.shape.id] and math.abs(item.x+239)<4 and math.abs(item.z-11743)<2)
+            shelter[item.shape.id] = nil
+        elseif item.shape.id:match("^waescherei_") then
             assert(math.abs(item.x-site.x) < site.rx and math.abs(item.z-site.z) < site.rz)
             used[item.shape.id] = (used[item.shape.id] or 0) + 1
         end
@@ -44,6 +48,7 @@ local function assets(world, site)
         for _, level in ipairs(lod) do assert(level.batches <= 3 and level.triangles > 0, id) end
         count = count + 1
     end
+    assert(not next(shelter))
     assert(count == 29 and used.waescherei_tuer == 5 and used.waescherei_trockner == 3)
     assert(used.waescherei_waschmaschine == 2 and used.waescherei_beladung == 1)
     assert(used.waescherei_wagen == 2 and used.waescherei_ladung == 2)

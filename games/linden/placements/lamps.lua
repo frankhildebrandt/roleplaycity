@@ -1,4 +1,20 @@
 local Lamps = {}
+local fires = setmetatable({}, {__mode = "k"})
+
+-- Rebuild the short list only when the renderer refreshes its fixed fixtures.
+function Lamps.collectFires(renderer)
+    fires[renderer] = {}
+end
+
+function Lamps.flicker(renderer, seconds)
+    local list = fires[renderer]
+    if not list then return end
+    for _, lamp in ipairs(list) do
+        local t = seconds + (lamp.x*.173 + lamp.z*.317)%1 * 17
+        local heat = 1.08 + .14*math.sin(7.7*t) + .09*math.sin(13.4*t) + .045*math.sin(23.1*t)
+        renderer:light(lamp.x, lamp.y, lamp.z, lamp.radius, lamp.color, lamp.power*heat, lamp.open)
+    end
+end
 
 -- Use the transformed fixtures in the current group, including in rotated demos.
 function Lamps.fixtures(objects, first, id)
@@ -10,11 +26,16 @@ function Lamps.fixtures(objects, first, id)
     return fixtures
 end
 
--- Submit every lamp in every frame. The renderer fades and sorts them, so no room has to count its lights.
+-- Standalone previews without a fixture cache still receive all the lights.
 function Lamps.all(lamps, color)
     return function(renderer)
+        local list = fires[renderer]
         for _, lamp in ipairs(lamps) do
-            renderer:light(lamp.x, lamp.y, lamp.z, lamp.radius, lamp.color or color, lamp.power, lamp.open)
+            if lamp.fire and list then
+                list[#list+1] = lamp
+            else
+                renderer:light(lamp.x, lamp.y, lamp.z, lamp.radius, lamp.color or color, lamp.power, lamp.open)
+            end
         end
     end
 end

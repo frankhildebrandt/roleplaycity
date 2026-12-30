@@ -3,6 +3,7 @@ local patches = require("games.linden.klint.houses.patches")
 local ends = require("games.linden.klint.houses.ends")
 local M = require("games.linden.scenery.materials")
 local Shops = require("games.linden.klint.houses.shops")
+local Rooms = require("games.linden.klint.window_rooms")
 local iron, bronze = M.iron+0x383c3c, 0xb99660
 local stone = M.exterior(M.concrete)+0x877b6b
 local shutters = M.palette(M.iron,{0x67665a,0x505350,0x43504f,0x634438,0x797265})
@@ -10,7 +11,7 @@ local glass = M.glass+0x33444b
 
 -- Goods doors face the kerb, with hit-and-miss ventilation and a salvaged lintel.
 local function shutter(k, x, z, w, c)
-    k:box(x, 1.68, z, w, 3.36, 0.16, c)
+    k:box(x, 1.68, z, k.detail==0 and w-0.16 or w, 3.36, 0.16, c)
     k:box(x, 3.45, z, w+0.38, 0.28, 0.48, iron)
     k:panel(x, 2.45, z+0.097, w-0.6, 0.34, glass)
     if k.detail > 0 then return end
@@ -25,11 +26,11 @@ local function portico(k, b, z)
     local grand = b.style == "finance"
     local w = grand and 6.4 or 4.1
     k:box(0, 1.68, z, w, 3.36, 0.34, iron)
-    k:panel(0, 1.77, z+0.19, w-0.56, 2.99, glass)
+    k:panel(0, 1.77, z+0.19, w-0.56, 2.99, Rooms.tint(Rooms.plan(b,true),b.seed))
     for i = -2, 2 do
-        k:box(i*(w-0.56)/4, 1.68, z+0.2, 0.076, 3.36, 0.12, bronze)
+        k:box(i*(w-0.56)/4, 1.68, z+0.215, 0.076, 3.36, 0.09, bronze)
     end
-    k:box(0, 2.61, z+0.2, w, 0.092, 0.14, bronze)
+    k:box(0, 2.61, z+0.2, w-0.08, 0.092, 0.14, bronze)
     k:box(0, 3.49, z+0.86, w+1.2, 0.28, 2.18, grand and iron or 0x243b36)
     k:box(0, 3.56, z+1.94, w+1.22, 0.062, 0.06, bronze)
     for s = -1, 1, 2 do
@@ -41,7 +42,7 @@ local function portico(k, b, z)
 end
 
 local function residential(k, z, rough)
-    k:box(0, 1.48, z-0.08, 2.04, 2.96, 0.38, stone)
+    k:box(0, 1.46, z-0.08, 2.04, 3, 0.38, stone)
     k:panel(0, 1.33, z+0.13, 1.63, 2.66, iron)
     k:panel(0, 1.76, z+0.15, 1.4, 1.44, glass)
     k:box(0, 3.04, z+0.27, 2.65, 0.21, 1.16, rough and iron or stone)
@@ -55,9 +56,9 @@ local function residential(k, z, rough)
     k:box(0, 2.92, z+0.32, 0.51, 0.085, 0.14, 0x01ffca83)
 end
 
-local function streetBay(k, x, z, w, rough)
+local function streetBay(k, x, z, w, rough, tint)
     k:panel(x, 1.91, z, w, 2.09, iron)
-    k:panel(x, 1.91, z+0.042, w-0.21, 1.89, glass)
+    k:panel(x, 1.91, z+0.042, w-0.21, 1.89, tint)
     k:panel(x, 2.38, z+0.077, w, 0.08, iron)
     k:panel(x, 1.91, z+0.077, 0.079, 2.09, iron)
     if k.detail > 0 then return end
@@ -72,6 +73,7 @@ return function(k, b)
     ends(k, b)
     patches(k,b)
     local rough = b.style == "tenement" or b.style == "estate"
+    local plan = not b.store and Rooms.plan(b,true)
     local loading = b.style == "mill" or b.style == "loft" or b.style == "quay"
     local gap = 2
     if b.store then
@@ -97,10 +99,11 @@ return function(k, b)
             if rough and (b.seed+i+s)%7 == 0 then
                 shutter(k, x, z, span/count-0.53, M.iron+0x574b3e)
             else
-                streetBay(k, x, z, span/count-0.71, rough)
+                local tint = plan and Rooms.tint(plan,b.seed+s*i) or glass
+                streetBay(k, x, z, span/count-0.71, rough, tint)
             end
         end
-        k:box(s*(b.w/2-0.54), 2.05, z-0.05, 0.13, 4.1, 0.13, iron)
+        k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, iron)
     end
     if b.store then return end
     k:box(0, 0.22, 0, b.w-0.16, 0.57, b.d-0.16, stone)

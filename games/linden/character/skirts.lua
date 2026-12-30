@@ -14,13 +14,17 @@ Skirts.names = {
     "Drehtakt · Tellerrock", "Sortierfach · Arbeitsrock",
     "Kurzschluss · Punkkilt",
 }
+for _, item in ipairs(require("games.linden.editor.klint.bottoms")) do
+    local cut = item[3].skirt
+    if cut then Skirts.names[cut] = item[1] end
+end
 
 -- Fit the waistband only on the outer skirt. Hosiery belongs to the shared leg mesh.
 function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local cut = look.skirt
     if cut == 1 or not Skirts.names[cut] then return end
     local body = bodies[look.body]
-    local pack = cut >= 24 and "kaje-" .. body or cut >= 22 and "service-" .. body or body
+    local pack = cut >= 25 and "klint-" .. body or cut >= 24 and "kaje-" .. body or cut >= 22 and "service-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/skirts-" .. pack .. ".glb")
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)

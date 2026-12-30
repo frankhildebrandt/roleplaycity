@@ -36,7 +36,11 @@ local function change(body)
         end
         local shoes = parts[id >= 9 and 6 or 5]
         if id <= 5 then
-            assert(shoes.kind == 4 and shoes.mesh == civilian[5].mesh)
+            local matched = false
+            for _, item in ipairs(civilian) do
+                if item.mesh == shoes.mesh and item.texture == shoes.texture then matched = true end
+            end
+            assert(shoes.kind == 4 and matched)
         else
             assert(shoes.kind == 14 and shoes.variant == 13)
         end

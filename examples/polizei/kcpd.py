@@ -55,7 +55,7 @@ def runner():
 
 
 def mat(m):
-    m.box("ink", (0, 0, .006), (3.36, 1.14, .012))
+    m.box("ink", (0, 0, .006), (3.36, 1.14, .012), .005)
     if m.lod < 2:
         m.panel(runner(), (0, 0, .013), 3.32, 1.10, turn=(-90, 0, 0))
 
@@ -168,7 +168,7 @@ RECIPES = {
     "kcpd_counter": partial(joinery.schalter, artwork=badge),
     "kcpd_safe": partial(equipment.waffenschrank, artwork=partial(plate, "KCPD  /  ARMORY"), badge=badge),
     "kcpd_board": partial(equipment.lagebild, artwork=chart),
-    "kcpd_chief": partial(equipment.tischschild, artwork=partial(plate, "CHIEF OF POLICE")),
+    "kcpd_chief": partial(equipment.tischschild, artwork=partial(plate, "CHIEF OF POLICE"), wood="veneer"),
     "kcpd_map": partial(office.revierkarte, artwork=chart),
     "kcpd_notices": partial(office.pinnwand, artwork=partial(roster, True)),
     "kcpd_radio": partial(office.funkgeraet, artwork=channel),

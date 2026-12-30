@@ -5,10 +5,12 @@ local Grade = {}
 
 -- Crown Walk climbs from the bridge landing and rejoins Beacon Point between numbers 3 and 5.
 Grade.path = curve({
-    697,12642, 693,12629, 681,12611, 664,12595, 675,12584,
+    701.6,12642.28, 701.1,12639.8, 692,12630, 681,12611, 664,12595, 675,12584,
     691,12582, 735,12584, 758,12581, 782,12574, 808,12562,
-    834,12550, 860,12537, 877,12539, 880,12554, 881,12567,
+    834,12550, 860,12537, 877,12539, 880,12554, 880,12567,
 },false,2)
+-- Leave a full paving course for the transition to the raised sidewalk.
+table.remove(Grade.path,2)
 
 local function smooth(t)
     t = min(1,max(0,t))
@@ -25,17 +27,17 @@ for i=2,#Grade.path do
     local size = dx*dx+dz*dz
     distance = distance+math.sqrt(size)
     b.y = max(0,min((distance-12)/9,6+(b.x-682)/12,10,10-(b.x-758)/12))
-    segments:add({a=a,b=b,dx=dx,dz=dz,size=size},min(a.x,b.x)-14,min(a.z,b.z)-14,
+    segments:add({x=a.x,z=a.z,y=a.y,dy=b.y-a.y,dx=dx,dz=dz,size=size},min(a.x,b.x)-14,min(a.z,b.z)-14,
         max(a.x,b.x)+14,max(a.z,b.z)+14)
 end
 
 local function nearest(x,z)
     local gap,h = 14^2,0
     for _,p in ipairs(segments:at(x,z) or {}) do
-        local u,v = x-p.a.x,z-p.a.z
+        local u,v = x-p.x,z-p.z
         local t = min(1,max(0,(u*p.dx+v*p.dz)/p.size))
         local d = (u-t*p.dx)^2+(v-t*p.dz)^2
-        if d<gap then gap,h = d,p.a.y+(p.b.y-p.a.y)*t end
+        if d<gap then gap,h = d,p.y+p.dy*t end
     end
     return math.sqrt(gap),h
 end
@@ -56,7 +58,8 @@ function Grade.sample(x,z,d,plots,base)
     end
     local gap,y = nearest(x,z)
     local h = max(base,pad)
-    h = h+(y-h)*smooth((11-gap)/7)
+    -- Leave a bedding layer under the uphill edge of the paving.
+    h = h+(max(0,y-0.045)-h)*smooth((11-gap)/7)
     h = min(h,cap+max(0,4-gap)*0.3)
     return h*smooth((d-0.8)/6)*smooth((clear-2.7)/3)
 end

@@ -2,7 +2,7 @@
 
 import greenware as gw
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from examples.restaurant.model import Model
 
@@ -38,6 +38,17 @@ def burst():
     return Image.fromarray(np.clip(paint, 0, 255).astype("uint8"))
 
 
+def pickup():
+    """Six slotted pole pieces sit directly below the strings."""
+    image = Image.new("RGB", (138, 44), SILVER)
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((1, 1, 136, 42), 8, outline=STEEL, width=3)
+    for x in range(19, 120, 20):
+        d.ellipse((x-7, 15, x+7, 29), IVORY, STEEL, 2)
+        d.line((x-4, 25, x+4, 19), BLACK, 2)
+    return image
+
+
 def neck(m):
     m.box(MAPLE, (0, -.015, .603), (.058, .042, .49), .007)
     m.box("#492B26", (0, -.037, .601), (.055, .012, .478))
@@ -70,13 +81,15 @@ def hardware(m):
         m.put(IVORY, gw.loft([guard], .004, axis="-y", at=(0, -.029, 0), crease_deg=55))
         for z in (.234, .318):
             m.box(RUBBER, (0, -.037, z), (.081, .012, .037), .004)
-            m.box(SILVER, (0, -.043, z), (.069, .004, .022))
+            cover = m.box(SILVER, (0, -.043, z), (.069, .004, .022), .0015)
+            front(m, cover, pickup)
         for x, z in ((.117, .147), (.078, .122)):
             m.disc(BRASS, (x, -.039, z), .017, .021, "+y", 14)
             m.disc(GOLD, (x, -.05, z), .012, .004, "+y", 12)
     m.box(STEEL, (0, -.039, .19), (.083, .021, .021), .003)
     if m.fine:
         for i in range(6):
+            m.box(BRASS, ((i-2.5)*.01, -.05, .19), (.008, .004, .015), .001)
             s = 1 if i > 2 else -1
             x = i-2.5
             m.rail(SILVER, [(x*.010, -.049, .185), (x*.008, -.048, .839),
@@ -90,6 +103,7 @@ def guitar(m):
     shell = instrument.put(WALNUT, gw.loft([shape*.97, shape, shape*.984], .06,
                                              axis="-y", at=(0, .03, .002), crease_deg=44))
     front(instrument, shell, burst)
+    front(instrument, shell, burst, rear=True)
     neck(instrument)
     hardware(instrument)
     mount(m, instrument, (0, -.071, .111), tilt=-9)

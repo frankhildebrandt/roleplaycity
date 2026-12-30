@@ -111,8 +111,13 @@ editor.sheet:change()
 assert(editor.draft.hat == 3)
 editor:save()
 assert(not editor.active and not editor.pending)
-player.state.duty = nil
+player.z, player.state.vest = 12008.5, 2
 editor:open(player, true)
+assert(editor.preview.player.kcpd == 2 and editor.sheet.duty == 2)
+editor:save()
+player.z, player.state.duty, player.state.vest = trip.z, nil, nil
+editor:open(player, true)
+assert(not editor.preview.player.kcpd)
 local sheet = editor.sheet
 assert(sheet)
 sheet:select(2)

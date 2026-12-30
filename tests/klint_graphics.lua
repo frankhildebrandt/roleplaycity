@@ -11,7 +11,7 @@ local scene = Scene.new(world, style, require("engine.client.fonts").new())
 scene:configure(require("tests.film")())
 local time = 0
 
-local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather)
+local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds)
     if arg[4] and arg[4]~="transit" and not (","..arg[4]..","):find(","..name..",",1,true) then return end
     local camera = {eye={x=x,y=y,z=z}, target={x=tx,y=ty,z=tz}, yaw=math.atan2(tx-x,z-tz), overview=name~="kinterview" and name~="kinterview2"}
     local focus = {id=0, x=x, z=z}
@@ -20,7 +20,7 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather)
         focus.x,focus.z = 612.70,12049.49
     end
     time, style.fov = time+1, fov
-    world.environment = Game.environment.preview(hour, 0, weather or {0.64,0,0.07,0.56})
+    world.environment = Game.environment.preview(hour, seconds, weather or {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
     -- Store windows sample the last frame. Let them reflect this street, not the previous viewpoint.
     if window.backend then
@@ -34,6 +34,49 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather)
     assert(window.screenshot(output.."/"..name..".png"))
     window.finish()
     print(name)
+end
+
+view("giltlimes",508,1.76,11876,511,3.8,11847,66,16.3)
+view("klintgrime",1019.4,1.66,11884.1,1022,0.42,11887,65,16)
+view("presslane",157.4,1.8,12064.7,159.51,1.1,12062,68,16)
+view("coffeesign",364,1.8,11600,369.15,3.5,11601.76,59,21)
+view("crownposter",348,1.7,12258,348.55,1.1,12253,65,15)
+view("halepass",136,1.67,12172.15,166,2.1,12169,69,16)
+view("keyspass",228,1.7,12163.85,270,2,12166,69,16)
+view("radiopass",514,1.55,12163.85,540,1.8,12166,69,16)
+view("crownplanter",680,7.14,12583.25,680.8,6.51,12589.8,65,16)
+view("railwaymerge",-270,23,11713,-264,0,11689,64,16.3)
+view("dyersmerge",1092,20,12242,1079,0,12264,66,16.3)
+view("beltfoot",24,11,12561,26,0,12587,64,16.3)
+view("gridcorner",214,1.56,11877,210,0,11874,64,16.3)
+view("canalcross",-279,22,12659,-279,0,12678,65,16.3)
+view("ashramps",983,15,11761,984,3,11818,66,16)
+view("ashdown",961,11,11955,970,7,11994,72,16)
+view("millramps",-168,16,12099,-168,2,12041,68,16)
+view("wharfgantry",540,10.66,11683,507,14,11685,58,16.4)
+view("ashgantry",979,10.62,11814,982,14,11850,62,18.3)
+view("beltsteel",981,10.6,11926,978,10.6,11958,69,16)
+view("chainlights",195,1.55,11786.5,223,4.2,11786.5,54,17)
+view("chainblade",218.5,1.55,11802,220,4.1,11777,54,18.6)
+view("parkstop",288,1.55,11882.5,301,2.1,11886.8,58,16)
+view("wrongway",999,1.65,11782,997,2.5,11798,53,17)
+view("crosslight",314,1.67,11799,312,3.8,11781,61,17)
+view("mistgreen",259,1.66,11604,255.16,.65,11602,65,16)
+view("crownjoin",697.8,5.4,12648.5,699,0.12,12642,63,16)
+view("crownjoin2",883,4,12571,881,0.12,12567,65,16)
+view("anchorline",-91.21,2.4,12735.4,-93.46,5.75,12739.87,67,16)
+view("belmontbreakfast",860.72,4.7,12728.42,858.32,3.8,12725.22,71,16)
+view("curbwear",-343,1.56,11883,-343.8,0.13,11886,61,15)
+for _,item in ipairs(world.objects.all) do
+    local id = item.shape.id
+    if id=="eigenheim_ofen" or id=="pizzeria_ofen" or id=="fishery_fassofen"
+        or id=="story_feuer" or id=="fishery_raeucherhof" then
+        local x = id=="fishery_raeucherhof" and 2.196 or 0
+        local z = x>0 and -9.93 or id=="pizzeria_ofen" and 1 or 0
+        local h = id=="pizzeria_ofen" and 1.35 or .61
+        local tx,tz = item.x+x*item.c+z*item.s,item.z+z*item.c-x*item.s
+        view(id,tx+item.s*1.98,item.y+h+.46,tz+item.c*1.98,tx,item.y+h,tz,53,18)
+    end
 end
 
 view("asphaltdry",390,2.18,11782.2,370,0.06,11788.2,63,16.5,nil,{0.17,0,0.035,0})
@@ -324,6 +367,12 @@ view("cigarettes",68.36,1.51,13063.69,67.18,1.02,13065.48,62,16.9)
 view("dutyvend",91.55,1.58,13094.71,91.98,1.17,13097.54,73,16.9)
 view("taxivend",92.36,1.57,13052.58,94.64,1.05,13055.45,68,20.2)
 
+if arg[4]=="interviewframe" then
+    local door=assert(world:nearDoor({x=61,z=13092.1},Game.reach))
+    world.open[door.id]=true
+    view("interviewframe",61.92,1.8,13093.65,60.53,1.69,13091,59,16.5)
+end
+
 if arg[4]=="gateopen" then
     for _,door in ipairs(world.objects.airportGates) do
         if door.access=="apron" then world.open[door.id]=true end
@@ -432,13 +481,16 @@ view("kriverwest",710.8,1.46,11984.59,690.7,1.77,11974.5,63,16.5,nil,{0.07,0,0.0
 view("kriverbend",710.16,1.63,11984.77,692.31,1.56,12002.84,63,16.5,nil,{0.07,0,0.07,0})
 
 local crown = require("games.linden.klint.breakers.crown.site")
-local function villa(name,n,u,h,v,a,b,d,fov,hour)
+local function villa(name,n,u,h,v,a,b,d,fov,hour,seconds)
     local x,z = crown.point(u,v)
     local tx,tz = crown.point(a,d)
-    view(name,x,crown.floor(n)+h,z,tx,crown.floor(n)+b,tz,fov,hour or 16.5)
+    view(name,x,crown.floor(n)+h,z,tx,crown.floor(n)+b,tz,fov,hour or 16.5,nil,nil,seconds)
 end
 villa("crownstreet",0,0,1.66,18,0,4.36,0,70)
 villa("crownentry",0,0,1.56,10.7,0,1.54,6,65)
+villa("crownfire",0,-6.18,0.84,-1.62,-7.86,0.50,-1.62,46,16.5)
+villa("crownfire2",0,-6.18,0.84,-1.62,-7.86,0.50,-1.62,46,16.5,.39)
+villa("crownhearth",0,-5.27,1.52,-0.16,-7.86,0.74,-1.62,63,22)
 villa("crownliving",0,1,1.67,5.7,-3.6,1.24,-1.9,76)
 villa("crownkitchen",0,0,1.63,-3,6,1.32,3.8,77)
 villa("crownstairs",0,2.1,1.6,3,6.35,1.41,-2,70)
@@ -460,3 +512,4 @@ villa("crownchair2",1,-5.32,1.24,1.55,-2.34,1.16,4.43,76)
 villa("crownguest",1,2.37,1.6,-0.46,2.61,1.18,-5.23,74)
 villa("crownprivacy",1,5.75,1.6,1.52,4.11,1.28,-2.61,74)
 villa("crownflight",1,5.17,0.86,-3.09,3.55,1.08,-4.15,78)
+require("tests.klint_city_views")(view)

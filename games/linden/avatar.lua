@@ -1,3 +1,4 @@
+local KCPD = require("games.linden.duty.kcpd")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
@@ -56,14 +57,15 @@ end
 
 function Avatar:animate(player, time, actors, world)
     local code, duty, gear = player.state.look, player.state.duty, player.state.tank ~= nil
-    local replace = self.duty ~= duty or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
+    local kit = player.kcpd or KCPD.kit(player)
+    local replace = self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
     if self.code ~= code or replace then
         local look = Look.decode(code)
-        if duty then look = require("games.linden.duty.appearance").dress(look, duty) end
+        if duty then look = require("games.linden.duty.appearance").dress(look, duty, kit) end
         if gear then Gear.fit(look) end
         if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
         self.coat = Coat.new(self.parts, look, self.coat, time)
-        self.look, self.code, self.duty, self.gear = look, code, duty, gear
+        self.look, self.code, self.duty, self.gear, self.kit = look, code, duty, gear, kit
     end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)

@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from brot import CRUST, FLOUR, HONEY, bakery_case
+from brot import CRUST, FLOUR, HONEY, bakery_case, crust
 from elektro import shade
 from printshop import (BIRCH, CEDAR, DARK, DEEP, GOLD, INK, OAK, PAPER, PETROL, SILVER, WALNUT, WHITE,
                        canvas, label, text, wood)
@@ -119,25 +119,45 @@ def kaffeebar(m):
     m.panel(menu(), (0, 2.229, -.369), 1.682, .883)
     if m.lod < 2:
         m.box(GOLD, (0, 2.724, -.432), (1.87, .044, .154))
+        if not m.lod:
+            for x in (-.858, .858):
+                m.bar(GOLD, (x, 1.794, -.362), (x, 2.671, -.362), .012, 12)
+            m.panel(wood(OAK), (0, .524, .462), 1.56, .617)
         for i in range(2):
             x = .65 + i * .121
-            m.profile(PAPER, (x, 1.02, -.076), ((0, .038), (.267, .055)), 10, top=WALNUT)
+            m.profile(PAPER, (x, 1.02, -.076), ((0, .038), (.267, .055)), 20 if not m.lod else 10, top=WALNUT)
             if not m.lod:
                 for j in range(6):
-                    m.disc(WHITE, (x, 1.164 + j * .024, -.076), .058, .009, 10)
+                    m.disc(WHITE, (x, 1.164 + j * .024, -.076), .058, .009, 20)
+
+
+@lru_cache
+def wicker():
+    """Stagger split willow over the vertical stakes."""
+    image, draw = canvas(384, 160, WALNUT)
+    for x in range(0, 384, 12):
+        draw.rectangle((x, 0, x+3, 159), BIRCH)
+    for y in range(0, 160, 8):
+        for x in range(-24 + (y//8 % 2)*12, 384, 24):
+            draw.rounded_rectangle((x+3, y, x+24, y+6), 2, OAK)
+            draw.line((x+6, y+1, x+21, y+1), BIRCH)
+    return image
 
 
 def baguettekorb(m):
     """Slanted sticks rest inside a hooped, tapered bakery basket."""
     m.solid("korb", (0, .493, 0), (.633, .986, .633))
-    m.profile(OAK, (0, 0, 0), ((0, .265), (.73, .326), (.779, .327)), 18, top=WALNUT)
+    sides = 36 if not m.lod else 18
+    m.profile(OAK, (0, 0, 0), ((0, .265), (.73, .326), (.779, .327)), sides, top=WALNUT, wrap=wicker())
     for y, r in ((.079, .283), (.661, .33), (.751, .341)):
-        m.disc(WALNUT if y < .7 else BIRCH, (0, y, 0), r, .047, 18)
+        m.disc(WALNUT if y < .7 else BIRCH, (0, y, 0), r, .047, sides)
     for i in range(7):
         x, z = (i % 3 - 1) * .154, (i // 3 - 1) * .157
         h = .46 + .057 * (i % 3)
         with m.frame((x, .754, z), roll=-x * 56, pitch=z * 57):
-            m.profile(HONEY if i % 2 else CRUST, (0, 0, 0), ((0, .059), (h - .05, .063), (h, .032)), 10)
+            tint = HONEY if i % 2 else CRUST
+            rings = ((0, .059), (h-.074, .063), (h-.025, .053), (h, .022)) if not m.lod else ((0, .059), (h, .052))
+            m.profile(tint, (0, 0, 0), rings, 16 if not m.lod else 10, wrap=crust(tint))
             if not m.lod:
                 for j in range(3):
                     with m.frame((0, h - .127 - j * .112, .062), roll=31):

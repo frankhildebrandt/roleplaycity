@@ -2,7 +2,7 @@ local brands = require("games.linden.brands.optics")
 local Fabrics = require("games.linden.character.fabrics")
 local Eyewear = {names = {"Klassisch"}, brand = {}}
 local rims, makers = {}, {}
-local rig
+local rigs = {}
 
 for _, brand in ipairs(brands) do makers[brand.id] = brand.name end
 
@@ -44,10 +44,22 @@ series("kaimetrik", 49, {{"Küstenflug", 35}})
 series("bogenkoje", 50, {{"Rollkante", 28}})
 series("faltlicht", 51, {{"Störfall", 19}})
 
+-- Brand index and mask clearance follow the lens drawings in klint_extras/optics.py.
+require("games.linden.character.accessories.klint.labels")(Eyewear.names, "eyewear")
+local klint = {
+    {1, 21}, {2, 29}, {1, 24}, {4, 27}, {1, 30}, {4, 19}, {3, 19}, {2, 32},
+    {3, 25}, {2, 31}, {1, 23}, {3, 26}, {3, 20}, {3, 28}, {3, 32}, {1, 30},
+    {2, 21}, {1, 38}, {2, 30}, {4, 37}, {2, 30}, {4, 30}, {4, 27}, {4, 34},
+}
+for i, frame in ipairs(klint) do
+    Eyewear.brand[51+i], rims[51+i] = brands[frame[1]].id, frame[2]
+end
+
 -- The catalogue and the lens shader must agree on which pairs use the clear quadrant.
 function Eyewear.clear(cut)
     return cut < 18 or cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
         or cut >= 46 and cut <= 48
+        or cut >= 52 and cut <= 55 or cut == 61 or cut == 62 or cut >= 65 and cut <= 67 or cut == 70
 end
 
 function Eyewear.rim(look)
@@ -74,7 +86,9 @@ end
 function Eyewear.fit(look, add, parts, targets, animated)
     local cut = look.eyewear
     if not rims[cut] then return end
-    rig = rig or Rig.new("assets/characters/eyewear-catalog.glb")
+    local pack = cut >= 52 and "klint" or "catalog"
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/eyewear-" .. pack .. ".glb")
+    local rig = rigs[pack]
     local texture = "eyewear-finishes.png"
     local shape = fitHead(look, targets)
     add("eyewearFrame" .. cut, texture, 9, Fabrics.palette[look.frameColor] or Fabrics.palette[1], shape, rig)

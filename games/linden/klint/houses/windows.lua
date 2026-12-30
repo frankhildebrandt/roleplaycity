@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local levels = require("games.linden.klint.houses.levels")
 local Masonry = require("games.linden.klint.houses.masonry")
 local shades = {0x344656, 0x3e4e53, 0x42545b, 0x26373e, 0x495658, 0x373f42}
@@ -18,8 +19,9 @@ return function(face, b, low, top, side)
     local gap = width/count
     local w = gap*(modern and 0.91 or factory and 0.79 or scheme.ribbon and 0.82 or 0.54)
     local h = step*(modern and 0.81 or 0.58)
-    if not tower and k.detail<2 then Masonry.relief(face,top,count,gap,scheme) end
+    if not tower and k.detail<2 then Masonry.relief(face,top,count,gap,scheme,side) end
     local skin = face.color
+    local plan = k.detail < 2 and Rooms.plan(b)
     local seed = b.seed+math.floor(face.offset*19)+math.floor(low)
     for floor = 1, floors do
         local y = low+(floor-0.5)*step
@@ -30,6 +32,7 @@ return function(face, b, low, top, side)
         end
         face:row(y, h, count, gap, w, function(_, col)
             local key = math.floor(col*11 + seed + floor*7)
+            if plan then return Rooms.tint(plan, key + (side and 43 or 0)) end
             local lit = (key*3+floor*floor)%13 < 3
             return (lit and M.lit or M.glass) + shades[key%#shades+1]
         end)

@@ -42,7 +42,7 @@ local function choices(entry, owned)
 end
 
 function Picker:chosen()
-    return self.role or Dressing.value(self.draft, self.catalogue.field)
+    return self.piece or self.role or Dressing.value(self.draft, self.catalogue.field)
 end
 
 function Picker:filter(group)
@@ -56,6 +56,7 @@ end
 -- Every trial starts at the same outfit. Merely paging past a one-piece must not clear other layers.
 function Picker:trial(id, tile)
     local look = Look.decode(self.source)
+    if self.piece then return self.line.fit(look, id) end
     if self.role then return Roles.fit(look, id) end
     if tile then Pieces.unpack(look) end
     Dressing.set(look, self.catalogue.field, id)
@@ -65,6 +66,19 @@ end
 local function select(picker, id)
     picker.draft = picker:trial(id)
     if picker.role then picker.role = id end
+    if picker.piece then
+        picker.piece = id
+        if id > 0 then
+            local item = picker.line.items[id]
+            if item.section ~= picker.current then picker.related[item.section].select() end
+            local slot = item.slot
+            picker.preview:frame(slot.view, picker.draft)
+            picker.preview.zoom = 1
+            picker:filter(picker.group)
+            if not picker.index then picker:filter(1) end
+            return
+        end
+    end
     picker.index = nil
     for i, group in ipairs(picker.groups) do
         for _, value in ipairs(group.ids) do
@@ -98,6 +112,28 @@ function Picker.gallery(editor)
     self.history = History.new(self.chosen, select)
     select(self, self.role)
     if not self.group then self:filter(1) end
+    return self
+end
+
+-- The collection shares the normal fitting room, but each tile can target a different garment.
+function Picker.klint(editor, section)
+    local line = require("games.linden.editor.klint")
+    local self = setmetatable({
+        source = Look.encode(editor.draft), draft = editor.draft, tiles = {}, wheel = 0,
+        catalogue = {title = "Klint", labels = line.labels}, piece = 0, empty = 0,
+        line = line, preview = editor.preview, related = {}, beforeZoom = editor.preview.zoom,
+    }, Picker)
+    for i, category in ipairs(line.sections) do
+        self.related[i] = {name = category.name, select = function()
+            self.current = i
+            self.groups = {{name = "Alle · " .. #category.ids, ids = category.ids}}
+            for _, group in ipairs(category.groups) do self.groups[#self.groups + 1] = group end
+            self.catalogue.title = "Klint · " .. category.name
+            self:filter(1)
+        end}
+    end
+    self.history = History.new(self.chosen, select)
+    self.related[section or 1].select()
     return self
 end
 

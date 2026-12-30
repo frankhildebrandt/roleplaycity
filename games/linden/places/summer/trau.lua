@@ -111,13 +111,17 @@ local function registry(k)
 end
 
 local function pew(k)
-    k:box(0,0.424,0, 2.32,0.135,0.595,white)
-    k:box(0,0.788,0.258, 2.32,0.319,0.094,white)
-    if k.detail < 2 then Paint.face(k,0,0.9,0.308, 2.31,0.032,gilt) end
-    for s = -1, 1, 2 do
-        k:box(s*0.949,0.221,0, 0.116,0.44,0.556,white)
-        if k.detail < 2 then
-            k:box(s*0.95,0.677,0.249, 0.116,0.58,0.134,white)
+    k:bevel(0,0.448,0,2.32,0.059,0.552,white,0.012)
+    k:bevel(0,0.788,0.258,2.32,0.319,0.058,white,0.013)
+    if k.detail<2 then
+        k:box(0,0.9,0.289,2.31,0.024,0.008,gilt)
+        k:box(0,0.38,-0.164,1.9,0.08,0.036,white)
+    end
+    for s=-1,1,2 do
+        k:box(s*0.95,0.21,0,0.089,0.42,0.491,white)
+        k:box(s*0.95,0.677,0.249,0.104,0.58,0.126,white)
+        if k.detail<2 then
+            k:bevel(s*0.95,0.034,0,0.153,0.068,0.573,white,0.011)
             k:box(s*0.95,0.787,0.32, 0.14,0.347,0.039,blush)
             if k.detail == 0 then bloom(k,s*0.95,0.852,0.359,3) end
         end

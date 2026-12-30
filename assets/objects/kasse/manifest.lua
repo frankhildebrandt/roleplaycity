@@ -1,10 +1,11 @@
 return {
-    bounds = {x = 0, y = 0.1992420107, z = 0.002999998629, w = 0.4569999874, h = 0.3984840214, d = 0.3180000037},
+    bounds = {x = 0, y = 0.1992420107, z = 0.005999997258, w = 0.4569999874, h = 0.3984840214, d = 0.324000001},
     levels = {
-        {triangles = 126, batches = 2},
-        {triangles = 92, batches = 2},
+        {triangles = 310, batches = 2},
+        {triangles = 140, batches = 2},
+        {triangles = 102, batches = 2},
     },
     colliders = {
     },
-    textures = 2,
+    textures = 4,
 }

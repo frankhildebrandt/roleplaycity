@@ -5,6 +5,7 @@ local Quay = require("games.linden.scenery.coast.quay")
 local Crane = require("games.linden.klint.freight.crane")
 local Refinery = require("games.linden.klint.freight.refinery")
 local Salvage = require("games.linden.klint.freight.salvage")
+local repairs = require("games.linden.klint.wear.yard")
 local Freight = {}
 local horizon = {x=0, z=0}
 local colors = M.palette(M.iron, {0x943d2b,0x703d32,0x444f4e,0x884434,0x4e5e62,0x994c2e})
@@ -71,6 +72,7 @@ function Freight.draw(g,cell,detail)
     local site = cell.freight
     local k = Frame.new(g,detail == 3 and horizon or cell,site,detail)
     concrete(k,cell.x == -336 and 4.5 or -4.5)
+    if detail==0 then repairs(k,site) end
     if site.crane then Crane.draw(k,site.crane) end
     if site.plant then site.plant.draw(k,site.height) end
     cargo(k,site.stacks)

@@ -2,6 +2,7 @@
 
 from functools import cache
 
+import numpy as np
 from PIL import Image, ImageColor, ImageDraw
 
 from branding import mark
@@ -63,6 +64,24 @@ def outerwear(d, style, colour, seam):
         d.line((x, 200, x+s*29, 150), fill=CREAM, width=2)
 
 
+def weave(sheet, style, colour):
+    """Put the weave under the print so buttons and contrast stitching stay crisp."""
+    y, x = np.indices((sheet.height, sheet.width))
+    if style in ("anzug", "mantel"):
+        diagonal = np.where(x % 16 < 8, x, -x)
+        tone = np.where((y + diagonal) % 6 < 2, 6, -2)
+        if style == "anzug":
+            tone[x % 16 == 0] = 15
+    elif style in ("kleider", "blazer"):
+        tone = 6*np.cos(x*np.pi/16) + 2*((x+y) % 3-1)
+    else:
+        tone = np.where((x % 8 == 0) | (y % 8 == 0), -6, 1)
+    rgb = np.asarray(sheet)
+    fabric = (rgb == ImageColor.getrgb(colour)).all(axis=2)
+    pixels = rgb + (tone * fabric)[..., None]
+    return Image.fromarray(pixels.clip(0, 255).astype("uint8"))
+
+
 @cache
 def fabric(style, colour, *, hanging=False, folded=False):
     """Share one illustration between a hanging sample and a wraparound mannequin UV."""
@@ -109,6 +128,9 @@ def fabric(style, colour, *, hanging=False, folded=False):
             ImageDraw.Draw(sheet).rectangle((0, y, 512, y+8 if style == "shirts" else y+3),
                                            CREAM if style == "shirts" else seam)
     sheet.paste(image, (128, 0))
+    woven = ("anzug", "mantel", "kleider", "blazer") if hanging else ("anzug", "mantel", "parka", "fleece")
+    if not folded and style in woven:
+        sheet = weave(sheet, style, colour)
     if folded:
         return sheet.resize((192, 112), Image.Resampling.LANCZOS)
     return sheet

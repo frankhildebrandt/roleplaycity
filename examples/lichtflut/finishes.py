@@ -67,7 +67,15 @@ def carpet():
         for x in range(-32, 384, 64):
             draw.arc((x, y, x+64, y+28), 0, 180, PETROL, 7)
     for margin, colour, w in ((4, ASH, 4), (13, LIME, 2), (19, CORAL, 4)):
-        draw.rectangle((margin, margin, 383-margin, 287-margin), outline=colour, width=w)
+        draw.rounded_rectangle((margin, margin, 383-margin, 287-margin), 9, outline=colour, width=w)
+    for x in range(28, 362, 12):
+        for y in (9, 278):
+            draw.polygon([(x-4, y), (x, y-3), (x+4, y), (x, y+3)], SAND)
+    for x in range(92, 293, 20):
+        y = 146-round((110**2-(x-192)**2)**.5)
+        draw.line((x, y, x+(192-x)*.15, y+(146-y)*.15), SUN, 3)
     data = np.array(image).astype(int)
     data[::2] = data[::2] * 89 // 100
+    data[1::2, ::3] = data[1::2, ::3] * 94 // 100
+    data[::2, 1::3] = data[::2, 1::3] * 95 // 100
     return Image.fromarray(data.astype("uint8"))

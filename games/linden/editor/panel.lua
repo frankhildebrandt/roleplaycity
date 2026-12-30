@@ -96,7 +96,9 @@ local function stage(editor, layout, over)
     local detail = editor.page == 2 and editor.section == 2
     if small and (#layout.sections > 0 or editor.picker) then
         local hint = editor.picker and "Pfeile wählen  ·  Mausrad blättert" or "Q / E   Bereich wechseln"
+        if wardrobe and not editor.picker then hint = "B   Klint    ·    F   Vorschau" end
         if detail then hint = "Seiten aus Sicht der Figur" end
+        if editor.picker and editor.picker.piece then hint = "Tab   Kategorie    ·    Q / E   Stil    ·    Eingabe   Übernehmen" end
         if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Nächster Look" end
         local width = fonts.body:width(hint, 12, 0) + 22
         rect(zoom.cx - width / 2, layout.h - 15, width, 15, 7, 0xb411232a)
@@ -105,8 +107,9 @@ local function stage(editor, layout, over)
         local hint = "Mit der Maus drehen   ·   Mausrad zum Zoomen"
         if detail then hint = "Seiten aus Sicht der Figur   ·   Rechtsklick zum Zurücksetzen" end
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
-        if wardrobe then hint = "Q / E   Bereich    ·    F   Vorschau    ·    R   Ablegen" end
+        if wardrobe then hint = "B   Klint    ·    Q / E   Bereich    ·    F   Vorschau    ·    R   Ablegen" end
         if editor.picker then hint = "Pfeile   Auswählen    ·    Mausrad   Blättern    ·    Eingabe   Übernehmen" end
+        if editor.picker and editor.picker.piece then hint = "Tab   Kategorie    ·    Q / E   Stil    ·    Eingabe   Übernehmen" end
         if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Weiter    ·    Umschalt + T   Zurück" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
         local width = fonts.body:width(hint, 15, 0) + 24
@@ -146,7 +149,12 @@ local function header(editor, layout, over)
     local headings = {shop = "Anprobe", salon = "Friseur", reset = "Neuanfang"}
     local heading = headings[editor.mode] or "Charakter"
     local width = fonts.serif:width(heading, title, 0)
-    title = math.min(title, title * (diceButton.x - layout.x - 6) / width)
+    if layout.klint then
+        local area = layout.klint
+        button(area, over(area) and border or track)
+        centered(fonts.bold, "B  Klint", area.cx, area.cy, small and 14 or 17, mint)
+    end
+    title = math.min(title, title * ((layout.klint or diceButton).x - layout.x - 12) / width)
     fonts.serif:draw(heading, layout.x, diceButton.cy - title * 0.5, title, paper, 0)
     button(diceButton, over(diceButton) and border or track)
     dice(diceButton.x + (small and 16 or 21), diceButton.cy)

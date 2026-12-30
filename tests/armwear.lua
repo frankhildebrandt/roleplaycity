@@ -17,7 +17,9 @@ local function fit(look)
         if name:match("^armwear") and look.armwear >= 18 then
             pack = look.armwear == 32 and "wash-" or look.armwear >= 23 and "gala-" or "quarter-"
         end
-        if look.armwear >= 33 and not name:match("^armGlove") then
+        if look.armwear >= 41 then
+            pack = name:match("^armwear") and "klint-" or ""
+        elseif look.armwear >= 33 and not name:match("^armGlove") then
             pack = look.armwear >= 35 and "kaizeug-" or "faustwerk-"
         end
         assert(not parts[name] and rig == "assets/characters/armwear-" .. pack .. bodies[look.body] .. ".glb")
@@ -32,7 +34,7 @@ local function fit(look)
 end
 
 -- A disabled selection must leave classic gloves and the old rig cache completely alone.
-assert(#Armwear.names == 40 and #Armwear.sides == 3 and #Armwear.ends == 3)
+assert(#Armwear.names == 64 and #Armwear.sides == 3 and #Armwear.ends == 3)
 for _, look in ipairs({{}, {armwear = 1}, {armwear = 10, duty = true}, {armwear = 7, studio = true}}) do
     look.armEnd = 3
     assert(not Armwear.replaces(look) and not next(fit(look)) and not next(files))
@@ -40,7 +42,9 @@ end
 assert(not next(fit({body = 2, build = 5, fitness = 4, outfit = 1, armwear = 4})) and not next(files))
 
 local kaizeug = {"driver", "valet", "punk", "guard", "workshop", "diver"}
+local finishes = {[34] = 1, [36] = 1, [43] = 1, [44] = 2, [45] = 3, [59] = 1, [61] = 2, [62] = 2}
 local function hands(cut, ending)
+    if cut >= 41 then return "arm" end
     if cut >= 35 then return kaizeug[cut-34] end
     if cut == 34 and ending == 3 then return "box" end
     if cut >= 33 then return "faustwerk" end
@@ -56,7 +60,7 @@ local function check(look)
     end
     local function fabric(name)
         local finish = hands(look.armwear) == "gala" and math.ceil((look.armwear - 22) / 3) or 0
-        if look.armwear == 34 or look.armwear == 36 then finish = 1 end
+        finish = finishes[look.armwear] or finish
         take(name, Fabrics.palette[look.armColor], Fabrics.texture, 15, look.armPrint + finish * 2^20)
     end
     assert(Armwear.replaces(look) == (look.armEnd > 1))

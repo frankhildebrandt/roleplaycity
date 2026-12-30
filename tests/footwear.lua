@@ -55,7 +55,7 @@ local function closet(body)
     assert(look.shoeCut == 1 and look.shoes == 4)
     sheet:change(1)
     assert(look.shoeCut == 1 and look.shoes == 1)
-    for _, cut in ipairs({7, 17, 47, 29}) do
+    for _, cut in ipairs({7, 17, 47, 192, 193, 256, 29}) do
         Dressing.set(look, "shoeCut", cut)
         editor.profile.owned = Ownership.add(editor.profile.owned, look)
     end
@@ -65,7 +65,7 @@ local function closet(body)
     assert(look.shoeCut == 1 and look.shoes == 4)
     sheet:change()
     assert(look.shoeCut == 17)
-    for _, cut in ipairs({29, 47, 1, 1, 7}) do
+    for _, cut in ipairs({29, 47, 192, 193, 256, 1, 1, 7}) do
         sheet:change(1)
         assert(look.shoeCut == cut)
     end
@@ -106,7 +106,8 @@ for cut, code in pairs({
     local owned = Ownership.initial(code)
     assert(Ownership.has(owned, "shoeCut", cut) and not Ownership.has(owned, "shoeCut", 32))
 end
-assert(#Footwear.names == 192 and #Dressing.pairs == 195)
+assert(#Footwear.names == 256 and #Dressing.pairs == 259)
+assert(Look.limits.shoeCut == #Footwear.names)
 for body = 1, 2 do
     palette(body)
     closet(body)

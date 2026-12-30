@@ -29,7 +29,9 @@ function Kit:body(w, d, top, color)
 end
 
 -- Keep the underside of the overhang closed even when the fascia is omitted.
-function Kit:gable(x, z, w, d, y, top, wall, roof, alongX)
+function Kit:gable(x, z, w, d, y, top, wall, roof, alongX, flush)
+    -- Stand the fascia above a closed wall cap, keeping the stepped facade flush.
+    if self.detail <= 1 and not flush then y = y + 0.02 end
     local u, v = w / 2, d / 2
     if alongX then u, v = v, u end
     for s = -1, 1, 2 do

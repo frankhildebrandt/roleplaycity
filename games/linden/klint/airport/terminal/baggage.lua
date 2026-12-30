@@ -18,17 +18,39 @@ local function track(distance)
     return sign*r*math.cos(a),sign*(run/2+r*math.sin(a)),(sign==1 and 0 or math.pi)-a
 end
 
+-- The half-discs meet the straight run at its ends without covering the deck twice.
+local function layer(k,radius,low,high,color)
+    k:box(0,(low+high)/2,0,2*radius,high-low,run,color)
+    local steps = k.detail==0 and 32 or 16
+    for s=-1,1,2 do
+        local centre = s*run/2
+        local u,v = s*radius,centre
+        for i=1,steps do
+            local a = math.pi*i/steps
+            local p,q = s*radius*math.cos(a),centre+s*radius*math.sin(a)
+            k:tri(0,high,centre,p,high,q,u,high,v,color)
+            k:tri(0,low,centre,u,low,v,p,low,q,color)
+            k:tri(u,low,v,u,high,v,p,high,q,color)
+            k:tri(u,low,v,p,high,q,p,low,q,color)
+            u,v = p,q
+        end
+    end
+end
+
 local function belt(k)
     if k.detail > 1 then return end
+    local start = k.g.smooth and k.g:triangles()
+    local bottom = 0.026
     for _,v in ipairs({{1.91,0.49,iron},{1.93,0.52,amber},{1.95,0.59,steel},{1.86,0.61,0x212626},
                        {0.82,0.69,steel},{0.74,0.75,iron}}) do
         local radius,h,c = unpack(v)
-        k:box(0,h/2,0,2*radius,h,run,c)
-        for s=-1,1,2 do k:post(0,0.035,s*run/2,radius,h-0.037,c,nil,32) end
+        layer(k,radius,bottom,h,c)
+        bottom = h
     end
+    if start then k.g:smooth(15,start) end
     for i=0,195 do
         local u,v,a=track(i*half/98)
-        k:box(u,0.616,v,1.02,0.009,0.022,0x4a5050,math.deg(a))
+        k:box(u,0.615,v,0.76,0.01,0.022,0x4a5050,math.deg(a))
     end
     sorting(k,run,r)
 end

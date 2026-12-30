@@ -1,6 +1,7 @@
 """Run in Blender 4.5. Save editable, packed scenes and full LOD/COL exports."""
 
 import json
+from math import radians
 from pathlib import Path
 import sys
 
@@ -52,6 +53,8 @@ def export(raw, name):
         uv.data.foreach_set("uv", [v for pair in part["uv"] for v in pair])
         mesh.materials.append(finish)
         mesh.update()
+        mesh.polygons.foreach_set("use_smooth", part["smooth"])
+        mesh.set_sharp_from_angle(angle=radians(48))
         if mesh.validate(verbose=True):
             raise ValueError(f"Fix invalid geometry in {mesh.name} before exporting")
         obj = bpy.data.objects.new(mesh.name, mesh)

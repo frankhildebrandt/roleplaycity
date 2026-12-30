@@ -8,6 +8,7 @@ local Actions = require("games.linden.economy.actions")
 local world = require("engine.world").new(Game.layout)
 local player = Game.spawn(1,"Robin")
 local players = {player}
+local branches = 0
 player.created, player.state.look = true, Look.encode(Look.neutral())
 Game.characters.join(player)
 
@@ -56,6 +57,10 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
         assert(Actions.apply(wallet,site.id,order)=="bought")
         walk(0,-2)
         walk(0,-9)
+        if site.till then
+            require("tests.klint_branches")(world,player,walk,site,counter)
+            branches = branches+1
+        end
         if site.id=="klintmorrow" then
             local function useDoor(verb)
                 local action,door = Game.interaction(world,player,players)
@@ -132,3 +137,4 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
     Game.updateDoors(world,players,3,Game.radius)
     assert(world:blocked(origin.x,origin.z+0.16,Game.radius))
 end
+assert(branches>=6)

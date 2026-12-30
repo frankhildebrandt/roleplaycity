@@ -1,7 +1,7 @@
 return {
-    bounds = {x = 0, y = 0.5505179411, z = -0.04750560224, w = 0.6639999747, h = 1.096826743, d = 0.6748161614},
+    bounds = {x = 0, y = 0.5494656563, z = -0.04750560224, w = 0.6639999747, h = 1.098931313, d = 0.6748161614},
     levels = {
-        {triangles = 1288, batches = 1},
+        {triangles = 1800, batches = 1},
         {triangles = 140, batches = 1},
         {triangles = 64, batches = 1},
     },

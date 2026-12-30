@@ -1,16 +1,9 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
-local Surface = {road=0.049, base=0.038, bend=0.052, apronTop=0.046}
+local Paving = require("games.linden.klint.wear.paving")
+local Surface = {road=0.049, base=0.038, apronTop=0.046}
 local iron, brass = M.iron+0x353933, M.iron+0x996c39
-local road, stone = M.road+0x383939, M.flags+0x73706a
-local faded, white = M.chalk+0xbd8943, M.chalk+0xb7b4a4
-
--- The exposed base remains below the carriageway where the raised pavement drops away.
-function Surface.corner(k)
-    k:post(0,-0.05,0,5,0.091,stone,5,16)
-    k:post(0,Surface.bend-0.012,0,3.5,0.012,road,3.5,16)
-end
 
 -- Flush concrete links the coach stands to the loop on both sides.
 function Surface.apron(k,w)
@@ -38,19 +31,14 @@ local function drain(k, side)
 end
 
 function Surface.draw(k,p)
-    local w, half = p.length, p.bridge and 6 or 5
-    k:box(0,Surface.base-0.086,0,w,0.172,half*2,stone)
-    k:box(0,Surface.road-0.024,0,w,0.048,7,road)
+    local w = p.length
     if k.detail == 3 then return end
     if p.lamp then lantern(k:at(p.shift,0,0),p.lamp,p.bridge) end
     if not p.clear and not p.entry then return end
-    for s = -1, 1, 2 do
-        Paint.sheet(k,0,0.058,s*3.28,w,0.088,white)
-        Paint.sheet(k,0,0.059,s*0.13,w,0.093,faded)
-    end
     if k.detail > 0 then return end
     if p.index%3 == 1 then drain(k,-1) end
     if p.worn and p.index%2 == 0 then Repairs.teerflicken(k:at(0,0.051,1.9,p.index*31)) end
+    if not p.bridge and w>6 then Paving.lane(k,p,Surface.road) end
 end
 
 return Surface

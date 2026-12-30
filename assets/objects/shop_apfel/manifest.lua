@@ -1,8 +1,8 @@
 return {
-    bounds = {x = 0.001718759537, y = 0.05700000003, z = 0, w = 0.110562481, h = 0.1140000001, d = 0.1122680828},
+    bounds = {x = 0, y = 0.05849999934, z = 0, w = 0.1140000001, h = 0.1169999987, d = 0.1140000001},
     levels = {
-        {triangles = 122, batches = 1},
-        {triangles = 30, batches = 1},
+        {triangles = 290, batches = 1},
+        {triangles = 32, batches = 1},
         {triangles = 12, batches = 1},
     },
     colliders = {

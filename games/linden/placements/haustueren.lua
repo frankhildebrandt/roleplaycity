@@ -82,7 +82,7 @@ function Doors.register(objects)
     local id = first
     for _, item in ipairs(objects.all) do
         local spec = designs[item.shape.id]
-        if spec and not item.index then
+        if spec and not item.index and not item.enclosed then
             id = id + 1
             place(objects, item, spec, id)
             if spec.rear then
@@ -93,6 +93,9 @@ function Doors.register(objects)
     end
     require("games.linden.klint.breakers.crown").doors(function(origin,spec,number)
         return place(objects,origin,spec,first + 10200 + number)
+    end)
+    require("games.linden.klint.breakers.flint").doors(function(origin,spec,number)
+        return place(objects,origin,spec,16200000 + number)
     end)
     for index, site in ipairs(require("games.linden.klint.stores")) do
         local origin = site.origin

@@ -125,7 +125,7 @@ function Doors.frames(g, cell)
                 g:box(x + door.cos*u, door.y + door.h/2, z - door.sin*u,
                     door.jamb, door.h + 0.03, 0.182, 0x13423b, door.yaw)
             end
-        elseif door.swing == 0 then
+        elseif door.swing == 0 and not door.framed then
             local width = door.single and door.w or door.w*2
             g:box(x, door.y + door.h + 0.055, z, width + 0.09, 0.108, 0.172,
                 palettes[door.style][1], door.yaw)
@@ -154,7 +154,8 @@ local function slidingPanels(renderer, meshes, door, world)
     renderer:objects(pair.model, 0, stream)
 end
 
-function Doors.draw(renderer, meshes, door, world)
+function Doors.draw(renderer, meshes, door, world, interior)
+    if door.hotel and (not interior or interior.site~=door.hotel or interior.floor~=door.floor) then return end
     if door.panel then return slidingPanels(renderer, meshes, door, world) end
     local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear)
     local pair = meshes[key] or {}

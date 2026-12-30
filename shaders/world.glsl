@@ -21,6 +21,8 @@ vec3 position;
 #include "shadows.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "fire_uv.glsl"
+#include "hearth.glsl"
 #include "wear.glsl"
 #include "facade.glsl"
 #include "landscape.glsl"
@@ -120,7 +122,8 @@ void main() {
         if ((pixel < abs(lodStep) - 1.0) != (lodStep > 0.0)) discard;
     }
 #endif
-    recordMotion(surface != 13, false);
+    bool burning = surface == 12 && hearthUV(uv);
+    recordMotion(surface != 13 && !burning, false);
     recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
     setDaylight();
@@ -150,6 +153,13 @@ void main() {
 #endif
     stepX = dFdx(offset);
     stepY = dFdy(offset);
+    if (burning) {
+        float t = time + secondary.x;
+        vec3 fire = uv.x < -49.0 ? hearth(uv + 64.0, t)
+            : incandescent(.99-.72*(uv.y+64.0)+.16*sin(t*9.3+(uv.x+48.0)*43.0));
+        finalColor = collected(mix(fire, airColor(-v), hazeAt(dist)), vec3(0.0));
+        return;
+    }
     if (tagged(0x07)) {
         finalColor = collected(mix(seaColor(v, dist), airColor(-v), hazeAt(dist)), vec3(0.0));
         return;
@@ -228,7 +238,7 @@ void main() {
     bool furnished = tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
     if (amount < 1.0) {
-        vec3 lamps = lampLight(base, n, v, sheen, film, gloss);
+        vec3 lamps = lampLight(diffuse, n, v, sheen, film, gloss);
         rgb += lamps;
         soft += 0.7 * lamps;
     }

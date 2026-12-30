@@ -1,3 +1,4 @@
+local M = require("games.linden.scenery.materials")
 local C = require("games.linden.scenery.traces.palette")
 local P = require("games.linden.scenery.traces.paint")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
@@ -6,8 +7,18 @@ local tones = {0x903d34, 0x465954, 0xcf9938, 0x2d6872, 0xa57948}
 
 function Neighbours.chess(k, item)
     for s = -1, 1, 2 do
-        k:post(s*0.882,-0.063,0, 0.161,0.474,C.stone,0.12,6)
-        k:box(s*0.882,0.444,0, 0.464,0.089,0.464,C.wood)
+        local x = s*0.882
+        k:post(x,-0.063,0,0.161,0.467,C.stone,0.105,8)
+        k:post(x,0.392,0,0.127,0.047,M.iron+C.iron,0.196,8)
+        for i=-1,1 do
+            k:bevel(x,0.461,i*0.158,0.464,0.055,0.148,0xae7849,0.009)
+        end
+        if k.detail==0 then
+            for t=-1,1,2 do
+                k:box(x+t*0.128,0.42,0,0.033,0.03,0.421,C.iron)
+                for i=-1,1 do k:post(x+t*0.128,0.486,i*0.158,0.008,0.005,C.zinc) end
+            end
+        end
     end
     k:post(0,-0.068,0, 0.246,0.795,C.stone,0.145,8)
     k:box(0,0.753,0, 0.845,0.127,0.83,C.stone)

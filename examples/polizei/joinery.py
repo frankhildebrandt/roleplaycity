@@ -25,16 +25,16 @@ def schalter(m, artwork=medallion):
         return
     m.box("ink", (0, 0, .076), (2.018, .772, .152))
     m.box("gold", (0, 0, .154), (2.024, .758, .022))
-    m.box("oak", (0, 0, .928), (2.037, .799, .069))
+    m.box("veneer", (0, 0, .928), (2.037, .799, .069))
     m.box("sea", (0, -.361, .537), (1.862, .041, .593))
     m.box("navy", (0, -.387, .537), (1.807, .026, .559))
-    m.disc("brass", (0, -.414, .542), .253, .052, "+y", 32)
-    m.panel(artwork(), (0, -.441, .542), .468, .468, sides=32)
+    m.disc("brass", (0, -.414, .542), .253, .052, "+y", 48 if not m.lod else 32)
+    m.panel(artwork(), (0, -.441, .542), .468, .468, sides=48 if not m.lod else 32)
     if not m.lod:
         for side in (-1, 1):
             for i in range(7):
                 x = side*(.344+i*.084)
-                m.box("maple" if i % 2 else "oak", (x, -.416, .539), (.046, .044, .542), .008)
+                m.box("maple" if i % 2 else "veneer", (x, -.416, .539), (.046, .044, .542), .008)
             m.box("spruce", (side*.494, .367, .514), (.945, .024, .657), .009)
             for i in range(3):
                 z = .301+i*.209
@@ -56,7 +56,8 @@ def schreibtisch(m):
     top(m, 1.84, .86)
     for x in (-.782, .782):
         m.box("navy", (x, 0, .357), (.09, .567, .686), .018)
-        m.box("slate", (x, 0, .026), (.13, .751, .052), .016)
+        shoe = .008 if not m.lod else 0
+        m.box("brushed", (x, 0, .026+shoe/2), (.13, .751, .052-shoe), .016)
         if not m.lod:
             m.box("zinc", (x, 0, .347), (.102, .435, .562), .01)
             for y in (-.301, .301):
@@ -74,10 +75,10 @@ def besprechungstisch(m):
     m.solid("table", (0, 0, .38), (1.18, 2.12, .76))
     top(m, 1.18, 2.12)
     for y in (-.733, .733):
-        m.box("spruce", (0, y, .348), (.343, .134, .696), .018)
+        m.box("spruce", (0, y, .378), (.343, .134, .636), .018)
         m.box("navy", (0, y, .036), (.83, .235, .072), .024)
         if m.lod < 2:
-            m.box("oak", (0, y, .148), (.36, .152, .084))
+            m.box("veneer", (0, y, .148), (.36, .152, .084))
             m.box("navy", (0, y, .653), (.751, .192, .071))
             if not m.lod:
                 for x in (-.328, .328):
@@ -92,16 +93,16 @@ def schliessfach(m):
     """Single locker with sloping vent slats, label pocket, hinges and cam lock."""
     m.solid("locker", (0, 0, 1.032), (.58, .598, 2.064))
     if m.lod == 2:
-        m.box("slate", (0, 0, 1.047), (.58, .555, 2.004))
+        m.box("brushed", (0, 0, 1.047), (.58, .555, 2.004))
     else:
-        m.box("slate", (0, 0, 1.076), (.58, .555, 1.884), .013)
-    m.box("blue", (0, -.284, 1.064), (.534, .043, 1.882), .013)
+        m.box("brushed", (0, 0, 1.076), (.58, .555, 1.884), .013)
+    m.box("enamel", (0, -.284, 1.064), (.534, .043, 1.882), .013)
     if m.lod == 2:
         return
     m.box("carbon", (0, 0, .067), (.578, .571, .134))
     m.box("zinc", (0, -.008, 2.041), (.58, .584, .046))
     m.box("navy", (0, -.306, 1.049), (.468, .018, 1.747))
-    m.box("sea", (0, -.318, 1.049), (.439, .015, 1.724))
+    m.box("enamel", (0, -.318, 1.049), (.439, .015, 1.724))
     m.box("silver", (-.149, -.338, 1.037), (.092, .035, .249), .009)
     if not m.lod:
         angle = radians(22)
@@ -129,25 +130,23 @@ def regal(m):
         m.box("nut", (0, 0, .954), (1.34, .391, 1.908))
         return
     m.box("bark", (0, .17, .978), (1.30, .047, 1.818))
-    m.box("navy", (0, 0, .076), (1.31, .362, .152))
+    m.box("enamel", (0, 0, .076), (1.31, .362, .152))
     for x in (-.637, .637):
-        m.box("oak", (x, 0, 1.015), (.063, .38, 1.737), .009)
+        m.box("veneer", (x, 0, 1.015), (.063, .38, 1.737), .009)
     for i in range(5):
         h = .19+i*.42
-        m.box("maple", (0, 0, h-.022), (1.271, .376, .044))
+        m.box("veneer", (0, 0, h-.022), (1.271, .376, .044))
         if not m.lod:
             m.box("nut", (0, -.184, h-.032), (1.25, .02, .015))
     m.box("navy", (0, 0, 1.879), (1.34, .396, .058), .013)
 
 
 def ordner(m):
-    m.box("navy", (0, 0, .164), (.088, .28, .328), .004)
+    """Cloth spine, paper block and steel finger pull. Keep hundreds of files in one batch."""
+    m.box("ink", (0, 0, .164), (.088, .28, .328), .004)
     if m.lod < 2:
-        m.box("paper", (0, -.146, .206), (.065, .014, .194))
-        m.box("teal", (0, -.155, .274), (.065, .004, .047))
+        m.panel("binder", (0, -.142, .164), .08, .319)
         if not m.lod:
-            for i in range(3):
-                m.box("slate", (0, -.155, .162+i*.023), (.047, .004, .005))
-            m.disc("steel", (0, -.148, .06), .023, .021, "+y", 10)
-            m.disc("ink", (0, -.159, .06), .017, .008, "+y", 10)
-            m.box("ivory", (0, .006, .326), (.075, .257, .005))
+            m.box("linen", (0, .007, .167), (.075, .27, .326))
+            m.disc("steel", (0, -.143, .055), .022, .007, "+y", 20)
+            m.disc("ink", (0, -.147, .055), .016, .003, "+y", 16)

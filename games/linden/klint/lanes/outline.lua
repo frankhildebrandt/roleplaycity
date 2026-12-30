@@ -1,4 +1,6 @@
 local Roads = require("games.linden.klint.lanes.roads")
+local Divider = require("games.linden.klint.lanes.divider")
+local Driveways = require("games.linden.klint.lanes.driveways")
 local corners = require("games.linden.klint.lanes.corners")
 local abs,ceil,min = math.abs,math.ceil,math.min
 
@@ -18,8 +20,14 @@ end
 local function span(edges,r,side,nearby)
     local ax,az,previous = endpoint(r,r.path[r.index-1],side)
     local bx,bz,following = endpoint(r,r.path[r.index+1],side)
-    local function point(x,z,nx,nz)
-        x,z = x+nx*3.5,z+nz*3.5
+    local function point(x,z,nx,nz,t)
+        if r.flare then
+            -- The spur ends on a transverse joint, wider than the harbour street.
+            x,z = x-side*r.flare*(1-t)+nx*3.5*t,z+nz*3.5*t
+            nx,nz = -side*(1-t)+nx*t,nz*t
+        else
+            x,z = x+nx*3.5,z+nz*3.5
+        end
         local h,w,depth = Roads.clearance(nearby,x,z,previous,following)
         local urban = not r.path.quay and r.path[2] and z<13014 and (x<408 or z<12500)
         return {x=x,z=z,nx=nx*w,nz=nz*w,h=h,quay=r.path.quay,
@@ -30,12 +38,12 @@ local function span(edges,r,side,nearby)
         if side<0 then a,b=b,a end
         edges[#edges+1] = {a=a,b=b}
     end
-    local a = point(r.x,r.z,ax,az)
+    local a = point(r.x,r.z,ax,az,0)
     local n = ceil(r.length/0.32)
     local last = a
     for i=1,n do
         local t = i/n
-        local b = point(r.x+(r.u-r.x)*t,r.z+(r.v-r.z)*t,ax+(bx-ax)*t,az+(bz-az)*t)
+        local b = point(r.x+(r.u-r.x)*t,r.z+(r.v-r.z)*t,ax+(bx-ax)*t,az+(bz-az)*t,t)
         if i>1 and (b.depth~=last.depth or last.depth~=a.depth or b.h~=last.h or last.h~=a.h or abs(last.x-a.x)+abs(last.z-a.z)>21) then
             emit(a,last)
             a=last
@@ -50,23 +58,27 @@ local function span(edges,r,side,nearby)
     local steps = ceil(abs(angle)/0.18)
     for i=1,steps do
         local c,s = math.cos(angle*i/steps),math.sin(angle*i/steps)
-        local b = point(r.u,r.v,bx*c-bz*s,bx*s+bz*c)
+        local b = point(r.u,r.v,bx*c-bz*s,bx*s+bz*c,1)
         emit(last,b)
         last=b
     end
 end
 
-return function(own)
-    local roads,edges = Roads.build(),{}
+return function(own,roads)
+    local edges = {}
     for _,r in ipairs(roads) do
         if r.path then
             local nearby = Roads.near(roads,r)
+            Divider.install(r,nearby,own)
             span(edges,r,1,nearby)
             span(edges,r,-1,nearby)
         end
     end
-    corners(edges,function(a,b,corner)
+    local function emit(a,b,corner)
         local x,z = (a.x+b.x)/2,(a.z+b.z)/2
         own({x=x,y=0,z=z,yaw=0,edge=1,a=a,b=b,corner=corner})
+    end
+    corners(edges,function(a,b,corner)
+        Driveways.trim(emit,a,b,corner)
     end)
 end

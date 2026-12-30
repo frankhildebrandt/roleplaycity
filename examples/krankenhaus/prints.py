@@ -110,7 +110,45 @@ def newspaper():
     return image
 
 
+def keyboard():
+    """Compact German key layout, with bevels painted into the key bed."""
+    image = Image.new("RGB", (432, 144), "#344651")
+    d = ImageDraw.Draw(image)
+    for j, row in enumerate(("1234567890ß", "QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM,.-")):
+        offset = (4, 17, 26, 42)[j]
+        y = 4 + 28 * j
+        for i, key in enumerate(row):
+            x = offset + 32 * i
+            d.rounded_rectangle((x, y, x + 28, y + 24), 4, "#8099a2")
+            d.rounded_rectangle((x, y, x + 28, y + 21), 4, "#d8edf0")
+            label(d, (x + 14, y + 11), key, 13, NAVY)
+    d.rounded_rectangle((381, 32, 427, 84), 5, MINT)
+    label(d, (404, 58), "OK", 15, NAVY)
+    for x, w in ((5, 47), (56, 41), (101, 218), (323, 46), (373, 53)):
+        d.rounded_rectangle((x, 116, x + w, 139), 4, "#d8edf0")
+    return image
+
+
+def chart():
+    image = Image.new("RGB", (168, 240), MILK)
+    d = ImageDraw.Draw(image)
+    d.rectangle((10, 26, 157, 50), SEA)
+    heart(d, 24, 38, 9)
+    label(d, (43, 38), "Verlauf", 16, MILK, "lm")
+    for x in range(10, 160, 12):
+        d.line((x, 65, x, 125), "#b3ded1")
+    for y in range(65, 126, 12):
+        d.line((10, y, 154, y), "#b3ded1")
+    d.line([(10 + i * 12, 113 - h) for i, h in enumerate((5, 11, 6, 25, 16, 29, 27, 38, 30, 21, 28, 19, 24))],
+           "#dd6046", 2)
+    for y in range(144, 227, 16):
+        d.rectangle((10, y - 6, 17, y + 1), outline=SEA)
+        d.line((24, y, 154, y), "#8099a2")
+    return image
+
+
 def generate(folder):
     for name, sheet in {"werte": vitals(), "anmeldung": reception(), "hafen": quay(),
+                        "tasten": keyboard(), "kurve": chart(),
                         "zeit": clock(), "inselpost": newspaper()}.items():
         sheet.save(folder / (name + ".png"))

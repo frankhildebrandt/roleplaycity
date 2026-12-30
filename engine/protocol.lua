@@ -1,9 +1,9 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 30, interval = 2}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 31, interval = 2}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
-Protocol.stateLimit, Protocol.requestLimit = 152, 262
+Protocol.stateLimit, Protocol.requestLimit = 154, 262
 
 -- Each talk spurt starts at zero, then advances from 1 to 255 independently of the call tag.
 function Protocol.audio(packet, line, sequence)

@@ -235,3 +235,24 @@ check("kuestenvilla", {
     paths = {east = {122, -66}, west = {-115, -77}, shade = {59, -156}, deck = {24, -182}},
 })
 print("Checked both homes, four thresholds, eight sliding doors, all rooms, garden paths and 36 seats")
+
+-- Static lights stay in the fixture cache. Only loaded fires should pulse each frame.
+local Lamps = require("games.linden.placements.lamps")
+local lighting = require("games.linden.placements.eigenheim.lighting")
+local function fixture(id)
+    return {shape={id=id}, x=0, y=0, z=0, scale=1, c=1, s=0}
+end
+local powers = {}
+local renderer = {light=function(_,x,y,z,range,color,power)
+    assert(color and power>0)
+    powers[#powers+1] = power
+end}
+Lamps.collectFires(renderer)
+lighting({fixture("eigenheim_deckenlicht"),fixture("eigenheim_kaminwand")},1)(renderer)
+assert(#powers==1)
+Lamps.flicker(renderer,0)
+Lamps.flicker(renderer,0.2)
+assert(#powers==3 and powers[2]~=powers[3])
+Lamps.collectFires(renderer)
+Lamps.flicker(renderer,0.4)
+assert(#powers==3)

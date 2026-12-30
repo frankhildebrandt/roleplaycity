@@ -4,36 +4,64 @@ local F = {}
 local iron, aluminum, vinyl = M.iron+0x353838, 0x929896, 0x394946
 local navy,amber,white = 0x122933,0xd3983d,0x01fff0c9
 
-local function chairs(k,n,upholstered)
-    if k.detail > 1 then return end
-    k:box(0,0.32,0,n*0.79,0.11,0.17,iron)
-    for s = -1,1,2 do
-        local x = (n-1)*s*0.32
-        k:box(x,0.2,0,0.088,0.4,0.11,aluminum)
-        k:box(x,0.06,0,0.12,0.075,0.61,aluminum)
+-- Each arm sits directly on the common beam. A single seat gets a wider pedestal.
+local function leg(k,x,width)
+    k:bevel(x,0.177,0,width,0.275,0.102,aluminum,0.013)
+    k:bevel(x,0.05,0,width+0.026,0.055,0.611,aluminum,0.014)
+    for s=-1,1,2 do
+        k:box(x,0.012,s*0.257,width,0.024,0.081,iron)
+        if k.detail==0 then k:post(x,0.076,s*0.252,0.014,0.007,iron) end
     end
-    for i = 1,n do
-        local x = (i-(n+1)/2)*0.79
-        if not upholstered then
-            k:box(x,0.444,0,0.703,0.129,0.64,vinyl)
-            k:box(x,0.732,0.29,0.703,0.51,0.14,vinyl)
+end
+
+local function chairs(k,n,upholstered,lift)
+    if k.detail>1 then return end
+    if lift then k = k:at(0,lift,0) end
+    k:box(0,0.321,0,n*0.79,0.089,0.121,iron)
+    if n==1 then
+        leg(k,0,0.294)
+    else
+        for s=-1,1,2 do leg(k,(n-1)*s*0.32,0.084) end
+    end
+    for i=0,n do
+        local x = (i-n/2)*0.79
+        k:box(x,0.498,0,0.043,0.374,0.081,aluminum)
+        k:bevel(x,0.695,0,0.066,0.054,0.489,iron,0.018)
+        if k.detail==0 then
+            k:box(x,0.663,0,0.048,0.024,0.378,aluminum)
+            k:rod(x,0.328,-0.058,x,0.328,-0.066,0.013,aluminum,6)
         end
-        if k.detail == 0 then
-            k:box(x-0.381,0.595,0,0.047,0.24,0.1,aluminum)
-            k:box(x-0.381,0.741,0,0.068,0.063,0.53,iron)
-            k:box(x,0.69,0.371,0.582,0.04,0.051,aluminum)
+    end
+    for i=1,n do
+        local x = (i-(n+1)/2)*0.79
+        k:box(x,0.371,0,0.614,0.022,0.492,iron)
+        if not upholstered then
+            k:bevel(x,0.426,0,0.703,0.092,0.597,vinyl,0.063,0.023,true)
+            k:bevel(x,0.714,0.266,0.703,0.517,0.121,vinyl,0.052,0.042,true)
+        end
+        if k.detail==0 then
+            local back = upholstered and 0.36 or 0.326
+            for s=-1,1,2 do
+                local u = x+s*0.214
+                k:rod(u,0.326,0,u,0.35,back+0.009,0.019,aluminum,6)
+                k:rod(u,0.35,back+0.009,u,0.742,back+0.009,0.019,aluminum,6)
+            end
+            k:box(x,0.737,back+0.016,0.523,0.049,0.041,aluminum)
+            if not upholstered then
+                for j=-1,1 do k:bevel(x+j*0.173,0.72,0.207,0.161,0.381,0.033,0x40534f,0.015) end
+            end
         end
     end
 end
 
 -- The terminal collects every cushion for instancing. The central bus station draws its own.
-function F.seats(site,x,z,dir,count)
+function F.seats(site,x,z,dir,count,lift)
     local pads = site.pads
-    site.part(chairs,x,z,dir,count,pads~=nil)
+    site.part(chairs,x,z,dir,count,pads~=nil,lift)
     local yaw = math.rad(dir)
     local c,s = math.cos(yaw),math.sin(yaw)
     local w = count*0.79
-    site.solid(x,z,math.abs(c)>0.5 and w or 0.73,math.abs(c)>0.5 and 0.73 or w,1)
+    site.solid(x,z,math.abs(c)>0.5 and w or 0.73,math.abs(c)>0.5 and 0.73 or w,1,lift)
     for i = 1,count do
         local u = (i-(count+1)/2)*0.79
         site.seat(x+c*u,z-s*u,dir)
@@ -86,7 +114,7 @@ end
 
 local function desk(k,w)
     if k.detail > 1 then return end
-    k:box(0,0.5,0,w-0.17,0.94,1.09,M.planks+0x654738)
+    k:box(0,0.61,0,w-0.17,0.72,1.09,M.planks+0x654738)
     k:bevel(0,1.02,0,w,0.13,1.24,0x998874,0.022)
     k:box(0,0.14,0,w-0.13,0.22,1.11,iron)
     k:box(-0.49,1.15,0,0.46,0.15,0.38,iron)

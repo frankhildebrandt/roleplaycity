@@ -9,13 +9,14 @@ def tresenmodul(k):
     w = 6.4 / 3
     k.texture("marmor", stone())
     k.texture("nussbaum", timber(vertical=True))
+    k.texture("kirsche", timber(vertical=True)[::4, ::4])
     k.block("eibe", (0, 0, 0.079), (w - 0.05, 0.864, 0.158))
     k.block("nuss", (0, 0, 0.573), (w - 0.024, 0.921, 0.856))
     k.block("tanne", (0, 0.462, 0.569), (w - 0.093, 0.04, 0.779))
     k.print("nussbaum", (0, -0.466, 0.571), w - 0.053, 0.796, tiles=(4, 1))
     for i in range(-10, 11):
         x = i * 0.097
-        k.disc("kirsche", (x, -0.463, 0.577), 0.038, 0.79, "near", sides=10)
+        k.disc("kirsche", (x, -0.463, 0.577), 0.038, 0.79, "fine", sides=14)
         k.block("eiche", (x - 0.009, -0.499, 0.577), (0.012, 0.006, 0.764), group="fine")
     for x in (-1.015, 1.015):
         k.block("nuss", (x, -0.493, 0.541), (0.091, 0.078, 0.833), group="near")
@@ -30,8 +31,8 @@ def tresenmodul(k):
     for x in (-0.81, 0.81):
         k.disc("messing", (x, -0.565, 0.191), 0.019, 0.203, "near", axis="+y", sides=10)
         k.disc("gold", (x, -0.656, 0.191), 0.036, 0.051, "fine", axis="+x", sides=12)
-    k.disc("messing", (0, -0.656, 0.191), 0.025, w, "near", axis="+x", sides=12)
-    k.block("marmor", (0, 0, 1.035), (w, 1.11, 0.09))
+    k.disc("messing", (0, -0.656, 0.191), 0.025, w, "near", axis="+x", sides=18)
+    k.block("marmor", (0, 0, 1.035), (w, 1.11, 0.09), 0.009)
     k.solid("bar", (0, -0.039, 0.54), (w, 1.19, 1.08))
 
 
@@ -65,21 +66,22 @@ def bogenschrank(k):
 
 
 def tortenvitrine(k):
+    k.texture("creme", stone()[::4, ::4])
     k.block("tanne", (0, 0, 0.058), (1.43, 0.702, 0.116), 0.023)
     k.block("messing", (0, 0, 0.107), (1.426, 0.698, 0.023), 0.007, "near")
     for x in (-0.654, 0.654):
         for y in (-0.30, 0.30):
-            k.disc("messing", (x, y, 0.397), 0.023, 0.668, sides=10)
-            k.disc("gold", (x, y, 0.479), 0.033, 0.036, "fine", sides=10)
+            k.disc("messing", (x, y, 0.397), 0.023, 0.668, sides=16)
+            k.disc("gold", (x, y, 0.479), 0.033, 0.036, "fine", sides=16)
         k.rail(
             "tanne",
             [(x, -0.292, 0.679), (x, -0.292, 0.777), (x, 0.292, 0.777), (x, 0.292, 0.68)],
             0.017,
-            "near",
+            "fine",
             bend=0.049,
         )
     for z in (0.135, 0.426, 0.701):
-        k.block("creme", (0, 0, z), (1.359, 0.645, 0.03))
+        k.block("creme", (0, 0, z), (1.359, 0.645, 0.03), 0.004)
         k.block("messing", (0, -0.329, z - 0.011), (1.376, 0.033, 0.036), group="near")
     k.block("gruen", (0, 0, 0.735), (1.421, 0.694, 0.064), 0.021)
 

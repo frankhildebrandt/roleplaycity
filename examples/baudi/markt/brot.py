@@ -34,7 +34,7 @@ def loaf(m, at, rye=False, small=False):
     rings = [(0, .74), (.41 * h, 1), (.81 * h, .871), (h, .646)]
     if m.lod:
         rings = [rings[0], (.65 * h, 1), rings[-1]]
-    m.profile(tint, at, rings, sides=12, stretch=(w, d), top=crust(tint, not small), wrap=crust(tint))
+    m.profile(tint, at, rings, sides=16 if not m.lod else 12, stretch=(w, d), top=crust(tint, not small), wrap=crust(tint))
 
 
 def pretzel(m, at):
@@ -60,12 +60,12 @@ def cinnamon():
 
 
 def spiral(m, at):
-    m.profile(HONEY, at, ((0, .063), (.053, .091), (.081, .079)), 12, top=cinnamon())
+    m.profile(HONEY, at, ((0, .063), (.053, .091), (.081, .079)), 18 if not m.lod else 12, top=cinnamon())
 
 
 def cherry(m, at):
     with m.frame(at):
-        m.profile(HONEY, (0, 0, 0), ((0, .083), (.023, .11), (.068, .102)), 12, top=PAPER)
+        m.profile(HONEY, (0, 0, 0), ((0, .083), (.023, .11), (.068, .102)), 18 if not m.lod else 12, top=PAPER)
         for x, z in ((-.043, .019), (.043, .012), (0, -.031)):
             m.profile("#a3203c", (x, .068, z), ((0, .035), (.028, .03), (.041, .017)), 8)
 
@@ -97,8 +97,8 @@ def bakery_case(m):
 
 def brotregal(m):
     m.solid("regal", (0, 1.26, 0), (3.77, 2.52, .747))
-    m.box(WALNUT, (0, 1.246, -.337), (3.725, 2.492, .078), front=wood(WALNUT, True))
-    m.box(OAK, (0, .359, 0), (3.736, .718, .717), front=wood(OAK))
+    m.box(WALNUT, (0, 1.497, -.337), (3.596, 1.558, .078), front=wood(WALNUT, True))
+    m.box(OAK, (0, .359, 0), (3.596, .718, .717), front=wood(OAK))
     for x in (-1.842, 1.842):
         m.box(BIRCH, (x, 1.255, 0), (.088, 2.51, .741), sides=wood(BIRCH, True))
     for i, y in enumerate((.835, 1.364, 1.893)):
@@ -121,4 +121,4 @@ def brotregal(m):
     if not m.lod:
         for x in (-1.185, 0, 1.185):
             m.box(CEDAR, (x, .42, .355), (1.117, .522, .043), front=wood(BIRCH))
-            m.box(WALNUT, (x, .568, .397), (.241, .027, .048))
+            m.bar(WALNUT, (x-.12, .568, .392), (x+.12, .568, .392), .019, 12)

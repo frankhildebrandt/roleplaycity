@@ -19,7 +19,7 @@ Dresses.names = {
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
-Dresses.openings = {[21] = 0.109, [22] = 0.083, [23] = 0.107, [24] = 0.120}
+Dresses.openings = {[21] = 0.109, [22] = 0.083, [23] = 0.107, [24] = 0.120, [67] = 0.109}
 
 for _, series in ipairs({Nightlife, Bridal}) do
     for cut, name in pairs(series.names) do
@@ -31,7 +31,19 @@ end
 local packs = {[56] = "dresses-trade", [57] = "dresses-revier", [58] = "dresses-revier"}
 
 -- Shoulder roll in radians leaves the fingertips outside the loose folds while standing.
-Dresses.hemRoom = {[57] = 0.10, [58] = 0.05}
+Dresses.hemRoom = {
+    [57] = 0.10, [58] = 0.05,
+    [66] = 0.08, [88] = 0.09, [101] = 0.06, [102] = 0.11, [103] = 0.06,
+    [104] = 0.08, [107] = 0.06, [111] = 0.10, [113] = 0.09, [118] = 0.12,
+}
+
+-- Each Klint library holds six consecutive saved cuts and their matching exposed skin.
+for _, item in ipairs(require("games.linden.editor.klint.dresses")) do
+    local cut = item[3].dress
+    assert(cut >= 59 and not Dresses.names[cut], cut)
+    Dresses.names[cut] = item[1]
+    packs[cut] = "dresses-klint-" .. (1 + math.floor((cut - 59) / 6))
+end
 
 local function base(body, family)
     local key = (family or "dresses") .. "-" .. body

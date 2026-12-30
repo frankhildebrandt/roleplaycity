@@ -11,11 +11,11 @@ from wardrobe_assets import ASSETS, Library, morph
 from dresses.shell import loops
 
 
-LIBRARIES = {"tops": range(2, 26), "tops-mode": range(27, 43)}
-CROPS = {*range(2, 10), 11, 14, 16, 30, 37, 42}
+LIBRARIES = {"tops": range(2, 26), "tops-mode": range(27, 43), "tops-corsets": range(98, 123)}
+CROPS = {*range(2, 10), 11, 14, 16, 30, 37, 42, *range(113, 118)}
 TROUSERS = {WAISTS[i - 1]: f"trousers{i}" for i in (1, 2, 3, 7)}
 TROUSERS[WAISTS[7]] = "shorts"
-LACE = {2, 4, 8, 14, 16, 22, 30, 32, 38, 41}
+LACE = {2, 4, 8, 14, 16, 22, 30, 32, 38, 41, 103, 105, 106, 107, 115, 119, 120}
 
 
 def material(lib, name, part, cut):
@@ -55,9 +55,11 @@ def neckline(trim, shoulder):
 
 
 def openings(cloth, cut):
-    """The halters share an open back. Only the crop adds a fourth loop for the keyhole."""
+    """Count neck, hem and arm openings, including halters and strapless bodices."""
     _, welded = np.unique(cloth.keys, axis=0, return_inverse=True)
-    expected = 3 if cut in (27, 28, 29, 34) else 4
+    expected = 3 if cut in (27, 28, 29, 34, 109, 110, 111, 116) else 4
+    if cut in (99, 102, 105, 108, 113, 115, 121):
+        expected = 2
     assert len(list(loops(welded[cloth.faces]))) == expected, cut
 
 
@@ -157,7 +159,7 @@ def check(body, library, cuts):
         assert 0.035 < necks[20][0] < 0.055 < necks[23][0] < necks[21][0] < necks[24][0] < 0.130
         assert necks[24][1] < necks[25][1] < necks[21][1] < necks[22][1]
         pockets(base, lib, hip)
-    else:
+    elif library == "tops-mode":
         fashion(lib, body, shoulder, cuts)
     print(f"PASS {library}-{body} | {len(cuts)} cuts, 63 shapes, {len(variants)} waist fits, closed seams and skinning")
 

@@ -10,7 +10,7 @@ from printshop import GOLD, NAVY, SEA, SNOW, label
 
 
 def aufnahmegeraet(m):
-    m.box("carbon", (0, 0, .029), (.133, .228, .058), .014)
+    m.box("enamel", (0, 0, .029), (.133, .228, .058), .014)
     if m.lod == 2:
         return
     m.box("teal", (0, -.009, .059), (.108, .052, .009))
@@ -35,7 +35,7 @@ def rack_label():
 def waffenschrank(m, artwork=rack_label, badge=medallion):
     m.solid("safe", (0, 0, 1.07), (.986, .676, 2.14))
     m.box("coal", (0, .018, 1.07), (.986, .64, 2.14), .041)
-    m.box("slate", (0, -.303, 1.106), (.89, .091, 1.912), .036)
+    m.box("brushed", (0, -.303, 1.106), (.89, .091, 1.912), .036)
     if m.lod == 2:
         return
     m.box("ink", (0, -.359, 1.154), (.763, .027, 1.654), .012)
@@ -49,12 +49,12 @@ def waffenschrank(m, artwork=rack_label, badge=medallion):
             for j in range(4):
                 m.box("silver", (-.003+i*.067, -.418, 1.204-j*.052), (.043, .014, .03), .006)
         m.box("teal", (.063, -.417, 1.269), (.178, .011, .035))
-        m.disc("gold", (0, -.383, .615), .159, .031, "+y", 24)
-        m.panel(badge(), (0, -.402, .615), .286, .286, sides=24)
+        m.disc("gold", (0, -.383, .615), .159, .031, "+y", 40)
+        m.panel(badge(), (0, -.402, .615), .286, .286, sides=40)
 
 
 def transportkoffer(m):
-    m.box("ink", (0, 0, .103), (.741, .382, .206), .035)
+    m.box("enamel", (0, 0, .103), (.741, .382, .206), .035)
     if m.lod == 2:
         return
     m.box("slate", (0, 0, .106), (.753, .391, .026))
@@ -73,7 +73,7 @@ def lagebild(m, artwork=paper.chart):
     m.box("ink", (0, -.068, 1.147), (3.616, .136, 2.294), .046)
     if m.lod == 2:
         return
-    m.box("steel", (0, -.142, 1.151), (3.536, .023, 2.223))
+    m.box("brushed", (0, -.142, 1.151), (3.536, .023, 2.223))
     m.panel(artwork(), (0, -.159, 1.155), 3.46, 2.162)
     if not m.lod:
         m.disc("mint", (1.64, -.144, .036), .013, .021, "+y", 10)
@@ -89,8 +89,8 @@ def nameplate():
     return image
 
 
-def tischschild(m, artwork=nameplate):
+def tischschild(m, artwork=nameplate, wood="oak"):
     m.box("brass", (0, 0, .017), (.532, .124, .034), .012)
-    m.box("oak", (0, 0, .097), (.493, .052, .149), .01)
+    m.box(wood, (0, 0, .097), (.493, .052, .149), .01)
     if m.lod < 2:
         m.panel(artwork(), (0, -.028, .097), .469, .121)

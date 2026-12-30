@@ -7,9 +7,10 @@ local function fins(k, b, low, top, scale, count, color)
     local h = top-low
     for s = -1, 1, 2 do
         for i = 0, count do
-            local u = (i/count-0.5)*0.974
-            k:box(u*w,low+h/2,s*d/2, 0.53,h,0.64, color)
-            k:box(s*w/2,low+h/2,u*d, 0.64,h,0.53, color)
+            local u = i/count-0.5
+            -- Each end gives the perpendicular fin its full depth at the corner.
+            k:box(u*(w-1.17),low+h/2,s*d/2, 0.53,h,0.64, color)
+            k:box(s*w/2,low+h/2,u*(d-1.17), 0.64,h,0.53, color)
         end
     end
 end

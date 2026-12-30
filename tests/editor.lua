@@ -490,7 +490,9 @@ local function gallery()
     assert(editor.draft.jacket == 3)
     click(gear[4])
     local tops = editor:layout().groups
-    assert(editor.picker.current == 1 and #tops == 16)
+    assert(editor.picker.current == 1 and #tops == 17)
+    local corsets = editor.picker.groups[1].ids
+    assert(#corsets == 29 and corsets[4] == 4 and corsets[5] == 98 and corsets[29] == 122)
     for i, cut in ipairs({68, 80, 88}) do
         click(editor:layout().groups[13 + i])
         click(editor:layout().rows[1])

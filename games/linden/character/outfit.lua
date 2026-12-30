@@ -105,7 +105,7 @@ local function shirt(look, layer)
     if look.outfit ~= 8 then return end
     if selected(look.vest, Pieces.vests) then return "vest" end
     if Pieces.suit(look.swim) then return "swim" end
-    if selected(look.swimTop, Pieces.pairs) or selected(look.bra, Underwear.bras) then return "bra" end
+    if selected(look.swimTop, Pieces.swimTop) or selected(look.bra, Underwear.bras) then return "bra" end
 end
 
 -- Return the replaced classic slots and the exposed legs that may receive stockings.

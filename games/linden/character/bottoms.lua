@@ -35,6 +35,10 @@ Bottoms.names = {
     "Chaussee · Umschlagchino", "Strandhafer · Leinenhose", "Überhang · Kletterhose",
     "Spitzkehre · Jogger", "Seitenwind · Windhose", "Sattelholz · Westernjeans",
 }
+for _, item in ipairs(require("games.linden.editor.klint.bottoms")) do
+    local cut = item[3].bottom
+    if cut then Bottoms.names[cut] = item[1] end
+end
 
 -- Shoulder pitch in radians at the seated contact between the hand and the visible thigh.
 local lapPitch = {
@@ -55,6 +59,10 @@ local cropped = {
     [13] = true, [16] = true, [19] = true, [24] = true,
     [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
     [51] = true, [52] = true, [59] = true,
+    [102] = true, [110] = true, [113] = true, [115] = true, [117] = true, [121] = true, [123] = true,
+    [132] = true, [133] = true, [134] = true, [136] = true, [139] = true, [140] = true,
+    [142] = true, [144] = true, [147] = true, [151] = true, [153] = true, [157] = true, [158] = true,
+    [160] = true, [161] = true, [162] = true, [163] = true, [172] = true,
 }
 
 -- The original shorts share their mesh numbers with two saved two-layer trousers.
@@ -64,7 +72,8 @@ local function library(look, body, slot)
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
     end
     local name = body
-    if cut >= 71 or slot == "shorts" and cut >= 10 then name = "sielkante-" .. body
+    if cut >= 97 then name = "klint-" .. (1 + math.floor((cut - 97) / 19)) .. "-" .. body
+    elseif cut >= 71 or slot == "shorts" and cut >= 10 then name = "sielkante-" .. body
     elseif cut >= 65 or slot == "shorts" and cut >= 9 then name = "kaje-" .. body
     elseif slot == "shorts" and cut >= 7 then name = "service-" .. body
     elseif slot == "shorts" or cut >= 61 then name = "yard-" .. body

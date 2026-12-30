@@ -2,6 +2,8 @@
 
 from math import atan, degrees
 
+from PIL import Image, ImageDraw
+
 from examples.restaurant.model import take_face
 
 from paint import BONE, GOLD, INK, IRON, MINT, ORANGE, PINK, SAND, SEA, STEEL, TEAL, ZINC
@@ -59,21 +61,35 @@ def sleeve(part):
 
 def spray(m):
     """Small cluster of cans that fits on both a shelf and the toe-board edge."""
+    sides = 20 if m.fine else 10
     for i, colour in enumerate((MINT, PINK, GOLD, ORANGE, SEA)):
         x, y = (i-2)*.097, .053 if i%2 else -.029
-        sleeve(m.disc(colour, (x, y, .1), .041, .2, sides=10))
-        take_face(m.disc(INK, (x, y, .219), .035 if m.near else .041, .038, sides=10), 2, -1)
+        sleeve(m.disc(colour, (x, y, .1), .041, .2, sides=sides))
+        take_face(m.disc(INK, (x, y, .219), .035 if m.near else .041, .038, sides=sides), 2, -1)
         if m.near:
-            sleeve(m.lathe(ZINC, (x, y, 0), [(.042, .192), (.034, .208)], 10))
+            sleeve(m.lathe(ZINC, (x, y, 0), [(.042, .192), (.034, .208)], sides))
         if m.fine:
-            sleeve(m.disc(BONE, (x, y, .144), .042, .021, sides=10))
-            m.box(colour, (x, y, .244), (.021, .023, .017))
+            sleeve(m.disc(BONE, (x, y, .144), .042, .021, sides=sides))
+            m.disc(colour, (x, y, .244), .012, .017, sides=12)
+            m.disc(INK, (x, y-.011, .245), .003, .005, "+y", 8)
             m.box(INK, (x, y-.042, .091), (.043, .005, .051))
+
+
+def splashes():
+    image = Image.new("RGB", (384, 120), SAND)
+    draw = ImageDraw.Draw(image)
+    for x, paint in zip((59, 99, 139), (GOLD, MINT, PINK)):
+        draw.arc((x-17, 63, x+17, 97), 12, 309, paint, 2)
+        for i in range(14):
+            draw.circle((x+(17*i)%43-19, 84+(23*i)%33), 1+i%3, paint)
+    return image
 
 
 def bench(m):
     m.solid("table", (0, 0, .437), (2.747, .814, .874))
-    m.box(SAND, (0, 0, .816), (2.776, .816, .116), .027)
+    table = m.box(SAND, (0, 0, .816), (2.776, .816, .116), .027)
+    if m.fine:
+        m.top(table, splashes)
     m.box(TEAL, (0, .341, 1.188), (2.633, .096, .728))
     m.box(SAND, (0, .225, 1.169), (2.691, .267, .063))
     for x in (-1.229, 1.229):
@@ -82,11 +98,12 @@ def bench(m):
         if m.near:
             m.box(TEAL, (x, 0, .219), (.133, .689, .117))
     if m.near:
+        sides = 28 if m.fine else 16
         for i, colour in enumerate((GOLD, MINT, PINK)):
             x = -.958 + i*.287
-            m.disc(ZINC, (x, -.09, 1.007), .111, .258, sides=16)
-            m.disc(colour, (x, -.09, 1.018), .114, .173, sides=16)
-            m.disc(colour, (x, -.09, 1.139), .099, .018, sides=16)
+            m.disc(ZINC, (x, -.09, 1.007), .111, .258, sides=sides)
+            m.disc(colour, (x, -.09, 1.018), .114, .173, sides=sides)
+            m.disc(colour, (x, -.09, 1.139), .099, .018, sides=sides)
     if m.fine:
         for i in range(7):
             x = -.624+i*.113

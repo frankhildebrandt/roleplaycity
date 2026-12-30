@@ -1,3 +1,4 @@
+local Parking = require("games.linden.klint.parking.decks")
 local Garage = require("games.linden.klint.kcpd.ramp")
 local Ramps = require("games.linden.klint.expressway.ramps")
 local Belt = require("games.linden.klint.expressway.belt")
@@ -27,6 +28,8 @@ end
 
 function Route.layer(x,y,z)
     if z < 11604 then return 0 end
+    local n = Parking.layer(x,y,z)
+    if n then return n end
     if Garage.layer(x,y,z) then return Route.lower end
     local floor = (y or 0)<5.5 and Route.lower or Route.level
     local h = Route.deck(x,z,floor)
@@ -40,6 +43,8 @@ end
 
 function Route.surface(world,car,x,z)
     if z >= 11604 then
+        local deck = Parking.deck(x,z,car.y)
+        if deck then return deck end
         local y = Route.deck(x,z,(car.y or 0)<5.5 and Route.lower or Route.level)
         if y and abs((car.y or 0)-y) < 1 then return y end
     end

@@ -4,15 +4,15 @@ from math import cos, sin, tau
 
 
 def rettungsring(m):
-    n, sections = m.detail(36, 20, 12), m.detail(8, 5, 4)
+    n, sections = m.detail(48, 20, 12), m.detail(10, 5, 4)
     for i in range(n):
         paint = "red" if int((i + .5) * 8 / n) % 2 else "ivory"
         for j in range(sections):
             def point(a, b):
-                major, minor = tau * a / n, tau * b / sections
+                major, minor = tau * (a % n) / n, tau * (b % sections) / sections
                 r = .356 + .087 * cos(minor)
                 return r * cos(major), r * sin(major), .108 + .087 * sin(minor)
-            m.face(paint, [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)])
+            m.face(paint, [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)], smooth=True)
     if m.near:
         for i in range(8):
             with m.at((0, 0, .101), roll=45 * i):
@@ -31,12 +31,18 @@ def wimpelkette(m):
         color = ("red", "honey", "teal", "ivory", "blue")[i % 5]
         a, b = (x - .205, drop(x - .205), 0), (x + .205, drop(x + .205), 0)
         tip = (x, drop(x) - .412, 0)
-        m.face(color, [a, tip, b])
+        if m.close:
+            fold = (x, drop(x) + .003, .023)
+            tip = (x + .024 * sin(i * 2), tip[1], .05 * cos(i * 2))
+            m.face(color, [a, tip, fold])
+            m.face(color, [fold, tip, b])
+        else:
+            m.face(color, [a, tip, b])
         if m.near:
             m.rod("walnut", (x - .25, drop(x - .25), 0), (x + .25, drop(x + .25), 0), .009, n=4)
             if m.close:
                 for s in (-1, 1):
-                    with m.at((x, drop(x) - .106, s * .006), yaw=90 - 90 * s, roll=45):
+                    with m.at((x, drop(x) - .106, .016 + tip[2] * .26 + s * .009), yaw=90 - 90 * s, roll=45):
                         m.panel("red" if color == "ivory" else "ivory", (0, 0, 0), .096, .096)
 
 

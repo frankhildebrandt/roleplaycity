@@ -7,19 +7,23 @@ def drawer(m, x, y, z, width, height, colour):
     m.box(colour, (x, y, z), (width, .046, height))
     if m.lod:
         return
-    m.box("chrome", (x, y - .029, z + .018), (width * .53, .021, .04))
+    m.rounded("edelstahl", (x, y - .029, z + .018), (width * .53, .021, .04), .016, upright=True, steps=2)
     m.box("slate", (x, y - .043, z + .014), (width * .425, .014, .02))
     m.box("snow", (x - width * .393, y - .026, z), (width * .115, .01, .043))
 
 
 def rollwagen(m):
+    m.smooth_rounds = True
     m.collision("Cart", (0, 0, .471), (.761, .527, .942))
     if m.lod == 2:
         m.box("porcelain", (0, 0, .471), (.672, .49, .942))
         m.box("lagoon", (0, -.233, .519), (.584, .047, .656))
         return
     chassis(m, .531, .366, .051, "marine")
-    m.box("porcelain", (0, 0, .53), (.655, .458, .707))
+    if m.lod:
+        m.box("porcelain", (0, 0, .53), (.655, .458, .707))
+    else:
+        m.rounded("porcelain", (0, 0, .53), (.655, .458, .707), .043, .012)
     m.box("marine", (0, -.217, .514), (.591, .04, .642))
     m.box("lagoon", (0, 0, .178), (.692, .485, .068))
     for i, colour in enumerate(("tealcloth", "aqua", "foam", "salmon")):
@@ -41,12 +45,18 @@ def rollwagen(m):
 
 
 def nachttisch(m):
+    m.smooth_rounds = True
     m.collision("Cabinet", (0, 0, .398), (.57, .525, .796))
-    m.box("porcelain", (0, 0, .379), (.527, .489, .758))
-    m.box("esche" if not m.lod else "birch", (0, 0, .769), (.589, .537, .055))
+    if m.lod:
+        base = 0 if m.lod == 2 else .074
+        m.box("porcelain", (0, 0, .379 + base / 2), (.527, .489, .758 - base))
+        m.box("birch", (0, 0, .769), (.589, .537, .055))
+    else:
+        m.rounded("porcelain", (0, 0, .416), (.527, .489, .684), .027, .008)
+        m.rounded("esche", (0, 0, .769), (.589, .537, .055), .042, .01)
     if m.lod == 2:
         return
-    m.box("slate", (0, 0, .048), (.486, .431, .091))
+    m.box("slate", (0, 0, .0455), (.486, .431, .091))
     drawer(m, 0, -.241, .625, .467, .179, "foam")
     m.box("darkwood", (0, -.24, .45), (.463, .021, .154))
     m.box("birch", (0, -.243, .382), (.46, .038, .025))
@@ -57,9 +67,14 @@ def nachttisch(m):
 
 
 def schrank(m):
+    m.smooth_rounds = True
     m.collision("Locker", (0, 0, 1.065), (1.182, .52, 2.13))
-    m.box("porcelain", (0, 0, 1.063), (1.155, .444, 2.126))
-    m.box("lagoon", (0, 0, 2.132), (1.211, .521, .063))
+    base = 0 if m.lod == 2 else .098
+    m.box("porcelain", (0, 0, 1.063 + base / 2), (1.155, .444, 2.126 - base))
+    if m.lod:
+        m.box("lagoon", (0, 0, 2.132), (1.211, .521, .063))
+    else:
+        m.rounded("lagoon", (0, 0, 2.132), (1.211, .521, .063), .04, .011)
     if m.lod == 2:
         return
     m.box("slate", (0, 0, .057), (1.101, .403, .114))
@@ -79,23 +94,27 @@ def schrank(m):
                 m.box(colour, (x - .165 + .109 * j, -.281, y + h / 2 + .013), (.086, .011, h))
                 m.box("steel", (x - .165 + .109 * j, -.29, y + .064), (.084, .009, .021))
         for z in (.811, 1.121):
-            m.box("marine", (s * .085, -.307, z), (.026, .037, .151))
+            m.disc("marine", (s * .085, -.318, z), .014, .151, 12)
+            for offset in (-.059, .059):
+                m.disc("chrome", (s * .085, -.291, z + offset), .011, .062, 8, 1)
     if not m.lod:
         m.box("esche", (0, -.026, .949), (1.171, .556, .052))
 
 
 def schale(m):
-    m.box("chrome", (0, 0, .009), (.407, .264, .018))
+    m.smooth_rounds = True
     if m.lod == 2:
+        m.box("chrome", (0, 0, .0225), (.407, .264, .045))
         return
-    for s in (-1, 1):
-        m.box("steel", (s * .20, 0, .024), (.013, .264, .042))
-        m.box("steel", (0, s * .128, .024), (.408, .011, .042))
-    if not m.lod:
-        for x in (-.127, -.044):
-            m.disc("snow", (x, .049, .054), .037, .073, 12)
-            m.disc("foam", (x, .049, .091), .016, .006, 10)
-        m.box("porcelain", (-.085, -.051, .028), (.144, .078, .019))
-        for x in (.037, .094, .151):
-            m.disc("lagoon", (x, .02, .029), .013, .142, 8, 1)
-            m.disc("zinc", (x, -.071, .029), .007, .057, 6, 1)
+    m.rounded("steel" if m.lod else "edelstahl", (0, 0, .0225), (.412, .267, .045),
+              .034, steps=1 if m.lod else 4, rim=(.012, .027))
+    if m.lod:
+        m.box("snow", (-.085, .049, .055), (.156, .071, .074))
+        return
+    for x in (-.127, -.044):
+        m.disc("snow", (x, .049, .054), .037, .073, 16)
+        m.disc("foam", (x, .049, .091), .016, .006, 12)
+    m.rounded("porcelain", (-.085, -.051, .028), (.144, .078, .019), .012, .004)
+    for x in (.037, .094, .151):
+        m.disc("lagoon", (x, .02, .031), .013, .142, 10, 1)
+        m.disc("zinc", (x, -.071, .031), .007, .057, 8, 1)

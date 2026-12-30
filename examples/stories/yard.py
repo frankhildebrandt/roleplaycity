@@ -6,7 +6,9 @@ import greenware as gw
 from PIL import Image, ImageDraw
 
 from examples.glow import lamp
+from examples.motel.paint import faces
 from examples.stories.paint import BONE, GOLD, INK, ORANGE, RUST, STEEL, ZINC, plaque
+from examples.stories.salvage import PAINT, checks, warning
 
 SLAB, BLUE, PALE = "#797773", "#265461", "#C2D0C6"
 
@@ -100,28 +102,34 @@ def scale(m):
     m.box(INK, (0, 0, .023), (14.33, 5.412, .046), top=scale_bed, first=1)
     for i in range(9):
         x = (i-4)*1.555
-        m.box(ZINC, (x, 0, .033), (1.507, 4.88, .024), last=0)
+        m.box(ZINC, (x, 0, .033), (1.507, 4.88, .024), top=checks, last=0)
         for j in range(5):
             m.box(STEEL, (x+(j-2)*.253, 0, .047), (.062, 4.71, .006), last=0)
     for s in (-1, 1):
         y = s*2.589
-        m.box(GOLD, (0, y, .243), (14.227, .304, .486))
-        for i in range(19):
-            m.box(INK, ((i-9)*.733, y, .244), (.361, .324, .436), turn=(0, -22, 0), last=1)
+        kerb = gw.box(14.227, .304, .46, at=(0, y, .256))
+        faces(m, kerb, GOLD, warning, back=warning)
+        for x in (-6.77, 0, 6.77):
+            m.box(STEEL, (x, y, .496), (.287, .322, .043), .012, last=0)
         for x in (-6.77, -3.4, 0, 3.4, 6.77):
             m.box(STEEL, (x, y, .556), (.111, .133, 1.071))
             m.box(lamp("#FFB73C"), (x, y, 1.069), (.131, .155, .11), last=1)
-        m.box(ORANGE, (0, y, .912), (13.629, .123, .129))
+        m.disk(ORANGE, (0, y, .912), .069, 13.629, "x", 12)
         m.solid("rand"+str(s), (0, y, .542), (14.24, .336, 1.084))
 
 
 def display(m):
-    m.box(INK, (0, 0, 1.814), (.256, .25, 3.628))
+    m.disk(INK, (0, 0, 1.914), .139, 3.428, sides=20)
+    m.lathe(STEEL, (0, 0, 0), [(.195, 0), (.195, .064), (.158, .098), (.158, .27)], 16)
+    m.box(PAINT, (0, -.258, 3.841), (2.649, .224, .068), .024, last=0)
     m.box(ORANGE, (0, 0, 3.025), (2.766, .494, 1.691), .094)
     plaque(m, (0, -.252, 3.041), 2.574, "0 0 0 0 0   kg", base=INK, trim=GOLD)
     plaque(m, (0, -.265, 3.604), 1.842, "WAAGE", base=BLUE)
     for i in range(3):
-        m.disk((RUST, GOLD, lamp("#52EB81"))[i], ((i-1)*.753, -.267, 2.486), .139, .094, "y", 16, 1)
+        x = (i-1)*.753
+        m.disk(INK, (x, -.277, 2.486), .165, .087, "y", 24, 1)
+        m.disk((RUST, GOLD, lamp("#52EB81"))[i], (x, -.317, 2.486), .132, .039, "y", 24, 1)
+        m.disk("#FCEACA", (x-.046, -.337, 2.541), .022, .007, "y", 8, 0)
     m.solid("fuss", (0, 0, 1.096), (.28, .294, 2.192))
     m.solid("anzeige", (0, 0, 3.021), (2.777, .51, 1.739))
 

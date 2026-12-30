@@ -22,7 +22,7 @@ local function atelier(k,f)
         local y = 4.12+(i-0.18)*f.step
         local x = f.x
         k:box(x,y,f.z+depth/2,f.w,0.12,depth+0.26,zinc)
-        k:box(x,y-0.09,f.z+depth+0.13,f.w,0.22,0.087,f.paint)
+        k:box(x,y-0.09,f.z+depth+0.13,f.w+0.04,0.22,0.087,f.paint)
         if k.detail==0 then
             for s=-1,1,2 do
                 local u = x+s*f.w*0.42
@@ -151,7 +151,7 @@ local function lift(k,f)
             k:box(u,4.26,z+0.19,0.29,0.31,0.66,zinc)
         end
     end
-    k:box(x,4.12+h,z+0.23,f.w+0.41,0.26,0.76,iron)
+    k:box(x,4.12+h,z+0.25,f.w+0.41,0.26,0.72,iron)
     k:box(x,4.31+h,z+0.19,f.w*0.72,0.17,0.55,enamel)
     for i=1,floors-1 do
         local y = 4.12+i*f.step

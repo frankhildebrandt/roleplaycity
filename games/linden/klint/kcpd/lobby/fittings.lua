@@ -6,11 +6,12 @@ local F = {
 }
 local height = 4.25
 
--- A low crash rail protects the limewashed wall. The two sides share one collider.
+-- Stack the skirting, crash rail and plaster over one continuous collider.
 function F.wall(b, x, z, w, d)
-    b:wall(x, height / 2, z, w, height, d, F.chalk)
-    b:box(x, 0.48, z, w + 0.024, 0.96, d + 0.024, 0x455b62)
+    b:solid(x, height / 2, z, w, height, d)
+    b:box(x, (height + 0.99) / 2, z, w, height - 0.99, d, F.chalk)
     b:box(x, 0.975, z, w + 0.032, 0.03, d + 0.032, F.brass)
+    b:box(x, 0.555, z, w + 0.024, 0.81, d + 0.024, 0x455b62)
     b:box(x, 0.075, z, w + 0.038, 0.15, d + 0.038, F.navy)
 end
 

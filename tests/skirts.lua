@@ -21,7 +21,7 @@ function env.require(name)
 end
 local Skirts = setfenv(assert(loadfile("games/linden/character/skirts.lua")), env)()
 local unique = {}
-assert(#Skirts.names == 24 and Skirts.names[1] == "Kein Rock")
+assert(#Skirts.names == 48 and Skirts.names[1] == "Kein Rock")
 for _, label in ipairs(Skirts.names) do
     assert(label:find("%S") and not unique[label])
     unique[label] = true
@@ -37,7 +37,8 @@ local function check(look)
     local shape = look.build .. look.fitness
     local suffix = "-" .. bodies[look.body] .. ".glb"
     local skirts, dresses = "assets/characters/skirts" .. suffix, "assets/characters/dresses" .. suffix
-    if look.skirt == 24 then skirts = "assets/characters/skirts-kaje" .. suffix
+    if look.skirt >= 25 then skirts = "assets/characters/skirts-klint" .. suffix
+    elseif look.skirt == 24 then skirts = "assets/characters/skirts-kaje" .. suffix
     elseif look.skirt >= 22 then skirts = "assets/characters/skirts-service" .. suffix end
     local targets = {backEase = 0.3, underShirt = 0.6}
     local parts, texture, legMesh
@@ -98,4 +99,4 @@ for body = 1, 2 do
     end
 end
 require("tests.skirt_motion")
-print("PASS skirts | " .. count .. " fits, 23 cuts, two rigs, shared shorts and legs, damped hems")
+print("PASS skirts | " .. count .. " fits, 47 cuts, two rigs, shared shorts and legs, damped hems")

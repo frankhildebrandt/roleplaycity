@@ -1,26 +1,32 @@
 """Travel accessories and drawn curtains, independent of the rooms."""
 
+from functools import partial
+
 import greenware as gw
 
 import art
+import finishes
 from palette import (BRASS, BRONZE, CEDAR, CORAL, GOLD, HONEY, NAVY, OAK, PETROL, RUST, SHELL,
                      WALNUT)
 
 
 def rack(m):
     """Folding X-frame with four straps. The bearing plane is at 0.54 m."""
+    webbing = partial(finishes.weave, NAVY)
     for side in (-1, 1):
         for other in (-1, 1):
             x = side*(.396 + .023*other)
-            m.tube(OAK, [(x, other*.264, .02), (x, -other*.23, .497)], .026, 1, sides=8)
-            m.disk(WALNUT, (x, other*.264, .018), .032, .036, sides=8, last=0)
-        m.disk(BRASS, (side*.396, 0, .271), .031, .145, "x", 12, 0)
-        m.disk(CEDAR, (0, side*.23, .492), .031, .919, "x", 12, 1)
+            strut = gw.cylinder(.026, .687, at=(x, other*.264, .019), turn=(other*46, 0, 0), sides=16)
+            m.put(finishes.JOINERY, strut, last=1)
+            m.disk(WALNUT, (x, other*.264, .018), .032, .036, sides=16, last=0)
+        m.disk(BRASS, (side*.396, 0, .271), .031, .145, "x", 20, 0)
+        m.disk(BRONZE, (side*.469, 0, .271), .015, .006, "x", 16, 0)
+        m.disk(finishes.VENEER, (0, side*.23, .492), .031, .919, "x", 20, 1)
     for x in (-.312, -.104, .104, .312):
-        m.box(NAVY, (x, 0, .528), (.092, .515, .024), .005, 1)
+        m.box(webbing, (x, 0, .528), (.092, .515, .024), .005, 1)
         for side in (-1, 1):
             m.box(PETROL, (x, side*.248, .505), (.093, .032, .057), last=0)
-            m.disk(BRASS, (x, side*.264, .502), .01, .008, "y", 8, 0)
+            m.disk(BRASS, (x, side*.264, .502), .01, .008, "y", 12, 0)
     m.box(OAK, (0, 0, .472), (.91, .49, .136), first=2)
     for x in (-.391, .391):
         m.box(CEDAR, (x, 0, .215), (.064, .45, .43), first=2)
@@ -28,12 +34,17 @@ def rack(m):
 
 
 def case(m):
-    m.box(RUST, (0, 0, .107), (.75, .466, .214), .043)
-    m.box(CORAL, (0, 0, .19), (.751, .469, .147), .039)
+    shell = gw.box(.75, .466, .21, at=(0, 0, .109))
+    m.put(RUST, gw.bevel(shell, .043, segments=3), last=0)
+    m.put(RUST, shell, first=1, last=1)
+    m.box(RUST, (0, 0, .107), (.75, .466, .214), first=2)
+    lid = gw.box(.751, .469, .147, at=(0, 0, .19))
+    m.put(CORAL, gw.bevel(lid, .039, segments=3), last=0)
+    m.put(CORAL, lid, first=1)
     m.box(WALNUT, (0, 0, .127), (.754, .472, .029), .011, 1)
     for side in (-1, 1):
         x = side*.232
-        m.box(CEDAR, (x, 0, .134), (.066, .478, .268), .022, 1)
+        m.box(finishes.saddle_leather, (x, 0, .134), (.066, .478, .268), .022, 1)
         m.box(BRASS, (x, -.242, .132), (.078, .019, .089), .006, 1)
         m.box(WALNUT, (x, -.252, .126), (.045, .007, .045), last=0)
         m.box(BRASS, (x*.47, -.245, .12), (.049, .031, .063), .007, 0)

@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
 local Shops = require("games.linden.klint.oldtown.shops")
@@ -89,7 +90,7 @@ local function landing(k,z,w,seed,p,offset)
         local x = (i-(n+1)/2)*step
         local blind = (i+seed)%5==0
         if offset and not blind and p.entrance~="freight" then
-            k:panel(x,1.89,z+0.091,step-0.16,2.06,(seed+i)%3==0 and M.lit+0x3e4748 or glass)
+            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(Rooms.plan(k.b,true),seed+i))
         else
             Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
         end

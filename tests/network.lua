@@ -139,6 +139,27 @@ await(function() return a.open[gate.id] and b.open[gate.id] end)
 b:action("use")
 await(function() return not a.open[gate.id] and not b.open[gate.id] end)
 
+-- Only the officer needs a roster entry. Both sessions must see the same vest and rank.
+local roster = require("games.linden.duty.roster").new()
+roster.list["Anna:0"] = 3
+server.sim.world.roster = roster
+west.x, west.z, west.state.floor = 620, 12008.5, 1
+east.x, east.z, east.state.floor = 622, 12008.5, 1
+await(function() return ready() and not west.state.activity and b.players[a.id] and b.players[a.id].z > 12000 end)
+local function uniform(action, rank, vest)
+    a:action(action)
+    await(function()
+        local owner, peer = a.players[a.id].state, b.players[a.id].state
+        return ready() and owner.duty == rank and peer.duty == rank and owner.vest == vest and peer.vest == vest
+    end)
+    assert(b.players[a.id].state.look == code)
+end
+uniform("duty", 3)
+uniform("vest", 3, 1)
+uniform("vest", 3, 2)
+uniform("vest", 3, 3)
+uniform("duty", nil)
+
 -- Both clients must accept a live change, even if the new clock runs backwards.
 local function checkTime(settings, expected)
     local prior = a.environment.seconds

@@ -39,15 +39,16 @@ def ausgang(m):
 
 
 def empfang(m):
-    sign(m, .84, .227, plaque("Empfang", "i"))
-    m.box("brass", (0, -.041, .014), (.90, .154, .028), .01)
+    with m.frame((0, 0, .028)):
+        sign(m, .84, .227, plaque("Empfang", "i"))
+    m.box("brass", (0, -.041, .014), (.90, .154, .028), .01, segments=2)
 
 
 def wanduhr(m, artwork=dial):
-    m.disc("ink", (0, -.062, .385), .385, .124, "+y", 48)
+    m.disc("ink", (0, -.062, .385), .385, .124, "+y", 72 if not m.lod else 48)
     if m.lod < 2:
-        m.disc("brass", (0, -.12, .385), .364, .042, "+y", 48)
-    m.panel(artwork(), (0, -.143, .385), .687, .687, sides=48)
+        m.disc("brass", (0, -.12, .385), .364, .042, "+y", 72 if not m.lod else 48)
+    m.panel(artwork(), (0, -.143, .385), .687, .687, sides=72 if not m.lod else 48)
     if not m.lod:
         m.disc("gold", (0, -.155, .385), .019, .025, "+y", 10)
 

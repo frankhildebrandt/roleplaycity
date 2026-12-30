@@ -4,6 +4,7 @@ from math import cos, radians, sin, tau
 
 from examples.glow import lamp
 from examples.stories.paint import BONE, GOLD, INK, ORANGE, RUST, SEA, STEEL, ZINC, plaque
+from examples.stories.salvage import OXIDE, PAINT, STEEL_PLATE, checks
 
 CAB, GLASS, BELT = "#C84727", "#304F59", "#323333"
 
@@ -31,18 +32,26 @@ def magnet(m):
 
 
 def crane(m):
-    m.box(INK, (0, 0, .591), (5.124, 4.807, 1.182), .094)
+    m.box(STEEL_PLATE, (0, 0, .591), (5.124, 4.807, 1.182), .094, top=checks)
+    for i in range(12):
+        a = i*tau/12
+        m.disk(ZINC, (2.139*cos(a), 2.139*sin(a), 1.21), .11, .073, sides=6, last=0)
+    for h in (1.338, 3.957):
+        m.disk(INK, (0, 0, h), 1.921, .11, sides=32, last=1)
     m.disk(CAB, (0, 0, 2.87), 1.883, 3.61, sides=24)
     m.disk(INK, (0, 0, 4.478), 2.209, .569, sides=24)
     m.box(GOLD, (-.809, 0, 5.023), (7.717, 5.073, .594))
     for s in (-1, 1):
-        m.box(ORANGE, (s*2.411, 0, .733), (.456, 4.38, .816), last=1)
+        m.box(PAINT, (s*2.411, 0, .733), (.456, 4.38, .816), .038, last=1)
         m.box(INK, (-2.943, s*1.215, 6.144), (3.474, 2.359, 1.717), .083)
         for i in range(7):
             m.box(ZINC, (-4.246+i*.389, s*2.412, 6.093), (.142, .077, 1.242), last=1)
     m.box(CAB, (1.147, -1.568, 6.407), (2.992, 2.019, 2.247), .085)
     m.box(GLASS, (1.147, -1.568, 6.67), (3.056, 2.092, 1.232))
-    m.box(BONE, (1.147, -1.568, 7.639), (3.369, 2.274, .276))
+    m.box(BONE, (1.147, -1.568, 7.639), (3.369, 2.274, .276), .068)
+    for x in (.184, 2.11):
+        m.disk(INK, (x, -2.682, 7.616), .115, .142, "y", 16, 1)
+        m.disk(lamp("#FFEDC4"), (x, -2.758, 7.616), .089, .037, "y", 16, 0)
     for i in range(4):
         m.box(CAB, (-.332+i*.996, -1.571, 6.672), (.115, 2.165, 1.417), last=1)
     plaque(m, (1.144, -2.626, 5.71), 2.324, "K  0 7", base=INK)
@@ -56,7 +65,12 @@ def crane(m):
             h = 7.932+i*.3067
             m.tube(GOLD, [(x, y, h), (x+.643, y, h+1.572), (x+1.287, y, h+.307)], .088, 1, sides=6)
         for z in (10.03, 12.1, 14.26):
-            m.box(ZINC, (-1.11, y, z), (.10, .14, .059), last=0)
+            fraction = (14.781-z)/(14.781-5.3)
+            left = -1.107-2.633*fraction
+            right = -1.107+3.377*(14.781-z)/(14.781-8.2)
+            m.box(ZINC, ((left+right)/2, y, z), (right-left, .14, .094), last=0)
+        m.box(CAB, (-1.63, y, 7.414), (.397, .412, 1.147))
+        m.disk(INK, (-1.63, y, 7.932), .265, .58, "y", 16, 1)
     for i in range(12):
         m.box(RUST, (-1.63+i*1.287, 0, 7.932+i*.3067), (.162, 1.831, .159), last=1)
     m.disk(lamp("#FF4709"), (-1.11, 0, 15.18), .188, .332, sides=10)
@@ -78,8 +92,12 @@ def belt(m):
         m.box(paint, point(t, y, h), size, turn=(0, angle, 0), last=last)
 
     span(BELT, 0, 0, 0, (16.248, 2.511, .441))
+    for t in (-8.112, 8.112):
+        m.disk(BELT, point(t), .227, 2.524, "y", 24)
+    for j in range(6):
+        m.disk(STEEL, point((j-2.5)*2.56, h=-.324), .116, 2.752, "y", 12, 0)
     for y in (-1.322, 1.322):
-        span(ORANGE, 0, y, -.21, (16.28, .179, .611))
+        span(PAINT, 0, y, -.21, (16.28, .179, .611))
         span(GOLD, 0, y, .393, (16.37, .168, .373))
         for i, t in enumerate((-6.869, -3.69, -.51, 2.671, 5.85)):
             x, _, h = point(t, y, -.253)
@@ -96,8 +114,13 @@ def belt(m):
         t = -7.79+j*.662
         span(ZINC, t, 0, .249, (.08, 2.454, .086), 1)
         if j % 3 != 1:
-            span((RUST, BONE, SEA, INK, GOLD)[j % 5], t+.31, sin(j*4.2)*.807, .411, (.493, .716, .389))
-            span(STEEL, t+.353, -.672*cos(j*2.7), .324, (.414, .799, .266), 0)
+            y = sin(j*4.2)*.807
+            if j%4 == 0:
+                m.disk(OXIDE, point(t+.31, y, .404), .194, .716, "y", 16)
+                m.disk(ZINC, point(t+.31, y, .404), .166, .738, "y", 16, 0)
+            else:
+                span((OXIDE, BONE, SEA, INK, GOLD)[j % 5], t+.31, y, .411, (.493, .716, .389))
+            span(STEEL_PLATE, t+.353, -.672*cos(j*2.7), .324, (.414, .799, .266), 0)
     for j in range(8):
         x, _, z = point(-7.122+j*2.032)
         m.solid("band"+str(j), (x, 0, z), (2.029, 2.772, 1.49))

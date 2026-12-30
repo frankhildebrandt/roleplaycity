@@ -7,10 +7,16 @@ from paint import AQUA, BRASS, CORAL, GOLD, INK, IVORY, MINT, OIL, SEA, STEEL, T
 def trolley(m):
     m.solid("frame", (0, 0, .461), (1.022, .654, .922))
     m.box(TEAL, (0, 0, .201), (.964, .604, .078), .017)
+    if m.fine:
+        for x in (-.47, .47):
+            for y in (-.193, .193):
+                m.disc(BRASS, (x, y, .912), .032, .023, "+y", 16)
+        for i in range(-4, 5):
+            m.box(OIL, (i*.093, 0, .241), (.022, .531, .006), .002)
     for x in (-.427, .427):
         for y in (-.237, .237):
             m.disc(INK, (x, y, .074), .074, .063, "+y", 20)
-            m.box(STEEL, (x, y, .147), (.063, .045, .081))
+            m.box(STEEL, (x, y, .147), (.063, .045, .081), .009)
             if m.near:
                 m.disc(TIN, (x, y, .074), .044, .07, "+y", 16)
                 if m.fine:

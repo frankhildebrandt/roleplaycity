@@ -4,6 +4,7 @@ from math import cos, radians, sin
 
 from PIL import Image, ImageDraw
 
+from finishes import grain
 from lettering import emblem, text
 from model import BEECH, BLUE, BRASS, CREAM, FOAM, GOLD, INK, METAL, NAVY, OAK, RED, SEA, WHITE, WOOD
 
@@ -23,12 +24,14 @@ def counter(m):
     m.disc(BRASS, (0, -.46, .469), .214, .045, "detail", "y", 24)
     m.print("boot", (0, -.485, .469), .4, .4, "detail", circle=True)
     m.box(OAK, (0, 0, .869), (2.22, .88, .072), edge=.019)
-    m.box(BEECH, (.619, 0, .915), (.963, .861, .03))
+    m.paint("beech", grain(BEECH))
+    m.box("beech", (.619, 0, .915), (.963, .861, .03))
     m.box(INK, (-.47, 0, .914), (1.189, .714, .032))
     for z in (-.387, .387):
         m.box(METAL, (-.47, z, .919), (1.234, .06, .048), "detail")
     for x in (-1.077, .126):
-        m.disc(METAL, (x, 0, .913), .022, .734, "detail", "y")
+        m.disc(METAL, (x, 0, .913), .022, .734, "fine", "y", 18)
+        m.disc(METAL, (x, 0, .913), .022, .734, "mid", "y", 8)
     m.box(NAVY, (-.716, 0, .93), (.009, .711, .002), "fine")
     m.box(BLUE, (.267, 0, .93), (.201, .412, .008), "detail")
     m.box(RED, (.267, 0, .936), (.014, .356, .006), "fine")
@@ -72,6 +75,7 @@ def reader(m):
     draw = ImageDraw.Draw(image)
     text(draw, 114, 39, "7,47 €", 46, WHITE)
     text(draw, 114, 99, "Karte bitte", 28, FOAM)
+    draw.rounded_rectangle((3, 3, 224, 138), 9, outline=SEA, width=3)
     m.paint("karte", image)
     m.box(NAVY, (0, 0, .019), (.125, .146, .038), edge=.009)
     angle = radians(28)
@@ -81,6 +85,8 @@ def reader(m):
 
     m.box(INK, (0, 0, .081), (.138, .232, .052), edge=.011, turn=(28, 0, 0))
     m.print("karte", above(0, .057, .028), .115, .079, "detail", (-62, 0, 0))
+    m.box(INK, above(0, -.116, .003), (.098, .006, .018), "fine", turn=(28, 0, 0))
+    m.box(METAL, above(0, -.12, .003), (.084, .003, .005), "fine", turn=(28, 0, 0))
     for i, colour in enumerate((RED, GOLD, SEA)):
         for j in range(4):
             m.box(colour if j == 0 else METAL, above((i - 1) * .035, -.089 + j * .026, .029),

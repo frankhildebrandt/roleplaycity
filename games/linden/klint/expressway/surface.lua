@@ -49,9 +49,15 @@ local function barrier(k,height,a,b,z)
     end
 end
 
-local function lane(k,height,a,b,s)
+local function lane(k,height,a,b,s,junction)
     mark(k,height,a,b,s*0.49,0.125,yellow)
-    mark(k,height,a,b,s*7.09,0.138,stripe)
+    if junction then
+        for x=math.floor(a/4)*4,b,4 do
+            if x+2>a and x<b then mark(k,height,math.max(a,x),math.min(b,x+2),s*7.09,0.19,stripe) end
+        end
+    else
+        mark(k,height,a,b,s*7.09,0.138,stripe)
+    end
     for x = math.floor(a/12)*12,b-1,12 do
         if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*3.79,0.147,stripe) end
     end
@@ -68,14 +74,14 @@ local function lane(k,height,a,b,s)
 end
 
 -- The through divider is continuous, even beside accelerating traffic.
-return function(k,a,b,height,junction)
+return function(k,a,b,height,junction,rail)
     local ramp = height(a) ~= height(b)
     cast(k,height,a,b,0,-0.55,-0.049,15.58,15.58,concrete,ramp)
     cast(k,height,a,b,0,-0.05,0.049,15.6,15.6,road)
     barrier(k,height,a,b,0)
     for s = -1,1,2 do
-        if not junction then barrier(k,height,a,b,s*7.55) end
-        if k.detail < 3 then lane(k,height,a,b,s) end
+        if not junction then rail(k,a,height(a),s*7.55,b,height(b),s*7.55,s,true) end
+        if k.detail < 3 then lane(k,height,a,b,s,junction) end
         if ramp and k.detail < 2 then
             for x = a+2,b-1,4 do
                 local y = height(x)

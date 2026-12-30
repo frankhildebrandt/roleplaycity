@@ -1,3 +1,4 @@
+local KCPD = require("games.linden.duty.kcpd")
 local Shortcuts = require("games.linden.economy.shortcuts")
 
 local function axis(positive, negative)
@@ -21,7 +22,11 @@ local function read(camera, dt, dispatch, me, inbox)
     elseif pressed("N") and require("games.linden.klint.transit.routes").near(me) then screen = "bus"
     elseif pressed("J") then screen = "gestures"
     elseif pressed("I") then screen = "sheet"
-    elseif pressed("K") then screen = me and me.state and me.state.car and "garage" or "editor" end
+    elseif pressed("K") then
+        if me and me.state and me.state.car then screen = "garage"
+        elseif me and me.state and KCPD.kit(me) and input.down(key.shift) then screen = "vest"
+        else screen = "editor" end
+    end
     if screen then
         dispatch(screen)
         return 0, 0, false, false

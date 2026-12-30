@@ -32,10 +32,10 @@ end
 
 -- In clockwise order the outer edge is always negative in the local road frame.
 local function side(cx,dir)
-    local a,b = dir > 0 and 1 or 7,dir > 0 and 7 or 1
-    local cuts = {11780,11890,11912,11944,11966,11986,12008,12076}
+    local a,b = dir > 0 and 1 or 5,dir > 0 and 5 or 1
+    local cuts = {11780,11888,11912,11944,11968,12076}
     for i = a,b,dir do
-        local edge = (i == 2 or i == 4) and -dir or i == 6 and dir or nil
+        local edge = i%2==0 and "both" or nil
         straight(cx,cuts[dir > 0 and i+1 or i],edge)
     end
 end
@@ -48,11 +48,11 @@ straight(892,11688)
 bend(892,11780,-1)
 side(984,1)
 bend(892,12076,0)
-straight(398,12168)
+straight(400,12168)
 straight(376,12168,"both")
 straight(124,12168)
-for _,dx in ipairs({70.15,31.05,19.6,-19.6,-31.05,-70.15,-100}) do
-    local opening = (dx==70.15 or dx==-100) and -1 or (dx==19.6 or dx==-31.05) and 1 or nil
+for _,dx in ipairs({70.15,32.2,19.6,-19.6,-32.2,-70.15,-100}) do
+    local opening = (dx==70.15 or dx==-100) and -1 or (dx==19.6 or dx==-32.2) and 1 or nil
     straight(24+dx,12168,opening)
 end
 bend(-76,12076,1)

@@ -1,4 +1,5 @@
 local Wharf = require("games.linden.klint.expressway.ramps")
+local Width = require("games.linden.klint.expressway.width")
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
@@ -15,14 +16,13 @@ local function centre(u)
 end
 
 function Feeds.height(x,z)
-    if x>=376 and x<=492 and math.abs(math.abs(z-12168)-centre(492-x))<=2.2 then
+    if x>=376 and x<=492 and math.abs(math.abs(z-12168)-centre(492-x))<=Width.half+Width.flare((492-x)/8) then
         return math.min(9,(492-x)/8)
     end
     if z < 11796 or z > 12060 then return end
     local offset = x-(x<408 and -168 or 984)
-    local u = z-11892
-    if offset>0 then u = z <= 11912 and z-11796 or 12060-z end
-    if u >= 0 and u <= 116 and math.abs(math.abs(offset)-centre(u)) <= 2.2 then
+    local u = math.min(z-11796,12060-z)
+    if u<=116 and math.abs(math.abs(offset)-centre(u))<=Width.half+Width.flare(u/8) then
         return math.min(9,u/8)
     end
 end
@@ -35,17 +35,17 @@ end
 
 local function build(cx,s,exit,park)
     local path,prev = {}
-    local start = exit and 11912 or s>0 and 12060 or 11892
+    local start = exit and (s>0 and 11912 or 11944) or (s>0 and 12060 or 11796)
     for j = 0,116,2 do
         local u = exit and 116-j or j
         local x,y,z = cx+s*centre(u),math.min(9,u/8),start-s*j
         local dx,dz = -s,0
         if park then x,z,dx,dz = 492-u,12168+s*centre(u),0,-s end
-        local p = {x=x,y=y,z=z,dx=dx,dz=dz}
+        local p = {x=x,y=y,z=z,dx=dx,dz=dz,outer=Width.taper(116-u,5.5)}
         path[#path+1] = p
         if prev then
             local edge = exit and u+2 or u
-            local span = {a=prev,b=p,clear=edge<=94,reflect=edge%6==0,bank=edge<=72}
+            local span = {a=prev,b=p,clear=edge<=92,reflect=edge%6==0,bank=edge<=72,arrow=edge==48}
             store(span)
         end
         prev = p
@@ -57,6 +57,7 @@ for _,cx in ipairs({-168,984}) do
     build(cx,1)
     build(cx,-1)
     build(cx,1,true)
+    build(cx,-1,true)
 end
 
 build(0,-1,false,true)
@@ -71,12 +72,10 @@ function Feeds.colliders(box)
         local x,z = (a.x+b.x)/2,(a.z+b.z)/2
         local yaw = math.atan2(a.z-b.z,b.x-a.x)
         local length = math.sqrt((b.x-a.x)^2+(b.z-a.z)^2)+0.06
-        local low,h = math.min(a.y,b.y),math.abs(b.y-a.y)+1.08
-        local dx,dz = a.dx+b.dx,a.dz+b.dz
-        box(x-dx,z-dz,length+0.13,0.4,low,h,yaw)
-        if p.clear then box(x+dx,z+dz,length+0.13,0.4,low,h,yaw) end
+        Width.barriers(box,p,0,0)
+        local low = math.min(a.y,b.y)
         local floor = p.bank and -0.5 or low-1.15
-        box(x,z,length,4.4,floor,low-floor-0.18,yaw,0.8)
+        box(x,z,length,2*(Width.half+Width.flare(low)),floor,low-floor-0.18,yaw,0.8)
     end
 end
 
@@ -91,7 +90,7 @@ local function retainingWall(k,p)
     local h,t = a.y-0.94,b.y-0.94
     if a.z>b.z then h,t=t,h end
     for s = -1,1,2 do
-        local x = a.x+2.17*s
+        local x = a.x+(Width.half-0.03)*s
         local v,w = l,r
         local y,u = h,t
         if s<0 then v,w,y,u = r,l,t,h end
@@ -102,7 +101,7 @@ local function retainingWall(k,p)
         end
     end
     local high = a.y>b.y and a or b
-    if high.y == 9 or high.z==11648 then k:box(high.x,high.y/2-0.5,high.z,4.34,high.y-0.72,0.2,concrete) end
+    if high.y == 9 or high.z==11648 then k:box(high.x,high.y/2-0.5,high.z,2*Width.half-0.06,high.y-0.72,0.2,concrete) end
 end
 
 -- Bridge the kerb cut between a street and the foot of its ramp.
@@ -115,15 +114,27 @@ for _,path in ipairs(Feeds.paths) do
     mouths:add(p,a.x+24,a.z+24,a.x+24,a.z+24)
 end
 
+-- The street ends six metres from the centreline. Meet the first ramp face at twelve.
+function Feeds.apron(distance)
+    return 0.03+(0.055-0.03)*(distance-6)/6
+end
+
 local function approach(k,entry)
-    k:box(0,0.049,-3.1,5.6,0.125,6.2,M.road+0x333536)
+    local road = M.road+0x333536
+    local w,h,t = Width.mouth,Feeds.apron(6),Feeds.apron(12)
+    k:tri(-w,h,-6,-w,t,0,w,t,0,road)
+    k:tri(-w,h,-6,w,t,0,w,h,-6,road)
     if k.detail>=3 then return end
-    local arrow = k:at(0,0.12,-3,entry and 0 or 180)
+    local arrow = k:at(0,Feeds.apron(9)+0.012,-3,entry and 0 or 180)
     local paint = M.chalk+0xd2cabb
     arrow:box(0,0,0,0.18,0.012,2.52,paint)
     for s=-1,1,2 do
         arrow:box(s*0.36,0,0.73,0.19,0.014,1.33,paint,-s*34)
-        k:box(2.07*s,0.12,-3.1,0.11,0.012,6.2,paint)
+        local stripe = (Width.stripe+Width.flare(0))*s
+        local l,r = stripe-0.055,stripe+0.055
+        local a,b = Feeds.apron(6)+0.01,Feeds.apron(12)+0.01
+        k:tri(l,a,-6,l,b,0,r,b,0,paint)
+        k:tri(l,a,-6,r,b,0,r,a,-6,paint)
     end
 end
 

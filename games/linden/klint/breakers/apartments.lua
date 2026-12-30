@@ -1,5 +1,8 @@
 local Kit = require("games.linden.scenery.buildings.kit")
+local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
+local Balcony = require("games.linden.scenery.traces.models.balcony")
+local Coffee = require("games.linden.scenery.traces.models.coffee")
 local rail = M.pane+0x9dbecc
 local brass = M.iron+0xac895a
 
@@ -14,6 +17,7 @@ local function elevation(k,b,width,z,height,seed)
         local id = (seed+i*17)%19
         local frame = id==0 and 0.48 or 0.095
         local color = id<4 and p.lit or id==8 and p.wood or p.glass
+        if k.detail<2 and id~=8 then color = Rooms.tint(Rooms.plan(b),seed+i) end
         k:panel(x-frame/2,height/2,z,step-frame,height,color)
         k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
     end
@@ -53,6 +57,18 @@ local function balcony(k,p,x,width,z,depth)
     end
 end
 
+local function breakfast(k,seed)
+    Balcony.kaffeetisch(k)
+    Balcony.drahtstuhl(k:at(-0.61,0,0.05,61))
+    Coffee.teeaufguss(k:at(-0.105,0.7,0))
+    if seed%2==0 then
+        Balcony.klappstuhl(k:at(0.61,0,-0.06,-53))
+        Balcony.fernglas(k:at(0.084,0.7,0,9))
+    else
+        Coffee.lesezeichen(k:at(0.093,0.7,0,-8))
+    end
+end
+
 local function terrace(k,b,i,width,front)
     local p,z = b.palette,b.d/2-0.18
     local x,span = 0,width-0.32
@@ -70,6 +86,9 @@ local function terrace(k,b,i,width,front)
         x,span = -side*wing/2,span-wing
     end
     if k.detail<2 then balcony(k,p,x,span,z,z-front) end
+    if k.detail==0 and i==(b.seed%3==1 and 3 or 2) then
+        breakfast(k:at(x,0,z-0.9),b.seed)
+    end
     if k.detail==0 and (i==b.floors or (i+b.seed)%3==0) then
         local side = (i+b.seed)%2==0 and 1 or -1
         local u = x+side*(span/2-1.6)

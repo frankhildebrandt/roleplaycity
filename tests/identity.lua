@@ -38,6 +38,8 @@ end
 
 -- Sweep every choice individually. A slider must never change its neighbor.
 local neutral, released = Look.neutral(), 68
+local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, coat = 192,
+                  skirt = 32, belt = 32, headwear = 64, eyewear = 64}
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for i, field in ipairs(Look.fields) do
@@ -54,14 +56,18 @@ for i, field in ipairs(Look.fields) do
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
         local latest = previous[field] and v > previous[field]
-        if latest then
+        local island = oldWidth[field] and v > oldWidth[field]
+        if island then
+            local prefix = require("games.linden.symbols")[field == "coat" and 55 or 56]
+            assert(code:sub(30, 30) == prefix, field)
+        elseif latest then
             assert(code:sub(30, 30) == require("games.linden.symbols")[60] and #code <= 134, field)
         elseif Details.base[field] and v > Details.base[field] then
             assert(#code >= 122 and #code <= 125 and code:sub(30, 30) == "_", field)
         elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
         end
-        assert(#Game.state.encode(me.state) == #code + 3 and #code <= (latest and 134 or 127), field)
+        assert(#Game.state.encode(me.state) == #code + 3 and #code <= ((island or latest) and 134 or 127), field)
     end
     for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid

@@ -7,7 +7,7 @@ import paper
 
 
 def revierkarte(m, artwork=paper.chart):
-    m.box("oak", (0, -.047, .707), (2.18, .094, 1.414), .024)
+    m.box("veneer", (0, -.047, .707), (2.18, .094, 1.414), .024)
     if m.lod < 2:
         m.box("lime", (0, -.093, .707), (2.086, .027, 1.314))
         if not m.lod:
@@ -19,7 +19,7 @@ def revierkarte(m, artwork=paper.chart):
 
 def funkgeraet(m, artwork=paper.channel):
     """Desktop radio with a captive handset, spiral lead and separate aerial rings."""
-    m.box("coal", (0, .002, .088), (.318, .212, .148), .021)
+    m.box("enamel", (0, .002, .088), (.318, .212, .148), .021)
     if m.lod == 2:
         m.box("carbon", (.186, -.049, .095), (.066, .112, .172))
         return
@@ -56,7 +56,7 @@ def funkgeraet(m, artwork=paper.channel):
 
 def notebook(m, artwork=paper.screen):
     m.box("carbon", (0, 0, .013), (.416, .288, .026), .01)
-    m.box("slate", (0, .165, .143), (.416, .024, .257), .009, (-14, 0, 0))
+    m.box("brushed", (0, .165, .143), (.41, .024, .257), .009, (-14, 0, 0))
     if m.lod == 2:
         return
     m.panel(screen(artwork()), (0, .151, .146), .384, .225, turn=(-14, 0, 0))
@@ -76,14 +76,14 @@ def akten(m, artwork=paper.report):
         with m.frame((0, 0, i*.037), (5, -4, 0)[i]):
             m.box(colour, (0, 0, .0185), (.268, .36, .037), .006)
             if not m.lod:
-                m.box("paper", (.008, -.003, .019), (.255, .36, .025))
+                m.box("linen", (.008, -.003, .019), (.255, .36, .025))
                 m.box(colour, (-.067+i*.065, .182, .031), (.076, .031, .005))
                 m.box("silver", (-.105, 0, .038), (.019, .096, .004))
     m.panel(artwork(), (.012, -.003, .1115), .184, .272, turn=(-90, 0, -3))
 
 
 def formular(m, artwork=paper.report):
-    m.box("nut", (0, 0, .006), (.27, .366, .012), .005)
+    m.box("veneer", (0, 0, .006), (.27, .366, .012), .005)
     if m.lod == 2:
         return
     m.box("paper", (0, 0, .014), (.229, .33, .007))
@@ -95,23 +95,25 @@ def formular(m, artwork=paper.report):
 
 
 def becher(m):
+    """Glazed porcelain mug, open handle and crema ring under the rolled lip."""
     if m.lod == 2:
         m.disc("white", (0, 0, .057), .049, .114, sides=8)
         return
-    m.lathe("white", (0, 0, 0), [(.038, 0), (.05, .011), (.052, .111), (.047, .115),
-                                  (.044, .111), (.044, .083)], 20)
-    m.disc("nut", (0, 0, .095), .045, .007)
-    m.pipe("navy", [(.041, 0, .086), (.087, 0, .091), (.082, 0, .034), (.046, 0, .029)],
-           .008, .015, sides=6)
+    sides = 32 if not m.lod else 20
+    m.lathe("white", (0, 0, 0), [(.034, 0), (.035, .006), (.043, .01), (.048, .022),
+                                  (.052, .111), (.048, .116), (.044, .111), (.044, .081)], sides)
+    m.disc("nut", (0, 0, .095), .045, .007, sides=sides)
+    m.pipe("white", [(.041, 0, .087), (.089, 0, .09), (.081, 0, .036), (.044, 0, .024)],
+           .0075, .017, sides=12 if not m.lod else 6)
     if not m.lod:
-        m.lathe("blue", (0, 0, 0), [(.052, .105), (.054, .112), (.051, .117),
-                                     (.045, .115), (.044, .105)], 20)
-        m.disc("teal", (0, 0, .028), .051, .018, sides=20)
-        m.disc("gold", (0, 0, .046), .0515, .006, sides=20)
+        m.lathe("spruce", (0, 0, 0), [(.052, .106), (.053, .112), (.05, .117),
+                                       (.046, .117), (.043, .113), (.043, .106)], sides)
+        m.disc("bark", (0, 0, .098), .041, .003, sides=sides)
+        m.disc("spruce", (0, 0, .014), .046, .004, sides=sides)
 
 
 def pinnwand(m, artwork=paper.notices):
-    m.box("oak", (0, -.045, .611), (2, .09, 1.222), .017)
+    m.box("veneer", (0, -.045, .611), (2, .09, 1.222), .017)
     if m.lod < 2:
         m.box("nut", (0, -.09, .611), (1.946, .018, 1.164))
         if not m.lod:

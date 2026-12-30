@@ -87,6 +87,10 @@ def poster(m, portrait, name):
     m.box(WALNUT, (0, -.013, .626), (1.016, .026, 1.252), .009)
     if m.near:
         m.trim(BRASS, (0, -.026, .626), .986, 1.222, .016, .011)
+    if m.fine:
+        for x in (-.48, .48):
+            for z in (.028, 1.224):
+                m.disc(GOLD, (x, -.032, z), .011, .006, "+y", 10)
     m.panel(print_image(portrait, name), (0, -.028, .626), .948, 1.185)
 
 

@@ -12,7 +12,7 @@ PAINT = {
     "salmon": "#f47e58", "red": "#c64e3c", "wine": "#8f4338", "brick": "#b76044",
     "spruce": "#28575d", "sage": "#81ad9b", "grass": "#68a05b", "leaf": "#abc963",
     "coal": "#233042", "carbon": "#354654", "slate": "#476073", "zinc": "#638499",
-    "steel": "#92a9b5", "silver": "#c4d2d7", "paper": "#fffefa",
+    "chrome": "#dde1e6", "steel": "#92a9b5", "silver": "#c4d2d7", "paper": "#fffefa",
     "oak": "#d99958", "maple": "#efbd7c", "nut": "#9b5b39", "bark": "#66412f",
     "putty": "#bfac8f", "sand": "#ddc6a5", "ivory": "#f4e3bf", "lime": "#fff2d6",
     "glass": "#3e7189", "sky": "#88c9dd", "frost": "#c6e8ed",

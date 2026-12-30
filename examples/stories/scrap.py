@@ -1,29 +1,55 @@
 """Deterministic scrap slopes. Each piece touches the particular facet it was scattered on."""
 
 from functools import partial
-from math import cos, sin
+from math import cos, sin, tau
 from random import Random
 
 import greenware as gw
 
 from examples.stories.paint import BONE, CEDAR, GOLD, INK, OAK, ORANGE, RUST, SEA, STEEL, ZINC
+from examples.stories.salvage import OXIDE, PAINT, STEEL_PLATE, shavings, tread
 
 RUBBER, TAR, DUST = "#26282B", "#46433C", "#766652"
 
 
-def tyre(m, x, y, z, turn=None, last=1):
-    m.put(RUBBER, gw.revolve([(.257, -.116), (.423, -.117), (.49, -.078), (.49, .09),
-                             (.409, .117), (.257, .116), (.257, -.116)],
-                            sides=16, axis="+z", at=(x, y, z), turn=turn), last)
+def tyre(m, x, y, z, turn):
+    profile = [(.257, -.116), (.423, -.117), (.49, -.078), (.49, .09),
+               (.409, .117), (.257, .116), (.257, -.116)]
+    m.put(tread, gw.revolve(profile, sides=16, at=(x, y, z), turn=turn), last=0)
+    simple = gw.revolve([(.49, -.117), (.49, .117)], sides=16, at=(x, y, z), turn=turn)
+    m.put(RUBBER, simple, first=1, last=1)
+
+
+def stack(x, y, count, sides, detailed):
+    """Only the outside, bore and two exposed cheeks need faces in a stack."""
+    points, uv, faces = [], [], []
+    for j in range(count):
+        radius = .482 + .008*cos(4*j)
+        low, high = j*.234, (j+1)*.234
+        profile = [(low, .407, .23), (low+.037, radius, .26), (high-.037, radius, .52), (high, .407, .56)]
+        if not detailed:
+            profile = [(low, .48, .24), (high, .48, .55)]
+        if j == 0:
+            profile.insert(0, (0, .257, 0))
+        if j == count-1:
+            profile.extend([(high, .257, .74), (0, .257, 1)])
+        for k, (z, r, v) in enumerate(profile):
+            for i in range(sides+1):
+                a = tau*i/sides
+                points.append((x+r*cos(a), y+r*sin(a), z))
+                uv.append((i/sides, v))
+                if i and k:
+                    t = len(points)-1
+                    faces.extend(((t-sides-2, t-sides-1, t), (t-sides-2, t, t-1)))
+    return gw.mesh(points, faces, uv0=uv, crease_deg=48)
 
 
 def tyres(m):
     for i, count in enumerate((5, 3, 6, 4)):
         x, y = ((i % 2)-.5)*1.019, (i//2-.5)*1.027
-        for j in range(count):
-            tyre(m, x+.024*sin(j*2.7), y+.026*cos(j*2.41), .117+j*.234, last=0)
-            m.disk(TAR, (x, y, .115+j*.234), .494, .041, sides=18, last=1)
-        m.put(RUBBER, gw.cylinder(.49, .234*count, at=(x, y, 0), sides=9), first=1)
+        m.put(tread, stack(x, y, count, 24, True), last=0)
+        m.put(tread, stack(x, y, count, 12, False), first=1, last=1)
+        m.put(RUBBER, gw.cylinder(.49, .234*count, at=(x, y, 0), sides=9), first=2)
     m.solid("reifen", (0, 0, .619), (1.97, 1.99, 1.238))
 
 
@@ -63,21 +89,33 @@ def mound(m, seed, height, metal):
     rng = Random(seed)
     ground = (TAR, DUST, "#584E45", "#625954", "#595048", "#504740")
     junk = (CEDAR, OAK, "#50575C", ZINC, STEEL, RUST, TAR, INK, ORANGE, SEA, BONE, "#755242")
+    if metal:
+        worn = {STEEL: STEEL_PLATE, RUST: OXIDE, ORANGE: PAINT}
+        junk = tuple(worn.get(colour, colour) for colour in junk)
     for i, triangle in enumerate(facets(rng, height)):
-        m.put(rng.choice(ground), gw.mesh(triangle, [(0, 1, 2)]))
+        base = rng.choice(ground)
+        if metal:
+            uv = [(0, 0), (1, 0), (1, 1)] if i%2 == 0 else [(0, 0), (1, 1), (0, 1)]
+            m.put(shavings, gw.mesh(triangle, [(0, 1, 2)], uv0=uv), last=1)
+        m.put(base, gw.mesh(triangle, [(0, 1, 2)]), first=2 if metal else 0)
         for j in range(3):
             u, v = rng.uniform(.12,.75), rng.uniform(.04,.19)
             x, y, z = [a*u + b*v + c*(1-u-v) for a,b,c in zip(*triangle)]
             spin = (rng.randrange(-32,33), rng.randrange(-51,50), rng.randrange(-180,180))
             last = 0 if j else (2 if i % 2 == 0 else 1)
             if j == 0 and i % 6 == 3 and metal:
-                tyre(m, x, y, z, spin, 1)
+                tyre(m, x, y, z, spin)
             elif j == 0 and i % 4 == 2 and not metal:
                 sack(m, x, y, z+.117, rng.choice((INK, RUBBER, SEA, TAR)), 1)
             else:
                 size = rng.uniform(.697, 2.43)/(1+.42*j)
                 d = rng.uniform(.324, .84)
-                m.box(rng.choice(junk), (x, y, z), (size, d, rng.uniform(.121,.74)), turn=spin, last=last)
+                paint, thick = rng.choice(junk), rng.uniform(.121, .74)
+                if metal and j == 2 and i%3 == 0:
+                    m.put(OXIDE, gw.cylinder(d*.37, size, axis="+x", sides=10,
+                                             at=(x, y, z), turn=spin), last=0)
+                else:
+                    m.box(paint, (x, y, z), (size, d, thick), turn=spin, last=last)
                 if i % 7 == 1 and j == 0:
                     m.box(STEEL, (x, y, z), (size*.74, d*1.12, .944), turn=spin, last=0)
     m.solid("fuss", (0, 0, 1.152), (16.15, 7.72, 2.305))

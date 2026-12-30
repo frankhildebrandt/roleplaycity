@@ -1,5 +1,6 @@
 local F = require("games.linden.klint.airport.terminal.fixtures")
 local M = require("games.linden.scenery.materials")
+local recess = require("games.linden.klint.airport.terminal.finishes").recess
 local iron,zinc = M.iron+0x303738,M.iron+0x737973
 local linen,ceramic = 0x87908a,0xb7b9ac
 
@@ -58,7 +59,7 @@ local function holding(site)
         for side = -1,1,2 do
             local w = side == 1 and i == 4 and 3.34 or 2.34
             local at = z+side*(0.66+w/2)
-            site.part(bars,111,at,90,w)
+            site.part(bars,111,at+side*recess/2,90,w-recess)
             site.solid(111,at,0.22,w,6.4)
         end
         site.part(bed,116.8,z-2.27,0)

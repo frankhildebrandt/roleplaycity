@@ -11,7 +11,9 @@ def blumenvase(k):
         (0, 0, 0),
         [
             (0.045, 0),
+            (0.06, 0.009),
             (0.068, 0.023),
+            (0.072, 0.075),
             (0.071, 0.098),
             (0.048, 0.154),
             (0.034, 0.179),
@@ -19,11 +21,14 @@ def blumenvase(k):
             (0.027, 0.202),
             (0.025, 0.167),
         ],
-        sides=24,
+        "fine", sides=32,
     )
-    k.disc("tanne", (0, 0, 0.026), 0.067, 0.014, "near")
-    k.disc("messing", (0, 0, 0.201), 0.037, 0.013, "near")
-    k.disc("eibe", (0, 0, 0.208), 0.029, 0.004, "fine")
+    for group, n in (("middle", 16), ("distant", 8)):
+        k.lathe("milch", (0, 0, 0), [(0.045, 0), (0.069, 0.024), (0.071, 0.098),
+                                    (0.034, 0.175), (0.033, 0.202)], group, n)
+    k.disc("tanne", (0, 0, 0.026), 0.07, 0.014, "fine", sides=32)
+    k.disc("messing", (0, 0, 0.201), 0.037, 0.013, "fine", sides=32)
+    k.disc("eibe", (0, 0, 0.208), 0.029, 0.004, "near")
     for j in range(12):
         a = j * tau / 12
         k.oval(
@@ -50,7 +55,10 @@ def tulpen(k):
             bend=0.042,
             sides=5,
         )
-        k.oval(colour, (x, y, h), (0.039, 0.039, 0.055), n=8)
+        k.rail("laub", [(0, 0, 0), (x, y, h)], 0.004, "distant", sides=3)
+        k.oval(colour, (x, y, h), (0.039, 0.039, 0.055), "fine", n=10)
+        k.oval(colour, (x, y, h), (0.039, 0.039, 0.055), "middle", n=7)
+        k.lathe(colour, (x, y, h), [(0.019, -0.05), (0.04, 0), (0.029, 0.054)], "distant", sides=6)
         k.oval(
             "linde" if i % 2 else "laub",
             (0.048 * cos(a), 0.048 * sin(a), 0.162),
@@ -62,7 +70,7 @@ def tulpen(k):
         for j in range(3):
             angle = j * tau / 3 + a
             k.oval(
-                colour,
+                {"rosa": "lachs", "rot": "koralle", "orange": "aprikose"}[colour],
                 (x + 0.025 * cos(angle), y + 0.025 * sin(angle), h + 0.018),
                 (0.018, 0.027, 0.043),
                 "fine",

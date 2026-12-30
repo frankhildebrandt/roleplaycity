@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local iron, copper = M.iron+0x282e2e, M.iron+0x49625a
 local brownstone = M.exterior(M.concrete)+0x714939
 
@@ -35,8 +36,7 @@ local function bayFlats(k, f)
     k:box(x,4.12+height,z+0.39, w+0.23,0.24,1.11,iron)
     for floor = 1, f.floors do
         local y = 4.12+(floor-0.5)*f.step
-        local glass = (f.seed+floor)%4 == 0 and M.lit or M.glass
-        k:panel(x,y,z+0.78, w-0.33,f.step*0.56,glass+0x33474c)
+        k:panel(x,y,z+0.78, w-0.33,f.step*0.56,Rooms.tint(Rooms.plan(k.b),f.seed+floor))
         k:panel(x,y,z+0.81, 0.089,f.step*0.56,iron)
         if k.detail == 0 then
             k:panel(x,y+0.32,z+0.82, w-0.31,0.071,iron)

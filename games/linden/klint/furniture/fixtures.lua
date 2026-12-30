@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Planting = require("games.linden.klint.planting")
 local Paint = require("games.linden.scenery.traces.paint")
 local Rust = require("games.linden.scenery.traces.models.patina")
 local Trash = require("games.linden.scenery.traces.models.wrappers")
@@ -88,6 +89,7 @@ local function fence(k)
 end
 
 return {
+    trough = {2.46,0.78,0.94,draw=Planting.trough},
     hydrant = {0.62,0.45,0.99,draw=hydrant},
     mailbox = {0.69,0.66,1.46,draw=mailbox},
     dumpster = {2.38,1.21,1.4,draw=dumpster},

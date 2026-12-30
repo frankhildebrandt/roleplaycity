@@ -70,7 +70,11 @@ local function check(look, hidden)
         local first = (slot == "bra" or slot == "torso") and 24 or 19
         local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
-        if first == 24 and id == "27" or first == 19 and id == "33" then
+        local klint = first == 24 and 28 or 42
+        if id and tonumber(id) >= klint then
+            local pack = 1 + math.floor((tonumber(id) - klint) / 15)
+            expected = "assets/characters/underwear-klint" .. pack .. "-" .. bodies[look.body] .. ".glb"
+        elseif first == 24 and id == "27" or first == 19 and id == "33" then
             expected = "assets/characters/underwear-service-" .. bodies[look.body] .. ".glb"
         elseif first == 19 and id and tonumber(id) >= 34 then
             expected = "assets/characters/underwear-backbord-" .. bodies[look.body] .. ".glb"
@@ -125,8 +129,26 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 27)
-catalogue(Underwear.briefs, 41)
+catalogue(Underwear.bras, 102)
+catalogue(Underwear.briefs, 116)
+local klint = require("games.linden.editor.klint.underwear")
+local counts = {Alltag = 0, Sport = 0, Schlicht = 0, Verspielt = 0, Extravagant = 0}
+local seen = {}
+for _, item in ipairs(klint) do
+    local name, tag, fields = unpack(item)
+    local slot = fields.bra and "bra" or "briefs"
+    local key = slot .. fields[slot]
+    assert(not seen[key] and not (fields.bra and fields.briefs))
+    assert(fields[slot] >= (fields.bra and 28 or 42))
+    assert((fields.bra and Underwear.bras or Underwear.briefs)[fields[slot]] == name)
+    assert(Fabrics.colors[fields[slot .. "Color"]] and Fabrics.prints[fields[slot .. "Print"]])
+    local look = Look.neutral()
+    for field, value in pairs(fields) do look[field] = value end
+    local saved = Look.decode(Look.encode(look))
+    for field, value in pairs(fields) do assert(saved[field] == value, name) end
+    seen[key], counts[tag] = true, counts[tag] + 1
+end
+for _, count in pairs(counts) do assert(count == 30) end
 assert(Underwear.bras[14] == "Studiocover" and Underwear.bras[15] == "Plunge" and Underwear.bras[16] == "Herzform")
 assert(Underwear.bras[17] == "Ohne BH · Stilisiert" and Underwear.bras[18] == "Klebe-BH · Unsichtbar")
 assert(Underwear.briefs[14] == "Tanga" and Underwear.briefs[15] == "String-Tanga")
@@ -147,7 +169,10 @@ for body = 1, 2 do
     for build = 1, 9 do
         for fitness = 1, 7 do
             for bra = 1, #Underwear.bras do
-                for briefs = 1, #Underwear.briefs do
+                -- Cross all releases at mid-build. Exercise every separate and every original pair on all 63 shapes.
+                local allPairs = build == 5 and fitness == 4 or bra == 1
+                local limit = allPairs and #Underwear.briefs or bra <= 27 and 41 or 1
+                for briefs = 1, limit do
                     local look = {
                         body = body, build = build, fitness = fitness, bra = bra, briefs = briefs,
                         braColor = 1 + (bra + build) % 16, briefsColor = 1 + (briefs + fitness) % 16,

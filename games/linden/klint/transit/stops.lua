@@ -1,3 +1,4 @@
+local Seating = require("games.linden.scenery.city.seating")
 local Routes = require("games.linden.klint.transit.routes")
 local M = require("games.linden.scenery.materials")
 local iron,steel,navy = M.iron+0x353838,M.iron+0x848786,M.iron+0x193342
@@ -28,7 +29,7 @@ local function landing(k)
     end
 end
 
-local function shelter(k,raised)
+local function shelter(k,y)
     if k.detail == 3 then return end
     k:bevel(0,2.93,0,5.83,0.18,2.28,navy,0.033)
     k:box(0,2.83,1.118,5.83,0.069,0.067,amber)
@@ -42,17 +43,7 @@ local function shelter(k,raised)
     k:bevel(1.996,1.45,-0.876,1.25,1.84,0.13,iron,0.023)
     k:box(0,2.826,0.19,3.63,0.044,0.26,0x18fff0cd)
     for x=-2,2,4 do k:rod(x,2.29,-0.96,x,2.83,0.66,0.044,steel) end
-    for i=0,4 do
-        k:bevel(-0.56,0.541,-0.64+i*0.114,3.19,0.066,0.097,M.planks+0x624935,0.012)
-        k:bevel(-0.56,0.703+i*0.104,-0.727,3.19,0.082,0.076,M.planks+0x71523a,0.012)
-    end
-    for i=-2,2 do
-        local x = -0.56+0.76*i
-        k:box(x,0.328,-0.43,0.07,0.48,0.32,iron)
-        k:rod(x,0.48,-0.19,x,0.767,-0.19,0.028,steel)
-        k:rod(x,0.767,-0.19,x,0.767,-0.72,0.028,steel)
-    end
-    local y = raised and 0.15 or 0.094
+    Seating.bench(k:at(-0.56,y,-0.397,180),true)
     k:box(0,y+0.018,1.24,5.71,0.02,0.207,M.chalk+0xbd8f3d)
     if k.detail > 0 then return end
     for i=-4,4 do k:box(i*0.65,3.034,0,0.042,0.041,2.19,steel) end
@@ -81,11 +72,12 @@ local function build(site,p)
             site.solid(x,z,1.14,0.81,0.92,0,p.degrees)
         end
     end
-    site.part(shelter,p.x,p.z,p.degrees,p.id~="breakers")
+    local floor = p.id=="breakers" and 0.094 or 0.15
+    site.part(shelter,p.x,p.z,p.degrees,floor)
     x,z = pos(0,-0.97)
     site.solid(x,z,5.5,0.14,2.94,0,p.degrees)
     x,z = pos(-0.56,-0.43)
-    site.solid(x,z,3.18,0.52,0.56,0,p.degrees)
+    site.solid(x,z,3.19,0.61,0.95,floor,p.degrees)
     for i=0,3 do
         x,z = pos(-1.7+0.76*i,-0.397)
         site.seat(x,z,p.degrees+180)

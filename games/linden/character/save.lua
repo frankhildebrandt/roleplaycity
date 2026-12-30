@@ -1,3 +1,4 @@
+local KCPD = require("games.linden.duty.kcpd")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Registration = require("games.linden.character.registration")
@@ -48,13 +49,14 @@ function Save.encode(player)
     end
     local rank = state.duty or 0
     if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 10 then return end
+    if state.vest and not (KCPD.ranks[rank] and KCPD.vests[state.vest]) then return end
     local economy = Economy.encode(player.economy)
     local ink = player.ink or ""
     if not economy or not Ink.valid(ink) then return end
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
     local version = player.created and player.cleared and "linden6 1" or "linden5"
-    local header = ("%s %s %s %d %d"):format(version, economy, ink ~= "" and ink or "-", walk, rank)
+    local header = ("%s %s %s %d %d"):format(version, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
     if player.shore then standing, floor = player.shore, 0 end
@@ -83,10 +85,11 @@ function Save.restore(world, player, players, data, radius)
         if not Ink.valid(ink) then return false end
         record = record:gsub("^linden4 %S+ ", "linden3 ", 1)
     end
+    local restored = {}
     local walk, rank = record:match("^linden3 ([1-6]) (%d%d?) ")
     if walk then
         walk, rank = tonumber(walk), tonumber(rank)
-        if rank > 10 then return false end
+        if not KCPD.read(restored, rank) then return false end
         record = record:gsub("^linden3 %d %d%d? ", "linden2 ", 1)
     end
     local reset, look, wardrobe, mode, floor, position, exit, registration =
@@ -107,8 +110,8 @@ function Save.restore(world, player, players, data, radius)
     player.cleared = cleared or nil
     player.economy = economy or Economy.new()
     if player.economy.rest > 0 then player.state.ragdoll = true end
-    if rank and rank > 0 and world.roster then
-        player.state.duty = rank
+    if restored.duty and world.roster then
+        player.state.duty, player.state.vest = restored.duty, restored.vest
         world.roster:check(player)
     end
     return true

@@ -127,7 +127,7 @@ function Roof.draw(k, p)
     if p.reed or p.form == "mansard" then
         folded(roof, p, u, v, top, ridge)
     else
-        roof:gable(0, 0, u*2, v*2, p.eave, top, p.wall, p.roof)
+        roof:gable(0, 0, u*2, v*2, p.eave, top, p.wall, p.roof, false, p.form == "steps")
     end
     if k.detail == 3 then return end
     for s = -1, 1, 2 do

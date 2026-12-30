@@ -1,7 +1,11 @@
 local Frame = require("games.linden.scenery.city.frame")
+local Plan = require("games.linden.klint.plan")
+local Planting = require("games.linden.klint.planting")
 local curb = require("games.linden.klint.furniture.curb")
 local City = require("games.linden.scenery.city.fixtures")
 local Local = require("games.linden.klint.furniture.fixtures")
+local Scenes = require("games.linden.klint.furniture.scenes")
+local Walk = require("games.linden.klint.sidewalk")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local Furniture = {}
@@ -18,7 +22,7 @@ local frontage = {
 }
 
 -- A few residential window bays have become garage shutters (houses/street.lua).
-local function acrossShutter(b, u, width)
+function Furniture.acrossShutter(b, u, width)
     if b.style ~= "tenement" and b.style ~= "estate" then return false end
     local gap = b.shop and 7 or 2
     local span = b.w/2-gap-0.32
@@ -33,15 +37,18 @@ local function acrossShutter(b, u, width)
     return false
 end
 
--- Fit against the facade inside the two-metre apron. Sidewalks stay three metres wide.
+-- Fit against the facade inside the two-metre apron and keep group arrival points clear.
 local function add(cell, b, kind, u, rear)
-    local model = Local[kind] or City[kind]
+    local model = Local[kind] or City[kind] or Scenes[kind]
     local w,d,h = unpack(model)
-    if not rear and acrossShutter(b,u,w) then return end
+    if not rear and Furniture.acrossShutter(b,u,w) then return end
     local sign = rear and -b.facing or b.facing
     local depth = b.d/2 + (rear and d/2+0.28 or 1)
     local x,z = b.x+u,b.z+sign*depth
     if abs(x-cell.x)+w/2 > 23.8 or abs(z-cell.z)+d/2 > 23.8 then return end
+    for _,stop in ipairs(Plan.stops) do
+        if abs(x-stop.x)<2.4+w/2 and abs(z-stop.z)<2.4+d/2 then return end
+    end
     for _, box in ipairs(cell.solids) do
         if abs(x-box.x) < (w+box.w)/2+0.06 and abs(z-box.z) < (d+box.d)/2+0.06 then return end
     end
@@ -49,8 +56,36 @@ local function add(cell, b, kind, u, rear)
         x=x,y=rear and 0 or 0.081,z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
         yaw=sign > 0 and 0 or math.pi,
     }
+    if kind=="trough" then item.style=b.style end
     cell.furniture[#cell.furniture+1] = item
     cell.solids[#cell.solids+1] = item
+end
+
+-- Leave a walking lane between each new display and the back of a bus shelter.
+local function addOnApron(cell,b,kind,u)
+    local x,z = b.x+u,b.z+b.facing*(b.d/2+1)
+    local half = (Local[kind] or Scenes[kind])[1]/2
+    if abs(Walk.lift(x-half,z)-0.081)>0.001 or abs(Walk.lift(x+half,z)-0.081)>0.001 then return end
+    for _,box in ipairs(cell.solids) do
+        if abs(x-box.x)<half+box.w/2+0.35 and abs(z+b.facing*1.6-box.z)<box.d/2+0.35 then return end
+    end
+    add(cell,b,kind,u)
+end
+
+-- Match each scene to the assigned tenant and keep the loading door clear.
+function Furniture.dress(cell)
+    for _,b in ipairs(cell.houses) do
+        if b.frontage then
+            local seed = math.floor(b.frontage.seed/19)
+            local kind = Scenes.choose(b,seed)
+            if kind then
+                local side = seed%2==0 and 1 or -1
+                addOnApron(cell,b,kind,side*(b.w<24 and 4.65 or 8.95+seed%5*0.52))
+            end
+        end
+        local u = Planting.offset(b)
+        if u then addOnApron(cell,b,"trough",u) end
+    end
 end
 
 -- Preserve the centre of each loading bay and vary the service yards behind the blocks.
@@ -80,7 +115,7 @@ function Furniture.populate(cell)
         if b.w > 24 then
             add(cell,b,b.seed%3 == 0 and "hydrant" or "bike",-sign*6.65)
         end
-        curb(cell,b,acrossShutter)
+        curb(cell,b,Furniture.acrossShutter)
     end
 end
 
@@ -101,7 +136,9 @@ function Furniture.draw(g,cell,detail)
     if not cell.furniture or detail > 2 then return end
     for _, item in ipairs(cell.furniture) do
         if detail < 2 or item.h > 2 then
-            item.model.draw(Frame.new(g,cell,item,detail),item)
+            local k = Frame.new(g,cell,item,detail)
+            item.model.draw(k,item)
+            if detail==0 and item.y==0 then Planting.yard(k,item) end
         end
     end
     if detail == 0 then

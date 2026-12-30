@@ -40,10 +40,16 @@ local function barrier(k,p,z)
     end
 end
 
-local function markings(k,p,s)
+local function markings(k,p,s,open)
     local z = s*3.79
     face(k,p,9.061,s*0.49-0.0625,9.061,s*0.49+0.0625,yellow)
-    face(k,p,9.061,s*7.09-0.069,9.061,s*7.09+0.069,stripe)
+    if open then
+        local n = math.ceil(p.length/4)
+        local step = p.length/n
+        for i=1,n do Paint.sheet(k,(i-0.5)*step-p.length/2,9.065,s*7.09,step/2,0.19,stripe) end
+    else
+        face(k,p,9.061,s*7.09-0.069,9.061,s*7.09+0.069,stripe)
+    end
     local a,b = ends(p,z)
     local n = math.max(1,math.floor(p.length/12+0.5))
     local step = (b-a)/n
@@ -108,8 +114,13 @@ return function(k,p)
     face(k,p,8.45,7.8,8.45,-7.8,base)
     barrier(k,p,0)
     for s = -1,1,2 do
-        if p.open ~= "both" and p.open ~= s then barrier(k,p,s*7.55) end
-        if k.detail < 3 then markings(k,p,s) end
+        local open = p.open=="both" or p.open==s
+        if not open then
+            local z = s*7.55
+            local a,b = ends(p,z)
+            Mesh.rail(k,a,9,z,b,9,z,s,true)
+        end
+        if k.detail < 3 then markings(k,p,s,open) end
         girder(k,p,s)
     end
     k:box(0,8.03,0,0.48,0.91,14.48,iron)

@@ -49,8 +49,8 @@ def oilskin(m):
 def console(m):
     """A brass round mirror and a narrow key drawer against the gallery wall."""
     m.solid("drawer", (0, -.194, .775), (1.674, .374, .264))
-    m.disc(BRASS, (0, -.044, 1.723), .578, .088, "+y", 40)
-    m.disc(SKY, (0, -.094, 1.723), .546, .012, "+y", 40)
+    m.disc(BRASS, (0, -.044, 1.723), .578, .088, "+y", 72)
+    m.disc(SKY, (0, -.094, 1.723), .546, .012, "+y", 72)
     m.box(WALNUT, (0, -.192, .776), (1.627, .384, .196), .022)
     m.top(m.box(OAK, (0, -.207, .903), (1.69, .414, .058), .014), oak)
     if m.near:
@@ -59,7 +59,7 @@ def console(m):
             m.box(BRASS, (side*.396, -.423, .793), (.194, .038, .024), .009)
             m.box(FOG, (.174+side*.052, -.104, 1.824), (.037, .008, .297+side*.051), turn=(0, 25, 0))
         m.lathe(INK, (-.403, -.196, .932), [(0, 0), (.119, 0), (.151, .058),
-                                            (.142, .062), (.114, .012), (0, .012)], 22)
+                                            (.142, .062), (.114, .012), (0, .012)], 32)
         if m.fine:
             m.disc(BRASS, (-.457, -.216, .953), .038, .012, sides=16)
             m.box(BRASS, (-.387, -.216, .958), (.076, .023, .009))
@@ -90,6 +90,6 @@ def windrose():
 
 
 def medallion(m):
-    disk = m.disc(BRASS, (0, 0, .0025), 1.153, .005, sides=56)
+    disk = m.disc(BRASS, (0, 0, .0025), 1.153, .005, sides=96)
     take_face(disk, 2, -1)
     m.top(disk, windrose)

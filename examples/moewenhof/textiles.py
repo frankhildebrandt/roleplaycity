@@ -4,6 +4,7 @@ from functools import cache
 from math import cos, sin
 from random import Random
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from finishes import ASH, BLUE, CHESTNUT, DARK, GREEN, INK, MILK, REED, RUST, SAGE, SAND, SUN, TEAL, WHITE
@@ -30,10 +31,10 @@ def weave():
         for i in (-1, 1):
             for j in (-1, 1):
                 diamond(x+62*i, 192+74*j, 18, MILK)
-    for y in range(0, 384, 3):
-        for x in range(576):
-            d.point((x, y), tuple(v*89//100 for v in image.getpixel((x, y))))
-    return image
+    y, x = np.indices((384, 576))
+    thread = np.where((x//3+y//2) % 2, x, y)
+    tone = np.where(thread % 3, 1.025, .86)
+    return Image.fromarray((np.asarray(image)*tone[..., None]).clip(0, 255).astype("uint8"))
 
 
 def rug(m):
@@ -43,8 +44,9 @@ def rug(m):
         for side in (-1, 1):
             m.box(MILK, (side*1.245, 0, .004), (.03, 1.625, .008))
             if m.fine:
-                for i in range(34):
-                    m.panel(SAND, (side*1.292, -.786+i*.0476, .006), .064, .023, (-90, 0, 0))
+                for i in range(68):
+                    length = .052 + .011*sin(1.43*i)
+                    m.panel(SAND, (side*(1.259+length/2), -.798+i*.0238, .004), length, .013, (-90, 0, 0))
 
 
 @cache
@@ -79,5 +81,8 @@ def printwork():
 def print_frame(m):
     m.framed(CHESTNUT, (0, -.036, .546), (2.088, .072, 1.092), printwork, (1.998, .999), .012)
     if m.near:
+        if m.fine:
+            for x in (-1.007, 1.007):
+                m.box(WHITE, (x, -.075, .546), (.015, .006, 1.007))
         for z in (.035, 1.057):
             m.box(WHITE, (0, -.075, z), (2.017, .006, .015))

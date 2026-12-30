@@ -1,4 +1,7 @@
 local venues = {unpack(require("games.linden.island.venues"))}
+for _, site in ipairs(require("games.linden.klint.salons.sites")) do
+    if site.service == "salon" then venues[#venues+1] = site end
+end
 for _, site in ipairs(require("games.linden.klint.stores")) do venues[#venues+1] = site end
 
 for _, site in ipairs(require("games.linden.klint.airport.concessions")) do

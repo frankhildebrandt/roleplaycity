@@ -27,7 +27,7 @@ end
 -- Exercise both detail layouts with every high-bit pair and the longest hair escape.
 local function packed()
     for pair = 5, 8 do
-        for _, coat in ipairs({1, Look.limits.coat}) do
+        for _, coat in ipairs({1, 145, Look.limits.coat}) do
             local look = Look.neutral()
             look.socks, look.neck, look.hat = pair, 4, 3
             look.socksColor, look.socksPrint = Look.limits.socksColor, 128
@@ -36,7 +36,7 @@ local function packed()
             look.stockings, look.stockingsCuff, look.stockingsWeave = 26, 16, 5
             local code = Look.encode(look)
             local copy = Look.decode(code)
-            assert(#code <= 127 and Look.encode(copy) == code)
+            assert(#code <= (coat > 192 and 136 or 127) and Look.encode(copy) == code)
             for _, key in ipairs(Look.fields) do assert(copy[key] == look[key], key) end
             look.socks = pair - 4
             local previous = Look.encode(look)

@@ -1,5 +1,6 @@
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local canopy = require("games.linden.klint.houses.canopy")
 local iron, zinc = M.iron+0x32383a, M.iron+0x626260
 local print = M.exterior(M.plaster)
@@ -28,25 +29,27 @@ local function mural(k, x, z, seed)
     end
 end
 
-local function grille(k, x, z, width, grand)
+local function grille(k, x, z, width, grand, shallow)
     local s = z > 0 and 1 or -1
     local h = grand and 2.9 or 1.65
     k:panel(x, 1.97, z, width, h, iron)
-    k:panel(x, 1.97, z+s*0.024, width-0.18, h-0.21, M.glass+0x39464d)
+    local b = k.b
+    local tint = b.store and M.glass+0x39464d or Rooms.tint(Rooms.plan(b,true),b.seed+math.floor(x*7+z*13))
+    k:panel(x, 1.97, z+s*0.024, width-0.18, h-0.21, tint)
     k:panel(x, 1.97, z+s*0.046, 0.085, h, iron)
     k:panel(x, 2.35, z+s*0.052, width, 0.078, iron)
     if k.detail > 0 then return end
-    k:box(x, 1.93-h/2, z, width+0.22, 0.14, 0.28, zinc)
+    k:box(x, 1.93-h/2, z, width+0.22, 0.14, shallow and 0.19 or 0.28, zinc)
     if not grand then
         for i = -3, 3 do k:panel(x+i*width/7, 1.97, z+s*0.08, 0.039, h, iron) end
     end
 end
 
-local function service(k, x, z)
+local function service(k, x, z, shallow)
     local s = z > 0 and 1 or -1
     k:panel(x,1.36,z, 1.76,2.72, iron)
     k:panel(x,1.29,z+s*0.023, 1.56,2.58, zinc)
-    k:box(x,2.83,z, 2.05,0.17,0.47, iron)
+    k:box(x,2.83,z, 2.05,0.17,shallow and 0.2 or 0.47, iron)
     if k.detail > 0 then return end
     for i = 1, 5 do k:panel(x,1.75+i*0.094,z+s*0.038, 0.95,0.058, iron) end
     k:box(x+s*0.56,1.09,z+s*0.095, 0.22,0.044,0.085, iron)
@@ -71,6 +74,7 @@ return function(k, b)
     end
     local count = math.floor(b.d/3.2)
     local step = b.d/count
+    local shallow = b.w < 18
     for s = -1, 1, 2 do
         local z = s*(b.w/2-0.063)
         local art = b.style == "loft" and (b.seed+s)%3 ~= 0
@@ -78,12 +82,12 @@ return function(k, b)
         for i = 1, count do
             local x = (i-(count+1)/2)*step
             if i == 2 and not grand and not art then
-                service(side, x, z)
+                service(side, x, z, shallow)
                 if (b.seed+s)%3~=0 then
                     canopy(s==1 and side or Frame.turn(back),s*x,3.57,math.abs(z)+0.21,step+0.27,b.seed+3)
                 end
             elseif (not art or math.abs(x)>6.3) and (grand or (i+b.seed)%5 ~= 0) then
-                grille(side, x, z, step*(grand and 0.82 or 0.64), grand)
+                grille(side, x, z, step*(grand and 0.82 or 0.64), grand, shallow)
             end
         end
     end

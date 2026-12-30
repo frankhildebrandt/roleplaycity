@@ -4,10 +4,9 @@ local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local Swimwear = {}
 local bodies = {"male", "female"}
-local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
 
--- Save slots match the cut numbers in both swimwear libraries.
+-- Leave 21–23 free here. They are layered variants, resolved by Pieces.suit.
 Swimwear.names = {
     "Keine Bademode", "Badeanzug", "Sportbadeanzug", "Asymmetrischer Badeanzug",
     "Triangel-Bikini", "Bandeau-Bikini", "Taillenbikini", "Sportbikini", "Retro-Bikini",
@@ -15,13 +14,29 @@ Swimwear.names = {
     "Rashguard", "Neopren-Shorty", "Surfanzug", "Schnürbikini",
     "Triangel-Bikini · Knapp", "Bandeau-Bikini · Knapp",
 }
+for _, item in ipairs(require("games.linden.editor.klint.swim")) do
+    local id = item[3].swim
+    if id then Swimwear.names[id] = item[1] end
+end
 
 -- Metres from the shoulder down to the end of each neckline. Closed and sports cuts stay plain.
 local cups = Torso.cups
 Swimwear.openings = {
     [2] = 0.085, [5] = cups, [6] = cups, [7] = cups, [9] = cups, [11] = 0.081,
     [18] = cups, [19] = cups, [20] = cups,
+    [28] = cups, [29] = 0.073, [32] = 0.088, [33] = cups,
+    [36] = 0.062, [39] = cups, [43] = cups,
+    [121] = cups, [123] = cups, [124] = cups, [125] = cups, [126] = cups, [127] = 0.0664,
+    [128] = cups, [129] = cups, [130] = 0.074, [131] = cups, [132] = cups,
+    [133] = cups, [134] = cups, [135] = 0.0654, [137] = 0.0778, [139] = cups, [140] = cups, [142] = cups,
+    [145] = cups, [147] = cups, [148] = cups, [149] = cups, [152] = 0.0818,
 }
+
+-- Keep the new tops outside the one-piece range in the shared neckline and sleeve tables.
+function Swimwear.topCut(index)
+    if index and index >= 15 and Pieces.swimTop[index] then return index + 100 end
+    return Pieces.pairs[index]
+end
 
 -- Use navy on light fabrics. Cooler piping distinguishes the two neoprene suits.
 local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15] = true}
@@ -34,9 +49,11 @@ local lapPitch = {[16] = 0, [17] = 0, [18] = 0, [19] = 0.005, [20] = 0, [21] = 0
 function Swimwear.half(look, add, slot, fit, texture, tone, suit)
     local index = look[slot]
     local cut, pack = suit or Pieces.pairs[index]
-    if not suit and slot == "swimBottom" and index >= 15 then
+    if not suit and slot == "swimTop" and index >= 15 then
+        cut, pack = Swimwear.topCut(index), "swimwear-klint-tops"
+    elseif not suit and slot == "swimBottom" and index >= 15 then
         cut = index + 6
-        pack = index == 15 and "swimwear-kaje" or "swimwear-sielkante"
+        pack = index >= 24 and "swimwear-klint-bottoms" or index == 15 and "swimwear-kaje" or "swimwear-sielkante"
     end
     local source = suit and "swim" or slot
     local color = look[source .. "Color"] or 1
@@ -59,8 +76,8 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local cut = Pieces.suit(look.swim) or look.swim
     if cut == 1 or not Swimwear.names[cut] then return end
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/swimwear-" .. body .. ".glb")
-    local rig, shape = rigs[body], look.build .. look.fitness
+    local rig = Tailoring.rig(look.body, cut >= 24 and "swimwear-klint-suits" or "swimwear")
+    local shape = look.build .. look.fitness
     if not covered then targets.opening = Swimwear.openings[cut] end
     local dye = Fabrics.palette[look.swimColor] or Fabrics.palette[1]
     local pattern = Fabrics.prints[look.swimPrint] and look.swimPrint or 1

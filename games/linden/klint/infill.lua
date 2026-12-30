@@ -1,3 +1,5 @@
+local Projects = require("games.linden.klint.projects")
+local Addresses = require("games.linden.klint.houses.addresses")
 local Buckets = require("engine.world.buckets")
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local Old = require("games.linden.klint.oldtown")
@@ -72,7 +74,8 @@ function Infill.populate(cell)
     local list = bins:at(cell.x, cell.z)
     if not list then return end
     for _, b in ipairs(list) do
-        cell.solids[#cell.solids+1] = b
+        if not b.address then Addresses.assign(b) end
+        if not Projects.claim(b) then cell.solids[#cell.solids+1] = b end
         local x,z = b.x-cell.x,b.z-cell.z
         if x >= -24 and x < 24 and z >= -24 and z < 24 then
             cell.houses[#cell.houses+1] = b

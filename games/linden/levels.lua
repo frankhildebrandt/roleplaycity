@@ -1,3 +1,5 @@
+local Parking = require("games.linden.klint.parking.decks")
+local Projects = require("games.linden.klint.projects")
 -- Klint shares layers 3 and 4 with the return stairs and harbour walks on Lindenholm.
 local Buckets = require("engine.world.buckets")
 local Grid = require("engine.world.grid")
@@ -65,11 +67,13 @@ end
 
 -- At a flyover the same coordinates can support two different road surfaces.
 function Levels.road(level, x, z)
+    local y = Parking.height(level,x,z)
+    if y then return y end
     if level == Route.level or level == Route.lower then return Route.deck(x, z, level) end
 end
 
 local function klintHeight(level,x,z)
-    if level>0 then return Crown.height(level,x,z) or Station.height(level,x,z) or Levels.road(level,x,z) end
+    if level>0 then return Crown.height(level,x,z) or Station.height(level,x,z) or Projects.height(level,x,z) or Levels.road(level,x,z) end
 end
 
 -- Validate props and saved positions against the same rotated layout.
@@ -155,7 +159,7 @@ function Levels.view(world, level)
         Route.attach(view, world)
         local drive = view.blocked
         function view:blocked(x,z,radius,player)
-            if Crown.inside(x,z) or Station.inside(x,z) then return world.blocked(self,x,z,radius,player) end
+            if Crown.inside(x,z) or Station.inside(x,z) or Projects.height(level,x,z) then return world.blocked(self,x,z,radius,player) end
             return drive(self,x,z,radius,player)
         end
     end
@@ -172,6 +176,7 @@ function Levels.advance(world, player, previousZ, previousX)
     if player.z > 10000 then
         if Crown.inside(player.x,player.z) then return Crown.advance(player,previousZ,previousX) end
         if Station.inside(player.x,player.z) then return Station.advance(player,previousZ) end
+        if Projects.advance(player,previousZ,previousX) then return end
         return Route.advance(player)
     end
     local site, u, v = Walkways.locate(player.x, player.z)

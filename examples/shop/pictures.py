@@ -4,14 +4,16 @@ from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
 
+from finishes import grain
 from lettering import gull, sailboat, text, waves
 from model import BEECH, BLUE, CREAM, FOAM, GOLD, NAVY, RED, SEA, WHITE, WOOD
 
 
 def print_frame(m, image, width, height):
     m.paint("motiv", image)
-    m.box(NAVY, (0, -.024, height / 2), (width, .048, height))
-    m.box(BEECH, (0, -.043, height / 2), (width - .031, .021, height - .031), "detail")
+    m.paint("frame", grain(BEECH))
+    m.eased(NAVY, (0, -.024, height / 2), (width, .048, height), .009)
+    m.box("frame", (0, -.043, height / 2), (width - .031, .021, height - .031), "detail")
     m.print("motiv", (0, -.056, height / 2), width - .078, height - .078, "body")
     for x in (-width / 2 + .046, width / 2 - .046):
         for y in (.046, height - .046):

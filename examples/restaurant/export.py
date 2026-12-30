@@ -53,11 +53,14 @@ def swatch_maps(colours, finishes):
 
 
 def print_maps(image, finish):
+    if isinstance(finish, Image.Image):
+        assert finish.size == image.size, "Finish atlas must match the colour atlas"
+        return (finish,)
     return (packed(image, finish), normals(image, finish)) if finish else ()
 
 
 def source(levels, finishes=None):
-    """Write all levels. The finishes map swatches and prints to an examples.finish.Finish."""
+    """Map swatches and prints to Finish values, or give a mixed print its own packed atlas."""
     out, finishes = Output(), finishes or {}
     paints = dict.fromkeys(paint for model in levels for paint, _ in model.parts)
     colours = dict.fromkeys(key for key, _ in map(unwrap, paints) if isinstance(key, str))

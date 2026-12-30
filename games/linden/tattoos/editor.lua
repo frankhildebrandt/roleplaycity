@@ -14,7 +14,7 @@ local errors = {denied="Hier im Stehen und außer Dienst möglich.", busy="Kurz 
 function Studio.new(editor, id, original)
     local clinic = id == 0
     local self = setmetatable({editor=editor, id=id, clinic=clinic, original=original,
-        count=original.count+#original.base/7, name=clinic and "Klinik Lindenholm" or Studios[id].name,
+        count=original.count+#original.base/7, name=clinic and "Klinik Lindenholm" or Studios.get(id).name,
         design={body=editor.draft.body, motif=id == 1 and 33 or 49, dye=9, size=105, angle=0, strength=100, wrap=false},
         history={}, page=id == 1 and 5 or 7, fitting=Fitting.new(editor.draft)}, Studio)
     self:focus(11)

@@ -15,7 +15,7 @@ for _,row in ipairs({Washrooms.left,Washrooms.right}) do
     local pitch = row[2]-row[1]
     local wing = (pitch-width)/2
     for i,x in ipairs(row) do
-        if i>1 then partition(x-pitch/2,-21.86,0.058,2.02) end
+        if i>1 then partition(x-pitch/2,-21.835,0.058,1.97) end
         for s=-1,1,2 do partition(x+s*(width+wing)/2,threshold,wing,0.104) end
     end
 end
@@ -47,7 +47,7 @@ end
 local function trough(k,z)
     local v = z-18.76
     k:box(-8.89,0.95,v,0.045,0.86,1.89,steel)
-    k:box(-8.71,0.51,v,0.4,0.045,1.9,0x818e8d)
+    k:box(-8.71,0.51,v,0.4,0.045,1.88,0x818e8d)
     k:box(-8.54,0.56,v,0.056,0.15,1.9,steel)
     k:tube(-8.54,0.64,v-0.95,-8.54,0.64,v+0.95,0.024,0.024,12,steel)
     k:tube(-8.82,1.26,v-0.91,-8.82,1.26,v+0.91,0.026,0.026,12,steel)
@@ -73,8 +73,8 @@ function Washrooms.draw(k,z)
         end
     end
     for _,x in ipairs({-7.35,-4.05}) do
-        k:box(x,2.225,z+threshold,3.14,0.08,0.125,edge)
-        k:box(x,2.235,z+threshold+0.065,3.14,0.019,0.009,steel)
+        k:box(x,2.225,z+threshold,3.16,0.08,0.125,edge)
+        k:box(x,2.235,z+threshold+0.065,3.12,0.019,0.009,steel)
     end
     trough(k,z)
 end

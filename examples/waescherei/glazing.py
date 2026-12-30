@@ -39,8 +39,11 @@ def glass():
     return image
 
 
-def reflections(image):
+def reflections(image, *, sealed=False):
     d = ImageDraw.Draw(image)
+    if sealed:
+        for r, colour in ((122, OIL), (118, STEEL), (115, GLASS)):
+            d.circle((128, 128), r, outline=colour, width=2)
     d.arc((15, 15, 241, 241), 206, 298, TIN, 10)
     d.arc((31, 31, 225, 225), 211, 267, GLASS, 13)
     d.arc((17, 17, 239, 239), 21, 86, AQUA, 4)
@@ -61,7 +64,7 @@ def wet():
         d.arc((x - 48, y - 19, x + 42, y + 25), 204, 325, TIN, 6)
     for x, y, r in ((172, 127, 13), (152, 108, 6), (199, 101, 9), (101, 145, 7), (123, 123, 4)):
         d.circle((x, y), r, outline=STEEL, width=3)
-    return reflections(image)
+    return reflections(image, sealed=True)
 
 
 @cache
@@ -73,4 +76,4 @@ def warm():
         d.rounded_rectangle((x - 65, y - 27, x + 58, y + 43), 29, fill=paint)
         d.line([(x - 61, y + 13), (x - 39, y + 18), (x + 7, y + 9), (x + 42, y + 13)], shadow, 6)
         d.arc((x - 41, y - 13, x + 12, y + 26), 180, 298, TIN, 4)
-    return reflections(image)
+    return reflections(image, sealed=True)

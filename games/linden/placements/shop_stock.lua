@@ -74,4 +74,18 @@ function stock.aisles(site)
     end
 end
 
+function stock.produce(site,center,z)
+    site:place("shop_obststand", {x = center, z = z, lift = 0.01})
+    site:row("shop_obstkiste", {x = center - 0.36, z = z, lift = 0.204, count = 2, dx = 0.72})
+    for i, fruit in ipairs({"shop_apfel", "shop_birne", "shop_orange"}) do
+        local x = center + (i-2)*0.718
+        site:place("shop_obstkiste", {x = x, z = z, lift = 0.81})
+        site:place("shop_kilopreis", {x = x, z = z + 0.23, lift = 0.9})
+        for row = -1, 1 do
+            site:row(fruit, {x = x-0.238, z = z+row*0.119, lift = 0.836,
+                             count = 5, dx = 0.119, yaw = 71*row})
+        end
+    end
+end
+
 return stock

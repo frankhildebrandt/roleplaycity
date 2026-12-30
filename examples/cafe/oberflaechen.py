@@ -58,3 +58,25 @@ def mosaic():
             d.ellipse((cx - 10, cy - 10, cx + 10, cy + 10), "#C28A4D")
             d.rectangle((cx - 64, cy - 64, cx + 63, cy + 63), outline="#C3B59A")
     return canvas
+
+
+def walnut():
+    """Fine, dark grain for bent stock and narrow frame mouldings."""
+    grain = timber(vertical=True)[::4, ::4]
+    return (grain * (0.77, 0.75, 0.86)).astype("uint8")
+
+
+def upholstery():
+    """Offset threads with a muted green over-under pattern."""
+    v, u = np.indices((64, 64))
+    weave = np.sin(u * pi / 2) * np.cos(v * pi / 2)
+    return ((37, 100, 79) * (1 + 0.11 * weave[..., None])).astype("uint8")
+
+
+def crust():
+    """Browned pastry with fine lamination and small toasted flecks."""
+    v, u = np.indices((96, 96)) / 96
+    folds = tau * (v * 14 + 0.35 * np.sin(tau * u) + 0.08 * np.sin(tau * (4 * u + 2 * v)))
+    gain = 1 + 0.07 * np.sin(folds) - 0.12 * np.cos(folds / 2) ** 10
+    gain += 0.045 * np.sin(tau * (u * 9 + v * 31)) * np.sin(tau * u * 39)
+    return ((219, 136, 62) * gain[..., None]).astype("uint8")

@@ -1,3 +1,5 @@
+local Seating = require("games.linden.scenery.city.seating")
+local Seats = require("games.linden.seats")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local iron, zinc = M.iron+0x303636, M.iron+0x7d817c
@@ -59,18 +61,6 @@ local function clothing(k,item)
     end
 end
 
-local function chair(k,color)
-    k:bevel(0,0.397,0,0.487,0.065,0.442,color,0.016)
-    k:bevel(0,0.719,0.225,0.464,0.236,0.044,color,0.012)
-    for s = -1,1,2 do
-        local x = s*0.214
-        k:rod(x,0.016,0.242,x,0.383,-0.208,0.022,iron)
-        k:rod(x,0.016,-0.222,x,0.442,0.194,0.022,iron)
-        k:rod(x,0.442,0.194,x,0.817,0.243,0.022,iron)
-        if k.detail == 0 then k:rod(x,0.21,0,x*1.14,0.21,0,0.029,zinc) end
-    end
-end
-
 local function cafe(k,item)
     local color = item.trim or fabrics[item.seed%5+1]
     canvas(k,3.21,color)
@@ -78,7 +68,7 @@ local function cafe(k,item)
     k:post(0,0.058,0,0.057,0.61,zinc)
     k:post(0,0.666,0,0.425,0.082,oak,nil,12)
     for s = -1,1,2 do
-        chair(k:at(s*0.86,0,0,90*s),color)
+        Seating.folding(k:at(s*Seats.chairOffset,0,0,90*s),color)
         if k.detail == 0 then
             k:post(s*0.24,0.75,0,0.098,0.012,cream)
             k:post(s*0.24,0.762,0,0.044,0.081,cream,0.063)
@@ -90,5 +80,5 @@ end
 
 return {
     clothing = {3.98,1.11,2.38,draw=clothing},
-    cafe = {3.21,1.11,2.38,draw=cafe,seat=0.86},
+    cafe = {3.21,1.11,2.38,draw=cafe,seat=Seats.chairOffset},
 }

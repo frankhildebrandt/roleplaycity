@@ -163,7 +163,8 @@ function Doors.step(world, players, dt, radius)
     for _, door in ipairs(objects.kcpdDoors or {}) do
         if door.style=="gate" and world.vehicles then
             for _,car in pairs(world.vehicles.list) do
-                if math.abs(car.x-door.x)<door.w/2 and math.abs(car.z-door.z)<7 and car.y>-1 then
+                local dx,dz = car.x-door.x,car.z-door.z
+                if math.abs(dx*door.cos-dz*door.sin)<door.w/2 and math.abs(dx*door.sin+dz*door.cos)<7 and car.y>-1 then
                     world.open[door.id] = true
                     Motion.state(world,door).remaining = delay
                     break

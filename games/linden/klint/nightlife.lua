@@ -7,7 +7,7 @@ local tenants = {
     [-244] = {name="Lowell Bar",       mark="glass", font="serif", paint=0x32322a, ink=0xe6b77c, light=0xff8942},
     [-226] = {name="Ruby Rooms",       mark="stone", font="serif", paint=0x471920, ink=0xff9a86, light=0xe52029},
     [-206] = {name="The Revue",        mark="fan",   font="bold",  paint=0x27232a, ink=0xe9bf91, light=0xeb3642},
-    [-188] = {name="Brass Pole Club",  mark="pole",  font="bold",  paint=0x33262b, ink=0xdfad66, light=0xe24734},
+    [-194] = {name="Brass Pole Club",  mark="pole",  font="bold",  paint=0x33262b, ink=0xdfad66, light=0xe24734},
 }
 local booths = {name="Harlan Peep Show", mark="eye", font="bold", paint=0x382629, ink=0xea8f79, light=0xe72e25}
 
@@ -17,7 +17,7 @@ function Nightlife.populate(cell)
     cell.nightlife = {}
     for _, b in ipairs(cell.houses) do
         local venue = tenants[b.x]
-        if venue and not b.shop then
+        if venue and not b.shop and not b.rebuilt then
             local site = {
                 x=b.x, y=0, z=b.z+b.d/2, yaw=0, rear=b.z-b.d/2, venue=venue,
                 booths=b.x == -226 and booths or nil,

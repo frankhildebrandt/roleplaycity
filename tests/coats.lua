@@ -17,7 +17,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 145 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 225 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -87,7 +87,8 @@ local function fit(look)
                        cut <= 66 and "coats-atelier-" or cut <= 78 and "coats-rider-" or
                        cut <= 91 and "coats-metro-" or cut <= 103 and "coats-baltic-" or
                        cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or
-                       cut <= 119 and "coats-revier-" or "coats-nordsteg-"
+                       cut <= 119 and "coats-revier-" or cut <= 145 and "coats-nordsteg-" or
+                       ("coats-klint-%d-"):format(146 + 8 * math.floor((cut - 146) / 8))
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -112,6 +113,10 @@ local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, 
     [116] = 1.32, [117] = -1,
     [120] = 1.32, [124] = 0.82, [128] = 0.68, [133] = 1.32, [137] = 1.32,
 }
+for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
+    sleeves[cut] = pattern.sleeve
+    finishes[cut] = Fabrics.finish[pattern.finish]
+end
 for cut = 40, 49 do sleeves[cut] = -1 end
 for body = 1, 2 do
     for _, top in ipairs({1, 2, 6, 7, 20, 22, 63, 64, 65, 66, 67}) do choose(body, top) end
@@ -156,4 +161,4 @@ for body = 1, 2 do
     end
     assert(loads[path])
 end
-print("PASS coats | both rigs, 144 cuts, 63 shapes and all colour/print pairs per cut")
+print("PASS coats | both rigs, 224 cuts, 63 shapes and all colour/print pairs per cut")

@@ -14,7 +14,7 @@ return function(self, effects)
     local small, page = l.small, self.page
     local size = small and 14 or 17
     local fps = ("%d FPS"):format(window.fps())
-    Panel.draw(l, fonts, "Einstellungen", fps, Options.tabs, page)
+    Panel.draw(l, fonts, "Einstellungen", fps, self.tabs, page)
     local rows = Options.pages[page]
     if l.sections then
         Panel.button(fonts.bold, l.sections[1], "Bild & Himmel", l.offset == 0, true)
@@ -37,7 +37,7 @@ return function(self, effects)
         end
         label(fonts.bold, text, cx, y, size, mint, r.w*0.5-42, "center")
     end
-    if Options.tabs[page] == "Sprache" then
+    if self.tabs[page] == "Sprache" then
         local y = l.rows[2].cy + l.rows[2].h/2 + 23
         label(fonts.bold, "Mikrofon beim Spielen", l.x, y, size, mint, l.size)
         local lines = {"Nur im Spiel und im laufenden Anruf.", "Beim Tippen, in Menüs und bei Fokusverlust",

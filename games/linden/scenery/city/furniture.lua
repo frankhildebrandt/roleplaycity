@@ -6,13 +6,6 @@ function Furniture.tree(g, x, z, detail, item)
     Props.tree(g, x, z, item.seed, detail)
 end
 
-function Furniture.bench(g, x, z, detail)
-    if detail == 0 then return Props.bench(g, x, z) end
-    g:box(x, 0.43, z, 2.56, 0.14, 0.72, 0xad7047)
-    g:box(x, 0.75, z + 0.32, 2.56, 0.45, 0.08, 0xad7047)
-    for s = -1, 1, 2 do g:box(x + s, 0.21, z, 0.12, 0.42, 0.6, iron) end
-end
-
 function Furniture.pot(g, x, z, detail, item)
     Props.plant(g, x, 0, z, 1.28, item.seed, detail)
 end

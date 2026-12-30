@@ -120,7 +120,9 @@ def rig(body):
     gala = Library("armwear-gala-" + body)
     wash = Library("armwear-wash-" + body)
     deck = Library("armwear-faustwerk-" + body)
-    for parts in (library, quarter, gala, wash, deck):
+    klint = Library("armwear-klint-" + body)
+    assert len(klint.meshes) == 48
+    for parts in (library, quarter, gala, wash, deck, klint):
         assert parts.joints == original.joints and np.array_equal(parts.bind, original.bind)
     assert len(library.meshes) == 36 and len(quarter.meshes) == 10 and len(gala.meshes) == 22
     assert len(wash.meshes) == 6 and len(deck.meshes) == 10
@@ -134,9 +136,10 @@ def rig(body):
         cuts.extend(gloves(wash, "wash", (32,), side, sign))
         cuts.extend(gloves(deck, "faustwerk", (33, 34), side, sign))
         check(deck, "boxGlove" + side, sign, side.lower())
+        cuts.extend(check(klint, f"armwear{i}{side}", sign, side.lower()) for i in range(41, 65))
         spans = [np.ptp(piece.points[:, 1]) for piece in cuts]
         assert min(spans) < 0.11 and max(spans) > 0.30
-        assert len({piece.points.tobytes() for piece in cuts}) == 33
+        assert len({piece.points.tobytes() for piece in cuts}) == 57
 
 
 if __name__ == "__main__":
@@ -150,5 +153,6 @@ if __name__ == "__main__":
         deck_size += (ASSETS / f"armwear-faustwerk-{body}.glb").stat().st_size
     assert size < 10 * 2**20 and extra < 4 * 2**20 and gala_size < 6 * 2**20
     assert wash_size < 2 * 2**20 and deck_size < 3 * 2**20
-    total = size + extra + gala_size + wash_size + deck_size
-    print(f"PASS armwear | 168 parts x 63 shapes, 240 phalanges, 16 open hands, {total / 2**20:.2f} MiB")
+    klint = sum((ASSETS / f"armwear-klint-{body}.glb").stat().st_size for body in ("male", "female"))
+    total = size + extra + gala_size + wash_size + deck_size + klint
+    print(f"PASS armwear | 264 parts x 63 shapes, 240 phalanges, 16 open hands, {total / 2**20:.2f} MiB")

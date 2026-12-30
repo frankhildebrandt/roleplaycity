@@ -80,6 +80,7 @@ def triangles(shape, level, rect=None, top=None):
 class Model:
     def __init__(self):
         self.atlas = Atlas()
+        self.uv_rects = {}  # Optional material coordinates for animated surfaces.
         self.parts = []
         self.boxes = {}
 
@@ -122,6 +123,7 @@ class Model:
     def encode(self):
         out = Output()
         rects = self.atlas.bake(out)
+        rects.update(self.uv_rects)
         for level in range(3):
             batches = {}
             for finish, shape, first, last, top in self.parts:

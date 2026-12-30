@@ -6,10 +6,12 @@ import greenware as gw
 from PIL import Image, ImageDraw
 
 import art
+import finishes
 import paint
-from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL,
+from palette import (BRASS, BRONZE, CEDAR, CORAL, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL,
                      RUST, SHELL, WALNUT, WHITE)
 from signs import badge
+from turning import turned
 
 
 def desk(m):
@@ -42,14 +44,14 @@ def keys(m):
     board = gw.box(2.16, .03, 1.44, at=(0, -.048, 0))
     paint.faces(m, board, PETROL, art.labels)
     for s in (-1, 1):
-        m.box(HONEY, (s*1.133, -.069, 0), (.088, .128, 1.564), .013, 1)
-        m.box(OAK, (0, -.069, s*.758), (2.4, .168, .083), .015, 1)
+        m.box(finishes.JOINERY, (s*1.133, -.069, 0), (.088, .128, 1.564), .013, 1)
+        m.box(finishes.BIRCH, (0, -.069, s*.758), (2.4, .168, .083), .015, 1)
         m.box(BRASS, (0, -.162, s*.758), (2.318, .019, .021), last=0)
     m.box(BRASS, (0, -.078, 0), (2.18, .023, .013), last=1)
     for n in range(20):
         x, z = (n%5-2)*.432, .579-(n//5)*.36
         m.disk(BRASS, (x, -.105, z), .017, .091, "y", 8, 1)
-        m.disk(GOLD, (x, -.156, z), .024, .032, "y", 8, 0)
+        m.disk(GOLD, (x, -.156, z), .024, .032, "y", 12, 0)
 
 
 def key(m):
@@ -65,13 +67,14 @@ def key(m):
 
 
 def bell(m):
-    m.lathe(INK, (0, 0, 0), [(.095, 0), (.095, .017), (.084, .027), (.075, .031)], 20)
-    m.disk(BRASS, (0, 0, .018), .0955, .006, sides=20, last=1)
-    m.lathe(BRASS, (0, 0, 0), [(.083, .032), (.086, .039), (.072, .046),
-                                (.064, .074), (.047, .092), (.024, .103)], 20)
+    turned(m, INK, [(.091, 0), (.095, .004), (.095, .017), (.084, .027), (.075, .033)],
+           (0, 2, 4), (0, 4))
+    m.disk(BRASS, (0, 0, .018), .0955, .006, sides=32, last=0)
+    turned(m, finishes.spun_brass, [(.083, .032), (.086, .036), (.086, .039), (.082, .043),
+           (.074, .046), (.07, .06), (.064, .074), (.055, .085), (.043, .094),
+           (.03, .101), (.015, .104)], (0, 2, 4, 6, 8, 10), (0, 6, 10))
     m.disk(INK, (0, 0, .106), .01, .032, sides=12, last=1)
-    m.disk(GOLD, (0, 0, .124), .023, .01, sides=16, last=1)
-    m.oval(BULB, (-.037, -.052, .071), (.012, .011, .018), 0, sides=8)
+    m.disk(GOLD, (0, 0, .124), .023, .01, sides=20, last=1)
 
 
 def guest_pages():
@@ -94,16 +97,25 @@ def book(m):
         m.box(SHELL, (s*.111, 0, .032), (.22, .305, .032), .007)
     m.print(guest_pages, (0, 0, .049), .44, .298, (-90, 0, 0), 1)
     m.box(BRASS, (0, 0, .049), (.007, .315, .005), last=1)
-    m.tube(INK, [(.11, -.131, .056), (.181, .021, .056)], .006, 0)
+    for z in (.027, .035, .043):
+        for x in (-.111, .111):
+            m.box(HONEY, (x, -.153, z), (.201, .002, .001), last=0)
+    m.tube(INK, [(.11, -.131, .056), (.181, .021, .056)], .006, 0, sides=12)
+    m.tube(BRASS, [(.11, -.131, .056), (.105, -.142, .056)], .004, 0)
+    m.tube(GOLD, [(.168, -.01, .062), (.181, .018, .062)], .002, 0)
     m.tube(GOLD, [(.157, -.03, .056), (.165, -.013, .056)], .007, 0)
 
 
 def pendant(m):
     """Anchor on the ceiling, with the centre of the glowing globe 0.53 m below."""
-    m.disk(BRONZE, (0, 0, -.023), .086, .046, sides=16, last=1)
-    m.disk(INK, (0, 0, -.195), .013, .39, sides=8)
-    m.oval(LIT, (0, 0, -.53), (.198, .198, .196), sides=16)
-    m.lathe(PETROL, (0, 0, 0), [(.25, -.473), (.24, -.44), (.17, -.354),
-                                (.077, -.321), (.049, -.29)], 20)
-    m.disk(GOLD, (0, 0, -.472), .251, .018, sides=20, last=1)
-    m.disk(BRASS, (0, 0, -.296), .054, .068, sides=12, last=0)
+    m.disk(BRONZE, (0, 0, -.023), .086, .046, sides=28, last=1)
+    m.disk(INK, (0, 0, -.207), .013, .366, sides=12, last=1)
+    m.put(INK, gw.cylinder(.013, .39, at=(0, 0, -.39), sides=24), first=2)
+    for level, rings in enumerate((12, 8, 6)):
+        globe = gw.ellipsoid(.198, .198, .196, at=(0, 0, -.53), segments=28, rings=rings)
+        m.put(LIT, globe, first=level, last=level)
+    turned(m, finishes.ENAMEL, [(.25, -.473), (.248, -.453), (.24, -.432), (.211, -.389),
+           (.17, -.354), (.123, -.333), (.077, -.321), (.06, -.31), (.049, -.29)],
+           (0, 2, 4, 6, 8), (0, 4, 8), sides=36)
+    m.disk(GOLD, (0, 0, -.472), .251, .018, sides=36, last=0)
+    m.disk(BRASS, (0, 0, -.296), .054, .068, sides=20, last=0)

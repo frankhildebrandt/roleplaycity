@@ -16,7 +16,7 @@ local function build(objects, target, make)
     local function light(item, x, y, z, radius, color, power)
         lamps[#lamps+1] = {
             x = item.x + x*item.c + z*item.s, y = item.y + y*item.scale, z = item.z - x*item.s + z*item.c,
-            radius = radius, color = color, power = power,
+            radius = radius, color = color, power = power, fire = item.shape.id == "story_feuer",
         }
     end
     local first = #objects.all + 1

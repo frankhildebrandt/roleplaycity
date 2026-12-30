@@ -180,6 +180,7 @@ function Sheet:draw(layout)
     local profile, fonts, size = editor.profile, editor.fonts, layout.small and 14 or 17
     local mint, paper, soft = 0x91e2c6, 0xfff9ee, 0xb8c9cd
     local rank = require("games.linden.duty.ranks")[self.duty]
+    if editor.preview.player.kcpd then rank = "KCPD · " .. require("games.linden.duty.kcpd").ranks[self.duty] end
     Panel.draw(layout, fonts, profile.name, rank or profile.age .. " Jahre", titles, self.page)
     if editor.economy then Panel.button(fonts.bold, self:switch(), "B   Taschen & Geld", true, layout.small) end
     for i, area in ipairs(layout.rows) do
@@ -206,6 +207,7 @@ function Sheet:draw(layout)
     end
     local hint = profile.reset and "N   Neuanfang mit Discord-Freigabe" or "F   Vorschau   ·   Leertaste   An- und ablegen"
     if rank and not profile.reset then hint = "Zivilkleidung   ·   Wechsel mit K in der Umkleide" end
+    if editor.preview.player.kcpd and not profile.reset then hint = "Umkleide   ·   K   Zivil   ·   Umschalt+K   Weste" end
     label(fonts.bold, hint, layout.x, layout.note, size-1, profile.reset and 0xffc399 or soft, layout.size)
     Panel.button(fonts.bold, layout.back, "Abbrechen", false, layout.small)
     Panel.button(fonts.bold, layout.next, rank and "Schließen" or "Übernehmen", true, layout.small)

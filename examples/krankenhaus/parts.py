@@ -12,7 +12,9 @@ from prop_mesh import Mesh
 
 # Physical repeat widths and heights of the tileable finishes.
 TILES = {"klinker": (2.4, 1.2), "esche": (1.4, 1.4), "terrazzo": (2.4, 2.4),
-         "pflaster": (2.4, 2.4), "dielen": (2.4, 1.2), "fliesen": (1.2, 1.2)}
+         "pflaster": (2.4, 2.4), "dielen": (2.4, 1.2), "fliesen": (1.2, 1.2),
+         "polster": (.24, .24), "bezug": (.32, .32), "decke": (.48, .48),
+         "vorhang": (.42, .42), "edelstahl": (.35, .28), "emaille": (.29, .29)}
 SWATCH = {key: ((i % 8 + .5) / 8, 1 - (i // 8 + .5) / 8) for i, key in enumerate(PAINT)}
 
 
@@ -42,12 +44,17 @@ class Parts(Mesh):
         self.lod = lod
         self.boxes = []
         self.prints = {}
+        self.smooth_rounds = False
+        self.smooth_faces = set()
 
     def collision(self, name, centre, size):
         if self.lod == 0:
             self.boxes.append((name, centre, size))
 
     def rod(self, colour, start, end, radius, sides=8, tip=None):
+        if self.smooth_rounds:
+            first_side = len(self.faces) + 2
+            self.smooth_faces.update(range(first_side, first_side + sides))
         self.limb(colour, start, end, radius, tip if tip is not None else radius, sides)
 
     def disc(self, colour, centre, radius, height, sides=16, axis=2):
@@ -64,8 +71,29 @@ class Parts(Mesh):
         turn = direction.to_track_quat("Z", "Y")
         self.vertices[start:] = [turn @ p + (Vector(a) + Vector(b)) / 2 for p in self.vertices[start:]]
 
-    def rounded(self, colour, centre, size, radius, bevel=0, upright=False, steps=3, pitch=0):
-        """Extrude a rounded outline with optional bevel rings, e.g. for cushions."""
+    def turned(self, colour, profile, sides, centre=(0, 0, 0), axis=2):
+        """Revolve (height, radius) pairs with smooth sides and flat ends."""
+        turn = Matrix.Rotation((pi / 2, -pi / 2, 0)[axis], 3, ("Y", "X", "Z")[axis])
+        circle = [(cos(i * tau / sides), sin(i * tau / sides)) for i in range(sides)]
+        points = [Vector(centre) + turn @ Vector((r * x, r * y, h))
+                  for h, r in profile for x, y in circle]
+        self.extrusion(colour, points, sides, True)
+
+    def tube(self, colour, path, radius, sides=8, normal=(0, 0, 1)):
+        """Bend one continuous tube along a planar path with a fixed plane normal."""
+        line = list(map(Vector, path))
+        up = Vector(normal)
+        points = []
+        for i, centre in enumerate(line):
+            tangent = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
+            across = tangent.cross(up).normalized()
+            for j in range(sides):
+                angle = j * tau / sides
+                points.append(centre + radius * (up * cos(angle) + across * sin(angle)))
+        self.extrusion(colour, points, sides, True)
+
+    def rounded(self, colour, centre, size, radius, bevel=0, upright=False, steps=3, pitch=0, rim=None):
+        """Extrude a rounded outline. An optional (width, depth) rim recesses the top."""
         x, y, z = (s / 2 for s in size)
         if upright:
             y, z = z, y
@@ -79,14 +107,22 @@ class Parts(Mesh):
         rings = [(-z, radius), (z, radius)]
         if bevel:
             rings = [(-z, radius - bevel), (-z + bevel, radius), (z - bevel, radius), (z, radius - bevel)]
+        if rim:
+            width, depth = rim
+            assert bevel < width < radius and 0 < depth < 2 * z
+            rings.extend([(z, radius - width), (z - depth, radius - width)])
         points = [Vector(centre) + turn @ Vector((u + r * c, v + r * s, h))
                   for h, r in rings for u, v, c, s in outline]
-        n = len(outline)
+        self.extrusion(colour, points, len(outline), self.smooth_rounds and not rim)
+
+    def extrusion(self, colour, points, n, smooth):
         faces = [tuple(reversed(range(n))), tuple(range(len(points) - n, len(points)))]
         for k in range(0, len(points) - n, n):
             for i in range(n):
                 a, b = k + i, k + (i + 1) % n
                 faces.append((a, b, b + n, a + n))
+        if smooth:
+            self.smooth_faces.update(range(len(self.faces) + 2, len(self.faces) + len(faces)))
         self.part(colour, points, faces)
 
     def print(self, artwork, centre, width, height, yaw=0, pitch=0):
@@ -117,6 +153,7 @@ class Parts(Mesh):
                 slots[mat] = len(mesh.materials)
                 mesh.materials.append(finish(folder, mat))
             face.material_index = slots[mat]
+            face.use_smooth = face.index in self.smooth_faces
             for i, loop in enumerate(face.loop_indices):
                 if key in SWATCH:
                     point = SWATCH[key]

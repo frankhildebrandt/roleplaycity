@@ -11,6 +11,10 @@ local fixed = {[60] = true, [62] = true, [64] = true, [69] = true, [70] = true, 
               [85] = true, [90] = true, [101] = true, [105] = true, [111] = true, [112] = true, [116] = true,
               [128] = true, [139] = true}
 
+for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
+    fixed[cut] = not pattern.fastening
+end
+
 local function owner(look, id)
     local player = Game.spawn(id or 1, "Test")
     player.created, player.state.look = true, Look.encode(look)

@@ -88,7 +88,7 @@ street("Rivet Street","estate",true,{
     1080,11784, 1141,11770, 1180,11810, 1169,11855, 1194,11917, 1167,11966, 1080,11976,
 })
 street("Dyers Walk","loft",false,{
-    1080,12072, 1136,12082, 1170,12166, 1114,12184, 1071,12274, 1024,12296, 984,12264,
+    1080,12072, 1136,12082, 1170,12166, 1114,12184, 1072,12276, 1024,12296, 984,12264,
 })
 street("Basin Road","loft",false,{
     888,12264, 975,12306, 1002,12376, 1077,12388, 1085,12339, 1042,12288,
@@ -167,7 +167,7 @@ street("Old Furnace Road","quay",false,{
     -360,12168, -401,12233, -355,12279, -259,12291, -219,12318, -141,12268, -109,12201,
 })
 street("Railway Street","tenement",false,{
-    -264,11784, -285,11707, -225,11673, -168,11688,
+    -264,11784, -285,11704, -227,11673, -168,11688,
 })
 street("Cutler Street","estate",false,{
     1080,11880, 1169,11855, 1216,11911, 1167,11966, 1136,12082,
@@ -189,7 +189,7 @@ Harbour.links[3] = {name="South Channel Bridge",a=assert(junction(-219,12318)),b
 
 -- The foot of the expressway is fixed, only the far end follows Whaler Road.
 Harbour.lanes[#Harbour.lanes+1] = {
-    name="Belt Approach",style="quay",shops=false,points={{x=24,z=12576},assert(junction(29,12599))},
+    name="Belt Approach",style="quay",shops=false,points={{x=24,z=12576,flare=7.3},assert(junction(29,12599))},
 }
 
 return Harbour

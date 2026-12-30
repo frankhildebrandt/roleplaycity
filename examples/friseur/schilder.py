@@ -44,6 +44,9 @@ def personalschild(m):
 
 def wcschild(m):
     plate(m, partial(label, "WC"), 1.137, .306)
+    if m.fine:
+        for x in (-.38, .38):
+            m.box(GOLD, (x, -.079, .153), (.042, .01, .042), .003, (0, 45, 0))
 
 
 def wappen(m):
@@ -58,6 +61,8 @@ def wandbild(m):
     m.box(WALNUT, (0, -.037, .861), (4.054, .074, 1.722), .015)
     if m.near:
         m.trim(BRASS, (0, -.076, .861), 3.994, 1.666, .026, .019)
+    if m.fine:
+        m.trim(GOLD, (0, -.087, .861), 3.923, 1.638, .009, .008)
     m.panel(panorama, (0, -.087, .861), 3.883, 1.618)
 
 

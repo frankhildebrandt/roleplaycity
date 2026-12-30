@@ -17,6 +17,14 @@ def gauze():
     return Image.fromarray((value[..., None]+[0, 5, 11]).astype("uint8"))
 
 
+def grille():
+    """Cross gold wire over dark foam and roll the weave over the crown."""
+    y, x = np.indices((144, 240))
+    value = np.where((x+y)%6 < 2, 1., np.where((x-y)%6 < 2, .75, .32))
+    value *= 1-.22*(y/144)**5
+    return Image.fromarray((value[..., None]*[255, 202, 110]).astype("uint8"))
+
+
 def headphones(m):
     """Hang the padded headband from a short peg on the pole."""
     m.rail(STEEL, [(0, .027, 1.304), (.128, .027, 1.304), (.128, -.098, 1.304),
@@ -54,7 +62,8 @@ def microphone(m):
     m.disc(BLACK, (0, .028, .453), .024, .758, sides=12)
     m.disc(SILVER, (0, .028, 1.14), .013, .672, sides=12)
     m.disc(BLACK, (0, .028, 1.516), .042, .184, sides=20)
-    m.lathe(GOLD, (0, .028, 1.605), [(.047, 0), (.048, .135), (.039, .153), (.022, .16)], 24)
+    m.lathe(grille, (0, .028, 1.605), [(.047, 0), (.048, .128), (.045, .141),
+                                        (.036, .153), (.022, .16)], 32)
     m.disc(BRASS, (0, .028, 1.608), .05, .018, sides=24)
     m.rail(BLACK, [(0, .028, 1.393), (-.034, -.119, 1.4),
                    (-.041, -.156, 1.488), (-.041, -.156, 1.559)], .009, .036)
@@ -73,8 +82,8 @@ def microphone(m):
                         (-.02, .04, 1.057), (-.012, .05, .84), (-.071, .091, .41),
                         (-.09, .088, .112), (-.035, .037, .059)], .006, .06)
     if m.fine:
-        for i in range(8):
-            m.disc(BRASS, (0, .028, 1.629+i*.015), .0487, .003, sides=24)
+        for z in (1.627, 1.729):
+            m.disc(BRASS, (0, .028, z), .049, .004, sides=32)
         for side in (-1, 1):
             m.box(SILVER, (side*.047, .028, 1.681), (.006, .014, .135))
         m.box(BLACK, (0, .028, 1.491), (.03, .176, .016))

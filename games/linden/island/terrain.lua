@@ -1,5 +1,6 @@
+local Projects = require("games.linden.klint.projects")
 local Grounds = require("games.linden.klint.grounds")
-local Klint = require("games.linden.klint.plan")
+local Quays = require("games.linden.klint.quays")
 local Walk = require("games.linden.klint.sidewalk")
 local Backstreets = require("games.linden.klint.lanes")
 local Atlas = require("games.linden.island.atlas")
@@ -241,7 +242,6 @@ end
 -- Reuse an 8 by 8 window without retaining terrain as the vehicle travels across the island.
 local function floorHeight(x, z)
     if z <= 10000 then return land(x, z) end
-    if Klint.deck(x, z) then return 0 end
     return Grounds.height(x, z)
 end
 local nearby = {}
@@ -261,8 +261,9 @@ local Crown = require("games.linden.klint.breakers.crown.site")
 local Station = require("games.linden.klint.kcpd.site")
 local function surface(x,z,y)
     if z>10000 then
-        local ground = Crown.height(0,x,z) or Station.ground(x,z)
+        local ground = Crown.height(0,x,z) or Station.ground(x,z) or Projects.ground(x,z)
         if ground then return ground end
+        y = Quays.height(x,z,y)
         local paving = max(Walk.lift(x,z),Backstreets.lift(x,z))
         return paving>0 and max(y,paving) or y
     end
@@ -289,8 +290,14 @@ function Terrain.sampler(bare)
     return function(x, z) return surface(x,z,Terrain.interpolate(x,z,vertex)) end
 end
 
+-- Test bridge footprints at the contact point. Interpolating a deck vertex spreads it into open water.
 function Terrain.blocked(x, z)
-    return Terrain.interpolate(x, z, contact) < Water.level(x, z) + 0.18
+    local y = Terrain.interpolate(x, z, contact)
+    if z>10000 and y<0 then
+        if Backstreets.lift(x,z)>0 then return false end
+        y = Quays.height(x,z,y)
+    end
+    return y < Water.level(x, z) + 0.18
 end
 
 return Terrain

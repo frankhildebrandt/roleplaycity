@@ -1,6 +1,7 @@
 """Self-contained signage. The painted face of each board looks toward local -Y."""
 
 import schrift
+from oberflaechen import walnut
 from PIL import Image, ImageDraw
 
 
@@ -38,13 +39,14 @@ def ausleger(k):
 
 
 def speisekarte(k):
+    k.texture("nuss", walnut())
     k.texture("karte", schrift.menu())
     k.block("nuss", (0, 0, 0.787), (3.139, 0.101, 1.574), 0.022)
     k.block("messing", (0, -0.054, 0.787), (3.049, 0.029, 1.514), group="near")
     k.print("karte", (0, -0.074, 0.787), 3.025, 1.484)
     for x in (-1.55, 1.55):
         for z in (0.031, 1.542):
-            k.disc("gold", (x, -0.069, z), 0.018, 0.035, "fine", axis="+y", sides=8)
+            k.disc("gold", (x, -0.069, z), 0.018, 0.035, "fine", axis="+y", sides=16)
 
 
 def aufsteller(k):

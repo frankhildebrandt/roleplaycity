@@ -18,7 +18,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 97 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 222 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -132,12 +132,24 @@ local function layers(body, cut)
     end
 end
 
+local packs = {
+    Business = "business", Abend = "evening", Club = "club", Street = "street", Alltag = "daily",
+    Sport = "sport", Arbeit = "work", Retro = "retro", Sommer = "summer", Avantgarde = "avantgarde",
+}
+local klint = {}
+for _, item in ipairs(require("games.linden.editor.klint.tops")) do
+    local cut = item[3].top
+    assert(cut >= 123 and not klint[cut] and Tops.names[cut] == item[1])
+    klint[cut] = "tops-klint-" .. assert(packs[item[2]])
+end
+
 for body, name in ipairs({"male", "female"}) do
     waistbands(body)
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut == 26 and "separates" or cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
+        local library = klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
+                        cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
                         cut > 62 and "tops-trade" or
                         cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
         local path = "assets/characters/" .. library .. "-" .. name .. ".glb"
@@ -155,4 +167,4 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 96 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 221 cuts, cached waistbands, asymmetric fits and skin maps")

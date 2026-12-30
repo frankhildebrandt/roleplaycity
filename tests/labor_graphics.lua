@@ -29,9 +29,12 @@ if arg[4] then
     lab:reset()
     return
 end
+require("tests.labor_panels")(ui, run)
+
 -- A failed map import must restore both the active scene and the require cache.
 local layout = require("games.linden.layout")
 local previous = ui.scene
+local sceneClass = require("engine.client.scene")
 -- Refuse incompatible light buffers before rebuilding the renderer or clearing the map cache.
 local open = io.open
 io.open = function(path, ...)
@@ -46,8 +49,10 @@ package.preload["games.linden.layout"] = function() error("broken layout") end
 local ok, err = ui.packs.reloadMap()
 package.preload["games.linden.layout"] = nil
 assert(not ok and err:find("broken layout") and ui.scene == previous)
+assert(require("engine.client.scene") == sceneClass)
 assert(require("games.linden.layout") == layout and ui.packs.reloadMap())
 assert(ui.scene ~= previous and lab.frame.world == ui.world)
+assert(require("engine.client.scene") ~= sceneClass and ui.scene.interior)
 local counters = require("games.linden.economy.places")
 assert(counters ~= places and counters.klintrook and counters.klintmorrow)
 require("tests.klint_stores")
@@ -115,6 +120,7 @@ run(2,"admin")
 ui.admin.menu=nil
 assert(ui.packs.reloadMap() and ui.admin and ui.me.teamRoles.team)
 print("PASS Ironhook local admin, flight, diagnostics, menu and reload")
+require("tests.labor_panels")(ui, run)
 
 -- Exercise the ordinary cart and the in-process cashier in the same scene.
 ui.me.x,ui.me.z = 91.4,13096.5
@@ -227,3 +233,26 @@ run(2,"conway-returned")
 press(key.enter)
 assert(not ui.admin.menu)
 print("PASS Conway local rental and Mist Wharf refund")
+
+-- A model edit on the roof must preserve both the seated pose and the route back out.
+local roof = require("games.linden.klint.breakers.flint.site")
+ui.me.x,ui.me.z = roof.point(6.39,1.31)
+ui.me.state.floor = 2
+run(3)
+local x,z = ui.me.x,ui.me.z
+assert(ui.sim:action(ui.me,"use") and ui.me.seatObject.shape.id=="eigenheim_terrassensessel")
+local seated = ui.me
+seated.standing.x = seated.x
+seated.standing.z = seated.z
+assert(not ui.packs.reloadMap() and ui.me==seated)
+seated.standing.x,seated.standing.z = x,z
+assert(ui.packs.reloadMap())
+assert(ui.me.state.floor==2 and ui.me.state.sitting and ui.me.seatObject~=seated.seatObject)
+assert(ui.me.x==seated.x and ui.me.z==seated.z and ui.me.yaw==seated.yaw)
+ui.camera.yaw,ui.camera.pitch = 0.62,0.31
+run(15,"terrace-seat")
+ui.camera.yaw,ui.camera.pitch = -2.34,0.42
+run(2,"terrace-front")
+assert(ui.sim:action(ui.me,"use") and not ui.me.state.sitting and ui.me.x==x and ui.me.z==z)
+assert(ui.packs.reloadMap() and ui.me.state.floor==2 and ui.me.x==x and ui.me.z==z)
+print("PASS Crown Walk rooftop reload, seated pose and exit")

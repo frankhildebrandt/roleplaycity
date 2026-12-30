@@ -7,15 +7,16 @@ local slate, green = M.roof+0x444541, M.iron+0x31524d
 local walls = {M.salt+0x674137,M.exterior(M.brick)+0x74493c,stone}
 
 local function tank(k)
+    local sides = k.detail == 0 and 24 or 12
     for s = -1,1,2 do
         for t = -1,1,2 do k:box(1.43*s,1.18,1.43*t,0.22,2.38,0.22,iron) end
         k:rod(-1.43*s,0,1.43*s,1.43*s,2.27,1.43*s,0.095,iron)
     end
     k:box(0,2.27,0,4.52,0.22,4.52,iron)
-    k:post(0,2.38,0,2.13,4.5,M.planks+0x664c39,nil,12)
-    k:post(0,6.86,0,2.42,1.12,zinc,0.16,12)
+    k:post(0,2.38,0,2.13,4.5,M.planks+0x664c39,nil,sides)
+    k:post(0,6.86,0,2.42,1.12,zinc,0.16,sides)
     if k.detail < 2 then
-        for i = 0,4 do k:post(0,2.59+i,0,2.17,0.081,iron,nil,12) end
+        for i = 0,4 do k:post(0,2.59+i,0,2.17,0.081,iron,nil,sides) end
         k:post(0,0,2.28,0.114,6.61,iron)
     end
 end
@@ -57,7 +58,7 @@ local function facade(k,w,n,seed)
         end
     end
     k:box(0,1.84,0,w-0.8,2.88,0.11,pane)
-    k:box(0,3.54,0.28,w,0.43,0.74,green)
+    k:box(0,3.54,0.26,w,0.43,0.74,green)
     if k.detail > 1 then return end
     for i = 0,count do
         k:box((i-count/2)*step,1.9,0.085,0.32,3.76,0.35,stone)

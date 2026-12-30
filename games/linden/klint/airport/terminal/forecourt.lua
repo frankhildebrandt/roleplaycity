@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Planting = require("games.linden.klint.planting")
 local Paint = require("games.linden.scenery.traces.paint")
 local bay = require("games.linden.klint.transit.routes").shelter
 local F = require("games.linden.klint.airport.terminal.fixtures")
@@ -17,8 +18,8 @@ local function pavement(k)
 end
 
 local function crosswalk(k)
-    if k.detail > 1 then return end
-    for i = -3,3 do Paint.sheet(k,i*0.68,0.068,0,0.39,7.15,cream) end
+    if k.detail == 3 then return end
+    for i = -4,4 do Paint.sheet(k,0,0.068,i*0.76,4.4,0.41,cream) end
     for s = -1,1,2 do Paint.sheet(k,s*3.86,0.068,-s*1.72,0.31,3.21,cream) end
 end
 
@@ -69,6 +70,11 @@ end
 return function(site)
     for _,x in ipairs({60,84,108}) do site.part(pavement,x,-5.24,0) end
     site.part(crosswalk,84,-14.29,0)
+    for _,x in ipairs({56.5,77.5,90.5,111.5}) do
+        local bed = {w=4.2,seed=8,style="terminal"}
+        site.part(Planting.trough,x,-0.77,180,bed)
+        site.solid(x,-0.77,bed.w,0.78,0.94)
+    end
     for _,x in ipairs({66,76,79,81,87,89,92,102}) do
         site.part(bollard,x,-8.51,0)
         site.solid(x,-8.51,0.31,0.31,1.11)

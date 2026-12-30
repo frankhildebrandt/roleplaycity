@@ -9,9 +9,10 @@ def head(m, resin, style, reverse):
     """Give the blank head a narrow chin, a longer cranium and a slight sideways glance."""
     with m.frame((0, -.012, 1.53), -18 if reverse else 13):
         m.drape(resin, [(-.055, .066, .068), (.09, .051, .059)], 14)
+        sides = 24 if m.fine and style in ("anzug", "mantel", "fleece", "parka") else 20
         m.drape(resin, [(.044, .034, .047, 0, -.046), (.079, .066, .086, 0, -.024),
                         (.143, .088, .105), (.203, .085, .098, 0, .007),
-                        (.245, .058, .07, 0, .01), (.261, .026, .035, 0, .012)], 20)
+                        (.245, .058, .07, 0, .01), (.261, .026, .035, 0, .012)], sides)
         if style in ("college", "parka", "fleece"):
             colour = {"college": "#e9ab3e", "parka": "#1d5e60", "fleece": "#c05230"}[style]
             m.drape(colour, [(.163, .097, .112), (.224, .102, .113), (.273, .075, .081, 0, .015),
@@ -87,4 +88,4 @@ def legs(m, shop, style, reverse, resin, cloth):
             m.drape("#96b5c5", [(.08, .069, .074, x, y), (.154, .071, .076, x, y+.003)], 12)
         if m.fine and shop is COAST:
             m.box(cloth, (s*.175, -.015, .698), (.042, .117, .143), .008)
-            m.box(shop.ink, (s*.195, -.015, .754), (.018, .118, .031))
+            m.box(shop.ink, (s*.195, -.015, .761), (.018, .118, .031), .005)

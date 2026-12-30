@@ -14,7 +14,14 @@ window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 1, 14, 12, 11, 16, 8, 1, 14, 9, 1, 8, 12, 14, 3, 1, 1, 8, 14}
 local ink = assert(Ink.encode({[26] = Ink.default(), [29] = Ink.default(), [42] = Ink.default()}))
-assert(#dyes == #Swimwear.names)
+local cuts = {}
+for cut = 1, 43 do
+    if Swimwear.names[cut] then
+        cuts[#cuts + 1] = cut
+        dyes[cut] = dyes[cut] or (cut % 16 + 1)
+    end
+end
+assert(#cuts == 40)
 
 local function outfit(body, cut)
     local look = Look.neutral()
@@ -59,7 +66,8 @@ end
 -- Only long hair needs another mesh, because it lies on the neckline.
 local function hairstyles(body)
     local references = {}
-    for cut = 2, #dyes do
+    for index = 2, #cuts do
+        local cut = cuts[index]
         local look, outfitMesh = outfit(body, cut)
         for style = 1, #Hair.cuts do
             look.hair = style
@@ -79,10 +87,10 @@ local function hairstyles(body)
 end
 
 -- Keep the camera and pose constant across the two rigs. Recolour without reloading geometry.
-for first = 2, #dyes, 4 do
-    local columns = math.min(4, #dyes - first + 1)
+for first = 2, #cuts, 4 do
+    local columns = math.min(4, #cuts - first + 1)
     Studio.sheet(renderer, "swimwear-" .. first, columns, 2, function(p, i)
-        local body, cut = math.ceil(i / columns), first + (i - 1) % columns
+        local body, cut = math.ceil(i / columns), cuts[first + (i - 1) % columns]
         local look = outfit(body, cut)
         local code, cloth = fitted(look)
         p.id, p.yaw, p.state.look = 1, -0.18, code

@@ -1,3 +1,4 @@
+local Projects = require("games.linden.klint.projects")
 local Clearance = require("games.linden.klint.airport.clearance")
 local Layout = require("games.linden.layout")
 local Island = require("games.linden.island")
@@ -106,6 +107,7 @@ function Game.interaction(world, player, players)
     if destination then return "ferry", destination end
     if world.vehicles and world.vehicles:nearest(player) then return "car" end
     if (player.state.floor or 0) > 2 and not Crown.inside(player.x,player.z)
+        and not Projects.height(player.state.floor,player.x,player.z)
         and not require("games.linden.klint.kcpd.site").inside(player.x,player.z) then return end
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
@@ -136,7 +138,7 @@ function Game.action(world, player, players, action)
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end
     if action == "lock" then return Doors.lock(world,player,Levels.peers(player,players),Game.radius) end
-    if action == "duty" then return Duty.toggle(world, player, players) end
+    if action == "duty" or action == "vest" then return Duty.toggle(world, player, players, action) end
     if action == "take" or action == "rotate" then
         if not world.props then return false end
         if action == "rotate" then return world.props:rotate(player) end
@@ -213,6 +215,9 @@ function Game.location(world, player)
     if floor == 0 and player.state then
         local rack = Stations.near(player, 11)
         if rack then return rack.site.name end
+    end
+    if require("games.linden.klint.breakers.flint.site").inside(player.x,player.z) then
+        return "2 Crown Walk · "..(floor==2 and "Dachterrasse" or floor==0 and "EG" or "1. OG")
     end
     if Crown.inside(player.x,player.z) then
         return "6 Crown Walk · "..(floor==3 and "Dachterrasse" or floor==0 and "EG" or floor..". OG")

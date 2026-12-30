@@ -13,7 +13,7 @@ return function(box,wall,door)
             if side then place(z,y+height/2,x,d,height,w,color)
             else place(x,y+height/2,z,w,height,d,color) end
         end
-        panel((a+b)/2,b-a,0.038,glass,wall)
+        panel((a+b)/2,b-a-0.06,0.038,glass,wall)
         for i=0,count do panel(a+i*step,0.078,0.125,metal,box) end
     end
 
@@ -67,7 +67,7 @@ return function(box,wall,door)
     end
 
     -- Original copper villa, with its stepped pavilions, stone pier and two timber screens.
-    box(0,-5.18,0,18,10.32,14,stone)
+    box(0,-5.185,0,18,10.31,14,stone)
     box(0,-0.015,0,18,0.03,14,M.flags+0xbdb6a8)
     pavilion(0,-8.68,8.68,-6.645,6.645)
     pavilion(1,-8.4,8.4,-6.395,4.455)

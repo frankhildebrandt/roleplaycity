@@ -9,7 +9,8 @@ vec4 rainColor() {
 // Rings spread from drops that hit standing water. Every cell repeats its drop at another place.
 vec2 rings(float scale, float seed) {
     vec2 p = ground(scale);
-    vec2 cell = floor(p) + floor(origin.xz * scale);
+    // Recover the absolute cell index without losing the sub-cell position at a boundary.
+    vec2 cell = round(position.xz * scale - fract(p));
     float phase = time * 1.15 + grain(cell + seed);
     float age = fract(phase);
     vec2 drop = vec2(grain(cell + floor(phase) * 7.1 + seed), grain(cell - floor(phase) * 3.7 + seed));

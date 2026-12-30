@@ -35,13 +35,20 @@ def runner(m):
 
 
 def candle(m):
-    m.disc(BRASS, (0, 0, .012), .064, .024, sides=16)
-    m.disc(LINEN, (0, 0, .10), .042, .163, sides=16)
-    m.oval(lamp(BUTTER), (0, 0, .213), (.016, .016, .035), sides=8)
+    if m.fine:
+        m.lathe(BRASS, (0, 0, 0), [(.055, 0), (.064, .008), (.061, .016), (.048, .024)], sides=24)
+        m.lathe(LINEN, (0, 0, 0), [(.042, .019), (.042, .172), (.04, .182),
+                                    (.025, .181), (.013, .174)], sides=24)
+        m.lathe(lamp(BUTTER), (0, 0, 0), [(.007, .184), (.016, .195), (.014, .216),
+                                         (.002, .248)], sides=12)
+    else:
+        m.disc(BRASS, (0, 0, .012), .064, .024, sides=16)
+        m.disc(LINEN, (0, 0, .10), .042, .163, sides=16)
+        m.oval(lamp(BUTTER), (0, 0, .213), (.016, .016, .035), sides=8)
     if m.near:
         m.disc(INK, (0, 0, .184), .003, .026, sides=6)
         for h in (.034, .068):
-            m.disc(RED, (0, 0, h), .044, .017, sides=16)
+            m.disc(RED, (0, 0, h), .044, .017, sides=24 if m.fine else 16)
 
 
 def bottle(m):

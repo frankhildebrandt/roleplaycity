@@ -1,0 +1,46 @@
+local Sites = {
+    {name="Porter Inn", address="20 Pilot Avenue", x=571,z=12290,w=36,d=30,h=90,
+        rooms=12, podium=18, rows=22, first=21, tint=0x9b412e, trim=0xffce84, face=0xb9a18a, wood=0x976646},
+    {name="The Ravel", address="18 Ravenmere Drive", x=533,z=12194,w=34,d=30,h=115,
+        rooms=10, podium=11, rows=32, first=29, tint=0x185155, trim=0xbce7db, face=0x638184, wood=0x805740},
+    {name="Hotel Vesper", address="10 Pilot Avenue", x=283,z=12291,w=35,d=32,h=137,
+        rooms=8, podium=4.12, rows=41, first=36, tint=0x38243c, trim=0xf5cc81, face=0x474351, wood=0x543529, serif=true},
+}
+
+-- Six guest floors under the crown use the original tower's window spacing and setbacks.
+for i,s in ipairs(Sites) do
+    local scale = s.podium>5 and 0.87 or 1
+    s.index,s.y,s.yaw = i,0,0
+    s.width,s.depth = (s.w-0.24)*scale,(s.d-0.24)*scale
+    s.pitch = (s.h-0.39-s.podium)/s.rows
+    s.lift = -s.width/2+2.1
+    s.heights = {[0]=0}
+    s.order,s.names = {6,5,4,3,2,1,0},{[0]="G     Lobby"}
+    for n=1,6 do
+        local number = s.first+n-1
+        s.heights[n] = s.podium+(s.rows-7+n)*s.pitch
+        s.names[n] = ("%d     Zimmer %d – %d"):format(number,number*100+1,number*100+s.rooms)
+    end
+end
+
+function Sites.at(x,z)
+    if z<12179 or z>12307 then return end
+    for _,s in ipairs(Sites) do
+        if math.abs(x-s.x)<=s.w/2 and math.abs(z-s.z)<=s.d/2 then return s end
+    end
+end
+
+function Sites.cabin(p)
+    local s = Sites.at(p.x,p.z)
+    if s and math.abs(p.x-s.x-s.lift)<1.36 and math.abs(p.z-s.z)<1.29 then return s end
+end
+
+function Sites.guest(p)
+    local n = p.state and p.state.floor
+    if n and n>0 and not p.flight then
+        local s = Sites.at(p.x,p.z)
+        if s and s.heights[n] then return s,n end
+    end
+end
+
+return Sites

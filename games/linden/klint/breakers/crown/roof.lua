@@ -7,7 +7,7 @@ return function(place)
         for sign=-1,1,2 do
             place("eigenheim_terrassensessel",x+sign*0.88,-3.42,-sign*18)
         end
-        place("motel_beistelltisch",x,-3.15)
+        place("klint_wohn_beistelltisch",x,-3.15)
         place("kneipe_windlicht",x,-3.15,0,0.56)
     end
     place("krankenhaus_gruenpflanze",3.9,-4.71,0,0,0.86)

@@ -54,6 +54,8 @@ end
 
 -- Exercise the reserved range without adding future labels to the public catalogue.
 Look.limits.coat, Look.limits.hair = 192, 138
+local releasedSizes = {dress = 58, bra = 27, briefs = 41, skirt = 24, belt = 32, top = 97, bottom = 96,
+             headwear = 49, eyewear = 51}
 local all = inventory
 for cut = 129, 192 do
     local look = Look.neutral()
@@ -71,7 +73,7 @@ for cut = 129, 192 do
         local base, marker, old = unpack(layout)
         if base == 30 then look.hair, look.bust, look.coatClosure = 71, 8.0625, 2 end
         if base == 31 then
-            for _, key in ipairs(Look.fields) do look[key] = Look.limits[key] end
+            for _, key in ipairs(Look.fields) do look[key] = releasedSizes[key] or Look.limits[key] end
             look.coat = cut
         end
         local code = Look.encode(look)
@@ -87,5 +89,5 @@ end
 assert(all == inventory .. string.rep("f", 16) and Ownership.valid(all))
 assert(Ownership.add(all, Look.decode(fixtures[#fixtures][1])) == all)
 Look.limits.coat, Look.limits.hair = published, hair
-assert(published == 192 or not Ownership.valid(all))
+assert(Ownership.valid(all) == (published >= 192))
 print("PASS Nordsteg profiles | released bytes, 64 additional coat bits, three layouts within 136 symbols")

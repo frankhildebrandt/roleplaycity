@@ -27,7 +27,8 @@ local wings = {
 local function bay(b,x,a,c,private)
     local z, length = (a+c)/2, c-a
     if private then
-        b:wall(x,height/2,z,0.16,height,length,stone)
+        b:solid(x,height/2,z,0.16,height,length)
+        b:box(x,(height+1.04)/2,z,0.16,height-1.04,length,stone)
         b:box(x,0.52,z,0.185,1.04,length,navy)
         return
     end
@@ -48,7 +49,7 @@ local function doorway(b,side,r,finish)
     for s=-1,1,2 do
         local edge = z+s*w/2
         if s<0 then bay(b,x,start,edge,private) else bay(b,x,edge,finish,private) end
-        b:box(x,1.23,edge+s*0.049,0.25,2.46,0.098,steel)
+        b:box(x,1.23,edge+s*0.04,0.25,2.46,0.12,steel)
     end
     b:box(x,3.35,z,0.16,1.8,w,stone)
     b:box(x,2.79,z,0.28,0.64,w+1.15,navy)
@@ -80,8 +81,10 @@ local function wing(b,rows,side,level)
         doorway(b,side,r,finish)
         if i>1 then
             local endpoint = r[3]=="WC" and 8.5 or rows[i-1][5] or width
-            b:wall(side*(4.5+endpoint)/2,height/2,a,endpoint-4.5,height,0.16,stone)
-            b:box(side*(4.5+endpoint)/2,0.088,a,endpoint-4.5,0.176,0.189,steel)
+            local x,w = side*(4.5+endpoint)/2,endpoint-4.5
+            b:solid(x,height/2,a,w,height,0.16)
+            b:box(x,(height+0.176)/2,a,w,height-0.176,0.16,stone)
+            b:box(x,0.088,a,w,0.176,0.189,steel)
         end
         if r[3]=="WC" then
             washroom(b,r[2],finish-a)

@@ -53,7 +53,7 @@ function Shops.draw(k, b)
         k:tri(x-a,y,d, x+a,y,d, x+a,2.95,d, lower)
         k:tri(x-a,y,d, x+a,2.95,d, x-a,2.95,d, upper)
         k:box(x, 0.49, d, 2*a+0.18, 0.083, 0.24, Materials.iron+shop.color)
-        k:box(x, 2.46, d, 2*a, 0.07, 0.13, shop.color)
+        k:box(x, 2.46, d, 2*a, 0.07, 0.16, shop.color)
         for i = -1, 1 do k:box(x+i*a/2, 1.74, d, 0.063, 2.46, 0.13, shop.color) end
     end
     k:box(0, fascia, z+0.18, w+0.1, 0.95, 0.36, shop.color)

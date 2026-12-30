@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Site = require("games.linden.klint.kcpd.site")
 local Steps = require("games.linden.klint.kcpd.steps")
+local Facade = require("games.linden.klint.kcpd.facade")
 local Shell = {}
 local Stairs = require("games.linden.klint.kcpd.stairs")
 local stone,navy,gold = M.concrete+0xb6aea0,0x182d3e,0xb59961
@@ -9,13 +10,14 @@ local smoked, mist = require("games.linden.klint.kcpd.lobby.fittings").smoked, M
 local obsidian = M.glass+0x101920
 local cut = Site.setback
 local deck = M.concrete+0x99978c
+local finish,ceiling = 0.07,0.05
 
 -- The two galleries wrap around the inset command floor, with exits to both ends.
 local function edge(b,x,z,w,d)
     b:solid(x,0.64,z,w,1.28,d)
     b:box(x,0.15,z,w,0.30,d,stone)
-    b:box(x,0.73,z,w,0.93,d,window)
-    b:box(x,1.22,z,w,0.075,d,iron)
+    b:box(x,0.74,z,w,0.88,d,window)
+    b:box(x,1.22,z,w,0.08,d,iron)
     local n = math.ceil(math.max(w,d)/2)
     for i=0,n do
         local t = i/n-0.5
@@ -73,11 +75,11 @@ function Shell.build(b,n)
     end
     if n==0 then
         Steps.build(b)
+        Facade.build(b)
         for side=-1,1,2 do
             b:wall(side*11.85,-0.39,0.87,12.3,1.23,1.74,stone)
             for i=0,2 do
                 local x = side*(6+i*5.82)
-                b:solid(x,1.4,0,0.56,4.5,0.54)
                 if i>0 then b:box(x,2.1,0,0.5,4.2,0.48,stone) end
                 b:light(x,2.2,-0.94,5.5,0xffe6bd,0.98)
                 if i<2 then
@@ -190,14 +192,19 @@ function Shell.draw(k)
         local function plate(x,y,z,width,height,depth,color)
             f:box(x,y,z-25,width,height,depth,color)
         end
-        if n==0 then Stairs.slab(plate,0,-0.52,25+inset/2,36.16,1.04,50-inset,deck)
+        if n==0 then
+            local base = Site.heights[0]+0.004
+            Stairs.slab(plate,0,-base/2,25+inset/2,36.16,base,50-inset,deck)
         else
             local rim = n==2 and 4 or 0
-            Stairs.slab(plate,0,-0.125,25,2*(w+rim)+0.16,0.25,2*(d+rim)+0.16,deck)
+            Stairs.slab(plate,0,-finish/2,25,2*(w+rim)+0.16,finish,2*(d+rim)+0.16,deck)
         end
         local trim = n==6 and cut or 0
-        Stairs.slab(plate,0,4.34,25-trim/2,w*2+0.67,0.18,d*2+0.67-trim,navy)
-        Stairs.slab(plate,0,4.25,25-trim/2,w*2+0.72,0.049,d*2+0.72-trim,0xded7c7)
+        -- Stack ceiling, fascia and floor finish edge to edge around the stair opening.
+        local top = Site.heights[Site.above[n]]-Site.heights[n]-finish
+        local bottom = 4.25+ceiling/2
+        Stairs.slab(plate,0,(bottom+top)/2,25-trim/2,w*2+0.67,top-bottom,d*2+0.67-trim,navy)
+        Stairs.slab(plate,0,4.25,25-trim/2,w*2+0.72,ceiling,d*2+0.72-trim,0xded7c7)
         face(f:at(0,0,-d+inset,180),-w,w,(n==0 or n==2) and 0,n==0 and 3.2 or 2.4)
         local rear = f:at(0,0,d-trim)
         if n==6 then
@@ -216,9 +223,9 @@ function Shell.draw(k)
         end
     end
     Steps.draw(k)
-    require("games.linden.klint.kcpd.facade")(k)
+    Facade.draw(k)
     entrance(k:at(0,Site.heights[0],0))
-    Stairs.slab(function(...) k:box(...) end,0,Site.heights[3]-0.125,25-cut/2,28.22,0.25,42.22-cut,0x484f50)
+    Stairs.slab(function(...) k:box(...) end,0,Site.heights[3]-finish/2,25-cut/2,28.22,finish,42.22-cut,0x484f50)
     local roof = k:at(0,Site.heights[3],11.95)
     roof:post(0,0,0,7.32,0.035,0x354849,nil,64)
     for j=0,63 do

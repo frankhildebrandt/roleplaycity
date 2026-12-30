@@ -86,7 +86,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
     end
     for _, b in ipairs(cell.oldtown or {}) do
         houses = houses+1
-        assert(world:blocked(b.x,b.z,Game.radius)==(not b.interior))
+        if not b.rebuilt then assert(world:blocked(b.x,b.z,Game.radius)==(not b.interior)) end
         assert(Plan.shore(b.x,b.z) > 0)
         if b.shop then
             assert(not shops[b.shop.name],b.shop.name)
@@ -102,7 +102,11 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         if b.store and b.store.mark=="fork" then
             assert(b.d>23 and b.w>18 and not world:blocked(b.x,b.z,Game.radius))
             assert(world:blocked(b.x,b.store.origin.z-23.1,Game.radius))
-        else
+        elseif b.store and b.store.till then
+            local back = require("games.linden.klint.houses.rook_rooms").back
+            assert(b.d>back and b.w>14 and not world:blocked(b.x,b.store.origin.z-back+1,Game.radius))
+            assert(world:blocked(b.x,b.store.origin.z-back-0.1,Game.radius))
+        elseif not b.rebuilt then
             assert(world:blocked(b.x,b.z,Game.radius))
         end
         if b.shop then
@@ -117,21 +121,44 @@ for _, list in pairs(Houses.shops) do
 end
 for _, shop in ipairs(require("games.linden.klint.oldtown.shops")) do assert(shops[shop.name],shop.name) end
 assert(houses > 1400)
-assert(shopfronts == 3 and chimneys > 0 and grates > 0, "Storefronts, chimneys and street steam must coexist on Klint")
+assert(shopfronts == #require("games.linden.klint.stores") and chimneys > 0 and grates > 0,
+    "Storefronts, chimneys and street steam must coexist on Klint")
 assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
 require("tests.klint_junctions")
+require("tests.klint_signals")(world)
+require("tests.klint_markings")
+require("tests.klint_wear")
+require("tests.klint_ads")(world)
 require("tests.klint_facades")
+require("tests.klint_collision")
+require("tests.klint_windows")
 require("tests.klint_addresses")(world)
+require("tests.klint_scenes")(world)
+require("tests.klint_trees")(world)
+require("tests.klint_planting")(world)
+require("tests.klint_arcade")
 require("tests.klint_expressway")
 require("tests.klint_local")
 require("tests.klint_stores")
 require("tests.klint_transit")
 require("tests.klint_rental")
+require("tests.klint_fuel")(world)
 require("tests.klint_landings")(world)
+require("tests.klint_waterfront")
 require("tests.klint_breakers")(world)
+require("tests.klint_gardens")(world)
 require("tests.klint_garage")
 require("tests.klint_lobby")(world)
 require("tests.klint_kcpd")
 require("tests.klint_crown")
+require("tests.klint_flint")(world)
+require("tests.klint_hospital")(world)
+require("tests.klint_civic")(world)
+require("tests.klint_community")(world)
+require("tests.klint_salons")(world)
+require("tests.klint_hospitality")(world)
+require("tests.klint_hotels")(world)
+require("tests.klint_motors")(world)
+require("tests.klint_parking")(world)

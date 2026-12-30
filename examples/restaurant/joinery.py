@@ -30,18 +30,19 @@ def trennwand(m):
 
 
 def schiebetuer(m):
+    n = 40 if m.fine else 24
     m.box(SEA, (0, 0, 1.218), (1.216, 0.058, 2.396), 0.009)
     m.solid("leaf", (0, 0, 1.21), (1.216, 0.1, 2.42))
     for face in (-1, 1):
         m.box(NAVY, (0, face * 0.032, 1.24), (1.046, 0.014, 2.09))
-        m.disc(MINT, (0, face * 0.046, 1.706), 0.218, 0.012, "+y", 24)
+        m.disc(MINT, (0, face * 0.046, 1.706), 0.218, 0.012, "+y", n)
         if not m.near:
             continue
         for z, h in ((0.628, 0.759), (1.693, 1.225)):
             m.box(SEA, (0, face * 0.039, z), (0.948, 0.009, h))
         m.box(GOLD, (0, face * 0.033, 0.101), (1.146, 0.012, 0.111))
         rim = [(0.276, -0.0045), (0.276, 0.0045), (0.214, 0.0045), (0.214, -0.0045)]
-        m.lathe(GOLD, (0, face * 0.045, 1.706), rim, sides=24, turn=(90, 0, 0))
+        m.lathe(GOLD, (0, face * 0.045, 1.706), rim, sides=n, turn=(90, 0, 0))
         m.box(NUT, (0.505, face * 0.044, 1.122), (0.102, 0.013, 0.362), 0.005)
         m.box(HONEY, (0.505, face * 0.052, 1.122), (0.077, 0.008, 0.339))
         if m.fine:

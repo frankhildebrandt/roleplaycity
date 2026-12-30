@@ -3,6 +3,7 @@ local finishes = require("games.linden.klint.airport.terminal.finishes")
 local concrete,iron = M.exterior(M.concrete)+0xa29d90, M.iron+0x3e4544
 local buff,slate = M.concrete+0xb7b29f, M.concrete+0x53595a
 local ochre,navy = 0xc98b38, 0x182b35
+local jamb,recess = finishes.jamb,finishes.recess
 
 local function wall(k,w,h,d,c)
     k:box(0,h/2,0,w,h,d,c)
@@ -10,29 +11,36 @@ local function wall(k,w,h,d,c)
     finishes.dado(k,w,d)
 end
 
-local function lintel(k,w,h,c)
-    k:box(0,(6.4+h)/2,0,w,6.4-h,0.28,c)
-    k:box(0,h+0.07,0,w+0.23,0.14,0.39,iron)
-    for s = -1,1,2 do k:box(s*(w/2+0.045),h/2,0,0.09,h,0.36,iron) end
+local function lintel(k,w,h,c,checkpoint)
+    local base = h+0.14
+    k:box(0,(6.4+base)/2,0,w+2*recess,6.4-base,0.28,c)
+    if checkpoint and k.detail<=1 then return end
+    k:box(0,h+0.07,0,w+2*jamb+0.05,0.14,0.42,iron)
+    for s = -1,1,2 do k:box(s*(w+jamb)/2,h/2,0,jamb,h,0.4,iron) end
 end
 
-local function masonry(site,x,z,w,vertical,c)
-    site.part(wall,x,z,vertical and 90 or 0,w,6.4,0.28,c)
+-- The collider includes the jamb. End the masonry inside it, clear of the exposed reveal.
+local function masonry(site,x,z,w,vertical,c,lo,hi)
     site.solid(x,z,vertical and 0.28 or w,vertical and w or 0.28,6.4)
+    lo,hi = lo or 0,hi or 0
+    local offset = (lo-hi)/2
+    if vertical then z=z+offset else x=x+offset end
+    site.part(wall,x,z,vertical and 90 or 0,w-lo-hi,6.4,0.28,c)
 end
 
 -- Side rooms open into the same arrivals hall. Their partitions end at the security wall.
 local function rooms(site,x,openings,dir,prev,finish)
+    local inset=0
     for _, o in ipairs(openings) do
         local n,z,w,style = unpack(o)
         local a = z-w/2
-        masonry(site,x,(prev+a)/2,a-prev,true,buff)
+        masonry(site,x,(prev+a)/2,a-prev,true,buff,inset,recess)
         local door = site.door(n,x,z,90,w,style,dir)
         door.custody = style=="steel"
         site.part(lintel,x,z,90,w,door.y+door.h,buff)
-        prev = z+w/2
+        prev,inset = z+w/2,recess
     end
-    masonry(site,x,(prev+finish)/2,finish-prev,true,buff)
+    masonry(site,x,(prev+finish)/2,finish-prev,true,buff,inset)
 end
 
 local function face(k,w,clear,z)
@@ -62,15 +70,15 @@ end
 
 -- Cut real openings along the same wall that blocks movement between the halls.
 local function section(site,z,openings)
-    local left=48
-    local function span(right)
+    local left,inset=48,0
+    local function span(right,ending)
         local x,w=(left+right)/2,right-left
         site.solid(x,z,w,0.38,6.4)
-        site.part(face,x,z,0,w,z==0 and x<112.8,z)
+        site.part(face,x+(inset-ending)/2,z,0,w-inset-ending,z==0 and x<112.8,z)
     end
     for _,slot in ipairs(openings) do
         local number,x,width,access=unpack(slot)
-        span(x-width/2)
+        span(x-width/2,recess)
         local door=site.door(number,x,z,0,width,z==17 and "steel" or "blue",0)
         door.automatic,door.teamOnly,door.access=true,false,access
         door.checkpoint=access=="security"
@@ -81,14 +89,14 @@ local function section(site,z,openings)
         if access=="escort" then
             door.automatic,door.teamOnly,door.custody,door.access=false,true,true,nil
         end
-        site.part(lintel,x,z,0,width,door.y+door.h,buff)
-        left=x+width/2
+        site.part(lintel,x,z,0,width,door.y+door.h,buff,door.checkpoint)
+        left,inset=x+width/2,recess
     end
     if z==0 then
-        span(112.8)
-        left=112.8
+        span(112.8,0)
+        left,inset=112.8,0
     end
-    span(120)
+    span(120,0)
 end
 
 local function canopy(k)
@@ -102,7 +110,7 @@ local function canopy(k)
 end
 
 local function roof(k,w,d)
-    k:box(0,6.65,0,w,0.6,d,M.roof+0x505555)
+    k:box(0,6.66,0,w,0.58,d,M.roof+0x505555)
     k:box(0,6.31,0,w,0.12,d,buff)
     k:box(0,-0.064,0,w,0.18,d,M.concrete+0x807e71)
     if k.detail > 1 then return end
@@ -135,9 +143,9 @@ return function(site)
     rooms(site,57,{{4,site.interview1,1.41,"oak"},{5,30.5,1.41,"oak"}},-1,17,35)
     rooms(site,100,{{7,22,1.64,"steel"}},1,17,48)
     masonry(site,52.5,26,9,false,buff)
-    masonry(site,53.9,35,11.8,false,buff)
-    masonry(site,65.8,35,7.2,false,buff)
-    masonry(site,71.6,35,0.8,false,buff)
+    masonry(site,53.9,35,11.8,false,buff,0,recess)
+    masonry(site,65.8,35,7.2,false,buff,recess,recess)
+    masonry(site,71.6,35,0.8,false,buff,recess)
     masonry(site,67.7,41.5,13,true,buff)
     local wash = site.washroomDoor(17,70.3,35,0,1.8)
     site.part(lintel,70.3,35,0,wash.w,wash.y+wash.h,buff)

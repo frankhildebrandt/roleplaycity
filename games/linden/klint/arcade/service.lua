@@ -38,15 +38,15 @@ local function conduits(k,w,z)
 end
 
 return function(k,b)
-    local w,h,z = b.w,b.h,b.d/2
+    local w,h,z = b.w,b.h,b.d/2-0.2
     local bays = w>9 and 2 or 1
-    k:box(0,h/2,0,w-0.04,h,b.d,bays == 2 and masonry or cement)
-    k:box(0,h-0.14,0,w,0.28,b.d+0.24,iron)
+    k:box(0,(h-0.28)/2,0,w-0.04,h-0.28,2*z,bays == 2 and masonry or cement)
+    k:box(0,h-0.14,0,w,0.28,b.d+0.08,iron)
     for i = 1,bays do
         shutter(k:at((i-(bays+1)/2)*w/bays,0,0),w/bays-0.97,z)
     end
     if k.detail > 1 then return end
-    conduits(k,w,-z-0.09)
+    conduits(k,w,-z-0.05)
     k:box(0,0.21,-z-0.07,w-0.05,0.41,0.16,iron)
     if k.detail > 0 then return end
     local back = k:at(0,0,-z-0.016,180)
@@ -58,8 +58,10 @@ return function(k,b)
         local x = (i-3.5)*w/7
         local side = i%2 == 0 and -1 or 1
         local y = 0.051+i*0.001
-        Paint.spot(k,x,y,side*2.85,0.57,0.42,M.asphalt+0x242526,{0.94,1.3,0.76,1,1.46,0.89,0.52})
-        litter[(seed+i)%#litter+1](k:at(x,y,side*2.79,seed+i*47))
+        Paint.spot(k,x,y,side*(z+0.54),0.57,0.42,M.asphalt+0x242526,{0.94,1.3,0.76,1,1.46,0.89,0.52})
     end
-    Spills.oelhaut(k:at(0,0.052,3.28,seed%31))
+    for s=-1,1,2 do
+        litter[(seed+s)%#litter+1](k:at(b.outer*(w/2+0.43),0.041,s*0.78,seed+s*47))
+    end
+    Spills.oelhaut(k:at(0,0.052,z+0.98,seed%31))
 end

@@ -29,9 +29,9 @@ def leaves():
     return tile
 
 
-def crown(m, center, radii, twist, repeat=1):
-    shape = gw.ellipsoid(*radii, at=center, turn=(0, 0, twist),
-                         rings=(5, 4, 3)[m.lod], segments=(9, 6, 5)[m.lod])
+def crown(m, center, radii, twist, repeat=1, dense=False):
+    rings, segments = (8, 15) if dense and m.fine else ((5, 4, 3)[m.lod], (9, 6, 5)[m.lod])
+    shape = gw.ellipsoid(*radii, at=center, turn=(0, 0, twist), rings=rings, segments=segments)
     part = m.put(leaves, shape)
     part.uv0 *= (repeat*2, repeat)
 
@@ -57,7 +57,7 @@ def hedge(m, rose):
     clusters = [(-.712, .497, .978), (.015, .538, .911), (.694, .47, 1.069)]
     for i, (x, r, high) in enumerate(clusters):
         z, height = .47*h*high, .517*h*high
-        crown(m, (x, 0, z), (.574, r, height), i*6-7)
+        crown(m, (x, 0, z), (.574, r, height), i*6-7, dense=not rose)
         if not m.near:
             continue
         crown(m, (x+.148, -.148, z*.56), (.359, .35, .301), -24)

@@ -33,6 +33,7 @@ end
 require("games.linden.klint.expressway.links").colliders(box)
 require("games.linden.klint.expressway.clover").colliders(box)
 require("games.linden.klint.expressway.feeds").colliders(box)
+require("games.linden.klint.expressway.guide").colliders(box)
 
 return function(cell)
     local list = bins:at(cell.x,cell.z)

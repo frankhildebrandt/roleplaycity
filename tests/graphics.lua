@@ -1,3 +1,4 @@
+if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "driver" then
@@ -108,6 +109,7 @@ if arg[2] == "labor" then return require("tests.labor_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end
+if arg[2] == "kcpd_duty" then return require("tests.kcpd_duty_graphics") end
 if arg[2] == "duty" then return require("tests.duty_graphics") end
 if arg[2] == "lockers" then return require("tests.duty_room_graphics") end
 if arg[2] == "tattoo_studios" then return require("tests.tattoo_studio_graphics") end

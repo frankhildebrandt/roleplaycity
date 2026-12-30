@@ -40,6 +40,40 @@ end
 
 local Accessories = require("games.linden.character.accessories")
 local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+
+-- Check the saved shop presets across the old 32- and 64-choice boundaries.
+local function presets(body)
+    local first = {headwear = 50, eyewear = 52, armwear = 41, belt = 33}
+    local look = Look.neutral()
+    look.body = body
+    local initial = Ownership.initial(Look.encode(look))
+    local items = require("games.linden.editor.klint.extras")
+    assert(#items == 96)
+    local seen = {}
+    for _, item in ipairs(items) do
+        local draft = Look.neutral()
+        draft.body = body
+        for key, value in pairs(item[3]) do draft[key] = value end
+        local copy = Look.decode(Look.encode(draft))
+        for key, value in pairs(item[3]) do assert(copy[key] == value, item[1]) end
+        assert(not Ownership.accept(initial, look, copy, false, false))
+        local owned = Ownership.add(initial, copy)
+        assert(Ownership.valid(owned) and Ownership.accept(owned, look, copy, false, false))
+        for key, start in pairs(first) do
+            for cut = 2, start + 23 do
+                assert(Ownership.has(owned, key, cut) == (copy[key] == cut), item[1])
+            end
+            if item[3][key] then seen[key .. copy[key]] = true end
+        end
+    end
+    for key, start in pairs(first) do
+        for cut = start, start + 23 do assert(seen[key .. cut], key .. cut) end
+    end
+end
+
+for body = 1, 2 do presets(body) end
+
 local slots = {neck = "spine_03", hat = "head", mask = "head", earL = "head", earR = "head",
                wristL = "lowerarm_l", wristR = "lowerarm_r"}
 for _, side in ipairs({"L", "R"}) do
@@ -272,5 +306,5 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS accessories | both bodies, all slots, joint sides, mesh reuse and distance")
+print("PASS accessories | both bodies, 96 Klint presets, isolated ownership, joint sides, mesh reuse and distance")
 Geometry = previous

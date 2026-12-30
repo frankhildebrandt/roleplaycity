@@ -3,21 +3,25 @@
 
 def haengelampe(m):
     """Origin at the ceiling rose. Lowest point 0.884 m below the beam."""
-    m.disk("iron", (0, -.224, 0), .018, .448, 7)
-    m.turn(["gold", "teal", "teal", "brass"], (0, 0, 0),
-           [(-.713, .345), (-.67, .348), (-.536, .186), (-.505, .091), (-.422, .071)])
-    m.turn(["light", "milk"], (0, 0, 0), [(-.848, .089), (-.787, .151), (-.708, .151)])
+    neck = -.024 if m.near else 0
+    m.turn("iron", (0, 0, 0), [(-.448, .018), (neck, .018)], m.detail(12, 7, 5))
+    shade = [(-.713, .345), (-.67, .348), (-.536, .186), (-.505, .091), (-.422, .071)]
+    finishes = ["gold", "teal", "teal", "brass"]
+    if m.close:
+        shade.insert(1, (-.686, .352))
+        finishes.insert(1, "honey")
+    m.turn(finishes, (0, 0, 0), shade, m.detail(36, 12, 6))
+    m.turn(["light", "milk"], (0, 0, 0), [(-.848, .089), (-.787, .151), (-.708, .151)], m.detail(28, 10, 6))
     if m.near:
         m.disk("gold", (0, -.022, 0), .106, .044)
         m.disk("honey", (0, -.387, 0), .039, .089, 9)
-        m.disk("ivory", (0, -.718, 0), .31, .016)
+        m.disk("ivory", (0, -.718, 0), .31, .016, m.detail(40, 12, 6))
         m.disk("brass", (0, -.858, 0), .096, .051, 12)
         if m.close:
             for i in range(6):
                 with m.at((0, 0, 0), yaw=i * 60):
                     m.rod("gold", (0, -.853, .086), (0, -.778, .166), .009, n=6)
                     m.rod("gold", (0, -.778, .166), (0, -.711, .166), .009, n=6)
-            m.turn("honey", (0, 0, 0), [(-.686, .352), (-.672, .352)], 24, caps=False)
             m.disk("night", (0, -.502, 0), .117, .041, 16)
 
 
@@ -42,12 +46,15 @@ def wandlaterne(m):
 
 def windlicht(m):
     m.disk("copper", (0, .021, 0), .082, .042)
-    m.turn("light", (0, 0, 0), [(.04, .057), (.107, .074), (.173, .06)])
-    m.disk("brass", (0, .179, 0), .071, .021)
+    glass = [(.04, .057), (.107, .069), (.173, .06)]
+    if m.close:
+        glass = [(.04, .057), (.066, .066), (.107, .069), (.148, .066), (.173, .06)]
+    m.turn("light", (0, 0, 0), glass)
+    m.disk("brass", (0, .179, 0), .077, .021)
     if m.near:
         m.disk("gold", (0, .043, 0), .079, .012)
         for i in range(m.detail(8, 4, 0)):
             with m.at((0, 0, 0), yaw=360 * i / m.detail(8, 4, 1)):
-                m.rod("brass", (0, .039, .069), (0, .172, .07), .004, n=5)
+                m.rod("brass", (0, .039, .073), (0, .172, .073), .004, n=5)
         if m.close:
             m.turn("ivory", (0, 0, 0), [(.183, .041), (.213, .011), (.241, .004)], 9)

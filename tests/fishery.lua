@@ -78,11 +78,13 @@ local function grounds(target)
     world.grid:visit(site.x-48, site.z-48, site.x+48, site.z+48, function(cell)
         tiles[#tiles+1] = {cell = cell}
     end)
-    Scenery.lights({light = function(_, x, y, z)
+    local renderer = {light = function(_, x, y, z)
         for _, lamp in ipairs(lamps) do
             if lamp.x == x and lamp.y == y and lamp.z == z then lamp.count = lamp.count+1 end
         end
-    end}, tiles, {lamps = 0})
+    end}
+    Scenery.lights(renderer, tiles, {lamps = 0})
+    Scenery.beacon(renderer, site, {lamps = 0, seconds = 0})
     for _, lamp in ipairs(lamps) do assert(lamp.count == 1, target.name .. " lamp missing or drawn twice") end
 end
 

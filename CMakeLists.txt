@@ -132,7 +132,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea gardens alleys influence summer
-              neighbours collection footwear
+              neighbours collection footwear klint_fashion klint_outer
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving
               mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
@@ -163,7 +163,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
-set_tests_properties(coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
+set_tests_properties(klint doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
 set_tests_properties(footwear PROPERTIES TIMEOUT 240)
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
