@@ -21,7 +21,9 @@ local function tile(cell, detail)
     assert(not g.root, "Plant anchor leaked into the next object")
     for _, root in ipairs(g.roots) do
         assert(math.abs(root.x) <= 24 and math.abs(root.z) <= 24)
-        assert(root.y == cell.nature.terrain.height(cell.x + root.x, cell.z + root.z))
+        -- Only the stems of young trees reach below the ground.
+        local below = cell.nature.terrain.height(cell.x + root.x, cell.z + root.z) - root.y
+        assert(below == 0 or root.h < 3.5 and below > 0 and below < 0.4 * root.h)
     end
     return g
 end

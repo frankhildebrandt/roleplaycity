@@ -80,6 +80,7 @@ if arg[2] == "swell" then return require("tests.swell_graphics") end
 if arg[2] == "portraits" then return require("tests.portraits") end
 if arg[2] == "crowns" then return require("tests.crowns") end
 if arg[2] == "sunrays" then return require("tests.sunrays") end
+if arg[2] == "undergrowth" then return require("tests.undergrowth") end
 if arg[2] == "grass" then return require("tests.grass") end
 if arg[2] == "trodden" then return require("tests.trodden") end
 if arg[2] == "ripples" then return require("tests.ripples") end

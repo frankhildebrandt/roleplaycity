@@ -11,6 +11,7 @@ uniform sampler2D coverMap; // what lies on top, seen from above
 #include "stamp_map.glsl"
 #include "trodden.glsl"
 uniform vec4 block;         // corner of that map
+#include "blossom.glsl"
 uniform vec4 tiles[9];      // middle of the tile in each part of the map, one when it is filled
 out vec3 offset;
 out vec3 normal;
@@ -101,6 +102,8 @@ void main() {
 
     float along = gl_VertexID == 4 ? 1.0 : 0.5 * float(gl_VertexID / 2);
     float side = gl_VertexID == 4 ? 0.0 : float(gl_VertexID % 2) - 0.5;
+    bool blooming = blooms(root, look, dot(share, vec3(a.w, b.w, c.w)));
+    if (blooming) { along = 1.0; side = 0.0; }
     float angle = 6.2831853 * look.x, tall = dot(share, vec3(a.w, b.w, c.w)) * (0.55 + 0.75 * look.y) * grown;
     tall *= 1.0 - 0.75 * snow;
     vec2 facing = vec2(cos(angle), sin(angle));
@@ -128,6 +131,14 @@ void main() {
     uv = vec2(along * (1.0 - tread.w), grown);
     secondary = vec2(0.0);
     lodStep = 0.0;
+    if (blooming) {
+        uv = headCorner(gl_VertexID);
+        vec3 petal = blossom(uv, eye - origin - offset, away, look.y) * grown;
+        offset += petal;
+        former += petal;
+        tint.rgb = petals(root, look);
+        secondary.y = 1.0;
+    }
     gl_Position = viewProjection * vec4(offset, 1.0);
     gl_ClipDistance[0] = 1.0;
 }

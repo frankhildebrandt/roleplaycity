@@ -561,6 +561,8 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Sie werden zum Rand hin kürzer und seltener, dahinter bleibt der gemalte Boden. Licht, Farbe und Körnung übernimmt jeder Halm vom Boden unter sich, deshalb wechselt die Wiese am Rand nicht die Helligkeit. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
 
+In Flecken, an Wegrändern und an Gartenzäunen steht das Gras höher, dazwischen blühen Blumen. Gepflegter Rasen bleibt kurz. Eine [Blüte](../shaders/blossom.glsl) ist ein Halm, dessen fünf Eckpunkte an seiner Spitze einen Blütenkopf bilden, sie kostet also kein zusätzliches Dreieck. Welche Farbe wo wächst, hängt nur vom Ort ab.
+
 [lawn.lua](../games/linden/scenery/nature/lawn.lua) beschreibt je Kachel Höhe, Bewuchs, Farbe und Halmlänge an jedem Punkt des Geländes. Eine neue Art Wiese braucht dort nur eine Zeile. [lawns.lua](../engine/client/lawns.lua) schickt pro Bild höchstens vier Reihen davon an den Renderer. [grass.vs](../shaders/grass.vs) setzt die Halme auf der Grafikkarte, ganz ohne Meshes. Ihr Platz hängt nur vom Ort ab.
 
 Ob ein Platz frei ist, entscheidet das Höhenbild von oben, aus dem auch das Himmelslicht entsteht. Unter Dächern, auf Wegen, Straßen und Terrassen wächst deshalb nichts, auch nicht unter Gebautem, von dem die Beschreibung nichts weiß. Nur unter Baumkronen sieht man von oben nichts, dort gilt der Plan aus Lua. Im Spiegelbild und in der OpenGL-Referenz fehlen die Halme.
@@ -574,6 +576,16 @@ renderer:tread({ax, az, bx, bz, radius, strength, life}) -- sieben Zahlen je Dru
 `strength` 1 legt Halme flach, weniger schiebt sie nur zur Seite. Ohne `life` gilt die Stelle für ein Bild. Der Renderer merkt sich die letzten 8.192 und malt sie in jedem Bild neu in eine Karte von 64 m Seitenlänge ([stamp_maps.cpp](../native/gpu/stamp_maps.cpp), [trodden.fs](../shaders/trodden.fs)). Zum Rand der Karte läuft die Wirkung aus. Solange eine Kachel ihre Detailstufe wechselt, zeigt ihr Boden keine Spur und ihr Wasser keine Ringe, dort liest [transition.fs](../shaders/transition.fs) die Baumbilder. Gras und Büsche lesen auch die Karte des vorigen Bildes, damit TAA ihre Bewegung kennt.
 
 Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Das Ausweichen maß ein Vergleich mit 128 gehenden Figuren auf einer Wiese, abwechselnd mit und ohne: 247,8 zu 248,9 ms und in einem zweiten Lauf 380,1 zu 386,0 ms. Die GPU war dabei durch andere Programme völlig ausgelastet, die absoluten Zeiten sagen also nichts. Ein Unterschied war nicht zu erkennen. Lua brauchte für alle 128 Figuren 0,6 bis 0,7 ms je Bild. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
+
+### Waldboden
+
+Unter Nadelbäumen liegen braune Nadeln mit Moospolstern, unter Laubbäumen altes Laub, und es wächst weniger Gras. [floor.lua](../games/linden/scenery/nature/floor.lua) rechnet für jeden Punkt des Geländes aus, unter welcher Krone er liegt, auch über Kachelgrenzen hinweg. [ground.lua](../games/linden/scenery/ground.lua) färbt danach den Boden, [forest_floor.glsl](../shaders/forest_floor.glsl) erkennt die Farbe und zeichnet Nadeln, Moos oder Blätter. Für eine Kachel braucht das einmalig etwa 0,7 ms, danach liegt sie im Speicher.
+
+Farn, Heidelbeeren, junge Bäume und Äste stehen in [Gruppen](../games/linden/scenery/nature/thicket.lua): Heidelbeeren unter Nadelbäumen, Farn im Schatten der Laubbäume, Jungwuchs in den Lücken. Sie ersetzen den früheren gleichmäßigen Bewuchs. Einzelne [Stämme](../games/linden/scenery/nature/fallen.lua) liegen quer im Wald und sind fest. Wege, Straßen und Bauflächen bleiben frei. Alles entsteht aus dem Ort der Kachel, deshalb sehen alle dasselbe, ohne dass der Server etwas überträgt.
+
+Bodenfarbe, Gruppen und Stämme gibt es auf jeder Grafikstufe, denn an den Stämmen stößt man sich überall. Halme und Blüten hängen an **Dichtes Gras**.
+
+ZEITEN101
 
 ### Stoff im Wind
 
@@ -685,6 +697,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
+- `undergrowth` prüft Nadeln, Moos und Laub auf dem Boden und dass Blumen nur in hohem Gras blühen und stillstehen. `test forest_floor` prüft auf der echten Insel, dass der Boden den Kronen folgt, für alle gleich ist und liegende Stämme fest sind.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
 - `ripples` prüft, dass ein Ring mit der Zeit wächst und vergeht, der Sturm ihn verschluckt, Schaum nur auf dem Wasser liegt, Tropfen einmal fliegen und mit TAA nichts zurückbleibt.
 - `trodden` prüft, dass kein Halm einen Schuh verdeckt, dass sich das Gras in seiner Zeit aufrichtet, ein Busch ausweicht und ein Baum nicht, dass am Rand der Karte nichts springt, der Schalter alles entfernt und mit TAA nichts zurückbleibt. `test trample` prüft Füße, Reifen, Straßen und wer keine Pflanzen berührt.

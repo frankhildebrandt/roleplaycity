@@ -34,12 +34,16 @@ int groundLayer(vec3 color, float steep, float uneven) {
     return warm < 0.32 ? SAND : SOIL;
 }
 
+#include "forest_floor.glsl"
+#include "blossom.glsl"
+
 // Meadows mix fresh and dry tufts, fields keep the rows of the plough. Blades of grass hide every damp gloss.
 void openGround(float dist, inout vec3 color, inout Finish finish) {
     vec4 broad = noiseOn(level, 0.0067), patches = noiseOn(level, 0.041);
     float green = smoothstep(0.01, 0.09, color.g - max(color.r, color.b));
     float steep = 1.0 - smoothstep(0.66, 0.86, finish.normal.y);
     int layer = groundLayer(color, steep, patches.a - 0.5);
+    float litter = litterOn(color, patches.a - 0.5);
     float dry = smoothstep(0.42, 0.66, 0.55 * broad.r + 0.45 * patches.r);
     if (color.r > color.g && color.b < 0.45) {
         const vec2 plough = vec2(3.43, -0.65);
@@ -50,13 +54,18 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
     }
     color *= mix(vec3(1.0), mix(vec3(0.93, 0.93, 0.90), vec3(1.10, 1.02, 0.86), dry), green);
     color *= 1.0 + 0.26 * (broad.a - 0.5) + 0.20 * (patches.a - 0.5);
+    if (litter > 0.0) forestFloor(litter, patches, layer, color);
     apply(material(layer, level, vec2(0.0)), level, color, finish);
-    finish.gloss *= 1.0 - green;
+    finish.gloss *= 1.0 - max(green, litter);
 }
 
 // A blade has the colour of the ground it stands on, darker between the stems and lighter at its tip. Where the grass
-// ends it looks just like the ground.
+// ends it looks just like the ground. Blossoms keep their own colour.
 void blade(float dist, inout vec3 color, inout Finish finish) {
+    if (secondary.y > 0.5) {
+        color = petalShade(color, uv);
+        return;
+    }
     vec3 up = finish.normal;
     openGround(dist, color, finish);
     color *= mix(1.0, mix(0.74, 1.20, uv.x), uv.y);
