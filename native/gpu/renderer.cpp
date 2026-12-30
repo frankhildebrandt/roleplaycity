@@ -408,9 +408,9 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 detail, bool translucent) {
+              Vector4 detail, bool translucent, Vector3 fabricMotion = {}) {
         scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
-                              detail, translucent, texture.patternMap());
+                              detail, translucent, texture.patternMap(), fabricMotion);
     }
 
     bool visible(double x, double y, double z, float radius) const {

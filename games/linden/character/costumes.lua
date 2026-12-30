@@ -22,6 +22,8 @@ Costumes.names = {
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
 Costumes.headColors = {"Automatisch", unpack(Fabrics.colors)}
 Costumes.suits = {[3] = 17, [4] = 18, [5] = 19}
+-- The open tails in costumes/tails.py span both fabric colours and share the same heel clearance.
+Costumes.tails = {[7] = true, [8] = true, [9] = true, [11] = true, [12] = true, [13] = true, [14] = true, [16] = true}
 local natural = {[17] = 6, [18] = 7, [19] = 2}
 
 -- Each cut has a preferred lining and an alternative for similar dyes.
@@ -153,6 +155,7 @@ function Costumes.fit(look, add, parts, targets, animated, lowerSkin)
     local pattern = Fabrics.prints[look.costumePrint] and look.costumePrint or 1
     local prefix = cut == 12 and Costumes.head(look) and "costumeBody" or "costume"
     add(prefix .. cut, Fabrics.texture, 15, dye, shape, rig).variant = pattern
+    if Costumes.tails[cut] then parts.skirt, parts.border = #parts, #parts + 1 end
     add(prefix .. "Accent" .. cut, Fabrics.texture, 15, lining(cut, dye), shape, rig).variant = 1
 
     local texture = lowerSkin()

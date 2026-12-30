@@ -18,6 +18,7 @@ return function(renderer, dressed)
             editor:select(5, page)
             editor:browse(1)
             local picker = editor.picker
+            picker:arrange("brands")
             for i, group in ipairs(picker.groups) do
                 if group.name == "Rollenmode" then picker:filter(i) end
             end

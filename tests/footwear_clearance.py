@@ -22,7 +22,7 @@ def covered(outer, inner, heights, case):
 
 def clearance(lib, body, pairs):
     """Test the thick sock cuff inside boots and tall trim inside fitted leggings."""
-    shoes = {i: pair for i, pair in pairs.items() if 39 <= i <= 46 or 149 <= i <= 256}
+    shoes = {i: pair for i, pair in pairs.items() if 39 <= i <= 46 or 149 <= i <= 257}
     if not shoes:
         return
     origin = -lib.bind[lib.joints.index("foot_r"), 12:15].copy()

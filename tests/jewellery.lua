@@ -57,11 +57,12 @@ local function trial(key, cut)
     assert(Characters.equip(player, code))
     local bought = player.wardrobe
     assert(Ownership.valid(bought) and player.economy.cash == 46 and player.economy.bank == 130)
+    if key == "eyewear" then picker:arrange("cuts") end
     local group = picker.groups[picker.group]
     if key == "eyewear" then
         local clear = cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
             or cut >= 46 and cut <= 48
-        assert(group.name == (clear and "Klarglas" or "Sonnenbrillen"))
+        assert(group.name:find(clear and "^Klar·" or "^Sonne·"))
     else
         if cut <= 8 then
             assert(#bought == #inventory and group.brand == "Molenbruch")
@@ -70,8 +71,10 @@ local function trial(key, cut)
             assert(#group.ids == 4)
             if cut <= 12 then
                 assert(group.name == "Revierwechsel" and group.brand == "Lotfaden")
-            else
+            elseif cut <= 16 then
                 assert(group.name == "Herren" and group.brand == "Salzgold")
+            else
+                assert(key == "neck" and group.name == "Streetwear")
             end
         end
         for i, other in ipairs(slots) do
@@ -90,8 +93,8 @@ local function trial(key, cut)
 end
 
 for _, key in ipairs(slots) do
-    assert(Look.limits[key] == 16, key)
-    for cut = 5, 16 do trial(key, cut) end
+    assert(Look.limits[key] == (key == "neck" and 20 or 16), key)
+    for cut = 5, Look.limits[key] do trial(key, cut) end
 end
 for cut = 34, 51 do trial("eyewear", cut) end
-print("PASS jewellery | legacy codes and inventory, 49152 round trips, 174 separate shop trials and grants")
+print("PASS jewellery | legacy codes and inventory, 49152 round trips, 178 separate shop trials and grants")

@@ -26,9 +26,11 @@ def undershorts(model):
     return piece
 
 
-def hemline(shell, hem):
-    """Turn only the last few millimetres. Nothing joins the skirt opening to the legs."""
+def hemline(shell, hem, *, support_lap=False):
+    """Turn the last few millimetres and optionally mark a free edge ending above both knees."""
     edge = np.vstack(shell.rows)[hem]
+    if support_lap:
+        shell.lap_hem = edge[:, 1].mean()
     turn = edge.copy()
     turn[:, 0] *= 0.989
     turn[:, 2] -= 0.015 * (turn[:, 2] + 0.016)

@@ -7,7 +7,7 @@ unter **I** kannst du deine erworbenen Teile neu kombinieren.
 
 | Einstellung | Auswahl |
 | --- | --- |
-| Länge | 20 klassische Höhen, zwei Strumpfhosen, drei blickdichte Schäfte der [Rollenmode 01](rollenmode-waesche.md) und „Keine Strümpfe“ |
+| Länge | 20 klassische Höhen, zwei Strumpfhosen, 14 besondere Schnitte und „Keine Strümpfe“ |
 | Abschluss | 16 verschiedene Ränder, Bänder und Halter |
 | Stofffarbe | 128 [Farben](stoffe.md) |
 | Muster | 128 [Stoffe](stoffe.md) |
@@ -22,13 +22,22 @@ Die Socken liegen außen auf dem Strumpf. Unter einer langen Hose oder einem
 
 ![Zwanzig Schafthöhen mit demselben Sportbund, aufsteigend von links nach rechts](strumpflaengen.png)
 
-Jede der 23 Schafthöhen lässt sich mit jedem Abschluss tragen. Beim Wechsel der Länge bleibt der
+Jede der 34 Schafthöhen lässt sich mit jedem Abschluss tragen. Beim Wechsel der Länge bleibt der
 Abschluss erhalten und umgekehrt. Bei kurzen Strümpfen wird ein breites Bündchen
 schmaler, damit sein Muster auf den Schaft passt. Halter enden bei niedrigen
 Schnitten an einem zweiten Band am Bein. Ab dem kurzen Overknee reichen sie
 bis unter die Shorts. Die Bänder und Schnallen liegen flach auf dem Bein.
 
 ![Sechzehn Abschlüsse in derselben Höhe an einem schwarzen Feinstrumpf](strumpfbuende.png)
+
+## Overknees mit Motiv
+
+Bei den **Katzen-Overknees** (36) ragen zwei spitze Öhrchen aus dem Bund.
+Vorne sitzen Augen, Nase, Mund und Schnurrhaare, über dem Knöchel zwei helle
+Streifen. Die **Kreuz-Overknees** (37) haben über jedem Knie ein umgekehrtes
+silbernes Kreuz. Gekreuzte Bänder lassen außen am Bein Haut durchscheinen.
+Beide Schnitte passen auch zu anderen kurzen Kleidern und Röcken. Mit Schwarz
+(3), Uni und feinem Saum kommen die Motive gut zur Geltung.
 
 ## Strumpfhosen
 
@@ -49,13 +58,15 @@ an den Beinen.
 Hautflächen von Bein und Fuß. Textur, Tattoos, Hautfarbe, Gelenkgewichte und
 Körperform bleiben erhalten. Auf den sichtbaren Teilen setzt die Funktion
 `kind = 16`, die Stofffarbe in `accent` und einen gemeinsamen Wert in `variant`.
-Damit brauchen die 368 Paare aus Länge und Abschluss weder eigene 3D-Modelle
-noch weitere Zeichenaufrufe.
+Die 544 Kombinationen aus Höhe und Abschluss teilen sich diese Darstellung.
+Nur die aufgesetzten Besätze der [Backbord-Modelle](herrenbackbord.md)
+benötigen bei ausreichendem Platz ein zusätzliches Modell.
 
 Im [Shader](../shaders/stockings.glsl) enthält `detail.w` den Wert `-64 * fields`.
 In `fields` belegen Länge, Muster, Körperform, Gewebe und Abschluss ab dem
 niedrigsten Bit 5, 4, 1, 3 und 4 Bits. Drei weitere Bits ab Position 17
-enthalten die oberen Bits der Musternummer ab null. Die sechs unteren Bits des Betrags von
+enthalten die oberen Bits der Musternummer ab null. Bit 20 ergänzt die
+Schnittnummer für Modelle ab 33. Die sechs unteren Bits des Betrags von
 `detail.w` bleiben für Gesichtsdetails frei. Der [Bund](../shaders/stocking_cuffs.glsl)
 verwendet Höhe und Umfang in der verformten Ruhepose. So bewegen sich Muster
 und Ränder beim Abrollen mit dem Bein.

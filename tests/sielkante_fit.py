@@ -10,7 +10,7 @@ from bottoms_night_fit import coverage
 from costumes_fit import layouts, poses
 from separates_fit import BOTTOM, TOP, combine
 from sielkante_legs import ankles, jersey, profile, released
-from swimwear_fit import panels
+from swimwear_fit import panels, swim_border
 from tattoo_layers import Part, joined
 from underwear_assets import SHAPES, border, shapes
 from wardrobe_assets import ASSETS, Library
@@ -44,23 +44,20 @@ def land(body, base, lib, feet):
         coverage(lib, name, hip, trim)
         assert {"backEase", "underShirt"} <= lib.garment(name)[2].keys()
         if i in TROUSERS:
-            assert not border(cloth, fitted=True)
+            lining(lib, name, cloth)
             attrs = lib.meshes[name]["primitives"][0]["attributes"]
             normals = lib.read(attrs["NORMAL"]).reshape(-1, 3)
             calf = (cloth.points[:, 1] > 0.22) & (cloth.points[:, 1] < 0.41)
             assert np.mean(abs(normals[calf, 1]) < 0.9) > 0.75, (body, name, "shin shading")
             profiles[i] = profile(cloth, hip[1], scale)
             continue
-        lining(lib, name, cloth)
         name = f"overShortsLegs{i}"
         legs = Part(lib, name)
         material(lib, name, legs, body)
         legs.check_shapes()
         assert not {"underShirt", "backEase", "underPoint"} & lib.garment(name)[2].keys()
-        legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
-        assert len(border(cloth, legs, fitted=True)) == 40
         assert all(joined(legs, foot) == 42 for foot in feet)
-        hems[i] = hip[1] - legs.points[:, 1].max()
+        hems[i] = hip[1] - lining(lib, f"overShorts{i}", cloth, legs)
     distinct(profiles, 0.008)
     released(body, hip[1], scale, profiles)
     distinct(hems, 0.012)
@@ -78,7 +75,7 @@ def water(body, lib, feet):
     assert set(lib.meshes) == {prefix + str(i + 6) for i in SWIM for prefix in BOTTOM}
     previous = Library("separates-" + body)
     upper = [Part(previous, key + "15") for key in TOP]
-    released = border(*(Part(previous, key + "15") for key in BOTTOM))
+    released = border(*(Part(previous, key + "12") for key in BOTTOM))
     shoulder, hip = [-lib.bind[lib.joints.index(name), 13] for name in ("upperarm_r", "pelvis")]
     hems = {}
     for i in SWIM:
@@ -94,7 +91,7 @@ def water(body, lib, feet):
             roles, across = lib.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
             assert not across.any() and not np.ptp(roles[part.faces], axis=1).any()
             if prefix == "swimBottom":
-                assert {0, 1, 2} <= set(roles) <= {0, 1, 2, 4}
+                assert {0, 1, 2} <= set(roles) <= ({0, 1, 2, 4, 6} if i >= 20 else {0, 1, 2, 4})
             else:
                 assert not roles.any()
             if "Trim" in name or "Legs" in name:
@@ -104,7 +101,8 @@ def water(body, lib, feet):
                 assert part.texture == "fabrics.png"
             parts.append(part)
         assert all(joined(parts[-1], foot) == 42 for foot in feet)
-        assert border(*parts) == released and len(border(*parts, fitted=True)) == 98
+        assert swim_border(lib, "swimBottom", i + 6, parts) == released
+        assert len(border(*parts, fitted=True)) == len(border(*parts))
         panels(combine(upper[:2]), combine(parts[:2]), shoulder, hip)
         mixed = combine(upper + parts)
         poses(lib, mixed.keys.astype(float), mixed.faces)

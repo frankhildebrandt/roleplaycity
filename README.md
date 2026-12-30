@@ -81,14 +81,14 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
 - **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). In der Zeile **Bart** öffnet **F** die Bartauswahl. **Q/E** filtern beide Kataloge nach Länge und Stil, **R** entfernt die Filter. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
-- **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper, Gesicht oder Stil. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
+- **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper und Gesicht oder unter **Stil** den Platz an der Figur. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
 - **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
 Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **G** öffnet in der Anprobe die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Mitnehmen** übernimmt deine Auswahl kostenlos.
 
-**I** öffnet die eigene [Garderobe mit 17 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+**I** öffnet die eigene [Garderobe mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts Schnitt, Farbe und Muster. **F** zeigt alle eigenen Teile dazu. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
 Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 

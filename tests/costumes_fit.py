@@ -6,12 +6,35 @@ from itertools import product
 import numpy as np
 
 import costumes_heads
+from cloth_edges import cuff_motion, open_cuffs, open_legs
 from tattoo_layers import Part, joined, original_corners
+from underwear_assets import border
 from wardrobe_assets import ANGLES, ASSETS, Library, section
+from layers_mesh import boundary
 
 
 RAYS = ANGLES + np.pi / len(ANGLES)
 SHAPES = ("build-decr", "build-incr", "fitness-decr", "fitness-incr")
+SKIRTS = {f"costume{tag}{cut}" for cut in (7, 8, 9, 11, 12, 13, 14, 16) for tag in ("", "Accent")}
+
+
+def fabric_uv(library, name, part, index):
+    """Keep hip and knee pivots on the free panels only, including raised trim and contrast fabric."""
+    uv = library.doc["accessors"][index]
+    expected = [0.5, 1] + part.points[:, :2] * [0.5, -0.43]
+    if name in SKIRTS:
+        assert uv["componentType"] == 5126
+        free = part.uv[:, 0] < -0.75
+        assert 0 < free.sum() < len(free) and (free[part.faces] == free[part.faces[:, :1]]).all()
+        attrs = library.meshes[name]["primitives"][0]["attributes"]
+        if "_DRAPE" in attrs:
+            assert not library.read(attrs["_DRAPE"])[free].any()
+        expected[free] = [library.bind[library.joints.index(joint), 13] for joint in ("thigh_r", "calf_r")]
+        assert np.allclose(part.uv, expected, rtol=0, atol=1e-6)
+    else:
+        assert uv["componentType"] == 5123 and uv["normalized"]
+        assert np.allclose(part.uv / 65535, expected, rtol=0, atol=1 / 65535)
+    assert part.texture == "fabrics.png" and np.ptp(expected, axis=0).min() > 0.02
 
 
 def read(library, name, roles):
@@ -29,11 +52,7 @@ def read(library, name, roles):
     if name.startswith(("costumeTrim", "costumeLegs")):
         return part
     assert targets == set(SHAPES)
-    uv = library.doc["accessors"][attrs["TEXCOORD_0"]]
-    assert uv["componentType"] == 5123 and uv["normalized"]
-    expected = [0.5, 1] + part.points[:, :2] * [0.5, -0.43]
-    assert np.allclose(part.uv / 65535, expected, rtol=0, atol=1 / 65535)
-    assert part.texture == "fabrics.png" and np.ptp(part.uv / 65535, axis=0).min() > 0.02
+    fabric_uv(library, name, part, attrs["TEXCOORD_0"])
     role, across = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
     assert np.isin(role, range(6)).all() and np.ptp(role[part.faces], axis=1).max() == 0
     assert np.all(across[(role != 3) & (role != 5)] == 0)
@@ -79,7 +98,8 @@ def envelope(parts):
         for i in neighbors[pending.pop()] - active:
             active.add(i)
             pending.append(i)
-    assert len(active) > 4000
+    enclosed = vertices[faces[sorted(active)], :3]
+    assert len(active) > 3000 and np.ptp(enclosed[:, :, 1]) > 0.55, "Started on an ornament"
     outer = []
     for edge, adjacent in edges.items():
         if adjacent[0] in active:
@@ -90,6 +110,29 @@ def envelope(parts):
     directed = cloth * len(vertices) + np.roll(cloth, -1, axis=1)
     assert np.unique(directed).size == directed.size
     return vertices, cloth, vertices[np.unique(np.asarray(outer, dtype=int))]
+
+
+def coverall(parts):
+    """Require the original neck and wrists plus two unobstructed hems on the main shell."""
+    points, faces, rim = envelope(parts)
+    assert len(border(*parts)) == len(rim)
+    open_legs(points, faces, upper=82)
+    return points, faces
+
+
+def costume_cuffs(rig, cut, vertices, faces, trim, legs, seams):
+    """Separate the two free rims of the main suit from ribbons, wings and applique."""
+    cloth = {(tuple(vertices[a]), tuple(vertices[b])) for a, b in boundary(faces)}
+    free = {(a, b) for a, b in cloth if a not in seams}
+    assert len(cloth - free) == 82
+    if cut == 11:
+        elbow, wrist = (-rig.bind[rig.joints.index(j), 12:15] for j in ("lowerarm_r", "hand_r"))
+        axis = wrist - elbow
+        skin = {(a, b) for a, b in border(trim) if abs(a[0]) > 0.24 and a not in seams}
+    else:
+        axis = np.array([0, -1, 0])
+        skin = {(a, b) for a, b in border(legs) if a not in seams}
+    open_cuffs(free | skin, {a for a, _ in free}, axis)
 
 
 def mask(parts, rig):
@@ -139,11 +182,29 @@ def poses(rig, values, faces):
 
 
 def layouts(rig):
-    """Repeated byte blocks need separate attribute views unless a stride is explicit."""
+    """Check dense attribute strides and the sparse per-vertex vectors of moving cloth."""
     owners = {}
     for mesh in rig.meshes.values():
-        for index in mesh["primitives"][0]["attributes"].values():
-            view = rig.doc["accessors"][index]["bufferView"]
+        attrs = mesh["primitives"][0]["attributes"]
+        for name, index in attrs.items():
+            item = rig.doc["accessors"][index]
+            if name == "_DRAPE" or "sparse" in item:
+                assert item["count"] == rig.doc["accessors"][attrs["POSITION"]]["count"]
+                sparse = item["sparse"]
+                assert sparse["indices"]["componentType"] == 5123 and "bufferView" not in item
+                ids = rig.view(sparse["indices"]["bufferView"], "<u2")
+                assert 0 < len(ids) == sparse["count"]
+                assert (ids[1:] > ids[:-1]).all() and ids[-1] < item["count"]
+                values = rig.read(index)
+                assert np.array_equal(np.flatnonzero(values.any(axis=1)), ids)
+                if name == "_DRAPE":
+                    assert item["type"] == "VEC3" and item["componentType"] == 5121 and item["normalized"]
+                    assert (values[ids, 1] > 0).all() and values.max() < 255
+                else:
+                    assert name == "TEXCOORD_1" and item["type"] == "VEC2" and item["componentType"] == 5126
+                    assert len(ids) < 0.5 * item["count"]
+                continue
+            view = item["bufferView"]
             if owners.setdefault(view, index) != index:
                 assert "byteStride" in rig.doc["bufferViews"][view]
 
@@ -174,6 +235,7 @@ def check(body):
     layouts(rig)
     head = Part(base, "skin")
     feet = [Part(layers, name) for name in ("ankles", "feet")]
+    seams = set(map(tuple, np.vstack((head.keys, feet[0].keys))))
     exposed = {uv.tobytes() for name in ("sportSkin", "legs") for uv in Part(layers, name).corners()}
     skin = []
     for cut in range(2, 17):
@@ -187,7 +249,11 @@ def check(body):
             assert all(uv.tobytes() in exposed for uv in part.corners())
             skin.append(part)
         vertices, faces, rim = envelope(parts)
-        assert len(rim) == 122 and (rim[:, 1] < 0.22).sum() == 40
+        if cut in (2, 10, 11, 14):
+            costume_cuffs(rig, cut, vertices, faces, trim, legs, seams)
+            cuff_motion(rig, f"costume{cut}", parts[0], legs=cut != 11)
+        else:
+            assert len(rim) == 122 and (rim[:, 1] < 0.22).sum() == 40
         if cut == 12:
             mask(parts, rig)
         poses(rig, vertices.astype(float), faces)

@@ -70,6 +70,7 @@ local function fittingRoom(renderer, body)
         editor:select(5, section)
         editor:browse(1)
         local picker = editor.picker
+        picker:arrange("brands")
         for i, group in ipairs(picker.groups) do
             if group.brand == "Kaimasche" then picker:filter(i) end
         end

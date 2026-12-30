@@ -3,11 +3,15 @@ local Look = require("games.linden.character.look")
 local speeds = {1.55, 3.25, 5.8, 7.6}
 
 -- Run the same 80 animated actors on both sides of a change, with no world or network.
-local function actor(i)
+local function actor(i, top, bottom)
     local look = Look.neutral()
     look.body, look.build = i % 40 < 20 and 1 or 2, i < 40 and 1 or 9
     look.outfit, look.top, look.trousers, look.skirt, look.skirtColor = 8, 30, 8, 2 + i % 20, 10
     look.stockings, look.stockingsColor = 22, 3
+    if top then
+        look.top, look.bottom, look.skirt, look.stockings = top, bottom, 1, 1
+        look.shoes, look.socks = 4, 4
+    end
     return {
         id = i + 1, x = (i % 10 - 4.5) * 1.1, z = (math.floor(i / 10) - 3.5) * 1.1,
         distance = 0, avatar = Avatar.new(), state = {walk = 1, wave = 0, look = Look.encode(look)},
@@ -24,9 +28,9 @@ local function advance(players, frame)
     end
 end
 
-return function(renderer)
+return function(renderer, top, bottom)
     local players, poses, cpu, total = {}, {}, {}, {}
-    for i = 0, 79 do players[i + 1] = actor(i) end
+    for i = 0, 79 do players[i + 1] = actor(i, top, bottom) end
     local w, h = window.size()
     assert(window.syncGPU(), "The skirt benchmark requires GPU synchronization")
     for frame = 1, 120 do
@@ -50,6 +54,6 @@ return function(renderer)
     table.sort(poses)
     table.sort(cpu)
     table.sort(total)
-    print(("skirts actors=%d frames=%d pose_ms=%.3f cpu_ms=%.3f frame_ms=%.3f p95_ms=%.3f")
-        :format(#players, #total, poses[45], cpu[45], total[45], total[86]))
+    print(("%s actors=%d frames=%d pose_ms=%.3f cpu_ms=%.3f frame_ms=%.3f p95_ms=%.3f")
+        :format(top and "cloth" or "skirts", #players, #total, poses[45], cpu[45], total[45], total[86]))
 end

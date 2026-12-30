@@ -22,8 +22,9 @@ from underwear.finish import skin
 def work_shirt(block):
     """Keep the original work shirt separate from the workwear bib."""
     model = block.model
-    piece = tailor(block, Cut("work", 452, 29, 8, 77, 0, 0.68, 16, 13, 19))
-    shell = sew(piece, model)
+    cut = Cut("work", 452, 29, 8, 77, 0, 0.68, 16, 13, 19)
+    piece = tailor(block, cut)
+    shell = sew(piece, model, cut)
     pocket(Surface(shell), 0.089, block.shoulder - 0.103, 0.081)
     garment(model, "top26", shell, piece)
     skin(piece, model, "topTrim26")

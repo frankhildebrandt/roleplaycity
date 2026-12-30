@@ -13,8 +13,10 @@ from layers_mesh import boundary
 
 BRAS = (*range(2, 17), *range(18, 24))
 BRIEFS = range(2, 19)
+LOOSE = (3, 11, 13)
 SHIFT_BRAS = range(24, 27)
 SHIFT_BRIEFS = range(19, 22)
+FACED = {f"briefs{index}" for index in LOOSE}
 PANELS = {
     "bra24": {1, 2, 4, 9, 10}, "briefs19": {1, 2, 9, 10},
     "bra25": {1, 2, 11, 13}, "briefs20": {1, 2, 11, 13},
@@ -91,12 +93,13 @@ def material(library, name, part, body):
     if name in PANELS:
         assert set(roles) == PANELS[name], name
     else:
-        assert {0, 2} <= set(roles) <= set(range(5))
+        facing = {6} if name in FACED else set()
+        assert {0, 2} <= set(roles) - facing <= set(range(5)) and facing <= set(roles)
     assert np.all((across >= 0) & (across <= 1)) and not across[roles != 3].any()
     if 3 in roles:
         lace = across[roles == 3]
         assert lace.min() < 0.04 and lace.max() > 0.96
-    return set(roles)
+    return set(roles) - {6}
 
 
 def studio(stream, base, layers, parts, shoulder):
@@ -193,7 +196,10 @@ def check(body, stream):
     for i in briefs:
         legs, waist = parts[f"legs{i}"], parts[f"waist{i}"]
         lower = border(parts[f"briefs{i}"], legs, waist)
-        assert len(border(parts[f"briefs{i}"], legs, waist, fitted=True)) == len(lower) == 98
+        assert len(border(parts[f"briefs{i}"], legs, waist, fitted=True)) == len(lower)
+        if i in LOOSE:
+            lower &= border(parts["briefs5"], parts["legs5"], parts["waist5"])
+        assert len(lower) == 98
         assert all(joined(legs, foot) == 42 for foot in feet)
         assert not joined(legs, waist)
         bottoms.append({(a, b) for a, b in lower if a[1] > 0.22})

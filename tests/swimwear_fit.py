@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from bottoms_legs import folded, free_legs
 from costumes_fit import envelope, layouts, poses
 from stockings_fit import seam
 from tattoo_layers import Part, joined
@@ -10,6 +11,27 @@ from wardrobe_assets import ASSETS, Library, section
 
 
 CUTS = range(2, 21)
+SHORTS = (13, 14, 15, 26, 27, 28, 29)
+
+
+def swim_border(rig, prefix, cut, parts, shorts=SHORTS):
+    """Verify both motion channels at contrast seams and leave only the original body outlines."""
+    outline = border(*parts)
+    if cut not in shorts:
+        return outline
+    cloth, trim, _, legs = parts
+    keys = np.vstack((cloth.keys, trim.keys))
+    faces = np.vstack((cloth.faces, trim.faces + len(cloth.keys)))
+    names = (f"{prefix}{cut}", f"{prefix}Edge{cut}")
+    attrs = [rig.meshes[name]["primitives"][0]["attributes"] for name in names]
+    role = np.vstack([rig.read(a["TEXCOORD_1"]).reshape(-1, 2) for a in attrs])[faces[:, 0], 0]
+    travel = np.vstack([rig.read(a["_DRAPE"]) for a in attrs])
+    _, first, mapping = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    assert np.array_equal(travel, travel[first][mapping])
+    trace = folded(names[0], keys, faces, role)
+    rim = trace[0]
+    assert (travel[rim, 1] > 0).all() and (travel[rim][:, [0, 2]] == 128).all()
+    return free_legs(names[0], keys, trace, outline, travel, legs)
 
 
 def read(rig, body, prefix, cut):
@@ -33,7 +55,8 @@ def read(rig, body, prefix, cut):
             assert set(role) <= {0, 1, 2, 3, 4, 6, 7}
             assert np.array_equal(part.uv[:, 0] < -0.75, role != 6)
         else:
-            assert np.ptp(part.uv, axis=0).min() > 0.02 and set(role) <= set(range(5))
+            allowed = {0, 1, 2, 3, 4, 6} if cut in SHORTS else set(range(5))
+            assert np.ptp(part.uv, axis=0).min() > 0.02 and set(role) <= allowed
         assert np.ptp(role[part.faces], axis=1).max() == 0
         assert not across[role != 3].any() and np.all((across >= 0) & (across <= 1))
         if prefix == "Edge":
@@ -90,7 +113,7 @@ def check(body):
     for cut in CUTS:
         parts = [read(rig, body, prefix, cut) for prefix in ("", "Edge", "Trim", "Legs")]
         cloth, binding, trim, legs = parts
-        edges = border(*parts)
+        edges = swim_border(rig, "swim", cut, parts)
         assert expected <= edges and len(edges - expected) == (150 if cut == 11 else 0), (body, cut)
         assert joined(trim, head) == 85 and joined(trim, sport) > 200
         x, y, _ = legs.points.T
@@ -103,6 +126,8 @@ def check(body):
             assert len(rim) == 142 and (rim[:, 1] < hip).sum() == 60
             faces = np.vstack((faces, cloth.faces + len(vertices)))
             vertices = np.vstack((vertices, cloth.keys))
+        elif cut in SHORTS:
+            assert len(rim) == len(border(*parts)) - len(border(legs))
         else:
             assert len(rim) == 122 and (rim[:, 1] < 0.22).sum() == 40
         arms(rig, vertices, hip)

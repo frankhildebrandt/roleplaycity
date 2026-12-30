@@ -27,8 +27,6 @@ bool skinSurface();
 #include "cosmetics.glsl"
 #include "skin.glsl"
 #include "layers.glsl"
-#include "fabrics.glsl"
-#include "footwear.glsl"
 #include "hair.glsl"
 #include "light.glsl"
 #include "albedo.glsl"
@@ -36,7 +34,10 @@ bool skinSurface();
 #include "air.glsl"
 #include "surroundings.glsl"
 #include "lamps.glsl"
+// Keep the atlas at SDL GPU sampler 6, after the sky volume and lamp shadows.
 uniform sampler2D fabricSheet;
+#include "fabrics.glsl"
+#include "footwear.glsl"
 #include "stockings.glsl"
 #include "person_gloss.glsl"
 #include "person_wet.glsl"

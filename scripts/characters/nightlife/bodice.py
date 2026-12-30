@@ -5,7 +5,8 @@ import numpy as np
 from complexion import fade
 from dresses.shell import Shell, loops, packed
 from layers_mesh import relax
-from tops.tailor import cuff
+from tops.edges import open_rim, underlap
+from tops.tailor import cuff, fullness
 from underwear.finish import skin
 from underwear.panels import BAND, BUTTON, LEGS, SKIN, STITCH
 
@@ -13,7 +14,7 @@ from .cuts import openings
 
 
 def shape(piece, block, cut):
-    """Keep ease out of the armpit and let the concert shirt fall straight past the ribs."""
+    """Fit the concert collar close to the skin and release the fabric over ribs and sleeves."""
     x, y, z = piece.points.T
     armhole = np.hypot(abs(x) - block.width, y - block.shoulder + 0.098)
     ease = 0.005 + (cut.ease - 0.005) * fade(0.045, 0.125, armhole)
@@ -21,7 +22,8 @@ def shape(piece, block, cut):
         torso = fade(0.255, 0.170, abs(x)) * fade(0.094, 0.287, block.shoulder - y)
         angle = np.arctan2(x, -z - 0.033)
         ease += (0.019 + 0.017 * np.sin(angle)**2 + 0.004 * np.cos(8 * angle)) * torso
-        ease += 0.021 * fade(0.18, 0.28, abs(x)) * fade(126, 0, piece.values["arm"])
+        ease += 0.001 * fullness(piece, block.model, cut)
+        ease = 0.004 + (ease - 0.004) * fade(5, 80, piece.values["neck"])
     outward = relax(piece.values["normal"], piece.faces, 5)
     outward[:, 0] *= fade(0, 0.045, abs(x))
     piece.values["outer"] = piece.points + ease[:, None] * outward
@@ -51,7 +53,7 @@ def trim(piece, cut):
 
 
 def sew(block, cut, number):
-    """Join openings to their skin twins and leave just the waist free for the skirt."""
+    """Bind the fitted edges, hang the concert sleeves free and leave the waist for the skirt."""
     model = block.model
     waist = model.joints["spine_02"][1]
     above = block.values["points"][block.faces, 1].mean(axis=1) > block.hip + 0.070
@@ -79,12 +81,16 @@ def sew(block, cut, number):
     for edge in edges:
         if edge is seam:
             continue
-        if cut.style in ("concert", "tails"):
+        if cut.style == "concert" and np.median(v["sleeve"][edge]) > 0.5:
+            open_rim(shell, piece, edge, 0.0014, BAND)
+        elif cut.style in ("concert", "tails"):
             inside = shell.rows[0][edge]
             inside[:, :3] = piece.points[edge]
             shell.band(shell.add(inside), edge, STITCH)
         else:
             piece.points[edge] += 0.35 * (v["outer"][edge] - piece.points[edge])
             shell.rows[0][edge, :3] = piece.points[edge]
+    if cut.style == "concert":
+        underlap(piece, np.maximum(v["arm"] - 94, 100 * (0.28 - v["sleeve"])))
     skin(piece, model, f"dressTrim{number}")
     return shell, seam, piece

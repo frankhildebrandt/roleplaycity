@@ -1,9 +1,10 @@
 -- Reads the finished picture back and measures colours in it.
 local Picture = {}
-local file = (arg[3] or "build") .. "/picture-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
+local name = "/picture-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
 
 -- Finish the current frame and return its pixels.
-function Picture.take()
+function Picture.take(directory)
+    local file = (directory or arg[3] or "build") .. name
     local width, height = window.renderSize()
     assert(window.screenshot(file))
     window.finish()

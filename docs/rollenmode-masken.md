@@ -1,7 +1,7 @@
 # Rollenmode auf Lindenholm · Masken und Alltagshüte
 
-Im Laden und in der Garderobe öffnet **Maske** unten rechts die Anprobe am Gesicht.
-Die Auswahl bleibt beim Wechsel von **Kopf** oder **Brille** erhalten. Mit dem Kreuz
+Im Laden und in der Garderobe öffnet der Platz **Maske** rechts neben der Figur die Anprobe
+am Gesicht. Die Auswahl bleibt beim Wechsel von **Kopf** oder **Brille** erhalten. Mit dem Kreuz
 am Maskenplatz, einem Rechtsklick oder **R · Ablegen** in der Auswahl nimmst
 du allein die Maske ab. Im Laden kannst du alle Modelle anprobieren. Zu Hause
 zeigt die Auswahl deinen Besitz.

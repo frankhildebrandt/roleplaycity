@@ -4,7 +4,7 @@ import numpy as np
 
 from bottoms_legs import fasteners, lining, silhouettes
 from tattoo_layers import Part, at_origin, joined
-from underwear_assets import SHAPES, border, shapes
+from underwear_assets import SHAPES, shapes
 from underwear_waist import closed
 from wardrobe_assets import ASSETS, Library, morph
 
@@ -27,7 +27,7 @@ def material(lib, name, part, body):
         part.check_atlas()
         return
     assert part.texture == "fabrics.png" and (np.ptp(part.uv, axis=0) > 0.1).all()
-    assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4}
+    assert {0, 1, 2, 6} <= set(role) <= {0, 1, 2, 4, 6}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
     if name.startswith("overShorts"):
         assert 4 in role
@@ -136,18 +136,15 @@ def check(body, prefix, indices):
         assert not back[cloth.points[:, 1] < hip[1] - 0.03].any()
         profiles.add(tuple(np.round(np.percentile(cloth.points[:, 1], [1, 25, 50, 75, 99]), 3)))
         if i not in CROPPED:
-            assert not border(cloth, fitted=True)
-            continue
-        if i >= 25:
             lining(lib, name, cloth)
+            continue
         name = f"bottomLegs{i}"
         legs = Part(lib, name)
         material(lib, name, legs, body)
         legs.check_shapes()
         assert legs.points[:, 1].max() < hip[1] - 0.14
         assert not {"underShirt", "backEase", "underPoint"} & lib.garment(name)[2].keys()
-        legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
-        assert len(border(cloth, legs, fitted=True)) == 40
+        lining(lib, f"bottom{i}", cloth, legs)
         assert all(joined(legs, foot) == 42 for foot in feet)
     assert len(profiles) == len(indices)
     if 50 in indices:

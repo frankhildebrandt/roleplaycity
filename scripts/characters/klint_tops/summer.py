@@ -83,9 +83,9 @@ def beach(front, back):
 SHIRTS = {
     203: Shirt(Cut("wrap", 435, 72, 39, 93, 0, .48, 9, 17, 18), 14, 11, apricot, flare(9, 26, 14, 16)),
     204: Shirt(Cut("bandeau", 431, 65, 119, 0, 0, 0, 7, 17, 21), 9, 6, shells, flare(8, 24, 10)),
-    205: Shirt(Cut("halter_high", 448, -39, 105, 61, 93, 0, 11, 17, 11), 9, 16, leaf_top, sash(286, .16, 21)),
+    205: Shirt(Cut("halter_high", 451, -39, 105, 61, 93, 0, 11, 17, 11), 9, 16, leaf_top, sash(286, .16, 21)),
     206: Shirt(Cut("halter_v", 464, 109, 118, 63, 90, 0, 12, 13, 14), 12, 14, hibiscus, flare(6, 21, 8, 14)),
-    207: Shirt(Cut("fringe", 427, 62, 71, 98, 137, 0, 11, 12, 14), 13, 16, rays, yoke(156, .56, BAND)),
+    207: Shirt(Cut("fringe", 430, 62, 71, 98, 137, 0, 11, 12, 14), 13, 16, rays, yoke(156, .56, BAND)),
     208: Shirt(Cut("crochet", 447, 76, 72, 117, 153, 0, 14, 17, 28), 14, 9, crochet, flank(145, 95, 135, WAFFLE)),
     209: Shirt(Cut("candy", 431, 37, 26, 95, 0, .36, 12, 13, 12), 13, 11, gull, raglan(121, .57)),
     210: Shirt(Cut("sailor", 460, 82, 16, 106, 0, .61, 15, 14, 13), 34, 13, regatta, yoke(92, .42, BAND)),

@@ -3,7 +3,8 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Outfit = require("games.linden.character.outfit")
 local Ownership = require("games.linden.character.ownership")
-local items = require("games.linden.editor.klint.outer")
+local Tailoring = require("games.linden.character.tailoring")
+local items = require("games.linden.character.klint.outer")
 local patterns = require("games.linden.character.klint_coats")
 
 -- Resolve the real GLB mesh names without requiring a graphics context.
@@ -28,7 +29,9 @@ local function fit(look)
         assert(shape == look.build .. look.fitness)
         return cloth
     end)
-    assert(cloth.variant == look.coatPrint + (Fabrics.finish[model.finish] or 0))
+    local pattern = Tailoring.cloth(look, "coat")
+    assert(cloth.variant == pattern + (Fabrics.finish[model.finish] or 0))
+    assert(not model.finish or pattern == look.coatPrint)
     assert(Coats.sleeve(look) == (model.sleeve or 1.86))
 end
 

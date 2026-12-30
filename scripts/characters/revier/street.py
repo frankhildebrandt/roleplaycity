@@ -3,7 +3,7 @@
 import numpy as np
 
 from coats.badges import Badge
-from coats.baltic_parts.panels import hemline, lap, reshape
+from coats.baltic_parts.panels import hemline, reshape
 from coats.facings import fold
 from coats.shift_parts.panels import zip_track
 from complexion import fade
@@ -18,7 +18,6 @@ from underwear.weights import blend
 def satin(piece, cut):
     """Continue the shawl facing to the floor of each panel, with flared sleeves and skirt pleats."""
     v = piece.values
-    lap(piece, cut)
     piece.cut(v["gap"] - 37, BAND)
     piece.seam(v["gap"] - 44, 4, BUTTON)
     piece.seam(v["hem"] - cut.hem - 8, 4, BUTTON)
@@ -69,7 +68,6 @@ def rounds(front, back):
 def canvas(piece, cut):
     """Cut a reinforced V-neck with a dipped back and deep canvas armhole returns."""
     v = piece.values
-    lap(piece, cut)
     zip_track(piece)
     v["bib"] = v["y"] + 0.19 * abs(v["x"]) - 96 - 22 * v["back"]
     piece.cut(v["bib"], FACING)

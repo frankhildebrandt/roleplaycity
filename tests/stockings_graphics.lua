@@ -1,4 +1,5 @@
 local Look = require("games.linden.character.look")
+local Fabrics = require("games.linden.character.fabrics")
 local Stockings = require("games.linden.character.stockings")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Ink = require("games.linden.tattoos.codec")
@@ -68,8 +69,33 @@ local function finish(i)
     return Stockings.cuffs[i]
 end
 
+-- The sixth cut bit must survive the profile and reach the shader on both sides of the ankle.
+local function motif(look)
+    local restored = Look.decode(Look.encode(look))
+    assert(restored.stockings == look.stockings and restored.stockingsWeave == look.stockingsWeave)
+    local _, parts = Wardrobe.fit(restored)
+    local fields = 1048576 + look.stockings - 33 + (look.body - 1) * 512 + (look.stockingsWeave - 1) * 1024
+    local count = 0
+    for _, part in ipairs(parts) do
+        if part.kind == 16 then
+            assert(part.variant == -64 * fields and part.accent == Fabrics.palette[3])
+            assert(part.color == parts[1].color and not part.transparent)
+            count = count + 1
+        end
+    end
+    assert(count == 2)
+end
+
 for body = 1, 2 do
     fits(body)
+    sheet("overknees-" .. body, 2, 2, function(p, i)
+        local cut = i <= 2 and 36 or 37
+        local look = outfit(body, cut, 3, 1, cut == 36 and 6 or 1)
+        look.briefs, look.socks, look.shoes = 6, 4, 4
+        motif(look)
+        p.yaw = i % 2 == 1 and 0 or 0.97
+        return look, 2.45, body == 1 and 0.637 or 0.575
+    end)
     sheet("cuts-" .. body, 5, 4, function(p, i)
         local look = outfit(body, Stockings.order[i + 1], 1, 1)
         look.briefs, look.socks, look.shoes, look.stockingsCuff = 6, 4, 4, 4
@@ -143,4 +169,4 @@ for _, layer in ipairs({"reference", "worn", "sheer", "high"}) do
     end
 end
 assert(not window.visible())
-print("PASS stockings | 126 shapes, 20 lengths, 16 cuffs, prints, weaves and tattoo references")
+print("PASS stockings | 126 shapes, 20 lengths, two overknee motifs, 16 cuffs, prints, weaves and tattoo references")

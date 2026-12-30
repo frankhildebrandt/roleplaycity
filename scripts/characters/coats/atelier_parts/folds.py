@@ -11,7 +11,7 @@ from underwear.panels import BAND, CLOTH, STITCH
 
 
 def hemline(piece, cut):
-    """Lift or extend the entire bound edge, leaving the waist and hanging sleeves in place."""
+    """Shape the bound edge, following the lower back where short panels drop towards the hips."""
     v = piece.values
     x = 1000 * v["outer"][:, 0]
     back = v["back"]
@@ -32,6 +32,8 @@ def hemline(piece, cut):
         rise = 83 * back * fade(72, 0, abs(x))
     blend = fade(163, 0, v["hem"]) * fade(0.35, 0.06, v["arm"])
     v["outer"][:, 1] += 0.001 * rise * blend
+    if cut.style in ("atelier_spencer", "atelier_windward"):
+        v["outer"][:, 2] -= 0.00032 * rise * blend * fade(0.086, 0.048, v["outer"][:, 2])
     hem = blend > 0
     v["clothNormal"][hem] = normals(v["outer"], piece.faces)[hem]
 
@@ -61,7 +63,8 @@ def peplum(panel):
     waist = sample(hem, angle)
     radial = np.column_stack((np.sin(angle), np.zeros_like(angle), -np.cos(angle)))
     fold = np.cos(14 * angle)
-    flare = (0.038 + 0.014 * fold)[:, None] * radial
+    back = fade(0, 0.6, radial[:, 2])
+    flare = (0.038 + 0.014 * fold + 0.020 * back)[:, None] * radial
     flare[:, 1] = -0.091 + 0.027 * np.cos(angle) - 0.006 * fold
     seam = shifted(waist, 0.004 * radial + [0, 0.008, 0])
     lower = shifted(waist, flare)

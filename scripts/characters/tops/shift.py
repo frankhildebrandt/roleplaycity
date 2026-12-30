@@ -25,7 +25,7 @@ def bake(body, height, output):
     block = Block(model)
     for index, cut in TOPS.items():
         piece = tailor(block, index, cut)
-        shell = sew(piece, model)
+        shell = sew(piece, model, cut)
         decorate(index, Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
         garment(model, f"top{index}", shell, piece)
         skin(piece, model, f"topTrim{index}")

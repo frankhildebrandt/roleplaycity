@@ -6,6 +6,7 @@ from complexion import fade
 from swimwear import cuts, panels, tailor
 from swimwear.build import fabric
 from swimwear.details import decorate
+from swimwear.hems import swim_shell
 from tops.sewing import sew
 from underwear.finish import back_ease, prepare, skin
 from underwear.panels import CLOTH, LEGS, SKIN
@@ -62,7 +63,7 @@ def half(block, cut, index, top):
     cuts.upper(piece, block, cut)
     cuts.lower(piece, block, cut)
     prepare(piece, block, lower=not top)
-    tailor.shape(piece, block, cut)
+    tailor.shape(piece, block, cut, top=top, bottom=not top)
     v = piece.values
     if top:
         if not cut.drop:
@@ -82,7 +83,7 @@ def half(block, cut, index, top):
         piece.material[(piece.material == SKIN) & (piece.uv[:, 0, 2] > 0.5)] = LEGS
     piece.uv = piece.uv[:, :, :2]
     prefix = "swimTop" if top else "swimBottom"
-    shell = sew(piece, model)
+    shell = sew(piece, model) if top else swim_shell(piece, model, cut.style)
     ornaments = len(shell.rows)
     decorate(shell, block, cut, top=top, bottom=not top)
     if top:

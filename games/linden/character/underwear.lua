@@ -50,7 +50,7 @@ for i, name in ipairs({
 end
 
 -- Each Klint pack pairs fifteen tops with fifteen bottoms on both rigs.
-for _, item in ipairs(require("games.linden.editor.klint.underwear")) do
+for _, item in ipairs(require("games.linden.character.klint.underwear")) do
     local name, _, cut = unpack(item)
     if cut.bra then
         Underwear.bras[cut.bra] = name

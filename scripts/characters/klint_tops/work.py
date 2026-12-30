@@ -98,7 +98,7 @@ SHIRTS = {
     183: Shirt(Cut("crew", 465, 22, 8, 84, 0, .74, 17, 15, 11), 24, 21, yard, raglan(102, .52, INSERT)),
     184: Shirt(Cut("shirt", 466, 54, -13, 79, 0, 1.36, 16, 8, 13), 36, 15, garage, bar.rolled),
     185: Shirt(Cut("fisher", 472, -9, -23, 78, 0, 1.79, 19, 9, 21), 53, 23, nets, yoke(113, .32), 13),
-    186: Shirt(Cut("shirt", 458, 49, -19, 74, 0, .69, 10, 4, 9), 34, 12, depot, yoke(89, .11, INSERT)),
+    186: Shirt(Cut("shirt", 456, 49, -19, 74, 0, .69, 10, 4, 9), 34, 12, depot, yoke(89, .11, INSERT)),
     187: Shirt(Cut("crew", 451, -8, -16, 75, 0, 1.66, 12, 4, 17), 41, 12, radio, flank(149, 122, 135, WAFFLE)),
     188: Shirt(Cut("jersey", 465, 76, 11, 89, 0, .56, 13, 19, 14), 11, 18, scrub, flank(154, 134, 152)),
     189: Shirt(Cut("polo", 459, 73, -9, 79, 0, .83, 12, 8, 14), 27, 16, field, work.warning),

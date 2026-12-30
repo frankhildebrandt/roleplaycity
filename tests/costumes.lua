@@ -1,5 +1,6 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
+local Outfit = require("games.linden.character.outfit")
 local Stockings = require("games.linden.character.stockings")
 
 -- Load the catalogue with its own weak mesh cache and leave the actual rendering globals untouched.
@@ -86,6 +87,11 @@ local function fit(look, torso)
     end
     local at = mascot and 1 or 2
     local cloth, lining = parts[at], parts[at + 1]
+    if cut >= 7 and cut <= 16 and cut ~= 10 and cut ~= 15 then
+        assert(Outfit.skirt(look) == "costume" and parts[parts.skirt] == cloth and parts[parts.border] == lining)
+    else
+        assert(not Outfit.skirt(look) and not parts.skirt and not parts.border)
+    end
     assert(cloth.name == "costume" .. cut and cloth.color == (Fabrics.palette[look.costumeColor] or Fabrics.palette[1]))
     assert(cloth.variant == (look.costumePrint or 1))
     assert(lining.name == "costumeAccent" .. cut and lining.variant == 1)

@@ -48,7 +48,8 @@ def tulip(part, pivot):
 
 def folds(hem, index):
     """Measure the actual flutes around the unprinted rim, independent of the two rig sizes."""
-    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8, 22: 12, 24: 18}
+    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8,
+              19: 9, 20: 14, 21: 8, 22: 12, 24: 18, 49: 18, 50: 12}
     if index not in counts:
         return
     plane = hem[:, [0, 2]]

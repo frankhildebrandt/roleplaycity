@@ -24,10 +24,13 @@ def reef(front, shoulder, waist):
 
 
 def fins(shell, legs):
-    """Fold two tapered fins from each outer calf, sharing the trouser cuff's skinning."""
-    for limb in legs:
+    """Keep both tapered fins attached to the outer point of each moving trouser cuff."""
+    for ids in legs:
+        limb = shell.rows[0][ids]
         side = np.sign(limb[:, 0].mean())
-        edge = limb[np.argmax(side * limb[:, 0])]
+        root = ids[np.argmax(side * limb[:, 0])]
+        edge = shell.rows[0][root]
+        first = shell.count
         for i in range(2):
             outline = [[0, 0.004], [0.051, 0.032], [0.108, 0.124], [0.060, 0.114], [0.008, 0.184]]
             x, y = np.array(outline).T * (1 - 0.30 * i)
@@ -35,6 +38,7 @@ def fins(shell, legs):
             rim = shifted(np.repeat(edge[None], len(x), axis=0), offsets)
             hub = shifted(rim.mean(axis=0, keepdims=True), [0, 0, -0.035])
             plate(shell, rim, hub, PRINT if i else BAND)
+        shell.bindings.append((root, slice(first, shell.count)))
 
 
 def moth(front, shoulder, waist):

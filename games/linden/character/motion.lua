@@ -29,7 +29,13 @@ local function ease(t)
     return t * t * (3 - 2 * t)
 end
 
-function Motion.new(pose, body, height, collar, sole, look)
+-- Turn the shoulders just enough for the inner edge of the swinging hand to clear a loose shirt.
+local function shirtRoom(body, halfWidth)
+    local wrist = body == 1 and 0.185 or 0.176
+    return max(0, (halfWidth or 0) - wrist) / 0.45
+end
+
+function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
     local scale = Stature.scale(body, height)
     local gait, drop = Gait.new(pose, sole), Stature.seatDrop(body, scale)
     local skirt = look and Outfit.skirt(look)
@@ -44,7 +50,8 @@ function Motion.new(pose, body, height, collar, sole, look)
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
         stagger = Stagger.new(),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
-        runRoom = runRoom, hemRoom = max(hemRoom or 0, folds), belly = look and Figure.belly(look) or 0,
+        runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
+        belly = look and Figure.belly(look) or 0,
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end

@@ -1,5 +1,6 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Palette = require("games.linden.palette")
+local Tailoring = require("games.linden.character.tailoring")
 
 local function unique(values, valid, size)
     assert(#values == size)
@@ -108,4 +109,14 @@ end
 for motif = 2, 33 do
     preview(1, 128, motif, 256, 397+motif)
     preview(2, 128, motif, 384, 429+motif)
+end
+
+-- Suits keep their pattern under the tonal trim. Workwear and jeans keep their contrast seams.
+for slot, cuts in pairs({coat = {{57, 146, 204}, {23, 194}}, jacket = {{3}, {2, 4}}, bottom = {{71, 104}, {26, 141}}}) do
+    for i, list in ipairs(cuts) do
+        for _, cut in ipairs(list) do
+            local look = {[slot] = cut, [slot .. "Print"] = 4}
+            assert(Tailoring.cloth(look, slot) == (i == 1 and Fabrics.style(4, Fabrics.tonal) or 4))
+        end
+    end
 end

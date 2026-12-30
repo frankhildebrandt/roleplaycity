@@ -11,8 +11,8 @@ from kaje.trousers import outseam
 from layers_mesh import relax
 from swimwear.build import fabric
 from swimwear.cuts import Cut, lower
+from swimwear.hems import swim_shell
 from swimwear.tailor import EDGE
-from tops.sewing import sew
 from underwear.block import Block
 from underwear.finish import prepare, skin
 from underwear.panels import BAND, LEGS, SKIN, STITCH
@@ -94,11 +94,14 @@ def panels(piece, style):
 
 
 def shape(piece, pattern, cut):
-    """Taper woven legs toward the inseam and stop loose fabric just below the fitted fly."""
+    """Taper woven legs toward the inseam and stop loose fabric just below the fitted fly.
+    Tight trunks return to the skin at both ends so that no ledge remains."""
     v = piece.values
     x, _, z = piece.points.T
     normal = v["normal"]
     room = cut.ease * fade(26, -193, v["h"]) * fade(15, 80, v["side"])
+    if cut.ease < 4:
+        room *= fade(0, 60, v["leg"])
     if cut.style in ("spa", "reef", "current"):
         cx, cz = pattern.axis(-v["h"] / (1000 * pattern.scale))
         angle = np.arctan2(abs(x) - cx, cz - z)
@@ -108,7 +111,7 @@ def shape(piece, pattern, cut):
         seat = fade(-13, -110, v["h"]) * fade(-317, -132, v["h"]) * np.exp(-(x / 0.098)**2)
         v["outer"][:, 1] -= 0.0007 * cut.ease * seat
     if cut.style == "outrigger":
-        room += 3.5 * fade(5, -12, v["seat"])
+        room += 3.5 * fade(5, -12, v["seat"]) * fade(0, 60, v["rise"])
     room += 0.75 * (fade(cut.band + 2, cut.band - 2, v["rise"]) + fade(cut.hem + 2, cut.hem - 2, v["leg"]))
     v["outer"] += (0.001 * room)[:, None] * normal
     v["clothNormal"] = normals(v["outer"], piece.faces)
@@ -131,7 +134,7 @@ def bake(model):
         openings(piece, cut)
         panels(piece, cut.style)
         shape(piece, pattern, cut)
-        shell = sew(piece, model)
+        shell = swim_shell(piece, model, cut.style)
         surf.finish(shell, pattern, cut.style)
         mesh = slot + 6
         fabric(shell, model, piece, mesh, "swimBottom")

@@ -1,6 +1,6 @@
-// The drape channels carry progress and the absolute heights of the two ends.
+// The detail channels carry progress and the absolute heights of the two ends.
 // Negative progress marks a lining. Signed heights select bottom-up or diagonal zips.
-void fastenJacket(inout vec4 point, inout vec3 n, inout mat4 pose, ivec4 bone) {
+float fastenJacket(inout vec4 point, inout vec3 n, inout mat4 pose, ivec4 bone) {
     float progress = abs(detail.x);
     float top = abs(detail.y) - 1.0;
     float bottom = abs(detail.z);
@@ -17,7 +17,7 @@ void fastenJacket(inout vec4 point, inout vec3 n, inout mat4 pose, ivec4 bone) {
         float hem = smoothstep(bottom - 0.079, bottom - 0.012, point.y);
         float plain = point.z + 0.080 * vertexColor.r;
         point.z = mix(point.z, plain, hem * smoothstep(0.05, 0.82, amount));
-        return;
+        return 0.0;
     }
     amount *= smoothstep(bottom - 0.119, bottom, point.y);
     vec2 shift = vertexTexCoord * amount;
@@ -34,4 +34,7 @@ void fastenJacket(inout vec4 point, inout vec3 n, inout mat4 pose, ivec4 bone) {
         vec4 legs = vec4(equal(bone, ivec4(10))) - vec4(equal(bone, ivec4(18)));
         pose += 0.5 * seam * dot(legs, vertexBoneWeights) * (joints[18] - joints[10]);
     }
+    // Pin the joined edges to one another. Sleeves, back and tails retain their own motion.
+    float placket = (1.0 - smoothstep(0.018, 0.10, abs(point.x))) * smoothstep(0.001, 0.025, abs(shift.x));
+    return amount * placket;
 }

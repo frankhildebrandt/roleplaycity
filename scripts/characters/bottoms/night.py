@@ -23,14 +23,14 @@ from underwear.panels import LEGS
 NIGHT = {
     51: (Cut("cutoffs", 191, 61, 31, 5, 3, (5, 7, 0, 0, 0), 1), night_shorts.frayed),
     52: (Cut("trail", 214, 102, 91, 13, 4, (7, 8, 0, 0, 0), 1), night_shorts.corset),
-    53: (Cut("rocker", 883, 71, 41, 15, 8, (6, 8, 9, 15, 54), 2), night_street.rocker),
+    53: (Cut("rocker", 883, 71, 41, 15, 8, (6, 8, 9, 15, 64), 2), night_street.rocker),
     54: (Cut("cutout", 828, 54, 25, 28, 4, (5, 5, 6, 5, 7), 1), night_street.cutout),
     55: (Cut("rave", 868, 52, 33, 54, 106, (33, 54, 78, 71, 44), 6), night_street.rave),
-    56: (Cut("palazzo", 884, 95, 55, 17, 47, (23, 35, 53, 65, 92), 6), night_evening.fans),
+    56: (Cut("palazzo", 884, 95, 55, 17, 47, (23, 35, 53, 65, 114), 6), night_evening.fans),
     57: (Cut("biker", 858, 83, 37, 22, 14, (13, 17, 18, 12, 21), 2), night_street.biker),
     58: (Cut("tuxedo", 849, 99, 73, 9, 17, (16, 20, 19, 13, 24), 1), night_evening.tuxedo),
     59: (Cut("chain", 272, 78, 40, 31, 26, (17, 32, 54, 0, 0), 3), night_shorts.chains),
-    60: (Cut("flounce", 884, 86, 38, 21, 6, (6, 7, 8, 39, 67), 2), night_evening.flounces),
+    60: (Cut("flounce", 884, 86, 38, 21, 6, (6, 7, 8, 32, 58), 2), night_evening.flounces),
 }
 
 

@@ -33,7 +33,7 @@ def outline(style, angle):
 
 
 def tails(shell, block, cut):
-    """Blend into the leg weights and open long coats above the stride."""
+    """Mark the free panels for hip and knee drape, leaving the waist under the belt."""
     style = cut.style
     gap = {"raven": 1.49, "stars": 0.68}.get(style, 0)
     count = 80 if style == "owl" else 60
@@ -45,8 +45,9 @@ def tails(shell, block, cut):
     x, z = np.sin(a), np.cos(a)
     depth_at_belt = belt_width(style) / 2
     start = ring(shell, block.waist - depth_at_belt + 0.005, a)
-    start[:, 0] += 0.004 * x
-    start[:, 2] -= 0.004 * z
+    ease = 0.008 if style == "stars" else 0.004
+    start[:, 0] += ease * x
+    start[:, 2] -= ease * z
     rows, colors = [start], []
     previous = 0
     folds = {"forest": 12, "bloom": 9, "owl": 16, "dragon": 10}.get(style, 8)
@@ -74,4 +75,6 @@ def tails(shell, block, cut):
             rows.append(row)
             colors.append(trim)
         previous = end
+    first = shell.count
     drape(shell, rows, colors, not gap)
+    shell.tail = first, shell.count

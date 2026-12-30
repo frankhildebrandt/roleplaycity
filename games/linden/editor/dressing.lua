@@ -147,4 +147,12 @@ function Dressing.toggleable(key)
     return key ~= "dye" and key ~= "pants"
 end
 
+-- Only the last detail on these pages depends on a particular cut.
+function Dressing.available(look, key)
+    if key == "shoePattern" then return look.shoeCut == 257 end
+    if key == "boxerPattern" then return look.bottom == 176 end
+    if key == "dressGraphic" then return look.dress == 120 end
+    return true
+end
+
 return Dressing

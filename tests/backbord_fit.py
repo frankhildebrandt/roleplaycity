@@ -6,12 +6,13 @@ import re
 
 import numpy as np
 
-from costumes_fit import envelope, layouts, poses, read
+from costumes_fit import coverall, envelope, layouts, poses, read
 from drape_fit import attribute
 from revier_fit import cuffs
 from tattoo_layers import Part, joined
 from torso_fit import build, garments
 from underwear_assets import border, material, shapes
+from underwear_legs import lower
 from wardrobe_assets import ASSETS, Library
 
 
@@ -20,7 +21,7 @@ RIGS = ("male", "female")
 
 
 def coveralls(lib, head, feet, arm):
-    """Check the cuff lengths used by gloves and close every leg except the two short pairs."""
+    """Check sleeve lengths, short suit skin joins and the open ankles of the long suits."""
     sleeves = (1.885, 1.18, 1.34, 1.81, 1.925, 1.60, 0.61, 0.845, 0, 0)
     assert len(lib.meshes) == 32
     for cut, sleeve in enumerate(sleeves, start=26):
@@ -38,9 +39,12 @@ def coveralls(lib, head, feet, arm):
             assert joined(parts[3], feet) == 42
         if sleeve:
             cuffs(parts[:2], arm, sleeve)
-        points, faces, rim = envelope(parts)
-        assert len(rim) == len(border(*parts)) == (122 if short else 82)
-        assert (rim[:, 1] < 0.22).sum() == (40 if short else 0)
+        if short:
+            points, faces, rim = envelope(parts)
+            assert len(rim) == len(border(*parts)) == 122
+            assert (rim[:, 1] < 0.22).sum() == 40
+        else:
+            points, faces = coverall(parts)
         hem = min(part.points[:, 1].min() for part in parts[:2])
         lower, upper = (0.55, 0.78) if short else (0.06, 0.15)
         assert lower < hem < upper
@@ -61,7 +65,7 @@ def fabric(lib, name, roles, omitted=()):
 
 
 def briefs(lib, rig, feet):
-    """Match the original waist and both ankles, including the point and both shirt fits."""
+    """Match the original waist and both ankles, and leave both boxers open around the bare thigh."""
     assert len(lib.meshes) == 24
     original = Library("underwear-" + rig)
     base = []
@@ -69,9 +73,9 @@ def briefs(lib, rig, feet):
         part = Part(original, name)
         shapes(original, name, part)
         base.append(part)
-    edges = border(*base, fitted=True)
+    edges, outline = border(*base, fitted=True), border(*base)
     hems = []
-    panels = {34: {0, 1, 2, 4}, 40: {1, 2, 4, 9}}
+    panels = {34: {0, 1, 2, 4, 6}, 38: {0, 1, 2, 6, 13}, 40: {1, 2, 4, 9}}
     for cut in range(34, 42):
         cloth, _ = fabric(lib, f"briefs{cut}", panels.get(cut, {0, 1, 2, 13}))
         waist, legs = [Part(lib, f"{key}{cut}") for key in ("waist", "legs")]
@@ -80,7 +84,12 @@ def briefs(lib, rig, feet):
             omitted = ("fitness-decr",) if key == "legs" and rig == "female" and cut in (39, 40) else ()
             material(lib, name, part, rig)
             shapes(lib, name, part, omitted)
-        assert border(cloth, waist, legs, fitted=True) == edges and joined(legs, feet) == 42
+        parts = {f"briefs{cut}": cloth, f"waist{cut}": waist, f"legs{cut}": legs}
+        if cut in (34, 38):
+            assert lower(lib, parts, cut, True) == outline
+        else:
+            assert border(cloth, waist, legs, fitted=True) == edges
+        assert joined(legs, feet) == 42
         hems.append(cloth.points[:, 1].min())
     assert min(np.diff(sorted(hems))) > 0.020
 

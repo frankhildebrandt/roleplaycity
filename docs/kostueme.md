@@ -72,7 +72,7 @@ Kleid, Jacke und Unterwäsche, solange es getragen wird.
 Frühere vollständige Badeoutfits haben Vorrang vor dem gespeicherten Kostüm.
 Dienstkleidung und die Vorschau im Tätowierstudio blenden auch Tierköpfe aus.
 
-Jeder Schnitt hat eine geschlossene, blickdichte Hose, auch unter einem Rock.
+Jeder Schnitt hat eine blickdichte Hose, auch unter einem Rock.
 Die Stoffteile verwenden Material 15. Die zweite UV-Koordinate trennt Druck,
 Band, Naht, Spitze, Perlmutt und Pailletten. Beim Paillettenwert 5 stellt die
 zweite Komponente den Farbverlauf ein. Das Licht reagiert auf die Blickrichtung.
@@ -82,9 +82,28 @@ Hauttextur mit den ursprünglichen UV-Inseln für Tätowierungen. Die sichtbaren
 Beine gehen als Rückgabewert an `Stockings.fit`. Fußteile schließen mit
 `tucked = 0` an. Handschuhe und Schuhe bleiben separat wählbar.
 
-Die [Overalls 20 bis 23](rollenmode-werkstatt.md) schließen am Knöchel.
-Sie nutzen `tucked = 1` für die Fußteile und bringen eigene Hautanschlüsse
-für Hals und Arme mit. Ihr Generator und ihre Passformtests stehen bei der Rollenmode.
+Beim Matrosenanzug, bei Korallenriff und Nordlicht fallen die ausgestellten
+Hosenbeine frei um die Waden. Bei Sternwarte umschließen die Glockenärmel
+den Unterarm. Die [1,6 mm schmalen Umschläge](../scripts/characters/dresses/cuffs.py)
+liegen innen am Stoff. Arme und Beine reichen über den sichtbaren Rand hinaus,
+damit beim Beugen keine Lücke entsteht.
+
+Die [Schöße und Überröcke](../scripts/characters/costumes/tails.py) der
+Schnitte 7–9, 11–14 und 16 hängen vom Gürtel herab. Hauptstoff und Besatz
+nutzen wie bei den Kleidern die Hüft- und Kniehöhe des jeweiligen Körpers
+in der ersten UV-Koordinate. So kann beim Gehen das vordere Bein den Stoff
+anheben, während er im Sitzen auf beiden Oberschenkeln aufliegt.
+`Costumes.tails` koppelt die beiden Farben an dieselbe Absatzhöhe und
+Saumbewegung. Die Hose darunter folgt weiterhin jedem Bein einzeln.
+
+Die langen Overalls aus [Werksiel](rollenmode-werkstatt.md),
+[Faltensteg](betriebsmode-schnitte.md), [Revier](reviermode-schnitte.md)
+und [Backbord](herrenbackbord.md) haben offene Hosenbeine. Am Knöchel
+folgt der 3 mm starke Umschlag den letzten 12 mm der jeweiligen Stoffbahn.
+Die Weite über der Wade bestimmt, wie weit er beim Schritt nachgeben kann.
+Das feste Arbeitsgewebe bewegt sich dabei halb so weit wie ein gleich
+weit geschnittener dünner Stoff. Die Fußteile reichen mit `tucked = 1`
+hinein. Die kurzen Schnitte 32 und 34 behalten eigene Beine für Strümpfe.
 
 Beim Eulenball folgt die Maske dem Kopfgelenk. Ein Tierkopf verdeckt sie,
 bis du ihn abnimmst. `Costumes.masked(look)` signalisiert bei beiden Varianten,
@@ -131,8 +150,8 @@ LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/costumes.lua
 
 Der [Geometrietest](../tests/costumes_fit.py) prüft 2.268 Passformen aus zwei
 Grundkörpern, 18 Schnitten, neun Staturen und sieben Muskelstufen. Er kontrolliert
-Nähte, Formgewichte, Druckmasken, Augenöffnungen, die geschlossene Hülle der
-Tieranzüge und die Deckung im Stehen und Sitzen.
+Nähte, Formgewichte, Druckmasken, offene Säume, Augenöffnungen, die geschlossene
+Hülle der Tieranzüge und die Deckung im Stehen und Sitzen.
 Der [Halstest](../tests/costumes_heads.py) setzt die getrennten Dreiecke zu
 den Originalen zusammen und prüft die Halsnaht bei sechs Kopfhaltungen und
 neun Körperformen. Die [Lua-Tests](../tests/costumes.lua) kombinieren alle

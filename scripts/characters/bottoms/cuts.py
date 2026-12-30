@@ -50,7 +50,7 @@ JEANS = {"mom", "straight", "slim", "bootcut", "flare", "cutoffs", "carpenter", 
 # The extension has its own GLB so the existing library can remain byte-identical.
 EXTRA = {
     25: Cut("mom", 816, 98, 42, 43, 26, (24, 27, 24, 16, 18), 3),
-    26: Cut("straight", 872, 72, 36, 13, 16, (10, 13, 23, 28, 47), 2),
+    26: Cut("straight", 872, 72, 36, 13, 16, (10, 13, 23, 28, 50), 2),
     27: Cut("slim", 835, 62, 33, 12, 4, (5, 6, 8, 6, 10), 1),
     28: Cut("bootcut", 887, 66, 35, 18, 11, (7, 9, 12, 24, 58), 2),
     29: Cut("flare", 891, 94, 40, 48, 7, (7, 8, 10, 53, 105), 3),

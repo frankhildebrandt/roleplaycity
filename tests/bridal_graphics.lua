@@ -142,5 +142,6 @@ return function(renderer)
     closeup(renderer, "corset", {30, 31, 32, 34})
     closeup(renderer, "creative", {48, 49, 50, 51})
     closeup(renderer, "shoulder", {52, 53, 54, 55})
+    closeup(renderer, "sleeves", {27, 37, 49, 53})
     print("PASS bridal | 20 gowns, both rigs, all dyes and prints, shared lining, seated and running")
 end

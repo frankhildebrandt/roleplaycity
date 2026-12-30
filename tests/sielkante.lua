@@ -24,6 +24,7 @@ local function shop(body)
         local slot, id, brand, first, last = unpack(row)
         local entry = Style[id]
         local picker = Picker.new(start, entry[1], entry.view)
+        picker:arrange("brands")
         local group
         for i, section in ipairs(picker.groups) do
             if section.brand == brand then

@@ -8,9 +8,9 @@ Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil
 
 ## Figur und Einstellungen
 
-**K** öffnet den Charaktereditor auf der Seite **Stil**. Wähle **Oberteile → Tops** und drücke **F** für die normale Kleiderauswahl. Unter **Korsagen** stehen die drei bisherigen und die 25 neuen Schnitte zusammen. Der erste Eintrag zieht das Oberteil aus.
+**K** öffnet den Charaktereditor auf der Seite **Stil**. Klicke neben der Figur auf **Oberteil** und drücke **F** für die Kleiderauswahl. Unter **Schnitte → Korsagen** stehen alle 35 Korsagen und Mieder zusammen.
 
-**B** auf der Seite **Stil** öffnet die Klint-Kollektion. Sie enthält 500 Kleidungsstücke und Accessoires, 150 Teile Unterwäsche, 100 Teile Bademode und 25 Korsagen. **Tab** wechselt die Kategorie, **Q** und **E** wechseln den Stil. **Alle** hebt den Stilfilter auf. **R** stellt die Kleidung vom Beginn der Anprobe wieder her. Übernimm die Auswahl und bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten und gilt bis zum Ende der Labor-Sitzung.
+Über der Auswahl sortierst du dieselben Teile nach **Schnitten**, **Anlässen** oder **Marken**. **M** wechselt die Sortierung, **Q** und **E** die Gruppe darunter. **Tab** zeigt die übrigen Arten am selben Platz, etwa Sakkos neben Jacken. **R** legt das Teil ab. **Eingabe** zieht es an, **Esc** führt ohne Änderung zurück. Bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten und gilt bis zum Ende der Labor-Sitzung.
 
 **O** oder **F3** öffnet die Einstellungen für Grafik, Licht, Effekte und Maus. Die Vorschau reagiert direkt auf Änderungen. Das Labor speichert seine Einstellungen getrennt vom Spiel. Schließe offene Menüs vor einem Kartenwechsel.
 

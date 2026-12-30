@@ -46,7 +46,9 @@ def unit(vectors):
 
 
 def skin(piece, model, name, material=SKIN, *, lining=False):
-    """Preserve both UV indices at each OBJ seam, including the shared ankle edges."""
+    """Keep the original ankle UVs, including when a loose cuff overlaps a separate leg cut."""
+    if material == LEGS and piece.legs is not None:
+        piece = piece.legs
     keep = piece.material >= CLOTH if lining else piece.material == material
     faces = piece.faces[keep]
     uv = piece.uv[keep]
@@ -101,7 +103,8 @@ def garment(piece, model, name):
     export(model, name, shell, roles, positions, weights, deltas, smooth, lace, fabric_uv=fabric_uv)
 
 
-def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None, fabric_uv=None, fringe=()):
+def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *,
+           pivots=None, fabric_uv=None, fringe=(), drape=None):
     """Keep each role constant per triangle and accept a cut's own grain coordinates in metres."""
     pairs = np.column_stack((faces.ravel(), np.repeat(roles, 3)))
     unique, corners = np.unique(pairs, axis=0, return_inverse=True)
@@ -116,7 +119,7 @@ def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, 
     secondary = np.column_stack((role, np.where(role == LACE, lace[vertex], 0)))
     mesh = SimpleNamespace(uv=uv, triangles=np.stack((faces, corners.reshape(-1, 3)), axis=2),
                            uv_detail=secondary, normals=smooth)
-    model.library.part(name, mesh, points, weights, "fabrics.png", targets=deltas, visible=False)
+    model.library.part(name, mesh, points, weights, "fabrics.png", targets=deltas, visible=False, drape=drape)
     model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
     if fringe:
         strands = np.zeros((len(points), 2))

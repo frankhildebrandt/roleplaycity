@@ -3,7 +3,9 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Stature = require("games.linden.character.stature")
 local Studio = require("tests.studio")
+local Tailoring = require("games.linden.character.tailoring")
 local Wardrobe = require("games.linden.character.wardrobe")
+local Denim = require("tests.street_denim")
 
 assert(os.ensureDirectory("build"))
 window.open(1800, 1210, "Hosen", true)
@@ -20,7 +22,7 @@ assert(#dyes == 50 and Bottoms.names[#dyes] == "Puddle-Jeans")
 -- A matching legacy suit must split when the trousers are replaced.
 local function outfit(body, cut)
     local look = Look.neutral()
-    look.body, look.bottom, look.bottomColor, look.bottomPrint = body, cut, dyes[cut], 1
+    look.body, look.bottom, look.bottomColor, look.bottomPrint = body, cut, dyes[cut] or Denim[cut].dye, 1
     look.outfit, look.trousers, look.shoes, look.socks = 4, 4, 2, 2
     return look
 end
@@ -29,38 +31,57 @@ local function fitted(look)
     local restored = Look.decode(Look.encode(look))
     assert(restored.bottom == look.bottom and restored.bottomColor == look.bottomColor)
     assert(restored.bottomPrint == look.bottomPrint)
+    if look.bottom == 176 then assert(restored.boxerPattern == look.boxerPattern) end
     local _, parts = Wardrobe.fit(restored)
-    local mesh, stockings, count = nil, false, 0
+    local street = Denim[look.bottom]
+    local variant = street and Fabrics.style(look.bottomPrint, 43) or Tailoring.cloth(look, "bottom")
+    local mesh, stockings, count, layers = nil, false, 0, {}
     for i, part in ipairs(parts) do
         assert(part.kind ~= 14 or part.variant > 5)
-        if part.kind == 15 and part.color == Fabrics.palette[look.bottomColor] and part.variant == look.bottomPrint then
+        if part.kind == 15 and part.color == Fabrics.palette[look.bottomColor] and part.variant == variant then
             assert(mesh ~= part.mesh and part.mesh and part.texture and not part.transparent)
             count = count + 1
             mesh = part.mesh
-            stockings = parts[i + 1].kind == 16
+            local nextPart = street and Denim.check(restored, parts, i) or i + 1
+            for j = i + 1, nextPart - 1 do layers[#layers + 1] = parts[j].mesh end
+            stockings = parts[nextPart].kind == 16
+            if street and street.legs then
+                local legs = parts[nextPart]
+                assert(legs.kind == 1 or stockings)
+                assert(legs.color == parts[1].color and legs.texture and not legs.transparent)
+                if stockings then assert(legs.accent == Fabrics.palette[look.stockingsColor]) end
+            end
         end
     end
     assert(count == ((look.bottom == 4 or look.bottom == 17) and 2 or 1))
-    return assert(mesh), stockings
+    return assert(mesh), stockings, layers
 end
 
--- Check cache reuse across dye changes, both waist fits and two different sources of upper skin.
-local function check(body)
-    local cropped = 0
-    for cut = 2, #dyes do
-        local look = outfit(body, cut)
-        local tucked = fitted(look)
-        look.bottomColor, look.bottomPrint, look.trousers = 8, 11, 8
-        assert(fitted(look) == tucked)
-        look.top, look.topColor, look.topPrint = 5, 2, 1
-        look.socks, look.stockings, look.stockingsColor = 4, 6, 3
-        local curved, legs = fitted(look)
-        assert(curved ~= tucked)
-        if legs then cropped = cropped + 1 end
-        look.outfit, look.top, look.bra, look.braColor, look.braPrint = 8, 1, 3, 2, 1
-        assert(fitted(look) == curved)
+-- Dyes and independent underwear prints retain the same meshes. Only the fitted waist changes them.
+local function check(body, cut)
+    local look = outfit(body, cut)
+    local tucked, _, original = fitted(look)
+    look.bottomColor, look.bottomPrint, look.trousers = 8, 11, 8
+    for pattern = 1, cut == 176 and Look.limits.boxerPattern or 1 do
+        look.boxerPattern = pattern
+        local printed, _, layers = fitted(look)
+        assert(printed == tucked)
+        for i, mesh in ipairs(original) do assert(layers[i] == mesh) end
     end
-    assert(cropped == 16)
+    look.top, look.topColor, look.topPrint = 5, 2, 1
+    look.socks, look.stockings, look.stockingsColor = 4, 6, 3
+    if cut == 175 then look.stockings, look.stockingsWeave = 22, 5 end
+    local curved, legs, layers = fitted(look)
+    assert(curved ~= tucked)
+    for i, mesh in ipairs(original) do assert(layers[i] ~= mesh) end
+    if cut == 173 then
+        look.top = 223
+        local biker = fitted(look)
+        assert(biker ~= tucked and biker ~= curved)
+    end
+    look.outfit, look.top, look.bra, look.braColor, look.braPrint = 8, 1, 3, 2, 1
+    assert(fitted(look) == curved)
+    return legs
 end
 
 -- Keep the original sheets unchanged. Fill spare tiles with the old baggy and flared cuts.
@@ -95,8 +116,35 @@ local function sheet(body, name, setup)
     catalogue(body, name, setup, true)
 end
 
+-- Show the pocket bags, fishnet through the tears, both belts and all four boxer prints.
+local function street(body)
+    Studio.sheet(renderer, "bottoms-street-" .. body, 5, 4, function(p, i)
+        local cut, row = 173 + (i - 1) % 5, math.ceil(i / 5)
+        local look = outfit(body, cut)
+        look.top, look.topColor, look.boxerPattern = 7, 17, row
+        if cut == 175 then look.stockings, look.stockingsWeave, look.stockingsColor = 22, 5, 23 end
+        p.yaw, p.id = 0.15, 1
+        if row == 2 then p.yaw, look.build, look.fitness = 3.28, 9, 1 end
+        if row == 3 then p.yaw, p.speed, p.lead = -0.75, 5.8, 90 end
+        if row == 4 then
+            p.state.sitting, p.yaw = true, 0.53
+            look.hipWidth, look.thighSize, look.belly = 9, 9, 9
+        end
+        p.state.look = Look.encode(look)
+        local scale = Stature.scale(body, look.height) * (body == 1 and 1.075 or 1)
+        local focus = row == 4 and 0.43 or row == 3 and 0.55 or 0.52
+        return (row == 3 and 10.4 or 9.6) * scale, focus * scale, 0
+    end)
+end
+
 for body = 1, 2 do
-    check(body)
+    local cropped = 0
+    for cut = 2, #dyes do
+        if check(body, cut) then cropped = cropped + 1 end
+    end
+    assert(cropped == 16)
+    for cut = 173, 177 do assert(check(body, cut) == (Denim[cut].legs == true)) end
+    street(body)
     sheet(body, "front", function() end)
     sheet(body, "print", function(p, look, i)
         p.yaw, look.skin, look.bottomPrint = 0.67, (i - 1) % 6 + 1, (i - 2) % #Fabrics.prints + 1
@@ -152,4 +200,4 @@ Studio.sheet(renderer, "bottoms-puddle", 4, 2, function(p, i)
     return 4.23, 0.305, 0
 end)
 assert(not window.visible())
-print("PASS bottoms | 49 cuts, both rigs, waist and leg caches, prints, details, run and seat")
+print("PASS bottoms | 49 original and 5 street cuts, both rigs, waist and leg caches, layered prints, run and seat")

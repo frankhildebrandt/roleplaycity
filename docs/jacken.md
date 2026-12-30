@@ -1,26 +1,30 @@
 # Jacken
 
-**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 119
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 145
 stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
 Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
 Alle Schnitte lassen sich mit den 128 Farben und 128 Mustern aus dem
-[Stoffkatalog](stoffe.md) kombinieren.
+[Stoffkatalog](stoffe.md) kombinieren. Die Anprobe sortiert die Modelle
+zuerst nach Schnitten wie **Hoodies**, **Mäntel**, **Westen** und **Blazer**.
+Die Kollektionen zeigen dir alle Modelle eines Modehauses zusammen.
 
 Die [fünf Modehäuser](modemarken.md#jacken) ergänzen die Tabelle um 57 Modelle. Sie
 bieten formelle Blazer und Boleros (54–66), Motorrad- und Clubjacken (67–78),
 Streetwear (79–91), Arbeits- und Wetterjacken (92–103) sowie
 [Rollenmode von Tidenbruch](rollenmode-oberteile.md) (104–110). Dazu kommen die drei
 [Jacken der Betriebe](betriebsmode-schnitte.md) (111–113) und sechs Schnitte
-von [Kaimasche](reviermode-schnitte.md) (114–119). Die [Passform](jackenpassform.md) berücksichtigt
+von [Kaimasche](reviermode-schnitte.md) (114–119). Die fünf Häuser am
+[Nordsteg](herrennordsteg.md) ergänzen 26 weitere Schnitte (120–145).
+Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
 ## Öffnen und schließen
 
-Bei 92 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
+Bei 116 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
 eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
-oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe lässt
-sich der Wechsel wie ein Kleidungswechsel rückgängig machen. Im eigenen
-Kleiderschrank wird er direkt übernommen. Der Verschluss kostet nichts.
+oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe und im
+eigenen Kleiderschrank lässt sich der Wechsel wie ein Kleidungswechsel
+rückgängig machen. Der Verschluss kostet nichts.
 
 Die [Verschlüsse](../games/linden/character/fastenings.lua) geben pro Schnitt
 den Weg der Hand und die Höhe des ersten und letzten Verschlusspunkts vor.
@@ -93,7 +97,7 @@ erscheinen vorn als kleiner Aufnäher und hinten als großes Emblem. Sie bleiben
 beim Umfärben erhalten. Die Arbeitskleidung hat rein optische Details. Die
 Warnstreifen verwenden das Kontrastband des Stoffs.
 
-Alle Schnitte ab 23 haben einen offenen Grundschnitt. Unter dem Kurzblazer bleibt das Shirt sichtbar,
+Die Modelle 23 bis 53 haben einen offenen Grundschnitt. Unter dem Kurzblazer bleibt das Shirt sichtbar,
 unter der kurzen Jeansjacke die Schnürung einer Korsage. Zum Strandkimono passen
 ein Triangel-Bikini und ein einseitiges Crop-Top. Die [Deichwacht](../scripts/characters/coats/outdoor.py)
 ist eine erfundene Inselwache. Ihre Weste verleiht keine Dienstrechte. Die fünf
@@ -106,7 +110,7 @@ Stoffbahnen, Nähten und Beschlägen aufgebaute Rückenbilder.
 [`Coats.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/coats.lua)
 liest `coat`, `coatColor` und `coatPrint` aus dem Look. Bei Platz 1 oder einer
 unbekannten Nummer fügt der Aufruf nichts hinzu. Bei den geschlossenen Schnitten
-4, 10, 17 und 18 verdecken `coatN` und `coatTrimN` das gewählte Oberteil. Beim
+4, 10, 17, 18, 111 und 112 verdecken `coatN` und `coatTrimN` das gewählte Oberteil. Beim
 Ablegen wird es wieder sichtbar. Die offenen Schnitte `openCoatN` bis 22 und
 die klassischen Jacken `jacketN` stammen aus der Bibliothek `separates`. Für
 23 bis 53 lädt die Garderobe beim ersten Anziehen je Grundkörper die eigene
@@ -130,6 +134,19 @@ und hinter den Vorderkanten Platz für Blusenkragen und locker fallende Oberteil
 Die Seiten bleiben bei den taillierten Modellen eingezogen. Unter den
 Dreiviertelärmeln des Kurzblazers bleiben lange Blusenmanschetten sichtbar.
 
+Bei geschlossenen Jacken schlägt der [Generator](../scripts/characters/coats/edges.py)
+den unteren Rand um 2,5 mm nach innen und führt das Futter 8 mm zurück.
+Das lässt die Öffnung über der Hose frei. An den weiten Ärmeln der Schnitte
+8, 11, 13, 14, 17 und 18 reicht die Haut mit ihren Tätowierungen einige
+Zentimeter in den Ärmel hinein. Die Glockenärmel von 17 und 18 werfen
+Längsfalten. Kragen und enge Bündchen schließen weiterhin an die Haut an.
+
+Bei offenen Jacken können die unteren Vorderkanten beim Drehen einzeln
+nachschwingen. Das Futter folgt dem Saum. Ein kurzer Bolero gibt weniger
+nach als ein langer Mantel. Bei gleicher Weite dämpft eine dicke Steppung
+die Bewegung stärker als ein dünner Stoff. Die [Passform](jackenpassform.md)
+beschreibt, wo der Schnitt dafür Spiel lässt.
+
 ## Herstellung und Prüfung
 
 Der [Generator](../scripts/characters/coats/build.py) nutzt die lokalen
@@ -137,18 +154,30 @@ Der [Generator](../scripts/characters/coats/build.py) nutzt die lokalen
 Schnittwerkzeuge für Wäsche, Oberteile und Kleider. Er schreibt
 `coats-male.glb`, `coats-female.glb`, `coats-open-male.glb` und
 `coats-open-female.glb` nach `assets/characters/`. Mit `--open-only` erzeugt er
-nur die beiden Erweiterungen. Mit `--output` lässt sich ein anderes Ziel wählen.
+nur die beiden Erweiterungen. Mit `--pack` entstehen die einzelnen Kollektionen,
+mit `--output` lässt sich ein anderes Ziel wählen.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/coats/build.py
+for pack in atelier rider metro baltic shift; do
+    build/characters/venv/bin/python -B scripts/characters/coats/build.py --pack "$pack"
+done
+build/characters/venv/bin/python -B scripts/characters/trade/build.py --pack coats
+build/characters/venv/bin/python -B scripts/characters/revier/build.py --pack coats
+build/characters/venv/bin/python -B scripts/characters/nordsteg/build.py
 build/characters/venv/bin/python -B tests/coats_fit.py
+build/roleplaycity check3d cloth coat 31
+build/roleplaycity check3d cloth coat 50 fit
 luajit tests/coats.lua
 ```
 
 Die Geometrieprüfung vergleicht Skelett, Gewichte, Hals- und Handanschlüsse,
 Stoffmasken und geschlossene Querschnitte an Brust und Bund für alle 63
 Kombinationen aus Statur und Muskulatur je Grundkörper. Sie prüft auch den
-Überlappungsbereich der sieben Hosen und der Shorts. Bei den Erweiterungen
+Überlappungsbereich der sieben Hosen und der Shorts sowie die freien Säume
+und den Überstand der Arme im Ärmel. Die [Prüfung der Saumbewegung](../tests/coat_motion.py)
+vergleicht beide Vorderkanten, den festen Halsausschnitt und den Gleichlauf
+der umgeschlagenen Stofflagen in allen Jackenbibliotheken. Bei den Erweiterungen
 misst sie die Öffnung vorn, die Weite an der Taille und die Position beider
 Ärmelenden oder Armlöcher sowie die elf Rückenbilder der Einsatzweste und der
 Kutten. Der Lua-Test variiert alle 16.384 Farb- und Musterpaare je Schnitt und

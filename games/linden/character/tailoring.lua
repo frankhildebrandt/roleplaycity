@@ -3,6 +3,20 @@ local Pieces = require("games.linden.character.separates")
 local Tailoring = {}
 local rigs = {}
 
+-- Suit cuts whose bindings, seams and buttons follow a dark cloth. Satin and velvet already do.
+local suits = {coat = {}, jacket = {[3] = true}, bottom = {}}
+for _, cut in ipairs({19, 25, 30, 54, 55, 56, 57, 58, 59, 64, 65, 113, 135, 136, 137, 139,
+                      146, 147, 148, 150, 152, 159, 204, 211}) do
+    suits.coat[cut] = true
+end
+for _, cut in ipairs({58, 71, 72, 74, 75, 97, 98, 100, 104, 105, 107, 109}) do suits.bottom[cut] = true end
+
+-- Combine the chosen pattern with the tonal trim of a suit.
+function Tailoring.cloth(look, slot)
+    local pattern = look[slot .. "Print"] or 1
+    return suits[slot][look[slot]] and Fabrics.style(pattern, Fabrics.tonal) or pattern
+end
+
 -- Cache by library and body so a shirt and undershirt can share the same bind pose.
 function Tailoring.rig(body, library)
     local name = (library or "separates") .. (body == 1 and "-male" or "-female")
@@ -24,7 +38,7 @@ function Tailoring.outer(look, add, slot)
     local dye = Fabrics.palette[look[slot .. "Color"] or 1]
     local shape = look.build .. look.fitness
     local coat = add(name, Fabrics.texture, 15, dye, shape, Tailoring.rig(look.body))
-    coat.variant = look[slot .. "Print"] or 1
+    coat.variant = Tailoring.cloth(look, slot)
 end
 
 -- Only the outermost shirt contributes the exposed neck and arms.

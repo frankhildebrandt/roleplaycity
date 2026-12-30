@@ -7,11 +7,12 @@ import numpy as np
 
 from baltic_coats_fit import openings, sleeve_radius
 from separates_fit import front
-from tattoo_layers import Part, joined
+from tattoo_layers import Part
+from top_openings import check_join
 from tops_mode_fit import clasp, print_area
 from tops_night_fit import coverage
 from torso_fit import build, garments
-from underwear_assets import border, shapes
+from underwear_assets import shapes
 from underwear_waist import section
 from wardrobe_assets import Library
 from dresses.shell import loops
@@ -68,11 +69,10 @@ def shirts(lib, base, rig, shoulder, hip):
             names.update((name, skin))
             cloth = fabric(lib, name)
             trim = Part(lib, skin)
-            assert trim.texture == f"layers-{rig}11.jpg" and joined(head, trim) == 85
+            assert trim.texture == f"layers-{rig}11.jpg"
             trim.check_atlas()
             trim.check_shapes()
-            ends = {a for a, _ in border(cloth, trim)}
-            assert len(ends & set(map(tuple, head.keys))) == 82
+            check_join(lib, cloth, trim, head, cut if family == "top" else None)
             _, weld = np.unique(cloth.keys, axis=0, return_inverse=True)
             assert len(list(loops(weld[cloth.faces]))) == (3 if cut == 57 else 4)
             if cut in (10, 62):

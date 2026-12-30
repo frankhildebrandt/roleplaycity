@@ -73,6 +73,7 @@ if arg[3] == "backs" then
     examples("sitzen-hinten", function(p) p.yaw, p.state.sitting = math.pi, true end)
     return
 end
+if arg[3] == "screens" then return require("tests.wardrobe_screens_graphics")(renderer) end
 if arg[3] == "gallery" then
     return require("tests.wardrobe_gallery_graphics")(renderer, fitting)
 end

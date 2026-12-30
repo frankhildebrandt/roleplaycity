@@ -6,7 +6,6 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dresses.pack import compact
 from layers_mesh import Model
 from source import OUTPUT
 from tops.cuts import CUTS, FASHION
@@ -38,10 +37,7 @@ def bake(body, height, output, library="tops"):
         skin(piece, model, f"topTrim{index}")
         if cut.drop < 400:
             variants(piece, block, pattern, index)
-    if library == "tops":
-        compact(model.library)
-    else:
-        pack(model.library)
+    pack(model.library)
     path = output / f"{library}-{body}.glb"
     model.library.save(path)
     print(f"{path}: {len(cuts)} tops, {path.stat().st_size / 2**20:.2f} MiB")

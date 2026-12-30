@@ -1,7 +1,7 @@
 # Revierwechsel · Kopf, Hände und Gürtel
 
 Im Modehaus öffnet **K** die Anprobe. Die Gruppe **Revier** findest du unter
-**Hüte & Caps**, **Kopf → Maske**, **Stulpen** und **Gürtel**. Jedes der zwölf
+**Hüte & Caps**, **Maske**, **Stulpen** und **Gürtel**. Jedes der zwölf
 Modelle passt beiden erwachsenen Figuren. **Mitnehmen** übernimmt die Auswahl
 kostenlos in die Garderobe.
 

@@ -7,8 +7,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
 
+from cloth_edges import dress_hem
 from costumes_fit import envelope, layouts, poses
+from dress_sleeves import sleeve, tucked
 from drape_fit import attribute, falls, hangs
+from klint_dresses.patterns import PATTERNS
 from tattoo_layers import Part, joined
 from underwear_assets import border, shapes
 from wardrobe_assets import Library
@@ -22,6 +25,8 @@ def check(body):
     shorts, legs = (Part(lower, name) for name in ("danceShorts", "dressLegs"))
     lining = np.vstack([part.points[part.faces] for part in (shorts, legs)])
     hip, knee = (-base.bind[base.joints.index(joint), 13] for joint in ("thigh_r", "calf_r"))
+    layers = Library("layers-" + body)
+    body_edge = border(Part(layers, "sportSkin"), Part(layers, "sport"))
     seen = set()
     for group in range(1, 11):
         lib = Library(f"dresses-klint-{group}-{body}")
@@ -50,7 +55,9 @@ def check(body):
             if edge < knee:
                 falls(triangles, edge, (body, name))
             points, faces, rim = envelope((cloth, trim))
-            assert len(rim) == len(border(cloth, trim)), (body, name)
+            tucked(lib, trim, PATTERNS[index])
+            arm = sleeve(lib, name, cloth, PATTERNS[index])
+            assert dress_hem(border(cloth, trim), body_edge, rim, hip, arm), (body, name)
             poses(lib, np.vstack((points, shorts.keys)), np.vstack((faces, shorts.faces + len(points))))
     print(f"PASS {body} | {len(seen)} distinct hems, seams, 63 body shapes, standing and seated", flush=True)
 

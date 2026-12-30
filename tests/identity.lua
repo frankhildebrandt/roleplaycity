@@ -41,6 +41,7 @@ local neutral, released = Look.neutral(), 68
 local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, coat = 192,
                   skirt = 32, belt = 32, headwear = 64, eyewear = 64}
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
+local spacious = {shoeCut = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1}
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)
@@ -57,7 +58,9 @@ for i, field in ipairs(Look.fields) do
         if i > released and v ~= neutral[field] then expected = expected + i - released end
         local latest = previous[field] and v > previous[field]
         local island = oldWidth[field] and v > oldWidth[field]
-        if island then
+        if spacious[field] and v > spacious[field] then
+            assert(code:sub(30, 30) == require("games.linden.symbols")[54] and #code <= Details.longest, field)
+        elseif island then
             local prefix = require("games.linden.symbols")[field == "coat" and 55 or 56]
             assert(code:sub(30, 30) == prefix, field)
         elseif latest then
@@ -67,7 +70,7 @@ for i, field in ipairs(Look.fields) do
         elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
         end
-        assert(#Game.state.encode(me.state) == #code + 3 and #code <= ((island or latest) and 134 or 127), field)
+        assert(#Game.state.encode(me.state) == #code + 3 and #code <= (spacious[field] and Details.longest or (island or latest) and 134 or 127), field)
     end
     for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid
@@ -83,7 +86,7 @@ for _, bust in ipairs({9, 8.0625}) do
     local code = Look.encode(layered)
     local restored = Look.decode(code)
     for field, value in pairs(layered) do assert(restored[field] == value, field) end
-    assert(#code <= 136 and Look.valid(code) and Look.encode(restored) == code)
+    assert(#code <= Details.longest and Look.valid(code) and Look.encode(restored) == code)
     assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
     local pose = Game.state.encode({mode = 1, look = code, sitting = true, car = 63, wave = 0, duty = 10, influence = 5, tank = 0.53})
     local remote = assert(Game.state.decode(pose))

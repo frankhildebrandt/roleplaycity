@@ -86,6 +86,10 @@ lädt [Swimwear.fit](../games/linden/character/swimwear.lua) die ursprünglichen
   So bleiben Motive beim Wechsel zwischen Badeanzug und Bikini an ihrem Platz.
 - Das Badekleid nutzt den [beweglichen Saum](kleider.md) der Kleider.
   Die einfarbige Badehose folgt den Beinen unabhängig vom Faltenrock.
+- Bei 13–15 und den einzeln tragbaren Hosen 9–11 liegen die [offenen
+  Beinabschlüsse](../scripts/characters/swimwear/hems.py) über der Haut.
+  Die 2 mm dicken Umschläge und die Kontraststreifen bewegen sich mit
+  dem Hauptstoff. Der schräge Saum von 15 hat innen einen breiteren Umschlag.
 
 ## Erzeugen und prüfen
 

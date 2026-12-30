@@ -15,7 +15,7 @@ for _, group in ipairs(Clothing.groups) do
     for _, key in ipairs(group) do keys[#keys + 1] = key end
 end
 local released = #keys * 2
-for _, key in ipairs(Collection.fields) do keys[#keys + 1] = key end
+for i = 1, #Collection.fields - #Collection.trims do keys[#keys + 1] = Collection.fields[i] end
 
 function Ownership.empty(key)
     return empty[key] or 1
@@ -66,6 +66,13 @@ extend("coat", 192)
 for _, key in ipairs(keys) do
     if klint[key] then extend(key, klint[key]) end
 end
+-- Later choices follow the complete published block.
+for _, key in ipairs(Collection.trims) do
+    keys[#keys + 1] = key
+    reserve(key, 16)
+end
+extend("neck", 64)
+extend("shoeCut", 1024)
 
 function Ownership.slot(key)
     return index[key] ~= nil

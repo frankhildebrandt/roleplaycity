@@ -8,6 +8,7 @@ from tattoo_layers import Part
 from wardrobe_assets import ASSETS, Library
 from dresses.shell import loops
 
+TIERS = {44: 6, 47: 6, 57: 17, 62: 4}
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
 
@@ -39,6 +40,55 @@ def fingers(library, glove, side):
         assert np.count_nonzero(travel > 0.003) >= 5, name
 
 
+def tiers(keys, distance, rims, count):
+    """Let overlapping tiers move apart while each turned edge follows its own cloth."""
+    assert len(rims) == count and distance.min() == 0
+    assert any(not distance[rim].any() for rim in rims) and max(distance[rim].max() for rim in rims) > 1.5
+    for ring in rims:
+        for i in ring[distance[ring] > 0]:
+            gap = np.linalg.norm(keys[:, :3] - keys[i, :3], axis=1)
+            ply = (keys[:, 3:] == keys[i, 3:]).all(axis=1) & (gap > 0) & (gap < 0.0032)
+            assert ply.any() and (distance[ply] == distance[i]).any()
+
+
+def folds(library, name, piece, rims):
+    """Keep wristbands pinned. Both plies of every loose tier follow the same forearm."""
+    attrs = library.meshes[name]["primitives"][0]["attributes"]
+    cut, side = int(name[7:-1]), name[-1].lower()
+    if cut not in (9, 12, 13, 14, 17, *TIERS):
+        assert "_DRAPE" not in attrs
+        return
+    axis = library.bind[library.joints.index("lowerarm_" + side), 12:15]
+    axis = axis - library.bind[library.joints.index("hand_" + side), 12:15]
+    axis /= np.linalg.norm(axis)
+    travel = library.read(attrs["_DRAPE"]).reshape(-1, 3).astype(float)
+    moving = travel[:, 1] > 0
+    travel[moving] = (travel[moving] - [128, 0, 128]) * [0.25, -0.25, 0.25]
+    assert 0 < moving.sum() < len(travel) and np.linalg.norm(np.cross(travel, axis), axis=1).max() < 0.23
+    keys, first = np.unique(piece.keys, axis=0, return_index=True)
+    distance = travel[first] @ axis
+    if cut in TIERS:
+        tiers(keys, distance, rims, TIERS[cut])
+        return
+    _, first, groups = np.unique(piece.keys[:, 3:], axis=0, return_index=True, return_inverse=True)
+    assert np.array_equal(travel[first][groups], travel)
+    assert distance.min() == 0 and 1.5 < distance.max() < 16
+    free = []
+    for rim in rims:
+        p = keys[rim, :3]
+        area = np.cross(p, np.roll(p, -1, axis=0)).sum(axis=0) @ axis
+        if area > 0 or cut in (12, 14):
+            assert not distance[rim].any()
+        else:
+            assert distance[rim].min() > 2
+            free.append(distance[rim].mean())
+    assert len(rims) == (6 if cut == 17 else 2)
+    if cut == 17:
+        assert np.allclose(sorted(free), [5, 7, 9], atol=0.25)
+    elif cut in (9, 13):
+        assert len(free) == 1
+
+
 def check(library, name, sign, side):
     piece = Part(library, name)
     assert np.isfinite(piece.keys).all() and np.isfinite(piece.uv).all()
@@ -61,6 +111,7 @@ def check(library, name, sign, side):
         assert bones == {"hand_" + side, "lowerarm_" + side}
     else:
         assert len(rims) >= 2
+        folds(library, name, piece, rims)
     if not name.startswith("armGlove"):
         assert piece.texture == "fabrics.png"
         attrs = library.meshes[name]["primitives"][0]["attributes"]

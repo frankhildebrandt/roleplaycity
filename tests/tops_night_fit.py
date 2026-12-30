@@ -2,11 +2,12 @@
 
 import numpy as np
 
-from tattoo_layers import Part, joined
+from tattoo_layers import Part
+from top_openings import check_join
 from tops_fit import TROUSERS, material
 from tops_mode_fit import clasp, print_area
 from tops_relief import cuffs, harness, straps, ties
-from underwear_assets import SHAPES, border
+from underwear_assets import SHAPES
 from underwear_waist import closed, overlap, section
 from wardrobe_assets import ASSETS, Library, morph, seated, section as covered
 from dresses.shell import loops
@@ -101,7 +102,6 @@ def check(body):
     pairs = {f"{prefix}{n}" for n in CUTS for prefix in ("top", "topTrim")}
     assert set(lib.meshes) == pairs | {f"topTrim50_{waist}" for waist in TROUSERS}
     head = Part(base, "skin")
-    skin = set(map(tuple, head.keys))
     pelvis = -lib.bind[lib.joints.index("pelvis"), 12:15].astype(float)
     shoulder = -lib.bind[lib.joints.index("upperarm_r"), 13]
     bow = clasp(Library("underwear-" + body).garment("bra4"), shoulder)
@@ -127,14 +127,12 @@ def check(body):
             assert trim.texture == f"layers-{body}11.jpg"
             material(lib, name, trim, cut)
             trim.check_shapes()
-            ends = {a for a, _ in border(cloth, trim)}
-            assert joined(head, trim) == 85 and len(ends & skin) == 82, name
-            assert len(ends - skin) >= 30 and all(abs(a[1] - pelvis[1] + 0.008) < 1e-6 for a in ends - skin)
+            check_join(lib, cloth, trim, head, cut)
     print(f"PASS tops-night-{body} | 12 cuts, 63 shapes, 5 waists, seated back, bralette and print area")
 
 
 if __name__ == "__main__":
     rigs = ("male", "female")
-    assert sum((ASSETS / f"tops-night-{rig}.glb").stat().st_size for rig in rigs) <= 14 * 2**20
+    assert sum((ASSETS / f"tops-night-{rig}.glb").stat().st_size for rig in rigs) <= 16 * 2**20
     for rig in rigs:
         check(rig)

@@ -32,21 +32,21 @@ Die verlinkten Produkt- und Archivfotos dienten zum Studium von Schnitt,
 Befestigung und Material. Alle Formen sind für die Figuren neu konstruiert.
 Fotos, Fremdmodelle und reale Markenzeichen sind in den Spieldaten nicht enthalten.
 
-| Hals → Halsschmuck | Eigenes Modell | Detail im Referenzfoto |
+| Hals | Eigenes Modell | Detail im Referenzfoto |
 | --- | --- | --- |
 | 5 Nadelbruch | Offene, gegeneinander gekippte Stahlglieder. Eine schräge Sicherheitsnadel mit roter Wicklung schließt die Kette vorn. | [Drahtöse und gebogener Fang](https://drowningbear.com/products/safety-pin-necklace) |
 | 6 Lotsenknoten | Marineblaues Tau mit oranger Ader und hellen Wicklungen. Ein silberner Schäkel hängt am Messingbolzen. | [Bogen und Querbolzen](https://www.etsy.com/listing/656986363/mens-leather-necklace-shackle-necklace) |
 | 7 Lichttreppe | Nach vorn wachsende Perlen, drei abgestufte Goldstege und ein facettierter grüner Tropfen. | [Abgesetzter Tropfen unter der Fassung](https://www.etsy.com/listing/1885824341/art-deco-fan-pendant-with-emerald) |
 | 8 Türgold | Breiter Halsreif mit polierten Kanten, dunklem Fächer und roter Raute. | [Goldglieder und schwarze Emaille](https://www.1stdibs.com/jewelry/necklaces/more-necklaces/givenchy-1980s-black-enamel-gold-art-deco-necklace/id-v_9516532/) |
 
-| Hände → Handgelenk links oder rechts | Eigenes Modell | Detail im Referenzfoto |
+| Armschmuck → Links oder Rechts | Eigenes Modell | Detail im Referenzfoto |
 | --- | --- | --- |
 | 5 Doppelniete | Zwei versetzte Reihen silberner Pyramiden auf dunklem Leder mit karminroter Kante. | [Nietenabstand und Lederbreite](https://www.leatherpunk.com/products/pyramid-rows) |
 | 6 Festmacher | Zwei verschlungene Leinen zwischen hellen Windungen, darüber eine kleine Klampe. | [Klampe als Verschluss am Tau](https://www.anchorandcrew.com/aubergine-purple-padstow-silver-and-rope-bracelet/) |
 | 7 Spätschicht | Digitaluhr mit Sprung im Glas, Klebeband und orangefarbenem Drücker. Die Geste zum Ablesen folgt dem gewählten Handgelenk. | [Rechteckiges LCD mit Bruchstelle](https://watchcharts.com/listing/4634388-vintage-1979-seiko-f039-5020-digital-lcd-quartz-stainless-steel-wristwatch) |
 | 8 Séparée | Goldene Glieder mit dunklen Emaillefeldern, je einer Raute und heller Fase. | [Schwarz emaillierte Gelenkglieder](https://www.1stdibs.com/jewelry/bracelets/link-bracelets/reversible-fold-over-small-black-enamel-18k-yellow-gold-link-bracelet/id-j_10527722/) |
 
-| Ringe L oder R → Finger | Eigenes Modell | Detail im Referenzfoto |
+| Ringe → Linke oder Rechte Hand | Eigenes Modell | Detail im Referenzfoto |
 | --- | --- | --- |
 | 5 Sechskant | Breiter Mutternring mit runder Bohrung, sechs Flächen und drei Kerben. | [Maschinell gefaste Mutter](https://www.etsy.com/listing/255313887/hex-nut-stainless-steel-band-ring-chunky) |
 | 6 Drahtrest | Durchgehende Kupferspirale mit Grünspan und abgerundeten Enden. | [Patinierte Drahtwicklung und Kugelabschluss](https://www.etsy.com/listing/785711957/rose-gold-hematite-ring-arthritis-ring) |

@@ -107,6 +107,12 @@ dieselbe [Hautkarte](../scripts/characters/underwear/atlas.py) wie die Unterwäs
 Hals, Handgelenke und Knöchel teilen sich Positionen, Formänderungen und
 Gewichte mit den Anschlüssen der Grundfigur.
 
+Die Glockenärmel von Kaftan und Gothic-Schnürkleid haben eigene,
+1,6 mm starke Umschläge. Der [Schnitt](../scripts/characters/dresses/cuffs.py)
+richtet beide Öffnungen am Unterarm aus. Die Haut mit ihren ursprünglichen
+Tätowierungskoordinaten reicht mehrere Zentimeter in die Ärmel hinein.
+So bleibt beim Winken Platz zwischen Haut und Stoff.
+
 Das Gewebe richtet sich nach der Ruheposition. In `TEXCOORD_1.x` steht 0
 für Grundstoff, 1 für Kontrast oder Saum, 2 für Naht, 3 für Spitze und 4
 für Metall oder Knöpfe. Rolle 6 kennzeichnet die Shorts, Rolle 7 den Umschlag.

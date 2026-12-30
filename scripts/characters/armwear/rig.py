@@ -49,6 +49,7 @@ class Arm:
         self.skin = skin = model.skin
         shoulder, elbow, wrist = (model.joints[k + "_r"][1] for k in ("upperarm", "lowerarm", "hand"))
         upper, lower = elbow - shoulder, wrist - elbow
+        self.forearm = unit(lower) * [sign, 1, 1]
         local = skin.points * [sign, 1, 1] - elbow
         a, b = (local @ v / (v @ v) for v in (upper, lower))
         t = fade(-0.49, 0.49, a + b)

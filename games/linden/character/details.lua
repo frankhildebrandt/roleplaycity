@@ -1,6 +1,7 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
+local trims = require("games.linden.character.collection").trims
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -9,17 +10,27 @@ local Details = {
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
+Details.longest = 192
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
 local klint = symbols[56]
 local coatPage = {[klint] = symbols[55], [expanded] = symbols[59], [precise] = symbols[58], [collection] = symbols[57]}
+-- The spacious page holds every coat itself and needs no second prefix.
+local spacious = symbols[54]
 local basePrefix = {}
 for prefix, page in pairs(coatPage) do basePrefix[page] = prefix end
 local extra = {shoeCut = 8, coat = 7}
 -- Two five-bit fields leave room for every new cut within the same 136-symbol envelope.
 local island = {bra = 7, briefs = 7, dress = 7, top = 8, bottom = 8, headwear = 7,
                 eyewear = 7, belt = 6, skirt = 6, beardCut = 5, vest = 5}
+-- Every garment catalogue may grow to 1024 cuts on the spacious page.
+local spare = {beardCut = 6}
+for _, key in ipairs({"top", "bottom", "shoeCut", "coat", "dress", "bra", "briefs", "headwear", "eyewear", "belt",
+                      "skirt", "armwear", "stockings", "swim", "swimTop", "swimBottom", "costume", "vest", "shorts"}) do
+    spare[key] = 10
+end
+local trimBits = 3
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
 -- Widths are part of the save format, independent of how many cuts are currently offered.
@@ -38,17 +49,18 @@ local function width(key)
 end
 
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
-local function layout(keys, limits, defaults, extended, fine, current, localCuts)
-    local slots, bits = {}, 0
-    for i, key in ipairs(keys) do
-        local count = localCuts and island[key] or current and sizes[key] or extended and extra[key] or width(key)
+local function layout(keys, limits, defaults, extended, fine, current, own)
+    local slots, bits, roomy = {}, 0, own == spare
+    for i = 1, #keys - #trims do
+        local key = keys[i]
+        local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
         local scale = fine and Torso.scale[key] or 1
         local limit = fine and limits[key] or Torso.legacy[key] or limits[key]
         if scale > 1 then count = Torso.legacy[key] and 8 or 7 end
         -- Compact profiles have three padding bits before the shared high fields.
         if key == "coatClosure" and not extended then count = count + 3 end
-        if key == "coat" then limit = math.min(limit, 128) end
-        if not localCuts and (sizes[key] or island[key]) then limit = math.min(limit, 2^count) end
+        if key == "coat" and not roomy then limit = math.min(limit, 128) end
+        if spare[key] then limit = math.min(limit, 2^count) end
         if extended then assert((limit - 1) * scale < 2^count, key) end
         slots[i] = {key = key, bits = count, mask = 2^count - 1, scale = scale,
             default = (defaults[key] - 1) * scale, limit = limit}
@@ -63,7 +75,7 @@ local function layout(keys, limits, defaults, extended, fine, current, localCuts
     -- Leave both published mask bits before the jewellery. Bit five follows the socks.
     append("mask", Details.base.mask, 2)
     for _, key in ipairs(Details.jewellery) do
-        local groups = limits[key] / Details.base[key]
+        local groups = math.min(limits[key], 16) / Details.base[key]
         assert(groups % 1 == 0 and groups >= 2 and groups <= 4, key)
         append(key, Details.base[key], current and 2 or 1, current and groups or 2)
     end
@@ -71,44 +83,60 @@ local function layout(keys, limits, defaults, extended, fine, current, localCuts
     append("socks", Details.base.socks, 1)
     assert(limits.mask <= 32)
     append("mask", 16, 1)
+    -- Published pages carry empty slots here, which keeps them byte-identical.
+    for i, key in ipairs(trims) do
+        assert(keys[#keys - #trims + i] == key and limits[key] <= 2^trimBits)
+        append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
+    end
+    assert(limits.neck <= 64)
+    append("neck", 16, roomy and 2 or 0)
     local maxSize = math.ceil(bits / 6)
-    assert(31 + 1 + maxSize <= 136, "Character exceeds state budget")
+    assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
 end
 
 -- Reuse values 65..128 so every coat on the second page still selects a seven-bit layout.
-local function stored(value, slot, localCuts)
-    if value > 128 and slot.key == "coat" then return value - (localCuts and 128 or 64) end
+local function stored(value, slot, localCuts, grown)
+    if value > 128 and slot.key == "coat" and not grown then return value - (localCuts and 128 or 64) end
     return slot.base and math.floor((value - 1) / slot.base) % slot.limit + 1 or value
 end
 
 function Details.new(keys, limits, defaults)
-    assert(limits.coat <= 256, "coat")
+    assert(limits.coat <= 1024, "coat")
     local classic, classicSize = layout(keys, limits, defaults, false)
     local larger, largerSize = layout(keys, limits, defaults, true)
     local refined, refinedSize = layout(keys, limits, defaults, true, true)
     local latest, latestSize = layout(keys, limits, defaults, true, true, true)
-    local city, citySize = layout(keys, limits, defaults, true, true, true, true)
+    local city, citySize = layout(keys, limits, defaults, true, true, true, island)
+    local open, openSize = layout(keys, limits, defaults, true, true, true, spare)
     local codec = {}
+
+    -- Only choices beyond the last published page select the spacious one.
+    local function beyond(value, i)
+        return value > (open[i].key == "coat" and 256 or city[i].limit)
+    end
 
     function codec.write(code, look)
         local base, last, wide, localCuts = #code, 0, false, false
-        local slots, prefix, fine, current = classic, compact, false, false
+        local slots, prefix, fine, current, grown = classic, compact, false, false, false
         for i, slot in ipairs(larger) do
             local value = look[slot.key]
             local scale = refined[i].scale
             assert(value and value >= 1 and value <= limits[slot.key] and value * scale % 1 == 0, slot.key)
+            local own = stored(value, open[i], true, true)
+            if beyond(own, i) then grown = true end
+            if own - 1 ~= slot.default then last = i end
             if value > (slot.key == "coat" and 192 or latest[i].limit) and not slot.base then localCuts = true end
             value = stored(value, latest[i])
             if value > refined[i].limit then current = true end
             if value > slot.limit or value % 1 ~= 0 then fine = true end
-            if value - 1 ~= slot.default then last = i end
             if value > 64 then
                 wide = true
                 if extra[slot.key] then slots, prefix = larger, expanded end
             end
         end
-        if localCuts then slots, prefix, wide = city, klint, true
+        if grown then slots, prefix, wide = open, spacious, true
+        elseif localCuts then slots, prefix, wide = city, klint, true
         elseif current then slots, prefix, wide = latest, collection, true
         elseif fine then slots, prefix, wide = refined, precise, true end
         if not wide and last <= released then
@@ -119,7 +147,7 @@ function Details.new(keys, limits, defaults)
         local count, buffer = 0, 0
         for i = 1, last do
             local slot = slots[i]
-            local n = bit.bxor((stored(look[slot.key], slot, localCuts) - 1) * slot.scale, slot.default)
+            local n = bit.bxor((stored(look[slot.key], slot, localCuts, grown) - 1) * slot.scale, slot.default)
             buffer = buffer + bit.lshift(n, count)
             count = count + slot.bits
             while count >= 6 do
@@ -139,7 +167,9 @@ function Details.new(keys, limits, defaults)
         local highCoat = basePrefix[prefix]
         prefix = highCoat or prefix
         local slots, maxSize = classic, classicSize
-        if prefix == klint then
+        if prefix == spacious then
+            slots, maxSize = open, openSize
+        elseif prefix == klint then
             slots, maxSize = city, citySize
         elseif prefix == collection then
             slots, maxSize = latest, latestSize
@@ -159,7 +189,7 @@ function Details.new(keys, limits, defaults)
         end
         if size < 2 or size > maxSize + 1 or code:sub(-1) == symbols[0] then return false end
         local at, buffer, count, needed = base + 2, 0, 0, false
-        local extended, fine, current, localCuts = false, false, false, false
+        local extended, fine, current, localCuts, grown, neck = false, false, false, false, false, 0
         for i, slot in ipairs(slots) do
             while count < slot.bits do
                 if at <= #code then
@@ -172,6 +202,7 @@ function Details.new(keys, limits, defaults)
             end
             local n = bit.bxor(bit.band(buffer, slot.mask), slot.default) / slot.scale
             if n > slot.limit - 1 then return false end
+            if beyond(n + 1, i) then grown = true end
             if n >= refined[i].limit then current = true end
             if n >= larger[i].limit or n % 1 ~= 0 then fine = true end
             if n >= 64 and extra[slot.key] then extended = true end
@@ -184,11 +215,16 @@ function Details.new(keys, limits, defaults)
                 mask = mask + n * slot.base
                 if mask >= limits.mask then return false end
                 n = math.floor(mask / Details.base.mask)
+            elseif slot.key == "neck" then
+                neck = neck + n * slot.base
+                if neck >= limits.neck then return false end
+                n = neck / Details.base.neck
             end
             if not slot.base and n >= (slot.key == "coat" and 192 or latest[i].limit) then localCuts = true end
             if look then look[slot.key] = n + 1 end
             count, buffer = count - slot.bits, bit.rshift(buffer, slot.bits)
         end
+        if prefix == spacious then return grown and buffer == 0 end
         if prefix == klint then return localCuts and buffer == 0 end
         if prefix == collection then return current and buffer == 0 end
         if fine or prefix == precise then return fine and prefix == precise and buffer == 0 end

@@ -9,7 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
 
 from tattoo_layers import Part
 from underwear_assets import border, shapes
+from underwear_legs import lower
 from wardrobe_assets import ASSETS, Library
+
+LOOSE = (42, 43, 48, 52, 54, 58, 61, 69, 71, 89, 92, 108, 116)
+FACED = {f"briefs{index}" for index in LOOSE}
 
 
 def outline(piece):
@@ -46,7 +50,8 @@ def check(body):
                 silhouettes.add(contour)
                 attrs = library.meshes[name]["primitives"][0]["attributes"]
                 roles = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2)[:, 0]
-                assert {0, 2} <= set(roles) <= {0, 1, 2, 3, 4, 12, 13}, name
+                allowed = {0, 1, 2, 3, 4, 12, 13} | ({6} if name in FACED else set())
+                assert {0, 2} <= set(roles) <= allowed, name
                 assert not np.ptp(roles[part.faces], axis=1).any()
             else:
                 part.check_atlas()
@@ -54,9 +59,7 @@ def check(body):
             shapes(library, name, part, ("fitness-decr",) if lower_calf else ())
         for i in range((group - 1) * 15, group * 15):
             upper = parts[f"bra{i+28}"], parts[f"torso{i+28}"], arms
-            lower = tuple(parts[f"{key}{i+42}"] for key in ("briefs", "waist", "legs"))
-            assert border(*upper) == top and border(*lower) == bottom, i
-            assert len(border(*lower, fitted=True)) == len(bottom), i
+            assert border(*upper) == top and lower(library, parts, i + 42, i + 42 in LOOSE) == bottom, i
         print(f"PASS {path}", flush=True)
 
 

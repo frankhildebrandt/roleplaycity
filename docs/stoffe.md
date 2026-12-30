@@ -63,7 +63,7 @@ an `detail.w`. Ein einfacher Stoff braucht nur seine Stoffnummer.
 | Bits in `detail.w - 1` | Bedeutung |
 | --- | --- |
 | 0–6 | Stoffnummer minus 1 |
-| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck |
+| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck. Ab 33 eigene Schnittarten, 47 färbt Besatz, Nähte und Knöpfe dunkler Anzüge Ton in Ton |
 | 13–14 | 0 für die Rollen unten, 1 für Grundstoff, 2 für Feinripp, 3 für Doppelripp |
 | 15 | Körperform B bei einem Aufdruck |
 | 16 | Kleiner, höher platzierter Aufdruck auf einem Crop-Top |
@@ -88,6 +88,65 @@ Die drei Ecken eines Dreiecks bekommen dieselbe Kennung. Für die Borte läuft
 spannt genau eine Bogenreihe über die Höhe der Borte. Fehlt er, wiederholt
 sich die Borte wie der Grundstoff. Der Druck folgt `rest.xyz` in Metern in der
 Ruhepose. An starken Falten und seitlichen Rundungen kann er sich stauchen.
+
+## Freie Säume und Stofffall
+
+Weite Öffnungen haben einen schmalen Umschlag. Der Besatz folgt dem
+Rand nach innen. Die Haut läuft ein Stück hinter der Öffnung weiter.
+Bei Volants brauchen beide Lagen dieselben Dreiecksdiagonalen und
+Bewegungsgewichte. Sonst schneidet die Innenseite beim Beugen durch.
+Eng eingefasste Bündchen dürfen direkt am Körper anliegen.
+
+Der [Generator](../scripts/characters/layers_drape.py) misst die nutzbare Weite
+zwischen Körper und Stoff am Rand. Die Beweglichkeit klingt über die
+Dreiecke der Stoffbahn ab. Dadurch zieht ein Ärmel die benachbarte
+Brustpartie auch bei gesenktem Arm nicht mit. Die Stärke des Umschlags
+und die Weite bestimmen, wie viel eine Kante nachgibt. Die gewählte
+Druckfarbe oder Textur ändert den Schnitt nicht.
+
+Das optionale GLB-Attribut `_DRAPE` speichert drei normalisierte Bytes
+pro beweglichem Punkt. In Viertelmillimetern ist der Vektor der
+Ruhepose `(R - 128, -G, B - 128)`. Fehlende Einträge bleiben fest.
+Das [Laden](../native/graphics/skin_mesh.cpp) nutzt die vorhandenen
+Farbkanäle und misst die Breite loser Oberteile auf Handhöhe für den
+Armschwung. Unter einer Jacke hat deren Passform Vorrang.
+
+Bei einem überhängenden Oberteil bestimmt zuerst der Hosenschnitt die
+Bundhöhe. Die [Bundform](../native/graphics/waist_fit.hpp) drückt Falten
+und Schnallen unter den Stoff. Erst danach passen sich beide Lagen dem
+Körperbau an. `check3d cloth pixels` prüft Rücken und Seitennaht auch
+unter einer kurzen Jacke bei schmalen und kräftigen Figuren.
+
+Der [Vertexshader](../shaders/drape.glsl) richtet den vom Gelenk
+mitgenommenen Vektor zur Schwerkraft aus. Die [gedämpfte Bewegung](../games/linden/character/skirt_motion.lua)
+liefert pro Figur Nachlauf, Seitversatz und Verdrehung. Beim Abbremsen
+schwingt der Stoff in Laufrichtung weiter. Die Bewegung ruht im Sitzen.
+[Rockbahnen](roecke.md) verwenden die Hüft- und Kniehöhe in UV0.
+Ein Kleid kann zugleich offene Ärmel tragen. Bei Jacken haben die Ärmel
+zusätzlich 4 mm Reserve für das Hemd. Der Verschluss hat eigene Daten
+in `detail.xyz`. Ärmel und Saum einer geschlossenen Jacke folgen deshalb
+weiter der Schwerkraft und schwingen nach.
+Schwerer Stoff gibt am Rand weniger nach, seine Dicke ist im Vektor
+eingerechnet. Enge Röcke und Kleider haben in der Bewegung einen eigenen
+Faktor.
+Schatten und Hauptbild teilen sich die Verformung. Das Modell löst
+keine flächigen Kollisionen zwischen beliebigen Stofflagen.
+
+Der [Projekt-Skill](../.agents/skills/roleplaycity-clothing/SKILL.md)
+ordnet die geladenen Meshes den Generatoren und Tests zu. Die Grafikprobe
+erzeugt Tafeln beider Körper mit Front, Profil, Untersicht und Bewegung.
+Mit `reel` entstehen Filmstreifen vom Bremsen, Drehen, Winken und Setzen.
+Ohne weitere Argumente prüft `check3d cloth` den Wind an Fahnen und Säumen.
+
+```sh
+python3 -B .agents/skills/roleplaycity-clothing/scripts/probe.py top16 bottom60
+build/roleplaycity check3d cloth
+build/roleplaycity check3d cloth 16 60
+build/roleplaycity check3d cloth 16 60 fit
+build/roleplaycity check3d cloth reel top=16,bottom=60
+build/roleplaycity check3d cloth pixels
+build/roleplaycity check3d cloth 16 60 crowd
+```
 
 ## Atlanten erzeugen und prüfen
 

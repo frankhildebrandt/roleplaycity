@@ -156,6 +156,7 @@ for _, item in ipairs({{6, 10, 6}, {7, 20, 1}, {8, 22, 1}, {9, 18, 1}, {14, 4, 5
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker
+    picker:arrange("brands")
     for j, group in ipairs(picker.groups) do
         if group.brand == (slot == "shoeCut" and "Rostblüte" or "Kantwasser") then picker:filter(j) end
     end

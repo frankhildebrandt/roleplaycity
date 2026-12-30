@@ -28,22 +28,29 @@ class SkinBatch {
         Vector4 detail;
         bool transparent, nearOnly;
         bool visible = true;
+        Vector3 motion{};
     };
 
   public:
-    void add(sol::object mesh, sol::object texture, int kind, std::uint32_t color, std::uint32_t accent,
-             float variant, bool transparent, bool nearOnly) {
+    // A mobile cuff returns zero, a flared shirt its half-width at hand height, a fixed mesh nil.
+    std::optional<float> add(sol::object mesh, sol::object texture, int kind, std::uint32_t color,
+                             std::uint32_t accent, float variant, bool transparent, bool nearOnly) {
         const auto* shape = mesh.as<sol::optional<SkinMesh*>>().value_or(nullptr);
         const auto* surface = texture.as<sol::optional<Surface*>>().value_or(nullptr);
         if (!shape || !surface) throw std::invalid_argument("Missing character mesh or texture");
         parts.push_back({std::move(mesh), std::move(texture), shape, surface, kind, color,
                          skinDetail(accent, variant), transparent, nearOnly});
+        return shape->drapeWidth();
     }
 
-    // Skirts and jackets reserve the three accent channels for cloth motion across all passes.
+    // Keep motion independent of dye, print and the current position of a jacket's fastener.
     void drape(std::size_t index, float side, float trail, float twist) {
+        parts.at(index - 1).motion = {side, trail, twist};
+    }
+
+    void fasten(std::size_t index, float amount, float top, float bottom) {
         auto& detail = parts.at(index - 1).detail;
-        detail = {side, trail, twist, detail.w};
+        detail = {amount, top, bottom, detail.w};
     }
 
     // Keep indices stable when a hand prop temporarily replaces a padded glove.
@@ -52,7 +59,7 @@ class SkinBatch {
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
             if (!part.visible || (part.nearOnly && !detailed)) continue;
-            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent);
+            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent, part.motion);
         }
     }
 

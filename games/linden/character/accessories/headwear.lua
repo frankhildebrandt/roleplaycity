@@ -14,6 +14,8 @@ local knot = require("games.linden.character.accessories.hat_knot")
 local Salon = require("games.linden.character.accessories.kaizeug.salon")
 local Street = require("games.linden.character.accessories.kaizeug.street")
 local Deck = require("games.linden.character.accessories.kaizeug.deck")
+local Motor = require("games.linden.character.accessories.hat_motor")
+local Streetwear = require("games.linden.character.accessories.streetwear")
 local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
 
@@ -73,19 +75,37 @@ add(models[46].label, Deck.hardhat, 0.065)
 add(models[47].label, Deck.sailor, 0.035)
 Headwear.polo = add(models[48].label, Deck.polo)
 add(models[49].label, Deck.bush, 0.073)
+function Headwear.fullFace(look)
+    return look.headwear == Headwear.road or look.headwear == Headwear.flame
+end
 
 require("games.linden.character.accessories.klint.labels")(Headwear.names, "headwear")
 for id, build in pairs(require("games.linden.character.accessories.klint.millinery")) do
     cuts[id], Headwear.tilt[id] = build, 0.075
 end
 
+Headwear.road = add("Nachtfahrt · Integralhelm", Motor.road)
+Headwear.flame = add("Zündfunke · Flammenhelm", Motor.flame)
+Headwear.shades = add("Schlagzeile · Brille im Haar", Streetwear.shades)
+Headwear.studio = add("Mischpult · Cap mit Kopfhörern", Baseball.studio, 0.035)
+
 function Headwear.worn(look)
-    return ((look.headwear or 1) > 1 or (look.hat or 1) > 1) and not Masks.visibleCrown(look)
+    return Headwear.fullFace(look) or ((look.headwear or 1) > 1 or (look.hat or 1) > 1) and not Masks.visibleCrown(look)
 end
 
 function Headwear.tucksHair(look)
+    if Headwear.fullFace(look) then return true end
     if Masks.visibleCrown(look) then return not Masks.eyesOnly(look) end
+    if look.headwear == Headwear.shades then return false end
     return Headwear.worn(look)
+end
+
+-- Only the lengths exposed below the fitted shell are visible. Keep the saved haircut.
+function Headwear.lengths(look)
+    if Headwear.fullFace(look) and look.hair == 61 then return "helmetBraids" end
+    if look.top == 226 and look.headwear == 18 and Headwear.worn(look) and (look.hair == 49 or look.hair == 8) then
+        return "hoodLocks"
+    end
 end
 
 -- Darken the lining. Use the same thread on very pale cloth so the stitching stays visible.
@@ -96,7 +116,8 @@ function Headwear.build(mesh, look, far)
     local pale = bit.band(dye, 0xc0c0c0) == 0xc0c0c0
     if pale then piping = lining end
     local contrast = pale and Fabrics.palette[8] or 0xffe6c1
-    cuts[look.headwear](mesh, far, dye, lining, piping, contrast, look)
+    local build = look.top == 226 and look.headwear == 18 and Baseball.hood or cuts[look.headwear]
+    build(mesh, far, dye, lining, piping, contrast, look)
 end
 
 return Headwear

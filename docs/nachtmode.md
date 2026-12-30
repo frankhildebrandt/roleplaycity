@@ -33,6 +33,11 @@ blickdichte, unbedruckte `danceShorts` kommen aus der Grundbibliothek.
 Strümpfe liegen auf den Beinen. Der Umschlag folgt nur der freien Kante,
 bei Nummer 46 auch beiden Seiten des Schlitzes.
 
+Am Konzert-Shirtkleid fällt der Ärmel in fünf weichen Falten. Sein
+Doppelbündchen schlägt nur 1,4 mm nach innen um. Der Arm reicht mit seinen
+Hautkoordinaten bis zu 94 mm unter den Stoff. So bleibt der Ärmel beim
+Anheben des Arms von unten offen.
+
 Die [Schnitttabelle](../scripts/characters/nightlife/cuts.py) beschreibt
 Hals, Armausschnitte, Ärmel und Rockweite. `Nightlife.openings` gibt die
 Tiefe des vorderen Ausschnitts ab der Schulter in Metern an. Bei 25, 40

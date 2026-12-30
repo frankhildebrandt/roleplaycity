@@ -30,11 +30,11 @@ def flank(bust, waist, hip, role=INSERT):
 
 
 def sash(level, angle, width, role=BAND):
-    """Follow a diagonal band continuously around the waist and back."""
+    """Follow a diagonal band around the waist, cutting both edges even where one triangle spans them."""
     def insert(piece):
         v = piece.values
-        zone = np.maximum(abs(v["x"]) - 201, abs(-v["y"] - level - angle * v["x"]) - width / 2)
-        piece.cut(zone, role)
+        across = -v["y"] - level - angle * v["x"]
+        piece.seam(np.where(abs(v["x"]) < 201, across, 1000), width, role)
     return insert
 
 

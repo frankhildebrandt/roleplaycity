@@ -13,22 +13,33 @@ from underwear_waist import outside, section
 from wardrobe_assets import Library
 
 
-def seated(lib, rig, bones, frame):
-    """Keep the trouser band under loose hems and outside tucked tails when the thighs rise."""
+def band(lib, name, bones, frame, fit=None):
+    """Measure the moving waist on 180 rays at two levels above the pelvis."""
     pelvis = -lib.bind[lib.joints.index("pelvis"), 12:15]
     pivot = np.r_[pelvis, 1] @ frame.reshape(-1, 4, 3)[bones.index("pelvis")]
+    points, faces, weighted = vertices(lib, name, bones, fit)
+    waist = (abs(points[:, 0]) < 0.225) & (points[:, 1] > pelvis[1] - 0.045)
+    triangles = (weighted @ frame - pivot)[faces[waist[faces].all(axis=1)]]
+    return np.array([outside(section(triangles, y)) for y in (0.055, 0.065)])
 
-    def band(pack, name, fit=None):
-        points, faces, weighted = vertices(pack, name, bones, fit)
-        waist = (abs(points[:, 0]) < 0.225) & (points[:, 1] > pelvis[1] - 0.045)
-        triangles = (weighted @ frame - pivot)[faces[waist[faces].all(axis=1)]]
-        return np.array([outside(section(triangles, y)) for y in (0.055, 0.065)])
 
-    trousers = band(Library("bottoms-kaje-" + rig), "bottom67", "backEase")
+def sprint(rig, bones, frames):
+    """Keep the raised V straps of the flared trousers behind three different shirt hems."""
+    tops, trousers = Library("tops-" + rig), Library("bottoms-night-" + rig)
+    for frame in frames:
+        belt = band(trousers, "bottom60", bones, frame, "backEase")
+        for cut in (15, 20, 22):
+            gap = band(tops, f"top{cut}", bones, frame) - belt
+            assert gap.min() > 0.001, (rig, cut, gap.min())
+
+
+def seated(lib, rig, bones, frame):
+    """Keep the trouser band under loose hems and outside tucked tails when the thighs rise."""
+    trousers = band(Library("bottoms-kaje-" + rig), "bottom67", bones, frame, "backEase")
     for cut in range(13, 19):
-        assert (band(lib, f"vest{cut}") > trousers + 0.004).all(), (rig, cut)
+        assert (band(lib, f"vest{cut}", bones, frame) > trousers + 0.004).all(), (rig, cut)
     for cut in range(68, 98):
-        distance = band(lib, f"top{cut}") - trousers
+        distance = band(lib, f"top{cut}", bones, frame) - trousers
         assert np.min(-distance if cut in TUCKED else distance) > 0.002, (rig, cut)
 
 
@@ -42,6 +53,7 @@ def check(game):
     for body, rig in enumerate(("male", "female"), 1):
         lib = Library("tops-hansekontor-" + rig)
         frames = data[data[:, 0] == body, 1:].reshape(80, -1, 3)
+        sprint(rig, bones, frames[30:40])
         seated(lib, rig, bones, frames[-1])
         for name, mesh in lib.meshes.items():
             modes = mesh["extras"]["targetNames"]

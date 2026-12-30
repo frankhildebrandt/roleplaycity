@@ -20,7 +20,7 @@ end
 function Account.confirm(editor)
     if editor.profile and editor.profile.reset then
         editor.form = Register.new(editor, true)
-        editor.sheet:select(1)
+        editor.preview.zoom = 0
     end
 end
 

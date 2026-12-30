@@ -2,6 +2,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Stature = require("games.linden.character.stature")
 local Studio = require("tests.studio")
+local Tailoring = require("games.linden.character.tailoring")
 local Wardrobe = require("games.linden.character.wardrobe")
 
 assert(os.ensureDirectory("build"))
@@ -33,7 +34,7 @@ local function cloth(look)
     local _, parts = Wardrobe.fit(restored)
     local mesh
     for _, piece in ipairs(parts) do
-        if piece.kind == 15 and piece.color == Fabrics.palette[look.bottomColor] and piece.variant == look.bottomPrint then
+        if piece.kind == 15 and piece.color == Fabrics.palette[look.bottomColor] and piece.variant == Tailoring.cloth(look, "bottom") then
             assert(piece.mesh and piece.texture and not piece.transparent and not mesh)
             mesh = piece.mesh
         end

@@ -20,13 +20,13 @@ local function checkPart(part, name, look)
 end
 
 -- A saved look with no stocking fields must be indistinguishable from an explicit opt-out.
-for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 36}}) do
+for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 38}}) do
     local part = skin("legs")
     Stockings.fit(look, part, nil)
     assert(part.kind == 1 and part.accent == nil and part.variant == 0)
 end
 
-assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 35 and #Stockings.cuffs == 16)
+assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 37 and #Stockings.cuffs == 16)
 assert(#Stockings.weaves == 6 and #Fabrics.colors == 128 and #Fabrics.palette == 128 and #Fabrics.prints == 128)
 
 local function checkWeaves(look, name)
@@ -42,6 +42,14 @@ end
 
 local count = 0
 for body = 1, 2 do
+    for _, cut in ipairs({36, 37}) do
+        local look = {body = body, stockings = cut, stockingsColor = 3, stockingsPrint = 1}
+        local legs, feet = skin("dressLegs"), skin("stockingFeet27")
+        assert(Stockings.closedToe(cut) and not Stockings.tights(look))
+        Stockings.fit(look, legs, feet, function() error("Unexpected relief on fitted knit") end, "dress")
+        checkPart(legs, "dressLegs", look)
+        checkPart(feet, "stockingFeet27", look)
+    end
     for cut = 2, #Stockings.names do
         local look = {body = body, stockings = cut}
         -- The dye is a second shader input, independent of the weave, cuff and pattern bits.

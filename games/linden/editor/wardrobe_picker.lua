@@ -1,5 +1,6 @@
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
+local Finishes = require("games.linden.editor.finishes")
 local Garments = require("games.linden.editor.garment_groups")
 local History = require("games.linden.editor.history")
 local Layout = require("games.linden.editor.layout")
@@ -7,12 +8,14 @@ local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Roles = require("games.linden.editor.roles")
 local Pieces = require("games.linden.character.separates")
+local Slots = require("games.linden.editor.slots")
+local Style = require("games.linden.editor.style")
 local Panel = require("games.linden.editor.wardrobe_panel")
 local Picker = {layout = Panel.layout, draw = Panel.draw, wardrobe = true}
 Picker.__index = Picker
 
 -- Filter both the family row and its variants. A wardrobe never offers a shop-only article.
-local function choices(entry, owned)
+local function choices(entry, owned, arrangement)
     local groups = {}
     local function group(name, ids, brand)
         local choices = {}
@@ -23,7 +26,7 @@ local function choices(entry, owned)
         end
         if #choices > 0 then groups[#groups + 1] = {name = name, ids = choices, brand = brand} end
     end
-    local families = entry[4] == Fabrics.prints and Fabrics.families or Garments[entry[1]]
+    local families = arrangement or entry[4] == Fabrics.prints and Fabrics.families or Garments[entry[1]]
     if entry[4] == Fabrics.palette or entry[4] == Fabrics.custom then
         local custom = entry[4] == Fabrics.custom
         for i, f in ipairs(Fabrics.colorFamilies) do
@@ -42,7 +45,7 @@ local function choices(entry, owned)
 end
 
 function Picker:chosen()
-    return self.piece or self.role or Dressing.value(self.draft, self.catalogue.field)
+    return self.role or Dressing.value(self.draft, self.catalogue.field)
 end
 
 function Picker:filter(group)
@@ -56,49 +59,95 @@ end
 -- Every trial starts at the same outfit. Merely paging past a one-piece must not clear other layers.
 function Picker:trial(id, tile)
     local look = Look.decode(self.source)
-    if self.piece then return self.line.fit(look, id) end
     if self.role then return Roles.fit(look, id) end
     if tile then Pieces.unpack(look) end
-    Dressing.set(look, self.catalogue.field, id)
+    local field = self.catalogue.field
+    if id == Dressing.value(look, field) then return look end
+    Dressing.set(look, field, id)
+    if not self.owned then Finishes.apply(look, field, id) end
     return look
+end
+
+-- Open the group that holds the current choice.
+function Picker:locate()
+    local selected = self:chosen()
+    for i, group in ipairs(self.groups) do
+        for _, id in ipairs(group.ids) do
+            if id == selected then return self:filter(i) end
+        end
+    end
+    self:filter(self.group or 1)
 end
 
 local function select(picker, id)
     picker.draft = picker:trial(id)
     if picker.role then picker.role = id end
-    if picker.piece then
-        picker.piece = id
-        if id > 0 then
-            local item = picker.line.items[id]
-            if item.section ~= picker.current then picker.related[item.section].select() end
-            local slot = item.slot
-            picker.preview:frame(slot.view, picker.draft)
-            picker.preview.zoom = 1
-            picker:filter(picker.group)
-            if not picker.index then picker:filter(1) end
-            return
-        end
+    picker:locate()
+end
+
+-- Offer the same pieces by cut, by occasion and by brand. Colours only have their families.
+local function arrangements(field)
+    local list = {}
+    for _, kind in ipairs({
+        {name = "Schnitte", key = "cuts", groups = Garments[field]},
+        {name = "Anlässe", key = "occasions", groups = Garments.occasions[field]},
+        {name = "Marken", key = "brands", groups = Garments.collections[field]},
+    }) do
+        if kind.groups then list[#list + 1] = kind end
     end
-    picker.index = nil
-    for i, group in ipairs(picker.groups) do
-        for _, value in ipairs(group.ids) do
-            if value == id then return picker:filter(i) end
-        end
-    end
+    return #list > 1 and list or {}
 end
 
 function Picker.new(draft, entry, view, owned)
     local field, options = entry[1], entry[4]
+    local place, title = Slots.entry(field), entry[2]
+    if place then
+        local section = Style[place.section]
+        title = section.pieces and section.title .. " · " .. title
+            or place.row == 1 and section.title or section.title .. " · " .. title
+    end
     local self = setmetatable({
         source = Look.encode(draft), groups = choices(entry, owned), tiles = {}, wheel = 0,
-        catalogue = {field = field, title = entry[2], labels = entry[5] or options, view = entry.view or view},
+        entry = entry, owned = owned, arrangements = arrangements(field), arrangement = "cuts",
+        catalogue = {field = field, title = title, labels = entry[5] or options, view = entry.view or view},
         print = options == Fabrics.prints, motif = options == Fabrics.motifs,
         palette = entry[3] == "swatches" and options, empty = Ownership.empty(field),
     }, Picker)
     self.history = History.new(self.chosen, select)
     select(self, Dressing.value(draft, field))
-    if not self.group then self:filter(1) end
     return self
+end
+
+-- Offer the other categories of the same place on the figure, such as hats next to animal heads.
+function Picker:relate(editor)
+    local slot = Slots.of(editor.section)
+    self.related = {}
+    for _, section in ipairs(slot) do
+        local row = Style[section][1]
+        if not editor.sheet or #editor.sheet:owned(row[1]) > 1 then
+            self.related[#self.related + 1] = {name = Style[section].title, select = function() editor:kind(section) end}
+            if section == editor.section then self.current = #self.related end
+        end
+    end
+    if #self.related < 2 or not self.current then self.related = nil end
+end
+
+-- Change only the grouping. Keep the trial, history and previously purchased choices intact.
+function Picker:arrange(key)
+    for _, kind in ipairs(self.arrangements) do
+        if kind.key == key then
+            self.arrangement, self.groups, self.group = key, choices(self.entry, self.owned, kind.groups), nil
+            return self:locate()
+        end
+    end
+end
+
+function Picker:status(id)
+    if self.owned then return "Im Schrank" end
+    if self.shop then
+        if Ownership.has(self.shop, Dressing.slot(self.catalogue.field, id)) then return "Im Schrank" end
+        return "Neu"
+    end
 end
 
 -- A gallery trial keeps the personal draft through paging, undo and switches between collections.
@@ -106,34 +155,11 @@ function Picker.gallery(editor)
     local original = editor.role and editor.custom or editor.draft
     local self = setmetatable({
         source = Look.encode(original), groups = Roles.groups, tiles = {}, wheel = 0,
-        catalogue = {title = "Rollenlooks", labels = Roles.labels, view = "full"},
-        role = editor.role or 0, empty = 0, beforeZoom = editor.preview.zoom,
+        catalogue = {title = "Outfits", labels = Roles.labels, view = "full"},
+        role = editor.role or 0, empty = 0, arrangements = {}, before = editor.preview:framing(),
     }, Picker)
     self.history = History.new(self.chosen, select)
     select(self, self.role)
-    if not self.group then self:filter(1) end
-    return self
-end
-
--- The collection shares the normal fitting room, but each tile can target a different garment.
-function Picker.klint(editor, section)
-    local line = require("games.linden.editor.klint")
-    local self = setmetatable({
-        source = Look.encode(editor.draft), draft = editor.draft, tiles = {}, wheel = 0,
-        catalogue = {title = "Klint", labels = line.labels}, piece = 0, empty = 0,
-        line = line, preview = editor.preview, related = {}, beforeZoom = editor.preview.zoom,
-    }, Picker)
-    for i, category in ipairs(line.sections) do
-        self.related[i] = {name = category.name, select = function()
-            self.current = i
-            self.groups = {{name = "Alle · " .. #category.ids, ids = category.ids}}
-            for _, group in ipairs(category.groups) do self.groups[#self.groups + 1] = group end
-            self.catalogue.title = "Klint · " .. category.name
-            self:filter(1)
-        end}
-    end
-    self.history = History.new(self.chosen, select)
-    self.related[section or 1].select()
     return self
 end
 
@@ -155,6 +181,9 @@ end
 
 function Picker:click(l, x, y)
     local function hit(area) return Layout.contains(area, x, y) end
+    for _, area in ipairs(l.arrangements) do
+        if hit(area) then return self:arrange(area.key) end
+    end
     if hit(l.reset) then return self:reset() end
     if hit(l.previous) then return self:scroll(-1) end
     if hit(l.next) then return self:scroll(1) end
@@ -174,11 +203,15 @@ local function pressed(k)
 end
 
 function Picker:control(l, x)
+    if #self.arrangements > 0 and pressed(string.byte("M")) then
+        for n, kind in ipairs(self.arrangements) do
+            if kind.key == self.arrangement then return self:arrange(self.arrangements[n % #self.arrangements + 1].key) end
+        end
+    end
     if input.pressed(string.byte("R")) then return self:reset() end
     if self.related and pressed(key.tab) then return self.related[self.current % #self.related+1].select() end
     local step = pressed(string.byte("E")) and 1 or pressed(string.byte("Q")) and -1 or 0
     if step ~= 0 then
-        if self.related and #self.groups == 1 then return self.related[(self.current-1+step) % #self.related+1].select() end
         if #self.groups == 1 then return self:scroll(step) end
         return self:filter((self.group - 1 + step) % #self.groups + 1)
     end

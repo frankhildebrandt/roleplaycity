@@ -2,12 +2,38 @@
 #include "graphics/jacket_fringe.hpp"
 #include "graphics/jacket_panel.hpp"
 #include "graphics/shirt_fit.hpp"
+#include "graphics/waist_fit.hpp"
 
 #include <stdexcept>
 
 namespace {
 void check(bool valid) {
     if (!valid) throw std::runtime_error("Incorrect fit under a jacket");
+}
+
+// A raised sleeve, a long cuff, a back pleat and a pinned point cannot set the hand clearance.
+void hemWidth() {
+    const std::vector<float> points{.21f, 1.2f, 0, -.45f, .98f, 0, .23f, .97f, .17f,
+                                    .22f, 1.f, 0, -.19f, .93f, .01f, .2f, 1.08f, 0};
+    std::vector<float> drape(points.size(), 0);
+    check(rpc::shirt::hemWidth(points, drape, 1) == 0);
+    for (int i : {0, 1, 2, 4, 5}) drape[3 * i + 1] = .25f;
+    check(rpc::shirt::hemWidth(points, drape, 1) == .2f);
+    check(rpc::shirt::hemWidth(points, drape, 2) == .19f);
+}
+
+// A forearm ruffle stays free below a three-quarter sleeve. The top sits still under its cuff.
+void armwear(int body, const rpc::shirt::Arm& arm) {
+    std::vector<float> points, fall;
+    for (float t : {0.1f, 0.36f, 0.8f}) {
+        auto p = arm.elbow + (arm.wrist - arm.elbow) * t;
+        points.insert(points.end(), {p.x, p.y, p.z});
+        fall.insert(fall.end(), {.75f, .18f, .25f});
+    }
+    rpc::tuckShirt(points, body, {.sleeve = 1.32f, .armwear = true}, fall);
+    check(fall[0] == 128.f / 255.f && fall[1] == 0 && fall[2] == fall[0]);
+    check(fall[3] > fall[0] && fall[3] < fall[6] && fall[4] > 0 && fall[4] < fall[7]);
+    check(fall[6] == .75f && fall[7] == .18f && fall[8] == .25f);
 }
 
 // Keep the neckline, centre print and skirt fixed while fitting the two sleeves symmetrically.
@@ -45,6 +71,57 @@ void panels(int body, float waist) {
         check(cloth[14] > -.145f && cloth[17] < .081f);
     }
 }
+
+// Keep a fitted crop over its base layer while turning a loose ruffle under the same lapel.
+void crop(int body, float shoulder) {
+    const std::vector<float> top{.090f, shoulder - .135f, -.159f, -.090f, shoulder - .135f, -.159f,
+                                 .065f, shoulder - .180f, -.156f, .090f, shoulder - .135f, -.190f};
+    for (float sleeve : {-1.f, 1.32f, 1.86f}) {
+        auto cloth = top;
+        rpc::tuckShirt(cloth, body, {.sleeve = sleeve, .shirt = true});
+        check(std::equal(cloth.begin(), cloth.begin() + 9, top.begin()));
+        check(cloth[11] > top[11] && cloth[11] < top[2]);
+    }
+}
+
+// The back of a loose shirt fits under a vest and a jacket from the nape to the armhole.
+// A close back keeps its cut, so a fitted top does not sink into the skin.
+void yoke(int body, const rpc::shirt::Arm& arm) {
+    const float nape = arm.shoulder.y, blades = nape - .10f, edge = arm.shoulder.x - .02f;
+    const std::vector<float> loose{0, nape, .10f, .08f, blades, .10f, -.08f, blades, .10f, edge, nape + .02f, .085f};
+    const std::vector<float> close{0, nape, .05f, .05f, blades, .055f};
+    for (float sleeve : {-1.f, 1.32f, 1.86f}) {
+        auto cloth = loose;
+        rpc::tuckShirt(cloth, body, {.sleeve = sleeve, .shirt = true});
+        check(cloth[2] < .071f && cloth[2] > .05f && cloth[5] < .093f && cloth[5] == cloth[8]);
+        check(cloth[11] < .060f && cloth[11] > .03f);
+    }
+    auto cloth = close;
+    rpc::tuckShirt(cloth, body, {.sleeve = -1, .shirt = true});
+    check(cloth == close);
+}
+
+// A bow in front and gathers at the side sink under a loose shirt. A plain waistband with its full back,
+// the hanging ends below the hem and the inner cloth of the legs keep their place.
+void waistband(int body, const rpc::shirt::Arm& arm) {
+    const float hip = arm.hip;
+    const std::vector<float> bow{0, hip + .04f, -.19f, .20f, hip + .05f, -.026f, -.20f, hip + .05f, -.026f};
+    const std::vector<float> plain{0, hip + .04f, -.13f, .14f, hip + .04f, -.026f, .088f, hip + .02f, .078f,
+                                   0, hip - .06f, -.19f, .05f, hip - .3f, .20f};
+    auto cloth = bow;
+    rpc::flattenWaist(cloth, body);
+    check(cloth[2] > -.145f && cloth[2] < -.135f && cloth[3] < .166f && cloth[3] > .145f && cloth[3] == -cloth[6]);
+    cloth = plain;
+    rpc::flattenWaist(cloth, body);
+    check(cloth == plain);
+    std::vector<float> folds{-.041f, hip + .124f, .059f, .041f, hip + .124f, .059f,
+                             0, hip + .008f, -.155f};
+    rpc::flattenWaist(folds, body);
+    check(folds[0] == -folds[3] && folds[2] == folds[5]);
+    check(body == 2 ? folds[2] < .048f : folds[2] == .059f);
+    check(folds[8] > -.140f && folds[8] < -.138f);
+}
+
 // Free ends must stay at the yoke depth on both sides, even when the coat closes.
 void fringe() {
     std::vector<float> p{0, 1, -.10f, 0, 1.1f, -.15f, 0, 1, .10f, 0, 1.1f, .14f, 0, 1, .09f};
@@ -75,9 +152,9 @@ extern "C" void broadFit(int body, float* positions, int count) {
 // indices retained so the Python ray tests can compare the same material on both sides.
 extern "C" void frontFit(int body, float bust, float* lining, int n, const unsigned short* seams, int m,
                          float* coat, int k, const unsigned short* edges, int l, float* before,
-                         const float* strands) {
+                         const float* strands, bool shirt) {
     std::vector<float> inside(lining, lining + n), outside(coat, coat + k);
-    rpc::tuckShirt(inside, body, {.sleeve = 1.86f, .fitted = true});
+    rpc::tuckShirt(inside, body, {.sleeve = 1.86f, .shirt = shirt, .fitted = !shirt});
     const rpc::TorsoField chest({body, 0, bust, 0, 0, 0, 0, 0, 0, 1});
     const rpc::FigureField figure(body, {});
     for (auto* layer : {&inside, &outside}) {
@@ -95,7 +172,7 @@ extern "C" void frontFit(int body, float bust, float* lining, int n, const unsig
     std::copy(outside.begin(), outside.end(), before);
     rpc::JacketPanel under(body, inside, {seams, seams + m});
     rpc::JacketPanel panel(body, outside, {edges, edges + l}, true);
-    panel.settle(&under, .022f);
+    panel.settle(&under, shirt ? .010f : .022f);
     for (int i = 0; i < k; i += 3) {
         float* p = &outside[i];
         p[2] += panel.at({p[0], p[1], p[2]}).z;
@@ -108,9 +185,18 @@ extern "C" void frontFit(int body, float bust, float* lining, int n, const unsig
 }
 
 int main() {
+    hemWidth();
+    armwear(1, rpc::shirt::male);
+    armwear(2, rpc::shirt::female);
     fit(1, .363f, 1.259f, .984f);
     fit(2, .328f, 1.173f, .892f);
     panels(1, 1.154f);
     panels(2, 1.054f);
+    crop(1, rpc::shirt::male.shoulder.y);
+    crop(2, rpc::shirt::female.shoulder.y);
+    yoke(1, rpc::shirt::male);
+    yoke(2, rpc::shirt::female);
+    waistband(1, rpc::shirt::male);
+    waistband(2, rpc::shirt::female);
     fringe();
 }

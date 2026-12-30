@@ -73,7 +73,7 @@ def bake(gender, height, output):
         hem = skirt.sew(shell, waist)
         decorate(shell, model, cut)
         hemline(shell, hem)
-        shell.export(model, f"dress{number}", draped=True)
+        shell.export(model, f"dress{number}", draped=True, sparse_detail=True)
     path = output / f"bridal-{gender}.glb"
     share_pivots(model.library)
     model.library.save(path)

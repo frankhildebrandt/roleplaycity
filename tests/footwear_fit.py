@@ -98,6 +98,26 @@ def heel_contact(shoe, skin, pivot, sign):
     return point[1]
 
 
+def toe_post(points, faces, roles):
+    """The long vertical strip must meet the footbed and end inside the V strap."""
+    assert set(roles) == {0, 1, 2}
+    right = faces[points[faces[:, 0], 0] > 0]
+    upper = right[roles[right[:, 0]] == 1]
+    pin = np.unique(upper[np.ptp(points[upper, 1], axis=1) > 0.025])
+    assert len(pin) > 0
+    strap = upper[~np.isin(upper, pin).any(axis=1)]
+    bed = right[roles[right[:, 0]] == 0]
+    center = points[pin, 1].mean()
+    for surface, end in ((bed, pin[points[pin, 1] < center]), (strap, pin[points[pin, 1] > center])):
+        x, y, z = points[end].mean(axis=0)
+        mesh = points[surface]
+        hits, weights = at_origin(mesh[:, :, ::2] - [x, z])
+        heights = (mesh[hits, :, 1] * weights).sum(axis=1)
+        assert len(heights) and y < heights.max()
+        if surface is strap:
+            assert heights.min() < y
+
+
 def check_pack(lib, cuts, base, layers, body):
     """Keep the original shared ankles and check every individually fitted replacement."""
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
@@ -131,6 +151,8 @@ def check_pack(lib, cuts, base, layers, body):
         assert (np.ptp(roles[faces], axis=1) == 0).all()
         assert np.allclose(points[:len(points)//2] * [-1, 1, 1], points[len(points)//2:])
         points, pivot, ball = standing(lib, name, sizes[cut])
+        if cut == 257:
+            toe_post(points, faces, roles)
         contact = points[:, 1] < 1e-6
         ground = points[contact]
         assert abs(points[:, 1].min()) < 1e-6 and ("tucked" not in offsets or not offsets["tucked"][contact].any())
@@ -150,7 +172,7 @@ def check_pack(lib, cuts, base, layers, body):
                 assert abs(rear - thickness - span * np.sin(pitch)) < 0.001
                 if cut == 22:
                     assert abs(rear - front) < 0.003
-                if cut in (27, 28, 29, 30, 31, 34, 162, 164) or 42 <= cut <= 47:
+                if cut in (27, 28, 29, 30, 31, 34, 162, 164, 257) or 42 <= cut <= 47:
                     assert rear > front + (0.070 if cut in (29, 42, 43) else 0.026), (name, rear, front)
     clearance(lib, body, pairs)
     return shapes_seen, len(skin_names)

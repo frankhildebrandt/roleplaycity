@@ -25,6 +25,7 @@ end
 
 local function filtered(look, section, brand, owned)
     local picker = Picker.new(look, section[1], section.view, owned)
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand then
             picker:filter(i)

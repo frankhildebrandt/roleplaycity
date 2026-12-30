@@ -9,6 +9,7 @@ end
 return function(look, key, cut, owned)
     local row, view = unpack(rows[key])
     local picker = Picker.new(look, row, view, owned)
+    picker:arrange("brands")
     for g, group in ipairs(picker.groups) do
         for i, id in ipairs(group.ids) do
             if id == cut then

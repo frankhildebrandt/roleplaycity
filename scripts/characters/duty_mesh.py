@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+import garments_drape
+import layers_drape
 from bake import OUTFITS
 from duty_cut import inset_lining, panels, refit
 from duty_scope import Stethoscope
@@ -85,7 +87,10 @@ class Tailor:
             ease_sleeves(vertices, welded.reshape(-1, 3), weights, self.pivots["upperarm_r"])
         targets = {key: displacement(model, target["POSITION"])[selected]
                    for key, target in zip(src["extras"]["targetNames"], part["targets"])}
-        self.pack.part(name, mesh, vertices, weights, texture, targets=targets, visible=False)
+        fall = (garments_drape.legs(vertices) if number == 5 else
+                garments_drape.upper(number, vertices, self.pivots, self.body))
+        self.pack.part(name, mesh, vertices, weights, texture, targets=targets, visible=False,
+                       drape=layers_drape.encode(fall))
         if number == 2:
             Stethoscope(self.body).export(self.pack, vertices, weights, targets)
         return reference

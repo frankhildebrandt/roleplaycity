@@ -17,6 +17,7 @@ collect("Szene", require("games.linden.editor.roles.harbour"))
 collect("Betriebe", require("games.linden.editor.roles.trade"))
 collect("Reviere", require("games.linden.editor.roles.revier"))
 collect("Herren", require("games.linden.editor.roles.herren"))
+collect("Streetwear", require("games.linden.editor.roles.street"))
 
 local base = {lower = true, lowerColor = true, lowerPrint = true, bra = true, braColor = true, braPrint = true,
               briefs = true, briefsColor = true, briefsPrint = true}
@@ -34,7 +35,7 @@ function Roles.fit(source, index)
 end
 
 -- Keep the custom draft as the first choice until the wearer edits a piece.
-function Roles.move(editor, delta)
+function Roles.move(editor, delta, keepView)
     if editor.mode ~= "shop" or editor.picker or delta == 0 then return end
     editor.history:record(editor)
     if not editor.role then editor.custom = editor.draft end
@@ -44,7 +45,7 @@ function Roles.move(editor, delta)
     else
         editor.draft, editor.role = Roles.fit(editor.custom, index), index
     end
-    editor.preview.zoom = 0
+    if not keepView then editor.preview.zoom = 0 end
 end
 
 return Roles

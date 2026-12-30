@@ -4,9 +4,12 @@ import numpy as np
 
 from coats.cuts import CUTS, Cut
 from coats.details import back
+from coats.edges import release
 from coats.fit import ease, measures
 from coats.stage import cape
 from coats.tailor import draft
+from complexion import fade
+from gltf import normals
 from separates.lapels import decorate
 from tops.sewing import garment, sew
 from underwear.panels import BAND, LEGS, STITCH
@@ -19,6 +22,7 @@ CLASSICS = {
 }
 PULLOVERS = {"record", "wind", "fan", "studio"}
 VESTS = {"moth", "down", "fishing"}
+BIBS = {"bib", "overalls"}
 
 
 def front(piece, cut):
@@ -33,7 +37,8 @@ def front(piece, cut):
         armhole = 165 + np.clip(v["y"] * 0.055, 0, 22) - abs(v["x"])
         piece.cut(np.maximum(armhole, np.minimum(v["y"] - 178, 215 - abs(v["x"]))), LEGS)
     if cut.style == "nova":
-        piece.cut(203 - v["y"] - v["x"] * 0.035, LEGS)
+        v["hem"] = 203 - v["y"] - v["x"] * 0.035
+        piece.cut(v["hem"], LEGS)
     piece.binding(v["gap"], 13, STITCH)
     piece.seam(v["gap"] - 17, 4, BAND)
     piece.binding(v["neck"], 10, BAND)
@@ -66,12 +71,27 @@ def bib(piece, narrow):
     piece.binding(v["hem"], 28, BAND)
 
 
-def layer(block, name, cut):
+def classic_ease(piece, block, cut):
+    """Clear the back pockets and carry the blazer over the undershirt along the spine."""
+    ease(piece, block, cut)
+    outer = piece.values["outer"]
+    x, y, z = outer.T
+    depth = 0.026 if block.model.gender == "male" else 0.016
+    rise = 0.035
+    if cut.style == "blazer":
+        rise = 0.055 + 0.090 * fade(0.115, 0.030, abs(x))
+    room = depth * fade(rise, -0.070, y - block.hip) * fade(-0.080, 0.015, z)
+    x += room * x / 0.185
+    z += room * (z + 0.026) / 0.130
+    piece.values["clothNormal"] = normals(outer, piece.faces)
+
+
+def layer(block, name, cut, fit=ease):
     """Allow for a second garment and its raised trim, then turn the edges back by five millimetres."""
     if cut.style == "cape":
         piece = draft(block, cut)
     else:
-        piece = draft(block, measures(cut), ease)
+        piece = draft(block, measures(cut), fit)
     v = piece.values
     guide = sew(piece, block.model)
     if cut.style == "cape":
@@ -80,13 +100,14 @@ def layer(block, name, cut):
         del guide.faces[:count], guide.trim[:count]
         garment(block.model, name, guide, piece)
         return
-    if cut.style in ("bib", "overalls"):
+    if cut.style in BIBS:
         bib(piece, cut.style == "overalls")
     else:
         front(piece, cut)
     piece.points[:] = v["outer"] - 0.005 * v["clothNormal"]
     shell = sew(piece, block.model)
-    if cut.style not in ("bib", "overalls", "nova"):
+    release(shell, piece, armhole=cut.style in VESTS | BIBS, thickness=5)
+    if cut.style not in BIBS and cut.style != "nova":
         back(shell, block.shoulder, cut.style)
     decorate(shell, guide, block.shoulder, cut)
     garment(block.model, name, shell, piece)
@@ -94,7 +115,7 @@ def layer(block, name, cut):
 
 def bake(block):
     for index, cut in CLASSICS.items():
-        layer(block, f"jacket{index}", cut)
+        layer(block, f"jacket{index}", cut, classic_ease)
     for index, cut in CUTS.items():
         if cut.style not in PULLOVERS:
             layer(block, f"openCoat{index}", cut)

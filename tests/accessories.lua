@@ -48,7 +48,7 @@ local function presets(body)
     local look = Look.neutral()
     look.body = body
     local initial = Ownership.initial(Look.encode(look))
-    local items = require("games.linden.editor.klint.extras")
+    local items = require("games.linden.character.klint.extras")
     assert(#items == 96)
     local seen = {}
     for _, item in ipairs(items) do
@@ -290,7 +290,8 @@ for body, name in ipairs({"male", "female"}) do
     for upper = 1, Look.limits.outfit do
         look.outfit = upper
         for style = 2, Look.limits.neck do
-            look.wristL, look.wristR, look.neck = style, style, style
+            local bracelet = math.min(style, Look.limits.wristL)
+            look.wristL, look.wristR, look.neck = bracelet, bracelet, style
             check(look, 17)
         end
     end

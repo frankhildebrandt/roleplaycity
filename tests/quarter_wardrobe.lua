@@ -28,6 +28,7 @@ assert(worn.armEnd == 3 and Ownership.accept(bought, saved, worn, false, false))
 local function browse(code, section, brand, owned)
     local rows = Catalog.rows(5, section)
     local picker = Picker.new(Look.decode(code), rows[1], rows.view, owned)
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand or group.name == brand then
             local shops = brand == "Seifenlot" or brand == "Flohgold"

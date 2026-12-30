@@ -13,6 +13,8 @@ Oberarm einmal pro Schnitt aus. Kragen, Armloch, Vorderkanten und der Saum über
 der Hose erhalten lokal zusätzlichen Platz. Für einen neuen offenen Schnitt
 erzeugt [`layer`](../scripts/characters/coats/open_front.py) ein einziges
 Stoffmesh `openCoatN` mit den Gewichten und Formvarianten des Grundkörpers.
+An der Hüfte folgt es denselben Gewichten wie Shirt und Hose, damit beim Setzen
+keine Lage durch die andere drückt. Sammlungen brauchen dafür keine eigene Regel.
 
 ```python
 layer(block, index, cut, profile, finish=details, fit="regular")
@@ -40,12 +42,31 @@ eine Korsage unter einem Bolero breit genug, und auf der offenen Seite des
 einseitigen Crop-Tops bleibt der Bikiniträger sichtbar. Die Unterlage behält
 ihre eigene Farbe und ihren Aufdruck.
 
+### Bewegliche Säume
+
+Nach dem Nähen misst [`release`](../scripts/characters/coats/edges.py) die
+Weite in einem waagerechten Schnitt durch den Rumpf. Die Bezugsfläche
+`untucked` bewahrt den ursprünglichen Körperumfang auf Höhe des verlängerten
+Schnitts. Ein tieferer Rückenzipfel allein erzeugt deshalb kein zusätzliches
+Spiel. Für ein Oberteil unter der offenen Jacke bleiben 12 mm reserviert,
+bei einem geschlossenen Einteiler 8 mm.
+
+Die Bewegung nimmt mit der Länge und dem verfügbaren Platz zu. Die oberen
+16 cm ab der Schulter und die Armausschnitte von Westen bleiben fest.
+Das untere Ende einer offenen Leiste kann sich von der Brust bis zum Saum
+immer weiter bewegen. Jeder Punkt erhält höchstens einen Bewegungsvektor,
+auch an der Ecke zwischen Saum und Leiste. Die Innenkante übernimmt den
+Vektor der Außenkante. Die [Stoffbewegung](stoffe.md) überträgt ihn auf
+die jeweilige Pose. Bei einem neuen offenen Schnitt `release` nach `sew`
+und vor den Taschen und Knöpfen aufrufen. `layer` erledigt das bereits.
+
 ### Vorderkanten und Fransen
 
 Beim Anziehen bestimmt die sichtbare Schicht unter der Jacke, wie viel Stoff an der
 Vorderkante übrig ist. [JacketPanel](../native/graphics/jacket_panel.hpp) misst
 Innen- und Außenfläche in einem Zentimeterraster. Auch ein Knopf in der
-Nachbarzelle begrenzt den Zug. Die Schultern und der Saum behalten ihre Form.
+Nachbarzelle begrenzt den Zug. Diese Anpassung der Passform lässt die
+Schultern und den Saum in ihrer Ausgangsform.
 Die Korrektur an der offenen Jacke läuft beim Schließen aus. Bei einem Wechsel des
 Oberteils wird die passende Form aus dem Zwischenspeicher geholt oder neu berechnet.
 

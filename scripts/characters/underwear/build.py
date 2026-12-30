@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dresses.pack import compact
 from layers_mesh import Model
 from source import OUTPUT
-from underwear import bras, briefs, finish, mannequin, notions, shifts, waist, weights
+from underwear import bras, briefs, finish, hems, mannequin, notions, shifts, waist, weights
 from underwear.block import Block
 from underwear.panels import CLOTH, LEGS
 
@@ -54,13 +54,14 @@ def bake(gender, height, output, collection=False):
         briefs.tailor(piece, block, cut)
         if collection:
             shifts.detail(piece, block, cut)
+        hems.loosen(piece, cut.ease)
         finish.skin(piece, model, f"waist{index}")
         finish.skin(piece, model, f"legs{index}", LEGS)
         if index == 5:
             # Keep the chart continuous beyond the opaque edge for higher leg openings.
             finish.skin(piece, model, "inkLining", lining=True)
         notions.attach(piece, cut.style)
-        finish.garment(piece, model, f"briefs{index}")
+        hems.garment(piece, model, f"briefs{index}")
     if not collection:
         mannequin.export(block)
         waist.export(block)

@@ -5,10 +5,12 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from bottoms_legs import lining
 from costumes_fit import layouts, poses
-from swimwear_fit import panels
+from swimwear_fit import panels, swim_border
 from tattoo_layers import Part, joined
-from underwear_assets import SHAPES, border
+from top_openings import check_join
+from underwear_assets import SHAPES, border, shapes
 from wardrobe_assets import Library
 
 
@@ -34,6 +36,24 @@ def front(name, part, hip, shoulder):
         middle = (lo[:, 0] < 0.027) & (hi[:, 0] > -0.027)
         middle &= (lo[:, 1] < shoulder - 0.083) & (hi[:, 1] > hip + 0.055)
         assert not (middle & (hi[:, 2] < -0.05)).any(), (name, build, fitness)
+
+
+def outerwear(rig, name, part, shoulder):
+    """Keep the collar fixed and release the lower edges of jackets, vests and bibs."""
+    attrs = rig.meshes[name]["primitives"][0]["attributes"]
+    drape = rig.read(attrs["_DRAPE"]).reshape(-1, 3)
+    x, y, z = part.points.T
+    moving = drape[:, 1] > 0
+    collar = (abs(x) < 0.11) & (abs(z + 0.03) < 0.11) & (y > shoulder - 0.05)
+    assert not moving[collar].any() and moving[y < y.min() + 0.04].any(), name
+    if name in ("openCoat8", "openCoat11", "openCoat13"):
+        assert moving[x > 0.255].any() and moving[x < -0.255].any(), name
+    if name == "openCoat20":
+        # A lining must share its outer pleat's bones, morphs and motion even across UV splits.
+        assert not border(part)
+        plies = np.unique(np.column_stack((part.keys, drape)), axis=0)
+        _, counts = np.unique(plies[:, 3:], axis=0, return_counts=True)
+        assert (counts == 2).all() and (drape[y < y.min() + 0.04, 1] >= 55).all()
 
 
 def heights(edges):
@@ -73,10 +93,13 @@ def check(body):
         if skin:
             part.check_atlas()
         part.check_shapes()
-        if name.startswith(("jacket", "openCoat")) and name not in ("openCoat14", "openCoat20", "openCoat22"):
-            front(name, part, hip, shoulder)
+        if name.startswith(("jacket", "openCoat")):
+            outerwear(rig, name, part, shoulder)
+            if name not in ("openCoat14", "openCoat20", "openCoat22"):
+                front(name, part, hip, shoulder)
 
     skin, feet = Part(base, "skin"), Part(layers, "feet")
+    check_join(rig, parts["top26"], parts["topTrim26"], skin, 26)
     expected = border(Part(layers, "sportSkin"), Part(layers, "sport"))
     tops, bottoms = {}, {}
     for i, cut in enumerate(PAIRS):
@@ -84,7 +107,7 @@ def check(body):
         lower = [parts[k + str(cut)] for k in BOTTOM]
         assert joined(upper[2], skin) == 85 and joined(lower[3], feet) == 42
         assert not ((abs(lower[3].points[:, 0]) < 0.047) & (lower[3].points[:, 1] > hip - 0.095)).any()
-        tops[cut], bottoms[cut] = border(*upper), border(*lower)
+        tops[cut], bottoms[cut] = border(*upper), swim_border(rig, "swimBottom", cut, lower)
         panels(combine(upper[:2]), combine(lower[:2]), shoulder, hip)
         other = PAIRS[(i + 1) % len(PAIRS)]
         mixed = combine(upper + [parts[k + str(other)] for k in BOTTOM])
@@ -100,7 +123,11 @@ def check(body):
     for cut in range(2, 8):
         assert joined(parts[f"vestTrim{cut}"], skin) == 85
     for cut in (4, 17):
-        assert joined(parts[f"shortsLegs{cut}"], feet) == 42
+        name = f"shorts{cut}"
+        legs = parts[f"shortsLegs{cut}"]
+        shapes(rig, name, parts[name])
+        lining(rig, name, parts[name], legs)
+        assert joined(legs, feet) == 42
     for cut in (2, 3, 4):
         assert joined(parts[f"swimTopTrim{cut}"], skin) == 85
     print(f"PASS {body} | 150 parts, 63 shapes, open fronts, opaque panels, 169 swim joins and seated hems")

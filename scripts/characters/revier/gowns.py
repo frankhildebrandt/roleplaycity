@@ -83,11 +83,10 @@ def vows(front, back, waist):
 
 
 def bake(model):
-    """Leave both hems free. Whole skin triangles move the short sleeve seam from 0.37/0.38 to 0.44."""
+    """Leave both hems and the two short gathered sleeves free."""
     bodice = Bodice(model)
-    cap = 0.37 if model.gender == "male" else 0.38
     for index, cut, pattern, decoration in (
-        (57, Cut("grove", "boat", cap, 0.430, 0.378, 16, 0.022, ease=0.010), skirts.grove, vines),
+        (57, Cut("grove", "boat", 0.42, 0.430, 0.378, 16, 0.022, ease=0.010), skirts.grove, vines),
         (58, Cut("registry", "square", 0, 0.352, 0.334, 14, 0.013, ease=0.005), skirts.registry, vows),
     ):
         shell = Shell()

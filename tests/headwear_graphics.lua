@@ -20,7 +20,7 @@ local everyday = {4, 71, 14, 39}
 local shops = {2, 14, 42}
 local revier = {53, 87, 60, 30, 79}
 local kaizeug = {3, 4, 36, 48, 23, 89, 96, 54, 60, 2, 92, 70}
-assert(#Headwear.names == #dyes+#caps+#everyday+#shops+#revier+#kaizeug+1)
+assert(#Headwear.names == #dyes+#caps+#everyday+#shops+#revier+#kaizeug+5)
 
 local function hair(look)
     local _, parts = Wardrobe.fit(look)
@@ -34,10 +34,13 @@ local function check(look)
     local saved = Look.decode(Look.encode(look))
     assert(saved.headwear == look.headwear and saved.hatColor == look.hatColor and saved.hat == look.hat)
     assert(saved.eyewear == look.eyewear and saved.frameColor == look.frameColor)
-    assert(saved.hair == look.hair and Hair.flex(saved) == 0)
+    local shades = saved.headwear == Headwear.shades
+    assert(saved.hair == look.hair and (shades or Hair.flex(saved) == 0))
     local worn = hair(saved)
     saved.headwear, saved.hat = 1, 1
-    if saved.hair == 9 then
+    if shades then
+        assert(worn == hair(saved))
+    elseif saved.hair == 9 then
         assert(not worn)
     else
         assert(worn and Hair.flex(saved) > 0)
@@ -46,6 +49,10 @@ local function check(look)
     end
     local probe = {}
     function probe:attach(model, _, joint)
+        if joint == "spine_03" then
+            assert(look.headwear == Headwear.studio and model:bytes() > 0)
+            return
+        end
         assert(not self.bytes and joint == "head" and model:bytes() > 0)
         self.bytes = model:bytes()
     end
@@ -141,8 +148,8 @@ for view, angle in ipairs({0, 1.52}) do
 end
 assert(not window.visible())
 for body = 1, 2 do
-    for i = 1, #revier+#kaizeug do
-        local dye = revier[i] or kaizeug[i-#revier]
+    for i = 1, #Headwear.names - 32 do
+        local dye = revier[i] or kaizeug[i-#revier] or 3
         local look = Look.neutral()
         look.body, look.headwear, look.hair, look.hatColor = body, i+32, 8, dye
         check(look)
@@ -150,4 +157,4 @@ for body = 1, 2 do
         check(look)
     end
 end
-print("PASS headwear | 48 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
+print(("PASS headwear | %d cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels"):format(#Headwear.names-1))

@@ -22,11 +22,13 @@ struct Paint {
     Vector4 body;
 };
 struct Part {
-    SurfaceId surface;
+    Vector3 fabricMotion;
+    int surface;
     Vector4 detail;
     float16 model, former;
 };
-static_assert(sizeof(Part) == 160 && sizeof(Palette) == 3600);
+static_assert(sizeof(Part) == 160 && offsetof(Part, surface) == 12 && offsetof(Part, detail) == 16);
+static_assert(sizeof(Palette) == 3600);
 
 struct Costume {
     Vector4 tint, detail;
@@ -191,7 +193,7 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns) {
+                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns, Vector3 fabricMotion) {
     const bool depth = mode == Program::depth;
     if (depth && translucent) return;
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
@@ -199,7 +201,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     bind(shader, kind != 0, translucent);
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
-    vertex(1, Part{{kind}, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
+    vertex(1, Part{fabricMotion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
     fragment(1, Costume{tint, detail, kind, soak, cameraOwner, blend});
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);

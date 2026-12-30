@@ -4,7 +4,7 @@ import numpy as np
 
 from backbord import briefs as active
 from backbord.briefs import Cut as Leg
-from underwear import briefs, finish, notions, tangas, weights
+from underwear import briefs, finish, hems, notions, tangas, weights
 from underwear.briefs import Cut
 from underwear.panels import BAND, LEGS, STITCH
 from underwear.shifts import INSERT, PIPING
@@ -157,8 +157,9 @@ def bake(block, index):
         else:
             briefs.tailor(piece, block, cut)
     panels(piece, cut, style)
+    hems.loosen(piece, getattr(cut, "ease", 0))
     finish.skin(piece, block.model, f"waist{index}")
     finish.skin(piece, block.model, f"legs{index}", LEGS)
     if cut.style in ("boxer", "retro", "lace", "chevron", "tanga"):
         notions.attach(piece, cut.style)
-    finish.garment(piece, block.model, f"briefs{index}")
+    hems.garment(piece, block.model, f"briefs{index}")

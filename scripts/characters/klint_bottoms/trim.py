@@ -31,7 +31,7 @@ CINCHES = {
 
 
 def wrap(front, height, layers, span):
-    """Draw overlapping waist bands into a metal slide, keeping the tongue above both layers."""
+    """Draw overlapping waist bands into flat slides near the centre, where a loose shirt still clears them."""
     for i in range(layers):
         side = (-1)**i
         start = [-side * span, height - 0.051]
@@ -40,7 +40,7 @@ def wrap(front, height, layers, span):
         path[:, 1] -= 0.016 * np.sin(np.linspace(0, np.pi, len(path)))
         front.tape(path, 0.029, CLOTH, 0.004 + 0.003 * i, 4)
         front.tape(path - [0, 0.011], 0.003, STITCH, 0.006 + 0.003 * i)
-        Mount(front, path[-3], 0.013).buckle(13, 15)
+        Mount(front, path[-9], 0.002 + 0.002 * i).buckle(13, 15)
 
 
 def fasten(front, cut, index):
@@ -56,7 +56,7 @@ def fasten(front, cut, index):
         fasteners.bow(front, top - 0.041)
         front.button(0, top - 0.041, 0.008, 0.042)
     elif index in (136, 153, 159):
-        fasteners.bib(front, top - 0.021)
+        fasteners.bib(front, hip + 0.026)
     elif index in (111, 113, 118, 121, 123, 126, 130, 132, 134, 137, 139, 144, 164, 166):
         front.lace(top - hip - 0.022, 0.087 + cut.band * 0.001)
     elif index in (133, 135, 140):

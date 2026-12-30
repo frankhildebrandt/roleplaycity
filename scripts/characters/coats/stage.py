@@ -4,26 +4,29 @@ import numpy as np
 
 from complexion import fade
 from dresses.bindings import shifted
+from dresses.shell import strip
 from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
 from .collars import neckline
 
 
 def cape(shell, block):
-    """Fan the pleats further down one arm. The drape follows the nearby sleeve and chest joints."""
+    """Keep the long pleats over the chest and back and cut the sides above the swinging forearms."""
     edge, angle = neckline(shell, 64)
     x, z = np.sin(angle), -np.cos(angle)
     radial = np.column_stack((x, np.zeros_like(x), z))
     front = fade(0.8, -0.8, z)
-    drop = 0.151 + 0.067 * x + 0.145 * z**2 + 0.022 * np.cos(3 * angle)
+    drop = 0.075 + 0.019 * x + (0.131 + 0.113 * fade(-1, 1, z)) * fade(0.495, 0.16, abs(x))
+    depth = 0.146 + 0.045 * front - 0.068 * front * fade(0.215, 0.46, abs(x))
+    depth += 0.048 * (1 - front) * fade(0.35, 0.62, abs(x))
     cloth = shell.rows[0][np.unique(shell.faces[0])]
     rows = [shifted(edge, 0.008 * radial + [0, 0.020, 0])]
     for t in (0.10, 0.22, 0.35, 0.52, 0.76, 0.90, 0.94, 1):
         fold = 0.019 * np.cos(16 * angle) * t
         height = 0.107 - (drop + 0.107) * t**1.42
-        width = block.width + 0.083 + 0.78 * np.maximum(0, -height) + fold
-        depth = 0.146 + 0.045 * front + 0.033 * t + fold
-        p = np.column_stack((width * x, block.shoulder + height, depth * z * (1 + 0.25 * x**2) - 0.031))
+        width = block.width + 0.121 + 0.62 * np.maximum(0, -height) + fold
+        z_row = (depth + 0.033 * t + fold) * z * (1 + 0.25 * x**2) - 0.031
+        p = np.column_stack((width * x, block.shoulder + height, z_row))
         p += (rows[0][:, :3] - p) * fade(0.295, 0, t)
         distance = p[:, None] - cloth[None, :, :3]
         weight = np.exp(-np.sum(distance**2, axis=2) / 0.003)
@@ -31,9 +34,21 @@ def cape(shell, block):
         row = weight @ cloth
         row[:, :3] = p
         rows.append(row)
-    lining = [shifted(row, -0.006 * radial + [0, -0.004, 0]) for row in rows[::-1]]
-    trim = [BAND, CLOTH, CLOTH, CLOTH, CLOTH, CLOTH, STITCH, BAND]
-    shell.facing(rows + lining[:-1], trim + [BAND] + [CLOTH] * 7, lining[-1])
+    lining = [shifted(row, -0.006 * radial + [0, -0.004, 0]) for row in rows]
+    pleats(shell, rows, lining)
+
+
+def pleats(shell, rows, lining):
+    """Keep the collar fixed. Fold both plies over matching diagonals below the shoulders."""
+    outer = np.stack([shell.add(row) for row in rows])
+    inner = np.stack([shell.add(row) for row in lining])
+    for i, trim in enumerate((BAND, CLOTH, CLOTH, CLOTH, CLOTH, CLOTH, STITCH, BAND)):
+        shell.band(outer[i], outer[i + 1], trim)
+        shell.panel(strip(inner[i], inner[i + 1])[:, ::-1], CLOTH)
+    shell.band(inner[0], outer[0], BAND)
+    shell.band(outer[-1], inner[-1], BAND)
+    shell.bindings.append((outer[:3], inner[:3]))
+    shell.flounces.append((outer[3:], inner[3:]))
 
 
 def star(panel, x, y, radius):

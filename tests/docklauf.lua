@@ -27,6 +27,7 @@ end
 local function byBrand(look, brand, inventory)
     local section = Style[4]
     local picker = Picker.new(look, section[1], section.view, inventory)
+    picker:arrange("brands")
     for i, group in ipairs(picker.groups) do
         if group.brand == brand then
             picker:filter(i)

@@ -1,17 +1,18 @@
 # Oberteile
 
-Beide erwachsenen Figuren können alle 221 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Beide erwachsenen Figuren können alle 228 Oberteile einzeln tragen. Du kannst einen BH oder ein
 Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle
 [Farben, Muster und Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
 Nummer 1 lässt das klassische Shirt sichtbar.
 
-Im [Lua-Labor](lua-labor.md) zeigt **K → Stil → B Klint → Korsagen → Alle · 25** die
-[neuen Modelle](../games/linden/editor/klint/corsets.lua). Je fünf Schnitte gehören zu
-Schlicht, Verspielt, Extravagant, Kurz und Lang. Unter **Stil → Oberteile → Tops → F → Korsagen**
-stehen sie bei den drei ursprünglichen Modellen. Der erste der 29 Einträge ist „Ohne Top“.
+In der Anprobe und im [Lua-Labor](lua-labor.md) stehen am Platz **Oberteil** unter
+**Schnitte → Korsagen** alle 35 Korsagen und Mieder. Die 25 Modelle aus
+[corsets.lua](../games/linden/character/klint/corsets.lua) sind zusätzlich nach Anlass sortiert.
 
 Die [Rollenmode von Tidenbruch](rollenmode-oberteile.md) ergänzt die folgende Tabelle um die
-Nummern 55 bis 62, drei Unterhemden und sieben passende Jacken.
+Nummern 55 bis 62, drei Unterhemden und sieben passende Jacken. Danach folgen
+[Faltensteg](betriebsmode.md) mit 63 und 64, [Kaimasche](reviermode.md) mit 65 bis 67
+und [Hansekontor](herrenmode.md) mit 68 bis 97.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
@@ -89,6 +90,23 @@ Unter Gurten, Schnürung, Netz und Rissen liegt durchgehend blickdichter Stoff. 
 endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt sie auch im Sitzen
 über den Hosenbund.
 
+## Straßenmode
+
+| Nr. | Schnitt | Erkennbares Detail |
+| --- | --- | --- |
+| 223 | Nachtfahrt | Lederträger, gebogene Aussparung unter dem Brustband und mittige Korsettnaht |
+| 224 | Goldöse | Tiefes V mit acht durchstochenen Ösen, drei gekreuzten Bandpaaren und zwei losen Enden |
+| 225 | Zündfunke | Bandeau und zwei separate Ärmel mit je vier hellen Rippen oben und unten |
+| 226 | Rotfuchs | Offene Kapuzenjacke über schwarzem Top mit Reißverschluss, Ärmelabzeichen und aufgezogener Kapuze |
+| 227 | Picknick | Tiefer, gerundeter Ausschnitt vorn und hinten, gerafftes Band und schwingende Rüsche |
+| 228 | Kolleg | Weiße Bluse mit Spitzkragen und sichtbarem Saum unter einem kurz geschnittenen Pullunder |
+| 229 | Vinyl | Enger Rippstrick mit umgeschlagenem Rollkragen und langen Ärmeln bis zur Handwurzel |
+
+Beim Ledertop folgt der Bund der [Fransenshorts](hosen.md) der Hüfte unter dem Korsett.
+An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom schwarzen Top.
+Bei der Bluse bleibt zwischen weißem Saum und Rockbund ein schmaler Streifen Bauch sichtbar.
+Der Rollkragenpullover steckt rundum im Bund des Lederfaltenrocks.
+
 ## Vorbilder für die Ausschnitte 20 bis 25
 
 Die sechs hüftlangen Schnitte reichen vom dezenten V bis zum weiten Herzausschnitt.
@@ -108,15 +126,34 @@ Produktbilder und fremde Schnittmuster sind nicht Bestandteil der Modelle.
 
 [`Tops.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/tops.lua) liest
 `look.top`, `look.topColor`, `look.topPrint` und `look.topMotif`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
-nichts hinzu. Bei 2 bis 62 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
+nichts hinzu. Bei 2 bis 229 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
 Die Garderobe entscheidet, ob ein Kleid, Kostüm, eine geschlossene Jacke oder Dienstkleidung Vorrang hat.
 Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 
-Pro Schnitt lädt die Garderobe `topN` mit Stoffoberfläche 15 und `topTrimN` mit Hautoberfläche 1.
+Bis Nummer 97 lädt die Garderobe `topN` mit Stoffoberfläche 15 und `topTrimN` mit Hautoberfläche 1.
+Die Straßenmode verwendet `topStreet…` und `topTrimStreet…` mit derselben Aufteilung.
 Letztere enthält Hals, freie Arme und Bauch bis unter den Bund. `lowerSkin()` liefert die passende
 Hautkarte samt Tätowierungen. Auch ergänzte Hautflächen nutzen diese Koordinaten.
 Hosen, Unterwäsche und Beine bleiben separat. Beim bisherigen Outfit ist dafür die einzelne Hose
 `trousersN` vorgesehen. Ein kompletter Anzug würde das gewählte Oberteil verdecken.
+
+An losen Säumen und Ärmeln läuft der Stoff nach einem 1 bis 2 mm dicken Umschlag noch
+8 mm innen zurück. Bei ausgestellten Oberteilen folgt der Umschlag der Stoffneigung.
+Auch bei einer Knotenbluse mit langem Rückenteil zeigt er rundum nach oben, damit das
+Futter an der kurzen Vorderkante verdeckt bleibt. Der [Schnitt](../scripts/characters/tops/edges.py) führt die Haut darunter
+am Bauch um 55 mm weiter, an kurzen Ärmeln um 52 mm und an ausgestellten Ärmeln um bis
+zu 94 mm. Dadurch kann man von unten zwischen Stoff und Haut sehen. Eng anliegende Bündchen
+und Halsabschlüsse behalten ihre gemeinsame Naht mit der Haut.
+
+Die [Ärmelfalten](../scripts/characters/tops/tailor.py) folgen der jeweiligen Armachse.
+Die Gelenkgewichte begrenzen die Zugabe auf den Ärmel, auch wenn seine Schnittebene
+den Rumpf trifft. Überschüssige Weite am unteren Rumpf verteilt sich auf Falten und Länge.
+Ab einer Schnittlänge von 400 mm erhalten Hüftsaum und Hosenbund vor dem Zuschnitt
+dieselbe Gewichtung für Becken und Oberschenkel. So folgen sie beim Sprint gemeinsam
+dem angehobenen Bein. Ärmel und Hände behalten ihre eigenen Gelenkgewichte.
+Das optionale Attribut `_DRAPE` gibt dem Shader Richtung und Bewegungsspielraum der losen
+Stellen vor. Beim Schößchen und bei den Fransen bewegen sich alle Stofflagen einer Falte
+gemeinsam.
 
 Bei den Schnitten 2 bis 9, 11, 14, 16, 30, 37, 42 und 50 liegt der Bauch über dem Hosenbund frei.
 Hier wählt `Underwear.waist(look)` die passende Form für die ursprünglichen Hosen.
@@ -136,15 +173,18 @@ Schnittwerkzeuge für Unterwäsche und Kleider. Die Garderobe lädt jede Bibliot
 ersten Gebrauch. Die Nummern 2 bis 25 bleiben in `tops-male.glb` und `tops-female.glb`.
 Das Arbeitsshirt auf Platz 26 entsteht mit dem [Generator für Einzelteile](../scripts/characters/separates/build.py).
 Die Nummern 27 bis 42 teilen sich je Figur eine weitere Datei, `tops-mode-male.glb` bzw.
-`tops-mode-female.glb`. Beide zusammen belegen weniger als 24 MiB. Mit `--library tops-mode`
+`tops-mode-female.glb`. Beide zusammen belegen weniger als 26 MiB. Mit `--library tops-mode`
 lässt sich nur diese Erweiterung erzeugen, mit `--output` ein anderes Ziel als `assets/characters/` wählen.
 Der [Nachtleben-Generator](../scripts/characters/tops/night.py) schreibt ausschließlich
 `tops-night-male.glb` und `tops-night-female.glb` für die Nummern 43 bis 54. Beide Dateien
-zusammen bleiben unter 14 MiB. Auch hier wählt `--output` ein separates Ziel zum Vergleichen.
+zusammen bleiben unter 16 MiB. Auch hier wählt `--output` ein separates Ziel zum Vergleichen.
 Der [Tidenbruch-Generator](../scripts/characters/tops/shift.py) bündelt die Nummern 55 bis 62 und
 die Unterhemden 8 bis 10 in `tops-shift-male.glb` und `tops-shift-female.glb`.
 Die [Prüfung der Rollenmode](rollenmode-oberteile.md#einbindung-und-prüfung) misst unter anderem
 die fertigen Träger und die unterschiedlichen Taillenweiten beider Figuren.
+Für die Nummern 223 bis 227 erzeugt der [Straßenmode-Generator](../scripts/characters/street/shirts.py)
+je Figur eine Bibliothek `street-tops`. Die [Bluse mit Pullunder und der Rollkragenpullover](../scripts/characters/street/college.py)
+liegen zusammen in `street-college`. Die Stoffkoordinaten folgen dem Verlauf der Ärmel.
 
 Der [Korsagengenerator](../scripts/characters/tops/corsets.py) erzeugt die Nummern 98 bis 122
 in den beiden Dateien `tops-corsets-male.glb` und `tops-corsets-female.glb`. Die fünf kurzen
@@ -154,12 +194,16 @@ Oberteile von 123 bis 222. Mit `--group street` lässt sich etwa die Street-Seri
 
 `TEXCOORD_0` enthält Umfang und Höhe. Für den Druck nutzt der gemeinsame Stoffshader die Ruhepose.
 `TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3), Beschläge (4) und Pailletten (5).
-`TEXCOORD_1.y` verläuft bei Spitze von der freien Kante bis zur Naht. Auch unter den Schnürungen und
-an den Strickeinsätzen bleibt der Stoff geschlossen. Alle Materialien sind blickdicht.
+`TEXCOORD_1.y` verläuft bei Spitze von der freien Kante bis zur Naht. Beim Schnürtop 224 führen die
+Bänder über einen offenen Ausschnitt. Die goldenen Ringe liegen als `streetLaceEyelets` über den acht Löchern.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/tops/build.py
 build/characters/venv/bin/python -B scripts/characters/tops/night.py
+build/characters/venv/bin/python -B scripts/characters/tops/shift.py
+build/characters/venv/bin/python -B scripts/characters/separates/build.py
+build/characters/venv/bin/python -B scripts/characters/street/shirts.py
+build/characters/venv/bin/python -B scripts/characters/street/college.py
 build/characters/venv/bin/python -B scripts/characters/tops/corsets.py
 build/characters/venv/bin/python -B scripts/characters/klint_tops/build.py
 ./build/local/roleplaycity test klint_fashion
@@ -168,6 +212,10 @@ luajit tests/tops.lua
 luajit tests/tops_night.lua
 build/characters/venv/bin/python -B tests/tops_fit.py
 build/characters/venv/bin/python -B tests/tops_night_fit.py
+build/characters/venv/bin/python -B tests/shift_fit.py
+build/characters/venv/bin/python -B tests/separates_fit.py
+build/characters/venv/bin/python -B tests/street_shirts.py build/roleplaycity
+build/characters/venv/bin/python -B tests/herrenkontor_motion.py build/roleplaycity
 ./build-public/roleplaycity check3d tops
 ./build-public/roleplaycity check3d tops_night
 ./build-public/roleplaycity check3d tops profile after
@@ -176,9 +224,17 @@ build/characters/venv/bin/python -B tests/tops_night_fit.py
 Der Lua-Test wechselt Farbe und Druck bei jedem Schnitt und jeder Statur. Er prüft auch den Wechsel
 von Denim zu anderen Hosen und zurück bei asymmetrischem Oberkörper. Der Geometrietest liest
 die fertigen GLBs und prüft 63 Körperformen pro Grundkörper, die Anschlüsse an Hals und Händen,
-die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei jeder Kombination
-aus kurzem Oberteil und Bundform misst er den seitlichen Übergang. Bei 20 bis 25 prüft er
-zusätzlich Breite und Tiefe der Ausschnitte sowie die Stoffabdeckung bis zur Hüfte. Bei 27 bis 42
+die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille.
+Der [Saumtest](../tests/top_openings.py) verfolgt die freien Kanten von Stoff und Haut getrennt.
+Er kontrolliert die Anzahl der Öffnungen, die Dicke und Länge des Umschlags und die Überdeckung.
+An jeder Kante prüft er, ob Außenstoff und Umschlag dieselben Bewegungsgewichte tragen.
+Am Rumpf tastet er den Stoff vom Futter aus nach außen ab. So erkennt er einen Umschlag,
+der an der Vorderseite, am Rücken oder in den Falten sichtbar wird.
+Der [Bewegungstest](../tests/herrenkontor_motion.py) misst bei den Oberteilen 15, 20 und 22
+den Abstand zum V-Band von Hose 60 in zehn Sprintphasen.
+Bei allen 75 Kombinationen aus kurzem Oberteil und Bundform misst der Geometrietest den
+seitlichen Übergang. Bei 20 bis 25 prüft er zusätzlich Breite und Tiefe der Ausschnitte
+sowie die Stoffabdeckung bis zur Hüfte. Bei 27 bis 42
 vergleicht er unter anderem die Taillenweite, die Tiefe der Neckholder, den Abstand zur Schleife
 der Bralette und die freien Druckflächen.
 Für Nachtleben prüft der eigene Test zusätzlich den tiefen Kettenrücken, die trägerlose Oberkante,

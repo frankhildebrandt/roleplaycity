@@ -1,4 +1,4 @@
-"""Cut the fitted helper and the adjacent leg skin along one shared set of edges."""
+"""Cut the cloth and its overlapping leg skin from the same weighted block."""
 
 import numpy as np
 
@@ -43,12 +43,11 @@ class Pattern:
     def axis(self, depth):
         return tuple(np.interp(depth, self.levels, values) for values in self.centres.T)
 
-    def cut(self, cut):
-        """Weight both materials together, then split the waist and hems on the measured block."""
+    def blank(self, cut):
+        """Measure the bare legs and the cloth from the same curved hem line."""
         end = self.shins if cut.cropped else None
         piece = Panels(self.faces[:end], self.uv[:end], self.values)
         stride(piece, self)
-        fit_back(piece, self)
         px, py, pz = piece.points.T
         d = (self.hip - py) / self.scale
         cx, cz = self.axis(d)
@@ -61,8 +60,30 @@ class Pattern:
         piece.values.update(x=x, d=d, side=side, along=dx, rear=rear, hem=hem, rise=rise)
         if cut.style in ("visibility", "carpenter", "patchwork"):
             piece.values["arc"] = np.arctan2(abs(dx), -dz)
-        piece.cut(rise, SKIN)
-        piece.cut(piece.values["hem"], LEGS)
+        return piece
+
+    def legs(self, cut):
+        """Continue the shin or thigh inside the cuff, stopping below the pelvic region."""
+        piece = self.blank(cut)
+        v = piece.values
+        clearance = self.hip - piece.points[:, 1] - 0.145
+        piece.cut(np.maximum(v["hem"] - 65, -1000 * clearance), LEGS)
+        x, _, z = piece.points.T
+        cx, cz = self.axis(v["d"])
+        tuck = 0.16 * fade(0, 55, v["hem"])
+        x += tuck * (np.sign(x) * cx - x)
+        z += tuck * (cz - z)
+        return piece
+
+    def cut(self, cut):
+        """Split the waist and hems before attaching bindings and panel details."""
+        piece = self.blank(cut)
+        if cut.cropped:
+            piece.legs = self.legs(cut)
+        fit_back(piece, self)
+        v = piece.values
+        piece.cut(v["rise"], SKIN)
+        piece.cut(v["hem"], LEGS)
         if cut.style == "puddle":
             for level in range(644, 831, 17):
                 insets.split(piece, piece.values["d"] - level)

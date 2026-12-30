@@ -3,11 +3,15 @@ local Closure = require("games.linden.editor.coat_closure")
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
 local GearSlots = require("games.linden.editor.gear_slots")
-local Types = require("games.linden.editor.garment_types")
+local WardrobeView = require("games.linden.editor.wardrobe_view")
+local Inventory = require("games.linden.economy.ui")
+local Slots = require("games.linden.editor.slots")
+local Variants = require("games.linden.editor.owned_variants")
 local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
 local function step(editor, row, by)
     if by == 0 then return end
+    if editor.sheet then return editor:set(row.id, editor.sheet:choice(by)) end
     local n, limit = Dressing.value(editor.draft, row.id) or editor.template, row.count
     local value = row.kind == "slider" and clamp(n + by / (row.precision or 1), 1, limit) or (n + by - 1) % limit + 1
     editor:set(row.id, value)
@@ -44,6 +48,10 @@ local function click(editor, layout, x, y)
     local function hit(r) return Layout.contains(r, x, y) end
     editor.keyboard, editor.drag = false, nil
     if GearSlots.click(editor, layout, x, y) then return end
+    if layout.pockets and hit(layout.pockets) then
+        editor.inventory = Inventory.new(editor)
+        return
+    end
     if hit(layout.undo) then return history(editor, true) end
     if hit(layout.redo) then return history(editor, false) end
     if hit(layout.save) then return editor:save() end
@@ -64,8 +72,11 @@ local function click(editor, layout, x, y)
             if x > bar.x + bar.w - bar.h then return Roles.move(editor, 1) end
             return editor:gallery()
         end
-        if layout.klint and hit(layout.klint) then return editor:klint() end
-        if hit(layout.random) then return editor:randomize() end
+        if hit(layout.random) then
+            if not editor.sheet then return editor:randomize() end
+            return editor.profile.reset and editor:confirmReset()
+        end
+        if layout.pick and hit(layout.pick) then return editor:browse(1) end
         for i, tab in ipairs(layout.tabs) do
             if hit(tab) then return editor:select(i) end
         end
@@ -117,13 +128,45 @@ local function rows(editor, layout, x, y)
     end
 end
 
+-- Move between the places on the figure. Tab only stays with the pages while creating a character.
+local function garments(editor, layout)
+    local function pressed(name) return input.pressed(string.byte(name)) end
+    local sheet = editor.sheet
+    local by = direction(string.byte("E"), string.byte("Q"))
+    if input.pressed(key.tab) and #layout.tabs == 0 then by = input.down(key.shift) and -1 or 1 end
+    if by ~= 0 then
+        editor.keyboard = true
+        editor:visit(Slots.next(editor.section, by))
+        return true
+    end
+    for i, section in ipairs(layout.sections) do
+        if input.pressed(string.byte(i)) then
+            editor:focus(section.target)
+            return true
+        end
+    end
+    if pressed("F") then
+        editor:browse(editor.row)
+    elseif sheet and input.pressed(key.space) then
+        editor.history:record(editor)
+        sheet:change()
+    elseif sheet and editor.economy and pressed("B") then
+        editor.inventory = Inventory.new(editor)
+    elseif sheet and editor.profile.reset and pressed("N") then
+        editor:confirmReset()
+    else
+        return false
+    end
+    return true
+end
+
 return function(editor, dt)
     if input.pressed(key.escape) or editor.sheet and input.pressed(string.byte("I")) then return editor:cancel() end
     if input.pressed(key.enter) then return editor:save() end
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end
     local preview, layout = editor.preview, editor:layout()
-    if editor.page == 5 and not editor.picker and input.pressed(string.byte("B")) then return editor:klint() end
+    if editor.page == 5 and not editor.picker and garments(editor, layout) then return end
     if layout.roles and input.pressed(string.byte("G")) then return editor:gallery() end
     if layout.roles and input.pressed(string.byte("T")) then
         return Roles.move(editor, input.down(key.shift) and -1 or 1)
@@ -132,24 +175,17 @@ return function(editor, dt)
     if not editor.picker and input.pressed(key.tab) then
         editor.keyboard = true
         local by = input.down(key.shift) and -1 or 1
-        if editor.mode == "shop" then
-            return editor:focus(Types.move(Types.style, editor.section, by))
-        end
         local count = editor.mode == "salon" and 4 or #Layout.tabs
         return editor:select((editor.page - 1 + by) % count + 1)
     end
-    if #layout.sections > 0 then
+    if editor.page < 5 and #layout.sections > 0 then
         local by = direction(string.byte("E"), string.byte("Q"))
         if by ~= 0 then
             editor.keyboard = true
-            if editor.page == 5 then return editor:focus(Types.move(Types.style, editor.section, by)) end
             return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
         end
     end
     if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
-    if editor.page == 5 and not editor.picker and input.pressed(string.byte("F")) then
-        return editor:browse(editor.row)
-    end
     if editor.page == 4 then
         if not editor.picker and input.pressed(string.byte("F")) then return editor:browse(editor:listed()) end
         if input.pressed(string.byte("1")) then preview:angle(1) end
@@ -158,6 +194,8 @@ return function(editor, dt)
     end
     if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
     local x, y = input.position()
+    if WardrobeView.control(editor, layout, x, y) then return end
+    if layout.variants and Variants.control(editor, layout, x, y) then return end
     if input.clicked(1) and GearSlots.click(editor, layout, x, y, true) then return end
     if input.clicked(0) then return click(editor, layout, x, y) end
     if editor.picker then editor.picker:control(layout, x) else rows(editor, layout, x, y) end

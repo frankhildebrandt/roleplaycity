@@ -38,7 +38,7 @@ local Pieces = {
 }
 
 -- Klint separates have independent ownership bits. Only complete suits join the suit picker.
-for _, item in ipairs(require("games.linden.editor.klint.swim")) do
+for _, item in ipairs(require("games.linden.character.klint.swim")) do
     local name, look = item[1], item[3]
     if look.swim then Pieces.suits[#Pieces.suits + 1] = look.swim end
     if look.swimTop then Pieces.swimTop[look.swimTop] = name end

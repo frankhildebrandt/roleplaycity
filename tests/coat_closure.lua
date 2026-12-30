@@ -98,7 +98,7 @@ local function transition(body, cut)
     local worn = Look.neutral()
     worn.coat, worn.body = cut, body
     local batch, parts = {}, {coat = 7, underCoat = {5}}
-    function batch:drape(index, amount, top, bottom)
+    function batch:fasten(index, amount, top, bottom)
         if index == 5 then
             assert(self.amount == -amount and self.top == top and self.bottom == bottom)
             self.inner = amount

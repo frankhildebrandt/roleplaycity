@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "scripts/characters")]
 
 from bottoms_fit import material, waist
+from bottoms_legs import lining
 from klint_bottoms.patterns import CUTS
 from sielkante_fit import distinct
 from sielkante_legs import profile, released
@@ -27,13 +28,13 @@ def load(base, name, meshes):
 
 
 def shorts(lib, body, index, cloth, feet):
-    """Weld the lining to the skin with morphs and weights included in each weld key."""
+    """Require hollow hems over a bare thigh that reaches behind them on every body shape."""
     name = f"bottomLegs{index}"
     legs = Part(lib, name)
     material(lib, name, legs, body)
     legs.check_shapes()
     legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
-    assert len(border(cloth, legs, fitted=True)) == 40, index
+    lining(lib, f"bottom{index}", cloth, legs)
     assert all(joined(legs, foot) == 42 for foot in feet), index
     return np.percentile(legs.points[:, 1], [70, 90, 99, 100])
 
@@ -56,7 +57,7 @@ def trousers(body, base, hip):
             if CUTS[i].cropped:
                 short[i] = shorts(lib, body, i, cloth, feet)
             else:
-                assert not border(cloth, fitted=True), i
+                lining(lib, name, cloth)
                 long[i] = profile(cloth, hip[1], scale)
         waist(body, hip, base, lib, ids)
     distinct(long, 0.008)

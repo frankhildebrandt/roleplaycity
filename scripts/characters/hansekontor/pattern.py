@@ -10,7 +10,8 @@ from complexion import fade
 from gltf import normals
 from tops.cuts import Cut
 from tops.sewing import garment, sew
-from underwear.finish import back_ease, skin
+from tops.tucks import recess, tail
+from underwear.finish import skin
 from underwear.panels import BAND, STITCH
 
 from .base import fitted, shoulder_fold
@@ -46,12 +47,8 @@ def fall(piece, shirt, hip):
     cloth[:, 2] -= radius * np.cos(angle)
     cloth[:, 1] += 0.004 * amplitude * body * np.sin(5 * angle + 0.6)
     if shirt.tucked:
-        base = v["untucked"].copy()
-        height = base[:, 1] - hip
-        base[:, 2] += back_ease(base[:, 1], base[:, 2], hip)
-        base -= (base + [0, 0, 0.026]) * [0.09, 0, 0.09]
-        tuck = fade(0.154, 0.066, height) * fade(239, 191, abs(x))
-        v["underShirt"] = tuck[:, None] * (cloth - base)
+        tuck = fade(0.154, 0.066, v["untucked"][:, 1] - hip) * fade(239, 191, abs(x))
+        v["underShirt"] = tuck[:, None] * (cloth - tail(piece, hip, tuck))
         cloth -= v["underShirt"]
         length = max(0, 469 - shirt.cut.drop)
         v["underShirt"][:, 1] -= 0.001 * length * tuck * fade(129, 8, v["hem"])
@@ -73,7 +70,9 @@ def arm_lining(v, sleeve):
 
 
 def make(block, index, shirt):
-    """Keep the original neck, wrist and waist seams when overlaying the outer panels."""
+    """Keep the original neck, wrist and waist seams when overlaying the outer panels.
+
+    Letting a tucked shirt out returns its covered skin to the body."""
     model, cut = block.model, shirt.cut
     piece = fitted(block, cut, free_hem=True)
     fall(piece, shirt, block.hip)
@@ -89,4 +88,6 @@ def make(block, index, shirt):
     shirt.detail(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
     garment(model, f"top{index}", shell, piece, flat_trim=True)
     v["backEase"] = arm_lining(v, cut.sleeve)
+    if shirt.tucked:
+        v["underShirt"] = recess(piece)
     skin(piece, model, f"topTrim{index}")

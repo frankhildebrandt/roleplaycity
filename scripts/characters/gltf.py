@@ -66,7 +66,13 @@ class Wardrobe:
             item.update(min=data.min(axis=0).tolist(), max=data.max(axis=0).tolist())
         return self.append("accessors", item)
 
-    def part(self, name, mesh, positions, weights, texture, *, targets=None, colors=None, visible=True):
+    def drape(self, attrs, vectors):
+        """Store only moving vertices. An absent attribute leaves the whole cut pinned."""
+        if vectors.any():
+            attrs["_DRAPE"] = self.accessor(vectors, "u1", sparse=True)
+            self.document["accessors"][attrs["_DRAPE"]]["normalized"] = True
+
+    def part(self, name, mesh, positions, weights, texture, *, targets=None, colors=None, visible=True, drape=None):
         pairs, indices = np.unique(mesh.triangles.reshape(-1, 2), axis=0, return_inverse=True)
         assert len(pairs) < 65536
         vertex, uv = pairs.T
@@ -86,10 +92,12 @@ class Wardrobe:
         }
         if colors is not None:
             attrs["_DETAIL"] = self.accessor(colors[vertex])
+        if drape is not None:
+            self.drape(attrs, drape[vertex])
         if hasattr(mesh, "secondary"):
             attrs["TEXCOORD_1"] = self.accessor(mesh.secondary[vertex])
         elif hasattr(mesh, "uv_detail"):
-            attrs["TEXCOORD_1"] = self.accessor(mesh.uv_detail[uv])
+            attrs["TEXCOORD_1"] = self.accessor(mesh.uv_detail[uv], sparse=getattr(mesh, "sparse_detail", False))
         source = self.append("images", {"uri": texture})
         index = self.append("textures", {"source": source})
         material = self.append("materials", {

@@ -98,7 +98,7 @@ assert(loads == 4 and count == 2 * #cuts * #Fabrics.palette * #Fabrics.prints)
 
 -- Check the actual independent mesh IDs, including the different offsets of tops and bottoms.
 for body, rig in ipairs({"male", "female"}) do
-    for _, item in ipairs(require("games.linden.editor.klint.swim")) do
+    for _, item in ipairs(require("games.linden.character.klint.swim")) do
         local look = setmetatable({body = body}, {__index = item[3]})
         if look.swim then
             assert(Swimwear.names[look.swim] == item[1] and not Pieces.suit(look.swim))

@@ -68,9 +68,9 @@ function Coat:update(batch, motion, time, state)
     if self.amount ~= self.sent then
         local top, bottom = 0, 0
         if self.amount > 0 then top, bottom = self.top, self.bottom end
-        batch:drape(self.index, self.amount, top, bottom)
+        batch:fasten(self.index, self.amount, top, bottom)
         if self.inner then
-            for _, index in ipairs(self.inner) do batch:drape(index, -self.amount, top, bottom) end
+            for _, index in ipairs(self.inner) do batch:fasten(index, -self.amount, top, bottom) end
         end
         self.sent = self.amount
     end

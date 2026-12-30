@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+import layers_drape
 from gltf import normals
 
 from layers_mesh import boundary
@@ -59,6 +60,10 @@ class Shell:
         self.faces = []
         self.trim = []
         self.outside = []
+        self.fall = None
+        self.flounces = []
+        self.bindings = []
+        self.lap_hem = None
 
     def add(self, values):
         start = self.count
@@ -93,9 +98,11 @@ class Shell:
                 self.panel(np.array([[inner[0], a[0], b[0]], [inner[-1], b[-1], a[-1]]]), trim)
         self.band(rims[-1], inner, trims[-1], closed)
         self.band(inner, rims[0], trims[0], closed)
+        return (*rims, inner)
 
-    def export(self, model, name, *, draped=False, **fit):
-        """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch."""
+    def export(self, model, name, *, draped=False, sparse_detail=False, **fit):
+        """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch.
+        Sparse detail stores only the trimmed corners wherever they are the minority."""
         values = np.vstack(self.rows)
         positions, weights = values[:, :3], values[:, 15:]
         targets = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
@@ -105,10 +112,18 @@ class Shell:
         anchors = np.zeros_like(detail, dtype=float)
         if draped:
             anchors[:] = drape_pivots(model)
+        if self.lap_hem is not None:
+            assert draped and -anchors[0, 1] < self.lap_hem < -anchors[0, 0]
+            assert not np.isin(corners[:, :, 1], (3, 5)).any(), "Lace already uses UV1.y"
+            detail = detail.astype(float)
+            detail[:, 1] = anchors[0, 0] + self.lap_hem
         smoothing = np.vstack(self.faces + 3 * self.outside)
+        trimmed = np.unique(corners.reshape(-1, 2), axis=0)[:, 1] > 0
         mesh = SimpleNamespace(triangles=corners, uv=anchors, uv_detail=detail,
+                               sparse_detail=sparse_detail and trimmed.mean() < 0.5,
                                normals=normals(positions, smoothing))
-        model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False)
+        model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False,
+                           drape=layers_drape.motion(self, positions))
         model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
         normal_targets(model.library, mesh, positions, targets, smoothing)
 

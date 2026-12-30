@@ -12,32 +12,35 @@ local function palette(key, label, view)
 end
 
 local function custom(slot)
-    return {slot .. "Color", "Farbpalette", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
+    return {slot .. "Color", "Farbe", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
 end
 
 local function rings(side, title)
-    local rows = {title = title, view = "rings" .. side}
+    local rows = {title = title, view = "rings" .. side, pieces = true}
     for i, name in ipairs({"Daumen", "Zeigefinger", "Mittelfinger", "Ringfinger", "Kleiner Finger"}) do
         rows[i] = item("ring" .. side .. i, name)
     end
     return rows
 end
 
-local function garment(key, title, view, label)
+local function garment(key, title, view)
     local rows = {
         title = title, view = view,
-        item(key, label or title),
-        {key .. "Color", "Stofffarbe", "swatches", Fabrics.palette, Fabrics.colors},
+        item(key, "Schnitt"),
+        {key .. "Color", "Farbe", "swatches", Fabrics.palette, Fabrics.colors},
         item(key .. "Print", "Muster"),
     }
     if key == "swim" then
-        rows[1] = {"suit", "Badeanzug", "stepper", Dressing.suits, fields = {"swim"}}
+        rows[1] = {"suit", "Schnitt", "stepper", Dressing.suits, fields = {"swim"}}
     elseif key == "bra" then
-        rows[1] = {"foundation", "BH oder Bustier", "stepper", Dressing.bras, fields = {"bra"}}
+        rows[1] = {"foundation", "Schnitt", "stepper", Dressing.bras, fields = {"bra"}}
     elseif key == "top" then
         rows[4] = item("topMotif", "Aufdruck")
+    elseif key == "dress" then
+        rows[4] = item("dressGraphic", "Aufdruck")
     elseif key == "bottom" then
-        rows[1] = {"trouserCut", "Hosenschnitt", "stepper", Dressing.bottoms, fields = {"bottom"}}
+        rows[1] = {"trouserCut", "Schnitt", "stepper", Dressing.bottoms, fields = {"bottom"}}
+        rows[4] = item("boxerPattern", "Boxershorts")
     elseif key == "stockings" then
         rows[1] = {"stockingLength", "Länge", "stepper", Dressing.lengths, fields = {"stockings"}}
         table.insert(rows, 2, item("stockingsCuff", "Abschluss", "cuff"))
@@ -46,11 +49,12 @@ local function garment(key, title, view, label)
     return rows
 end
 
+-- Saved positions and tests address these sections by number. Only append new ones.
 return {
     {
-        title = "Shirts", view = "torso",
-        {"shirt", "Klassisches Shirt", "stepper", Dressing.shirts, fields = {"outfit"}},
-        {"dye", "Shirtfarbe", "swatches", Wardrobe.dye,
+        title = "Klassiker", view = "torso",
+        {"shirt", "Schnitt", "stepper", Dressing.shirts, fields = {"outfit"}},
+        {"dye", "Waschgang", "swatches", Wardrobe.dye,
             {"Original", "Petrol", "Rostrot", "Ocker", "Indigo", "Anthrazit", "Salbei", "Malve"}},
         item("shirtPrint", "Muster"),
         item("shirtMotif", "Aufdruck"),
@@ -58,79 +62,84 @@ return {
     },
     {
         title = "Jeans", view = "legs",
-        item("trousers", "Hose"),
-        {"pants", "Hosenfarbe", "swatches", Wardrobe.pants,
+        item("trousers", "Schnitt"),
+        {"pants", "Waschgang", "swatches", Wardrobe.pants,
             {"Original", "Marine", "Kakao", "Sand", "Oliv", "Schiefer", "Bordeaux", "Schwarz"}},
         custom("trousers"),
-        item("trousersPrint", "Hosenmuster"),
+        item("trousersPrint", "Muster"),
     },
     {
-        title = "Kopf", view = "head",
-        item("hat", "Kopfbedeckung"),
-        item("glasses", "Brille", "portrait"),
-        item("mask", "Maske", "mask"),
-        item("earL", "Ohrring links", "earL"),
-        item("earR", "Ohrring rechts", "earR"),
+        title = "Klassiker", view = "head",
+        item("hat", "Modell"),
     },
     {
         title = "Schuhe", view = "feet",
-        {"shoePair", "Schuhmodell", "stepper", Dressing.pairs, fields = {"shoes", "shoeCut"}},
+        {"shoePair", "Modell", "stepper", Dressing.pairs, fields = {"shoes", "shoeCut"}},
         {"shoeColor", "Hauptfarbe", "swatches", Fabrics.palette, Fabrics.colors},
         {"shoeAccent", "Akzentfarbe", "swatches", Fabrics.palette, Fabrics.colors},
+        item("shoePattern", "Riemen & Absatz"),
     },
     {
-        title = "Hände", view = "hands",
-        item("gloves", "Handschuhe"),
-        item("wristL", "Handgelenk links", "wristL"),
-        item("wristR", "Handgelenk rechts", "wristR"),
-        item("glovesPrint", "Handschuhmuster"),
+        title = "Handschuhe", view = "hands",
+        item("gloves", "Modell"),
+        item("glovesPrint", "Muster"),
         custom("gloves"),
     },
-    rings("L", "Ringe L"),
-    rings("R", "Ringe R"),
-    garment("top", "Tops", "shirt", "Oberteil"),
-    garment("coat", "Jacken", "jacket", "Jacke oder Mantel"),
-    garment("bottom", "Hosen", "legs", "Hosenschnitt"),
-    garment("dress", "Kleider", "full", "Kleiderschnitt"),
-    garment("bra", "BHs", "foundation", "BH oder Bustier"),
-    garment("briefs", "Slips", "briefs", "Slip oder Shorts"),
-    garment("stockings", "Strümpfe", "hosiery", "Strümpfe"),
-    garment("swim", "Einteiler", "suit"),
-    garment("costume", "Kostüme", "full", "Kostüm"),
-    garment("swimTop", "Badetops", "foundation", "Bikini oder Top"),
-    garment("swimBottom", "Badehosen", "waist", "Badehose"),
-    garment("jacket", "Sakkos", "jacket", "Klassische Jacke"),
-    garment("shorts", "Shorts", "legs", "Überziehshorts"),
-    garment("vest", "Unterhemden", "vest", "Unterhemd"),
-    garment("skirt", "Röcke", "legs", "Rock"),
+    rings("L", "Linke Hand"),
+    rings("R", "Rechte Hand"),
+    garment("top", "Oberteile", "shirt"),
+    garment("coat", "Jacken", "jacket"),
+    garment("bottom", "Hosen", "legs"),
+    garment("dress", "Kleider", "full"),
+    garment("bra", "BHs", "foundation"),
+    garment("briefs", "Slips", "briefs"),
+    garment("stockings", "Strümpfe", "hosiery"),
+    garment("swim", "Badeanzüge", "suit"),
+    garment("costume", "Kostüme", "full"),
+    garment("swimTop", "Badetops", "foundation"),
+    garment("swimBottom", "Badehosen", "waist"),
+    garment("jacket", "Sakkos", "jacket"),
+    garment("shorts", "Shorts", "legs"),
+    garment("vest", "Unterhemden", "vest"),
+    garment("skirt", "Röcke", "legs"),
     {
         title = "Hüte & Caps", view = "head",
-        item("headwear", "Kopfbedeckung"), palette("hatColor"),
+        item("headwear", "Modell"), palette("hatColor"),
     },
     {
         title = "Brillen", view = "portrait",
-        item("eyewear", "Fassung"), palette("frameColor", "Gestellfarbe"),
+        item("eyewear", "Modell"), palette("frameColor", "Gestellfarbe"),
     },
     {
         title = "Gürtel", view = "belt",
-        item("belt", "Gürtel"), palette("beltColor", "Band"), palette("buckleColor", "Schließe"),
+        item("belt", "Modell"), palette("beltColor", "Band"), palette("buckleColor", "Schließe"),
     },
     {
         title = "Stulpen", view = "arms",
-        item("armwear", "Armstulpen"), item("armSide", "Seite"), item("armEnd", "Hand"),
-        palette("armColor", "Stofffarbe"), item("armPrint", "Muster"),
+        item("armwear", "Modell"), item("armSide", "Seite"), item("armEnd", "Hand"),
+        palette("armColor"), item("armPrint", "Muster"),
     },
     {
         title = "Tierköpfe", view = "mascot",
-        item("mascotHead", "Tierkopf"), custom("mascot"),
+        item("mascotHead", "Modell"), custom("mascot"),
     },
     {
         title = "Boxer", view = "waist",
-        item("lower", "Unterwäsche"), custom("lower"), item("lowerPrint", "Wäschemuster"),
+        item("lower", "Schnitt"), custom("lower"), item("lowerPrint", "Muster"),
     },
     {
         title = "Socken", view = "socks",
-        item("socks", "Socken"), custom("socks"), item("socksPrint", "Sockenmuster"),
+        item("socks", "Modell"), custom("socks"), item("socksPrint", "Muster"),
     },
-    {title = "Hals", view = "neck", item("neck", "Halsschmuck")},
+    {title = "Hals", view = "neck", item("neck", "Modell")},
+    {title = "Klassiker", view = "portrait", item("glasses", "Modell")},
+    {title = "Masken", view = "mask", item("mask", "Modell")},
+    {
+        title = "Ohrringe", view = "earL", pieces = true,
+        item("earL", "Links", "earL"), item("earR", "Rechts", "earR"),
+    },
+    {
+        title = "Armschmuck", view = "wristL", pieces = true,
+        item("wristL", "Links", "wristL"), item("wristR", "Rechts", "wristR"),
+    },
 }

@@ -4,7 +4,7 @@ Wattfein braucht Platz für Abholscheine, Glutmöwe eine Schlaufe fürs Küchent
 Bei Zweitfaden dürfen die Bänder am Rock beim Drehen ausschwingen. Alle zehn
 Teile findest du für beide erwachsenen Figuren im Laden unter **Stil** in
 der Gruppe **Betriebe** bei Röcken, Shorts, Schuhen, BHs, Slips und Strümpfen.
-**Übernehmen** ändert den Entwurf. **Mitnehmen** schaltet die Teile einzeln
+**Anziehen** ändert den Entwurf. **Mitnehmen** schaltet die Teile einzeln
 und kostenlos für die Garderobe frei.
 
 ![Die zehn Teile auf beiden Figuren. Die zweite Reihe zeigt auch den Gehschlitz, den Fersenriemen und die Stiefelseite.](betriebsmode-basis.png)

@@ -31,7 +31,7 @@ def quay(front, back):
     leaf(front, back, 7, 76, 52)
     placket(front, 61, 425, 6)
     pocket(front, 81, 113, 81, 93, flap=8)
-    back.tape([(0, 88), (0, 365)], 22, BAND, 2)
+    back.tape([(0, 88), (0, 365)], 22, BAND, 5)
 
 
 def club(front, back):

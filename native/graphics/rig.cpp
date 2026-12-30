@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 class Rig {
@@ -62,9 +63,10 @@ class Rig {
                                     name.starts_with("openCoat") || name.starts_with("jacket"),
                                     name.starts_with("bra") || name.starts_with("swimTop"),
                                     inside && *inside ? (*inside)->front() : nullptr,
-                                    weights.get_or("jacketAllowance", 0.0f)};
+                                    weights.get_or("jacketAllowance", 0.0f), name.starts_with("armwear"),
+                                    weights.get_or("overWaist", false)};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
-            return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
+            return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick);
         }
         throw std::runtime_error("Missing mesh " + name);

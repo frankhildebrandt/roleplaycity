@@ -6,6 +6,10 @@ local History = require("games.linden.editor.history")
 local HairPicker = require("games.linden.editor.hair_picker")
 local WardrobePicker = require("games.linden.editor.wardrobe_picker")
 local GearSlots = require("games.linden.editor.gear_slots")
+local Slots = require("games.linden.editor.slots")
+local Variants = require("games.linden.editor.owned_variants")
+local Duty = require("games.linden.editor.duty_sheet")
+local WardrobeView = require("games.linden.editor.wardrobe_view")
 local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.panel")
 local Preview = require("games.linden.editor.preview")
@@ -56,8 +60,7 @@ function Editor:open(player, sheet, ink)
     self.mode, self.site = venue(player)
     if sheet or not self.mode then
         self.mode = "sheet"
-        self.sheet = Sheet.new(self)
-        self.sheet.duty = player.state.duty
+        self.sheet = Sheet.new(self, player.state.duty)
         self.preview.player.kcpd = require("games.linden.duty.kcpd").kit(player)
         self.preview.player.state.duty = player.state.duty
     elseif self.mode == "shop" then
@@ -77,9 +80,12 @@ function Editor:prepare(code)
 end
 
 function Editor:select(index, section)
-    if self.mode == "shop" and index ~= 5 or self.mode == "salon" and index == 5 then return end
+    if (self.sheet or self.mode == "shop") and index ~= 5 or self.mode == "salon" and index == 5 then return end
     self.page = index
-    self:focus(section or self.sectionByPage[index] or 1)
+    section = section or self.sectionByPage[index]
+    if section or index < 5 then return self:focus(section or 1) end
+    self:visit(Slots.of(8))
+    self.preview.zoom = 0
 end
 
 function Editor:focus(section)
@@ -118,33 +124,48 @@ function Editor:gallery()
     self.drag, self.preview.zoom = nil, 0
 end
 
-function Editor:klint()
-    if self.page ~= 5 or self.picker or self.sheet then return end
-    self.drag = nil
-    self.picker = WardrobePicker.klint(self, self.collection)
+-- Show one place on the figure. A worn piece comes before the first empty category.
+function Editor:visit(slot)
+    local section, row = Slots.start(self.draft, slot)
+    self:focus(section)
+    if row > 1 then self:choose(row) end
 end
 
-function Editor:browse(row)
+-- Keep the trial of an open catalogue while switching between the categories of one place.
+function Editor:kind(section)
+    local picker = self.picker
+    if not picker then return self:focus(section) end
+    self.picker = nil
+    self:focus(section)
+    self:browse(1, picker)
+end
+
+function Editor:browse(row, trial)
+    local rows = Catalog.rows(self.page, self.section)
+    if self.sheet and (self.sheet.duty or #self.sheet:owned(rows[row][1]) < 2) and not trial then return end
+    local before = trial and trial.before or self.preview:framing()
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
-    local rows = Catalog.rows(self.page, self.section)
     if self.page == 5 then
-        self.picker = WardrobePicker.new(self.draft, rows[row], rows.view)
+        self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view,
+            self.sheet and self.profile.owned)
+        self.picker.shop = self.mode == "shop" and self.profile and self.profile.owned
+        if row == 1 and not rows.pieces then self.picker:relate(self) end
     else
         self.picker = HairPicker.new(self.draft, rows[row].catalogue)
     end
+    self.picker.before = before
 end
 
 function Editor:layout()
-    local l = Layout.new(self.picker and self.picker.wardrobe and 5 or self.page, self.section, self.picker)
+    if self.sheet and self.sheet.duty then return Duty.layout(self) end
+    local wardrobe = self.picker and self.picker.wardrobe or self.page == 5
+    local l = Layout.new(wardrobe and 5 or self.page, self.section, self.picker, self.draft, self.mode)
+    if wardrobe then WardrobeView.layout(self, l) end
     if self.page == 5 and not self.picker then
-        local width = l.compact and 66 or 86
-        l.klint = Layout.rect(l.random.x - width - 6, l.random.y, width, l.random.h)
-        if self.mode == "shop" then
-            local tab = l.tabs[1]
-            l.roles, l.tabs = Layout.rect(l.x, tab.y, l.size, tab.h), {}
-        end
-        return GearSlots.layout(self, l)
+        if self.row > #l.rows then self:choose(1) end
+        GearSlots.layout(self, l)
+        if self.sheet then Variants.layout(self, l) end
     end
     return l
 end
@@ -159,17 +180,40 @@ function Editor:replace(look)
     self.draft = look
 end
 
+-- Every garment change goes through the wearer's own wardrobe while dressing at home.
+local function wear(editor, field, value)
+    editor.template, editor.custom, editor.role = 1, nil, nil
+    if editor.sheet then return editor.sheet:wear(value, field) end
+    Dressing.set(editor.draft, field, value)
+end
+
+-- Clear a whole place at once, so a single undo brings back all rings.
+function Editor:strip(slot)
+    local worn = Slots.worn(self.draft, slot)
+    if #worn == 0 then return end
+    self.history:record(self)
+    for _, piece in ipairs(worn) do wear(self, piece.field, Ownership.empty(piece.field)) end
+end
+
+-- Accept the complete trial of a catalogue as one step.
+function Editor:adopt(picker)
+    if Look.encode(self.draft) == Look.encode(picker.draft) then return end
+    self.history:record(self)
+    if self.sheet then self.sheet:remember(picker.catalogue.field) end
+    self.draft, self.template, self.role, self.custom = picker.draft, 1, nil, nil
+end
+
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
     if value == (Dressing.value(self.draft, field) or self.template) then return end
+    if self.sheet and not self.sheet:has(field, value) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
         self:replace(value == 1 and self.custom or Look.decode(Templates.codes[value]))
         self.template = value
     else
-        self.template, self.custom, self.role = 1, nil, nil
-        Dressing.set(self.draft, field, value)
+        wear(self, field, value)
     end
 end
 
@@ -214,14 +258,13 @@ function Editor:control(dt)
     if self.form then return self.form:control() end
     if self.studio then return self.studio:control() end
     if self.inventory then return self.inventory:control() end
-    if self.sheet and not self.picker then return self.sheet:control() end
+    if self.sheet and self.sheet.duty then return Duty.control(self) end
     edit(self, dt)
 end
 
 function Editor:cancel()
     if self.picker then
-        if self.picker.piece then self:choose(self.row) end
-        if self.picker.beforeZoom then self.preview.zoom = self.picker.beforeZoom end
+        self.preview:restore(self.picker.before)
         self.picker, self.drag = nil, nil
         return
     end
@@ -246,22 +289,9 @@ function Editor:save()
     if self.picker then
         local picker = self.picker
         self.picker, self.drag = nil, nil
-        if self.sheet then
-            self.preview.zoom = picker.beforeZoom
-            return self.sheet:wear(picker:chosen())
-        end
-        if picker.piece then
-            self.collection = picker.current
-            if picker.piece == 0 then
-                self:choose(self.row)
-                self.preview.zoom = picker.beforeZoom
-                return
-            end
-            self.history:record(self)
-            self.draft, self.template, self.role, self.custom = picker.draft, 1, nil, nil
-            return self:focus(picker.line.items[picker.piece].slot.section)
-        end
-        if picker.role then return Roles.move(self, picker.role - (self.role or 0)) end
+        self.preview:restore(picker.before)
+        if picker.role then return Roles.move(self, picker.role - (self.role or 0), true) end
+        if picker.wardrobe then return self:adopt(picker) end
         return self:set(picker.catalogue.field, picker:chosen())
     end
     if self.profile then return Account.submit(self) end
@@ -303,12 +333,16 @@ function Editor:render(renderer, time)
         window.begin()
         return self.inventory:draw()
     end
-    local special = self.form or not self.picker and self.sheet or self.studio
-    local layout = special and special:layout() or self:layout()
+    local special = self.form or self.studio
+    local layout = (special or self):layout()
     window.begin()
-    self.preview:draw(renderer, (self.studio or self.picker or self).draft, layout, time)
-    if special then special:draw(layout) else Panel.draw(self, layout, renderer) end
+    self.preview:draw(renderer, (self.studio or self.picker or self).draft, layout, time, layout.layers ~= nil)
+    if special then special:draw(layout, renderer)
+    elseif layout.duty then Duty.draw(self, layout)
+    else Panel.draw(self, layout, renderer) end
     GearSlots.draw(layout, self.fonts)
+    if layout.variants then Variants.draw(self, layout, renderer) end
+    WardrobeView.draw(self, layout)
     if self.pending or self.error then
         local ui = require("games.linden.ui.panel")
         local note = self.pending and "Wird gespeichert …" or self.error

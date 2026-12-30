@@ -5,7 +5,7 @@ from typing import NamedTuple
 import numpy as np
 
 from complexion import fade
-from underwear import finish, notions, weights
+from underwear import finish, hems, notions, weights
 from underwear.block import Block
 from underwear.panels import BAND, CLOTH, LEGS, SKIN, STITCH
 from underwear.shifts import INSERT, WAFFLE
@@ -161,8 +161,9 @@ def bake(model):
             winter(piece, block, cut)
         else:
             sport(piece, cut)
+        hems.loosen(piece, cut.ease if cut.style in ("boxer", "split") else 0)
         finish.skin(piece, model, f"waist{index}")
         finish.skin(piece, model, f"legs{index}", LEGS)
         if cut.style in ("boxer", "johns"):
             notions.attach(piece, "boxer")
-        finish.garment(piece, model, f"briefs{index}")
+        hems.garment(piece, model, f"briefs{index}")

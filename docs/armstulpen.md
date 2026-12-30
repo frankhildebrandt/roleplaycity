@@ -1,13 +1,13 @@
 # Armstulpen
 
-Beide erwachsenen Figuren verwenden dieselben 30 Schnitte. Handabschluss und Seite
+Beide erwachsenen Figuren verwenden dieselben 39 Schnitte. Handabschluss und Seite
 sind unabhängig vom Schnitt. Der bisherige Filter **Abend** heißt jetzt
 **Zierstulpen**. Die fünf Schnitte von
 [Stichlot](rollenmode-zubehoer.md#stichlot) stehen unter **Viertel**.
 
 | Feld im Look | Auswahl |
 | --- | --- |
-| `armwear` | 1 aus, 2–31 in der Reihenfolge von `Armwear.names` |
+| `armwear` | 1 aus, 2–40 in der Reihenfolge von `Armwear.names` |
 | `armEnd` | 1 Hand frei, 2 fingerlos, 3 Vollhandschuh |
 | `armSide` | 1 beide, 2 links, 3 rechts, jeweils aus Sicht der Figur |
 | `armColor` und `armPrint` | je 1–128 aus der gemeinsamen Palette und Stoffbibliothek |
@@ -19,7 +19,7 @@ gespeicherte Wahl ändert sich dabei nicht.
 
 ## Abendmode
 
-Unter **Hände → Stulpen → Armstulpen → Abendmode** zieht die Wahl eines neuen
+Unter **Hände → Stulpen → Abendmode** zieht die Wahl eines neuen
 Schnitts den Vollhandschuh an. **Hand** ändert danach den Abschluss. Die
 gespeicherte Wahl bleibt beim Öffnen erhalten. Das Paar enthält den Vollhandschuh
 auch dann, wenn es mit freien Fingern mitgenommen wurde. In der Nahansicht bleibt
@@ -55,6 +55,22 @@ mit Schulter bei 0, Ellbogen bei 1 und Handgelenk bei 2. Die bestehende Anpassun
 die Stulpe auf dieser Seite. Der Handabschluss bleibt sichtbar. Im Dienst und
 im Tattoostudio wird keine Stulpe angezogen.
 
+## Stoffbewegung
+
+Bei Kathedrale (9) und Lilie (13) hängt der Saum frei. Die drei Volants von
+Fächer (17) bewegen sich vom Ellbogen zur Hand zunehmend stärker. Ihre freien
+Kanten haben 5, 7 und 9 mm Spielraum. Bei Woge (12) und Wolke (14) halten
+die beiden Bündchen den Stoff fest. Nur die Falten dazwischen bewegen sich.
+
+`armwear/evening.py` beschreibt den Spielraum jeder Stoffreihe in Millimetern.
+`armwear/mesh.py` richtet ihn am linken oder rechten Unterarm aus und übernimmt
+für die Innenseite des Umschlags denselben `_DRAPE`-Vektor. Zum Prüfen des
+Glockensaums und der Volants auf beiden Seiten eignet sich die Mesh-Probe.
+
+```sh
+python3 -B .agents/skills/roleplaycity-clothing/scripts/probe.py armwear13L armwear13R armwear17L armwear17R
+```
+
 ## Herstellung und Prüfung
 
 Der Export verwendet die vorhandenen `layers-male.glb` und `layers-female.glb`.
@@ -83,7 +99,8 @@ build/roleplaycity test collection
 build/roleplaycity check3d armwear
 ```
 
-Der Geometrietest prüft 136 Teile aus sechs Bibliotheken mit jeweils 63 Körperformen.
+Der Geometrietest prüft 168 Teile aus zehn Bibliotheken mit jeweils 63 Körperformen.
+Bei beweglichen Säumen prüft er zusätzlich Umlaufrichtung, Ansatz und Bewegungsvektoren.
 Der verdeckte Grafiktest schreibt die Schnittübersichten, Stoffe, Handabschlüsse,
 Bewegungen, Körperextreme und Schichten nach `build/armwear-*.png`. Er vergleicht
 zusätzlich die Bildpunkte bei freier und bedeckter Haut, Hemd, Jacke und
