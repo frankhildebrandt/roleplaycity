@@ -17,6 +17,7 @@ PACKS = {
     "footwear-kaje": range(158, 165), "footwear-docklauf": range(165, 193),
     "footwear-klint-city": range(193, 207), "footwear-klint-night": range(207, 221),
     "footwear-klint-day": range(221, 239), "footwear-klint-studio": range(239, 257), "footwear-boardwalk": (257,),
+    "footwear-plush": (258,),
 }
 OPEN = {*range(21, 33), 34, *range(42, 48), *range(68, 83), 89, 90, 91, 92, 94, 95, 97,
         120, *range(122, 128), 130, *range(132, 148), 155, 162, 164, 168, 185, 187, 188, 191,
