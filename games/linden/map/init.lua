@@ -1,6 +1,5 @@
 local Airfield = require("games.linden.klint.airport.airfield")
 local Atlas = require("games.linden.island.atlas")
-local Places = require("games.linden.places")
 local Layout = require("games.linden.map.layout")
 local Chart = require("games.linden.map.chart")
 local Panel = require("games.linden.map.panel")
@@ -8,7 +7,7 @@ local Map = {}
 Map.__index = Map
 
 local function overview(map)
-    local bounds = Layout.bounds(map.group)
+    local bounds = map.island.bounds
     map.cx, map.cz = (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2
     map.zoom, map.drag = 1, nil
 end
@@ -18,10 +17,10 @@ function Map.new(fonts)
 end
 
 function Map:open(player)
-    self.active, self.first = true, 1
+    self.active, self.first, self.island = true, 1, Atlas.island(player)
     local best = math.huge
-    for group, items in ipairs(Layout.groups) do
-        for i, item in ipairs(items) do
+    for group, category in ipairs(self.island.groups) do
+        for i, item in ipairs(category.targets) do
             local distance = (item.x - player.x)^2 + (item.z - player.z)^2
             if distance < best then self.group, self.index, best = group, i, distance end
         end
@@ -55,32 +54,43 @@ function Map:locate(pin, player)
     layout:move(self, zoom, layout.stage / 2, layout.cy, layout.stage / 2 - x, layout.cy - y)
 end
 
+function Map:target()
+    return self.island.groups[self.group].targets[self.index]
+end
+
+-- Tell the player what stands between them and the selected destination.
+function Map:obstacle(player)
+    if Airfield.restrictsTravel(player) then return "Erst zum Hauptausgang" end
+    if player.state.sitting then return "Zum Reisen erst aufstehen" end
+    local island = Atlas.island(player)
+    if island ~= self.island and not player.roaming then return "Erst zur Fähre · " .. island.port.name end
+end
+
 local function travel(map, player, dispatch)
-    if player.state.sitting or Airfield.restrictsTravel(player) then return end
-    local target = Layout.groups[map.group][map.index]
+    if map:obstacle(player) then return end
+    local target = map:target()
     map:cancel()
     dispatch("travel:" .. target.id)
 end
 
 local function selectTarget(map, layout, group, index)
-    if layout.bounds ~= Layout.bounds(group) then
-        map.group, map.index, map.first, map.pin = group, index, 1, nil
-        return overview(map)
-    end
     if map.pin and map.zoom > 6 then
         layout:move(map, 6, layout.stage / 2, layout.cy, 0, 0)
         layout = Layout.new(map, map.pin)
     end
     map.pin = nil
     map.group, map.index, map.drag = group, index, nil
-    local x, y = layout:point(Layout.groups[group][index])
+    local x, y = layout:point(map:target())
     if x < 12 or x > layout.stage - 12 or y < 15 or y > layout.h - 40 then
         layout:move(map, map.zoom, 0, 0, layout.stage / 2 - x, layout.cy - y)
     end
 end
 
-local function changePage(map, layout, step)
-    selectTarget(map, layout, map.group, Places.first(Places.page(map.index) + step))
+-- Show the other island's destinations. Getting there still takes the ferry.
+local function visit(map, island)
+    if island == map.island then return end
+    map.island, map.group, map.index, map.first, map.pin = island, 1, 1, 1, nil
+    overview(map)
 end
 
 function Map:control(dt, player, dispatch)
@@ -92,12 +102,10 @@ function Map:control(dt, player, dispatch)
     self.first = layout.rows[1].index
     if input.pressed(key.left) or input.pressed(key.right) then
         local step = input.pressed(key.left) and -1 or 1
-        return selectTarget(self, layout, (self.group - 1 + step) % #Layout.groups + 1, 1)
+        return selectTarget(self, layout, (self.group - 1 + step) % #layout.groups + 1, 1)
     end
-    if layout.page then
-        if input.pressed(string.byte("Q")) then return changePage(self, layout, -1) end
-        if input.pressed(string.byte("E")) then return changePage(self, layout, 1) end
-    end
+    if input.pressed(string.byte("Q")) then return visit(self, Atlas.islands[1]) end
+    if input.pressed(string.byte("E")) then return visit(self, Atlas.islands[2]) end
     local step = (input.pressed(key.down) and 1 or 0) - (input.pressed(key.up) and 1 or 0)
     if step ~= 0 then
         return selectTarget(self, layout, self.group, (self.index - 1 + step) % #layout.targets + 1)
@@ -115,9 +123,8 @@ function Map:control(dt, player, dispatch)
     if input.clicked(0) then
         if Layout.contains(layout.close, x, y) then return self:cancel() end
         if Layout.contains(layout.go, x, y) then return travel(self, player, dispatch) end
-        if layout.page then
-            if Layout.contains(layout.prev, x, y) then return changePage(self, layout, -1) end
-            if Layout.contains(layout.next, x, y) then return changePage(self, layout, 1) end
+        for i, area in ipairs(layout.islands) do
+            if Layout.contains(area, x, y) then return visit(self, Atlas.islands[i]) end
         end
         for i, tab in ipairs(layout.tabs) do
             if Layout.contains(tab, x, y) then return selectTarget(self, layout, i, 1) end

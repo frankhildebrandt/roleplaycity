@@ -63,7 +63,7 @@ Die Lua-Szene bestimmt Sonnenrichtung, Lampen, Regenschutz und die Spiegelebene.
 
 ## Insel, Objekte und Sprache
 
-Der [Inselplan](insel.md) definiert die Küstenlinie, das Höhenprofil, 38 Straßen- und Wegeabschnitte, Ankunftspunkte und künftige Verbindungen. Bei einer Schnellreise prüft das Spiel die Ziel-ID gegen eine serverseitige Liste. Das Höhenraster ist lokal reproduzierbar. Über das Netz gehen weiterhin horizontale Positionen. Kamera, Avatar, Schallweg und Kollision berechnen ihre Höhen vor Ort.
+Der [Inselplan](insel.md) definiert die Küstenlinie, das Höhenprofil, 38 Straßen- und Wegeabschnitte, Ankunftspunkte und künftige Verbindungen. Bei einer Schnellreise prüft das Spiel die Ziel-ID gegen eine serverseitige Liste. Ziele auf der anderen Insel lehnt der Server ab. Das Höhenraster ist lokal reproduzierbar. Über das Netz gehen weiterhin horizontale Positionen. Kamera, Avatar, Schallweg und Kollision berechnen ihre Höhen vor Ort.
 
 Die [Bauansicht](bauen.md) nutzt eine eigene Weltinstanz und dieselbe Szenendarstellung wie der Client. Sie schreibt die lokale Platzierungsliste auf ausdrücklichen Wunsch. Die normale Sitzung liest sie beim nächsten Start. Das [Blender-Add-on](../scripts/objects/roleplaycity_blender.py) und die Kommandozeile führen denselben Offline-Import aus. Die [Objektbibliothek](../engine/world/objects.lua) setzt sichtbares Mesh, Sitzplätze und Kollisionsformen in dasselbe lokale Koordinatensystem. Der Server verwendet nur die Lua-Beschreibung. Der Client hält Modell und Texturen im Speicher, solange die zugehörigen Objekte in der Nähe sind.
 

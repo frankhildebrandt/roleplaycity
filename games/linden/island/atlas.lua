@@ -1,11 +1,11 @@
 local Klint = require("games.linden.klint.plan")
 local Paths = require("games.linden.island.paths")
+local Places = require("games.linden.places")
 local Roads = require("games.linden.island.roads")
 local Atlas = {
     extent = 512,
     name = "Lindenholm", bounds = {left = -4100, right = 4100, top = -7100, bottom = 4000},
     roads = Roads.all, journey = Roads.journey, venues = require("games.linden.island.venues"),
-    places = require("games.linden.places").list,
     stations = require("games.linden.island.stations").list,
 }
 
@@ -75,14 +75,43 @@ Atlas.reservations = {
     {id = "sando", name = "Sandö", x = -11520, z = -700, w = 8600, d = 9500},
 }
 
-Atlas.groups = {Atlas.stops, Atlas.plots, Atlas.places, Atlas.venues, Klint.stops}
+local function group(id, name, targets)
+    return {id = id, name = name, targets = targets}
+end
+
+-- Each island has its own destinations. Only the ferry connects them.
+local lindenholm = {name = Atlas.name, bounds = Atlas.bounds, groups = {
+    group("stops", "Orte", Atlas.stops),
+    group("buildings", "Gebäude", Atlas.venues),
+    group("plots", "Bauflächen", Atlas.plots),
+    group("sights", "Sehenswürdigkeiten", Places.sights),
+    group("leisure", "Unterhaltung", Places.leisure),
+}}
+local klint = {name = "Klint", bounds = Klint.bounds, groups = {
+    group("stops", "Orte", Klint.districts),
+    group("buildings", "Gebäude", Klint.buildings),
+    group("sights", "Sehenswürdigkeiten", Klint.sights),
+    group("leisure", "Unterhaltung", Klint.leisure),
+}}
+Atlas.islands = {lindenholm, klint}
+
 Atlas.targets = {}
-for _, list in ipairs(Atlas.groups) do
-    for _, target in ipairs(list) do
-        assert(not Atlas.targets[target.id])
-        if list == Atlas.places then target.gathering = true end
-        Atlas.targets[target.id] = target
+for _, island in ipairs(Atlas.islands) do
+    for _, category in ipairs(island.groups) do
+        for _, target in ipairs(category.targets) do
+            assert(not Atlas.targets[target.id])
+            Atlas.targets[target.id] = target
+        end
     end
+end
+
+-- The ferry leaves from the port. Swimmers in distress come ashore at the refuge.
+lindenholm.port, lindenholm.refuge = Atlas.targets.sued, Atlas.targets.bad
+klint.port, klint.refuge = Atlas.targets.klint, Atlas.targets.klint
+
+-- Open sea separates the islands, so the north-south position identifies them.
+function Atlas.island(point)
+    return point.z > 10000 and klint or lindenholm
 end
 
 return Atlas

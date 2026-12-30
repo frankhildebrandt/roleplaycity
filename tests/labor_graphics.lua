@@ -178,7 +178,7 @@ assert(not ui.admin.menu)
 press(key.tab)
 press(key.down)
 local map = ui.admin.menu.map
-local target = require("games.linden.map.layout").groups[map.group][map.index]
+local target = map:target()
 assert(target.id=="klintcentral")
 run(2,"klint-map")
 press(key.enter)

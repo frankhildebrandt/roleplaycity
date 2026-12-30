@@ -1,7 +1,8 @@
 local Harbour = require("games.linden.klint.harbour")
 local Plan = {
     bounds = {left = -540, right = 1356, top = 11390, bottom = 13420},
-    blocks = {}, bridges = {}, stops = {},
+    blocks = {}, bridges = {},
+    stops = {}, districts = {}, buildings = {}, sights = {}, leisure = {},
     expressways = {
         {name="Crosscut Expressway", x=402,z=12168},
         {name="Foundry Expressway", x=103,z=11688},
@@ -33,35 +34,39 @@ bridge("Blackwater Arch", 24, 12072, "arch")
 bridge("East Cut Bridge", 792, 11880, "truss")
 bridge("Pilot Bridge", 792, 12264, "cable")
 
-local function stop(id, name, description, x, z, yaw)
-    Plan.stops[#Plan.stops + 1] = {
-        id = id, name = name, description = description, x = x, z = z, yaw = yaw or 0,
-    }
+-- The map lists each stop in one category. Street furniture keeps clear of all of them.
+local function add(category, target)
+    category[#category + 1] = target
+    Plan.stops[#Plan.stops + 1] = target
 end
-stop("klint", "Mist Wharf", "Fähre zum Südhafen", 408, 11530, math.pi)
-stop("klintschiefer", "Slate Row", "Mietskasernen am Westarm", -192, 11793, math.pi / 2)
-stop("klintwalze", "Cinder Works", "Stahlwerk und Verladekräne", -168, 12072, -math.pi / 2)
-stop("klintrabe", "Ravenmere Park", "Reservoir, Allee und Ballplatz", 408, 12004)
-stop("klintkcpd", "KCPD", "Klint City Police Department", 629, 11984.1, math.pi)
-stop("klintseide", "Gilt Terrace", "Stadthäuser am Park", 512, 11948)
-stop("klintdruck", "Press Lane", "Ateliers und alte Setzereien", 240, 11889, math.pi)
-stop("klintzinne", "Crown Point", "Börse und Bankentürme", 408, 12360, 0)
-stop("klintschlacke", "Ashbank", "Wohnblöcke am Ostbecken", 984, 11880, math.pi)
-stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168, math.pi / 2)
 
-stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
-stop("klintbreakers", "The Breakers", "Villen und Apartments am Sund", 833, 12763)
+local function stop(category, id, name, description, x, z, yaw)
+    add(category, {id = id, name = name, description = description, x = x, z = z, yaw = yaw or 0})
+end
+stop(Plan.districts, "klint", "Mist Wharf", "Fähre zum Südhafen", 408, 11530, math.pi)
+stop(Plan.districts, "klintschiefer", "Slate Row", "Mietskasernen am Westarm", -192, 11793, math.pi / 2)
+stop(Plan.districts, "klintwalze", "Cinder Works", "Stahlwerk und Verladekräne", -168, 12072, -math.pi / 2)
+stop(Plan.sights, "klintrabe", "Ravenmere Park", "Reservoir, Allee und Ballplatz", 408, 12004)
+stop(Plan.buildings, "klintkcpd", "KCPD", "Klint City Police Department", 629, 11984.1, math.pi)
+stop(Plan.districts, "klintseide", "Gilt Terrace", "Stadthäuser am Park", 512, 11948)
+stop(Plan.districts, "klintdruck", "Press Lane", "Ateliers und alte Setzereien", 240, 11889, math.pi)
+stop(Plan.districts, "klintzinne", "Crown Point", "Börse und Bankentürme", 408, 12360, 0)
+stop(Plan.districts, "klintschlacke", "Ashbank", "Wohnblöcke am Ostbecken", 984, 11880, math.pi)
+stop(Plan.districts, "klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168, math.pi / 2)
 
-stop("klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12584.3, 0.98)
-stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
+stop(Plan.districts, "klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
+stop(Plan.districts, "klintbreakers", "The Breakers", "Villen und Apartments am Sund", 833, 12763)
 
-stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
+stop(Plan.sights, "klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12584.3, 0.98)
+stop(Plan.leisure, "klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
-stop("klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)
-stop("klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 12088, math.pi)
+stop(Plan.districts, "klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
+
+stop(Plan.districts, "klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)
+stop(Plan.districts, "klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 12088, math.pi)
 
 for _, site in ipairs(require("games.linden.klint.stores")) do
-    Plan.stops[#Plan.stops+1] = site
+    add(Plan.buildings, site)
 end
 
 function Plan.district(x, z)

@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
 local Island = require("games.linden.island")
 local Lanes = require("games.linden.island.lanes")
 local Protocol = require("engine.protocol")
@@ -14,7 +15,7 @@ local klint = {"klintwalze", "klintschlacke", "klintband", "klint"}
 -- Use the map arrival, walking around the bookshop's café tables by the kerb.
 local function walk(world, car, target)
     local p = Game.spawn(1, "Gast")
-    assert(Island.travel(world, p, target, Game.radius, {p}))
+    assert(Island.arrive(world, p, Atlas.targets[target], Game.radius, {p}))
     local x, z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
     if target == "autohaus" then
         world:move(p, 0, 6.1-p.z, Game.radius)
