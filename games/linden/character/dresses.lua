@@ -19,8 +19,9 @@ Dresses.names = {
     [57] = "Laubspiel · Bühnenkleid", [58] = "Jawort · Sommerkleid",
     [119] = "Mandarine · Strickkleid", [120] = "Schlagzeile · Bandeau-Mini",
 }
--- The folded shoulder fan only opens without a jacket or vest above it.
-local ornaments = {[20] = true}
+-- Shoulder fans, sculpted collars and wings only open without a jacket or vest above them.
+local ornaments = {[20] = true, [35] = true, [48] = true, [49] = true, [50] = true,
+                   [51] = true, [52] = true, [55] = true}
 local street = {[119] = "Mandarin", [120] = "Bandeau"}
 
 -- Metres from the shoulder down to the end of each low neckline.
