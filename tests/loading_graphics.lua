@@ -12,11 +12,13 @@ end
 local steps, frames = {}, 0
 local draw = Loading.draw
 local start = clock.now()
-local previous, longest = start, 0
+local previous, longest, phase = start, 0, ""
 function Loading:draw(message, elapsed, retry)
     frames = frames+1
     local now = clock.now()
-    if frames > 1 then longest = math.max(longest, now-previous) end
+    if frames > 1 and now-previous > longest then
+        longest, phase = now-previous, steps[#steps]
+    end
     previous = now
     if steps[#steps] ~= message then
         steps[#steps+1] = message
@@ -34,7 +36,10 @@ assert(not pcall(loading.load, loading, "tests.missing_game_for_loading_test"))
 assert(package.loaders[1] == searcher and #package.loaders == count, "Loader leaked into gameplay")
 window.limit(0)
 assert(window.visible() == visible)
-print(("Longest interval during initialization: %d ms"):format(1000*longest))
+local limit = tonumber(arg[3])
+local report = ("Longest interval during initialization: %.0f ms (%s)"):format(1000*longest, phase)
+print(report)
+if limit then assert(1000*longest <= limit, report) end
 local function snapshot(name, elapsed, w, h)
     window.resize(w, h)
     window.begin()

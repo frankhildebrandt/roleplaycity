@@ -7,8 +7,10 @@ namespace rpc::gpu {
 class Smaa {
   public:
     Smaa() = default;
-    // Throws std::runtime_error if a shader or texture is not available.
-    void setup();
+    // Build the private pipelines alongside the other post-processing passes.
+    void compile();
+    // Upload through the shared mesh transfer buffer on the main thread.
+    void uploadTables();
     // The format of the smooth picture. Throws std::runtime_error if the driver refuses it.
     void print(SDL_GPUTextureFormat format);
     // A size of zero releases the textures.

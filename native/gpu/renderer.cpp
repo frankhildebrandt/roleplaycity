@@ -24,7 +24,7 @@
 
 namespace rpc::gpu {
 namespace {
-// The worker compiles private pipelines. Keep Lua, the window and shared upload buffers on this thread.
+// Only the main thread touches Lua, the window and shared upload buffers.
 std::function<void()> redraw(LoadingFrame& draw) {
     if (!draw || commands()) return {};
     return [&draw] {
@@ -35,10 +35,9 @@ std::function<void()> redraw(LoadingFrame& draw) {
 
 // A Lua renderer can live longer than the display. Drop its resources before destroying the device.
 struct Scene {
-    explicit Scene(int size, LoadingFrame& draw) : shadows(size) {
+    explicit Scene(int size) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
-        warmScene(draw, true);
     }
     // Compile the pipelines for the current kind of scene before the player can see it.
     void warmScene(LoadingFrame& draw, bool initial = false) {
@@ -72,8 +71,10 @@ struct Scene {
 
 class Renderer {
   public:
-    Renderer(int size, const std::function<std::string(const char*)>&, LoadingFrame draw)
-        : resources(std::in_place, size, draw) {
+    Renderer(int size, const std::function<std::string(const char*)>&, LoadingFrame draw) {
+        // Scene constructors compile shaders and submit their own command buffers before the first warm-up.
+        prepare(redraw(draw), [this, size] { resources.emplace(size); });
+        scene().warmScene(draw, true);
         live.insert(this);
     }
     Renderer(const Renderer&) = delete;
