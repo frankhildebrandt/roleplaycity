@@ -1,4 +1,5 @@
 local Cosmetics = require("games.linden.character.cosmetics")
+local Figure = require("games.linden.character.figure")
 local Look = require("games.linden.character.look")
 
 local bare, look = Look.neutral(), Look.neutral()
@@ -21,6 +22,19 @@ local function check(face)
     end
     Cosmetics.apply(bare, skin, lashes)
     assert(skin.variant == face and lashes.variant == 0)
+end
+
+-- Only a lean body shows its bones. All bare skin carries the same code above the makeup, a net stays as it is.
+assert(Figure.lean(bare) == 0 and Figure.lean({build = 9, fullness = 9}) == 0 and Figure.lean({build = 9, fullness = 1}) == 4)
+assert(Figure.lean({build = 4, fullness = 5}) == 1 and Figure.lean({build = 5, fullness = 4}) == 2)
+assert(Figure.lean({build = 1, fullness = 1}) == 7)
+for body = 1, 2 do
+    local slight = {body = body, build = 1, fullness = 1}
+    local parts = {{kind = 1, variant = 65535}, {kind = 1}, {kind = 1, variant = -64}, {kind = 15, variant = 9}}
+    for _ = 1, 2 do Cosmetics.bones(slight, parts) end
+    local code = 65536 * (body == 1 and 15 or 7)
+    assert(parts[1].variant == 65535 + code and parts[2].variant == code)
+    assert(parts[3].variant == -64 and parts[4].variant == 9)
 end
 
 for beard = 0, Look.limits.beard - 1 do

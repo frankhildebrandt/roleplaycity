@@ -79,7 +79,7 @@ vec3 cosmetics(vec3 base) {
     int lip = fields & 7;
     int blush = (fields >> 6) & 3;
     float value = 0.36 + 1.06 * dot(base, vec3(0.35, 0.54, 0.11));
-    if (p.y < 846.0) return eyeMakeup(base, p, (fields >> 3) & 7, fields >> 8, value);
+    if (p.y < 846.0) return eyeMakeup(base, p, (fields >> 3) & 7, (fields >> 8) & 3, value);
     if (blush > 0 && p.y < 891.0) {
         vec2 cheek = p - vec2(49.0, 868.0);
         cheek.y += 0.31 * cheek.x;

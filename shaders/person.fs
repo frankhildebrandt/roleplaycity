@@ -43,6 +43,7 @@ uniform sampler2D fabricSheet;
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
 #include "folds.glsl"
+#include "bones.glsl"
 #include "window_light.glsl"
 #include "sheer.glsl"
 
@@ -204,6 +205,7 @@ void main() {
     base *= hollow();
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
+    showBones(base, n);
     feelSkin(n);
     foldCloth(base, n);
     vec3 v = -normalize(offset);

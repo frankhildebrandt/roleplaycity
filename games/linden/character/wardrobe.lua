@@ -327,6 +327,7 @@ function Wardrobe.fit(look, ink)
     if lengths then drawn("street-hair", lengths, 1, tint, head) end
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
+    Cosmetics.bones(look, parts)
     return rig:pose(), parts
 end
 
