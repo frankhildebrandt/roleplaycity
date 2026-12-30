@@ -286,6 +286,13 @@ def necklines(fit, seams, body, rig, shoulder, pool, only=()):
     """List every low neckline at its real depth, then fit and refine its cloth and skin without a gap."""
     def check(job):
         library, family, cut, opening = job
+        if family == "underwear" and cut == 17:
+            assert opening == 1
+            torso = Mesh(library, "torso17", shapes=CORNERS)
+            torso.crop(shoulder)
+            for setting in FOLDS:
+                torso.fitted(fit, body, (*setting, opening), (rig, family, cut))
+            return 1
         names = WORN[family]
         if family == "swimwear" and cut >= 115:
             names = ("swimTop", "swimTopEdge", "swimTopTrim")
@@ -326,6 +333,8 @@ def necklines(fit, seams, body, rig, shoulder, pool, only=()):
             library = Library(f"{pack}-{rig}")
             piece = "swimTop" if pack == "swimwear-klint-tops" else cloth
             cuts = {int(name[len(piece):]) for name in library.meshes if re.fullmatch(piece + r"\d+", name)}
+            if family == "underwear" and "torso17" in library.meshes:
+                cuts.add(17)
             if family == "tops":
                 cuts |= {cut for cut, name in STREET.items() if f"topStreet{name}" in library.meshes}
             assert seen.isdisjoint(cuts), (pack, seen & cuts)

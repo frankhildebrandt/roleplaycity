@@ -30,7 +30,7 @@ def rows(series):
     for slot, block in zip(slots[::2], slots[1::2]):
         found = ROW.findall(block)
         cuts = [int(row[0]) for row in found]
-        assert cuts == list(range(cuts[0], cuts[0] + len(cuts))) and len(cuts) % PACKS == 0, (series, slot)
+        assert cuts == list(range(cuts[0], cuts[0] + len(cuts))) and len(cuts) >= PACKS, (series, slot)
         for i, (cut, name, _, _, rest) in enumerate(found):
             opening = re.search(r'opening = ([\d.]+|"cups")', rest)
             yield SimpleNamespace(slot=slot, cut=int(cut), name=name, pack=1 + i * PACKS // len(found),
@@ -107,14 +107,22 @@ def load(library, name):
 
 
 def underboob(row, cloth, shoulder):
-    """Both sides have fabric across the chest and an open strip below, including the bounded windows."""
-    for x in (-0.075, 0.075):
+    """Test the opening between the bands or below the hem, on the actual front panel."""
+    sides = (-0.075, 0.075)
+    for x in sides:
         assert covers(cloth, x, shoulder - 0.105), row.cut
-        assert not covers(cloth, x, shoulder - 0.163), row.cut
-        if row.cut in (253, 391):
-            assert covers(cloth, x, shoulder - 0.230), row.cut
-        if row.cut == 390:
-            assert covers(cloth, x, shoulder - 0.189), row.cut
+    if row.cut in (259, 393, 399):
+        band = 0.150 if row.cut == 259 else 0.188
+        assert not covers(cloth, 0, shoulder - 0.163), row.cut
+        assert covers(cloth, 0, shoulder - band), row.cut
+        return
+    gap = 0.150 if row.cut == 397 else 0.163
+    band = {253: 0.230, 258: 0.198, 269: 0.198, 390: 0.189, 391: 0.230,
+            395: 0.198, 397: 0.163, 400: 0.198}.get(row.cut)
+    for x in sides:
+        assert not covers(cloth, x, shoulder - gap), row.cut
+        if band:
+            assert covers(cloth, x, shoulder - band), row.cut
 
 
 def check(series, body, shared):
@@ -141,7 +149,7 @@ def check(series, body, shared):
                 steady(f"{kind}{row.cut}", part)
         count = sum(len(part.points) for part in parts if part is not None)
         assert count + sum(len(load(library, trim).points) for trim in trims) < VERTICES, (row.cut, count)
-        if series == "underboob":
+        if series in ("underboob", "cutouts"):
             underboob(row, parts[0], shared.shoulder)
         if row.slot == "top":
             check_join(library, *parts, shared.head, row.cut)

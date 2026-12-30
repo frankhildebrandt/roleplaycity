@@ -49,17 +49,22 @@ def shorten(piece, style):
     piece.cut(v["hem"], SKIN)
 
 
-def ease(piece, model, cut):
-    """Leave room above moulded cups and return the binding to the skin at each cut edge."""
-    edges.fit(piece, cut)
+def cup_room(piece, model, depth=0.020):
+    """Leave room above moulded cups while keeping the neckline and collar in place."""
     v = piece.values
     radius = np.hypot((abs(v["x"]) - 78) / 85, (v["y"] + 110) / 90)
-    depth = 0.020 if model.gender == "female" else 0.008
+    if model.gender == "male":
+        depth = 0.008
     room = depth * fade(1.05, 0.32, radius) * (1 - v["back"])
     offset = v["outer"] - piece.points
     lift = np.maximum(0, room - np.linalg.norm(offset, axis=1))
     v["outer"] += lift[:, None] * v["normal"]
     v["clothNormal"] = normals(v["outer"], piece.faces)
+
+
+def ease(piece, model, cut):
+    edges.fit(piece, cut)
+    cup_room(piece, model)
     shell = surface(piece, model)
     edges.turn(shell, piece, cut)
     return shell

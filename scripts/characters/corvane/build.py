@@ -21,9 +21,7 @@ PACKS = 5
 
 def share(cuts, number):
     """Split consecutive cuts evenly over the packs, as games/linden/character/corvane.lua expects."""
-    size = len(cuts) // PACKS
-    assert size * PACKS == len(cuts)
-    return cuts[(number - 1) * size:number * size]
+    return [cut for i, cut in enumerate(cuts) if 1 + i * PACKS // len(cuts) == number]
 
 
 def bake(series, number, rig, output):

@@ -87,12 +87,16 @@ for field, from in pairs(first) do
 end
 
 -- Both underbust categories remain selectable and retain their individual finishes after a save.
-for slot, rows in pairs(require("games.linden.character.corvane.underboob")) do
-    for _, row in ipairs(rows) do
+for slot, range in pairs({top = {250, 269}, bra = {388, 400}}) do
+    local cuts = require("games.linden.character.corvane").cuts[slot]
+    for id = range[1], range[2] do
+        local row = cuts[id]
         local cut, name, category, occasion = unpack(row)
         local place = places[slot .. cut]
         local _, label = matches(Groups[place.field], place.id)
-        assert(label == category, name)
+        local count, collection = matches(Groups.collections[place.field], place.id)
+        assert(label == "Underboob" and label == category, name)
+        assert(count == 1 and collection == category, name)
         fit(name, occasion, {[slot] = cut, [slot .. "Color"] = row.color, [slot .. "Print"] = row.print})
     end
 end

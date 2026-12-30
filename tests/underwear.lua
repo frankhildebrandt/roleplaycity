@@ -156,7 +156,8 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 392)
+catalogue(Underwear.bras, 400)
+assert(Underwear.openings[17] == require("games.linden.character.torso").cups)
 catalogue(Underwear.briefs, 307)
 local klint = require("games.linden.character.klint.underwear")
 local counts = {Alltag = 0, Sport = 0, Schlicht = 0, Verspielt = 0, Extravagant = 0}

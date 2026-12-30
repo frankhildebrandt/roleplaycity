@@ -5,7 +5,7 @@ local Torso = require("games.linden.character.torso")
 -- suspenders = true, hem = millimetres}. "suspenders" joins stockings with a suspender cuff to the clips.
 -- "hem" is the lowest point of a long leg on the taller rig.
 local series = {"bras", "soft", "slips", "shorts", "active", "bodies", "nightgowns", "lounge",
-                "lace", "garters", "corsages", "negligees", "underboob"}
+                "lace", "garters", "corsages", "negligees", "underboob", "cutouts"}
 local packs = 5
 local Corvane = {cuts = {bra = {}, briefs = {}, dress = {}, top = {}, bottom = {}, coat = {}}}
 

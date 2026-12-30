@@ -84,11 +84,11 @@ function Underwear.stockingFeet(look, add, skin, tone, tucked)
     return add("stockingFeet27", skin, 1, tone, shape, library(bodies[look.body], "service"))
 end
 
--- Metres from the shoulder down to the end of each neckline. Sports cuts and the bare torso stay plain.
+-- Metres from the shoulder down to the end of each neckline. The stylised torso follows both sides independently.
 local cups = Torso.cups
 Underwear.openings = {
     [2] = 0.072, [4] = cups, [5] = cups, [6] = cups, [7] = cups, [9] = 0.081, [10] = cups,
-    [12] = cups, [14] = cups, [15] = cups, [16] = cups, [18] = cups, [20] = cups, [21] = cups,
+    [12] = cups, [14] = cups, [15] = cups, [16] = cups, [17] = cups, [18] = cups, [20] = cups, [21] = cups,
     [28] = 0.061, [29] = cups, [30] = cups, [31] = cups, [32] = cups, [33] = 0.072, [34] = cups,
     [35] = 0.0616, [36] = cups, [37] = cups, [39] = cups, [41] = 0.083,
     [54] = 0.0616, [57] = 0.0656, [58] = 0.082, [60] = cups, [61] = cups, [62] = cups, [63] = cups, [65] = 0.091, [66] = cups,

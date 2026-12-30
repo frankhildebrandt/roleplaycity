@@ -19,7 +19,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 254 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 269 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -107,7 +107,7 @@ local function waistbands(body)
         look[key] = value
         assert(fit(2, "_waistDenim") == denim and fit(8, "_waistShorts") == shorts)
     end
-    for cut = 250, 254 do
+    for cut = 250, 269 do
         look.top = cut
         assert(Tops.openings[cut] == Torso.cups and not Tops.overWaist(look))
         assert(fit(1, "_waistJeans") ~= fit(2, "_waistDenim"))
