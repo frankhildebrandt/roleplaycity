@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Chassis = require("games.linden.vehicles.chassis")
+local Riders = require("games.linden.vehicles.riders")
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true}, require("tests.devices").new(7))
 local me, inbox = Game.spawn(1, "Frank"), Game.inbox.new()
 me.state.look = require("games.linden.editor.templates").codes[5]
@@ -34,7 +35,8 @@ local function drive(kind, speed, gear, rpm, energy, damage)
     if previous then
         local car = world.vehicles.list[me.state.car]
         car.x, car.y, car.z, car.yaw = unpack(previous)
-        car.driver, car.speed = nil, 0
+        Riders.leave(car, me)
+        car.speed = 0
     end
     for _, car in ipairs(world.vehicles.list) do
         if car.kind == kind then
@@ -43,7 +45,8 @@ local function drive(kind, speed, gear, rpm, energy, damage)
             car.y = world:height(car.x, car.z)
             car.speed, car.gear, car.rpm, car.energy, car.damage = speed, gear, rpm, energy, damage
             me.x, me.z = Chassis.point(car, car.spec.seatX, car.spec.seatZ)
-            me.yaw, me.state.car, me.state.sitting, car.driver = car.yaw, car.id, true, me.id
+            me.yaw = car.yaw
+            Riders.board(car, me, 1)
             return car
         end
     end
@@ -123,7 +126,7 @@ for _, size in ipairs({{1280, 800}, {560, 420}}) do
     capture("gestures")
     client.gestures:close()
     client:action("sheet")
-    assert(client.editor.sheet)
+    assert(client.editor.rack)
     capture("sheet")
     client.editor:finish()
     client:action("garage")

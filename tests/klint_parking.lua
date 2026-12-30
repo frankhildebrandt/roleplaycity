@@ -1,10 +1,12 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local lock = require("tests.steer")
 local Collision = require("games.linden.vehicles.collision")
 local Fleet = require("games.linden.vehicles")
-local drive = require("games.linden.vehicles.drive")
+local Drive = require("games.linden.vehicles.drive")
 local Levels = require("games.linden.levels")
 local Motion = require("games.linden.doors.motion")
 local Lift = require("games.linden.klint.kcpd.lift")
+local Look = require("games.linden.character.look")
 local Parking = require("games.linden.klint.parking")
 local Sites = require("games.linden.klint.parking.sites")
 
@@ -50,9 +52,9 @@ local function circuit(fleet,p,s)
             local d = dx*dx+dz*dz
             if d<2.5^2 then return end
             local lateral = dx*math.cos(car.yaw)-dz*math.sin(car.yaw)
-            local steer = math.atan(4*car.spec.axle*lateral/d)/Chassis.lock(car.speed)
+            local steer = math.atan(4*car.spec.axle*lateral/d)/lock(car)
             local y = car.y
-            drive(fleet,car,{right=math.max(-1,math.min(1,steer)),forward=car.speed<1.8 and 1 or 0,run=car.speed>2.1},1/60)
+            Drive.step(fleet,car,{right=math.max(-1,math.min(1,steer)),forward=car.speed<1.8 and 1 or car.speed>2.1 and -1 or 0},1/60)
             assert(math.abs(car.y-y)<0.05 and car.damage==0,p.address)
         end
         error("Blocked approach at "..p.address)
@@ -115,7 +117,7 @@ local function transfer(fleet,p)
         local car = fleet:add(999,1,{x=p.x,y=p.y+3.1*n,z=p.z},0)
         assert(not fleet:blocked(car.x,car.z,0.32))
         assert(fleet:blocked(car.x,car.z,0.32,car.y))
-        local rider = {id=1,x=p.x+15,z=p.z+13.4,state={floor=0}}
+        local rider = {id=1,x=p.x+15,z=p.z+13.4,state={floor=0,look=Look.encode(Look.neutral())}}
         assert(Lift.ride(fleet.world,rider,{rider},n,0.32))
         rider.x,rider.z = car.x-1.6,car.z
         assert(fleet:use(rider,{rider}) and rider.state.car==car.id)

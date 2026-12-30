@@ -60,7 +60,7 @@ end
 -- Nose and bank are the vertical offsets at the front and right springs.
 -- Their conjugate forces are pitch and roll torques divided by the lever arm.
 local function integrate(s, dt, t, longitudinal, lateral)
-    local up, nose, bank = -s.bodyMass*gravity, longitudinal, lateral
+    local up, nose, bank = -s.bodyMass*gravity, longitudinal + s.nod, lateral + s.heel
     for _, w in ipairs(s.wheels) do
         local ground = w.start + t*(w.ground-w.start)
         local force = support(s, w, ground, dt)
@@ -77,8 +77,8 @@ end
 return function(s, dt, acceleration, sideways)
     local forward = acceleration*s.strut.lever/s.spec.axle
     local right = s.spec.cycle and 0 or sideways*s.strut.lever/s.spec.track
-    local available = min(s.mass*gravity, #s.wheels*s.strut.rate*s.strut.droop)
-    local scale = min(s.mass, 0.90*available/max(0.01, abs(forward)+abs(right)))
+    local available = min(s.laden*gravity, #s.wheels*s.strut.rate*s.strut.droop)
+    local scale = min(s.laden, 0.90*available/max(0.01, abs(forward)+abs(right)))
     local steps = math.ceil(dt*240)
     for i = 1, steps do integrate(s, dt/steps, i/steps, forward*scale, right*scale) end
     if steps == 0 then stops(s) end

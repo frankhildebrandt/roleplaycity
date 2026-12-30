@@ -7,10 +7,13 @@ local Catalog = require("games.linden.editor.catalog")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
 local Slots = require("games.linden.editor.slots")
+local Materials = require("games.linden.character.materials")
 local Voice = require("engine.voice")
 require("tests.editor_preview")
 require("tests.garment_groups")
 require("tests.wardrobe_controls")
+require("tests.rack_controls")
+require("tests.zone_controls")
 
 local me = Game.spawn(1, "Frank")
 local original = me.state.look
@@ -85,7 +88,7 @@ end
 do
     local actual = Look.encode(Look.neutral())
     editor:prepare(actual)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5)
     local bar = assert(editor:layout().roles)
     click(bar, 0.96)
@@ -133,7 +136,9 @@ local function checkRows(layout)
     local bottom = last and last.y + last.h or layout.slot.y + layout.slot.h
     for _, row in ipairs(layout.rows) do
         assert(row.top >= bottom and row.y + row.h <= (layout.note or layout.footer), row.id)
-        assert(row.y - row.top > layout.fontSize and row.h > layout.fontSize, row.id)
+        local label = row.beside
+        assert(label and label.x + label.w < row.x or row.y - row.top > layout.fontSize, row.id)
+        assert(row.h > layout.fontSize, row.id)
         bottom = row.y + row.h
     end
 end
@@ -190,12 +195,23 @@ local function wardrobe()
     for _, section in ipairs(order) do
         chooseType(section)
         local layout = Layout.new(5, section)
+        -- Exercise the last visible choice, even when storage reserves an extra value.
+        local random = math.random
+        math.random = function(low, high) return high or low end
+        editor:randomize()
+        math.random = random
+        assert(Look.valid(Look.encode(editor.draft)), section)
+        editor.draft = Look.decode(originalDraft)
         assert(layout.fontSize >= 12, "unreadable wardrobe labels")
-        assert(editor.section == section and editor.row == 1 and #layout.rows <= 5)
-        checkRows(layout)
+        assert(editor.section == section and editor.row == 1)
         for i, entry in ipairs(layout.rows) do
             local prerequisite = {shoePattern = {"shoeCut", 257}, boxerPattern = {"bottom", 176}, dressGraphic = {"dress", 120}}
-            local cut = prerequisite[entry.id]
+            local lining = Materials.lined[entry.id]
+            if lining then
+                assert(Materials.foundation[lining.slot], entry.id)
+                editor.draft.body = 2
+            end
+            local cut = prerequisite[entry.id] or lining and {lining.slot .. "Cloth", 14}
             local first = layout.rows[1].id
             if i > 1 and not Catalog.rows(5, section).pieces and Slots.empty(editor.draft, first) then
                 local shown = editor:layout()
@@ -203,14 +219,24 @@ local function wardrobe()
                 Dressing.set(editor.draft, first, first == "mascotHead" and 4 or 2)
             end
             if cut then
-                assert(#editor:layout().rows == i-1)
+                for _, shown in ipairs(editor:layout().rows) do assert(shown.id ~= entry.id, entry.id) end
                 editor.draft[cut[1]] = cut[2]
+                if entry.id == "braHipCover" then
+                    for _, shown in ipairs(editor:layout().rows) do assert(shown.id ~= entry.id, entry.id) end
+                    editor.draft.bra = 288
+                end
             end
             local before = Look.encode(editor.draft)
-            checkRows(editor:layout())
-            local row = editor:layout().rows[i]
-            assert(row.id == entry.id)
-            local choices = Clothing.labels[row.id]
+            local shown = editor:layout()
+            assert(shown.fontSize >= 12, "unreadable choices")
+            checkRows(shown)
+            local position
+            for index, row in ipairs(shown.rows) do
+                if row.id == entry.id then position = index break end
+            end
+            local row = shown.rows[assert(position, entry.id)]
+            local choices = Clothing.labels[row.id] or row.id:match("Cloth$") and Materials.names
+                or lining and Materials.covers[lining.half] or Materials.stages
             if row.id == "shoePair" then
                 seen.shoeCut, seen.shoes, choices = true, true, Dressing.pairs
             elseif row.id == "stockingLength" then
@@ -224,7 +250,7 @@ local function wardrobe()
             elseif row.id == "trouserCut" then
                 seen.bottom, choices = true, Dressing.bottoms
             end
-            assert(not seen[row.id] and row.count == (Look.limits[row.id] or #choices))
+            assert(not seen[row.id] and row.count == (row.steps and #choices or Look.limits[row.id] or #choices))
             seen[row.id] = true
             local value = Dressing.value(editor.draft, row.id)
             if row.kind == "swatches" then
@@ -234,11 +260,18 @@ local function wardrobe()
                 swatch(row, 1)
                 assert(editor.draft[row.id] == 1)
                 swatch(row, value)
+            elseif row.kind == "slider" then
+                assert(row.options == Materials.stages)
+                click(row, 0.99)
+                assert(Dressing.value(editor.draft, row.id) == row.count)
+                -- Thin underwear adds its lining below, so the slider can move.
+                click(editor:layout().rows[position], 0)
+                assert(Dressing.value(editor.draft, row.id) == 1)
             else
-                assert(row.kind == "stepper" and row.options == choices)
+                assert(row.kind == "stepper" and row.options == choices, row.id)
                 for n = 1, row.count do
                     if n == 1 then click(row, 0.96) else press(key.right) end
-                    assert(editor.row == i and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
+                    assert(editor.row == position and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
                 end
             end
             if row.id == "coat" then
@@ -364,7 +397,7 @@ end
 
 -- Every place reaches its own catalogue and all its categories without changing the draft.
 local function equipment()
-    if not editor.sheet then editor:select(5) end
+    editor:select(5)
     local slots = editor:layout().gear
     assert(#slots == 20 and #Slots == 20 and slots[11].y == slots[1].y and slots[11].x > slots[1].x)
     assert(slots[10].x == slots[1].x and slots[20].x == slots[11].x and slots[20].y == slots[10].y)
@@ -378,19 +411,15 @@ local function equipment()
         assert(not place.field or editor:layout().gear[i].selected)
         click(slot)
         assert(Slots.of(editor.section) == slot.slot)
-        if editor.sheet and #editor.sheet:owned(editor.sheet:entry()[1]) < 2 then
-            assert(not editor.picker, slot.slot.name)
-        else
-            local picker = assert(editor.picker, slot.slot.name)
-            assert(not slot.field or picker.catalogue.field == slot.field, slot.slot.name)
-            for _ = 2, picker.related and #picker.related or 1 do
-                local previous = editor.section
-                press(key.tab)
-                assert(editor.section ~= previous and Slots.of(editor.section) == slot.slot)
-                assert(editor.picker.catalogue.field == Catalog.rows(5, editor.section)[1][1])
-            end
-            press(key.escape)
+        local picker = assert(editor.picker, slot.slot.name)
+        assert(not slot.field or picker.catalogue.field == slot.field, slot.slot.name)
+        for _ = 2, picker.related and #picker.related or 1 do
+            local previous = editor.section
+            press(key.tab)
+            assert(editor.section ~= previous and Slots.of(editor.section) == slot.slot)
+            assert(editor.picker.catalogue.field == Catalog.rows(5, editor.section)[1][1])
         end
+        press(key.escape)
         assert(Look.encode(editor.draft) == code and not editor.picker)
     end
 end
@@ -421,36 +450,29 @@ local function sharedHead()
 end
 sharedHead()
 
--- Drive the inventory through input events, including the full outfit under the preview.
+-- Drive the closet through input events, including the full outfit under the preview.
 local function fitting()
+    local Closet = require("games.linden.closet")
     local look = Look.neutral()
     look.costume, look.socks, look.shoeCut, look.shoes = 17, 2, 17, 4
     local saved = Look.encode(look)
-    editor.profile = {code = saved, owned = require("games.linden.character.ownership").initial(saved)}
-    editor.remember = {}
+    editor.profile, editor.closet = {code = saved}, Closet.from(saved)
     press(string.byte("I"))
-    local sheet, preview = editor.sheet, editor.preview
-    assert(preview.zoom == 0)
-    equipment()
-    local head = editor:layout().gear[1]
-    assert(head.field == "mascotHead" and head.title == Clothing.labels.costume[17])
-    step({x = head.x + 5, y = head.cy, right = true})
-    assert(editor.draft.costume == 17 and editor.draft.mascotHead == 2 and not editor:layout().gear[1].title)
-    sheet:wear(1, "mascotHead")
-    assert(Look.encode(editor.draft) == saved)
-    chooseType(3)
-    assert(preview.view == "head" and Look.decode(preview:selection(editor.draft, false)).costume == 1)
-    chooseType(33)
-    press(key.up)
-    assert(preview.view == "earR")
-    chooseType(30)
-    assert(preview.view == "neck")
-    chooseType(34)
-    assert(preview.view == "wristL")
-    chooseType(4)
-    assert(preview.view == "feet")
-    chooseType(29)
-    assert(preview.view == "socks" and preview.zoom == 1)
+    local rack, preview = editor.rack, editor.preview
+    assert(rack and preview.zoom == 0)
+    local gear = editor:layout().gear
+    assert(gear[1].title == Clothing.labels.costume[17])
+    for i, view in pairs({[19] = "socks", [20] = "feet"}) do
+        click(gear[i])
+        local l = editor:layout()
+        assert(rack.slot == Slots[i] and #l.cards == 1 and rack:wears(rack.items[1]))
+        click(l.cards[1])
+        assert(not rack:wears(rack.items[1]) and not editor:layout().gear[i].title)
+        click(l.cards[1])
+        assert(Look.encode(editor.draft) == saved and preview.view == view and preview.zoom == 1)
+    end
+    click(gear[19])
+    preview:frame("socks", editor.draft)
     local close = Look.decode(preview:selection(editor.draft, false))
     assert(close.socks == 2 and close.costume == 1 and close.shoeCut == 1)
     local layout = editor:layout()
@@ -459,16 +481,14 @@ local function fitting()
     assert(preview.zoom == 0 and preview:selection(editor.draft, false) == saved)
     click(layout.zoom, 0.25)
     assert(preview.zoom == 1 and Look.encode(editor.draft) == saved)
-    chooseType(16)
-    assert(preview.view == "full" and preview.zoom == 0)
     press(string.byte("I"))
     assert(not editor.active and #sent == 0 and me.state.look == original)
     local jacket = Look.neutral()
     jacket.coat, jacket.top, jacket.outfit = 79, 23, 8
     editor.profile.code = Look.encode(jacket)
-    editor.profile.owned = require("games.linden.character.ownership").initial(editor.profile.code)
+    editor.closet = Closet.from(editor.profile.code)
     press(string.byte("I"))
-    assert(editor.sheet and editor:layout().closure.label == "Jacke schließen")
+    assert(editor.rack and editor:layout().closure.label == "Jacke schließen")
     press(string.byte("V"))
     assert(editor.draft.coatClosure == 2 and editor.draft.top == 23)
     click(editor:layout().closure)
@@ -476,7 +496,7 @@ local function fitting()
     press(string.byte("I"))
     me.state.duty = 1
     press(string.byte("I"))
-    assert(editor.sheet and not editor:layout().gear and not editor:layout().closure)
+    assert(editor.sheet and not editor.rack and not editor:layout().gear and not editor:layout().closure)
     press(string.byte("F"))
     assert(not editor.picker)
     press(string.byte("I"))

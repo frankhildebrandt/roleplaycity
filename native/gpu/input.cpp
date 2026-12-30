@@ -1,4 +1,5 @@
 #include "input.hpp"
+#include "gamepad.hpp"
 #include "swapchain.hpp"
 
 #include <SDL3/SDL.h>
@@ -70,12 +71,15 @@ std::bitset<SDL_SCANCODE_COUNT> held;
 SDL_MouseButtonFlags buttons{};
 SDL_FPoint position{};
 Changes frame;
+float scaling = 1;
+Uint64 warped{};
 
 // Lose all held keys on blur. In particular, OS repeats must not reopen push-to-talk.
 void release() {
     held.reset();
     buttons = 0;
     frame = {};
+    rpc::gpu::gamepad::release();
 }
 
 bool focused() {
@@ -101,6 +105,27 @@ void textInput(bool enabled) {
         rpc::gpu::displayError("switch text input");
 }
 
+// A pad button works like the key or the mouse button its layout names.
+void press(int code, bool down, bool repeat) {
+    if (code == rpc::gpu::gamepad::click) {
+        buttons = down ? buttons | SDL_BUTTON_LMASK : buttons & ~SDL_BUTTON_LMASK;
+        if (down) frame.clicked |= SDL_BUTTON_LMASK;
+        return;
+    }
+    const int scan = scancode(code);
+    if (scan == SDL_SCANCODE_UNKNOWN) return;
+    held.set(scan, down);
+    if (down) (repeat ? frame.repeated : frame.pressed).set(scan);
+}
+
+// Move the pointer for somebody without a mouse. The motion this causes is not a hand on the mouse.
+void point(float x, float y) {
+    if (!focused() || captured()) return;
+    position = {x, y};
+    warped = SDL_GetTicks();
+    SDL_WarpMouseInWindow(target, x * scaling, y * scaling);
+}
+
 void handle(const SDL_Event& event, float scale) {
     switch (event.type) {
     case SDL_EVENT_WINDOW_FOCUS_LOST:
@@ -111,6 +136,7 @@ void handle(const SDL_Event& event, float scale) {
         frame.delta = {};
         break;
     case SDL_EVENT_KEY_DOWN:
+        rpc::gpu::gamepad::yield();
         if (event.key.repeat) {
             if (held[event.key.scancode]) frame.repeated.set(event.key.scancode);
         } else if (event.key.scancode != SDL_SCANCODE_UNKNOWN) {
@@ -129,6 +155,7 @@ void handle(const SDL_Event& event, float scale) {
         break;
     }
     case SDL_EVENT_MOUSE_MOTION:
+        if (SDL_GetTicks() > warped + 100) rpc::gpu::gamepad::yield();
         position = {event.motion.x / scale, event.motion.y / scale};
         frame.delta.x += event.motion.xrel / scale;
         frame.delta.y += event.motion.yrel / scale;
@@ -169,16 +196,20 @@ void rpc::gpu::resetInput(SDL_Window* window) {
     target = window;
     position = {};
     release();
+    if (target) gamepad::start();
 }
 
 // Lua reads a stable snapshot until the next finish, even for short press/release pairs.
 bool rpc::gpu::pollInput(float scale) {
     textInput(frame.reading && focused() && !captured());
     frame = {};
+    scaling = scale;
+    gamepad::repeat(&press);
     bool closing = false;
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_EVENT_QUIT) closing = true;
+        gamepad::handle(event, &press);
         if (SDL_GetWindowFromEvent(&event) != target) continue;
         if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) closing = true;
         handle(event, scale);
@@ -213,6 +244,9 @@ void rpc::gpu::bindInput(sol::state& lua) {
         return held[SDL_SCANCODE_LCTRL] || held[SDL_SCANCODE_RCTRL] || held[SDL_SCANCODE_LGUI] ||
                held[SDL_SCANCODE_RGUI];
     });
+    input.set_function("point", &point);
+    input.set_function("scroll", [](float amount) { frame.wheel.y += amount; });
     input.set_function("capture", &capture);
     input.set_function("captured", &captured);
+    gamepad::bind(lua);
 }

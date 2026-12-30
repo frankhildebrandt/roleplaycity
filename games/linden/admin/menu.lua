@@ -7,6 +7,7 @@ local Menu = {}
 Menu.__index = Menu
 
 local messages = {
+    limiter = "Drosselung für dieses Fahrzeug geändert.",
     parked = "Fahrzeug steht bereit. Mit E einsteigen.",
     space = "Kein freier Platz. Versuche es auf offener Fläche.",
     unavailable = "Alle Exemplare dieses Modells sind im Einsatz.",
@@ -34,7 +35,8 @@ function Menu:send(view, command)
 end
 
 -- Don't retry a grant on timeout. A fresh view fetches the committed balance and revision.
-function Menu:sync(a)
+function Menu:sync(view)
+    local a = view.inbox.admin
     if self.pending and self.pending ~= a then
         self.note = messages[a.status]
         if a.status == "paid" then self.amount = "" end
@@ -43,7 +45,8 @@ function Menu:sync(a)
     end
     if self.pending and clock.now() - self.started > 4 then self.note = "Keine Antwort. Menü erneut öffnen." end
     self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.goods
-        or self.tab == 3 and Catalog.presets or Catalog.cars
+        or self.tab == 3 and Catalog.presets or Catalog.garage(view)
+    if self.tab ~= 3 then self.index = math.min(self.index, math.max(1, #self.list)) end
 end
 
 function Menu:select(tab)
@@ -89,7 +92,7 @@ end
 
 function Menu:control(view)
     local a = view.inbox.admin
-    self:sync(a)
+    self:sync(view)
     if not window.focused() then return end
     if input.pressed(key.escape) or input.pressed(key.f5) then
         if self.packs then self.packs.confirm = nil end
@@ -108,7 +111,7 @@ function Menu:control(view)
 end
 
 function Menu:draw(view)
-    self:sync(view.inbox.admin)
+    self:sync(view)
     if self.tab == 5 then return Packages.draw(self, Draw.layout(self, view.inbox.admin), Catalog.tabs) end
     Draw.menu(self, view.inbox.admin)
 end

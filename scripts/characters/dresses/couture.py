@@ -79,7 +79,7 @@ def dirndl(front, shoulder, waist):
 
 
 def fan(front, shoulder, waist):
-    """Fold a rigid shoulder fan around a brooch and carry the rays down to the opposite hip."""
+    """Carry the rays down to the opposite hip and return the rigid shoulder fan with its brooch."""
     point = [0.106, shoulder - 0.033]
     for i, x in enumerate(np.linspace(-0.108, 0.091, 4)):
         front.tape(np.linspace(point, [x, waist - 0.062 + i * 0.026], 24), 0.012 - 0.002 * i, 1)
@@ -90,5 +90,7 @@ def fan(front, shoulder, waist):
     pivot = np.repeat(front.pin([point], 0.018), len(angles), axis=0)
     rows = [shifted(pivot, delta * t) for t in (0.055, 0.80, 0.86, 1)]
     inner = shifted(pivot, delta * 0.6 + [0, 0, 0.012])
+    start = len(front.shell.faces)
     front.shell.facing(rows, [0, 1, 0], inner, closed=False)
     front.button(*point, 0.021, 0.020)
+    return front.shell.detach(start)

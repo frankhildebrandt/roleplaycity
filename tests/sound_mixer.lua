@@ -28,7 +28,7 @@ assert(mixer:load("assets/sounds/not-a-clip.wav") == 0)
 assert(mixer:render(-1) == "" and mixer:render(48001) == "")
 assert(not mixer:play(0, 1, 0, 1) and not mixer:play(step, 0, 0, 1))
 assert(not mixer:play(step, 1, 0/0, 1) and not mixer:play(road, 1/0, 0, 1))
-assert(not mixer:loop(0, road, 1, 0, 1) and not mixer:loop(37, road, 1, 0, 1))
+assert(not mixer:loop(0, road, 1, 0, 1) and not mixer:loop(50, road, 1, 0, 1))
 assert(silence(mixer:render(240)))
 for _, pan in ipairs({-1, 0, 1}) do
     assert(mixer:play(step, 0.75, pan, 1))
@@ -46,7 +46,7 @@ mixer:clear()
 
 -- Repeated updates and different block sizes must not restart a looping source.
 local function loop()
-    assert(mixer:loop(36, road, 0.62, 0.6, 1.9))
+    assert(mixer:loop(49, road, 0.62, 0.6, 1.9))
 end
 loop()
 local reference = mixer:render(48000)
@@ -58,7 +58,7 @@ for i=1,60 do
     buffers[i] = mixer:render(800)
 end
 assert(reference == table.concat(buffers))
-assert(mixer:loop(36, road, 0, 0, 0.75))
+assert(mixer:loop(49, road, 0, 0, 0.75))
 assert(not silence(mixer:render(2400)) and silence(mixer:render(1024)))
 if os.getenv("SDL_AUDIO_DRIVER") == "dummy" then
     assert(mixer:start() and mixer:start() and audio.driver() == "dummy")

@@ -1,11 +1,13 @@
+local Cloths = require("games.linden.character.cloths")
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
+local Fields = require("games.linden.editor.zone_fields")
 local Finishes = require("games.linden.editor.finishes")
 local Garments = require("games.linden.editor.garment_groups")
 local History = require("games.linden.editor.history")
 local Layout = require("games.linden.editor.layout")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Kinds = require("games.linden.closet.kinds")
 local Roles = require("games.linden.editor.roles")
 local Pieces = require("games.linden.character.separates")
 local Slots = require("games.linden.editor.slots")
@@ -14,17 +16,15 @@ local Panel = require("games.linden.editor.wardrobe_panel")
 local Picker = {layout = Panel.layout, draw = Panel.draw, wardrobe = true}
 Picker.__index = Picker
 
--- Filter both the family row and its variants. A wardrobe never offers a shop-only article.
-local function choices(entry, owned, arrangement)
+-- Sort the choices of a row into the groups its picker shows.
+local function choices(entry, arrangement)
     local groups = {}
-    local function group(name, ids, brand)
-        local choices = {}
-        for _, id in ipairs(ids) do
-            if not owned or Ownership.has(owned, Dressing.slot(entry[1], id)) then
-                choices[#choices + 1] = id
-            end
+    local function group(name, all, brand)
+        local ids = {}
+        for _, id in ipairs(all) do
+            if not entry.allows or entry.allows(id) then ids[#ids + 1] = id end
         end
-        if #choices > 0 then groups[#groups + 1] = {name = name, ids = choices, brand = brand} end
+        if #ids > 0 then groups[#groups + 1] = {name = name, ids = ids, brand = brand} end
     end
     local families = arrangement or entry[4] == Fabrics.prints and Fabrics.families or Garments[entry[1]]
     if entry.groups then
@@ -66,7 +66,7 @@ function Picker:trial(id, tile)
     local field = self.catalogue.field
     if id == Dressing.value(look, field) then return look end
     Dressing.set(look, field, id)
-    if not self.owned then Finishes.apply(look, field, id) end
+    Finishes.apply(look, field, id)
     return look
 end
 
@@ -100,20 +100,20 @@ local function arrangements(field)
     return #list > 1 and list or {}
 end
 
-function Picker.new(draft, entry, view, owned)
+function Picker.new(draft, entry, view)
     local field, options = entry[1], entry[4]
-    local place, title = Slots.entry(field), entry[2]
+    local place, title = Slots.entry(field), entry.title or entry[2]
     if place then
         local section = Style[place.section]
         title = section.pieces and section.title .. " · " .. title
             or place.row == 1 and section.title or section.title .. " · " .. title
     end
     local self = setmetatable({
-        source = Look.encode(draft), groups = choices(entry, owned), tiles = {}, wheel = 0,
-        entry = entry, owned = owned, arrangements = arrangements(field), arrangement = "cuts",
-        catalogue = {field = field, title = title, labels = entry[5] or options, view = entry.view or view},
-        print = options == Fabrics.prints, motif = options == Fabrics.motifs,
-        palette = entry[3] == "swatches" and options, empty = Ownership.empty(field),
+        source = Look.encode(draft), groups = choices(entry), tiles = {}, wheel = 0,
+        entry = entry, arrangements = arrangements(field), arrangement = "cuts",
+        catalogue = {id = field, fabric = entry.fabric, field = field, title = title, labels = entry[5] or options, view = entry.view or view},
+        print = options == Fabrics.prints, motif = options == Fabrics.motifs, material = options == Cloths.names or options == Fields.main,
+        palette = entry[3] == "swatches" and options, empty = Kinds.empty(field),
     }, Picker)
     self.history = History.new(self.chosen, select)
     select(self, Dressing.value(draft, field))
@@ -125,30 +125,19 @@ function Picker:relate(editor)
     local slot = Slots.of(editor.section)
     self.related = {}
     for _, section in ipairs(slot) do
-        local row = Style[section][1]
-        if not editor.sheet or #editor.sheet:owned(row[1]) > 1 then
-            self.related[#self.related + 1] = {name = Style[section].title, select = function() editor:kind(section) end}
-            if section == editor.section then self.current = #self.related end
-        end
+        self.related[#self.related + 1] = {name = Style[section].title, select = function() editor:kind(section) end}
+        if section == editor.section then self.current = #self.related end
     end
     if #self.related < 2 or not self.current then self.related = nil end
 end
 
--- Change only the grouping. Keep the trial, history and previously purchased choices intact.
+-- Change only the grouping. Keep the trial, and history intact.
 function Picker:arrange(key)
     for _, kind in ipairs(self.arrangements) do
         if kind.key == key then
-            self.arrangement, self.groups, self.group = key, choices(self.entry, self.owned, kind.groups), nil
+            self.arrangement, self.groups, self.group = key, choices(self.entry, kind.groups), nil
             return self:locate()
         end
-    end
-end
-
-function Picker:status(id)
-    if self.owned then return "Im Schrank" end
-    if self.shop then
-        if Ownership.has(self.shop, Dressing.slot(self.catalogue.field, id)) then return "Im Schrank" end
-        return "Neu"
     end
 end
 

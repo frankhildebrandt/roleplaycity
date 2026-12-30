@@ -47,8 +47,8 @@ function Simulation:flush()
     return not self.profiles or self.profiles:flush(self.players)
 end
 
-function Simulation:input(player, move)
-    player.move, player.lastInput = move, self.tick
+function Simulation:input(player, move, stamp)
+    player.move, player.lastInput, player.stamp = move, self.tick, stamp
 end
 
 function Simulation:step()

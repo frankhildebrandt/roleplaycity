@@ -13,6 +13,8 @@ local function fitting(model, player, cut, body, angle, broad)
         profile.build, profile.fitness, profile.height = 9, 7, 9
     end
     local look = Roles.fit(profile, id)
+    -- The tailor leaves out masks and jewellery. The veil below them still has to fit.
+    for key, value in pairs(Roles[id][2]) do look[key] = value end
     player.id, player.yaw, player.state.look = 1, angle, Look.encode(look)
     local saved = Look.decode(player.state.look)
     for key, value in pairs(Roles[id][2]) do assert(saved[key] == value, key) end

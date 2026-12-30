@@ -21,25 +21,14 @@ local function shutters(k, x, y, z, w, h, paint)
     end
 end
 
--- The glass is a single outward face. A deep casing and projecting sill read from down the alley.
+-- The glass is a single outward face with a painted frame. A deep casing and projecting sill read from down the alley.
 function Joinery.window(k, x, y, z, w, h, paint, flat)
     local s = z > 0 and 1 or -1
     local glass = Joinery.glass(k, x, y, z)
-    if k.detail > 0 or flat then
-        k:panel(x, y, z+s*0.04, w+0.25, h+0.23, white)
-        k:panel(x, y, z+s*0.083, w, h, glass)
-        if h > 1.2 or flat then k:panel(x, y, z+s*0.116, 0.071, h, white) end
-        if k.detail == 0 then k:panel(x, y+h*0.15, z+s*0.134, w, 0.059, white) end
-        return
-    end
-    k:box(x, y, z+s*0.038, w+0.225, h+0.21, 0.116, white)
-    k:panel(x, y, z+s*0.114, w, h, glass)
-    if h > 1.25 and (math.floor(x*7+y+z)+k.b.seed)%4 == 2 then
-        k:panel(x, y+h*0.39, z+s*0.126, w, h*0.22, 0xd5c4aa)
-    end
-    k:panel(x, y, z+s*0.138, 0.064, h, white)
-    k:panel(x, y+h*0.15, z+s*0.151, w, 0.054, white)
-    if h > 1.2 then k:panel(x, y-h*0.18, z+s*0.151, w, 0.044, white) end
+    k:framed(x, y, z+s*0.114, w, h, glass)
+    if k.detail > 0 or flat then return end
+    k:box(x, y, z+s*0.038, w+0.21, h+0.21, 0.116, k.frame)
+    if h > 1.2 then k:panel(x, y-h*0.18, z+s*0.151, w, 0.044, k.frame) end
     k:box(x, y-h/2-0.125, z+s*0.094, w+0.36, 0.115, 0.296, stone)
     if paint then shutters(k, x, y, z, w, h, paint) end
 end

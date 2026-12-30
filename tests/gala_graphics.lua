@@ -98,7 +98,7 @@ local function gallery(body, side, index, name)
     original.hair, original.ringL4, original.ringR4 = body == 2 and 66 or 2, 3, 2
     local code = Look.encode(original)
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, 26)
     editor:browse(1)
     local picker = editor.picker
@@ -117,7 +117,7 @@ local function gallery(body, side, index, name)
     editor:cancel()
     assert(Look.encode(editor.draft) == code and not window.visible())
 end
-gallery(2, 1, 6, "shop")
+gallery(2, 1, 6, "tailor")
 window.resize(560, 420)
 for _ = 1, 3 do
     window.begin()

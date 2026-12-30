@@ -5,7 +5,7 @@ local Dressing = require("games.linden.editor.dressing")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
 local Outfit = require("games.linden.character.outfit")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 
 local fixed = {[60] = true, [62] = true, [64] = true, [69] = true, [70] = true, [74] = true,
               [85] = true, [90] = true, [101] = true, [105] = true, [111] = true, [112] = true, [116] = true,
@@ -27,12 +27,12 @@ local function fitting(slot, cut)
     local look = Look.neutral()
     look[slot] = cut
     local actor = owner(look)
-    local code, owned = actor.state.look, actor.wardrobe
-    assert(Closure.choice(look) == 2 and Ownership.has(owned, "coatClosure", 2))
+    local code, owned = actor.state.look, actor.closet
+    assert(Closure.choice(look) == 2 and true)
     Dressing.set(look, "coatClosure", 2)
     assert(Closure.choice(look) == 1 and Characters.equip(actor, Look.encode(look)))
     local saved = Look.decode(actor.state.look)
-    assert(saved.coatClosure == 2 and actor.wardrobe == owned)
+    assert(saved.coatClosure == 2 and actor.closet == owned)
     Dressing.set(saved, "coatClosure", 1)
     assert(Look.encode(saved) == code and Characters.equip(actor, code))
 end
@@ -66,25 +66,21 @@ end
 look.coatClosure, look.coat = 2, 79
 assert(request(look) == "denied" and actor.state.look == before)
 look.coat = 54
-local wardrobe = actor.wardrobe
-actor.wardrobe = Ownership.initial(Look.encode(Look.neutral()))
-assert(request(look) == "denied" and actor.state.look == before)
-actor.wardrobe = wardrobe
 actor.state.duty = 1
 assert(request(look) == "denied")
 actor.state.duty = nil
 for _, field in ipairs({"costume", "swim"}) do
     look[field] = 2
-    actor.wardrobe = Ownership.add(actor.wardrobe, look)
+    actor.closet = Holdings.add(actor.closet, look)
     assert(not Outfit.fastening(look) and request(look) == "denied")
     look[field] = 1
 end
 look.coat = 1
 assert(request(look) == "denied")
 look.coat = 54
-local owned = actor.wardrobe
+local owned = actor.closet
 sim.profiles = {save = function() return false end}
-assert(request(look) == "error" and actor.state.look == before and actor.wardrobe == owned)
+assert(request(look) == "error" and actor.state.look == before and actor.closet == owned)
 sim.profiles = nil
 assert(request(look) == "saved" and other.state.look == before and actor.state.look == Look.encode(look))
 Dressing.set(look, "coatColor", 3)

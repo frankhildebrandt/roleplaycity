@@ -1,12 +1,19 @@
+local BodyHair = require("games.linden.character.body_hair")
 local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
+local Harness = require("games.linden.character.harness")
+local Materials = require("games.linden.character.materials")
 local Outfit = require("games.linden.character.outfit")
+local Sheer = require("games.linden.character.sheer")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
+local Finish = require("games.linden.closet.finish")
+local Kinds = require("games.linden.closet.kinds")
+local ZoneFields = require("games.linden.editor.zone_fields")
 local Torso = require("games.linden.character.torso")
 local Dressing = {}
 
@@ -48,8 +55,17 @@ for i = 2, #Clothing.labels.bra do
 end
 Dressing.bras = picker("foundation", "bra", bras, "Ohne BH")
 
+local sheer = {}
+for _, slot in ipairs(Materials.slots) do sheer[slot .. "Sheer"] = slot end
+
+function Dressing.locked(look, key)
+    return sheer[key] ~= nil and Materials.opaque(Pieces.view(look), sheer[key])
+end
+
 function Dressing.value(look, key)
     look = Pieces.view(look)
+    if sheer[key] then return Materials.stage(look, sheer[key]) end
+    if ZoneFields.split(key) then return ZoneFields.value(look, key) end
     local list = pickers[key]
     if (key == "hat" or key == "headwear") and Costumes.head(look) then return 1 end
     if key == "shirt" and look.top > 1 then return 1 end
@@ -72,15 +88,24 @@ function Dressing.slot(key, value)
     return "shoes", value == 1 and #classic or value - 1
 end
 
+-- A finish belongs to one piece. Another cut starts the way it was sewn.
+local function assign(look, key, value)
+    look[key] = value
+    if Finish.field[key] then look[Finish.field[key]] = nil end
+    local kind = Kinds.byField[key]
+    if kind and kind.key == key and kind.fabric then
+        for i = kind.fabric, #kind do look[kind[i]] = 1 end
+    end
+end
+
 -- Only cuts sharing a physical layer replace each other. Removing a layer reveals the rest.
 local function wear(look, key, value)
     Pieces.unpack(look)
     if key == "coat" or key == "jacket" then look.coatClosure = 1 end
     if value ~= (empty[key] or 1) and not (key == "bra" and value == 17) then
-        if key == "jacket" or key == "coat" and not Coats.closed[value] then
-            look.costume = 1
-        else
-            look.dress, look.costume = 1, 1
+        look.costume = 1
+        if key ~= "jacket" and (key ~= "coat" or Coats.closed[value]) then
+            if not (foundation[key] and Materials.seeThrough(look, "dress")) then look.dress = 1 end
             if not Pieces.suit(look.swim) or foundation[key] or complete[key] then look.swim = 1 end
         end
         for _, other in ipairs(same[key] or {}) do look[other] = empty[other] or 1 end
@@ -91,7 +116,7 @@ local function wear(look, key, value)
             look.shorts = 1
         end
     end
-    look[key] = value
+    assign(look, key, value)
     if key == "costume" and Costumes.head(look) then look.hat, look.headwear = 1, 1 end
     if complete[key] and look.coatClosure == 2 and not Outfit.fastening(look) then
         look.coatClosure = 1
@@ -107,9 +132,38 @@ function Dressing.washes(look, key)
 end
 
 function Dressing.set(look, key, value)
+    local cloth = key:match("^(.*)Cloth$")
+    if cloth and Materials.original(cloth, look[cloth]) == value then value = 1 end
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value
         and not Dressing.washes(look, key) then return end
     if key == "coatClosure" then look.coatClosure = value return end
+    if BodyHair.labels[key] then return BodyHair.choose(look, key, value) end
+    if key == "harness" then
+        for field, choice in pairs(Harness.design(value)) do look[field] = choice end
+        return
+    end
+    if sheer[key] then
+        if Dressing.locked(look, key) then return end
+        -- Returning to the natural step removes the override and its surcharge.
+        look[key] = 1
+        if Dressing.value(look, key) ~= value then look[key] = value + 1 end
+        return
+    end
+    local slot, zone, part = ZoneFields.split(key)
+    if slot then
+        Pieces.unpack(look)
+        if zone == "main" and part == "cloth" and Kinds.byField[slot].fabric then
+            local material, finish = ZoneFields.material(value)
+            if finish > 1 then
+                ZoneFields.set(look, key, finish)
+                Dressing.set(look, slot .. "Cloth", material)
+                return
+            end
+            Dressing.set(look, slot .. "Cloth", material)
+            value = finish
+        end
+        return ZoneFields.set(look, key, value)
+    end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
     if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")
@@ -127,8 +181,15 @@ function Dressing.set(look, key, value)
             look.hat, look.headwear = 1, 1
         end
     end
-    look[key] = value
-    if key == "armwear" and Armwear.gloves[value] then
+    assign(look, key, value)
+    if cloth and sheer[cloth .. "Sheer"] then
+        look[cloth .. "Sheer"] = 1
+        if Materials.stage(look, cloth) == 1 then
+            for field, lining in pairs(Materials.lined) do
+                if lining.slot == cloth then look[field] = 1 end
+            end
+        end
+    elseif key == "armwear" and Armwear.gloves[value] then
         look.armEnd = 3
     elseif key == "glasses" and value > 1 then
         look.eyewear = 1
@@ -158,11 +219,13 @@ function Dressing.toggleable(key)
     return key ~= "dye" and key ~= "pants"
 end
 
--- Only the last detail on these pages depends on a particular cut.
+-- Show linings only where the current layers reveal them.
 function Dressing.available(look, key)
+    if Materials.lined[key] then return Sheer.lined(Pieces.view(look), key) end
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end
+    if key == "braLift" or key == "braGather" then return look.bra > 1 and look.bra ~= 17 end
     if key == "corsetFit" then return Torso.corsetTop(look.top) end
     return true
 end

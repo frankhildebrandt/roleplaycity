@@ -1,6 +1,7 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Tailoring = require("games.linden.character.tailoring")
 local Dressing = require("games.linden.editor.dressing")
 local bodies = {"male", "female"}
@@ -18,7 +19,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 225 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 235 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -46,16 +47,16 @@ local function choose(body, top)
     Dressing.set(base, "top", top)
     Dressing.set(base, "coatColor", 12)
     Dressing.set(base, "coatPrint", 53)
-    local saved, inventory = Look.encode(base), Ownership.add(nil, base)
+    local saved, inventory = Look.encode(base), Holdings.add({}, base)
     for cut = 2, #Coats.names do
         local draft = Look.decode(saved)
         Dressing.set(draft, "coat", cut)
         local look = Look.decode(Look.encode(draft))
         assert(look.coat == cut and look.coatColor == 12 and look.coatPrint == 53)
         assert(look.top == top and look.swimTop == 2 and look.swimBottom == 2)
-        assert(not Ownership.accept(inventory, base, look, false, false))
-        local granted = Ownership.add(inventory, look)
-        assert(Ownership.has(granted, "coat", cut) and Ownership.accept(granted, base, look, false, false))
+        assert(not Holdings.accept(inventory, base, look))
+        local granted = Holdings.add(inventory, look)
+        assert(Holdings.has(granted, "coat", cut) and Holdings.accept(granted, base, look))
         Dressing.set(look, "coat", 1)
         assert(Look.encode(look) == saved)
     end
@@ -67,12 +68,13 @@ local finishes = {
     [24] = Fabrics.finish.leather, [52] = Fabrics.finish.ribbedLeather, [126] = Fabrics.finish.leather,
     [127] = Fabrics.finish.leather, [129] = Fabrics.finish.leather,
 }
+for cut, row in pairs(Corvane.cuts.coat) do finishes[cut] = row.finish and Fabrics.finish[row.finish] end
 
 -- Keep the trim alive across dye changes. A different tattoo still needs a fresh surface.
 local function fit(look)
     local targets = {build = look.build, fitness = look.fitness}
     local skin, animated = {}, {"blink1"}
-    local parts = {{kind = 1, color = 0xe9c5af}}
+    local parts = {{kind = 1, color = 0xe9c5af}, worn = {}}
     local function add(name, file, kind, color, shape, library)
         assert(name == (Coats.closed[look.coat] and "coat" or "openCoat") .. look.coat and file == Fabrics.texture)
         assert(shape == look.build .. look.fitness and kind == 15)
@@ -94,6 +96,8 @@ local function fit(look)
                        cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or
                        cut <= 119 and "coats-revier-" or cut <= 145 and "coats-nordsteg-" or
                        ("coats-klint-%d-"):format(146 + 8 * math.floor((cut - 146) / 8))
+        local row = Corvane.cuts.coat[cut]
+        if row then family = row.pack .. "-" end
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -123,6 +127,7 @@ for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
     finishes[cut] = Fabrics.finish[pattern.finish]
 end
 for cut = 40, 49 do sleeves[cut] = -1 end
+for cut, row in pairs(Corvane.cuts.coat) do sleeves[cut] = row.sleeve end
 for body = 1, 2 do
     for _, top in ipairs({1, 2, 6, 7, 20, 22, 63, 64, 65, 66, 67}) do choose(body, top) end
     local path = "assets/characters/coats-open-" .. bodies[body] .. ".glb"

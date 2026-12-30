@@ -113,6 +113,10 @@ glänzende Falten und nimmt jede Stofffarbe an. Säume und Blenden bestehen aus
 demselben Leder, Nieten, Schnallen und Reißverschlüsse aus Stahl. Die
 Fliegerjacke behält Kragen und Bündchen aus hellem Strick.
 
+Wählt jemand am Schrank oder beim [Schneider](kleidung.md) einen anderen Stoff,
+ersetzt er das Leder. Gefärbte Säume, Knöpfe und Applikationen behalten ihre
+eigene Farbe.
+
 [`Coats.fit`](../games/linden/character/coats.lua) wählt die Oberfläche
 `leather` oder `ribbedLeather`. Den Glanz und die Falten zeichnet
 [leather.glsl](../shaders/leather.glsl).

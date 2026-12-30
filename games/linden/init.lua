@@ -1,6 +1,7 @@
 local Projects = require("games.linden.klint.projects")
 local Clearance = require("games.linden.klint.airport.clearance")
 local Layout = require("games.linden.layout")
+local Atlas = require("games.linden.island.atlas")
 local Island = require("games.linden.island")
 local Seats = require("games.linden.seats")
 local Doors = require("games.linden.doors")
@@ -13,6 +14,7 @@ local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Economy = require("games.linden.economy.record")
 local Service = require("games.linden.economy.service")
+local Combat = require("games.linden.combat")
 
 local Acts = require("games.linden.activities")
 local Runtime = require("games.linden.runtime")
@@ -67,6 +69,7 @@ function Game.step(world, player, move, dt)
             player.move, player.speed = nil, 0
             return
         end
+        Combat.step(world.exchange, player, dt)
     end
     if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)
@@ -124,9 +127,11 @@ function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
     if player.flight and action ~= "voice" then return false end
     if player.economy and player.economy.rest > 0 then return false end
-    local travel = action:match("^travel:(%w+)$")
+    local id = action:match("^travel:(%w+)$")
+    local destination = id and Island.destination(player, id)
+    if id and not destination then return false end
     local state = player.state
-    if state.depth and action ~= "voice" and action ~= "use" and not (travel and state.depth == 0) then return false end
+    if state.depth and action ~= "voice" and action ~= "use" and not (destination and state.depth == 0) then return false end
     if player.wading and not state.depth then
         if not world.terrain.blocked(player.x, player.z) then
             Shore.clear(player)
@@ -134,7 +139,7 @@ function Game.action(world, player, players, action)
             return false
         end
     end
-    if state.climb and action ~= "use" and action ~= "voice" and not travel then return false end
+    if state.climb and action ~= "use" and action ~= "voice" and not destination then return false end
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end
     if action == "lock" then return Doors.lock(world,player,Levels.peers(player,players),Game.radius) end
@@ -157,19 +162,16 @@ function Game.action(world, player, players, action)
             if granted ~= nil then return granted end
         end
         verb, target = Game.interaction(world, player, players)
-        if verb == "ferry" then travel = target end
+        if verb == "ferry" then destination = Atlas.targets[target] end
     end
-    if travel then
+    if destination then
         if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
-        if state.car then
-            if not require("games.linden.island.atlas").targets[travel] then return false end
-            world.vehicles:leave(player)
-        end
-        if not Island.travel(world, player, travel, Game.radius, players) then return false end
+        if state.car then world.vehicles:leave(player) end
+        if not Island.arrive(world, player, destination, Game.radius, players) then return false end
         Shore.clear(player)
         return true
     end
-    local look = action:match("^ch:([%w_%-]+)$")
+    local look = action:match("^ch:([%w_~%-]+)$")
     if Look.valid(look) then
         if state.duty then return false end
         if player.managed then return Game.characters.equip(player, look) end

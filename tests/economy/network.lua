@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
@@ -29,7 +30,7 @@ local function connect(name)
     assert(not client.inbox.economy and not client.profile.economy)
     if not client.profile.created then
         client:action("app econ view")
-        client:action("start 24 " .. client.profile.code .. " " .. name .. " West")
+        client:action("start 24 " .. Holdings.basic(client.profile.code) .. " " .. name .. " West")
         await(function() return client.profile.created end)
         assert(not client.inbox.economy)
     end
@@ -113,7 +114,7 @@ assert(b.inbox.credit.amount == 205 and ask(b, "view", "ready").bank == Money.ba
 
 -- A gated character replacement clears the old inbox and contacts but cannot repeat a grant.
 sender.resetGranted = true
-a:action("reset 32 " .. a.profile.code .. " Lea Nord")
+a:action("reset 32 " .. Holdings.basic(a.profile.code) .. " Lea Nord")
 await(function() return a.profile.status == "reset" end)
 assert(not a.inbox.economy and not next(a.inbox.contacts))
 local reset = ask(a, "view", "ready")

@@ -31,7 +31,7 @@ local function arrival()
     assert(client.camera.pitch == target.pitch and math.cos(client.camera.yaw) < -.999)
     client:action("map")
     local map = client.hud.map
-    assert(map.active and Atlas.groups[map.group] == Atlas.venues and Atlas.venues[map.index] == target)
+    assert(map.active and map:target() == target)
     client:render(1.5, output .. "/karte.png")
     client.hud:dismiss()
 end

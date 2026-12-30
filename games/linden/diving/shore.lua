@@ -56,18 +56,18 @@ function Shore.clear(player)
     player.wading, player.shore = nil, nil
 end
 
--- Search from the last dry footprint. A crowded or obstructed beach falls back to the bathing station.
+-- Search from the last dry footprint. A crowded or obstructed beach falls back to the island's refuge.
 function Shore.rescue(world, player, radius)
-    local target = player.shore or Atlas.targets.bad
+    local target = Atlas.fallback(player, player.shore)
     local x, z = arrival(world, target, player, world.players, radius)
-    if not x then
-        target = Atlas.targets.bad
+    if not x and target == player.shore then
+        target = Atlas.fallback(player)
         x, z = arrival(world, target, player, world.players, radius)
     end
     if not x then return false end
     Shore.clear(player)
     player.x, player.z = x, z
-    player.yaw = target == Atlas.targets.bad and -target.yaw or target.yaw
+    player.yaw = target.yaw
     player.move, player.speed, player.turnRate = nil, 0, nil
     return true
 end

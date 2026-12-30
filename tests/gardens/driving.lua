@@ -4,6 +4,7 @@ local Catalog = require("games.linden.vehicles.catalog")
 local Collision = require("games.linden.vehicles.collision")
 local Lanes = require("games.linden.island.lanes")
 local Chassis = require("games.linden.vehicles.chassis")
+local Steering = require("games.linden.vehicles.dynamics.steering")
 local pitch = require("games.linden.island.gardens.garages").pitch
 local abs = math.abs
 
@@ -46,7 +47,7 @@ local function park(world, site, offset, sign, kind)
     local spec = Catalog[kind]
     car.kind, car.spec = kind, spec
     local speed = 1.58
-    local lock = Chassis.lock(speed)*math.min(1, spec.axle/Chassis.axle)
+    local lock = Steering.stop
     local radius = 2*spec.axle/math.tan(lock)
     local start = road(site, offset) + 1.15
     car.x, car.z = site:point(offset-sign*(radius-spec.axle), start)
@@ -57,14 +58,14 @@ local function park(world, site, offset, sign, kind)
     assert(not world:blocked(player.x, player.z, Game.radius) and fleet:use(player, {player}))
 
     local function step(right, gas, brake)
-        assert(fleet:step(player, {x = right, z = -gas, run = brake}, 1/60))
+        assert(fleet:step(player, not brake and {x = right, z = -gas} or nil, 1/60))
     end
     for _ = 1, 20 do step(-sign, 0, true) end
     for i = 1, 900 do
         local _, v = localPoint(site, car)
         if v < -3.04 then break end
         local angle = Chassis.angle(site.yaw-car.yaw)
-        local right = angle*sign > 0.15/radius and -sign or 0
+        local right = -math.max(-1, math.min(1, angle*30))
         step(right, car.speed < speed and 1 or 0)
         assert(car.speed > 0 and i < 900, "Blocked on the way in")
     end

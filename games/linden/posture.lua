@@ -2,15 +2,22 @@ local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
+local Crossing = require("games.linden.character.animation.crossing")
+local Arms = require("games.linden.combat.codec")
 local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
 -- the hand timer for grip strength. Unmounted poses retain their original encoding.
-local stride = 65536
-assert(101 * 6 * 12 * 6 < stride and #Plan.sites <= 3)
+local stride, activities = 65536, 8
+assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
+
+-- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
+local row = 128
+assert(Posture.maxCar < row)
+
 local function slot(state)
-    if state.car then return state.car end
+    if state.car then return state.car + row * ((state.seat or 1) - 1) end
     if state.bed then return state.bed + 63 end
     if state.carry then return state.carry + 2047 end
     return 0
@@ -20,9 +27,17 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol.
+-- Keep the optional effect and weapon offsets stable. A sitting preference occupies the last
+-- symbol even on foot, so entering a vehicle never changes the seat number or the preference.
+local function tail(state)
+    local pose = (state.legPose or 1) > 1 and symbols[state.legPose]
+    if not (state.influence or state.weapon or pose) then return "" end
+    local arms = state.weapon and Arms.encode(state) or pose and "00" or ""
+    return symbols[state.influence or 0] .. arms .. (pose or "")
+end
+
 function Posture.encode(state)
-    local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
+    local hand = (state.activity or 0) + activities * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
     if state.climb then
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
@@ -30,22 +45,31 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    if gesture + object + lift + fall == 0 and not state.duty and not state.influence then return "" end
+    local extra = tail(state)
+    if gesture + object + lift + fall == 0 and not state.duty and extra == "" then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
         .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
-        .. (state.influence and symbols[state.influence] or "")
+        .. extra
 end
 
 function Posture.read(state, data)
-    if #data ~= 9 and #data ~= 10 then return end
+    if #data ~= 9 and #data ~= 10 and #data ~= 12 and #data ~= 13 then return end
     local n = {}
     for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if not KCPD.read(state, n[9]) then return end
-    if n[10] and not Influence[n[10]] then return end
-    state.influence = n[10]
+    if n[13] then
+        if n[13] < 2 or not Crossing.styles[n[13]] then return end
+        state.legPose = n[13]
+    end
+    local unarmed = n[13] and n[11] == 0 and n[12] == 0
+    if n[11] and not unarmed and not Arms.read(state, n[11], n[12]) then return end
+    if n[10] and not (n[11] and n[10] == 0) then
+        if not Influence[n[10]] then return end
+        state.influence = n[10]
+    end
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]
     if gesture >= stride then
         state.climb = floor(gesture / stride)
@@ -54,14 +78,17 @@ function Posture.read(state, data)
         gesture = gesture % stride % 6
     end
     local hand = floor(gesture / 72)
-    local activity, ticks = hand % 6, floor(hand / 6)
+    local activity, ticks = hand % activities, floor(hand / activities)
     if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
     state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
     if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
     local object = n[4] * 64 + n[5]
-    if object > 2047 then state.carry = object - 2047
     -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
-    elseif state.sitting and object > 0 and object <= Posture.maxCar then state.car = object
+    if state.sitting and object > 0 then
+        local car, seat = object % row, floor(object / row) + 1
+        if car == 0 or car > Posture.maxCar then return end
+        state.car, state.seat = car, seat > 1 and seat or nil
+    elseif object > 2047 then state.carry = object - 2047
     elseif object > 63 then state.bed = object - 63
     elseif object > 0 then return end
     local lift = n[6] * 64 + n[7]

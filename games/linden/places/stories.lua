@@ -2,7 +2,7 @@
 return {
     {id = "bogen", name = "Himmelsbogen", description = "Panoramasteg am Ostkamm",
      x = 1160, z = -4864, yaw = math.pi},
-    {id = "glutbucht", name = "Zeltplatz Glutbucht", description = "Lagerfeuer am Silbersee",
+    {id = "glutbucht", leisure = true, name = "Zeltplatz Glutbucht", description = "Lagerfeuer am Silbersee",
      x = 1306, z = -2353, yaw = math.pi},
     {id = "wurzel", name = "Kommune Wurzelwerk", description = "Bauwagen und Gemeinschaftsgarten im Westwald",
      x = -2924, z = -2400, yaw = -math.pi/2},

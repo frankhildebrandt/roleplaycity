@@ -9,13 +9,9 @@ world.vehicles = fleet
 -- Follow the rear aisle, then turn into the second bay from the left.
 local function park(car)
     if car.z>=12045.72 then return end
-    local turn = 0
-    if car.x<648.6 then
-        if math.abs(car.yaw)<3.05 then turn=-1 end
-    elseif car.z>12031 and math.abs(car.yaw)>1.646 then
-        turn=1
-    end
-    return {forward=1,right=turn}
+    local goal = car.x<644.55 and math.pi or car.z>12030.5 and math.pi/2 or math.pi
+    local left = (goal-car.yaw+math.pi)%(2*math.pi)-math.pi
+    return {forward=1,right=math.max(-1,math.min(1,-8*left))}
 end
 
 -- Trace each approach in the simulation. Stop, dismount and reenter on the destination layer.
@@ -29,6 +25,7 @@ local function drive(x,z,dir)
         local move
         if dir==1 then move=park(car)
         elseif car.z>11981 then move={forward=1} end
+        if move and car.speed>5.6 then move.forward = car.speed>5.8 and -1 or 0 end
         local y = car.y
         assert(fleet:step(driver,move,1/60))
         assert(math.abs(y-car.y)<0.05 and car.damage==0,("Ramp contact %.2f / %.2f"):format(car.x,car.z))

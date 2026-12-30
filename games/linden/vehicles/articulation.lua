@@ -1,5 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Custom = require("games.linden.vehicles.custom")
+local Lenses = require("games.linden.vehicles.lenses")
 local Wheels = require("games.linden.vehicles.wheels")
 local Parts = {}
 
@@ -21,13 +22,21 @@ function Parts.wheels(renderer, cache, car, pitch, roll, level, metal)
     Wheels.draw(renderer, cache.rim, car, pitch, roll, true)
 end
 
-function Parts.cycle(renderer, cache, car, pitch, roll, level, paint, accent, lit)
+-- The headlight and the indicators that turn with the handlebars.
+local function steered(g, spec, signal)
+    spec.headlight(g)
+    if spec.barIndicator then Lenses.turn(g, spec.barIndicator, signal, {-1, 1}) end
+end
+
+-- An occupied cycle also names the indicators that are lit.
+function Parts.cycle(renderer, cache, car, pitch, roll, level, paint, accent, signal)
     local s = car.spec
     cache.bar = cache.bar or mesh(s.handlebar, level, paint, accent)
     mount(renderer, car, cache.bar, pitch, roll, 0, s.handleY, s.handleZ, car.steer, 0)
-    if lit then
-        cache.lamp = cache.lamp or mesh(s.headlight)
-        mount(renderer, car, cache.lamp, pitch, roll, 0, s.handleY, s.handleZ, car.steer, 0)
+    if signal then
+        cache.lamps = cache.lamps or {}
+        cache.lamps[signal] = cache.lamps[signal] or mesh(steered, s, signal)
+        mount(renderer, car, cache.lamps[signal], pitch, roll, 0, s.handleY, s.handleZ, car.steer, 0)
     end
     cache.front = cache.front or mesh(s.wheel, level, true)
     cache.rear = cache.rear or mesh(s.wheel, level, false)

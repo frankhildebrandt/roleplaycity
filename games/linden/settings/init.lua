@@ -1,5 +1,7 @@
 local Presets = require("games.linden.settings.presets")
 local Options = require("games.linden.settings.options")
+local Driving = require("games.linden.settings.driving")
+local Gamepad = require("games.linden.gamepad")
 local Panel = require("games.linden.ui.panel")
 local sectionSize = 8
 local Settings = {render = require("games.linden.settings.draw")}
@@ -53,11 +55,14 @@ function Settings:save()
     self:cancel()
 end
 
--- Preview graphics, game sounds and incoming voices. Mouse capture and the microphone require an explicit save.
+-- Preview graphics, game sounds and incoming voices. Mouse capture and the microphone require an explicit save. Getting
+-- in or out of a car can change the graphics as well.
 function Settings:apply(client)
     local preset = self.draft or self.values
-    if not self.graphics then
-        local graphics = Options.graphics(preset)
+    local level = Driving.level(client, preset)
+    if not self.graphics or self.level ~= level then
+        self.level = level
+        local graphics = Driving.ease(Options.graphics(preset), level)
         client.scene:configure(graphics)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
@@ -74,6 +79,7 @@ function Settings:apply(client)
     client.camera.locked = v.capture == 2
     client.camera.sensitivity = (v.sensitivity + 1) * 0.001
     client.camera.inverted = v.invert == 2
+    Gamepad.hands = v.rumble == 2
     if not client.voice then return end
     client.voice:configure(v.voice == 2 and "auto" or "push", v.threshold)
     client.microphoneOff = v.voice == 3

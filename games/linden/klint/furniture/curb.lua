@@ -16,7 +16,7 @@ local pieces = {
     luxury = {"planter","cafe","locks","news"},
 }
 local trade = {
-    rook="news", fork="cafe", lapel="clothing", bloom="planter", heel="clothing",
+    rook="news", fork="cafe", lapel="clothing", stoop="clothing", grain="clothing", bloom="planter", heel="clothing",
     bowl="cafe", cup="cafe", loaf="cafe", wheel="locks", press="news", sheet="news",
 }
 

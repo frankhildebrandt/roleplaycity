@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
 local Money = require("games.linden.economy.money")
@@ -32,7 +33,7 @@ assert(back.economy.bank == p.economy.bank)
 f:advance(Money.interval-1)
 for _ = 1, 7 do f.sim:step() end
 p.resetGranted = true
-assert(Game.characters.request(f.sim, p, "reset 32 " .. p.state.look .. " Ida Nord") == "reset")
+assert(Game.characters.request(f.sim, p, "reset 32 " .. Holdings.basic(p.state.look) .. " Ida Nord") == "reset")
 p = f.sim.players[p.id]
 assert(p.economy.bank == Money.bank + Money.salary and p.economy.ticks == 7)
 assert(p.economy.online == Money.interval-1)

@@ -8,7 +8,7 @@ local bounds = require("games.linden.klint.plan").bounds
 local function count(cell,item,detail)
     local n = 0
     local function draw() n = n+1 end
-    local g = {box=draw,triangle=draw,tube=draw,oval=draw}
+    local g = {box=draw,triangle=draw,tube=draw,oval=draw,hem=function() end,vertexCount=function() return n end}
     item.model.draw(Frame.new(g,cell,item,detail),item)
     return n
 end

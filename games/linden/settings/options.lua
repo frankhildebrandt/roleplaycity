@@ -1,5 +1,6 @@
 local Presets = require("games.linden.settings.presets")
-local Options = {tabs = {"Grafik", "Effekte", "Licht", "Welt", "Maus", "Sprache", "Ton"}}
+local Driving = require("games.linden.settings.driving")
+local Options = {tabs = {"Grafik", "Effekte", "Licht", "Welt", "Steuerung", "Sprache", "Ton"}}
 local strength = {"Aus", "Dezent", "Mittel", "Stark", "Maximal"}
 local switch = {"Aus", "Ein"}
 local volume = {"Aus", "12,5 %", "25 %", "37,5 %", "50 %", "62,5 %", "75 %", "87,5 %", "100 %"}
@@ -15,6 +16,7 @@ Options.pages = {
         {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Wandspiegel und nasse Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
+        {"driving", "Grafik am Steuer", Driving.names, 2, "Performance senkt Auflösung und Effekte, solange du fährst"},
         {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
     }, {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
@@ -22,8 +24,11 @@ Options.pages = {
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen. Braucht HDR."},
         {"chipped", "Bestoßene Kanten", switch, 2, "Stein, Ziegel und Putz sind abgenutzt und angeschlagen. Braucht HDR."},
         {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
+        {"folds", "Falten in Kleidung", switch, 2, "Stoff staucht sich an gebeugten Armen, Beinen und am Bauch"},
+        {"runoff", "Regen läuft ab", switch, 2, "Tropft von Dächern und Markisen und fließt im Rinnstein zum Gully"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
+        {"wakes", "Ringe und Gischt im Wasser", switch, 2, "Wer watet, schwimmt oder ins Wasser springt, schlägt Wellen"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
         {"flashes", "Blitzlicht", {"Gedämpft", "Voll"}, 2, "Gedämpft zeigt bei Gewitter ein ruhiges Glimmen statt Blitzen"},
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
@@ -39,6 +44,7 @@ Options.pages = {
         {"skyline", "Lichter in der Ferne", switch, 2, "Zeigt nachts den Lichtschein ferner Orte. Braucht HDR."},
         {"penumbra", "Weiche Sonnenschatten", switch, 2, "Schatten werden mit dem Abstand zu Baum, Mast und Dach weicher"},
         {"windows", "Licht aus Fenstern", switch, 2, "Beleuchtete Fenster werfen abends Licht auf Gehweg, Autos und Personen"},
+        {"daylight", "Tageslicht in Räumen", switch, 2, "Fenster erhellen den Raum mit Himmel und Sonne, Lampen treten dabei zurück"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
@@ -59,8 +65,9 @@ Options.pages = {
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
         {"capture", "Maus einfangen", switch, 1, "Mit L umschalten, mit Esc freigeben"},
-        {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen"},
-        {"invert", "Y-Achse umkehren", switch, 1, "Vertikale Mausbewegung umkehren"},
+        {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen mit Maus und Gamepad"},
+        {"invert", "Y-Achse umkehren", switch, 1, "Beim Umsehen mit Maus und Gamepad"},
+        {"rumble", "Gamepad-Vibration", switch, 2, "Rutschende Reifen, NOS und Aufprall spüren"},
     }, {
         {"voice", "Mikrofon", {"Taste V", "Sprachaktivierung", "Stumm"}, 1, "Automatik sendet, sobald du sprichst"},
         {"threshold", "Empfindlichkeit", {"Sehr gering", "Gering", "Normal", "Hoch", "Sehr hoch"}, 3,
@@ -87,7 +94,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff", "driving", "rumble",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -170,7 +177,7 @@ function Options.graphics(values)
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
         fronts = values.fronts == 2, moods = values.moods == 2, rainbow = values.rainbow == 2,
         grime = values.grime == 2, milkyway = values.milkyway == 2, drift = values.drift == 2,
-        heat = values.heat == 2,
+        heat = values.heat == 2, wakes = values.wakes == 2, runoff = values.runoff == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
@@ -178,7 +185,7 @@ function Options.graphics(values)
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
                 tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2, windows = values.windows == 2,
-                raindrops = values.raindrops == 2, highlights = values.highlights == 2,
+                raindrops = values.raindrops == 2, daylight = values.daylight == 2, folds = values.folds == 2, highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

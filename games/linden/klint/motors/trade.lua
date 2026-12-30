@@ -62,8 +62,10 @@ local function pennants(k,x,z)
         local t = cordHeight-0.69*math.sin(math.pi*(i+1)/31)
         k:rod(a,h,z,c,t,z,0.018,iron)
         local ink = shades[i%4+1]
-        k:tri(a,h,z,a+0.44,h-0.77,z+0.12,c-0.14,t,z,ink)
-        k:tri(c-0.14,t,z,a+0.44,h-0.77,z+0.12,a,h,z,ink)
+        k:hem(math.min(h,t), function()
+            k:tri(a,h,z,a+0.44,h-0.77,z+0.12,c-0.14,t,z,ink)
+            k:tri(c-0.14,t,z,a+0.44,h-0.77,z+0.12,a,h,z,ink)
+        end)
     end
 end
 

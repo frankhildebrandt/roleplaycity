@@ -7,11 +7,11 @@ Markisen stehen Schaufensterpuppen auf alten Schubladenpodesten.
 
 Die Eingangstür öffnet sich beim Herantreten. Mit **E** bedienst du die drei
 Schiebetüren, setzt dich auf die Bank, den Stuhl am Nähtisch oder das WC und
-stehst wieder auf. **K** öffnet im Laden und in der Umkleide die bestehende
-[Anprobe](charaktere.md#kleidung-kombinieren). **Mitnehmen** übernimmt Stücke
-und Farben kostenlos in die Garderobe. Die Auslage, die Kasse und der
-Nähplatz dienen dem Rollenspiel. Die Anprobe verwendet den gemeinsamen
-Kleiderkatalog. Lager und WC haben keinen Zugriff auf die Ladenauswahl.
+stehst wieder auf. **K** öffnet im Laden und in der Umkleide die
+[Ständer](kleidung.md#einkaufen) mit günstiger Retromode. Im Nähzimmer öffnet
+**K** das Zeichenbrett des Schneiders [Nadelöhr](kleidung.md#beim-schneider).
+Die Auslage und die Kasse dienen dem Rollenspiel. Lager und WC haben keinen
+Zugriff auf die Ladenauswahl.
 
 <details>
 <summary>Verstecktes Lager</summary>

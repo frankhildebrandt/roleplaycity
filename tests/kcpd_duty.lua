@@ -19,7 +19,7 @@ local function replicate(state, rank, vest)
 end
 
 return function(sim, actor, roster)
-    local state, outfit, ownership = actor.state, actor.state.look, actor.wardrobe
+    local state, outfit, ownership = actor.state, actor.state.look, actor.closet
     local inbox = Inbox.new()
     local exchange = Exchange.new(sim, function(id, message)
         assert(id == actor.id)
@@ -28,7 +28,7 @@ return function(sim, actor, roster)
     local function change(action)
         local ok = Game.action(sim.world, actor, sim.players, action)
         exchange:result(actor, action, ok)
-        assert(state.look == outfit and actor.wardrobe == ownership)
+        assert(state.look == outfit and actor.closet == ownership)
         return ok
     end
     for _, code in ipairs({11, 16, 22, 32, 42, 48, 54, 63}) do assert(not KCPD.read({}, code)) end

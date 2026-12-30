@@ -1,6 +1,6 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 35, interval = 2}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 37, interval = 2}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
 Protocol.stateLimit, Protocol.requestLimit = 1024, 1024
@@ -52,21 +52,24 @@ function Protocol.receipt(tick)
     return string.char(tick % 256, math.floor(tick / 256) % 256)
 end
 
+-- A driver's input carries one more byte, the number of the forecast tick it belongs to.
 function Protocol.readMove(data)
     local size = #data
     local ack
-    if size == 2 or size == 5 then ack = data:byte(-2) + 256 * data:byte(-1) end
-    if size ~= 3 and size ~= 5 then return nil, ack end
+    if size == 2 or size == 5 or size == 6 then ack = data:byte(-2) + 256 * data:byte(-1) end
+    if size < 3 or size > 6 then return nil, ack end
+    local stamp
+    if size == 4 or size == 6 then stamp = data:byte(4) end
     local a, b, c = data:byte(1, 3)
     local x, z = a + b % 8 * 256 - 1000, math.floor(b / 8) + (c % 64) * 32 - 1000
     if x > 1000 or z > 1000 then return end
     local scale = math.max(1000, math.sqrt(x * x + z * z))
-    return {x = x / scale, z = z / scale, run = c % 128 >= 64, control = c >= 128}, ack
+    return {x = x / scale, z = z / scale, run = c % 128 >= 64, control = c >= 128}, ack, stamp
 end
 
 local function playerRow(p, game)
     local extra = game.state and game.state.encode(p.state) or "-"
-    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:%-]+$"), "Invalid game state")
+    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:~%-]+$"), "Invalid game state")
     return extra, round(p.x), round(p.z), round(p.yaw), round(p.speed)
 end
 
@@ -85,7 +88,7 @@ local function decode(game, id, name, x, z, yaw, speed, extra, old)
     local state
     if old and old.extra == extra then
         state = old.state
-    elseif #extra > Protocol.stateLimit or not extra:match("^[%w_:%-]+$") then
+    elseif #extra > Protocol.stateLimit or not extra:match("^[%w_:~%-]+$") then
         return
     elseif game.state then
         state = game.state.decode(extra)
@@ -99,7 +102,7 @@ end
 
 local function readFull(line, game)
     local id, name, x, z, yaw, speed, extra =
-        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:%-]+)$")
+        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:~%-]+)$")
     if id then return decode(game, tonumber(id), name, tonumber(x), tonumber(z), tonumber(yaw), tonumber(speed), extra) end
 end
 

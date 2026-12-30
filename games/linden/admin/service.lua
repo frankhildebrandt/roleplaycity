@@ -42,6 +42,7 @@ function Admin.execute(sim, player, data)
         player.admin[toggle] = value == "1"
         return "updated"
     end
+    if toggle == "limiter" then return Vehicles.limit(sim, player, value == "1") end
     local mode = data:match("^flight (%a+)$")
     if mode then return Flight.set(sim, player, mode) end
     local model = data:match("^vehicle ([1-9]%d?)$")

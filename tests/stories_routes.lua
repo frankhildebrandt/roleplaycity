@@ -114,7 +114,7 @@ local function weighbridge(world, site)
         if truck.x < site.x+8 then break end
     end
     assert(truck.x < site.x+8 and math.abs(truck.z-site.z+2) < .001)
-    for _ = 1, 100 do fleet:step(driver, {run = true}, 1/60) end
+    for _ = 1, 100 do fleet:step(driver, nil, 1/60) end
     assert(fleet:use(driver, {driver}) and not driver.state.car)
     assert(not world:blocked(driver.x, driver.z, Game.radius))
 end

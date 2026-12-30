@@ -10,7 +10,9 @@ local notes = {
     active = "Wirkung aktiv · Im Inventar prüfen", busy = "Gerade nicht möglich",
     satisfied = "Kein Bedarf · Artikel behalten", error = "Speichern fehlgeschlagen",
     changed = "Bestand aktualisiert · Erneut wählen", used = "Benutzt",
+    drawn = "In der Hand · Rechte Maustaste heben, linke angreifen", holstered = "Weggesteckt",
 }
+local settled = {used = true, drawn = true, holstered = true}
 
 function Hotbar.row(state, x, y, width, height, gap)
     local step = (width + gap) / Slots.keys
@@ -71,7 +73,7 @@ function Hotbar.present(view, fonts, edge)
     local good = Goods[cells[use.index].id]
     local note = notes[use.status] or (age > 3 and "Keine Antwort · Bestand prüfen" or "Warte auf den Server ...")
     if good then note = good.name .. "   ·   " .. note end
-    label(fonts.bold, note, x+width/2, 85, 16, use.status == "used" and mint or amber, width, "center")
+    label(fonts.bold, note, x+width/2, 85, 16, settled[use.status] and mint or amber, width, "center")
     return true
 end
 

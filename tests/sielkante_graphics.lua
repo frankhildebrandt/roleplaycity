@@ -74,7 +74,7 @@ local function swim(body, cut, number, family)
         assert(source == rig and name == names[count] .. number)
         return {}
     end
-    local _, rest = Swimwear.half(look, add, "swimBottom", "fit", "skin", 0)
+    local _, rest = Swimwear.half(look, add, {worn = {}}, "swimBottom", "fit", "skin", 0)
     assert((rest ~= nil) == (cut >= 16))
     assert(count == #names)
 end

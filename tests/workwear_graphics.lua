@@ -54,7 +54,7 @@ local editor = Editor.new({name = "Mika", hidden = true}, fonts)
 local function preview(look, slot, section, selection, brand, cut)
     local code = Look.encode(look)
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker

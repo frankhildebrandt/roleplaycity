@@ -39,6 +39,7 @@ local function bubbles(self, renderer, m, time)
     renderer:draw(self.bubbles, cloud.x+0.10*sin(t*2),y,cloud.z+0.07*t,t,0,0)
 end
 
+-- A plain trail for those who go without the rings of scenery/wakes.
 local function wake(self, renderer, m, climate)
     local stroke = m.swimming
     if m.depth > 0.14 or stroke.swim < 0.23 then return end
@@ -53,7 +54,7 @@ local function wake(self, renderer, m, climate)
     end
 end
 
-function Life:draw(renderer,camera,climate,avatars)
+function Life:draw(renderer,camera,climate,avatars,rings)
     if not climate or camera.reflected then return end
     local eye,time = camera.eye,climate.seconds
     for _, site in ipairs(Dives) do
@@ -70,7 +71,7 @@ function Life:draw(renderer,camera,climate,avatars)
     for _, avatar in pairs(avatars) do
         local m = avatar.motion
         if m and m.swimming and (m.x-eye.x)^2+(m.z-eye.z)^2 < 22^2 then
-            if camera.submerged then bubbles(self,renderer,m,time) else wake(self,renderer,m,climate) end
+            if camera.submerged then bubbles(self,renderer,m,time) elseif not rings then wake(self,renderer,m,climate) end
         end
     end
 end

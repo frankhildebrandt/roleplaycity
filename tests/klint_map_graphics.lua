@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
 local client = require("engine.client").new(Game, {name = "Mira", slot = 0, hidden = true})
 local rider = Game.spawn(1, "Mira")
+rider.x, rider.z = Atlas.targets.klint.x, Atlas.targets.klint.z
 local output = arg[3] or "build/klint"
 assert(os.ensureDirectory(output))
 client.session = {players = {rider}, id = 1, count = 1, inbox = Game.inbox.new(), action = function() end}
@@ -13,7 +14,7 @@ client.world.environment = Game.environment.preview(17)
 client.actors:update({rider}, 1)
 client:action("map")
 local map = client.hud.map
-assert(map.active and Atlas.groups[map.group][map.index] == Atlas.targets.klint)
+assert(map.active and map:target() == Atlas.targets.klint)
 client:render(1, output .. "/karte.png")
 map:open(Atlas.targets.klintcentral)
 map.zoom, map.cx, map.cz = 4.5, 328, 11960

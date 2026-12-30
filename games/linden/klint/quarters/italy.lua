@@ -11,6 +11,16 @@ local function canvas(k,left,right,y,z,low,front,tint)
     k:tri(left,y,z, right,low,front, left,low,front,tint)
 end
 
+-- The free edge below the front rail, scalloped on a striped awning.
+local function valance(k,a,b,edge,depth,tint,scalloped)
+    local x = (a+b)/2
+    k:box(x,edge-0.085,depth,b-a,0.17,0.032,tint)
+    if scalloped then
+        k:tri(a,2.91,depth, x,2.79,depth, b,2.91,depth,tint)
+        k:tri(b,2.91,depth, x,2.79,depth, a,2.91,depth,tint)
+    end
+end
+
 local function awning(k,color,depth,striped)
     local edge = 3.08
     local count = striped and 11 or 1
@@ -21,15 +31,13 @@ local function awning(k,color,depth,striped)
         local a,b = x-width/2,x+width/2
         canvas(k,a,b,3.8,-0.13,3.63,depth*0.66,tint)
         canvas(k,a,b,3.63,depth*0.66,edge,depth,tint)
-        k:box(x,edge-0.085,depth,width,0.17,0.032,tint)
-        if striped and k.detail==0 then
-            k:tri(a,2.91,depth, x,2.79,depth, b,2.91,depth,tint)
-            k:tri(b,2.91,depth, x,2.79,depth, a,2.91,depth,tint)
-        end
+        k:hem(edge, function() valance(k,a,b,edge,depth,tint,striped and k.detail==0) end)
     end
     if not striped then
-        k:box(0,2.94,depth+0.017,5.06,0.048,0.012,linen)
-        k:box(0,3.015,depth+0.017,5.06,0.021,0.012,linen)
+        k:hem(edge, function()
+            k:box(0,2.94,depth+0.017,5.06,0.048,0.012,linen)
+            k:box(0,3.015,depth+0.017,5.06,0.021,0.012,linen)
+        end)
     end
     k:box(0,edge-0.04,depth-0.059,5.13,0.07,0.075,iron)
     for side=-1,1,2 do

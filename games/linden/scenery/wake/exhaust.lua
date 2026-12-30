@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Mounts = require("games.linden.vehicles.custom.mounts")
 local Power = require("games.linden.vehicles.power")
 local slope = require("games.linden.vehicles.slope")
 local Kinds = require("games.linden.scenery.wake.kinds")
@@ -18,10 +19,11 @@ function Exhaust.running(car)
     return Kinds[Power.spec(car).kind] and car.driver and car.energy ~= 0 and car.damage ~= 1
 end
 
--- Where the pipe ends.
+-- Where the left pipe ends.
 function Exhaust.mouth(car, pitch, bank)
-    local spec = car.spec or Chassis
-    local back = (spec.tailZ or spec.halfLength) + 0.03
+    local spec, mount = car.spec or Chassis, Mounts[car.kind]
+    if mount then return Chassis.mount(car, pitch, bank, -mount.pipe[1], mount.pipe[2], mount.ends + 0.03) end
+    local back = spec.tailZ + 0.03
     return Chassis.mount(car, pitch, bank, spec.cycle and 0.14 or -0.55 * spec.halfWidth, 0.86 * spec.radius, back)
 end
 

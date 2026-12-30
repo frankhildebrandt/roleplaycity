@@ -1,4 +1,3 @@
-local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
 local Atlas = require("games.linden.island.atlas")
 local Symbols = {}
@@ -15,7 +14,7 @@ end
 
 local function label(font, l, pin, accent)
     if not pin then return end
-    local item = pin.site or Layout.groups[pin.group][pin.index]
+    local item = pin.site or l.groups[pin.group].targets[pin.index]
     local size = l.small and 14 or 16
     local w, h = font:width(item.name, size, 0) + 12, size + 7
     local side = pin.x > l.stage / 2 and 1 or -1
@@ -61,17 +60,18 @@ end
 local function markers(map, l)
     local font, selected, hover = map.fonts.bold
     for _, pin in ipairs(l.pins) do
-        local active = pin.group == map.group
-        local accent = pin.group == 1 and paper or Style.accent(pin.group)
+        local active, category = pin.group == map.group, l.groups[pin.group]
+        local place = category.id == "stops"
+        local accent = place and paper or Style.accent(category)
         if active and map.index == pin.index then selected, accent = pin, mint end
         if l.hoverGroup == pin.group and l.hover == pin.index then hover = pin end
         local x, y, r = pin.x, pin.y, pin.radius
         if x ~= pin.px or y ~= pin.py then overlay.line(x, y, pin.px, pin.py, 1.6, ink) end
         if pin == selected or pin == hover then overlay.circle(x, y, r + 6, 0x888ce3c2) end
-        local corner = pin.group == 1 and r + 2 or 5
+        local corner = place and r + 2 or 5
         overlay.rect(x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4, corner, ink)
         if active then
-            Style.badge(font, pin.group, pin.index, x, y, r, accent, ink)
+            Style.badge(font, category, pin.index, x, y, r, accent, ink)
         else
             overlay.rect(x - r, y - r, r * 2, r * 2, corner, accent)
         end

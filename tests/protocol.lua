@@ -15,7 +15,7 @@ assert(not Protocol.readJoin(Game, Protocol.join({id = "elsewhere"}, "Frank")))
 
 local move = Protocol.readMove(Protocol.move(1, 1, true))
 assert(math.abs(move.x^2 + move.z^2 - 1) < 0.00001 and move.run)
-for _, message in ipairs({"1001 0 1", "nan 0 1", "1.5 0 1", "1 0 -2", "", "0 0 0 1"}) do
+for _, message in ipairs({"1001 0 1", "nan 0 1", "1.5 0 1", "1 0 -22", "", "0 0 0 1"}) do
     assert(not Protocol.readMove(message))
 end
 

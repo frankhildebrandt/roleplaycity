@@ -40,6 +40,8 @@ for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
     coats[cut] = pattern.fastening
 end
 
+require("games.linden.character.corvane").extend("coat", "fastening", coats)
+
 return function(slot, cut)
     if slot == "jacket" then return classics[cut] end
     if slot == "coat" then return coats[cut] end

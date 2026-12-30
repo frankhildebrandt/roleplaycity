@@ -1,11 +1,14 @@
 local Game = require("games.linden")
 local Community = require("games.linden.klint.community")
+local venue = require("games.linden.character.venues")
 local sites = {
     {"35 East Cut Avenue",533,11869,6.6,-2.7,-19},
     {"31 Civic Avenue",917,11965,7.6,-2.7,-20},
     {"15 Blackwater Boulevard",571,12061,6.6,-2.7,-12},
     {"19 Chain Street",475,11773,2.6,-15.3,-15.3},
     {"21 Chain Street",533,11773,1.6,-13.3,-13.3},
+    {"25 Chain Street",629,11773,5.6,-23.3,-23.3},
+    {"15 Chain Street",245,11773,1.6,-15.3,-15.3},
 }
 
 -- Exercise the full facade, near interior and distant meshes without a graphics context.
@@ -14,6 +17,11 @@ function geometry:box(x,y,z,w,h,d) assert(w>0 and h>0 and d>0) end
 function geometry:triangle() end
 function geometry:tube(x,y,z,u,v,w,r,tip) assert(r>0 and tip>=0) end
 function geometry:oval(x,y,z,rx,ry,rz) assert(rx>0 and ry>0 and rz>0) end
+function geometry:joint() end
+function geometry:hem() end
+function geometry:sheet() end
+function geometry:flag() end
+function geometry:vertexCount() return 0 end
 
 local function visit(world,site)
     local address,x,z,side,rooms,aisle = unpack(site)
@@ -87,6 +95,10 @@ local function visit(world,site)
     assert(math.abs(world:height(x,z-2)-0.02)<0.001)
     visitRooms(side,rooms)
     if address=="19 Chain Street" then visitRooms(3.92,-10.9) end
+    if address=="15 Chain Street" then visitRooms(3.9,-11.1) end
+    if address=="25 Chain Street" then
+        for _,v in ipairs({-14.9,-18.7}) do visitRooms(7.6,v) end
+    end
     if address=="35 East Cut Avenue" or address=="15 Blackwater Boulevard" then
         local v = address=="35 East Cut Avenue" and -9.16 or -8.37
         walk(0,v)
@@ -117,6 +129,17 @@ local function visit(world,site)
     entry(1)
 end
 
+-- Clothes are sold on the shop floor and in the cabins, but not in the passage at the back.
+local function trade(store)
+    local function service(x,z)
+        return venue({x=store.origin.x+x,z=store.origin.z+z,state={floor=0}})
+    end
+    local name,site = service(0,-5)
+    assert(name=="shop" and site==store,store.id)
+    assert(service(0,-0.2)==nil and service(0,store.id=="corvane" and -23 or -15)==nil,store.id)
+end
+
 return function(world)
+    for _,store in ipairs(require("games.linden.klint.community.stores")) do trade(store) end
     for _,site in ipairs(sites) do visit(world,site) end
 end

@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Bags = require("games.linden.economy.bags")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
@@ -110,5 +111,5 @@ ask("quick 3", "used")
 refuse("quick 3", "active")
 assert(p.economy.risk == 0 and p.economy.pocket.beer == 1)
 p.resetGranted = true
-assert(Game.characters.request(f.sim, p, "reset 32 " .. p.state.look .. " Lea Hafen") == "reset")
+assert(Game.characters.request(f.sim, p, "reset 32 " .. Holdings.basic(p.state.look) .. " Lea Hafen") == "reset")
 assert(not next(f.sim.players[p.id].economy.quick))

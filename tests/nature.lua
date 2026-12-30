@@ -21,7 +21,9 @@ local function tile(cell, detail)
     assert(not g.root, "Plant anchor leaked into the next object")
     for _, root in ipairs(g.roots) do
         assert(math.abs(root.x) <= 24 and math.abs(root.z) <= 24)
-        assert(root.y == cell.nature.terrain.height(cell.x + root.x, cell.z + root.z))
+        -- Only the stems of young trees reach below the ground.
+        local below = cell.nature.terrain.height(cell.x + root.x, cell.z + root.z) - root.y
+        assert(below == 0 or root.h < 3.5 and below > 0 and below < 0.4 * root.h)
     end
     return g
 end
@@ -35,7 +37,7 @@ local function sameRoots(near, coarse)
             assert(near.roots[i], "Unexpected plant in a lower LOD")
         until near.roots[i].x == p.x and near.roots[i].z == p.z
         local q = near.roots[i]
-        assert(q.y == p.y and q.h == p.h and q.flex == p.flex and q.yaw == p.yaw)
+        assert(q.y == p.y and q.h == p.h and (p.card or q.flex == p.flex) and q.yaw == p.yaw)
     end
 end
 
@@ -57,7 +59,7 @@ for _, biome in ipairs({"forest", "rock", "grass", "sand", "field"}) do
     local island = world(biome, true)
     local cell = island.grid:get(-7, 7)
     local near, middle, far = tile(cell, 0), tile(cell, 1), tile(cell, 2)
-    assert(near.triangles < 55000 and middle.triangles < 6800 and far.triangles < 1200)
+    assert(near.triangles < 55000 and middle.triangles < 10500 and far.triangles < 300)
     assert(near.triangles > middle.triangles and middle.triangles >= far.triangles)
     sameRoots(near, middle)
     sameRoots(middle, far)

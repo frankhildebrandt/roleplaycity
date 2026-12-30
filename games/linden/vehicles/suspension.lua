@@ -2,7 +2,16 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Route = require("games.linden.klint.expressway.route")
 local setup = require("games.linden.vehicles.suspension.setup")
 local advance = require("games.linden.vehicles.suspension.dynamics")
+local Parts = require("games.linden.vehicles.tuning.parts")
 local Suspension = {}
+
+-- Shorter and stiffer springs replace the ones from the factory.
+local function strut(car)
+    local stock, parts = setup[car.kind or 1], Parts.sum(car.fit)
+    local stiff = 1 + parts.stiff
+    return {rate = stock.rate * stiff, damping = stock.damping * stiff, lever = stock.lever * (1 + parts.lever),
+            bump = stock.bump, droop = stock.droop}
+end
 
 -- Keep the unsprung mass at each wheel. Preload holds the model's authored
 -- ride height under its laden weight, without rescaling its springs with mass.
@@ -18,10 +27,18 @@ local function new(car, mass)
         end
     end
     return {
-        spec = spec, strut = setup[car.kind or 1], wheels = wheels, mass = mass,
-        bodyMass = mass*0.88, wheelMass = mass*0.12/#wheels, preload = mass*0.88*9.81/#wheels,
+        spec = spec, code = car.code, strut = strut(car), wheels = wheels, mass = mass,
+        wheelMass = mass*0.12/#wheels, preload = mass*0.88*9.81/#wheels,
         vertical = 0, noseSpeed = 0, bankSpeed = 0,
     }
+end
+
+-- People press the springs down where they sit. The model's own ride height carries a driver of ordinary weight.
+local function settle(s, load)
+    local mass = s.mass + (load and load.mass or 0)
+    s.load, s.laden, s.bodyMass = load, mass, mass - 0.12 * s.mass
+    s.nod = load and -9.81 * load.ahead / s.spec.axle or 0
+    s.heel = load and not s.spec.cycle and -9.81 * load.right / s.spec.track or 0
 end
 
 -- Sample the actual contact patches once per movement. Substeps interpolate
@@ -58,13 +75,15 @@ end
 function Suspension.step(world, car, dt, mass, acceleration, sideways)
     local s, spec = car.suspension, car.spec or Chassis
     dt = math.max(0, math.min(0.25, dt))
-    local reset = not s or s.spec ~= spec or s.mass ~= mass
-        or (s.x-car.x)^2+(s.z-car.z)^2 > math.max(2, 40*dt)^2
+    local reset = not s or s.spec ~= spec or s.mass ~= mass or s.code ~= car.code
+        or (s.x-car.x)^2+(s.z-car.z)^2 > math.max(2, 130*dt)^2
         or math.abs(Chassis.angle(car.yaw-s.yaw)) > 1
     if reset then
         s = new(car, mass)
         car.suspension = s
+        s.vertical, car.thud = -(car.thud or 0), nil
     elseif dt == 0 then return s end
+    if reset or s.load ~= car.load then settle(s, car.load) end
     road(world, car, s, reset)
     advance(s, dt, acceleration or 0, sideways or 0)
     s.pitch = math.atan(s.nose/spec.axle)

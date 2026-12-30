@@ -32,8 +32,9 @@ function Build:seat(x,z,yaw)
     self.seats[#self.seats+1] = {x=self.x+x,z=self.z+z,yaw=yaw}
 end
 
+-- A design can dim all of its lamps at once.
 function Build:light(x,y,z,r,color,power)
-    self.lights[#self.lights+1] = {self.x+x,self.y+y,self.z+z,r,color,power,true}
+    self.lights[#self.lights+1] = {self.x+x,self.y+y,self.z+z,r,color,power*(self.design.dim or 1),true}
 end
 
 function Build:sign(name,x,y,z,size,yaw,ink,serif)

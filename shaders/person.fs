@@ -16,6 +16,7 @@ uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
 uniform bool cameraOwner;
+uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl
 out vec4 finalColor;
 #include "motion.glsl"
 vec3 position;
@@ -42,7 +43,9 @@ uniform sampler2D fabricSheet;
 #include "stockings.glsl"
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
+#include "folds.glsl"
 #include "window_light.glsl"
+#include "sheer.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -68,6 +71,7 @@ vec3 albedo(out float opacity) {
     if (surface == 18) return shoeColor();
     if (surface == 17) return texture(texture0, uv).rgb;
     if (surface == 0) return tint.rgb;
+    if (surface == 19) return tuftColor(opacity);
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
     if ((surface == 1 || surface == 16) && pass != 1) {
@@ -142,6 +146,10 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 edgeColor = hair() ? base * vec3(0.23, 0.31, 0.38) : vec3(0.20, 0.30, 0.33);
     vec3 color = base * light + gloss * specular * visibility + edgeColor * edge * back;
     if (surface == 18) color += shoeGloss(n, v, key) * visibility;
+    if (material() > 0) {
+        color += clothShine(base, n, v, key) * visibility + 0.5 * clothShine(base, n, v, rim);
+        color += fuzz(base, n, v) + clothMirror(n, v) * studioMirror(n, v);
+    }
     if (leather()) color += leatherGloss(n, v, key) * visibility + 0.55 * leatherGloss(n, v, rim);
     if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
     return hair() ? softHighlights(color) : color;
@@ -159,7 +167,8 @@ vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     if (surface == 18) return color + shoeGloss(n, v, l);
     if (leather()) return color + leatherGloss(n, v, l);
     if (hair()) return color + hairSheen(base, n, v, l);
-    return cloth() ? color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) : color;
+    if (!cloth()) return color;
+    return color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) + clothShine(base, n, v, l);
 }
 
 // Prop surfaces with this tag glow on their own, for example the display of a phone.
@@ -199,9 +208,14 @@ void main() {
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     feelSkin(n);
+    foldCloth(base, n);
     if (leather()) n = leatherNormal(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
+    clothSurface(base, n);
+    if ((surface == 1 && detail.w == -64.0) || clothCode() >= 192) showBelow(base, n, v);
+    else if (holed()) opacity = openStitches(base);
+    else if (sheer() && !openwork(material())) showBelow(base, n, v);
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;
@@ -215,6 +229,7 @@ void main() {
     soakSurface(base, n);
     vec2 around = surroundings(vec3(0.0));
     float open = around.x;
+    sheltered = around.y * (1.0 - open);
     vec3 key = sunLight * besideShade(sunlight(n)), glow = sunLight * sunThrough(n);
     float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
     if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
@@ -222,6 +237,8 @@ void main() {
     vec3 total = dome + key * received(n, sun) + glow;
     vec3 rgb = base * (dome + glow) + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
     if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);
+    LampRay daylight = daylightRay();
+    float lamps = lampsBeside(daylight);
     uvec4 nearby = lampsNearby();
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
@@ -229,11 +246,14 @@ void main() {
         int b = lampAt(nearby, i + 1);
         LampRay first, second;
         lampPair(a, b, n, first, second);
+        first.energy *= lamps;
+        second.energy *= lamps;
         addLamp(first, base, n, v, pore, total, rgb);
         if (b == 255) break;
         addLamp(second, base, n, v, pore, total, rgb);
     }
     addLamp(windowRay(), base, n, v, pore, total, rgb);
+    addLamp(daylight, base, n, v, pore, total, rgb);
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);

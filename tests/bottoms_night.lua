@@ -37,7 +37,7 @@ local function check(look, path)
     local saved = Look.decode(code)
     assert(saved.bottom == look.bottom and saved.top == look.top and saved.body == look.body)
     assert(saved.bottomColor == look.bottomColor and saved.bottomPrint == look.bottomPrint)
-    local parts, targets = {{color = 0xcfac84}}, {backEase = 0.3, underShirt = 0.7}
+    local parts, targets = {{color = 0xcfac84}, worn = {}}, {backEase = 0.3, underShirt = 0.7}
     local function add(name, texture, kind, color, fit, library)
         assert(name == "bottom" .. look.bottom and library == rigs[path])
         assert(texture == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.bottomColor])

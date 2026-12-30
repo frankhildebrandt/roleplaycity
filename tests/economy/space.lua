@@ -70,14 +70,21 @@ apply(e, "-", "use pocket pastry", "used")
 assert(e.pocket.pastry == 1 and not select(2, Bags.row(e, "pocket")))
 assert(Space.area(e.pocket) == 8 and Space.matches(4, Bags.row(e, "pocket"), e.pocket))
 
--- Every previously allowed mix can be displayed, even if its old counts exceed the new grid.
-for mask = 1, 2^#Goods-1 do
-    local bag, types = {}, 0
-    for i, good in ipairs(Goods) do
-        if bit.band(mask, bit.lshift(1, i-1)) ~= 0 then bag[good.id], types = 8, types+1 end
+-- Every previously allowed mix can be displayed, even if its old counts exceed the new grid. Articles of the same
+-- shape are interchangeable, so one choice per shape and number covers all mixes.
+local shapes = {}
+for _, good in ipairs(Goods) do
+    local key = good.w .. "x" .. good.h .. (good.stack and "s" or "")
+    if not shapes[key] then
+        shapes[key] = {}
+        shapes[#shapes+1] = shapes[key]
     end
+    table.insert(shapes[key], good.id)
+end
+
+local function display(bag, types)
     for _, columns in ipairs({4, 6, 8}) do
-        if types <= columns then
+        if types > 0 and types <= columns then
             local row, legacy = Space.initial(columns, bag)
             if legacy then assert(#row == types) else assert(Space.matches(columns, row, bag)) end
             local present = {}
@@ -86,6 +93,17 @@ for mask = 1, 2^#Goods-1 do
         end
     end
 end
+
+local function mix(index, bag, types)
+    local shape = shapes[index]
+    if not shape then return display(bag, types) end
+    for count = 0, math.min(#shape, 8 - types) do
+        if count > 0 then bag[shape[count]] = 8 end
+        mix(index+1, bag, types+count)
+    end
+    for _, id in ipairs(shape) do bag[id] = nil end
+end
+mix(1, {}, 0)
 
 -- Compare the planner with all legal placements of one horizontal and one vertical article.
 local function possible(row)

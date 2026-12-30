@@ -14,7 +14,7 @@ return function(renderer, dressed)
             look.socks = 5
             local original = Look.encode(look)
             editor:prepare(original)
-            editor.mode = "shop"
+            editor.mode = "tailor"
             editor:select(5, page)
             editor:browse(1)
             local picker = editor.picker

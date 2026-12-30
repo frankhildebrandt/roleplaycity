@@ -19,6 +19,22 @@ def timber(vertical=False, light=False):
     return (base * value[..., None]).clip(0, 255).astype("uint8")
 
 
+def planks():
+    """One light board of 34 cm with half a joint of 5 mm along both sides."""
+    board = timber(light=True)
+    for row, light in ((0, 0.35), (1, 0.55), (-1, 0.35), (-2, 0.62)):
+        board[row] = (board[row] * light).astype("uint8")
+    return board
+
+
+def butt():
+    """The end of two boards. It covers the place where they meet, for the same reason as the joints of planks()."""
+    ends = planks()[:, 96:160].copy()
+    for column, light in ((30, 0.62), (31, 0.35), (32, 0.35), (33, 0.62)):
+        ends[:, column] = (ends[:, column] * light).astype("uint8")
+    return ends
+
+
 def stone():
     v, u = np.indices((256, 256)) / 256
     w = tau * (2 * u - 1.1 * v + 0.13 * np.sin(6 * v + 2 * u) + 0.039 * np.sin(30 * v + 18 * u))

@@ -212,6 +212,19 @@ editor:finish()
 editor:prepare(Look.encode(Look.neutral()))
 editor:select(4)
 
+-- The dice change the hair or the beard, but never both and never the brows.
+for section, others in ipairs({{"beard", "beardCut", "beardColor", "beardDye", "browDye"},
+                               {"hair", "color", "hairDye", "tipDye", "browDye"}}) do
+    editor:focus(section)
+    for i, field in ipairs(others) do editor.draft[field] = 1 + i % math.min(4, Look.limits[field]) end
+    local before = Look.decode(Look.encode(editor.draft))
+    for _ = 1, 20 do editor:randomize() end
+    for _, field in ipairs(others) do assert(editor.draft[field] == before[field], field) end
+end
+editor:finish()
+editor:prepare(Look.encode(Look.neutral()))
+editor:select(4)
+
 -- Resize both with and without the selected row on screen.
 editor:focus(1)
 press("F")

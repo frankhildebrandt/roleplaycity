@@ -1,10 +1,21 @@
 vec3 dented(vec3 n, float height);
 
+int material();
+int zoneOf(int role);
+
 // Finishes four and five of the garment surface. Lua adds them above the pattern, see
 // games/linden/character/fabrics.lua. Five keeps the collar and cuffs in contrasting rib.
-bool leather() {
+// A zone that the tailor dyed or cut from another material leaves the hide.
+bool hide() {
     if (surface != 15 || detail.w <= 4194304.0) return false;
-    return detail.w <= 5242880.0 || int(round(secondary.x)) != 1;
+    int role = int(round(secondary.x)), zone = zoneOf(role);
+    if (zones[zone].w > (zone == 0 ? 1.0 : 0.0)) return false;
+    return detail.w <= 5242880.0 || role != 1;
+}
+
+// A cloth chosen for the whole garment brings its own relief and gloss.
+bool leather() {
+    return hide() && material() == 0;
 }
 
 // The hide keeps its dye in the lapels and bindings. Studs, buckles and zips are polished steel.

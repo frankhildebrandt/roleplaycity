@@ -32,6 +32,8 @@ vec3 seaColor(vec3 v, float dist) {
     Surf surf = shoreWave(position.xz, offshore, surfPower(state.x, exposure));
     float shown = 1.0 - smoothstep(4.0, 14.0, pixel);
     vec2 chop = waves() * mix(0.30, 1.35, state.y) * mix(0.45, 1.0, exposure) * smoothstep(0.0, 0.6, depth);
+    vec4 rings = rippleAt(position.xz, pixel);
+    chop += rings.xy * smoothstep(0.0, 0.1, depth);
     vec2 slope = share * open.yz + inland * surf.slope * shown + chop;
     vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y)), up = vec3(0.0, 1.0, 0.0);
     float visible = sunlight(up), facing = max(dot(n, v), 0.045 + 0.13 * state.y);
@@ -44,6 +46,7 @@ vec3 seaColor(vec3 v, float dist) {
     vec3 through = exp(-1.7 * depth * vec3(1.15, 0.40, 0.42));
     vec3 body = tone * day;
     if (through.g > 0.02) body = mix(body, seaBed(dist, depth, visible), through);
+    body *= gathered(rings.xy, visible);
 
     vec3 ray = reflect(-v, n);
     ray.y = abs(ray.y) + 0.03;
@@ -51,7 +54,7 @@ vec3 seaColor(vec3 v, float dist) {
     // A closed cloud cover is brightest overhead, which gives grey waves their relief.
     image *= 1.0 + 0.8 * weather.x * (min(ray.y, 0.8) - 0.30);
     vec3 rgb = mix(body, image, mix(0.92 * wetFresnel(facing), fresnel(facing), smoothstep(0.0, 0.25, depth)));
-    float foam = seaFoam(surf, open, state, offshore, exposure);
+    float foam = max(seaFoam(surf, open, state, offshore, exposure), lace(rings.a, foamDrift()));
     rgb = mix(rgb, spume(foam) * (ambientLight(up, 1.0) + 0.9 * sunLight * visible * max(dot(n, sun), 0.0)), 0.93 * foam);
     rgb += sunLight * highlight(n, v, sun, 0.78) * visible * 0.06 * (1.0 - foam);
     if (skySun.w > 0.0 && dist < 120.0) rgb += lampLight(SPUME * foam, n, v, vec3(0.0), 1.0 - foam, 0.80);

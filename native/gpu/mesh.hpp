@@ -15,9 +15,9 @@ class MeshBuffer {
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
                         std::span<const std::vector<float>> morphs = {}, std::span<const uint32_t> order = {});
     static SDL_GPUVertexInputState input(bool person);
-    // Leaves, cards and panes stand at the end of the mesh in this order, because all need a pipeline of their own.
-    enum class Range { all, opaque, foliage, cards, panes };
-    uint32_t foliage{}, cards{}, panes{};
+    // Mirrors, leaves, cards and panes stand at the end of the mesh in this order, because all need a pipeline of their own.
+    enum class Range { all, opaque, mirrors, foliage, cards, panes };
+    uint32_t mirrors{}, foliage{}, cards{}, panes{};
     std::vector<LitWindow> windows; // painted windows that throw light on what stands in front of them
     uint32_t bytes() const { return storage; }
     bool valid() const { return vertices.get() != nullptr; }

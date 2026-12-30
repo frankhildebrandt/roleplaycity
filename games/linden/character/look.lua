@@ -1,8 +1,11 @@
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
+local BodyHair = require("games.linden.character.body_hair")
+local Materials = require("games.linden.character.materials")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
+local Finish = require("games.linden.closet.finish")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Dyes = require("games.linden.character.dyes")
 local symbols = require("games.linden.symbols")
@@ -75,10 +78,11 @@ local details = {
     "vest", "vestColor", "vestPrint",
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
-for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
-for _, key in ipairs(Torso.spacious) do details[#details + 1] = key end
-for _, key in ipairs(Dyes.fields) do details[#details + 1] = key end
-details[#details + 1] = "eyeStyle"
+for i = Collection.released + 1, #Collection.fields - #Collection.fits do details[#details + 1] = Collection.fields[i] end
+for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.layers, Collection.fits, Torso.spacious,
+                        Dyes.fields, {"eyeStyle"}}) do
+    for _, key in ipairs(group) do details[#details + 1] = key end
+end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -86,6 +90,9 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+for _, key in ipairs(BodyHair.fields) do detail(key, #BodyHair.labels[key], 1) end
+for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key), 1) end
+for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 1) end
 for _, key in ipairs(Dyes.fields) do detail(key, #Dyes.labels[key], 1) end
 detail("eyeStyle", #Cosmetics.labels.eyeStyle, 1)
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
@@ -136,7 +143,9 @@ local function validate(code, look)
 end
 
 function Look.valid(code)
-    return validate(code) ~= nil
+    if type(code) ~= "string" then return false end
+    local cuts = Finish.read(code)
+    return cuts ~= nil and validate(cuts) ~= nil
 end
 
 function Look.size(code)
@@ -147,6 +156,7 @@ end
 
 function Look.decode(code)
     local look = {}
+    code = assert(Finish.read(code, look), "Invalid character")
     local base, hair = validate(code, look)
     assert(base, "Invalid character")
     for i, group in ipairs(groups) do
@@ -185,7 +195,7 @@ function Look.encode(look)
         end
         code[i] = symbols[value]
     end
-    return codec.write(code, look)
+    return codec.write(code, look) .. Finish.write(look)
 end
 
 function Look.neutral()

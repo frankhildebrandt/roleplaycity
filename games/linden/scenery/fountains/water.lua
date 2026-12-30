@@ -4,8 +4,10 @@ Water.__index = Water
 local gravity = 9.81
 local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 
-function Water.new(x, z)
-    return setmetatable({g = Geometry.new(), x = x, z = z, count = 0}, Water)
+-- Rain comes with the mesh that it shares, runs only in wet weather and starts differently at every place.
+function Water.new(x, z, rain)
+    return setmetatable({g = rain or Geometry.new(), rain = rain ~= nil, x = x, z = z,
+                         count = rain and math.floor(37 * x + 91 * z) % 9973 or 0}, Water)
 end
 
 -- A repeatable value between zero and one.
@@ -15,7 +17,7 @@ function Water:chance()
 end
 
 function Water:drop(x, y, z, dx, dy, dz, life, width, spread, cover)
-    self.g:drop(self.x + x, y, self.z + z, dx, dy, dz, self:chance(), life, width, spread, cover)
+    self.g:drop(self.x + x, y, self.z + z, dx, dy, dz, self:chance(), life, width, spread, cover, self.rain)
 end
 
 -- Where the water lands: a ragged crown, a patch of churned foam and rings that run away from it.
@@ -28,7 +30,7 @@ function Water:splash(x, level, z, strength, radius)
         local a, r = 2 * pi * self:chance(), 0.10 * self:chance()
         self:drop(x + r * sin(a), level, z + r * cos(a), 0.15 * sin(a), 0.75, 0.15 * cos(a), 0.153, 0.024, 0.3, 0.6)
     end
-    for i = 0, 3 do self.g:ripple(self.x + x, level + 0.004, self.z + z, (i + self:chance() * 0.4) / 4, 1.7, radius, 0.9) end
+    for i = 0, 3 do self.g:ripple(self.x + x, level + 0.004, self.z + z, (i + self:chance() * 0.4) / 4, 1.7, radius, 0.9, self.rain) end
 end
 
 -- A closed jet that frays with the time of flight. It lands at the given level.

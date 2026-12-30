@@ -83,6 +83,7 @@ def sailor_flap(back, shoulder):
 
 
 def decorate(shell, model, cut):
+    """Pin the trim of a cut to its bodice. Return an ornament that cannot fit under a jacket."""
     style = cut.style
     front = Surface(shell)
     shoulder = model.joints["upperarm_r"][1]
@@ -161,7 +162,7 @@ def decorate(shell, model, cut):
         couture.dirndl(front, shoulder, waist)
         bow(front, -0.071, waist - 0.034, 0.91)
     elif style == "fan":
-        couture.fan(front, shoulder, waist)
+        return couture.fan(front, shoulder, waist)
     elif style == "heart":
         finishing.heart(front, shoulder, waist)
     elif style == "cabana":

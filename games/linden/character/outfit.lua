@@ -94,6 +94,7 @@ local function trousers(look)
     if selected(look.bottom, Bottoms.names) or selected(look.shorts, Pieces.shorts) then return "bottom" end
     if look.trousers ~= 8 then return end
     if Pieces.suit(look.swim) and not Stockings.tights(look) then return "swim" end
+    if look.outfit == 8 and Underwear.body(look) then return "briefs" end
     if Stockings.tights(look) or selected(look.swimBottom, Pieces.swimBottom) or selected(look.briefs, Underwear.briefs) then
         return "briefs"
     end
@@ -125,14 +126,14 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
         end
         if selected(look.vest, Pieces.vests) then
-            Tailoring.vest(look, add, targets, upper == "vest" and lowerSkin(), parts[1].color)
+            Tailoring.vest(look, add, parts, targets, upper == "vest" and lowerSkin(), parts[1].color)
         end
         local under = upper == "bra" or upper == "top" or upper == "vest" or lower == "briefs"
         if lower == "swim" then
             legs = Swimwear.fit(look, add, parts, targets, animated, lowerSkin, upper ~= "swim")
         elseif Pieces.suit(look.swim) then
             if upper and upper ~= "coat" then
-                Swimwear.tuck(look, add, targets, upper == "swim" and lowerSkin(), parts[1].color)
+                Swimwear.tuck(look, add, parts, targets, upper == "swim" and lowerSkin())
             end
             if lower == "briefs" then
                 legs = Stockings.waist(look, add, look.build .. look.fitness, lowerSkin(), parts[1].color)
@@ -151,7 +152,7 @@ end
 -- Classic shirts also need to be fitted before the jacket samples the layer underneath.
 function Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin)
     if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
-    if layer == "jacket" then Tailoring.outer(look, add, layer) end
+    if layer == "jacket" then Tailoring.outer(look, add, parts, layer) end
     if layer and fastening(layer, look[layer]) then parts.coat = #parts end
 end
 

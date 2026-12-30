@@ -1,5 +1,8 @@
 local Routes = require("games.linden.klint.transit.routes")
-local faces = {"signal","morrow","langford","vega"}
+local faces = {
+    "signal","seradine","morrow","stoopline","langford","kilnhand","vega","pennyloom",
+    "strobelle","plainfare","ironhook","offgrain",
+}
 
 -- A smaller print fits below the horizontal rail, between two uprights of the site fence.
 local function hoarding(objects,model,x,z,side)
@@ -15,21 +18,21 @@ return function(objects)
     for _,p in ipairs(require("games.linden.klint.transit.boards")) do
         mount(p.model,p.x,p.y,p.z,p.angle)
     end
-    for i,x in ipairs({248,264,280}) do mount(faces[i],x,0.56,12032.14,0) end
+    for i,x in ipairs({248,264,280}) do mount(faces[2*i-1],x,0.56,12032.14,0) end
     for i,p in ipairs(Routes.points) do
         if not p.kind then
             local c,s = math.cos(p.yaw),math.sin(p.yaw)
-            mount(faces[i%4+1],p.x+1.996*c-0.765*s,0.59,p.z-1.996*s-0.765*c,p.degrees)
+            mount(faces[i%#faces+1],p.x+1.996*c-0.765*s,0.59,p.z-1.996*s-0.765*c,p.degrees)
         end
     end
-    hoarding(objects,"signal",-138.9,11773,1)
-    hoarding(objects,"vega",134.35,11891,-1)
-    hoarding(objects,"langford",347.6,12253,1)
+    hoarding(objects,"strobelle",-138.9,11773,1)
+    hoarding(objects,"pennyloom",134.35,11891,-1)
+    hoarding(objects,"seradine",347.6,12253,1)
     hoarding(objects,"morrow",349.5,12253,1)
     hoarding(objects,"morrow",523.1,12275,-1)
-    hoarding(objects,"signal",911.75,12061,1)
+    hoarding(objects,"kilnhand",911.75,12061,1)
     hoarding(objects,"vega",957,11795,-1)
-    hoarding(objects,"langford",958.9,11795,-1)
+    hoarding(objects,"offgrain",958.9,11795,-1)
 
     -- Only the exposed ends of the workshops under the Crosscut have no shutters or utilities.
     for _,stall in ipairs(require("games.linden.klint.arcade")) do
