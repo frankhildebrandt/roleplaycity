@@ -1,5 +1,6 @@
 local Presets = require("games.linden.settings.presets")
-local Options = {tabs = {"Grafik", "Effekte", "Licht", "Welt", "Maus", "Sprache", "Ton"}}
+local Driving = require("games.linden.settings.driving")
+local Options = {tabs = {"Grafik", "Effekte", "Licht", "Welt", "Steuerung", "Sprache", "Ton"}}
 local strength = {"Aus", "Dezent", "Mittel", "Stark", "Maximal"}
 local switch = {"Aus", "Ein"}
 local volume = {"Aus", "12,5 %", "25 %", "37,5 %", "50 %", "62,5 %", "75 %", "87,5 %", "100 %"}
@@ -15,6 +16,7 @@ Options.pages = {
         {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Wandspiegel und nasse Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
+        {"driving", "Grafik am Steuer", Driving.names, 2, "Performance senkt Auflösung und Effekte, solange du fährst"},
         {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
     }, {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
@@ -59,8 +61,9 @@ Options.pages = {
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
         {"capture", "Maus einfangen", switch, 1, "Mit L umschalten, mit Esc freigeben"},
-        {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen"},
-        {"invert", "Y-Achse umkehren", switch, 1, "Vertikale Mausbewegung umkehren"},
+        {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen mit Maus und Gamepad"},
+        {"invert", "Y-Achse umkehren", switch, 1, "Beim Umsehen mit Maus und Gamepad"},
+        {"rumble", "Gamepad-Vibration", switch, 2, "Rutschende Reifen, NOS und Aufprall spüren"},
     }, {
         {"voice", "Mikrofon", {"Taste V", "Sprachaktivierung", "Stumm"}, 1, "Automatik sendet, sobald du sprichst"},
         {"threshold", "Empfindlichkeit", {"Sehr gering", "Gering", "Normal", "Hoch", "Sehr hoch"}, 3,
@@ -87,7 +90,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "driving", "rumble",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so

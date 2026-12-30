@@ -5,12 +5,13 @@ local Collision = require("games.linden.vehicles.collision")
 local models = require("games.linden.vehicles.catalog")
 local Fleet = require("games.linden.admin.fleet")
 local Garage = require("games.linden.vehicles")
+local Seating = require("games.linden.vehicles.seating")
 local Vehicles = {}
 
 function Vehicles.release(world, player)
     local car = player.admin and player.admin.car
     if not car then return end
-    if car.driver then world.vehicles:leave(player) end
+    world.vehicles:clear(car)
     Fleet.remove(world.vehicles, car)
     world.vehicles.changed = true
     player.admin.car = nil
@@ -61,15 +62,23 @@ local function find(world, player, spec)
     for _, other in pairs(world.vehicles.list) do
         if other ~= player.admin.car then scene.list[#scene.list+1] = other end
     end
-    local pose = {x = player.x, z = player.z}
+    local pose, door = {x = player.x, z = player.z}, Seating.door({spec = spec}, 1)
     for _, step in ipairs({0, 2, -2, 4, 1, -1, 3, -3}) do
         pose.yaw = Chassis.angle(player.yaw + step * math.pi / 4)
-        local x, z = Chassis.point(pose, spec.halfWidth + 0.7, -spec.seatZ)
+        local x, z = Chassis.point(pose, -door.x - 0.7 * door.side, -door.z)
         local y = world:height(x, z)
-        local car = {x = x, y = y, z = z, yaw = pose.yaw, spec = spec}
+        local car = {x = x, y = y, z = z, yaw = pose.yaw, spec = spec, speed = 0}
         if not Collision.blocked(scene, car, x, y, z, pose.yaw) and clear(world, car)
             and reachable(scene, player, car) then return car end
     end
+end
+
+-- The limiter at 280 km/h stays off for the car the player drives until somebody of the team switches it on again.
+function Vehicles.limit(sim, player, held)
+    local car = sim.world.vehicles.list[player.state.car]
+    if not car or car.driver ~= player.id then return "invalid" end
+    car.unleashed = not held
+    return "limiter"
 end
 
 function Vehicles.spawn(sim, player, kind)

@@ -80,16 +80,17 @@ end
 
 -- A malformed balance or stack must fail the whole record, never overwrite it with starter money.
 function Record.decode(data)
-    if type(data) ~= "string" or #data > 336 + Slots.bytes then return end
+    if type(data) ~= "string" or #data > 1024 + Slots.bytes then return end
     local base, rental = data:match("^(.*):R([%d,]+)$")
-    local body, rows = (base or data):match("^(.*):G([%w_%-]+)$")
-    local main, positions = (body or base or data):match("^(.*):S([0A-Z]+)$")
+    local front, tails = (base or data):match("^(.*):T([%w_%-]+)$")
+    local body, rows = (front or base or data):match("^(.*):G([%w_%-]+)$")
+    local main, positions = (body or front or base or data):match("^(.*):S([0A-Z]+)$")
     local revision, cash, bank, hunger, thirst, effect, remaining, risk, rest, online, ticks, pocket, pack, locker =
-        (main or body or base or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
+        (main or body or front or base or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
     if not cash then return end
     local e = {
         lease = rental and Tariff.read(rental),
-        garage = rows and Tuning.read(rows),
+        garage = Tuning.read(rows, tails),
         revision = tonumber(revision), cash = tonumber(cash), bank = tonumber(bank),
         hunger = tonumber(hunger), thirst = tonumber(thirst),
         remaining = tonumber(remaining), risk = tonumber(risk), rest = tonumber(rest),

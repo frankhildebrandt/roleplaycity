@@ -20,6 +20,7 @@ end
 function Rental.release(world,p)
     local car = p.rental
     if not car then return end
+    world.vehicles:clear(car)
     Fleet.remove(world.vehicles,car)
     world.vehicles.changed = true
     p.rental = nil

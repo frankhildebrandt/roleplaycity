@@ -48,7 +48,7 @@ In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand e
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
+Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
 
 Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
@@ -114,8 +114,8 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | Taste | Aktion |
 | --- | --- |
 | W A S D | Gehen, im Auto Gas geben, lenken und bremsen |
-| Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto bremst die Umschalttaste. |
-| Leertaste, X | Springen, fallen lassen oder wieder aufstehen |
+| Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto öffnet die Umschalttaste das Lachgas. |
+| Leertaste, X | Springen, fallen lassen oder wieder aufstehen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
 | E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | C, Mausrad | Perspektive wechseln, zoomen |
@@ -125,10 +125,10 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | I, dann B | Taschen, Geld und Schlüssel öffnen |
 | 1 bis 8 | Belegten Schnellplatz benutzen |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
-| O oder F3 | Grafik, Effekte, Licht, Maus, Sprache und [Ton](docs/klang.md) |
+| O oder F3 | Grafik, Effekte, Licht, Steuerung, Sprache und [Ton](docs/klang.md) |
 | L | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
-| E | Tür, Sitz, Bett oder Auto benutzen |
+| E | Tür, Sitz, Bett oder Auto benutzen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
@@ -141,6 +141,8 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
+
+Ein [Gamepad](docs/gamepad.md) funktioniert zu Fuß, am Steuer und in Menüs.
 
 ## Aus dem Quellcode starten
 
@@ -222,4 +224,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Für Probefahrten stehen 24 [Fahrzeuge](docs/autos.md) bereit. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Für Probefahrten stehen 25 [Fahrzeuge](docs/autos.md) bereit. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.

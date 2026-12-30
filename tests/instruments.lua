@@ -52,12 +52,19 @@ for _, size in ipairs({{560, 420}, {800, 600}, {1280, 800}, {1920, 1080}}) do
     for kind, model in ipairs(models) do
         car.kind, car.spec = kind, model
         local spec = Power.spec(car)
-        car.rpm, car.gear, car.speed = spec.redline / 2, math.min(3, spec.gears), math.min(16.4, model.limit)
+        car.rpm, car.gear, car.speed = spec.redline / 2, math.min(3, spec.gears), math.min(16.4, model.limit or 16.4)
         render()
         assert(labels["km/h"] and labels[tostring(car.gear)] and labels["97 %"])
         if car.speed == 16.4 then assert(labels["59"]) end
         assert(labels[names[spec.kind]] and labels[("%.0f U/min"):format(car.rpm)])
         assert(math.abs(arcs[#arcs]/arcs[1] - 0.5) < 1e-6)
+        assert(not labels.NOS and not labels.Ladedruck)
+        if not model.cycle and spec.kind ~= "electric" then
+            car.fit, car.code, car.setup = {nitro = 1, charger = 2}, "getunt", nil
+            assert(render().NOS and labels.Ladedruck and labels["97 %"])
+            car.fit, car.code, car.setup = nil, nil, nil
+            render()
+        end
         if spec.kind == "pedal" then assert(percentages == 1 and not labels["73 %"])
         else assert(percentages == 2 and labels["73 %"]) end
     end

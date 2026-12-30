@@ -80,6 +80,8 @@ function Avatar:animate(player, time, actors, world)
     local motion = self.motion
     if self.coat then self.coat:update(self.batch, motion, time, player.state) end
     self.interactions:prepare(player, time, motion)
+    local fleet = world and world.vehicles
+    motion.passage = fleet and fleet.passages and fleet.passages[player.id]
     motion:apply(self.rest:actor(player), time, actors, layer)
     if self.parts.mittens then
         for side, index in pairs(self.parts.mittens) do
@@ -92,7 +94,7 @@ function Avatar:animate(player, time, actors, world)
     self.rest:apply(player, time, motion, layer)
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil
-    if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
+    if fleet and (player.state.car or motion.passage) then fleet:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
     if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end

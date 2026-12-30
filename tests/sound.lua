@@ -15,7 +15,7 @@ function mixer:play(name, gain, pan, pitch)
     self.events[#self.events+1] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 function mixer:loop(slot, name, gain, pan, pitch)
-    assert(slot > 0 and slot <= 36 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
+    assert(slot > 0 and slot <= 49 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
     self.levels[slot] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 
@@ -131,13 +131,16 @@ local high = mixer.levels[5].pitch
 car.rpm = 2300
 step(0.1)
 assert(mixer.levels[5].pitch < high)
-car.speed = 11
+car.speed = 14.4
 step(0.14)
 last("brake")
 count = #mixer.events
-car.speed = 1
+car.speed = 13
 step(0.14)
 assert(count == #mixer.events)
+car.speed = 3
+step(0.14)
+last("crash")
 local model = car.kind
 car.kind, car.speed, car.rpm = 3, 10, 3400
 step(0.1)
@@ -149,8 +152,12 @@ car.energy, car.kind, car.damage = 1, model, 1
 step(0.1)
 assert(mixer.levels[4].gain == 0 and mixer.levels[5].gain == 0)
 car.driver, car.damage = nil, 0
-step(0.1)
-last("car")
+for _, sound in ipairs({{1, "car"}, {0, "car"}, {2}, {3, "crash"}, {0}}) do
+    count, car.doors = #mixer.events, sound[1]
+    step(0.1)
+    assert(#mixer.events == count + (sound[2] and 1 or 0))
+    if sound[2] then last(sound[2]) end
+end
 for i=4,6 do assert(mixer.levels[i].gain == 0) end
 -- Thunder follows the flash once, later from farther away.
 local climate = world.environment

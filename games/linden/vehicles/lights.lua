@@ -29,13 +29,14 @@ end
 
 -- Queue contact shadows before Renderer:begin consumes the next pass's lighting.
 function Lights.contacts(renderer, car, pitch, roll)
+    if car.tumbling then return end
     local spec = car.spec or Chassis
     for side = -1, spec.cycle and -1 or 1, 2 do
         for axle = -1, 1, 2 do
             local u, v = side*spec.track, axle*spec.axle
             local wheel = Chassis.wheel(car, u, v)
             if not wheel or wheel.contact then
-                local h = wheel and wheel.travel or 0
+                local h = Chassis.tread(car, wheel)
                 local x, y, z = Chassis.mount(car, pitch, roll, u-0.085, h, v)
                 renderer:contact(x, y, z, Chassis.mount(car, pitch, roll, u+0.085, h, v))
             end
@@ -74,7 +75,7 @@ end
 function Lights.road(renderer, world, car)
     local power = world.environment and world.environment.lamps or 0
     if power <= 0 then return end
-    local spec, ride = car.spec or Chassis, car.suspension
+    local spec, ride = car.spec or Chassis, car.tumbling and car or car.suspension
     local sides, bright = condition(car)
     if spec.cycle then sides, bright = {-1}, 0.6 end
     local lamps = {sides = sides, x = spec.lightX, y = spec.lightY, z = spec.lightZ,
@@ -89,6 +90,13 @@ function Lights.road(renderer, world, car)
     local level = math.cos(lamps.pitch)
     renderer:spotLight(x, y, z, -math.sin(lamps.yaw)*level, math.sin(lamps.pitch), -math.cos(lamps.yaw)*level,
                        range, 0.62, 0xffedcd, 22*power, {lift = -0.012, twin = both and lamps.x or 0, stop = stop})
+end
+
+-- Burning nitrous oxide throws its blue light on the road behind the car.
+function Lights.flame(renderer, car)
+    local spec = car.spec or Chassis
+    local x, y, z = Chassis.mount(car, 0, 0, 0, 0.3, spec.halfLength + 0.45)
+    renderer:movingLight(x, y, z, 4.5, 0x5a9cff, 3 + 0.8 * math.sin(clock.now() * 90))
 end
 
 return Lights

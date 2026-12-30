@@ -6,6 +6,7 @@ local Chassis = {
     stripeX = 0.897, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
     roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.64, lightZ = -2,
     steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
+    paints = {0x168083, 0xcc5032, 0xeaa53d, 0x415b9a},
 }
 
 -- Share the player's frame. Local +X is right and the bonnet points towards -Z.
@@ -22,17 +23,21 @@ function Chassis.lock(speed)
     return 0.62 / (1 + (speed/6)^2)
 end
 
--- Road height remains authoritative for movement, collisions and snapshots.
+-- Road height remains authoritative for movement, collisions and snapshots. Shorter springs lower the body.
 function Chassis.bodyY(car)
-    return car.suspension and car.suspension.y or car.y
+    return (car.suspension and car.suspension.y or car.y) - (car.drop or 0)
 end
 
 -- Match the renderer's roll, pitch and yaw order on sloping roads.
-function Chassis.mount(car, pitch, roll, x, y, z)
+function Chassis.turn(pitch, roll, x, y, z)
     local c, s = math.cos(roll), math.sin(roll)
     x, y = x*c - y*s, x*s + y*c
     c, s = math.cos(pitch), math.sin(pitch)
-    y, z = y*c - z*s, y*s + z*c
+    return x, y*c - z*s, y*s + z*c
+end
+
+function Chassis.mount(car, pitch, roll, x, y, z)
+    x, y, z = Chassis.turn(pitch, roll, x, y, z)
     x, z = Chassis.point(car, x, z)
     return x, Chassis.bodyY(car) + y, z
 end
@@ -43,9 +48,13 @@ function Chassis.wheel(car, x, z)
     return s and s.wheels[(x > 0 and 3 or 1) + (z > 0 and 1 or 0)]
 end
 
+-- The height of a contact patch in the frame of the body.
+function Chassis.tread(car, wheel)
+    return (wheel and wheel.travel or 0) + (car.drop or 0)
+end
+
 function Chassis.hub(car, pitch, roll, x, z)
-    local wheel = Chassis.wheel(car, x, z)
-    local height = (car.spec or Chassis).radius + (wheel and wheel.travel or 0)
+    local height = (car.spec or Chassis).radius + Chassis.tread(car, Chassis.wheel(car, x, z))
     return Chassis.mount(car, pitch, roll, x, height, z)
 end
 

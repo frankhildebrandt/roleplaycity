@@ -7,16 +7,20 @@ function Actors.new(snap)
     return setmetatable({visible = {}, snap = snap, playback = Playback.new()}, Actors)
 end
 
--- A seat, a bed, a car, a journey or a long silence takes effect at once, together with the new position.
+-- A seat, a bed, a car, a journey or a long silence takes effect at once, together with the new position. Somebody in a
+-- fast car covers more ground between two updates, but never much more than in the one before.
 local function jumped(self, actor, state, tick)
     if not actor.state or self.snap and self.snap(actor.state, state.state) then return true end
     if tick and tick - actor.tick > Playback.bridge then return true end
-    return (actor.knownX - state.x)^2 + (actor.knownZ - state.z)^2 > reach^2
+    local step = math.sqrt((actor.knownX - state.x)^2 + (actor.knownZ - state.z)^2)
+    if step > reach + 1.5 * actor.stride then return true end
+    if tick ~= actor.tick then actor.stride = step end
+    return false
 end
 
 local function show(self, actor, state, dt, tick)
     local jump = jumped(self, actor, state, tick)
-    if jump then actor.since = tick end
+    if jump then actor.since, actor.stride = tick, 0 end
     actor.knownX, actor.knownZ, actor.tick, actor.state = state.x, state.z, tick, state.state
     local x, z, yaw, speed, lift = state.x, state.z, state.yaw, state.speed, state.state and state.state.lift or 0
     if tick then
@@ -40,7 +44,7 @@ function Actors:update(states, dt, tick)
     for id, state in pairs(states) do
         local actor = self.visible[id]
         if not actor or actor.name ~= state.name then
-            actor = {id = id, name = state.name, x = state.x, z = state.z, yaw = state.yaw, speed = 0, distance = 0}
+            actor = {id = id, name = state.name, x = state.x, z = state.z, yaw = state.yaw, speed = 0, distance = 0, stride = 0}
             self.visible[id] = actor
         end
         show(self, actor, state, dt, tick)

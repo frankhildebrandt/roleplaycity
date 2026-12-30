@@ -7,6 +7,7 @@ local Lanes = require("games.linden.island.lanes")
 local Protocol = require("engine.protocol")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
+local lock = require("tests.steer")
 local Collision = require("games.linden.vehicles.collision")
 local world = World.new(Game.layout)
 local fleet = Fleet.new(world)
@@ -50,12 +51,12 @@ local function steer()
     local target = path[index]
     local bearing = math.atan2(car.x-target.x, car.z-target.z)
     local angle = math.atan(4 * Chassis.axle * math.sin(car.yaw-bearing) / sight)
-    return math.max(-1, math.min(1, angle / Chassis.lock(car.speed)))
+    return math.max(-1, math.min(1, angle / lock(car)))
 end
 
 local ticks, cpu, distance, margin = 0, 0, 0, math.huge
 while index < #path do
-    local move = Protocol.readMove(Protocol.move(steer(), -1, false))
+    local move = Protocol.readMove(Protocol.move(steer(), car.speed < 20 and -1 or 0, false))
     local start = os.clock()
     fleet:step(driver, move, 1/60)
     cpu = cpu + os.clock() - start

@@ -3,6 +3,7 @@ Bank.__index = Bank
 local singles = {
     "open", "close", "car", "coins", "start", "brake", "bag", "zip", "take", "drop", "cap", "tap", "crack", "thunder",
     "surf", "wind", "rain", "idle", "engine", "electric", "road",
+    "squeal", "turbo", "nitro", "vent", "pop", "crash",
 }
 local steps = {stone = 5, wood = 6, soft = 5, grass = 4, gravel = 5, sand = 6, wet = 7}
 

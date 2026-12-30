@@ -213,6 +213,8 @@ Geprüft ist die Ausgabe auf einem MacBook mit drei Monitoren, mit Metal und mit
 
 **O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,14 fast so niedrig wie bei FXAA mit allen Pixeln (1,12). FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
 
+**O → Grafik → Grafik am Steuer** senkt Auflösung und Effekte nur während der Fahrt. Die Stufen und Messwerte stehen unter [Fahrphysik](fahrphysik.md#bild-und-ton).
+
 | Bildzeit bei 2.560 × 1.600 | `kai-mittag` | `personen-nacht` |
 | --- | ---: | ---: |
 | FXAA, 100 % | 4,14 ms | 6,13 ms |

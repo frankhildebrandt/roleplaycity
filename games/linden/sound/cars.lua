@@ -1,3 +1,5 @@
+local Chase = require("games.linden.sound.chase")
+local Doors = require("games.linden.vehicles.doors")
 local Power = require("games.linden.vehicles.power")
 local abs, min, max = math.abs, math.min, math.max
 
@@ -7,7 +9,8 @@ local function engine(bank, id, car, gain, pan)
     local v, blend = min(1, speed / 20), min(1, speed / 6)
     local tuning = car.spec.cycle and 1.18 or car.spec.height > 2 and 0.86 or 0.96 + 0.035 * (car.model - 1)
     local rpm = max(0, ((car.rpm or 0) - p.idle) / (p.redline - p.idle))
-    local slot, power = 3 * id, gain
+    local slot, parts = 3 * id, Chase.parts(car)
+    local power = gain * (1 + (parts and parts.loud or 0))
     if p.kind == "pedal" or car.energy == 0 or car.damage == 1 then power = 0 end
     if p.kind == "electric" then
         bank:loop(slot + 1, "cars", "idle", 0, pan)
@@ -19,10 +22,24 @@ local function engine(bank, id, car, gain, pan)
     bank:loop(slot + 3, "cars", "road", gain * 0.32 * v, pan, 0.77 + v * 0.49)
 end
 
+-- The latch when a door opens, the thud when it falls shut and the bang when it is torn off.
+local function doors(bus, car, track, gain, pan)
+    local now, last = car.doors or 0, track.doors or car.doors or 0
+    track.doors = now
+    if now == last then return end
+    for id = 1, #Doors.of(car.spec) do
+        local before, after = Doors.read({doors = last}, id), Doors.read(car, id)
+        if before ~= after then
+            if after == Doors.open then bus.bank:play("cars", "car", gain * 0.45, pan, 1.32)
+            elseif after == Doors.gone then bus.bank:play("cars", "crash", gain * 0.5, pan, 1.35)
+            elseif before == Doors.open and after == Doors.shut then bus.bank:play("cars", "car", gain * 0.88, pan) end
+        end
+    end
+end
+
 local function change(bus, car, track, gain, pan, speed, quiet)
     local now = bus.now
     if track.driver ~= car.driver then
-        if not car.spec.cycle then bus.bank:play("cars", "car", gain * 0.88, pan) end
         if car.driver and not quiet then
             bus.bank:play("cars", "start", gain * 0.58, pan, 0.94 + 0.025 * car.model)
             track.start = now
@@ -56,6 +73,7 @@ return function(bus, vehicles)
             end
             local quiet = Power.spec(car).idle == 0 or car.energy == 0 or car.damage == 1
             change(bus, car, track, gain, pan, speed, quiet)
+            doors(bus, car, track, gain, pan)
             if car.driver then
                 track.priority = bus.listener.state.car == id and 2 or gain
                 track.pan, track.gain, track.car = pan, gain, car
@@ -80,4 +98,5 @@ return function(bus, vehicles)
         for offset, name in ipairs({"idle", "engine", "road"}) do bus.bank:loop(3*i + offset, "cars", name, 0, 0) end
     end
     bus.motorCount = count
+    Chase.play(bus, audible, count)
 end

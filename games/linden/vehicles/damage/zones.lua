@@ -1,13 +1,12 @@
-local Zones = {front = 1, rear = 16, left = 256, right = 4096}
+local Zones = {front = 1, rear = 16, left = 256, right = 4096, roof = 65536}
+Zones.all = {Zones.front, Zones.rear, Zones.left, Zones.right, Zones.roof}
 
--- Local -Z is forward. Measure closing speed and select the face in the same frame.
-function Zones.project(car, nx, nz)
+-- Local -Z is forward. Name the face of the car that points along a direction.
+function Zones.facing(car, nx, nz)
     local c, s = math.cos(car.yaw), math.sin(car.yaw)
     local right, forward = nx*c - nz*s, -nx*s - nz*c
-    if math.abs(right) > math.abs(forward) then
-        return forward, right < 0 and Zones.left or Zones.right
-    end
-    return forward, forward < 0 and Zones.rear or Zones.front
+    if math.abs(right) > math.abs(forward) then return right < 0 and Zones.left or Zones.right end
+    return forward < 0 and Zones.rear or Zones.front
 end
 
 function Zones.read(dents, zone)

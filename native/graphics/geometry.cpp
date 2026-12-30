@@ -1,4 +1,5 @@
 #include "geometry.hpp"
+#include "crumple.hpp"
 #include "smooth.hpp"
 #include "color.hpp"
 #include "modules.hpp"
@@ -60,6 +61,128 @@ void Geometry::windscreen(Vector3 pivot, float lean, float spacing, float reach)
 void Geometry::smooth(float degrees, std::size_t from) {
     if (gridIndices.indexed()) throw std::invalid_argument("Smooth requires a triangle list");
     smooth::apply(vertices, normals, colors, degrees, from);
+}
+
+// Cut a triangle through the middle of one edge. The second half goes to the end of the list.
+void Geometry::halve(std::size_t triangle, int edge) {
+    const auto a = triangle + edge, b = triangle + (edge + 1) % 3, first = vertices.size();
+    const auto split = [&](auto& list, auto middle) {
+        for (std::size_t k = 0; k < 3; ++k) list.push_back(list[triangle + k]);
+        const auto value = middle(list[a], list[b]);
+        list[b] = value;
+        list[first + edge] = value;
+    };
+    split(vertices, [](Vector3 u, Vector3 v) { return (u + v) * 0.5f; });
+    split(normals, [](Vector3 u, Vector3 v) { return Vector3Normalize(u + v); });
+    split(colors, [](Color u, Color) { return u; });
+    if (uv.empty()) return;
+    split(uv, [](Vector2 u, Vector2 v) { return (u + v) * 0.5f; });
+    split(secondary, [](Vector2 u, Vector2 v) { return (u + v) * 0.5f; });
+}
+
+void Geometry::crumple(Vector3 center, Vector3 radius, Vector3 push) {
+    if (gridIndices.indexed()) throw std::invalid_argument("Crumple requires a triangle list");
+    if (radius.x <= 0 || radius.y <= 0 || radius.z <= 0) throw std::invalid_argument("Invalid dent");
+    const crumple::Dent dent{center, radius, push};
+    if (!uv.empty()) {
+        uv.resize(vertices.size());
+        secondary.resize(vertices.size());
+    }
+    for (std::size_t t = 0; t < vertices.size(); t += 3)
+        for (int edge = 0, cuts = 0; cuts < 12 && (edge = crumple::stiff(dent, &vertices[t])) < 3; ++cuts)
+            halve(t, edge);
+    for (std::size_t t = 0; t < vertices.size(); t += 3) {
+        bool moved = false;
+        for (auto i = t; i < t + 3; ++i) {
+            const auto place = crumple::bend(dent, vertices[i]);
+            moved = moved || Vector3DistanceSqr(place, vertices[i]) > 4e-6f;
+            vertices[i] = place;
+        }
+        const auto facing = Vector3CrossProduct(vertices[t + 1] - vertices[t], vertices[t + 2] - vertices[t]);
+        if (!moved || Vector3LengthSqr(facing) < 1e-14f) continue;
+        for (auto i = t; i < t + 3; ++i) normals[i] = Vector3Normalize(facing);
+    }
+}
+
+void Geometry::add(const cut::Piece& piece) {
+    for (std::size_t i = 2; i < piece.corners.size(); ++i)
+        for (const auto k : {std::size_t{0}, i - 1, i}) {
+            const auto& corner = piece.corners[k];
+            vertex(corner.point, corner.normal, corner.color);
+            uv.push_back(corner.uv);
+            secondary.push_back(corner.secondary);
+        }
+}
+
+// Only the painted skin gets a rim, panes and the lining inside do not.
+void Geometry::rim(const cut::Piece& piece, const cut::Shape& shape) {
+    const auto count = piece.corners.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto &a = piece.corners[i], &b = piece.corners[(i + 1) % count];
+        if (!shape.rimmed(piece.seams[i]) || a.color.a != 0x3d || a.normal.x * shape.side < 0.3f) continue;
+        const auto c = shape.behind(b.point), d = shape.behind(a.point);
+        const auto facing = Vector3Normalize(Vector3CrossProduct(b.point - a.point, c - a.point));
+        for (const float way : {1.0f, -1.0f}) {
+            const auto wall = [&](Vector3 p) { return cut::Corner{p, facing * way, a.color, {}, {}}; };
+            cut::Piece strip{{wall(a.point), wall(b.point), wall(c), wall(d)}, {}};
+            if (way < 0) std::reverse(strip.corners.begin(), strip.corners.end());
+            add(strip);
+        }
+    }
+}
+
+// Close the gaps in front of a triangle that stays as it is.
+void Geometry::keep(std::size_t from, std::size_t to) {
+    if (from == to) return;
+    const auto shift = [&](auto& list) { std::copy_n(list.begin() + from, 3, list.begin() + to); };
+    shift(vertices);
+    shift(normals);
+    shift(colors);
+    shift(uv);
+    shift(secondary);
+}
+
+void Geometry::cut(Geometry& part, const cut::Shape& shape) {
+    if (gridIndices.indexed()) throw std::invalid_argument("A cut requires a triangle list");
+    for (auto* g : {this, &part}) {
+        g->uv.resize(g->vertices.size());
+        g->secondary.resize(g->vertices.size());
+    }
+    Geometry rest;
+    std::size_t kept = 0;
+    for (std::size_t t = 0; t < vertices.size(); t += 3) {
+        if (shape.misses(&vertices[t])) {
+            keep(t, kept);
+            kept += 3;
+            continue;
+        }
+        cut::Piece piece;
+        for (auto i = t; i < t + 3; ++i) {
+            piece.corners.push_back({vertices[i], normals[i], colors[i], uv[i], secondary[i]});
+            piece.seams.push_back(cut::none);
+        }
+        std::vector<cut::Piece> outside;
+        for (std::size_t side = 0; side <= shape.sides() && !piece.corners.empty(); ++side)
+            outside.push_back(cut::split(piece, shape, side));
+        if (piece.corners.size() < 3) {
+            keep(t, kept);
+            kept += 3;
+            continue;
+        }
+        for (const auto& scrap : outside) rest.add(scrap);
+        rest.rim(piece, shape);
+        part.add(piece);
+        part.rim(piece, shape);
+    }
+    const auto join = [&](auto& list, const auto& more) {
+        list.resize(kept);
+        list.insert(list.end(), more.begin(), more.end());
+    };
+    join(vertices, rest.vertices);
+    join(normals, rest.normals);
+    join(colors, rest.colors);
+    join(uv, rest.uv);
+    join(secondary, rest.secondary);
 }
 
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
@@ -389,6 +512,20 @@ void bindGeometry(sol::state& lua) {
     });
     shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
+    });
+    shape.set_function("crumple", [](Geometry& g, float x, float y, float z, float w, float h, float d, float dx,
+                                     float dy, float dz) { g.crumple({x, y, z}, {w, h, d}, {dx, dy, dz}); });
+    // The side, the depth of the inner plane at the lowest and the highest corner, then z, y and rim of each corner.
+    shape.set_function("cut", [](Geometry& g, Geometry& part, float side, float low, float high, sol::stack_table corners) {
+        std::vector<cut::Edge> outline(corners.size() / 3);
+        if (outline.size() < 3 || corners.size() % 3) throw std::invalid_argument("Invalid outline");
+        int i = 1;
+        for (auto& corner : outline) {
+            corner.z = corners.raw_get<float>(i++);
+            corner.y = corners.raw_get<float>(i++);
+            corner.rim = corners.raw_get<float>(i++) > 0;
+        }
+        g.cut(part, {side, low, high, std::move(outline)});
     });
     shape.set_function("particle", &Geometry::particle);
     // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover.
