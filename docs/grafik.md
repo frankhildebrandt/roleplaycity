@@ -276,6 +276,8 @@ Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erl
 
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
+Die gemalten Scheiben der Häuser sind leicht gewellt, siehe `paneNormal` in [glass.glsl](../shaders/glass.glsl). Die Wellen müssen breit und flach bleiben. Die Häuser gegenüber vergrößern jede Neigung, feine Wellen zerreißen ihr Spiegelbild in einzelne Punkte. Zwischen 28 und 60 m geht das Bild in Himmel und Häuserton über.
+
 Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die Metallflocken wirken mit **Oberflächenglanz**, die Umgebung darin kommt mit den Spiegelungen dazu. Ohne HDR sind sie abgeschaltet.
 
 ### Spiegel an der Wand
@@ -613,7 +615,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
-- `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, und dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt.
+- `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt, und dass ferne Scheiben die Häuser gegenüber ohne einzelne Punkte zeigen.
 - [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
