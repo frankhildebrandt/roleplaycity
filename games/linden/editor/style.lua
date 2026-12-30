@@ -58,6 +58,7 @@ local function garment(key, title, view)
         table.insert(rows, 2, item("stockingsCuff", "Abschluss", "cuff"))
         rows[5] = item("stockingsWeave", "Gewebe")
     end
+    if key == "coat" or key == "jacket" then rows[4] = {key .. "Cloth", "Stoff", "stepper", Materials.names} end
     if sewable[key] then return sewn(key, rows, key == "dress" or key == "bottom") end
     return rows
 end

@@ -110,7 +110,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.coat
     if cut == 1 or not Coats.names[cut] then return end
     local closed = Coats.closed[cut]
-    if not closed and cut <= 22 then return Tailoring.outer(look, add, "coat") end
+    if not closed and cut <= 22 then return Tailoring.outer(look, add, parts, "coat") end
     local model = models[cut] or klint[cut]
     local pack = model and model.pack or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
@@ -122,6 +122,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if model and model.finish then coat.variant = coat.variant + Fabrics.finish[model.finish] end
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
+    parts.worn.coat = coat
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)

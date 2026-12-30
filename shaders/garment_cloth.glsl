@@ -9,10 +9,18 @@ const vec4 clothOptics[12] = vec4[12](
     vec4(0.00,   1.0, 0.00, 3.4), vec4(0.34,  16.0, 0.10, 0.0), vec4(0.17,   9.0, 0.05, 0.3),
     vec4(0.26,  22.0, 0.16, 0.0), vec4(1.10, 210.0, 0.62, 0.0), vec4(0.62,  64.0, 0.36, 0.0));
 
-// Jackets keep the state of their fastener in the same channels. Its upper end always lies above one.
+// The dye carries both choices in its fourth byte, counted down from 255.
+int clothCode() {
+    return surface == 15 ? 255 - int(colDiffuse.a * 255.0 + 0.5) : 0;
+}
+
 int material() {
-    if (surface != 15 || abs(detail.y) > 1.0) return 0;
-    return clamp(int(detail.x * 255.0 + 0.5), 0, 11);
+    return min(clothCode() & 15, 11);
+}
+
+// Share of the layer below for each step of the slider.
+float sheerness() {
+    return float[6](0.0, 0.15, 0.30, 0.45, 0.60, 0.80)[min(clothCode() >> 4, 5)];
 }
 
 vec4 optics() {
@@ -67,15 +75,24 @@ vec2 clothFolds(int cloth) {
     return vec2(0.0);
 }
 
+// Sleeves are cut along the arm, which leans outwards in the bind pose. The grain turns at the armhole seam.
+mat3 clothGrain() {
+    float side = rest.x < 0.0 ? -1.0 : 1.0;
+    if (abs(rest.x) < 0.183 + 0.42 * max(0.0, 1.404 - rest.y)) return mat3(1.0);
+    return mat3(0.74, -0.67 * side, 0.0, 0.67 * side, 0.74, 0.0, 0.0, 0.0, 1.0);
+}
+
 // Lay the cloth on the three planes of the bind pose, so it neither stretches at the sides nor on the shoulders.
 void clothSurface(inout vec3 base, inout vec3 n) {
     int cloth = material();
     if (cloth == 0 || int(round(secondary.x)) == 4) return;
-    vec3 facing = abs(cross(dFdx(rest), dFdy(rest)));
+    mat3 grain = clothGrain();
+    vec3 p = grain * rest;
+    vec3 facing = abs(grain * cross(dFdx(rest), dFdy(rest)));
     vec3 share = pow(facing / max(max(facing.x, facing.y), max(facing.z, 1e-12)), vec3(12.0));
     share /= share.x + share.y + share.z;
-    vec2 weave = share.x * clothWeave(cloth, rest.zy) + share.y * clothWeave(cloth, rest.xz) +
-        share.z * clothWeave(cloth, rest.xy) + clothFolds(cloth);
+    vec2 weave = share.x * clothWeave(cloth, p.zy) + share.y * clothWeave(cloth, p.xz) +
+        share.z * clothWeave(cloth, p.xy) + clothFolds(cloth);
     n = dented(n, weave.x);
     base *= 1.0 + weave.y;
     if (cloth == DENIM) base = mix(base, vec3(luma(base)) * 1.25 + 0.05, 0.22);

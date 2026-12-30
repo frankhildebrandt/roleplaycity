@@ -33,12 +33,13 @@ function Tailoring.print(look, slot)
     return pattern + 128 * (motif - 1) + 32768 * (look.body - 1) + (crop and 65536 or 0)
 end
 
-function Tailoring.outer(look, add, slot)
+function Tailoring.outer(look, add, parts, slot)
     local name = (slot == "coat" and "openCoat" or "jacket") .. look[slot]
     local dye = Fabrics.palette[look[slot .. "Color"] or 1]
     local shape = look.build .. look.fitness
     local coat = add(name, Fabrics.texture, 15, dye, shape, Tailoring.rig(look.body))
     coat.variant = Tailoring.cloth(look, slot)
+    parts.worn[slot] = coat
 end
 
 -- Only the outermost shirt contributes the exposed neck and arms.

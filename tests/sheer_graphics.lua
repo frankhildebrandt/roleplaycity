@@ -3,7 +3,7 @@ local Materials = require("games.linden.character.materials")
 local Studio = require("tests.studio")
 local Wardrobe = require("games.linden.character.wardrobe")
 
--- check3d sheer VIEW BODY [TOP] [BOTTOM] renders one contact sheet of the cloths or of the slider.
+-- check3d sheer VIEW BODY [TOP] [BOTTOM] [COAT] renders one contact sheet of the cloths or of the slider.
 local view, body = arg[3] or "stoffe", tonumber(arg[4] or 2)
 local top, bottom = tonumber(arg[5] or 20), tonumber(arg[6] or 31)
 window.open(view == "stoffe" and 2000 or 1500, 1500, "Stoffe", true)
@@ -37,6 +37,12 @@ local views = {
         figure(p, function(look) look.topSheer, look.bottomSheer = 5, 5 end)
         return 3.1, body == 1 and 1.18 or 1.08
     end},
+    jacken = {4, 3, function(p, i)
+        figure(p, function(look)
+            look.coat, look.coatCloth, look.coatColor = tonumber(arg[7] or 54), i, i > 9 and 23 or 9
+        end)
+        return 4.2, body == 1 and 1.12 or 1.02
+    end},
     nah = {4, 3, function(p, i)
         figure(p, function(look)
             look.topCloth, look.topSheer, look.topColor = i, 2, i > 9 and 23 or 9
@@ -45,7 +51,7 @@ local views = {
     end},
 }
 local columns, rows, setup = unpack(views[view])
-Studio.sheet(renderer, ("stoffe-%s-%d-%d-%d"):format(view, body, top, bottom), columns, rows, setup)
+Studio.sheet(renderer, ("stoffe-%s-%d-%d-%d"):format(view, body, view == "jacken" and tonumber(arg[7] or 54) or top, bottom), columns, rows, setup)
 
 -- Building the map must not be felt while changing clothes.
 local look = Look.neutral()

@@ -151,7 +151,7 @@ end
 -- Classic shirts also need to be fitted before the jacket samples the layer underneath.
 function Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin)
     if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
-    if layer == "jacket" then Tailoring.outer(look, add, layer) end
+    if layer == "jacket" then Tailoring.outer(look, add, parts, layer) end
     if layer and fastening(layer, look[layer]) then parts.coat = #parts end
 end
 

@@ -3,7 +3,7 @@
 const vec4 sheerFrame = vec4(0.72, 0.75, -0.10, 0.35);
 
 bool sheer() {
-    return surface == 15 && detail.y > 0.0 && detail.y <= 1.0;
+    return clothCode() > 15;
 }
 
 vec4 sheerTexel(vec2 at, float view, float row, float lod) {
@@ -31,7 +31,7 @@ void showBelow(inout vec3 base, inout vec3 n, vec3 v) {
     float facing = clamp(dot(n, v), 0.0, 1.0);
     float role = round(secondary.x);
     float seam = role >= 1.0 && role <= 4.0 ? 0.35 : 1.0;
-    float open = detail.y * seam * mix(0.30, 1.0, touch) * smoothstep(0.0, 0.75, facing);
+    float open = sheerness() * seam * mix(0.30, 1.0, touch) * smoothstep(0.0, 0.75, facing);
     base = mix(base, base * below.rgb, open);
     float relief = mix(front.g, back.g, side);
     n = dented(n, 0.0020 * relief * touch * seam * (1.0 - flank));
