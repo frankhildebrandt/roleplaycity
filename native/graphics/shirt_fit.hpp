@@ -2,6 +2,7 @@
 
 #include "torso_shape.hpp"
 
+#include <array>
 #include <span>
 
 namespace rpc {
@@ -41,6 +42,23 @@ inline float hemWidth(const std::vector<float>& points, const std::vector<float>
 }
 
 inline float fade(float a, float b, float v) { return std::clamp((v - a) / (b - a), 0.f, 1.f); }
+
+// A bare armhole of a dress shares its edge with the exposed skin. Sleeves reach at least 10 cm past the joint.
+inline std::array<bool, 2> bareArms(const std::vector<float>& points, const Arm& arm) {
+    std::array<bool, 2> bare{true, true};
+    for (std::size_t i = 0; i < points.size(); i += 3)
+        if (points[i + 1] > arm.shoulder.y - .12f && std::abs(points[i]) > arm.shoulder.x + .08f)
+            bare[points[i] > 0] = false;
+    return bare;
+}
+
+// Press the wide shoulder of a sleeved dress under the strap of a vest. The sleeve keeps its cap outside.
+inline void strap(Offset& p, const Arm& arm, bool female) {
+    const float across = fade(.07f, .09f, p.x) * fade(arm.shoulder.x + .06f, arm.shoulder.x + .02f, p.x);
+    const float slope = std::min(std::abs(p.z), .07f);
+    const float room = (female ? .074f : .090f) - .30f * std::max(0.f, p.x - .09f) - 11 * slope * slope;
+    p.y -= across * std::max(0.f, p.y - arm.shoulder.y - room);
+}
 
 // The front rests on the fitted bra or swim top. Fade the underarm and waist folds
 // out before they can pull that panel behind its stationary underlayer.
@@ -101,11 +119,14 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std
     const auto& arm = body == 2 ? shirt::female : shirt::male;
     using shirt::fade;
     auto dot = [](Offset a, Offset b) { return a.x * b.x + a.y * b.y + a.z * b.z; };
+    const auto pinned = fit.dress && sleeve < 0 ? shirt::bareArms(positions, arm) : std::array<bool, 2>{};
     for (std::size_t i = 0; i + 2 < positions.size(); i += 3) {
         Offset p{std::abs(positions[i]), positions[i + 1], positions[i + 2]};
         const float support = fit.shirt ? shirt::chestSupport(p, arm) : 0;
         if (fit.dress && p.y < arm.hip - .045f) continue;
-        if (fit.dress && p.y > arm.shoulder.y - .035f && p.x > .09f) {
+        const bool bare = pinned[positions[i] > 0];
+        if (fit.dress && sleeve < 0 && !bare) shirt::strap(p, arm, body == 2);
+        if (fit.dress && sleeve > 0 && p.y > arm.shoulder.y - .035f && p.x > .09f) {
             const float fan = fade(-.035f, .022f, p.y - arm.shoulder.y) * fade(.09f, .126f, p.x);
             p = p + (arm.shoulder - p) * (.93f * fan);
         }
@@ -140,7 +161,7 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std
             const float across = fade(.31f, .22f, p.x) * fade(.19f, .35f, p.y - arm.hip) * nape;
             p.z -= .016f * across * fade(-.025f, .045f, p.z);
         }
-        const float underarm = (1 - support) * fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
+        const float underarm = (bare ? 0 : 1 - support) * fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
                                fade(.112f, .045f, std::abs(p.y - arm.shoulder.y + .112f));
         p.z -= .32f * underarm * (p.z - arm.shoulder.z);
         p.y += .014f * underarm;

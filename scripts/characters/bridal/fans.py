@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .trims import stiffen
+from .trims import flower, stiffen
 
 
 def section(anchor, x, y, z):
@@ -13,7 +13,7 @@ def section(anchor, x, y, z):
     return row
 
 
-def peacock(back, shoulder):
+def peacock(back, shoulder, waist):
     """Fold a high fan along fourteen radii. Each scallop carries one inset eye."""
     anchor = back.pin([[0, shoulder - 0.172]], 0.002)
     sweep = np.linspace(0, 14, 113)
@@ -40,7 +40,7 @@ def peacock(back, shoulder):
         back.shell.facing(rings, [4, 1, 2], eye(0.42, -0.009))
 
 
-def eclipse(back, shoulder):
+def eclipse(back, shoulder, waist):
     """A dark annulus, edged in metal, framed by alternating short and long rays."""
     anchor = back.pin([[0, shoulder - 0.11]], 0.002)
     a = np.linspace(0, 2 * np.pi, 112, endpoint=False)
@@ -55,7 +55,7 @@ def eclipse(back, shoulder):
     back.shell.facing(rows, [4, 1, 4, 0, 2], orbit(0.225, 0.042))
 
 
-def scroll(back, shoulder):
+def scroll(back, shoulder, waist):
     """Curl a single bias-cut ribbon up and away from the covered shoulder."""
     first = back.shell.count
     anchor = back.pin([[0.075, shoulder - 0.115]], 0.003)
@@ -73,9 +73,10 @@ def scroll(back, shoulder):
                                    (0.45, -0.008), (0.82, -0.025), (1, -0.018))]
     back.shell.facing(rows, [1, 2, 0, 0, 1], curl(0, 0.009), closed=False)
     stiffen(back, 0.075, shoulder - 0.115, first)
+    flower(back, 0.075, shoulder - 0.115, 0.056)
 
 
-def crystals(back, shoulder):
+def crystals(back, shoulder, waist):
     """Form an uneven crown of pointed, faceted prisms rising out of a strapless back."""
     for side, angles in ((1, [7, 18, 30, 42, 55, 66, 79]), (-1, [23, 39, 51, 65])):
         mount = back.pin([[side * 0.060, shoulder - 0.168]], 0.004)
@@ -92,9 +93,10 @@ def crystals(back, shoulder):
             faces = np.array([[0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0],
                               [0, 1, 5], [1, 2, 5], [2, 3, 5], [3, 0, 5]])
             back.shell.panel(ids[faces], np.array([1, 2, 0, 0, 0, 2, 1, 0])[:, None])
+        back.button(side * 0.060, shoulder - 0.168, 0.023, 0.016)
 
 
-def lily(back, waist):
+def lily(back, shoulder, waist):
     """Sweep a cascade of pointed, cupped petals out from the low back."""
     anchor = back.pin([[0, waist + 0.036]], 0.004)
     for i in range(-4, 5):
@@ -113,3 +115,7 @@ def lily(back, waist):
 
         rows = [petal(s, 0) for s in (1, 0.90, 0.42, 0.08, -0.08, -0.42, -0.90, -1)]
         back.shell.facing(rows, [2, 0, 0, 1, 0, 0, 2], petal(0, 0.017), closed=False)
+    flower(back, 0, waist + 0.036, 0.043)
+
+
+COLLARS = {"plume": peacock, "shards": crystals, "storm": scroll, "lily": lily, "eclipse": eclipse}

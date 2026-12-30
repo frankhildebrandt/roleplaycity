@@ -101,6 +101,19 @@ void yoke(int body, const rpc::shirt::Arm& arm) {
     check(cloth == close);
 }
 
+// Under a vest, a bare armhole of a dress keeps the edge it shares with the skin. A sleeve on the
+// other side is eased at the underarm, and its wide shoulder sinks below the strap.
+void armhole(int body, const rpc::shirt::Arm& arm) {
+    const auto [x, y, z] = arm.shoulder;
+    const std::vector<float> dress{x - .01f, y - .10f, z, .11f, y + .10f, 0,
+                                   .01f - x, y - .10f, z, -.11f, y + .10f, 0, -x - .12f, y - .10f, z};
+    auto cloth = dress;
+    rpc::tuckShirt(cloth, body, {.sleeve = -1, .dress = true});
+    check(std::equal(cloth.begin(), cloth.begin() + 6, dress.begin()));
+    check(cloth[6] > dress[6] && cloth[7] > dress[7]);
+    check(cloth[10] < y + .09f && cloth[10] > y + .06f);
+}
+
 // A bow in front and gathers at the side sink under a loose shirt. A plain waistband with its full back,
 // the hanging ends below the hem and the inner cloth of the legs keep their place.
 void waistband(int body, const rpc::shirt::Arm& arm) {
@@ -196,6 +209,8 @@ int main() {
     crop(2, rpc::shirt::female.shoulder.y);
     yoke(1, rpc::shirt::male);
     yoke(2, rpc::shirt::female);
+    armhole(1, rpc::shirt::male);
+    armhole(2, rpc::shirt::female);
     waistband(1, rpc::shirt::male);
     waistband(2, rpc::shirt::female);
     fringe();

@@ -99,7 +99,7 @@ def check(body):
     hip = -base.bind[base.joints.index("thigh_r"), 13]
     width, shoulder, _ = -base.bind[base.joints.index("upperarm_r"), 12:15]
     skin, roles = [], set()
-    assert len(library.meshes) == 2 * len(CUTS) + 2
+    assert len(library.meshes) == 2 * len(CUTS) + 3
     shorts, legs = Part(library, "danceShorts"), Part(library, "dressLegs")
     inner = border(shorts, legs)
     waist = np.array([a for a, _ in inner - expected])
