@@ -21,7 +21,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | world.vs | pane.fs | Frame, Draw 2192 | Frame, Draw 48 | Klares Glas über der fertigen Szene, schreibt weder Tiefe noch Bewegung oder Eigenfarbe |
 | caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
-| person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
+| person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 208, Folds 432 | Szene, Studio oder maskierter Schatten |
 | person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | tracks.vs | tracks.fs | Frame | Frame, 16 | Fußabdrücke und Reifenspuren als Faktor auf dem fertigen Licht der Szene. Vertex-Speicher: `Marks`, Vertextextur: Rauschen |
@@ -70,8 +70,11 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 - `person.vs` erhält in Slot 1 je Teil `fabricMotion` bei 0, `surface` bei 12, `detail` bei 16, `matModel` bei 32
   und `formerModel` bei 96. Slot 3 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16,
   Slot 2 dieselben Werte aus dem vorigen Bild. Ohne TAA liest sie niemand, dann genügen dort 16 Byte.
-  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak`, `cameraOwner` und `blend`
-  bei 0, 16, 32, 36, 40 und 48. `soak` ist die Nässe der ganzen Figur. `cameraOwner` markiert die
+  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak`, `cameraOwner`, `lodFade`,
+  `zones`, `blend`, `foldSize` und `lodBacking` bei 0, 16, 32, 36, 40, 44, 48, 176, 192 und 200.
+  `lodFade` steuert die Deckkraft von Haaren oder die komplementären Pixelmasken von
+  Nah- und Ferngeometrie. `lodBacking` schließt offene Maschen vor dem Geometriewechsel.
+  `soak` ist die Nässe der ganzen Figur. `cameraOwner` markiert die
   eigene Figur im Hauptbild. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.

@@ -156,6 +156,14 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
     if (!data.empty()) indices = upload.buffer(SDL_GPU_BUFFERUSAGE_INDEX, uploadSize(data.size()), vertexBytes);
 }
 
+MeshBuffer::MeshBuffer(const MeshBuffer& source, std::span<const unsigned short> triangles)
+    : sharedVertices(&source.vertices), count(static_cast<uint32_t>(triangles.size())),
+      morphOffset(source.morphOffset), storage(uploadSize(triangles.size_bytes())), person(true) {
+    MeshTransfer upload(storage);
+    std::memcpy(upload.data(), triangles.data(), storage);
+    indices = upload.buffer(SDL_GPU_BUFFERUSAGE_INDEX, storage);
+}
+
 void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
     const auto glass = count - panes, pictures = glass - cards, leaves = pictures - foliage,
                reflecting = leaves - mirrors;
@@ -171,7 +179,7 @@ void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) 
         return {0, count};
     }();
     if (first == end) return;
-    const SDL_GPUBufferBinding vertex{vertices.get(), 0};
+    const SDL_GPUBufferBinding vertex{(sharedVertices ? sharedVertices : &vertices)->get(), 0};
     if (!vertex.buffer || !instances) return;
     if (person) {
         const SDL_GPUBufferBinding bindings[]{vertex,

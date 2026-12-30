@@ -17,12 +17,14 @@ local Influence = require("games.linden.influence")
 local Wetness = require("games.linden.character.wetness")
 local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
+local pilot = CropWorkshop and os.getenv("RPC_CROP_PILOT") == "1"
 local Avatar = {}
 Avatar.__index = Avatar
 local hairRange = 14 -- metres, where the shader has faded the last body hair
 
-function Avatar.new()
-    return setmetatable({}, Avatar)
+-- Keep the same transition distances across outfits, cameras and shadow passes.
+function Avatar.new(id)
+    return setmetatable({lodId = id}, Avatar)
 end
 
 -- A fastening changes neither the fitted meshes nor the current step, grip or seat.
@@ -85,18 +87,56 @@ local function dress(self, player, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
 end
 
-function Avatar:animate(player, time, actors, world)
+-- Start CPU work as soon as the network look arrives, before terrain streaming and GPU submission.
+if pilot then
+    local Outfit = require("games.linden.character.outfit")
+    function Avatar.pending(player)
+        return player.cropJobs ~= nil
+    end
+
+    function Avatar.prepare(player, priority)
+        local code = player.state.look
+        if player.state.duty or player.studio then
+            player.cropCode, player.cropJobs = nil, nil
+        elseif player.cropCode ~= code then
+            player.cropCode = code
+            player.cropJobs = Outfit.prepare(Look.decode(code), priority)
+        end
+    end
+end
+
+local function ready(jobs)
+    for _, job in pairs(jobs) do
+        if not job:ready() then return false end
+    end
+    return true
+end
+
+function Avatar:animate(player, time, actors, world, immediate, deferFit)
     local code, duty, gear = player.state.look, player.state.duty, player.state.tank ~= nil
     local kit = player.kcpd or KCPD.kit(player)
     local replace = self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
-    if self.code ~= code or replace then
+    local jobs = player.cropCode == code and player.cropJobs
+    local waiting = jobs and not immediate and (deferFit or not ready(jobs))
+    local applied = jobs and not waiting
+    if (self.code ~= code or replace or self.provisional) and (not waiting or not self.look) then
         local look = Look.decode(code)
+        if waiting then
+            -- A new arrival always has a covered torso. Existing actors keep their last complete outfit.
+            look.top, look.outfit, look.vest = 1, 4, 1
+            look.shirtColor, look.shirtPrint = look.topColor, look.topPrint
+        else
+            look.cropJobs = jobs
+        end
         if duty then look = require("games.linden.duty.appearance").dress(look, duty, kit) end
         if gear then Gear.fit(look) end
         if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
+        look.cropJobs = nil
+        self.provisional = waiting
         self.coat = Coat.new(self.parts, look, self.coat, time)
         self.look, self.code, self.duty, self.gear, self.kit = look, code, duty, gear, kit
     end
+    if applied then player.cropJobs = nil end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
@@ -146,7 +186,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale,
                   player.wetness and player.wetness.amount or 0, owner)
-    self.batch:draw(renderer, not distance or distance < 7)
+    self.batch:draw(renderer, not distance or distance < 7, pilot and distance or nil, self.lodId, self.referenceLod)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)

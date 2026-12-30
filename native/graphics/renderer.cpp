@@ -291,7 +291,7 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& tailored = {}) {
+              Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& tailored = {}, bool = false) {
         const bool openwork = kind == 15 && translucent;
         if (translucent && !openwork && scenery == &depth) return;
         setSurface(kind);

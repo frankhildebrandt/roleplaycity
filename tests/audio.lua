@@ -78,7 +78,7 @@ local function checkDoorOrder()
     local session = setmetatable({game = Game, id = b.id, tick = -1}, require("engine.client.session"))
     local client = setmetatable({
         game = Game, world = require("engine.world").new(Game.layout), camera = {yaw = 0},
-        session = session, actors = require("engine.client.actors").new(), voice = Voice.new(devices),
+        session = session, actors = require("engine.client.actors").new(), voice = Voice.new(devices), style = {},
     }, require("engine.client"))
     local function deliver(snapshot, expected)
         function session:poll(onVoice)
