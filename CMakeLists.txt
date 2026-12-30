@@ -69,6 +69,12 @@ target_compile_features(shirt-fit-test PRIVATE cxx_std_20)
 target_include_directories(shirt-fit-test PRIVATE native)
 add_test(NAME shirt-fit COMMAND shirt-fit-test)
 
+add_executable(clipping-test tests/clipping.cpp native/graphics/clipping.cpp)
+target_compile_features(clipping-test PRIVATE cxx_std_20)
+target_include_directories(clipping-test PRIVATE native)
+target_link_libraries(clipping-test PRIVATE raylib)
+add_test(NAME clipping COMMAND clipping-test)
+
 add_executable(grid-indices-test tests/grid_indices.cpp)
 target_compile_features(grid-indices-test PRIVATE cxx_std_20)
 target_include_directories(grid-indices-test PRIVATE native)
@@ -107,6 +113,7 @@ add_executable(roleplaycity
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp
+    native/graphics/clipping.cpp
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
     native/graphics/applique.cpp

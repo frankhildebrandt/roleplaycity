@@ -90,6 +90,14 @@ void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const
     }
 }
 
+// Mark the points that shaders/person.vs moves on top of the joints: free skirt panels and hanging edges.
+std::vector<unsigned char> loosePoints(const std::vector<float>& uv, const std::vector<float>& drape) {
+    std::vector<unsigned char> loose(uv.size() / 2);
+    for (size_t i = 0; i < loose.size(); ++i)
+        loose[i] = uv[2 * i] < -0.75f || (!drape.empty() && drape[3 * i + 1] > 0);
+    return loose;
+}
+
 // The share of both arms in one vertex sets a sleeve apart from the trunk.
 float armShare(const std::vector<float>& joints, const std::vector<float>& weights, size_t vertex, std::uint64_t arms) {
     float share = 0;
@@ -258,7 +266,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], light.empty() ? 1 : light[i / 3]}));
 
     if (keepShape)
-        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices});
+        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices,
+                                   loosePoints(uv, looseWidth ? mask : std::vector<float>{})});
 
 #ifdef RPC_GPU
     Mesh gpu{};
