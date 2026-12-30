@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	uploadLimit   = 768 << 20
-	expandedLimit = 1536 << 20
+	uploadLimit   = 1536 << 20
+	expandedLimit = 3072 << 20
 	entryLimit    = 512 << 20
 )
 
