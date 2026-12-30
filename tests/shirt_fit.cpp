@@ -163,7 +163,8 @@ void vestSleeve(int body, const rpc::shirt::Arm& arm) {
 }
 
 // Build an upright ring of cloth around the hips, closed or open in front like a jacket.
-rpc::HipRoom ring(int body, float hip, float radius, bool lining, std::vector<float>& points) {
+rpc::HipRoom ring(int body, float hip, float radius, bool lining, std::vector<float>& points,
+                  bool skirt = false) {
     constexpr int n = 48;
     std::vector<unsigned short> faces;
     for (int i = 0; i < n; ++i) {
@@ -173,7 +174,7 @@ rpc::HipRoom ring(int body, float hip, float radius, bool lining, std::vector<fl
         const int b = 2 * i, c = 2 * ((i + 1) % n);
         for (int v : {b, b + 1, c, c, b + 1, c + 1}) faces.push_back(static_cast<unsigned short>(v));
     }
-    return {body, points, faces, lining};
+    return {body, points, faces, lining, skirt};
 }
 
 // Wide trousers push a jacket out by their overlap and the clearance. Narrow ones leave its cut alone.
@@ -188,6 +189,29 @@ void trousers(int body, float hip) {
     check(std::abs(pushed.at({-.19f, hip, -.026f}).x + move.x) < 1e-3f && pushed.side() >= move.x);
     check(pushed.at({.19f, hip + .22f, -.026f}).x == 0);
     check(still.side() == 0 && still.at({.19f, hip, -.026f}).x == 0);
+}
+
+// A skirt gets more room towards its hem than trousers of the same width. The arms beside it do not count.
+void skirts(int body, float hip) {
+    std::vector<float> cloth, sleeve, first, second, third;
+    const auto trousers = ring(body, hip, .20f, false, cloth), skirt = ring(body, hip, .20f, false, cloth, true);
+    const auto arms = ring(body, hip, .40f, false, sleeve, true);
+    auto calm = ring(body, hip, .19f, true, first), wide = ring(body, hip, .19f, true, second);
+    auto free = ring(body, hip, .19f, true, third);
+    calm.settle(trousers);
+    wide.settle(skirt);
+    free.settle(arms);
+    const rpc::Offset low{.19f, hip - .08f, -.026f};
+    check(wide.at(low).x > calm.at(low).x + .008f);
+    check(free.side() == 0);
+}
+
+// Only the sleeve of a robe gathers around the arm. Its skirt keeps the full width.
+void gathers(const rpc::shirt::Arm& arm) {
+    const float x = arm.shoulder.x + .15f;
+    check(rpc::shirt::gather({x, arm.hip + .20f, 0}, .16f, arm) > .7f);
+    check(rpc::shirt::gather({x, arm.hip + .20f, 0}, .03f, arm) == 0);
+    check(rpc::shirt::gather({x, arm.hip - .01f, 0}, .16f, arm) == 0);
 }
 
 // Build a sleeve-like tube around both shoulder joints.
@@ -307,6 +331,10 @@ int main() {
     vestSleeve(2, rpc::shirt::female);
     trousers(1, rpc::shirt::male.hip);
     trousers(2, rpc::shirt::female.hip);
+    skirts(1, rpc::shirt::male.hip);
+    skirts(2, rpc::shirt::female.hip);
+    gathers(rpc::shirt::male);
+    gathers(rpc::shirt::female);
     shoulders(1, rpc::shirt::male);
     shoulders(2, rpc::shirt::female);
     fringe();

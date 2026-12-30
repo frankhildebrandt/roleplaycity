@@ -153,7 +153,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         room.settle(*fit.shoulders);
         fitField(positions, normals, room);
     }
-    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices);
+    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices, false, uv[0] < -0.75f);
     if (fit.jacket && fit.over) {
         HipRoom room(shape.body, positions, indices, true);
         room.settle(*fit.over);

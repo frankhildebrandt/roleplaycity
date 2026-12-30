@@ -115,6 +115,13 @@ inline void waist(Offset& p, float down, float blend, bool female, bool dress) {
         p = p - Offset{p.x, 0, p.z - centre} * (side * (1 - 1 / radius));
     }
 }
+
+// Gather the wide sleeve of a robe until it fits into a jacket sleeve. The skirt starts further down.
+inline float gather(const Offset& p, float radius, const Arm& arm) {
+    constexpr float room = .038f;
+    return radius > room ? (1 - room / radius) * fade(arm.shoulder.x + .06f, arm.shoulder.x + .10f, p.x) *
+                               fade(arm.hip, arm.hip + .05f, p.y) : 0;
+}
 } // namespace shirt
 
 // Ease a loose sleeve towards the two arm bones in the neutral bind pose. The jacket and
@@ -157,7 +164,8 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std
             const float cover = fade(sleeve + .10f, sleeve - .025f, length);
             const float blend = fade(fit.dress ? .027f : .018f, .010f, dot(radius, radius)) *
                                 fade(arm.shoulder.x - .03f, arm.shoulder.x + .035f, p.x) * cover;
-            p = p - radius * ((fit.dress ? .73f : .58f) * blend);
+            const float loose = fit.dress ? shirt::gather(p, std::sqrt(dot(radius, radius)), arm) * cover : 0;
+            p = p - radius * std::max((fit.dress ? .73f : .58f) * blend, loose);
             if (!fall.empty()) {
                 constexpr float centre = 128.f / 255.f;
                 fall[i] += (centre - fall[i]) * cover;
