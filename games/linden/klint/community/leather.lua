@@ -71,7 +71,7 @@ local function cabin(b,s)
     b:prop("mode_haus_matte",u,z)
     b:box(u,3.05,z,3.14,0.06,3,black)
     b:box(u,2.99,z,1.7,0.06,0.16,0x01ffe6c8)
-    b:light(u,2.63,z,3.4,0xffe6cf,0.94)
+    b:light(u,2.63,z,3.4,0xffe6cf,1.88)
 end
 
 function Leather.fit(b)
