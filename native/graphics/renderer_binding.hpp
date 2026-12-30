@@ -183,6 +183,11 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
     renderer.set_function("lightning", &Renderer::lightning);
+    // Light around the low sun and haze, light on high clouds and their cover, share of flakes, see frame.glsl.
+    renderer.set_function("mood", [](Renderer& renderer, const sol::table& numbers) {
+        const auto at = [&](int i) { return numbers.get<float>(i); };
+        renderer.mood({at(1), at(2), at(3), at(4)}, {at(5), at(6), at(7), at(8)}, at(9));
+    });
     // The five values of the weather between the fronts, then twelve numbers per front, see frame.glsl.
     renderer.set_function("fronts", [](Renderer& renderer, const sol::table& between, const sol::table& list) {
         std::vector<float> numbers(std::min<std::size_t>(list.size(), 12 * rpc::frontLimit));

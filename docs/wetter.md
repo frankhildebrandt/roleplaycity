@@ -77,6 +77,25 @@ Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen 
 
 Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr und den Wetterzellen. Die Blitze schlagen im Kern der Gewitterzelle ein. Aus der Ferne sieht man sie schwächer und hört den Donner später. Alle sehen denselben Blitz, ohne dass der Server ihn einzeln überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
 
+### Lichtstimmungen
+
+Kein Abend sieht aus wie der vorige. Morgen, Mittag, Abend und Nacht bekommen an jedem Tag eine eigene Mischung aus sechs Charakteren:
+
+| Name | Eindruck |
+| --- | --- |
+| `klar` | Luft nach einer Kaltfront: scharfe Sonne, schmaler gelber Rand, rosa Band gegenüber |
+| `gold` | Staubige Luft, alles nimmt die warme Farbe an |
+| `glut` | Schäfchenwolken und Wolkenunterseiten glühen, wenn die Straßen schon im Schatten liegen |
+| `violett` | Orange am Horizont, darüber Purpur |
+| `pastell` | Feuchte, milchige Luft, blasse Farben |
+| `silber` | Dichter Schleier aus Eiswolken, kaum Farbe |
+
+![Sechs Abende am selben Strand zur selben Uhrzeit](wetter/abende.jpg)
+
+[mood.lua](../games/linden/environment/mood.lua) mischt zu jedem Charakter die Spur eines zweiten, dazu wechseln die Kraft der Farben und die Menge der hohen Wolken. In sechs Tagen kommt jeder einmal dran, danach in neuer Reihenfolge. Eine Stimmung gilt von zwei Stunden vor bis zwei Stunden nach ihrem Höhepunkt um 0, 6, 12 und 18 Uhr, dazwischen geht sie weich über. Alles folgt aus der gemeinsamen Uhr und dem Datum darin. Deshalb sehen alle Spieler denselben Himmel, und der Server überträgt nichts zusätzlich. Startet der Server am selben Kalendertag neu, beginnt auch die Folge von vorn.
+
+Farben, Dunst und Wolken stehen in [moods.lua](../games/linden/environment/moods.lua). Ein neuer Eintrag kommt von selbst in die Auswahl. Unter Regenwolken und im Nebel bleibt das Licht grau wie bisher. Mit **O → Welt → Wechselnde Lichtstimmung: Aus** sind alle Tage gleich gefärbt.
+
 ## Im laufenden Spiel per Lua umstellen
 
 Serverseitiger Spielcode hat über die Simulation `sim` Zugriff auf `sim.environment`. Liegt dir die Serverinstanz vor, ist es `server.sim.environment`. Die folgenden Aufrufe sind einzelne Beispiele für verschiedene Situationen.
@@ -127,6 +146,7 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ```sh
 ./build/roleplaycity test environment
 ./build/roleplaycity test fronts
+./build/roleplaycity test moods
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
 ./build/roleplaycity check3d fronts

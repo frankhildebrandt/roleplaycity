@@ -66,6 +66,7 @@ function Look.at(climate, x, z)
     shift(look, Look.times.night, night)
     shift(look, Look.times.day, day)
     shift(look, Look.times.low, (1 - night - day) * (1 - 0.8 * clouds))
+    if climate.mood then shift(look, climate.mood.look, (1 - 0.6 * night) * (1 - clouds)) end
     for i, change in ipairs(Look.weather) do shift(look, change, climate.weather[i] or 0) end
     for _, place in ipairs(Look.places) do
         local distance = math.sqrt((x - place.x)^2 + (z - place.z)^2)

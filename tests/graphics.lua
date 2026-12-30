@@ -75,6 +75,7 @@ if arg[2] == "portraits" then return require("tests.portraits") end
 if arg[2] == "sunrays" then return require("tests.sunrays") end
 if arg[2] == "grass" then return require("tests.grass") end
 if arg[2] == "relief" then return require("tests.relief") end
+if arg[2] == "moods" then return require("tests.moods_graphics") end
 if arg[2] == "chipped" then return require("tests.chipped") end
 if arg[2] == "tracks" then return require("tests.tracks") end
 if arg[2] == "puffs" then return require("tests.puffs") end

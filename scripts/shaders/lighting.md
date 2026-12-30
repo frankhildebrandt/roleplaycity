@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 2048 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 2080 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |

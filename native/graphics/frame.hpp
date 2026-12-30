@@ -41,7 +41,9 @@ struct Frame {
     Vector4 storm;
     float relief, baseThunder;
     int frontCount;
+    float ripples;
     alignas(sizeof(Vector4)) Vector4 baseWeather;
+    Vector4 duskGlow{0.55f, 0.16f, 0.03f, 0}, afterglow;
     std::array<Vector4, 3 * frontLimit> front;
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
 
@@ -51,6 +53,13 @@ struct Frame {
         storm = {0, 0, 0, thunder};
         baseThunder = thunder;
         frontCount = 0;
+        setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
+    }
+    // The light of the hour from games/linden/environment/mood.lua. The one above is the same on all days.
+    void setMood(Vector4 glow, Vector4 after, float flakes) {
+        duskGlow = glow;
+        afterglow = after;
+        ripples = flakes;
     }
     // The weather between the fronts and twelve numbers for each one of them.
     void setFronts(Vector4 between, float thunder, std::span<const float> numbers) {

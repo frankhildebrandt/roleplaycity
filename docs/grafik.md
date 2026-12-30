@@ -281,6 +281,17 @@ Ein einzelnes Auto ändert die Bildzeit nicht messbar. Gemessen im Stand bei 1.2
 
 Nach Sonnenuntergang leuchtet der Himmel noch gut eine Stunde blau und gibt dieses Licht an Straßen, Wiesen und Figuren weiter. Danach übernimmt der Mond. Er steht der Sonne gegenüber und ist bei klarem Himmel hell genug, dass Häuser, Bäume und Personen Schatten werfen. Unter Wolken bleibt es dunkel, und Laternen und Fenster sind immer heller als der Mond. Die Kurven stehen in `twilight` und `sunColor` in [light.glsl](../shaders/light.glsl). Sie kosten keine Bildzeit, der Tag ändert sich nicht.
 
+### Farben der Dämmerung
+
+Wie der Himmel eines Tages aussieht, bestimmen die [Lichtstimmungen](wetter.md#lichtstimmungen). `renderer:mood(numbers)` übergibt sie einmal pro Bild nach `atmosphere`: die Farbe der Glut um die tiefe Sonne, Dunst, die Farbe des Nachleuchtens, Menge und Form der hohen Wolken.
+
+- **Glut:** Ein Band am Horizont, nahe der Sonne gelb, weiter weg rot. Es färbt auch den Dunst vor fernen Hügeln.
+- **Nachleuchten:** Die Sonne erreicht Wolken noch, wenn sie für den Boden schon untergegangen ist, und beleuchtet sie von unten. Über der Glut steht das Purpurlicht, gegenüber steigt das rosa Band über dem Erdschatten auf.
+- **Hohe Wolken** in [wisps.glsl](../shaders/wisps.glsl) sind Streifen oder Flocken weit über den Haufenwolken. Sie entstehen aus dem vorhandenen Rauschen und brauchen keine eigene Textur.
+- **Dunst** macht die Sonne röter, den Mittagshimmel blasser und die Ferne weicher.
+
+Das kostete bei 2.560 × 1.600 Pixeln mit Blick aufs Meer 0,1 ms, in der Stadt lag es im Messrauschen. Es wirkt auch ohne HDR. Das Band am Horizont gibt es auch bei abgeschaltetem Wechsel.
+
 ### Lichter in der Ferne
 
 Mit **O → Licht → Lichter in der Ferne** leuchten nachts auch die Laternen, deren Straßen noch nicht geladen sind. Über dichten Vierteln steht ein warmer Schein, der bei Wolken und Nebel stärker wird. Tagsüber ändert sich nichts.
@@ -517,6 +528,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `highlights` prüft mit einem gedachten HDR-Display, dass eine Lampe über Weiß hinausgeht und ein Menü davor nicht, dass gespeicherte Bilder gewöhnlich bleiben und dass sich ohne ein solches Display nichts ändert.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
 - `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
+- `moods` prüft, dass Abendglut, Nachleuchten, Gegenseite und hohe Wolken ihre eigenen Farben haben und Dunst den Mittag blasser macht. `test moods` prüft, dass alle Spieler dieselbe Stimmung haben, nichts springt und sich benachbarte Abende unterscheiden.
 - `fronts` prüft, dass Shader und Lua an jedem Ort dasselbe Wetter berechnen, dass ein Schauer nur in seiner Richtung zu sehen ist und dass beim Durchziehen nichts springt.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.

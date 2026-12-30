@@ -62,7 +62,10 @@ struct Frame
     float relief;
     float baseThunder;
     int frontCount;
+    float ripples;
     float4 baseWeather;
+    float4 duskGlow;
+    float4 afterglow;
     float4 front[24];
     float4 contact[64];
 };
@@ -112,7 +115,7 @@ float airDensity(thread const float4& sky, constant Frame& _82)
         _291 = 3140.0;
     }
     float reach = _291;
-    return ((0.0003600000054575502872467041015625 * (3140.0 / reach)) + (0.001550000044517219066619873046875 * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
+    return (((0.0003600000054575502872467041015625 * (3140.0 / reach)) * (1.0 + (0.699999988079071044921875 * _82.duskGlow.w))) + (0.001550000044517219066619873046875 * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
 }
 
 static inline __attribute__((always_inline))
@@ -210,9 +213,9 @@ float sunIn(thread const float3& point, constant Frame& _82, texture2d_array<flo
         if (fast::max(border.x, border.y) < 0.4900000095367431640625)
         {
             float2 param = q.xy;
-            float2 _401 = renderUV(param);
-            float4 _408 = float4(_401, float(i), q.z);
-            return spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _408.xy, uint(rint(_408.z)), _408.w);
+            float2 _408 = renderUV(param);
+            float4 _415 = float4(_408, float(i), q.z);
+            return spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _415.xy, uint(rint(_415.z)), _415.w);
         }
     }
     return 1.0;
@@ -224,7 +227,7 @@ float onwards(thread const float& toward)
     return (0.02999999932944774627685546875 + (0.3499999940395355224609375 * powr(toward, 5.0))) + (1.2999999523162841796875 * powr(toward, 14.0));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _82 [[buffer(0)]], constant Draw& _449 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d<float> noiseMap [[texture(3)]], sampler depthMapSmplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _82 [[buffer(0)]], constant Draw& _456 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d<float> noiseMap [[texture(3)]], sampler depthMapSmplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float4 weather = _82.weatherHere;
@@ -232,13 +235,13 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _82 
     float veil = 0.0;
     float3 veilLight = float3(0.0);
     float2 param = in.fragTexCoord;
-    float2 _445 = renderUV(param);
-    float param_1 = depthMap.sample(depthMapSmplr, _445, level(0.0)).x;
-    float param_2 = _449.depthNear;
-    float param_3 = _449.depthShift;
+    float2 _452 = renderUV(param);
+    float param_1 = depthMap.sample(depthMapSmplr, _452, level(0.0)).x;
+    float param_2 = _456.depthNear;
+    float param_3 = _456.depthShift;
     float depth = viewDepth(param_1, param_2, param_3);
     float2 screen = (in.fragTexCoord * 2.0) - float2(1.0);
-    float3 ray = (_449.rayForward + (float3(_449.rayRight) * screen.x)) + (float3(_449.rayUp) * screen.y);
+    float3 ray = (_456.rayForward + (float3(_456.rayRight) * screen.x)) + (float3(_456.rayUp) * screen.y);
     float scale = length(ray);
     ray /= float3(scale);
     float4 param_4 = weather;
@@ -246,11 +249,11 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _82 
     float seen = 1.0 - exp((-density) * fast::min(depth * scale, 260.0));
     float3 param_5 = float3(_82.eye);
     float3 position;
-    float _508 = sunBelowClouds(param_5, weather, _82, noiseMap, noiseMapSmplr, position);
-    float near = _508;
+    float _515 = sunBelowClouds(param_5, weather, _82, noiseMap, noiseMapSmplr, position);
+    float near = _515;
     float3 param_6 = float3(_82.eye) + (ray * fast::min(depth * scale, 260.0));
-    float _520 = sunBelowClouds(param_6, weather, _82, noiseMap, noiseMapSmplr, position);
-    float far = _520;
+    float _527 = sunBelowClouds(param_6, weather, _82, noiseMap, noiseMapSmplr, position);
+    float far = _527;
     float start = stagger(gl_FragCoord);
     float lit = 0.0;
     float3 offset;
@@ -258,6 +261,8 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _82 
     float3 domeLight;
     float3 airLight;
     float3 zenithLight;
+    float3 lateLight;
+    float3 emberLight;
     float3 coverLight;
     for (int i = 0; i < 14; i++)
     {

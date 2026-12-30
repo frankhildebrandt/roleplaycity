@@ -2,6 +2,7 @@ local Calendar = require("games.linden.environment.calendar")
 local Weather = require("games.linden.environment.weather")
 local Cells = require("games.linden.environment.cells")
 local Fronts = require("games.linden.environment.fronts")
+local Mood = require("games.linden.environment.mood")
 local defaults = require("games.linden.environment.config")
 local clear = Weather.new(defaults.weather):read(0)
 local Environment = {}
@@ -67,7 +68,9 @@ end
 function Sample:at(now, viewer)
     local age, sky = math.max(0, now - self.received), self:sky(now)
     local climate = {seconds = self.seconds + age, weather = sky, base = sky, cells = self.cells}
-    return frame(climate, self.stamp + age * self.rate, viewer and Cells.at(climate, viewer.x, viewer.z) or sky)
+    local stamp = self.stamp + age * self.rate
+    climate.mood = Mood.at(stamp)
+    return frame(climate, stamp, viewer and Cells.at(climate, viewer.x, viewer.z) or sky)
 end
 
 local function numbers(data)

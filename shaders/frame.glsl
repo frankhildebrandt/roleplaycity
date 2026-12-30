@@ -32,7 +32,11 @@ layout(std140) uniform Frame {
     float relief;           // one when stones and joints have depth close to the camera
     float baseThunder;      // strength of a thunderstorm above the whole world
     int frontCount;         // showers, thunderstorms and fog banks in view, zero when all places share one weather
+    float ripples;          // share of small flakes among the high clouds instead of long streaks
     vec4 baseWeather;       // the weather of places that no cell reaches
+    vec4 duskGlow;          // light around the low sun, haze in the air of this day from -1 to 1
+    vec4 afterglow;         // light that high clouds and the sky opposite receive from a sun below the horizon, cover
+                            // of the high clouds
     vec4 front[24];         // three per cell: place, radius, seconds since its birth; drift, seconds since its rain
                             // stopped, wetness; clouds, rain, fog, thunder
     vec4 contact[64];

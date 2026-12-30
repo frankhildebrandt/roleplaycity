@@ -15,6 +15,11 @@ vec3 flashGlow(vec3 ray) {
     return flashLight() * (0.30 + 0.45 * toward * toward + 1.6 * pow(toward, 14.0));
 }
 
+// The band above a sun that sets: red all along the horizon, yellow close to the sun.
+vec3 embers(float toward) {
+    return emberLight * (0.9 * pow(toward, 3.0) + 1.5 * pow(toward, 14.0) * vec3(1.0, 1.45, 0.8));
+}
+
 // Haze glows toward the sun. The sky uses the same colour at the horizon, so hills dissolve into it.
 vec3 airColor(vec3 ray) {
     if (submerged()) {
@@ -25,13 +30,14 @@ vec3 airColor(vec3 ray) {
     }
     float toward = max(dot(ray, skySun.xyz), 0.0);
     float glow = 0.055 * pow(toward, 5.0) + 0.13 * pow(toward, 40.0);
-    return mix(airLight + sunLight * glow * daylight(), veilLight, veil) + flashGlow(ray);
+    vec3 low = sunLight * glow * daylight() + embers(toward);
+    return mix(airLight + low, veilLight, veil) + flashGlow(ray);
 }
 
 // Share of light that a metre of air close to the ground scatters in this weather.
 float airDensity(vec4 sky) {
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
-    return 0.00036 * (3140.0 / reach) + 0.00155 * sky.y + 0.021 * sky.z * sky.z * sky.z;
+    return 0.00036 * (3140.0 / reach) * (1.0 + 0.7 * duskGlow.a) + 0.00155 * sky.y + 0.021 * sky.z * sky.z * sky.z;
 }
 
 // Look through the showers and fog banks on the way. Curtains of rain are darker than fog, and both stand out most from

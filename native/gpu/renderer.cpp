@@ -185,6 +185,10 @@ class Renderer {
     void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
         scene().frame.setFronts(between, thunder, numbers);
     }
+    // Give the hour a light of its own, once per frame after atmosphere().
+    void mood(const Vector4& glow, const Vector4& after, float ripples) {
+        scene().frame.setMood(glow, after, ripples);
+    }
     // The light of a flash above this place, once per frame after atmosphere().
     void lightning(float x, float z, float light) {
         scene().frame.storm = {x, z, light, scene().frame.storm.w};

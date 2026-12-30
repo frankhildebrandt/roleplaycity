@@ -3,6 +3,9 @@ vec3 sunLight;
 vec3 domeLight;
 vec3 airLight;      // clear air near the horizon, which ignores passing showers
 vec3 zenithLight;
+// The sun below or close to the horizon, which ignores passing showers as well.
+vec3 lateLight;     // on clouds and in the upper air
+vec3 emberLight;    // in the lowest air towards the sun
 vec3 coverLight;    // the light below a closed cover of clouds at the current place
 
 void setDaylight() {
@@ -10,12 +13,16 @@ void setDaylight() {
     domeLight = domeColor();
     zenithLight = zenithColor();
     coverLight = airLight = horizonColor();
+    lateLight = afterglow.rgb * late();
+    emberLight = duskGlow.rgb * late();
     if (frontCount == 0) return;
     vec4 local = weather;
     float loud = thunder;
     weather = baseWeather;
     thunder = baseThunder;
     airLight = horizonColor();
+    lateLight = afterglow.rgb * late();
+    emberLight = duskGlow.rgb * late();
     weather = local;
     thunder = loud;
 }

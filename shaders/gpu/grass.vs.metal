@@ -92,7 +92,10 @@ struct Frame
     float relief;
     float baseThunder;
     int frontCount;
+    float ripples;
     float4 baseWeather;
+    float4 duskGlow;
+    float4 afterglow;
     float4 front[24];
     float4 contact[64];
 };
