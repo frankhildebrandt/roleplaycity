@@ -4,7 +4,7 @@ Mit **V** sprichst du in der Nähe und mit **B** schaltest du dein Mikrofon stum
 **O → Sprache** gilt auch am Telefon. Du kannst dort die Sprachaktivierung und ihre Empfindlichkeit
 einstellen.
 
-Unter **O → Ton** regelst du **Sprachchat in der Nähe** und **Telefon** jeweils von
+Unter **O → Ton** regelst du **Sprachchat in der Nähe** und **Telefon und Funk** jeweils von
 **Aus** bis **100 %**. Beide starten bei der bisherigen Lautstärke. So kannst du
 während eines Anrufs die Stimmen auf der Straße leiser stellen. Dein Mikrofon
 und die Spielgeräusche bleiben gleich laut. **Übernehmen** speichert die Mischung,
@@ -16,7 +16,23 @@ Unter **Stimmen im Raum** wählst du die Wiedergabe für Gespräche in der Nähe
 | --- | --- |
 | 3D-Kopfhörer | Richtung, Entfernung und Höhenunterschied relativ zum Kamerablick. Ein gewöhnlicher Stereo-Kopfhörer reicht. |
 | Lautsprecher | Links und rechts über die Lautstärke der beiden Kanäle. |
-| Anruf | Beide Ohren bekommen unabhängig von deiner Position dasselbe Signal. |
+
+## Türen, Wände, Telefon und Funk
+
+| Situation | So klingt die Stimme |
+| --- | --- |
+| Freie Sicht oder offene Tür | Klar. Um die Ecke etwas leiser und weicher. |
+| Geschlossene Tür | Leiser und dumpf. Flüstern dringt nicht durch. |
+| Dünne Wand | Dumpfer als durch die Tür. Mit normaler Stimme nur nah an der Wand zu hören. |
+| Dicke Mauer oder mehrere Wände | Höchstens ein Ruf dringt durch. |
+| Telefon am Ohr | Schmaler, klarer Telefonklang, nur rechts. |
+| Telefon auf Lautsprecher | Unverändert auf beiden Seiten. |
+| Gegensprechanlage im KCPD | Etwas schmaler als direkt, aus dem Lautsprecher an der Wand. |
+| [Funk im Dienst](dienst.md#funk) | Enger und gepresster als am Telefon, vom Headset links oder vom Gerät rechts auf der Brust. |
+
+Die Verhör-, Aussage- und Anwaltszimmer im Erdgeschoss des KCPD sind schalldicht. Dort hört man erst bei
+offener Tür mit, im Beobachtungsraum über die [Gegensprechanlage](polizei.md#gegensprechanlage-am-verhörzimmer).
+Zwischen getrennten Etagen ist weiterhin nichts zu hören.
 
 Zum Vergleichen bleibt eine Person stehen und spricht, während die andere die Kamera dreht.
 Probiert anschließend die Treppe und eine Tür. Die räumliche Wirkung hängt von den Ohren und den
@@ -32,7 +48,7 @@ des Betriebssystems kann der Vergleich mit ausgeschalteter zweiter Verarbeitung 
 2. Der [Spielserver](../engine/simulation.lua) bestimmt, wer wen hören darf. Er begrenzt die Rate,
    prüft Mono und Dauer und versendet die komprimierten Sprachdaten ohne erneute Kodierung.
    Die Reichweite für Flüstern, Sprechen und Rufen beträgt 4, 12 und 26 Meter.
-   Geschlossene Raumtüren und getrennte Etagen sperren die Umgebungsstimme. Die Verbindung zum
+   Getrennte Etagen sperren die Umgebungsstimme. Geschlossene Ladentüren verkürzen die Reichweite. Die Verbindung zum
    Server ist geschützt. Der Spielserver sieht die Sprachpakete und vermittelt auch Telefonate.
 3. Protokoll 29 überträgt vor dem Opus-Paket eine Nummer. Null startet einen neuen Encoder,
    danach folgen 1 bis 255 und wieder 1. Der [Empfänger](../engine/voice/track.lua) startet mit
@@ -40,24 +56,34 @@ des Betriebssystems kann der Vergleich mit ausgeschalteter zweiter Verarbeitung 
    jeweilige Decoder bis zu 40 ms Ersatzton aus seiner Vorgeschichte. Bei voller Warteschlange
    entfällt der zusätzliche Ton. Bei längeren Lücken oder einer neuen Äußerung beginnt der
    Decoder von vorn. Ein neuer Anruf besitzt einen eigenen Wiedergabepuffer.
-4. Die [Spielregel](../games/linden/voice.lua) ermittelt die Höhe beider Köpfe und prüft Türen
-   erneut. Die [Kamera](../engine/voice/init.lua) liefert Drehung und Neigung. Pro Spieler
+4. Die [Spielregel](../games/linden/voice.lua) ermittelt die Höhe beider Köpfe und den Weg
+   zwischen ihnen. Die [Kamera](../engine/voice/init.lua) liefert Drehung und Neigung. Pro Spieler
    verarbeitet der [Kopfhörerfilter](../native/audio/binaural.cpp) einen ganzen Block in C++.
    Er interpoliert die gemessenen Antworten beider Ohren für die aktuelle Richtung, blendet
    Änderungen in 5 ms über und übernimmt den Nachhall des Filters in den nächsten Block.
    Unterhalb von −40° gilt der unterste Messring. Fehlt die Tabelle, greift die
-   Lautsprechermischung. Es gibt keine allgemeine Schallsimulation für jedes Hindernis.
+   Lautsprechermischung.
+5. Den [Schallweg](../games/linden/acoustics.lua) prüft jeder Client selbst. Er vergleicht die gerade Linie mit
+   den Türen und freien Wandenden in der Nähe und nimmt den lautesten Weg. Eine geschlossene Tür zählt wie
+   4,5 zusätzliche Meter, eine 10 cm dünne Wand wie 5 und eine 1 m dicke Mauer wie 12,2. Möbel, Pfosten und
+   alles unter Kopfhöhe zählen nicht. Das Ergebnis gilt bis zu einer Bewegung von 20 cm, einer Türänderung
+   oder höchstens 250 ms.
+6. Der [Klangfilter](../native/audio/tone.cpp) senkt hinter Hindernissen die Höhen ab, je nach Weg oberhalb von
+   16 kHz bis 500 Hz. Das Telefon überträgt etwa 300 bis 3.500 Hz, der Funk etwa 480 bis 2.700 Hz mit stärkerer
+   Kompression, ein Wandlautsprecher etwa 220 bis 5.500 Hz. Übergänge laufen weich, eine ungehinderte Stimme bleibt unverändert.
 
 ## Prüfen ohne Mikrofon
 
 ```sh
-ctest --test-dir build -R '^(spatial|audio|phone|activation|settings|capacity)$' --output-on-failure
+ctest --test-dir build -R '^(spatial|muffling|radio|intercom|audio|phone|activation|settings|capacity)$' --output-on-failure
 SDL_AUDIO_DRIVER=dummy ./build/roleplaycity check3d sound
 ./build/roleplaycity check --port 35784
 ```
 
 Der [räumliche Test](../tests/spatial.lua) prüft Impulsantworten, Links-Rechts-Spiegelung,
 Kamerabewegung, Höhenwinkel, Überblendung, Paketverlust und den Wechsel ins Telefonat.
+Der [Test für Hindernisse](../tests/muffling.lua) prüft Türen, Wände, Umwege und die Filterkurven, der
+[Funktest](../tests/radio.lua) Kanäle, Körperseiten und den Tastenwechsel.
 Der Rundgang nutzt zwei Testspieler mit synthetischen Stimmen und prüft die hörbare
 Reichweite, Türen und Anrufe über den Spielserver.
 

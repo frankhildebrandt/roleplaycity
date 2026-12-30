@@ -167,7 +167,7 @@ end
 
 function Scenery.labels(fonts, cell, open, world)
     Port.label(fonts, cell)
-    if cell.klint then return Klint.label(fonts, cell) end
+    if cell.klint then return Klint.label(fonts, cell, open) end
     if cell.terminal then Terminal.label(fonts, cell.terminal) end
     if cell.station then Stations.label(fonts, cell.station) end
     if not cell.quay then

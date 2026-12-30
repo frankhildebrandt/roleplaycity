@@ -65,6 +65,10 @@ function Admin:control()
         self.ui.sim:action(self.ui.me,"lock")
         return true
     end
+    if input.pressed(string.byte("F")) and require("games.linden.klint.kcpd.lobby.loudspeaker").near(self.ui.me) then
+        self.ui.sim:action(self.ui.me,input.down(key.shift) and "talk" or "listen")
+        return true
+    end
     if input.pressed(string.byte("E")) and require("games.linden.klint.kcpd.lift").inside(self.ui.me) then
         local hud = self:cashier()
         hud.dispatch = function(action) self.ui.sim:action(self.ui.me,action) end

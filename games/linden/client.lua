@@ -165,6 +165,8 @@ return {
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),
     pushToTalk = function() return input.down(string.byte("V")) end,
+    -- The physical key left of X, labelled Y on German keyboards and Z on American ones.
+    pushToRadio = function() return input.down(string.byte("Z")) end,
     editor = require("games.linden.editor"),
     editorAt = function(world, me, session)
         local studios = require("games.linden.tattoos.studios")

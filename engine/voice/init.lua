@@ -62,26 +62,36 @@ function Voice:transmitting()
 end
 
 -- Rotate the world vector into camera space. Positive pitch looks down, positive azimuth is right.
-function Voice:receive(speaker, listener, camera, gain, packet, sequence, rise)
+-- A source replaces the speaker's own position when a loudspeaker in the world carries the voice.
+function Voice:receive(speaker, listener, camera, gain, packet, sequence, rise, muffle, source)
     local track = self:track(speaker.id, packet)
     if not track then return end
-    local dx, dz = speaker.x - listener.x, speaker.z - listener.z
+    local from = source or speaker
+    local dx, dz = from.x - listener.x, from.z - listener.z
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     local right, front = dx*c + dz*s, dx*s - dz*c
     c, s = math.cos(camera.pitch or 0), math.sin(camera.pitch or 0)
     local forward, up = front*c - (rise or 0)*s, front*s + (rise or 0)*c
     local azimuth = math.atan2(right, forward)
     local elevation = math.atan2(up, math.sqrt(right*right + forward*forward))
-    local spatial = self.headphones and self.devices.binaural
-    if not track:play(packet, sequence, gain * self.nearVolume, azimuth, elevation, spatial) then
+    local sound = {gain = gain * self.nearVolume, azimuth = azimuth, elevation = elevation, muffle = muffle,
+                   tone = source and (muffle or 0) == 0 and source.tone or nil,
+                   spatial = self.headphones and self.devices.binaural, filter = self.devices.tone}
+    if not track:play(packet, sequence, sound) then
         self.issue = "Audioausgabe gestört"
     end
 end
 
--- A remote line has no world position and gets its own decoder and playback queue.
-function Voice:direct(line, packet, sequence)
-    local track = self:track(0, packet, line)
-    if track and not track:play(packet, sequence, 0.85 * self.callVolume) then
+-- A remote line has no world position and gets its own decoder and playback queue. The place says where the
+-- device sits on the listener's body and how it sounds. Without one the voice is centred and unfiltered.
+-- Everyone on a shared radio channel keeps a queue under the negative player number.
+function Voice:direct(line, packet, sequence, place, id)
+    local track = self:track(id and -id or 0, packet, line)
+    place = place or {}
+    local sound = {gain = 0.85 * (place.gain or 1) * self.callVolume, tone = place.tone, filter = self.devices.tone,
+                   left = place.left, right = place.right, azimuth = place.azimuth, elevation = place.elevation,
+                   spatial = place.azimuth and self.headphones and self.devices.binaural}
+    if track and not track:play(packet, sequence, sound) then
         self.issue = "Audioausgabe gestört"
     end
 end
@@ -116,9 +126,9 @@ function Voice:playing(id)
     return track and clock.now() - track.last < 0.22 or false
 end
 
-function Voice:update(players, line)
+function Voice:update(players, line, radio)
     for id, track in pairs(self.listeners) do
-        local present = id == 0 and track.line == line or players[id]
+        local present = id == 0 and track.line == line or id < 0 and radio or players[id]
         if self.muted or not present or clock.now() - track.last > 1 then
             track.stream:close()
             self.listeners[id] = nil

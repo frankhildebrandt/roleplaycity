@@ -32,6 +32,14 @@ function Calls:accept(player, key)
     end
 end
 
+-- On loudspeaker the phone moves from the ear in front of the face.
+function Calls:loud(player, on)
+    local call = player.call
+    if not call or not call.live then return end
+    player.state.device = on and 1 or 3
+    tell(self, call, player, on and "speaker" or "ear")
+end
+
 function Calls:finish(player, reason)
     local call = player.call
     if not call then return end

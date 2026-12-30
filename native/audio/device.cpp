@@ -1,5 +1,6 @@
 #include "binaural.hpp"
 #include "modules.hpp"
+#include "tone.hpp"
 
 #include <SDL3/SDL.h>
 #include <sol/sol.hpp>
@@ -90,7 +91,9 @@ void rpc::bindAudio(sol::state& lua) {
                                &Stream::clear, "close", &Stream::close, "queued", &Stream::queued, "pause",
                                &Stream::pause);
     audio.new_usertype<Binaural>("Binaural", sol::no_constructor, "render", &Binaural::render);
+    audio.new_usertype<Tone>("Tone", sol::no_constructor, "render", &Tone::render);
     audio.set_function("binaural", &Binaural::open);
+    audio.set_function("tone", [] { return std::make_unique<Tone>(); });
     audio.set_function("microphone", [] { return std::make_unique<Stream>(true); });
     audio.set_function("speaker", [] { return std::make_unique<Stream>(false); });
 }

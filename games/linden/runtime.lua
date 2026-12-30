@@ -62,6 +62,7 @@ end
 function Runtime.afterStep(world, players, dt)
     if world.props then world.props:step(dt) end
     world.vehicles:settle(dt)
+    require("games.linden.klint.kcpd.lobby.loudspeaker").step(world, players)
 end
 
 return Runtime

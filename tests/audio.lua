@@ -62,38 +62,40 @@ sim:voice(a, encoded, receive)
 assert(count == 1, "Distant listener received audio")
 a.x, a.z, b.x, b.z = 0, -2, 0, 2
 sim:voice(a, encoded, receive)
-assert(count == 1, "Frame escaped a closed room")
+assert(count == 2, "A closed door must only dampen the voice")
 local closed = Protocol.snapshot(sim, b)
 assert(sim:action(b, "use"))
 sim:voice(a, encoded, receive)
-assert(count == 2, "No audio across open doorway")
+assert(count == 3, "No audio across open doorway")
 for _ = 1, 100 do sim:voice(a, encoded, receive) end
-assert(count == 4 and a.voiceBudget == 0, "Burst limit")
+assert(count == 5 and a.voiceBudget == 0, "Burst limit")
 
 local Voice = require("engine.voice")
 
--- A voice packet can overtake the separate snapshot that opens the door.
+-- A voice packet can overtake the separate snapshot that opens the door. It must match the door on screen.
 local function checkDoorOrder()
     local devices = require("tests.devices").new(55)
     local session = setmetatable({game = Game, id = b.id, tick = -1}, require("engine.client.session"))
     local client = setmetatable({
         game = Game, world = require("engine.world").new(Game.layout), camera = {yaw = 0},
-        session = session, actors = require("engine.client.actors").new(), voice = Voice.new(devices),
+        session = session, actors = require("engine.client.actors").new(), voice = Voice.new(devices), style = {},
     }, require("engine.client"))
     local function deliver(snapshot, expected)
         function session:poll(onVoice)
             self:receive(Protocol.movement, snapshot)
-            self:receive(Protocol.voice, string.char(a.id, 180, 0) .. encoded, onVoice)
+            self:receive(Protocol.voice, string.char(a.id, 255, 0) .. encoded, onVoice)
         end
         client:poll(1 / 60)
-        assert(devices.stats.received == expected, "Voice played out of sync with the visible door")
+        assert(devices.stats.received == expected)
+        return devices.stats.left + devices.stats.right
     end
-    deliver(closed, 0)
+    local shut = deliver(closed, 1)
     sim:step()
-    deliver(Protocol.snapshot(sim, b), 1)
+    local open = deliver(Protocol.snapshot(sim, b), 2)
+    assert(open > 3 * shut and shut > 0, "Voice played out of sync with the visible door")
     assert(sim.world:toggle(sim.world:nearDoor(b, Game.reach), sim.players, Game.radius))
     sim:step()
-    deliver(Protocol.snapshot(sim, b), 1)
+    assert(deliver(Protocol.snapshot(sim, b), 3) < open / 3)
     client.voice:close()
 end
 checkDoorOrder()
