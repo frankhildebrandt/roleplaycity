@@ -1,9 +1,10 @@
 -- Corvane sells underwear, bodies and nightwear in Klint. Each series file lists its cuts per wardrobe slot as
 -- {cut, name, category, occasion, color = 1, print = 1, price = cents, opening = metres,
 -- suspenders = true, hem = millimetres}. "suspenders" joins stockings with a suspender cuff to the clips.
--- "hem" is the lowest point of a long leg on the taller rig.
+-- "hem" is the lowest point of a long leg on the taller rig. A top with "midriff" leaves the waist bare. "cloth" is
+-- the number of the material in materials.lua that a cut is sewn from. "cups" adds a lining that stays opaque.
 local series = {"bras", "soft", "slips", "shorts", "active", "bodies", "nightgowns", "lounge",
-                "lace", "garters", "corsages", "negligees"}
+                "lace", "garters", "corsages", "negligees", "crops"}
 local packs = 5
 local Corvane = {cuts = {bra = {}, briefs = {}, dress = {}, top = {}, bottom = {}, coat = {}}}
 
@@ -40,6 +41,18 @@ function Corvane.hem(look, slot)
     if slot == "briefs" and Corvane.body(look.bra) then slot = "bra" end
     local row = Corvane.cuts[slot] and Corvane.cuts[slot][look[slot]]
     return row and row.hem
+end
+
+-- Tell whether a top ends above the waistband.
+function Corvane.midriff(cut)
+    local row = Corvane.cuts.top[cut]
+    return row ~= nil and row.midriff == true
+end
+
+-- Tell whether a top has lined cups that no choice of cloth makes thinner.
+function Corvane.cups(cut)
+    local row = Corvane.cuts.top[cut]
+    return row ~= nil and row.cups == true
 end
 
 -- Copy one property of every cut into the table of its slot.

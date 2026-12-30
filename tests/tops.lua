@@ -19,7 +19,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 249 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 259 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -41,7 +41,7 @@ local function check(look, path)
     local function lowerSkin() return texture end
     local function add(name, file, kind, color, fit, library)
         local trim = name == "streetLaceEyelets"
-        assert((trim and look.top == 224 or name == "top" .. panel) and fit == shape and library == rigs[path])
+        assert((trim and look.top == 224 or name == "top" .. panel or name == "topCups" .. look.top) and fit == shape and library == rigs[path])
         assert(file == Fabrics.texture and kind == 15 and color == (trim and 0xf3bd59 or Fabrics.palette[look.topColor]))
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
@@ -59,7 +59,7 @@ local function check(look, path)
             local variant = pattern
             if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
             if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end
-            assert(#parts == (look.top == 224 and 4 or 3) and cloth.variant == variant and not cloth.transparent)
+            assert(#parts == ((look.top == 224 or look.top == 258) and 4 or 3) and cloth.variant == variant and not cloth.transparent)
             if look.top == 224 then assert(parts[3].variant == 1 and parts[3].mesh.name == "streetLaceEyelets") end
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)
             assert(trim.variant == 0 and trim.transparent == false)

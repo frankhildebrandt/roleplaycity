@@ -18,7 +18,7 @@
 • Mit „Blickdichte“ stellst du ein, wie viel vom Darunter zu sehen ist. Netz und Spitze bringen ein Futter mit, dessen Form du wählst.
 
 **Corvane in der Chain Street**
-• Das neue Wäschehaus in Klint führt 600 Schnitte, von schlichten Slips und BHs über Bodys bis zu Nachthemden und Schlafanzügen.
+• Das neue Wäschehaus in Klint führt 610 Schnitte, von schlichten Slips und BHs über Bodys bis zu Nachthemden und Schlafanzügen. Dazu kommen zehn Crop-Tops, etwa aus Häkelgarn, Mesh und Lack.
 
 **Thornbuckle in der Chain Street**
 • 30 Harnesse, Mieder, Halsbänder und Schulterstücke aus Leder, Lack, Latex oder Wildleder. Sie liegen als eigene Lage über Shirt, Kleid oder BH. Riemen und Metall färbst du einzeln.

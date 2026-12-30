@@ -1,3 +1,5 @@
+local Corvane = require("games.linden.character.corvane")
+
 -- The original swim and outfit numbers remain valid in profiles and in the owner's bit set.
 local Pieces = {
     colors = {
@@ -87,7 +89,7 @@ function Pieces.fitted(cut)
 end
 
 function Pieces.cropped(cut)
-    return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117)
+    return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117) or Corvane.midriff(cut)
 end
 
 function Pieces.midriff(cut)

@@ -1,3 +1,5 @@
+local Corvane = require("games.linden.character.corvane")
+
 -- Every sewn garment can be cut from another cloth and be made thinner. Saved indices, append only.
 -- An open cloth has holes. Its slider changes what the holes show, from a lining to the layer below.
 local cloths = {
@@ -105,11 +107,18 @@ function Materials.limit(key)
     return key:find("Cloth$") and #Materials.names or Materials.room
 end
 
-local function chosen(look, slot) return cloths[look[slot .. "Cloth"] or 1] end
+-- Return the chosen cloth. An untouched garment keeps the one it was sewn from, which is plain for most cuts.
+local function woven(look, slot)
+    local saved = look[slot .. "Cloth"] or 1
+    local row = saved == 1 and Corvane.cuts[slot] and Corvane.cuts[slot][look[slot]]
+    return row and row.cloth or saved
+end
+
+local function chosen(look, slot) return cloths[woven(look, slot)] end
 
 -- Photographed or drawn cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
 function Materials.altered(look, slot)
-    return (look[slot .. "Cloth"] or 1) > 1 or (look[slot .. "Sheer"] or 1) > 1
+    return woven(look, slot) > 1 or (look[slot .. "Sheer"] or 1) > 1
 end
 
 -- An open cloth has holes, even at its most opaque step.
@@ -136,7 +145,7 @@ end
 function Materials.dress(look, worn, below)
     for slot, part in pairs(worn) do
         local stage = Materials.stage(look, slot)
-        part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
+        part.cloth = woven(look, slot) - 1 + 32 * (stage - 1)
         if stage > 1 then part.texture = below(slot, Materials.open(look, slot)) end
         for _, piece in ipairs(part.rest or {}) do
             piece.cloth = part.cloth

@@ -9,6 +9,7 @@ from hansekontor.base import fitted
 from hansekontor.pattern import arm_lining, fall
 from layers_mesh import relax
 from tops.cuts import Cut
+from tops.halters import nape
 from tops.sewing import garment, sew
 from tops.tailor import folds
 from underwear.finish import skin
@@ -66,9 +67,9 @@ def widen(piece, model, shirt):
     v["outer"] += (0.001 * room * reach * (1 + 0.16 * reach * wave))[:, None] * relax(v["normal"], piece.faces, 30)
 
 
-def bake(room, index):
+def make(room, index, shirt):
     """Sew the drafted cloth, pin its trimmings and leave the matching skin in the openings."""
-    block, model, shirt = room.block, room.model, SHIRTS[index]
+    block, model = room.block, room.model
     cut = shirt.cut
     piece = fitted(block, cut, free_hem=True)
     v = piece.values
@@ -83,6 +84,13 @@ def bake(room, index):
         shirt.shape(piece)
     shell = sew(piece, model, cut)
     shirt.detail(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
+    if cut.style.startswith("halter_"):
+        nape(shell, piece, block.shoulder)
     garment(model, f"top{index}", shell, piece, flat_trim=True)
     v["backEase"] = arm_lining(v, cut.sleeve)
     skin(piece, model, f"topTrim{index}")
+    return piece
+
+
+def bake(room, index):
+    make(room, index, SHIRTS[index])
