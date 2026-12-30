@@ -53,7 +53,7 @@ for _, step in ipairs({{"aus", 0, 1}, {"smaa", 2, 1}, {"taa", 3, 1}, {"taa 77 %"
     table.insert(variants, variant)
 end
 
--- RPC_VARIANTS names the ones to compare, for example "hdr,hdr+dampf". They are few, so they get more rounds.
+-- RPC_VARIANTS names the ones to compare, for example "hdr,hdr+dampf". They are few, so they get more rounds or RPC_ROUNDS.
 local chosen = os.getenv("RPC_VARIANTS")
 if chosen then
     local wanted = {}
@@ -61,7 +61,7 @@ if chosen then
     for i = #variants, 1, -1 do
         if not wanted[variants[i][1]] then table.remove(variants, i) end
     end
-    rounds = 25
+    rounds = tonumber(os.getenv("RPC_ROUNDS") or 25)
 end
 
 local function configure(client, values, variant)

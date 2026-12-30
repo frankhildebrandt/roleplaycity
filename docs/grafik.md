@@ -662,6 +662,21 @@ Die Tabelle entstand vor den Umgebungs- und Wolkenschatten. Zusammen kosteten si
 
 Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das langsamste Bild dauerte 18,53 ms. Die Messung beginnt nach dem Laden. Beim Wechsel von Mittel auf Ultra am regennassen Kai benötigte das erste Bild rund 0,24 s und der vollständige Wechsel rund 2 s. Die Werte hängen von Szene, Wetter und Hardware ab.
 
+### Eigene Shader für Spiegelndes
+
+Gemalte Fenster mit ihren Zimmern, Wasser und Himmel brauchen den größten Teil des Shaders für die Landschaft. Früher bremsten sie auch jede Wand und jede Wiese, vermutlich weil die GPU den Platz dafür bei jedem Bildpunkt freihält. Ihre Dreiecke stehen jetzt am Ende jedes Netzes und bekommen mit [mirror.fs](../shaders/mirror.fs) ein eigenes Programm, in [world.fs](../shaders/world.fs) entfällt der Teil. Welche Markierungen dazugehören, steht in [mirror_tags.glsl](../shaders/mirror_tags.glsl) und in `isMirror` in [geometry.cpp](../native/graphics/geometry.cpp). Das Bild bleibt gleich. Beim Wechsel der Detailstufe und in der OpenGL-Referenz zeichnet weiter ein Programm alles.
+
+| Szene | Ein Programm | Getrennt |
+|---|---|---|
+| `forst` | 34,7 ms | 22,8 ms |
+| `stadt` | 44,5 ms | 28,9 ms |
+| `kai-mittag` | 53,0 ms | 32,2 ms |
+| `kai-regen` | 52,0 ms | 32,5 ms |
+| `strasse-nachtregen` | 45,9 ms | 30,2 ms |
+| `personen-nacht` | 58,2 ms | 38,3 ms |
+
+Gemessen mit [compare_frames.py](../scripts/compare_frames.py) auf Hoch mit allen Effekten bei 2.560 × 1.600 Pixeln auf einem M5 Pro mit Metal. Nebenher liefen andere Programme, bei vollem Takt sind alle Zeiten kürzer.
+
 ## Prüfen
 
 - [`panorama`](../tests/panorama.lua) zeigt Aussichtsturm, Himmelsbogen, Wald und Hafen bei festem Wetter. Die letzte Zahl wählt das Profil. Mit `turm focus` folgt eine zusätzliche Aufnahme bei maximaler Tiefenunschärfe.
@@ -697,6 +712,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
 - `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter`, `bounce`, `mirrors`, `skyline`, `steam`, `iris`, `billows`, `sunrays`, `relief`, `tracks`, `chipped`, `penumbra`, `windows`, `daylight`, `raindrops` und `folds`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen. `RPC_VARIANTS="hdr,hdr+dampf"` vergleicht nur die genannten, dafür öfter.
+- [`compare_frames.py`](../scripts/compare_frames.py) misst zwei Stände des Projekts gegeneinander, zum Beispiel vor und nach einer Änderung. Beide laufen gleichzeitig und wechseln sich jede halbe Sekunde ab. Nacheinander gemessen verfälscht der schwankende Takt der GPU das Ergebnis, derselbe Stand brauchte so mal 25 und mal 50 ms.
 - `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.

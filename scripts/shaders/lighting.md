@@ -6,12 +6,13 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 2144 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 2208 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
 | world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
+| world.vs | mirror.fs | Frame, Draw 2192 | Frame, Draw 48 | Gemalte Fenster samt Zimmern, Wasser und Himmel |
 | world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | world.vs | card.fs | Frame, Draw 2192 | Frame, Draw 48 | Bilder ferner Bäume, dazu als 15. Textur alle Ansichten aus `Portraits` |

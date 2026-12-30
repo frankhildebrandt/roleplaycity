@@ -30,7 +30,8 @@ float portrait(vec3 view, vec2 corner, float height, vec3 v, inout vec3 color, i
                         portraitAt(cell + vec2(1.0, 1.0), at, view.z, lod), share.x);
         low = mix(low, high, share.y);
     }
-    vec3 root = low.rgb / max(low.a, 0.01);
+    if (low.a < 0.02) discard;
+    vec3 root = low.rgb / low.a;
     color = pow(root * root, vec3(1.0 / 2.2));
     float wood = smoothstep(-0.03, 0.03, color.r - color.g);
     vec2 p = (corner - 0.5) * cardSize;

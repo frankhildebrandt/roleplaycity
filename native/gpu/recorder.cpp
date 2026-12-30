@@ -44,6 +44,7 @@ static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 80 && offsetof(Costume, 
 
 Program program(Layer layer, Program solid) {
     switch (layer) {
+    case Layer::mirrors: return Program::mirror;
     case Layer::foliage: return Program::canopy;
     case Layer::cards: return Program::card;
     case Layer::panes: return Program::pane;
@@ -54,6 +55,7 @@ Program program(Layer layer, Program solid) {
 MeshBuffer::Range range(Layer layer) {
     using Range = MeshBuffer::Range;
     switch (layer) {
+    case Layer::mirrors: return Range::mirrors;
     case Layer::foliage: return Range::foliage;
     case Layer::cards: return Range::cards;
     case Layer::panes: return Range::panes;
@@ -76,6 +78,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
+    pipelines.get(Program::mirror, color);
     pipelines.get(Program::card, color);
     pipelines.get(Program::grass, color, true);
     pipelines.get(Program::runoff, color, true, true);
@@ -125,7 +128,7 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     active = pipeline;
     const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
                          shader == Program::card || shader == Program::grass || shader == Program::pane ||
-                         shader == Program::runoff;
+                         shader == Program::runoff || shader == Program::mirror;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery, shader == Program::card || shader == Program::transition);

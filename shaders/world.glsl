@@ -64,6 +64,7 @@ vec3 position;
 
 const int BLADE = 0x30;   // grass of the lawn, which only shaders/grass.vs draws
 
+#include "mirror_tags.glsl"
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
@@ -82,7 +83,7 @@ int tag() {
 }
 
 bool tagged(int value) {
-    return tag() == value;
+    return !drawnElsewhere(value) && tag() == value;
 }
 
 // The film dims only the share of light that came from the surroundings. Display values keep their cover.

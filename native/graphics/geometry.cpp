@@ -329,12 +329,20 @@ static uint32_t partitionCards(std::vector<uint32_t>& order, const std::vector<C
     return sendBack(order, colors.size(), [&](uint32_t vertex) { return colors[vertex].a == 0x2f; });
 }
 
-// Clear panes blend over everything else. Most meshes have none and keep their order.
-static uint32_t partitionPanes(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
-    const auto clear = [](Color color) { return color.a == 0x3e; };
-    if (std::none_of(colors.begin(), colors.end(), clear)) return 0;
-    return sendBack(order, colors.size(), [&](uint32_t vertex) { return clear(colors[vertex]); });
+// Most meshes have no triangles with such a tag and keep their order.
+template <class Test>
+static uint32_t partitionTags(std::vector<uint32_t>& order, const std::vector<Color>& colors, Test chosen) {
+    if (std::none_of(colors.begin(), colors.end(), [&](Color color) { return chosen(color.a); })) return 0;
+    return sendBack(order, colors.size(), [&](uint32_t vertex) { return chosen(colors[vertex].a); });
 }
+
+// Water, the sky and painted windows, see shaders/mirror_tags.glsl. The vertex shader still halves the tags of windows.
+static bool isMirror(uint8_t tag) {
+    return tag == 0x03 || (tag >= 0x06 && tag <= 0x0d) || tag == 0x15 || tag == 0x16 || (tag >= 0x19 && tag <= 0x1c);
+}
+
+// Clear panes blend over everything else.
+static bool isClear(uint8_t tag) { return tag == 0x3e; }
 #endif
 
 // Both backends copy the staging arrays before returning.
@@ -362,10 +370,12 @@ void Geometry::upload() {
     }
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
+    const auto mirrors = partitionTags(order, colors, isMirror);
     const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
     const auto cards = sway > 0 ? partitionCards(order, colors) : 0;
-    const auto panes = partitionPanes(order, colors);
+    const auto panes = partitionTags(order, colors, isClear);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
+    buffer.mirrors = mirrors;
     buffer.foliage = leaves;
     buffer.cards = cards;
     buffer.panes = panes;
