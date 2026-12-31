@@ -1,7 +1,7 @@
 local Queue = require("engine.bake.queue")
 -- Bakes the static world into files while somebody plays. It runs as a process of its own and gives way to the game.
 local Bake = {}
-local patience, budget = 3, 2 * 1024^3
+local patience, budget = 3, 3 * 1024^3
 
 -- The generators only load when something is missing.
 local function builder(plan, bakery)
@@ -21,10 +21,11 @@ local function builder(plan, bakery)
     end
 end
 
--- Bake until all is done, the player has left, or nothing can be written any more.
+-- Bake until all is done, the player has left, or nothing can be written any more. Begin once there is a place.
 function Bake.run(directory, plan, focus, report)
     local bakery = WorldCache.bakery(directory, plan.index, plan.count, budget)
     if not bakery then return false end
+    if not focus() then return true end
     local queue, failures, build = Queue.new(plan), 0, nil
     if not bakery:informed() then build = builder(plan, bakery) end
     while failures < patience do

@@ -46,7 +46,7 @@ Bakery::Bakery(std::filesystem::path root, const std::filesystem::path& shipped,
     if (!release && (!index.open(directory / names::index, true) || index.size() != blocks)) index = {};
 }
 
-bool Bakery::fresh(const std::string& name, uint32_t block) const {
+bool Bakery::fresh(const std::string& name, uint32_t block) {
     const auto expected = index.label(block);
     return expected && Block::label(directory / names::block(name)) == expected;
 }

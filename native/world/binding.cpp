@@ -94,16 +94,17 @@ void bindBaking(sol::state& lua, sol::table& cache) {
         return index.label(block, bundle.label());
     });
     // Take over what another index knows about a block.
-    index.set_function("adopt", [](Index& index, uint32_t block, const Index& other) {
+    index.set_function("adopt", [](Index& index, uint32_t block, Index& other) {
         const auto label = other.label(block);
         return label && index.label(block, label);
     });
-    index.set_function("same", [](const Index& index, uint32_t block, const Index& other) {
+    index.set_function("same", [](Index& index, uint32_t block, Index& other) {
         return index.label(block) == other.label(block);
     });
 
     cache.set_function("note", [](bool active) { Geometry::noting = active; });
     cache.set_function("yield", &yieldToGame);
+    cache.set_function("abandoned", [] { return Focus::input().over(); });
     cache.set_function("focus", [](sol::this_state state) {
         const auto place = Focus::input().place();
         if (!place) return std::tuple(sol::object(sol::lua_nil), sol::object(sol::lua_nil));

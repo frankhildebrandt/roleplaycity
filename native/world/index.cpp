@@ -94,15 +94,16 @@ bool Index::describe(const std::vector<std::string>& sources) {
     return true;
 }
 
-uint64_t Index::label(uint32_t block) const {
+uint64_t Index::label(uint32_t block) {
     uint64_t value = 0;
     Head head;
     if (!stamp || block >= blocks || !at(sizeof(head) + sizeof(value) * std::size_t(block)) ||
         std::fread(&value, sizeof(value), 1, file.get()) != 1)
         return 0;
     // Look at the stamp after the label. Whoever starts over in this file clears it first.
-    if (!at(0) || std::fread(&head, sizeof(head), 1, file.get()) != 1 || head.stamp != stamp) return 0;
-    return value;
+    if (at(0) && std::fread(&head, sizeof(head), 1, file.get()) == 1 && head.stamp == stamp) return value;
+    stamp = 0;
+    return 0;
 }
 
 bool Index::label(uint32_t block, uint64_t value) {

@@ -204,6 +204,7 @@ if arg[2] == "flicker" then return require("tests.render_flicker").run(client, G
 if arg[2] == "materials" then return require("tests.render_materials")(client, Game) end
 if arg[2] == "crowd" then return require("tests.crowd_drive")(client, Game) end
 if arg[2] == "stream" then return require("tests.stream_drive")(client, Game) end
+if arg[2] == "world_cache" then return require("tests.world_cache.graphics")(client, Game) end
 if arg[2] == "driving_cost" then return require("tests.driving_cost")(client, Game) end
 if arg[2] == "chase" then return require("tests.chase_graphics")(client, Game) end
 if arg[2] == "profiles" then return require("tests.graphics_profiles")(client, Game) end

@@ -29,7 +29,7 @@ class Bakery {
     bool describe(const std::vector<std::string>& sources) { return release || index.describe(sources); }
 
     // Whether the file of a block is the one this world needs.
-    bool fresh(const std::string& name, uint32_t block) const;
+    bool fresh(const std::string& name, uint32_t block);
     enum class Outcome { kept, written, failed };
     // Write a block unless its file already holds exactly this.
     Outcome finish(const std::string& name, uint32_t block, const Bundle& content);

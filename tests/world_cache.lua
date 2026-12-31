@@ -73,8 +73,13 @@ collectgarbage()
 bakery = assert(WorldCache.bakery(world, none, 3, 1e9))
 assert(bakery:informed() and bakery:fresh("1/0/0", 0))
 local late = folder:write("late.lua", "late")
+reader = WorldCache.open(world, none)
+check(reader, "1/0/0", 0, red)
 assert(bakery:describe({source, missing, late}) and bakery:fresh("1/0/0", 0))
 check(WorldCache.open(world, none), "1/0/1", 1, blue)
+read(reader, "1/0/0", 0, 0)
+clock.sleep(2050)
+check(reader, "1/0/0", 0, red)
 
 -- Nobody trusts the files after any source has changed, until the baker has compared them. It only writes the others.
 local function rebake(change, second)

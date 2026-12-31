@@ -23,8 +23,8 @@ class Index {
     explicit operator bool() const { return stamp != 0; }
     uint32_t size() const { return blocks; }
     std::vector<std::string> sources() const;
-    // Zero stands for unknown, also once another process has started over in the same file.
-    uint64_t label(uint32_t block) const;
+    // Zero stands for unknown. Once another process has rewritten the head of the file, this index has to be opened again.
+    uint64_t label(uint32_t block);
     bool label(uint32_t block, uint64_t value);
 
   private:

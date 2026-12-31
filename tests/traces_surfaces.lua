@@ -64,7 +64,7 @@ function Surfaces.read(cells)
     Geometry = {new = function()
         builds = builds+1
         return mesh
-    end}
+    end, planted = function() return true end}
     Traces.draw = function(g, cell, detail)
         assert(g == mesh and cell == mesh.cell and detail == 0 and calls == mesh.uploads)
         calls = calls+1

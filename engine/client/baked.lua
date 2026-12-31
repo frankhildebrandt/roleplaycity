@@ -18,19 +18,20 @@ function Baked.open(game)
     local path = directory()
     if not path then return end
     local plan = require("games." .. game .. ".baked")
-    return setmetatable({game = game, path = path, plan = plan, world = WorldCache.open(path, plan.index)}, Baked)
+    -- Starting a process costs several frames, so do it before the first one. The baker waits for a place.
+    local baker = process.start({"bake", path, "--game", game}, true)
+    return setmetatable({path = path, plan = plan, baker = baker, world = WorldCache.open(path, plan.index)}, Baked)
 end
 
 function Baked:shelf(address)
     return Shelf.new(self, address)
 end
 
--- Start the baker once the player can move, and tell it where the player is.
+-- Tell the baker where the player is, but give the first view some time to settle.
 function Baked:follow(player, now)
     self.start = self.start or now + pause
     if now < self.start then return end
     if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < stride^2 then return end
-    if not self.baker then self.baker = process.start({"bake", self.path, "--game", self.game}, true) end
     self.baker:write(("%d %d\n"):format(player.x, player.z))
     self.x, self.z = player.x, player.z
 end

@@ -9,7 +9,7 @@ function Index.share(path, plan, remainder, shares)
     local index = WorldIndex.new()
     assert(index:create(path, sources, plan.count), "Cannot write " .. path)
     for block = remainder, plan.count - 1, shares do
-        assert(WorldCache.focus(), "Nobody waits for this share any more")
+        assert(not WorldCache.abandoned(), "Nobody waits for this share any more")
         local bundle = build(plan.square(block))
         assert(index:describe(sources) and index:note(block, bundle))
     end
