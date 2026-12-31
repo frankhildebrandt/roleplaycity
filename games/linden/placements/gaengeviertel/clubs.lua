@@ -23,10 +23,10 @@ function Clubs.ropewalk(put)
     put("kneipe_stammtisch", -5.79, -2.747)
     for side = -1, 1, 2 do
         put("kneipe_polsterbank", -5.79, -2.747+side*1.044, side == 1 and 180 or 0)
-        put("kneipe_wasserglas", -5.32, -2.747+side*.317, 0, .779)
-        put("kneipe_pils", -6.31, -2.747+side*.317, 0, .779)
+        put("kneipe_wasserglas", -5.32, -2.747+side*.317, 0, .776)
+        put("kneipe_pils", -6.31, -2.747+side*.317, 0, .776)
     end
-    put("kneipe_windlicht", -5.806, -2.774, 0, .779)
+    put("kneipe_windlicht", -5.806, -2.774, 0, .776)
     put("kneipe_dartscheibe", -7.903, -4.976, 90, 1.734)
     put("kneipe_rettungsring", -7.922, -.871, 90, 1.63)
     put("kneipe_kuestenbild", -5.931, -5.795, 0, 1.908)
