@@ -208,7 +208,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               protocol controls identity face editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
-              baudi_haus baudi_hof baudi_markt baudi_fracht mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
+              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea swell gardens alleys influence combat summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
@@ -259,6 +259,18 @@ if(luajit_executable)
         set_tests_properties(${test} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     endforeach()
 endif()
+
+# Check the installed model when the optional asset tools are available.
+find_package(Python3 3.11 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    execute_process(COMMAND "${Python3_EXECUTABLE}" -B -c "import greenware, numpy, PIL"
+                    RESULT_VARIABLE baudi_tools ERROR_QUIET)
+    if(baudi_tools EQUAL 0)
+        add_test(NAME baudi_loescher_asset COMMAND "${Python3_EXECUTABLE}" -B examples/baudi/haus/test_loescher.py)
+        set_tests_properties(baudi_loescher_asset PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+endif()
+
 add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
 foreach(body 1 2)
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
