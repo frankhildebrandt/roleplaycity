@@ -130,4 +130,5 @@ class Model:
 
     def mesh(self, atlas):
         return dict(vertices=list(self.points), faces=self.faces, smooth=self.smooth,
+                    glass=[i for i, (color, _) in enumerate(self.paint) if color == "clear"],
                     uv=[atlas.uv(color, u, v) for color, coords in self.paint for u, v in coords])

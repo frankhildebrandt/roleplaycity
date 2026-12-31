@@ -83,7 +83,7 @@ python3 examples/kneipe/run.py --render
 
 - [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke und Manifestzahlen. [Spieltest](../tests/kneipe.lua) und [Raumtest](../tests/kneipe_anbau.lua) prüfen bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen.
 - Der [Katalogtest](../tests/kneipe_catalog.lua) besucht den Westhafen und acht temporäre Inselstandorte. Eine Serversimulation prüft mit zwei Figuren die Übertragung der Türzustände und das Schließen bei belegter Schwelle.
-- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 43 eigene und 13 wiederverwendete Modelle ergeben 198 Instanzen und 54 Kollisionsboxen. LOD 0 / 1 / 2 benötigen im Test 57 / 57 / 56 Zeichenaufrufe und 95 498 / 30 644 / 8 154 Dreiecke.
+- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 43 eigene und 13 wiederverwendete Modelle ergeben 198 Instanzen und 54 Kollisionsboxen. Über die gesamte Gruppe ergeben sich für LOD 0 / 1 / 2 jeweils 59 / 59 / 57 Materialgruppen und 118 864 / 30 718 / 9 688 Dreiecke. Die 26 [Wassergläser](bauen.md#dünnes-glas) verwenden je zwei Materialien.
 
 Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender 4.5. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen.
 

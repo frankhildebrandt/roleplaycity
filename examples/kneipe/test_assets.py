@@ -26,6 +26,7 @@ class KuttermondTest(unittest.TestCase):
                 folder = ASSETS / name
                 manifest = (folder / "manifest.lua").read_text()
                 source = Source((folder / "model.glb").read_bytes())
+                self.assertEqual(len(source.doc["materials"]), 2 if name == "kneipe_wasserglas" else 1)
                 self.check_texture(source)
                 levels = list(instances(source))
                 self.assertEqual([key for key, _, _ in levels], ["LOD0", "LOD1", "LOD2"])
@@ -35,7 +36,7 @@ class KuttermondTest(unittest.TestCase):
                 self.assertEqual(counts, [int(n) for n in re.findall(r"triangles = (\d+)", manifest)])
 
     def check_texture(self, source):
-        material, = source.doc["materials"]
+        material = source.doc["materials"][0]
         paint = material["pbrMetallicRoughness"]["baseColorTexture"]
         tex = source.element("textures", paint["index"])
         image = source.element("images", tex["source"])
@@ -44,10 +45,13 @@ class KuttermondTest(unittest.TestCase):
         self.assertEqual(source.view(image["bufferView"])[:8], b"\x89PNG\r\n\x1a\n")
 
     def check_mesh(self, source, mesh, transform):
-        primitive, = mesh["primitives"]
-        self.assertEqual(primitive["material"], 0)
+        parts = mesh["primitives"]
+        self.assertEqual([p["material"] for p in parts], list(range(len(source.doc["materials"]))))
+        return sum(self.check_part(source, part, transform) for part in parts)
+
+    def check_part(self, source, primitive, transform):
         count = 0
-        for a, b, c in triangles(source, primitive, transform, textured=True):
+        for a, b, c in triangles(source, primitive, transform, textured=primitive["material"] == 0):
             normal = cross(edge(a, b), edge(a, c))
             for vertex in (a, b, c):
                 self.assertGreater(dot(normal, vertex[3:6]), 0, "Degenerate or inverted triangle")

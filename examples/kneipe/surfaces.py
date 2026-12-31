@@ -108,7 +108,7 @@ class Atlas:
     """Pack only finishes used by this model. Padded swatches protect seams under mipmapping."""
 
     def __init__(self, models):
-        keys = sorted({key for m in models for key, _ in m.paint})
+        keys = sorted({key for m in models for key, _ in m.paint if key != "clear"})
         tiles = {key: TILES[key]() if key in TILES else Image.new("RGB", (16, 16), COLORS[key])
                  for key in keys}
         area = sum((t.width + 8) * (t.height + 8) for t in tiles.values())
@@ -129,6 +129,8 @@ class Atlas:
             self.image.paste(Image.fromarray(padded), (x - 4, y - 4))
 
     def uv(self, name, u, v):
+        if name == "clear":
+            return 0, 0
         x, y, w, h = self.rects[name]
         if name in COLORS:
             u = v = .5

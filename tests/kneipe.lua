@@ -52,7 +52,8 @@ for i = 1, count do
         assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                and levels[2].triangles > levels[3].triangles, id)
         if id:match("^kneipe_") then
-            for _, level in ipairs(levels) do assert(level.batches == 1, id) end
+            local batches = id == "kneipe_wasserglas" and 2 or 1
+            for _, level in ipairs(levels) do assert(level.batches == batches, id) end
         end
     end
     models[id] = (models[id] or 0) + 1

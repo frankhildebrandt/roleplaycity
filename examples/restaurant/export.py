@@ -3,8 +3,9 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from examples.finish import MATTE, dress, normals, packed, png
+from examples.finish import MATTE, ThinGlass, dress, normals, packed, png
 from examples.glow import emit, unwrap
+from objects.materials import THIN_GLASS
 from objects.output import Batch, Output
 
 
@@ -69,7 +70,11 @@ def source(levels, finishes=None):
     textures = {}
     for paint in paints:
         key, strength = unwrap(paint)
-        if key not in points:
+        if isinstance(key, ThinGlass):
+            pbr = {"baseColorFactor": key.rgba, "roughnessFactor": key.roughness, "metallicFactor": 0}
+            textures[paint] = out.add("materials", {"name": THIN_GLASS, "alphaMode": "BLEND",
+                                                    "pbrMetallicRoughness": pbr})
+        elif key not in points:
             textures[paint] = material(out, key(), strength, print_maps(key(), finishes.get(key)))
         elif strength not in solid:
             solid[strength] = material(out, paper, strength)
@@ -79,7 +84,7 @@ def source(levels, finishes=None):
             key, strength = unwrap(paint)
             index = solid[strength] if key in points else textures[paint]
             if index not in groups:
-                groups[index] = Batch(out, index, True)
+                groups[index] = Batch(out, index, not isinstance(key, ThinGlass))
             uv = np.broadcast_to(points[key], part.uv0.shape) if key in points else part.uv0
             append(groups[index], part, uv)
         out.level(i, groups)

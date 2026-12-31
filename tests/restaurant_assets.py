@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from objects.geometry import triangles
 from objects.glb import Source
-from objects.materials import Materials
+from objects.materials import Materials, THIN_GLASS
 from objects.output import Output
 from objects.transform import cross, dot, instances
 
@@ -72,13 +72,40 @@ class BuildingSurfaces(unittest.TestCase):
         self.assert_finish("kneipe_teppich", "+y", (0.18, 0.009, -0.29))
         self.assert_finish("kneipe_polsterbank", "+x", (0.97, 0.24, -0.22), levels=3)
 
+    def test_drinking_glasses(self):
+        """One clear face per direction, with no opaque lid or interior wall across the sight lines."""
+        for asset, floor, rim in (("kneipe_wasserglas", .015, .108), ("restaurant_glas", .061, .161)):
+            source = Source((ROOT / "assets/objects" / asset / "model.glb").read_bytes())
+            for lod, mesh, transform in instances(source):
+                with self.subTest(asset=asset, level=lod):
+                    solid, wall = mesh["primitives"]
+                    material = source.element("materials", wall["material"])
+                    self.assertEqual(material["name"], THIN_GLASS)
+                    self.assertEqual(material["alphaMode"], "BLEND")
+                    self.assertFalse(material["doubleSided"])
+                    self.assertNotIn("TEXCOORD_0", wall["attributes"])
+                    opaque = list(triangles(source, solid, transform, textured=True))
+                    clear = list(triangles(source, wall, transform, textured=False))
+                    self.assertTrue(all(v[0] * v[3] + v[2] * v[5] > 0 for face in clear for v in face))
+                    side = (.0041, floor + .049, 0)
+                    for direction in ("+z", "-z"):
+                        self.assertEqual(sum(covers(face, direction, side, .05) for face in clear), 1)
+                        self.assertFalse(any(covers(face, direction, side, .05) for face in opaque))
+                    mouth = (.0031, rim, .0017)
+                    for direction in ("+y", "-y"):
+                        self.assertFalse(any(covers(face, direction, mouth, rim - floor - .0001)
+                                             for face in opaque + clear))
+
 
 class RestaurantAssets(unittest.TestCase):
-    def level(self, source, materials, mesh, transform):
+    def level(self, source, materials, mesh, transform, name):
         count = 0
         for primitive in mesh["primitives"]:
             _, textured = materials.resolve(primitive)
-            self.assertTrue(textured)
+            glass = source.element("materials", primitive["material"]).get("name") == THIN_GLASS
+            self.assertEqual(textured, not glass)
+            if glass:
+                self.assertEqual(name, "restaurant_glas")
             self.assertEqual(source.element("accessors", primitive["indices"])["componentType"], 5123)
             for face in triangles(source, primitive, transform, textured):
                 self.assertTrue(front_facing(*face))
@@ -95,7 +122,7 @@ class RestaurantAssets(unittest.TestCase):
                 materials = Materials(source, Output())
                 meshes = list(instances(source))
                 self.assertEqual([name for name, _, _ in meshes], ["LOD0", "LOD1", "LOD2"])
-                stats = [self.level(source, materials, mesh, t) for _, mesh, t in meshes]
+                stats = [self.level(source, materials, mesh, t, folder.name) for _, mesh, t in meshes]
                 near, middle, far = (count for count, _ in stats)
                 self.assertTrue(near > middle > far > 0)
                 rows = re.findall(r"triangles = (\d+), batches = (\d+)", manifest)
