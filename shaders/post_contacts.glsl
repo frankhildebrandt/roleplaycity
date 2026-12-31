@@ -39,28 +39,43 @@ float traceContact(vec3 origin, vec3 direction, int steps) {
     return shadow;
 }
 
-// A derivative across a silhouette describes the gap. Fade the trace before that false normal casts a shadow.
-vec3 contactNormal(vec3 position, out float gap) {
+// Recover the actual depth texel even when the picture and the depth map have different sizes.
+vec2 contactTexel(vec3 point, vec2 size) {
+    vec2 uv = (point.xy * focalScale() / -point.z - cameraProjection[2].xy) * 0.5 + 0.5;
+    return floor(renderUV(uv) * size);
+}
+
+// Inverse depth is linear across a plane. For ambiguous slopes, mirror the derivative's
+// neighbour (forward on even pixels, backward on odd ones) and measure the residual in metres.
+float contactGap(vec3 position, vec3 delta, float coord, float limit) {
+    float gap = abs(delta.z), depth = -position.z;
+    if (gap <= limit || gap > 0.5 * depth) return gap;
+    vec3 peer = (int(coord) & 1) == 0 ? position + delta : position - delta;
+    vec2 size = vec2(textureSize(depthMap, 0));
+    vec2 opposite = 2.0 * contactTexel(position, size) - contactTexel(peer, size);
+    if (any(lessThan(opposite, vec2(0.0))) || any(greaterThanEqual(opposite, size))) return gap;
+    float other = depthAt(renderUV((opposite + 0.5) / size));
+    float residual = abs(depth + peer.z * (2.0 - depth / other));
+    return min(gap, residual);
+}
+
+// Bias along the receiver normal to avoid tracing the surface we start from.
+float contactShadow(vec3 position) {
     vec3 dx = dFdx(position), dy = dFdy(position);
-    gap = max(abs(dx.z), abs(dy.z));
     vec3 normal = normalize(cross(dx, dy));
 #ifdef RPC_GPU
     // Screen derivatives increase downwards on SDL GPU and upwards on GL.
     normal = -normal;
 #endif
-    return normal;
-}
-
-// Bias along the receiver normal to avoid tracing the surface we start from.
-float contactShadow(vec3 position) {
-    float gap;
-    vec3 normal = contactNormal(position, gap);
     float facing = dot(normal, lightDirection);
     float depth = -position.z;
     float reach = rayCount > 2 ? 36.0 : 26.0;
     if (depth > reach || facing <= 0.05) return 0.0;
     float pixel = 2.0 * depth / (focalScale().y * float(textureSize(depthMap, 0).y));
-    float surface = 1.0 - smoothstep(0.01 + 4.0 * pixel, 0.04 + 8.0 * pixel, gap);
+    float limit = 0.01 + 4.0 * pixel;
+    float gap = max(contactGap(position, dx, gl_FragCoord.x, limit),
+                    contactGap(position, dy, gl_FragCoord.y, limit));
+    float surface = 1.0 - smoothstep(limit, 0.04 + 8.0 * pixel, gap);
     if (surface == 0.0) return 0.0;
     vec3 origin = position + normal * (0.005 + min(0.0015 * depth, pixel));
     float shadow;
