@@ -74,12 +74,22 @@ local function frontage(cell,p)
     end
 end
 
--- Approach every seat from the connected part of the dance floor, including both ends of each sofa.
+-- Leave room for guests already at the tables to stand up again.
+local function roomToStand(players,player)
+    for _,guest in ipairs(players) do
+        local spot = guest.standing
+        if (spot.x-player.x)^2+(spot.z-player.z)^2<(2*Game.radius)^2 then return false end
+    end
+    return true
+end
+
+-- Fill every seat from the connected part of the floor, including both ends of each sofa.
 local function seating(world,p)
     local o = p.origin
     local player = Game.spawn(1,"Sam")
-    local players = {player}
-    local queue,seen,seated = {},{},{}
+    local players,queue,seen,seated = {},{},{},{}
+    local stage = p.id=="rubyrooms"
+    local focus = {x=o.x-(stage and 4 or 0),y=1.72,z=o.z-9.5}
     local function step(x,z)
         if math.abs(x)>6.5 or z< -17.5 or z> -0.5 then return end
         local key = 100*z+x
@@ -88,17 +98,21 @@ local function seating(world,p)
         if not world:blocked(o.x+x,o.z+z,Game.radius) then queue[#queue+1]={x,z} end
     end
     step(0,-1)
-    local count = 0
     for _,point in ipairs(queue) do
         local x,z = unpack(point)
         player.x,player.z = o.x+x,o.z+z
         local action,seat = Game.interaction(world,player,players)
-        if action=="sit" and not seated[seat] then
+        if action=="sit" and roomToStand(players,player) then
+            assert(not seated[seat] and seat.object)
+            players[#players+1] = player
             assert(Game.action(world,player,players,"use") and player.state.sitting)
-            assert(player.x==seat.x and player.z==seat.z and seat.object)
-            assert(Game.action(world,player,players,"use") and not player.state.sitting)
-            assert(player.x==o.x+x and player.z==o.z+z)
-            seated[seat],count = true,count+1
+            assert(player.x==seat.x and player.z==seat.z and Game.location(world,player)==p.name)
+            -- Only the make-up stool should be screened from the stage.
+            local backstage = stage and seat.z<o.z-15
+            local eye = {x=player.x,y=1.27,z=player.z}
+            assert((world:trace(eye,focus)<1)==backstage,p.name.." sightline")
+            seated[seat] = true
+            player = Game.spawn(#players+1,"Guest")
         end
         step(x-0.25,z)
         step(x+0.25,z)
@@ -106,7 +120,11 @@ local function seating(world,p)
         step(x,z+0.25)
     end
     local expected = {rubyrooms=16,aftercut=12,velvetfinch=17}
-    assert(count==expected[p.id],p.name.." reachable seats "..count)
+    assert(#players==expected[p.id],p.name.." reachable seats "..#players)
+    for _,guest in ipairs(players) do
+        assert(Game.action(world,guest,players,"use") and not guest.state.sitting)
+        assert(not world:blocked(guest.x,guest.z,Game.radius))
+    end
 end
 
 -- A server-sized crowd must stay on the pavement, even beside the Crown Street shelter.
