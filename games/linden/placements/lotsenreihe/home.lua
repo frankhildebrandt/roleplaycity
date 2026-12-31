@@ -99,7 +99,7 @@ end
 function Home:desk(x, z, yaw)
     local desk = self:at(self:put("polizei_schreibtisch", x, z, yaw))
     desk:put("polizei_drehstuhl", .02, .961, 180)
-    desk:put("speicher_laptop", -.12, .024, 0, .77)
+    desk:put("speicher_laptop", -.12, .024, 0, .761)
     desk:put("polizei_schreibtischlampe", .649, -.26, -18, .77)
     desk:put("restaurant_buch", -.612, .032, -7, .77)
 end
