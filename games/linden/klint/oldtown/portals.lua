@@ -80,13 +80,12 @@ local function entrance(k,z,p)
     end
 end
 
--- Windows beside a street entrance show furnished rooms. A blind bay starts a new row of them.
+-- Every pane shows a furnished room. A blind bay starts a new row of them.
 local function landing(k,z,w,seed,p,offset)
-    if offset then
-        local face = k:at(offset,0,0)
-        face.panel,face.b = k.panel,k.b
-        k = face
-    end
+    local face = k:at(offset or 0,0,0)
+    face.panel,face.b = k.panel,k.b
+    k = face
+    local plan = Rooms.plan(k.b,true)
     local n = math.max(2,math.floor(w/2.5))
     local step,rooms = w/n,{}
     Paint.face(k,0,1.89,z+0.062,w,2.32,iron)
@@ -94,12 +93,12 @@ local function landing(k,z,w,seed,p,offset)
         local x = (i-(n+1)/2)*step
         local blind = (i+seed)%5==0
         if blind then rooms = {} end
-        if offset and not blind and p.entrance~="freight" then
-            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(Rooms.plan(k.b,true),seed+i,rooms))
-        elseif blind and k.detail==0 then
+        if not blind then
+            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(plan,seed+i,rooms))
+        elseif k.detail==0 then
             slats(k,x,z+0.091,0.86,2.92,step-0.16,M.iron+0x5c5952)
         else
-            Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
+            Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,M.iron+0x5c5952)
         end
     end
     Paint.face(k,0,2.28,z+0.116,w,0.081,iron)
@@ -163,7 +162,7 @@ return function(k,b,p,w,z,turn)
             Paint.face(k,x,1.98,z+0.14,1.26,0.66,glass)
             Masonry.ledge(k,x,2.96,z,2.32,0.18,0.53,stone)
             if k.detail==0 then Paint.face(k,x-0.57,1.18,z+0.15,0.23,0.063,0xaf996b) end
-            landing(k:at(-1.39,0,0),z,w-4.19,seed,p)
+            landing(k,z,w-4.19,seed,p,-1.39)
         else
             landing(k,z,w-1.41,seed,p)
         end
