@@ -14,7 +14,7 @@ function Salvage.populate(cell,x,z)
     end
 end
 
--- Cut pipes wait on sleepers in triangular bundles. Dark end caps suggest the bore.
+-- Taper the dark bore inwards so only the exposed end of the pipe needs a cap.
 local function bundles(k)
     for s = -1, 1, 2 do k:box(0,0.17,s*4, 9.2,0.3,1,M.planks+0x554331) end
     for layer = 0, 2 do
@@ -23,7 +23,7 @@ local function bundles(k)
             local color = scrap[(i+layer)%#scrap+1]
             k:rod(x,y,-5.75, x,y,5.75, 0.546,color,k.detail < 2 and 10 or 6)
             if k.detail < 2 then
-                for s = -1, 1, 2 do k:rod(x,y,s*5.74,x,y,s*5.76, 0.452,0x211f1f,10) end
+                for s = -1, 1, 2 do k:tube(x,y,s*5.76,x,y,s*5.74, 0.452,0,10,0x211f1f) end
             end
         end
     end
