@@ -1,7 +1,8 @@
 if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 
 local events = require("tests.klint_club_input").new()
-local labels
+local Panel = require("games.linden.ui.panel")
+local labels, panel
 local function noop() end
 local function no() return false end
 local font = {}
@@ -9,7 +10,10 @@ function font:width(text, px) return #text * px * .52 end
 function font:draw(text, left, top, size)
     if text:lower():find("bestellen") then
         local w, h = window.size()
-        assert(size >= 13 and left >= 48 and left + self:width(text, size) <= w - 47 and top > h - 68)
+        assert(panel.cx == w/2 and panel.x >= 48 and panel.h == 38)
+        assert(h - (panel.y + panel.h) == 16)
+        assert(size >= 13 and left >= panel.x and left + self:width(text, size) <= panel.x + panel.w)
+        assert(top == math.floor(panel.cy - size/2))
     end
     labels[#labels+1] = text
 end
@@ -45,7 +49,7 @@ client.hud = hud
 local keyboard = "I, dann B   ·   Vor Ort bestellen"
 local gamepad = "Bestellen   ·   Kreuz links, linker Stick nach oben links, A"
 local function frame(expected)
-    labels = {}
+    labels, panel = {}, nil
     local sent = #f.sent
     hud:present(Style.view(client), 0)
     local text = table.concat(labels, "|")
@@ -61,10 +65,37 @@ local function snapshot()
     return session.players[1]
 end
 
+function overlay.rect(...) panel = Panel.rect(...) end
+
+-- Bind the photo drawer to the recorder without replacing another test's loaded client.
+local photo
+do
+    local name, draw = "games.linden.photos", "games.linden.photos.draw"
+    local previous, previousDraw = package.loaded[name], package.loaded[draw]
+    package.loaded[name], package.loaded[draw] = nil, nil
+    photo = require(name).new(fonts)
+    package.loaded[name], package.loaded[draw] = previous, previousDraw
+    photo.toast = "Gespeichert   ·   3840 × 2160   ·   F6 Vorschau"
+end
+
+-- The photo notice follows the HUD. Leave room above the prompt and below it.
+local function placement(expected)
+    local w, h = window.size()
+    for _, size in ipairs({{560, 420}, {800, 600}, {1280, 800}, {3840, 2160}}) do
+        events.w, events.h = unpack(size)
+        frame(expected)
+        local hint = panel
+        photo:notice()
+        local gap = hint.y - (panel.y + panel.h)
+        assert(gap >= 7, ("Photo gap at %dx%d: %g px"):format(events.w, events.h, gap))
+    end
+    events.w, events.h = w, h
+end
+
 -- Each route should open the shop directly, with no second hint in either menu.
 local function open(id, usePad)
     events.controller = usePad
-    frame(usePad and gamepad or keyboard)
+    placement(usePad and gamepad or keyboard)
     Style.handheld(client, 1/60)
     events:press(client, usePad and assert(events.keys.dpleft) or string.byte("I"))
     assert(editor.sheet and not editor.inventory)
