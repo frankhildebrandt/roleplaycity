@@ -1,6 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Props = require("games.linden.scenery.props")
 local interior = require("games.linden.scenery.interior")
+local wear = require("games.linden.scenery.shop_wear")
 local cream, frame, trim = 0xffedcd, 0x273c3e, 0xe9c999
 local colors = {0x9a5245, 0x176058, 0x365374}
 local opening = 12.8 - 2 * 0.24
@@ -25,14 +26,14 @@ end
 local function display(g, x, accent)
     local post, width = 2.49, 0.39
     local span = 2 * post - width
-    g:box(x, 0.275, 0, span, 0.55, 0.34, accent)
-    g:box(x, 0.6, 0, span, 0.1, 0.44, trim)
+    g:box(x, 0.275, 0, span, 0.55, 0.34, Materials.planks + accent)
+    g:box(x, 0.6, 0, span, 0.1, 0.44, Materials.lacquer + trim)
     g:box(x, 2.38, 0, span, 0.11, 0.26, accent)
     for i = -1, 1 do g:box(x + i * 1.26, 1.87, 0, 0.083, 2.51, 0.18, accent) end
     for _, side in ipairs({-1, 1}) do
         local px = x + side * post
         g:box(px, 1.66, 0, width, 3.32, 0.46, accent)
-        g:box(px, 0.27, 0, 0.56, 0.54, 0.59, frame)
+        g:box(px, 0.27, 0, 0.56, 0.54, 0.59, Materials.iron + frame)
         g:box(px, 1.67, 0.241, 0.23, 1.88, 0.037, 0x284540)
         g:box(px, 2.92, 0, 0.57, 0.21, 0.6, cream)
     end
@@ -84,6 +85,7 @@ return function(g, shop, detail)
     end
     for _, spot in ipairs(shop.tables) do Props.table(g, spot.x, spot.z, accent) end
     interior(g, shop, accent)
+    wear(g, shop)
     if shop.index == 2 then
         board(g)
         coffeeSign(g)
