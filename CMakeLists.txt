@@ -93,6 +93,12 @@ target_include_directories(smooth-test PRIVATE native)
 target_link_libraries(smooth-test PRIVATE raylib)
 add_test(NAME smooth COMMAND smooth-test)
 
+add_executable(geometry-stamp-test tests/geometry_stamp.cpp native/graphics/geometry.cpp
+    native/graphics/head_field.cpp native/graphics/plants.cpp native/graphics/layers.cpp)
+target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
+add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
+set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(projection-test tests/projection.cpp)
 target_compile_features(projection-test PRIVATE cxx_std_20)
 target_include_directories(projection-test PRIVATE native)
