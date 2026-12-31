@@ -26,8 +26,10 @@ function Marks:update(renderer, world, actors, avatars, eye, time)
         end
     end
     for id, car in pairs(world.vehicles and world.vehicles.list or {}) do
-        if car.speed ~= 0 and not car.tumbling and near(eye, car, 1.5 * Marks.reach) then
-            cars[id] = self.cars[id] or {speed = car.speed, time = time}
+        local track = self.cars[id]
+        if track and (track.car ~= car or track.spec ~= car.spec) then track = nil end
+        if (track or car.speed ~= 0) and not car.tumbling and near(eye, car, 1.5 * Marks.reach) then
+            cars[id] = track or {car = car, spec = car.spec, speed = car.speed, time = time}
             tyres(cars[id], renderer, world.vehicles, car, moisture, snow, time)
         end
     end

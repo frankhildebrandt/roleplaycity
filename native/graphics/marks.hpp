@@ -21,7 +21,7 @@ struct Mark {
     float above;    // height over the still water in front of a beach
     float exposure; // of that beach to the waves, zero elsewhere
     float open;     // one where rain can fall
-    float unused;
+    float falloff;  // exponential decay per metre along a tyre mark, zero for uniform marks
 };
 static_assert(sizeof(Mark) == 64);
 

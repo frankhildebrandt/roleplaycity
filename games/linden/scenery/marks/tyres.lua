@@ -23,6 +23,10 @@ end
 -- Speeds arrive in steps. Compare them over a tenth of a second and keep the stronger of lock and lateral slip.
 local function slip(track, car, time)
     local dt, speed = time - track.time, abs(car.speed)
+    if speed == 0 then
+        track.speed, track.time, track.brake = 0, time, 0
+        return 0
+    end
     if dt >= 0.12 then
         local braking = (abs(track.speed) - speed) / dt
         track.brake = dt < 0.3 and not (car.spec or Chassis).crank and min(1, max(0, braking - locked) / 4) or 0
@@ -43,6 +47,7 @@ local function pressure(car, wheel, side, yaw, way)
 end
 
 -- Water and grit rub off with distance. A skid scuffs a wider patch, then quickly tapers as grip returns.
+-- Limit the film's contact area before scaling to avoid clipping only the middle of a loaded tyre's first segment.
 local function deposit(mark, patch, load, slide, outside, moisture, snow)
     if not outside then moisture, snow = 0, false end
     if Kinds.pickup(mark, patch, moisture, snow) then
@@ -55,10 +60,12 @@ local function deposit(mark, patch, load, slide, outside, moisture, snow)
         local rubber = 0.85 * max(slide, previous - 0.5 * fade) * (1 - 2 * moisture)
         if rubber > max(0.05, mark.strength or 0) then
             mark.matter, mark.strength, mark.life = Kinds.matter.rubber, rubber, 75 + 100 * rubber
+            mark.falloff = nil
         end
     end
     if mark.matter then
-        mark.strength = min(1, mark.strength * load)
+        local contact = mark.falloff and min(1, load) or load
+        mark.strength = min(1, mark.strength * contact)
         mark.width = mark.width * (1 + 0.25 * (load - 1) + 0.12 * slide)
     end
 end
@@ -67,6 +74,14 @@ end
 local function width(spec)
     if spec.crank then return 0.034 end
     return spec.radius * (spec.cycle and 0.32 or 0.6)
+end
+
+-- Parked tyres keep their grit. Evaporate the remaining film once, when the wheel starts rolling again.
+local function resume(patch, time)
+    if patch.matter == Kinds.matter.wet then
+        patch.amount = patch.amount * math.exp(-(time - patch.stopped) / 10)
+    end
+    patch.stopped = nil
 end
 
 -- Reuse each contact until its wheel leaves the ground. Fast wheels span longer chords.
@@ -85,6 +100,12 @@ local function segment(track, side, car, pitch, bank)
         track[side] = {x = x, y = y, z = z, yaw = car.yaw}
         return
     end
+    if car.speed == 0 then
+        last.x, last.y, last.z, last.yaw = x, y, z, car.yaw
+        last.slide, last.stopped = 0, last.stopped or track.seen
+        return
+    end
+    if last.stopped then resume(last, track.seen) end
     local dx, dy, dz = x - last.x, y - last.y, z - last.z
     local way = sqrt(dx*dx + dz*dz)
     if way < max(0.5, min(2.5, abs(car.speed) * 0.07)) then return end
