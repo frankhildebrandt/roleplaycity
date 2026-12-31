@@ -387,6 +387,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
+    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag(), around.y)));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

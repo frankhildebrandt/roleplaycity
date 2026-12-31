@@ -123,4 +123,32 @@ for step = 0, 5 do
 end
 print(("chipped cracks leave %d holes"):format(holes))
 assert(holes == 0, "Black holes along the cracks")
+
+-- Estimate the visible sky around the origin, as the game does while tiles stream in.
+local function shade(geometry)
+    window.begin()
+    renderer:beginCover(0, 0, 0)
+    renderer:draw(geometry, 0, 0, 0, 0, 0, 0)
+    renderer:endCover()
+    window.finish()
+    for _ = 1, 64 do
+        window.begin()
+        renderer:bakeSky()
+        window.finish()
+    end
+end
+
+-- A block below a wide roof, which the picture leaves out so that both blocks stand in the same light.
+local function roofed(material)
+    shade(solid(function(g)
+        g:box(0, 3.5, 0, 40, 0.3, 40, grey)
+        g:box(0, 0.6, 0, 1.6, 1.2, 1, material + grey)
+    end))
+    return damage(block(material))
+end
+
+local open, room = damage(block(Materials.plaster)), roofed(Materials.plaster)
+local loggia = roofed(Materials.exterior(Materials.plaster))
+print(("chipped plaster in the open %d, in a room %d, on a sheltered facade %d"):format(open, room, loggia))
+assert(open > 100 and loggia > 100 and room == 0, "Only plaster in a room keeps crisp edges")
 print("PASS chipped")
