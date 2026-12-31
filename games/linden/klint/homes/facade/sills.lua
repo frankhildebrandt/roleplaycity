@@ -1,23 +1,33 @@
 local M = require("games.linden.scenery.materials")
-local Paint = require("games.linden.scenery.traces.paint")
+local Profiles = require("games.linden.klint.homes.facade.profiles")
 local Sills = {height=0.11,depth=0.15}
 local clay = {M.concrete+0xab6243,M.concrete+0x90503d,M.lacquer+0x456456}
 local leaves = M.palette(M.leaves,{0x405a38,0x647a44,0x798947})
 local bloom = {0xd48b70,0xe3cd9f,0xb35b51}
 
+-- A workbench or drying rack may already stand against this window. Leave room for the outer leaves.
+local function clear(k,b,x,y,z,w)
+    if not k.furniture then return true end
+    local u,v = b:point(x,z)
+    for _,item in ipairs(k.furniture) do
+        if item.y+item.h>b.y+y and math.abs(v-item.z)<item.d/2+0.24
+            and math.abs(u-item.x)<(item.w+w)/2+0.12 then return false end
+    end
+    return true
+end
+
 -- A shallow trough sits inside the lip, clear of the sash. Leaves grow from the soil at different angles.
 local function herbs(k,b,o,seed)
-    local w,h = 0.32+seed%4*0.055,0.105
+    local w = 0.32+seed%4*0.055
     local x = o.at+(math.floor(seed/7)%2-0.5)*o.width*0.5
     local y,z = o.low,o.line+Sills.depth/2
+    if not clear(k,b,x,y,z,w) then return false end
     local color = clay[math.floor(seed/3)%#clay+1]
     if b.layout=="trailer" or b.layout=="gallery" then color = M.iron+0x81887c
     elseif b.style=="luxury" then color = M.lacquer+0x3e5554 end
-    k:box(x,y+h/2,z,w,h,0.116,color)
-    k:panel(x,y+h-0.021,z+0.064,w,0.019,color-0x151410)
-    Paint.sheet(k,x,y+h+0.005,z,w-0.028,0.088,M.soil+0x594734)
+    local soil = Profiles.trough(k,x,y,z,w,color)
     for i=-3,3 do
-        local u,v = x+i*w*0.13,y+h
+        local u,v = x+i*w*0.13,soil
         local height = 0.085+(seed+i*3)%5*0.021
         local lean = i*0.024+(seed+i)%3*0.023-0.023
         local tip,mid = u+lean,u+lean*0.55
@@ -31,6 +41,7 @@ local function herbs(k,b,o,seed)
             k:tri(tip,top,d,tip+0.007,top+0.048,d,tip-0.031,top+0.028,d+0.014,bud-0x160d08)
         end
     end
+    return true
 end
 
 -- Water collects in one nick and trails down the wall. Tin bleeds rust, stone and timber darken.
@@ -63,8 +74,8 @@ function Sills.draw(k,b,colors)
                 marks = marks+1
             end
             local unit = o.space.unit
-            if o.space.kind=="living" and unit.furnished and seed%5<3 and (not first or o.at*first<0) then
-                herbs(k,b,o,seed+unit.seed)
+            if o.space.kind=="living" and unit.furnished and seed%5<3 and (not first or o.at*first<0)
+                and herbs(k,b,o,seed+unit.seed) then
                 if b.layout~="gallery" or first then break end
                 first = o.at
             end

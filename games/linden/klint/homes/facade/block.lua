@@ -54,6 +54,7 @@ end
 function Block.draw(g,origin,b,detail)
     local h = house(origin,b)
     local k = Kit.new(g,h,detail)
+    if detail==0 then k.furniture = origin.furniture end
     local first = g:vertexCount()
     local color,scheme = Houses.color(h),Masonry.scheme(h)
     local w,d,top = b.w,b.d,h.h-0.39

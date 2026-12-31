@@ -76,6 +76,7 @@ end
 return function(g,origin,b,detail)
     local h = {kind="block",style="estate",seed=b.seed,x=b.x-origin.x,y=b.y,z=b.z-origin.z,facing=b.facing,w=b.w,d=b.d,h=6}
     local k = Kit.new(g,h,detail)
+    if detail==0 then k.furniture = origin.furniture end
     local first = g:vertexCount()
     local list = skins[b.skin]
     local colors = list[(b.seed+b.number)%#list+1]
