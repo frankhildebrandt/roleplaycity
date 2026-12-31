@@ -45,13 +45,16 @@ local function trolley(k)
     tag(k,0.262,0.33,0.03,0.15)
 end
 
--- An old canvas case lies flat on its leather corners. Two straps hold the lid.
+-- An old canvas case lies flat on its leather corners. Two straps hold the lid, and carry the case where the simpler
+-- model leaves out the corners.
 local function canvasCase(k)
     local w,h,d,y = 0.74,0.25,0.48,0.137
+    local foot = k.detail==0 and 0.006 or 0
+    local strap = 0.268-foot
     Surface.pad(k,0,y,0,w,h,d,canvas,0.06,0.035)
     k:box(0,0.16,0,w-0.08,0.012,d+0.006,leather)
     for x=-1,1,2 do
-        Surface.pad(k,x*0.2,y,0,0.046,h+0.012,d+0.012,leather,0.022,0.02,{plain=true})
+        Surface.pad(k,x*0.2,strap/2+foot,0,0.046,strap,d+0.012,leather,0.022,0.02,{plain=true})
         if k.detail==0 then
             k:bevel(x*0.2,0.175,d/2+0.009,0.066,0.05,0.012,brass,0.004)
             for z=-1,1,2 do
@@ -78,7 +81,7 @@ local function barrel(k,color)
         for j=1,steps do
             local a = 2*math.pi*(j-0.5)/steps-math.pi/2
             local y,z = 0.135+0.142*p[2]*math.sin(a),0.145*p[2]*math.cos(a)
-            row[j] = {p[1],p[2]>0.9 and math.max(0,y) or math.max(0.02,y),z}
+            row[j] = {p[1],p[2]<0.9 and math.max(0.02,y) or y<0.011 and 0 or y,z}
         end
         row[steps+1] = row[1]
         rows[i] = row
