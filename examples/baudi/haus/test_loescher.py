@@ -51,6 +51,21 @@ class Extinguisher(unittest.TestCase):
             for h, front in ((0, .279), (.012, .295), (.443, .291), (.49, .281), (.548, .21)):
                 self.assertTrue(np.any(np.isclose(x, 0) & np.isclose(y, h) & np.isclose(z, front)), mesh["name"])
 
+    def test_clearance(self):
+        """Fit one box to the vessel and hose, excluding the plaque and recessed supports."""
+        asset = convert(assemble(ASSETS[NAME]))
+        self.assertEqual(len(asset.colliders), 1)
+        box, = asset.colliders
+        centre = np.array([box[k] for k in ("x", "y", "z")])
+        half = np.array([box[k] for k in ("w", "h", "d")])/2
+        self.assertGreaterEqual(centre[2]-half[2], .05)
+        source = Source(asset.model)
+        part, = source.doc["meshes"][0]["primitives"]
+        points = np.asarray(surface(source, part)[0])
+        body = points[(points[:, 1] < 1) & (points[:, 2] > 0)]
+        np.testing.assert_allclose(centre-half, body.min(axis=0), atol=.001)
+        np.testing.assert_allclose(centre+half, body.max(axis=0), atol=.001)
+
     def test_maps(self):
         """Read the actual imported surface, including enamel, rubber and metal."""
         source = Source((FOLDER / "model.glb").read_bytes())
