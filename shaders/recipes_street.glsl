@@ -14,14 +14,23 @@ Sample asphalt(vec2 uv) {
     return Sample(color, height, rough, 0.78 + 0.22 * stone - 0.30 * pit, 0.0039);
 }
 
-// Cast concrete with faint clouds, sand in the skin and a few open pores.
+// Air pockets and occasional spalls share one set of cells. Where the cement skin wears thin,
+// fine grains of aggregate stand proud of the rough paste and catch more light.
 Sample concrete(vec2 uv) {
-    float cloud = fbm(uv, 5, 0, 5, 0.55), sandy = fbm(uv, 90, 9, 3, 0.7);
+    float cloud = fbm(uv, 5, 0, 5, 0.55), sand = fbm(uv, 90, 9, 2, 0.7) - 0.5;
+    float grit = noise(uv, 233, 43) - 0.5;
     Cell pore = cells(uv, ivec2(37), 4);
-    float hole = step(0.90, pore.id) * (1.0 - smoothstep(0.04, 0.13, pore.radius));
-    float tone = 0.62 + 0.42 * (cloud - 0.5) + 0.30 * (sandy - 0.5) - 0.32 * hole;
+    float hole = smoothstep(0.83, 0.96, pore.id - 1.15 * pore.radius);
+    float spall = (1.0 - smoothstep(0.012, 0.05, pore.id)) * smoothstep(0.02, 0.20, pore.boundary)
+                * (1.0 - smoothstep(0.20, 0.44, pore.radius + 0.45 * sand));
+    float exposed = max(spall, 1.0 - smoothstep(0.26, 0.41, cloud + 0.16 * sand));
+    float stone = exposed * smoothstep(0.15, 0.37, abs(grit)) * (1.0 - hole);
+    float recess = 0.27 * spall + 0.42 * hole;
+    float tone = 0.62 + 0.42 * (cloud - 0.5) + 0.23 * sand + (0.07 + 0.40 * stone) * grit - 0.64 * recess;
+    float height = 0.60 + 0.27 * sand + 0.08 * grit + 0.10 * stone - recess;
+    float rough = mix(0.84 + 0.14 * (0.5 - cloud) - 0.08 * sand, 0.96, spall + hole);
     return Sample(mix(vec3(0.36, 0.35, 0.33), vec3(0.88, 0.87, 0.84), clamp(tone, 0.0, 1.0)),
-                  0.6 + 0.35 * (sandy - 0.5) - 0.5 * hole, 0.84, 1.0 - 0.5 * hole, 0.0035);
+                  height, mix(rough, 0.72, stone), 1.0 - recess + 0.10 * stone * spall, 0.0035);
 }
 
 // The three masks share one relief. Bake the branching fissures and loose aggregate once,
