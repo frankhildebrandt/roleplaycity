@@ -8,14 +8,29 @@ world.vehicles = require("games.linden.vehicles").new(world)
 local targets = require("games.linden.places.woodland")
 local Terrain = Game.layout.terrain
 local expected = {saege = 4, rast = 9, wabe = 6, farn = 57, quelle = 10}
-local millParts = {wald_halle = 1, wald_gatter = 1, wald_rundholz = 6}
+local millParts = {wald_halle = 1, wald_gatter = 1, wald_rundholz = 6, baudi_haus_lichtband = 4}
 local sightlines = 0
+
+-- At end-cap height the brace leaves 5.505 m to the centreline. The trolley occupies the inner 260 mm.
+local function millLight(item, target)
+    local hx, hz = Walk.point(target, 0, -12)
+    local dx, dz = item.x-hx, item.z-hz
+    local c, s = math.cos(target.yaw), math.sin(target.yaw)
+    local x, z = math.abs(dx*c+dz*s), dz*c-dx*s
+    local box = item.shape.bounds
+    assert(item.scale == 1 and math.cos(item.yaw+target.yaw) > .999999)
+    assert(x-box.w/2 > .265 and x+box.w/2 < 5.5, "Mill light hits trolley or brace")
+    local overlap = item.y-world:height(hx, hz)+box.y+box.h/2-4.785
+    assert(math.min(math.abs(z+4), math.abs(z+12)) < .03 and overlap > .004 and overlap < .01,
+        "Mill light hangers miss the tie beam")
+end
 
 -- Check the saw against its floor marks and the timber supports against the yard.
 local function mill(item, target)
     local id, box = item.shape.id, item.shape.bounds
     if not millParts[id] then return end
     millParts[id] = millParts[id]-1
+    if id == "baudi_haus_lichtband" then return millLight(item, target) end
     local bottom = item.y + (box.y-box.h/2)*item.scale
     local floor = world:height(item.x, item.z)
     if id ~= "wald_rundholz" then
