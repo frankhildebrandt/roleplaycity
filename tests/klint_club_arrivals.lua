@@ -9,18 +9,39 @@ local Profile = require("games.linden.klint.lanes.profile")
 local radius = Game.radius
 
 -- Check the footprint on the corner ramps and keep the doorway and bus catchment clear.
-local function pavement(world,p,guest)
+local function pavement(world,p,guest,first)
     local x,z = guest.x,guest.z
     local depth = z-p.origin.z
+    if first then assert(math.abs(x-p.x)<2 and math.abs(z-p.z)<2,p.name) end
     assert(depth>radius and depth+radius<Profile.wall-Profile.road,p.name)
     assert(math.abs(x-p.origin.x)>1.1+radius and not Routes.near(guest),p.name)
     assert(not world:blocked(x,z,radius+0.05),p.name)
     assert(not world.occupants:occupied(guest,x,z,world:height(x,z)),p.name)
+    -- Overflow stays on the same stretch of pavement, without crossing a side street.
+    local side = x<p.x and -1 or 1
+    for step=1,math.abs(x-p.x) do
+        assert(Walk.lift(p.x+side*step,p.z)>Walk.road,p.name)
+    end
     for _,dx in ipairs({-radius,0,radius}) do
         for _,dz in ipairs({-radius,0,radius}) do
             assert(Walk.lift(x+dx,z+dz)>Walk.road,("Pavement at %.2f / %.2f"):format(x,z))
         end
     end
+end
+
+-- Try a step between stationary neighbours, restoring the guest before the next probe.
+local function canStep(world,p,guest,minimum)
+    local x,z = guest.x,guest.z
+    for i=0,23 do
+        local angle = math.pi*i/12
+        world:move(guest,0.7*math.cos(angle),0.7*math.sin(angle),radius)
+        local u,v = guest.x,guest.z
+        guest.x,guest.z = x,z
+        local depth = v-p.origin.z
+        if (u-x)^2+(v-z)^2>=minimum^2 and depth>radius and depth+radius<Profile.wall-Profile.road
+            and Walk.lift(u,v)>Walk.road then return true end
+    end
+    return false
 end
 
 -- The first guest can still walk through the automatic doors with everyone else outside.
@@ -74,7 +95,11 @@ local function party(world,p,seats)
         assert(not rider.state.sitting and rider.x==spot.x and rider.z==spot.z)
         assert(Routes.near(rider)==Routes.stops.crown)
     end
-    for id=#seats+1,Game.capacity do pavement(world,p,players[id]) end
+    for id=#seats+1,Game.capacity do
+        local first = Game.capacity-id<16
+        pavement(world,p,players[id],first)
+        assert(canStep(world,p,players[id],first and 0.25 or 0.025),p.name.." trapped guest "..id)
+    end
     enter(world,p,players,players[Game.capacity])
 end
 
