@@ -17,11 +17,10 @@ void masonry(bool salt, float joint, vec4 fleck, float exposure, float near, ino
 
 const float splashHeight = 0.33;
 
-// Match the runoff field in wear.glsl. The first value feeds porous walls,
-// the second is dirt splashed onto any surface, including steel.
+// The first value feeds porous walls, the second is dirt splashed onto any surface, including steel.
 vec2 pavingWater(float stain, float grit) {
-    vec4 dirt = noiseOn(level, 0.072);
-    float runoff = smoothstep(0.51, 0.73, dirt.a + 0.22 * (dirt.g - 0.5));
+    vec4 dirt;
+    float runoff = pavingRunoff(dirt);
     float pool = smoothstep(0.36, 0.67, 0.56 * dirt.r + 0.44 * stain);
     float reach = 1.0 - smoothstep(0.0, mix(0.12, splashHeight, runoff), uv.y);
     return vec2(0.09 + 0.43 * pool + 0.15 * runoff, reach * (0.21 + 0.52 * runoff + 0.27 * grit));
