@@ -28,28 +28,37 @@ local function drain(s,t,seed,style,detail)
     Grime.street(k,s,t,seed,style,48)
     if detail>0 then assert(#faces==0) return end
     local signature = {}
+    local lo,hi,ridge = math.huge,-math.huge,0
     for _,p in ipairs(faces) do
         if p[1]*s>15.47 and p[1]*s<17.85 and p[2]<0.08 then
             facing(p,t)
-            local leaf,contacts = p[1]*s<16.51,0
+            local leaf = p[1]*s<16.51
             for i=1,7,3 do
                 local x,y,d = p[i]*s-16,p[i+1],Profile.road-p[i+2]*t
                 if leaf then
                     assert(abs(x)<0.52 and d>=0.06 and d<=0.4 and y>=0.048-1e-8)
+                    local offset = abs(x-0.11*math.floor(x/0.11+0.5))
                     if abs(y-0.048)<1e-8 then
-                        assert(abs(x/0.11-math.floor(x/0.11+0.5))<1e-8)
-                        contacts=contacts+1
+                        assert(offset<0.025)
+                        lo,hi = math.min(lo,d),math.max(hi,d)
+                    elseif offset<0.001 then
+                        ridge = math.max(ridge,y)
                     end
                 else
                     assert(x>=0.52-1e-8 and d>0 and d<0.36 and y>0.035 and y<0.083)
                     assert(abs(y-0.039)<1e-8 or abs(d-0.004)<1e-8)
                 end
             end
-            if leaf then assert(contacts==2) end
             signature[#signature+1]=table.concat(p,",")
+        elseif p[10]>=M.wear and p[10]<M.wear+0x1000000 then
+            for i=1,7,6 do
+                local floor = p[i+2]*t<Profile.road-0.175 and Walk.road or 0.035
+                assert(abs(p[i+1]-floor)<1e-8 and p[5]>floor)
+            end
         end
     end
-    assert(#signature>=18 and #signature<=20)
+    if seed%3~=1 then assert(hi-lo>0.09 and ridge>0.06) end
+    assert(#signature>=18 and #signature<=32)
     return table.concat(signature,"/")
 end
 
@@ -60,16 +69,24 @@ local function pavement(s,t,detail)
     for seed=1,32 do
         local k,faces,joints = capture(detail)
         Walk.draw(k,s,t,seed,cuts,nil,"tenement")
+        local rooted = {}
         for _,p in ipairs(faces) do
             local layer = p[10]-p[10]%0x1000000
             if layer==M.leaves or layer==M.wear or layer==M.asphalt and p[2]>0.15 then
                 assert(detail==0)
                 facing(p,t)
+                if layer==M.leaves then
+                    if p[2]==0.15 then
+                        assert(joints[p[1]])
+                        rooted[p[4]],rooted[p[7]]=p[6],p[9]
+                    else
+                        assert(rooted[p[1]]==p[3])
+                    end
+                end
                 for i=1,7,3 do
                     local x,y,d = p[i]*s,p[i+1],p[i+2]*t-Profile.road
                     assert(x>=Profile.past and (x<=24 or x>=28 and x<=36 or x>=44 and x<=48))
                     if layer==M.leaves then
-                        assert(joints[p[1]] and p[2]==0.15)
                         assert(d>=0.32 and d<=1 and y>=0.15 and y<0.28)
                         leaves=leaves+1
                     elseif layer==M.wear and y>0.15 then

@@ -24,7 +24,7 @@ local sediment = M.palette(M.soil,{0x453e34,0x35312b,0x574837})
 local flakes = M.palette(M.wear,{0x805831,0x665131,0x91703f,0x5d5137})
 
 -- Local +Z points into the kerb. Runoff collects the darkest sediment against the stone.
-local function drift(k,seed,style)
+local function drift(k,seed,style,grid)
     local width = 0.46+seed%9*0.078
     Paint.spot(k,0,0.004,-0.13,width,0.098,sediment[seed%3+1],edge)
     Paint.spot(k,-width*0.31,0.006,-0.082,width*0.53,0.061,M.soil+0x302b25,wet)
@@ -33,8 +33,14 @@ local function drift(k,seed,style)
         local z = -0.07-0.037*((seed+i*3)%5)
         local dx,dz = 0.018+i*0.004,0.028*math.sin(seed+57*i)
         local color = flakes[(seed+i)%4+1]
-        k:tri(x-dx,0.009,z-dz,x-dz/2,0.013,z+dx/2,x+dx,0.009,z+dz,color)
-        k:tri(x+dx,0.009,z+dz,x+dz/2,0.01,z-dx/2,x-dx,0.009,z-dz,color)
+        -- Both tips settle on the gutter or on the asphalt five millimetres below it.
+        local lo,hi = 0.009,0.009
+        if grid then
+            lo = z-dz < -0.175 and -0.005 or 0
+            hi = z+dz < -0.175 and -0.005 or 0
+        end
+        k:tri(x-dx,lo,z-dz,x-dz/2,0.013,z+dx/2,x+dx,hi,z+dz,color)
+        k:tri(x+dx,hi,z+dz,x+dz/2,0.01,z-dx/2,x-dx,lo,z-dz,color)
     end
     local items = litter[style]
     if not items and seed%4~=0 then return end
@@ -57,8 +63,8 @@ function Grime.street(k,s,t,seed,style,finish)
     local track = tracks[math.floor(seed/19)%#tracks+1]
     track(k:at((26+seed%18)*s,0.031,(kerb-1.03)*t,yaw+seed%35-17))
     local x = 19+seed%math.floor(finish-20)
-    drift(k:at(x*s,0.035,kerb*t,yaw),seed,style)
-    if litter[style] and seed%3~=0 then drift(k:at(14.24*s,0.035,kerb*t,yaw),seed+31,style) end
+    drift(k:at(x*s,0.035,kerb*t,yaw),seed,style,true)
+    if litter[style] and seed%3~=0 then drift(k:at(14.24*s,0.035,kerb*t,yaw),seed+31,style,true) end
     if seed%3==0 or style=="mill" then
         local draw = stains[style] or Spills.kaffeelache
         draw(k:at((x-1.6)*s,0.154,(kerb+1.4)*t,yaw+seed%49-24))
