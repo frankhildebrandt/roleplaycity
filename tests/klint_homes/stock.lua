@@ -25,8 +25,9 @@ local function flat(b,unit)
     assert(Categories[unit.category],unit.id)
 end
 
--- Windows and glazed doors of a room lie in its outer wall.
+-- Windows and glazed doors of a room lie in its outer wall. An open sleeping area shares the light of the living room.
 local function lit(plan,s)
+    if s.open then return true end
     for _,o in ipairs(plan.openings) do if o.space==s then return true end end
     for _,d in ipairs(plan.doors) do
         if (d.style=="terrace" or d.style=="house") and (near(d.z,s.z1) or near(d.z,s.z2)) and d.x>s.x1 and d.x<s.x2 then return true end

@@ -6,6 +6,8 @@ local Villa = require("games.linden.klint.homes.villa")
 local Stock = {level=0.02}
 local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas"}
 local shell,cap = 0.12,0.39
+-- Wide window bays give rooms in which the camera stays behind the figure. Halls and corridors grow with them.
+local slim,wide = {corridor=1.7,strip=1.3},{corridor=2.2,strip=1.6,rhythm=4.2}
 local lists,near = {},Buckets.new(48)
 
 -- The top floor keeps its stair and its shafts. Everything else becomes open deck.
@@ -42,9 +44,10 @@ local function block(p,b)
     local base,step = p.base or 4.12,b.style=="loft" and 4 or 3.2
     local count = p.storeys or p.floors
     b.h = base+count*step+cap
-    b.front,b.pitch = (b.d-1.7)/2,step
-    b.bays = Bays(b,b.w,count*step)
-    b.sides = Bays(b,b.d,count*step)
+    b.front,b.pitch = (b.d-b.corridor)/2,step
+    local wall = {style=b.style,seed=b.seed,h=b.h,rhythm=b.rhythm}
+    b.bays = Bays(wall,b.w,count*step)
+    b.sides = Bays(wall,b.d,count*step)
     b.gap = b.bays.gap
     b.heights = {[0]=p.raised or 0}
     for n=1,p.floors do b.heights[n] = base+((p.served and p.served[n] or n)-1)*step end
@@ -98,7 +101,7 @@ local function resident(p,b)
         local wing,side = b.w*0.41,(n+1+host.seed)%2==0 and 1 or -1
         return -side*wing/2-(span-wing)/2,-side*wing/2+(span-wing)/2
     end
-    b.front,b.pitch,b.style = math.max(7.1,(b.d-1.7)/2),step,"villa"
+    b.front,b.pitch,b.style = math.max(7.1,(b.d-b.corridor)/2),step,"villa"
     p.floors = host.floors-2
     local count = math.floor(b.w/2.25)
     local gap = b.w/count
@@ -115,6 +118,7 @@ local function describe(p)
         style=p.style,skin=p.skin,shop=p.shop,layout=p.layout or "block",shared=p.shared,yard=p.yard,raised=p.raised,above=p.above,
         served=p.served,floors=p.floors,site=p,residents=true,
         spec={balconies=p.balconies,loft=p.loft,stairs=p.stairs,halves=p.halves,garden=p.garden,flip=p.flip,form=p.form}}
+    for name,value in pairs(p.spacious and wide or slim) do b[name] = value end
     if b.layout=="villa" then
         Villa.measure(b,owner(p.address))
         p.floors,b.decor = #b.form,decor

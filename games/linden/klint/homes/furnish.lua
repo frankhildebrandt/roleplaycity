@@ -97,7 +97,7 @@ function Furnish.level(level,objects)
             local arranged = level.building.decor and (space.kind=="kitchen" or not bare) and level.building.decor(level,objects,space)
             if fixed and not arranged then outfit(ctx,fixed(class,seed)) end
             if loose and not bare and not arranged then
-                run(ctx,loose(class,unit and unit.rooms==1,(space.x2-space.x1)*(space.z2-space.z1)))
+                run(ctx,loose(class,unit and unit.rooms==1,(space.x2-space.x1)*(space.z2-space.z1),space.open~=nil))
             end
         end
     end

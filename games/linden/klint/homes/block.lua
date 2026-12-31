@@ -1,7 +1,7 @@
 local Flats = require("games.linden.klint.homes.flats")
 local Slot = require("games.linden.klint.homes.slot")
 local Units = require("games.linden.klint.homes.units")
-local Block = {corridor=1.7}
+local Block = {}
 local shaft = 4.6
 local common = {W="laundry",B="bins",C="cellar",G="lounge"}
 
@@ -46,12 +46,13 @@ local function flat(b,plan,s,item,seed)
         plan:flight(s:x(s.stair.u),s:z(s.stair.v),s.side,s.stair.half,s.stair.v,plan.level+1,s.unit)
     else
         local living,beds = mix(item.bays,s.gap,seed)
+        if b.rhythm and item.bays==3 then living,beds = 1,2 end
         if living==0 then
             s.unit.form = b.spec.loft and "Loft" or "Studio"
             Flats.studio(s)
         else
             s.unit.form = b.spec.loft and "Loft" or "Wohnung"
-            Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed)
+            Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed,b.rhythm and beds==1 and seed%2==0)
         end
     end
     local d = s:across(s.entry,s.depth,-1,"flat",0.94)
@@ -120,7 +121,7 @@ function Block.row(b,plan,text,facade,inner,upper,open)
     for i,item in ipairs(read(text)) do
         local width = item.bays*b.gap
         local s = Slot.new(plan,x,x+width,facade,inner,previous=="F" and i%2==0)
-        s.gap = b.gap
+        s.gap,s.strip = b.gap,b.strip
         if item.kind=="F" or item.kind=="M" or item.kind=="U" then
             flat(b,plan,s,item,seed+i*7)
             balcony(b,plan,s,item,seed+i*7)
@@ -151,7 +152,7 @@ end
 
 function Block.storey(b,plan,spec,upper)
     local front = b.d/2-b.front
-    local rear = front-Block.corridor
+    local rear = front-b.corridor
     corridor(b,plan,spec,front,rear)
     Block.row(b,plan,spec.front,b.d/2+(plan.level==0 and b.porch or 0),front,upper,spec.open)
     Block.row(b,plan,spec.rear,-b.d/2,rear,upper,spec.open)
