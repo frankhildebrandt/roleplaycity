@@ -2,11 +2,14 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Slab = require("games.linden.klint.homes.facade.slab")
+local Drain = require("games.linden.klint.houses.drain")
 local windows = require("games.linden.klint.houses.windows")
 local roof = require("games.linden.klint.houses.roofs")
 local M = require("games.linden.scenery.materials")
 local Shell = {}
 local plaster,stone,brass = M.plaster+0xefe3cc,M.concrete+0xbba88d,0xc3a36a
+-- The 2.08 m frame leaves 21 cm at either end of the narrowest 2.5 m wing.
+local reveal = 0.21
 
 -- The street wall is split at the two sliding leaves. All other bays are fixed.
 function Shell.fit(b)
@@ -49,6 +52,11 @@ local function flats(k,b,rise,color)
     local delta = rise-4.12
     local block = setmetatable({x=k.x,z=k.z-b.d/2,y=k.y+delta,h=b.h-k.y-delta},{__index=b})
     local kit = Kit.new(k.g,block,k.detail)
+    -- Keep the outlet at street level. The stair hall on the left retains its recessed wall.
+    if k.detail==0 then
+        kit.drainFloor = -delta
+        if not b.homes or Drain.position(b)>0 then kit.drainInset=reveal/2 end
+    end
     local w,d,top = b.w-0.24,b.d-0.24,block.h-0.39
     for s=-1,1,2 do
         local front = Wall.new(kit,w,s*d/2,color)
@@ -82,13 +90,18 @@ function Shell.draw(k,b,site)
     if b.homes then k:box(-half,h/2,0.1,0.36,h,0.45,stone) end
     for s=b.homes and 1 or -1,1,2 do
         local x = s*(half+wing/2)
+        -- Terminate the projecting stone before the pipe. Keep the glazed bay on its centreline.
+        local edge = s*Drain.position(b)>0 and reveal or 0
+        local cut = edge>0 and math.max(0,1.36-wing/2+edge) or 0
         k:box(x,h/2-0.2,-site.depth/2,wing,h+0.4,site.depth,skin)
-        k:box(x,0.28,0.06,wing,0.56,0.18,stone)
+        k:box(x-s*edge/2,0.28,0.06,wing-edge,0.56,0.18,stone)
         k:box(x,1.47,0.13,2.08,2.94,0.22,trim)
         k:box(x,1.61,0.25,1.76,2.47,0.06,M.glass+0x354543)
         k:box(x,1.62,0.3,0.075,2.59,0.07,brass)
-        k:box(x,3.04,0.51,2.72,0.21,1.35,stone)
-        k:box(x+1.24,1.35,0.11,0.25,0.46,0.12,trim)
+        k:box(x-s*cut/2,3.04,0.51,2.72-cut,0.21,1.35,stone)
+        -- On narrow wings the case fits on the pilaster. Elsewhere extend its back to the wall.
+        if wing<2.8 then k:box(s*half,1.35,0.38,0.25,0.46,0.12,trim)
+        else k:box(x+1.24,1.35,0.082,0.25,0.46,0.176,trim) end
         k:box(s*half,h/2,0.1,0.36,h,0.45,stone)
     end
 end

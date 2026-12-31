@@ -3,10 +3,19 @@ local Drain = {}
 local steel = M.iron+0x363b3e
 local bands = {M.iron+0x665549,M.iron+0x69716b,M.iron+0x484c4b}
 
--- The street frame includes 12 cm of trim beyond each end of the actual wall.
-function Drain.position(b)
+-- The street frame includes 12 cm of trim. Rebuilt wings reach the full plot width.
+function Drain.position(b,inset)
     local side = b.seed%2==0 and 1 or -1
-    return side*(b.w/2-(b.residents and 0.228 or 0.28))
+    return side*(b.w/2-(inset or (b.residents and 0.228 or 0.28)))
+end
+
+-- Only the facets change at the first LOD boundary. Flush wings carry the pipe further out.
+function Drain.outlet(k,b,stop)
+    local x = Drain.position(b,k.drainInset)
+    local z = b.d/2+(k.drainInset and 0.10 or 0.045)
+    local floor = k.drainFloor or 0
+    k:tube(x,floor+0.14,z,x,stop or 3.722,z,0.059,0.059,k.detail==0 and 8 or 6,steel)
+    return x,z,floor
 end
 
 -- A flared socket covers each joint. Its short fixing runs back into the masonry.
@@ -19,16 +28,26 @@ end
 -- carry it over the belt course, with a swept connection to the same outlet below.
 function Drain.draw(k,wall,top,scheme)
     local b = k.b
-    local x,z = Drain.position(b),wall+0.165
+    local hidden = scheme.piers or b.frontage and (b.style=="tenement" or b.style=="quay" or b.style=="mill")
+    local lowBend = not hidden and (k.drainInset~=nil or k.drainFloor~=nil)
+    local x,z,floor = Drain.outlet(k,b,lowBend and 3.39)
+    local backing = k.drainInset and b.d/2 or wall
     local metal = bands[math.floor(b.seed/17)%#bands+1]
-    k:tube(x,0.14,z,x,3.722,z,0.059,0.059,8,steel)
-    socket(k,x,0.34,z,wall,metal)
-    socket(k,x,2.93,z,wall,metal)
-    if scheme.piers or b.frontage and (b.style=="tenement" or b.style=="quay" or b.style=="mill") then return end
-    local upper = wall+0.374
-    k:tube(x,3.808,z,x,4.147,upper,0.059,0.059,8,steel)
-    k:tube(x,4.135,upper,x,top-0.29,upper,0.059,0.059,8,steel)
-    socket(k,x,4.148,upper,wall,metal)
+    socket(k,x,floor+0.34,z,backing,metal)
+    socket(k,x,floor+2.93,z,backing,metal)
+    if floor < -3 then socket(k,x,2.93,z,backing,metal) end
+    if hidden then return end
+    -- Swing clear below the projecting shop slab and return to the narrower upper wall.
+    local upper = wall+(lowBend and 0.404 or 0.374)
+    if lowBend then
+        local u = Drain.position(b)
+        k:tube(x,3.36,z,u,3.65,upper,0.059,0.059,8,steel)
+        x = u
+    else
+        k:tube(x,3.808,z,x,4.147,upper,0.059,0.059,8,steel)
+    end
+    k:tube(x,lowBend and 3.62 or 4.135,upper,x,top-0.29,upper,0.059,0.059,8,steel)
+    socket(k,x,lowBend and 4.21 or 4.148,upper,wall,metal)
     -- Anchor the upper fixings at floor lines, below the boarded shutters.
     local rise = top-4.12
     local pitch = (b.style=="mill" or b.style=="loft") and 4 or 3.2
