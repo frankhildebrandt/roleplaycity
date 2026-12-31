@@ -1,5 +1,5 @@
 -- Measure the drinks and the stock of the Velvet Finch with plain LuaJIT.
-package.path = "./?.lua;./?/init.lua;"..package.path
+if not ... then package.path = "./?.lua;./?/init.lua;"..package.path end
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local cocktails = require("games.linden.klint.clubs.cocktails")

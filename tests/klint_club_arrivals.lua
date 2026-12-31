@@ -26,12 +26,14 @@ end
 -- The first guest can still walk through the automatic doors with everyone else outside.
 local function enter(world,p,players,guest)
     local o = p.origin
-    world:move(guest,o.x-guest.x,o.z+1.05-guest.z,radius)
+    local door = assert(world:nearDoor({x=o.x,z=o.z,state={}},Game.reach))
+    assert(door.id==o.door,p.name)
+    world:move(guest,o.x-guest.x,door.z+1.05-guest.z,radius)
     guest.move = {x=0,z=-1}
     Game.updateDoors(world,players,0.5,radius)
     assert(world.open[o.door],p.name)
     world:move(guest,0,-2,radius)
-    assert(guest.z<o.z-radius,p.name)
+    assert(guest.z<door.z-radius,p.name)
     guest.move = nil
     Game.updateDoors(world,players,3,radius)
     assert(not world.open[o.door],p.name)
