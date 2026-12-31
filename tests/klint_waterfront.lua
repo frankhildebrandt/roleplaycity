@@ -97,20 +97,20 @@ assert(world:blocked(-426,12755,radius) and world:blocked(-415.53,12763,radius))
 -- Both sidewalks cross the landings. The raised slab ends at the physical deck edge.
 for _,b in ipairs(Plan.bridges) do
     for side=-1,1,2 do
-        local z = b.z+side*6.1
+        local z = b.z+side*7.6
         walk(b.x-96,z,b.x+96,z)
-        assert(world.terrain.blocked(b.x,b.z+side*8.15),b.name)
-        assert(world:blocked(b.x-79,b.z+side*7.64,radius),b.name)
-        assert(world:blocked(b.x+79,b.z+side*7.64,radius),b.name)
+        assert(world.terrain.blocked(b.x,b.z+side*9.65),b.name)
+        assert(world:blocked(b.x-79,b.z+side*9.14,radius),b.name)
+        assert(world:blocked(b.x+79,b.z+side*9.14,radius),b.name)
         if b.kind=="cable" then
-            assert(world:blocked(b.x-48,b.z+side*6.6,radius),b.name)
+            assert(world:blocked(b.x-48,b.z+side*8.1,radius),b.name)
         end
     end
 end
 
 for side=-1,1,2 do
-    assert(world:blocked(711,12264+side*7.64,radius),"Pilot Bridge west parapet")
-    walk(706,12264+side*6.4,706,12264+side*9)
+    assert(world:blocked(711,12264+side*9.14,radius),"Pilot Bridge west parapet")
+    walk(706,12264+side*7.9,706,12264+side*10.5)
     for _,link in ipairs(Plan.links) do
         local a,b = link.a,link.b
         local yaw = math.atan2(b.x-a.x,b.z-a.z)

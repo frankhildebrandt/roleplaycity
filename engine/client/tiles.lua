@@ -34,7 +34,17 @@ function Tiles:release()
 end
 
 local function retire(self, tile)
-    if self.cache then self.cache:keep(tile) else tile.mesh:release() end
+    if self.cache and not tile.stale then self.cache:keep(tile) else tile.mesh:release() end
+end
+
+-- Something in a cell has changed. Its visible mesh stays until the new one is ready and never comes back.
+function Tiles:renew(cell)
+    local id = cell.id
+    if self.cache then self.cache:forget(cell) end
+    for _, tiles in ipairs({self.loaded, self.pending or {}, self.fades}) do
+        if tiles[id] then tiles[id].stale = true end
+    end
+    self.changed = true
 end
 
 -- Keep only the previous visible mesh until its last blended frame or a change of footprint.
@@ -102,12 +112,12 @@ function Tiles:request(point)
         local dx, dz = cell.x - point.x, cell.z - point.z
         local tile = target[cell.id]
         local detail = level(max(abs(dx), abs(dz)), self.detail, not self.dirty and tile, self.lod)
-        if not tile or tile.detail ~= detail then
+        if not tile or tile.stale or tile.detail ~= detail then
             queue[#queue + 1] = {cell = cell, detail = detail, distance = dx*dx + dz*dz}
         end
     end
     table.sort(queue, function(a, b) return a.distance > b.distance end)
-    self.queue, self.x, self.z, self.dirty = queue, point.x, point.z, false
+    self.queue, self.x, self.z, self.dirty, self.changed = queue, point.x, point.z, false, false
 end
 
 -- Include cell generation in the budget shared with the horizon and upcoming object materials.
@@ -116,7 +126,7 @@ function Tiles:update(point, budget, warmup, loading)
     local fade = not warmup and self.transition > 0
     expire(self, fade and self.now or math.huge)
     local deadline = self.now + (budget or budgetSeconds[self.detail])
-    if self.dirty or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
+    if self.dirty or self.changed or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
         self:request(point)
     end
     local target = self.pending or self.loaded
@@ -127,7 +137,7 @@ function Tiles:update(point, budget, warmup, loading)
         local previous = self.fades[id]
         local start = self.now
         self.fades[id] = nil
-        if previous and previous.detail == tile.detail then
+        if previous and previous.detail == tile.detail and not previous.stale then
             tile.mesh = previous.mesh
             local progress = (self.now - previous.start) / previous.duration
             start = self.now - (1 - progress) * self.transition
@@ -138,7 +148,7 @@ function Tiles:update(point, budget, warmup, loading)
         local visible = old and self.loaded[id] == old
         target[id], self.batch = tile, nil
         if visible then self.loaded[id] = tile end
-        if visible and fade then
+        if visible and fade and not old.stale then
             old.start, old.duration = start, self.transition
             self.fades[id] = old
         elseif old then

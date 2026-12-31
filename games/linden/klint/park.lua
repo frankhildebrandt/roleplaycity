@@ -22,12 +22,17 @@ function terrain.sample(x, z)
     return 0, lawn and "grass" or "forest"
 end
 
+-- The slip roads of the Crosscut Expressway run above the south eastern edge.
+local function overhung(x, z, radius)
+    return x>=372-radius and z>=12145-radius
+end
+
 local function clear(x, z, radius)
-    if x>=372-radius and z>=12148-radius then return false end
-    return Paths.clear(x-origin.x,z-origin.z,radius)
+    return not overhung(x,z,radius) and Paths.clear(x-origin.x,z-origin.z,radius)
 end
 
 local function avenue(cell, x, z)
+    if overhung(x+origin.x,z+origin.z,0) then return end
     local form = Species.lime
     local seed = x*7+z*13
     local tree = {

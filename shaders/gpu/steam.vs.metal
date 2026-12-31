@@ -695,44 +695,53 @@ float sunlight(thread const float3& n, thread float4& weather, constant Frame& _
     spvUnsafeArray<float4, 3> _2066 = spvUnsafeArray<float4, 3>({ inLayer(param, param_1, _259, offset), inLayer(param_2, param_3, _259, offset), inLayer(param_4, param_5, _259, offset) });
     spvUnsafeArray<float4, 3> at = _2066;
     bool _2070 = _259.penumbra > 0.0;
-    bool _2079;
+    bool _2077;
     if (_2070)
     {
-        _2079 = dot(n, float3(_259.sun)) > (-0.3499999940395355224609375);
+        _2077 = weather.x < 0.9900000095367431640625;
     }
     else
     {
-        _2079 = _2070;
+        _2077 = _2070;
     }
-    float2 _2080;
-    if (_2079)
+    bool _2086;
+    if (_2077)
+    {
+        _2086 = dot(n, float3(_259.sun)) > (-0.3499999940395355224609375);
+    }
+    else
+    {
+        _2086 = _2077;
+    }
+    float2 _2087;
+    if (_2086)
     {
         spvUnsafeArray<float4, 3> param_6 = at;
-        _2080 = softEdge(param_6, weather, _259, shadowDepth, shadowDepthSmplr);
+        _2087 = softEdge(param_6, weather, _259, shadowDepth, shadowDepthSmplr);
     }
     else
     {
-        _2080 = float2(0.0);
+        _2087 = float2(0.0);
     }
-    float2 edge = _2080;
+    float2 edge = _2087;
     float light = 0.0;
     float open = 1.0;
-    float _2148;
+    float _2155;
     for (int i = 0; (i < 3) && (open > 0.0040000001899898052215576171875); i++)
     {
         float width = edge.x / fast::max(_259.cascade[i].x, 9.9999997473787516355514526367188e-05);
         float share = open * at[i].w;
-        bool _2116 = i < 2;
-        bool _2124;
-        if (_2116)
+        bool _2123 = i < 2;
+        bool _2131;
+        if (_2123)
         {
-            _2124 = at[i + 1].w > 0.0;
+            _2131 = at[i + 1].w > 0.0;
         }
         else
         {
-            _2124 = _2116;
+            _2131 = _2123;
         }
-        if (_2124)
+        if (_2131)
         {
             share *= (1.0 - smoothstep(12.0, 16.0, width));
         }
@@ -746,14 +755,14 @@ float sunlight(thread const float3& n, thread float4& weather, constant Frame& _
             float3 param_7 = at[i].xyz;
             float param_8 = float(i);
             float param_9 = _259.cascade[i].y;
-            float _2163 = tent(param_7, param_8, param_9, shadowMap, shadowMapSmplr);
-            _2148 = _2163;
+            float _2170 = tent(param_7, param_8, param_9, shadowMap, shadowMapSmplr);
+            _2155 = _2170;
         }
         else
         {
-            _2148 = 0.0;
+            _2155 = 0.0;
         }
-        float hit = _2148;
+        float hit = _2155;
         if (soft > 0.0)
         {
             float3 param_10 = at[i].xyz;
@@ -816,23 +825,23 @@ float twinLobe(thread const float3& ray, thread const Spot& spot, thread const f
 }
 
 static inline __attribute__((always_inline))
-float coneIn(thread const int& i, thread const float3& path, const device Lamps& _2854)
+float coneIn(thread const int& i, thread const float3& path, const device Lamps& _2861)
 {
-    if (_2854.lamp[i].place > (-1.5))
+    if (_2861.lamp[i].place > (-1.5))
     {
         return 1.0;
     }
-    int _2867 = int((-1.5) - _2854.lamp[i].place);
+    int _2874 = int((-1.5) - _2861.lamp[i].place);
     Spot spot;
-    spot.axis = float3(_2854.spots[_2867].axis);
-    spot.stop = _2854.spots[_2867].stop;
-    spot.slope = _2854.spots[_2867].slope;
-    spot.lift = _2854.spots[_2867].lift;
-    spot.twin = _2854.spots[_2867].twin;
-    spot.picture = _2854.spots[_2867].picture;
-    spot.shade = _2854.spots[_2867].shade;
-    spot.range = _2854.spots[_2867].range;
-    spot.right = _2854.spots[_2867].right;
+    spot.axis = float3(_2861.spots[_2874].axis);
+    spot.stop = _2861.spots[_2874].stop;
+    spot.slope = _2861.spots[_2874].slope;
+    spot.lift = _2861.spots[_2874].lift;
+    spot.twin = _2861.spots[_2874].twin;
+    spot.picture = _2861.spots[_2874].picture;
+    spot.shade = _2861.spots[_2874].shade;
+    spot.range = _2861.spots[_2874].range;
+    spot.right = _2861.spots[_2874].right;
     float3 right = float3(spot.right.x, 0.0, spot.right.y);
     float3 up = cross(right, spot.axis);
     float open = 1.0 - smoothstep(spot.stop + 0.300000011920928955078125, spot.stop + 0.60000002384185791015625, dot(path, spot.axis));
@@ -844,27 +853,27 @@ float coneIn(thread const int& i, thread const float3& path, const device Lamps&
 }
 
 static inline __attribute__((always_inline))
-float3 lampsIn(thread const float3& outward, thread const float3& ray, thread float3& position, const device Lamps& _2854, constant Draw& _2940)
+float3 lampsIn(thread const float3& outward, thread const float3& ray, thread float3& position, const device Lamps& _2861, constant Draw& _2947)
 {
     float3 sum = float3(0.0);
-    float _3001;
-    for (int i = 0; i < _2940.lampCount; i++)
+    float _3008;
+    for (int i = 0; i < _2947.lampCount; i++)
     {
-        float3 path = float3(_2854.lamp[i].position) - position;
+        float3 path = float3(_2861.lamp[i].position) - position;
         float d2 = dot(path, path);
-        float edge = d2 * _2854.lamp[i].edge;
-        bool cone = _2854.lamp[i].place < (-1.5);
-        bool _2967 = edge >= 1.0;
-        bool _2978;
-        if (!_2967)
+        float edge = d2 * _2861.lamp[i].edge;
+        bool cone = _2861.lamp[i].place < (-1.5);
+        bool _2974 = edge >= 1.0;
+        bool _2985;
+        if (!_2974)
         {
-            _2978 = (_2854.lamp[i].halo == 0.0) && (!cone);
+            _2985 = (_2861.lamp[i].halo == 0.0) && (!cone);
         }
         else
         {
-            _2978 = _2967;
+            _2985 = _2974;
         }
-        if (_2978)
+        if (_2985)
         {
             continue;
         }
@@ -873,16 +882,16 @@ float3 lampsIn(thread const float3& outward, thread const float3& ray, thread fl
         float wrap = 0.62000000476837158203125 + ((0.37999999523162841796875 * dot(outward, path)) * _inverse);
         if (cone)
         {
-            _3001 = powr(fast::max(dot(ray, path) * _inverse, 0.0), 6.0);
+            _3008 = powr(fast::max(dot(ray, path) * _inverse, 0.0), 6.0);
         }
         else
         {
-            _3001 = 0.0;
+            _3008 = 0.0;
         }
-        float through = _3001;
+        float through = _3008;
         int param = i;
         float3 param_1 = -path;
-        sum += (float3(_2854.lamp[i].light) * (((((1.60000002384185791015625 * (wrap + through)) * falloff) * falloff) * coneIn(param, param_1, _2854)) / (1.0 + (d2 * _2854.lamp[i].core))));
+        sum += (float3(_2861.lamp[i].light) * (((((1.60000002384185791015625 * (wrap + through)) * falloff) * falloff) * coneIn(param, param_1, _2861)) / (1.0 + (d2 * _2861.lamp[i].core))));
     }
     return sum;
 }
@@ -902,16 +911,16 @@ float curtainDensity(constant Frame& _259)
 static inline __attribute__((always_inline))
 float airDensity(thread const float4& sky, constant Frame& _259)
 {
-    float _2550;
+    float _2557;
     if (_259.fogDistance > 0.0)
     {
-        _2550 = _259.fogDistance;
+        _2557 = _259.fogDistance;
     }
     else
     {
-        _2550 = 3140.0;
+        _2557 = 3140.0;
     }
-    float reach = _2550;
+    float reach = _2557;
     return (((0.0003600000054575502872467041015625 * (3140.0 / reach)) * (1.0 + (0.699999988079071044921875 * _259.duskGlow.w))) + (curtainDensity(_259) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
 }
 
@@ -1013,16 +1022,16 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _259, thread fl
         return float3(1.0) - (transmission * (1.0 - smoothstep(0.37999999523162841796875, 1.0, d)));
     }
     float fog = _259.baseWeather.z;
-    float _2692;
+    float _2699;
     if (_259.fogDistance > 0.0)
     {
-        _2692 = _259.fogDistance;
+        _2699 = _259.fogDistance;
     }
     else
     {
-        _2692 = 3140.0;
+        _2699 = 3140.0;
     }
-    float reach = _2692;
+    float reach = _2699;
     float4 param = _259.baseWeather;
     float density = airDensity(param, _259);
     float2 ends = fast::max(float2(position.y, _259.eye[1u]), float2(0.0));
@@ -1033,8 +1042,8 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _259, thread fl
     float way = fast::max(0.0, distanceToEye - 3.0);
     float3 param_1 = fast::normalize(position - float3(_259.eye));
     float param_2 = way;
-    float _2761 = veilAlong(param_1, param_2, _259, veil, veilLight);
-    float curtain = _2761;
+    float _2768 = veilAlong(param_1, param_2, _259, veil, veilLight);
+    float curtain = _2768;
     veil = fast::max(veil, curtain / ((curtain + (way * density)) + 9.9999997473787516355514526367188e-05));
     float3 fade = float3(1.0) - exp((scatter * ((-way) * density)) - float3(curtain));
     return mix(fade, float3(1.0), float3(smoothstep(0.4600000083446502685546875 * reach, reach, distanceToEye)));
@@ -1077,7 +1086,7 @@ float3 airColor(thread const float3& ray, thread float4& weather, constant Frame
 }
 
 static inline __attribute__((always_inline))
-void billow(thread const float3& middle, thread const float& radius, thread const float3& color, thread const float& spin, thread const float& number, thread float4& weather, constant Frame& _259, thread float& thunder, thread float& veil, thread float3& veilLight, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& coverLight, thread float3& airLight, thread float3& lateLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, thread float3& offset, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, texture3d<float> skyVolume, sampler skyVolumeSmplr, thread float& away, const device Lamps& _2854, constant Draw& _2940, thread float& depth, thread float2& corner, thread uint& gl_VertexIndex, thread float2& grain, thread float4& gl_Position, thread float (&gl_ClipDistance)[1], thread float3& lit)
+void billow(thread const float3& middle, thread const float& radius, thread const float3& color, thread const float& spin, thread const float& number, thread float4& weather, constant Frame& _259, thread float& thunder, thread float& veil, thread float3& veilLight, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& coverLight, thread float3& airLight, thread float3& lateLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, thread float3& offset, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, texture3d<float> skyVolume, sampler skyVolumeSmplr, thread float& away, const device Lamps& _2861, constant Draw& _2947, thread float& depth, thread float2& corner, thread uint& gl_VertexIndex, thread float2& grain, thread float4& gl_Position, thread float (&gl_ClipDistance)[1], thread float3& lit)
 {
     float3 ray = middle - float3(_259.eye);
     float3 forward = float3(_259.viewProjection[0].w, _259.viewProjection[1].w, _259.viewProjection[2].w);
@@ -1103,23 +1112,23 @@ void billow(thread const float3& middle, thread const float& radius, thread cons
     float3 param_4 = toward;
     float3 param_5 = normal;
     float3 param_6 = toward;
-    lit = color * (daylightIn(param_3, param_4, weather, _259, sunLight, domeLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, offset, shadowDepth, shadowDepthSmplr, skyVolume, skyVolumeSmplr, away) + lampsIn(param_5, param_6, position, _2854, _2940));
+    lit = color * (daylightIn(param_3, param_4, weather, _259, sunLight, domeLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, offset, shadowDepth, shadowDepthSmplr, skyVolume, skyVolumeSmplr, away) + lampsIn(param_5, param_6, position, _2861, _2947));
     float param_7 = length(ray);
-    float3 _3197 = hazeAt(param_7, _259, veil, veilLight, position);
-    float3 haze = _3197;
+    float3 _3204 = hazeAt(param_7, _259, veil, veilLight, position);
+    float3 haze = _3204;
     float3 param_8 = toward;
     lit = mix(lit, airColor(param_8, weather, _259, veil, veilLight, sunLight, airLight, emberLight), haze);
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _259 [[buffer(0)]], constant Draw& _2940 [[buffer(1)]], const device Lamps& _2854 [[buffer(2)]], texture2d_array<float> shadowMap [[texture(0)]], texture2d_array<float> shadowDepth [[texture(1)]], texture2d<float> noiseMap [[texture(2)]], texture3d<float> skyVolume [[texture(3)]], sampler shadowMapSmplr [[sampler(0)]], sampler shadowDepthSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(2)]], sampler skyVolumeSmplr [[sampler(3)]], uint gl_VertexIndex [[vertex_id]], uint gl_InstanceIndex [[instance_id]])
+vertex rpc_main_out rpc_main(constant Frame& _259 [[buffer(0)]], constant Draw& _2947 [[buffer(1)]], const device Lamps& _2861 [[buffer(2)]], texture2d_array<float> shadowMap [[texture(0)]], texture2d_array<float> shadowDepth [[texture(1)]], texture2d<float> noiseMap [[texture(2)]], texture3d<float> skyVolume [[texture(3)]], sampler shadowMapSmplr [[sampler(0)]], sampler shadowDepthSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(2)]], sampler skyVolumeSmplr [[sampler(3)]], uint gl_VertexIndex [[vertex_id]], uint gl_InstanceIndex [[instance_id]])
 {
     rpc_main_out out = {};
     float4 weather = _259.weatherHere;
     float thunder = _259.storm.w;
     float veil = 0.0;
     float3 veilLight = float3(0.0);
-    float4 place = _2940.plumes[2 * (int(gl_InstanceIndex) / 24)];
-    float4 look = _2940.plumes[(2 * (int(gl_InstanceIndex) / 24)) + 1];
+    float4 place = _2947.plumes[2 * (int(gl_InstanceIndex) / 24)];
+    float4 look = _2947.plumes[(2 * (int(gl_InstanceIndex) / 24)) + 1];
     float size = place.w;
     float life = 3.400000095367431640625 + (2.2000000476837158203125 * size);
     float seed = fract(dot(place.xyz, float3(0.37000000476837158203125, 0.709999978542327880859375, 0.5299999713897705078125)));
@@ -1136,15 +1145,15 @@ vertex rpc_main_out rpc_main(constant Frame& _259 [[buffer(0)]], constant Draw& 
     float2 param_2 = place.xz;
     float param_3 = _259.time;
     float param_4 = life * age;
-    float3 _3329 = middle;
-    float2 _3331 = _3329.xz + (float2(-0.959999978542327880859375, 0.2800000011920928955078125) * ((2.599999904632568359375 * breeze(_259)) * carried(param_2, param_3, param_4)));
-    middle.x = _3331.x;
-    middle.z = _3331.y;
+    float3 _3336 = middle;
+    float2 _3338 = _3336.xz + (float2(-0.959999978542327880859375, 0.2800000011920928955078125) * ((2.599999904632568359375 * breeze(_259)) * carried(param_2, param_3, param_4)));
+    middle.x = _3338.x;
+    middle.z = _3338.y;
     float param_5 = number + 0.699999988079071044921875;
-    float3 _3348 = middle;
-    float2 _3350 = _3348.xz + ((float2(cos(angle), sin(angle)) * spread) * chance(param_5));
-    middle.x = _3350.x;
-    middle.z = _3350.y;
+    float3 _3355 = middle;
+    float2 _3357 = _3355.xz + ((float2(cos(angle), sin(angle)) * spread) * chance(param_5));
+    middle.x = _3357.x;
+    middle.z = _3357.y;
     out.cover = (((look.w * smoothstep(0.0, 0.119999997317790985107421875, age)) * (1.0 - age)) * (1.0 - age)) * (1.0 + (0.3499999940395355224609375 * weather.y));
     out.grit = 0.0;
     out.near = 1.60000002384185791015625;
@@ -1163,7 +1172,7 @@ vertex rpc_main_out rpc_main(constant Frame& _259 [[buffer(0)]], constant Draw& 
     float3 emberLight;
     float3 position;
     float3 offset;
-    billow(param_7, param_8, param_9, param_10, param_11, weather, _259, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, offset, shadowDepth, shadowDepthSmplr, skyVolume, skyVolumeSmplr, out.away, _2854, _2940, out.depth, out.corner, gl_VertexIndex, out.grain, out.gl_Position, out.gl_ClipDistance, out.lit);
+    billow(param_7, param_8, param_9, param_10, param_11, weather, _259, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, offset, shadowDepth, shadowDepthSmplr, skyVolume, skyVolumeSmplr, out.away, _2861, _2947, out.depth, out.corner, gl_VertexIndex, out.grain, out.gl_Position, out.gl_ClipDistance, out.lit);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
     return out;
 }

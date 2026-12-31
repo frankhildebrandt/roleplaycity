@@ -1,3 +1,4 @@
+local Deck = require("games.linden.klint.expressway.deck")
 local Paths = require("games.linden.island.paths")
 local Harbour = {coasts = {}, lanes = {}, links = {}}
 
@@ -189,7 +190,7 @@ Harbour.links[3] = {name="South Channel Bridge",a=assert(junction(-219,12318)),b
 
 -- The foot of the expressway is fixed, only the far end follows Whaler Road.
 Harbour.lanes[#Harbour.lanes+1] = {
-    name="Belt Approach",style="quay",shops=false,points={{x=24,z=12576,flare=7.3},assert(junction(29,12599))},
+    name="Belt Approach",style="quay",shops=false,points={{x=24,z=12576,flare=Deck.edge-0.5},assert(junction(29,12599))},
 }
 
 return Harbour

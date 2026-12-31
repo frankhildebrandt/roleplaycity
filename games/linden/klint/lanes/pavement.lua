@@ -4,6 +4,7 @@ local Walk = require("games.linden.klint.sidewalk")
 local Roads = require("games.linden.klint.lanes.roads")
 local Driveways = require("games.linden.klint.lanes.driveways")
 local Plan = require("games.linden.klint.plan")
+local avenue = require("games.linden.klint.lanes.profile").road
 local M = require("games.linden.scenery.materials")
 local road,stone = M.road+0x383939,M.flags+0x73706a
 
@@ -27,7 +28,7 @@ end
 local function level(p,y)
     for _,b in ipairs(Plan.blocks) do
         local gap = math.max(b.left-p.x,p.x-b.right,b.top-p.z,p.z-b.bottom)
-        if math.abs(gap-6)<1e-7 then return Walk.road end
+        if math.abs(gap-avenue)<1e-7 then return Walk.road end
     end
     return y
 end
@@ -63,10 +64,10 @@ return function(roads,sections,corners,height,own)
     end
     for _,b in ipairs(Plan.blocks) do
         local z = (b.top+b.bottom)/2
-        cut(strip(b.left-6,z,b.right+6,z,1,0,(b.bottom-b.top)/2+6),true)
+        cut(strip(b.left-avenue,z,b.right+avenue,z,1,0,(b.bottom-b.top)/2+avenue),true)
     end
     for _,b in ipairs(Plan.bridges) do
-        cut(strip(b.x-90,b.z,b.x+90,b.z,1,0,6),true)
+        cut(strip(b.x-96+avenue,b.z,b.x+96-avenue,b.z,1,0,avenue),true)
     end
     for _,r in ipairs(roads) do
         if r.path and r.path.quay then

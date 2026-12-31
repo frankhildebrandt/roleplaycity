@@ -2,6 +2,7 @@ local Plan = require("games.linden.klint.plan")
 local access = require("games.linden.klint.transit.access")
 -- The ferry approach continues the avenue beyond the last regular block.
 local Landing = require("games.linden.klint.lanes.landing")
+local half = require("games.linden.klint.lanes.profile").road
 local Roads = {entries={Landing.entry(Plan.links[1]),Landing.entry(Plan.links[2])}}
 Roads.lanes,Roads.arms = require("games.linden.klint.lanes.points").split(Plan.lanes)
 Roads.lanes[#Roads.lanes+1] = {
@@ -61,10 +62,10 @@ function Roads.build()
         add(roads,x,z,u,v,3.5,path,#path+1)
     end
     for _,b in ipairs(Plan.blocks) do
-        for x=b.left,b.right,96 do add(roads,x,b.top-6,x,b.bottom+6,6) end
-        for z=b.top,b.bottom,96 do add(roads,b.left-6,z,b.right+6,z,6) end
+        for x=b.left,b.right,96 do add(roads,x,b.top-half,x,b.bottom+half,half) end
+        for z=b.top,b.bottom,96 do add(roads,b.left-half,z,b.right+half,z,half) end
     end
-    for _,bridge in ipairs(Plan.bridges) do add(roads,bridge.x-96,bridge.z,bridge.x+96,bridge.z,6) end
+    for _,bridge in ipairs(Plan.bridges) do add(roads,bridge.x-96,bridge.z,bridge.x+96,bridge.z,half) end
     for _,p in ipairs(require("games.linden.klint.breakers.entries")) do
         local u,v = p.sin*p.d/2,p.cos*p.d/2
         add(roads,p.x-u,p.z-v,p.x+u,p.z+v,p.w/2,false)

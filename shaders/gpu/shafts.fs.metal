@@ -197,16 +197,14 @@ float3 beamLight(thread const int& i, thread const float3& ray, thread const flo
 }
 
 static inline __attribute__((always_inline))
-float3 townGlow(thread const int& i, thread const float3& ray, thread const float& reach, thread float4& weather, constant Frame& _66, constant Draw& _266)
+float3 townGlow(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _266)
 {
     float4 place = _266.quarters[2 * i];
-    float3 from = place.xyz - float3(_66.eye);
-    float nearest = dot(from, ray);
-    float h = sqrt((dot(from, from) - (nearest * nearest)) + (place.w * place.w));
-    float crossed = (((atan((reach - nearest) / h) + atan(nearest / h)) * place.w) * place.w) / (h * h);
-    float moist = ((0.25 + (0.5 * weather.x)) + (0.800000011920928955078125 * weather.y)) + (1.2999999523162841796875 * weather.z);
-    float fade = exp((-length(from)) * ((0.00019999999494757503271102905273438 + (0.0005000000237487256526947021484375 * weather.y)) + (0.0040000001899898052215576171875 * powr(weather.z, 3.0))));
-    return _266.quarters[(2 * i) + 1].xyz * ((((0.0010999999940395355224609375 * moist) * crossed) * fade) * _66.skySun.w);
+    float nearest = dot(place.xyz, ray);
+    float h2 = (dot(place.xyz, place.xyz) - (nearest * nearest)) + place.w;
+    float h = rsqrt(h2);
+    float angle = atan((reach - nearest) * h) + atan(nearest * h);
+    return _266.quarters[(2 * i) + 1].xyz * ((angle * h) * h);
 }
 
 fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _66 [[buffer(0)]], constant Draw& _266 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], sampler depthMapSmplr [[sampler(0)]])
@@ -215,8 +213,8 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _66 
     float4 weather = _66.weatherHere;
     float thunder = _66.storm.w;
     float2 param = in.fragTexCoord;
-    float2 _562 = renderUV(param);
-    float param_1 = depthMap.sample(depthMapSmplr, _562, level(0.0)).x;
+    float2 _509 = renderUV(param);
+    float param_1 = depthMap.sample(depthMapSmplr, _509, level(0.0)).x;
     float param_2 = _266.depthNear;
     float param_3 = _266.depthShift;
     float depth = viewDepth(param_1, param_2, param_3);
@@ -234,22 +232,22 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _66 
     int i_1 = 0;
     for (;;)
     {
-        bool _634 = i_1 < 12;
-        bool _643;
-        if (_634)
+        bool _581 = i_1 < 12;
+        bool _590;
+        if (_581)
         {
-            _643 = _266.quarters[(2 * i_1) + 1].w > 0.0;
+            _590 = _266.quarters[(2 * i_1) + 1].w > 0.0;
         }
         else
         {
-            _643 = _634;
+            _590 = _581;
         }
-        if (_643)
+        if (_590)
         {
             int param_7 = i_1;
             float3 param_8 = ray / float3(scale);
             float param_9 = depth * scale;
-            light += townGlow(param_7, param_8, param_9, weather, _66, _266);
+            light += townGlow(param_7, param_8, param_9, _266);
             i_1++;
             continue;
         }

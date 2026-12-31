@@ -1,10 +1,14 @@
 local Game = require("games.linden")
 local Levels = require("games.linden.levels")
 local Route = require("games.linden.klint.expressway.route")
+local Lane = require("games.linden.klint.expressway.auxiliary")
+local Deck = require("games.linden.klint.expressway.deck")
 local Collision = require("games.linden.vehicles.collision")
 local world = require("engine.world").new(Game.layout)
 local upper = Levels.view(world,Route.level)
 local fleet = {list={},world=world}
+local outer = 6.4
+local shoulder = Lane.edge+Lane.width-0.25
 
 -- Sweep all lanes with a full-size chassis. Sample pedestrian contacts separately.
 local function clear(x,z,yaw,y)
@@ -33,7 +37,7 @@ assert(#require("games.linden.klint.expressway.clover").paths==4)
 require("tests.klint_cushions")(world)
 require("tests.klint_ramps")(world)
 assert(not Route.deck(24,12072))
-local walker = {x=18.6,z=12150,state={floor=Route.lower}}
+local walker = {x=24-outer,z=12150,state={floor=Route.lower}}
 for i = 12151,12577 do
     Levels.view(world,walker.state.floor):move(walker,0,1,Game.radius)
     assert(math.abs(walker.z-i)<0.001,"Blocked ramp at "..i.." "..walker.z.." "..tostring(walker.state.floor))
@@ -51,16 +55,17 @@ end
 
 for _, x in ipairs({68,792}) do
     assert(world.terrain.blocked(x,12170) and not upper:blocked(x,12170,Game.radius))
-    assert(upper:blocked(x,12168,Game.radius) and upper:blocked(x,12175.55,Game.radius))
+    assert(upper:blocked(x,12168,Game.radius) and upper:blocked(x,12168+Deck.rail,Game.radius))
 end
 for _, x in ipairs({144,240,336,528,624}) do
-    assert(world:blocked(x,12174.5,Game.radius) and not upper:blocked(x,12174.5,Game.radius))
+    local z = 12168+Deck.column
+    assert(world:blocked(x,z,Game.radius) and not upper:blocked(x,z-0.6,Game.radius))
 end
 
 -- Both carriageways form a continuous circuit, including every mitred joint.
 local Belt = require("games.linden.klint.expressway.belt")
 for _,p in ipairs(Belt.spans) do
-    for _,v in ipairs({-5.4,-2,2,5.4}) do
+    for _,v in ipairs({-outer,-2,2,outer}) do
         local first,last = -p.length/2+p.left*v,p.length/2+p.right*v
         local count = math.ceil(last-first)
         for i = 0,count do
@@ -69,15 +74,15 @@ for _,p in ipairs(Belt.spans) do
         end
     end
 end
-for _,v in ipairs({-5.4,-2,2,5.4}) do
+for _,v in ipairs({-outer,-2,2,outer}) do
     for z=math.abs(v)>4 and 12149 or 12168,12576 do clear(24+v,z,0,Route.spur(z)) end
 end
 -- Sample the full weaving lanes, the tapers and the rail on the climbing spur.
 for _,cx in ipairs({-168,984}) do
     for side=-1,1,2 do
         for z=11892,11964 do
-            clear(cx+side*10.5,z,0,9)
-            assert(upper:blocked(cx+side*12.95,z,Game.radius))
+            clear(cx+side*Lane.centre,z,0,9)
+            assert(upper:blocked(cx+side*shoulder,z,Game.radius))
         end
     end
 end
@@ -85,8 +90,8 @@ for side=-1,1,2 do
     for z=12264,12352 do
         local f = math.max(0,(z-12316)/36)
         local y = Route.spur(z)
-        clear(24+side*(10.5-5.1*f),z,0,y)
-        local x = 24+side*(12.95-5.4*f)
+        clear(24+side*(Lane.centre+(outer-Lane.centre)*f),z,0,y)
+        local x = 24+side*(shoulder-Lane.width*f)
         local view = Levels.view(world,Route.layer(x,y,z))
         assert(view:blocked(x,z,Game.radius),"Missing harbour guardrail at "..z)
     end

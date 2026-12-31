@@ -4,7 +4,7 @@ local function site(id, name, address, x, z, paint, ink, font, number)
     return {
         id=id, name=name, address=address, service=service, number=number,
         description=(number and "Tattoostudio" or "Friseur").." · "..address,
-        origin={x=x, y=0, z=z, yaw=0}, x=x, z=z+3.5, yaw=0,
+        origin={x=x, y=0, z=z, yaw=0}, x=x, z=z+2.2, yaw=0,
         paint=paint, ink=ink, font=font, floor=0, half=7, offset=0,
         light=number and 0xfff0d7 or 0xffe3af,
     }
@@ -21,6 +21,7 @@ local sites = {
     drypoint,
     site("ironmark", "Ironmark", "5 Civic Avenue", -136,11965, 0x20262b,0xff8845,"bold",12),
     site("threadline", "Threadline", "23 Blackwater Boulevard", 1042,12061, 0x30345a,0xd3e9df,"serif",13),
+    site("halftone", "Halftone", "33 Civic Avenue", 952,11965, 0x243a5e,0xffb063,"bold"),
 }
 
 -- Keep the office, washroom, backwash and stair run outside the editor.

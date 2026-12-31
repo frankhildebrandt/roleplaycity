@@ -1,5 +1,6 @@
 #pragma once
 
+#include "layers.hpp"
 #include "mesh_handle.hpp"
 #include "graphics/lit_windows.hpp"
 
@@ -17,16 +18,22 @@ class MeshBuffer {
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
                         std::span<const std::vector<float>> morphs = {}, std::span<const uint32_t> order = {});
     static SDL_GPUVertexInputState input(bool person);
-    // Mirrors, leaves, cards and panes stand at the end of the mesh in this order, because all need a pipeline of their own.
-    enum class Range { all, opaque, mirrors, foliage, cards, panes };
-    uint32_t mirrors{}, foliage{}, cards{}, panes{};
+    // Painted geometry has its triangles sorted by layer. Other meshes stay whole.
+    void divide(const LayerSizes& sizes);
+    bool has(Layer layer) const { return start(layer) < end(layer); }
     std::vector<LitWindow> windows; // painted windows that throw light on what stands in front of them
     uint32_t bytes() const { return storage; }
     bool valid() const { return (sharedVertices ? sharedVertices : &vertices)->get() != nullptr; }
     explicit operator bool() const { return valid(); }
-    void draw(SDL_GPURenderPass* pass, uint32_t instances = 1, Range range = Range::all) const;
+    void draw(SDL_GPURenderPass* pass, uint32_t instances = 1) const { draw(pass, instances, 0, count); }
+    void draw(SDL_GPURenderPass* pass, Layer layer) const { draw(pass, 1, start(layer), end(layer)); }
 
   private:
+    uint32_t start(Layer layer) const { return layer == Layer::solid ? 0 : ends[static_cast<size_t>(layer) - 1]; }
+    uint32_t end(Layer layer) const { return ends[static_cast<size_t>(layer)]; }
+    void draw(SDL_GPURenderPass* pass, uint32_t instances, uint32_t first, uint32_t end) const;
+
+    LayerSizes ends{};
     MeshStorage vertices, indices;
     const MeshStorage* sharedVertices = nullptr;
     uint32_t count{}, morphOffset{}, storage{};

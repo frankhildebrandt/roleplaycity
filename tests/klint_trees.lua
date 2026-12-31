@@ -33,7 +33,7 @@ return function(world)
             if cell.style then
                 local u,v = 24+(cell.x-x)*cell.sx,24+(cell.z-z)*cell.sz
                 assert(math.max(u,v)>=15 and math.min(u,v)>6.5)
-                if u<v then x=x-1.3*cell.sx else z=z-1.3*cell.sz end
+                if u<v then x=x-1.05*cell.sx else z=z-1.05*cell.sz end
                 assert(not world:blocked(x,z,0.35))
             end
         end

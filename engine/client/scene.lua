@@ -26,6 +26,7 @@ function Scene.new(world, style, fonts, loading)
         heat = style.scenery.heat and style.scenery.heat.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
+        toppled = style.scenery.toppled and style.scenery.toppled.new(),
         shadows = Shadows.new(style.shadowSize),
         lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
@@ -107,6 +108,7 @@ function Scene:update(player, actors, time, warmup, defer)
         self.objects.transition = not warmup and self.graphics and self.graphics.transition or 0
         self.objects:update(player, not warmup)
     end
+    if self.toppled then self.toppled:update(self.world, self.tiles, player, time) end
     if not defer then self:stream(player, warmup) end
     local loading = self.loading
     if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
@@ -160,6 +162,7 @@ function Scene:scenery(player, camera, reach)
     if self.objects then self.objects:draw(renderer, camera, reach) end
     if self.interior then self.interior:draw(renderer) end
     if self.moorings then self.moorings:draw(renderer) end
+    if self.toppled then self.toppled:draw(renderer) end
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 

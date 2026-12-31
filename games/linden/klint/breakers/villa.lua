@@ -1,6 +1,8 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
+local Form = require("games.linden.klint.breakers.form")
+local dwelling = require("games.linden.klint.breakers.dwelling")
 local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
 
 -- A continuous reveal and slim vertical frames link the windows around both corners.
@@ -63,46 +65,43 @@ local function terrace(k,p,w,d)
     end
 end
 
--- Each composition has a different silhouette, structural spine and position of the sun deck.
-local function upper(k,b,s)
-    local w,d,p = b.w,b.d,b.palette
-    local front = d/2
-    if b.variant==1 then
-        pavilion(k:at(-s*w*0.09,0,-0.98),b,w*0.74,d-3.1,b.seed)
-        k:box(s*w*0.371,0.06,-0.18,w*0.2,6.82,d-1.42,p.stone)
-        screen(k:at(-s*w*0.328,0,front-2.37),p,w*0.21,3.01)
-    elseif b.variant==2 then
-        local wing = k:at(s*w*0.18,0,-0.12)
-        pavilion(wing,b,w*0.55,d-1.2,b.seed)
-        Kit.gable(wing,0,0,w*0.55+0.7,d-0.46,3.35,5.08,p.wood,M.roof+0x31363a)
-        k:box(-s*w*0.325,0.27,-d*0.15,w*0.25,7.23,d*0.51,p.wood)
-        screen(k:at(s*w*0.355,0,front-0.56),p,w*0.13,3.01)
-    elseif b.variant==3 then
-        pavilion(k:at(0,0,-0.97),b,w-1.2,d-3.15,b.seed)
-        pavilion(k:at(-s*w*0.124,3.35,-1.69),b,w*0.6,d-5.3,b.seed+14)
-        k:box(s*w*0.332,1.69,-1,w*0.18,10.06,d-2.22,p.stone)
-        screen(k:at(-s*w*0.21,3.35,front-4.17),p,w*0.24,2.99)
-        terrace(k:at(0,3.35,front-2.32),p,w-1.51,2.02)
-    else
-        pavilion(k:at(0,0,-1.32),b,w-1.46,d-4.07,b.seed)
-        for i=-1,1,2 do k:box(i*(w/2-0.42),0,0,0.44,6.7,d-0.32,p.trim) end
-        k:box(0,3.18,front-0.4,w-0.38,0.34,0.48,p.trim)
-        if k.detail<2 then
-            local n = math.floor(w/0.48)
-            for i=1,n do k:box((i-(n+1)/2)*(w-1.4)/n,3.13,front-1.79,0.12,0.19,3.17,p.wood) end
-        end
-    end
-    terrace(k:at(0,0,front-0.07),p,w-0.98,b.variant==2 and 0.68 or 2.45)
+-- The open frame carries a timber pergola above its deep sun deck.
+local function pergola(k,p,w,front)
+    k:box(0,3.18,front-0.4,w-0.38,0.34,0.48,p.trim)
+    if k.detail>1 then return end
+    local n = math.floor(w/0.48)
+    for i=1,n do k:box((i-(n+1)/2)*(w-1.4)/n,3.13,front-1.79,0.12,0.19,3.17,p.wood) end
 end
 
+local seeds = {[0]=9,0,14}
+
+-- Glass pavilions from afar and for closed houses. Where somebody lives, the real rooms stand behind the glass.
+local function masses(k,b,form)
+    for n=0,#form do
+        local m = form[n]
+        pavilion(k:at(m.x,n*Form.pitch,m.z),b,m.w,m.d,b.seed+seeds[n])
+    end
+    for _,m in ipairs(form.blocks) do k:box(m.x,(m.low+m.high)/2,m.z,m.w,m.high-m.low,m.d,m.color) end
+    for n,m in pairs(form.decks) do terrace(k:at(m.x,n*Form.pitch,m.z2),b.palette,m.w,m.d) end
+end
+
+-- Each composition has a different silhouette, structural spine and position of the sun deck.
+-- The foundation ends below the floor of real rooms.
 return function(k,b)
-    local w,d,p = b.w,b.d,b.palette
-    local s = b.seed%2==1 and 1 or -1
-    k:box(0,-b.y/2-0.15,0,w,b.y+0.6,d,p.stone)
-    pavilion(k,b,w-0.64,d-0.71,b.seed+9)
-    upper(k:at(0,3.35,0),b,s)
+    local w,d,p,form = b.w,b.d,b.palette,Form.of(b)
+    local s = form.side
+    local lived = b.residents and k.detail<2
+    local base = lived and 0.04 or 0.15
+    k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,p.stone)
+    if lived then dwelling(k,b,form) else masses(k,b,form) end
+    if b.variant==2 then
+        local m = form[1]
+        Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,M.roof+0x31363a)
+    end
+    if form.pergola then pergola(k:at(0,Form.pitch,0),p,w,d/2) end
+    for _,m in ipairs(form.screens) do screen(k:at(m.x,m.level*Form.pitch,m.z),p,m.w,m.h) end
     if k.detail>1 then return end
-    entry(k:at(0,0,d/2-0.245),p,3.44)
+    if not lived then entry(k:at(0,0,d/2-0.245),p,Form.entry) end
     local wing = (w-3.58)/2
     local x = -s*(wing/2+1.79)
     if b.garage then

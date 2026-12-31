@@ -78,6 +78,7 @@ function Objects:group(origin)
     }, Group)
 end
 
+-- A piece stands on the ground plus its lift, or at the altitude somebody has already worked out.
 function Group:preview(id, offset)
     local world = self.world
     local x, z = transform(self, offset.x or 0, offset.z or 0)
@@ -85,7 +86,7 @@ function Group:preview(id, offset)
     local scale = offset.scale or 1
     assert(scale > 0 and scale <= 100, "Invalid object scale")
     local item = {
-        x = x, y = world.height(x, z) + (offset.lift or 0), z = z, yaw = yaw, scale = scale,
+        x = x, y = offset.altitude or world.height(x, z) + (offset.lift or 0), z = z, yaw = yaw, scale = scale,
         c = math.cos(yaw) * scale, s = math.sin(yaw) * scale,
         shape = world.library[id] or world:define(id, {}),
     }

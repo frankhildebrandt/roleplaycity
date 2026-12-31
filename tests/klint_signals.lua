@@ -5,6 +5,8 @@ local Guide = require("games.linden.klint.expressway.guide")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Plan = require("games.linden.klint.plan")
 local Width = require("games.linden.klint.expressway.width")
+local Deck = require("games.linden.klint.expressway.deck")
+local Profile = require("games.linden.klint.lanes.profile")
 local abs = math.abs
 
 -- Both directions share a phase. Check the changeovers as well as steady colours.
@@ -39,12 +41,12 @@ end
 local function approach(world,cell,x,z,head)
     local c,s = head.c,head.s
     assert(head.x==cell.lamp.x and head.z==cell.lamp.z and world:height(head.x,head.z)>0.1)
-    local eye = {x=x+2.5*c+18*s,y=1.5,z=z-2.5*s+18*c}
+    local eye = {x=x+4*c+18*s,y=1.5,z=z-4*s+18*c}
     assert(world:height(eye.x,eye.z)<0.06)
     local meshes = {red=5.69,amber=5.31,green=4.93}
     local seen = 0
     local function draw(_,mesh,u,y,v,yaw)
-        if yaw~=head.yaw or abs(u-x)>8 or abs(v-z)>8 then return end
+        if yaw~=head.yaw or abs(u-x)>9 or abs(v-z)>9 then return end
         assert(abs((u-eye.x)*c-(v-eye.z)*s)<0.01 and (u-x)*s+(v-z)*c < -6)
         assert(mesh==y and mesh==meshes[Signals.phase(head,0)])
         seen = seen+1
@@ -84,8 +86,8 @@ local function gantry(world,cell)
         return world:trace(point(2),point(-2))<1
     end
     for side=-1,1,2 do
-        assert(blocked(side*7.55,3),"Missing shoulder support")
-        for _,u in ipairs({2,5.4}) do
+        assert(blocked(side*Deck.rail,3),"Missing shoulder support")
+        for _,u in ipairs({2,7}) do
             assert(not blocked(side*u,5) and blocked(side*u,6.8),"Gantry clearance")
         end
     end
@@ -128,7 +130,7 @@ return function(world)
             local text = label(Street,cell)
             assert(not cell.signal and #text==1 and text[1].name=="STOP")
             local c,s = math.cos(text[1].yaw),math.sin(text[1].yaw)
-            assert(abs((p.x-x)*s+(p.z-z)*c-11.1)<0.01 and (p.x-x)*c-(p.z-z)*s>6)
+            assert(abs((p.x-x)*s+(p.z-z)*c-Profile.stop)<0.01 and (p.x-x)*c-(p.z-z)*s>Profile.road)
             assert(world:height(p.x,p.z)>0.1 and world:blocked(p.x,p.z,0.32))
             stops = stops+1
         else

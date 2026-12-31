@@ -1,10 +1,12 @@
 local Blades = require("games.linden.klint.houses.blades")
+local frontage = require("games.linden.klint.homes.frontage")
 local bounds = require("games.linden.klint.plan").bounds
 
 -- The casing must sit above the glazing, below the next floor and beside the name.
 local function checkBlade(b,p)
     local c,s = math.cos(p.yaw),math.sin(p.yaw)
     local x,z = (p.x-b.x)*c-(p.z-b.z)*s,(p.z-b.z)*c+(p.x-b.x)*s
+    if b.homes then x = x-frontage(b.homes) end
     assert(x>4 and x<math.min(6.5,b.w/2)-0.25,p.shop.name)
     assert(z>b.d/2+1 and z<b.d/2+1.4,p.shop.name)
     local top = b.yaw and 2.885 or 2.95

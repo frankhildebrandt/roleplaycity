@@ -11,9 +11,10 @@ local function decorate(g,cell,detail,houses)
     if not houses then return end
     for _,b in ipairs(houses) do
         local draw = fronts[b.address]
-        if draw and not b.rebuilt then
-            local site = b.yaw and b or {x=b.x,y=b.y,z=b.z,yaw=b.facing==1 and 0 or math.pi}
-            draw(Frame.new(g,cell,site,detail):at(0,0,b.d/2),b)
+        if draw and (b.homes or not b.rebuilt) then
+            local house = b.homes or b
+            local site = house.yaw and house or {x=b.x,y=b.y,z=b.z,yaw=b.facing==1 and 0 or math.pi}
+            draw(Frame.new(g,cell,site,detail):at(0,0,house.d/2+(b.homes and 0.12 or 0)),b)
         end
     end
 end

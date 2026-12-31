@@ -29,17 +29,19 @@ local Walkways = require("games.linden.walkways.draw")
 local Dockyards = require("games.linden.places.docks.scenery")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
+local Homes = require("games.linden.klint.homes.access")
 local owns = require("games.linden.scenery.owns")
 local Scenery = {
     fixedLights = true,
     cacheBytes = 128 * 1024 * 1024,
     door = Doors.new, drawDoor = Doors.draw,
-    interior = require("games.linden.klint.hotels.interior"),
+    interior = require("games.linden.klint.interiors"),
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.fixtures"),
     plumes = require("games.linden.scenery.plumes"),
     marks = require("games.linden.scenery.marks"),
     wake = require("games.linden.scenery.wake"),
+    toppled = require("games.linden.scenery.toppled"),
     trodden = require("games.linden.scenery.trodden"),
     wakes = require("games.linden.scenery.wakes"),
     heat = require("games.linden.scenery.heat"),
@@ -57,7 +59,11 @@ function Scenery.beacon(renderer, player, climate)
 end
 
 function Scenery.update(world, time)
-    if world.objects then Motion.display(world, time) end
+    if world.objects then
+        local previous = world.doorTime
+        Motion.display(world, time)
+        Homes.display(world, time, previous)
+    end
     Scanner.update(world)
 end
 

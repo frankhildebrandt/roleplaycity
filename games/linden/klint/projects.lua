@@ -29,13 +29,13 @@ function Projects.load()
     if Projects.loaded then return end
     Projects.loaded = true
     for _,name in ipairs({
-        "hospital","civic","community","salons","hospitality","hotels","motors","parking",
+        "homes","hospital","civic","community","salons","hospitality","hotels","motors","parking",
     }) do
         buildings[#buildings+1] = require("games.linden.klint."..name)
     end
 end
 
-for _,method in ipairs({"install","populate","draw","label","lights"}) do
+for _,method in ipairs({"install","populate","storey","draw","label","lights"}) do
     Projects[method] = function(...)
         for _,building in ipairs(buildings) do
             local fn = building[method]
@@ -46,6 +46,9 @@ end
 
 function Projects.claim(b)
     if b.rebuilt then return true end
+    for _,building in ipairs(buildings) do
+        if building.fit then building.fit(b) end
+    end
     for _,building in ipairs(buildings) do
         if building.replace and building.replace(b) then
             assert(not b.rebuilt and not b.store and not b.interior,b.address or b.x)

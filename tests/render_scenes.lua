@@ -2,6 +2,8 @@ local Templates = require("games.linden.editor.templates")
 local Weather = require("games.linden.environment.weather")
 local Schedule = require("games.linden.environment.config")
 local Cells = require("games.linden.environment.cells")
+local Options = require("games.linden.settings.options")
+local Presets = require("games.linden.settings.presets")
 local film = require("tests.film")
 local Scenes = {}
 
@@ -135,10 +137,13 @@ function Scenes.settle(client)
     for _ = 1, Renderer.beginLamp and 170 or 1 do client:render(0) end
 end
 
+-- check3d scenes [part of a name] [graphics level]
 function Scenes.capture(client, game)
+    local values = Options.read()
+    if arg[4] then Presets.apply(values, tonumber(arg[4])) end
     Scenes.resize(1600, 1000)
     Scenes.start(client, game)
-    client.scene:configure(film())
+    client.scene:configure(film(values))
     for _, scene in ipairs(Scenes.list) do
         if not arg[3] or scene.name:find(arg[3], 1, true) then
             Scenes.enter(client, game, scene)

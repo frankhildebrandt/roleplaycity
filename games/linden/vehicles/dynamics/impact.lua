@@ -1,3 +1,4 @@
+local Brittle = require("games.linden.brittle")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local Damage = require("games.linden.vehicles.damage")
@@ -136,12 +137,22 @@ local function strike(fleet, car, hit)
     spring(car)
 end
 
+-- What still stands in the way after the small street furniture has given way.
+local function obstacle(fleet, car, x, y, z, yaw)
+    while true do
+        local blocked, hit = Collision.blocked(fleet, car, x, y, z, yaw)
+        if not (hit and hit.box and hit.box.brittle) then return blocked, hit end
+        Brittle.strike(fleet, car, hit)
+        spring(car)
+    end
+end
+
 -- Water and the edge of the map end the drive at once. Everything else gives way or turns the car aside.
 local function settle(fleet, car, x, z, yaw, height)
     car.yaw = yaw
     for _ = 1, 5 do
         local y = height or Route.surface(fleet.world, car, x, z)
-        local blocked, hit = Collision.blocked(fleet, car, x, y, z, yaw)
+        local blocked, hit = obstacle(fleet, car, x, y, z, yaw)
         if not blocked then
             car.x, car.y, car.z = x, y, z
             return true

@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
+local road = require("games.linden.klint.lanes.profile").road
 local Paving = {}
 local frequency = {freight=38,mill=24,tenement=19,estate=16,quay=14,loft=11,finance=4,luxury=3,park=3}
 local seam = M.asphalt+0x282522
@@ -29,14 +30,14 @@ function Paving.slab(k,s,t,x,step,seed,style)
     if roll>=(frequency[style] or 0) then return end
     local center = (x+step)*s
     if style=="luxury" or style=="finance" or style=="park" then
-        Paint.sheet(k,center,0.154,8.1*t,step*2-0.04,1.77,M.flags+0x8c877c)
+        Paint.sheet(k,center,0.154,(road+1.14)*t,step*2-0.04,1.62,M.flags+0x8c877c)
     elseif seed%3==0 then
         return true
     elseif seed%3==1 then
-        Paving.crack(k:at((x+1.01)*s,0.15,7.63*t,s==1 and 0 or 180),seed)
+        Paving.crack(k:at((x+1.01)*s,0.15,(road+1.1)*t,s==1 and 0 or 180),seed)
     else
         local repair = patches[math.floor(seed/7)%#patches+1]
-        repair(k:at(center,0.15,(7.25+seed%5*0.25)*t,seed%2*180))
+        repair(k:at(center,0.15,(road+0.9+seed%5*0.11)*t,seed%2*180))
     end
 end
 

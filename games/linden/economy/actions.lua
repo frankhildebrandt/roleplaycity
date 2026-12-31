@@ -2,6 +2,7 @@ local Bags = require("games.linden.economy.bags")
 local Cart = require("games.linden.economy.cart")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
+local Pawn = require("games.linden.economy.pawn")
 local Places = require("games.linden.economy.places")
 local Slots = require("games.linden.economy.slots")
 local Actions = {}
@@ -46,6 +47,7 @@ function Actions.apply(e, here, data)
     local method, bag, item, slot = data:match("^(%a+) (%a+) (%a+) ([1-9]%d?)$")
     if not method then method, bag, item = data:match("^(%a+) (%a+) (%a+)$") end
     if method == "buy" and not slot then return Cart.buy(e, here, bag, item) end
+    if method == "pawn" then return Pawn.sell(e, here, bag, item, tonumber(slot)) end
     if method == "use" or method == "risk" then
         return Needs.consume(e, bag, item, method == "risk", tonumber(slot))
     end

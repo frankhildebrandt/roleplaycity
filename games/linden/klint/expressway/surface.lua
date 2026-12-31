@@ -1,3 +1,4 @@
+local Deck = require("games.linden.klint.expressway.deck")
 local M = require("games.linden.scenery.materials")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
@@ -53,13 +54,13 @@ local function lane(k,height,a,b,s,junction)
     mark(k,height,a,b,s*0.49,0.125,yellow)
     if junction then
         for x=math.floor(a/4)*4,b,4 do
-            if x+2>a and x<b then mark(k,height,math.max(a,x),math.min(b,x+2),s*7.09,0.19,stripe) end
+            if x+2>a and x<b then mark(k,height,math.max(a,x),math.min(b,x+2),s*Deck.stripe,0.19,stripe) end
         end
     else
-        mark(k,height,a,b,s*7.09,0.138,stripe)
+        mark(k,height,a,b,s*Deck.stripe,0.138,stripe)
     end
     for x = math.floor(a/12)*12,b-1,12 do
-        if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*3.79,0.147,stripe) end
+        if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*Deck.lane,0.147,stripe) end
     end
     if k.detail > 0 or height(a) ~= height(b) then return end
     local x = (a+b)/2
@@ -67,26 +68,29 @@ local function lane(k,height,a,b,s,junction)
     if x%5 < 3 then
         Repairs.nahtverguss(k:at(x+2*s,y,s*2.35,x%29))
     else
-        Spills.oelhaut(k:at(x-2*s,y,s*6.11,x%52))
+        Spills.oelhaut(k:at(x-2*s,y,s*6.9,x%52))
     end
-    k:box(x-4,y,s*7.12,0.93,0.007,0.32,iron)
-    for i = -3,3 do k:box(x-4+i*0.117,y+0.006,s*7.12,0.052,0.006,0.26,0x191b1d) end
+    local drain = s*(Deck.stripe+0.03)
+    k:box(x-4,y,drain,0.93,0.007,0.32,iron)
+    for i = -3,3 do k:box(x-4+i*0.117,y+0.006,drain,0.052,0.006,0.26,0x191b1d) end
 end
 
 -- The through divider is continuous, even beside accelerating traffic.
 return function(k,a,b,height,junction,rail)
     local ramp = height(a) ~= height(b)
-    cast(k,height,a,b,0,-0.55,-0.049,15.58,15.58,concrete,ramp)
-    cast(k,height,a,b,0,-0.05,0.049,15.6,15.6,road)
+    local width = Deck.width
+    cast(k,height,a,b,0,-0.55,-0.049,width-0.02,width-0.02,concrete,ramp)
+    cast(k,height,a,b,0,-0.05,0.049,width,width,road)
     barrier(k,height,a,b,0)
     for s = -1,1,2 do
-        if not junction then rail(k,a,height(a),s*7.55,b,height(b),s*7.55,s,true) end
+        if not junction then rail(k,a,height(a),s*Deck.rail,b,height(b),s*Deck.rail,s,true) end
         if k.detail < 3 then lane(k,height,a,b,s,junction) end
         if ramp and k.detail < 2 then
             for x = a+2,b-1,4 do
                 local y = height(x)
-                k:box(x,y/2-0.09,s*7.79,0.048,y,0.028,0x434847)
-                k:box(x+0.28,y*0.64,s*7.79,0.077,y*0.44,0.02,0x5c5b51)
+                local face = s*(Deck.edge-0.01)
+                k:box(x,y/2-0.09,face,0.048,y,0.028,0x434847)
+                k:box(x+0.28,y*0.64,face,0.077,y*0.44,0.02,0x5c5b51)
             end
         end
     end

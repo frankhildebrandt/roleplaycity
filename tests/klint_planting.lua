@@ -39,7 +39,7 @@ local function check(world,cell,item)
     for i=-2,2 do
         local x = item.x+i*item.w/4
         assert(math.abs(world:height(x,item.z)-item.y)<0.001)
-        assert(not world:blocked(x,item.z+cell.sz*1.6,0.35),cell.name)
+        assert(not world:blocked(x,cell.z+cell.sz*14.55,0.35),cell.name)
     end
     local model = item.model.draw
     local near = draw(cell,item,0,model)

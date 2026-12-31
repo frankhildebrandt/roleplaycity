@@ -1,10 +1,11 @@
 local Stations = require("games.linden.island.stations")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
+local Profile = require("games.linden.klint.lanes.profile")
 local Forecourt = {}
 local offset, half = 12.5, 4.5
 local centre = 29
-Forecourt.curb = {{7.2,centre-offset-half},{centre-offset+half,centre+offset-half},{centre+offset+half,48}}
+Forecourt.curb = {{Profile.corner,centre-offset-half},{centre-offset+half,centre+offset-half},{centre+offset+half,48}}
 
 -- A grid plot faces the avenue 22 m south of the first pump.
 function Forecourt.at(cell)
@@ -15,7 +16,7 @@ end
 
 function Forecourt.paved(u,v)
     local x = math.abs(u-centre)
-    if v>=11 then return x<=18 and v<=36 end
+    if v>=Profile.wall then return x<=18 and v<=36 end
     return math.abs(x-offset)<half
 end
 
@@ -29,8 +30,9 @@ end
 -- Two dropped driveways meet the street at the same height as the yard.
 function Forecourt.draw(k,road)
     k:box(0,road-0.09,-1.5,36,0.18,25,M.asphalt+0x494b4a)
+    local depth = Profile.wall-Profile.road
     for s=-1,1,2 do
-        k:box(s*offset,road-0.09,13.5,2*half,0.18,5,M.asphalt+0x565652)
+        k:box(s*offset,road-0.09,11+depth/2,2*half,0.18,depth,M.asphalt+0x565652)
         if k.detail==0 then drain(k,s*offset) end
     end
     if k.detail>1 then return end

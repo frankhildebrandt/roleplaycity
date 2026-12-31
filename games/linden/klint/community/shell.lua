@@ -1,6 +1,7 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Wall = require("games.linden.scenery.buildings.wall")
+local Slab = require("games.linden.klint.homes.facade.slab")
 local windows = require("games.linden.klint.houses.windows")
 local roof = require("games.linden.klint.houses.roofs")
 local M = require("games.linden.scenery.materials")
@@ -37,7 +38,10 @@ function Shell.envelope(cell,b,site)
     fill(0,-(b.d+d)/2,b.w,b.d-d,0)
     fill(0,-d/2,2*half,d,h)
     local wing = b.w/2-half
-    for s=-1,1,2 do fill(s*(half+wing/2),-d/2,wing,d,0) end
+    fill(half+wing/2,-d/2,wing,d,0)
+    -- The left wing may hold the hall of the flats upstairs. Only the rest beside the shop stays solid.
+    if b.homes then wing = wing-b.homes.hall-0.12 end
+    fill(-half-wing/2,-d/2,wing,d,0)
 end
 
 -- Shift the city's normal window courses up by one storey over the double-height halls.
@@ -53,8 +57,11 @@ local function flats(k,b,rise,color)
         windows(front,block,4.12,top)
         windows(side,block,4.12,top,true)
     end
-    kit:box(0,top+0.195,0,b.w,0.39,b.d,M.roof+0x434844)
-    roof(kit,block,color)
+    if b.homes then Slab.draw(kit,b.homes,b.homes.top,0,top+0.18,0,b.w,0.39,b.d,M.roof+0x434844)
+    else
+        kit:box(0,top+0.195,0,b.w,0.39,b.d,M.roof+0x434844)
+        roof(kit,block,color)
+    end
 end
 
 function Shell.draw(k,b,site)
@@ -62,15 +69,18 @@ function Shell.draw(k,b,site)
     local skin,trim = site.design.skin,site.design.trim
     local stone = site.design.stone or stone
     flats(k,b,h+0.2,skin)
-    k:box(0,h+0.1,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone)
+    if b.homes and k.detail<2 then Slab.draw(k,b.homes,1,0,h+0.05,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone,-b.d/2)
+    else k:box(0,h+0.1,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone) end
     if k.detail>1 then
         k:box(0,h/2-0.2,-b.d/2,b.w,h+0.4,b.d,skin)
         k:box(0,h*0.43,0.08,half*1.88,h*0.8,0.21,trim)
         return
     end
     local wing = b.w/2-half
-    k:box(0,h/2-0.2,-(site.depth+b.d)/2,b.w,h+0.4,b.d-site.depth,skin)
-    for s=-1,1,2 do
+    local left = b.homes and -b.homes.above or -b.w/2
+    k:box((left+b.w/2)/2,h/2-0.2,-(site.depth+b.d)/2,b.w/2-left,h+0.4,b.d-site.depth,skin)
+    if b.homes then k:box(-half,h/2,0.1,0.36,h,0.45,stone) end
+    for s=b.homes and 1 or -1,1,2 do
         local x = s*(half+wing/2)
         k:box(x,h/2-0.2,-site.depth/2,wing,h+0.4,site.depth,skin)
         k:box(x,0.28,0.06,wing,0.56,0.18,stone)

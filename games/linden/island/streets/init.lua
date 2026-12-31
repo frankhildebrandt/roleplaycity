@@ -3,6 +3,7 @@ local Terrain = require("games.linden.island.terrain")
 local Plan = require("games.linden.island.streets.plan")
 local Refuges = require("games.linden.island.streets.refuges")
 local Surface = require("games.linden.island.streets.surface")
+local Island = require("games.linden.scenery.streets.refuge")
 local avenues = require("games.linden.island.streets.avenues")
 local solids = Buckets.new(48)
 local Streets = {}
@@ -20,8 +21,10 @@ for _, r in ipairs(Plan.roads) do
         for sign = -1, 1, 2 do
             local t = r.refuge + sign * (Refuges.tip + Refuges.gap) / 2
             local x, z = Plan.point(r, t, Refuges.offset)
-            add({kind = "refuge", x = x, z = z, sign = sign, w = Refuges.half * 2,
-                 d = Refuges.tip - Refuges.gap, h = 2.22})
+            local refuge = {kind = "refuge", x = x, z = z, sign = sign, w = Refuges.half * 2,
+                            d = Refuges.tip - Refuges.gap, h = 2.22, brittle = 45}
+            add(refuge)
+            refuge.item = Island.post(refuge)
         end
     end
 end

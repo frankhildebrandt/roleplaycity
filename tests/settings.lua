@@ -59,7 +59,7 @@ step(key.right)
 local ultra = client.scene.applied
 assert(Presets.index(settings.draft) == 4 and ultra.range == 5 and ultra.detail == 4)
 assert(ultra.shadowSize == 4096 and ultra.lod == 2.75 and ultra.grain == 2048 and ultra.mirror == 1920 and ultra.rays == 3)
-assert(ultra.film.fineBloom and ultra.film.fineShafts and ultra.film.hdr)
+assert(ultra.film.fineBloom and ultra.film.shafts and ultra.film.hdr)
 step(key.down)
 step(key.left)
 assert(Presets.index(settings.draft) == 5 and client.scene.applied.range == 4)
@@ -241,8 +241,10 @@ for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. "
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "222222222219922222222222222222")
-local code = ultra45
+-- Its light cones at full size now simply stay on.
+assert(migrated.shafts == 2 and Options.graphics(migrated).film.shafts)
+local code = ultra45:sub(1, 17) .. "2" .. ultra45:sub(19)
+assert(Options.pack(migrated) == code .. "222222222219922222222222222222")
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
     assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)

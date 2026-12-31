@@ -2,12 +2,12 @@ local Frame = require("games.linden.scenery.city.frame")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Belt = require("games.linden.klint.expressway.belt")
 local Width = require("games.linden.klint.expressway.width")
+local shoulder = require("games.linden.klint.expressway.deck").rail
 local M = require("games.linden.scenery.materials")
 local Guide = {}
 local boards,exits = {},{}
 local iron, zinc = M.iron+0x353c3b,M.iron+0x777a72
 local enamel, ink = M.iron+0x115044,0x18e1decb
-local shoulder = 7.55
 
 local function tile(x,z)
     local i,j = math.floor(x/48+0.5),math.floor(z/48+0.5)
@@ -55,7 +55,7 @@ function Guide.colliders(box)
         for side=-1,1,2 do
             box(x+c*side*shoulder,z-s*side*shoulder,0.42,1.26,p.y,8.05,p.yaw)
         end
-        box(x,z,15.52,1.86,p.y+5.59,2.46,p.yaw)
+        box(x,z,2*shoulder+0.42,1.86,p.y+5.59,2.46,p.yaw)
     end
 end
 
@@ -78,6 +78,7 @@ end
 
 -- Two braced chords span both carriageways. The uprights stand within the outer rails.
 local function gantry(k)
+    local bay = shoulder/6
     for side=-1,1,2 do
         local x = side*shoulder
         k:box(x,4.01,-0.76,0.34,7.92,0.75,zinc)
@@ -90,19 +91,19 @@ local function gantry(k)
         end
     end
     for _,z in ipairs({-0.31,-1.21}) do
-        for _,h in ipairs({6.02,7.55}) do k:box(0,h,z,15.26,0.18,0.18,iron) end
+        for _,h in ipairs({6.02,7.55}) do k:box(0,h,z,2*shoulder+0.16,0.18,0.18,iron) end
         if k.detail<3 then
             for i=-6,5 do
                 local a,b = 6.02,7.55
                 if i%2==1 then a,b=b,a end
-                k:rod(i*1.25,a,z,(i+1)*1.25,b,z,0.076,zinc)
+                k:rod(i*bay,a,z,(i+1)*bay,b,z,0.076,zinc)
             end
         end
     end
     if k.detail>1 then return end
-    for x=-7.5,7.5,2.5 do
-        k:box(x,6.02,-0.76,0.13,0.14,0.9,zinc)
-        k:box(x,7.55,-0.76,0.13,0.14,0.9,zinc)
+    for i=-6,6,2 do
+        k:box(i*bay,6.02,-0.76,0.13,0.14,0.9,zinc)
+        k:box(i*bay,7.55,-0.76,0.13,0.14,0.9,zinc)
     end
     for x=0.82,6.83,1.5 do k:box(x,6.77,-0.19,0.082,2.05,0.15,zinc) end
 end

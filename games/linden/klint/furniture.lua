@@ -2,6 +2,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
 local Planting = require("games.linden.klint.planting")
 local curb = require("games.linden.klint.furniture.curb")
+local doorstep = require("games.linden.klint.homes.doorstep")
 local City = require("games.linden.scenery.city.fixtures")
 local Local = require("games.linden.klint.furniture.fixtures")
 local Scenes = require("games.linden.klint.furniture.scenes")
@@ -9,7 +10,9 @@ local Walk = require("games.linden.klint.sidewalk")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local Furniture = {}
+local Profile = require("games.linden.klint.lanes.profile")
 local abs = math.abs
+local aisle = Profile.wall-Profile.slab+0.05
 
 local frontage = {
     tenement = {"bike","dumpster","bin","mailbox","hydrant","bike"},
@@ -37,15 +40,16 @@ function Furniture.acrossShutter(b, u, width)
     return false
 end
 
--- Fit against the facade inside the two-metre apron and keep group arrival points clear.
+-- Set each piece against the facade, on the sloping apron, and keep group arrival points clear.
 local function add(cell, b, kind, u, rear)
     local model = Local[kind] or City[kind] or Scenes[kind]
     local w,d,h = unpack(model)
     if not rear and Furniture.acrossShutter(b,u,w) then return end
     local sign = rear and -b.facing or b.facing
-    local depth = b.d/2 + (rear and d/2+0.28 or 1)
+    local depth = b.d/2 + d/2 + (rear and 0.28 or 0.09)
     local x,z = b.x+u,b.z+sign*depth
     if abs(x-cell.x)+w/2 > 23.8 or abs(z-cell.z)+d/2 > 23.8 then return end
+    if doorstep(x,z,w,d) then return end
     for _,stop in ipairs(Plan.stops) do
         if abs(x-stop.x)<2.4+w/2 and abs(z-stop.z)<2.4+d/2 then return end
     end
@@ -53,21 +57,24 @@ local function add(cell, b, kind, u, rear)
         if abs(x-box.x) < (w+box.w)/2+0.06 and abs(z-box.z) < (d+box.d)/2+0.06 then return end
     end
     local item = {
-        x=x,y=rear and 0 or 0.081,z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
-        yaw=sign > 0 and 0 or math.pi,
+        x=x,y=rear and 0 or Walk.lift(x,z),z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
+        yaw=sign > 0 and 0 or math.pi,brittle=model.brittle,
     }
     if kind=="trough" then item.style=b.style end
     cell.furniture[#cell.furniture+1] = item
     cell.solids[#cell.solids+1] = item
 end
 
--- Leave a walking lane between each new display and the back of a bus shelter.
+-- Keep the aisle free between each new display and the back of a bus shelter.
 local function addOnApron(cell,b,kind,u)
-    local x,z = b.x+u,b.z+b.facing*(b.d/2+1)
-    local half = (Local[kind] or Scenes[kind])[1]/2
-    if abs(Walk.lift(x-half,z)-0.081)>0.001 or abs(Walk.lift(x+half,z)-0.081)>0.001 then return end
+    local w,d = unpack(Local[kind] or Scenes[kind])
+    local half = w/2
+    local wall = b.z+b.facing*b.d/2
+    local x,z = b.x+u,wall+b.facing*(d/2+0.09)
+    local slope = Walk.slope(Profile.wall-d/2-0.09)
+    if abs(Walk.lift(x-half,z)-slope)>0.001 or abs(Walk.lift(x+half,z)-slope)>0.001 then return end
     for _,box in ipairs(cell.solids) do
-        if abs(x-box.x)<half+box.w/2+0.35 and abs(z+b.facing*1.6-box.z)<box.d/2+0.35 then return end
+        if abs(x-box.x)<half+box.w/2+0.35 and abs(wall+b.facing*aisle-box.z)<box.d/2+0.35 then return end
     end
     add(cell,b,kind,u)
 end
@@ -135,7 +142,7 @@ end
 function Furniture.draw(g,cell,detail)
     if not cell.furniture or detail > 2 then return end
     for _, item in ipairs(cell.furniture) do
-        if detail < 2 or item.h > 2 then
+        if not item.fallen and (detail < 2 or item.h > 2) then
             local k = Frame.new(g,cell,item,detail)
             item.model.draw(k,item)
             if detail==0 and item.y==0 then Planting.yard(k,item) end

@@ -1,6 +1,6 @@
 local Cushion = require("games.linden.klint.expressway.cushion")
 local Lane = require("games.linden.klint.expressway.auxiliary")
-local Width = {half=3,rail=2.8,clear=2.6,stripe=2.35,mouth=3.8,overhang=0.65}
+local Width = {half=4.25,rail=4.05,clear=3.85,stripe=3.6,mouth=4.85,overhang=0.65}
 
 -- Bring both shoulders onto the edges of the auxiliary lane with a tangent transition.
 function Width.taper(distance)

@@ -1,46 +1,17 @@
-# Neues Telefon, Einreise in Klint und Dienstfunk
+# Das Klint-Telefon, Dienstakten und die Werkstatt Tiefgang 12
 
-**Ankunft am Flughafen Ironhook Field**
-• Stell dich nach dem Einreisegespräch allein auf die grünen Fußabdrücke vor **Clearance**. Dort kann dir das Team die Discord-Rolle **Whitelist** geben.
-• Mit der Rolle öffnen sich die Türen bei **Security** und am Hauptausgang. Bestehende Figuren behalten beim Update ihren gespeicherten Standort.
+**Deine Nummer bleibt**
+• Öffne das Telefon mit **P** oder **F2**. Unter **Kontakte → Nummer anbieten** tauschst du mit einer Figur in deiner Nähe die Nummern aus. Deine Kontakte, blockierte Nummern und die letzten 64 Anrufe bleiben auch nach einem Neustart erhalten.
+• Blättere auf dem Startbildschirm mit dem Mausrad. Auf **Rooftalk** kannst du Beiträge schreiben und beantworten, im **Ledger** eine Kleinanzeige aufgeben. Mit **Langford Pay** überweist du Geld an Kontakte und bezahlst Bußgelder.
+• Am Ohr hörst du Anrufe von rechts. Stellst du auf **Lautsprecher**, hören Figuren in deiner Nähe beide Seiten des Gesprächs. Die andere Person sieht das in ihrer Anrufansicht.
+• Unter **Notruf** erreichst du Polizei und Klinik, per Anruf oder mit einer Nachricht und deinem Standort.
 
-**Stimmen im Raum**
-• Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
-
-**Neues Telefon aus Klint**
-• Deine Figur behält ihre Nummer. Auch deine Kontakte sind beim nächsten Mal noch da. Du kannst sie umbenennen, weitergeben und blockieren.
-• Unter **Telefon** findest du ein Tastenfeld und deine letzten 64 Anrufe, auch nach dem Neustart.
-• Mit **Langford Pay** siehst du dein Konto und überweist von überall an Kontakte.
-• Neu sind **Rooftalk** für Neuigkeiten, Kleinanzeigen im **Ledger** und der **Notruf** an Polizei und Klinik.
-• Dazu kommen Wetter, Uhr mit Wecker, Kamera, Notizen, Rechner, Klingeltöne, fünf Hintergründe und eine dunkle Anzeige. Blättere auf dem Startbildschirm mit dem Mausrad.
-• Anrufe liegen am rechten Ohr. Beim **Lautsprecher** hören jetzt auch Leute neben dir mit. Dein Gegenüber sieht einen Hinweis.
-
-**Streams und In Character**
-• Auf dem Server darf jederzeit gestreamt und aufgenommen werden. Das bestätigst du einmal beim nächsten Start.
-• Im Spiel spricht und schreibt nur deine Figur. Persönliche Angaben über echte Menschen gehören nicht hinein.
-
-**Tablet für den Dienst**
-• Polizei und Klinik führen mit **Rookfold Files** Akten, Berichte und Fahndungen, sehen den Status aller Kollegen und schreiben im Dienstchat. Die Polizeiführung kann Anruflisten einsehen.
-• Bußgelder der Polizei bezahlst du auf dem Telefon in **Langford Pay**.
-
-**Funk für Polizei und Klinik**
-• Im Dienst hat jede der beiden Fraktionen einen eigenen Kanal. Er reicht über beide Inseln.
-• Halte **Y** gedrückt und sprich, auf US-Tastaturen **Z**. Nach einem Fensterwechsel musst du neu drücken.
-• Der Funk kommt aus dem Headset am linken Ohr oder aus dem Gerät an der KCPD-Schutzweste.
+**Dienstakten auf dem Tablet**
+• Polizei und Klinik führen in **Rookfold Files** Akten und Berichte, sehen den Status ihrer Kolleginnen und Kollegen und schreiben im Dienstchat. Die Polizeiführung kann Anruflisten einsehen.
 
 **Werkstatt Tiefgang 12**
-• Autos bauen jetzt nur noch Mechaniker im Dienst und die Serverleitung um: Optik, Teile, Motor, Fahrphysik, Tank und Reparatur. Jede Änderung steht mit Namen im Protokoll.
-• Der Umbau gehört zum Wagen und gilt für alle, die ihn fahren. Bisher gekaufte Umbauten deiner Figur gelten nicht mehr.
+• Umbauten gelten jetzt für alle, die den jeweiligen Wagen fahren. Nur Mechaniker im Dienst und die Serverleitung können sie vornehmen. Die Werkstatt protokolliert Umbauten, Reparaturen und Tankfüllungen.
+• Früher für deine Figur gekaufte Umbauten wirken nicht mehr. Eine Erstattung gibt es dafür nicht.
 
-**Verhörzimmer im KCPD**
-• Am Pult im Beobachtungsraum schaltest du mit **F** das Mithören über die Lautsprecher ein und aus.
-• **Umschalt+F** überträgt deine Stimme ins Verhörzimmer. Das endet von selbst, wenn niemand mehr am Pult steht.
-
-**Aussehen und Kleidung**
-• Haare gibt es in 128 weiteren Farben und mit Verlauf in die Spitzen. Bart und Brauen lassen sich einzeln färben.
-• Beim Make-up sind neue Farben, Smokey Eyes und verlaufene Mascara dazugekommen.
-• Das Gesicht formst du mit 60 zusätzlichen Reglern. Haare, Brillen und Hüte passen sich an.
-• Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und die Outfits „Samtpfote“ und „Hagebutte“.
-
-**Bekannte Einschränkungen**
-• Klang und Lautstärke sind neu abgestimmt. Melde bitte, wenn Stimmen zu leise, zu dumpf oder zu weit zu hören sind.
+**Rollenspiel und Aufnahmen**
+Beim nächsten Start bestätigst du einmal, dass andere das Spielgeschehen aufnehmen und streamen dürfen. Sprich und schreibe im Spiel als deine Figur und lass persönliche Angaben über echte Menschen aus dem Spiel.

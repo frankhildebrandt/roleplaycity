@@ -1,10 +1,12 @@
+local road = require("games.linden.klint.lanes.profile").road
+
 -- A car drives nose first into a rear courtyard. The key receiver is on the driver's left.
 local function bay(id,name,streetX,z,side)
     local x = streetX+15*side
     return {
         id=id, name=name, x=x, z=z, yaw=-side*math.pi/2,
         streetX=streetX, terminalX=x, terminalZ=z-2.65*side,
-        apron={x=streetX+12.5*side,z=z,w=13,d=6.4,y=0.03},
+        apron={x=streetX+(19+road)/2*side,z=z,w=19-road,d=6.4,y=0.03},
     }
 end
 

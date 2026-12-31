@@ -109,7 +109,7 @@ void DrawList::submit(const SceneryProgram& program) {
     draw(program, frustum);
 #ifdef RPC_GPU
     for (const auto& item : items)
-        if (item.mesh && item.mesh->panes) panes.push_back({item.distance, item.mesh, models[item.first]});
+        if (item.mesh && item.mesh->has(gpu::Layer::panes)) panes.push_back({item.distance, item.mesh, models[item.first]});
 #endif
     clear();
 }
@@ -126,10 +126,12 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     // add() already rejected invisible items. Only individual faces of a light cube use a new view.
     const bool filtered = &view == &frustum;
 #ifdef RPC_GPU
+    const auto shown = [&](const Item& item) { return filtered || view.contains(item.bounds); };
     for (const auto& item : items) {
-        if (!filtered && !view.contains(item.bounds)) continue;
+        if (!shown(item)) continue;
         if (item.mesh) {
-            program.recorder.geometry(*item.mesh, models[item.first]);
+            if (!program.recorder.shading() || item.mesh->has(gpu::Layer::solid))
+                program.recorder.geometry(*item.mesh, models[item.first]);
             continue;
         }
         for (size_t i = 0; i < item.count; i += batch) {
@@ -137,16 +139,12 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
             program.recorder.instances(*item.parts, {placements.data() + item.first + i, count}, item.fading);
         }
     }
-    if (program.recorder.shading()) {
-        const auto ranges = [&](uint32_t SceneryMesh::* size, gpu::Layer layer) {
-            for (const auto& item : items) {
-                if (item.mesh && item.mesh->*size && (filtered || view.contains(item.bounds)))
-                    program.recorder.geometry(*item.mesh, models[item.first], layer);
-            }
-        };
-        ranges(&SceneryMesh::foliage, gpu::Layer::foliage);
-        ranges(&SceneryMesh::cards, gpu::Layer::cards);
-        ranges(&SceneryMesh::mirrors, gpu::Layer::mirrors);
+    if (!program.recorder.shading()) return;
+    for (const auto layer : {gpu::Layer::lacquer, gpu::Layer::ground, gpu::Layer::foliage, gpu::Layer::cards,
+                             gpu::Layer::windows, gpu::Layer::water, gpu::Layer::sky}) {
+        for (const auto& item : items)
+            if (item.mesh && item.mesh->has(layer) && shown(item))
+                program.recorder.geometry(*item.mesh, models[item.first], layer);
     }
 #else
     glUseProgram(program.shader().id);

@@ -1,5 +1,7 @@
 # Bildzeit in Lindenholm
 
+Die Arbeit an der Ultra-Stufe steht in einem [eigenen Protokoll](bildzeit-ultra.md).
+
 ## Testaufbau
 
 Ausgangspunkt ist der ausgelieferte [Mac-Client 2026.12.5](https://github.com/frankhildebrandt/roleplaycity/commit/6cd768c35e65b127d4fbf1e116a5f1436a3e05e6). Vergleich auf demselben M5 Pro mit Metal, 2.560 × 1.600 Pixeln, gleicher Kamera, Grafikstufe 3 und unverändertem Sichtbereich. Alle Läufe warten nach jedem Bild auf die GPU. Das schließt die Wartezeit ein und verhindert, dass sich Arbeit nur in der Warteschlange aufstaut. Im normalen Spiel laufen CPU und GPU über Bildgrenzen hinweg parallel.

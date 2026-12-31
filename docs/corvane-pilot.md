@@ -98,7 +98,7 @@ bleiben von dieser Änderung unberührt.
 | 31–34 m | Kleidung vereinfachen |
 
 Die Deckkraft der Haare und die Abdeckung der Maschen folgen einer glatten Kurve.
-Für die Geometrie verwendet der [Shader](../shaders/person.fs) zwei komplementäre,
+Für die Geometrie verwendet der [Shader](../shaders/person.glsl) zwei komplementäre,
 zeitlich stabile Pixelmasken im Farb- und Schattenpass. Nur während des jeweiligen
 Übergangs werden vorhandene Mesh-Paare gemeinsam gezeichnet. Am Umriss können bei
 Vergrößerung einzelne Rasterpunkte sichtbar werden. Ein noch ausstehendes Mesh bleibt

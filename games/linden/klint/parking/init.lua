@@ -9,6 +9,7 @@ local Lanes = require("games.linden.klint.lanes.height")
 local Markings = require("games.linden.klint.parking.markings")
 local front = require("games.linden.klint.parking.front")
 local Frame = require("games.linden.scenery.city.frame")
+local avenue = require("games.linden.klint.lanes.profile").road
 local M = require("games.linden.scenery.materials")
 local Parking = {
     replace=Sites.replace, height=Decks.height, advance=Decks.advance,
@@ -21,7 +22,7 @@ for _,p in ipairs(Sites) do
     local b = Build.new(p)
     layouts[p] = b
     if p.floors then Garage.build(b) else Lot.build(b) end
-    local edge,reach = p.d/2,p.road-(p.lane and 3.5 or 6)
+    local edge,reach = p.d/2,p.road-(p.lane and 3.5 or avenue)
     b:box(0,-0.055,(edge+reach)/2,7,0.11,reach-edge,M.asphalt+0x545450)
 end
 
@@ -70,7 +71,7 @@ function Parking.ground(x,z)
             if math.abs(u)<=p.w/2 and math.abs(v)<=p.d/2 then
                 return p.floors and Decks.height(0,x,z) or p.y
             end
-            if math.abs(u)<3.5 and v>=p.d/2 and v<=p.road-(p.lane and 3.5 or 6) then
+            if math.abs(u)<3.5 and v>=p.d/2 and v<=p.road-(p.lane and 3.5 or avenue) then
                 return p.lane and math.max(p.y,Lanes.lift(x,z)) or p.y
             end
         end

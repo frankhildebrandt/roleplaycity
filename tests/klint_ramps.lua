@@ -1,6 +1,7 @@
 local Belt = require("games.linden.klint.expressway.belt")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Clover = require("games.linden.klint.expressway.clover")
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Fleet = require("games.linden.vehicles")
 local Drive = require("games.linden.vehicles.drive")
 local Chassis = require("games.linden.vehicles.chassis")
@@ -18,7 +19,7 @@ local function pairsAtGrade()
     for _,path in ipairs(Feeds.paths) do
         local a = path[1]
         if a.y==0 then
-            local x,z = a.x+30*a.dx,a.z+30*a.dz
+            local x,z = a.x+2*Lane.ramp*a.dx,a.z+2*Lane.ramp*a.dz
             local key = x+4096*z
             assert(exits[key],("No paired exit for %g, %g"):format(a.x,a.z))
             exits[key],entries = nil,entries+1
@@ -33,7 +34,7 @@ local function merge(path,entry)
     local result = {}
     local function point(i)
         local f = math.max(0,math.min(1,(i-26)/40))
-        local offset = 10.5-5.1*f*f*(3-2*f)
+        local offset = Lane.centre-5.7*f*f*(3-2*f)
         local x,z
         if join.z<11700 then
             x,z = join.x+(entry and -i or i),11688-offset

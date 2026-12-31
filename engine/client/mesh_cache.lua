@@ -34,6 +34,14 @@ function Cache:keep(item)
     self.bytes = self.bytes + bytes
 end
 
+-- A cell has changed, so its old geometry must not return at any detail.
+function Cache:forget(cell)
+    for detail = 0, 2 do
+        local mesh = self:take({cell = cell, detail = detail})
+        if mesh then mesh:release() end
+    end
+end
+
 function Cache:clear()
     while self.first do self:take(self.first):release() end
 end

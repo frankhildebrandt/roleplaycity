@@ -16,7 +16,7 @@ add("lowell","5 East Cut Avenue",
     {name="Lowell Bar",color=0x32322a,ink=0xe6b77c,font="serif"},-244,11869,0,0xff8942)
 add("sideb","20 East Cut Avenue",
     {name="Side B",color=0x292039,ink=0xe79772,font="bold"},292,11922,0,0xdd7091)
-add("ninth","Ninth St. Diner",shops.estate[2],1019.5,11891,math.pi,0xffe6bb)
+add("ninth","Ninth St. Diner",shops.estate[2],1018.5,11891,math.pi,0xffe6bb)
 add("cutler","13 Crown Street",
     {name="Cutler Coffee",color=0x543829,ink=0xe6ceaa,font="bold"},539,12349,0,0xffefcf)
 add("blue","5 Crown Street",
