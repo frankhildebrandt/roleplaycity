@@ -12,7 +12,8 @@ local file = assert(io.open("shaders/material_list.glsl"))
 local source, layers = file:read("*a"), 0
 file:close()
 for name, layer in source:gmatch("(%u+) = (%d+)") do
-    assert(Materials[name:lower()] == (0x20 + layer) * 0x1000000, "Wrong layer for " .. name)
+    local tag = name == "STEEL" and Materials.iron or Materials[name:lower()]
+    assert(tag == (name == "STEEL" and 0x3b or 0x20 + layer) * 0x1000000, "Wrong layer for " .. name)
     layers = layers + 1
 end
 assert(layers == tonumber(source:match("tilesPerMetre%[(%d+)%]")), "Missing scale")

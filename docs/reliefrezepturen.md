@@ -15,6 +15,11 @@ frei. Die Plattenfugen setzt weiterhin die Szene. Bei `WEAR` bleibt der dritte
 Kanal der Reliefkarte dem Steinwert für [Straßenschäden](../shaders/wear.glsl)
 vorbehalten.
 
+Lackierter Stahl liegt in der Schicht `STEEL`. Alles mit dem Material `iron`
+liest daraus Lackton, Abplatzer und die feine Kante des Rosts. Wo Rost und
+Schäden auftreten, bestimmt erst die Szene ([facade.glsl](../shaders/facade.glsl)).
+Clients ohne diese Schicht zeigen den Lack ohne Korn.
+
 ## Vergleich nach dem gemeinsamen Shader-Build
 
 - `check3d materials` zeigt Beton, Putz, Ziegel und Bretter in den Bildern

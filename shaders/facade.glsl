@@ -102,14 +102,17 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     finish.gloss = mix(finish.gloss, 0.48, fresh * (0.68 - 0.36 * recess));
 }
 
-// Brush marks, orange peel and pinholes of old paint, up close only. Rust swells and breaks up the surface more.
-void weatheredPaint(Face face, vec4 peel, float close, float rust, inout vec3 color, inout Finish finish) {
-    vec4 brush = noiseOn(Face(0.14 * face.side, face.up), 2.3);
-    float pit = smoothstep(0.60, 0.76, peel.g) * (0.30 + 0.70 * rust);
-    color *= 1.0 + close * ((peel.g - 0.5) * 0.46 + (brush.g - 0.5) * 0.34 - 0.34 * pit);
-    vec2 slope = vec2(peel.g - 0.5, 0.6 * (peel.a - 0.5) + 0.5 * (brush.g - 0.5));
-    finish.normal = tilt(finish.normal, face, close * mix(0.45, 1.1, rust) * slope);
-    finish.gloss *= 1.0 - 0.6 * close * abs(brush.g - 0.5);
+// The baked coat of paint: its shade around one, bare spots and the threshold of rust around zero. A world that is newer
+// than its client lacks the layer and keeps the plain coat.
+vec3 paintedSteel(Face face, inout Finish finish) {
+    if (textureSize(materialMap, 0).z <= STEEL) return vec3(1.0, 0.0, 0.0);
+    float scale = tilesPerMetre[STEEL];
+    vec3 at = vec3(pattern(face, scale), STEEL);
+    vec2 dx = scale * along(face, stepX), dy = scale * along(face, stepY);
+    vec3 coat = sqrt(textureGrad(materialMap, at, dx, dy).rgb);
+    vec4 shape = textureGrad(reliefMap, at, dx, dy);
+    finish = Finish(tilt(finish.normal, face, shape.xy * 2.0 - 1.004), 1.0 - shape.z, shape.w);
+    return vec3(coat.r / 0.62, coat.g, coat.b - 0.5);
 }
 
 // Steel takes road spray but does not wick water. Only exposed paint shines in rain.
@@ -118,23 +121,24 @@ void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Fin
     Face face = faceOf(finish.normal, bent);
     finish.gloss = 0.32;
     if (near <= 0.0) return;
+    vec3 coat = paintedSteel(face, finish);
     vec4 group = noiseOn(face, 0.164);
     vec4 chip = noiseOn(face, 1.58);
     vec4 flow = noiseOn(Face(face.side, 0.105 * face.up), 0.43);
     float splash = 0.0;
     if (face.up.y >= 0.94 && hasWallUV() && uv.y < splashHeight) splash = pavingWater(group.a, chip.g).y;
-    vec4 peel = noiseOn(face, 3.7);
-    float close = 1.0 - smoothstep(5.0, 26.0, dist);
-    float flaking = 0.49 * group.r + 0.36 * chip.a + 0.15 * chip.r + 0.081 * splash;
-    float soft = mix(0.051, 0.018, close);
-    float rust = smoothstep(-soft, soft, flaking + 0.21 * close * (peel.g - 0.5) - 0.712);
+    float flaking = 0.62 * group.r + 0.24 * chip.a + 0.14 * chip.r + 0.081 * splash + 0.55 * coat.b;
+    float rust = smoothstep(0.690, 0.722, flaking);
+    float bare = coat.g * smoothstep(0.54, 0.66, 0.7 * group.a + 0.3 * chip.a) * (1.0 - rust);
     float trail = smoothstep(0.51, 0.73, flow.r) * smoothstep(0.43, 0.70, group.a);
-    color *= 1.0 + near * ((group.a - 0.5) * 0.31 + (chip.g - 0.5) * 0.14);
+    color *= mix(1.0, coat.r, near) * (1.0 + near * (group.a - 0.5) * 0.31);
     color *= 1.0 - near * (trail * vec3(0.12, 0.35, 0.47) + 0.22 * splash);
-    vec3 oxide = mix(vec3(0.22, 0.099, 0.045), vec3(0.69, 0.35, 0.12), chip.g);
+    vec3 oxide = mix(vec3(0.20, 0.09, 0.045), vec3(0.66, 0.33, 0.12), clamp(0.5 + 2.2 * coat.b + 0.7 * (chip.g - 0.5), 0.0, 1.0));
+    float lip = smoothstep(0.655, 0.690, flaking) * (1.0 - rust);
+    color *= 1.0 - 0.38 * near * lip;
     color = mix(color, oxide, near * rust);
-    finish.gloss *= 1.0 - near * rust;
-    weatheredPaint(face, peel, close, rust, color, finish);
+    color = mix(color, vec3(0.30, 0.17, 0.11) * coat.r, near * bare);
+    finish.gloss *= 1.0 - near * max(rust, 0.7 * bare);
     float fresh = near * rainExposure * pouring() * splash;
     color *= 1.0 - 0.16 * fresh;
     finish.gloss = mix(finish.gloss, 0.56, fresh * (1.0 - rust));

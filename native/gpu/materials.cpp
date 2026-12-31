@@ -13,7 +13,7 @@
 namespace rpc::gpu {
 namespace {
 // One layer per recipe in shaders/material_list.glsl.
-constexpr Uint32 layers = 15;
+constexpr Uint32 layers = 16;
 constexpr auto srgb = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB;
 constexpr auto linear = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 

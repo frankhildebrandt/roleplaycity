@@ -28,6 +28,7 @@ Sample recipe(vec2 uv) {
     case ROCK: return rock(uv);
     case ASPHALT: return asphalt(uv);
     case WEAR: return damage(uv);
+    case STEEL: return steel(uv);
     case CONCRETE: return concrete(uv);
     case BRICK: return brick(uv);
     case ROOF: return roof(uv);

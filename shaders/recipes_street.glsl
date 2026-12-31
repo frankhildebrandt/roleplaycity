@@ -50,3 +50,24 @@ Sample damage(vec2 uv) {
     return Sample(vec3(crack, chips + pit * rim, pit), clamp(0.91 - depth, 0.0, 1.0), stone,
                   1.0 - 0.74 * depth, 0.0048);
 }
+
+// Paint on steel. Red holds the shade of the coat, green the spots where it has chipped off and blue the fine edge along
+// which rust spreads. Only the relief comes straight from here, the colours mix where the scene knows the paint.
+Sample steel(vec2 uv) {
+    vec2 bent = warp(uv, 9, 811, 0.02);
+    float peel = fbm(uv, 64, 823, 3, 0.62);
+    float brush = 0.6 * field(bent, ivec2(150, 3), 829) + 0.4 * field(bent, ivec2(330, 7), 839);
+    Cell flake = cells(warp(uv, 67, 853, 0.014), ivec2(34, 29), 857);
+    float loose = step(0.80, flake.id) * (flake.id - 0.80) / 0.20;
+    float chip = loose * (1.0 - smoothstep(0.10, 0.16, flake.radius - 0.30 * loose + 0.22 * (peel - 0.5)));
+    chip = smoothstep(0.02, 0.10, chip);
+    Cell bubble = cells(uv, ivec2(43), 859);
+    float blister = step(0.95, bubble.id) * (1.0 - smoothstep(0.10, 0.42, bubble.radius));
+    Mark scrape = marks(uv, 11, 863, vec2(1.9, 0.030), 0.3, 0.35);
+    float scratch = scrape.cover * step(0.70, scrape.id);
+    float edge = fbm(warp(uv, 31, 877, 0.03), 13, 881, 6, 0.74);
+    float tone = 0.62 + 0.30 * (peel - 0.5) + 0.11 * (brush - 0.5) + 0.05 * blister + 0.12 * scratch;
+    float height = 0.62 + 0.17 * (peel - 0.5) + 0.05 * (brush - 0.5) + 0.12 * blister - 0.34 * chip - 0.12 * scratch;
+    float rough = 0.62 + 0.12 * (brush - 0.5) + 0.26 * chip + 0.12 * scratch;
+    return Sample(vec3(tone, chip, edge), height, rough, 1.0 - 0.30 * chip, 0.0030);
+}

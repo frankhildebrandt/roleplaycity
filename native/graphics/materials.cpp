@@ -1,7 +1,7 @@
 #include "materials.hpp"
 
 namespace {
-constexpr int layers = 15;
+constexpr int layers = 16;
 constexpr float anisotropy = 6;
 constexpr GLenum anisotropyLimit = 0x84FE;
 constexpr std::array<int, 2> units{rpc::materialUnit, rpc::reliefUnit};
