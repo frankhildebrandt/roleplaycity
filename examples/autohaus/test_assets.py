@@ -19,7 +19,50 @@ SOLIDS = {
 }
 
 
+def pixels(source, ref):
+    texture = source.element("textures", ref["index"])
+    image = source.element("images", texture["source"])
+    with Image.open(BytesIO(source.view(image["bufferView"]))) as png:
+        return np.asarray(png.convert("RGB"))
+
+
 class Package(unittest.TestCase):
+    def test_contact_planes(self):
+        """Check the real heights even when simplified meshes omit the veneer."""
+        for name, height in (("beratungstisch", .761), ("verkaufstheke", .806),
+                             ("polstermusterbuch", 0), ("auftragsmappe", 0)):
+            with self.subTest(asset=name):
+                source = Source((MODELS / f"autohaus_{name}" / "model.glb").read_bytes())
+                for mesh in source.doc["meshes"]:
+                    points = (p for part in mesh["primitives"] for p in surface(source, part)[0])
+                    levels = (y for x, y, _ in points if name != "verkaufstheke" or x > .85)
+                    self.assertAlmostEqual(max(levels) if height else min(levels), height, delta=.00001)
+
+    def test_tabletop_finishes(self):
+        """Check the fittings' metal texels, the surface relief and the shared distant palette."""
+        for name in ("polstermusterbuch", "auftragsmappe", "beratungstisch", "verkaufstheke"):
+            with self.subTest(asset=name):
+                source = Source((MODELS / f"autohaus_{name}" / "model.glb").read_bytes())
+                self.assertEqual(len(source.doc["meshes"][2]["primitives"]), 1)
+                metal, relief = False, False
+                for part in source.doc["meshes"][0]["primitives"]:
+                    mat = source.element("materials", part["material"])
+                    pbr = mat["pbrMetallicRoughness"]
+                    if "metallicRoughnessTexture" not in pbr:
+                        continue
+                    packed = pbr["metallicRoughnessTexture"]
+                    orm = pixels(source, packed)
+                    uv = np.array(source.read(part["attributes"]["TEXCOORD_0"], "TEXCOORD_0"))
+                    x, y = ((uv % 1) * orm.shape[1::-1]).astype(int).T
+                    metal |= pbr["metallicFactor"] > 0 and np.any((orm[y, x, 2] > 0) & (orm[y, x, 1] < 255))
+                    if "normalTexture" in mat:
+                        self.assertEqual(packed["index"], mat["occlusionTexture"]["index"])
+                        normal = pixels(source, mat["normalTexture"])
+                        self.assertEqual(normal.shape, orm.shape)
+                        relief |= np.ptp(normal, axis=(0, 1))[:2].max() > 0
+                self.assertTrue(metal, "Missing metallic fittings")
+                self.assertTrue(relief, "Missing surface relief")
+
     def test_import(self):
         for name, recipe in ASSETS.items():
             with self.subTest(asset=name):

@@ -29,6 +29,8 @@ class Model:
         self.lod = lod
         self.parts = []
         self.images = {}
+        self.maps = {}
+        self.finishes = {}
         self.colliders = {}
 
     def add(self, paint, shape, at=None, turn=None):
@@ -47,11 +49,14 @@ class Model:
             shape = gw.bevel(shape, bevel, segments=1)
         self.add(paint, shape, at, turn)
 
-    def slab(self, paint, at, size, radius, turn=None):
-        """Extrude a rounded XY footprint. Rotate afterwards about its centre."""
+    def slab(self, paint, at, size, radius, turn=None, *, bevel=0):
+        """Extrude a rounded XY footprint, optionally rolling both rims in close-up."""
         w, d, h = size
-        outline = profile_rounded_rect(w, d, radius, corner_steps=(5, 2, 1)[self.lod])
+        steps = (3 if bevel else 5, 2, 1)[self.lod]
+        outline = profile_rounded_rect(w, d, radius, corner_steps=steps)
         shape = gw.loft([outline], h, at=(0, 0, -h/2), crease_deg=55)
+        if bevel and not self.lod:
+            shape = gw.bevel(shape, bevel, segments=2)
         self.add(paint, shape, at, turn)
 
     def disc(self, paint, at, radius, length, axis="+z", sides=20):

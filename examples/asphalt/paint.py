@@ -4,7 +4,7 @@ from functools import lru_cache
 from random import Random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from examples.finish import Finish
 from examples.gaengeviertel.surfaces import grain, tile
@@ -13,11 +13,22 @@ INK, BLACK, IRON, STEEL, ZINC = "#192535", "#17191D", "#33454A", "#516A70", "#A3
 BONE, SAND, OAK, RUST, BRASS = "#F5E9C9", "#C9B294", "#8C5432", "#A54F33", "#DFA149"
 RED, BLUE, ORANGE, GOLD = "#BC352A", "#244DA2", "#E96125", "#FFB832"
 TEAL, SEA, MINT, PINK = "#133F4A", "#147C81", "#7EE2C8", "#EF4980"
+LACQUER = Finish(.43, .06)
 
 finishes = {
     IRON: Finish(.57, .54), STEEL: Finish(.49, .62), ZINC: Finish(.38, .68),
     BRASS: Finish(.34, .68), BLACK: Finish(.72), SEA: Finish(.41, .18),
 }
+
+
+def lacquer(image):
+    """Expose the underlying zinc and steel only where the enamel print has chips."""
+    rgb = np.asarray(image.convert("RGB"), dtype=int)
+    packed = np.full(rgb.shape, LACQUER.packed, dtype="uint8")
+    for metal in (STEEL, ZINC):
+        diff = np.abs(rgb-ImageColor.getrgb(metal))
+        packed[diff.max(axis=2) < 9] = finishes[metal].packed
+    return Image.fromarray(packed)
 
 
 @lru_cache
