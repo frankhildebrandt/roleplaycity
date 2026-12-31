@@ -46,10 +46,10 @@ local function guest(actor,ground,eye,avatars,near)
     return yaw,pitch
 end
 
--- Look at the working hand, up into the room between two tasks, and longer at a guest.
--- "heed" is the share of a real guest in that look. It follows softly even when the guest walks off.
+-- Look up into the room between two tasks, and longer at a guest. "heed" is the share of a real guest in that look.
+-- It follows softly even when the guest walks off. Return the turn and tilt towards the room.
 local function attend(set,time,dt,avatars)
-    local a,m = set.actor,set.work.motion
+    local a,m = set.actor,set.avatar.motion
     local yaw,pitch = guest(a,m.ground,m.eyeY,avatars,set.post.talk or talk)
     local pause = sin(0.41*time+a.id)
     local watch = Pose.ease(pause,yaw and -0.75 or 0.35,yaw and -0.35 or 0.7)
@@ -57,13 +57,18 @@ local function attend(set,time,dt,avatars)
     set.watch = set.watch+(watch-set.watch)*settle
     set.company = set.company+((yaw and 1 or 0)-set.company)*settle
     set.heed = set.heed+(set.watch*set.company-set.heed)*settle
-    yaw,pitch = yaw or 0.35*sin(0.23*time),pitch or -0.04
+    return yaw or 0.35*sin(0.23*time),pitch or -0.04
+end
+
+-- Let the eyes wander between the working hand and the room.
+local function gaze(set,dt,yaw,pitch)
     local turn,tilt = set.work:sight(set.work.right)
     local blend = 1-exp(-6*dt)
     set.yaw = set.yaw+(turn+(yaw-turn)*set.watch-set.yaw)*blend
     set.pitch = set.pitch+(tilt+(pitch-tilt)*set.watch-set.pitch)*blend
 end
 
+-- Decide who is there before the hands move. After a break out of sight they must not finish an old offer.
 function Bartenders.perform(set,time,avatars)
     local a,v,post = set.actor,set.avatar,set.post
     local dt = set.time and math.max(0,time-set.time) or 1
@@ -73,8 +78,9 @@ function Bartenders.perform(set,time,avatars)
         set.work = Worktop.new(v.motion,a)
         set.work.fold = post.cloth and {height=linen.thickness}
     end
+    local yaw,pitch = attend(set,time,dt,avatars)
     Service[post.work](set.work,post.top,time+2.7*a.id,1-set.watch,set.heed)
-    attend(set,time,dt,avatars)
+    gaze(set,dt,yaw,pitch)
     set.work:pose(post.lean,set.yaw,set.pitch)
     v.motion.smile = v.motion.smile+0.16*set.watch
     set.time = time
