@@ -1,5 +1,4 @@
 local M = require("games.linden.scenery.materials")
-local Paint = require("games.linden.scenery.traces.paint")
 local Live = require("games.linden.scenery.traces.models.live")
 local mixer = require("games.linden.klint.clubs.mixer")
 local cocktails = require("games.linden.klint.clubs.cocktails")
@@ -9,6 +8,34 @@ local gold,opal = M.lacquer+0xc59b5d,0x01ffdda3
 local green,ebony = M.lacquer+0x15413e,M.lacquer+0x221f23
 local bar,deck = -4.05,4.4
 local barWidth,deckWidth = 4.4,3.6
+local walnut = M.lacquer+0x33231d
+-- Stock on the back bar from the lowest shelf up: {product, x from the middle, z from the shelf's centre line, yaw}.
+-- Wine and beer stand within reach, glasses at eye level and slow sellers on top.
+local stock = {
+    {lift=1.02,
+        {"pizzeria_rotwein",-1.87,-0.08,-7},{"pizzeria_rotwein",-1.71,-0.06,9},{"pizzeria_rotwein",-1.8,0.1,3},
+        {"kneipe_wasserglas",-1.27,-0.07},{"kneipe_wasserglas",-1.16,-0.06,40},{"kneipe_wasserglas",-1.05,-0.07,15},
+        {"kneipe_wasserglas",-1.21,0.05,70},{"kneipe_wasserglas",-1.1,0.05,25},
+        {"eigenheim_obstschale",-0.16,0.03,28},{"restaurant_flasche",0.36,-0.07,-11},
+        {"kneipe_sanddorn",0.93,-0.09,5},{"kneipe_sanddorn",1.03,-0.07,-12},{"kneipe_sanddorn",0.97,0.05,8},
+        {"kneipe_roter_priel",1.55,-0.08,-6},{"kneipe_roter_priel",1.66,-0.08,14},{"kneipe_roter_priel",1.78,-0.06,-3},
+        {"kneipe_roter_priel",1.7,0.06,-17},
+    },
+    {lift=1.58,
+        {"restaurant_glas",-1.86,-0.07},{"restaurant_glas",-1.74,-0.07,30},{"restaurant_glas",-1.62,-0.07,75},
+        {"restaurant_glas",-1.8,0.05,50},{"restaurant_glas",-1.68,0.05,10},{"pizzeria_rotwein",-1.02,-0.05,-14},
+        {"restaurant_flasche",-0.42,-0.06,7},{"pizzeria_rotwein",-0.23,-0.07,-9},
+        {"restaurant_glas",0.24,-0.05,20},{"restaurant_glas",0.37,-0.06,65},{"restaurant_glas",0.31,0.06},
+        {"kneipe_windlicht",1.02,0.02,18},
+        {"restaurant_glas",1.52,-0.07,35},{"restaurant_glas",1.64,-0.07},{"restaurant_glas",1.76,-0.06,80},
+        {"restaurant_glas",1.7,0.06,15},
+    },
+    {lift=2.14,
+        {"restaurant_flasche",-1.8,-0.05,10},{"restaurant_flasche",-1.61,-0.07,-8},{"pizzeria_rotwein",-1.02,-0.05,4},
+        {"pizzeria_rotwein",-0.12,-0.07,-5},{"pizzeria_rotwein",0.03,-0.06,12},{"pizzeria_rotwein",-0.05,0.09,2},
+        {"restaurant_flasche",1.12,-0.06,-13},{"pizzeria_rotwein",1.62,-0.06,8},{"pizzeria_rotwein",1.77,-0.07,-10},
+    },
+}
 local lounges = {{-1,-3.2},{1,-3.2},{1,-14.8},{-1,-9,true}}
 
 -- The sofa by the dance floor has an uninterrupted view across the parquet.
@@ -30,11 +57,11 @@ function Finch.furnish(site)
     site:place("klint_bild_regen",{x=6.9585,z=-9.82,lift=1.27,yaw=-90})
     site:row("moewenhof_plattenspieler",{x=deck,z=-9.56,lift=1.02,yaw=90,count=2,dz=1.12})
     site:row("kneipe_barhocker",{x=bar-1.38,z=-13.85,lift=0.01,yaw=180,count=3,dx=1.38})
-    for i,id in ipairs({"pizzeria_rotwein","kneipe_sanddorn","kneipe_roter_priel"}) do
-        local x = bar+(i-2)*1.38
-        site:row(id,{x=x-0.44,z=-17.56,lift=1.02,count=5,dx=0.22})
-        site:row("restaurant_glas",{x=x-0.3,z=-17.6,lift=1.58,count=4,dx=0.2})
-        site:row("restaurant_flasche",{x=x-0.39,z=-17.6,lift=2.14,count=4,dx=0.26})
+    for _,shelf in ipairs(stock) do
+        for _,item in ipairs(shelf) do
+            local id,x,z,yaw = unpack(item)
+            site:place(id,{x=bar+x,z=-17.6+z,yaw=yaw,lift=shelf.lift})
+        end
     end
 end
 
@@ -91,9 +118,6 @@ local function counter(k,w)
     if k.detail>0 then return end
     local n = math.floor(w*3)
     for i=-n,n do k:post(i*0.15,0.195,0.345,0.012,0.69,gold) end
-    Paint.face(k,w*0.37,0.983,0.422,0.12,0.006,0xab8254,4)
-    Paint.face(k,w*0.36,0.972,0.422,0.064,0.004,0x96693f,-3)
-    Paint.face(k,-w*0.17,0.997,0.422,0.092,0.008,0xab8254,-7)
 end
 
 -- Twin turntables flank a mixer, with the controls facing the booth.
@@ -112,14 +136,17 @@ local function booth(k)
     Live.setliste(k:at(-1.08,1.02,0,173))
 end
 
+-- Dark boards carry a narrow brass edge. A fine line of light runs just below each one.
 local function cabinet(k)
     counter(k,barWidth)
     k:bevel(0,0.49,-2.83,barWidth,0.96,0.62,green,0.046,0.015,true)
     k:box(0,1.83,-3.08,barWidth,1.74,0.12,M.glass+0x775d45)
     for i=0,3 do
         k:post((i-1.5)*1.38,1.02,-2.62,0.023,1.62,gold)
-        k:bevel(0,0.99+i*0.56,-2.83,barWidth,0.06,0.62,gold,0.038,0.009,true)
-        k:box(0,0.96+i*0.56,-2.516,barWidth-0.1,0.021,0.025,opal)
+        local y = 0.99+i*0.56
+        k:bevel(0,y,-2.83,barWidth,0.06,0.62,walnut,0.038,0.009,true)
+        k:box(0,y,-2.519,barWidth-0.08,0.02,0.006,gold)
+        k:box(0,y-0.0345,-2.517,barWidth-0.1,0.007,0.008,opal)
     end
     if k.detail==0 then cocktails(k:at(0,1.02,0)) end
 end
