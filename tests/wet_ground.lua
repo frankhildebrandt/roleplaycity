@@ -28,6 +28,12 @@ local function shot(ground, view)
     renderer:light(1.7, 3.2, -4.7, 12, 0x99ccff, 1.5, true)
     renderer:illuminate(x, 1.65, 6)
     window.begin()
+    if view.roof then
+        renderer:beginCover(0, 1, 0)
+        renderer:draw(view.roof, 0, 0, 0, 0, 0, 0)
+        renderer:endCover()
+        for _ = 1, 9 do renderer:bakeSky() end
+    end
     if view.sky then
         assert(renderer:beginReflection(0, 640))
         renderer:begin(x, -1.65, 6, x, 0.35, 0, 53, view.sky, view.sky, time, 7000)
@@ -99,4 +105,13 @@ assert(full > 0.1 and full < 0.7 and half < 0.4 * full, "Puddles should recede a
 assert(paving > 0 and paving < full, "Paving should drain faster than asphalt")
 assert(reflected(paint, 1) < 0.3 * full, "The markings disappear under the water")
 assert(reflected(wood, 1) == 0, "Puddles on wooden boards")
+
+-- Residual rain outside must leave the grain of dry asphalt alone. Bake the roof only for the last pair.
+local plain = slab(Materials.asphalt + 0x414244)
+assert(changed(shot(plain, {wet = 0}), shot(plain, {wet = 1}), 1) == 0, "Rain changed plain asphalt")
+local roof = Geometry.new()
+roof:box(0, 5, 0, 128, 0.2, 128, 0x808080)
+roof:upload()
+local dry = shot(road, {wet = 0, roof = roof})
+assert(changed(dry, shot(road, {wet = 1, roof = roof}), 1) == 0, "Rain changed a sheltered road")
 print("PASS wet_ground")

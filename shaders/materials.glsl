@@ -97,18 +97,20 @@ Grain readGrain(vec4 texel, vec4 shape, vec3 mean) {
     return Grain(sqrt(texel.rgb / mean), shape.xy * 2.0 - 1.004, texel.a, 1.0 - shape.z, shape.w);
 }
 
+// Only road surfaces set this after the shelter lookup. Asphalt on other meshes stays dry.
+float reliefWater = 0.0;
+
 // Wet highlights can jump between the steep sides of a single asphalt grain.
-// Add up to one grit cell from recipes_street.glsl in quadrature to the relief
-// footprint, preserving its aspect ratio and the original colour gradients.
+// Add up to one grit cell in quadrature, limiting the spread to keep the relief in close-ups.
 Grain singleTile(int layer, Face face, vec2 shift) {
     float scale = tilesPerMetre[layer];
     vec3 at = vec3(pattern(face, scale) + shift, layer);
     vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
     at.xy += sunk(layer, face, at, dx, dy);
     vec4 texel = textureGrad(materialMap, at, dx, dy);
-    if (layer == ASPHALT) {
-        float grit = weather.w * (1.0 - cold()) / 230.0;
-        float spread = sqrt(1.0 + grit * grit / max(dot(dx, dx) + dot(dy, dy), 1e-12));
+    if (layer == ASPHALT && reliefWater > 0.0) {
+        float grit = reliefWater / 230.0;
+        float spread = min(1.5, sqrt(1.0 + grit * grit / max(dot(dx, dx) + dot(dy, dy), 1e-12)));
         dx *= spread;
         dy *= spread;
     }
