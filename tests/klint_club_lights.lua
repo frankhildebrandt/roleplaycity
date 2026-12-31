@@ -64,13 +64,36 @@ local function exposure(lamps,reach,target)
     assert(abs(sum/(27*35)-target)<target*0.05,"Club floor exposure")
 end
 
+-- Each west bench has two seats 47 cm either side of centre, facing the dance floor.
+-- The clear aisle spans four by seventeen walkable quarter-metre samples.
+local function westBenches(lamps,reach)
+    local low = reach==1
+    for _,z in ipairs({-10.48,-12.58}) do
+        for side=-1,1,2 do
+            local face = sample(lamps,reach,-6.317,1.27,z+side*0.47,1,0)
+            assert(face>(low and 0.038 or 0.15),"Aftercut seated eye level")
+        end
+    end
+    local sum = 0
+    for i=-23,-20 do
+        for j=-54,-38 do
+            local floorLight = sample(lamps,reach,i/4,0.02,j/4)
+            assert(floorLight>(low and 0.021 or 0.082),"Dark spot by the west benches")
+            sum = sum+floorLight
+        end
+    end
+    assert(sum/68>(low and 0.04 or 0.152),"Aftercut west aisle")
+end
+
 -- The front truss turns through 180 degrees. Both emitters must clear their own filter.
 local function lens(lamps,color,x,z,direction)
     for _,lamp in ipairs(lamps) do
         if lamp.color==color then
             local angle = math.rad(25)
             local t = (3.75-0.813-lamp.y)/math.cos(angle)
-            assert(t>0.224 and t<0.7 and abs(lamp.x-x)<0.001)
+            -- The rear flag still clips the last seated guest at 0.34 m on the near rig.
+            local clearance = direction>0 and 0.345 or 0.224
+            assert(t>clearance and t<0.7 and abs(lamp.x-x)<0.001)
             return assert(abs(lamp.z-z-direction*t*math.sin(angle))<0.001)
         end
     end
@@ -95,6 +118,7 @@ for power=0,1 do
         assert(sample(cut,reach,-2.87,0.02,-12.3)>0.15,"West edge")
         local fader = sample(cut,reach,4.882,1.13,-9.802,nil,nil,"teal")
         assert(fader>(reach==1 and 0.216 or 0.308),"Teal fader")
+        westBenches(cut,reach)
         exposure(ruby,reach,reach==1 and 0.328 or 0.500)
         exposure(cut,reach,reach==1 and 0.220 or 0.393)
     end
