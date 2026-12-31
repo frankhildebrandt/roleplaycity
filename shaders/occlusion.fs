@@ -29,8 +29,7 @@ float arc(float horizon, float n) {
     return 0.25 * (cos(n) + 2.0 * horizon * sin(n) - cos(2.0 * horizon - n));
 }
 
-// Return the visible arc and contact on both sides. A normal reconstructed across a crease
-// sees two low horizons instead of one high wall and still needs their combined support.
+// Combine both sides of a crease, limiting their total support to one full contact.
 vec2 openSlice(ivec2 texel, vec3 center, vec3 normal, vec3 view, float angle, float shift, float radius) {
     vec2 side = vec2(cos(angle), sin(angle));
     vec3 along = vec3(renderUV(side) - renderUV(vec2(0.0)), 0.0);
@@ -49,7 +48,7 @@ vec2 openSlice(ivec2 texel, vec3 center, vec3 normal, vec3 view, float angle, fl
     }
     float ahead = n + clamp(acos(clamp(left.x, -1.0, 1.0)) - n, -HALF_PI, HALF_PI);
     float behind = n + clamp(-acos(clamp(right.x, -1.0, 1.0)) - n, -HALF_PI, HALF_PI);
-    float support = left.y + right.y + left.y * right.y;
+    float support = min(1.0, left.y + right.y);
     return vec2(share * (arc(ahead, n) + arc(behind, n)), support);
 }
 
