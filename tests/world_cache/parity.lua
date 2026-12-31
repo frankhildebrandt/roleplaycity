@@ -5,8 +5,8 @@ local World = require("engine.world")
 local Layout = require("games.linden.layout")
 local Scenery = require("games.linden.scenery")
 local Ground = require("games.linden.scenery.ground")
--- Bakes a few real squares and compares every mesh with the one the game builds itself. Takes the squares around each
--- of the places named by the caller, or one of each kind.
+-- Bakes a few real squares and compares every mesh with the one the game builds itself: the quay, Klint
+-- with parked bicycles, a wood and the old town.
 local places = {{0, 0}, {384, 12336}, {-2880, -2496}, {960, -1104}}
 
 local function build(kind, item, objects)

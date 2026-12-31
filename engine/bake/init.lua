@@ -3,9 +3,8 @@ local Queue = require("engine.bake.queue")
 local Bake = {}
 local patience = 3
 
--- The generators only load when something is missing. From then on every new geometry takes notes.
+-- The generators only load when something is missing.
 local function builder(plan, bakery)
-    WorldCache.note(true)
     local sources = require("engine.bake.sources").list
     local build = require(plan.builder)
     local known = #sources

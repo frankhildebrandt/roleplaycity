@@ -32,6 +32,12 @@ end
 
 local mode = arg[1] or "play"
 
+-- These two only ever build geometry to take notes of it. Begin before any module can make a model without them.
+if mode == "bake" or mode == "index" then
+    WorldCache.note(true)
+    require("engine.bake.sources")
+end
+
 -- Leave room for both city streaming and outfit animation. Short-lived setup loops need no traces.
 if mode == "client" or mode == "pair" or mode == "check3d" or mode == "labor" or mode == "bake" or mode == "index" then
     require("jit.opt").start("maxtrace=16384", "maxmcode=16384", "hotloop=200", "hotexit=64", "maxside=40")
@@ -51,13 +57,11 @@ elseif mode == "labor" then
 elseif mode == "workshop" then
     require("games.linden.workshop").run()
 elseif mode == "bake" then
-    require("engine.bake.sources")
     WorldCache.yield()
     local directory = assert(table.remove(arg, 2), "Name a directory for the baked world")
     local plan = require("games." .. options(mode).game .. ".baked")
     require("engine.bake").run(directory, plan, WorldCache.focus)
 elseif mode == "index" then
-    require("engine.bake.sources")
     local path = assert(table.remove(arg, 2), "Name a file for the index")
     local config = options(mode)
     local plan, Index = require("games." .. config.game .. ".baked"), require("engine.bake.index")

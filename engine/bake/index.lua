@@ -4,7 +4,6 @@ local Index = {}
 
 -- Label every square whose number leaves this remainder. Nothing but the index is written.
 function Index.share(path, plan, remainder, shares)
-    WorldCache.note(true)
     local sources, build = require("engine.bake.sources").list, require(plan.builder)
     local index = WorldIndex.new()
     assert(index:create(path, sources, plan.count), "Cannot write " .. path)

@@ -37,8 +37,8 @@ local kept, written = WorldCache.outcome.kept, WorldCache.outcome.written
 local none = folder.path .. "/none"
 
 -- A new directory holds nothing. The baker starts an index, and one baker at a time is enough.
-local early = WorldCache.open(world, none)
-assert(read(early, "1/0/0", 0, 0) == "absent")
+local first = WorldCache.open(world, none)
+assert(read(first, "1/0/0", 0, 0) == "absent")
 local bakery = assert(WorldCache.bakery(world, none, 3))
 assert(not WorldCache.bakery(world, none, 3), "Two bakers share a directory")
 assert(not bakery:informed() and not bakery:fresh("1/0/0", 0))
@@ -64,7 +64,7 @@ assert(state == "ready" and empty:mesh():triangles() == 0 and empty:numbers()[3]
 assert(read(reader, "1/0/1", 0, 0) == "absent", "A block took the file of another one")
 assert(read(reader, "1/0/2", 2, 0) == "absent" and read(reader, "1/0/9", 9, 0) == "absent")
 clock.sleep(2050)
-check(early, "1/0/0", 0, red)
+check(first, "1/0/0", 0, red)
 
 -- An unchanged world stays valid across runs. New sources that turn up late do not disturb it.
 bakery = nil
@@ -126,6 +126,19 @@ assert(bakery:finish("1/0/1", 1, bundle(red)) == written)
 check(reader, "1/0/1", 1, red)
 folder:write("source.lua", "other")
 assert(not WorldIndex.new():open(shipped))
+
+-- A model from before the notes began has none. Baking must stop there instead of leaving something out.
+local early = Geometry.new()
+early:box(0, 0, 0, 1, 1, 1, 1)
+WorldCache.note(true)
+local noted = Geometry.new()
+local works, reason = pcall(noted.stamp, noted, early, 0, 0, 0, 0, {red})
+assert(not works and reason:find("Geometry without notes"))
+assert(not pcall(function() WorldBundle.new():add(early) end))
+WorldCache.note(false)
+noted = Geometry.new()
+noted:stamp(early, 0, 0, 0, 0, {red})
+assert(noted:triangles() == 12)
 
 -- Without a place to write the game goes on without baked meshes.
 assert(not WorldCache.bakery(source .. "/world", none, 3))
