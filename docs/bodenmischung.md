@@ -5,13 +5,27 @@ Bewuchs und den Untergrund. Zwischen zwei Eckpunkten des Geländes verläuft die
 Farbe stetig. [groundLayers](../shaders/ground_mix.glsl) wertet diese Farbe vor
 der Schattierung aus. In feuchten Senken tritt Erde zwischen den Halmen hervor.
 Auf grauem Boden nimmt der Felsanteil mit der Höhe und der Hangneigung zu.
+Für Sand muss der Boden zugleich hell und gelblich sein. So entsteht zwischen
+Garten und Stadtplatten kein Streifen aus Strandsand.
 Das Muster liegt in Weltkoordinaten und nutzt die vorhandene Rauschtextur.
+Alle Schichten richten sich nach der ursprünglichen Geländenormale. Erst
+danach ändern die Ackerfurchen die Farbe und die Neigung für die Beleuchtung.
 
-Bis einschließlich vier Prozent Anteil entfällt die Materialprobe. Ab 96 Prozent
-genügt die Probe der dominierenden Schicht. Dazwischen gewichtet `groundCover`
-die sichtbaren Schichten mit ihrer Reliefhöhe. So können auch drei Böden
-aufeinandertreffen. Farbe, Normale, Glanz und Verschattung folgen denselben
-Gewichten. Halme übernehmen die Tönung der Wiese und lesen nur die Graskarte.
+Bei natürlichen Böden liest `groundCover` nur Schichten mit mehr als vier
+Prozent Anteil. Ab 96 Prozent genügt die Probe der dominierenden Schicht.
+Dazwischen gewichtet der Shader die sichtbaren Schichten mit ihrer Reliefhöhe.
+So können auch drei Böden aufeinandertreffen. Farbe, Normale, Glanz und
+Verschattung folgen denselben Gewichten. Halme übernehmen die Tönung der
+Wiese und lesen nur die Graskarte.
+
+## Unter den Baumkronen
+
+[forestFloor](../shaders/forest_floor.glsl) mischt die Farbtöne von Nadeln
+und altem Laub. Moospolster übernehmen einen Teil der Erdschicht und nutzen
+dafür die Grasstruktur. Mit dichterer Laubdecke tritt das Blattrelief hervor.
+Auf ebenem Waldboden verhindert die geringe Helligkeit, dass die graubraune
+Mischfarbe zwischen Nadeln und Wald als Geröll erscheint. Fels und das hellere
+Grau in Klint behalten ihren Schotteranteil.
 
 ## Straßen und Wege
 
@@ -23,7 +37,10 @@ ins Gras. Die Markierungen folgen weiterhin dem ursprünglichen Abstand und der
 Strecke entlang der Straße.
 
 [landscape](../shaders/landscape.glsl) überspringt den Untergrund unter
-deckendem Asphalt und Schotter. Der sichtbare Anteil von Asphalt und Platten
-steuert zugleich Nässe und Verschleiß. Separat gezeichnete Beläge behalten
-ihren vollen Verschleiß. Die Mischung ändert weder die Geländeform noch die
-Schrittgeräusche oder die Fahrphysik.
+deckendem Asphalt, Schotter und Stadtplatten. Nur im schmalen Saum zwischen
+Garten und Platten liest der Shader beide Oberflächen. Auf einer zwei Meter
+langen Kante zwischen den reinen Palettenfarben ist dieser Saum etwa 22 cm
+breit. Der sichtbare Anteil von Asphalt und Platten steuert zugleich Nässe
+und Verschleiß. Separat gezeichnete Beläge behalten ihren vollen Verschleiß.
+Die Mischung ändert weder die Geländeform noch die Schrittgeräusche oder die
+Fahrphysik.
