@@ -3,6 +3,7 @@ local apartments = require("games.linden.klint.breakers.apartments")
 local M = require("games.linden.scenery.materials")
 local Planting = require("games.linden.klint.planting")
 local Paving = require("games.linden.klint.breakers.paving")
+local traces = require("games.linden.klint.breakers.traces")
 
 local function garden(k,b)
     local p = b.palette
@@ -24,4 +25,5 @@ return function(k,b)
     if b.interior and k.detail<2 then b.interior.draw(k)
     elseif b.home=="villa" then villa(k,b) else apartments(k,b) end
     if k.detail<2 then garden(k,b) end
+    if k.detail==0 then traces(k,b) end
 end
