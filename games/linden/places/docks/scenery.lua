@@ -1,6 +1,7 @@
 local Frame = require("games.linden.scenery.city.frame")
 local Props = require("games.linden.scenery.corners.props")
 local Yards = require("games.linden.places.docks.yards")
+local targets = require("games.linden.places.docks")
 local Scenery = {}
 local bench = {w = 2.44, h = 0.49, d = 0.64}
 local finish = {wood = 0xb47c48, base = 0x354445}
@@ -22,10 +23,12 @@ function Scenery.tile(g, cell, detail)
     if cell.dock then draw(g, cell, cell.dock, detail) end
 end
 
--- Distant ground patches take over the very same footprint when its street tile streams out.
+-- Distant ground patches take over the very same footprint when its street tile streams out. Always draw
+-- in the order of the list, so the same patch gives the same mesh.
 local origin = {x = 0, z = 0}
 function Scenery.horizon(g, patch)
-    for _, site in pairs(Yards.sites) do
+    for _, target in ipairs(targets) do
+        local site = Yards.sites[target.id]
         if site.x >= patch.x and site.x < patch.x+patch.size and site.z >= patch.z and site.z < patch.z+patch.size then
             draw(g, origin, site, 3)
             Scenery.lights(patch.lamps, {dock = site}, 1)
