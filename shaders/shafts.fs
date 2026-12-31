@@ -14,7 +14,7 @@ uniform float depthNear;
 uniform vec3 rayForward;
 uniform float depthShift;
 uniform vec4 beams[48];     // position and range, direction and edge, light. See beams.hpp
-uniform vec4 quarters[24];  // center and radius, light and number of lamps. See quarters.hpp
+uniform vec4 quarters[24];  // center seen from the eye and squared radius, light and number of lamps. See shafts.cpp
 
 const int steps = 10;
 
@@ -62,17 +62,15 @@ vec3 beamLight(int i, vec3 ray, float reach) {
     return glow.rgb * (sum * stride * fade * 12.0 / place.w);
 }
 
-// The light of a whole quarter in the air above it, along the ray up to the first surface. Moist air and low clouds
-// return more of it.
+// The light of a whole quarter in the air above it, along the ray up to the first surface. The angle under which the
+// quarter sees this part of the ray tells how much of the light it crosses.
 vec3 townGlow(int i, vec3 ray, float reach) {
     vec4 place = quarters[2 * i];
-    vec3 from = place.xyz - eye;
-    float nearest = dot(from, ray);
-    float h = sqrt(dot(from, from) - nearest * nearest + place.w * place.w);
-    float crossed = (atan((reach - nearest) / h) + atan(nearest / h)) * place.w * place.w / (h * h);
-    float moist = 0.25 + 0.5 * weather.x + 0.8 * weather.y + 1.3 * weather.z;
-    float fade = exp(-length(from) * (0.0002 + 0.0005 * weather.y + 0.004 * pow(weather.z, 3.0)));
-    return quarters[2 * i + 1].rgb * (0.0011 * moist * crossed * fade * skySun.w);
+    float nearest = dot(place.xyz, ray);
+    float h2 = dot(place.xyz, place.xyz) - nearest * nearest + place.w;
+    float h = inversesqrt(h2);
+    float angle = atan((reach - nearest) * h) + atan(nearest * h);
+    return quarters[2 * i + 1].rgb * (angle * h * h);
 }
 
 // Alpha keeps the depth that belongs to this light, so the film can enlarge the picture without halos at edges.

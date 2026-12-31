@@ -205,7 +205,7 @@ Mit **O → Licht → Lichter heller als Weiß** strahlen Lampen, Sonne und Glan
 
 [high_range.cpp](../native/gpu/high_range.cpp) fragt den Bildschirm vor jedem Bild, wie hell er kann. Zieht das Fenster auf einen anderen Monitor, wechselt die Ausgabe ohne Neustart. Auf dem Mac antwortet [mac_headroom.mm](../native/gpu/mac_headroom.mm), weil SDL 3.4 dort den Wert des ersten Bildschirms behält.
 
-Das fertige Bild bleibt ein gewöhnliches Bild mit 8 Bit. [post.fs](../shaders/post.fs) rechnet aus der Helligkeit zurück, wie stark das Licht vor der Entwicklung war, und legt den Anteil über Weiß in den Alphakanal. Was das HUD deckend übermalt, verliert ihn wieder. Erst [present.fs](../shaders/present.fs) macht daraus lineares Licht für das Display. Bildschirmfotos und Fotomodus lassen den Anteil weg. Der Aufwand liegt bei 0,1 ms.
+Das fertige Bild bleibt ein gewöhnliches Bild mit 8 Bit. [post.glsl](../shaders/post.glsl) rechnet aus der Helligkeit zurück, wie stark das Licht vor der Entwicklung war, und legt den Anteil über Weiß in den Alphakanal. Was das HUD deckend übermalt, verliert ihn wieder. Erst [present.fs](../shaders/present.fs) macht daraus lineares Licht für das Display. Bildschirmfotos und Fotomodus lassen den Anteil weg. Der Aufwand liegt bei 0,1 ms.
 
 Geprüft ist die Ausgabe auf einem MacBook mit drei Monitoren, mit Metal und mit Vulkan über MoltenVK. Unter Windows nutzt sie denselben Weg über Vulkan, dort fehlt noch ein Test auf echter Hardware.
 
@@ -243,7 +243,7 @@ Apples MetalFX lief zum Vergleich mit denselben aufgenommenen Bildern aus sieben
 
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
 
-Die Sonne ist eine Scheibe und kein Punkt. Mit **O → Licht → Weiche Sonnenschatten** wird der Rand eines Schattens deshalb breiter, je weiter er vom Baum, Mast oder Dach entfernt liegt. Am Fuß einer Laterne bleibt er scharf. Dunst und Wolken machen ihn noch weicher. [shadows.glsl](../shaders/shadows.glsl) sucht an zwölf Stellen je Schattenlage, was zwischen dem Punkt und der Sonnenscheibe steht, und mittelt über die passende Breite. Wird der Rand für eine Lage zu breit, übernimmt die nächste gröbere. Das Muster ist für jeden Bildpunkt gleich und rauscht deshalb nicht. Der Rand ist etwa doppelt so breit wie in der Natur, damit er im Bild auffällt. Den Wert liefert `sunWidth` in [film_settings.hpp](../native/graphics/film_settings.hpp). Schatten von Lampen und Scheinwerfern bleiben, wie sie sind.
+Die Sonne ist eine Scheibe und kein Punkt. Mit **O → Licht → Weiche Sonnenschatten** wird der Rand eines Schattens deshalb breiter, je weiter er vom Baum, Mast oder Dach entfernt liegt. Am Fuß einer Laterne bleibt er scharf. Dunst und Wolken machen ihn noch weicher. [shadows.glsl](../shaders/shadows.glsl) sucht an zwölf Stellen je Schattenlage, was zwischen dem Punkt und der Sonnenscheibe steht, und mittelt über die passende Breite. Wird der Rand für eine Lage zu breit, übernimmt die nächste gröbere. Unter einer geschlossenen Wolkendecke entfällt die Suche, dort bleibt von der Sonne kaum etwas übrig. Das Muster ist für jeden Bildpunkt gleich und rauscht deshalb nicht. Der Rand ist etwa doppelt so breit wie in der Natur, damit er im Bild auffällt. Den Wert liefert `sunWidth` in [film_settings.hpp](../native/graphics/film_settings.hpp). Schatten von Lampen und Scheinwerfern bleiben, wie sie sind.
 
 Gemessen bei 2.560 × 1.600 Pixeln mit gedrosselter GPU, abwechselnd mit und ohne den Effekt. Die Bildzeit stieg in `stadt` von 19,3 auf 22,2 ms, in `kai-mittag` von 23,2 auf 24,9 ms und in `personen-nacht` von 27,6 auf 29,9 ms. Bei vollem Takt sind alle Zeiten kürzer.
 
@@ -499,7 +499,7 @@ renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise
 
 Mit **O → Welt → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, Häusern und Wolken dunkler, und zwischen ihnen scheint die Sonne hindurch. Am deutlichsten ist das im Nebel und mit Blick zur Sonne, an klaren Tagen kaum. Nachts tut der Mond dasselbe.
 
-[sunrays.fs](../shaders/sunrays.fs) geht in halber Auflösung mit 14 Schritten den Blick entlang, höchstens 260 m weit, und schlägt jeden Punkt in den drei Schattenkarten der Sonne nach. 16 Nachbarn beginnen an verschiedenen Stellen und werden danach gemittelt. Das Muster hängt nicht an der Zeit, deshalb flimmert es auch ohne TAA nicht. [sunrays_blend.fs](../shaders/sunrays_blend.fs) legt das Ergebnis über das Licht der Szene: Besonnte Luft fügt Licht hinzu, beschattete nimmt etwas Dunst weg. Über alle Blickrichtungen bleibt ein Nebelwald dabei gleich hell. Räume ohne Fenster bleiben klar, unter Wasser und bei geschlossener Wolkendecke entfällt der Durchgang.
+[sunrays.fs](../shaders/sunrays.fs) geht in halber Auflösung mit acht Schritten den Blick entlang, höchstens 260 m weit, und schlägt jeden Punkt in den drei Schattenkarten der Sonne nach. 16 Nachbarn beginnen an verschiedenen Stellen und werden danach gemittelt. Das Muster hängt nicht an der Zeit, deshalb flimmert es auch ohne TAA nicht. [sunrays_blend.fs](../shaders/sunrays_blend.fs) legt das Ergebnis über das Licht der Szene: Besonnte Luft fügt Licht hinzu, beschattete nimmt etwas Dunst weg. Über alle Blickrichtungen bleibt ein Nebelwald dabei gleich hell. Räume ohne Fenster bleiben klar, unter Wasser und bei geschlossener Wolkendecke entfällt der Durchgang.
 
 ### Augen gewöhnen sich ans Licht
 
@@ -644,7 +644,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/confusion.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser, ablaufenden Regen sowie Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser, ablaufenden Regen sowie Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -664,20 +664,20 @@ Die Tabelle entstand vor den Umgebungs- und Wolkenschatten. Zusammen kosteten si
 
 Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das langsamste Bild dauerte 18,53 ms. Die Messung beginnt nach dem Laden. Beim Wechsel von Mittel auf Ultra am regennassen Kai benötigte das erste Bild rund 0,24 s und der vollständige Wechsel rund 2 s. Die Werte hängen von Szene, Wetter und Hardware ab.
 
-### Eigene Shader für Spiegelndes
+### Kleine Programme je Oberfläche
 
-Gemalte Fenster mit ihren Zimmern, Wasser und Himmel brauchen den größten Teil des Shaders für die Landschaft. Früher bremsten sie auch jede Wand und jede Wiese, vermutlich weil die GPU den Platz dafür bei jedem Bildpunkt freihält. Ihre Dreiecke stehen jetzt am Ende jedes Netzes und bekommen mit [mirror.fs](../shaders/mirror.fs) ein eigenes Programm, in [world.fs](../shaders/world.fs) entfällt der Teil. Welche Markierungen dazugehören, steht in [mirror_tags.glsl](../shaders/mirror_tags.glsl) und in `isMirror` in [geometry.cpp](../native/graphics/geometry.cpp). Das Bild bleibt gleich. Beim Wechsel der Detailstufe und in der OpenGL-Referenz zeichnet weiter ein Programm alles.
+Eine GPU hält für jeden Bildpunkt Platz für den größten Teil eines Shaders frei, auch wenn ihn dort nichts braucht. Ein Programm für alles bremst deshalb jede Wand mit dem Code für Wasser, Zimmer und Autolack. Der Renderer verwendet darum kleine Programme:
 
-| Szene | Ein Programm | Getrennt |
-|---|---|---|
-| `forst` | 34,7 ms | 22,8 ms |
-| `stadt` | 44,5 ms | 28,9 ms |
-| `kai-mittag` | 53,0 ms | 32,2 ms |
-| `kai-regen` | 52,0 ms | 32,5 ms |
-| `strasse-nachtregen` | 45,9 ms | 30,2 ms |
-| `personen-nacht` | 58,2 ms | 38,3 ms |
+- **Gemalte Geometrie:** [world.fs](../shaders/world.fs) für Wände, dazu [lacquer.fs](../shaders/lacquer.fs), [ground.fs](../shaders/ground.fs), [casement.fs](../shaders/casement.fs) für gemalte Fenster samt Zimmern, [water.fs](../shaders/water.fs) und [sky.fs](../shaders/sky.fs). Alle übersetzen dieselbe [world.glsl](../shaders/world.glsl) mit einer festen Art, der Compiler lässt den Rest weg. Nasse und schmutzige Fahrzeuge nehmen für jedes Material das Programm für Lack.
+- **Objekte und Wetter:** [object.fs](../shaders/object.fs) und [weather.fs](../shaders/weather.fs).
+- **Figuren:** eigene Programme für Haut, Haare, Strähnen, Kleidung und Maschen aus [person.glsl](../shaders/person.glsl). Alles Übrige zeichnet [person.fs](../shaders/person.fs).
+- **Nachbearbeitung:** Steht die Kamera still und verzerrt nichts das Bild, glättet [still.fs](../shaders/still.fs) nur die Kanten.
 
-Gemessen mit [compare_frames.py](../scripts/compare_frames.py) auf Hoch mit allen Effekten bei 2.560 × 1.600 Pixeln auf einem M5 Pro mit Metal. Nebenher liefen andere Programme, bei vollem Takt sind alle Zeiten kürzer.
+Welche Markierung zu welchem Programm gehört, steht in [programs.glsl](../shaders/programs.glsl) und in `layerOf` in [layers.cpp](../native/graphics/layers.cpp). Beide müssen zusammenpassen. Beim Hochladen sortiert `arrange` die Dreiecke eines Netzes nach diesen Lagen, Schatten zeichnen es weiter in einem Zug. Beim Wechsel der Detailstufe und in der OpenGL-Referenz zeichnet weiter ein Programm alles.
+
+Teure Abfragen entfallen, wo sie nichts zum Bild beitragen: die Sonne auf abgewandten, trockenen Flächen, die Suche nach weichen Schattenrändern unter geschlossener Wolkendecke und der Spiegelstrahl fürs Hitzeflimmern außerhalb des flachen Blicks.
+
+`stadt` brauchte auf Ultra mit SMAA bei 2.560 × 1.600 Pixeln vorher 28,1 ms je Bild und danach 11,9 ms. Gemessen mit `timing gross 4` direkt nacheinander auf einem M5 Pro mit Metal, je 90 Bilder im Stand und beim Gehen. Alle Szenen, der Weg dorthin und die verworfenen Ideen stehen im [Protokoll](bildzeit-ultra.md).
 
 ## Prüfen
 
@@ -766,5 +766,5 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft, dass höchstens vier Kegel ein Tiefenbild bekommen und dass Rückleuchten den Scheinwerfern weder Bild noch Platz nehmen.
 - `tail_lights` prüft den roten Schein hinter dem Auto, das stärkere Bremslicht bei Tag und Nacht, eine beschädigte Rückleuchte und die Zahl der Kegel bei zehn Autos.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
-- `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.
+- `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus, eine Zahl danach die Grafikstufe.
 - `timing` misst neun Szenen im Stehen und Gehen. Es nennt die Zeit bis zum fertigen Bild und den Anteil der CPU. `klein` steht für 1280 × 800, `gross` für 2560 × 1600 Pixel, die Zahl für die Grafikstufe. Mit `RPC_PROFILE=1` kommt der Anteil von Lua dazu. Der Profiler von LuaJIT ist nicht ganz zuverlässig, ein solcher Lauf kann hängen bleiben.

@@ -11,17 +11,23 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
-| world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
-| world.vs | mirror.fs | Frame, Draw 2192 | Frame, Draw 48 | Gemalte Fenster samt Zimmern, Wasser und Himmel |
+| world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Wände und alles, was kein eigenes Programm hat, in Szene oder Spiegelbild |
+| world.vs | lacquer.fs | Frame, Draw 2192 | Frame, Draw 48 | Autolack und jede Fläche eines nassen oder schmutzigen Fahrzeugs |
+| world.vs | ground.fs | Frame, Draw 2192 | Frame, Draw 48 | Gelände, Straßen und Pflaster |
+| world.vs | casement.fs | Frame, Draw 2192 | Frame, Draw 48 | Gemalte Fenster samt Zimmern |
+| world.vs | water.fs, sky.fs | Frame, Draw 2192 | Frame, Draw 48 | Wasser und Himmel |
+| world.vs | object.fs | Frame, Draw 2192 | Frame, Draw 48 | Instanzen mit Texturen |
+| world.vs | weather.fs | Frame, Draw 2192 | Frame, Draw 48 | Regen, Schnee, Gischt und Laub |
 | world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | world.vs | card.fs | Frame, Draw 2192 | Frame, Draw 48 | Bilder ferner Bäume, dazu als 15. Textur alle Ansichten aus `Portraits` |
 | grass.vs | grass.fs | Frame, Kacheln 160 | Frame, Draw 48 | Halme ohne Vertexdaten. Vertextexturen: Boden aus `Lawn` und das Höhenbild von oben |
-| runoff.vs | world.fs | Frame, Raster 16 | Frame, Draw 48 | Tropfen von Dachkanten ohne Vertexdaten. Vertextextur: das Höhenbild von oben |
+| runoff.vs | weather.fs | Frame, Raster 16 | Frame, Draw 48 | Tropfen von Dachkanten ohne Vertexdaten. Vertextextur: das Höhenbild von oben |
 | world.vs | pane.fs | Frame, Draw 2192 | Frame, Draw 48 | Klares Glas über der fertigen Szene, schreibt weder Tiefe noch Bewegung oder Eigenfarbe |
 | caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
 | person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 208, Folds 432 | Szene, Studio oder maskierter Schatten |
+| person.vs | skin.fs, hair.fs, strands.fs, garment.fs, fabric.fs | wie person.fs | wie person.fs | Haut, Haare, einzelne Strähnen, Kleidung und Maschen in Szene oder Studio |
 | person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | tracks.vs | tracks.fs | Frame | Frame, 16 | Fußabdrücke und Reifenspuren als Faktor auf dem fertigen Licht der Szene. Vertex-Speicher: `Marks`, Vertextextur: Rauschen |
@@ -50,7 +56,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
 | screen.vs | smaa_blend.fs | keine | Draw 16 | dasselbe Format wie film.fs, danach post.fs |
 | screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
-| screen.vs | post.fs | keine | Draw 544 | RGBA8_UNORM, Alpha unter 1 steht für Licht über Weiß |
+| screen.vs | post.fs, still.fs | keine | Draw 544 | RGBA8_UNORM, Alpha unter 1 steht für Licht über Weiß |
 | screen.vs | present.fs | keine | Draw 16 | Fenster als RGBA16_FLOAT, linear, nur auf einem HDR-Display |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | Draw 16 | HUD oder Schilder |

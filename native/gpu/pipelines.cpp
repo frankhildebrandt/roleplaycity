@@ -39,14 +39,26 @@ Stages stages(Program program) {
         return {"world.vs", "transition.fs", MeshBuffer::input(false)};
     case Program::canopy:
         return {"world.vs", "canopy.fs", MeshBuffer::input(false)};
-    case Program::mirror:
-        return {"world.vs", "mirror.fs", MeshBuffer::input(false)};
+    case Program::lacquer:
+        return {"world.vs", "lacquer.fs", MeshBuffer::input(false)};
+    case Program::ground:
+        return {"world.vs", "ground.fs", MeshBuffer::input(false)};
+    case Program::windows:
+        return {"world.vs", "casement.fs", MeshBuffer::input(false)};
+    case Program::water:
+        return {"world.vs", "water.fs", MeshBuffer::input(false)};
+    case Program::sky:
+        return {"world.vs", "sky.fs", MeshBuffer::input(false)};
+    case Program::object:
+        return {"world.vs", "object.fs", MeshBuffer::input(false)};
+    case Program::weather:
+        return {"world.vs", "weather.fs", MeshBuffer::input(false)};
     case Program::card:
         return {"world.vs", "card.fs", MeshBuffer::input(false)};
     case Program::grass:
         return {"grass.vs", "grass.fs", {}};
     case Program::runoff:
-        return {"runoff.vs", "world.fs", {}};
+        return {"runoff.vs", "weather.fs", {}};
     case Program::pane:
         return {"world.vs", "pane.fs", MeshBuffer::input(false)};
     case Program::depth:
@@ -58,6 +70,16 @@ Stages stages(Program program) {
     case Program::person:
     case Program::personDepth:
         return {"person.vs", "person.fs", MeshBuffer::input(true)};
+    case Program::skin:
+        return {"person.vs", "skin.fs", MeshBuffer::input(true)};
+    case Program::hair:
+        return {"person.vs", "hair.fs", MeshBuffer::input(true)};
+    case Program::strands:
+        return {"person.vs", "strands.fs", MeshBuffer::input(true)};
+    case Program::garment:
+        return {"person.vs", "garment.fs", MeshBuffer::input(true)};
+    case Program::fabric:
+        return {"person.vs", "fabric.fs", MeshBuffer::input(true)};
     case Program::rigid:
     case Program::rigidDepth:
         return {"person.vs", "person.fs", rigidInput()};
@@ -68,10 +90,10 @@ Stages stages(Program program) {
 }
 
 // Hair, glasses and lashes can blend even on parts that write depth.
-SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat target, bool translucent) {
+SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat target) {
     const bool glow = program == Program::glow;
-    const bool alpha = program == Program::person || program == Program::pane || program == Program::runoff ||
-                       (program == Program::world && translucent);
+    const bool alpha = isFigure(program) || program == Program::pane || program == Program::runoff ||
+                       program == Program::weather;
     if (!glow && !alpha) return {};
 
     SDL_GPUColorTargetBlendState blend{};
@@ -86,7 +108,7 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     // The alpha of collected light holds the share that came from the surroundings. Halos, panes, rain and spray keep it,
     // a figure takes the constant that Recorder::begin sets.
     if (target == lightFormat) {
-        const bool figure = program == Program::person;
+        const bool figure = isFigure(program);
         blend.src_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_CONSTANT_COLOR : SDL_GPU_BLENDFACTOR_ZERO;
         blend.dst_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
     }
@@ -107,7 +129,7 @@ SDL_GPUColorTargetBlendState surfaceState(Program program) {
 // in front of a solid surface, or chipped.fs would take soft lashes and strands for brittle stone.
 SDL_GPUColorTargetBlendState albedoState(Program program, bool translucent) {
     auto state = surfaceState(program);
-    state.enable_blend = program == Program::person || translucent;
+    state.enable_blend = isFigure(program) || translucent;
     state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
     state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
     state.dst_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
@@ -149,7 +171,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, S
         camera ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
-    const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color, translucent)},
+    const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color)},
                                                   {target.motionFormat(), surfaceState(program)},
                                                   {albedoFormat, albedoState(program, translucent)}};
     if (color) {
