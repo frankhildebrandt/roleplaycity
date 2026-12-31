@@ -11,7 +11,7 @@ local steel,black = M.iron+0x666878,M.iron+0x191922
 local violet = 0x9656ff
 -- Meter level, tape colour and angle. The boots and replacement fader caps match the tape.
 local rust,teal = 0xad594d,0x589289
-local strips = {{3,rust,6},{1},{4},{0},{2,teal,-3}}
+local strips = {cue=1,{3,rust,6},{1},{4},{0},{2,teal,-3}}
 local stacks = {-7.3,-12.7}
 local benches = {{-6.39,-10.48,90},{-6.39,-12.58,90},{-4.25,-17.4,0},{4.25,-17.4,0}}
 -- The rollers on the flight case stop just above its origin.
