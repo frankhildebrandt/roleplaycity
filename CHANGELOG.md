@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 31. Dezember 2026
 
+- **[2026.12.67 · Klint-Telefon, Jobs, Werkstatt und freie Fotokamera](cmd/lindenbote/history/2026.12.67.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588236061425799369) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b88482e101d09ccc92947a676cd2a367b0b4251a)
+
 - **[2026.12.66 · Klint bekommt 947 begehbare Wohnungen](cmd/lindenbote/history/2026.12.66.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588191644904333456) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/fb38dc04ae539e07551d8725d4c6cce907ba0b5d)
 
 - **[2026.12.65 · Flüssiger durch Lindenholm auf Ultra](cmd/lindenbote/history/2026.12.65.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588151505473773832) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3f6ce5830efe1104b751e3b9388008090f24b3b1)
