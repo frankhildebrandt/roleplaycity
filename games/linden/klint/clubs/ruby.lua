@@ -9,6 +9,10 @@ local Ruby = {stage={x=-4.54,z=-10,w=4.8,d=7.1,y=0.15}}
 local banquettes = {-6.65,-9.85,-13.05}
 local counters = {-2.3,-4.1}
 local velvet,brass,amber = M.wear+0x831528,M.iron+0xc89957,0x01ffbb76
+local silk = M.wear+0xb8843f
+-- Both wings hang inside the valance beam and stay within their collider up to the tie. Metres on the stage frame.
+local wing = {x=3.13,z=1.69,outer=3.46,leading=2.36,grip=0.165,hem=0.31,
+              top=3.33,tie=1.4,floor=Ruby.stage.y+0.018,cloth=2}
 
 local function bar(site)
     for _,z in ipairs(counters) do
@@ -66,7 +70,50 @@ function Ruby.solids(solid)
     solid(5.2,-15.05,3.32,0.27,2.01)
 end
 
--- Draw the pleated backdrop and gather the two wings into brass tiebacks.
+-- Twist two strands into a cord around the bundle. The outer end rises to the hook on the pole.
+local function cord(k,s)
+    local n = k.detail==0 and 36 or 12
+    local strands = k.detail==0 and 2 or 1
+    local twist,r = strands==2 and 0.0105 or 0,strands==2 and 0.0125 or 0.021
+    for strand=1,strands do
+        local x,y,z
+        for i=0,n do
+            local a,phase = i*2*math.pi/n,i*12*math.pi/n+strand*math.pi
+            local out = twist*math.cos(phase)
+            local u = s*(wing.x+(wing.grip+0.024+out)*math.cos(a))
+            local v = wing.tie+0.022*math.cos(a)+twist*math.sin(phase)
+            local w = wing.z-0.004+(0.098+out)*math.sin(a)
+            if x then k:rod(x,y,z,u,v,w,r,silk,4) end
+            x,y,z = u,v,w
+        end
+    end
+end
+
+-- The tassel hangs plumb from the front of the cord, clear of the folds below it.
+local function tassel(k,s)
+    local x,z = s*(wing.x-0.05),wing.z+0.118
+    local sides = k.detail==0 and 10 or 5
+    k:tube(x,wing.tie-0.12,z,x,wing.tie-0.01,z,0.008,0.008,4,silk)
+    k:tube(x,wing.tie-0.155,z,x,wing.tie-0.115,z,0.024,0.014,sides,silk)
+    k:post(x,wing.tie-0.17,z,0.019,0.017,brass,nil,sides)
+    k:tube(x,wing.tie-0.33,z,x,wing.tie-0.168,z,0.031,0.02,sides,silk)
+end
+
+-- A brass pole carries the end of the valance beam and the hook that holds the cord.
+local function tieback(k,s)
+    local x,z,y = s*3.39,1.545,wing.tie+0.03
+    local sides = k.detail==0 and 12 or 6
+    k:post(x,Ruby.stage.y,z,0.04,0.012,brass,nil,sides)
+    k:post(x,Ruby.stage.y,z,0.018,3.34-Ruby.stage.y,brass,nil,sides)
+    cord(k,s)
+    tassel(k,s)
+    if k.detail>0 then return end
+    k:rod(x,y,z,x,y,z+0.075,0.007,brass,6)
+    k:rod(x,y,z+0.075,x,y+0.03,z+0.085,0.007,brass,6)
+    k:rod(s*(wing.x+wing.grip+0.024),wing.tie+0.022,wing.z,x,y+0.008,z+0.066,0.011,silk,6)
+end
+
+-- Draw the pleated backdrop and sweep both wings aside into their silk ties.
 local function curtains(k,ink)
     local a = Ruby.stage
     drape(k,0,a.y,-2.19,a.d,3.75-a.y,0.076,18,0x831528)
@@ -76,16 +123,8 @@ local function curtains(k,ink)
     drape(k,0,3.27,1.836,a.d,0.48,0.039,24,0x711323)
     k:rod(-a.d/2,3.28,1.87,a.d/2,3.28,1.87,0.021,brass,8)
     for s=-1,1,2 do
-        local x = 3.13*s
-        local sides = k.detail==0 and 12 or 6
-        for j=-2,2 do
-            local shade = j%2==0 and velvet or M.wear+0x530d21
-            local u = x+j*0.066
-            k:tube(x+j*0.14,a.y,1.67,u,1.4,1.67,0.136,0.078,sides,shade)
-            k:tube(u,1.4,1.67,x+j*0.26-s*0.2,3.46,1.67,0.078,0.21,sides,shade)
-        end
-        k:loop(x,1.4,1.67,0.23,0.11,0.038,brass,false,2*sides)
-        k:post(x,1.03,1.79,0.054,0.36,brass,0.012)
+        drape.tied(k,s,wing,0x831528)
+        tieback(k,s)
         k:rod(s*0.43,2.7,-1.98,0,1.18,-1.98,0.023,brass)
         k:post(s*0.43,2.7,-1.98,0.011,1.05,brass)
     end
