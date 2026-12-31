@@ -1,6 +1,8 @@
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
+local ring = require("games.linden.scenery.traces.ring")
+local Fittings = require("games.linden.scenery.traces.fittings")
 local M = {}
 
 function M.holzpalette(k)
@@ -49,11 +51,24 @@ function M.eiskiste(k)
     for s = -1, 1, 2 do k:box(0,0.147,s*0.218, 0.623,0.047,0.01,C.blue) end
 end
 
+-- The unfastened webbing curls up along the middle, both edges resting on the quay.
 function M.spannband(k)
-    k:loop(-0.081,0.012,0, 0.256,0.138,0.012,C.ochre)
+    local x,z = 1,0
+    for i = 1, 12 do
+        local a = i*math.pi/6
+        local u,v = math.cos(a),math.sin(a)
+        for side = -1, 1, 2 do
+            local w,d = 0.256+side*0.012,0.138+side*0.012
+            local p,q,r,s = x,z,u,v
+            if side < 0 then p,q,r,s = u,v,x,z end
+            k:tri(p*w-0.081,0,q*d, p*0.256-0.081,0.011,q*0.138, r*0.256-0.081,0.011,s*0.138,C.ochre)
+            k:tri(p*w-0.081,0,q*d, r*0.256-0.081,0.011,s*0.138, r*w-0.081,0,s*d,C.ochre)
+        end
+        x,z = u,v
+    end
     k:box(0.178,0.024,0, 0.119,0.048,0.071,C.iron)
     k:box(0.218,0.055,0, 0.14,0.018,0.054,C.zinc)
-    k:box(0.349,0.006,0.035, 0.251,0.012,0.034,C.yellow,-16)
+    k:box(0.349,0.007,0.035, 0.251,0.012,0.034,C.yellow,-16)
 end
 
 function M.packstroh(k)
@@ -76,12 +91,15 @@ function M.segelsack(k)
     k:cord(0.013,C.navy,{0,0.608,0.089, 0.062,0.575,0.181, 0.049,0.377,0.211, -0.013,0.314,0.226})
 end
 
+local staves = {
+    {0.238,0,C.wood}, {0.294,0.361,C.wood}, {0.238,0.723,C.wood},
+    {0.183,0.723,C.pine}, {0.183,0.732,C.pine}, {0,0.732},
+}
+
 function M.fassdaube(k)
-    k:post(0,0,0, 0.238,0.361,C.wood,0.294,11)
-    k:post(0,0.361,0, 0.294,0.362,C.wood,0.238,11)
+    ring(k,staves,11)
     k:post(0,0.1,0, 0.266,0.046,C.iron,0.269,11)
     k:post(0,0.541,0, 0.274,0.047,C.iron,0.268,11)
-    k:post(0,0.723,0, 0.183,0.009,C.pine,0.183,11)
     k:post(0.122,0.732,0, 0.039,0.022,C.oak)
 end
 

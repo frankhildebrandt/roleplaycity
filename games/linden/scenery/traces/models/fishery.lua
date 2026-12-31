@@ -1,15 +1,31 @@
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
 local P = require("games.linden.scenery.traces.paint")
+local Fittings = require("games.linden.scenery.traces.fittings")
+local ring = require("games.linden.scenery.traces.ring")
 local M = {}
+
+-- A bent cane has a flat inside and a ridge that follows the outside of the basket.
+local arch = {
+    {0.052,-0.221,0,-0.016}, {0.24,-0.219,0.006,-0.015}, {0.371,-0.091,0.016,-0.006},
+    {0.371,0.091,0.016,0.006}, {0.24,0.219,0.006,0.015}, {0.052,0.221,0,0.016},
+}
+
+local function rib(k, x)
+    local last
+    for _, p in ipairs(arch) do
+        local y,z,h,d = unpack(p)
+        local section = {
+            {x-0.014,y-h/2,z-d/2}, {x+0.014,y-h/2,z-d/2}, {x,y+h,z+d},
+        }
+        if last then Fittings.join(k,last,section,C.rope) end
+        last = section
+    end
+end
 
 function M.hummerkorb(k)
     k:box(0,0.026,0, 0.768,0.052,0.488,C.oak)
-    for i = -2, 2 do
-        local x = i*0.177
-        k:cord(0.016,C.rope,{x,0.052,-0.221, x,0.24,-0.219, x,0.371,-0.091,
-                          x,0.371,0.091, x,0.24,0.219, x,0.052,0.221})
-    end
+    for i = -2, 2 do rib(k,i*0.177) end
     for s = -1, 1, 2 do
         k:box(0,0.371,s*0.091, 0.749,0.019,0.044,C.wood)
         k:box(0,0.183,s*0.221, 0.749,0.044,0.022,C.wood)
@@ -89,9 +105,8 @@ function M.angelpose(k)
 end
 
 function M.senklot(k)
-    k:post(0,0,0, 0.087,0.184,C.iron,0.048,6)
-    k:post(0,0.184,0, 0.048,0.054,C.zinc,0.013,6)
-    k:loop(0,0.271,0, 0.027,0.037,0.009,C.rust,true)
+    ring(k,{{0.087,0,C.iron},{0.048,0.184,C.zinc},{0.013,0.238,C.zinc},{0,0.238}},6)
+    Fittings.eye(k,0,0.271,0, 0.037,0.009,C.rust)
     k:cord(0.008,C.rope,{0,0.294,0, 0.095,0.202,0, 0.146,0.008,0, 0.258,0.008,0.042})
 end
 
