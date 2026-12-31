@@ -3,7 +3,7 @@ local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
 local ring = require("games.linden.scenery.traces.ring")
 local Fittings = require("games.linden.scenery.traces.fittings")
-local M = {}
+local M = {segelsack = require("games.linden.scenery.traces.sailbag")}
 
 function M.holzpalette(k)
     for i = -1, 1 do k:box(i*0.484,0.071,0, 0.116,0.094,0.64,C.oak) end
@@ -68,7 +68,11 @@ function M.spannband(k)
     end
     k:box(0.178,0.024,0, 0.119,0.048,0.071,C.iron)
     k:box(0.218,0.055,0, 0.14,0.018,0.054,C.zinc)
-    k:box(0.349,0.007,0.035, 0.251,0.012,0.034,C.yellow,-16)
+    k:tri(0.226,0,0.017, 0.463,0,0.086, 0.468,0.005,0.07,C.yellow)
+    k:tri(0.226,0,0.017, 0.468,0.005,0.07, 0.231,0.014,0.001,C.yellow)
+    k:tri(0.231,0.014,0.001, 0.468,0.005,0.07, 0.473,0,0.054,C.yellow)
+    k:tri(0.231,0.014,0.001, 0.473,0,0.054, 0.236,0,-0.015,C.yellow)
+    k:tri(0.463,0,0.086, 0.473,0,0.054, 0.468,0.005,0.07,C.ochre)
 end
 
 function M.packstroh(k)
@@ -80,15 +84,6 @@ function M.packstroh(k)
                   0.008,i%2 == 0 and C.yellow or C.pine,3)
         end
     end
-end
-
-function M.segelsack(k)
-    k:post(0,0,0, 0.174,0.167,C.navy,0.192,8)
-    k:post(0,0.167,0, 0.192,0.321,C.paper,0.171,8)
-    k:post(0,0.488,0, 0.171,0.111,C.paper,0.091)
-    k:post(0,0.599,0, 0.097,0.03,C.rope)
-    k:post(0,0.629,0, 0.086,0.074,C.cream,0.132,7)
-    k:cord(0.013,C.navy,{0,0.608,0.089, 0.062,0.575,0.181, 0.049,0.377,0.211, -0.013,0.314,0.226})
 end
 
 local staves = {
@@ -130,10 +125,13 @@ function M.faltplane(k)
     for s = -1, 1, 2 do k:box(s*0.286,0.108,0, 0.034,0.216,0.56,C.ochre) end
 end
 
+local parcel = {
+    {0.087,-0.514,C.red}, {0.085,-0.484,C.rope}, {0.086,-0.18,C.cream},
+    {0.086,-0.046,C.rope}, {0.085,0.484,C.red}, {0.087,0.514,C.red}, {0,0.514},
+}
+
 function M.paketrolle(k)
-    k:rod(-0.484,0.087,0, 0.484,0.087,0, 0.084,C.rope,9)
-    for s = -1, 1, 2 do k:rod(s*0.484,0.087,0, s*0.514,0.087,0, 0.087,C.red,9) end
-    k:rod(-0.18,0.087,0, -0.046,0.087,0, 0.086,C.cream,9)
+    Fittings.roll(k,0.087,parcel,10)
 end
 
 function M.umreifung(k)

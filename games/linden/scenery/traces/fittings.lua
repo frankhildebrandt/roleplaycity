@@ -1,9 +1,27 @@
+local ring = require("games.linden.scenery.traces.ring")
 local Fittings = {}
 
 -- A plain colour keeps the same mesh usable with older geometry and placement probes.
 function Fittings.shade(k, base, a, b, c)
     if k.g and k.g.vertexColors then return k.g:vertexColors(a,b,c) end
     return base
+end
+
+-- Turn the profile on its side. A horizontal roll exposes its first end as well.
+function Fittings.roll(k, height, profile, segments)
+    local axis = {}
+    function axis:tri(x,y,z, u,v,w, a,b,c,color)
+        k:tri(y,height+z,x, v,height+w,u, b,height+c,a,color)
+    end
+    ring(axis,profile,segments)
+    local radius,x,color = unpack(profile[1])
+    local y,z = height+radius,0
+    for i = 1, segments do
+        local a = i*2*math.pi/segments
+        local u,v = height+radius*math.cos(a),radius*math.sin(a)
+        k:tri(x,height,0, x,u,v, x,y,z,color)
+        y,z = u,v
+    end
 end
 
 -- Join two closed cross sections without burying end caps at each bend.
