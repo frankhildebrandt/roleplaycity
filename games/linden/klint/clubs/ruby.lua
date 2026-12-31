@@ -2,6 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Live = require("games.linden.scenery.traces.models.live")
 local Seating = require("games.linden.klint.hospitality.seating")
+local drape = require("games.linden.klint.clubs.velvet")
 local Ruby = {stage={x=-4.54,z=-10,w=4.8,d=7.1,y=0.15}}
 local banquettes = {-6.65,-9.85,-13.05}
 local counters = {-2.3,-4.1}
@@ -66,20 +67,15 @@ end
 -- Draw the pleated backdrop and gather the two wings into brass tiebacks.
 local function curtains(k,ink)
     local a = Ruby.stage
-    local n = k.detail==0 and 64 or 32
-    for i=1,n do
-        local x,u = a.d*((i-1)/n-0.5),a.d*(i/n-0.5)
-        local z,v = -2.19+(-1)^i*0.075,-2.19-(-1)^i*0.075
-        k:tri(x,a.y,z,u,a.y,v,u,3.75,v,velvet)
-        k:tri(x,a.y,z,u,3.75,v,x,3.75,z,velvet)
-    end
+    drape(k,0,a.y,-2.19,a.d,3.75-a.y,0.076,18,0x831528)
     k:cord(0.033,0x01000000+ink,{-0.83,2.27,-1.98,-0.43,2.7,-1.98,0.43,2.7,-1.98,
         0.83,2.27,-1.98,0,1.18,-1.98,-0.83,2.27,-1.98,0.83,2.27,-1.98})
-    k:box(0,3.51,1.67,a.d,0.46,0.31,velvet)
-    k:box(0,3.3,1.83,a.d,0.05,0.04,brass)
+    k:bevel(0,3.51,1.67,a.d,0.46,0.27,velvet,0.042,0.038,true)
+    drape(k,0,3.27,1.836,a.d,0.48,0.039,24,0x711323)
+    k:rod(-a.d/2,3.28,1.87,a.d/2,3.28,1.87,0.021,brass,8)
     for s=-1,1,2 do
         local x = 3.13*s
-        local sides = k.detail==0 and 7 or 4
+        local sides = k.detail==0 and 12 or 6
         for j=-2,2 do
             local shade = j%2==0 and velvet or M.wear+0x530d21
             local u = x+j*0.066
@@ -96,11 +92,11 @@ end
 -- A scraped step with inset footlights, flush enough to cross its full length.
 local function stage(k,p)
     local a = Ruby.stage
-    k:box(0,(a.y+0.01)/2,0,a.d,a.y-0.01,a.w,M.planks+0x613031)
-    k:box(0,0.081,2.405,a.d,0.123,0.022,brass)
+    k:bevel(0,(a.y+0.01)/2,0,a.d,a.y-0.01,a.w,M.planks+0x613031,0.04,0.009,true)
+    k:bevel(0,0.081,2.405,a.d-0.06,0.123,0.022,brass,0.008)
     curtains(k,p.brand.ink)
     for i=-6,6 do
-        k:rod(i*0.51,0.08,2.41,i*0.51,0.08,2.424,0.039,i==-4 and 0x583f37 or amber,k.detail==0 and 8 or 4)
+        k:rod(i*0.51,0.08,2.41,i*0.51,0.08,2.424,0.039,i==-4 and 0x583f37 or amber,k.detail==0 and 12 or 6)
     end
     if k.detail>0 then return end
     for s=-1,1,2 do
@@ -128,18 +124,24 @@ function Ruby.draw(k,p)
     for s=-1,1,2 do
         local x = -4.2+s*1.42
         k:bevel(x,0.42,-15.65,0.78,0.82,0.81,M.planks+0x3c1d1b,0.035)
-        k:box(x,0.84,-15.65,0.84,0.04,0.86,brass)
+        k:bevel(x,0.84,-15.65,0.84,0.04,0.86,brass,0.043,0.008,true)
         k:box(x,0.72,-15.23,0.73,0.026,0.03,amber)
     end
     for _,z in ipairs(banquettes) do
-        k:box(6.88,2.18,z,0.18,1.21,0.48,brass)
-        for i=-1,1 do k:box(6.77,2.18,z+i*0.122,0.08,1.06-math.abs(i)*0.33,0.085,amber) end
+        k:bevel(6.88,2.18,z,0.18,1.21,0.48,brass,0.044,0.06,true)
+        for i=-1,1 do
+            local h = 1.06-math.abs(i)*0.33
+            k:post(6.77,2.18-h/2,z+i*0.122,0.044,h,amber,nil,10)
+        end
     end
     -- A folding screen hides the make-up mirror from the audience.
     for i=-1,1 do
         local leaf = k:at(5.2+i*1.1,0,-15.05,(-1)^i*11)
-        leaf:box(0,1.01,0,1.12,2,0.06,brass)
-        leaf:box(0,1.04,0,1.03,1.83,0.074,velvet)
+        leaf:bevel(0,1.01,0,1.12,2,0.06,brass,0.014)
+        leaf:bevel(0,1.04,0,1.03,1.83,0.074,velvet,0.026,0.025,true)
+        if i<1 and k.detail==0 then
+            for _,y in ipairs({0.18,1.59}) do leaf:post(0.56,y,0,0.025,0.19,brass,nil,8) end
+        end
     end
 end
 
