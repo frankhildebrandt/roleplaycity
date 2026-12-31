@@ -108,10 +108,13 @@ for _,name in ipairs(Categories.order) do
 end
 assert(count.mittel>2*count.gehoben and count.reich<count.gehoben and count.slum<count.reich)
 
--- The rich island gains flats only inside the houses it already had.
+-- The rich island gains flats only inside the houses it already had. A storey there is one large residence.
 for _,b in ipairs(list) do
     if b.district=="The Breakers" then
         assert(b.host and b.host.address==b.address and b.w<=b.host.w and b.d<=b.host.d,b.id.." is a new house on the rich island")
+        for _,unit in ipairs(b.type=="villa" and b.units or {}) do
+            assert(unit.level>0 and unit.area>=180 and b.count[unit.level]==1,unit.id.." is too small for The Breakers")
+        end
     end
 end
 

@@ -10,6 +10,7 @@ local storeys = {
     gallery = require("games.linden.klint.homes.gallery").storey,
     cottage = require("games.linden.klint.homes.cottage").storey,
     villa = require("games.linden.klint.homes.villa").storey,
+    residence = require("games.linden.klint.homes.residence"),
     trailer = require("games.linden.klint.homes.cottage").trailer,
 }
 

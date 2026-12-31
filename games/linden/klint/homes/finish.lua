@@ -1,5 +1,7 @@
 local M = require("games.linden.scenery.materials")
-local Finish = {ceiling=M.plaster+0xe6e2d8}
+local Residence = require("games.linden.klint.homes.residence.finish")
+local Finish = {}
+local ceiling = M.plaster+0xe6e2d8
 
 -- Every price level has several looks. The seed of the flat picks one, so neighbours differ.
 local looks = {
@@ -41,15 +43,23 @@ local Service = {bins=true,cellar=true,laundry=true}
 local wet = {bath=true,kitchen=true,laundry=true}
 local third = {living=1,hall=1,kitchen=1,bed=2,store=3}
 
+-- The apartment houses of The Breakers have a finish of their own.
+local function common(b,space)
+    if not b.spec.suite or Service[space.kind] then return halls[b.category] end
+    return space.kind=="lounge" and Residence.salon or Residence.hall
+end
+
+function Finish.ceiling(b) return b.spec.suite and Residence.ceiling or ceiling end
+
 -- Floor, wall, skirting and dado for one side of a wall. Wet rooms get tiles.
 function Finish.of(b,space)
     local unit = space.unit
     if not unit then
-        local hall = halls[b.category]
+        local hall = common(b,space)
         local painted = space.kind~="lift" and not Service[space.kind]
         return hall.floor,hall.wall,hall.trim,painted and hall.dado[b.number%#hall.dado+1]
     end
-    local list = looks[unit.category]
+    local list = b.spec.suite and Residence.looks or looks[unit.category]
     local look = list[unit.seed%#list+1]
     local tiled = wet[space.kind]
     return tiled and look.tile or look.floor,space.kind=="bath" and look.splash or look.wall[third[space.kind] or 2],look.trim
