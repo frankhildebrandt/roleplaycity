@@ -33,7 +33,12 @@ local function canvas(k,width,tint)
     end
 end
 
--- From afar three boxes keep the outline of a coat on its hanger.
+-- Every other coat turns its lapels to the road.
+local function facing(seed)
+    return seed%2==0 and 1 or -1
+end
+
+-- From afar three boxes keep the outline of a coat on its hanger. The collar opens on the side it has up close.
 local function coat(k,seed)
     local cloth = fabrics[seed%#fabrics+1]
     local hem = 0.46+seed%5*0.073
@@ -43,25 +48,55 @@ local function coat(k,seed)
     end
     k:rod(0,1.64,0,0,1.863,0,0.011,zinc)
     if k.detail > 1 then return end
+    for s = -1,1,2 do k:rod(s*0.255,1.565,0,0,1.741,0,0.019,oak) end
+    local s = facing(seed)
+    k:tri(0,1.416,s*0.064,0.103*s,1.661,s*0.064,-0.103*s,1.661,s*0.064,cream)
+end
+
+-- The colour in which the layers of a pile merge from across the street.
+local function blend(colors)
+    local mixed = 0
+    for shift = 0,2 do
+        local unit,sum = 256^shift,0
+        for _,color in ipairs(colors) do sum = sum+math.floor(color/unit)%256 end
+        mixed = mixed+math.floor(sum/#colors+0.5)*unit
+    end
+    return mixed
+end
+
+-- Four walls and a lid. The underside stays open because the block always stands on something.
+local function block(k,y,w,h,d,lid,side)
+    local top = y+h
     for s = -1,1,2 do
-        k:rod(s*0.255,1.565,0,0,1.741,0,0.019,oak)
-        k:tri(0,1.416,s*0.064,0.103*s,1.661,s*0.064,-0.103*s,1.661,s*0.064,cream)
+        local x,z = s*w/2,s*d/2
+        k:tri(-x,y,z, x,y,z, x,top,z,side)
+        k:tri(-x,y,z, x,top,z, -x,top,z,side)
+        k:tri(x,y,z, x,y,-z, x,top,-z,side)
+        k:tri(x,y,z, x,top,-z, x,top,z,side)
+        k:tri(x,top,z, x,top,-z, -x,top,-z,lid)
     end
 end
 
 -- Each garment rests on the one below. Small differences keep the piles from looking cast.
+-- One detail level farther out a single block keeps their height, so the stock stays on the shelf.
 local function pile(k,seed,count)
-    local y = 0.195
+    local base,colors = 0.195,{}
+    local y = base
     for j = 1,count do
         local n = seed+j*3
         local h = 0.059+n%4*0.004
-        folded(k:at((n%5-2)*0.004,y,(n%3-1)*0.006,(n%7-3)*1.1),fabrics[(seed+j)%#fabrics+1],
-            0.462+n%4*0.009,h,0.391+n%3*0.012)
+        colors[j] = fabrics[(seed+j)%#fabrics+1]
+        if k.detail == 0 then
+            folded(k:at((n%5-2)*0.004,y,(n%3-1)*0.006,(n%7-3)*1.1),colors[j],0.462+n%4*0.009,h,0.391+n%3*0.012)
+        end
         y = y+h-0.001
+    end
+    if k.detail > 0 then
+        block(k,base,0.475,y+0.001-base,0.403,M.wear+colors[count],M.wear+blend(colors))
     end
 end
 
--- Every other coat turns its lapels to the road, and the piles between them turn the other way.
+-- The piles turn against the coats above them, so both sides of the stand show folded fronts.
 local function clothing(k,item)
     canvas(k,3.98,fabrics[item.seed%4+1])
     k:rod(-rail.reach,rail.y,0,rail.reach,rail.y,0,rail.radius,zinc,k.detail==0 and 8 or nil)
@@ -70,11 +105,11 @@ local function clothing(k,item)
         if k.detail > 0 then
             coat(k:at(i*0.612,0,0,yaw),seed)
         else
-            tailored(k:at(i*0.612,0,0,yaw+seed%2*180),fabrics[seed%#fabrics+1],seed,rail)
-            pile(k:at(i*0.61,0,0,(seed+1)%2*180),seed,2+i%2)
+            tailored(k:at(i*0.612,0,0,yaw+90-90*facing(seed)),fabrics[seed%#fabrics+1],seed,rail)
         end
+        if k.detail < 2 then pile(k:at(i*0.61,0,0,90+90*facing(seed)),seed,2+i%2) end
     end
-    if k.detail == 0 then k:bevel(0,0.144,0,3.46,0.104,0.653,oak,0.013) end
+    if k.detail < 2 then k:bevel(0,0.144,0,3.46,0.104,0.653,oak,0.013) end
 end
 
 local function cafe(k,item)
