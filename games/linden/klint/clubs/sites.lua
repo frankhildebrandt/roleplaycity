@@ -1,10 +1,23 @@
 local sites = {}
+local arrival = 1.86
+local sidewalk = {}
+
+-- Spread large parties along the 3.5 m pavement. The last row beside the shopfront clears the bus shelter.
+for column=0,16 do
+    for _,row in ipairs({0,1,-1,2}) do
+        for s=-1,1,2 do sidewalk[#sidewalk+1] = {s*(column+0.5)*0.65,row*0.65} end
+    end
+end
+for column=11,16 do
+    for s=-1,1,2 do sidewalk[#sidewalk+1] = {s*(column+0.5)*0.65,-1.3} end
+end
 
 -- Map arrivals face the doors from the pavement. The rooms start at the threshold.
 local function add(id,address,x,z,door,kind,brand,dj)
     local site = {
         id=id, address=address, name=brand.name, description=kind.." · "..address,
-        x=x, z=z+2.2, yaw=0, brand=brand, light=brand.light, hospitality=true, dj=dj,
+        x=x, z=z+arrival, yaw=0, fixed=true, distance=arrival, arrivalOffsets=sidewalk,
+        brand=brand, light=brand.light, hospitality=true, dj=dj,
         origin={x=x, y=0, z=z, yaw=0, c=1, s=0, door=door},
     }
     sites[#sites+1],sites[address] = site,site
