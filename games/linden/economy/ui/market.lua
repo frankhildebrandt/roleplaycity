@@ -20,7 +20,8 @@ function Market.guide(ui, id)
     ui.hint = "Inventar schließen · Tab für die Inselkarte"
     local target = targets[site.destination] or site
     local stop = id == "cafe" or target.id == "kai"
-    ui:add(stop and "Orte · Lindenkai" or "Gebäude · " .. target.name, site.label)
+    local category = site.bar and "Unterhaltung" or "Gebäude"
+    ui:add(stop and "Orte · Lindenkai" or category .. " · " .. target.name, site.label)
     for _, article in ipairs(site.stock) do
         local name, description, price = Market.offer(article)
         ui:add(name, description, Money.format(price), nil, article)
