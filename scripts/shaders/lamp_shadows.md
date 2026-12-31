@@ -19,6 +19,13 @@ Die alte Kante ist 320 mm hoch. Ein 20 mm hoher Körper ging im alten Tiefenvers
 ganz verloren. Er soll jetzt eng anliegen, der hohe Körper weich auslaufen.
 Eine bewegte Empfangsfläche prüft die Übergänge in Schritten von 0,1 mm.
 
+Die [Kontaktprobe](../../tests/lamp_shadow_contacts.hpp) misst 10 mm hinter dem Fuß
+von Stuhlbein, Tischbein und Flasche die dunkelste Stelle im Querschnitt. Sie mittelt
+neun Lagen und zählt die Abfragen der vier Messreihen unter Lampen in 1,62 und 2,40 m
+Höhe. Als Kostengrenze dienen die Abfragezahlen des früheren Filters mit 0,75 Texel
+Radius. An der Tür zählt der Kontrast 10 mm links und rechts der Schattenkante.
+Bei 64² treffen schmale Körper in einzelnen Lagen keinen Tiefentexel.
+
 Die Linde-Probe verwendet die projizierten Höhen von Vase und Tulpen bei 128².
 Am Vasenfuß müssen im Mittel über 99 % Schatten bleiben. Die Kosten zählen bilineare
 Abfragen für sechs Pendelleuchten pro Tischpunkt. Die Grafikzeit misst erst das Spiel.
