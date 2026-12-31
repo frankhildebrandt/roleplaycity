@@ -118,6 +118,7 @@ def loescher(m):
     image, maps = paint.atlas()
     m.images["extinguisher"] = image
     m.maps["extinguisher"] = maps
+    m.solid("bottle", (.028, -.174, .3355), (.346, .242, .671))
     p = Patches()
     bottle(p, m.lod)
     block(p, (-.2035, -.048, 1.032), (.2035, 0, 1.44), [(paint.SIGN,)]+[(paint.RED,)]*3,
