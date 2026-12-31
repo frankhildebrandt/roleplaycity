@@ -7,6 +7,7 @@ local Pair = {}
 Pair.__index = Pair
 local Look = require("games.linden.character.look")
 local Templates = require("games.linden.editor.templates")
+local Weather = require("games.linden.environment.weather")
 local presets = {5, 6}
 local edits = {
     {tip = 6, noseLength = 5, browTilt = 6, chest = 5, hair = 65, beard = 1, beardCut = 26, shoeCut = 14, shoeAccent = 11},
@@ -24,6 +25,15 @@ for slot, preset in ipairs(presets) do
         draft.outfit, draft.jacket, draft.vest = 8, 3, 2
     end
     selected[slot] = Look.encode(draft)
+end
+
+local function edit(client, slot)
+    client:action("editor")
+    local editor = client.editor
+    editor:set("template", presets[slot])
+    editor:select(3)
+    editor:focus(slot == 1 and 3 or 2)
+    for field, value in pairs(edits[slot]) do editor:set(field, value) end
 end
 
 function Pair:stage(name)
@@ -169,12 +179,7 @@ function Pair:run()
         if self.state == "complete" and now - self.since > 0.5 then break end
         if me and (other or self.trip) then
             if not self.state then
-                self.client:action("editor")
-                local editor = self.client.editor
-                editor:set("template", presets[self.slot])
-                editor:select(3)
-                editor:focus(self.slot == 1 and 3 or 2)
-                for field, value in pairs(edits[self.slot]) do editor:set(field, value) end
+                edit(self.client, self.slot)
                 self:stage("editor")
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
@@ -211,16 +216,20 @@ function Pair:run()
         :format(self.slot, self.stats.captured, self.stats.received, self.stats.spatial, self.direct))
 end
 
--- Load both sets of meshes before a cold runner has to meet the network deadlines.
+-- Warm the editor and both outfits offline. Wet streets also need a separate reflection pass on the first frame.
 local function warmup(client, players, slot)
-    local player = players[slot]
+    client.session = {players = players, id = slot, count = #players, inbox = client.game.inbox.new()}
     client.actors:update(players, 0)
-    local actors = client.actors.visible
-    client.scene:update(player, actors, 0, true)
-    client.camera:place(client.world, player)
-    client.scene:render(player, actors, client.camera, 0)
-    window.finish()
+    edit(client, slot)
+    client:render(0)
+    client.editor:cancel()
+    client:render(0)
+    client.world.environment = client.game.environment.preview(17, 0, Weather.types.rain)
+    for id, player in ipairs(players) do player.state.look = selected[id] end
+    client.actors:update(players, 0)
+    client:render(0)
     assert(window.syncGPU(), "Could not finish loading the spawn scene")
+    client.session, client.world.environment = nil, nil
 end
 
 return function(game, config)
@@ -232,8 +241,6 @@ return function(game, config)
     window.resize(960, 600)
     local players = {game.spawn(1, "Frank"), game.spawn(2, "Mira")}
     players[config.slot].name = config.name
-    warmup(client, players, config.slot)
-    for id, player in ipairs(players) do player.state.look = selected[id] end
     warmup(client, players, config.slot)
     client:connect()
     local cafe = client.world.grid:at(0, 0).shops[2].door
