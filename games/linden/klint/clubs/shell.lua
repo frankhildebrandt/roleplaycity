@@ -4,7 +4,6 @@ local Rooms = require("games.linden.klint.houses.rook_rooms")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
 local ends = require("games.linden.klint.houses.ends")
-local offices = require("games.linden.klint.houses.avenue.upper")
 local extra = 6
 local Shell = {seam=Rooms.seam+extra,back=Rooms.back+extra}
 local finishes = {
@@ -31,6 +30,7 @@ function Shell.fit(cell,b,design)
     end
     Rooms.fit(function(x,z,...) solid(x,z-extra,...) end)
     design.solids(solid)
+    solid(p.dj.x,p.dj.z,0.42,0.42,1.73)
     cell.venues = cell.venues or {}
     cell.venues[#cell.venues+1] = {target=p,x=p.origin.x,z=p.origin.z-back/2,rx=7,rz=back/2}
 end
@@ -41,6 +41,7 @@ function Shell.block(g,cell,b,detail)
     if detail<3 then b = setmetatable({x=b.x-cell.x,z=b.z-cell.z},{__index=b}) end
     Houses.draw(g,b,detail)
     if detail>1 then return end
+    local first = g:vertexCount()
     local k = Kit.new(g,b,detail)
     local base = Masonry.scheme(b).base
     for s=-1,1,2 do
@@ -54,8 +55,8 @@ function Shell.block(g,cell,b,detail)
             k:box(x,2.52,b.d/2+0.18,wing/count-0.56,0.07,0.08,0xb9975c)
         end
     end
-    if b.style=="finance" then offices(k,b,b.frontage,M.iron+0x343032) end
     if b.club.id~="rubyrooms" then ends(k,b) end
+    return first
 end
 
 function Shell.room(k,p)
