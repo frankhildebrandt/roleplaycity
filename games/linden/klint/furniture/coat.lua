@@ -51,7 +51,7 @@ end
 
 -- The sleeve head rolls over the shoulder. The arm hangs with a slight bend towards the front.
 local function sleeve(k,color,s,cut)
-    local cloth = Fabric.new(k,color)
+    local cloth = Fabric.new(k,color,M.wool)
     local rows = {}
     for j,r in ipairs({
         {0.211,1.579,0,0.033,0.02}, {0.229,1.5,0,0.049,0.009},
@@ -173,7 +173,7 @@ return function(k,color,seed,rail)
         hem=0.47+seed%5*0.073,flare=0.194+seed%4*0.004,folds=folds[seed%3+1],slant=(seed%4-1.5)*0.005,
         bend=0.012+seed%3*0.008,cuff=0.985+seed%4*0.012,lapel=0.126+math.floor(seed/3)%3*0.008,
     }
-    local cloth,rows = Fabric.new(k,color),body(cut)
+    local cloth,rows = Fabric.new(k,color,M.wool),body(cut)
     local last = rows[#rows]
     local v = raised(rows[1][4],0.004)
     cloth:sheet(rows)

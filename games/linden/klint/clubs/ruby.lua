@@ -8,7 +8,7 @@ local Trim = require("games.linden.klint.clubs.trim")
 local Ruby = {stage={x=-4.54,z=-10,w=4.8,d=7.1,y=0.15}}
 local banquettes = {-6.65,-9.85,-13.05}
 local counters = {-2.3,-4.1}
-local velvet,brass,amber = M.wear+0x831528,M.iron+0xc89957,0x01ffbb76
+local velvet,brass,amber = M.velvet+0x831528,M.iron+0xc89957,0x01ffbb76
 local silk = M.wear+0xb8843f
 -- Both wings hang inside the valance beam and stay within their collider up to the tie. Metres on the stage frame.
 local wing = {x=3.13,z=1.69,outer=3.46,leading=2.36,grip=0.165,hem=0.31,
@@ -116,11 +116,11 @@ end
 -- Draw the pleated backdrop and sweep both wings aside into their silk ties.
 local function curtains(k,ink)
     local a = Ruby.stage
-    drape(k,0,a.y,-2.19,a.d,3.75-a.y,0.076,18,0x831528)
+    drape(k,0,a.y,-2.19,a.d,3.75-a.y,0.076,18,0x831528,M.velvet)
     k:cord(0.033,0x01000000+ink,{-0.83,2.27,-1.98,-0.43,2.7,-1.98,0.43,2.7,-1.98,
         0.83,2.27,-1.98,0,1.18,-1.98,-0.83,2.27,-1.98,0.83,2.27,-1.98})
     k:bevel(0,3.51,1.67,a.d,0.46,0.27,velvet,0.042,0.038,true)
-    drape(k,0,3.27,1.836,a.d,0.48,0.039,24,0x711323)
+    drape(k,0,3.27,1.836,a.d,0.48,0.039,24,0x711323,M.velvet)
     k:rod(-a.d/2,3.28,1.87,a.d/2,3.28,1.87,0.021,brass,8)
     for s=-1,1,2 do
         drape.tied(k,s,wing,0x831528)

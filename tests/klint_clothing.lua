@@ -11,8 +11,10 @@ local pitch,shelf,rail = 0.612,0.196,1.865
 local oak,cream,lining = M.planks+0x76513a,0xd7c5a5,M.wear+0xb5a589
 local min,max,abs = math.min,math.max,math.abs
 
+-- Coats and stock are wool, lining and buttons stay plain.
 local function dyed(color)
-    return color>=M.wear and color<M.wear+0x1000000
+    local material = color-color%0x1000000
+    return material==M.wool or material==M.wear
 end
 
 -- Grow the recorded bounds by one point.

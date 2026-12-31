@@ -14,7 +14,9 @@ local turns = {
 }
 
 -- A heavier fold near the hem follows a narrower pleat at the rail. The hems never dip below the support.
-local function drape(_,k,x,y,z,w,h,depth,folds,tint)
+-- Without a material of its own the cloth stays plain.
+local function drape(_,k,x,y,z,w,h,depth,folds,tint,material)
+    local color = (material or M.wear)+tint
     local steps = k.detail==0 and 8 or 4
     local count = folds*steps
     local first = k.detail==0 and k.g.smooth and k.g:triangles()
@@ -27,8 +29,8 @@ local function drape(_,k,x,y,z,w,h,depth,folds,tint)
     local a,b,c,d = edge(0)
     for i=1,count do
         local u,v,s,t = edge(i)
-        k:tri(a,b,c,u,v,s,u,y+h,t,M.wear+tint)
-        k:tri(a,b,c,u,y+h,t,a,y+h,d,M.wear+tint)
+        k:tri(a,b,c,u,v,s,u,y+h,t,color)
+        k:tri(a,b,c,u,y+h,t,a,y+h,d,color)
         a,b,c,d = u,v,s,t
     end
     if first then k.g:smooth(65,first) end
@@ -91,11 +93,11 @@ local function sheet(k,side,p)
     return grid
 end
 
--- Draw a heavy curtain swept to one side and gathered by a tie. Both faces, the side edges and the hem are closed.
+-- Draw a heavy velvet curtain swept to one side and gathered by a tie. Both faces, the side edges and the hem are closed.
 -- Side is 1 when the outer edge lies towards +X, otherwise -1 mirrors the sheet.
 local function tied(k,side,p,tint)
     local first = k.detail==0 and k.g.smooth and k.g:triangles()
-    local color,grid = M.wear+tint,sheet(k,side,p)
+    local color,grid = M.velvet+tint,sheet(k,side,p)
     local function tri(ax,ay,az,bx,by,bz,cx,cy,cz)
         if side>0 then return k:tri(ax,ay,az,bx,by,bz,cx,cy,cz,color) end
         k:tri(-ax,ay,az,-cx,cy,cz,-bx,by,bz,color)
