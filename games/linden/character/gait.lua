@@ -74,8 +74,10 @@ function Gait:ground(x, z, yaw, foot)
     local back = height(x + sy * heel, z + cy * heel)
     local slope = (front - back) / (ahead + heel)
     local split = abs(slope) > 0.42 or tip and abs(tip - front) >= 0.10
-    -- The hips can cross the edge while walking even when each sole is level.
-    foot.onStep = split or front == back and abs(front) >= 0.10
+    -- Both ends of the shoe can be on a sloping curb. Discount the rise
+    -- along the stride so a long step up a ramp doesn't count as a ledge.
+    local rise = abs(z) * max(self.grade, abs(slope))
+    foot.onStep = split or min(abs(front), abs(back)) >= 0.10 + rise
     if split then
         if tip then return max(back, front, tip - foot.sole.spring), 0 end
         return (front + back) / 2, 0
