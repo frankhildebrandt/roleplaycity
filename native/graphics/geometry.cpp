@@ -4,6 +4,9 @@
 #include "smooth.hpp"
 #include "color.hpp"
 #include "modules.hpp"
+#ifdef RPC_GPU
+#include "layers.hpp"
+#endif
 
 #include <raymath.h>
 #include <sol/sol.hpp>
@@ -416,59 +419,6 @@ void Geometry::hem(std::size_t first, float top, float heading, Cloth::Kind kind
     hang(first, [&](Vector3 point) { return Cloth::mark(kind, top - point.y, heading); });
 }
 
-#ifdef RPC_GPU
-// Move the triangles that start with a chosen vertex to the back and return how many vertices they have.
-// All ranges share a vertex buffer and one depth draw.
-template <class Test> static uint32_t sendBack(std::vector<uint32_t>& order, std::size_t vertices, Test chosen) {
-    std::vector<uint32_t> moved;
-    const bool indexed = !order.empty();
-    const auto n = indexed ? order.size() : vertices;
-    if (!indexed) order.resize(n);
-    size_t dst = 0;
-    for (size_t t = 0; t < n; t += 3) {
-        const auto first = indexed ? order[t] : static_cast<uint32_t>(t);
-        const bool back = chosen(first);
-        for (size_t j = t; j < t + 3; ++j) {
-            const auto v = indexed ? order[j] : static_cast<uint32_t>(j);
-            if (back) moved.push_back(v);
-            else order[dst++] = v;
-        }
-    }
-    if (!indexed && (dst == 0 || moved.empty())) order.clear();
-    else std::copy(moved.begin(), moved.end(), order.begin() + dst);
-    return static_cast<uint32_t>(moved.size());
-}
-
-// Only the masked leaves need the cutout pipeline.
-static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<Color>& colors,
-                                const std::vector<Vector2>& data) {
-    return sendBack(order, colors.size(), [&](uint32_t vertex) {
-        const auto tag = colors[vertex].a;
-        return (tag == 0x2c || tag == 0x2d) && isFoliage(data[vertex]);
-    });
-}
-
-// Pictures of distant trees read another set of textures.
-static uint32_t partitionCards(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
-    return sendBack(order, colors.size(), [&](uint32_t vertex) { return colors[vertex].a == 0x2f; });
-}
-
-// Most meshes have no triangles with such a tag and keep their order.
-template <class Test>
-static uint32_t partitionTags(std::vector<uint32_t>& order, const std::vector<Color>& colors, Test chosen) {
-    if (std::none_of(colors.begin(), colors.end(), [&](Color color) { return chosen(color.a); })) return 0;
-    return sendBack(order, colors.size(), [&](uint32_t vertex) { return chosen(colors[vertex].a); });
-}
-
-// Water, the sky and painted windows, see shaders/mirror_tags.glsl. The vertex shader still halves the tags of windows.
-static bool isMirror(uint8_t tag) {
-    return tag == 0x03 || (tag >= 0x06 && tag <= 0x0d) || tag == 0x15 || tag == 0x16 || (tag >= 0x19 && tag <= 0x1c);
-}
-
-// Clear panes blend over everything else.
-static bool isClear(uint8_t tag) { return tag == 0x3e; }
-#endif
-
 // Both backends copy the staging arrays before returning.
 void Geometry::follow(const HeadField& field, Vector3 seat, float pitch) {
     const float c = std::cos(pitch), s = std::sin(pitch);
@@ -518,15 +468,9 @@ void Geometry::upload() {
     }
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
-    const auto mirrors = partitionTags(order, colors, isMirror);
-    const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
-    const auto cards = sway > 0 ? partitionCards(order, colors) : 0;
-    const auto panes = partitionTags(order, colors, isClear);
+    const auto sizes = arrange(order, colors, secondary, sway > 0);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
-    buffer.mirrors = mirrors;
-    buffer.foliage = leaves;
-    buffer.cards = cards;
-    buffer.panes = panes;
+    buffer.divide(sizes);
     buffer.windows = litWindows(vertices, normals, colors);
 #else
     UploadMesh(&gpu, false);

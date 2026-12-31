@@ -39,7 +39,7 @@ local levels = {
     hdr         = {1, 2, 2, 2},
     glow        = {2, 3, 3, 4},
     grading     = {1, 2, 2, 2},
-    shafts      = {1, 2, 2, 3},
+    shafts      = {1, 2, 2, 2},
     polish      = {1, 2, 2, 2},
 }
 

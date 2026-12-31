@@ -44,7 +44,7 @@ void Film::resize(Uint32 width, Uint32 height) {
     if (!width) return;
     scene = screenTexture(width, height, lightFormat);
     if (settings.bloom) bloom.resize(width, height, settings.fineBloom);
-    if (settings.shafts || settings.skyline) shafts.resize(width, height, settings.fineShafts);
+    if (settings.shafts || settings.skyline) shafts.resize(width, height);
     if (settings.occlusion) occlusion.resize(width, height);
     if (settings.bounce) bounce.resize(width, height);
     if (settings.mirrors) memory.resize(width, height);

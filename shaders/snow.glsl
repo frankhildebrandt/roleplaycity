@@ -45,9 +45,9 @@ float snowOn(vec3 n, bool leaf, float free, float hollow, float sheltered) {
     float frosted = rime(n, free, sheltered);
     if (leaf && !tagged(BLADE)) return max(crowned(n) * (1.0 - sheltered), frosted);
     float hold = smoothstep(0.30, 0.72, n.y) * (1.0 - sheltered) * ashore();
-    if (weathered.x < 0.0) hold *= (1.0 + weathered.x) * outside(restNormal(n), tagged(0x3d));
+    if (vehicles && weathered.x < 0.0) hold *= (1.0 + weathered.x) * outside(restNormal(n), tagged(0x3d));
     float depth = hold * (1.0 - free) * clamp(snow * (0.85 + 0.35 * weather.w), 0.0, 1.0);
-    if (weathered.x < 0.0) frosted *= 1.0 + weathered.x;
+    if (vehicles && weathered.x < 0.0) frosted *= 1.0 + weathered.x;
     if (depth <= 0.0) return frosted;
     float uneven = 0.55 * noiseOn(level, 0.13).r + 0.45 * noiseOn(level, 0.71).a + 0.22 * (hollow - 1.0);
     return max(smoothstep(uneven - 0.09, uneven + 0.09, 1.02 * depth) * smoothstep(0.0, 0.2, depth), frosted);
