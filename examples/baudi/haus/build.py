@@ -9,12 +9,12 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT), str(ROOT / "scripts"), str(ROOT / "examples/autohaus")]
 
 from objects.import_asset import import_asset
-from export import assemble
 
 from bauzeichnung import bauzeichnung
 from beschlaege import deckenfeld, schiebetuer
 from fassade import gartenbild, werkzeug
 from fracht import holzpaket, kartons, saecke
+from frachtfinish import assemble
 from hochregal import hochregal
 from hubwagen import hubwagen
 from lager import lager
