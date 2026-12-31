@@ -1,3 +1,99 @@
+local buildings = require("games.linden.island.buildings")
+local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Downpipes = require("games.linden.scenery.buildings.downpipes")
+
+local function lot(x, z)
+    for _, b in ipairs(buildings) do
+        if b.x == x and b.z == z then return b end
+    end
+    error(("No frontage at %g / %g"):format(x,z))
+end
+
+-- Measure inwards from an actual front pipe, outwards from the wall. The shop kickboard
+-- stands ahead of the plinth. Its stone pier is another 108 mm closer to the pavement.
+local pier = 0.3065
+local function corner(plan, name, x, z, side)
+    local b = lot(x,z)
+    local w, d = Frame.size(b)
+    local row = b.kind == "terrace"
+    local base = b.name and 0.1985 or row and 0.07 or 0.065
+    local pipes = row and Downpipes.terrace(w,d) or Downpipes.coastline(b,w,d)
+    local place = plan:group(name, x, z, b.yaw + (b.facing < 0 and 180 or 0), nil, b)
+    for _, pipe in ipairs(pipes) do
+        if pipe[3] > 0 and pipe[1]*side > 0 then
+            return function(id, inset, projection, turn)
+                place(id, pipe[1]-side*inset, d/2+(projection or base), turn)
+            end
+        end
+    end
+    error("No front downpipe at " .. name)
+end
+
+local function thresholds(plan)
+    local customs = corner(plan, "Seezoll · Sand am Auslauf", -168.375,-198.5,-1)
+    customs("spur_spuelrand", 0, pier)
+    customs("spur_kehrsaum", 0.793)
+    local office = corner(plan, "Nordwall · bröckelnder Sockel", -148.125,-198.5,-1)
+    office("spur_putzabrieb", 0.609)
+    office("spur_sockelriss", 1.139)
+    local shed = corner(plan, "Nordwall · Spuren der Sackkarre", 174.125,-199,1)
+    shed("spur_sockelriss", 0.338)
+    shed("spur_rollspur", 0.951)
+    local house = corner(plan, "Nordwall · zugewachsene Plattenfuge", -87.5,-172,1)
+    house("spur_moospolster", 0.542)
+    house("spur_mauergras", 1.147)
+    local books = corner(plan, "Lesezeichen · vom Wind verweht", -11,-172,1)
+    books("spur_kehrsaum", 1.017)
+    books("spur_folienrest", 0.51, 0.476, 16)
+
+    local roast = corner(plan, "Röstgut · Kaffeepause am Ablauf", -37.5,-152.375,1)
+    roast("spur_spuelrand", 0, pier)
+    roast("spur_zuckerbrief", 0.249, 0.499, -21)
+    local wine = corner(plan, "Marktweine · Bruch beim Abladen", -60,-97.625,1)
+    wine("spur_rollspur", 0.673)
+    wine("spur_scherben", 0.548, 0.553, 13)
+    local alley = corner(plan, "Marktgasse · neben dem Kellerfenster", -60,-60.125,-1)
+    alley("spur_sockelriss", 0.297)
+    local farm = corner(plan, "Hof Reese · Brotlieferung", -16,-125,1)
+    farm("spur_rollspur", 1.141)
+    farm("spur_brottuete", 0.58, 0.47, 19)
+end
+
+local function waterside(plan)
+    local canal = corner(plan, "Kanalweg · im Schatten der Häuser", -37.5,30,1)
+    canal("spur_mauergras", 0.315)
+    canal("spur_moospolster", 0.946)
+    local clay = corner(plan, "Keramik · weiße Glasur am Auslauf", -37.5,101.125,-1)
+    clay("spur_spuelrand", 0, pier)
+    clay("spur_kalkspritzer", 0.636, 0.516, 21)
+    local seeds = corner(plan, "Saat & Setzling · vor dem Gießen", 196.5,81.625,1)
+    seeds("spur_spuelrand", 0, pier)
+    seeds("spur_fugenhalm", 0.486, 0.366, -6)
+    local roses = corner(plan, "Rosenkamp · aufgeplatzter Putz", 123,114,1)
+    roses("spur_putzabrieb", 0.563)
+    roses("spur_mauergras", 1.166)
+    roses("spur_sockelriss", 1.623)
+    local east = corner(plan, "Osterallee · vor der Ausbesserung", 222,36.5,-1)
+    east("spur_sockelriss", 0.437)
+    east("spur_putzabrieb", 1.118)
+    local roll = corner(plan, "Holm & Kroll · am Schaufenster", 222,-25,-1)
+    roll("spur_rollspur", 0.911)
+    roll("spur_kehrsaum", 1.824)
+
+    local nets = corner(plan, "Netzwerkstatt · Salz im Rinnstein", -3579.5,-758.25,-1)
+    nets("spur_spuelrand", 0, pier)
+    nets("spur_salzausbluehung", 0.917, 0.612, 7)
+    local fish = corner(plan, "Fisch Kühl · die letzte Eislieferung", -3492,-715,-1)
+    fish("spur_salzkruste", 0.281, pier)
+    fish("spur_rollspur", 0.941)
+    local yard = corner(plan, "Trockendock · Salzwind", 462,3455,-1)
+    yard("spur_salzkruste", 0.281, pier)
+    yard("spur_kehrsaum", 1.108)
+    local tools = corner(plan, "Kruse Werkzeug · hinter den Kisten", 319,3533,1)
+    tools("spur_spuelrand", 0, pier)
+    tools("spur_rollspur", 0.804)
+end
+
 local function north(plan)
     -- The pavement outside the office row is swept. Leaves gather in the outer course.
     local wall = plan:group("Nordwall · an der Regenrinne", -95.84, -190)
@@ -104,4 +200,6 @@ return function(plan)
     north(plan)
     market(plan)
     gardens(plan)
+    thresholds(plan)
+    waterside(plan)
 end
