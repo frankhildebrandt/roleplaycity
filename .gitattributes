@@ -4,3 +4,5 @@ shaders/gpu/*.spv binary
 cmd/gateway/web/neu.md text eol=lf
 cmd/lindenbote/history/*.md text eol=lf
 docs/klint-wohnungen.json text eol=lf
+# The index of the baked world compares these files byte for byte with the released ones.
+*.lua text eol=lf
