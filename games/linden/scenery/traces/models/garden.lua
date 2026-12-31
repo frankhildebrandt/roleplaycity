@@ -1,6 +1,8 @@
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
+local Materials = require("games.linden.scenery.materials")
+local ring = require("games.linden.scenery.traces.ring")
 local M = {}
 
 local function bloom(k, x, y, z, h, shade)
@@ -19,6 +21,22 @@ function M.stranddistel(k)
     bloom(k,0,0.224,0,0.458,0x645785)
 end
 
+-- Taper both ends of a blade around a narrow, folded section at its bend.
+local function blade(k, i)
+    local x,y,z = i*0.022-0.014,0.128+math.sin(4*i)*0.024,math.cos(3*i)*0.032
+    local u,h,v = i*0.042-0.047,y+0.074-i*i*0.0065,z*2
+    local c,s = math.cos(i),math.sin(i)
+    local color = i%2 == 0 and 0x879054 or 0x697b55
+    local a,b = x+c*0.012,z+s*0.012
+    for j = 1, 4 do
+        local w,d = 0.012*math.cos(j*math.pi/2),0.003*math.sin(j*math.pi/2)
+        local p,q = x+w*c-d*s,z+w*s+d*c
+        k:tri(i*0.015,0.005,0, a,y,b, p,y,q,color)
+        k:tri(u,h,v, p,y,q, a,y,b,color)
+        a,b = p,q
+    end
+end
+
 -- Bent blades and two dry seed heads lean away from the prevailing wind.
 function M.strandhafer(k)
     k:tri(-0.15,0,-0.016, -0.07,0.011,0, -0.025,0,-0.078,0x826b47)
@@ -27,12 +45,7 @@ function M.strandhafer(k)
     k:tri(-0.15,0,-0.016, -0.039,0,0.033, -0.07,0.011,0,0x62523b)
     k:tri(-0.07,0.011,0, -0.039,0,0.033, 0.07,0.011,0,0x6a543f)
     k:tri(-0.039,0,0.033, 0.13,0,-0.012, 0.07,0.011,0,0x657940)
-    for i = -3, 3 do
-        local x,y,z = i*0.022-0.014,0.128+math.sin(4*i)*0.024,math.cos(3*i)*0.032
-        local color = i%2 == 0 and 0x879054 or 0x697b55
-        k:tube(i*0.015,0.005,0, x,y,z, 0.011,0.007,3,color)
-        k:tube(x,y,z, i*0.042-0.047,0.181-i*i*0.013,z*2, 0.007,0,3,color)
-    end
+    for i = -3, 3 do blade(k,i) end
     for s = -1, 1, 2 do
         local x,h = s*0.048-0.043,0.187+s*0.019
         k:rod(s*0.022,0.005,0, x,h,0.011, 0.004,0x9b995c,3)
@@ -46,8 +59,8 @@ function M.salzsaum(k)
     for i = 1, #heights-1 do
         local x = (i-6.5)*0.066
         local u,h,v = x+0.066,heights[i],heights[i+1]
-        k:tri(x,0.004,0.005, u,0.004,0.005, u,v,0.005,0x837969)
-        k:tri(x,0.004,0.005, u,v,0.005, x,h,0.005,0x837969)
+        k:tri(x,0.004,0.005, u,0.004,0.005, u,v,0.005,Materials.concrete+0x837969)
+        k:tri(x,0.004,0.005, u,v,0.005, x,h,0.005,Materials.concrete+0x837969)
         if i%4 ~= 0 then
             k:tri(x,h,0.005, u,v,0.005, u,v*1.23,0.005,0xd2c7af)
             k:tri(x,h,0.005, u,v*1.23,0.005, x,h*1.23,0.005,0xd2c7af)
@@ -71,13 +84,17 @@ function M.windrad(k)
     k:rod(0,0.953,0, 0,0.953,0.094, 0.033,C.ochre,6)
 end
 
+-- The reinforcing band is below the water line. The rolled lip rises above it.
+local barrel = {
+    {0.268,0,0x3c6961}, {0.292,0.573,0x8c9789}, {0.297,0.607,0x3c6961},
+    {0.298,0.706,C.teal}, {0.311,0.721,C.teal}, {0.311,0.75,0x387e72},
+    {0.294,0.761,0x366c62}, {0.279,0.75,0x28594f}, {0.276,0.693,Materials.glass+0x42514b}, {0,0.693},
+}
+
 function M.regenfass(k)
-    k:post(0,0,0, 0.268,0.716,0x3c6961,0.298,10)
-    k:post(0,0.573,0, 0.298,0.034,0x8c9789,0.299,10)
-    k:post(0,0.716,0, 0.311,0.045,C.teal,0.311,10)
-    k:post(0,0.761,0, 0.279,0.002,0x526862,0.279,10)
+    ring(k,barrel,12)
     k:cord(0.026,C.zinc,{0,0.161,0.263, 0,0.161,0.358, 0,0.105,0.358})
-    k:box(0,0.208,0.316, 0.11,0.019,0.029,C.red)
+    k:rod(-0.055,0.213,0.316, 0.055,0.213,0.316, 0.014,C.red,6)
     k:post(0,0.161,0.316, 0.012,0.047,C.zinc)
     P.spot(k,0,0.005,0.358, 0.081,0.063,0x655f57,{1,0.78,1.21,0.66,1.12,0.94,1,0.82})
     P.spot(k,-0.009,0.007,0.36, 0.044,0.033,0x79817a,{1,0.85,1.05,0.79,1,1.1})
