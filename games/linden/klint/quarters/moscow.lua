@@ -1,4 +1,6 @@
 local M = require("games.linden.scenery.materials")
+local Patina = require("games.linden.klint.quarters.patina")
+local face = require("games.linden.scenery.traces.paint").face
 local petrol, brass = M.iron+0x17484d, M.iron+0xcf9952
 local jade, cream = M.iron+0x40988c, M.iron+0xffe6af
 local clay, saffron = M.iron+0xb44832, M.iron+0xf2a539
@@ -41,6 +43,7 @@ local function entrance(k, b, color)
         k:box(u,2.1,0.14,0.21,1.66,0.34,petrol)
         k:box(u,2.15,0.37,0.14,1.04,0.15,0x01ffce83)
         if k.detail == 0 then
+            Patina.runs(k,x+s*w*0.31,3.85,0.311,0.193,M.wear+0x568378)
             for i = -1, 1 do
                 k:box(u,2.15+i*0.51,0.37,0.24,0.065,0.24,brass)
             end
@@ -56,6 +59,10 @@ end
 
 local function tower(k, b)
     entrance(k,b,brass)
+    if k.detail==0 then
+        Patina.chip(k,-0.27,0.432,0.162,0.62,0.086,M.iron+0x997e5b)
+        Patina.chip(k,0.16,0.259,0.176,0.83,0.061,M.iron+0x694e37)
+    end
     local pitch = floorPitch(b)
     for s = -1, 1, 2 do
         k:box(s*2.52,4.12+3*pitch,1.08,0.31,6*pitch,0.26,petrol)
@@ -86,15 +93,44 @@ local function flowers(k, x, y, z, color)
     end
 end
 
+-- Fold a worn runner over a free handrail, clear of the projecting enamel and planters.
+local function runner(k,ground,trim)
+    local wool = M.wear+ground%0x1000000
+    local thread = M.wear+trim%0x1000000
+    k:box(0,0.014,0.061,1.14,0.028,0.262,wool)
+    k:box(0,-0.16,-0.056,1.14,0.32,0.028,wool)
+    k:box(0,-0.48,0.178,1.14,0.96,0.028,wool)
+    for s=-1,1,2 do
+        face(k,s*0.502,-0.48,0.198,0.043,0.96,thread)
+        face(k,0,-0.48+s*0.383,0.198,0.96,0.041,thread)
+        k:tri(-s*0.372,-0.48,0.198, s*0.372,-0.48,0.198, 0,-0.48+s*0.298,0.198,thread)
+    end
+    face(k,0,-0.48,0.204,0.16,0.16,wool,45)
+    for i=-5,5 do
+        local x = i*0.102
+        k:tri(x-0.04,-0.96,0.192, x,-1.03-(i%3)*0.023,0.192, x+0.04,-0.96,0.192,thread)
+    end
+    local side = trim==cream and -1 or 1
+    face(k,side*0.355,-0.792,0.204,0.132,0.164,M.wear+0x987357,-side*7)
+end
+
 -- The balconies of the real flats carry the suns, planters stand on every second rail.
 local function balconies(k, b, bright, bloom)
     local home = b.homes
+    local aired = false
     for n = 1, home.top do
         for i,s in ipairs(home.plans[n].spaces) do
             if s.kind=="balcony" and s.z1>0 then
                 local x,y,z = (s.x1+s.x2)/2,home.heights[n],s.z2-home.d/2-0.06
                 sunrise(k,x,y+0.51,z,(s.x2-s.x1)*0.7,0.74,n%2==0 and bright or clay)
-                if (n+i)%2==0 then flowers(k,x,y+1.04,z-0.02,bloom) end
+                if (n+i)%2==0 then
+                    flowers(k,x,y+1.04,z-0.02,bloom)
+                    if k.detail==0 and n<3 then Patina.runs(k,x-0.31,y+1.14,z+0.196,0.217,0x50331f) end
+                elseif k.detail==0 and n==1 and not aired then
+                    local endBay = x+(x<0 and 1 or -1)*(s.x2-s.x1)*0.31
+                    runner(k:at(endBay,y+1.08,z-0.06),bloom==cream and petrol or bloom,bright)
+                    aired = true
+                end
             end
         end
     end
