@@ -1,4 +1,5 @@
 local P = require("games.linden.scenery.traces.paint")
+local Materials = require("games.linden.scenery.materials")
 local M = {}
 local grit, dust, sand, green = 0x6d5943, 0x89765a, 0xcbac78, 0x697443
 
@@ -32,7 +33,7 @@ function M.sandkeil(k)
 end
 
 function M.moosnaht(k)
-    P.stroke(k,0.005,0.031,0x544d37, {-0.376,0, -0.184,0, -0.143,0.018, 0.363,0.013})
+    P.stroke(k,0.005,0.031,Materials.soil+0x544d37, {-0.376,0, -0.184,0, -0.143,0.018, 0.363,0.013})
     for i, r in ipairs({0.024,0.049,0.062,0.037,0.051,0.032,0.021}) do
         local x, z = i*0.091-0.372, math.cos(i*2.7)*0.014
         k:post(x,0,z, r,r*0.52,i%3 == 0 and 0x61723c or green,0,6)
@@ -74,9 +75,10 @@ function M.kantenbruch(k)
     k:post(-0.11,0,0.044, 0.032,0.019,0xc1b39d,0.018,4)
 end
 
+-- The lifted slab exposes the root where the mortar gave way.
 function M.wurzelhub(k)
-    k:tri(-0.28,0.006,-0.17, -0.28,0.006,0.18, 0.14,0.029,0.18, 0xab9b82)
-    k:tri(-0.28,0.006,-0.17, 0.14,0.029,0.18, 0.23,0.031,-0.17, 0xb7a990)
+    k:tri(-0.28,0.006,-0.17, -0.28,0.006,0.18, 0.14,0.029,0.18, Materials.concrete+0xab9b82)
+    k:tri(-0.28,0.006,-0.17, 0.14,0.029,0.18, 0.23,0.031,-0.17, Materials.concrete+0xb7a990)
     k:tri(0.14,0,0.18, 0.23,0,-0.17, 0.14,0.029,0.18,grit)
     k:tri(0.23,0,-0.17, 0.23,0.031,-0.17, 0.14,0.029,0.18,grit)
     k:tri(-0.28,0,-0.17, -0.28,0.006,-0.17, 0.23,0.031,-0.17,dust)
@@ -86,8 +88,8 @@ function M.wurzelhub(k)
     k:tri(-0.28,0,-0.17, -0.28,0,0.18, -0.28,0.006,0.18,grit)
     k:tri(-0.28,0,-0.17, -0.28,0.006,0.18, -0.28,0.006,-0.17,grit)
     P.stroke(k,0.006,0.032,green, {0.17,0.16, 0.19,0.04, 0.3,-0.02, 0.37,-0.15})
-    k:tube(0.161,0.013,0.083, 0.228,0.012,0.01, 0.013,0.01,5,0x765030)
-    k:tube(0.228,0.012,0.01, 0.307,0.006,-0.047, 0.01,0.004,4,0x8c633e)
+    k:tube(0.161,0.013,0.083, 0.228,0.012,0.01, 0.013,0.01,5,Materials.bark+0x765030)
+    k:tube(0.228,0.012,0.01, 0.307,0.006,-0.047, 0.01,0.004,4,Materials.bark+0x8c633e)
 end
 
 function M.rinnenlaub(k)
@@ -133,14 +135,21 @@ function M.fallobst(k)
     local rim = {{0.095,0.042,0}, {0.081,0.028,0.038}, {0.016,0.043,0.029}, {0.028,0.051,0.081},
                  {-0.039,0.059,0.089}, {-0.092,0.071,0.024}, {-0.072,0.063,-0.052},
                  {-0.022,0.065,-0.092}, {0.058,0.052,-0.073}}
+    local start = k.g.smooth and k.g:triangles()
     local x,y,z = unpack(rim[#rim])
     for i, p in ipairs(rim) do
         local u,v,w = unpack(p)
-        k:tri(x*0.68,0,z*0.68, x,y,z, u,v,w, i < 5 and 0x9f392a or 0xba4033)
-        k:tri(x*0.68,0,z*0.68, u,v,w, u*0.68,0,w*0.68,0x932e22)
+        local skin = i < 5 and 0x9f392a or 0xba4033
+        local a,b,c = x*1.09,y*0.51,z*1.09
+        local d,e,f = u*1.09,v*0.51,w*1.09
+        k:tri(x*0.81,0,z*0.81, a,b,c, d,e,f,skin)
+        k:tri(x*0.81,0,z*0.81, d,e,f, u*0.81,0,w*0.81,skin)
+        k:tri(a,b,c, x,y,z, u,v,w,skin)
+        k:tri(a,b,c, u,v,w, d,e,f,skin)
         k:tri(-0.006,0.038,0, u,v,w, x,y,z, i < 5 and 0xd3a260 or 0xf1d798)
         x,y,z = u,v,w
     end
+    if start then k.g:smooth(62,start) end
     k:rod(-0.092,0.071,0.024, -0.133,0.083,0.016, 0.006,grit)
     leaf(k,-0.124,0.081,0.018, -0.053,-0.047,-0.063, 0.029,0x7d913b,0x506339)
     leaf(k,0.089,0.006,0.054, 0.077,0.002,0.036, 0.03,0xb03628,0xe89c53)
@@ -168,28 +177,41 @@ end
 -- One wet edge turns from the laundry plinth onto the paving. Salt collects above the waterline.
 local function dampJoint(k)
     local x, h, d = -0.35, 0.012, 0.027
+    local plinth, bed = Materials.concrete+0x776d58, Materials.concrete+0x605d46
     for _, edge in ipairs({{-0.24,0.073,0.048},{-0.18,0.061,0.094},{-0.146,0.127,0.086},
                            {-0.03,0.109,0.059},{0.068,0.052,0.103},{0.171,0.116,0.161},
                            {0.227,0.084,0.103},{0.31,0.013,0.022}}) do
         local u, v, w = unpack(edge)
-        k:tri(x,0.005,0.005, u,0.005,0.005, u,v,0.005,0x776d58)
-        k:tri(x,0.005,0.005, u,v,0.005, x,h,0.005,0x776d58)
-        k:tri(x,0.005,0.005, x,0.005,d, u,0.005,w,0x605d46)
-        k:tri(x,0.005,0.005, u,0.005,w, u,0.005,0.005,0x605d46)
+        k:tri(x,0.005,0.005, u,0.005,0.005, u,v,0.005,plinth)
+        k:tri(x,0.005,0.005, u,v,0.005, x,h,0.005,plinth)
+        k:tri(x,0.005,0.005, x,0.005,d, u,0.005,w,bed)
+        k:tri(x,0.005,0.005, u,0.005,w, u,0.005,0.005,bed)
         x, h, d = u, v, w
     end
-    k:tri(-0.18,0.061,0.007, -0.146,0.127,0.007, -0.137,0.165,0.007,0xbfb597)
-    k:tri(-0.146,0.127,0.007, -0.087,0.117,0.007, -0.134,0.139,0.007,0xcac1a3)
+    k:tri(-0.18,0.061,0.007, -0.146,0.127,0.007, -0.137,0.165,0.007,Materials.plaster+0xbfb597)
+    k:tri(-0.146,0.127,0.007, -0.087,0.117,0.007, -0.134,0.139,0.007,Materials.plaster+0xcac1a3)
     leaf(k,0.227,0.005,0.054, 0.065,0.095,-0.032, 0.016,0x899751,green)
     leaf(k,0.227,0.005,0.054, -0.047,0.053,-0.017, 0.021,green,0x829342)
     leaf(k,0.227,0.005,0.054, 0.024,0.017,0.068, 0.019,0x758239,0x526637)
 end
 
+-- Press the edge of the casing back against the wall, leaving its rear open.
+local function casing(k)
+    local x, y = -1, -1
+    for _, corner in ipairs({{1,-1},{1,1},{-1,1},{-1,-1}}) do
+        local u, v = unpack(corner)
+        k:tri(x*0.195,0.268+y*0.1,0, u*0.195,0.268+v*0.1,0, u*0.189,0.268+v*0.094,0.016,0x526862)
+        k:tri(x*0.195,0.268+y*0.1,0, u*0.189,0.268+v*0.094,0.016, x*0.189,0.268+y*0.094,0.016,0x526862)
+        x, y = u, v
+    end
+    P.face(k,0,0.268,0.016, 0.378,0.188,0x526862)
+end
+
 -- A bent louvre leaves a rusty streak below the missing paint.
 function M.sockelluefter(k)
     dampJoint(k)
-    k:tri(0.135,0.181,0.008, 0.171,0.032,0.008, 0.179,0.181,0.008,0x90472b)
-    k:box(0,0.268,0.008, 0.39,0.2,0.016,0x526862)
+    k:tri(0.135,0.171,0.008, 0.171,0.032,0.008, 0.179,0.171,0.008,0x90472b)
+    casing(k)
     P.face(k,0,0.268,0.018, 0.328,0.162,0x252e2d)
     for i = 0, 3 do
         local y = 0.34-i*0.04
@@ -197,12 +219,18 @@ function M.sockelluefter(k)
         k:tri(-0.164,y,0.018, -0.164,lip,0.043, 0.092,lip,0.043,0x73847a)
         k:tri(-0.164,y,0.018, 0.092,lip,0.043, 0.164,y,0.018,0x73847a)
         k:tri(0.092,lip,0.043, 0.164,lip-drop,0.043+drop, 0.164,y,0.018,drop > 0 and 0x975339 or 0x73847a)
+        k:tri(-0.164,lip,0.043, -0.164,lip-0.005,0.041, 0.092,lip-0.005,0.041,0x46534b)
+        k:tri(-0.164,lip,0.043, 0.092,lip-0.005,0.041, 0.092,lip,0.043,0x46534b)
+        k:tri(0.092,lip,0.043, 0.092,lip-0.005,0.041, 0.164,lip-drop-0.005,0.041+drop,0x46534b)
+        k:tri(0.092,lip,0.043, 0.164,lip-drop-0.005,0.041+drop, 0.164,lip-drop,0.043+drop,0x46534b)
     end
     for s = -1, 1, 2 do
         P.face(k,s*0.179,0.343,0.018, 0.014,0.014,0x273333,45)
         P.face(k,s*0.179,0.192,0.018, 0.014,0.014,0x413b32,45)
+        P.face(k,s*0.179,0.343,0.0195, 0.012,0.003,0xa9aea2,17+s*36)
+        P.face(k,s*0.179,0.192,0.0195, 0.012,0.003,0x908278,62-s*31)
     end
-    k:tri(0.108,0.169,0.019, 0.18,0.169,0.019, 0.168,0.183,0.019,0xab653f)
+    k:tri(0.108,0.174,0.019, 0.18,0.174,0.019, 0.168,0.183,0.019,0xab653f)
 end
 
 function M.zigarettenrest(k)

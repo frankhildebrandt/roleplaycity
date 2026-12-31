@@ -4,6 +4,31 @@ local M = {}
 local seam, clay = 0x645e54, 0xa6644b
 local filler, fresh = Materials.concrete + 0x8c877c, Materials.concrete + 0xb9ae9d
 
+-- Sweep one hexagonal section around the bow. Both ends disappear into the hinge.
+local function bow(k)
+    local profile = {{0.012,-0.007},{0.012,0.007},{0,0.014},{-0.012,0.007},{-0.012,-0.007},{0,-0.014}}
+    local start = k.g.smooth and k.g:triangles()
+    local last
+    for i = -4, 4 do
+        local a = math.min(3,math.max(-3,i))*math.pi/6
+        local c,s = math.cos(a),math.sin(a)
+        local x,y,z = 0.071+0.07*c,0.014,0.07*s
+        if math.abs(i) == 4 then x,y,z = -0.072,0.032,0.055*s end
+        local section = {}
+        for j,p in ipairs(profile) do section[j] = {x+p[1]*c,y+p[2],z+p[1]*s} end
+        if last then
+            for j = 1, 6 do
+                local u,v,w,t = last[j],last[j%6+1],section[j%6+1],section[j]
+                local color = j == 2 and 0x8e7560 or j == 3 and 0x6a5849 or 0x594638
+                k:tri(u[1],u[2],u[3], v[1],v[2],v[3], w[1],w[2],w[3],color)
+                k:tri(u[1],u[2],u[3], w[1],w[2],w[3], t[1],t[2],t[3],color)
+            end
+        end
+        last = section
+    end
+    if start then k.g:smooth(33,start) end
+end
+
 -- Fold the iron eye along the coping. A few turns of the cut painter are still caught in it.
 function M.kaioese(k)
     P.spot(k,-0.096,0.004,0, 0.194,0.096,0x88503a,{1,0.85,1.08,0.84,1,1.15,0.72,1.02,0.92,1,1.11,0.6})
@@ -13,12 +38,14 @@ function M.kaioese(k)
         P.sheet(k,-0.21,0.006,s*0.048, 0.051,0.009,0xb5774a,s*11)
     end
     k:rod(-0.072,0.032,-0.073, -0.072,0.032,0.073, 0.018,0x493d33,6)
-    k:cord(0.014,0x594638, {-0.072,0.032,-0.07, 0.071,0.014,-0.07, 0.122,0.014,-0.049,
-                          0.143,0.014,0, 0.122,0.014,0.049, 0.071,0.014,0.07, -0.072,0.032,0.07})
-    k:rod(0.146,0.021,0, 0.129,0.021,0.039, 0.021,0x3e6561,6)
-    k:cord(0.009,0x5a827b, {0.142,0.027,0.02, 0.189,0.009,0.014, 0.247,0.009,0.063, 0.322,0.009,0.052})
-    P.stroke(k,0.005,0.006,0x92a494, {0.313,0.05, 0.366,0.047, 0.408,0.069})
-    P.stroke(k,0.007,0.005,0x53756b, {0.318,0.05, 0.364,0.019})
+    bow(k)
+    k:rod(0.142,0.019,-0.009, 0.14,0.019,0.011, 0.019,0x3e6561,5)
+    k:rod(0.14,0.02,0.012, 0.131,0.02,0.036, 0.02,0x537a70,5)
+    k:rod(0.142,0.027,0.02, 0.189,0.009,0.014, 0.009,0x5a827b,3)
+    k:rod(0.189,0.009,0.014, 0.247,0.009,0.063, 0.009,0x5a827b)
+    k:rod(0.247,0.009,0.063, 0.322,0.009,0.052, 0.009,0x5a827b)
+    k:tube(0.317,0.008,0.055, 0.408,0.001,0.069, 0.005,0,3,0x92a494)
+    k:tube(0.319,0.009,0.049, 0.364,0.001,0.019, 0.004,0,3,0x53756b)
 end
 
 -- The roller squeezed a thin lip of tar out around the coarser aggregate.
@@ -48,21 +75,22 @@ function M.ziegelersatz(k)
     P.sheet(k,0,0.007,0.059, 0.232,0.106,0xc58263)
 end
 
--- Close the chipped rim against the bedding mortar or the pavement under a poured patch.
+-- Flare the foot slightly so the worn arris catches light above the mortar.
 local function inset(k,x,tint,rim,base)
     base = base or 0.005
     local u,v = rim[#rim-1],rim[#rim]
     for i = 1, #rim, 2 do
         local a,b = rim[i],rim[i+1]
         k:tri(x,0.011,0, u,0.011,v, a,0.011,b,tint)
-        k:tri(u,0.011,v, u,base,v, a,base,b,seam)
-        k:tri(u,0.011,v, a,base,b, a,0.011,b,seam)
+        local left,right = x+(u-x)*1.01,x+(a-x)*1.01
+        k:tri(u,0.011,v, left,base,v*1.01, right,base,b*1.01,filler)
+        k:tri(u,0.011,v, right,base,b*1.01, a,0.011,b,filler)
         u,v = a,b
     end
 end
 
 function M.plattentausch(k)
-    k:box(0,0.0025,0, 1,0.005,0.625,filler)
+    k:box(0,0.0025,0, 1,0.005,0.625,Materials.concrete+0x777064)
     inset(k,-0.244,Materials.concrete+0xbdb6a9, {-0.48,-0.3, -0.48,0.294, -0.103,0.294, -0.076,0.26,
                                                -0.013,0.253, -0.013,-0.27, -0.036,-0.299})
     inset(k,0.244,Materials.concrete+0xd1c7b5, {0.008,-0.299, 0.008,0.3, 0.44,0.3, 0.481,0.265,
@@ -72,7 +100,7 @@ function M.plattentausch(k)
 end
 
 function M.kabelschlitz(k)
-    k:box(0,0.0025,0, 1.65,0.005,0.23,seam)
+    k:box(0,0.0025,0, 1.65,0.005,0.23,Materials.concrete+seam)
     inset(k,0,filler, {-0.81,-0.084, -0.81,0.061, -0.74,0.083, -0.196,0.083, -0.124,0.064, 0.026,0.091,
                        0.807,0.091, 0.807,-0.06, 0.612,-0.09, 0.468,-0.081, 0.318,-0.063, 0.272,-0.09})
     P.stroke(k,0.013,0.014,seam, {-0.526,-0.076, -0.497,0.005, -0.512,0.076})
@@ -126,21 +154,31 @@ function M.eisenklammer(k)
     end
 end
 
+-- Cast bars have a narrow polished shoulder. Their ends and underside are inside the frame.
+local function bar(k,x)
+    local u,v = x-0.012,0.008
+    for _,p in ipairs({{-0.012,0.016},{-0.008,0.02},{0.008,0.02},{0.012,0.016},{0.012,0.008}}) do
+        local a,b = x+p[1],p[2]
+        local color = a == u and 0x403f38 or b > v and 0x848579 or 0x555954
+        k:tri(u,v,-0.104, u,v,0.104, a,b,0.104,color)
+        k:tri(u,v,-0.104, a,b,0.104, a,b,-0.104,color)
+        u,v = a,b
+    end
+end
+
 -- A curled leaf bridges the last two bars above the dark throat of the drain.
 function M.schlitzrost(k)
     P.spot(k,-0.044,0.005,0, 0.279,0.176,0x796b59,{1,1.1,0.89,1.23,1.08,0.79,1,1.18,0.85,1.07,0.84,1})
     k:box(0,0.004,0, 0.412,0.008,0.268,0x252c2b)
     for s = -1, 1, 2 do
         k:box(0,0.014,s*0.117, 0.404,0.012,0.026,0x555954)
-        k:box(s*0.189,0.014,0, 0.026,0.012,0.208,0x62584b)
+        bar(k,s*0.189)
+        P.spot(k,s*0.189,0.021,-s*0.071, 0.006,0.008,0x292f2a,{1,1,1,1,1,1})
         P.sheet(k,s*0.055,0.022,s*0.106, 0.173,0.004,0x8d8c7c)
     end
-    for i = -2, 2 do
-        k:box(i*0.063,0.014,0, 0.024,0.012,0.208,0x535550)
-        P.sheet(k,i*0.063-0.007,0.022,-0.018, 0.005,0.146,0x74776d)
-    end
-    k:tri(0.042,0.016,0.026, 0.101,0.038,0.092, 0.167,0.024,0.111,0xb78135)
-    k:tri(0.042,0.016,0.026, 0.167,0.024,0.111, 0.14,0.041,0.049,0x93612c)
+    for i = -2, 2 do bar(k,i*0.063) end
+    k:tri(0.042,0.016,0.026, 0.101,0.038,0.092, 0.167,0.02,0.111,Materials.leaves+0xb78135)
+    k:tri(0.042,0.016,0.026, 0.167,0.02,0.111, 0.14,0.041,0.049,Materials.leaves+0x93612c)
 end
 
 function M.abdeckblech(k)
