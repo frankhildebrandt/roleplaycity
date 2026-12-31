@@ -1,3 +1,5 @@
+local Game = require("games.linden")
+local Scenery = require("games.linden.scenery")
 local KCPD = require("games.linden.klint.kcpd")
 local Hospital = require("games.linden.klint.hospital")
 local Ramp = require("games.linden.klint.kcpd.ramp")
@@ -62,4 +64,22 @@ for _,case in ipairs({{KCPD,6},{Hospital,6}}) do
         if slab[1]<0 then closed(boxes,slab,Ramp.x-18,Ramp.z,Ramp.x+Ramp.right,Ramp.z+65,true)
         else closed(boxes,slab,slab[3],slab[4],slab[5],slab[6]) end
     end
+end
+
+-- The real light pass has to report every floor once, by day as well as by night.
+local world = require("engine.world").new(Game.layout)
+local tiles = {}
+for x=528,768,48 do
+    for z=11712,12144,48 do tiles[#tiles+1] = {cell=world.grid:at(x,z)} end
+end
+for _,power in ipairs({0,1}) do
+    local seen,count = {},0
+    local renderer = {light=function() end}
+    function renderer:slab(bottom,_,left,back)
+        local key = ("%.3f %.3f %.3f"):format(bottom,left,back)
+        assert(not seen[key],"Duplicate slab at "..key)
+        seen[key],count = true,count+1
+    end
+    Scenery.lights(renderer,tiles,{lamps=power})
+    assert(count==12,count)
 end

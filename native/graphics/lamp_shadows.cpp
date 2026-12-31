@@ -56,6 +56,7 @@ LampShadows::~LampShadows() {
 void LampShadows::enable(bool value) {
     if (value == enabled) return;
     enabled = value;
+    ++switched;
     places.assign(places.size(), {});
 }
 

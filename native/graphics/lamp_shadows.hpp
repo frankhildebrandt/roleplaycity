@@ -37,6 +37,8 @@ class LampShadows {
     ~LampShadows();
 
     void enable(bool value);
+    // Counts the switches that emptied the atlas. All lamps need new places after each of them.
+    int switches() const { return switched; }
 
     // Lamps keep their place while they stay among the nearest. The rest go to new ones.
     void assign(const std::vector<Vector3>& nearest);
@@ -68,5 +70,6 @@ class LampShadows {
 #endif
     std::vector<Place> places;
     bool enabled = true;
+    int switched = 0;
 };
 } // namespace rpc

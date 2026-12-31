@@ -119,9 +119,9 @@ float Lamps::reach(int place) const {
     return it == known.end() ? 0 : reachOf(*it, 1);
 }
 
-// Brightness changes every frame at dusk. Only other fixtures or some steps need a new selection.
+// Brightness changes every frame at dusk. Only other fixtures, other shadows or some steps need a new selection.
 bool Lamps::rearranged(Vector3 viewer) const {
-    return Vector3DistanceSqr(viewer, anchor) > 64 || still != knownStill ||
+    return Vector3DistanceSqr(viewer, anchor) > 64 || still != knownStill || switches != cubes.switches() ||
            !std::equal(submitted.begin(), submitted.begin() + still, known.begin(), sameFixture);
 }
 
@@ -141,6 +141,7 @@ std::vector<LampSphere> Lamps::choose(size_t from, size_t to, size_t count, Vect
 
 void Lamps::arrange(Vector3 viewer) {
     anchor = viewer;
+    switches = cubes.switches();
     order.clear();
     auto spheres = choose(0, still, limit - mobile, viewer);
     std::vector<Vector3> fixed;
