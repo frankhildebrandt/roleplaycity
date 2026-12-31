@@ -8,13 +8,16 @@ local origin = {x = 0, z = 0}
 -- Collect every plant with its root, its extent in the frame of the site and its flowers.
 local function probe(site)
     local c, s = math.cos(site.yaw), math.sin(site.yaw)
-    local g = {count = 0, planted = 0, sum = 0, roots = {}, grass = ground.grass, fern = ground.fern}
+    local g = {count = 0, planted = 0, sum = 0, along = 0, across = 0, roots = {}, grass = ground.grass, fern = ground.fern}
     local function point(x, y, z)
         x, z = x - site.x, z - site.z
         return x*c - z*s, y - site.y, x*s + z*c
     end
     function g:oval(_, _, _, _, _, _, n) self.count, self.ball = self.count + 2*n*(math.floor(n/2) - 1), true end
-    function g:tube(_, _, _, _, _, _, _, tip, n) self.count = self.count + n*(tip > 0 and 4 or 2) end
+    function g:tube(_, y, _, _, _, _, _, tip, n)
+        self.count = self.count + n*(tip > 0 and 4 or 2)
+        if self.root then self.root.low = min(self.root.low, y - site.y) end
+    end
     function g:box() self.count = self.count + 12 end
     function g:card() self.count = self.count + 2 end
     function g:hem() end
@@ -43,6 +46,8 @@ local function probe(site)
         self.sum = self.sum + ax + 2*ay + 3*az + 5*bx + 7*by + 11*bz + 13*cx + 17*cy + 19*cz
         root.low, root.top = min(root.low, ay, by, cy), max(root.top, ay, by, cy)
         root.back = min(root.back, az, bz, cz)
+        self.along = max(self.along, math.abs(ax), math.abs(bx), math.abs(cx))
+        self.across = max(self.across, math.abs(az), math.abs(bz), math.abs(cz))
         if color == stem then
             root.stems[#root.stems + 1] = {foot = max(ay, cy), x = bx, y = by, z = bz}
         elseif material == 0 and color % 0x1000000 >= 0xa00000 then

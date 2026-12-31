@@ -3,12 +3,15 @@ local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local Balcony = require("games.linden.scenery.traces.models.balcony")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
+local Crate = require("games.linden.scenery.planter.crate")
+local evergreens = require("games.linden.scenery.planter.evergreens")
 local Openings = require("games.linden.klint.homes.openings")
 local Portal = require("games.linden.klint.homes.facade.portal")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
 local rail = M.pane+0x9dbecc
 local brass = M.iron+0xac895a
+local leaves = M.palette(M.leaves,{0x2b3a27,0x354830,0x42573a,0x5a714a,0x72895a})
 
 -- Glass and the opaque spandrels share one plane, even in the horizon mesh.
 local function elevation(k,b,width,z,height,seed,open)
@@ -109,9 +112,9 @@ local function terrace(k,b,i,width,front)
         local side = (i+b.seed)%2==0 and 1 or -1
         local u = x+side*(span/2-1.6)
         k:bevel(u,0.22,z-0.42,2.1,0.44,0.5,p.trim,0.035)
-        for j=-1,1 do
-            k:oval(u+0.65*j,0.56,z-0.42,0.43,j==0 and 0.42 or 0.29,0.31,6,M.leaves+0x42573a)
-        end
+        local earth = k:at(u,0.444,z-0.42)
+        Crate.bed(earth,1.98,0.38,0,M.soil+0x453b32)
+        evergreens(earth,2.06,4,0.31,0.46,leaves,8)
     end
 end
 

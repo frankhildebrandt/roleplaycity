@@ -11,6 +11,10 @@ local cream = {0xfdf0d2, 0xf0dcb0, 0xdfcba4}
 local salmon = {{0xe2957c, 0xd9866e, 0xb76d5a, 0x7b3a34, 0xe6c56e}, {0xd87763, 0xc76855, 0xab5a4b, 0x74342f, 0xe6c56e}}
 local straw = {{0xecd7ab, 0xe2c995, 0xc6b284, 0x9c8344, 0xdab04a}, {0xf4e7cc, 0xecdcbb, 0xd2c19c, 0xa99558, 0xdab04a}}
 
+local lilac = {0xb79ae0, 0xa688d2, 0x8d72b8, 0x4f3680, 0xe4cf7c}
+local amber = {0xec9a50, 0xe08840, 0xbf7036, 0x86431f, 0xe6cf62}
+local rose = {0xee706a, 0xe25d5b, 0xba4c4e, 0x7b2a34, 0xe6c56e}
+
 local lush = {leaves = M.palette(M.leaves, {0x2c5233, 0x3d6b38, 0x4f7a3d, 0x6a9449, 0x86a857}),
               greens = {0x4a7a3c, 0x5c8c46, 0x719e52}}
 local olive = {leaves = M.palette(M.leaves, {0x3c5628, 0x4c6b30, 0x5a7c37, 0x759447, 0x90a95b}),
@@ -34,6 +38,12 @@ return {
     moscow = {
         clay = plan(olive, "geranium", 0.082, 0.24, 3, 5, 2, brick, brick, cream),
         cream = plan(olive, "geranium", 0.082, 0.24, 3, 5, 2, cream, cream, brick),
+    },
+    -- Long leaves trail over the outer lip.
+    ireland = {
+        coral = plan(lush, "petunia", 0.088, 0.24, 6, 4, 13, rose, shell),
+        lilac = plan(lush, "petunia", 0.088, 0.24, 6, 4, 13, lilac, shell),
+        amber = plan(lush, "petunia", 0.088, 0.24, 6, 4, 13, amber, shell),
     },
     oldtown = {
         plan(dusty, "petunia", 0.084, 0.22, 4, 5, 2, unpack(salmon)),
