@@ -9,6 +9,7 @@ local seats = require("tests.marsh_seats")
 local targets = require("games.linden.places.marsh")
 local world = require("engine.world").new(Game.layout)
 local expected = {windhuf = 8, renette = 6, farbenrain = 6, luettentanz = 12, klinkensiel = 6}
+local waterside = {marsch_steg = 1, marsch_sieltor = 2, marsch_kaimauer = 10, marsch_pegel = 2}
 local placed = {}
 local totalSeats, lights, models = 0, 0, 0
 Game.prepare(world)
@@ -48,7 +49,13 @@ local function footprint(site)
     for _, obj in ipairs(world.objects.all) do
         if math.abs(obj.cx-site.x) <= site.rx and math.abs(obj.cz-site.z) <= site.rz then
             local box = Objects.volume(obj, obj.shape.bounds)
-            placed[obj.shape.id] = true
+            local id = obj.shape.id
+            placed[id] = (placed[id] or 0) + 1
+            if waterside[id] then
+                assert(obj.scale == 1 and math.abs(obj.y-1.55-Terrain.sea) < .00001, id .. " waterline")
+            elseif id == "marsch_box" then
+                assert(math.abs(obj.y-world:height(obj.x, obj.z)-.024) < .001, "Stall floor")
+            end
             assert(obj.fixed and not obj.index and math.abs(box.x-site.x)+box.rx <= site.rx
                 and math.abs(box.z-site.z)+box.rz <= site.rz, obj.shape.id)
             assert(Lanes.nearest(box.x, box.z) > math.max(box.rx, box.rz)+Game.radius, obj.shape.id)
@@ -111,6 +118,8 @@ for id, shape in pairs(world.objects.library) do
     end
 end
 assert(models == 40)
+assert(placed.marsch_box == 5)
+for id, count in pairs(waterside) do assert(placed[id] == count, id) end
 sluice()
 print(("Checked %d marsh arrivals, %d seats, %d lamps and %d models"):format(
     #targets*Game.capacity, totalSeats, lights, models))

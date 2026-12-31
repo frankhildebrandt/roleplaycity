@@ -28,6 +28,25 @@ positive Z-Achse zurück zum Weg. Drehungen einzelner Objekte stehen in Grad.
 | Klinik | `wald_kurklinik`, `wald_badehaus`, `wald_wintergarten`, `wald_eisenbett`, `wald_sole`, `wald_baederplan`, `wald_akten`, `wald_ranken`, `wald_farn` |
 | Mehrfach verwendet | `wald_kasse`, `wald_efeu`, `wald_blumen` |
 
+## Holz und Laufspuren
+
+Bei Balkenbruch beginnt die Halle bei lokal x = 0 und z = −12 m. Das Gatter steht
+bei x = 3,2 m und z = −20 m. Seine Füße und die Ausläufer der Spänehaufen liegen auf
+der 24 mm hohen Bodenplatte auf. Der [Hallenboden](../examples/woodland/mill_floor.py)
+verwendet dasselbe Betonfeld an den beiden Rändern mehrfach. Die beiden
+Reifenspuren laufen mit rund 90 Texturpixeln pro Meter durch beide Tore.
+Die Bretter der Seitenwände sind 20 cm breit, die am Tor knapp 19 cm.
+Bei den sechs Rundholzstapeln bestimmt die tiefste Rindenkante je
+Detailstufe die Höhe der beiden dunklen Schwellen.
+
+Im Farnbogen liegen die blanken Stellen der 28 Rangbänke bei den
+Sitzpunkten x = ±0,485 m und z = 0,062 m. Die Vorderkante und die Lehne
+haben in der Nahansicht eine 9 mm breite Fase. Auf der Bühne führen die
+Trittspuren von den seitlichen Zugängen zur Mitte und zum Mikrofon bei
+x = 2,95 m und z = −21,63 m. Jedes der fünf Modelle benötigt pro Detailstufe eine
+Materialgruppe. [Farbe, Rauheit, Metallanteil und Relief](../examples/woodland/coating.py)
+verwenden denselben Ausschnitt im jeweiligen Atlas.
+
 ## Bauen und prüfen
 
 Der [Builder](../examples/woodland/build.py) braucht Python ab 3.11, NumPy
@@ -40,10 +59,16 @@ Verzeichnis. Ohne diese Option aktualisiert er Modell und Manifest unter
 ```sh
 python3 examples/woodland/build.py --output build/woodland/probe
 python3 examples/woodland/build.py wald_rangbank
+python3 -B examples/woodland/test_contacts.py
+LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/run.lua test woodland
 ./build/roleplaycity test woodland
 ./build/roleplaycity check3d woodland build/woodland/views
 ```
 
+Der [GLB-Test](../examples/woodland/test_contacts.py) misst die Auflage des
+Stamms auf der Rollenbahn, die Schwellen, Sitz- und Bühnenflächen sowie die
+Texturdichte an Wänden und Boden direkt an den importierten Dreiecken aller
+drei Stufen. Er prüft auch die Materialkanäle der eingebetteten Texturen.
 Der Spieltest prüft Anreisen, Laufwege mit geparkten Fahrzeugen, Hindernisse,
 Sitzen, Aufstehen und die freie Sicht der 56 Gäste auf die Bühnenmitte. Der
 Grafiktest erstellt 41 Ansichten mit dem Spielclient und meldet die gezeichneten
