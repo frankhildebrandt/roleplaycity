@@ -8,6 +8,12 @@ import sys
 import bpy
 from mathutils import Vector
 
+FINISHES = {
+    "kneipe_bon": (.96, 0),
+    "kneipe_wasserglas_benutzt": (.20, 0),
+    "kneipe_kronkorken": (.37, .68),
+}
+
 
 def frame(obj):
     """Open each packed source on the textured near mesh, irrespective of its scale."""
@@ -23,6 +29,21 @@ def frame(obj):
     bpy.context.view_layer.objects.active = obj
 
 
+def blade(tree, shader, path):
+    """Keep the original linear glTF channels in the packed scene and exported GLB."""
+    image = bpy.data.images.load(str(path))
+    image.colorspace_settings.name = "Non-Color"
+    image.pack()
+    texture = tree.nodes.new("ShaderNodeTexImage")
+    texture.image = image
+    texture.location = (-880, -95)
+    channels = tree.nodes.new("ShaderNodeSeparateColor")
+    channels.location = (-500, -95)
+    tree.links.new(texture.outputs["Color"], channels.inputs["Color"])
+    tree.links.new(channels.outputs["Green"], shader.inputs["Roughness"])
+    tree.links.new(channels.outputs["Blue"], shader.inputs["Metallic"])
+
+
 def material(path):
     atlas = bpy.data.images.load(str(path))
     atlas.pack()
@@ -34,8 +55,12 @@ def material(path):
     texture.image = atlas
     texture.location = (-620, 280)
     shader = nodes.get("Principled BSDF")
-    shader.inputs["Roughness"].default_value = 1
+    roughness, metal = FINISHES.get(path.stem, (1, 0))
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Metallic"].default_value = metal
     mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    if path.stem == "kneipe_flaschenoeffner":
+        blade(mat.node_tree, shader, path.with_name(path.stem + "_orm.png"))
     return mat
 
 

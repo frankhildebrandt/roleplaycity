@@ -5,6 +5,7 @@ from functools import partial
 from amenities import becher, waschplatz, wasserspender, zeitschrift
 from beds import bett, kissen, liege
 from cabinets import nachttisch, rollwagen, schale, schrank
+from counter import kartenhalter, tuchbox
 from desk import aufnahmemappe, bildschirm, empfang, klemmbrett, klingel, tastatur
 from devices import infusionsstaender, monitor, untersuchungslicht
 from entrance import emblem, plaque, schriftzug, vordach, vorplatz, wegweiser
@@ -29,6 +30,7 @@ MODELS = {
     "bild": bild, "leuchte": leuchte, "spender": spender, "uhr": uhr, "versorgung": versorgung,
     "empfang": empfang, "bildschirm": bildschirm, "tastatur": tastatur, "klingel": klingel,
     "klemmbrett": klemmbrett, "aufnahmemappe": aufnahmemappe,
+    "kartenhalter": kartenhalter, "tuchbox": tuchbox,
     "blumenkasten": blumenkasten, "gruenpflanze": gruenpflanze, "blumen": blumen,
     "waschplatz": waschplatz, "wasserspender": wasserspender, "becher": becher, "zeitschrift": zeitschrift,
 }

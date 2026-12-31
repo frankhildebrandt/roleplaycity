@@ -24,7 +24,7 @@ for _, item in ipairs(project.items) do
         count = count + 1
     end
 end
-assert(count == 43, "Incomplete pub catalogue")
+assert(count == 47, "Incomplete pub catalogue")
 
 -- Check the actual Westhafen venue and the alley to the neighbouring house.
 local harbour = World.new(Game.layout)

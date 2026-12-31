@@ -40,7 +40,7 @@ local function transform(origin)
 end
 
 local rotate = transform(second)
-local models, boxes = {}, 0
+local models, boxes, own = {}, 0, 0
 for i = 1, count do
     local a, b = props.all[i], props.all[i+count]
     local x, z = rotate(a.x, a.z)
@@ -52,17 +52,46 @@ for i = 1, count do
         assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                and levels[2].triangles > levels[3].triangles, id)
         if id:match("^kneipe_") then
+            own = own + 1
             for _, level in ipairs(levels) do assert(level.batches == 1, id) end
         end
     end
     models[id] = (models[id] or 0) + 1
     boxes = boxes + #a.shape.colliders
 end
+assert(own == 47 and count == 203 and boxes == 54)
 assert(models.kneipe_haus == 1 and models.kneipe_regal == 2 and models.kneipe_barhocker == 7)
 assert(models.kneipe_anbau == 1 and models.kneipe_tuer == 3 and models.kneipe_wc_schild == 2)
 assert(models.restaurant_schiebetuer == 2 and #props.slidingDoors == 4)
 assert(models.polizei_drehstuhl == 1 and models.polizei_wc == 1 and models.polizei_ordner == 21)
 assert(models.kneipe_kaigold > 10 and models.kneipe_sanddorn > 10)
+assert(models.kneipe_flaschenoeffner == 1 and models.kneipe_kronkorken == 2)
+assert(models.kneipe_bon == 1 and models.kneipe_wasserglas_benutzt == 1)
+
+-- Check the free strip beside the clean glasses and the last guest's coaster, including yaw.
+local bar = {left = 0.91, back = -7.11, front = -6.57, height = 1.056}
+local ledge = {left = 1.26, back = -6.57, front = -6.21, height = 0.810}
+local surfaces = {kneipe_flaschenoeffner = bar, kneipe_kronkorken = bar,
+                  kneipe_bon = ledge, kneipe_wasserglas_benutzt = ledge}
+local pieces = {}
+for i = 1, count do
+    local item = props.all[i]
+    local id = item.shape.id
+    local top = surfaces[id]
+    if top then
+        local b = Objects.volume(item, item.shape.bounds)
+        assert(#item.shape.colliders == 0 and item.scale == 1, id)
+        assert(close(b.y, ground.height() + top.height), id)
+        assert(b.x - b.rx > top.left and b.x + b.rx < 1.95, id)
+        assert(b.z - b.rz > top.back and b.z + b.rz < top.front, id)
+        for _, other in ipairs(pieces) do
+            assert(math.abs(b.x - other.x) > b.rx + other.rx or math.abs(b.z - other.z) > b.rz + other.rz,
+                   id .. " overlaps " .. other.object.shape.id)
+        end
+        pieces[#pieces + 1] = b
+    end
+end
+
 for _, id in ipairs({"pils", "kaigold", "dartscheibe", "teppich", "haengelampe", "wurflinie", "zapfanlage",
                      "dienstplan", "bueroschild", "wc_schild", "seifenspender", "reservierungsbuch"}) do
     assert(#props.library["kneipe_" .. id].colliders == 0, id)
@@ -190,7 +219,7 @@ local p = Game.spawn(1, "Mira")
 p.x, p.z = 0.94, 0
 assert(Game.action(workshop, p, {p}, "use") and close(p.x, 0.052) and close(p.yaw, -math.pi/2))
 assert(Game.action(workshop, p, {p}, "use") and close(p.x, 0.94))
-print(("PASS Kuttermond: %d instances, %d boxes, both entrances, %d guest seats + office + WC, 8 lights, 360 rotations")
-    :format(count, boxes, #approaches))
+print(("PASS Kuttermond: %d pub models, %d instances, %d boxes, both entrances, %d guest seats + office + WC, " ..
+       "%d lights, 360 rotations"):format(own, count, boxes, #approaches, #near))
 
 return visit
