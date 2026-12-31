@@ -34,7 +34,16 @@ function Shell.fit(cell,b,design)
     design.solids(solid)
     solid(p.dj.x,p.dj.z,0.42,0.42,1.73)
     cell.venues = cell.venues or {}
-    cell.venues[#cell.venues+1] = {target=p,x=p.origin.x,z=p.origin.z-back/2,rx=7,rz=back/2}
+    local room = {target=p,x=p.origin.x,z=p.origin.z-back/2,rx=7,rz=back/2}
+    cell.venues[#cell.venues+1] = room
+    -- Bind once to this grid's entrance. Distant scenery has no installed doors.
+    for _,door in ipairs(cell.doors or {}) do
+        if door.id==p.origin.door then
+            room.door,room.title,room.club = door,p.name,true
+            cell.clubRoom = room
+            break
+        end
+    end
 end
 
 -- Retain the tower setbacks, fire escapes, factory windows and original roofline.
