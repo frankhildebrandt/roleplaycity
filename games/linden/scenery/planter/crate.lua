@@ -16,6 +16,12 @@ function Crate.wall(k, lower, upper, color)
     end
 end
 
+-- Close the underside of a box that hangs above eye level.
+function Crate.floor(k, level, color)
+    local a, y = outline(level), level[4]
+    for i = 3, 13, 2 do k:tri(a[1],y,a[2], a[i+2],y,a[i+3], a[i],y,a[i+1], color) end
+end
+
 -- Heap the earth to a low ridge between the plants. Its edge meets the box.
 function Crate.earth(k, w, d, y, color)
     local x, z, ridge, top = w/2, d/2, w/2 - d*0.3, y + 0.028
