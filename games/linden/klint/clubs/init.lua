@@ -53,11 +53,10 @@ end
 function Clubs.draw(g,cell,detail)
     local b = cell.clubHouse
     if not b then return end
-    Shell.block(g,cell,b,detail)
+    local first = Shell.block(g,cell,b,detail)
     if detail>1 then return end
     local p = b.club
     local k = Frame.new(g,cell,p.origin,detail)
-    local first = g:vertexCount()
     Shell.room(k,p)
     Front.draw(k,p)
     designs[p.id].draw(k,p)
