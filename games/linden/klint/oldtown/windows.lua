@@ -42,10 +42,10 @@ return function(k,b,color,p,span,z,front)
     local plan = near and Rooms.plan(b)
     if near then wall:fill(3.88,p.base) end
     for i=near and 2 or 1,b.floors do
-        local y = i==1 and 1.97 or 5.52+(i-2)*3.1
+        local y,rooms = i==1 and 1.97 or 5.52+(i-2)*3.1,{}
         wall:row(y,h,n,step,w,function(_,col)
             local id = key+i*11+math.floor(col+n/2)*5
-            if plan then return Rooms.tint(plan, id + (front and 37 or 0)) end
+            if plan then return Rooms.tint(plan, id + (front and 37 or 0), rooms) end
             return (id%9<2 and M.lit or M.glass)+panes[id%#panes+1]
         end)
         if near then
