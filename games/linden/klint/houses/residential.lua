@@ -98,7 +98,7 @@ function Residential.draw(k, b, p)
         z = b.d/2, half = b.w/2-0.12, rise = rise, floors = floors, step = rise/floors,
         seed = seed, paint = metal[math.floor(seed/5)%#metal+1], trim = scheme.trim, base = scheme.base,
     }
-    entrance(k,f)
+    if not b.club then entrance(k,f) end
     if b.style == "tenement" then
         if b.seed%3 ~= 1 then side = 1-b.seed%3 end
         f.gap = 2*f.half/math.max(2,math.floor(2*f.half/2.85))
