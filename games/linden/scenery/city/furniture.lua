@@ -1,4 +1,5 @@
 local Props = require("games.linden.scenery.props")
+local Materials = require("games.linden.scenery.materials")
 local Frame = require("games.linden.scenery.city.frame")
 local Lanterns = require("games.linden.scenery.city.lanterns")
 local Furniture = {}
@@ -23,7 +24,11 @@ function Furniture.banner(g, x, z, detail, item)
     local s = item.x < -5 and -1 or 1
     local u = x + s * 0.68
     local cloth = s == 1 and 0x256961 or 0xa4463b
-    g:box(u, 3.66, z, 1.54, 0.075, 0.075, iron)
+    if detail == 0 then
+        g:tube(x-s*0.09, 3.66, z, u+s*0.76, 3.66, z, 0.051, 0.037, 6, Materials.iron+iron)
+    else
+        g:box(u, 3.66, z, 1.54, 0.075, 0.075, iron)
+    end
     local first = g:vertexCount()
     g:box(u, 2.94, z, 0.98, 1.41, 0.04, cloth)
     g:box(u, 2.34, z, 0.98, 0.072, 0.065, gold)
