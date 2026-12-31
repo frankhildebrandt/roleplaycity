@@ -1,5 +1,5 @@
 -- Run with LuaJIT to check every deployed Kuttermond tray and bottle dresser.
-package.path = "./?.lua;./?/init.lua;" .. package.path
+if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 local Game = require("games.linden")
 local Objects = require("engine.world.objects")
 local world = require("engine.world").new(Game.layout)
@@ -7,6 +7,7 @@ local counters, taps, shelves, stock = {}, {}, {}, {}
 local groups = {
     kneipe_tresen = counters, kneipe_tresen_kurz = counters, kneipe_zapfanlage = taps, kneipe_regal = shelves,
     kneipe_kaigold = stock, kneipe_roter_priel = stock, kneipe_sanddorn = stock, kneipe_wasserglas = stock,
+    shop_wasser = stock,
 }
 for _, item in ipairs(world.objects.all) do
     local group = groups[item.shape.id]
