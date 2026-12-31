@@ -14,6 +14,12 @@ local Profile = require("games.linden.klint.lanes.profile")
 local abs = math.abs
 local aisle = Profile.wall-Profile.slab+0.05
 
+-- Clear the projecting sills, the rim of the poster column and the courtyard lime's crown.
+local clubGap = {bike=0.2, newspapers=0.2, pillar=0.44, hedge=0.44, lime=1.5}
+local function setback(b,kind,rear)
+    return b.club and clubGap[kind] or (rear and 0.28 or 0.09)
+end
+
 local frontage = {
     tenement = {"bike","dumpster","bin","mailbox","hydrant","bike"},
     estate = {"mailbox","bike","bin","hydrant","dumpster"},
@@ -46,8 +52,15 @@ local function add(cell, b, kind, u, rear)
     local w,d,h = unpack(model)
     if not rear and Furniture.acrossShutter(b,u,w) then return end
     local sign = rear and -b.facing or b.facing
-    local depth = b.d/2 + d/2 + (rear and 0.28 or 0.09)
+    local depth = b.d/2 + d/2 + setback(b,kind,rear)
     local x,z = b.x+u,b.z+sign*depth
+    local yaw = sign > 0 and 0 or math.pi
+    if b.club and kind=="hedge" and u*cell.sx>0 then
+        -- Turn the corner planter along the side apron, clear of the salon's brass fanlights.
+        x = cell.x+cell.sx*(24-(Profile.wall+Profile.slab)/2)
+        z = b.z+sign*(b.d/2-w/2-1)
+        w,d,yaw = d,w,cell.sx*math.pi/2
+    end
     if abs(x-cell.x)+w/2 > 23.8 or abs(z-cell.z)+d/2 > 23.8 then return end
     if doorstep(x,z,w,d) then return end
     for _,stop in ipairs(Plan.stops) do
@@ -58,7 +71,7 @@ local function add(cell, b, kind, u, rear)
     end
     local item = {
         x=x,y=rear and 0 or Walk.lift(x,z),z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
-        yaw=sign > 0 and 0 or math.pi,brittle=model.brittle,
+        yaw=yaw,brittle=model.brittle,
     }
     if kind=="trough" then item.style=b.style end
     cell.furniture[#cell.furniture+1] = item
@@ -70,8 +83,9 @@ local function addOnApron(cell,b,kind,u)
     local w,d = unpack(Local[kind] or Scenes[kind])
     local half = w/2
     local wall = b.z+b.facing*b.d/2
-    local x,z = b.x+u,wall+b.facing*(d/2+0.09)
-    local slope = Walk.slope(Profile.wall-d/2-0.09)
+    local gap = setback(b,kind)
+    local x,z = b.x+u,wall+b.facing*(d/2+gap)
+    local slope = Walk.slope(Profile.wall-d/2-gap)
     if abs(Walk.lift(x-half,z)-slope)>0.001 or abs(Walk.lift(x+half,z)-slope)>0.001 then return end
     for _,box in ipairs(cell.solids) do
         if abs(x-box.x)<half+box.w/2+0.35 and abs(wall+b.facing*aisle-box.z)<box.d/2+0.35 then return end
@@ -87,6 +101,8 @@ function Furniture.dress(cell)
             local kind = Scenes.choose(b,seed)
             if kind then
                 local side = seed%2==0 and 1 or -1
+                -- Keep the newspaper delivery with the dispensers beyond the bus shelter.
+                if b.club and kind=="newspapers" then side = -side end
                 addOnApron(cell,b,kind,side*(b.w<24 and 4.65 or 8.95+seed%5*0.52))
             end
         end
