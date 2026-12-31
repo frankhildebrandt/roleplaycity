@@ -49,11 +49,7 @@ local stand = Stamp.new(Fittings.stand)
 -- The woven basket changes color with every strip and needs no smoothing.
 local function bicycle(k, seed, loaded, parked)
     local look = dress(seed)
-    if loaded then baskets[k.detail]:draw(k, look) end
-    Loft.round(k, function()
-        bodies[k.detail]:draw(k, look)
-        if parked and k.detail == 0 then stand:draw(k, look) end
-    end)
+    bodies[k.detail]:draw(k, look, baskets[k.detail], k.detail == 0 and stand, loaded, parked)
 end
 
 function Cycles.single(k, item)
