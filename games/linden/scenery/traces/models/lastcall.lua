@@ -2,6 +2,51 @@ local P = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
 local M = {}
 
+-- A ten-hole harp beside its leather sleeve, with a folded steel cover over the comb.
+function M.mundharmonika(k)
+    k:box(-0.027,0.01,-0.029, 0.146,0.02,0.054,0x6a3730)
+    P.sheet(k,-0.027,0.021,-0.029, 0.134,0.041,0x834c38)
+    for i = 0, 8 do P.sheet(k,-0.086+i*0.014,0.022,-0.011, 0.009,0.002,C.rope) end
+    k:tri(0.046,0.007,-0.055, 0.046,0.007,-0.003, 0.084,0.003,-0.013,C.rust)
+    k:tri(0.046,0.007,-0.055, 0.084,0.003,-0.013, 0.084,0.003,-0.044,C.rust)
+    k:post(0.073,0.004,-0.029, 0.005,0.002,C.ochre,0.005,5)
+    k:box(0.025,0.002,0.031, 0.124,0.004,0.04,C.zinc)
+    k:box(0.025,0.008,0.031, 0.122,0.008,0.04,C.ochre)
+    for i = 0, 9 do P.face(k,-0.025+i*0.011,0.008,0.052, 0.008,0.006,C.coal) end
+    P.sheet(k,0.025,0.02,0.031, 0.122,0.024,C.tin)
+    for s = -1, 1, 2 do
+        local a, b = 0.025-0.061*s, 0.025+0.061*s
+        local lip, seam = 0.031+0.02*s, 0.031+0.012*s
+        k:tri(a,0.012,lip, b,0.012,lip, b,0.02,seam,C.zinc)
+        k:tri(a,0.012,lip, b,0.02,seam, a,0.02,seam,C.zinc)
+        k:tri(b,0.012,lip, b,0.012,0.031, b,0.02,seam,C.iron)
+        k:tri(b,0.012,0.031, b,0.02,0.031-0.012*s, b,0.02,seam,C.iron)
+        k:tri(b,0.012,0.031, b,0.012,0.031-0.02*s, b,0.02,0.031-0.012*s,C.iron)
+        P.sheet(k,0.025+0.052*s,0.021,0.031, 0.005,0.005,C.iron,32)
+    end
+    P.sheet(k,0.019,0.021,0.03, 0.026,0.004,C.cream,17)
+end
+
+-- A partly spent book of matches carries the Kuttermond crescent and sail.
+function M.streichholzbrief(k)
+    local blue = 0x132d3f
+    k:box(-0.012,0.0015,0, 0.059,0.003,0.112,C.paper)
+    P.sheet(k,-0.012,0.004,-0.03, 0.059,0.052,blue)
+    P.spot(k,-0.016,0.005,-0.031, 0.02,0.02,C.cream,{1,1,1,1,1,1,1,1,1,1})
+    P.spot(k,-0.01,0.006,-0.034, 0.017,0.017,blue,{1,1,1,1,1,1,1,1,1,1})
+    k:tri(-0.016,0.007,-0.044, -0.016,0.007,-0.02, 0.006,0.007,-0.02,C.yellow)
+    k:box(-0.012,0.006,0.048, 0.059,0.006,0.016,blue)
+    P.sheet(k,-0.012,0.01,0.048, 0.053,0.009,0x5c312a)
+    P.sheet(k,-0.003,0.011,0.047, 0.015,0.002,C.paper,19)
+    for _, x in ipairs({-0.036,-0.029,-0.008,0.012}) do
+        k:box(x,0.005,0.021, 0.005,0.004,0.038,C.cream)
+        P.sheet(k,x,0.008,0.006, 0.006,0.008,C.red)
+    end
+    k:tri(-0.025,0.005,0.04, -0.019,0.005,0.04, -0.024,0.004,0.031,C.cream)
+    k:rod(0.056,0.003,0.033, 0.035,0.003,0.001, 0.003,C.pine)
+    k:tube(0.035,0.003,0.001, 0.032,0.004,-0.009, 0.003,0.004,4,C.coal)
+end
+
 function M.aschenbecher(k)
     k:post(0,0,0, 0.074,0.038,0x3f665e,0.096,10)
     k:post(0,0.038,0, 0.081,0.002,0x4a4240,0.081,10)
