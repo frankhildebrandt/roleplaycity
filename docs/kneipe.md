@@ -24,7 +24,7 @@ python3 examples/kneipe/run.py
 
 Zwischen den sauberen Wassergläsern und dem Windlicht liegen der [Flaschenöffner](../examples/kneipe/opener.py) mit abgeriebener Emaille und zwei eingedrückte Kronkorken. Auf der tieferen Gästeablage steht ein leeres Glas mit Salzspur und einem Abdruck am Rand. Daneben liegt der gefaltete Bon für Kaigold und Sanddorn. Die [Aufdrucke und der Lippenabdruck](../examples/kneipe/patina.py) stecken in den Texturen. Die unterbrochene Salzspur besteht aus schmalen Flächen auf der Glaswand.
 
-Beim Öffner steuert dieselbe Maske die Farbabplatzer und die freiliegenden Stahlflächen. Eine zweite Textur mit 324 × 96 Pixeln unterscheidet Metall, polierte Fasen und Emaille. Jede Detailstufe braucht dafür nur eine Materialgruppe. Die 26 sauberen Becher und das benutzte Glas haben eine [durchsichtige Wand](bauen.md#dünnes-glas). Der gerundete Rand und der vertiefte Boden teilen sich ein deckendes Material.
+Beim Öffner steuert dieselbe Maske die Farbabplatzer und die freiliegenden Stahlflächen. Eine zweite Textur mit 324 × 96 Pixeln unterscheidet Metall, polierte Fasen und Emaille. Jede Detailstufe braucht dafür nur eine Materialgruppe.
 
 Alle vier Modelle lassen sich im Baukatalog einzeln platzieren. Der Drehpunkt liegt auf der Standfläche. Die [feste Gruppe](../games/linden/placements/kneipe.lua) verwendet den Kronkorken zweimal mit unterschiedlicher Drehung. Keines der Teile hat eine Kollisionsbox. Die Nahansicht beider Ebenen entsteht bei `--render` als `thekenablage.png`.
 
@@ -34,6 +34,16 @@ Alle vier Modelle lassen sich im Baukatalog einzeln platzieren. Der Drehpunkt li
 | `kneipe_kronkorken` | 37 × 38 × 10 | Tresen, 1,056 m |
 | `kneipe_bon` | 76 × 105 × 11 | Gästeablage, 0,810 m |
 | `kneipe_wasserglas_benutzt` | 86 × 86 × 108 | Gästeablage, 0,810 m |
+
+## Gläser
+
+Die leeren Becher haben eine [durchsichtige Innen- und Außenwand](bauen.md#dünnes-glas). Der gerundete Rand und der vertiefte Boden bleiben deckend. Beim Pils umschließt eine einzige Glaswand [Bier und Schaum](../examples/kneipe/pils_print.py). Der [Aufdruck des Kutters](../examples/kneipe/drinks.py) folgt den Facetten des Glases. Alle drei Modelle verwenden je zwei Materialgruppen pro Detailstufe.
+
+| Modell | Anzahl in der Kneipe | Dreiecke pro Glas bei LOD 0 / 1 / 2 |
+| --- | ---: | ---: |
+| `kneipe_wasserglas` | 26 | 348 / 108 / 52 |
+| `kneipe_wasserglas_benutzt` | 1 | 548 / 108 / 52 |
+| `kneipe_pils` | 6 | 472 / 130 / 46 |
 
 ## Büro und Gäste-WC
 
@@ -93,15 +103,20 @@ bar:row("kneipe_barhocker", {x = -0.52, z = 0.9, yaw = 180, count = 2, dx = 1.04
 ```sh
 python3 -m unittest discover -s examples/kneipe
 luajit tests/kneipe.lua
+luajit tests/kneipe_tresen.lua
+luajit tests/kneipe_pils.lua
 python3 examples/kneipe/run.py --test
 python3 examples/kneipe/run.py --render
 ```
 
 - Der [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke, Manifestzahlen und die Standfläche der [losen Barartikel](../examples/kneipe/service.py) in allen drei Detailstufen. Der [Spieltest](../tests/kneipe.lua) prüft auch die Abstände auf beiden Ebenen der Theke. Zusammen mit dem [Raumtest](../tests/kneipe_anbau.lua) deckt er bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen ab.
+- Die [Tresenprobe](../tests/kneipe_tresen.lua) kontrolliert den Sitz der Zapfanlagen und den Abstand der Getränke zu den Regalböden. Die [Pilsprobe](../tests/kneipe_pils.lua) prüft beide Gläser auf der 81 cm hohen Gästeablage im Ropewalk. Der [Geometrietest](../examples/kneipe/test_pils.py) prüft die tatsächliche Auflagefläche in allen drei Detailstufen.
 - Der [Katalogtest](../tests/kneipe_catalog.lua) besucht den Westhafen und acht temporäre Inselstandorte. Eine Serversimulation prüft mit zwei Figuren die Übertragung der Türzustände und das Schließen bei belegter Schwelle.
-- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 47 eigene und 13 wiederverwendete Modelle ergeben 203 Instanzen und 54 Kollisionsboxen. Über die gesamte Gruppe ergeben sich für LOD 0 / 1 / 2 jeweils 64 / 64 / 62 Materialgruppen und 120 808 / 31 198 / 9 920 Dreiecke.
+- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten.
 
-Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender. Beide Wassergläser wurden mit Blender 4.5.18 LTS gebaut, Öffner, Kronkorken und Bon mit Blender 5.2.4 LTS. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen. Bei älteren Modellen wie dem kurzen Tresen kann die Dreieckszahl beim Neubau von der mitgelieferten GLB abweichen.
+Die 47 eigenen und 13 wiederverwendeten Modelle ergeben 203 Instanzen und 54 Kollisionsboxen. Für LOD 0 / 1 / 2 summieren sich die Materialgruppen der 60 unterschiedlichen Modelle auf 65 / 65 / 63. Zählt man die Dreiecke für jede Platzierung, ergibt das 116 097 / 31 648 / 9 588 Dreiecke. Dabei steht die gesamte Kneipe jeweils in derselben Detailstufe.
+
+Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender. Öffner, Kronkorken und Bon wurden mit Blender 5.2.4 LTS gebaut. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen.
 
 ```sh
 python3 examples/kneipe/build.py kneipe_flaschenoeffner kneipe_kronkorken kneipe_bon kneipe_wasserglas_benutzt

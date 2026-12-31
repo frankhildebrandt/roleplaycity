@@ -77,6 +77,7 @@ blender --background --factory-startup --python-exit-code 1 --python examples/re
 ```
 
 - Der [Assettest](../tests/restaurant_assets.py) prüft eingebettete RGB-PNGs, UVs, Flächenausrichtung, 16-Bit-Indizes, drei abnehmende Detailstufen und die Manifestzahlen.
+- Die 30 Kelche verwenden das Modell `restaurant_glas` mit 756 / 172 / 106 Dreiecken bei LOD 0 / 1 / 2. Die [durchsichtigen Wände](bauen.md#dünnes-glas) teilen sich eine Materialgruppe. Rand, Stiel und Boden bilden die zweite.
 - Der [Spieltest](../tests/restaurant.lua) prüft 18 Gastplätze, Belegung, Aufstehen, Sicht, Sprachreichweite, 80 Kollisionsboxen und parallele Laufspuren. Die [Raumprobe](../tests/restaurant_raeume.lua) prüft beide neuen Sitzpunkte, freie Wege, Türbedienung und Sichtschutz in zwei Ausrichtungen sowie am Markt. Sie prüft auch den Weg neben der Außenbank und den übertragenen Türzustand.
 - `--render` läuft durch beide Räume, prüft alle 222 Modellstufen im versteckten Grafikfenster und schreibt Spielaufnahmen sowie `layout.tsv` nach `build/restaurant/screens/`. Der [Blender-Schritt](../examples/restaurant/render.py) verwendet diese Positionen für `modell.png`, `schnitt.png` und `build/restaurant/restaurant.blend` mit geteilten Nahmodellen. Der Schnitt öffnet die Front und entfernt Dächer, hohe Wandteile und hängende Ausstattung.
 
