@@ -45,9 +45,10 @@ class Child {
         return std::nullopt;
     }
 
+    // The pipe has no buffer on our side. Flushing one fails on macOS and waits for the reader on Windows.
     bool write(const std::string& text) {
         auto* input = SDL_GetProcessInput(process);
-        return input && !status() && SDL_WriteIO(input, text.data(), text.size()) == text.size() && SDL_FlushIO(input);
+        return input && !status() && SDL_WriteIO(input, text.data(), text.size()) == text.size();
     }
 
   private:

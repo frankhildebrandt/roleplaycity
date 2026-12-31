@@ -1,6 +1,21 @@
 local Baked = require("engine.client.baked")
+local Folder = require("tests.world_cache.folder")
+-- A real process hears every place. A game that believes otherwise lets go of its baker, and the collector ends it.
+local folder = Folder.new()
+local child = process.start({"bake", folder.path, "--game", "linden"}, true)
+for x = 1, 3 do assert(child:write(x .. " 0\n") and not child:status(), "The baker does not hear the game") end
+child = process.start({"--help"}, true)
+local limit = clock.now() + 10
+while not child:status() do
+    assert(clock.now() < limit, "The process does not end")
+    clock.sleep(5)
+end
+assert(not child:write("1 0\n"), "Nobody is left to hear this")
+child = nil
+collectgarbage()
+collectgarbage()
+
 -- The game never depends on the process that bakes, whether it does not start or ends early.
-process = process or {}
 local start, getenv, open = process.start, os.getenv, WorldCache.open
 os.getenv = function(name) return name == "RPC_WORLD_CACHE" and "nowhere" or getenv(name) end
 WorldCache.open = function() return {} end
