@@ -145,13 +145,13 @@ Jeder neue Build erhält im [Archiv](../CHANGELOG.md) einen eigenen Beitrag mit 
 Nach dem [nativen Release-Build](../README.md#aus-dem-quellcode-starten) unter macOS oder Linux mit Go 1.26 und Python 3.12 im Projektverzeichnis ausführen. Die Integrationstests verwenden einen simulierten Discord-Dienst, den echten Spielserver und synthetische Sprachpakete.
 
 ```sh
-ctest --test-dir build -C Release --output-on-failure
+ctest --test-dir build -C Release --parallel 3 --output-on-failure
 RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...
 python3 -B -m unittest discover -s scripts/package
 python3 -B -m unittest discover -s scripts/objects
 ```
 
-Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
+Welche Suiten allein laufen und wie die Zeitlimits gewählt sind, steht unter [Testläufe](testlaeufe.md). Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
 
 Der Go-Teil des Launchers steuert Anmeldung, Updates und den Spielprozess. Das native Fenster verwendet AppKit auf macOS, GDI+ unter Windows und GTK 3 unter Linux. Es braucht keinen OpenGL-Kontext. Schlägt der Start des Fensters selbst fehl, meldet der Launcher den Fehler über einen Systemdialog.
 

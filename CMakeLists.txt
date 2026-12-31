@@ -43,16 +43,24 @@ target_link_libraries(roleplaycity-server PRIVATE rpc-runtime ${CMAKE_DL_LIBS})
 enable_testing()
 # "ctest -L core" checks what costs players progress, access or the connection, and the mechanics everybody uses.
 # Plain "ctest" is the full suite. New suites belong there unless they guard one of these.
+# A time limit only ends a hanging suite. Shared runners need up to three times as long as a Mac at the desk.
+set(suite_timeout 60)
+set(long_suite_timeout 300)
+# These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
+set(realtime_server_suites network economy combat sync.resume admin diving photos)
+set(realtime_suites network economy combat diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
 foreach(suite protocol database network capacity profiles economy records combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
-    set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 set(test_records "${CMAKE_BINARY_DIR}/test-admissions")
 file(MAKE_DIRECTORY "${test_records}")
 add_test(NAME server-admissions COMMAND roleplaycity-server test admissions "${test_records}")
-set_tests_properties(server-admissions PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+set_tests_properties(server-admissions PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                      ENVIRONMENT "RPC_ADMISSIONS=${test_records}")
+list(TRANSFORM realtime_server_suites PREPEND server-)
+set_tests_properties(${realtime_server_suites} server-admissions PROPERTIES RUN_SERIAL ON)
 if(RPC_SERVER_ONLY)
     return()
 endif()
@@ -267,20 +275,22 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               labor
               rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
-    set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(${suite} PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 add_test(NAME textile_lua COMMAND roleplaycity test textile)
-set_tests_properties(textile_lua PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     PROPERTIES TIMEOUT 150)
-set_tests_properties(klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
+                     klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos
+                     PROPERTIES TIMEOUT ${long_suite_timeout})
+set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.
 find_program(luajit_executable NAMES luajit luajit-2.1)
 if(luajit_executable)
     foreach(test IN ITEMS klint_club_staff klint_club_passes klint_club_prompt)
         add_test(NAME ${test} COMMAND "${luajit_executable}" tests/${test}.lua)
-        set_tests_properties(${test} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(${test} PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     endforeach()
 endif()
 
@@ -299,9 +309,9 @@ add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
 foreach(body 1 2)
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
 endforeach()
+# Start the longest suites first, otherwise they leave the other cores idle at the end.
 set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
-                     PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-set_tests_properties(headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos PROPERTIES TIMEOUT 90)
+                     PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
