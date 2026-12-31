@@ -336,6 +336,74 @@ local function gaze(set,x,y,z)
     return math.deg(math.acos((dx*u+dy*v+dz*w)/math.sqrt((dx*dx+dy*dy+dz*dz)*(u*u+v*v+w*w))))
 end
 
+local function above(joint)
+    while joint do
+        if joint.name=="neck_01" then return true end
+        joint = joint.parent
+    end
+end
+
+-- Compare a DJ with one who neither watches the show nor nods at a pace of their own. Only neck and head may differ.
+local function sameWork(set,plain)
+    local pose,other = set.avatar.pose,plain.avatar.pose
+    for _,joint in ipairs(pose) do
+        for axis=0,above(joint) and -1 or 3 do
+            local at = {axis==1 and 1 or 0,axis==2 and 1 or 0,axis==3 and 1 or 0}
+            local x,y,z = pose:point(joint.name,unpack(at))
+            local u,v,w = other:point(joint.name,unpack(at))
+            assert(x==u and y==v and z==w,set.actor.name.." moves "..joint.name.." with the head")
+        end
+    end
+end
+
+-- Strength of one rhythm in the rise and fall of the nose.
+local function rhythm(nose,speed)
+    local c,s = 0,0
+    for i,y in ipairs(nose) do c,s = c+y*math.cos(speed*i/30),s+y*math.sin(speed*i/30) end
+    return 2*math.sqrt(c*c+s*s)/#nose
+end
+
+-- Jo looks over to the microphone on the stage between two tasks, with nothing in the way. Cam nods with the dancers.
+local function company(i,site)
+    local set,plain,deck,nose = DJs.new()[i],DJs.new()[i],{},{}
+    for key,value in pairs(set.deck) do deck[key] = value end
+    deck.show,deck.nod,plain.deck = nil,nil,deck
+    local stage
+    for _,item in ipairs(world.objects.all) do
+        if item.shape.id=="ton_mikro" and (item.x-set.actor.x)^2+(item.z-set.actor.z)^2<8^2 then stage = item end
+    end
+    assert((stage~=nil)==(site.id=="rubyrooms"),site.name.." has another stage")
+    local looks,sum,before = 0,0,0
+    for frame=0,40*30 do
+        local time = 200+frame/30
+        DJs.perform(set,time)
+        DJs.perform(plain,time)
+        sameWork(set,plain)
+        local m = set.avatar.motion
+        local _,y = joint(m,"head")
+        local _,tip = joint(m,"head",-1)
+        nose[frame+1] = tip-y
+        if stage and math.max(0,math.sin(0.63*(time+set.phase)))^4>0.95 then
+            looks,sum = looks+1,sum+gaze(set,stage.x,1.83,stage.z)
+            before = before+gaze(plain,stage.x,1.83,stage.z)
+            -- Start outside the own body and stop short of the stand.
+            local ax,ay,az = joint(m,"head")
+            local dx,dy,dz = stage.x-ax,1.83-ay,stage.z-az
+            local length = math.sqrt(dx*dx+dy*dy+dz*dz)
+            local from,to = 0.42/length,1-0.28/length
+            assert(world:trace({x=ax+dx*from,y=ay+dy*from,z=az+dz*from},{x=ax+dx*to,y=ay+dy*to,z=az+dz*to})==1,
+                set.actor.name.." cannot see the stage")
+        end
+    end
+    if stage then assert(looks>30 and sum/looks<15 and sum<0.7*before,set.actor.name.." looks past the stage") end
+    local calm,quick = rhythm(nose,2*math.pi),rhythm(nose,8)
+    if site.id=="aftercut" then
+        assert(calm>0.015 and quick<0.5*calm,("%s nods off the beat, %.3f and %.3f"):format(set.actor.name,calm,quick))
+    else
+        assert(quick>0.015 and calm<0.5*quick,set.actor.name.." has lost the beat")
+    end
+end
+
 -- Work alone first. Then a guest steps up to the counter, a little to the right.
 local function shift(bartenders,set,site,bar)
     local a,pass = set.actor,renderer()
@@ -486,5 +554,6 @@ for i,site in ipairs(Sites) do
     greetings(bartenders,set)
     if set.post.work=="smooth" then hospitality(i) end
     performance(djs,djs[i],site,decks[site.id])
+    company(i,site)
 end
 print("Klint clubs · 3 bartenders and 3 DJs with hands on their work and clear walkways")
