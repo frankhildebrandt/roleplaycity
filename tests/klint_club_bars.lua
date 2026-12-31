@@ -81,10 +81,12 @@ local function visit(site, route)
 
     p.x, p.z = Plan.stops[1].x, Plan.stops[1].z
     assert(sim:action(p, "travel:" .. site.id))
-    assert(p.z > o.z and world:blocked(o.x, o.z+0.17, Game.radius))
+    local entrance = assert(world:nearDoor({x=o.x, z=o.z, state={}}, Game.reach))
+    assert(p.z > o.z and entrance.id == o.door and world:blocked(entrance.x, entrance.z, Game.radius))
     away()
     walk(0, -1.1)
     assert(world.open[o.door] and Game.location(world, p) == site.name)
+    assert(not world:blocked(entrance.x, entrance.z, Game.radius))
     local dx, dz = 1, 0
     if site.id == "velvetfinch" then dx, dz = 0, 1 end
     local x, z = till.x-o.x, till.z-o.z
