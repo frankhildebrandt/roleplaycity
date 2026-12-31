@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Profiles = require("games.linden.klint.homes.facade.profiles")
 local Stoop = require("games.linden.klint.homes.stoop")
 local Portal = {}
 local iron,warm,enamel = M.iron+0x2f3536,0x01ffca83,M.lacquer+0x243238
@@ -29,7 +30,7 @@ local function bell(k,b,d,x,y,z,trim)
         k:panel(x-0.018,y+0.009,z+0.005,w+0.044,h+0.065,trim-0x1d1b16)
         for side=-1,1,2 do k:panel(x-0.018,y+side*(h/2+0.019),z+0.01,0.013,0.012,iron) end
     end
-    k:box(x,y,z+0.015,w,h,0.033,metal)
+    Profiles.bell(k,x,y,z,w,h,metal)
     if shared then
         for i=0,2 do
             k:panel(x,y+0.08+i*0.023,z+0.037,0.123,0.011,0x1b2020)
