@@ -3,7 +3,7 @@
 #include <algorithm>
 
 namespace {
-// Keep in step with shaders/lamps.glsl. A row and a column of the atlas hold twelve lamps each.
+// Keep in step with shaders/lamp_shadow.glsl. A row and a column of the atlas hold twelve lamps each.
 // The near plane skips the lamp's own shade, which would darken the ceiling above it.
 constexpr int side = 12, size = 128;
 constexpr float nearClip = 0.5f, farClip = 32;

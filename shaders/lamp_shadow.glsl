@@ -23,16 +23,18 @@ float lampTap(vec2 tile, float texel, vec4 p, vec2 delta) {
     return texture(lampShadow, p);
 }
 
-// If the deeper comparison passes or the shallower one fails, both results are already known.
-vec2 lampBand(vec2 tile, float texel, vec4 p, vec2 delta, float other, float certain) {
+// The second comparison lies between the first and its bound. At the centre, the contact
+// comparison gives a tighter lower bound than zero because it uses the same four texels.
+vec2 lampBand(vec2 tile, float texel, vec4 p, vec2 delta, float other, float bound) {
     float first = lampTap(tile, texel, p, delta);
-    if (first == certain) return vec2(first);
+    if (first == bound) return vec2(first);
     p.w = other;
     return vec2(first, lampTap(tile, texel, p, delta));
 }
 
 // Blend fixed light-space depths 25 mm apart to avoid a jump when a receiver moves.
-// The centre's loss of shadow isolates low casters. Sharpen that part and spread only the rest.
+// The centre's loss of shadow isolates low casters. Use half a texel at an edge, capped for smaller
+// cubes. Pull the taps in on both sides of the edge to preserve narrow shadows and gaps.
 float lampFilter(vec2 tile, float texel, vec4 p, float depth, float open) {
     const float slices = 40.0;
     float z = depth * (0.965 * slices);
@@ -40,9 +42,10 @@ float lampFilter(vec2 tile, float texel, vec4 p, float depth, float open) {
     float certain = open > 0.5 ? 1.0 : 0.0;
     p.w = lampDepth((base - 1.0 + certain) / slices);
     float other = lampDepth((base - certain) / slices);
-    vec2 centre = open < 1.0 ? lampBand(tile, texel, p, vec2(0.0), other, certain) : vec2(1.0);
+    vec2 centre = open < 1.0 ? lampBand(tile, texel, p, vec2(0.0), other, max(open, certain)) : vec2(1.0);
     if (open == 0.0 && centre.y == 1.0) return 0.0;
-    float radius = 0.75 * min(texel, 1.0 / lampFaceSize);
+    float solid = smoothstep(0.0, 0.5, abs(open - 0.5));
+    float radius = min(0.5 * texel, 0.75 / lampFaceSize) * (1.0 - 0.15 * solid);
     vec2 a = vec2(radius), b = vec2(-radius, radius);
     vec2 sum = lampBand(tile, texel, p, a, other, certain) + lampBand(tile, texel, p, -a, other, certain)
              + lampBand(tile, texel, p, b, other, certain) + lampBand(tile, texel, p, -b, other, certain);
