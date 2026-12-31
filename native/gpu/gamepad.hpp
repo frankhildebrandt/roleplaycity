@@ -4,8 +4,9 @@
 #include <sol/forward.hpp>
 
 namespace rpc::gpu::gamepad {
-// A pad button that stands for a key or the mouse passes its Lua code on to the keyboard state.
-constexpr int click = -1;
+// A pad button that stands for a key or a mouse button passes its Lua code on to the input state. The negative codes
+// are the left and the right mouse button.
+constexpr int click = -1, aim = -2;
 using Press = void (*)(int code, bool down, bool repeat);
 
 void start();

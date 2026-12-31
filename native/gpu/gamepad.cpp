@@ -153,6 +153,7 @@ void yield() {
 void bind(sol::state& lua) {
     auto table = lua.create_named_table("pad");
     table["click"] = click;
+    table["aim"] = aim;
     table.set_function("used", [] { return pad && inUse; });
     table.set_function("axis", &axis);
     table.set_function("pressed", [](const std::string& name) {

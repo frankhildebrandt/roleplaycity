@@ -21,11 +21,19 @@ local menu = {
     dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
 }
 
+local foot = with(common, {
+    a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
+    leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = letter("I"), dpright = letter("0"),
+})
+
+-- A drawn weapon is raised with the left trigger. Only then does the right one attack instead of running.
+local armed = with(foot, {lefttrigger = pad and pad.aim})
+
 return {
-    foot = with(common, {
-        a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
-        leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = letter("I"), dpright = letter("N"),
-    }),
+    foot = foot,
+    stop = with(foot, {dpright = letter("N")}),
+    armed = armed,
+    aim = with(armed, {righttrigger = pad and pad.click}),
     wheel = with(common, {
         a = key.space, b = letter("F"), rightshoulder = key.shift, dpdown = letter("K"), dpleft = letter("T"),
         dpright = letter("N"),

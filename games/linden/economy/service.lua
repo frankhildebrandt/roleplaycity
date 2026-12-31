@@ -89,6 +89,7 @@ end
 
 -- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same.
 local function weapon(player, action)
+    if action == "draw" then return Combat.sheathe(player) end
     local key = action:match("^quick ([1-8])$")
     local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
     return id and Combat.toggle(player, id)
@@ -108,7 +109,7 @@ local function request(exchange, player, here, data)
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
-    if action:match("^quick ") and Actions.handsBusy(player) then return "busy" end
+    if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
     local drawn = weapon(player, action)
     if drawn then return drawn end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
@@ -120,11 +121,19 @@ local function request(exchange, player, here, data)
     return status
 end
 
+-- "draw" stands for the key of the next weapon on the quick bar. Behind the last one it stays and empties the hand.
+local function resolve(player, data)
+    local revision = data:match("^(%d+) draw$")
+    local key = revision and Combat.following(player)
+    return key and revision .. " quick " .. key or data
+end
+
 -- A small burst allows opening the sheet and buying immediately, independent of chat and calls.
 function Service.receive(exchange, player, data)
     local sim = exchange.sim
     if sim.players[player.id] ~= player or not player.created then return end
-    local key = data:match("^%d+ quick ([1-8])$")
+    data = resolve(player, data)
+    local key = data:match("^%d+ quick ([1-8])$") or data:match("^%d+ draw$") and 0
     local prefix = key and "econ key " .. key .. " " or "econ "
     local credits = math.min(5, (player.tradeCredits or 5) + (sim.tick - (player.tradeTick or sim.tick)) / 12)
     if credits < 1 then

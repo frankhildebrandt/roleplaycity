@@ -1,8 +1,10 @@
 local Layouts = require("games.linden.gamepad.layouts")
 local Rumble = require("games.linden.gamepad.rumble")
+local Signals = require("games.linden.gamepad.signals")
+local Routes = require("games.linden.klint.transit.routes")
 local Gamepad = {hands = true}
 local abs, max, min, pi, sqrt = math.abs, math.max, math.min, math.pi, math.sqrt
-local idle, edge = 0.17, 0.97
+local idle, edge, steady = 0.17, 0.97, 0.45
 
 -- Tests and the reference renderer run without the native module.
 local function device()
@@ -37,11 +39,12 @@ function Gamepad.wheel()
     return x * (0.45 + 0.55 * abs(x)), trigger("right") - trigger("left")
 end
 
--- Look around with the right stick. At the wheel the view returns behind the car once the stick rests.
+-- Look around with the right stick, slower while a weapon is raised. At the wheel the view returns
+-- behind the car once the stick rests.
 function Gamepad.look(camera, dt, driving)
     local x, y = Gamepad.stick("right")
     if x ~= 0 or y ~= 0 then
-        local speed = (camera.sensitivity or 0.004) / 0.004
+        local speed = (camera.sensitivity or 0.004) / 0.004 * (camera.aim and steady or 1)
         camera.rested = 0
         camera:look(x * abs(x) * 3.2 * speed * dt, y * abs(y) * 1.7 * speed * (camera.inverted and -1 or 1) * dt, 0)
     elseif driving and camera.driverYaw and Gamepad.used() then
@@ -66,6 +69,13 @@ local function menu(dt)
     if scroll ~= 0 then input.scroll(-scroll * abs(scroll) * 14 * dt) end
 end
 
+-- What somebody on foot can do with the pad. A drawn weapon comes before the bus stop, so it can always be put away.
+function Gamepad.stance(player)
+    if player.state.aim then return "aim" end
+    if player.state.weapon then return "armed" end
+    return Routes.near(player) and "stop" or "foot"
+end
+
 -- Call once per frame before anybody reads the keys. The layout holds from the next frame on.
 function Gamepad.update(mode, car, dt)
     local pad = device()
@@ -80,6 +90,7 @@ function Gamepad.update(mode, car, dt)
         Gamepad.layout = layout
         pad.layout(layout)
     end
+    Gamepad.signal = Signals.read(pad, mode == "wheel", dt)
     Rumble.feel(pad, mode == "wheel" and Gamepad.hands and pad.used() and car, dt)
 end
 

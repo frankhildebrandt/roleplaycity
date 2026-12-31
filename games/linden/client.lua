@@ -151,7 +151,7 @@ local function handheld(client, dt)
     if modal or client.photos and client.photos.mode then return Gamepad.update("menu", nil, dt) end
     local car = me.state.car and client.world.vehicles and client.world.vehicles.list[me.state.car]
     if car and car.driver == me.id then return Gamepad.update("wheel", car, dt) end
-    Gamepad.update("foot", nil, dt)
+    Gamepad.update(Gamepad.stance(me), nil, dt)
 end
 
 return {

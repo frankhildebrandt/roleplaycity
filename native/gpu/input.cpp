@@ -107,9 +107,10 @@ void textInput(bool enabled) {
 
 // A pad button works like the key or the mouse button its layout names.
 void press(int code, bool down, bool repeat) {
-    if (code == rpc::gpu::gamepad::click) {
-        buttons = down ? buttons | SDL_BUTTON_LMASK : buttons & ~SDL_BUTTON_LMASK;
-        if (down) frame.clicked |= SDL_BUTTON_LMASK;
+    if (code == rpc::gpu::gamepad::click || code == rpc::gpu::gamepad::aim) {
+        const auto mask = code == rpc::gpu::gamepad::click ? SDL_BUTTON_LMASK : SDL_BUTTON_RMASK;
+        buttons = down ? buttons | mask : buttons & ~mask;
+        if (down) frame.clicked |= mask;
         return;
     }
     const int scan = scancode(code);

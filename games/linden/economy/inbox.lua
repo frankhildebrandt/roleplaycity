@@ -23,10 +23,10 @@ return function(inbox, data)
         inbox.keyRevision = tonumber(revision)
         return
     end
-    local index, reply = data:match("^key ([1-8]) (.+)$")
+    local index, reply = data:match("^key ([0-8]) (.+)$")
     index = tonumber(index)
     local pending = inbox.shortcut
-    local matches = index and pending and pending.pending and pending.index == index
+    local matches = index and pending and pending.pending and (pending.index == index or pending.index == 0)
     local status, site, code = (reply or data):match("^state (%a+) ([%a%-]+) (%S+)$")
     if status then
         local state = Record.decode(code)
