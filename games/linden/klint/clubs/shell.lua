@@ -1,6 +1,7 @@
 local Houses = require("games.linden.klint.houses")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
+local Threshold = require("games.linden.klint.clubs.threshold")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
 local ends = require("games.linden.klint.houses.ends")
@@ -19,6 +20,15 @@ function Shell.fit(cell,b,design)
     local function solid(x,z,w,d,h,y)
         cell.solids[#cell.solids+1] = {x=p.origin.x+x,y=y or 0,z=p.origin.z+z,w=w,d=d,h=h,volume=true}
     end
+    local function trim(x,y,z,w,h,d,part)
+        if part=="back" then
+            -- Two overlapping sections keep the lining continuous and below the acoustic wall cutoff.
+            local span = w/2+0.001
+            for i=-1,1,2 do solid(x+i*(w-span)/2,z,span,d,h,y-h/2) end
+        else
+            solid(x,z,w,d,h,y-h/2)
+        end
+    end
     solid(center,-(b.d+back)/2,b.w,b.d-back,b.h)
     solid(0,-back/2,14,back,b.h-3.75,3.75)
     solid(0,0,2.2,0.24,1.08,2.67)
@@ -28,6 +38,7 @@ function Shell.fit(cell,b,design)
         solid(s*4.05,0.04,5.9,0.32,3.75)
         -- Close the sliding pocket between the leaf face at -0.28 and the wall at -0.12.
         solid(s*1.67,-0.2,1.14,0.16,2.67)
+        Threshold.pocket(s,trim)
         if p.id=="rubyrooms" then solid(s*3.23,0.32,3.19,0.38,2.76) end
     end
     Rooms.fit(function(x,z,...) solid(x,z-extra,...) end)

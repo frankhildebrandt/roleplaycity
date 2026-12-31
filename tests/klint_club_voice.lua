@@ -57,6 +57,14 @@ local function listen(world,p,open)
         assert(not world:blocked(a.x,a.z,Game.radius) and not world:blocked(b.x,b.z,Game.radius))
         speak(a,b,s)
         speak(b,a,s)
+        if open and s~=0 then
+            -- A whisper skimming the thin lining should take no extra detour around the open door.
+            a.x,a.z = o.x+s*2.2,o.z-0.95
+            b.x,b.z = o.x+s*0.25,o.z+0.2
+            assert(not world:blocked(a.x,a.z,Game.radius) and not world:blocked(b.x,b.z,Game.radius))
+            local whisper,_,tone = Game.voice.gain(world,a,b,{})
+            assert(tone==0 and whisper>0 and whisper==Game.voice.gain(world,a,b),p.name.." pocket muffles whisper")
+        end
     end
     for _,z in ipairs({-1.05,0.65}) do
         a.x,b.x,a.z,b.z = o.x-0.4,o.x+0.4,o.z+z,o.z+z
