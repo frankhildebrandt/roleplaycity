@@ -25,7 +25,7 @@ func TestNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	x := newIsland(t, time.Minute)
+	x := newIsland(t, 5*time.Minute)
 	a, b := x.player(42), x.player(43)
 	gamePort := x.game.LocalAddr().(*net.UDPAddr).Port
 	x.game.Close()
@@ -52,8 +52,9 @@ func TestNative(t *testing.T) {
 		return roleGranted
 	}
 
-	// Two clients now walk through both checkpoints at the server’s fixed movement speed.
-	ctx, cancel := context.WithTimeout(t.Context(), 55*time.Second)
+	// Two clients walk through both checkpoints at the server’s fixed movement speed. That alone takes 43 seconds,
+	// and a shared runner needs up to ten more. Every step has its own limit in testdata, so this only ends a hang.
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
 	server := exec.CommandContext(ctx, binary, "--port", strconv.Itoa(gamePort))
 	server.Dir = root
