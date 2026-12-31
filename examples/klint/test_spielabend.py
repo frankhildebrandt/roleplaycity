@@ -1,12 +1,15 @@
 """Exercise the launcher with a fake executable and real profile round trips."""
 
+import io
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -111,6 +114,17 @@ dofile("engine/main.lua")
     def test_failed_game(self):
         self.fake_game("os.exit(7)")
         self.assertEqual(self.launch().returncode, 7)
+
+    def test_interrupt(self):
+        self.fake_game("error('unexpected launch')")
+        results = [subprocess.CompletedProcess([], 0), KeyboardInterrupt]
+        with patch.object(sys, "argv", [str(self.start)]), patch("subprocess.run", side_effect=results) as run:
+            with patch.object(sys, "stderr", io.StringIO()) as errors, self.assertRaises(SystemExit) as stopped:
+                runpy.run_path(str(self.start), run_name="__main__")
+        self.assertEqual(run.call_args.args[0], [self.game])
+        self.assertEqual(stopped.exception.code, 130)
+        self.assertEqual(errors.getvalue(), "Spielprobe abgebrochen.\n")
+        self.assertFalse(Path(run.call_args.kwargs["env"]["HOME"]).exists())
 
     def test_two_fresh_rounds(self):
         homes = set()
