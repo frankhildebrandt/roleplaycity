@@ -24,7 +24,9 @@ class Recorder {
     bool shadowPass() const { return mode == Program::depth; }
     bool shading() const { return mode == Program::world; }
     void geometry(const MeshBuffer& mesh, Matrix model, Layer layer = Layer::solid);
-    void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
+    void instances(std::span<const StaticModel::Part> parts, std::span<const Placement> placements,
+                   bool fading);
+    void glass(const StaticModel::Part& part, std::span<const Placement> placements);
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {},
@@ -41,6 +43,7 @@ class Recorder {
         bind(shader, twoSided ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK, translucent);
     }
     void bind(Program shader, SDL_GPUCullMode cull, bool translucent = false);
+    void place(std::span<const Placement> placements);
     void paint(const StaticModel::Part& part);
 
     struct alignas(16) World {

@@ -109,6 +109,7 @@ class Renderer {
     }
     void endReflection() {
         submit();
+        list.glaze(world);
         glDisable(GL_CLIP_DISTANCE0);
         reflection.finish();
     }
@@ -219,6 +220,7 @@ class Renderer {
 
     void halos() {
         submit();
+        list.glaze(world);
         glow.draw(lamps.count());
     }
 
@@ -380,6 +382,7 @@ class Renderer {
 
     void finish() {
         submit();
+        list.glaze(world);
         EndMode3D();
     }
 
