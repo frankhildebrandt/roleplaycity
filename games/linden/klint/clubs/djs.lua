@@ -15,16 +15,16 @@ local residents = {
 
 -- What each hand works on: metres outwards from the middle of the body, above the booth floor and ahead.
 -- "record" is a spot near the rim. The other hand changes between two controls, "from" and "to",
--- with its fingers turned inwards by "turn".
+-- with its fingers turned inwards by "turn". The middle fingertip lands 8 mm ahead of these points.
 local decks = {
     -- Jo runs a single turntable. The left hand changes between its start button and the near rim.
     rubyrooms={cue="right",mix="left",lean=0.27,turn=0.4,record={0.24,0.996,0.51},
-        from={-0.025,0.972,0.448},to={-0.1,0.996,0.475}},
-    -- A fader and the knob of the same channel.
+        from={-0.027,0.966,0.439},to={-0.1,0.996,0.475}},
+    -- A fader and the headphone knob in line with it at the edge of the mixer.
     aftercut={cue="right",mix="left",lean=0.2,turn=0.08,record={0.12,1.156,0.56},
-        from={0.312,1.1295,0.61},to={0.312,1.1385,0.451}},
+        from={0.306,1.13,0.602},to={0.306,1.1385,0.443}},
     velvetfinch={cue="left",mix="right",lean=0.17,turn=0.08,record={0.2,1.156,0.55},
-        from={0.327,1.1295,0.58},to={0.327,1.1385,0.421}},
+        from={0.321,1.13,0.572},to={0.321,1.1385,0.413}},
 }
 
 function DJs.new()

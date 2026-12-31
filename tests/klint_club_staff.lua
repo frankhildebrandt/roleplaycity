@@ -1,8 +1,10 @@
 -- Runs with plain LuaJIT. A stand-in moves the real joints and the skin of both hands.
 if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 local Double = require("tests.skinned_double")
+local Surface = require("tests.drawn_surface")
 local renderer = Double.stage()
 local Game = require("games.linden")
+local Clubs = require("games.linden.klint.clubs")
 local Sites = require("games.linden.klint.clubs.sites")
 local Bartenders = require("games.linden.klint.clubs.bartenders")
 local DJs = require("games.linden.klint.clubs.djs")
@@ -25,13 +27,14 @@ local bars = {
         things={{-3.36,-14.94,0.07,0.07},{-4.05,-14.62,0.069,0.069}}},
 }
 
--- Measured on the drawn models, right of the DJ and ahead: the middle of the record and both controls, the latter as
--- {right, ahead, half width, half depth}. "desk" is the face of the booth.
+-- What the drawn desk must offer under the fingers at both ends of the mixing hand's way. "desk" is the face of the booth.
 local decks = {
-    rubyrooms={record={0.176,0.59},controls={{0.025,0.448,0.021,0.021},{0.176,0.59,0.157,0.157}},desk=0.25},
-    aftercut={record={0.086,0.67},controls={{-0.312,0.61,0.0275,0.0135},{-0.312,0.451,0.019,0.019}},desk=0.29},
-    velvetfinch={record={-0.194,0.66},controls={{0.327,0.58,0.0275,0.0135},{0.327,0.421,0.019,0.019}},desk=0.315},
+    rubyrooms={from="knob",to="record",desk=0.25},
+    aftercut={from="fader",to="knob",desk=0.29},
+    velvetfinch={from="fader",to="knob",desk=0.315},
 }
+-- Detail of the room and of the props on the desk, near ones first. Only those carry buttons, knobs and faders.
+local levels = {{0,0},{0,1},{0,2},{1,1}}
 
 local function near(a,b,limit,message)
     assert(math.abs(a-b)<=limit,("%s: %.4f instead of %.4f"):format(message,a,b))
@@ -168,49 +171,125 @@ local function reach(set)
     end
 end
 
--- Fingertips rest on the record or on a control whenever a hand is down. The tone arm keeps its room.
-local function decked(set,deck,all,used)
-    local a,work,touch,low = set.actor,set.work,{},{l=9,r=9}
-    local mx,mz = unpack(deck.record)
-    for _,p in ipairs(all) do
-        local x,y,z = place(set.avatar.motion,p)
-        local dx,dz,c,s = x-a.x,z-a.z,math.cos(a.yaw),math.sin(a.yaw)
-        local right,ahead,side = dx*c-dz*s,-dx*s-dz*c,p.joint:match("_([lr])$")
-        assert(not (y<set.record+0.049 and right>mx+0.183 and right<mx+0.25 and math.abs(ahead-mz)<0.18),
-            a.name.." bends the tone arm")
-        low[side] = math.min(low[side],y)
-        touch[#touch+1] = {side=side,right=right,ahead=ahead,y=y}
+local function props(desk,a,level)
+    for _,item in ipairs(world.objects.all) do
+        if (item.x-a.x)^2+(item.z-a.z)^2<0.9^2 then desk:object(item,level) end
     end
-    for side,hand in pairs({l=work.left,r=work.right}) do near(low[side],hand.y,0.0015,a.name.." hand "..side) end
-    local cue,mix = "r","l"
-    if work[set.deck.cue]==work.left then cue,mix = mix,cue end
-    for _,p in ipairs(touch) do
-        if p.y<low[p.side]+0.002 then
-            if p.side==cue and p.y<set.record+0.002 then
-                assert((p.right-mx)^2+(p.ahead-mz)^2<0.157^2,a.name.." cues beside the record")
-                used.record = true
-            end
-            for i,c in ipairs(deck.controls) do
-                local height = set.deck[i==1 and "from" or "to"][2]
-                if p.side==mix and p.y<height+0.002 and math.abs(p.right-c[1])<c[3] and math.abs(p.ahead-c[2])<c[4] then
-                    used[i] = true
-                end
-            end
-        end
-    end
-    assert(low[cue]>set.record-0.0015 and low[mix]>math.min(set.deck.from[2],set.deck.to[2])-0.0015)
+    return desk
 end
 
--- A set of forty seconds covers every touch and every change between the controls.
+-- Read the desk in front of a DJ from the triangles the game draws at every level.
+local function desks(site,a)
+    local list,cell = {},world.grid:at(site.origin.x,site.origin.z-1)
+    for i,level in ipairs(levels) do
+        list[i] = props(Surface.new(a.x,a.z,1.1,cell),a,level[2])
+        Clubs.draw(list[i],cell,level[1])
+    end
+    return list
+end
+
+-- Smallest gap between the skin of a hand and whatever is drawn below, or above it when a hand sinks in.
+local function feel(desk,points)
+    local gap,at,seed = 9
+    for _,p in ipairs(points) do
+        local y,triangle = desk:under(p.x,p.z,p.y+0.2)
+        if y and p.y-y<gap then gap,at,seed = p.y-y,p,triangle end
+    end
+    return gap,at,seed
+end
+
+-- Tell what a finger has found from the outline of the level face alone.
+local function kind(desk,a,face)
+    local wide,deep = face.w,face.d
+    if math.abs(math.cos(a.yaw))<0.5 then wide,deep = deep,wide end
+    if math.min(wide,deep)>0.3 and math.max(wide,deep)<0.33 then return "record" end
+    for _,s in ipairs({{-1,-1},{-1,1},{1,-1},{1,1}}) do
+        local y = desk:under(face.x+s[1]*(face.w/2+0.008),face.z+s[2]*(face.d/2+0.008),face.y+0.2)
+        if not y or y>face.y-0.005 then return "flat" end
+    end
+    if math.max(wide,deep)<0.045 and math.abs(wide-deep)<0.004 then return "knob" end
+    return wide<0.06 and wide>2*deep and "fader" or "case"
+end
+
+-- Which target a hand has reached. It is on its way in between.
+local function goal(set,hand)
+    local deck = set.deck
+    if hand==set.work[deck.cue] then return hand.y==deck.record[2] and "record" or nil end
+    for _,name in ipairs({"from","to"}) do
+        if math.abs(hand.y-deck[name][2])+math.abs(hand.z-deck[name][3])<1e-9 then return name end
+    end
+end
+
+-- A hand that has arrived touches what is really drawn there. Until then it stays clear of everything.
+local function decked(set,deck,desk,detailed,side,points,used)
+    local a,hand = set.actor,set.work[side=="l" and "left" or "right"]
+    local target = goal(set,hand)
+    local wanted = deck[target] or target
+    local gap,at,seed = feel(desk,points)
+    local text = ("%s %s hand, %.2f mm above %s"):format(a.name,side,gap*1000,wanted or "the desk")
+    assert(gap>-0.0005,text)
+    if not target then
+        used.free = math.max(used.free or 0,gap)
+    elseif wanted=="record" or detailed then
+        assert(gap<0.0005,text)
+        local face = desk:patch(seed)
+        local found = kind(desk,a,face)
+        assert(found==wanted,text..", but finds a "..found)
+        if found~="record" then
+            assert(math.max(math.abs(at.x-face.x),math.abs(at.z-face.z))<0.004,text..", but only at its edge")
+        end
+        local spot = used[target] or {left=at.x,right=at.x,back=at.z,front=at.z}
+        spot.left,spot.right = math.min(spot.left,at.x),math.max(spot.right,at.x)
+        spot.back,spot.front = math.min(spot.back,at.z),math.max(spot.front,at.z)
+        used[target] = spot
+    end
+end
+
+-- The tone arm with its head and weight is all of a turntable that rises above the record.
+local function toneArm(a,record)
+    local box = {left=9e9,right=-9e9,back=9e9,front=-9e9,low=9e9,high=-9e9}
+    for _,t in ipairs(props(Surface.new(a.x,a.z,1.1),a,0).all) do
+        if t.low>record+0.001 then
+            box.left,box.right = math.min(box.left,t.left),math.max(box.right,t.right)
+            box.back,box.front = math.min(box.back,t.back),math.max(box.front,t.front)
+            box.low,box.high = math.min(box.low,t.low),math.max(box.high,t.high)
+        end
+    end
+    assert(box.left<box.right,"No tone arm")
+    return box
+end
+
+local function clear(box,points,name)
+    for _,p in ipairs(points) do
+        local x,y,z = math.max(box.left-p.x,0,p.x-box.right),math.max(box.low-p.y,0,p.y-box.high),
+            math.max(box.back-p.z,0,p.z-box.front)
+        assert(x*x+y*y+z*z>0.03^2,name.." comes close to the tone arm")
+    end
+end
+
+local function posed(m,skin)
+    local hands = {l={},r={}}
+    for _,p in ipairs(skin) do
+        local x,y,z = place(m,p)
+        local hand = hands[p.joint:match("_([lr])$")]
+        hand[#hand+1] = {x=x,y=y,z=z}
+    end
+    return hands
+end
+
+-- A set of forty seconds covers every touch, every release and every change between the controls.
 local function performance(djs,set,site,deck)
-    local a,pass,used = set.actor,renderer(),{}
+    local a,pass,used = set.actor,renderer(),{l={},r={}}
+    local desk,arm = desks(site,a),toneArm(a,site.dj.platter)
     local handSkin,clothes
-    set.record = site.dj.platter
     for frame=0,40*30 do
         djs:draw(pass,{eye={x=a.x+2,y=1.7,z=a.z}},200+frame/30)
         if not handSkin then handSkin,clothes = skins(set.avatar) end
         if frame%11==0 and frame>30 then
-            decked(set,deck,handSkin,used)
+            for side,points in pairs(posed(set.avatar.motion,handSkin)) do
+                for i in ipairs(levels) do decked(set,deck,desk[i],i==1,side,points,used[side]) end
+                clear(arm,points,a.name)
+            end
             reach(set)
             if frame%88==0 then
                 for _,p in ipairs(clothes) do
@@ -220,7 +299,12 @@ local function performance(djs,set,site,deck)
             end
         end
     end
-    assert(used.record and used[1] and used[2],a.name.." never touches the record and both controls")
+    local cue,mix = used.r,used.l
+    if set.deck.cue=="left" then cue,mix = mix,cue end
+    assert(cue.free>0.025 and mix.free>0.025,a.name.." never lifts a hand")
+    assert(mix.from and mix.to and cue.record,a.name.." never touches the record and both controls")
+    local push = math.max(cue.record.right-cue.record.left,cue.record.front-cue.record.back)
+    assert(push>0.02,a.name.." never moves the record")
 end
 
 -- Angle between the nose and a point in the room.

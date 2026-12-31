@@ -132,6 +132,13 @@ function Rig:field()
     return {at = function() return 0, 0, 0 end}
 end
 
+-- Positions and triangles of a whole mesh in any model, such as one detail level of a prop.
+function Double.mesh(path, name)
+    local glb = library({path = path})
+    local primitive = assert(mesh(glb, name), path .. " misses " .. name)
+    return read(glb, primitive.attributes.POSITION), read(glb, primitive.indices)
+end
+
 -- Bind positions of the vertices a mesh really draws, each with its four weighted joints.
 function Double.skin(rig, name, pose)
     local glb = library(rig)
