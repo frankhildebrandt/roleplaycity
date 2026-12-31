@@ -42,12 +42,13 @@ void mixGround(vec3 top, Finish surface, float share, inout vec3 color, inout Fi
 
 // Each layer starts on the same unperturbed surface.
 float groundSample(int layer, float green, inout vec3 color, inout Finish finish) {
-    Grain grain = material(layer, level, vec2(0.0));
+    GroundSample surface = groundMaterial(layer, level, finish.normal);
     if (layer == SOIL) color *= mix(vec3(1.0), vec3(1.06, 0.91, 0.85), green);
     if (layer == ROCK) color = mix(color, vec3(dot(color, vec3(0.3, 0.6, 0.1))), 0.65 * green);
-    apply(grain, level, color, finish);
+    color *= surface.tone;
+    finish = surface.finish;
     if (layer == GRASS) finish.gloss = 0.0;
-    return grain.height;
+    return surface.height;
 }
 
 // A single sample suffices away from a border. At a junction even a third material can taper off smoothly.
