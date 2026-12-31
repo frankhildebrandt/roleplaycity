@@ -45,11 +45,23 @@ function Interior.draw(k,p)
     if k.detail==0 then details(k,p) end
 end
 
-function Interior.lights(renderer,p,power)
-    local function lamp(u,y,v,r,c,a)
+-- Clubs and Lowell supply the service wall depth. Only their canopies cast a street halo.
+function Interior.lamp(renderer,p,seam)
+    return function(u,y,v,r,color,level)
         local x,z = Sites.point(p,u,v)
-        renderer:light(x,y,z,r,c,a,true)
+        if not seam or v>0 then return renderer:light(x,y,z,r,color,level,true) end
+        if v< -seam then
+            -- Offset room bounce and reach the edges of the WC before its shadow map is ready.
+            r,level = r*1.12,level/1.6
+        else
+            level = level*(v> -5 and 0.76 or 0.71)
+        end
+        renderer:light(x,y,z,r,color,level,false)
     end
+end
+
+function Interior.lights(renderer,p,power)
+    local lamp = Interior.lamp(renderer,p,p.id=="lowell" and Rooms.seam)
     for side=-1,1,2 do
         lamp(3.76*side,2.46,-2,5.8,p.light,1.15)
         lamp(3.76*side,2.46,-8,6.6,p.light,1.37)
