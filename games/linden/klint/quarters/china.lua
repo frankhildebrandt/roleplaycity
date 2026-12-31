@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Patina = require("games.linden.klint.quarters.patina")
+local pepper = require("games.linden.klint.quarters.pepper")
 local wood, bronze = M.planks+0x663425, M.iron+0x42322b
 local jade, cinnabar, indigo = M.wear+0x23665c, M.wear+0xa93c29, M.wear+0x29465a
 local brass, bamboo, cream = 0xe6b762, M.planks+0xd9a45b, 0xffe7b5
@@ -114,8 +115,8 @@ local function noodles(k)
             k:box(x+j*0.04,1.28-h/2,0.059,0.019,h+0.04*(j%3),0.015,0xe5bc77)
         end
         if i==-2 or i==1 then
-            k:box(x,1.48-h,0,0.211,0.063,0.15,cinnabar)
-            Patina.chip(k,x,1.511-h,0.081,0.105,0.034,cream)
+            k:bevel(x,1.48-h,0,0.211,0.063,0.15,cinnabar,0.016,0.006)
+            Patina.chip(k,x,1.505-h,0.081,0.105,0.034,cream)
         end
     end
 end
@@ -145,14 +146,6 @@ local function peppers(k)
     end
 end
 
--- A fallen pepper lies on the shelf below the drying strings.
-local function loose(k)
-    k:tube(-0.09,0.035,0,0.112,0.009,0.017,0.035,0.009,5,0xb3361c)
-    k:rod(-0.092,0.035,0,-0.139,0.024,-0.019,0.012,0x596136,3)
-    Paint.sheet(k,0.056,0.006,0.082,0.017,0.022,cream,28)
-    Paint.sheet(k,0.094,0.006,0.065,0.021,0.016,cream,-14)
-end
-
 -- Fold the ends up to the ridge of a waxed carton with a little fish print.
 local function carton(k,ink)
     k:box(0,0.1,0,0.24,0.2,0.2,M.wear+0xe2c699)
@@ -179,7 +172,7 @@ local function bay(k,w,color,display)
         if display==steamers or display==tarts then
             carton(k:at(side*1.25,0.8405,0.35,side*9),color)
         elseif display==peppers then
-            loose(k:at(side*0.76,0.8405,0.362,side*31))
+            pepper(k:at(side*0.76,0.8405,0.362,side*31))
         elseif display==teaware or display==fish then
             local x = display==teaware and -1.12 or 0.47
             Patina.ring(k,x,0.846,0.367,0.114,M.wear+0x381f19)

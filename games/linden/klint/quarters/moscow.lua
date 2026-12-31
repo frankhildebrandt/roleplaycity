@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Cloth = require("games.linden.klint.quarters.cloth")
 local Patina = require("games.linden.klint.quarters.patina")
 local face = require("games.linden.scenery.traces.paint").face
 local petrol, brass = M.iron+0x17484d, M.iron+0xcf9952
@@ -97,21 +98,13 @@ end
 local function runner(k,ground,trim)
     local wool = M.wear+ground%0x1000000
     local thread = M.wear+trim%0x1000000
-    k:box(0,0.014,0.061,1.14,0.028,0.262,wool)
-    k:box(0,-0.16,-0.056,1.14,0.32,0.028,wool)
-    k:box(0,-0.48,0.178,1.14,0.96,0.028,wool)
-    for s=-1,1,2 do
-        face(k,s*0.502,-0.48,0.198,0.043,0.96,thread)
-        face(k,0,-0.48+s*0.383,0.198,0.96,0.041,thread)
-        k:tri(-s*0.372,-0.48,0.198, s*0.372,-0.48,0.198, 0,-0.48+s*0.298,0.198,thread)
-    end
-    face(k,0,-0.48,0.204,0.16,0.16,wool,45)
-    for i=-5,5 do
-        local x = i*0.102
-        k:tri(x-0.04,-0.96,0.192, x,-1.03-(i%3)*0.023,0.192, x+0.04,-0.96,0.192,thread)
-    end
     local side = trim==cream and -1 or 1
-    face(k,side*0.355,-0.792,0.204,0.132,0.164,M.wear+0x987357,-side*7)
+    Cloth.runner(k,wool,thread,side)
+    for s=-1,1,2 do
+        k:tri(-s*0.372,-0.48,0.169, s*0.372,-0.48,0.169, 0,-0.48+s*0.298,0.169,thread)
+    end
+    face(k,0,-0.48,0.175,0.16,0.16,wool,45)
+    face(k,side*0.355,-0.792,0.169,0.132,0.164,M.wear+0x987357,-side*7)
 end
 
 -- The balconies of the real flats carry the suns, planters stand on every second rail.
