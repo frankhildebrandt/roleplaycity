@@ -25,7 +25,7 @@ class Shafts {
     // Throws std::runtime_error if a shader or texture is not available.
     void setup();
     // A size of zero releases the texture.
-    void resize(Uint32 width, Uint32 height, bool fine = false);
+    void resize(Uint32 width, Uint32 height);
     // Return the light with its depth in alpha, or nothing when the air stays dark.
     SDL_GPUTexture* draw(const Sight& sight) const;
 

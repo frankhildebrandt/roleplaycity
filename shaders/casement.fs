@@ -1,3 +1,3 @@
 #version 330
-#define RPC_MIRROR
+#define RPC_KIND WINDOWS
 #include "world.glsl"

@@ -23,6 +23,10 @@ vec3 crisp(vec2 uv, vec2 pixel, vec3 center) {
     return clamp(center + 0.25 * (4.0 * center - n - s - e - w), low, high);
 }
 
+vec3 edged(vec2 uv, vec2 pixel, vec3 center) {
+    return antialias == 0 ? center : antialias == 1 ? smoothEdge(uv, pixel, center) : crisp(uv, pixel, center);
+}
+
 // Reproject the current surface into the previous camera. Bound the shutter trail in pixels.
 vec2 motionPixels(vec2 uv, vec3 position, vec2 size) {
     if (lens.x <= 0.0) return vec2(0.0);
@@ -56,8 +60,7 @@ vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
     vec3 center = source.rgb;
     vec2 motion = motionPixels(uv, position, size);
     float depth = -position.z, radius = discRadius(depth, source.a, size);
-    if (radius < 0.35 && dot(motion, motion) < 0.49)
-        return antialias == 0 ? center : antialias == 1 ? smoothEdge(uv, 1.0 / size, center) : crisp(uv, 1.0 / size, center);
+    if (radius < 0.35 && dot(motion, motion) < 0.49) return edged(uv, 1.0 / size, center);
 
     const vec2 disc[6] = vec2[6](vec2(0.21, 0.42), vec2(-0.91, 0.32), vec2(0.63, -0.25),
                                 vec2(-0.25, -0.81), vec2(0.32, -0.54), vec2(0.76, 0.53));

@@ -47,24 +47,37 @@ static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 208 && offsetof(Costume,
                offsetof(Costume, zones) == 48 && offsetof(Costume, folds) == 192 &&
               offsetof(Costume, backing) == 200);
 
-Program program(Layer layer, Program solid) {
+// The spare fourth row of a model carries a threshold between two levels of detail, then water, dirt and speed. Rain and
+// dirt lie on every material of a vehicle.
+Program program(Layer layer, const Matrix& model) {
+    if (model.m3 != 0 && layer != Layer::panes) return Program::transition;
+    const bool driven = model.m7 != 0 || model.m11 != 0;
     switch (layer) {
-    case Layer::mirrors: return Program::mirror;
+    case Layer::solid: return driven ? Program::lacquer : Program::world;
+    case Layer::lacquer: return Program::lacquer;
+    case Layer::ground: return Program::ground;
     case Layer::foliage: return Program::canopy;
     case Layer::cards: return Program::card;
+    case Layer::windows: return Program::windows;
+    case Layer::water: return Program::water;
+    case Layer::sky: return Program::sky;
     case Layer::panes: return Program::pane;
-    default: return solid;
+    case Layer::weather: return Program::weather;
     }
+    throw std::logic_error("Unknown layer");
 }
 
-MeshBuffer::Range range(Layer layer) {
-    using Range = MeshBuffer::Range;
-    switch (layer) {
-    case Layer::mirrors: return Range::mirrors;
-    case Layer::foliage: return Range::foliage;
-    case Layer::cards: return Range::cards;
-    case Layer::panes: return Range::panes;
-    default: return Range::opaque;
+// The kinds that cover most of a figure have a program of their own, the depth pass needs just one.
+Program figure(int kind, bool depth) {
+    if (kind == 0) return depth ? Program::rigidDepth : Program::rigid;
+    if (depth) return Program::personDepth;
+    switch (kind) {
+    case 1: return Program::skin;
+    case 2: return Program::hair;
+    case 4: return Program::garment;
+    case 8: return Program::strands;
+    case 15: return Program::fabric;
+    default: return Program::person;
     }
 }
 
@@ -81,21 +94,23 @@ void Recorder::warmPortraits(const Target& color) {
 // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
 void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
-    pipelines.get(Program::world, color, true, true);
-    pipelines.get(Program::canopy, color);
-    pipelines.get(Program::mirror, color);
-    pipelines.get(Program::card, color);
+    pipelines.get(Program::weather, color, true, true);
+    for (const auto shader : {Program::world, Program::lacquer, Program::ground, Program::canopy, Program::card,
+                              Program::windows, Program::water, Program::sky})
+        pipelines.get(shader, color);
     pipelines.get(Program::grass, color, true);
     pipelines.get(Program::runoff, color, true, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
-    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_FRONT);
-    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_BACK);
+    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_FRONT);
+    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_BACK);
     for (bool flag : {false, true}) {
         pipelines.get(Program::pane, color, flag, true);
-        pipelines.get(Program::world, color, flag);
+        pipelines.get(Program::object, color, flag);
         pipelines.get(Program::transition, color, flag);
-        pipelines.get(Program::person, color, true, flag);
+        for (const auto shader : {Program::person, Program::skin, Program::hair, Program::strands,
+                                  Program::garment, Program::fabric})
+            pipelines.get(shader, color, true, flag);
     }
 }
 
@@ -134,11 +149,8 @@ void Recorder::bind(Program shader, SDL_GPUCullMode cull, bool translucent) {
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
-    const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
-                         shader == Program::card || shader == Program::grass || shader == Program::pane ||
-                         shader == Program::runoff || shader == Program::mirror;
-    if (scenery || shader == Program::person || shader == Program::personDepth ||
-        shader == Program::rigid || shader == Program::rigidDepth) {
+    const bool scenery = shader >= Program::world && shader <= Program::pane;
+    if (scenery || (shader >= Program::person && shader <= Program::personDepth)) {
         samplers.bind(pass, !scenery, shader == Program::card || shader == Program::transition);
         if (scenery && shader != Program::grass) SDL_BindGPUVertexSamplers(pass, 0, &samplers.ground(), 1);
     }
@@ -160,13 +172,11 @@ void Recorder::paint(const StaticModel::Part& part) {
     }
 }
 
-// The driver sees the drops on wet panes from behind.
+// The driver sees the drops on wet panes from behind. Maps for shadows and shelter take the whole mesh at once.
 void Recorder::geometry(const MeshBuffer& mesh, Matrix model, Layer layer) {
     const bool rain = layer == Layer::weather;
-    // Keep early depth rejection for opaque terrain, buildings and static props.
-    const bool fading = shading() && model.m3 != 0 && layer != Layer::panes;
     const bool wetPane = layer == Layer::panes && frame.raindrops > 0 && model.m7 > 0 && model.m15 >= 1;
-    bind(fading ? Program::transition : program(layer, mode), rain || wetPane, rain || layer == Layer::panes);
+    bind(shading() ? program(layer, model) : mode, rain || wetPane, rain || layer == Layer::panes);
     const auto placement = MatrixToFloatV(model);
     const auto last = tracks() ? MatrixToFloatV(trails.follow(mesh, model)) : placement;
     const auto differs = [](const float16& a, const float16& b) { return std::memcmp(&a, &b, sizeof(a)) != 0; };
@@ -178,7 +188,8 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, Layer layer) {
         SDL_PushGPUVertexUniformData(commands(), 1, &world, offsetof(World, placements));
     }
     if (changed) paint({});
-    mesh.draw(pass, 1, shading() ? range(layer) : MeshBuffer::Range::all);
+    if (shading() && !rain) mesh.draw(pass, layer);
+    else mesh.draw(pass);
 }
 
 void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements,
@@ -189,8 +200,9 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     // The vertex shader indexes the tail only up to the number of submitted instances.
     const auto bytes = offsetof(World, placements) + placements.size_bytes();
     SDL_PushGPUVertexUniformData(commands(), 1, &world, static_cast<Uint32>(bytes));
+    const auto shader = !shading() ? mode : fading ? Program::transition : Program::object;
     for (const auto& part : parts) {
-        bind(fading && shading() ? Program::transition : mode, part.doubleSided);
+        bind(shader, part.doubleSided);
         paint(part);
         part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
     }
@@ -218,8 +230,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     const bool depth = mode == Program::depth;
     const bool openwork = kind == 15 && translucent;
     if (depth && translucent && !openwork) return;
-    const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
-                                  : (depth ? Program::personDepth : Program::person);
+    const auto shader = figure(kind, depth);
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
     vertex(1, Part{fabric.motion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});

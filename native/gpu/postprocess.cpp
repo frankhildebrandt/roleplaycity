@@ -27,7 +27,7 @@ bool PostProcess::setup(const std::string&, const std::function<void()>& redraw)
     color.reset();
     try {
         prepare(redraw, [&] {
-            program = {ScreenPass("post.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
+            program = {ScreenPass("post.fs", displayFormat), ScreenPass("still.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
                        clampSampler(SDL_GPU_FILTER_NEAREST)};
             film.setup();
             bokeh.setup();
@@ -142,7 +142,7 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const 
     const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
                                                 {seen.depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
-    return program.lens.draw(output, inputs, uniforms);
+    return (draw.still() ? program.still : program.lens).draw(output, inputs, uniforms);
 }
 
 SDL_GPUTexture* PostProcess::focused(const Surfaces& seen) const {

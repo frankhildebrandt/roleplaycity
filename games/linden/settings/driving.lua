@@ -1,7 +1,7 @@
 local Driving = {names = {"Optik", "Ausgewogen", "Performance"}}
 
 -- What nobody misses while the road flies past.
-local small = {"relief", "chipped", "fineShafts", "fineBloom", "mirrors", "penumbra"}
+local small = {"relief", "chipped", "fineBloom", "mirrors", "penumbra"}
 -- What still shows at speed, but takes its share of the graphics card.
 local large = {"occlusion", "bounce", "sunrays", "windows", "billows", "raindrops"}
 

@@ -34,14 +34,13 @@ struct FilmSettings {
     bool highlights = false;   // lamps and glints go beyond white on a display that can show it, needs hdr
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
-    bool fineShafts = false;   // light cones at the full size of the scene
 
     // The effects of the film have nothing to work on without the light of the scene.
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
                 scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
                 hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, windows, daylight, raindrops, folds,
-                hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                hdr && highlights, hdr && bloom && fineBloom};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }

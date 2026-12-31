@@ -19,7 +19,7 @@ vec3 position, offset;
 #include "shadows.glsl"
 #include "air.glsl"
 
-const int steps = 14;
+const int steps = 8;
 const float longest = 260.0;    // metres, a little less than the widest layer of shadows covers
 
 // Sixteen neighbours start at different places. The blur of bounce_blur.fs brings them together again.
@@ -28,11 +28,21 @@ float stagger() {
     return (float((((place.x + place.y) & 3) << 2) + (place.x & 3)) + 0.5) / 16.0;
 }
 
-// One lookup in the finest layer around a point in the air is enough, the steps along the ray smooth the edge.
-float sunIn(vec3 point) {
+// The view as a ray through every layer of shadows.
+vec3 start[3], along[3];
+
+void enterLayers(vec3 ray) {
+    for (int i = 0; i < 3; ++i) {
+        start[i] = (shadowMatrix[i] * vec4(eye - origin, 1.0)).xyz;
+        along[i] = mat3(shadowMatrix[i]) * ray;
+    }
+}
+
+// One lookup in the finest layer this far along the view is enough, the steps smooth the edge.
+float sunAfter(float way) {
     for (int i = 0; i < 3; ++i) {
         if (cascade[i].w == 0.0) continue;
-        vec3 q = (shadowMatrix[i] * vec4(point, 1.0)).xyz;
+        vec3 q = start[i] + along[i] * way;
         vec2 border = abs(q.xy - 0.5);
         if (max(border.x, border.y) < 0.49) return texture(shadowMap, vec4(renderUV(q.xy), float(i), q.z));
     }
@@ -62,11 +72,12 @@ void main() {
     float density = 0.0002 + airDensity(weather);
     float seen = 1.0 - exp(-density * min(depth * scale, longest));
     float near = sunBelowClouds(eye), far = sunBelowClouds(eye + ray * min(depth * scale, longest));
-    float start = stagger(), lit = 0.0;
+    float shift = stagger(), lit = 0.0;
+    enterLayers(ray);
     for (int i = 0; i < steps; ++i) {
-        float share = (float(i) + start) / float(steps);
+        float share = (float(i) + shift) / float(steps);
         float way = -log(1.0 - seen * share) / density;
-        lit += sunIn(eye - origin + ray * way) * mix(near, far, share);
+        lit += sunAfter(way) * mix(near, far, share);
     }
     lit /= float(steps);
     float toward = max(dot(ray, sun), 0.0);
