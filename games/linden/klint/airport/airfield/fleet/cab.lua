@@ -19,16 +19,23 @@ local function lean(p,y,out)
 end
 
 -- Outer skin, window sill and the lining inside are one piece.
-local function shell(k,plan,paint)
-    local colors = {Parts.dark,paint,paint,paint,Parts.seal,lining}
+local function skin(k,palette,plan)
+    local dark,paint,seal,inside,rubber = unpack(palette)
+    local colors = {dark,paint,paint,paint,seal,inside}
     Hull.wrap(k,plan,function(p)
         local low = math.abs(p.nx)==1 and arch.low(p.z) or Cab.edge
         return {{-0.05,low},{0,low+0.015},{0,1.86},{-0.012,1.93},{-0.035,1.965},{-0.075,1.965},{-0.075,1.3}}
     end,colors)
     for side=-1,1,2 do
         Hull.sweep(k,arch.points(k.detail==0 and 4 or 2),side,{{1.27,0.07},{1.3,0.055},{1.3,0},{0.74,0}},
-            {Parts.rubber,Parts.rubber,Parts.rubber})
+            {rubber,rubber,rubber})
     end
+end
+local stampSkin = Parts.form(skin)
+
+local function shell(k,plan,paint)
+    local draw = k.detail==0 and stampSkin or skin
+    draw(k,{Parts.dark,paint,Parts.seal,lining,Parts.rubber},plan)
     k:box(0,1.29,3.02,2.4,0.02,2.36,Parts.dark)
     k:box(0,0.93,3.04,1.46,0.7,2.4,M.iron+0x2b2f30)
 end
