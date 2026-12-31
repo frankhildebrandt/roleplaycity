@@ -37,7 +37,8 @@ local function heading(path, i)
     return unit(a, b, c)
 end
 
--- Sweep a round section along a polyline of x, y, z. The radius may change per point, closed ends get a cap.
+-- Sweep a round section along a polyline of x, y, z. The radius may change per point.
+-- Closed ends get a cap, "tip" leaves out the hidden one at the start.
 function Loft.tube(k, path, radius, color, sides, closed)
     local loops = {}
     local u, v, w
@@ -59,8 +60,8 @@ function Loft.tube(k, path, radius, color, sides, closed)
         end
         loops[#loops+1] = loop
     end
+    if closed == true then table.insert(loops, 1, Loft.pinch(path[1], path[2], path[3], sides)) end
     if closed then
-        table.insert(loops, 1, Loft.pinch(path[1], path[2], path[3], sides))
         loops[#loops+1] = Loft.pinch(path[#path-2], path[#path-1], path[#path], sides)
     end
     Loft.skin(k, loops, color)
@@ -78,6 +79,13 @@ function Loft.turn(k, x, y, profile, segments, color, from, to)
     end
     if not to then loops[#loops] = loops[1] end
     Loft.skin(k, loops, color)
+end
+
+-- Give the round sections drawn by the callback one smooth highlight in the near mesh. Steep steps keep their edge.
+function Loft.round(k, draw)
+    local first = k.detail == 0 and k.g.smooth and k.g:triangles()
+    draw()
+    if first then k.g:smooth(62, first) end
 end
 
 -- Close the front of a lamp with a shallow lens towards positive or negative X.
