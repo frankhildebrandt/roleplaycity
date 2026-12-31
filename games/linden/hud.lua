@@ -144,8 +144,11 @@ function Hud:present(view, time)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
-    require("games.linden.klint.rental.prompt")(view,self.fonts)
-    require("games.linden.vehicles.prompt")(view, self.fonts)
+    local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
+    local vehicle = require("games.linden.vehicles.prompt")(view, self.fonts)
+    if view.canShop and not (self.peekBox or shortcut or rental or vehicle) then
+        require("games.linden.klint.clubs.prompt")(view, self.fonts)
+    end
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30
