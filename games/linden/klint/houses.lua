@@ -47,7 +47,9 @@ local function tier(k, b, scale, low, high, color)
         local side = Wall.new(Frame.turn(k), d, s*w/2, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
-            if b.store and s == 1 and k.detail < 2 then Retail.opening(front) else ground(front, b) end
+            if b.club and s == 1 and k.detail < 2 then front.bottom = 4.12
+            elseif b.store and s == 1 and k.detail < 2 then Retail.opening(front)
+            else ground(front, b) end
             ground(side, b)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
@@ -74,8 +76,10 @@ function Houses.draw(g, b, detail)
     end
     if detail < 2 then
         k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
-        street(k, b)
-        if b.frontage then Addresses.draw(k,b) end
+        if not b.club then
+            street(k, b)
+            if b.frontage then Addresses.draw(k,b) end
+        end
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end
 end

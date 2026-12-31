@@ -17,7 +17,7 @@ local function bar(site)
     for _,z in ipairs({-3.9,-5.7}) do
         site:place("kneipe_regal",{x=-6.62,z=z,yaw=90,lift=0.01})
         for i,id in ipairs({"kaigold","roter_priel","sanddorn","wasserglas"}) do
-            site:row("kneipe_"..id,{x=-6.58,z=z+0.54-i%2*0.25,count=5,dz=-0.21,yaw=90,lift=0.51+i*0.48})
+            site:row("kneipe_"..id,{x=-6.58,z=z+0.54-i%2*0.25,count=5,dz=-0.21,yaw=90,lift=0.99+(i-1)*0.48})
         end
     end
 end
@@ -25,8 +25,8 @@ end
 function Aftercut.furnish(site)
     bar(site)
     site:row("polizei_schliessfach",{x=6.57,z=-1.52,count=5,dz=-0.61,lift=0.01,yaw=-90})
-    site:place("restaurant_empfang",{x=4.5,z=-2.8,lift=0.01,yaw=-90})
-    site:place("speicher_laptop",{x=4.58,z=-2.52,lift=1.101,yaw=90})
+    site:place("speicher_case",{x=4.5,z=-2.8,lift=0.01,yaw=-90})
+    site:place("speicher_laptop",{x=4.58,z=-2.56,lift=0.806,yaw=90})
     site:row("moewenhof_plattenspieler",{x=4.87,z=-10.64,count=2,dz=1.28,lift=1.02,yaw=90})
     site:place("speicher_laptop",{x=4.88,z=-8.77,lift=1.02,yaw=105})
     site:place("ton_rack",{x=6.45,z=-12.8,lift=0.01,yaw=-90})
@@ -94,6 +94,7 @@ local function booth(k,brand,glow)
     k:box(0,1.071,-0.05,0.55,0.102,0.43,black)
     if k.detail>0 then return end
     Live.plattenkiste(k:at(-1.32,1.02,0,180))
+    Live.klinkenkabel(k:at(0.25,1.02,0.33))
     for i=-2,2 do
         local x = i*0.105
         k:box(x,1.124,-0.113,0.014,0.006,0.184,steel)
@@ -109,11 +110,14 @@ function Aftercut.draw(k,p)
     for _,z in ipairs(stacks) do speaker(k:at(4.2,0.01,z,-90),glow) end
     for s=-1,1,2 do
         record(k:at(s*0.27,0.015,-10+s*0.45,s<0 and 180 or 0),s<0 and glow or 0x01000000+violet)
-        k:box(s*4.25,2.85,-17.92,2.62,0.047,0.11,0x01000000+violet)
+        k:box(s*4.25,2.85,-17.94,2.62,0.047,0.12,0x01000000+violet)
+        k:rod(-4.72,2.8,-4.8+s*1.95,-4.72,3.75,-4.8+s*1.95,0.014,steel)
     end
+    k:box(-4.72,2.75,-4.8,0.25,0.13,4.92,black)
+    k:box(-4.72,2.68,-4.8,0.21,0.026,4.86,0x01ffba84)
     k:box(-4.14,0.755,-4.8,0.022,0.027,5.34,glow)
-    k:box(6.39,2.11,-2.74,0.07,0.041,2.97,glow)
-    if k.detail==0 then Live.konzertband(k:at(4.49,1.101,-3.22,79)) end
+    k:box(6.39,2.094,-2.74,0.07,0.041,2.97,glow)
+    if k.detail==0 then Live.konzertband(k:at(4.49,0.806,-3.12,79)) end
 end
 
 function Aftercut.lights(lamp)
