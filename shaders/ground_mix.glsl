@@ -1,6 +1,7 @@
 // Fallen leaves occupy one extra slot after the contiguous ground materials.
 const int LEAF_SLOT = ROCK + 1;
 const int GROUND_COUNT = LEAF_SLOT + 1;
+const float minCover = 0.04;
 
 // The colours in scenery/ground.lua interpolate across the grid. Damp hollows show earth through the turf,
 // pale beaches collect sand and exposed slopes shed their loose stones.
@@ -51,24 +52,33 @@ float groundSample(int layer, float green, inout vec3 color, inout Finish finish
     return surface.height;
 }
 
+// Only visible minerals compete for the parallax ray. Grass, leaves and sand cost no ray.
+// Scale the natural layers and the road gravel together before looking up their heights.
+vec2 reliefWeights(float share[GROUND_COUNT], vec2 cover) {
+    vec3 loose = max(vec3(share[SOIL], share[GRAVEL], share[ROCK]) - minCover, 0.0);
+    float total = cover.x * dot(loose, vec3(1.0)) + cover.y;
+    return cover / max(total, 0.000001);
+}
+
 // A single sample suffices away from a border. At a junction even a third material can taper off smoothly.
 // Raised grains catch more light and stand out above their neighbours.
-void groundCover(float share[GROUND_COUNT], float green, inout vec3 color, inout Finish finish) {
+void groundCover(float share[GROUND_COUNT], float green, float scale, inout vec3 color, inout Finish finish) {
     vec3 tone = vec3(0.0), normal = vec3(0.0);
     float total = 0.0, gloss = 0.0, open = 0.0;
     for (int i = GRASS; i < GROUND_COUNT; ++i) {
         float weight = share[i];
-        if (weight <= 0.04) continue;
+        if (weight <= minCover) continue;
         vec3 base = color;
         Finish surface = finish;
         int layer = i == LEAF_SLOT ? LEAVES : i;
+        mineralShare = (weight - minCover) * scale;
         float height = groundSample(layer, green, base, surface);
-        if (weight >= 0.96) {
+        if (weight >= 1.0 - minCover) {
             color = base;
             finish = surface;
             return;
         }
-        weight = smoothstep(0.04, 0.96, weight) * (0.35 + 1.5 * height);
+        weight = smoothstep(minCover, 1.0 - minCover, weight) * (0.35 + 1.5 * height);
         total += weight;
         tone += weight * base;
         normal += weight * surface.normal;
