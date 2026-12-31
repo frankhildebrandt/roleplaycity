@@ -189,7 +189,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               stege swimwear diving
               mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
-              windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
+              windows coastline traces vertex_paint inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
               plant_cache
