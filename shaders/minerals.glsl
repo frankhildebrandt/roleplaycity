@@ -15,15 +15,22 @@ vec2 tileShift(float index) {
     return vec2(grain(vec2(index, 17.0)), grain(vec2(index, 53.0)));
 }
 
-// Choose both translations in world space at a fixed mip (64 texels across 27 m). Neither a
-// change of camera anchor nor the pixel footprint should move the patches. At equal weight the
-// translations trade places together on both maps and all three projections.
+// Private to this fragment. The first mineral picks the patches for all terrain layers and road gravel.
+vec2 firstShift, secondShift;
+float tileBlend = -1.0, tileDetail;
+
+// A fixed mip (64 texels across 27 m) keeps the patches anchored as the camera moves.
+// Only the translations and weights are shared. Each layer keeps its own offset and colour mean.
 TilePair tilesFor(int layer, vec2 shift) {
-    float selector = 10.0 * textureLod(noiseMap, along(outcrop, origin + offset) * 0.037, 3.0).r;
-    float first = floor(selector + 0.5), delta = selector - first;
-    float blend = smoothstep(0.20, 0.80, abs(delta));
-    float detail = 1.0 - smoothstep(2.5, 8.0, length(offset));
-    return TilePair(shift + tileShift(first), shift + tileShift(first + sign(delta)), blend, detail, materialMean(layer));
+    if (tileBlend < 0.0) {
+        float selector = 10.0 * textureLod(noiseMap, along(outcrop, origin + offset) * 0.037, 3.0).r;
+        float first = floor(selector + 0.5), delta = selector - first;
+        firstShift = tileShift(first);
+        secondShift = tileShift(first + sign(delta));
+        tileBlend = smoothstep(0.20, 0.80, abs(delta));
+        tileDetail = 1.0 - smoothstep(2.5, 8.0, length(offset));
+    }
+    return TilePair(shift + firstShift, shift + secondShift, tileBlend, tileDetail, materialMean(layer));
 }
 
 // The fivefold scale and rotation use integer entries so that whole tiles dropped by tiled()
