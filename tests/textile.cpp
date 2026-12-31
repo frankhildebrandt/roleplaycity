@@ -115,6 +115,49 @@ void folds(int tag) {
     require(brightest <= 1, "The cloth returns more light than it gets");
 }
 
+// Look along a wall until a pixel covers eight times as much of it in one direction. The filter may blur the nap, but
+// must not show more of it than the average of many samples within each pixel.
+void slants(int tag) {
+    constexpr int row = 40, samples = 16;
+    double excess = -1;
+    for (double ratio : {1, 2, 4, 8}) {
+        const vec3 view(std::sqrt(1 - 1 / (ratio * ratio)), 0.0, 1 / ratio);
+        for (double width : {0.00025, 0.0005, 0.001, 0.002}) {
+            const auto light = [&](double x, double y, double size) {
+                offset = vec3(x * width * ratio, y * width, 0.0);
+                stepX = vec3(width * ratio * size, 0.0, 0.0);
+                stepY = vec3(0.0, width * size, 0.0);
+                return std::pow(woven(tag, dye, vec3(0.0, 0.0, 1.0), view).color.g, 2.2);
+            };
+            double sum[2]{}, squares[2]{};
+            for (int i = 0; i < row * row; ++i) {
+                double seen[]{light(i % row, i / row, 1), 0};
+                for (int j = 0; j < samples * 4; ++j) {
+                    const double x = i % row + (j % samples + 0.5) / samples - 0.5;
+                    const double y = i / row + (j / samples + 0.5) / 4 - 0.5;
+                    seen[1] += light(x, y, 1.0 / samples) / (samples * 4);
+                }
+                for (int j : {0, 1}) {
+                    sum[j] += seen[j] / (row * row);
+                    squares[j] += seen[j] * seen[j] / (row * row);
+                }
+            }
+            const auto contrast = [&](int j) { return std::sqrt(squares[j] / (sum[j] * sum[j]) - 1); };
+            excess = std::max(excess, contrast(0) - contrast(1));
+        }
+    }
+    std::printf("slants up to 8:1, contrast above the average of each pixel by %.2f %%\n", excess * 100);
+    require(excess < 0.01, "The nap aliases at a flat angle");
+}
+
+// Triangles seen exactly from the side have no footprint. The result has to stay a number.
+void degenerate(int tag) {
+    offset = vec3(0.1, 0.2, 0.3);
+    stepX = stepY = vec3(0.0);
+    const auto cloth = woven(tag, dye, vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0));
+    require(std::isfinite(cloth.color.r) && std::abs(length(cloth.normal) - 1) < 1e-4, "No number without a footprint");
+}
+
 // The painted shade of a fold keeps its ratio from the front and nearly so at a flat angle.
 void shades(int tag) {
     const vec3 n(0.0, 0.0, 1.0);
@@ -136,6 +179,8 @@ int main() {
     for (int tag : {WOOL, VELVET}) {
         distances(tag, tag == WOOL ? "wool" : "velvet");
         folds(tag);
+        slants(tag);
+        degenerate(tag);
         shades(tag);
     }
 }

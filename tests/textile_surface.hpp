@@ -47,7 +47,8 @@ inline vec4 textureGrad(const std::vector<Level>& map, vec2 uv, vec2 dx, vec2 dy
     const vec2 major = a > b ? dx : dy;
     const float longest = std::max(a, b), shortest = std::max(std::min(a, b), 1e-6f);
     // Spread four samples over whatever the footprint is longer than wide, without a jump between their numbers.
-    const float ratio = std::min(longest / shortest, 4.0f);
+    // A footprint without any size counts as square.
+    const float ratio = std::clamp(longest / shortest, 1.0f, 4.0f);
     const float level = std::clamp(std::log2(std::max(longest / ratio, 1e-6f)), 0.0f, float(map.size() - 1));
     const int low = int(level), high = std::min(low + 1, int(map.size() - 1));
     vec4 sum;
