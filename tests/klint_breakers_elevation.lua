@@ -1,24 +1,25 @@
+local world = require("engine.world").new(require("games.linden").layout)
 local Frame = require("games.linden.scenery.city.frame")
+local Glimmer = require("games.linden.scenery.glimmer")
 local M = require("games.linden.scenery.materials")
+local City = require("games.linden.klint.city")
 local Leaves = require("games.linden.klint.homes.leaves")
 local residence = require("games.linden.klint.breakers.residence")
-require("games.linden.klint.lanes")
-require("games.linden.klint.breakers.gardens")
-require("games.linden.klint.homes.stock").all()
 local origin = {x=0,y=0,z=0,yaw=0}
 local min,max,abs = math.min,math.max,math.abs
 
 -- Read the outward rectangles in house coordinates. No lit or furnished panes at this distance.
 local function draw(b,detail)
-    local mesh = {boxes=0,count=0}
+    local mesh = {boxes={},count=0}
     local function material(color)
         local layer = color-color%0x1000000
         assert(layer~=M.pane and layer~=0x18000000 and (not M.isPane(color) or layer==M.glass),b.address)
     end
-    function mesh:box(_,_,_,_,_,_,color)
+    function mesh:box(x,y,z,w,h,d,color)
         material(color)
-        assert(detail~=2 or not b.residents or color~=b.palette.glass,b.address.." glass box")
-        self.boxes,self.count = self.boxes+1,self.count+12
+        assert(not b.residents or color~=b.palette.glass,b.address.." glass box")
+        self.boxes[#self.boxes+1] = {x=x,y=y,z=z,w=w,h=h,d=d,color=color}
+        self.count = self.count+12
     end
     function mesh:triangle(x,y,z,u,v,w,a,h,c,color)
         material(color)
@@ -36,6 +37,46 @@ local function draw(b,detail)
     end
     residence(Frame.new(mesh,origin,origin,detail),b)
     return mesh
+end
+
+-- A side panel can disappear only when a solid block encloses the whole rectangle.
+local function enclosed(q,blocks)
+    if not q.side then return false end
+    for _,m in ipairs(blocks) do
+        if abs(q.at-m.x)<m.w/2 and q.from>=m.z-m.d/2 and q.to<=m.z+m.d/2
+            and q.low>=m.y-m.h/2 and q.high<=m.y+m.h/2 then return true end
+    end
+    return false
+end
+
+-- A tile is replaced in one step. The visible spans, their normals and colours must agree.
+local function skyline(b,mesh,far)
+    assert(#far.boxes==#mesh.boxes,b.address)
+    for i,box in ipairs(mesh.boxes) do
+        for key,v in pairs(box) do assert(far.boxes[i][key]==v,b.address.." skyline block") end
+    end
+    local i = 0
+    for _,q in ipairs(mesh) do
+        if not enclosed(q,far.boxes) then
+            i = i+1
+            local other = assert(far[i],b.address.." missing skyline panel")
+            for key,v in pairs(q) do assert(other[key]==v,b.address.." skyline "..key) end
+        end
+    end
+    assert(i==#far and far.count==mesh.count-2*(#mesh-i),b.address)
+end
+
+-- Check that the actual skyline patch includes the panels in world space.
+local function patch(b)
+    local function skip() end
+    local g = {box=skip,tube=skip,oval=skip,vertexCount=function() return 0 end}
+    local missing = {}
+    function g:triangle(...) missing[table.concat({...},",")] = true end
+    residence(Frame.new(g,origin,b,3),b)
+    function g:triangle(...) missing[table.concat({...},",")] = nil end
+    local cell = world.grid:at(b.x,b.z)
+    City.horizon(g,{x=cell.x-24,z=cell.z-24,size=48,lamps=Glimmer.new()})
+    assert(not next(missing),b.address.." incomplete horizon patch")
 end
 
 -- Probe the real room outlines, including the offset entrance, high bath windows and recessed decks.
@@ -85,19 +126,23 @@ local function check(b,mesh)
     assert(at(false,front,wing,1.3,1)==(b.garage and p.metal or p.wood),b.address.." wing")
 end
 
-local lived,closed,extra = 0,0,0
+local lived,closed,saved = 0,0,0
 for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if b.home=="villa" then
         local mesh,far = draw(b,2),draw(b,3)
         if b.residents then
             check(b,mesh)
-            assert(mesh.boxes<far.boxes and mesh.count<2*far.count,b.address)
-            lived,extra = lived+1,extra+mesh.count-far.count
+            skyline(b,mesh,far)
+            patch(b)
+            -- Keep the original glass pavilion as the budget reference for this exact plot.
+            local plain = draw(setmetatable({residents=false},{__index=b}),3)
+            assert(#mesh.boxes<#plain.boxes and mesh.count<2*plain.count,b.address)
+            lived,saved = lived+1,saved+mesh.count-far.count
         else
-            assert(mesh.boxes==far.boxes and mesh.count==far.count,b.address)
+            assert(#mesh.boxes==#far.boxes and mesh.count==far.count,b.address)
             closed = closed+1
         end
     end
 end
 assert(lived>0 and closed>0)
-print(("PASS Breakers L2 · %d occupied, %d unchanged, %+d triangles"):format(lived,closed,extra))
+print(("PASS Breakers L2/L3 · %d occupied, %d unchanged, %d hidden triangles omitted"):format(lived,closed,saved))

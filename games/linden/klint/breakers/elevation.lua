@@ -13,7 +13,7 @@ end
 
 -- The outline visits neighbouring rooms in order. Keep just one unfinished strip
 -- so a continuous pane or stone wall costs two triangles across room boundaries.
-local function strips(k)
+local function strips(emit)
     local face,left,right,bottom,top,tint
     return function(f,a,b,low,high,color)
         if f and (b-a<0.01 or high-low<0.01) then return end
@@ -23,7 +23,7 @@ local function strips(k)
                 right = b
                 return
             end
-            panel(k,face,left,right,bottom,top,tint)
+            emit(face,left,right,bottom,top,tint)
         end
         face,left,right,bottom,top,tint = f,a,b,low,high,color
     end
@@ -69,6 +69,18 @@ local function wall(put,home,n,f,low,high,p)
     put(f,last,f.to,low,high,p.stone)
 end
 
+-- Tiles and horizon patches have different origins. Keep the merged spans in house coordinates.
+local function wallPanels(home,n,p)
+    local list,y = {},home.heights[n]
+    local put = strips(function(...) list[#list+1] = {...} end)
+    for _,f in ipairs(home.outline(n)) do
+        local lid = n==1 and home.form.name=="tower" and f.space.kind=="bath"
+        wall(put,home,n,f,y,y+(lid and 3.13 or 3.01),p)
+    end
+    put()
+    return list
+end
+
 -- Only the outer metal outline survives. Clear glass would add daylight openings.
 local function terrace(k,home,n,p)
     local deck = home.form.decks[n]
@@ -91,14 +103,15 @@ end
 -- Close the real wall lines with flat fields instead of backing them with a glass box.
 return function(k,b,form,x,wing,base)
     local home,p = b.residents,b.palette
-    local put = strips(k)
+    home.elevation = home.elevation or {}
     for n=0,home.top do
         local m,y = form[n],home.heights[n]
-        for _,f in ipairs(home.outline(n)) do
-            local lid = n==1 and form.name=="tower" and f.space.kind=="bath"
-            wall(put,home,n,f,y,y+(lid and 3.13 or 3.01),p)
+        home.elevation[n] = home.elevation[n] or wallPanels(home,n,p)
+        -- The frame encloses the ground-floor side walls, but leaves a gap upstairs.
+        local covered = k.detail==3 and n==0 and form.name=="frame"
+        for _,span in ipairs(home.elevation[n]) do
+            if not (covered and span[1].upright) then panel(k,unpack(span)) end
         end
-        put()
         k:box(m.x,y+3.18,m.z,m.w+0.74,0.34,m.d+0.76,p.trim)
         if n>0 then terrace(k,home,n,p) end
     end
@@ -115,6 +128,7 @@ return function(k,b,form,x,wing,base)
     end
     if b.garage then
         local f = {from=x-wing/2,to=x+wing/2,at=b.d/2}
+        local put = strips(function(...) panel(k,...) end)
         inset(put,f,base,3.01,f.from+0.17,f.to-0.17,base,2.615,p.stone,p.metal)
         put()
         for s=-1,1,2 do
