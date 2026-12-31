@@ -13,7 +13,8 @@ void groundLayers(vec3 paint, float up, float uneven, ForestCover forest, out fl
     float beach = smoothstep(0.43, 0.54, min(paint.b, paint.r - 0.16) + 0.08 * uneven) *
                   smoothstep(0.13, 0.19, paint.r - paint.b);
     float grey = max(paint.r, paint.g) - paint.b;
-    float scree = (1.0 - smoothstep(0.08, 0.13, grey + 0.06 * uneven)) * smoothstep(0.36, 0.40, light);
+    float stone = smoothstep(0.36, 0.40, light) * (1.0 - smoothstep(0.54, 0.58, light));
+    float scree = stone * (1.0 - smoothstep(0.08, 0.13, grey + 0.06 * uneven));
     float steep = 1.0 - smoothstep(0.73, 0.79, up + clamp(0.65 * uneven, -0.10, 0.10));
     float high = smoothstep(155.0, 285.0, position.y);
     float rock = smoothstep(0.0, 0.09, 0.13 * high + 0.7 * (1.0 - up) - uneven);
