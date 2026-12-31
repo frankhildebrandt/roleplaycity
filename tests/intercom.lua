@@ -3,13 +3,14 @@ local Client = require("engine.client")
 local Loudspeaker = require("games.linden.klint.kcpd.lobby.loudspeaker")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
+local Signal = require("tests.signal")
 local Voice = require("engine.voice")
 local World = require("engine.world")
 
 -- Two real connections: the switch travels as an action, the state with the doors and the voice through the relay.
 local host = "127.0.0.1"
 local server = Server.new(Game, {host = host, port = 0})
-local wire = opus.Encoder.new():encode(require("tests.signal").frame(61))
+local pending, seed = {}, 60
 local desk = Loudspeaker.desks[1]
 local people = {}
 for i, name in ipairs({"Mira", "Paul"}) do
@@ -22,11 +23,15 @@ for i, name in ipairs({"Mira", "Paul"}) do
     }, Client)
     people[i].listen = function(self)
         self.session:poll(function(id, gain, packet, _, sequence)
+            local burst = assert(pending[packet], "Unexpected, duplicate or muted intercom frame")
+            pending[packet] = nil
+            assert(burst.listener == self and burst.speaker == id, "Wrong intercom direction")
             local speaker, listener = self.session.players[id], self.session.players[self.session.id]
             self.world.open = self.session.open
             local audible, rise, muffle, source = Game.voice.gain(self.world, speaker, listener, actors)
-            self.heard = {server = gain, client = audible, source = source}
+            assert(source == burst.box and audible > 0.8 and math.abs(gain - audible) < 0.05)
             self.voice:receive(speaker, listener, self.camera, audible, packet, sequence, rise, muffle, source)
+            burst.count = burst.count + 1
         end)
     end
 end
@@ -41,7 +46,6 @@ local function await(what, condition)
     until clock.now() >= deadline
     error("Timeout: " .. what)
 end
-local function settle() for _ = 1, 20 do await("frame", function() return true end) clock.sleep(2) end end
 await("join", function() return operator.session.count == 2 and suspect.session.count == 2 end)
 local function put(person, x, z)
     local p = server.sim.players[person.session.id]
@@ -55,33 +59,52 @@ put(suspect, desk.x + 3, desk.z - 3)
 put(operator, desk.x + 3, desk.z + 1.7)
 await("both visible", function() return suspect.session.players[operator.session.id] and operator.session.players[suspect.session.id] end)
 
-local function say(from, to)
-    to.heard = nil
-    from.session:voice(wire, 0)
-    settle()
-    return to.heard
+-- Send real 20 ms frames. ENet can drop individual packets even on loopback.
+-- Match each packet to its original direction, even if it arrives after a switch.
+local function say(from, to, box)
+    local burst = {speaker = from.session.id, listener = to, box = box, count = 0}
+    if not box then
+        local sim = server.sim
+        assert(Game.voice.gain(sim.world, sim.players[burst.speaker], sim.players[to.session.id]) == 0,
+               "The server would relay a muted voice")
+    end
+    local encoder, before = opus.Encoder.new(), to.stats.received
+    for sequence = 0, 3 do
+        seed = seed + 1
+        local packet = encoder:encode(Signal.frame(seed))
+        if box then pending[packet] = burst end
+        from.session:voice(packet, sequence)
+        local nextFrame = clock.now() + 0.020
+        await("speech", function() return clock.now() >= nextFrame end)
+    end
+    if box then
+        await(box == desk.listen and "interview to desk" or "desk to interview", function() return burst.count >= 2 end)
+        assert(to.stats.received >= before + 2 and to.stats.peak > 0)
+    end
 end
+
 local function press(name, box, state)
-    settle()
+    local player = server.sim.players[operator.session.id]
+    await("switch ready", function() return server.sim.tick >= (player.nextAction or 0) end)
     operator.session:action(name)
     await(name, function()
         return (operator.session.open[box.id] or false) == state and (suspect.session.open[box.id] or false) == state
     end)
 end
-assert(not say(suspect, operator) and not say(operator, suspect), "The mirror is soundproof")
+say(suspect, operator)
+say(operator, suspect)
 press("listen", desk.listen, true)
-local heard = assert(say(suspect, operator), "Nothing came out of the loudspeaker")
-assert(heard.source == desk.listen and heard.client > 0.8 and math.abs(heard.server - heard.client) < 0.05)
-assert(operator.stats.peak > 0 and operator.voice.listeners[suspect.session.id].tone)
-assert(not say(operator, suspect), "Listening must not open the microphone")
+say(suspect, operator, desk.listen)
+assert(operator.voice.listeners[suspect.session.id].tone)
+say(operator, suspect)
 press("talk", desk.talk, true)
-heard = assert(say(operator, suspect), "The operator stayed silent")
-assert(heard.source == desk.talk and heard.client > 0.8 and suspect.stats.peak > 0)
+say(operator, suspect, desk.talk)
 press("listen", desk.listen, false)
-assert(not say(suspect, operator) and say(operator, suspect))
+say(suspect, operator)
+say(operator, suspect, desk.talk)
 put(operator, desk.x + 3, desk.z + 3.4)
 await("unmanned", function() return not suspect.session.open[desk.talk.id] end)
-assert(not say(operator, suspect))
+say(operator, suspect)
 for _, person in ipairs(people) do
     person.voice:close()
     person.session:close("Test")
