@@ -52,7 +52,7 @@ void storeysKeepTheirLamps() {
     LampGrid grid;
     grid.rebuild({}, storeys(0.5f), {floorPlate});
     check(all(listed(grid, room), upstairs, lamps), "The closed floor must leave the room its own lamps");
-    check(listed(grid, room).size() == LampGrid::listed, "Hidden lamps still fill free places");
+    check(all(listed(grid, room), 0, LampGrid::listed - (lamps - upstairs)), "The nearest hidden lamps fill the free places");
     check(all(listed(grid, {2, 9, 2}), 0, upstairs), "The storey above keeps its lamps");
 }
 
@@ -119,6 +119,27 @@ void carsReplaceHiddenLampsFirst() {
     check(listed(grid, room) == before, "The hidden lamps return as well");
 }
 
+// Earlier places, shadows and cars leave no trace, not even in the order of a list.
+void pastLeavesNoTrace() {
+    const auto alike = [](const LampGrid& a, const LampGrid& b) { return std::ranges::equal(a.lists(), b.lists()); };
+    const std::vector<LampSphere> faint(3, {room, 9, 0.2f});
+    std::vector<LampSphere> bright;
+    for (int i = 0; i < 20; ++i) bright.push_back({room, 9, 50.0f + i});
+    LampGrid used, fresh;
+    used.rebuild({40, 0, 40}, storeys(INFINITY));
+    used.move(bright);
+    used.rebuild({}, storeys(0.5f), {floorPlate});
+    fresh.rebuild({}, storeys(0.5f), {floorPlate});
+    check(alike(used, fresh), "The way to a place must not change its lists");
+    check(!used.move({}), "Without moving lamps the lists stay as they are");
+    check(used.move(bright) && !alike(used, fresh), "The cars need places");
+    check(used.move({}) && alike(used, fresh), "Every lamp returns to its own place");
+    used.move(bright);
+    used.move(faint);
+    fresh.move(faint);
+    check(alike(used, fresh), "Bright cars must not outrank the faint ones that follow them");
+}
+
 // Garage lamps stay out of the street except at the ramp, and only while they cast shadows.
 void rampLightsTheStreet() {
     const Slab ground{0, -INFINITY, {-60, -60, 60, 60}, {{20, 0, 30, 30}}};
@@ -168,6 +189,7 @@ int main() {
         coarseCells();
         movingLampsComeAndGo();
         carsReplaceHiddenLampsFirst();
+        pastLeavesNoTrace();
         rampLightsTheStreet();
         quickTestMissesNothing();
     } catch (const std::exception& error) {

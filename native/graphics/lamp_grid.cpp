@@ -6,6 +6,7 @@
 namespace {
 constexpr std::array<float, 2> sizes{4, 16};
 constexpr uint8_t none = 255;
+constexpr float hiddenStrength = -1; // gives way to every other lamp
 
 int clampCell(float value, int count) {
     return std::clamp(static_cast<int>(std::floor(value)), 0, count - 1);
@@ -62,7 +63,7 @@ bool Slab::hides(const LampSphere& lamp, Vector3 center, float size) const {
     });
 }
 
-LampGrid::LampGrid() : cells(sizes.size() * layers * side * side), spares(cells.size()) {
+LampGrid::LampGrid() : cells(sizes.size() * layers * side * side), strengths(cells.size()) {
 #ifndef RPC_GPU
     glGenTextures(1, &texture);
     glActiveTexture(GL_TEXTURE0 + lampCellUnit);
@@ -81,10 +82,9 @@ LampGrid::LampGrid() : cells(sizes.size() * layers * side * side), spares(cells.
 void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std::vector<Slab>& slabs) {
     lamps = std::move(fixed);
     fixedCount = lamps.size();
-    touched.clear();
+    replaced.clear();
     for (auto& list : cells)
         list.fill(none);
-    std::fill(spares.begin(), spares.end(), Spare{});
     std::vector<const Slab*> near;
     std::vector<std::pair<size_t, uint8_t>> hidden;
     for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
@@ -99,30 +99,30 @@ void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std:
             insert(level, index, [&](size_t cell, Vector3 center) {
                 const auto hides = [&](const Slab* slab) { return slab->hides(lamps[i], center, size); };
                 if (std::any_of(near.begin(), near.end(), hides)) hidden.emplace_back(cell, index);
-                else put(cell, index, center);
+                else put(cell, index, strength(lamps[i], center));
             });
         }
     }
-    for (const auto& [cell, index] : hidden) fill(cell, index);
+    for (const auto& [cell, index] : hidden) put(cell, index, hiddenStrength);
 }
 
 bool LampGrid::move(const std::vector<LampSphere>& moving) {
-    const bool cleared = !touched.empty();
-    for (auto it = touched.rbegin(); it != touched.rend(); ++it)
-        cells[it->cell] = it->list, spares[it->cell] = it->spare;
-    touched.clear();
+    const bool cleared = !replaced.empty();
+    for (auto it = replaced.rbegin(); it != replaced.rend(); ++it) {
+        cells[it->cell][it->place] = it->index;
+        strengths[it->cell][it->place] = it->strength;
+    }
+    replaced.clear();
     lamps.resize(fixedCount);
     lamps.insert(lamps.end(), moving.begin(), moving.end());
     for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
         for (size_t i = fixedCount; i < lamps.size(); ++i) {
             const auto index = static_cast<uint8_t>(i);
-            insert(level, index, [&](size_t cell, Vector3 center) {
-                touched.push_back({cell, cells[cell], spares[cell]});
-                put(cell, index, center);
-            });
+            insert(level, index,
+                   [&](size_t cell, Vector3 center) { put(cell, index, strength(lamps[i], center)); });
         }
     }
-    return cleared || !touched.empty();
+    return cleared || !replaced.empty();
 }
 
 void LampGrid::publish() const {
@@ -159,32 +159,17 @@ template <class Visit> void LampGrid::insert(int level, uint8_t index, Visit vis
     }
 }
 
-// A full list drops a hidden lamp, otherwise the one that adds the least light to its cell.
-void LampGrid::put(size_t cell, uint8_t index, Vector3 center) {
+// A full list drops the lamp that adds the least light to its cell. A moving lamp notes what it replaces.
+void LampGrid::put(size_t cell, uint8_t index, float strength) {
     auto& list = cells[cell];
-    if (const auto free = std::find(list.begin(), list.end(), none); free != list.end()) {
-        *free = index;
-        return;
+    auto& known = strengths[cell];
+    auto place = std::find(list.begin(), list.end(), none) - list.begin();
+    if (place == listed) {
+        place = std::min_element(known.begin(), known.end()) - known.begin();
+        if (known[place] >= strength) return;
     }
-    if (auto& spare = spares[cell]; spare.from < spare.to) {
-        list[spare.from++] = index;
-        return;
-    }
-    const auto weakest = std::min_element(list.begin(), list.end(), [&](uint8_t a, uint8_t b) {
-        return strength(lamps[a], center) < strength(lamps[b], center);
-    });
-    if (strength(lamps[*weakest], center) < strength(lamps[index], center)) *weakest = index;
-}
-
-// Hidden lamps come last and side by side, so a moving one finds them.
-void LampGrid::fill(size_t cell, uint8_t index) {
-    auto& list = cells[cell];
-    const auto free = std::find(list.begin(), list.end(), none);
-    if (free == list.end()) return;
-    *free = index;
-    auto& spare = spares[cell];
-    const auto place = static_cast<uint8_t>(free - list.begin());
-    if (spare.from == spare.to) spare.from = place;
-    spare.to = place + 1;
+    if (index >= fixedCount) replaced.push_back({cell, static_cast<uint8_t>(place), list[place], known[place]});
+    list[place] = index;
+    known[place] = strength;
 }
 } // namespace rpc
