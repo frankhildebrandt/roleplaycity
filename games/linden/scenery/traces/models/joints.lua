@@ -129,7 +129,7 @@ function M.lindenfrucht(k)
 end
 
 -- One side of the apple has burst. Join the skin and the bruised flesh along the same torn rim.
-function M.fallobst(k)
+function M.geplatzter_apfel(k)
     P.spot(k,0.043,0.005,0.033, 0.17,0.101,0x966347,{1,0.61,1.3,1,1.19,1,1.1,0.72,0.94})
     P.spot(k,0.21,0.005,0.093, 0.036,0.024,0xaf7754,{1,0.6,1.16,1,0.84})
     local rim = {{0.095,0.042,0}, {0.081,0.028,0.038}, {0.016,0.043,0.029}, {0.028,0.051,0.081},
