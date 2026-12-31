@@ -41,7 +41,9 @@ stairs.build(box,wall)
 -- The stone finish replaces the top of the slab without changing its collision bounds.
 function Crown.draw(k)
     for _,p in ipairs(parts) do
-        if p.finish then
+        if p.channel then
+            Glass.framed(k,p)
+        elseif p.finish then
             local x,y,z,w,h,d,color = unpack(p)
             k:box(x,y-0.007,z,w,h-0.014,d,color)
             tiles(k,x,y+(h-0.014)/2,z,w,0.014,d,p.finish)
