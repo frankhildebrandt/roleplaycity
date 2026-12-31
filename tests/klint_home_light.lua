@@ -4,6 +4,7 @@ local Scenery = require("games.linden.scenery")
 local Frame = require("games.linden.scenery.city.frame")
 local Lamps = require("games.linden.placements.lamps")
 local M = require("games.linden.scenery.materials")
+local Glass = require("games.linden.klint.breakers.glazing")
 local abs,max,min = math.abs,math.max,math.min
 
 -- Read the two reserved chroma offsets as windows.vs does, independently of the visible tone.
@@ -13,6 +14,18 @@ local function coating(color)
     assert(r-b==2*(b-g) and (b-g==1 or b-g==2),"Unclassified pane in a glass pavilion")
     return b-g
 end
+
+-- Both chroma offsets must fit in their bytes without changing the material or the original tone.
+local function checkTones(make,kind,low,high)
+    for tone=0,255,0.5 do
+        local ok,color = pcall(make,tone)
+        assert(ok==(tone>=low and tone<=high and tone%1==0),tone)
+        if ok then assert(coating(color)==kind and color%256==tone) end
+    end
+end
+
+checkTones(Glass.screen,1,1,253)
+checkTones(Glass.solar,2,2,251)
 
 -- Estimate the unoccluded daylight at one point before volume filtering.
 -- Face all openings towards the sample, including those behind another building.
