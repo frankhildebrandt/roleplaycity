@@ -10,7 +10,7 @@ local function builder(plan, bakery)
     local known = #sources
     collectgarbage("setpause", 120)
     collectgarbage("setstepmul", 400)
-    if not bakery:informed() then assert(bakery:begin(sources), "Cannot write the index of the baked world") end
+    assert(bakery:describe(sources), "Cannot write the index of the baked world")
     return function(block)
         local bundle = build(plan.square(block))
         if #sources > known then

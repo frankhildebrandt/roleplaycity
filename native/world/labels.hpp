@@ -9,7 +9,8 @@
 
 namespace rpc::world {
 // The labels that the files of this world should have. An index can come with the release and knows every block. What this
-// computer has built itself counts more, as another processor may round a few numbers differently.
+// computer has built itself counts more, as another processor may round a few numbers differently. That only holds for
+// exactly the sources it was built from, so this computer keeps a list of its own.
 class Labels {
   public:
     Labels(std::filesystem::path shipped, std::filesystem::path local) : shipped(std::move(shipped)), local(std::move(local)) {}
@@ -20,8 +21,8 @@ class Labels {
     // Whether anything speaks for this very world.
     explicit operator bool() const { return release || own; }
 
-    bool begin(const std::vector<std::string>& sources, uint32_t blocks) { return own.create(local, sources, blocks); }
-    bool describe(const std::vector<std::string>& sources) { return release || own.describe(sources); }
+    // Name the sources that the generator of this computer has used so far. Without any index, start one.
+    bool describe(const std::vector<std::string>& sources, uint32_t blocks);
     // Zero stands for unknown.
     uint64_t of(uint32_t block);
     // Remember what the generator of this computer has built.

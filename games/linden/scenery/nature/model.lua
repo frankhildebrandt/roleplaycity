@@ -23,7 +23,7 @@ end
 
 -- Key zero keeps a plant to itself. Tools that only record triangles share no models.
 function Model.draw(g, x, y, z, height, flex, key, yaw, build, form, seed, detail)
-    if key > 0 and Geometry.planted and not Geometry.planted(key) then share(flex, key, build, form, seed, detail) end
+    if key > 0 and g.planted and not g.planted(key) then share(flex, key, build, form, seed, detail) end
     if not g:plant(x, y, z, height, flex, key, yaw) then
         grow(g, x, y, z, height, yaw, build, form, seed, detail)
     end

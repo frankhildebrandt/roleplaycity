@@ -1,11 +1,11 @@
 -- Meshes of one kind on their way from the baked world. Whoever needs one asks once per frame until it has arrived.
 local Shelf = {ahead = 12}
 Shelf.__index = Shelf
-local places = 8
+local places, patience = 8, 0.25
 
 -- The game knows the block and the part for an item. Without a block it has to be built.
 function Shelf.new(baked, address)
-    return setmetatable({world = baked.world, name = baked.plan.name, address = address, jobs = {}, count = 0}, Shelf)
+    return setmetatable({world = baked.world, name = baked.plan.name, address = address, jobs = {}, since = {}, count = 0}, Shelf)
 end
 
 local function find(self, item)
@@ -32,25 +32,33 @@ end
 -- Order the nearest items that nobody has ordered yet, so that the disk works while the game draws.
 function Shelf:expect(queue, cache)
     for i = #queue, 1, -1 do
-        if self.count >= self.ahead then return end
+        if self.count >= self.ahead or self.overdue then return end
         local item = queue[i]
         local key, block, part = find(self, item)
         if key and not self.jobs[key] and not (cache and cache:has(item)) then
             self.jobs[key], self.count = self.world:request(self.name(block), block, part), self.count + 1
+            self.since[key] = clock.now()
         end
     end
 end
 
+-- A disk that owes an answer for too long gets no more orders until it has given this one.
+local function silent(self, key, job)
+    if self.overdue and self.overdue:state() ~= "waiting" then self.overdue = nil end
+    if not self.overdue and job and clock.now() - self.since[key] > patience then self.overdue = job end
+    return self.overdue ~= nil
+end
+
 -- The finished job, or "waiting", or nothing if the game has to build this item itself. Never wait for the disk here:
--- whoever needs the item now goes without a job that has no answer yet.
+-- whoever needs the item now goes without a job that has no answer yet, and so does everybody while the disk is silent.
 function Shelf:take(item, now)
     local key = find(self, item)
     if not key then return end
     local job = self.jobs[key]
     local state = job and job:state() or "waiting"
-    if state == "waiting" and not now then return state end
+    if state == "waiting" and not now and not silent(self, key, job) then return state end
     if job then
-        if state == "waiting" then job:drop() end
+        if state == "waiting" and job ~= self.overdue then job:drop() end
         forget(self, key)
     end
     return state == "ready" and job or nil

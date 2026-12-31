@@ -21,11 +21,14 @@ local function hire(path, game)
     return started and baker or nil
 end
 
+-- Nothing if this game has no plan for a baked world or cannot read one.
 function Baked.open(game)
-    local path = directory()
-    if not path then return end
-    local plan = require("games." .. game .. ".baked")
-    return setmetatable({path = path, plan = plan, baker = hire(path, game), world = WorldCache.open(path, plan.index)}, Baked)
+    local path, name = directory(), "games." .. game .. ".baked"
+    if not path or not package.searchpath(name, package.path) then return end
+    local plan = require(name)
+    local works, world = pcall(WorldCache.open, path, plan.index)
+    if not works then return end
+    return setmetatable({path = path, plan = plan, world = world, baker = hire(path, game)}, Baked)
 end
 
 function Baked:shelf(address)
@@ -38,7 +41,8 @@ function Baked:follow(x, z, now)
     self.start = self.start or now + pause
     if not self.baker or now < self.start then return end
     if self.x and (x - self.x)^2 + (z - self.z)^2 < stride^2 then return end
-    if not self.baker:write(("%d %d\n"):format(x, z)) then self.baker = nil end
+    local works, heard = pcall(self.baker.write, self.baker, ("%d %d\n"):format(x, z))
+    if not works or not heard then self.baker = nil end
     self.x, self.z = x, z
 end
 

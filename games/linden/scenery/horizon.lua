@@ -90,7 +90,16 @@ function Horizon:setQuality(range, detail)
     self.range, self.detail, self.dirty = range, detail, true
 end
 
-function Horizon:request(cx, cz, cache)
+-- The near end of a queue comes first and from the disk. In a hurry all patches are needed at once, so let the disk have
+-- the largest ones there, which take the generator longest.
+local function farther(a, b) return a.distance > b.distance end
+
+local function lighter(a, b)
+    if a.size ~= b.size then return a.size < b.size end
+    return a.distance > b.distance
+end
+
+function Horizon:request(cx, cz, cache, hurry)
     self.cx, self.cz, self.dirty = cx, cz, false
     local required, queue = {}, {}
     local x0, z0 = floor((cx + 24) / width) * width - 24, floor((cz + 24) / width) * width - 24
@@ -101,7 +110,7 @@ function Horizon:request(cx, cz, cache)
         end
     end
     release(self.required, self.patches, required, cache)
-    table.sort(queue, function(a, b) return a.distance > b.distance end)
+    table.sort(queue, hurry and lighter or farther)
     self.required, self.queue = required, queue
     if self.shelf then self.shelf:retain(queue) end
 end
@@ -168,7 +177,7 @@ function Horizon:update(player, warmup, tiles, deadline, objects, loading)
     local x = tiles and tiles.cx or floor(player.x / 48 + 0.5) * 48
     local z = tiles and tiles.cz or floor(player.z / 48 + 0.5) * 48
     local cache = tiles and tiles.cache
-    if self.dirty or x ~= self.cx or z ~= self.cz then self:request(x, z, cache) end
+    if self.dirty or x ~= self.cx or z ~= self.cz then self:request(x, z, cache, warmup) end
     if self.required then
         if deadline and #self.queue > 0 and clock.now() >= deadline then return end
         deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))

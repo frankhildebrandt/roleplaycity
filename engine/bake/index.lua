@@ -8,10 +8,15 @@ function Index.share(path, plan, remainder, shares)
     local sources, build = require("engine.bake.sources").list, require(plan.builder)
     local index = WorldIndex.new()
     assert(index:create(path, sources, plan.count), "Cannot write " .. path)
+    local known = #sources
     for block = remainder, plan.count - 1, shares do
         assert(not WorldCache.abandoned(), "Nobody waits for this share any more")
         local bundle = build(plan.square(block))
-        assert(index:describe(sources) and index:note(block, bundle))
+        if #sources > known then
+            assert(index:describe(sources))
+            known = #sources
+        end
+        assert(index:note(block, bundle))
     end
 end
 

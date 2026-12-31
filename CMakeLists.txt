@@ -200,7 +200,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
               plant_cache
-              world_cache world_cache.parity world_cache.stream world_cache.turns world_cache.baker world_cache.repair
+              world_cache world_cache.parity world_cache.stream world_cache.turns world_cache.silence world_cache.baker world_cache.repair
               marsh
               klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown

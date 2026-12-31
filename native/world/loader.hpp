@@ -25,7 +25,7 @@ class Job {
 
     Job(std::string name, uint32_t block, uint32_t part) : name(std::move(name)), block(block), part(part) {}
     State state() const { return progress.load(std::memory_order_acquire); }
-    void drop();
+    void drop() { answer(dropped); }
 
     const std::string name;
     const uint32_t block, part;
@@ -35,6 +35,7 @@ class Job {
 
   private:
     friend class Loader;
+    void answer(State state);
     std::atomic<State> progress{waiting};
 };
 

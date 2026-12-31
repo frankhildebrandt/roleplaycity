@@ -7,12 +7,16 @@ local source = folder:write("source.lua", "red")
 local bakery
 
 -- Only one baker works at a time, so let the last one go first.
-local function open(index, budget)
+local function close()
     bakery = nil
     collectgarbage()
     collectgarbage()
+end
+
+local function open(index, budget)
+    close()
     bakery = assert(WorldCache.bakery(world, index, 3, budget or 1e9))
-    if not bakery:informed() then assert(bakery:begin({source})) end
+    assert(bakery:describe({source}))
     return bakery
 end
 
@@ -31,12 +35,31 @@ assert(bakery:finish("1/0/0", 0, Kiln.bundle(red)) == outcome.written and not fo
 assert(bakery:finish("1/0/1", 1, Kiln.bundle(blue)) == outcome.written)
 assert(bakery:fresh("1/0/0", 0) and bakery:fresh("1/0/1", 1))
 assert(shows(shipped, "1/0/0", 0, red) and shows(shipped, "1/0/1", 1, blue))
-os.remove(world .. "/index")
+close()
+assert(os.remove(world .. "/index"))
 assert(Kiln.read(WorldCache.open(world, shipped), "1/0/1", 1, 0) == "absent", "A block passes for one it does not match")
 open(shipped)
 assert(bakery:fresh("1/0/0", 0) and not bakery:fresh("1/0/1", 1))
 
+-- The generator may use a source that the index of the release does not list. What this computer has learnt then ends with
+-- the next change of that source, and a new index of a release counts.
+local late, first = folder:write("late.lua", "1"), folder:at("first")
+index = WorldIndex.new()
+assert(index:create(first, {source}, 3) and index:note(2, Kiln.bundle(red)))
+open(first)
+assert(bakery:describe({source, late}) and bakery:finish("1/0/2", 2, Kiln.bundle(blue)) == outcome.written)
+open(first)
+assert(bakery:fresh("1/0/2", 2))
+folder:write("late.lua", "2")
+open(first)
+assert(not bakery:fresh("1/0/2", 2) and not shows(first, "1/0/2", 2, blue), "A changed source goes unnoticed")
+assert(bakery:finish("1/0/2", 2, Kiln.bundle(red)) == outcome.written)
+close()
+os.remove(world .. "/blocks/1/0/2")
+os.remove(world .. "/index")
+
 -- What this computer knows about an older world goes away when a release brings its own index.
+close()
 folder:write("world/index", "old")
 open(shipped)
 assert(not folder:read("world/index"))

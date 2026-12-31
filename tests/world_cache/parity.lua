@@ -51,7 +51,7 @@ for _, place in ipairs(places) do
 end
 local folder = Folder.new()
 local bakery = assert(WorldCache.bakery(folder.path, folder.path .. "/none", plan.count, 1e9))
-assert(bakery:begin({"engine/main.lua"}))
+assert(bakery:describe({"engine/main.lua"}))
 local builder = require(plan.builder)
 WorldCache.note(true)
 Geometry.clearPlants()

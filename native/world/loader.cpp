@@ -11,9 +11,10 @@
 #include <utility>
 
 namespace rpc::world {
-void Job::drop() {
+// The first answer counts.
+void Job::answer(State state) {
     auto expected = waiting;
-    progress.compare_exchange_strong(expected, dropped);
+    progress.compare_exchange_strong(expected, state, std::memory_order_release);
 }
 
 Loader::Loader(std::filesystem::path root, std::filesystem::path release)
@@ -26,6 +27,7 @@ Loader::~Loader() {
     }
     arrived.notify_all();
     thread.join();
+    for (const auto& job : queue) job->answer(Job::absent);
 }
 
 std::shared_ptr<Job> Loader::request(std::string name, uint32_t block, uint32_t part) {
@@ -48,9 +50,7 @@ void Loader::run() {
         queue.pop_front();
         lock.unlock();
         if (job->state() == Job::waiting) {
-            const auto result = load(*job) ? Job::ready : Job::absent;
-            auto expected = Job::waiting;
-            job->progress.compare_exchange_strong(expected, result, std::memory_order_release);
+            job->answer(load(*job) ? Job::ready : Job::absent);
         }
         lock.lock();
     }

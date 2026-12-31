@@ -28,4 +28,17 @@ alive = false
 baked:follow(100, 20, 8)
 baked:follow(500, 20, 9)
 assert(#heard == 2 and not baked.baker, "The game keeps talking to a baker that has gone")
+baker.write = function() error("Broken pipe") end
+baked = Baked.open("linden")
+baked:follow(0, 0, 0)
+baked:follow(0, 0, 6)
+assert(not baked.baker)
+
+-- Other games inherit much from Lindenholm, but not its baked world.
+for _, game in ipairs({"shop", "polizei", "autohaus"}) do assert(not Baked.open(game)) end
+
+-- Without a reader there is no use for a baker either.
+WorldCache.open = function() error("No thread left") end
+process.start = function() error("Nobody can read what it bakes") end
+assert(not Baked.open("linden"))
 process.start, os.getenv, WorldCache.open = start, getenv, open

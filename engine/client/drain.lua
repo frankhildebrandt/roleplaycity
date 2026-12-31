@@ -8,7 +8,7 @@ local function collect(queue, deadline, place)
 end
 
 -- Work off a queue from its near end within a time budget. An item whose mesh is still on its way keeps its place. In a
--- hurry, the game builds from the far end itself until it meets the disk, so it never takes longer than without one.
+-- hurry, the game builds the light items at the far end itself until it meets the disk, so it is never idle.
 return function(queue, shelf, cache, hurry, deadline, place)
     repeat
         local timely = collect(queue, deadline, place)

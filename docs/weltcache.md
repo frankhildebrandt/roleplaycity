@@ -30,9 +30,10 @@ Platte weniger als 5 GiB frei, schreibt der Bäcker nichts mehr.
 2. Er bäckt zuerst, was vom aktuellen Ort aus am größten erscheint. Nach 192 Metern
    sortiert er neu.
 3. Ein eigener Thread im Client liest Dateien und baut die Eckpunkte auf. Der
-   Spielthread fragt nur, ob etwas fertig ist, und wartet nie.
-4. Beim ersten Bild und nach einem Sprung baut der Client vom fernen Ende her selbst,
-   während die Platte das nahe Ende liefert.
+   Spielthread fragt nur, ob etwas fertig ist. Bleibt eine Antwort länger als eine
+   Viertelsekunde aus, baut er selbst, bis die Platte wieder antwortet.
+4. Beim ersten Bild und nach einem Sprung baut der Client die leichten Teile selbst,
+   während die Platte die aufwendigen Teile liefert.
 
 Endet das Spiel, endet auch der Bäcker. Startet er nicht oder bricht er ab, läuft das
 Spiel ohne ihn weiter. Der nächste Spielstart versucht es erneut. Laufen zwei Spiele
@@ -67,8 +68,10 @@ Silicon. Jede Plattform bringt deshalb ihren eigenen Index mit. Passt ein Quadra
 trotzdem nicht dazu, merkt sich der Rechner die eigene Kennung im lokalen `index`, und
 die geht vor.
 
-Fehlt der Index im Release, vergleicht der Bäcker selbst. Bis dahin baut der Client
-die noch ungeprüften Quadrate live.
+Fehlt der Index im Release, muss der Bäcker nach jeder Quelländerung alle Quadrate
+nachrechnen. Nur so ist sicher, welche gleich geblieben sind, denn jede Datei kann jedes
+Quadrat beeinflussen. Geschrieben werden auch dann nur die geänderten. Bis dahin baut der
+Client die ungeprüften Quadrate live. Mit passendem Index entfällt das Nachrechnen.
 
 ## Befehle
 
@@ -106,4 +109,4 @@ diesen Index.
 - Der erste Besuch nach der Installation ist nicht schneller als bisher.
 
 Tests: `world_cache`, `world_cache.parity`, `world_cache.stream`, `world_cache.turns`,
-`world_cache.baker` und `world_cache.repair`.
+`world_cache.silence`, `world_cache.baker` und `world_cache.repair`.

@@ -23,10 +23,10 @@ class Bakery {
 
     // False if another process bakes here already or nothing can be written.
     explicit operator bool() const { return static_cast<bool>(lock); }
-    // Whether an index for this very world exists. Without one, start a new one from the sources.
+    // Whether an index for this very world exists.
     bool informed() const { return static_cast<bool>(labels); }
-    bool begin(const std::vector<std::string>& sources) { return labels.begin(sources, blocks); }
-    bool describe(const std::vector<std::string>& sources) { return labels.describe(sources); }
+    // Name all sources of the generator before the first block and whenever more have turned up.
+    bool describe(const std::vector<std::string>& sources) { return labels.describe(sources, blocks); }
 
     // Whether the file of a block is the one this world needs.
     bool fresh(const std::string& name, uint32_t block);

@@ -20,7 +20,6 @@ struct Index::Head {
     uint32_t blocks, sources;
 };
 
-// Keep the first look at a source. Whoever edits it later must not vouch for labels that came before.
 void Index::look(const std::vector<std::string>& sources) {
     for (const auto& name : sources)
         if (!contents.contains(name)) contents.emplace(name, digestOf(name));
@@ -43,7 +42,15 @@ bool Index::at(std::size_t offset) const {
     return std::fseek(file.get(), static_cast<long>(offset), SEEK_SET) == 0;
 }
 
+// Leave nothing behind that does not fit, not even an open file. Windows would refuse to remove it.
 bool Index::open(const std::filesystem::path& path, bool writable) {
+    if (read(path, writable)) return true;
+    file.reset();
+    contents.clear();
+    return false;
+}
+
+bool Index::read(const std::filesystem::path& path, bool writable) {
     stamp = 0;
     file = world::open(path, writable ? "rb+" : "rb");
     Head head;
@@ -76,7 +83,6 @@ bool Index::create(const std::filesystem::path& path, const std::vector<std::str
         std::fwrite(unknown.data(), sizeof(uint64_t), count, file.get()) != count)
         return false;
     blocks = count;
-    contents.clear();
     return describe(sources);
 }
 

@@ -15,7 +15,9 @@ class Index {
   public:
     // Compare the listed sources in the working directory. False if the file is missing or describes another world.
     bool open(const std::filesystem::path& path, bool writable = false);
-    // Start afresh for these sources, as they are now. All labels are unknown.
+    // Keep the first look at each of these sources. Whoever edits one later must not vouch for labels that came before.
+    void look(const std::vector<std::string>& sources);
+    // Start afresh for these sources and those looked at before. All labels are unknown.
     bool create(const std::filesystem::path& path, const std::vector<std::string>& sources, uint32_t blocks);
     // Add the sources that have turned up since. The labels found so far stay valid.
     bool describe(const std::vector<std::string>& sources);
@@ -29,8 +31,8 @@ class Index {
 
   private:
     struct Head;
+    bool read(const std::filesystem::path& path, bool writable);
     bool at(std::size_t offset) const;
-    void look(const std::vector<std::string>& sources);
     uint64_t sum() const;
 
     File file;

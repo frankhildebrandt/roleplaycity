@@ -163,8 +163,9 @@ jobs:
           go build -mod=readonly -trimpath -o build/publisher ./cmd/publisher
       - name: Label the static world for the clients' caches
         continue-on-error: true
+        timeout-minutes: 10
         shell: bash
-        run: ./build/roleplaycity index build/stage --shares 4
+        run: ./build/stage/client/roleplaycity index build/stage --shares 4
       - name: Package the server, native client and world
         run: python scripts/package/release.py pack build/stage build/dist
       - name: Test the standalone Windows server with its own world

@@ -73,7 +73,6 @@ void bindBaking(sol::state& lua, sol::table& cache) {
         return bakery.finish(name, block, std::exchange(bundle, {}));
     });
     bakery.set_function("informed", &Bakery::informed);
-    bakery.set_function("begin", [](Bakery& b, Strings sources) { return b.begin(sources.value()); });
     bakery.set_function("describe", [](Bakery& b, Strings sources) { return b.describe(sources.value()); });
     cache.set_function("bakery", [](const std::string& directory, const std::string& shipped, uint32_t blocks,
                                     double budget) {

@@ -30,8 +30,10 @@ function Kiln.settle(job)
     return job:state(), job
 end
 
+-- Hold on to the reader until then.
 function Kiln.read(world, name, block, part)
-    return Kiln.settle(world:request(name, block, part))
+    local state, job = Kiln.settle(world:request(name, block, part))
+    return state, job, world
 end
 
 return Kiln
