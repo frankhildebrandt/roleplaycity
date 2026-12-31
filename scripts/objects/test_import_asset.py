@@ -30,6 +30,14 @@ def png_texture(model):
     return model.add("textures", {"source": model.add("images", {"bufferView": view, "mimeType": "image/png"})})
 
 
+def glass_triangle(alpha=0.25, **settings):
+    model = triangle()
+    pbr = {"baseColorFactor": [0.6, 0.8, 1, alpha], "metallicFactor": 0, "roughnessFactor": 0.15}
+    material = {"name": "RPC_thin_glass", "alphaMode": "BLEND", "pbrMetallicRoughness": pbr, **settings}
+    model.doc["meshes"][0]["primitives"][0]["material"] = model.add("materials", material)
+    return model
+
+
 def lit_triangle(**material):
     """A textured triangle that glows orange. The two textures hold copies of the same image."""
     model = triangle()
@@ -142,6 +150,34 @@ class ImportTests(unittest.TestCase):
         material, = Source(convert(source.encode()).model).doc["materials"]
         self.assertEqual(material, {"pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0},
                                     "doubleSided": False})
+
+    def test_thin_glass_keeps_its_opt_in_and_linear_opacity(self):
+        source = glass_triangle()
+        material = source.doc["materials"][0]
+        primitive, = source.doc["meshes"][0]["primitives"]
+        for alpha in (0.25, 0.5):
+            index = source.add("materials", glass_triangle(alpha).doc["materials"][0])
+            source.doc["meshes"][0]["primitives"].append(dict(primitive, material=index))
+        asset = convert(source.encode())
+        first, second = Source(asset.model).doc["materials"]
+        self.assertEqual(first, dict(material, doubleSided=False))
+        self.assertEqual(second["pbrMetallicRoughness"]["baseColorFactor"][3], 0.5)
+        self.assertEqual(asset.levels, [{"batches": 2, "triangles": 3}])
+        self.assertEqual(asset.textures, 0)
+
+    def test_only_plain_single_sided_thin_glass_can_blend(self):
+        for settings in ({"name": "Glass"}, {"name": "", "alphaMode": "OPAQUE"},
+                         {"alphaMode": "OPAQUE"}, {"alphaMode": "MASK"}, {"alphaCutoff": 0.2},
+                         {"alpha": 0}, {"alpha": 1}, {"doubleSided": True}, {"emissiveFactor": [1, 0, 0]}):
+            with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, "RPC_thin_glass"):
+                convert(glass_triangle(**settings).encode())
+        for field in ("baseColorTexture", "metallicRoughnessTexture", "normalTexture", "metallicFactor"):
+            source = glass_triangle()
+            material = source.doc["materials"][0]
+            target = material if field == "normalTexture" else material["pbrMetallicRoughness"]
+            target[field] = 0.2 if field == "metallicFactor" else {"index": png_texture(source)}
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "RPC_thin_glass"):
+                convert(source.encode())
 
     def test_dark_materials_carry_no_emission(self):
         source = triangle()
