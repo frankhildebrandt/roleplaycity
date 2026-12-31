@@ -9,10 +9,16 @@ local function lot(x, z)
     error(("No frontage at %g / %g"):format(x,z))
 end
 
--- Measure inwards from an actual front pipe, outwards from the wall. The shop kickboard
--- stands ahead of the plinth. Its stone pier is another 108 mm closer to the pavement.
 local pier = 0.3065
 local coastPost = 0.084 + 0.197
+
+-- The salt channel is 7 mm right of centre. On left piers the nearest
+-- half-metre joint falls 7 mm to the left of the stone's axis.
+local leftPost = coastPost - 0.014
+
+-- Measure inwards from an actual front pipe, outwards from the wall. The shop
+-- pier is 108 mm ahead of the kickboard. Grass and crack tips follow the staggered
+-- 1 m by 625 mm slab joints in landscape.glsl after rotating the house.
 local function corner(plan, name, x, z, side)
     local b = lot(x,z)
     local w, d = Frame.size(b)
@@ -42,7 +48,7 @@ local function thresholds(plan)
     shed("spur_rollspur", 0.951)
     local house = corner(plan, "Nordwall · zugewachsene Plattenfuge", -87.5,-172,1)
     house("spur_moospolster", 0.542)
-    house("spur_mauergras", 1.147)
+    house("spur_mauergras", 1.274)
     local books = corner(plan, "Lesezeichen · vom Wind verweht", -11,-172,1)
     books("spur_kehrsaum", 1.017)
     books("spur_folienrest", 0.51, 0.476, 16)
@@ -54,12 +60,14 @@ local function thresholds(plan)
     wine("spur_rollspur", 0.673)
     wine("spur_scherben", 0.548, 0.553, 13)
     local alley = corner(plan, "Marktgasse · neben dem Kellerfenster", -60,-60.125,-1)
-    alley("spur_sockelriss", 0.297)
+    alley("spur_sockelriss", 0.492)
     local gable = corner(plan, "Giebelhaus · Gras am Rohrknick", -96,-81.75,-1)
-    gable("spur_mauergras", 0.315)
-    gable("spur_sockelriss", 0.793)
+    gable("spur_wegerich", 0.241)
+    gable("spur_mauergras", 0.585)
+    gable("spur_sockelriss", 0.992)
     local mint = corner(plan, "Alte Münze · Ausblühung am Radständer", -26,-56,1)
     mint("spur_salzkruste", coastPost, pier)
+    mint("spur_wegerich", coastPost+0.259)
     local farm = corner(plan, "Hof Reese · Brotlieferung", -16,-125,1)
     farm("spur_kehrsaum", 1.141)
     farm("spur_brottuete", 0.58, 0.47, 19)
@@ -67,8 +75,8 @@ end
 
 local function waterside(plan)
     local canal = corner(plan, "Kanalweg · im Schatten der Häuser", -37.5,30,1)
-    canal("spur_mauergras", 0.315)
-    canal("spur_moospolster", 0.946)
+    canal("spur_mauergras", 0.71)
+    canal("spur_moospolster", 1.275)
     local clay = corner(plan, "Keramik · weiße Glasur am Auslauf", -37.5,101.125,-1)
     clay("spur_spuelrand", 0, pier)
     clay("spur_kalkspritzer", 0.636, 0.516, 21)
@@ -77,10 +85,10 @@ local function waterside(plan)
     seeds("spur_fugenhalm", 0.486, 0.366, -6)
     local roses = corner(plan, "Rosenkamp · aufgeplatzter Putz", 123,114,1)
     roses("spur_putzabrieb", 0.563)
-    roses("spur_mauergras", 1.166)
-    roses("spur_sockelriss", 1.623)
+    roses("spur_mauergras", 1.274)
+    roses("spur_sockelriss", 1.492)
     local east = corner(plan, "Osterallee · vor der Ausbesserung", 222,36.5,-1)
-    east("spur_sockelriss", 0.437)
+    east("spur_sockelriss", 0.181)
     east("spur_putzabrieb", 1.118)
     local roll = corner(plan, "Holm & Kroll · am Schaufenster", 222,-25,-1)
     roll("spur_rollspur", 0.911)
@@ -90,10 +98,10 @@ local function waterside(plan)
     nets("spur_spuelrand", 0, pier)
     nets("spur_salzausbluehung", 0.917, 0.612, 7)
     local fish = corner(plan, "Fisch Kühl · die letzte Eislieferung", -3492,-715,-1)
-    fish("spur_salzkruste", coastPost, pier)
+    fish("spur_salzkruste", leftPost, pier)
     fish("spur_rollspur", 0.941)
     local yard = corner(plan, "Trockendock · Salzwind", 462,3455,-1)
-    yard("spur_salzkruste", coastPost, pier)
+    yard("spur_salzkruste", leftPost, pier)
     yard("spur_kehrsaum", 1.108)
     local tools = corner(plan, "Kruse Werkzeug · hinter den Kisten", 319,3533,1)
     tools("spur_eisenfahne", 0, pier)
