@@ -11,6 +11,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
+from examples.tontechnik.casing import desk_source
 from examples.tontechnik.desks import desk
 from examples.tontechnik.drums import drums
 from examples.tontechnik.guitar import guitar
@@ -38,6 +39,8 @@ def assemble(recipe):
     models = [Model(lod) for lod in range(3)]
     for model in models:
         recipe(model)
+    if recipe in (RECIPES["ton_regie"], RECIPES["ton_mix"]):
+        return desk_source(models, large=recipe is RECIPES["ton_regie"])
     return source(models)
 
 
