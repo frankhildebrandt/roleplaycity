@@ -60,7 +60,8 @@ def material(path):
     shader.inputs["Roughness"].default_value = roughness
     shader.inputs["Metallic"].default_value = metal
     mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
-    if path.stem == "kneipe_flaschenoeffner":
+    if path.stem in {"kneipe_flaschenoeffner", "kneipe_zapfanlage", "kneipe_tresen",
+                     "kneipe_tresen_kurz", "kneipe_tresenecke", "kneipe_regal"}:
         blade(mat.node_tree, shader, path.with_name(path.stem + "_orm.png"))
     return mat
 
