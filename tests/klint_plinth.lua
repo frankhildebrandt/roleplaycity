@@ -118,14 +118,28 @@ for seed=0,139 do
         function k:tri(x,y,z,u,v,w,a,c,d)
             assert(z==w and w==d and (u-x)*(c-y)>(v-y)*(a-x))
             if z<7 then
-                assert(abs(z-6.925)<1e-6 and abs(x-side*(b.w/2-0.8))<0.19)
+                assert(abs(z-6.925)<1e-6 and abs(x-side*(b.w/2-0.28))<0.19)
                 stain=true
             end
             n=n+1
         end
-        patches(k,b)
+        patches(k,b,2,true)
         assert(stain==(level==0 and (seed+2+side)%7~=0))
         assert(n<42 and (level==0 or n==0))
     end
+end
+
+-- A meter needs a blind bay and must reach the wall behind the street line.
+for count=0,1 do
+    local b = {seed=3,style="loft",w=count==0 and 11.6 or 14,d=14}
+    local k = {panel=ignore,tri=ignore,detail=0}
+    local meter = false
+    function k:box(x,y,z,w,h,d)
+        if h~=0.7 then return end
+        assert(abs(x)-w/2>2.8 and z-d/2<=b.d/2-0.12 and z+d/2>b.d/2)
+        meter=true
+    end
+    patches(k,b,count,false)
+    assert(meter==(count==0))
 end
 print(("Klint · %d splashed piers, %d shoots, at most %d plinth triangles"):format(wet,plants,peak))

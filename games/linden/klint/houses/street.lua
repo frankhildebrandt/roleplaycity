@@ -71,29 +71,26 @@ end
 return function(k, b)
     local z = b.d/2
     ends(k, b)
-    patches(k,b)
     local rough = b.style == "tenement" or b.style == "estate"
     local plan = not b.store and Rooms.plan(b,true)
     local loading = b.style == "mill" or b.style == "loft" or b.style == "quay"
-    local gap = 2
+    local gap = b.store and 7.3 or b.shop and 7 or b.style=="finance" and 4.5
+        or b.style=="luxury" and 3.4 or loading and 3.25 or 2
+    local span = b.w/2-gap-0.32
+    local count = math.floor(span/2.63)
+    patches(k,b,count,rough)
     if b.store then
         Retail.draw(k,b)
-        gap = 7.3
     elseif b.shop then
         Shops.draw(k, b)
-        gap = 7
     elseif b.style == "finance" or b.style == "luxury" then
         portico(k, b, z)
-        gap = b.style == "finance" and 4.5 or 3.4
     elseif loading then
         shutter(k, 0, z, 5.6, shutters[b.seed%#shutters+1])
-        gap = 3.25
     else
         residential(k, z, rough)
     end
     for s = -1, 1, 2 do
-        local span = b.w/2-gap-0.32
-        local count = math.floor(span/2.63)
         for i = 1, count do
             local x = s*(gap+(i-0.5)*span/count)
             if rough and (b.seed+i+s)%7 == 0 then
