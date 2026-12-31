@@ -2,10 +2,14 @@ local M = require("games.linden.scenery.materials")
 local Cloth = require("games.linden.klint.quarters.cloth")
 local Patina = require("games.linden.klint.quarters.patina")
 local face = require("games.linden.scenery.traces.paint").face
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").moscow
 local petrol, brass = M.iron+0x17484d, M.iron+0xcf9952
 local jade, cream = M.iron+0x40988c, M.iron+0xffe6af
 local clay, saffron = M.iron+0xb44832, M.iron+0xf2a539
 local timber = M.exterior(M.planks)+0x80462d
+local blossoms = {[clay]=plans.clay, [cream]=plans.cream}
 
 -- Enamel wedges and a raised sun share the same centre on the brass sill.
 local function sunrise(k, x, y, z, width, height, color)
@@ -84,14 +88,9 @@ end
 local function flowers(k, x, y, z, color)
     k:box(x,y,z,1.54,0.28,0.42,timber)
     k:box(x,y+0.13,z,1.61,0.06,0.46,brass)
-    for i = -1, 1 do
-        local u = x+i*0.47
-        k:oval(u,y+0.29,z+0.04,0.31,0.26,0.28,6,M.leaves+0x527432)
-        if k.detail == 0 then
-            k:ball(u+0.06,y+0.43,z+0.2,0.12,color)
-            k:ball(u-0.11,y+0.28,z+0.29,0.09,color)
-        end
-    end
+    local earth = k:at(x,y+0.166,z)
+    Crate.bed(earth,1.46,0.34,0,M.soil+0x493024)
+    sill(earth,1.46,blossoms[color])
 end
 
 -- Fold a worn runner over a free handrail, clear of the projecting enamel and planters.

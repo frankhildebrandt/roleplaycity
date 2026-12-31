@@ -1,10 +1,14 @@
 local M = require("games.linden.scenery.materials")
 local Patina = require("games.linden.klint.quarters.patina")
 local trough = require("games.linden.klint.quarters.trough")
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").mexico
 local paint = M.exterior(M.plaster)
 local cobalt, jade, clay = paint+0x20426b, paint+0x148783, paint+0xc34c31
 local ivory, maize, pink = paint+0xffebbc, paint+0xffb52d, paint+0xd93268
 local iron = M.iron+0x283335
+local blossoms = {[pink]=plans.pink, [maize]=plans.maize, [ivory]=plans.ivory, [clay]=plans.clay}
 
 -- A painted ferry rounding the headland in the empty seventh bay on the west wall.
 local function harbour(k, b)
@@ -67,16 +71,9 @@ end
 -- Shallow troughs clip onto the street grilles and projecting oriel sills.
 local function flowers(k, x, colour, index, street)
     trough(k,x,index,street,clay,maize,iron)
-    for i=-2,2 do
-        local u = x+i*0.39
-        local y = 0.94+0.08*math.sin(i*4+x)
-        k:oval(u,y,0.4,0.32,0.19,0.23,5,M.leaves+0x49713a)
-        k:ball(u+0.08,y+0.11,0.53,0.14,colour)
-        if k.detail == 0 then
-            k:ball(u-0.14,y+0.02,0.59,0.085,colour)
-            k:ball(u,y+0.15,0.63,0.042,ivory)
-        end
-    end
+    local earth = k:at(x,0.89,0.29)
+    Crate.bed(earth,2.05,0.36,0,M.soil+0x493024)
+    sill(earth,2.05,blossoms[colour])
 end
 
 -- The canvas clears the fire escape on the other half of the house.
