@@ -6,7 +6,6 @@ local Tiles = require("engine.client.tiles")
 local Grid = require("engine.world.grid")
 -- The place changes again and again before the meshes for the last one have arrived. The new view has to appear anyway.
 local jobs, quiet = {}, function() end
-TerrainBatch = TerrainBatch or {new = function() return {add = quiet} end}
 
 local function mesh()
     return {upload = quiet, bytes = function() return 1 end, release = quiet}
@@ -28,7 +27,7 @@ local function answer(state)
 end
 
 local patch = Ground.patch
-Ground.patch = mesh
+Ground.patch = Geometry.new
 local baked = {world = {request = request}, plan = Plan, shelf = function(self, address) return Shelf.new(self, address) end}
 
 for _, state in ipairs({"ready", "absent"}) do
