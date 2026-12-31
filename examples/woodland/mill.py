@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from functools import cache
-from math import cos, sin, tau
+from math import cos, sin
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from examples.gaengeviertel.surfaces import grain, tile
 from examples.inselleben.finishes import wood
 from examples.restaurant.model import take_face
-from examples.woodland import saw_finishes
+from examples.woodland import bark, saw_finishes
 from examples.woodland.boards import wall
 from examples.woodland.coating import coat
 from examples.woodland.cyclone import cyclone
@@ -94,19 +94,6 @@ def rings(fresh=False):
 
 
 @cache
-def bark():
-    """Split the bark into narrow longitudinal scales and shade the sheltered underside."""
-    rng = np.random.default_rng(42)
-    ridges = grain(rng, (48, 224), 4).astype("float32")
-    strips = np.asarray(Image.fromarray(ridges).resize((224, 384)))
-    fissure = strips+.22*grain(rng, strips.shape, 4)
-    shade = 14*strips + 9*grain(rng, strips.shape, 8) + rng.normal(0, 7, strips.shape)
-    shade -= 39*np.exp(-(fissure/.19)**2)
-    shade -= 22*np.maximum(0, -np.sin(np.linspace(0, tau, shade.shape[1])))
-    return coat(tile([105, 75, 55]+shade[..., None]).convert("RGB"), .9, depth=1.6)
-
-
-@cache
 def sleeper():
     """Stain the oak against the ground and at the four load points under the bottom logs."""
     oak = np.asarray(wood("#72482F"), float)
@@ -126,9 +113,8 @@ def sleeper_end():
 
 def trunk(m, at, length, angle, radius=.276, sides=12, fresh=False):
     """Rotate the checks on both ends and return the actual bearing height of the faceted log."""
-    log = m.disc(bark(), at, radius, length, "+y", sides)
-    if cos(angle) < 0:
-        log.uv0[:, 1] = 1-log.uv0[:, 1]
+    log = m.disc(bark.surface(fresh), at, radius, length, "+y", sides)
+    bark.wrap(log, fresh, angle, length)
     x, _, z = at
     rotation = np.array(((cos(angle), -sin(angle)), (sin(angle), cos(angle))))
     radial = log.positions[:, (0, 2)] - (x, z)
