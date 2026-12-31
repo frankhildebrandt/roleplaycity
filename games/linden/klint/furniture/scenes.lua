@@ -10,6 +10,7 @@ local Live = require("games.linden.scenery.traces.models.live")
 local Lost = require("games.linden.scenery.traces.models.lost")
 local Tools = require("games.linden.scenery.traces.models.tools")
 local Yard = require("games.linden.scenery.traces.models.yard")
+local incline = require("games.linden.klint.furniture.incline")
 
 local function luggage(k,item)
     local carpet = item.seed%2==0 and 0x632730 or 0x254942
@@ -56,12 +57,14 @@ local function landing(k)
     Fishery.fender(k:at(0.13,0.023,0.35,7))
 end
 
-local function soundcheck(k)
+-- The heavy cases stand flush on the falling forecourt, with the set list on the paving in front of them.
+local function soundcheck(k,item)
+    k = incline(k,item)
     Live.gitarrenkoffer(k:at(-0.54,0,-0.07,-8))
     Live.verstaerker(k:at(0.025,0,-0.05))
     if k.detail>0 then return end
     Live.plattenkiste(k:at(0.59,0,0.08,14))
-    Live.setliste(k:at(-0.49,0.021,0.24,84))
+    Live.setliste(k:at(-0.49,-0.0015,0.24,84))
 end
 
 local function bench(k)
