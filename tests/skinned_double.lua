@@ -132,11 +132,18 @@ function Rig:field()
     return {at = function() return 0, 0, 0 end}
 end
 
--- Positions and triangles of a whole mesh in any model, such as one detail level of a prop.
+-- Positions and triangles of a whole mesh in any model, such as one detail level of a prop with all its materials.
 function Double.mesh(path, name)
-    local glb = library({path = path})
-    local primitive = assert(mesh(glb, name), path .. " misses " .. name)
-    return read(glb, primitive.attributes.POSITION), read(glb, primitive.indices)
+    local glb, points, corners = library({path = path}), {}, {}
+    for _, item in ipairs(glb.meshes) do
+        for _, primitive in ipairs(item.name == name and item.primitives or {}) do
+            local first = #points / 3
+            for _, i in ipairs(read(glb, primitive.indices)) do corners[#corners + 1] = first + i end
+            for _, value in ipairs(read(glb, primitive.attributes.POSITION)) do points[#points + 1] = value end
+        end
+    end
+    assert(#corners > 0, path .. " misses " .. name)
+    return points, corners
 end
 
 -- Bind positions of the vertices a mesh really draws, each with its four weighted joints.
