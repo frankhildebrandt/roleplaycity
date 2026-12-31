@@ -115,38 +115,41 @@ float contactShade(float dist) {
 
 // Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall. In
 // a room the scattered share is larger.
-vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float sharp) {
     if (ray.energy == vec3(0.0)) return ray.energy;
     vec3 light = base * (scattered + (1.0 - scattered) * max(dot(n, ray.direction), 0.0));
-    if (film > 0.0 || sheen != vec3(0.0)) light += glint(n, v, ray.direction, sheen, film, gloss) * 0.09;
+    if (sharp > 0.0) light += glint(n, v, ray.direction, sheen, film, sharp) * 0.09;
     return ray.energy * light;
 }
 
 // Two headlights in one cone mirror in a wet road from their own places.
-vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, gloss);
-    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, gloss) +
-                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, gloss));
+vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float sharp) {
+    if (ray.energy == vec3(0.0)) return vec3(0.0);
+    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, sharp);
+    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, sharp) +
+                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, sharp));
 }
 
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    bool shiny = film > 0.0 || sheen != vec3(0.0);
+    float sharp = film > 0.0 || sheen != vec3(0.0) ? highlightPower(gloss) : 0.0;
     uvec4 nearby = lampsNearby();
     LampRay daylight = daylightRay();
-    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, gloss)
-                 + windowLight(daylight, 0.45, base, n, v, sheen, film, gloss);
+    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, sharp)
+                 + windowLight(daylight, 0.45, base, n, v, sheen, film, sharp);
+    if (lampAt(nearby, 0) == 255) return windows;
+    LampView view = lampView();
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
         if (a == 255) break;
         int b = lampAt(nearby, i + 1);
         LampRay first, second;
-        lampPair(a, b, n, first, second);
+        lampPair(a, b, n, view, first, second);
         vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
         sum += base * (first.energy * diffuse.x + second.energy * diffuse.y);
-        if (!shiny) continue;
-        sum += lampGlint(first, n, v, sheen, film, gloss) * 0.09;
-        sum += lampGlint(second, n, v, sheen, film, gloss) * 0.09;
+        if (sharp == 0.0) continue;
+        sum += lampGlint(first, n, v, sheen, film, sharp) * 0.09;
+        sum += lampGlint(second, n, v, sheen, film, sharp) * 0.09;
     }
     return sum * lampsBeside(daylight) + windows;
 }
@@ -325,7 +328,7 @@ void main() {
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);
-    if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
+    if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, highlightPower(gloss)) * 0.04;
     bool framed = tagged(0x0a) || tagged(0x0b), furnished = framed || tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
     if (amount < 1.0 || framed) {

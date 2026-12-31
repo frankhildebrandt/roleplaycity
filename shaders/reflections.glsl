@@ -1,9 +1,16 @@
 uniform sampler2D reflectionMap;
 
+float highlightPower(float gloss) {
+    return exp2(2.0 + 9.0 * gloss);
+}
+
 // Blinn's half vector stretches highlights toward the viewer, like lamps on a real wet street.
-float highlight(vec3 n, vec3 v, vec3 l, float gloss) {
-    float sharp = exp2(2.0 + 9.0 * gloss);
+float blinn(vec3 n, vec3 v, vec3 l, float sharp) {
     return pow(max(dot(n, normalize(v + l)), 0.0), sharp) * (sharp + 8.0) * 0.0398;
+}
+
+float highlight(vec3 n, vec3 v, vec3 l, float gloss) {
+    return blinn(n, v, l, highlightPower(gloss));
 }
 
 float fresnel(float facing) {
