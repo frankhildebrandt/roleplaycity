@@ -5,6 +5,7 @@ local Levels = require("games.linden.levels")
 local Simulation = require("engine.simulation")
 local Protocol = require("engine.protocol")
 local World = require("engine.world")
+local mesh = require("tests.lookout_mesh")
 local buildings = require("games.linden.island.buildings")
 local client = World.new(Game.layout)
 
@@ -120,6 +121,7 @@ end
 
 local count = 0
 for _, site in ipairs(buildings) do
+    if site.kind == "lookout" or site.kind == "barn" then mesh(site) end
     if site.kind == "lookout" then
         route(site, false)
         route(site, true)

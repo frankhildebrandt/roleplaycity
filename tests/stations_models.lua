@@ -1,7 +1,35 @@
 local Stations = require("games.linden.island.stations")
 local Scenery = require("games.linden.scenery.stations")
+local Paving = require("games.linden.scenery.stations.paving")
+local Frame = require("games.linden.scenery.city.frame")
 local Probe = require("tests.traces_probe")
+local Surfaces = require("tests.coastline_probe")
 local budgets, peak = {11000, 6800, 1500, 300}, {0, 0, 0, 0}
+local origin = {x = 0, y = 0, z = 0, yaw = 0}
+local apron = {x = 5.5, y = 0, z = 0, w = 19, h = 0.16, d = 16}
+local shapes = {}
+
+-- Compare in one local frame so elevation, heading and colour cannot disguise duplicate layouts.
+local function paving(site, level)
+    local g = Probe.new()
+    Paving.draw(Frame.new(g, origin, origin, level), site)
+    return g
+end
+
+local markings = paving(Stations.list[1], 1)
+local function checkPaving(site)
+    local near = paving(site, 0)
+    assert(markings:same(paving(site, 1)), site.id)
+    assert(near:same(paving(site, 0)), "Changing wear at " .. site.id)
+    assert(near.bottom < markings.bottom, "Drain not seated in the asphalt at " .. site.id)
+    assert(near.top > 0.1, "Missing island scrape at " .. site.id)
+    local shape = near:signature()
+    assert(not shapes[shape], site.id .. " duplicates " .. tostring(shapes[shape]))
+    shapes[shape] = site.id
+
+    local surfaces = Surfaces.new(apron, 0, true)
+    Paving.draw(Frame.new(surfaces, origin, origin, 0), site)
+end
 
 -- Keep the mast visible on the horizon, with successively lighter meshes.
 local function geometry(site)
@@ -44,6 +72,7 @@ end
 
 for _, site in ipairs(Stations.list) do
     geometry(site)
+    checkPaving(site)
     signs(site)
 end
 print("Station triangles per LOD " .. table.concat(peak," / "))
