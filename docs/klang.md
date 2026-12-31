@@ -62,6 +62,8 @@ addiert die Druckwellen eines gezackten Blitzes und das Echo der Landschaft.
 Die Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 [Der Zuschnitt](../scripts/sounds/bake.py) benötigt NumPy und die separaten
 48-kHz-Originale. Für Spiel, Build und Tests genügen die eingecheckten WAVs.
+Die Originale der Schritte sind nicht aufbewahrt. Für einen anderen Zuschnitt
+müssen sie neu erzeugt werden.
 
 ## Schritte
 
