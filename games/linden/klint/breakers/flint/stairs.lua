@@ -1,9 +1,10 @@
 local shaft = require("games.linden.klint.breakers.shaft")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.flint.site")
 local M = require("games.linden.scenery.materials")
 local Stairs = {}
 local x,w,front,back,turn = Site.centre,Site.width,Site.front,Site.back,Site.turn
-local wood,metal,glass = M.planks+0xb37a4e,M.iron+0x21242a,M.pane+0xd5e6e4
+local wood,metal,glass = M.planks+0xb37a4e,M.iron+0x21242a,Glass.screen(225)
 local depth = (front-turn)/Site.count
 local span = front-back
 

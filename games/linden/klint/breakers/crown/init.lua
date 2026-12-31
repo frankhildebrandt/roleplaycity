@@ -1,4 +1,5 @@
 local Leaf = require("games.linden.doors.leaf")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.crown.site")
 local Buckets = require("engine.world.buckets")
 local Crown = {}
@@ -26,6 +27,7 @@ function Crown.doors(place)
             c=math.cos(Site.yaw),s=math.sin(Site.yaw)}
         local d = place(origin,spec,i)
         d.floor = spec.floor
+        if spec.style=="steel" then d.tint = Glass.solar(245) end
         Leaf.pose(d.leaves[1],0,d.leaves[1].box)
         d.travel,d.leaves[1].travel = spec.travel,spec.travel
     end
