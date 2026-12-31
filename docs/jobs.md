@@ -28,6 +28,8 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 | Protokoll lesen | Protokoll der Akten oder der Werkstatt |
 | Leute einstellen und befördern | Siehe oben |
 
+Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, solange der neue Rang ihn erlaubt. Beim Wechsel der Dienststelle oder beim Verlust des Dienstrechts endet er. Das gilt auch, wenn die Änderung während deiner Abwesenheit passiert.
+
 ## Türen
 
 Polizei, Klinik und Werkstatt schließen alle Türen im eigenen Gebäude. Weitere Türen ordnet die Serverleitung zu: davor stellen, im Job **Türen** öffnen, **Tür vor mir zuordnen**. Ein Tipp auf **Alle Ränge mit dem Recht** stellt den niedrigsten Rang ein, der sie noch schließen darf. Eine Tür gehört immer nur einem Job.
@@ -38,13 +40,15 @@ Verschlossene Türen gehen von selbst wieder auf, sobald niemand mehr online ist
 
 Die Serverleitung wählt die Modelle und richtet Stellplätze ein. Ein Stellplatz entsteht dort, wo sie steht oder ihr Wagen parkt, und zeigt in dieselbe Richtung. Auch Modelle können einen niedrigsten Rang haben. Am Anfang ist jeder Fuhrpark leer.
 
-Holen und Zurückgeben klappt bis 40 Meter um einen Stellplatz. Jede Figur holt einen Wagen, fahren dürfen ihn alle aus dem Job mit dem Recht. Wer den Job oder das Spiel verlässt, gibt den Wagen an die Kollegin oder den Kollegen am Steuer ab. Sonst verschwindet er.
+Bis 40 Meter um einen Stellplatz kannst du einen Wagen holen oder zurückgeben. Der Mindestrang des Modells gilt beim Abholen. Fahren darf jedes Mitglied des Jobs mit Fuhrparkrecht, auch außerhalb des Dienstes.
+
+Wer das Fahrrecht verliert, muss den Fahrersitz freigeben. Ein geliehener Wagen bleibt bei dem Mitglied, das ihn geholt hat. Verlässt dieses Mitglied den Job oder das Spiel oder verliert es das Fuhrparkrecht, kann die Person am Steuer den Wagen übernehmen. Dafür braucht sie das Fahrrecht und darf selbst keinen Wagen ausgeliehen haben. Andernfalls geht der Wagen an den Fuhrpark zurück.
 
 Pro Modell gibt es derzeit nur zwei zusätzliche Wagen auf der ganzen Insel. Fuhrpark, Adminmenü und Conway teilen sie sich.
 
 ## Hotline
 
-Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Wer anruft, sieht nur den Namen der Hotline, auch danach in der Anrufliste. Die angerufene Person sieht die Nummer der anrufenden. Ruft sie selbst zurück, erscheint ihre eigene Nummer. Mit dem Dienst endet auch die Anmeldung.
+Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Wer anruft, sieht nur den Namen der Hotline, auch danach in der Anrufliste. Die angerufene Person sieht die Nummer der anrufenden. Ruft sie selbst zurück, erscheint ihre eigene Nummer. Mit dem Dienst endet auch die Anmeldung. Wer sich abmeldet oder die Berechtigung verliert, kann einen klingelnden Hotline-Anruf nicht mehr annehmen. Ein laufendes Gespräch über die Hotline endet dabei ebenfalls. Private Telefonate bleiben verbunden.
 
 ## Gehalt
 

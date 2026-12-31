@@ -45,47 +45,58 @@ sudo -u postgres createdb --owner=rpcity-play roleplaycity
 echo 'RPC_DATABASE="host=/run/postgresql dbname=roleplaycity user=rpcity-play"' | sudo tee /etc/roleplaycity/game.env
 ```
 
-Danach die aktuelle [Unit](../deploy/systemd/roleplaycity-game.service) nach `/etc/systemd/system` kopieren, `sudo systemctl daemon-reload` ausführen und den Spielserver neu starten. Die Tabellen legt er selbst an. Die Reihenfolge ist wichtig: Ist `RPC_DATABASE` gesetzt und die Datenbank beim Start nicht erreichbar, bricht der Server mit einer Meldung ab, statt mit leeren Kontaktbüchern zu beginnen. Fällt sie erst im Betrieb aus, spielt er weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
-
-Die Sicherung geht im laufenden Betrieb:
+Diese Befehle gelten für einen neuen Server mit Standardport. Auf dem bestehenden Spielhost ist bereits ein eigener Cluster `16/roleplaycity` eingerichtet. Er nimmt nur lokale Verbindungen über `/run/postgresql` am Port `55464` an. Dort die bestehende `game.env` beibehalten. Bei allen folgenden Befehlen den tatsächlichen Port aus `RPC_DATABASE` benutzen. Vor dem ersten Spielwechsel müssen Datenbankname, Rolle, Cluster und Socket stimmen.
 
 ```sh
-sudo -u postgres pg_dump --format=custom roleplaycity > roleplaycity.dump
+pgport=55464
+sudo -u rpcity-play -g rpcity-world psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT current_database(), current_user, current_setting('cluster_name'), inet_server_addr() IS NULL"
 ```
 
-Beim Löschen eines Spielstands auch die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Die [Unit](../deploy/systemd/roleplaycity-game.service) beim freigegebenen Wechsel nach `/etc/systemd/system` kopieren und `sudo systemctl daemon-reload` ausführen. Beim nächsten Start legt der Spielserver die Tabellen und die Spalte `job_members.shift_desk` für Dienste in Zivil selbst an. Bei gesetztem `RPC_DATABASE` und fehlender Verbindung bricht der Start ab. Fällt die Datenbank im Betrieb aus, spielt der Server weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
+
+Eine Sicherung im laufenden Betrieb erstellen und ihr Inhaltsverzeichnis prüfen.
 
 ```sh
-sudo -u postgres psql roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom roleplaycity > roleplaycity.dump
+pg_restore --list roleplaycity.dump
 ```
 
-Die Zustimmung zu den Regeln hängt am Konto und bleibt bei einem Neuanfang bestehen. Soll das ganze Konto verschwinden, auch sie entfernen:
+Beim Löschen eines Spielstands auch die Jobzuordnung und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
-sudo -u postgres psql roleplaycity -c "DELETE FROM consents WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+```
+
+Die Zustimmung zu den Regeln und die Jobhistorie bleiben bei einem Neuanfang bestehen. Bei einer Kontolöschung auch die Zustimmung entfernen und die Namen im Jobprotokoll für beide Figuren ersetzen.
+
+```sh
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM consents WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE job_log SET subject = 'Gelöscht', figure = '' WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
 
 Das Protokoll der Werkstatt soll Missbrauch nachweisen und bleibt deshalb auch bei einem Neuanfang stehen. Bei einer Löschung des Kontos den Namen darin ersetzen:
 
 ```sh
-sudo -u postgres psql roleplaycity -c "UPDATE car_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
-sudo -u postgres psql roleplaycity -c "UPDATE car_log SET driver = 'Gelöscht' WHERE driver = 'NAME'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE car_log SET driver = 'Gelöscht' WHERE driver = 'NAME'"
 ```
 
 Ohne das Spiel lässt es sich so auslesen, die neuesten 50 Einträge zuerst:
 
 ```sh
-sudo -u postgres psql roleplaycity -c "SELECT at, name, account, role, car, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
 ```
 
 Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:
 
 ```sh
-sudo -u postgres psql roleplaycity -c "DELETE FROM record_log WHERE name = 'NAME' OR subject LIKE '%NAME%'"
-sudo -u postgres psql roleplaycity -c "UPDATE records SET author = replace(author, 'NAME', 'Gelöscht'), editor = replace(editor, 'NAME', 'Gelöscht')"
-sudo -u postgres psql roleplaycity -c "UPDATE tickets SET officer = 'Gelöscht' WHERE officer = 'NAME'"
-sudo -u postgres psql roleplaycity -c "SELECT id, title FROM records WHERE title || body LIKE '%NAME%'"
-sudo -u postgres psql roleplaycity -c "SELECT department, person FROM persons WHERE notes LIKE '%NAME%'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM record_log WHERE name = 'NAME' OR subject LIKE '%NAME%'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE records SET author = replace(author, 'NAME', 'Gelöscht'), editor = replace(editor, 'NAME', 'Gelöscht')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPDATE tickets SET officer = 'Gelöscht' WHERE officer = 'NAME'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT id, title FROM records WHERE title || body LIKE '%NAME%'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT department, person FROM persons WHERE notes LIKE '%NAME%'"
 ```
 
 Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **I → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
