@@ -11,7 +11,7 @@ local Breath = require("games.linden.diving.breath")
 -- One authoritative speed for movement, contacts, footsteps and remote animation alike.
 return function(world, player, move, dt, radius)
     local state = player.state
-    Acts.tick(player, dt)
+    Acts.tick(player, dt, move)
     if state.depth then return Dive.swim(world, player, move, dt, radius) end
     if state.air then Breath.recover(state, dt) end
     local fixed = state.climb or state.car or state.ragdoll or state.sitting or state.bed or state.activity == 3 or state.activity == 4

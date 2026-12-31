@@ -34,6 +34,7 @@ local function stroke(f, id)
     f.player.state.wave, f.player.state.emote = 2, id
     before = rest
     for frame = 1, 120 do
+        if Emotes[id].sustain and frame == 91 then f.player.state.wave = 0 end
         f:step(1 / 60)
         local now, brow = sample(f), f.motion.act.brow
         local step = apart(now, before) / scale

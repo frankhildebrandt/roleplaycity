@@ -32,11 +32,12 @@ local function click(area, expected)
 end
 
 local function command(i)
-    if i <= 12 then return "emote:" .. i end
-    return i <= 18 and "walk:" .. (i - 12) or "seat:" .. (i - 18)
+    if i <= 13 then return "emote:" .. i end
+    return i <= 19 and "walk:" .. (i - 13) or "seat:" .. (i - 19)
 end
 
-assert(#Catalog.emote == 12 and #Catalog.walk == 6)
+assert(#Catalog.emote == 13 and #Catalog.walk == 6)
+assert(Catalog.emote[13] == "Tanzen" and #require("games.linden.gestures.icons") == 13)
 assert(Catalog.emote[1] == "Winken" and Catalog.emote[12] == "Herz")
 assert(#Catalog.seat == 3 and Catalog.seat[1] == "Automatisch" and Catalog.seat[3] == "Übereinander")
 assert(Catalog.walk[1] == "Natürlich" and Catalog.walk[6] == "Wuchtig")
@@ -50,7 +51,9 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
     local l = Layout.new()
     assert(l.panel.x > 0 and l.panel.x + l.panel.w < width)
     assert(l.panel.y > 0 and l.panel.y + l.panel.h < height)
-    assert(#l.items == 21)
+    assert(#l.items == 22)
+    assert(l.items[13].w == l.items[1].w * 3 + l.gap * 2)
+    assert(l.items[13].y + l.items[13].h < l.headings.walk and l.headings.walk < l.items[14].y)
     for i, area in ipairs(l.items) do
         assert(area.w >= 120 and area.h >= 32)
         assert(Layout.itemAt(l, area.x, area.y) == i)
@@ -66,20 +69,42 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
     assert(not menu.active)
 end
 
-for i = 1, 21 do
+for i = 1, Layout.count do
     menu:open(player)
-    for row = 1, math.floor((i - 1) / 3) do step({key = key.down}) end
-    for column = 1, (i - 1) % 3 do step({key = key.right}) end
+    local slot = i <= 13 and i or i + 2
+    for row = 1, math.floor((slot - 1) / 3) do step({key = key.down}) end
+    for column = 1, (slot - 1) % 3 do step({key = key.right}) end
     step({key = key.enter}, command(i))
     menu:render()
 end
+
+-- Cross the wide button from each column, then reopen mid-dance to stop with one confirmation.
+for column = 1, 3 do
+    menu:open(player)
+    for _ = 2, column do step({key = key.right}) end
+    for _ = 1, 4 do step({key = key.down}) end
+    assert(menu.index == 13)
+    step({key = key.down})
+    assert(menu.index == 13 + column)
+    step({key = key.up})
+    step({key = key.up})
+    assert(menu.index == 9 + column)
+end
+menu:open({state = {emote = 13, wave = 0.8}})
+assert(menu.index == 13 and menu.dancing)
+step({key = key.enter}, "emote:13")
+local buttons = require("games.linden.gamepad.layouts")
+assert(buttons.foot.rightshoulder == string.byte("J"))
+menu:open(player)
+for _ = 1, 4 do step({key = buttons.menu.dpdown}) end
+step({key = buttons.menu.a}, "emote:13")
 
 -- Tab jumps to the server's saved style. Selection never writes to the player snapshot.
 for id in ipairs(Catalog.walk) do
     player.state.walk = id
     menu:open(player)
     step({key = key.tab})
-    assert(menu.index == 12 + id)
+    assert(menu.index == 13 + id)
     step({key = key.enter}, "walk:" .. id)
     assert(player.state.walk == id)
 end
@@ -89,15 +114,15 @@ for id in ipairs(Catalog.seat) do
     menu:open(player)
     step({key = key.tab})
     step({key = key.tab})
-    assert(menu.index == 18 + id)
+    assert(menu.index == 19 + id)
 end
 step({key = key.tab})
 assert(menu.index == 1)
 step({key = key.up})
-assert(menu.index == 19)
+assert(menu.index == 20)
 step({key = key.down})
 step({key = key.left})
-assert(menu.index == 21)
+assert(menu.index == 22)
 step({key = key.right})
 step({held = key.down})
 step({key = key.space}, "emote:4")
@@ -125,10 +150,12 @@ for _, cancel in ipairs({{key = key.escape}, {key = string.byte("J")}, {button =
 end
 menu:open(player)
 width, height = 560, 420
-click(Layout.new().items[17], "walk:5")
+click(Layout.new().items[18], "walk:5")
 assert(player.state.walk == 6)
 input, window = previousInput, previousWindow
 
 require("tests.emote_clock")
 require("tests.emote_motion")
 require("tests.emote_transitions")
+require("tests.dance")
+require("tests.dance_pose")

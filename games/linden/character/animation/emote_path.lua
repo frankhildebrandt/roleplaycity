@@ -41,10 +41,10 @@ local function fitted(turn, key, i, depth)
 end
 
 -- Keep the beat while the hand approaches or leaves. The wrist can trail the sweep of the elbow.
-local function target(path, emote, t, depth)
+local function target(path, emote, t, depth, sign)
     local a, b = path[1], path[2]
-    local beat = emote.beat(t)
-    local late = emote.trail and emote.beat(t - emote.trail) or beat
+    local beat = emote.beat(t, sign)
+    local late = emote.trail and emote.beat(t - emote.trail, sign) or beat
     for i = 1, 3 do
         Rotation.mix(fitted(goal[i], a, i, depth), fitted(second, b, i, depth), i == 3 and late or beat)
     end
@@ -139,7 +139,7 @@ function Path.apply(keys, arm, act, frame, free)
     local progress = min(act.progress, t / emote.span)
     local path = keys[emote][arm.name]
     local guide = act.lowering and path.down or path.up
-    arc(shown, guide, target(path, emote, t, depth), progress, depth, 1, weight)
+    arc(shown, guide, target(path, emote, t, depth, arm.sign), progress, depth, 1, weight)
     shape(shown.shape, emote, progress, weight)
     arm.path, arm.amount = path, max(arm.amount, ease(progress, 0, 1) * weight)
 end
