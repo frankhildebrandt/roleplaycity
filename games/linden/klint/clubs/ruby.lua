@@ -154,8 +154,9 @@ function Ruby.lights(lamp)
     lamp(-4.12,2.61,-3.2,6.3,0xffaf67,1.43)
     lamp(4.32,2.61,-2.63,6.2,0xffbc8b,1.13)
     lamp(-5.43,2.13,-10,5.9,0xf12539,2.29)
-    lamp(3.82,2.1,-10.93,7.96,0xff9a86,1.45)
-    lamp(-2.06,2.41,-15.64,6.4,0xff8872,1.27)
+    -- Let the light over the bistro tables meet the booth light at the stage lip.
+    lamp(2.44,2.1,-10.93,7.96,0xff9a86,1.34)
+    lamp(-2.96,2.47,-15.33,6.4,0xff8872,1.34)
 end
 
 return Ruby
