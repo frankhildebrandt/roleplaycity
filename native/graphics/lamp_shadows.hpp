@@ -20,6 +20,8 @@ class LampShadows {
   public:
     static constexpr int faces = 6;
     static_assert(faces == Spots::layer);
+    // Scenery closer to the lamp casts no shadow.
+    static constexpr float nearClip = 0.5f;
 
     // A place in the atlas. The shadow and the wider reach of the light fade in once it has been drawn.
     struct Place {

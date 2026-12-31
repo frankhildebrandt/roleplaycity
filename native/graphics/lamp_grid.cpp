@@ -34,6 +34,27 @@ bool LampSphere::Beam::lights(Vector3 center, float size) const {
     return along > -around && aside - cone.slope * along < around * std::sqrt(1 + cone.slope * cone.slope);
 }
 
+// Follow the light through the outline of the cell to the face of the slab that it meets first.
+bool Slab::hides(const LampSphere& lamp, Vector3 center, float size) const {
+    const auto& from = lamp.center;
+    const float low = center.y - size / 2, high = center.y + size / 2;
+    const bool rising = bottom - from.y >= lamp.shadowFrom && low >= bottom;
+    const bool falling = from.y - top >= lamp.shadowFrom && high <= top;
+    if (!rising && !falling) return false;
+    const float way = (rising ? bottom : top) - from.y;
+    const float near = way / ((rising ? low : high) - from.y), far = way / ((rising ? high : low) - from.y);
+    const auto span = [&](float lampAt, float middle) {
+        const float a = middle - size / 2 - lampAt, b = middle + size / 2 - lampAt;
+        return std::pair{lampAt + std::min(a * near, a * far), lampAt + std::max(b * near, b * far)};
+    };
+    const auto [left, right] = span(from.x, center.x);
+    const auto [back, front] = span(from.z, center.z);
+    if (left < area.left || right > area.right || back < area.back || front > area.front) return false;
+    return std::none_of(openings.begin(), openings.end(), [&](const Area& open) {
+        return right > open.left && left < open.right && front > open.back && back < open.front;
+    });
+}
+
 LampGrid::LampGrid() : cells(sizes.size() * layers * side * side) {
 #ifndef RPC_GPU
     glGenTextures(1, &texture);
@@ -50,20 +71,29 @@ LampGrid::LampGrid() : cells(sizes.size() * layers * side * side) {
     publish();
 }
 
-void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed) {
+void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std::vector<Slab>& slabs) {
     lamps = std::move(fixed);
     fixedCount = lamps.size();
     touched.clear();
     for (auto& list : cells)
         list.fill(none);
+    std::vector<std::pair<size_t, uint8_t>> hidden;
     for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
         const float size = sizes[level];
         const auto corner = [&](float value, int count) { return (std::round(value / size) - count / 2) * size; };
         places[level] = {corner(viewer.x, side), corner(viewer.y, layers), corner(viewer.z, side), size};
         for (size_t i = 0; i < lamps.size(); ++i) {
             const auto index = static_cast<uint8_t>(i);
-            insert(level, index, [&](size_t cell, Vector3 center) { put(cells[cell], index, center); });
+            insert(level, index, [&](size_t cell, Vector3 center) {
+                const auto hides = [&](const Slab& slab) { return slab.hides(lamps[i], center, size); };
+                if (std::any_of(slabs.begin(), slabs.end(), hides)) hidden.emplace_back(cell, index);
+                else put(cells[cell], index, center);
+            });
         }
+    }
+    for (const auto& [cell, index] : hidden) {
+        auto& list = cells[cell];
+        if (const auto free = std::find(list.begin(), list.end(), none); free != list.end()) *free = index;
     }
 }
 

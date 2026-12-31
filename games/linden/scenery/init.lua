@@ -151,7 +151,10 @@ function Scenery.lights(renderer, tiles, climate)
     if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
     for _, tile in pairs(tiles) do
         local cell = tile.cell
-        if cell.klint then Klint.lights(renderer,cell,power) end
+        if cell.klint then
+            Klint.lights(renderer,cell,power)
+            Klint.slabs(renderer,cell)
+        end
         if cell.style == "park" then Park.lights(renderer, cell, power) end
         if cell.quay then
             for _, side in ipairs({-1, 1}) do streetLamp(renderer, cell.x + side * 4.8, cell.z + 8.6, power) end

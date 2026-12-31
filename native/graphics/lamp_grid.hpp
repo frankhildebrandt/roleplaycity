@@ -10,6 +10,7 @@
 #include "spots.hpp"
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -28,6 +29,20 @@ struct LampSphere {
         bool lights(Vector3 center, float size) const;
     };
     std::optional<Beam> beam{};
+
+    // Distance from which scenery stops the light. Without a shadow it passes through everything.
+    float shadowFrom = INFINITY;
+};
+
+// The closed floor between two storeys, in one piece except for its stairs and ramps.
+struct Slab {
+    struct Area { float left, back, right, front; };
+    float bottom, top;
+    Area area;
+    std::vector<Area> openings;
+
+    // Whether it keeps the light away from every corner of a cell.
+    bool hides(const LampSphere& lamp, Vector3 center, float size) const;
 };
 
 // Lists the lamps that reach each cell of a fine grid around the player and a coarse one beyond it.
@@ -46,8 +61,8 @@ class LampGrid {
     ~LampGrid() { glDeleteTextures(1, &texture); }
 #endif
 
-    // Place the fixed lamps. The moving ones have to follow anew.
-    void rebuild(Vector3 viewer, std::vector<LampSphere> fixed);
+    // Place the fixed lamps. Those behind a slab only take what the others leave. The moving ones have to follow anew.
+    void rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std::vector<Slab>& slabs = {});
     // Add the moving lamps behind the fixed ones and forget those of the last frame. Return whether a list changed.
     bool move(const std::vector<LampSphere>& moving);
     void publish() const;

@@ -7,6 +7,7 @@
 #include "frame.hpp"
 #include "grade.hpp"
 #include "hot_air.hpp"
+#include "lamp_grid.hpp"
 #include "looking_glass.hpp"
 #include "spots.hpp"
 #include "objects.hpp"
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace rpc {
@@ -138,6 +140,13 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.part(mesh, texture, kind, tint, skinDetail(accent, variant), translucent);
     });
     renderer.set_function("light", &Renderer::light);
+    // The underside and top of a closed floor, its outline and its openings: left, back, right and front of each.
+    renderer.set_function("slab", [](Renderer& renderer, float bottom, float top, float left, float back, float right,
+                                     float front, sol::table openings) {
+        Slab slab{bottom, top, {left, back, right, front}, {}};
+        eachRow<4>(openings, [&](const auto& at, std::size_t) { slab.openings.push_back({at(0), at(1), at(2), at(3)}); });
+        renderer.slab(std::move(slab));
+    });
     renderer.set_function("saveFixtures", &Renderer::saveFixtures);
     renderer.set_function("useFixtures", &Renderer::useFixtures);
     renderer.set_function("movingLight", &Renderer::movingLight);
