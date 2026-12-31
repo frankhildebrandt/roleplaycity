@@ -26,8 +26,11 @@ Mittlere Bildzeit in Millisekunden, einmal gemessen:
 | `cafe` | 40,0 | 10,8 | 73 % |
 | `strasse-nachtregen` | 40,3 | 15,2 | 62 % |
 | `salon-nacht` | 46,4 | 13,4 | 71 % |
+| `baudi-halle` | 38,4 | 11,7 | 70 % |
+| `personen-nacht` | 41,3 | 17,0 | 59 % |
+| **Mittel** | **35,5** | **12,9** | **64 %** |
 
-Offen sind `baudi-halle` und `personen-nacht` im direkten Vergleich sowie eine Gegenprobe auf einem zweiten Mac. Nicht gemessen sind Vulkan, Windows, Linux und kleinere Renderauflösungen. Bei 67 oder 77 % fällt der Gewinn vermutlich kleiner aus, weil die feste Arbeit je Bild gleich bleibt.
+Eine Gegenprobe auf einem zweiten Mac steht noch aus. Nicht gemessen sind Vulkan, Windows, Linux und kleinere Renderauflösungen. Bei 67 oder 77 % fällt der Gewinn vermutlich kleiner aus, weil die feste Arbeit je Bild gleich bleibt.
 
 ## Was die Zeit gekostet hat
 
