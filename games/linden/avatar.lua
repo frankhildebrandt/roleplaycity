@@ -2,6 +2,7 @@ local KCPD = require("games.linden.duty.kcpd")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
+local Photos = require("games.linden.character.skin_photos")
 local BodyHair = require("games.linden.character.body_hair")
 local Motion = require("games.linden.character.motion")
 local Hair = require("games.linden.character.hair_motion")
@@ -65,7 +66,9 @@ end
 local function dress(self, player, look)
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
+    local previous = self.parts
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
+    Photos.release(previous)
     self.batch, self.shaved = SkinBatch.new(), not BodyHair.any(look)
     local loose, width = nil, 0
     for i in ipairs(self.parts) do
@@ -92,11 +95,21 @@ if pilot then
     local Outfit = require("games.linden.character.outfit")
     Avatar.warm = Wardrobe.warm
 
+    function Avatar:release(time)
+        Photos.release(self.parts, time)
+    end
+
+    -- Give the body image a head start so fewer faces arrive before the full outfit can be drawn.
     function Avatar.canShow(player)
         if not player.cropSkin then return true end
-        local face = Wardrobe.available(player.cropSkin, player.ink)
         Wardrobe.available(player.cropSkin, player.ink, true)
-        return face
+        return Wardrobe.available(player.cropSkin, player.ink)
+    end
+
+    -- Retire obsolete requests even when the last waiting player has left.
+    function Avatar.trim(time)
+        Photos.trim(time)
+        return Surface.trim()
     end
 
     function Avatar.pending(player)

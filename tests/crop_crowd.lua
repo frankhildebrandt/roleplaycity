@@ -1,5 +1,5 @@
 -- Feed real replicated actor states to the offline loading check after the first scene.
-return function(client)
+return function(client, inspect)
     local Look = require("games.linden.character.look")
     local varied = arg[4] == "varied"
     local players = client.session.players
@@ -49,9 +49,12 @@ return function(client)
         previous = done
     until previous == 10
     print(("arrival first_ms=%.2f complete_ms=%.2f"):format((first - start) * 1000, (clock.now() - start) * 1000))
+    if inspect then inspect("fitted") end
+    local lined = client.scene.avatars[10].parts
     for id = 2, 11 do players[id] = nil end
     client.session.tick = client.session.tick + 1
     client:poll(0)
     client:render(clock.now())
-    assert(not client.scene.avatars[2])
+    for id = 2, 11 do assert(not client.scene.avatars[id]) end
+    assert(not lined.photos, "The departed wearer of top 278 still owns its skin photos")
 end

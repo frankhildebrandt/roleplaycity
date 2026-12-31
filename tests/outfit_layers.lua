@@ -21,11 +21,14 @@ local function fixture()
         if type(path) == "number" then return {body = path, ink = body, stencil = true} end
         return {path = path, body = body, ink = ink, patterns = function(self, atlas) self.atlas = atlas end}
     end
-    local function capture(map, mesh, dye, cloth, front, shape)
-        if cloth then map[mesh.name] = {dye = dye, shape = shape} end
+    local function lined(texture, layers)
+        local mask = {}
+        for _, layer in ipairs(layers) do
+            if layer.cloth then mask[layer.name] = {dye = layer.dye, shape = layer.shape} end
+        end
+        return surface(texture, mask)
     end
-    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface},
-        SheerMap = {new = function() return {add = capture} end}}, {__index = _G})
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface, lined = lined}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
     for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
         loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end

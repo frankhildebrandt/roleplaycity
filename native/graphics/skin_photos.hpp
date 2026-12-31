@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/mesh_image.hpp"
+#include <algorithm>
 #include <chrono>
 #include <future>
 #include <map>
@@ -13,33 +14,42 @@ namespace rpc {
 class SkinPhotos {
     struct Photo {
         std::future<std::unique_ptr<MeshImage>> pixels;
-        size_t used;
-        bool ready() const {
-            return pixels.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
-        }
+        bool wanted = true;
+        bool ready() const { return pixels.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }
     };
     std::map<std::string, Photo> pending;
-    size_t sequence{};
+
+    // Keep room for both pairs, but stagger the fourth JPEG's decoder scratch buffers.
+    bool full() const {
+        return pending.size() >= 4 ||
+               (pending.size() == 3 && std::none_of(pending.begin(), pending.end(),
+                                                    [](const auto& job) { return job.second.ready(); }));
+    }
 
   public:
-    // Two nearby figures need at most four photographs. Retiring a running future would stall the frame.
+    // One face and one body photograph per arrival. Requests for the same file share the decoded pixels.
     bool prepare(const std::string& path) {
         if (auto it = pending.find(path); it != pending.end()) {
-            it->second.used = ++sequence;
+            it->second.wanted = true;
             return it->second.ready();
         }
-        if (pending.size() >= 4) {
-            auto oldest = pending.end();
-            for (auto it = pending.begin(); it != pending.end(); ++it)
-                if (oldest == pending.end() || it->second.used < oldest->second.used) oldest = it;
-            if (!oldest->second.ready()) return false;
-            pending.erase(oldest);
-        }
-        auto task = std::async(std::launch::async, [path] {
-            return std::make_unique<MeshImage>(LoadImage(path.c_str()));
-        });
-        pending.emplace(path, Photo{std::move(task), ++sequence});
+        if (full()) return false;
+        auto task = std::async(std::launch::async,
+                               [path] { return std::make_unique<MeshImage>(LoadImage(path.c_str())); });
+        pending.emplace(path, Photo{std::move(task)});
         return false;
+    }
+
+    // Drop abandoned photographs after the last request of the frame. Never wait on a running decoder.
+    size_t trim() {
+        for (auto it = pending.begin(); it != pending.end();) {
+            auto& photo = it->second;
+            if (!std::exchange(photo.wanted, false) && photo.ready())
+                it = pending.erase(it);
+            else
+                ++it;
+        }
+        return pending.size();
     }
 
     Image take(const std::string& path) {

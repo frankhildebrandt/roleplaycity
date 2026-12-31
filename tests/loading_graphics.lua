@@ -69,6 +69,7 @@ local last = frames
 client:render(clock.now())
 assert(frames == last and #steps >= 8)
 if arg[3] == "arrivals" then require("tests.crop_crowd")(client) end
+if arg[3] == "memory" then require("tests.crop_memory")(client) end
 client:close()
 if visible then return end
 

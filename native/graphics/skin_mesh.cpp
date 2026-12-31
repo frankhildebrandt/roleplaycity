@@ -266,11 +266,20 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
     if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
-    if (fit.silhouette) {
-        outer = {positions, {}, {}, indices};
+    // A lining only projects its silhouette. A harness needs the silhouette and the drawable mesh.
+    if (fit.projectionOnly || fit.silhouette) {
+        outer.arm.reserve(weights.size() / 4);
+        outer.relief.reserve(secondary.size() / 2);
         for (size_t i = 0; i < weights.size() / 4; ++i) outer.arm.push_back(armShare(joints, weights, i, fit.arms));
         for (size_t i = 0; i < secondary.size(); i += 2)
             outer.relief.push_back(secondary[i] >= 0.5f && secondary[i] < 4.5f ? 1.0f : 0.6f);
+        if (fit.projectionOnly) {
+            outer.positions = std::move(positions);
+            outer.indices = std::move(indices);
+            return;
+        }
+        outer.positions = positions;
+        outer.indices = indices;
     }
     layAppliques({positions, normals, uv, secondary, mask, light, joints, weights, deltas, indices}, sewn, appliques);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);

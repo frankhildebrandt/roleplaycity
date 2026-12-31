@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
 local Openwork = require("games.linden.character.openwork")
 local Pieces = require("games.linden.character.separates")
+local Photos = require("games.linden.character.skin_photos")
 local Swimwear = require("games.linden.character.swimwear")
 local Tailoring = require("games.linden.character.tailoring")
 local Underwear = require("games.linden.character.underwear")
@@ -43,11 +44,16 @@ local function lower(look)
     return below
 end
 
-local function silhouette(look, upper, under, targets, animated)
-    local map = SheerMap.new()
+local function lined(texture, layers, targets, animated)
+    local fit = setmetatable({underShirt = 0, backEase = 0, opening = false}, {__index = targets})
+    return Surface.lined(texture, layers, fit, animated)
+end
+
+local function silhouette(look, upper, under)
+    local layers = {}
     local tone = tones[look.skin]
-    local function add(rig, name, color, cloth, front, shape)
-        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape)
+    local function add(rig, name, dye, cloth, front, shape)
+        layers[#layers + 1] = {rig = rig, name = name, dye = dye, cloth = cloth, front = front, shape = shape}
     end
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, under.slot or "briefs", under.cut)
     local base = Underwear.library(look.body)
@@ -61,7 +67,7 @@ local function silhouette(look, upper, under, targets, animated)
         if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front, piece.shape) end
         if piece.edge then add(piece.rig, piece.edge, piece.color, true, piece.front, piece.shape) end
     end
-    return map
+    return layers
 end
 
 local uppers = {top = true, vest = true, shirt = true}
@@ -106,21 +112,21 @@ function Sheer.lined(look, key)
     return Materials.stage(look, slot) > 1
 end
 
-local function coverMap(look, targets, animated)
-    local map = SheerMap.new()
+local function coverLayers(look)
+    local layers = {}
     local shape = Materials.linings.ChestCover[look.braChestCover]
     local rig = Tailoring.rig(look.body)
     local function add(name)
-        map:add(rig:part(name, targets, animated), 0xffffff, true, shape.front == true, shape.shape)
+        layers[#layers + 1] = {rig = rig, name = name, dye = 0xffffff, cloth = true, front = shape.front, shape = shape.shape}
     end
     add("swimTop" .. shape.cut)
     if shape.edge then add("swimTopEdge" .. shape.cut) end
-    return map
+    return layers
 end
 
 -- Cache each silhouette with its source surface. Tattoos belong only to that particular skin.
 local painted = setmetatable({}, {__mode = "k"})
-local function layered(texture, look, targets, animated, upper, under)
+local function layered(texture, look, targets, animated, upper, under, photoOwner)
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
         signature(upper), signature(under)}, ":")
     local cache = painted[texture]
@@ -129,10 +135,9 @@ local function layered(texture, look, targets, animated, upper, under)
         painted[texture] = cache
     end
     if not cache[key] then
-        local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
-        cache[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated))
+        cache[key] = lined(texture, silhouette(look, upper, under), targets, animated)
     end
-    return cache[key]
+    return Photos.use(cache, key, photoOwner)
 end
 
 -- Closed thin fabrics show a softened projection of the layer beneath them.
@@ -141,8 +146,7 @@ function Sheer.fit(slot, worn, look, targets, animated)
     if slot == "bra" and Materials.studioCover(look) then
         local key = table.concat({"cover", look.body, look.build, look.fitness, targets.fitKey, look.braChestCover}, ":")
         if not maps[key] then
-            local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
-            maps[key] = Surface.new(texture, coverMap(look, fit, animated))
+            maps[key] = lined(texture, coverLayers(look), targets, animated)
         end
         return maps[key]
     end
@@ -171,12 +175,12 @@ local function lining(look, outer, chest, worn, add)
 end
 
 -- Garments normally replace the skin they hide. Restore the tattoo rig and put both covers on it.
-function Sheer.skin(look, worn, add, lowerSkin, tone, targets, animated)
+function Sheer.skin(look, worn, add, lowerSkin, tone, targets, animated, photoOwner)
     local chest, hips = Openwork.exposed(look, worn)
     if not chest and not hips then return end
     local upper = lining(look, chest, true, worn, add)
     local under = lining(look, hips, false, worn, add)
-    local texture = layered(lowerSkin(), look, targets, animated, upper, under)
+    local texture = layered(lowerSkin(), look, targets, animated, upper, under, photoOwner)
     local rig, shape = Underwear.library(look.body), look.build .. look.fitness
     -- A negative multiple of 64 marks inset skin without enabling freckles or facial hair.
     local function skin(name)

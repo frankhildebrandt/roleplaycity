@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import zlib
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -17,11 +16,16 @@ BUILD = ROOT / "build"
 CLIENT = BUILD / ("roleplaycity.exe" if os.name == "nt" else "roleplaycity")
 
 
-def archive(files):
+def archive(files, revision=None):
     buffer = BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as output:
         for path in files:
-            output.write(path, path.relative_to(ROOT))
+            name = path.relative_to(ROOT).as_posix()
+            if revision:
+                content = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
+                output.writestr(name, content)
+            else:
+                output.write(path, name)
     return len(buffer.getvalue())
 
 
@@ -41,14 +45,18 @@ def sizes(before, revision):
         native = compressed(CLIENT) - compressed(before)
         print("Client delta", native)
         if revision:
-            delta = 0
-            paths = [GAME / (name + ".lua") for name in ("outfit", "tops", "wardrobe")]
+            paths = [GAME / (name + ".lua") for name in ("outfit", "tops", "wardrobe", "sheer", "skin_photos")]
             paths.extend([GAME.parent / "avatar.lua", ROOT / "engine/client/init.lua", ROOT / "engine/client/scene.lua"])
-            for path in paths:
-                content = subprocess.check_output(["git", "show", f"{revision}:{path.relative_to(ROOT).as_posix()}"],
-                                                  cwd=ROOT)
-                delta += len(zlib.compress(path.read_bytes())) - len(zlib.compress(content))
-            print("Other Lua delta", delta, "net saving", original - pilot - native - delta)
+            names = [path.relative_to(ROOT).as_posix() for path in paths]
+            pattern = (GAME / "corvane/patterns.lua").relative_to(ROOT).as_posix()
+            existing = subprocess.check_output(
+                ["git", "ls-tree", "-r", "--name-only", revision, "--", *names, pattern], cwd=ROOT, text=True
+            ).splitlines()
+            delta = archive(paths) - archive([ROOT / name for name in names if name in existing], revision)
+            if pattern in existing:
+                print("Other Lua delta", delta, "client + Lua delta", native + delta)
+            else:
+                print("Other Lua delta", delta, "net saving", original - pilot - native - delta)
 
 
 def render(pilot, reels=False):

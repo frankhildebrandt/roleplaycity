@@ -119,7 +119,8 @@ endif()
 find_package(Threads REQUIRED)
 target_link_libraries(rpc-cloth PRIVATE raylib rpc-runtime Threads::Threads)
 
-add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp)
+add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp
+    native/graphics/rig_file.cpp)
 target_link_libraries(body-lod-test PRIVATE rpc-runtime raylib Threads::Threads)
 add_test(NAME body-lod COMMAND body-lod-test)
 set_tests_properties(body-lod PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -149,6 +150,7 @@ add_executable(roleplaycity
     native/graphics/lamps.cpp
     native/graphics/cloth/binding.cpp
     native/graphics/rig.cpp
+    native/graphics/rig_file.cpp
     native/graphics/creases.cpp
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
@@ -185,7 +187,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea swell gardens alleys influence combat summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
-              outfit_layers separates wardrobe_fit workwear
+              outfit_layers separates wardrobe_fit skin_photos workwear
               stege swimwear diving
               mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure

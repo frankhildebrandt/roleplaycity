@@ -2,6 +2,7 @@
 #include "graphics/lod_fade.hpp"
 #include "graphics/glb.hpp"
 #include <algorithm>
+#include <cstring>
 #include <iostream>
 #include <map>
 #include <set>
@@ -9,6 +10,20 @@
 namespace {
 using Index = unsigned short;
 using Edge = std::pair<Index, Index>;
+
+// Exercise the normal mapping and the buffered fallback with the same small embedded rig.
+void rigFiles() {
+    const std::string path = "assets/characters/corvane-waist-female.glb";
+    auto mapped = rpc::loadRig(path);
+    cgltf_file_options unavailable{};
+    unavailable.read = [](const cgltf_memory_options*, const cgltf_file_options*, const char*, cgltf_size*,
+                          void**) { return cgltf_result_io_error; };
+    auto buffered = rpc::loadGlb(path, unavailable);
+    if (!mapped->file.read || buffered->file.read || mapped->file_size != buffered->file_size ||
+        mapped->buffers[0].data != mapped->bin ||
+        std::memcmp(mapped->file_data, buffered->file_data, mapped->file_size))
+        throw std::runtime_error("Mismatched rig buffers");
+}
 
 // Check index-space boundaries including UV splits, and reject newly non-manifold edges.
 auto border(const std::vector<Index>& indices, size_t count) {
@@ -93,10 +108,11 @@ void transitions() {
 } // namespace
 
 int main() {
+    rigFiles();
     transitions();
     outfit();
     for (auto body : {"male", "female"}) {
-        auto glb = rpc::loadGlb(std::string("assets/characters/") + body + ".glb");
+        auto glb = rpc::loadRig(std::string("assets/characters/") + body + ".glb");
         for (std::string name : {"skin", "skinHead", "skinHands"}) {
             auto end = glb->meshes + glb->meshes_count;
             auto mesh = std::find_if(glb->meshes, end, [&](auto& m) { return m.name && m.name == name; });

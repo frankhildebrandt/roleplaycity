@@ -45,9 +45,9 @@ Map::Map(int body) {
     const std::string file = body == 1 ? "male.glb" : "female.glb";
     const std::string root = "assets/characters/";
     std::map<std::array<int, 3>, int> welds;
-    auto data = loadGlb(root + file);
+    auto data = loadRig(root + file);
     for (int part = 0; part < int(names.size()); ++part) {
-        if (part == 1 || part == 6) data = loadGlb(root + "underwear-" + file);
+        if (part == 1 || part == 6) data = loadRig(root + "underwear-" + file);
         if (part == 1) {
             for (int i = 0; i < 2; ++i) {
                 const std::string side = i == 0 ? "_l" : "_r";
@@ -58,7 +58,7 @@ Map::Map(int body) {
             }
             pelvis = joint(data, "pelvis");
         }
-        if (part == 5) data = loadGlb(root + "layers-" + file);
+        if (part == 5) data = loadRig(root + "layers-" + file);
         starts[part] = int(faces.size());
         const auto& primitive = find(data, names[part]);
         const int base = int(points.size());

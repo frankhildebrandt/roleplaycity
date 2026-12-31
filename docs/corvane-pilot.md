@@ -31,6 +31,7 @@ RPC_CROP_PILOT=0 build/roleplaycity check3d cloth crops
 build/roleplaycity check3d cloth crops
 build/roleplaycity check3d cloth arrivals
 build/roleplaycity check3d loading arrivals
+build/roleplaycity check3d loading memory varied 4
 build/characters/venv/bin/python -B tests/corvane_crops.py
 build/characters/venv/bin/python -B tests/crop_pilot.py --render --reels
 ```
@@ -39,7 +40,9 @@ Mit `--reels` kommen Filmstreifen für Bremsen, Drehen, Winken und Hinsetzen daz
 Die Bildprobe benötigt einen Grafiktreiber, Symlinks, NumPy, SciPy und Pillow. Optional misst
 `--before PFAD` den komprimierten Mehrbedarf gegenüber einem unveränderten Client mit
 gleichen Build-Optionen. Mit zusätzlichem `--revision bedc60eb` zählt sie die Änderungen
-der bestehenden Lua-Module mit. Python wird nur für Entwicklung und Vergleich gebraucht.
+der Lua-Module samt ZIP-Einträgen mit. Enthielt die Vergleichsversion bereits die
+Schnittmuster, nennt sie nur die Änderung von Client und Lua. Python wird nur für
+Entwicklung und Vergleich gebraucht.
 
 ## Vom Schnitt zur Spielfigur
 
@@ -76,11 +79,38 @@ Lua, Anpassung an die Figur und GPU-Upload bleiben auf dem Hauptthread.
 
 Beim Laden hält der Client beide Grundmodelle, die beiden Standardgesichter und
 das Übergangsshirt bereit. Für die zwei nächsten wartenden Figuren dekodiert
-[SkinPhotos](../native/graphics/skin_photos.hpp) bis zu vier JPEGs parallel.
-Anfragen für dasselbe Bild teilen sich die Arbeit. Bei einem Wechsel werden nur
-abgeschlossene Aufträge verdrängt. Die Zuordnung von Tattoos und das Hochladen
-übernimmt der Hauptthread. Wenn das Gesicht noch fehlt, wartet die neue Figur
-mit dem ersten Aufbau. Die nächste Figur kann ihre Bilder schon vorbereiten.
+[SkinPhotos](../native/graphics/skin_photos.hpp) höchstens drei JPEGs gleichzeitig.
+Die vier Plätze für Gesicht und Körper beider Figuren fassen bis zu 48 MiB
+dekodierte RGB-Bilder bei 2048 × 2048 Pixeln. Hinzu kommen Arbeitsbereiche der
+Dekoder. Anfragen für dasselbe Bild teilen sich die Arbeit. Die Körpertextur
+kommt zuerst in die Warteschlange, damit beim Eintreffen des Gesichts möglichst
+schon das endgültige Outfit bereitsteht. Die Szene belegt freie Plätze nach
+der Anprobe noch im selben Bild neu. Abgebrochene Anfragen räumt sie auf,
+sobald der Worker fertig ist. Das funktioniert auch bei leerer Sichtweite.
+Die Zuordnung von Tattoos und das Hochladen übernimmt der Hauptthread.
+Wenn das Gesicht noch fehlt, wartet die neue Figur mit dem ersten Aufbau.
+Bei reinen macOS-arm64-Builds nutzt der JPEG-Dekoder von raylib die
+NEON-Routinen aus stb_image. Das betrifft alle JPEGs im Client.
+Universal-Builds und andere Plattformen behalten ihre bisherige Einstellung.
+
+[Die Anprobe](../games/linden/character/skin_photos.lua) zählt eine Hauttextur pro
+Outfit einmal, auch wenn mehrere Hautteile sie zeigen. Eine Futterprojektion
+teilt sich das Bild mit der Haut und hat einen eigenen Eintrag. Beim Umziehen
+übernimmt das neue Outfit zuerst die noch benötigten Bilder. Verlässt der letzte
+Träger die Sichtweite, bleiben freie Bilder bis zu 0,5 Sekunden für eine rasche
+Rückkehr verfügbar. Für neu benötigte Bilder räumt die Szene freie Plätze schon
+früher. Danach müssen individuelle Hautbilder bei Wiederkehr erneut dekodiert
+und hochgeladen werden. Die beiden Standardgesichter bleiben bereit.
+
+Der [Rig-Lader](../native/graphics/rig_file.cpp) bildet GLBs schreibgeschützt
+in den Adressraum ab. Das Betriebssystem kann ungenutzte Seiten verwerfen.
+Die Dateien müssen während der Nutzung unverändert bleiben. Wenn die Abbildung
+fehlschlägt, liest der Client wie bisher in einen eigenen Puffer. Beide Wege
+prüfen dieselben eingebetteten GLB-Daten. Für Futter liefert Lua alle Lagen
+an `Surface.lined`. C++ berechnet jede Silhouette ohne GPU-Mesh, gibt sie
+vor der nächsten Lage frei und verwirft die zwei Arbeitsflächen mit zusammen
+4 MiB nach dem Hochladen. Sichtbare Gurte behalten ihr Mesh. Auch der
+GLB-Rückfall nutzt diesen Rig-Lader und dieselbe Futterberechnung.
 
 Beim Laden, nach großen Sprüngen, für Aufnahmen und für die eigene Figur darf die Anprobe
 auf das Ergebnis warten. Im laufenden Spiel übernimmt der Client pro Bild höchstens ein
@@ -376,7 +406,7 @@ an und wartet einschließlich GPU-Synchronisation. Bei 278 auf Körper 2 waren e
 und 27,95 ms. Die Vorarbeit allein garantiert also keine 60 Bilder pro Sekunde.
 Die Werte sind lokale Stichproben bei parallel laufenden Tests.
 
-### Zehn gleichzeitige Ankünfte mit vorbereiteten Hauttexturen
+### Zehn gleichzeitige Ankünfte vor der Speicheroptimierung
 
 Vergleich gegen `0585cf22` im Metal-Release-Build. Je ein Lauf mit leerem
 Schnittcache und nach Neustart mit demselben Cache, ohne Leeren des Systemcaches.
@@ -409,6 +439,125 @@ for scene in normal varied; do
     done
 done
 ```
+
+### Speicher bei Ankunft und Weggang
+
+Vergleich mit `5b85ec64`, dem aktiven Pilotstand mit vier parallelen JPEG-Dekodern.
+Beide Release-Builds liefen abwechselnd auf demselben Mac mit Metal. Die Probe
+verwendet dasselbe Testskript und dieselben Spielerdaten. Ein Durchgang beginnt
+mit `check3d loading` ohne Gäste. Für `normal` und `varied` kommen jeweils nach
+dem ersten Stadtbild zehn Figuren mit den Tops 270–279 und Hose 60 hinzu.
+Die Standardszene teilt sich Hautbilder, die gemischte Szene kombiniert beide
+Körper mit drei Altersstufen und drei Hauttexturen. Der erste Prozess hat
+einen leeren Schnittcache. Ein neuer Prozess nutzt danach denselben Cache.
+System- und Treibercaches bleiben unangetastet.
+
+Die Tabelle zeigt den Median der Spitzenwerte aus fünf separaten Prozessen pro
+Fall und Stand. `/usr/bin/time -l` liefert die maximale residente Größe (RSS)
+und den maximalen physischen Speicherbedarf (Footprint) des gesamten Clients.
+Beide Größen überschneiden sich. Die Messung trennt den GPU-Anteil nicht ab.
+Alle Werte in MiB, jeweils vorher → nachher. Differenzen vor dem Runden.
+
+| Szene | Cache | Max. RSS | Max. Footprint | Ersparnis beim Footprint |
+| --- | --- | ---: | ---: | ---: |
+| Stadt ohne Gäste | leer | 684,2 → 608,3 | 1.543,6 → 1.407,1 | 136,6 |
+| Standard | leer | 772,4 → 652,4 | 1.826,8 → 1.631,2 | 195,6 |
+| Standard | warm | 764,0 → 649,7 | 1.819,0 → 1.622,4 | 196,5 |
+| Gemischt | leer | 857,1 → 702,7 | 2.242,8 → 2.004,9 | 237,9 |
+| Gemischt | warm | 842,7 → 688,0 | 2.238,0 → 1.990,6 | 247,4 |
+
+Die Zeiten in ms stammen aus denselben Läufen. Die Spitze ist der Median
+des jeweils längsten Renderaufrufs beim Eintreffen der Gruppe. Das Maximum
+ist der längste einzelne Aufruf über alle fünf Läufe. Der Client misst die
+ganze Szene auf der CPU ohne erzwungenes Warten auf die GPU. Die übrigen
+Spalten zeigen die mediane Wartezeit ab dem ersten Renderaufruf nach dem
+Empfang der Spielerdaten.
+
+| Szene | Cache | Spitze | Maximum | Erste Figur | Alle angezogen |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Standard | leer | 17,24 → 15,33 | 17,54 → 15,61 | 13,96 → 12,14 | 103,50 → 92,47 |
+| Standard | warm | 16,88 → 15,77 | 17,74 → 16,54 | 14,15 → 13,00 | 100,77 → 95,34 |
+| Gemischt | leer | 20,40 → 19,62 | 22,99 → 21,01 | 44,70 → 35,52 | 198,86 → 156,62 |
+| Gemischt | warm | 20,40 → 19,02 | 20,96 → 22,42 | 43,57 → 33,12 | 207,19 → 151,95 |
+
+Die Ladephase für Figuren und Kleidung ohne Gäste dauerte im Median
+225 → 186 ms. In der gemischten Szene überschreiten einzelne Bilder
+weiterhin das Zeitbudget von 16,67 ms bei 60 Hz. Die Messung gilt für
+diesen Mac und die lokale Szene ohne echten Server.
+
+#### Wiederholte Ankünfte
+
+[Die Speicherprobe](../tests/crop_memory.py) lädt die Stadt und zeichnet 150
+weitere Bilder. Pro Runde kommen die zehn gemischten Figuren zweimal. Nach der
+ersten Abreise bleiben vier Bilder bis zur Rückkehr. Nach der zweiten Abreise
+rendert der Client mindestens 120 Bilder und mindestens 0,7 s, danach 65 weitere
+Bilder. Die Probe synchronisiert die GPU an den Messpunkten und fragt den
+aktuellen `ri_phys_footprint` des Clients über macOS ab. Sie erzwingt keine
+Lua-Speicherbereinigung. Durch die längere Laufzeit und das Nachladen der
+Stadt sind diese Werte nur innerhalb der Wiederholungsprobe vergleichbar.
+
+| Messpunkt | Footprint in MiB | RSS in MiB |
+| --- | ---: | ---: |
+| Stadt vor dem ersten Besuch | 1.866,6 → 1.694,3 | 745,0 → 666,1 |
+| Erste Gruppe vollständig angezogen | 2.660,9 → 2.207,4 | 1.056,8 → 726,4 |
+| Nach der ersten langen Pause | 2.405,1 → 1.839,3 | 879,5 → 731,5 |
+| Nach der 14. langen Pause | 2.484,8 → 1.901,9 | 916,8 → 789,0 |
+
+Je Stand lief eine Reihe mit 14 Runden und insgesamt 28 Gruppenbesuchen.
+Nach vier Bildern Abwesenheit dauerte die Rückkehr bis zum letzten fertigen
+Outfit im Median 21,54 → 23,43 ms. Nach der längeren Pause dauerte
+es bis zur ersten sichtbaren Figur 2,32 → 22,60 ms, für alle zehn
+Outfits 21,13 → 124,59 ms. Die individuellen Bilder müssen nach der
+Freigabe erneut dekodiert werden. Die Warteschlange bleibt dabei aktiv.
+
+Die längsten Renderzeiten während der langen Pausen lagen im Median bei
+5,27 → 5,54 ms und im Maximum bei 5,82 → 5,75 ms. Das umfasst
+auch andere Arbeiten der Szene und die reguläre Lua-Speicherbereinigung.
+
+Am Ende lag der Footprint 582,9 MiB niedriger. Ein Teil davon entfällt
+bereits auf die Stadt vor der ersten Ankunft. Bezogen auf diesen Ausgangswert
+blieben nach der letzten Pause 618,2 bzw. 207,6 MiB zusätzlich belegt.
+Die Probe deckt wiederkehrende Gruppen mit denselben Looks ab. Sie ist
+kein Langzeittest mit ständig neuen Spielern und Tattoo-Kombinationen.
+
+```sh
+python3 -B tests/crop_memory.py --pairs 14 --source /Pfad/zum/Vergleichsstand
+python3 -B tests/crop_memory.py --pairs 14
+```
+
+Der Vergleichsstand braucht seine eigenen Spiele- und Engine-Dateien sowie
+`build/roleplaycity`. Die Tests stammen in beiden Fällen aus dem aktuellen
+Stand. Ohne macOS-Speicherabfrage lässt sich die Szene mit
+`build/roleplaycity check3d loading memory varied 14` wiederholen.
+
+#### Einfluss der Dekodierung
+
+Ein isolierter Vergleich des in raylib enthaltenen stb_image mit und ohne
+`STBI_NEON` lieferte für alle 68 JPEGs in `assets` bytegleiche Pixel.
+Für die 36 Hautbilder lag der Median aus drei Durchgängen mit abwechselnder
+Reihenfolge bei 16,87 und 11,59 ms pro JPEG aus dem RAM. Im optimierten Client
+mit identischem Lua-Code waren alle zehn gemischten Figuren im Median nach
+194,41 und 159,13 ms angezogen. Die längsten Renderaufrufe lagen bei 19,05
+und 19,00 ms. Das sind je drei Kalt- und Warmstarts zusammen.
+
+#### Gegenproben
+
+- 62 Bildpaare aus Anproben, Übersichten und Bewegungsstreifen mit beiden
+  Körpern zeigen gegenüber dem aktiven Pilotstand `5b85ec64` 541 von
+  122.841.600 Pixeln mit mehr als zehn Stufen Abweichung in mindestens einem
+  RGB-Kanal. Die größte zusammenhängende Gruppe hat fünf Pixel. Bei der
+  separaten Gurtprobe weichen die Farbkanäle höchstens um eine Stufe ab.
+- Gegenüber den ursprünglichen GLBs weichen 35.209 Pixel stärker ab.
+  Davon entfallen 35.007 auf die drei Einzeltafeln für Top 278 am weiblichen
+  Körper und die zugehörige Übersicht. Hier enthält der Pilot bereits die
+  Korrektur der sichtbaren Stufe am Bauch.
+- Die Probe ohne die zehn Crop-GLBs erzeugt 42 Cache-Dateien für die
+  vollständige Anprobe. Die Ankunftsszene nutzt 21 und bleibt nach einem
+  Neustart bei 21. Der GLB-Rückfall lädt mit `RPC_CROP_PILOT=0`.
+- Geprüft wurden außerdem 488 Futterkombinationen, 70 Bewegungsproben,
+  die Zuordnung von Tattoos und die Freigabe gemeinsam genutzter Texturen.
+  OpenGL wurde auf demselben Mac für Ankunft und Passform von 278 geprüft.
+  Für Windows und Linux liegen keine Laufzeitmessungen vor.
 
 ### Frühere Messung ohne vorbereitete Hauttexturen
 
@@ -517,7 +666,7 @@ Das sind rund 5,4 % in dieser isolierten Szene. Der Abstand liegt in der Größe
 der Schwankungen einzelner Läufe. Die Werte stammen aus einer eigenen Messreihe
 und lassen sich nicht mit der früheren Kopf- und Handmessung addieren.
 
-### Download
+### Download der ersten Pilotversion
 
 Das Release-Archiv komprimiert jede Datei einzeln mit ZIP Deflate. Die zehn GLBs
 belegen roh 23.432.972 Byte und im Vergleichs-ZIP 12.833.183 Byte. Die zwei
@@ -527,6 +676,10 @@ Lua-Module zusammen um 1.391 Byte. Bei einem Paket ohne die zehn GLBs ergibt das
 **11.220.191 Byte oder 10,70 MiB weniger**, rund 87,4 % des bisherigen Crop-Pakets.
 Die Referenzen bleiben im Worktree. Wenn beide Wege gemeinsam ausgeliefert würden,
 wäre das Paket rund 1,54 MiB größer. Am Release wurde nichts geändert.
+
+Gegenüber dem bereits aktivierten Pilotstand `5b85ec64` kommen für die
+Speicheroptimierung im macOS-Release-Build komprimiert 11.145 Byte für den
+Client und 1.132 Byte für Lua hinzu. Die Asset-Größen bleiben gleich.
 
 ## Weitere Migration
 

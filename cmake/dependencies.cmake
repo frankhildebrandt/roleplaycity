@@ -79,6 +79,12 @@ FetchContent_Declare(raylib
 )
 FetchContent_MakeAvailable(raylib)
 
+# stb_image requires an explicit opt-in for its ARM JPEG decoder. Keep universal builds portable.
+if(APPLE AND (CMAKE_OSX_ARCHITECTURES STREQUAL "arm64" OR
+              (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")))
+    target_compile_definitions(raylib PRIVATE STBI_NEON)
+endif()
+
 # GLFW skips every sleeping display on macOS. Keep the online primary display
 # available so hidden render tests can create a context without waking a monitor.
 if(APPLE AND TARGET glfw)

@@ -36,7 +36,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "coat_closure",
                 "stege", "swimwear", "diving",
-                "outfit_layers", "separates", "wardrobe_fit", "workwear",
+                "outfit_layers", "separates", "wardrobe_fit", "skin_photos", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
                 "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "summer",
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
