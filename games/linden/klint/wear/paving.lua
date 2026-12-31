@@ -12,6 +12,26 @@ local blades = M.palette(M.leaves,{0x4a5a32,0x758644,0x909e51})
 local dry = M.palette(M.leaves,{0x635c35,0x958347,0xada35e})
 local rubber, dust = M.wear+0x494741,M.wear+0x635e55
 local soil, moss = M.soil+0x49432d,M.soil+0x575637
+local ochre = M.concrete+0xc39553
+local worn,shade = M.concrete+0xd1a35e,M.concrete+0xb38146
+
+-- Five transverse ribs rise six millimetres from the cast plate. Both ends taper into the surface.
+function Paving.tactile(k,x,z)
+    local y,h = 0.153,0.159
+    local a,b = x-0.733,x+0.733
+    local l,r = a+0.024,b-0.024
+    Paint.sheet(k,x,y,z,1.51,0.45,ochre)
+    for i=-2,2 do
+        local v = z+i*0.09
+        local lo,hi = v-0.026,v+0.026
+        k:tri(a,y,lo, l,h,v, r,h,v,worn)
+        k:tri(a,y,lo, r,h,v, b,y,lo,worn)
+        k:tri(l,h,v, a,y,hi, b,y,hi,shade)
+        k:tri(l,h,v, b,y,hi, r,h,v,shade)
+        k:tri(a,y,lo, a,y,hi, l,h,v,ochre)
+        k:tri(b,y,hi, b,y,lo, r,h,v,ochre)
+    end
+end
 
 -- A small rosette grows along the open joint. Each blade folds up from a root on the seam.
 local function weeds(k,seed,style)

@@ -4,6 +4,8 @@ local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
 local Shipyard = require("games.linden.klint.shipyard")
 local quarters = require("games.linden.klint.quarters")
+local Mexico = require("games.linden.klint.quarters.mexico")
+local Frame = require("games.linden.scenery.city.frame")
 local world = require("engine.world").new(Game.layout)
 local mesh = {}
 
@@ -36,6 +38,19 @@ local function freight(g,cell,detail)
     if cell.freight then Freight.draw(g,cell,detail) end
 end
 
+-- Casa del Sol is drawn from the civic skyline, outside the ordinary house list.
+local civic = {}
+for _,site in ipairs(require("games.linden.klint.civic.sites")) do
+    if Mexico[site.address] then civic[world.grid:at(site.x,site.z)] = site end
+end
+local function frontages(g,cell,detail)
+    quarters(g,cell,detail)
+    local site = civic[cell]
+    if site and detail<=1 then
+        Mexico[site.address](Frame.new(g,cell,site,detail):at(0,0,site.d/2),site)
+    end
+end
+
 -- Bound the busiest tile as well as the cost of repeating a detail across every street.
 local function budget(name,draw,peak,limits)
     local total = {0,0,0,0}
@@ -57,7 +72,7 @@ local function budget(name,draw,peak,limits)
     print(("Klint · %s · LOD 0–3 · %s triangles"):format(name,table.concat(total,", ")))
 end
 
-budget("streets",Street.draw,3500,{555000,355000,94000,45000})
-budget("quarters",quarters,5000,{46000,15500,0,0})
+budget("streets",Street.draw,3500,{565000,355000,94000,45000})
+budget("quarters",frontages,5000,{47100,15600,0,0})
 budget("freight",freight,40500,{121400,47500,7900,6300})
 budget("shipyard",Shipyard.draw,18000,{70000,38000,9300,6100})

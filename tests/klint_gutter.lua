@@ -20,6 +20,46 @@ local function facing(p,t)
     local up = (w-z)*(a-x)-(u-x)*(c-z)
     local street = ((v-y)*(a-x)-(u-x)*(b-y))*t
     assert(up>0 or abs(up)<1e-9 and street>0)
+    return up/2
+end
+
+-- The cast plate starts behind the dropped kerb. Every rib must close back onto its surface.
+local function tactile(s,t,detail)
+    local k,faces = capture(detail)
+    Walk.draw(k,s,t,42,{{Profile.corner,Profile.past+1}},nil,"tenement")
+    local plate,ribs,count,peaks = 0,0,0,{}
+    for _,p in ipairs(faces) do
+        if p[1]*s<Profile.past and p[3]*t>Profile.corner then
+            local area = facing(p,t)
+            count=count+1
+            assert(math.min(p[2],p[5],p[8])==0.153)
+            if detail==1 then
+                assert(p[10]==M.pavers+0xc39553)
+            else
+                assert(detail==0 and p[10]-p[10]%0x1000000==M.concrete)
+                if math.max(p[2],p[5],p[8])==0.153 then
+                    assert(p[10]==M.concrete+0xc39553)
+                    plate=plate+area
+                else
+                    ribs=ribs+area
+                end
+            end
+            for i=1,7,3 do
+                local x,y,z = p[i]*s-Profile.crossing,p[i+1],p[i+2]*t-Profile.road-1.44
+                assert(abs(x)<0.75501 and abs(z)<0.22501)
+                if y>0.153 then
+                    local n = math.floor(z/0.09+0.5)
+                    assert(y==0.159 and abs(z-n*0.09)<1e-8)
+                    peaks[n]=true
+                end
+            end
+        end
+    end
+    assert(count==(detail==0 and 32 or detail==1 and 14 or 0))
+    if detail==0 then
+        assert(abs(plate-1.51*0.45)<1e-8 and abs(ribs-5*1.466*0.052)<1e-8)
+        for i=-2,2 do assert(peaks[i]) end
+    end
 end
 
 -- Check the actual grate at 16 metres. Both ends of the leaf's fold must touch a bar.
@@ -115,6 +155,7 @@ for s=-1,1,2 do
         for seed=1,32 do drain(s,t,seed,"mill",0) end
         for detail=0,3 do
             if detail>0 then drain(s,t,12,"mill",detail) end
+            tactile(s,t,detail)
             pavement(s,t,detail)
         end
     end
