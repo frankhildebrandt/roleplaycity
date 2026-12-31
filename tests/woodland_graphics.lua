@@ -4,8 +4,16 @@ local Templates = require("games.linden.editor.templates")
 local Style = setmetatable({}, {__index = require("games.linden.client")})
 local world = require("engine.world").new(Game.layout)
 local output = arg[3] or "build/woodland/views"
+local comparison = arg[5] == "referenz"
+assert(not arg[5] or comparison and arg[4] == "saege", "Only saege has a referenz comparison")
 assert(os.ensureDirectory(output))
-window.open(1440, 900, "Lindenholm · Westwald", true)
+if comparison then
+    window.open(840, 540, "Lindenholm · Vergleich", true)
+    local wide, high = window.renderSize()
+    assert(wide % 840 == 0 and wide / 840 == high / 540, "The reference needs a whole multiple of 840x540")
+else
+    window.open(1440, 900, "Lindenholm · Westwald", true)
+end
 window.limit(0)
 local scene = require("engine.client.scene").new(world, Style, require("engine.client.fonts").new())
 local player, time = Game.spawn(1, "Nele"), 0
@@ -126,9 +134,19 @@ function views.quelle(shot, guest)
     shot("treffen", 9.81, -13.48, 13.72, 1.21, -16.9, 69, 18)
 end
 
+-- Repeat the LOD0 model preview from the same eye. The horizontal angle is 80 degrees at 14:9.
+local function reference(shot)
+    for _, light in ipairs({{"tag", 14}, {"nacht", 21.5}}) do
+        local name, hour = unpack(light)
+        shot("referenz-" .. name, -.06, -12.72, .86, .43, -19.8, 56.686727906, hour)
+        shot("detail-" .. name, .7, -17.2, 2.9, 1.1, -19.8, 50, hour)
+    end
+end
+
 assert(not arg[4] or views[arg[4]], "Unknown woodland location")
 for _, target in ipairs(require("games.linden.places.woodland")) do
     if not arg[4] or target.id == arg[4] then
-        views[target.id](set(target))
+        local capture = comparison and reference or views[target.id]
+        capture(set(target))
     end
 end
