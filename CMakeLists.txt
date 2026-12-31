@@ -194,6 +194,8 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               stories fishery asphalt woodland docks
               plant_cache
               marsh
+              klint_homes.stock klint_homes.living klint_homes.together
+              klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
               duty
@@ -212,11 +214,12 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
+                     klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(klint doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
 add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
