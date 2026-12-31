@@ -8,7 +8,8 @@ local function control(put)
     put("speicher_platten", -6.12, -8.326, 180, 1.48)
     put("speicher_teppich", -5, -11.89, 0, 0, 1.14)
     put("speicher_absorber", -1.576, -10.93, -90, .71)
-    put("speicher_absorber", -8.324, -8.98, 90, .71, .86)
+    -- Centre the frame between the corridor wall at 8.32 m and the booth sill at 9.40 m.
+    put("speicher_absorber", -8.324, -8.86, 90, .71, .86)
 end
 
 local function booth(put)
