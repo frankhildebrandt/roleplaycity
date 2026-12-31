@@ -253,8 +253,6 @@ void main() {
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
     else if (coated && layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
-    else if (tagged(0x3b)) iron(bent, dist, base, finish);
-    else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
     else if (pavingStone) {
         // Keep the bond continuous across the different slopes of adjoining terrain triangles.
         coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
@@ -266,6 +264,11 @@ void main() {
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
+    vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
+    vec2 around = surroundings(facet);
+    float rainExposure = 1.0 - around.y;
+    if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
+    else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, rainExposure, base, finish);
     if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
@@ -278,10 +281,8 @@ void main() {
 #if defined(RPC_GPU) && !defined(RPC_PICTURES)
     if (tagged(0x10) || tagged(BLADE)) base *= trackShade(position.xz, base);
 #endif
-    vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     base = linear(max(base, 0.0));
 
-    vec2 around = surroundings(facet);
     float free = lane(), buried = snowOn(leaf ? finish.normal : kerbed(facet, ground, dist), leaf, free, finish.open, around.y);
     if (buried > 0.0) snowed(buried, free, facet, base, finish);
     metal *= 1.0 - buried;
@@ -292,7 +293,7 @@ void main() {
     vec3 sheen = drySheen(base, gloss, metal);
     float moist = moisture(free) * (1.0 - buried);
     if (!submerged() && ground && moist > 0.005 && n.y > 0.72) {
-        float soak = moist * mix(0.45, 1.0, paving) * (1.0 - around.y);
+        float soak = moist * mix(0.45, 1.0, paving) * rainExposure;
         base = wetGround(base, n, film, soak, dist);
         film *= paving;
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);

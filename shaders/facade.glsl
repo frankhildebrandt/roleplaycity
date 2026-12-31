@@ -47,15 +47,16 @@ Damp wetWall(vec4 stain, vec4 fleck, float flow, float wick) {
     return Damp(base, rim, paving.y, leak);
 }
 
-// Tall streaks and chips stay fixed as the weather changes. Only fresh water
-// darkens the old trails and catches light on the raised parts of the surface.
-void patina(int tag, bool bent, float dist, inout vec3 color, inout Finish finish) {
+// South-facing walls (+Z at noon) dry faster. Other surfaces keep their moss pattern.
+// Shelter keeps fresh rain off the old streaks without erasing them.
+void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     bool salt = tag == 0x3c;
     int layer = salt ? BRICK : tag - 0x30;
     Grain surface = material(layer, face, vec2(0.0));
     vec4 stain = noiseOn(face, 0.053);
-    float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, -0.37)), 0.0, 1.0);
+    bool wall = face.up.y >= 0.94 && hasWallUV();
+    float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, wall ? 0.37 : -0.37)), 0.0, 1.0);
     apply(surface, face, color, finish);
     color *= 1.0 + 0.24 * (stain.r - 0.5);
     float near = 1.0 - smoothstep(16.0, 79.0, dist);
@@ -88,19 +89,19 @@ void patina(int tag, bool bent, float dist, inout vec3 color, inout Finish finis
         vec3 wood = mix(vec3(0.61, 0.53, 0.43), vec3(0.43, 0.45, 0.39), wet.base * shade);
         color = mix(color, wood * surface.tone, near * bare * 0.78);
     }
-    if (!hasWallUV()) return;
+    if (!wall) return;
     if (layer == CONCRETE || layer == PLASTER)
         color = mix(color, vec3(0.79, 0.77, 0.70), near * wet.rim * (0.13 - 0.07 * shade));
     float grime = wet.splash + wet.base * recess * (0.25 + 0.60 * fleck.g);
     color *= 1.0 - near * (wet.base * (0.08 + 0.10 * shade) + 0.25 * wet.leak + 0.14 * grime);
     float running = pouring() * max(wet.splash, max(wet.leak, drip));
-    float fresh = near * max(running, weather.w * (1.0 - cold()) * wet.base);
+    float fresh = near * rainExposure * max(running, weather.w * (1.0 - cold()) * wet.base);
     color *= 1.0 - fresh * vec3(0.19, 0.17, 0.15);
     finish.gloss = mix(finish.gloss, 0.48, fresh * (0.68 - 0.36 * recess));
 }
 
-// Steel takes road spray but does not wick water. Rust stays dull under fresh splashes.
-void iron(bool bent, float dist, inout vec3 color, inout Finish finish) {
+// Steel takes road spray but does not wick water. Only exposed paint shines in rain.
+void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     float near = 1.0 - smoothstep(9.0, 62.0, dist);
     Face face = faceOf(finish.normal, bent);
     finish.gloss = 0.32;
@@ -117,7 +118,7 @@ void iron(bool bent, float dist, inout vec3 color, inout Finish finish) {
     vec3 oxide = mix(vec3(0.22, 0.099, 0.045), vec3(0.69, 0.35, 0.12), chip.g);
     color = mix(color, oxide, near * rust);
     finish.gloss *= 1.0 - near * rust;
-    float fresh = near * pouring() * splash;
+    float fresh = near * rainExposure * pouring() * splash;
     color *= 1.0 - 0.16 * fresh;
     finish.gloss = mix(finish.gloss, 0.56, fresh * (1.0 - rust));
 }
