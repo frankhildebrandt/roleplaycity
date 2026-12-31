@@ -9,6 +9,7 @@ import numpy as np
 from examples.restaurant.model import take_face
 from examples.tontechnik.finishes import front
 from examples.woodland import saw_finishes as finish
+from examples.woodland.coating import planar
 from examples.woodland.materials import IRON, STEEL, TEAL, ZINC
 
 
@@ -57,7 +58,7 @@ def heap(m, peak, rim, count):
         points.append((x, y, 0))
         faces.extend(((0, j, k), (j, j+1, k+1), (j, k+1, k)))
     uv = (np.asarray(points)[:, :2]-origin)/size
-    m.put(image, gw.mesh(points, faces, uv0=uv))
+    m.put(image, gw.mesh(points, faces, uv0=uv, crease_deg=50))
     if m.fine:
         curls(m, points, faces, count)
 
@@ -118,7 +119,9 @@ def frame(m):
         feet(m, side)
         rail(m, side)
         sole = .036 if m.fine else 0
-        m.box(finish.enamel(), (side*.803, 0, (3.12+sole)/2), (.248, .61, 3.12-sole), .021)
+        at = (side*.803, 0, (3.12+sole)/2)
+        post = m.box(finish.enamel(), at, (.248, .61, 3.12-sole), .021)
+        post.uv0 = .5+planar(post, at, (1, 2, 0))/(.636, 3.12-sole)
         if m.fine:
             m.box(STEEL, (side*.674, 0, .78), (.036, .594, .147), .005)
             m.box(STEEL, (side*.803, -.313, 2.463), (.203, .032, .355), .009)
@@ -162,8 +165,7 @@ def blade(m):
         disc = m.put(finish.blade(), sheet)
     else:
         disc = m.disc(finish.blade(), (x, 0, z), .61, .032, "+x", 36)
-    disc.uv0[:, 0] = .5+disc.positions[:, 1]/1.25
-    disc.uv0[:, 1] = .5+(disc.positions[:, 2]-z)/1.25
+    disc.uv0 = .5+planar(disc, (x, 0, z), (1, 2, 0))/1.25
     m.disc(STEEL, (0, 0, z), .063, 1.54, "+x", 16)
     if m.near:
         m.disc(IRON, (x, 0, z), .131, .154, "+x", 18)
@@ -183,13 +185,14 @@ def push_button(m, colour, z, stop):
     radius, height = (.059, .062) if stop else (.046, .038)
     profile = [(0, 0), (.042, 0), (radius, height-.013), (radius-.006, height-.003), (0, height)]
     cap = m.lathe(finish.button(colour), (-.79, -.458, z), profile, 16, (90, 0, 0))
-    cap.uv0[:, 0] = .5+(cap.positions[:, 0]+.79)/(2*radius)
-    cap.uv0[:, 1] = .5+(cap.positions[:, 2]-z)/(2*radius)
+    cap.uv0 = .5+planar(cap, (-.79, -.458-height/2, z), (0, 2, 1))/(2*radius)
 
 
 def controls(m):
     """Seat the raised caps inside metal collars and return the armoured cable to the post."""
-    box = m.box(finish.casing(), (-.79, -.35, 1.54), (.38, .15, .58), .023)
+    at = (-.79, -.35, 1.54)
+    box = m.box(finish.casing(), at, (.38, .15, .58), .023)
+    box.uv0 = .5+planar(box, at, (2, 0, 1))/(.58, .38)
     front(m, box, finish.controls())
     if m.fine:
         for i, colour in enumerate(finish.BUTTONS):
