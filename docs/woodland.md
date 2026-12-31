@@ -97,8 +97,9 @@ aus, das Bild zeigt Form und Farbtextur. `spiel` nimmt über
 [film.lua](../tests/film.lua) die Voreinstellung des Spiels, das Profil
 **Mittel**. Leuchten, Oberflächenglanz, Sonnen- und Lampenschatten sind an. Die
 gespeicherten Einstellungen bleiben unberührt. Variablen wie `RPC_FILM` dürfen
-nicht gesetzt sein. Vor jeder Aufnahme laufen 64 Bilder, bis Lampenschatten,
-Gras und Belichtung fertig sind.
+nicht gesetzt sein. Vor jeder Aufnahme laufen 80 Bilder in acht Sekunden
+Spielzeit. Nachts brauchte der Renderer 49 Bilder für die Schattenwürfel und
+weitere 24 zum vollständigen Einblenden der letzten Lampe.
 
 **Ultra** schaltet für diese Ansicht keine weitere Materialwirkung ein. Es
 verfeinert Sonnenschatten, Kontaktschatten, Lichtschein, Spiegelungen und die
