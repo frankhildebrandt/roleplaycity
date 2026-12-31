@@ -150,8 +150,10 @@ function Motion:apply(player, time, actors, world)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
-    -- Foot heights refer to the standing spot. The avatar samples the slope under the shifted pelvis.
-    if world and act.transfer ~= 0 then self.offset = self.offset + (self.root.ground - world:height(self.x, self.z)) end
+    -- The idle sway can already place the pelvis over a ledge before the first dance beat.
+    if world and (act.transfer ~= 0 or gait.dancing and gait.dancing.edge) then
+        self.offset = self.offset + (self.root.ground - world:height(self.x, self.z))
+    end
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)

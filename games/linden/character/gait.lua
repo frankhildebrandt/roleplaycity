@@ -55,7 +55,9 @@ local function yield(self, dt)
     local need = 0
     for i, foot in ipairs(self.feet) do
         local leg, ankle = self.legs[i], foot.ankle
-        local weight = foot.planted and 1 or smooth((foot.swing - 0.55) / 0.45)
+        -- On a ledge the lower leg must stay within reach even during a short tap.
+        local support = foot.planted or self.dancing and self.dancing.edge
+        local weight = support and 1 or smooth((foot.swing - 0.55) / 0.45)
         if weight > 0 then
             local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
             local x, z = ankle.x - hx, ankle.z - hz - leg.depth
