@@ -1,0 +1,127 @@
+local M = require("games.linden.scenery.materials")
+local Live = require("games.linden.scenery.traces.models.live")
+local Paint = require("games.linden.scenery.traces.paint")
+local Aftercut = {}
+local steel,black = M.iron+0x666878,M.iron+0x191922
+local violet = 0x9656ff
+local stacks = {-7.3,-12.7}
+
+-- Leave a working aisle behind the counter, open at both ends.
+local function bar(site)
+    site:row("kneipe_tresen",{x=-4.6,z=-3,count=3,dz=-1.8,yaw=90,lift=0.01})
+    site:row("kneipe_barhocker",{x=-3.65,z=-3,count=4,dz=-1.2,yaw=-90,lift=0.01})
+    site:place("kneipe_zapfanlage",{x=-4.78,z=-4.8,yaw=90,lift=1.066})
+    site:row("kneipe_wasserglas",{x=-4.8,z=-2.76,count=5,dz=-0.14,lift=1.066})
+    site:place("kneipe_pils",{x=-4.29,z=-3,lift=0.82})
+    site:place("kneipe_knabberschale",{x=-4.31,z=-6.51,lift=0.82})
+    for _,z in ipairs({-3.9,-5.7}) do
+        site:place("kneipe_regal",{x=-6.62,z=z,yaw=90,lift=0.01})
+        for i,id in ipairs({"kaigold","roter_priel","sanddorn","wasserglas"}) do
+            site:row("kneipe_"..id,{x=-6.58,z=z+0.54-i%2*0.25,count=5,dz=-0.21,yaw=90,lift=0.51+i*0.48})
+        end
+    end
+end
+
+function Aftercut.furnish(site)
+    bar(site)
+    site:row("polizei_schliessfach",{x=6.57,z=-1.52,count=5,dz=-0.61,lift=0.01,yaw=-90})
+    site:place("restaurant_empfang",{x=4.5,z=-2.8,lift=0.01,yaw=-90})
+    site:place("speicher_laptop",{x=4.58,z=-2.52,lift=1.101,yaw=90})
+    site:row("moewenhof_plattenspieler",{x=4.87,z=-10.64,count=2,dz=1.28,lift=1.02,yaw=90})
+    site:place("speicher_laptop",{x=4.88,z=-8.77,lift=1.02,yaw=105})
+    site:place("ton_rack",{x=6.45,z=-12.8,lift=0.01,yaw=-90})
+    site:place("speicher_diffusor",{x=6.97,z=-10,lift=1.82,yaw=-90})
+    site:row("kneipe_polsterbank",{x=-6.39,z=-10.48,count=2,dz=-2.1,lift=0.01,yaw=90})
+    site:row("speicher_absorber",{x=-6.97,z=-9.28,count=4,dz=-1.5,lift=1.22,yaw=90})
+    for s=-1,1,2 do
+        site:place("speicher_traverse",{z=-10+s*2.45,lift=3.75,yaw=s>0 and 180 or 0})
+        site:place("kneipe_polsterbank",{x=s*4.25,z=-17.4,lift=0.01})
+        site:place("speicher_platten",{x=s*4.25,z=-17.97,lift=1.57})
+        site:place("speicher_case",{x=s*4.52,z=-16.08,lift=0.01})
+        site:place("kneipe_kaigold",{x=s*4.76,z=-16.16,lift=0.806})
+        site:place("kneipe_wasserglas",{x=s*4.49,z=-16.13,lift=0.806})
+    end
+end
+
+function Aftercut.solids(solid)
+    solid(4.8,-10,0.98,3.54,1.01,0.01)
+    for _,z in ipairs(stacks) do solid(4.2,z,0.82,0.92,2.36,0.01) end
+end
+
+-- Each half of the split record is a flush inlay. The grooves share their edges.
+local function record(k,glow)
+    local bands = {{0.13,black},{0.82,M.backlit+0x7759a2},{0.87,glow},{2.63,M.wear+0x242539},
+                   {2.68,0x646081},{2.94,black},{3,glow}}
+    local n = k.detail==0 and 24 or 12
+    local u,v = 0,1
+    for i=1,n do
+        local a = math.pi*i/n
+        local x,z = math.sin(a),math.cos(a)
+        local r = 0
+        for _,band in ipairs(bands) do
+            local t,color = unpack(band)
+            k:tri(u*r,0,v*r, u*t,0,v*t, x*t,0,z*t, color)
+            if r>0 then k:tri(u*r,0,v*r, x*t,0,z*t, x*r,0,z*r, color) end
+            r = t
+        end
+        u,v = x,z
+    end
+end
+
+-- Two bass cabinets and a horn, with bare metal showing at the lifting corners.
+local function speaker(k,glow)
+    for i=0,1 do
+        local y = 0.45+i*0.9
+        k:bevel(0,y,0,0.92,0.9,0.78,black,0.028)
+        k:tube(0,y,0.39,0,y,0.415,0.36,0.31,16,0x474456)
+        k:rod(0,y,0.415,0,y,0.43,0.12,0x11121d,10)
+        if k.detail==0 then
+            for s=-1,1,2 do
+                k:box(s*0.414,y-0.401,0.384,0.084,0.088,0.04,steel)
+                k:box(s*0.46,y,0,0.014,0.11,0.24,0x090914)
+            end
+        end
+    end
+    k:bevel(0,2.08,0,0.87,0.56,0.7,black,0.024)
+    k:box(0,2.11,0.351,0.68,0.23,0.014,0x080910)
+    k:box(0.31,1.88,0.357,0.08,0.018,0.017,glow)
+end
+
+local function booth(k,brand,glow)
+    k:bevel(0,0.47,0,3.48,0.92,0.9,M.wear+brand.color,0.04)
+    k:bevel(0,0.975,0,3.54,0.09,0.98,steel,0.025)
+    k:box(0,0.87,0.451,3.39,0.024,0.016,glow)
+    k:box(0,1.071,-0.05,0.55,0.102,0.43,black)
+    if k.detail>0 then return end
+    Live.plattenkiste(k:at(-1.32,1.02,0,180))
+    for i=-2,2 do
+        local x = i*0.105
+        k:box(x,1.124,-0.113,0.014,0.006,0.184,steel)
+        k:box(x,1.139,-0.17+i%3*0.061,0.067,0.029,0.031,0xc0c6d3)
+        k:post(x,1.122,0.067,0.026,0.042,i==0 and glow or steel)
+    end
+    for i=0,6 do Paint.face(k,-1.69+i*0.049,0.98,0.491,0.012,0.032+i%3*0.01,0x33323a,-17) end
+end
+
+function Aftercut.draw(k,p)
+    local glow = 0x01000000+p.brand.ink
+    booth(k:at(4.8,0,-10,-90),p.brand,glow)
+    for _,z in ipairs(stacks) do speaker(k:at(4.2,0.01,z,-90),glow) end
+    for s=-1,1,2 do
+        record(k:at(s*0.27,0.015,-10+s*0.45,s<0 and 180 or 0),s<0 and glow or 0x01000000+violet)
+        k:box(s*4.25,2.85,-17.92,2.62,0.047,0.11,0x01000000+violet)
+    end
+    k:box(-4.14,0.755,-4.8,0.022,0.027,5.34,glow)
+    k:box(6.39,2.11,-2.74,0.07,0.041,2.97,glow)
+    if k.detail==0 then Live.konzertband(k:at(4.49,1.101,-3.22,79)) end
+end
+
+function Aftercut.lights(lamp)
+    lamp(-4.72,2.47,-4.8,5.8,0xffba84,1.35)
+    lamp(4.88,2.35,-2.74,4.6,0x8fe6dc,1.15)
+    lamp(2.14,2.49,-7.72,6.33,0x3bded7,1.71)
+    lamp(-2.14,2.49,-12.28,6.65,violet,1.93)
+    lamp(4.25,2.67,-16.96,5.2,violet,1.24)
+end
+
+return Aftercut
