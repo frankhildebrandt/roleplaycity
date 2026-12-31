@@ -19,7 +19,7 @@ function kinds.petunia(g, foot, at, a, r, young, colors)
     Wood.branch(g, foot.x,foot.y,foot.z, x,y,z, 0.13*r, stem)
 end
 
--- Flowers lean over the street between their leaves. Their stems start below the earth.
+-- Flowers lean over the street between their leaves. Their stems start below the earth. Buds vanish in the distance.
 local function flowers(k, width, plan, phase)
     local n, turn, near = plan.heads, floor(phase), k.detail == 0
     for i = 1, n do
@@ -29,10 +29,11 @@ local function flowers(k, width, plan, phase)
         local a = pi/2 + 0.75*sin(p*1.3) - k.yaw
         local at = k:at(u + 0.03*sin(p*5), height, reach)
         local colors = plan.colors[(turn + (i%3 == 0 and 1 or 0)) % #plan.colors + 1]
+        local young = plan.kind == "petunia" and (i + turn)%3 == 0
         if near then
-            kinds[plan.kind](k.g, k:at(u,-0.035,0.02), at, a, plan.size, (i + turn)%3 == 0, colors)
-        else
-            Bloom.far(k.g, at.x,at.y,at.z, a, 0.62, 1.2*plan.size, colors)
+            kinds[plan.kind](k.g, k:at(u,-0.035,0.02), at, a, plan.size, young, colors)
+        elseif not young then
+            Bloom.far(k.g, at.x,at.y,at.z, a, 0.62, 1.1*plan.size, colors)
         end
     end
 end

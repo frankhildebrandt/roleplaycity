@@ -1,4 +1,7 @@
 local M = require("games.linden.scenery.materials")
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").ireland
 local face = require("games.linden.scenery.traces.paint").face
 local navy, pine, red = M.planks+0x173749, M.planks+0x195345, M.planks+0x963c32
 local iron, brass, cream = M.iron+0x243336, 0xd5a657, 0xf1dfb8
@@ -78,29 +81,22 @@ local function loft(k,b)
 end
 
 -- Fix the boxes below the sills, with trailing leaves over the outer lip.
-local function flowers(k,x,y,z,color)
+local function flowers(k,x,y,z,bloom)
     k:box(x,y,z+0.07,1.84,0.28,0.56,pine)
     k:box(x,y+0.12,z+0.18,1.93,0.065,0.42,cream)
-    for i=-2,2 do
-        local u = x+i*0.34
-        local h = y+0.21+0.06*(i%2)
-        k:oval(u,h,z+0.24,0.27,0.17,0.26,4,M.leaves+0x49713a)
-        if k.detail==0 then
-            k:ball(u,h+0.105,z+0.39,0.102,color)
-            k:ball(u-0.12,h+0.04,z+0.43,0.064,cream)
-            k:oval(u+0.1,h-0.18,z+0.43,0.067,0.21,0.068,4,M.leaves+0x719646)
-        end
-    end
+    local earth = k:at(x,y+0.158,z+0.18)
+    Crate.bed(earth,1.80,0.34,0,M.soil+0x493024)
+    sill(earth,1.80,plans[bloom])
 end
 
 local function terrace(k,b)
     local bay = b.w*0.17
     for s=-1,1,2 do
-        flowers(k,bay+s*1.09,4.22,0.94,0xec6661)
+        flowers(k,bay+s*1.09,4.22,0.94,"coral")
         k:box(s*1.19,1.88,0.1,0.17,2.7,0.24,red)
         k:box(s*1.19,0.42,0.12,0.25,0.49,0.3,red)
     end
-    flowers(k,-b.w*3/8,7.5,0.18,0xb99ce2)
+    flowers(k,-b.w*3/8,7.5,0.18,"lilac")
     if k.detail>0 then return end
     for i=-3,3 do
         k:rod(0,2.46,0.24,i*0.245,2.87,0.24,0.017,brass)
@@ -109,7 +105,7 @@ end
 
 local function workshop(k,b)
     for s=-1,1,2 do
-        flowers(k,s*b.w/4,4.43,0.16,0xe89149)
+        flowers(k,s*b.w/4,4.43,0.16,"amber")
     end
     lantern(k,-1.52)
 end

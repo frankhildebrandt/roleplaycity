@@ -1,9 +1,12 @@
 local M = require("games.linden.scenery.materials")
 local Cycles = require("games.linden.scenery.city.cycles")
 local Paint = require("games.linden.scenery.traces.paint")
+local Foliage = require("games.linden.scenery.nature.foliage")
+local row = require("games.linden.scenery.planter.row")
 local iron, zinc = M.iron+0x343936, M.iron+0x86867a
-local leaves = M.palette(M.leaves,{0x45513b,0x646a40,0x354a35})
-local blooms = {0xceac77,0x943c2c,0x986c68,0xae7247}
+local leaves = M.palette(M.leaves,{0x2d3f2e,0x3a4d36,0x4b5b3c,0x646f42,0x7f8752})
+local greens = {0x4b5b3c,0x5d6b40,0x737d4b}
+local blooms = {{0xdcbd8a,0xceac77,0xb09262},{0xa94a38,0x943c2c,0x7f3528},{0xb07f7a,0x986c68,0x805a57},{0xc48657,0xae7247,0x935f3c}}
 
 -- The two bicycles lean against opposite faces of the street rail.
 local function locks(k,item)
@@ -25,29 +28,26 @@ local function locks(k,item)
     end
 end
 
+-- A small standard tree shares one root in the soil with its stem.
+local function standard(k,x,seed)
+    local root = k:at(x,0.7,0)
+    k.g:plant(root.x,root.y,root.z,1.7,0.8)
+    k:post(x,0.66,0,0.035,0.9,M.bark+0x594336)
+    if k.detail==0 then Foliage.tuft(k.g,root.x,root.y+0.93,root.z,0.33,0.6,seed,leaves,3,5,true) end
+    Foliage.spray(k.g,root.x,root.y+0.93,root.z,0.38,0.74,seed,leaves,3,k.detail==0 and 32 or 28)
+    k.g:still()
+end
+
 local function planter(k,item)
     local shell = item.seed%2==0 and M.iron+0x544235 or M.concrete+0x807967
     k:bevel(0,0.323,0,3.54,0.636,0.864,shell,0.048)
     k:bevel(0,0.635,0,3.61,0.111,0.934,iron,0.032)
     k:box(0,0.69,0,3.44,0.027,0.81,M.soil+0x3c3028)
+    row(k:at(0,0.7035,0),3.4,6,item.seed,leaves,greens,blooms)
+    for s = -1,1,2 do standard(k,1.36*s,item.seed+s*1.7) end
+    if k.detail>0 then return end
     for i = -3,3 do
-        local seed = item.seed+i
-        local x,h = i*0.461,0.93+(seed%4)*0.065
-        k:oval(x,h-0.1,0,0.335,h-0.627,0.377,6,leaves[seed%3+1])
-        if k.detail == 0 then
-            for s = -1,1,2 do
-                k:oval(x+s*0.093,h+0.115,s*0.244,0.16,0.122,0.149,5,leaves[(seed+s)%3+1])
-                k:oval(x+s*0.098,h+0.204,s*0.29,0.093,0.081,0.098,4,blooms[seed%4+1])
-                k:oval(x+s*0.17,h+0.154,s*0.327,0.084,0.069,0.054,4,blooms[(seed+1)%4+1])
-                Paint.face(k:at(0,0,0,s>0 and 0 or 180),x,0.315,0.434,0.022,0.558,iron)
-            end
-        end
-    end
-    for s = -1,1,2 do
-        local x = 1.36*s
-        k:post(x,0.695,0,0.035,0.84,M.bark+0x594336)
-        k:oval(x,1.627,0,0.368,0.641,0.399,7,leaves[(item.seed+s)%3+1])
-        if k.detail == 0 then k:oval(x+0.049,2.088,0,0.251,0.328,0.271,6,leaves[1]) end
+        for turn = 0,180,180 do Paint.face(k:at(0,0,0,turn),i*0.461,0.315,0.434,0.022,0.558,iron) end
     end
 end
 
