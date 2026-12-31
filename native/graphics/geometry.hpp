@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <span>
 #include <vector>
 
 namespace rpc {
@@ -46,6 +47,9 @@ class Geometry {
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint);
+    // Copy local triangles [first, end) with a yaw in radians. Source colours are one-based palette slots.
+    void stamp(const Geometry& source, double x, double y, double z, double yaw, std::span<const Color> palette,
+               std::size_t first, std::size_t end);
     std::size_t vertexCount() const { return vertices.size(); }
     // Tell the shader where the wipers of a windscreen turn, see games/linden/vehicles/wipers.lua. Only panes in the
     // plane through the left pivot that leans back by this angle take the place in it.
