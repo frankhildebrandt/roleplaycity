@@ -414,6 +414,22 @@ local function farewell(post,guest)
     error(set.actor.name.." never offers")
 end
 
+-- Nobody draws the staff while they are out of sight. The next picture shows the bar as it is by then.
+local function reopening(post,guest)
+    local set,time = Bartenders.new()[post],200
+    repeat
+        time = time+1/30
+        Bartenders.perform(set,time,{guest})
+    until set.work.right.roll>2.05 or time>380
+    local cycle = 2*math.pi/0.45
+    Bartenders.perform(set,time+cycle,{guest})
+    assert(set.work.right.roll>2,set.actor.name.." forgets a guest who stayed")
+    for frame=0,3 do
+        Bartenders.perform(set,time+2*cycle+frame/30,{})
+        assert(set.work.right.roll<0.001,set.actor.name.." finishes an offer to an empty bar")
+    end
+end
+
 -- An open palm is meant for someone at the bar, not for the empty room, another storey or the staff side.
 local function hospitality(post)
     local a = Bartenders.new()[post].actor
@@ -438,6 +454,7 @@ local function hospitality(post)
             local _,offers = evening(post,{guest},guest.motion)
             assert(offers>=8,a.name.." forgets a guest")
             farewell(post,guest)
+            reopening(post,guest)
             seats = seats+1
         end
     end
