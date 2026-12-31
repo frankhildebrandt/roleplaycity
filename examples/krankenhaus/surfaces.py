@@ -150,21 +150,6 @@ def finish(metal=False):
     return image
 
 
-def foliage():
-    """Three leaf colours share the same midrib and feathered lateral veins."""
-    image = Image.new("RGB", (192, 96))
-    d = ImageDraw.Draw(image)
-    for i, key in enumerate(("bud", "leaf", "pine")):
-        x = i * 64 + 32
-        base = ImageColor.getrgb("#" + PAINT[key])
-        d.rectangle((x - 32, 0, x + 31, 95), base)
-        d.rectangle((x - 32, 0, x, 95), tuple(c - 9 for c in base))
-        for y in range(18, 106, 10):
-            d.line([(x - 30, y - 18), (x, y), (x + 30, y - 18)], tuple(c + 17 for c in base))
-        d.line((x, 0, x, 95), tuple(c + 40 for c in base), 2)
-    return image
-
-
 def generate(folder):
     top, polished = counter()
     dome, brass = bell()
@@ -178,6 +163,5 @@ def generate(folder):
         "dielen": wood(True), "terrazzo": terrazzo(), "fliesen": tiles(),
         "polster": weave("tealcloth"), "bezug": weave("linen"), "decke": weave("sky", True),
         "vorhang": weave("jade", True), "edelstahl": finish(True), "emaille": finish(),
-        "laub": foliage(),
     }.items():
         sheet.save(folder / (name + ".png"))

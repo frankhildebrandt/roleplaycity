@@ -11,7 +11,8 @@ from desk import aufnahmemappe, bildschirm, empfang, klemmbrett, klingel, tastat
 from devices import infusionsstaender, monitor, untersuchungslicht
 from entrance import emblem, plaque, schriftzug, vordach, vorplatz, wegweiser
 from fixtures import bild, leuchte, spender, uhr, versorgung
-from plants import blumenkasten, gruenpflanze
+from houseplant import gruenpflanze
+from plants import blumenkasten
 from roof import dach
 from screen import trennwand
 from seating import hocker, tisch, wartestuhl
