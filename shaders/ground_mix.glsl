@@ -1,28 +1,40 @@
+// Fallen leaves occupy one extra slot after the contiguous ground materials.
+const int LEAF_SLOT = ROCK + 1;
+const int GROUND_COUNT = LEAF_SLOT + 1;
+
 // The colours in scenery/ground.lua interpolate across the grid. Damp hollows show earth through the turf,
 // pale beaches collect sand and exposed slopes shed their loose stones.
-void groundLayers(vec3 paint, float up, float uneven, float litter, int floorLayer, out float share[ROCK + 1]) {
+void groundLayers(vec3 paint, float up, float uneven, ForestCover forest, out float share[GROUND_COUNT]) {
     float green = paint.g - max(paint.r, paint.b);
     float light = dot(paint, vec3(0.3, 0.6, 0.1));
     float turf = smoothstep(0.022, 0.060, green + 0.05 * uneven) *
                  smoothstep(0.38, 0.43, min(light, 0.51) + 0.28 * uneven - 0.035 * weather.w);
-    if (floorLayer == GRASS) turf = mix(turf, 1.0, litter);
-    float beach = smoothstep(0.43, 0.54, min(paint.b, paint.r - 0.16) + 0.08 * uneven);
+    float beach = smoothstep(0.43, 0.54, min(paint.b, paint.r - 0.16) + 0.08 * uneven) *
+                  smoothstep(0.13, 0.19, paint.r - paint.b);
     float grey = max(paint.r, paint.g) - paint.b;
-    float scree = 1.0 - smoothstep(0.08, 0.13, grey + 0.06 * uneven);
+    float scree = (1.0 - smoothstep(0.08, 0.13, grey + 0.06 * uneven)) * smoothstep(0.36, 0.40, light);
     float steep = 1.0 - smoothstep(0.73, 0.79, up + clamp(0.65 * uneven, -0.10, 0.10));
     float high = smoothstep(155.0, 285.0, position.y);
     float rock = smoothstep(0.0, 0.09, 0.13 * high + 0.7 * (1.0 - up) - uneven);
-    float stones = (1.0 - steep) * (1.0 - litter) * scree;
+    float stones = (1.0 - steep) * (1.0 - forest.litter) * scree;
     float sand = (1.0 - steep - stones) * beach;
     float earth = 1.0 - steep - stones - sand;
-    share[GRASS] = earth * turf;
-    share[SOIL] = earth * (1.0 - turf);
+    float soil = earth * (1.0 - turf);
+    share[GRASS] = earth * turf + soil * forest.moss;
+    share[SOIL] = soil * (1.0 - forest.moss - forest.leaves);
+    share[LEAF_SLOT] = soil * forest.leaves;
     share[GRAVEL] = stones * (1.0 - rock);
     share[SAND] = sand;
     share[ROCK] = steep + stones * rock;
 }
 
+// A complete cover already has its final normal, including any tilt of the paving slab.
 void mixGround(vec3 top, Finish surface, float share, inout vec3 color, inout Finish finish) {
+    if (share >= 1.0) {
+        color = top;
+        finish = surface;
+        return;
+    }
     color = mix(color, top, share);
     finish = Finish(normalize(mix(finish.normal, surface.normal, share)), mix(finish.gloss, surface.gloss, share),
                     mix(finish.open, surface.open, share));
@@ -40,22 +52,22 @@ float groundSample(int layer, float green, inout vec3 color, inout Finish finish
 
 // A single sample suffices away from a border. At a junction even a third material can taper off smoothly.
 // Raised grains catch more light and stand out above their neighbours.
-void groundCover(float share[ROCK + 1], int floorLayer, float green, inout vec3 color, inout Finish finish) {
+void groundCover(float share[GROUND_COUNT], float green, inout vec3 color, inout Finish finish) {
     vec3 tone = vec3(0.0), normal = vec3(0.0);
     float total = 0.0, gloss = 0.0, open = 0.0;
-    for (int i = GRASS; i <= ROCK; ++i) {
-        float weight = smoothstep(0.04, 0.96, share[i]);
-        if (weight <= 0.0) continue;
+    for (int i = GRASS; i < GROUND_COUNT; ++i) {
+        float weight = share[i];
+        if (weight <= 0.04) continue;
         vec3 base = color;
         Finish surface = finish;
-        int layer = i == SOIL && floorLayer == LEAVES ? LEAVES : i;
+        int layer = i == LEAF_SLOT ? LEAVES : i;
         float height = groundSample(layer, green, base, surface);
-        if (weight >= 1.0) {
+        if (weight >= 0.96) {
             color = base;
             finish = surface;
             return;
         }
-        weight *= 0.35 + 1.5 * height;
+        weight = smoothstep(0.04, 0.96, weight) * (0.35 + 1.5 * height);
         total += weight;
         tone += weight * base;
         normal += weight * surface.normal;
