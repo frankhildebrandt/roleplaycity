@@ -4,7 +4,6 @@ local Shadows = require("engine.client.shadows")
 local Picture = require("tests.picture")
 local Changes = require("tests.surface_changes")
 local Options = require("games.linden.settings.options")
-local views = require("tests.microdetails_views")
 local output = arg[3] or "build/mikrodetails"
 local time = 12
 local variants = {
@@ -27,7 +26,19 @@ local function pick(list, filter)
     return picked
 end
 
-views, variants = pick(views, arg[4]), pick(variants, arg[5])
+-- Keep both camera lists intact when selecting individual views across sets.
+local function selectViews(filter)
+    local outdoors = require("tests.microdetails_views")
+    local shops = require("tests.microdetails_shops")
+    if filter == "outdoors" then return outdoors end
+    if filter == "shops" then return shops end
+    local views = {unpack(outdoors)}
+    for _, view in ipairs(shops) do views[#views+1] = view end
+    return pick(views, filter)
+end
+
+local views = selectViews(arg[4])
+variants = pick(variants, arg[5])
 assert(#views > 0 and #variants > 0, "Empty microdetail selection")
 assert(not arg[6], "Usage: check3d microdetails [folder [views [variants]]]")
 
