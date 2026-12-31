@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local surface = require("games.linden.klint.expressway.surface")
 local Deck = require("games.linden.klint.expressway.deck")
+local Foot = require("games.linden.klint.expressway.retaining.foot")
 local Mesh = {}
 local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
 local concrete, base = M.concrete+0x726f67, M.concrete+0x555753
@@ -63,7 +64,8 @@ function Mesh.lamp(k,x,y)
 end
 
 -- Keep all crossheads above the clearance envelope of the street below.
-function Mesh.pier(k,x)
+function Mesh.pier(k,p)
+    local x = p.column
     k:bevel(x,7.58,0,2.4,0.93,Deck.width-0.14,concrete,0.089)
     for s = -1,1,2 do
         local z = s*Deck.column
@@ -74,6 +76,7 @@ function Mesh.pier(k,x)
             k:bevel(x,7.0525,z,1.88,0.125,1.98,iron,0.041)
         end
         if k.detail == 0 then
+            if p.x==984 and p.z-p.s*x==11856 and s==-1 then Foot.pier(k:at(x,0,z)) end
             for i = 1,4 do
                 k:bevel(x,1.41*i,z,1.263,0.026,1.263,0x494941,0.101,0.004)
                 k:box(x-0.42+i*0.165,6.55-i*0.37,z+s*0.627,0.041*i,i*0.68,0.015,0x56574d)
