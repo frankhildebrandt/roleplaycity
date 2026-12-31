@@ -4,28 +4,50 @@ local Waterfront = require("games.linden.klint.waterfront")
 local Terrain = require("games.linden.island.terrain")
 local M = require("games.linden.scenery.materials")
 local abs, floor = math.abs, math.floor
-local heights, sections, shared = {}, 0, 0
+local seams, sections, shared = {}, 0, 0
+local gaps, widest, where = 0, 0, ""
 local low, high = math.huge, -math.huge
 
 local function bed(x,z)
     return Terrain.bed(x,z,Terrain.sample(x,z))
 end
 
--- A bridge may lower one wall without moving the salt line on either side.
-local function seam(x,y,z)
-    local key = ("%.5f/%.5f"):format(x,z)
-    if heights[key] then
-        assert(abs(y-heights[key]) < 1e-6)
+-- Cancel internal vertical edges, leaving the two actual ends of the folded band.
+local function boundary(edges,x,y,z,u,v,w)
+    if abs(x-u)+abs(z-w)>1e-6 then return end
+    local key = ("%.6f/%.6f"):format(x,z)
+    local other = edges[key]
+    if other then
+        assert(abs(y-other.v)+abs(v-other.y)<1e-6)
+        edges[key] = nil
+    else
+        edges[key] = {x=x,y=y,z=z,v=v}
+    end
+end
+
+-- Use the centreline only to find the neighbour. Both ends must meet in world space.
+local function seam(p,c,s,edge)
+    local half = edge.x*c-edge.z*s>0 and p.w/2 or -p.w/2
+    local key = ("%.5f/%.5f"):format(p.x+half*c,p.z-half*s)
+    local x,z = p.x+edge.x,p.z+edge.z
+    local y = math.max(edge.y,edge.v)
+    local other = seams[key]
+    if other then
+        local gap = math.sqrt((x-other.x)^2+(z-other.z)^2)
+        if gap>1e-6 then gaps = gaps+1 end
+        if gap>widest then widest,where = gap,key end
+        assert(abs(edge.y-other.v)+abs(edge.v-other.y)<1e-6)
         shared = shared+1
     end
-    heights[key] = y
+    seams[key] = {x=x,y=edge.y,z=z,v=edge.v}
     low, high = math.min(low,y), math.max(high,y)
 end
 
-local function check(p)
+local function check(p,cell)
     local c,s = math.cos(p.yaw), math.sin(p.yaw)
-    local bevels, heads, feet, wear = 0,0,0,0
-    local g = {box=function() end}
+    local dx,dz = p.x-cell.x,p.z-cell.z
+    local bevels, heads, feet, wear, salt = 0,0,0,0,0
+    local g, edges = {box=function() end}, {}
 
     -- Check the open feet against the triangles the player sees, then undo the wall yaw.
     local function point(x,y,z,material)
@@ -39,6 +61,12 @@ local function check(p)
     -- Steel faces must point away from a point inside both the shaft and its collar.
     function g:triangle(x,y,z,u,v,w,a,b,d,color)
         local material = color-color%0x1000000
+        x,z,u,w,a,d = x-dx,z-dz,u-dx,w-dz,a-dx,d-dz
+        if material == M.salt then
+            boundary(edges,x,y,z,u,v,w)
+            boundary(edges,u,v,w,a,b,d)
+            boundary(edges,a,b,d,x,y,z)
+        end
         x,y,z = point(x,y,z,material)
         u,v,w = point(u,v,w,material)
         a,b,d = point(a,b,d,material)
@@ -46,11 +74,16 @@ local function check(p)
         local ny = (w-z)*(a-x)-(u-x)*(d-z)
         local nz = (u-x)*(b-y)-(v-y)*(a-x)
         if material == M.salt then
-            assert(nz < 0 and z < -0.71)
+            salt = salt+1
+            assert(math.max(abs(x),abs(u),abs(a))<p.w/2+0.035,"Salt extends past the concrete end")
+            if abs(nx)>1e-6 then
+                assert(nx*x>0 and abs(nz)<1e-6)
+                assert(abs(x)>p.w/2+0.025 and math.max(z,w,d)<0)
+            else
+                assert(nz < 0 and z < -0.71)
+            end
             if v+p.y > Terrain.sea and b+p.y < Terrain.sea then
                 assert(math.min(y,v)+p.y>Terrain.sea+0.51 and math.max(y,v)+p.y<Terrain.sea+0.71)
-                if abs(x+p.w/2) < 1e-6 then seam(p.x+x*c,y+p.y,p.z-x*s) end
-                if abs(u-p.w/2) < 1e-6 then seam(p.x+u*c,v+p.y,p.z-u*s) end
             end
             return
         end
@@ -66,7 +99,13 @@ local function check(p)
             wear = wear+1
         end
     end
-    Waterfront.draw(g,{x=p.x,z=p.z,walls={p}},0)
+    Waterfront.draw(g,{x=cell.x,z=cell.z,walls={p}},0)
+    local ends = 0
+    for _,edge in pairs(edges) do
+        seam(p,c,s,edge)
+        ends = ends+1
+    end
+    assert(ends==2 and salt<=8)
     assert(bevels == 12 and heads == 12 and feet > 0 and wear == 4)
     sections = sections+1
 end
@@ -76,8 +115,9 @@ for x=floor(bounds.left/48)*48,bounds.right+24,48 do
     for z=floor(bounds.top/48)*48,bounds.bottom+24,48 do
         local cell = {x=x,z=z,solids={}}
         Quays.populate(cell)
-        for _,p in ipairs(cell.walls or {}) do check(p) end
+        for _,p in ipairs(cell.walls or {}) do check(p,cell) end
     end
 end
-assert(sections>750 and shared>750 and high-low>0.1)
+assert(sections==800 and shared==795 and high-low>0.1)
+assert(gaps==0,("%d open tide seams, widest %.6f m at %s"):format(gaps,widest,where))
 print(("Klint · %d beveled pilings, %d matching tide seams"):format(3*sections,shared))
