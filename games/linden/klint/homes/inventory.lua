@@ -2,7 +2,10 @@ local Categories = require("games.linden.klint.homes.categories")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Inventory = {version=1}
 
+-- Odd eighths are the only exact binary ties at two decimal places.
+-- Round them to the nearest even hundredth before LuaJIT versions can disagree.
 local function number(value)
+    if math.abs(value)*8%2==1 then value = math.floor(value*50+0.5)/50 end
     local text = ("%.2f"):format(value):gsub("0+$",""):gsub("%.$","")
     return text=="-0" and "0" or text
 end

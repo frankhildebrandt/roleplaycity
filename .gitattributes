@@ -3,3 +3,4 @@ shaders/gpu/*.txt text eol=lf
 shaders/gpu/*.spv binary
 cmd/gateway/web/neu.md text eol=lf
 cmd/lindenbote/history/*.md text eol=lf
+docs/klint-wohnungen.json text eol=lf
