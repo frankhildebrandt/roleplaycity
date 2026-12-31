@@ -1,5 +1,6 @@
 local Leaf = require("games.linden.doors.leaf")
 local Glass = require("games.linden.klint.breakers.glazing")
+local tiles = require("games.linden.klint.breakers.tiles")
 local Site = require("games.linden.klint.breakers.flint.site")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
@@ -7,13 +8,14 @@ local Flint = {ground=Site.ground,height=Site.height,advance=Site.advance,inside
 local parts,doors = {},{}
 
 local function box(...)
-    parts[#parts+1] = {...}
+    local part = {...}
+    parts[#parts+1] = part
+    return part
 end
 
 -- Each structural part supplies its own collision bounds in the same frame.
 local function wall(...)
-    box(...)
-    local part = parts[#parts]
+    local part = box(...)
     part.solid = true
     return part
 end
@@ -42,7 +44,9 @@ stairs.build(box,wall)
 
 function Flint.draw(k)
     local frame = k:at(0,0.105,0)
-    for _,p in ipairs(parts) do frame:box(unpack(p)) end
+    for _,p in ipairs(parts) do
+        if p.tiled then tiles(frame,unpack(p)) else frame:box(unpack(p)) end
+    end
     stairs.rails(frame)
     Kit.gable(k,-3.06,-0.12,10.05,13.54,6.7,8.43,M.planks+0xb37a4e,M.roof+0x31363a)
 end

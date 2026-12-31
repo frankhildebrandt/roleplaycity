@@ -50,7 +50,7 @@ return function(box,wall,door)
     end
 
     box(0,-3.32,0,17,6.6,14,stone)
-    box(0,-0.01,0,17,0.02,14,M.flags+0xe2dac8)
+    box(0,-0.01,0,17,0.02,14,M.concrete+0xe2dac8).tiled = true
     for _,x in ipairs({-8.18,8.18}) do windows(0,-6.645,6.645,x,true) end
     windows(0,-8.18,8.18,-6.645)
     windows(0,-8.18,-1.72,6.645)
@@ -73,22 +73,22 @@ return function(box,wall,door)
     wall(8.04,1.505,3.45,0.14,3.01,4.62,stone)
 
     -- Preserve the gabled wing and use the timber core for the two stair flights.
-    local y = Site.levels[1].y
+    local y,edge = Site.levels[1].y,Site.galleryEdge
     wall(-3.06,6.426,-0.12,10.09,0.338,13.56,trim)
     box(-3.06,6.255,-0.12,9.34,0.018,12.79,linen)
     -- Recess the shutters behind the glass to keep the narrow balcony clear.
     screen(-6.035,y,5.95,2.21)
-    windows(y,-7.735,1.615,6.13,false,2.91)
-    windows(y,-7.735,1.615,-6.52,false,2.91)
+    windows(y,-7.735,edge,6.13,false,2.91)
+    windows(y,-7.735,edge,-6.52,false,2.91)
     windows(y,-6.52,6.13,-7.735,true,2.91)
-    windows(y,-6.52,-0.77,1.615,true,2.91)
-    windows(y,1.47,6.13,1.615,true,2.91)
-    windows(y,1.615,3.4,-0.77,false,2.91)
+    windows(y,-6.52,-0.77,edge,true,2.91)
+    windows(y,1.47,6.13,edge,true,2.91)
+    windows(y,edge,3.4,-0.77,false,2.91)
     wall(2.51,6.426,0.35,1.8,0.338,2.24,trim)
     wall(3.4,y+1.72,-3.22,0.15,3.44,4.9,wood)
     wall(5.525,y+1.72,-5.67,4.25,3.44,0.16,wood)
     wall(7.65,y+1.72,-2.1,0.15,3.44,7.14,wood)
-    windows(y,1.615,4.05,1.47,false,2.91)
+    windows(y,edge,4.05,1.47,false,2.91)
     opening(1,4.82,1.47,1.4,2.46,"steel",1.48,3.44)
     wall(6.62,y+1.72,1.47,2.06,3.44,0.16,wood)
     wall(3.4,y+3.16,0.35,0.16,0.56,2.24,wood)
@@ -101,7 +101,7 @@ return function(box,wall,door)
     wall(-3.15,mid,-4.11,0.14,2.91,4.82,linen)
     wall(-3.06,y+1.13,-6.42,9.33,2.26,0.11,wood)
     for _,x in ipairs({-7.63,1.51}) do wall(x,y+1.13,-4.1,0.11,2.26,4.8,linen) end
-    for _,span in ipairs({{-7.735,-4.88},{-3.58,-0.65},{0.65,1.615}}) do
+    for _,span in ipairs({{-7.735,-4.88},{-3.58,-0.65},{0.65,edge}}) do
         wall((span[1]+span[2])/2,mid,-1.7,span[2]-span[1],2.91,0.14,linen)
     end
     opening(1,-4.23,-1.7,1.16,2.32,"privacy",-1.24,2.91)
