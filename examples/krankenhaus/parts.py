@@ -62,6 +62,7 @@ class Parts(Mesh):
         self.finishes = {}
         self.smooth_rounds = False
         self.smooth_faces = set()
+        self.polish = None
 
     def collision(self, name, centre, size):
         if self.lod == 0:
@@ -189,6 +190,8 @@ class Parts(Mesh):
                     w, h = TILES[key]
                     point = u / w, v / h
                 uv.data[loop].uv = point
+        if self.polish:
+            self.polish(mesh)
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         return obj
