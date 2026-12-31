@@ -15,10 +15,8 @@ namespace rpc::gpu {
 class Recorder {
   public:
     Samplers samplers;
-    void warmPortraits(const Target& color);
-    void warmStudio(const Target& color);
-    void warmScene(const Target& color);
-    void warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover);
+    // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
+    void warm(std::span<const PipelineStyle> styles) { pipelines.warm(styles); }
 
     void begin(SDL_GPURenderPass* pass, Target format, Program mode, const Frame& frame);
     void background(Color sky, Color horizon);
@@ -36,7 +34,6 @@ class Recorder {
     void halos(const Lamps& lamps, const Skyline& skyline);
 
   private:
-    void warmFigures(const Target& color);
     // The pass also writes how far everything moved since the last frame.
     bool tracks() const { return frame.tracking > 0; }
     void bind(Program shader, bool twoSided = false, bool translucent = false) {
