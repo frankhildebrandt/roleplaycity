@@ -47,7 +47,7 @@ class ReleaseTest(unittest.TestCase):
             release.notices(self.stage, system, REVISION)
         if system == LINUX:
             (self.stage / "roleplaycity-gate").write_bytes(b"gateway")
-            (self.stage / "world.index").write_bytes(b"index")
+        (self.stage / f"{system}.index").write_bytes(b"index")
         with ZipFile(self.dist / "launcher.zip", "w") as launcher:
             launcher.writestr("RoleplayCity", b"launcher")
 
@@ -64,7 +64,9 @@ class ReleaseTest(unittest.TestCase):
         with ZipFile(self.dist / f"{WIN}.zip") as archive:
             root = f"client/{WIN}/"
             download = f"downloads/{WIN}.zip"
-            self.assertTrue(all(path.startswith(root) or path == download for path in archive.namelist()))
+            index = f"world/games/linden/baked/{WIN}.index"
+            self.assertTrue(all(path.startswith(root) or path in (download, index) for path in archive.namelist()))
+            self.assertEqual(archive.read(index), b"index")
             self.assertEqual(archive.read(download), launcher)
             self.assertEqual(archive.read(root + "roleplaycity.exe"), b"binary")
             self.assertRegex(archive.read(root + "native.sha256"), rb"^[0-9a-f]{64}\n\Z")
@@ -86,7 +88,7 @@ class ReleaseTest(unittest.TestCase):
                                 for path in archive.namelist()))
             for name, data in WORLD:
                 self.assertEqual(archive.read("world/" + name), data)
-            self.assertEqual(archive.read("world/games/linden/world.index"), b"index")
+            self.assertEqual(archive.read(f"world/games/linden/baked/{LINUX}.index"), b"index")
         with ZipFile(self.dist / f"server-{LINUX}.zip") as archive:
             self.assertNotIn("roleplaycity-gate", archive.namelist())
             self.assertEqual(archive.getinfo("roleplaycity-server").external_attr >> 16, 0o100755)

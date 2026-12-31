@@ -1,6 +1,8 @@
 local Atlas = require("games.linden.island.atlas")
 -- The squares of the world that can be baked. Each has a number and a file, and a fixed place for each of its meshes.
-local Plan = {index = "games/linden/world.index", builder = "games.linden.baked.builder", count = 0}
+-- A release brings one index for each kind of processor and system, because they round a few numbers differently.
+local index = ("games/linden/baked/%s-%s.index"):format(jit.os, jit.arch)
+local Plan = {index = index, builder = "games.linden.baked.builder", count = 0}
 local floor = math.floor
 local cell, sizes = 48, {48, 96, 192, 384, 768}
 local near, far, lawn = 3, 4, 6

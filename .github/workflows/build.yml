@@ -162,8 +162,9 @@ jobs:
           go build -mod=readonly -trimpath -ldflags "-s -w -X main.publicKey=$(cat deploy/update.pub)" -o build/stage/roleplaycity-gate ./cmd/gateway
           go build -mod=readonly -trimpath -o build/publisher ./cmd/publisher
       - name: Label the static world for the clients' caches
-        if: runner.os == 'Linux'
-        run: ./build/roleplaycity index build/stage/world.index --shares "$(nproc)"
+        continue-on-error: true
+        shell: bash
+        run: ./build/roleplaycity index build/stage --shares 4
       - name: Package the server, native client and world
         run: python scripts/package/release.py pack build/stage build/dist
       - name: Test the standalone Windows server with its own world

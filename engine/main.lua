@@ -62,13 +62,14 @@ elseif mode == "bake" then
     local plan = require("games." .. options(mode).game .. ".baked")
     require("engine.bake").run(directory, plan, WorldCache.focus)
 elseif mode == "index" then
-    local path = assert(table.remove(arg, 2), "Name a file for the index")
+    local directory = assert(table.remove(arg, 2), "Name a directory for the index")
     local config = options(mode)
     local plan, Index = require("games." .. config.game .. ".baked"), require("engine.bake.index")
+    local path = directory .. "/" .. plan.index:match("[^/]+$")
     if config.share then
-        Index.share(path, plan, config.share - 1, config.shares)
+        Index.share(path .. "." .. config.share, plan, config.share - 1, config.shares)
     else
-        Index.write(path, config.game, plan, config.shares or 4)
+        Index.write(directory, path, config.game, plan, config.shares or 4)
     end
 elseif mode == "client" then
     require("engine.client").run(options(mode))
@@ -84,7 +85,7 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity bake DIRECTORY [--game linden] | index FILE [--shares 4] [--game linden]")
+    print("roleplaycity bake DIRECTORY [--game linden] | index DIRECTORY [--shares 4] [--game linden]")
     print("roleplaycity checkpack <id> | workshop [id] | labor [id]")
     print("roleplaycity test | check3d [portraits|workshop|devices|weather|station|benchmark]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end

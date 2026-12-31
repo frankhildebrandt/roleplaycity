@@ -31,11 +31,11 @@ function Index.merge(path, plan, shares)
 end
 
 -- Run all shares side by side and leave a single file.
-function Index.write(path, game, plan, count)
+function Index.write(directory, path, game, plan, count)
     local names, children = {}, {}
     for i = 1, count do
         names[i] = path .. "." .. i
-        children[i] = process.start({"index", names[i], "--game", game, "--share", tostring(i), "--shares", tostring(count)}, true)
+        children[i] = process.start({"index", directory, "--game", game, "--share", tostring(i), "--shares", tostring(count)}, true)
     end
     for i, child in ipairs(children) do
         while not child:status() do clock.sleep(50) end

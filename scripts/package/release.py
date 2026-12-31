@@ -9,9 +9,6 @@ from release_sources import PROJECT_FILES, git, native_fingerprint, source_note,
 from thirdparty import go_notices
 
 
-WORLD_INDEX = "games/linden/world.index"
-
-
 def notices(stage: Path, system: str, revision: str) -> None:
     project = {name: git("show", f"{revision}:{name}") for name in PROJECT_FILES}
     project["source.txt"] = source_note(revision)
@@ -74,9 +71,10 @@ def pack(stage: Path, dist: Path, system: str, revision: str) -> None:
                 server.add(name, data)
                 if linux:
                     ci.add("world/" + name, data)
-            if linux:
-                # Made by "roleplaycity index" from the same revision. Clients reuse the baked squares it still lists.
-                ci.add("world/" + WORLD_INDEX, regular(stage / "world.index"))
+            # "roleplaycity index" made it on this platform from the same revision. Without one, clients compare the
+            # squares themselves.
+            for path in sorted(stage.glob("*.index")):
+                ci.add("world/games/linden/baked/" + path.name, regular(path))
         for name in (standalone, handover):
             (output / name).replace(dist / name)
 
