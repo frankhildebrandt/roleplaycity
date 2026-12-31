@@ -12,10 +12,15 @@ function Grid:index(position)
     return math.floor(position / self.size + 0.5)
 end
 
-function Grid:get(i, j)
+-- Looking up a tile by its coordinates must not generate the cell.
+function Grid:id(i, j)
     if math.abs(i) > self.extent or math.abs(j) > self.extent then return end
-    local width = 2 * self.extent + 1
-    local id = (j + self.extent) * width + (i + self.extent)
+    return (j + self.extent) * (2 * self.extent + 1) + (i + self.extent)
+end
+
+function Grid:get(i, j)
+    local id = self:id(i, j)
+    if not id then return end
     if not self.cache[id] then
         local cell = {id = id, i = i, j = j, x = i * self.size, z = j * self.size, solids = {}, doors = {}}
         self.generate(cell)

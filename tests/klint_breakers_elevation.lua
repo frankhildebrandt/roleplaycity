@@ -126,11 +126,40 @@ local function check(b,mesh)
     assert(at(false,front,wing,1.3,1)==(b.garage and p.metal or p.wood),b.address.." wing")
 end
 
+-- Crossing the room radius must not expose the trees behind an unfurnished villa.
+local function windows(home)
+    local tiles = require("engine.client.tiles").new(world.grid,{})
+    local inner = require("games.linden.klint.homes.interior").new()
+    local id = world.grid:at(home.host.x,home.host.z).id
+    local count
+    function inner.covers:draw(_,b)
+        if b==home then count = count+1 end
+    end
+    local function expect(distance,detail,fading,visible)
+        tiles.loaded[id] = detail and {detail=detail}
+        tiles.fades[id] = fading and {detail=fading}
+        inner:update(world,{x=home.x,z=home.z-distance})
+        count = 0
+        inner:draw({},tiles)
+        assert(count==(visible and 1 or 0),home.address.." window covers at "..distance)
+    end
+    expect(169.999,1,nil,true)
+    expect(170.001,1,nil,true)
+    expect(170.001,2,1,true)
+    expect(170.001,2,nil,false)
+    expect(169.999,2,nil,false)
+    expect(169.999,1,2,true)
+    expect(220,0,1,true)
+    tiles.pending = {[id]={detail=1}}
+    expect(220,nil,nil,false)
+end
+
 local lived,closed,saved = 0,0,0
 for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if b.home=="villa" then
         local mesh,far = draw(b,2),draw(b,3)
         if b.residents then
+            windows(b.residents)
             check(b,mesh)
             skyline(b,mesh,far)
             patch(b)

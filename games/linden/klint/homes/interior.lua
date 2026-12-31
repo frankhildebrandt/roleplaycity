@@ -47,8 +47,9 @@ local function select(self,player)
     end
     self.close = {}
     for _,b in ipairs(Stock.all()) do
-        if math.abs(b.x-player.x)<Interior.far and math.abs(b.z-player.z)<Interior.far then
-            self.close[#self.close+1] = b
+        local close = math.abs(b.x-player.x)<Interior.far and math.abs(b.z-player.z)<Interior.far
+        if close or b.outline then self.close[#self.close+1] = b end
+        if close then
             local gap = distance(b,player.x,player.z)
             if b.open and gap<Interior.open then
                 for level=0,b.top do want(b,level) end
@@ -142,7 +143,7 @@ function Interior:visible(actor)
     return space==nil or Kinds[space.kind].outdoor==true
 end
 
-function Interior:draw(renderer)
+function Interior:draw(renderer,tiles)
     for _,room in pairs(self.rooms) do
         if room.level then
             local b = room.b
@@ -154,10 +155,13 @@ function Interior:draw(renderer)
         end
     end
     for _,b in ipairs(self.close or {}) do
-        self.covers:draw(renderer,b,function(n)
-            local room = self.rooms[key(b,n)]
-            return room and room.level
-        end)
+        -- Villa windows have real openings in the two nearest meshes and solid panes beyond them.
+        if not b.outline or tiles:showsDetail(b.x,b.z,1) then
+            self.covers:draw(renderer,b,function(n)
+                local room = self.rooms[key(b,n)]
+                return room and room.level
+            end)
+        end
     end
 end
 
