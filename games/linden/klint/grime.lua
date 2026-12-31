@@ -1,6 +1,7 @@
 local Plan = require("games.linden.klint.plan")
 local M = require("games.linden.scenery.materials")
 local kerb = require("games.linden.klint.lanes.profile").road
+local gutter = require("games.linden.klint.wear.gutter")
 local Paint = require("games.linden.scenery.traces.paint")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
 local Returns = require("games.linden.scenery.traces.models.returns")
@@ -49,9 +50,10 @@ local tracks = {Spills.oelhaut, Spills.reifenbogen, Spills.tropfspur, Spills.was
 
 -- Use the intact paving beyond the drain. Shortened kerbs end at a driveway.
 function Grime.street(k,s,t,seed,style,finish)
-    if finish<22 then return end
+    if k.detail~=0 or finish<22 then return end
     if style=="freight" then style="mill" end
     local yaw = t==1 and 0 or 180
+    gutter(k:at(16*s,0.035,kerb*t,yaw),s*t,seed,style)
     local track = tracks[math.floor(seed/19)%#tracks+1]
     track(k:at((26+seed%18)*s,0.031,(kerb-1.03)*t,yaw+seed%35-17))
     local x = 19+seed%math.floor(finish-20)
@@ -77,7 +79,8 @@ function Grime.lane(k,p)
 end
 
 function Grime.bin(k,s,t,seed)
-    Paint.spot(k,38*s,0.157,(kerb+1)*t,1.16,0.57,M.flags+0x514b41,edge)
+    -- Let the fresh trench and patch faces show through the older stain.
+    Paint.spot(k,38*s,0.154,(kerb+1)*t,1.16,0.57,M.flags+0x514b41,edge)
     waste[math.floor(seed/13)%#waste+1](k:at(38*s,0.158,(kerb+0.47)*t,seed%13-6))
     Wrap.wickelpapier(k:at(37.24*s,0.157,(kerb+0.44)*t,seed))
     Wrap.folienrest(k:at((38.7+seed%6*0.12)*s,0.157,(kerb+0.42)*t,seed+43))

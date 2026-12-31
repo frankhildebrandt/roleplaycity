@@ -241,7 +241,7 @@ local function path(k,s,t,start,finish,seed,style)
         local x = start+step*(i-1)
         local a = point(x)
         if k.detail==0 and i%2==1 and i<count and step>=1 then
-            a.chipped = Paving.slab(k,s,t,x,step,seed+i,style)
+            a.chipped = Paving.slab(k,s,t,x,step,seed+i,style,i==1)
         end
         stone(k,a,point(x+step),s,t,seed+i)
         if k.detail<2 and i%2==1 then k:joint(x*s,0.153,(road+slab+0.32)/2*t,0.022,slab-road-0.33,0.55) end

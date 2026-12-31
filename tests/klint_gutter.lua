@@ -1,0 +1,104 @@
+local Frame = require("games.linden.scenery.city.frame")
+local M = require("games.linden.scenery.materials")
+local Grime = require("games.linden.klint.grime")
+local Walk = require("games.linden.klint.sidewalk")
+local Profile = require("games.linden.klint.lanes.profile")
+local origin = {x=0,y=0,z=0,yaw=0}
+local abs = math.abs
+local function ignore() end
+
+local function capture(detail)
+    local faces,joints = {},{}
+    local g = {box=ignore,tube=ignore,oval=ignore}
+    function g:triangle(...) faces[#faces+1]={...} end
+    function g:joint(x) joints[x]=true end
+    return Frame.new(g,origin,origin,detail),faces,joints
+end
+
+local function facing(p,t)
+    local x,y,z,u,v,w,a,b,c = unpack(p)
+    local up = (w-z)*(a-x)-(u-x)*(c-z)
+    local street = ((v-y)*(a-x)-(u-x)*(b-y))*t
+    assert(up>0 or abs(up)<1e-9 and street>0)
+end
+
+-- Check the actual grate at 16 metres. Both ends of the leaf's fold must touch a bar.
+local function drain(s,t,seed,style,detail)
+    local k,faces = capture(detail)
+    Grime.street(k,s,t,seed,style,48)
+    if detail>0 then assert(#faces==0) return end
+    local signature = {}
+    for _,p in ipairs(faces) do
+        if p[1]*s>15.47 and p[1]*s<17.85 and p[2]<0.08 then
+            facing(p,t)
+            local leaf,contacts = p[1]*s<16.51,0
+            for i=1,7,3 do
+                local x,y,d = p[i]*s-16,p[i+1],Profile.road-p[i+2]*t
+                if leaf then
+                    assert(abs(x)<0.52 and d>=0.06 and d<=0.4 and y>=0.048-1e-8)
+                    if abs(y-0.048)<1e-8 then
+                        assert(abs(x/0.11-math.floor(x/0.11+0.5))<1e-8)
+                        contacts=contacts+1
+                    end
+                else
+                    assert(x>=0.52-1e-8 and d>0 and d<0.36 and y>0.035 and y<0.083)
+                    assert(abs(y-0.039)<1e-8 or abs(d-0.004)<1e-8)
+                end
+            end
+            if leaf then assert(contacts==2) end
+            signature[#signature+1]=table.concat(p,",")
+        end
+    end
+    assert(#signature>=18 and #signature<=20)
+    return table.concat(signature,"/")
+end
+
+-- Cut the walk twice for driveways. Neither a plant nor a repair may bridge the opening.
+local cuts = {{Profile.corner,24},{28,36},{44,48}}
+local function pavement(s,t,detail)
+    local leaves,heels,tyres,cutsFound = 0,0,0,0
+    for seed=1,32 do
+        local k,faces,joints = capture(detail)
+        Walk.draw(k,s,t,seed,cuts,nil,"tenement")
+        for _,p in ipairs(faces) do
+            local layer = p[10]-p[10]%0x1000000
+            if layer==M.leaves or layer==M.wear or layer==M.asphalt and p[2]>0.15 then
+                assert(detail==0)
+                facing(p,t)
+                for i=1,7,3 do
+                    local x,y,d = p[i]*s,p[i+1],p[i+2]*t-Profile.road
+                    assert(x>=Profile.past and (x<=24 or x>=28 and x<=36 or x>=44 and x<=48))
+                    if layer==M.leaves then
+                        assert(joints[p[1]] and p[2]==0.15)
+                        assert(d>=0.32 and d<=1 and y>=0.15 and y<0.28)
+                        leaves=leaves+1
+                    elseif layer==M.wear and y>0.15 then
+                        assert(x<Profile.past+2 and d>=1.2 and d<=2)
+                        heels=heels+1
+                    elseif layer==M.wear then
+                        assert(abs(d)<1e-8 and y>0.023 and y<0.149)
+                        tyres=tyres+1
+                    elseif d<0.32 then
+                        assert(abs(d-0.042)<1e-8 and y>0.181)
+                        cutsFound=cutsFound+1
+                    else
+                        assert(d<=Profile.slab-Profile.road and y>0.15)
+                    end
+                end
+            end
+        end
+    end
+    if detail==0 then assert(leaves>0 and heels>0 and tyres>0 and cutsFound>0) end
+end
+
+for s=-1,1,2 do
+    for t=-1,1,2 do
+        local first = drain(s,t,12,"mill",0)
+        assert(first==drain(s,t,12,"mill",0) and first~=drain(s,t,12,"quay",0))
+        for seed=1,32 do drain(s,t,seed,"mill",0) end
+        for detail=0,3 do
+            if detail>0 then drain(s,t,12,"mill",detail) end
+            pavement(s,t,detail)
+        end
+    end
+end
