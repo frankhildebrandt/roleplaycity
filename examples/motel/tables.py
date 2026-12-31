@@ -6,6 +6,7 @@ import greenware as gw
 from greenware.geom import profile_circle
 
 import finishes
+import wrapping
 from examples.finish import Finish
 from palette import BRASS, BRONZE, CEDAR, GOLD, OAK, PETROL
 
@@ -43,18 +44,24 @@ def nightstand(m):
     m.solid("schrank", (0, 0, .285), (.52, .45, .57))
 
 
+def veneer(m, profile, level, top):
+    """Repeat the veneer only at radial seams and keep its cross grain at true profile length."""
+    sides = (28, 12, 6)[level]
+    rim = gw.revolve(profile, sides=sides, crease_deg=44)
+    wrapping.band(m, rim, finishes.rim, top, finishes.rim, level, 4 if level < 2 else 2)
+
+
 def side_table(m):
     """Turn the brass band between two wooden rims. Keep the 557 mm inlay and tripod at all LODs."""
-    m.finishes = {finishes.VENEER: Finish(.54), finishes.tabletop: Finish(.42), CEDAR: Finish(.58),
+    m.finishes = {finishes.rim: Finish(.54), finishes.tabletop: Finish(.42), CEDAR: Finish(.58),
                   GOLD: Finish(.28, .85), BRASS: Finish(.32, .78)}
     lower = [(.311, .478), (.325, .481), (.332, .489), (.333, .499), (.333, .524)]
     upper = [(.333, .532), (.33, .546), (.324, .553), (.315, .557)]
     band = [lower[-1], (.336, .526), (.336, .53), upper[0]]
-    m.lathe(finishes.VENEER, (0, 0, 0), lower, 28, last=0)
+    veneer(m, lower, 0, finishes.rim)
     m.lathe(GOLD, (0, 0, 0), band, 28, last=0)
     for level, rings in enumerate((upper, [lower[0], lower[2], upper[0], upper[-1]], [lower[0], upper[-1]])):
-        rim = gw.revolve(rings, sides=28 if not level else 24, crease_deg=44)
-        m.put(finishes.VENEER, rim, first=level, last=level, top=finishes.tabletop)
+        veneer(m, rings, level, finishes.tabletop)
     for i in range(3):
         c, s = cos(tau*i/3), sin(tau*i/3)
         foot(m, (.244*c, .244*s), (.147*c, .147*s, .478), .031, .048, flare=1.32, far=True)

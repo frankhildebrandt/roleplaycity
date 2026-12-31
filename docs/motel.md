@@ -70,6 +70,8 @@ local lights = motel(objects, {x = -10.5, z = 0, yaw = 0})
 
 Die elf Modelle des Empfangs und der Tischszenen haben je eine Materialgruppe pro Stufe. Die Inselkarte bleibt matt. Für die anderen zehn Modelle legt der [Atlas](../examples/motel/model.py) Rauheit und Metallanteil auf dieselben UV-Koordinaten wie die Farbe. Die Holzmaserung der Theke, die Drehrillen der Glocke, das Messing des Fachschlüssels und der gewebte Etuistoff erhalten zusätzlich [Normalen und Umgebungsverdeckung](../examples/finish.py). Reine Materialpaletten brauchen nur ein Viertel der Kantenlängen.
 
+Die [UV-Abwicklung](../examples/motel/wrapping.py) folgt am Etui und am runden Tischrand den tatsächlichen Bogenlängen. Vier aneinander anschließende Abschnitte der Thekenplatte teilen sich eine Birkenmaserung mit rund 2 mm pro Texel. Die Leisten des Schlüsselbretts tragen ihre Maserung längs, der Fachschlüssel hat kurze Kratzer auf poliertem Messing.
+
 ```sh
 python3 examples/motel/build.py --work build/motel-detail --output build/motel-detail/objects
 python3 examples/motel/build.py --work build/motel-detail --output build/motel-detail/objects --check
@@ -84,7 +86,8 @@ blender --background --factory-startup --python-exit-code 1 --python examples/mo
 
 - `--check` vergleicht Modelle und Manifeste bytegenau mit einem Neubau. Andere Schrift- oder Bibliotheksversionen können die Texturbytes verändern. [Blender 4.5](../examples/motel/section.py) liest die GLBs mit denselben [Lua-Platzierungen](../examples/motel/section.lua). Für die Schnitte entfallen obere Etage und hohe Anbauteile.
 - Die [Tests](../tests/motel.lua) prüfen [Wege und Kollision](../tests/motel_walk.lua) in allen Zimmern und Duschen, beide Treppen, Geländer, Sitzen, Liegen, Aufstehen, gespeicherte Positionen, fünf Drehwinkel, zwei [getrennte Anlagen und 128 Gäste auf dem Vorplatz](../tests/motel_courtyard.lua) sowie die [Übertragung der Türzustände](../tests/motel_doors.lua).
-- Die [GLB-Prüfung](../tests/motel_assets.py) liest die installierten Modelle, prüft Dreiecke, Normalen und Auflagehöhen und tastet die Materialkarten an den UVs der Dreiecke ab. Die [Platzierungsprüfung](../tests/motel_details.lua) ordnet die Dinge anhand der tatsächlichen Möbel und Nummernschilder zu. Selbst auf der sechseckigen Fernstufe müssen alle gedrehten Ecken der Gegenstände auf der Platte bleiben.
+- Die [GLB-Prüfung](../tests/motel_assets.py) liest die installierten Modelle, prüft Dreiecke, Normalen und Auflagehöhen und tastet die Materialkarten an den UVs der Dreiecke ab. Bei den fünf neu abgewickelten Modellen misst sie außerdem die Texelgröße in der Nahstufe und die Verzerrung in allen Stufen.
+- Die [Platzierungsprüfung](../tests/motel_details.lua) ordnet die Dinge anhand der tatsächlichen Möbel und Nummernschilder zu. Selbst auf der sechseckigen Fernstufe müssen alle gedrehten Ecken der Gegenstände auf der Platte bleiben.
 - Die Manifeste aller 998 Instanzen im Standardhof ergeben zusammen 941.346, 216.748 und 53.630 Dreiecke für LOD0, LOD1 und LOD2. Dabei wird der ganze Hof je einmal in einer einzigen Detailstufe gezählt. Die tatsächliche Sichtauswahl und die Zeichenaufrufe pro Ansicht misst die Demo mit `--render`.
 
 **Grenzen.** Schrank, Küchengeräte und Schlüssel sind Ausstattung ohne Inventar, Kochfunktion oder Buchungssystem. Die Fenster sind zwischen den Sprossen durchsichtig und halten die Figur auf. Die Etagen trennen Sprache und Sitzbelegung. Zimmer derselben Etage haben keine eigene Sprachisolierung.

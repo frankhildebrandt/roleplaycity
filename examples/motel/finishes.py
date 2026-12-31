@@ -13,9 +13,9 @@ def tinted(color, shade):
     return Image.fromarray((shade[..., None] * rgb).round().clip(0, 255).astype("uint8"))
 
 
-def timber(color, vertical=False):
+def timber(color, vertical=False, *, size=(160, 96)):
     """Follow the length of a board without painting false joints across the grain."""
-    y, x = np.indices((96, 160))
+    y, x = np.indices(size[::-1])
     grain = y + 1.5*np.sin(.052*x + .17*y) + 2.8*np.sin(.019*x - .055*y)
     tone = 1 + .055*np.sin(grain*.64) + .038*np.sin(grain*2.9) + .02*np.sin(grain*4.6)
     image = tinted(color, np.round(tone*36)/36)
@@ -28,21 +28,33 @@ VENEER = partial(timber, WALNUT)
 
 
 def worktop():
-    """Waxed birch with curved grain around two pin knots and a paler, handled front edge."""
-    y, x = np.indices((168, 648))
-    grain = y + 1.8*np.sin(x*.024+y*.08) + .61*np.sin(x*.062-y*.12)
-    wear = .065*np.exp(-((y-162)/9)**2)
-    for u, v in ((109, 44), (492, 103)):
-        r = ((x-u)/23)**2 + ((y-v)/8)**2
-        grain += (y-v)*1.8*np.exp(-r)
-        wear -= .22*np.exp(-r*9)
-    tone = 1 + wear + .06*np.sin(grain*.51) + .047*np.sin(grain*2.71) + .024*np.sin(x*.37+grain*5)
+    """Keep two matching border texels for the height blur and the normal gradient at each join."""
+    y, x = np.indices((456, 428))
+    angle = x*(2*np.pi/427)
+    grain = y + 3.2*np.sin(angle + y*.04) + 1.2*np.sin(2*angle - y*.06)
+    wear = .065*np.exp(-((y-450)/19)**2)
+    for u, v in ((107, 114), (317, 298)):
+        r = ((x-u)/33)**2 + ((y-v)/10)**2
+        grain += (y-v)*1.62*np.exp(-r)
+        wear -= .15*np.exp(-r*9)
+    tone = 1 + wear + .06*np.sin(grain*.21) + .038*np.sin(grain*1.1) + .018*np.sin(9*angle+grain*2.7)
+    tone[:, -1] = tone[:, 0]
+    tone = np.pad(tone, ((0, 0), (2, 2)), mode="edge")
     image = tinted(HONEY, np.round(tone*36)/36)
     d = ImageDraw.Draw(image, "RGBA")
-    for x, y, length in ((236, 142, 17), (229, 139, 9), (534, 120, 23), (374, 151, 14)):
-        d.line((x, y, x+length, y-3), fill=(105, 53, 24, 58))
-        d.line((x, y+1, x+length, y-2), fill=(255, 227, 167, 107))
+    for x, y, length in ((83, 387, 22), (86, 394, 10), (346, 339, 17), (224, 416, 8)):
+        d.line((x, y, x+length, y-3), fill=(105, 53, 24, 44))
+        d.line((x, y+1, x+length, y-2), fill=(255, 227, 167, 91))
     return image
+
+
+def rim():
+    """Meet the grain at every wrap around the turned walnut rim."""
+    y, x = np.indices((128, 192))
+    angle = x*(2*np.pi/191)
+    grain = y + 1.4*np.sin(angle + y*.09) + .42*np.sin(3*angle - y*.16)
+    tone = 1 + .057*np.sin(grain*.68) + .034*np.sin(grain*2.7) + .023*np.cos(5*angle + grain)
+    return tinted(WALNUT, np.round(tone*36)/36)
 
 
 def tabletop():
@@ -53,8 +65,8 @@ def tabletop():
     return image
 
 
-def weave(color):
-    y, x = np.indices((128, 128))
+def weave(color, size=(128, 128)):
+    y, x = np.indices(size[::-1])
     nap = np.where((x//2 + y//2) % 2, x, y)
     tone = np.where(nap % 2, .95, 1.04) + .04*np.sin((x + y)*np.pi/8)
     return tinted(color, tone)

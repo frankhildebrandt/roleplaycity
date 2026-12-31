@@ -18,16 +18,42 @@ TOPS = {"empfang": 1.08, "beistelltisch": .557, "nachttisch": .57}
 RELIEF = {"empfang", "glocke", "fachschluessel", "brillenetui"}
 WALL = {"schluessel", "schluesselbrett"}
 PAPER = {"inselkarte", "vogelfuehrer"}
+MILLIMETRES = {"empfang": 2.1, "beistelltisch": 3, "schluesselbrett": 2.8,
+               "brillenetui": 1.1, "fachschluessel": .8}
+
+
+def image(src, texture):
+    assert texture.get("texCoord", 0) == 0
+    source = src.doc["textures"][texture["index"]]["source"]
+    return Image.open(BytesIO(src.view(src.doc["images"][source]["bufferView"])))
 
 
 def sample(src, texture, uv):
     """Sample triangle centres, avoiding unreferenced swatches and padded atlas margins."""
-    assert texture.get("texCoord", 0) == 0
-    source = src.doc["textures"][texture["index"]]["source"]
-    image = src.doc["images"][source]
-    with Image.open(BytesIO(src.view(image["bufferView"]))) as atlas:
+    with image(src, texture) as atlas:
         x, y = (uv.mean(axis=1)*atlas.size).astype(int).T
         return np.asarray(atlas)[y, x]
+
+
+def mapping(src, name, lod, material, xyz, uv):
+    """Measure both principal texel lengths on printed triangles, excluding solid colour swatches."""
+    with image(src, material["pbrMetallicRoughness"]["baseColorTexture"]) as atlas:
+        edges = (uv[:, 1:]-uv[:, :1])*atlas.size
+    printed = np.any(edges != 0, axis=(1, 2))
+    points = xyz[printed]
+    metric = np.linalg.solve(edges[printed], 1000*(points[:, 1:]-points[:, :1]))
+    major, minor = np.linalg.svd(metric, compute_uv=False).T
+    assert (major < 2.5*minor).all(), (name, lod, (major/minor).max())
+    if lod:
+        return
+    span = np.ptp(points, axis=1)
+    if name == "empfang":
+        major = major[points[:, :, 1].min(1) > 1.079]
+    elif name == "beistelltisch":
+        major = major[span[:, 1] > .001]
+    elif name == "schluesselbrett":
+        major = major[(span.max(1) > 1) & (span.min(1) < 1e-6) & (points[:, :, 2].max(1) > .09)]
+    assert major.size and major.max() <= MILLIMETRES[name], name
 
 
 def finish(src, name, material, uv):
@@ -59,7 +85,8 @@ def audit(name):
         positions, indices = surface(src, primitive)
         faces = np.array(indices).reshape(-1, 3)
         counts.append(len(faces))
-        a, b, c = np.array(positions)[faces].transpose(1, 0, 2)
+        xyz = np.array(positions)[faces]
+        a, b, c = xyz.transpose(1, 0, 2)
         attrs = primitive["attributes"]
         normals = np.array(src.read(attrs["NORMAL"], "NORMAL"))[faces]
         uv = np.array(src.read(attrs["TEXCOORD_0"], "TEXCOORD_0"))[faces]
@@ -70,8 +97,11 @@ def audit(name):
             assert abs(y.min()) < 1e-6, (name, lod)
         if name in TOPS:
             assert abs(y.max() - TOPS[name]) < 1e-6, (name, lod)
+        material = src.doc["materials"][primitive["material"]]
+        if name in MILLIMETRES:
+            mapping(src, name, lod, material, xyz, uv)
         if lod == 0:
-            finish(src, name, src.doc["materials"][primitive["material"]], uv)
+            finish(src, name, material, uv)
     assert counts[0] > counts[1] > counts[2] > 0, name
 
 
@@ -79,4 +109,4 @@ if __name__ == "__main__":
     models = TOPS.keys() | RELIEF | WALL | PAPER | {"gaestebuch"}
     for model in sorted(models):
         audit(model)
-    print(f"PASS {len(models)} motel GLBs, single batches, winding, contact, finishes and relief")
+    print(f"PASS {len(models)} motel GLBs, single batches, winding, contact, UV scale, finishes and relief")
