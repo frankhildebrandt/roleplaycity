@@ -1,4 +1,5 @@
 local Seating = require("games.linden.scenery.city.seating")
+local Paint = require("games.linden.scenery.traces.paint")
 local Routes = require("games.linden.klint.transit.routes")
 local M = require("games.linden.scenery.materials")
 local iron,steel,navy = M.iron+0x353838,M.iron+0x848786,M.iron+0x193342
@@ -29,7 +30,29 @@ local function landing(k)
     end
 end
 
-local function shelter(k,y)
+local function seatX(i)
+    return -1.7+0.76*i
+end
+
+local rub = {1,0.83,1.08,0.79,0.92,0.66,0.94}
+
+-- Heels rub the slabs as riders stand. More seats show wear at interchanges.
+local function scuffs(k,y,p)
+    local seed = math.floor(p.x*17+p.z*31)
+    for i=0,#p.lines-1 do
+        local x = seatX((seed+i)%4)
+        local turn = (seed+7*i)%23-11
+        for side=-1,1,2 do
+            local reach = (seed+5*side+3*i)%9
+            local sole = k:at(x+side*0.13,y+0.007,0.145+reach*0.016,turn+side*14)
+            Paint.spot(sole,0,0,0,0.088,0.13+reach*0.006,M.flags+0x918b7d,rub)
+            local heel = side*0.024
+            sole:tri(heel-0.023,0.003,-0.06,heel,0.003,0.057,heel+0.026,0.003,-0.041,M.wear+0x615e56)
+        end
+    end
+end
+
+local function shelter(k,y,p)
     if k.detail == 3 then return end
     k:bevel(0,2.93,0,5.83,0.18,2.28,navy,0.033)
     k:box(0,2.83,1.118,5.83,0.069,0.067,amber)
@@ -47,7 +70,7 @@ local function shelter(k,y)
     k:box(0,y+0.018,1.24,5.71,0.02,0.207,M.chalk+0xbd8f3d)
     if k.detail > 0 then return end
     for i=-4,4 do k:box(i*0.65,3.034,0,0.042,0.041,2.19,steel) end
-    for i=0,4 do k:box(-1.9+i*0.214,y+0.01,0.45,0.13,0.011,0.19,0xada58a,33*i) end
+    scuffs(k,y,p)
 end
 
 local function build(site,p)
@@ -72,13 +95,13 @@ local function build(site,p)
         end
     end
     local floor = p.id=="breakers" and 0.094 or 0.15
-    site.part(shelter,p.x,p.z,p.degrees,floor)
+    site.part(shelter,p.x,p.z,p.degrees,floor,p)
     x,z = pos(0,-0.97)
     site.solid(x,z,5.5,0.14,2.94,0,p.degrees)
     x,z = pos(-0.56,-0.43)
     site.solid(x,z,3.19,0.61,0.95,floor,p.degrees)
     for i=0,3 do
-        x,z = pos(-1.7+0.76*i,-0.397)
+        x,z = pos(seatX(i),-0.397)
         site.seat(x,z,p.degrees+180)
     end
     x,z = pos(0,1.16)

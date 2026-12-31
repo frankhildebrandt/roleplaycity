@@ -1,7 +1,9 @@
 local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
 local Court = {}
 local iron, rust = M.iron+0x343e3b, M.iron+0x823822
-local chalk, paint = M.chalk+0xe2dabc, M.asphalt+0x864939
+local chalk, key = M.chalk+0xe2dabc, M.asphalt+0x864939
+local rubber = M.wear+0x383735
 local sin, cos, pi = math.sin, math.cos, math.pi
 
 function Court.populate(cell, x, z)
@@ -9,6 +11,19 @@ function Court.populate(cell, x, z)
         cell.solids[#cell.solids+1] = {x=x, z=z+side*16.5, w=19.9, d=0.11, h=3.12}
         cell.solids[#cell.solids+1] = {x=x, z=z+side*15.3, w=0.26, d=0.26, h=3.6}
     end
+end
+
+-- Spend the hidden faces of the painted lines on close-up sole marks.
+local function marking(k, x, y, z, w, h, d, color)
+    if k.detail == 0 then return Paint.sheet(k,x,y+h/2,z,w,d,color) end
+    k:box(x,y,z,w,h,d,color)
+end
+
+-- A pivot leaves a short curve and a thinner trace from the edge of the sole.
+local function pivot(k, x, y, z, angle)
+    local sole = k:at(x,y,z,angle)
+    Paint.stroke(sole,0,0.043,rubber,{-0.16,0.06, -0.064,0.012, 0.055,0, 0.15,0.021})
+    Paint.sheet(sole,-0.081,0,0.09,0.124,0.016,rubber,21)
 end
 
 -- Sweep the paint as a flat band so the running surface stays continuous.
@@ -61,17 +76,23 @@ function Court.draw(k)
     k:box(0,0,0, 20,0.044,34,M.asphalt+0x425754)
     k:box(0,0.017,0, 15,0.016,28,M.asphalt+0x416363)
     if k.detail == 3 then return end
-    k:box(0,0.03,0, 15,0.008,0.08,chalk)
+    marking(k,0,0.03,0, 15,0.008,0.08,chalk)
     arc(k,0,1.76,pi)
     for i = 0, 1 do
         local endline = k:at(0,0,0,180*i)
-        endline:box(0,0.032,14, 15,0.006,0.08,chalk)
-        endline:box(7.5,0.03,0, 0.08,0.006,28,chalk)
-        endline:box(0,0.027,11.1, 4.9,0.006,5.8,paint)
-        endline:box(0,0.032,8.2, 4.9,0.006,0.08,chalk)
+        marking(endline,0,0.032,14, 15,0.006,0.08,chalk)
+        marking(endline,7.5,0.03,0, 0.08,0.006,28,chalk)
+        marking(endline,0,0.027,11.1, 4.9,0.006,5.8,key)
+        marking(endline,0,0.032,8.2, 4.9,0.006,0.08,chalk)
         for side = -1, 1, 2 do
-            endline:box(side*2.45,0.031,11.1, 0.08,0.006,5.8,chalk)
-            endline:box(side*6.66,0.031,12.6, 0.08,0.006,2.8,chalk)
+            marking(endline,side*2.45,0.031,11.1, 0.08,0.006,5.8,chalk)
+            marking(endline,side*6.66,0.031,12.6, 0.08,0.006,2.8,chalk)
+        end
+        if k.detail == 0 then
+            local side = 1-2*i
+            pivot(endline,0.22*side,0.028,7.97,14*side)
+            pivot(endline,-0.25*side,0.028,7.74,-32*side)
+            pivot(endline,1.26*side,0.033,12.08-0.27*side,59*side)
         end
         arc(endline,8.2,1.76,pi)
         arc(endline,12.35,6.71,1.40)
