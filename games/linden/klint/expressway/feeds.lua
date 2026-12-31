@@ -1,6 +1,7 @@
 local Lane = require("games.linden.klint.expressway.auxiliary")
 local Wharf = require("games.linden.klint.expressway.ramps")
 local Width = require("games.linden.klint.expressway.width")
+local avenue = require("games.linden.klint.lanes.profile").road
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
@@ -15,7 +16,7 @@ local join = 132-Lane.run/2
 -- Finish outside the two through lanes, parallel to the new shoulder.
 local function centre(u)
     local f = math.max(0,(u-72)/(join-72))
-    return 15-(15-Lane.centre)*f*f*(3-2*f)
+    return Lane.ramp-(Lane.ramp-Lane.centre)*f*f*(3-2*f)
 end
 
 local function onRamp(v,u)
@@ -118,27 +119,28 @@ for _,path in ipairs(Feeds.paths) do
     mouths:add(p,a.x+24,a.z+24,a.x+24,a.z+24)
 end
 
--- The street ends six metres from the centreline. Meet the first ramp face at twelve.
+-- Climb from the edge of the street to the first ramp face twelve metres from its centreline.
 function Feeds.apron(distance)
-    return 0.03+(0.049-0.03)*(distance-6)/6
+    return 0.03+(0.049-0.03)*(distance-avenue)/(12-avenue)
 end
 
 local function approach(k,entry)
     local road = M.road+0x333536
-    local w,h,t = Width.mouth,Feeds.apron(6),Feeds.apron(12)
-    k:tri(-w,h,-6,-w,t,0,w,t,0,road)
-    k:tri(-w,h,-6,w,t,0,w,h,-6,road)
+    local w,h,t = Width.mouth,Feeds.apron(avenue),Feeds.apron(12)
+    local start = avenue-12
+    k:tri(-w,h,start,-w,t,0,w,t,0,road)
+    k:tri(-w,h,start,w,t,0,w,h,start,road)
     if k.detail>=3 then return end
-    local arrow = k:at(0,Feeds.apron(9)+0.012,-3,entry and 0 or 180)
+    local arrow = k:at(0,(h+t)/2+0.012,start/2,entry and 0 or 180)
     local paint = M.chalk+0xd2cabb
     arrow:box(0,0,0,0.18,0.012,2.52,paint)
     for s=-1,1,2 do
         arrow:box(s*0.36,0,0.73,0.19,0.014,1.33,paint,-s*34)
         local stripe = (Width.stripe+Width.flare(0))*s
         local l,r = stripe-0.055,stripe+0.055
-        local a,b = Feeds.apron(6)+0.01,Feeds.apron(12)+0.01
-        k:tri(l,a,-6,l,b,0,r,b,0,paint)
-        k:tri(l,a,-6,r,b,0,r,a,-6,paint)
+        local a,b = h+0.01,t+0.01
+        k:tri(l,a,start,l,b,0,r,b,0,paint)
+        k:tri(l,a,start,r,b,0,r,a,start,paint)
     end
 end
 

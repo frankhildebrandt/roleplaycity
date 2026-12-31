@@ -32,6 +32,7 @@ function Seats.nearest(world, player, players)
     local nearest, best = nil, reach^2
     local x, z, dynamic = player.x, player.z, world.dynamic
     local function consider(seat)
+        if seat.box and world.open[seat.box.id] then return end
         local distance = (seat.x - x)^2 + (seat.z - z)^2
         if distance >= best then return end
         local body = dynamic and dynamic.list[dynamic.ids[seat.object]]

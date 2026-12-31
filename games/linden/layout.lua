@@ -3,6 +3,7 @@ local Terminal = require("games.linden.klint.airport.terminal")
 local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
+local Brittle = require("games.linden.brittle")
 local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local Streets = require("games.linden.island.streets")
@@ -107,12 +108,16 @@ function Layout.withObjects(placements)
     Terminal.register(placements)
     return {
         size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
-        objects = placements, generate = function(cell) generate(cell, placements) end,
+        objects = placements, generate = function(cell)
+            generate(cell, placements)
+            Brittle.register(cell)
+        end,
     }
 end
 
 function Layout.generate(cell)
     generate(cell, objects)
+    Brittle.register(cell)
 end
 
 function Layout.room(world, point)

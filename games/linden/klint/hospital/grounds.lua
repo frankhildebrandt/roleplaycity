@@ -1,17 +1,22 @@
 local M = require("games.linden.scenery.materials")
 local Walk = require("games.linden.klint.sidewalk")
+local Profile = require("games.linden.klint.lanes.profile")
 local Grounds = {}
 local teal,coral,ivory = 0x125359,0xd95643,0xf3edda
 local stone,asphalt = M.flags+0xaba99e,M.asphalt+0x4c5557
 local white,amber = M.chalk+0xe4e1d3,M.chalk+0xe7ac4c
 
 -- Street geometry, pedestrian heights and tree placement all read these same kerb spans.
-for _,x in ipairs({624,672}) do Walk.at(x,11808).column = {{7.2,17},{25,48}} end
-Walk.at(624,11856).column = {{7.2,34},{42,48}}
+for _,x in ipairs({624,672}) do Walk.at(x,11808).column = {{Profile.corner,17},{25,48}} end
+Walk.at(624,11856).column = {{Profile.corner,34},{42,48}}
+
+-- The yard spans the block between both facade lines. Each driveway crosses the pavement.
+local verge = Profile.wall-Profile.road
+local west,east = -22-verge/2,52+verge/2
 
 local function parking(b)
     b:box(-11,-0.06,27.5,22,0.12,55,asphalt)
-    b:box(-24.5,-0.06,28,5,0.12,8,asphalt)
+    b:box(west,-0.06,28,verge,0.12,8,asphalt)
     b:box(-1.65,0.006,27.5,3.3,0.012,55,stone)
     for _,x in ipairs({-18.5,-5.95}) do
         for _,start in ipairs({3,34}) do
@@ -36,7 +41,7 @@ end
 
 local function ambulance(b)
     b:box(15,-0.06,-9.5,74,0.12,19,asphalt)
-    for _,x in ipairs({-24.5,54.5}) do b:box(x,-0.06,-9,5,0.12,8,asphalt) end
+    for _,x in ipairs({west,east}) do b:box(x,-0.06,-9,verge,0.12,8,asphalt) end
     b:box(24,0.007,-1.15,48,0.014,2.3,stone)
     for _,x in ipairs({-12,9,36,47}) do
         b:box(x,0.008,-9,3.6,0.016,0.24,white)

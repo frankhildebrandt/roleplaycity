@@ -1,4 +1,5 @@
 local Harbour = require("games.linden.klint.harbour")
+local Profile = require("games.linden.klint.lanes.profile")
 local Plan = {
     bounds = {left = -540, right = 1356, top = 11390, bottom = 13420},
     blocks = {}, bridges = {},
@@ -117,7 +118,7 @@ function Plan.deck(x, z)
         if (x-a.x-t*dx)^2+(z-a.z-t*dz)^2 <= 7.5^2 then return link end
     end
     for _, bridge in ipairs(Plan.bridges) do
-        if math.abs(x-bridge.x) <= 82 and math.abs(z-bridge.z) <= 8 then return bridge end
+        if math.abs(x-bridge.x) <= 82 and math.abs(z-bridge.z) <= Profile.road+2 then return bridge end
     end
 end
 

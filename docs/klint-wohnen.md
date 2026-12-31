@@ -1,0 +1,121 @@
+# Wohnen auf Klint
+
+Klint hat **947 abgeschlossene Wohnungen in 94 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
+
+Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenlesbar in [klint-wohnungen.json](klint-wohnungen.json).
+
+## Bestand
+
+| Viertel | Häuser | Wohnungen | Prägung |
+| --- | ---: | ---: | --- |
+| Slate Row | 10 | 213 | Tenements mit Feuerleitern, Souterrain und Läden im Erdgeschoss |
+| Ashbank | 28 | 200 | Etagenhäuser mit Aufzug, Reihenhäuser, Doppelhäuser und freistehende Häuser |
+| Press Lane | 4 | 129 | Fabriklofts und ein Apartmenthotel |
+| Gilt Terrace | 4 | 104 | gehobene Etagenhäuser, zwei davon über Läden |
+| The Breakers | 23 | 90 | 16 Villen am Wasser, dazu große Wohnungen in sieben vorhandenen Häusern |
+| Mist Wharf | 2 | 70 | Kaihaus und Tidewater Motor Lodge |
+| Spindle Yard | 3 | 60 | umgebaute Fabriken |
+| Cinder Works | 2 | 38 | Laubenganghäuser |
+| Crown Point | 1 | 26 | Wohnturm |
+| Ironhook | 17 | 17 | sieben Reihenhäuser und zehn Mobilheime |
+
+| Kategorie | Plan | Bestand | Anteil |
+| --- | ---: | ---: | ---: |
+| Reich | 8 % | 97 | 10,2 % |
+| Gehobener Mittelstand | 19 % | 173 | 18,3 % |
+| Mittelstand | 48 % | 448 | 47,3 % |
+| Arm | 21 % | 193 | 20,4 % |
+| Slum | 4 % | 36 | 3,8 % |
+
+Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der fünf Kategorien, teils im selben Treppenhaus.
+
+| Wohn- und Schlafräume | 1 | 2 | 3 | 4 | 5 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wohnungen | 229 | 498 | 173 | 34 | 4 | 7 | 2 |
+
+| Gebäudetyp | Häuser | Wohnungen |
+| --- | ---: | ---: |
+| Etagenhaus (`apartments`) | 10 | 308 |
+| Tenement (`tenement`) | 10 | 213 |
+| Loft (`loft`) | 6 | 119 |
+| Haus in The Breakers (`villa`) | 7 | 74 |
+| Apartmenthotel (`hotel`) | 1 | 70 |
+| Laubengang (`gallery`) | 2 | 38 |
+| Motel (`motel`) | 1 | 38 |
+| Wohnturm (`tower`) | 1 | 26 |
+| Reihenhaus (`row`) | 19 | 19 |
+| Villa (`mansion`) | 16 | 16 |
+| Doppelhaushälfte (`semi`) | 5 Paare | 10 |
+| Mobilheim (`trailer`) | 10 | 10 |
+| Freistehendes Haus (`detached`) | 6 | 6 |
+
+19 Häuser haben einen fahrenden Aufzug, 23 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 15 Waschküchen, 17 Räume für Müll und Fahrräder und neun Gemeinschaftsräume. 821 Wohnungen sind möbliert, 126 stehen bis auf Küche und Bad leer.
+
+**The Breakers** ist nicht dichter geworden. 74 Wohnungen liegen in sieben Häusern, die dort schon standen. Gärten, Grundstücke und Abstände sind unverändert.
+
+**Die Villen am Crown Walk** in erster und zweiter Reihe zum Wasser gehören je einer Familie: 4, 8, 10 und 12 Crown Walk, alle sieben Häuser am Beacon Point und die ungeraden Nummern 1 bis 9 am Belmont Drive. Garage, Eingangshalle und Kamin liegen unten, oben öffnen sich die Zimmer auf die Sonnendecks. Form und Glasfronten der Häuser sind geblieben. 2 und 6 Crown Walk waren schon vorher begehbar und zählen hier nicht mit.
+
+**Über Läden** wohnt man in 27 Chain Street über Seradine und in 29 Civic Avenue über Thimble & Tweed. Beide Geschäfte behalten ihre Räume und ihren eigenen Eingang. Die Ladenfronten in 4 und 14 Chain Street sowie 6 East Cut Lane sind ebenfalls geblieben, das Treppenhaus hat dort eine eigene Haustür.
+
+## Kennungen und Nummern
+
+Eine Wohnung heißt intern `<Haus>/<Wohnung>`, zum Beispiel `slate-chain-8/3d`. Die Hauskennung steht fest im Bauplan unter [`homes/sites`](../games/linden/klint/homes/sites). Die Wohnung ergibt sich aus Etage und Platz auf dem Flur. Reihenfolge beim Laden und Neustarts haben keinen Einfluss.
+
+Hausnummern hängen klein am Eingang, passende Schilder neben jeder Wohnungstür. Sie dürfen sich ändern, die Kennung nicht.
+
+Wer eine Wohnung **vor** einer anderen auf demselben Flur einfügt, verschiebt die Buchstaben dahinter. Der Test `klint_homes.stock` vergleicht deshalb den Bauplan mit der eingecheckten Liste. Weicht er ab, liegt die neue Fassung unter `build/klint-wohnungen.json`. Erst vergleichen, dann bewusst übernehmen.
+
+Türen haben die Nummer `20000000 + Haus × 10000 + Etage × 1000 + Tür`, ihr Schloss liegt 500 darüber.
+
+## Aufbau
+
+Ein Haus ist eine Zeile Daten. Für ein Etagenhaus reicht eine Folge kurzer Codes je Seite des Flurs:
+
+```lua
+ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
+```
+
+`F3` ist eine Wohnung über drei Fensterachsen, `S1` das Treppenhaus, `E1` der Aufzug. Ein angehängter Buchstabe wählt eine andere Kategorie. Alles Weitere entsteht daraus:
+
+| Schritt | Modul |
+| --- | --- |
+| Bauplan und Bestand | [`sites`](../games/linden/klint/homes/sites), [`stock.lua`](../games/linden/klint/homes/stock.lua) |
+| Grundriss je Etage | [`block.lua`](../games/linden/klint/homes/block.lua), [`gallery.lua`](../games/linden/klint/homes/gallery.lua), [`cottage.lua`](../games/linden/klint/homes/cottage.lua), [`villa`](../games/linden/klint/homes/villa), [`flats.lua`](../games/linden/klint/homes/flats.lua) |
+| Fenster passend zur Fassade | [`openings.lua`](../games/linden/klint/homes/openings.lua) |
+| Wände, Decken, Treppen, Kollision | [`level.lua`](../games/linden/klint/homes/level.lua), [`walls.lua`](../games/linden/klint/homes/walls.lua), [`stairs.lua`](../games/linden/klint/homes/stairs.lua) |
+| Schiebetüren für kleine Bäder | [`pocket.lua`](../games/linden/klint/homes/pocket.lua) |
+| Küche und Bad, immer vollständig | [`outfit.lua`](../games/linden/klint/homes/outfit.lua) |
+| Möbel nach Raum und Kategorie | [`furnish.lua`](../games/linden/klint/homes/furnish.lua), [`pieces.lua`](../games/linden/klint/homes/pieces.lua), [`ensembles.lua`](../games/linden/klint/homes/ensembles.lua) |
+| Platz zum Gehen | [`placing.lua`](../games/linden/klint/homes/placing.lua), [`room.lua`](../games/linden/klint/homes/room.lua), [`walkable.lua`](../games/linden/klint/homes/walkable.lua) |
+| Fassade, Eingang, Dach | [`facade`](../games/linden/klint/homes/facade) |
+| Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua) |
+
+Ein Möbel bleibt nur stehen, wenn danach noch jede Tür des Raums und jedes andere benutzte Stück erreichbar ist: eine Bettseite, die Front von Schrank, Küche, WC, Waschbecken, Dusche und Wanne. Offene Türblätter zählen dabei als Hindernis. Passt die gewünschte Küche oder das gewünschte Bad nicht, kommt die nächstkleinere Ausstattung. Passt auch die kleinste nicht, bricht der Aufbau mit einer Fehlermeldung ab.
+
+Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
+
+## Vorbereitet, noch nicht angeschlossen
+
+**Mieten.** [`leases.lua`](../games/linden/klint/homes/leases.lua) kennt Mieter, weitere Schlüssel und Besucher je Wohnung. Die Türen fragen diese Rechte bereits ab. Ohne Vertrag ist eine Wohnung für alle offen. Es fehlen Vertragsabschluss, Miete, Speicherung und Bedienung.
+
+**Einrichten.** [`layouts.lua`](../games/linden/klint/homes/layouts.lua) stellt Möbel frei auf, dreht und verschiebt sie, prüft Wände, Türen und andere Möbel und speichert je Wohnung eine Datei. Beim Laden ersetzt sie die losen Möbel, Küche und Bad bleiben. Es fehlen der Editor im Spiel, die Übertragung an andere Clients und das Laden beim Serverstart.
+
+## Bekannte Grenzen
+
+- Betten sind Möbel. Hinlegen geht dort nicht, weil im Netzprotokoll keine Bettplätze mehr frei sind. Sitzen funktioniert.
+- Eine Figur kann höchstens sechs Ebenen über oder unter dem Erdgeschoss stehen. Im Wohnturm hält der Aufzug deshalb nur an ausgewählten Etagen, die übrigen sind von außen sichtbar und zählen nicht mit.
+- In den sieben Mehrfamilienhäusern in The Breakers bleibt das oberste Geschoss geschlossen.
+- Feuerleitern sind Fassade und nicht begehbar.
+- Fenster lassen sich nicht öffnen. Balkontüren schon.
+- Hinter den Fenstern nicht betretener Etagen zeigt die Fassade nur angedeutete Zimmer.
+
+## Prüfen
+
+| Befehl | Prüft |
+| --- | --- |
+| `./build/roleplaycity test klint_homes.stock` | Anzahl, Kennungen, Küche und Bad, Überlappungen, Fenster, Treppen, Aufzugschächte, Verteilung, The Breakers, eingecheckte Liste |
+| `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
+| `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
+| `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |
+| `./build/roleplaycity test klint_homes.walk_slate` und `walk_ashbank`, `walk_mills`, `walk_uptown` | geht mit dem Körper der Spielfigur vom Gehweg in jeden Raum jedes Hauses, dort neben jedes Bett und vor Schränke, Küche und Bad |
+| `./build/roleplaycity test klint_collision` | Türen, Hauswände und Läden der ganzen Stadt |

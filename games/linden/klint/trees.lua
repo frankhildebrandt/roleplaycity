@@ -8,6 +8,7 @@ local Height = require("games.linden.klint.lanes.height")
 local Species = require("games.linden.scenery.nature.species")
 local Model = require("games.linden.scenery.nature.trees")
 local M = require("games.linden.scenery.materials")
+local pit = 24-require("games.linden.klint.lanes.profile").road-0.9
 local Trees = {}
 local abs = math.abs
 
@@ -76,7 +77,7 @@ function Trees.populate(cell)
     end
     local row = rows[cell.style]
     if not row or not cell.furniture then return end
-    local x,z = cell.x+17.1*cell.sx,cell.z+17.1*cell.sz
+    local x,z = cell.x+pit*cell.sx,cell.z+pit*cell.sz
     for i=2,#row do
         local u = cell.x+(24-row[i])*cell.sx
         local v = cell.z+(24-row[i])*cell.sz

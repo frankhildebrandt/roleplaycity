@@ -1,4 +1,5 @@
 local Leaf = require("games.linden.doors.leaf")
+local Leaves = require("games.linden.klint.homes.leaves")
 local Materials = require("games.linden.scenery.materials")
 local clear = Materials.pane + 0xf2f6f4
 local solid = {privacy = true, ebony = true}
@@ -45,6 +46,11 @@ end
 -- Keep both faces finished. The right panel uses the same joinery reflected about the doorway.
 local function panel(door, leaf)
     local g = Geometry.new()
+    if door.home and door.style ~= "lift" then
+        Leaves.draw(g, door.style, leaf.box.w, leaf.box.h, door.tint, leaf.side)
+        g:upload()
+        return g
+    end
     local rail, paint, metal = unpack(palettes[door.style])
     local opaque = solid[door.style]
     local w, h = leaf.box.w - (opaque and 0 or 0.012), leaf.box.h
@@ -157,9 +163,9 @@ local function slidingPanels(renderer, meshes, door, world)
 end
 
 function Doors.draw(renderer, meshes, door, world, interior)
-    if door.hotel and (not interior or interior.site~=door.hotel or interior.floor~=door.floor) then return end
+    if (door.hotel or door.home and not door.outer) and not (interior and interior:shows(door)) then return end
     if door.panel then return slidingPanels(renderer, meshes, door, world) end
-    local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear)
+    local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear) .. (door.home and door.leaves[1].side or "")
     local pair = meshes[key] or {}
     meshes[key] = pair
     for i, leaf in ipairs(door.leaves) do

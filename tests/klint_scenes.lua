@@ -18,11 +18,12 @@ return function(world)
     world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
         for _,item in ipairs(cell.furniture or {}) do
             if Scenes[item.kind] then
+                local aisle = cell.z+cell.sz*14.55
                 assert(not cell.nightlife and world:blocked(item.x,item.z,Game.radius),item.kind)
                 for s=-1,1,2 do
                     local edge = item.x+s*item.w/2
                     assert(math.abs(Walk.lift(edge,item.z)-item.y)<0.001,item.kind)
-                    assert(not world:blocked(edge,item.z+cell.sz*1.6,Game.radius),item.kind)
+                    assert(not world:blocked(edge,aisle,Game.radius),item.kind)
                 end
                 local far = count(cell,item,1)
                 assert(far>0 and far<count(cell,item,0),item.kind)

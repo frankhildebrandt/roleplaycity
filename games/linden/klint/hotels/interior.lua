@@ -55,6 +55,10 @@ function Interior:visible(actor)
     return not s or self.site==s and self.floor==n
 end
 
+function Interior:shows(door)
+    return door.hotel~=nil and self.site==door.hotel and self.floor==door.floor
+end
+
 function Interior:draw(renderer)
     if not self.site then return end
     renderer:draw(self.mesh,self.site.x,self.y,self.site.z,0,0,0)

@@ -56,13 +56,12 @@ local function build(site,p)
         return p.x+c*u+s*v,p.z-s*u+c*v
     end
     local x,z = pos(p.kind=="bay" and -1.42 or p.kind and 1.14 or 3.18,p.kind and 0 or p.id=="breakers" and 1.48 or 0.74)
-    site.part(pole,x,z,p.degrees)
-    site.solid(x,z,0.24,0.24,3.33)
+    local post = site.post(pole,x,z,p.degrees,0.24,3.33,60)
     local label = #p.lines > 3 and "01 - 06" or "0"..table.concat(p.lines,"  0")
     for d=-1,1,2 do
         local angle = p.degrees+(d==1 and 0 or 180)
-        site.sign(p.kind=="bay" and ("BAY "..p.platform) or "BUS",x+s*d*0.081,3.042,z+c*d*0.081,angle,0.239,ivory)
-        site.sign(label,x+s*d*0.081,2.69,z+c*d*0.081,angle,0.211,0xffbb4e)
+        site.sign(p.kind=="bay" and ("BAY "..p.platform) or "BUS",x+s*d*0.081,3.042,z+c*d*0.081,angle,0.239,ivory,post)
+        site.sign(label,x+s*d*0.081,2.69,z+c*d*0.081,angle,0.211,0xffbb4e,post)
     end
     if p.kind then return end
     if p.id == "breakers" then

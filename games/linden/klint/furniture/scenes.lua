@@ -110,15 +110,15 @@ local function painting(k,item)
 end
 
 local Scenes = {
-    luggage = {1.28,0.7,1.82,draw=luggage},
-    newspapers = {1.14,0.61,1.17,draw=newspapers},
-    washday = {1.51,0.56,1.05,draw=washday},
-    potting = {1.59,0.59,0.78,draw=potting},
-    landing = {1.66,1.1,0.81,draw=landing},
-    soundcheck = {1.65,0.86,1.16,draw=soundcheck},
-    welding = {1.9,0.92,1.19,draw=welding},
-    dispatch = {1.16,0.71,1.11,draw=dispatch},
-    painting = {1.9,0.92,1.66,draw=painting},
+    luggage = {1.28,0.7,1.82,brittle=40,draw=luggage},
+    newspapers = {1.14,0.61,1.17,brittle=20,draw=newspapers},
+    washday = {1.51,0.56,1.05,brittle=15,draw=washday},
+    potting = {1.59,0.59,0.78,brittle=40,draw=potting},
+    landing = {1.66,1.1,0.81,brittle=50,draw=landing},
+    soundcheck = {1.65,0.86,1.16,brittle=40,draw=soundcheck},
+    welding = {1.9,0.92,1.19,brittle=80,draw=welding},
+    dispatch = {1.16,0.71,1.11,brittle=40,draw=dispatch},
+    painting = {1.9,0.92,1.66,brittle=30,draw=painting},
 }
 
 local trades = {

@@ -41,11 +41,13 @@ local function floorPlan(world, origin)
     end
 end
 
--- The clothes shops on Klint borrow some of the furniture.
+-- The clothes shops and the tailor on Klint borrow some of the furniture.
 local function borrowed(item)
-    for _, site in ipairs(require("games.linden.klint.stores")) do
-        local x, z = item.x-site.origin.x, item.z-site.origin.z
-        if (site.service == "shop" or site.id == "klintvane") and math.abs(x) < 7 and z < 0 and z > -12 then return true end
+    for _, file in ipairs({"stores", "community.stores"}) do
+        for _, site in ipairs(require("games.linden.klint." .. file)) do
+            local x, z = item.x-site.origin.x, item.z-site.origin.z
+            if (site.service or site.id == "klintvane") and math.abs(x) < 9 and z < 0 and z > -12.5 then return true end
+        end
     end
 end
 

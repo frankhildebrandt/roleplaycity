@@ -18,6 +18,7 @@ end
 local function collider(world, box)
     if world.labor and world.labor.hidden[box.object] then return end
     if world.dynamic and world.dynamic.hidden[box.object] then return end
+    if world.fallen and world.fallen[box.id] then return end
     return (world.poses and world.poses[box]) or (not world.open[box.id] and box)
 end
 
@@ -104,10 +105,20 @@ function World:nearDoor(player, radius)
     return result
 end
 
--- A door may carry a lock and a switch in its room as further replicated bits.
+-- A door may carry a lock and a switch in its room as further replicated bits. Fallen street furniture is one more.
+-- The base grid lacks the doors of upper storeys in houses, so the game lists the active ones.
 function World:openDoorsNear(point, radius, visit)
     if not next(self.open) then return end
+    for _, door in pairs(self.active or {}) do
+        if door.floor > 0 and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then
+            if self.open[door.id] then visit(door.id) end
+            if self.open[door.lockId] then visit(door.lockId) end
+        end
+    end
     self.grid:visit(point.x - radius, point.z - radius, point.x + radius, point.z + radius, function(cell)
+        for _, box in ipairs(cell.brittle or {}) do
+            if self.open[box.id] and (box.x - point.x)^2 + (box.z - point.z)^2 < radius^2 then visit(box.id) end
+        end
         for _, door in ipairs(cell.doors) do
             if (self.open[door.id] or self.open[door.lockId] or self.open[door.switchId] or self.open[door.alarmId])
                 and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then

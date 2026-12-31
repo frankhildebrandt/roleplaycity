@@ -59,7 +59,8 @@ local function traction(car, limit, drive, slip, dt)
     return drive < 0 and -taken or taken, 1 - 0.55 * min(1, car.spin / 7)
 end
 
--- One slice of motion on two axles. Positive forces push along the nose and to the right.
+-- One slice of motion on two axles. Positive forces push along the nose and to the right. Each axle brakes with the
+-- share of the load it carries, so that the nose bites when the tail gets light.
 local function slice(car, setup, demand, resist, aside, grip, wish, dt)
     local u, v = Dynamics.velocity(car)
     local nose, tail = loads(car, setup, u)
@@ -73,10 +74,10 @@ local function slice(car, setup, demand, resist, aside, grip, wish, dt)
         if setup.drive < 0.5 then behind, trail = traction(car, tail, behind, abs(back) / pace, dt)
         else driven, loose = traction(car, nose, driven, abs(front*cd - u*sd) / pace, dt) end
     end
-    local m = 0.5 * setup.mass
-    local ax, ay = Tyre.axle(nose, u*cd + front*sd, front*cd - u*sd, driven, demand.brake * 0.62 + demand.drag * setup.drive,
+    local m, share = 0.5 * setup.mass, nose / (nose + tail)
+    local ax, ay = Tyre.axle(nose, u*cd + front*sd, front*cd - u*sd, driven, demand.brake * share + demand.drag * setup.drive,
                              false, m, 0.8 / (1/setup.mass + setup.nose^2/setup.inertia), dt)
-    local bx, by = Tyre.axle(tail, u, back, behind, demand.brake * 0.38 + demand.drag * (1 - setup.drive),
+    local bx, by = Tyre.axle(tail, u, back, behind, demand.brake * (1 - share) + demand.drag * (1 - setup.drive),
                              demand.hand, m, 0.8 / (1/setup.mass + setup.tail^2/setup.inertia), dt)
     ay, by = ay * loose, by * trail
     local side = ax*sd + ay*cd

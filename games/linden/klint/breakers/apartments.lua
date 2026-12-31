@@ -3,11 +3,15 @@ local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local Balcony = require("games.linden.scenery.traces.models.balcony")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
+local Openings = require("games.linden.klint.homes.openings")
+local Portal = require("games.linden.klint.homes.facade.portal")
+local Skin = require("games.linden.klint.homes.facade.skin")
+local Slab = require("games.linden.klint.homes.facade.slab")
 local rail = M.pane+0x9dbecc
 local brass = M.iron+0xac895a
 
 -- Glass and the opaque spandrels share one plane, even in the horizon mesh.
-local function elevation(k,b,width,z,height,seed)
+local function elevation(k,b,width,z,height,seed,open)
     local p = b.palette
     local bays = math.max(2,math.floor(width/(k.detail<2 and 2.25 or 4.5)))
     local step = width/bays
@@ -18,8 +22,20 @@ local function elevation(k,b,width,z,height,seed)
         local frame = id==0 and 0.48 or 0.095
         local color = id<4 and p.lit or id==8 and p.wood or p.glass
         if k.detail<2 and id~=8 then color = Rooms.tint(Rooms.plan(b),seed+i) end
-        k:panel(x-frame/2,height/2,z,step-frame,height,color)
+        if not (open and open[i]) then k:panel(x-frame/2,height/2,z,step-frame,height,color) end
         k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
+    end
+end
+
+-- Where people live, the ground floor follows the real plan: glazed rooms on both sides of an open doorway.
+local function residence(k,b)
+    local home = b.residents
+    local own = k:at(0,0.115,-0.815)
+    own.b,own.panel = b,Kit.panel
+    local face = Openings.faces(home,0)[1]
+    Skin.face(own,home,0,face,-0.3,b.h/b.floors-0.3,{wall=b.palette.stone,trim=b.palette.trim})
+    for _,d in ipairs(home.plans[0].doors) do
+        if d.street then Portal.draw(own,home,d,face.at,b.palette.trim) end
     end
 end
 
@@ -116,6 +132,7 @@ return function(k,b)
     local p = b.palette
     local pitch = b.h/b.floors
     local edge = b.variant==1 and p.stone or p.trim
+    local cuts = k.detail<2 and b.residents and b.residents.cuts
     k:box(0,-0.23,0,b.w,0.68,b.d,p.trim)
     for i=1,b.floors do
         local roof = i==b.floors
@@ -128,7 +145,9 @@ return function(k,b)
         local deck = roof and front+0.85 or b.d/2
         local rear = roof and back-0.65 or -b.d/2
         local width = roof and w+1.1 or b.w
-        k:bevel(0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,b.variant==1 and 0.29 or 0.025,0.03)
+        if k.detail<2 and b.residents and i<=b.residents.top then
+            Slab.draw(k,b.residents,i,0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,-0.815)
+        else k:bevel(0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,b.variant==1 and 0.29 or 0.025,0.03) end
         if k.detail==3 then
             floor:box(0,1.52,(front+back)/2,w,3.07,d,p.glass)
         else
@@ -137,9 +156,10 @@ return function(k,b)
                 local seed = b.seed+i*31+side*7
                 local along = side%2==1
                 if i==1 and side==0 and k.detail<2 then
-                    lobby(floor,p,w,front)
+                    if b.residents then residence(k,b) else lobby(floor,p,w,front) end
                 else
-                    elevation(frame:at(0,0,0,side*90),b,along and d or w,(along and w or d)/2,pitch-0.3,seed)
+                    elevation(frame:at(0,0,0,side*90),b,along and d or w,(along and w or d)/2,pitch-0.3,seed,
+                        cuts and side==0 and cuts.front[i])
                 end
             end
         end

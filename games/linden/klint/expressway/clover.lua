@@ -4,14 +4,15 @@ local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local draw = require("games.linden.klint.expressway.clover.mesh")
 local Width = require("games.linden.klint.expressway.width")
-local Clover = {paths = {}}
+-- Each loop meets the harbour spur in its outer lane.
+local Clover = {paths = {}, fork = 6.5}
 local cx,cz = 24,12168
 local origin,horizon = {x=cx,y=0,z=cz,yaw=0},{x=0,z=0}
 local bins,spans = Buckets.new(48),{}
 local abs,pi,sin,cos = math.abs,math.pi,math.sin,math.cos
 local turns = {
     {centre=96,start=96,r=96-Lane.centre,sign=-1,step=pi/60,count=30},
-    {centre=19.6,start=Lane.loop,r=14,sign=1,step=pi/24,count=36},
+    {centre=14+Clover.fork,start=Lane.loop,r=14,sign=1,step=pi/24,count=36},
 }
 
 local function shoulder(t,i)
@@ -37,7 +38,8 @@ end
 
 function Clover.height(x,z)
     local u,v = abs(x-cx),abs(z-cz)
-    if u > 100.001 or v > 100.001 or u < 2.59-Width.overhang or v < 2.59 then return end
+    local inner = Clover.fork-Width.half-0.01
+    if u > 100.001 or v > 100.001 or u < inner-Width.overhang or v < inner then return end
     local t = turns[z<cz and 2 or 1]
     local dx,dz = (u-t.centre)*t.sign,t.start-v
     local r2 = dx*dx+dz*dz

@@ -17,16 +17,24 @@ In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnunge
 
 Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B. Die Lowell Bar liegt in Haus 5. Weitere Ziele sind das Ninth St. Diner in Ashbank und der Kuttermond in 118 Anchor Street.
 
+## Wohnungen
+
+In 94 Häusern sind 947 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+
 ## Geschäfte und Werkstätten
 
-- **Chain Street** verbindet Slate Cuts in Haus 7, das Autohaus in Haus 11, [Thornbuckle](thornbuckle.md) mit Korsagen, Harnessen und Ledermode in Haus 15, Vellum Bridal in Haus 19, den Juwelier Alder & Vale in Haus 21 und das Wäschehaus [Corvane](corvane.md) in Haus 25. Den zweiten Friseur Brass Comb findest du in 15 Pilot Avenue.
+- **Chain Street** verbindet Slate Cuts in Haus 7, das Autohaus in Haus 11, [Thornbuckle](thornbuckle.md) mit Korsagen, Harnessen und Ledermode in Haus 15, Vellum Bridal in Haus 19, den Juwelier Alder & Vale in Haus 21 und das Wäschehaus [Corvane](corvane.md) in Haus 25. Daneben liegt in Haus 27 die Abendmode von Seradine.
+- **Friseure** gibt es drei: Slate Cuts in 7 Chain Street, Brass Comb in 15 Pilot Avenue und Halftone in 33 Civic Avenue.
+- An der **Civic Avenue** näht Thimble & Tweed in Haus 29 nach Maß. Pechdraht in Haus 3 führt Leder, Nieten und Stiefel, Klangbeton in Haus 35 Sneaker und Clubmode.
+- **Three Tides Pawn** in 45 East Cut Avenue kauft Gegenstände aus deinen Taschen [gegen Bargeld](wirtschaft.md#beim-pfandleiher).
 - **31 East Cut Avenue** führt über die Treppe hinunter ins Tattoo-Studio Drypoint. Ironmark liegt in 5 Civic Avenue und Threadline in 23 Blackwater Boulevard.
-- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt.
+- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive stehen Motorräder bei Highside Cycles in Haus 5 und Klassiker bei Halcyon Motors in Haus 17. Die Fahrzeuge dort sind Ausstellungsstücke.
+- Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
 
 ## Öffentliche Gebäude
 
-Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notaufnahme, OP, Intensivstation, Pflege und Verwaltung. Am Haus liegen 24 Stellplätze. Das dreigeschossige Rathaus liegt in 14 Civic Avenue und das zweigeschossige Gericht in Haus 27. In 1 Chain Street hat die Unterkunft Casa del Sol 16 Betten.
+Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notaufnahme, OP, Intensivstation, Pflege und Verwaltung. Am Haus liegen 24 Stellplätze. Das dreigeschossige Rathaus liegt in 14 Civic Avenue und das dreigeschossige Gericht mit seinem Säulenportal in Haus 27. Im ersten Stock liegt der große Saal, im zweiten Courtroom 2 mit Bibliothek und Richterzimmer. Aus dem Zellentrakt führt eine eigene Treppe bis an beide Anklagebänke, die Türen dort öffnet nur die Polizei im Dienst. In 1 Chain Street hat die Unterkunft Casa del Sol 16 Betten.
 
 St. Ansgar steht in 35 East Cut Avenue, die Ashbank Mosque in 31 Civic Avenue und die Blackwater Synagogue in 15 Blackwater Boulevard.
 

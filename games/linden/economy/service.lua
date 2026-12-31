@@ -16,7 +16,7 @@ local nearby = require("games.linden.social.nearby")
 -- A tailored piece names its content and up to 48 letters, which leaves room below the packet limit.
 local Service = {order = 240}
 
-local changed = {paid = true, moved = true, used = true, bought = true, danger = true, bound = true}
+local changed = {paid = true, moved = true, used = true, bought = true, sold = true, danger = true, bound = true}
 
 -- Only a returning owner with bindings needs a revision before opening the inventory.
 local function keys(exchange, player)

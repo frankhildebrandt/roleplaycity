@@ -193,15 +193,15 @@ Eine Reklame auf dem Dach von 14 Mason Street zeigt den Windpfeil vor der Abends
 | --- | --- | --- | --- | --- |
 | Thornvane | Windpfeil | #5f4a1e | #f1e2b8 | Antiqua |
 
-Acht [Modemarken](kleidung.md#einkaufen) hängen in vier Läden auf Klint. Stoopline und
-Offgrain haben dort je eine eigene Fassade. Die übrigen Zeichen stehen auf den
+Acht [Modemarken](kleidung.md#einkaufen) hängen in fünf Läden auf Klint. Stoopline,
+Offgrain und Seradine haben dort je eine eigene Fassade. Die übrigen Zeichen stehen auf den
 Plakaten, gezeichnet in [marks.py](../examples/klint_ads/marks.py). Strobelles
 Zeichen besteht aus drei versetzten Formen um eine Mitte. Vereinfache es nicht zu
 parallelen Blitzen, das erinnert an Sigrunen.
 
 | Marke | Laden | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- | --- |
-| Seradine | Cutler & Pike | Collier mit Stein | #241a2e | #ecd2a8 | Didot |
+| Seradine | 27 Chain Street | Collier mit Stein | #241a2e | #ecd2a8 | Didot |
 | Strobelle | Stoopline | Versetzte Lichtformen | #14131f | #ff3f8e | Futura |
 | Stoopline | Slate Row | Feuertreppe | #2b2f36 | #f15a29 | Impact |
 | Plainfare | Cutler & Pike am Flughafen | Knopf | #e9dcc3 | #2f5d7c | Gill Sans |
@@ -273,11 +273,13 @@ Vordächern, Laderampen, Balkonen und Werkstatteinbauten.
 
 ### Klint · Autohandel und Werkstätten
 
-Die [sechs Kfz-Betriebe](../games/linden/klint/motors/sites.lua) tragen ihr
+Die [acht Betriebe](../games/linden/klint/motors/sites.lua) tragen ihr
 Firmenschild über dem Kundeneingang zwischen den beiden Hallentoren.
 Das Autohaus übernimmt das Flügelzeichen aus Lindenholm. Bei Grant Tire
 taucht das Reifenprofil der Plakate am Gebäude auf. Tiefgang 12 verwendet
-die drei Schrägstreifen der Fotowand auch an den Werkstatttoren.
+die drei Schrägstreifen der Fotowand auch an den Werkstatttoren. Bei Highside
+Cycles stehen die Motorräder unter einem Stahldach vor dem Schaufenster,
+Halcyon Motors trägt sein Vordach auf schlanken Säulen.
 
 | Betrieb | Haupteingang | Signet | Farben | Schrift |
 | --- | --- | --- | --- | --- |
@@ -287,6 +289,20 @@ die drei Schrägstreifen der Fotowand auch an den Werkstatttoren.
 | Chain Street Motors | 11 Chain Street | Zwei Kettenglieder | #164f50 und #ffe09f | Grotesk |
 | Grant Tire | 10 Blackwater Boulevard | Reifenquerschnitt | #293b40 und #e6ac5a | Grotesk |
 | Tiefgang 12 | 23 Pilot Avenue | Drei Schrägstreifen | #212134, #52ead2 und #ff5478 | Grotesk |
+| Highside Cycles | 5 Ravenmere Drive | Vorderrad in der Luft | #26323a und #ff6b2c | Grotesk |
+| Halcyon Motors | 17 Ravenmere Drive | Sonne über der Straße | #7b1e2b und #f4dcb0 | Grotesk |
+
+### Klint · Motorradclubs
+
+Beide [Klubhäuser](../games/linden/klint/community/clubhouse.lua) teilen sich den
+Grundriss mit Bar, Billard und Werkstattecke. Der Aufnäher hängt über der Bar und an
+der Fassade. Beschreibe die Clubs als erfundene Gruppen und übernimm keine
+Zeichen echter Motorradclubs.
+
+| Club | Klubhaus | Signet | Farben | Schrift |
+| --- | --- | --- | --- | --- |
+| Rustjaws MC | 5 Blackwater Boulevard | Haigebiss beißt in einen Schraubenschlüssel | #191616, #c4562b und #eadfc8 | Grotesk |
+| Night Herons MC | 19 Blackwater Boulevard | Reiher auf einem Kolben vor dem Vollmond | #16233d, #f2b84b und #cfd8e0 | Grotesk |
 
 ### Klint · Hotels, Geschäfte und Klinik
 
@@ -300,8 +316,10 @@ Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
 | Porter Inn | 20 Pilot Avenue | Drei Balken auf einem Sockel | #9b412e und #ffce84 | Grotesk |
 | The Ravel | 18 Ravenmere Drive | Drei Schrägstriche | #185155 und #bce7db | Grotesk |
 | Hotel Vesper | 10 Pilot Avenue | Achtstrahliger Stern | #38243c und #f5cc81 | Antiqua |
+| Tidewater Motor Lodge | 4 Admiralty Mews | Mond über zwei Tidenlinien | #2f6f70 und #f7dfae | Grotesk |
 | Slate Cuts | 7 Chain Street | Schere | #15413b und #f4dfad | Grotesk |
 | Brass Comb | 15 Pilot Avenue | Kamm | #362620 und #efc67a | Antiqua |
+| Halftone | 33 Civic Avenue | Fünf kürzer werdende Linien | #243a5e und #ffb063 | Grotesk |
 | Drypoint | 31 East Cut Avenue | Rautenfeder | #442939 und #f3b080 | Antiqua |
 | Ironmark | 5 Civic Avenue | Amboss | #20262b und #ff8845 | Grotesk |
 | Threadline | 23 Blackwater Boulevard | Nadel mit Faden | #30345a und #d3e9df | Antiqua |
@@ -309,4 +327,9 @@ Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
 | Alder & Vale | 21 Chain Street | Geschliffenes A | #163f43 und #dec18a | Grotesk |
 | Corvane | 25 Chain Street | Drei Bögen einer Spitzenkante mit Perlen | #3b1f33 und #f0c6b4 | Antiqua |
 | [Thornbuckle](thornbuckle.md) | 15 Chain Street | Runde Schnalle mit einem Rosendorn | #1b1a20, #c9764a und #cfd6dd, Neon in #ff3d68 | Grotesk |
+| Seradine | 27 Chain Street | Collier mit Stein | #241a2e und #ecd2a8 | Antiqua |
+| Pechdraht | 3 Civic Avenue | Geschnürte Naht mit Nadel | #15161a, #b95624 und #b5b6be | Grotesk |
+| Klangbeton | 35 Civic Avenue | Lautsprecher im Betonblock | #24232b, #8340ff und #39e3fc | Grotesk |
+| Thimble & Tweed | 29 Civic Avenue | Fingerhut | #2d3b2f und #e8c98b | Antiqua |
+| Three Tides Pawn | 45 East Cut Avenue | Drei Kugeln in Gezeitenhöhe | #4f2019 und #ffcf5c | Grotesk |
 | East Cut Medical Center | 41 East Cut Avenue | Helles Kreuz mit korallroter Linie | #125359 und #d95643 | Grotesk |

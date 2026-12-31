@@ -5,7 +5,7 @@ local Sites = {
         x=533,z=12003.5,w=35,d=33,h=57,front=-1,top=2,stairs={public},
         face=M.exterior(M.brick)+0x904739,trim=0x23504b,stone=M.concrete+0xdccaaa},
     {address="27 Civic Avenue", name="KLINT COURTHOUSE", rooms="court",
-        x=629,z=11949.5,w=35,d=31,h=49,front=1,top=1,stairs={public,{x=10,z=-5.5}},
+        x=629,z=11949.5,w=35,d=31,h=49,front=1,top=2,stairs={public,{x=10,z=-5.5}},
         face=M.exterior(M.concrete)+0xc6b79f,trim=0x303743,stone=M.concrete+0x9a9287},
     {address="1 Chain Street", name="Casa del Sol", rooms="shelter",
         x=-244,z=11757,w=17.9,d=32,h=26,front=1,top=1,stairs={public},

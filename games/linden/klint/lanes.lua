@@ -8,6 +8,7 @@ local Curb = require("games.linden.klint.lanes.curb")
 local Divider = require("games.linden.klint.lanes.divider")
 local Stop = require("games.linden.klint.lanes.stop")
 local Entries = require("games.linden.klint.breakers.entries")
+local avenue = require("games.linden.klint.lanes.profile").road
 local Walk = require("games.linden.klint.breakers.walk")
 local Paving = require("games.linden.klint.breakers.paving")
 local Star = require("games.linden.klint.lanes.star")
@@ -101,7 +102,7 @@ local function section(a,b,street,bridge,index)
             if not bridge then
                 local x,z = p.x+p.lamp*p.s*4.74,p.z+p.lamp*p.c*4.74
                 local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
-                if not Entries.clear(x,z) or ((dx<6 or dz<6) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7))) then
+                if not Entries.clear(x,z) or ((dx<avenue or dz<avenue) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7))) then
                     p.lamp = nil
                 else
                     solid(p,0,p.lamp*4.74,0.36,0.36,5.75)

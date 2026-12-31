@@ -1,13 +1,15 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Spills = require("games.linden.scenery.traces.models.spills")
+local Profile = require("games.linden.klint.lanes.profile")
 local iron,stone = M.iron+0x353b3b,M.concrete+0x777973
 local white,yellow = M.chalk+0xe6dcc0,M.chalk+0xd8a942
 
 -- The two kerb cuts descend from the street crown onto the level yard.
 local function drive(k,x,z,front)
-    k:tri(x-5,0.004,z,x-5,0.03,z+5,x+5,0.03,z+5,M.asphalt+0x51524f)
-    k:tri(x-5,0.004,z,x+5,0.03,z+5,x+5,0.004,z,M.asphalt+0x51524f)
+    local street = z+Profile.wall-Profile.road
+    k:tri(x-5,0.004,z,x-5,0.03,street,x+5,0.03,street,M.asphalt+0x51524f)
+    k:tri(x-5,0.004,z,x+5,0.03,street,x+5,0.004,z,M.asphalt+0x51524f)
     if k.detail>1 then return end
     for s=-1,1,2 do
         Paint.sheet(k,x+s*3.1,0.014,front/2,0.097,-front,white)

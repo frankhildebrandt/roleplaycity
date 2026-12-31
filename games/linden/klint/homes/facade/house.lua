@@ -1,0 +1,101 @@
+local Deck = require("games.linden.klint.homes.facade.deck")
+local Kit = require("games.linden.scenery.buildings.kit")
+local M = require("games.linden.scenery.materials")
+local Lodge = require("games.linden.klint.homes.facade.lodge")
+local Portal = require("games.linden.klint.homes.facade.portal")
+local Skin = require("games.linden.klint.homes.facade.skin")
+local brick,render,stone = M.exterior(M.brick),M.exterior(M.plaster),M.exterior(M.concrete)
+local boards = M.exterior(M.planks)
+local iron = M.iron+0x394142
+
+local skins = {
+    slab={{wall=stone+0x8f8b80,trim=stone+0xb6b0a0,roof=M.roof+0x43494a}},
+    render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,roof=M.roof+0x4a4c49}},
+    motel={{wall=render+0xd9cdb4,trim=M.iron+0x2f6f70,roof=M.roof+0x3f4a4c}},
+    terrace={
+        {wall=brick+0x8a4a38,trim=stone+0xc3b69b,roof=M.roof+0x3e4648},
+        {wall=render+0xc9b48c,trim=stone+0xe0d6c0,roof=M.roof+0x503f38},
+        {wall=brick+0x6b4a3d,trim=stone+0xb5ab96,roof=M.roof+0x3b4244},
+        {wall=render+0x8b9a94,trim=stone+0xdcd6c6,roof=M.roof+0x474a4b},
+    },
+    clapboard={
+        {wall=boards+0xb8c0ba,trim=render+0xe9e4d6,roof=M.roof+0x474d50},
+        {wall=boards+0xc9b083,trim=render+0xefe6d0,roof=M.roof+0x54443c},
+        {wall=boards+0x7f949c,trim=render+0xe6e4dc,roof=M.roof+0x3d4547},
+        {wall=boards+0x9a5a48,trim=render+0xe9dfcc,roof=M.roof+0x43474a},
+        {wall=boards+0xdcd6c6,trim=boards+0x4c5d58,roof=M.roof+0x4b4f50},
+    },
+    trailer={
+        {wall=M.iron+0xcfd2cb,trim=M.iron+0x4e7480,roof=M.iron+0xa9aeaa},
+        {wall=M.iron+0xcdbf9f,trim=M.iron+0x7d4a38,roof=M.iron+0xb0aa98},
+        {wall=M.iron+0x9fb2a8,trim=M.iron+0xe0dccb,roof=M.iron+0x969d99},
+        {wall=M.salt+0xb5ad9c,trim=M.iron+0x5a5f52,roof=M.salt+0x8d8878},
+    },
+}
+
+local function flat(k,b,y,colors)
+    local front,rear = b.d/2+0.35,-b.d/2-(b.layout=="gallery" and 1.85 or 0.35)
+    k:box(0,y+0.13,(front+rear)/2,b.w+0.7,0.26,front-rear,colors.trim)
+    k:box(0,y+0.3,(front+rear)/2,b.w+0.4,0.1,front-rear-0.3,colors.roof)
+    if k.detail>1 then return end
+    for i=1,3 do k:box(b.w*(i/4-0.5),y+0.75,0,1.4,0.8,1.1,iron) end
+end
+
+local function pitched(k,b,y,colors)
+    local rise = b.d*(b.type=="row" and 0.27 or 0.34)
+    k:gable(0,0,b.w+(b.shared and 0 or 0.5),b.d+0.6,y,y+rise,colors.wall,colors.roof,true)
+    if k.detail>1 then return end
+    local x = (b.seed%2-0.5)*(b.w-1.4)
+    k:box(x,y+rise*0.75,-b.d*0.16,0.62,rise+1.1,0.62,M.exterior(M.brick)+0x74463a)
+end
+
+-- A mobile home stands on blocks behind a skirt, with an aluminium roof and a drawbar.
+local function chassis(k,b,colors)
+    local top = b.heights[0]+2.5
+    k:box(0,top+0.07,0,b.w+0.14,0.14,b.d+0.14,colors.trim)
+    k:box(0,top+0.19,0,b.w-0.2,0.12,b.d-0.5,colors.roof)
+    if k.detail>1 then return end
+    k:box(0,b.heights[0]-0.1,0,b.w+0.04,0.12,b.d+0.04,colors.trim)
+    k:box(b.w/2+0.7,0.36,0,1.4,0.1,0.12,iron)
+    k:box(b.w/2+1.3,0.2,0,0.1,0.4,0.1,iron)
+end
+
+local function fence(k,b,color)
+    for _,s in ipairs(b.plans[0].spaces) do
+        if s.kind=="garden" then
+            for side=0,1 do
+                local x = side==0 and s.x1 or s.x2
+                k:box(x,0.62,(s.z1+s.z2)/2,0.05,1.24,s.z2-s.z1,color)
+            end
+            k:box((s.x1+s.x2)/2,0.012,(s.z1+s.z2)/2,s.x2-s.x1,0.02,s.z2-s.z1,M.grass+0x5f7244)
+            k:box((s.x1+s.x2)/2,0.03,s.z2-0.8,s.x2-s.x1-0.3,0.05,1.5,M.pavers+0x9b9486)
+        end
+    end
+end
+
+return function(g,origin,b,detail)
+    local h = {kind="block",style="estate",seed=b.seed,x=b.x-origin.x,y=b.y,z=b.z-origin.z,facing=b.facing,w=b.w,d=b.d,h=6}
+    local k = Kit.new(g,h,detail)
+    local first = g:vertexCount()
+    local list = skins[b.skin]
+    local colors = list[(b.seed+b.number)%#list+1]
+    local trailer = b.layout=="trailer"
+    local top = b.heights[b.top]+(trailer and 2.5 or b.pitch)
+    for n=0,b.top do
+        local low = n==0 and -0.4 or b.heights[n]
+        Skin.storey(k,b,n,low,b.heights[n+1] or top,colors)
+        if detail<3 then Deck.draw(k,b,n) end
+    end
+    if trailer then chassis(k,b,colors)
+    elseif b.layout=="gallery" then
+        flat(k,b,top,colors)
+        if b.name then Lodge.draw(k,b,top) end
+    else pitched(k,b,top,colors) end
+    if detail>1 then return end
+    for _,d in ipairs(b.plans[0].doors) do
+        if d.style=="house" then Portal.draw(k,b,d,b.d/2,colors.trim) end
+    end
+    if b.layout=="cottage" then fence(k,b,boards+0x7d6a50) end
+    Portal.steps(k,b)
+    g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
+end

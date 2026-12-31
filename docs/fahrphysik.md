@@ -40,16 +40,18 @@ Dreher.
 
 | Modell | 0–100 km/h | Spitze | 100–0 km/h | Kurve bei 80 km/h |
 | --- | ---: | ---: | ---: | ---: |
-| Lindenkai 4 | 8,4 s | 198 km/h | 41 m | 1,00 g |
-| Reetwerft Luv S | 6,7 s | 222 km/h | 41 m | 1,04 g |
-| Sielwerk Vesper | 5,8 s | 214 km/h | 37 m | 1,10 g |
-| Kliffwerk Skar | 6,8 s | 217 km/h | 40 m | 0,99 g |
-| Riffwerft Kapp | 9,3 s | 191 km/h | 45 m | 0,95 g |
-| Sielbrand | 4,8 s | 236 km/h | 36 m | 1,15 g |
-| Strandhafer | 6,5 s | 232 km/h | 38 m | 1,07 g |
-| Kliffwerk Orkan | 2,6 s | 280 km/h, gedrosselt | 31 m | 1,24 g |
+| Lindenkai 4 | 8,4 s | 198 km/h | 24 m | 1,00 g |
+| Reetwerft Luv S | 6,7 s | 222 km/h | 24 m | 1,04 g |
+| Sielwerk Vesper | 5,8 s | 214 km/h | 24 m | 1,10 g |
+| Kliffwerk Skar | 6,8 s | 217 km/h | 25 m | 0,99 g |
+| Riffwerft Kapp | 9,3 s | 191 km/h | 27 m | 0,95 g |
+| Sielbrand | 4,8 s | 236 km/h | 22 m | 1,15 g |
+| Strandhafer | 6,5 s | 232 km/h | 24 m | 1,07 g |
+| Kliffwerk Orkan | 2,6 s | 280 km/h, gedrosselt | 21 m | 1,24 g |
 
-Gemessen auf ebener, trockener Straße in der Werksausstattung. Lkw und Bus enden bei 95 km/h.
+Gemessen auf ebener, trockener Straße in der Werksausstattung. Lkw und Bus enden bei 95 km/h und stehen aus 90 km/h
+nach gut 26 m. Bei Regen kommen je nach Modell drei bis fünf Meter dazu. Die Bremswege sind bewusst kürzer als bei
+einem echten Auto, damit du im Stadtverkehr noch vor der Kreuzung zum Stehen kommst.
 
 ## Drosselung bei 280 km/h
 
@@ -59,8 +61,8 @@ rund 365 km/h. Nur die Serverleitung kann sie für den Wagen aufheben, in dem si
 
 ## Insassen und Gewicht
 
-Vier kräftige Leute im Kleinwagen merkt man. Er braucht 6,2 statt 4,7 Sekunden bis 80 km/h und danach 30,7 statt
-25,3 Meter bis zum Stand. Das Auto liegt tiefer, neigt sich zur schwereren Seite und kippt früher.
+Vier kräftige Leute im Kleinwagen merkt man. Er braucht 6,2 statt 4,7 Sekunden bis 80 km/h und danach 21,5 statt
+15,1 Meter bis zum Stand. Das Auto liegt tiefer, neigt sich zur schwereren Seite und kippt früher.
 
 Das Gewicht kommt aus der [Körperform](../games/linden/character/weight.lua). Grundlage ist das Volumen der sichtbaren
 Figur, das etwa so viel wiegt wie Wasser. In der Mittelstellung aller Regler sind das 70 kg beim Mann mit 181 cm und
@@ -110,6 +112,16 @@ Ein Stoß überträgt Impuls an der Berührungsstelle. Wer schräg trifft, dreht
 wegschieben und rutschen, bis die Reifen sie halten. Personen fallen um und stehen wieder auf, ihre Gesundheit bleibt
 unverändert. Eine eingedrückte Front kostet Kühlung und Leistung, eine Delle in der Seite Haftung. Verbogene Radaufhängungen ziehen
 den Wagen zur Seite. Mehr dazu unter [Unfallschäden](unfallschaeden.md).
+
+## Was ein Auto umfährt
+
+Hydranten, Zeitungsautomaten, Briefkästen, Straßenschilder, Mülltonnen, Fahrradbügel, Blumenkübel und Kleiderständer
+geben nach. Der Wagen verliert dabei je nach Gewicht etwas Tempo, sein Blech bleibt heil. Frühestens nach einer Minute
+steht der Gegenstand wieder, sobald niemand mehr in der Nähe ist. Laternen, Ampeln, Bäume, Container, Bänke und Wartehäuschen halten stand. Zu Fuß und auf dem Zweirad
+bleiben alle Gegenstände ein Hindernis.
+
+Die Liste steht in [brittle.lua](../games/linden/brittle.lua). `./roleplaycity test brittle` prüft Aufprall, Übertragung
+und Wiederaufstellen.
 
 ## Vorhersage im eigenen Fenster
 

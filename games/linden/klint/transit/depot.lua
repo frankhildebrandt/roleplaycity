@@ -2,6 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Spill = require("games.linden.scenery.traces.models.spills")
 local Repair = require("games.linden.scenery.traces.models.repairs")
+local Profile = require("games.linden.klint.lanes.profile")
 local iron, zinc = M.iron+0x353b39, M.iron+0x848682
 local yellow, white = M.chalk+0xb99041, M.chalk+0xbcb7a4
 local stone = M.concrete+0x6a6862
@@ -19,10 +20,11 @@ local function paving(k,n)
 end
 
 local function throat(k)
-    k:box(0,-0.068,-2,12,0.2,4,M.asphalt+0x4b4b49)
+    local verge = Profile.wall-Profile.road-1
+    k:box(0,-0.068,-verge/2,12,0.2,verge,M.asphalt+0x4b4b49)
     if k.detail == 3 then return end
     for s = -1,1,2 do
-        Paint.sheet(k,s*5.7,0.041,-2,0.16,4,yellow)
+        Paint.sheet(k,s*5.7,0.041,-verge/2,0.16,verge,yellow)
         Paint.sheet(k,s*5.7,0.045,6,0.16,12,yellow)
         Paint.sheet(k,s*2.7,0.045,6,0.21,3.8,white)
         local p = k:at(s*2.7,0.046,6,s<0 and 0 or 180)

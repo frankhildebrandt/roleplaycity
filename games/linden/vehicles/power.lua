@@ -1,3 +1,4 @@
+local Feel = require("games.linden.vehicles.dynamics.feel")
 local profiles = require("games.linden.vehicles.power.profiles")
 local Gearbox = require("games.linden.vehicles.power.gearbox")
 local energy = require("games.linden.vehicles.power.energy")
@@ -50,7 +51,7 @@ local function advance(car, p, model, mass, v, gas, brake, limit, dt, external)
         local available = min((grip + rolling) * condition, push * condition / mass)
         drive = min(available, max(0, (target - speed) / dt - road))
     elseif brake or opposite then
-        retard = brake and model.brake or 0.85 * model.brake
+        retard = Feel.brake * (brake and 1 or 0.85) * model.brake
     end
     local free = speed + (road + drive) * dt
     local ceiling = max(target, speed - 0.45 * model.brake * dt)

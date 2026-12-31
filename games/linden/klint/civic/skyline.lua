@@ -2,6 +2,7 @@ local M = require("games.linden.scenery.materials")
 local mexico = require("games.linden.klint.quarters.mexico")
 local gold,copper,steel = 0xcaa565,M.iron+0x3e7668,M.iron+0x313842
 local glass = M.glass+0x39464d
+local limestone = M.concrete+0xe2d8c4
 local Skyline = {}
 
 -- Recess the upper bays behind the public floors so the entrances read clearly from the street.
@@ -74,22 +75,49 @@ local function scales(k,size)
     end
 end
 
+-- Close the gable on both faces so it also reads from the roofs behind it.
+local function pediment(k,s,y,half,rise)
+    k:box(0,y+0.36,-0.7,2*half+0.6,0.72,2.3,limestone)
+    k:box(0,y+0.74,-0.7,2*half+0.9,0.1,2.5,gold)
+    local low,high = y+0.79,y+0.79+rise
+    k:tri(-half,low,0.2,half,low,0.2,0,high,0.2,s.trim)
+    k:tri(half,low,-1.6,-half,low,-1.6,0,high,-1.6,s.face)
+    local length,slope = math.sqrt(half^2+rise^2),math.atan2(rise,half)
+    for sign=-1,1,2 do
+        for z=-1.6,0.4,0.5 do
+            k:rod(sign*(half+0.3),low,z,0,high+0.3*rise/half,z,0.3,limestone)
+        end
+        for i=1,9 do
+            local u = i/10*length
+            k:box(sign*(half-u*math.cos(slope)),low+u*math.sin(slope)-0.36,0.27,0.26,0.24,0.16,gold)
+        end
+    end
+end
+
+local function column(k,x,top,sides)
+    local stone = limestone
+    k:box(x,0.36,0,1.2,0.72,0.72,stone)
+    k:post(x,0.72,0,0.5,0.24,stone,0.45,sides)
+    k:post(x,0.96,0,0.44,top-1.9,stone,0.37,sides)
+    k:post(x,top-0.94,0,0.38,0.3,gold,0.55,sides)
+    k:box(x,top-0.32,0,1.24,0.64,0.8,stone)
+end
+
 function Skyline.court(k,s)
-    tower(k:at(0,9,-3),s,30,22,25,6,8)
+    local roof = 13.5
+    tower(k:at(0,roof,-3),s,30,22,20.5,5,8)
     tower(k:at(0,34,-3),s,20,16,s.h-34,4,5)
     local f = k:at(0,0,s.d/2)
     for sign=-1,1,2 do
-        for i=1,4 do
-            local x = sign*(1.4+i*3.86)
-            f:box(x,4.52,0.03,0.56,8.9,0.54,s.stone)
-            f:box(x,4.55,0.32,0.14,8.22,0.092,steel)
-            f:box(x,8.48,0.21,0.92,0.44,0.78,gold)
-        end
+        for i=1,4 do column(f,sign*(1.4+i*3.86),roof,k.detail<2 and 20 or 8) end
     end
-    f:box(0,9,0.46,s.w,0.71,0.5,steel)
-    f:box(0,6.34,0.26,6,4.78,0.19,steel)
-    scales(f:at(0,6.38,0.55),1)
-    if k.detail<2 then scales(k:at(1,7,-14.05),0.64) end
+    f:box(0,roof+0.2,0.2,s.w,0.6,0.9,steel)
+    pediment(f:at(0,roof+0.5,0),s,0,12.6,3.7)
+    scales(f:at(0,roof+2.9,0.36),0.8)
+    if k.detail<2 then
+        scales(k:at(1,7,-14.05),0.64)
+        scales(k:at(8,11.6,-1.97),0.5)
+    end
 end
 
 function Skyline.shelter(k,s)

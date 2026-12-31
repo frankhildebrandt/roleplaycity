@@ -3,10 +3,12 @@ local Route = require("games.linden.klint.expressway.route")
 local Frame = require("games.linden.scenery.city.frame")
 local Mesh = require("games.linden.klint.expressway.mesh")
 local Width = require("games.linden.klint.expressway.width")
+local Deck = require("games.linden.klint.expressway.deck")
+local Clover = require("games.linden.klint.expressway.clover")
 local Buckets = require("engine.world.buckets")
 local Links = {}
 -- Close the end of the spur and taper the two loop barriers back into the median.
-local nose = 5.6-Width.rail-Width.overhang
+local nose = Clover.fork-Width.rail-Width.overhang
 local function taper(emit)
     emit(24,12168-Lane.loop,0,2*nose)
     for sign=-1,1,2 do
@@ -79,12 +81,12 @@ function Links.colliders(box)
             local a,b = p.a+(p.b-p.a)*(i-1)/n,p.a+(p.b-p.a)*i/n
             local low,high = math.min(p.height(a),p.height(b)),math.max(p.height(a),p.height(b))
             local z = (a+b)/2
-            box(p.x,z,15.6,b-a,low-1.08,0.72)
+            box(p.x,z,Deck.width,b-a,low-1.08,0.72)
             for s=-1,1 do
-                if s==0 or not p.open then box(p.x+s*7.55,z,0.5,b-a,low,high-low+1.08) end
+                if s==0 or not p.open then box(p.x+s*Deck.rail,z,0.5,b-a,low,high-low+1.08) end
             end
         end
-        if p.pier then box(p.x,p.pier,13.68,4.52,-12,p.height(p.pier)+11) end
+        if p.pier then box(p.x,p.pier,Deck.width-1.92,4.52,-12,p.height(p.pier)+11) end
     end
 end
 return Links

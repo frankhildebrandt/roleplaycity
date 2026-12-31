@@ -73,63 +73,44 @@ local function tower(k, b)
     end
 end
 
-local function flowers(k, x, y, color)
-    k:box(x,y,1.48,1.54,0.28,0.42,timber)
-    k:box(x,y+0.13,1.48,1.61,0.06,0.46,brass)
+local function flowers(k, x, y, z, color)
+    k:box(x,y,z,1.54,0.28,0.42,timber)
+    k:box(x,y+0.13,z,1.61,0.06,0.46,brass)
     for i = -1, 1 do
         local u = x+i*0.47
-        k:oval(u,y+0.29,1.52,0.31,0.26,0.28,6,M.leaves+0x527432)
+        k:oval(u,y+0.29,z+0.04,0.31,0.26,0.28,6,M.leaves+0x527432)
         if k.detail == 0 then
-            k:ball(u+0.06,y+0.43,1.68,0.12,color)
-            k:ball(u-0.11,y+0.28,1.77,0.09,color)
+            k:ball(u+0.06,y+0.43,z+0.2,0.12,color)
+            k:ball(u-0.11,y+0.28,z+0.29,0.09,color)
         end
     end
 end
 
-local function trellis(k, x, y)
-    for s = -1, 1, 2 do
-        k:box(x+s*0.58,y+1,1.32,0.05,2.1,0.1,timber)
-        for i = 0, 1 do
-            k:rod(x+s*0.58,y+i,1.32, x-s*0.58,y+i+1,1.32,0.032,timber)
+-- The balconies of the real flats carry the suns, planters stand on every second rail.
+local function balconies(k, b, bright, bloom)
+    local home = b.homes
+    for n = 1, home.top do
+        for i,s in ipairs(home.plans[n].spaces) do
+            if s.kind=="balcony" and s.z1>0 then
+                local x,y,z = (s.x1+s.x2)/2,home.heights[n],s.z2-home.d/2-0.06
+                sunrise(k,x,y+0.51,z,(s.x2-s.x1)*0.7,0.74,n%2==0 and bright or clay)
+                if (n+i)%2==0 then flowers(k,x,y+1.04,z-0.02,bloom) end
+            end
         end
     end
-    if k.detail > 0 then return end
-    for i = 1, 9 do
-        local u = x+0.58-1.16*math.abs(1-i/5)
-        k:oval(u,y+i*0.2,1.38,0.22,0.28,0.17,5,M.leaves+0x557733)
-    end
-end
-
-local function gardens(k, b, side, color)
-    entrance(k,b,color)
-    local half, pitch = b.w/2-0.12, floorPitch(b)
-    for floor = 0, 4 do
-        local x = side*half*0.6
-        local y = 4.12+floor*pitch
-        sunrise(k,x,y+0.51,1.30,half*0.51-0.2,0.76,color)
-        local planter = -x+side*1.53
-        if floor == 0 or floor == 2 then trellis(k,planter,y+0.91) end
-        flowers(k,planter,y+0.89,floor%2==0 and clay or cream)
-        if floor%2 == 0 then side = -side end
-    end
-end
-
-local function terraces(k, b)
-    entrance(k,b,clay)
-    local half, pitch = b.w/2-0.12, floorPitch(b)
-    for floor = 0, 6, 2 do
-        local y = 4.12+floor*pitch
-        k:box(0,y,1.39,half*1.78+0.48,0.29,0.14,petrol)
-        sunrise(k,0,y,1.48,7.2,0.91,cream)
-        for s = -1, 1, 2 do
-            k:box(s*half*0.56,y,1.49,half*0.65,0.09,0.07,brass)
+    for _,d in ipairs(home.plans[0].doors) do
+        for side = -1, d.street and d.z>0 and 1 or -2, 2 do
+            local x = d.x+side*(d.width/2+0.46)
+            k:box(x,2.1,0.1,0.21,1.66,0.24,petrol)
+            k:box(x,2.15,0.25,0.14,1.04,0.1,0x01ffce83)
+            if k.detail==0 then for i=-1,1 do k:box(x,2.15+i*0.51,0.25,0.24,0.065,0.18,brass) end end
         end
     end
 end
 
 return {
     ["34 Chain Street"] = tower,
-    ["36 Chain Street"] = function(k,b) gardens(k,b,1,cream) end,
-    ["47 East Cut Avenue"] = function(k,b) gardens(k,b,-1,clay) end,
-    ["49 East Cut Avenue"] = terraces,
+    ["36 Chain Street"] = function(k,b) balconies(k,b,cream,clay) end,
+    ["47 East Cut Avenue"] = function(k,b) balconies(k,b,saffron,cream) end,
+    ["49 East Cut Avenue"] = function(k,b) balconies(k,b,jade,clay) end,
 }

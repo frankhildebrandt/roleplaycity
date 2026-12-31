@@ -31,8 +31,8 @@ return function(objects)
     hoarding(objects,"morrow",349.5,12253,1)
     hoarding(objects,"morrow",523.1,12275,-1)
     hoarding(objects,"kilnhand",911.75,12061,1)
-    hoarding(objects,"vega",957,11795,-1)
-    hoarding(objects,"offgrain",958.9,11795,-1)
+    hoarding(objects,"vega",947.4,11795,-1)
+    hoarding(objects,"offgrain",956.9,11795,-1)
 
     -- Only the exposed ends of the workshops under the Crosscut have no shutters or utilities.
     for _,stall in ipairs(require("games.linden.klint.arcade")) do

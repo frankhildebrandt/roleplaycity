@@ -61,4 +61,35 @@ function Fronts.tires(b,p)
 end
 Fronts.tuner = Fronts.tires
 
+-- A steel lean-to keeps the machines on the forecourt dry.
+function Fronts.cycles(b,p)
+    for s=-1,1,2 do
+        local x = s*7.6
+        b:box(x,3.8,p.front+1.7,12.3,0.16,3.3,iron)
+        b:box(x,3.74,p.front+3.33,12.3,0.24,0.09,p.ink)
+        for t=-1,1,2 do b:wall(x+t*5.9,1.87,p.front+3.1,0.16,3.74,0.16,steel) end
+        b:box(x,3.7,p.front+1.9,8.2,0.05,0.16,0x18fff0d0)
+        b:light(x,3.5,p.front+1.9,7,p.light,1.05)
+    end
+end
+
+-- A row of slim columns carries the porch and leaves the name and the gates in view.
+function Fronts.classic(b,p)
+    b:box(0,6.92,p.front+1.9,48.6,0.34,4.2,p.paint)
+    b:box(0,6.9,p.front+4.02,48.6,0.09,0.07,p.ink)
+    for _,u in ipairs({7.4,12.9,21.4}) do
+        for s=-1,1,2 do
+            b:part(Fronts.column,s*u,p.front+3.6,p.ink)
+            b:solid(s*u,3.4,p.front+3.6,0.5,6.8,0.5)
+        end
+    end
+    for i=-4,4 do b:box(i*5,6.72,p.front+2.1,0.6,0.05,0.6,0x18fff0d0) end
+end
+
+function Fronts.column(k,x,z,ink)
+    k:post(x,0,z,0.27,0.3,ink,0.25,16)
+    k:post(x,0.3,z,0.17,6.2,0xf2ead8,0.14,16)
+    k:post(x,6.4,z,0.15,0.36,ink,0.3,16)
+end
+
 return Fronts

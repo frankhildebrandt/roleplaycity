@@ -9,15 +9,17 @@ function Tyre.hold(slip)
 end
 
 -- Return the forces of one axle along and across its wheels in newtons. Both share one circle of friction. Neither may
--- turn the motion of the mass it carries around within the step, which also keeps a standing car still.
+-- turn the motion of the mass it carries around within the step, which also keeps a standing car still. Against the
+-- direction of travel the circle is wider, so that a car stops as hard as its driver expects.
 function Tyre.axle(limit, along, across, drive, brake, locked, mass, inertia, dt)
     local direction, rest = along < 0 and -1 or 1, abs(along) * mass / dt
     local forward, side = 0, limit
     if locked then
         forward, side = -direction * min(0.8 * limit, rest), Feel.slide * limit
     else
-        forward = max(-limit, min(limit, drive - direction * min(brake, 0.95 * limit, rest)))
-        side = limit * sqrt(max(0.1, 1 - (forward / limit)^2))
+        local stopping = Feel.bite * limit
+        forward = max(-limit, min(limit, drive)) - direction * min(brake, 0.95 * stopping, rest)
+        side = limit * sqrt(max(0.1, 1 - (forward / (forward * direction < 0 and stopping or limit))^2))
     end
     local force = side * Tyre.hold(atan2(across, abs(along) + 0.1))
     local bound = abs(across) * inertia / dt

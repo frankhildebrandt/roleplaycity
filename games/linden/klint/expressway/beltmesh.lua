@@ -1,5 +1,6 @@
 local Lane = require("games.linden.klint.expressway.auxiliary")
 local Mesh = require("games.linden.klint.expressway.mesh")
+local Deck = require("games.linden.klint.expressway.deck")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
@@ -42,14 +43,14 @@ local function barrier(k,p,z)
 end
 
 local function markings(k,p,s,open)
-    local z = s*3.79
+    local z,edge = s*Deck.lane,s*Deck.stripe
     face(k,p,9.061,s*0.49-0.0625,9.061,s*0.49+0.0625,yellow)
     if open then
         local n = math.ceil(p.length/4)
         local step = p.length/n
-        for i=1,n do Paint.sheet(k,(i-0.5)*step-p.length/2,9.065,s*7.09,step/2,0.19,stripe) end
+        for i=1,n do Paint.sheet(k,(i-0.5)*step-p.length/2,9.065,edge,step/2,0.19,stripe) end
     else
-        face(k,p,9.061,s*7.09-0.069,9.061,s*7.09+0.069,stripe)
+        face(k,p,9.061,edge-0.069,9.061,edge+0.069,stripe)
     end
     local a,b = ends(p,z)
     local n = math.max(1,math.floor(p.length/12+0.5))
@@ -57,8 +58,9 @@ local function markings(k,p,s,open)
     for i = 1,n do Paint.sheet(k,a+step*(i-0.5),9.061,z,step/3,0.147,stripe) end
     if k.detail > 0 then return end
     if p.pier then
-        Paint.sheet(k,0,9.055,z,0.118,6.99,iron)
-        Paint.sheet(k,0,9.058,z,0.049,6.99,0x1f2221)
+        local width = 2*Deck.lane-0.59
+        Paint.sheet(k,0,9.055,z,0.118,width,iron)
+        Paint.sheet(k,0,9.058,z,0.049,width,0x1f2221)
     elseif p.lamp and s == 1 then
         Repairs.nahtverguss(k:at(0,9.054,2.38,34))
     end
@@ -66,7 +68,7 @@ end
 
 -- Warren trusses run continuously along the fascia, with transverse floor beams at each panel.
 local function girder(k,p,s)
-    local z = 7.18*s
+    local z = Deck.girder*s
     local a,b = ends(p,z)
     face(k,p,7.115,z+0.37,7.115,z-0.37,iron)
     face(k,p,7.115,z-0.37,7.33,z-0.37,iron)
@@ -86,7 +88,7 @@ local function girder(k,p,s)
             k:box(x,7.87,z,0.17,1.22,0.38,iron)
             k:box(x,8.39,z,0.47,0.28,0.48,rust)
             if k.detail == 0 then
-                k:box(x,8.71,7.795*s,0.15,0.43,0.024,0x535147)
+                k:box(x,8.71,(Deck.edge-0.005)*s,0.15,0.43,0.024,0x535147)
                 for j = -1,1 do k:box(x+0.15*j,8.39,z+s*0.25,0.061,0.07,0.032,zinc) end
             end
         end
@@ -94,39 +96,40 @@ local function girder(k,p,s)
 end
 
 local function pier(k)
-    k:box(0,-8.72,0,4.52,14.56,13.68,base)
-    k:box(0,2.88,0,4.52,8.64,13.68,concrete)
-    k:box(0,7.58,0,5.33,0.94,15.55,base)
+    k:box(0,-8.72,0,4.52,14.56,Deck.width-1.92,base)
+    k:box(0,2.88,0,4.52,8.64,Deck.width-1.92,concrete)
+    k:box(0,7.58,0,5.33,0.94,Deck.width-0.05,base)
     if k.detail == 3 then return end
     for s = -1,1,2 do
-        k:box(0,4.66,s*6.86,0.53,4.82,0.28,rust)
-        k:box(0,5.04,s*7.03,0.36,0.45,0.16,0x18fa8245)
+        k:box(0,4.66,s*(Deck.edge-0.94),0.53,4.82,0.28,rust)
+        k:box(0,5.04,s*(Deck.edge-0.77),0.36,0.45,0.16,0x18fa8245)
         if k.detail < 2 then
-            k:box(0,6.89,s*6.78,4.19,0.31,0.43,iron)
-            for i = -1,1 do k:box(i*1.72,0.34,s*6.83,0.24,4.01,0.29,base) end
+            k:box(0,6.89,s*(Deck.edge-1.02),4.19,0.31,0.43,iron)
+            for i = -1,1 do k:box(i*1.72,0.34,s*(Deck.edge-0.97),0.24,4.01,0.29,base) end
         end
     end
 end
 
 return function(k,p)
-    face(k,p,8.45,-7.8,9.049,-7.8,concrete)
-    face(k,p,9.049,-7.8,9.049,7.8,road)
-    face(k,p,9.049,7.8,8.45,7.8,concrete)
-    face(k,p,8.45,7.8,8.45,-7.8,base)
+    local edge = Deck.edge
+    face(k,p,8.45,-edge,9.049,-edge,concrete)
+    face(k,p,9.049,-edge,9.049,edge,road)
+    face(k,p,9.049,edge,8.45,edge,concrete)
+    face(k,p,8.45,edge,8.45,-edge,base)
     barrier(k,p,0)
     for s = -1,1,2 do
         local open = p.open=="both" or p.open==s
         if p[s] then
             Lane.draw(k,p[s])
         elseif not open then
-            local z = s*7.55
+            local z = s*Deck.rail
             local a,b = ends(p,z)
             Mesh.rail(k,a,9,z,b,9,z,s,true)
         end
         if k.detail < 3 then markings(k,p,s,open) end
         girder(k,p,s)
     end
-    k:box(0,8.03,0,0.48,0.91,14.48,iron)
+    k:box(0,8.03,0,0.48,0.91,Deck.width-1.12,iron)
     if p.pier then pier(k) end
     if p.lamp then Mesh.lamp(k,0,9) end
 end

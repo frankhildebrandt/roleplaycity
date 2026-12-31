@@ -1,6 +1,7 @@
 local Walk = require("games.linden.klint.sidewalk")
 local Frame = require("games.linden.scenery.city.frame")
 local chipped = require("games.linden.klint.wear.curb")
+local Profile = require("games.linden.klint.lanes.profile")
 local origin = {x=0,y=0,z=0,yaw=0}
 
 -- A mirrored chip must still face the street and sky, and stay inside the original stone.
@@ -8,7 +9,7 @@ for s=-1,1,2 do
     for t=-1,1,2 do
         local faces = 0
         local function triangle(_,x,y,z,u,v,w,a,b,c,color)
-            assert(x*s>=12 and x*s<=13.3 and z*t>=6 and z*t<=6.32)
+            assert(x*s>=12 and x*s<=13.3 and z*t>=Profile.road and z*t<=Profile.road+0.32)
             assert(y>=0.023 and y<=0.181)
             local ny = (w-z)*(a-x)-(u-x)*(c-z)
             local nz = (u-x)*(b-y)-(v-y)*(a-x)
@@ -26,10 +27,10 @@ end
 local function counts(detail,style)
     local crossing,straight = 0,0
     local function triangle(_,x)
-        if x<10.2 then crossing=crossing+1 else straight=straight+1 end
+        if x<Profile.past then crossing=crossing+1 else straight=straight+1 end
     end
     local k = Frame.new({triangle=triangle,box=function() end,joint=function() end},origin,origin,detail)
-    for seed=1,16 do Walk.draw(k,1,1,seed,{{7.2,48}},nil,style) end
+    for seed=1,16 do Walk.draw(k,1,1,seed,{{Profile.corner,48}},nil,style) end
     return crossing,straight
 end
 for detail=0,3 do

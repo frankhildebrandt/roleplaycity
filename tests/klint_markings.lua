@@ -6,6 +6,7 @@ local Lanes = require("games.linden.klint.lanes")
 local Roads = require("games.linden.klint.lanes.roads")
 local Terminal = require("games.linden.klint.airport.terminal")
 local Walk = require("games.linden.klint.sidewalk")
+local Profile = require("games.linden.klint.lanes.profile")
 local chalk = require("games.linden.scenery.materials").chalk
 local paint = Buckets.new(12)
 local function ignore() end
@@ -73,13 +74,13 @@ local function approach(cell)
         return marked(x+dx*u-dz*v,z+dz*u+dx*v,true)
     end
     local name = ("%.0f,%.0f towards %d,%d"):format(x,z,dx,dz)
-    local zebra = at(8.7,0.57)
-    for i=-5,4 do assert(at(8.7,0.57+1.14*i)==zebra,"Partial crossing at "..name) end
+    local zebra = at(Profile.crossing,0.57)
+    for i=-6,5 do assert(at(Profile.crossing,0.57+1.14*i)==zebra,"Partial crossing at "..name) end
     if present then arms=arms+1 else assert(not zebra and not at(16,0.156),"Ghost arm at "..name) end
     if zebra then crossings=crossings+1 end
     local controlled = cell.signal or cell.stopSign
-    assert(not at(11.1,2.94),"Outbound stop at "..name)
-    assert(at(11.1,-2.94)==(controlled~=nil),"Wrong stop at "..name)
+    assert(not at(Profile.stop,2.94),"Outbound stop at "..name)
+    assert(at(Profile.stop,-2.94)==(controlled~=nil),"Wrong stop at "..name)
     if controlled then
         assert(present and zebra,"Missing crossing at "..name)
         stops=stops+1
@@ -145,7 +146,7 @@ end
 assert(marked(82.1,13041.71) and not marked(84,13042.09))
 assert(marked(87.86,13040) and not marked(87.86,13043.4))
 assert(not marked(87,13041.88) and not marked(81,13041.62))
-assert(not marked(648,11688.156) and not marked(224.7,11591.43,true))
-assert(not marked(673,11981.59) and marked(667,11981.59))
+assert(not marked(648,11688.156) and not marked(226.2,11589.93,true))
+assert(not marked(673,11983.09) and marked(667,11983.09))
 for side=-1,1,2 do assert(marked(24+side*0.49,12576.01)) end
 print(("Klint · %d paint triangles, %d arms, %d crossings, %d stops, %d joins"):format(faces,arms,crossings,stops,joins))

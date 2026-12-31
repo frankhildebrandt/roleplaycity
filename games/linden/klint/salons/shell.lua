@@ -8,6 +8,7 @@ local roof = require("games.linden.klint.houses.roofs")
 local skin = {
     tenement=M.exterior(M.brick)+0x854836, finance=M.concrete+0x9b9586,
     loft=M.exterior(M.brick)+0x78483c, mill=M.salt+0x714338,
+    estate=M.exterior(M.plaster)+0x9f907c,
 }
 local stone = M.exterior(M.concrete)+0x80776d
 local Shell = {}

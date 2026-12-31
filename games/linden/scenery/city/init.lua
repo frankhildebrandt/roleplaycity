@@ -22,6 +22,7 @@ local lamps = {}
 local function solid(x, z, w, d, h, y)
     local box = {x = x, z = z, w = w, d = d, h = h, y = y}
     solids:add(box, x - w / 2 + 24, z - d / 2 + 24, x + w / 2 + 24, z + d / 2 + 24)
+    return box
 end
 
 -- Seats stream with their actual positions. A bench can straddle two cells.
@@ -31,7 +32,8 @@ local function fixture(item, model)
         local w, d, h = unpack(part)
         local x, z = part.x or 0, part.z or 0
         if math.abs(s) > 0.5 then w, d = d, w end
-        solid(item.x + x*c + z*s, item.z + z*c - x*s, w, d, h, item.y)
+        local box = solid(item.x + x*c + z*s, item.z + z*c - x*s, w, d, h, item.y)
+        if model.brittle then box.brittle, box.item = model.brittle, item end
     end
     if not model.seat then return end
     for side = -1, 1, 2 do
@@ -84,8 +86,7 @@ function City.draw(g, cell, detail)
     if not cell.city then return end
     for _, item in ipairs(cell.city) do
         if item.model then
-            local k = Frame.new(g, cell, item, detail)
-            item.model.draw(k, item)
+            if not item.fallen then item.model.draw(Frame.new(g, cell, item, detail), item) end
         else
             local draw = Furniture[item.kind] or Market.draw
             draw(g, item.x - cell.x, item.z - cell.z, detail, item)
@@ -97,7 +98,7 @@ function City.label(fonts, cell)
     if not cell.city then return end
     for _, item in ipairs(cell.city) do
         if item.kind == "shelter" then Harbour.poster(fonts,item) end
-        if item.title then
+        if item.title and not item.fallen then
             local y, z, size = unpack(item.model.sign)
             local brand = stores[item.title]
             local font = brand and fonts[brand.face] or fonts.bold

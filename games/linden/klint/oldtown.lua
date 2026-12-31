@@ -18,7 +18,7 @@ function Old.populate(cell)
     local list = bins:at(cell.x+24,cell.z+24)
     if not list then return end
     for _, b in ipairs(list) do
-        if not Projects.claim(b) and not b.interior then cell.solids[#cell.solids+1] = b end
+        if not Projects.claim(b) and not b.interior and not b.residents then cell.solids[#cell.solids+1] = b end
         local x,z = b.x-cell.x,b.z-cell.z
         if x >= -24 and x < 24 and z >= -24 and z < 24 then
             cell.oldtown = cell.oldtown or {}
