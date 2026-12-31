@@ -5,7 +5,8 @@ local Quay = require("games.linden.scenery.coast.quay")
 local Crane = require("games.linden.klint.freight.crane")
 local Refinery = require("games.linden.klint.freight.refinery")
 local Salvage = require("games.linden.klint.freight.salvage")
-local repairs = require("games.linden.klint.wear.yard")
+local yard = require("games.linden.klint.wear.yard")
+local Loads = require("games.linden.klint.wear.loads")
 local Freight = {}
 local horizon = {x=0, z=0}
 local colors = M.palette(M.iron, {0x943d2b,0x703d32,0x444f4e,0x884434,0x4e5e62,0x994c2e})
@@ -48,18 +49,24 @@ local function concrete(k,x)
         Paint.sheet(k,x+i*4.875,0.027,0,0.046,39,0x3f3c38)
         Paint.sheet(k,x,0.028,i*4.875,39,0.046,0x3f3c38)
         Paint.sheet(k,x*4,0.033,i*5,0.14,3.2,M.chalk+0xb68843)
-        Paint.spot(k,x+math.sin(i*3.7)*11,0.032,i*5, 1.84,1.44,M.asphalt+0x3c3934,
-                   {0.4,1,1.3,0.7,1.4,1,0.65,0.6,1.04,0.52})
+        if k.detail == 1 then
+            Paint.spot(k,x+math.sin(i*3.7)*11,0.032,i*5, 1.84,1.44,M.asphalt+0x3c3934,
+                       {0.4,1,1.3,0.7,1.4,1,0.65,0.6,1.04,0.52})
+        end
     end
 end
 
 local function cargo(k, stacks)
     for i, stack in ipairs(stacks) do
         local crate = k:at(stack.x,0,stack.z)
+        local opening = k.detail == 0 and Loads.opening(stack)
         if k.detail > 1 then
             crate:box(0,stack.count*1.3,0,6.1,stack.count*2.6,2.46,colors[i%#colors+1])
+        elseif opening then
+            Loads.draw(crate:at(0,0,0,opening),colors[i%#colors+1],i+math.floor(stack.z/6))
         else
             crate.iron, crate.cream = M.iron+0x383c39, 0xada79a
+            if k.detail == 0 then Loads.latch(crate,stack,i) end
             for j = 0, stack.count-1 do
                 crate.y = j*2.6
                 Quay.container(crate,{color=colors[(i+j*5)%#colors+1]})
@@ -72,7 +79,7 @@ function Freight.draw(g,cell,detail)
     local site = cell.freight
     local k = Frame.new(g,detail == 3 and horizon or cell,site,detail)
     concrete(k,cell.x == -336 and 4.5 or -4.5)
-    if detail==0 then repairs(k,site) end
+    if detail==0 then yard(k,site) end
     if site.crane then Crane.draw(k,site.crane) end
     if site.plant then site.plant.draw(k,site.height) end
     cargo(k,site.stacks)
