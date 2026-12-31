@@ -171,7 +171,7 @@ local function tiles(page, section, row, field, first, last)
     for group in ipairs(picker.groups) do
         picker:filter(group)
         l = editor:layout()
-        assert(not l.layers and #l.angles == 3 and l.rows[1].y > l.groups[#l.groups].y)
+        assert(not l.layers and #l.angles == 3 and (not l.groups[1] or l.rows[1].y > l.groups[#l.groups].y))
         for i, id in ipairs(picker.ids) do
             picker:choose(i)
             assert(picker.draft[field] == id and picker.catalogue.labels[id] and not seen[id])
@@ -188,14 +188,21 @@ local function tiles(page, section, row, field, first, last)
     assert(editor.draft[field] == 1)
 end
 
+local makeup = Catalog.sectionCount(3) - 7  -- the last pages of the face
 for _, bounds in ipairs({{560, 420}, {1240, 780}}) do
     width, height = unpack(bounds)
     tiles(4, 1, 3, "hairDye", 12, 6)
     tiles(4, 1, 4, "tipDye", 1, 9)
     tiles(4, 2, 3, "beardDye", 15, 3)
     tiles(4, 2, 4, "browDye", 4, 2)
-    tiles(3, Catalog.sectionCount(3), 1, "lipstick", 2, 7)
-    tiles(3, Catalog.sectionCount(3), 2, "eyeshadow", 2, 8)
+    tiles(3, makeup + 1, 1, "eyeshadow", 2, 8)
+    tiles(3, makeup + 1, 2, "eyeStyle", 3, 5)
+    tiles(3, makeup + 1, 3, "eyeAccent", 4, 2)
+    tiles(3, makeup + 2, 1, "eyeliner", 3, 9)
+    tiles(3, makeup + 3, 1, "lashes", 2, 6)
+    tiles(3, makeup + 4, 1, "lipstick", 2, 7)
+    tiles(3, makeup + 6, 2, "blushStyle", 1, 6)
+    tiles(3, makeup + 7, 1, "facePaint", 2, 4)
 end
 
 -- A natural shade replaces the dye, otherwise the choice would stay invisible.

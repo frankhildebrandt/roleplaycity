@@ -94,7 +94,7 @@ function Pieces.cropped(cut)
 end
 
 function Pieces.midriff(cut)
-    return cut <= 9 or cut == 11 or cut == 14 or cut == 16 or Pieces.cropped(cut)
+    return cut <= 9 or cut == 11 or cut == 14 or cut == 16 or cut == 280 or Pieces.cropped(cut)
 end
 
 function Pieces.isPair(cut)

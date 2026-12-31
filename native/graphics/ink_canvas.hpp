@@ -12,6 +12,8 @@ class InkCanvas {
   public:
     static constexpr int side = 2048;
     bool append(const std::string& page);
+    // Lay a finished canvas on top. The result equals appending both sets of layers in this order.
+    void stack(const InkCanvas& top);
     void compose(Image image, const InkCanvas* draft = nullptr) const;
     bool touches(int part) const { return (parts & part) != 0; }
     void include(int part) { parts |= part; }

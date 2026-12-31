@@ -33,6 +33,6 @@ vec3 surroundingGloss(vec3 base, vec3 n, vec3 v, float open) {
     float edge = 1.0 - clamp(dot(n, v), 0.0, 1.0);
     float squared = edge * edge;
     if (leather()) return (0.05 + 0.30 * squared * edge) * image;
-    if (skinSurface()) return (0.05 + 0.06 * secondary.x + 0.12 * secondary.y + 0.34 * squared * squared) * image;
+    if (skinSurface()) return (0.05 + 0.06 * secondary.x + 0.12 * (secondary.y + gleam) + 0.34 * squared * squared) * image;
     return hair() ? (0.03 + 0.12 * squared * edge) * hairDepth * image : vec3(0.0);
 }

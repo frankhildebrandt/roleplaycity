@@ -26,7 +26,9 @@ return function(client, game)
     window.limit(0)
     local sent
     function session:action(data) sent = data end
-    for body = 1, 2 do
+    -- An optional fourth argument picks one rig, so both can run side by side.
+    local only = tonumber(arg[4])
+    for body = only or 1, only or 2 do
         local center = Studios.center(body)
         me.x, me.z = center.x, center.z
         local look = Look.neutral()
@@ -66,6 +68,8 @@ return function(client, game)
         end
         require("tests.tattoo_gallery")(editor, render, body)
         if arg[3] == "schicht" then require("tests.tattoo_schicht_graphics")(editor, render, body) end
+        if arg[3] == "kupferstille" then require("tests.tattoo_kupferstille_graphics")(editor, render, body) end
+        if arg[3] == "schablonen" then require("tests.tattoo_stencils_graphics")(editor, render, body) end
         local book
         if arg[3] == "betrieb" or arg[3] == "revier" then
             book = require("tests.tattoo_" .. arg[3] .. "_graphics")
@@ -170,6 +174,9 @@ return function(client, game)
         assert(studio.outfit)
         if arg[3] == "schicht" then
             studio:edit("motif", body == 1 and 265 or 296)
+            expected = studio.layer
+        elseif arg[3] == "kupferstille" then
+            studio:edit("motif", body == 1 and 321 or 380)
             expected = studio.layer
         elseif book then
             studio:edit("motif", body == 1 and book.first or book.first+11)

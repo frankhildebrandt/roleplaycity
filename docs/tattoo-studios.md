@@ -11,20 +11,32 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 ## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 320 Motive in 38 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md) sowie je zwölf aus den Kollektionen [Fundstücke](betriebsmode-tinte.md) und [Revierwechsel](reviermode-tinte.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
+Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 380 Motive in 44 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md), je zwölf aus den Kollektionen [Fundstücke](betriebsmode-tinte.md) und [Revierwechsel](reviermode-tinte.md) und 60 feine Kupferstiche aus [Kupferstille](tattoo-kupferstille.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
-- Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt den Entwurf. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
+- Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt es. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
 - Scrolle mit zwei Fingern auf dem Trackpad oder mit dem Mausrad, um die Stelle unter dem Zeiger zu vergrößern. Die **Leertaste** zentriert die Ansicht und wechselt zwischen Detail und ganzer Figur.
 - **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe.
-- Mit **F** öffnest du **Alle Stile**. Wähle eine Kategorie oder direkt eines der 16 [Rundumbänder](tattoo-umlauf.md). Mit den Pfeiltasten und **Enter** gelangst du zu den Motiven der gewählten Kategorie. **Esc** schließt zunächst die Übersicht.
+- Mit **F** öffnest du **Alle Stile**. Wähle eine Kategorie oder direkt eines der 24 [Rundumbänder](tattoo-umlauf.md). Mit den Pfeiltasten und **Enter** gelangst du zu den Motiven der gewählten Kategorie. **Esc** schließt zunächst die Übersicht.
 - **Tintenstärke** regelt die Deckkraft des Entwurfs in Fünferschritten von 5 bis 100 Prozent. Schon gestochene Schichten bleiben unverändert. **Rundum** wiederholt geeignete Motive nahtlos auf der ausgewählten Gliedmaße. Die Drehung verschiebt den Anfang um den Umfang. Auf ungeeigneten Flächen bleibt das Einzelmotiv sichtbar.
 - Stelle Größe (12 bis 350 mm, ab Motiv 165 bis zu 1.000 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
 - Mit **V** wechselst du zwischen der stilisierten Studioansicht und deiner Kleidung. So kannst du die Position auch unter einem Kleidungsstück prüfen. Kamera, Pose und Entwurf bleiben erhalten.
 - Klicke auf einen der 20 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
 - Wenn du **Wäsche oben** ausblendest, erscheint das blickdichte Studiocover. Bei **Wäsche unten** bleibt die Grundschicht sichtbar. Ein Badeanzug belegt beide Wäscheplätze und lässt sich über jeden der beiden umschalten. Separat angelegte Badeteile kannst du einzeln ein- und ausblenden.
 
-**Z** macht Änderungen am Entwurf rückgängig. **Rücktaste** oder **Entf** entfernt den Entwurf. Mit **Esc** verlässt du die Vorschau. **Jetzt stechen** oder **Enter** fügt genau eine dauerhafte Schicht hinzu. Öffne das Studio für die nächste Schicht erneut. Es gibt bisher keine Preisabbuchung.
+**Z** macht Änderungen am Entwurf rückgängig. **Rücktaste** oder **Entf** entfernt den Entwurf. Mit **Esc** verlässt du die Vorschau. **Jetzt stechen** oder **Enter** speichert alle aufgelegten Schablonen als dauerhafte Schichten. Es gibt bisher keine Preisabbuchung.
+
+## Mehrere Schablonen zusammenstellen
+
+Du kannst bis zu 24 Schablonen auflegen, verschieben und aufeinander abstimmen, bevor die Nadel ansetzt. **3 Motive stechen** speichert sie zusammen in einem Schritt. Scheitert das Speichern, bleibt keine davon auf der Haut.
+
+- **Umschalt + Klick** setzt eine weitere Schablone mit den aktuellen Einstellungen. Mit **N** oder **Weitere** wählst du erst ein anderes Motiv und klickst dann auf die Haut.
+- Nummern auf der Haut zeigen die übrigen Schablonen. Ein Klick auf eine Nummer oder die Taste **X** wählt sie aus. Klickst du auf freie Haut, springt die ausgewählte Schablone dorthin.
+- Die ausgewählte Schablone trägt Griffe. Der Punkt in der Mitte schiebt sie frei, der rote Pfeil waagerecht, der grüne senkrecht. Der gelbe Griff am Ring dreht, das weiße Quadrat ändert die Größe. Liegt der Zeiger über dem Bedienfeld, verschwinden Griffe und Nummern.
+- **W**, **A**, **S** und **D** schieben die Schablone um einen Millimeter, gehalten läuft sie weiter. **R** dreht im Uhrzeigersinn. Mit **Umschalt** wird das Schieben fünfmal so schnell, bei **R** dreht sich die Richtung um. Wandert die Schablone um Arm oder Bein herum, dreht sich die Figur mit.
+- **L** öffnet die **Ebenen**. Oben steht, was auf der Haut oben liegt. Ziehe eine Zeile an ihren neuen Platz, nutze die Pfeile in der Zeile oder **Umschalt + ↑** und **↓**.
+- Jede Zeile hat ihren eigenen Regler für die Tintenstärke. **Stärke aller Schablonen** verschiebt alle Werte gemeinsam und behält die Abstände, bis ein Wert an 5 oder 100 Prozent stößt. Die Farben darunter gelten für die ausgewählte Zeile.
+- **Entf** löscht die ausgewählte Schablone. **Z** nimmt bis zu 64 Schritte zurück, auch Löschen und Umsortieren. Ein ganzer Zug mit einem Griff zählt als ein Schritt. Bei mehreren Schablonen fragt **Esc** einmal nach.
 
 ## Alle Tattoos entfernen
 
@@ -46,7 +58,9 @@ Der [Nachrichtenaustausch](../games/linden/tattoos/stream.lua) läuft unabhängi
 
 Der Client prüft Reihenfolge und Prüfsummen. Eine [Hintergrundaufgabe](../native/graphics/ink_loader.cpp) zeichnet den ersten Stand einer Figur auf der CPU. Der Grafikthread übernimmt die fertige Textur. Wenn eine Figur verschwindet oder den Server verlässt, verwirft der Client ihre offenen Arbeiten. Im Offline-Test mit 10.003 Schichten, 48 alten Motiven und einer Person im Sichtbereich liegen nach 70 Schritten bei 10 Hz alle Daten vor. Hinzu kommen Netzlaufzeit und die restliche Zeichenzeit. Bei mehreren großen Stapeln teilen sich die Figuren das Übertragungsbudget.
 
-Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen Grundflächen und die Motivnummern bleiben erhalten. Eine siebte Fläche ergänzt die bislang abgeschnittene Kante am Bund. Sie dient nur der Zuordnung und wird nie gezeichnet. Die [Abwicklung](../native/graphics/ink_patch.hpp) folgt den verbundenen Dreiecken um Rundungen und über Texturgrenzen hinweg. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
+Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen Grundflächen und die Motivnummern bleiben erhalten. Eine siebte Fläche ergänzt die bislang abgeschnittene Kante am Bund. Sie dient nur der Zuordnung und wird nie gezeichnet. Die [Abwicklung](../native/graphics/ink_patch.hpp) folgt den verbundenen Dreiecken um Rundungen und über Texturgrenzen hinweg. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Jede [Schablone](../games/linden/tattoos/stencils.lua) hat ihren eigenen Tintenspeicher. Beim Verschieben entsteht nur dieser neu, danach legt der Client alle Speicher in ihrer Reihenfolge übereinander. Das Ergebnis gleicht der gespeicherten Fassung. Solange das Studio offen ist, bleiben die dekodierten Hautbilder im Speicher (rund 25 MB). Das [Gizmo](../games/linden/tattoos/gizmo.lua) rechnet die gespeicherte Hautstelle über dasselbe bewegte Mesh auf den Bildschirm zurück. An wenigen Stellen des Rumpfs teilen sich zwei Punkte dieselbe Texturadresse. Dort kann ein Griff bis etwa 15 Pixel neben der angeklickten Stelle sitzen.
+
+Eine Anfrage an den Server enthält 1 bis 24 Schichten zu 14 Zeichen und bleibt unter der Grenze von 420 Byte. Der Server prüft alle, schreibt sie an einem Stück und bestätigt sie mit einem einzigen Profilwechsel. Einzelne Schichten sendet der Client wie bisher. Mehrere auf einmal nimmt erst ein Server mit diesem Stand an.
 
 Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen), [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) und [Revierwechsel](reviermode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296, 297–308 und 309–320 sowie die Aufnahmen auf beiden Modellen.
 
@@ -75,6 +89,7 @@ Beide Studios nutzen `tattoo_leuchte`, `tattoo_schrank`, `tattoo_farben` und `ta
 ```sh
 ./build-public/roleplaycity test tattoos
 ./build-public/roleplaycity check3d tattoos
+./build-public/roleplaycity check3d tattoos schablonen
 python3 tests/tattoo_pixels.py
 python3 tests/tattoo_motifs.py
 sh tests/tattoo_uv.sh
@@ -85,5 +100,7 @@ sh tests/tattoo_uv.sh
 ./build-public/roleplaycity test doors
 ./build-public/roleplaycity check3d tattoo_studios build-next-tattoo-shops/views
 ```
+
+Der [Schablonentest](../tests/tattoo_stencils_graphics.lua) bedient Griffe, Tasten und Ebenenliste über Eingabebilder auf beiden Körpern und misst das Verschieben bei 24 Schablonen. Seine Bilder liegen unter `build/ink-schablonen-*.png`.
 
 Der [Spieltest](../tests/tattoo_studios.lua) tastet die Räume mit Spielerradius auf einem 10-cm-Raster ab. Bei geschlossenen Türen muss jeder freie Punkt vom Eingang oder von der Innenseite der WC-Tür erreichbar sein. Der Test prüft auch Belegung und Aufstehen für alle elf Sitzplätze. Der [verdeckte Grafiktest](../tests/tattoo_studio_graphics.lua) speichert je zwölf Ansichten mit Tag- und Abendlicht, offener Tür und Sitzprobe. Er benötigt keine Verbindung zum Server und startet keine Audioaufnahme.

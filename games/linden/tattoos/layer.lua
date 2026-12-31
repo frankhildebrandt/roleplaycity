@@ -1,8 +1,11 @@
 local symbols = require("games.linden.symbols")
-local Layer = {bytes = 14, batch = 24, initial = 1, count = 320}
+local Layer = {bytes = 14, batch = 24, initial = 1, count = 380}
+-- Five banks of 64 fill the second symbol. The angle pair carries each further block of 320.
+local block = 320
 local triangles = {52882, 53416}
 local bands = {[65]=true, [69]=true, [122]=true, [127]=true, [131]=true, [132]=true}
 for i = 235, 244 do bands[i] = true end
+for i = 341, 348 do bands[i] = true end
 
 function Layer.canWrap(id)
     return bands[id] == true
@@ -19,10 +22,11 @@ end
 -- Preserve the first bank and full-strength model codes byte for byte.
 function Layer.encode(d)
     if not d or not d.face or d.motif < 1 or d.motif > Layer.count then return end
-    local index = d.motif-1
+    local index = (d.motif-1)%block
+    local turn = d.angle + (d.wrap and 512 or 0) + 1024*math.floor((d.motif-1)/block)
     local dye = d.dye + 12*math.floor(index/64)
     local model = d.body + 3*((100-(d.strength or 100))/5)
-    return symbols[index%64] .. symbols[dye] .. pair(d.size) .. pair(d.angle+(d.wrap and 512 or 0))
+    return symbols[index%64] .. symbols[dye] .. pair(d.size) .. pair(turn)
         .. symbols[model] .. symbols[math.floor(d.face/4096)] .. pair(d.face%4096)
         .. pair(d.u) .. pair(d.v)
 end
@@ -38,7 +42,9 @@ end
 function Layer.valid(data, body)
     if type(data) ~= "string" or #data ~= Layer.bytes or data:find("[^0-9a-zA-Z_%-]") then return false end
     local bank, size, angle = digit(data,2), number(data,3), number(data,5)
+    if bank >= 60 then return false end
     local id, dye = 1+digit(data,1)+64*math.floor(bank/12), bank%12
+    id, angle = id+block*math.floor(angle/1024), angle%1024
     local model, face = digit(data,7), digit(data,8)*4096 + number(data,9)
     local rig = model%3
     if angle >= 512 and Layer.canWrap(id) then angle = angle-512 end
@@ -57,10 +63,10 @@ function Layer.check(sum, page)
     return b*65536 + a
 end
 
-function Layer.page(data)
+function Layer.page(data, body)
     if #data == 0 or #data > Layer.batch*Layer.bytes or #data%Layer.bytes ~= 0 then return false end
     for i = 1, #data, Layer.bytes do
-        if not Layer.valid(data:sub(i, i+Layer.bytes-1)) then return false end
+        if not Layer.valid(data:sub(i, i+Layer.bytes-1), body) then return false end
     end
     return true
 end

@@ -22,6 +22,7 @@ function Devices.new(seed)
         return {ready = ready, read = read, clear = function() due = clock.now() + 0.020 end, close = close}
     end
     devices.binaural = audio and audio.binaural
+    devices.tone = audio and audio.tone
     function devices.speaker()
         local function write(_, pcm, left, right)
             assert(left >= 0 and left <= 1 and right >= 0 and right <= 1)

@@ -117,6 +117,17 @@ Im Aufzug öffnest du mit **E** die Etagenwahl. Wähle mit den Pfeiltasten und b
 | G | Empfang, Bürger-WCs, Presse, Aussagen, Verhöre mit Zuhörräumen, Gewahrsam mit zwei Anwaltszimmern und Anlieferung |
 | B | Tiefgarage und Schießbahn |
 
+### Gegensprechanlage am Verhörzimmer
+
+Neben jedem der beiden Verhörzimmer liegt ein Beobachtungsraum mit einem Pult an der Spiegelscheibe. Von beiden Stühlen und im Stehen am Pult bedienst du die Anlage:
+
+| Taste | Wirkung |
+| --- | --- |
+| **F** | Mithören an oder aus. Der Wandlautsprecher spielt das Gespräch aus dem Verhörzimmer, für alle im Raum. |
+| **Umschalt+F** | Sprechen an oder aus. Wer am Pult normal spricht oder ruft, ist im Verhörzimmer über den Lautsprecher zu hören. |
+
+Beides ist anfangs aus. Ein grünes Lämpchen am jeweiligen Lautsprecher zeigt, dass er läuft, auch im Verhörzimmer. Flüstern übertragen die Mikrofone nicht, ebenso wenig Stimmen aus dem hinteren Teil des Beobachtungsraums. Ist niemand mehr am Pult, schaltet sich das Sprechen ab. Bei offener Tür hört man die Lautsprecher auf dem Flur. Bedienen darf die Anlage, wer im Raum steht. Der Code liegt in [loudspeaker.lua](../games/linden/klint/kcpd/lobby/loudspeaker.lua).
+
 Die [Klint-Varianten](../examples/polizei/kcpd.py) verwenden eigene Drucke und Wappen. Ihre IDs sind
 `kcpd_mat`, `kcpd_clock`, `kcpd_counter`, `kcpd_safe`, `kcpd_board`, `kcpd_chief`, `kcpd_map`, `kcpd_notices`, `kcpd_radio`, `kcpd_laptop`, `kcpd_files`, `kcpd_report`, `kcpd_mirror` und `kcpd_watch`.
 Der Neubau braucht zusätzlich LuaJIT für die Lagekarte. Die Modelle auf Lindenholm bleiben dabei unverändert.

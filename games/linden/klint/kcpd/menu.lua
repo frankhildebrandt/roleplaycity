@@ -1,4 +1,5 @@
 local Lift = require("games.linden.klint.kcpd.lift")
+local Loudspeaker = require("games.linden.klint.kcpd.lobby.loudspeaker")
 local Panel = require("games.linden.ui.panel")
 local Menu = {}
 Menu.__index = Menu
@@ -8,11 +9,16 @@ function Menu.prompt(p,fonts,world)
     local text
     if door then
         text = world.open[door.lockId] and "F    ·    Aufschließen" or "F    ·    Abschließen"
+    elseif world and Loudspeaker.near(p) then
+        local desk = Loudspeaker.near(p)
+        text = "F    ·    Mithören "..(world.open[desk.listen.id] and "aus" or "an")
+            .."          Umschalt+F    ·    Sprechen "..(world.open[desk.talk.id] and "aus" or "an")
     elseif Lift.inside(p) then text = "E    ·    Etage wählen"
     else return end
     local w,h = window.size()
-    overlay.rect(w/2-125,h-68,250,38,10,0xf0132735)
-    Panel.label(fonts.bold,text,w/2,h-49,16,0xffdc92,226,"center")
+    local width = math.max(250,fonts.bold:width(text,16,0)+36)
+    overlay.rect((w-width)/2,h-68,width,38,10,0xf0132735)
+    Panel.label(fonts.bold,text,w/2,h-49,16,0xffdc92,width-24,"center")
     return true
 end
 

@@ -20,6 +20,7 @@ local rows = {
     {"G in der Anprobe", "Rollenlooks durchstöbern"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
     {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
+    {"Y (US: Z) halten", "Im Dienst funken"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
     {"M", "Wiedergabe umschalten"}, {"O / F3", "Bild, Maus, Sprache und Ton"},
     {"F6", "Fotomodus bis 8K"}, {"F12", "Bild ohne Anzeigen speichern"},

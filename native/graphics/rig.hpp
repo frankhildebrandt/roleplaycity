@@ -53,6 +53,7 @@ class SkinMesh {
         int body, part;
         std::vector<float> positions, uv, joints, weights;
         std::vector<unsigned short> indices;
+        Vector3 place(int vertex, const Matrix* matrices) const;
     };
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
@@ -74,6 +75,7 @@ class SkinMesh {
     SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
+    std::tuple<bool, float, float, float, float, float, float> locate(Pose& pose, int face, int u, int v) const;
     const JacketPanel* front() const { return panel.get(); }
     const HipRoom* hips() const { return outline.get(); }
     const ArmRoom* shoulders() const { return shoulder.get(); }
@@ -129,7 +131,9 @@ class Surface {
     Surface(const Surface& cloth, SheerMap& below);
     Surface(const std::string& path, int body, const std::string& code);
     Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
-            const InkCanvas& draft);
+            const InkCanvas& draft, bool pending);
+    // Release the decoded skins kept for the pending tattoos of an open studio.
+    static void forget();
     Surface(const Surface&) = delete;
     Surface& operator=(const Surface&) = delete;
 

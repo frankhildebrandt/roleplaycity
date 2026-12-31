@@ -14,6 +14,8 @@ local function frame(studio, x, y, press, held, shift, wheel)
     }
     studio:control()
     input = original
+    -- The pointer leaves the window again, so no handle covers the ink in the next picture.
+    studio.hovered = nil
 end
 
 function Mouse.drag(studio, button, dx, dy, shift)

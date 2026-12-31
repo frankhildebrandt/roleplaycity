@@ -19,7 +19,7 @@ uniform bool cameraOwner;
 #ifdef RPC_GPU
 uniform float lodFade;
 #endif
-uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl
+uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl. On the face the make-up, see cosmetics.glsl
 out vec4 finalColor;
 #include "motion.glsl"
 vec3 position;
@@ -47,6 +47,7 @@ uniform sampler2D fabricSheet;
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
 #include "folds.glsl"
+#include "bones.glsl"
 #ifdef RPC_GPU
 uniform float lodBacking;
 #else
@@ -103,7 +104,7 @@ vec3 albedo(out float opacity) {
     if (hair()) return hairColor(texel, opacity);
     if (surface == 5) {
         float strand = dot(texel.rgb, vec3(0.25, 0.62, 0.13));
-        opacity = min(1.0, texel.a * 1.30);
+        opacity = min(1.0, texel.a * (detail.w > 0.0 ? 0.62 : 1.30));  // bleached hairs let the skin through
         return colDiffuse.rgb * (0.33 + strand * 2.0);
     }
     if (surface == 4) {
@@ -231,6 +232,7 @@ void main() {
     base *= hollow();
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
+    showBones(base, n);
     feelSkin(n);
     foldCloth(base, n);
     if (leather()) n = leatherNormal(n);

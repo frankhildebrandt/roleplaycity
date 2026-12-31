@@ -107,6 +107,23 @@ void fold(rpc::TorsoShape shape) {
     }
 }
 
+// Taut cloth keeps clear of the breastbone and meets the form again where it rests on both sides.
+void bridge(rpc::TorsoShape shape, float edge, float reach) {
+    auto cloth = shape;
+    cloth.taut = edge;
+    const auto at = [&](const rpc::TorsoShape& form, float x, float h) {
+        return -rpc::TorsoField(form).at({x, shoulder(form.body) - h, -0.15f}).z;
+    };
+    for (float h : {edge, 0.08f, 0.11f, 0.14f}) {
+        check(at(cloth, 0, h) >= at(shape, 0, h), "taut cloth sinks into the skin");
+        for (float x : {reach, 0.09f, 0.13f})
+            for (float side : {-x, x})
+                check(std::abs(at(cloth, side, h) - at(shape, side, h)) < 1e-6f, "taut cloth leaves the form");
+    }
+    check(at(cloth, 0, 0.11f) > at(shape, 0, 0.11f) + 0.008f, "taut cloth sticks to the breastbone");
+    check(at(cloth, 0, 0.11f) < at(shape, reach, 0.11f), "taut cloth stands in front of both sides");
+}
+
 // Between uneven sides a point can stay in place while the surface around it turns.
 void tilt() {
     tangentPlane({1, 0, 0, 0, 1, -1, 0, 0, -0.5f, 1}, 0, shoulder(1) - 0.11f, -0.15f);
@@ -164,7 +181,8 @@ extern "C" double openSeams(int body, const float* points, int count, const unsi
 extern "C" int fitPoints(int body, const float* controls, int shapes, int stride, float* points,
                          float* normals, const unsigned short* indices, int triangles) {
     const auto* c = controls;
-    const rpc::TorsoShape shape{body, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]};
+    rpc::TorsoShape shape{body, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]};
+    shape.taut = c[9];
     const rpc::TorsoField field(shape);
     for (int s = 0; s < shapes; ++s, points += stride, normals += stride) {
         std::vector<float> p(points, points + stride), n(normals, normals + stride);
@@ -205,6 +223,9 @@ int main() {
                 for (float neckline : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
                     const rpc::TorsoShape symmetric{body, chest, bust, neckline};
                     if (bust > 0) fold(symmetric);
+                    if (bust > 0)
+                        bridge({body, chest, bust, neckline, 0, 0, 0, 0, 0, 1}, 0.048f,
+                               (body == 1 ? 0.080f : 0.086f) - 0.010f * neckline);
                     for (float opening : {0.0f, 0.08f, 1.0f}) {
                         const float cleavage = neckline - 0.5f;
                         for (float gather : {-1.0f, 0.0f, 1.0f, 2.0f}) {
@@ -213,6 +234,9 @@ int main() {
                             unchanged(opposite, {0, shoulder(body) + 0.01f, -0.1f, 0.22f, shoulder(body) - 0.1f, 0, 0,
                                                  shoulder(body) - 0.3f, 0});
                             border(opposite);
+                            auto taut = opposite;
+                            taut.taut = 0.048f;
+                            border(taut);
                             tangents(opposite);
                             tangents({body, chest, bust, neckline, 0, 0, 0, 0, cleavage, opening, gather});
                         }

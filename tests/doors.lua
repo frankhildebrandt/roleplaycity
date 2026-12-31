@@ -125,10 +125,11 @@ other.x, other.z = 0.55, -0.7
 ticks(1)
 assert(not sim:action(walker, "use"))
 other.x, other.z = 0, -2
-assert(Game.voice.gain(world, walker, other) == 0)
+local shut = Game.voice.gain(world, walker, other)
+assert(shut > 0)
 assert(sim:action(walker, "use"))
 ticks(300)
-assert(world.open[cafe.id] and Game.voice.gain(world, walker, other) > 0)
+assert(world.open[cafe.id] and Game.voice.gain(world, walker, other) > 2 * shut)
 assert(snapshot(other)[cafe.id] and not snapshot(far)[cafe.id])
 other.x, other.z = 0, -0.12
 assert(not sim:action(walker, "use"))
@@ -137,7 +138,10 @@ ticks(200)
 assert(world.open[cafe.id], "Occupied threshold closed")
 other.z = -2
 ticks(120)
-assert(not snapshot(other)[cafe.id] and Game.voice.gain(world, walker, other) == 0)
+assert(not snapshot(other)[cafe.id])
+walker.state.mode = 1
+assert(Game.voice.gain(world, walker, other) == 0)
+walker.state.mode = 2
 
 -- A new arrival reverses the closer. Eviction must not invalidate a moving collider.
 stand(cafe, 0, 1.18)

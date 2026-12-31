@@ -44,6 +44,8 @@ function Actions:press(keyName, view)
         self.alert, self.peekBox = nil, nil
     elseif keyName == "editor" or keyName == "mute" or keyName == "voice" or keyName == "settings" then
         self.dispatch(keyName)
+    elseif keyName == "speaker" and inbox.line then
+        self:send("speaker " .. (inbox.call.speaker and 0 or 1))
     elseif keyName == "latest" then
         self.scroll = 0
     elseif keyName == "clear" then

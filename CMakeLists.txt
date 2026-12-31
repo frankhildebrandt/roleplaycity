@@ -137,6 +137,7 @@ add_executable(roleplaycity
     native/photo/encode.cpp
     native/audio/device.cpp
     native/audio/binaural.cpp
+    native/audio/tone.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
     native/graphics/head_field.cpp
@@ -208,14 +209,14 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               kaje
               revier_details
               reklame
-              spatial
+              spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
               rest vehicles vehicle_dynamics vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
-set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
+set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(klint doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
 add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
@@ -224,13 +225,13 @@ foreach(body 1 2)
 endforeach()
 set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes underwear coats PROPERTIES TIMEOUT 90)
+set_tests_properties(headwear skirts belts bottoms dresses stockings costumes underwear coats PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
     world seating streaming island island_map objects venues klint_airport doors environment
     # Controls, voice and interface
-    controls steering playback audio activation spatial contacts phone settings editor admin.ui
+    controls steering playback audio activation spatial muffling radio intercom contacts phone settings editor admin.ui
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles

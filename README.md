@@ -74,8 +74,8 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
-| [Gesicht](docs/gesichter.png) | 102 Regler für Kopf, Augen, Nase, Mund und Ohren, dazu Brauen, Sommersprossen, Lippenstift, Lidschatten, Smokey Eyes, Rouge, Lidstrich und Wimpern |
-| Haare | 71 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
+| [Gesicht](docs/gesichter.png) | 102 Regler für Kopf, Augen, Nase, Mund und Ohren, dazu Brauen und Sommersprossen. [Make-up](docs/charaktere.md#make-up) aus Lidschatten, Lidstrich, Wimpern, Lippen, Teint, Rouge und Bemalung, frei kombinierbar |
+| Haare | 72 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
 | [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
@@ -100,16 +100,16 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 
 1. Drücke bei Frank **G**. Die Figur dreht sich zum nächsten sichtbaren Mitspieler und winkt.
 2. Laufe mit **W** auf das Café zu. Die Tür öffnet sich bei der Annäherung. Du kannst sie auch mit **E** bedienen.
-3. Warte hinter der Schwelle, bis die Tür zugeschwungen ist. Halte **V** gedrückt. Mira bleibt draußen und hört nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
+3. Warte hinter der Schwelle, bis die Tür zugeschwungen ist. Halte **V** gedrückt. Mira hört dich draußen nur noch leise und dumpf. Beim Flüstern hört sie nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
 4. Wechsle mit **C** in die Egoperspektive. Mit **R** wechselst du zwischen Flüstern (4 m), Sprechen (12 m) und Rufen (26 m).
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
-Unter **O → Ton** regelst du [Spielgeräusche](docs/klang.md), [Sprachchat in der Nähe und Telefon](docs/sprache.md) unabhängig voneinander. Du hörst die Änderung sofort. **Übernehmen** speichert die Mischung auf diesem Gerät. **Esc** stellt die bisherige Mischung wieder her.
+Unter **O → Ton** regelst du [Spielgeräusche](docs/klang.md), [Sprachchat in der Nähe, Telefon und Funk](docs/sprache.md) unabhängig voneinander. Du hörst die Änderung sofort. **Übernehmen** speichert die Mischung auf diesem Gerät. **Esc** stellt die bisherige Mischung wieder her.
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 
-Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Anrufe bleiben mittig.
+Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Einen Anruf hörst du rechts am Ohr, den Funk am Headset oder an der Weste.
 
 | Taste | Aktion |
 | --- | --- |
@@ -136,6 +136,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
+| Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K öffnen. Im Sucher mit Tab zum letzten Bild wechseln |

@@ -17,7 +17,7 @@ float tissue(vec3 p) {
 
 // The skin stores where a beard grows on the jaw and above the lip.
 float beard() {
-    return mod(detail.w, 8.0) > 0.0 ? max(tint.r, tint.g) : 0.0;
+    return (fieldCode() & 7) > 0 ? max(tint.r, tint.g) : 0.0;
 }
 
 // Tint the skin and draw single short hairs on it. Only the hairs differ in tone, or their cells would show in a light beard.
@@ -32,7 +32,7 @@ vec3 stubble(vec3 skin, float density) {
     q.x += (seed - 0.5) * q.y;
     float width = 0.11 + 0.16 * footprint;
     float hair = 1.0 - smoothstep(0.12 - width, 0.12 + width, length(q * vec2(1.0, 0.55)));
-    float alpha = mod(detail.w, 8.0) == 1.0 ? 0.33 : 0.78;
+    float alpha = (fieldCode() & 7) == 1 ? 0.33 : 0.78;
     float vary = (seed - 0.5) * hair * fade;
     float coverage = alpha + fade * (hair - 0.10) * 0.59 + 0.11 * vary;
     vec3 tone = detail.rgb * (0.78 + 0.62 * vary);
@@ -67,8 +67,8 @@ vec3 skinColor(vec3 base) {
     }
     base *= 1.0 + vec3(0.039, -0.066, -0.062) * flush;
     base *= 1.0 + vec3(0.035, -0.065, -0.035) * secondary.y;
-    if (detail.w >= 64.0) base = cosmetics(base);
-    float amount = mod(floor(detail.w / 8.0), 8.0);
+    if (detail.w > 0.0 && (fieldCode() & 64) != 0) base = cosmetics(base);
+    float amount = float(fieldCode() >> 3 & 7);
     if (amount > 0.0 && close > 0.0) {
         float cheek = smoothstep(0.063, 0.116, -rest.z) * smoothstep(0.02, 0.79, tint.b);
         vec2 face = rest.xy;
@@ -76,7 +76,7 @@ vec3 skinColor(vec3 base) {
         float spots = freckleLayer(face * 220.0, amount) + 0.69 * freckleLayer(face * 353.0, amount);
         base *= 1.0 - vec3(0.31, 0.46, 0.53) * spots * cheek * close;
     }
-    if (mod(detail.w, 8.0) > 0.0) base = stubble(base, beard());
+    if ((fieldCode() & 7) > 0) base = stubble(base, beard());
     return base;
 }
 
@@ -99,10 +99,11 @@ vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     vec3 diffuse = received(n, l);
     if (skinDepth == 0.0) diffuse += vec3(0.55, 0.12, 0.08) * tint.b * max(0.0, -nl) * (1.0 - max(0.0, dot(n, v)));
     float nh = max(0.0, dot(n, normalize(v + l)));
-    float wet = secondary.y;
-    float oil = secondary.x;
+    float wet = secondary.y * (1.0 - matte) + gleam;
+    float oil = secondary.x * (1.0 - matte) + gleam;
     float specular = (0.028 + 0.054 * oil) * pow(nh, 24.0);
     specular += (0.017 + 0.068 * oil + 0.20 * wet) * pow(nh, 119.0);
+    if (glitter > 0.0) specular += 1.6 * glitter * pow(max(0.0, dot(normalize(n + 0.9 * sparkle), normalize(v + l))), 60.0);
     base *= 1.0 + 0.095 * pore;
     specular *= 1.0 + 0.71 * pore;
     specular *= smoothstep(-0.15, 0.46, nl) * (1.0 - beard() * 0.7);

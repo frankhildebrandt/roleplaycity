@@ -37,7 +37,7 @@ function env.require(name)
     return require(name)
 end
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 198)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 199)
 assert(Bottoms.names[96] == "Sattelholz · Westernjeans" and Bottoms.names[173] == "Nachtfahrt · Fransenshorts")
 assert(Bottoms.names[70] == "Zollsiegel · Einsatzcargo" and Bottoms.names[71] == "Kontobuch · Anzughose")
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
@@ -66,7 +66,7 @@ local count = 0
 local function check(look)
     local cut, shape = look.bottom, look.build .. look.fitness
     local street = Denim[cut]
-    local prefix = street and "street-bottoms-" or cut >= 97 and ("bottoms-klint-%d-"):format(1 + math.floor((cut - 97) / 19))
+    local prefix = street and (street.pack or "street-bottoms-") or cut >= 97 and ("bottoms-klint-%d-"):format(1 + math.floor((cut - 97) / 19))
         or cut >= 71 and "bottoms-sielkante-" or cut >= 65 and "bottoms-kaje-"
         or cut >= 61 and "bottoms-yard-" or cut >= 51 and "bottoms-night-"
         or cut >= 25 and "bottoms-extra-" or "bottoms-"
@@ -180,4 +180,4 @@ for body = 1, 2 do
         if cut == 96 then assert(not rigs["assets/characters/street-bottoms-" .. bodies[body] .. ".glb"]) end
     end
 end
-print("PASS bottoms | " .. count .. " fits, 176 cuts, both rigs, waist selection, recessed fasteners, denim layers and cached legs")
+print("PASS bottoms | " .. count .. " fits, 197 cuts, both rigs, waist selection, recessed fasteners, denim layers and cached legs")

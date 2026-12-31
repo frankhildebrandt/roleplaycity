@@ -86,6 +86,8 @@ local function call(self, data)
         self.line, self.call.state, self.call.at = key, state, clock.now()
         self.speaker = contact.slot
         self.alert = nil
+    elseif (state == "speaker" or state == "ear") and self.line == key then
+        self.call.speaker = state == "speaker"
     end
 end
 
@@ -129,7 +131,7 @@ function Inbox:receive(data, environment)
         end
     elseif action == "duty" then
         local rank = require("games.linden.duty.ranks")[tonumber(detail)]
-        if rank then self:notify("Dienst angetreten", rank)
+        if rank then self:notify("Dienst angetreten", rank .. " · Y halten zum Funken")
         elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")
         else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
     elseif action == "number" then

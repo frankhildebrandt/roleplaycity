@@ -23,7 +23,7 @@ def keeper(view, x, top, band):
         view.tape(np.linspace(end - [0.008, 0], end + [0.008, 0], 3), 0.003, STITCH, 0.012)
 
 
-def front_pockets(view, cut, line):
+def front_pockets(view, cut, line, rivets=True):
     """Fit the scoop openings to the hip with a small folded watch pocket on the right."""
     t = np.linspace(0, 1, 15)
     for sign in (-1, 1):
@@ -32,7 +32,7 @@ def front_pockets(view, cut, line):
         y = centre - 0.005 - 0.058 * (1 - (1 - t)**2)
         lip = np.column_stack((x, y))
         twin(view, lip)
-        for xy in lip[[1, -1]]:
+        for xy in lip[[1, -1]] if rivets else ():
             view.button(*xy, 0.0044, 0.011)
         if sign == 1:
             edge = np.linspace([0.105, centre - 0.024], [0.141, centre - 0.028], 7)
@@ -53,7 +53,7 @@ def fly(view, cut, line):
         view.button(0.005, height, 0.011, 0.012)
 
 
-def back_pocket(view, cut, side):
+def back_pocket(view, cut, side, rivets=True):
     """Turn the lower corners into the pointed welt and rivet both upper corners."""
     low = cut.style == "low"
     centre = np.array([side * (0.098 if low else 0.090), view.pattern.hip - (0.133 if low else 0.076)])
@@ -69,18 +69,19 @@ def back_pocket(view, cut, side):
     ends = top[[1, -2]] - [0, 0.009]
     twin(view, np.linspace(*ends, 12), 0.009)
     for xy in ends:
-        view.button(*xy, 0.004, 0.012)
+        if rivets:
+            view.button(*xy, 0.004, 0.012)
         view.tape(np.linspace(xy, xy - [0, height - 0.010], 12), 0.0025, STITCH, 0.009)
     curve = np.column_stack((0.42 * width * u, -0.024 + 0.017 * abs(u)))
     view.tape(centre + curve, 0.0025, STITCH, 0.011)
 
 
-def details(shell, pattern, cut):
+def details(shell, pattern, cut, *, rivets=True):
     band = 0.001 * cut.band
     top = pattern.hip + 0.001 * cut.rise
     dip = 0.014 if cut.cropped else 0.007
     with panel(shell, pattern, fitted=True) as front:
-        front_pockets(front, cut, top - band - 0.003)
+        front_pockets(front, cut, top - band - 0.003, rivets)
         fly(front, cut, top - band - dip)
         if cut.style != "low":
             for sign in (-1, 1):
@@ -88,7 +89,7 @@ def details(shell, pattern, cut):
                 keeper(front, sign * 0.069, top - 0.015 + slope, band)
     with panel(shell, pattern, 180, fitted=True) as back:
         for sign in (-1, 1):
-            back_pocket(back, cut, sign)
+            back_pocket(back, cut, sign, rivets)
             if cut.style != "low":
                 slope = -sign * 0.013 if cut.style == "mini" else 0
                 keeper(back, sign * 0.102, top - 0.005 + slope, band)
