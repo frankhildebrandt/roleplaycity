@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Drain = require("games.linden.klint.houses.drain")
 local Masonry = {}
 local iron, bronze = M.iron+0x353c3e, M.iron+0x806444
 local stone, render, brick = M.exterior(M.concrete), M.exterior(M.plaster), M.exterior(M.brick)
@@ -77,6 +78,7 @@ function Masonry.relief(face, top, count, gap, scheme, side)
     Masonry.band(face,side,top-0.42,0.13,0.12,0.295,0.135,scheme.frame)
     Masonry.band(face,side,3.8,0.17,0.12,0.25,0.14,scheme.frame)
     if k.detail>0 then return end
+    if not side and z>0 then return Drain.draw(k,z,top,scheme) end
     local pipe = face.half-0.69
     local drain = z+s*(shallow and 0.07 or 0.16)
     k:box(pipe,top/2,drain,0.113,top-0.5,0.135,iron)
