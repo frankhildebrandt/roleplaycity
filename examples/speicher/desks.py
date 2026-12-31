@@ -5,6 +5,7 @@ from functools import lru_cache
 from PIL import Image, ImageDraw
 
 from examples.glow import screen
+from examples.speicher import notebook
 from finishes import BRASS, GOLD, INK, IRON, IVORY, JADE, MIST, PAPER, RED, SLATE, STEEL, TIDE, WINE
 from signs import schedule, text
 
@@ -64,15 +65,9 @@ def booking():
 
 
 def laptop(m):
-    m.box(IRON, (0, 0, .012), (.435, .284, .024), .008)
-    m.framed(INK, (0, .132, .154), (.435, .019, .26), screen(booking), (.402, .226), .005)
-    if m.near:
-        m.box(STEEL, (0, -.087, .025), (.147, .078, .002))
-        m.box(JADE, (0, .144, .154), (.058, .005, .029))
-        if m.fine:
-            for j in range(4):
-                m.box(INK, (0, .086-.034*j, .026), (.389, .027, .004))
-            m.disc(BRASS, (0, .129, .026), .013, .361, "+x", 12)
+    """Retain the studio's booking display on the tilted lid."""
+    notebook.base(m)
+    notebook.lid(m, booking)
 
 
 def schedule_pad(m):
