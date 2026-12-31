@@ -77,16 +77,23 @@ local function points(pose,path,name)
     return all
 end
 
--- Add whatever is really placed on the counter, so that the hands keep clear after a rearrangement as well.
-local function clutter(bar,site,top)
+-- Check the hands against the actual counter contents and account for every serving glass.
+local function clutter(bar,site,set)
+    local a,top,glasses = set.actor,set.post.top,0
     for _,item in ipairs(world.objects.all) do
         local x,z,b = item.x-site.origin.x,item.z-site.origin.z,item.shape.bounds
         if b and math.abs(item.y-top)<0.05 and math.abs(x)<7 and z<0 and z> -18 then
             local c,s = math.abs(item.c),math.abs(item.s)
             bar.things[#bar.things+1] = {x+b.x*item.c+b.z*item.s,z+b.z*item.c-b.x*item.s,
                 (b.w*c+b.d*s)/2,(b.d*c+b.w*s)/2}
+            local id = item.shape.id
+            if bar.glasses and (id=="restaurant_glas" or id=="kneipe_wasserglas") and item.y==top
+                    and (item.x-a.x)^2+(item.z-a.z)^2<set.post.talk^2 then
+                glasses = glasses+1
+            end
         end
     end
+    assert(not bar.glasses or glasses==bar.glasses,a.name.." is missing serving glasses")
 end
 
 local function skins(avatar)
@@ -329,25 +336,8 @@ local function gaze(set,x,y,z)
     return math.deg(math.acos((dx*u+dy*v+dz*w)/math.sqrt((dx*dx+dy*dy+dz*dz)*(u*u+v*v+w*w))))
 end
 
--- Follow the glasses on the actual serving surface when the bar is restocked.
-local function servingGlasses(set,o,bar)
-    if not bar.glasses then return end
-    local a,n = set.actor,0
-    for _,p in ipairs(world.objects.all) do
-        local id = p.shape.id
-        if (id=="restaurant_glas" or id=="kneipe_wasserglas") and p.y==set.post.top
-                and (p.x-a.x)^2+(p.z-a.z)^2<set.post.talk^2 then
-            local r = math.max(p.shape.bounds.w,p.shape.bounds.d)/2
-            table.insert(bar.things,{p.x-o.x,p.z-o.z,r,r})
-            n = n+1
-        end
-    end
-    assert(n==bar.glasses,a.name.." is missing serving glasses")
-end
-
 -- Work alone first. Then a guest steps up to the counter, a little to the right.
 local function shift(bartenders,set,site,bar)
-    servingGlasses(set,site.origin,bar)
     local a,pass = set.actor,renderer()
     local c,s = math.cos(a.yaw),math.sin(a.yaw)
     local guest = {motion={x=a.x+0.35*c-1.5*s,z=a.z-0.35*s-1.5*c,eyeY=1.62,ground=0}}
@@ -474,7 +464,7 @@ for i,site in ipairs(Sites) do
         outfits[key] = true
     end
     presence(set,site,bars[site.id])
-    clutter(bars[site.id],site,set.post.top)
+    clutter(bars[site.id],site,set)
     shift(bartenders,set,site,bars[site.id])
     greetings(bartenders,set)
     if set.post.work=="smooth" then hospitality(i) end
