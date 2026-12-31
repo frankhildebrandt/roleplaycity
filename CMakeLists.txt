@@ -100,6 +100,12 @@ target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
 add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
 set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
+add_executable(glazing-test tests/glazing.cpp)
+target_compile_features(glazing-test PRIVATE cxx_std_20)
+target_include_directories(glazing-test PRIVATE native)
+target_link_libraries(glazing-test PRIVATE raylib)
+add_test(NAME thin-glass COMMAND glazing-test)
+
 add_executable(projection-test tests/projection.cpp)
 target_compile_features(projection-test PRIVATE cxx_std_20)
 target_include_directories(projection-test PRIVATE native)
@@ -263,5 +269,5 @@ set_tests_properties(
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher
-    visibility materials grid-indices smooth geometry-stamp projection launcher
+    visibility materials grid-indices smooth geometry-stamp thin-glass projection launcher
     PROPERTIES LABELS core)
