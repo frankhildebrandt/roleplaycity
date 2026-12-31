@@ -100,4 +100,14 @@ return {
         {"spine_03", 0.52, 0.154, 0.343, paired = true, fingers = heart, palm = curve, elbow = {0.56, -1, -0.2},
          wide = {0.52, 0.208, 0.43, 1.2}},
     },
+    dance = {
+        up = {"upperarm_r", 0.15, -0.29, 0.21, fingers = {-0.06, 0.04, 1}, palm = loose, elbow = spread,
+              wide = {0.22, -0.23, 0.26}},
+        down = {"upperarm_r", 0.17, -0.34, 0.16, fingers = {0.18, -0.30, 0.94}, palm = loose, elbow = tucked,
+                wide = {0.25, -0.31, 0.21, 0.78}},
+        {"upperarm_r", 0.14, -0.29, 0.225, fingers = {0.04, -0.14, 0.99}, palm = {-0.83, -0.54, 0},
+         elbow = {0.41, -1, -0.55}, wide = {0.20, -0.245, 0.26, 0.79}},
+        {"upperarm_r", 0.005, 0.01, 0.31, fingers = {-0.52, 0.74, 0.44}, palm = {-0.87, -0.34, -0.38},
+         elbow = {0.61, -1, -0.31}, forward = 0.12, raise = 0.14, wide = {0.035, 0.03, 0.35, 0.99}},
+    },
 }

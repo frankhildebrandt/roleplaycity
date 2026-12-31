@@ -175,8 +175,12 @@ local function stone(k,a,b,s,t,seed,radius)
     if k.detail<2 then
         strip(k,a,b,s,t,-0.175,0.035,0,0.035,gutter)
         if not radius and a.drop==0 and b.drop==0 then
-            local dirt = {x=a.x+0.023,z=road,dx=0,dz=1,drop=0}
-            strip(k,a,dirt,s,t,0.04,0.184,0.32,0.154,joints)
+            -- Straight joints share the same bevel. No extra profile record is needed for each seam.
+            local x,u = a.x*s,(a.x+0.023)*s
+            if s~=t then x,u=u,x end
+            local z,w = (road+0.04)*t,(road+0.32)*t
+            k:tri(x,0.184,z, x,0.154,w, u,0.154,w,joints)
+            k:tri(x,0.184,z, u,0.154,w, u,0.184,z,joints)
         end
     end
 end
@@ -217,18 +221,21 @@ function Walk.corner(k,s,t)
     k:box(centre*s,0.06,centre*t,width,0.18,width,slabs[1])
 end
 
+local function point(x,drop)
+    return {x=x,z=road,dx=0,dz=1,drop=drop or 0}
+end
+
 local function path(k,s,t,start,finish,seed,style)
     local lo = math.max(slab,start)
     k:box((lo+finish)*s/2,0.06,(corner+slab)/2*t,finish-lo,0.18,slab-corner,slabs[seed%4+1])
-    local function point(x,drop)
-        return {x=x,z=road,dx=0,dz=1,drop=drop or 0}
-    end
     if start==corner then
         local a,b = point(corner+0.66,0.119),point(past-0.66,0.119)
         stone(k,point(start),a,s,t,seed)
         stone(k,a,b,s,t,seed)
         stone(k,b,point(past),s,t,seed)
-        if k.detail<2 then
+        if k.detail==0 then
+            Paving.tactile(k,crossing*s,(road+1.44)*t)
+        elseif k.detail==1 then
             for i=-3,3 do
                 Paint.sheet(k,(crossing+i*0.22)*s,0.153,(road+1.44)*t,0.19,0.45,M.pavers+0xc39553)
             end
@@ -237,21 +244,39 @@ local function path(k,s,t,start,finish,seed,style)
     end
     local count = k.detail>1 and 1 or math.ceil((finish-start)/1.32)
     local step = (finish-start)/count
+    -- A strip consumes its endpoints immediately. Reuse the two records for the whole run.
+    local a,b = point(start),point(finish)
     for i=1,count do
         local x = start+step*(i-1)
-        local a = point(x)
+        a.x,b.x,a.chipped = x,x+step,false
         if k.detail==0 and i%2==1 and i<count and step>=1 then
-            a.chipped = Paving.slab(k,s,t,x,step,seed+i,style)
+            a.chipped = Paving.slab(k,s,t,x,step,seed+i,style,i==1)
         end
-        stone(k,a,point(x+step),s,t,seed+i)
+        stone(k,a,b,s,t,seed+i)
         if k.detail<2 and i%2==1 then k:joint(x*s,0.153,(road+slab+0.32)/2*t,0.022,slab-road-0.33,0.55) end
     end
+end
+
+local inner = {x=slab,z=slab,dx=1,dz=1,drop=0.004}
+local edge = {x=slab+0.064,z=slab,dx=1,dz=1,drop=0}
+local endcap = {x=past,z=slab,dx=0,dz=1,drop=0}
+
+-- The two aprons stop short of the house corner. Mitre their low infill along a narrow iron drain.
+local function returnSlab(k,s,t)
+    local depth,low,high = wall-slab,0.008,Walk.slope(wall)
+    strip(k,inner,edge,s,t,0,low,depth,high,M.iron+0x484742)
+    strip(k,edge,endcap,s,t,0,low,depth,high,M.concrete+0x777368)
+    -- Close the exposed triangular end of the ramp without raising the walking surface.
+    local top = 0.15
+    if s~=t then low,top=top,low end
+    k:tri(past*s,low,slab*t, past*s,high,wall*t, past*s,top,slab*t,face)
 end
 
 function Walk.draw(k,s,t,seed,sections,apron,style)
     for _,span in ipairs(sections) do
         path(k,s,t,span[1],span[2],seed,style)
         if apron and k.detail<3 then
+            if k.detail<2 and span[1]==corner then returnSlab(k,s,t) end
             local a={x=math.max(past,span[1]),z=slab,dx=0,dz=1,drop=0}
             local b={x=span[2],z=slab,dx=0,dz=1,drop=0}
             strip(k,a,b,s,t,0,0.15,wall-slab,Walk.slope(wall),apron)

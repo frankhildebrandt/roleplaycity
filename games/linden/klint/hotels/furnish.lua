@@ -61,7 +61,7 @@ return function(b,x,side,w,d,number)
             place("motel_krug",left+1.81,bedZ,0,0.57)
             place("motel_strauss",left+1.81,bedZ,0,0.822)
             place("moewenhof_kommode",left+0.31,5.05,90)
-            place("moewenhof_plattenspieler",left+0.31,5.05,90,0.77)
+            place("moewenhof_plattenspieler",left+0.31,5.05,90,0.776)
             place("motel_pendelleuchte",0,d-1.75,0,3.04)
         end
         b:light(x,2.33,side*d,4.7,0.76)

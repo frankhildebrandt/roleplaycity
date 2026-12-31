@@ -11,17 +11,32 @@ local function planter(site, x, z)
     site:place("zitrusbaum", {x = x, z = z, lift = 0.55})
 end
 
-local function bistro(site, x, z, pastry)
+local function bistro(site, x, z, leftCup)
     site:place("bistrotisch", {x = x, z = z})
     for _, side in ipairs({-1, 1}) do
+        local cup = side == -1 and leftCup or "cappuccino"
         site:place("bugholzstuhl", {x = x + side * Seats.chairOffset, z = z, yaw = -90 * side})
-        site:place("cappuccino", {x = x + side * 0.34, z = z - side * 0.08, lift = tableTop, yaw = 90 * side})
+        site:place(cup, {x = x + side * 0.34, z = z - side * 0.08, lift = tableTop, yaw = 90 * side})
     end
     flowers(site, x, z - 0.17, tableTop)
-    if pastry then
-        site:place("dessertteller", {x = x, z = z + 0.21, lift = tableTop})
-        site:place("croissant", {x = x, z = z + 0.21, lift = tableTop + 0.012, yaw = 26})
-    end
+end
+
+local function breakfast(site, x, z)
+    bistro(site, x, z)
+    site:place("dessertteller", {x = x, z = z + 0.21, lift = tableTop})
+    site:place("croissant", {x = x, z = z + 0.21, lift = tableTop + 0.012, yaw = 26})
+end
+
+local function afterBreakfast(site, x, z)
+    bistro(site, x, z, "linde_tasse_leer")
+    site:place("linde_serviette", {x = x, z = z + 0.21, lift = tableTop, yaw = -16})
+    site:place("linde_kruemel", {x = x + 0.19, z = z + 0.235, lift = tableTop, yaw = -31})
+end
+
+local function water(site, x, z)
+    bistro(site, x, z)
+    site:place("linde_untersetzer", {x = x, z = z + 0.21, lift = tableTop, yaw = -11})
+    site:place("linde_wasserglas", {x = x + 0.014, z = z + 0.198, lift = tableTop + 0.004, yaw = 24})
 end
 
 local function storefront(site)
@@ -31,7 +46,7 @@ local function storefront(site)
     for _, side in ipairs({-1, 1}) do
         site:place("markise", {x = side * 3.66, z = 0.29, lift = 2.46})
         planter(site, side * 5.72, 0.95)
-        bistro(site, side * 4.2, 2.65, true)
+        breakfast(site, side * 4.2, 2.65)
     end
 end
 
@@ -49,6 +64,11 @@ local function cupboard(site, x, side)
     stock("kaffeedose", 0.43, 1.0975, 2, 0.28)
 end
 
+local function tray(site, x, z)
+    site:place("linde_tablett", {x = x, z = z, lift = barTop, yaw = -7})
+    site:place("cappuccino", {x = x + 0.075, z = z + 0.01, lift = barTop + 0.009, yaw = 13})
+end
+
 local function bar(site)
     local width = 6.4 / 3
     site:row("tresenmodul", {x = 1.5 - width, z = -7.65, count = 3, dx = width})
@@ -56,6 +76,7 @@ local function bar(site)
     site:row("beerentarte", {x = -1.06, z = -7.54, lift = barTop + 0.15, count = 3, dx = 0.41})
     site:row("croissant", {x = -1.14, z = -7.49, lift = barTop + 0.441, count = 5, dx = 0.245})
     site:place("kasse", {x = 0.88, z = -7.52, lift = barTop, yaw = -14})
+    tray(site, 1.66, -7.43)
     site:place("kaffeemuehle", {x = 2.37, z = -7.6, lift = barTop})
     site:place("siebtraeger", {x = 3.2, z = -7.65, lift = barTop})
     site:place("cappuccino", {x = 3.93, z = -7.46, lift = barTop})
@@ -66,9 +87,9 @@ local function bar(site)
 end
 
 local function salon(site)
-    bistro(site, -3.75, -2.6, true)
-    bistro(site, -3.75, -6.5)
-    bistro(site, 4.35, -3)
+    breakfast(site, -3.75, -2.6)
+    afterBreakfast(site, -3.75, -6.5)
+    water(site, 4.35, -3)
     planter(site, -5.42, -10.02)
     planter(site, 5.5, -5.61)
     site:place("wanduhr", {x = -4.23, z = -10.77, lift = 2.19})

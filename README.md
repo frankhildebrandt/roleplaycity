@@ -96,7 +96,9 @@ Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtsc
 
 ## Die erste Begegnung
 
-Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fenster für **Frank** und **Mira**. Klicke in das Fenster, dessen Figur du steuern möchtest. Wenn beide Fenster geschlossen sind, beendet sich auch der lokale Server. Die beiden lokalen Spielstände sind unabhängig von der Discord-Anmeldung.
+Ohne Argumente öffnet das Programm einen lokalen Server und zwei Fenster für **Frank** und **Mira**. Neu erstellte Figuren starten am Flughafen **Ironhook Field** in Klint. Vorhandene lokale Spielstände werden wie gewohnt geladen und sind unabhängig von der Discord-Anmeldung.
+
+Für die folgenden Schritte am Café gibt es den [Spielabend in Klint](docs/spielabend.md) mit zwei temporären Beispielfiguren am Lindenkai. Starte ihn unter macOS nach dem [Build](#aus-dem-quellcode-starten) im Projektordner mit `python3 examples/klint/spielabend.py`. Klicke ins Fenster der Figur, die du steuern möchtest. Wenn du beide Fenster schließt, endet die lokale Runde.
 
 1. Drücke bei Frank **G**. Die Figur dreht sich zum nächsten sichtbaren Mitspieler und winkt.
 2. Laufe mit **W** auf das Café zu. Die Tür öffnet sich bei der Annäherung. Du kannst sie auch mit **E** bedienen.
@@ -133,7 +135,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | E | Tür, Sitz, Bett oder Auto benutzen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
-| J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
+| J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |

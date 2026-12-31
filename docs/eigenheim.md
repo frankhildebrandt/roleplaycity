@@ -103,6 +103,28 @@ python3 -B examples/eigenheim/build.py --work build-next-eigenheim/work --output
 python3 -B examples/eigenheim/build.py eigenheim_haustuer
 ```
 
+## Sofakissen
+
+Die [Kissen](../examples/eigenheim/cushions.py) von `eigenheim_samtsofa` und
+`eigenheim_leinensofa` liegen an Sitz, Rücken- und Armlehne an. In LOD0 und LOD1
+reicht der untere Saum bis Y = 0,4685 m und sinkt damit 2,5 mm in die Sitzfläche
+ein. LOD1 behält die Kissenmitte bei Y = 0,687 m. LOD2 lässt die Kissen weg.
+Sitzpunkte und Kollisionskasten bleiben in allen Stufen gleich.
+
+Der [Stoffgenerator](../examples/eigenheim/upholstery.py) legt Farbe, Rauheit,
+Umgebungsverdeckung und Detailnormalen für Holz, Samt oder Leinen in drei
+Texturen ab. Keder und Falten folgen auf beiden Stoffbahnen denselben UVs.
+`klint_wohn_leinensofa` übernimmt das Netz und die Oberflächen des Villensofas
+und färbt die Bezüge und das Holz in der Klint-Palette ein. Deshalb zuerst
+das Villensofa bauen. Der [Regressionstest](../tests/eigenheim_sofas.py) liest
+die importierten Modelle direkt aus dem Katalog.
+
+```sh
+python3 -B examples/eigenheim/build.py eigenheim_samtsofa eigenheim_leinensofa --work build/sofa/source
+python3 -B examples/klint_furniture/build.py klint_wohn_leinensofa --work build/sofa/klint
+python3 -B tests/eigenheim_sofas.py
+```
+
 ## Prüfung
 
 Nach zentraler Registrierung der Reiseziele, Eingänge und beiden Tests laufen die

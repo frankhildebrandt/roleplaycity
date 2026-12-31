@@ -1,16 +1,20 @@
 local Furniture = require("games.linden.placements.polizei.moebel")
 
+-- A tenth of a millimetre keeps the collision boxes of deck and load apart despite rounding.
+local reserve = 0.0001
+
 -- Keep the beams empty where a full bundle takes the width of both pallet positions.
 local function bay(site, x, z, yaw, floor, variant)
     local rack = Furniture.mount(site, "baudi_haus_hochregal", x, z, yaw, floor)
     for i, deck in ipairs({0.18, 1.68, 3.18}) do
-        local lift = floor + deck + 0.002
+        local lift = floor + deck + reserve
         local stock = (i + variant) % 4
         if stock == 0 then
             rack:place("baudi_haus_holzpaket", {lift = lift})
         else
-            rack:place(stock == 1 and "baudi_haus_saecke" or "baudi_haus_kartons", {x = -0.681, lift = lift})
-            if stock ~= 3 then rack:place("baudi_haus_kartons", {x = 0.681, lift = lift}) end
+            local sacks, cartons = stock == 1, floor + deck + 0.002
+            rack:place(sacks and "baudi_haus_saecke" or "baudi_haus_kartons", {x = -0.681, lift = sacks and lift or cartons})
+            if stock ~= 3 then rack:place("baudi_haus_kartons", {x = 0.681, lift = cartons}) end
         end
     end
 end

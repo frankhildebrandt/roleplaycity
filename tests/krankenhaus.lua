@@ -122,6 +122,37 @@ local function seats(world, site)
     assert(checked == 20, "Expected 20 seats, got " .. checked)
 end
 
+-- Klint uses the same counter on six floors, each with a different world height.
+local function klintDesks(objects)
+    local site = require("games.linden.klint.hospital.site")
+    local tiers = {krankenhaus_klingel = 1.083, krankenhaus_blumen = 1.083,
+                   krankenhaus_bildschirm = .805, krankenhaus_tastatur = .805, krankenhaus_klemmbrett = .805}
+    local desks, parts = {}, {}
+    for _, item in ipairs(objects.all) do
+        local id = item.shape.id
+        if (tiers[id] or id == "krankenhaus_empfang") and site.height(0, item.x, item.z) then
+            local list = tiers[id] and parts or desks
+            list[#list + 1] = item
+        end
+    end
+    assert(#desks == 12)
+    for _, desk in ipairs(desks) do
+        local seen = {}
+        for _, part in ipairs(parts) do
+            local id = part.shape.id
+            local x, z = part.x - desk.x, part.z - desk.z
+            if math.abs(x) < 2.11 and math.abs(z) < .52 and math.abs(part.y - desk.y) < 1.2 then
+                local box = Objects.volume(part, part.shape.bounds)
+                assert(not seen[id] and close(box.y - desk.y, tiers[id]), id)
+                if tiers[id] == 1.083 then assert(z - box.rz > .04, id) end
+                if id == "krankenhaus_klemmbrett" then assert(x - box.rx > 1.19 and z > 0 and z + box.rz < .475) end
+                seen[id] = true
+            end
+        end
+        for id in pairs(tiers) do assert(seen[id], id) end
+    end
+end
+
 local separate = Objects.new(48, function() return 0 end)
 local register = require("games.linden.placements.krankenhaus_sitze")
 separate:define("krankenhaus_wartestuhl", {})
@@ -138,14 +169,34 @@ local objects = Objects.new(48, function() return 0 end)
 objects:define("bank", {})
 local first, lights = clinic(objects, {x = 24, z = -24, yaw = 37})
 local count = #objects.all
-assert(count == 150)
+local reception = {
+    krankenhaus_empfang = {x = 0, z = -3.4, height = 0.012},
+    krankenhaus_kartenhalter = {x = 0.84, z = -3.09, height = 1.095},
+    krankenhaus_tuchbox = {x = 1.86, z = -3.20, height = 0.817},
+}
+local models, own, boxes = {}, 0, 0
+for _, item in ipairs(objects.all) do
+    local id = item.shape.id
+    if not models[id] and id:match("^krankenhaus_") then own = own + 1 end
+    models[id] = (models[id] or 0) + 1
+    boxes = boxes + #item.shape.colliders
+    local spot = reception[id]
+    if spot then
+        local point = localPoint(first, spot.x, spot.z)
+        assert(item.scale == 1 and close(item.x, point.x) and close(item.z, point.z), id)
+        assert(close(Objects.volume(item, item.shape.bounds).y, spot.height), id)
+    end
+end
+assert(own == 54 and count == 152 and boxes == 98)
+for id in pairs(reception) do assert(models[id] == 1, id) end
 for _, key in ipairs({"bild", "bildschirm", "blumen", "becher", "emblem", "kissen", "klemmbrett", "klingel",
                       "leuchte", "monitor", "schale", "schriftzug", "spender", "tastatur", "uhr", "versorgung",
                       "vorplatz", "zeitschrift", "schild_ausgang", "schild_zimmer", "schild_empfang",
                       "schild_untersuchung", "schild_warten", "haltegriff", "ostweg",
-                      "schild_ost", "schild_wc", "schild_buero", "aufnahmemappe"}) do
+                      "schild_ost", "schild_wc", "schild_buero", "aufnahmemappe", "kartenhalter", "tuchbox"}) do
     assert(#objects.library["krankenhaus_" .. key].colliders == 0, "Decoration blocks movement: " .. key)
 end
+
 local second = clinic(objects, {x = -49, z = 28, yaw = 90})
 assert(#objects.all == 2 * count)
 for i = 1, count do
@@ -174,6 +225,7 @@ lights({light = function(_, x, y, z)
 end})
 assert(lit == #lamps)
 local demo = require("games.linden.placements")({})
+klintDesks(demo)
 local third = clinic(demo, {x = -255, z = 62})
 local island = World.new(Game.layout.withObjects(demo))
 local venue = demo:group(require("games.linden.island.atlas").targets.krankenhaus.origin)
@@ -191,4 +243,6 @@ for yaw = 0, 359 do
     Wing.check(workshop(items), site)
 end
 Wing.replicate(island, venue)
-print(("PASS clinic: %d instances, 4 sites, 20 seats, replicated doors, 360 rotations"):format(count))
+print(("PASS clinic: %d clinic models, %d instances, %d boxes, 4 sites, 20 seats, replicated doors, " ..
+       "360 rotations, 12 Klint desks")
+    :format(own, count, boxes))

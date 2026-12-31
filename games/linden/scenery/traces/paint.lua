@@ -17,8 +17,9 @@ function Paint.face(k, x, y, z, w, h, color, angle)
     k:tri(x-u-s,y-v-t,z, x+u+s,y+v+t,z, x-u+s,y-v+t,z, color)
 end
 
--- One perimeter per stain. The radii describe a torn or worn edge in angular order.
-function Paint.spot(k, x, y, z, rx, rz, color, radii)
+-- Radii follow the perimeter in angular order. Each triangle runs from the centre to two rim points.
+function Paint.spot(k, x, y, z, rx, rz, color, radii, rim)
+    if rim and k.g and k.g.vertexColors then color = k.g:vertexColors(color, rim, rim) end
     local u, v = x + rx*radii[1], z
     for i = 1, #radii do
         local a, r = i * 2*math.pi/#radii, radii[i % #radii + 1]

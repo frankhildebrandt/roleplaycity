@@ -1,9 +1,10 @@
 local shaft = require("games.linden.klint.breakers.shaft")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.crown.site")
 local M = require("games.linden.scenery.materials")
 local Stairs = {}
 local x,w,front,back,turn = Site.centre,Site.width,Site.first,Site.last,Site.turn
-local wood,metal,glass = M.planks+0xb3835c,0x293838,M.pane+0xd3e0df
+local wood,metal,glass = M.planks+0xb3835c,0x293838,Glass.screen(220)
 local length = (front-turn)/Site.count
 local rise = Site.pitch/(2*Site.count)
 
@@ -12,7 +13,9 @@ local function slab(wall,n)
     local a,b,c,d = unpack(Site.levels[n])
     local y = n*Site.pitch
     local function strip(l,r,u,v)
-        return wall((l+r)/2,y-0.17,(u+v)/2,r-l,0.34,v-u,M.plaster+0xcebba3)
+        local part = wall((l+r)/2,y-0.17,(u+v)/2,r-l,0.34,v-u,M.plaster+0xcebba3)
+        if n==2 then part.finish = M.concrete+0xd3c6b5 end
+        return part
     end
     strip(a,b,c,back)
     -- Feet can touch the landing while the centre of the avatar is still one riser below.
@@ -62,7 +65,7 @@ function Stairs.build(box,wall)
         box(0.52,roof+0.009,-5.95+i*0.185,7.42,0.018,0.179,M.planks+0x9a6e4b)
     end
     for side=-1,1,2 do
-        shaft(box,wall,x+side*w,roof+1.16,front,back,2.32,metal,glass)
+        shaft(box,wall,x+side*w,roof+1.16,front,back,2.32,metal,Glass.solar(220)).channel = metal
     end
     wall(x,roof+1.16,back,w*2,2.32,0.11,metal)
     wall(x+w/2,roof+1.16,front,w,2.32,0.1,wood)

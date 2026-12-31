@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local bogie = require("games.linden.klint.shipyard.bogie")
 local Slip = {}
 local iron, primer, hull = M.iron+0x373837, M.iron+0x8a3928, M.iron+0x36464a
 local oxide, ochre, zinc = M.iron+0x723728, M.iron+0xb8792c, M.iron+0xa49e8c
@@ -21,6 +22,24 @@ function Slip.populate(cell,x,z)
     end
 end
 
+-- Follow the upper triangle of the primer plate from its welded seam down towards the chine.
+local function runoff(k,a,b,s)
+    local z,w,y,h = unpack(a)
+    local u,d,_,t = unpack(b)
+    local seed = 7*z+11*s
+    local function streak(f,width,drop,lift,color)
+        local r = s*width/(2*(u-z))
+        local x,v,p = (w+(d-w)*f)*0.97+lift,h-3.52+(t-h)*f,z+(u-z)*f
+        local dx,dy,dz = (d-w)*0.97*r,(t-h)*r,(u-z)*r
+        k:tri(s*(x-w*0.06*drop),v-(h-3.52-y-2.7)*drop,p, s*(x-dx),v-dy,p-dz,
+              s*(x+dx),v+dy,p+dz,color)
+    end
+    local f = 0.14+seed%7*0.047
+    streak(f,0.35+seed%5*0.076,0.24,0.008,M.iron+0x623627)
+    streak(f-0.007,0.124,0.34+seed%4*0.05,0.014,M.iron+0xaa542f)
+    if seed%3 ~= 0 then streak(f+0.036,0.091,0.19,0.02,M.iron+0xb09976) end
+end
+
 -- Leave the upper plating off two forward bays so the frames and inner hull show.
 local function skin(k,a,b,s,open)
     local z,w,y,h = unpack(a)
@@ -39,6 +58,7 @@ local function skin(k,a,b,s,open)
     if not open then plate(0.97,h-3.52,t-3.52,1,h,t,hull) end
     k:rod(s*w,h,z,s*d,t,u,0.13,iron)
     k:rod(s*w*0.97,h-3.52,z,s*d*0.97,t-3.52,u,0.092,oxide)
+    if k.detail == 0 then runoff(k,a,b,s) end
     if k.detail > 1 then return end
     for j = 0,2 do
         local f = j/3
@@ -53,15 +73,21 @@ end
 local function gantry(k)
     for s = -1,1,2 do
         local x = 10.47*s
-        k:box(x,0.09,0,0.21,0.11,77,iron)
-        k:box(x,1.15,8,1.6,1.64,13,iron)
+        if k.detail == 0 then
+            bogie(k,s)
+        else
+            k:box(x,0.09,0,0.21,0.11,77,iron)
+            k:box(x,1.15,8,1.6,1.64,13,iron)
+        end
         for t = -1,1,2 do
             k:rod(x,1.19,8+5.33*t,x,26,8+1.6*t,0.81,oxide)
             if k.detail < 2 then
                 k:rod(x,5.7,8+t*4.68,x,16.9,8-t*2.7,0.28,ochre)
-                for i = -1,1 do
-                    local z = 8+t*4.45+i
-                    k:rod(x-0.77,0.51,z,x+0.77,0.51,z,0.469,iron,8)
+                if k.detail == 1 then
+                    for i = -1,1 do
+                        local z = 8+t*4.45+i
+                        k:rod(x-0.77,0.51,z,x+0.77,0.51,z,0.469,iron,8)
+                    end
                 end
             end
         end

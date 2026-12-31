@@ -14,6 +14,8 @@ for i, name in ipairs(names) do Materials[name] = (0x1f + i) * 0x1000000 end
 
 -- Weathered paint and salt-stained brick have their own surface response.
 Materials.iron, Materials.salt = 0x3b000000, 0x3c000000
+-- Cloth with a visible nap, see shaders/textile.glsl. Other cloth keeps the flat colour of wear.
+Materials.wool, Materials.velvet = 0x12000000, 0x13000000
 -- Clear lacquer over coloured paint, as on cars.
 Materials.lacquer = 0x3d000000
 -- Clear glass for thin boxes with a faint mirror image. White lets all light through, a darker grey tints the pane.

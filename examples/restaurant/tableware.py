@@ -1,13 +1,15 @@
 """Independently placeable linen, flatware, crockery and menus."""
 
-from math import cos, sin, tau
+from math import cos, sin, sqrt, tau
 
 import greenware as gw
 import numpy as np
 from PIL import Image, ImageDraw
 
-from colour import (CEDAR, CHILLI, CORAL, CREAM, GOLD, HONEY, ICE, INK, JADE, MINT, NAVY,
-                    NUT, PEACH, SALT, SEA, SURF, TIN, WINE)
+from examples.finish import ThinGlass
+from colour import (CEDAR, CHILLI, CORAL, CREAM, GOLD, HONEY, ICE, INK, NAVY,
+                    NUT, PEACH, SALT, SEA, TIN, WINE)
+from model import take_face
 from prints import clover, menu
 
 
@@ -61,35 +63,37 @@ def teller(m):
     dish.uv0 = dish.positions[:, :2] / 0.316 + 0.5
 
 
-def crystal():
-    """Continuous reflections and a water line around the opaque goblet."""
-    image = Image.new("RGB", (128, 128), "#8DCED3")
-    d = ImageDraw.Draw(image)
-    for y, colour in ((0, "#428D96"), (16, "#60B3BB"), (38, "#77C8D1"),
-                      (93, SURF), (96, "#9BD9DF"), (109, "#B8E4E4"), (121, ICE)):
-        d.rectangle((0, y, 127, 127), colour)
-    for x in (13, 51, 91, 116):
-        d.polygon([(x, 117), (x + 5, 116), (x + 2, 51), (x, 31)], ICE)
-        d.line((x + 8, 108, x + 6, 55), SURF)
-    return image
+STEM, RIM = "#B5C9C8", "#DDE9E6"
+CRYSTAL = ThinGlass((.12, .14, .15, 1 - sqrt(.78)), .10)
+
+
+def glass_wall(m, profile, sides):
+    """Leave both ends open where the bowl meets the stem and the rolled lip."""
+    wall = m.lathe(CRYSTAL, (0, 0, 0), profile, sides=sides)
+    take_face(wall, 2, -1)
+    take_face(wall, 2, 1)
+    return wall
 
 
 def glas(m):
-    if not m.near:
-        m.disc(MINT, (0, 0, 0.079), 0.041, 0.158, sides=20)
-        return
-    if not m.fine:
-        m.lathe(JADE, (0, 0, 0), [(0.041, 0), (0.01, 0.013), (0.01, 0.059),
-                                  (0.044, 0.092), (0.044, 0.16)], sides=18)
-        m.disc(SURF, (0, 0, 0.16), 0.04, 0.002, sides=16)
-        return
-    profile = [(0.039, 0), (0.043, 0.005), (0.016, 0.011), (0.009, 0.019),
-               (0.009, 0.05), (0.016, 0.061), (0.037, 0.077), (0.045, 0.098),
-               (0.046, 0.127), (0.044, 0.159), (0.043, 0.161), (0.04, 0.16),
-               (0.041, 0.121)]
-    glass = m.lathe(crystal, (0, 0, 0), profile, sides=20)
-    glass.uv0[:, 1] = 0.01 + 0.98 * glass.positions[:, 2] / 0.161
-    glass.uv0[glass.normals[:, 2] > 0.999] = (0.25, 0.74)
+    """Batch the inward-facing lining first so the far side shows through the open mouth."""
+    sides = 20 if m.fine else 16
+    seat, edge = (.016, .061), (.044, .159)
+    if m.fine:
+        stem = [(.039, 0), (.043, .005), (.016, .011), (.0055, .020), (.0055, .049), seat]
+        bowl = [seat, (.037, .077), (.045, .098), (.046, .127), edge]
+        lip = [edge, (.04341, .16041), (.042, .161), (.04059, .16041), (.04, .159)]
+    else:
+        stem = [(.039, 0), (.006, .013), (.006, .052), seat]
+        bowl = [seat, (.046, .098), edge]
+        lip = [edge, (.042, .161), (.04, .159)]
+    m.lathe(STEM, (0, 0, 0), stem, sides=sides)
+    lining = [(r - .003, z) for r, z in bowl[:-1]] + [lip[-1]]
+    inner = glass_wall(m, lining, sides)
+    inner.indices = inner.indices[:, ::-1]
+    inner.normals = -inner.normals
+    glass_wall(m, bowl, sides)
+    m.put(RIM, gw.revolve(lip, sides=m.sides(sides), crease_deg=50))
 
 
 def serviette(m):

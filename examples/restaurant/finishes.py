@@ -6,7 +6,7 @@ from colour import (CEDAR, CHILLI, COCOA, CORAL, GOLD, ICE, INK, IRON, JADE, KEL
                     MINT, NAVY, NUT, OAK, SEA, SLATE, STEEL, TIN)
 from pantry import peel
 from surfaces import cane, paprika, teal
-from tableware import crystal, glaze, placemat
+from tableware import RIM, STEM, glaze, placemat
 
 FINISHES = {
     GOLD: Finish(.31, .75), STEEL: Finish(.42, .62), TIN: Finish(.28, .71),
@@ -17,5 +17,5 @@ FINISHES = {
     cane: Finish(.71, depth=.55), placemat: Finish(.89, depth=.32),
     paprika: Finish(.79, depth=.25), teal: Finish(.79, depth=.25),
     KELP: Finish(.27), peel: Finish(.45, depth=.42),
-    glaze: Finish(.22), crystal: Finish(.16),
+    glaze: Finish(.22), STEM: Finish(.15), RIM: Finish(.1),
 }

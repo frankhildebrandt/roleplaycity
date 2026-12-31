@@ -64,6 +64,7 @@ for _, batch in pairs(sites) do verify(batch) end
 assert(chunks >= 35 and locations >= 60 and total < 70000 and peak <= 5000)
 
 require("tests.traces_placement")
+require("tests.traces_shipyard")
 print(("Traces: %d models in %d groups, %d catalog triangles, %d placements at %d sites in %d cells, " ..
        "%d triangles, %d per cell at most"):format(
        models, families, catalogCost, #Traces.sites, locations, chunks, total, peak))

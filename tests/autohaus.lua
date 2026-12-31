@@ -7,6 +7,7 @@ local Demo = require("games.autohaus")
 local Placement = require("games.linden.workshop.placement")
 local assemble = require("games.linden.placements.autohaus")
 local rooms = require("tests.autohaus_raeume")
+local samples = require("tests.autohaus_ablagen")
 
 local function close(a, b)
     return math.abs(a - b) < 0.0001
@@ -28,6 +29,8 @@ local function visit(world, site)
         end
         return p
     end
+
+    samples(world, point)
 
     -- Approach either side of the door, circle the podium and leave through the delivery bay.
     for _, x in ipairs({-1.17, 0, 1.17}) do walk({{x, 6}, {x, -10.66}, {x, 4}}) end
@@ -137,4 +140,4 @@ for yaw = 0, 359 do
     end
     visit(sandbox(objects), first)
 end
-print("PASS Autohaus · Osttor, Demo, 360 Drehwinkel, zwei Kopien, beide Schiebetüren und zehn Sitze")
+print("PASS Autohaus · Osttor, Demo, 360 Drehwinkel, zwei Kopien, Muster, Auftragsmappe, beide Schiebetüren und zehn Sitze")

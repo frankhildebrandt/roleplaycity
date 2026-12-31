@@ -81,10 +81,11 @@ function style.scenery.lights(renderer, tiles, climate)
 end
 ```
 
-Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter, bleiben auf große Entfernung sichtbar und haben einen Lichthof, der bei Regen und Nebel wächst.
+Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter und bleiben auf große Entfernung sichtbar. Regen und Nebel **an der Lampe** verbreitern ihren [Lichthof](../shaders/glow.vs). Eine Nebelbank auf dem Weg dorthin dämpft das Licht. Ist [Wetter in der Ferne](#wetter-in-der-ferne) ausgeschaltet, gilt für alle Lampen das Wetter am Ort der Kamera.
 
 - Gleichzeitig leuchten bis zu 223 feste und 32 bewegte Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
 - Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.
+- In Häusern mit vielen Etagen meldet `renderer:slab(bottom, top, left, back, right, front, openings)` jede geschlossene Decke an, einmal zusammen mit den Lampen des Hauses. `openings` reiht je vier Werte für Treppen und Rampen aneinander. In einer vollen Zelle treten dann die Lampen zurück, die mit Tiefenwürfel hinter der Decke liegen und die Zelle nicht erreichen. Ihr Abstand zur Decke muss dafür mindestens 0,5 m betragen, denn der Tiefenwürfel überspringt alles davor. Hängt eine Lampe näher unter der Decke, scheint sie außerdem in die nächste Etage. Ohne Tiefenwürfel ändert sich nichts. Scheinwerfer verdrängen in einer vollen Zelle zuerst diese verborgenen Lampen. Wer die Tiefenwürfel im Stand umschaltet, bekommt die Listen einmal neu.
 - Das Licht darf etwas unter der Leuchte hängen, damit es Gehäuse und Mast gut trifft. Bis 70 m zeichnet der Renderer dort nur einen weichen Schein. Hell ist allein das Lampenglas. Gib ihm deshalb das Material `0x18…` oder im Blender-Modell `lamp`. Erst ab 150 m, wenn das Glas zu klein wird, steht ein heller Punkt an der Stelle des Lichts.
 - Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
 - Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
@@ -112,6 +113,8 @@ Im Café Linde am Mittag stieg die Bildzeit von 70,0 auf 71,4 ms, gemessen mit a
 
 Der Renderer erzeugt [14 Materialien](../shaders/material_list.glsl) beim Start selbst. Es gibt dafür keine Bilddateien. Addiere ein [Material](../games/linden/scenery/materials.lua) zur Farbe einer Fläche. Die Farbe bleibt frei wählbar, das Material liefert Struktur, Relief und Glanz.
 
+`wool` und `velvet` sind matte Stoffe mit sichtbarem Flor aus [textile.glsl](../shaders/textile.glsl). Wolle zeigt aus der Nähe feine Köperrippen, Samt leuchtet an den Flanken der Falten auf. Das Muster verschwindet, bevor es feiner als die Bildpunkte wird. Für schlichten Stoff bleibt `wear`. `ctest -R textile` misst Kontrast, Flimmern und Übergänge mit demselben Shadercode auf der CPU.
+
 ```lua
 local Materials = require("games.linden.scenery.materials")
 g:box(0, 1.5, 0, 8, 3, 0.3, Materials.brick + 0xaa5e48)
@@ -121,9 +124,17 @@ local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x
 
 `glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. `lacquer` ist Autolack. `backlit` ist für Zifferblätter und Tasten mit einer kleinen Lampe dahinter: bei Tag normale Farbe, bei Nacht ein schwacher Schein. GLB-Modelle behalten ihre eigenen Texturen.
 
+### Feuchte am Sockel
+
+Für Außenwände mit `Materials.exterior` und für Stahl mit `Materials.iron` gibt [`wallUV`](../native/graphics/geometry.cpp) die Höhe über dem Sockel und den Abstand zu den Hausecken an. [Pflaster und Straßen](../shaders/wear.glsl) und [Fassaden](../shaders/facade.glsl) nutzen am selben Ort dasselbe Muster für Regenabläufe. Spritzwasser reicht bis zu 33 cm hoch. In porösen Wänden steigt Feuchte weiter auf und hinterlässt beim Trocknen einen Saum. Stahl fängt nur Spritzwasser auf.
+
+Nach einem Schauer trocknet die Südseite früher als die Nordseite. Bei Starkregen bleibt der Einfluss der Ausrichtung auf die Restnässe aus. Unter einem Dach und bei Frost bleiben die alten Spuren sichtbar, frischer Nassglanz entfällt. Der [Fassadentest](../tests/facade_wetness.lua) vergleicht beide Seiten bei halber Restnässe jeweils mit der trockenen und der durchnässten Wand. Die [Materialrezepte](reliefrezepturen.md) beschreiben die Oberfläche darunter.
+
 ### Tiefe in Stein und Kies
 
-Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. Wie tief es ist, steht in `depthOf` in [material_list.glsl](../shaders/material_list.glsl): 1,2 cm für Ziegel, Pflaster und Erde, 3 cm für Schotter, 4 cm für Fels. Putz, Holz, Beton und gewölbte Flächen bleiben glatt.
+Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. In [material_list.glsl](../shaders/material_list.glsl) legt `depthOf` die Tiefe fest. Sie beträgt 1,2 cm für Ziegel, Klinkerpflaster und Erde, 3 cm für Schotter und 4 cm für Fels. Putz, Holz und Beton behalten ihr Oberflächenrelief ohne Tiefenversatz.
+
+Auf [Fels, Erde und Kies](naturmaterialien.md) geht das Muster von der Oberseite in die Flanken über. An [Bodenübergängen](bodenmischung.md) mischt der Shader die Schichten nach ihrer Höhe. Pro Bildpunkt sucht er höchstens einmal in der Höhenkarte nach der sichtbaren Stelle, auch wenn am Straßenrand Schotter auf Erde und Fels trifft.
 
 Die höchsten Steine liegen auf der Fläche des Meshes, deshalb stehen Füße und Räder darauf. Zwischen 6 und 12 m läuft der Effekt aus. Den Umriss eines Hauses verändern erst [bestoßene Kanten](#bestoßene-kanten). In `kai-mittag` lag der Unterschied der Bildzeit bei 2.560 × 1.600 Pixeln unter der Messgenauigkeit von 0,1 ms. Der Test [`relief`](../tests/relief.lua) vergleicht Ecken und Böden aus vier Materialien mit und ohne Tiefe.
 
@@ -131,7 +142,7 @@ Die höchsten Steine liegen auf der Fläche des Meshes, deshalb stehen Füße un
 
 Mit **O → Effekte → Bestoßene Kanten** sind Kanten aus Stein, Ziegel und Putz abgenutzt. Eine schmale, helle Linie zieht sich an ihnen entlang, und hier und da ist ein Stück bis 5,5 cm Tiefe herausgebrochen. Vor dem Himmel oder einer Wand dahinter wird der Umriss unregelmäßig. Das Mesh und die Kollision bleiben gerade.
 
-[chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet, und verschiebt dort das fertige Licht. Wo etwas fehlt, entscheidet Rauschen am Ort in der Welt. Deshalb wandert der Schaden nicht mit der Kamera, und alle sehen denselben. Gewölbte Flächen haben keine Kante. Ab 16 m läuft der Effekt aus, nach 26 m endet er.
+[chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet. An einer Ecke übernimmt der Shader Licht von der Nachbarfläche nur bei ähnlicher Farbe und Bruchneigung. Das Muster bleibt beim Vorbeigehen am selben Ort. Ab 16 m läuft der Effekt aus, nach 26 m endet er. [Kanten und Bodenkontakt](kantenkontakte.md) erklärt auch, wie der Kontaktschatten auf schrägen Flächen bleibt.
 
 Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
 
@@ -463,6 +474,10 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 | Nasses Fenster aus 2 m | 66 ms | +1,8 ms |
 | Nullmessung, beide Male mit Effekt | 57 ms | +0,3 ms |
 
+### Pfützen
+
+Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
+
 ### Ablaufender Regen
 
 ![Tropfen fallen von der Markise des Cafés, zwei Fallrohre entleeren sich auf den Gehweg, im Rinnstein läuft Wasser zum Gully](wetter/ablauf.jpg)
@@ -493,9 +508,9 @@ Der Test [`shimmer`](../tests/shimmer.lua) prüft das Bild, `test heat` Uhrzeit,
 
 ### Spuren am Boden
 
-Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
+Mit **O → Welt → Spuren am Boden** hinterlassen Schuhe und Reifen Mulden in Sand, Erde und Schnee. Auf hartem Grund tragen sie Wasser und Schmutz weiter. Jede Sohle und jeder Hinterreifen verliert dabei mit jedem Schritt oder Meter einen Teil der Ladung. Im Stand trocknet der Wasserfilm weiter, Schmutz bleibt am Reifen. Bei starkem Bremsen kann Gummi auf dem Asphalt zurückbleiben. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
 
-Jeder Client findet die Spuren im Umkreis von 26 m selbst, aus dem Moment, in dem ein Fuß aufsetzt, und dem Weg der Hinterräder. Über das Netz geht nichts. [feet.lua](../games/linden/scenery/marks/feet.lua) und [tyres.lua](../games/linden/scenery/marks/tyres.lua) melden sie:
+Jeder Client verfolgt selbst, wo ein Fuß aufsetzt und wo die Hinterräder entlangrollen. [feet.lua](../games/linden/scenery/marks/feet.lua) erfasst Schritte bis 26 m, [tyres.lua](../games/linden/scenery/marks/tyres.lua) Reifen bis 39 m von der Kamera. Zwischen 24 und 32 m blendet der Shader die Spuren aus. Über das Netz geht nichts.
 
 ```lua
 renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise = 0,
@@ -504,7 +519,9 @@ renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise
 
 `width` ist beim linken Fuß negativ. `rise` ist die Steigung in Blickrichtung. Welcher Boden weich ist, steht in [underfoot.lua](../games/linden/island/underfoot.lua), dieselbe Datei bestimmt auch den Klang der Schritte. Der Renderer hält die letzten 2.048 Spuren. [tracks.fs](../shaders/tracks.fs) legt sie auf das fertige Licht der Szene und sucht den Boden im Tiefenbild. Deshalb liegen sie auch auf Stufen richtig und nie auf Wänden oder Beinen. Dafür braucht es HDR.
 
-128 gehende Figuren kosteten bei 2.560 × 1.600 Pixeln mit Spuren 0,3 ms mehr (24,9 zu 25,2 ms im Mittel über drei Läufe). Der Test [`tracks`](../tests/tracks.lua) prüft das Bild, `test marks` die Orte.
+Bei Reifenspuren gibt `strength` die Stärke in der Mitte an. [`falloff`](../native/graphics/marks.hpp) im letzten der 16 Zahlenfelder bestimmt, wie schnell Wasser oder Schmutz pro Meter exponentiell abnimmt. So passen die Enden unterschiedlich langer Abschnitte zusammen. Bei gleichmäßigen Spuren ist der Wert null.
+
+Vor der Erweiterung um Schmutz und Reifenprofile kosteten die Spuren von 128 gehenden Figuren bei 2.560 × 1.600 Pixeln 0,3 ms mehr (24,9 zu 25,2 ms im Mittel über drei Läufe). Der Test [`tracks`](../tests/tracks.lua) prüft das Bild. [`test marks`](../tests/marks.lua) prüft auch den [Übergang zwischen Abschnitten](../tests/marks_film.lua) und [Stopps](../tests/marks_stops.lua).
 
 ### Sonnenstrahlen
 
@@ -586,7 +603,7 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 ### Gras
 
-Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Sie werden zum Rand hin kürzer und seltener, dahinter bleibt der gemalte Boden. Licht, Farbe und Körnung übernimmt jeder Halm vom Boden unter sich, deshalb wechselt die Wiese am Rand nicht die Helligkeit. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
+Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Zum Rand hin werden sie kürzer und seltener. Die Halme übernehmen die hellen und trockenen Flecken der Wiese und lesen für ihre Körnung nur die Graskarte. Sie bleiben matt und behalten ihre eigene Neigung zum Licht. Die [Mischung aus Gras, Erde, Laub und Stein](bodenmischung.md) liegt auf dem Boden darunter. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
 
 In Flecken, an Wegrändern und an Gartenzäunen steht das Gras höher, dazwischen blühen Blumen. Gepflegter Rasen bleibt kurz. Eine [Blüte](../shaders/blossom.glsl) ist ein Halm, dessen fünf Eckpunkte an seiner Spitze einen Blütenkopf bilden, sie kostet also kein zusätzliches Dreieck. Welche Farbe wo wächst, hängt nur vom Ort ab.
 
@@ -734,7 +751,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
-- `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
+- [`lamp_glass`](../tests/lamp_glass.lua) hängt ein Licht 36 cm unter sein Lampenglas. Der Test prüft den hellen Punkt aus der Nähe und der Ferne, Regen und Nebel an beiden Enden der Sichtlinie, eine Nebelbank dazwischen und die Verdeckung durch eine Wand.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `undergrowth` prüft Nadeln, Moos und Laub auf dem Boden und dass Blumen nur in hohem Gras blühen und stillstehen. `test forest_floor` prüft auf der echten Insel, dass der Boden den Kronen folgt, für alle gleich ist und liegende Stämme fest sind.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.

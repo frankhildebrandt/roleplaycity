@@ -2,7 +2,8 @@
 vec3 seaBed(float dist, float depth, float visible) {
     vec3 sand = vec3(0.835, 0.773, 0.596), up = vec3(0.0, 1.0, 0.0);
     Finish finish = Finish(up, 0.0, 1.0);
-    openGround(dist, sand, finish);
+    vec2 weights = vec2(1.0, 0.0);
+    openGround(dist, 1.0, weights, sand, finish);
     vec2 drift = time * vec2(0.013, 0.009);
     float net = abs(texture(noiseMap, ground(0.11) + drift).r + texture(noiseMap, ground(0.13) - drift).r - 1.0);
     float caustic = exp2(-22.0 * net) * smoothstep(0.08, 0.5, depth) * exp2(-0.6 * depth);

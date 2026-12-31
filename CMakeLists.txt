@@ -94,11 +94,53 @@ target_include_directories(smooth-test PRIVATE native)
 target_link_libraries(smooth-test PRIVATE raylib)
 add_test(NAME smooth COMMAND smooth-test)
 
+add_executable(geometry-stamp-test tests/geometry_stamp.cpp native/graphics/geometry.cpp
+    native/graphics/head_field.cpp native/graphics/plants.cpp native/graphics/layers.cpp)
+target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
+add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
+set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(glazing-test tests/glazing.cpp)
+target_compile_features(glazing-test PRIVATE cxx_std_20)
+target_include_directories(glazing-test PRIVATE native)
+target_link_libraries(glazing-test PRIVATE raylib)
+add_test(NAME thin-glass COMMAND glazing-test)
+
 add_executable(projection-test tests/projection.cpp)
 target_compile_features(projection-test PRIVATE cxx_std_20)
 target_include_directories(projection-test PRIVATE native)
 target_link_libraries(projection-test PRIVATE raylib)
 add_test(NAME projection COMMAND projection-test)
+
+add_executable(textile-test tests/textile.cpp native/graphics/noise.cpp)
+target_compile_features(textile-test PRIVATE cxx_std_20)
+target_include_directories(textile-test PRIVATE native)
+# Only the noise itself, without the texture of the OpenGL renderer.
+target_compile_definitions(textile-test PRIVATE RPC_GPU)
+add_test(NAME textile COMMAND textile-test)
+
+# Exercise the CPU lamp lists without creating a graphics device.
+add_executable(lamp-grid-test tests/lamp_grid.cpp native/graphics/lamp_grid.cpp)
+target_compile_features(lamp-grid-test PRIVATE cxx_std_20)
+target_include_directories(lamp-grid-test PRIVATE native)
+target_compile_definitions(lamp-grid-test PRIVATE RPC_GPU)
+target_link_libraries(lamp-grid-test PRIVATE raylib)
+add_test(NAME lamp_grid COMMAND lamp-grid-test)
+
+add_executable(lamps-test tests/lamps.cpp native/graphics/lamps.cpp
+    native/graphics/lamp_grid.cpp native/graphics/lamp_shadows.cpp)
+target_compile_features(lamps-test PRIVATE cxx_std_20)
+target_include_directories(lamps-test PRIVATE native)
+target_compile_definitions(lamps-test PRIVATE RPC_GPU)
+target_link_libraries(lamps-test PRIVATE raylib SDL3::SDL3)
+add_test(NAME lamps COMMAND lamps-test)
+
+# The shader fixture uses Clang's vector swizzles.
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$")
+    add_executable(lamp-shadow-edges-test tests/lamp_shadow_edges.cpp)
+    target_compile_features(lamp-shadow-edges-test PRIVATE cxx_std_20)
+    add_test(NAME lamp_shadow_edges COMMAND lamp-shadow-edges-test)
+endif()
 
 add_library(rpc-cloth STATIC
     native/graphics/cloth/disk.cpp
@@ -183,11 +225,12 @@ endif()
 include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
-              venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
+              klint_apron klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts street_lights
+              venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
               protocol controls identity face editor motion steering animation_turns idle playback audio sound network database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
-              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
+              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea swell gardens alleys influence combat summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
@@ -195,10 +238,10 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               stege swimwear diving
               mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
-              windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
+              windows coastline traces vertex_paint inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
-              plant_cache
+              plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
               klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
@@ -220,14 +263,36 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics brittle vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
+add_test(NAME textile_lua COMMAND roleplaycity test textile)
+set_tests_properties(textile_lua PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      PROPERTIES TIMEOUT 150)
-set_tests_properties(klint doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
+set_tests_properties(klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
+# Isolate the club probes that replace the native rigs or input globals.
+find_program(luajit_executable NAMES luajit luajit-2.1)
+if(luajit_executable)
+    foreach(test IN ITEMS klint_club_staff klint_club_passes klint_club_prompt)
+        add_test(NAME ${test} COMMAND "${luajit_executable}" tests/${test}.lua)
+        set_tests_properties(${test} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endforeach()
+endif()
+
+# Check the installed model when the optional asset tools are available.
+find_package(Python3 3.11 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    execute_process(COMMAND "${Python3_EXECUTABLE}" -B -c "import greenware, numpy, PIL"
+                    RESULT_VARIABLE baudi_tools ERROR_QUIET)
+    if(baudi_tools EQUAL 0)
+        add_test(NAME baudi_loescher_asset COMMAND "${Python3_EXECUTABLE}" -B examples/baudi/haus/test_loescher.py)
+        set_tests_properties(baudi_loescher_asset PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+endif()
+
 add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
 foreach(body 1 2)
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
@@ -248,5 +313,5 @@ set_tests_properties(
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher
-    visibility materials grid-indices smooth projection launcher
+    visibility materials grid-indices smooth geometry-stamp thin-glass projection launcher
     PROPERTIES LABELS core)

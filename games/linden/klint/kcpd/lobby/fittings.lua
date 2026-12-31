@@ -38,10 +38,13 @@ function F.partition(b, side, axis, from, to, at, width, style, text)
     return door
 end
 
+-- Half a metre below the slab, or the light passes through to the next floor. See LampShadows::nearClip.
+F.lampHeight = 3.91
+
 function F.lamp(b, x, z)
     b:box(x, 4.17, z, 2.48, 0.16, 0.38, F.steel)
     b:box(x, 4.074, z, 2.36, 0.043, 0.31, F.light)
-    b:light(x, 3.94, z, 6.8, 0xffefd6, 0.94)
+    b:light(x, F.lampHeight, z, 6.8, 0xffefd6, 0.94)
 end
 
 function F.plant(b, x, z)

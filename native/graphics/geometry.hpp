@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <span>
 #include <vector>
 
 namespace rpc {
@@ -30,6 +31,12 @@ class Geometry {
         Vector2 uv, secondary;
     };
 
+    struct TriangleColors {
+        const Color first, second, third;
+        explicit TriangleColors(uint32_t rgb);
+        TriangleColors(uint32_t a, uint32_t b, uint32_t c);
+    };
+
     Geometry() = default;
     Geometry(const Geometry&) = delete;
     Geometry& operator=(const Geometry&) = delete;
@@ -39,6 +46,10 @@ class Geometry {
     void tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t color);
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
+    void triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint);
+    // Copy local triangles [first, end) with a yaw in radians. Source colours are one-based palette slots.
+    void stamp(const Geometry& source, double x, double y, double z, double yaw, std::span<const Color> palette,
+               std::size_t first, std::size_t end);
     std::size_t vertexCount() const { return vertices.size(); }
     // Tell the shader where the wipers of a windscreen turn, see games/linden/vehicles/wipers.lua. Only panes in the
     // plane through the left pivot that leans back by this angle take the place in it.
@@ -84,6 +95,7 @@ class Geometry {
     const Sphere& bounds() const { return sphere; }
 
   private:
+    friend struct GeometryProbe;
     template <class Mark> void hang(std::size_t first, Mark mark);
     void vertex(Vector3 point, Vector3 normal, Color color);
     void halve(std::size_t triangle, int edge);

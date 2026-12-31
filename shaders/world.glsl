@@ -24,10 +24,12 @@ vec3 position;
 #include "backlight.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "textile.glsl"
 #include "brittle.glsl"
 #include "fire_uv.glsl"
 #include "hearth.glsl"
 #include "wear.glsl"
+#include "pouring.glsl"
 #include "facade.glsl"
 #include "landscape.glsl"
 #include "air.glsl"
@@ -46,7 +48,6 @@ vec3 position;
 #include "swash.glsl"
 #include "wind.glsl"
 #include "weather.glsl"
-#include "pouring.glsl"
 #include "mirage.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"
@@ -114,38 +115,41 @@ float contactShade(float dist) {
 
 // Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall. In
 // a room the scattered share is larger.
-vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float sharp) {
     if (ray.energy == vec3(0.0)) return ray.energy;
     vec3 light = base * (scattered + (1.0 - scattered) * max(dot(n, ray.direction), 0.0));
-    if (film > 0.0 || sheen != vec3(0.0)) light += glint(n, v, ray.direction, sheen, film, gloss) * 0.09;
+    if (sharp > 0.0) light += glint(n, v, ray.direction, sheen, film, sharp) * 0.09;
     return ray.energy * light;
 }
 
 // Two headlights in one cone mirror in a wet road from their own places.
-vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, gloss);
-    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, gloss) +
-                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, gloss));
+vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float sharp) {
+    if (ray.energy == vec3(0.0)) return vec3(0.0);
+    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, sharp);
+    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, sharp) +
+                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, sharp));
 }
 
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
-    bool shiny = film > 0.0 || sheen != vec3(0.0);
+    float sharp = film > 0.0 || sheen != vec3(0.0) ? highlightPower(gloss) : 0.0;
     uvec4 nearby = lampsNearby();
     LampRay daylight = daylightRay();
-    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, gloss)
-                 + windowLight(daylight, 0.45, base, n, v, sheen, film, gloss);
+    vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, sharp)
+                 + windowLight(daylight, 0.45, base, n, v, sheen, film, sharp);
+    if (lampAt(nearby, 0) == 255) return windows;
+    LampView view = lampView();
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
         if (a == 255) break;
         int b = lampAt(nearby, i + 1);
         LampRay first, second;
-        lampPair(a, b, n, first, second);
+        lampPair(a, b, n, view, first, second);
         vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
         sum += base * (first.energy * diffuse.x + second.energy * diffuse.y);
-        if (!shiny) continue;
-        sum += lampGlint(first, n, v, sheen, film, gloss) * 0.09;
-        sum += lampGlint(second, n, v, sheen, film, gloss) * 0.09;
+        if (sharp == 0.0) continue;
+        sum += lampGlint(first, n, v, sheen, film, sharp) * 0.09;
+        sum += lampGlint(second, n, v, sheen, film, sharp) * 0.09;
     }
     return sum * lampsBeside(daylight) + windows;
 }
@@ -242,9 +246,7 @@ void main() {
     bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
     float thick = leaf ? 0.0 : -1.0;
-    if (tagged(0x10)) landscape(dist, base, finish, paving);
-    else if (tagged(0x11)) distantGround(base, n);
-    else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
+    if (tagged(0x11)) distantGround(base, n);
 #ifdef RPC_GRASS
     else if (tagged(BLADE)) blade(dist, base, finish);
 #endif
@@ -253,8 +255,6 @@ void main() {
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
     else if (coated && layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
-    else if (tagged(0x3b)) iron(bent, dist, base, finish);
-    else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
     else if (pavingStone) {
         // Keep the bond continuous across the different slopes of adjoining terrain triangles.
         coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
@@ -263,25 +263,41 @@ void main() {
         float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
         base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
         paving = 1.0;
+    } else if (tagged(WOOL) || tagged(VELVET)) {
+        Woven cloth = woven(tag(), base, n, v);
+        base = cloth.color;
+        finish.normal = cloth.normal;
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
+    vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
+    vec2 around = surroundings(facet);
+    float rainExposure = 1.0 - around.y;
+    bool road = tagged(0x10) || tagged(0x14);
+    if (road) {
+        float wet = weather.w * (1.0 - cold()) * rainExposure;
+        if (!submerged() && n.y > 0.72) reliefWater = wet;
+        if (tagged(0x10)) landscape(dist, wet, base, finish, paving);
+        else {
+            street(dist, base, finish);
+            paving = 1.0;
+        }
+    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
+    else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, rainExposure, base, finish);
     if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
-    bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
+    bool ground = road || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
-        float traffic = tagged(0x1f) || (tagged(0x10) && uv.x < 0.0) || (tagged(0x14) && tint.r < 0.6) ? 1.0 : 0.0;
         // On paved streets only weathered stretches lose the top course. Keep paint aligned with its substrate.
-        bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
+        bool sealed = tagged(0x1f) || (tagged(0x14) && tint.r < 0.6);
+        float traffic = tagged(0x10) ? 1.0 - smoothstep(-0.06, 0.06, uv.x) : float(sealed);
         wear(dist, traffic, edge, sealed, base, finish);
     }
 #if defined(RPC_GPU) && !defined(RPC_PICTURES)
     if (tagged(0x10) || tagged(BLADE)) base *= trackShade(position.xz, base);
 #endif
-    vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     base = linear(max(base, 0.0));
 
-    vec2 around = surroundings(facet);
     float free = lane(), buried = snowOn(leaf ? finish.normal : kerbed(facet, ground, dist), leaf, free, finish.open, around.y);
     if (buried > 0.0) snowed(buried, free, facet, base, finish);
     metal *= 1.0 - buried;
@@ -292,8 +308,8 @@ void main() {
     vec3 sheen = drySheen(base, gloss, metal);
     float moist = moisture(free) * (1.0 - buried);
     if (!submerged() && ground && moist > 0.005 && n.y > 0.72) {
-        float soak = moist * mix(0.45, 1.0, paving) * (1.0 - around.y);
-        base = wetGround(base, n, film, soak, dist);
+        float soak = moist * mix(0.45, 1.0, paving) * rainExposure;
+        base = wetGround(base, n, film, soak, dist, free);
         film *= paving;
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);
         sheen *= 1.0 - film;
@@ -319,7 +335,7 @@ void main() {
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);
-    if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
+    if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, highlightPower(gloss)) * 0.04;
     bool framed = tagged(0x0a) || tagged(0x0b), furnished = framed || tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
     if (amount < 1.0 || framed) {

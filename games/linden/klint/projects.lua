@@ -29,13 +29,13 @@ function Projects.load()
     if Projects.loaded then return end
     Projects.loaded = true
     for _,name in ipairs({
-        "homes","hospital","civic","community","salons","hospitality","hotels","motors","parking",
+        "homes","hospital","civic","community","salons","hospitality","hotels","motors","parking","clubs",
     }) do
         buildings[#buildings+1] = require("games.linden.klint."..name)
     end
 end
 
-for _,method in ipairs({"install","populate","storey","draw","label","lights"}) do
+for _,method in ipairs({"install","populate","storey","draw","label","lights","slabs"}) do
     Projects[method] = function(...)
         for _,building in ipairs(buildings) do
             local fn = building[method]

@@ -3,6 +3,13 @@ local Paint = require("games.linden.scenery.traces.paint")
 local iron, navy = M.iron+0x414442, 0x152e39
 local amber, lamp = 0xe7a542, 0x01fff2c9
 
+-- Runoff collects along the exposed front edges of the two concrete feet.
+local function runoff(k)
+    local damp = M.concrete+0x535550
+    Paint.spot(k,-4.49,0.028,0.32,0.46,0.22,damp,{1,0.74,0.94,1.12,0.86,0.73,1,1})
+    Paint.spot(k,4.52,0.028,0.33,0.31,0.16,damp,{0.94,1.1,0.76,1,0.94,0.74,1})
+end
+
 local function board(k)
     k:bevel(0,3.18,0,11.86,2.46,0.38,iron,0.064)
     k:bevel(0,3.18,0.2,11.64,2.28,0.09,navy,0.028)
@@ -15,6 +22,7 @@ local function board(k)
         k:bevel(s*4.38,0.29,0,0.68,0.58,0.78,M.concrete+0x858073,0.047)
     end
     if k.detail > 1 then return end
+    if k.detail==0 then runoff(k) end
     for i=-1,1 do
         local x = i*4.08
         k:box(x,4.52,0.44,0.11,0.11,1.15,iron)

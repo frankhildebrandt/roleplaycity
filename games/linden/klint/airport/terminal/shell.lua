@@ -4,6 +4,7 @@ local concrete,iron = M.exterior(M.concrete)+0xa29d90, M.iron+0x3e4544
 local buff,slate = M.concrete+0xb7b29f, M.concrete+0x53595a
 local ochre,navy = 0xc98b38, 0x182b35
 local jamb,recess = finishes.jamb,finishes.recess
+local bandY,bandHeight = 5.51,1.79
 
 local function wall(k,w,h,d,c)
     k:box(0,h/2,0,w,h,d,c)
@@ -11,9 +12,10 @@ local function wall(k,w,h,d,c)
     finishes.dado(k,w,d)
 end
 
-local function lintel(k,w,h,c,checkpoint)
+local function lintel(k,w,h,c,checkpoint,exterior)
     local base = h+0.14
-    k:box(0,(6.4+base)/2,0,w+2*recess,6.4-base,0.28,c)
+    local top = exterior and bandY-bandHeight/2 or 6.4
+    k:box(0,(top+base)/2,0,w+2*recess,top-base,0.28,c)
     if checkpoint and k.detail<=1 then return end
     k:box(0,h+0.07,0,w+2*jamb+0.05,0.14,0.42,iron)
     for s = -1,1,2 do k:box(s*(w+jamb)/2,h/2,0,jamb,h,0.4,iron) end
@@ -43,8 +45,9 @@ local function rooms(site,x,openings,dir,prev,finish)
     masonry(site,x,(prev+finish)/2,finish-prev,true,buff,inset)
 end
 
-local function face(k,w,clear,z)
-    k:box(0,5.51,0,w,1.79,0.43,concrete)
+-- Carry the upper band left across the entrance while the glazing stops at the jamb.
+local function face(k,w,clear,z,overDoor)
+    k:box(-overDoor/2,bandY,0,w+overDoor,bandHeight,0.43,concrete)
     k:box(0,0.51,0,w,1.03,0.38,concrete)
     if not clear then k:box(0,2.8,0,w,3.62,0.14,M.glass+0x43575c) end
     if k.detail == 3 then return end
@@ -70,11 +73,12 @@ end
 
 -- Cut real openings along the same wall that blocks movement between the halls.
 local function section(site,z,openings)
-    local left,inset=48,0
+    local exterior = z==0 or z==48
+    local left,inset,overDoor=48,0,0
     local function span(right,ending)
         local x,w=(left+right)/2,right-left
         site.solid(x,z,w,0.38,6.4)
-        site.part(face,x+(inset-ending)/2,z,0,w-inset-ending,z==0 and x<112.8,z)
+        site.part(face,x+(inset-ending)/2,z,0,w-inset-ending,z==0 and x<112.8,z,overDoor)
     end
     for _,slot in ipairs(openings) do
         local number,x,width,access=unpack(slot)
@@ -89,12 +93,13 @@ local function section(site,z,openings)
         if access=="escort" then
             door.automatic,door.teamOnly,door.custody,door.access=false,true,true,nil
         end
-        site.part(lintel,x,z,0,width,door.y+door.h,buff,door.checkpoint)
+        site.part(lintel,x,z,0,width,door.y+door.h,buff,door.checkpoint,exterior)
         left,inset=x+width/2,recess
+        overDoor=exterior and width+2*recess or 0
     end
     if z==0 then
         span(112.8,0)
-        left,inset=112.8,0
+        left,inset,overDoor=112.8,0,0
     end
     span(120,0)
 end

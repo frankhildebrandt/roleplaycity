@@ -1,9 +1,10 @@
 local shaft = require("games.linden.klint.breakers.shaft")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.flint.site")
 local M = require("games.linden.scenery.materials")
 local Stairs = {}
 local x,w,front,back,turn = Site.centre,Site.width,Site.front,Site.back,Site.turn
-local wood,metal,glass = M.planks+0xb37a4e,M.iron+0x21242a,M.pane+0xd5e6e4
+local wood,metal,glass = M.planks+0xb37a4e,M.iron+0x21242a,Glass.screen(225)
 local depth = (front-turn)/Site.count
 local span = front-back
 
@@ -14,7 +15,14 @@ local function slab(box,wall,n,rise)
     local function strip(l,r,u,v)
         local cx,cz = (l+r)/2,(u+v)/2
         local slab = wall(cx,level.y-0.177,cz,r-l,0.326,v-u,M.plaster+0x36393a)
-        box(cx,level.y-0.007,cz,r-l,0.014,v-u,n==1 and M.flags+0xd4caba or M.planks+0x966347)
+        local top = level.y-0.007
+        if n==1 then
+            local edge = math.min(r,math.max(l,Site.galleryEdge))
+            if l<edge then box((l+edge)/2,top,cz,edge-l,0.014,v-u,M.concrete+0xd4caba).tiled = true end
+            if edge<r then box((edge+r)/2,top,cz,r-edge,0.014,v-u,M.flags+0xd4caba) end
+        else
+            box(cx,top,cz,r-l,0.014,v-u,M.planks+0x966347)
+        end
         box(cx,level.y-0.34,cz,r-l-0.18,0.012,v-u-0.18,M.plaster+0xf8f2e7)
         return slab
     end
@@ -49,12 +57,12 @@ function Stairs.build(box,wall)
     for n=0,1 do flight(box,wall,n) end
     wall(x-w/2,1.505,front+0.49,w,3.01,0.12,wood)
     for _,u in ipairs({x-w,x}) do wall(u,1.505,front+0.245,0.08,3.01,0.49,metal) end
-    local roof = Site.levels[2].y
+    local roof,outer = Site.levels[2].y,Glass.solar(225)
     for side=-1,1,2 do
         local u = x+side*w
-        shaft(box,wall,u,roof+1.12,front,back,2.24,metal,glass)
+        shaft(box,wall,u,roof+1.12,front,back,2.24,metal,outer).channel = metal
     end
-    wall(x,roof+1.12,back,w*2,2.24,0.1,glass)
+    wall(x,roof+1.12,back,w*2,2.24,0.1,outer).channel = metal
     wall(x+w/2,roof+1.12,front,w,2.24,0.1,wood)
     wall(x,roof+2.31,(front+back)/2,w*2+0.28,0.14,span+0.28,metal)
     box(x,roof+2.23,front-0.4,w*1.7,0.035,0.1,0x01ffe2bc)

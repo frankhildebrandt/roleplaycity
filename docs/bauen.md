@@ -82,6 +82,16 @@ Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit da
 4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
 5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben und Kompression gehören noch nicht zum unterstützten Umfang.
 
+### Dünnes Glas
+
+Beim leeren [Wasserglas](../examples/kneipe/drinks.py) und [Kelch](../examples/restaurant/tableware.py) zuerst die Innenwand mit nach innen gerichteten Normalen anlegen, danach die Außenwand mit nach außen gerichteten Normalen. Beide Wände gehören in jeder Detailstufe in dieselbe Materialgruppe. So sieht man durch die Öffnung die Innenwand und von der Seite beide Wände in der richtigen Reihenfolge. Die Wände oben an den gerundeten Rand und unten an den Boden anschließen. Rand, Boden und Stiel bleiben deckend. Beim vollen [Pils](../examples/kneipe/drinks.py) genügt eine Außenwand um das deckende Bier und den Schaum.
+
+Das Wandmaterial muss genau `RPC_thin_glass` heißen. In Blender **Backface Culling** einschalten, die Darstellung auf **Blended** stellen und am Principled BSDF **Metallic** auf 0 setzen. **Base Color** und **Roughness** sind feste Werte. **Alpha** liegt zwischen 0 und 1, beide Grenzen ausgeschlossen. Der GLB-Export muss `alphaMode: "BLEND"` und den Alphawert in `baseColorFactor` enthalten. Texturen, Emission und beidseitige Flächen sind hier ausgeschlossen. Andere transparente Materialien lehnt der Importer ab.
+
+Für eine gewünschte Durchlässigkeit `T` durch zwei Wände ist **Alpha** je Wand `1 − √T`. Beim Becher ergibt das rund 0,128 für 76 % Durchlässigkeit, beim Kelch 0,117 für 78 %. Beim Pils gilt 0,16 für eine Wand. Eine dunkle, leicht kühle Grundfarbe wie linear RGB (0,12, 0,14, 0,15) lässt wenig Streulicht zu. Das hält das Glas vor dunklen Wänden auch mit HDR klar. Der [Bildtest](../tests/thin_glass_graphics.lua) misst den Kontrast vor zwei Hintergründen und mit HDR zusätzlich den Blick durch die Öffnung.
+
+Das Spiel beleuchtet die Wand wie andere Objekte und zeichnet sie nach den deckenden Flächen und Figuren von hinten nach vorn. Nebeneinander sortierte Kopien derselben Wand können sich einen Zeichenaufruf teilen. Die Sortierung gilt je Objekt. Sich durchdringende Gläser können daher falsch erscheinen. Die Wand bricht kein Licht, schreibt keine Tiefe und wirft keinen Schatten. Boden, Rand und Stiel werfen weiterhin Schatten.
+
 ### Fugen in Böden
 
 Eine Fuge ist schon nach wenigen Metern schmaler als ein Bildpunkt. Als echter Spalt oder als dünne Leiste zerfällt sie dann in Punkte. Deshalb Bretter und Platten ohne Lücke aneinandersetzen und die Fuge anders zeigen:

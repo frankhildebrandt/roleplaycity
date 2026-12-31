@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from examples.moewenhof.deck_finish import deck_sheet
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
 from objects.import_asset import import_asset
@@ -63,7 +64,7 @@ def main():
         for model in models:
             RECIPES[name](model)
         path = args.work / f"{name}.glb"
-        path.write_bytes(source(models))
+        path.write_bytes(deck_sheet().source(models) if RECIPES[name] is turntable else source(models))
         asset = import_asset(path, name, args.output)
         triangles = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{name:26} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {triangles}")

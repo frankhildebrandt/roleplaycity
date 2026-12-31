@@ -1,80 +1,61 @@
 local Foliage = require("games.linden.scenery.nature.foliage")
 local Materials = require("games.linden.scenery.materials")
 local Wood = require("games.linden.scenery.nature.wood")
+local Bloom = require("games.linden.scenery.planter.bloom")
+local Pot = require("games.linden.scenery.planter.pot")
+local leaf = require("games.linden.scenery.planter.leaf")
 local cos, sin = math.cos, math.sin
 local leaves = Materials.palette(Materials.leaves, {0x214732, 0x386340, 0x528147, 0x75a355, 0x96b95d})
-local flowers = {
-    {0xdb5057, 0xf17570, 0xff9a87}, {0x8273be, 0xa999df, 0xccc6f9},
-    {0xf0af45, 0xfacf6b, 0xffe6a2}, {0xf0cfbd, 0xfdedda, 0xfffdf0},
-}
+local greens, stem = {0x47733f, 0x5a8a49, 0x6d9b50}, 0x55803f
 
--- Face each cupped bloom partly upwards and partly out towards the pavement.
-local function bloom(g, x, y, z, a, r, color, near)
-    local u, v = cos(a), sin(a)
-    local ax, ay, az
-    local n = near and 15 or 5
-    for j = 0, n do
-        local angle = a + (j % n) * 2 * math.pi / n
-        local w = near and j % 3 == 0 and 0.50 or 1
-        local s, t = cos(angle)*r*w, sin(angle)*r*w
-        local out = r * (w * 0.49 - 0.25)
-        local d = 0.8*out - 0.6*t
-        local bx, by, bz = x+v*s+u*d, y+0.8*t+0.6*out, z-u*s+v*d
-        if ax then g:triangle(x,y,z, ax,ay,az, bx,by,bz, color) end
-        ax, ay, az = bx, by, bz
-    end
-    if near then
-        local w = r * 0.23
-        local dx, dz = x+u*w*0.5, z+v*w*0.5
-        g:triangle(dx+u*w*0.6,y-w*0.8,dz+v*w*0.6, dx+v*w,y,dz-u*w, dx-v*w,y,dz+u*w, 0xf6ac39)
-        g:triangle(dx-u*w*0.6,y+w*0.8,dz-v*w*0.6, dx-v*w,y,dz+u*w, dx+v*w,y,dz-u*w, 0xffde65)
+-- Five shoots of uneven height lean apart around the middle. All sizes are in pot radii.
+local function shoot(phase, i)
+    local a = phase + 2.4*i + 0.3*sin(phase*3 + i)
+    return a, 0.48 + 0.05*sin(a*3.1), 0.80 + 0.22*sin(phase*1.7 + i*2.1)
+end
+
+-- Raise a flower just clear of the leaves of its shoot. Its stem grows out of the earth, so no open end shows.
+local function flower(g, x, y, z, r, phase, i, colors, near)
+    local a, reach, height = shoot(phase, i)
+    local u, v = r*cos(a), r*sin(a)
+    local px, py, pz = x + (reach+0.23)*u, y + (height+0.31)*r, z + (reach+0.23)*v
+    local rise, size = 0.89 + 0.06*sin(a*5.3), r * (0.205 + 0.02*sin(a*7))
+    if not near then return Bloom.far(g, px,py,pz, a, rise, size, colors) end
+    local ex, ey, ez = Bloom.open(g, px,py,pz, a, rise, size, colors)
+    Wood.branch(g, x+reach*0.6*u,y-0.1*r,z+reach*0.6*v, ex,ey,ez, r*0.05, stem)
+end
+
+local function bud(g, x, y, z, r, phase, i, colors)
+    local a, reach, height = shoot(phase, i)
+    local b = a + 0.8
+    local ex, ey, ez = Bloom.bud(g, x+0.6*r*cos(b),y+(height+0.26)*r,z+0.6*r*sin(b), b, 0.85, r*0.17, colors)
+    Wood.branch(g, x+reach*r*cos(a),y-0.1*r,z+reach*r*sin(a), ex,ey,ez, r*0.04, stem)
+end
+
+-- Overlapping sprays cover the shoots. Folded leaves break up their outline above and lie across the rim below.
+local function foliage(g, x, y, z, r, phase, near)
+    for i = 1, 5 do
+        local a, reach, height = shoot(phase, i)
+        local px, pz = x + reach*r*cos(a), z + reach*r*sin(a)
+        Foliage.spray(g, px,y+height*0.40*r,pz, r*0.57,r*height*0.60, a, leaves, 2+i%3, near and 15 or 4)
+        if near then
+            leaf(g, px,y+height*0.93*r,pz, a-0.9, r*0.36, 0.25, greens[1+i%3])
+            local b = a + 0.5
+            leaf(g, x+0.60*r*cos(b),y+0.12*r,z+0.60*r*sin(b), b, r*0.45, 0.12, greens[1+(i+1)%3])
+        end
     end
 end
 
-local function pot(g, x, y, z, r, near)
-    local sides = near and 16 or 6
-    g:tube(x,y,z, x,y+1.415*r,z, r*0.69,r, sides, Materials.concrete+0xb56548)
-    if near then
-        g:tube(x,y+1.28*r,z, x,y+1.50*r,z, r*1.04,r*1.07, 16, Materials.concrete+0xd9895c)
-        g:tube(x,y+1.49*r,z, x,y+1.52*r,z, r*0.93,r*0.93, 12, Materials.soil+0x5a422f)
-    end
-end
-
--- Indoor pots stay still. Outdoors only stems and flowers share a wind root.
+-- Indoor pots stay still and green. Outdoors only the plant above the earth shares a wind root.
 return function(g, x, y, z, scale, seed, detail)
     local r, near = 0.36 * scale, not detail or detail == 0
-    pot(g, x,y,z, r, near)
-    local base = y + r * 1.51
+    if near then Pot.near(g, x,y,z, r) else Pot.far(g, x,y,z, r) end
+    local base, phase = y + r * 1.51, seed or 0
     if seed then g:plant(x, base, z, 1.71*r, 1.3) end
-    local phase = seed or 0
-    local colors = flowers[phase % #flowers + 1]
-    Foliage.tuft(g, x,base+0.46*r,z, r*1.15,r*0.8, phase, leaves, 3, 7, near)
-    for i = 1, near and 9 or 4 do
-        local a = phase + 2.4 * i
-        local d = (0.83 + 0.14 * sin(a * 2.3)) * r
-        local h = (0.86 + 0.21 * cos(a * 4.7)) * r
-        local dx, dz = d*cos(a), d*sin(a)
-        if near then
-            Foliage.spray(g, x+dx*0.78,base+h*0.46,z+dz*0.78, r*0.63,h*0.73, a, leaves, 3+i%2, 14)
-        end
-        if seed then
-            local px, py, pz = x+dx*1.14, base+h*1.32, z+dz*1.14
-            if near then
-                Wood.branch(g, x+dx*0.46,base+0.47*r,z+dz*0.46, px,py,pz, r*0.06, 0x43703c)
-            end
-            bloom(g, px,py,pz, a, r*(0.218+0.05*sin(a)), colors[1+i%3], near)
-        end
-    end
-    Foliage.spray(g, x,base+r*0.92,z, r*0.78,r*0.76, phase, leaves, 4, near and 20 or 8)
-    if seed then
-        if near then
-            for i = 1, 4 do
-                local a = phase + i * math.pi/2
-                local px, pz = x+r*0.52*cos(a), z+r*0.52*sin(a)
-                Wood.branch(g, x,base+r,z, px,base+r*1.52,pz, r*0.05, 0x43703c)
-                bloom(g, px,base+r*1.52,pz, a, r*0.18, colors[i%3+1], true)
-            end
-        end
-        g:still()
-    end
+    foliage(g, x,base,z, r, phase, near)
+    if not seed then return end
+    local colors = Bloom.varieties[phase % #Bloom.varieties + 1]
+    for i = 1, 5 do flower(g, x,base,z, r, phase, i, colors, near) end
+    for i = 1, near and 2 or 0 do bud(g, x,base,z, r, phase, 2*i, colors) end
+    g:still()
 end

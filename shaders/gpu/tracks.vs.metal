@@ -104,8 +104,8 @@ struct Marks
     float4 marks[1];
 };
 
-constant spvUnsafeArray<float4, 5> _895 = spvUnsafeArray<float4, 5>({ float4(-0.959999978542327880859375, 0.2800000011920928955078125, 0.12080000340938568115234375, 1.0887000560760498046875), float4(-0.998899996280670166015625, -0.0478000007569789886474609375, 0.19040000438690185546875, 1.36670005321502685546875), float4(-0.71619999408721923828125, 0.697899997234344482421875, 0.3307000100612640380859375, 1.8011000156402587890625), float4(-0.8931000232696533203125, -0.4499000012874603271484375, 0.50269997119903564453125, 2.2205998897552490234375), float4(-0.28799998760223388671875, 0.95759999752044677734375, 0.757000029087066650390625, 2.725100040435791015625) });
-constant spvUnsafeArray<float2, 5> _909 = spvUnsafeArray<float2, 5>({ float2(0.4199999868869781494140625, 0.1599999964237213134765625), float2(0.23999999463558197021484375, 0.17000000178813934326171875), float2(0.0599999986588954925537109375, 0.2700000107288360595703125), float2(0.0, 0.189999997615814208984375), float2(0.0, 0.119999997317790985107421875) });
+constant spvUnsafeArray<float4, 5> _898 = spvUnsafeArray<float4, 5>({ float4(-0.959999978542327880859375, 0.2800000011920928955078125, 0.12080000340938568115234375, 1.0887000560760498046875), float4(-0.998899996280670166015625, -0.0478000007569789886474609375, 0.19040000438690185546875, 1.36670005321502685546875), float4(-0.71619999408721923828125, 0.697899997234344482421875, 0.3307000100612640380859375, 1.8011000156402587890625), float4(-0.8931000232696533203125, -0.4499000012874603271484375, 0.50269997119903564453125, 2.2205998897552490234375), float4(-0.28799998760223388671875, 0.95759999752044677734375, 0.757000029087066650390625, 2.725100040435791015625) });
+constant spvUnsafeArray<float2, 5> _912 = spvUnsafeArray<float2, 5>({ float2(0.4199999868869781494140625, 0.1599999964237213134765625), float2(0.23999999463558197021484375, 0.17000000178813934326171875), float2(0.0599999986588954925537109375, 0.2700000107288360595703125), float2(0.0, 0.189999997615814208984375), float2(0.0, 0.119999997317790985107421875) });
 
 struct rpc_main_out
 {
@@ -116,6 +116,7 @@ struct rpc_main_out
     float away [[user(locn4)]];
     float2 middle [[user(locn5)]];
     float amount [[user(locn6)]];
+    float falloff [[user(locn7)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];
@@ -303,6 +304,7 @@ vertex rpc_main_out rpc_main(constant Frame& _94 [[buffer(0)]], const device Mar
     float age = _94.time - state.w;
     float rest = 1.0 - fast::clamp(age / fast::max(state.z, 0.001000000047497451305389404296875), 0.0, 1.0);
     out.amount = state.y * (1.0 - smoothstep(24.0, 32.0, length(place.xyz - float3(_94.eye))));
+    out.falloff = water.w;
     if (look.w == 1.0)
     {
         out.amount *= (rest * (1.0 - (water.z * smoothstep(0.100000001490116119384765625, 0.449999988079071044921875, weather.w))));
@@ -311,30 +313,30 @@ vertex rpc_main_out rpc_main(constant Frame& _94 [[buffer(0)]], const device Mar
     {
         out.amount *= smoothstep(0.0, 0.300000011920928955078125, rest);
     }
-    bool _690 = age < 0.0;
-    bool _696;
-    if (!_690)
+    bool _693 = age < 0.0;
+    bool _699;
+    if (!_693)
     {
-        _696 = out.amount <= 0.0;
+        _699 = out.amount <= 0.0;
     }
     else
     {
-        _696 = _690;
+        _699 = _693;
     }
-    bool _712;
-    if (!_696)
+    bool _715;
+    if (!_699)
     {
         float3 param = place.xyz;
         float param_1 = water.x;
         float param_2 = water.y;
         float param_3 = age;
-        _712 = washed(param, param_1, param_2, param_3, _94, noiseMap, noiseMapSmplr);
+        _715 = washed(param, param_1, param_2, param_3, _94, noiseMap, noiseMapSmplr);
     }
     else
     {
-        _712 = _696;
+        _715 = _699;
     }
-    if (_712)
+    if (_715)
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
         out.gl_ClipDistance[0] = 1.0;

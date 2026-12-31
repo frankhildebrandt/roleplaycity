@@ -1,10 +1,12 @@
 """Windhuf's gambrel barn, open stalls, tack and jumping paddock."""
 
 from math import cos, sin, tau
+from random import Random
 
 import greenware as gw
 
 from craft import FarmWall, block, brace, shell, sheet
+from finishes import POLISHED, fold, rubbed_oak, straw
 from masonry import Opening, carpet, window
 from roofs import end_wall, pitch
 from surfaces import (BEAM, BRASS, CREAM, DECK, HEMP, IRON, OAK, PETROL, SAND, TAR, WINE,
@@ -76,18 +78,54 @@ def barn(m):
         carpet(m, boards, -6.3, -2.03, 9.06, 13.7, .028)
 
 
+def loose_straw(m, edge):
+    """A few tapered stalks bridge the irregular edge and the paving below."""
+    rng = Random(742)
+    for (a, b, _), (c, d, _) in zip(edge, edge[1:]):
+        for _ in range(9):
+            t, angle = rng.random(), rng.uniform(0, tau/2)
+            x, y = a+t*(c-a), b+t*(d-b)-rng.uniform(0, .04)
+            dx, dy = cos(angle), sin(angle)
+            length = rng.uniform(.045, .12)
+            y = max(y, -.27+length*dy)
+            points = [(x-length*dx, y-length*dy, .001),
+                      (x+.006*dy, y-.006*dx, .006), (x+length*dx, y+length*dy, .011),
+                      (x-.006*dy, y+.006*dx, .006)]
+            m.put(rng.choice((HEMP, STRAW, DECK)), gw.mesh(points, [(0, 1, 2), (0, 2, 3)]))
+
+
+def bedding(m):
+    """Slope the bed from 13 mm to 3 mm where loose straw spills through the opening."""
+    points = [(-1.785, .057, .013), (1.785, .057, .013), (1.785, 4.14, .013), (-1.785, 4.14, .013)]
+    faces = [(0, 1, 2), (0, 2, 3)]
+    if m.near:
+        edge = [(.326, .057, .013), (.51, -.128, .003), (.727, -.104, .003), (.92, -.238, .003),
+                (1.104, -.162, .003), (1.44, -.217, .003), (1.64, -.096, .003), (1.757, .057, .013)]
+        points.extend([(1.04, .057, .013), *edge])
+        faces.extend((4, i, i+1) for i in range(5, len(points)-1))
+        if m.fine:
+            loose_straw(m, edge)
+    uv = [((x+1.8)/3.6, (4.2-y)/4.5) for x, y, _ in points]
+    m.put(straw, gw.mesh(points, faces, uv0=uv))
+
+
 def stall(m):
     """The offset opening faces the centre aisle, with a solid kickboard below the bars."""
-    block(m, OAK, (-.79, 0, .62), (2.16, .114, 1.23))
+    at, size = (-.79, 0, .62), (2.16, .114, 1.23)
+    gate = m.box(rubbed_oak, at, size, .009)
+    x, z = fold(gate)
+    gate.uv0[:, 0] = .5+(x-at[0])/size[0]
+    gate.uv0[:, 1] = .5+(at[2]-z)/size[2]
+    m.solid("kickboard", at, size)
     block(m, BEAM, (-1.839, 2.075, .659), (.108, 4.15, 1.32))
     block(m, BEAM, (1.839, 2.075, .659), (.108, 4.15, 1.32))
-    carpet(m, STRAW, -1.77, 1.77, .077, 4.14, .013)
+    bedding(m)
     for x in (-1.834, .249, 1.834):
-        m.box(PETROL, (x, 0, 1.192), (.154, .183, 2.384))
+        m.box(PETROL, (x, 0, 1.192), (.154, .183, 2.384), .009)
         if m.near:
             m.oval(BRASS, (x, 0, 2.418), (.084, .084, .098), sides=10)
     for z in (.114, 1.222, 2.159):
-        m.box(PETROL, (-.79, 0, z), (2.152, .157, .092))
+        m.box(PETROL, (-.79, 0, z), (2.152, .157, .092), .011)
     if m.near:
         for i in range(1, 13):
             m.disc(IRON, (-1.837+.16*i, 0, 1.677), .022, .944, sides=6)
@@ -95,12 +133,10 @@ def stall(m):
             m.box(DECK, (side*1.841, 2.078, 1.36), (.162, 4.156, .098))
         m.box(BRASS, (-.79, -.067, .928), (.54, .048, .229), .018)
         if m.fine:
-            for i in range(9):
-                m.box(BEAM, (-1.647+.212*i, -.058, .61), (.012, .008, 1.097))
-            m.rail(IRON, [(.27, -.093, .9), (.27, -.243, .9), (.27, -.243, 1.2), (.27, -.093, 1.2)], .032, .046)
-            for i in range(34):
-                m.box(HEMP, (1.6*sin(i*7), .23+(i*1.29)%3.67, .017), (.26, .029, .008),
-                      turn=(0, 0, i*59))
+            for z in (.9, 1.2):
+                m.disc(IRON, (.249, -.098, z), .051, .022, "+y", 12)
+            grip = [(.249, -.093, .9), (.249, -.243, .9), (.249, -.243, 1.2), (.249, -.093, 1.2)]
+            m.rail(POLISHED, grip, .032, .046, 12)
 
 
 def saddle(m):

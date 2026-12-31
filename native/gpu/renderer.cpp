@@ -313,6 +313,8 @@ class Renderer {
     void showLawn(bool wanted) { scene().lawn.show(wanted); }
     // The ground of a tile for the grass around the camera. See LawnTiles.
     void lawn(float x, float z, std::span<const Vector4> samples) { scene().lawn.fill(x, z, samples); }
+    // Without the closed floors, lamps from other storeys take places in the lists of a crowded building.
+    void slab(Slab slab) { scene().lamps.add(std::move(slab)); }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }

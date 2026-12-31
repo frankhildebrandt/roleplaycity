@@ -16,7 +16,7 @@ local models = {
 
 function Stops.draw(g, cell, site, detail)
     local frame = Frame.new(g, cell, site, detail)
-    Paving.draw(frame)
+    Paving.draw(frame, site)
     if detail < 2 then Posters.draw(frame, site) end
     for _, p in ipairs(Parts) do
         if detail < 3 or p.kind == "mast" or p.kind == "roof" or p.kind == "workshop" or p.kind == "post" then

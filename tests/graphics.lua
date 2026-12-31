@@ -23,6 +23,7 @@ if arg[2] == "driver" then
 end
 if arg[2] == "display" then return require("tests.gpu_display") end
 if arg[2] == "depth" then return require("tests.depth") end
+if arg[2] == "vertex_paint" then return require("tests.vertex_paint_graphics") end
 if arg[2] == "photo_pixels" then return require("tests.photo_pixels") end
 if arg[2] == "readback" then return require("tests.readback") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
@@ -33,6 +34,7 @@ if arg[2] == "marsh" then return require("tests.marsh_graphics") end
 if arg[2] == "districts" then return require("tests.city_graphics") end
 if arg[2] == "summer" then return require("tests.summer_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
+if arg[2] == "microdetails" then return require("tests.microdetails_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end
 if arg[2] == "fishery" then return require("tests.fishery_graphics") end
@@ -86,6 +88,7 @@ if arg[2] == "looking_glass" then return require("tests.looking_glass") end
 if arg[2] == "spots" then return require("tests.spots") end
 if arg[2] == "lit_signs" then return require("tests.lit_signs") end
 if arg[2] == "lamp_glass" then return require("tests.lamp_glass") end
+if arg[2] == "thin_glass" then return require("tests.thin_glass_graphics") end
 if arg[2] == "gorge" then return require("tests.gorge") end
 if arg[2] == "skyline" then return require("tests.skyline") end
 if arg[2] == "steam" then return require("tests.steam") end
@@ -112,6 +115,8 @@ if arg[2] == "snow" then return require("tests.snow") end
 if arg[2] == "rainbow" then return require("tests.rainbow") end
 if arg[2] == "night" then return require("tests.night_graphics") end
 if arg[2] == "raindrops" then return require("tests.raindrops") end
+if arg[2] == "wet_ground" then return require("tests.wet_ground") end
+if arg[2] == "facade_wetness" then return require("tests.facade_wetness") end
 if arg[2] == "runoff" then return require("tests.runoff_graphics") end
 if arg[2] == "cloth" then return require(arg[3] and "tests.cloth_graphics" or "tests.cloth") end
 if arg[2] == "drift" then return require("tests.drift_graphics") end

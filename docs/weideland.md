@@ -24,8 +24,14 @@ Der [Generator](../examples/marsh/build.py) verwendet Python 3.11 oder neuer, Nu
 | Festwiese | `luettentanz`, `buehne`, `tanzdiele`, `festmast`, `bude`, `wurf`, `dosen`, `waffeln`, `eisen`, `schank` |
 | Schleuse | `klinkensiel`, `pumpenhaus`, `pumpe`, `sieltor`, `steg`, `kaimauer`, `pegel` |
 
+In den fünf Boxen von Windhuf zeigen die Torbretter Abrieb am Riegel und auf Hufhöhe. Im 1,431 m breiten Durchgang sinkt das Stroh von 13 auf 3 mm über dem Stallboden ab. Die einzelnen Halme und der blanke Griff gehören zur Nahansicht. Die Bewegungsfläche bleibt frei.
+
+In Klinkensiel liegen die Ursprünge von Steg, Pegeln, beiden Toren und den zehn Mauersegmenten 1,55 m über dem ruhigen Wasser. Die [Oberflächen](../examples/marsh/finishes.py) legen diesen Pegel genau zwischen die beiden mittleren Texturzeilen. Die Algen steigen unterschiedlich weit darüber. Der [GLB-Test](../examples/marsh/test_waterline.py) schneidet die Dreiecke von Torblech, Rippen, Klinker und Pfählen mit der Ebene bei lokal y = −1,55 m und prüft dort den Farbwechsel in allen drei Detailstufen. Box, Tor und Kaimauer benötigen jeweils drei Materialgruppen pro Stufe.
+
 ```sh
 python3 -B examples/marsh/build.py
+python3 -B examples/marsh/test_waterline.py
+LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/run.lua test marsh
 ./build-marsh/roleplaycity test marsh
 ./build-marsh/roleplaycity check3d marsh build-marsh/views
 ```

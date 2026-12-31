@@ -174,6 +174,7 @@ return function(scene, guest, frame, camera)
     view("runde", 0.336, 1.403, -2.391, 3.75, 1.063, -2.169, 53, crowd)
     view("schicht", -4.804, 1.65, -3.067, -0.412, 1.25, -6.397, 59, crowd)
     view("stube", 5.257, 2.11, -0.523, -0.59, 1.08, -5.3, 64, crowd)
+    view("thekenablage", 1.22, 1.59, -5.58, 1.42, 0.91, -6.51, 38)
     westhafen(scene.fonts)
     print("PASS Kuttermond renders, including Westhafen")
 end

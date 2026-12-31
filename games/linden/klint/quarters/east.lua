@@ -1,4 +1,7 @@
 local M = require("games.linden.scenery.materials")
+local Paper = require("games.linden.klint.quarters.paper")
+local Patina = require("games.linden.klint.quarters.patina")
+local face = require("games.linden.scenery.traces.paint").face
 local cedar, oak = M.exterior(M.planks)+0x583524, M.planks+0xb77a44
 local indigo, linen = M.wear+0x203959, M.wear+0xf2e5c4
 local steel, jade = M.iron+0xadc2bb, M.lacquer+0x287770
@@ -56,6 +59,15 @@ local function proofs(k)
             k:rod(x-i*0.12,0.19,0.035,x-i*0.12,0.19,0.05,0.057,linen,8)
         end
     end
+    if k.detail>0 then return end
+    -- One uncut strip hangs from the last free centimetres of the drying wire.
+    k:box(0.851,0.101,0,0.098,0.58,0.014,ink)
+    for i=0,5 do
+        local y = 0.317-i*0.09
+        face(k,0.852,y,0.013,0.055,0.069,i%3==0 and coral or jade)
+        for s=-1,1,2 do face(k,0.851+s*0.039,y,0.013,0.011,0.032,linen) end
+    end
+    Patina.runs(k,-0.64,-0.245,0.021,0.104,M.wear+0x9a8660)
 end
 
 local function bindery(k)
@@ -68,21 +80,30 @@ local function bindery(k)
     end
 end
 
--- Jogakbo-inspired panels share the seams of a stainless steel canopy.
+-- Leave the outer rear corner of each roof open for the downpipe and its flared sockets.
 local function canopy(k,side)
-    k:box(0,3.17,0.71,5.38,0.15,1.58,steel)
+    k:box(0,3.17,0.85,5.38,0.15,1.3,steel)
+    k:box(-side*0.36,3.17,0.06,4.66,0.15,0.28,steel)
     k:box(0,2.84,1.43,4.74,0.67,0.092,steel)
     k:box(0,2.5,1.445,4.78,0.047,0.11,0x018aead8)
+    -- Keep the jogakbo front on the same plane. Only the near mesh needs its raised edges.
+    local function panel(x,y,w,h,tint)
+        if k.detail==0 then
+            k:box(x,y,1.49,w,h,0.043,M.backlit+tint)
+        else
+            face(k,x,y,1.5115,w,h,M.backlit+tint)
+        end
+    end
     local shades = {0x499c93,0xffcb76,0xd97162,0x98c9ad,0xffead0}
     local edge = -2.35
     for i,w in ipairs({0.68,1.17,0.51,0.91,1.43}) do
         local x,h = side*(edge+w/2),0.17+(i*2)%5*0.075
-        k:box(x,2.54+h/2,1.49,w-0.033,h,0.043,M.backlit+shades[i])
-        k:box(x,2.85+h/2,1.49,w-0.033,0.57-h,0.043,M.backlit+shades[(i+2)%5+1])
+        panel(x,2.54+h/2,w-0.033,h,shades[i])
+        panel(x,2.85+h/2,w-0.033,0.57-h,shades[(i+2)%5+1])
         edge = edge+w
     end
     for i=-1,1 do
-        local x = i*2.55
+        local x = i*(i==side and 2.48 or 2.55)
         k:box(x,1.82,0.14,0.27,2.58,0.31,jade)
         if k.detail==0 then
             for j=1,9 do k:box(x,0.54+j*0.27,0.299,0.27,0.018,0.018,steel) end
@@ -120,17 +141,18 @@ local function portraits(k)
 end
 
 -- Hang each display in one existing window, clear of the loft's poster case.
-local function frontage(awning,display,x)
+local function frontage(awning,display,x,art)
     return function(k,b)
         local span = b.w/2-3.57
         for side=-1,1,2 do awning(k:at(side*(3.25+span/2),0,0),side) end
         display(k:at(x,1.78,0.16))
+        if art and k.detail==0 then art(k) end
     end
 end
 
 return {
     ["32 Ravenmere Drive"] = frontage(noren,proofs,-4.595),
-    ["34 Ravenmere Drive"] = frontage(noren,bindery,7.285),
-    ["31 Pilot Avenue"] = frontage(canopy,vinyl,-7.285),
-    ["33 Pilot Avenue"] = frontage(canopy,portraits,4.595),
+    ["34 Ravenmere Drive"] = frontage(noren,bindery,7.285,Paper.book),
+    ["31 Pilot Avenue"] = frontage(canopy,vinyl,-7.285,Paper.sound),
+    ["33 Pilot Avenue"] = frontage(canopy,portraits,4.595,Paper.plane),
 }

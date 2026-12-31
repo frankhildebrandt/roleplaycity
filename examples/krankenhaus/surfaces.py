@@ -3,8 +3,9 @@
 from math import cos, sin, tau
 from random import Random
 
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
+from glazes import bell, bouquet
 from palette import PAINT
 
 
@@ -15,6 +16,18 @@ def swatches():
     for i, colour in enumerate(PAINT.values()):
         x, y = 16 * (i % 8), 16 * (i // 8)
         draw.rectangle((x, y, x + 15, y + 15), "#" + colour)
+    return image
+
+
+def hardware():
+    """Match the reception swatches without adding batches for brass or enamel."""
+    rough = {"brass": .32, "petrol": .37, "marine": .48, "foam": .51, "frost": .47,
+             "aqua": .45, "jade": .54, "snow": .39, "chalk": .43, "rubber": .86,
+             "lightoak": .56, "birch": .56, "darkwood": .61}
+    image = Image.new("RGB", (8, 8), (255, 255, 0))
+    for i, key in enumerate(PAINT):
+        metal = 255 if key == "brass" else 0
+        image.putpixel((i % 8, i // 8), (255, round(255 * rough.get(key, 1)), metal))
     return image
 
 
@@ -55,6 +68,31 @@ def wood(planks=False):
             draw.line((0, y + 1, 255, y + 1), "#fff0d6")
             draw.line((x, y, x, y + 42), "#cbab86")
     return image
+
+
+def counter():
+    """Reserve the bottom 16% for hand wear. The projecting slats use clean grain above it."""
+    image = Image.new("RGB", (1100, 160))
+    grain = wood().resize((467, 467))
+    for x in range(-231, image.width, grain.width):
+        image.paste(grain, (x, -2))
+    polish = Image.new("L", image.size)
+    d = ImageDraw.Draw(polish)
+    rng = Random(197)
+    for x in (357, 412, 620, 702, 825, 951):
+        for i in range(14):
+            u, v = x + rng.randint(-27, 24), rng.randint(143, 160)
+            d.ellipse((u - 18, v - 5, u + 20, v + 5), rng.randint(93, 196))
+    polish = polish.filter(ImageFilter.GaussianBlur(3))
+    polish.paste(0, (0, 0, image.width, 134))
+    image.paste("#ffe3b5", (0, 0, *image.size), polish)
+    finish = Image.new("RGB", image.size, (255, 143, 0))
+    finish.paste((255, 54, 0), (0, 0, *image.size), polish)
+    d = ImageDraw.Draw(image)
+    for i in range(34):
+        x, y = rng.randrange(529, 974), rng.randrange(136, 157)
+        d.line((x, y, x + rng.randint(3, 11), y + rng.randint(-2, 1)), rng.choice(("#ffe2aa", "#c1824d")))
+    return image, finish.resize((275, 40), Image.Resampling.LANCZOS)
 
 
 def terrazzo():
@@ -112,27 +150,18 @@ def finish(metal=False):
     return image
 
 
-def foliage():
-    """Three leaf colours share the same midrib and feathered lateral veins."""
-    image = Image.new("RGB", (192, 96))
-    d = ImageDraw.Draw(image)
-    for i, key in enumerate(("bud", "leaf", "pine")):
-        x = i * 64 + 32
-        base = ImageColor.getrgb("#" + PAINT[key])
-        d.rectangle((x - 32, 0, x + 31, 95), base)
-        d.rectangle((x - 32, 0, x, 95), tuple(c - 9 for c in base))
-        for y in range(18, 106, 10):
-            d.line([(x - 30, y - 18), (x, y), (x + 30, y - 18)], tuple(c + 17 for c in base))
-        d.line((x, 0, x, 95), tuple(c + 40 for c in base), 2)
-    return image
-
-
 def generate(folder):
+    top, polished = counter()
+    dome, brass = bell()
+    flowers, glaze = bouquet()
+    carton = Image.new("RGB", (4, 64), (255, 255, 0))
+    carton.paste((255, 148, 0), (0, 48, 4, 64))
     for name, sheet in {
         "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
+        "ablage": top, "politur": polished, "beschlag": hardware(), "karton": carton,
+        "glocke": dome, "messing": brass, "strauss": flowers, "glasur": glaze,
         "dielen": wood(True), "terrazzo": terrazzo(), "fliesen": tiles(),
         "polster": weave("tealcloth"), "bezug": weave("linen"), "decke": weave("sky", True),
         "vorhang": weave("jade", True), "edelstahl": finish(True), "emaille": finish(),
-        "laub": foliage(),
     }.items():
         sheet.save(folder / (name + ".png"))

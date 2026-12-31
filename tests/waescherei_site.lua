@@ -49,9 +49,17 @@ local function assets(world, site)
         count = count + 1
     end
     assert(not next(shelter))
-    assert(count == 29 and used.waescherei_tuer == 5 and used.waescherei_trockner == 3)
+    assert(count == 36 and used.waescherei_tuer == 5 and used.waescherei_trockner == 3)
     assert(used.waescherei_waschmaschine == 2 and used.waescherei_beladung == 1)
     assert(used.waescherei_wagen == 2 and used.waescherei_ladung == 2)
+    assert(used.waescherei_paket == 2)
+    for _, name in ipairs({"fundsocke", "buegeltuch", "kleiderbuegel", "waschpulver",
+                           "pulverspur", "fleckbuerste", "kantenblech"}) do
+        local id = "waescherei_" .. name
+        local shape = world.objects.library[id]
+        assert(used[id] == 1 and #shape.colliders == 0, id)
+        for _, level in ipairs(shape.levels) do assert(level.batches == 1, id) end
+    end
     site.lights({light = function(_, x, y, z, radius, colour, power)
         assert(math.abs(x-site.x) < site.rx and math.abs(z-site.z) < site.rz)
         assert(y > world:height(x, z) and radius > 0 and colour and power > 0)

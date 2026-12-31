@@ -3,6 +3,7 @@ local Paths = {}
 local abs, sin, cos, min = math.abs, math.sin, math.cos, math.min
 local gravel, curb = M.gravel + 0x9e9179, M.concrete + 0x635f55
 local paving, border = M.flags + 0xa39a8b, M.pavers + 0x635a51
+local packed, grit = M.gravel + 0x897961, M.gravel + 0xb5a587
 
 -- The two jogging trails meet the main avenue at either end of the park.
 local function trail(side, z)
@@ -42,6 +43,27 @@ local function ribbon(k, a, b, z, w, y, color)
     k:tri(a-w,y,z, b+w,y,z+4, a+w,y,z, color)
 end
 
+-- Runners cut the inside corner towards the avenue, kicking gravel over the edging.
+local function shortcut(k, cx, z, half, dir)
+    if k.detail ~= 0 or abs(cx) < 48 then return end
+    local side = cx < 0 and -1 or 1
+    local seed = cx+z+dir
+    local a = z+dir*(half+0.025)
+    local b = a+dir*(0.76+seed%7*0.09)
+    local c = b+dir*(0.62+seed%5*0.12)
+    local x, u = trail(side,a), trail(side,b)
+    local bend = side*(x-u)
+    x,u = x-side*(1.91+bend*0.23), u-side*1.74
+    local w, r = dir*(0.35+bend*0.35), dir*(0.08+seed%3*0.037)
+    local edge = a+dir*(0.05+seed%4*0.041)
+    k:tri(x+w,0.012,edge, x-w,0.012,a, u-r,0.012,b, packed)
+    k:tri(x+w,0.012,edge, u-r,0.012,b, u+r,0.012,b, packed)
+    k:tri(u+r,0.012,b, u-r,0.012,b, trail(side,c)-side*1.58,0.012,c, packed)
+    if bend <= 0 then return end
+    local v = x-side*(abs(w)+0.1)
+    k:tri(v+dir*0.046,0.012,a, v-dir*0.037,0.012,a, v+side*0.05,0.012,a+dir*(0.08+bend*0.4), grit)
+end
+
 function Paths.draw(k, cx, cz)
     slab(k,0,0,11,366,0.014,border,cx,cz)
     slab(k,0,0,8.5,366,0.022,paving,cx,cz)
@@ -49,12 +71,14 @@ function Paths.draw(k, cx, cz)
         local d = z == 0 and 7 or 5
         slab(k,0,z,174,d,0.012,curb,cx,cz)
         slab(k,0,z,174,d-0.44,0.018,paving,cx,cz)
+        if abs(cz-z) == 24 then shortcut(k,cx,z,d/2,(cz-z)/24) end
     end
     if abs(cz) == 168 then
         local z = cz < 0 and -164 or 164
         local left, right = trail(-1,z)-2, trail(1,z)+2
         slab(k,(left+right)/2,z,right-left,4,0.007,curb,cx,cz)
         slab(k,(left+right)/2,z,right-left-0.4,3.6,0.011,gravel,cx,cz)
+        shortcut(k,cx,z,2,cz < 0 and 1 or -1)
     end
     if abs(cx) < 48 then return end
     local side = cx < 0 and -1 or 1

@@ -24,4 +24,5 @@ return function(view, fonts)
     local width = math.min(w - 24, fonts.bold:width(text, 15, 0) + 36)
     overlay.rect((w - width)/2, h - 112, width, 38, 10, 0xee142127)
     Panel.label(fonts.bold, text, w/2, h - 93, 15, 0xffc16a, width - 16, "center")
+    return true
 end

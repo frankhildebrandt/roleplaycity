@@ -1,6 +1,13 @@
 """Roof-mounted air handlers and wall-mounted safety fittings."""
 
-from math import cos, radians, sin
+from math import cos, radians, sin, tau
+
+import greenware as gw
+import numpy as np
+from greenware.geom import profile_circle
+
+import loeschlack as paint
+from frachtform import Patches, block
 
 
 def luefter(m):
@@ -34,24 +41,100 @@ def luefter(m):
                 m.box("gold", (1.102, s*.914, .645), (.261, .035, .148))
 
 
-def loescher(m):
-    """The mounting bracket is flush to a wall. The extinguisher carries a matching red plaque."""
-    m.box("wine", (0, -.051, .313), (.206, .102, .521))
-    m.disc("poppy", (0, -.162, .278), .122, .556, sides=20)
-    m.box("navy", (0, -.158, .641), (.269, .092, .06))
-    m.box("poppy", (0, -.024, 1.236), (.407, .048, .408))
-    if m.lod == 2:
-        return
-    m.disc("wine", (0, -.162, .025), .131, .049, sides=16)
-    m.disc("silver", (0, -.162, .576), .063, .105, sides=16)
-    m.box("white", (0, -.272, .332), (.145, .036, .153))
-    m.box("white", (0, -.053, 1.219), (.103, .026, .179))
-    m.box("white", (0, -.053, 1.34), (.133, .026, .034))
-    m.rail("rubber", [(.036, -.161, .579), (.163, -.158, .547), (.189, -.157, .429),
-                      (.137, -.164, .216)], .017)
+def bottle(p, lod):
+    """Turn a rolled foot and a domed shoulder, keeping the UV seam against the wall."""
+    profile = ((.105, 0, -60), (.121, .012, -14), (.121, .038, 9), (.117, .055, 0),
+               (.117, .443, 0), (.107, .49, 26), (.079, .527, 57), (.036, .548, 78))
+    if lod == 1:
+        profile = [profile[i] for i in (0, 1, 3, 4, 5, 7)]
+    if lod == 2:
+        profile = ((.121, 0, 0), (.117, .458, 12), (.04, .611, 57))
+    turn = np.linspace(-.5, .5, (16, 8, 6)[lod]+1)
+    radial = np.column_stack((np.sin(tau*turn), -np.cos(tau*turn), np.zeros_like(turn)))
+    rings, normals = [], []
+    for r, h, slope in profile:
+        rings.append((0, -.174, h)+r*radial)
+        normals.append(cos(radians(slope))*radial+(0, 0, sin(radians(slope))))
+    p.grid(rings, normals, turn+.5, [[1-h/profile[-1][1]] for _, h, _ in profile], paint.BODY)
+    for ring, sign, region in ((rings[0], -1, paint.GRIP), (rings[-1], 1, paint.RED)):
+        x, y, _ = radial[:-1][::sign].T
+        p.fan(ring[:-1][::sign], (0, 0, sign), .5+.48*x, .5+.48*y, region)
+
+
+def gauge(p, lod):
+    """Fit the dial to the front of the brass bezel, with its needle pointing into the green sector."""
+    angle = np.linspace(0, tau, (12, 6)[lod]+1)
+    x, z = np.cos(angle), np.sin(angle)
+    radial = np.column_stack((x, np.zeros_like(x), z))
+    front = (0, -.261, .577)+.04*radial
+    rear = front+(0, .058, 0)
+    p.grid([rear, front], radial, angle/tau, [[1], [0]], paint.BRASS)
+    p.fan(front[:-1], (0, -1, 0), .5+.5*x[:-1], .5-.5*z[:-1], paint.DIAL)
+    p.fan(rear[-1:0:-1], (0, 1, 0), .5+.48*x[-1:0:-1], .5-.48*z[-1:0:-1], paint.BRASS)
+
+
+def remap(m, region, cap=None):
+    """Keep the pivot on the ends of the lever, away from the narrow edges of the pressing."""
+    _, _, _, normals, uv = m.parts[-1]
+    u, v = uv.copy().T
+    uv[:, 0], uv[:, 1] = region.uv(u, v)
+    if cap is not None:
+        ends = abs(normals[:, 1]) > .99
+        uv[ends] = np.column_stack(cap.uv(u[ends], v[ends]))
+
+
+def controls(m):
+    """Seat the stationary grip and the pivot of the release lever in the valve block."""
+    m.disc("extinguisher", (0, -.174, .582), .037, .081, sides=8)
+    remap(m, paint.BRASS)
+    lower = [(-.138, .565), (-.033, .586), (.027, .604), (.027, .626),
+             (-.052, .615), (-.145, .586), (-.145, .572)]
+    upper = [(-.139, .643), (-.049, .638), (.04, .608), (.042, .633),
+             (-.048, .662), (-.132, .671), (-.139, .665)]
+    for outline, width, region, cap in ((lower, .042, paint.GRIP, None), (upper, .052, paint.RED, paint.LEVER)):
+        if m.lod:
+            outline = [outline[i] for i in (0, 2, 3, 5)]
+        m.add("extinguisher", gw.loft([outline], width), (0, -.174+width/2, 0), (90, 0, 0))
+        remap(m, region, cap)
+
+
+def hose(m):
+    """Ease the bend from the valve, then thicken the rubber just past the retaining clip."""
+    path = [(.023, .587, .019), (.093, .587, .016), (.143, .577, .014), (.177, .543, .014),
+            (.187, .495, .014), (.167, .351, .014), (.148, .242, .016), (.147, .16, .02)]
+    if m.lod:
+        path = [path[i] for i in (0, 2, 4, 7)]
+    sections = [profile_circle(r, sides=4 if m.lod else 5) for _, _, r in path]
+    centres = [(x, -.174, h) for x, h, _ in path]
+    m.add("extinguisher", gw.loft(sections, path=centres, crease_deg=85))
+    remap(m, paint.HOSE)
     if not m.lod:
-        m.disc("gold", (0, -.22, .58), .046, .061, "+y", 14)
-        m.disc("white", (0, -.251, .58), .032, .019, "+y", 14)
-        for i in range(3):
-            m.box("wine", (0, -.291, .309+i*.025), (.107, .008, .008))
-        m.rail("white", [(.041, -.057, 1.298), (.101, -.057, 1.267), (.119, -.057, 1.161)], .013)
+        m.box("extinguisher", (.141, -.174, .236), (.067, .039, .017))
+        remap(m, paint.CLIP)
+
+
+def loescher(m):
+    """Keep the original projection and bridge the different wall recesses with steel brackets."""
+    image, maps = paint.atlas()
+    m.images["extinguisher"] = image
+    m.maps["extinguisher"] = maps
+    m.solid("bottle", (.028, -.174, .3355), (.346, .242, .671))
+    p = Patches()
+    bottle(p, m.lod)
+    block(p, (-.2035, -.048, 1.032), (.2035, 0, 1.44), [(paint.SIGN,)]+[(paint.RED,)]*3,
+          (paint.RED,), (paint.RED,))
+    if m.lod < 2:
+        mounts = [(.388, .44, .078), (1.17, 1.30, .02)]
+        if not m.lod:
+            mounts.append((.109, .161, .078))
+        for lo, hi, depth in mounts:
+            block(p, (-.041, -depth, lo), (.041, .109, hi), [None, (paint.CLIP,), None, (paint.CLIP,)],
+                  (paint.CLIP,), (paint.CLIP,))
+        gauge(p, m.lod)
+        controls(m)
+        hose(m)
+    else:
+        grip = [(-.145, .607), (.04, .588), (.04, .638), (-.145, .671)]
+        m.add("extinguisher", gw.loft([grip], .052), (0, -.148, 0), (90, 0, 0))
+        remap(m, paint.GRIP)
+    m.add("extinguisher", p.shape())

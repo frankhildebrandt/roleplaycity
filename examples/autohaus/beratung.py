@@ -3,7 +3,7 @@
 import greenware as gw
 from greenware.geom import profile_rounded_rect
 
-from oberflaechen import oak
+from oberflaechen import worktop
 from stoffe import compass, fabric
 
 
@@ -44,20 +44,24 @@ def sessel(m):
 
 
 def beratungstisch(m):
+    """Keep the contact plane at 761 mm when the oak inlay drops out."""
     if m.lod == 2:
         m.disc("petrol", (0, 0, .36), .12, .72, sides=24)
-        m.disc("ash", (0, 0, .722), .562, .076, sides=40)
+        m.disc("ash", (0, 0, .723), .562, .076, sides=40)
     else:
         profile = [(.311, 0), (.337, .019), (.299, .057), (.137, .085),
                    (.079, .179), (.055, .628), (.163, .672), (.25, .717)]
         m.lathe("petrol", (0, 0, 0), profile, sides=44 if not m.lod else 24)
         m.disc("navy", (0, 0, .687), .507, .041, sides=32)
         m.disc("gold", (0, 0, .708), .56, .019, sides=56 if not m.lod else 36)
-        m.disc("ash", (0, 0, .738), .565, .044, sides=56 if not m.lod else 40)
-        if not m.lod:
+        if m.lod:
+            m.disc("ash", (0, 0, .739), .565, .044, sides=40)
+        else:
+            worktop(m)
+            rim = [(.56, 0), (.564, .002), (.565, .005), (.565, .039), (.563, .043), (.559, .044)]
+            m.lathe("ash", (0, 0, .716), rim, sides=56)
             for z, r in ((.035, .328), (.158, .099), (.627, .072)):
                 m.disc("gold", (0, 0, z), r, .023)
-            m.images["eiche"] = oak()
             m.ring("eiche", (0, 0, .761), .543, sides=56)
     m.solid("platte", (0, 0, .38), (1.01, 1.01, .76))
 

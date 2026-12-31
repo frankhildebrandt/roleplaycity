@@ -8,11 +8,14 @@ function routes.windhuf(walk, open, solid)
     for i = 0, 2 do
         for sign = -1, 1, 2 do
             if sign == 1 or i < 2 then
-                local z = -11.48 - i*4.1 + sign
-                walk(0, z)
-                walk(sign*4.97, z)
-                walk(0, z)
-                solid(sign*1.96, z-sign*1.74)
+                local centre = -11.48 - i*4.1
+                for _, offset in ipairs({.75, 1.35}) do
+                    local z = centre + sign*offset
+                    walk(0, z)
+                    walk(sign*4.97, z)
+                    walk(0, z)
+                end
+                solid(sign*1.96, centre-sign*.74)
             end
         end
     end

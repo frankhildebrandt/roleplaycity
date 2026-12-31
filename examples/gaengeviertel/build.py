@@ -25,6 +25,7 @@ from plates import labels
 from signs import bracket, directions, quarters, ropewalk, tinsmith
 from street import passage, paving, stack
 from textiles import curtains, knots
+from tool_atlas import finishes
 
 RECIPES = {
     "ganghof_seilerei": seilerei,
@@ -80,7 +81,7 @@ def main():
             for _, part in model.parts:
                 part.positions[:] = part.positions.astype(float).round(5)
         path = args.work / f"{name}.glb"
-        path.write_bytes(source(models))
+        path.write_bytes(source(models, finishes() if RECIPES[name] is tools else None))
         asset = import_asset(path, name, args.output)
         triangles = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{name:26} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {triangles}")

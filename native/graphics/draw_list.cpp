@@ -8,9 +8,6 @@
 #include <algorithm>
 
 namespace {
-// Also the size of the uniform array in world.vs, two vectors for each instance.
-constexpr size_t batch = 64;
-
 // The farthest point orders the open sea and the sky behind everything they surround.
 float reach(const rpc::Sphere& sphere) {
     return Vector3Length(sphere.center) + sphere.radius;
@@ -65,7 +62,7 @@ void DrawList::add(const Geometry& geometry, Matrix model) {
     model.m14 -= origin.z;
     const Sphere bounds{Vector3Transform(geometry.bounds().center, model), geometry.bounds().radius};
     if (!frustum.contains(bounds)) return;
-    items.push_back({bounds, reach(bounds), &geometry.mesh(), nullptr, models.size(), 1});
+    items.push_back({bounds, reach(bounds), false, &geometry.mesh(), {}, models.size(), 1});
     model.m7 = weathered.x;
     model.m11 = weathered.y;
     model.m15 = weathered.z;
@@ -82,22 +79,26 @@ void DrawList::transition(const Geometry& geometry, float x, float z, float mask
 void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured,
                    std::span<const float> masks) {
     const auto& [parts, bounds] = model.level(level);
-    Item item{{{}, INFINITY}, INFINITY, nullptr, &parts, placements.size(), 0};
+    const auto [solid, glass] = Glazing::split(parts, textured);
+    if (solid.empty() && glass.empty()) return;
+    Item item{{{}, INFINITY}, INFINITY, false, nullptr, solid, placements.size(), 0};
     for (std::size_t index = 0; index < objects.size(); ++index) {
         const auto& object = objects[index];
         const auto center = object.apply(bounds.center) - origin;
         const Sphere sphere{center, bounds.radius * object.scale};
         if (!frustum.contains(sphere)) continue;
-        item.distance = std::min(item.distance, reach(sphere));
+        const float distance = reach(sphere);
+        item.distance = std::min(item.distance, distance);
         placements.push_back(object);
         // Static yaw has no x component. Pack only after culling, outside the range of unit quaternions.
         if (index < masks.size() && masks[index] != 0) {
             placements.back().rotation.x = masks[index] + (masks[index] > 0 ? 1 : -1);
             item.fading = true;
         }
+        for (const auto& part : glass) panes.add(distance, part, placements.back());
         ++item.count;
     }
-    if (!item.count) return;
+    if (!item.count || solid.empty()) return;
     if (textured) model.prepare(level, false);
     items.push_back(item);
 }
@@ -109,18 +110,42 @@ void DrawList::submit(const SceneryProgram& program) {
     draw(program, frustum);
 #ifdef RPC_GPU
     for (const auto& item : items)
-        if (item.mesh && item.mesh->has(gpu::Layer::panes)) panes.push_back({item.distance, item.mesh, models[item.first]});
+        if (item.mesh && item.mesh->has(gpu::Layer::panes))
+            panes.add(item.distance, *item.mesh, models[item.first]);
 #endif
     clear();
 }
 
-#ifdef RPC_GPU
 void DrawList::glaze(const SceneryProgram& program) {
-    std::sort(panes.begin(), panes.end(), [](const Pane& a, const Pane& b) { return a.distance > b.distance; });
-    for (const auto& pane : panes) program.recorder.geometry(*pane.mesh, pane.model, gpu::Layer::panes);
-    panes.clear();
-}
+    if (panes.empty()) return;
+#ifdef RPC_GPU
+    panes.draw(placements,
+               [&](const SceneryMesh& mesh, Matrix model) {
+                   program.recorder.geometry(mesh, model, gpu::Layer::panes);
+               },
+               [&](const StaticModel::Part& part, auto batch) { program.recorder.glass(part, batch); });
+#else
+    rlDrawRenderBatchActive();
+    float previous[4];
+    glGetFloatv(GL_BLEND_COLOR, previous);
+    rlDisableDepthMask();
+    glBlendFuncSeparate(GL_CONSTANT_COLOR, GL_ONE_MINUS_CONSTANT_COLOR, GL_ZERO, GL_ONE);
+    glUseProgram(program.shader().id);
+    glUniform1i(program.surface, 12);
+    panes.draw(placements, [](const SceneryMesh&, Matrix) {}, [&](const StaticModel::Part& part, auto batch) {
+        const float alpha = part.tint.a / 255.0f;
+        glBlendColor(alpha, alpha, alpha, alpha);
+        glUniform4fv(program.placement, 2 * static_cast<int>(batch.size()), &batch.front().position.x);
+        drawPart(part, program, static_cast<int>(batch.size()));
+    });
+    glBindVertexArray(0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glUseProgram(0);
+    glBlendColor(previous[0], previous[1], previous[2], previous[3]);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    rlEnableDepthMask();
 #endif
+}
 
 void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     // add() already rejected invisible items. Only individual faces of a light cube use a new view.
@@ -134,9 +159,9 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
                 program.recorder.geometry(*item.mesh, models[item.first]);
             continue;
         }
-        for (size_t i = 0; i < item.count; i += batch) {
-            const size_t count = std::min(batch, item.count - i);
-            program.recorder.instances(*item.parts, {placements.data() + item.first + i, count}, item.fading);
+        for (size_t i = 0; i < item.count; i += placementBatch) {
+            const size_t count = std::min(placementBatch, item.count - i);
+            program.recorder.instances(item.parts, {placements.data() + item.first + i, count}, item.fading);
         }
     }
     if (!program.recorder.shading()) return;
@@ -161,10 +186,10 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
             glDrawArrays(GL_TRIANGLES, 0, item.mesh->vertexCount);
             continue;
         }
-        for (size_t i = 0; i < item.count; i += batch) {
-            const auto count = static_cast<int>(std::min(batch, item.count - i));
+        for (size_t i = 0; i < item.count; i += placementBatch) {
+            const auto count = static_cast<int>(std::min(placementBatch, item.count - i));
             glUniform4fv(program.placement, 2 * count, &placements[item.first + i].position.x);
-            for (const auto& part : *item.parts)
+            for (const auto& part : item.parts)
                 drawPart(part, program, count);
         }
     }

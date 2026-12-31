@@ -90,7 +90,17 @@ local function chair(body, height, cut)
             assert(b.offset == a.offset and b.torso.pitch == a.torso.pitch)
             assert(abs(y(high, "head") - y(bare, "head")) < 0.0001)
         end
-        planted(high)
+        if high.motion.gait.dancing then
+            local supported = false
+            for i = 1, 2 do
+                local low, slip, down = high:contact(i)
+                assert(low > -0.0001 and (not down or low < 0.0001 and slip < 0.0001))
+                supported = supported or down
+            end
+            assert(supported and not sitting)
+        else
+            planted(high)
+        end
     end
     step(false)
     for _, sit in ipairs({true, false}) do
@@ -101,7 +111,9 @@ local function chair(body, height, cut)
                 f.player.state.emote, f.player.state.wave = emote, 2
             end
             for _ = 1, 60 do step(sit) end
-            if sit and action.arm then
+            if sit and action.available then
+                assert(high.motion.act.weight == 0 and bare.motion.act.weight == 0, action.label)
+            elseif sit and action.arm then
                 local hand = action.side == "left" and "hand_l" or "hand_r"
                 assert(abs(y(high, hand) - y(bare, hand)) < 0.0001, action.label)
             end

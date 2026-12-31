@@ -5,7 +5,8 @@ from random import Random
 
 from PIL import Image, ImageDraw
 
-from examples.inselleben.finishes import lettering
+from examples.inselleben.finishes import lettering, wood
+from examples.woodland.coating import coat, planar
 from examples.woodland.materials import CEDAR, CREAM, GOLD, OAK, TEAL, panel, placard
 
 BLUE, DARK, LIGHT = "#1A3855", "#0D2539", "#F8C562"
@@ -63,14 +64,28 @@ def coast():
     return image.resize((896, 448), Image.Resampling.LANCZOS)
 
 
+@cache
+def backdrop_finishes():
+    """Share one matte print and one oak strip across all detail levels."""
+    return coat(coast().copy(), .93), coat(wood(OAK).copy(), .74, depth=.43)
+
+
 def backdrop(m):
+    """Rest the lower rail, or the bare canvas at distance, directly on the stage."""
     m.solid("canvas", (0, 0, 2.37), (9.441, .248, 4.727))
-    placard(m, (0, 0, 2.37), (9.441, .203, 4.727), coast(), CEDAR)
+    bottom = .0135 if m.near else 0
+    top = 4.7335
+    canvas, oak = backdrop_finishes()
+    placard(m, (0, 0, (top+bottom)/2), (9.441, .203, top-bottom), canvas, CEDAR)
     if m.near:
         for x in (-4.65, -2.31, 0, 2.31, 4.65):
-            m.box(OAK, (x, .143, 2.36), (.097, .099, 4.73))
+            at = (x, .143, 2.3625)
+            post = m.box(oak, at, (.097, .099, 4.725))
+            post.uv0 = .5+planar(post, at, (2, 0, 1))/(4.725, .93)
             if m.fine:
-                m.box(OAK, (x, .279, .071), (.419, .712, .13))
+                at = (x, .279, .068)
+                foot = m.box(oak, at, (.419, .712, .136))
+                foot.uv0 = .5+planar(foot, at, (1, 0, 2))/(2.13, .419)
 
 
 @cache

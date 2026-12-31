@@ -11,30 +11,45 @@ from prop_mesh import Mesh
 
 
 # Physical repeat widths and heights of the tileable finishes.
-TILES = {"klinker": (2.4, 1.2), "esche": (1.4, 1.4), "terrazzo": (2.4, 2.4),
+TILES = {"klinker": (2.4, 1.2), "esche": (1.4, 1.4), "ablage": (3.298, .75), "terrazzo": (2.4, 2.4),
          "pflaster": (2.4, 2.4), "dielen": (2.4, 1.2), "fliesen": (1.2, 1.2),
          "polster": (.24, .24), "bezug": (.32, .32), "decke": (.48, .48),
          "vorhang": (.42, .42), "edelstahl": (.35, .28), "emaille": (.29, .29)}
 SWATCH = {key: ((i % 8 + .5) / 8, 1 - (i // 8 + .5) / 8) for i, key in enumerate(PAINT)}
 
 
-def finish(folder, key):
-    """Pack every image so the editor source is portable as well."""
+def texture(nodes, folder, key, location):
+    """Pack the image so the editor source is portable as well."""
+    image = nodes.new("ShaderNodeTexImage")
+    image.location = location
+    path = (folder / (key + ".png")).relative_to(Path.cwd())
+    image.image = bpy.data.images.load(str(path))
+    image.image.pack()
+    image.image.filepath_raw = "//" + path.as_posix()
+    return image
+
+
+def finish(folder, key, coating):
+    """Keep paint matte unless the recipe supplies a packed glTF finish."""
     material = bpy.data.materials.get(key)
     if material:
         return material
     material = bpy.data.materials.new(key)
     material.use_nodes = True
     nodes = material.node_tree.nodes
+    links = material.node_tree.links
     shader = nodes.get("Principled BSDF")
+    image = texture(nodes, folder, key, (-590, 290))
+    links.new(image.outputs["Color"], shader.inputs["Base Color"])
     shader.inputs["Roughness"].default_value = 1
-    image = nodes.new("ShaderNodeTexImage")
-    image.location = (-590, 290)
-    path = (folder / (key + ".png")).relative_to(Path.cwd())
-    image.image = bpy.data.images.load(str(path))
-    image.image.pack()
-    image.image.filepath_raw = "//" + path.as_posix()
-    material.node_tree.links.new(image.outputs["Color"], shader.inputs["Base Color"])
+    if coating:
+        packed = texture(nodes, folder, coating, (-840, -90))
+        packed.image.colorspace_settings.name = "Non-Color"
+        channels = nodes.new("ShaderNodeSeparateColor")
+        channels.location = (-480, -90)
+        links.new(packed.outputs["Color"], channels.inputs["Color"])
+        links.new(channels.outputs["Green"], shader.inputs["Roughness"])
+        links.new(channels.outputs["Blue"], shader.inputs["Metallic"])
     return material
 
 
@@ -44,8 +59,10 @@ class Parts(Mesh):
         self.lod = lod
         self.boxes = []
         self.prints = {}
+        self.finishes = {}
         self.smooth_rounds = False
         self.smooth_faces = set()
+        self.polish = None
 
     def collision(self, name, centre, size):
         if self.lod == 0:
@@ -92,8 +109,9 @@ class Parts(Mesh):
                 points.append(centre + radius * (up * cos(angle) + across * sin(angle)))
         self.extrusion(colour, points, sides, True)
 
-    def rounded(self, colour, centre, size, radius, bevel=0, upright=False, steps=3, pitch=0, rim=None):
-        """Extrude a rounded outline. An optional (width, depth) rim recesses the top."""
+    def rounded(self, colour, centre, size, radius, bevel=0, upright=False, steps=3, pitch=0,
+                rim=None, artwork=None):
+        """Extrude a rounded outline, optionally recessing the cap and printing directly on it."""
         x, y, z = (s / 2 for s in size)
         if upright:
             y, z = z, y
@@ -113,7 +131,13 @@ class Parts(Mesh):
             rings.extend([(z, radius - width), (z - depth, radius - width)])
         points = [Vector(centre) + turn @ Vector((u + r * c, v + r * s, h))
                   for h, r in rings for u, v, c, s in outline]
+        cap = len(self.faces) + 1
         self.extrusion(colour, points, len(outline), self.smooth_rounds and not rim)
+        if artwork:
+            r = rings[-1][1]
+            self.indices[cap] = self.slots.setdefault(artwork, len(self.slots))
+            self.prints[cap] = [(.5 + (u + r * c) / (2 * x), .5 + (v + r * s) / (2 * y))
+                                for u, v, c, s in outline]
 
     def extrusion(self, colour, points, n, smooth):
         faces = [tuple(reversed(range(n))), tuple(range(len(points) - n, len(points)))]
@@ -151,21 +175,23 @@ class Parts(Mesh):
             mat = "lack" if key in SWATCH else key
             if mat not in slots:
                 slots[mat] = len(mesh.materials)
-                mesh.materials.append(finish(folder, mat))
+                mesh.materials.append(finish(folder, mat, self.finishes.get(mat)))
             face.material_index = slots[mat]
             face.use_smooth = face.index in self.smooth_faces
             for i, loop in enumerate(face.loop_indices):
                 if key in SWATCH:
                     point = SWATCH[key]
-                elif key in TILES:
+                elif face.index in self.prints:
+                    point = self.prints[face.index][i]
+                else:
                     x, y, z = mesh.vertices[mesh.loops[loop].vertex_index].co
                     nx, ny, nz = map(abs, face.normal)
                     u, v = (x, y) if nz > max(nx, ny) else (x if ny > nx else y, z)
                     w, h = TILES[key]
                     point = u / w, v / h
-                else:
-                    point = self.prints[face.index][i]
                 uv.data[loop].uv = point
+        if self.polish:
+            self.polish(mesh)
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         return obj

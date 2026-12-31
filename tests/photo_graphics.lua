@@ -1,5 +1,6 @@
 local Fixture = require("tests.admin.fixture")
 local Sender = require("engine.photos.client")
+local Wire = require("engine.photos.wire")
 local Options = require("games.linden.settings.options")
 local Layout = require("games.linden.photos.layout")
 
@@ -25,14 +26,30 @@ return function(client, game)
     local function act(name) photo:act(client, name) end
     local function click(name)
         local box = Layout.new()[name]
-        act(assert(Layout.click(photo.mode,box.cx,box.cy)))
+        local action = Layout.click(photo.mode,box.cx,box.cy)
+        assert(action==name)
+        act(action)
+    end
+    local function share()
+        -- Saving the confirmation screen can take longer than the double-click guard.
+        local before = clock.now()
+        click("share")
+        assert(photo.mode=="confirm" and #sent==0)
+        click("post")
+        assert(photo.mode=="confirm" and not session.photos.key and #sent==0, "double-click")
+        assert(photo.armed >= before+0.4 and photo.armed <= clock.now()+0.4)
+    end
+    local function retry()
+        while clock.now()<photo.armed do clock.sleep(5) end
+        click("post")
     end
     local function confirm()
-        click("share")
-        photo.armed=0
-        click("post")
-        assert(#sent==1 and sent[1]:match("start ") and session.photos.data==pictures.attachment())
-        return session.photos.data
+        share()
+        retry()
+        local data = pictures.attachment()
+        assert(photo.mode=="review" and session.photos.data==data and #sent==1)
+        assert(sent[1]==Wire.packet(session.photos.key, "start "..#data))
+        return data
     end
     local function press(code, keys, wheel)
         local oldInput, focused = input, window.focused
@@ -144,17 +161,12 @@ return function(client, game)
     assert(photo.mode=="review" and #sent==0)
     draw("vorschau")
     assert(photo.reviewed and photo:shareable(session))
-    click("share")
-    assert(photo.mode=="confirm" and #sent==0)
+    share()
     draw("freigabe")
-    click("post")
-    assert(#sent==0, "double-click")
     local admin = inbox.admin
     inbox.admin = nil
-    photo.mode = "confirm"
-    photo.armed = 0
-    click("post")
-    assert(#sent==0)
+    retry()
+    assert(#sent==0 and not session.photos.key)
     photo:update(client)
     assert(photo.mode=="review" and not photo:shareable(session))
     draw("privat")

@@ -1,7 +1,11 @@
-// Salt collects in mortar and on rough edges.
-void masonry(bool salt, Grain surface, vec4 fleck, float exposure, float near, inout vec3 color, inout Finish finish) {
+// Geometry::wallUV stores half the building span here. Loose hardware and garden walls have none.
+bool hasWallUV() {
+    return secondary.x >= 0.01;
+}
+
+// Salt collects in mortar and on rough edges left by receding water.
+void masonry(bool salt, float joint, vec4 fleck, float exposure, float near, inout vec3 color, inout Finish finish) {
     float rough = 0.39 * fleck.a + 0.27 * fleck.g + 0.34 * fleck.r;
-    float joint = 1.0 - smoothstep(0.23, 0.87, surface.height);
     float chalk = smoothstep(0.50, 0.77, rough + 0.19 * joint);
     float deposit = near * exposure * chalk;
     vec3 lime = salt ? vec3(0.89, 0.85, 0.76) : vec3(0.73, 0.67, 0.57);
@@ -9,31 +13,58 @@ void masonry(bool salt, Grain surface, vec4 fleck, float exposure, float near, i
     finish.gloss *= 1.0 - deposit;
 }
 
-// The corner pipes stand 54 cm in from a terrace's party line. Moisture rises unevenly
-// from the paving, even when the street climbs a steep hill.
-vec2 wetWall(vec4 stain, vec4 fleck) {
-    float edge = secondary.x - abs(uv.x);
-    float pipe = 1.0 - smoothstep(0.06, 0.21 + 0.23 * stain.g, abs(edge - 0.54));
-    float high = 0.20 + 0.82 * stain.a + 0.30 * (fleck.r - 0.5);
-    float base = 1.0 - smoothstep(high - 0.35, high + 0.16, uv.y);
-    return vec2(base, pipe) * step(0.01, secondary.x);
+const float splashHeight = 0.33;
+
+// The first value feeds porous walls, the second is dirt splashed onto any surface, including steel.
+vec2 pavingWater(float stain, float grit) {
+    vec4 dirt;
+    float runoff = pavingRunoff(dirt);
+    float pool = smoothstep(0.36, 0.67, 0.56 * dirt.r + 0.44 * stain);
+    float reach = 1.0 - smoothstep(0.0, mix(0.12, splashHeight, runoff), uv.y);
+    return vec2(0.09 + 0.43 * pool + 0.15 * runoff, reach * (0.21 + 0.52 * runoff + 0.27 * grit));
 }
 
-// A tall noise field follows gravity, while the finer paint chips stay roughly circular.
-void patina(int tag, bool bent, float dist, inout vec3 color, inout Finish finish) {
+struct Damp {
+    float base, rim, splash, leak;
+};
+
+// The corner pipes stand 54 cm in from a terrace's party line. Sheltered pores
+// wick water higher up the wall and leave a broken tide mark as they dry.
+Damp wetWall(vec4 stain, vec4 fleck, float flow, float wick) {
+    if (!hasWallUV()) return Damp(0.0, 0.0, 0.0, 0.0);
+    float edge = secondary.x - abs(uv.x);
+    float pipe = 1.0 - smoothstep(0.06, 0.21 + 0.23 * stain.g, abs(edge - 0.54));
+    float leak = pipe * smoothstep(0.29, 0.62, flow) * (0.25 + 0.75 * stain.a);
+    if (uv.y > 1.30) return Damp(0.0, 0.0, 0.0, leak);
+    vec2 paving = pavingWater(stain.a, fleck.g);
+    float rise = paving.x + 0.16 * leak + wick;
+    float line = uv.y - rise - 0.20 * (fleck.r - 0.5) - 0.08 * (fleck.a - 0.5);
+    float base = 1.0 - smoothstep(-0.19, 0.06, line);
+    float rim = (1.0 - smoothstep(0.0, 0.075, abs(line))) * smoothstep(0.40, 0.64, fleck.a);
+    return Damp(base, rim, paving.y, leak);
+}
+
+// South-facing walls (+Z at noon) dry faster after a shower. Heavy rain keeps both faces wet.
+float wallMoisture(float shade) {
+    float retained = smoothstep(0.35 * (1.0 - shade), 1.0, weather.w);
+    return mix(retained, weather.w, rainfall()) * (1.0 - cold());
+}
+
+// Shelter keeps fresh rain off the old streaks without erasing them.
+void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     bool salt = tag == 0x3c;
     int layer = salt ? BRICK : tag - 0x30;
     Grain surface = material(layer, face, vec2(0.0));
     vec4 stain = noiseOn(face, 0.053);
-    float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, -0.37)), 0.0, 1.0);
+    bool wall = face.up.y >= 0.94 && hasWallUV();
+    float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, wall ? 0.37 : -0.37)), 0.0, 1.0);
     apply(surface, face, color, finish);
     color *= 1.0 + 0.24 * (stain.r - 0.5);
     float near = 1.0 - smoothstep(16.0, 79.0, dist);
     if (near <= 0.0) return;
     vec4 fleck = noiseOn(face, 0.69);
     float island = 0.68 * stain.a + 0.32 * fleck.r;
-    vec2 wet = wetWall(stain, fleck);
     if (layer == ROOF || layer == CONCRETE) {
         float shadeMoss = smoothstep(0.56, 0.78, island + 0.16 * shade);
         float recess = 1.0 - 0.41 * surface.height;
@@ -44,25 +75,35 @@ void patina(int tag, bool bent, float dist, inout vec3 color, inout Finish finis
     vec4 streak = noiseOn(Face(face.side, 0.083 * face.up), 0.29);
     float runoff = smoothstep(0.48, 0.735, 0.55 * stain.r + 0.45 * streak.r);
     float drip = smoothstep(0.55, 0.81, streak.a) * smoothstep(0.40, 0.67, stain.a);
+    float recess = 1.0 - smoothstep(0.23, 0.87, surface.height);
+    Damp wet = wetWall(stain, fleck, streak.a, 0.14 * shade + 0.08 * recess);
     color *= 1.0 - near * (runoff * vec3(0.23, 0.23, 0.19) + drip * vec3(0.20, 0.26, 0.31));
-    float leak = wet.y * smoothstep(0.29, 0.62, streak.a) * (0.25 + 0.75 * stain.a);
-    color *= 1.0 - near * (wet.x * 0.24 + leak * 0.36) * vec3(1.0, 0.96, 0.86);
-    float bloom = max(smoothstep(0.53, 0.745, island), 0.70 * wet.x + 0.42 * leak);
     if (layer == BRICK) {
-        masonry(salt, surface, fleck, min(1.0, bloom + 0.34 * wet.x), near, color, finish);
+        float bloom = max(smoothstep(0.53, 0.745, island), 0.38 * wet.base + 0.60 * wet.rim + 0.42 * wet.leak);
+        masonry(salt, recess, fleck, min(1.0, bloom), near, color, finish);
     } else if (layer == PLASTER) {
-        float chip = 0.57 * island + 0.28 * fleck.a + 0.15 * streak.r + 0.075 * wet.x;
+        float chip = 0.57 * island + 0.28 * fleck.a + 0.15 * streak.r + 0.05 * (wet.base + wet.rim);
         float edge = smoothstep(0.67, 0.71, chip);
         color *= 1.0 - near * 0.24 * edge;
         color = mix(color, vec3(0.55, 0.48, 0.38) * (0.73 + 0.43 * fleck.g), near * smoothstep(0.70, 0.74, chip));
     } else if (layer == PLANKS) {
         float bare = smoothstep(0.54, 0.76, 0.38 * streak.a + 0.39 * island + 0.23 * fleck.g);
-        color = mix(color, vec3(0.61, 0.53, 0.43) * surface.tone, near * bare * 0.78);
+        vec3 wood = mix(vec3(0.61, 0.53, 0.43), vec3(0.43, 0.45, 0.39), wet.base * shade);
+        color = mix(color, wood * surface.tone, near * bare * 0.78);
     }
+    if (!wall) return;
+    if (layer == CONCRETE || layer == PLASTER)
+        color = mix(color, vec3(0.79, 0.77, 0.70), near * wet.rim * (0.13 - 0.07 * shade));
+    float grime = wet.splash + wet.base * recess * (0.25 + 0.60 * fleck.g);
+    color *= 1.0 - near * (wet.base * (0.08 + 0.10 * shade) + 0.25 * wet.leak + 0.14 * grime);
+    float running = pouring() * max(wet.splash, max(wet.leak, drip));
+    float fresh = near * rainExposure * max(running, wallMoisture(shade) * wet.base);
+    color *= 1.0 - fresh * vec3(0.19, 0.17, 0.15);
+    finish.gloss = mix(finish.gloss, 0.48, fresh * (0.68 - 0.36 * recess));
 }
 
-// Blisters break through painted steel in clusters, leaving thinner rust trails below them.
-void iron(bool bent, float dist, inout vec3 color, inout Finish finish) {
+// Steel takes road spray but does not wick water. Only exposed paint shines in rain.
+void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     float near = 1.0 - smoothstep(9.0, 62.0, dist);
     Face face = faceOf(finish.normal, bent);
     finish.gloss = 0.32;
@@ -70,7 +111,8 @@ void iron(bool bent, float dist, inout vec3 color, inout Finish finish) {
     vec4 group = noiseOn(face, 0.164);
     vec4 chip = noiseOn(face, 1.58);
     vec4 flow = noiseOn(Face(face.side, 0.105 * face.up), 0.43);
-    float splash = wetWall(group, chip).x;
+    float splash = 0.0;
+    if (face.up.y >= 0.94 && hasWallUV() && uv.y < splashHeight) splash = pavingWater(group.a, chip.g).y;
     float rust = smoothstep(0.661, 0.764, 0.49 * group.r + 0.36 * chip.a + 0.15 * chip.r + 0.081 * splash);
     float trail = smoothstep(0.51, 0.73, flow.r) * smoothstep(0.43, 0.70, group.a);
     color *= 1.0 + near * ((group.a - 0.5) * 0.31 + (chip.g - 0.5) * 0.14);
@@ -78,4 +120,7 @@ void iron(bool bent, float dist, inout vec3 color, inout Finish finish) {
     vec3 oxide = mix(vec3(0.22, 0.099, 0.045), vec3(0.69, 0.35, 0.12), chip.g);
     color = mix(color, oxide, near * rust);
     finish.gloss *= 1.0 - near * rust;
+    float fresh = near * rainExposure * pouring() * splash;
+    color *= 1.0 - 0.16 * fresh;
+    finish.gloss = mix(finish.gloss, 0.56, fresh * (1.0 - rust));
 }

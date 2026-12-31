@@ -53,6 +53,40 @@ def reception():
     return image
 
 
+def appointment():
+    """A blank pocket card in the same colours as the intake form."""
+    image = Image.new("RGB", (340, 216), MILK)
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 339, 63), SEA)
+    heart(d, 46, 32, 23)
+    label(d, (96, 32), "Ihr Termin", 37, MILK, "lm")
+    for y, title in ((84, "Datum"), (115, "Uhrzeit")):
+        label(d, (20, y), title, 20, NAVY, "lm")
+        d.line((112, y + 9, 316, y + 9), "#79a7a5", 2)
+    d.rectangle((0, 150, 339, 215), MINT)
+    return image
+
+
+def tissues():
+    """Share one sheet between the embossed paper and the wraparound sunset."""
+    sleeve = Image.new("RGB", (3072, 256), "#b3ded1")
+    d = ImageDraw.Draw(sleeve)
+    d.ellipse((2448, 32, 2576, 160), SUN)
+    for y, phase, colour in ((31, 0, MINT), (40, 2, "#41aba4"), (51, 4, SEA)):
+        wave = [(x, 4 * y + 24 * sin(tau * x / 768 + phase)) for x in range(3073)]
+        d.polygon([(0, 256), *wave, (3072, 256)], colour)
+    for x, y in ((2272, 72), (2364, 48)):
+        d.line(((x - 24, y), (x, y + 12), (x + 24, y)), SEA, 8, joint="curve")
+    image = Image.new("RGB", (768, 256), "#fffdf4")
+    image.paste(sleeve.resize((768, 64), Image.Resampling.LANCZOS), (0, 192))
+    d = ImageDraw.Draw(image)
+    for x in range(8, 768, 16):
+        for row in (15, 21):
+            y = row + 3 * sin(tau * x / 128)
+            d.ellipse((x - 3, y - 1, x + 3, y + 1), "#d8e6e5")
+    return image
+
+
 def quay():
     """A small screen print of two sailboats off the red beacon."""
     image = Image.new("RGB", (768, 480), "#a1d9d4")
@@ -149,6 +183,7 @@ def chart():
 
 def generate(folder):
     for name, sheet in {"werte": vitals(), "anmeldung": reception(), "hafen": quay(),
+                        "termin": appointment(), "tuch": tissues(),
                         "tasten": keyboard(), "kurve": chart(),
                         "zeit": clock(), "inselpost": newspaper()}.items():
         sheet.save(folder / (name + ".png"))

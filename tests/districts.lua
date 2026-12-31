@@ -85,3 +85,4 @@ for cell in pairs(cells) do
 end
 assert(seen == #rows and lit == stores)
 assert(#rows >= 500 and streets >= 130 and stores >= 120)
+require("tests.quay_shelves")

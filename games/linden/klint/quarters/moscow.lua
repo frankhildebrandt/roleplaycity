@@ -1,8 +1,15 @@
 local M = require("games.linden.scenery.materials")
+local Cloth = require("games.linden.klint.quarters.cloth")
+local Patina = require("games.linden.klint.quarters.patina")
+local face = require("games.linden.scenery.traces.paint").face
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").moscow
 local petrol, brass = M.iron+0x17484d, M.iron+0xcf9952
 local jade, cream = M.iron+0x40988c, M.iron+0xffe6af
 local clay, saffron = M.iron+0xb44832, M.iron+0xf2a539
 local timber = M.exterior(M.planks)+0x80462d
+local blossoms = {[clay]=plans.clay, [cream]=plans.cream}
 
 -- Enamel wedges and a raised sun share the same centre on the brass sill.
 local function sunrise(k, x, y, z, width, height, color)
@@ -41,6 +48,7 @@ local function entrance(k, b, color)
         k:box(u,2.1,0.14,0.21,1.66,0.34,petrol)
         k:box(u,2.15,0.37,0.14,1.04,0.15,0x01ffce83)
         if k.detail == 0 then
+            Patina.runs(k,x+s*w*0.31,3.85,0.311,0.193,M.wear+0x568378)
             for i = -1, 1 do
                 k:box(u,2.15+i*0.51,0.37,0.24,0.065,0.24,brass)
             end
@@ -56,6 +64,10 @@ end
 
 local function tower(k, b)
     entrance(k,b,brass)
+    if k.detail==0 then
+        Patina.chip(k,-0.27,0.432,0.162,0.62,0.086,M.iron+0x997e5b)
+        Patina.chip(k,0.16,0.259,0.176,0.83,0.061,M.iron+0x694e37)
+    end
     local pitch = floorPitch(b)
     for s = -1, 1, 2 do
         k:box(s*2.52,4.12+3*pitch,1.08,0.31,6*pitch,0.26,petrol)
@@ -76,25 +88,41 @@ end
 local function flowers(k, x, y, z, color)
     k:box(x,y,z,1.54,0.28,0.42,timber)
     k:box(x,y+0.13,z,1.61,0.06,0.46,brass)
-    for i = -1, 1 do
-        local u = x+i*0.47
-        k:oval(u,y+0.29,z+0.04,0.31,0.26,0.28,6,M.leaves+0x527432)
-        if k.detail == 0 then
-            k:ball(u+0.06,y+0.43,z+0.2,0.12,color)
-            k:ball(u-0.11,y+0.28,z+0.29,0.09,color)
-        end
+    local earth = k:at(x,y+0.166,z)
+    Crate.bed(earth,1.46,0.34,0,M.soil+0x493024)
+    sill(earth,1.46,blossoms[color])
+end
+
+-- Fold a worn runner over a free handrail, clear of the projecting enamel and planters.
+local function runner(k,ground,trim)
+    local wool = M.wear+ground%0x1000000
+    local thread = M.wear+trim%0x1000000
+    local side = trim==cream and -1 or 1
+    Cloth.runner(k,wool,thread,side)
+    for s=-1,1,2 do
+        k:tri(-s*0.372,-0.48,0.169, s*0.372,-0.48,0.169, 0,-0.48+s*0.298,0.169,thread)
     end
+    face(k,0,-0.48,0.175,0.16,0.16,wool,45)
+    face(k,side*0.355,-0.792,0.169,0.132,0.164,M.wear+0x987357,-side*7)
 end
 
 -- The balconies of the real flats carry the suns, planters stand on every second rail.
 local function balconies(k, b, bright, bloom)
     local home = b.homes
+    local aired = false
     for n = 1, home.top do
         for i,s in ipairs(home.plans[n].spaces) do
             if s.kind=="balcony" and s.z1>0 then
                 local x,y,z = (s.x1+s.x2)/2,home.heights[n],s.z2-home.d/2-0.06
                 sunrise(k,x,y+0.51,z,(s.x2-s.x1)*0.7,0.74,n%2==0 and bright or clay)
-                if (n+i)%2==0 then flowers(k,x,y+1.04,z-0.02,bloom) end
+                if (n+i)%2==0 then
+                    flowers(k,x,y+1.04,z-0.02,bloom)
+                    if k.detail==0 and n<3 then Patina.runs(k,x-0.31,y+1.14,z+0.196,0.217,0x50331f) end
+                elseif k.detail==0 and n==1 and not aired then
+                    local endBay = x+(x<0 and 1 or -1)*(s.x2-s.x1)*0.31
+                    runner(k:at(endBay,y+1.08,z-0.06),bloom==cream and petrol or bloom,bright)
+                    aired = true
+                end
             end
         end
     end

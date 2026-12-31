@@ -1,12 +1,14 @@
 local Plan = require("games.linden.klint.plan")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
 local repairs = require("games.linden.scenery.traces.models.repairs")
 local Grime = require("games.linden.klint.grime")
 local bulk = require("games.linden.scenery.traces.models.bulk")
 local yard = require("games.linden.scenery.traces.models.yard")
 local Walk = require("games.linden.klint.sidewalk")
 local Signals = require("games.linden.klint.signals")
+local signalBase = require("games.linden.klint.signal_base")
 local Stop = require("games.linden.klint.lanes.stop")
 local Profile = require("games.linden.klint.lanes.profile")
 local Street = {}
@@ -14,6 +16,7 @@ local iron, asphalt = M.iron+0x343936, Walk.asphalt
 local Markings = require("games.linden.klint.markings")
 local doorstep = require("games.linden.klint.homes.doorstep")
 local horizon = {x=0,z=0}
+local disc = {1,1,1,1,1,1,1,1,1,1,1,1}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
 
 -- A waste barrel and whatever somebody has left beside it.
@@ -78,8 +81,9 @@ end
 
 -- The light and the signal arm project over perpendicular streets.
 local function lamp(k, signal)
-    k:post(0,0,0,0.18,0.6,iron)
-    k:post(0,0.6,0,0.105,5.9,iron,0.07)
+    local close = signal and k.detail == 0
+    if close then signalBase(k,signal) else k:post(0,0,0,0.18,0.6,iron) end
+    k:post(0,0.6,0,0.105,5.9,iron,0.07,close and 12 or 8)
     k:rod(0,5.7,0, 0,6.55,2.4,0.06,iron)
     k:box(0,6.55,1.6,0.13,0.12,3.2,iron)
     k:box(0,6.53,3.4,0.41,0.21,0.98,iron)
@@ -99,13 +103,13 @@ local function lane(k, s, t, seed, arcade, cuts, apron, cell, spans)
     local u = 16+seed%26
     k:post(u*s,0.03,3.4*t,0.42,0.012,iron,nil,12)
     if k.detail > 0 then return end
-    k:post(u*s,0.04,3.4*t,0.34,0.006,0x50504a,nil,12)
-    for i = -2, 2 do k:box(u*s,0.048,3.4*t+i*0.09,0.49,0.003,0.023,iron) end
+    Paint.spot(k,u*s,0.046,3.4*t,0.34,0.34,0x50504a,disc)
+    for i = -2, 2 do Paint.sheet(k,u*s,0.0495,3.4*t+i*0.09,0.49,0.023,iron) end
     if seed%5==1 then repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20)) end
     Grime.street(k,s,t,seed,style,cuts[1][2])
     local drain = (road-0.23)*t
-    k:box(16*s,0.036,drain,1.04,0.01,0.38,iron)
-    for i = -4, 4 do k:box(16*s+i*0.11,0.043,drain,0.05,0.01,0.34,0x181b1c) end
+    k:box(16*s,0.0385,drain,1.04,0.015,0.38,iron)
+    for i = -4, 4 do Paint.sheet(k,16*s+i*0.11,0.048,drain,0.05,0.34,0x181b1c) end
 end
 
 function Street.draw(g, cell, detail)

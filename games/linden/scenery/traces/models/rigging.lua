@@ -1,6 +1,47 @@
 local P = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
+local Materials = require("games.linden.scenery.materials")
 local M = {}
+
+-- A hawser spreads sideways under a wheel. Each station gives X, Z, half-width and height.
+local hawser = {
+    {-0.637,-0.089,0.027,0.054}, {-0.592,-0.084,0.03,0.059,C.red},
+    {-0.549,-0.077,0.03,0.059}, {-0.41,-0.039,0.027,0.054},
+    {-0.238,0.035,0.028,0.053}, {-0.151,0.056,0.036,0.038},
+    {-0.102,0.054,0.056,0.013,0x80664c}, {0.083,0.028,0.053,0.011},
+    {0.135,0.022,0.034,0.044}, {0.294,-0.016,0.027,0.054}, {0.409,-0.013,0.026,0.049},
+}
+local strand = {{0,-0.51,0x937149}, {0.58,-1,C.rope}, {1,-0.34,0xd1b47e},
+                {0.91,0.44,C.rope}, {0.46,1,0x907153}, {0,0.62}}
+
+local function fibre(station, p)
+    return station[1], station[4]*p[1], station[2]+station[3]*p[2]
+end
+
+function M.quetschtau(k)
+    for i = 1, #hawser-1 do
+        local a, b = hawser[i], hawser[i+1]
+        for j = 1, #strand-1 do
+            local p, q = strand[j], strand[j+1]
+            local x,y,z = fibre(a,p)
+            local u,v,w = fibre(a,q)
+            local r,s,t = fibre(b,q)
+            local l,m,n = fibre(b,p)
+            local color = a[5] or Materials.sand+p[3]
+            local twist = j == 3 and i%2 == 0 and not a[5]
+            k:tri(x,y,z, u,v,w, r,s,t, color)
+            k:tri(x,y,z, r,s,t, l,m,n, twist and Materials.sand+C.rope or color)
+            if i == 1 then k:tri(x,0,a[2], u,v,w, x,y,z,0x997345) end
+            if i == #hawser-1 then k:tri(r,0,b[2], l,m,n, r,s,t,0x997345) end
+        end
+    end
+    for i = -1, 1 do
+        local z = -0.013+i*0.016
+        local color = i == 0 and 0xd5b985 or C.rope
+        k:tube(0.406,0.023,z, 0.531,0.013,z+i*0.026, 0.012,0.013,4,color)
+        k:tube(0.531,0.013,z+i*0.026, 0.649-i*0.027,0.005,z+i*0.086+0.022, 0.013,0.005,3,color)
+    end
+end
 
 function M.tauraute(k)
     for i = -2, 2 do
@@ -38,12 +79,19 @@ function M.achterleine(k)
     k:cord(0.024,C.teal,{0,0.026,0, -0.251,0.026,-0.204, -0.518,0.026,-0.162})
 end
 
+-- The corks sit clear of each bend. The bare span between them sags to the quay.
 function M.korkleine(k)
     local x, z = -0.613, 0
+    local cord = Materials.sand+0x886040
     for i = 1, 7 do
         local u, v = x+0.176,math.sin(i*1.3)*0.119
-        k:rod(x,0.042,z, u,0.042,v, 0.012,C.oak,4)
-        if i ~= 4 then k:rod(x,0.042,z, (x+u)/2,0.042,(z+v)/2, 0.042,i%3 == 0 and C.red or C.rope,6) end
+        if i == 4 then
+            k:cord(0.012,cord,{x,0.042,z, x+0.081,0.012,z+0.033, u,0.042,v})
+        else
+            local cork = i%3 == 0 and C.red or Materials.plaster+C.rope
+            k:rod(x,0.042,z, u,0.042,v, 0.012,cord)
+            k:rod(x+0.022,0.042,z+(v-z)/8, x+0.11,0.042,z+5*(v-z)/8, 0.042,cork,8)
+        end
         x, z = u, v
     end
 end
@@ -76,7 +124,7 @@ function M.takelblock(k)
     k:box(0,0.144,-0.031, 0.041,0.022,0.31,C.iron)
     k:post(0,0.155,0, 0.026,0.019,C.zinc,0.026,6)
     k:loop(0,0.108,-0.213, 0.051,0.074,0.018,C.zinc)
-    k:box(0,0.084,-0.154, 0.041,0.14,0.041,C.iron)
+    k:box(0,0.074,-0.154, 0.041,0.118,0.041,C.iron)
 end
 
 function M.schaekel(k)
@@ -100,15 +148,21 @@ function M.leinenhaspel(k)
         k:box(s*0.142,0.031,0, 0.047,0.062,0.31,C.wood)
         k:box(0,0.031,s*0.089, 0.243,0.046,0.033,C.pine)
     end
-    for i = -3, 3 do k:rod(-0.191,0.077,i*0.024, 0.191,0.077,i*0.024, 0.013,C.rope,4) end
-    k:box(0,0.096,0, 0.039,0.014,0.199,C.navy)
+    for i = -3, 3 do k:rod(-0.191,0.073,i*0.024, 0.191,0.073,i*0.024, 0.011,C.rope,4) end
+    k:box(0,0.091,0, 0.039,0.014,0.199,C.navy)
 end
 
+-- Leave the eye around the shuttle's tongue open and the winding proud of the shaft.
 function M.netznadel(k)
-    k:box(0,0.009,0.034, 0.041,0.018,0.259,C.yellow)
-    k:tri(-0.021,0.018,-0.094, 0.021,0.018,-0.094, 0,0.013,-0.18,C.ochre)
-    for s = -1, 1, 2 do k:box(s*0.023,0.011,0.165, 0.015,0.022,0.058,C.ochre) end
-    for i = 1, 4 do k:box(0,0.014,-0.041+i*0.019, 0.059,0.028,0.017,C.teal) end
+    k:box(0,0.027,0.041, 0.041,0.012,0.196,C.yellow)
+    for s = -1, 1, 2 do
+        k:cord(0.007,C.yellow,{s*0.017,0.027,-0.05, s*0.018,0.018,-0.123, 0,0.007,-0.173})
+        k:rod(s*0.017,0.026,0.13, s*0.022,0.011,0.194, 0.011,C.ochre,6)
+    end
+    k:tube(0,0.027,-0.057, 0,0.015,-0.133, 0.006,0,4,C.ochre)
+    k:tube(0,0.028,-0.033, 0,0.028,-0.01, 0.026,0.028,6,C.teal)
+    k:rod(0,0.028,-0.01, 0,0.028,0.002, 0.028,C.mint,6)
+    k:tube(0,0.028,0.002, 0,0.028,0.042, 0.028,0.026,6,C.teal)
 end
 
 function M.knotenprobe(k)
@@ -123,7 +177,12 @@ function M.netzflicken(k)
         P.sheet(k,0.104*i,0.007,0, 0.013,0.461,C.navy)
         P.sheet(k,0,0.008,0.105*i, 0.457,0.012,C.teal)
     end
-    P.stroke(k,0.009,0.017,C.ochre, {-0.21,0.105, -0.106,0, 0,0.105, 0.104,0, 0.204,0.108})
+    for i = -2, 1 do
+        local x, z = 0.104*i, 0.105*(1-i%2)
+        local u, v = x+0.104, 0.105-z
+        k:tri(x,0.01,z-0.012, x,0.01,z+0.012, u,0.01,v+0.012,C.ochre)
+        k:tri(x,0.01,z-0.012, u,0.01,v+0.012, u,0.01,v-0.012,C.ochre)
+    end
     for i = -1, 1 do k:ball(i*0.105,0.021,0.105, 0.021,C.rope) end
 end
 

@@ -1,12 +1,14 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Decks = require("games.linden.klint.parking.decks")
+local Garage = require("games.linden.klint.parking.garage")
+local wheelstop = require("games.linden.klint.parking.wheelstop")
 local Markings = {}
 local ivory,amber = M.chalk+0xe6e1d0,M.chalk+0xf2bc42
 local iron = M.iron+0x283335
 
 -- The wheel stop sits behind the usable length of each space.
-local function bay(k,x,z,width,accessible)
+local function bay(k,x,z,width,accessible,distance)
     local r = width/2
     if accessible then
         Paint.sheet(k,x,0.008,z,1.7,1.7,M.chalk+0x316695)
@@ -22,13 +24,17 @@ local function bay(k,x,z,width,accessible)
     end
     Paint.sheet(k,x-r,0.016,z,0.12,5.2,ivory)
     Paint.sheet(k,x,0.016,z+2.55,width,0.12,ivory)
-    k:box(x,0.061,z+2.36,1.57,0.122,0.19,iron)
-    for s=-1,1,2 do k:box(x+s*0.49,0.065,z+2.36,0.28,0.132,0.2,amber) end
+    local stop = z+2.36
+    if k.detail==0 then return wheelstop(k,x,stop,distance) end
+    k:box(x,0.061,stop,1.57,0.122,0.19,iron)
+    for s=-1,1,2 do k:box(x+s*0.49,0.065,stop,0.28,0.132,0.2,amber) end
 end
 
-local function row(k,centre,z,n,width,accessible)
+-- The spaces nearest the entrance or lift see the most arrivals.
+local function row(k,centre,z,n,width,nearest,hasAccessibleBay)
     for i=1,n do
-        bay(k,centre+(i-(n+1)/2)*width,z,width,i==accessible)
+        local x = centre+(i-(n+1)/2)*width
+        bay(k,x,z,width,hasAccessibleBay and i==nearest,math.abs(i-nearest))
     end
     Paint.sheet(k,centre+n*width/2,0.016,z,0.12,5.2,ivory)
 end
@@ -47,7 +53,7 @@ end
 function Markings.lot(k,p)
     for s=-1,1,2 do
         local side = k:at(0,0,0,s*90)
-        row(side,0,6.16,p.pairs,3.04,s==1 and 1 or p.pairs)
+        row(side,0,6.16,p.pairs,3.04,s==1 and 1 or p.pairs,true)
         Paint.sheet(side,0,0.008,10,3.04*p.pairs,1.9,M.chalk+0x75786f)
     end
 end
@@ -59,15 +65,20 @@ local function strip(k,a,b,left,right,lift,color)
     k:tri(a,y,left,b,h,right,b,h,left,color)
 end
 
+-- Merge the straight grade in close-up, keeping both easements and the distant meshes intact.
 local function ramp(k)
-    for j=-10,9 do
-        strip(k,j,j+1,-16,-8.8,0,M.concrete+0x666762)
-        strip(k,j,j+1,-8.8,-16,-0.18,M.concrete+0x8c8d87)
+    local a = -10
+    while a<10 do
+        local b = k.detail==0 and a==-8 and 8 or a+1
+        strip(k,a,b,-16,-8.8,0,M.concrete+0x666762)
+        strip(k,a,b,-8.8,-16,-0.18,M.concrete+0x8c8d87)
         if k.detail<2 then
-            strip(k,j,j+1,-12.46,-12.34,0.011,amber)
-            for _,z in ipairs({-15.56,-9.24}) do strip(k,j,j+1,z-0.05,z+0.05,0.012,ivory) end
+            strip(k,a,b,-12.46,-12.34,0.011,amber)
+            for _,z in ipairs({-15.56,-9.24}) do strip(k,a,b,z-0.05,z+0.05,0.012,ivory) end
         end
+        a = b
     end
+    if k.detail==0 then Garage.rampTracks(k) end
     if k.detail<2 then
         for _,v in ipairs({-15.73,-8.93}) do
             for i=-9,9,3 do
@@ -89,11 +100,11 @@ function Markings.garage(k,p)
         if k.detail<2 then
             local back = level:at(0,0,0,180)
             if n==0 then
-                row(back,0,5.87,8,2.65)
-                for s=-1,1,2 do row(level,6.92*s,5.87,2,3.32,s==1 and 1 or 2) end
+                row(back,0,5.87,8,2.65,4.5)
+                for s=-1,1,2 do row(level,6.92*s,5.87,2,3.32,s==1 and 1 or 2,true) end
             else
-                row(back,0,5.87,7,2.83)
-                row(level,0,5.87,7,2.83)
+                row(back,0,5.87,7,2.83,1)
+                row(level,0,5.87,7,2.83,7)
             end
             Paint.sheet(level,0,0.008,9.58,31,1.92,M.chalk+0x778679)
             for i=-4,4 do Paint.sheet(level,i*0.81,0.012,9.58,0.36,1.74,ivory) end

@@ -151,6 +151,8 @@ void clothSurface(inout vec3 base, inout vec3 n) {
     if (cloth >= LEATHER && cloth <= LATEX) base *= 0.84;
 }
 
+vec3 clothWeft;
+
 // Satin and silk stretch the highlight across the threads. Lacquer adds a wide glow around its sharp one.
 vec3 clothShine(vec3 base, vec3 n, vec3 v, vec3 l) {
     vec4 look = optics();
@@ -160,8 +162,7 @@ vec3 clothShine(vec3 base, vec3 n, vec3 v, vec3 l) {
     float facing = max(dot(n, h), 0.0);
     float spot = pow(facing, look.y);
     if (cloth == SATIN || cloth == SILK) {
-        vec3 weft = dFdy(offset) * dFdx(rest.y) - dFdx(offset) * dFdy(rest.y);
-        vec3 across = weft - n * dot(n, weft);
+        vec3 across = clothWeft - n * dot(n, clothWeft);
         float slope = dot(h, across);
         float band = exp(-30.0 * slope * slope / max(dot(across, across), 1e-18));
         spot = 0.45 * spot + 0.85 * pow(facing, 5.0) * band;

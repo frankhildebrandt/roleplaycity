@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+from bar_finish import BAR, coated
 from model import Model
+from patina import opener_finish
 from recipes import RECIPES
 from surfaces import Atlas
 
@@ -19,8 +21,14 @@ def prepare(work, name):
     models = [Model(i) for i in range(3)]
     for model in models:
         RECIPES[name](model)
-    atlas = Atlas(models)
+    if name in BAR:
+        atlas, finish = coated(models)
+        finish.save(work / f"{name}_orm.png")
+    else:
+        atlas = Atlas(models)
     atlas.image.save(work / f"{name}.png")
+    if name == "kneipe_flaschenoeffner":
+        opener_finish(atlas).save(work / f"{name}_orm.png")
     source = {"lod": [m.mesh(atlas) for m in models], "boxes": models[0].boxes}
     (work / f"{name}.json").write_text(json.dumps(source, separators=(",", ":"), allow_nan=False))
 

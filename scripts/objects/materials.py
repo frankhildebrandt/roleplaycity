@@ -1,4 +1,4 @@
-"""Reduce opaque materials to the inputs used by the game shader."""
+"""Reduce static materials to the inputs used by the game shader."""
 
 import struct
 import zlib
@@ -7,6 +7,20 @@ from .glb import GLOW, number, require, vector
 
 BRIGHTEST = 16
 DEEPEST = 4
+THIN_GLASS = "RPC_thin_glass"
+
+
+def _thin_glass(material, alpha, metallic, both, glow, textured):
+    """Reserve partial coverage for one-sided glass with a constant opacity per surface."""
+    mode = material.get("alphaMode", "OPAQUE")
+    if material.get("name") != THIN_GLASS:
+        require(mode == "OPAQUE" and alpha == 1, f"Use opaque materials or explicitly mark {THIN_GLASS}")
+        return False
+    require(mode == "BLEND" and 0 < alpha < 1 and "alphaCutoff" not in material,
+            f"{THIN_GLASS} requires BLEND and a base colour alpha strictly between 0 and 1")
+    require(not both and not textured and not any(glow) and metallic == 0,
+            f"{THIN_GLASS} must be single-sided, untextured, non-emissive and non-metallic")
+    return True
 
 
 def _validate_image(mime, data):
@@ -126,18 +140,19 @@ class Materials:
     def _convert(self, material):
         pbr = material.get("pbrMetallicRoughness", {})
         require(isinstance(pbr, dict), "Invalid PBR material")
-        require(material.get("alphaMode", "OPAQUE") == "OPAQUE", "Use opaque materials, no alpha mask or blend")
         require(not pbr.get("extensions"), "Extended PBR materials are not supported")
         metallic = number(pbr.get("metallicFactor", 1), "metallicFactor")
         roughness = number(pbr.get("roughnessFactor", 1), "roughnessFactor")
         require(0 <= metallic <= 1 and 0 <= roughness <= 1, "Metallic and roughness must be in [0, 1]")
         colour = vector(pbr.get("baseColorFactor", [1, 1, 1, 1]), 4, "baseColorFactor")
-        require(all(0 <= c <= 1 for c in colour) and colour[3] == 1, "Expected opaque RGBA values in [0, 1]")
+        require(all(0 <= c <= 1 for c in colour), "Expected RGBA values in [0, 1]")
         both = material.get("doubleSided", False)
         require(type(both) is bool, "Invalid doubleSided setting")
         image = self.texture(pbr["baseColorTexture"]) if "baseColorTexture" in pbr else None
         glow = self._glow(material, image)
         relief, packed = self._relief(material), self._packed(material, pbr)
+        textured = any(i is not None for i in (image, relief[0], packed[0]))
+        glass = _thin_glass(material, colour[3], metallic, both, glow, textured)
         key = colour, image, both, glow, metallic, roughness, relief, packed
         if key not in self.materials:
             result = {"baseColorFactor": colour, "metallicFactor": metallic}
@@ -146,8 +161,10 @@ class Materials:
             if image is not None:
                 result["baseColorTexture"] = {"index": image}
             converted = {"pbrMetallicRoughness": result, "doubleSided": both}
+            if glass:
+                converted.update(name=THIN_GLASS, alphaMode="BLEND")
             if any(glow):
                 self._emit(converted, glow, image)
             self._dress(converted, relief, packed)
             self.materials[key] = self.output.add("materials", converted)
-        return self.materials[key], any(i is not None for i in (image, relief[0], packed[0]))
+        return self.materials[key], textured

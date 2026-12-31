@@ -1,11 +1,11 @@
 """Original wall art, score slate and woven compass motif."""
 
 from math import cos, sin, tau
-from random import Random
 
 from PIL import Image, ImageDraw, ImageColor
 
 from brand import CREAM, GOLD, INK, MINT, NAVY, RED, badge, fascia, label, regulars, star, text, waves
+from pils_print import foam, lager
 
 
 def menu():
@@ -143,19 +143,8 @@ def bottle_wrap(flavour, paper, glass):
     return image
 
 
-def foam():
-    image = Image.new("RGB", (96, 96), "#FFF1CD")
-    d = ImageDraw.Draw(image)
-    rng = Random(87)
-    for _ in range(180):
-        x, y = rng.randrange(96), rng.randrange(96)
-        r = rng.choice((1, 1, 2, 3))
-        d.ellipse((x - r, y - r, x + r, y + r), "#FFFAE3", "#EED6A6")
-    return image
-
-
 PRINTS = {
-    "foam": foam,
+    "foam": foam, "lager": lager,
     "badge": badge, "stamp": lambda: badge().resize((128, 128)), "title": fascia,
     "beer": lambda: bottle_wrap("KAIGOLD", NAVY, "#A54717"), "soda": lambda: bottle_wrap("SANDDORN", "#802834", "#23785A"),
     "dark": lambda: bottle_wrap("ROTER PRIEL", "#114C4A", "#63281B"),

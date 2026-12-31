@@ -1,5 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Patina = require("games.linden.klint.quarters.patina")
+local pepper = require("games.linden.klint.quarters.pepper")
 local wood, bronze = M.planks+0x663425, M.iron+0x42322b
 local jade, cinnabar, indigo = M.wear+0x23665c, M.wear+0xa93c29, M.wear+0x29465a
 local brass, bamboo, cream = 0xe6b762, M.planks+0xd9a45b, 0xffe7b5
@@ -112,6 +114,10 @@ local function noodles(k)
         for j=-2,2 do
             k:box(x+j*0.04,1.28-h/2,0.059,0.019,h+0.04*(j%3),0.015,0xe5bc77)
         end
+        if i==-2 or i==1 then
+            k:bevel(x,1.48-h,0,0.211,0.063,0.15,cinnabar,0.016,0.006)
+            Patina.chip(k,x,1.505-h,0.081,0.105,0.034,cream)
+        end
     end
 end
 
@@ -140,6 +146,20 @@ local function peppers(k)
     end
 end
 
+-- Fold the ends up to the ridge of a waxed carton with a little fish print.
+local function carton(k,ink)
+    k:box(0,0.1,0,0.24,0.2,0.2,M.wear+0xe2c699)
+    for s=-1,1,2 do
+        local x,z = s*0.12,s*0.1
+        k:tri(-x,0.2,z, x,0.2,z, x,0.26,0,cream)
+        k:tri(-x,0.2,z, x,0.26,0, -x,0.26,0,cream)
+        k:tri(x,0.2,z, x,0.2,-z, x,0.26,0,0xbb965d)
+    end
+    k:tri(-0.05,0.1,0.106, 0.02,0.054,0.106, 0.087,0.1,0.106,ink)
+    k:tri(-0.05,0.1,0.106, 0.087,0.1,0.106, 0.015,0.146,0.106,ink)
+    k:tri(-0.089,0.061,0.106, -0.05,0.1,0.106, -0.089,0.139,0.106,ink)
+end
+
 -- Shallow displays sit on the masonry sill. Side doors on these lots are always on the right.
 local function bay(k,w,color,display)
     lattice(k,w)
@@ -147,6 +167,17 @@ local function bay(k,w,color,display)
     if display and k.detail==0 then
         k:box(0,0.79,0.314,2.84,0.101,0.51,wood)
         display(k:at(0,0.841,0.34))
+        local side = color==cinnabar and -1 or 1
+        Patina.chip(k,side*(w%1+0.12),0.84,0.575,0.39,0.058,0xc18951)
+        if display==steamers or display==tarts then
+            carton(k:at(side*1.25,0.8405,0.35,side*9),color)
+        elseif display==peppers then
+            pepper(k:at(side*0.76,0.8405,0.362,side*31))
+        elseif display==teaware or display==fish then
+            local x = display==teaware and -1.12 or 0.47
+            Patina.ring(k,x,0.846,0.367,0.114,M.wear+0x381f19)
+            Patina.runs(k,x+0.04,0.84,0.575,0.094,0x391c16)
+        end
     end
 end
 

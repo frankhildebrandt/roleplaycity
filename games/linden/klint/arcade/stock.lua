@@ -2,6 +2,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
 local Garage = require("games.linden.scenery.traces.models.garage")
 local Tools = require("games.linden.scenery.traces.models.tools")
+local Wear = require("games.linden.klint.arcade.wear")
 local zinc, charcoal = 0x7f827d,0x2d3031
 local covers = {0x746e54,0x754136,0x545e5d,0xab8b59,0x274448}
 local counter = {
@@ -23,7 +24,7 @@ local function display(k,b,color)
     elseif b.trade == "tires" then
         k:rod(0,0.24,-0.14,0,0.24,0.12,0.24,charcoal,10)
         k:rod(0,0.24,0.12,0,0.24,0.135,0.14,zinc,10)
-        k:rod(0,0.24,0.135,0,0.24,0.148,0.072,charcoal,8)
+        k:rod(0,0.24,0.135,0,0.24,0.148,0.072,charcoal,6)
     elseif b.trade == "radio" then
         k:box(0,0.17,0,0.44,0.34,0.24,charcoal)
         k:rod(-0.088,0.162,0.11,-0.088,0.162,0.136,0.105,zinc,8)
@@ -64,7 +65,8 @@ return function(k,b)
     k:box(b.w/2-1.32,1.28,z-0.23,0.52,0.26,0.39,charcoal)
     k:box(b.w/2-1.32,1.46,z-0.23,0.31,0.114,0.18,zinc)
     if k.detail > 0 then return end
-    local rack = k:at(-b.w*0.23,1.15,z-0.56,13)
+    local top = 1.15
+    local rack = k:at(-b.w*0.23,top,z-0.56,13)
     rack:box(0,0.51,-0.21,1.69,1.02,0.054,charcoal)
     for row = 0,1 do
         local y = row*0.55
@@ -72,7 +74,10 @@ return function(k,b)
         for i = -1,1 do display(rack:at(i*0.54,y+0.038,0),b,covers[i+2*row+2]) end
     end
     local items = counter[b.trade]
-    items[1](k:at(-0.24,1.15,z-0.31,-7))
-    items[2](k:at(0.57,1.15,z-0.32,16))
-    Coffee.kassenbon(k:at(0.96,1.15,z-0.01,23))
+    local left = k:at(-0.24,top,z-0.31,-7)
+    local right = k:at(0.57,top,z-0.32,16)
+    items[1](left)
+    items[2](right)
+    Coffee.kassenbon(k:at(0.96,top,z-0.01,23))
+    Wear[b.trade](k:at(0,top,z),left,right)
 end

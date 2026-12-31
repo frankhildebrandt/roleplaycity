@@ -3,17 +3,25 @@ local Panel = require("games.linden.ui.panel")
 local Menu = {}
 Menu.__index = Menu
 local gold,paper,ink = 0xffc16a,0xf2eee3,0x11232a
+local keyboard = {open="N",close="Esc",line="Links/rechts",ride="Enter"}
+local controller = {open="Kreuz rechts",close="B",line="Kreuz links/rechts",ride="A"}
+
+-- Only the HUD needs the input device. It can change while the menu stays open.
+local function hints()
+    return require("games.linden.gamepad").used() and controller or keyboard
+end
 
 function Menu.prompt(view,fonts)
     local p = Routes.near(view.me)
     if not p then return end
-    local text = "N   ·   Bus ab "..p.name
+    local text = hints().open.."   ·   Bus ab "..p.name
     if p.kind=="bay" then text=text.."   /   Bay "..p.platform end
     if p.kind=="island" then text=text.."   /   0"..p.platform.."  "..Routes.lines[p.platform].name end
     local w,h = window.size()
     local width = math.min(w-24,fonts.bold:width(text,15,0)+36)
-    overlay.rect((w-width)/2,h-68,width,38,10,0xee11232a)
-    Panel.label(fonts.bold,text,w/2,h-49,15,gold,width-16,"center")
+    local height,bottom = 38,h-16
+    overlay.rect((w-width)/2,bottom-height,width,height,10,0xee11232a)
+    Panel.label(fonts.bold,text,w/2,bottom-height/2,15,gold,width-16,"center")
 end
 
 -- Keep the direction implicit in the ordered stops. Both directions use the same platform.
@@ -45,7 +53,7 @@ end
 function Menu:control(view)
     if Routes.near(view.me) ~= self.stop then return self.hud:dismiss() end
     if not window.focused() then return end
-    if input.pressed(key.escape) or input.pressed(string.byte("N")) then return self.hud:dismiss() end
+    if input.pressed(key.escape) or input.pressed(string.byte(keyboard.open)) then return self.hud:dismiss() end
     if input.pressed(key.left) then self:select(self.index-1) end
     if input.pressed(key.right) then self:select(self.index+1) end
     local step = input.pressed(key.up) and -1 or input.pressed(key.down) and 1
@@ -67,6 +75,7 @@ end
 
 function Menu:draw()
     local w,h = window.size()
+    local keys = hints()
     local width = math.min(w-28,438)
     local row = math.min(47,(h-188)/#self.options)
     local x,y = (w-width)/2,(h-154-#self.options*row)/2
@@ -77,7 +86,7 @@ function Menu:draw()
     overlay.rect(x,y,width,154+#self.options*row,13,0xfa10212a)
     label("KLINT TRANSIT",20,23,13,gold,width-96)
     label(self.stop.name,20,51,24,paper,width-96)
-    label("Esc",width-19,25,14,paper,60,"right")
+    label(keys.close,width-19,25,14,paper,60,"right")
     self.buttons = {{x=x+width-64,y=y,w=64,h=49}}
     local tab = (width-40)/#self.stop.lines
     for i,n in ipairs(self.stop.lines) do
@@ -103,7 +112,8 @@ function Menu:draw()
         label(Routes.stops[id].name,53,mid,16,color,width-153)
         if here or i == self.row then label(here and "Hier" or "Fahren",width-29,mid,13,color,69,"right") end
     end
-    label("Links/rechts  Linie     Hoch/runter  Ziel     Enter  Fahren",width/2,135+#self.options*row,13,0xb7c9ce,width-32,"center")
+    local text = keys.line.."  Linie    Hoch/runter  Ziel    "..keys.ride.."  Fahren"
+    label(text,width/2,135+#self.options*row,13,0xb7c9ce,width-32,"center")
 end
 
 return Menu

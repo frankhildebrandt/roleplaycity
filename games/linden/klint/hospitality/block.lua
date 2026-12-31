@@ -66,6 +66,8 @@ return function(frame,b,p)
     local center = (b.x-p.x)*p.c-(b.z-p.z)*p.s
     local k = frame:at(center,0,-b.d/2)
     k.panel,k.b,k.spire = Kit.panel,b,Kit.spire
+    -- The outer frame stops 29.5 cm from the end of each solid wing.
+    if k.detail==0 then k.drainInset=0.17 end
     local scheme = Masonry.scheme(b)
     local color = b.style=="finance" and M.exterior(M.concrete)+0xa0927d or M.exterior(M.brick)+0x825448
     base(k,b,center,scheme)

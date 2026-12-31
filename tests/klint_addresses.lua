@@ -14,6 +14,8 @@ end
 function geometry:triangle() end
 function geometry:tube() end
 function geometry:oval() end
+function geometry:plant() assert(not self.root) self.root = true end
+function geometry:still() assert(self.root) self.root = false end
 function geometry:joint() end
 function geometry:hem() end
 function geometry:sheet() end

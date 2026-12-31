@@ -134,4 +134,18 @@ local function heart(c, accent)
     arc(-5.5, -3.6, 4.5, 1.8, 181, 259, accent)
 end
 
-return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart}
+local function dance(c, accent)
+    circle(2, -11, 3.1, c)
+    stroke(1, -5, -2, 2, 5.3, c)
+    stroke(1, -5, 8, -5, 2.8, c)
+    stroke(8, -5, 11, -11, 2.8, c)
+    stroke(0, -5, -6, -2, 2.8, c)
+    stroke(-6, -2, -11, -6, 2.8, c)
+    stroke(-2, 2, -7, 12, 3.4, c)
+    stroke(-2, 2, 6, 5, 3.4, c)
+    stroke(6, 5, 3, 11, 3.4, c)
+    stroke(7, 10, 11, 10, 1.8, accent)
+    stroke(9, 6, 13, 6, 1.8, accent)
+end
+
+return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart, dance}

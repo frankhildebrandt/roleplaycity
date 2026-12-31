@@ -1,4 +1,5 @@
 local Catalog = require("games.linden.gestures.catalog")
+local Dance = require("games.linden.gestures.dance")
 local Layout = require("games.linden.gestures.layout")
 local UI = require("games.linden.ui.panel")
 local draw = require("games.linden.gestures.draw")
@@ -13,7 +14,8 @@ function Gestures:open(me)
     local state = me.state or {}
     self.walk = Catalog.walk[state.walk] and state.walk or 1
     self.seat = Catalog.seat[state.legPose] and state.legPose or 1
-    self.active, self.index = true, 1
+    self.dancing = state.emote == Dance.id and (state.wave or 0) > 0
+    self.active, self.index, self.column = true, self.dancing and Dance.id or 1, nil
     self.mx, self.my = nil, nil
 end
 
@@ -23,6 +25,8 @@ end
 
 local function choose(self, index)
     self:close()
+    -- Preserve the intent shown when the menu opened, even if a newer snapshot has arrived.
+    if index == Dance.id and self.dancing then return self.dispatch("dance:stop") end
     local kind, id = Catalog.find(index)
     self.dispatch(kind .. ":" .. id)
 end
@@ -52,7 +56,7 @@ local function pointer(self)
         if index then return choose(self, index) end
         if UI.hit(layout.close, x, y) or not UI.hit(layout.panel, x, y) then return self:close() end
     end
-    self.index = index or self.index
+    if index then self.index, self.column = index, nil end
 end
 
 function Gestures:input()
@@ -64,15 +68,17 @@ function Gestures:input()
     if not self.active then return end
     if pressed(key.enter) or pressed(key.space) then return choose(self, self.index) end
     if pressed(key.tab) then
-        self.index = nextGroup(self)
+        self.index, self.column = nextGroup(self), nil
         return
     end
-    local step = 0
-    if navigate(key.up) then step = -Layout.columns
-    elseif navigate(key.down) then step = Layout.columns
-    elseif navigate(key.left) then step = -1
-    elseif navigate(key.right) then step = 1 end
-    self.index = (self.index - 1 + step) % Layout.count + 1
+    local direction = navigate(key.up) and -1 or navigate(key.down) and 1
+    if direction then
+        self.index, self.column = Layout.vertical(self.index, direction, self.column)
+    elseif navigate(key.left) then
+        self.index, self.column = (self.index - 2) % Layout.count + 1, nil
+    elseif navigate(key.right) then
+        self.index, self.column = self.index % Layout.count + 1, nil
+    end
 end
 
 function Gestures:render()

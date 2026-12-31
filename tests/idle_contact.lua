@@ -4,6 +4,66 @@ local last = require("games.linden.character.animation.soles")
 local Styles = require("games.linden.character.animation.idle.styles")
 local moment = require("tests.idle_moment")
 local flat = {height = function() return 0 end}
+local step = {height = function(_, u) return u < 0 and 0.15 or 0 end}
+
+-- The hips can cross a riser without either shoe moving. Check the finished
+-- pose, including the first few strides along the edge as idle lets go.
+local function ledge(body, x, yaw, speed, terrain)
+    local f = Figure.new(body, {walk = 4}, terrain or step)
+    local p = f.player
+    p.id, p.x, p.yaw, p.speed = 2, x, yaw, speed
+    f:run(1, 30)
+    local _, previous = f:at("pelvis")
+    local crossed = false
+    for _ = 1, 96 do
+        f:apply(1 / 30)
+        crossed = crossed or f.ground ~= f.motion.root.ground
+        local _, y = f:at("pelvis")
+        assert(math.abs(y - previous) < 0.01, "Idle sway changed the height of the whole body")
+        previous = y
+        for side = 1, 2 do
+            local clearance, slip, planted = f:contact(side)
+            assert(planted and math.abs(clearance) < 0.001 and slip < 0.001, "Idle sole missed the step")
+        end
+    end
+    if yaw ~= 0 then return end
+    assert(crossed, "The pelvis never crossed the edge")
+    p.speed = 1.55
+    for _ = 1, 90 do
+        f:step(1 / 60)
+        local _, y = f:at("pelvis")
+        assert(math.abs(y - previous) < 0.05, "Lost the ground reference when setting off")
+        previous = y
+    end
+end
+
+ledge(2, 0.015, 0, 0)
+ledge(1, 0.05, math.pi / 2, 0.0001) -- The smoothed speed of a remote figure tends to zero.
+ledge(1, 0.20, math.pi / 2, 0) -- Only the toe reaches the upper level.
+
+-- Klint's curb slopes down by 31 mm over the first 32 cm of pavement.
+ledge(1, 0.005, 0, 0, {height = function(_, u)
+    return u < 0 and 0.12 + 0.031 * math.max(0, 1 + u / 0.32) or 0
+end})
+
+-- Even at the foot of a ramp, a settled pose only samples the root and the avatar.
+for _, grade in ipairs({0, 0.35}) do
+    local probes = 0
+    local ground = {height = function(_, x)
+        probes = probes + 1
+        return grade * math.max(x, 0)
+    end}
+    local f = Figure.new(1, {walk = 4}, ground):run(3.2, 30)
+    probes = 0
+    f:run(1, 30)
+    assert(probes <= 60, "Idle checked the same footprint every frame")
+    f.player.yaw, f.player.speed = -math.pi / 2, 3.25
+    local feet = f.motion.gait.feet
+    for _ = 1, 30 do
+        f:step(1 / 30)
+        assert(not (feet[1].onStep or feet[2].onStep), "Mistook a long stride up a ramp for a step")
+    end
+end
 
 -- Both soles stay on their spot during a minute of weight shifts and gestures.
 local function feet(body, walk, height, cut)

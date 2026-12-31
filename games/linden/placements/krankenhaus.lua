@@ -34,7 +34,7 @@ local function building(site)
 end
 
 local function reception(site)
-    local worktop = hall + 0.805
+    local worktop, counter = hall + 0.805, hall + 1.083
     site:place("krankenhaus_empfang", {z = -3.4, lift = hall})
     site:place("krankenhaus_schild_empfang", {z = -2.888, lift = hall + 0.429})
     site:place("krankenhaus_bild", {z = -5.98, lift = 2.19, scale = 1.49})
@@ -42,9 +42,11 @@ local function reception(site)
     site:place("krankenhaus_bildschirm", {x = -0.69, z = -3.52, lift = worktop, yaw = 173})
     site:place("krankenhaus_tastatur", {x = -0.69, z = -3.756, lift = worktop, yaw = 180})
     site:place("krankenhaus_hocker", {x = -0.69, z = -5.28, lift = hall})
-    site:place("krankenhaus_klingel", {x = 0.58, z = -3.12, lift = hall + 1.083})
-    site:place("krankenhaus_blumen", {x = -1.73, z = -3.18, lift = hall + 1.083})
+    site:place("krankenhaus_klingel", {x = 0.58, z = -3.12, lift = counter})
+    site:place("krankenhaus_kartenhalter", {x = 0.84, z = -3.09, lift = counter, yaw = -12})
+    site:place("krankenhaus_blumen", {x = -1.73, z = -3.18, lift = counter})
     site:place("krankenhaus_klemmbrett", {x = 1.52, z = -3.2, lift = worktop, yaw = 12})
+    site:place("krankenhaus_tuchbox", {x = 1.86, z = -3.2, lift = worktop, yaw = -7})
     for _, side in ipairs({-1, 1}) do
         site:place("krankenhaus_spender", {x = side * 2.48, z = -5.95, lift = 1.39})
     end

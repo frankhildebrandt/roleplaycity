@@ -1,5 +1,8 @@
+local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
+local Materials = require("games.linden.scenery.materials")
+local ring = require("games.linden.scenery.traces.ring")
 local M = {}
 
 local function bloom(k, x, y, z, h, shade)
@@ -18,6 +21,55 @@ function M.stranddistel(k)
     bloom(k,0,0.224,0,0.458,0x645785)
 end
 
+-- Taper both ends of a blade around a narrow, folded section at its bend.
+local function blade(k, i)
+    local x,y,z = i*0.022-0.014,0.128+math.sin(4*i)*0.024,math.cos(3*i)*0.032
+    local u,h,v = i*0.042-0.047,y+0.074-i*i*0.0065,z*2
+    local c,s = math.cos(i),math.sin(i)
+    local color = i%2 == 0 and 0x879054 or 0x697b55
+    local a,b = x+c*0.012,z+s*0.012
+    for j = 1, 4 do
+        local w,d = 0.012*math.cos(j*math.pi/2),0.003*math.sin(j*math.pi/2)
+        local p,q = x+w*c-d*s,z+w*s+d*c
+        k:tri(i*0.015,0.005,0, a,y,b, p,y,q,color)
+        k:tri(u,h,v, p,y,q, a,y,b,color)
+        a,b = p,q
+    end
+end
+
+-- Bent blades and two dry seed heads lean away from the prevailing wind.
+function M.strandhafer(k)
+    k:tri(-0.15,0,-0.016, -0.07,0.011,0, -0.025,0,-0.078,0x826b47)
+    k:tri(-0.07,0.011,0, 0.07,0.011,0, -0.025,0,-0.078,0x8e7554)
+    k:tri(-0.025,0,-0.078, 0.07,0.011,0, 0.13,0,-0.012,0x967047)
+    k:tri(-0.15,0,-0.016, -0.039,0,0.033, -0.07,0.011,0,0x62523b)
+    k:tri(-0.07,0.011,0, -0.039,0,0.033, 0.07,0.011,0,0x6a543f)
+    k:tri(-0.039,0,0.033, 0.13,0,-0.012, 0.07,0.011,0,0x657940)
+    for i = -3, 3 do blade(k,i) end
+    for s = -1, 1, 2 do
+        local x,h = s*0.048-0.043,0.187+s*0.019
+        k:rod(s*0.022,0.005,0, x,h,0.011, 0.004,0x9b995c,3)
+        k:tube(x,h,0.011, x-0.036,h+0.069,0.023, 0.013,0,5,0xd0b977)
+    end
+end
+
+-- A broken chalk rim follows the rising damp on the exposed concrete plinth.
+function M.salzsaum(k)
+    local heights = {0.016,0.072,0.051,0.104,0.139,0.093,0.041,0.068,0.035,0.021,0.056,0.012}
+    for i = 1, #heights-1 do
+        local x = (i-6.5)*0.066
+        local u,h,v = x+0.066,heights[i],heights[i+1]
+        k:tri(x,0.004,0.005, u,0.004,0.005, u,v,0.005,Materials.concrete+0x837969)
+        k:tri(x,0.004,0.005, u,v,0.005, x,h,0.005,Materials.concrete+0x837969)
+        if i%4 ~= 0 then
+            k:tri(x,h,0.005, u,v,0.005, u,v*1.23,0.005,0xd2c7af)
+            k:tri(x,h,0.005, u,v*1.23,0.005, x,h*1.23,0.005,0xd2c7af)
+        end
+        if h > 0.03 and i%3 ~= 0 then P.face(k,x+0.012,h*0.73,0.007, 0.033,0.013,0xb7af99,17-i*6) end
+    end
+    P.spot(k,-0.063,0.005,0.032, 0.282,0.029,0x897d6b,{1,0.94,1.19,0.81,1,1.13,0.97,0.84})
+end
+
 function M.windrad(k)
     k:post(0,0,0, 0.031,0.956,C.wood,0.024,6)
     for i = 1, 4 do
@@ -32,13 +84,21 @@ function M.windrad(k)
     k:rod(0,0.953,0, 0,0.953,0.094, 0.033,C.ochre,6)
 end
 
+-- The reinforcing band is below the water line. The rolled lip rises above it.
+local barrel = {
+    {0.268,0,0x3c6961}, {0.292,0.573,0x8c9789}, {0.297,0.607,0x3c6961},
+    {0.298,0.706,C.teal}, {0.311,0.721,C.teal}, {0.311,0.75,0x387e72},
+    {0.294,0.761,0x366c62}, {0.279,0.75,0x28594f}, {0.276,0.693,Materials.glass+0x42514b}, {0,0.693},
+}
+
 function M.regenfass(k)
-    k:post(0,0,0, 0.268,0.716,0x3c6961,0.298,10)
-    k:post(0,0.716,0, 0.311,0.045,C.teal,0.311,10)
-    k:post(0,0.761,0, 0.279,0.002,0x526862,0.279,10)
+    ring(k,barrel,12)
     k:cord(0.026,C.zinc,{0,0.161,0.263, 0,0.161,0.358, 0,0.105,0.358})
-    k:box(0,0.208,0.316, 0.11,0.019,0.029,C.red)
+    k:rod(-0.055,0.213,0.316, 0.055,0.213,0.316, 0.014,C.red,6)
     k:post(0,0.161,0.316, 0.012,0.047,C.zinc)
+    P.spot(k,0,0.005,0.358, 0.081,0.063,0x655f57,{1,0.78,1.21,0.66,1.12,0.94,1,0.82})
+    P.spot(k,-0.009,0.007,0.36, 0.044,0.033,0x79817a,{1,0.85,1.05,0.79,1,1.1})
+    P.spot(k,0.049,0.005,0.437, 0.017,0.019,0x655f57,{1,0.84,1,1.08,0.87})
 end
 
 function M.saatreihe(k)
@@ -52,6 +112,17 @@ function M.saatreihe(k)
     end
     k:box(-0.219,0.241,-0.099, 0.025,0.192,0.015,C.pine)
     k:box(-0.219,0.326,-0.083, 0.148,0.071,0.018,C.cream)
+end
+
+-- The heaviest clods landed by the torn bag. The trowel dragged the rest to the left.
+function M.erdkrumen(k)
+    P.spot(k,-0.049,0.005,0.017, 0.126,0.066,C.earth,{1,0.87,1.18,0.92,1.4,1,0.58,1.2,0.69,1})
+    k:tri(-0.177,0.006,0.069, -0.084,0.006,0.081, -0.752,0.006,-0.027,0x78573d)
+    k:tri(-0.208,0.006,0.028, -0.639,0.006,-0.039, -0.161,0.006,0.052,0x634936)
+    for i = 1, 6 do
+        local r = 0.046-i*0.005
+        k:post(-i*i*0.018,0,0.048+math.sin(i*2)*0.058, r,r*0.95,C.earth,0,4)
+    end
 end
 
 function M.nistkasten(k)
@@ -71,6 +142,31 @@ function M.rosenspalier(k)
         k:ball(x,i*0.267,0.092,0.124,C.moss,0.091)
         k:ball(x+0.069,i*0.267+0.04,0.156,0.069,i%2 == 0 and C.rose or C.coral)
     end
+end
+
+function M.rosenschnitt(k)
+    k:cord(0.006,C.moss,{-0.197,0.006,-0.031, 0.034,0.006,0.003, 0.118,0.029,0.048})
+    for i = -1, 1 do
+        local x,z = i*0.062-0.036,i*0.009-0.007
+        for s = -1, 1, 2 do
+            k:tri(x,0.007,z, x+0.01*s,0.014,z+0.052*s, x+0.047*s,0.025,z+0.069*s,C.moss)
+            k:tri(x,0.007,z, x+0.047*s,0.025,z+0.069*s, x+0.048*s,0.008,z+0.029*s,0x82934f)
+        end
+    end
+    k:ball(0.132,0.032,0.057, 0.048,C.rose,0.032)
+    k:ball(0.154,0.048,0.067, 0.031,0xbd5e5e,0.023)
+    P.spot(k,0.094,0.004,0.128, 0.019,0.026,C.rose,{1,1,0.8,1,0.67,1})
+    P.spot(k,0.221,0.004,0.032, 0.024,0.018,C.coral,{1,0.84,1,0.56,1,0.92})
+end
+
+function M.fallobst(k)
+    k:ball(-0.116,0.039,0.047, 0.048,0xb54833,0.039)
+    k:rod(-0.116,0.073,0.047, -0.129,0.098,0.038, 0.004,C.oak,3)
+    k:tri(-0.125,0.089,0.042, -0.079,0.082,0.063, -0.055,0.067,0.038,C.moss)
+    k:tri(-0.125,0.089,0.042, -0.055,0.067,0.038, -0.09,0.084,0.021,0x84934a)
+    k:ball(0.089,0.034,-0.017, 0.046,0xc3a344,0.034)
+    k:rod(0.12,0.045,-0.016, 0.154,0.036,-0.021, 0.004,C.oak,3)
+    P.spot(k,0.074,0.005,0.007, 0.065,0.042,0x815e39,{1,0.84,1.23,0.72,1,1.04,0.83})
 end
 
 function M.muschelschale(k)

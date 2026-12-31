@@ -3,8 +3,9 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from examples.finish import MATTE, dress, normals, packed, png
+from examples.finish import MATTE, ThinGlass, dress, normals, packed, png
 from examples.glow import emit, unwrap
+from objects.materials import THIN_GLASS
 from objects.output import Batch, Output
 
 
@@ -53,14 +54,15 @@ def swatch_maps(colours, finishes):
 
 
 def print_maps(image, finish):
-    if isinstance(finish, Image.Image):
-        assert finish.size == image.size, "Finish atlas must match the colour atlas"
-        return (finish,)
+    if isinstance(finish, (Image.Image, tuple)):
+        maps = finish if isinstance(finish, tuple) else (finish,)
+        assert all(m.size == image.size for m in maps), "Finish atlases must match the colour atlas"
+        return maps
     return (packed(image, finish), normals(image, finish)) if finish else ()
 
 
 def source(levels, finishes=None):
-    """Map swatches and prints to Finish values, or give a mixed print its own packed atlas."""
+    """Map swatches and prints to Finish values, or supply packed and optional normal atlases."""
     out, finishes = Output(), finishes or {}
     paints = dict.fromkeys(paint for model in levels for paint, _ in model.parts)
     colours = dict.fromkeys(key for key, _ in map(unwrap, paints) if isinstance(key, str))
@@ -69,7 +71,11 @@ def source(levels, finishes=None):
     textures = {}
     for paint in paints:
         key, strength = unwrap(paint)
-        if key not in points:
+        if isinstance(key, ThinGlass):
+            pbr = {"baseColorFactor": key.rgba, "roughnessFactor": key.roughness, "metallicFactor": 0}
+            textures[paint] = out.add("materials", {"name": THIN_GLASS, "alphaMode": "BLEND",
+                                                    "pbrMetallicRoughness": pbr})
+        elif key not in points:
             textures[paint] = material(out, key(), strength, print_maps(key(), finishes.get(key)))
         elif strength not in solid:
             solid[strength] = material(out, paper, strength)
@@ -79,7 +85,7 @@ def source(levels, finishes=None):
             key, strength = unwrap(paint)
             index = solid[strength] if key in points else textures[paint]
             if index not in groups:
-                groups[index] = Batch(out, index, True)
+                groups[index] = Batch(out, index, not isinstance(key, ThinGlass))
             uv = np.broadcast_to(points[key], part.uv0.shape) if key in points else part.uv0
             append(groups[index], part, uv)
         out.level(i, groups)

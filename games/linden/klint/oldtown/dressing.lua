@@ -1,17 +1,17 @@
 local M = require("games.linden.scenery.materials")
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").oldtown
 local iron, zinc = M.iron+0x303636, M.iron+0x797e78
 local fabric = M.palette(M.wear,{0x31534f,0x964935,0xc0ad86,0x614651,0x384c63})
-local leaves = M.palette(M.leaves,{0x445431,0x617343,0x344c39})
 local accents = {}
 
 function accents.planters(k,w,seed)
     k:box(0,0,0.22,w,0.26,0.39,M.planks+0x764731)
     k:box(0,0.122,0.22,w+0.07,0.052,0.43,iron)
-    for i=-2,2 do
-        local x = i*w*0.19
-        k:ball(x,0.19,0.26,0.162,leaves[(seed+i)%3+1],0.2+(seed+i)%4*0.044)
-        if i%2==0 then k:ball(x,0.32,0.38,0.067,seed%2==0 and 0xd9866e or 0xe6cf9c) end
-    end
+    local earth = k:at(0,0.152,0.22)
+    Crate.bed(earth,w-0.06,0.34,0,M.soil+0x493024)
+    sill(earth,w-0.06,plans[seed%#plans+1])
 end
 
 function accents.canvas(k,w,seed,h)
