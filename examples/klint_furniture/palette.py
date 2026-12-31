@@ -3,6 +3,7 @@
 import numpy as np
 from PIL import Image, ImageColor
 
+from examples.eigenheim.upholstery import PAD_HEIGHT, PILLOW_HEIGHT, WOOD_HEIGHT
 from examples.finish import Finish
 
 WALNUT = ("#654638", Finish(.49))
@@ -27,7 +28,6 @@ LAYOUT = {
                ((144, COGNAC), (144, CLAY), (112, OILED), (176, WALNUT))),
     "tischlampe": ((IRON, BRONZE, BRONZE, LINEN), ((112, STONE), (144, SHADE))),
     "beistelltisch": ((BRONZE, BRONZE, WALNUT, ESPRESSO), ((112, WALNUT), (208, OILED))),
-    "leinensofa": ((CLAY,), ((64, OILED), (64, ESPRESSO), (64, OAT), (64, LINEN), (64, MOSS))),
     "korbleuchte": ((ESPRESSO, IRON, SHADE, OILED, REED), ()),
     "couchtisch": ((IRON, BRONZE, BRONZE, WALNUT), ()),
 }
@@ -50,8 +50,24 @@ def veneer(height, width):
     return 1 + np.round(tone*64)/64
 
 
+def linen_sofa(image):
+    """Re-dye the existing weave, retaining the normal and roughness maps of the linen sofa."""
+    top = 0
+    strips = (WOOD_HEIGHT, WOOD_HEIGHT, PAD_HEIGHT, PAD_HEIGHT, PILLOW_HEIGHT, PILLOW_HEIGHT)
+    for height, (colour, _) in zip(strips, (OILED, ESPRESSO, OAT, LINEN, MOSS, CLAY), strict=True):
+        box = (0, top, image.width, top+height)
+        tone = np.asarray(image.crop(box).convert("L"), float)
+        rgb = ImageColor.getrgb(colour) + np.rint(tone-tone.mean())[..., None]
+        image.paste(Image.fromarray(rgb.clip(0, 255).astype("uint8")), box)
+        top += height
+    assert top == image.height, "Unexpected linen atlas"
+    return image, None
+
+
 def recolour(name, original):
     image = original.convert("RGB")
+    if name == "leinensofa":
+        return linen_sofa(image)
     finish = Image.new("RGB", image.size, (255, 255, 0))
     swatches, strips = LAYOUT[name]
     top = 16
