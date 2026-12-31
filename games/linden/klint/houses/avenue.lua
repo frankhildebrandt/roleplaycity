@@ -121,8 +121,10 @@ function Avenue.draw(k, b, p)
     local tint = p.brand and palette[1] or palette[math.floor(p.seed/7)%#palette+1]
     local color = M.iron+tint
     local w = b.style == "finance" and 7.6 or 5.3
-    marquee(k,b,p,color,w,b.d/2)
-    bays(k,b,p,color,b.d/2)
+    if not b.club then
+        marquee(k,b,p,color,w,b.d/2)
+        bays(k,b,p,color,b.d/2)
+    end
     upper(k,b,p,color)
 end
 
