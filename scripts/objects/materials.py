@@ -11,7 +11,7 @@ THIN_GLASS = "RPC_thin_glass"
 
 
 def _thin_glass(material, alpha, metallic, both, glow, textured):
-    """Reserve partial coverage for one outward-facing sheet with a constant opacity."""
+    """Reserve partial coverage for one-sided glass with a constant opacity per surface."""
     mode = material.get("alphaMode", "OPAQUE")
     if material.get("name") != THIN_GLASS:
         require(mode == "OPAQUE" and alpha == 1, f"Use opaque materials or explicitly mark {THIN_GLASS}")

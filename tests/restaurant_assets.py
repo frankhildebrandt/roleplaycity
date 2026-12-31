@@ -73,7 +73,7 @@ class BuildingSurfaces(unittest.TestCase):
         self.assert_finish("kneipe_polsterbank", "+x", (0.97, 0.24, -0.22), levels=3)
 
     def test_drinking_glasses(self):
-        """One clear face per direction, with no opaque lid or interior wall across the sight lines."""
+        """Check the ordered walls, open mouth and rolled rim in every shipped glass."""
         for asset, floor, rim in (("kneipe_wasserglas", .015, .108), ("kneipe_wasserglas_benutzt", .015, .108),
                                   ("restaurant_glas", .061, .161)):
             source = Source((ROOT / "assets/objects" / asset / "model.glb").read_bytes())
@@ -87,15 +87,37 @@ class BuildingSurfaces(unittest.TestCase):
                     self.assertNotIn("TEXCOORD_0", wall["attributes"])
                     opaque = list(triangles(source, solid, transform, textured=True))
                     clear = list(triangles(source, wall, transform, textured=False))
-                    self.assertTrue(all(v[0] * v[3] + v[2] * v[5] > 0 for face in clear for v in face))
-                    side = (.0041, floor + .049, 0)
-                    for direction in ("+z", "-z"):
-                        self.assertEqual(sum(covers(face, direction, side, .05) for face in clear), 1)
-                        self.assertFalse(any(covers(face, direction, side, .05) for face in opaque))
+                    alpha = material["pbrMetallicRoughness"]["baseColorFactor"][3]
+                    target = .78 if asset == "restaurant_glas" else .76
+                    self.assertAlmostEqual((1 - round(alpha * 255) / 255) ** 2, target, delta=.003)
+                    self.check_walls(opaque, clear, floor, rim)
                     mouth = (.0031, rim, .0017)
                     for direction in ("+y", "-y"):
                         self.assertFalse(any(covers(face, direction, mouth, rim - floor - .0001)
                                              for face in opaque + clear))
+
+    def check_walls(self, opaque, clear, floor, rim):
+        halfway = len(clear) // 2
+        top = max(v[1] for face in clear for v in face)
+        edge = {v[:3] for face in opaque for v in face if v[1] == top}
+        for side, sign in ((clear[:halfway], -1), (clear[halfway:], 1)):
+            self.assertTrue(all(sign * (v[0]*v[3] + v[2]*v[5]) > 0 for face in side for v in face))
+            ring = {v[:3] for face in side for v in face if v[1] == top}
+            self.assertTrue(ring and ring <= edge, "Clear wall detached from the lip")
+
+        def hits(faces, direction, height, slope):
+            """Shear the sight line onto the Z axis, keeping the draw order and winding."""
+            sign = 1 if direction == "+z" else -1
+            for face in faces:
+                flat = [(x, y - sign * slope * z, z) for x, y, z, *_ in face]
+                if covers(flat, direction, (.0041, height, 0), .05):
+                    yield "near" if sign * sum(v[2] for v in face) > 0 else "far"
+
+        for direction in ("+z", "-z"):
+            for height, slope, layers in ((floor + .049, 0, ["far", "near"]),
+                                          (floor + .045, -.4, ["far", "near"]), (rim - .01, 1, ["far"])):
+                self.assertEqual(list(hits(clear, direction, height, slope)), layers)
+                self.assertFalse(list(hits(opaque, direction, height, slope)))
 
 
 class RestaurantAssets(unittest.TestCase):

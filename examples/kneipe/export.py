@@ -1,7 +1,7 @@
 """Run in Blender 4.5. Save editable, packed scenes and full LOD/COL exports."""
 
 import json
-from math import radians
+from math import radians, sqrt
 from pathlib import Path
 import sys
 
@@ -66,16 +66,16 @@ def material(path):
     return mat
 
 
-def thin_glass():
-    """Use one untextured, outward-facing wall with linear opacity for all three LODs."""
+def thin_glass(name):
+    """Share one material across the walls. Two empty sides together transmit 76% of the light."""
     mat = bpy.data.materials.new("RPC_thin_glass")
     mat.use_nodes = True
     mat.use_backface_culling = True
     mat.surface_render_method = "BLENDED"
     inputs = mat.node_tree.nodes["Principled BSDF"].inputs
-    inputs["Base Color"].default_value = (.58, .77, .81, 1)
+    inputs["Base Color"].default_value = (.12, .15, .16, 1)
     inputs["Roughness"].default_value = .11
-    inputs["Alpha"].default_value = .24
+    inputs["Alpha"].default_value = .16 if name == "kneipe_pils" else 1 - sqrt(.76)
     return mat
 
 
@@ -85,7 +85,7 @@ def export(raw, name):
     bpy.context.preferences.filepaths.save_version = 0
     source = json.loads((raw / f"{name}.json").read_bytes())
     finish = material(raw / f"{name}.png")
-    glass = thin_glass() if any(part["glass"] for part in source["lod"]) else None
+    glass = thin_glass(name) if any(part["glass"] for part in source["lod"]) else None
     for level, part in enumerate(source["lod"]):
         mesh = bpy.data.meshes.new(f"LOD{level}_{name}")
         mesh.from_pydata([(x, -z, y) for x, y, z in part["vertices"]], [], part["faces"])

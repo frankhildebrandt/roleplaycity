@@ -10,7 +10,7 @@ from scripts.objects.glb import Source
 from scripts.objects.transform import cross, dot, instances
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets/objects"
-GLASSES = {"kneipe_wasserglas", "kneipe_wasserglas_benutzt"}
+GLASSES = {"kneipe_pils", "kneipe_wasserglas", "kneipe_wasserglas_benutzt"}
 
 
 def edge(a, b):

@@ -11,7 +11,7 @@ MATTE = 0xFF, 0xFF, 0x00
 
 @dataclass(frozen=True)
 class ThinGlass:
-    """Linear RGBA and roughness for a single outward-facing sheet."""
+    """Linear RGBA and roughness shared by all one-sided walls in the same batch."""
     rgba: tuple[float, float, float, float]
     roughness: float
 

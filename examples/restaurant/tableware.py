@@ -1,6 +1,6 @@
 """Independently placeable linen, flatware, crockery and menus."""
 
-from math import cos, sin, tau
+from math import cos, sin, sqrt, tau
 
 import greenware as gw
 import numpy as np
@@ -64,11 +64,19 @@ def teller(m):
 
 
 STEM, RIM = "#B5C9C8", "#DDE9E6"
-CRYSTAL = ThinGlass((.68, .80, .83, .22), .10)
+CRYSTAL = ThinGlass((.12, .14, .15, 1 - sqrt(.78)), .10)
+
+
+def glass_wall(m, profile, sides):
+    """Leave both ends open where the bowl meets the stem and the rolled lip."""
+    wall = m.lathe(CRYSTAL, (0, 0, 0), profile, sides=sides)
+    take_face(wall, 2, -1)
+    take_face(wall, 2, 1)
+    return wall
 
 
 def glas(m):
-    """Join a flared foot to an open bowl, with the same clear wall at every distance."""
+    """Batch the inward-facing lining first so the far side shows through the open mouth."""
     sides = 20 if m.fine else 16
     seat, edge = (.016, .061), (.044, .159)
     if m.fine:
@@ -80,9 +88,11 @@ def glas(m):
         bowl = [seat, (.046, .098), edge]
         lip = [edge, (.042, .161), (.04, .159)]
     m.lathe(STEM, (0, 0, 0), stem, sides=sides)
-    wall = m.lathe(CRYSTAL, (0, 0, 0), bowl, sides=sides)
-    take_face(wall, 2, -1)
-    take_face(wall, 2, 1)
+    lining = [(r - .003, z) for r, z in bowl[:-1]] + [lip[-1]]
+    inner = glass_wall(m, lining, sides)
+    inner.indices = inner.indices[:, ::-1]
+    inner.normals = -inner.normals
+    glass_wall(m, bowl, sides)
     m.put(RIM, gw.revolve(lip, sides=m.sides(sides), crease_deg=50))
 
 
