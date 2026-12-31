@@ -1,0 +1,73 @@
+local Houses = require("games.linden.klint.houses")
+local Kit = require("games.linden.scenery.buildings.kit")
+local Rooms = require("games.linden.klint.houses.rook_rooms")
+local M = require("games.linden.scenery.materials")
+local Masonry = require("games.linden.klint.houses.masonry")
+local ends = require("games.linden.klint.houses.ends")
+local offices = require("games.linden.klint.houses.avenue.upper")
+local extra = 6
+local Shell = {seam=Rooms.seam+extra,back=Rooms.back+extra}
+local finishes = {
+    rubyrooms={M.plaster+0x50202a,M.planks+0x553532,0x2d1b25},
+    aftercut={M.brick+0x393341,M.concrete+0x343542,0x181a24},
+    velvetfinch={M.plaster+0x1b423c,M.planks+0x533627,0x273b35},
+}
+
+-- Extend the public room by six metres and move the entire service wing with it.
+function Shell.fit(cell,b,design)
+    local p,back = b.club,Shell.back
+    local center = b.x-p.origin.x
+    local function solid(x,z,w,d,h,y)
+        cell.solids[#cell.solids+1] = {x=p.origin.x+x,y=y or 0,z=p.origin.z+z,w=w,d=d,h=h,volume=true}
+    end
+    solid(center,-(b.d+back)/2,b.w,b.d-back,b.h)
+    solid(0,-back/2,14,back,b.h-3.75,3.75)
+    solid(0,0,2.2,0.24,1.08,2.67)
+    for s=-1,1,2 do
+        local wing = b.w/2-7+s*center
+        solid(s*(7+wing/2),-back/2,wing,back,b.h)
+        solid(s*4.05,0.04,5.9,0.32,3.75)
+        if p.id=="rubyrooms" then solid(s*3.23,0.32,3.19,0.38,2.76) end
+    end
+    Rooms.fit(function(x,z,...) solid(x,z-extra,...) end)
+    design.solids(solid)
+    cell.venues = cell.venues or {}
+    cell.venues[#cell.venues+1] = {target=p,x=p.origin.x,z=p.origin.z-back/2,rx=7,rz=back/2}
+end
+
+-- Retain the tower setbacks, fire escapes, factory windows and original roofline.
+function Shell.block(g,cell,b,detail)
+    local center = b.x-b.club.origin.x
+    if detail<3 then b = setmetatable({x=b.x-cell.x,z=b.z-cell.z},{__index=b}) end
+    Houses.draw(g,b,detail)
+    if detail>1 then return end
+    local k = Kit.new(g,b,detail)
+    local base = Masonry.scheme(b).base
+    for s=-1,1,2 do
+        local wing = b.w/2-7.12+s*center
+        k:panel(s*(7+wing/2)-center,1.81,b.d/2-0.12,wing,4.62,base)
+        local count = math.floor(wing/2.9)
+        for i=1,count do
+            local x = s*(7+(i-0.5)*wing/count)-center
+            k:box(x,1.87,b.d/2,wing/count-0.45,2.95,0.26,M.iron+0x313336)
+            k:panel(x,1.87,b.d/2+0.14,wing/count-0.68,2.72,M.glass+0x36474a)
+            k:box(x,2.52,b.d/2+0.18,wing/count-0.56,0.07,0.08,0xb9975c)
+        end
+    end
+    if b.style=="finance" then offices(k,b,b.frontage,M.iron+0x343032) end
+    if b.club.id~="rubyrooms" then ends(k,b) end
+end
+
+function Shell.room(k,p)
+    local wall,floor,ceiling = unpack(finishes[p.id])
+    k:box(0,-0.05,-9,14,0.12,18,floor)
+    k:box(0,3.82,-9,14,0.14,18,ceiling)
+    Rooms.draw(k,-extra,wall,floor)
+    for s=-1,1,2 do
+        k:box(s*7.04,1.87,-9,0.08,3.76,18,wall)
+        k:box(s*6.977,0.11,-9,0.046,0.2,18,M.planks+p.brand.color)
+        k:box(s*6.965,3.56,-9,0.075,0.19,18,p.brand.color)
+    end
+end
+
+return Shell

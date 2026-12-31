@@ -1,0 +1,144 @@
+if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
+local Game = require("games.linden")
+local Clubs = require("games.linden.klint.clubs")
+local Nightlife = require("games.linden.klint.nightlife")
+local Plan = require("games.linden.klint.plan")
+
+-- Each route starts in the main aisle. Walk the same way back from behind the bar or decks.
+local routes = {
+    rubyrooms={
+        {{-2.2,-3.2,"kneipe_barhocker"}}, {{-5.45,-0.99},{-5.45,-3.2}},
+        {{-4.2,-9}}, {{-4.2,-16.9}}, {{3.62,-16.47,"kneipe_barhocker"}},
+        solid={{-4.12,-3.2},{-3.48,-10},{-4.2,-15.65},{-2.78,-15.65},{5.2,-15.05}},
+    },
+    aftercut={
+        {{-2.72,-3,"kneipe_barhocker"}}, {{-5.74,-1.2},{-5.74,-4.8}},
+        {{3.45,-10}}, {{5.95,-5},{5.95,-10}}, {{-2.9,-10},{-2.9,-12.8},{2.9,-12.8}},
+        solid={{-4.6,-4.8},{4.8,-10},{4.2,-7.3},{4.2,-12.7}},
+    },
+    velvetfinch={
+        {{2.3,-2.3,"klint_wohn_sessel"}}, {{-4.05,-12.88,"kneipe_barhocker"}},
+        {{-4.05,-16.1}}, {{3.36,-9}}, {{5.6,-11.5},{5.6,-9}},
+        solid={{-4.05,-14.8},{-4.05,-17.63},{4.4,-9}},
+    },
+}
+
+-- Verify the two sides of Ruby Alley and the change from room lights to street neon at dusk.
+local function frontage(cell,p)
+    local names,lights = {},{}
+    local font = {width=function(_,text) return #text end}
+    function font:sign(name)
+        names[name] = (names[name] or 0)+1
+    end
+    local fonts = {bold=font,serif=font}
+    Clubs.label(fonts,cell)
+    Nightlife.label(fonts,cell)
+    assert(names[p.name]==1 and names.WC==1,p.name)
+    if p.id=="rubyrooms" then assert(names["Harlan Peep Show"]==1) end
+    for power=0,1 do
+        local outside,inside = 0,0
+        function lights:light(x,y,z,r,color,level)
+            assert(r>0 and level>0)
+            if z>p.origin.z and color==p.light then outside=outside+1 end
+            if z<p.origin.z and z>p.origin.z-18 then inside=inside+1 end
+        end
+        Clubs.lights(lights,cell,power)
+        Nightlife.lights(lights,cell,power)
+        assert(inside>=4 and (outside>0)==(power==1),p.name)
+    end
+end
+
+local function visit(world,p)
+    local player,o = Game.spawn(1,"Nora"),p.origin
+    local players = {player}
+    player.x,player.z = Plan.stops[1].x,Plan.stops[1].z
+    assert(Game.action(world,player,players,"travel:"..p.id))
+    local cell = world.grid:at(player.x,player.z)
+    assert(cell.clubHouse.club==p and cell.clubHouse.rebuilt and Game.location(world,player)==p.name,p.name)
+    frontage(cell,p)
+    local function blocked(x,z)
+        return world:blocked(o.x+x,o.z+z,Game.radius)
+    end
+    local function walk(x,z)
+        world:move(player,o.x+x-player.x,o.z+z-player.z,Game.radius)
+        assert(math.abs(player.x-o.x-x)+math.abs(player.z-o.z-z)<0.001,
+            ("%s stopped at %.2f / %.2f on the way to %g / %g"):format(p.name,player.x-o.x,player.z-o.z,x,z))
+    end
+    local function cross(s)
+        player.move = {x=0,z=s}
+        Game.updateDoors(world,players,0.5,Game.radius)
+        assert(world.open[o.door] and not blocked(0,0.17),p.name)
+        player.move = nil
+        walk(0,1.9*s)
+        Game.updateDoors(world,players,3,Game.radius)
+        assert(blocked(0,0.17),p.name)
+    end
+    local function use(verb,id)
+        local action,item = Game.interaction(world,player,players)
+        assert(action==verb and item.object.shape.id==id,p.name.." "..verb.." "..id)
+        assert(Game.action(world,player,players,"use"))
+        Game.updateDoors(world,players,0.8,Game.radius)
+        if verb=="sit" then
+            assert(player.state.sitting and Game.action(world,player,players,"use") and not player.state.sitting)
+        else
+            assert(world:blocked(item.x,item.z,Game.radius)==(verb=="close"))
+        end
+    end
+    assert(blocked(0,0.17) and blocked(-4,0) and blocked(4,0) and blocked(0,-22.7),p.name)
+    for _,v in ipairs(routes[p.id].solid) do assert(blocked(unpack(v)),p.name.." missing obstacle "..v[1]) end
+    walk(0,1.05)
+    cross(-1)
+    for _,route in ipairs(routes[p.id]) do
+        walk(0,route[1][2])
+        for _,v in ipairs(route) do
+            walk(v[1],v[2])
+            assert(Game.location(world,player)==p.name)
+            if v[3] then use("sit",v[3]) end
+        end
+        for i=#route-1,1,-1 do walk(route[i][1],route[i][2]) end
+        walk(0,route[1][2])
+    end
+    -- Close and reopen each service door from inside the room.
+    local z = -20.04
+    walk(0,z)
+    for s=-1,1,2 do
+        local door = s<0 and "shop_buerotuer" or "shop_wctuer"
+        walk(s*0.67,z)
+        use("open",door)
+        walk(s*2.11,z)
+        use("close",door)
+        if s<0 then
+            walk(-3.55,z)
+            use("sit","polizei_drehstuhl")
+        else
+            walk(2.72,z)
+            walk(2.72,z-1.3)
+            use("sit","polizei_wc")
+            walk(2.72,z)
+        end
+        walk(s*2.11,z)
+        use("open",door)
+        walk(s*0.67,z)
+        use("close",door)
+        walk(0,z)
+    end
+    walk(0,-0.87)
+    cross(1)
+    if p.id=="rubyrooms" then
+        assert(world:height(o.x-4.2,o.z-9)==0.15 and world:height(o.x-1.8,o.z-9)==0)
+        walk(10,1.9)
+        walk(10,-32)
+        walk(0,-32)
+        walk(0,-31)
+        assert(blocked(0,-30.18))
+    end
+end
+
+local function check(world)
+    assert(#Clubs.sites==3)
+    for _,p in ipairs(Clubs.sites) do visit(world,p) end
+    print("Klint · 3 nightclubs with working entrances, bars, DJ booths, seating, offices and WC")
+end
+
+if ... then return check end
+check(require("engine.world").new(Game.layout))
