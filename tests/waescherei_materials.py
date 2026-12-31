@@ -16,10 +16,10 @@ def texture(model, slot):
     return np.asarray(Image.open(BytesIO(data)))
 
 
-def materials(name):
-    """Pair every close-up material with the triangles and UVs that actually use it."""
+def materials(name, lod=0):
+    """Pair each material with the triangles and UVs that actually use it."""
     model = Source((ROOT / "assets/objects" / ("waescherei_" + name) / "model.glb").read_bytes())
-    for batch in model.doc["meshes"][0]["primitives"]:
+    for batch in model.doc["meshes"][lod]["primitives"]:
         material = model.doc["materials"][batch["material"]]
         points, indices = surface(model, batch)
         faces = np.array(indices).reshape(-1, 3)
@@ -39,6 +39,26 @@ def axes(points, pixels):
 
 
 class Finishes(unittest.TestCase):
+    def test_partition_sill(self):
+        """All exposed sill faces share the oak swatch. The distant parapet retains its ivory cap."""
+        oak = (177, 109, 66, 255, 255, 0)
+        ivory = (255, 241, 210, 255, 138, 0)
+        for lod, expected in enumerate((oak, oak, ivory)):
+            samples = set()
+            for model, material, points, uv in materials("ausbau", lod):
+                low, high = points.min(axis=1).round(5), points.max(axis=1).round(5)
+                inside = (low >= (1.655, .838, -3.07)).all(axis=1) & (high <= (2.045, .92, -.46)).all(axis=1)
+                a, b, c = points.transpose(1, 0, 2)
+                up = np.cross(b-a, c-a)[:, 1] > 0
+                sill = inside & (up | (low[:, 1] < .92))
+                if sill.any():
+                    pbr = material["pbrMetallicRoughness"]
+                    maps = [texture(model, pbr[key]) for key in ("baseColorTexture", "metallicRoughnessTexture")]
+                    atlas = np.concatenate(maps, axis=2)
+                    for u, v in np.unique(uv[sill].reshape(-1, 2), axis=0):
+                        samples.add(tuple(atlas[int(v*atlas.shape[0]), int(u*atlas.shape[1])]))
+            self.assertEqual(samples, {expected}, lod)
+
     def test_hardware(self):
         for name in ("theke", "kantenblech", "kleiderbuegel", "fleckbuerste", "waschpulver"):
             with self.subTest(model=name):
