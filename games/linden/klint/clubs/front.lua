@@ -69,9 +69,20 @@ local function canopy(k,b)
     end
 end
 
--- Both sets of jambs stand 5 mm proud of their reveals, clear of the sliding glass.
+-- The two lips overlap the closed stile by 1.5 mm. Rebate both faces for the travelling grips.
+local function pocket(k,s,metal)
+    for face=-1,1,2 do
+        local depth = face>0 and 0.166 or 0.116
+        k:box(s*1.179,1.357,Threshold.track+face*0.19,0.172,2.7,0.032,metal)
+        k:box(s*1.27,1.359,Threshold.track+face*(0.079+depth/2),0.04,2.716,depth,iron)
+    end
+    -- Fold the inner return along the parked leaf to screen grazing views past the grip recess.
+    k:box(s*1.75,1.358,Threshold.track-0.089,0.94,2.708,0.012,iron)
+end
+
 local function jamb(k,s,b)
     local metal = b.mark=="record" and iron or brass
+    pocket(k,s,metal)
     k:bevel(s*1.165,1.34,0,0.14,2.68,0.32,iron,0.017)
     k:bevel(s*1.26,1.39,0.181,0.155,2.61,0.146,metal,0.019)
     k:post(s*1.26,0.32,0.263,0.027,2.33,0x18000000+b.light,nil,8)

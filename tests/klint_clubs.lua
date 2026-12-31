@@ -28,14 +28,11 @@ local routes = {
 }
 
 -- Draw the shell in every pass. Only the two interior meshes include the rain-sensitive threshold.
-local function geometry(cell,door)
+local function geometry(world,cell,door)
     local count,wet,smoothed,interior
-    local x,z = door.x-cell.x,door.z-cell.z
-    local reach = door.w/2+math.abs(door.leaves[1].travel)
-    -- Reserve the whole slide, including the 22 mm grips on their 146 mm arms.
-    local function clear(x0,y0,z0,x1,y1,z1)
-        if not interior or y0>=door.y+door.h or y1<=door.y then return end
-        assert(x0>x+reach or x1<x-reach or z0>z+0.168 or z1<z-0.168,cell.clubHouse.club.name.." door track")
+    local reserve,sight = require("tests.klint_club_jambs")(world,cell,door)
+    local function clear(...)
+        if interior then reserve(...) end
     end
     local function draw() count=count+1 end
     local function size() return count end
@@ -44,7 +41,7 @@ local function geometry(cell,door)
         draw()
         local c,s = math.abs(math.cos(yaw or 0)),math.abs(math.sin(yaw or 0))
         local a,b = (w*c+d*s)/2,(w*s+d*c)/2
-        clear(u-a,y-h/2,v-b,u+a,y+h/2,v+b)
+        clear(u-a,y-h/2,v-b,u+a,y+h/2,v+b,(yaw or 0)==0 and color)
     end
     function mesh:oval(u,y,v,a,b,c)
         draw()
@@ -68,6 +65,7 @@ local function geometry(cell,door)
         count,wet,smoothed,interior = 0,false,false,detail<2
         Clubs.draw(mesh,cell,detail)
         Nightlife.draw(mesh,cell,detail)
+        if interior then sight(detail) end
         assert(wet==interior and smoothed==(detail==0))
         assert(count>0 and (count<last or detail==3 and count==last))
         last = count
@@ -180,7 +178,7 @@ local function visit(world,p)
     assert(cell.clubHouse.club==p and cell.clubHouse.rebuilt and Game.location(world,player)==p.name,p.name)
     local door = assert(world:nearDoor({x=o.x,z=o.z,state={}},Game.reach))
     assert(door.id==o.door and door.y==0.029 and door.z==o.z-0.35,p.name)
-    geometry(cell,door)
+    geometry(world,cell,door)
     frontage(cell,p)
     seating(world,p)
     local function blocked(x,z)
