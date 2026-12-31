@@ -116,9 +116,9 @@ local function distant(k)
     k:box(-1.55,Cart.eye.y,0,1,0.05,0.09,iron)
 end
 
-function Cart.draw(k)
+local function draw(k,wheel)
     for _,x in ipairs(axles) do
-        for side=-1,1,2 do Wheel.draw(k,x,side*0.6,0.21,0.12,4) end
+        for side=-1,1,2 do wheel(k,x,side*0.6) end
     end
     if k.detail>1 then return distant(k) end
     chassis(k)
@@ -130,6 +130,12 @@ function Cart.draw(k)
         curtain(k,side)
         finish(k,side)
     end
+end
+
+function Cart.draw(k,second)
+    local wheel = Wheel.make(k,0.21,0.12,4)
+    draw(k,wheel)
+    if second then draw(second,wheel) end
 end
 
 return Cart
