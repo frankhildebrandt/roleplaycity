@@ -310,7 +310,7 @@ Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung f�
 
 ### Tiefenunschärfe
 
-Unter **O → Effekte → Tiefenunschärfe** bestimmst du die Stärke. In der Außenansicht bleibt deine Figur auch auf **Maximal** scharf. Der Autofokus schaut an dir vorbei. Zwischen deinen Armen und dem Körper bleibt die Welt in der passenden Schärfe. In der Ego-Ansicht und im Spiegel gilt die normale Entfernung zum Motiv.
+Unter **O → Effekte → Tiefenunschärfe** bestimmst du die Stärke. In der Außenansicht bleibt deine Figur auch auf **Maximal** scharf. Der Fokus liegt auf ihr. Scharf bleibt alles von der halben bis zur dreifachen Entfernung, also auch der Boden und die Menschen neben dir. Dahinter wird das Bild nach und nach weicher. Vor der Figur verschwimmt nur, was näher als 1,5 m an der Kamera ist. In der Ego-Ansicht und mit der freien Fotokamera sucht der Autofokus die erste Fläche oder Person in der Bildmitte. [confusion.glsl](../shaders/confusion.glsl) legt den scharfen Bereich fest.
 
 Lampen außerhalb der Schärfe werden zu hellen, runden Scheiben. Zu den Ecken des Bilds hin werden sie leicht oval, weil dort der Rand des Objektivs Licht abschneidet. Auf **Maximal** ist eine Scheibe höchstens 2,5 % der Bildhöhe breit, die kleineren Stufen verkleinern sie im gleichen Verhältnis wie bisher.
 
