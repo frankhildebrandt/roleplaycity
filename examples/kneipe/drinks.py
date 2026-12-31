@@ -47,16 +47,20 @@ def pils(m):
 
 
 def wasserglas(m):
-    if not m.near:
-        m.disk("glass", (0, .054, 0), .04, .108, 5)
-        return
-    m.turn(["glass", "pearl", "ice", "glass", "milk", "steel"], (0, 0, 0),
-           [(0, .031), (.009, .036), (.015, .035), (.084, .041), (.108, .043), (.108, .04), (.093, .038)],
-           m.detail(24, 7, 5))
+    """Keep the heavy foot and roll the lip around an open, empty tumbler."""
+    n = m.detail(24, 8, 6)
+    seat, edge = (.015, .035), (.1065, .043)
     if m.close:
-        for i in (-1, 1):
-            with m.at((0, 0, 0), yaw=i * 55):
-                m.rod("pearl", (0, .012, .035), (0, .104, .043), .0018, n=5)
+        foot = [(0, .031), (.008, .036), seat, (.014, .032), (.011, .027)]
+        m.turn(["steel", "glass", "pearl", "glass"], (0, 0, 0), foot, n, top="steel")
+    else:
+        m.turn("glass", (0, 0, 0), [(0, .031), seat], n, top="steel")
+    m.turn("clear", (0, 0, 0), [seat, edge], n, caps=False)
+    if m.close:
+        lip = [edge, (.10756, .04256), (.108, .0415), (.10756, .04044), (.1065, .04)]
+    else:
+        lip = [edge, (.108, .0415), (.1065, .04)]
+    m.turn("pearl", (0, 0, 0), lip + [edge], n, caps=False)
 
 
 def bierdeckel(m):

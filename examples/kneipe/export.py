@@ -10,6 +10,7 @@ from mathutils import Vector
 
 FINISHES = {
     "kneipe_bon": (.96, 0),
+    "kneipe_wasserglas": (.16, 0),
     "kneipe_wasserglas_benutzt": (.20, 0),
     "kneipe_kronkorken": (.37, .68),
 }
@@ -64,12 +65,26 @@ def material(path):
     return mat
 
 
+def thin_glass():
+    """Use one untextured, outward-facing wall with linear opacity for all three LODs."""
+    mat = bpy.data.materials.new("RPC_thin_glass")
+    mat.use_nodes = True
+    mat.use_backface_culling = True
+    mat.surface_render_method = "BLENDED"
+    inputs = mat.node_tree.nodes["Principled BSDF"].inputs
+    inputs["Base Color"].default_value = (.58, .77, .81, 1)
+    inputs["Roughness"].default_value = .11
+    inputs["Alpha"].default_value = .24
+    return mat
+
+
 def export(raw, name):
     """Number colliders in recipe order so name-sorting exporters keep the same manifest."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     source = json.loads((raw / f"{name}.json").read_bytes())
     finish = material(raw / f"{name}.png")
+    glass = thin_glass() if any(part["glass"] for part in source["lod"]) else None
     for level, part in enumerate(source["lod"]):
         mesh = bpy.data.meshes.new(f"LOD{level}_{name}")
         mesh.from_pydata([(x, -z, y) for x, y, z in part["vertices"]], [], part["faces"])
@@ -77,6 +92,10 @@ def export(raw, name):
         assert len(uv.data) == len(part["uv"])
         uv.data.foreach_set("uv", [v for pair in part["uv"] for v in pair])
         mesh.materials.append(finish)
+        if part["glass"]:
+            mesh.materials.append(glass)
+            for index in part["glass"]:
+                mesh.polygons[index].material_index = 1
         mesh.update()
         mesh.polygons.foreach_set("use_smooth", part["smooth"])
         mesh.set_sharp_from_angle(angle=radians(48))
