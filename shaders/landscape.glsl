@@ -50,7 +50,7 @@ void furrows(float dist, float field, inout vec3 color, inout vec3 normal) {
 }
 
 // Use the original paint and slope for all layers. Share the relief between terrain and road gravel.
-void openGround(float dist, inout vec2 weights, inout vec3 color, inout Finish finish) {
+void openGround(float dist, float wet, inout vec2 weights, inout vec3 color, inout Finish finish) {
     vec3 paint = color, terrainNormal = finish.normal;
     vec4 patches = noiseOn(level, 0.041);
     float field;
@@ -58,7 +58,7 @@ void openGround(float dist, inout vec2 weights, inout vec3 color, inout Finish f
     ForestCover forest = forestFloor(paint, patches, color);
     float uneven = patches.a - 0.5 + 0.45 * (patches.g - 0.5);
     float share[GROUND_COUNT];
-    groundLayers(paint, terrainNormal.y, uneven, forest, share);
+    groundLayers(paint, terrainNormal.y, uneven, wet, forest, share);
     weights = reliefWeights(share, weights);
     groundCover(share, green, weights.x, color, finish);
     finish.gloss *= 1.0 - forest.litter;
@@ -112,11 +112,11 @@ void distantGround(inout vec3 color, vec3 normal) {
 }
 
 // The tops of the stones reach past the bed of gravel. Rain darkens the fines between them first.
-float looseStones(float cover, float road, Finish surface, inout vec3 color, inout Finish finish) {
+float looseStones(float cover, float road, float wet, Finish surface, inout vec3 color, inout Finish finish) {
     Grain stones = material(GRAVEL, level, vec2(0.0));
     vec3 dirt = mix(vec3(0.72, 0.63, 0.46), vec3(0.57, 0.49, 0.36), road);
     apply(stones, level, dirt, surface);
-    float damp = weather.w * (1.0 - smoothstep(0.12, 0.52, stones.height));
+    float damp = wet * (1.0 - smoothstep(0.12, 0.52, stones.height));
     dirt *= 1.0 - 0.14 * damp;
     surface.gloss += 0.08 * damp;
     float raised = cover + 1.6 * cover * (1.0 - cover) * (stones.height - 0.40);
@@ -132,7 +132,7 @@ float slabCover(vec3 paint) {
 }
 
 // The mesh stores the distance to the road's edge and centre, the station along it and its kind.
-void landscape(float dist, inout vec3 color, inout Finish finish, out float paving) {
+void landscape(float dist, float wet, inout vec3 color, inout Finish finish, out float paving) {
     float near = 1.0 - smoothstep(26.0, 90.0, dist);
     float footprint = length(fwidth(offset.xz));
     float pixel = clamp(0.65 * footprint, 0.008, 1.4);
@@ -150,7 +150,7 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
         vec3 paved = color;
         if (town < 1.0) {
             weights = vec2((1.0 - edge.gravel) * (1.0 - town), edge.gravel);
-            openGround(dist, weights, color, finish);
+            openGround(dist, wet, weights, color, finish);
         }
         if (town > 0.0) {
             Finish surface = flatFinish;
@@ -163,7 +163,7 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
     }
     if (cover < 1.0 && edge.gravel > 0.0) {
         mineralShare = weights.y;
-        float gravel = looseStones(edge.gravel, road, flatFinish, color, finish);
+        float gravel = looseStones(edge.gravel, road, wet, flatFinish, color, finish);
         paving = mix(paving, cover, gravel);
     }
     mineralShare = 1.0;

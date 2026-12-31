@@ -5,11 +5,11 @@ const float minCover = 0.04;
 
 // The colours in scenery/ground.lua interpolate across the grid. Damp hollows show earth through the turf,
 // pale beaches collect sand and exposed slopes shed their loose stones.
-void groundLayers(vec3 paint, float up, float uneven, ForestCover forest, out float share[GROUND_COUNT]) {
+void groundLayers(vec3 paint, float up, float uneven, float wet, ForestCover forest, out float share[GROUND_COUNT]) {
     float green = paint.g - max(paint.r, paint.b);
     float light = dot(paint, vec3(0.3, 0.6, 0.1));
     float turf = smoothstep(0.022, 0.060, green + 0.05 * uneven) *
-                 smoothstep(0.38, 0.43, min(light, 0.51) + 0.28 * uneven - 0.035 * weather.w);
+                 smoothstep(0.38, 0.43, min(light, 0.51) + 0.28 * uneven - 0.035 * wet);
     float beach = smoothstep(0.43, 0.54, min(paint.b, paint.r - 0.16) + 0.08 * uneven) *
                   smoothstep(0.13, 0.19, paint.r - paint.b);
     float grey = max(paint.r, paint.g) - paint.b;
