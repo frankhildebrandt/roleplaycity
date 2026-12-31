@@ -20,7 +20,7 @@ local abs = math.abs
 local houses = require("games.linden.klint.oldtown").houses
 local edges = Buckets.new(16)
 local horizon = {x=0,z=0}
-local meshes, solids = Buckets.new(48),Buckets.new(48)
+local meshes, solids, lamps = Buckets.new(48),Buckets.new(48),Buckets.new(48)
 
 local sections,corners = {},{}
 local function own(p)
@@ -35,7 +35,9 @@ local function own(p)
     elseif p.walk then
         Paving.record(edges,p)
     end
-    meshes:add(p,p.x+24,p.z+24,p.x+24,p.z+24)
+    local x,z = p.x+24,p.z+24
+    meshes:add(p,x,z,x,z)
+    if p.lamp or p.stop then lamps:add(p,x,z,x,z) end
 end
 
 -- Grid buckets start at the upper-left corner. Include every cell touched by a rotated railing.
@@ -159,6 +161,7 @@ require("games.linden.klint.lanes.decks")(Height)
 
 function Lanes.populate(cell)
     cell.lanes = meshes:at(cell.x,cell.z)
+    cell.laneLights = lamps:at(cell.x,cell.z)
     local list = solids:at(cell.x,cell.z)
     if list then
         for _, box in ipairs(list) do cell.solids[#cell.solids+1] = box end
@@ -192,12 +195,13 @@ function Lanes.draw(g,cell,detail)
     end
 end
 
+-- Skip the kerbs and paving when only the strength of the street lights changes.
 function Lanes.lights(renderer,cell,power)
-    if not cell.lanes or power <= 0 then return end
-    for _, p in ipairs(cell.lanes) do
+    if power <= 0 or not cell.laneLights then return end
+    for _, p in ipairs(cell.laneLights) do
         if p.stop then
             renderer:light(p.x-0.74*p.c+2.49*p.s,6.17,p.z+0.74*p.s+2.49*p.c,12.4,0xffdd9b,power*1.32,true)
-        elseif p.lamp then
+        else
             Lantern.light(renderer,p,power)
         end
     end
