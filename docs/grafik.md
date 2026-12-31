@@ -101,6 +101,8 @@ Im Café Linde am Mittag stieg die Bildzeit von 70,0 auf 71,4 ms, gemessen mit a
 
 Der Renderer erzeugt [14 Materialien](../shaders/material_list.glsl) beim Start selbst. Es gibt dafür keine Bilddateien. Addiere ein [Material](../games/linden/scenery/materials.lua) zur Farbe einer Fläche. Die Farbe bleibt frei wählbar, das Material liefert Struktur, Relief und Glanz.
 
+`wool` und `velvet` sind matte Stoffe mit sichtbarem Flor aus [textile.glsl](../shaders/textile.glsl). Wolle zeigt aus der Nähe feine Köperrippen, Samt leuchtet an den Flanken der Falten auf. Das Muster verschwindet, bevor es feiner als die Bildpunkte wird. Für schlichten Stoff bleibt `wear`. `ctest -R textile` misst Kontrast, Flimmern und Übergänge mit demselben Shadercode auf der CPU.
+
 ```lua
 local Materials = require("games.linden.scenery.materials")
 g:box(0, 1.5, 0, 8, 3, 0.3, Materials.brick + 0xaa5e48)
