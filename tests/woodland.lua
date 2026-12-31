@@ -29,6 +29,19 @@ local function mill(item, target)
     assert(world:blocked(item.x, item.z, Game.radius) == (id ~= "wald_halle"), id)
 end
 
+-- Check all four corners of each cast foot against the actual slope of its row.
+local function benchFeet(item)
+    local box = item.shape.bounds
+    local bottom = item.y + (box.y-box.h/2)*item.scale
+    for _, x in ipairs({-.8135, -.6625, .6625, .8135}) do
+        for _, z in ipairs({-.2285, .2285}) do
+            local u = item.x + x*item.c + z*item.s
+            local v = item.z - x*item.s + z*item.c
+            assert(bottom <= world:height(u, v), "Unsupported bench at " .. u .. "," .. v)
+        end
+    end
+end
+
 local function arrivals(t, reachable)
     local visitors = {}
     for id = 1, Game.capacity do
@@ -110,6 +123,7 @@ local function check(site)
         if math.abs(item.x-site.x) <= site.rx and math.abs(item.z-site.z) <= site.rz then
             assert(item.fixed and not item.index)
             if t.id == "saege" then mill(item, t) end
+            if item.shape.id == "wald_rangbank" then benchFeet(item) end
             seats(item, t, reachable, players)
             if item.shape.id:match("^wald_") then
                 local lod = item.shape.levels

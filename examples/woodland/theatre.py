@@ -12,7 +12,7 @@ from examples.gaengeviertel.surfaces import grain, tile
 from examples.inselleben.finishes import wood
 from examples.restaurant.model import take_face
 from examples.woodland.boards import board_field, siding, wall
-from examples.woodland.coating import BRASS, coat
+from examples.woodland.coating import BRASS, coat, planar
 from examples.woodland.materials import (
     CEDAR, CREAM, GOLD, IRON, OAK, TEAL, beam, panel, placard, printwork,
 )
@@ -107,6 +107,7 @@ def stage_boards():
 
 
 def stage(m):
+    """Keep the velvet pleats sharp at the hem where the near curtain doubles back."""
     floor = m.box(CEDAR, (0, 3.778, .012), (14.928, 7.634, .024))
     m.top(floor, stage_boards())
     wall(m, backdrop(), (0, 7.486, 2.47), (14.98, .211, 4.94))
@@ -124,6 +125,9 @@ def stage(m):
             m.drape(WINE, [(.037, 1.039, .482), (.46, .971, .44), (1.987, .614, .31, side*.266),
                            (2.095, .579, .301, side*.26), (3.381, .934, .44),
                            (5.403, 1.409, .489, -side*.31)], 28, pleats=.19)
+            if m.fine:
+                paint, cloth = m.parts.pop()
+                m.put(paint, gw.mesh(cloth.positions, cloth.indices, uv0=cloth.uv0, crease_deg=65))
             if m.near:
                 m.drape(GOLD, [(1.908, .664, .355, side*.26), (2.13, .664, .365, side*.26)], 18)
     arch(m)
@@ -191,16 +195,17 @@ def seat_boards(m):
     boards = [(-.215, .169), (-.039, .169), (.137, .169)] if m.near else [(-.039, .521)]
     for centre, depth in boards:
         board = m.box(seat_oak(), (0, centre, .437), (1.948, depth, .082), .009)
-        x, y, z = board.positions.T
-        board.uv0[:, 0] = x/1.948+.5
-        board.uv0[:, 1] = ((y+.2995)+(z-.396))/.603
+        edge = centre-depth/2
+        u, v = planar(board, (0, edge, .478), (0, 1, 2)).T
+        board.uv0 = np.column_stack((u/1.948+.5, (edge+v+.3815)/.603))
         cut_ends(m, board, (centre, .437))
     backs = [(.673, .161), (.852, .161)] if m.near else [(.679, .493)]
     for centre, height in backs:
         board = m.box(back_oak(), (0, .218, centre), (1.948, .077, height), .009)
-        x, y, z = board.positions.T
-        board.uv0[:, 0] = x/1.948+.5
-        board.uv0[:, 1] = (z-.4325)/.5
+        bottom = centre-height/2
+        u, v = planar(board, (0, .1795, bottom), (0, 2, 1)).T
+        board.uv0 = np.column_stack((u/1.948+.5, (bottom+v-.4325)/.5))
+        x, y, _ = board.positions.T
         cap_pair(m, board, 2, back_oak(), np.column_stack((x/1.948+.5, (y-.163)/.5)))
         cut_ends(m, board, (.218, centre))
 
@@ -209,7 +214,7 @@ def bench(m):
     """Two places on a short tangent. The feet extend into the slope below the aisle."""
     m.solid("seats", (0, 0, .42), (1.939, .612, .84))
     for x in (-.738, .738):
-        m.box(TEAL, (x, 0, .164), (.151, .457, .53))
+        m.box(TEAL, (x, 0, .149), (.151, .457, .56))
         if m.near:
             m.box(TEAL, (x, .26, .602), (.113, .11, .691), turn=(-7, 0, 0))
             if m.fine:

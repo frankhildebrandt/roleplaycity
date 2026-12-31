@@ -24,6 +24,19 @@ def coat(image, roughness, metal=0, depth=0):
     return image
 
 
+def planar(part, at, axes):
+    """Project each face in metres, unfolding the bevels before the exporter welds shared vertices."""
+    triangles = part.positions[part.indices]
+    points = (triangles-at)[:, :, axes]
+    a, b, c = points.swapaxes(0, 1)
+    face = abs(np.cross(b-a, c-a)).argmax(axis=1).repeat(3)
+    x, y, z = points.reshape(-1, 3).T
+    part.positions = triangles.reshape(-1, 3)
+    part.normals = part.normals[part.indices].reshape(-1, 3)
+    part.indices = np.arange(len(x), dtype=part.indices.dtype).reshape(-1, 3)
+    return np.column_stack((np.where(face == 0, z, x), np.where(face == 1, z, y)))
+
+
 def padded(image):
     """Extend every map to the same six-pixel gutter as the salon colour swatches."""
     return Image.fromarray(np.pad(np.asarray(image), ((6, 6), (6, 6), (0, 0)), mode="edge"))
