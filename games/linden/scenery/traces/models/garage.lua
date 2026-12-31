@@ -2,7 +2,13 @@ local Parts = require("games.linden.scenery.traces.parts")
 local P = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
 local ring = require("games.linden.scenery.traces.ring")
+local Materials = require("games.linden.scenery.materials")
 local M = {}
+
+-- A paved work surface stands 12 mm above the turf along the back of a depot.
+function M.werftplatte(k)
+    k:box(0,0.006,0, 2.3,0.012,2,Materials.flags+0x918e85)
+end
 
 -- The flat upper sidewall also supports the loose rim in Klint.
 local tyre = {
@@ -158,11 +164,26 @@ function M.schweissperlen(k)
     end
 end
 
+-- Each fold rises between two grounded hems. The stripe and grease follow the cloth.
+local folds = {
+    {-0.141,-0.051, -0.128,0.004,0.022, -0.117,0.097,0x87554b},
+    {-0.117,-0.055, -0.104,0.018,0.026, -0.095,0.094,0xd3ab82},
+    {-0.106,-0.057, -0.093,0.024,0.028, -0.084,0.092,0x9a6255},
+    {-0.063,-0.078, -0.045,0.043,0.051, -0.028,0.078,0x563e35},
+    {-0.013,-0.067, 0.019,0.009,0.026, 0.036,0.084,0x443832},
+    {0.064,-0.085, 0.089,0.048,0.059, 0.112,0.073,0x755047},
+    {0.128,-0.088, 0.148,0.004,0.024, 0.17,0.104},
+}
+
 function M.fettlappen(k)
-    k:tri(-0.141,0.003,-0.051, -0.117,0.002,0.097, 0.089,0.048,0.063,0x755047)
-    k:tri(-0.141,0.003,-0.051, 0.089,0.048,0.063, 0.128,0.003,-0.088,0x87554b)
-    k:tri(0.089,0.048,0.063, 0.17,0.002,0.104, 0.128,0.003,-0.088,0x533d38)
-    k:tri(-0.073,0.023,0.049, 0.043,0.049,0.066, 0.013,0.029,-0.013,0x503f36)
+    for i = 1, #folds-1 do
+        local x,z, u,h,v, a,b, color = unpack(folds[i])
+        local r,s, p,y,q, c,d = unpack(folds[i+1])
+        k:tri(x,0,z, u,h,v, p,y,q,color)
+        k:tri(x,0,z, p,y,q, r,0,s,color)
+        k:tri(u,h,v, a,0,b, c,0,d,color)
+        k:tri(u,h,v, c,0,d, p,y,q,color)
+    end
 end
 
 return M
