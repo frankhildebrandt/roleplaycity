@@ -29,15 +29,14 @@ end
 
 bounds(1, 1, 135.24, 142.21, -70.08, -65.15)
 bounds(2, 0, -134.16, -131.525, -123.96, -122.185)
-assert(not Rooms.center(0) and not Rooms.center(3))
+bounds(3, 0, 930.6, 941.4, 12219.5, 12228.4)
+assert(not Rooms.center(0) and not Rooms.center(4))
 
 local sim = Simulation.new(Game)
 local world, player = sim.world, assert(sim:join(1, "Mira"))
 
--- Start at a map arrival and let the normal door and stair simulation move the player.
-local function route(venue, steps)
-    assert(sim:action(player, "travel:" .. venue) and not Rooms.at(player))
-    local origin = targets[venue].origin
+-- Let the normal door and stair simulation move the player.
+local function walk(venue, origin, steps)
     for _, step in ipairs(steps) do
         local x, z, floor, room = unpack(step)
         local tx, tz = origin.x + x, origin.z + z
@@ -53,6 +52,11 @@ local function route(venue, steps)
         assert(math.abs(player.x - tx) + math.abs(player.z - tz) < .001, "Blocked on the way to " .. label)
         assert(player.state.floor == floor and Rooms.at(player) == room, "Unexpected room at " .. label)
     end
+end
+
+local function route(venue, steps)
+    assert(sim:action(player, "travel:" .. venue) and not Rooms.at(player))
+    walk(venue, targets[venue].origin, steps)
 end
 
 -- Pass both banks of lockers, then visit the kitchen and the office directly above.
@@ -72,6 +76,12 @@ route("krankenhaus", {
     {7.44, -.625, 0, 2}, {7.44, -1.625, 0, 2}, {7.44, -1.125, 0, 2}, {5.78, -1.16, 0},
     {5.38, -1.43, 0}, {4.85, -2.20, 0}, {4.85, -3.12, 0}, {8.66, -3.12, 0}, {16.78, -3.12, 0},
 })
+
+-- From the pavement through the entrance of Tiefgang 12 and the hall into its office, and back out again.
+local shop = {x = 936, z = 12253}
+player.x, player.z, player.state.floor = shop.x, shop.z - 1, 0
+sim.interest:update(player)
+walk("Tiefgang 12", shop, {{0, -11, 0}, {0, -15, 0}, {0, -24, 0}, {0, -27, 0, 3}, {0, -30, 0, 3}, {0, -15, 0}, {0, -8, 0}})
 
 -- Check the clinic, Stadtwache and KCPD headquarters separately, even with a shared department ID.
 local function lockers(id, expected, pose)
@@ -104,4 +114,4 @@ for _, side in ipairs({-1, 1}) do
     assert(not world:blocked(partition.x, edge - side * .01, Game.radius))
     assert(world:blocked(partition.x, edge + side * .01, Game.radius))
 end
-print("PASS duty rooms, wall boundaries, floors and 36 locker approaches")
+print("PASS duty rooms, wall boundaries, floors, 36 locker approaches and the workshop")

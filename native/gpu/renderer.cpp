@@ -42,14 +42,23 @@ struct Scene {
         sky.publish(frame);
         recorder.samplers.ground(stamps.texture());
     }
-    // Compile the pipelines for the current kind of scene before the player can see it.
-    void warmScene(LoadingFrame& draw, bool initial = false) {
-        const auto format = targets.sceneFormat();
-        const bool trees = initial && draw.has_value();
+    // Compile what no graphics setting changes: shadows, the tree atlas and the studio.
+    void warmBasics(LoadingFrame& draw) {
+        const auto studio = targets.format(false);
+        const bool trees = draw.has_value();
         prepare(redraw(draw), [&] {
-            if (initial) recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
-            if (trees) recorder.warmPortraits(Portraits::format(format.depth));
+            recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
+            if (trees) recorder.warmPortraits(Portraits::format(studio.depth));
+            recorder.warmStudio(studio);
+        });
+    }
+    // Compile the pipelines for the current kind of scene and its mirror image before the player can see it.
+    // A client that compiles them after joining stops answering the server for so long that it gets disconnected.
+    void warmScene(LoadingFrame& draw) {
+        const auto format = targets.sceneFormat();
+        prepare(redraw(draw), [&] {
             recorder.warmScene(format);
+            recorder.warmScene(targets.mirrorFormat());
         });
         prepareInk(format.depth, format.color);
     }
@@ -79,7 +88,7 @@ class Renderer {
     Renderer(int size, const std::function<std::string(const char*)>&, LoadingFrame draw) {
         // Scene constructors compile shaders and submit their own command buffers before the first warm-up.
         prepare(redraw(draw), [this, size] { resources.emplace(size); });
-        scene().warmScene(draw, true);
+        scene().warmBasics(draw);
         live.insert(this);
     }
     Renderer(const Renderer&) = delete;
@@ -140,11 +149,11 @@ class Renderer {
 
     // The room as a mirror on the wall shows it, from the mirrored camera. It takes the place of the water.
     bool beginGlass(const LookingGlass& shown, double x, double y, double z, double tx, double ty, double tz,
-                    float fov, int widest, float seconds, sol::optional<float> farPlane) {
+                    float fov, int widest, float seconds, sol::optional<float> farPlane, float roll) {
         const auto [w, h] = shown.pixels(width(), height(), widest);
         if (!scene().targets.reflect({Uint32(w), Uint32(h)})) return false;
         glass = shown;
-        view = aim(x, y, z, tx, ty, tz, fov);
+        view = aim(x, y, z, tx, ty, tz, fov, roll);
         scene().frame.time = seconds;
         scene().frame.contactCount = 0;
         shoot(0, shown.crop(perspective(farPlane), scene().frame.jitter), relativeTo(view.position, x, y, z));
@@ -383,10 +392,15 @@ class Renderer {
     }
 
     void begin(double x, double y, double z, double tx, double ty, double tz, float fov, uint32_t sky,
-               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX) {
-        view = aim(x, y, z, tx, ty, tz, fov);
+               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX,
+               sol::optional<sol::table> photo) {
+        view = aim(x, y, z, tx, ty, tz, fov, photo ? photo->get_or("roll", 0.0f) : 0.0f);
         auto projection = perspective(farPlane);
         if (centerX) projection.m8 = 1 - 2 * *centerX / logicalWidth();
+        if (photo) {
+            projection.m8 += photo->get_or("sampleX", 0.0f);
+            projection.m9 += photo->get_or("sampleY", 0.0f);
+        }
         scene().frame.time = seconds;
         scene().frame.contactCount = std::exchange(segments, 0);
         shoot(0, projection, relativeTo(view.position, x, y, z));

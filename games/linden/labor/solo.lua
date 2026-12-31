@@ -95,11 +95,13 @@ function Solo:control(dt)
         end
     end
     self.camera:capture(focused)
-    local x, z, run, _, control = self.scene.style.controls(self.camera, dt, self.dispatch, self.me, self.session.inbox)
+    local view = self.admin and self.admin:view()
+    local x, z, run, _, control = self.scene.style.controls(self.camera, dt, self.dispatch, self.me, self.session.inbox, view)
     return {x=x, z=z, run=run, control=control}, focused and input.pressed(string.byte("Y"))
 end
 
 function Solo:update(dt, move, use)
+    if self.scene.still then return end
     self.time = self.time+dt
     Bridge.poll(self.packs, self.world, self.me, self.camera)
     local lab, world, player = self.packs.labor, self.world, self.me
@@ -154,7 +156,7 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
-    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts,self.world) then return end
+    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts,self.world,self.session.inbox) then return end
     if self.admin and require("games.linden.klint.rental.prompt")(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)

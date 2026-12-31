@@ -23,6 +23,11 @@ return function(client, game)
             session.profile = assert(game.characters.parse(game.characters.packet(player, status)))
             editor:sync(session)
         end
+        player.consentDue = true
+        profile("ready")
+        assert(editor.mode == "terms")
+        draw("regeln" .. suffix)
+        player.consentDue = nil
         profile("ready")
         assert(editor.form)
         editor.form.name, editor.form.age = "Mia Albers", "29"

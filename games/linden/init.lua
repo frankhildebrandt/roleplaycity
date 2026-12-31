@@ -146,7 +146,7 @@ function Game.action(world, player, players, action)
     if action == "listen" or action == "talk" then
         return require("games.linden.klint.kcpd.lobby.loudspeaker").toggle(world, player, action)
     end
-    if action == "duty" or action == "vest" then return Duty.toggle(world, player, players, action) end
+    if action == "duty" or action == "vest" then return Duty.toggle(world, player, action) end
     if action == "take" or action == "rotate" then
         if not world.props then return false end
         if action == "rotate" then return world.props:rotate(player) end
@@ -176,7 +176,7 @@ function Game.action(world, player, players, action)
     end
     local look = action:match("^ch:([%w_~%-]+)$")
     if Look.valid(look) then
-        if state.duty then return false end
+        if require("games.linden.duty.ranks").uniform(state.duty) then return false end
         if player.managed then return Game.characters.equip(player, look) end
         player.state.look = look
         return true

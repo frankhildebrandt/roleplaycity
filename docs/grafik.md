@@ -28,6 +28,17 @@ Rechner jeweils den ersten und einen weiteren Start messen. Mit
 `check3d loading visible` lässt sich der erste sichtbare Fensterinhalt prüfen.
 Alle Varianten laufen ohne Spielkonto.
 
+Shader übersetzt der Client hinter dem Hafenbild, bevor er sich verbindet. Danach
+antwortet er dem Server erst nach dem ersten Spielbild wieder, und der Server trennt
+nach 8 bis 12 Sekunden Stille. `warmScene` im [Renderer](../native/gpu/renderer.cpp)
+bereitet deshalb die Programme für die Szene und für ihr Spiegelbild vor. Kommt ein
+Programm oder ein Bildziel dazu, gehört es dort hinein. `check3d join` meldet sich mit
+verstecktem Fenster an einem lokalen Server an und schlägt fehl, wenn der Client ihn
+länger als vier Sekunden warten lässt. Aussagekräftig ist nur der erste Start nach
+geänderten Shadern, danach liegen die Programme im Cache des Grafiktreibers. Mit leerem Cache auf
+einem M5 Pro und Ultra sank die längste Pause von 7,5 auf 1,5 Sekunden. Das Laden
+davor dauerte 42 statt 39 Sekunden.
+
 ### Bildwechsel im Vulkan-Client
 
 Im unsichtbaren Grafiktest auf macOS mit MoltenVK blieben beim Wechsel zwischen

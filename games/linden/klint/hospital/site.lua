@@ -20,7 +20,7 @@ function Site.base(level)
     return 0.03+level*Site.pitch
 end
 
-local function inside(x,z)
+function Site.inside(x,z)
     return x>=633 and x<=681 and z>=11814 and z<=11859
 end
 
@@ -32,7 +32,7 @@ function Site.rise(dx,z)
 end
 
 function Site.height(level,x,z)
-    if level<0 or level>Site.top or not inside(x,z) then return end
+    if level<0 or level>Site.top or not Site.inside(x,z) then return end
     local depth = z-Site.z
     if level<Site.top and depth>=Site.start and depth<=Site.back then
         for _,axis in ipairs(Site.cores) do
@@ -53,7 +53,7 @@ function Site.ground(x,z)
 end
 
 function Site.advance(player,previousZ)
-    if not inside(player.x,player.z) then return end
+    if not Site.inside(player.x,player.z) then return end
     local start = Site.z+Site.start
     if previousZ and (previousZ<start)~=(player.z<start) then
         for _,axis in ipairs(Site.cores) do

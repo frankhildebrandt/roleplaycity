@@ -11,7 +11,7 @@ void claimWindow(SDL_Window* window);
 void releaseTargets();
 void beginDrawing();
 void submitPasses();
-void finishDrawing(bool present);
+void finishDrawing(bool present, bool photoPreview);
 // What the display can show beyond the canvas.
 HighRange& highRange();
 // Save the ordinary picture. The ending .raw keeps its bytes for tests, .light the half floats for a brighter display.

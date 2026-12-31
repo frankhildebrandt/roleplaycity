@@ -12,6 +12,9 @@ local pages = {
     {title = "Fahrwerk", page = "parts", fields = {"tyres", "strut"}},
     {title = "Aero", page = "parts", fields = {"spoiler", "kit"}},
     {title = "Licht", page = "parts", fields = {"pulse", "glow"}},
+    {title = "Leistung", page = "sliders", fields = {"power", "pace", "ratio", "delay", "stop"}},
+    {title = "Grip", page = "sliders", fields = {"hold", "balance", "press", "wind"}},
+    {title = "Masse", page = "sliders", fields = {"heft", "centre", "spring", "height"}},
 }
 
 -- Only offer what fits the model.

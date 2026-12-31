@@ -1,5 +1,6 @@
 local Crossing = require("games.linden.character.animation.crossing")
 local KCPD = require("games.linden.duty.kcpd")
+local Ranks = require("games.linden.duty.ranks")
 local Look = require("games.linden.character.look")
 local Closet = require("games.linden.closet")
 local Registration = require("games.linden.character.registration")
@@ -48,8 +49,8 @@ function Save.encode(player)
         registration = player.characterAge .. " " .. player.characterName
     end
     local rank = state.duty or 0
-    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 10 then return end
-    if state.vest and not (KCPD.ranks[rank] and KCPD.vests[state.vest]) then return end
+    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 15 then return end
+    if state.vest and not (KCPD.uniformed(rank) and KCPD.vests[state.vest]) then return end
     local economy = Economy.encode(player.economy)
     local ink = player.ink or ""
     if not economy or not Ink.valid(ink) then return end
@@ -57,7 +58,9 @@ function Save.encode(player)
         or state.sitting or state.climb or state.bed) then return end
     -- Mode 1 was the former counter stamp. Only a confirmed Discord role is stored now.
     local whitelist = player.created and player.whitelisted and 2 or 0
-    local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
+    -- Older servers only understand the ten uniforms. The roster keeps shifts in plain clothes.
+    local uniform = Ranks.uniform(rank) and KCPD.pack(state) or 0
+    local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", walk, uniform)
     if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
@@ -133,7 +136,7 @@ function Save.restore(world, player, players, data, radius)
     player.whitelisted = mode6 == "2" or nil
     player.economy = economy or Economy.new()
     if player.economy.rest > 0 then player.state.ragdoll = true end
-    if restored.duty and world.roster then
+    if world.roster then
         player.state.duty, player.state.vest = restored.duty, restored.vest
         world.roster:check(player)
     end

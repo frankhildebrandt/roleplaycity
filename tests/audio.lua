@@ -96,6 +96,17 @@ local function checkDoorOrder()
     assert(sim.world:toggle(sim.world:nearDoor(b, Game.reach), sim.players, Game.radius))
     sim:step()
     assert(deliver(Protocol.snapshot(sim, b), 3) < open / 3)
+    -- Keep hearing the door on screen throughout an exposure, then catch up with the live world.
+    client.scene, session.inbox = {still={}}, {}
+    local frozen = client.world.open
+    assert(sim.world:toggle(sim.world:nearDoor(b, Game.reach), sim.players, Game.radius))
+    sim:step()
+    assert(deliver(Protocol.snapshot(sim, b), 4) < open / 3)
+    assert(client.world.open==frozen and session.open~=frozen)
+    client.scene.still = nil
+    sim:step()
+    assert(deliver(Protocol.snapshot(sim, b), 5) > 3 * shut)
+    assert(client.world.open==session.open)
     client.voice:close()
 end
 checkDoorOrder()

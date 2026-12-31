@@ -4,6 +4,7 @@ local singles = {
     "open", "close", "car", "coins", "start", "brake", "bag", "zip", "take", "drop", "cap", "tap", "crack", "thunder", "swing", "blow", "shot", "alarm",
     "surf", "wind", "rain", "idle", "engine", "electric", "road",
     "squeal", "turbo", "nitro", "vent", "pop", "crash",
+    "ringmoewe", "ringkai", "ringdisko", "ringklassik", "ping", "wecker",
 }
 local steps = {stone = 5, wood = 6, soft = 5, grass = 4, gravel = 5, sand = 6, wet = 7}
 

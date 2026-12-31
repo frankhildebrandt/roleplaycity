@@ -57,6 +57,16 @@ function Draw.finder(photo)
     local l, fonts = Layout.new(), photo.fonts
     shade(l)
     title(fonts, l, "Fotomodus")
+    if window.photoTarget then
+        local scale = ("B   %d %%"):format(photo.factor*100)
+        button(fonts.bold, l.factor, photo.ultra and scale or "B   Ultra", false, glass)
+    end
+    button(fonts.bold, l.reset, "R   Zur Figur", false, glass)
+    local lens, camera = l.lens, photo.camera
+    local field = ("%d°   ·   Tilt %+.0f°   ·   Roll %+.0f°"):format(camera.fov, -math.deg(camera.pitch), math.deg(camera.roll))
+    fill(lens,glass)
+    label(fonts.bold, (photo.unrestricted and "Frei" or "10 m").."   ·   "..field, lens.cx,lens.cy,
+          l.small and 12 or 15, paper,lens.w-14,"center")
     if photo.last then button(fonts.bold, l.last, "Letztes Foto", false, glass) end
     fill(l.finder, glass, 12)
     for i, name in ipairs({"Full HD","4K","8K"}) do
@@ -69,9 +79,27 @@ function Draw.finder(photo)
     circle(x,y,20,Panel.hit(l.shutter,input.position()) and mint or paper)
     button(fonts.bold,l.ultra,photo.ultra and "Ultra" or "Spielgrafik",photo.ultra,night)
     button(fonts.bold,l.hide,photo.hide and "Ohne Figur" or "Mit Figur",false,night)
-    local tip = photo.toast or (l.small and "Rechts ziehen   ·   Mausrad   ·   Enter auslösen"
-                      or "Rechte Maustaste ziehen   ·   Mausrad zoomen   ·   Enter auslösen   ·   H Figur")
-    Draw.toast(fonts.body, tip, l.finder.y-24, l.small and 12 or 14)
+    local width = math.min(l.w-2*l.pad, 720)
+    local y = l.finder.y-34
+    rect(l.w/2-width/2,y-26,width,52,10,glass)
+    local keys = "WASD   Flug      Leertaste / Strg   Höhe      Shift   Schnell      C   Fein"
+    local lensKeys = "Rechts ziehen   Blick      Mausrad   Zoom      Q / E   Rollen      X   Gerade      Enter   Foto"
+    label(fonts.bold, photo.toast or keys, l.w/2,y-10,l.small and 12 or 14,paper,width-18,"center")
+    label(fonts.body, lensKeys,l.w/2,y+10,l.small and 12 or 14,mint,width-18,"center")
+end
+
+-- This overlay is submitted after readback and never becomes part of the photograph.
+function Draw.progress(fonts, shot)
+    local w,h = window.size()
+    local cx,y = w/2,h*0.915
+    local width = w*0.38
+    local done = shot.done/shot.count
+    local status = not shot.ready and "Landschaft laden" or ("Aufnahme   %d %%"):format(math.floor(done*100))
+    rect(cx-width/2,y-h*0.04,width,h*0.08,w/120,glass)
+    label(fonts.bold,status,cx-width*0.43,y-h*0.009,w/73,paper,width*0.57)
+    label(fonts.body,"Esc   Abbrechen",cx+width*0.43,y-h*0.009,w/85,quiet,width*0.35,"right")
+    rect(cx-width*0.43,y+h*0.015,width*0.86,h/210,0,0x30474d)
+    if done>0 then rect(cx-width*0.43,y+h*0.015,width*0.86*done,h/210,0,mint) end
 end
 
 local states = {

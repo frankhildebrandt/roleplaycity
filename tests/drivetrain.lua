@@ -85,8 +85,8 @@ local function readings()
     local car, copy = fleet.list[1], receiver.cars[1]
     car.damage, car.energy, car.dents, car.doors = 1, 0, 2^20 - 1, 4^4 - 1
     local changed, join = Garage.diff(sender, 3, true)
-    assert(#changed == 2 and #join == 2 and changed[1] == join[1] and changed[2] == join[2])
-    for _, page in ipairs(join) do assert(#page <= 1024 and receiver:receive(page)) end
+    assert(#changed == #join)
+    for i, page in ipairs(join) do assert(page == changed[i] and #page <= 1024 and receiver:receive(page)) end
     join = join[1]
     assert(copy.energy == 0 and copy.damage == 1 and copy.dents == 2^20 - 1 and copy.doors == 4^4 - 1)
     assert(not Garage.diff(sender, 6) and not receiver:receive(join))

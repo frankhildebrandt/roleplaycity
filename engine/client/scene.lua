@@ -71,7 +71,7 @@ function Scene:stream(player, warmup)
     self.tiles.transition = self.graphics and self.graphics.transition or 0
     local loading = self.loading
     if loading then loading:show("Straßen und Häuser aufbauen") end
-    local deadline = self.tiles:update(player, warmup and 10 or nil, warmup, loading)
+    local deadline = self.tiles:update(player, self.still and 0.045 or warmup and 10 or nil, warmup, loading)
     if self.horizon then
         if loading then loading:show("Küste und Landschaft aufbauen") end
         self.horizon:update(player, warmup, self.tiles, deadline, self.world.objects, loading)
@@ -95,21 +95,30 @@ end
 -- Stream ordinary movement after submission. Jumps need the new scenery before we cache its shadows.
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup, defer)
+    local point = self.photoCamera and self.photoCamera.eye or player
+    if self.still then
+        if self.still.ready then return end
+        self.still.time = self.still.time or time
+        time = self.still.time
+    end
     if self.style.scenery.update then self.style.scenery.update(self.world, time) end
     if self.interior then self.interior:update(self.world, player) end
     local range, detail = self.range or 2, self.detail or 2
     self.tiles:setQuality(range, detail, self.lod)
     if self.horizon then self.horizon:setQuality(range, detail) end
     if self.objects then self.objects:setQuality(range, detail, self.lod) end
-    local distance2 = self.tiles.x and (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2
+    local distance2 = self.tiles.x and (point.x - self.tiles.x)^2 + (point.z - self.tiles.z)^2
     warmup = warmup or not distance2 or distance2 > 144^2
     defer = defer and not warmup and distance2 <= 4^2
     if self.objects then
         self.objects.transition = not warmup and self.graphics and self.graphics.transition or 0
-        self.objects:update(player, not warmup)
+        self.objects:update(point, not warmup)
     end
     if self.toppled then self.toppled:update(self.world, self.tiles, player, time) end
-    if not defer then self:stream(player, warmup) end
+    if not defer then self:stream(point, warmup) end
+    if self.still then
+        self.still.ready = #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
+    end
     local loading = self.loading
     if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
     for id in pairs(self.avatars) do
@@ -134,7 +143,7 @@ function Scene:update(player, actors, time, warmup, defer)
     end
     if self.objects then self.objects:poses(self.world.dynamic, self.avatars) end
     if defer then
-        return function() self:stream(player) end
+        return function() self:stream(point) end
     end
 end
 
@@ -142,8 +151,10 @@ end
 function Scene:scenery(player, camera, reach)
     local renderer = self.renderer
     local batch, i = self.tiles:view(), 0
-    local dx = camera.overview and 0 or math.sin(camera.yaw)
-    local dz = camera.overview and 0 or math.cos(camera.yaw)
+    local all = camera.overview or camera.free
+    local dx = all and 0 or math.sin(camera.yaw)
+    local dz = all and 0 or math.cos(camera.yaw)
+    if camera.free then player = camera.eye end
     while true do
         i = batch.meshes:drawTiles(renderer, i, player.x, player.z, dx, dz,
                                    reach or -1, camera.reflected or false, self.tiles.now)
@@ -190,7 +201,7 @@ local function mirrored(camera, plane)
         return {x = point.x, y = 2 * plane - point.y, z = point.z}
     end
     return {eye = reflect(camera.eye), target = reflect(camera.target), yaw = camera.yaw,
-            centerX = camera.centerX, reflected = true}
+            centerX = camera.centerX, reflected = true, free = camera.free, roll = camera.roll and -camera.roll}
 end
 
 -- The camera behind the wall that looks through the glass. Its image is mirrored left to right.
@@ -203,11 +214,13 @@ local function behind(glass, camera)
     local ahead = (target.x - eye.x) * nx + (target.z - eye.z) * nz
     local result = {eye = reflect(eye, glass.depth), target = reflect(target, glass.depth + ahead), reflected = true}
     result.yaw = math.atan2(result.target.x - result.eye.x, result.eye.z - result.target.z)
+    result.roll, result.free = camera.roll and -camera.roll, camera.free
     return result
 end
 
 -- The player's own choice, and what the camera adds to it at speed.
 function Scene:fov()
+    if self.photoCamera then return self.photoCamera.field or self.photoCamera.fov end
     return math.min(100, (self.graphics and self.graphics.fov or self.style.fov) + (self.widen or 0))
 end
 
@@ -230,7 +243,7 @@ function Scene:reflections(player, actors, camera, time, climate)
     local widest = self.graphics and self.graphics.mirror or 640
     if self:mirror(player, actors, camera, time, climate, widest) then return end
     local water = self.style.scenery.reflection
-    local plane = water and water(self.world, player, climate)
+    local plane = water and water(self.world, camera.free and camera.eye or player, climate)
     if plane and self.renderer:beginReflection(plane, widest) then
         self:colorPass(player, actors, mirrored(camera, plane), time, climate)
         self.renderer:endReflection()
@@ -241,7 +254,8 @@ function Scene:colorPass(player, actors, camera, time, climate)
     local renderer, style = self.renderer, self.style
     local eye, target = camera.eye, camera.target
     renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, self:fov(), style.sky, style.horizon,
-                   self.world.environment and climate.seconds or time, self.horizon and self.horizon.farPlane or style.farPlane, camera.centerX)
+                   self.world.environment and climate.seconds or time, self.horizon and self.horizon.farPlane or style.farPlane,
+                   camera.centerX, camera.free and camera or nil)
     self:contents(player, actors, camera, time, climate)
 end
 
@@ -286,6 +300,9 @@ function Scene:steam()
 end
 
 function Scene:render(player, actors, camera, time, guides)
+    camera = self.photoCamera or camera
+    time = self.still and self.still.time or time
+    local point = camera.free and camera.eye or player
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
     self.widen = camera.widen
@@ -297,7 +314,7 @@ function Scene:render(player, actors, camera, time, guides)
         if climate.moon then
             local x, y, z = unpack(climate.moon)
             local milky = style.milkyWay and self.graphics and self.graphics.milkyway
-            renderer:moon(x, y, z, climate.moonlight, milky and style.milkyWay(climate, player.x, player.z) or 0)
+            renderer:moon(x, y, z, climate.moonlight, milky and style.milkyWay(climate, point.x, point.z) or 0)
         end
         renderer:snow(climate.snow or 0)
         local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
@@ -307,14 +324,14 @@ function Scene:render(player, actors, camera, time, guides)
             renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z), distant)
             if distant and self.graphics.rainbow then renderer:rainbow(style.rainbow(climate)) end
         end
-        if style.lightning then renderer:lightning(style.lightning(climate, player.x, player.z, self.graphics and self.graphics.dim)) end
+        if style.lightning then renderer:lightning(style.lightning(climate, point.x, point.z, self.graphics and self.graphics.dim)) end
     end
     local distance = camera.sight or (self.horizon and self.horizon:visibility(self.tiles.now)) or self.sight or 3140
     if distance ~= self.appliedSight then
         renderer:sight(distance)
         self.appliedSight = distance
     end
-    if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
+    if climate and style.look then renderer:grade(style.look(climate, point.x, point.z, camera)) end
     if self.moorings then self.moorings:update(climate, camera.eye, 48 * (self.tiles.radius or 0), self.lod or 1) end
     self:lights(climate)
     if self.interior then self.interior:lights(renderer) end
@@ -342,11 +359,11 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
-    renderer:illuminate(player.x, camera.eye.y, player.z)
+    renderer:illuminate(point.x, camera.eye.y, point.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
     self:reflections(player, actors, camera, time, climate)
     for id, avatar in pairs(self.avatars) do
-        if avatar.contacts and (not self.interior or self.interior:visible(actors[id])) then
+        if id ~= self.hidden and avatar.contacts and (not self.interior or self.interior:visible(actors[id])) then
             avatar:contacts(renderer, camera.eye)
         end
     end

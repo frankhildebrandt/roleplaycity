@@ -50,7 +50,7 @@ function Session:receive(channel, data, onVoice)
                 if self.packages then self.packages:disconnect() end
                 local previous = self.inbox
                 self.inbox = self.game.inbox.new()
-                self.inbox.number, self.inbox.closet = previous.number, previous.closet
+                self.inbox:inherit(previous)
                 if previous.ink then self.inbox.ink[self.id] = previous.ink[self.id] end
                 if previous.streams then self.inbox.streams[self.id] = previous.streams[self.id] end
             end
@@ -75,6 +75,11 @@ function Session:receive(channel, data, onVoice)
             if line and line == self:line() then onVoice(0, 1, packet, line, sequence) end
         elseif id == 255 then
             if volume ~= self.id then onVoice(volume, 1, data:sub(4), Protocol.radio, data:byte(3)) end
+        elseif id == 254 then
+            local gain, sequence = data:byte(3, 4)
+            if volume ~= self.id and self.players[volume] and #data > 4 then
+                onVoice(volume, gain / 255, data:sub(5), Protocol.phone, sequence)
+            end
         elseif id ~= self.id and self.players[id] then
             onVoice(id, volume / 255, data:sub(4), nil, data:byte(3))
         end

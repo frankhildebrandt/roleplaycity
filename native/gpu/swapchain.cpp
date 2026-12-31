@@ -90,17 +90,27 @@ void fitDisplay() {
 }
 
 // The swapchain can change size or disappear while the game is drawing.
-void presentCanvas() {
+void presentCanvas(bool photoPreview) {
     SDL_GPUTexture* output{};
     uint32_t w{}, h{};
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(buffer, claimed, &output, &w, &h))
         displayError("acquire swapchain texture");
     if (!output) return;
-    if (composition == SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR && range.draw(output, target)) return;
+    if (!photoPreview && composition == SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR &&
+        range.draw(output, target))
+        return;
     SDL_GPUBlitInfo blit{};
     blit.source = {target, 0, 0, 0, 0, targetWidth, targetHeight};
     blit.destination = {output, 0, 0, 0, 0, w, h};
     blit.load_op = SDL_GPU_LOADOP_DONT_CARE;
+    if (photoPreview) {
+        // Keep the 16:9 exposure in the same frame as the finder on taller and wider screens.
+        const uint32_t dw = w * 9 > h * 16 ? h * 16 / 9 : w;
+        const uint32_t dh = w * 9 > h * 16 ? h : w * 9 / 16;
+        blit.destination = {output, 0, 0, (w - dw) / 2, (h - dh) / 2, dw, dh};
+        blit.load_op = SDL_GPU_LOADOP_CLEAR;
+        blit.clear_color = {0, 0, 0, 1};
+    }
     blit.filter = SDL_GPU_FILTER_LINEAR;
     SDL_BlitGPUTexture(buffer, &blit);
 }
@@ -181,10 +191,10 @@ void submitPasses() {
     acquire();
 }
 
-void finishDrawing(bool present) {
+void finishDrawing(bool present, bool photoPreview) {
     if (!buffer) throw std::logic_error("window.finish requires window.begin");
     endFrame();
-    if (present && claimed) presentCanvas();
+    if (present && claimed) presentCanvas(photoPreview);
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit frame");
 }
 

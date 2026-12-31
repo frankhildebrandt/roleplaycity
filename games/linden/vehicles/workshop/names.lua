@@ -1,6 +1,7 @@
 local Custom = require("games.linden.vehicles.custom")
 local Palette = require("games.linden.palette")
 local Parts = require("games.linden.vehicles.tuning.parts")
+local Setting = require("games.linden.vehicles.tuning.setting")
 local Names = {}
 local labels = {
     paint = "Lack", accent = "Akzent", trim = "Details", rim = "Felgen", wrap = "Folie", service = "Dienst",
@@ -16,13 +17,14 @@ function Names.list(field)
 end
 
 function Names.choice(field, value)
-    local list = Names.list(field)
+    local list, setting = Names.list(field), Setting.field(field)
+    if setting then return setting.show(value) end
     if list then return list[value+1] end
     return Palette.colors[value] or "Werksfarbe"
 end
 
 function Names.field(field)
-    return labels[field]
+    return labels[field] or Setting.field(field).name
 end
 
 -- Weight that presses on the road at 200 km/h for each square metre of downforce area, in kilograms.

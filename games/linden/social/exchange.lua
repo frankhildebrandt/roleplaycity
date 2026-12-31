@@ -5,21 +5,82 @@ local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
 local Whitelist = require("games.linden.klint.airport.whitelist")
 local Combat = require("games.linden.combat")
-local Exchange = {}
+local Directory = require("games.linden.social.directory")
+local Board = require("games.linden.social.board")
+local Hotline = require("games.linden.social.hotline")
+local Consent = require("games.linden.character.consent")
+local History = require("games.linden.social.history")
+local Schema = require("games.linden.social.schema")
+local Records = require("games.linden.records.service")
+local Garage = require("games.linden.garage.service")
+local Jobs = require("games.linden.jobs.service")
+local Duty = require("games.linden.duty")
+-- Only the files send more than a short line.
+local Exchange = {short = 416}
 Exchange.__index = Exchange
 
-function Exchange.new(sim, send)
-    local self = setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100}, Exchange)
+function Exchange.new(sim, send, database)
+    if database then
+        database:migrate(Schema)
+        Duty.load(sim.world, database)
+    end
+    local directory = Directory.new(database)
+    local history = History.new(database)
+    local function ended(player, ...)
+        send(player.id, "called " .. History.describe(history:keep(player.number, ...)))
+    end
+    local self = setmetatable({
+        sim = sim, send = send, history = history, consent = Consent.new(database), calls = Calls.new(send, ended), online = {},
+        records = Records.new(sim, send, directory, history, database), garage = Garage.new(sim, send, database),
+        jobs = Jobs.new(sim, send, directory),
+        directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send),
+    }, Exchange)
     if sim.game.id == "linden" then sim.world.exchange = self end
+    if database then sim.world.roster:adopt() end
     return self
 end
 
--- Phone numbers belong to a connection. A recycled ENet slot never inherits a conversation.
-function Exchange:join(player)
-    self.serial = self.serial + 1
-    player.number, player.contacts = tostring(self.serial), {}
-    player.credits, player.refill = 6, self.sim.tick
+local function knows(player, number)
+    return player.phone and (player.phone.contacts[number] or player.strangers[number])
+end
+
+local function contact(self, player, entry)
+    local peer = self.online[entry.number]
+    self.send(player.id, ("contact %s %d %d %s"):format(entry.number, peer and peer.id or 0,
+        entry.blocked and 1 or 0, entry.name))
+end
+
+-- A number belongs to a figure, not to a connection or an ENet slot. It comes with the first registration.
+local function connect(self, player)
+    local retired
+    player.phone, retired = self.directory:claim(player)
+    if retired then
+        self.board:purge(retired)
+        self.records:purge(retired)
+        self.history:purge(retired)
+        self.jobs:retire(player)
+    end
+    player.number, player.strangers = player.phone.number, {}
+    self.online[player.number] = player
     self.send(player.id, "number " .. player.number)
+    self.send(player.id, self.history:message(player.number))
+    self.hotline:tell(player)
+    local book = {}
+    for _, entry in pairs(player.phone.contacts) do book[#book + 1] = entry end
+    table.sort(book, function(a, b) return a.name < b.name end)
+    for _, entry in ipairs(book) do contact(self, player, entry) end
+    for _, other in pairs(self.sim.players) do
+        if other ~= player and knows(other, player.number) then
+            self.send(other.id, ("here %s %d"):format(player.number, player.id))
+        end
+    end
+    self.records:join(player)
+    self.jobs:tell(player)
+end
+
+function Exchange:join(player)
+    player.credits, player.refill = 6, self.sim.tick
+    if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
     if self.sim.game.id == "linden" then Economy.join(self, player) end
 end
@@ -38,18 +99,30 @@ end
 
 function Exchange:leave(player)
     Ink.leave(self, player)
+    if not player.phone then return end
     self:interrupt(player)
-    for _, peer in pairs(player.contacts) do
-        peer.contacts[player.number] = nil
-        self.send(peer.id, "gone " .. player.number)
+    self.records.units:leave(player)
+    self.board:close(player)
+    self.online[player.number] = nil
+    for _, other in pairs(self.sim.players) do
+        if other ~= player and knows(other, player.number) then self.send(other.id, "gone " .. player.number) end
     end
+end
+
+-- Whoever knows a number can reach it, unless its owner blocked the caller.
+function Exchange:reach(player, number)
+    local peer = self.online[number]
+    if not peer or peer == player then return end
+    local entry = peer.phone.contacts[player.number]
+    if not (entry and entry.blocked) then return peer end
 end
 
 function Exchange:offer(player, id)
     local peer = self.sim.players[tonumber(id)]
     if not nearby(self.sim.world, player, peer) then return self.send(player.id, "error far") end
     if peer.economy and peer.economy.rest > 0 then return self.send(player.id, "error busy") end
-    if player.invite or player.offer or peer.invite or peer.offer or player.contacts[peer.number] then
+    if not peer.phone or player.invite or player.offer or peer.invite or peer.offer
+        or player.phone.contacts[peer.number] then
         return self.send(player.id, "error pending")
     end
     player.offer, player.expires, peer.invite = peer, self.sim.tick + 30 * 60, player
@@ -57,21 +130,35 @@ function Exchange:offer(player, id)
     self.send(peer.id, "invite " .. player.number .. " " .. (player.characterName or player.name))
 end
 
+function Exchange:keep(player, number, name, blocked)
+    if not self.directory:room(player.phone, number) then return self.send(player.id, "error full") end
+    self.directory:keep(player.phone, number, name, blocked)
+    player.strangers[number] = nil
+    contact(self, player, player.phone.contacts[number])
+end
+
 function Exchange:agree(player, number)
     local sender = player.invite
     if not sender or sender.number ~= number then return end
     if not nearby(self.sim.world, player, sender) then return withdraw(self, sender, player, "far") end
     sender.offer, player.invite = nil, nil
-    local function connect(a, b)
-        a.contacts[b.number] = b
-        self.send(a.id, ("contact %s %d %s"):format(b.number, b.id, b.characterName or b.name))
-    end
-    connect(player, sender)
-    connect(sender, player)
+    self:keep(player, sender.number, sender.characterName or sender.name)
+    self:keep(sender, player.number, player.characterName or player.name)
+    self.send(player.id, "agreed " .. sender.number)
+    self.send(sender.id, "agreed " .. player.number)
+end
+
+-- A caller who is not in the contact book appears with the number only.
+local function introduce(self, player, peer)
+    if knows(player, peer.number) then return end
+    player.strangers[peer.number] = true
+    self.send(player.id, ("stranger %s %d"):format(peer.number, peer.id))
 end
 
 -- Send only to the two participants, including an authoritative echo to the author.
 function Exchange:deliver(player, peer, payload)
+    introduce(self, player, peer)
+    introduce(self, peer, player)
     self.send(player.id, "post " .. peer.number .. " me " .. payload)
     self.send(peer.id, "post " .. player.number .. " them " .. payload)
 end
@@ -88,73 +175,233 @@ function Exchange:result(player, action, accepted)
     end
 end
 
-function Exchange:receive(player, data)
-    if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
-    if player.economy and player.economy.rest > 0 then return end
-    if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
-        return Economy.receive(self, player, data:sub(6))
+-- A ring can outlast the shift. Recheck the receiving end both at pick-up and while the call is open.
+local function incoming(self, player)
+    local call = player.call
+    if not call or call.callee ~= player then return end
+    if call.hotline and Hotline.desk(player) ~= tonumber(call.hotline) then
+        self.calls:finish(player, "offline")
+    elseif call.expires and self.sim.tick >= call.expires then
+        self.calls:finish(player, "missed")
+    else
+        return call
     end
-    if data:sub(1, 4) == "arm " and self.sim.game.id == "linden" then return Combat.receive(self, player, data:sub(5)) end
-    if data == "roof" and self.sim.game.id == "linden" then
-        return require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
-    end
-    local signal = data:match("^signal ([123])$")
-    if signal and self.sim.game.id == "linden" then
-        return require("games.linden.vehicles.blinkers").toggle(self.sim.world, player, tonumber(signal))
-    end
-    local device = data:match("^device ([012])$")
-    if device then
-        player.device = device ~= "0" and tonumber(device) or nil
-        if not Calls.line(player) then player.state.device = player.device end
-        return
-    end
-    local loud = data:match("^speaker ([01])$")
-    if loud then return self.calls:loud(player, loud == "1") end
-    local action, number = data:match("^(%a+) (%d+)$")
-    if action == "hang" then return self.calls:hang(player, number) end
-    if action == "pick" then return self.calls:accept(player, number) end
-    if action == "decline" and player.invite and player.invite.number == number then
-        return withdraw(self, player.invite, player, "declined")
-    end
-    if data == "cancel" and player.offer then return withdraw(self, player, player.offer, "cancelled") end
-    if action == "agree" then return self:agree(player, number) end
+end
 
-    local dest, text = data:match("^text (%d+) (.+)$")
-    local function reject(reason)
-        local event = dest and "failed " .. dest .. " " or "error "
-        self.send(player.id, event .. reason)
+-- Verbs that cost nothing: they end something or only concern the own phone.
+local own = {}
+
+function own.device(self, player, value)
+    if not value:match("^[012]$") then return end
+    player.device = value ~= "0" and tonumber(value) or nil
+    if value == "0" then self.board:close(player) end
+    if not Calls.line(player) then player.state.device = player.device end
+end
+
+function own.speaker(self, player, value)
+    if value:match("^[01]$") then self.calls:loud(player, value == "1") end
+end
+
+function own.hang(self, player, key) self.calls:hang(player, key) end
+function own.pick(self, player, key)
+    if incoming(self, player) then self.calls:accept(player, key) end
+end
+function own.agree(self, player, number) self:agree(player, number) end
+
+function own.decline(self, player, number)
+    if player.invite and player.invite.number == number then withdraw(self, player.invite, player, "declined") end
+end
+
+function own.cancel(self, player)
+    if player.offer then withdraw(self, player, player.offer, "cancelled") end
+end
+
+-- Everything else shares a small budget per player. A verb returns the reason if it is refused.
+local verbs = {}
+
+function verbs.offer(self, player, id)
+    return self:offer(player, id)
+end
+
+local function reachable(self, player, number)
+    local entry = player.phone.contacts[number]
+    if entry and entry.blocked then return nil, "blocked" end
+    local peer = self:reach(player, number)
+    return peer, not peer and "offline" or nil
+end
+
+function verbs.text(self, player, data)
+    local number, text = data:match("^(%d+) (.+)$")
+    if not number then return end
+    local peer, reason = reachable(self, player, number)
+    if not peer then return reason end
+    if not Text.valid(text) then return "invalid" end
+    self:deliver(player, peer, "text " .. Text.trim(text))
+end
+
+function verbs.pin(self, player, number)
+    local peer, reason = reachable(self, player, number)
+    if not peer then return reason end
+    local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
+    self:deliver(player, peer, ("pin %d %d"):format(x, z))
+end
+
+-- Pass on a saved contact.
+function verbs.card(self, player, data)
+    local number, about = data:match("^(%d+) (%d+)$")
+    local entry = about and player.phone.contacts[about]
+    if not entry or number == about then return "invalid" end
+    local peer, reason = reachable(self, player, number)
+    if not peer then return reason end
+    self:deliver(player, peer, ("card %s %s"):format(about, entry.name))
+end
+
+function verbs.call(self, player, number)
+    local peer, reason = reachable(self, player, number)
+    if not peer then return reason end
+    if peer.economy and peer.economy.rest > 0 then return "busy" end
+    introduce(self, player, peer)
+    introduce(self, peer, player)
+    self.calls:dial(player, peer, self.sim.tick)
+end
+
+function verbs.save(self, player, data)
+    local number, name = data:match("^(%d%d%d%d%d%d) (.+)$")
+    if not number or number == player.number or not Text.valid(name) or Text.length(name) > 32 then return "invalid" end
+    local entry = player.phone.contacts[number]
+    self:keep(player, number, Text.trim(name), entry and entry.blocked)
+end
+
+function verbs.block(self, player, data)
+    local number, on = data:match("^(%d%d%d%d%d%d) ([01])$")
+    if not number or number == player.number then return "invalid" end
+    local entry = player.phone.contacts[number]
+    self:keep(player, number, entry and entry.name or number, on == "1")
+end
+
+function verbs.forget(self, player, number)
+    if self.directory:forget(player.phone, number) then
+        player.strangers[number] = true
+        self.send(player.id, "forgot " .. number)
     end
+end
+
+function verbs.board(self, player, kind) self.board:open(player, kind) end
+
+function verbs.write(self, player, data)
+    local kind, text = data:match("^(%a+) (.+)$")
+    return self.board:write(player, self.sim.players, self.sim.tick, kind, text or "")
+end
+
+function verbs.like(self, player, data)
+    local id, on = data:match("^(%d+) ([01])$")
+    if id then self.board:like(player, tonumber(id), on == "1") end
+end
+
+function verbs.delete(self, player, id) self.board:delete(player, tonumber(id)) end
+function verbs.cases(self, player) self.hotline:open(player) end
+
+function verbs.desk(self, player, on)
+    if on:match("^[01]$") then return self.hotline:sign(player, on == "1") end
+end
+
+-- Call a hotline. It rings at one of the people who signed on, the next call reaches somebody else. The caller only sees
+-- the hotline.
+function verbs.ring(self, player, number)
+    if player.call then return "busy" end
+    local operator, line = self.hotline:operator(player, tonumber(number))
+    if not operator then return line end
+    introduce(self, operator, player)
+    self.calls:dial(player, operator, self.sim.tick, tostring(line.number))
+    self.send(operator.id, "case ring " .. line.name)
+end
+
+function verbs.garage(self, player, data) self.garage:receive(player, data) end
+function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
+function verbs.file(self, player, data) self.records:receive(player, data) end
+
+-- Whoever takes a call is on the way.
+function verbs.take(self, player, id)
+    if self.hotline:take(player, tonumber(id)) then self.records.units:set(player, 2) end
+end
+
+function verbs.solve(self, player, id) self.hotline:finish(player, tonumber(id)) end
+
+function verbs.alarm(self, player, data)
+    local number, text = data:match("^(%d+) (.+)$")
+    return self.hotline:call(player, tonumber(number), text or "")
+end
+
+-- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
+local function refuse(self, player, verb, detail, reason)
+    if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
+    if verb == "garage" or verb == "jobs" then return self.send(player.id, verb .. " refused " .. reason) end
+    local number = verb == "text" and detail:match("^%d+")
+    self.send(player.id, (number and "failed " .. number .. " " or "error ") .. reason)
+end
+
+local function afford(self, player)
     local tick = self.sim.tick
     player.credits = math.min(6, player.credits + (tick - player.refill) / 30)
     player.refill = tick
-    if player.credits < 1 then return reject("wait") end
+    if player.credits < 1 then return false end
     player.credits = player.credits - 1
-    if action == "offer" then return self:offer(player, number) end
-    if not dest and action ~= "pin" and action ~= "call" then return end
-    local peer = player.contacts[dest or number]
-    if not peer then return reject("offline") end
-    if dest then
-        if not Text.valid(text) then return reject("invalid") end
-        return self:deliver(player, peer, "text " .. Text.trim(text))
-    elseif action == "pin" then
-        local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
-        return self:deliver(player, peer, ("pin %d %d"):format(x, z))
+    return true
+end
+
+local function phone(self, player, data)
+    local verb, detail = data:match("^(%a+) ?(.*)$")
+    if own[verb] then return own[verb](self, player, detail) end
+    if not verbs[verb] then return end
+    local reason = "wait"
+    if afford(self, player) then reason = verbs[verb](self, player, detail) end
+    if reason then refuse(self, player, verb, detail, reason) end
+end
+
+-- Parts of the game that share the reliable channel with the phone.
+local function linden(self, player, data)
+    if data:sub(1, 5) == "econ " then
+        Economy.receive(self, player, data:sub(6))
+    elseif data:sub(1, 4) == "arm " then
+        Combat.receive(self, player, data:sub(5))
+    elseif data == "roof" then
+        require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
+    else
+        local signal = data:match("^signal ([123])$")
+        if not signal then return false end
+        require("games.linden.vehicles.blinkers").toggle(self.sim.world, player, tonumber(signal))
     end
-    if peer.economy and peer.economy.rest > 0 then return reject("busy") end
-    self.calls:dial(player, peer, tick)
+    return true
+end
+
+function Exchange:receive(player, data)
+    if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
+    if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
+    if player.economy and player.economy.rest > 0 then return end
+    if self.sim.game.id == "linden" and linden(self, player, data) then return end
+    if player.phone then phone(self, player, data) end
 end
 
 function Exchange:line(player)
     return Calls.line(player)
 end
 
+function Exchange:public(player)
+    return Calls.public(player)
+end
+
 function Exchange:update()
     if self.sim.game.id == "linden" then Whitelist.update(self) end
+    if self.sim.tick % 30 == 0 then
+        self.records.units:update()
+        self.garage:update()
+        self.hotline:update()
+        self.jobs:update()
+    end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
-        local call = player.call
-        if call and call.expires and self.sim.tick >= call.expires then self.calls:finish(player, "missed") end
+        if player.call then incoming(self, player) end
     end
 end
 

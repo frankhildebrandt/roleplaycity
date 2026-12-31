@@ -1,5 +1,10 @@
 local Icons = require("games.linden.devices.icons")
 local Config = require("games.linden.devices.config")
+local Apps = require("games.linden.devices.apps")
+local Clock = require("games.linden.devices.clock")
+local Phonebook = require("games.linden.social.phonebook")
+local Text = require("games.linden.social.text")
+local Night = require("games.linden.devices.theme").night
 local Alerts = {}
 
 function Alerts:current()
@@ -8,6 +13,11 @@ function Alerts:current()
     local age = clock.now() - alert.at
     local duration = alert.app == "call" and 7 or Config.previewSeconds
     if age < duration then return alert, age, duration end
+end
+
+local function symbol(alert)
+    local screen = Apps.screens[alert.app]
+    return alert.icon or alert.app == "call" and "call" or screen and screen.icon or "messages"
 end
 
 -- Show just the top of the handset, and slide it back below the frame.
@@ -23,16 +33,17 @@ function Alerts:peek()
     overlay.rect(x-7, y-7, 300, 225, 33, 0x500d1b1f)
     overlay.rect(x-2, y-2, 290, 223, 28, 0x718189)
     overlay.rect(x, y, 286, 220, 26, 0x0b1216)
-    overlay.rect(x+5, y+5, 276, 210, 22, 0x193b45)
+    overlay.rect(x+5, y+5, 276, 210, 22, Night.paper)
     overlay.rect(x+111, y+10, 64, 15, 8, 0x081115)
-    overlay.circle(x+39, y+63, 20, call and 0x1b8c63 or 0x327997)
-    Icons.draw(alert.icon or (call and "call" or "messages"), x+39, y+63, 24, 0xffffff)
+    overlay.circle(x+39, y+63, 20, call and 0x1b8c63 or 0x4a5b8f)
+    Icons.draw(symbol(alert), x+39, y+63, 24, 0xffffff)
     local font = self.fonts.bold
     local size = math.min(19, 19*202/math.max(1, font:width(alert.title, 19, 0)))
     font:draw(alert.title, x+72, y+40, size, 0xffffff, 0)
     local body = self.fonts.body
-    size = math.min(16, 16*201/math.max(1, body:width(alert.detail, 16, 0)))
-    body:draw(alert.detail, x+72, y+67, size, 0xd1e4df, 0)
+    local detail = Text.short(alert.detail, 44)
+    size = math.min(16, 16*201/math.max(1, body:width(detail, 16, 0)))
+    body:draw(detail, x+72, y+67, size, Night.soft, 0)
 end
 
 function Alerts:clicked()
@@ -62,7 +73,9 @@ end
 function Alerts:sync(view)
     local inbox = view.inbox
     if not inbox then return end
+    inbox.stamp = view.stamp
     audioChange(self, view)
+    Clock.tick(self, view)
     if self.profileError ~= view.profileError then
         self.profileError = view.profileError
         if self.profileError then
@@ -70,6 +83,7 @@ function Alerts:sync(view)
                 icon = "editor", app = "home", at = self.profileError}
         end
     end
+    if self.device and not Apps.available(self.app, view) then self:show("home", view) end
     if inbox.call ~= self.lastCall then
         self.lastCall = inbox.call
         if self.device and inbox.call then self:show("call", view) end
@@ -85,7 +99,7 @@ function Alerts:sync(view)
         end
     end
     if self.app == "call" and not inbox.call then
-        self:show("thread", view, self.number)
+        self:show(Phonebook.hotline(self.number) and "calls" or "thread", view, self.number)
     end
     if self.app == "thread" then
         local contact = inbox.contacts[self.number]
@@ -103,9 +117,9 @@ function Alerts:bannerView(ui)
         w, x = math.min(w, ui.w - 112), math.max(56, x)
     end
     ui:area("banner", x, y, w, 49)
-    overlay.rect(x, y, w, 49, 14, 0xfb163542)
+    overlay.rect(x, y, w, 49, 14, Night.banner)
     ui:text(banner.title, ui.w/2, y+15, 17, 0xffffff, w-18, "center", "bold")
-    ui:text(banner.detail, ui.w/2, y+35, 15, 0xd3e6e3, w-18, "center")
+    ui:text(Text.short(banner.detail, 48), ui.w/2, y+35, 15, Night.soft, w-18, "center")
 end
 
 return Alerts

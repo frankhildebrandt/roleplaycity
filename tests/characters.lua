@@ -55,6 +55,32 @@ local function login()
     sync("ready")
 end
 
+-- On the public server the rules come first, for a new and for an existing figure. The answer survives a new login.
+local function consent()
+    login()
+    Characters.join(player, sim.service)
+    sync("ready")
+    assert(editor.active and editor.mode == "terms" and not Characters.ready(player))
+    editor:agree()
+    editor:sync(session)
+    assert(session.sent == "agree 1" and ask("start 29 " .. player.state.look .. " Mia Albers") == "denied")
+    assert(ask("agree 2") == "denied" and editor.error and not editor.pending)
+    editor:agree()
+    editor:sync(session)
+    assert(ask(session.sent) == "agreed" and editor.mode == "start" and not Characters.ready(player))
+    assert(Holdings.start(sim, player, "start 29 " .. player.state.look .. " Mia Albers") == "saved")
+    Characters.join(player, sim.service)
+    sync("ready")
+    assert(not player.consentDue and Characters.ready(player) and not editor.active)
+    sim.service.consent.accounts = {}
+    Characters.join(player, sim.service)
+    sync("ready")
+    assert(editor.mode == "terms" and not Characters.ready(player))
+    assert(ask("agree 1") == "agreed" and not editor.active and Characters.ready(player))
+    store.records = {}
+end
+consent()
+
 local function enter(id)
     local o = Atlas.targets[id].origin
     player.x = o.x - 3.2 * math.sin(math.rad(o.yaw))

@@ -59,6 +59,19 @@ void range(double nearPlane, double farPlane) {
     require(!frustum.contains({forward * -8, 0.1f}));
 }
 
+// Banking an inclined camera turns the horizon about the optical axis, leaving the subject centred.
+void bank() {
+    for (float rise : {0.f, 1.f, -5.f, 110.f}) {
+        const auto camera = rpc::aim(4301, 52, -5600, 4301, 52 + rise, -5601, 52, PI / 2);
+        const auto forward = Vector3Normalize(camera.target - camera.position);
+        const auto right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+        const auto up = Vector3CrossProduct(right, forward);
+        require(std::abs(dot(right, up)) < 1e-6f);
+        require(std::abs(up.x - 1) < 1e-5f && right.y < 0);
+        require(std::abs(dot(forward, Vector3Normalize({0, rise, -1})) - 1) < 1e-5f);
+    }
+}
+
 // A following camera and its subject must advance together through float cell boundaries.
 void tracking() {
     const auto projection = rpc::reversedPerspective(1.0, 1.6, 0.12, 7000);
@@ -80,6 +93,7 @@ void tracking() {
 } // namespace
 
 int main() {
+    bank();
     materialProjection();
     tracking();
     range(0.12, 7000);

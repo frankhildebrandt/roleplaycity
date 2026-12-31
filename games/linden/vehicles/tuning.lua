@@ -2,12 +2,13 @@ local symbols = require("games.linden.symbols")
 local models = require("games.linden.vehicles.catalog")
 local profiles = require("games.linden.vehicles.power.profiles")
 local Parts = require("games.linden.vehicles.tuning.parts")
+local Setting = require("games.linden.vehicles.tuning.setting")
 local Tuning = {stock = "000000"}
 local floor, max = math.floor, math.max
 
 -- The digit order is shared by saved garages and the reliable fleet updates. The first block is as old as the workshop.
 -- The second one follows only when a part in it differs from the factory. Its radices leave room for more choices, and
--- six bits at its end are still free.
+-- six bits at its end are still free. The fine tuning comes last and brings the second block along.
 local first = {
     {"paint", 129, 3500}, {"accent", 129, 1500}, {"trim", 129, 1500}, {"rim", 20, 11000}, {"wrap", 16, 7500},
     {"service", 4, 0}, {"motor", 3}, {"brakes", 3},
@@ -18,7 +19,8 @@ local second = {
 }
 local base, extra = 6, 8
 local none = ("0"):rep(extra)
-Tuning.width = base + extra
+local parts = base + extra
+Tuning.width = parts + Setting.width
 
 local kinds = {}
 for kind, spec in ipairs(models) do kinds[spec] = kind end
@@ -54,30 +56,34 @@ end
 
 local function valid(spec, fit)
     for key, value in pairs(fit) do
+        if Setting.field(key) and not Setting.valid(key, value) then return false end
         if value ~= 0 and (not Tuning.takes(spec, key) or Parts[key] and not Parts[key][value + 1]) then return false end
     end
     return true
 end
 
 function Tuning.encode(fit)
-    local tail = write(second, fit, extra)
-    return write(first, fit, base) .. (tail ~= none and tail or "")
+    return Tuning.trim(write(first, fit, base) .. write(second, fit, extra) .. Setting.write(fit))
 end
 
 function Tuning.decode(spec, code)
-    if not spec or type(code) ~= "string" or #code ~= base and #code ~= Tuning.width then return end
+    if not spec or type(code) ~= "string" or #code ~= base and #code ~= parts and #code ~= Tuning.width then return end
+    if #code > base and Tuning.trim(code) ~= code then return end
     local fit = {}
     if #code == base then for _, field in ipairs(second) do fit[field[1]] = 0 end
-    elseif code:sub(base + 1) == none or not read(second, code, base + 1, extra, fit) then return end
+    elseif not read(second, code, base + 1, extra, fit) then return end
+    if #code < Tuning.width then Setting.reset(fit)
+    elseif not Setting.read(code, parts + 1, fit) then return end
     if read(first, code, 1, base, fit) and valid(spec, fit) then return fit end
 end
 
 -- A fixed width for rows on the wire.
 function Tuning.pad(code)
-    return #code == base and code .. none or code
+    return code .. ("0"):rep(Tuning.width - #code)
 end
 
 function Tuning.trim(code)
+    if code:sub(parts + 1) == Setting.none then code = code:sub(1, parts) end
     return code:sub(base + 1) == none and code:sub(1, base) or code
 end
 
@@ -98,8 +104,10 @@ function Tuning.price(before, after)
     return total
 end
 
+-- The shape is what can be seen of it. The renderer keeps its meshes while only the fine tuning changes.
 function Tuning.apply(car, code)
     car.code, car.fit = code, Tuning.decode(car.spec, code)
+    car.shape = Tuning.trim(code:sub(1, parts))
     car.drop = Parts.sum(car.fit).drop
 end
 

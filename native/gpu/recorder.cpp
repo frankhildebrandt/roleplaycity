@@ -91,6 +91,25 @@ void Recorder::warmPortraits(const Target& color) {
     pipelines.get(Program::canopy, color);
 }
 
+// Everything a figure wears or carries.
+void Recorder::warmFigures(const Target& color) {
+    pipelines.get(Program::rigid, color);
+    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_FRONT);
+    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_BACK);
+    for (bool flag : {false, true})
+        for (const auto shader : {Program::person, Program::skin, Program::hair, Program::strands,
+                                  Program::garment, Program::fabric})
+            pipelines.get(shader, color, true, flag);
+}
+
+// The studio shows a person in the editor or a car in the workshop.
+void Recorder::warmStudio(const Target& color) {
+    for (const auto shader : {Program::world, Program::lacquer, Program::windows})
+        pipelines.get(shader, color);
+    pipelines.get(Program::pane, color, false, true);
+    warmFigures(color);
+}
+
 // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
 void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
@@ -101,17 +120,12 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::grass, color, true);
     pipelines.get(Program::runoff, color, true, true);
     pipelines.get(Program::glow, color);
-    pipelines.get(Program::rigid, color);
-    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_FRONT);
-    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_BACK);
     for (bool flag : {false, true}) {
         pipelines.get(Program::pane, color, flag, true);
         pipelines.get(Program::object, color, flag);
         pipelines.get(Program::transition, color, flag);
-        for (const auto shader : {Program::person, Program::skin, Program::hair, Program::strands,
-                                  Program::garment, Program::fabric})
-            pipelines.get(shader, color, true, flag);
     }
+    warmFigures(color);
 }
 
 void Recorder::warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {

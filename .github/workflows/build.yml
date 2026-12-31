@@ -75,6 +75,14 @@ jobs:
             libxinerama-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRPC_PORTABLE=ON
       - run: cmake --build build --config Release --parallel 3
+      # The runner image brings PostgreSQL along. The suite server-database uses it as soon as the address is set.
+      - name: Start PostgreSQL for the server tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser "$USER"
+          sudo -u postgres createdb --owner="$USER" roleplaycity
+          echo "RPC_TEST_DATABASE=host=/var/run/postgresql dbname=roleplaycity user=$USER" >> "$GITHUB_ENV"
       # Pull requests run the core. Every push, and so every release, has to pass the full suite.
       - run: ctest --test-dir build -C Release --output-on-failure ${{ github.event_name == 'pull_request' && '-L core' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater

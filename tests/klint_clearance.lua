@@ -1,5 +1,6 @@
 local Holdings = require("tests.holdings")
 local Game = require("games.linden")
+local shift = require("tests.shift")
 local Simulation = require("engine.simulation")
 local Collision = require("games.linden.vehicles.collision")
 local Protocol = require("engine.protocol")
@@ -120,7 +121,7 @@ assert(guest.z<13103.65 and guest.z>13103.3)
 
 -- Police on duty and on the whitelist use the counter entrance and both staff corridors without a team role.
 agent.teamRoles=nil
-agent.state.duty=3
+shift(agent,3)
 position(agent,102,13061.4)
 assert(not sim:action(agent,"use"))
 agent.teamRoles={whitelist=true}
@@ -131,10 +132,10 @@ position(agent,104,13061.4)
 walk(70,1)
 assert(world.open[world:nearDoor(guest,Game.reach).id] and guest.z<13062.15)
 assert(not sim:action(guest,"use"))
-guest.state.duty=7
+shift(guest,7)
 walk(20,1)
 assert(guest.z<13062.15)
-guest.state.duty=1
+shift(guest,1)
 guest.teamRoles={}
 walk(20,1)
 assert(guest.z<13062.15)
@@ -165,7 +166,7 @@ approach(84,13052)
 -- The transverse gate checks every visitor even when held open by another officer.
 position(agent,89.87,13076.46)
 position(guest,89.06,13076.46)
-guest.state.duty=nil
+shift(guest)
 assert(sim:action(agent,"use"))
 position(agent,93,13080)
 for i=1,52 do
@@ -174,7 +175,7 @@ for i=1,52 do
 end
 assert(guest.x>90.35 and guest.x<90.64 and world.open[world:nearDoor(guest,Game.reach).id])
 assert(not sim:action(guest,"use"))
-guest.state.duty=2
+shift(guest,2)
 approach(94,13076.46)
 approach(97,13076.46)
 approach(97,13070)
@@ -189,9 +190,9 @@ assert(sim:action(guest,"use"))
 approach(107.82,13075)
 
 -- A rostered officer can reach the lockers before starting duty. Only active officers enter the armory.
-world.roster=require("games.linden.duty.roster").new()
-world.roster.list["Passenger:0"]=4
-guest.state.duty=nil
+shift(guest)
+world.roster.list["Passenger:0"]=world.jobs.ranks[4]
+world.roster:check(guest)
 position(guest,102,13060.25)
 approach(102,13064.5)
 approach(114.65,13064.5)

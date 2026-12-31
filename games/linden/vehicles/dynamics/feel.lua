@@ -5,6 +5,7 @@ return {
     brake = 1.5,                -- force of the brakes
     bite = 1.6,                 -- how much harder a tyre holds against the brakes than against the engine or a bend
     governor = 280 / 3.6,       -- m/s at which every vehicle stops pulling, unless the server team released it
+    wire = 103,                 -- m/s that nobody passes, because the packets end at 105
     reverse = 12,               -- m/s in reverse gear
     counter = 0.62,             -- share of a slide the front wheels correct on their own
     stability = 3.4,            -- how firmly the car follows the wheel, per second. The handbrake switches it off.

@@ -73,17 +73,73 @@ assert(one.line and one.line == two.line and a.state.device == 3)
 send(b, "hang " .. two.call.key)
 assert(not one.line and not two.line and not one.speaker and a.state.device == 2 and not b.state.device)
 
--- Changing an ENet slot must never bring back the previous relationship.
+-- Another player on the same slot never takes over a contact. All saved contacts stay, with and without a connection.
+local number = b.number
+local called = #two.calls
 for i = 1, 40 do
     sim:leave(2)
+    assert(not one.contacts[b.number].slot)
     b = join(2, "Guest" .. i)
+    assert(b.number ~= number)
     send(a, "offer 2")
     send(b, "agree " .. a.number)
 end
-assert(#one.order == 32 and not one.contacts[peer.number] and one.contacts[c.number].slot == 3)
-local count = 0
-for _ in pairs(one.contacts) do count = count + 1 end
-assert(count == 32)
+local Phonebook = require("games.linden.social.phonebook")
+assert(#Phonebook.sorted(one) == 42 and one.contacts[number] == peer and not peer.slot)
+send(a, "text " .. number .. " Bist du da?")
+assert(one.alert.failed and one.alert.detail == "Kontakt nicht erreichbar")
+
+-- The figure comes back on another slot with its number, its contact book and the name it gave a contact.
+b, two = join(5, "Bo")
+assert(b.number == number and peer.slot == 5 and two.contacts[a.number].name == "Jo" and two.contacts[a.number].slot == 1)
+send(b, "save " .. a.number .. " Jo vom Hafen")
+sim:leave(5)
+b, two = join(5, "Bo")
+assert(two.contacts[a.number].name == "Jo vom Hafen")
+
+-- The list of calls comes back with the figure. Old missed calls are no news any more.
+assert(called == 3 and #two.calls == called and two.calls[1].seconds and two.calls[2].missed and two.missed == 0)
+assert(not two.calls[1].out and two.calls[1].number == a.number and #one.calls == called and one.calls[1].out)
+
+-- A dialled number reaches a stranger, who sees the number only.
+send(c, "text " .. number .. " Hallo, hier ist Mo")
+local stranger = assert(two.contacts[c.number])
+assert(stranger.stranger and stranger.name == c.number and stranger.history[1].text == "Hallo, hier ist Mo")
+assert(#Phonebook.sorted(two) == 1 and three.contacts[number].stranger)
+send(b, "save " .. c.number .. " Mo")
+assert(not stranger.stranger and stranger.name == "Mo" and stranger.slot == 3)
+
+-- A blocked caller learns nothing more than that nobody can be reached.
+send(b, "block " .. c.number .. " 1")
+send(c, "text " .. number .. " Hallo?")
+assert(three.alert.detail == "Kontakt nicht erreichbar" and #stranger.history == 1)
+send(c, "call " .. number)
+assert(not c.call and not two.call)
+send(b, "text " .. c.number .. " Nein")
+assert(two.alert.detail == "Du hast die Nummer blockiert")
+send(b, "block " .. c.number .. " 0")
+send(b, "card " .. a.number .. " " .. c.number)
+local shared = peer.history[#peer.history]
+assert(shared.card == c.number and shared.name == "Mo")
+send(b, "forget " .. c.number)
+assert(stranger.stranger and #Phonebook.sorted(two) == 1)
+for _, data in ipairs({"save 12 X", "save " .. b.number .. " Ich", "save " .. a.number .. " \1", "block 1 1",
+    "card " .. a.number .. " 999999", "text", "text 5", "like", "write", "write news", "alarm 3 x", "take", "save"}) do
+    send(b, data)
+end
+assert(#Phonebook.sorted(two) == 1)
+
+-- On loudspeaker the other side knows that somebody may be listening.
+send(a, "call " .. number)
+send(b, "pick " .. two.call.key)
+send(b, "speaker 1")
+assert(service:public(b) and not service:public(a) and two.call.speaker and one.call.public)
+send(b, "speaker 0")
+assert(not service:public(b) and not one.call.public)
+send(a, "hang " .. one.call.key)
+assert(one.calls[1].out and one.calls[1].seconds and not two.calls[1].out and two.missed == 0)
+sim:leave(1)
+assert(two.contacts[a.number] and not two.contacts[a.number].slot)
 a.state.wave = 2
 local data = Game.state.encode(a.state)
 assert(#data <= require("engine.protocol").stateLimit and Game.state.decode(data).device == 2)

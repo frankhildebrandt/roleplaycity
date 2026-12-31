@@ -1,5 +1,6 @@
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
+local shift = require("tests.shift")
 local Protocol = require("engine.protocol")
 local Arrivals = require("games.linden.klint.airport.arrivals")
 local Scanner = require("games.linden.klint.airport.scanner")
@@ -175,7 +176,7 @@ assert(not listed.state.car and not car.driver and cell(listed) == 2)
 -- An officer on duty who loses the whitelist can neither open the cell nor pass the staff doors.
 local cop = join(4, "Cop", {whitelist=true})
 ticks(6)
-cop.state.duty = 2
+shift(cop, 2)
 withdraw(cop)
 position(cop, 112.4, 13076 + 6*(cell(cop)-1))
 assert(world:nearDoor(cop, Game.reach).custody and not sim:action(cop, "use"))

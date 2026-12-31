@@ -1,6 +1,5 @@
 local Levels = require("games.linden.levels")
 local Menu = {}
-local ink, soft, mint, rust = 0x112f39, 0x526975, 0x116c61, 0x985032
 
 function Menu.isOpen(spec, stamp)
     local minute = math.floor(stamp / 60) % 1440
@@ -63,17 +62,17 @@ function Menu.draw(ui, view, hud)
     local open = Menu.isOpen(spec, view.stamp or 0)
     local dist = math.sqrt((view.me.x-spec.anchor.x)^2 + (view.me.z-spec.anchor.z)^2)
     local width, pad = ui.w - 44, 22
-    ui:text(spec.title, pad, 120, 27, ink, width, nil, "bold")
+    ui:text(spec.title, pad, 120, 27, ui.theme.ink, width, nil, "bold")
     local state = open and "Geöffnet" or "Geschlossen"
-    ui:text(state .. "   ·   " .. spec.hours, pad, 153, 16, open and mint or rust, width)
+    ui:text(state .. "   ·   " .. spec.hours, pad, 153, 16, open and ui.theme.accent or ui.theme.warn, width)
     local step = math.min(47, (ui.h-258) / #spec.items)
     for i, item in ipairs(spec.items) do
         local y = 176 + (i-0.5)*step
         local special = open and i == spec.special
-        if special then overlay.rect(14, y-step/2+1, ui.w-28, step-2, 6, 0xd7eee6) end
+        if special then overlay.rect(14, y-step/2+1, ui.w-28, step-2, 6, ui.theme.panel) end
         local font = special and "bold" or "body"
-        ui:text(item.name, pad, y, 17, special and mint or ink, width*0.68, nil, font)
-        ui:text(item.value, pad+width, y, 17, soft, width*0.28, "right", font)
+        ui:text(item.name, pad, y, 17, special and ui.theme.accent or ui.theme.ink, width*0.68, nil, font)
+        ui:text(item.value, pad+width, y, 17, ui.theme.soft, width*0.28, "right", font)
     end
     if hud.preview then return end
     ui:button("packagePin", ("Auf der Karte   ·   %.0f m"):format(dist), 18, ui.h-70, ui.w-36, 40)
@@ -81,17 +80,17 @@ end
 
 function Menu.commands(ui, view, hud)
     local width = ui.w - 36
-    overlay.rect(18, 102, width, 42, 7, 0xd9e6e9)
-    ui:text("/" .. hud.command .. "_", 30, 123, 19, ink, width-24, nil, "bold")
+    overlay.rect(18, 102, width, 42, 7, ui.theme.field)
+    ui:text("/" .. hud.command .. "_", 30, 123, 19, ui.theme.ink, width-24, nil, "bold")
     local i = 0
     for _, spec in ipairs(view.packages.active.list) do
         if spec.command and spec.command:sub(1, #hud.command) == hud.command then
             ui:button("package " .. spec.id, "/" .. spec.command .. "    ·    " .. spec.title,
-                18, 156 + i*40, width, 34, 0xe7eeed, ink)
+                18, 156 + i*40, width, 34, ui.theme.field, ui.theme.ink)
             i = i+1
         end
     end
-    if i == 0 then ui:text("Kein Treffer", 18, 180, 17, soft) end
+    if i == 0 then ui:text("Kein Treffer", 18, 180, 17, ui.theme.soft) end
 end
 
 function Menu.type(hud, view)

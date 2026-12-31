@@ -3,51 +3,97 @@ local Config = require("games.linden.devices.config")
 local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
+local Apps = require("games.linden.devices.apps")
+local Own = require("games.linden.jobs.own")
+local Memory = require("games.linden.devices.memory")
+local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
 Hud.__index = Hud
-Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, map = true, help = true}
+Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
+               map = true, help = true}
 
-function Hud.new(fonts, dispatch)
+function Hud.new(fonts, dispatch, config)
     return setmetatable({
         fonts = fonts, dispatch = dispatch, map = Map.new(fonts), notifications = Config.notifications,
+        memory = Memory.new(config), sheets = {},
     }, Hud)
+end
+
+-- What an app remembers while the phone is put away, such as a running timer or a half typed number.
+function Hud:sheet(app)
+    self.sheets[app] = self.sheets[app] or {}
+    return self.sheets[app]
+end
+
+-- Ask the sound system for one short sound.
+function Hud:chime(name)
+    self.tone = {name = name, at = clock.now()}
+end
+
+local function leave(self)
+    local screen = Apps.screens[self.app]
+    if screen and screen.leave then screen.leave(self) end
 end
 
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
+    self.sheets = {clock = self.sheets.clock}
 end
 
 function Hud:dismiss(disconnected)
+    leave(self)
     if self.device and not self.preview and not self.admin and not self.counter and not disconnected then self:send("device 0") end
-    self.preview, self.counter, self.admin = nil, nil, nil
+    self.preview, self.counter, self.admin, self.desk = nil, nil, nil, nil
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
 end
 
 function Hud:show(app, view, number, pin)
+    local screen, from = Apps.screens[app], {app = self.app, number = self.number}
+    if screen and screen.launch then return screen.launch(view, self) end
+    if not Apps.available(app, view) then app, screen = "home", nil end
+    if self.desk and app == "home" then return self:dismiss() end
+    leave(self)
     self.map:cancel()
     self.frame, self.alert, self.peekBox, self.banner, self.scroll = nil, nil, nil, nil, 0
     self.scrollAnchor = nil
     local inbox = view.inbox
     if app == "call" and not inbox.call then app = "messages" end
-    if app == "thread" and not inbox.contacts[number] then app = "messages" end
+    if app == "thread" and not Phonebook.open(inbox, number) then app = "messages" end
     if app == "call" then number = inbox.call.contact.number end
     if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
-    if app == "map" or app == "help" then device = "tablet" end
+    if screen and screen.device then device = screen.device end
     if app == "call" then device = "phone" end
     if device ~= self.sent then
         self:send(device == "phone" and "device 1" or "device 2")
         self.sent, self.page = device, 1
     end
     self.app, self.device, self.number = app, device, number
+    screen = Apps.screens[app]
+    if screen and screen.open then screen.open(view, self, from) end
     if app == "map" then
         self.meeting = pin or self.meeting
         if self.meeting then self.map:locate(self.meeting, view.me) else self.map:open(view.me) end
     end
+end
+
+-- Open the drawing board for a car, from its seat or from the tablet next to it.
+function Hud:tune(car, inbox)
+    if not inbox.garage.role then return inbox:notify("Tiefgang 12", "Umbauten macht die Werkstatt in der Pilot Avenue auf Klint.") end
+    if car.speed ~= 0 then return inbox:notify("Werkstatt", "Halte zuerst an und drücke nochmals K.") end
+    self:dismiss()
+    self.preview = require("games.linden.vehicles.workshop").new(car, self, inbox)
+    self.device, self.app = "garage", "garage"
+end
+
+-- A duty computer shows the app of its station and nothing else. Nobody holds a tablet meanwhile.
+function Hud:sit(view)
+    self.device, self.sent, self.desk = "tablet", "tablet", true
+    self:show(Own.base(view) == 3 and "tuning" or "files", view)
 end
 
 function Hud:launch(action, view)
@@ -66,23 +112,21 @@ function Hud:launch(action, view)
         end
         return
     end
-    if action == "garage" or action == "service" then
+    if action == "garage" then
+        local car = view.world.vehicles.list[view.me.state.car]
+        return car and self:tune(car, inbox)
+    end
+    if action == "service" then
         local car = view.world.vehicles.list[view.me.state.car]
         if not car or car.driver ~= view.me.id then return end
-        if action == "service" then
-            if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals F.") end
-            self.device, self.app = "service", "service"
-            self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
-            return
-        end
-        if car.speed ~= 0 then return inbox:notify("Werkstatt", "Halte zuerst an und drücke nochmals K.") end
-        self.preview = require("games.linden.vehicles.workshop").new(car, self)
-        self.device, self.app = "garage", "garage"
-        self.preview:request(inbox)
+        if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals F.") end
+        self.device, self.app = "service", "service"
+        self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
         return
     end
+    if action == "computer" then return self:sit(view) end
     local app, number = "home", nil
-    self.device = action == "phone" and "phone" or "tablet"
+    self.device, self.desk = action == "phone" and "phone" or "tablet", nil
     if action == "phone" then
         local alert = self:current()
         if inbox.call then app = "call"
@@ -139,7 +183,7 @@ function Hud:present(view, time)
         if shortcut or admin and admin.debug then edge = 0 end
         Diving.draw(self.fonts, view, edge)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
-        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts, view.world)
+        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts, view.world, view.inbox)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)

@@ -149,7 +149,7 @@ class Mixer {
         }
     }
 
-    std::array<Voice, 49> loops{};
+    std::array<Voice, 50> loops{};
     std::array<Voice, 24> shots{};
     std::vector<std::vector<int16_t>> clips;
 };

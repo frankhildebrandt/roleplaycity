@@ -11,6 +11,7 @@ if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
 if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
+if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
@@ -139,6 +140,10 @@ if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
+if arg[2] == "apps" then return require("tests.apps_graphics") end
+if arg[2] == "files" then return require("tests.files_graphics") end
+if arg[2] == "tiefgang" then return require("tests.tiefgang_graphics") end
+if arg[2] == "jobs" then return require("tests.jobs_graphics") end
 if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end

@@ -1,6 +1,5 @@
 local Fleet = require("games.linden.vehicles")
 local Hud = require("games.linden.hud")
-local Record = require("games.linden.economy.record")
 local Menu = require("games.linden.vehicles.workshop.menu")
 
 -- UI hit boxes use logical coordinates even on a high-density framebuffer.
@@ -22,11 +21,9 @@ local fonts = require("engine.client.fonts").new()
 local fleet = Fleet.new({height = function() return 0 end})
 local function view(car, hud)
     car.driver = 1
-    local v = {me = {state = {car = car.id}, id = 1}, world = {vehicles = fleet}, inbox = {}}
+    local v = {me = {state = {car = car.id}, id = 1}, world = {vehicles = fleet}, inbox = {garage = {role = "local", logs = {}}}}
     hud:launch("garage", v)
-    v.inbox.economy = {status = "ready", state = Record.new()}
-    hud.preview:sync(v.inbox)
-    return hud.preview, v
+    return hud.preview
 end
 
 local function capture(shop, name)
@@ -42,8 +39,8 @@ local function capture(shop, name)
 end
 
 local function showroom(car)
-    local hud = Hud.new(fonts, function(data) assert(data == "app econ view") end)
-    local shop, v = view(car, hud)
+    local hud = Hud.new(fonts, function() error("The drawing board only sends what was confirmed") end)
+    local shop = view(car, hud)
     capture(shop, car.kind)
     shop:choose("paint", 24)
     shop:choose("accent", 55)
@@ -59,10 +56,10 @@ local function showroom(car)
     if car.kind == 2 then
         shop:choose("motor", 1)
         shop:choose("brakes", 2)
-        shop:press("next", v.inbox)
+        shop:press("next")
         assert(shop.review and shop:price() > 0)
-        capture(shop, "payment")
-        shop:press("back", v.inbox)
+        capture(shop, "check")
+        shop:press("back")
         for key, value in pairs({chip=2, charger=4, exhaust=3, gearbox=2, gearing=1, nitro=3, tyres=2, strut=2, spoiler=5, kit=2, glow=7}) do
             shop:choose(key, value)
         end
@@ -71,11 +68,11 @@ local function showroom(car)
             shop.tab = i
             capture(shop, "menu-" .. i)
         end
-        shop:press("next", v.inbox)
+        shop:press("next")
         capture(shop, "review")
-        shop:press("back", v.inbox)
+        shop:press("back")
     end
-    shop:press("back", v.inbox)
+    shop:press("back")
     assert(not hud.preview and not hud.device and car.code == "000000")
 end
 
@@ -84,4 +81,4 @@ for i = 11, 24 do showroom(fleet.list[i]) end
 showroom(fleet.list[44])
 resize(560,420)
 showroom(fleet.list[16])
-print("PASS workshop | 16 models, factory and live previews, palette, checkout and compact window")
+print("PASS workshop | 16 models, factory and live previews, palette, review and compact window")

@@ -36,12 +36,23 @@ function Layout.new()
     l.shutter = rect(mid-30,l.finder.cy-30,60,60)
     l.ultra = rect(mid+41+gap,footer-2,span*0.49,size)
     l.hide = rect(l.ultra.x+l.ultra.w,footer-2,span*0.51,size)
+    local left = l.title.x+l.title.w+gap
+    local available = l.last.x-left-gap
+    local half = math.min(compact and 94 or 123,(available-gap)/2)
+    l.factor = rect(left,pad,half,size)
+    l.reset = rect(left+half+gap,pad,half,size)
+    local room = available-2*half-2*gap
+    if room >= 226 then
+        l.lens = rect(l.reset.x+half+gap,pad,math.min(370,room),size)
+    else
+        l.lens = rect(mid-125,top,250,27)
+    end
     return l
 end
 
 function Layout.click(mode, x, y)
     local l = Layout.new()
-    local actions = mode=="finder" and {1,2,3,"shutter","ultra","hide","last","close"}
+    local actions = mode=="finder" and {1,2,3,"shutter","ultra","hide","last","close","factor","reset"}
                  or mode=="confirm" and {"back","post","close"}
                  or {"redo","share","close"}
     for _, action in ipairs(actions) do if Panel.hit(l[action],x,y) then return action end end
