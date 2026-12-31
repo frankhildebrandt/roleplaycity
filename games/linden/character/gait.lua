@@ -32,6 +32,22 @@ function Gait:lap(drop)
     return min(foot.sole.rise, max(0, knee - hip)) / leg.upper
 end
 
+-- Check the resting footprint once, leaving room for the toes and small
+-- network corrections. A ramp changes height gradually along each diagonal.
+local function nearLedge(self, root, terrain)
+    if self.standX and abs(root.x - self.standX) <= 0.04 and abs(root.z - self.standZ) <= 0.04
+            and abs(root.ground - self.standY) < 0.10 then return self.ledge end
+    self.standX, self.standY, self.standZ = root.x, root.ground, root.z
+    local span = 0.36 * root.scale * self.scale
+    local function step(x, z)
+        local rise = terrain:height(root.x + x, root.z + z) - root.ground
+        if abs(rise) < 0.10 then return false end
+        local half = terrain:height(root.x + x / 2, root.z + z / 2) - root.ground
+        return abs(rise - 2 * half) >= 0.10
+    end
+    return step(-span, -span) or step(span, -span) or step(-span, span) or step(span, span)
+end
+
 -- Read the ground below a spot near the root. Stairs keep the foot level on their treads.
 function Gait:ground(x, z, yaw, foot)
     local terrain = self.terrain
@@ -43,10 +59,27 @@ function Gait:ground(x, z, yaw, foot)
                 - root.ground) / root.scale
     end
     local ahead, heel = foot.front, foot.sole.heel
-    local front = height(x - sin(yaw) * ahead, z - cos(yaw) * ahead)
-    local back = height(x + sin(yaw) * heel, z + cos(yaw) * heel)
+    local sy, cy = sin(yaw), cos(yaw)
+    local bx, bz = x - sy * ahead, z - cy * ahead
+    local tip
+    if self.ledge and not self.dancing then
+        -- The ball is slightly off the ankle axis. Even the toe alone can
+        -- reach the upper tread while both other contacts are still below.
+        local leg = self.legs[foot.sign < 0 and 1 or 2]
+        local side = self.pose:pivot(leg.ball) - self.pose:pivot(leg.foot)
+        bx, bz = bx + cy * side, bz - sy * side
+        tip = height(bx - sy * foot.sole.tip, bz - cy * foot.sole.tip)
+    end
+    local front = height(bx, bz)
+    local back = height(x + sy * heel, z + cy * heel)
     local slope = (front - back) / (ahead + heel)
-    if abs(slope) > 0.42 then return (front + back) / 2, 0 end
+    local split = abs(slope) > 0.42 or tip and abs(tip - front) >= 0.10
+    -- The hips can cross the edge while walking even when each sole is level.
+    foot.onStep = split or front == back and abs(front) >= 0.10
+    if split then
+        if tip then return max(back, front, tip - foot.sole.spring), 0 end
+        return (front + back) / 2, 0
+    end
     return back + slope * heel, atan(slope, 1)
 end
 
@@ -142,6 +175,7 @@ end
 -- Advance the cycle and move both feet, before the hips are turned for the new phase.
 function Gait:walk(now, speed, root, terrain, seated, dt, act)
     local body, snap = 1 - seated, dt >= 0.25
+    if self.terrain ~= terrain then self.standX = nil end
     self.now, self.root, self.terrain = now, root, terrain
     self.move = min(1, speed / 2.4) * body
     self.run = smooth((speed - 3.25) / 2.55) * body
@@ -149,8 +183,15 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act)
     self.sway = self.sway + 0.136 * self.scale * act.transfer * body
     if (act.emote == StepTouch or self.dancing) and StepTouch.update(self, act, dt, seated) then return end
     if seated > 0 then return end
+    -- Remote speed decays towards zero. Use the same threshold as idle.
+    if terrain and speed < 0.05 then
+        self.ledge = nearLedge(self, root, terrain)
+    else
+        self.standX, self.ledge = nil, false
+    end
     advance(self, speed / root.scale, root.shift, dt, snap)
-    self.stagger = (self.stance or 0.032) * (1 - min(1, speed / 0.8))
+    -- Keep the original stance instead of exchanging feet across the drop as idle sets in.
+    self.stagger = (not self.ledge and self.stance or 0.032) * (1 - min(1, speed / 0.8))
     for i, foot in ipairs(self.feet) do
         local phase = (self.phase + 0.5 * (i - 1)) % 1
         if snap then
