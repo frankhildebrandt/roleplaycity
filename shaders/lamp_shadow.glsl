@@ -65,9 +65,21 @@ float lampFilter(vec2 tile, float texel, vec4 p, float depth, float open) {
     return mix(max(0.0, result.x), max(0.0, result.y), certain > 0.0 ? 1.0 - t : t);
 }
 
+// Four bilinear taps cover a tent of three texels and round off the steps of an oblique edge. Only the texels on an edge
+// need them, towards full light and full shadow the plain tap takes over without a seam. The share scales the effect.
+float lampTent(vec2 tile, float texel, vec4 p, float open, float share) {
+    float edge = share * smoothstep(0.0, 0.35, min(open, 1.0 - open));
+    if (edge == 0.0) return open;
+    vec2 a = vec2(0.75, 0.25) * texel, b = vec2(-0.25, 0.75) * texel;
+    float sum = lampTap(tile, texel, p, a) + lampTap(tile, texel, p, -a) + lampTap(tile, texel, p, b)
+              + lampTap(tile, texel, p, -b);
+    return mix(open, 0.25 * sum, edge);
+}
+
 // Fade the wide filter into a shared edge. At most three centre taps meet at a cube corner,
 // each with its own face orientation and depth. No filter tap ever crosses an atlas tile.
-float lampCube(vec3 ray, vec2 tile, float texel, bool fine) {
+// The tent only rounds off the coarse comparison.
+float lampCube(vec3 ray, vec2 tile, float texel, bool fine, float tent) {
     vec3 size = abs(ray);
     vec3 q = ray;
     float face = 4.0;
@@ -85,9 +97,8 @@ float lampCube(vec3 ray, vec2 tile, float texel, bool fine) {
         if (w.y > 0.0) open += w.y * lampTap(tile, texel, lampFace(q.zxy, mod(face + 4.0, 6.0), fine), vec2(0.0));
         return clamp(open / (1.0 + w.x + w.y), 0.0, 1.0);
     }
-    if (!fine) return open;
     float interior = smoothstep(depth * texel, 3.0 * depth * texel, rim);
-    return mix(open, lampFilter(tile, texel, p, depth, open), interior);
+    return mix(open, fine ? lampFilter(tile, texel, p, depth, open) : lampTent(tile, texel, p, open, tent), interior);
 }
 
 // Keep the ray camera-relative in large towns. Fade results, never comparison depths, as the eye moves.
@@ -108,11 +119,12 @@ float lampOpen(int i, vec3 n, float d2, LampView view) {
     if (fine < 1.0) {
         float coarse = 0.03 + 0.02 * depth;
         if (view.reduced) coarse = max(coarse, 1.55 * span);
-        open = lampCube(ray + n * coarse, tile, view.texel, false);
+        float tent = view.reduced ? 0.0 : 1.0 - smoothstep(0.0, 0.3, fine);
+        open = lampCube(ray + n * coarse, tile, view.texel, false, tent);
     }
     if (fine == 0.0) return open;
 
     vec3 across = 1.0 - smoothstep(0.0, 4.0 * span, size - max(size.yzx, size.zxy));
     float bias = 0.001 + span * (0.3 + dot(across, abs(n)));
-    return mix(open, lampCube(ray + n * bias, tile, view.texel, true), fine);
+    return mix(open, lampCube(ray + n * bias, tile, view.texel, true, 0.0), fine);
 }

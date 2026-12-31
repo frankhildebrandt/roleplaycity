@@ -132,7 +132,7 @@ void cost(float retreat) {
         }
     std::printf("Linde +%.0f m: %.3f -> %.3f taps/point (%d points, max %d/lamp)\n", retreat,
                 double(before) / points, double(after) / points, points, peak);
-    check(after <= before * (retreat == 0 ? 2.0 : 1.02), "Filtered too many lamps");
+    check(after <= before * (retreat == 0 ? 2.0 : 1.05), "Filtered too many lamps");
 }
 
 // A wide silhouette alone cannot expose a filter that washes out a single column of shadow texels.

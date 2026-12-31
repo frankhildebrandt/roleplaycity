@@ -187,7 +187,7 @@ class Renderer {
     void saveFixtures() { lamps.saveFixtures(); }
     void useFixtures() { lamps.useFixtures(); }
     void shadowSize(int size) { shadows.resize(size); }
-    void lampShadows(bool enabled) { lamps.shadows().enable(enabled); }
+    void lampShadows(bool enabled, sol::optional<int>) { lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.
     void grain(int texels) { materials.bake(texels); }
