@@ -5,6 +5,8 @@ local design = require("games.linden.klint.oldtown.design")
 local portals = require("games.linden.klint.oldtown.portals")
 local plinth = require("games.linden.klint.oldtown.plinth")
 local patches = require("games.linden.klint.houses.patches")
+local mend = require("games.linden.klint.wear.masonry")
+local M = require("games.linden.scenery.materials")
 local abs = math.abs
 local function ignore() end
 local mesh = {box=ignore,tube=ignore,triangle=ignore,hem=ignore,vertexCount=ignore}
@@ -76,6 +78,22 @@ for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if not b.home and not b.shed then check(b) end
 end
 assert(plants>0 and wet>0)
+
+-- Hold the lot and tint fixed. The substrate determines the repair, regardless of the exterior shader.
+local function repair(material)
+    local colors = {}
+    local function triangle(_,x,y,z,u,v,w,a,c,d,color) colors[#colors+1] = color end
+    mend({tri=triangle,detail=0},0,0.3,1,35,2,material+0x805f43)
+    assert(#colors>0)
+    return table.concat(colors,",")
+end
+local seen = {}
+for _,material in ipairs({M.brick,M.salt,M.iron,M.plaster,M.concrete}) do
+    local mark = repair(material)
+    assert(not seen[mark],"Different substrates received the same repair")
+    seen[mark] = true
+    if material~=M.salt and material~=M.iron then assert(repair(M.exterior(material))==mark) end
+end
 
 -- The last bay of this tenement alternates between a shutter and a window.
 for seed=0,139 do

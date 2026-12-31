@@ -35,10 +35,18 @@ local function towel(b,x,y,z,w,h,d)
     end
 end
 
+-- Both the nick in the lip and the wash on the wall start at the underside of an actual sill.
+local function mark(b,x,y)
+    for _,o in ipairs(b.plans[0].openings) do
+        if o.face=="front" and abs(o.at-x)<o.width/2 and near(y,o.low-Sills.height) then return true end
+    end
+end
+
 local function draw(b,detail)
     local g = {wallUV=function() end}
     local count,boxes,buttons,towels = 0,0,0,0
-    function g:box(x,y,z,w,h,d)
+    local positions = {}
+    function g:box(x,y,z,w,h,d,color)
         count = count+12
         local support
         if h==0.105 and d==0.116 then support,boxes = trough,boxes+1
@@ -47,9 +55,18 @@ local function draw(b,detail)
         if support then
             assert(detail==0 and z*b.facing>0,b.id)
             assert(support(b,x*b.facing,y-b.y,z*b.facing,w,h,d),b.id.." has an unsupported detail")
+            positions[#positions+1] = table.concat({x*b.facing,y,z*b.facing,w,color},",")
         end
     end
-    function g:triangle() count = count+1 end
+    function g:triangle(x,y,z,u,v,r,a,c,t)
+        count = count+1
+        if z~=r or z~=t then return end
+        local depth = z*b.facing-b.d/2
+        if near(depth,0.006) or near(depth,Sills.depth+0.006) then
+            assert(detail==0 and mark(b,x*b.facing,y-b.y),b.id)
+            assert(((u-x)*(c-y)-(v-y)*(a-x))*b.facing>0,b.id.." has an inward mark")
+        end
+    end
     function g:tube(_,_,_,_,_,_,r,tip,n)
         count = count+n*((r>0 and 2 or 0)+(tip>0 and 2 or 0))
     end
@@ -62,14 +79,15 @@ local function draw(b,detail)
         end
         assert(buttons==doors and boxes<=(b.layout=="gallery" and 2 or 1) and towels<=1,b.id)
     end
-    return count,boxes,buttons,towels
+    return count,boxes,buttons,towels,table.concat(positions,"|")
 end
 
 local nearFaces,plants,switches,linen = 0,0,0,0
 for _,b in ipairs(Stock.all()) do
-    local faces,p,s,t = draw(b,0)
+    local faces,p,s,t,positions = draw(b,0)
     local turned = setmetatable({facing=-(b.facing or 1)},{__index=b})
-    assert(draw(turned,0)==faces,b.id)
+    local mirrored,_,_,_,other = draw(turned,0)
+    assert(mirrored==faces and positions==other,b.id)
     for detail=1,3 do draw(b,detail) end
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
