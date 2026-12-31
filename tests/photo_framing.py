@@ -24,8 +24,18 @@ def compare(label, frame, expected):
 def check(root):
     path = max(root.glob("Lindenholm-*-7680.png"), key=lambda file: file.stat().st_mtime_ns)
     original = read(path, (7680, 4320))
-    finder = read(root / "sucher.png", (1280, 800), (0, 40, 1280, 760))
-    review = read(root / "vorschau.png", (1280, 800), (100, 72, 1180, 679))
+
+    # Both screenshots use the same 1280 x 800 window. The layout boxes are in points.
+    with Image.open(root / "sucher.png") as image:
+        scale = image.width // 1280
+        assert scale >= 1, image.size
+
+    def screen(name, box):
+        size = (1280 * scale, 800 * scale)
+        return read(root / name, size, tuple(n * scale for n in box))
+
+    finder = screen("sucher.png", (0, 40, 1280, 760))
+    review = screen("vorschau.png", (100, 72, 1180, 679))
     compare("Finder to PNG", finder, original)
     compare("Review to PNG", review, original)
     attachment = root / "bildkopie.jpg"
