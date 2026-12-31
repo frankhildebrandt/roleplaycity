@@ -23,11 +23,11 @@ local function figure(x, z, yaw)
     return actor, {motion = motion, look = {}}
 end
 
-local function strike(marks, actor, avatar, side)
+local function strike(marks, actor, avatar, side, time)
     local eye, feet = {x = actor.x, z = actor.z}, avatar.motion.gait.feet
     for _, down in ipairs({false, true, true}) do
         feet[side].planted = down
-        marks:update(renderer, world, {actor}, {avatar}, eye, 0)
+        marks:update(renderer, world, {actor}, {avatar}, eye, time or 0)
     end
 end
 
@@ -82,6 +82,55 @@ for _ = 1, 40 do strike(marks, actor, avatar, 1) end
 assert(#made > 12 and #made < 25, "Wet soles have to dry")
 assert(made[#made].strength < 0.2)
 
+-- Only the left shoe steps in earth at the verge. Its first print on stone is the strongest.
+made, marks = {}, Marks.new()
+actor, avatar = figure(-658.5, 800, 0)
+world.environment.weather[4] = 0.35
+strike(marks, actor, avatar, 1)
+assert(last(1).matter == Kinds.matter.dent)
+local root = avatar.motion.gait.root
+actor.x, root.x, root.ground = -657.2, -657.2, Terrain.height(-657.2, 800)
+world.environment.weather[4] = 0
+strike(marks, actor, avatar, 2)
+last(1)
+for i = 1, 10 do strike(marks, actor, avatar, 1, i) end
+assert(#made > 2 and #made < 7 and made[2].matter == Kinds.matter.dirt)
+assert(made[2].strength > made[3].strength and made[2].life > made[3].life)
+
+-- A wet pavement supplies water to just one foot. The other steps into fresh snow.
+made, marks = {}, Marks.new()
+actor, avatar = figure(-5, -52, 0)
+world.environment.weather[4] = 1
+strike(marks, actor, avatar, 1)
+world.environment.weather[4] = 0
+strike(marks, actor, avatar, 2)
+last(0)
+strike(marks, actor, avatar, 1)
+assert(last(1).matter == Kinds.matter.wet)
+world.environment.snow = 1
+strike(marks, actor, avatar, 2)
+assert(last(2).matter == Kinds.matter.dent and made[2].life == 240)
+world.environment.snow = nil
+strike(marks, actor, avatar, 2)
+assert(last(3).matter == Kinds.matter.wet and made[3].strength < made[1].strength)
+
+-- Wet clothing does not refill the soles forever. Neither a pause nor a teleport carries a fresh print across.
+made, marks = {}, Marks.new()
+actor, avatar = figure(-5, -52, 0)
+actor.wetness = {amount = 1}
+for i = 1, 20 do strike(marks, actor, avatar, 1, i) end
+local steps = #made
+assert(steps >= 5 and steps <= 9)
+strike(marks, actor, avatar, 2, 40)
+last(steps)
+world.environment.weather[4] = 1
+strike(marks, actor, avatar, 1, 41)
+world.environment.weather[4] = 0
+actor.x, avatar.motion.gait.root.x = -15, -15
+strike(marks, actor, avatar, 1, 42)
+last(steps)
+print(("marks | soaked sole %d steps, strength %.3f -> %.3f"):format(steps, made[1].strength, made[steps].strength))
+
 -- Nobody leaves a print in the air, in a seat or while swimming.
 made = {}
 marks = Marks.new()
@@ -118,6 +167,7 @@ end
 local sand = drive(3285, -2070, false)
 assert(#sand > 10 and sand[1].matter == Kinds.matter.dent)
 world.vehicles = nil
+require("tests.marks_tyres")
 
 -- Even 128 walkers stay within the buffer for as long as their prints last nearby.
 made = {}
