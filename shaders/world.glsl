@@ -294,7 +294,7 @@ void main() {
     float moist = moisture(free) * (1.0 - buried);
     if (!submerged() && ground && moist > 0.005 && n.y > 0.72) {
         float soak = moist * mix(0.45, 1.0, paving) * rainExposure;
-        base = wetGround(base, n, film, soak, dist);
+        base = wetGround(base, n, film, soak, dist, free);
         film *= paving;
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);
         sheen *= 1.0 - film;

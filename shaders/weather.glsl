@@ -38,7 +38,7 @@ vec2 rings(float scale, float seed) {
 
 // Shelter and snow already reduce soak. Fade out rain where washBeach takes over.
 // Only standing water levels the grain and catches raindrops.
-vec3 wetGround(vec3 color, inout vec3 n, inout float film, float soak, float dist) {
+vec3 wetGround(vec3 color, inout vec3 n, inout float film, float soak, float dist, float path) {
     if (tagged(0x10) && secondary.y < -2.0) {
         float exposure = clamp(secondary.x, 0.0, 1.0) * smoothstep(8.0, 10.0, uv.x);
         float top = surfTop(weather, exposure) * (1.0 - smoothstep(90.0, 170.0, dist));
@@ -49,7 +49,7 @@ vec3 wetGround(vec3 color, inout vec3 n, inout float film, float soak, float dis
     if (soak <= 0.0) return color;
 
     float pixel = max(length(stepX.xz), length(stepY.xz));
-    WetPatch wet = wetPatch(color, soak, pixel);
+    WetPatch wet = wetPatch(color, soak, pixel, path);
     film = wet.film;
     if (wet.pool > 0.0) {
         vec2 slope = vec2(0.0);

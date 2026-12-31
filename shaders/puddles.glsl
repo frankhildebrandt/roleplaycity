@@ -1,7 +1,6 @@
 #include "waterline.glsl"
 
 bool tagged(int value);
-float lane();
 
 struct WetPatch {
     float darkening, film, pool;
@@ -15,8 +14,7 @@ float roadPaint(vec3 color, float road) {
 
 // The geometric grade and the same wheel paths as the snow determine drainage.
 // Fine pores hold moisture along the receding waterline.
-WetPatch wetPatch(vec3 color, float soak, float pixel) {
-    float path = lane();
+WetPatch wetPatch(vec3 color, float soak, float pixel, float path) {
     float road = min(2.0 * path, 1.0), wheels = max(2.0 * path - 1.0, 0.0);
     float grade = length(normal.xz) / max(normal.y, 0.001);
     float flatness = 1.0 - smoothstep(0.02, 0.08, grade);
