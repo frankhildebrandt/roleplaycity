@@ -2,9 +2,10 @@ local Frame = {}
 Frame.__index = Frame
 local min, max, floor = math.min, math.max, math.floor
 local rect, circle = overlay.rect, overlay.circle
+local Theme = require("games.linden.devices.theme")
 
 -- Both devices have their own logical screen. Use the same transform for clicks and scissoring.
-function Frame.new(fonts, kind)
+function Frame.new(fonts, kind, theme)
     local sw, sh = window.size()
     local phone = kind == "phone"
     local h = phone and min(670, max(510, sh - 96)) or min(672, max(520, sh - 140))
@@ -13,7 +14,7 @@ function Frame.new(fonts, kind)
     local x = phone and sw - w * scale - min(50, sw * 0.038) or (sw - w * scale) / 2
     local y = phone and sh - h * scale - min(45, sh * 0.055) or (sh - h * scale) / 2
     local f = setmetatable({x = floor(x), y = floor(y), scale = scale, w = w, h = h, phone = phone,
-        fonts = fonts, areas = {}, sw = sw, sh = sh}, Frame)
+        fonts = fonts, theme = theme or Theme.light, areas = {}, sw = sw, sh = sh}, Frame)
     f.mx, f.my = f:cursor()
     return f
 end
@@ -52,7 +53,7 @@ end
 
 function Frame:button(id, label, x, y, w, h, color, ink)
     local hot = self:area(id, x, y, w, h)
-    rect(x, y, w, h, 11, color or 0x106e63)
+    rect(x, y, w, h, 11, color or self.theme.primary)
     if hot then rect(x, y, w, h, 11, 0x26ffffff) end
     self:text(label, x + w / 2, y + h / 2, 17, ink or 0xffffff, w - 12, "center", "bold")
 end
@@ -68,12 +69,12 @@ function Frame:begin()
     rect(-10, -10, w + 20, h + 20, r + 10, 0xb5c4c7)
     rect(-9, -9, w + 18, h + 18, r + 9, 0x384651)
     rect(-7, -7, w + 14, h + 14, r + 7, 0x080c10)
-    rect(0, 0, w, h, r, 0xf6f7f5)
+    rect(0, 0, w, h, r, self.theme.paper)
 end
 
 function Frame:finish(dark)
     local w, h = self.w, self.h
-    local ink = dark and 0xffffff or 0x142932
+    local ink = (dark or self.theme.dark) and 0xffffff or self.theme.ink
     self:text(self.time, self.phone and 22 or 16, 18, 15, ink, 74, nil, "bold")
     if self.phone then
         rect(w / 2 - 35, 7, 70, 19, 10, 0x080c10)

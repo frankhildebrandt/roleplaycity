@@ -88,15 +88,29 @@ function Simulation:voice(speaker, packet, deliver, line, sequence)
     if line ~= route then return end
     if line then
         deliver(peer, Protocol.audio(packet, line, sequence))
-        return
+        if not self.service.public then return end
+        local far = self.players[peer]
+        if far and self.service:public(far) then self:aloud(far, speaker, packet, deliver, sequence) end
+        if not self.service:public(speaker) then return end
     end
-    local range = voice.range(speaker)
-    self.interest:near(speaker, range, function(listener)
-        if listener == speaker or (listener.managed and not listener.created) then return end
-        local gain = math.floor(voice.gain(self.world, speaker, listener) * 255 + 0.5)
-        if gain > 0 then
-            deliver(listener.id, string.char(speaker.id, math.min(255, gain), sequence or 0) .. packet)
-        end
+    self:around(speaker, voice.range(speaker), peer, voice.gain, function(listener, gain)
+        deliver(listener, string.char(speaker.id, gain, sequence or 0) .. packet)
+    end)
+end
+
+-- Everybody who hears something at this place, except for the source and one player who hears it another way.
+function Simulation:around(source, range, except, loudness, hear)
+    self.interest:near(source, range, function(listener)
+        if listener == source or listener.id == except or (listener.managed and not listener.created) then return end
+        local gain = math.floor(loudness(self.world, source, listener) * 255 + 0.5)
+        if gain > 0 then hear(listener.id, math.min(255, gain)) end
+    end)
+end
+
+function Simulation:aloud(carrier, speaker, packet, deliver, sequence)
+    local voice = self.game.voice
+    self:around(carrier, voice.phone, speaker.id, voice.aloud, function(listener, gain)
+        deliver(listener, Protocol.aloud(carrier.id, gain, packet, sequence))
     end)
 end
 

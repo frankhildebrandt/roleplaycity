@@ -104,6 +104,14 @@ function Voice.gain(world, speaker, listener, actors)
     return gain, rise, muffle
 end
 
+-- A phone on loudspeaker carries less far than a voice.
+Voice.phone = 6
+
+function Voice.aloud(world, carrier, listener, actors)
+    if not Levels.same(carrier, listener) then return 0 end
+    return carry(world, carrier, listener, actors, Voice.phone)
+end
+
 -- The handset is always held to the right ear. On loudspeaker the call plays unfiltered on both sides.
 local handset = {tone = "phone", left = 0, right = 1}
 function Voice.receiver(call)

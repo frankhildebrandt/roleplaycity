@@ -1,7 +1,7 @@
 local Ranks = require("games.linden.duty.ranks")
 local Roster = {}
 Roster.__index = Roster
-local base = {polizei = 0, klinik = 5}
+local base = {polizei = 0, klinik = 5, werkstatt = 10}
 
 -- A character reset changes the suffix. Old assignments cannot follow the previous identity.
 local function key(player)

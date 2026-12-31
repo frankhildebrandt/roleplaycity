@@ -48,7 +48,7 @@ function Save.encode(player)
         registration = player.characterAge .. " " .. player.characterName
     end
     local rank = state.duty or 0
-    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 10 then return end
+    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 15 then return end
     if state.vest and not (KCPD.ranks[rank] and KCPD.vests[state.vest]) then return end
     local economy = Economy.encode(player.economy)
     local ink = player.ink or ""

@@ -107,6 +107,19 @@ local now = clock.now()
 assert(math.abs(a.environment:at(now).stamp - b.environment:at(now).stamp) < 1)
 assert(os.date("!%H", math.floor(a.environment:at(now).stamp)) == "21")
 assert(b.players[b.id].state.look == Game.spawn(b.id, "Clara").state.look)
+
+-- A long report crosses several datagrams in both directions, any other long message is ignored.
+first.state.duty = 3
+await(function() return a.inbox.files.units end)
+local page = ("Ö"):rep(900)
+a:action("app write news " .. page)
+a:action("app file save 0\t0\teinsatz\t0\t\t\t\t\t\nLang\n" .. page .. "\n" .. page .. "\n" .. page)
+await(function() return a.inbox.files.outcome end)
+a:action("app file read " .. a.inbox.files.outcome.saved)
+await(function() return a.inbox.files.answers.record end)
+assert(a.inbox.files.answers.record.values[3] == page and not next(b.inbox.files.answers) and not b.inbox.files.units)
+first.state.duty = nil
+await(function() return not a.inbox.files.units end)
 await(function() return server.sim.tick >= first.nextAction end)
 a:action("travel:kap")
 await(function()

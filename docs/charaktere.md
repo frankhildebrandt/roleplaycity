@@ -68,6 +68,12 @@ Im [Online-Betrieb](betrieb.md) stellt der Server anhand des stabilen Discord-Ps
 
 Bei einer lokalen Runde auf dem Loopback-Interface verwendet der Server den gewählten Anmeldenamen und den Ordner `~/.roleplaycity/linden/local` bzw. `%LOCALAPPDATA%\.roleplaycity\linden\local`. Ein [Client-Entwurf](../games/linden/editor/init.lua) im SDL-Benutzerverzeichnis (v1, v2 oder v3) kann die erste Auswahl vorgeben. Ein bereits angelegter Servercharakter hat Vorrang. Ein eigener LAN-Server braucht für dauerhafte Profile ein separates Verzeichnis in `RPC_PROFILES`. Ohne Verzeichnis behält er bis zu 1.024 Profile bis zum Beenden des Servers im Arbeitsspeicher. Im LAN gelten frei gewählte Anmeldenamen. Das Profilverzeichnis darf nie mit einem öffentlichen Server geteilt werden.
 
+### Zustimmung zu den Regeln
+
+Auf dem öffentlichen Server steht vor der ersten Bewegung eine Seite mit den wichtigsten Regeln: Im Spiel spricht nur die Figur, und jeder darf jederzeit streamen. Neue Figuren sehen sie vor der Namenswahl, bestehende einmal beim nächsten Start. Bis **Ich bin einverstanden** nimmt der Server weder Bewegung noch Aktionen oder Sprache an. **Beenden** schließt das Spiel.
+
+Die Antwort gehört zum Konto und gilt auch nach einem Neuanfang. Ohne [Datenbank](betrieb.md#datenbank) fragt der Server nach jedem Neustart erneut. Ändern sich die Regeln wesentlich, erhöhe `Consent.version` in [consent.lua](../games/linden/character/consent.lua), dann werden alle noch einmal gefragt. Lokal und im LAN entfällt die Seite.
+
 ### Einmaliger Neuanfang
 
 Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **I → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Kontakte und Gespräche enden. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.

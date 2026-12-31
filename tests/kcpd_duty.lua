@@ -31,7 +31,7 @@ return function(sim, actor, roster)
         assert(state.look == outfit and actor.closet == ownership)
         return ok
     end
-    for _, code in ipairs({11, 16, 22, 32, 42, 48, 54, 63}) do assert(not KCPD.read({}, code)) end
+    for _, code in ipairs({16, 22, 27, 32, 42, 48, 54, 63}) do assert(not KCPD.read({}, code)) end
     roster("Nora:0 klinik 3")
     actor.x, actor.z, state.floor = 620, 12008.5, 1
     assert(not change("duty") and not change("vest"))

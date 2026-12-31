@@ -1,3 +1,4 @@
+local Ranks = require("games.linden.duty.ranks")
 local KCPD = require("games.linden.duty.kcpd")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
@@ -96,7 +97,7 @@ if pilot then
 
     function Avatar.prepare(player, priority)
         local code = player.state.look
-        if player.state.duty or player.studio then
+        if Ranks.uniform(player.state.duty) or player.studio then
             player.cropCode, player.cropJobs = nil, nil
         elseif player.cropCode ~= code then
             player.cropCode = code
@@ -113,7 +114,7 @@ local function ready(jobs)
 end
 
 function Avatar:animate(player, time, actors, world, immediate, deferFit)
-    local code, duty, gear = player.state.look, player.state.duty, player.state.tank ~= nil
+    local code, duty, gear = player.state.look, Ranks.uniform(player.state.duty), player.state.tank ~= nil
     local kit = player.kcpd or KCPD.kit(player)
     local replace = self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
     local jobs = player.cropCode == code and player.cropJobs

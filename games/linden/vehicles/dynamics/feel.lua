@@ -3,6 +3,7 @@ return {
     thrust = 1.25,              -- engine torque at the wheels
     grip = 1.18,                -- tyre friction on a dry road
     governor = 280 / 3.6,       -- m/s at which every vehicle stops pulling, unless the server team released it
+    wire = 103,                 -- m/s that nobody passes, because the packets end at 105
     reverse = 12,               -- m/s in reverse gear
     counter = 0.62,             -- share of a slide the front wheels correct on their own
     stability = 3.4,            -- how firmly the car follows the wheel, per second. The handbrake switches it off.

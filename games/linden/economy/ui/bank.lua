@@ -1,9 +1,10 @@
 local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
+local Phonebook = require("games.linden.social.phonebook")
 local Bank = {}
 local verbs = {
     give = {name = "Bargeld geben", source = "cash", detail = "An einen Kontakt in deiner Nähe"},
-    wire = {name = "Überweisen", source = "bank", detail = "An einen erreichbaren Kontakt"},
+    wire = {name = "Überweisen", source = "bank", detail = "Von überall an einen erreichbaren Kontakt"},
     deposit = {name = "Einzahlen", source = "cash", detail = "Aus der Geldbörse aufs Konto"},
     withdraw = {name = "Abheben", source = "bank", detail = "Vom Konto in die Geldbörse"},
 }
@@ -18,10 +19,10 @@ function Bank.locations(ui)
 end
 
 function Bank.wallet(ui)
-    ui.title, ui.hint = "Geldbörse", "Bankservice am Automaten und bei Korn & Koje."
+    ui.title, ui.hint = "Geldbörse", "Bargeld bekommst du am Automaten und bei Korn & Koje."
     for _, action in ipairs({"give", "deposit", "withdraw", "wire"}) do
         local verb = verbs[action]
-        local enabled = action == "give" or Places.bank(ui.here)
+        local enabled = action == "give" or action == "wire" or Places.bank(ui.here)
         ui:add(verb.name, verb.detail, enabled and "Wählen" or "Standorte", function()
             if not enabled then return ui:open("locations") end
             ui.verb, ui.recipient, ui.amount = action, nil, ""
@@ -33,8 +34,8 @@ end
 function Bank.contacts(ui)
     ui.title = "Empfänger"
     ui.hint = "Nummern über P und Kontakte tauschen."
-    for _, contact in ipairs(ui.inbox.order) do
-        if contact.slot then
+    for _, contact in ipairs(Phonebook.sorted(ui.inbox)) do
+        if contact.slot and not contact.blocked then
             ui:add(contact.name, "Telefon " .. contact.number, "Auswählen", function()
                 ui.recipient, ui.amount = contact, ""
                 ui:open("amount")

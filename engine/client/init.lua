@@ -48,7 +48,7 @@ function Client.new(game, config, devices)
     }, Client)
     if loading then loading:pulse() end
     self.dispatch = function(action) self:action(action) end
-    self.hud = style.hud.new(fonts, self.dispatch)
+    self.hud = style.hud.new(fonts, self.dispatch, config)
     if style.sound and not config.hidden then self.sound = style.sound.new() end
     if style.settings then
         self.settings = style.settings.new(config, fonts)
@@ -91,6 +91,8 @@ function Client:action(action)
         self.settings:open()
     elseif action == "capture" then
         self.camera.locked = not self.camera.locked
+    elseif action == "photo" and self.photos then
+        self.photos:act(self, "finder")
     elseif action == "microphone" then
         self.silenced = not self.silenced
     elseif action == "mute" then
@@ -117,6 +119,9 @@ function Client:poll(dt)
         if line == Protocol.radio then
             if not self:tuned() then return end
             return self.voice:direct(line, packet, sequence, self.game.radio.place(listener), id)
+        elseif line == Protocol.phone then
+            if speaker and listener then self:overhear(speaker, listener, gain, packet, sequence) end
+            return
         elseif line then
             local receiver = self.game.voice.receiver
             return self.voice:direct(line, packet, sequence, receiver and receiver(session.inbox.call))
@@ -151,6 +156,15 @@ function Client:poll(dt)
     end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
+end
+
+-- The far end of somebody else's call sounds from the phone in their hand.
+function Client:overhear(carrier, listener, gain, packet, sequence)
+    self.world.open = self.session.open
+    local audible, rise, muffle = self.game.voice.aloud(self.world, carrier, listener, self.actors.visible)
+    if audible <= 0 then return end
+    self.voice:receive({id = Voice.phones + carrier.id}, listener, self.camera, math.min(gain, audible), packet, sequence,
+        rise, muffle, {x = carrier.x, z = carrier.z, tone = "phone"})
 end
 
 function Client:tuned()

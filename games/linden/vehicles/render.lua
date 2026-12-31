@@ -68,16 +68,16 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
 end
 
 -- Keep factory paint meshes shared. Retain at most one set of preview meshes per test vehicle.
-local function meshes(cache, car, fit)
-    if car.code == "000000" then
+local function meshes(cache, car)
+    if car.shape == "000000" then
         local key = car.display or car.kind * 4 + car.model
         cache.custom[car] = nil
         cache.stock[key] = cache.stock[key] or {}
         return cache.stock[key]
     end
     local entry = cache.custom[car]
-    if not entry or entry.fit ~= fit then
-        entry = {fit = fit}
+    if not entry or entry.shape ~= car.shape then
+        entry = {shape = car.shape}
         cache.custom[car] = entry
     end
     return entry
@@ -97,8 +97,8 @@ local function shelf(cache, parts, car)
         return parts, 0
     end
     local stage, entry = Crush.stage(dents), cache.wrecks[car]
-    if not entry or entry.stage ~= stage or entry.fit ~= car.fit then
-        entry = {stage = stage, fit = car.fit}
+    if not entry or entry.stage ~= stage or entry.shape ~= car.shape then
+        entry = {stage = stage, shape = car.shape}
         cache.wrecks[car] = entry
     end
     return entry, dents
@@ -153,7 +153,7 @@ end
 
 local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     local fit, spec = car.fit, car.spec
-    local parts = meshes(cache, car, fit)
+    local parts = meshes(cache, car)
     local stock = car.display or spec
     local paint, accent = lacquer(palette[fit.paint] or stock.paint), lacquer(palette[fit.accent] or stock.accent)
     local trim = palette[fit.trim]

@@ -13,7 +13,7 @@ local nobody = {mass = 0, ahead = 0, high = 0, spin = 0}
 local function build(car)
     local spec, engine, layout, parts = car.spec, Power.spec(car), layouts[car.kind], Parts.sum(car.fit)
     local dents = wear(car)
-    local load, empty = car.load or nobody, engine.mass + parts.mass
+    local load, empty = car.load or nobody, (engine.mass + parts.mass) * (1 + parts.heft)
     local mass = empty + load.mass
     local ahead = (empty * spec.axle * (2 * layout.weight - 1) + load.ahead) / mass
     local lever = (empty * struts[car.kind].lever * (1 + parts.lever) + load.high) / mass
@@ -23,10 +23,11 @@ local function build(car)
         mass = mass, inertia = empty * (spec.halfLength^2 + spec.halfWidth^2) / 3 + load.spin,
         base = 2 * spec.axle, ahead = ahead, nose = spec.axle - ahead, tail = spec.axle + ahead,
         lever = lever, track = spec.track,
-        front = grip * (1 + parts.grip), rear = grip * (1 + parts.grip + parts.bite), wet = parts.wet,
+        front = grip * (1 + parts.grip), rear = grip * (1 + parts.grip + parts.bite) * (1 + parts.balance), wet = parts.wet,
         drive = layout.drive, brake = spec.brake * (1 + parts.brake) * empty, steer = dents.pull,
         lift = {front = layout.front + parts.front, rear = layout.rear + parts.rear},
-        area = Air.area(car) + parts.drag + dents.drag, limit = spec.limit or math.huge,
+        area = (Air.area(car) + parts.drag + dents.drag) * (1 + parts.wind),
+        limit = parts.pace > 0 and parts.pace or spec.limit or math.huge,
         thrust = Feel.thrust * dents.power, parts = parts,
     }
 end

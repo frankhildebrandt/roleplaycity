@@ -198,10 +198,6 @@ function Fleet:use(player, players)
         car.righting, self.loose[car] = true, true
         return true
     end
-    if place == 1 then
-        local garage = player.economy and player.economy.garage
-        Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
-    end
     player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor or 0}, nil
     Access.enter(self, car, player, entry)
     Riders.board(car, player, place)

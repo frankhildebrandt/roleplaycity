@@ -95,6 +95,7 @@ int run(int argc, char** argv) {
     rpc::bindPhysics(lua);
 #ifdef RPC_DEDICATED
     rpc::bindPicturePipe(lua);
+    rpc::bindDatabase(lua);
     lua["dedicated"] = true;
 #else
     rpc::bindProcess(lua);

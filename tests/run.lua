@@ -2,14 +2,14 @@ local found = false
 local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos",
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
-                "protocol", "rigid", "controls", "identity", "face", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "contacts", "phone", "capacity",
+                "protocol", "rigid", "controls", "identity", "face", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "database", "contacts", "boards", "records", "loudspeaker", "phone", "capacity",
                 "look", "lookout", "activation", "corners", "nature", "lawn", "forest_floor", "drift", "marks", "wake", "trample", "wading", "heat", "fountains", "runoff", "materials", "facades", "visibility", "glazing", "accessories", "jewellery",
                 "cosmetics",
                 "cape",
                 "doors", "profiles", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures",
-                "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
+                "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop",
                 "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
@@ -39,7 +39,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "outfit_layers", "separates", "wardrobe_fit", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
                 "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "summer"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "combat", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "database", "network", "capacity", "profiles", "economy", "records", "rigid", "tattoos", "influence", "combat", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

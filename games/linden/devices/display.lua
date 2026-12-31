@@ -1,23 +1,28 @@
 local Frame = require("games.linden.devices.frame")
+local Phonebook = require("games.linden.social.phonebook")
 local Icons = require("games.linden.devices.icons")
 local Home = require("games.linden.devices.home")
 local Apps = require("games.linden.devices.apps")
 local Thread = require("games.linden.devices.thread")
 local Call = require("games.linden.devices.call")
-local ink, soft, teal = 0x112f39, 0x526975, 0x116c61
+local Theme = require("games.linden.devices.theme")
 
 local function header(ui, hud, view)
-    Icons.round(ui, "back", "back", 32, 57, 17, 0xdfeae7, teal)
-    Icons.round(ui, "close", "close", ui.w-32, 57, 17, 0xe7eeed, ink)
+    local theme = ui.theme
+    Icons.round(ui, "back", "back", 32, 57, 17, theme.round, theme.accent)
+    Icons.round(ui, "close", "close", ui.w-32, 57, 17, theme.field, theme.ink)
     if hud.app == "thread" then
         local contact = view.inbox.contacts[hud.number]
-        ui:text(contact.name, 62, 48, 20, ink, ui.w-165, nil, "bold")
-        ui:text(contact.number, 62, 69, 15, soft)
-        if contact.slot then Icons.round(ui, "dial", "call", ui.w-78, 57, 18, teal) end
+        ui:area("contact " .. contact.number, 58, 36, ui.w-161, 44)
+        ui:text(contact.name, 62, 48, 20, theme.ink, ui.w-165, nil, "bold")
+        ui:text(contact.stranger and "Nicht gespeichert" or contact.number, 62, 69, 15, theme.soft)
+        if Phonebook.reachable(contact) then Icons.round(ui, "dial", "call", ui.w-78, 57, 18, theme.primary) end
     else
-        ui:text(Apps.screens[hud.app].title, 62, 57, 23, ink, ui.w-121, nil, "bold")
+        local app = Apps.screens[hud.app]
+        ui:text(app.title, 62, app.kind and 48 or 57, app.kind and 21 or 23, theme.ink, ui.w-121, nil, "bold")
+        if app.kind then ui:text(app.kind, 62, 69, 15, theme.soft, ui.w-121) end
     end
-    overlay.rect(15, 85, ui.w-30, 1, 0, 0xd6e0df)
+    overlay.rect(15, 85, ui.w-30, 1, 0, theme.stroke)
 end
 
 local directions = {"Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"}
@@ -37,16 +42,17 @@ local function tabletMap(ui, map, view, time)
         label = map.pin.name .. "   ·   " .. bearing(map.pin, view.me)
         local x = ui.w - 184
         local hover = ui:area("clear", x, 3, 92, 28)
-        ui:text("Entfernen", x + 46, 17, 16, hover and ink or teal, 88, "center", "bold")
+        ui:text("Entfernen", x + 46, 17, 16, hover and ui.theme.ink or ui.theme.accent, 88, "center", "bold")
     end
-    ui:text(label, ui.w/2, 17, 17, ink, ui.w-380, "center", "bold")
+    ui:text(label, ui.w/2, 17, 17, ui.theme.ink, ui.w-380, "center", "bold")
     overlay.push(0, map.top, 1)
     map:render(view.me, time)
     overlay.pop()
 end
 
 return function(hud, view, time)
-    local ui = Frame.new(hud.fonts, hud.device)
+    local dark = hud.memory:get("dark") == "1" and hud.app ~= "map"
+    local ui = Frame.new(hud.fonts, hud.device, dark and Theme.dark or Theme.light)
     ui.time = view.stamp and os.date("!%H:%M", math.floor(view.stamp)) or os.date("%H:%M")
     hud.frame = ui
     ui:begin()

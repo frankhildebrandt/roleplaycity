@@ -1,6 +1,8 @@
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Register = require("games.linden.editor.register")
+local Terms = require("games.linden.editor.terms")
+local Consent = require("games.linden.character.consent")
 local Account = {}
 
 local reasons = {
@@ -17,6 +19,16 @@ function Account.begin(editor, reset)
     editor:hang()
     editor:replace(editor.draft)
     editor.form = Register.new(editor)
+end
+
+-- Show the rules in front of the figure, before its registration or its first step.
+function Account.ask(editor)
+    editor:prepare(editor.profile.code)
+    editor.mode, editor.form = "terms", Terms.new(editor)
+end
+
+function Account.agree(editor)
+    editor.request, editor.pending, editor.error = "agree " .. Consent.version, true, nil
 end
 
 function Account.confirm(editor)
@@ -45,6 +57,10 @@ function Account.sync(editor, session, me)
         editor.profile = profile
         if profile.status == "ready" then
             if not me then editor.profile = nil return end
+            editor:finish()
+            if profile.consentDue then Account.ask(editor)
+            elseif not profile.created then Account.begin(editor, false) end
+        elseif profile.status == "agreed" then
             editor:finish()
             if not profile.created then Account.begin(editor, false) end
         elseif profile.status == "saved" or profile.status == "reset" then

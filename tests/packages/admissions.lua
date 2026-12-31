@@ -11,6 +11,7 @@ return function(server, owner, name, path, write, await, connect)
     local source = example()
     local id = "U_WorkshopGuest"
     local visitor, file = connect(id, id, true)
+    visitor:action("agree 1")
     visitor:action("start 24 " .. Holdings.basic(visitor.profile.code) .. " Arne Larsen")
     await(visitor, function() return visitor.profile.created end)
     local guest = sim.players[visitor.id]

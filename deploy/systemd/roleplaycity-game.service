@@ -1,6 +1,6 @@
 [Unit]
 Description=Lindenholm game simulation
-After=network.target
+After=network.target postgresql.service
 ConditionPathExists=/srv/roleplaycity/current/server/roleplaycity-server
 
 [Service]
@@ -16,6 +16,8 @@ StateDirectoryMode=0700
 Environment=RPC_PROFILES=/var/lib/roleplaycity-game
 Environment=RPC_ADMISSIONS=/run/roleplaycity-sessions
 Environment=RPC_READY_FILE=/run/roleplaycity-game/ready
+# Optional. RPC_DATABASE in this file connects the server to PostgreSQL.
+EnvironmentFile=-/etc/roleplaycity/game.env
 ExecStart=/srv/roleplaycity/current/server/roleplaycity-server --host 127.0.0.1 --port 27180
 RestrictAddressFamilies=AF_INET AF_UNIX
 IPAddressDeny=any

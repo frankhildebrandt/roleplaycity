@@ -25,9 +25,10 @@ local function nitro(car, parts, open, u, dt)
     return car.burning and parts.watts * Feel.thrust / max(14, u) or 0
 end
 
--- Nothing pulls beyond the limiter, and a run down a hill does not get past it either.
+-- Nothing pulls beyond the limiter, and a run down a hill does not get past it either. A tuned limiter replaces the one
+-- of the game.
 local function govern(car, setup, u, drive, brake)
-    local ceiling = u < 0 and Feel.reverse or min(setup.limit, car.unleashed and math.huge or Feel.governor)
+    local ceiling = u < 0 and Feel.reverse or min(setup.limit, (car.unleashed or setup.parts.pace > 0) and Feel.wire or Feel.governor)
     local left = ceiling - abs(u)
     if left > 1 then return drive, brake end
     return drive * max(0, left), brake + max(0, -left) * 4 * setup.mass

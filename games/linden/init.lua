@@ -176,7 +176,7 @@ function Game.action(world, player, players, action)
     end
     local look = action:match("^ch:([%w_~%-]+)$")
     if Look.valid(look) then
-        if state.duty then return false end
+        if require("games.linden.duty.ranks").uniform(state.duty) then return false end
         if player.managed then return Game.characters.equip(player, look) end
         player.state.look = look
         return true

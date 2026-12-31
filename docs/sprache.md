@@ -26,7 +26,7 @@ Unter **Stimmen im Raum** wählst du die Wiedergabe für Gespräche in der Nähe
 | Dünne Wand | Dumpfer als durch die Tür. Mit normaler Stimme nur nah an der Wand zu hören. |
 | Dicke Mauer oder mehrere Wände | Höchstens ein Ruf dringt durch. |
 | Telefon am Ohr | Schmaler, klarer Telefonklang, nur rechts. |
-| Telefon auf Lautsprecher | Unverändert auf beiden Seiten. |
+| Telefon auf Lautsprecher | Unverändert auf beiden Seiten. Umstehende hören es bis sechs Meter mit Telefonklang aus Richtung des Geräts. |
 | Gegensprechanlage im KCPD | Etwas schmaler als direkt, aus dem Lautsprecher an der Wand. |
 | [Funk im Dienst](dienst.md#funk) | Enger und gepresster als am Telefon, vom Headset links oder vom Gerät rechts auf der Brust. |
 

@@ -20,7 +20,7 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | **Linken Stick drücken** | Joggen | |
 | **Rechten Stick drücken** | Fallen lassen, aufstehen | |
 | **Steuerkreuz hoch** | Smartphone | Smartphone |
-| **Steuerkreuz runter** | Tablet | Werkstatt |
+| **Steuerkreuz runter** | Tablet | [Umbau](autos.md#umbauten-durch-die-werkstatt) |
 | **Steuerkreuz links** | Kleidung | Tablet |
 | **Steuerkreuz rechts** | Buslinien | Cabriodach |
 | **Zurück** | Karte | Karte |

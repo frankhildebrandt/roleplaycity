@@ -1,4 +1,4 @@
-# Einreise in Klint, Stimmen durch Türen und Dienstfunk
+# Neues Telefon, Einreise in Klint und Dienstfunk
 
 **Ankunft am Flughafen Ironhook Field**
 • Stell dich nach dem Einreisegespräch allein auf die grünen Fußabdrücke vor **Clearance**. Dort kann dir das Team die Discord-Rolle **Whitelist** geben.
@@ -7,13 +7,30 @@
 **Stimmen im Raum**
 • Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
 
-**Telefon**
-• Anrufe klingen nach Telefon und liegen am rechten Ohr. Mit **Lautsprecher** hörst du sie normal auf beiden Seiten.
+**Neues Telefon aus Klint**
+• Deine Figur behält ihre Nummer. Auch deine Kontakte sind beim nächsten Mal noch da. Du kannst sie umbenennen, weitergeben und blockieren.
+• Unter **Telefon** findest du ein Tastenfeld und deine letzten 64 Anrufe, auch nach dem Neustart.
+• Mit **Langford Pay** siehst du dein Konto und überweist von überall an Kontakte.
+• Neu sind **Rooftalk** für Neuigkeiten, Kleinanzeigen im **Ledger** und der **Notruf** an Polizei und Klinik.
+• Dazu kommen Wetter, Uhr mit Wecker, Kamera, Notizen, Rechner, Klingeltöne, fünf Hintergründe und eine dunkle Anzeige. Blättere auf dem Startbildschirm mit dem Mausrad.
+• Anrufe liegen am rechten Ohr. Beim **Lautsprecher** hören jetzt auch Leute neben dir mit. Dein Gegenüber sieht einen Hinweis.
+
+**Streams und In Character**
+• Auf dem Server darf jederzeit gestreamt und aufgenommen werden. Das bestätigst du einmal beim nächsten Start.
+• Im Spiel spricht und schreibt nur deine Figur. Persönliche Angaben über echte Menschen gehören nicht hinein.
+
+**Tablet für den Dienst**
+• Polizei und Klinik führen mit **Rookfold Files** Akten, Berichte und Fahndungen, sehen den Status aller Kollegen und schreiben im Dienstchat. Die Polizeiführung kann Anruflisten einsehen.
+• Bußgelder der Polizei bezahlst du auf dem Telefon in **Langford Pay**.
 
 **Funk für Polizei und Klinik**
 • Im Dienst hat jede der beiden Fraktionen einen eigenen Kanal. Er reicht über beide Inseln.
 • Halte **Y** gedrückt und sprich, auf US-Tastaturen **Z**. Nach einem Fensterwechsel musst du neu drücken.
 • Der Funk kommt aus dem Headset am linken Ohr oder aus dem Gerät an der KCPD-Schutzweste.
+
+**Werkstatt Tiefgang 12**
+• Autos bauen jetzt nur noch Mechaniker im Dienst und die Serverleitung um: Optik, Teile, Motor, Fahrphysik, Tank und Reparatur. Jede Änderung steht mit Namen im Protokoll.
+• Der Umbau gehört zum Wagen und gilt für alle, die ihn fahren. Bisher gekaufte Umbauten deiner Figur gelten nicht mehr.
 
 **Verhörzimmer im KCPD**
 • Am Pult im Beobachtungsraum schaltest du mit **F** das Mithören über die Lautsprecher ein und aus.

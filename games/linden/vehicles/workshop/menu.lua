@@ -1,6 +1,7 @@
 local Panel = require("games.linden.ui.panel")
 local Palette = require("games.linden.palette")
 local Parts = require("games.linden.vehicles.tuning.parts")
+local Setting = require("games.linden.vehicles.tuning.setting")
 local Money = require("games.linden.economy.money")
 local Names = require("games.linden.vehicles.workshop.names")
 local Tabs = require("games.linden.vehicles.workshop.tabs")
@@ -75,8 +76,8 @@ local function catalogue(self, l, fonts, key, value)
         button(l, fonts, r, choice(key,i-1), label, i-1 == value)
     end
     if key == "service" then
-        local info = {"Alle vier Varianten sind kostenlos.", "Die Dienstoptik verleiht keine Sonderrechte."}
-        if not self.source.spec.roofY then info[3] = "Beim Cabrio bleibt das Verdeck frei." end
+        local info = {"Die Dienstoptik verleiht keine Sonderrechte."}
+        if not self.source.spec.roofY then info[2] = "Beim Cabrio bleibt das Verdeck frei." end
         for i, text in ipairs(info) do
             Panel.label(fonts.body, text, l.x, l.rows[i+5].cy, 16, soft, l.size)
         end
@@ -113,6 +114,31 @@ local function parts(self, l, fonts, fields, fit)
     end
 end
 
+-- One track for each number, with a mark at the factory value and buttons for single steps.
+local function sliders(_, l, fonts, fields, fit)
+    local size, step = l.small and 13 or 16, l.small and 26 or 34
+    for i, key in ipairs(fields) do
+        local field, value, head, row = Setting.field(key), fit[key], l.rows[2*i - 1], l.rows[2*i]
+        Panel.label(fonts.bold, field.name, l.x, head.cy, size + 2, paper, l.size * 0.55)
+        Panel.label(fonts.bold, field.show(value), l.x + l.size, head.cy, size + 1, value == 0 and soft or mint, l.size * 0.4, "right")
+        local h = math.min(row.h - 4, step)
+        local y, room = row.cy - h / 2, 58
+        local function cell(x, w, action, label)
+            button(l, fonts, {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = row.cy}, action, label)
+        end
+        cell(l.x, step, {field = key, steps = -1}, "-")
+        cell(l.x + l.size - room - step - 6, step, {field = key, steps = 1}, "+")
+        cell(l.x + l.size - room, room, choice(key, 0), "Werk")
+        local x, w = l.x + step + 12, l.size - 2 * step - room - 30
+        local function at(number) return x + w * (number - field.low) / (field.high - field.low) end
+        area(l, {x = x, y = y, w = w, h = h}, {field = key, slide = true, x = x, w = w})
+        overlay.rect(x, row.cy - 3, w, 6, 3, 0x344c53)
+        overlay.rect(math.min(at(0), at(value)), row.cy - 3, math.abs(at(value) - at(0)), 6, 3, mint)
+        overlay.rect(at(0) - 1, row.cy - 8, 2, 16, 0, soft)
+        overlay.circle(at(value), row.cy, l.small and 7 or 9, value == 0 and paper or mint)
+    end
+end
+
 -- A long list of changes takes two columns.
 local function review(self, l, fonts, fit)
     local size, changes = l.small and 14 or 17, {}
@@ -128,14 +154,8 @@ local function review(self, l, fonts, fit)
         Panel.label(fonts.body, Names.field(key), r.x, y, size, soft, r.w*0.4)
         Panel.label(fonts.bold, Names.choice(key,fit[key]), r.x+r.w-6, y, size, paper, r.w*0.55, "right")
     end
-    if self:price() == 0 then
-        Panel.label(fonts.bold, "Kostenloser Umbau", l.x, l.rows[10].cy, size, mint, l.size)
-        return
-    end
-    for i, key in ipairs({"cash","bank"}) do
-        local title = i == 1 and "Bar" or "Konto"
-        button(l, fonts, l.rows[i+8], key, title .. "   ·   " .. Money.format(self.account[key]), self.payment == key)
-    end
+    Panel.label(fonts.bold, "Richtpreis der Teile", l.x, l.rows[10].cy, size, soft, l.size * 0.6)
+    Panel.label(fonts.bold, Money.format(self:price()), l.x + l.size, l.rows[10].cy, size + 2, mint, l.size * 0.38, "right")
 end
 
 local pages = {palette = palette, catalogue = catalogue}
@@ -150,16 +170,13 @@ function Menu.draw(self, fonts)
     else
         for i, tab in ipairs(l.tabs) do area(l, tab, {tab=i}) end
         if tab.page == "parts" then parts(self, l, fonts, tab.fields, car.fit)
+        elseif tab.page == "sliders" then sliders(self, l, fonts, tab.fields, car.fit)
         else pages[tab.page](self, l, fonts, tab.fields[1], car.fit[tab.fields[1]]) end
     end
-    local notice = self.waiting and (self.waiting == "save" and "Umbau wird gespeichert …" or "Konto wird geladen …")
-        or self.note or (self.review and "Ersetzt den Ausbau für dieses Modell." or "Vorschau  ·  Änderungen erst nach Bestätigung")
+    local notice = self.waiting and "Wird eingebaut ..." or self.note
+        or (self.review and "Gilt für diesen Wagen, egal wer fährt." or "Vorschau  ·  Änderungen erst nach Bestätigung")
     Panel.label(fonts.body, notice, l.x, l.note, size, soft, l.size)
-    local nextLabel = not self.account and "Erneut laden" or car.code == self.original and "Fertig"
-        or self.review and (self:price() == 0 and "Übernehmen" or "Zahlen") or "Prüfen"
-    if self.account and car.code ~= self.original then
-        nextLabel = nextLabel .. "   " .. Money.format(self:price())
-    end
+    local nextLabel = car.code == self.original and "Fertig" or self.review and "Einbauen" or "Prüfen"
     button(l, fonts, l.back, "back", self.review and "Zurück" or "Abbrechen")
     button(l, fonts, l.next, "next", nextLabel, not self.waiting)
     local stage = {x = 10, y = l.back.y, w = l.stage-20, h = l.back.h, cy = l.back.cy}
@@ -168,7 +185,7 @@ function Menu.draw(self, fonts)
         button(l, fonts, split(stage,1,n), "undo", "Entwurf zurücksetzen")
         if car.spec.roof then button(l, fonts, split(stage,2,n), "roof", "Verdeck testen") end
     end
-    Panel.label(fonts.bold, "WERKSTATT   /   OSTTOR", 18, l.titleY, size, paper, l.stage-36)
+    Panel.label(fonts.bold, ("TIEFGANG 12   /   LH-%02d"):format(self.source.id), 18, l.titleY, size, paper, l.stage-36)
     Panel.label(fonts.body, "Ziehen dreht   ·   Mausrad zoomt", l.stage/2, l.note, size, paper, l.stage-14, "center")
 end
 

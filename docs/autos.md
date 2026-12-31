@@ -13,7 +13,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **1 / 2 / 3** | Links blinken, rechts blinken, Warnblinker. Dieselbe Taste schaltet wieder aus. |
 | **C** | Zwischen Außenansicht und Cockpit wechseln. |
 | **F** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
-| **K** | Im Stand die Werkstatt öffnen. Zu Fuß bleibt K beim Charaktereditor. |
+| **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).
@@ -71,29 +71,45 @@ sobald diese Person am Steuer sitzt.
 [seating.lua](../games/linden/vehicles/seating.lua) beschreibt alle Plätze und Türen. Das
 [Körpergewicht](fahrphysik.md#insassen-und-gewicht) der Insassen verändert Beschleunigung, Bremsweg und Kurvenlage.
 
-## Umbauten mit Spielgeld
+## Umbauten durch die Werkstatt
 
-Haltet an, öffnet mit **K** die Werkstatt und zieht mit gedrückter linker Maustaste am Modell. Das Mausrad zoomt, die Pfeile drehen es. Beim Cabrio probiert ihr das Verdeck hier in Ruhe aus. Die Vorschau bleibt privat. Unter **Prüfen** seht ihr alle Änderungen und zahlt erst nach der Bestätigung bar oder vom Konto.
+Autos bauen nur Mechaniker der Werkstatt **Tiefgang 12** [im Dienst](dienst.md#werkstatt) und die Serverleitung um. Auf dem Tablet liegt dafür die App **Tiefgang 12**. Sie zeigt alle Wagen in der Nähe und zu jedem Tank, Schaden und den Verlauf der Änderungen.
 
-| Auswahl | Preis |
+![Prüfen eines Umbaus in der Werkstatt](umbau-werkstatt.png)
+
+1. Stell dich neben den Wagen oder setz dich hinein. Er muss stehen, am Steuer darf jemand anderes sitzen.
+2. **Umbau und Abstimmung** öffnet die Zeichnung, im Auto geht das direkt mit **K**. Mit gedrückter linker Maustaste drehst du das Modell, das Mausrad zoomt. Bis hierhin siehst nur du die Änderungen.
+3. **Prüfen** listet alles Neue auf, **Einbauen** ändert den Wagen für alle.
+
+Hat inzwischen jemand anderes denselben Wagen umgebaut, lehnt der Server den Einbau ab. Dein Entwurf bleibt offen und du kannst ihn erneut prüfen.
+
+| Reiter | Auswahl |
 | --- | --- |
-| Lack, 128 Farben | 35 € |
-| Akzent, 128 Farben | 15 € |
-| Details für Felgen und Folie, 128 Farben | 15 € |
-| 19 alternative Felgen zum Serienrad | 110 € |
-| 15 Türfolien | 75 € |
-| Polizei, Taxi, Gewerbe oder Privat | kostenlos |
-| Motor, je Stufe 16 % mehr Kraft | 250 € pro Stufe |
-| Bremsen, je Stufe 14 % mehr Bremskraft | 160 € pro Stufe |
-| Chip-Tuning, Aufladung, Auspuff, Getriebe, Übersetzung, NOS, Reifen, Federung | 120 bis 1.450 € je Teil |
-| Spoiler und Karosseriekit | 90 bis 960 € je Teil |
-| Unterbodenlicht in zwölf Farben | 65 bis 95 € |
+| Lack, Akzent, Details | je 128 Farben |
+| Felgen, Folie, Dienst | 19 Felgen, 15 Türfolien, Polizei, Taxi, Gewerbe oder Privat |
+| Motor, Antrieb, Fahrwerk, Aero, Licht | [Teile](fahrphysik.md#teile) von der Bremse bis zum Unterbodenlicht |
+| Leistung, Grip, Masse | [13 Regler](fahrphysik.md#feinabstimmung) für die Fahrphysik |
 
-Zweiräder haben Lack und Akzent. Welche [Teile](fahrphysik.md#teile) ein Auto annimmt, hängt von Antrieb und Bauform ab. Bei Cabrios bleibt das Dach frei. Die Dienstvarianten verleihen keine Rechte. Bei 280 km/h regelt jedes Fahrzeug ab.
+Zweiräder haben Lack und Akzent. Welche Teile ein Auto annimmt, hängt von Antrieb und Bauform ab. Bei Cabrios bleibt das Dach frei. Die Dienstvarianten verleihen keine Rechte.
 
-Eure Figur speichert pro Modell einen Ausbau. Die vier Werksfarben des Lindenkai 4 teilen sich diesen Ausbau. Ihr bezahlt nur Änderungen, bei Teilen nur die Differenz zum bisherigen. Zurücksetzen und Herabstufen sind kostenlos, bereits gezahltes Geld bleibt ausgegeben. Wer ein anderes Design wiederherstellt, bezahlt den Wechsel erneut. Auch nach dem Aussteigen bleibt das Auto sichtbar umgebaut, bis der nächste Fahrer seine eigene Konfiguration lädt.
+Der Umbau gehört zum Wagen und gilt für jeden, der ihn fährt. Mit einer [Datenbank](betrieb.md#datenbank) übersteht er den Neustart. Tankstand und Schaden beginnen danach wie bisher von vorn. Gemietete und bereitgestellte Autos verschwinden mitsamt ihrem Umbau.
 
-Der Server prüft Sitz, Stillstand, Platz, Preis, Saldo und Kontostandversion gemeinsam und speichert dann Profil und Umbau. Die 6 oder 14 Zeichen mit den gewählten Optionen gehen bei einer Änderung an die anderen Spieler. Beim Beitritt erhalten sie auch laufende Dachbewegungen. Die normalen Bewegungspakete behalten ihre Größe.
+Das Spiel bucht nichts ab. Der **Richtpreis** hilft beim Schreiben der Rechnung, bezahlt wird sie zum Beispiel über [Langford Pay](geraete.md#die-übrigen-apps). Frühere Umbauten, die eine Figur pro Modell bezahlt hat, stehen noch in ihrem Spielstand, wirken aber nicht mehr.
+
+### Protokoll
+
+![Protokoll aller Änderungen auf dem Tablet](umbau-protokoll.png)
+
+Jeder Umbau, jede Tankfüllung und jede Reparatur über die App steht mit Rollenspielname, Konto, Funktion, Kennzeichen, Modell, Person am Steuer und Uhrzeit im Protokoll. Ein Eintrag zeigt jeden Wert vorher und nachher. Ändern oder löschen kann ihn im Spiel niemand.
+
+| Wer | Darf lesen |
+| --- | --- |
+| Mechaniker aller Stufen | Verlauf der Wagen in der Nähe |
+| Werkstatt ab Stufe 4 und Serverleitung | Alle Einträge, mit Suche nach Name, Konto oder Kennzeichen |
+
+Der Server behält die neuesten 10.000 Einträge. Käufe an den [Fjordfunke-Stationen](tankstellen.md) gehören nicht dazu.
+
+[service.lua](../games/linden/garage/service.lua) prüft bei jeder Anfrage Berechtigung, Abstand, Stillstand, Platz und Ausgangszustand. Der Umbau reist als 6, 14 oder 40 Zeichen zu den anderen Spielern, aber nur bei einer Änderung und beim Beitritt. Die normalen Bewegungspakete behalten ihre Größe. Auf einem Server ohne Gateway kennt das Spiel keine Rollen. Dort dürfen alle umbauen, das Protokoll nennt dann **Lokales Spiel**.
 
 ## Antrieb und Fahrverhalten
 
@@ -125,8 +141,8 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
-- `./roleplaycity test garage` prüft Kosten, abgelehnte Käufe, Fahrerwechsel, erneutes Einloggen und Dachbewegungen.
-- `./roleplaycity check3d garage` überprüft die Vorschauen, den Zahlvorgang und die Klickbereiche bei zwei Fenstergrößen. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
+- `./roleplaycity test garage` prüft Speicherformate, die Zeichnung samt gleichzeitigem Umbau und Dachbewegungen. `./roleplaycity test tuning_shop` prüft Rechte, Abstand, Tank, Reparatur, Verlauf, Suche und die Grenzen des Protokolls, `./roleplaycity test tuning_setting` die Regler.
+- `./roleplaycity check3d garage` überprüft die Vorschauen und die Klickbereiche bei zwei Fenstergrößen, `./roleplaycity check3d tiefgang` die App auf dem Tablet. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 
 - `luajit tests/vehicles.lua` prüft die Fußwege von der Kartenankunft, die Fahrt von jedem Stellplatz auf die Straße, Fahrerwechsel, Ein- und Ausstieg, Lenkung, Schaltung, Kollisionen und die Wiederverwendung der Geometrie.
 - `luajit tests/vehicle_route.lua` prüft die Straßenmitten und fährt mit normalen Lenkeingaben vom Nordkap bis zum Südhafen. Die Laufzeit pro Schritt bezieht sich auf die Simulation eines Wagens.

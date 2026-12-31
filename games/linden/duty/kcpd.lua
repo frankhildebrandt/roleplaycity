@@ -16,7 +16,7 @@ end
 
 function KCPD.read(state, code)
     local rank, vest = code % 16, math.floor(code / 16)
-    if rank > 10 or vest > 0 and not (KCPD.ranks[rank] and KCPD.vests[vest]) then return false end
+    if rank > 15 or vest > 0 and not (KCPD.ranks[rank] and KCPD.vests[vest]) then return false end
     if rank > 0 then state.duty = rank end
     if vest > 0 then state.vest = vest end
     return true

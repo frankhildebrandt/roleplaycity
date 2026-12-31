@@ -1,4 +1,5 @@
 local Conditions = require("games.linden.economy.conditions")
+local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
@@ -32,6 +33,7 @@ return function(inbox, data)
         local state = Record.decode(code)
         if not state or site ~= "-" and type(Places[site]) ~= "table" then return end
         Conditions.sync(inbox, state)
+        Ledger.sync(inbox, state)
         inbox.economy = {status = status, here = site, state = state, at = clock.now(), key = index}
         inbox.keyRevision = next(state.quick) and state.revision
         if matches then
@@ -62,7 +64,8 @@ return function(inbox, data)
     local pay = Money.read(data:match("^salary (%d+)$"))
     if pay then
         inbox.credit = {kind = "salary", amount = pay}
-        return inbox:notify("Grundgehalt", Money.format(pay) .. " aufs Konto", "home")
+        Ledger.credit(inbox, "Grundgehalt", pay)
+        return inbox:notify("Grundgehalt", Money.format(pay) .. " aufs Konto", "bank")
     end
     local key = data:match("^note (%a+)$")
     if key then Conditions.note(inbox, key) end
@@ -77,6 +80,7 @@ return function(inbox, data)
     if not cents or (kind ~= "cash" and kind ~= "bank") then return end
     local sender = inbox.contacts[number]
     inbox.credit = {kind = kind, amount = cents, number = number}
+    if kind == "bank" then Ledger.credit(inbox, sender and sender.name or number, cents) end
     inbox:notify(kind == "cash" and "Bargeld erhalten" or "Überweisung erhalten",
-        Money.format(cents) .. " von " .. (sender and sender.name or number), "home")
+        Money.format(cents) .. " von " .. (sender and sender.name or number), "bank")
 end

@@ -17,7 +17,6 @@ f:action(a, "give " .. a.number .. " 1", "contact")
 f:send(a, "offer 2")
 f:send(b, "agree " .. a.number)
 assert(one.contacts[b.number] and two.contacts[a.number])
-f:action(a, wire, "far")
 a.z, b.z = -1.35, 1.35
 a.x, b.x = 0, 0
 f:action(a, give, "near")

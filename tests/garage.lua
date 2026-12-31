@@ -1,11 +1,11 @@
 local Fixture = require("tests.economy.fixture")
-local Money = require("games.linden.economy.money")
 local Record = require("games.linden.economy.record")
 local Fleet = require("games.linden.vehicles")
 local Catalog = require("games.linden.vehicles.catalog")
 local Chassis = require("games.linden.vehicles.chassis")
 local Tuning = require("games.linden.vehicles.tuning")
 local Parts = require("games.linden.vehicles.tuning.parts")
+local Setting = require("games.linden.vehicles.tuning.setting")
 local Garage = require("games.linden.replication.garage")
 local Workshop = require("games.linden.vehicles.workshop")
 local Game = require("games.linden")
@@ -49,7 +49,7 @@ local function formats()
                 if type(choices) == "table" and choices[1] and Tuning.takes(spec, key) then fit[key] = #choices-1 end
             end
             local full = Tuning.encode(fit)
-            assert(#full == Tuning.width and full:sub(1,6) == code and Tuning.encode(Tuning.decode(spec, full)) == full)
+            assert(#full == 14 and full:sub(1,6) == code and Tuning.encode(Tuning.decode(spec, full)) == full)
             assert(not Tuning.decode(spec, code .. "00000000") and Tuning.trim(Tuning.pad(code)) == code)
             fit.nitro = 7
             assert(not Tuning.decode(spec, Tuning.encode(fit)), "Unknown part")
@@ -69,75 +69,56 @@ local function formats()
     end
 end
 
-local function checkout()
+-- The drawing board on the client against the real server: try, review, build in, and follow the work of others.
+local function board()
     local car = fleet.list[21]
-    mount(car,p)
     local sent
-    local shop = Workshop.new(car, {send = function(_,message) sent = message end})
-    shop:request(inbox)
-    assert(sent == "econ view")
-    f:send(p,sent)
-    shop:sync(inbox)
-    shop:choose("paint",128)
-    shop:choose("rim",19)
-    shop:choose("motor",2)
-    shop:choose("service",1)
+    local hud = {send = function(_, message) sent = message end, dismiss = function(self) self.closed = true end}
+    p.x, p.z = Chassis.point(car, -car.spec.halfWidth - 0.6, 0)
+    f.sim.open = true
+    f.sim.service.garage:update()
+    assert(inbox.garage.role == "local")
+    local shop, bank = Workshop.new(car, hud, inbox), p.economy.bank
+    for key, value in pairs({paint = 128, rim = 19, motor = 2, service = 1}) do shop:choose(key, value) end
     assert(shop:price() == 64500 and car.code == Tuning.stock)
-    shop:press("next", inbox)
-    assert(shop.review and sent == "econ view")
-    shop:press("back", inbox)
-    assert(not shop.review and p.economy.bank == Money.bank)
+    shop:nudge("power", 500)
+    assert(shop.stage.car.fit.power == Setting.field("power").high and shop:price() == 64500)
+    shop:choose("power", 20)
+    shop:press("next")
+    assert(shop.review and not sent)
+    shop:choose("paint", 3)
+    shop:press("undo")
+    assert(shop.stage.car.fit.paint == 128, "Nothing changes during the review")
+    shop:press("back")
+    assert(not shop.review and not hud.closed)
+
+    -- Somebody else changes the car first. Nothing is lost, and the next request builds on their work.
     local code = shop.stage.car.code
-    local command = "tune 21 " .. code
-    f:action(p,"tune 20 "..code.." bank","busy")
-    f:action(p,"tune 21 ______ bank","invalid")
-    f:action(p,command.." other","invalid")
-    f:action(p,command.." cash","funds")
-    car.speed = 0.001
-    f:action(p,command.." bank","busy")
-    car.speed, f.store.failed = 0, true
-    f:action(p,command.." bank","error")
-    assert(p.economy.bank == Money.bank and p.economy.cash == Money.cash and car.code == Tuning.stock)
-    f.store.failed = false
-    shop:press("next",inbox)
-    shop:press("next",inbox)
-    local revision = p.economy.revision
-    assert(sent == "econ "..revision.." "..command.." bank")
-    f:send(p,sent)
+    shop:press("next")
+    shop:press("next")
+    assert(sent == ("garage fit 21 %s %s"):format(Tuning.stock, code) and shop.waiting)
+    local other = Tuning.decode(car.spec, car.code)
+    other.paint = 7
+    Tuning.apply(car, Tuning.encode(other))
+    f:send(p, sent)
     shop:sync(inbox)
-    assert(not shop.review and shop:price() == 0 and shop.note and car.code == code)
-    assert(p.economy.bank == Money.bank-64500 and p.economy.garage[car.kind] == code)
-    f:action(p,command.." bank","changed",revision)
-    f:action(p,command.." bank","invalid")
-    assert(p.economy.bank == Money.bank-64500)
-    f:send(p,"roof")
+    assert(not shop.waiting and shop.note:find("inzwischen", 1, true) and shop.original == car.code and shop.stage.car.code == code)
+    shop:press("next")
+    shop:press("next")
+    f:send(p, sent)
+    shop:sync(inbox)
+    assert(car.code == code and shop:price() == 0 and shop.note and p.economy.bank == bank)
+    shop:press("next")
+    assert(hud.closed, "Without a change the button closes the board")
+
+    f:send(p, "roof")
+    assert(not car.open)
+    mount(car, p)
+    f:send(p, "roof")
     assert(car.open)
-    f:send(p,"roof")
+    f:send(p, "roof")
     assert(car.open, "Cannot interrupt a roof cycle")
     assert(fleet:use(p))
-    f:action(p,"tune 21 000000 cash","busy")
-    local guest = f:join(2, "Sven")
-    p.x, p.z = 0, 0
-    mount(car,guest)
-    assert(car.code == Tuning.stock, "Other driver inherited the purchase")
-    local fit = Tuning.decode(car.spec,car.code)
-    for i = 1,3 do
-        fit.service = i
-        f:action(guest,"tune 21 "..Tuning.encode(fit).." cash","tuned")
-        assert(guest.economy.cash == Money.cash and car.fit.service == i)
-    end
-    fit.paint = 99
-    f:action(guest,"tune 21 "..Tuning.encode(fit).." cash","tuned")
-    assert(guest.economy.cash == Money.cash - 3500)
-    f.sim:leave(2)
-    f.sim:leave(1)
-    p = f:join(1, "Nora")
-    mount(car,p)
-    assert(car.code == code and p.economy.bank == Money.bank-64500)
-    local old = p.economy.bank
-    f:action(p, "tune 21 000000 bank", "tuned")
-    assert(p.economy.bank == old and car.code == Tuning.stock)
-    assert(fleet:leave(p))
 end
 
 local function replication()
@@ -177,6 +158,6 @@ local function replication()
 end
 
 formats()
-checkout()
+board()
 replication()
-print("PASS garage | checkout, account isolation, reconnect, rollback, service trials and roof events")
+print("PASS garage | saved formats, drawing board, conflict, replication and roof events")

@@ -34,6 +34,60 @@ Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.serv
 
 Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilverzeichnis zusammen sichern. Zu einer Figur kann eine gleichnamige Datei mit dem Zusatz `.ink` gehören. Darin liegen die neuen [Tattoo-Schichten](tattoo-studios.md). Im Profil stehen Länge und Prüfsumme. Beim Wiederherstellen müssen beide Dateien aus demselben Stand stammen. Der Server lehnt die Anmeldung bei fehlenden oder beschädigten Schichten ab. Ältere Builds, die den Profilverweis noch nicht lesen können, benötigen eine passende Sicherung.
 
+### Datenbank
+
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+
+```sh
+sudo apt install postgresql
+sudo -u postgres createuser rpcity-play
+sudo -u postgres createdb --owner=rpcity-play roleplaycity
+echo 'RPC_DATABASE="host=/run/postgresql dbname=roleplaycity user=rpcity-play"' | sudo tee /etc/roleplaycity/game.env
+```
+
+Danach die aktuelle [Unit](../deploy/systemd/roleplaycity-game.service) nach `/etc/systemd/system` kopieren, `sudo systemctl daemon-reload` ausführen und den Spielserver neu starten. Die Tabellen legt er selbst an. Die Reihenfolge ist wichtig: Ist `RPC_DATABASE` gesetzt und die Datenbank beim Start nicht erreichbar, bricht der Server mit einer Meldung ab, statt mit leeren Kontaktbüchern zu beginnen. Fällt sie erst im Betrieb aus, spielt er weiter und schreibt die Änderungen nach. Das Journal meldet dann **Database offline**.
+
+Die Sicherung geht im laufenden Betrieb:
+
+```sh
+sudo -u postgres pg_dump --format=custom roleplaycity > roleplaycity.dump
+```
+
+Beim Löschen eines Spielstands auch die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+
+```sh
+sudo -u postgres psql roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+```
+
+Die Zustimmung zu den Regeln hängt am Konto und bleibt bei einem Neuanfang bestehen. Soll das ganze Konto verschwinden, auch sie entfernen:
+
+```sh
+sudo -u postgres psql roleplaycity -c "DELETE FROM consents WHERE account = 'PSEUDONYM'"
+```
+
+Das Protokoll der Werkstatt soll Missbrauch nachweisen und bleibt deshalb auch bei einem Neuanfang stehen. Bei einer Löschung des Kontos den Namen darin ersetzen:
+
+```sh
+sudo -u postgres psql roleplaycity -c "UPDATE car_log SET name = 'Gelöscht', account = 'Gelöscht' WHERE account = 'PSEUDONYM'"
+sudo -u postgres psql roleplaycity -c "UPDATE car_log SET driver = 'Gelöscht' WHERE driver = 'NAME'"
+```
+
+Ohne das Spiel lässt es sich so auslesen, die neuesten 50 Einträge zuerst:
+
+```sh
+sudo -u postgres psql roleplaycity -c "SELECT at, name, account, role, car, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
+```
+
+Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:
+
+```sh
+sudo -u postgres psql roleplaycity -c "DELETE FROM record_log WHERE name = 'NAME' OR subject LIKE '%NAME%'"
+sudo -u postgres psql roleplaycity -c "UPDATE records SET author = replace(author, 'NAME', 'Gelöscht'), editor = replace(editor, 'NAME', 'Gelöscht')"
+sudo -u postgres psql roleplaycity -c "UPDATE tickets SET officer = 'Gelöscht' WHERE officer = 'NAME'"
+sudo -u postgres psql roleplaycity -c "SELECT id, title FROM records WHERE title || body LIKE '%NAME%'"
+sudo -u postgres psql roleplaycity -c "SELECT department, person FROM persons WHERE notes LIKE '%NAME%'"
+```
+
 Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **I → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
 
 Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domain von RoleplayCity weiter. HTTPS und WebSocket verwenden Port 443. Nur `/deploy` landet beim Auslieferungsdienst auf `127.0.0.1:27781`. Die anderen Pfade gehen zum Zugangsdienst auf `127.0.0.1:27780`. UDP 27180 bleibt auf dem Server lokal. Ein direkt gestarteter LAN-Server bietet diese Zugangskontrolle nicht. Weitere Details zur Sprache stehen in der [Architektur](architektur.md#öffentlicher-zugang).

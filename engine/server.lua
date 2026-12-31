@@ -14,15 +14,16 @@ function Server.new(game, config)
     if game.service then
         sim.service = game.service.new(sim, function(id, message)
             host:send(id, Protocol.events, true, "app " .. message)
-        end)
+        end, config.database)
     end
+    sim.open = not admissions
     local grants = admissions and sim.service and require("engine.grants").new(net.grants and net.grants())
     if grants then sim.service.grants = grants end
     local admin = admissions and config.characters and game.admin
     local packages = admin and game.packages and config.profiles and config.profiles.directory
         and require("engine.packages.server").new(game.packages, config.profiles.directory)
     return setmetatable({
-        host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
+        host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages, grants = grants,
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
@@ -32,6 +33,11 @@ end
 function Server:profile(id, status)
     local text = self.characters.packet(self.sim.players[id], status)
     self.host:send(id, Protocol.events, true, text)
+end
+
+-- Without managed characters everybody may act right away.
+function Server:ready(player)
+    return not self.characters or self.characters.ready(player)
 end
 
 -- Only trusted gateway records may grant an account operation.
@@ -67,7 +73,7 @@ function Server:receive(id, channel, data)
                 if identity == name then joined.resetGranted, joined.teamRoles = grant, roles end
             end
             if self.characters then
-                self.characters.join(joined)
+                self.characters.join(joined, self.admissions and sim.service)
                 if sim.world.occupants then sim.world.occupants:update(joined) end
                 self:profile(id, "ready")
             end
@@ -83,13 +89,13 @@ function Server:receive(id, channel, data)
     elseif channel == Protocol.movement then
         local move, ack, stamp = Protocol.readMove(data)
         if ack then player.snapshots:ack(ack) end
-        if move and (not player.managed or player.created) then sim:input(player, move, stamp) end
+        if move and self:ready(player) then sim:input(player, move, stamp) end
     elseif channel == Protocol.events then
         if self.characters and #data <= Protocol.requestLimit and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
-                or data:sub(1, 6) == "reset ") then
+                or data:sub(1, 6) == "reset " or data:sub(1, 6) == "agree ") then
             return self:character(id, data)
         end
-        if player.managed and not player.created then return end
+        if not self:ready(player) then return end
         if self.photos and data:sub(1, 6) == "photo " then
             self.photos:receive(self, player, data:sub(7), clock.now())
         elseif self.packages and data:sub(1, 7) == "deploy " then
@@ -98,14 +104,14 @@ function Server:receive(id, channel, data)
             end
         elseif data:sub(1, 10) == "app admin " then
             if self.admin and #data <= 66 then self.admin.receive(self, player, data:sub(11)) end
-        elseif sim.service and #data <= 420 and data:sub(1, 4) == "app " then
+        elseif sim.service and #data <= Protocol.serviceLimit and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
         elseif #data <= Protocol.stateLimit then
             local accepted = sim:action(player, data)
             if sim.service and sim.service.result then sim.service:result(player, data, accepted) end
         end
     elseif channel == Protocol.voice then
-        if player.managed and not player.created then return end
+        if not self:ready(player) then return end
         local packet, line, sequence = Protocol.readAudio(data)
         if not packet then return end
         sim:voice(player, packet, function(listener, frame)
@@ -139,6 +145,7 @@ function Server:update()
     if self.admissions then self.admissions:refresh(self, now) end
     if self.photos then self.photos:update(self, now) end
     if self.grants then self.grants:update(now) end
+    if self.database then self.database:update() end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot, objects = false, false
     while self.nextTick <= now do
@@ -180,7 +187,9 @@ function Server:serve(running)
         self:poll(wait)
         self:update()
     end
-    assert(self.sim:flush(), "Could not save all character profiles during shutdown")
+    local saved = self.sim:flush()
+    assert(not self.database or self.database:flush(5), "Could not write all changes to the database during shutdown")
+    assert(saved, "Could not save all character profiles during shutdown")
 end
 
 return Server
