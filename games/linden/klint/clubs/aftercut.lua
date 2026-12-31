@@ -1,12 +1,17 @@
+-- Aftercut's dance floor and working booth, measured from the Civic Avenue entrance.
 local M = require("games.linden.scenery.materials")
 local Live = require("games.linden.scenery.traces.models.live")
 local Paint = require("games.linden.scenery.traces.paint")
 local mixer = require("games.linden.klint.clubs.mixer")
+local sleeves = require("games.linden.klint.clubs.sleeves")
 local plinth = require("games.linden.klint.clubs.plinth")
 local Trim = require("games.linden.klint.clubs.trim")
 local Aftercut = {}
 local steel,black = M.iron+0x666878,M.iron+0x191922
 local violet = 0x9656ff
+-- Meter level, tape colour and angle. The boots and replacement fader caps match the tape.
+local rust,teal = 0xad594d,0x589289
+local strips = {{3,rust,6},{1},{4},{0},{2,teal,-3}}
 local stacks = {-7.3,-12.7}
 local benches = {{-6.39,-10.48,90},{-6.39,-12.58,90},{-4.25,-17.4,0},{4.25,-17.4,0}}
 -- The rollers on the flight case stop just above its origin.
@@ -100,15 +105,44 @@ local function speaker(k,glow)
     k:box(0.31,1.88,0.357,0.08,0.018,0.017,glow)
 end
 
+-- The jack plates sit against the back panels. The rubber boots taper into the leads.
+local function plug(k,x,y,z,color)
+    k:box(x,y,z+0.003,0.026,0.026,0.006,steel)
+    k:tube(x,y,z+0.006,x,y,z+0.041,0.01,0.005,6,color)
+    return x,y,z+0.041
+end
+
+-- Each lead leaves both boots straight and sags onto the worktop. Leave more slack on the laptop side.
+local function lead(k,s,slack,color)
+    local ax,ay,az = plug(k,s*0.198,0.048,0.163,color)
+    local bx,by,bz = plug(k,s*0.534,0.038,0.1205,color)
+    local x,y,z = ax,ay,az
+    for i=1,8 do
+        local a = i*math.pi/8
+        local t = (1-math.cos(a))/2
+        local u = ax+(bx-ax)*t
+        local v = 0.005+(ay+(by-ay)*t-0.005)*(1-2*t)^4
+        local w = az+(bz-az)*t+slack*math.sin(a)
+        k:rod(x,y,z,u,v,w,0.005,0x171820,4)
+        x,y,z = u,v,w
+    end
+end
+
 local function booth(k,brand,glow)
     k:bevel(0,0.47,0,3.48,0.92,0.9,M.wear+brand.color,0.04,0.024,true)
     k:bevel(0,0.975,0,3.54,0.09,0.98,steel,0.044,0.013,true)
     k:box(0,0.87,0.451,3.39,0.024,0.016,glow)
-    mixer(k:at(0,1.02,-0.05),0.55,black,M.lacquer+0xc0c6d3,glow)
+    mixer(k:at(0,1.02,-0.05),0.55,black,M.lacquer+0xc0c6d3,glow,strips)
     if k.detail>0 then return end
-    Live.plattenkiste(k:at(-1.32,1.02,0,180))
-    Live.klinkenkabel(k:at(0.25,1.02,0.33))
-    for i=0,6 do Paint.face(k,-1.69+i*0.049,0.98,0.491,0.012,0.032+i%3*0.01,0x33323a,-17) end
+    local top = k:at(0,1.02,0)
+    sleeves(top:at(-1.32,0,0))
+    lead(top,-1,0.171,rust)
+    lead(top,1,0.229,teal)
+    Paint.stroke(top,0.001,0.004,0x464858,{-1.48,0.203,-1.42,0.219,-1.37,0.222})
+    Paint.sheet(top,-1.43,0.001,0.225,0.051,0.003,0x898893,-13)
+    Paint.face(k,-1.43,0.997,0.491,0.119,0.006,0x43424e,3)
+    Paint.face(k,-1.39,0.989,0.491,0.046,0.003,0x8e8d92,6)
+    Paint.face(k,0.61,1.001,0.491,0.083,0.004,0x464651,-2)
 end
 
 function Aftercut.draw(k,p)
