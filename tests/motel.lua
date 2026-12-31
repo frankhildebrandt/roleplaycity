@@ -89,6 +89,8 @@ end
 assert(count.motel_zimmer == 5 and count.motel_rezeption == 2 and count.motel_aussengang == 7)
 assert(count.motel_doppelbett == 2 and count.motel_einzelbett == 6 and count.motel_tischlampe == 7)
 assert(count.motel_schluessel == 5 and count.motel_schluesselbrett == 2)
+assert(count.motel_fachschluessel == 2 and count.motel_inselkarte == 2)
+assert(count.motel_vogelfuehrer == 1 and not count.motel_brillenetui)
 assert(count.motel_strauss == count.motel_krug and count.motel_zierkissen == count.motel_kissen)
 for _, suffix in ipairs({"tischlampe", "vorhaenge", "glocke", "gaestebuch", "fussmatte", "teppich",
                           "schluesselbrett", "schluessel", "koffer", "kissen", "zierkissen", "kuestenbild",

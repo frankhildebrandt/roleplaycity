@@ -10,8 +10,8 @@ from PIL import ImageOps
 from examples.glow import sign
 
 
-def faces(m, shape, edge, artwork, axis=1, sign=-1, back=None, first=0, last=2):
-    """Split the Greenware shape by face normal, preserving its UVs and hard edges."""
+def faces(m, shape, edge, artwork, axis=1, sign=-1, back=None, first=0, last=2, *, at=None, turn=None):
+    """Split the unrotated faces before placing the printed solid, preserving UVs and hard edges."""
     mesh = gw.draw(shape)
     uv = mesh.uv0.copy()
     normal = mesh.normals[:, axis] * sign
@@ -28,7 +28,7 @@ def faces(m, shape, edge, artwork, axis=1, sign=-1, back=None, first=0, last=2):
     for mask, finish in surfaces:
         vertices, remap = np.unique(mesh.indices[mask].ravel(), return_inverse=True)
         surface = gw.mesh(mesh.positions[vertices], remap.reshape(-1, 3), normals=mesh.normals[vertices],
-                          uv0=uv[vertices])
+                          uv0=uv[vertices], at=at, turn=turn)
         m.put(finish, surface, first=first, last=last)
 
 
