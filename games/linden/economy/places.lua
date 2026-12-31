@@ -71,11 +71,12 @@ local function inFront(site, dx, dz)
     return not site.destination or dz < 0
 end
 
-function Places.at(world, player)
+-- HUD hints can check a short list. Purchases always consider every register.
+function Places.at(world, player, candidates)
     local state = player.state
     if (state.floor or 0) ~= 0 or state.car or state.climb or state.lift or state.bed or state.ragdoll then return end
     local nearest, distance = nil, 2.4^2
-    for _, site in ipairs(Places) do
+    for _, site in ipairs(candidates or Places) do
         local dx, dz = site.x - player.x, site.z - player.z
         local d = dx*dx + dz*dz
         if d <= distance and inFront(site, dx, dz) then
