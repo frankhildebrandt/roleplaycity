@@ -3,7 +3,9 @@ local C = require("games.linden.scenery.traces.palette")
 local P = require("games.linden.scenery.traces.paint")
 local Fittings = require("games.linden.scenery.traces.fittings")
 local ring = require("games.linden.scenery.traces.ring")
-local M = {}
+local Materials = require("games.linden.scenery.materials")
+local Floats = require("games.linden.scenery.traces.floats")
+local M = {fender = Floats.fender, spierboje = Floats.spierboje}
 
 -- A bent cane has a flat inside and a ridge that follows the outside of the basket.
 local arch = {
@@ -34,33 +36,47 @@ function M.hummerkorb(k)
     k:tube(-0.355,0.147,0, -0.216,0.147,0, 0.107,0.048,8,C.teal)
 end
 
-function M.anker(k)
-    k:rod(0,0.042,-0.296, 0,0.042,0.263, 0.042,C.iron,6)
-    k:rod(-0.216,0.044,-0.189, 0.216,0.044,-0.189, 0.028,C.rust,6)
-    k:cord(0.033,C.iron,{-0.278,0.04,0.073, -0.177,0.04,0.214, 0,0.04,0.26,
-                      0.177,0.04,0.214, 0.278,0.04,0.073})
-    k:tri(0.178,0.041,0.118, 0.327,0.041,0.152, 0.278,0.041,-0.042,C.rust)
-    k:tri(-0.327,0.041,0.152, -0.178,0.041,0.118, -0.278,0.041,-0.042,C.rust)
-    k:loop(0,0.033,-0.347, 0.069,0.069,0.019,C.zinc)
-end
+-- The crown tapers into each palm. Offset the section along the curve's outward normal.
+local arm = {
+    {0,0.253,0,0.036,0.036}, {0.108,0.241,0.011,0.031,0.032},
+    {0.183,0.207,0.021,0.024,0.031}, {0.232,0.153,0.026,0.015,0.025},
+    {0.252,0.084,0.015,0.005,0.012},
+}
+local forged = Materials.plaster+0x435053
+local palm = {{0.278,-0.048},{0.181,0.111},{0.229,0.147},{0.328,0.155},{0.317,0.069}}
 
-function M.fender(k)
-    k:rod(-0.212,0.114,0, 0.182,0.114,0, 0.114,C.cream,8)
-    for s = -1, 1, 2 do
-        local x = s == 1 and 0.182 or -0.212
-        k:tube(x,0.114,0, x+s*0.079,0.114,0, 0.114,0.051,8,C.blue)
-        k:box(x+s*0.102,0.114,0, 0.056,0.076,0.04,C.navy)
+-- A flat sole takes the load. The polished bevel runs up to the forged central rib.
+local function fluke(k, side)
+    local sole, edge, top = {}, {}, {}
+    for i, p in ipairs(palm) do
+        local j = side == 1 and i or #palm-i+1
+        local x,z = p[1]*side,p[2]
+        sole[j],edge[j] = {x,0,z},{x,0.018,z}
+        top[j] = {0.034*side+0.87*x,0.032,0.012+0.86*z}
     end
-    k:cord(0.014,C.rope,{0.281,0.115,0, 0.347,0.014,0.057, 0.298,0.014,0.179})
+    Fittings.join(k,sole,edge,Materials.sand+0x755141)
+    Fittings.join(k,edge,top,0x94816a)
+    for i, a in ipairs(top) do
+        local b = top[i%#top+1]
+        k:tri(a[1],a[2],a[3], b[1],b[2],b[3], 0.253*side,0.057,0.09,forged)
+    end
 end
 
-function M.spierboje(k)
-    k:post(0,0,0, 0.121,0.139,C.red,0.191)
-    k:post(0,0.139,0, 0.191,0.077,C.cream,0.181)
-    k:post(0,0.216,0, 0.181,0.154,C.coral,0.038)
-    k:post(0,0.37,0, 0.026,0.432,C.iron,0.018,6)
-    k:tri(0,0.801,0, 0.22,0.711,0, 0,0.643,0,C.yellow)
-    k:tri(0,0.801,0, 0,0.643,0, 0.22,0.711,0,C.yellow)
+function M.anker(k)
+    k:tube(0,0.037,-0.295, 0,0.044,0.268, 0.037,0.044,8,forged)
+    k:rod(-0.222,0.039,-0.189, 0.222,0.039,-0.189, 0.03,Materials.sand+0x845341,6)
+    Fittings.eye(k,0,0.023,-0.347, 0.086,0.023,C.zinc,true)
+    for side = -1, 1, 2 do
+        local last
+        for _, p in ipairs(arm) do
+            local x,z,w,d,h = unpack(p)
+            x,d = x*side,d*side
+            local section = {{x,0.036+h,z}, {x+w,0.036,z+d}, {x,0.036-h,z}, {x-w,0.036,z-d}}
+            if last then Fittings.join(k,last,section,forged) end
+            last = section
+        end
+        fluke(k,side)
+    end
 end
 
 function M.echolot(k)
@@ -85,16 +101,19 @@ function M.angeltasche(k)
     k:post(0.182,0.292,0.052, 0.012,0.089,C.ochre,0.003,5)
 end
 
+-- The open rims of the glass seat against the foot and hood.
+local lantern = {
+    {0.113,0,C.red}, {0.089,0.08,C.red}, {0.068,0.08,0xe6be72}, {0.061,0.223,C.red},
+    {0.103,0.223,C.red}, {0.061,0.274,C.iron}, {0.059,0.33,C.iron}, {0,0.33},
+}
+
 function M.sturmlicht(k)
-    k:post(0,0,0, 0.113,0.08,C.red,0.089)
-    k:post(0,0.08,0, 0.068,0.143,0xe6be72,0.061)
-    k:post(0,0.223,0, 0.103,0.051,C.red,0.061)
-    k:post(0,0.274,0, 0.059,0.056,C.iron)
+    ring(k,lantern,8)
     for s = -1, 1, 2 do
         k:rod(s*0.09,0.054,0, s*0.09,0.235,0, 0.012,C.iron)
         k:rod(s*0.051,0.076,0.064, -s*0.055,0.239,0.064, 0.006,C.iron,4)
     end
-    Parts.handle(k,0,0.23,0,0.188,0.194,0.008,C.zinc)
+    k:cord(0.008,C.zinc,{-0.094,0.23,0, -0.077,0.419,0.037, 0.077,0.419,0.037, 0.094,0.23,0})
 end
 
 function M.angelpose(k)
