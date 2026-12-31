@@ -5,6 +5,17 @@ local Paint = require("games.linden.scenery.traces.paint")
 local iron,steel = M.iron+0x2d3033,M.iron+0x7d7a71
 local Threshold = {track=-0.35,base=0.029}
 
+-- Draw and collide against the same folds. Both lips clear the travelling grips by 6 mm.
+function Threshold.pocket(s,box)
+    for face=-1,1,2 do
+        local depth = face>0 and 0.166 or 0.116
+        box(s*1.179,1.357,Threshold.track+face*0.19,0.172,2.7,0.032,"lip")
+        box(s*1.27,1.359,Threshold.track+face*(0.079+depth/2),0.04,2.716,depth,"return")
+    end
+    -- Fold the inner return along the parked leaf to screen grazing views past the grip recess.
+    box(s*1.75,1.358,Threshold.track-0.089,0.94,2.708,0.012,"back")
+end
+
 -- Follow the pavement slope exactly. Only the exposed stone receives rain and wet reflections.
 local function strip(k,x,w,a,b,color)
     local y,h = Walk.slope(Profile.wall-a)+0.005,Walk.slope(Profile.wall-b)+0.005

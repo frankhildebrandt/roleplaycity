@@ -43,6 +43,42 @@ local function hit(boxes,a,b)
     return color,at
 end
 
+-- Approach the inner lip in centimetre steps. A parked leaf must never become the first stop.
+local function contact(world,cell,door,fixed)
+    local p = cell.clubHouse.club
+    local o,guest = p.origin,Game.spawn(1,"Sam")
+    local camera = Camera.new()
+    camera.pitch = 0
+    local function face(u,y,v,dz)
+        local x,z = o.x+u,o.z+v
+        local a = {x=x-cell.x,y=y,z=z-cell.z}
+        local b = {x=a.x,y=y,z=a.z+dz}
+        local metal,at = hit(fixed,a,b)
+        local trace = world:trace({x=x,y=y,z=z},{x=x,y=y,z=z+dz})
+        assert(metal and math.abs(trace-at)<0.00001,p.name.." pocket face "..u)
+    end
+    Game.updateDoors(world,{},3,Game.radius)
+    for step=0,2 do
+        guest.x,guest.z,guest.move = o.x,o.z+0.65,{x=0,z=-1}
+        if step>0 then Game.updateDoors(world,{guest},Motion.opening/2,Game.radius) end
+        assert(Motion.state(world,door).phase==step/2,p.name)
+        guest.move = nil
+        for s=-1,1,2 do
+            guest.x,guest.z = o.x+s*1.179,o.z-1.6
+            for i=1,100 do world:move(guest,0,0.01,Game.radius) end
+            assert(math.abs(guest.z-o.z+0.88)<0.00001,p.name.." pocket stop "..s)
+            guest.z = o.z-3
+            camera:place(world,guest)
+            assert(math.abs(camera.eye.z-o.z+0.556+0.19)<0.00001,p.name.." camera through lip")
+            for _,height in ipairs({0.12,1.05,1.79,2.65}) do
+                for _,x in ipairs({1.179,1.277,1.301,1.75,2.219}) do face(s*x,height,-0.88,1) end
+                face(s*1.094,height,0.1,-1)
+            end
+        end
+    end
+    Game.updateDoors(world,{},3,Game.radius)
+end
+
 return function(world,cell,door)
     local p = cell.clubHouse.club
     local x,z = p.origin.x-cell.x,p.origin.z-cell.z
@@ -64,6 +100,7 @@ return function(world,cell,door)
     -- Sweep the reported 50.6 degree sightline and two steeper angles past the handle recess.
     local slopes = {2.09/1.715,math.tan(math.rad(62)),math.tan(math.rad(75))}
     local function sight(detail)
+        if detail==0 then contact(world,cell,door,fixed) end
         for s=-1,1,2 do
             local camera = Camera.new()
             camera.first,camera.pitch = true,0
