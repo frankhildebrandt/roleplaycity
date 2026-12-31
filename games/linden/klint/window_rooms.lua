@@ -35,11 +35,38 @@ function Rooms.plan(b, ground)
     return plan
 end
 
+-- Tell whether the last one, two or three rooms of a row now stand there for the third time running.
+local function monotonous(row)
+    for size = 1, 3 do
+        local i = #row
+        local first = i-2*size
+        while i > first and row[i] == row[i-size] do i = i-1 end
+        if i == first then return true end
+    end
+    return false
+end
+
+-- Add the picked room to a row, or the next one of its plan that breaks the series.
+-- Club rooms never step in for others because their light is always on.
+local function extend(row, plan, pick)
+    local n = #row+1
+    for i = pick, pick+#plan-1 do
+        local style = plan[i%#plan+1]
+        if i == pick or style ~= records then
+            row[n] = style
+            if not monotonous(row) then break end
+        end
+    end
+    return row[n]
+end
+
 -- Five blue-grey tints carry a room number in the blue channel. Keep the existing glass tags.
-function Rooms.tint(plan, key)
+-- An optional list collects the rooms of one row from left to right and keeps them varied. The key alone decides the light.
+function Rooms.tint(plan, key, row)
     local pick = (key*key*47 + key*101)%65521
     local style = plan[pick%#plan+1]
     local lit = math.floor(pick/13)%17 < (lights[plan] or 6) or style == records
+    if row then style = extend(row, plan, pick) end
     return (lit and M.lit or M.glass) + 0x283840 + math.floor(pick/257)%5*0x080808 + style
 end
 
