@@ -17,19 +17,25 @@ bleiben unverändert.
 1. Bei Frank **P → Kontakte → Nummer anbieten**. Beim Eintrag mit Richtung
    und Entfernung **Tauschen** wählen. Bei Mira innerhalb von 30 Sekunden
    **P → Annehmen**. Bleibt in Sichtweite und höchstens 3,25 m auseinander.
-2. Handys schließen. Mira mit **A** ein Stück nach links zur Tür bewegen,
-   dann beide mit **W** ins **Café Linde**. Türen öffnen automatisch oder mit **E**.
-   Am freien Stuhl mit **E** hinsetzen und wieder aufstehen. An der Kasse
-   gibt es Croissant und Cappuccino.
+2. Handys schließen. Frank zuerst mit **W** ins **Café Linde** führen, links
+   zum Tisch gehen und mit **E** hinsetzen. Dann Mira mit **A** auf die
+   Türmitte ausrichten, mit **W** folgen und den freien Stuhl nehmen.
+   Türen öffnen automatisch oder mit **E**. Mit **E** wieder aufstehen.
+   An der Kasse gibt es Croissant und Cappuccino.
 3. **Tab → Orte → Südhafen → Enter**. Zur Schranke laufen, landseitig mit
-   **E** nach **Mist Wharf** übersetzen. Am Halteschild öffnet **N** den
-   Busplan. Mit **← →** die Linie und **↑ ↓** das Ziel wählen, dann **Enter**.
-4. **05 → Ravenmere Park** zum **Aftercut** (21 Civic Avenue). Zurück mit
-   **05 → Klint Central**. Am passenden Steig erneut **N** drücken.
-   **02 → Crown Point** führt zum **Velvet Finch** (9 Crown Street),
-   **03 → Slate Row** zu **Ruby Rooms** (7 East Cut Avenue).
+   **E** nach **Mist Wharf** übersetzen. Am Halteschild öffnet **N** oder
+   **Steuerkreuz rechts** den Busplan. Mit **← →** die Linie und **↑ ↓**
+   das Ziel wählen. **Enter** oder **A** bestätigt, **Esc** oder **B** schließt.
+4. Ab Mist Wharf mit **05 → Ravenmere Park** (**1× ↑**) zum **Aftercut**
+   (21 Civic Avenue). Am selben Halt zurück mit **05 → Klint Central**
+   (**2× ↑**). Vom Steig **05** zu Fuß zum Steig **02** oder **03** gehen
+   und dort den Busplan neu öffnen. Ab **02** geht es nach **Crown Point**
+   (**1× ↓**) zum **Velvet Finch** (9 Crown Street), ab **03** nach **Slate Row**
+   (**2× ↓**) zu **Ruby Rooms** (7 East Cut Avenue).
 5. An der Kasse oder an der [Clubtheke](klint-clubs.md) **I** und dann **B**
-   drücken. **Vor Ort** öffnet sich direkt, auch auf den Hockern am Tresen.
+   drücken. Am Controller **Kreuz links** drücken, den **linken Stick nach
+   oben links** bewegen und mit **A** die Taschen öffnen. **Vor Ort** öffnet sich
+   direkt, auch auf den Hockern am Tresen.
    Der einzelne Hocker hinten bei Ruby Rooms ist zu weit weg. Im Aftercut
    Mineralwasser in den Korb ziehen und **Zur Kasse → Bar bezahlen** wählen.
    Für eine Flasche zwei Felder übereinander freihalten.
