@@ -63,11 +63,11 @@ stetig ab.
 Schnee und [Pfützen](../shaders/puddles.glsl) nutzen dieselbe Fahrspur.
 Je steiler die Fläche, desto besser läuft sie ab. Zwischen zwei und acht
 Prozent Gefälle verschwindet das stehende Wasser allmählich. Die
-[Gischt am Reifen](../shaders/puffs.vs) liest dieselben Senken und
-dieselbe [Wasserlinie](../shaders/waterline.glsl) am Entstehungsort.
-Sie nimmt dort eine ebene Radspur an. Am Strand übernimmt die Brandung
-die Benetzung des Sands. Über ihrer Reichweite setzt die Regenwirkung
-innerhalb von 15 cm wieder ein.
+[Gischt am Reifen](../shaders/puffs.vs) liest Wetter und Regenschutz am
+Radkontakt. Für die gemeinsame [Wasserlinie](../shaders/waterline.glsl)
+nimmt sie dort eine ebene Radspur an. Am Strand benetzt in der unteren
+Hälfte der Brandungszone nur das Meer den Sand. In der oberen Hälfte
+setzt die Regenwirkung zwischen den Wellen allmählich wieder ein.
 
 [`pavingRunoff`](../shaders/wear.glsl) liefert den Regenlauf und die
 zugrunde liegende Rauschprobe gemeinsam. So folgen die Schmutzspuren am

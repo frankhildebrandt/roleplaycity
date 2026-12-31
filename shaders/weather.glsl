@@ -1,7 +1,7 @@
 // Snowflakes, soft discs that take the light of the whole sky.
 vec4 flakeColor(float dist, float density) {
     float cover = smoothstep(0.5, 1.2, dist) * (1.0 - smoothstep(10.0, 17.0, dist));
-    float alpha = 0.9 * cover * density * smoothstep(1.0, 0.35, length(uv));
+    float alpha = 0.9 * cover * density * (1.0 - smoothstep(0.35, 1.0, length(uv)));
     return developed(display(1.25 * domeLight + 0.22 * sunLight + 0.015), alpha, airLight);
 }
 
