@@ -64,6 +64,17 @@ func TestWhitelistAssignsOnlyTheConfiguredRole(t *testing.T) {
 	if b.checkWhitelist() == nil {
 		t.Fatal("the bot must stand above the whitelist role")
 	}
+	// Equal positions are common, because Discord creates every role at position 1.
+	own.Position = target.Position
+	if b.checkWhitelist() == nil {
+		t.Fatal("among equals the younger role stands lower")
+	}
+	older := own.ID
+	own.ID = "12345678901234500"
+	if err := b.checkWhitelist(); err != nil {
+		t.Fatal("among equals the older role stands higher: ", err)
+	}
+	own.ID = older
 	own.Position, own.Permissions = 5, 0
 	if b.checkWhitelist() == nil {
 		t.Fatal("the bot needs the right to manage roles")
