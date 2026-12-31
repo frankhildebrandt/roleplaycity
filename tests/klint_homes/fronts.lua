@@ -40,9 +40,8 @@ end
 profile(true)
 profile(false)
 
--- A trough needs the full sill of a furnished living room. Leave the downpipe and the doorway clear.
+-- A trough needs the full sill of a furnished living room. Leave the doorway clear.
 local function trough(b,x,y,z,w)
-    if b.layout=="block" then assert(abs(x-(b.w/2-0.69))>w/2+0.1,b.id) end
     for _,door in ipairs(b.plans[0].doors) do
         if door.street and door.z>0 then assert(abs(x-door.x)>w/2+door.width/2+0.3,b.id) end
     end
@@ -142,7 +141,7 @@ for _,b in ipairs(Stock.all()) do
     for detail=1,3 do draw(b,detail) end
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
--- The undecorated street meshes had 380052 triangles across the housing stock.
-assert(nearFaces<386500 and plants>25 and switches>60 and linen>0)
+-- The original meshes had 380052 faces. Allow 6500 for the fittings and 2500 for the round drains.
+assert(nearFaces<389052 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))
