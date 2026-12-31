@@ -8,14 +8,16 @@ Sample plaster(vec2 uv) {
     float grain = (grit - 0.5 - 0.25 * drag) * (1.0 - 0.4 * skim);
     float tone = 0.60 + 0.20 * (cloud - 0.5) + 0.36 * grain;
     float height = 0.50 + 0.62 * grain + 0.24 * skim * (1.0 - skim) - 0.05 * skim;
-    float rough = 0.95 - 0.08 * skim - 0.06 * grain;
+    float rough = 0.95 - 0.02 * skim - 0.06 * grain;
     return Sample(mix(vec3(0.45), vec3(0.95), tone), height, rough,
                   0.82 + 0.18 * smoothstep(-0.15, 0.05, grain), 0.0045);
 }
 
-// Chips cut through the darker fired rim into porous clay. Only the sand varies across a mortar joint.
+// Chips cut through the darker fired rim into porous clay. Shifting the sand with the grain
+// keeps its lattice from forming contrast bands against the bake texels.
 Sample brick(vec2 uv) {
-    float grain = fbm(uv, 37, 2, 3, 0.7), sand = noise(uv, 251, 53);
+    float grain = fbm(uv, 37, 2, 3, 0.7);
+    float sand = noise(uv + 0.013 * (grain - 0.5), 242, 53);
     vec2 p = uv * vec2(8.0, 24.0) + vec2(0.020, 0.045) * (grain - 0.5);
     float row = floor(p.y);
     p.x += 0.5 * mod(row, 2.0);
