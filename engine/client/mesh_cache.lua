@@ -11,6 +11,10 @@ local function key(item)
     return item.key or (item.cell.id * 3 + item.detail)
 end
 
+function Cache:has(item)
+    return self.entries[key(item)] ~= nil
+end
+
 function Cache:take(item)
     local entry = self.entries[key(item)]
     if not entry then return end

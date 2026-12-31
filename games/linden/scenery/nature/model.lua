@@ -4,14 +4,28 @@ Model.__index = Model
 -- Small shifts stay within each paint's RGB range and leave the material byte intact.
 local tints = {0, 0x030401, -0x030501, 0x060300, -0x040202, 0x010503}
 
--- A cache miss emits a unit-height prototype in the tile's coordinate system.
+local function grow(g, x, y, z, height, yaw, build, form, seed, detail)
+    local model = setmetatable({
+        g = g, x = x, y = y, z = z, h = height, tint = tints[seed % #tints + 1],
+        c = height * math.cos(yaw), s = height * math.sin(yaw),
+    }, Model)
+    build(model, form, seed, detail)
+end
+
+-- Build each shared model once, upright and one metre tall around the origin. All of its plants are then alike to the
+-- last bit, whichever of them comes first.
+local function share(flex, key, build, form, seed, detail)
+    local g = Geometry.new()
+    g:plant(0, 0, 0, 1, flex, key, 0)
+    grow(g, 0, 0, 0, 1, 0, build, form, seed, detail)
+    g:still()
+end
+
+-- Key zero keeps a plant to itself.
 function Model.draw(g, x, y, z, height, flex, key, yaw, build, form, seed, detail)
+    if key > 0 and not Geometry.planted(key) then share(flex, key, build, form, seed, detail) end
     if not g:plant(x, y, z, height, flex, key, yaw) then
-        local model = setmetatable({
-            g = g, x = x, y = y, z = z, h = height, tint = tints[seed % #tints + 1],
-            c = height * math.cos(yaw), s = height * math.sin(yaw),
-        }, Model)
-        build(model, form, seed, detail)
+        grow(g, x, y, z, height, yaw, build, form, seed, detail)
     end
     g:still()
 end

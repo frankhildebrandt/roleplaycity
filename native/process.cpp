@@ -11,13 +11,19 @@
 namespace {
 class Child {
   public:
-    explicit Child(const std::vector<std::string>& arguments) {
+    // With a pipe the program can be told something while it runs. It learns from its end that we are gone.
+    Child(const std::vector<std::string>& arguments, bool pipe) {
         const auto executable = std::string(SDL_GetBasePath()) + RPC_EXECUTABLE;
         std::vector<const char*> args{executable.c_str()};
         for (const auto& value : arguments)
             args.push_back(value.c_str());
         args.push_back(nullptr);
-        process = SDL_CreateProcess(args.data(), false);
+        const auto properties = SDL_CreateProperties();
+        SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, args.data());
+        const auto input = pipe ? SDL_PROCESS_STDIO_APP : SDL_PROCESS_STDIO_NULL;
+        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, input);
+        process = SDL_CreateProcessWithProperties(properties);
+        SDL_DestroyProperties(properties);
         if (!process) throw std::runtime_error(SDL_GetError());
     }
 
@@ -35,6 +41,11 @@ class Child {
         return std::nullopt;
     }
 
+    bool write(const std::string& text) {
+        auto* input = SDL_GetProcessInput(process);
+        return input && !status() && SDL_WriteIO(input, text.data(), text.size()) == text.size() && SDL_FlushIO(input);
+    }
+
   private:
     SDL_Process* process;
 };
@@ -42,8 +53,8 @@ class Child {
 
 void rpc::bindProcess(sol::state& lua) {
     auto process = lua.create_named_table("process");
-    process.new_usertype<Child>("Child", sol::no_constructor, "status", &Child::status);
-    process.set_function("start", [](sol::as_table_t<std::vector<std::string>> args) {
-        return std::make_unique<Child>(args.value());
+    process.new_usertype<Child>("Child", sol::no_constructor, "status", &Child::status, "write", &Child::write);
+    process.set_function("start", [](sol::as_table_t<std::vector<std::string>> args, sol::optional<bool> pipe) {
+        return std::make_unique<Child>(args.value(), pipe.value_or(false));
     });
 }

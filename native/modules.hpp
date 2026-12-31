@@ -15,6 +15,7 @@ void bindWindow(sol::state& lua);
 void closeWindow();
 void bindOverlay(sol::state& lua);
 void bindGeometry(sol::state& lua);
+void bindWorldCache(sol::state& lua);
 void bindRig(sol::state& lua);
 void bindRenderer(sol::state& lua);
 } // namespace rpc

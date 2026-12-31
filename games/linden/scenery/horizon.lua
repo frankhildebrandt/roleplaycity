@@ -4,6 +4,7 @@ local Water = require("games.linden.island.water")
 local Atlas = require("games.linden.island.atlas")
 local facade = require("games.linden.scenery.facade")
 local release = require("engine.client.release_meshes")
+local drain = require("engine.client.drain")
 local Horizon = {}
 Horizon.__index = Horizon
 local abs, floor, max = math.abs, math.floor, math.max
@@ -68,8 +69,9 @@ local function sky(w, h)
     return g
 end
 
-function Horizon.new()
+function Horizon.new(baked)
     return setmetatable({
+        shelf = baked and baked:shelf(baked.plan.patch),
         patches = {}, rows = {}, known = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(4600,1800),
         range = 2, detail = 2,
     }, Horizon)
@@ -101,6 +103,20 @@ function Horizon:request(cx, cz, cache)
     release(self.required, self.patches, required, cache)
     table.sort(queue, function(a, b) return a.distance > b.distance end)
     self.required, self.queue = required, queue
+    if self.shelf then self.shelf:retain(queue) end
+end
+
+-- The mesh of a patch from memory, from the disk or fresh from the generator. False while the disk is busy with it.
+local function obtain(self, patch, cache, patient, objects)
+    local mesh, job = cache and cache:take(patch), nil
+    if not mesh and self.shelf then
+        mesh, job = self.shelf:mesh(patch, patient)
+        if mesh == "waiting" then return false end
+        if job then patch.lamps = job:numbers() end
+    end
+    patch.mesh = mesh or Ground.patch(patch, objects)
+    self.known[patch.key] = patch.lamps or self.known[patch.key]
+    return true
 end
 
 -- Never expose the rim of the old terrain while the next cover is streaming.
@@ -155,13 +171,12 @@ function Horizon:update(player, warmup, tiles, deadline, objects, loading)
     if self.required then
         if deadline and #self.queue > 0 and clock.now() >= deadline then return end
         deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))
-        while #self.queue > 0 do
-            local patch = table.remove(self.queue)
-            patch.mesh = cache and cache:take(patch) or Ground.patch(patch, objects)
-            self.known[patch.key] = patch.lamps or self.known[patch.key]
-            if loading then loading:pulse() end
-            if #self.queue > 0 and clock.now() >= deadline then return end
-        end
+        drain(self.queue, self.shelf, cache, warmup, deadline, function(patch)
+            local ready = obtain(self, patch, cache, warmup, objects)
+            if ready and loading then loading:pulse() end
+            return ready
+        end)
+        if #self.queue > 0 then return end
         if tiles and #tiles.queue > 0 then return end
         publish(self, cache)
         reveal(self, warmup, tiles)

@@ -9,17 +9,18 @@ local sight = require("engine.client.sight")
 local Scene = {}
 Scene.__index = Scene
 
-function Scene.new(world, style, fonts, loading)
+-- Baked meshes only fit the world of the game itself. Workshops and previews build their own.
+function Scene.new(world, style, fonts, loading, baked)
     if loading then loading:show("Licht und Schatten vorbereiten") end
     return setmetatable({
         world = world, style = style, fonts = fonts, loading = loading,
-        horizon = style.scenery.horizon and style.scenery.horizon.new(),
+        horizon = style.scenery.horizon and style.scenery.horizon.new(baked),
         fixtures = style.scenery.fixtures and style.scenery.fixtures.new(),
         interior = style.scenery.interior and style.scenery.interior.new(),
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
-        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
+        tiles = Tiles.new(world.grid, style.scenery, baked), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         trodden = style.scenery.trodden and style.scenery.trodden.new(),
         wakes = style.scenery.wakes and style.scenery.wakes.new(),
@@ -28,7 +29,7 @@ function Scene.new(world, style, fonts, loading)
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
         toppled = style.scenery.toppled and style.scenery.toppled.new(),
         shadows = Shadows.new(style.shadowSize),
-        lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
+        lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn, baked),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
     }, Scene)
 end

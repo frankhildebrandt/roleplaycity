@@ -7,6 +7,7 @@ local Session = require("engine.client.session")
 local Protocol = require("engine.protocol")
 local Fonts = require("engine.client.fonts")
 local Loading = require("engine.client.loading")
+local Baked = require("engine.client.baked")
 local Client = {}
 Client.__index = Client
 
@@ -41,10 +42,11 @@ function Client.new(game, config, devices)
     local world = World.new(game.layout)
     if game.prepare then game.prepare(world) end
     local style = require("games." .. game.id .. ".client")
+    local baked = Baked.open(game.id)
     local self = setmetatable({
         game = game, config = config, style = style, voice = Voice.new(devices), world = world,
-        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts, loading),
-        fonts = fonts, loading = loading,
+        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts, loading, baked),
+        baked = baked, fonts = fonts, loading = loading,
     }, Client)
     if loading then loading:pulse() end
     self.dispatch = function(action) self:action(action) end
@@ -307,6 +309,7 @@ function Client:render(time, capture)
         window.begin()
     end
     self.loading = nil
+    if self.baked and player and not capture then self.baked:follow(player, time) end
     if self.sound then
         local listening = player and not paused and not self.session.closed and window.focused()
         self.sound:update(self, listening and player or nil, time)

@@ -1,0 +1,41 @@
+#pragma once
+
+#include "files.hpp"
+
+#include <cstdint>
+#include <filesystem>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace rpc::world {
+// The label that each block of the world should have, and the source files this follows from. It only speaks for a game
+// whose sources are the same byte for byte.
+class Index {
+  public:
+    // Compare the listed sources in the working directory. False if the file is missing or describes another world.
+    bool open(const std::filesystem::path& path, bool writable = false);
+    // Start afresh for these sources, as they are now. All labels are unknown.
+    bool create(const std::filesystem::path& path, const std::vector<std::string>& sources, uint32_t blocks);
+    // Add the sources that have turned up since. The labels found so far stay valid.
+    bool describe(const std::vector<std::string>& sources);
+
+    explicit operator bool() const { return stamp != 0; }
+    uint32_t size() const { return blocks; }
+    std::vector<std::string> sources() const;
+    // Zero stands for unknown, also once another process has started over in the same file.
+    uint64_t label(uint32_t block) const;
+    bool label(uint32_t block, uint64_t value);
+
+  private:
+    struct Head;
+    bool at(std::size_t offset) const;
+    void look(const std::vector<std::string>& sources);
+    uint64_t sum() const;
+
+    File file;
+    uint64_t stamp = 0;
+    uint32_t blocks = 0;
+    std::map<std::string, uint64_t> contents;
+};
+} // namespace rpc::world

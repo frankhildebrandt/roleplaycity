@@ -104,6 +104,7 @@ int run(int argc, char** argv) {
     rpc::bindWindow(lua);
     rpc::bindOverlay(lua);
     rpc::bindGeometry(lua);
+    rpc::bindWorldCache(lua);
     rpc::bindRig(lua);
     rpc::bindRenderer(lua);
 #endif

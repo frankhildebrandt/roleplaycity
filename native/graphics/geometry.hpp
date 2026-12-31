@@ -12,7 +12,12 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <memory>
 #include <vector>
+
+namespace rpc::world {
+struct Journal;
+}
 
 namespace rpc {
 class HeadField;
@@ -30,7 +35,7 @@ class Geometry {
         Vector2 uv, secondary;
     };
 
-    Geometry() = default;
+    Geometry();
     Geometry(const Geometry&) = delete;
     Geometry& operator=(const Geometry&) = delete;
     ~Geometry();
@@ -68,9 +73,18 @@ class Geometry {
     void hem(std::size_t first, float top, float heading, Cloth::Kind kind = Cloth::hem);
     void card(Vector3 root, float height, float yaw, int layer, float reach, float middle);
     static void clearPlants();
+    static void clearPlant(int key);
+    static bool planted(int key);
     std::size_t triangles() const { return gridIndices.triangles(vertices.size()); }
+    // Any thread may prepare the buffers. Only the one that owns the graphics device can upload them.
+    void prepare();
+    // What the graphics card will get, as a single number. Two equal meshes look the same.
+    uint64_t fingerprint();
     void upload();
     void release();
+    // While the world is being baked, every new geometry notes its calls and never reaches the graphics card.
+    static inline bool noting = false;
+    std::unique_ptr<world::Journal> journal;
 #ifdef RPC_GPU
     std::size_t bytes() const { return buffer.bytes(); }
     const gpu::MeshBuffer& mesh() const { return buffer; }
@@ -104,6 +118,15 @@ class Geometry {
     } root;
     float sway = 0;
     Sphere sphere;
+#ifdef RPC_GPU
+    // Everything the graphics card needs besides the vertices themselves.
+    struct Prepared {
+        std::vector<uint32_t> order;
+        gpu::LayerSizes sizes{};
+        std::vector<LitWindow> windows;
+    };
+    std::unique_ptr<Prepared> prepared;
+#endif
     GridIndices gridIndices;
     std::vector<Vector3> vertices;
     std::vector<Vector3> normals;

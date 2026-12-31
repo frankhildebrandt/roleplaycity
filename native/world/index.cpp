@@ -1,0 +1,112 @@
+#include "index.hpp"
+#include "digest.hpp"
+
+#include <sstream>
+
+namespace rpc::world {
+namespace {
+constexpr uint64_t magic = 0x3158444943505200; // "\0RPCIDX1"
+constexpr std::size_t largest = 16 * 1024 * 1024;
+
+// A source that does not exist counts as well, because adding it can change the world.
+uint64_t digestOf(const std::string& name) {
+    const auto data = readFile(std::u8string(name.begin(), name.end()), largest);
+    return data ? Digest().add(*data).value() : 0;
+}
+} // namespace
+
+struct Index::Head {
+    uint64_t magic, stamp;
+    uint32_t blocks, sources;
+};
+
+// Keep the first look at a source. Whoever edits it later must not vouch for labels that came before.
+void Index::look(const std::vector<std::string>& sources) {
+    for (const auto& name : sources)
+        if (!contents.contains(name)) contents.emplace(name, digestOf(name));
+}
+
+uint64_t Index::sum() const {
+    Digest result;
+    for (const auto& [name, content] : contents) result.add(name).add(content);
+    return result.value();
+}
+
+std::vector<std::string> Index::sources() const {
+    std::vector<std::string> result;
+    for (const auto& [name, content] : contents) result.push_back(name);
+    return result;
+}
+
+bool Index::at(std::size_t offset) const {
+    return std::fseek(file.get(), static_cast<long>(offset), SEEK_SET) == 0;
+}
+
+bool Index::open(const std::filesystem::path& path, bool writable) {
+    stamp = 0;
+    file = world::open(path, writable ? "rb+" : "rb");
+    Head head;
+    if (!file || std::fread(&head, sizeof(head), 1, file.get()) != 1 || head.magic != magic || !head.stamp ||
+        head.sources > largest)
+        return false;
+    std::string text(head.sources, '\0');
+    if (!at(sizeof(head) + sizeof(uint64_t) * std::size_t(head.blocks)) ||
+        std::fread(text.data(), 1, text.size(), file.get()) != text.size())
+        return false;
+    std::vector<std::string> sources;
+    std::istringstream lines(text);
+    for (std::string line; std::getline(lines, line);) sources.push_back(line);
+    contents.clear();
+    look(sources);
+    if (sum() != head.stamp) return false;
+    blocks = head.blocks;
+    stamp = head.stamp;
+    return true;
+}
+
+// The stamp goes last. Until then nobody trusts the labels.
+bool Index::create(const std::filesystem::path& path, const std::vector<std::string>& sources, uint32_t count) {
+    stamp = 0;
+    file = world::open(path, "wb+");
+    if (!file) return false;
+    const Head head{magic, 0, count, 0};
+    const std::vector<uint64_t> unknown(count);
+    if (std::fwrite(&head, sizeof(head), 1, file.get()) != 1 ||
+        std::fwrite(unknown.data(), sizeof(uint64_t), count, file.get()) != count)
+        return false;
+    blocks = count;
+    contents.clear();
+    return describe(sources);
+}
+
+bool Index::describe(const std::vector<std::string>& sources) {
+    look(sources);
+    std::string text;
+    for (const auto& [name, content] : contents) text += name + '\n';
+    Head head{magic, 0, blocks, static_cast<uint32_t>(text.size())};
+    const auto put = [&] { return at(0) && std::fwrite(&head, sizeof(head), 1, file.get()) == 1; };
+    if (!put() || !at(sizeof(head) + sizeof(uint64_t) * std::size_t(blocks)) ||
+        std::fwrite(text.data(), 1, text.size(), file.get()) != text.size())
+        return false;
+    head.stamp = sum();
+    if (!put()) return false;
+    stamp = head.stamp;
+    return true;
+}
+
+uint64_t Index::label(uint32_t block) const {
+    uint64_t value = 0;
+    Head head;
+    if (!stamp || block >= blocks || !at(sizeof(head) + sizeof(value) * std::size_t(block)) ||
+        std::fread(&value, sizeof(value), 1, file.get()) != 1)
+        return 0;
+    // Look at the stamp after the label. Whoever starts over in this file clears it first.
+    if (!at(0) || std::fread(&head, sizeof(head), 1, file.get()) != 1 || head.stamp != stamp) return 0;
+    return value;
+}
+
+bool Index::label(uint32_t block, uint64_t value) {
+    return stamp && block < blocks && at(sizeof(Head) + sizeof(value) * std::size_t(block)) &&
+           std::fwrite(&value, sizeof(value), 1, file.get()) == 1;
+}
+} // namespace rpc::world

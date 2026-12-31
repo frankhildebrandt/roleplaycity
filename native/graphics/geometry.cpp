@@ -4,6 +4,8 @@
 #include "smooth.hpp"
 #include "color.hpp"
 #include "modules.hpp"
+#include "world/digest.hpp"
+#include "world/journal.hpp"
 #ifdef RPC_GPU
 #include "layers.hpp"
 #endif
@@ -16,6 +18,8 @@
 #include <stdexcept>
 
 namespace rpc {
+Geometry::Geometry() : journal(noting ? std::make_unique<world::Journal>() : nullptr) {}
+
 Geometry::~Geometry() {
     release();
 }
@@ -419,7 +423,6 @@ void Geometry::hem(std::size_t first, float top, float heading, Cloth::Kind kind
     hang(first, [&](Vector3 point) { return Cloth::mark(kind, top - point.y, heading); });
 }
 
-// Both backends copy the staging arrays before returning.
 void Geometry::follow(const HeadField& field, Vector3 seat, float pitch) {
     const float c = std::cos(pitch), s = std::sin(pitch);
     struct {
@@ -444,35 +447,72 @@ void Geometry::follow(const HeadField& field, Vector3 seat, float pitch) {
     }
 }
 
-void Geometry::upload() {
+void Geometry::prepare() {
     if (vertices.empty()) return;
-    release();
     BoundingBox box{vertices.front(), vertices.front()};
     for (const auto& point : vertices)
         box = {Vector3Min(box.min, point), Vector3Max(box.max, point)};
     sphere = Sphere::around(box);
     sphere.radius += sway;
+    if (!uv.empty()) {
+        uv.resize(vertices.size());
+        secondary.resize(vertices.size());
+    }
 #ifdef RPC_GPU
+    prepared = std::make_unique<Prepared>();
+    prepared->order = gridIndices.finish(vertices.size());
+    prepared->sizes = arrange(prepared->order, colors, secondary, sway > 0);
+    prepared->windows = litWindows(vertices, normals, colors);
+#endif
+}
+
+uint64_t Geometry::fingerprint() {
+#ifdef RPC_GPU
+    if (!prepared) prepare();
+#else
+    prepare();
+#endif
+    world::Digest result;
+    const auto add = [&](const auto& values) { result.add(std::as_bytes(std::span(values))); };
+    add(vertices);
+    add(normals);
+    add(colors);
+    add(uv);
+    add(secondary);
+#ifdef RPC_GPU
+    if (prepared) {
+        add(prepared->order);
+        add(prepared->sizes);
+    }
+#endif
+    return result.value();
+}
+
+// Both backends copy the staging arrays before returning.
+void Geometry::upload() {
+    if (vertices.empty() || journal) return;
+    release();
+#ifdef RPC_GPU
+    if (!prepared) prepare();
     Mesh gpu{};
+#else
+    prepare();
 #endif
     gpu.vertexCount = static_cast<int>(vertices.size());
-    gpu.triangleCount = static_cast<int>(triangles());
     gpu.vertices = &vertices.front().x;
     gpu.normals = &normals.front().x;
     gpu.colors = &colors.front().r;
     if (!uv.empty()) {
-        uv.resize(vertices.size());
-        secondary.resize(vertices.size());
         gpu.texcoords = &uv.front().x;
         gpu.texcoords2 = &secondary.front().x;
     }
 #ifdef RPC_GPU
-    auto order = gridIndices.finish(vertices.size());
-    const auto sizes = arrange(order, colors, secondary, sway > 0);
-    buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
-    buffer.divide(sizes);
-    buffer.windows = litWindows(vertices, normals, colors);
+    buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, prepared->order);
+    buffer.divide(prepared->sizes);
+    buffer.windows = std::move(prepared->windows);
+    prepared.reset();
 #else
+    gpu.triangleCount = static_cast<int>(triangles());
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;
     gpu.normals = nullptr;
@@ -492,47 +532,60 @@ static Color look(float size, float spread, float ring, float cover) {
     return ColorFromNormalized({std::clamp(size, 0.0f, 1.0f), std::clamp(spread, 0.0f, 1.0f), ring, cover});
 }
 
+// Baked geometry can only repeat calls whose arguments are plain numbers.
+static void unrepeatable(const Geometry& g) {
+    if (g.journal) throw std::logic_error("This geometry cannot be baked");
+}
+
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
+    const auto repeatable = [&](const char* name, auto function) {
+        shape.set_function(name, world::noted(name, function));
+    };
     Geometry::clearPlants();
-    shape.set_function("plant", [](Geometry& g, float x, float y, float z, float height, float flex,
+    repeatable("plant", [](Geometry& g, float x, float y, float z, float height, float flex,
                                     sol::optional<int> key, sol::optional<float> yaw) {
+        if (g.journal && key.value_or(0)) g.journal->plants.insert(*key);
         return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
     });
-    shape.set_function("still", &Geometry::still);
-    shape.set_function("flag", &Geometry::flag);
-    shape.set_function("hem", [](Geometry& g, std::size_t first, float top, float heading) {
+    repeatable("still", world::method<&Geometry::still>);
+    repeatable("flag", world::method<&Geometry::flag>);
+    repeatable("hem", [](Geometry& g, std::size_t first, float top, float heading) {
         g.hem(first, top, heading);
     });
-    shape.set_function("sheet", [](Geometry& g, std::size_t first, float top, float heading) {
+    repeatable("sheet", [](Geometry& g, std::size_t first, float top, float heading) {
         g.hem(first, top, heading, Cloth::sheet);
     });
-    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer, float reach,
+    repeatable("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer, float reach,
                                   float middle) { g.card({x, y, z}, height, yaw, layer, reach, middle); });
-    shape.set_function("grass", &Geometry::grass);
-    shape.set_function("fern", &Geometry::fern);
+    repeatable("grass", world::method<&Geometry::grass>);
+    repeatable("fern", world::method<&Geometry::fern>);
     shape.set_function("clearPlants", &Geometry::clearPlants);
+    shape.set_function("planted", &Geometry::planted);
     shape.set_function("triangles", &Geometry::triangles);
+    shape.set_function("fingerprint", [](Geometry& g) { return std::to_string(g.fingerprint()); });
     shape.set_function("vertexCount", &Geometry::vertexCount);
-    shape.set_function("wallUV", &Geometry::wallUV);
+    repeatable("wallUV", world::method<&Geometry::wallUV>);
     // Place, the two sides on the floor, how much of its light it swallows, and a turn in degrees like that of a box.
-    shape.set_function("joint", [](Geometry& g, float x, float y, float z, float w, float d, float darkness,
+    repeatable("joint", [](Geometry& g, float x, float y, float z, float w, float d, float darkness,
                                    sol::optional<float> yaw) {
         g.joint({x, y, z}, w, d, darkness, yaw.value_or(0));
     });
-    shape.set_function("windscreen", [](Geometry& g, float x, float y, float z, float lean, float spacing, float reach) {
+    repeatable("windscreen", [](Geometry& g, float x, float y, float z, float lean, float spacing, float reach) {
         g.windscreen({x, y, z}, lean, spacing, reach);
     });
-    shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
+    repeatable("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
     });
     shape.set_function("follow", [](Geometry& g, const HeadField& field, float x, float y, float z, float pitch) {
+        unrepeatable(g);
         g.follow(field, {x, y, z}, pitch);
     });
-    shape.set_function("crumple", [](Geometry& g, float x, float y, float z, float w, float h, float d, float dx,
+    repeatable("crumple", [](Geometry& g, float x, float y, float z, float w, float h, float d, float dx,
                                      float dy, float dz) { g.crumple({x, y, z}, {w, h, d}, {dx, dy, dz}); });
     // The side, the depth of the inner plane at the lowest and the highest corner, then z, y and rim of each corner.
     shape.set_function("cut", [](Geometry& g, Geometry& part, float side, float low, float high, sol::stack_table corners) {
+        unrepeatable(g);
         std::vector<cut::Edge> outline(corners.size() / 3);
         if (outline.size() < 3 || corners.size() % 3) throw std::invalid_argument("Invalid outline");
         int i = 1;
@@ -543,31 +596,33 @@ void bindGeometry(sol::state& lua) {
         }
         g.cut(part, {side, low, high, std::move(outline)});
     });
-    shape.set_function("particle", &Geometry::particle);
+    repeatable("particle", world::method<&Geometry::particle>);
     // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover. The last
     // argument stops the water when the rain is over.
-    shape.set_function("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
+    repeatable("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
                                   float life, float width, float spread, float cover, sol::optional<bool> rain) {
         g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, rain.value_or(false) ? 0.25f : 0, cover));
     });
     // Something light that sinks onto this place and slides on over ground that rises with the way. Kind and phase go
     // with it, see shaders/drift.glsl.
-    shape.set_function("drift", [](Geometry& g, float x, float y, float z, float fall, float run, float rise,
+    repeatable("drift", [](Geometry& g, float x, float y, float z, float fall, float run, float rise,
                                    float phase, int kind, uint32_t paint) {
         g.drop({x, y, z}, {fall, run, rise}, phase, 100.0f * static_cast<float>(kind), color(0xff000000 | paint));
     });
     // Two points of the curb, the way across the gutter, metres to the drain and the share of water at both points.
-    shape.set_function("stream", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz, float ax,
+    repeatable("stream", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz, float ax,
                                     float az, float way, float end, float share, float last) {
         g.stream({x, y, z}, {tx, ty, tz}, {ax, az}, {way, end}, {share, last});
     });
     // A wave on level water that grows to this radius within its life.
-    shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
+    repeatable("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
                                     float cover, sol::optional<bool> rain) {
         g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, rain.value_or(false) ? 0.75f : 1, cover));
     });
+    // The samples arrive as one Lua table. Note them as plain numbers.
+    const auto lay = world::noted("grid", world::method<&Geometry::grid>);
     shape.set_function(
-        "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,
+        "grid", [lay](Geometry& g, float x, float z, float step, int side, sol::stack_table values,
                    sol::optional<bool> skirt) {
             if (side < 2 || side > 512 || step <= 0) throw std::invalid_argument("Invalid grid dimensions");
             const auto count = static_cast<size_t>(side * side);
@@ -583,19 +638,19 @@ void bindGeometry(sol::state& lua) {
                     sample.secondary = {values.raw_get<float>(i++), values.raw_get<float>(i++)};
                 }
             }
-            g.grid(x, z, step, side, samples, textured, skirt.value_or(false));
+            lay(g, x, z, step, side, samples, textured, skirt.value_or(false));
         });
-    shape.set_function("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
+    repeatable("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
                                  uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch,
                                  sol::optional<float> roll) {
         g.box({x, y, z}, {w, h, d}, rgb, {pitch.value_or(0), yaw.value_or(0), roll.value_or(0)});
     });
-    shape.set_function("tube", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz,
+    repeatable("tube", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz,
                                   float r, float end, int n,
                                   uint32_t rgb) { g.tube({x, y, z}, {tx, ty, tz}, r, end, n, rgb); });
-    shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
+    repeatable("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
                                   uint32_t rgb) { g.oval({x, y, z}, {w, h, d}, n, rgb); });
-    shape.set_function("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
+    repeatable("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
                                       float cx, float cy, float cz, uint32_t rgb) {
         g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
     });

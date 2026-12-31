@@ -1,5 +1,6 @@
 local release = require("engine.client.release_meshes")
 local Cache = require("engine.client.mesh_cache")
+local drain = require("engine.client.drain")
 local Tiles = {}
 Tiles.__index = Tiles
 local abs, max = math.abs, math.max
@@ -7,9 +8,18 @@ local close = {32, 38, 50, 64}
 local middle = {60, 81, 105, 132}
 local budgetSeconds = {0.001, 0.0015, 0.0015, 0.002}
 
-function Tiles.new(grid, scenery)
+-- A cell that has changed once no longer matches its baked meshes.
+local function shelf(baked, renewed)
+    return baked:shelf(function(tile)
+        if not renewed[tile.cell.id] then return baked.plan.tile(tile) end
+    end)
+end
+
+function Tiles.new(grid, scenery, baked)
+    local renewed = {}
     return setmetatable({
         cache = scenery.cacheBytes and Cache.new(scenery.cacheBytes),
+        shelf = baked and shelf(baked, renewed), renewed = renewed,
         grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2, lod = 1,
         fades = {}, transition = 0, now = 0,
     }, Tiles)
@@ -40,6 +50,7 @@ end
 -- Something in a cell has changed. Its visible mesh stays until the new one is ready and never comes back.
 function Tiles:renew(cell)
     local id = cell.id
+    self.renewed[id] = true
     if self.cache then self.cache:forget(cell) end
     for _, tiles in ipairs({self.loaded, self.pending or {}, self.fades}) do
         if tiles[id] then tiles[id].stale = true end
@@ -118,6 +129,38 @@ function Tiles:request(point)
     end
     table.sort(queue, function(a, b) return a.distance > b.distance end)
     self.queue, self.x, self.z, self.dirty, self.changed = queue, point.x, point.z, false, false
+    if self.shelf then self.shelf:retain(queue) end
+end
+
+-- The mesh of a tile from memory, from the disk or fresh from the generator. Nothing while the disk is busy with it.
+local function obtain(self, tile, patient)
+    local mesh = self.cache and self.cache:take(tile) or self.shelf and self.shelf:mesh(tile, patient)
+    if mesh ~= "waiting" then return mesh or self.scenery.tile(tile.cell, tile.detail) end
+end
+
+-- Put a tile in its place and fade out the one before. False if its mesh is not there yet.
+local function place(self, tile, warmup, fade)
+    local target, id = self.pending or self.loaded, tile.cell.id
+    local old, previous, start = target[id], self.fades[id], self.now
+    if previous and previous.detail == tile.detail and not previous.stale then
+        tile.mesh = previous.mesh
+        start = self.now - (1 - (self.now - previous.start) / previous.duration) * self.transition
+    else
+        tile.mesh = obtain(self, tile, warmup)
+        if not tile.mesh then return false end
+        if previous then retire(self, previous) end
+    end
+    self.fades[id] = nil
+    local visible = old and self.loaded[id] == old
+    target[id], self.batch = tile, nil
+    if visible then self.loaded[id] = tile end
+    if visible and fade and not old.stale then
+        old.start, old.duration = start, self.transition
+        self.fades[id] = old
+    elseif old then
+        retire(self, old)
+    end
+    return true
 end
 
 -- Include cell generation in the budget shared with the horizon and upcoming object materials.
@@ -129,33 +172,12 @@ function Tiles:update(point, budget, warmup, loading)
     if self.dirty or self.changed or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
         self:request(point)
     end
-    local target = self.pending or self.loaded
-    while #self.queue > 0 do
-        local tile = table.remove(self.queue)
-        local id = tile.cell.id
-        local old = target[id]
-        local previous = self.fades[id]
-        local start = self.now
-        self.fades[id] = nil
-        if previous and previous.detail == tile.detail and not previous.stale then
-            tile.mesh = previous.mesh
-            local progress = (self.now - previous.start) / previous.duration
-            start = self.now - (1 - progress) * self.transition
-        else
-            if previous then retire(self, previous) end
-            tile.mesh = self.cache and self.cache:take(tile) or self.scenery.tile(tile.cell, tile.detail)
-        end
-        local visible = old and self.loaded[id] == old
-        target[id], self.batch = tile, nil
-        if visible then self.loaded[id] = tile end
-        if visible and fade and not old.stale then
-            old.start, old.duration = start, self.transition
-            self.fades[id] = old
-        elseif old then
-            retire(self, old)
-        end
-        if loading then loading:pulse() end
-        if clock.now() >= deadline then break end
+    if #self.queue > 0 then
+        drain(self.queue, self.shelf, self.cache, warmup, deadline, function(tile)
+            local placed = place(self, tile, warmup, fade)
+            if placed and loading then loading:pulse() end
+            return placed
+        end)
     end
     return deadline
 end

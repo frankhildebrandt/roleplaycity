@@ -3,8 +3,8 @@ Lawns.__index = Lawns
 local across, rowsPerFrame = 3, 4
 
 -- Keep the ground of the tiles around the player for the grass on it. The game describes a tile row by row.
-function Lawns.new(describe)
-    return setmetatable({describe = describe, ready = {}}, Lawns)
+function Lawns.new(describe, baked)
+    return setmetatable({describe = describe, shelf = baked and baked:shelf(baked.plan.lawn), ready = {}}, Lawns)
 end
 
 -- Somebody has changed the ground or what stands on it.
@@ -29,14 +29,32 @@ local function missing(self, grid, player)
     return nearest
 end
 
+-- Grass from the disk arrives as a whole. False while it is on its way.
+local function begin(self, work)
+    local job
+    if self.shelf then
+        self.shelf:retain({work.cell})
+        self.shelf:expect({work.cell}, 1)
+        job = self.shelf:take(work.cell, work.urgent)
+        if job == "waiting" then return false end
+    end
+    if job then
+        work.lawn = {samples = job:numbers(), grow = function() return true end}
+        if #work.lawn.samples == 0 then work.lawn = nil end
+    else
+        work.lawn = self.describe(work.cell)
+    end
+    return true
+end
+
 function Lawns:update(renderer, grid, player)
     local rows = 0
     while rows < rowsPerFrame or self.work and self.work.urgent do
         rows = rows + 1
         if not self.work then
-            self.work = missing(self, grid, player)
-            if not self.work then return end
-            self.work.lawn = self.describe(self.work.cell)
+            local work = missing(self, grid, player)
+            if not work or not begin(self, work) then return end
+            self.work = work
         end
         local work = self.work
         if not work.lawn or work.lawn:grow() then

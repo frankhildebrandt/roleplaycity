@@ -1,4 +1,5 @@
 #include "geometry.hpp"
+#include "world/journal.hpp"
 
 #include <raymath.h>
 
@@ -44,6 +45,15 @@ float foliageMark(float height, float above) {
 
 void Geometry::clearPlants() {
     for (auto& form : forms) form.clear();
+}
+
+void Geometry::clearPlant(int key) {
+    forms.at(static_cast<std::size_t>(key)).clear();
+}
+
+// Whether this thread already holds the shared model with this key.
+bool Geometry::planted(int key) {
+    return !forms.at(static_cast<std::size_t>(key)).empty();
 }
 
 // Bend the blades of a whole clump in one call. Lua chooses its roots, dimensions and palette.
@@ -129,6 +139,7 @@ void Geometry::still() {
     if (!root.height) throw std::logic_error("Missing plant root");
     auto& form = forms[root.key];
     const bool save = root.key && form.empty();
+    if (save && journal) world::keepPlant(root.key, root.first ? nullptr : journal.get());
     if (save) form.reserve(vertices.size() - root.first);
     uv.resize(vertices.size());
     secondary.resize(vertices.size());
