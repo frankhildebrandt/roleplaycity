@@ -11,6 +11,7 @@ return function(g,origin,b,detail)
     if detail==3 then return end
     local h = {kind="block",style=b.style,seed=b.seed,x=b.x-origin.x,y=b.y,z=b.z-origin.z,facing=b.facing,w=b.w+0.24,d=b.d+0.24,h=b.h}
     local k = Kit.new(g,h,detail)
+    if detail==0 then k.furniture = origin.furniture end
     for _,face in ipairs(Openings.faces(b,0)) do
         if not face.upright then face.from,face.to = -b.w/2,-b.above end
         if face.name~="right" then Skin.face(k,b,0,face,-0.5,b.heights[1],colors) end
