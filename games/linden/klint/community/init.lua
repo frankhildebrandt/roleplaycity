@@ -12,13 +12,23 @@ local sites = {
     Build.new(5,"21 Chain Street",533,11773,7,16,require("games.linden.klint.community.jeweller")),
     Build.new(6,"25 Chain Street",629,11773,11,26,require("games.linden.klint.community.lingerie")),
     Build.new(7,"15 Chain Street",245,11773,7,18,require("games.linden.klint.community.leather")),
+    Build.new(8,"29 Civic Avenue",667,11965,8,18,require("games.linden.klint.community.tailor")),
+    Build.new(9,"27 Chain Street",667,11773,9,18,require("games.linden.klint.community.seradine")),
+    Build.new(10,"3 Civic Avenue",-200,11965,7.5,18,require("games.linden.klint.community.pechdraht")),
+    Build.new(11,"35 Civic Avenue",1016,11965,7.5,18,require("games.linden.klint.community.klangbeton")),
+    Build.new(12,"45 East Cut Avenue",952,11869,7.5,16,require("games.linden.klint.community.pawnshop")),
+    Build.new(13,"5 Blackwater Boulevard",-136,12061,7.5,22,require("games.linden.klint.community.rustjaws")),
+    Build.new(14,"19 Blackwater Boulevard",952,12061,7.5,22,require("games.linden.klint.community.herons")),
 }
 local byAddress = {}
 local stores = {}
-for _,store in ipairs(require("games.linden.klint.community.stores")) do stores[store.origin.x] = store end
+local function threshold(x,z) return x..":"..z end
+for _,store in ipairs(require("games.linden.klint.community.stores")) do
+    stores[threshold(store.origin.x,store.origin.z)] = store
+end
 for _,site in ipairs(sites) do
     byAddress[site.address] = site
-    site.store = site.design.shop and stores[site.x]
+    site.store = stores[threshold(site.x,site.z)]
     Shell.fit(site)
     rooms(site)
     site.design.fit(site)

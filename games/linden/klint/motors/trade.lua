@@ -148,4 +148,53 @@ function Trade.tuner(b,p)
     reception(b,-6.85,p.front-4.1)
 end
 
+local moped,motorbike = 14,15
+
+-- Machines lean in two rows towards the aisle. One of them stands on the lift beside the tool bench.
+function Trade.cycles(b,p)
+    local z = p.front
+    for s=-1,1,2 do
+        for i=0,3 do
+            Vehicles.park(b,s*(3.6+i*2.5),z-4.2,180-s*18,i==3 and moped or motorbike,palette[(i+3*s)%#palette+1],0.16)
+            b:wall(s*(3.6+i*2.5),0.08,z-4.2,1.7,0.16,2.7,p.paint)
+        end
+        for i=1,4 do
+            Vehicles.park(b,s*(4+i*1.75),z+2.3,180+s*24,i%3==0 and moped or motorbike,palette[(i*2+s)%#palette+1])
+        end
+        b:prop("ganghof_werkbank",s*8.4,z-19.96)
+    end
+    b:wall(-7.4,0.4,z-13.4,0.9,0.8,2.6,p.ink)
+    Vehicles.park(b,-7.4,z-13.4,180,motorbike,0xd7d1b4,0.8)
+    b:prop("asphalt_werkzeugwagen",-10.2,z-12.6,26)
+    b:prop("story_reifen",-11.2,z-17.6)
+    b:prop("asphalt_plakate",0,z-20.6,0,3.9)
+    Workshop.rack(b,8.6,z-12.8)
+    reception(b,5.4,z-8.4)
+    b:part(Workshop.helmets,11.6,z-8.6)
+    b:solid(11.6,1.1,z-8.6,3.2,2.2,0.5)
+    stock(b,1,3)
+end
+
+local roadster,cabrio,supersport = 10,11,16
+
+-- Few cars, much room: two on low turntables, one beside the office, the rest in the yard.
+function Trade.classic(b,p)
+    local z = p.front-6.2
+    for i,car in ipairs({{-8.4,cabrio,0xd7d1b4,28},{8.4,roadster,0x8f1f2b,-28}}) do
+        b:prop("autohaus_fahrzeugpodest",car[1],z,car[4])
+        Vehicles.park(b,car[1],z,car[4],car[2],car[3],0.2)
+        b:prop("autohaus_preisaufsteller",car[1]+(i==1 and 3.1 or -3.1),z+2.6,0)
+    end
+    Vehicles.park(b,-8.2,p.front-14.8,90,supersport,0x24506b)
+    reception(b,7.4,p.front-13.2)
+    consultation(b,8.4,p.front-17.4)
+    for s=-1,1,2 do
+        b:prop("krankenhaus_gruenpflanze",s*2.1,p.front-1.2)
+        b:prop("klint_bild_viadukt",s*8.4,p.front-20.75,0,2.1)
+        for i=0,2 do
+            Vehicles.park(b,s*30,-5-i*7,s*76,({roadster,cabrio,supersport})[(i+s)%3+1],palette[(i*3+s+2)%#palette+1])
+        end
+    end
+end
+
 return Trade

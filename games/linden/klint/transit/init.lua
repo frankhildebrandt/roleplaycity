@@ -12,7 +12,9 @@ local function bucket(x,z,create)
 end
 
 function site.part(draw,x,z,degrees,...)
-    table.insert(bucket(x,z,true).parts,{x=x,y=0,z=z,yaw=math.rad(degrees),draw=draw,args={...}})
+    local part = {x=x,y=0,z=z,yaw=math.rad(degrees),draw=draw,args={...}}
+    table.insert(bucket(x,z,true).parts,part)
+    return part
 end
 
 function site.solid(x,z,w,d,h,y,degrees)
@@ -23,14 +25,25 @@ function site.solid(x,z,w,d,h,y,degrees)
         w,d = math.abs(c)*w+math.abs(s)*d,math.abs(c)*d+math.abs(s)*w
     end
     solids:add(box,x+24-w/2,z+24-d/2,x+24+w/2,z+24+d/2)
+    return box
+end
+
+-- A post with a board that a car knocks over, together with the signs that name it as their owner.
+function site.post(draw,x,z,degrees,w,h,mass)
+    local part = site.part(draw,x,z,degrees)
+    part.model = {w,w,h,board=true,draw=draw}
+    local box = site.solid(x,z,w,w,h)
+    box.brittle,box.item = mass,part
+    return part
 end
 
 function site.light(x,y,z,r,color,power)
     table.insert(bucket(x,z,true).lights,{x=x,y=y,z=z,r=r,color=color,power=power})
 end
 
-function site.sign(text,x,y,z,degrees,size,ink)
-    table.insert(bucket(x,z,true).labels,{text,x,y,z,size,math.rad(degrees),ink or 0xf2deb3,0.036})
+function site.sign(text,x,y,z,degrees,size,ink,owner)
+    local label = {text,x,y,z,size,math.rad(degrees),ink or 0xf2deb3,0.036,owner=owner}
+    table.insert(bucket(x,z,true).labels,label)
 end
 
 function site.seat(x,z,degrees)
@@ -69,7 +82,7 @@ end
 function Transit.draw(g,cell,detail)
     if not cell.transit then return end
     for _,p in ipairs(cell.transit.parts) do
-        p.draw(Frame.new(g,detail==3 and horizon or cell,p,detail),unpack(p.args))
+        if not p.fallen then p.draw(Frame.new(g,detail==3 and horizon or cell,p,detail),unpack(p.args)) end
     end
 end
 
@@ -82,7 +95,9 @@ end
 
 function Transit.label(fonts,cell)
     if not cell.transit then return end
-    for _,p in ipairs(cell.transit.labels) do fonts.bold:sign(unpack(p)) end
+    for _,p in ipairs(cell.transit.labels) do
+        if not (p.owner and p.owner.fallen) then fonts.bold:sign(unpack(p)) end
+    end
 end
 
 return Transit

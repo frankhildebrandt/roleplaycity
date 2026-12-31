@@ -68,10 +68,10 @@ local function build(cell, x, width, seed, shop)
     if style == "finance" and cell.x == 384 and cell.z == 12336 then h = 175 end
     local d = 29 + math.floor(seed/19)%6
     local z = cell.z + facing*(13-d/2)
-    -- Set back the facades along the widened shoulders, keeping the rear walls in place.
+    -- Set back the facades along the auxiliary lanes, keeping the rear walls in place.
     if cell.z==11664 and (x==283 or x==341 or x==475 or x==533)
         or cell.z==12192 and (x==149 or x==187 or x==341) then
-        d,z = d-4,z-facing*2
+        d,z = d-6,z-facing*3
     end
     if cell.fuel then d,z,h = 11,cell.z-17.5,math.min(h,24) end
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
@@ -84,7 +84,7 @@ end
 local function finish(cell,b)
     Addresses.assign(b)
     if Projects.claim(b) then
-        cell.rebuilt = true
+        cell.rebuilt = cell.rebuilt or not b.homes or b.community ~= nil
         return
     end
     if not b.store then cell.solids[#cell.solids+1] = b end
@@ -140,13 +140,13 @@ local function district(cell)
         end
     elseif ramp and cell.style=="tenement" and offset<0 then
         build(cell,x-14,11.9,seed,shop)
-        build(cell,x-2,11.9,seed+67)
+        build(cell,x-3,10,seed+67)
     elseif ramp then
-        build(cell,x+(offset>0 and 8 or -8),24,seed,shop)
+        build(cell,x+(offset>0 and 8 or -8),20,seed,shop)
     elseif z==12192 and (x==384 or x==432 or x==480) then
         build(cell,start,32,seed,shop)
         local house = cell.houses[1]
-        house.d,house.z = 22,z+9
+        house.d,house.z = 20,z+10
     elseif z==11616 and math.abs(x-408)==24 then
         build(cell,x+(x>408 and 9 or -9),22,seed,shop)
     elseif z==11664 and math.abs(x-408)==24 then

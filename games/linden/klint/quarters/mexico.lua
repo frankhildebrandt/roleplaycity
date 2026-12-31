@@ -96,6 +96,21 @@ local function shade(k)
     for _,x in ipairs({2.32,8}) do k:rod(x,2.46,0,x,3.14,1.4,0.035,iron) end
 end
 
+-- The walk-ups with flats keep the colours of the street: tiled window frames and flowers where people live.
+local function windows(k, b, base, tile, colour)
+    for n=0,2 do
+        for i,o in ipairs(b.homes.plans[n].openings) do
+            if o.face=="front" and (n==0 or (i+n)%3==0) then
+                local w,h = o.width,o.high-o.low
+                for s=-1,1,2 do k:box(o.at+s*(w/2+0.13),o.low+h/2,0.03, 0.2,h,0.08,base) end
+                k:box(o.at,o.high+0.26,0.045, w+0.62,0.24,0.09,tile)
+                for j=-1,1 do k:box(o.at+j*w*0.36,o.high+0.26,0.095, 0.13,0.13,0.014,maize) end
+                flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory)
+            end
+        end
+    end
+end
+
 return {
     ["1 Chain Street"] = function(k,b)
         harbour(k,b)
@@ -103,23 +118,11 @@ return {
         surround(k,-3.65,3.13,clay,jade)
         surround(k,5.19,6.21,clay,jade)
     end,
-    ["3 Chain Street"] = function(k)
-        for s=-1,1,2 do
-            surround(k,s*5.19,6.21,ivory,cobalt)
-            flowers(k,s*3.66,pink)
-        end
-        flowers(k:at(7.36,4,0.72),0,maize)
-        flowers(k:at(7.36,7.3,0.72),0,pink)
-    end,
+    ["3 Chain Street"] = function(k,b) windows(k,b,ivory,cobalt,pink) end,
     ["5 Chain Street"] = function(k)
         for s=-1,1,2 do surround(k,s*5.19,6.21,maize,clay) end
         shade(k)
         flowers(k:at(7.36,4,0.72),0,clay)
     end,
-    ["6 Chain Street"] = function(k)
-        shutter(k,jade,true)
-        surround(k,-3.65,3.13,jade,cobalt)
-        surround(k,5.19,6.21,jade,cobalt)
-        flowers(k,3.66,pink)
-    end,
+    ["6 Chain Street"] = function(k,b) windows(k,b,jade,clay,maize) end,
 }

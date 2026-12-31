@@ -1,6 +1,7 @@
 -- The jobs on the server: roles, ranks and rights, people, doors, the car pool, the hotline, pay and the log.
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
+local Levels = require("games.linden.levels")
 local Money = require("games.linden.economy.money")
 local Access = require("games.linden.klint.kcpd.access")
 local Locks = require("games.linden.jobs.locks")
@@ -110,6 +111,19 @@ stand(guest, public)
 assert(select(2, Hands.at(world, boss, inbox(boss))) == door and not Hands.at(world, guest, inbox(guest)))
 assert(not Game.action(world, guest, sim.players, "lock") and Game.action(world, boss, sim.players, "lock"))
 assert(world.open[door.lockId])
+
+-- The flats of Klint keep their own locks for their tenants.
+local Homes = require("games.linden.klint.homes.stock")
+Homes.all()
+local flat = assert(Homes.units["ashbank-chain-36/3a"])
+for _, item in ipairs(require("games.linden.klint.homes.storeys").get(world.objects, flat.building, flat.level).doors) do
+    if item.unit == flat and item.style == "flat" then
+        local side = item.swing > 0 and -1 or 1
+        admin.x, admin.z, admin.state.floor = item.x + side * item.sin, item.z + side * item.cos, item.floor
+        assert(item.lockId and Levels.view(world, item.floor):nearDoor(admin, 2.5) == item)
+    end
+end
+refused(admin, "door " .. cabs.id, "door")
 
 -- A door can ask for a lowest rank. It never stays locked without anybody who could open it.
 done(admin, rank(driver.id, "Fahrer", 2500, "duty,cars,hotline,doors"))

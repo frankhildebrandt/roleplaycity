@@ -57,7 +57,7 @@ return function(world)
         for address in pairs(require("games.linden.klint.quarters."..name)) do
             local b = assert(seen[address],address)
             -- Casa del Sol draws its own neighbourhood mural on the replacement facade.
-            assert(not b.rebuilt or address=="1 Chain Street",address)
+            assert(not b.rebuilt or b.homes or address=="1 Chain Street",address)
         end
     end
     assert(grid+#require("games.linden.klint.stores")==337 and rows==875)

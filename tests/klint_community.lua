@@ -1,6 +1,10 @@
 local Game = require("games.linden")
 local Community = require("games.linden.klint.community")
 local venue = require("games.linden.character.venues")
+-- The changing rooms flank the aisle. Their doors sit at this distance from it.
+local cabins = {
+    ["27 Chain Street"]=4.92, ["3 Civic Avenue"]=3.42, ["35 Civic Avenue"]=3.42,
+}
 local sites = {
     {"35 East Cut Avenue",533,11869,6.6,-2.7,-19},
     {"31 Civic Avenue",917,11965,7.6,-2.7,-20},
@@ -9,6 +13,13 @@ local sites = {
     {"21 Chain Street",533,11773,1.6,-13.3,-13.3},
     {"25 Chain Street",629,11773,5.6,-23.3,-23.3},
     {"15 Chain Street",245,11773,1.6,-15.3,-15.3},
+    {"29 Civic Avenue",667,11965,2.6,-15.3,-15.3},
+    {"27 Chain Street",667,11773,3.6,-15.3,-15.3},
+    {"3 Civic Avenue",-200,11965,2.1,-15.3,-15.3},
+    {"35 Civic Avenue",1016,11965,2.1,-15.3,-15.3},
+    {"45 East Cut Avenue",952,11869,2.1,-13.3,-13.3},
+    {"5 Blackwater Boulevard",-136,12061,2.1,-19.3,-19.3},
+    {"19 Blackwater Boulevard",952,12061,2.1,-19.3,-19.3},
 }
 
 -- Exercise the full facade, near interior and distant meshes without a graphics context.
@@ -95,6 +106,7 @@ local function visit(world,site)
     assert(math.abs(world:height(x,z-2)-0.02)<0.001)
     visitRooms(side,rooms)
     if address=="19 Chain Street" then visitRooms(3.92,-10.9) end
+    if cabins[address] then visitRooms(cabins[address],-10.9) end
     if address=="15 Chain Street" then visitRooms(3.9,-11.1) end
     if address=="25 Chain Street" then
         for _,v in ipairs({-14.9,-18.7}) do visitRooms(7.6,v) end
@@ -130,12 +142,13 @@ local function visit(world,site)
 end
 
 -- Clothes are sold on the shop floor and in the cabins, but not in the passage at the back.
+-- The pawnshop and the clubhouses offer no clothes at all.
 local function trade(store)
     local function service(x,z)
         return venue({x=store.origin.x+x,z=store.origin.z+z,state={floor=0}})
     end
     local name,site = service(0,-5)
-    assert(name=="shop" and site==store,store.id)
+    assert(name==store.service and site==(store.service and store),store.id)
     assert(service(0,-0.2)==nil and service(0,store.id=="corvane" and -23 or -15)==nil,store.id)
 end
 

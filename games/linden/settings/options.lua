@@ -37,7 +37,7 @@ Options.pages = {
         {"highlights", "Lichter heller als Weiß", switch, 1, "Lampen, Sonne und Glanz auf HDR-Displays. Braucht Bildaufbau HDR."},
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein", "Ultra"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
         {"grading", "Farbstimmung", switch, 2, "Nach Tageszeit, Wetter und Ort"},
-        {"shafts", "Lichtkegel", {"Aus", "Ein", "Ultra"}, 2, "Laternen, Scheinwerfer und Leuchtturm"},
+        {"shafts", "Lichtkegel", switch, 2, "Laternen, Scheinwerfer und Leuchtturm"},
         {"iris", "Belichtung anpassen", switch, 2, "Die Augen gewöhnen sich an dunkle Räume. Braucht HDR."},
         {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben. Braucht HDR."},
         {"mirrors", "Glas und Lack spiegeln", switch, 2, "Spiegelt die sichtbare Umgebung auf glatten Flächen. Braucht HDR."},
@@ -135,6 +135,7 @@ local function keepLow(values, known)
     end
 end
 
+-- Light cones once had a third step at full resolution. It looked the same, so a saved three now means on.
 function Options.read(code)
     local values = defaults()
     if type(code) ~= "string" then return values end
@@ -146,6 +147,7 @@ function Options.read(code)
     elseif not lengths[#code] then return values end
     for i = 1, #code do
         local key, n = saved[i], tonumber(code:sub(i,i))
+        if extended and key == "shafts" and n == 3 then n = 2 end
         if not fields[key][3][n] or not extended and limits[key] and n > limits[key] then return defaults() end
         if not extended and key == "limit" and n == 5 then n = 9 end
         values[key] = n
@@ -179,14 +181,14 @@ function Options.graphics(values)
         grime = values.grime == 2, milkyway = values.milkyway == 2, drift = values.drift == 2,
         heat = values.heat == 2, wakes = values.wakes == 2, runoff = values.runoff == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
-                grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
+                grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
                 tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2, windows = values.windows == 2,
                 raindrops = values.raindrops == 2, daylight = values.daylight == 2, folds = values.folds == 2, highlights = values.highlights == 2,
-                fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
+                fineBloom = values.glow == 4},
     }
 end
 

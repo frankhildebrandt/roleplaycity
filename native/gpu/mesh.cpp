@@ -6,8 +6,8 @@
 #include <cstddef>
 #include <cstring>
 #include <iterator>
+#include <numeric>
 #include <stdexcept>
-#include <utility>
 
 namespace rpc::gpu {
 namespace {
@@ -164,20 +164,11 @@ MeshBuffer::MeshBuffer(const MeshBuffer& source, std::span<const unsigned short>
     indices = upload.buffer(SDL_GPU_BUFFERUSAGE_INDEX, storage);
 }
 
-void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
-    const auto glass = count - panes, pictures = glass - cards, leaves = pictures - foliage,
-               reflecting = leaves - mirrors;
-    const auto [first, end] = [&]() -> std::pair<uint32_t, uint32_t> {
-        switch (range) {
-        case Range::opaque: return {0, reflecting};
-        case Range::mirrors: return {reflecting, leaves};
-        case Range::foliage: return {leaves, pictures};
-        case Range::cards: return {pictures, glass};
-        case Range::panes: return {glass, count};
-        case Range::all: break;
-        }
-        return {0, count};
-    }();
+void MeshBuffer::divide(const LayerSizes& sizes) {
+    std::partial_sum(sizes.begin(), sizes.end(), ends.begin());
+}
+
+void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, uint32_t first, uint32_t end) const {
     if (first == end) return;
     const SDL_GPUBufferBinding vertex{(sharedVertices ? sharedVertices : &vertices)->get(), 0};
     if (!vertex.buffer || !instances) return;

@@ -75,14 +75,16 @@ local function sash(k, x, y, z, w, h, key, rough, loft, trim)
     end
 end
 
-return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme)
+return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme, open)
     local k, z = face.kit, face.offset
     local rough = b.style == "estate" or b.style == "tenement"
     local loft = b.style == "loft" or b.style == "mill"
     if y < 32 then
         for i = 1, count do
             local x = (i-(count+1)/2)*gap
-            sash(k,x,y,z,w,h,b.seed+floor*83+i*3+math.floor(z),rough,loft,scheme.trim)
+            if not (open and open[i]) then
+                sash(k,x,y,z,w,h,b.seed+floor*83+i*3+math.floor(z),rough,loft,scheme.trim)
+            end
         end
     end
     if b.style == "luxury" and (floor == 1 or floor == floors) then
@@ -93,7 +95,7 @@ return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme)
     if scheme.ribbon then
         Masonry.band(face,side,y-h/2-0.12,0.18,0.125,0.245,0.14,scheme.trim)
     end
-    if side then return end
+    if side or b.residents and (z<0 or b.style ~= "tenement") then return end
     if z<0 then
         if b.style=="estate" and not scheme.ribbon and floor<=8 then
             escape(Frame.turn(Frame.turn(k)),0,y-step/2,-z,step,floor,math.min(8,floors))

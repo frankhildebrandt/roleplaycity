@@ -55,6 +55,13 @@ Bei einer Jacke mit Verschluss erscheint im Taschenreiter über den Statuswerten
 die Vorschau. Mit **B** kommst du zur Garderobe und mit **Eingabe** übernimmst du
 den Entwurf. Außerhalb des Inventars bleibt **V** die Sprechtaste.
 
+## Beim Pfandleiher
+
+**Three Tides Pawn** in 45 East Cut Avenue auf Klint kauft einzelne Gegenstände aus Hosentaschen und Rucksack. Stell dich
+an die Kasse, öffne mit **I** das Inventar und wähle per Rechtsklick **Verkaufen**. Der Preis steht im Menü und beträgt
+rund 40 Prozent des Ladenpreises. Das Geld kommt bar in die Geldbörse. Zurückkaufen lässt sich nur, was ohnehin im
+Laden liegt: Baseballschläger, Brechstange und Rucksack.
+
 ## Schnellleiste
 
 Ziehe einen mitgeführten Artikel auf **1 bis 8** oder nutze den Rechtsklick für die nächste freie Taste. Ziehen innerhalb der Leiste verschiebt oder tauscht die Belegung. Mit **Rechtsklick → Taste lösen** entfernst du sie. Die Leiste verweist auf die Artikelart. Du behältst die Zuordnung beim Umpacken, nach dem letzten Verbrauch und beim nächsten Anmelden mit der Figur. Eine ausgegraute Null bedeutet, dass du den Artikel gerade nicht bei dir hast. Das Schließfach ist nur an der Rezeption zugänglich.

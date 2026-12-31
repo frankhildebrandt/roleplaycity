@@ -12,7 +12,7 @@ flat in vec3 weathered;
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 uniform vec3 glow;      // light that an object emits at dusk
-uniform int surface;
+#include "programs.glsl"
 out vec4 finalColor;
 vec3 position;
 
@@ -64,8 +64,6 @@ vec3 position;
 
 const int BLADE = 0x30;   // grass of the lawn, which only shaders/grass.vs draws
 
-#include "mirror_tags.glsl"
-
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
 // Only the two foliage tags are submitted to the dedicated cutout pipeline, and clear panes, cards and grass to their own.
@@ -84,6 +82,12 @@ int tag() {
 
 bool tagged(int value) {
     return !drawnElsewhere(value) && tag() == value;
+}
+
+// Water and windows show the sun even where they turn away from it, in glints and in the room behind.
+bool transparent() {
+    int kind = kindOf(tag());
+    return (!drawnElsewhere(0x06) && kind == WATER) || (!drawnElsewhere(0x0a) && kind == WINDOWS);
 }
 
 // The film dims only the share of light that came from the surroundings. Display values keep their cover.
@@ -233,6 +237,7 @@ void main() {
     vec3 base = surface == 12 ? texel * colDiffuse.rgb : tint.rgb;
     float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
+    bool coated = !drawnElsewhere(0x20 + GRASS);
     bool pavingStone = tagged(0x17) || tagged(0x1e);
     bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
@@ -247,9 +252,9 @@ void main() {
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
-    else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
+    else if (coated && layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
     else if (tagged(0x3b)) iron(bent, dist, base, finish);
-    else if (tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
+    else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
     else if (pavingStone) {
         // Keep the bond continuous across the different slopes of adjoining terrain triangles.
         coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
@@ -261,7 +266,7 @@ void main() {
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
-    if (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0)) driven(tagged(0x3d), base, finish, metal);
+    if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
@@ -283,8 +288,6 @@ void main() {
     n = finish.normal;
     sheltered = around.y * (1.0 - around.x);
     float open = around.x, hollow = finish.open * gorge(around, dist);
-    float visible = sunlight(facet);
-    if (tagged(CARD)) visible *= ownShade(normal.z);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
     float moist = moisture(free) * (1.0 - buried);
@@ -302,6 +305,9 @@ void main() {
     if (mirroring && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
     if (leaf && thick >= 0.0) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0);
+    bool averted = incidence == 0.0 && film == 0.0 && thick < 0.0 && !transparent() && !submerged();
+    float visible = averted ? 0.0 : sunlight(facet);
+    if (tagged(CARD)) visible *= ownShade(normal.z);
     if (tagged(BLADE)) incidence += 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
     vec3 soft = polished + diffuse * ambientLight(n, open) * hollow;
     vec3 rgb = soft + diffuse * sunLight * visible * incidence;
@@ -312,8 +318,7 @@ void main() {
         vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
-    if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72)
-        rgb = mix(rgb, withEcho(skyMirror(reflect(-v, facet), 0.0), reflect(-v, facet), 0.02), paving * mirage(dot(facet, v)));
+    if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
     bool framed = tagged(0x0a) || tagged(0x0b), furnished = framed || tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;

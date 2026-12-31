@@ -89,10 +89,10 @@ local function fence(k)
 end
 
 return {
-    trough = {2.46,0.78,0.94,draw=Planting.trough},
-    hydrant = {0.62,0.45,0.99,draw=hydrant},
-    mailbox = {0.69,0.66,1.46,draw=mailbox},
+    trough = {2.46,0.78,0.94,brittle=160,draw=Planting.trough},
+    hydrant = {0.62,0.45,0.99,brittle=120,draw=hydrant},
+    mailbox = {0.69,0.66,1.46,brittle=90,draw=mailbox},
     dumpster = {2.38,1.21,1.4,draw=dumpster},
     scrap = {3.23,1.59,1.8,draw=scrap},
-    fence = {4.3,0.29,1.76,draw=fence},
+    fence = {4.3,0.29,1.76,brittle=50,draw=fence},
 }

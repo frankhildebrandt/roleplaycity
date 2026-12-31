@@ -23,11 +23,14 @@ eigene Preislage.
 
 | Laden | Marken |
 | --- | --- |
-| Cutler & Pike, Gilt Terrace | Cutler & Pike (Business), Seradine (Abend) |
+| Cutler & Pike, Gilt Terrace | Cutler & Pike (Business) |
 | Cutler & Pike, Flughafen Ironhook Field | Mercer Marine (Sommer), Plainfare (Alltag) |
 | Stoopline, Slate Row | Stoopline (Street), Strobelle (Club), Penny Loom (Retro) |
 | Offgrain, Spindle Yard | Offgrain (Avantgarde), Ironhook Athletic (Sport), Kilnhand (Arbeit) |
 | Corvane, 25 Chain Street | Wäsche, Bodys und Nachtmode |
+| Seradine, 27 Chain Street | Seradine (Abend), Kreidehaus, Sielmond |
+| Pechdraht, 3 Civic Avenue | Jacken und Masken mit Leder und Nieten, dazu Stiefel |
+| Klangbeton, 35 Civic Avenue | Sneaker, Jacken und Masken für den Club |
 
 **G** zeigt in Klinter Läden mit Set-Angebot fertige **Sets**. Ein Set kostet rund ein Zehntel
 weniger als seine Teile. Was du davon schon besitzt, wird nicht berechnet. Danach
@@ -38,7 +41,8 @@ auch danach in deinem Schrank.
 
 ## Beim Schneider
 
-Im Nähzimmer hinter dem Zweitfaden arbeitet **Nadelöhr**. **K** öffnet das
+Im Nähzimmer hinter dem Zweitfaden arbeitet **Nadelöhr**, auf Klint schneidert
+**Thimble & Tweed** in 29 Civic Avenue zu denselben Preisen. **K** öffnet das
 Zeichenbrett. Dort entsteht immer ein neues Stück. Vorhandene Kleidung ändert der
 Schneider nicht.
 

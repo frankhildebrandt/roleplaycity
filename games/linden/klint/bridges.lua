@@ -3,11 +3,13 @@ local Frame = require("games.linden.scenery.city.frame")
 local Markings = require("games.linden.klint.markings")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
+local half = require("games.linden.klint.lanes.profile").road
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
 local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
 local horizon = {x=0, z=0}
 local footing = {w=6,d=4.2}
+local path,rail,tower = half+1,half+1.64,half+2.6
 
 -- Continue the parapet across the approach slab wherever the span ends over water.
 local function parapet(b,offset)
@@ -15,7 +17,7 @@ local function parapet(b,offset)
     if math.abs(offset)==72 then
         local sign = offset/72
         local x = b.x+80*sign
-        if math.min(Plan.shore(x,b.z-8),Plan.shore(x,b.z+8))<0 then
+        if math.min(Plan.shore(x,b.z-half-2),Plan.shore(x,b.z+half+2))<0 then
             if sign<0 then left=-84 else right=84 end
         end
     end
@@ -31,10 +33,10 @@ function Bridges.populate(cell)
             if side == 1 then cell.bridge = b end
             local mid,width = parapet(b,x)
             cell.solids[#cell.solids+1] = {
-                x=b.x+mid, z=b.z+side*7.64, w=width, d=0.6, h=1.36,
+                x=b.x+mid, z=b.z+side*rail, w=width, d=0.6, h=1.36,
             }
             if b.kind == "cable" then
-                local px,pz = b.x+(x<0 and -48 or 48),b.z+side*8.6
+                local px,pz = b.x+(x<0 and -48 or 48),b.z+side*tower
                 cell.solids[#cell.solids+1] = {x=px, z=pz, w=4, d=2.8, h=37}
                 cell.solids[#cell.solids+1] = {x=px,y=-8.4,z=pz,w=footing.w,d=footing.d,h=9,volume=true}
             end
@@ -44,7 +46,7 @@ end
 
 local function pylon(k, x, color)
     for s = -1, 1, 2 do
-        local z = s*8.6
+        local z = s*tower
         k:box(x,-3.9,z, footing.w,9,footing.d, curb)
         k:box(x,9,z, 4,18,2.8, color)
         k:box(x,26,z, 3.2,20,2.2, color)
@@ -57,8 +59,8 @@ local function pylon(k, x, color)
             k:rod(x,8,z,x,12,z-3*s,0.37,iron)
         end
     end
-    for _, y in ipairs({12,29,34}) do k:box(x,y,0, 2.8,1.6,17.2, color) end
-    for s = -1, 1, 2 do k:rod(x,29,7*s,x,34,-7*s,0.36,iron) end
+    for _, y in ipairs({12,29,34}) do k:box(x,y,0, 2.8,1.6,2*tower, color) end
+    for s = -1, 1, 2 do k:rod(x,29,path*s,x,34,-path*s,0.36,iron) end
 end
 
 local function height(x, kind)
@@ -76,7 +78,7 @@ local function span(k, b, x, z, color)
     if truss then
         local even = x%8 == 0
         k:rod(x,even and 1 or a,z,x+4,even and c or 1,z,0.23,color)
-        if even and z > 0 then k:box(x,a,0,0.45,0.68,15.2,iron) end
+        if even and z > 0 then k:box(x,a,0,0.45,0.68,2*rail-0.08,iron) end
     else
         k:rod(x,0,z,x,a,z,0.086,iron)
     end
@@ -93,21 +95,23 @@ function Bridges.draw(g, cell, detail)
     local color = b.x == 24 and rust or M.iron+0x405253
     if math.abs(offset) == 72 then
         local sign = offset/72
-        k:box(85*sign,-0.06,0,10,0.18,12,road)
-        for s = -1, 1, 2 do k:box(85*sign,0.02,s*7,10,0.18,2,curb) end
+        local length = 16-half
+        local x = (80+length/2)*sign
+        k:box(x,-0.06,0,length,0.18,2*half,road)
+        for s = -1, 1, 2 do k:box(x,0.02,s*path,length,0.18,2,curb) end
         if detail<3 then
             local approach = k:at(96*sign,0,0)
             for s=-1,1,2 do Markings.crossing(approach,-sign,s,cell.signal) end
         end
     end
     -- Asphalt and sidewalks share the steel seat at -0.07. Their top faces match lanes/decks.lua.
-    k:box(mid,-0.665,0,width,1.19,15.92,iron)
-    k:box(mid,-0.018,0,width,0.104,12,road)
+    k:box(mid,-0.665,0,width,1.19,2*half+3.92,iron)
+    k:box(mid,-0.018,0,width,0.104,2*half,road)
     if b.kind == "cable" and math.abs(offset)==24 then pylon(k,2*offset,color) end
-    if b.kind == "truss" and math.abs(offset)==24 then k:box(offset*5/3,-5,0,4,8,15,curb) end
+    if b.kind == "truss" and math.abs(offset)==24 then k:box(offset*5/3,-5,0,4,8,2*half+3,curb) end
     for s = -1, 1, 2 do
-        local z = s*7.64
-        k:box(mid,0.02,s*7,width,0.18,2,curb)
+        local z = s*rail
+        k:box(mid,0.02,s*path,width,0.18,2,curb)
         k:box(center,0.285,z,length,0.35,0.6,color)
         k:box(center,1.25,z,length,0.13,0.17,iron)
         if length>width then
@@ -119,13 +123,13 @@ function Bridges.draw(g, cell, detail)
             if detail < 3 then
                 k:box(x,0.85,z,0.15,0.85,0.14,iron)
                 k:box(x+2,0.81,z,4,0.08,0.09,iron)
-                if s==1 then k:box(x+2,-1.02,0,0.24,1.72,16.3,iron) end
+                if s==1 then k:box(x+2,-1.02,0,0.24,1.72,2*half+4.3,iron) end
             end
         end
         if detail < 3 then
-            local a,b = math.max(-84,offset-24),math.min(84,offset+24)
+            local a,b = math.max(-82,offset-24),math.min(82,offset+24)
             Paint.sheet(k,(a+b)/2,0.045,0.16*s,b-a,0.1,paint)
-            Paint.sheet(k,(a+b)/2,0.045,5.48*s,b-a,0.1,M.chalk+0xbdb9ad)
+            Paint.sheet(k,(a+b)/2,0.045,(half-0.52)*s,b-a,0.1,M.chalk+0xbdb9ad)
         end
     end
 end

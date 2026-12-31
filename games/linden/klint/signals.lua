@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local kerb = require("games.linden.klint.lanes.profile").lamp
 local Signals = {}
 local iron,case,black = M.iron+0x353c3b,M.iron+0xd49126,0x191f20
 local green,white = M.iron+0x145044,0xf5f2db
@@ -13,7 +14,7 @@ local function crossing(x,z,street,offset)
         local c,s = unpack(axis)
         local sx,sz = s-c,c+s
         local along = s==0
-        local u,v = x-7*sx,z-7*sz
+        local u,v = x-kerb*sx,z-kerb*sz
         local head = {
             x=u,z=v,yaw=yaw,c=c,s=s,street=along and street,
             lensX=u-4.5*c+0.26*s,lensZ=v+4.5*s+0.26*c,

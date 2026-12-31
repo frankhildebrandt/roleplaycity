@@ -11,9 +11,6 @@
 #include <cstddef>
 
 namespace rpc::gpu {
-// The parts of painted geometry in the order in which a scene draws them.
-enum class Layer { solid, foliage, cards, mirrors, panes, weather };
-
 // Encode the GLSL std140 draw blocks directly for both Metal and Vulkan.
 class Recorder {
   public:

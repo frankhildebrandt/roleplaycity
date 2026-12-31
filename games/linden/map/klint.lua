@@ -3,6 +3,8 @@ local Stations = require("games.linden.island.stations")
 local Oldtown = require("games.linden.klint.oldtown")
 local Infill = require("games.linden.klint.infill")
 local Lane = require("games.linden.klint.expressway.auxiliary")
+local Width = require("games.linden.klint.expressway.width")
+local avenue = require("games.linden.klint.lanes.profile").road
 local Belt = require("games.linden.klint.expressway.belt")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Clover = require("games.linden.klint.expressway.clover")
@@ -20,14 +22,16 @@ local fill = {
 local function streets(l)
     local s = l.scale
     for _, block in ipairs(Plan.blocks) do
-        overlay.rect(l.ox+(block.left-7)*s, l.oy+(block.top-7)*s,
-            (block.right-block.left+14)*s, (block.bottom-block.top+14)*s, 2*s, road)
+        local kerb = avenue+1
+        overlay.rect(l.ox+(block.left-kerb)*s, l.oy+(block.top-kerb)*s,
+            (block.right-block.left+2*kerb)*s, (block.bottom-block.top+2*kerb)*s, 2*s, road)
         for x = block.left, block.right-96, 96 do
             for z = block.top, block.bottom-96, 96 do
                 local _, style = Plan.district(x+48, z+48)
                 local left, top = l.ox + x*s, l.oy + z*s
                 if fill[style] then
-                    overlay.rect(left+7*s, top+7*s, 82*s, 82*s, 3*s, fill[style])
+                    local side = (96-2*kerb)*s
+                    overlay.rect(left+kerb*s, top+kerb*s, side, side, 3*s, fill[style])
                     if l.zoom > 1.5 then
                         overlay.rect(left+12*s, top+12*s, 72*s, 72*s, 0, 0x360b252f)
                         overlay.rect(left+12*s, top+46*s, 72*s, 4*s, 0, fill[style])
@@ -82,7 +86,7 @@ local function span(x, y, u, v, width)
 end
 
 local function elevated(l)
-    local s,w = l.scale, math.max(3,15.6*l.scale)
+    local s,w = l.scale, math.max(3,2*Lane.edge*l.scale)
     local function line(x,z,u,v,width,color)
         overlay.line(l.ox+x*s,l.oy+z*s,l.ox+u*s,l.oy+v*s,width,color)
     end
@@ -97,7 +101,7 @@ local function elevated(l)
             for _, path in ipairs(module.paths) do
                 for i=2,#path do
                     local a,b = path[i-1],path[i]
-                    line(a.x,a.z,b.x,b.z,width*0.52,color)
+                    line(a.x,a.z,b.x,b.z,width*Width.half/Lane.edge,color)
                 end
             end
         end
@@ -175,11 +179,12 @@ return function(l)
         overlay.line(x,y,u,v,math.max(1,3.4*l.scale),road)
     end
     park(l)
-    local width = math.max(3, 12*l.scale)
+    local width = math.max(3, 2*avenue*l.scale)
     for _, bridge in ipairs(Plan.bridges) do
         local x, y = l:point(bridge)
         span(x-96*l.scale, y, x+96*l.scale, y, width)
     end
+    width = math.max(3, 12*l.scale)
     for _, link in ipairs(Plan.links) do
         local x, y = l:point(link.a)
         local u, v = l:point(link.b)

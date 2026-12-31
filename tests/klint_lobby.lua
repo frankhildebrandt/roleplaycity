@@ -14,13 +14,14 @@ local function delivery()
     assert(fleet:use(p, players))
     for _ = 1, 900 do
         Game.updateDoors(world, players, 1/60, Game.radius)
-        local move = van.z < Site.z + 23 and {forward = van.speed < 12 and 1 or 0} or nil
+        local move = van.z < Site.z + 24 and {forward = van.speed < 12 and 1 or 0} or nil
         assert(fleet:step(p, move, 1/60))
         assert(van.damage == 0, "KCPD intake collision")
         if not move and van.speed == 0 then break end
     end
     assert(van.speed == 0 and math.abs(van.z - Site.z - 30) < 2)
     assert(fleet:use(p, players) and not p.state.car)
+    for _ = 1, 60 do Game.updateDoors(world, players, 1/60, Game.radius) end
     assert(world:blocked(Site.x + 26, Site.z + 2, Game.radius), "KCPD gate did not close")
 end
 

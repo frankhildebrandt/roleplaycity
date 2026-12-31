@@ -14,5 +14,6 @@ return {
     settled = "Dieser Bescheid ist nicht mehr offen.",
     paid = "Zahlung bestätigt.", moved = "Gegenstand umgepackt.", used = "Ein Stück verbraucht.",
     drawn = "Du hältst die Waffe in der Hand.", holstered = "Waffe weggesteckt.",
-    bought = "Gekauft und verstaut.", danger = "Du wirst gleich bewusstlos. Halte an!",
+    bought = "Gekauft und verstaut.", sold = "Verkauft. Das Geld steckt in der Geldbörse.",
+    danger = "Du wirst gleich bewusstlos. Halte an!",
 }

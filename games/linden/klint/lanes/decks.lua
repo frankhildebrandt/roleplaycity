@@ -1,14 +1,16 @@
 local Plan = require("games.linden.klint.plan")
+local half = require("games.linden.klint.lanes.profile").road
 
 -- Static surfaces that also support feet and wheels outside the streamed street tiles.
 return function(height)
     local function slab(x,z,w,d,y)
         height.deck({x=x,z=z},w,d,y)
     end
+    local reach = 192-2*half
     for _,b in ipairs(Plan.bridges) do
-        height.deck(b,180,12,0.03)
-        height.deck(b,160,12,0.034)
-        for side=-1,1,2 do slab(b.x,b.z+7*side,180,2,0.11) end
+        height.deck(b,reach,2*half,0.03)
+        height.deck(b,160,2*half,0.034)
+        for side=-1,1,2 do slab(b.x,b.z+(half+1)*side,reach,2,0.11) end
     end
     for _,station in ipairs(require("games.linden.klint.rental.stations")) do
         local a = station.apron
@@ -16,7 +18,7 @@ return function(height)
     end
     for _,x in ipairs({248,264,280}) do
         for s=-1,1,2 do
-            slab(x+6*s,12024,4,84,0.033)
+            slab(x+6*s,12024,4,96-2*half,0.033)
             slab(x,12024+28.5*s,8,19,0.095)
         end
         slab(x,12024,8,38,0.11)

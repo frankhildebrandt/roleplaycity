@@ -32,7 +32,7 @@ local function gather(world, from, to)
         local y, reach = box.y or 0, box.w + box.d
         if y + box.h < head or y > foot or box.x + reach < left or box.x - reach > right
             or box.z + reach < back or box.z - reach > front then return end
-        if box.id and world.open[box.id] or not box.id and max(box.w, box.d) < 0.9 then return end
+        if box.id and world.open[box.id] or (box.brittle or not box.id) and max(box.w, box.d) < 0.9 then return end
         if not around(box, from) and not around(box, to) then list[#list + 1] = box end
     end)
     return list
@@ -46,7 +46,7 @@ local function obstruct(boxes, from, to, skip, hits)
         local at = not (skip and box.id == skip) and Collision.trace(box, from, to, 0) or 1
         if at < 1 then
             if hits then hits[#hits + 1] = box end
-            if box.id then
+            if box.id and not box.brittle then
                 if box.id ~= last then doors, last = doors + Acoustics.door, box.id end
             else
                 local loss, near = Acoustics.wall(min(box.w, box.d)), nil

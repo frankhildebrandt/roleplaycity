@@ -34,7 +34,7 @@ Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, sola
 
 Polizei, Klinik und Werkstatt schließen alle Türen im eigenen Gebäude. Weitere Türen ordnet die Serverleitung zu: davor stellen, im Job **Türen** öffnen, **Tür vor mir zuordnen**. Ein Tipp auf **Alle Ränge mit dem Recht** stellt den niedrigsten Rang ein, der sie noch schließen darf. Eine Tür gehört immer nur einem Job.
 
-Verschlossene Türen gehen von selbst wieder auf, sobald niemand mehr online ist, der sie öffnen darf. Kontrollstellen und Schleusen am Flughafen folgen weiter ihren eigenen Regeln.
+Verschlossene Türen gehen von selbst wieder auf, sobald niemand mehr online ist, der sie öffnen darf. Kontrollstellen und Schleusen am Flughafen folgen weiter ihren eigenen Regeln. Türen in den Klinter Wohnhäusern lassen sich keinem Job zuordnen.
 
 ## Fuhrpark
 

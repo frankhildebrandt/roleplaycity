@@ -1,7 +1,7 @@
 local Lane = require("games.linden.klint.expressway.auxiliary")
 local Width = require("games.linden.klint.expressway.width")
 local Wharf = {paths={}}
-local radius = Lane.wharf-15
+local radius = Lane.wharf-Lane.ramp
 local sin,cos,pi,abs = math.sin,math.cos,math.pi,math.abs
 
 -- Separate slip roads leave the existing avenue open all the way to Pier Road.
@@ -10,7 +10,7 @@ function Wharf.height(x,z)
     local u = abs(x-408)
     if z<=11648 then
         local y = 6*(z-11604)/44
-        if abs(u-15)<=Width.half+Width.flare(y) then return y end
+        if abs(u-Lane.ramp)<=Width.half+Width.flare(y) then return y end
         return
     end
     local a,b = Lane.wharf-u,z-11648
@@ -36,7 +36,7 @@ function Wharf.build(emit)
             last = p
             if s<0 then path[#path+1] = p else table.insert(path,1,p) end
         end
-        for i=0,22 do point(15,6*i/22,11604+2*i,1,0,true) end
+        for i=0,22 do point(Lane.ramp,6*i/22,11604+2*i,1,0,true) end
         for i=1,24 do
             local t = i*pi/48
             point(Lane.wharf-radius*cos(t),math.min(9,6+3*i/16),11648+radius*sin(t),cos(t),sin(t),false)

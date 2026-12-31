@@ -72,7 +72,7 @@ class PostProcess {
     enum class Edges : Uint32 { keep, filter, sharpen };
 
     struct Program {
-        ScreenPass lens;
+        ScreenPass lens, still;
         SamplerHandle linear, nearest;
     };
 
@@ -92,6 +92,11 @@ class PostProcess {
         Vector3 forward;
         float phase;
         alignas(16) HotAirView rising;
+
+        // Whether nothing but the edges changes, see shaders/post.glsl.
+        bool still() const {
+            return lens.x <= 0 && !rayCount && !entranced && heat <= 0 && !rising.count;
+        }
     };
 
     // Light beyond white needs finer steps just below it than eight bits have.

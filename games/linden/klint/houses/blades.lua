@@ -1,5 +1,6 @@
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
+local frontage = require("games.linden.klint.homes.frontage")
 local Blades = {}
 local iron = M.iron+0x35383a
 local neon = {cup=0xff8760, bars=0xde5334, bowl=0xff6935, lens=0x5aded6}
@@ -59,11 +60,16 @@ end
 
 -- Anchor both stays in the unlettered right end of the fascia, including curved streets.
 local function mount(cell,b)
-    if b.rebuilt and not b.hospitality then return end
+    local home = b.homes and b.homes.shop and b.homes
+    if b.rebuilt and not b.hospitality and not home then return end
     local shop = b.shop
     if not shop or not drawings[shop.mark] then return end
     local c,s = b.cos or b.facing,b.sin or 0
     local x,z = math.min(5.85,b.w/2-1),b.d/2+1.24
+    if home then
+        local middle,width = frontage(home)
+        x = middle+math.min(5.85,width/2-0.5)
+    end
     cell.blades = cell.blades or {}
     table.insert(cell.blades,{
         x=b.x+c*x+s*z, y=b.y+(b.yaw and 3.44 or 3.5), z=b.z+c*z-s*x,

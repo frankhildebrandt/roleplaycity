@@ -21,7 +21,7 @@ function Wall:fill(top, color)
     self.bottom = top
 end
 
--- Fill the gaps between evenly spaced openings as part of the same strip.
+-- Fill the gaps between evenly spaced openings as part of the same strip. A pane without a colour stays open.
 function Wall:row(y, height, count, spacing, width, glass)
     local low, high = y - height / 2, y + height / 2
     self:fill(low)
@@ -29,9 +29,10 @@ function Wall:row(y, height, count, spacing, width, glass)
     local edge = (count - 1) / 2
     for i = -edge, edge do
         local x = i * spacing
-        local color = type(glass) == "function" and glass(x, i) or glass
+        local color = glass
+        if type(glass) == "function" then color = glass(x, i) end
         panel(self, left, x - width / 2, low, high, self.color)
-        panel(self, x - width / 2, x + width / 2, low, high, color)
+        if color then panel(self, x - width / 2, x + width / 2, low, high, color) end
         left = x + width / 2
     end
     panel(self, left, self.half, low, high, self.color)

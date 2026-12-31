@@ -92,10 +92,30 @@ return function(world)
     walk(8.43,-3.84)
     use()
     walk(6.65,-3.84)
+    walk(8.43,-3.84)
+
+    -- One flight higher the way leads through the holding cell straight into the dock.
+    flight(10,-5.5,1)
+    walk(12.55,-4)
+    walk(12.55,-7)
+    use()
+    walk(15.2,-7)
+    walk(15.2,-3.1)
+    use()
+    walk(15.2,-0.9)
     shift(p)
     Game.updateDoors(world,players,3,Game.radius)
-    assert(Levels.view(world,1):blocked(site.x+7.5,site.z-3.84,Game.radius))
+    assert(Levels.view(world,2):blocked(site.x+15.2,site.z-2.2,Game.radius))
     assert(not Game.action(world,p,players,"use"))
+
+    -- Judge and public reach the second courtroom through separate doors.
+    for _,z in ipairs({-0.5,13.4}) do
+        start(site,0.6,z,2)
+        use()
+        walk(2.5,z)
+        walk(0.6,z)
+        use()
+    end
 
     for i,coords in ipairs({{12.8,-12.45},{12.8,11},{1.8,-3.3}}) do
         local x,z = unpack(coords)

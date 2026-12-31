@@ -86,10 +86,11 @@ float soften(vec3 q, float layer, float texel, float width) {
 
 // Share of the sun that reaches a point below the clouds. Use the finest layer and blend into the next at its border
 // and where the soft edge of a far caster gets too wide for it. Moving the lookup along the normal keeps lit slopes
-// free of their own shadow. Faces that look away from the sun get none of its light, so they do without soft edges.
+// free of their own shadow. Faces that look away from the sun get none of its light, so they do without soft edges, and
+// so does everything below a closed cover, where hardly any of it is left.
 float sunlight(vec3 n) {
     vec4 at[3] = vec4[3](inLayer(0, n), inLayer(1, n), inLayer(2, n));
-    vec2 edge = penumbra > 0.0 && dot(n, sun) > -0.35 ? softEdge(at) : vec2(0.0);
+    vec2 edge = penumbra > 0.0 && weather.x < 0.99 && dot(n, sun) > -0.35 ? softEdge(at) : vec2(0.0);
     float light = 0.0, open = 1.0;
     for (int i = 0; i < 3 && open > 0.004; ++i) {
         float width = edge.x / max(cascade[i].x, 0.0001);

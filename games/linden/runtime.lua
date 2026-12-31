@@ -1,3 +1,4 @@
+local Brittle = require("games.linden.brittle")
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
 local Fleet = require("games.linden.vehicles")
@@ -64,6 +65,7 @@ end
 function Runtime.afterStep(world, players, dt)
     if world.props then world.props:step(dt) end
     world.vehicles:settle(dt)
+    Brittle.step(world, players, dt)
     require("games.linden.klint.kcpd.lobby.loudspeaker").step(world, players)
 end
 

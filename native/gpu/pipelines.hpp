@@ -7,7 +7,10 @@
 #include <string_view>
 
 namespace rpc::gpu {
-enum class Program { background, world, canopy, card, grass, transition, depth, cover, person, personDepth, solidSkinDepth, glow, rigid, rigidDepth, pane, runoff, mirror };
+enum class Program {
+    background, world, lacquer, ground, canopy, card, windows, water, sky, object, grass, transition, weather, runoff, pane,
+    depth, cover, person, skin, hair, strands, garment, fabric, rigid, rigidDepth, personDepth, solidSkinDepth, glow
+};
 
 // A scene holds either display values or, for the film, linear light far beyond white.
 inline constexpr auto displayFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -34,6 +37,9 @@ struct Target {
     Uint32 layers() const { return albedo ? 3 : motion || focus ? 2 : 1; }
     auto operator<=>(const Target&) const = default;
 };
+
+// The parts of a figure. The most common ones have a program of their own, see shaders/surface.glsl.
+constexpr bool isFigure(Program program) { return program >= Program::person && program <= Program::fabric; }
 
 // Keep one cache per renderer. Destroy it before releasing the display device.
 class Pipelines {

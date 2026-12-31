@@ -13,12 +13,12 @@ function Access.fit(b,x,z)
     end
 end
 
--- The closest door with a lock, if somebody has the hands free for it.
+-- The closest door a job may lock, if somebody has the hands free for it. Houses keep the locks of their flats.
 function Access.door(world,p)
     local s = p and p.state
     if not s or p.flight or s.car or s.sitting or s.carry or s.lift or s.ragdoll or s.depth then return end
     local door = Levels.view(world,s.floor):nearDoor(p,2.5)
-    return door and door.lockId and door
+    return door and door.lockId and not door.building and door
 end
 
 return Access

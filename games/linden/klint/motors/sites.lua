@@ -16,8 +16,14 @@ local sites = {
         paint=0x293b40,ink=0xe6ac5a,light=0xd1e4f2,
         lots={"10 Blackwater Boulevard","12 Blackwater Boulevard"}},
     {kind="tuner", name="Tiefgang 12", x=936,z=12253,turn=0,
-        paint=0x212134,ink=0x52ead2,light=0xafe9ff,
+        paint=0x212134,ink=0x52ead2,light=0xafe9ff,wall=0x38333e,
         lots={"23 Pilot Avenue","25 Pilot Avenue","27 Pilot Avenue"}},
+    {kind="cycles", name="Highside Cycles", x=-216,z=12157,turn=0,
+        paint=0x26323a,ink=0xff6b2c,light=0xffe0b0,wall=0x7a4032,
+        lots={"5 Ravenmere Drive","7 Ravenmere Drive"}},
+    {kind="classic", name="Halcyon Motors", x=264,z=12157,turn=0,
+        paint=0x7b1e2b,ink=0xf4dcb0,light=0xffe9c8,wall=0xc9b394,
+        lots={"17 Ravenmere Drive","19 Ravenmere Drive"}},
 }
 
 for i,p in ipairs(sites) do

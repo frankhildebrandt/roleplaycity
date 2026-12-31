@@ -2,7 +2,7 @@
 local function store(id, name, description, x, z, color, ink, mark, light)
     return {
         id=id, name=name, description=description, origin={x=x, z=z, yaw=0},
-        x=x, z=z+3.5, yaw=0, color=color, ink=ink, mark=mark, light=light,
+        x=x, z=z+2.2, yaw=0, color=color, ink=ink, mark=mark, light=light,
     }
 end
 

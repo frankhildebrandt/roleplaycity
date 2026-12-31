@@ -1,6 +1,7 @@
 local Ramp = require("games.linden.klint.kcpd.ramp")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Profile = require("games.linden.klint.lanes.profile")
 local left,right = Ramp.left,Ramp.right
 local mid = (left+right)/2
 local iron,stone = M.iron+0x343d40,M.concrete+0x88867d
@@ -16,9 +17,9 @@ local function strip(k,x,u,a,b,lift,color)
 end
 
 local function lane(k,x,dir)
-    Paint.sheet(k,x,0.036,-2.86,0.28,1.93,white)
-    k:tri(x-0.8*dir,0.036,-2.50+dir*0.49,x,0.036,-2.50+dir*1.78,
-          x+0.8*dir,0.036,-2.50+dir*0.49,white)
+    Paint.sheet(k,x,0.036,-1.92,0.28,1.93,white)
+    k:tri(x-0.8*dir,0.036,-1.75+dir*0.49,x,0.036,-1.75+dir*1.6,
+          x+0.8*dir,0.036,-1.75+dir*0.49,white)
 end
 
 local function edge(k,x,side)
@@ -49,8 +50,9 @@ local function sign(k)
 end
 
 function Driveway.draw(k)
-    k:box(26,-0.05,-2.5,8,0.16,5,M.asphalt+0x464745)
-    k:box(mid,-0.05,-2.5,9,0.16,5,M.asphalt+0x464745)
+    local verge = Profile.wall-Profile.road
+    k:box(26,-0.05,-verge/2,8,0.16,verge,M.asphalt+0x464745)
+    k:box(mid,-0.05,-verge/2,9,0.16,verge,M.asphalt+0x464745)
     for j=0,Ramp.run-1 do
         strip(k,left,right,j,j+1,0,M.concrete+0x605f5a)
         if k.detail<2 then

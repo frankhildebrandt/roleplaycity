@@ -1,7 +1,9 @@
 local Goods = require("games.linden.economy.goods")
 local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
+local Money = require("games.linden.economy.money")
 local Panel = require("games.linden.ui.panel")
+local Pawn = require("games.linden.economy.pawn")
 local Slots = require("games.linden.economy.slots")
 local Weapons = require("games.linden.combat.weapons")
 local icon = require("games.linden.economy.ui.icons")
@@ -34,6 +36,11 @@ local function actions(ui, r, add)
         add(usage(Goods[id]), function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
     end
     if r.kind ~= "quick" then
+        if kind ~= "locker" and Pawn.open(ui.here) then
+            add("Verkaufen · " .. Money.format(Pawn.price(id)), function()
+                ui:send("pawn " .. kind .. " " .. id .. " " .. r.slot)
+            end)
+        end
         for _, target in ipairs({"pocket", "pack", "locker"}) do
             if target ~= kind and ui.state[target] and (target ~= "locker" or ui.here == "motel") then
                 add(move[target], function()
