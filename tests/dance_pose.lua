@@ -131,18 +131,22 @@ end
 
 -- Both feet start on the platform or one on each level. Include the toe tip during
 -- the swing and follow the supporting sole until the dancer has returned to idle.
-local function ledge(body, x, z, yaw, cut)
+local function ledge(body, x, z, yaw, options)
+    options = options or {}
     local platform = {height = function(_, u, v) return u < 0 and v < 0 and 0.15 or 0 end}
-    local f = Figure.new(body, {walk = 1}, platform, 5, cut and Last(body, cut))
+    local sole = options.cut and Last(body, options.cut)
+    local f = Figure.new(body, {walk = options.walk or 1}, platform, options.height, sole)
     local p, raised, travel = f.player, 0, 0
     -- Let the idle shift carry the pelvis over the edge before the first beat.
     p.id, p.x, p.z, p.yaw = 2, x, z or -1, yaw or 0
     f:run(3.2, 30)
     local start = f:distance("foot_l", "foot_r")
     assert(Acts.play(p, play))
-    for i = 0, 215 do
-        if i == 180 then assert(Acts.play(p, "dance:stop")) end
-        f:apply(1 / 60)
+    p.state.wave = p.state.wave - (options.age or 0)
+    local stop = options.stop or 180
+    for i = 0, stop + 41 do
+        if i == stop then assert(Acts.play(p, "dance:stop")) end
+        f:apply(i == 0 and options.gap or 1 / 60)
         travel = math.max(travel, abs(start - f:distance("foot_l", "foot_r")))
         local support = false
         for side = 1, 2 do
@@ -173,9 +177,25 @@ for body = 1, 2 do
         assert(travel > 0.03 and travel < 0.07)
     end
     ledge(body, 0.2, -0.04, math.rad(60))
-    ledge(body, 0.19, -1, math.rad(90), 1)
+    ledge(body, 0.19, -1, math.rad(90), {cut = 1})
     leave(body, 0, 3.25)
     leave(body, 0.75, 1.55)
     leave(body, 1.03, 5.80)
     leave(body, 1.99, 7.60)
 end
+
+-- A relaxed heel can lie beyond the usual step. Approach the riser from both levels.
+for _, age in ipairs({0, 0.067, 0.38}) do
+    local late = {walk = 4, height = 1, age = age, stop = 114}
+    ledge(2, -0.05, -1, math.rad(90), late)
+    ledge(2, 0.05, -1, math.rad(270), late)
+    -- Here the ball hangs over the edge and only the heel can take the weight.
+    ledge(1, -0.08, -1, math.pi, late)
+end
+
+-- The flat footprint clears the step, but the rolling heel would clip it.
+ledge(2, 0.05, -1, math.rad(270), {walk = 5, height = 1, age = 0.067, stop = 114})
+
+-- After a break in visibility the normal stance fits. Discard stale footprints.
+local resumed = {walk = 4, height = 1, age = 0.38, gap = 0.38, stop = 114}
+assert(ledge(2, 0.05, -1, math.rad(270), resumed) > 0.08)
