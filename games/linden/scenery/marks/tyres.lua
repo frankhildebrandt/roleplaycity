@@ -6,14 +6,14 @@ local Kinds = require("games.linden.scenery.marks.kinds")
 local abs, atan2, max, min, sqrt = math.abs, math.atan2, math.max, math.min, math.sqrt
 local locked = 6.4   -- deceleration in m/s² at which tyres leave rubber, the same as in sound/cars.lua
 
--- A correction in position or heading breaks both trails, including any previous braking sample.
+-- A pose correction or clock rewind clears the outer wheels, the cycle's centre contact and the braking sample.
 local function follow(track, car, time)
     if track.x then
         local dt = time - track.seen
         local reach = min(6, max(2, 1.8 * abs(car.speed) * dt))
         if dt < 0 or (car.x - track.x)^2 + (car.z - track.z)^2 > reach^2 or abs(car.y - track.y) > 2
             or abs(Chassis.angle(car.yaw - track.yaw)) > 1 then
-            track[-1], track[1], track.brake = nil, nil, nil
+            track[-1], track[0], track[1], track.brake = nil, nil, nil, nil
             track.speed, track.time = car.speed, time
         end
     end
