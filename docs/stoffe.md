@@ -1,6 +1,6 @@
 # Stoffe der Lindenholmer Kollektion
 
-Der [Corvane-Pilot](corvane-pilot.md) beschreibt den optionalen Zuschnitt der Tops 270–279 im Client.
+Der [Corvane-Pilot](corvane-pilot.md) beschreibt den standardmäßigen Zuschnitt der Tops 270–279 im Client.
 
 Wähle zuerst eine Farbgruppe und darin einen Ton. Die [gemeinsame Palette](../games/linden/palette.lua)
 ordnet 128 Farben in 16 Gruppen mit je acht Tönen von hell bis dunkel. Marine,

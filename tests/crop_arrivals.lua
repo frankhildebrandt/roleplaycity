@@ -1,6 +1,8 @@
 -- Exercise network look changes with actual worker jobs. Force the per-frame limit independently of worker speed.
 local Avatar = require("games.linden.avatar")
 local Look = require("games.linden.character.look")
+local Ranks = require("games.linden.duty.ranks")
+local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
 assert(Avatar.prepare, "Enable RPC_CROP_PILOT")
 
@@ -29,6 +31,42 @@ local function finish(avatar, p)
     assert(avatar.look.top == Look.decode(p.state.look).top and not avatar.provisional)
 end
 
+-- The translucent top also holds the body photograph through its lining.
+local function lining(avatar)
+    for _, part in ipairs(avatar.parts) do
+        if part.kind == 1 and part.variant == -64 then
+            assert(avatar.parts.photos[part.texture], "Lining kept an untracked skin texture")
+            return part.texture
+        end
+    end
+    error("Expected the inset skin of top 278")
+end
+
+-- Keep shared photos until the last wearer leaves. A brief return cancels retirement.
+local function returning(avatar, p)
+    local photos = Wardrobe.photos(avatar.look)
+    local face, inset = avatar.parts[1].texture, lining(avatar)
+    local second = Avatar.new()
+    finish(second, p)
+    assert(second.parts[1].texture == face and lining(second) == inset)
+    avatar:release(1)
+    Avatar.trim(2)
+    assert(Wardrobe.available(photos) and Wardrobe.available(photos, nil, true))
+    second:release(2)
+    Avatar.trim(2.25)
+    local again = Avatar.new()
+    finish(again, p)
+    Avatar.trim(3)
+    assert(again.parts[1].texture == face and lining(again) == inset)
+    assert(Wardrobe.available(photos, nil, true))
+    again:release(3)
+    local start = clock.now()
+    while Avatar.trim(3.6) > 0 do assert(clock.now() - start < 5) end
+    assert(not Wardrobe.available(photos) and not Wardrobe.available(photos, nil, true))
+    assert(Avatar.trim(4) == 2)
+    while Avatar.trim(4) > 0 do assert(clock.now() - start < 5, "Abandoned photos remained queued") end
+end
+
 return function(renderer)
     for body = 1, 2 do
         local own = player(1, body, 270)
@@ -37,6 +75,15 @@ return function(renderer)
         assert(not own.cropJobs and me.look.top == 270)
         local p, other = player(2, body, 277), player(3, body, 277)
         assert(p.cropJobs.top277 == other.cropJobs.top277)
+        -- Police and clinic uniforms cancel both requests. Plain-clothes shifts keep the same network look.
+        for _, duty in ipairs({1, 6}) do
+            p.state.duty = duty
+            Avatar.prepare(p, false)
+            assert(not p.cropCode and not p.cropJobs and not p.cropSkin)
+            p.state.duty = Ranks.plain
+            Avatar.prepare(p, false)
+            assert(p.cropJobs.top277 == other.cropJobs.top277 and p.cropSkin)
+        end
         local avatar = Avatar.new()
         avatar:animate(p, 1, nil, nil, false, true)
         assert(avatar.provisional and avatar.look.top == 1 and avatar.look.outfit == 4)
@@ -48,8 +95,29 @@ return function(renderer)
         assert(avatar.look.top == 278)
         finish(avatar, p)
         change(p, 16)
-        assert(not p.cropJobs)
+        assert(not p.cropJobs and not p.cropSkin)
         finish(avatar, p)
+
+        -- A request may still be decoding when the network replaces the entire look.
+        local look = Look.decode(p.state.look)
+        look.top, look.age, look.skin = 271, 3, 5
+        p.state.look = Look.encode(look)
+        Avatar.prepare(p, false)
+        local old = p.cropSkin.face
+        Avatar.canShow(p)
+        Avatar.trim(1)
+        look.top, look.age, look.skin = 278, 2, 3
+        p.state.look = Look.encode(look)
+        Avatar.prepare(p, false)
+        assert(old ~= p.cropSkin.face)
+        local start = clock.now()
+        while not Avatar.canShow(p) do
+            Avatar.trim(1)
+            assert(clock.now() - start < 5)
+        end
+        finish(avatar, p)
+        assert(avatar.look.age == 2 and avatar.look.skin == 3 and not p.cropSkin)
+        returning(avatar, p)
     end
     -- Keep the camera fixed to compare both sides of the distance threshold at readable scale.
     local draw = Avatar.draw
@@ -63,5 +131,5 @@ return function(renderer)
         return 5, body == 1 and 1.37 or 1.26, 1
     end)
     Avatar.draw = draw
-    print("PASS crop arrivals | priority, shared jobs, pending outfit, replacement and distance")
+    print("PASS crop arrivals | priority, shared jobs, replacement, photo lifetime and distance")
 end

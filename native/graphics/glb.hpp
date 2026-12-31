@@ -10,11 +10,16 @@
 namespace rpc {
 using Glb = std::unique_ptr<cgltf_data, decltype(&cgltf_free)>;
 
+Glb loadRig(const std::string& path);
+
 // All runtime geometry lives in one self-contained binary glTF buffer.
-inline Glb loadGlb(const std::string& path) {
+inline Glb loadGlb(const std::string& path, cgltf_file_options file = {}) {
     cgltf_options options{};
+    options.file = file;
     cgltf_data* parsed = nullptr;
-    if (cgltf_parse_file(&options, path.c_str(), &parsed) != cgltf_result_success)
+    const auto result = cgltf_parse_file(&options, path.c_str(), &parsed);
+    if (file.read && result == cgltf_result_io_error) return loadGlb(path);
+    if (result != cgltf_result_success)
         throw std::runtime_error("Could not read " + path);
     Glb data{parsed, cgltf_free};
     if (data->file_type != cgltf_file_type_glb || data->buffers_count != 1 || data->buffers[0].uri ||

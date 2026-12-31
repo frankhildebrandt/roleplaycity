@@ -134,16 +134,21 @@ class Surface {
             const InkCanvas& draft, bool pending);
     // Release the decoded skins kept for the pending tattoos of an open studio.
     static void forget();
+    // Other surfaces can still share this map, for example when lining a sheer garment.
+    void release() {
+        map.reset();
+        sheet.reset();
+    }
     Surface(const Surface&) = delete;
     Surface& operator=(const Surface&) = delete;
 
     // Share only the atlas handle so a skin outliving the Lua swatch keeps its sampler valid.
     void patterns(const Surface& atlas) { sheet = atlas.map; }
 #ifdef RPC_GPU
-    SDL_GPUTexture* texture() const { return map->get(); }
+    SDL_GPUTexture* texture() const { return map ? map->get() : nullptr; }
     SDL_GPUTexture* patternMap() const { return sheet ? sheet->get() : nullptr; }
 #else
-    Texture2D texture() const { return map->texture; }
+    Texture2D texture() const { return map ? map->texture : Texture2D{}; }
     unsigned int patternMap() const { return sheet ? sheet->texture.id : 0; }
 #endif
 };

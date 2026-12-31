@@ -19,13 +19,15 @@ local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
 local Openwork = require("games.linden.character.openwork")
 local Sheer = require("games.linden.character.sheer")
+local Photos = require("games.linden.character.skin_photos")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Tailoring = require("games.linden.character.tailoring")
 local folds = require("games.linden.character.folds")
 local Zoning = require("games.linden.character.zoning")
 local Wardrobe = {}
-local bodyLod = os.getenv("RPC_CROP_PILOT") == "1" and os.getenv("RPC_BODY_LOD") ~= "0"
+local Tops = require("games.linden.character.tops")
+local bodyLod = Tops.procedural and os.getenv("RPC_BODY_LOD") ~= "0"
 local outfitLod = bodyLod and os.getenv("RPC_OUTFIT_LOD") ~= "0"
 local directory = "assets/characters/"
 local rigs = {}
@@ -160,7 +162,7 @@ local function morphs(look)
 end
 
 -- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
-local function surface(file, body, ink, group)
+local function surface(file, body, ink, group, owner, preparing)
     if file == Fabrics.texture then
         fabricAtlas = fabricAtlas or Surface.new(directory .. file)
         return fabricAtlas
@@ -168,15 +170,16 @@ local function surface(file, body, ink, group)
     if group and ink and ink.draft and not ink.draft:touches(group) then ink = ink.original end
     if type(ink) == "table" then
         local layered = ink.canvas or ink.draft
-        if not layered then return surface(file, body, ink.base) end
+        if not layered then return surface(file, body, ink.base, group, owner, preparing) end
         ink.textures = ink.textures or setmetatable({}, {__mode="v"})
         local name = file or "canvas"
         local key = body .. ":" .. name
+        if preparing then return ink.textures[key] ~= nil or Surface.prepare(directory .. file) end
         if not ink.textures[key] then
             ink.textures[key] = Surface.new(file and directory .. file or "", body, ink.base,
                                             layered, ink.draft or layered, ink.draft ~= nil)
         end
-        return ink.textures[key]
+        return Photos.use(ink.textures, key, owner)
     end
     if not file then
         local code = ink or ""
@@ -186,11 +189,39 @@ local function surface(file, body, ink, group)
     end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
+    if preparing then return surfaces[key] ~= nil or Surface.prepare(directory .. file) end
     if not surfaces[key] then
         local path = directory .. file
         surfaces[key] = key == file and Surface.new(path) or Surface.new(path, body, ink)
     end
-    return surfaces[key]
+    return Photos.use(surfaces, key, owner)
+end
+
+local function skinFile(look)
+    return bodies[look.body] .. complexion[look.skin][1] .. look.age .. ".jpg"
+end
+
+-- Keep the two base rigs and the default faces ready for a covered first frame.
+local defaults
+function Wardrobe.warm(loading)
+    if defaults then return end
+    defaults = {surface(clothes[4] .. ".jpg")}
+    for id, body in ipairs(bodies) do
+        rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
+        local look = Look.neutral()
+        look.body = id
+        surface(skinFile(look), id, nil, nil, defaults)
+        loading:pulse()
+    end
+end
+
+function Wardrobe.photos(look)
+    local file = skinFile(look)
+    return {body = look.body, face = file, layers = "layers-" .. file}
+end
+
+function Wardrobe.available(photos, ink, layers)
+    return surface(layers and photos.layers or photos.face, photos.body, ink, nil, nil, true)
 end
 
 function Wardrobe.fit(look, ink)
@@ -204,6 +235,7 @@ function Wardrobe.fit(look, ink)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
+    local photoOwner = Tops.procedural and parts
     targets.bodyLod = bodyLod
     Face.rigs[look.body] = rig
     targets.picking = look.picking or look.studio
@@ -211,6 +243,7 @@ function Wardrobe.fit(look, ink)
     local sleeve, cropped = Coats.sleeve(look), Coats.cropped(look)
     local inside, insideKey, allowance
     local trousers, trousersKey, skirt
+    local skin = skinFile(look)
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top")
@@ -243,7 +276,8 @@ function Wardrobe.fit(look, ink)
         targets.outerSleeve, targets.jacketInside, targets.jacketAllowance = nil, nil, nil
         targets.jacketTrousers, targets.croppedJacket, targets.skirt = nil, nil, nil
         meshes[key] = mesh
-        local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
+        local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink,
+            look.studio and 1, file == skin and photoOwner) or file
         parts[#parts + 1] = {mesh = mesh, key = key, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8, folds = {folds(name)}}
         if kind == 15 then Zoning.apply(parts[#parts], look, name) end
@@ -259,9 +293,8 @@ function Wardrobe.fit(look, ink)
         Dyes.apply(add(name, "strands.png", 8, dye, shape, rigs[library]), look, name, tips)
     end
     local tone = complexion[look.skin]
-    local skin = body .. tone[1] .. look.age .. ".jpg"
     local function lowerSkin()
-        return surface("layers-" .. skin, look.body, ink, look.studio and 6)
+        return surface("layers-" .. skin, look.body, ink, look.studio and 6, photoOwner)
     end
     -- The stylised torso needs an ink-only mask. Never substitute a skin photograph.
     local function studioMask()
@@ -303,7 +336,7 @@ function Wardrobe.fit(look, ink)
     end
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
-    Sheer.skin(look, parts.worn, add, lowerSkin, tone[2], targets, animated)
+    Sheer.skin(look, parts.worn, add, lowerSkin, tone[2], targets, animated, photoOwner)
     targets.outfitLod = nil
     Materials.dress(look, parts.worn, function(slot)
         return Sheer.fit(slot, parts.worn, look, targets, animated)

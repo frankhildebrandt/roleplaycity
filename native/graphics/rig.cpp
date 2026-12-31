@@ -1,4 +1,5 @@
 #include "rig.hpp"
+#include "skin_photos.hpp"
 #include "cloth/pattern.hpp"
 #include "cloth/workshop.hpp"
 #include "body_hair.hpp"
@@ -32,6 +33,7 @@
 #include <utility>
 
 namespace {
+rpc::SkinPhotos photos;
 std::vector<Vector2> readLine(const sol::table& values) {
     std::vector<Vector2> line;
     for (std::size_t i = 1; i < values.size(); i += 2)
@@ -62,7 +64,7 @@ rpc::Appliques readAppliques(const sol::optional<sol::table>& places) {
 
 class Rig {
   public:
-    explicit Rig(const std::string& path) : data(rpc::loadGlb(path)) {
+    explicit Rig(const std::string& path) : data(rpc::loadRig(path)) {
         if (data->skins_count != 1)
             throw std::runtime_error("Expected a single embedded character rig in " + path);
     }
@@ -76,12 +78,17 @@ class Rig {
 
     std::unique_ptr<rpc::SkinMesh> part(const std::string& name, const sol::table& weights,
                                         const sol::table& animated) const {
-        for (size_t i = 0; i < data->meshes_count; ++i) {
-            const auto& mesh = data->meshes[i];
-            if (!mesh.name || name != mesh.name || mesh.primitives_count != 1) continue;
-            return fit(mesh, name, weights, animated);
-        }
-        throw std::runtime_error("Missing mesh " + name);
+        return fit(named(name), name, weights, animated);
+    }
+
+    // Fit one lining layer, rasterize it and free its geometry before fitting the next.
+    void project(rpc::SheerMap& map, const sol::table& layer, const sol::table& weights,
+                 const sol::table& animated) const {
+        const auto name = layer.get<std::string>("name");
+        const auto shape = layer.get<sol::optional<std::string>>("shape");
+        const auto mesh = fit(named(name), name, weights, animated, true);
+        map.add(mesh->silhouette(), layer.get<unsigned>("dye"), layer.get<bool>("cloth"),
+                layer.get_or("front", false), shape ? shape->c_str() : nullptr);
     }
 
     std::unique_ptr<rpc::SkinMesh> sew(const std::string& name, const sol::table& weights,
@@ -117,8 +124,17 @@ class Rig {
     }
 
   private:
+    const cgltf_mesh& named(const std::string& name) const {
+        for (size_t i = 0; i < data->meshes_count; ++i) {
+            const auto& mesh = data->meshes[i];
+            if (mesh.name && name == mesh.name && mesh.primitives_count == 1) return mesh;
+        }
+        throw std::runtime_error("Missing mesh " + name);
+    }
+
     std::unique_ptr<rpc::SkinMesh> fit(const cgltf_mesh& mesh, const std::string& name,
-                                       const sol::table& weights, const sol::table& animated) const {
+                                       const sol::table& weights, const sol::table& animated,
+                                       bool projectionOnly = false) const {
         const auto& primitive = mesh.primitives[0];
         if (mesh.target_names_count != primitive.targets_count)
             throw std::runtime_error("Expected named morph targets for " + name);
@@ -170,7 +186,7 @@ class Rig {
                                 weights.get_or("silhouette", false) || cinch,
                                 bed && *bed ? *bed : nullptr, arms(),
                                 cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness"),
-                                weights.get_or("snugWaist", false), head && *head ? *head : nullptr};
+                                weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly};
         const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
         rpc::BodyLod* lod = nullptr;
 #ifdef RPC_GPU
@@ -196,6 +212,17 @@ class Rig {
         return result;
     }
 };
+
+// Only the resulting surface survives the call. The projection buffers never enter the Lua heap.
+std::unique_ptr<rpc::Surface> lined(const rpc::Surface& texture, const sol::table& layers,
+                                    const sol::table& weights, const sol::table& animated) {
+    rpc::SheerMap map;
+    for (size_t i = 1, count = layers.size(); i <= count; ++i) {
+        const sol::table layer = layers[i];
+        layer.get<Rig&>("rig").project(map, layer, weights, animated);
+    }
+    return std::make_unique<rpc::Surface>(texture, map);
+}
 
 // One call covers a whole figure: skins as {mesh, knit}, the meshes above them, and one row per hairy area.
 sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::table& skins, const sol::table& cloth,
@@ -281,7 +308,7 @@ Surface::Surface(const Surface& cloth, SheerMap& below) : map(cloth.map), sheet(
 }
 
 Surface::Surface(const std::string& path, int body, const std::string& code) {
-    MeshImage pixels(LoadImage(path.c_str()));
+    MeshImage pixels(photos.take(path));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load texture " + path);
     upload(pixels.image, body, code);
 }
@@ -306,7 +333,7 @@ Surface::Surface(const std::string& path, int body, const std::string& code, con
                  const InkCanvas& draft, bool pending) {
     MeshImage pixels(path.empty() ? GenImageColor(InkCanvas::side, InkCanvas::side, WHITE)
                      : pending ? fitting(path)
-                               : LoadImage(path.c_str()));
+                               : photos.take(path));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load tattoo surface");
     if (!code.empty()) applyTattoos(pixels.image, body, code);
     layers.compose(pixels.image, &draft);
@@ -470,6 +497,10 @@ void bindRig(sol::state& lua) {
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&, bool)>(),
+                              "lined", lined,
+                              "prepare", [](const std::string& path) { return photos.prepare(path); },
+                              "trim", [] { return photos.trim(); },
+                              "release", &Surface::release,
                               "patterns", &Surface::patterns, "forget", &Surface::forget);
     lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
                                [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front,
