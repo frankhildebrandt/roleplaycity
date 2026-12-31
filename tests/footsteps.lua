@@ -121,12 +121,12 @@ for cut, contacts in pairs({[29] = 2, [28] = 2, [10] = 2, [14] = 2, [22] = 2, [2
         end
         assert(steps > 4 and math.abs(#events - contacts * steps) <= 1,
                ("%d sounds for %d steps in cut %d at %.1f m/s"):format(#events, steps, cut, speed))
-        local sum = 0
+        local loudest = 0
         for i, event in ipairs(events) do
-            sum = sum + event.gain
+            loudest = math.max(loudest, event.gain)
             for j = math.max(1, i - contacts), i - 1 do assert(events[j].name ~= event.name, "Repeated " .. event.name) end
         end
-        gains[cut * 10 + speed] = sum / #events
+        gains[cut * 10 + speed] = loudest
     end
     assert(gains[cut * 10 + 0.7] < gains[cut * 10 + 1.55] and gains[cut * 10 + 1.55] < gains[cut * 10 + 3.8])
 end

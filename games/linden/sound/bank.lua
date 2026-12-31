@@ -6,10 +6,12 @@ local singles = {
     "squeal", "turbo", "nitro", "vent", "pop", "crash",
     "ringmoewe", "ringkai", "ringdisko", "ringklassik", "ping", "wecker",
 }
--- Five steps of every kind of shoe on every hard floor. Loose ground covers the difference between soles.
+-- Five steps of every kind of shoe and of the ball of a hard sole on every hard floor.
+-- Loose ground covers the difference between soles.
 local steps = {grass = 5, sand = 5, gravel = 5, snow = 5, wet = 7}
-for _, shoe in ipairs(require("games.linden.sound.shoes").names) do
-    for _, floor in ipairs({"asphalt", "paving", "tile", "wood", "metal"}) do steps[shoe .. floor] = 5 end
+for _, floor in ipairs({"asphalt", "paving", "tile", "wood", "metal"}) do
+    steps["ball" .. floor] = 5
+    for _, shoe in ipairs(require("games.linden.sound.shoes").names) do steps[shoe .. floor] = 5 end
 end
 
 -- A missing sample must not prevent login. Only the affected source stays silent.

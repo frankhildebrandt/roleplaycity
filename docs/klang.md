@@ -59,7 +59,7 @@ Piepen. Nur die eigene Figur hört sie. Auch diese sechs Klänge sind berechnet.
 Auch Donner, Elektromotor, Schwung, Schlag, Schuss und den Alarm der Flughafenkontrolle berechnet der Zuschnitt ohne Aufnahme. Der Donner
 addiert die Druckwellen eines gezackten Blitzes und das Echo der Landschaft.
 
-Die sieben Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
+Die Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 [Der Zuschnitt](../scripts/sounds/bake.py) benötigt NumPy und die separaten
 48-kHz-Originale. Für Spiel, Build und Tests genügen die eingecheckten WAVs.
 
@@ -68,10 +68,10 @@ Die sieben Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 | Schuhart | Zu hören | Modelle |
 | --- | --- | --- |
 | Stiletto und schmaler Absatz | heller, sehr kurzer Klick, danach der Ballen | 24 |
-| Blockabsatz | hohles, kräftiges Klacken, danach der Ballen | 47 |
-| Lederschuh | mittelhoher Schlag mit etwas Schleifen, danach der Ballen | 33 |
+| Blockabsatz | volles, kräftiges Klacken, danach der Ballen | 47 |
+| Lederschuh | fester, mittelhoher Schlag, danach der Ballen | 33 |
 | Stiefel | dumpfer, schwerer Tritt in zwei Teilen | 57 |
-| Sneaker | leises Reiben der Gummisohle, ein Kontakt | 66 |
+| Sneaker | gedämpfter, leiser Tritt der Gummisohle, ein Kontakt | 66 |
 | Sandale | flaches Klatschen in zwei Teilen | 28 |
 | Barfuß, Strümpfe, Filz | dumpf und leise, ein Kontakt | 3 |
 
@@ -96,26 +96,21 @@ Der erste Kontakt fällt mit dem sichtbaren Aufsetzen zusammen. Der Ballen folgt
 rund 90 ms, im Lauf schneller. Fünf Fassungen je Klang sowie kleine Unterschiede in Tonhöhe und
 Lautstärke verhindern Wiederholungen. Der rechte Fuß klingt etwas tiefer als der linke.
 
-[steps.py](../scripts/sounds/steps.py) berechnet alle 195 Schritte ohne Aufnahme. Ein kurzer
-Stoß regt die Eigentöne von Boden und Sohle an, dazu kommen Körpergewicht und Reibung.
-Je härter und kleiner der Absatz, desto kürzer der Stoß und desto heller der Klang.
-Loser Grund besteht aus vielen einzelnen Körnern. Nur das Wasser stammt aus einer Aufnahme.
+Die 220 Kontakte stammen aus 44 Takes, die für dieses Spiel mit OpenAI Sound (gpt-audiogen)
+erzeugt wurden: sieben Schuharten und der Ballen einer harten Sohle auf fünf Böden, dazu Gras,
+Sand, Kies und Schnee. Fremde Aufnahmen sind nicht enthalten. Jeder Take dauert 12,5 Sekunden
+und enthält einzelne Kontakte mit Pausen, weil das Spiel Absatz und Ballen selbst zusammensetzt.
+[steps.py](../scripts/sounds/steps.py) nennt je Take fünf Stellen, die sich in Tonhöhe
+und Lautstärke ähneln. Der Zuschnitt entfernt Rumpeln unter 60 Hz und dämpft bei Stiefeln und
+nackten Füßen helle Nebenklicks. Das Wasser stammt aus der älteren Aufnahme `bewegung`.
 
 ```sh
-build/characters/venv/bin/python -B scripts/sounds/bake.py --steps
+build/characters/venv/bin/python -B scripts/sounds/bake.py --steps <Ordner mit den Takes>
 ```
 
-Als Anhalt dienten veröffentlichte Messungen:
-
-- [Turchet u. a., What do your footsteps sound like?](https://discovery.ucl.ac.uk/id/eprint/1489922/),
-  Tabelle 1. Der spektrale Schwerpunkt liegt auf Beton bei rund 1150 Hz für Lederschuhe und
-  2000 Hz für Sneaker, auf Holz bei 800 und 1700 Hz. Sneaker sind auf festem Boden rund 17 dB leiser.
-- Ekimov und Sabatier, Vibration and sound signatures of human footsteps in buildings,
-  JASA 120 (2), 2006, zitiert nach einer Zusammenfassung. Unter 500 Hz wirkt das Gewicht, darüber die Reibung.
-
-Für Stilettos, Blockabsätze, Stiefel, Sandalen und nackte Füße lagen keine Messwerte vor.
-Ihre Werte sind Annahmen aus Masse, Härte und Auflagefläche. Im Spiel sind Sneaker weniger
-stark abgesenkt als gemessen, damit sie hörbar bleiben.
+Beim Beschreiben eines neuen Takes helfen eine Filmszene („Film foley of a woman in high block heels
+on a concrete sidewalk“), das Material und das, was nicht zu hören sein soll. „Hollow“ führt
+bei Absätzen zu Klanghölzern.
 
 ## Prüfung ohne Lautsprecher
 

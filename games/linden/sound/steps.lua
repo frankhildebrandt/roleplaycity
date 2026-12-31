@@ -5,13 +5,13 @@ local min = math.min
 
 -- Loudness of each kind of shoe. Hard soles set down the ball as a second contact with its own sound, loudness and pitch.
 local kinds = {
-    pin = {gain = 0.90, toe = "leather", share = 0.42, pitch = 1.28},
-    block = {gain = 1.00, toe = "leather", share = 0.50, pitch = 1.15},
-    leather = {gain = 0.80, toe = "leather", share = 0.50, pitch = 1.22},
-    boot = {gain = 1.00, toe = "boot", share = 0.55, pitch = 1.20},
-    sandal = {gain = 0.50, toe = "sandal", share = 0.75, pitch = 1.20},
-    sneaker = {gain = 0.42},
-    soft = {gain = 0.55},
+    pin = {gain = 1.20, toe = "ball", share = 0.20, pitch = 1.20},
+    block = {gain = 1.10, toe = "ball", share = 0.35, pitch = 1.08},
+    leather = {gain = 0.95, toe = "ball", share = 0.50, pitch = 1.00},
+    boot = {gain = 1.30, toe = "boot", share = 0.55, pitch = 1.20},
+    sandal = {gain = 0.60, toe = "sandal", share = 0.75, pitch = 1.20},
+    sneaker = {gain = 0.75},
+    soft = {gain = 0.85},
 }
 local hard = {asphalt = true, paving = true, tile = true, wood = true, metal = true}
 local climate = {}
