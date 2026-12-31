@@ -27,7 +27,7 @@ local function answer(state)
 end
 
 local patch = Ground.patch
-Ground.patch = Geometry.new
+Ground.patch = function() return Geometry.new() end
 local baked = {world = {request = request}, plan = Plan, shelf = function(self, address) return Shelf.new(self, address) end}
 
 for _, state in ipairs({"ready", "absent"}) do
