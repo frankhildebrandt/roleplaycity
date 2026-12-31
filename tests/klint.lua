@@ -75,8 +75,16 @@ end
 
 local shops, seats, park, yards, houses = {},0,0,0,0
 local shopfronts, chimneys, grates = 0, 0, 0
+local checkSoundcheck = require("tests.klint_soundcheck")
+local soundchecks = 0
 local bounds = Plan.bounds
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+    for _, item in ipairs(cell.furniture or {}) do
+        if item.kind == "soundcheck" then
+            checkSoundcheck(cell,item)
+            soundchecks = soundchecks+1
+        end
+    end
     if cell.style == "park" then
         park = park+1
         seats = seats+#cell.seats
@@ -122,6 +130,7 @@ for _, list in pairs(Houses.shops) do
 end
 for _, shop in ipairs(require("games.linden.klint.oldtown.shops")) do assert(shops[shop.name],shop.name) end
 assert(houses > 1400)
+assert(soundchecks == 5)
 assert(shopfronts == #require("games.linden.klint.stores") and chimneys > 0 and grates > 0,
     "Storefronts, chimneys and street steam must coexist on Klint")
 assert(park == 32 and seats >= 40 and yards == 8)
