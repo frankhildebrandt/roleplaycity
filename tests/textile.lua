@@ -5,6 +5,7 @@ local Fabric = require("games.linden.klint.furniture.fabric")
 local coat = require("games.linden.klint.furniture.coat")
 local folded = require("games.linden.klint.furniture.folded")
 local drape = require("games.linden.klint.clubs.velvet")
+local frontage = require("games.linden.klint.nightlife.frontage")
 
 -- Lua tags the cloth and the shader looks for the same numbers. No other material may share them.
 local file = assert(io.open("shaders/textile.glsl"))
@@ -55,5 +56,21 @@ for detail = 0,1 do
     only(materials(function(k) drape(k,0,0,0,2.8,1.8,0.04,11,0x711526) end,detail),M.wear)
     only(materials(function(k) drape(k,0,0,0,2.8,1.8,0.04,11,0x711526,M.velvet) end,detail),M.velvet)
     only(materials(function(k) drape.tied(k,-1,wing,0x831528) end,detail),M.velvet)
+end
+
+-- Only the windows of Ruby Rooms are draped, with eleven folds each. From far away the frontage has no windows.
+local function windows(mark,detail)
+    local velvet = 0
+    local k = setmetatable({g={},detail=detail,yaw=0},{__index=function() return function() end end})
+    function k:at() return self end
+    function k:tri(_,_,_,_,_,_,_,_,_,color)
+        if color-color%0x1000000==M.velvet then velvet = velvet+1 end
+    end
+    frontage(k,{mark=mark,color=0x471920,ink=0xff9a86,light=0xe52029},true)
+    return velvet
+end
+for detail,count in pairs({[0]=2*11*8*2,2*11*4*2,0}) do
+    assert(windows("stone",detail)==count)
+    for _,mark in ipairs({"glass","fan","pole"}) do assert(windows(mark,detail)==0,mark) end
 end
 print("Textiles · wool coats and velvet curtains, plain cloth everywhere else")
