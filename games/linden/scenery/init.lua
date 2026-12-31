@@ -128,6 +128,23 @@ function Scenery.tile(cell, detail)
     return g
 end
 
+-- Leave the daylight budget to furnished interiors. Outdoor glass follows the same level as its light.
+local function outsideLights(renderer, cell, power)
+    if cell.style == "park" then Park.lights(renderer, cell, power) end
+    if cell.quay then
+        for side = -1, 1, 2 do
+            renderer:light(cell.x+side*4.8, 4.12, cell.z+8.6, 8, 0xffe3a2, 1.24*power, true)
+        end
+    end
+    Lamps.light(renderer, cell, power)
+    if cell.station then Stations.lights(renderer, cell.station, power) end
+    if cell.rack then Dives.lights(renderer, cell, power) end
+    City.glow(renderer, cell, power)
+    Corners.lights(renderer, cell, power)
+    if cell.cape then Cape.lights(renderer, cell.cape, power) end
+    Walkways.lights(renderer, cell, power)
+end
+
 -- Fixed fixtures depend only on the visible cells and the street lighting level.
 function Scenery.lights(renderer, tiles, climate)
     Fixtures.collectFires(renderer)
@@ -135,23 +152,9 @@ function Scenery.lights(renderer, tiles, climate)
     City.lights(renderer, power)
     for _, tile in pairs(tiles) do
         local cell = tile.cell
-        if cell.klint then Klint.lights(renderer,cell,power) end
-        if cell.style == "park" then Park.lights(renderer, cell, power) end
-        if cell.quay then
-            Lamps.quay(renderer, cell, power)
-            if power > 0 then
-                for side = -1, 1, 2 do
-                    renderer:light(cell.x+side*4.8, 4.12, cell.z+8.6, 8, 0xffe3a2, 1.24*power, true)
-                end
-            end
-        end
-        if power > 0 then Lamps.light(renderer, cell, power) end
-        if cell.station then Stations.lights(renderer, cell.station, power) end
-        if cell.rack then Dives.lights(renderer, cell, power) end
-        City.glow(renderer, cell, power)
-        Corners.lights(renderer, cell, power)
-        if cell.cape and power > 0 then Cape.lights(renderer, cell.cape, power) end
-        Walkways.lights(renderer, cell, power)
+        if cell.klint then Klint.lights(renderer, cell, power) end
+        if cell.quay then Lamps.quay(renderer, cell, power) end
+        if power > 0 then outsideLights(renderer, cell, power) end
         Dockyards.lights(renderer, cell, power)
         for _, site in ipairs(cell.venues or {}) do
             if site.lights and owns(cell, site) then site.lights(renderer) end

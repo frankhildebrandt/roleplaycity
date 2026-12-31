@@ -54,9 +54,10 @@ function Lamps.quay(renderer, cell, power)
         local x = store.door.x
         if power > 0 then entrance(renderer, x, 0, cell.z+reach, quay, power) end
         local y = store.fitted and 2.4 or 2.3
+        local color = store.fitted and 0xfff6dc or 0xffdf8a
         for dx = -3.75, 3.75, 3.75 do
-            renderer:light(x+dx, y, cell.z-2.85, 4, 0xffd296, inside)
-            renderer:light(x+dx, y, cell.z-6.85, 4, 0xffd296, inside)
+            renderer:light(x+dx, y, cell.z-2.85, 4, color, inside)
+            renderer:light(x+dx, y, cell.z-6.85, 4, color, inside)
         end
     end
 end
