@@ -158,6 +158,8 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         append(key, base, roomy and count or 0, roomy and pages or 1)
     end
     for _, field in ipairs(Cosmetics.fields) do settle(field) end
+    -- What a slot restores when its bits are missing.
+    for _, slot in ipairs(slots) do slot.rest = slot.steps and 0 or slot.default / slot.scale + 1 end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
@@ -186,27 +188,37 @@ function Details.new(keys, limits, defaults)
     local open, openSize = layout(keys, limits, defaults, true, true, true, spare)
     local codec = {}
 
+    local coatSlot
+    for i, slot in ipairs(larger) do
+        if slot.key == "coat" then coatSlot = i end
+    end
+
     -- Only choices beyond the last published page select the spacious one.
     local function beyond(value, i)
         if open[i].spacious then return value ~= open[i].neutral end
         return value > (open[i].key == "coat" and 256 or city[i].limit)
     end
 
+    -- Values that need neither a symbol nor a prefix. Most fields of a look rest there.
+    local resting = {}
+
     function codec.write(code, look)
         local base, last, wide, localCuts = #code, 0, false, false
         local slots, prefix, fine, current, grown = classic, compact, false, false, false
         for i, slot in ipairs(larger) do
-            local value = chosen(look, slot, limits)
-            local own = stored(value, open[i], true, true)
-            if beyond(own, i) then grown = true end
-            if own - 1 ~= slot.default then last = i end
-            if value > (slot.key == "coat" and 192 or latest[i].limit) and not slot.base then localCuts = true end
-            value = stored(value, latest[i])
-            if value > refined[i].limit then current = true end
-            if value > slot.limit or value % 1 ~= 0 then fine = true end
-            if value > 64 then
-                wide = true
-                if extra[slot.key] then slots, prefix = larger, expanded end
+            if look[slot.key] ~= resting[i] then
+                local value = chosen(look, slot, limits)
+                local own = stored(value, open[i], true, true)
+                if beyond(own, i) then grown = true end
+                if own - 1 ~= slot.default then last = i end
+                if value > (slot.key == "coat" and 192 or latest[i].limit) and not slot.base then localCuts = true end
+                value = stored(value, latest[i])
+                if value > refined[i].limit then current = true end
+                if value > slot.limit or value % 1 ~= 0 then fine = true end
+                if value > 64 then
+                    wide = true
+                    if extra[slot.key] then slots, prefix = larger, expanded end
+                end
             end
         end
         if grown then slots, prefix, wide = open, spacious, true
@@ -221,8 +233,10 @@ function Details.new(keys, limits, defaults)
         local count, buffer = 0, 0
         for i = 1, last do
             local slot = slots[i]
-            local n = bit.bxor((stored(chosen(look, slot, limits), slot, localCuts, grown) - 1) * slot.scale, slot.default)
-            buffer = buffer + bit.lshift(n, count)
+            if look[slot.key] ~= resting[i] then
+                local value = stored(chosen(look, slot, limits), slot, localCuts, grown)
+                buffer = buffer + bit.lshift(bit.bxor((value - 1) * slot.scale, slot.default), count)
+            end
             count = count + slot.bits
             while count >= 6 do
                 code[#code + 1] = symbols[bit.band(buffer, 63)]
@@ -232,6 +246,19 @@ function Details.new(keys, limits, defaults)
         if buffer > 0 then code[#code + 1] = symbols[buffer] end
         while code[#code] == symbols[0] do code[#code] = nil end
         return table.concat(code)
+    end
+
+    -- An empty code proves that no resting value needs a symbol, so writing may skip them all.
+    local plain = {}
+    for _, slot in ipairs(larger) do plain[slot.key] = defaults[slot.key] or 1 end
+    assert(codec.write({}, plain) == "", "A neutral look needs a symbol")
+    for i, slot in ipairs(larger) do resting[i] = plain[slot.key] end
+
+    -- Restore the fields behind the last symbol. Three of them gather their value from several slots.
+    local function restore(look, slots, first, mask, neck, style)
+        for i = first, #slots do look[slots[i].key] = slots[i].rest end
+        look.mask, look.neck = math.floor(mask / Details.base.mask) + 1, neck / Details.base.neck + 1
+        look.eyeStyle = style + 1
     end
 
     -- Missing high bits have value zero, which restores the neutral value of each omitted field.
@@ -265,6 +292,11 @@ function Details.new(keys, limits, defaults)
         local at, buffer, count, needed = base + 2, 0, 0, false
         local extended, fine, current, localCuts, grown, neck, style = false, false, false, false, false, 0, 0
         for i, slot in ipairs(slots) do
+            -- A coat of the second page has to be checked before the rest may be skipped.
+            if at > #code and buffer == 0 and i > coatSlot then
+                if look then restore(look, slots, i, mask, neck, style) end
+                break
+            end
             while count < slot.bits do
                 if at <= #code then
                     local n = symbols.index[code:byte(at)]

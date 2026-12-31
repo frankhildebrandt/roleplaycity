@@ -6,30 +6,30 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local originalGeometry = Geometry
 
-local function measure(points, colorIndex)
-    return function(model, ...)
-        assert(not model.uploaded and not model.smoothed)
-        local color = select(colorIndex, ...)
-        assert(color >= 0 and color <= 0xffffff)
-        model.colors[color] = true
-        model.calls = model.calls + 1
-        for i = 1, points*3, 3 do
-            local x, y, z = select(i, ...)
-            assert(math.abs(x) < 0.25 and math.abs(y) < 0.27 and math.abs(z) < 0.25)
-            if Geometry.front and math.abs(x) <= 0.085 then
-                local depth = Geometry.front - z*Geometry.cos - y*Geometry.sin
-                local rise = y*Geometry.cos - z*Geometry.sin
-                if depth >= 0.120 and depth <= 0.181 and rise >= -0.040 then
-                    assert(rise > 0.031, "Brim intersects the tall frame")
-                end
-            end
-            model.width = math.max(model.width, math.abs(x))
-            model.height = math.max(model.height, y)
-            model.depth = math.max(model.depth, math.abs(z))
-            model.front = math.min(model.front, z)
-            model.back = math.max(model.back, z)
+local abs, max, min = math.abs, math.max, math.min
+
+local function begin(model, color)
+    assert(not model.uploaded and not model.smoothed)
+    assert(color >= 0 and color <= 0xffffff)
+    model.colors[color] = true
+    model.calls = model.calls + 1
+end
+
+-- Fixed arguments keep this on compiled traces. It runs for every corner of every hat.
+local function measure(model, x, y, z)
+    assert(abs(x) < 0.25 and abs(y) < 0.27 and abs(z) < 0.25)
+    if Geometry.front and abs(x) <= 0.085 then
+        local depth = Geometry.front - z*Geometry.cos - y*Geometry.sin
+        local rise = y*Geometry.cos - z*Geometry.sin
+        if depth >= 0.120 and depth <= 0.181 and rise >= -0.040 then
+            assert(rise > 0.031, "Brim intersects the tall frame")
         end
     end
+    model.width = max(model.width, abs(x))
+    model.height = max(model.height, y)
+    model.depth = max(model.depth, abs(z))
+    model.front = min(model.front, z)
+    model.back = max(model.back, z)
 end
 
 -- Intersect a vertical line with a triangle of the actual brim or crown.
@@ -42,20 +42,38 @@ local function height(x, z, ax, ay, az, bx, by, bz, cx, cy, cz)
     if a >= 0 and b >= 0 and a+b <= 1 then return ay + a*(by-ay) + b*(cy-ay) end
 end
 
-local triangle = measure(3, 10)
-local model = {tube = measure(2, 10), oval = measure(1, 8), box = measure(1, 7)}
-function model:triangle(...)
-    triangle(self, ...)
+local model = {}
+function model:tube(ax, ay, az, bx, by, bz, _, _, _, color)
+    begin(self, color)
+    measure(self, ax, ay, az)
+    measure(self, bx, by, bz)
+end
+
+function model:oval(x, y, z, _, _, _, _, color)
+    begin(self, color)
+    measure(self, x, y, z)
+end
+
+function model:box(x, y, z, _, _, _, color)
+    begin(self, color)
+    measure(self, x, y, z)
+end
+
+function model:triangle(ax, ay, az, bx, by, bz, cx, cy, cz, color)
+    begin(self, color)
+    measure(self, ax, ay, az)
+    measure(self, bx, by, bz)
+    measure(self, cx, cy, cz)
     if not Geometry.sample then return end
-    self.top = math.max(self.top, height(0, 0, ...) or 0)
+    self.top = max(self.top, height(0, 0, ax, ay, az, bx, by, bz, cx, cy, cz) or 0)
     if Geometry.bill then
-        self.center = math.max(self.center, height(0, Geometry.bill, ...) or 0)
-        self.side = math.max(self.side, height(0.060, Geometry.bill, ...) or 0)
+        self.center = max(self.center, height(0, Geometry.bill, ax, ay, az, bx, by, bz, cx, cy, cz) or 0)
+        self.side = max(self.side, height(0.060, Geometry.bill, ax, ay, az, bx, by, bz, cx, cy, cz) or 0)
     end
     for side = -1, 1, 2 do
-        self.temple = math.min(self.temple, height(side*0.080, -0.010, ...) or 1)
-        self.frame = math.min(self.frame, height(side*0.081, -0.112, ...) or 1)
-        self.high = math.min(self.high, height(side*0.076, -0.109, ...) or 1)
+        self.temple = min(self.temple, height(side*0.080, -0.010, ax, ay, az, bx, by, bz, cx, cy, cz) or 1)
+        self.frame = min(self.frame, height(side*0.081, -0.112, ax, ay, az, bx, by, bz, cx, cy, cz) or 1)
+        self.high = min(self.high, height(side*0.076, -0.109, ax, ay, az, bx, by, bz, cx, cy, cz) or 1)
     end
 end
 

@@ -84,7 +84,8 @@ jobs:
           sudo -u postgres createdb --owner="$USER" roleplaycity
           echo "RPC_TEST_DATABASE=host=/var/run/postgresql dbname=roleplaycity user=$USER" >> "$GITHUB_ENV"
       # Pull requests run the core. Every push, and so every release, has to pass the full suite.
-      - run: ctest --test-dir build -C Release --output-on-failure ${{ github.event_name == 'pull_request' && '-L core' || '' }}
+      # The Mac runner has three cores, the others four. Suites that race the clock still run alone, see CMakeLists.txt.
+      - run: ctest --test-dir build -C Release --parallel 3 --output-on-failure ${{ github.event_name == 'pull_request' && '-L core' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater
         if: runner.os != 'Windows'
         run: RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...

@@ -40,19 +40,32 @@ await(function()
     local me = people[2].session
     return me.players[me.id].state.duty == 4 and me.players[me.id].z > 10000 and not me.players[people[1].session.id]
 end)
-people[1].session:voice(wire, 47, Protocol.radio)
-people[4].session:voice(wire, 3, Protocol.radio)
-people[3].session:voice(wire, 9, Protocol.radio)
-people[1].session:voice(wire, 48)
+-- ENet may drop a single voice packet even on loopback. Speak for four frames of 20 ms and expect at least one of each.
+for sequence = 0, 3 do
+    people[1].session:voice(wire, 47 + sequence, Protocol.radio)
+    people[4].session:voice(wire, 3 + sequence, Protocol.radio)
+    people[3].session:voice(wire, 9 + sequence, Protocol.radio)
+    people[1].session:voice(wire, 147 + sequence)
+    local due = clock.now() + 0.020
+    await(function() return clock.now() >= due end)
+end
 await(function() return #people[2].frames >= 1 and #people[3].frames >= 1 and #people[4].frames >= 1 end)
 for _ = 1, 20 do await(function() return true end) clock.sleep(2) end
-local frame = people[2].frames[1]
-assert(#people[2].frames == 1 and frame.line == Protocol.radio and frame.sequence == 47)
-assert(frame.id == people[1].session.id, "The channel must name a speaker outside the view")
-assert(#people[1].frames == 0)
-for i = 3, 4 do
-    assert(#people[i].frames == 1 and not people[i].frames[1].line and people[i].frames[1].sequence == 48)
+
+-- Every frame that arrived must come from Frank, on the expected line and only once.
+local function heard(person, line, first)
+    local seen = {}
+    for _, frame in ipairs(person.frames) do
+        assert(frame.id == people[1].session.id, "The channel must name a speaker outside the view")
+        assert(frame.line == line and frame.sequence >= first and frame.sequence <= first + 3)
+        assert(not seen[frame.sequence], "Duplicate voice frame")
+        seen[frame.sequence] = true
+    end
 end
+heard(people[2], Protocol.radio, 47)
+heard(people[3], nil, 147)
+heard(people[4], nil, 147)
+assert(#people[1].frames == 0)
 player(2).economy.rest = 5
 assert(not Radio.channel(player(2)) and Radio.channel(player(1)) and not Radio.channel(player(4)))
 for _, person in ipairs(people) do person.session:close("Test") end

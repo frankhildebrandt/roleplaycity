@@ -11,6 +11,7 @@ local Finish = require("games.linden.closet.finish")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Dyes = require("games.linden.character.dyes")
 local symbols = require("games.linden.symbols")
+local newTable = require("table.new")
 local Look = {fields = {}, limits = {}}
 
 -- Each named morph has a pair of opposed targets on the rig.
@@ -141,7 +142,7 @@ local function parse(code)
     end
     -- Include the two low bits when validating a partially filled block of mask IDs.
     local mask = math.floor(symbols.index[code:byte(maskGroup)] / maskStride)
-    local look = {}
+    local look = newTable(0, #Look.fields + #Finish.fields)
     if not codec.read(code, base, look, mask) then return end
     for i, group in ipairs(groups) do
         local value = symbols.index[code:byte(i)]
