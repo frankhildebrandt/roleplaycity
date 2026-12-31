@@ -51,7 +51,7 @@ vec4 nap(Cloth cloth, vec3 n, vec2 seen) {
 }
 
 // Dyed cloth without any gloss. The pile shines only by its own colour, more at a flat angle and less the paler it is,
-// so it never returns more light than it gets. The shade of a fold in the paint stays.
+// and it never returns more light than it gets. The shade of a fold in the paint stays.
 Woven woven(int tag, vec3 color, vec3 n, vec3 view) {
     Cloth cloth = tag == VELVET ? velvet : wool;
     float pixel = sqrt(length(stepX) * length(stepY));
@@ -61,5 +61,6 @@ Woven woven(int tag, vec3 color, vec3 n, vec3 view) {
     vec3 normal = normalize(n + lean - n * dot(n, lean));
     float edge = 1.0 - clamp(dot(normal, view), 0.0, 1.0);
     float pale = max(color.r, max(color.g, color.b));
-    return Woven(color * ((1.0 + relief.w) * (cloth.front + cloth.rim * edge * edge * (1.0 - pale))), normal);
+    float shine = (1.0 + relief.w) * (cloth.front + cloth.rim * edge * edge * (1.0 - pale));
+    return Woven(color * min(shine, 1.0 / max(pale, 0.01)), normal);
 }

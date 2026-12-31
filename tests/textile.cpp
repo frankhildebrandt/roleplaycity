@@ -150,6 +150,22 @@ void slants(int tag) {
     require(excess < 0.01, "The nap aliases at a flat angle");
 }
 
+// Even white cloth returns no more light than it gets, from any side and at any distance.
+void whites(int tag) {
+    float brightest = 0;
+    for (int i = 0; i < 100000; ++i) {
+        const auto part = [i](double step) { return 2 * std::fmod(i * step, 1.0) - 1; };
+        offset = vec3(60 * part(0.137), 5 * part(0.271), 60 * part(0.619));
+        const vec3 n = normalize(vec3(part(0.7548777), part(0.5698403), part(0.4301597)));
+        const vec3 eye = normalize(vec3(part(0.8191725), part(0.6710436), part(0.5497005)));
+        stepX = normalize(cross(n, vec3(0.31, 0.53, 0.79))) * 0.0007;
+        stepY = cross(n, stepX);
+        brightest = max(brightest, woven(tag, vec3(1.0), n, dot(n, eye) < 0 ? eye * -1 : eye).color.r);
+    }
+    std::printf("whites return up to %.4f\n", brightest);
+    require(brightest < 1.0001, "White cloth returns more light than it gets");
+}
+
 // Triangles seen exactly from the side have no footprint. The result has to stay a number.
 void degenerate(int tag) {
     offset = vec3(0.1, 0.2, 0.3);
@@ -180,6 +196,7 @@ int main() {
         distances(tag, tag == WOOL ? "wool" : "velvet");
         folds(tag);
         slants(tag);
+        whites(tag);
         degenerate(tag);
         shades(tag);
     }
