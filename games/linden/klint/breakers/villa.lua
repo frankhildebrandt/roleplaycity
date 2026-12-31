@@ -2,6 +2,7 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local Form = require("games.linden.klint.breakers.form")
+local elevation = require("games.linden.klint.breakers.elevation")
 local dwelling = require("games.linden.klint.breakers.dwelling")
 local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
 
@@ -76,7 +77,7 @@ end
 
 local seeds = {[0]=9,0,14}
 
--- Glass pavilions from afar and for closed houses. Where somebody lives, the real rooms stand behind the glass.
+-- Closed houses and the skyline keep the simple glass pavilions.
 local function masses(k,b,form)
     for n=0,#form do
         local m = form[n]
@@ -91,10 +92,14 @@ end
 return function(k,b)
     local w,d,p,form = b.w,b.d,b.palette,Form.of(b)
     local s = form.side
+    local wing = (w-3.58)/2
+    local x = -s*(wing/2+1.79)
     local lived = b.residents and k.detail<2
     local base = lived and 0.04 or 0.15
     k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,p.stone)
-    if lived then dwelling(k,b,form) else masses(k,b,form) end
+    if lived then dwelling(k,b,form)
+    elseif b.residents and k.detail==2 then elevation(k,b,form,x,wing,base)
+    else masses(k,b,form) end
     if b.variant==2 then
         local m = form[1]
         Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,M.roof+0x31363a)
@@ -103,8 +108,6 @@ return function(k,b)
     for _,m in ipairs(form.screens) do screen(k:at(m.x,m.level*Form.pitch,m.z),p,m.w,m.h) end
     if k.detail>1 then return end
     if not lived then entry(k:at(0,0,d/2-0.245),p,Form.entry) end
-    local wing = (w-3.58)/2
-    local x = -s*(wing/2+1.79)
     if b.garage then
         k:box(x,1.52,d/2-0.19,wing,3,0.38,p.stone)
         k:box(x,1.35,d/2+0.01,wing-0.34,2.53,0.046,p.metal)
