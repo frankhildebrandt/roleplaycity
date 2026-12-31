@@ -292,6 +292,7 @@ end
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
+    local distant = self.graphics and self.graphics.fronts or false
     self.widen = camera.widen
     window.begin()
     local sun = climate and climate.light or style.sun
@@ -307,7 +308,6 @@ function Scene:render(player, actors, camera, time, guides)
         local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
         if mood then renderer:mood(mood) end
         if climate.cells and style.fronts then
-            local distant = self.graphics and self.graphics.fronts or false
             renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z), distant)
             if distant and self.graphics.rainbow then renderer:rainbow(style.rainbow(climate)) end
         end
@@ -331,7 +331,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.marks:update(renderer, self.world, actors, self.avatars, camera.eye, time)
     end
     if self.wake and self.graphics and self.graphics.film.steam then
-        self.wake:update(renderer, self.world, actors, self.avatars, camera.eye, time)
+        self.wake:update(renderer, self.world, actors, self.avatars, camera.eye, time, distant)
     end
     if self.lawns and self.graphics and self.graphics.grass then
         self.lawns:update(renderer, self.world.grid, camera.eye)
