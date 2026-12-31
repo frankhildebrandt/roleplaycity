@@ -56,13 +56,14 @@ struct Grain {
 const float calm = 1.4;
 
 // Follow the view into the hollows of a material and return how far the visible place lies from the one on the surface,
-// in tiles. The highest stones touch the surface, so feet and wheels stand on them. Bent surfaces stay flat, because
-// their pattern is projected from the side.
+// in tiles. The highest stones touch the surface. Skip projections too oblique to follow the actual triangle.
 vec2 sunk(int layer, Face face, vec3 at, vec2 dx, vec2 dy) {
     float deep = relief * depthOf[layer] * (1.0 - smoothstep(6.0, 12.0, length(offset)));
     if (deep <= 0.0) return vec2(0.0);
-    vec3 view = normalize(offset), front = cross(face.side, face.up);
-    deep *= smoothstep(0.80, 0.95, abs(dot(front, normalize(cross(stepX, stepY)))));
+    vec3 area = cross(stepX, stepY), front = cross(face.side, face.up);
+    deep *= smoothstep(0.80, 0.95, abs(dot(front, area)) / max(length(area), 1e-12));
+    if (deep <= 0.0) return vec2(0.0);
+    vec3 view = normalize(offset);
     float facing = max(abs(dot(view, front)), 0.12);
     vec2 reach = along(face, view) * deep / facing * tilesPerMetre[layer];
     float mip = 0.5 * log2(max(length(dx) * length(dy), 1e-12)) + log2(float(textureSize(materialMap, 0).x));
@@ -75,32 +76,65 @@ vec2 sunk(int layer, Face face, vec3 at, vec2 dx, vec2 dy) {
     return reach * (depth - stride * above / min(above - last, -0.0001));
 }
 
-// The tone averages one, so paint decides the colour and a far wall looks just like a near one.
-Grain material(int layer, Face face, vec2 shift) {
-    float scale = tilesPerMetre[layer];
-    vec3 at = vec3(pattern(face, scale) + shift, layer);
-    vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
-    at.xy += sunk(layer, face, at, dx, dy);
-    vec4 texel = textureGrad(materialMap, at, dx, dy), shape = textureGrad(reliefMap, at, dx, dy);
-    vec3 mean = textureLod(materialMap, vec3(0.5, 0.5, layer), 16.0).rgb;
-    return Grain(sqrt(texel.rgb / max(mean, 0.01)), shape.xy * 2.0 - 1.004, texel.a, 1.0 - shape.z, shape.w);
-}
-
 // Everything the light has to know about a surface besides its colour.
 struct Finish {
     vec3 normal;
     float gloss, open;
 };
 
+struct GroundSample {
+    vec3 tone;
+    float height;
+    Finish finish;
+};
+
+// The tone averages one, so paint decides the colour and a far wall looks just like a near one.
+vec3 materialMean(int layer) {
+    return max(textureLod(materialMap, vec3(0.5, 0.5, layer), 16.0).rgb, 0.01);
+}
+
+Grain readGrain(vec4 texel, vec4 shape, vec3 mean) {
+    return Grain(sqrt(texel.rgb / mean), shape.xy * 2.0 - 1.004, texel.a, 1.0 - shape.z, shape.w);
+}
+
+Grain singleTile(int layer, Face face, vec2 shift) {
+    float scale = tilesPerMetre[layer];
+    vec3 at = vec3(pattern(face, scale) + shift, layer);
+    vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
+    at.xy += sunk(layer, face, at, dx, dy);
+    return readGrain(textureGrad(materialMap, at, dx, dy), textureGrad(reliefMap, at, dx, dy), materialMean(layer));
+}
+
+#include "minerals.glsl"
+
+Grain material(int layer, Face face, vec2 shift) {
+    if (mineral(layer)) return mineralPlane(layer, face, tilesFor(layer, shift), 1.0);
+    return singleTile(layer, face, shift);
+}
+
 void apply(Grain grain, Face face, inout vec3 color, inout Finish finish) {
     color *= grain.tone;
     finish = Finish(tilt(finish.normal, face, grain.slope), grain.gloss, grain.open);
 }
 
+// Pass level and the unperturbed unit normal of the terrain. The result carries a colour multiplier,
+// the blended height and a ready-to-light finish with a world-space normal, even on vertical rock.
+GroundSample groundMaterial(int layer, Face base, vec3 n) {
+    if (mineral(layer)) return triplanar(layer, base, n);
+    Grain g = singleTile(layer, base, vec2(0.0));
+    return GroundSample(g.tone, g.height, Finish(tilt(n, base, g.slope), g.gloss, g.open));
+}
+
 // Geometry painted with the tag of a material. Broad stains hide the repeats of the tile.
 void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
+    if (mineral(layer)) {
+        GroundSample surface = groundMaterial(layer, level, finish.normal);
+        color *= surface.tone * (1.0 + 0.24 * (noiseOn(outcrop, 0.053).r - 0.5));
+        finish = surface.finish;
+        return;
+    }
     Face face = faceOf(finish.normal, bent);
-    apply(material(layer, face, vec2(0.0)), face, color, finish);
+    apply(singleTile(layer, face, vec2(0.0)), face, color, finish);
     color *= 1.0 + 0.24 * (noiseOn(face, 0.053).r - 0.5);
 }
 
@@ -109,7 +143,7 @@ void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
 void canopy(int layer, float distanceToEye, vec3 view, inout vec3 color, inout Finish finish) {
     // Project on the actual triangle, independently of the rounded crown lighting.
     Face face = faceOf(normalize(cross(stepX, stepY)), true);
-    Grain leaves = material(layer, face, vec2(0.0));
+    Grain leaves = singleTile(layer, face, vec2(0.0));
     vec4 group = noiseOn(face, 0.71);
     float rim = 1.0 - abs(dot(finish.normal, view));
     vec3 bary = vec3(uv, 1.0 - uv.x - uv.y);
