@@ -2,11 +2,13 @@
 
 Auf dem Tisch vor dem Buchladen liegen ein Buch mit Lesezeichen und eine Brille.
 An der Werft führen Öltropfen von der Auffangwanne weg. Am Fischerweg stehen
-Verstärker und Gitarrenkoffer schon zum Abholen bereit. Vor dem Schollenstand
+Verstärker und Gitarrenkoffer schon zum Abholen bereit. Bei der Fischauktion
 läuft Schmelzwasser über das Pflaster. Im Hofkino hat jemand einen Schirm
-und Kopfhörer vergessen. Die 145 kleinen Szenen bestehen aus 724 von Hand
-gesetzten Details. Im [Katalog](#katalog) stehen die
-315 Modelle mit ihren festen IDs, Abmessungen und Fundorten.
+und Kopfhörer vergessen. Am Giebelhaus wächst Wegerich neben dem Fallrohr.
+
+Die 145 Szenen bestehen aus 726 von Hand gesetzten Details. Der
+[Katalog](#katalog) nennt für alle 316 Modelle in 23 Gruppen die festen IDs,
+Abmessungen und Fundorte.
 
 ## Eine Spur setzen
 
@@ -103,27 +105,29 @@ Boden muss der Anker schon durch bestehende Hindernisse für die Spielfigur
 gesperrt sein. Der Test lässt eigene Werkstattumbauten und bewegliche Objekte aus.
 
 Die [40 Ansichten](../tests/traces_graphics.lua) zeigen die Details in ihrer
-Umgebung. Der Test versetzt die Kamera
-achtmal leicht und zählt Pixel, deren Farbe wiederholt stark wechselt.
+Umgebung. Der Test versetzt die Kamera achtmal leicht und zählt Pixel, deren
+Farbe wiederholt stark wechselt.
 Im früheren Lauf mit 618 Details und 1.280 × 800 Pixeln waren es höchstens
-neun Pixel pro Ansicht.
-Die Seitenansicht `strandkorb` prüft auch die Dachkante.
-Seit Rückwand und Seitenstreben an der Unterseite des Dachs enden, fallen in
-diesem Bild zwei statt 2.897 Pixel auf. Beide liegen außerhalb der Dachkante.
+neun Pixel pro Ansicht. In der Seitenansicht `strandkorb` sank die Zahl von
+2.897 auf zwei, nachdem Rückwand und Seitenstreben an der Unterseite des
+Dachs endeten. Beide Pixel lagen außerhalb der Dachkante.
 
 ## Lokale Kosten
 
-Alle Modelle zusammen ergeben einmalig gezählt 39.568 Dreiecke. Auf der Karte
-verteilen sich 69.347 Dreiecke auf 78 Nahkacheln mit höchstens 3.414 je Kachel.
-Das reine Erzeugen der Spuren vor dem Upload dauert im Median 0,071 ms je
-belegter Kachel, im 95. Perzentil 0,255 ms.
+Die 316 Modelle haben zusammen 39.839 Dreiecke. Ihre 726 Platzierungen
+verteilen sich auf 78 Nahkacheln mit insgesamt 69.834 Dreiecken und
+höchstens 3.414 je Kachel.
+
+### Frühere Metal-Messung mit 724 Platzierungen
+
+Das reine Erzeugen der Spuren vor dem Upload dauerte damals je belegter
+Kachel im Median 0,071 ms und im 95. Perzentil 0,255 ms.
 
 Der [Kostenvergleich](../tests/traces_cost.lua) wechselt die Reihenfolge mit
 und ohne `Traces.draw` in derselben Szene. Pro Lauf folgen auf vier
 Aufwärmrunden 21 Messungen. Die Tabelle zeigt für jede Spalte den Median aus
-drei Läufen auf Metal mit 724 Platzierungen. Die ersten drei Zeilen messen
-den Neuaufbau derselben zwölf Kacheln einschließlich Upload und Freigabe.
-Die letzten zwei messen
+drei Läufen. Die ersten drei Zeilen messen den Neuaufbau derselben zwölf
+Kacheln einschließlich Upload und Freigabe. Die letzten zwei messen
 Zell- und Detailwechsel mit Cache. Nach der warmen Startansicht folgen je
 zwölf Schritte à sechs Meter vor und zurück. Die Zeiten gelten jeweils für
 den gesamten Durchlauf.
@@ -161,10 +165,10 @@ Sie beschreiben die lokalen Testläufe.
 
 X, Y und Z geben die **lokalen Minimal- und Maximalwerte in Millimetern** an,
 vor der Drehung und nach außen gerundet. Bei Rohren und Rundungen umschließen
-sie auch die äußersten möglichen Kanten. So reicht der Anker 434 mm hinter
-seinen Bezugspunkt und 292 mm davor. Die beiden letzten Spalten nennen je
-eine Platzierung und deren gerundete Weltkoordinaten in Metern. Die genauen
-Werte und Winkel stehen in den Ortsdateien.
+sie auch die äußersten möglichen Kanten. So reicht der Anker 433 mm hinter
+seinen Bezugspunkt und 289 mm davor. Die beiden letzten Spalten nennen die
+erste Platzierung im Plan und ihre gerundeten Weltkoordinaten in Metern.
+Die genauen Werte und Winkel stehen in den Ortsdateien.
 
 Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 
@@ -175,24 +179,25 @@ Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 | `spur_abplatzung` | -388…352 | 0…385 | 5…7 | 9 | Atelier · Materialproben | -19,20 / -3,09 |
 | `spur_ausgeblichen` | -259…259 | 0…340 | 5…11 | 11 | Druckerei · Plakatwand | -67,20 / -4,14 |
 | `spur_blechflicken` | -296…296 | 0…584 | 0…42 | 146 | Werft · Ölwechsel | 458,94 / 3522,19 |
-| `spur_eisenfahne` | -85…122 | 0…105 | 5…381 | 70 | Röstgut · Kaffeepause am Ablauf | -41,83 / -148,54 |
+| `spur_eisenfahne` | -85…122 | 0…105 | 0…381 | 55 | Röstgut · Kaffeepause am Ablauf | -41,83 / -148,54 |
 | `spur_farbprobe` | -167…159 | 3…306 | 5…9 | 14 | Atelier · Materialproben | -19,20 / -3,42 |
 | `spur_grauschleier` | -557…556 | 0…160 | 5…8 | 36 | Buchladen · Aushänge am Durchgang | 19,20 / -4,59 |
 | `spur_inventarmarke` | -130…130 | 0…152 | 5…8 | 20 | Kanalweg · alte Waschküche | -78,40 / 50,42 |
-| `spur_kehrsaum` | -478…425 | 0…110 | 5…154 | 146 | Seezoll · Sand am Auslauf | -172,42 / -193,28 |
+| `spur_kehrsaum` | -478…424 | 0…110 | 0…153 | 98 | Seezoll · Sand am Auslauf | -172,42 / -193,28 |
 | `spur_kleberand` | -161…161 | 6…204 | 5…9 | 9 | Buchladen · Aushänge am Durchgang | 19,20 / -3,51 |
-| `spur_mauergras` | -211…176 | 0…247 | 5…236 | 110 | Nordwall · zugewachsene Plattenfuge | -92,63 / -176,38 |
-| `spur_moospolster` | -390…335 | 0…137 | 5…126 | 197 | Nordwall · zugewachsene Plattenfuge | -93,23 / -176,38 |
+| `spur_mauergras` | -177…139 | 0…247 | 2…160 | 120 | Nordwall · zugewachsene Plattenfuge | -92,50 / -176,38 |
+| `spur_moospolster` | -389…335 | 0…137 | 0…126 | 195 | Nordwall · zugewachsene Plattenfuge | -93,23 / -176,38 |
 | `spur_papierboot` | -153…159 | 0…172 | 5…7 | 3 | Buchladen · Aushänge am Durchgang | 19,20 / -2,74 |
-| `spur_putzabrieb` | -374…376 | 0…241 | 5…160 | 109 | Nordwall · bröckelnder Sockel | -152,10 / -193,41 |
+| `spur_putzabrieb` | -374…376 | 0…241 | 0…160 | 113 | Nordwall · bröckelnder Sockel | -152,10 / -193,41 |
 | `spur_rissanker` | -208…208 | 0…1020 | 5…33 | 62 | Dachbodentag · zweite Abholung | 60,81 / -95,42 |
-| `spur_rollspur` | -386…399 | 5…113 | 5…178 | 40 | Nordwall · Spuren der Sackkarre | 180,76 / -193,41 |
+| `spur_rollspur` | -386…399 | 0…113 | 0…178 | 38 | Nordwall · Spuren der Sackkarre | 180,76 / -193,41 |
 | `spur_rostfahne` | -109…99 | 0…681 | 5…62 | 50 | Kanalweg · alte Waschküche | -77,32 / 50,42 |
-| `spur_rostnaht` | -74…126 | 0…816 | 5…8 | 14 | Werft · gebrochene Feder | 453,17 / 3505,81 |
-| `spur_salzkruste` | -143…124 | 0…215 | 5…126 | 67 | Alte Münze · Ausblühung am Radständer | -21,51 / -51,42 |
-| `spur_sockelriss` | -123…218 | 0…301 | 6…346 | 65 | Nordwall · bröckelnder Sockel | -151,57 / -193,41 |
-| `spur_spuelrand` | -126…129 | 0…104 | 6…505 | 113 | Seezoll · Sand am Auslauf | -173,21 / -193,17 |
+| `spur_rostnaht` | -58…63 | 0…799 | 5…7 | 45 | Werft · gebrochene Feder | 453,17 / 3505,81 |
+| `spur_salzkruste` | -148…129 | 0…175 | 0…82 | 162 | Alte Münze · Ausblühung am Radständer | -21,51 / -51,42 |
+| `spur_sockelriss` | -112…218 | 0…301 | 0…285 | 87 | Nordwall · bröckelnder Sockel | -151,57 / -193,41 |
+| `spur_spuelrand` | -127…129 | 0…104 | 0…505 | 89 | Seezoll · Sand am Auslauf | -173,21 / -193,17 |
 | `spur_sternaufkleber` | -136…136 | 14…250 | 6…11 | 38 | Druckerei · Plakatwand | -67,20 / -2,90 |
+| `spur_wegerich` | -83…77 | 0…114 | 4…105 | 60 | Giebelhaus · Gras am Rohrknick | -99,59 / -84,72 |
 | `spur_wellensticker` | -115…115 | 1…231 | 3…11 | 102 | Alte Werft · vor dem Stapellauf | 387,11 / 3522,19 |
 
 ### [Ausbesserungen](../games/linden/scenery/traces/models/repairs.lua) · Auflage
@@ -240,17 +245,17 @@ Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 |---|---:|---:|---:|---:|---|---:|
 | `spur_angelpose` | -151…168 | 0…62 | -31…31 | 88 | Westhafen · auf die Mole | -3541,74 / -669,22 |
 | `spur_angeltasche` | -201…201 | 0…381 | -122…143 | 128 | Westhafen · auf die Mole | -3541,56 / -668,87 |
-| `spur_anker` | -327…327 | 0…84 | -434…292 | 194 | Alte Werft · vor dem Stapellauf | 387,93 / 3522,63 |
+| `spur_anker` | -328…328 | 0…88 | -433…289 | 234 | Alte Werft · vor dem Stapellauf | 387,93 / 3522,63 |
 | `spur_auslegerlicht` | -99…99 | 0…248 | -99…99 | 156 | Tauwerk · Beschläge | 317,75 / 3505,53 |
 | `spur_echolot` | -156…156 | 0…278 | -86…86 | 58 | Westhafen · auf die Mole | -3542,03 / -668,81 |
-| `spur_fender` | -342…360 | 0…228 | -114…185 | 144 | Alte Werft · vor dem Stapellauf | 386,55 / 3522,56 |
+| `spur_fender` | -348…349 | 0…228 | -114…184 | 310 | Alte Werft · vor dem Stapellauf | 386,55 / 3522,56 |
 | `spur_fischwaage` | -230…230 | 0…492 | -164…169 | 226 | Westhafen · Tagesfang | -3467,91 / -742,59 |
-| `spur_hummerkorb` | -384…384 | 0…387 | -244…244 | 416 | Westhafen · Tagesfang | -3466,21 / -742,61 |
+| `spur_hummerkorb` | -384…384 | 0…387 | -244…244 | 266 | Westhafen · Tagesfang | -3466,21 / -742,61 |
 | `spur_ruderblatt` | -94…94 | 0…46 | -861…640 | 64 | Alte Werft · vor dem Stapellauf | 389,12 / 3522,56 |
 | `spur_schaelbrett` | -259…259 | 0…64 | -146…146 | 33 | Westhafen · Tagesfang | -3468,91 / -742,63 |
-| `spur_senklot` | -87…261 | 0…316 | -87…87 | 180 | Tauwerk · Beschläge | 318,43 / 3505,17 |
-| `spur_spierboje` | -191…220 | 0…802 | -191…191 | 122 | Alte Werft · vor dem Stapellauf | 385,85 / 3522,62 |
-| `spur_sturmlicht` | -113…113 | 0…432 | -113…113 | 212 | Netzhof · auf den Frachtkisten | 390,05 / 3539,46 |
+| `spur_senklot` | -76…261 | 0…308 | -87…87 | 130 | Tauwerk · Beschläge | 318,43 / 3505,17 |
+| `spur_spierboje` | -191…212 | 0…802 | -191…191 | 252 | Alte Werft · vor dem Stapellauf | 385,85 / 3522,62 |
+| `spur_sturmlicht` | -113…113 | 0…427 | -113…113 | 204 | Netzhof · auf den Frachtkisten | 390,05 / 3539,46 |
 
 ### [Flecken](../games/linden/scenery/traces/models/spills.lua) · Auflage
 
@@ -280,14 +285,14 @@ Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 | `spur_bruchkiste` | -416…416 | 0…412 | -261…261 | 181 | Kai drei · beschädigte Ladung | 535,91 / 3522,59 |
 | `spur_eiskiste` | -341…341 | 0…227 | -223…223 | 156 | Westhafen · Tagesfang | -3467,17 / -742,70 |
 | `spur_faltplane` | -407…407 | 0…216 | -280…296 | 61 | Westhafen · auf die Mole | -3540,04 / -668,83 |
-| `spur_fassdaube` | -294…294 | 0…754 | -294…294 | 244 | Kai drei · beschädigte Ladung | 539,18 / 3522,67 |
+| `spur_fassdaube` | -292…292 | 0…754 | -283…294 | 211 | Kai drei · beschädigte Ladung | 539,18 / 3522,67 |
 | `spur_frachtplombe` | -473…473 | 0…568 | -305…351 | 108 | Werft · neuer Rahmen | 329,50 / 3406,40 |
 | `spur_holzpalette` | -576…576 | 0…153 | -320…320 | 134 | Kai drei · beschädigte Ladung | 534,71 / 3522,61 |
 | `spur_packstroh` | -362…362 | 0…302 | -195…195 | 132 | Kai drei · beschädigte Ladung | 536,77 / 3522,74 |
-| `spur_paketrolle` | -514…514 | 0…174 | -87…87 | 144 | Kai drei · beschädigte Ladung | 537,63 / 3522,55 |
+| `spur_paketrolle` | -514…514 | 0…174 | -83…83 | 120 | Kai drei · beschädigte Ladung | 537,63 / 3522,55 |
 | `spur_sackkarre` | -236…236 | 0…1159 | -320…222 | 240 | Kai drei · beschädigte Ladung | 538,52 / 3522,66 |
-| `spur_segelsack` | -192…192 | 0…703 | -192…239 | 184 | Alte Werft · vor dem Stapellauf | 387,14 / 3522,68 |
-| `spur_spannband` | -347…475 | 0…64 | -150…150 | 132 | Kai drei · beschädigte Ladung | 534,63 / 3523,22 |
+| `spur_segelsack` | -205…181 | 0…719 | -191…206 | 308 | Alte Werft · vor dem Stapellauf | 387,14 / 3522,68 |
+| `spur_spannband` | -349…473 | 0…64 | -150…150 | 77 | Kai drei · beschädigte Ladung | 534,63 / 3523,22 |
 | `spur_umreifung` | -414…437 | 0…384 | -230…322 | 102 | Kai drei · beschädigte Ladung | 534,75 / 3522,56 |
 | `spur_wellblech` | -432…432 | 0…1140 | -45…48 | 111 | Werft · Blechwerkstatt | 461,14 / 3423,35 |
 
