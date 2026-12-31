@@ -54,8 +54,8 @@ local actions = {}
 
 function actions.units(files, lines)
     files.units = rows(lines, function(line)
-        local number, state, duty, phone, name = unpack(Wire.split(line, "\t"))
-        return {sign = tonumber(number), state = tonumber(state), duty = tonumber(duty), number = phone, name = name}
+        local number, state, title, phone, name = unpack(Wire.split(line, "\t"))
+        return {sign = tonumber(number), state = tonumber(state), title = title, number = phone, name = name}
     end)
 end
 

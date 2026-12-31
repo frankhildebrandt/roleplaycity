@@ -1,8 +1,6 @@
 -- The workshop on the server: who may do what to which car, the log, its history and the search.
 local Fixture = require("tests.economy.fixture")
-local Roster = require("games.linden.duty.roster")
 local Rooms = require("games.linden.duty.rooms")
-local Ranks = require("games.linden.duty.ranks")
 local Chassis = require("games.linden.vehicles.chassis")
 local Tuning = require("games.linden.vehicles.tuning")
 local Reach = require("games.linden.garage.reach")
@@ -24,19 +22,19 @@ local reasons = require("games.linden.garage.inbox").reasons
 local function refused(player, message, reason) assert(send(player, message) == reasons[reason], message) end
 
 -- The shift begins in the office of Tiefgang 12. It changes no clothes.
-world.roster = Roster.new()
-world.roster.list = {["Tara:0"] = 13, ["Emil:0"] = 2}
+world.roster.list = {["Tara:0"] = world.jobs.ranks[13], ["Emil:0"] = world.jobs.ranks[2]}
+for _, player in ipairs({mechanic, customer}) do world.roster:check(player) end
 local look = mechanic.state.look
 assert(not Game.action(world, mechanic, sim.players, "duty"))
 local room = Rooms.center(3)
 assert(not world:blocked(room.x, room.z, Game.radius) and Rooms.at(room) == 3)
 for _, p in ipairs({mechanic, customer}) do p.x, p.z, p.state.floor = room.x, room.z, room.floor end
 assert(not Game.action(world, customer, sim.players, "duty"), "The police has no locker here")
-assert(Game.action(world, mechanic, sim.players, "duty") and Ranks[mechanic.state.duty] == "Mechaniker")
-assert(Game.state.decode(Game.state.encode(mechanic.state)).duty == 13 and mechanic.state.look == look)
+assert(Game.action(world, mechanic, sim.players, "duty") and mechanic.state.duty == 11)
+assert(Game.state.decode(Game.state.encode(mechanic.state)).duty == 11 and mechanic.state.look == look)
 local saved = assert(require("games.linden.character.save").encode(mechanic))
 local again = Game.spawn(9, "Tara")
-assert(require("games.linden.character.save").restore(world, again, {}, saved, Game.radius) and again.state.duty == 13)
+assert(require("games.linden.character.save").restore(world, again, {}, saved, Game.radius) and again.state.duty == 11)
 assert(Game.characters.equip(mechanic, look), "Mechanics may change their own clothes")
 sim.service.records.units:update()
 assert(not mechanic.unit and not inbox.files.units, "The files belong to the police and the clinic")
@@ -83,20 +81,20 @@ assert(send(mechanic, "garage repair 21") == "repair" and car.damage == 0 and ca
 
 -- The history of a car is for everybody who works on it, the whole log for the upper grades and the server team.
 send(mechanic, "garage car 21 999999999")
-local log = inbox.garage.logs["car 21 999999999"]
+local log = inbox.garage.answers["car 21 999999999"]
 assert(#log.rows == 3 and not log.more and log.rows[1].action == "repair" and log.rows[1].before == "40")
 local first = log.rows[3]
 assert(first.name == "Tara West" and first.account == "Tara" and first.role == "tuner" and first.driver == "Emil West")
 assert(first.before == Tuning.stock and first.after == sport and math.abs(first.at - clock.unix()) < 5)
 refused(mechanic, "garage all 999999999", "rights")
-world.roster.list["Tara:0"] = 14
+world.roster.list["Tara:0"] = world.jobs.ranks[14]
 world.roster:check(mechanic)
 shop:update()
 assert(inbox.garage.reads)
 local function search(text)
     local place = "all 999999999" .. text
     send(mechanic, "garage " .. place)
-    return #inbox.garage.logs[place].rows
+    return #inbox.garage.answers[place].rows
 end
 assert(search("") == 3 and search(" emil") == 3 and search(" lh-21") == 3 and search(" lh-22") == 0 and search(" TARA") == 3)
 
@@ -116,7 +114,7 @@ local seen, before = {}, 999999999
 repeat
     local place = ("all %d zoe"):format(before)
     send(mechanic, "garage " .. place)
-    log = inbox.garage.logs[place]
+    log = inbox.garage.answers[place]
     for _, entry in ipairs(log.rows) do
         assert(not seen[entry.id])
         seen[entry.id], before = true, entry.id
@@ -126,12 +124,12 @@ local count = 0
 for _ in pairs(seen) do count = count + 1 end
 assert(count == 120)
 local long = ("Ö"):rep(32)
-for _ = 1, Logbook.page do
+for _ = 1, Logbook.size do
     shop.logbook:add({name = long, account = ("a"):rep(16), role = "tuner", car = 21, kind = 10, driver = long, action = "fit", before = sport, after = sport})
 end
 send(mechanic, "garage car 21 999999999")
-log = inbox.garage.logs["car 21 999999999"]
-assert(#log.rows == Logbook.page and log.more and #f.sent[#f.sent - 1][2] < 15000)
+log = inbox.garage.answers["car 21 999999999"]
+assert(#log.rows == Logbook.size and log.more and #f.sent[#f.sent - 1][2] < 15000)
 
 -- The server team needs no shift. Without either, a request that is already on its way changes nothing.
 mechanic.state.duty = nil

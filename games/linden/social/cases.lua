@@ -1,15 +1,29 @@
--- Emergency calls as a phone sees them: the crew on duty reads all open cases, a caller learns who is coming.
+-- The hotlines as a phone sees them: who can be reached, the open messages for those who signed on, and for a caller
+-- who is coming.
 local Text = require("games.linden.social.text")
-local Cases = {departments = {"Polizei", "Klinik"}}
+local Wire = require("games.linden.records.wire")
+local Cases = {}
 
 local actions = {}
 
-function actions.crew(inbox, detail)
-    local police, clinic = detail:match("^(%d+) (%d+)$")
-    if police then inbox.crew = {tonumber(police), tonumber(clinic)} end
+function actions.lines(inbox, detail)
+    inbox.lines = {}
+    for line in detail:gmatch("[^\n]+") do
+        local number, count, name = unpack(Wire.split(line, "\t"))
+        if name and Text.valid(name) then
+            inbox.lines[#inbox.lines + 1] = {number = tonumber(number), count = tonumber(count), name = name}
+        end
+    end
 end
 
 function actions.list(inbox) inbox.cases = {} end
+
+function actions.desk(inbox, on)
+    local before = inbox.hotline
+    inbox.hotline = on == "1"
+    if before and not inbox.hotline then inbox:notify("Hotline", "Du bist abgemeldet.", "rescue")
+    elseif inbox.hotline and not before then inbox:notify("Hotline", "Du bist angemeldet und nimmst Anrufe entgegen.", "rescue") end
+end
 
 function actions.open(inbox, detail)
     local id, number, x, z, age, name, text, helper =
@@ -21,7 +35,7 @@ function actions.open(inbox, detail)
         if known.id == case.id then inbox.cases[i] = case return end
     end
     table.insert(inbox.cases, 1, case)
-    if tonumber(age) == 0 and not case.helper then inbox:notify("Notruf · " .. name, text, "rescue") end
+    if tonumber(age) == 0 and not case.helper then inbox:notify("Hotline · " .. name, text, "rescue") end
 end
 
 function actions.close(inbox, id)
@@ -31,22 +45,24 @@ function actions.close(inbox, id)
 end
 
 function actions.sent(inbox, detail)
-    local department, count = detail:match("^([12]) (%d+)$")
-    if not department then return end
+    local count, name = detail:match("^(%d+) (.+)$")
+    if not count or not Text.valid(name) then return end
     inbox.alarm = nil
-    local note = count == "0" and "Gerade ist niemand im Dienst." or "Dein Notruf ist angekommen."
-    inbox:notify(Cases.departments[tonumber(department)], note, "rescue")
+    inbox:notify(name, count == "0" and "Gerade sitzt niemand an der Hotline." or "Deine Nachricht ist angekommen.", "rescue")
 end
 
 function actions.help(inbox, detail)
-    local department, name = detail:match("^([12]) (.+)$")
-    if department and Text.valid(name) then
-        inbox:notify(Cases.departments[tonumber(department)], name .. " ist unterwegs", "rescue")
-    end
+    local job, name = detail:match("^([^\n]+)\n([^\n]+)$")
+    if job and Text.valid(job) and Text.valid(name) then inbox:notify(job, name .. " ist unterwegs", "rescue") end
+end
+
+-- Somebody reached this operator over the hotline. The call itself rings like any other.
+function actions.ring(inbox, name)
+    if Text.valid(name) then inbox:notify("Hotline " .. name, "Anruf für dich", "call") end
 end
 
 function Cases.receive(inbox, data)
-    local action, detail = data:match("^(%a+) ?(.*)$")
+    local action, detail = data:match("^(%a+) ?\n?(.*)$")
     if actions[action] then actions[action](inbox, detail) end
 end
 

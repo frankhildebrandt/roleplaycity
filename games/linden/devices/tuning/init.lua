@@ -1,6 +1,7 @@
 -- The app of Tiefgang 12 on the tablet: the cars nearby, their fuel, damage and history, and the log of all changes.
 local Reach = require("games.linden.garage.reach")
 local Field = require("games.linden.devices.field")
+local Stack = require("games.linden.devices.stack")
 local Widgets = require("games.linden.devices.widgets")
 local Screen = {title = "Tiefgang 12", label = "Tiefgang", kind = "Werkstatt", icon = "tuning", color = 0x212134, ink = 0x52ead2,
                 device = "tablet"}
@@ -16,32 +17,11 @@ local function context(view, hud, time)
     local c = hud:sheet("tuning")
     c.pages, c.search = c.pages or {{name = "near"}}, c.search or Field.new(32)
     c.view, c.hud, c.time, c.garage = view, hud, time, view.inbox.garage
+    c.store, c.prefix = c.garage, "garage"
     c.page = c.pages[#c.pages]
     if c.page.name == "log" and not c.garage.reads then c.pages, c.page = {{name = "near"}}, {name = "near"} end
     c.car = c.page.car and view.world.vehicles.list[c.page.car]
     return c
-end
-
-local function go(c, page)
-    c.hud.scroll = 0
-    c.pages[#c.pages + 1] = page
-end
-
--- Fetch a log once and keep it until a change makes it old. An answer that got lost is asked for again.
-local function fetch(c, place)
-    local logs, since = c.garage.logs, clock.now() - (c.askedAt or -9)
-    if logs[place] or since < 0.5 or c.asked == place and c.known == logs and since < 3 then return logs[place] end
-    c.asked, c.known, c.askedAt = place, logs, clock.now()
-    c.hud:send("garage " .. place)
-end
-
-local function toast(ui, c)
-    local reply = c.garage.reply
-    if not reply or clock.now() - reply.at > 4 then return end
-    local text = reply.reason or "Erledigt und protokolliert."
-    local w = math.min(ui.w - 270, ui.fonts.bold:width(text, 16, 0) + 32)
-    overlay.rect(ui.w - 64 - w, 40, w, 34, 11, Screen.color)
-    ui:text(text, ui.w - 64 - w / 2, 57, 16, reply.reason and 0xff9aae or Screen.ink, w - 20, "center", "bold")
 end
 
 function Screen.available(view)
@@ -50,10 +30,7 @@ end
 
 function Screen.back(hud)
     local c = hud:sheet("tuning")
-    if not c.pages or #c.pages < 2 then return "home" end
-    table.remove(c.pages)
-    hud.scroll = 0
-    return "tuning"
+    return c.pages and Stack.back(c) and "tuning" or "home"
 end
 
 function Screen.field(hud, view)
@@ -67,22 +44,22 @@ function Screen.draw(ui, view, hud, time)
     if #c.pages == 1 and c.garage.reads then
         top = Widgets.tabs(ui, {"In der Nähe", "Protokoll"}, c.page.name == "log" and 2 or 1, top)
     end
-    pages[c.page.name].draw(ui, {x = 26, y = top, w = ui.w - 52, h = ui.h - 36 - top}, c, fetch)
-    toast(ui, c)
+    pages[c.page.name].draw(ui, {x = 26, y = top, w = ui.w - 52, h = ui.h - 36 - top}, c, Stack.fetch)
+    Stack.toast(ui, c, "Erledigt und protokolliert.", Screen)
 end
 
 local presses = {}
 
 function presses.tab(value, c)
-    c.pages, c.hud.scroll = {{name = tabs[tonumber(value)]}}, 0
+    Stack.open(c, {name = tabs[tonumber(value)]})
 end
 
-function presses.car(value, c) go(c, {name = "car", car = tonumber(value)}) end
+function presses.car(value, c) Stack.go(c, {name = "car", car = tonumber(value)}) end
 
 function presses.entry(value, c)
-    for _, log in pairs(c.garage.logs) do
+    for _, log in pairs(c.garage.answers) do
         for _, entry in ipairs(log.rows) do
-            if entry.id == tonumber(value) then return go(c, {name = "entry", entry = entry}) end
+            if entry.id == tonumber(value) then return Stack.go(c, {name = "entry", entry = entry}) end
         end
     end
 end

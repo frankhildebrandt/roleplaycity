@@ -4,6 +4,7 @@ local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
 local Files = require("tests.database_records")
 local Garage = require("tests.database_garage")
+local Jobs = require("tests.database_jobs")
 local History = require("games.linden.social.history")
 local Consent = require("games.linden.character.consent")
 
@@ -120,12 +121,13 @@ assert(count("phones") == 2 and again.numbers[fresh.number].name == "Emil" and c
 
 Files(last)
 Garage(last)
+Jobs(last)
 
 -- A step that fails leaves no trace, and an older server still works with a newer database.
-local steps = {Schema[1], Schema[2], Schema[3], "CREATE TABLE half (id integer); SELECT nonsense"}
+local steps = {Schema[1], Schema[2], Schema[3], Schema[4], "CREATE TABLE half (id integer); SELECT nonsense"}
 assert(not pcall(last.migrate, last, steps))
 last = connect()
-assert(last:read("SELECT to_regclass('half') IS NULL")[1][1] == "t" and count("schema_steps") == 3)
+assert(last:read("SELECT to_regclass('half') IS NULL")[1][1] == "t" and count("schema_steps") == 4)
 last:read("INSERT INTO schema_steps VALUES (99)")
 last:migrate(Schema)
 assert(count("phones") == 3)
@@ -140,4 +142,4 @@ assert(victim:flush(5))
 io.stderr = stderr
 assert(count("phones WHERE figure = 'Nora:0'") == 1)
 last:read("DROP SCHEMA roleplaycity_test CASCADE")
-print("PostgreSQL: restart, contacts, posts, files, workshop, reset, migration and lost connection passed")
+print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, reset, migration and lost connection passed")

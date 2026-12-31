@@ -23,7 +23,14 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
-local function read(camera, dt, dispatch, me, inbox)
+-- At the loudspeaker F listens, with shift it talks. Without anything to operate it reaches for a thing nearby.
+local function handle(view)
+    local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
+    if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
+    return deed or "take"
+end
+
+local function read(camera, dt, dispatch, me, inbox, view)
     if not window.focused() then return 0, 0, false, false end
     local screen
     if input.pressed(key.f2) or pressed("P") then screen = "phone"
@@ -49,10 +56,7 @@ local function read(camera, dt, dispatch, me, inbox)
     Gamepad.look(camera, dt, me and me.state and me.state.car)
 
     if pressed("E") and not (me and me.boarding) then dispatch("use") end
-    if pressed("F") then
-        dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock"
-            or require("games.linden.klint.kcpd.lobby.loudspeaker").near(me) and (input.down(key.shift) and "talk" or "listen") or "take")
-    end
+    if pressed("F") then dispatch(handle(view)) end
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch("fall") end

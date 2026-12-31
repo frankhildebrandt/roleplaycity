@@ -37,7 +37,7 @@ local function summary(ui, a, c, x, w)
     ui:text(Money.format(cents), x, y + 20, 27, ui.theme.ink, w, nil, "bold")
     ui:text(minutes > 0 and minutes .. " Minuten Haft" or "Keine Haft", x, y + 48, 16, ui.theme.soft, w)
     local ready = page.person and next(page.counts) and c:may("ticket")
-    local issue = not c:may("ticket") and "Ab " .. require("games.linden.duty.ranks")[2] or "Ausstellen"
+    local issue = not c:may("ticket") and "Darf dein Rang nicht" or "Ausstellen"
     ui:button("@issue", issue, x, y + 70, w, 44, not ready and ui.theme.quiet or nil, not ready and ui.theme.soft or nil)
     ui:text("Die Rechnung geht an Langford Pay.", x, y + 130, 14, ui.theme.soft, w)
 end

@@ -1,6 +1,7 @@
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Game = require("games.linden")
+local shift = require("tests.shift")
 local Signal = require("tests.signal")
 local Look = require("games.linden.character.look")
 
@@ -109,7 +110,7 @@ assert(os.date("!%H", math.floor(a.environment:at(now).stamp)) == "21")
 assert(b.players[b.id].state.look == Game.spawn(b.id, "Clara").state.look)
 
 -- A long report crosses several datagrams in both directions, any other long message is ignored.
-first.state.duty = 3
+shift(first, 3)
 await(function() return a.inbox.files.units end)
 local page = ("Ö"):rep(900)
 a:action("app write news " .. page)
@@ -118,7 +119,7 @@ await(function() return a.inbox.files.outcome end)
 a:action("app file read " .. a.inbox.files.outcome.saved)
 await(function() return a.inbox.files.answers.record end)
 assert(a.inbox.files.answers.record.values[3] == page and not next(b.inbox.files.answers) and not b.inbox.files.units)
-first.state.duty = nil
+shift(first)
 await(function() return not a.inbox.files.units end)
 await(function() return server.sim.tick >= first.nextAction end)
 a:action("travel:kap")
@@ -153,9 +154,9 @@ b:action("use")
 await(function() return not a.open[gate.id] and not b.open[gate.id] end)
 
 -- Only the officer needs a roster entry. Both sessions must see the same vest and rank.
-local roster = require("games.linden.duty.roster").new()
-roster.list["Anna:0"] = 3
-server.sim.world.roster = roster
+local roster = server.sim.world.roster
+roster.list["Anna:0"] = server.sim.world.jobs.ranks[3]
+roster:check(west)
 west.x, west.z, west.state.floor = 620, 12008.5, 1
 east.x, east.z, east.state.floor = 622, 12008.5, 1
 await(function() return ready() and not west.state.activity and b.players[a.id] and b.players[a.id].z > 12000 end)

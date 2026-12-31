@@ -52,7 +52,8 @@ end
 
 return function(hud, view, time)
     local dark = hud.memory:get("dark") == "1" and hud.app ~= "map"
-    local ui = Frame.new(hud.fonts, hud.device, dark and Theme.dark or Theme.light)
+    local kind = hud.desk and hud.device == "tablet" and "desk" or hud.device
+    local ui = Frame.new(hud.fonts, kind, dark and Theme.dark or Theme.light)
     ui.time = view.stamp and os.date("!%H:%M", math.floor(view.stamp)) or os.date("%H:%M")
     hud.frame = ui
     ui:begin()

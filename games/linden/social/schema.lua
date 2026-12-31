@@ -1,6 +1,6 @@
--- Tables of the phone, of the files as the second and of the workshop as the third step. One text per step. Never
--- change a published step, add the next one below it. The previous server version must still be able to work with the
--- result, because a failed release returns to it.
+-- Tables of the phone, of the files as the second, of the workshop as the third and of the jobs as the fourth
+-- step. One text per step. Never change a published step, add the next one below it. The previous server version must
+-- still be able to work with the result, because a failed release returns to it.
 return {[[
 CREATE TABLE phones (
     number integer PRIMARY KEY CHECK (number BETWEEN 100000 AND 999999),
@@ -45,4 +45,5 @@ CREATE TABLE consents (
     agreed_at timestamptz NOT NULL,
     PRIMARY KEY (account, version)
 )
-]], require("games.linden.records.schema"), require("games.linden.garage.schema")}
+]], require("games.linden.records.schema"), require("games.linden.garage.schema"),
+require("games.linden.jobs.schema")}

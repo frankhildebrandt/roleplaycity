@@ -8,7 +8,7 @@ local Shelf = require("games.linden.garage.shelf")
 
 return function(database)
     local world = World.new(Game.layout)
-    local fleet, log = Fleet.new(world), Logbook.new(database)
+    local fleet, log = Fleet.new(world), Logbook:new(database)
     local function build(car, choices)
         local fit, before = Tuning.decode(car.spec, car.code), car.code
         for key, value in pairs(choices) do fit[key] = value end
@@ -26,7 +26,7 @@ return function(database)
     assert(database:flush(5))
     database:read("UPDATE car_fits SET kind = kind + 1 WHERE car = 22")
 
-    local again, book = Fleet.new(world), Logbook.new(database)
+    local again, book = Fleet.new(world), Logbook:new(database)
     Shelf.load(database, again)
     assert(again.list[21].code == car.code and again.list[21].fit.power == 35 and again.list[22].code == Tuning.stock)
     assert(#book.list == 4 and book.serial == log.serial)
@@ -43,6 +43,6 @@ return function(database)
     book:add({name = "Zoe", account = "Zoe", role = "admin", car = 3, kind = 1, driver = "", action = "repair", before = "1", after = "0"})
     Logbook.most = most
     assert(database:flush(5))
-    local rows = Logbook.new(database).list
+    local rows = Logbook:new(database).list
     assert(#rows == 4 and rows[1].id == 2 and rows[4].id == 5)
 end

@@ -199,7 +199,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop
+              touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
               vehicle_power suspension vehicle_damage instruments stations
               maintenance
               drivetrain
@@ -236,7 +236,7 @@ set_tests_properties(
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles
-    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop maintenance
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs maintenance
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher

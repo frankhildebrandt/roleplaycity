@@ -61,15 +61,16 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | Rooftalk | Kurze öffentliche Beiträge mit Herzen und Antworten. Die neuesten 200 bleiben stehen. |
 | Ledger | Kleinanzeigen mit deiner Nummer, höchstens fünf pro Figur, jeweils für 14 Tage. |
 | Rookfold Files | [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) von Polizei und Klinik. Nur auf dem Tablet und nur im Dienst. |
+| Jobs | [Dienst, Hotline, Fuhrpark und Personal](jobs.md). Nur auf dem Tablet, für Figuren mit Job und die Serverleitung. |
 | Tiefgang 12 | [Umbau, Tank, Reparatur und Protokoll](autos.md#umbauten-durch-die-werkstatt) für Autos in der Nähe. Nur auf dem Tablet, für Mechaniker im Dienst und die Serverleitung. |
-| Notruf | Meldung an die Polizei oder die Klinik mit deinem Standort. Du siehst vorher, wie viele dort im Dienst sind. |
+| Notruf | Die [Hotlines](jobs.md#hotline) von Polizei, Klinik und allen anderen Jobs. Du rufst an oder schickst eine Nachricht mit deinem Standort. Vorher siehst du, wie viele Leute gerade erreichbar sind. |
 | Marlow Notes | 20 Notizen mit je 1.000 Zeichen. Sie bleiben auf deinem Computer. |
 | Rechner | Rechnet der Reihe nach, auch über die Tastatur. |
 | Anzeige | Fünf Hintergründe, helle oder dunkle Darstellung und vier Klingeltöne. |
 
-Eigene Beiträge löscht ihr selbst. Das Team kann bei Rooftalk und bei den Kleinanzeigen jeden Beitrag entfernen. Zwischen zwei Beiträgen liegen 20 Sekunden, zwischen zwei Notrufen 30.
+Eigene Beiträge löscht ihr selbst. Das Team kann bei Rooftalk und bei den Kleinanzeigen jeden Beitrag entfernen. Zwischen zwei Beiträgen liegen 20 Sekunden, zwischen zwei Nachrichten an eine Hotline 30.
 
-Im [Dienst](dienst.md) zeigt **Notruf** zusätzlich die offenen Einsätze der eigenen Abteilung. **Übernehmen** meldet der anrufenden Person, wer unterwegs ist. **Karte** führt zum Ort, **Erledigt** schließt den Einsatz für alle. Nach 30 Minuten verschwindet er von selbst.
+Wer im [Dienst](dienst.md) an der Hotline sitzen darf, meldet sich unter **Meine Hotline** an und ab. Erst danach kommen Anrufe und die offenen Nachrichten. **Übernehmen** meldet der anrufenden Person, wer unterwegs ist. **Karte** führt zum Ort, **Erledigt** schließt die Nachricht für alle. Nach 30 Minuten verschwindet sie von selbst.
 
 Ein Tippen auf die Uhrzeit öffnet die **Mitteilungen** mit den letzten 32 Ereignissen.
 

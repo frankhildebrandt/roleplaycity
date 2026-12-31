@@ -39,7 +39,7 @@ assert(not has("tuning"), "The app belongs to the workshop and the server team")
 step({key = key.escape})
 hud:tune(car, inbox)
 assert(not hud.preview)
-me.state.duty = 14
+test.shift(me, 14)
 shop:update()
 step({key = t}, "umbau-start")
 click("tuning")
@@ -56,7 +56,7 @@ click("@fuel 100")
 settle()
 click("@repair")
 settle()
-assert(car.energy == 1 and car.damage == 0 and #inbox.garage.logs["car 21 999999999"].rows == 2)
+assert(car.energy == 1 and car.damage == 0 and #inbox.garage.answers["car 21 999999999"].rows == 2)
 
 -- The drawing board opens from the tablet, works on a copy and returns with the changed car.
 click("@build")
@@ -85,7 +85,7 @@ assert(not hud.preview)
 step({key = t})
 if hud.app ~= "tuning" then click("tuning") end
 settle("umbau-wagen")
-assert(#inbox.garage.logs["car 21 999999999"].rows == 3)
+assert(#inbox.garage.answers["car 21 999999999"].rows == 3)
 click("@entry 3")
 settle("umbau-eintrag")
 click("back")
@@ -96,16 +96,16 @@ for i = 1, 90 do
 end
 click("@tab 2")
 settle("umbau-protokoll")
-click("@older " .. inbox.garage.logs["all 999999999"].rows[50].id)
+click("@older " .. inbox.garage.answers["all 999999999"].rows[50].id)
 settle("umbau-protokoll-alt")
 click("@newest")
 step({chars = {string.byte("mira", 1, -1)}})
 step({key = key.enter})
 settle("umbau-suche")
-assert(#inbox.garage.logs["all 999999999 mira"].rows == 33, "Thirty changes by Mira and three with Mira at the wheel")
+assert(#inbox.garage.answers["all 999999999 mira"].rows == 33, "Thirty changes by Mira and three with Mira at the wheel")
 
 -- A mechanic of a lower grade loses the log at once, and the end of the shift closes the app.
-me.state.duty = 12
+test.shift(me, 12)
 shop:update()
 settle()
 assert(not has("@tab 2") and has("@car 21"))
@@ -118,7 +118,7 @@ for tab = 1, #hud.preview.tabs do
     build("tab", tab)
     step(nil, "umbau-klein-" .. tab)
 end
-me.state.duty = nil
+test.shift(me)
 shop:update()
 step()
 assert(not hud.preview)

@@ -142,6 +142,7 @@ if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
 if arg[2] == "files" then return require("tests.files_graphics") end
 if arg[2] == "tiefgang" then return require("tests.tiefgang_graphics") end
+if arg[2] == "jobs" then return require("tests.jobs_graphics") end
 if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end

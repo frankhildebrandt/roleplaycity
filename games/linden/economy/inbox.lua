@@ -61,11 +61,15 @@ return function(inbox, data)
         inbox.warning = {text = "Du bist wieder bei Bewusstsein.", untilTime = clock.now() + 4}
         return
     end
-    local pay = Money.read(data:match("^salary (%d+)$"))
-    if pay then
-        inbox.credit = {kind = "salary", amount = pay}
-        Ledger.credit(inbox, "Grundgehalt", pay)
-        return inbox:notify("Grundgehalt", Money.format(pay) .. " aufs Konto", "bank")
+    local basic, wage = data:match("^salary (%d+) (%d+)$")
+    basic, wage = Money.read(basic), Money.read(wage) or 0
+    if basic then
+        inbox.credit = {kind = "salary", amount = basic + wage}
+        Ledger.credit(inbox, "Grundgehalt", basic)
+        if wage == 0 then return inbox:notify("Grundgehalt", Money.format(basic) .. " aufs Konto", "bank") end
+        local job = inbox.job and inbox.job.name or "Job"
+        Ledger.credit(inbox, "Zuschlag " .. job, wage)
+        return inbox:notify("Gehalt", ("%s aufs Konto, davon %s von %s"):format(Money.format(basic + wage), Money.format(wage), job), "bank")
     end
     local key = data:match("^note (%a+)$")
     if key then Conditions.note(inbox, key) end

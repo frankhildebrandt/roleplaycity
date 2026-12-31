@@ -1,4 +1,5 @@
 local Text = require("games.linden.social.text")
+local KCPD = require("games.linden.duty.kcpd")
 local Closet = require("games.linden.closet")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
@@ -10,13 +11,15 @@ local Cases = require("games.linden.social.cases")
 local Log = require("games.linden.social.log")
 local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
+local Jobs = require("games.linden.jobs.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
 
 function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
-                         boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), bills = {}, ink = {}, streams = {}}, Inbox)
+                         boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
+                         bills = {}, ink = {}, streams = {}}, Inbox)
 end
 
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
@@ -78,23 +81,20 @@ end
 
 local actions = {}
 
+local function title(self)
+    return self.job and self.job.name .. " · " .. self.job.title or "Dienst"
+end
+
 function actions.kcpd(self, detail)
-    local KCPD = require("games.linden.duty.kcpd")
-    local rank, vest = detail:match("^([1-5]) ([0-3])$")
-    if rank then
-        local item = KCPD.vests[tonumber(vest)] or "Dienstuniform"
-        self:notify("KCPD · " .. KCPD.ranks[tonumber(rank)], item .. " · Umschalt+K für Westen")
-    end
+    local vest = detail:match("^[1-5] ([0-3])$")
+    if not vest then return end
+    self:notify(title(self), (KCPD.vests[tonumber(vest)] or "Dienstuniform") .. " · Umschalt+K für Westen", "jobs")
 end
 
 function actions.duty(self, detail)
-    local Ranks = require("games.linden.duty.ranks")
-    local duty = tonumber(detail)
-    local rank = Ranks[duty]
-    if Ranks.department(duty) == 3 then self:notify("Tiefgang 12 · " .. rank, "Die Werkstatt liegt auf deinem Tablet", "tuning")
-    elseif rank then self:notify("Dienst angetreten", rank .. " · Y halten zum Funken")
-    elseif detail == "0" then self:notify("Dienst beendet", "Du bist wieder privat unterwegs")
-    else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
+    if detail == "0" then self:notify("Dienst beendet", "Du bist wieder privat unterwegs", "jobs")
+    elseif tonumber(detail) then self:notify(title(self), "Dienst angetreten · Y halten zum Funken", "jobs")
+    else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Job und Standort.", "jobs") end
 end
 
 -- Another number belongs to another figure, so its contacts replace those of the previous one.
@@ -142,7 +142,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

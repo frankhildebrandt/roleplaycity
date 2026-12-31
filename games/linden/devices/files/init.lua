@@ -4,8 +4,7 @@
 --   draw(ui, area, c)            c is the context below, c.data the answer
 --   press(verb, value, c)        submit(c) for Enter        next(c) for Tab
 local Kinds = require("games.linden.records.kinds")
-local Rights = require("games.linden.records.rights")
-local Ranks = require("games.linden.duty.ranks")
+local Own = require("games.linden.jobs.own")
 local Icons = require("games.linden.devices.icons")
 local Screen = {title = "Rookfold Files", label = "Rookfold", kind = "Dienstakte", icon = "files", color = 0x1e3032,
                 ink = 0xe39c54, device = "tablet"}
@@ -31,16 +30,16 @@ local Context = {}
 Context.__index = Context
 
 local function context(view, hud, time)
-    local files, duty = view.inbox.files, view.me.state.duty
+    local files = view.inbox.files
     if #files.pages == 0 then files.pages[1] = {name = "overview"} end
     local page, mine = files.pages[#files.pages], nil
     for _, unit in ipairs(files.units or {}) do if unit.number == view.inbox.number then mine = unit end end
     return setmetatable({view = view, hud = hud, files = files, time = time, page = page, screen = pages[page.name],
-                         duty = duty, department = Ranks.department(duty), unit = mine}, Context)
+                         department = Own.base(view), unit = mine}, Context)
 end
 
 function Context:may(right)
-    return Rights.may(self.duty, right)
+    return Own.may(self.view, right)
 end
 
 function Context:send(message)
@@ -158,7 +157,8 @@ local function toast(ui, c)
 end
 
 function Screen.available(view)
-    return view.me ~= nil and Ranks.uniform(view.me.state.duty) ~= nil
+    local base = Own.base(view)
+    return (base == 1 or base == 2) and Own.may(view, "apps")
 end
 
 function Screen.badge(inbox)

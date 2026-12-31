@@ -2,13 +2,14 @@
 local Wire = require("games.linden.records.wire")
 local Money = require("games.linden.economy.money")
 local Fixture = require("tests.economy.fixture")
+local shift = require("tests.shift")
 local f = Fixture.new()
 local now, unix = 1000000, clock.unix
 clock.unix = function() return now end
 
 local function join(id, name, duty)
     local player = f:join(id, name)
-    player.state.duty = duty
+    if duty then shift(player, duty) end
     return player
 end
 
@@ -201,7 +202,8 @@ send(officer, "chat Bin am Kai")
 assert(answer(chief, "say")[2]:find("Bin am Kai") and not answer(doctor, "say") and not answer(civilian, "say"))
 send(chief, "log")
 assert(#answer(chief, "log") > 10)
-officer.state.duty, f.sent = nil, {}
+shift(officer)
+f.sent = {}
 records.units:update()
 assert(answer(officer, "off") and #answer(chief, "units") == 2)
 send(officer, "list report ")

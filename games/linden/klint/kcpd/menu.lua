@@ -1,20 +1,27 @@
 local Lift = require("games.linden.klint.kcpd.lift")
-local Loudspeaker = require("games.linden.klint.kcpd.lobby.loudspeaker")
+local Hands = require("games.linden.jobs.hands")
 local Panel = require("games.linden.ui.panel")
 local Menu = {}
 Menu.__index = Menu
 
-function Menu.prompt(p,fonts,world)
-    local door = world and require("games.linden.klint.kcpd.access").door(world,p)
-    local text
-    if door then
-        text = world.open[door.lockId] and "F    ·    Aufschließen" or "F    ·    Abschließen"
-    elseif world and Loudspeaker.near(p) then
-        local desk = Loudspeaker.near(p)
-        text = "F    ·    Mithören "..(world.open[desk.listen.id] and "aus" or "an")
-            .."          Umschalt+F    ·    Sprechen "..(world.open[desk.talk.id] and "aus" or "an")
-    elseif Lift.inside(p) then text = "E    ·    Etage wählen"
-    else return end
+local hints = {}
+
+function hints.computer() return "F    ·    Dienstcomputer" end
+
+function hints.lock(world,door)
+    return world.open[door.lockId] and "F    ·    Aufschließen" or "F    ·    Abschließen"
+end
+
+function hints.speaker(world,desk)
+    return "F    ·    Mithören "..(world.open[desk.listen.id] and "aus" or "an")
+        .."          Umschalt+F    ·    Sprechen "..(world.open[desk.talk.id] and "aus" or "an")
+end
+
+function Menu.prompt(p,fonts,world,inbox)
+    local deed,thing
+    if world and p then deed,thing = Hands.at(world,p,inbox) end
+    local text = deed and hints[deed](world,thing) or Lift.inside(p) and "E    ·    Etage wählen"
+    if not text then return end
     local w,h = window.size()
     local width = math.max(250,fonts.bold:width(text,16,0)+36)
     overlay.rect((w-width)/2,h-68,width,38,10,0xf0132735)

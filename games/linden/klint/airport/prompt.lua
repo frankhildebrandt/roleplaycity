@@ -1,5 +1,5 @@
 local Clearance = require("games.linden.klint.airport.clearance")
-local Ranks = require("games.linden.duty.ranks")
+local Own = require("games.linden.jobs.own")
 local Places = require("games.linden.economy.places")
 local Panel = require("games.linden.ui.panel")
 
@@ -32,7 +32,7 @@ return function(view, fonts)
     elseif Clearance.operator(p) then
         text = team and verdict(view)
             or "E   ·   "..(p.state.sitting and "Aufstehen" or "Setzen")
-    elseif door and door.custody and (team or Ranks.department(p.state.duty) == 1) then
+    elseif door and door.custody and (team or Own.base(view) == 1 and Own.may(view, "doors")) then
         text = "Polizei und Team   ·   E zum "..(view.world.open[door.id] and "Schließen" or "Öffnen")
     elseif door and door.teamOnly and team then
         local action = view.world.open[door.id] and "Schließen" or "Öffnen"

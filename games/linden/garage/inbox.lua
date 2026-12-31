@@ -12,7 +12,7 @@ Garage.reasons = {
 }
 
 function Garage.new()
-    return setmetatable({logs = {}}, Garage)
+    return setmetatable({answers = {}}, Garage)
 end
 
 local actions = {}
@@ -23,7 +23,7 @@ function actions.role(garage, detail)
 end
 
 function actions.done(garage, verb)
-    garage.reply, garage.logs = {done = verb, at = clock.now()}, {}
+    garage.reply, garage.answers = {done = verb, at = clock.now()}, {}
 end
 
 function actions.refused(garage, reason)
@@ -35,8 +35,8 @@ function actions.log(garage, detail)
     local lines = Wire.split(detail, "\n")
     local place, more = table.remove(lines, 1):match("^(.+) ([01])$")
     if not place then return end
-    for i, line in ipairs(lines) do lines[i] = Logbook.read(line) end
-    garage.logs[place] = {rows = lines, more = more == "1"}
+    for i, line in ipairs(lines) do lines[i] = Logbook:read(line) end
+    garage.answers[place] = {rows = lines, more = more == "1"}
 end
 
 function Garage.actions.garage(inbox, detail)

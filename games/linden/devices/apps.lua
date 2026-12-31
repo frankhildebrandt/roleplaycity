@@ -18,8 +18,8 @@ local Apps = {
     dock = {phone = 4, tablet = 6},
     phone = {"calls", "messages", "contacts", "map", "bank", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
              "calculator", "audio", "look"},
-    tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "audio", "help", "bank", "camera", "clock", "weather", "news", "ads",
-              "rescue", "notes", "calculator", "look"},
+    tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "audio", "help",
+              "bank", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
     screens = {
         calls = require("games.linden.devices.calls"),
         contacts = {title = "Kontakte", color = 0x6d5788, draw = People.draw,
@@ -45,6 +45,7 @@ local Apps = {
         rescue = require("games.linden.devices.rescue"),
         files = require("games.linden.devices.files"),
         tuning = require("games.linden.devices.tuning"),
+        jobs = require("games.linden.devices.jobs"),
         notes = require("games.linden.devices.notes"),
         calculator = require("games.linden.devices.calculator"),
         look = require("games.linden.devices.look"),

@@ -1,5 +1,5 @@
 -- The workshop app on the server. Mechanics on duty and the server team change cars, and every change is logged.
-local Ranks = require("games.linden.duty.ranks")
+local Shift = require("games.linden.jobs.shift")
 local Collision = require("games.linden.vehicles.collision")
 local Damage = require("games.linden.vehicles.damage")
 local Power = require("games.linden.vehicles.power")
@@ -9,26 +9,26 @@ local Reach = require("games.linden.garage.reach")
 local Shelf = require("games.linden.garage.shelf")
 local Wire = require("games.linden.records.wire")
 local Text = require("games.linden.social.text")
-local Garage = {grade = 4}
+local Garage = {}
 Garage.__index = Garage
 
 function Garage.new(sim, send, database)
     local fleet = sim.world.vehicles
     if database and fleet then Shelf.load(database, fleet) end
-    return setmetatable({sim = sim, send = send, database = database, logbook = Logbook.new(database)}, Garage)
+    return setmetatable({sim = sim, send = send, database = database, logbook = Logbook:new(database)}, Garage)
 end
 
 -- In which role somebody may work on cars. A server without a gateway knows no roles and lets everybody.
 function Garage:role(player)
     if player.admin then return "admin" end
-    if Ranks.department(player.state.duty) == 3 then return "tuner" end
+    if Shift.base(player) == 3 and Shift.may(player, "apps") then return "tuner" end
     return self.sim.open and "local" or nil
 end
 
--- The whole log is for the server team and the two upper grades of the workshop.
+-- The whole log is for the server team and the ranks of the workshop with that right.
 function Garage:reads(player)
     local role = self:role(player)
-    return role ~= nil and (role ~= "tuner" or Ranks.grade(player.state.duty) >= Garage.grade)
+    return role ~= nil and (role ~= "tuner" or Shift.may(player, "log"))
 end
 
 -- Tell a tablet when its owner gains or loses the app.
@@ -85,7 +85,9 @@ function work.repair(self, player, car)
     note(self, player, car, "repair", before, 0)
 end
 
-local function log(self, player, place, rows, more)
+local function log(self, player, place, entries, more)
+    local rows = {}
+    for i, entry in ipairs(entries) do rows[i] = self.logbook:row(entry) end
     self.send(player.id, "garage log " .. place .. " " .. (more and 1 or 0) .. (#rows > 0 and "\n" .. table.concat(Wire.fit(rows), "\n") or ""))
 end
 

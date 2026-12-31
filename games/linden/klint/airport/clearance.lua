@@ -1,4 +1,4 @@
-local Ranks = require("games.linden.duty.ranks")
+local Shift = require("games.linden.jobs.shift")
 local Permissions = require("engine.permissions")
 local Clearance = {x=66.5, desk=13076.7, mark=13078.15, lane=59.85, gate=13073, detector=13075.65}
 
@@ -7,9 +7,13 @@ function Clearance.listed(player)
     return Permissions.allows(player,"leaveAirport")
 end
 
+-- Police on duty whose rank may open doors.
+local function officer(player)
+    return Shift.base(player)==1 and Shift.may(player,"doors")
+end
+
 function Clearance.staff(player)
-    return Permissions.allows(player,"airportDoors")
-        or Clearance.listed(player) and Ranks.department(player.state.duty)==1
+    return Permissions.allows(player,"airportDoors") or Clearance.listed(player) and officer(player)
 end
 
 local function inside(door)
@@ -20,13 +24,13 @@ end
 function Clearance.escort(player,door)
     if Permissions.allows(player,"airportDoors") then return true end
     if not door.custody then return false end
-    return Clearance.staff(player) or not inside(door) and Ranks.department(player.state.duty)==1
+    return Clearance.staff(player) or not inside(door) and officer(player)
 end
 
 function Clearance.allowed(world,player,door)
     if door.access=="station" then
         return Clearance.staff(player)
-            or Clearance.listed(player) and world.roster and Ranks.department(world.roster:rank(player))==1
+            or Clearance.listed(player) and player.rank~=nil and player.rank.job.base==1 and player.rank:may("doors")
     end
     if door.access=="staff" then return Clearance.staff(player) end
     if door.access=="apron" and player.z>door.z then return true end

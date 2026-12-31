@@ -1,0 +1,102 @@
+-- The jobs on the tablet. Members find their duty, the hotline and the car pool, leaders their people, and the server
+-- team sets up every job. A page draws itself with draw(ui, area, c) and may offer press(verb, value, c) and submit(c).
+-- The context c holds what Stack needs, `jobs` from the inbox and `job`, the own one.
+local Stack = require("games.linden.devices.stack")
+local Widgets = require("games.linden.devices.widgets")
+local Screen = {title = "Jobs", kind = "Dienst und Personal", icon = "jobs", color = 0x3b4a3f, ink = 0xe9dcb4, device = "tablet"}
+
+local pages = {}
+for _, name in ipairs({"mine", "list", "form", "job", "rank", "people", "person", "find", "doors", "cars", "log"}) do
+    pages[name] = require("games.linden.devices.jobs." .. name)
+end
+
+-- The first pages of each role. The number of the own job belongs to the page it opens.
+local function tabs(c)
+    local list = {}
+    if c.job then list[1] = {name = "mine", title = "Mein Job"} end
+    if c.jobs.role == "admin" then
+        list[#list + 1] = {name = "list", title = "Alle Jobs"}
+        list[#list + 1] = {name = "find", title = "Personen"}
+        list[#list + 1] = {name = "log", job = 0, title = "Protokoll"}
+    elseif c.jobs.role == "leader" and c.job then
+        list[2] = {name = "people", job = c.job.id, title = "Leute"}
+        list[3] = {name = "find", title = "Einstellen"}
+        list[4] = {name = "log", job = c.job.id, title = "Protokoll"}
+    end
+    return list
+end
+
+-- Which tab a stack began with. It can vanish while it is open, for example with the own job.
+local function active(c, list)
+    local first = c.pages and c.pages[1]
+    for i, tab in ipairs(list) do
+        if first and tab.name == first.name and tab.job == first.job then return i end
+    end
+end
+
+local function open(c, tab)
+    Stack.open(c, {name = tab.name, job = tab.job})
+end
+
+local function context(view, hud, time)
+    local c = hud:sheet("jobs")
+    c.view, c.hud, c.time, c.jobs, c.job = view, hud, time, view.inbox.jobs, view.inbox.job
+    c.store, c.prefix = c.jobs, "jobs"
+    c.tabs = tabs(c)
+    c.tab = active(c, c.tabs)
+    if not c.tab and c.tabs[1] then open(c, c.tabs[1]) c.tab = 1 end
+    c.page = c.pages and c.pages[#c.pages]
+    return c
+end
+
+function Screen.available(view)
+    local inbox = view.inbox
+    return inbox ~= nil and inbox.jobs ~= nil and (inbox.job ~= nil or inbox.jobs.role == "admin")
+end
+
+function Screen.back(hud)
+    local c = hud:sheet("jobs")
+    return c.pages and Stack.back(c) and "jobs" or "home"
+end
+
+function Screen.field(hud, view)
+    local c = context(view, hud)
+    return c.page and c.page.focus
+end
+
+function Screen.draw(ui, view, hud, time)
+    local c, top = context(view, hud, time), 96
+    if not c.page then return Widgets.empty(ui, "Kein Job", "Frag bei der Leitung nach.", 200) end
+    if #c.pages == 1 and #c.tabs > 1 then
+        local names = {}
+        for i, tab in ipairs(c.tabs) do names[i] = tab.title end
+        top = Widgets.tabs(ui, names, c.tab, top)
+    end
+    pages[c.page.name].draw(ui, {x = 26, y = top, w = ui.w - 52, h = ui.h - 40 - top}, c)
+    Stack.toast(ui, c, "Gespeichert und protokolliert.", Screen)
+end
+
+-- The first tap on a button that asks for certainty only marks it, see Parts.confirm.
+local function sure(c, action)
+    if c.page.sure == action then c.page.sure = nil return true end
+    c.page.sure = action
+    return false
+end
+
+function Screen.press(action, view, hud)
+    local c = context(view, hud)
+    if not c.page then return end
+    local verb, value = action:match("^(%l+) ?(.*)$")
+    if c.page.sure ~= action then c.page.sure = nil end
+    if verb == "tab" then return open(c, c.tabs[tonumber(value)]) end
+    local page = pages[c.page.name]
+    if page.confirm and page.confirm[verb] and not sure(c, action) then return end
+    if page.press then page.press(verb, value, c) end
+end
+
+function Screen.submit(view, hud)
+    local c = context(view, hud)
+    if c.page and pages[c.page.name].submit then pages[c.page.name].submit(c) end
+end
+
+return Screen

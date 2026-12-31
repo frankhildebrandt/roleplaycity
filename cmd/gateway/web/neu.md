@@ -11,7 +11,7 @@
 • Deine Figur behält ihre Nummer. Auch deine Kontakte sind beim nächsten Mal noch da. Du kannst sie umbenennen, weitergeben und blockieren.
 • Unter **Telefon** findest du ein Tastenfeld und deine letzten 64 Anrufe, auch nach dem Neustart.
 • Mit **Langford Pay** siehst du dein Konto und überweist von überall an Kontakte.
-• Neu sind **Rooftalk** für Neuigkeiten, Kleinanzeigen im **Ledger** und der **Notruf** an Polizei und Klinik.
+• Neu sind **Rooftalk** für Neuigkeiten, Kleinanzeigen im **Ledger** und der **Notruf**.
 • Dazu kommen Wetter, Uhr mit Wecker, Kamera, Notizen, Rechner, Klingeltöne, fünf Hintergründe und eine dunkle Anzeige. Blättere auf dem Startbildschirm mit dem Mausrad.
 • Anrufe liegen am rechten Ohr. Beim **Lautsprecher** hören jetzt auch Leute neben dir mit. Dein Gegenüber sieht einen Hinweis.
 
@@ -23,8 +23,13 @@
 • Polizei und Klinik führen mit **Rookfold Files** Akten, Berichte und Fahndungen, sehen den Status aller Kollegen und schreiben im Dienstchat. Die Polizeiführung kann Anruflisten einsehen.
 • Bußgelder der Polizei bezahlst du auf dem Telefon in **Langford Pay**.
 
-**Funk für Polizei und Klinik**
-• Im Dienst hat jede der beiden Fraktionen einen eigenen Kanal. Er reicht über beide Inseln.
+**Jobs mit Rängen**
+• Jeder Job hat Ränge mit eigenen Rechten: Dienst, Türen mit **F** abschließen, Fuhrpark, Dienstcomputer und Hotline. Dein Rang kann einen Zuschlag zum Gehalt bringen.
+• In der App **Jobs** auf dem Tablet findest du alles zu deinem Job. Leitungen stellen dort Leute ein.
+• Unter **Notruf** erreichst du alle Hotlines, per Anruf oder Nachricht.
+
+**Funk im Dienst**
+• Jeder Job hat einen eigenen Kanal. Er reicht über beide Inseln.
 • Halte **Y** gedrückt und sprich, auf US-Tastaturen **Z**. Nach einem Fensterwechsel musst du neu drücken.
 • Der Funk kommt aus dem Headset am linken Ohr oder aus dem Gerät an der KCPD-Schutzweste.
 

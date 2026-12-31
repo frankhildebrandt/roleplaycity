@@ -1,11 +1,11 @@
 -- What everybody needs at the start of a shift: the notices, the colleagues and the own status.
 local Files = require("games.linden.records.inbox")
 local Units = require("games.linden.records.units")
-local Ranks = require("games.linden.duty.ranks")
 local Kinds = require("games.linden.records.kinds")
 local Text = require("games.linden.social.text")
 local Draft = require("games.linden.devices.files.draft")
 local Parts = require("games.linden.devices.files.parts")
+local Rescue = require("games.linden.devices.rescue")
 local Widgets = require("games.linden.devices.widgets")
 local Overview = {}
 local lights = {0x3f9a6a, 0xd08a2e, 0xb0433a, 0x8a8f9c}
@@ -33,9 +33,16 @@ local function crew(ui, c, x, y, w, bottom)
         Widgets.row(ui, "@person " .. unit.number, x, y, w, 44)
         overlay.circle(x + 14, y + 21, 5, lights[unit.state])
         ui:text(unit.name, x + 28, y + 14, 16, ui.theme.ink, w - 36, nil, "bold")
-        ui:text(Files.sign(unit, c.department) .. "  ·  " .. Ranks[unit.duty], x + 28, y + 32, 13, ui.theme.soft, w - 36)
+        ui:text(Files.sign(unit, c.department) .. "  ·  " .. unit.title, x + 28, y + 32, 13, ui.theme.soft, w - 36)
         y = y + 44
     end
+end
+
+local function calls(ui, c, x, y, w)
+    local open = Rescue.badge(c.view.inbox)
+    local text = not c.view.inbox.hotline and "Hotline: nicht angemeldet" or open == 0 and "Keine offenen Nachrichten"
+        or open == 1 and "Eine offene Nachricht" or open .. " offene Nachrichten"
+    ui:button("@calls", text, x, y, w, 40, open > 0 and ui.theme.danger or ui.theme.quiet, open == 0 and ui.theme.ink or nil)
 end
 
 local function notice(ui, record, x, y, w)
@@ -53,10 +60,7 @@ function Overview.draw(ui, a, c)
     local side = 224
     local w, x = a.w - side - 20, a.x + a.w - side
     crew(ui, c, x, status(ui, c, x, a.y, side) + 6, side, a.y + a.h)
-    local open = 0
-    for _, case in ipairs(c.view.inbox.cases) do if not case.helper then open = open + 1 end end
-    ui:button("@calls", open == 0 and "Keine offenen Notrufe" or open == 1 and "Ein offener Notruf" or open .. " offene Notrufe",
-        a.x, a.y, w, 40, open > 0 and ui.theme.danger or ui.theme.quiet, open == 0 and ui.theme.ink or nil)
+    calls(ui, c, a.x, a.y, w)
     Parts.title(ui, "Aushang", a.x, a.y + 66, w)
     if c:may("notice") then Widgets.quiet(ui, "@new", "Neuer Aushang", a.x + w - 136, a.y + 50, 136, 30) end
     local list = {x = a.x, y = a.y + 88, w = w, h = a.h - 88}

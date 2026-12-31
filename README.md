@@ -50,7 +50,7 @@ Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen *
 
 Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
 
-Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
+Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit einem passenden [Job](docs/jobs.md). Jobs, Ränge und Rechte verwaltet die Serverleitung auf dem Tablet.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 

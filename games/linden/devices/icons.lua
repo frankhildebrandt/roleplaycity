@@ -51,6 +51,24 @@ function shapes.pin(c)
     tri(-8.1, 2, 8.1, 2, 0, 14, c)
 end
 
+function shapes.next(c)
+    line(-5, -11, 6, 0, 3.2, c)
+    line(6, 0, -5, 11, 3.2, c)
+    circle(6, 0, 1.6, c)
+end
+
+function shapes.up(c)
+    line(-10, 5, 0, -6, 3.2, c)
+    line(0, -6, 10, 5, 3.2, c)
+    circle(0, -6, 1.6, c)
+end
+
+function shapes.down(c)
+    line(-10, -5, 0, 6, 3.2, c)
+    line(0, 6, 10, -5, 3.2, c)
+    circle(0, 6, 1.6, c)
+end
+
 function shapes.send(c)
     tri(-12, -12, 14, 0, -8, -2, c)
     tri(-12, 12, 14, 0, -8, 2, c)
@@ -268,6 +286,14 @@ function shapes.tuning(c)
         tri(x - 6, 12, x - 0.5, 12, x + 6, -12, color)
         tri(x - 6, 12, x + 0.5, -12, x + 6, -12, color)
     end
+end
+
+-- A briefcase.
+function shapes.jobs(c)
+    arc(0, -7, 6, 2.6, 180, 360, c)
+    rect(-14, -7, 28, 19, 3.5, c)
+    rect(-14, 1, 28, 1.8, 0, 0x50000000)
+    rect(-2.5, -1, 5, 5.6, 1.2, 0x90000000)
 end
 
 local function tile(c)

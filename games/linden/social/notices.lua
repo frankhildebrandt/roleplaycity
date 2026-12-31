@@ -5,6 +5,8 @@ Notices.reasons = {
     busy = "Anschluss besetzt", far = "Kein Sichtkontakt in der Nähe", pending = "Anfrage läuft bereits",
     offline = "Kontakt nicht erreichbar", wait = "Bitte kurz warten", invalid = "Eingabe ungültig",
     timeout = "Anfrage abgelaufen", cancelled = "Anfrage zurückgezogen", declined = "Anfrage abgelehnt",
+    duty = "Dafür musst du im Dienst sein", nobody = "Gerade sitzt niemand an der Hotline",
+    engaged = "Alle Leitungen sind besetzt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
     blocked = "Du hast die Nummer blockiert", full = "Kontaktbuch ist voll", ads = "Du hast schon fünf Anzeigen",
 }

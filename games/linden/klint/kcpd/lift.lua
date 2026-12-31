@@ -36,8 +36,8 @@ end
 
 function Lift.build(b)
     require("games.linden.klint.kcpd.cabin")(b,Lift)
-    local door = b:door(0,20,Lift.doorWidth,180,"lift")
-    if b.floor==4 then require("games.linden.klint.kcpd.access").fit(b,door,1.19,20) end
+    b:door(0,20,Lift.doorWidth,180,"lift")
+    if b.floor==4 then require("games.linden.klint.kcpd.access").fit(b,1.19,20) end
 end
 
 return Lift

@@ -34,7 +34,8 @@ end
 press(t)
 assert(not has("files"), "Civilians must not see the files")
 press(key.escape)
-me.state.duty, guest.state.duty = 5, 1
+test.shift(me, 5)
+test.shift(guest, 1)
 records.units:update()
 press(t, "akten-start")
 click("files")
@@ -171,6 +172,8 @@ click("@go 11")
 settle("akten-protokoll")
 test.remote("alarm 1 Prügelei vor dem Anker")
 click("@go 2")
+settle("akten-anmelden")
+click("@desk 1")
 settle("akten-einsaetze")
 click("@take 1")
 assert(me.unit.state == 2)
@@ -210,7 +213,7 @@ click("back")
 
 -- The clinic sees its own sections, and the end of the shift closes everything.
 hud.memory:set("dark", "1")
-me.state.duty = 9
+test.shift(me, 9)
 records.units:update()
 settle("akten-klinik")
 assert(has("@go 4") and not has("@go 7") and not has("@go 9"))
@@ -220,7 +223,7 @@ click("@new")
 step(nil, "akten-behandlung")
 click("@discard")
 click("@discard")
-me.state.duty = nil
+test.shift(me)
 records.units:update()
 step()
 assert(hud.app == "home" and not has("files") and not inbox.files.units)
@@ -243,7 +246,7 @@ assert(client.session.last:match("^app econ %d+ fine 2$"))
 press(key.escape)
 
 -- Every page also fits the smallest window.
-me.state.duty = 3
+test.shift(me, 3)
 records.units:update()
 window.resize(560, 420)
 press(t)

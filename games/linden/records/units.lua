@@ -1,5 +1,5 @@
 -- Everybody on duty is a unit with a call sign and a status. Both last as long as the shift.
-local Ranks = require("games.linden.duty.ranks")
+local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
 local Units = {signs = {"Linde", "Lotse"}, states = {"Frei", "Unterwegs", "Am Ort", "Pause"}}
 Units.__index = Units
@@ -24,7 +24,7 @@ end
 local function describe(self, department)
     local rows = {"units"}
     for _, player in ipairs(crew(self, department)) do
-        rows[#rows + 1] = Wire.row(player.unit.number, player.unit.state, player.state.duty, player.number or "-",
+        rows[#rows + 1] = Wire.row(player.unit.number, player.unit.state, player.unit.title, player.number or "-",
             player.characterName or player.name)
     end
     return table.concat(rows, "\n")
@@ -44,22 +44,27 @@ local function free(self, department)
     return number
 end
 
--- Follow the uniforms: they change at a locker, by the roster and at a login.
+-- Only a station has files, and only a rank with the duty apps works with them.
+local function station(player)
+    local base = player.number and Shift.base(player)
+    return (base == 1 or base == 2) and Shift.may(player, "apps") and base or nil
+end
+
+-- Follow the shifts: they change at a locker, by a promotion and at a login.
 function Units:update()
     local changed = {}
     for _, player in pairs(self.sim.players) do
-        local duty = player.number and player.state.duty
-        local department = Ranks.department(Ranks.uniform(duty))
-        local unit = player.unit
+        local department, unit = station(player), player.unit
+        local title = department and player.rank.title
         if unit and unit.department ~= department then
             changed[unit.department], player.unit, unit = true, nil, nil
             self.send(player.id, "file off")
         end
         if department and not unit then
-            player.unit = {department = department, number = free(self, department), state = 1, duty = duty}
+            player.unit = {department = department, number = free(self, department), state = 1, title = title}
             changed[department] = true
-        elseif unit and unit.duty ~= duty then
-            unit.duty, changed[department] = duty, true
+        elseif unit and unit.title ~= title then
+            unit.title, changed[department] = title, true
         end
     end
     for department in pairs(changed) do self:tell(department, describe(self, department)) end

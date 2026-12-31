@@ -49,7 +49,7 @@ function Save.encode(player)
     end
     local rank = state.duty or 0
     if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 15 then return end
-    if state.vest and not (KCPD.ranks[rank] and KCPD.vests[state.vest]) then return end
+    if state.vest and not (KCPD.uniformed(rank) and KCPD.vests[state.vest]) then return end
     local economy = Economy.encode(player.economy)
     local ink = player.ink or ""
     if not economy or not Ink.valid(ink) then return end

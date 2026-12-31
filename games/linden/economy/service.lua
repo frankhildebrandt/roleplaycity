@@ -151,17 +151,19 @@ function Service.receive(exchange, player, data)
     exchange.send(player.id, prefix .. ("state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
 end
 
--- Keep the full credit due if the balance is capped or the profile cannot be written.
+-- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the
+-- profile cannot be written.
 local function salary(exchange, player)
-    local e = player.economy
-    if e.bank + Money.salary > Money.limit then
+    local e, wage = player.economy, player.rank and player.rank.pay or 0
+    local pay = Money.salary + wage
+    if e.bank + pay > Money.limit then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
     local draft = Record.decode(Record.encode(e))
-    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary
+    draft.online, draft.bank = e.online - Money.interval, e.bank + pay
     if commit(exchange.sim, player, draft) then
-        exchange.send(player.id, "econ salary " .. Money.salary)
+        exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
     end
 end

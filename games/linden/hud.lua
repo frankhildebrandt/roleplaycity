@@ -4,11 +4,13 @@ local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
 local Apps = require("games.linden.devices.apps")
+local Own = require("games.linden.jobs.own")
 local Memory = require("games.linden.devices.memory")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
 Hud.__index = Hud
-Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, map = true, help = true}
+Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
+               map = true, help = true}
 
 function Hud.new(fonts, dispatch, config)
     return setmetatable({
@@ -43,7 +45,7 @@ end
 function Hud:dismiss(disconnected)
     leave(self)
     if self.device and not self.preview and not self.admin and not self.counter and not disconnected then self:send("device 0") end
-    self.preview, self.counter, self.admin = nil, nil, nil
+    self.preview, self.counter, self.admin, self.desk = nil, nil, nil, nil
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
@@ -53,6 +55,7 @@ function Hud:show(app, view, number, pin)
     local screen, from = Apps.screens[app], {app = self.app, number = self.number}
     if screen and screen.launch then return screen.launch(view, self) end
     if not Apps.available(app, view) then app, screen = "home", nil end
+    if self.desk and app == "home" then return self:dismiss() end
     leave(self)
     self.map:cancel()
     self.frame, self.alert, self.peekBox, self.banner, self.scroll = nil, nil, nil, nil, 0
@@ -87,6 +90,12 @@ function Hud:tune(car, inbox)
     self.device, self.app = "garage", "garage"
 end
 
+-- A duty computer shows the app of its station and nothing else. Nobody holds a tablet meanwhile.
+function Hud:sit(view)
+    self.device, self.sent, self.desk = "tablet", "tablet", true
+    self:show(Own.base(view) == 3 and "tuning" or "files", view)
+end
+
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
@@ -115,8 +124,9 @@ function Hud:launch(action, view)
         self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
         return
     end
+    if action == "computer" then return self:sit(view) end
     local app, number = "home", nil
-    self.device = action == "phone" and "phone" or "tablet"
+    self.device, self.desk = action == "phone" and "phone" or "tablet", nil
     if action == "phone" then
         local alert = self:current()
         if inbox.call then app = "call"
@@ -173,7 +183,7 @@ function Hud:present(view, time)
         if shortcut or admin and admin.debug then edge = 0 end
         Diving.draw(self.fonts, view, edge)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
-        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts, view.world)
+        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts, view.world, view.inbox)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)

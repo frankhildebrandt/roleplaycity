@@ -13,7 +13,16 @@ function Admin.new(ui)
     ui.sim.soloLab, ui.me.soloLab, ui.me.created = true, true, true
     ui.me.teamRoles, ui.me.admin = {team=true, leadership=true}, {}
     self:send("admin view")
+    self:employ()
     return self
+end
+
+-- The figure of the laboratory leads the police, so it may lock the doors there.
+function Admin:employ()
+    local ui = self.ui
+    ui.me.rank = ui.sim.world.jobs.ranks[5]
+    local desk = {world=ui.sim.world, send=function(_,message) ui.session.inbox:receive(message) end}
+    require("games.linden.jobs.service").tell(desk,ui.me)
 end
 
 function Admin:send(data)
@@ -61,14 +70,6 @@ function Admin:control()
         return true
     end
     if not window.focused() then return end
-    if input.pressed(string.byte("F")) and require("games.linden.klint.kcpd.access").near(self.ui.me) then
-        self.ui.sim:action(self.ui.me,"lock")
-        return true
-    end
-    if input.pressed(string.byte("F")) and require("games.linden.klint.kcpd.lobby.loudspeaker").near(self.ui.me) then
-        self.ui.sim:action(self.ui.me,input.down(key.shift) and "talk" or "listen")
-        return true
-    end
     if input.pressed(string.byte("E")) and require("games.linden.klint.kcpd.lift").inside(self.ui.me) then
         local hud = self:cashier()
         hud.dispatch = function(action) self.ui.sim:action(self.ui.me,action) end

@@ -1,5 +1,5 @@
 -- What every request to the files needs: answers, rights, single rows of a list and the log.
-local Rights = require("games.linden.records.rights")
+local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
 local Tickets = require("games.linden.records.tickets")
 local Text = require("games.linden.social.text")
@@ -19,7 +19,7 @@ function Desk.called(player)
 end
 
 function Desk.may(player, action)
-    return Rights.may(player.state.duty, action)
+    return Shift.may(player, action)
 end
 
 function Desk.age(at)

@@ -13,12 +13,17 @@ local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
 local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
+local Jobs = require("games.linden.jobs.service")
+local Duty = require("games.linden.duty")
 -- Only the files send more than a short line.
 local Exchange = {short = 416}
 Exchange.__index = Exchange
 
 function Exchange.new(sim, send, database)
-    if database then database:migrate(Schema) end
+    if database then
+        database:migrate(Schema)
+        Duty.load(sim.world, database)
+    end
     local directory = Directory.new(database)
     local history = History.new(database)
     local function ended(player, ...)
@@ -27,9 +32,11 @@ function Exchange.new(sim, send, database)
     local self = setmetatable({
         sim = sim, send = send, history = history, consent = Consent.new(database), calls = Calls.new(send, ended), online = {},
         records = Records.new(sim, send, directory, history, database), garage = Garage.new(sim, send, database),
+        jobs = Jobs.new(sim, send, directory),
         directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send),
     }, Exchange)
     if sim.game.id == "linden" then sim.world.exchange = self end
+    if database then sim.world.roster:adopt() end
     return self
 end
 
@@ -51,6 +58,7 @@ local function connect(self, player)
         self.board:purge(retired)
         self.records:purge(retired)
         self.history:purge(retired)
+        self.jobs:retire(player)
     end
     player.number, player.strangers = player.phone.number, {}
     self.online[player.number] = player
@@ -66,6 +74,7 @@ local function connect(self, player)
         end
     end
     self.records:join(player)
+    self.jobs:tell(player)
 end
 
 function Exchange:join(player)
@@ -275,7 +284,24 @@ end
 
 function verbs.delete(self, player, id) self.board:delete(player, tonumber(id)) end
 function verbs.cases(self, player) self.hotline:open(player) end
+
+function verbs.desk(self, player, on)
+    if on:match("^[01]$") then return self.hotline:sign(player, on == "1") end
+end
+
+-- Call a hotline. It rings at one of the people who signed on, the next call reaches somebody else.
+function verbs.ring(self, player, number)
+    if player.call then return "busy" end
+    local operator, answer = self.hotline:operator(player, tonumber(number))
+    if not operator then return answer end
+    introduce(self, player, operator)
+    introduce(self, operator, player)
+    self.calls:dial(player, operator, self.sim.tick)
+    self.send(operator.id, "case ring " .. answer)
+end
+
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
+function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
 
 -- Whoever takes a call is on the way.
@@ -286,14 +312,14 @@ end
 function verbs.solve(self, player, id) self.hotline:finish(player, tonumber(id)) end
 
 function verbs.alarm(self, player, data)
-    local department, text = data:match("^([12]) (.+)$")
-    return self.hotline:call(player, tonumber(department), text or "")
+    local number, text = data:match("^(%d+) (.+)$")
+    return self.hotline:call(player, tonumber(number), text or "")
 end
 
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" then return self.send(player.id, "garage refused " .. reason) end
+    if verb == "garage" or verb == "jobs" then return self.send(player.id, verb .. " refused " .. reason) end
     local number = verb == "text" and detail:match("^%d+")
     self.send(player.id, (number and "failed " .. number .. " " or "error ") .. reason)
 end
@@ -353,6 +379,8 @@ function Exchange:update()
     if self.sim.tick % 30 == 0 then
         self.records.units:update()
         self.garage:update()
+        self.hotline:update()
+        self.jobs:update()
     end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
