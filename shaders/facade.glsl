@@ -1,5 +1,3 @@
-float pouring();
-
 // Geometry::wallUV stores half the building span here. Loose hardware and garden walls have none.
 bool hasWallUV() {
     return secondary.x >= 0.01;
@@ -46,7 +44,12 @@ Damp wetWall(vec4 stain, vec4 fleck, float flow, float wick) {
     return Damp(base, rim, paving.y, leak);
 }
 
-// South-facing walls (+Z at noon) dry faster. Other surfaces keep their moss pattern.
+// South-facing walls (+Z at noon) dry faster after a shower. Heavy rain keeps both faces wet.
+float wallMoisture(float shade) {
+    float retained = smoothstep(0.35 * (1.0 - shade), 1.0, weather.w);
+    return mix(retained, weather.w, rainfall()) * (1.0 - cold());
+}
+
 // Shelter keeps fresh rain off the old streaks without erasing them.
 void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
@@ -94,7 +97,7 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     float grime = wet.splash + wet.base * recess * (0.25 + 0.60 * fleck.g);
     color *= 1.0 - near * (wet.base * (0.08 + 0.10 * shade) + 0.25 * wet.leak + 0.14 * grime);
     float running = pouring() * max(wet.splash, max(wet.leak, drip));
-    float fresh = near * rainExposure * max(running, weather.w * (1.0 - cold()) * wet.base);
+    float fresh = near * rainExposure * max(running, wallMoisture(shade) * wet.base);
     color *= 1.0 - fresh * vec3(0.19, 0.17, 0.15);
     finish.gloss = mix(finish.gloss, 0.48, fresh * (0.68 - 0.36 * recess));
 }
