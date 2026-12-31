@@ -4,6 +4,8 @@ local Frame = require("games.linden.scenery.city.frame")
 local Cycles = require("games.linden.scenery.city.cycles")
 local Wheel = require("games.linden.scenery.city.cycle.wheel")
 local Probe = require("tests.cycles_probe")
+local Mesh = require("tests.cycle_mesh")
+local Terrain = require("games.linden.island.terrain")
 local fixtures = require("games.linden.scenery.city.fixtures")
 local vehicle = require("games.linden.vehicles.cycles").bike
 local origin = {x = 0, y = 0, z = 0, yaw = 0}
@@ -39,6 +41,62 @@ for kind, limit in pairs(limits) do
     local empty = {}
     Cycles[kind](Frame.new(empty,origin,origin,2),{seed=1})
 end
+
+-- The bars drawn afar meet in the mesh itself. Overlapping bounds alone would hide a gap at the stem.
+do
+    local paint, bar = {}, {}
+    local g = {triangle = function(_, x,y,z, u,v,t, a,b,c, color)
+        local list = color == 0x263336 and math.min(y,v,b) > 1 and bar or color >= 0x01000000 and paint
+        if list then list[#list+1] = Mesh.face({x,y,z},{u,v,t},{a,b,c}) end
+    end}
+    Cycles.single(Frame.new(g,origin,origin,1),{seed=1})
+    assert(#bar > 0 and #paint > 0 and Mesh.crossing(bar,paint), "The distant handlebar floats beside its stem")
+end
+
+-- Return the lowest point of the stand's foot above the real ground and the number of corners that touch it.
+local function footing(item)
+    local cell, low, sole = {x = item.x, z = item.z}, math.huge, 0
+    local c, s = math.cos(item.yaw), math.sin(item.yaw)
+    -- Nothing but the foot reaches this far out near the ground.
+    local function corner(x, y, z)
+        if y-item.y > 0.05 or x*s+z*c > -0.12 then return end
+        local gap = y - Terrain.height(item.x+x,item.z+z)
+        low = math.min(low, gap)
+        if gap < 0 then sole = sole+1 end
+    end
+    local g = {triangle = function(_, x,y,z, u,v,t, a,b,d)
+        corner(x,y,z)
+        corner(u,v,t)
+        corner(a,b,d)
+    end}
+    Cycles.single(Frame.new(g,cell,item,0), item)
+    return low, sole
+end
+
+-- Check every bicycle standing free on Klint, in Lindenholm and at both harbours, including 27 East Cut Avenue.
+local standing, sloping, east = 0, 0, false
+do
+    local world = require("engine.world").new(require("games.linden").layout)
+    local seen = {}
+    local function check(item)
+        if item.kind ~= "bike" or seen[item] then return end
+        seen[item], standing = true, standing+1
+        local low, sole = footing(item)
+        assert(low < 0 and low > -0.0021 and sole >= 8,
+            ("The stand misses the ground by %.1f mm at %.2f / %.2f"):format(low*1000,item.x,item.z))
+        local c, s = math.cos(item.yaw), math.sin(item.yaw)
+        if math.abs(Terrain.height(item.x-0.18*s,item.z-0.18*c)-item.y) > 0.01 then sloping = sloping+1 end
+        east = east or math.abs(item.x-229.58) < 0.01 and math.abs(item.z-11869.37) < 0.01
+    end
+    for _, area in ipairs({{-336,11640,1056,13100}, {-300,-300,300,300},
+                           {-3700,-900,-3300,-500}, {200,3200,700,3700}}) do
+        world.grid:visit(area[1],area[2],area[3],area[4], function(cell)
+            for _, item in ipairs(cell.furniture or {}) do check(item) end
+            for _, item in ipairs(cell.city or {}) do check(item) end
+        end)
+    end
+end
+assert(standing > 100 and sloping > 50 and east)
 
 local function capture(draw)
     local faces, k = {}, {}
@@ -122,5 +180,7 @@ for _, part in ipairs({vehicle.build, vehicle.handlebar}) do
     ride = ride + Probe.build(part,0,vehicle.paint,vehicle.accent).faces
 end
 ride = ride + Probe.build(vehicle.wheel,0,true).faces + Probe.build(vehicle.wheel,0,false).faces
-print(("PASS parked cycles | single 636/188 -> %d/%d, rack 1312/452 -> %d/%d triangles, rideable bicycle %d"):format(
-    cost.single[1],cost.single[2],cost.rack[1],cost.rack[2],ride))
+local report = "PASS parked cycles | single 636/188 -> %d/%d, rack 1312/452 -> %d/%d triangles, rideable %d, "
+    .. "%d stands (%d on a slope)"
+print(report:format(
+    cost.single[1],cost.single[2],cost.rack[1],cost.rack[2],ride,standing,sloping))

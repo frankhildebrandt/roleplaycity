@@ -7,6 +7,7 @@ local drive = require("games.linden.scenery.city.cycle.drive")
 local seat = require("games.linden.scenery.city.cycle.seat")
 local dress = require("games.linden.scenery.city.cycle.look")
 local Hoop = require("games.linden.scenery.city.cycle.hoop")
+local Terrain = require("games.linden.island.terrain")
 local Cycles = {}
 
 -- The middle distance keeps the outline and the paint. Saddle and handlebar stay connected to the frame.
@@ -16,7 +17,7 @@ local function far(k, look)
     Loft.tube(k, {-0.52,0.349,0, -0.22,0.73,0, 0.31,0.81,0, 0.38,1.05,0}, 0.017, paint, 3)
     Loft.tube(k, {-0.52,0.349,0, -0.085,0.29,0, 0.335,0.74,0, 0.52,0.349,0}, 0.017, paint, 3)
     Loft.tube(k, {-0.085,0.29,0, -0.28,0.92,0}, 0.016, paint, 3)
-    Loft.tube(k, {0.14,1.08,-0.253, 0.33,1.058,-0.1, 0.33,1.058,0.1, 0.14,1.08,0.253}, 0.012, look.coal, 3)
+    Loft.tube(k, {0.14,1.08,-0.253, 0.36,1.058,-0.1, 0.36,1.058,0.1, 0.14,1.08,0.253}, 0.012, look.coal, 3)
     Loft.tube(k, {-0.39,0.93,0, -0.32,0.935,0, -0.11,0.925,0}, {0.045,0.058,0.012}, look.leather, 4)
 end
 
@@ -46,19 +47,30 @@ local bodies = {[0] = Stamp.new(near), Stamp.new(far)}
 local baskets = {[0] = Stamp.new(Fittings.basket), Stamp.new(crate)}
 local stand = Stamp.new(Fittings.stand)
 
+-- Follow the pavement around a bicycle with a place in the world. Stands and racks bring their own level frame.
+local function ground(k, item)
+    if not item.x then return function() return 0 end end
+    return function(x, z)
+        return Terrain.height(item.x+x*k.c+z*k.s, item.z+z*k.c-x*k.s) - item.y
+    end
+end
+
 -- The woven basket changes color with every strip and needs no smoothing.
-local function bicycle(k, seed, loaded, parked)
+local function bicycle(k, seed, loaded, floor)
     local look = dress(seed)
     if loaded then baskets[k.detail]:draw(k, look) end
     Loft.round(k, function()
         bodies[k.detail]:draw(k, look)
-        if parked and k.detail == 0 then stand:draw(k, look) end
+        if floor and k.detail == 0 then
+            stand:draw(k, look)
+            Fittings.foot(k, look, floor)
+        end
     end)
 end
 
 function Cycles.single(k, item)
     if k.detail > 1 then return end
-    bicycle(k, item.seed, true, true)
+    bicycle(k, item.seed, true, ground(k, item))
 end
 
 -- A bicycle in front of a street rail, locked to its lower bar.
