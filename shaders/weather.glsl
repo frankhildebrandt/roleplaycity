@@ -1,8 +1,3 @@
-// How wet open ground is. In the cold only lanes with salt on them are, all the time.
-float moisture(float salted) {
-    return snow > 0.0 ? mix(weather.w, max(0.55 * salted, 0.5 * weather.w), cold()) : weather.w;
-}
-
 // Snowflakes, soft discs that take the light of the whole sky.
 vec4 flakeColor(float dist, float density) {
     float cover = smoothstep(0.5, 1.2, dist) * (1.0 - smoothstep(10.0, 17.0, dist));
