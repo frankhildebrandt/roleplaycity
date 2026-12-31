@@ -1,4 +1,5 @@
 local P = require("games.linden.scenery.traces.paint")
+local Materials = require("games.linden.scenery.materials")
 local M = {}
 local oil, wet, mud, chalk = 0x484542, 0x655f57, 0x89654b, 0xdcd3bc
 
@@ -13,21 +14,25 @@ local function ribbon(k, y, color, points)
 end
 
 function M.oelhaut(k)
-    P.spot(k,0,0.005,0, 0.62,0.39,oil,{1,0.7,1.1,0.84,0.93,0.68,1.19,1,0.73,1,1.16,0.8})
-    P.spot(k,-0.16,0.007,-0.03, 0.31,0.206,0x383a40,{1,0.68,1.1,0.73,1,1.09,0.94})
+    P.spot(k,0,0.005,0, 0.62,0.39,oil,{
+        1,0.95,0.81,0.83,1.03,1.08,0.94,0.9,0.99,0.94,0.72,0.81,
+        1.07,1.12,0.98,0.77,0.74,0.94,1,0.96,1.08,1.05,0.81,0.93,
+    })
+    P.spot(k,-0.16,0.007,-0.03, 0.31,0.206,Materials.glass+0x383a40,
+           {1,0.81,0.82,1.09,1,0.73,0.86,1,1.05,1.09,0.97,0.93})
     ribbon(k,0.009,0x615463, {-0.44,0.025,0.004, -0.26,0.085,0.026, -0.09,0.058,0.032,
                               0.083,0.011,0.014, 0.217,-0.017,0.003})
     ribbon(k,0.009,0x526966, {-0.33,0.13,0.004, -0.16,0.146,0.018, 0.025,0.089,0.024,
                               0.179,0.041,0.018, 0.365,0.066,0.003})
     k:tri(-0.177,0.009,0.19, -0.041,0.009,0.178, 0.132,0.009,0.091,0x857460)
-    P.spot(k,0.71,0.005,-0.08, 0.073,0.052,oil,{1,0.86,1,0.82,1,0.9})
+    P.spot(k,0.71,0.005,-0.08, 0.073,0.052,oil,{1,0.93,1,0.84,1,1.12,0.94,0.97})
 end
 
 -- The first drop is next to the pan. Each later drop is smaller and further away.
 function M.tropfspur(k)
     for i = 0, 5 do
         local x, z, r = i*i*0.015+i*0.163-0.61, math.cos((i+1)*2)*0.092, 0.09-i*0.011
-        P.spot(k,x,0.005,z, r,r*0.85,oil,{1.27,0.87,1,0.76,1,0.83})
+        P.spot(k,x,0.005,z, r,r*0.85,oil,{1.19,0.98,1,0.93,0.87,0.96,1,0.91})
         if i < 3 then P.sheet(k,x,0.007,z+r*0.34, r*0.87,0.009,0x676863,7*i) end
     end
 end
@@ -77,13 +82,19 @@ function M.salzausbluehung(k)
     end
 end
 
+-- The heel leaves a solid print. Only the chevrons under the ball of the foot picked up mud.
 function M.fussspur(k)
     for s = -1, 1, 2 do
         local x, z = s*0.093, s*0.224
-        P.sheet(k,x,0.005,z+0.101, 0.101,0.071,mud,s*7)
-        for i = 0, 3 do
-            P.sheet(k,x-s*i*0.006,0.005,z-i*0.034, 0.119-i*i*0.004,0.02,mud,s*13)
+        P.spot(k,x,0.005,z+0.097, 0.052,0.046,mud,{1,1.06,1,0.9,1.21,1.18})
+        for i = 0, 2 do
+            for side = -1, 1, 2 do
+                local u = x+side*0.029+s*i*0.005
+                local width = i == 0 and s ~= side and 0.031 or 0.048
+                P.sheet(k,u,0.005,z-i*0.034, width,0.019,i == 1 and 0x785b48 or mud,-side*14)
+            end
         end
+        P.sheet(k,x+s*0.017,0.005,z-0.108, 0.076,0.019,mud,-s*9)
     end
 end
 

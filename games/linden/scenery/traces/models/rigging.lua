@@ -1,5 +1,6 @@
 local P = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
+local Materials = require("games.linden.scenery.materials")
 local M = {}
 
 -- A hawser spreads sideways under a wheel. Each station gives X, Z, half-width and height.
@@ -26,8 +27,10 @@ function M.quetschtau(k)
             local u,v,w = fibre(a,q)
             local r,s,t = fibre(b,q)
             local l,m,n = fibre(b,p)
-            k:tri(x,y,z, u,v,w, r,s,t, a[5] or p[3])
-            k:tri(x,y,z, r,s,t, l,m,n, a[5] or p[3])
+            local color = a[5] or Materials.sand+p[3]
+            local twist = j == 3 and i%2 == 0 and not a[5]
+            k:tri(x,y,z, u,v,w, r,s,t, color)
+            k:tri(x,y,z, r,s,t, l,m,n, twist and Materials.sand+C.rope or color)
             if i == 1 then k:tri(x,0,a[2], u,v,w, x,y,z,0x997345) end
             if i == #hawser-1 then k:tri(r,0,b[2], l,m,n, r,s,t,0x997345) end
         end
@@ -79,13 +82,15 @@ end
 -- The corks sit clear of each bend. The bare span between them sags to the quay.
 function M.korkleine(k)
     local x, z = -0.613, 0
+    local cord = Materials.sand+0x886040
     for i = 1, 7 do
         local u, v = x+0.176,math.sin(i*1.3)*0.119
         if i == 4 then
-            k:cord(0.012,C.oak,{x,0.042,z, x+0.081,0.012,z+0.033, u,0.042,v})
+            k:cord(0.012,cord,{x,0.042,z, x+0.081,0.012,z+0.033, u,0.042,v})
         else
-            k:rod(x,0.042,z, u,0.042,v, 0.012,C.oak)
-            k:rod(x+0.022,0.042,z+(v-z)/8, x+0.11,0.042,z+5*(v-z)/8, 0.042,i%3 == 0 and C.red or C.rope,8)
+            local cork = i%3 == 0 and C.red or Materials.plaster+C.rope
+            k:rod(x,0.042,z, u,0.042,v, 0.012,cord)
+            k:rod(x+0.022,0.042,z+(v-z)/8, x+0.11,0.042,z+5*(v-z)/8, 0.042,cork,8)
         end
         x, z = u, v
     end
@@ -149,13 +154,15 @@ end
 
 -- Leave the eye around the shuttle's tongue open and the winding proud of the shaft.
 function M.netznadel(k)
-    k:box(0,0.014,0.041, 0.041,0.012,0.196,C.yellow)
+    k:box(0,0.027,0.041, 0.041,0.012,0.196,C.yellow)
     for s = -1, 1, 2 do
-        k:cord(0.007,C.yellow,{s*0.017,0.014,-0.05, s*0.018,0.014,-0.123, 0,0.014,-0.173})
-        k:box(s*0.023,0.011,0.16, 0.015,0.022,0.068,C.ochre)
+        k:cord(0.007,C.yellow,{s*0.017,0.027,-0.05, s*0.018,0.018,-0.123, 0,0.007,-0.173})
+        k:rod(s*0.017,0.026,0.13, s*0.022,0.011,0.194, 0.011,C.ochre,6)
     end
-    k:tube(0,0.014,-0.057, 0,0.014,-0.133, 0.006,0,4,C.ochre)
-    for i = 1, 4 do k:box(0,0.014,-0.041+i*0.019, 0.059,0.028,0.017,C.teal) end
+    k:tube(0,0.027,-0.057, 0,0.015,-0.133, 0.006,0,4,C.ochre)
+    k:tube(0,0.028,-0.033, 0,0.028,-0.01, 0.026,0.028,6,C.teal)
+    k:rod(0,0.028,-0.01, 0,0.028,0.002, 0.028,C.mint,6)
+    k:tube(0,0.028,0.002, 0,0.028,0.042, 0.028,0.026,6,C.teal)
 end
 
 function M.knotenprobe(k)
