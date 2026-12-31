@@ -251,6 +251,8 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
+add_test(NAME textile_lua COMMAND roleplaycity test textile)
+set_tests_properties(textile_lua PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      PROPERTIES TIMEOUT 150)
