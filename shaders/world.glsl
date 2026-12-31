@@ -247,7 +247,6 @@ void main() {
     Finish finish = Finish(n, 0.0, 1.0);
     float thick = leaf ? 0.0 : -1.0;
     if (tagged(0x11)) distantGround(base, n);
-    else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
 #ifdef RPC_GRASS
     else if (tagged(BLADE)) blade(dist, base, finish);
 #endif
@@ -274,11 +273,19 @@ void main() {
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     vec2 around = surroundings(facet);
     float rainExposure = 1.0 - around.y;
-    if (tagged(0x10)) landscape(dist, weather.w * (1.0 - cold()) * rainExposure, base, finish, paving);
-    else if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
+    bool road = tagged(0x10) || tagged(0x14);
+    if (road) {
+        float wet = weather.w * (1.0 - cold()) * rainExposure;
+        if (!submerged() && n.y > 0.72) reliefWater = wet;
+        if (tagged(0x10)) landscape(dist, wet, base, finish, paving);
+        else {
+            street(dist, base, finish);
+            paving = 1.0;
+        }
+    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
     else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, rainExposure, base, finish);
     if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
-    bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
+    bool ground = road || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
         // On paved streets only weathered stretches lose the top course. Keep paint aligned with its substrate.
