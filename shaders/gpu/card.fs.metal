@@ -353,13 +353,13 @@ struct Draw
     float4 body;
 };
 
-constant spvUnsafeArray<float2, 12> _3479 = spvUnsafeArray<float2, 12>({ float2(0.1599999964237213134765625, 0.100000001490116119384765625), float2(-0.20999999344348907470703125, 0.25), float2(-0.119999997317790985107421875, -0.37000000476837158203125), float2(0.4600000083446502685546875, -0.119999997317790985107421875), float2(0.2700000107288360595703125, 0.5299999713897705078125), float2(-0.589999973773956298828125, -0.119999997317790985107421875), float2(-0.449999988079071044921875, 0.60000002384185791015625), float2(0.36000001430511474609375, -0.660000026226043701171875), float2(0.800000011920928955078125, 0.20999999344348907470703125), float2(-0.5099999904632568359375, -0.689999997615814208984375), float2(0.0500000007450580596923828125, 0.930000007152557373046875), float2(0.7799999713897705078125, -0.569999992847442626953125) });
-constant spvUnsafeArray<float, 15> _4193 = spvUnsafeArray<float, 15>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
-constant spvUnsafeArray<float, 15> _4261 = spvUnsafeArray<float, 15>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875 });
-constant spvUnsafeArray<float3, 11> _9397 = spvUnsafeArray<float3, 11>({ float3(-0.25, 0.519999980926513671875, 0.300000011920928955078125), float3(0.2800000011920928955078125, 0.4699999988079071044921875, 0.180000007152557373046875), float3(0.4600000083446502685546875, 0.14000000059604644775390625, 0.23000000417232513427734375), float3(0.790000021457672119140625, 0.2899999916553497314453125, 0.10999999940395355224609375), float3(0.730000019073486328125, -0.100000001490116119384765625, 0.1599999964237213134765625), float3(0.540000021457672119140625, -0.2700000107288360595703125, 0.100000001490116119384765625), float3(-0.25, -0.36000001430511474609375, 0.20000000298023223876953125), float3(-0.579999983310699462890625, -0.4000000059604644775390625, 0.119999997317790985107421875), float3(-0.660000026226043701171875, 0.180000007152557373046875, 0.319999992847442626953125), float3(0.0500000007450580596923828125, 0.20999999344348907470703125, 0.10999999940395355224609375), float3(-0.4000000059604644775390625, -0.1599999964237213134765625, 0.1500000059604644775390625) });
-constant spvUnsafeArray<float3, 4> _9445 = spvUnsafeArray<float3, 4>({ float3(-0.14000000059604644775390625, -0.680000007152557373046875, 0.0599999986588954925537109375), float3(-0.3300000131130218505859375, 0.1599999964237213134765625, 0.04500000178813934326171875), float3(-0.60000002384185791015625, 0.14000000059604644775390625, 0.0320000015199184417724609375), float3(-0.680000007152557373046875, 0.4000000059604644775390625, 0.02999999932944774627685546875) });
-constant spvUnsafeArray<float4, 5> _15923 = spvUnsafeArray<float4, 5>({ float4(-0.959999978542327880859375, 0.2800000011920928955078125, 0.12080000340938568115234375, 1.0887000560760498046875), float4(-0.998899996280670166015625, -0.0478000007569789886474609375, 0.19040000438690185546875, 1.36670005321502685546875), float4(-0.71619999408721923828125, 0.697899997234344482421875, 0.3307000100612640380859375, 1.8011000156402587890625), float4(-0.8931000232696533203125, -0.4499000012874603271484375, 0.50269997119903564453125, 2.2205998897552490234375), float4(-0.28799998760223388671875, 0.95759999752044677734375, 0.757000029087066650390625, 2.725100040435791015625) });
-constant spvUnsafeArray<float2, 5> _15936 = spvUnsafeArray<float2, 5>({ float2(0.4199999868869781494140625, 0.1599999964237213134765625), float2(0.23999999463558197021484375, 0.17000000178813934326171875), float2(0.0599999986588954925537109375, 0.2700000107288360595703125), float2(0.0, 0.189999997615814208984375), float2(0.0, 0.119999997317790985107421875) });
+constant spvUnsafeArray<float2, 12> _3480 = spvUnsafeArray<float2, 12>({ float2(0.1599999964237213134765625, 0.100000001490116119384765625), float2(-0.20999999344348907470703125, 0.25), float2(-0.119999997317790985107421875, -0.37000000476837158203125), float2(0.4600000083446502685546875, -0.119999997317790985107421875), float2(0.2700000107288360595703125, 0.5299999713897705078125), float2(-0.589999973773956298828125, -0.119999997317790985107421875), float2(-0.449999988079071044921875, 0.60000002384185791015625), float2(0.36000001430511474609375, -0.660000026226043701171875), float2(0.800000011920928955078125, 0.20999999344348907470703125), float2(-0.5099999904632568359375, -0.689999997615814208984375), float2(0.0500000007450580596923828125, 0.930000007152557373046875), float2(0.7799999713897705078125, -0.569999992847442626953125) });
+constant spvUnsafeArray<float, 15> _4194 = spvUnsafeArray<float, 15>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
+constant spvUnsafeArray<float, 15> _4262 = spvUnsafeArray<float, 15>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875 });
+constant spvUnsafeArray<float3, 11> _9398 = spvUnsafeArray<float3, 11>({ float3(-0.25, 0.519999980926513671875, 0.300000011920928955078125), float3(0.2800000011920928955078125, 0.4699999988079071044921875, 0.180000007152557373046875), float3(0.4600000083446502685546875, 0.14000000059604644775390625, 0.23000000417232513427734375), float3(0.790000021457672119140625, 0.2899999916553497314453125, 0.10999999940395355224609375), float3(0.730000019073486328125, -0.100000001490116119384765625, 0.1599999964237213134765625), float3(0.540000021457672119140625, -0.2700000107288360595703125, 0.100000001490116119384765625), float3(-0.25, -0.36000001430511474609375, 0.20000000298023223876953125), float3(-0.579999983310699462890625, -0.4000000059604644775390625, 0.119999997317790985107421875), float3(-0.660000026226043701171875, 0.180000007152557373046875, 0.319999992847442626953125), float3(0.0500000007450580596923828125, 0.20999999344348907470703125, 0.10999999940395355224609375), float3(-0.4000000059604644775390625, -0.1599999964237213134765625, 0.1500000059604644775390625) });
+constant spvUnsafeArray<float3, 4> _9446 = spvUnsafeArray<float3, 4>({ float3(-0.14000000059604644775390625, -0.680000007152557373046875, 0.0599999986588954925537109375), float3(-0.3300000131130218505859375, 0.1599999964237213134765625, 0.04500000178813934326171875), float3(-0.60000002384185791015625, 0.14000000059604644775390625, 0.0320000015199184417724609375), float3(-0.680000007152557373046875, 0.4000000059604644775390625, 0.02999999932944774627685546875) });
+constant spvUnsafeArray<float4, 5> _15924 = spvUnsafeArray<float4, 5>({ float4(-0.959999978542327880859375, 0.2800000011920928955078125, 0.12080000340938568115234375, 1.0887000560760498046875), float4(-0.998899996280670166015625, -0.0478000007569789886474609375, 0.19040000438690185546875, 1.36670005321502685546875), float4(-0.71619999408721923828125, 0.697899997234344482421875, 0.3307000100612640380859375, 1.8011000156402587890625), float4(-0.8931000232696533203125, -0.4499000012874603271484375, 0.50269997119903564453125, 2.2205998897552490234375), float4(-0.28799998760223388671875, 0.95759999752044677734375, 0.757000029087066650390625, 2.725100040435791015625) });
+constant spvUnsafeArray<float2, 5> _15937 = spvUnsafeArray<float2, 5>({ float2(0.4199999868869781494140625, 0.1599999964237213134765625), float2(0.23999999463558197021484375, 0.17000000178813934326171875), float2(0.0599999986588954925537109375, 0.2700000107288360595703125), float2(0.0, 0.189999997615814208984375), float2(0.0, 0.119999997317790985107421875) });
 
 struct rpc_main_out
 {
@@ -383,27 +383,27 @@ struct rpc_main_in
 static inline __attribute__((always_inline))
 bool hearthUV(thread const float2& st)
 {
-    bool _5482 = abs(st.y + 63.5) < 0.5099999904632568359375;
-    bool _5501;
-    if (_5482)
+    bool _5483 = abs(st.y + 63.5) < 0.5099999904632568359375;
+    bool _5502;
+    if (_5483)
     {
-        bool _5490 = abs(st.x + 64.0) < 4.0;
-        bool _5500;
-        if (!_5490)
+        bool _5491 = abs(st.x + 64.0) < 4.0;
+        bool _5501;
+        if (!_5491)
         {
-            _5500 = abs(st.x + 47.5) < 0.5099999904632568359375;
+            _5501 = abs(st.x + 47.5) < 0.5099999904632568359375;
         }
         else
         {
-            _5500 = _5490;
+            _5501 = _5491;
         }
-        _5501 = _5500;
+        _5502 = _5501;
     }
     else
     {
-        _5501 = _5482;
+        _5502 = _5483;
     }
-    return _5501;
+    return _5502;
 }
 
 static inline __attribute__((always_inline))
@@ -411,38 +411,38 @@ void recordMotion(thread const bool& lasting, thread const bool& cameraOwner, co
 {
     float4 now = _1591.viewProjection * float4(offset, 1.0);
     float4 before = _1591.previousView * float4(former, 1.0);
-    bool _2191 = _1591.tracking > 0.0;
-    bool _2198;
-    if (_2191)
+    bool _2192 = _1591.tracking > 0.0;
+    bool _2199;
+    if (_2192)
     {
-        _2198 = before.w > 0.00999999977648258209228515625;
+        _2199 = before.w > 0.00999999977648258209228515625;
     }
     else
     {
-        _2198 = _2191;
+        _2199 = _2192;
     }
-    bool known = _2198;
-    float2 _2201;
+    bool known = _2199;
+    float2 _2202;
     if (known)
     {
-        _2201 = (((now.xy / float2(now.w)) - _1591.jitter) - (before.xy / float2(before.w))) * 0.5;
+        _2202 = (((now.xy / float2(now.w)) - _1591.jitter) - (before.xy / float2(before.w))) * 0.5;
     }
     else
     {
-        _2201 = float2(0.0);
+        _2202 = float2(0.0);
     }
-    float2 travel = _2201;
+    float2 travel = _2202;
     float mask = float(cameraOwner);
-    float4 _2233;
+    float4 _2234;
     if (_1591.tracking > 0.0)
     {
-        _2233 = float4(select(float2(4.0), travel, bool2(lasting)), mask, 1.0);
+        _2234 = float4(select(float2(4.0), travel, bool2(lasting)), mask, 1.0);
     }
     else
     {
-        _2233 = float4(mask);
+        _2234 = float4(mask);
     }
-    finalMotion = _2233;
+    finalMotion = _2234;
 }
 
 static inline __attribute__((always_inline))
@@ -473,20 +473,20 @@ float frontMoisture(thread const float4& spot, thread const float4& way, thread 
     float aside2 = fast::max((_distance * _distance) - (ahead * ahead), 0.0);
     float chord2 = fast::max(((0.36000001430511474609375 * spot.z) * spot.z) - aside2, 0.0);
     float lag = fast::max((-ahead) - sqrt(chord2), 0.0) / speed;
-    float _1694;
+    float _1695;
     if (lag > 0.0)
     {
-        _1694 = sqrt(aside2 + chord2);
+        _1695 = sqrt(aside2 + chord2);
     }
     else
     {
-        _1694 = _distance;
+        _1695 = _distance;
     }
-    float nearest = _1694;
+    float nearest = _1695;
     float param = (spot.w - lag) / 90.0;
-    float _1713 = ease(param);
+    float _1714 = ease(param);
     float param_1 = nearest / spot.z;
-    return ((way.w * _1713) * fast::max(1.0 - ((lag + way.z) / 240.0), 0.0)) * withinFront(param_1).y;
+    return ((way.w * _1714) * fast::max(1.0 - ((lag + way.z) / 240.0), 0.0)) * withinFront(param_1).y;
 }
 
 static inline __attribute__((always_inline))
@@ -638,9 +638,9 @@ void setDaylight(thread float4& weather, constant Frame& _1591, thread float& th
     sunLight = sunColor(weather, _1591);
     domeLight = domeColor(weather, _1591, thunder);
     zenithLight = zenithColor(weather, _1591, thunder);
-    float3 _2885 = horizonColor(weather, _1591, thunder);
-    airLight = _2885;
-    coverLight = _2885;
+    float3 _2886 = horizonColor(weather, _1591, thunder);
+    airLight = _2886;
+    coverLight = _2886;
     lateLight = _1591.afterglow.xyz * late(weather, _1591);
     emberLight = _1591.duskGlow.xyz * late(weather, _1591);
     if (_1591.frontCount == 0)
@@ -699,26 +699,26 @@ bool drawnElsewhere(thread const int& tag)
 {
     int param = tag;
     int kind = kindOf(param);
-    bool _2162;
+    bool _2163;
     if (!false)
     {
-        bool _2154 = kind != 0;
-        bool _2161;
-        if (_2154)
+        bool _2155 = kind != 0;
+        bool _2162;
+        if (_2155)
         {
-            _2161 = !(false && (kind == 0));
+            _2162 = !(false && (kind == 0));
         }
         else
         {
-            _2161 = _2154;
+            _2162 = _2155;
         }
-        _2162 = _2161;
+        _2163 = _2162;
     }
     else
     {
-        _2162 = false;
+        _2163 = false;
     }
-    return _2162;
+    return _2163;
 }
 
 static inline __attribute__((always_inline))
@@ -731,17 +731,17 @@ static inline __attribute__((always_inline))
 bool tagged(thread const int& value)
 {
     int param = value;
-    bool _19958 = !drawnElsewhere(param);
-    bool _19964;
-    if (_19958)
+    bool _19959 = !drawnElsewhere(param);
+    bool _19965;
+    if (_19959)
     {
-        _19964 = tag() == value;
+        _19965 = tag() == value;
     }
     else
     {
-        _19964 = _19958;
+        _19965 = _19959;
     }
-    return _19964;
+    return _19965;
 }
 
 static inline __attribute__((always_inline))
@@ -823,16 +823,16 @@ float curtainDensity(constant Frame& _1591)
 static inline __attribute__((always_inline))
 float airDensity(thread const float4& sky, constant Frame& _1591)
 {
-    float _8817;
+    float _8818;
     if (_1591.fogDistance > 0.0)
     {
-        _8817 = _1591.fogDistance;
+        _8818 = _1591.fogDistance;
     }
     else
     {
-        _8817 = 3140.0;
+        _8818 = 3140.0;
     }
-    float reach = _8817;
+    float reach = _8818;
     return (((0.0003600000054575502872467041015625 * (3140.0 / reach)) * (1.0 + (0.699999988079071044921875 * _1591.duskGlow.w))) + (curtainDensity(_1591) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
 }
 
@@ -934,16 +934,16 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _1591, thread f
         return float3(1.0) - (transmission * (1.0 - smoothstep(0.37999999523162841796875, 1.0, d)));
     }
     float fog = _1591.baseWeather.z;
-    float _8957;
+    float _8958;
     if (_1591.fogDistance > 0.0)
     {
-        _8957 = _1591.fogDistance;
+        _8958 = _1591.fogDistance;
     }
     else
     {
-        _8957 = 3140.0;
+        _8958 = 3140.0;
     }
-    float reach = _8957;
+    float reach = _8958;
     float4 param = _1591.baseWeather;
     float density = airDensity(param, _1591);
     float2 ends = fast::max(float2(position.y, _1591.eye[1u]), float2(0.0));
@@ -954,8 +954,8 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _1591, thread f
     float way = fast::max(0.0, distanceToEye - 3.0);
     float3 param_1 = fast::normalize(position - float3(_1591.eye));
     float param_2 = way;
-    float _9024 = veilAlong(param_1, param_2, _1591, veil, veilLight);
-    float curtain = _9024;
+    float _9025 = veilAlong(param_1, param_2, _1591, veil, veilLight);
+    float curtain = _9025;
     veil = fast::max(veil, curtain / ((curtain + (way * density)) + 9.9999997473787516355514526367188e-05));
     float3 fade = float3(1.0) - exp((scatter * ((-way) * density)) - float3(curtain));
     return mix(fade, float3(1.0), float3(smoothstep(0.4600000083446502685546875 * reach, reach, distanceToEye)));
@@ -979,8 +979,8 @@ float3 underside(thread const float3& ray, thread const float& dist, thread floa
     float3 light = (domeLight * (0.7400000095367431640625 + (0.36000001430511474609375 * b.y))) + ((sunLight * flash) * daylight(_1591));
     float3 ceiling = mix(deep * (0.730000019073486328125 + (0.800000011920928955078125 * a.x)), float3(0.430000007152557373046875, 0.87000000476837158203125, 0.959999978542327880859375) * light, float3(cone));
     float param_5 = dist * 0.7200000286102294921875;
-    float3 _21581 = hazeAt(param_5, _1591, veil, veilLight, position);
-    return mix(ceiling, deep, _21581);
+    float3 _21582 = hazeAt(param_5, _1591, veil, veilLight, position);
+    return mix(ceiling, deep, _21582);
 }
 
 static inline __attribute__((always_inline))
@@ -994,17 +994,17 @@ float3 display(thread const float3& light)
 static inline __attribute__((always_inline))
 float3 exposed(thread const float3& light, constant Frame& _1591)
 {
-    float3 _2443;
+    float3 _2444;
     if (_1591.linearTarget > 0.0)
     {
-        _2443 = light;
+        _2444 = light;
     }
     else
     {
         float3 param = light;
-        _2443 = display(param);
+        _2444 = display(param);
     }
-    return _2443;
+    return _2444;
 }
 
 static inline __attribute__((always_inline))
@@ -1031,16 +1031,16 @@ static inline __attribute__((always_inline))
 float2 domePlace(thread const float3& ray)
 {
     float level0 = length(ray.xz);
-    float2 _9785;
+    float2 _9786;
     if (level0 > 0.0)
     {
-        _9785 = ray.xz / float2(level0);
+        _9786 = ray.xz / float2(level0);
     }
     else
     {
-        _9785 = float2(0.0);
+        _9786 = float2(0.0);
     }
-    float2 way = _9785;
+    float2 way = _9786;
     return float2(0.5) + ((way * 0.5) * sqrt(1.0 - fast::clamp(ray.y, 0.0, 1.0)));
 }
 
@@ -1070,11 +1070,11 @@ float moonGround(thread const float2& p, thread const float4& rough)
     float2 frayed = (p + ((rough.xw - float2(0.5)) * 0.3400000035762786865234375)) + ((rough.yz - float2(0.5)) * 0.1599999964237213134765625);
     for (int i = 0; i < 11; i++)
     {
-        bright *= (1.0 - (0.519999980926513671875 * (1.0 - smoothstep(0.449999988079071044921875 * _9397[i].z, 1.4500000476837158203125 * _9397[i].z, length(frayed - _9397[i].xy)))));
+        bright *= (1.0 - (0.519999980926513671875 * (1.0 - smoothstep(0.449999988079071044921875 * _9398[i].z, 1.4500000476837158203125 * _9398[i].z, length(frayed - _9398[i].xy)))));
     }
     for (int i_1 = 0; i_1 < 4; i_1++)
     {
-        light += exp((-length(p - _9445[i_1].xy)) / _9445[i_1].z);
+        light += exp((-length(p - _9446[i_1].xy)) / _9446[i_1].z);
     }
     float2 south = p - float2(-0.14000000059604644775390625, -0.680000007152557373046875);
     float angle = precise::atan2(south.y, south.x);
@@ -1129,35 +1129,35 @@ static inline __attribute__((always_inline))
 float3 stars(thread const float3& c)
 {
     float3 size = abs(c);
-    float _9216;
+    float _9217;
     if (size.x > fast::max(size.y, size.z))
     {
-        _9216 = 0.0;
+        _9217 = 0.0;
     }
     else
     {
-        _9216 = (size.y > size.z) ? 1.0 : 2.0;
+        _9217 = (size.y > size.z) ? 1.0 : 2.0;
     }
-    float face = _9216;
-    float3 _9230;
+    float face = _9217;
+    float3 _9231;
     if (face == 0.0)
     {
-        _9230 = c.yzx;
+        _9231 = c.yzx;
     }
     else
     {
-        float3 _9238;
+        float3 _9239;
         if (face == 1.0)
         {
-            _9238 = c.zxy;
+            _9239 = c.zxy;
         }
         else
         {
-            _9238 = c;
+            _9239 = c;
         }
-        _9230 = _9238;
+        _9231 = _9239;
     }
-    float3 q = _9230;
+    float3 q = _9231;
     float2 cell = floor(atan(q.xy / float2(abs(q.z))) * 71.30141448974609375);
     float2 seed = (cell + float2(151.0 * (face + (3.0 * step(0.0, q.z))))) + float2(0.5);
     float2 param = seed;
@@ -1182,17 +1182,17 @@ float3 milkyWay(thread const float3& c, constant Frame& _1591, texture2d<float> 
 {
     float aside = dot(c, float3(0.300000011920928955078125, 0.865999996662139892578125, 0.4000000059604644775390625));
     float ahead = dot(c, float3(-0.800000011920928955078125, 0.0, 0.60000002384185791015625));
-    bool _9097 = _1591.milky <= 0.0;
-    bool _9104;
-    if (!_9097)
+    bool _9098 = _1591.milky <= 0.0;
+    bool _9105;
+    if (!_9098)
     {
-        _9104 = abs(aside) > 0.550000011920928955078125;
+        _9105 = abs(aside) > 0.550000011920928955078125;
     }
     else
     {
-        _9104 = _9097;
+        _9105 = _9098;
     }
-    if (_9104)
+    if (_9105)
     {
         return float3(0.0);
     }
@@ -1291,9 +1291,9 @@ float cloudAt(thread const float2& p, texture2d<float> noiseMap, sampler noiseMa
     float2 param = p;
     float param_1 = 0.0;
     float2 param_2;
-    float _3023 = cloudBody(param, param_1, param_2, noiseMap, noiseMapSmplr);
+    float _3024 = cloudBody(param, param_1, param_2, noiseMap, noiseMapSmplr);
     float2 drift = param_2;
-    float body = _3023;
+    float body = _3024;
     return body + (0.100000001490116119384765625 * noiseMap.sample(noiseMapSmplr, ((drift * 0.38999998569488525390625) + float2(0.62999999523162841796875))).w);
 }
 
@@ -1313,18 +1313,18 @@ float3 bolt(thread const float3& ray, constant Frame& _1591)
     float2 way = _1591.storm.xy - float2(_1591.eye[0], _1591.eye[2]);
     float far = length(way);
     float ahead = dot(ray.xz, way) / far;
-    bool _10165 = (far < 300.0) || (ahead < 0.0500000007450580596923828125);
-    bool _10174;
-    if (!_10165)
+    bool _10166 = (far < 300.0) || (ahead < 0.0500000007450580596923828125);
+    bool _10175;
+    if (!_10166)
     {
         float2 param = float2(seed, 3.0);
-        _10174 = grain(param) > 0.5;
+        _10175 = grain(param) > 0.5;
     }
     else
     {
-        _10174 = _10165;
+        _10175 = _10166;
     }
-    if (_10174)
+    if (_10175)
     {
         return float3(0.0);
     }
@@ -1348,16 +1348,16 @@ float3 bolt(thread const float3& ray, constant Frame& _1591)
     float width = 0.0010999999940395355224609375 * far;
     float2 off = abs(float2(place.x) - float2(path, branch)) / float2(width);
     float2 shine = exp((-off) * off) + (float2(0.0500000007450580596923828125) / (float2(1.0) + ((off * 0.0199999995529651641845703125) * off)));
-    float _10310;
+    float _10311;
     if (split > 0.0)
     {
-        _10310 = (0.3499999940395355224609375 * shine.y) * smoothstep(0.550000011920928955078125, 0.300000011920928955078125, split);
+        _10311 = (0.3499999940395355224609375 * shine.y) * smoothstep(0.550000011920928955078125, 0.300000011920928955078125, split);
     }
     else
     {
-        _10310 = 0.0;
+        _10311 = 0.0;
     }
-    float light = shine.x + _10310;
+    float light = shine.x + _10311;
     return ((float3(5.0, 5.599999904632568359375, 7.5) * light) * sqrt(_1591.storm.z)) * exp((-far) / 2600.0);
 }
 
@@ -1378,18 +1378,18 @@ float3 skyBehind(thread const float3& ray, thread float4& cloud, thread const fl
 {
     float3 param = ray;
     float param_1 = 1000000.0;
-    float _10366 = veilAlong(param, param_1, _1591, veil, veilLight);
-    bool curtain = _10366 > 0.0;
-    float _10370;
+    float _10367 = veilAlong(param, param_1, _1591, veil, veilLight);
+    bool curtain = _10367 > 0.0;
+    float _10371;
     if (curtain)
     {
-        _10370 = (1.0 - veil) * (1.0 - veil);
+        _10371 = (1.0 - veil) * (1.0 - veil);
     }
     else
     {
-        _10370 = 1.0;
+        _10371 = 1.0;
     }
-    float sharp = _10370;
+    float sharp = _10371;
     float day = daylight(_1591);
     float toward = fast::max(dot(ray, _1591.skySun.xyz), 0.0);
     float lunar = fast::max(dot(ray, _1591.moon.xyz), 0.0);
@@ -1417,17 +1417,17 @@ float3 skyBehind(thread const float3& ray, thread float4& cloud, thread const fl
     {
         sky = mix(sky, veilLight, float3(veil));
     }
-    float3 _10527;
+    float3 _10528;
     if (_1591.storm.z > 0.0)
     {
         float3 param_8 = ray;
-        _10527 = sky + flashSky(param_8, _1591, noiseMap, noiseMapSmplr);
+        _10528 = sky + flashSky(param_8, _1591, noiseMap, noiseMapSmplr);
     }
     else
     {
-        _10527 = sky;
+        _10528 = sky;
     }
-    return _10527;
+    return _10528;
 }
 
 static inline __attribute__((always_inline))
@@ -1474,8 +1474,8 @@ float3 cloudySky(thread const float3& ray, thread const float3& air, thread floa
         float3 param_1 = ray;
         float4 param_2 = billows(param, _1591, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
         float3 param_3 = air;
-        float3 _10556 = skyBehind(param_1, param_2, param_3, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, lateLight, noiseMap, noiseMapSmplr);
-        return _10556;
+        float3 _10557 = skyBehind(param_1, param_2, param_3, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, lateLight, noiseMap, noiseMapSmplr);
+        return _10557;
     }
     float3 param_4 = ray;
     float param_5 = fast::max(dot(ray, _1591.skySun.xyz), 0.0);
@@ -1483,8 +1483,8 @@ float3 cloudySky(thread const float3& ray, thread const float3& air, thread floa
     float3 param_6 = ray;
     float4 param_7 = float4(cloud.xyz * cloud.w, cloud.w);
     float3 param_8 = air;
-    float3 _10585 = skyBehind(param_6, param_7, param_8, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, lateLight, noiseMap, noiseMapSmplr);
-    return _10585;
+    float3 _10586 = skyBehind(param_6, param_7, param_8, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, lateLight, noiseMap, noiseMapSmplr);
+    return _10586;
 }
 
 static inline __attribute__((always_inline))
@@ -1507,25 +1507,25 @@ float3 skyColor(thread const float3& ray, thread float4& weather, constant Frame
     {
         float3 param_1 = ray;
         float param_2 = 1000000.0;
-        float _10600 = veilAlong(param_1, param_2, _1591, veil, veilLight);
-        float3 _10602;
-        if (_10600 > 0.0)
+        float _10601 = veilAlong(param_1, param_2, _1591, veil, veilLight);
+        float3 _10603;
+        if (_10601 > 0.0)
         {
             float3 param_3 = ray;
-            _10602 = airColor(param_3, weather, _1591, veil, veilLight, sunLight, airLight, emberLight);
+            _10603 = airColor(param_3, weather, _1591, veil, veilLight, sunLight, airLight, emberLight);
         }
         else
         {
-            _10602 = air;
+            _10603 = air;
         }
-        return _10602;
+        return _10603;
     }
     if (_1591.frontCount == 0)
     {
         float3 param_4 = ray;
         float3 param_5 = air;
-        float3 _10621 = cloudySky(param_4, param_5, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
-        return _10621;
+        float3 _10622 = cloudySky(param_4, param_5, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
+        return _10622;
     }
     float4 local = weather;
     float loud = thunder;
@@ -1539,8 +1539,8 @@ float3 skyColor(thread const float3& ray, thread float4& weather, constant Frame
     setDaylight(param_8, weather, _1591, thunder, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight);
     float3 param_9 = ray;
     float3 param_10 = air;
-    float3 _10649 = cloudySky(param_9, param_10, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
-    float3 sky = _10649;
+    float3 _10650 = cloudySky(param_9, param_10, weather, _1591, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
+    float3 sky = _10650;
     weather = local;
     thunder = loud;
     sunLight = key;
@@ -1553,35 +1553,35 @@ float3 skyColor(thread const float3& ray, thread float4& weather, constant Frame
 static inline __attribute__((always_inline))
 float flakeShape(thread const int& kind, thread const float2& p)
 {
-    float _22027;
+    float _22028;
     if (kind == 1)
     {
-        _22027 = (0.439999997615814208984375 * (1.0 - (p.x * p.x))) - abs(p.y);
+        _22028 = (0.439999997615814208984375 * (1.0 - (p.x * p.x))) - abs(p.y);
     }
     else
     {
-        float _22044;
+        float _22045;
         if (kind == 2)
         {
-            _22044 = fast::min(0.800000011920928955078125 - abs(p.x), 0.579999983310699462890625 - abs(p.y));
+            _22045 = fast::min(0.800000011920928955078125 - abs(p.x), 0.579999983310699462890625 - abs(p.y));
         }
         else
         {
-            _22044 = 1.0 - length(p);
+            _22045 = 1.0 - length(p);
         }
-        _22027 = _22044;
+        _22028 = _22045;
     }
-    float edge = _22027;
-    float _22064;
+    float edge = _22028;
+    float _22065;
     if (kind == 3)
     {
-        _22064 = smoothstep(0.0, 0.800000011920928955078125, edge);
+        _22065 = smoothstep(0.0, 0.800000011920928955078125, edge);
     }
     else
     {
-        _22064 = fast::clamp((edge / fast::max(fwidth(edge), 0.001000000047497451305389404296875)) + 0.5, 0.0, 1.0);
+        _22065 = fast::clamp((edge / fast::max(fwidth(edge), 0.001000000047497451305389404296875)) + 0.5, 0.0, 1.0);
     }
-    return _22064;
+    return _22065;
 }
 
 static inline __attribute__((always_inline))
@@ -1621,50 +1621,50 @@ float2 softEdge(thread const spvUnsafeArray<float4, 3>& at, thread float4& weath
         blocked = 0;
         for (int j = 0; j < 12; j++)
         {
-            float2 look = _3479[j] * 8.0;
+            float2 look = _3480[j] * 8.0;
             float2 param = at[i].xy + (look * _1591.cascade[i].y);
-            float2 _3503 = renderUV(param);
-            float3 _3508 = float3(_3503, float(i));
-            float depth = shadowDepth.sample(shadowDepthSmplr, _3508.xy, uint(rint(_3508.z)), level(0.0)).x;
+            float2 _3504 = renderUV(param);
+            float3 _3509 = float3(_3504, float(i));
+            float depth = shadowDepth.sample(shadowDepthSmplr, _3509.xy, uint(rint(_3509.z)), level(0.0)).x;
             float away = (at[i].z - depth) * _1591.cascade[i].z;
             float counts = fast::clamp((((0.5 * wide) * away) / (length(look) * _1591.cascade[i].x)) - 1.0, 0.0, 1.0);
             found += counts;
             nearness += (counts / fast::max(away, 0.00999999977648258209228515625));
-            bool _3545 = away > 0.0;
-            bool _3556;
-            if (_3545)
+            bool _3546 = away > 0.0;
+            bool _3557;
+            if (_3546)
             {
-                _3556 = (wide * away) < (8.0 * _1591.cascade[i].x);
+                _3557 = (wide * away) < (8.0 * _1591.cascade[i].x);
             }
             else
             {
-                _3556 = _3545;
+                _3557 = _3546;
             }
-            if (_3556)
+            if (_3557)
             {
                 blocked++;
             }
         }
     }
-    float2 _3567;
+    float2 _3568;
     if (found == 0.0)
     {
-        _3567 = float2(0.0);
+        _3568 = float2(0.0);
     }
     else
     {
-        _3567 = float2((wide * found) / nearness, fast::min(2.0 * found, 1.0));
+        _3568 = float2((wide * found) / nearness, fast::min(2.0 * found, 1.0));
     }
-    return _3567;
+    return _3568;
 }
 
 static inline __attribute__((always_inline))
 float tent(thread float3& q, thread const float& layer, thread const float& texel, texture2d_array<float> shadowMap, sampler shadowMapSmplr)
 {
     float2 param = q.xy;
-    float2 _3166 = renderUV(param);
-    q.x = _3166.x;
-    q.y = _3166.y;
+    float2 _3167 = renderUV(param);
+    q.x = _3167.x;
+    q.y = _3167.y;
     float2 grid = floor((q.xy / float2(texel)) + float2(0.5));
     float2 s = ((q.xy / float2(texel)) + float2(0.5)) - grid;
     float2 corner = (grid - float2(0.5)) * texel;
@@ -1675,10 +1675,10 @@ float tent(thread float3& q, thread const float& layer, thread const float& texe
     float sum = 0.0;
     for (int j = 0; j < 3; j++)
     {
-        float4 _3296 = float4(x.x, y[j], layer, q.z);
-        float4 _3308 = float4(x.y, y[j], layer, q.z);
-        float4 _3320 = float4(x.z, y[j], layer, q.z);
-        float3 row = float3(spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3296.xy, uint(rint(_3296.z)), _3296.w), spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3308.xy, uint(rint(_3308.z)), _3308.w), spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3320.xy, uint(rint(_3320.z)), _3320.w));
+        float4 _3297 = float4(x.x, y[j], layer, q.z);
+        float4 _3309 = float4(x.y, y[j], layer, q.z);
+        float4 _3321 = float4(x.z, y[j], layer, q.z);
+        float3 row = float3(spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3297.xy, uint(rint(_3297.z)), _3297.w), spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3309.xy, uint(rint(_3309.z)), _3309.w), spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3321.xy, uint(rint(_3321.z)), _3321.w));
         sum += (wy[j] * dot(row, wx));
     }
     return sum / 144.0;
@@ -1694,16 +1694,16 @@ float soften(thread const float3& q, thread const float& layer, thread const flo
     {
         for (int j = 0; j < side; j++)
         {
-            int _3612 = spvSMod(j + white, 2);
-            for (int i = _3612; i < side; i += 2)
+            int _3613 = spvSMod(j + white, 2);
+            for (int i = _3613; i < side; i += 2)
             {
                 float2 at = (((float2(float(i), float(j)) + float2(0.5)) / float2(float(side))) * 2.0) - float2(1.0);
                 float2 weight = float2(1.0) - (at * at);
                 float share = weight.x * weight.y;
                 float2 param = q.xy + (at * ((0.5 * width) * texel));
-                float2 _3660 = renderUV(param);
-                float4 _3666 = float4(_3660, layer, q.z);
-                sum += (share * spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3666.xy, uint(rint(_3666.z)), _3666.w));
+                float2 _3661 = renderUV(param);
+                float4 _3667 = float4(_3661, layer, q.z);
+                sum += (share * spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _3667.xy, uint(rint(_3667.z)), _3667.w));
                 total += share;
             }
         }
@@ -1719,17 +1719,17 @@ static inline __attribute__((always_inline))
 float cloudLight(thread float4& weather, constant Frame& _1591, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position)
 {
     float open = 1.0 - smoothstep(0.550000011920928955078125, 1.0, weather.x);
-    bool _3120 = (_1591.cloudShade * open) <= 0.0;
-    bool _3127;
-    if (!_3120)
+    bool _3121 = (_1591.cloudShade * open) <= 0.0;
+    bool _3128;
+    if (!_3121)
     {
-        _3127 = _1591.sun[1u] <= 0.0199999995529651641845703125;
+        _3128 = _1591.sun[1u] <= 0.0199999995529651641845703125;
     }
     else
     {
-        _3127 = _3120;
+        _3128 = _3121;
     }
-    if (_3127)
+    if (_3128)
     {
         return 1.0;
     }
@@ -1750,56 +1750,56 @@ float sunlight(thread const float3& n, thread float4& weather, constant Frame& _
     float3 param_3 = n;
     int param_4 = 2;
     float3 param_5 = n;
-    spvUnsafeArray<float4, 3> _3708 = spvUnsafeArray<float4, 3>({ inLayer(param, param_1, _1591, offset), inLayer(param_2, param_3, _1591, offset), inLayer(param_4, param_5, _1591, offset) });
-    spvUnsafeArray<float4, 3> at = _3708;
-    bool _3712 = _1591.penumbra > 0.0;
-    bool _3719;
-    if (_3712)
+    spvUnsafeArray<float4, 3> _3709 = spvUnsafeArray<float4, 3>({ inLayer(param, param_1, _1591, offset), inLayer(param_2, param_3, _1591, offset), inLayer(param_4, param_5, _1591, offset) });
+    spvUnsafeArray<float4, 3> at = _3709;
+    bool _3713 = _1591.penumbra > 0.0;
+    bool _3720;
+    if (_3713)
     {
-        _3719 = weather.x < 0.9900000095367431640625;
+        _3720 = weather.x < 0.9900000095367431640625;
     }
     else
     {
-        _3719 = _3712;
+        _3720 = _3713;
     }
-    bool _3728;
-    if (_3719)
+    bool _3729;
+    if (_3720)
     {
-        _3728 = dot(n, float3(_1591.sun)) > (-0.3499999940395355224609375);
+        _3729 = dot(n, float3(_1591.sun)) > (-0.3499999940395355224609375);
     }
     else
     {
-        _3728 = _3719;
+        _3729 = _3720;
     }
-    float2 _3729;
-    if (_3728)
+    float2 _3730;
+    if (_3729)
     {
         spvUnsafeArray<float4, 3> param_6 = at;
-        _3729 = softEdge(param_6, weather, _1591, shadowDepth, shadowDepthSmplr);
+        _3730 = softEdge(param_6, weather, _1591, shadowDepth, shadowDepthSmplr);
     }
     else
     {
-        _3729 = float2(0.0);
+        _3730 = float2(0.0);
     }
-    float2 edge = _3729;
+    float2 edge = _3730;
     float light = 0.0;
     float open = 1.0;
-    float _3797;
+    float _3798;
     for (int i = 0; (i < 3) && (open > 0.0040000001899898052215576171875); i++)
     {
         float width = edge.x / fast::max(_1591.cascade[i].x, 9.9999997473787516355514526367188e-05);
         float share = open * at[i].w;
-        bool _3765 = i < 2;
-        bool _3773;
-        if (_3765)
+        bool _3766 = i < 2;
+        bool _3774;
+        if (_3766)
         {
-            _3773 = at[i + 1].w > 0.0;
+            _3774 = at[i + 1].w > 0.0;
         }
         else
         {
-            _3773 = _3765;
+            _3774 = _3766;
         }
-        if (_3773)
+        if (_3774)
         {
             share *= (1.0 - smoothstep(12.0, 16.0, width));
         }
@@ -1813,14 +1813,14 @@ float sunlight(thread const float3& n, thread float4& weather, constant Frame& _
             float3 param_7 = at[i].xyz;
             float param_8 = float(i);
             float param_9 = _1591.cascade[i].y;
-            float _3812 = tent(param_7, param_8, param_9, shadowMap, shadowMapSmplr);
-            _3797 = _3812;
+            float _3813 = tent(param_7, param_8, param_9, shadowMap, shadowMapSmplr);
+            _3798 = _3813;
         }
         else
         {
-            _3797 = 0.0;
+            _3798 = 0.0;
         }
-        float hit = _3797;
+        float hit = _3798;
         if (soft > 0.0)
         {
             float3 param_10 = at[i].xyz;
@@ -1848,36 +1848,36 @@ float highlightPower(thread const float& gloss)
 }
 
 static inline __attribute__((always_inline))
-uint4 lampCell(thread const int3& cell, thread const int& level0, const device Cells& _17904)
+uint4 lampCell(thread const int3& cell, thread const int& level0, const device Cells& _17905)
 {
-    return _17904.lampCells[cell.x + (64 * (cell.z + (64 * (cell.y + (16 * level0)))))];
+    return _17905.lampCells[cell.x + (64 * (cell.z + (64 * (cell.y + (16 * level0)))))];
 }
 
 static inline __attribute__((always_inline))
-uint4 lampsNearby(thread float3& position, const device Cells& _17904, const device Lamps& _17931)
+uint4 lampsNearby(thread float3& position, const device Cells& _17905, const device Lamps& _17932)
 {
-    if (((device float*)&_17931.lampGrid[0])[3u] == 0.0)
+    if (((device float*)&_17932.lampGrid[0])[3u] == 0.0)
     {
         return uint4(4294967295u);
     }
     for (int i = 0; i < 2; i++)
     {
-        int3 cell = int3(floor((position - _17931.lampGrid[i].xyz) / float3(((device float*)&_17931.lampGrid[i])[3u])));
-        bool _17965 = all(cell >= int3(0));
-        bool _17972;
-        if (_17965)
+        int3 cell = int3(floor((position - _17932.lampGrid[i].xyz) / float3(((device float*)&_17932.lampGrid[i])[3u])));
+        bool _17966 = all(cell >= int3(0));
+        bool _17973;
+        if (_17966)
         {
-            _17972 = all(cell < int3(64, 16, 64));
+            _17973 = all(cell < int3(64, 16, 64));
         }
         else
         {
-            _17972 = _17965;
+            _17973 = _17966;
         }
-        if (_17972)
+        if (_17973)
         {
             int3 param = cell;
             int param_1 = i;
-            return lampCell(param, param_1, _17904);
+            return lampCell(param, param_1, _17905);
         }
     }
     return uint4(4294967295u);
@@ -1888,26 +1888,26 @@ float4 throughWindows(constant Frame& _1591, thread float3& position, texture3d<
 {
     float3 q = (position - _1591.skylight.xyz) / float3(144.0, 30.0, 144.0);
     float3 border = fast::clamp(float3(16.0, 7.0, 16.0) * fast::min(q, float3(1.0) - q), float3(0.0), float3(1.0));
-    float _19417;
+    float _19418;
     if (q.y < 0.5)
     {
-        _19417 = step(0.0, q.y);
+        _19418 = step(0.0, q.y);
     }
     else
     {
-        _19417 = border.y;
+        _19418 = border.y;
     }
-    float inside = fast::min(border.x, border.z) * _19417;
-    float4 _19430;
+    float inside = fast::min(border.x, border.z) * _19418;
+    float4 _19431;
     if (inside == 0.0)
     {
-        _19430 = float4(0.0);
+        _19431 = float4(0.0);
     }
     else
     {
-        _19430 = windowVolume.sample(windowVolumeSmplr, float3(q.xz, q.y)) * inside;
+        _19431 = windowVolume.sample(windowVolumeSmplr, float3(q.xz, q.y)) * inside;
     }
-    return _19430;
+    return _19431;
 }
 
 static inline __attribute__((always_inline))
@@ -1927,17 +1927,17 @@ static inline __attribute__((always_inline))
 LampRay daylightRay(constant Frame& _1591, thread float& sheltered, thread float3& sunLight, thread float3& domeLight, thread float3& position, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
     LampRay ray = LampRay{ float3(0.0, 1.0, 0.0), float3(0.0), float3(0.0) };
-    bool _19537 = (_1591.windowDay * sheltered) == 0.0;
-    bool _19544;
-    if (!_19537)
+    bool _19538 = (_1591.windowDay * sheltered) == 0.0;
+    bool _19545;
+    if (!_19538)
     {
-        _19544 = _1591.pass > 1;
+        _19545 = _1591.pass > 1;
     }
     else
     {
-        _19544 = _19537;
+        _19545 = _19538;
     }
-    if (_19544)
+    if (_19545)
     {
         return ray;
     }
@@ -2061,16 +2061,16 @@ float4 lampFace(thread float3& q, thread float& face, thread const bool& fine)
         q.x = -q.x;
     }
     float depth = abs(q.z);
-    float _18050;
+    float _18051;
     if (fine)
     {
-        _18050 = depth - 0.0030000000260770320892333984375;
+        _18051 = depth - 0.0030000000260770320892333984375;
     }
     else
     {
-        _18050 = (depth * 0.9900000095367431640625) - 0.0199999995529651641845703125;
+        _18051 = (depth * 0.9900000095367431640625) - 0.0199999995529651641845703125;
     }
-    float param = _18050;
+    float param = _18051;
     float compare = lampDepth(param);
     return float4((q.xy * (0.5 / depth)) + float2(0.5), face, compare);
 }
@@ -2080,10 +2080,10 @@ float lampTap(thread const float2& tile, thread const float& texel, thread float
 {
     float2 uv = fast::clamp(p.xy + delta, float2(0.500999987125396728515625 * texel), float2(1.0 - (0.500999987125396728515625 * texel)));
     float2 param = uv;
-    float2 _18093 = renderUV(param);
-    float2 _18096 = (tile + _18093) / float2(12.0);
-    p.x = _18096.x;
-    p.y = _18096.y;
+    float2 _18094 = renderUV(param);
+    float2 _18097 = (tile + _18094) / float2(12.0);
+    p.x = _18097.x;
+    p.y = _18097.y;
     return spvDepthCast(lampShadow).sample_compare(lampShadowSmplr, p.xy, uint(rint(p.z)), p.w);
 }
 
@@ -2094,8 +2094,8 @@ float2 lampBand(thread const float2& tile, thread const float& texel, thread flo
     float param_1 = texel;
     float4 param_2 = p;
     float2 param_3 = delta;
-    float _18116 = lampTap(param, param_1, param_2, param_3, lampShadow, lampShadowSmplr);
-    float first = _18116;
+    float _18117 = lampTap(param, param_1, param_2, param_3, lampShadow, lampShadowSmplr);
+    float first = _18117;
     if (first == bound)
     {
         return float2(first);
@@ -2105,8 +2105,8 @@ float2 lampBand(thread const float2& tile, thread const float& texel, thread flo
     float param_5 = texel;
     float4 param_6 = p;
     float2 param_7 = delta;
-    float _18136 = lampTap(param_4, param_5, param_6, param_7, lampShadow, lampShadowSmplr);
-    return float2(first, _18136);
+    float _18137 = lampTap(param_4, param_5, param_6, param_7, lampShadow, lampShadowSmplr);
+    return float2(first, _18137);
 }
 
 static inline __attribute__((always_inline))
@@ -2119,7 +2119,7 @@ float lampFilter(thread const float2& tile, thread const float& texel, thread fl
     p.w = lampDepth(param);
     float param_1 = (base - certain) / 40.0;
     float other = lampDepth(param_1);
-    float2 _18169;
+    float2 _18170;
     if (open < 1.0)
     {
         float2 param_2 = tile;
@@ -2128,25 +2128,25 @@ float lampFilter(thread const float2& tile, thread const float& texel, thread fl
         float2 param_5 = float2(0.0);
         float param_6 = other;
         float param_7 = fast::max(open, certain);
-        float2 _18185 = lampBand(param_2, param_3, param_4, param_5, param_6, param_7, lampShadow, lampShadowSmplr);
-        _18169 = _18185;
+        float2 _18186 = lampBand(param_2, param_3, param_4, param_5, param_6, param_7, lampShadow, lampShadowSmplr);
+        _18170 = _18186;
     }
     else
     {
-        _18169 = float2(1.0);
+        _18170 = float2(1.0);
     }
-    float2 centre = _18169;
-    bool _18190 = open == 0.0;
-    bool _18196;
-    if (_18190)
+    float2 centre = _18170;
+    bool _18191 = open == 0.0;
+    bool _18197;
+    if (_18191)
     {
-        _18196 = centre.y == 1.0;
+        _18197 = centre.y == 1.0;
     }
     else
     {
-        _18196 = _18190;
+        _18197 = _18191;
     }
-    if (_18196)
+    if (_18197)
     {
         return 0.0;
     }
@@ -2160,41 +2160,41 @@ float lampFilter(thread const float2& tile, thread const float& texel, thread fl
     float2 param_11 = a;
     float param_12 = other;
     float param_13 = certain;
-    float2 _18235 = lampBand(param_8, param_9, param_10, param_11, param_12, param_13, lampShadow, lampShadowSmplr);
+    float2 _18236 = lampBand(param_8, param_9, param_10, param_11, param_12, param_13, lampShadow, lampShadowSmplr);
     float2 param_14 = tile;
     float param_15 = texel;
     float4 param_16 = p;
     float2 param_17 = -a;
     float param_18 = other;
     float param_19 = certain;
-    float2 _18249 = lampBand(param_14, param_15, param_16, param_17, param_18, param_19, lampShadow, lampShadowSmplr);
+    float2 _18250 = lampBand(param_14, param_15, param_16, param_17, param_18, param_19, lampShadow, lampShadowSmplr);
     float2 param_20 = tile;
     float param_21 = texel;
     float4 param_22 = p;
     float2 param_23 = b;
     float param_24 = other;
     float param_25 = certain;
-    float2 _18263 = lampBand(param_20, param_21, param_22, param_23, param_24, param_25, lampShadow, lampShadowSmplr);
+    float2 _18264 = lampBand(param_20, param_21, param_22, param_23, param_24, param_25, lampShadow, lampShadowSmplr);
     float2 param_26 = tile;
     float param_27 = texel;
     float4 param_28 = p;
     float2 param_29 = -b;
     float param_30 = other;
     float param_31 = certain;
-    float2 _18278 = lampBand(param_26, param_27, param_28, param_29, param_30, param_31, lampShadow, lampShadowSmplr);
-    float2 sum = ((_18235 + _18249) + _18263) + _18278;
+    float2 _18279 = lampBand(param_26, param_27, param_28, param_29, param_30, param_31, lampShadow, lampShadowSmplr);
+    float2 sum = ((_18236 + _18250) + _18264) + _18279;
     float2 result = ((sum + centre) * 0.20000000298023223876953125) - smoothstep(float2(0.0), float2(1.0), centre - float2(open));
     float t = smoothstep(base, base + 1.0, z);
-    float _18307;
+    float _18308;
     if (certain > 0.0)
     {
-        _18307 = 1.0 - t;
+        _18308 = 1.0 - t;
     }
     else
     {
-        _18307 = t;
+        _18308 = t;
     }
-    return mix(fast::max(0.0, result.x), fast::max(0.0, result.y), _18307);
+    return mix(fast::max(0.0, result.x), fast::max(0.0, result.y), _18308);
 }
 
 static inline __attribute__((always_inline))
@@ -2203,17 +2203,17 @@ float lampCube(thread const float3& ray, thread const float2& tile, thread const
     float3 size = abs(ray);
     float3 q = ray;
     float face = 4.0;
-    bool _18328 = size.x > size.y;
-    bool _18336;
-    if (_18328)
+    bool _18329 = size.x > size.y;
+    bool _18337;
+    if (_18329)
     {
-        _18336 = size.x > size.z;
+        _18337 = size.x > size.z;
     }
     else
     {
-        _18336 = _18328;
+        _18337 = _18329;
     }
-    if (_18336)
+    if (_18337)
     {
         q = ray.yzx;
         face = 0.0;
@@ -2234,14 +2234,14 @@ float lampCube(thread const float3& ray, thread const float2& tile, thread const
     float3 param = q;
     float param_1 = face;
     bool param_2 = fine;
-    float4 _18367 = lampFace(param, param_1, param_2);
-    float4 p = _18367;
+    float4 _18368 = lampFace(param, param_1, param_2);
+    float4 p = _18368;
     float2 param_3 = tile;
     float param_4 = texel;
     float4 param_5 = p;
     float2 param_6 = float2(0.0);
-    float _18376 = lampTap(param_3, param_4, param_5, param_6, lampShadow, lampShadowSmplr);
-    float open = _18376;
+    float _18377 = lampTap(param_3, param_4, param_5, param_6, lampShadow, lampShadowSmplr);
+    float open = _18377;
     float2 border = float2(depth) - abs(q.xy);
     float rim = fast::min(border.x, border.y);
     if (rim < (depth * texel))
@@ -2252,26 +2252,26 @@ float lampCube(thread const float3& ray, thread const float2& tile, thread const
             float3 param_7 = q.yzx;
             float param_8 = mod(face + 2.0, 6.0);
             bool param_9 = fine;
-            float4 _18423 = lampFace(param_7, param_8, param_9);
+            float4 _18424 = lampFace(param_7, param_8, param_9);
             float2 param_10 = tile;
             float param_11 = texel;
-            float4 param_12 = _18423;
+            float4 param_12 = _18424;
             float2 param_13 = float2(0.0);
-            float _18430 = lampTap(param_10, param_11, param_12, param_13, lampShadow, lampShadowSmplr);
-            open += (w.x * _18430);
+            float _18431 = lampTap(param_10, param_11, param_12, param_13, lampShadow, lampShadowSmplr);
+            open += (w.x * _18431);
         }
         if (w.y > 0.0)
         {
             float3 param_14 = q.zxy;
             float param_15 = mod(face + 4.0, 6.0);
             bool param_16 = fine;
-            float4 _18450 = lampFace(param_14, param_15, param_16);
+            float4 _18451 = lampFace(param_14, param_15, param_16);
             float2 param_17 = tile;
             float param_18 = texel;
-            float4 param_19 = _18450;
+            float4 param_19 = _18451;
             float2 param_20 = float2(0.0);
-            float _18457 = lampTap(param_17, param_18, param_19, param_20, lampShadow, lampShadowSmplr);
-            open += (w.y * _18457);
+            float _18458 = lampTap(param_17, param_18, param_19, param_20, lampShadow, lampShadowSmplr);
+            open += (w.y * _18458);
         }
         return fast::clamp(open / ((1.0 + w.x) + w.y), 0.0, 1.0);
     }
@@ -2285,31 +2285,31 @@ float lampCube(thread const float3& ray, thread const float2& tile, thread const
     float4 param_23 = p;
     float param_24 = depth;
     float param_25 = open;
-    float _18498 = lampFilter(param_21, param_22, param_23, param_24, param_25, lampShadow, lampShadowSmplr);
-    return mix(open, _18498, interior);
+    float _18499 = lampFilter(param_21, param_22, param_23, param_24, param_25, lampShadow, lampShadowSmplr);
+    return mix(open, _18499, interior);
 }
 
 static inline __attribute__((always_inline))
-float lampOpen(thread const int& i, thread const float3& n, thread const float& d2, thread const LampView& view, constant Frame& _1591, thread float3& offset, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
+float lampOpen(thread const int& i, thread const float3& n, thread const float& d2, thread const LampView& view, constant Frame& _1591, thread float3& offset, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
 {
-    float3 ray = (float3(_1591.origin) - float3(_17931.lamp[i].position)) + offset;
+    float3 ray = (float3(_1591.origin) - float3(_17932.lamp[i].position)) + offset;
     float3 size = abs(ray);
     float depth = fast::max(size.x, fast::max(size.y, size.z));
-    bool _18525 = depth <= 0.5;
-    bool _18533;
-    if (!_18525)
+    bool _18526 = depth <= 0.5;
+    bool _18534;
+    if (!_18526)
     {
-        _18533 = _17931.lamp[i].place < 0.0;
+        _18534 = _17932.lamp[i].place < 0.0;
     }
     else
     {
-        _18533 = _18525;
+        _18534 = _18526;
     }
-    if (_18533)
+    if (_18534)
     {
         return 1.0;
     }
-    float2 tile = float2(mod(_17931.lamp[i].place, 12.0), floor(_17931.lamp[i].place / 12.0));
+    float2 tile = float2(mod(_17932.lamp[i].place, 12.0), floor(_17932.lamp[i].place / 12.0));
     float span = (2.0 * depth) * view.texel;
     float range2 = fast::max(view.eye2, d2);
     float fine = 0.0;
@@ -2386,58 +2386,58 @@ float spotOpen(thread const Spot& spot, thread float3& ray, thread const float3&
     ray += (n * (0.01200000010430812835693359375 + (0.0040000001899898052215576171875 * depth)));
     depth = dot(ray, spot.axis);
     float2 at = float2(dot(ray, right), dot(ray, up)) / float2(depth * spot.slope);
-    bool _18808 = depth < near;
-    bool _18821;
-    if (!_18808)
+    bool _18809 = depth < near;
+    bool _18822;
+    if (!_18809)
     {
-        _18821 = fast::max(abs(at.x), abs(at.y)) > 0.99500000476837158203125;
+        _18822 = fast::max(abs(at.x), abs(at.y)) > 0.99500000476837158203125;
     }
     else
     {
-        _18821 = _18808;
+        _18822 = _18809;
     }
-    if (_18821)
+    if (_18822)
     {
         return 1.0;
     }
     float2 place = float2(mod(spot.picture, 2.0), floor(spot.picture / 2.0));
     float compare = (spot.range / (spot.range - near)) * (1.0 - (near / ((depth * 0.99800002574920654296875) - 0.00999999977648258209228515625)));
     float2 param = (at * 0.5) + float2(0.5);
-    float2 _18857 = renderUV(param);
-    float4 _18864 = float4((place + _18857) / float2(2.0), 6.0, compare);
-    return spvDepthCast(lampShadow).sample_compare(lampShadowSmplr, _18864.xy, uint(rint(_18864.z)), _18864.w);
+    float2 _18858 = renderUV(param);
+    float4 _18865 = float4((place + _18858) / float2(2.0), 6.0, compare);
+    return spvDepthCast(lampShadow).sample_compare(lampShadowSmplr, _18865.xy, uint(rint(_18865.z)), _18865.w);
 }
 
 static inline __attribute__((always_inline))
-float spotShare(thread const int& i, thread const float3& way, thread const float3& n, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
+float spotShare(thread const int& i, thread const float3& way, thread const float3& n, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
 {
     float3 ray = -way;
-    float depth = dot(ray, float3(_17931.spots[i].axis));
-    float aside = dot(ray.xz, _17931.spots[i].right);
-    bool _18886 = depth <= 0.0199999995529651641845703125;
-    bool _18902;
-    if (!_18886)
+    float depth = dot(ray, float3(_17932.spots[i].axis));
+    float aside = dot(ray.xz, _17932.spots[i].right);
+    bool _18887 = depth <= 0.0199999995529651641845703125;
+    bool _18903;
+    if (!_18887)
     {
-        _18902 = abs(aside) > ((depth * _17931.spots[i].slope) + _17931.spots[i].twin);
+        _18903 = abs(aside) > ((depth * _17932.spots[i].slope) + _17932.spots[i].twin);
     }
     else
     {
-        _18902 = _18886;
+        _18903 = _18887;
     }
-    if (_18902)
+    if (_18903)
     {
         return 0.0;
     }
     Spot spot;
-    spot.axis = float3(_17931.spots[i].axis);
-    spot.stop = _17931.spots[i].stop;
-    spot.slope = _17931.spots[i].slope;
-    spot.lift = _17931.spots[i].lift;
-    spot.twin = _17931.spots[i].twin;
-    spot.picture = _17931.spots[i].picture;
-    spot.shade = _17931.spots[i].shade;
-    spot.range = _17931.spots[i].range;
-    spot.right = _17931.spots[i].right;
+    spot.axis = float3(_17932.spots[i].axis);
+    spot.stop = _17932.spots[i].stop;
+    spot.slope = _17932.spots[i].slope;
+    spot.lift = _17932.spots[i].lift;
+    spot.twin = _17932.spots[i].twin;
+    spot.picture = _17932.spots[i].picture;
+    spot.shade = _17932.spots[i].shade;
+    spot.range = _17932.spots[i].range;
+    spot.right = _17932.spots[i].right;
     float3 right = float3(spot.right.x, 0.0, spot.right.y);
     float3 up = cross(right, spot.axis);
     if (dot(ray, up) > (depth * (fast::min(spot.lift, spot.slope) + 0.0599999986588954925537109375)))
@@ -2453,7 +2453,7 @@ float spotShare(thread const int& i, thread const float3& way, thread const floa
     {
         return 0.0;
     }
-    float _18976;
+    float _18977;
     if (spot.shade > 0.0)
     {
         Spot param_4 = spot;
@@ -2461,99 +2461,99 @@ float spotShare(thread const int& i, thread const float3& way, thread const floa
         float3 param_6 = n;
         float3 param_7 = right;
         float3 param_8 = up;
-        float _18989 = spotOpen(param_4, param_5, param_6, param_7, param_8, lampShadow, lampShadowSmplr);
-        _18976 = _18989;
+        float _18990 = spotOpen(param_4, param_5, param_6, param_7, param_8, lampShadow, lampShadowSmplr);
+        _18977 = _18990;
     }
     else
     {
-        _18976 = 1.0;
+        _18977 = 1.0;
     }
-    float open = _18976;
+    float open = _18977;
     float walled = 1.0 - smoothstep(spot.stop + 0.300000011920928955078125, spot.stop + 0.60000002384185791015625, depth);
     return light * mix(walled, open, spot.shade);
 }
 
 static inline __attribute__((always_inline))
-float3 spotTwin(thread const int& i, const device Lamps& _17931)
+float3 spotTwin(thread const int& i, const device Lamps& _17932)
 {
-    return float3(((device float*)&_17931.spots[i].right)[0u], 0.0, ((device float*)&_17931.spots[i].right)[1u]) * _17931.spots[i].twin;
+    return float3(((device float*)&_17932.spots[i].right)[0u], 0.0, ((device float*)&_17932.spots[i].right)[1u]) * _17932.spots[i].twin;
 }
 
 static inline __attribute__((always_inline))
-void aimed(thread const int& i, thread const float3& n, thread float& energy, thread float3& twin, thread float3& position, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
+void aimed(thread const int& i, thread const float3& n, thread float& energy, thread float3& twin, thread float3& position, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
 {
-    bool _19025 = energy <= 0.0;
-    bool _19033;
-    if (!_19025)
+    bool _19026 = energy <= 0.0;
+    bool _19034;
+    if (!_19026)
     {
-        _19033 = _17931.lamp[i].place > (-1.5);
+        _19034 = _17932.lamp[i].place > (-1.5);
     }
     else
     {
-        _19033 = _19025;
+        _19034 = _19026;
     }
-    if (_19033)
+    if (_19034)
     {
         return;
     }
-    int spot = int((-1.5) - _17931.lamp[i].place);
+    int spot = int((-1.5) - _17932.lamp[i].place);
     int param = spot;
-    float3 param_1 = float3(_17931.lamp[i].position) - position;
+    float3 param_1 = float3(_17932.lamp[i].position) - position;
     float3 param_2 = n;
-    energy *= spotShare(param, param_1, param_2, _17931, lampShadow, lampShadowSmplr);
+    energy *= spotShare(param, param_1, param_2, _17932, lampShadow, lampShadowSmplr);
     int param_3 = spot;
-    twin = spotTwin(param_3, _17931);
+    twin = spotTwin(param_3, _17932);
 }
 
 static inline __attribute__((always_inline))
-void lampPair(thread const int& a, thread int& b, thread const float3& n, thread const LampView& view, thread LampRay& first, thread LampRay& second, constant Frame& _1591, thread float3& offset, thread float3& position, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
+void lampPair(thread const int& a, thread int& b, thread const float3& n, thread const LampView& view, thread LampRay& first, thread LampRay& second, constant Frame& _1591, thread float3& offset, thread float3& position, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr)
 {
     bool paired = b != 255;
     if (!paired)
     {
         b = a;
     }
-    float3 u = float3(_17931.lamp[a].position) - position;
-    float3 w = float3(_17931.lamp[b].position) - position;
+    float3 u = float3(_17932.lamp[a].position) - position;
+    float3 w = float3(_17932.lamp[b].position) - position;
     float2 d2 = float2(dot(u, u), dot(w, w));
-    float2 edge = d2 * float2(_17931.lamp[a].edge, _17931.lamp[b].edge);
-    bool _19109;
+    float2 edge = d2 * float2(_17932.lamp[a].edge, _17932.lamp[b].edge);
+    bool _19110;
     if (paired)
     {
-        _19109 = edge.y < 1.0;
+        _19110 = edge.y < 1.0;
     }
     else
     {
-        _19109 = paired;
+        _19110 = paired;
     }
-    bool2 valid = bool2(edge.x < 1.0, _19109);
-    float2 shade = float2(_17931.lamp[a].shade, _17931.lamp[b].shade);
+    bool2 valid = bool2(edge.x < 1.0, _19110);
+    float2 shade = float2(_17932.lamp[a].shade, _17932.lamp[b].shade);
     float2 open = float2(1.0);
     for (int j = 0; j < 2; j++)
     {
-        bool _19137;
+        bool _19138;
         if (valid[j])
         {
-            _19137 = shade[j] > 0.0;
+            _19138 = shade[j] > 0.0;
         }
         else
         {
-            _19137 = valid[j];
+            _19138 = valid[j];
         }
-        if (_19137)
+        if (_19138)
         {
             int param = (j == 0) ? a : b;
             float3 param_1 = n;
             float param_2 = d2[j];
             LampView param_3 = view;
-            open[j] = lampOpen(param, param_1, param_2, param_3, _1591, offset, _17931, lampShadow, lampShadowSmplr);
+            open[j] = lampOpen(param, param_1, param_2, param_3, _1591, offset, _17932, lampShadow, lampShadowSmplr);
         }
     }
     float2 inverseLength = rsqrt(fast::max(d2, float2(9.9999997473787516355514526367188e-05)));
     u *= inverseLength.x;
     w *= inverseLength.y;
     float2 falloff = float2(1.0) - (edge * edge);
-    float2 energy = (falloff * falloff) / (float2(1.0) + (d2 * float2(_17931.lamp[a].core, _17931.lamp[b].core)));
+    float2 energy = (falloff * falloff) / (float2(1.0) + (d2 * float2(_17932.lamp[a].core, _17932.lamp[b].core)));
     energy *= mix(float2(1.0), open, shade);
     energy = select(float2(0.0), energy * 2.0, valid);
     float3 p = float3(0.0);
@@ -2562,18 +2562,18 @@ void lampPair(thread const int& a, thread int& b, thread const float3& n, thread
     float3 param_5 = n;
     float param_6 = energy.x;
     float3 param_7 = p;
-    aimed(param_4, param_5, param_6, param_7, position, _17931, lampShadow, lampShadowSmplr);
+    aimed(param_4, param_5, param_6, param_7, position, _17932, lampShadow, lampShadowSmplr);
     energy.x = param_6;
     p = param_7;
     int param_8 = b;
     float3 param_9 = n;
     float param_10 = energy.y;
     float3 param_11 = q;
-    aimed(param_8, param_9, param_10, param_11, position, _17931, lampShadow, lampShadowSmplr);
+    aimed(param_8, param_9, param_10, param_11, position, _17932, lampShadow, lampShadowSmplr);
     energy.y = param_10;
     q = param_11;
-    first = LampRay{ u, float3(_17931.lamp[a].light) * energy.x, p * inverseLength.x };
-    second = LampRay{ w, float3(_17931.lamp[b].light) * energy.y, q * inverseLength.y };
+    first = LampRay{ u, float3(_17932.lamp[a].light) * energy.x, p * inverseLength.x };
+    second = LampRay{ w, float3(_17932.lamp[b].light) * energy.y, q * inverseLength.y };
 }
 
 static inline __attribute__((always_inline))
@@ -2622,20 +2622,20 @@ float lampsBeside(thread const LampRay& daylight_1)
 }
 
 static inline __attribute__((always_inline))
-float3 lampLight(thread const float3& base, thread const float3& n, thread const float3& v, thread const float3& sheen, thread const float& film, thread const float& gloss, constant Frame& _1591, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& position, const device Cells& _17904, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
+float3 lampLight(thread const float3& base, thread const float3& n, thread const float3& v, thread const float3& sheen, thread const float& film, thread const float& gloss, constant Frame& _1591, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& position, const device Cells& _17905, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
-    float _20236;
+    float _20237;
     if ((film > 0.0) || any(sheen != float3(0.0)))
     {
         float param = gloss;
-        _20236 = highlightPower(param);
+        _20237 = highlightPower(param);
     }
     else
     {
-        _20236 = 0.0;
+        _20237 = 0.0;
     }
-    float sharp = _20236;
-    uint4 nearby = lampsNearby(position, _17904, _17931);
+    float sharp = _20237;
+    uint4 nearby = lampsNearby(position, _17905, _17932);
     LampRay daylight_1 = daylightRay(_1591, sheltered, sunLight, domeLight, position, windowVolume, windowVolumeSmplr);
     LampRay param_1 = windowRay(_1591, position, windowVolume, windowVolumeSmplr);
     float param_2 = 0.0500000007450580596923828125;
@@ -2680,7 +2680,7 @@ float3 lampLight(thread const float3& base, thread const float3& n, thread const
         int param_24 = b;
         float3 param_25 = n;
         LampView param_26 = view;
-        lampPair(param_23, param_24, param_25, param_26, param_27, param_28, _1591, offset, position, _17931, lampShadow, lampShadowSmplr);
+        lampPair(param_23, param_24, param_25, param_26, param_27, param_28, _1591, offset, position, _17932, lampShadow, lampShadowSmplr);
         LampRay first = param_27;
         LampRay second = param_28;
         float2 diffuse = float2(0.1599999964237213134765625) + (fast::max(float2(dot(n, first.direction), dot(n, second.direction)), float2(0.0)) * 0.839999973773956298828125);
@@ -2716,16 +2716,16 @@ float lightCover(thread const float3& shown, thread const float& cover, thread c
     float3 tones = float3(behind, front, mix(behind, front, cover));
     float3 light = -log(float3(1.0) - fast::min(tones * tones, float3(0.995999991893768310546875)));
     float span = light.y - light.x;
-    float _2410;
+    float _2411;
     if (abs(span) < 0.00200000009499490261077880859375)
     {
-        _2410 = cover;
+        _2411 = cover;
     }
     else
     {
-        _2410 = fast::clamp((light.z - light.x) / span, 0.0, 1.0);
+        _2411 = fast::clamp((light.z - light.x) / span, 0.0, 1.0);
     }
-    return _2410;
+    return _2411;
 }
 
 static inline __attribute__((always_inline))
@@ -2765,7 +2765,7 @@ float4 developed(thread const float3& shown, thread float& cover, thread const f
 }
 
 static inline __attribute__((always_inline))
-float4 flakeColor(thread float4& weather, constant Frame& _1591, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float2& secondary, thread float2& uv, thread float4& tint, thread float3& normal, const device Cells& _17904, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
+float4 flakeColor(thread float4& weather, constant Frame& _1591, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float2& secondary, thread float2& uv, thread float4& tint, thread float3& normal, const device Cells& _17905, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
     int kind = int(((-secondary.y) / 100.0) + 0.5);
     float2 p = float2(1.73205077648162841796875 * uv.x, (3.0 * uv.y) - 1.0);
@@ -2798,7 +2798,7 @@ float4 flakeColor(thread float4& weather, constant Frame& _1591, thread float& v
         float3 param_7 = float3(0.0);
         float param_8 = 0.0;
         float param_9 = 0.0;
-        float3 lamps = lampLight(param_4, param_5, param_6, param_7, param_8, param_9, _1591, sheltered, offset, sunLight, domeLight, position, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+        float3 lamps = lampLight(param_4, param_5, param_6, param_7, param_8, param_9, _1591, sheltered, offset, sunLight, domeLight, position, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
         base = (base * ((domeLight * 0.85000002384185791015625) + ((sunLight * visible) * (0.25 + (0.75 * facing))))) + lamps;
         if (kind == 1)
         {
@@ -2808,13 +2808,13 @@ float4 flakeColor(thread float4& weather, constant Frame& _1591, thread float& v
     }
     float3 param_10 = -v;
     float param_11 = dist;
-    float3 _22218 = hazeAt(param_11, _1591, veil, veilLight, position);
-    float3 param_12 = mix(base, airColor(param_10, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22218);
+    float3 _22219 = hazeAt(param_11, _1591, veil, veilLight, position);
+    float3 param_12 = mix(base, airColor(param_10, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22219);
     float3 param_13 = display(param_12);
     float param_14 = cover;
     float3 param_15 = airLight;
-    float4 _22227 = developed(param_13, param_14, param_15, _1591);
-    return _22227;
+    float4 _22228 = developed(param_13, param_14, param_15, _1591);
+    return _22228;
 }
 
 static inline __attribute__((always_inline))
@@ -2886,8 +2886,8 @@ float distanceSeen(thread const float2& uv, texture2d<float> echoMap, sampler ec
 {
     int2 size = int2(echoMap.get_width(), echoMap.get_height());
     float2 param = uv;
-    float2 _10669 = renderUV(param);
-    return echoMap.read(uint2(clamp(int2(_10669 * float2(size)), int2(0), size - int2(1))), 0).w;
+    float2 _10670 = renderUV(param);
+    return echoMap.read(uint2(clamp(int2(_10670 * float2(size)), int2(0), size - int2(1))), 0).w;
 }
 
 static inline __attribute__((always_inline))
@@ -2932,24 +2932,24 @@ float firstMeeting(thread const float3& start, thread const float3& end, texture
         float3 point = waypoint(param, param_1, param_2);
         float2 param_3 = point.xy;
         float behind = point.z - distanceSeen(param_3, echoMap, echoMapSmplr);
-        bool _10800 = behind > (0.0199999995529651641845703125 + (0.004999999888241291046142578125 * point.z));
-        bool _10812;
-        if (_10800)
+        bool _10801 = behind > (0.0199999995529651641845703125 + (0.004999999888241291046142578125 * point.z));
+        bool _10813;
+        if (_10801)
         {
-            _10812 = behind < (0.300000011920928955078125 + (1.5 * abs(point.z - last)));
+            _10813 = behind < (0.300000011920928955078125 + (1.5 * abs(point.z - last)));
         }
         else
         {
-            _10812 = _10800;
+            _10813 = _10801;
         }
-        if (_10812)
+        if (_10813)
         {
             float3 param_4 = start;
             float3 param_5 = end;
             float param_6 = before;
             float param_7 = share;
-            float _10824 = meeting(param_4, param_5, param_6, param_7, echoMap, echoMapSmplr);
-            float met = _10824;
+            float _10825 = meeting(param_4, param_5, param_6, param_7, echoMap, echoMapSmplr);
+            float met = _10825;
             if (met > 0.0)
             {
                 return met;
@@ -2975,16 +2975,16 @@ float4 echo(thread const float3& ray, thread const float& roughness, constant Fr
     {
         return float4(0.0);
     }
-    float _10884;
+    float _10885;
     if (along.w < 0.0)
     {
-        _10884 = fast::min(700.0, ((-0.800000011920928955078125) * from.w) / along.w);
+        _10885 = fast::min(700.0, ((-0.800000011920928955078125) * from.w) / along.w);
     }
     else
     {
-        _10884 = 700.0;
+        _10885 = 700.0;
     }
-    float4 to = from + (along * _10884);
+    float4 to = from + (along * _10885);
     float3 start = float3(from.xy / float2(from.w), 1.0 / from.w);
     float3 end = float3(to.xy / float2(to.w), 1.0 / to.w);
     float2 way = end.xy - start.xy;
@@ -2999,33 +2999,33 @@ float4 echo(thread const float3& ray, thread const float& roughness, constant Fr
     float2 uv = waypoint(param_2, param_3, param_4).xy;
     if (met < 0.0)
     {
-        bool _10980 = inside < 1.0;
-        bool _10987;
-        if (!_10980)
+        bool _10981 = inside < 1.0;
+        bool _10988;
+        if (!_10981)
         {
-            _10987 = along.w <= 0.0;
+            _10988 = along.w <= 0.0;
         }
         else
         {
-            _10987 = _10980;
+            _10988 = _10981;
         }
-        if (_10987)
+        if (_10988)
         {
             return float4(0.0);
         }
         uv = ((along.xy * 0.5) / float2(along.w)) + float2(0.5);
-        bool _11006 = any(abs(uv - float2(0.5)) > float2(0.5));
-        bool _11015;
-        if (!_11006)
+        bool _11007 = any(abs(uv - float2(0.5)) > float2(0.5));
+        bool _11016;
+        if (!_11007)
         {
             float2 param_5 = uv;
-            _11015 = distanceSeen(param_5, echoMap, echoMapSmplr) < 350.0;
+            _11016 = distanceSeen(param_5, echoMap, echoMapSmplr) < 350.0;
         }
         else
         {
-            _11015 = _11006;
+            _11016 = _11007;
         }
-        if (_11015)
+        if (_11016)
         {
             return float4(0.0);
         }
@@ -3034,8 +3034,8 @@ float4 echo(thread const float3& ray, thread const float& roughness, constant Fr
     float2 border = smoothstep(float2(0.0), float2(0.119999997317790985107421875), float2(0.5) - abs(uv - float2(0.5)));
     float spread = roughness * length(((uv - (start.xy * 0.5)) - float2(0.5)) * size);
     float2 param_6 = uv;
-    float2 _11051 = renderUV(param_6);
-    float3 light = echoMap.sample(echoMapSmplr, _11051, level(log2(1.0 + spread))).xyz;
+    float2 _11052 = renderUV(param_6);
+    float3 light = echoMap.sample(echoMapSmplr, _11052, level(log2(1.0 + spread))).xyz;
     return float4(light, (ahead * border.x) * border.y);
 }
 
@@ -3052,23 +3052,23 @@ static inline __attribute__((always_inline))
 float3 reflectionAt(thread const float2& uv, texture2d<float> reflectionMap, sampler reflectionMapSmplr)
 {
     float2 param = uv;
-    float2 _11208 = renderUV(param);
-    return reflectionMap.sample(reflectionMapSmplr, _11208).xyz;
+    float2 _11209 = renderUV(param);
+    return reflectionMap.sample(reflectionMapSmplr, _11209).xyz;
 }
 
 static inline __attribute__((always_inline))
 float3 storedLight(thread const float3& color, thread const bool& light)
 {
-    float3 _11185;
+    float3 _11186;
     if (light)
     {
-        _11185 = color;
+        _11186 = color;
     }
     else
     {
-        _11185 = (-log(float3(1.0) - fast::min(color * color, float3(0.9900000095367431640625)))) / float3(1.08000004291534423828125);
+        _11186 = (-log(float3(1.0) - fast::min(color * color, float3(0.9900000095367431640625)))) / float3(1.08000004291534423828125);
     }
-    return _11185;
+    return _11186;
 }
 
 static inline __attribute__((always_inline))
@@ -3163,29 +3163,29 @@ float4 runoffColor(thread float4& weather, constant Frame& _1591, thread float& 
     bool damp = tint.z > 0.5;
     float dist = length(offset);
     float along = uv.x + (0.60000002384185791015625 * _1591.time);
-    float _21919;
+    float _21920;
     if (damp)
     {
-        _21919 = 0.0;
+        _21920 = 0.0;
     }
     else
     {
         float param = along;
-        _21919 = gutterDepth(param, weather, _1591, noiseMap, noiseMapSmplr, uv, tint);
+        _21920 = gutterDepth(param, weather, _1591, noiseMap, noiseMapSmplr, uv, tint);
     }
-    float depth = _21919;
+    float depth = _21920;
     float param_1 = 0.89999997615814208984375;
     float rim = length(uv) + (0.5 * (noiseMap.sample(noiseMapSmplr, ground(param_1, _1591, offset)).w - 0.5));
-    float _21940;
+    float _21941;
     if (damp)
     {
-        _21940 = tint.w * smoothstep(1.0, 0.449999988079071044921875, rim);
+        _21941 = tint.w * smoothstep(1.0, 0.449999988079071044921875, rim);
     }
     else
     {
-        _21940 = ((0.85000002384185791015625 * smoothstep(0.0, 0.119999997317790985107421875, depth)) * smoothstep(0.0, 0.2899999916553497314453125, uv.x)) * smoothstep(55.0, 35.0, dist);
+        _21941 = ((0.85000002384185791015625 * smoothstep(0.0, 0.119999997317790985107421875, depth)) * smoothstep(0.0, 0.2899999916553497314453125, uv.x)) * smoothstep(55.0, 35.0, dist);
     }
-    float cover = _21940;
+    float cover = _21941;
     if (cover < 0.0040000001899898052215576171875)
     {
         discard_fragment();
@@ -3193,7 +3193,7 @@ float4 runoffColor(thread float4& weather, constant Frame& _1591, thread float& 
     float3 param_2 = float3(0.0, 1.0, 0.0);
     float visible = sunlight(param_2, weather, _1591, offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr);
     float3 v = (-offset) / float3(dist);
-    float3 _21977;
+    float3 _21978;
     if (damp)
     {
         float3 param_3 = v;
@@ -3201,7 +3201,7 @@ float4 runoffColor(thread float4& weather, constant Frame& _1591, thread float& 
         float param_5 = visible;
         float3 param_6 = float3(0.0199999995529651641845703125);
         float2 param_7 = waves(_1591, offset, noiseMap, noiseMapSmplr) * 0.1500000059604644775390625;
-        _21977 = waterColor(param_3, param_4, param_5, param_6, param_7, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        _21978 = waterColor(param_3, param_4, param_5, param_6, param_7, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
     else
     {
@@ -3210,18 +3210,18 @@ float4 runoffColor(thread float4& weather, constant Frame& _1591, thread float& 
         float param_10 = visible;
         float param_11 = along;
         float param_12 = depth;
-        _21977 = gutterColor(param_8, param_9, param_10, param_11, param_12, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        _21978 = gutterColor(param_8, param_9, param_10, param_11, param_12, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
-    float3 water = _21977;
+    float3 water = _21978;
     float3 param_13 = -v;
     float param_14 = dist;
-    float3 _22012 = hazeAt(param_14, _1591, veil, veilLight, position);
-    float3 param_15 = mix(water, airColor(param_13, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22012);
+    float3 _22013 = hazeAt(param_14, _1591, veil, veilLight, position);
+    float3 param_15 = mix(water, airColor(param_13, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22013);
     float3 param_16 = display(param_15);
     float param_17 = cover;
     float3 param_18 = airLight;
-    float4 _22021 = developed(param_16, param_17, param_18, _1591);
-    return _22021;
+    float4 _22022 = developed(param_16, param_17, param_18, _1591);
+    return _22022;
 }
 
 static inline __attribute__((always_inline))
@@ -3243,7 +3243,7 @@ float4 rippleColor(thread const float3& v, thread const float& dist, thread cons
 }
 
 static inline __attribute__((always_inline))
-float4 dropColor(thread const float3& v, thread const float& visible, constant Frame& _1591, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& position, thread float2& secondary, thread float2& uv, thread float4& tint, const device Cells& _17904, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
+float4 dropColor(thread const float3& v, thread const float& visible, constant Frame& _1591, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& position, thread float2& secondary, thread float2& uv, thread float4& tint, const device Cells& _17905, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
     float body = 1.0 - length(float2(1.73205077648162841796875 * uv.x, (3.0 * uv.y) - 1.0));
     float glitter = fract(sin(secondary.x * 913.70001220703125) * 4375.85009765625);
@@ -3255,46 +3255,46 @@ float4 dropColor(thread const float3& v, thread const float& visible, constant F
     float3 param_3 = float3(0.0);
     float param_4 = 0.0;
     float param_5 = 0.0;
-    light += lampLight(param, param_1, param_2, param_3, param_4, param_5, _1591, sheltered, offset, sunLight, domeLight, position, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+    light += lampLight(param, param_1, param_2, param_3, param_4, param_5, _1591, sheltered, offset, sunLight, domeLight, position, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
     return float4(light, tint.w * smoothstep(0.0, 0.60000002384185791015625, body));
 }
 
 static inline __attribute__((always_inline))
-float4 fountainColor(thread float4& weather, constant Frame& _1591, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float2& secondary, thread float2& uv, texture2d<float> echoMap, sampler echoMapSmplr, texture2d<float> reflectionMap, sampler reflectionMapSmplr, thread float4& tint, const device Cells& _17904, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
+float4 fountainColor(thread float4& weather, constant Frame& _1591, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float2& secondary, thread float2& uv, texture2d<float> echoMap, sampler echoMapSmplr, texture2d<float> reflectionMap, sampler reflectionMapSmplr, thread float4& tint, const device Cells& _17905, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
     float dist = length(offset);
     float3 param = float3(0.0, 1.0, 0.0);
     float visible = sunlight(param, weather, _1591, offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr);
     float3 v = (-offset) / float3(dist);
-    float4 _21760;
+    float4 _21761;
     if (tint.z > 0.5)
     {
         float3 param_1 = v;
         float param_2 = dist;
         float param_3 = visible;
-        _21760 = rippleColor(param_1, param_2, param_3, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, tint);
+        _21761 = rippleColor(param_1, param_2, param_3, weather, _1591, veil, veilLight, offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, tint);
     }
     else
     {
         float3 param_4 = v;
         float param_5 = visible;
-        _21760 = dropColor(param_4, param_5, _1591, sheltered, offset, sunLight, domeLight, position, secondary, uv, tint, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+        _21761 = dropColor(param_4, param_5, _1591, sheltered, offset, sunLight, domeLight, position, secondary, uv, tint, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
     }
-    float4 water = _21760;
+    float4 water = _21761;
     if (water.w < 0.0040000001899898052215576171875)
     {
         discard_fragment();
     }
     float param_6 = dist;
-    float3 _21786 = hazeAt(param_6, _1591, veil, veilLight, position);
-    float3 haze = _21786;
+    float3 _21787 = hazeAt(param_6, _1591, veil, veilLight, position);
+    float3 haze = _21787;
     float3 param_7 = -v;
     float3 param_8 = mix(water.xyz, airColor(param_7, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), haze);
     float3 param_9 = display(param_8);
     float param_10 = water.w;
     float3 param_11 = airLight;
-    float4 _21803 = developed(param_9, param_10, param_11, _1591);
-    return _21803;
+    float4 _21804 = developed(param_9, param_10, param_11, _1591);
+    return _21804;
 }
 
 static inline __attribute__((always_inline))
@@ -3312,8 +3312,8 @@ float4 flakeColor(thread const float& dist, thread const float& density, constan
     float3 param_1 = display(param);
     float param_2 = alpha;
     float3 param_3 = airLight;
-    float4 _16796 = developed(param_1, param_2, param_3, _1591);
-    return _16796;
+    float4 _16797 = developed(param_1, param_2, param_3, _1591);
+    return _16797;
 }
 
 static inline __attribute__((always_inline))
@@ -3351,8 +3351,8 @@ float4 rainColor(thread float4& weather, constant Frame& _1591, thread float3& o
     float3 param_8 = display(param_7);
     float param_9 = alpha;
     float3 param_10 = airLight;
-    float4 _16877 = developed(param_8, param_9, param_10, _1591);
-    return _16877;
+    float4 _16878 = developed(param_8, param_9, param_10, _1591);
+    return _16878;
 }
 
 static inline __attribute__((always_inline))
@@ -3362,14 +3362,14 @@ float4 sprayColor(constant Frame& _1591, thread float& veil, thread float3& veil
     float puff = 1.0 - smoothstep(0.0199999995529651641845703125, 0.4199999868869781494140625, away);
     float3 light = (domeLight * 1.0499999523162841796875) + (sunLight * 0.20000000298023223876953125);
     float param = length(offset);
-    float3 _17443 = hazeAt(param, _1591, veil, veilLight, position);
-    float haze = _17443.y;
+    float3 _17444 = hazeAt(param, _1591, veil, veilLight, position);
+    float haze = _17444.y;
     float3 param_1 = mix(light, airLight, float3(haze));
     float3 param_2 = display(param_1);
     float param_3 = tint.w * puff;
     float3 param_4 = airLight;
-    float4 _17460 = developed(param_2, param_3, param_4, _1591);
-    return _17460;
+    float4 _17461 = developed(param_2, param_3, param_4, _1591);
+    return _17461;
 }
 
 static inline __attribute__((always_inline))
@@ -3455,15 +3455,15 @@ float3 openWaves(thread const float2& p, thread const float2& state, thread cons
     float3 sum = float3(0.0);
     for (int i = 0; i < 5; i++)
     {
-        float4 wave = _15923[i];
-        float height = dot(_15936[i], state) * (1.0 - smoothstep(0.699999988079071044921875, 2.2000000476837158203125, wave.z * pixel));
+        float4 wave = _15924[i];
+        float height = dot(_15937[i], state) * (1.0 - smoothstep(0.699999988079071044921875, 2.2000000476837158203125, wave.z * pixel));
         float phase = (wave.z * dot(wave.xy, p)) - (wave.w * _1591.time);
         float peak = (0.89999997615814208984375 * height) * wave.z;
         sum.x += (height * (cos(phase) + (peak * cos(2.0 * phase))));
-        float3 _16002 = sum;
-        float2 _16004 = _16002.yz - (wave.xy * ((height * wave.z) * (sin(phase) + ((2.0 * peak) * sin(2.0 * phase)))));
-        sum.y = _16004.x;
-        sum.z = _16004.y;
+        float3 _16003 = sum;
+        float2 _16005 = _16003.yz - (wave.xy * ((height * wave.z) * (sin(phase) + ((2.0 * peak) * sin(2.0 * phase)))));
+        sum.y = _16005.x;
+        sum.z = _16005.y;
     }
     return sum;
 }
@@ -3503,28 +3503,28 @@ Surf shoreWave(thread const float2& p, thread const float& offshore, thread cons
     float height = (wanted * limit) / sqrt(sqrt((((wanted * wanted) * wanted) * wanted) + (((limit * limit) * limit) * limit)));
     float mean = ((0.5 * swell) * limit) / sqrt(((0.25 * swell) * swell) + (limit * limit));
     float front = mix(0.189999997615814208984375, 0.439999997615814208984375, smoothstep(8.0, 70.0, offshore));
-    float _16202;
+    float _16203;
     if (phase < front)
     {
-        _16202 = phase / front;
+        _16203 = phase / front;
     }
     else
     {
-        _16202 = (1.0 - phase) / (1.0 - front);
+        _16203 = (1.0 - phase) / (1.0 - front);
     }
-    float u = _16202;
+    float u = _16203;
     float rise = (u * u) * (3.0 - (2.0 * u));
     float steep = (6.0 * u) * (1.0 - u);
-    float _16232;
+    float _16233;
     if (phase < front)
     {
-        _16232 = 1.0 / front;
+        _16233 = 1.0 / front;
     }
     else
     {
-        _16232 = (-1.0) / (1.0 - front);
+        _16233 = (-1.0) / (1.0 - front);
     }
-    steep *= _16232;
+    steep *= _16233;
     float slope = (((((-2.0) * height) * rise) * steep) * 1.20500004291534423828125) / (7.400000095367431640625 * sqrt(offshore + 2.0));
     return Surf{ ((height * rise) * rise) - (0.300000011920928955078125 * mean), slope, smoothstep(0.800000011920928955078125, 1.25, wanted / limit), phase, front };
 }
@@ -3645,8 +3645,8 @@ float2 tileShift(thread const float& index)
 static inline __attribute__((always_inline))
 float3 materialMean(thread const int& layer, texture2d_array<float> materialMap, sampler materialMapSmplr)
 {
-    float3 _4347 = float3(0.5, 0.5, float(layer));
-    return fast::max(materialMap.sample(materialMapSmplr, _4347.xy, uint(rint(_4347.z)), level(16.0)).xyz, float3(0.00999999977648258209228515625));
+    float3 _4348 = float3(0.5, 0.5, float(layer));
+    return fast::max(materialMap.sample(materialMapSmplr, _4348.xy, uint(rint(_4348.z)), level(16.0)).xyz, float3(0.00999999977648258209228515625));
 }
 
 static inline __attribute__((always_inline))
@@ -3673,7 +3673,7 @@ TilePair tilesFor(thread const int& layer, thread const float2& shift, constant 
 static inline __attribute__((always_inline))
 float2 sunk(thread const int& layer, thread const Face& face, thread const float3& at, thread const float2& dx, thread const float2& dy, constant Frame& _1591, thread float3& offset, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr)
 {
-    float deep = (_1591.relief * _4193[layer]) * (1.0 - smoothstep(6.0, 12.0, length(offset)));
+    float deep = (_1591.relief * _4194[layer]) * (1.0 - smoothstep(6.0, 12.0, length(offset)));
     if (deep <= 0.0)
     {
         return float2(0.0);
@@ -3689,7 +3689,7 @@ float2 sunk(thread const int& layer, thread const Face& face, thread const float
     float facing = fast::max(abs(dot(view, front)), 0.119999997317790985107421875);
     Face param = face;
     float3 param_1 = view;
-    float2 reach = ((along(param, param_1) * deep) / float2(facing)) * _4261[layer];
+    float2 reach = ((along(param, param_1) * deep) / float2(facing)) * _4262[layer];
     float mip = (0.5 * log2(fast::max(length(dx) * length(dy), 9.9999999600419720025001879548654e-13))) + log2(float(int3(materialMap.get_width(), materialMap.get_height(), materialMap.get_array_size()).x));
     float stride = 1.0 / mix(26.0, 9.0, facing);
     float depth = 0.0;
@@ -3699,8 +3699,8 @@ float2 sunk(thread const int& layer, thread const Face& face, thread const float
     {
         depth += stride;
         last = above;
-        float3 _4324 = at + float3(reach * depth, 0.0);
-        above = (1.0 - depth) - materialMap.sample(materialMapSmplr, _4324.xy, uint(rint(_4324.z)), level(mip)).w;
+        float3 _4325 = at + float3(reach * depth, 0.0);
+        above = (1.0 - depth) - materialMap.sample(materialMapSmplr, _4325.xy, uint(rint(_4325.z)), level(mip)).w;
     }
     return reach * (depth - ((stride * above) / fast::min(above - last, -9.9999997473787516355514526367188e-05)));
 }
@@ -3714,15 +3714,15 @@ Grain readGrain(thread const float4& texel, thread const float4& shape, thread c
 static inline __attribute__((always_inline))
 float2 fineSlope(thread const int& layer, thread const float2& p, thread const float2& dx, thread const float2& dy, texture2d_array<float> reliefMap, sampler reliefMapSmplr)
 {
-    float3 _4586 = float3(float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * p, float(layer));
-    float2 slope = (reliefMap.sample(reliefMapSmplr, _4586.xy, uint(rint(_4586.z)), gradient2d(float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * dx, float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * dy)).xy * 2.0) - float2(1.0039999485015869140625);
+    float3 _4587 = float3(float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * p, float(layer));
+    float2 slope = (reliefMap.sample(reliefMapSmplr, _4587.xy, uint(rint(_4587.z)), gradient2d(float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * dx, float2x2(float2(4.0, 3.0), float2(-3.0, 4.0)) * dy)).xy * 2.0) - float2(1.0039999485015869140625);
     return (slope * float2x2(float2(4.0, 3.0), float2(-3.0, 4.0))) * 0.064000003039836883544921875;
 }
 
 static inline __attribute__((always_inline))
 Grain mineralPlane(thread const int& layer, thread const Face& face, thread const TilePair& tiles, thread const float& weight, constant Frame& _1591, thread float& mineralShare, thread float3& offset, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr)
 {
-    float scale = _4261[layer];
+    float scale = _4262[layer];
     Face param = face;
     float param_1 = scale;
     float2 p = pattern(param, param_1, _1591, offset);
@@ -3793,8 +3793,8 @@ GroundSample triplanar(thread const int& layer, thread const Face& base, thread 
     w /= float3(dot(w, float3(1.0)));
     int param = layer;
     float2 param_1 = float2(0.0);
-    TilePair _4843 = tilesFor(param, param_1, _1591, tileBlend, offset, noiseMap, noiseMapSmplr, materialMap, materialMapSmplr, firstShift, secondShift, tileDetail);
-    TilePair tiles = _4843;
+    TilePair _4844 = tilesFor(param, param_1, _1591, tileBlend, offset, noiseMap, noiseMapSmplr, materialMap, materialMapSmplr, firstShift, secondShift, tileDetail);
+    TilePair tiles = _4844;
     GroundSample sum = GroundSample{ float3(0.0), 0.0, Finish{ float3(0.0), 0.0, 0.0 } };
     int param_2 = layer;
     Face param_3 = Face{ base.up, float3(0.0, 1.0, 0.0) };
@@ -3823,9 +3823,9 @@ GroundSample triplanar(thread const int& layer, thread const Face& base, thread 
 }
 
 static inline __attribute__((always_inline))
-Grain singleTile(thread const int& layer, thread const Face& face, thread const float2& shift, thread float4& weather, constant Frame& _1591, thread float3& offset, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr)
+Grain singleTile(thread const int& layer, thread const Face& face, thread const float2& shift, constant Frame& _1591, thread float& reliefWater, thread float3& offset, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr)
 {
-    float scale = _4261[layer];
+    float scale = _4262[layer];
     Face param = face;
     float param_1 = scale;
     float3 at = float3(pattern(param, param_1, _1591, offset) + shift, float(layer));
@@ -3840,15 +3840,15 @@ Grain singleTile(thread const int& layer, thread const Face& face, thread const 
     float3 param_8 = at;
     float2 param_9 = dx;
     float2 param_10 = dy;
-    float3 _4423 = at;
-    float2 _4425 = _4423.xy + sunk(param_6, param_7, param_8, param_9, param_10, _1591, offset, stepX, stepY, materialMap, materialMapSmplr);
-    at.x = _4425.x;
-    at.y = _4425.y;
+    float3 _4424 = at;
+    float2 _4426 = _4424.xy + sunk(param_6, param_7, param_8, param_9, param_10, _1591, offset, stepX, stepY, materialMap, materialMapSmplr);
+    at.x = _4426.x;
+    at.y = _4426.y;
     float4 texel = materialMap.sample(materialMapSmplr, at.xy, uint(rint(at.z)), gradient2d(dx, dy));
-    if (layer == 5)
+    if ((layer == 5) && (reliefWater > 0.0))
     {
-        float grit = (weather.w * (1.0 - cold(_1591))) / 230.0;
-        float spread = sqrt(1.0 + ((grit * grit) / fast::max(dot(dx, dx) + dot(dy, dy), 9.9999999600419720025001879548654e-13)));
+        float grit = reliefWater / 230.0;
+        float spread = fast::min(1.5, sqrt(1.0 + ((grit * grit) / fast::max(dot(dx, dx) + dot(dy, dy), 9.9999999600419720025001879548654e-13))));
         dx *= spread;
         dy *= spread;
     }
@@ -3866,7 +3866,7 @@ float3 tilt(thread const float3& n, thread const Face& face, thread const float2
 }
 
 static inline __attribute__((always_inline))
-GroundSample groundMaterial(thread const int& layer, thread const Face& base, thread const float3& n, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+GroundSample groundMaterial(thread const int& layer, thread const Face& base, thread const float3& n, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     int param = layer;
     if (mineral(param))
@@ -3874,13 +3874,13 @@ GroundSample groundMaterial(thread const int& layer, thread const Face& base, th
         int param_1 = layer;
         Face param_2 = base;
         float3 param_3 = n;
-        GroundSample _4963 = triplanar(param_1, param_2, param_3, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-        return _4963;
+        GroundSample _4964 = triplanar(param_1, param_2, param_3, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        return _4964;
     }
     int param_4 = layer;
     Face param_5 = base;
     float2 param_6 = float2(0.0);
-    Grain g = singleTile(param_4, param_5, param_6, weather, _1591, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+    Grain g = singleTile(param_4, param_5, param_6, _1591, reliefWater, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
     float3 param_7 = n;
     Face param_8 = base;
     float2 param_9 = g.slope;
@@ -3888,13 +3888,13 @@ GroundSample groundMaterial(thread const int& layer, thread const Face& base, th
 }
 
 static inline __attribute__((always_inline))
-float groundSample(thread const int& layer, thread const float& green, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+float groundSample(thread const int& layer, thread const float& green, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     int param = layer;
     Face param_1 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     float3 param_2 = finish.normal;
-    GroundSample _7503 = groundMaterial(param, param_1, param_2, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    GroundSample surface = _7503;
+    GroundSample _7504 = groundMaterial(param, param_1, param_2, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    GroundSample surface = _7504;
     if (layer == 1)
     {
         color *= mix(float3(1.0), float3(1.059999942779541015625, 0.910000026226043701171875, 0.85000002384185791015625), float3(green));
@@ -3913,7 +3913,7 @@ float groundSample(thread const int& layer, thread const float& green, thread fl
 }
 
 static inline __attribute__((always_inline))
-void groundCover(thread const spvUnsafeArray<float, 6>& share, thread const float& green, thread const float& scale, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+void groundCover(thread const spvUnsafeArray<float, 6>& share, thread const float& green, thread const float& scale, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     float3 tone = float3(0.0);
     float3 normal = float3(0.0);
@@ -3935,10 +3935,10 @@ void groundCover(thread const spvUnsafeArray<float, 6>& share, thread const floa
         float param_1 = green;
         float3 param_2 = base;
         Finish param_3 = surface;
-        float _7616 = groundSample(param, param_1, param_2, param_3, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        float _7617 = groundSample(param, param_1, param_2, param_3, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
         base = param_2;
         surface = param_3;
-        float height = _7616;
+        float height = _7617;
         if (weight >= 0.959999978542327880859375)
         {
             color = base;
@@ -3970,7 +3970,7 @@ void furrows(thread const float& dist, thread const float& field, thread float3&
 }
 
 static inline __attribute__((always_inline))
-void openGround(thread const float& dist, thread const float& wet, thread float2& weights, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+void openGround(thread const float& dist, thread const float& wet, thread float2& weights, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     float3 paint = color;
     float3 terrainNormal = finish.normal;
@@ -3980,16 +3980,16 @@ void openGround(thread const float& dist, thread const float& wet, thread float2
     float4 param_2 = patches;
     float3 param_3 = color;
     float param_4;
-    float _7795 = groundTint(param_2, param_3, param_4, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+    float _7796 = groundTint(param_2, param_3, param_4, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     color = param_3;
     float field = param_4;
-    float green = _7795;
+    float green = _7796;
     float3 param_5 = paint;
     float4 param_6 = patches;
     float3 param_7 = color;
-    ForestCover _7805 = forestFloor(param_5, param_6, param_7, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+    ForestCover _7806 = forestFloor(param_5, param_6, param_7, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     color = param_7;
-    ForestCover forest = _7805;
+    ForestCover forest = _7806;
     float uneven = (patches.w - 0.5) + (0.449999988079071044921875 * (patches.y - 0.5));
     float3 param_8 = paint;
     float param_9 = terrainNormal.y;
@@ -4007,7 +4007,7 @@ void openGround(thread const float& dist, thread const float& wet, thread float2
     float param_18 = weights.x;
     float3 param_19 = color;
     Finish param_20 = finish;
-    groundCover(param_16, param_17, param_18, param_19, param_20, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    groundCover(param_16, param_17, param_18, param_19, param_20, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
     color = param_19;
     finish = param_20;
     finish.gloss *= (1.0 - forest.litter);
@@ -4032,7 +4032,7 @@ float3 ambientLight(thread const float3& n, thread const float& open, constant F
 }
 
 static inline __attribute__((always_inline))
-float3 seaBed(thread const float& dist, thread const float& depth, thread const float& visible, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& airLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+float3 seaBed(thread const float& dist, thread const float& depth, thread const float& visible, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& airLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     float3 sand = float3(0.834999978542327880859375, 0.7730000019073486328125, 0.596000015735626220703125);
     float3 up = float3(0.0, 1.0, 0.0);
@@ -4043,7 +4043,7 @@ float3 seaBed(thread const float& dist, thread const float& depth, thread const 
     float2 param_2 = weights;
     float3 param_3 = sand;
     Finish param_4 = finish;
-    openGround(param, param_1, param_2, param_3, param_4, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    openGround(param, param_1, param_2, param_3, param_4, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
     weights = param_2;
     sand = param_3;
     finish = param_4;
@@ -4100,16 +4100,16 @@ static inline __attribute__((always_inline))
 float seaFoam(thread const Surf& surf, thread const float3& open, thread const float2& state, thread const float& offshore, thread const float& exposure, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY)
 {
     float since = surf.phase - surf.front;
-    float _20948;
+    float _20949;
     if (since < 0.0)
     {
-        _20948 = smoothstep(0.300000011920928955078125, 0.75, surf.phase / surf.front);
+        _20949 = smoothstep(0.300000011920928955078125, 0.75, surf.phase / surf.front);
     }
     else
     {
-        _20948 = (0.62000000476837158203125 * exp2((-22.0) * since)) + (0.37999999523162841796875 * exp2((-3.0) * since));
+        _20949 = (0.62000000476837158203125 * exp2((-22.0) * since)) + (0.37999999523162841796875 * exp2((-3.0) * since));
     }
-    float roller = _20948;
+    float roller = _20949;
     Face param = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     float param_1 = 0.046999998390674591064453125;
     float ragged = 0.699999988079071044921875 + (0.89999997615814208984375 * (noiseOn(param, param_1, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).w - 0.3499999940395355224609375));
@@ -4137,7 +4137,7 @@ float3 spume(thread const float& cover, constant Frame& _1591, thread float3& of
 }
 
 static inline __attribute__((always_inline))
-float3 seaColor(thread const float3& v, thread const float& dist, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& uv, texture2d<float> echoMap, sampler echoMapSmplr, texture2d<float> reflectionMap, sampler reflectionMapSmplr, thread float4& tint, const device Cells& _17904, const device Lamps& _17931, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
+float3 seaColor(thread const float3& v, thread const float& dist, thread float4& weather, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float& veil, thread float3& veilLight, thread float& sheltered, thread float3& offset, thread float3& sunLight, thread float3& domeLight, thread float3& zenithLight, thread float3& airLight, thread float3& emberLight, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, texture2d_array<float> shadowMap, sampler shadowMapSmplr, texture2d_array<float> shadowDepth, sampler shadowDepthSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& uv, texture2d<float> echoMap, sampler echoMapSmplr, texture2d<float> reflectionMap, sampler reflectionMapSmplr, thread float4& tint, const device Cells& _17905, const device Lamps& _17932, texture2d_array<float> lampShadow, sampler lampShadowSmplr, texture3d<float> windowVolume, sampler windowVolumeSmplr)
 {
     float2 inland = (tint.xy * 2.0) - float2(1.0);
     float4 param = weather;
@@ -4182,8 +4182,8 @@ float3 seaColor(thread const float3& v, thread const float& dist, thread float4&
         float param_13 = dist;
         float param_14 = depth;
         float param_15 = visible;
-        float3 _21238 = seaBed(param_13, param_14, param_15, weather, _1591, tileBlend, mineralShare, offset, sunLight, domeLight, airLight, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-        body = mix(body, _21238, through);
+        float3 _21239 = seaBed(param_13, param_14, param_15, _1591, reliefWater, tileBlend, mineralShare, offset, sunLight, domeLight, airLight, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        body = mix(body, _21239, through);
     }
     float2 param_16 = rings.xy;
     float param_17 = visible;
@@ -4224,7 +4224,7 @@ float3 seaColor(thread const float3& v, thread const float& dist, thread float4&
         float3 param_41 = float3(0.0);
         float param_42 = 1.0 - foam;
         float param_43 = 0.800000011920928955078125;
-        rgb += lampLight(param_38, param_39, param_40, param_41, param_42, param_43, _1591, sheltered, offset, sunLight, domeLight, position, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+        rgb += lampLight(param_38, param_39, param_40, param_41, param_42, param_43, _1591, sheltered, offset, sunLight, domeLight, position, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
     }
     return rgb;
 }
@@ -4259,17 +4259,17 @@ void distantGround(thread float3& color, thread const float3& normal, constant F
         float row = floor(p.y / 260.0);
         float strip = mod(column + row, 5.0);
         float3 crop = select(float3(0.810000002384185791015625, 0.709999978542327880859375, 0.37999999523162841796875), float3(0.5299999713897705078125, 0.61000001430511474609375, 0.300000011920928955078125), bool3(strip < 1.0));
-        bool _8036 = strip >= 1.0;
-        bool _8044;
-        if (_8036)
+        bool _8037 = strip >= 1.0;
+        bool _8045;
+        if (_8037)
         {
-            _8044 = mod(column + row, 3.0) < 1.0;
+            _8045 = mod(column + row, 3.0) < 1.0;
         }
         else
         {
-            _8044 = _8036;
+            _8045 = _8037;
         }
-        if (_8044)
+        if (_8045)
         {
             crop = float3(0.689999997615814208984375, 0.680000007152557373046875, 0.3499999940395355224609375);
         }
@@ -4281,141 +4281,22 @@ void distantGround(thread float3& color, thread const float3& normal, constant F
 }
 
 static inline __attribute__((always_inline))
-void repair(thread const float& near, thread float3& color, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY)
-{
-    float2 blocks = position.xz * float2(0.2599999904632568359375, 0.3300000131130218505859375);
-    float2 key = floor(blocks);
-    float2 param = key + float2(451.20001220703125);
-    float choice = grain(param);
-    float2 param_1 = key;
-    float2 param_2 = key + float2(53.0);
-    float2 width = float2(0.085000000894069671630859375, 0.12999999523162841796875) + (float2(grain(param_1), grain(param_2)) * 0.300000011920928955078125);
-    float2 edge = abs(fract(blocks) - float2(0.5)) - width;
-    Face param_3 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float param_4 = 0.430000007152557373046875;
-    float cut = fast::max(edge.x, edge.y) + (0.083999998867511749267578125 * (noiseOn(param_3, param_4, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).w - 0.5));
-    float pixel = 0.004999999888241291046142578125 + (0.23000000417232513427734375 * (length(stepX.xz) + length(stepY.xz)));
-    float sealed = 1.0 - smoothstep(-pixel, pixel, cut);
-    float seam = 1.0 - smoothstep(0.0, 0.00999999977648258209228515625 + pixel, abs(cut));
-    color *= (1.0 - ((near * step(0.9179999828338623046875, choice)) * ((0.180000007152557373046875 * sealed) + (0.20999999344348907470703125 * seam))));
-}
-
-static inline __attribute__((always_inline))
-Grain material(thread const int& layer, thread const Face& face, thread const float2& shift, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
-{
-    int param = layer;
-    if (mineral(param))
-    {
-        int param_1 = layer;
-        float2 param_2 = shift;
-        TilePair _4916 = tilesFor(param_1, param_2, _1591, tileBlend, offset, noiseMap, noiseMapSmplr, materialMap, materialMapSmplr, firstShift, secondShift, tileDetail);
-        int param_3 = layer;
-        Face param_4 = face;
-        TilePair param_5 = _4916;
-        float param_6 = 1.0;
-        return mineralPlane(param_3, param_4, param_5, param_6, _1591, mineralShare, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-    }
-    int param_7 = layer;
-    Face param_8 = face;
-    float2 param_9 = shift;
-    return singleTile(param_7, param_8, param_9, weather, _1591, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-}
-
-static inline __attribute__((always_inline))
-void apply(thread const Grain& grain_1, thread const Face& face, thread float3& color, thread Finish& finish)
-{
-    color *= grain_1.tone;
-    float3 param = finish.normal;
-    Face param_1 = face;
-    float2 param_2 = grain_1.slope;
-    finish = Finish{ tilt(param, param_1, param_2), grain_1.gloss, grain_1.open };
-}
-
-static inline __attribute__((always_inline))
-void asphalt(thread const float& wheel, thread const float& near, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
-{
-    Face param = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float param_1 = 0.02300000004470348358154296875;
-    float4 patches = noiseOn(param, param_1, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
-    Face param_2 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float param_3 = 0.14699999988079071044921875;
-    float mottling = noiseOn(param_2, param_3, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).x - 0.5;
-    color = mix(color, float3(dot(color, float3(0.333000004291534423828125))), float3(0.5)) * float3(0.959999978542327880859375, 0.949999988079071044921875, 0.930000007152557373046875);
-    color *= (((1.0 + (0.3499999940395355224609375 * (patches.w - 0.5))) + ((near * 0.23999999463558197021484375) * mottling)) + (0.04500000178813934326171875 * wheel));
-    float param_4 = near;
-    float3 param_5 = color;
-    repair(param_4, param_5, _1591, offset, noiseMap, noiseMapSmplr, position, stepX, stepY);
-    color = param_5;
-    int param_6 = 5;
-    Face param_7 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float2 param_8 = float2(0.0);
-    Grain _7154 = material(param_6, param_7, param_8, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    Grain param_9 = _7154;
-    Face param_10 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float3 param_11 = color;
-    Finish param_12 = finish;
-    apply(param_9, param_10, param_11, param_12);
-    color = param_11;
-    finish = param_12;
-    finish.gloss += ((0.02700000070035457611083984375 * wheel) + (0.039999999105930328369140625 * (patches.x - 0.5)));
-}
-
-static inline __attribute__((always_inline))
-void street(thread const float& dist, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
-{
-    float near = 1.0 - smoothstep(18.0, 60.0, dist);
-    float2 p = position.xz;
-    if (color.x < 0.60000002384185791015625)
-    {
-        float track = abs(abs(mod(p.y + 11.5, 48.0) - 24.0) - 1.559999942779541015625);
-        float wheel = smoothstep(0.2700000107288360595703125, 0.36000001430511474609375, color.x) * (1.0 - smoothstep(0.100000001490116119384765625, 0.5, abs(track - 0.7599999904632568359375)));
-        float param = wheel;
-        float param_1 = near;
-        float3 param_2 = color;
-        Finish param_3 = finish;
-        asphalt(param, param_1, param_2, param_3, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-        color = param_2;
-        finish = param_3;
-        return;
-    }
-    float2 slab = floor(p * float2(0.5, 1.0));
-    float2 param_4 = slab;
-    float2 param_5 = slab + float2(31.700000762939453125);
-    float2 tone = float2(grain(param_4), grain(param_5)) - float2(0.5);
-    int param_6 = 6;
-    Face param_7 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float2 param_8 = tone;
-    Grain _8556 = material(param_6, param_7, param_8, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    Grain param_9 = _8556;
-    Face param_10 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float3 param_11 = color;
-    Finish param_12 = finish;
-    apply(param_9, param_10, param_11, param_12);
-    color = param_11;
-    finish = param_12;
-    finish.normal = fast::normalize(finish.normal + ((float3(tone.x, 0.0, tone.y) * near) * 0.017999999225139617919921875));
-    Face param_13 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-    float param_14 = 0.071000002324581146240234375;
-    color *= ((0.9700000286102294921875 + (0.300000011920928955078125 * (noiseOn(param_13, param_14, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).x - 0.5))) + ((near * 0.12999999523162841796875) * tone.x));
-}
-
-static inline __attribute__((always_inline))
 float4 portraitAt(thread float2& cell, thread const float2& at, thread const float& layer, thread const float& lod, texture2d_array<float> portraits, sampler portraitsSmplr)
 {
     cell.x = mod(cell.x, 8.0);
-    float3 _19637 = float3((cell + at) / float2(8.0, 3.0), layer);
-    return portraits.sample(portraitsSmplr, _19637.xy, uint(rint(_19637.z)), level(lod));
+    float3 _19638 = float3((cell + at) / float2(8.0, 3.0), layer);
+    return portraits.sample(portraitsSmplr, _19638.xy, uint(rint(_19638.z)), level(lod));
 }
 
 static inline __attribute__((always_inline))
 Grain foliage(thread const int& layer, thread const float2& metres, texture2d_array<float> materialMap, sampler materialMapSmplr)
 {
-    float3 at = float3(metres * _4261[layer], float(layer));
+    float3 at = float3(metres * _4262[layer], float(layer));
     float2 dx = dfdx(at.xy) * 1.39999997615814208984375;
     float2 dy = dfdy(at.xy) * 1.39999997615814208984375;
     float4 texel = materialMap.sample(materialMapSmplr, at.xy, uint(rint(at.z)), gradient2d(dx, dy));
-    float3 _19674 = float3(0.5, 0.5, float(layer));
-    float4 mean = materialMap.sample(materialMapSmplr, _19674.xy, uint(rint(_19674.z)), level(16.0));
+    float3 _19675 = float3(0.5, 0.5, float(layer));
+    float4 mean = materialMap.sample(materialMapSmplr, _19675.xy, uint(rint(_19675.z)), level(16.0));
     return Grain{ sqrt(texel.xyz / fast::max(mean.xyz, float3(0.00999999977648258209228515625))), float2(0.0), texel.w - mean.w, 0.0, 1.0 };
 }
 
@@ -4432,26 +4313,26 @@ float portrait(thread const float3& view, thread const float2& corner, thread co
     float2 param_1 = at;
     float param_2 = view.z;
     float param_3 = lod;
-    float4 _19748 = portraitAt(param, param_1, param_2, param_3, portraits, portraitsSmplr);
+    float4 _19749 = portraitAt(param, param_1, param_2, param_3, portraits, portraitsSmplr);
     float2 param_4 = cell + float2(1.0, 0.0);
     float2 param_5 = at;
     float param_6 = view.z;
     float param_7 = lod;
-    float4 _19759 = portraitAt(param_4, param_5, param_6, param_7, portraits, portraitsSmplr);
-    float4 low = mix(_19748, _19759, float4(share.x));
+    float4 _19760 = portraitAt(param_4, param_5, param_6, param_7, portraits, portraitsSmplr);
+    float4 low = mix(_19749, _19760, float4(share.x));
     if (share.y > 0.00999999977648258209228515625)
     {
         float2 param_8 = cell + float2(0.0, 1.0);
         float2 param_9 = at;
         float param_10 = view.z;
         float param_11 = lod;
-        float4 _19780 = portraitAt(param_8, param_9, param_10, param_11, portraits, portraitsSmplr);
+        float4 _19781 = portraitAt(param_8, param_9, param_10, param_11, portraits, portraitsSmplr);
         float2 param_12 = cell + float2(1.0);
         float2 param_13 = at;
         float param_14 = view.z;
         float param_15 = lod;
-        float4 _19791 = portraitAt(param_12, param_13, param_14, param_15, portraits, portraitsSmplr);
-        float4 high = mix(_19780, _19791, float4(share.x));
+        float4 _19792 = portraitAt(param_12, param_13, param_14, param_15, portraits, portraitsSmplr);
+        float4 high = mix(_19781, _19792, float4(share.x));
         low = mix(low, high, float4(share.y));
     }
     if (low.w < 0.0199999995529651641845703125)
@@ -4475,42 +4356,42 @@ float portrait(thread const float3& view, thread const float2& corner, thread co
     p = (p - float2(0.0, 0.114000000059604644775390625)) * float2(1.0, 0.62000000476837158203125);
     float deep = sqrt(fast::max(0.0500000007450580596923828125 - dot(p, p), 0.0040000001899898052215576171875));
     finish.normal = fast::normalize(mix(((side * p.x) + (up * p.y)) + (v * deep), float3(v.x, 0.0, v.z), float3(step(0.5, wood))));
-    float _19919;
+    float _19920;
     if (wood > 0.5)
     {
-        _19919 = -1.0;
+        _19920 = -1.0;
     }
     else
     {
-        _19919 = (deep - 0.063000001013278961181640625) / 0.16099999845027923583984375;
+        _19920 = (deep - 0.063000001013278961181640625) / 0.16099999845027923583984375;
     }
-    return _19919;
+    return _19920;
 }
 
 static inline __attribute__((always_inline))
 Face faceOf(thread float3& n, thread const bool& bent)
 {
     float3 a = abs(n);
-    bool _4078 = a.y > 0.999000012874603271484375;
-    bool _4094;
-    if (!_4078)
+    bool _4079 = a.y > 0.999000012874603271484375;
+    bool _4095;
+    if (!_4079)
     {
-        bool _4093;
+        bool _4094;
         if (bent)
         {
-            _4093 = a.y > fast::max(a.x, a.z);
+            _4094 = a.y > fast::max(a.x, a.z);
         }
         else
         {
-            _4093 = bent;
+            _4094 = bent;
         }
-        _4094 = _4093;
+        _4095 = _4094;
     }
     else
     {
-        _4094 = _4078;
+        _4095 = _4079;
     }
-    if (_4094)
+    if (_4095)
     {
         return Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     }
@@ -4524,7 +4405,17 @@ Face faceOf(thread float3& n, thread const bool& bent)
 }
 
 static inline __attribute__((always_inline))
-void coat(thread const int& layer, thread const bool& bent, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+void apply(thread const Grain& grain_1, thread const Face& face, thread float3& color, thread Finish& finish)
+{
+    color *= grain_1.tone;
+    float3 param = finish.normal;
+    Face param_1 = face;
+    float2 param_2 = grain_1.slope;
+    finish = Finish{ tilt(param, param_1, param_2), grain_1.gloss, grain_1.open };
+}
+
+static inline __attribute__((always_inline))
+void coat(thread const int& layer, thread const bool& bent, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     int param = layer;
     if (mineral(param))
@@ -4532,8 +4423,8 @@ void coat(thread const int& layer, thread const bool& bent, thread float3& color
         int param_1 = layer;
         Face param_2 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
         float3 param_3 = finish.normal;
-        GroundSample _5004 = groundMaterial(param_1, param_2, param_3, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-        GroundSample surface = _5004;
+        GroundSample _5005 = groundMaterial(param_1, param_2, param_3, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        GroundSample surface = _5005;
         Face param_4 = Face{ float3(1.0, 0.62999999523162841796875, 0.0), float3(0.0, -0.810000002384185791015625, 1.0) };
         float param_5 = 0.0529999993741512298583984375;
         color *= (surface.tone * (1.0 + (0.23999999463558197021484375 * (noiseOn(param_4, param_5, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).x - 0.5))));
@@ -4542,12 +4433,12 @@ void coat(thread const int& layer, thread const bool& bent, thread float3& color
     }
     float3 param_6 = finish.normal;
     bool param_7 = bent;
-    Face _5028 = faceOf(param_6, param_7);
-    Face face = _5028;
+    Face _5029 = faceOf(param_6, param_7);
+    Face face = _5029;
     int param_8 = layer;
     Face param_9 = face;
     float2 param_10 = float2(0.0);
-    Grain param_11 = singleTile(param_8, param_9, param_10, weather, _1591, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+    Grain param_11 = singleTile(param_8, param_9, param_10, _1591, reliefWater, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
     Face param_12 = face;
     float3 param_13 = color;
     Finish param_14 = finish;
@@ -4568,18 +4459,18 @@ float twill(thread const Face& face, constant Frame& _1591, thread float3& offse
     float3 param_3 = stepY;
     float2 pace = float2(dot(float2(2.0, 1.0), along(param, param_1)), dot(float2(2.0, 1.0), along(param_2, param_3))) * 112.0;
     float seen = 1.0 - smoothstep(0.20000000298023223876953125, 0.4199999868869781494140625, length(pace));
-    float _5135;
+    float _5136;
     if (seen > 0.0)
     {
         Face param_4 = face;
         float param_5 = 112.0;
-        _5135 = seen * sin(6.283185482025146484375 * dot(float2(2.0, 1.0), pattern(param_4, param_5, _1591, offset)));
+        _5136 = seen * sin(6.283185482025146484375 * dot(float2(2.0, 1.0), pattern(param_4, param_5, _1591, offset)));
     }
     else
     {
-        _5135 = 0.0;
+        _5136 = 0.0;
     }
-    return _5135;
+    return _5136;
 }
 
 static inline __attribute__((always_inline))
@@ -4633,31 +4524,31 @@ float4 nap(thread const Cloth& cloth, thread const float3& n, thread const float
 static inline __attribute__((always_inline))
 Woven woven(thread const int& tag_1, thread const float3& color, thread const float3& n, thread const float3& view, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY)
 {
-    Cloth _5306;
+    Cloth _5307;
     if (tag_1 == 19)
     {
-        _5306 = Cloth{ float2(0.89999997615814208984375, 7.0), float2(0.550000011920928955078125, 0.449999988079071044921875), float2(0.07999999821186065673828125, 0.319999992847442626953125), 0.0, 0.89999997615814208984375, 1.0 };
+        _5307 = Cloth{ float2(0.89999997615814208984375, 7.0), float2(0.550000011920928955078125, 0.449999988079071044921875), float2(0.07999999821186065673828125, 0.319999992847442626953125), 0.0, 0.89999997615814208984375, 1.0 };
     }
     else
     {
-        _5306 = Cloth{ float2(1.7000000476837158203125, 9.0), float2(0.2199999988079071044921875, 0.5), float2(0.119999997317790985107421875, 0.36000001430511474609375), 0.04500000178813934326171875, 0.9700000286102294921875, 0.3499999940395355224609375 };
+        _5307 = Cloth{ float2(1.7000000476837158203125, 9.0), float2(0.2199999988079071044921875, 0.5), float2(0.119999997317790985107421875, 0.36000001430511474609375), 0.04500000178813934326171875, 0.9700000286102294921875, 0.3499999940395355224609375 };
     }
-    Cloth cloth = _5306;
+    Cloth cloth = _5307;
     float pixel = sqrt(length(stepX) * length(stepY));
     float2 seen = float2(1.0 - smoothstep(0.004999999888241291046142578125, 0.01600000075995922088623046875, pixel), 1.0 - smoothstep(0.001000000047497451305389404296875, 0.0040000001899898052215576171875, pixel));
-    float4 _5343;
+    float4 _5344;
     if (seen.x > 0.0)
     {
         Cloth param = cloth;
         float3 param_1 = n;
         float2 param_2 = seen;
-        _5343 = nap(param, param_1, param_2, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+        _5344 = nap(param, param_1, param_2, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     }
     else
     {
-        _5343 = float4(0.0);
+        _5344 = float4(0.0);
     }
-    float4 relief = _5343;
+    float4 relief = _5344;
     float3 lean = float3(relief.x, relief.y, relief.z);
     float3 normal = fast::normalize((n + lean) - (n * dot(n, lean)));
     float edge = 1.0 - fast::clamp(dot(normal, view), 0.0, 1.0);
@@ -4671,8 +4562,8 @@ void paint(thread const bool& bent, thread const float& near, thread float3& col
 {
     float3 param = finish.normal;
     bool param_1 = bent;
-    Face _5061 = faceOf(param, param_1);
-    Face face = _5061;
+    Face _5062 = faceOf(param, param_1);
+    Face face = _5062;
     Face param_2 = face;
     float param_3 = 0.0610000006854534149169921875;
     float4 broad = noiseOn(param_2, param_3, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
@@ -4702,7 +4593,7 @@ void lacquer(thread const bool& bent, thread const float& near, thread float3& c
 }
 
 static inline __attribute__((always_inline))
-float3 mapped(thread const float3& n, thread float3& stepX, thread float3& stepY, thread float2& uv, texture2d<float> normalMap, sampler normalMapSmplr, constant Draw& _19317)
+float3 mapped(thread const float3& n, thread float3& stepX, thread float3& stepY, thread float2& uv, texture2d<float> normalMap, sampler normalMapSmplr, constant Draw& _19318)
 {
     float2 uvX = dfdx(uv);
     float2 uvY = dfdy(uv);
@@ -4716,21 +4607,21 @@ float3 mapped(thread const float3& n, thread float3& stepX, thread float3& stepY
         return n;
     }
     float3 texel = (normalMap.sample(normalMapSmplr, uv).xyz * 2.0) - float3(1.0039999485015869140625);
-    float2 slope = ((texel.xy * _19317.body.z) * sign(dot(cross(stepX, stepY), n))) * rsqrt(size);
+    float2 slope = ((texel.xy * _19318.body.z) * sign(dot(cross(stepX, stepY), n))) * rsqrt(size);
     return fast::normalize(((right * slope.x) - (down * slope.y)) + (n * texel.z));
 }
 
 static inline __attribute__((always_inline))
-void crafted(thread Finish& finish, thread float& metal, thread float3& stepX, thread float3& stepY, thread float2& uv, texture2d<float> normalMap, sampler normalMapSmplr, constant Draw& _19317, texture2d<float> finishMap, sampler finishMapSmplr)
+void crafted(thread Finish& finish, thread float& metal, thread float3& stepX, thread float3& stepY, thread float2& uv, texture2d<float> normalMap, sampler normalMapSmplr, constant Draw& _19318, texture2d<float> finishMap, sampler finishMapSmplr)
 {
     float3 share = finishMap.sample(finishMapSmplr, uv).xyz;
-    metal = _19317.body.y * share.z;
-    finish.gloss = 1.0 - (_19317.body.x * share.y);
-    finish.open = mix(1.0, share.x, _19317.body.w);
-    if (_19317.body.z > 0.0)
+    metal = _19318.body.y * share.z;
+    finish.gloss = 1.0 - (_19318.body.x * share.y);
+    finish.open = mix(1.0, share.x, _19318.body.w);
+    if (_19318.body.z > 0.0)
     {
         float3 param = finish.normal;
-        finish.normal = mapped(param, stepX, stepY, uv, normalMap, normalMapSmplr, _19317);
+        finish.normal = mapped(param, stepX, stepY, uv, normalMap, normalMapSmplr, _19318);
     }
 }
 
@@ -4780,13 +4671,13 @@ RoadEdge roadEdge(thread const float& verge, thread const float& style, thread c
     float worn = (1.0 - urban) * near;
     float rim = verge + (worn * ((0.119999997317790985107421875 * spread.w) + (0.07999999821186065673828125 * spread.y)));
     float blur = pixel + (0.02500000037252902984619140625 * worn);
-    float asphalt_1 = road * (1.0 - smoothstep(-blur, blur, rim));
+    float asphalt = road * (1.0 - smoothstep(-blur, blur, rim));
     float kerb = urban * (1.0 - smoothstep(0.119999997317790985107421875 - pixel, 0.119999997317790985107421875 + pixel, verge));
     float scatter = (1.13999998569488525390625 * spread.x) + (near * ((0.4600000083446502685546875 * spread.w) + (0.23999999463558197021484375 * spread.y)));
     float reach = mix(0.0599999986588954925537109375, 0.800000011920928955078125, road) + (mix(0.37999999523162841796875, 1.0, road) * scatter);
     float width = mix(0.2199999988079071044921875, 0.4600000083446502685546875, road) + fast::min(pixel, 0.180000007152557373046875);
     float gravel = (1.0 - urban) * (1.0 - smoothstep(reach - width, reach + width, verge));
-    return RoadEdge{ asphalt_1, gravel, kerb };
+    return RoadEdge{ asphalt, gravel, kerb };
 }
 
 static inline __attribute__((always_inline))
@@ -4797,7 +4688,28 @@ float slabCover(thread const float3& paint_1)
 }
 
 static inline __attribute__((always_inline))
-void slabs(thread float2& grid, thread const float& near, thread const float& pixel, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+Grain material(thread const int& layer, thread const Face& face, thread const float2& shift, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+{
+    int param = layer;
+    if (mineral(param))
+    {
+        int param_1 = layer;
+        float2 param_2 = shift;
+        TilePair _4917 = tilesFor(param_1, param_2, _1591, tileBlend, offset, noiseMap, noiseMapSmplr, materialMap, materialMapSmplr, firstShift, secondShift, tileDetail);
+        int param_3 = layer;
+        Face param_4 = face;
+        TilePair param_5 = _4917;
+        float param_6 = 1.0;
+        return mineralPlane(param_3, param_4, param_5, param_6, _1591, mineralShare, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+    }
+    int param_7 = layer;
+    Face param_8 = face;
+    float2 param_9 = shift;
+    return singleTile(param_7, param_8, param_9, _1591, reliefWater, offset, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+}
+
+static inline __attribute__((always_inline))
+void slabs(thread float2& grid, thread const float& near, thread const float& pixel, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     grid.x += (floor(grid.y) * 0.5);
     float2 edge = abs(fract(grid) - float2(0.5));
@@ -4808,8 +4720,8 @@ void slabs(thread float2& grid, thread const float& near, thread const float& pi
     int param_2 = 6;
     Face param_3 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     float2 param_4 = tone;
-    Grain _7073 = material(param_2, param_3, param_4, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    Grain param_5 = _7073;
+    Grain _7074 = material(param_2, param_3, param_4, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    Grain param_5 = _7074;
     Face param_6 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     float3 param_7 = color;
     Finish param_8 = finish;
@@ -4834,13 +4746,13 @@ void mixGround(thread const float3& top, thread const Finish& surface, thread co
 }
 
 static inline __attribute__((always_inline))
-float looseStones(thread const float& cover, thread const float& road, thread const float& wet, thread Finish& surface, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+float looseStones(thread const float& cover, thread const float& road, thread const float& wet, thread Finish& surface, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
 {
     int param = 2;
     Face param_1 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
     float2 param_2 = float2(0.0);
-    Grain _8099 = material(param, param_1, param_2, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    Grain stones = _8099;
+    Grain _8100 = material(param, param_1, param_2, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    Grain stones = _8100;
     float3 dirt = mix(float3(0.7200000286102294921875, 0.62999999523162841796875, 0.4600000083446502685546875), float3(0.569999992847442626953125, 0.4900000095367431640625, 0.36000001430511474609375), float3(road));
     Grain param_3 = stones;
     Face param_4 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
@@ -4866,13 +4778,62 @@ float looseStones(thread const float& cover, thread const float& road, thread co
 }
 
 static inline __attribute__((always_inline))
+void repair(thread const float& near, thread float3& color, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY)
+{
+    float2 blocks = position.xz * float2(0.2599999904632568359375, 0.3300000131130218505859375);
+    float2 key = floor(blocks);
+    float2 param = key + float2(451.20001220703125);
+    float choice = grain(param);
+    float2 param_1 = key;
+    float2 param_2 = key + float2(53.0);
+    float2 width = float2(0.085000000894069671630859375, 0.12999999523162841796875) + (float2(grain(param_1), grain(param_2)) * 0.300000011920928955078125);
+    float2 edge = abs(fract(blocks) - float2(0.5)) - width;
+    Face param_3 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float param_4 = 0.430000007152557373046875;
+    float cut = fast::max(edge.x, edge.y) + (0.083999998867511749267578125 * (noiseOn(param_3, param_4, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).w - 0.5));
+    float pixel = 0.004999999888241291046142578125 + (0.23000000417232513427734375 * (length(stepX.xz) + length(stepY.xz)));
+    float sealed = 1.0 - smoothstep(-pixel, pixel, cut);
+    float seam = 1.0 - smoothstep(0.0, 0.00999999977648258209228515625 + pixel, abs(cut));
+    color *= (1.0 - ((near * step(0.9179999828338623046875, choice)) * ((0.180000007152557373046875 * sealed) + (0.20999999344348907470703125 * seam))));
+}
+
+static inline __attribute__((always_inline))
+void asphalt(thread const float& wheel, thread const float& near, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+{
+    Face param = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float param_1 = 0.02300000004470348358154296875;
+    float4 patches = noiseOn(param, param_1, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+    Face param_2 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float param_3 = 0.14699999988079071044921875;
+    float mottling = noiseOn(param_2, param_3, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).x - 0.5;
+    color = mix(color, float3(dot(color, float3(0.333000004291534423828125))), float3(0.5)) * float3(0.959999978542327880859375, 0.949999988079071044921875, 0.930000007152557373046875);
+    color *= (((1.0 + (0.3499999940395355224609375 * (patches.w - 0.5))) + ((near * 0.23999999463558197021484375) * mottling)) + (0.04500000178813934326171875 * wheel));
+    float param_4 = near;
+    float3 param_5 = color;
+    repair(param_4, param_5, _1591, offset, noiseMap, noiseMapSmplr, position, stepX, stepY);
+    color = param_5;
+    int param_6 = 5;
+    Face param_7 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float2 param_8 = float2(0.0);
+    Grain _7155 = material(param_6, param_7, param_8, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    Grain param_9 = _7155;
+    Face param_10 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float3 param_11 = color;
+    Finish param_12 = finish;
+    apply(param_9, param_10, param_11, param_12);
+    color = param_11;
+    finish = param_12;
+    finish.gloss += ((0.02700000070035457611083984375 * wheel) + (0.039999999105930328369140625 * (patches.x - 0.5)));
+}
+
+static inline __attribute__((always_inline))
 float stripe(thread const float& from, thread const float& halfWidth, thread const float& pixel)
 {
     return 1.0 - smoothstep(halfWidth - pixel, halfWidth + pixel, abs(from));
 }
 
 static inline __attribute__((always_inline))
-void landscape(thread const float& dist, thread const float& wet, thread float3& color, thread Finish& finish, thread float& paving, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float& pavedShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& secondary, thread float2& uv)
+void landscape(thread const float& dist, thread const float& wet, thread float3& color, thread Finish& finish, thread float& paving, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float& pavedShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& secondary, thread float2& uv)
 {
     float near = 1.0 - smoothstep(26.0, 90.0, dist);
     float footprint = length(fwidth(offset.xz));
@@ -4894,17 +4855,17 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
     Finish flatFinish = finish;
     paving = cover;
     float2 weights = float2(0.0, 1.0);
-    bool _8244 = cover < 1.0;
-    bool _8250;
-    if (_8244)
+    bool _8245 = cover < 1.0;
+    bool _8251;
+    if (_8245)
     {
-        _8250 = edge.gravel < 1.0;
+        _8251 = edge.gravel < 1.0;
     }
     else
     {
-        _8250 = _8244;
+        _8251 = _8245;
     }
-    if (_8250)
+    if (_8251)
     {
         float3 param_5 = color;
         float town = slabCover(param_5);
@@ -4917,7 +4878,7 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
             float2 param_8 = weights;
             float3 param_9 = color;
             Finish param_10 = finish;
-            openGround(param_6, param_7, param_8, param_9, param_10, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+            openGround(param_6, param_7, param_8, param_9, param_10, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
             weights = param_8;
             color = param_9;
             finish = param_10;
@@ -4933,7 +4894,7 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
             float param_15 = pixel;
             float3 param_16 = paved;
             Finish param_17 = surface;
-            slabs(param_13, param_14, param_15, param_16, param_17, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+            slabs(param_13, param_14, param_15, param_16, param_17, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
             paved = param_16;
             surface = param_17;
             float3 param_18 = paved;
@@ -4948,17 +4909,17 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
         }
         color = mix(color, float3(0.810000002384185791015625, 0.790000021457672119140625, 0.709999978542327880859375), float3(edge.kerb));
     }
-    bool _8340 = cover < 1.0;
-    bool _8346;
-    if (_8340)
+    bool _8341 = cover < 1.0;
+    bool _8347;
+    if (_8341)
     {
-        _8346 = edge.gravel > 0.0;
+        _8347 = edge.gravel > 0.0;
     }
     else
     {
-        _8346 = _8340;
+        _8347 = _8341;
     }
-    if (_8346)
+    if (_8347)
     {
         mineralShare = weights.y;
         float param_23 = edge.gravel;
@@ -4967,10 +4928,10 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
         Finish param_26 = flatFinish;
         float3 param_27 = color;
         Finish param_28 = finish;
-        float _8365 = looseStones(param_23, param_24, param_25, param_26, param_27, param_28, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        float _8366 = looseStones(param_23, param_24, param_25, param_26, param_27, param_28, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
         color = param_27;
         finish = param_28;
-        float gravel = _8365;
+        float gravel = _8366;
         paving = mix(paving, cover, gravel);
     }
     mineralShare = 1.0;
@@ -4985,7 +4946,7 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
     float param_30 = near;
     float3 param_31 = deck;
     Finish param_32 = flatFinish;
-    asphalt(param_29, param_30, param_31, param_32, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    asphalt(param_29, param_30, param_31, param_32, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
     deck = param_31;
     flatFinish = param_32;
     float param_33 = verge + 0.319999992847442626953125;
@@ -5020,6 +4981,45 @@ void landscape(thread const float& dist, thread const float& wet, thread float3&
 }
 
 static inline __attribute__((always_inline))
+void street(thread const float& dist, thread float3& color, thread Finish& finish, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail)
+{
+    float near = 1.0 - smoothstep(18.0, 60.0, dist);
+    float2 p = position.xz;
+    if (color.x < 0.60000002384185791015625)
+    {
+        float track = abs(abs(mod(p.y + 11.5, 48.0) - 24.0) - 1.559999942779541015625);
+        float wheel = smoothstep(0.2700000107288360595703125, 0.36000001430511474609375, color.x) * (1.0 - smoothstep(0.100000001490116119384765625, 0.5, abs(track - 0.7599999904632568359375)));
+        float param = wheel;
+        float param_1 = near;
+        float3 param_2 = color;
+        Finish param_3 = finish;
+        asphalt(param, param_1, param_2, param_3, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+        color = param_2;
+        finish = param_3;
+        return;
+    }
+    float2 slab = floor(p * float2(0.5, 1.0));
+    float2 param_4 = slab;
+    float2 param_5 = slab + float2(31.700000762939453125);
+    float2 tone = float2(grain(param_4), grain(param_5)) - float2(0.5);
+    int param_6 = 6;
+    Face param_7 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float2 param_8 = tone;
+    Grain _8557 = material(param_6, param_7, param_8, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    Grain param_9 = _8557;
+    Face param_10 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float3 param_11 = color;
+    Finish param_12 = finish;
+    apply(param_9, param_10, param_11, param_12);
+    color = param_11;
+    finish = param_12;
+    finish.normal = fast::normalize(finish.normal + ((float3(tone.x, 0.0, tone.y) * near) * 0.017999999225139617919921875));
+    Face param_13 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+    float param_14 = 0.071000002324581146240234375;
+    color *= ((0.9700000286102294921875 + (0.300000011920928955078125 * (noiseOn(param_13, param_14, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY).x - 0.5))) + ((near * 0.12999999523162841796875) * tone.x));
+}
+
+static inline __attribute__((always_inline))
 bool hasWallUV(thread float2& secondary)
 {
     return secondary.x >= 0.00999999977648258209228515625;
@@ -5038,9 +5038,9 @@ static inline __attribute__((always_inline))
 float2 pavingWater(thread const float& stain, thread const float& grit, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, thread float2& uv)
 {
     float4 param;
-    float _6287 = pavingRunoff(param, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+    float _6288 = pavingRunoff(param, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     float4 dirt = param;
-    float runoff = _6287;
+    float runoff = _6288;
     float pool = smoothstep(0.36000001430511474609375, 0.670000016689300537109375, (0.560000002384185791015625 * dirt.x) + (0.439999997615814208984375 * stain));
     float reach = 1.0 - smoothstep(0.0, mix(0.119999997317790985107421875, 0.3300000131130218505859375, runoff), uv.y);
     return float2((0.0900000035762786865234375 + (0.430000007152557373046875 * pool)) + (0.1500000059604644775390625 * runoff), reach * ((0.20999999344348907470703125 + (0.519999980926513671875 * runoff)) + (0.2700000107288360595703125 * grit)));
@@ -5052,8 +5052,8 @@ void iron(thread const bool& bent, thread const float& dist, thread const float&
     float near = 1.0 - smoothstep(9.0, 62.0, dist);
     float3 param = finish.normal;
     bool param_1 = bent;
-    Face _6863 = faceOf(param, param_1);
-    Face face = _6863;
+    Face _6864 = faceOf(param, param_1);
+    Face face = _6864;
     finish.gloss = 0.319999992847442626953125;
     if (near <= 0.0)
     {
@@ -5069,26 +5069,26 @@ void iron(thread const bool& bent, thread const float& dist, thread const float&
     float param_7 = 0.430000007152557373046875;
     float4 flow = noiseOn(param_6, param_7, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     float splash = 0.0;
-    bool _6896 = face.up.y >= 0.939999997615814208984375;
-    bool _6900;
-    if (_6896)
+    bool _6897 = face.up.y >= 0.939999997615814208984375;
+    bool _6901;
+    if (_6897)
     {
-        _6900 = hasWallUV(secondary);
+        _6901 = hasWallUV(secondary);
     }
     else
     {
-        _6900 = _6896;
+        _6901 = _6897;
     }
-    bool _6906;
-    if (_6900)
+    bool _6907;
+    if (_6901)
     {
-        _6906 = uv.y < 0.3300000131130218505859375;
+        _6907 = uv.y < 0.3300000131130218505859375;
     }
     else
     {
-        _6906 = _6900;
+        _6907 = _6901;
     }
-    if (_6906)
+    if (_6907)
     {
         float param_8 = group.w;
         float param_9 = chip.y;
@@ -5149,42 +5149,42 @@ float wallMoisture(thread const float& shade, thread float4& weather, constant F
 }
 
 static inline __attribute__((always_inline))
-void patina(thread const int& tag_1, thread const bool& bent, thread const float& dist, thread const float& rainExposure, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& secondary, thread float2& uv)
+void patina(thread const int& tag_1, thread const bool& bent, thread const float& dist, thread const float& rainExposure, thread float3& color, thread Finish& finish, thread float4& weather, constant Frame& _1591, thread float& reliefWater, thread float& tileBlend, thread float& mineralShare, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& stepX, thread float3& stepY, texture2d_array<float> materialMap, sampler materialMapSmplr, texture2d_array<float> reliefMap, sampler reliefMapSmplr, thread float2& firstShift, thread float2& secondShift, thread float& tileDetail, thread float2& secondary, thread float2& uv)
 {
     float3 param = finish.normal;
     bool param_1 = bent;
-    Face _6442 = faceOf(param, param_1);
-    Face face = _6442;
+    Face _6443 = faceOf(param, param_1);
+    Face face = _6443;
     bool salt = tag_1 == 60;
-    int _6448;
+    int _6449;
     if (salt)
     {
-        _6448 = 8;
+        _6449 = 8;
     }
     else
     {
-        _6448 = tag_1 - 48;
+        _6449 = tag_1 - 48;
     }
-    int layer = _6448;
+    int layer = _6449;
     int param_2 = layer;
     Face param_3 = face;
     float2 param_4 = float2(0.0);
-    Grain _6461 = material(param_2, param_3, param_4, weather, _1591, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-    Grain surface = _6461;
+    Grain _6462 = material(param_2, param_3, param_4, _1591, reliefWater, tileBlend, mineralShare, offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+    Grain surface = _6462;
     Face param_5 = face;
     float param_6 = 0.0529999993741512298583984375;
     float4 stain = noiseOn(param_5, param_6, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
-    bool _6471 = face.up.y >= 0.939999997615814208984375;
-    bool _6475;
-    if (_6471)
+    bool _6472 = face.up.y >= 0.939999997615814208984375;
+    bool _6476;
+    if (_6472)
     {
-        _6475 = hasWallUV(secondary);
+        _6476 = hasWallUV(secondary);
     }
     else
     {
-        _6475 = _6471;
+        _6476 = _6472;
     }
-    bool wall = _6475;
+    bool wall = _6476;
     float shade = fast::clamp(0.4799999892711639404296875 - dot(finish.normal, float3(0.1599999964237213134765625, 0.0, wall ? 0.37000000476837158203125 : (-0.37000000476837158203125))), 0.0, 1.0);
     Grain param_7 = surface;
     Face param_8 = face;
@@ -5286,16 +5286,16 @@ float3 restNormal(thread const float3& n, thread float3& stepX, thread float3& s
 static inline __attribute__((always_inline))
 float outside(thread const float3& n, thread const bool& lacquered, thread float3& rest, thread float3& weathered)
 {
-    bool _11877;
+    bool _11878;
     if (!lacquered)
     {
-        _11877 = weathered.z < 0.0;
+        _11878 = weathered.z < 0.0;
     }
     else
     {
-        _11877 = lacquered;
+        _11878 = lacquered;
     }
-    if (_11877)
+    if (_11878)
     {
         return 1.0;
     }
@@ -5311,16 +5311,16 @@ Side standing(thread const float3& n, thread float3& rest)
     {
         return Side{ n, float2(rest.x, rest.z) };
     }
-    float _11388;
+    float _11389;
     if (a.x > a.z)
     {
-        _11388 = rest.z;
+        _11389 = rest.z;
     }
     else
     {
-        _11388 = rest.x;
+        _11389 = rest.x;
     }
-    return Side{ n, float2(_11388, -rest.y) };
+    return Side{ n, float2(_11389, -rest.y) };
 }
 
 static inline __attribute__((always_inline))
@@ -5349,27 +5349,27 @@ Side driving(thread const float3& n, thread float3& rest)
     float3 a = abs(n);
     if (a.z > fast::max(a.x, a.y))
     {
-        float _11423;
+        float _11424;
         if (n.z < 0.0)
         {
-            _11423 = rest.y;
+            _11424 = rest.y;
         }
         else
         {
-            _11423 = -rest.y;
+            _11424 = -rest.y;
         }
-        return Side{ n, float2(rest.x, _11423) };
+        return Side{ n, float2(rest.x, _11424) };
     }
-    float _11442;
+    float _11443;
     if (a.x > a.y)
     {
-        _11442 = rest.y;
+        _11443 = rest.y;
     }
     else
     {
-        _11442 = rest.x;
+        _11443 = rest.x;
     }
-    return Side{ n, float2(_11442, rest.z) };
+    return Side{ n, float2(_11443, rest.z) };
 }
 
 static inline __attribute__((always_inline))
@@ -5403,18 +5403,18 @@ float3 runsOn(thread const float2& place, thread const float& share, thread cons
     float turn = ((place.y / 0.4600000083446502685546875) + (9.0 * seed)) - (_1591.time * (0.1599999964237213134765625 + (0.300000011920928955078125 * seed)));
     float age = 1.0 - fract(turn);
     float fade = 1.0 - smoothstep(0.0024999999441206455230712890625, 0.0089999996125698089599609375, pixel);
-    bool _11620 = fade <= 0.0;
-    bool _11634;
-    if (!_11620)
+    bool _11621 = fade <= 0.0;
+    bool _11635;
+    if (!_11621)
     {
         float2 param_1 = float2(column, mod(floor(turn), 512.0) + 0.5);
-        _11634 = grain(param_1) >= share;
+        _11635 = grain(param_1) >= share;
     }
     else
     {
-        _11634 = _11620;
+        _11635 = _11621;
     }
-    if (_11634)
+    if (_11635)
     {
         return float3(0.0);
     }
@@ -5516,16 +5516,16 @@ void driven(thread const bool& lacquered, thread float3& base, thread Finish& fi
         float param_9 = fine.w;
         float param_10 = broad.x;
         float cover = ((sqrt(weathered.y) * skin) * dirtOn(param_8, param_9, param_10, rest, weathered)) * (0.75 + (0.5 * fine.x));
-        bool _12023;
+        bool _12024;
         if (!lacquered)
         {
-            _12023 = weathered.z == (-1.0);
+            _12024 = weathered.z == (-1.0);
         }
         else
         {
-            _12023 = lacquered;
+            _12024 = lacquered;
         }
-        cover = fast::min(cover, 1.0) * (_12023 ? 0.87999999523162841796875 : 0.4199999868869781494140625);
+        cover = fast::min(cover, 1.0) * (_12024 ? 0.87999999523162841796875 : 0.4199999868869781494140625);
         float3 dirt = mix(float3(0.560000002384185791015625, 0.5, 0.4199999868869781494140625), float3(0.449999988079071044921875, 0.38999998569488525390625, 0.310000002384185791015625), float3(broad.w)) * mix(1.0, 0.62000000476837158203125, wet);
         base = mix(base, dirt, float3(cover));
         finish.gloss *= (1.0 - (0.85000002384185791015625 * cover));
@@ -5535,22 +5535,22 @@ void driven(thread const bool& lacquered, thread float3& base, thread Finish& fi
     {
         return;
     }
-    float _12061;
+    float _12062;
     if (weathered.z < 0.0)
     {
-        _12061 = 0.0;
+        _12062 = 0.0;
     }
     else
     {
-        _12061 = fract(weathered.z);
+        _12062 = fract(weathered.z);
     }
     float3 param_11 = n;
     float param_12 = wet;
-    float param_13 = _12061;
+    float param_13 = _12062;
     float3 param_14 = finish.normal;
-    float _12077 = waterOn(param_11, param_12, param_13, param_14, _1591, noiseMap, noiseMapSmplr, stepX, stepY, rest);
+    float _12078 = waterOn(param_11, param_12, param_13, param_14, _1591, noiseMap, noiseMapSmplr, stepX, stepY, rest);
     finish.normal = param_14;
-    float water = _12077;
+    float water = _12078;
     finish.gloss = mix(finish.gloss, 0.920000016689300537109375, water);
     base *= (1.0 - (0.23999999463558197021484375 * water));
 }
@@ -5567,9 +5567,9 @@ void wear(thread const float& dist, thread const float& traffic, thread const fl
     float param_1 = 0.006099999882280826568603515625;
     float4 site = noiseOn(param, param_1, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     float4 param_2;
-    float _5946 = pavingRunoff(param_2, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
+    float _5947 = pavingRunoff(param_2, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
     float4 dirt = param_2;
-    float runoff = _5946;
+    float runoff = _5947;
     float stress = ((((0.62999999523162841796875 * site.x) + (0.1599999964237213134765625 * site.w)) + (0.20999999344348907470703125 * dirt.x)) + (0.04500000178813934326171875 * traffic)) + (0.0350000001490116119384765625 * edge);
     float age = smoothstep(0.4900000095367431640625, 0.665000021457672119140625, stress);
     float amount = age * smoothstep(0.2899999916553497314453125, 0.579999983310699462890625, dirt.x + (0.1599999964237213134765625 * (dirt.w - 0.5)));
@@ -5603,17 +5603,17 @@ static inline __attribute__((always_inline))
 float lane(thread float3& position, thread float2& secondary, thread float2& uv, thread float4& tint)
 {
     int param = 16;
-    bool _20456 = tagged(param);
-    bool _20462;
-    if (_20456)
+    bool _20457 = tagged(param);
+    bool _20463;
+    if (_20457)
     {
-        _20462 = uv.x < 0.0;
+        _20463 = uv.x < 0.0;
     }
     else
     {
-        _20462 = _20456;
+        _20463 = _20457;
     }
-    if (_20462)
+    if (_20463)
     {
         float wheel = 1.0 - smoothstep(0.300000011920928955078125, 0.62000000476837158203125, abs(abs(abs(uv.y) - 1.9500000476837158203125) - 0.7400000095367431640625));
         float road = smoothstep(-1.85000002384185791015625, -1.230000019073486328125, secondary.y);
@@ -5625,17 +5625,17 @@ float lane(thread float3& position, thread float2& secondary, thread float2& uv,
         return 0.550000011920928955078125;
     }
     int param_2 = 20;
-    bool _20496 = !tagged(param_2);
-    bool _20503;
-    if (!_20496)
+    bool _20497 = !tagged(param_2);
+    bool _20504;
+    if (!_20497)
     {
-        _20503 = tint.x >= 0.60000002384185791015625;
+        _20504 = tint.x >= 0.60000002384185791015625;
     }
     else
     {
-        _20503 = _20496;
+        _20504 = _20497;
     }
-    if (_20503)
+    if (_20504)
     {
         return 0.0;
     }
@@ -5647,26 +5647,26 @@ static inline __attribute__((always_inline))
 float3 kerbed(thread const float3& n, thread const bool& ground_1, thread const float& dist, thread float3& rest)
 {
     float height = abs(rest.y);
-    float _20626;
+    float _20627;
     if (height < 0.0199999995529651641845703125)
     {
-        _20626 = 1.0;
+        _20627 = 1.0;
     }
     else
     {
-        _20626 = smoothstep(25.0, 50.0, dist);
+        _20627 = smoothstep(25.0, 50.0, dist);
     }
-    float filled = _20626;
-    float3 _20638;
+    float filled = _20627;
+    float3 _20639;
     if (ground_1 || (height < 0.119999997317790985107421875))
     {
-        _20638 = fast::normalize(mix(n, float3(0.0, 1.0, 0.0), float3(filled)));
+        _20639 = fast::normalize(mix(n, float3(0.0, 1.0, 0.0), float3(filled)));
     }
     else
     {
-        _20638 = n;
+        _20639 = n;
     }
-    return _20638;
+    return _20639;
 }
 
 static inline __attribute__((always_inline))
@@ -5696,61 +5696,61 @@ static inline __attribute__((always_inline))
 float ashore(thread float3& position, thread float2& secondary, thread float2& uv)
 {
     int param = 16;
-    bool _20530 = tagged(param);
-    bool _20536;
-    if (_20530)
+    bool _20531 = tagged(param);
+    bool _20537;
+    if (_20531)
     {
-        _20536 = uv.x > 8.0;
+        _20537 = uv.x > 8.0;
     }
     else
     {
-        _20536 = _20530;
+        _20537 = _20531;
     }
-    bool _20542;
-    if (_20536)
+    bool _20543;
+    if (_20537)
     {
-        _20542 = secondary.y < (-2.0);
+        _20543 = secondary.y < (-2.0);
     }
     else
     {
-        _20542 = _20536;
+        _20543 = _20537;
     }
-    bool beach = _20542;
-    float _20544;
+    bool beach = _20543;
+    float _20545;
     if (beach)
     {
-        _20544 = smoothstep(0.60000002384185791015625, 1.2000000476837158203125, position.y - secondary.y);
+        _20545 = smoothstep(0.60000002384185791015625, 1.2000000476837158203125, position.y - secondary.y);
     }
     else
     {
-        _20544 = 1.0;
+        _20545 = 1.0;
     }
-    return _20544;
+    return _20545;
 }
 
 static inline __attribute__((always_inline))
 float snowOn(thread const float3& n, thread const bool& leaf, thread const float& free, thread const float& hollow, thread const float& sheltered, thread float4& weather, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, thread float2& secondary, thread float2& uv, thread float3& rest, thread float3& weathered)
 {
-    bool _20653 = _1591.snow <= 0.0;
-    bool _20660;
-    if (!_20653)
+    bool _20654 = _1591.snow <= 0.0;
+    bool _20661;
+    if (!_20654)
     {
-        _20660 = _1591.pass > 1;
+        _20661 = _1591.pass > 1;
     }
     else
     {
-        _20660 = _20653;
+        _20661 = _20654;
     }
-    bool _20665;
-    if (!_20660)
+    bool _20666;
+    if (!_20661)
     {
-        _20665 = submerged(_1591);
+        _20666 = submerged(_1591);
     }
     else
     {
-        _20665 = _20660;
+        _20666 = _20661;
     }
-    if (_20665)
+    if (_20666)
     {
         return 0.0;
     }
@@ -5758,32 +5758,32 @@ float snowOn(thread const float3& n, thread const bool& leaf, thread const float
     float param_1 = free;
     float param_2 = sheltered;
     float frosted = rime(param, param_1, param_2, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY);
-    bool _20683;
+    bool _20684;
     if (leaf)
     {
         int param_3 = 48;
-        _20683 = !tagged(param_3);
+        _20684 = !tagged(param_3);
     }
     else
     {
-        _20683 = leaf;
+        _20684 = leaf;
     }
-    if (_20683)
+    if (_20684)
     {
         float3 param_4 = n;
         return fast::max(crowned(param_4, _1591, offset, noiseMap, noiseMapSmplr, stepX, stepY) * (1.0 - sheltered), frosted);
     }
     float hold = (smoothstep(0.300000011920928955078125, 0.7200000286102294921875, n.y) * (1.0 - sheltered)) * ashore(position, secondary, uv);
-    bool _20709;
+    bool _20710;
     if (false)
     {
-        _20709 = weathered.x < 0.0;
+        _20710 = weathered.x < 0.0;
     }
     else
     {
-        _20709 = false;
+        _20710 = false;
     }
-    if (_20709)
+    if (_20710)
     {
         float3 param_5 = n;
         int param_6 = 61;
@@ -5792,16 +5792,16 @@ float snowOn(thread const float3& n, thread const bool& leaf, thread const float
         hold *= ((1.0 + weathered.x) * outside(param_7, param_8, rest, weathered));
     }
     float depth = (hold * (1.0 - free)) * fast::clamp(_1591.snow * (0.85000002384185791015625 + (0.3499999940395355224609375 * weather.w)), 0.0, 1.0);
-    bool _20745;
+    bool _20746;
     if (false)
     {
-        _20745 = weathered.x < 0.0;
+        _20746 = weathered.x < 0.0;
     }
     else
     {
-        _20745 = false;
+        _20746 = false;
     }
-    if (_20745)
+    if (_20746)
     {
         frosted *= (1.0 + weathered.x);
     }
@@ -5850,16 +5850,16 @@ float3 drySheen(thread const float3& base, thread const float& gloss, thread con
 static inline __attribute__((always_inline))
 float moisture(thread const float& salted, thread float4& weather, constant Frame& _1591)
 {
-    float _16974;
+    float _16975;
     if (_1591.snow > 0.0)
     {
-        _16974 = mix(weather.w, fast::max(0.550000011920928955078125 * salted, 0.5 * weather.w), cold(_1591));
+        _16975 = mix(weather.w, fast::max(0.550000011920928955078125 * salted, 0.5 * weather.w), cold(_1591));
     }
     else
     {
-        _16974 = weather.w;
+        _16975 = weather.w;
     }
-    return _16974;
+    return _16975;
 }
 
 static inline __attribute__((always_inline))
@@ -5888,17 +5888,17 @@ float roadPaint(thread const float3& color, thread const float& road)
         return 1.0;
     }
     int param_1 = 16;
-    float _17046;
+    float _17047;
     if (tagged(param_1))
     {
         float3 param_2 = color;
-        _17046 = road * smoothstep(0.180000007152557373046875, 0.4199999868869781494140625, luma(param_2));
+        _17047 = road * smoothstep(0.180000007152557373046875, 0.4199999868869781494140625, luma(param_2));
     }
     else
     {
-        _17046 = 0.0;
+        _17047 = 0.0;
     }
-    return _17046;
+    return _17047;
 }
 
 static inline __attribute__((always_inline))
@@ -5958,17 +5958,17 @@ static inline __attribute__((always_inline))
 float3 wetGround(thread const float3& color, thread float3& n, thread float& film, thread float& soak, thread const float& dist, thread const float& path, thread float4& weather, constant Frame& _1591, thread float3& offset, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float3& position, thread float3& stepX, thread float3& stepY, thread float2& secondary, thread float2& uv, thread float3& normal)
 {
     int param = 16;
-    bool _17222 = tagged(param);
-    bool _17228;
-    if (_17222)
+    bool _17223 = tagged(param);
+    bool _17229;
+    if (_17223)
     {
-        _17228 = secondary.y < (-2.0);
+        _17229 = secondary.y < (-2.0);
     }
     else
     {
-        _17228 = _17222;
+        _17229 = _17223;
     }
-    if (_17228)
+    if (_17229)
     {
         float exposure = fast::clamp(secondary.x, 0.0, 1.0) * smoothstep(8.0, 10.0, uv.x);
         float4 param_1 = weather;
@@ -6029,8 +6029,8 @@ Swash swashAt(thread const float& height, thread const float& top, thread const 
     float number = floor(cycle);
     float phase = cycle - number;
     Swash wash = Swash{ -1.0, 0.0, 0.0, 0.0 };
-    float _16465;
-    float _16492;
+    float _16466;
+    float _16493;
     for (int i = 0; i < 5; i++)
     {
         float wave = number - float(i);
@@ -6051,26 +6051,26 @@ Swash swashAt(thread const float& height, thread const float& top, thread const 
         float down = (run - 0.36000001430511474609375) / 0.63999998569488525390625;
         if (run < 0.36000001430511474609375)
         {
-            _16465 = 1.0 - (up * up);
+            _16466 = 1.0 - (up * up);
         }
         else
         {
-            _16465 = 1.0 - (down * down);
+            _16466 = 1.0 - (down * down);
         }
-        float share = _16465;
+        float share = _16466;
         float now = mix(-0.119999997317790985107421875, peak, share);
         if (now > wash.level0)
         {
             wash.level0 = now;
             if (run < 0.36000001430511474609375)
             {
-                _16492 = 1.0;
+                _16493 = 1.0;
             }
             else
             {
-                _16492 = 1.0 - smoothstep(0.0, 0.800000011920928955078125, down);
+                _16493 = 1.0 - smoothstep(0.0, 0.800000011920928955078125, down);
             }
-            wash.rush = _16492;
+            wash.rush = _16493;
         }
         float reached = (run < 0.36000001430511474609375) ? now : peak;
         float fresh = 1.0 - (age / 5.0);
@@ -6182,18 +6182,18 @@ bool transparent()
     int param = tag();
     int kind = kindOf(param);
     int param_1 = 6;
-    bool _19976 = (!drawnElsewhere(param_1)) && (kind == 4);
-    bool _19986;
-    if (!_19976)
+    bool _19977 = (!drawnElsewhere(param_1)) && (kind == 4);
+    bool _19987;
+    if (!_19977)
     {
         int param_2 = 10;
-        _19986 = (!drawnElsewhere(param_2)) && (kind == 3);
+        _19987 = (!drawnElsewhere(param_2)) && (kind == 3);
     }
     else
     {
-        _19986 = _19976;
+        _19987 = _19977;
     }
-    return _19986;
+    return _19987;
 }
 
 static inline __attribute__((always_inline))
@@ -6227,11 +6227,11 @@ float leavesAbove(thread const float& thick, constant Frame& _1591, thread float
         float light = 0.0;
         for (int j = 0; j < 2; j++)
         {
-            float2 near = ((_3479[(4 * j) + 1] * 0.119999997317790985107421875) / float2(_1591.cascade[i].x)) * _1591.cascade[i].y;
+            float2 near = ((_3480[(4 * j) + 1] * 0.119999997317790985107421875) / float2(_1591.cascade[i].x)) * _1591.cascade[i].y;
             float2 param_2 = at.xy + near;
-            float2 _3907 = renderUV(param_2);
-            float3 _3912 = float3(_3907, float(i));
-            float depth = shadowDepth.sample(shadowDepthSmplr, _3912.xy, uint(rint(_3912.z)), level(0.0)).x;
+            float2 _3908 = renderUV(param_2);
+            float3 _3913 = float3(_3908, float(i));
+            float depth = shadowDepth.sample(shadowDepthSmplr, _3913.xy, uint(rint(_3913.z)), level(0.0)).x;
             light += (0.5 * exp(-fast::max((at.z - depth) * _1591.cascade[i].z, 0.0)));
         }
         return -log(fast::max(light, 9.9999997473787516355514526367188e-05));
@@ -6346,35 +6346,35 @@ int roomStyle(thread float4& tint)
 {
     int3 rgb = int3(round(tint.xyz * 255.0));
     int style = (rgb.z - rgb.x) - 24;
-    bool _13767 = rgb.x < 40;
-    bool _13775;
-    if (!_13767)
+    bool _13768 = rgb.x < 40;
+    bool _13776;
+    if (!_13768)
     {
-        _13775 = rgb.x > 72;
+        _13776 = rgb.x > 72;
     }
     else
     {
-        _13775 = _13767;
+        _13776 = _13768;
     }
-    bool _13783;
-    if (!_13775)
+    bool _13784;
+    if (!_13776)
     {
-        _13783 = (rgb.x & 7) != 0;
+        _13784 = (rgb.x & 7) != 0;
     }
     else
     {
-        _13783 = _13775;
+        _13784 = _13776;
     }
-    bool _13793;
-    if (!_13783)
+    bool _13794;
+    if (!_13784)
     {
-        _13793 = rgb.y != (rgb.x + 16);
+        _13794 = rgb.y != (rgb.x + 16);
     }
     else
     {
-        _13793 = _13783;
+        _13794 = _13784;
     }
-    if (_13793)
+    if (_13794)
     {
         return -1;
     }
@@ -6391,26 +6391,26 @@ Room roomBehind(thread const Pane& pane, thread const float3& n, thread const fl
     room.seed = seed;
     room.style = roomStyle(tint);
     room.assigned = short(room.style >= 0);
-    bool _14850 = !bool(room.assigned);
-    bool _14856;
-    if (_14850)
+    bool _14851 = !bool(room.assigned);
+    bool _14857;
+    if (_14851)
     {
-        _14856 = pane.size.y > 2.2999999523162841796875;
+        _14857 = pane.size.y > 2.2999999523162841796875;
     }
     else
     {
-        _14856 = _14850;
+        _14857 = _14851;
     }
-    bool _14863;
-    if (_14856)
+    bool _14864;
+    if (_14857)
     {
-        _14863 = pane.size.x > 1.4700000286102294921875;
+        _14864 = pane.size.x > 1.4700000286102294921875;
     }
     else
     {
-        _14863 = _14856;
+        _14864 = _14857;
     }
-    room.shop = short(_14863);
+    room.shop = short(_14864);
     float reverse = (fract(seed * 11.36999988555908203125) > 0.5) ? (-1.0) : 1.0;
     float3 side = float3(n.z, 0.0, -n.x) * reverse;
     room.ray = (-float2(dot(side, v), v.y)) / float2(fast::max(dot(n, v), 0.119999997317790985107421875));
@@ -6424,70 +6424,70 @@ Room roomBehind(thread const Pane& pane, thread const float3& n, thread const fl
     }
     if (!bool(room.assigned))
     {
-        int _14953;
+        int _14954;
         if (bool(room.shop))
         {
-            _14953 = (seed < 0.37999999523162841796875) ? 1 : 3;
+            _14954 = (seed < 0.37999999523162841796875) ? 1 : 3;
         }
         else
         {
-            _14953 = int(key) & 3;
+            _14954 = int(key) & 3;
         }
-        room.style = _14953;
+        room.style = _14954;
     }
     if (room.style == 9)
     {
         room.wood = float3(0.4199999868869781494140625, 0.119999997317790985107421875, 0.10999999940395355224609375);
     }
-    bool _14974 = room.style == 9;
-    bool _14981;
-    if (!_14974)
+    bool _14975 = room.style == 9;
+    bool _14982;
+    if (!_14975)
     {
-        _14981 = room.style == 4;
+        _14982 = room.style == 4;
     }
     else
     {
-        _14981 = _14974;
+        _14982 = _14975;
     }
-    room.bedside = short(_14981);
-    bool _15011;
+    room.bedside = short(_14982);
+    bool _15012;
     if (bool(room.assigned))
     {
-        bool _14989 = room.style == 3;
-        bool _14996;
-        if (!_14989)
+        bool _14990 = room.style == 3;
+        bool _14997;
+        if (!_14990)
         {
-            _14996 = room.style == 5;
+            _14997 = room.style == 5;
         }
         else
         {
-            _14996 = _14989;
+            _14997 = _14990;
         }
-        bool _15003;
-        if (!_14996)
+        bool _15004;
+        if (!_14997)
         {
-            _15003 = room.style == 6;
+            _15004 = room.style == 6;
         }
         else
         {
-            _15003 = _14996;
+            _15004 = _14997;
         }
-        bool _15010;
-        if (!_15003)
+        bool _15011;
+        if (!_15004)
         {
-            _15010 = room.style == 7;
+            _15011 = room.style == 7;
         }
         else
         {
-            _15010 = _15003;
+            _15011 = _15004;
         }
-        _15011 = _15010;
+        _15012 = _15011;
     }
     else
     {
-        _15011 = bool(room.assigned);
+        _15012 = bool(room.assigned);
     }
-    room.strip = short(_15011);
+    room.strip = short(_15012);
     return room;
 }
 
@@ -6508,16 +6508,16 @@ float3 bulbOf(thread const float& seed, thread const int& style, thread const bo
     {
         return float3(1.53999996185302734375, 0.7400000095367431640625, 0.310000002384185791015625);
     }
-    bool _13841;
+    bool _13842;
     if (assigned)
     {
-        _13841 = (((style == 3) || (style == 5)) || (style == 6)) || (style == 7);
+        _13842 = (((style == 3) || (style == 5)) || (style == 6)) || (style == 7);
     }
     else
     {
-        _13841 = assigned;
+        _13842 = assigned;
     }
-    if (_13841)
+    if (_13842)
     {
         return float3(0.85000002384185791015625, 1.0, 1.17999994754791259765625);
     }
@@ -6540,52 +6540,52 @@ float3 roomBulb(thread const Room& room, thread const bool& lit, thread float& n
     float param = room.seed;
     int param_1 = room.style;
     bool param_2 = bool(room.assigned);
-    float _15060;
+    float _15061;
     if (lit)
     {
         float param_3 = room.seed;
-        _15060 = bulbPower(param_3);
+        _15061 = bulbPower(param_3);
     }
     else
     {
-        _15060 = bool(room.shop) ? 0.20999999344348907470703125 : 0.0;
+        _15061 = bool(room.shop) ? 0.20999999344348907470703125 : 0.0;
     }
-    return (bulbOf(param, param_1, param_2) * night) * _15060;
+    return (bulbOf(param, param_1, param_2) * night) * _15061;
 }
 
 static inline __attribute__((always_inline))
 int shopStock(thread float4& tint)
 {
     int3 rgb = int3(round(tint.xyz * 255.0));
-    bool _13191 = rgb.x == 63;
-    bool _13198;
-    if (_13191)
+    bool _13192 = rgb.x == 63;
+    bool _13199;
+    if (_13192)
     {
-        _13198 = rgb.y == 94;
+        _13199 = rgb.y == 94;
     }
     else
     {
-        _13198 = _13191;
+        _13199 = _13192;
     }
-    bool _13205;
-    if (_13198)
+    bool _13206;
+    if (_13199)
     {
-        _13205 = rgb.z >= 96;
+        _13206 = rgb.z >= 96;
     }
     else
     {
-        _13205 = _13198;
+        _13206 = _13199;
     }
-    bool _13212;
-    if (_13205)
+    bool _13213;
+    if (_13206)
     {
-        _13212 = rgb.z <= 113;
+        _13213 = rgb.z <= 113;
     }
     else
     {
-        _13212 = _13205;
+        _13213 = _13206;
     }
-    if (_13212)
+    if (_13213)
     {
         return rgb.z - 96;
     }
@@ -6750,8 +6750,8 @@ float3 kitchenette(thread const float2& p, thread float3& wall, thread const flo
     wall = mix(wall, float3(0.026000000536441802978515625, 0.03599999845027923583984375, 0.0430000014603137969970703125), float3(fast::max(arc, panel(param_27, param_28, param_29, param_30, param_31, pen))));
     float2 param_32 = p - float2(0.4099999964237213134765625, 0.9509999752044677734375);
     float3 param_33 = wall;
-    float3 _12663 = herb(param_32, param_33, pen);
-    return _12663;
+    float3 _12664 = herb(param_32, param_33, pen);
+    return _12664;
 }
 
 static inline __attribute__((always_inline))
@@ -6767,16 +6767,16 @@ float3 showroom(thread const float2& p, thread float3& wall, thread const float3
     {
         float2 param_2 = p - float2(0.0, 1.769999980926513671875);
         float3 param_3 = wall;
-        float3 _13252 = printFrame(param_2, param_3, pen);
-        return _13252;
+        float3 _13253 = printFrame(param_2, param_3, pen);
+        return _13253;
     }
     if ((((stock == 6) || (stock == 7)) || (stock == 11)) || (stock == 16))
     {
         float2 param_4 = p;
         float3 param_5 = wall;
         float3 param_6 = paint_1;
-        float3 _13273 = kitchenette(param_4, param_5, param_6, pen);
-        return _13273;
+        float3 _13274 = kitchenette(param_4, param_5, param_6, pen);
+        return _13274;
     }
     if (p.y > 2.4500000476837158203125)
     {
@@ -6829,17 +6829,17 @@ float3 showroom(thread const float2& p, thread float3& wall, thread const float3
     float pick = grain(param_34);
     float param_35 = q_1.y - 0.03599999845027923583984375;
     wall = mix(wall, float3(0.4799999892711639404296875, 0.2800000011920928955078125, 0.12999999523162841796875), float3(edgeInk(param_35, pen)));
-    bool _13445 = pick < 0.180000007152557373046875;
-    bool _13453;
-    if (!_13445)
+    bool _13446 = pick < 0.180000007152557373046875;
+    bool _13454;
+    if (!_13446)
     {
-        _13453 = p.y < 1.0889999866485595703125;
+        _13454 = p.y < 1.0889999866485595703125;
     }
     else
     {
-        _13453 = _13445;
+        _13454 = _13446;
     }
-    if (_13453)
+    if (_13454)
     {
         return wall;
     }
@@ -6916,17 +6916,17 @@ float3 pinboard(thread const float2& p, thread float3& wall, thread const float&
     float2 param_5 = floor(cell) + float2(seed);
     float pick = grain(param_5);
     float2 sheet = (fract(cell) - float2(0.5)) * float2(0.4600000083446502685546875, 0.430000007152557373046875);
-    bool _14060 = abs(cell.x) < 2.0;
-    bool _14067;
-    if (_14060)
+    bool _14061 = abs(cell.x) < 2.0;
+    bool _14068;
+    if (_14061)
     {
-        _14067 = abs(cell.y) < 1.0;
+        _14068 = abs(cell.y) < 1.0;
     }
     else
     {
-        _14067 = _14060;
+        _14068 = _14061;
     }
-    if (_14067 && (pick > 0.20999999344348907470703125))
+    if (_14068 && (pick > 0.20999999344348907470703125))
     {
         float2 param_6 = sheet;
         float param_7 = 0.0;
@@ -7037,8 +7037,8 @@ float3 counter(thread float2& p, thread float3& wall, thread const float3& paint
     }
     float2 param_27 = p - float2(-0.829999983310699462890625, 1.0499999523162841796875);
     float3 param_28 = wall;
-    float3 _13176 = herb(param_27, param_28, pen);
-    return _13176;
+    float3 _13177 = herb(param_27, param_28, pen);
+    return _13177;
 }
 
 static inline __attribute__((always_inline))
@@ -7058,17 +7058,17 @@ static inline __attribute__((always_inline))
 float3 bedding(thread const float2& p, thread float3& wall, thread const float3& fabric, thread const bool& guest, thread float& pen)
 {
     float2 q = float2(abs(p.x), p.y);
-    float _13927;
+    float _13928;
     if (guest)
     {
         float param = abs(mod(q.x, 0.23999999463558197021484375) - 0.119999997317790985107421875) - 0.01200000010430812835693359375;
-        _13927 = 0.2800000011920928955078125 * edgeInk(param, pen);
+        _13928 = 0.2800000011920928955078125 * edgeInk(param, pen);
     }
     else
     {
-        _13927 = 0.0;
+        _13928 = 0.0;
     }
-    float seam = _13927;
+    float seam = _13928;
     float2 param_1 = p;
     float param_2 = 0.0;
     float param_3 = 0.800000011920928955078125;
@@ -7318,8 +7318,8 @@ float3 furniture(thread float2& p, thread float3& wall, thread const int& style,
     wall = mix(wall, float3(0.10999999940395355224609375, 0.37000000476837158203125, 0.4699999988079071044921875) * (1.7999999523162841796875 - (0.579999983310699462890625 * p.y)), float3(panel(param_86, param_87, param_88, param_89, param_90, pen)));
     float2 param_91 = p - float2(0.660000026226043701171875, 0.892000019550323486328125);
     float3 param_92 = wall;
-    float3 _13032 = herb(param_91, param_92, pen);
-    return _13032;
+    float3 _13033 = herb(param_91, param_92, pen);
+    return _13033;
 }
 
 static inline __attribute__((always_inline))
@@ -7327,16 +7327,16 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
 {
     float halfSpan = fast::max(1.480000019073486328125, (0.5 * size.x) + 0.7400000095367431640625);
     float depth = 1.7000000476837158203125 + (seed * 0.4799999892711639404296875);
-    float _14419;
+    float _14420;
     if (ray.y > 0.0)
     {
-        _14419 = high - p.y;
+        _14420 = high - p.y;
     }
     else
     {
-        _14419 = p.y;
+        _14420 = p.y;
     }
-    float2 gap = float2(halfSpan - (sign(ray.x) * p.x), _14419);
+    float2 gap = float2(halfSpan - (sign(ray.x) * p.x), _14420);
     float2 exitAt = gap / fast::max(abs(ray), float2(9.9999997473787516355514526367188e-05));
     float t = fast::min(depth, fast::min(exitAt.x, exitAt.y));
     float2 q = p + (ray * t);
@@ -7349,8 +7349,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
             float3 param_1 = wall;
             float3 param_2 = wood;
             int param_3 = shopStock(tint);
-            float3 _14475 = showroom(param, param_1, param_2, param_3, pen);
-            wall = _14475;
+            float3 _14476 = showroom(param, param_1, param_2, param_3, pen);
+            wall = _14476;
         }
         else
         {
@@ -7364,8 +7364,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                 {
                     float2 param_4 = q - float2(0.0, 1.9900000095367431640625);
                     float3 param_5 = wall;
-                    float3 _14503 = printFrame(param_4, param_5, pen);
-                    wall = _14503;
+                    float3 _14504 = printFrame(param_4, param_5, pen);
+                    wall = _14504;
                 }
                 else
                 {
@@ -7374,8 +7374,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                         float2 param_6 = q;
                         float3 param_7 = wall;
                         float param_8 = seed;
-                        float3 _14515 = pinboard(param_6, param_7, param_8, pen);
-                        wall = _14515;
+                        float3 _14516 = pinboard(param_6, param_7, param_8, pen);
+                        wall = _14516;
                     }
                     else
                     {
@@ -7384,8 +7384,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                             float2 param_9 = q;
                             float3 param_10 = wall;
                             float param_11 = seed;
-                            float3 _14530 = cartons(param_9, param_10, param_11, pen);
-                            wall = _14530;
+                            float3 _14531 = cartons(param_9, param_10, param_11, pen);
+                            wall = _14531;
                         }
                         else
                         {
@@ -7393,8 +7393,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                             {
                                 float2 param_12 = q;
                                 float3 param_13 = wall * 0.2599999904632568359375;
-                                float3 _14541 = speakers(param_12, param_13, pen);
-                                wall = _14541;
+                                float3 _14542 = speakers(param_12, param_13, pen);
+                                wall = _14542;
                             }
                             else
                             {
@@ -7402,8 +7402,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                                 {
                                     float2 param_14 = q - float2(-0.119999997317790985107421875, 1.769999980926513671875);
                                     float3 param_15 = wall;
-                                    float3 _14553 = printFrame(param_14, param_15, pen);
-                                    wall = _14553;
+                                    float3 _14554 = printFrame(param_14, param_15, pen);
+                                    wall = _14554;
                                 }
                                 else
                                 {
@@ -7412,8 +7412,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                                         float2 param_16 = q;
                                         float3 param_17 = wall;
                                         float3 param_18 = wood;
-                                        float3 _14565 = kitchenette(param_16, param_17, param_18, pen);
-                                        wall = _14565;
+                                        float3 _14566 = kitchenette(param_16, param_17, param_18, pen);
+                                        wall = _14566;
                                     }
                                     else
                                     {
@@ -7447,8 +7447,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                 float2 param_21 = float2(t, q.y);
                 float3 param_22 = wall;
                 float param_23 = seed;
-                float3 _14649 = cartons(param_21, param_22, param_23, pen);
-                wall = _14649;
+                float3 _14650 = cartons(param_21, param_22, param_23, pen);
+                wall = _14650;
             }
             else
             {
@@ -7456,8 +7456,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                 {
                     float2 param_24 = float2(t - 0.87000000476837158203125, q.y - 1.62999999523162841796875);
                     float3 param_25 = wall;
-                    float3 _14671 = printFrame(param_24, param_25, pen);
-                    wall = _14671;
+                    float3 _14672 = printFrame(param_24, param_25, pen);
+                    wall = _14672;
                 }
             }
         }
@@ -7481,8 +7481,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
             float2 param_26 = near;
             float3 param_27 = wall;
             float3 param_28 = wood;
-            float3 _14721 = counter(param_26, param_27, param_28, pen);
-            wall = _14721;
+            float3 _14722 = counter(param_26, param_27, param_28, pen);
+            wall = _14722;
         }
         else
         {
@@ -7490,8 +7490,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
             {
                 float2 param_29 = near;
                 float3 param_30 = wall;
-                float3 _14731 = stairs(param_29, param_30, pen);
-                wall = _14731;
+                float3 _14732 = stairs(param_29, param_30, pen);
+                wall = _14732;
             }
             else
             {
@@ -7501,8 +7501,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                     float3 param_32 = wall;
                     float3 param_33 = wood;
                     bool param_34 = style == 9;
-                    float3 _14749 = bedding(param_31, param_32, param_33, param_34, pen);
-                    wall = _14749;
+                    float3 _14750 = bedding(param_31, param_32, param_33, param_34, pen);
+                    wall = _14750;
                 }
                 else
                 {
@@ -7511,8 +7511,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                         float2 param_35 = near;
                         float3 param_36 = wall;
                         float3 param_37 = wood;
-                        float3 _14761 = meetingTable(param_35, param_36, param_37, pen);
-                        wall = _14761;
+                        float3 _14762 = meetingTable(param_35, param_36, param_37, pen);
+                        wall = _14762;
                     }
                     else
                     {
@@ -7520,30 +7520,30 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                         {
                             float2 param_38 = near;
                             float3 param_39 = wall;
-                            float3 _14771 = workbench(param_38, param_39, pen);
-                            wall = _14771;
+                            float3 _14772 = workbench(param_38, param_39, pen);
+                            wall = _14772;
                         }
                         else
                         {
                             if (style == 7)
                             {
-                                bool _14780 = near.y < 1.2400000095367431640625;
-                                bool _14787;
-                                if (_14780)
+                                bool _14781 = near.y < 1.2400000095367431640625;
+                                bool _14788;
+                                if (_14781)
                                 {
-                                    _14787 = abs(near.x) < 0.800000011920928955078125;
+                                    _14788 = abs(near.x) < 0.800000011920928955078125;
                                 }
                                 else
                                 {
-                                    _14787 = _14780;
+                                    _14788 = _14781;
                                 }
-                                if (_14787)
+                                if (_14788)
                                 {
                                     float2 param_40 = near;
                                     float3 param_41 = wall;
                                     float param_42 = seed + 3.0;
-                                    float3 _14797 = cartons(param_40, param_41, param_42, pen);
-                                    wall = _14797;
+                                    float3 _14798 = cartons(param_40, param_41, param_42, pen);
+                                    wall = _14798;
                                 }
                             }
                             else
@@ -7552,8 +7552,8 @@ float3 roomBody(thread const float2& p, thread const float2& ray, thread const f
                                 float3 param_44 = wall;
                                 int param_45 = (style == 8) ? 0 : style;
                                 float3 param_46 = wood;
-                                float3 _14810 = furniture(param_43, param_44, param_45, param_46, pen);
-                                wall = _14810;
+                                float3 _14811 = furniture(param_43, param_44, param_45, param_46, pen);
+                                wall = _14811;
                             }
                         }
                     }
@@ -7590,16 +7590,16 @@ float3 interior(thread const Room& room, thread const Pane& pane, thread const f
         if (bool(room.bedside))
         {
             lamp = p + (room.ray * 0.939999997615814208984375);
-            float _15161;
+            float _15162;
             if (room.style == 9)
             {
-                _15161 = abs(lamp.x);
+                _15162 = abs(lamp.x);
             }
             else
             {
-                _15161 = lamp.x;
+                _15162 = lamp.x;
             }
-            lamp.x = _15161 - 0.5299999713897705078125;
+            lamp.x = _15162 - 0.5299999713897705078125;
             lamp.y -= 1.559999942779541015625;
             float2 param_8 = lamp;
             float param_9 = 0.0;
@@ -7666,43 +7666,43 @@ float3 curtained(thread const Room& room, thread const Pane& pane, thread float3
         float slat = mix(0.660000026226043701171875, edgeInk(param_1, pen), fine);
         return mix(inside, (front * float3(0.910000026226043701171875, 0.839999973773956298828125, 0.680000007152557373046875)) * 0.62999999523162841796875, float3((blind * slat) * 0.86000001430511474609375));
     }
-    bool _15368;
+    bool _15369;
     if (!bool(room.shop))
     {
-        bool _15367;
+        bool _15368;
         if (bool(room.assigned))
         {
-            _15367 = room.style == 2;
+            _15368 = room.style == 2;
         }
         else
         {
-            _15367 = bool(room.assigned);
+            _15368 = bool(room.assigned);
         }
-        _15368 = _15367;
+        _15369 = _15368;
     }
     else
     {
-        _15368 = bool(room.shop);
+        _15369 = bool(room.shop);
     }
-    bool _15375;
-    if (!_15368)
+    bool _15376;
+    if (!_15369)
     {
-        _15375 = room.style == 10;
+        _15376 = room.style == 10;
     }
     else
     {
-        _15375 = _15368;
+        _15376 = _15369;
     }
-    bool _15382;
-    if (!_15375)
+    bool _15383;
+    if (!_15376)
     {
-        _15382 = room.style == 11;
+        _15383 = room.style == 11;
     }
     else
     {
-        _15382 = _15375;
+        _15383 = _15376;
     }
-    if (_15382)
+    if (_15383)
     {
         return inside;
     }
@@ -7711,16 +7711,16 @@ float3 curtained(thread const Room& room, thread const Pane& pane, thread float3
     float drop = (0.07500000298023223876953125 + (0.180000007152557373046875 * fract(room.seed * 4.69999980926513671875))) + (0.048000000417232513427734375 * abs(((cloth.y + room.sill) + (0.5 * pane.size.y)) - 1.10000002384185791015625));
     if (bool(room.bedside))
     {
-        float _15430;
+        float _15431;
         if (room.seed < 0.23000000417232513427734375)
         {
-            _15430 = 0.4699999988079071044921875;
+            _15431 = 0.4699999988079071044921875;
         }
         else
         {
-            _15430 = 0.17000000178813934326171875 * room.seed;
+            _15431 = 0.17000000178813934326171875 * room.seed;
         }
-        drop += (pane.size.x * _15430);
+        drop += (pane.size.x * _15431);
     }
     if (habit > 0.87999999523162841796875)
     {
@@ -7750,20 +7750,20 @@ float3 dressed(thread const Room& room, thread const Pane& pane, thread float3& 
     float3 param_2 = inside;
     float3 param_3 = front;
     float param_4 = fine;
-    float3 _15537 = curtained(param, param_1, param_2, param_3, param_4, pen);
-    inside = _15537;
+    float3 _15538 = curtained(param, param_1, param_2, param_3, param_4, pen);
+    inside = _15538;
     float2 reveal = (pane.size * 0.5) - abs(room.opening + (room.ray * 0.125));
-    bool _15553 = room.opening.y < 0.0;
-    bool _15561;
-    if (_15553)
+    bool _15554 = room.opening.y < 0.0;
+    bool _15562;
+    if (_15554)
     {
-        _15561 = reveal.y < reveal.x;
+        _15562 = reveal.y < reveal.x;
     }
     else
     {
-        _15561 = _15553;
+        _15562 = _15554;
     }
-    float3 trim = select(float3(0.4277000129222869873046875, 0.394800007343292236328125, 0.31959998607635498046875), float3(0.4799999892711639404296875, 0.2800000011920928955078125, 0.12999999523162841796875), bool3(_15561));
+    float3 trim = select(float3(0.4277000129222869873046875, 0.394800007343292236328125, 0.31959998607635498046875), float3(0.4799999892711639404296875, 0.2800000011920928955078125, 0.12999999523162841796875), bool3(_15562));
     float param_5 = fast::min(reveal.x, reveal.y) - 0.0280000008642673492431640625;
     inside = mix(inside, front * trim, float3(fine * edgeInk(param_5, pen)));
     float2 edge = fast::min(pane.at, pane.size - pane.at);
@@ -7775,8 +7775,8 @@ float3 paneNormal(thread const float3& n, thread const float2& askew, constant F
 {
     float3 param = n;
     bool param_1 = false;
-    Face _15611 = faceOf(param, param_1);
-    Face face = _15611;
+    Face _15612 = faceOf(param, param_1);
+    Face face = _15612;
     Face param_2 = face;
     float param_3 = 0.037000000476837158203125;
     float2 bend = noiseMap.sample(noiseMapSmplr, pattern(param_2, param_3, _1591, offset), level(4.0)).xw;
@@ -7806,8 +7806,8 @@ float3 paneColor(thread const float3& room, thread float3& n, thread const float
     n = paneNormal(param, param_1, _1591, offset, noiseMap, noiseMapSmplr);
     float3 ray = reflect(-v, n);
     float3 param_2 = ray;
-    float3 _15680 = skyColor(param_2, weather, _1591, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
-    float3 param_3 = _15680;
+    float3 _15681 = skyColor(param_2, weather, _1591, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
+    float3 param_3 = _15681;
     float3 param_4 = ray;
     float param_5 = 0.800000011920928955078125;
     float3 param_6 = opposite(param_3, param_4, param_5, sunLight, domeLight) * mix(0.20000000298023223876953125, 1.0, open);
@@ -7834,17 +7834,17 @@ static inline __attribute__((always_inline))
 bool onGlass(constant Frame& _1591, thread float3& offset)
 {
     float before = dot(offset.xz, _1591.glass[0].xy) - _1591.glass[0].z;
-    bool _12103 = _1591.reflectionPlane.y >= 0.0;
-    bool _12109;
-    if (_12103)
+    bool _12104 = _1591.reflectionPlane.y >= 0.0;
+    bool _12110;
+    if (_12104)
     {
-        _12109 = _1591.glass[0].w != 0.0;
+        _12110 = _1591.glass[0].w != 0.0;
     }
     else
     {
-        _12109 = _12103;
+        _12110 = _12104;
     }
-    return (_12109 && (before > (-0.001000000047497451305389404296875))) && (before < 0.00999999977648258209228515625);
+    return (_12110 && (before > (-0.001000000047497451305389404296875))) && (before < 0.00999999977648258209228515625);
 }
 
 static inline __attribute__((always_inline))
@@ -7857,8 +7857,8 @@ float4 lookingGlass(constant Frame& _1591, thread float3& offset, texture2d<floa
         return float4(0.0);
     }
     float2 param = (at * float2(-0.5, 0.5)) + float2(0.5);
-    float2 _12166 = renderUV(param);
-    float3 image = reflectionMap.sample(reflectionMapSmplr, _12166, level(0.0)).xyz;
+    float2 _12167 = renderUV(param);
+    float3 image = reflectionMap.sample(reflectionMapSmplr, _12167, level(0.0)).xyz;
     float3 param_1 = image;
     bool param_2 = _1591.glass[0].w > 0.0;
     return float4(float3(0.89999997615814208984375, 0.930000007152557373046875, 0.910000026226043701171875) * storedLight(param_1, param_2), abs(_1591.glass[0].w));
@@ -7888,16 +7888,16 @@ float contactShade(thread const float& dist, constant Frame& _1591, thread float
 static inline __attribute__((always_inline))
 float brittleness(thread const int& tag_1)
 {
-    int _5425;
+    int _5426;
     if ((tag_1 >= 54) && (tag_1 <= 58))
     {
-        _5425 = tag_1 - 48;
+        _5426 = tag_1 - 48;
     }
     else
     {
-        _5425 = tag_1 - 32;
+        _5426 = tag_1 - 32;
     }
-    int layer = _5425;
+    int layer = _5426;
     if (((layer == 6) || (layer == 4)) || (tag_1 == 23))
     {
         return 1.0;
@@ -7917,11 +7917,12 @@ float brittleness(thread const int& tag_1)
     return (layer == 10) ? 0.300000011920928955078125 : 0.0;
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _1591 [[buffer(0)]], constant Draw& _19317 [[buffer(1)]], const device Lamps& _17931 [[buffer(2)]], const device Cells& _17904 [[buffer(3)]], texture2d<float> texture0 [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d_array<float> shadowDepth [[texture(2)]], texture2d<float> noiseMap [[texture(3)]], texture2d_array<float> materialMap [[texture(4)]], texture2d_array<float> reliefMap [[texture(5)]], texture2d<float> billowOld [[texture(6)]], texture2d<float> billowNew [[texture(7)]], texture2d<float> echoMap [[texture(8)]], texture2d<float> reflectionMap [[texture(9)]], texture3d<float> skyVolume [[texture(10)]], texture2d_array<float> lampShadow [[texture(11)]], texture2d<float> normalMap [[texture(12)]], texture2d<float> finishMap [[texture(13)]], texture3d<float> windowVolume [[texture(14)]], texture2d_array<float> portraits [[texture(15)]], sampler texture0Smplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler shadowDepthSmplr [[sampler(2)]], sampler noiseMapSmplr [[sampler(3)]], sampler materialMapSmplr [[sampler(4)]], sampler reliefMapSmplr [[sampler(5)]], sampler billowOldSmplr [[sampler(6)]], sampler billowNewSmplr [[sampler(7)]], sampler echoMapSmplr [[sampler(8)]], sampler reflectionMapSmplr [[sampler(9)]], sampler skyVolumeSmplr [[sampler(10)]], sampler lampShadowSmplr [[sampler(11)]], sampler normalMapSmplr [[sampler(12)]], sampler finishMapSmplr [[sampler(13)]], sampler windowVolumeSmplr [[sampler(14)]], sampler portraitsSmplr [[sampler(15)]], bool gl_FrontFacing [[front_facing]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _1591 [[buffer(0)]], constant Draw& _19318 [[buffer(1)]], const device Lamps& _17932 [[buffer(2)]], const device Cells& _17905 [[buffer(3)]], texture2d<float> texture0 [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d_array<float> shadowDepth [[texture(2)]], texture2d<float> noiseMap [[texture(3)]], texture2d_array<float> materialMap [[texture(4)]], texture2d_array<float> reliefMap [[texture(5)]], texture2d<float> billowOld [[texture(6)]], texture2d<float> billowNew [[texture(7)]], texture2d<float> echoMap [[texture(8)]], texture2d<float> reflectionMap [[texture(9)]], texture3d<float> skyVolume [[texture(10)]], texture2d_array<float> lampShadow [[texture(11)]], texture2d<float> normalMap [[texture(12)]], texture2d<float> finishMap [[texture(13)]], texture3d<float> windowVolume [[texture(14)]], texture2d_array<float> portraits [[texture(15)]], sampler texture0Smplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler shadowDepthSmplr [[sampler(2)]], sampler noiseMapSmplr [[sampler(3)]], sampler materialMapSmplr [[sampler(4)]], sampler reliefMapSmplr [[sampler(5)]], sampler billowOldSmplr [[sampler(6)]], sampler billowNewSmplr [[sampler(7)]], sampler echoMapSmplr [[sampler(8)]], sampler reflectionMapSmplr [[sampler(9)]], sampler skyVolumeSmplr [[sampler(10)]], sampler lampShadowSmplr [[sampler(11)]], sampler normalMapSmplr [[sampler(12)]], sampler finishMapSmplr [[sampler(13)]], sampler windowVolumeSmplr [[sampler(14)]], sampler portraitsSmplr [[sampler(15)]], bool gl_FrontFacing [[front_facing]])
 {
     rpc_main_out out = {};
     float4 weather = _1591.weatherHere;
     float thunder = _1591.storm.w;
+    float reliefWater = 0.0;
     float tileBlend = -1.0;
     float mineralShare = 1.0;
     float pavedShare = 1.0;
@@ -7942,17 +7943,17 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     float2 secondShift;
     float tileDetail;
     float pen;
-    bool _22236;
+    bool _22237;
     if (false)
     {
         float2 param = in.uv;
-        _22236 = hearthUV(param);
+        _22237 = hearthUV(param);
     }
     else
     {
-        _22236 = false;
+        _22237 = false;
     }
-    bool burning = _22236;
+    bool burning = _22237;
     bool param_1 = true && (!burning);
     bool param_2 = false;
     recordMotion(param_1, param_2, _1591, in.offset, in.former, out.finalMotion);
@@ -7962,34 +7963,34 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     position = in.offset + float3(_1591.origin);
     float2 param_5 = position.xz;
     setDaylight(param_5, weather, _1591, thunder, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight);
-    bool _22254 = submerged(_1591);
-    bool _22265;
-    if (_22254)
+    bool _22255 = submerged(_1591);
+    bool _22266;
+    if (_22255)
     {
         int param_6 = 8;
-        bool _22258 = tagged(param_6);
-        bool _22264;
-        if (!_22258)
+        bool _22259 = tagged(param_6);
+        bool _22265;
+        if (!_22259)
         {
             int param_7 = 7;
-            _22264 = tagged(param_7);
+            _22265 = tagged(param_7);
         }
         else
         {
-            _22264 = _22258;
+            _22265 = _22259;
         }
-        _22265 = _22264;
+        _22266 = _22265;
     }
     else
     {
-        _22265 = _22254;
+        _22266 = _22255;
     }
-    if (_22265)
+    if (_22266)
     {
         float3 param_8 = fast::normalize(in.offset);
         float param_9 = length(in.offset);
-        float3 _22275 = underside(param_8, param_9, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, airLight, emberLight, noiseMap, noiseMapSmplr, position);
-        float3 param_10 = _22275;
+        float3 _22276 = underside(param_8, param_9, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, airLight, emberLight, noiseMap, noiseMapSmplr, position);
+        float3 param_10 = _22276;
         out.finalColor = float4(exposed(param_10, _1591), 1.0);
         return out;
     }
@@ -7997,69 +7998,69 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     if (tagged(param_11))
     {
         float3 param_12 = fast::normalize(in.offset);
-        float3 _22290 = skyColor(param_12, weather, _1591, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
-        float3 param_13 = _22290;
+        float3 _22291 = skyColor(param_12, weather, _1591, thunder, veil, veilLight, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr);
+        float3 param_13 = _22291;
         out.finalColor = float4(exposed(param_13, _1591), 1.0);
         return out;
     }
     if (false)
     {
-        float4 _22304;
+        float4 _22305;
         if (in.secondary.y <= (-100.0))
         {
-            float4 _22307 = flakeColor(weather, _1591, veil, veilLight, sheltered, in.offset, sunLight, domeLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.secondary, in.uv, in.tint, in.normal, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
-            _22304 = _22307;
+            float4 _22308 = flakeColor(weather, _1591, veil, veilLight, sheltered, in.offset, sunLight, domeLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.secondary, in.uv, in.tint, in.normal, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+            _22305 = _22308;
         }
         else
         {
-            float4 _22313;
+            float4 _22314;
             if (in.secondary.y <= (-50.0))
             {
-                float4 _22316 = runoffColor(weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint);
-                _22313 = _22316;
+                float4 _22317 = runoffColor(weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint);
+                _22314 = _22317;
             }
             else
             {
-                float4 _22321;
+                float4 _22322;
                 if (in.secondary.y < 0.0)
                 {
-                    float4 _22324 = fountainColor(weather, _1591, veil, veilLight, sheltered, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.secondary, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
-                    _22321 = _22324;
+                    float4 _22325 = fountainColor(weather, _1591, veil, veilLight, sheltered, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, in.secondary, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+                    _22322 = _22325;
                 }
                 else
                 {
-                    float4 _22329;
+                    float4 _22330;
                     if (in.secondary.y < 2.0)
                     {
-                        _22329 = rainColor(weather, _1591, in.offset, sunLight, domeLight, airLight, position, in.secondary, in.uv);
+                        _22330 = rainColor(weather, _1591, in.offset, sunLight, domeLight, airLight, position, in.secondary, in.uv);
                     }
                     else
                     {
-                        float4 _22334 = sprayColor(_1591, veil, veilLight, in.offset, sunLight, domeLight, airLight, position, in.uv, in.tint);
-                        _22329 = _22334;
+                        float4 _22335 = sprayColor(_1591, veil, veilLight, in.offset, sunLight, domeLight, airLight, position, in.uv, in.tint);
+                        _22330 = _22335;
                     }
-                    _22321 = _22329;
+                    _22322 = _22330;
                 }
-                _22313 = _22321;
+                _22314 = _22322;
             }
-            _22304 = _22313;
+            _22305 = _22314;
         }
-        out.finalColor = _22304;
+        out.finalColor = _22305;
         return out;
     }
     float dist = length(in.offset);
     float3 v = (-in.offset) / float3(dist);
-    bool _22349 = submerged(_1591);
-    bool _22357;
-    if (_22349)
+    bool _22350 = submerged(_1591);
+    bool _22358;
+    if (_22350)
     {
-        _22357 = dist >= (-_1591.fogDistance);
+        _22358 = dist >= (-_1591.fogDistance);
     }
     else
     {
-        _22357 = _22349;
+        _22358 = _22350;
     }
-    if (_22357)
+    if (_22358)
     {
         float3 param_14 = -v;
         float3 param_15 = airColor(param_14, weather, _1591, veil, veilLight, sunLight, airLight, emberLight);
@@ -8071,23 +8072,23 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     if (burning)
     {
         float t = _1591.time + in.secondary.x;
-        float3 _22389;
+        float3 _22390;
         if (in.uv.x < (-49.0))
         {
             float2 param_16 = in.uv + float2(64.0);
             float param_17 = t;
-            _22389 = hearth(param_16, param_17);
+            _22390 = hearth(param_16, param_17);
         }
         else
         {
             float param_18 = (0.9900000095367431640625 - (0.7200000286102294921875 * (in.uv.y + 64.0))) + (0.1599999964237213134765625 * sin((t * 9.30000019073486328125) + ((in.uv.x + 48.0) * 43.0)));
-            _22389 = incandescent(param_18);
+            _22390 = incandescent(param_18);
         }
-        float3 fire = _22389;
+        float3 fire = _22390;
         float3 param_19 = -v;
         float param_20 = dist;
-        float3 _22427 = hazeAt(param_20, _1591, veil, veilLight, position);
-        float3 param_21 = mix(fire, airColor(param_19, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22427);
+        float3 _22428 = hazeAt(param_20, _1591, veil, veilLight, position);
+        float3 param_21 = mix(fire, airColor(param_19, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), _22428);
         float3 param_22 = float3(0.0);
         out.finalColor = collected(param_21, param_22, _1591);
         return out;
@@ -8097,11 +8098,11 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     {
         float3 param_24 = v;
         float param_25 = dist;
-        float3 _22442 = seaColor(param_24, param_25, weather, _1591, tileBlend, mineralShare, veil, veilLight, sheltered, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
-        float3 water = _22442;
+        float3 _22443 = seaColor(param_24, param_25, weather, _1591, reliefWater, tileBlend, mineralShare, veil, veilLight, sheltered, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.uv, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr, in.tint, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+        float3 water = _22443;
         float param_26 = dist;
-        float3 _22446 = hazeAt(param_26, _1591, veil, veilLight, position);
-        float3 haze = _22446;
+        float3 _22447 = hazeAt(param_26, _1591, veil, veilLight, position);
+        float3 haze = _22447;
         float3 param_27 = -v;
         float3 param_28 = mix(water, airColor(param_27, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), haze);
         float3 param_29 = float3(0.0);
@@ -8110,81 +8111,81 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     }
     float2 panePixel = fwidth(in.uv);
     float3 n = fast::normalize(in.normal);
-    bool _22470;
+    bool _22471;
     if (false)
     {
-        _22470 = !gl_FrontFacing;
+        _22471 = !gl_FrontFacing;
     }
     else
     {
-        _22470 = false;
+        _22471 = false;
     }
-    if (_22470)
+    if (_22471)
     {
         n = -n;
     }
     bool bent = dot(fwidth(in.normal), float3(1.0)) > 1.9999999494757503271102905273438e-05;
     float close = 1.0 - smoothstep(14.0, 48.0, dist);
-    float3 _22486;
+    float3 _22487;
     if (false)
     {
-        _22486 = texture0.sample(texture0Smplr, in.uv).xyz;
+        _22487 = texture0.sample(texture0Smplr, in.uv).xyz;
     }
     else
     {
-        _22486 = float3(0.0);
+        _22487 = float3(0.0);
     }
-    float3 texel = _22486;
-    float3 _22497;
+    float3 texel = _22487;
+    float3 _22498;
     if (false)
     {
-        _22497 = texel * _19317.colDiffuse.xyz;
+        _22498 = texel * _19318.colDiffuse.xyz;
     }
     else
     {
-        _22497 = in.tint.xyz;
+        _22498 = in.tint.xyz;
     }
-    float3 base = _22497;
+    float3 base = _22498;
     float paving = 0.0;
     float metal = 0.0;
     int layer = tag() - 32;
     int param_30 = 32;
     bool coated = !drawnElsewhere(param_30);
     int param_31 = 23;
-    bool _22520 = tagged(param_31);
-    bool _22526;
-    if (!_22520)
+    bool _22521 = tagged(param_31);
+    bool _22527;
+    if (!_22521)
     {
         int param_32 = 30;
-        _22526 = tagged(param_32);
+        _22527 = tagged(param_32);
     }
     else
     {
-        _22526 = _22520;
+        _22527 = _22521;
     }
-    bool pavingStone = _22526;
-    bool _22532 = (layer == 12) || (layer == 13);
-    bool _22538;
-    if (!_22532)
+    bool pavingStone = _22527;
+    bool _22533 = (layer == 12) || (layer == 13);
+    bool _22539;
+    if (!_22533)
     {
         int param_33 = 47;
-        _22538 = tagged(param_33);
+        _22539 = tagged(param_33);
     }
     else
     {
-        _22538 = _22532;
+        _22539 = _22533;
     }
-    bool _22544;
-    if (!_22538)
+    bool _22545;
+    if (!_22539)
     {
         int param_34 = 48;
-        _22544 = tagged(param_34);
+        _22545 = tagged(param_34);
     }
     else
     {
-        _22544 = _22538;
+        _22545 = _22539;
     }
-    bool leaf = _22544;
+    bool leaf = _22545;
     Finish finish = Finish{ n, 0.0, 1.0 };
     float thick = leaf ? 0.0 : (-1.0);
     int param_35 = 17;
@@ -8197,152 +8198,138 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
     }
     else
     {
-        int param_38 = 20;
+        int param_38 = 47;
         if (tagged(param_38))
         {
-            float param_39 = dist;
-            float3 param_40 = base;
-            Finish param_41 = finish;
-            street(param_39, param_40, param_41, weather, _1591, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-            base = param_40;
-            finish = param_41;
-            paving = 1.0;
+            float3 param_39 = in.normal;
+            float2 param_40 = in.uv;
+            float param_41 = in.secondary.x;
+            float3 param_42 = v;
+            float3 param_43 = base;
+            Finish param_44 = finish;
+            float _22580 = portrait(param_39, param_40, param_41, param_42, param_43, param_44, materialMap, materialMapSmplr, portraits, portraitsSmplr);
+            base = param_43;
+            finish = param_44;
+            thick = _22580;
         }
         else
         {
-            int param_42 = 47;
-            if (tagged(param_42))
+            if ((coated && (layer >= 0)) && (layer <= 13))
             {
-                float3 param_43 = in.normal;
-                float2 param_44 = in.uv;
-                float param_45 = in.secondary.x;
-                float3 param_46 = v;
+                int param_45 = layer;
+                bool param_46 = bent || (layer == 11);
                 float3 param_47 = base;
                 Finish param_48 = finish;
-                float _22593 = portrait(param_43, param_44, param_45, param_46, param_47, param_48, materialMap, materialMapSmplr, portraits, portraitsSmplr);
+                coat(param_45, param_46, param_47, param_48, _1591, reliefWater, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
                 base = param_47;
                 finish = param_48;
-                thick = _22593;
             }
             else
             {
-                if ((coated && (layer >= 0)) && (layer <= 13))
+                if (pavingStone)
                 {
-                    int param_49 = layer;
-                    bool param_50 = bent || (layer == 11);
-                    float3 param_51 = base;
-                    Finish param_52 = finish;
-                    coat(param_49, param_50, param_51, param_52, weather, _1591, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-                    base = param_51;
-                    finish = param_52;
+                    int param_49 = 23;
+                    int param_50 = tagged(param_49) ? 6 : 8;
+                    bool param_51 = n.y > 0.7200000286102294921875;
+                    float3 param_52 = base;
+                    Finish param_53 = finish;
+                    coat(param_50, param_51, param_52, param_53, _1591, reliefWater, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+                    base = param_52;
+                    finish = param_53;
+                    paving = 1.0;
                 }
                 else
                 {
-                    if (pavingStone)
+                    int param_54 = 31;
+                    if (tagged(param_54))
                     {
-                        int param_53 = 23;
-                        int param_54 = tagged(param_53) ? 6 : 8;
-                        bool param_55 = n.y > 0.7200000286102294921875;
-                        float3 param_56 = base;
-                        Finish param_57 = finish;
-                        coat(param_54, param_55, param_56, param_57, weather, _1591, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
-                        base = param_56;
-                        finish = param_57;
+                        Face param_55 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+                        float param_56 = 0.829999983310699462890625;
+                        float intact = smoothstep(0.300000011920928955078125, 0.519999980926513671875, noiseOn(param_55, param_56, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY).x);
+                        base = mix(float3(0.3400000035762786865234375), base, float3(1.0 - (close * (1.0 - intact))));
                         paving = 1.0;
                     }
                     else
                     {
-                        int param_58 = 31;
-                        if (tagged(param_58))
+                        int param_57 = 18;
+                        bool _22649 = tagged(param_57);
+                        bool _22655;
+                        if (!_22649)
                         {
-                            Face param_59 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-                            float param_60 = 0.829999983310699462890625;
-                            float intact = smoothstep(0.300000011920928955078125, 0.519999980926513671875, noiseOn(param_59, param_60, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY).x);
-                            base = mix(float3(0.3400000035762786865234375), base, float3(1.0 - (close * (1.0 - intact))));
-                            paving = 1.0;
+                            int param_58 = 19;
+                            _22655 = tagged(param_58);
                         }
                         else
                         {
-                            int param_61 = 18;
-                            bool _22662 = tagged(param_61);
-                            bool _22668;
-                            if (!_22662)
+                            _22655 = _22649;
+                        }
+                        if (_22655)
+                        {
+                            int param_59 = tag();
+                            float3 param_60 = base;
+                            float3 param_61 = n;
+                            float3 param_62 = v;
+                            Woven cloth = woven(param_59, param_60, param_61, param_62, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+                            base = cloth.color;
+                            finish.normal = cloth.normal;
+                        }
+                        else
+                        {
+                            int param_63 = 255;
+                            bool _22676 = tagged(param_63);
+                            bool _22682;
+                            if (!_22676)
                             {
-                                int param_62 = 19;
-                                _22668 = tagged(param_62);
+                                int param_64 = 0;
+                                _22682 = tagged(param_64);
                             }
                             else
                             {
-                                _22668 = _22662;
+                                _22682 = _22676;
                             }
-                            if (_22668)
+                            if (_22682)
                             {
-                                int param_63 = tag();
-                                float3 param_64 = base;
-                                float3 param_65 = n;
-                                float3 param_66 = v;
-                                Woven cloth = woven(param_63, param_64, param_65, param_66, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-                                base = cloth.color;
-                                finish.normal = cloth.normal;
+                                bool param_65 = bent;
+                                float param_66 = close;
+                                float3 param_67 = base;
+                                Finish param_68 = finish;
+                                paint(param_65, param_66, param_67, param_68, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+                                base = param_67;
+                                finish = param_68;
                             }
                             else
                             {
-                                int param_67 = 255;
-                                bool _22689 = tagged(param_67);
-                                bool _22695;
-                                if (!_22689)
+                                int param_69 = 61;
+                                if (tagged(param_69))
                                 {
-                                    int param_68 = 0;
-                                    _22695 = tagged(param_68);
+                                    bool param_70 = bent;
+                                    float param_71 = close;
+                                    float3 param_72 = base;
+                                    Finish param_73 = finish;
+                                    float param_74 = metal;
+                                    lacquer(param_70, param_71, param_72, param_73, param_74, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+                                    base = param_72;
+                                    finish = param_73;
+                                    metal = param_74;
                                 }
                                 else
                                 {
-                                    _22695 = _22689;
-                                }
-                                if (_22695)
-                                {
-                                    bool param_69 = bent;
-                                    float param_70 = close;
-                                    float3 param_71 = base;
-                                    Finish param_72 = finish;
-                                    paint(param_69, param_70, param_71, param_72, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-                                    base = param_71;
-                                    finish = param_72;
-                                }
-                                else
-                                {
-                                    int param_73 = 61;
-                                    if (tagged(param_73))
+                                    bool _22721;
+                                    if (false)
                                     {
-                                        bool param_74 = bent;
-                                        float param_75 = close;
-                                        float3 param_76 = base;
-                                        Finish param_77 = finish;
-                                        float param_78 = metal;
-                                        lacquer(param_74, param_75, param_76, param_77, param_78, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-                                        base = param_76;
-                                        finish = param_77;
-                                        metal = param_78;
+                                        _22721 = _1591.polish > 0.0;
                                     }
                                     else
                                     {
-                                        bool _22734;
-                                        if (false)
-                                        {
-                                            _22734 = _1591.polish > 0.0;
-                                        }
-                                        else
-                                        {
-                                            _22734 = false;
-                                        }
-                                        if (_22734)
-                                        {
-                                            Finish param_79 = finish;
-                                            float param_80;
-                                            crafted(param_79, param_80, stepX, stepY, in.uv, normalMap, normalMapSmplr, _19317, finishMap, finishMapSmplr);
-                                            finish = param_79;
-                                            metal = param_80;
-                                        }
+                                        _22721 = false;
+                                    }
+                                    if (_22721)
+                                    {
+                                        Finish param_75 = finish;
+                                        float param_76;
+                                        crafted(param_75, param_76, stepX, stepY, in.uv, normalMap, normalMapSmplr, _19318, finishMap, finishMapSmplr);
+                                        finish = param_75;
+                                        metal = param_76;
                                     }
                                 }
                             }
@@ -8352,763 +8339,792 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _159
             }
         }
     }
-    int param_81 = 47;
-    float3 _22746;
-    if (tagged(param_81))
+    int param_77 = 47;
+    float3 _22733;
+    if (tagged(param_77))
     {
-        _22746 = finish.normal;
+        _22733 = finish.normal;
     }
     else
     {
-        _22746 = fast::normalize(in.normal);
+        _22733 = fast::normalize(in.normal);
     }
-    float3 facet = _22746;
-    float3 param_82 = facet;
-    float2 around = surroundings(param_82, _1591, position, skyVolume, skyVolumeSmplr);
+    float3 facet = _22733;
+    float3 param_78 = facet;
+    float2 around = surroundings(param_78, _1591, position, skyVolume, skyVolumeSmplr);
     float rainExposure = 1.0 - around.y;
-    int param_83 = 16;
-    if (tagged(param_83))
+    int param_79 = 16;
+    bool _22752 = tagged(param_79);
+    bool _22758;
+    if (!_22752)
     {
-        float param_84 = dist;
-        float param_85 = (weather.w * (1.0 - cold(_1591))) * rainExposure;
-        float3 param_86 = base;
-        Finish param_87 = finish;
-        float param_88;
-        landscape(param_84, param_85, param_86, param_87, param_88, weather, _1591, tileBlend, mineralShare, pavedShare, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.secondary, in.uv);
-        base = param_86;
-        finish = param_87;
-        paving = param_88;
+        int param_80 = 20;
+        _22758 = tagged(param_80);
     }
     else
     {
-        int param_89 = 59;
-        if (tagged(param_89))
+        _22758 = _22752;
+    }
+    bool road = _22758;
+    if (road)
+    {
+        float wet = (weather.w * (1.0 - cold(_1591))) * rainExposure;
+        bool _22771 = !submerged(_1591);
+        bool _22777;
+        if (_22771)
         {
-            bool param_90 = bent;
-            float param_91 = dist;
-            float param_92 = rainExposure;
-            float3 param_93 = base;
-            Finish param_94 = finish;
-            iron(param_90, param_91, param_92, param_93, param_94, weather, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, in.secondary, in.uv);
-            base = param_93;
-            finish = param_94;
+            _22777 = n.y > 0.7200000286102294921875;
         }
         else
         {
-            bool _22811;
+            _22777 = _22771;
+        }
+        if (_22777)
+        {
+            reliefWater = wet;
+        }
+        int param_81 = 16;
+        if (tagged(param_81))
+        {
+            float param_82 = dist;
+            float param_83 = wet;
+            float3 param_84 = base;
+            Finish param_85 = finish;
+            float param_86;
+            landscape(param_82, param_83, param_84, param_85, param_86, _1591, reliefWater, tileBlend, mineralShare, pavedShare, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.secondary, in.uv);
+            base = param_84;
+            finish = param_85;
+            paving = param_86;
+        }
+        else
+        {
+            float param_87 = dist;
+            float3 param_88 = base;
+            Finish param_89 = finish;
+            street(param_87, param_88, param_89, _1591, reliefWater, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail);
+            base = param_88;
+            finish = param_89;
+            paving = 1.0;
+        }
+    }
+    else
+    {
+        int param_90 = 59;
+        if (tagged(param_90))
+        {
+            bool param_91 = bent;
+            float param_92 = dist;
+            float param_93 = rainExposure;
+            float3 param_94 = base;
+            Finish param_95 = finish;
+            iron(param_91, param_92, param_93, param_94, param_95, weather, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, in.secondary, in.uv);
+            base = param_94;
+            finish = param_95;
+        }
+        else
+        {
+            bool _22833;
             if (coated)
             {
-                _22811 = tag() >= 54;
+                _22833 = tag() >= 54;
             }
             else
             {
-                _22811 = coated;
+                _22833 = coated;
             }
-            bool _22816;
-            if (_22811)
+            bool _22838;
+            if (_22833)
             {
-                _22816 = tag() <= 60;
+                _22838 = tag() <= 60;
             }
             else
             {
-                _22816 = _22811;
+                _22838 = _22833;
             }
-            if (_22816)
+            if (_22838)
             {
-                int param_95 = tag();
-                bool param_96 = bent;
-                float param_97 = dist;
-                float param_98 = rainExposure;
-                float3 param_99 = base;
-                Finish param_100 = finish;
-                patina(param_95, param_96, param_97, param_98, param_99, param_100, weather, _1591, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.secondary, in.uv);
-                base = param_99;
-                finish = param_100;
+                int param_96 = tag();
+                bool param_97 = bent;
+                float param_98 = dist;
+                float param_99 = rainExposure;
+                float3 param_100 = base;
+                Finish param_101 = finish;
+                patina(param_96, param_97, param_98, param_99, param_100, param_101, weather, _1591, reliefWater, tileBlend, mineralShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, firstShift, secondShift, tileDetail, in.secondary, in.uv);
+                base = param_100;
+                finish = param_101;
             }
         }
     }
-    bool _22852;
+    bool _22874;
     if (false)
     {
-        bool _22838 = in.weathered.y > 0.0;
-        bool _22851;
-        if (!_22838)
+        bool _22860 = in.weathered.y > 0.0;
+        bool _22873;
+        if (!_22860)
         {
-            bool _22844 = in.weathered.y == 0.0;
-            bool _22850;
-            if (_22844)
+            bool _22866 = in.weathered.y == 0.0;
+            bool _22872;
+            if (_22866)
             {
-                _22850 = in.weathered.x > 0.0;
+                _22872 = in.weathered.x > 0.0;
             }
             else
             {
-                _22850 = _22844;
+                _22872 = _22866;
             }
-            _22851 = _22850;
+            _22873 = _22872;
         }
         else
         {
-            _22851 = _22838;
+            _22873 = _22860;
         }
-        _22852 = _22851;
+        _22874 = _22873;
     }
     else
     {
-        _22852 = false;
+        _22874 = false;
     }
-    if (_22852)
+    if (_22874)
     {
-        int param_101 = 61;
-        bool param_102 = tagged(param_101);
-        float3 param_103 = base;
-        Finish param_104 = finish;
-        float param_105 = metal;
-        driven(param_102, param_103, param_104, param_105, _1591, noiseMap, noiseMapSmplr, stepX, stepY, in.rest, in.weathered);
-        base = param_103;
-        finish = param_104;
-        metal = param_105;
+        int param_102 = 61;
+        bool param_103 = tagged(param_102);
+        float3 param_104 = base;
+        Finish param_105 = finish;
+        float param_106 = metal;
+        driven(param_103, param_104, param_105, param_106, _1591, noiseMap, noiseMapSmplr, stepX, stepY, in.rest, in.weathered);
+        base = param_104;
+        finish = param_105;
+        metal = param_106;
     }
-    int param_106 = 16;
-    bool _22870 = tagged(param_106);
-    bool _22876;
-    if (!_22870)
+    bool _22893 = road || pavingStone;
+    bool _22899;
+    if (!_22893)
     {
-        int param_107 = 20;
-        _22876 = tagged(param_107);
-    }
-    else
-    {
-        _22876 = _22870;
-    }
-    bool _22878 = _22876 || pavingStone;
-    bool _22884;
-    if (!_22878)
-    {
-        int param_108 = 31;
-        _22884 = tagged(param_108);
+        int param_107 = 31;
+        _22899 = tagged(param_107);
     }
     else
     {
-        _22884 = _22878;
+        _22899 = _22893;
     }
-    bool ground_1 = _22884;
-    bool _22888 = ground_1 && (paving > 0.0);
-    bool _22894;
-    if (_22888)
+    bool ground_1 = _22899;
+    bool _22903 = ground_1 && (paving > 0.0);
+    bool _22909;
+    if (_22903)
     {
-        _22894 = n.y > 0.7200000286102294921875;
+        _22909 = n.y > 0.7200000286102294921875;
     }
     else
     {
-        _22894 = _22888;
+        _22909 = _22903;
     }
-    if (_22894)
+    if (_22909)
     {
-        int param_109 = 16;
-        float _22900;
-        if (tagged(param_109))
+        int param_108 = 16;
+        float _22915;
+        if (tagged(param_108))
         {
-            _22900 = 1.0 - smoothstep(0.180000007152557373046875, 0.7400000095367431640625, abs(in.uv.x));
+            _22915 = 1.0 - smoothstep(0.180000007152557373046875, 0.7400000095367431640625, abs(in.uv.x));
         }
         else
         {
-            _22900 = 0.0;
+            _22915 = 0.0;
         }
-        float edge = _22900;
-        int param_110 = 31;
-        bool _22912 = tagged(param_110);
-        bool _22924;
-        if (!_22912)
+        float edge = _22915;
+        int param_109 = 31;
+        bool _22927 = tagged(param_109);
+        bool _22939;
+        if (!_22927)
         {
-            int param_111 = 20;
-            bool _22917 = tagged(param_111);
-            bool _22923;
-            if (_22917)
+            int param_110 = 20;
+            bool _22932 = tagged(param_110);
+            bool _22938;
+            if (_22932)
             {
-                _22923 = in.tint.x < 0.60000002384185791015625;
+                _22938 = in.tint.x < 0.60000002384185791015625;
             }
             else
             {
-                _22923 = _22917;
+                _22938 = _22932;
             }
-            _22924 = _22923;
+            _22939 = _22938;
         }
         else
         {
-            _22924 = _22912;
+            _22939 = _22927;
         }
-        bool sealed = _22924;
-        int param_112 = 16;
-        float _22928;
-        if (tagged(param_112))
+        bool sealed = _22939;
+        int param_111 = 16;
+        float _22943;
+        if (tagged(param_111))
         {
-            _22928 = 1.0 - smoothstep(-0.0599999986588954925537109375, 0.0599999986588954925537109375, in.uv.x);
+            _22943 = 1.0 - smoothstep(-0.0599999986588954925537109375, 0.0599999986588954925537109375, in.uv.x);
         }
         else
         {
-            _22928 = float(sealed);
+            _22943 = float(sealed);
         }
-        float traffic = _22928;
-        float param_113 = dist;
-        float param_114 = traffic;
-        float param_115 = edge;
-        bool param_116 = sealed;
-        float3 param_117 = base;
-        Finish param_118 = finish;
-        wear(param_113, param_114, param_115, param_116, param_117, param_118, _1591, pavedShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-        base = param_117;
-        finish = param_118;
+        float traffic = _22943;
+        float param_112 = dist;
+        float param_113 = traffic;
+        float param_114 = edge;
+        bool param_115 = sealed;
+        float3 param_116 = base;
+        Finish param_117 = finish;
+        wear(param_112, param_113, param_114, param_115, param_116, param_117, _1591, pavedShare, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+        base = param_116;
+        finish = param_117;
     }
-    float3 param_119 = fast::max(base, float3(0.0));
-    base = linear(param_119);
+    float3 param_118 = fast::max(base, float3(0.0));
+    base = linear(param_118);
     float free = lane(position, in.secondary, in.uv, in.tint);
-    float3 _22964;
+    float3 _22979;
     if (leaf)
     {
-        _22964 = finish.normal;
+        _22979 = finish.normal;
     }
     else
     {
-        float3 param_120 = facet;
-        bool param_121 = ground_1;
-        float param_122 = dist;
-        _22964 = kerbed(param_120, param_121, param_122, in.rest);
+        float3 param_119 = facet;
+        bool param_120 = ground_1;
+        float param_121 = dist;
+        _22979 = kerbed(param_119, param_120, param_121, in.rest);
     }
-    float3 param_123 = _22964;
-    bool param_124 = leaf;
-    float param_125 = free;
-    float param_126 = finish.open;
-    float param_127 = around.y;
-    float buried = snowOn(param_123, param_124, param_125, param_126, param_127, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary, in.uv, in.rest, in.weathered);
+    float3 param_122 = _22979;
+    bool param_123 = leaf;
+    float param_124 = free;
+    float param_125 = finish.open;
+    float param_126 = around.y;
+    float buried = snowOn(param_122, param_123, param_124, param_125, param_126, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary, in.uv, in.rest, in.weathered);
     if (buried > 0.0)
     {
-        float param_128 = buried;
-        float param_129 = free;
-        float3 param_130 = facet;
-        float3 param_131 = base;
-        Finish param_132 = finish;
-        snowed(param_128, param_129, param_130, param_131, param_132, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-        base = param_131;
-        finish = param_132;
+        float param_127 = buried;
+        float param_128 = free;
+        float3 param_129 = facet;
+        float3 param_130 = base;
+        Finish param_131 = finish;
+        snowed(param_127, param_128, param_129, param_130, param_131, _1591, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+        base = param_130;
+        finish = param_131;
     }
     metal *= (1.0 - buried);
     n = finish.normal;
     sheltered = around.y * (1.0 - around.x);
     float open = around.x;
-    float2 param_133 = around;
-    float param_134 = dist;
-    float hollow = finish.open * gorge(param_133, param_134);
+    float2 param_132 = around;
+    float param_133 = dist;
+    float hollow = finish.open * gorge(param_132, param_133);
     float gloss = finish.gloss;
     float film = 0.0;
-    float3 param_135 = base;
-    float param_136 = gloss;
-    float param_137 = metal;
-    float3 sheen = drySheen(param_135, param_136, param_137, _1591);
-    float param_138 = free;
-    float moist = moisture(param_138, weather, _1591) * (1.0 - buried);
-    bool _23056 = ((!submerged(_1591)) && ground_1) && (moist > 0.004999999888241291046142578125);
-    bool _23062;
-    if (_23056)
+    float3 param_134 = base;
+    float param_135 = gloss;
+    float param_136 = metal;
+    float3 sheen = drySheen(param_134, param_135, param_136, _1591);
+    float param_137 = free;
+    float moist = moisture(param_137, weather, _1591) * (1.0 - buried);
+    bool _23071 = ((!submerged(_1591)) && ground_1) && (moist > 0.004999999888241291046142578125);
+    bool _23077;
+    if (_23071)
     {
-        _23062 = n.y > 0.7200000286102294921875;
+        _23077 = n.y > 0.7200000286102294921875;
     }
     else
     {
-        _23062 = _23056;
+        _23077 = _23071;
     }
-    if (_23062)
+    if (_23077)
     {
         float soak = (moist * mix(0.449999988079071044921875, 1.0, paving)) * rainExposure;
-        float3 param_139 = base;
-        float3 param_140 = n;
-        float param_141 = film;
-        float param_142 = soak;
-        float param_143 = dist;
-        float param_144 = free;
-        float3 _23084 = wetGround(param_139, param_140, param_141, param_142, param_143, param_144, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary, in.uv, in.normal);
-        n = param_140;
-        film = param_141;
-        base = _23084;
+        float3 param_138 = base;
+        float3 param_139 = n;
+        float param_140 = film;
+        float param_141 = soak;
+        float param_142 = dist;
+        float param_143 = free;
+        float3 _23099 = wetGround(param_138, param_139, param_140, param_141, param_142, param_143, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary, in.uv, in.normal);
+        n = param_139;
+        film = param_140;
+        base = _23099;
         film *= paving;
         gloss = mix(mix(0.449999988079071044921875, gloss, _1591.polish), 0.86000001430511474609375, film);
         sheen *= (1.0 - film);
     }
-    bool _23101 = !submerged(_1591);
-    bool _23106;
-    if (_23101)
+    bool _23116 = !submerged(_1591);
+    bool _23121;
+    if (_23116)
     {
-        int param_145 = 16;
-        _23106 = tagged(param_145);
+        int param_144 = 16;
+        _23121 = tagged(param_144);
     }
     else
     {
-        _23106 = _23101;
-    }
-    bool _23112;
-    if (_23106)
-    {
-        _23112 = in.uv.x > 8.0;
-    }
-    else
-    {
-        _23112 = _23106;
-    }
-    bool _23118;
-    if (_23112)
-    {
-        _23118 = in.secondary.y < (-2.0);
-    }
-    else
-    {
-        _23118 = _23112;
+        _23121 = _23116;
     }
     bool _23127;
-    if (_23118)
+    if (_23121)
     {
-        _23127 = position.y < (in.secondary.y + 0.800000011920928955078125);
+        _23127 = in.uv.x > 8.0;
     }
     else
     {
-        _23127 = _23118;
+        _23127 = _23121;
     }
+    bool _23133;
     if (_23127)
     {
-        float param_146 = dist;
-        float param_147 = in.secondary.x * smoothstep(8.0, 10.0, in.uv.x);
-        float3 param_148 = base;
-        float3 param_149 = n;
-        float param_150 = film;
-        float param_151 = gloss;
-        float3 param_152 = sheen;
-        washBeach(param_146, param_147, param_148, param_149, param_150, param_151, param_152, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary);
-        base = param_148;
-        n = param_149;
-        film = param_150;
-        gloss = param_151;
-        sheen = param_152;
+        _23133 = in.secondary.y < (-2.0);
+    }
+    else
+    {
+        _23133 = _23127;
+    }
+    bool _23142;
+    if (_23133)
+    {
+        _23142 = position.y < (in.secondary.y + 0.800000011920928955078125);
+    }
+    else
+    {
+        _23142 = _23133;
+    }
+    if (_23142)
+    {
+        float param_145 = dist;
+        float param_146 = in.secondary.x * smoothstep(8.0, 10.0, in.uv.x);
+        float3 param_147 = base;
+        float3 param_148 = n;
+        float param_149 = film;
+        float param_150 = gloss;
+        float3 param_151 = sheen;
+        washBeach(param_145, param_146, param_147, param_148, param_149, param_150, param_151, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary);
+        base = param_147;
+        n = param_148;
+        film = param_149;
+        gloss = param_150;
+        sheen = param_151;
     }
     float3 polished = float3(0.0);
     float3 diffuse = base * (1.0 - metal);
-    bool _23167;
+    bool _23182;
     if (!false)
     {
-        int param_153 = 61;
-        _23167 = tagged(param_153);
+        int param_152 = 61;
+        _23182 = tagged(param_152);
     }
     else
     {
-        _23167 = false;
+        _23182 = false;
     }
-    bool mirroring = _23167;
-    bool _23175;
+    bool mirroring = _23182;
+    bool _23190;
     if (mirroring)
     {
-        _23175 = fast::max(gloss, metal) > 0.0;
+        _23190 = fast::max(gloss, metal) > 0.0;
     }
     else
     {
-        _23175 = mirroring;
+        _23190 = mirroring;
     }
-    if (_23175)
+    if (_23190)
     {
-        float3 param_154 = n;
-        float3 param_155 = v;
-        float3 param_156 = base;
-        float param_157 = gloss;
-        float param_158 = metal;
-        float param_159 = open;
-        polished = softMirror(param_154, param_155, param_156, param_157, param_158, param_159, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, skyVolume, skyVolumeSmplr) * hollow;
+        float3 param_153 = n;
+        float3 param_154 = v;
+        float3 param_155 = base;
+        float param_156 = gloss;
+        float param_157 = metal;
+        float param_158 = open;
+        polished = softMirror(param_153, param_154, param_155, param_156, param_157, param_158, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, skyVolume, skyVolumeSmplr) * hollow;
     }
     float incidence = fast::max(dot(n, float3(_1591.sun)), 0.0);
     if (leaf && (thick >= 0.0))
     {
         incidence = 0.7200000286102294921875 * fast::max((dot(n, float3(_1591.sun)) + 0.3499999940395355224609375) / 1.35000002384185791015625, 0.0);
     }
-    bool _23221 = ((incidence == 0.0) && (film == 0.0)) && (thick < 0.0);
-    bool _23226;
-    if (_23221)
+    bool _23236 = ((incidence == 0.0) && (film == 0.0)) && (thick < 0.0);
+    bool _23241;
+    if (_23236)
     {
-        _23226 = !transparent();
+        _23241 = !transparent();
     }
     else
     {
-        _23226 = _23221;
+        _23241 = _23236;
     }
-    bool _23231;
-    if (_23226)
+    bool _23246;
+    if (_23241)
     {
-        _23231 = !submerged(_1591);
+        _23246 = !submerged(_1591);
     }
     else
     {
-        _23231 = _23226;
+        _23246 = _23241;
     }
-    bool averted = _23231;
-    float _23234;
+    bool averted = _23246;
+    float _23249;
     if (averted)
     {
-        _23234 = 0.0;
+        _23249 = 0.0;
     }
     else
     {
-        float3 param_160 = facet;
-        _23234 = sunlight(param_160, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr);
+        float3 param_159 = facet;
+        _23249 = sunlight(param_159, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr);
     }
-    float visible = _23234;
-    int param_161 = 47;
-    if (tagged(param_161))
+    float visible = _23249;
+    int param_160 = 47;
+    if (tagged(param_160))
     {
-        float param_162 = in.normal.z;
-        visible *= ownShade(param_162, _1591, in.offset);
+        float param_161 = in.normal.z;
+        visible *= ownShade(param_161, _1591, in.offset);
     }
-    int param_163 = 48;
-    if (tagged(param_163))
+    int param_162 = 48;
+    if (tagged(param_162))
     {
         incidence += (0.20000000298023223876953125 * powr(fast::max(dot(-v, float3(_1591.sun)), 0.0), 3.0));
     }
-    float3 param_164 = n;
-    float param_165 = open;
-    float3 soft = polished + ((diffuse * ambientLight(param_164, param_165, _1591, sunLight, domeLight, airLight)) * hollow);
+    float3 param_163 = n;
+    float param_164 = open;
+    float3 soft = polished + ((diffuse * ambientLight(param_163, param_164, _1591, sunLight, domeLight, airLight)) * hollow);
     float3 rgb = soft + (((diffuse * sunLight) * visible) * incidence);
-    bool _23289 = thick >= 0.0;
-    bool _23295;
-    if (_23289)
+    bool _23304 = thick >= 0.0;
+    bool _23310;
+    if (_23304)
     {
-        int param_166 = 48;
-        _23295 = !tagged(param_166);
+        int param_165 = 48;
+        _23310 = !tagged(param_165);
     }
     else
     {
-        _23295 = _23289;
+        _23310 = _23304;
     }
-    if (_23295)
+    if (_23310)
     {
-        float3 param_167 = v;
-        float param_168 = thick;
-        rgb += ((diffuse * sunLight) * backlight(param_167, param_168, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, shadowDepth, shadowDepthSmplr));
+        float3 param_166 = v;
+        float param_167 = thick;
+        rgb += ((diffuse * sunLight) * backlight(param_166, param_167, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position, shadowDepth, shadowDepthSmplr));
     }
     if (submerged(_1591))
     {
-        float3 param_169 = n;
-        float param_170 = visible;
-        rgb *= waterLight(param_169, param_170, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position);
+        float3 param_168 = n;
+        float param_169 = visible;
+        rgb *= waterLight(param_168, param_169, weather, _1591, in.offset, noiseMap, noiseMapSmplr, position);
     }
     if (film > 0.0)
     {
         float3 ray = reflect(-v, n);
-        float3 param_171 = ray;
-        float2 param_172 = n.xz * float2(0.100000001490116119384765625, 0.2199999988079071044921875);
-        float param_173 = 1.39999997615814208984375 - film;
-        float param_174 = dist;
-        float3 image = mirror(param_171, param_172, param_173, param_174, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr) * mix(0.3499999940395355224609375, 1.0, open);
-        float param_175 = dot(n, v);
-        rgb = mix(rgb, image, float3(film * wetFresnel(param_175)));
+        float3 param_170 = ray;
+        float2 param_171 = n.xz * float2(0.100000001490116119384765625, 0.2199999988079071044921875);
+        float param_172 = 1.39999997615814208984375 - film;
+        float param_173 = dist;
+        float3 image = mirror(param_170, param_171, param_172, param_173, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr) * mix(0.3499999940395355224609375, 1.0, open);
+        float param_174 = dot(n, v);
+        rgb = mix(rgb, image, float3(film * wetFresnel(param_174)));
     }
-    bool _23363 = ((_1591.heat.x > 0.0) && ground_1) && (paving > 0.0);
-    bool _23369;
-    if (_23363)
+    bool _23378 = ((_1591.heat.x > 0.0) && ground_1) && (paving > 0.0);
+    bool _23384;
+    if (_23378)
     {
-        _23369 = n.y > 0.7200000286102294921875;
+        _23384 = n.y > 0.7200000286102294921875;
     }
     else
     {
-        _23369 = _23363;
+        _23384 = _23378;
     }
-    if (_23369)
+    if (_23384)
     {
-        float3 param_176 = rgb;
-        float3 param_177 = facet;
-        float3 param_178 = v;
-        float param_179 = paving;
-        rgb = shimmered(param_176, param_177, param_178, param_179, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, stepX, stepY, echoMap, echoMapSmplr);
+        float3 param_175 = rgb;
+        float3 param_176 = facet;
+        float3 param_177 = v;
+        float param_178 = paving;
+        rgb = shimmered(param_175, param_176, param_177, param_178, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, noiseMap, noiseMapSmplr, stepX, stepY, echoMap, echoMapSmplr);
     }
     if ((film > 0.0) || any(sheen != float3(0.0)))
     {
-        float param_180 = gloss;
-        float3 param_181 = n;
-        float3 param_182 = v;
-        float3 param_183 = float3(_1591.sun);
-        float3 param_184 = sheen;
-        float param_185 = film;
-        float param_186 = highlightPower(param_180);
-        rgb += (((sunLight * visible) * glint(param_181, param_182, param_183, param_184, param_185, param_186)) * 0.039999999105930328369140625);
+        float param_179 = gloss;
+        float3 param_180 = n;
+        float3 param_181 = v;
+        float3 param_182 = float3(_1591.sun);
+        float3 param_183 = sheen;
+        float param_184 = film;
+        float param_185 = highlightPower(param_179);
+        rgb += (((sunLight * visible) * glint(param_180, param_181, param_182, param_183, param_184, param_185)) * 0.039999999105930328369140625);
     }
-    int param_187 = 10;
-    bool _23414 = tagged(param_187);
-    bool _23420;
-    if (!_23414)
+    int param_186 = 10;
+    bool _23429 = tagged(param_186);
+    bool _23435;
+    if (!_23429)
     {
-        int param_188 = 11;
-        _23420 = tagged(param_188);
+        int param_187 = 11;
+        _23435 = tagged(param_187);
     }
     else
     {
-        _23420 = _23414;
+        _23435 = _23429;
     }
-    bool framed = _23420;
-    bool _23428;
+    bool framed = _23435;
+    bool _23443;
     if (!framed)
     {
-        int param_189 = 25;
-        _23428 = tagged(param_189);
+        int param_188 = 25;
+        _23443 = tagged(param_188);
     }
     else
     {
-        _23428 = framed;
+        _23443 = framed;
     }
-    bool _23434;
-    if (!_23428)
+    bool _23449;
+    if (!_23443)
     {
-        int param_190 = 26;
-        _23434 = tagged(param_190);
+        int param_189 = 26;
+        _23449 = tagged(param_189);
     }
     else
     {
-        _23434 = _23428;
+        _23449 = _23443;
     }
-    bool furnished = _23434;
-    float _23437;
+    bool furnished = _23449;
+    float _23452;
     if (furnished)
     {
-        _23437 = 1.0 - smoothstep(13.0, 34.0, dist);
+        _23452 = 1.0 - smoothstep(13.0, 34.0, dist);
     }
     else
     {
-        _23437 = 0.0;
+        _23452 = 0.0;
     }
-    float amount = _23437;
+    float amount = _23452;
     if ((amount < 1.0) || framed)
     {
-        float3 param_191 = diffuse;
-        float3 param_192 = n;
-        float3 param_193 = v;
-        float3 param_194 = sheen;
-        float param_195 = film;
-        float param_196 = gloss;
-        float3 lamps = lampLight(param_191, param_192, param_193, param_194, param_195, param_196, _1591, sheltered, in.offset, sunLight, domeLight, position, _17904, _17931, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
+        float3 param_190 = diffuse;
+        float3 param_191 = n;
+        float3 param_192 = v;
+        float3 param_193 = sheen;
+        float param_194 = film;
+        float param_195 = gloss;
+        float3 lamps = lampLight(param_190, param_191, param_192, param_193, param_194, param_195, _1591, sheltered, in.offset, sunLight, domeLight, position, _17905, _17932, lampShadow, lampShadowSmplr, windowVolume, windowVolumeSmplr);
         rgb += lamps;
         soft += (lamps * 0.699999988079071044921875);
     }
     float3 dark = rgb;
-    int param_197 = 21;
-    bool _23476 = tagged(param_197);
-    bool _23482;
-    if (!_23476)
+    int param_196 = 21;
+    bool _23491 = tagged(param_196);
+    bool _23497;
+    if (!_23491)
     {
-        int param_198 = 22;
-        _23482 = tagged(param_198);
+        int param_197 = 22;
+        _23497 = tagged(param_197);
     }
     else
     {
-        _23482 = _23476;
+        _23497 = _23491;
     }
-    if (_23482 || furnished)
+    if (_23497 || furnished)
     {
-        int param_199 = 22;
-        bool _23489 = tagged(param_199);
-        bool _23495;
-        if (!_23489)
+        int param_198 = 22;
+        bool _23504 = tagged(param_198);
+        bool _23510;
+        if (!_23504)
         {
-            int param_200 = 26;
-            _23495 = tagged(param_200);
+            int param_199 = 26;
+            _23510 = tagged(param_199);
         }
         else
         {
-            _23495 = _23489;
+            _23510 = _23504;
         }
-        bool _23501;
-        if (!_23495)
+        bool _23516;
+        if (!_23510)
         {
-            int param_201 = 11;
-            _23501 = tagged(param_201);
+            int param_200 = 11;
+            _23516 = tagged(param_200);
         }
         else
         {
-            _23501 = _23495;
+            _23516 = _23510;
         }
-        bool lit = _23501;
+        bool lit = _23516;
         float night = 1.0 - smoothstep(-0.119999997317790985107421875, 0.100000001490116119384765625, _1591.skySun.y);
         float glass = 1.0;
-        float3 param_202 = float3(0.944999992847442626953125, 0.875, 0.736999988555908203125);
-        float3 wood = (rgb * linear(param_202)) / base;
-        float3 _23521;
+        float3 param_201 = float3(0.944999992847442626953125, 0.875, 0.736999988555908203125);
+        float3 wood = (rgb * linear(param_201)) / base;
+        float3 _23536;
         if (lit)
         {
-            _23521 = (roomLight(position) * night) * (1.0 - amount);
+            _23536 = (roomLight(position) * night) * (1.0 - amount);
         }
         else
         {
-            _23521 = float3(0.0);
+            _23536 = float3(0.0);
         }
-        float3 glowing = _23521;
+        float3 glowing = _23536;
         float2 askew = float2(0.0);
         if (furnished)
         {
-            float2 param_203 = panePixel;
-            Pane pane = paneHere(param_203, stepX, stepY, in.uv);
+            float2 param_202 = panePixel;
+            Pane pane = paneHere(param_202, stepX, stepY, in.uv);
             if (framed)
             {
+                Pane param_203 = pane;
+                pane = glazing(param_203);
                 Pane param_204 = pane;
-                pane = glazing(param_204);
-                Pane param_205 = pane;
-                glass = glassShare(param_205);
+                glass = glassShare(param_204);
             }
-            Pane param_206 = pane;
-            float3 param_207 = n;
-            float3 param_208 = v;
-            Room room = roomBehind(param_206, param_207, param_208, in.secondary, in.tint);
-            float3 param_209 = n;
-            float param_210 = open;
-            float param_211 = visible;
-            float3 light = roomDaylight(param_209, param_210, param_211, _1591, sunLight, domeLight);
-            Room param_212 = room;
-            bool param_213 = lit;
-            float param_214 = night;
-            float3 _23572 = roomBulb(param_212, param_213, param_214, _1591);
-            float3 bulb = _23572;
-            float3 _23576;
+            Pane param_205 = pane;
+            float3 param_206 = n;
+            float3 param_207 = v;
+            Room room = roomBehind(param_205, param_206, param_207, in.secondary, in.tint);
+            float3 param_208 = n;
+            float param_209 = open;
+            float param_210 = visible;
+            float3 light = roomDaylight(param_208, param_209, param_210, _1591, sunLight, domeLight);
+            Room param_211 = room;
+            bool param_212 = lit;
+            float param_213 = night;
+            float3 _23587 = roomBulb(param_211, param_212, param_213, _1591);
+            float3 bulb = _23587;
+            float3 _23591;
             if (amount > 0.0)
             {
-                Room param_215 = room;
-                Pane param_216 = pane;
-                float3 param_217 = light;
-                float3 param_218 = bulb;
-                float3 _23588 = interior(param_215, param_216, param_217, param_218, pen, in.tint);
-                _23576 = mix(rgb, _23588, float3(amount));
+                Room param_214 = room;
+                Pane param_215 = pane;
+                float3 param_216 = light;
+                float3 param_217 = bulb;
+                float3 _23603 = interior(param_214, param_215, param_216, param_217, pen, in.tint);
+                _23591 = mix(rgb, _23603, float3(amount));
             }
             else
             {
-                _23576 = rgb;
+                _23591 = rgb;
             }
-            float3 inside = _23576;
-            Room param_219 = room;
-            Pane param_220 = pane;
-            float3 param_221 = inside + (glowing * 1.60000002384185791015625);
-            float3 param_222 = (light + (bulb * (0.519999980926513671875 * amount))) + glowing;
-            float3 _23613 = dressed(param_219, param_220, param_221, param_222, pen);
-            rgb = _23613;
+            float3 inside = _23591;
+            Room param_218 = room;
+            Pane param_219 = pane;
+            float3 param_220 = inside + (glowing * 1.60000002384185791015625);
+            float3 param_221 = (light + (bulb * (0.519999980926513671875 * amount))) + glowing;
+            float3 _23628 = dressed(param_218, param_219, param_220, param_221, pen);
+            rgb = _23628;
             glowing = float3(0.0);
             askew = (fract(float2(31.700000762939453125, 53.90000152587890625) * room.seed) - float2(0.5)) * 0.0500000007450580596923828125;
         }
-        float3 param_223 = rgb;
-        float3 param_224 = n;
-        float2 param_225 = askew;
-        float3 param_226 = v;
-        float param_227 = open;
-        float param_228 = visible;
-        float3 _23635 = paneColor(param_223, param_224, param_225, param_226, param_227, param_228, weather, _1591, thunder, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr, echoMap, echoMapSmplr);
-        rgb = _23635 + glowing;
+        float3 param_222 = rgb;
+        float3 param_223 = n;
+        float2 param_224 = askew;
+        float3 param_225 = v;
+        float param_226 = open;
+        float param_227 = visible;
+        float3 _23650 = paneColor(param_222, param_223, param_224, param_225, param_226, param_227, weather, _1591, thunder, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, coverLight, airLight, lateLight, emberLight, noiseMap, noiseMapSmplr, billowOld, billowOldSmplr, billowNew, billowNewSmplr, echoMap, echoMapSmplr);
+        rgb = _23650 + glowing;
         rgb = mix(wood, rgb, float3(glass));
+        float3 param_228 = float3(0.944999992847442626953125, 0.875, 0.736999988555908203125);
+        soft = mix((soft * linear(param_228)) / base, soft, float3(glass));
         float3 param_229 = float3(0.944999992847442626953125, 0.875, 0.736999988555908203125);
-        soft = mix((soft * linear(param_229)) / base, soft, float3(glass));
-        float3 param_230 = float3(0.944999992847442626953125, 0.875, 0.736999988555908203125);
-        diffuse = mix(linear(param_230), diffuse * (1.0 - amount), float3(glass));
+        diffuse = mix(linear(param_229), diffuse * (1.0 - amount), float3(glass));
     }
-    int param_231 = 1;
-    if (tagged(param_231))
+    int param_230 = 1;
+    if (tagged(param_230))
     {
-        float3 param_232 = in.tint.xyz;
-        rgb = linear(param_232) * 1.89999997615814208984375;
+        float3 param_231 = in.tint.xyz;
+        rgb = linear(param_231) * 1.89999997615814208984375;
     }
-    int param_233 = 2;
-    if (tagged(param_233))
+    int param_232 = 2;
+    if (tagged(param_232))
     {
-        float3 param_234 = in.tint.xyz;
-        rgb = linear(param_234) * 9.0;
+        float3 param_233 = in.tint.xyz;
+        rgb = linear(param_233) * 9.0;
     }
-    int param_235 = 24;
-    if (tagged(param_235))
+    int param_234 = 24;
+    if (tagged(param_234))
     {
-        float3 param_236 = in.tint.xyz;
-        rgb = mix(rgb * float3(0.36000001430511474609375, 0.4699999988079071044921875, 0.7200000286102294921875), linear(param_236) * 5.0, float3(_1591.skySun.w));
+        float3 param_235 = in.tint.xyz;
+        rgb = mix(rgb * float3(0.36000001430511474609375, 0.4699999988079071044921875, 0.7200000286102294921875), linear(param_235) * 5.0, float3(_1591.skySun.w));
     }
-    int param_237 = 63;
-    if (tagged(param_237))
+    int param_236 = 63;
+    if (tagged(param_236))
     {
-        float3 param_238 = in.tint.xyz;
-        rgb += (linear(param_238) * (0.119999997317790985107421875 * _1591.skySun.w));
+        float3 param_237 = in.tint.xyz;
+        rgb += (linear(param_237) * (0.119999997317790985107421875 * _1591.skySun.w));
     }
-    int param_239 = 3;
-    if (tagged(param_239))
+    int param_238 = 3;
+    if (tagged(param_238))
     {
-        float3 param_240 = v;
-        float param_241 = dist;
-        float param_242 = visible;
-        float3 param_243 = float3(0.0350000001490116119384765625, 0.125, 0.115000002086162567138671875);
-        float2 param_244 = waves(_1591, in.offset, noiseMap, noiseMapSmplr) * 0.550000011920928955078125;
-        rgb = waterColor(param_240, param_241, param_242, param_243, param_244, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        float3 param_239 = v;
+        float param_240 = dist;
+        float param_241 = visible;
+        float3 param_242 = float3(0.0350000001490116119384765625, 0.125, 0.115000002086162567138671875);
+        float2 param_243 = waves(_1591, in.offset, noiseMap, noiseMapSmplr) * 0.550000011920928955078125;
+        rgb = waterColor(param_239, param_240, param_241, param_242, param_243, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
-    int param_245 = 6;
-    if (tagged(param_245))
+    int param_244 = 6;
+    if (tagged(param_244))
     {
-        float3 param_246 = v;
-        float param_247 = dist;
-        float param_248 = visible;
-        float3 param_249 = float3(0.01200000010430812835693359375, 0.07500000298023223876953125, 0.0949999988079071044921875);
-        float2 param_250 = waves(_1591, in.offset, noiseMap, noiseMapSmplr);
-        rgb = waterColor(param_246, param_247, param_248, param_249, param_250, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        float3 param_245 = v;
+        float param_246 = dist;
+        float param_247 = visible;
+        float3 param_248 = float3(0.01200000010430812835693359375, 0.07500000298023223876953125, 0.0949999988079071044921875);
+        float2 param_249 = waves(_1591, in.offset, noiseMap, noiseMapSmplr);
+        rgb = waterColor(param_245, param_246, param_247, param_248, param_249, weather, _1591, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
     if (false)
     {
-        float3 param_251 = texel;
-        rgb += ((linear(param_251) * float3(_19317.glow)) * (_1591.emission * _1591.skySun.w));
+        float3 param_250 = texel;
+        rgb += ((linear(param_250) * float3(_19318.glow)) * (_1591.emission * _1591.skySun.w));
     }
-    float3 param_252 = diffuse;
-    float3 param_253 = dark;
-    float3 param_254 = rgb;
-    diffuse = withoutGlow(param_252, param_253, param_254);
-    bool _23765;
+    float3 param_251 = diffuse;
+    float3 param_252 = dark;
+    float3 param_253 = rgb;
+    diffuse = withoutGlow(param_251, param_252, param_253);
+    bool _23780;
     if (false)
     {
-        _23765 = onGlass(_1591, in.offset);
+        _23780 = onGlass(_1591, in.offset);
     }
     else
     {
-        _23765 = false;
+        _23780 = false;
     }
-    if (_23765)
+    if (_23780)
     {
         float4 seen = lookingGlass(_1591, in.offset, reflectionMap, reflectionMapSmplr);
         rgb = mix(rgb, seen.xyz, float3(seen.w));
         soft *= (1.0 - seen.w);
         diffuse *= (1.0 - seen.w);
     }
-    bool _23788 = dist < 11.0;
-    bool _23794;
-    if (_23788)
+    bool _23803 = dist < 11.0;
+    bool _23809;
+    if (_23803)
     {
-        _23794 = n.y > 0.64999997615814208984375;
+        _23809 = n.y > 0.64999997615814208984375;
     }
     else
     {
-        _23794 = _23788;
+        _23809 = _23803;
     }
-    if (_23794)
+    if (_23809)
     {
-        float param_255 = dist;
-        float planted = contactShade(param_255, _1591, position);
+        float param_254 = dist;
+        float planted = contactShade(param_254, _1591, position);
         rgb *= planted;
         soft *= planted;
     }
-    float param_256 = dist;
-    float3 _23810 = hazeAt(param_256, _1591, veil, veilLight, position);
-    float3 haze_1 = _23810;
-    float _23819;
+    float param_255 = dist;
+    float3 _23825 = hazeAt(param_255, _1591, veil, veilLight, position);
+    float3 haze_1 = _23825;
+    float _23834;
     if (leaf)
     {
-        _23819 = 0.0;
+        _23834 = 0.0;
     }
     else
     {
-        int param_257 = tag();
-        _23819 = brittleness(param_257);
+        int param_256 = tag();
+        _23834 = brittleness(param_256);
     }
-    float3 param_258 = (diffuse * hollow) * (float3(1.0) - haze_1);
-    float param_259 = 1.0 - (0.5 * _23819);
-    recordAlbedo(param_258, param_259, out.finalAlbedo);
-    float3 param_260 = -v;
-    float3 param_261 = mix(rgb, airColor(param_260, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), haze_1);
-    float3 param_262 = soft * (float3(1.0) - haze_1);
-    out.finalColor = collected(param_261, param_262, _1591);
+    float3 param_257 = (diffuse * hollow) * (float3(1.0) - haze_1);
+    float param_258 = 1.0 - (0.5 * _23834);
+    recordAlbedo(param_257, param_258, out.finalAlbedo);
+    float3 param_259 = -v;
+    float3 param_260 = mix(rgb, airColor(param_259, weather, _1591, veil, veilLight, sunLight, airLight, emberLight), haze_1);
+    float3 param_261 = soft * (float3(1.0) - haze_1);
+    out.finalColor = collected(param_260, param_261, _1591);
     return out;
 }
