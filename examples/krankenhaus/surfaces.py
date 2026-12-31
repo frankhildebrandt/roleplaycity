@@ -5,6 +5,7 @@ from random import Random
 
 from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
+from glazes import bell, bouquet
 from palette import PAINT
 
 
@@ -166,11 +167,14 @@ def foliage():
 
 def generate(folder):
     top, polished = counter()
+    dome, brass = bell()
+    flowers, glaze = bouquet()
     carton = Image.new("RGB", (4, 64), (255, 255, 0))
     carton.paste((255, 148, 0), (0, 48, 4, 64))
     for name, sheet in {
         "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
         "ablage": top, "politur": polished, "beschlag": hardware(), "karton": carton,
+        "glocke": dome, "messing": brass, "strauss": flowers, "glasur": glaze,
         "dielen": wood(True), "terrazzo": terrazzo(), "fliesen": tiles(),
         "polster": weave("tealcloth"), "bezug": weave("linen"), "decke": weave("sky", True),
         "vorhang": weave("jade", True), "edelstahl": finish(True), "emaille": finish(),

@@ -2,6 +2,8 @@
 
 from math import pi
 
+from lathe import revolve
+
 
 def empfang(m):
     m.finishes = {"lack": "beschlag", "ablage": "politur"}
@@ -20,7 +22,7 @@ def empfang(m):
         m.box("petrol", (0, -.471, .429), (1.862, .082, .533))
         m.box("chalk", (0, 0, .76), (4.18, .95, .09))
         m.box("petrol", (-.46, -.28, .91), (3.21, .415, .213))
-        m.box("chalk", (-.46, -.28, 1.049), (3.25, .48, .068))
+        m.box("birch", (-.46, -.28, 1.049), (3.25, .48, .068))
         return
     m.rounded("marine", (0, -.244, .119), (4.06, .369, .164), .114)
     m.rounded("darkwood", (0, -.237, .418), (4.10, .401, .579), .134)
@@ -76,17 +78,22 @@ def tastatur(m):
 
 
 def klingel(m):
-    m.smooth_rounds = True
-    n = (28, 10, 6)[m.lod]
-    m.disc("marine", (0, 0, .014), .064, .028, n)
-    if m.lod:
-        m.rod("gold", (0, 0, .021), (0, 0, .087), .056, n, .028)
+    """Seat the rolled skirt above a coved enamel foot, with a separate sprung plunger."""
+    m.finishes = {"glocke": "messing"}
+    if m.lod == 2:
+        revolve(m, "glocke", [(0, 63, 115), (26, 58, 76), (83, 22, 30)], 7)
         return
-    m.disc("brass", (0, 0, .029), .062, .012, n)
-    m.turned("gold", [(.035, .06), (.048, .058), (.063, .049), (.074, .036),
-                      (.081, .023), (.083, .012)], n)
-    m.disc("edelstahl", (0, 0, .088), .006, .027, 12)
-    m.turned("gold", [(.097, .014), (.1, .018), (.105, .017), (.107, .014)], 16)
+    if m.lod == 1:
+        revolve(m, "glocke", [(0, 64, 115), (17, 63, 94), (53, 47, 55), (77, 10, 29)], 8)
+        revolve(m, "glocke", [(76, 7, 23), (107, 16, 6)], 4)
+        return
+    revolve(m, "glocke", [(0, 57, 125), (2.5, 59, 120), (4, 64, 116), (11, 64, 107),
+                          (15, 60, 102), (15.8, 54, 97), (19, 52, 94)], 16)
+    revolve(m, "glocke", [(18.8, 48, 89), (22, 50, 84), (23.5, 56, 80), (27, 56.5, 75),
+                          (43, 53.6, 63), (57.5, 46, 52), (70, 33, 40), (77, 18, 33),
+                          (78.6, 8.3, 27)], 20)
+    revolve(m, "glocke", [(78, 4.2, 24), (93, 4.2, 20), (96.5, 14.4, 16), (99, 17.4, 12),
+                          (104.5, 16.9, 8), (107, 12.5, 4)], 12)
 
 
 def aufnahmemappe(m):

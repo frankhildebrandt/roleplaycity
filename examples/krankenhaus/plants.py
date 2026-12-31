@@ -109,29 +109,3 @@ def gruenpflanze(m):
                 leaf(m, stem, angle, *shape, ("bud", "leaf", "pine")[j % 3])
             else:
                 frond(m, stem, angle, *shape, j % 3)
-
-
-def blumen(m):
-    m.smooth_rounds = True
-    if m.lod == 2:
-        m.rod("lagoon", (0, 0, 0), (0, 0, .142), .076, 6, .059)
-        m.box("sun", (0, 0, .253), (.165, .144, .226))
-        return
-    if m.lod:
-        m.rod("lagoon", (0, 0, 0), (0, 0, .142), .076, 8, .059)
-    else:
-        m.turned("lagoon", [(0, .066), (.015, .077), (.067, .081), (.119, .056), (.146, .062)], 20)
-        m.disc("gold", (0, 0, .135), .066, .016, 20)
-        m.disc("pine", (0, 0, .146), .054, .004, 16)
-    for i in range(7):
-        a = i * 2.4
-        reach = .118 - i * .013
-        end = (cos(a) * reach, sin(a) * reach, .246 + i * .024)
-        colour = ("chalk", "salmon", "sun")[i % 3]
-        if m.lod:
-            leaf(m, (0, 0, .128), a, .157, .17 + i * .014, .039, "leaf" if i % 2 else "bud")
-            if i % 2 == 0:
-                m.rod(colour, (0, 0, .146), end, .009, 5, .048)
-        else:
-            frond(m, (0, 0, .128), a, .157, .17, .039, i % 2)
-            bloom(m, (0, 0, .13), end, .053, colour)
