@@ -1,5 +1,6 @@
 local face = require("games.linden.scenery.traces.paint").face
 local C = require("games.linden.scenery.traces.palette")
+local plaster = require("games.linden.scenery.materials").plaster
 local M = {}
 local ink, pink, gold = 0x221f2a, 0xcb334c, 0xf3b24e
 
@@ -161,17 +162,18 @@ end
 -- A cat sits in the crescent above the guitar case, following the last star.
 function M.mondsichel(k)
     local x, y = 0,0.885
+    local moon = plaster+gold
     for i = 1, 12 do
         local a = i*math.pi/12
         local u, v = -0.386*math.sin(a),0.499+0.386*math.cos(a)
-        if i > 1 then k:tri(x,y,0.006, u,v,0.006, x*0.31,y,0.006,gold) end
-        if i < 12 then k:tri(x*0.31,y,0.006, u,v,0.006, u*0.31,v,0.006,gold) end
+        if i > 1 then k:tri(x,y,0.006, u,v,0.006, x*0.31,y,0.006,moon) end
+        if i < 12 then k:tri(x*0.31,y,0.006, u,v,0.006, u*0.31,v,0.006,moon) end
         x, y = u,v
     end
-    drip(k,-0.302,0.374,0.087,0.012,gold)
-    drip(k,-0.253,0.285,0,0.016,gold)
-    drip(k,-0.203,0.273,0.111,0.006,gold)
-    stencil(k,0.007,ink,{
+    drip(k,-0.302,0.374,0.087,0.012,moon)
+    drip(k,-0.253,0.285,0,0.016,moon)
+    drip(k,-0.203,0.273,0.111,0.006,moon)
+    stencil(k,0.007,plaster+ink,{
         -0.263,0.277,0.277, -0.23,0.212,0.254, -0.191,0.167,0.195, -0.147,0.168,0.205,
         -0.119,0.163,0.274,
         -0.064,0.169,0.357, -0.041,0.168,0.464, -0.013,0.166,0.411, 0.028,0.166,0.423,
