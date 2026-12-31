@@ -20,6 +20,21 @@ python3 examples/kneipe/run.py
 
 [Leerer Schankraum](kneipe/schankraum.png) · [Barhocker mit Figur](kneipe/hocker.png) · [Grundriss in Blender](kneipe/grundriss.png)
 
+## Am rechten Barhocker
+
+Zwischen den sauberen Wassergläsern und dem Windlicht liegen der [Flaschenöffner](../examples/kneipe/opener.py) mit abgeriebener Emaille und zwei eingedrückte Kronkorken. Auf der tieferen Gästeablage steht ein leeres Glas mit Salzspur und einem Abdruck am Rand. Daneben liegt der gefaltete Bon für Kaigold und Sanddorn. Die [Aufdrucke und Gebrauchsspuren](../examples/kneipe/patina.py) stecken in den Texturen der einzelnen Stücke.
+
+Beim Öffner steuert dieselbe Maske die Farbabplatzer und die freiliegenden Stahlflächen. Eine zweite Textur mit 324 × 96 Pixeln unterscheidet Metall, polierte Fasen und Emaille. Jede Detailstufe braucht dafür nur eine Materialgruppe. Das Glas hat einen gerundeten Mundrand und bleibt wie die übrigen Gläser im Spiel undurchsichtig.
+
+Alle vier Modelle lassen sich im Baukatalog einzeln platzieren. Der Drehpunkt liegt auf der Standfläche. Die [feste Gruppe](../games/linden/placements/kneipe.lua) verwendet den Kronkorken zweimal mit unterschiedlicher Drehung. Keines der Teile hat eine Kollisionsbox. Die Nahansicht beider Ebenen entsteht bei `--render` als `thekenablage.png`.
+
+| ID | Maße in mm (Breite × Tiefe × Höhe) | Auflage |
+| --- | --- | --- |
+| `kneipe_flaschenoeffner` | 160 × 40 × 4 | Tresen, 1,056 m |
+| `kneipe_kronkorken` | 37 × 38 × 10 | Tresen, 1,056 m |
+| `kneipe_bon` | 76 × 105 × 11 | Gästeablage, 0,810 m |
+| `kneipe_wasserglas_benutzt` | 86 × 86 × 108 | Gästeablage, 0,810 m |
+
 ## Büro und Gäste-WC
 
 Geh links an der Theke vorbei und unter dem WC-Schild durch. Geradeaus liegt das Gäste-WC, rechts im [Flur](kneipe/flur.png) das Büro. Links führt der Seitenausgang an den Kai. Auf der [Insel](kneipe/westhafen.png) bleibt die Gasse zum Nachbarhaus frei.
@@ -77,22 +92,23 @@ bar:row("kneipe_barhocker", {x = -0.52, z = 0.9, yaw = 180, count = 2, dx = 1.04
 
 ```sh
 python3 -m unittest discover -s examples/kneipe
+luajit tests/kneipe.lua
 python3 examples/kneipe/run.py --test
 python3 examples/kneipe/run.py --render
 ```
 
-- [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke und Manifestzahlen. [Spieltest](../tests/kneipe.lua) und [Raumtest](../tests/kneipe_anbau.lua) prüfen bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen.
+- Der [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke, Manifestzahlen und die Standfläche der [losen Barartikel](../examples/kneipe/service.py) in allen drei Detailstufen. Der [Spieltest](../tests/kneipe.lua) prüft auch die Abstände auf beiden Ebenen der Theke. Zusammen mit dem [Raumtest](../tests/kneipe_anbau.lua) deckt er bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen ab.
 - Der [Katalogtest](../tests/kneipe_catalog.lua) besucht den Westhafen und acht temporäre Inselstandorte. Eine Serversimulation prüft mit zwei Figuren die Übertragung der Türzustände und das Schließen bei belegter Schwelle.
-- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 43 eigene und 13 wiederverwendete Modelle ergeben 198 Instanzen und 54 Kollisionsboxen. LOD 0 / 1 / 2 benötigen im Test 57 / 57 / 56 Zeichenaufrufe und 95 498 / 30 644 / 8 154 Dreiecke.
+- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 47 eigene und 13 wiederverwendete Modelle ergeben 203 Instanzen und 54 Kollisionsboxen. Über die gesamte Gruppe ergeben sich für LOD 0 / 1 / 2 jeweils 62 / 62 / 60 Materialgruppen und 116 528 / 31 254 / 8 544 Dreiecke.
 
-Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender 4.5. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen.
+Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender. Die vier Barartikel wurden mit Blender 5.2.4 LTS gebaut. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen. Bei älteren Modellen wie dem kurzen Tresen kann die Dreieckszahl beim Neubau von der mitgelieferten GLB abweichen.
 
 ```sh
-python3 examples/kneipe/build.py kneipe_tresen
+python3 examples/kneipe/build.py kneipe_flaschenoeffner kneipe_kronkorken kneipe_bon kneipe_wasserglas_benutzt
 blender --background --factory-startup --python-exit-code 1 --python examples/kneipe/evening.py
 ```
 
-Der erste Befehl erzeugt je ID eine gepackte Blender-Datei und Roh-GLB mit drei LODs und separaten `COL_`-Boxen in `build/kneipe/raw/`. Der [Projektimporter](bauen.md) schreibt `assets/objects/<ID>/model.glb` und `manifest.lua`. Vor Handarbeit eine Kopie sichern. Neubauten ersetzen diese Dateien. Systemschriften können abweichen.
+Der erste Befehl erzeugt je ID eine gepackte Blender-Datei und eine Roh-GLB mit drei LODs in `build/kneipe/raw/`. Nur Modelle mit Kollision bekommen separate `COL_`-Boxen. Der [Projektimporter](bauen.md) schreibt `assets/objects/<ID>/model.glb` und `manifest.lua`. Vor Handarbeit eine Kopie sichern. Neubauten ersetzen diese Dateien. Systemschriften können abweichen.
 
 Der zweite Befehl nutzt nach `--render` die Lua-Platzierungen aus `build/kneipe/ensemble.csv` für `build/kneipe/Kuttermond.blend`, vier Abendbilder und den Grundriss. Cycles ergänzt Glanz und weiche Lichtquellen.
 

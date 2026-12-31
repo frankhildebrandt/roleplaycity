@@ -63,14 +63,16 @@ function S.washroom(b,x)
     b:light(x,3.45,18.5,4.52,0xfff8e6,0.78)
 end
 
+-- Keep the vase on the raised counter and the writing area within reach from the aisle.
 function S.desk(b,x,z)
+    local worktop,counter = 0.805,1.083
     b:prop("krankenhaus_empfang",x,z)
-    b:prop("krankenhaus_klingel",x+0.64,z+0.18,0,1.083)
-    b:prop("krankenhaus_blumen",x-1.66,z,0,1.083)
-    b:prop("krankenhaus_bildschirm",x-0.55,z-0.12,180,0.835)
-    b:prop("krankenhaus_tastatur",x-0.55,z-0.36,180,0.835)
+    b:prop("krankenhaus_klingel",x+0.64,z+0.18,0,counter)
+    b:prop("krankenhaus_blumen",x-1.66,z+0.22,0,counter)
+    b:prop("krankenhaus_bildschirm",x-0.55,z-0.12,180,worktop)
+    b:prop("krankenhaus_tastatur",x-0.55,z-0.36,180,worktop)
     b:prop("krankenhaus_hocker",x-0.55,z-1.26)
-    b:prop("krankenhaus_klemmbrett",x+1.5,z,12,1.083)
+    b:prop("krankenhaus_klemmbrett",x+1.5,z+0.2,12,worktop)
 end
 
 function S.lobby(b,floors)
