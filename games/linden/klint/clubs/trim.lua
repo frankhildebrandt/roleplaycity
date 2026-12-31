@@ -5,13 +5,13 @@ local Trim = {}
 local copper,gold = M.iron+0xa86c43,M.lacquer+0xc59b5d
 local iron,steel = M.iron+0x303038,M.iron+0x726963
 
--- A brass arch frames each sconce. The bottom rail runs just below the backs of the banquettes.
-function Trim.boxes(k,rows)
-    k:bevel(6.959,0.65,-9,0.082,0.92,17.92,M.planks+0x52242a,0.017)
-    k:rod(6.908,1.103,-17.94,6.908,1.103,-0.06,0.031,copper,8)
+-- A brass arch frames each sconce on one side of the hall. The bottom rail runs just below the backs of the sofas.
+function Trim.boxes(k,rows,s)
+    k:bevel(s*6.959,0.65,-9.7,0.082,0.92,7.6,M.planks+0x52242a,0.017)
+    k:rod(s*6.908,1.103,-13.5,s*6.908,1.103,-5.9,0.031,copper,8)
     local n = k.detail==0 and 16 or 8
     for _,z in ipairs(rows) do
-        local f = k:at(6.998,0,z,-90)
+        local f = k:at(s*6.96,0,z,-s*90)
         local x,y = 1.24,2.1
         for i=1,n do
             local a = i*math.pi/n
@@ -21,7 +21,7 @@ function Trim.boxes(k,rows)
             x,y = u,v
         end
         Paint.face(f,0,1.6,0.014,2.48,1,M.wear+0x65182b)
-        for s=-1,1,2 do f:post(s*1.24,1.1,0.039,0.027,1,copper) end
+        for t=-1,1,2 do f:post(t*1.24,1.1,0.039,0.027,1,copper) end
     end
 end
 

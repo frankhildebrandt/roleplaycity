@@ -48,19 +48,19 @@ local player = {x = 10, z = -5}
 lawns:update(renderer, grid, player)
 assert(#sent == 1 and sent[1].x == 0 and sent[1].z == 0)
 local most = 0
-for _ = 1, 60 do
+for _ = 1, 160 do
     local before = steps
     lawns:update(renderer, grid, player)
     most = math.max(most, steps - before)
 end
 assert(most <= 4, "A frame does too much")
-assert(#sent == 8, "Every tile except the empty one arrives once")
+assert(#sent == 24, "Every tile except the empty one arrives once")
 player.x = 58
-for _ = 1, 60 do lawns:update(renderer, grid, player) end
-assert(#sent == 11, "Walking on loads one more column")
+for _ = 1, 160 do lawns:update(renderer, grid, player) end
+assert(#sent == 29, "Walking on loads one more column")
 lawns:forget()
 lawns:update(renderer, grid, player)
-assert(#sent == 11, "The camera stands on ground without grass")
+assert(#sent == 29, "The camera stands on ground without grass")
 player.x = 10
-for _ = 1, 60 do lawns:update(renderer, grid, player) end
-assert(#sent == 11 + 1 + 8, "The tile in work and then all changed ground arrive")
+for _ = 1, 160 do lawns:update(renderer, grid, player) end
+assert(#sent == 29 + 24, "The tile in work and then all changed ground arrive")

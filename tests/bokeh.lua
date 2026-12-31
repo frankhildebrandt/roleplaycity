@@ -88,8 +88,9 @@ for i = 3, 20 do
     assert(math.abs(light(soft, 0.2, 0, -i) - light(hard, 0.2, 0, -i)) <= 1, "The sharp plate changed")
 end
 
--- Focus on the wall. The rim of the plate runs evenly into it on both sides of its edge.
-local near = shot(sharp, 1, 32)
+-- Focus on the wall with the plate right in front of the lens. Its rim runs evenly into it on both sides of its edge.
+local close = scene(function(geometry) plate(geometry, 0.7, 0, 0, 0.4, 0.4, 0xffffff) end)
+local near = shot(close, 1, 32)
 local inside, outside, last = light(near, 0.2, 0, -30), light(near, 0.2, 0, 30), 255
 local steps = 0
 for i = -30, 30 do

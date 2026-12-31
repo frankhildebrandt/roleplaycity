@@ -5,7 +5,7 @@
 namespace {
 // Keep in step with shaders/lamp_shadow.glsl. A row and a column of the atlas hold twelve lamps each.
 // The near plane skips the lamp's own shade, which would darken the ceiling above it.
-constexpr int side = 12, size = 128;
+constexpr int side = 12;
 constexpr float farClip = 32;
 constexpr double maxAge = 8;
 constexpr float fade = 1.0f / 24;
@@ -17,7 +17,7 @@ bool same(Vector3 a, Vector3 b) {
 
 namespace rpc {
 #ifdef RPC_GPU
-LampShadows::LampShadows() : atlas(side * size, faces + 1), places(side * side) {}
+LampShadows::LampShadows() : atlas(side * coarse, faces + 1), places(side * side) {}
 LampShadows::~LampShadows() = default;
 #else
 LampShadows::LampShadows() : places(side * side) {
@@ -53,8 +53,15 @@ LampShadows::~LampShadows() {
 }
 #endif
 
-void LampShadows::enable(bool value) {
-    if (value == enabled) return;
+void LampShadows::enable(bool value, int texels) {
+#ifndef RPC_GPU
+    texels = size;
+#endif
+    if (value == enabled && texels == size) return;
+#ifdef RPC_GPU
+    if (texels != size) atlas = gpu::LampAtlas(side * texels, faces + 1);
+#endif
+    size = texels;
     enabled = value;
     ++switched;
     places.assign(places.size(), {});
@@ -103,7 +110,7 @@ std::optional<int> LampShadows::stale(double now) const {
 
 #ifdef RPC_GPU
 SDL_GPURenderPass* LampShadows::beginSpot(int place) const {
-    constexpr int part = side * size / Spots::side;
+    const int part = side * size / Spots::side;
     return atlas.begin(Spots::layer, {place % Spots::side * part, place / Spots::side * part, part, part});
 }
 

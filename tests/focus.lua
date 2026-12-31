@@ -1,4 +1,5 @@
--- Two actors at the same distance. The autofocus ray passes between them into the distance.
+-- Two actors at the same distance. Behind the camera owner both stay sharp. A free camera looks between them into the
+-- distance, there the close actor blurs and the mask keeps the owner sharp.
 local Avatar = require("games.linden.avatar")
 local Lens = require("engine.client.lens")
 local Picture = require("tests.picture")
@@ -9,8 +10,8 @@ window.limit(0)
 local renderer = Renderer.new(512, require("engine.client.shader"))
 local lens = assert(Lens.new(renderer))
 local world = {trace = function() return 1 end}
-local camera = {eye = {x = 0, y = 1, z = 2.25}, target = {x = 0, y = 1, z = 0}}
-local scene = {avatars = {}, renderer = renderer, world = world, scenery = function() end,
+local camera = {eye = {x = 0, y = 1, z = 1}, target = {x = 0, y = 1, z = 0}, free = true}
+local scene = {avatars = {}, style = {}, renderer = renderer, world = world, scenery = function() end,
                graphics = {motion = 0.1, rays = 0}}
 local actors = {}
 for id, x in ipairs({-0.58, 0.58}) do
@@ -37,7 +38,7 @@ local function shot(owner, blur, frames, name)
         window.begin()
         time = time + 1/60
         lens:begin(scene, camera, owner, time)
-        renderer:begin(0, 1, 2.25, 0, 1, 0, 54, 0x4888ba, 0xeecf8a, 0, 7000)
+        renderer:begin(0, 1, camera.eye.z, 0, 1, 0, 54, 0x4888ba, 0xeecf8a, 0, 7000)
         Scene.draw(scene, {id = owner}, actors, camera, 0, false)
         renderer:finish()
         renderer:endEffects()
@@ -90,7 +91,22 @@ local function verify(aa, hdr, scale)
     camera.inside = false
 end
 
+-- A wall right behind the figures or an open view must not pull the focus away from them.
+local function verifyFigure()
+    camera.free, camera.eye.z = false, 2.25
+    local reference = shot(1, 0, 1)
+    for _, reach in ipairs({0.1, 1}) do
+        world.trace = function() return reach end
+        local image = shot(1, 1, 1, "figure" .. reach)
+        assert(math.abs(lens.focus - math.sqrt(2.25^2 + 0.58^2)) < 0.3, "The focus left the figure")
+        for side = 1, 2 do assert(difference(reference, image, side) < 0.05, "An actor beside the owner blurred") end
+    end
+    world.trace = function() return 1 end
+    camera.free, camera.eye.z = true, 1
+end
+
 verify(0, false, 1)
+verifyFigure()
 if window.backend then
     verify(1, true, 1)
     verify(2, false, 0.77)

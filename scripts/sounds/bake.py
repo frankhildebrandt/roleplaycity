@@ -1,4 +1,4 @@
-"""Cut the nine original 48 kHz takes into compact mono game effects. Requires NumPy."""
+"""Cut the original 48 kHz takes into compact mono game effects. Requires NumPy."""
 
 import argparse
 import wave
@@ -6,14 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
+import steps
+
 RATE = 24000
-STEPS = {
-    "stone": ("sohlen", (0.32, 1.34, 2.37, 3.36, 4.35)),
-    "wood": ("sohlen", (6.37, 7.48, 8.52, 9.59, 10.61, 11.60)),
-    "soft": ("sohlen", (12.79, 14.25, 15.39, 16.52, 17.63)),
-    "grass": ("felder", (0.83, 2.37, 3.97, 5.61)),
-    "gravel": ("felder", (7.29, 8.16, 10.31, 11.03, 11.88)),
-    "sand": ("felder", (13.50, 14.29, 15.09, 15.91, 16.65, 17.45)),
+SPLASHES = {
     "wet": ("bewegung", (0.711, 1.36, 1.96, 2.53, 3.09, 3.69, 4.28)),
 }
 SHOTS = {
@@ -309,16 +305,25 @@ CALCULATED = {
 }
 
 
-def calculate(folder, names=CALCULATED):
-    for name in names:
-        render(folder, name, CALCULATED[name]())
+def walk(takes, folder):
+    """Cut the steps, without the rumble below them and without the ticks a muffled sole would not make."""
+    for name, cues in steps.CUES.items():
+        take = read(takes / f"{name}.wav")
+        bins = np.fft.rfftfreq(len(take), 1 / RATE)
+        tone = bins ** 4 / (bins ** 4 + 60 ** 4)
+        for sole, cutoff in steps.MUFFLED.items():
+            if name.startswith(sole):
+                tone = tone / (1 + (bins / cutoff) ** 2)
+        take = np.fft.irfft(np.fft.rfft(take) * tone, len(take))
+        for i, cue in enumerate(cues, 1):
+            render(folder, f"{name}{i}", cut(take, *cue))
 
 
 def bake(files, folder):
-    folder.mkdir(exist_ok=True, parents=True)
-    calculate(folder)
+    for name, make in CALCULATED.items():
+        render(folder, name, make())
     source = {key: read(path) for key, path in files.items()}
-    for material, (key, cues) in STEPS.items():
+    for material, (key, cues) in SPLASHES.items():
         for i, t in enumerate(cues, 1):
             render(folder, f"{material}{i}", cut(source[key], t - 0.017, t + 0.35))
     for name, (key, *cues) in {**SHOTS, **LOOPS}.items():
@@ -328,7 +333,12 @@ def bake(files, folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("takes", type=Path, help="directory with the original WAVs named by take")
+    parser.add_argument("--steps", action="store_true", help="only cut the steps")
     parser.add_argument("--out", type=Path, default=Path("assets/sounds"))
     args = parser.parse_args()
-    names = {src[0] for src in {**STEPS, **SHOTS, **LOOPS}.values()}
+    args.out.mkdir(exist_ok=True, parents=True)
+    walk(args.takes, args.out)
+    if args.steps:
+        parser.exit()
+    names = {src[0] for src in {**SPLASHES, **SHOTS, **LOOPS}.values()}
     bake({name: args.takes / f"{name}.wav" for name in names}, args.out)

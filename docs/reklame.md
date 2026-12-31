@@ -187,7 +187,7 @@ auf der Blende über der Theke.
 | Novak Watch | Zifferblatt | #213a39 | #d9c38b | Grotesk |
 
 [**Ruby Alley**](../games/linden/klint/nightlife.lua) in Slate Row hat vier
-Eingänge zur Straße. Die Lowell Bar und die Varieté-Bar Ruby Rooms öffnen
+Eingänge zur Straße. Die Lowell Bar und der Stripclub Ruby Rooms öffnen
 sich zur East Cut Avenue. Die Gasse neben Ruby Rooms führt zu Harlan Peep
 Show im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten
 bei Dämmerung ein.
@@ -201,8 +201,10 @@ bei Dämmerung ein.
 | Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |
 
 Die drei [Nachtclubs](../games/linden/klint/clubs/sites.lua) haben jeweils
-eine Bar und ein DJ-Pult. In **Ruby Rooms**, 7 East Cut Avenue, säumen
-rote Vorhänge die niedrige Varietébühne. Im Tanzclub **Aftercut** in
+eine Bar und ein DJ-Pult. In **Ruby Rooms**, 7 East Cut Avenue, führt
+ein Laufsteg von der Bühne mit roten Vorhängen in die dunkle Halle. Die
+Scheiben sind verhängt und die Türen getönt, nur Rubin, Name und rotes Licht
+zeigen zur Straße. Der Rubin leuchtet wieder in der Lobby und über der Bühne. Im Tanzclub **Aftercut** in
 Press Lane wiederholt die Tanzfläche die beiden versetzten Plattenhälften
 vom Vordach. Türkis und Violett leuchten zwischen den Stahllamellen.
 Am Salon **Velvet Finch** in Crown Point sitzt der goldene Fink über

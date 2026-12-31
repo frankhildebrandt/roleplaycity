@@ -4,7 +4,7 @@
 #include <cstring>
 
 namespace rpc::gpu {
-// A new tile is rare and the whole map takes 81 KiB, so a fresh texture is the simplest way to update it.
+// A new tile is rare and the whole map takes 225 KiB, so a fresh texture is the simplest way to update it.
 void Lawn::fill(float x, float z, std::span<const LawnTiles::Sample> samples) {
     ground.fill(x, z, samples);
     const auto bytes = std::as_bytes(std::span(ground.samples()));

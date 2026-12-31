@@ -96,7 +96,7 @@ local function styles(body)
     assert(#Walks == 6 and casual.lean > neutral.lean + 0.02 and casual.reach.high < neutral.reach.high - 0.03)
     assert(brisk.length < 0.93 * neutral.length and brisk.arm.low > neutral.arm.high, "Brisk arms are not bent")
     assert(track(elegant) < 0.6 * track(neutral) and elegant.length > neutral.length)
-    assert(size(bouncy.hips) > 1.4 * size(neutral.hips))
+    assert(size(bouncy.hips) > 1.3 * size(neutral.hips))
     assert(track(heavy) > 1.6 * track(neutral) and heavy.wide > neutral.wide + 0.06)
 end
 

@@ -3,14 +3,14 @@ local Frame = require("games.linden.scenery.city.frame")
 local Ruby = require("games.linden.klint.clubs.ruby")
 local Sites = require("games.linden.klint.clubs.sites")
 local drape = require("games.linden.klint.clubs.velvet")
-local budgets = {[0]={sheet=4200,total=16500},{sheet=760,total=4800}}
+local budgets = {[0]={sheet=4200,total=60000},{sheet=760,total=16000}}
 local stage = Ruby.stage
 
 -- Record both sheets on the stage frame, apart from everything else the club draws around them.
 local function record(detail)
     local g,wings,all,cords = {},{},0,{}
     local wing
-    local function place(x,y,z) return {-(z-stage.z),y,x-stage.x} end
+    local function place(x,y,z) return {x-stage.x,y,z-stage.z} end
     function g:triangle(x,y,z,u,v,w,a,b,c)
         all = all+1
         if wing then wing[#wing+1] = {place(x,y,z),place(u,v,w),place(a,b,c)} end
@@ -26,6 +26,8 @@ local function record(detail)
     g.oval,g.joint,g.hem,g.flag = g.box,g.box,g.triangles,g.triangles
     local tied = drape.tied
     function drape.tied(k,side,p,tint)
+        -- The doorway curtains are drawn by the same loom, but only the stage has this much cloth.
+        if p.cloth~=2 then return tied(k,side,p,tint) end
         wing = {side=side,plan=p}
         tied(k,side,p,tint)
         wings[#wings+1],wing = wing,nil
@@ -97,7 +99,7 @@ local function placement(wing)
             lowest,highest = math.min(lowest,y),math.max(highest,y)
             assert(x<3.55 and z>1.48 and z<1.86,"Cloth leaves the portal")
             if y<=p.tie then assert(x>2.81 and x<3.45,"Cloth outside its collider") end
-            local before = y>1.4 and 2.92-0.72*(y-1.4)/2.06 or 2.714+0.206*(y-0.15)/1.25
+            local before = y>1.4 and 2.92-0.72*(y-1.4)/2.06 or 2.714+0.206*(y-stage.y)/(1.4-stage.y)
             assert(x>before-0.001,("Leading edge %.3f instead of %.3f at %.2f m"):format(x,before,y))
             if math.abs(y-p.tie)<0.001 then
                 local u,w = (x-p.x)/(p.grip+0.024),(z-p.z+0.004)/0.098

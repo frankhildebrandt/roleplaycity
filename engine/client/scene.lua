@@ -52,7 +52,7 @@ function Scene:configure(graphics)
     end
     self.shadows:renewSky()
     self.renderer:showLawn(graphics.grass or false)
-    self.renderer:lampShadows(self.detail > 1)
+    self.renderer:lampShadows(self.detail > 1, self.detail > 2 and 256 or 128)
     self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])
 end
 

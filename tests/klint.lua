@@ -69,8 +69,8 @@ for _, link in ipairs(Plan.links) do
 end
 assert(#Plan.links == 3 and routes["Crown Point to Ironhook"] and routes["Crown Point to The Breakers"])
 assert(routes["Cinder Works to Ironhook"] and terrain.blocked(408,12840))
-for _, lane in ipairs(Plan.lanes) do
-    for i = 2,#lane.points do traverse(lane.points[i-1],lane.points[i],lane.name) end
+for _, lane in ipairs(require("games.linden.klint.lanes.roads").lanes) do
+    for i = 2,#lane.path do traverse(lane.path[i-1],lane.path[i],lane.name) end
 end
 
 local shops, seats, park, yards, houses = {},0,0,0,0
@@ -137,6 +137,7 @@ assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
 require("tests.klint_junctions")
+require("tests.klint_bends")
 require("tests.klint_signals")(world)
 require("tests.klint_signal_head")
 require("tests.klint_markings")
@@ -192,6 +193,8 @@ require("tests.klint_club_voice")(world)
 require("tests.klint_club_bars")
 require("tests.klint_club_shelves")
 require("tests.klint_club_lights")
+require("tests.klint_club_halls")(world)
+require("tests.klint_ruby_rooms")(world)
 require("tests.klint_curtains")
 require("tests.klint_finch_bar")
 require("tests.klint_hotels")(world)

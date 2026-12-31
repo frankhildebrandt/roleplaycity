@@ -39,9 +39,9 @@ float viewDepth(thread const float& raw, thread const float& near, thread const 
 static inline __attribute__((always_inline))
 float confusion(thread const float& depth, thread const float& focus)
 {
-    float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
-    float amount = fast::min(focus, 6.0) * (power - (1.0 / depth));
-    return sign(amount) * smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, abs(amount));
+    float behind = (1.0 - smoothstep(24.0, 32.0, focus)) * fast::max(0.0, 1.0 - ((3.0 * focus) / depth));
+    float before = fast::clamp(((0.5 * fast::min(focus, 3.0)) / depth) - 1.0, 0.0, 1.0);
+    return behind - before;
 }
 
 static inline __attribute__((always_inline))
@@ -68,35 +68,35 @@ float3 display(thread const float3& light)
     return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), float3(1.0) - exp(-x), float3(0.4000000059604644775390625)));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _219 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], texture2d<float> farLayer [[texture(3)]], texture2d<float> nearLayer [[texture(4)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]], sampler farLayerSmplr [[sampler(3)]], sampler nearLayerSmplr [[sampler(4)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _220 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], texture2d<float> farLayer [[texture(3)]], texture2d<float> nearLayer [[texture(4)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]], sampler farLayerSmplr [[sampler(3)]], sampler nearLayerSmplr [[sampler(4)]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
-    float2 _198 = renderUV(param);
-    float2 uv = _198;
+    float2 _199 = renderUV(param);
+    float2 uv = _199;
     float4 sharp = picture.sample(pictureSmplr, uv, level(0.0));
     float4 mask = subjectMap.sample(subjectMapSmplr, uv, level(0.0));
     out.finalColor = sharp;
-    float _224;
-    if (_219.tracked != 0u)
+    float _225;
+    if (_220.tracked != 0u)
     {
-        _224 = mask.z;
+        _225 = mask.z;
     }
     else
     {
-        _224 = mask.x;
+        _225 = mask.x;
     }
-    if (_224 > 0.5)
+    if (_225 > 0.5)
     {
         return out;
     }
     float param_1 = depthMap.sample(depthMapSmplr, uv, level(0.0)).x;
-    float param_2 = _219.depthScale.x;
-    float param_3 = _219.depthScale.y;
+    float param_2 = _220.depthScale.x;
+    float param_3 = _220.depthScale.y;
     float depth = viewDepth(param_1, param_2, param_3);
     float param_4 = depth;
-    float param_5 = _219.focus;
-    float radius = _219.reach * abs(confusion(param_4, param_5));
+    float param_5 = _220.focus;
+    float radius = _220.reach * abs(confusion(param_4, param_5));
     float4 behind = farLayer.sample(farLayerSmplr, uv, level(0.0));
     float4 front = nearLayer.sample(nearLayerSmplr, uv, level(0.0));
     float share = smoothstep(0.3499999940395355224609375, 2.0, radius) * fast::min(4.0 * behind.w, 1.0);

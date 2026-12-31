@@ -23,7 +23,7 @@ local function energy(pcm)
     return left, right
 end
 
-local step, road = add("stone1"), add("road")
+local step, road = add("leatherpaving1"), add("road")
 assert(mixer:load("assets/sounds/not-a-clip.wav") == 0)
 assert(mixer:render(-1) == "" and mixer:render(48001) == "")
 assert(not mixer:play(0, 1, 0, 1) and not mixer:play(step, 0, 0, 1))

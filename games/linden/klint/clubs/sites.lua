@@ -1,3 +1,4 @@
+local M = require("games.linden.scenery.materials")
 local Routes = require("games.linden.klint.transit.routes")
 local sites = {}
 local arrival = 1.86
@@ -28,21 +29,22 @@ local function sidewalk(x,street)
     return offsets
 end
 
--- Map arrivals face the doors from the pavement. The rooms start at the threshold.
-local function add(id,address,x,z,door,kind,brand,dj,street)
+-- Map arrivals face the doors from the pavement. The rooms start at the threshold. The extra metres lengthen the hall.
+local function add(id,address,x,z,door,kind,brand,dj,street,extra)
     local site = {
         id=id, address=address, name=brand.name, description=kind.." · "..address,
         x=x, z=z+arrival, yaw=0, fixed=true, distance=arrival, arrivalOffsets=sidewalk(x,street),
-        brand=brand, light=brand.light, hospitality=true, dj=dj,
-        origin={x=x, y=0, z=z, yaw=0, c=1, s=0, door=door},
+        brand=brand, light=brand.light, glass=brand.glass, hospitality=true, dj=dj,
+        extra=extra or 6, origin={x=x, y=0, z=z, yaw=0, c=1, s=0, door=door},
     }
     sites[#sites+1],sites[address] = site,site
 end
 
-add("rubyrooms","7 East Cut Avenue",-226,11869,16180001,"Varieté-Bar in Ruby Alley",
-    {name="Ruby Rooms",mark="stone",font="serif",color=0x471920,ink=0xff9a86,light=0xe52029},
-    {name="Jo Ellis",x=-5.4,z=-16.33,yaw=math.pi,platter=0.996},
-    {west=13,east=13})
+add("rubyrooms","7 East Cut Avenue",-226,11869,16180001,"Stripclub in Ruby Alley",
+    {name="Ruby Rooms",mark="stone",font="serif",color=0x471920,ink=0xff9a86,light=0xe52029,
+        glass=M.pane+0x050304},
+    {name="Jo Ellis",x=6.05,z=-4.75,yaw=0,platter=0.996},
+    {west=13,east=13},13)
 add("aftercut","21 Civic Avenue",292,11965,16180002,"Tanzclub in Press Lane",
     {name="Aftercut",mark="record",font="bold",color=0x1c203c,ink=0x57f5d5,light=0x3bded7},
     {name="Cam Brooks",x=5.54,z=-10.51,yaw=math.pi/2,platter=1.156},

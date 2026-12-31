@@ -9,8 +9,8 @@ function Lens.new(renderer, refresh)
     return setmetatable({renderer = renderer}, Lens)
 end
 
--- Focus on the subject behind the camera owner. Their own visible pixels stay sharp in the lens pass.
-function Lens.focus(world, camera, avatars, id)
+-- Autofocus of a camera that looks through someone's eyes or flies freely. Take the first surface or person ahead.
+local function ahead(world, camera, avatars, id)
     local eye, at = camera.eye, camera.target
     local x, y, z = at.x - eye.x, at.y - eye.y, at.z - eye.z
     local length = math.max(0.001, math.sqrt(x*x+y*y+z*z))
@@ -25,7 +25,15 @@ function Lens.focus(world, camera, avatars, id)
             t = math.min(t, Collision.trace(body, eye, far, 0))
         end
     end
-    return math.max(0.4, t * range)
+    return t * range
+end
+
+-- Behind the camera owner the focus rests on their figure, whatever wall or street lies beyond.
+function Lens.focus(world, camera, avatars, id)
+    local own, eye = avatars[id] and avatars[id].motion, camera.eye
+    if camera.inside or camera.free or not own then return math.max(0.4, ahead(world, camera, avatars, id)) end
+    local x, y, z = own.x - eye.x, own.ground + own.eyeY - eye.y, own.z - eye.z
+    return math.max(0.4, math.sqrt(x*x + y*y + z*z))
 end
 
 -- A jump of the camera is a cut and does not blur. At 130 metres per second it is still a drive.

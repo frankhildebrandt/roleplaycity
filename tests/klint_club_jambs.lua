@@ -47,8 +47,6 @@ end
 local function contact(world,cell,door,fixed)
     local p = cell.clubHouse.club
     local o,guest = p.origin,Game.spawn(1,"Sam")
-    local camera = Camera.new()
-    camera.pitch = 0
     local function face(u,y,v,dz)
         local x,z = o.x+u,o.z+v
         local a = {x=x-cell.x,y=y,z=z-cell.z}
@@ -67,11 +65,12 @@ local function contact(world,cell,door,fixed)
             guest.x,guest.z = o.x+s*1.179,o.z-1.6
             for i=1,100 do world:move(guest,0,0.01,Game.radius) end
             assert(math.abs(guest.z-o.z+0.88)<0.00001,p.name.." pocket stop "..s)
-            guest.z = o.z-3
-            camera:place(world,guest)
-            assert(math.abs(camera.eye.z-o.z+0.556+0.19)<0.00001,p.name.." camera through lip")
+            -- The view behind a guest in the smallest lobby stops at the lip as well.
+            local eye = {x=guest.x,y=1.42,z=o.z-2.3}
+            local free = world:trace(eye,{x=eye.x,y=eye.y,z=eye.z+3},0.19)
+            assert(math.abs(eye.z+3*free-o.z+0.556+0.19)<0.00001,p.name.." camera through lip")
             for _,height in ipairs({0.12,1.05,1.79,2.65}) do
-                for _,x in ipairs({1.179,1.277,1.301,1.75,2.219}) do face(s*x,height,-0.88,1) end
+                for _,x in ipairs({1.179,1.277,1.301,1.75,2.219}) do face(s*x,height,-0.6,1) end
                 face(s*1.094,height,0.1,-1)
             end
         end

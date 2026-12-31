@@ -51,6 +51,13 @@ local function borrowed(item)
     end
 end
 
+-- Ruby Rooms keeps a clothes rail in the dressing room behind the stage.
+local function dressing(item)
+    local club = require("games.linden.klint.clubs.sites")["7 East Cut Avenue"].origin
+    local x, z = item.x-club.x, item.z-club.z
+    return math.abs(x) < 7 and z < -19 and z > -24
+end
+
 local function models(objects, origin)
     local shapes, count = {}, 0
     local triangles = {0, 0, 0}
@@ -59,7 +66,7 @@ local function models(objects, origin)
             assert(item.fixed and not item.index)
             local localShop = math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17
             local bridal = math.abs(item.x-475)<8 and item.z<11773 and item.z>11755
-            assert(localShop or borrowed(item) or bridal, item.shape.id)
+            assert(localShop or borrowed(item) or dressing(item) or bridal, item.shape.id)
             local levels = item.shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0)

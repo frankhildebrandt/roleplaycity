@@ -60,8 +60,9 @@ local function verge(cell,p,side)
     local x,z = p.x+side*7.8*p.s,p.z+side*7.8*p.c
     if abs(x-cell.x)>20 or abs(z-cell.z)>20 then return end
     if not cell.nature.clear(x,z,1.8) or Height.lift(x,z)>0 then return end
-    local y,_,shore = cell.nature.terrain.sample(x,z)
+    local _,_,shore = cell.nature.terrain.sample(x,z)
     if shore<6 then return end
+    local y = require("games.linden.island.terrain").height(x,z)
     local form = x>408 and Species.beech or Species.alder
     plant(cell,form,x,y,z,math.floor(x*13+z*17))
 end

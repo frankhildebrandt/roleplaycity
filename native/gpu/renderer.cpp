@@ -320,8 +320,8 @@ class Renderer {
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
-    void lampShadows(bool enabled) {
-        scene().lamps.shadows().enable(enabled);
+    void lampShadows(bool enabled, sol::optional<int> texels) {
+        scene().lamps.shadows().enable(enabled, texels.value_or(LampShadows::coarse));
         scene().lamps.spots().enable(enabled);
     }
 

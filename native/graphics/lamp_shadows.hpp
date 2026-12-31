@@ -36,7 +36,9 @@ class LampShadows {
     LampShadows& operator=(const LampShadows&) = delete;
     ~LampShadows();
 
-    void enable(bool value);
+    // The texels along one face of a cube. A new size empties the atlas like a switch does.
+    static constexpr int coarse = 128;
+    void enable(bool value, int texels = coarse);
     // Counts the switches that emptied the atlas. All lamps need new places after each of them.
     int switches() const { return switched; }
 
@@ -70,6 +72,6 @@ class LampShadows {
 #endif
     std::vector<Place> places;
     bool enabled = true;
-    int switched = 0;
+    int switched = 0, size = coarse;
 };
 } // namespace rpc

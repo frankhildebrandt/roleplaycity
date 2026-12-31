@@ -140,7 +140,9 @@ for _, site in ipairs(require("games.linden.klint.clubs.sites")) do
     end
     stand(site.x, site.z)
     frame()
-    local me = stand(till.x+dx*2.39, till.z+dz*2.39)
+    -- The lobby wall stands closer to the bar of Ruby Rooms than an order reaches.
+    local reach = site.id == "rubyrooms" and 1.65 or 2.39
+    local me = stand(till.x+dx*reach, till.z+dz*reach)
     frame(keyboard)
     local walls = world.grid:at(me.x, me.z).solids
     walls[#walls+1] = {x = (me.x+till.x)/2, z = (me.z+till.z)/2, w = .2, d = .2, h = 3}

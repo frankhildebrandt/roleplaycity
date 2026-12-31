@@ -77,33 +77,33 @@ float viewDepth(thread const float& raw, thread const float& near, thread const 
 static inline __attribute__((always_inline))
 float confusion(thread const float& depth, thread const float& focus)
 {
-    float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
-    float amount = fast::min(focus, 6.0) * (power - (1.0 / depth));
-    return sign(amount) * smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, abs(amount));
+    float behind = (1.0 - smoothstep(24.0, 32.0, focus)) * fast::max(0.0, 1.0 - ((3.0 * focus) / depth));
+    float before = fast::clamp(((0.5 * fast::min(focus, 3.0)) / depth) - 1.0, 0.0, 1.0);
+    return behind - before;
 }
 
 static inline __attribute__((always_inline))
-float confusionAt(thread const float2& uv, texture2d<float> subjectMap, sampler subjectMapSmplr, constant Draw& _209, texture2d<float> depthMap, sampler depthMapSmplr)
+float confusionAt(thread const float2& uv, texture2d<float> subjectMap, sampler subjectMapSmplr, constant Draw& _210, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float4 mask = subjectMap.sample(subjectMapSmplr, uv, level(0.0));
-    float _214;
-    if (_209.tracked != 0u)
+    float _215;
+    if (_210.tracked != 0u)
     {
-        _214 = mask.z;
+        _215 = mask.z;
     }
     else
     {
-        _214 = mask.x;
+        _215 = mask.x;
     }
-    if (_214 > 0.5)
+    if (_215 > 0.5)
     {
         return 2.0;
     }
     float param = depthMap.sample(depthMapSmplr, uv, level(0.0)).x;
-    float param_1 = _209.depthScale.x;
-    float param_2 = _209.depthScale.y;
+    float param_1 = _210.depthScale.x;
+    float param_2 = _210.depthScale.y;
     float param_3 = viewDepth(param, param_1, param_2);
-    float param_4 = _209.focus;
+    float param_4 = _210.focus;
     return confusion(param_3, param_4);
 }
 
@@ -132,7 +132,7 @@ float beyondWhite(thread const float3& color)
     return share * share;
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _209 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _210 [[buffer(0)]], texture2d<float> picture [[texture(0)]], texture2d<float> depthMap [[texture(1)]], texture2d<float> subjectMap [[texture(2)]], sampler pictureSmplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]], sampler subjectMapSmplr [[sampler(2)]])
 {
     rpc_main_out out = {};
     float2 pixel = float2(0.5) / float2(int2(picture.get_width(), picture.get_height()));
@@ -146,7 +146,7 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _209 
     for (int i = 0; i < 4; i++)
     {
         float2 param_1 = places[i];
-        amounts[i] = confusionAt(param_1, subjectMap, subjectMapSmplr, _209, depthMap, depthMapSmplr);
+        amounts[i] = confusionAt(param_1, subjectMap, subjectMapSmplr, _210, depthMap, depthMapSmplr);
         bool _316 = amounts[i] < 1.5;
         bool _332;
         if (_316)

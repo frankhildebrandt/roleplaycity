@@ -66,8 +66,10 @@ und den Höhenunterschied zur Ferse. Daraus berechnet er für jedes Paar und jed
 Grundkörper die Fußneigung und den Anstieg des Knöchels. Die Knochen behalten ihre
 Länge. Die [Beinanimation](../games/linden/character/animation/foot.lua) dreht den Fuß
 am Knöchel und gleicht die Neigung im Ballengelenk aus. Absatz und Vorderfuß stehen
-gemeinsam auf dem Boden. Die Knie federn leicht ein, das Becken kippt nach vorn
-und die Schritte werden mit steileren Absätzen kürzer. Das Tempo bleibt gleich.
+gemeinsam auf dem Boden. Je steiler der Fuß steht, desto kürzer, schmaler und
+schneller werden die Schritte. Die Knie bleiben stärker gebeugt, das Becken kippt nach
+vorn und dreht sich weiter, die Sohle setzt flacher auf und rollt weniger ab. Das Tempo
+bleibt gleich. Die [Referenzen](gangreferenzen.md#absätze) nennen Studien und Videos dazu.
 Beim Abrollen bestimmen Absatz, Ballen und Schuhspitze den Bodenkontakt und die
 Position der Kontaktschatten. Der Generator bestimmt zusätzlich die Auflagepunkte
 der abgerundeten Schuhspitze bei mehreren Neigungen. Die Darstellung verwendet

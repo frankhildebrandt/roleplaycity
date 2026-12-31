@@ -36,7 +36,7 @@ bleiben unverändert.
    drücken. Am Controller **Kreuz links** drücken, den **linken Stick nach
    oben links** bewegen und mit **A** die Taschen öffnen. **Vor Ort** öffnet sich
    direkt, auch auf den Hockern am Tresen.
-   Der einzelne Hocker hinten bei Ruby Rooms ist zu weit weg. Im Aftercut
+   Bei Ruby Rooms zählen nur die drei Hocker an der Bar, nicht die am Laufsteg. Im Aftercut
    Mineralwasser in den Korb ziehen und **Zur Kasse → Bar bezahlen** wählen.
    Für eine Flasche zwei Felder übereinander freihalten.
 6. Inventar schließen, mit **E** aufstehen und mit freien Händen stillstehen.

@@ -5,10 +5,12 @@ local Furnish = require("games.linden.klint.homes.furnish")
 local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
+local Masonry = require("games.linden.klint.homes.masonry")
 local Stairs = require("games.linden.klint.homes.stairs")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
 Level.__index = Level
+local onto,masonry = Masonry.onto,Masonry.span
 local frame,glass,enamel = 0xe9e3d6,M.pane+0xe4eef0,M.lacquer+0x2b3a3d
 
 function Level:part(x,y,z,w,h,d,color)
@@ -23,42 +25,6 @@ function Level:solid(x,y,z,w,h,d)
     local c,s = math.abs(b.cos),math.abs(b.sin)
     self.solids[#self.solids+1] = {x=px,y=b.y+y,z=pz,w=w,h=h,d=d,cos=b.cos,sin=b.sin,volume=true,
         rx=(c*w+s*d)/2,rz=(s*w+c*d)/2}
-end
-
-local function onto(self,e,from,to,low,high,near,far,method,color)
-    if to-from<0.005 or high-low<0.005 then return end
-    local along,across = (from+to)/2,e.at+(near+far)/2
-    if method=="solid" then
-        if e.upright then self:solid(across,low,along,far-near,high-low,to-from)
-        else self:solid(along,low,across,to-from,high-low,far-near) end
-    elseif e.upright then self:part(across,(low+high)/2,along,far-near,high-low,to-from,color)
-    else self:part(along,(low+high)/2,across,to-from,high-low,far-near,color) end
-end
-
--- Each half of a partition shows the finish of its own room, and a skirting board where it meets the floor.
-local function masonry(self,e,from,to,low,high,floor)
-    for i,space in pairs({e.a or false,e.b or false}) do
-        local kind = space and Kinds[space.kind]
-        if kind and not kind.outdoor and not kind.closed then
-            local _,wall,trim,dado = Finish.of(self.building,space)
-            local near,far = e.near,e.far
-            if e.near<0 and e.far>0 then
-                if i==1 then far=0 else near=0 end
-            end
-            onto(self,e,from,to,low,high,near,far,"part",wall)
-            if floor then
-                local face = i==1 and e.near or e.far
-                local function strip(bottom,above,thick,color)
-                    onto(self,e,from,to,bottom,above,face-(i==1 and thick or 0),face+(i==1 and 0 or thick),"part",color)
-                end
-                strip(low,low+0.09,0.014,trim)
-                if dado then
-                    strip(low+0.09,math.min(high,low+1.18),0.005,dado)
-                    strip(low+1.18,math.min(high,low+1.21),0.009,trim)
-                end
-            end
-        end
-    end
 end
 
 local function pane(self,e,o)
@@ -95,11 +61,17 @@ local function openings(self,e)
     return list
 end
 
-local function wall(self,e)
+-- Walls beside a stair reach up to the next storey.
+local function summit(self,e)
     local top = self.y+self.clear
     for _,space in ipairs({e.a or e.b,e.b or e.a}) do
         if space.kind=="stair" and self.rising then top = math.max(top,self.rising) end
     end
+    return top
+end
+
+local function wall(self,e)
+    local top = summit(self,e)
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
         masonry(self,e,at,o.from,self.y,top,true)
@@ -198,6 +170,7 @@ local function construct(b,number,parts)
     for _,e in ipairs(plan.walls) do
         if e.kind=="wall" then wall(self,e) else rail(self,e) end
     end
+    Masonry.join(self,plan.walls,summit)
     stairs(self)
     return self
 end

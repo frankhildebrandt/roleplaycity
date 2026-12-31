@@ -10,7 +10,7 @@ local Stoop = {}
 
 -- Small props stay in the recess along the wall, away from doors and the through path.
 local goods = {
-    [118]={{Cargo.holzpalette,-4.76,0.49,4},{Rigging.tauschnecke,-3.65,0.55,0}},
+    [118]={{Cargo.holzpalette,-4.76,0.46,0},{Rigging.tauschnecke,-3.65,0.51,0}},
     [120]={{Yard.hoftonne,4.68,0.56,-8},{Yard.kartonbund,1.33,0.54,10}},
     [122]={{Yard.papierschnur,-2.14,0.38,7},{Yard.papierschnur,-1.69,0.47,-5}},
     [124]={{Garage.altreifen,5.63,0.57,0},{Garage.felge,4.96,0.5,-19}},

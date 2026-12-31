@@ -60,7 +60,7 @@ me.x, me.z = 0, 0
 step(0.1)
 assert(mixer.clears > reset and #mixer.events == strikes+1)
 local other = {id=2, x=4, z=0, state={}, speed=2}
-local avatar = {look={shoes=1}, motion={openAir=true, leap={height=0}, gait={feet={{},{}}}}}
+local avatar = {look={shoes=1}, motion={openAir=true, ground=0, leap={height=0}, gait={feet={{},{}}}}}
 client.actors.visible[2], client.scene.avatars[2] = other, avatar
 local function strike()
     local foot = avatar.motion.gait.feet[1]
@@ -71,8 +71,8 @@ local function strike()
 end
 motion.openAir = true
 strike()
-assert(last("stone").pan > 0.85)
-local level = last("stone").gain
+assert(last("leatherpaving").pan > 0.85)
+local level = last("leatherpaving").gain
 client.camera.yaw = math.pi
 other.state.floor = 2
 world.environment.weather[2], world.environment.weather[4] = 0.75, 0.85
@@ -81,10 +81,19 @@ assert(last("wet").pan < -0.85 and last("wet").gain < level * 0.2 and mixer.leve
 other.state.floor = 0
 avatar.motion.openAir = false
 strike()
-last("wood")
+last("leatherwood")
+other.x, other.z = 88, -5
+me.x, me.z = 84, -5
+step(0.12)
+step(0.12)
+strike()
+last("leathertile")
+me.x, me.z, other.x, other.z = 0, 0, 4, 0
+step(0.12)
+step(0.12)
 avatar.look.shoes = 4
 strike()
-last("soft")
+last("softwood")
 local count = #mixer.events
 for _, key in ipairs({"car", "bed", "sitting", "climb"}) do
     other.state[key] = 1

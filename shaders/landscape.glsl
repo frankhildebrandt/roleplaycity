@@ -65,7 +65,8 @@ void openGround(float dist, float wet, inout vec2 weights, inout vec3 color, ino
     furrows(dist, field, color, finish.normal);
 }
 
-// Blades share the meadow's tint but only sample grass. Blossoms keep their own colour.
+// Blades share the meadow's tint but only sample grass. They stand upright, so no pixel averages the grain of the ground
+// far away, and it fades out before it flickers. Blossoms keep their own colour.
 void blade(float dist, inout vec3 color, inout Finish finish) {
     if (secondary.y > 0.5) {
         color = petalShade(color, uv);
@@ -74,10 +75,10 @@ void blade(float dist, inout vec3 color, inout Finish finish) {
     vec3 up = finish.normal;
     float field;
     groundTint(noiseOn(level, 0.041), color, field);
-    color *= material(GRASS, level, vec2(0.0)).tone;
+    color *= mix(material(GRASS, level, vec2(0.0)).tone, vec3(1.0), smoothstep(5.0, 20.0, dist));
     furrows(dist, field, color, finish.normal);
-    color *= mix(1.0, mix(0.74, 1.20, uv.x), uv.y);
-    finish = Finish(up, 0.0, mix(1.0, mix(0.70, 1.0, uv.x), uv.y));
+    color *= mix(1.0, mix(0.84, 1.32, uv.x), uv.y);
+    finish = Finish(up, 0.0, mix(1.0, mix(0.82, 1.0, uv.x), uv.y));
 }
 
 // Match the hedge contour in scenery/nature/species.lua even on a 48 m terrain grid.

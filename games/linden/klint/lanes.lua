@@ -2,6 +2,7 @@ local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
 local Roads = require("games.linden.klint.lanes.roads")
+local Curve = require("games.linden.klint.lanes.curve")
 local Surface = require("games.linden.klint.lanes.surface")
 local Lantern = require("games.linden.klint.lanes.lantern")
 local Height = require("games.linden.klint.lanes.height")
@@ -18,13 +19,14 @@ local Span = require("games.linden.klint.lanes.span")
 local Lanes = {lift=Height.lift}
 local abs = math.abs
 local houses = require("games.linden.klint.oldtown").houses
+local free = require("games.linden.klint.oldtown.thresholds")
 local edges = Buckets.new(16)
 local horizon = {x=0,z=0}
 local meshes, solids, lamps = Buckets.new(48),Buckets.new(48),Buckets.new(48)
 
 local sections,corners = {},{}
 local function own(p)
-    if p.length then
+    if p.length and not p.arched then
         sections[#sections+1] = p
     elseif p.apron then
         Height.deck(p,p.apron,7.36,Surface.apronTop)
@@ -72,23 +74,29 @@ local function clear(p, street)
     return true
 end
 
--- Alternate verges, keeping the foot clear of driveways and the ends of the broad avenues.
+-- Alternate verges, keeping the foot clear of driveways, street doors and the ends of the broad avenues.
 local function lamp(p,style)
     local side = p.index%4 == 0 and 1 or -1
     local fixture = Lantern.profile(style,p.bridge)
+    local along = p.bridge == 3 and p.length/4 or 0
     if not p.bridge then
         local offset = side*Lantern.kerb
         local x,z = p.x+offset*p.s,p.z+offset*p.c
+        if not free(x,z,0.18) then
+            along = 1.4
+            x,z = x+along*p.c,z-along*p.s
+        end
         local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
         if not Entries.clear(x,z) then return end
         if (dx<avenue or dz<avenue) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then return end
-        solid(p,0,offset,0.36,0.36,fixture.y-0.05)
+        solid(p,along,offset,0.36,0.36,fixture.y-0.05)
     end
     p.lamp,p.lantern = side,fixture
-    p.shift = p.bridge == 3 and p.length/4 or 0
+    p.shift = along
 end
 
-local function section(a,b,street,bridge,index)
+-- Fixtures and wear follow the arc of a lane. Its asphalt comes from the finer path in Roads.
+local function section(a,b,street,bridge,index,arc)
     local dx,dz = b.x-a.x,b.z-a.z
     local length = math.sqrt(dx*dx+dz*dz)
     if length == 0 then return end
@@ -96,8 +104,9 @@ local function section(a,b,street,bridge,index)
     local style = street and street.style
     for i = 1,count do
         local t = (i-0.5)/count
+        local at = arc and Curve.at(arc,t) or {x=a.x+dx*t,z=a.z+dz*t,dx=dx/length,dz=dz/length}
         local p = {
-            x=a.x+dx*t, y=0, z=a.z+dz*t, c=dx/length, s=-dz/length, yaw=math.atan2(-dz,dx),
+            x=at.x, y=0, z=at.z, c=at.dx, s=-at.dz, yaw=math.atan2(-at.dz,at.dx), arched=arc~=nil,
             length=length/count, index=index+i, bridge=bridge, flare=a.flare, span=length, mid=length*(t-0.5),
             worn=style == "tenement" or style == "estate" or style == "quay",
         }
@@ -121,7 +130,7 @@ local function section(a,b,street,bridge,index)
 end
 
 for _, lane in ipairs(Roads.lanes) do
-    for i=2,#lane.points do section(lane.points[i-1],lane.points[i],lane,nil,i) end
+    for i=2,#lane.points do section(lane.points[i-1],lane.points[i],lane,nil,i,lane.arcs[i-1]) end
 end
 
 -- Keep the abutments near the actual shoreline so cross streets on land remain open.

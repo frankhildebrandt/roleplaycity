@@ -20,18 +20,18 @@ function Clubs.replace(b)
     if not site then return end
     assert(not (b.rebuilt or b.store or b.shop or b.homes or b.levels or b.frontage.brand),b.address)
     assert(b.facing==1 and b.z+b.d/2==site.origin.z,b.address)
-    assert(math.abs(b.x-site.origin.x)+7<b.w/2 and b.d>Shell.back,b.address)
+    assert(math.abs(b.x-site.origin.x)+7<b.w/2 and b.d>Shell.back(site),b.address)
     b.club = site
     return true
 end
 
 function Clubs.install(objects)
     for _,p in ipairs(Sites) do
-        Structure.entrance(objects,p.origin,Threshold.track,Threshold.base)
+        Structure.entrance(objects,p.origin,Threshold.track,Threshold.base,p.glass)
         local site = objects:group(p.origin)
         designs[p.id].furnish(site)
         require("games.linden.klint.clubs.crew").stand(objects,p)
-        rooms(site,nil,Shell.seam,true)
+        rooms(site,nil,Shell.seam(p),true)
     end
 end
 
@@ -45,13 +45,8 @@ function Clubs.populate(cell)
     end
 end
 
-local stage = designs.rubyrooms.stage
 local ruby = Sites["7 East Cut Avenue"].origin
-function Clubs.ground(x,z)
-    if math.abs(x-ruby.x-stage.x)<=stage.w/2 and math.abs(z-ruby.z-stage.z)<=stage.d/2 then
-        return stage.y
-    end
-end
+function Clubs.ground(x,z) return designs.rubyrooms.ground(x-ruby.x,z-ruby.z) end
 
 function Clubs.draw(g,cell,detail)
     local b = cell.clubHouse
@@ -74,9 +69,9 @@ end
 function Clubs.lights(renderer,cell,power)
     if not cell.clubHouse then return end
     local p = cell.clubHouse.club
-    local lamp = Interior.lamp(renderer,p.origin,Shell.seam)
+    local lamp = Interior.lamp(renderer,p.origin,Shell.seam(p))
     designs[p.id].lights(lamp)
-    Rooms.fixtures(lamp,Shell.seam)
+    Rooms.fixtures(lamp,Shell.seam(p))
     if power>0 and p.id~="rubyrooms" then
         lamp(0,2.52,1.58,5.6,p.light,1.68*power)
     end

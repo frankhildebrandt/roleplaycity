@@ -20,6 +20,7 @@ vec3 position;
 #include "light.glsl"
 #include "albedo.glsl"
 #include "daylight.glsl"
+#include "halls.glsl"
 #include "shadows.glsl"
 #include "backlight.glsl"
 #include "material_list.glsl"
@@ -187,6 +188,7 @@ void main() {
     recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
     setDaylight(position.xz);
+    dimHalls();
     if (submerged() && (tagged(0x08) || tagged(0x07))) {
         finalColor = vec4(exposed(underside(normalize(offset), length(offset))), 1.0);
         return;
@@ -387,6 +389,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
+    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag(), around.y)));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

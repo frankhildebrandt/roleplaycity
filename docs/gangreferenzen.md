@@ -7,7 +7,7 @@ Die Bewegungen entstehen aus den [Schrittwerten](../games/linden/character/anima
 | Quelle | Verwendet für | Bedingungen |
 | --- | --- | --- |
 | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) | Becken, Rumpf, Schultern, Arme | „This dataset of motions is free for all uses.“ Produkte mit den Daten dürfen verkauft werden, die Daten selbst nicht, auch nicht umgewandelt ([Startseite, Webarchiv](https://web.archive.org/web/2024/http://mocap.cs.cmu.edu/)). |
-| Fukuchi, Fukuchi, Duarte: [Gehen](https://doi.org/10.6084/m9.figshare.5722711), [Aufsatz](https://doi.org/10.7717/peerj.4640) | Hüfte, Knie und Sohle bei 1,6 m/s | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Fukuchi, Fukuchi, Duarte: [Gehen](https://doi.org/10.6084/m9.figshare.5722711), [Aufsatz](https://doi.org/10.7717/peerj.4640) | Hüfte, Knie und Sohle bei 1,6 m/s, auch als Zielwerte für Oberschenkel und Knie im Test | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Fukuchi, Fukuchi, Duarte: [Laufen](https://doi.org/10.6084/m9.figshare.4543435), [Aufsatz](https://doi.org/10.7717/peerj.3298) | Hüfte, Knie und Sohle bei 2,5, 3,5 und 4,5 m/s | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 > The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
@@ -33,6 +33,7 @@ Die Ausgabe entspricht den Zielwerten in [animation_reference.lua](../tests/anim
 
 ## Was die Messung zeigt
 
+- Beim Aufsetzen ist das vordere Knie fast gestreckt. Die CMU-Skelette zeigen dort rund 28 Grad Beugung und strecken das Knie nie ganz. Für Oberschenkel und Knie gelten deshalb die Laborwinkel von Fukuchi.
 - Beim Gehen pendelt das Becken über das Standbein. Der Ellbogen beugt sich beim Vorschwingen um etwa 17 Grad um seinen Mittelwert.
 - Beim Joggen dreht das Becken fast entgegengesetzt zum Gehen: Die linke Seite liegt beim Aufsetzen des linken Fußes zurück. Die Hüften heben und senken sich um je 4,4 cm. Der Rumpf neigt sich rund 14 Grad nach vorn, der Ellbogen bleibt bei etwa 110 Grad.
 - Schultern und Becken drehen gegeneinander. Die Arme führen der Schulter beim Joggen deutlich voraus.
@@ -45,13 +46,41 @@ Die Ausgabe entspricht den Zielwerten in [animation_reference.lua](../tests/anim
 | [Laufband](https://mixkit.co/free-stock-video/slow-motion-of-a-woman-in-sportswear-jogging-on-a-47878/) | Der Oberkörper dreht sichtbar mit, die Fäuste pendeln zwischen Hüfte und Brust, der Zopf schwingt nach. | nur der Oberkörper |
 | [Gehen auf dem Laufband](https://mixkit.co/free-stock-video/athlete-walking-on-the-treadmill-14691/) | In Seitenansicht setzt die Ferse zuerst auf. Vor dem Vorschwingen löst sich der hintere Fuß über den Ballen, das Knie beugt sich. | nur Unterschenkel und Schuhe |
 | [Gehen von schräg hinten](https://mixkit.co/free-stock-video/elderly-man-walking-on-a-treadmill-26274/) | Die Fersen kommen abwechselnd auf, die Standphase reicht über die Körpermitte hinaus. | die Hände stützen sich ab |
+| [Junger Mann mit Kopfhörern](https://mixkit.co/free-stock-video/young-man-walking-listening-to-music-from-his-headphones-4855/) | Ganzer Körper von der Seite: Das vordere Bein ist beim Aufsetzen fast gestreckt, die Fußspitze zeigt nach oben und die hintere Ferse ist schon oben. Das Spielbein beugt sich neben dem Standbein stark. | ruhiges Tempo |
+| [Frau mit Koffer](https://mixkit.co/free-stock-video/woman-on-her-phone-walking-with-a-suitcase-46586/) | Absatzstiefel von vorn: Die Füße treffen fast eine Linie, die Hüfte wandert über das Standbein, der Rumpf bleibt aufrecht. | ein Arm hält das Telefon, einer zieht den Koffer |
+| [Stilettos auf Stufen](https://mixkit.co/free-stock-video/feet-in-high-heels-of-a-woman-walking-down-steps-35987/) | Der Fuß bleibt gestreckt. Die Sohle setzt fast flach auf und rollt kaum ab. | nur die Füße |
+| [Treppe in Absatzschuhen](https://mixkit.co/free-stock-video/close-up-of-a-woman-wearing-high-heels-running-up-49513/) | Die Ferse des Standfußes bleibt hoch, die Füße stehen eng beieinander. | nur die Beine, von hinten |
 | [Weg im Park](https://mixkit.co/free-stock-video/man-walking-and-running-through-a-park-path-28879/), [Mann in Sportkleidung](https://mixkit.co/free-stock-video/man-in-sportswear-walking-through-a-park-32614/) | kaum Einzelheiten | Figur sehr klein bzw. Hände in den Taschen |
 
 Die Videos dienten nur zum Hinsehen. Sie sind nicht Teil des Projekts.
 
+## Absätze
+
+Die Neigung des Fußes im Schuh steuert den Gang stufenlos. Ein Plateau hebt den Fuß, ohne ihn zu neigen, und ändert deshalb fast nichts. Die Werte stehen als `heels` in den [Schrittwerten](../games/linden/character/animation/tempo.lua). Von den Studien wurden nur Zusammenfassungen und Tabellen gelesen.
+
+| Studie | Befund |
+| --- | --- |
+| [PLOS ONE 2025](https://doi.org/10.1371/journal.pone.0327250), 4,9 cm gegen Sportschuhe | Der Doppelschritt schrumpft von 143,9 auf 130,4 cm, der Sohlenwinkel beim Aufsetzen von 29,9 auf 24,2 Grad und beim Abstoß von 78,3 auf 62,3 Grad. |
+| [Medicine 2025](https://doi.org/10.1097/md.0000000000046762) | Das Knie ist beim Aufsetzen 7,6 Grad stärker gebeugt. |
+| [Gait & Posture 2017](https://doi.org/10.1016/j.gaitpost.2017.09.034) | Das Becken dreht sich stärker. |
+| [Life 2026](https://doi.org/10.3390/life16060977), 75 Frauen | Der Fuß steht etwas länger. Bei 8 cm wurde der Schritt hier nicht kürzer. |
+
+Die Studien widersprechen sich bei der Schrittlänge. Das Spiel gibt das Tempo vor. Dort wird der Schritt kürzer und dafür schneller.
+
+## Bilder und Prüfung
+
+```sh
+./build/roleplaycity check3d gait_sheet flach cut=2
+./build/roleplaycity check3d gait_sheet hoch cut=29
+./build/roleplaycity test gait_shoes
+```
+
+`gait_sheet` zeigt einen ganzen Zyklus in zehn Phasen von der Seite, von vorn und von hinten unter `build/gait`. Tempo, Gehstil und Richtung lassen sich mit `speed=`, `walk=` und `course=` ändern. [gait_shoes](../tests/gait_shoes.lua) prüft Bodenkontakt, Rutschen, das gestreckte Knie und den Einfluss der Absatzhöhe.
+
 ## Grenzen
 
-- Eine Seitenansicht des ganzen Körpers beim alltäglichen Gehen fehlt als Video. Dafür stehen die CMU-Messungen.
+- Für Rückwärts- und Seitwärtsgehen gibt es weder Video noch Messreihe. Die kürzeren Schritte und der Auftritt über die Fußspitze sind gestaltet.
+- Die Schuhdaten enthalten kein Gewicht und keine Steifigkeit. Schwere Stiefel ändern den Gang deshalb nicht.
 - Oberhalb von 4,5 m/s gibt es keine Messwerte. Rennen und Sprinten setzen den Verlauf fort.
 - Die sechs Gehstile sind gestaltet. Für sie gibt es keine Messreihe.
 - Auf den Holzstegen rasten die Sohlen auf einzelnen Stufen ein. Auf anderen Treppen kann die Figur der durchgehenden begehbaren Schräge folgen.

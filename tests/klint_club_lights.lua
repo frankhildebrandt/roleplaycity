@@ -19,7 +19,7 @@ local function light(color,level)
 end
 
 -- Use the room lights sent to the renderer, including the interior dimmer.
-local function room(address,power)
+local function room(address,power,count)
     local site = Clubs.sites[address]
     local lamps = {origin=site.origin}
     function lamps:light(x,y,z,r,color,level,open)
@@ -30,7 +30,7 @@ local function room(address,power)
         self[#self+1] = lamp
     end
     Clubs.lights(lamps,{clubHouse={club=site}},power)
-    assert(#lamps==8,address)
+    assert(#lamps==count,address)
     return lamps
 end
 
@@ -100,16 +100,55 @@ local function lens(lamps,color,x,z,direction)
     error("Missing Aftercut filter")
 end
 
+-- Ruby Rooms stays dark between small islands of light. Each spot gives its place, the side a face turns to, the least
+-- light without and with the shadow atlas and the most light allowed.
+local spots = {
+    {"Guest at the bar",{-3.16,1.27,-3.2,-1,0},0.18,0.19,0.29},
+    {"Bartender",{-5.3,1.55,-3.2,1,0},0.23,0.24,0.36},
+    {"Jo",{6.05,1.58,-5,0,-1},0.03,0.05,0.09},
+    {"Jo's record",{3.43,0.996,-5.4},0.02,0.07,0.13},
+    {"Ruby second deck",{6.27,0.996,-5.4},0.018,0.058,0.11},
+    {"Seat at the runway",{-2.17,1.27,-11.75,1,0},0.1,0.24,0.37},
+    {"Seat at the tip",{0.08,1.27,-6.75,0,-1},0.006,0.14,0.23},
+    {"West bench",{-6.46,1.27,-9.07,1,0},0.024,0.032,0.06},
+    {"East bench",{6.46,1.27,-12.37,-1,0},0.008,0.032,0.06},
+    {"Cabin",{6.5,1.27,-15.3,-1,0},0.05,0.11,0.2},
+    {"Make-up mirror",{-1,1.27,-22.05,0,-1},0.43,0.53,0.85},
+    {"Stage",{-0.7,0.47,-15.2},0.14,0.2,0.32},
+    {"Runway",{-0.7,0.47,-11},0.095,0.27,0.42},
+    {"Stage steps",{-3,0.32,-13.8},0.02,0.1,0.17},
+    {"Lobby",{-0.9,0.02,-2},0.01,0.085,0.15},
+    {"Main aisle",{1.85,0.02,-9},0,0.03,0.06},
+    {"Cabin corridor",{3.6,0.02,-18},0.014,0.105,0.18},
+}
+local function redLight(lamps,reach)
+    for _,spot in ipairs(spots) do
+        local name,at,low,shaded,high = unpack(spot)
+        local level = sample(lamps,reach,unpack(at))
+        assert(level>=(reach==1 and low or shaded) and level<high,("%s is lit at %.3f"):format(name,level))
+    end
+    -- The old hall had a mean of 0.328 without and 0.500 with the atlas.
+    local o,sum = lamps.origin,0
+    for i=-13,13 do
+        for j=9,27 do
+            local x,z = i/2,-j/2
+            sum = sum+sample(lamps,reach,x,(Clubs.ground(o.x+x,o.z+z) or 0)+0.02,z)
+        end
+    end
+    local mean = sum/(27*19)
+    assert(mean>(reach==1 and 0.012 or 0.065) and mean<(reach==1 and 0.02 or 0.10),"Ruby hall "..mean)
+    -- The runway and the bar draw the eye, the rest of the hall stays behind them.
+    assert(sample(lamps,reach,-0.7,0.47,-11)>3*mean,"The runway is lost in the hall")
+    assert(sample(lamps,reach,-3.16,1.27,-3.2,-1,0)>2.5*mean,"The bar is lost in the hall")
+end
+
 for power=0,1 do
-    local ruby = room("7 East Cut Avenue",power)
-    local cut = room("21 Civic Avenue",power)
+    local ruby = room("7 East Cut Avenue",power,22)
+    local cut = room("21 Civic Avenue",power,8)
     lens(cut,0x89dbf5,-0.7135,-12.45,1)
     lens(cut,0xff7855,2.1405,-7.55,-1)
     for _,reach in ipairs({1,1.9}) do
-        assert(sample(ruby,reach,-5.36,1.58,-16.10,0,1)>0.20,"Jo")
-        assert(sample(ruby,reach,-2.28,0.16,-10)>0.24,"Stage edge")
-        assert(sample(ruby,reach,-5.62,0.996,-15.74)>0.22,"Jo's record")
-        assert(sample(ruby,reach,-2.78,0.996,-15.74)>0.84,"Ruby second deck")
+        redLight(ruby,reach)
         assert(sample(cut,reach,5.34,1.58,-10.51,-1,0)>0.24,"Cam")
         assert(sample(cut,reach,3.783,0.46,-12.7,-1,0)>0.09,"Rear bass cabinet")
         assert(sample(cut,reach,4.87,1.156,-10.64)>0.15,"Cam's record")
@@ -119,7 +158,6 @@ for power=0,1 do
         local fader = sample(cut,reach,4.882,1.13,-9.802,nil,nil,"teal")
         assert(fader>(reach==1 and 0.216 or 0.308),"Teal fader")
         westBenches(cut,reach)
-        exposure(ruby,reach,reach==1 and 0.328 or 0.500)
         exposure(cut,reach,reach==1 and 0.220 or 0.393)
     end
 end

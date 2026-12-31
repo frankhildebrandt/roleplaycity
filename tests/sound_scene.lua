@@ -19,6 +19,7 @@ return function(mixer, body)
     sound:configure(Options.read())
     local function step(dt)
         figure:step(dt)
+        figure.motion.ground = world:height(player.x, player.z)
         world.environment.seconds = world.environment.seconds + dt
         sound:update(client, player, figure.time)
     end

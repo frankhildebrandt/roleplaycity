@@ -23,13 +23,15 @@ function Torso:balance(speed, turn, dt)
     self.bank = self.bank + (bank - self.bank) * (1 - exp(-7 * dt))
 end
 
--- Let the pelvis tip forward on heels while the feet carry weight.
+-- Let the pelvis tip forward on heels while the feet carry weight. On the way back hips and shoulders
+-- turn the other way.
 function Torso:hips(now, frame, gait, act)
     local phase, body, idle = frame.phase, frame.body, frame.idle
     local shift = idle.shift * (1 - gait.move) * body
     self.tilt = -0.085 * gait.arch * body * (1 - frame.air)
     self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * act.bow + self.tilt
-    self.yaw = now.turn * cos(phase - tau * now.turned) * body + 0.030 * shift + idle.twist + 0.074 * act.transfer
+    local swivel = now.turn * cos(phase - tau * now.turned) * frame.course
+    self.yaw = swivel * body + 0.030 * shift + idle.twist + 0.074 * act.transfer
     self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body + idle.tilt + 0.042 * act.transfer
     gait:turn(self.pitch, self.yaw, self.roll)
 end
@@ -46,7 +48,8 @@ function Torso:apply(now, frame, face, act, ease)
     local rest = lean - 0.18 * now.lean * body - 0.5 * act.bow
     local slouch = now.slouch * (body + 0.4 * seated) * ease
     local loose = body * (1 - 0.75 * act.load)
-    local yaw = now.twist * cos(phase - tau * now.twisted) * loose - 0.018 * self.shift + act.chest + 0.31 * frame.lead
+    local counter = now.twist * cos(phase - tau * now.twisted) * frame.course
+    local yaw = counter * loose - 0.018 * self.shift + act.chest + 0.31 * frame.lead
     local lie = 0.012 * self.shift + 0.8 * self.bank * body + idle.lie - 0.055 * act.transfer
     local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
