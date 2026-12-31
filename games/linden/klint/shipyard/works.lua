@@ -3,6 +3,10 @@ local Paint = require("games.linden.scenery.traces.paint")
 local iron, oxide = M.iron+0x323837, M.iron+0x753d30
 local brick, zinc = M.exterior(M.brick)+0x754334, M.iron+0x7d8079
 local pane = M.glass+0x36464c
+local fold = {
+    {-0.039,0}, {-0.024,0.82,M.iron+0x525751}, {-0.011,1,zinc},
+    {0.011,1,zinc}, {0.024,0.82,zinc}, {0.039,0,M.iron+0x6a6d66},
+}
 
 local function chimney(k,x,z,y,h)
     local sides = k.detail == 0 and 32 or k.detail == 1 and 16 or 9
@@ -19,12 +23,37 @@ local function chimney(k,x,z,y,h)
     k:post(x+2.01,y,z,0.131,h-1,zinc)
 end
 
+-- Press each rib out of the shutter face. The two shoulders bend back into the sheet.
+local function rib(k,y,x,u,p,q)
+    local a,b,c = y+fold[1][1],0.12,0.12
+    for i=2,#fold do
+        local dy,r,color = unpack(fold[i])
+        local v,d,e = y+dy,0.12+p*r,0.12+q*r
+        k:tri(x,a,b, u,a,c, u,v,e, color)
+        k:tri(x,a,b, u,v,e, x,v,d, color)
+        a,b,c = v,d,e
+    end
+end
+
 -- The apron is only 2.5 m deep. Wheel marks end short of the sill and the jambs lose paint at bumper height.
 local function loading(k,seed)
     local drift = seed%9-4
+    for i=1,16 do
+        local y = i*0.36
+        if i==2+seed%3 then
+            local x = (seed%2==0 and 1 or -1)*(1.32+drift*0.096)
+            rib(k,y,-3.59,x-0.42,0.08,0.08)
+            rib(k,y,x-0.42,x,0.08,0.043)
+            rib(k,y,x,x+0.63,0.043,0.08)
+            rib(k,y,x+0.63,3.59,0.08,0.08)
+        else
+            rib(k,y,-3.59,3.59,0.08,0.08)
+        end
+    end
     for s=-1,1,2 do
         local n = (seed+s)%5
         local x,y = s*3.71,0.78+n*0.12
+        k:bevel(x,3.07,0.21,0.27,6.096,0.42,M.iron+0x9e672c,0.02,0.014)
         k:tri(x-0.108,y+0.058,0.425,x-0.024,y-0.31-n*0.058,0.425,x+0.096,y,0.425,oxide)
         Paint.face(k,x,y,0.43,0.215,0.051,zinc,-9*s)
         Paint.face(k,x+s*0.061,y-0.105,0.43,0.083,0.046,iron,14*s)
@@ -70,8 +99,6 @@ local function wall(k,w,d,h,seed)
     k:box(0,3.02,z,7.23,6,0.24,iron)
     k:box(0,6.26,z+0.63,8.48,0.29,1.68,oxide)
     if k.detail == 0 then
-        for i = 1,16 do k:box(0,i*0.36,z+0.14,7.03,0.032,0.12,zinc) end
-        for s = -1,1,2 do k:box(s*3.71,2.77,z+0.21,0.27,5.51,0.42,0x9e672c) end
         loading(k:at(0,0,z),seed)
         k:box(0,6.1,z+0.92,2.11,0.12,0.24,0x18ffce8b)
     end
