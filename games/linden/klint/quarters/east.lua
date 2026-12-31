@@ -80,21 +80,30 @@ local function bindery(k)
     end
 end
 
--- Jogakbo-inspired panels share the seams of a stainless steel canopy.
+-- Leave the outer rear corner of each roof open for the downpipe and its flared sockets.
 local function canopy(k,side)
-    k:box(0,3.17,0.71,5.38,0.15,1.58,steel)
+    k:box(0,3.17,0.85,5.38,0.15,1.3,steel)
+    k:box(-side*0.36,3.17,0.06,4.66,0.15,0.28,steel)
     k:box(0,2.84,1.43,4.74,0.67,0.092,steel)
     k:box(0,2.5,1.445,4.78,0.047,0.11,0x018aead8)
+    -- Keep the jogakbo front on the same plane. Only the near mesh needs its raised edges.
+    local function panel(x,y,w,h,tint)
+        if k.detail==0 then
+            k:box(x,y,1.49,w,h,0.043,M.backlit+tint)
+        else
+            face(k,x,y,1.5115,w,h,M.backlit+tint)
+        end
+    end
     local shades = {0x499c93,0xffcb76,0xd97162,0x98c9ad,0xffead0}
     local edge = -2.35
     for i,w in ipairs({0.68,1.17,0.51,0.91,1.43}) do
         local x,h = side*(edge+w/2),0.17+(i*2)%5*0.075
-        k:box(x,2.54+h/2,1.49,w-0.033,h,0.043,M.backlit+shades[i])
-        k:box(x,2.85+h/2,1.49,w-0.033,0.57-h,0.043,M.backlit+shades[(i+2)%5+1])
+        panel(x,2.54+h/2,w-0.033,h,shades[i])
+        panel(x,2.85+h/2,w-0.033,0.57-h,shades[(i+2)%5+1])
         edge = edge+w
     end
     for i=-1,1 do
-        local x = i*2.55
+        local x = i*(i==side and 2.48 or 2.55)
         k:box(x,1.82,0.14,0.27,2.58,0.31,jade)
         if k.detail==0 then
             for j=1,9 do k:box(x,0.54+j*0.27,0.299,0.27,0.018,0.018,steel) end
