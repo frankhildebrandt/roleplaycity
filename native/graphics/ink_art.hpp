@@ -19,7 +19,7 @@ class Artwork {
         const Color* pixels;
         std::vector<Color> storage;
     };
-    std::array<Level, 8> levels;
+    std::vector<Level> levels;
     bool flash, wrap;
 
     static Color mix(Color a, Color b, float t) {
@@ -43,8 +43,18 @@ class Artwork {
     }
 
     Artwork(int motif, bool repeated) : flash(motif < 32), wrap(repeated) {
-        const int inset = wrap ? (cell - bandWidth) / 2 : 0;
-        levels[0] = {cell - 2 * inset, cell, InkSheet::stride, InkSheet::load(motif) + inset, {}};
+        const bool engraved = motif >= EngravedSheet::first;
+        const int side = engraved ? EngravedSheet::side : cell;
+        const int inset = wrap ? (cell - bandWidth) / 2 * side / cell : 0;
+        const int width = side - 2 * inset;
+        // Both kinds end with a pair of rows. Pixel pointers stay valid because no level is added later.
+        levels.resize(engraved ? 9 : 8);
+        if (engraved) {
+            levels[0] = {width, side, width, nullptr, EngravedSheet::load(motif, inset)};
+            levels[0].pixels = levels[0].storage.data();
+        } else {
+            levels[0] = {width, side, InkSheet::stride, InkSheet::load(motif) + inset, {}};
+        }
         for (size_t i = 1; i < levels.size(); ++i) {
             const auto& src = levels[i - 1];
             auto& dst = levels[i];
@@ -75,11 +85,12 @@ class Artwork {
     }
 
     int lod(Vector2 dx, Vector2 dy) const {
-        const float aspect = float(levels.front().width) / cell;
+        const auto& base = levels.front();
+        const float aspect = float(base.width) / base.height;
         dx.x *= aspect;
         dy.x *= aspect;
-        const float footprint = std::max(Vector2LengthSqr(dx), Vector2LengthSqr(dy)) * cell * cell;
-        return std::min(7, int(0.5f * std::log2(std::max(1.0f, footprint))));
+        const float footprint = std::max(Vector2LengthSqr(dx), Vector2LengthSqr(dy)) * base.height * base.height;
+        return std::min(int(levels.size()) - 1, int(0.5f * std::log2(std::max(1.0f, footprint))));
     }
 
     Color sample(int dye, Vector2 p, int level) const {

@@ -96,6 +96,7 @@ for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key)
 for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 1) end
 for _, key in ipairs(Dyes.fields) do detail(key, #Dyes.labels[key], 1) end
 detail("eyeStyle", #Cosmetics.labels.eyeStyle, 1)
+for _, field in ipairs(Cosmetics.fields) do detail(field[1], #Cosmetics.labels[field[1]], 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(Face.fields) do detail(key, Face.limits[key], Face.neutral[key]) end
 for _, key in ipairs(details) do

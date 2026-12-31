@@ -12,8 +12,9 @@ using namespace rpc::tattoos;
 using rpc::InkCanvas;
 using Pixels = std::vector<Color>;
 constexpr int side = InkCanvas::side;
-constexpr std::array<int, 16> bands{65,  69,  122, 127, 131, 132, 235, 236,
-                                    237, 238, 239, 240, 241, 242, 243, 244};
+constexpr std::array<int, 24> bands{65,  69,  122, 127, 131, 132, 235, 236,
+                                    237, 238, 239, 240, 241, 242, 243, 244,
+                                    341, 342, 343, 344, 345, 346, 347, 348};
 
 inline void check(bool valid, const char* message) {
     if (!valid) throw std::runtime_error(message);
@@ -30,10 +31,11 @@ inline std::string code(int id, int body, int face, int mm, int rotation, int dy
             n /= 64;
         }
     };
-    write(0, id - 1, 1);
-    write(1, (id - 1) / 64 * 12 + dye, 1);
+    const int index = (id - 1) % 320, block = (id - 1) / 320;
+    write(0, index, 1);
+    write(1, index / 64 * 12 + dye, 1);
     write(2, mm, 2);
-    write(4, rotation, 2);
+    write(4, rotation + 1024 * block, 2);
     write(6, body + 3 * ((100 - strength) / 5), 1);
     write(7, face, 3);
     write(10, u, 2);

@@ -72,6 +72,18 @@ function Journal.discard(store, player)
     if store and store.ink then store.ink[player.name] = nil end
 end
 
+-- Several stencils may cross a page border. Every page keeps the checksum at its own end.
+local function append(book, data)
+    local first = 1
+    while first <= #data do
+        local i = math.floor(book.count/Layer.batch)+1
+        local part = data:sub(first, first+(Layer.batch-book.count%Layer.batch)*Layer.bytes-1)
+        book.pages[i] = (book.pages[i] or "") .. part
+        book.count, book.sum = book.count+#part/Layer.bytes, Layer.check(book.sum, part)
+        book.checks[i], first = book.sum, first+#part
+    end
+end
+
 function Journal.commit(profiles, player, data)
     local book, before = player.book, player.ink
     local sum
@@ -80,7 +92,7 @@ function Journal.commit(profiles, player, data)
             return false
         end
         sum = Layer.check(book.sum, data)
-        player.ink = ("%s@%013d.%08x"):format(book.base, book.count+1, sum)
+        player.ink = ("%s@%013d.%08x"):format(book.base, book.count+#data/Layer.bytes, sum)
     else
         player.ink = nil
     end
@@ -89,9 +101,7 @@ function Journal.commit(profiles, player, data)
         return false
     end
     if data then
-        local i = math.floor(book.count/Layer.batch)+1
-        book.pages[i] = (book.pages[i] or "") .. data
-        book.count, book.sum, book.checks[i] = book.count+1, sum, sum
+        append(book, data)
         if profiles and not profiles.store.path then
             local store = profiles.store
             store.ink = store.ink or {}

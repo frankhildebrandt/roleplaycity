@@ -9,7 +9,8 @@
 namespace rpc {
 // The original range is -1 to 1. Circumference and volume now extend two more thirds above that.
 // The opening is the depth of a visible neckline in metres, or zero under closed cloth.
-// Only that opening shows the cleavage.
+// Only that opening shows the cleavage. Taut cloth carries the depth of its own edge in metres and spans the middle
+// from one side to the other, while the skin below keeps its hollow.
 struct TorsoShape {
     int body{};
     float chest{};
@@ -23,6 +24,7 @@ struct TorsoShape {
     float opening{};
     float gather{};
     float sculpted{};
+    float taut{};
 };
 
 // Moves all layers in the same morphed bind space, in metres below the shoulder. Forward is -Z.
@@ -33,7 +35,7 @@ class TorsoField {
         : frame(shape.body == 2 ? female : male), opening(shape.opening), chest(range(shape.chest)),
           bust(unit(shape.bust)), extra(frame.more * std::max(0.0f, range(shape.bust) - 1)),
           neckline(std::clamp(shape.neckline, 0.0f, 1.0f)), cleavage(unit(shape.cleavage)),
-          gather(std::clamp(shape.gather, -1.0f, 2.0f)), sculpted(std::clamp(shape.sculpted, 0.0f, 1.0f)),
+          gather(std::clamp(shape.gather, -1.0f, 2.0f)), sculpted(std::clamp(shape.sculpted, 0.0f, 1.0f)), taut(shape.taut),
           left{unit(shape.bustL), unit(shape.liftL)}, right{unit(shape.bustR), unit(shape.liftR)} {}
 
     bool open() const { return opening > 0 && !still(); }
@@ -50,13 +52,14 @@ class TorsoField {
         const float cover = opening > 0 ? fade(opening - 0.05f + deepen, opening + 0.02f + deepen, h) : 1;
         Offset move = ribs(p.x, h, p.z);
         if (cover > 0) move = move + plain(p.x, h, p.z) * cover;
-        if (cover < 1) move = move + natural(p.x, h, p.z) * (1 - cover);
+        if (cover < 1) move = move + (taut > 0 ? spanned(p.x, h, p.z) : natural(p.x, h, p.z)) * (1 - cover);
         if (extra > 0) move.z -= projection(p.x, h, p.z);
         return move;
     }
 
     // Light reaching a point inside the neckline, from one in the open to zero deep in the fold between both sides.
     float light(const Offset& p) const {
+        if (taut > 0) return 1;
         const float press = std::max(0.0f, gather - 1.0f);
         const float reach = std::lerp(0.030f, 0.015f, press);
         const float limit = opening + 0.01f + 0.006f * press;
@@ -184,8 +187,18 @@ class TorsoField {
                 rest * hollow - size * whole + fold * (whole - form)};
     }
 
+    // Tight cloth rests on both sides and bridges the breastbone. Its edge gives way, the panel below it hardly does.
+    Offset spanned(float x, float h, float z) const {
+        const Offset close = natural(x, h, z);
+        const float reach = frame.apex - 0.010f * neckline;
+        if (std::abs(x) >= reach) return close;
+        const Offset a = natural(-reach, h, z), b = natural(reach, h, z);
+        const Offset chord = a + (b - a) * ((x + reach) / (2 * reach));
+        return close + (chord - close) * std::lerp(0.42f, 0.86f, fade(taut, taut + 0.055f, h));
+    }
+
     Frame frame;
-    float opening, chest, bust, extra, neckline, cleavage, gather, sculpted;
+    float opening, chest, bust, extra, neckline, cleavage, gather, sculpted, taut;
     Side left, right;
 };
 

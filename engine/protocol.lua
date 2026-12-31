@@ -1,6 +1,6 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 42, interval = 2, radio = "radio", phone = "phone"}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 44, interval = 2, radio = "radio", phone = "phone"}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
 Protocol.stateLimit, Protocol.requestLimit, Protocol.serviceLimit = 1024, 1024, 8196

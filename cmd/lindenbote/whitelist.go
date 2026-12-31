@@ -96,7 +96,7 @@ func (b *bot) checkWhitelist() error {
 		return err
 	}
 	var have int64
-	highest := -1
+	above := false
 	for _, role := range roles {
 		own := role.ID == b.guild
 		for _, id := range me.Roles {
@@ -104,16 +104,27 @@ func (b *bot) checkWhitelist() error {
 		}
 		if own {
 			have |= role.Permissions
-			highest = max(highest, role.Position)
+			above = above || role.ID != b.guild && outranks(role, target)
 		}
 	}
 	if have&(d.PermissionManageRoles|d.PermissionAdministrator) == 0 {
 		return errors.New("Dem Lindenboten fehlt das Recht „Rollen verwalten“")
 	}
-	if highest <= target.Position {
+	if !above {
 		return errors.New("Die Rolle des Lindenboten muss über der Whitelist-Rolle stehen")
 	}
 	return nil
+}
+
+// Discord creates every role at position 1. Among equals the older role, with the smaller ID, stands higher.
+func outranks(a, b *d.Role) bool {
+	if a.Position != b.Position {
+		return a.Position > b.Position
+	}
+	if len(a.ID) != len(b.ID) {
+		return len(a.ID) < len(b.ID)
+	}
+	return a.ID < b.ID
 }
 
 // The gateway has verified both players. Record the officer in Discord's audit log.

@@ -3,6 +3,7 @@ local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
+local Cosmetics = require("games.linden.character.cosmetics")
 local Face = require("games.linden.character.face")
 local trims, alterations, layers, fits = Collection.trims, Collection.alterations, Collection.layers, Collection.fits
 -- Features that only the spacious page stores, with their widths. Append new ones. Each dye has room for 255 shades.
@@ -18,7 +19,7 @@ for _, key in ipairs(Face.refined) do visage[#visage + 1] = {key, 4, steps = Fac
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8, blush = 4, eyeliner = 4, lashes = 4},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
@@ -30,7 +31,7 @@ for _, source in ipairs({Torso.scale, Face.scale}) do
     for key, steps in pairs(source) do Details.scale[key] = steps end
 end
 for _, key in ipairs(Face.refined) do Details.refined[key] = true end
-for _, group in ipairs({late, visage}) do
+for _, group in ipairs({late, visage, Cosmetics.fields}) do
     for _, field in ipairs(group) do
         if not field.steps then Details.late[#Details.late + 1] = field[1] end
     end
@@ -133,11 +134,13 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         local key, count, steps = field[1], roomy and field[2] or 0, field.steps
         local neutral = steps and 1 or defaults[key]
         local scale = roomy and not steps and Details.scale[key] or 1
-        local limit = roomy and (steps or limits[key]) or neutral
+        -- The smoky eyes were published with three bits. Later techniques add theirs in Cosmetics.higher.
+        local base = key == "eyeStyle" and 1 or nil
+        local limit = roomy and (steps or base and 2^count or limits[key]) or neutral
         assert(not roomy or (limit - 1) * scale < 2^count, key)
         slots[#slots + 1] = {
             key = key, bits = count, mask = 2^count - 1, scale = scale, default = (neutral - 1) * scale,
-            limit = limit, neutral = neutral, steps = steps, spacious = true,
+            limit = limit, neutral = neutral, steps = steps, base = base, spacious = true,
         }
         bits = bits + count
     end
@@ -147,6 +150,14 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
     end
     for _, field in ipairs(visage) do settle(field) end
+    -- Later styles of the make-up follow the finer face.
+    for _, slot in ipairs(Cosmetics.higher) do
+        local key, base, count = unpack(slot)
+        local pages = limits[key] / base
+        assert(pages % 1 == 0 and pages <= 2^count, key)
+        append(key, base, roomy and count or 0, roomy and pages or 1)
+    end
+    for _, field in ipairs(Cosmetics.fields) do settle(field) end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
@@ -252,7 +263,7 @@ function Details.new(keys, limits, defaults)
         end
         if size < 2 or size > maxSize + 1 or code:sub(-1) == symbols[0] then return false end
         local at, buffer, count, needed = base + 2, 0, 0, false
-        local extended, fine, current, localCuts, grown, neck = false, false, false, false, false, 0
+        local extended, fine, current, localCuts, grown, neck, style = false, false, false, false, false, 0, 0
         for i, slot in ipairs(slots) do
             while count < slot.bits do
                 if at <= #code then
@@ -282,6 +293,9 @@ function Details.new(keys, limits, defaults)
                 neck = neck + n * slot.base
                 if neck >= limits.neck then return false end
                 n = neck / Details.base.neck
+            elseif slot.key == "eyeStyle" then
+                style = style + n * slot.base
+                n = style
             end
             if not slot.base and n >= (slot.key == "coat" and 192 or latest[i].limit) then localCuts = true end
             if look then look[slot.key] = slot.steps and n / slot.steps or n + 1 end

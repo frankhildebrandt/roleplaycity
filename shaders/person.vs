@@ -102,12 +102,13 @@ void main() {
             n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
         }
         // Align both upper lash strips in the atlas and curl only the tips with the blink.
-        if (surface == 6 && detail.w == 3.0) {
+        int coat = surface == 6 ? int(detail.w) : 0;
+        if (coat == 3 || coat > 127) {
             vec2 lash = vertexTexCoord;
             if (vertexPosition.x < 0.0) lash += vec2(0.00435, -0.27011);
             float x = lash.x - 0.36;
             float tip = 1.0 - smoothstep(0.035, 0.155, lash.y - 1.13 * x * x);
-            point.xyz += tip * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
+            point.xyz += tip * (coat > 127 ? 0.7 * float(coat >> 7) : 1.0) * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
         }
         // The extra tattoo surface fills net openings behind the recessed waist of a garment.
         if (underNet && abs(point.x) < 0.28) {

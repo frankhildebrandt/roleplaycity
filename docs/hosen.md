@@ -3,7 +3,7 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 198 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 199 sind
 einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
 neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
@@ -192,7 +192,9 @@ an beiden Figuren übereinander.
 ## Streetwear aus Denim und Leder
 
 Der [Jeansgenerator](../scripts/characters/street/jeans.py) schreibt je Figur
-`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Alle sechs Schnitte
+`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Die Herzjeans 199 entsteht mit dem
+[Ripp-Trägertop](oberteile.md) im [eigenen Generator](../scripts/characters/street/hearts.py) und
+liegt in `street-hearts-male.glb` oder `street-hearts-female.glb`. Alle sieben Schnitte
 haben zwei offene, bewegliche Beinabschlüsse. Die
 [Taschen, Steppnähte und Beschläge](../scripts/characters/street/denim.py)
 folgen der fertigen Außenbahn.
@@ -205,6 +207,7 @@ folgen der fertigen Außenbahn.
 | 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
 | 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
 | 198 | Sperrstunde | Enge Lederhose mit zwei Druckknöpfen, freiem Reißverschluss und Schnürung am Schienbein |
+| 199 | Glutherz | Bodenlange, weite Beine aus stonewashed Denim mit ausgefransten Herzen entlang der Außenseite und silbernem Knopf |
 
 Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
 `Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)
@@ -217,9 +220,17 @@ Die [Lederhose](../scripts/characters/street/leather.py) 198 liegt am Bein an un
 schwingt deshalb nicht mit. Stoffart 48 zeichnet mattes Leder mit feiner Narbung,
 Nähten Ton in Ton und dunklem Metall.
 
+Bei der Herzjeans enthält `TEXCOORD_0` Meter: waagerecht den Bogen ab der äußeren
+Seitennaht, senkrecht die Tiefe unter der Hüfte. Der [Stoffshader](../shaders/street_fabrics.glsl)
+setzt damit die Herzen samt Fransen, die Waschung und die Sitzfalten auf den Stoff. Ein Teil der Herzen ist
+schwarz hinterlegt, die übrigen rahmen den blanken Denim. Farbe und Muster bleiben frei wählbar.
+An der Innennaht hat das Netz doppelte Punkte, damit kein Herz rückwärts um das Bein läuft.
+
 ```sh
 build/characters/venv/bin/python -B scripts/characters/street/jeans.py
 build/characters/venv/bin/python -B tests/street_jeans.py ./build/roleplaycity
+build/characters/venv/bin/python -B scripts/characters/street/hearts.py
+build/characters/venv/bin/python -B tests/street_hearts.py ./build/roleplaycity
 ```
 
 Der [Test](../tests/street_jeans.py) prüft in 63 Körperformen pro Figur die

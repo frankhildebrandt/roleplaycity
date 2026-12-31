@@ -5,6 +5,7 @@ local Clothing = require("games.linden.character.clothing")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Face = require("games.linden.character.face")
 local Catalog = require("games.linden.editor.catalog")
+local Dressing = require("games.linden.editor.dressing")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
 local Slots = require("games.linden.editor.slots")
@@ -183,27 +184,59 @@ local function facePages()
 end
 
 local function makeup()
-    local layout = facePage("Make-up", "Make-up")
-    assert(editor.section == Catalog.sectionCount(3) and editor.preview.player.yaw == 0)
-    for i, field in ipairs({"lipstick", "eyeshadow", "eyeStyle", "blush", "eyeliner", "lashes"}) do
-        local row = layout.rows[i]
-        assert(row.id == field and (row.names or row.options) == Cosmetics.labels[field])
-        editor:set(field, 1)
-        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.03) end
-        assert(editor.draft[field] == Look.limits[field])
+    local first = Catalog.sectionCount(3) - 6
+    assert(Catalog.rows(3, first).title == "Schatten" and Catalog.rows(3, first + 6).title == "Motive")
+    local painted = {}
+    for section = first, first + 6 do
+        local layout = facePage("Make-up", Catalog.rows(3, section).title)
+        assert(editor.section == section and editor.preview.player.yaw == 0)
+        for _, row in ipairs(layout.rows) do
+            if row.id ~= "freckles" then
+                assert(not painted[row.id] and row.label and (row.names or row.options) == Cosmetics.labels[row.id])
+                painted[row.id] = true
+                editor:set(row.id, 1)
+                click(row, 0.03)
+                assert(editor.draft[row.id] == Look.limits[row.id], row.id)
+            end
+        end
     end
+    for field in pairs(Cosmetics.labels) do assert(painted[field], field) end
     local before = Look.encode(editor.draft)
     press(string.byte("F"))
     local visible = Look.decode(editor.preview:selection(editor.draft, true))
     for field in pairs(Cosmetics.labels) do assert(visible[field] == Look.limits[field], field) end
     assert(editor.preview.clear and Look.encode(editor.draft) == before)
     press(string.byte("F"))
+    -- Shadow, liner and lashes come off one by one.
+    for title, field in pairs({Schatten = "eyeshadow", Liner = "eyeliner", Wimpern = "lashes"}) do
+        local row = facePage("Make-up", title).rows[1]
+        step({x = row.cx, y = row.cy, right = true})
+        assert(editor.draft[field] == 1)
+        for other in pairs(Cosmetics.labels) do assert(other == field or editor.draft[other] == visible[other], other) end
+        editor:set(field, Look.limits[field])
+    end
+    facePage("Make-up", "Motive")
     press(string.byte("R"))
-    assert(editor.draft.lashes == 1)
-    step({x = layout.rows[1].cx, y = layout.rows[1].cy, right = true})
-    assert(editor.draft.lipstick == 1)
     press(string.byte("E"))
-    assert(editor.section == 1)
+    assert(editor.draft.facePaint == 1 and editor.section == 1)
+    -- A style brings the pigment it needs, but never replaces a chosen one.
+    for style, base in pairs(Cosmetics.needs) do
+        local field, pigment = unpack(base)
+        for before = 1, 2 do
+            local look = Look.neutral()
+            look[field] = before
+            Dressing.set(look, style, 2)
+            assert(look[style] == 2 and look[field] == (before == 1 and pigment or 2), style)
+        end
+    end
+    -- The dice change one section alone.
+    editor:focus(first + 3)
+    local kept = Look.decode(Look.encode(editor.draft))
+    for _ = 1, 10 do editor:randomize() end
+    for _, field in ipairs(Look.fields) do
+        assert(field == "lipstick" or field == "lipStyle" or editor.draft[field] == kept[field], field)
+    end
+    editor:focus(1)
 end
 
 -- Exercise both ends of every picker and verify that no other slot changed.
@@ -220,7 +253,6 @@ local function chooseType(section)
 end
 
 local function wardrobe()
-    local Dressing = require("games.linden.editor.dressing")
     local style, seen = Layout.new(5), {}
     local originalDraft = Look.encode(editor.draft)
     local order = {}
@@ -462,7 +494,6 @@ end
 
 -- Old outfits may contain a hat under the animal head. Replacing it leaves the suit intact.
 local function sharedHead()
-    local Dressing = require("games.linden.editor.dressing")
     local Costumes = require("games.linden.character.costumes")
     for _, field in ipairs({"hat", "headwear"}) do
         for suit = 17, 19 do
@@ -795,7 +826,8 @@ press(string.byte("R"))
 assert(editor.draft.headOval == 1)
 press(string.byte("Q"))
 press(key.right)
-assert(editor.draft.lipstick == Look.decode(original).lipstick % Look.limits.lipstick + 1)
+assert(editor.draft.facePaint == Look.decode(original).facePaint % Look.limits.facePaint + 1)
+press(key.left)
 press(key.tab)
 press(key.tab)
 assert(Slots.of(editor.section).name == "Oberteil")

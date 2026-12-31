@@ -23,7 +23,7 @@ for page, name in ipairs(classic) do
     add(name, {unpack(book, first, first+7)})
 end
 -- Each sheet packs ten consecutive runs of previews in catalogue order.
-for _, name in ipairs({"atelier", "abgrund", "schicht", "betrieb", "revier"}) do
+for _, name in ipairs({"atelier", "abgrund", "schicht", "betrieb", "revier", "kupferstille"}) do
     local sheet = {name = name, offset = #Catalog.names}
     for _, group in ipairs(require("games.linden.tattoos." .. name)) do
         add(group.name, group.motifs, group.sizes, sheet)

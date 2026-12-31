@@ -290,6 +290,12 @@ function Editor:randomize()
         self.preview.zoom = 0
         return
     end
+    if Catalog.rows(self.page, self.section).makeup then
+        for _, row in ipairs(Catalog.rows(self.page, self.section)) do
+            Dressing.set(self.draft, row[1], math.random(Look.limits[row[1]]))
+        end
+        return
+    end
     if self.page == 5 then
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do
@@ -351,6 +357,7 @@ function Editor:cancel()
 end
 
 function Editor:finish()
+    if self.studio and Surface then Surface.forget() end
     self.studio, self.inventory = nil, nil
     self.sheet, self.form, self.registration, self.picker, self.rack = nil, nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil

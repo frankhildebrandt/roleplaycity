@@ -25,6 +25,8 @@ local function swatch(self, id, dye, x, y, size)
     self.tiles:draw(offset+math.floor(index/8)*16+index%8+1,x,y,size,size,0xffffff)
 end
 
+Gallery.swatch = swatch
+
 local function sample(self, area, id, selected, accent, caption)
     local fill = selected and accent or UI.hit(area,input.position()) and paper or 0xe9e5d9
     rect(area.x,area.y,area.w,area.h,7,fill)
@@ -42,7 +44,7 @@ function Gallery.browser(self, l, fonts, accent)
         sample(self,area,id,mark,accent,space)
         label(fonts.bold,group.name,area.cx,area.y+area.h-space/2-1,text,dark,area.w-7,"center")
     end
-    label(fonts.bold,"Rundum · 16 Bänder",l.x,598*l.scale,text+2,accent,l.size)
+    label(fonts.bold,"Rundum · "..#Catalog.bands.." Bänder",l.x,598*l.scale,text+2,accent,l.size)
     for i, area in ipairs(l.bands) do
         local id = Catalog.bands[i]
         sample(self,area,id,self.design.wrap and self.design.motif == id,accent)
@@ -65,6 +67,12 @@ function Gallery.palette(self, l, fonts, accent)
     end
     label(fonts.bold,name,l.x,l.dye.cy,tiny,soft,l.size*0.6)
     label(fonts.bold, Ink.colors[dye] or (dye == 9 and "Mehrfarbig" or "Schwarzweiß"), l.x+l.size, l.dye.cy, tiny, paper, l.size*0.4, "right")
+    Gallery.colors(self,l)
+end
+
+function Gallery.colors(self, l)
+    local design = self.design
+    local mx, my = input.position()
     for i, area in ipairs(l.colors) do
         local radius = math.min(area.h,area.w)*0.41
         local hot = UI.hit(area,mx,my)

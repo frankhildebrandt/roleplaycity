@@ -24,10 +24,11 @@
 #include <sol/sol.hpp>
 
 #include <algorithm>
-#include <unordered_map>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 
 namespace {
@@ -140,7 +141,8 @@ class Rig {
                                     weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
                                     weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
                                     weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f),
-                                    weights.get_or("gather", 0.0f), weights.get_or("sculpted", 0.0f)};
+                                    weights.get_or("gather", 0.0f), weights.get_or("sculpted", 0.0f),
+                                    weights.get_or("taut", 0.0f)};
         const rpc::FigureShape figure{
             weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
             weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
@@ -284,11 +286,27 @@ Surface::Surface(const std::string& path, int body, const std::string& code) {
     upload(pixels.image, body, code);
 }
 
+// Dragging a stencil rebuilds the same skin every frame. Decoding its photographs would take most of that time.
+namespace {
+std::map<std::string, std::unique_ptr<MeshImage>> fittings;
+
+Image fitting(const std::string& path) {
+    auto& skin = fittings[path];
+    if (!skin) skin = std::make_unique<MeshImage>(LoadImage(path.c_str()));
+    return ImageCopy(skin->image);
+}
+} // namespace
+
+void Surface::forget() {
+    fittings.clear();
+}
+
 // Only an empty path selects the illustrated torso. Never use a skin texture for that part.
 Surface::Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
-                 const InkCanvas& draft) {
+                 const InkCanvas& draft, bool pending) {
     MeshImage pixels(path.empty() ? GenImageColor(InkCanvas::side, InkCanvas::side, WHITE)
-                                  : LoadImage(path.c_str()));
+                     : pending ? fitting(path)
+                               : LoadImage(path.c_str()));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load tattoo surface");
     if (!code.empty()) applyTattoos(pixels.image, body, code);
     layers.compose(pixels.image, &draft);
@@ -445,14 +463,14 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
-                                "touches", &InkCanvas::touches);
+                                "stack", &InkCanvas::stack, "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&), Surface(int, const std::string&),
                                                 Surface(const Surface&, SheerMap&),
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
-                                                        const InkCanvas&, const InkCanvas&)>(),
-                              "patterns", &Surface::patterns);
+                                                        const InkCanvas&, const InkCanvas&, bool)>(),
+                              "patterns", &Surface::patterns, "forget", &Surface::forget);
     lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
                                [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front,
                                   sol::optional<std::string> shape) {
@@ -461,6 +479,7 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
                                [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); });
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
+                               "locate", &SkinMesh::locate,
 #ifdef RPC_GPU
                                "distantTriangles", &SkinMesh::distantTriangles, "triangles", &SkinMesh::triangles, "lodReady", &SkinMesh::lodReady,
 #endif

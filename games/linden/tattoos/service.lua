@@ -44,20 +44,21 @@ function Service.change(exchange, player, code)
     if sim.tick < (player.nextInk or 0) then return reply("busy") end
     player.nextInk = sim.tick + 30
     if (player.managed and not player.created) or not Studios.ready(player) then return reply("denied") end
-    if #code > 64 then return reply("invalid") end
-    local token, count, site, layer = code:match("^(%d+) (%d+) ([1-9]%d?) (%S+)$")
+    -- One visit may commit a whole page of stencils at once. All of them are stored, or none.
+    if #code > 32 + Layer.batch*Layer.bytes then return reply("invalid") end
+    local token, count, site, layers = code:match("^(%d+) (%d+) ([1-9]%d?) (%S+)$")
     if site and not Studios.get(tonumber(site)) then return reply("invalid") end
     if not site then token, count = code:match("^(%d+) (%d+) erase ALL$") end
     if not token then return reply("invalid") end
     if tonumber(token) ~= book.token or tonumber(count) ~= book.count then return reply("stale") end
     if site then
         if Studios.at(player) ~= tonumber(site) then return reply("denied") end
-        if not Layer.valid(layer, Look.decode(player.state.look).body) then return reply("invalid") end
+        if not Layer.page(layers, Look.decode(player.state.look).body) then return reply("invalid") end
     elseif not Studios.clinic(player) or not player.ink then
         return reply("denied")
     end
-    if not Journal.commit(sim.profiles, player, layer) then return reply("error") end
-    if layer then
+    if not Journal.commit(sim.profiles, player, layers) then return reply("error") end
+    if layers then
         exchange.painted[player.id] = player
         Stream.send(exchange, player, player)
     else

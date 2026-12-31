@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace fixture {
-// Exercise all five full banks and each of the four reserved values in the second digit.
+// Exercise both blocks of 320 IDs, their full banks and each reserved value in the second digit.
 inline void validateCodec() {
     Layer layer;
     for (int id = 1; id <= designs; ++id) {
@@ -19,7 +19,7 @@ inline void validateCodec() {
         check(!layer.decode(code(id, 1, 0, limit + 1, 0)), "Oversized layer accepted");
         check(layer.decode(code(id, 2, 0, 12, 0)) && !layer.decode(code(id, 2, 0, 11, 0)),
               "Lower size limit");
-        for (int angle : {360, 511, 512, 871, 872, 4095}) {
+        for (int angle : {360, 511, 512, 871, 872, 1023}) {
             const bool valid = layer.decode(code(id, 2, 0, 100, angle));
             check(valid == (repeat && (angle == 512 || angle == 871)), "Invalid band flag or angle");
             if (valid)
@@ -27,9 +27,11 @@ inline void validateCodec() {
                       "Wrong rotation");
         }
     }
-    for (int id = 321; id <= 384; ++id)
-        for (int dye = 0; dye <= 3; ++dye)
-            check(!layer.decode(code(id, 1, 0, 150, 0, dye)), "Reserved motif");
+    for (int id = designs + 1; id <= 1280; ++id)
+        check(!layer.decode(code(id, 1, 0, 150, 0)), "Reserved motif");
+    for (int turn : {0, 1024})
+        for (int dye = 60; dye <= 63; ++dye)
+            check(!layer.decode(code(1, 1, 0, 150, turn, dye)), "Reserved ink bank");
     for (int body : {1, 2}) {
         const int count = triangleCount(body);
         check(layer.decode(code(designs, body, count - 1, 1000, 0, 10, 4094, 1)), "Last face");
@@ -43,16 +45,17 @@ inline void validateCodec() {
 }
 
 // Test the full set of levels without relying on the production mip builder for the expected sums.
-inline void checkLevels(int id, bool wrap, const Color* first, int pitch) {
+inline void checkLevels(int id, bool wrap, const Color* first, int pitch, int side = 256) {
     const auto& art = Artwork::get(id - 1, wrap);
-    const int width = wrap ? 224 : 256;
+    const int width = wrap ? side / 8 * 7 : side;
+    const int count = side == 512 ? 9 : 8;
     int total = 0;
-    for (int y = 0; y < 256; ++y) {
+    for (int y = 0; y < side; ++y) {
         for (int x = 0; x < width; ++x) {
             auto expected = first[y * pitch + x];
             total += expected.a;
             if ((x + 3 * y) % 17 != 0) continue;
-            const Vector2 p{(x + 0.5f) / width, (y + 0.5f) / 256};
+            const Vector2 p{(x + 0.5f) / width, (y + 0.5f) / side};
             const auto ink = art.sample(9, p, 0);
             check(ink.a == expected.a, "Wrong source tile");
             if (id > 32) {
@@ -66,8 +69,8 @@ inline void checkLevels(int id, bool wrap, const Color* first, int pitch) {
         }
     }
     check(total > 0, "Empty motif");
-    for (int level = 0; level < 8; ++level) {
-        const int w = (width + (1 << level) - 1) >> level, h = 256 >> level;
+    for (int level = 0; level < count; ++level) {
+        const int w = (width + (1 << level) - 1) >> level, h = side >> level;
         int sum = 0;
         for (int y = 0; y < h; ++y) {
             for (int x = 0; x < w; ++x)
@@ -79,7 +82,7 @@ inline void checkLevels(int id, bool wrap, const Color* first, int pitch) {
                 check(std::memcmp(&next, &join, sizeof(Color)) == 0, "Mip changes across the band seam");
             }
         }
-        const float delta = float(sum) / (w * h) - float(total) / (width * 256);
+        const float delta = float(sum) / (w * h) - float(total) / (width * side);
         check(std::abs(delta) <= level + 0.01f, "Filter read outside the design");
     }
 }
@@ -103,6 +106,20 @@ inline void catalogue() {
             if (std::find(bands.begin(), bands.end(), id) != bands.end())
                 checkLevels(id, true, start + 16, image.width);
         }
+    }
+    // Expand the engraved coverage here, independently of the loader.
+    rpc::MeshImage plate(LoadImage("assets/characters/ink/kupferstille.png"));
+    check(plate.image.data && plate.image.width == 4096 && plate.image.height == 4096 &&
+              plate.image.format == PIXELFORMAT_UNCOMPRESSED_GRAYSCALE,
+          "Engraved sheet");
+    const auto* coverage = static_cast<const uint8_t*>(plate.image.data);
+    Pixels tile(512 * 512);
+    for (int id = 321; id <= designs; ++id) {
+        const int index = id - 321;
+        for (int i = 0; i < 512 * 512; ++i)
+            tile[i] = {8, 8, 8, coverage[(index / 8 * 512 + i / 512) * 4096 + index % 8 * 512 + i % 512]};
+        checkLevels(id, false, tile.data(), 512, 512);
+        if (id >= 341 && id <= 348) checkLevels(id, true, tile.data() + 32, 512, 512);
     }
 }
 } // namespace fixture
