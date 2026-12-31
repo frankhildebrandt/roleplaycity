@@ -32,6 +32,7 @@ if arg[2] == "marsh" then return require("tests.marsh_graphics") end
 if arg[2] == "districts" then return require("tests.city_graphics") end
 if arg[2] == "summer" then return require("tests.summer_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
+if arg[2] == "microdetails" then return require("tests.microdetails_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end
 if arg[2] == "fishery" then return require("tests.fishery_graphics") end
