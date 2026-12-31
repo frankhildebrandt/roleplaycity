@@ -53,7 +53,7 @@ for i = 1, count do
                and levels[2].triangles > levels[3].triangles, id)
         if id:match("^kneipe_") then
             own = own + 1
-            local batches = id == "kneipe_wasserglas" and 2 or 1
+            local batches = (id == "kneipe_wasserglas" or id == "kneipe_wasserglas_benutzt") and 2 or 1
             for _, level in ipairs(levels) do assert(level.batches == batches, id) end
         end
     end

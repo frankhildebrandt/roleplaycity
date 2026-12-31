@@ -10,6 +10,7 @@ from scripts.objects.glb import Source
 from scripts.objects.transform import cross, dot, instances
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets/objects"
+GLASSES = {"kneipe_wasserglas", "kneipe_wasserglas_benutzt"}
 
 
 def edge(a, b):
@@ -25,11 +26,11 @@ class KuttermondTest(unittest.TestCase):
         finishes = {}
         for key in ("flaschenoeffner", "kronkorken", "bon", "wasserglas_benutzt"):
             source = Source((ASSETS / ("kneipe_" + key) / "model.glb").read_bytes())
-            material, = source.doc["materials"]
+            material = source.doc["materials"][0]
             finishes[key] = material["pbrMetallicRoughness"]
             for name, mesh, _ in instances(source):
                 with self.subTest(asset=key, lod=name):
-                    part, = mesh["primitives"]
+                    part = mesh["primitives"][0]
                     bounds = source.element("accessors", part["attributes"]["POSITION"])
                     self.assertAlmostEqual(bounds["min"][1], 0, places=6)
         self.assertIn("metallicRoughnessTexture", finishes["flaschenoeffner"])
@@ -44,7 +45,7 @@ class KuttermondTest(unittest.TestCase):
                 folder = ASSETS / name
                 manifest = (folder / "manifest.lua").read_text()
                 source = Source((folder / "model.glb").read_bytes())
-                self.assertEqual(len(source.doc["materials"]), 2 if name == "kneipe_wasserglas" else 1)
+                self.assertEqual(len(source.doc["materials"]), 2 if name in GLASSES else 1)
                 self.check_texture(source)
                 levels = list(instances(source))
                 self.assertEqual([key for key, _, _ in levels], ["LOD0", "LOD1", "LOD2"])

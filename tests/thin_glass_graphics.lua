@@ -7,7 +7,8 @@ window.limit(0)
 local renderer = Renderer.new(512, require("engine.client.shader"))
 local tumbler = StaticModel.new("assets/objects/kneipe_wasserglas/model.glb")
 local goblet = StaticModel.new("assets/objects/restaurant_glas/model.glb")
-local glasses = {tumbler, goblet}
+local used = StaticModel.new("assets/objects/kneipe_wasserglas_benutzt/model.glb")
+local glasses = {tumbler, goblet, used}
 local blocker = Geometry.new()
 blocker:box(0, .86, 1, .32, .36, .12, 0x2065b4)
 blocker:upload()

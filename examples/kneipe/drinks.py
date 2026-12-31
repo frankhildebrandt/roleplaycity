@@ -46,7 +46,7 @@ def pils(m):
             m.circle("stamp", (0, .001, 0), .021, 14)
 
 
-def wasserglas(m):
+def wasserglas(m, *, used=False):
     """Keep the heavy foot and roll the lip around an open, empty tumbler."""
     n = m.detail(24, 8, 6)
     seat, edge = (.015, .035), (.1065, .043)
@@ -60,6 +60,11 @@ def wasserglas(m):
         lip = [edge, (.10756, .04256), (.108, .0415), (.10756, .04044), (.1065, .04)]
     else:
         lip = [edge, (.108, .0415), (.1065, .04)]
+    if used and m.near:
+        middle = len(lip) // 2
+        m.turn("brine", (0, 0, 0), lip[:middle+1], n, caps=False, wrap=True)
+        m.turn("inside", (0, 0, 0), lip[middle:], n, caps=False, wrap=True)
+        lip = lip[-1:]
     m.turn("pearl", (0, 0, 0), lip + [edge], n, caps=False)
 
 

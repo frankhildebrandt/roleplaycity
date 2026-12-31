@@ -2,6 +2,8 @@
 
 from math import cos, sin, tau
 
+from drinks import wasserglas
+
 
 def kronkorken(m):
     """Crimp 21 teeth around the printed crown. The opener pulls one lip up and dents the centre."""
@@ -70,20 +72,16 @@ def bon(m):
 
 
 def wasserglas_benutzt(m):
-    """Leave the tumbler empty. The lip stain runs over the rim into the inside of the glass."""
-    n = m.detail(24, 10, 6)
-    foot = [(0, .031)]
-    if m.near:
-        foot += [(.009, .036), (.015, .035)] if m.close else [(.015, .035)]
-        m.turn(["glass", "pearl"] if m.close else "glass", (0, 0, 0), foot, n, caps=False)
-    if m.close:
-        outer = [foot[-1], (.1065, .043), (.10755, .04255), (.108, .0415)]
-        inner = [outer[-1], (.10755, .04045), (.1065, .04), (.015, .032)]
-    else:
-        outer = [foot[-1], (.108, .043)]
-        inner = [outer[-1], (.108, .04), (.015, .032)]
-    m.turn("brine", (0, 0, 0), outer, n, caps=False, wrap=True)
-    m.turn("inside", (0, 0, 0), inner, n, caps=False, wrap=True)
-    m.circle("ice", (0, .015, 0), .032, n)
-    bottom = [(.031 * sin(tau * i / n), 0, .031 * cos(tau * i / n)) for i in reversed(range(n))]
-    m.face("glass", bottom, [(0, 0)] * n)
+    """Leave a broken salt line on the clear side below the stained rim."""
+    wasserglas(m, used=True)
+    if not m.close:
+        return
+
+    def trace(i, width):
+        a = i * tau / 24
+        y = .045 + .0021 * sin(3 * a) + .0008 * sin(7 * a) + width
+        r = .0352 + (y - .015) * .008 / .0915
+        return r * sin(a), y, r * cos(a)
+
+    for i in (-8, -7, -4, -2, -1, 0, 2, 3, 5, 11, 12, 14):
+        m.face("milk", [trace(i, 0), trace(i+1, 0), trace(i+1, .0007), trace(i, .0014)])
