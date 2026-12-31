@@ -4,7 +4,7 @@
 #include "projection.glsl"
 #include "sea_waves.glsl"
 // Four vectors for each mark: place and yaw; length, width, shape and matter; rise of the ground, strength, life and
-// time of birth; height above the water, exposure of the beach and whether rain can fall. See native/graphics/marks.hpp.
+// time of birth; height above water, beach exposure, openness to rain and falloff. See native/graphics/marks.hpp.
 layout(std140) readonly buffer Marks {
     vec4 marks[];
 };
@@ -16,6 +16,7 @@ flat out vec4 form;
 flat out vec4 lie;          // forward direction, height of the plane and its rise
 flat out vec2 middle;
 flat out float amount;
+flat out float falloff;
 
 // Tell whether a wave has run over the mark since it is there. Half a cycle after its start each one is at its highest.
 bool washed(vec3 place, float above, float exposure, float age) {
@@ -40,6 +41,7 @@ void main() {
     vec4 state = marks[4 * gl_InstanceID + 2], water = marks[4 * gl_InstanceID + 3];
     float age = time - state.w, rest = 1.0 - clamp(age / max(state.z, 0.001), 0.0, 1.0);
     amount = state.y * (1.0 - smoothstep(24.0, 32.0, length(place.xyz - eye)));
+    falloff = water.w;
     if (look.w == 1.0) amount *= rest * (1.0 - water.z * smoothstep(0.10, 0.45, weather.w));
     else amount *= smoothstep(0.0, 0.3, rest);
     if (age < 0.0 || amount <= 0.0 || washed(place.xyz, water.x, water.y, age)) {
