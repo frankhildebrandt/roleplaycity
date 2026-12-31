@@ -174,7 +174,15 @@ local function heart(id)
     stays(id, 0.06, 0.10, function(f) return offset(f, "index_02_r", "thumb_03_r")[2] end)
 end
 
-local checks = {wave, nod, shake, thumb, point, shrug, bow, salute, clap, surrender, shade, heart}
+-- The hands trade height as the weight shifts. The supporting arm stays comfortably bent.
+local function dance(id)
+    sweeps(id, 0.06, 0.14, 2, function(f) return offset(f, "hand_l", "hand_r")[2] end)
+    for _, side in ipairs({"l", "r"}) do
+        stays(id, 0.15, 0.48, function(f) return offset(f, "hand_" .. side, "pelvis")[3] end)
+    end
+end
+
+local checks = {wave, nod, shake, thumb, point, shrug, bow, salute, clap, surrender, shade, heart, dance}
 assert(#checks == #Emotes and #Emotes == #Catalog.emote and #Walks == #Catalog.walk)
 for id, check in ipairs(checks) do
     assert(Emotes[id].label == Catalog.emote[id])
@@ -196,7 +204,9 @@ for body = 1, 2 do
     for id = 1, #Emotes do
         local figure = Figure.new(body):run(0.5)
         figure.player.state.wave, figure.player.state.emote = 2, id
-        figure:run(2.1)
+        figure:run(1.5)
+        if Emotes[id].sustain then figure.player.state.wave = 0 end
+        figure:run(0.6)
         for _, joint in ipairs({"hand_l", "hand_r", "index_03_r", "upperarm_l", "head"}) do
             local rest = offset(figure, joint, "pelvis")
             assert(gap(rest, offset(twin, joint, "pelvis")) < 0.002, Emotes[id].label .. " leaves a trace")

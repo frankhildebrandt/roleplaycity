@@ -21,13 +21,19 @@ local function snapshots(id, rate)
         end
         act:update(state, nil, nil, frame == 0 and 1 or 1 / rate, 1)
         if frame < 2 * rate then
-            assert(act.emote == Emotes[id] and math.abs(act.time - frame / rate) < 0.001)
+            local elapsed = frame / rate + (Emotes[id].sustain and 2 or 0)
+            assert(act.emote == Emotes[id] and math.abs(act.time - elapsed) < 0.001)
         end
         if frame == rate * 9 / 5 then
             local join = Performance.new()
             join:update({wave = 0.20, emote = id}, nil, nil, 1, 1)
             assert(math.abs(join.weight - act.weight) < 1e-5 and math.abs(join.pitch - act.pitch) < 1e-5)
         end
+    end
+    if Emotes[id].sustain then
+        assert(act.weight == 1 and state.wave == 2 and act.time > 1.99)
+        assert(Acts.play(player, "emote:" .. id))
+        for _ = 1, rate do act:update(player.state, nil, nil, 1 / rate, 1) end
     end
     assert(act.weight == 0 and act.fade == 0 and act.still == 0)
 end
@@ -38,7 +44,7 @@ local function repeatGesture(id)
     act:update(state, nil, nil, 1, 1)
     state.wave = 2
     act:update(state, nil, nil, 1 / 60, 1)
-    if id == 1 or id == 9 then
+    if id == 1 or id == 9 or id == 13 then
         assert(act.time > 1.25 and act.weight == 1 and act.fade == 0)
     else
         assert(act.time == 0 and act.fade > 0.95)

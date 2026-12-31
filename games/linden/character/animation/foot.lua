@@ -91,7 +91,8 @@ local function travel(self, stride, s)
     local from, to, at = self.from, self.to, self.at
     local way = smooth(s) + (now.leave * (1 - s) - now.impact * s) * s * (1 - s)
     at.x, at.z = from.x + (to.x - from.x) * way, from.z + (to.z - from.z) * way
-    local arch = smooth(s / 0.16) * smooth((1 - s) / 0.19)
+    -- After a touch the toes start near the other foot. Make room over the first half of the swing.
+    local arch = smooth(s / (self.afterTap and 0.52 or 0.16)) * smooth((1 - s) / 0.19)
     local room = (0.088 + 0.010 * stride.pivot) * stride.scale
     at.x = at.x + self.sign * max(0, room - self.sign * at.x) * arch
     at.yaw, at.tilt = from.yaw + (to.yaw - from.yaw) * way, from.tilt + (to.tilt - from.tilt) * way
@@ -113,6 +114,7 @@ function Foot:step(phase, stride)
     local now, struck = stride.now, phase < self.phase
     self.phase = phase
     if struck then
+        self.afterTap = nil
         land(self, stride, -phase)
         copy(self.at, self.to)
         self.planted = true
@@ -135,6 +137,7 @@ end
 -- Adopt the spot this phase would have at a steady pace, for a figure that has just appeared.
 function Foot:settle(phase, stride)
     local now = stride.now
+    self.afterTap = nil
     self.phase, self.planted = phase, phase < now.contact
     land(self, stride, -phase)
     copy(self.at, self.to)

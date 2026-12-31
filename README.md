@@ -133,7 +133,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | E | Tür, Sitz, Bett oder Auto benutzen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
-| J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
+| J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
