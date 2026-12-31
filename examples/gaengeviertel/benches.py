@@ -1,29 +1,23 @@
 """Two stations for the tin workshop. One for finishing, one for rolling sheet metal."""
 
-from math import cos, sin, tau
-
-from PIL import ImageDraw
-
-from surfaces import (BEAM, BRASS, COPPER, CREAM, IRON, OAK, OXIDE, PETROL, SOAP, STEEL, TAR,
-                      ZINC, boards)
-
-
-def used_oak():
-    """Leave a scratched cutting area and dark circular stains from the pipe ends."""
-    image = boards().convert("RGB")
-    draw = ImageDraw.Draw(image, "RGBA")
-    for x, y in ((202, 106), (290, 133), (310, 81)):
-        draw.arc((x-17, y-25, x+17, y+25), 24, 326, (62, 34, 24, 126), 2)
-    for i in range(31):
-        x, y = 186 + (i*37)%144, 98 + (i*67)%60
-        draw.line((x, y, x + 17 + 11*cos(i), y + 13*sin(i)), (250, 199, 133, 97))
-    return image
+from examples.tontechnik.finishes import front
+from bench_tools import hammer, pipe
+from surfaces import BEAM, BRASS, CREAM, IRON, OAK, OXIDE, PETROL, SOAP, STEEL, ZINC, boards
+from tool_atlas import swatches
+from vice import vice
+from worktop import used_oak
 
 
-def bench(m, surface=boards):
+def bench(m, workshop=False):
+    """Keep the original rolling station independent of the fitted workbench."""
     m.solid("bench", (0, 0, .478), (3.399, 1.094, .956))
     slab = m.box(OAK, (0, 0, .889), (3.399, 1.094, .134), .018)
-    m.top(slab, surface)
+    if workshop and m.fine:
+        front(m, slab, used_oak)
+        edge = m.parts[-1][1].uv0
+        edge[:, 1] = .896 + .092*edge[:, 1]
+    surface = used_oak if m.near else OAK
+    m.top(slab, surface if workshop else boards)
     m.box(STEEL, (0, 0, .213), (3.19, .955, .067))
     m.box(PETROL, (-.944, 0, .562), (1.121, .904, .614))
     m.box(IRON, (0, .466, .747), (3.205, .056, .182))
@@ -34,9 +28,15 @@ def bench(m, surface=boards):
         for i in range(3):
             h = .359+.179*i
             m.box(STEEL, (-.931, -.471, h), (1.008, .041, .16))
-            m.box(BRASS, (-.931, -.512, h+.036), (.271, .054, .03))
+            if workshop and m.fine:
+                grip = [(-1.053, -.487), (-1.053, -.515), (-1.037, -.527),
+                        (-.825, -.527), (-.809, -.515), (-.809, -.487)]
+                m.rail(BRASS, [(x, y, h+.036) for x, y in grip], .012, sides=6)
+            else:
+                m.box(BRASS, (-.931, -.512, h+.036), (.271, .054, .03))
         for i in range(6):
-            m.box((ZINC, SOAP, STEEL)[i % 3], (.646, .013, .264+i*.034),
+            height = .262+i*.031 if workshop else .264+i*.034
+            m.box((ZINC, SOAP, STEEL)[i % 3], (.646, .013, height),
                   (1.464, .762, .031), turn=(0, 0, (i % 3-1)*3))
     if m.fine:
         for x in (-1.542, 1.542):
@@ -46,29 +46,12 @@ def bench(m, surface=boards):
 
 def tools(m):
     """Vice, a jointed elbow, a flat hammer and two open zinc pipe sections."""
-    bench(m, used_oak)
-    m.disc(IRON, (-1.05, -.154, 1.001), .238, .09, sides=28)
-    if m.fine:
-        for i in range(6):
-            a = tau*i/6
-            m.disc(ZINC, (-1.05+.205*cos(a), -.154+.205*sin(a), 1.054), .021, .023, sides=6)
-        for z in (.905, 1.39):
-            m.oval(IRON, (-1.05, -.621, z), (.032, .032, .031), sides=10)
-    m.box(PETROL, (-1.05, -.158, 1.152), (.361, .552, .213), .027)
-    m.disc(STEEL, (-1.05, -.503, 1.148), .045, .327, "+y", 10)
-    m.disc(ZINC, (-1.05, -.621, 1.148), .019, .493, sides=8)
-    for y in (-.35, .033):
-        m.box(PETROL, (-1.05, y, 1.303), (.474, .154, .169), .016)
-        m.box(ZINC, (-1.05, y, 1.404), (.486, .16, .046), .006)
-    m.rail(COPPER, [(-1.05, -.154, 1.254), (-1.05, -.154, 1.612),
-                    (-.55, -.154, 1.612)], .077, .164, sides=16)
-    if m.near:
-        m.disc(BRASS, (-.598, -.154, 1.612), .097, .082, "+x", 16)
-        m.disc(TAR, (-.548, -.154, 1.612), .054, .008, "+x", 16)
-        m.box(OAK, (.911, .21, .98), (.481, .04, .048), .013)
-        m.box(STEEL, (1.146, .211, 1.001), (.072, .184, .084), .009)
-        for x, h in ((-.619, .316), (-.274, .474)):
-            m.lathe(ZINC, (x, .272, .956), [(.144, 0), (.144, h), (.123, h), (.123, .02)], 24)
+    bench(m, workshop=True)
+    vice(m)
+    hammer(m)
+    pipe(m, -.619, .316, 45)
+    pipe(m, -.274, .474, 135)
+    swatches(m)
 
 
 def rolls(m):
