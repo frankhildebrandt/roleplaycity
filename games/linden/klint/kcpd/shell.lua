@@ -91,7 +91,8 @@ function Shell.build(b,n)
         b:light(0,6.65,-2.14,5.5,0xffdb9c,1.7)
         b:light(0,2.95,6.23,7,0xffedda,0.95)
         b:sign("KLINT CITY POLICE DEPARTMENT",0,3.81,-2.14,0.337,180,0xffe6bc)
-        for _,x in ipairs({-4,-2,0,2,4}) do b:light(x,3.12,-1.02,4,0xffdfac,0.73) end
+        -- Each outer pair of the five canopy panels shares one light, so the pavement keeps room in its lamp lists.
+        for _,p in ipairs({{-3,1.46},{0,0.73},{3,1.46}}) do b:light(p[1],3.12,-1.02,4,0xffdfac,p[2]) end
     elseif n==2 then terrace(b)
     elseif n==6 then require("games.linden.klint.kcpd.skydeck")(b,edge)
     elseif n==3 then
