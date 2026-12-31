@@ -27,10 +27,64 @@ local function ease(t)
     return t * t * (3 - 2 * t)
 end
 
+-- World-aligned offsets and heights in units of the rig.
+local function height(gait, x, z)
+    local root = gait.root
+    return (gait.terrain:height(root.x + x * root.scale, root.z + z * root.scale) - root.ground) / root.scale
+end
+
+-- Probe the world bounds of the full step once. The toes can cross a corner
+-- even when all four corners of a box aligned with the dancer miss it.
+local function ledge(gait, width)
+    if not gait.terrain then return false end
+    local root, foot = gait.root, gait.feet[1]
+    local reach = width * gait.scale + 0.04
+    local front = foot.rest - foot.front - foot.sole.tip - 0.07 * gait.scale
+    local back = foot.rest + foot.sole.heel + 0.032
+    local mid, depth = (front + back) / 2, (back - front) / 2
+    local c, s = root.cos, root.sin
+    local dx, dz = abs(c) * reach + abs(s) * depth, abs(s) * reach + abs(c) * depth
+    local function drop(x, z)
+        return abs(height(gait, mid * s + x, mid * c + z)) >= 0.10
+    end
+    local frontLeft, frontRight = drop(-dx, -dz), drop(dx, -dz)
+    local backLeft, backRight = drop(-dx, dz), drop(dx, dz)
+    -- Only a straight edge splits both diagonals. At a corner tap in place.
+    local across = frontLeft ~= backRight and frontRight ~= backLeft
+    return frontLeft or frontRight or backLeft or backRight, across and 0.055 * gait.scale or 0
+end
+
+-- Keep the sole on the upper lip if it spans the riser. Step inwards only
+-- when the heel, ball and toe still find support at the original height.
+local function shorten(gait, foot, leg, snap, limit)
+    local root, from, sole = gait.root, foot.from, foot.sole
+    from.inset, from.drop = 0, 0
+    if from.tilt ~= 0 then return end
+    local s, c = sin(root.yaw + from.yaw), cos(root.yaw + from.yaw)
+    local side = gait.pose:pivot(leg.ball) - gait.pose:pivot(leg.foot)
+    local function support(x)
+        local u, v = x * root.cos + from.z * root.sin, from.z * root.cos - x * root.sin
+        local heel = height(gait, u + s * sole.heel, v + c * sole.heel)
+        -- A raised heel sweeps slightly behind the flat sole as it rolls down.
+        local back = sole.heel + 0.02
+        if from.pitch < 0 and height(gait, u + s * back, v + c * back) > heel then from.pitch = 0 end
+        u, v = u + c * side - s * foot.front, v - s * side - c * foot.front
+        local toe = height(gait, u - s * sole.tip, v - c * sole.tip) - sole.spring
+        return max(heel, height(gait, u, v), toe)
+    end
+    local y = support(from.x)
+    if y ~= from.y then from.pitch = 0 end
+    from.drop, from.y = snap and 0 or max(0, from.y - y), y
+    local room = max(0, foot.sign * from.x - 0.075 * gait.scale)
+    local inset = foot.sign * min(limit, room)
+    if inset ~= 0 and support(from.x - inset) == y then from.inset = inset end
+end
+
 -- Start each foot from its actual idle footprint. A new observer can sample the loop directly.
 local function begin(gait, t, snap)
     local width = min(0.222, max(0.184, gait.now.track + 0.05))
-    gait.dancing = {width = width, started = t}
+    local edge, limit = ledge(gait, width)
+    gait.dancing = {width = width, started = t, edge = edge}
     local first = math.ceil(2 * (t + 0.43)) / 2
     for i, foot in ipairs(gait.feet) do
         local from, at = foot.from, foot.at
@@ -38,7 +92,7 @@ local function begin(gait, t, snap)
             from.x, from.z = foot.sign * gait.now.track * gait.scale, foot.rest - foot.sign * 0.032
             from.yaw = -foot.sign * gait.now.splay
             from.y, from.tilt = gait:ground(from.x, from.z, from.yaw, foot)
-            from.first = -1
+            from.first, from.pitch = -1, 0
         else
             from.x, from.y, from.z, from.yaw, from.tilt = at.x, at.y, at.z, at.yaw, at.tilt
             from.pitch = foot.pitch
@@ -51,6 +105,7 @@ local function begin(gait, t, snap)
                 from.touch = min(0.20, width + support.sign * support.at.x / gait.scale - 0.16)
             end
         end
+        if edge then shorten(gait, foot, gait.legs[i], snap, limit) end
     end
 end
 
@@ -66,6 +121,16 @@ local function step(gait, foot, t)
         travel = ease((t - from.first + 0.43) / 0.36)
     end
     local arc = 4 * travel * (1 - travel)
+    if gait.dancing.edge then
+        local tap = t < from.first and close * travel or close
+        -- Lower a raised heel or a hovering idle foot before the first touch.
+        local remain = 1 - ease((t - gait.dancing.started) / 0.18)
+        local drop = from.drop * remain
+        at.x, at.z, at.yaw = from.x - from.inset * tap, from.z, from.yaw
+        at.y, at.tilt = from.y + drop + 0.028 * arc * scale, from.tilt
+        foot.planted, foot.pitch, foot.swing = arc == 0 and drop == 0, from.pitch * remain, 0
+        return
+    end
     local reach = t < from.first + 0.5 and from.touch or 0.20
     local x = sign * (gait.dancing.width - reach * close) * scale
     local z = foot.rest - (0.014 * sign + 0.048 * close) * scale
@@ -92,7 +157,8 @@ local function settle(foot, t, scale)
     at.x, at.z = start.x + (home.x - start.x) * weight, start.z + (home.z - start.z) * weight
     at.y = start.y + (home.y - start.y) * weight + lift * arc
     at.yaw, at.tilt = start.yaw + (home.yaw - start.yaw) * weight, start.tilt + (home.tilt - start.tilt) * weight
-    foot.pitch, foot.planted = start.pitch * (1 - weight), weight == 1 or lift == 0
+    foot.pitch = start.pitch * (1 - weight)
+    foot.planted = weight == 1 or lift == 0 and start.y == home.y
 end
 
 -- Give the ordinary gait control again once the stance has settled or the player moves.

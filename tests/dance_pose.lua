@@ -129,12 +129,51 @@ local function leave(body, age, speed)
     assert(act.fade == 0 and act.dip == 0 and act.transfer == 0)
 end
 
+-- Both feet start on the platform or one on each level. Include the toe tip during
+-- the swing and follow the supporting sole until the dancer has returned to idle.
+local function ledge(body, x, z, yaw, cut)
+    local platform = {height = function(_, u, v) return u < 0 and v < 0 and 0.15 or 0 end}
+    local f = Figure.new(body, {walk = 1}, platform, 5, cut and Last(body, cut))
+    local p, raised, travel = f.player, 0, 0
+    -- Let the idle shift carry the pelvis over the edge before the first beat.
+    p.id, p.x, p.z, p.yaw = 2, x, z or -1, yaw or 0
+    f:run(3.2, 30)
+    local start = f:distance("foot_l", "foot_r")
+    assert(Acts.play(p, play))
+    for i = 0, 215 do
+        if i == 180 then assert(Acts.play(p, "dance:stop")) end
+        f:apply(1 / 60)
+        travel = math.max(travel, abs(start - f:distance("foot_l", "foot_r")))
+        local support = false
+        for side = 1, 2 do
+            local low, slip, down = f:contact(side)
+            assert(low > -0.001 and slip < 0.0001, "Sole cut through the step or slid")
+            if down then
+                assert(low < 0.01, "Supporting leg fell short")
+                support = true
+            end
+            if low > 0.015 then raised = raised + 1 end
+        end
+        assert(support, "Lost contact at the edge")
+        Acts.tick(p, 1 / 60)
+    end
+    assert(raised > 30 and not f.motion.gait.dancing)
+    return travel
+end
+
 for body = 1, 2 do
     watch(body, 30, 1, 1)
     watch(body, 60, 4, 5, 29)
     watch(body, 120, 6, 9, 46)
     delayed(body, 0.067, 0.06)
     delayed(body, 0.38, -0.06)
+    assert(ledge(body, -1) > 0.08, "Shortened a step on a level platform")
+    for _, x in ipairs({-0.19, -0.01, 0.01}) do
+        local travel = ledge(body, x)
+        assert(travel > 0.03 and travel < 0.07)
+    end
+    ledge(body, 0.2, -0.04, math.rad(60))
+    ledge(body, 0.19, -1, math.rad(90), 1)
     leave(body, 0, 3.25)
     leave(body, 0.75, 1.55)
     leave(body, 1.03, 5.80)
