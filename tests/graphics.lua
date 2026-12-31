@@ -222,6 +222,7 @@ if arg[2] == "timing" then return require("tests.render_timing")(client, Game) e
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
+if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

@@ -31,7 +31,7 @@ class Recorder {
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {},
               const SkinZones& zones = {}, float lodFade = 0, float backing = 0, bool solidShadow = false);
     // Blades on the ground around the camera, among the scenery and before anything that blends.
-    void grass(const Lawn& lawn, const Skylight& sky);
+    void grass(Lawn& lawn, const Skylight& sky);
     void runoff(const Skylight& sky);
     void halos(const Lamps& lamps, const Skyline& skyline);
 

@@ -1,5 +1,6 @@
 #include "recorder.hpp"
 #include "graphics/creases.hpp"
+#include <algorithm>
 #include <cstring>
 #include <stdexcept>
 
@@ -230,19 +231,30 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     }
 }
 
-void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
+// Every instance is a blade, and a draw covers patches with equally many of them.
+void Recorder::grass(Lawn& lawn, const Skylight& sky) {
     bind(Program::grass, true);
     world.surface = 0;
     paint({});
     struct {
         Vector4 block;
-        std::array<Vector4, 9> tiles;
-    } const place{{sky.origin().x, sky.origin().y, sky.origin().z, 0}, lawn.tiles()};
-    vertex(1, place);
+        Vector4 spread;
+        std::array<Vector4, LawnTiles::across * LawnTiles::across> tiles;
+        std::array<Vector4, 200> patches;
+    } place{{sky.origin().x, sky.origin().y, sky.origin().z, 0}, LawnPatches::spread, lawn.tiles(), {}};
     const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove()),
                                               samplers.ground()};
     SDL_BindGPUVertexSamplers(pass, 0, maps, Uint32(std::size(maps)));
-    SDL_DrawGPUPrimitives(pass, Lawn::vertices, Lawn::instances, 0, 0);
+    for (const auto& [blades, patches] : lawn.gather(frame)) {
+        place.block.w = float(blades);
+        for (size_t first = 0; first < patches.size(); first += place.patches.size()) {
+            const auto count = std::min(place.patches.size(), patches.size() - first);
+            std::copy_n(patches.begin() + first, count, place.patches.begin());
+            const auto bytes = offsetof(decltype(place), patches) + count * sizeof(Vector4);
+            SDL_PushGPUVertexUniformData(commands(), 1, &place, Uint32(bytes));
+            SDL_DrawGPUPrimitives(pass, Lawn::vertices, Uint32(blades * count), 0, 0);
+        }
+    }
     world.surface = -1;
 }
 

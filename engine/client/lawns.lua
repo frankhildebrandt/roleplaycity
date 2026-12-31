@@ -1,6 +1,6 @@
 local Lawns = {}
 Lawns.__index = Lawns
-local across, rowsPerFrame = 3, 4
+local across, rowsPerFrame = 5, 4
 
 -- Keep the ground of the tiles around the player for the grass on it. The game describes a tile row by row.
 function Lawns.new(describe)
@@ -16,8 +16,8 @@ end
 local function missing(self, grid, player)
     local i, j = grid:index(player.x), grid:index(player.z)
     local best, nearest = math.huge
-    for x = i - 1, i + 1 do
-        for z = j - 1, j + 1 do
+    for x = i - 2, i + 2 do
+        for z = j - 2, j + 2 do
             local cell = grid:get(x, z)
             local slot = (z % across) * across + x % across
             if cell and self.ready[slot] ~= cell then

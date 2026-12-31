@@ -117,10 +117,13 @@ struct Frame
 struct Draw
 {
     float4 block;
-    float4 tiles[9];
+    float4 spread;
+    float4 tiles[25];
+    float4 patches[200];
 };
 
-constant spvUnsafeArray<float, 3> _746 = spvUnsafeArray<float, 3>({ 6.0, 14.0, 32.0 });
+constant spvUnsafeArray<float3, 5> _1033 = spvUnsafeArray<float3, 5>({ float3(0.0, 1.0, -0.37999999523162841796875), float3(-0.5, 0.0, 0.0), float3(0.0, 0.300000011920928955078125, 0.0), float3(0.5, 0.0, 0.0), float3(0.0, 0.85000002384185791015625, 0.37999999523162841796875) });
+constant spvUnsafeArray<float3, 5> _1044 = spvUnsafeArray<float3, 5>({ float3(-0.5, 0.0, 0.0), float3(0.5, 0.0, 0.0), float3(-0.5, 0.5, 0.0), float3(0.5, 0.5, 0.0), float3(0.0, 1.0, 0.0) });
 
 struct rpc_main_out
 {
@@ -153,60 +156,74 @@ float3 dice(thread const int2& cell, thread const int& number)
 }
 
 static inline __attribute__((always_inline))
-float4 ground(thread const int2& at, constant Draw& _540, texture2d<float> lawnMap, sampler lawnMapSmplr)
+float2 scattered(thread const int& number, thread const float2& chance)
+{
+    float2 even = float2(0.75487768650054931640625, 0.56984031200408935546875) * float(number);
+    return fract(even + (((chance - float2(0.5)) * 0.4000000059604644775390625) / float2(sqrt(float(number) + 1.0))));
+}
+
+static inline __attribute__((always_inline))
+float ownReach(thread const int& number, constant Draw& _534)
+{
+    float before = float(number) / 16.0;
+    return _534.spread.y * powr(1.0 + (before / _534.spread.z), (-1.0) / _534.spread.w);
+}
+
+static inline __attribute__((always_inline))
+float4 ground(thread const int2& at, constant Draw& _534, texture2d<float> lawnMap, sampler lawnMapSmplr)
 {
     int2 tile = int2(floor(float2(at) / float2(24.0)));
-    int2 slot = tile - (int2(3) * int2(floor(float2(tile) / float2(3.0))));
-    float4 filled = _540.tiles[(slot.y * 3) + slot.x];
-    bool _551 = filled.w == 0.0;
-    bool _566;
-    if (!_551)
+    int2 slot = tile - (int2(5) * int2(floor(float2(tile) / float2(5.0))));
+    float4 filled = _534.tiles[(slot.y * 5) + slot.x];
+    bool _605 = filled.w == 0.0;
+    bool _620;
+    if (!_605)
     {
-        _566 = any(filled.xy != (float2(tile * int2(24)) * 2.0));
+        _620 = any(filled.xy != (float2(tile * int2(24)) * 2.0));
     }
     else
     {
-        _566 = _551;
+        _620 = _605;
     }
-    if (_566)
+    if (_620)
     {
         return float4(0.0);
     }
-    int2 side = int2(72);
+    int2 side = int2(120);
     return lawnMap.read(uint2((at - (side * int2(floor(float2(at) / float2(side)))))), 0);
 }
 
 static inline __attribute__((always_inline))
-bool open(thread const float2& root, thread const float& free, constant Draw& _540, texture2d<float> coverMap, sampler coverMapSmplr)
+bool open(thread const float2& root, thread const float& free, constant Draw& _534, texture2d<float> coverMap, sampler coverMapSmplr)
 {
     int2 size = int2(coverMap.get_width(), coverMap.get_height());
-    int2 at = int2(floor(((root - _540.block.xz) / float2(144.0)) * float2(size)));
-    bool _629 = any(at < int2(0));
-    bool _637;
-    if (!_629)
+    int2 at = int2(floor(((root - _534.block.xz) / float2(144.0)) * float2(size)));
+    bool _683 = any(at < int2(0));
+    bool _691;
+    if (!_683)
     {
-        _637 = any(at >= size);
+        _691 = any(at >= size);
     }
     else
     {
-        _637 = _629;
+        _691 = _683;
     }
-    if (_637)
+    if (_691)
     {
-        return false;
+        return free > 0.0;
     }
     float top = coverMap.read(uint2(at), 0).y;
-    bool _653 = abs(top - 0.99800002574920654296875) < 0.0010999999940395355224609375;
-    bool _663;
-    if (!_653)
+    bool _708 = abs(top - 0.99800002574920654296875) < 0.0010999999940395355224609375;
+    bool _718;
+    if (!_708)
     {
-        _663 = (top < 0.709999978542327880859375) && (free > 0.0);
+        _718 = (top < 0.709999978542327880859375) && (free > 0.0);
     }
     else
     {
-        _663 = _653;
+        _718 = _708;
     }
-    return _663;
+    return _718;
 }
 
 static inline __attribute__((always_inline))
@@ -217,9 +234,9 @@ bool blooms(thread const float2& root, thread const float3& look, thread const f
 }
 
 static inline __attribute__((always_inline))
-float breeze(constant Frame& _107)
+float breeze(constant Frame& _116)
 {
-    return ((0.319999992847442626953125 + (0.25 * _107.weatherHere.x)) + (0.430000007152557373046875 * _107.weatherHere.y)) + (0.550000011920928955078125 * _107.storm.w);
+    return ((0.319999992847442626953125 + (0.25 * _116.weatherHere.x)) + (0.430000007152557373046875 * _116.weatherHere.y)) + (0.550000011920928955078125 * _116.storm.w);
 }
 
 static inline __attribute__((always_inline))
@@ -243,8 +260,8 @@ float4 stampAt(thread const float4& view, thread const float2& place, texture2d_
     }
     float2 at = (place - view.xy) / float2(view.z);
     float2 border = abs(at - float2(0.5));
-    float3 _290 = float3(at, view.w - 1.0);
-    return stampMap.sample(stampMapSmplr, _290.xy, uint(rint(_290.z)), level(0.0)) * (1.0 - smoothstep(0.439999997615814208984375, 0.4900000095367431640625, fast::max(border.x, border.y)));
+    float3 _299 = float3(at, view.w - 1.0);
+    return stampMap.sample(stampMapSmplr, _299.xy, uint(rint(_299.z)), level(0.0)) * (1.0 - smoothstep(0.439999997615814208984375, 0.4900000095367431640625, fast::max(border.x, border.y)));
 }
 
 static inline __attribute__((always_inline))
@@ -253,11 +270,11 @@ float4 treadAt(thread const float4& view, thread const float2& place, texture2d_
     float4 param = view;
     float2 param_1 = place;
     float4 here = stampAt(param, param_1, stampMap, stampMapSmplr);
-    float4 _310 = here;
-    float4 _314 = here;
-    float2 _317 = _314.xy / float2(fast::max(length(_310.xy), 1.0));
-    here.x = _317.x;
-    here.y = _317.y;
+    float4 _319 = here;
+    float4 _323 = here;
+    float2 _326 = _323.xy / float2(fast::max(length(_319.xy), 1.0));
+    here.x = _326.x;
+    here.y = _326.y;
     return float4(here.xy, fast::min(here.z, 1.0), here.w);
 }
 
@@ -266,7 +283,7 @@ float3 yielding(thread const float3& grown, thread const float& along, thread co
 {
     float2 aside = tread.xy + (facing * 0.1500000059604644775390625);
     float2 level0 = aside * (((0.949999988079071044921875 * along) * tall) / fast::max(length(aside), 0.00999999977648258209228515625));
-    float3 lying = float3(level0.x, dot(rise, level0) + ((0.0599999986588954925537109375 * along) * tall), level0.y);
+    float3 lying = float3(level0.x, dot(rise, level0) + ((0.02999999932944774627685546875 * along) * tall), level0.y);
     float3 leaning = grown + (float3(tread.x, (-0.25) * length(tread.xy), tread.y) * (((0.800000011920928955078125 * along) * along) * tall));
     return mix(leaning, lying, float3(tread.w));
 }
@@ -299,49 +316,65 @@ static inline __attribute__((always_inline))
 float3 petals(thread const float2& root, thread const float3& look)
 {
     float kind = fract((0.5 + (0.5 * sin((root.x / 11.0) + (2.0 * sin(root.y / 9.0))))) + (0.449999988079071044921875 * step(0.75, look.x)));
-    float3 _474;
+    float3 _483;
     if (kind < 0.3499999940395355224609375)
     {
-        _474 = float3(0.930000007152557373046875, 0.910000026226043701171875, 0.839999973773956298828125);
+        _483 = float3(0.930000007152557373046875, 0.910000026226043701171875, 0.839999973773956298828125);
     }
     else
     {
-        float3 _485;
+        float3 _494;
         if (kind < 0.62000000476837158203125)
         {
-            _485 = float3(0.920000016689300537109375, 0.7400000095367431640625, 0.180000007152557373046875);
+            _494 = float3(0.920000016689300537109375, 0.7400000095367431640625, 0.180000007152557373046875);
         }
         else
         {
-            _485 = select(float3(0.800000011920928955078125, 0.2700000107288360595703125, 0.20000000298023223876953125), float3(0.550000011920928955078125, 0.4699999988079071044921875, 0.800000011920928955078125), bool3(kind < 0.85000002384185791015625));
+            _494 = select(float3(0.800000011920928955078125, 0.2700000107288360595703125, 0.20000000298023223876953125), float3(0.550000011920928955078125, 0.4699999988079071044921875, 0.800000011920928955078125), bool3(kind < 0.85000002384185791015625));
         }
-        _474 = _485;
+        _483 = _494;
     }
-    float3 color = _474;
+    float3 color = _483;
     return color * (0.87999999523162841796875 + (0.20000000298023223876953125 * look.y));
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _107 [[buffer(0)]], constant Draw& _540 [[buffer(1)]], texture2d<float> lawnMap [[texture(0)]], texture2d<float> coverMap [[texture(1)]], texture2d_array<float> stampMap [[texture(2)]], sampler lawnMapSmplr [[sampler(0)]], sampler coverMapSmplr [[sampler(1)]], sampler stampMapSmplr [[sampler(2)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+vertex rpc_main_out rpc_main(constant Frame& _116 [[buffer(0)]], constant Draw& _534 [[buffer(1)]], texture2d<float> lawnMap [[texture(0)]], texture2d<float> coverMap [[texture(1)]], texture2d_array<float> stampMap [[texture(2)]], sampler lawnMapSmplr [[sampler(0)]], sampler coverMapSmplr [[sampler(1)]], sampler stampMapSmplr [[sampler(2)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
-    float4 weather = _107.weatherHere;
-    float thunder = _107.storm.w;
+    float4 weather = _116.weatherHere;
+    float thunder = _116.storm.w;
     out.weathered = float3(0.0);
     out.rest = float3(0.0);
-    int ring = int(gl_InstanceIndex) / 22500;
-    int i = spvSMod(int(gl_InstanceIndex), 22500);
-    float reach = _746[ring];
-    float size = (2.0 * reach) / 150.0;
-    int2 cell = (int2(floor(float2(_107.eye[0], _107.eye[2]) / float2(size))) + int2(spvSMod(i, 150), i / 150)) - int2(75);
+    out.former = float3(0.0);
+    out.normal = float3(0.0);
+    out.offset = float3(0.0);
+    out.tint = float4(0.0);
+    out.secondary = float2(0.0);
+    out.uv = float2(0.0);
+    out.lodStep = 0.0;
+    out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
+    out.gl_ClipDistance[0] = 1.0;
+    int blades = int(_534.block.w);
+    int number = spvSMod(int(gl_InstanceIndex), blades);
+    int2 cell = int2(_534.patches[int(gl_InstanceIndex) / blades].xy);
     int2 param = cell;
-    int param_1 = ring;
+    int param_1 = 2 * number;
     float3 chance = dice(param, param_1);
     int2 param_2 = cell;
-    int param_3 = ring + 7;
+    int param_3 = (2 * number) + 1;
     float3 look = dice(param_2, param_3);
-    float2 root = (float2(cell) + chance.xy) * size;
-    float away = length(root - float2(_107.eye[0], _107.eye[2]));
-    float grown = 1.0 - smoothstep(0.550000011920928955078125, 1.0, away / reach);
+    int param_4 = number;
+    float2 param_5 = chance.xy;
+    float2 root = (float2(cell) + scattered(param_4, param_5)) * 4.0;
+    int param_6 = number;
+    float reach = ownReach(param_6, _534);
+    float away = length(root - float2(_116.eye[0], _116.eye[2]));
+    float grown = 1.0 - smoothstep(0.699999988079071044921875, 1.0, away / reach);
+    if (grown <= 0.0)
+    {
+        out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
+        return out;
+    }
     float2 q = (root + float2(24.0)) / float2(2.0);
     float2 f = fract(q);
     int2 at = int2(floor(q));
@@ -351,161 +384,138 @@ vertex rpc_main_out rpc_main(constant Frame& _107 [[buffer(0)]], constant Draw& 
         at += int2(1);
         f = float2(1.0) - f;
     }
-    int2 param_4 = at;
-    float4 a = ground(param_4, _540, lawnMap, lawnMapSmplr);
-    int2 param_5 = at + int2(turn, 0);
-    float4 b = ground(param_5, _540, lawnMap, lawnMapSmplr);
-    int2 param_6 = at + int2(0, turn);
-    float4 c = ground(param_6, _540, lawnMap, lawnMapSmplr);
+    int2 param_7 = at;
+    float4 a = ground(param_7, _534, lawnMap, lawnMapSmplr);
+    int2 param_8 = at + int2(turn, 0);
+    float4 b = ground(param_8, _534, lawnMap, lawnMapSmplr);
+    int2 param_9 = at + int2(0, turn);
+    float4 c = ground(param_9, _534, lawnMap, lawnMapSmplr);
     float3 share = float3((1.0 - f.x) - f.y, f);
     float cover = (2.0 * dot(share, abs(float3(a.y, b.y, c.y)))) - 1.0;
     float free = (2.0 * dot(share, step(float3(9.9999997473787516355514526367188e-05), float3(a.y, b.y, c.y)))) - 1.0;
-    float3 middle = float3(root.x, dot(share, float3(a.x, b.x, c.x)), root.y) - float3(_107.origin);
-    float4 spot = _107.viewProjection * float4(middle, 1.0);
-    bool _934 = spot.w > (-0.5);
-    bool _946;
-    if (_934)
+    if (free <= 0.0)
     {
-        _946 = abs(spot.x) < ((spot.w * 1.10000002384185791015625) + 1.0);
+        grown *= (1.0 - smoothstep(40.0, 54.0, away));
+    }
+    float3 middle = float3(root.x, dot(share, float3(a.x, b.x, c.x)), root.y) - float3(_116.origin);
+    bool _998 = (chance.z >= cover) || (grown <= 0.0);
+    bool _1008;
+    if (!_998)
+    {
+        float2 param_10 = root;
+        float param_11 = free;
+        _1008 = !open(param_10, param_11, _534, coverMap, coverMapSmplr);
     }
     else
     {
-        _946 = _934;
+        _1008 = _998;
     }
-    bool seen = _946;
-    bool _956 = ((chance.z >= cover) || (grown <= 0.0)) || (!seen);
-    bool _966;
-    if (!_956)
+    if (_1008)
     {
-        float2 param_7 = root;
-        float param_8 = free;
-        _966 = !open(param_7, param_8, _540, coverMap, coverMapSmplr);
-    }
-    else
-    {
-        _966 = _956;
-    }
-    if (_966)
-    {
-        out.former = float3(0.0);
-        out.normal = float3(0.0);
-        out.offset = float3(0.0);
-        out.tint = float4(0.0);
-        out.secondary = float2(0.0);
-        out.uv = float2(0.0);
-        out.lodStep = 0.0;
-        out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
-        out.gl_ClipDistance[0] = 1.0;
         out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
         return out;
     }
-    float _992;
-    if (int(gl_VertexIndex) == 4)
+    bool tuft = reach > 20.0;
+    float3 _1019;
+    if (tuft)
     {
-        _992 = 1.0;
+        _1019 = _1033[int(gl_VertexIndex)];
     }
     else
     {
-        _992 = 0.5 * float(int(gl_VertexIndex) / 2);
+        _1019 = _1044[int(gl_VertexIndex)];
     }
-    float along = _992;
-    float _1004;
-    if (int(gl_VertexIndex) == 4)
-    {
-        _1004 = 0.0;
-    }
-    else
-    {
-        _1004 = float(spvSMod(int(gl_VertexIndex), 2)) - 0.5;
-    }
-    float side = _1004;
-    float2 param_9 = root;
-    float3 param_10 = look;
-    float param_11 = dot(share, float3(a.w, b.w, c.w));
-    bool blooming = blooms(param_9, param_10, param_11);
+    float3 corner = _1019;
+    float2 param_12 = root;
+    float3 param_13 = look;
+    float param_14 = dot(share, float3(a.w, b.w, c.w));
+    bool blooming = blooms(param_12, param_13, param_14);
     if (blooming)
     {
-        along = 1.0;
-        side = 0.0;
+        corner = float3(0.0, 1.0, 0.0);
+        tuft = false;
     }
+    float along = corner.y;
     float angle = 6.283185482025146484375 * look.x;
     float tall = (dot(share, float3(a.w, b.w, c.w)) * (0.550000011920928955078125 + (0.75 * look.y))) * grown;
-    tall *= (1.0 - (0.75 * _107.snow));
+    tall *= (1.0 - (0.75 * _116.snow));
     float2 facing = float2(cos(angle), sin(angle));
     float width = ((0.0089999996125698089599609375 + (0.001599999959580600261688232421875 * away)) * (1.0 - (0.550000011920928955078125 * along))) * (0.800000011920928955078125 + (0.5 * look.z));
-    float2 across = fast::normalize(mix(float2(-facing.y, facing.x), float2(root.y - _107.eye[2u], _107.eye[0u] - root.x) / float2(fast::max(away, 0.00999999977648258209228515625)), float2(0.60000002384185791015625)) + float2(9.9999997473787516355514526367188e-05));
+    float2 across = fast::normalize(mix(float2(-facing.y, facing.x), float2(root.y - _116.eye[2u], _116.eye[0u] - root.x) / float2(fast::max(away, 0.00999999977648258209228515625)), float2(0.60000002384185791015625)) + float2(9.9999997473787516355514526367188e-05));
     float2 lean = facing * (0.100000001490116119384765625 + (0.37999999523162841796875 * look.z));
-    float ripple = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _107.time) + (6.280000209808349609375 * look.y));
-    float earlier = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _107.previousTime) + (6.280000209808349609375 * look.y));
-    float2 param_12 = root;
-    float param_13 = _107.time;
-    float param_14 = gustPhase(param_12, param_13);
-    float param_15 = _107.time;
-    float2 bend = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(ripple)) * 0.949999988079071044921875) * breeze(_107)) * gust(param_14, param_15));
-    float2 param_16 = root;
-    float param_17 = _107.previousTime;
-    float param_18 = gustPhase(param_16, param_17);
-    float param_19 = _107.previousTime;
-    float2 bent = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(earlier)) * 0.949999988079071044921875) * breeze(_107)) * gust(param_18, param_19));
+    float ripple = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _116.time) + (6.280000209808349609375 * look.y));
+    float earlier = 0.0900000035762786865234375 * sin((3.2999999523162841796875 * _116.previousTime) + (6.280000209808349609375 * look.y));
+    float2 param_15 = root;
+    float param_16 = _116.time;
+    float param_17 = gustPhase(param_15, param_16);
+    float param_18 = _116.time;
+    float2 bend = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(ripple)) * 0.949999988079071044921875) * breeze(_116)) * gust(param_17, param_18));
+    float2 param_19 = root;
+    float param_20 = _116.previousTime;
+    float param_21 = gustPhase(param_19, param_20);
+    float param_22 = _116.previousTime;
+    float2 bent = lean + ((((float2(-0.959999978542327880859375, 0.2800000011920928955078125) + float2(earlier)) * 0.949999988079071044921875) * breeze(_116)) * gust(param_21, param_22));
     float curve = (along * along) * tall;
-    float3 blade = middle + ((float3(across.x, 0.0, across.y) * side) * width);
+    if (tuft)
+    {
+        width *= 2.0;
+    }
+    float3 blade = middle + (float3(across.x, 0.0, across.y) * ((corner.x * width) + (corner.z * tall)));
     float3 stem = float3(bend.x * curve, ((tall * along) - ((0.3499999940395355224609375 * dot(bend, bend)) * curve)) - 0.0199999995529651641845703125, bend.y * curve);
     float3 stood = float3(bent.x * curve, ((tall * along) - ((0.3499999940395355224609375 * dot(bent, bent)) * curve)) - 0.0199999995529651641845703125, bent.y * curve);
-    float4 param_20 = _107.trodden[0];
-    float2 param_21 = root;
-    float4 tread = treadAt(param_20, param_21, stampMap, stampMapSmplr);
+    float4 param_23 = _116.trodden[0];
+    float2 param_24 = root;
+    float4 tread = treadAt(param_23, param_24, stampMap, stampMapSmplr);
     float2 rise = (float2(b.x - a.x, c.x - a.x) * float(turn)) / float2(2.0);
-    float3 param_22 = stem;
-    float param_23 = along;
-    float param_24 = tall;
-    float4 param_25 = tread;
-    float2 param_26 = facing;
-    float2 param_27 = rise;
-    out.offset = blade + yielding(param_22, param_23, param_24, param_25, param_26, param_27);
-    float4 param_28 = _107.trodden[1];
-    float2 param_29 = root;
-    float3 param_30 = stood;
-    float param_31 = along;
-    float param_32 = tall;
-    float4 param_33 = treadAt(param_28, param_29, stampMap, stampMapSmplr);
-    float2 param_34 = facing;
-    float2 param_35 = rise;
-    out.former = blade + yielding(param_30, param_31, param_32, param_33, param_34, param_35);
+    float3 param_25 = stem;
+    float param_26 = along;
+    float param_27 = tall;
+    float4 param_28 = tread;
+    float2 param_29 = facing;
+    float2 param_30 = rise;
+    out.offset = blade + yielding(param_25, param_26, param_27, param_28, param_29, param_30);
+    float4 param_31 = _116.trodden[1];
+    float2 param_32 = root;
+    float3 param_33 = stood;
+    float param_34 = along;
+    float param_35 = tall;
+    float4 param_36 = treadAt(param_31, param_32, stampMap, stampMapSmplr);
+    float2 param_37 = facing;
+    float2 param_38 = rise;
+    out.former = blade + yielding(param_33, param_34, param_35, param_36, param_37, param_38);
+    float distinct = grown * (1.0 - (0.89999997615814208984375 * smoothstep(5.0, 28.0, away)));
     float3 slope = float3(a.x - b.x, 0.0, a.x - c.x) * float(turn);
-    out.normal = fast::normalize((float3(slope.x, 2.0, slope.z) / float3(2.0)) + ((float3(facing.x, 0.0, facing.y) * 0.3499999940395355224609375) * grown));
-    float param_36 = a.z;
-    float param_37 = b.z;
-    float param_38 = c.z;
-    out.tint = float4(((unpacked(param_36) * share.x) + (unpacked(param_37) * share.y)) + (unpacked(param_38) * share.z), 1.0);
-    float4 _1382 = out.tint;
-    float3 _1384 = _1382.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(grown));
-    out.tint.x = _1384.x;
-    out.tint.y = _1384.y;
-    out.tint.z = _1384.z;
-    out.uv = float2(along * (1.0 - tread.w), grown);
-    out.secondary = float2(0.0);
-    out.lodStep = 0.0;
+    out.normal = fast::normalize((float3(slope.x, 2.0, slope.z) / float3(2.0)) + ((float3(facing.x, 0.0, facing.y) * 0.3499999940395355224609375) * distinct));
+    float param_39 = a.z;
+    float param_40 = b.z;
+    float param_41 = c.z;
+    out.tint = float4(((unpacked(param_39) * share.x) + (unpacked(param_40) * share.y)) + (unpacked(param_41) * share.z), 1.0);
+    float4 _1441 = out.tint;
+    float3 _1443 = _1441.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(distinct));
+    out.tint.x = _1443.x;
+    out.tint.y = _1443.y;
+    out.tint.z = _1443.z;
+    out.uv = float2(along * (1.0 - tread.w), distinct);
     if (blooming)
     {
-        int param_39 = int(gl_VertexIndex);
-        out.uv = headCorner(param_39);
-        float2 param_40 = out.uv;
-        float3 param_41 = (float3(_107.eye) - float3(_107.origin)) - out.offset;
-        float param_42 = away;
-        float param_43 = look.y;
-        float3 petal = blossom(param_40, param_41, param_42, param_43) * grown;
+        int param_42 = int(gl_VertexIndex);
+        out.uv = headCorner(param_42);
+        float2 param_43 = out.uv;
+        float3 param_44 = (float3(_116.eye) - float3(_116.origin)) - out.offset;
+        float param_45 = away;
+        float param_46 = look.y;
+        float3 petal = blossom(param_43, param_44, param_45, param_46) * grown;
         out.offset += petal;
         out.former += petal;
-        float2 param_44 = root;
-        float3 param_45 = look;
-        float3 _1433 = petals(param_44, param_45);
-        out.tint.x = _1433.x;
-        out.tint.y = _1433.y;
-        out.tint.z = _1433.z;
+        float2 param_47 = root;
+        float3 param_48 = look;
+        float3 _1492 = petals(param_47, param_48);
+        out.tint.x = _1492.x;
+        out.tint.y = _1492.y;
+        out.tint.z = _1492.z;
         out.secondary.y = 1.0;
     }
-    out.gl_Position = _107.viewProjection * float4(out.offset, 1.0);
-    out.gl_ClipDistance[0] = 1.0;
+    out.gl_Position = _116.viewProjection * float4(out.offset, 1.0);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
     return out;
 }

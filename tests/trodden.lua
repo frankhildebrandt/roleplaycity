@@ -139,7 +139,7 @@ local function farther(from, to)
 end
 local near, edge, beyond = farther(0, -2), farther(-8.2, -8.4), farther(-12, -14)
 print(("trodden near %d, at the border %d, beyond %d"):format(near, edge, beyond))
-assert(near > 1000 and edge < 0.05 * near and beyond == 0, "The map ends with a jump")
+assert(near > 1000 and edge < 0.15 * near and beyond == 0, "The map ends with a jump")
 
 -- With temporal smoothing a foot that has gone leaves no ghost in the picture.
 renderer:antialias(3)

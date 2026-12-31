@@ -35,6 +35,7 @@ else()
         native/gpu/stamp_maps.cpp
         native/gpu/chipped.cpp
         native/gpu/lawn.cpp
+        native/graphics/lawn_patches.cpp
         native/gpu/portraits.cpp
         native/gpu/sunrays.cpp
         native/gpu/occlusion.cpp

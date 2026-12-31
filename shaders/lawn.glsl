@@ -1,5 +1,5 @@
 // The layout of the grass around the camera. Keep it in step with native/graphics/lawn.hpp.
-const int perRing = 150;        // blades along each side of a ring
+const int tilesAcross = 5;      // tiles along each side of the map
 const int perTile = 24;         // vertices of the terrain along a tile
 const float spacing = 2.0;      // metres between them
 
