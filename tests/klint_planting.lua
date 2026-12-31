@@ -3,18 +3,33 @@ local Furniture = require("games.linden.klint.furniture")
 local Frame = require("games.linden.scenery.city.frame")
 local design = require("games.linden.klint.oldtown.design")
 local planting = require("games.linden.klint.oldtown.planting")
+local Materials = require("games.linden.scenery.materials")
 local mesh = {grass=require("tests.ground_cover").grass}
 
-function mesh:triangle(_,y,_,_,v,_,_,h)
+-- The foot of a pot is the lowest ring of terracotta. Its corners average to the place of the pot.
+function mesh:clay(x,y,z)
+    local p = self.pot
+    if not p or y<p.y-0.0001 then
+        p = {x=0,y=y,z=0,corners=0}
+        self.pot = p
+    elseif y>p.y+0.0001 then
+        return
+    end
+    p.x,p.z = (p.x*p.corners+x)/(p.corners+1),(p.z*p.corners+z)/(p.corners+1)
+    p.corners = p.corners+1
+end
+
+function mesh:triangle(x,y,z,u,v,w,a,h,c,color)
     self.count = self.count+1
     self.top = math.max(self.top,y,v,h)
+    if color-color%0x1000000~=Materials.concrete then return end
+    self:clay(x,y,z)
+    self:clay(u,v,w)
+    self:clay(a,h,c)
 end
 
 function mesh:box() self.count = self.count+12 end
-function mesh:tube(x,y,z,_,_,_,_,_,n)
-    if not self.pot then self.pot={x=x,y=y,z=z} end
-    self.count = self.count+4*n
-end
+function mesh:tube(_,_,_,_,_,_,_,_,n) self.count = self.count+4*n end
 
 function mesh:plant() assert(not self.root) self.root=true end
 function mesh:still() assert(self.root) self.root=false end
