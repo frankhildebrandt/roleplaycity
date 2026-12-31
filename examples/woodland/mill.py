@@ -13,6 +13,7 @@ from examples.restaurant.model import take_face
 from examples.woodland import saw_finishes
 from examples.woodland.boards import wall
 from examples.woodland.coating import coat
+from examples.woodland.cyclone import cyclone
 from examples.woodland.materials import (
     CEDAR, CREAM, GOLD, IRON, OXIDE, STEEL, TAR, TEAL,
     beam, placard, printwork,
@@ -66,36 +67,6 @@ def sign(m):
             printwork("BALKENBRUCH", "SÄGEWERK  ·  HOLZ AB HOF", TEAL, CREAM), CEDAR)
     for x in (-2.44, 2.44):
         m.box(IRON, (x, .128, -.25), (.125, .162, 1.36))
-
-
-def cyclone(m):
-    """Seat the first collar on the legs below the collector's cylindrical wall."""
-    metal = "#92A5A2"
-    collar, thickness = 4.05, .19
-    leg = collar-thickness/2
-    m.solid("silo", (0, 0, 5.1), (2.79, 2.79, 10.2))
-    m.lathe(metal, (0, 0, 0), [(0, .35), (.7, .35), (.72, 1.63), (1.58, 4.03),
-                               (1.58, 9.84), (.57, 10.69), (.55, 11.46), (0, 11.46)], 24)
-    m.rail(STEEL, [(0, 0, 8.96), (2.67, 0, 8.96), (4.49, 0, 5.95), (4.49, 0, 4.16)],
-           .246, .44, 14)
-    for side in (-1, 1):
-        for y in (-1.04, 1.04):
-            m.box(OXIDE, (side*1.02, y, leg/2), (.19, .19, leg))
-            if m.near:
-                beam(m, OXIDE, (side*1.02, .38), (-side*1.02, 2.84), y, .12, .13)
-        if m.near:
-            m.box(OXIDE, (side*.296, -1.69, 5.41), (.064, .064, 10.03))
-    for z in (collar, 8.82, 9.82):
-        m.disc(OXIDE, (0, 0, z), 1.61, .6 if z == 8.82 else thickness, sides=24)
-    if m.near:
-        for i in range(27):
-            m.box(STEEL, (0, -1.69, .65+i*.37), (.59, .05, .047))
-        for z in (5.16, 6.37, 7.58):
-            m.disc(IRON, (0, 0, z), 1.596, .072, sides=24)
-        if m.fine:
-            for z in (4, 5.5, 7, 8.5, 10):
-                arc = [(.37*cos(i*tau/20), -1.69-.46*sin(i*tau/20), z) for i in range(11)]
-                m.rail(IRON, arc, .029, sides=6)
 
 
 @cache
