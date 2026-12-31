@@ -33,6 +33,8 @@ class Targets {
     SDL_GPURenderPass* begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, Extent size, bool preserve,
                              const Target& written);
     const Target& sceneFormat() const { return formats; }
+    // Mirrors and water record light like the scene, but nothing else about their surfaces.
+    Target mirrorFormat() const { return {.color = formats.color, .depth = formats.depth}; }
     void finish();
 
   private:

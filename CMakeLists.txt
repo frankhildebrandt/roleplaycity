@@ -233,7 +233,7 @@ set_tests_properties(headwear skirts belts bottoms dresses stockings costumes un
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
-    world seating streaming island island_map objects venues klint_airport doors environment
+    world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
     controls steering playback audio activation spatial muffling radio intercom contacts boards records loudspeaker phone settings editor admin.ui
     # Characters, saved outfits and permissions

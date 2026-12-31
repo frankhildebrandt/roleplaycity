@@ -42,14 +42,23 @@ struct Scene {
         sky.publish(frame);
         recorder.samplers.ground(stamps.texture());
     }
-    // Compile the pipelines for the current kind of scene before the player can see it.
-    void warmScene(LoadingFrame& draw, bool initial = false) {
-        const auto format = targets.sceneFormat();
-        const bool trees = initial && draw.has_value();
+    // Compile what no graphics setting changes: shadows, the tree atlas and the studio.
+    void warmBasics(LoadingFrame& draw) {
+        const auto studio = targets.format(false);
+        const bool trees = draw.has_value();
         prepare(redraw(draw), [&] {
-            if (initial) recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
-            if (trees) recorder.warmPortraits(Portraits::format(format.depth));
+            recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
+            if (trees) recorder.warmPortraits(Portraits::format(studio.depth));
+            recorder.warmStudio(studio);
+        });
+    }
+    // Compile the pipelines for the current kind of scene and its mirror image before the player can see it.
+    // A client that compiles them after joining stops answering the server for so long that it gets disconnected.
+    void warmScene(LoadingFrame& draw) {
+        const auto format = targets.sceneFormat();
+        prepare(redraw(draw), [&] {
             recorder.warmScene(format);
+            recorder.warmScene(targets.mirrorFormat());
         });
         prepareInk(format.depth, format.color);
     }
@@ -79,7 +88,7 @@ class Renderer {
     Renderer(int size, const std::function<std::string(const char*)>&, LoadingFrame draw) {
         // Scene constructors compile shaders and submit their own command buffers before the first warm-up.
         prepare(redraw(draw), [this, size] { resources.emplace(size); });
-        scene().warmScene(draw, true);
+        scene().warmBasics(draw);
         live.insert(this);
     }
     Renderer(const Renderer&) = delete;
