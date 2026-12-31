@@ -65,7 +65,23 @@ def mosaic():
     return image
 
 
+@cache
+def worn_oak():
+    """A split runs back from the brass patch. The old finish is paler where bundles slide."""
+    image = oak().copy()
+    d = ImageDraw.Draw(image)
+    for x, y, length in ((79, 182, 38), (145, 174, 28), (180, 161, 17), (229, 187, 29), (276, 177, 19)):
+        d.line((x, y, x + length, y - 2), "#d39564")
+        d.line((x, y+1, x + length, y - 1), WALNUT)
+    crack = [(186, 191), (183, 186), (182, 178), (170, 172), (171, 168), (158, 158)]
+    d.line([(x-1, y) for x, y in crack], "#da9b6d")
+    d.line(crack, WALNUT)
+    d.line(((182, 178), (186, 172), (196, 166)), WALNUT)
+    return image
+
+
 FINISHES = {
+    worn_oak: Finish(.71, depth=.75),
     clinker: Finish(.86, depth=1.15), pantiles: Finish(.7, depth=2),
     mosaic: Finish(.54, depth=.38), oak: Finish(.71, depth=.75),
     TIN: Finish(.32, .61), STEEL: Finish(.43, .64), BRASS: Finish(.35, .59),
