@@ -1,14 +1,23 @@
 """Farnbogen. A covered timber stage with a tied-back velvet curtain and an open crossover."""
 
+from dataclasses import replace
+from functools import cache
 from math import cos, pi, sin
 
 import greenware as gw
+import numpy as np
+from PIL import ImageDraw
 
+from examples.gaengeviertel.surfaces import grain, tile
+from examples.inselleben.finishes import wood
+from examples.restaurant.model import take_face
+from examples.woodland.boards import board_field, siding, wall
+from examples.woodland.coating import BRASS, coat
 from examples.woodland.materials import (
-    CEDAR, CREAM, GOLD, IRON, OAK, TEAL, beam, panel, placard, planks, printwork,
+    CEDAR, CREAM, GOLD, IRON, OAK, TEAL, beam, panel, placard, printwork,
 )
 
-WINE, RED, BRASS = "#882034", "#B32739", "#D9963B"
+WINE, RED = "#882034", "#B32739"
 
 
 def arch(m):
@@ -63,9 +72,44 @@ def swag(m, centre, width):
             m.oval(GOLD, (centre, -.251, 3.847), (.09, .09, .13), sides=7)
 
 
+@cache
+def backdrop():
+    """Pin 187 mm boards to the five rails with paired, recessed nail heads."""
+    boards = siding(np.random.default_rng(820), (320, 960), [115, 73, 48], 10, 74)
+    return coat(tile(boards).convert("RGB"), .74, depth=.85)
+
+
+@cache
+def stage_boards():
+    """Follow the players from both wing entrances to centre stage and the microphone."""
+    rng = np.random.default_rng(411)
+    deck = board_field(rng, (912, 464), 16, [155, 98, 56]).swapaxes(0, 1)
+    x, y = np.meshgrid(np.linspace(-7.464, 7.464, 912), np.linspace(7.595, -.039, 464))
+    route = np.exp(-((y-1.96-.075*x*x)/.84)**2)
+    centre = np.exp(-(x/1.57)**2-((y-2)/1.24)**2)
+    mic = np.exp(-((x-2.95)/.64)**2-((y-1.63)/.54)**2)
+    scuff = .19*grain(rng, x.shape, 8) + .09*grain(rng, x.shape, 2)
+    wear = np.clip((.57*route+.75*centre+.82*mic)*(1+scuff), 0, 1)
+    deck += wear[..., None]*[49, 48, 41]
+    image = tile(deck).convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
+    for x, y in rng.integers((10, 10), (902, 454), size=(420, 2)):
+        if wear[y, x] > .4:
+            angle = int(rng.integers(360))
+            draw.arc((x-7, y-6, x+7, y+6), angle, angle+72, (71, 37, 24, 93))
+    for y in range(0, 464, 16):
+        for x in range(int(rng.integers(40, 260)), 900, 272):
+            draw.line((x, y+1, x, y+15), "#68432D")
+            for dx in (-3, 3):
+                for dy in (4, 12):
+                    draw.point((x+dx, y+dy), "#50372A")
+    return coat(image, .71-.29*wear, depth=.62)
+
+
 def stage(m):
-    m.box(planks("#9D633A", count=29), (0, 3.778, .012), (14.928, 7.634, .024))
-    panel(m, planks("#714730", True, 27), (0, 7.486, 2.47), (14.98, .211, 4.94))
+    floor = m.box(CEDAR, (0, 3.778, .012), (14.928, 7.634, .024))
+    m.top(floor, stage_boards())
+    wall(m, backdrop(), (0, 7.486, 2.47), (14.98, .211, 4.94))
     for side in (-1, 1):
         x = side*7.236
         for y in (.16, 4.91, 7.294):
@@ -73,7 +117,7 @@ def stage(m):
             if m.near:
                 for z in (.235, 4.553):
                     m.box(TEAL, (x, y, z), (.538, .537, .288))
-        panel(m, planks(CEDAR, True), (x, 2.547, 2.397), (.248, 4.458, 4.794))
+        wall(m, backdrop(), (x, 2.547, 2.397), (.248, 4.458, 4.794), (14.98, 4.94), side*4.494)
         m.box(TEAL, (x, 3.68, 4.924), (.513, 8.38, .346))
         m.solid(f"wing_{'r' if side > 0 else 'l'}", (side*6.166, .614, 2.51), (1.847, .811, 5.022))
         with m.frame((side*6.21, .528, 0)):
@@ -87,6 +131,80 @@ def stage(m):
         swag(m, x, 4.242)
 
 
+@cache
+def seat_oak():
+    """Run the rubbed finish over the front arris and onto the seat at each guest's position."""
+    rng = np.random.default_rng(92)
+    oak = np.asarray(wood("#AD6C3D", 4).resize((320, 96)), float)
+    v, u = np.indices(oak.shape[:2])
+    x, depth = 1.948*(u/319-.5), .603*v/95-.082
+    guests = np.exp(-((abs(x)-.485)/.266)**4)
+    lip = np.exp(-(depth/.039)**2)
+    seat = np.exp(-((depth-.2375)/.172)**2)
+    chips = grain(rng, x.shape, 4)
+    wear = (lip*(.37+.65*guests)+.49*seat*guests) * (1+.14*chips)
+    oak += wear[..., None]*[66, 75, 58]
+    oak -= (abs(abs(depth-.2605)-.088) < .005)[..., None]*[49, 36, 25]
+    return coat(tile(oak).convert("RGB"), .68-.39*np.clip(wear, 0, 1), depth=.27)
+
+
+@cache
+def back_oak():
+    """Darken the wood compressed by the four brass fixings and bleach the exposed upper edge."""
+    oak = np.asarray(wood(OAK, 2).resize((384, 96)), float)
+    z, x = np.indices(oak.shape[:2])
+    x, z = 1.948*(x/383-.5), .4325+.5*z/95
+    bolt = np.hypot(abs(x)-.738, abs(z-.7625)-.0895)
+    rain = grain(np.random.default_rng(413), x.shape, 4)
+    oak += ((22+5*rain)*np.exp((z-.9325)/.027))[..., None]
+    oak -= (np.exp(-(bolt/.045)**2)*(59+11*rain))[..., None]
+    oak[bolt < .018] = [202, 145, 49]
+    oak[abs(z-.7625) < .009] *= .44
+    return coat(tile(oak).convert("RGB"), .64, depth=.32)
+
+
+@cache
+def end_grain():
+    """Expose the growth rings cut through the ends of the slats."""
+    rng = np.random.default_rng(676)
+    z, y = np.indices((112, 112))
+    radius = np.hypot(y-36, z+28)+1.4*grain(rng, y.shape, 8)
+    shade = 9*np.sin(1.9*radius)+5*grain(rng, y.shape, 4)+rng.normal(0, 3, y.shape)
+    return coat(tile([137, 83, 47]+shade[..., None]).convert("RGB"), .76, depth=.38)
+
+
+def cap_pair(m, board, axis, image, uv):
+    """Keep the texture changes off the bevel between adjacent flat faces."""
+    for sign in (-1, 1):
+        face = take_face(board, axis, sign)
+        m.parts.append((image, replace(board, indices=face, uv0=uv.copy())))
+
+
+def cut_ends(m, board, centre):
+    """Project both end faces in YZ at 200 texels per metre, leaving the worn bevel intact."""
+    uv = .5+(board.positions[:, 1:]-centre)/.56
+    cap_pair(m, board, 0, end_grain(), uv)
+
+
+def seat_boards(m):
+    """Keep the rubbed bevel and the fastener marks aligned as seat and back slats merge on LOD2."""
+    boards = [(-.215, .169), (-.039, .169), (.137, .169)] if m.near else [(-.039, .521)]
+    for centre, depth in boards:
+        board = m.box(seat_oak(), (0, centre, .437), (1.948, depth, .082), .009)
+        x, y, z = board.positions.T
+        board.uv0[:, 0] = x/1.948+.5
+        board.uv0[:, 1] = ((y+.2995)+(z-.396))/.603
+        cut_ends(m, board, (centre, .437))
+    backs = [(.673, .161), (.852, .161)] if m.near else [(.679, .493)]
+    for centre, height in backs:
+        board = m.box(back_oak(), (0, .218, centre), (1.948, .077, height), .009)
+        x, y, z = board.positions.T
+        board.uv0[:, 0] = x/1.948+.5
+        board.uv0[:, 1] = (z-.4325)/.5
+        cap_pair(m, board, 2, back_oak(), np.column_stack((x/1.948+.5, (y-.163)/.5)))
+        cut_ends(m, board, (.218, centre))
+
+
 def bench(m):
     """Two places on a short tangent. The feet extend into the slope below the aisle."""
     m.solid("seats", (0, 0, .42), (1.939, .612, .84))
@@ -97,16 +215,9 @@ def bench(m):
             if m.fine:
                 for z in (.673, .852):
                     m.disc(GOLD, (x, .171, z), .021, .034, "+y", 8)
-    if m.near:
-        for y in (-.215, -.039, .137):
-            m.box(planks("#B06F3F", count=3), (0, y, .437), (1.948, .169, .082), .009)
-        for z in (.673, .852):
-            m.box(OAK, (0, .218, z), (1.948, .077, .161), .009)
-        if m.fine:
-            m.box(TEAL, (0, -.061, .197), (1.417, .091, .124))
-    else:
-        m.box(OAK, (0, -.039, .437), (1.948, .521, .082))
-        m.box(CEDAR, (0, .218, .679), (1.948, .077, .493))
+    seat_boards(m)
+    if m.fine:
+        m.box(TEAL, (0, -.061, .197), (1.417, .091, .124))
 
 
 def footlight(m):
