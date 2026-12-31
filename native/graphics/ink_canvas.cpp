@@ -141,6 +141,21 @@ void InkCanvas::blend(int x, int y, Color ink) {
     p = over(ink, p);
 }
 
+void InkCanvas::stack(const InkCanvas& top) {
+    parts |= top.parts;
+    for (size_t t = 0; t < tiles.size(); ++t) {
+        if (!top.tiles[t]) continue;
+        if (!tiles[t]) {
+            tiles[t] = std::make_unique<Tile>(*top.tiles[t]);
+            continue;
+        }
+        for (size_t i = 0; i < tiles[t]->size(); ++i) {
+            const auto ink = (*top.tiles[t])[i];
+            if (ink.a) (*tiles[t])[i] = over(ink, (*tiles[t])[i]);
+        }
+    }
+}
+
 // Transfer only touched tiles to the existing surface. Preserve its alpha and underlying skin tone.
 void InkCanvas::compose(Image image, const InkCanvas* draft) const {
     if (image.width != side || image.height != side || !image.data ||

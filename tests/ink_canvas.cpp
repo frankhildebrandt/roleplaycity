@@ -69,6 +69,17 @@ void placement(const std::string& iris) {
     check(base.append(mono) && equal(render(base), preview), "draft differs from append");
     InkCanvas stacked;
     check(stacked.append(iris + mono) && equal(render(stacked), preview), "batch composition differs");
+    // The studio paints each pending stencil once and only restacks them in a new order.
+    InkCanvas first, second, layered, swapped, reversed;
+    check(first.append(iris) && second.append(mono), "missing stencils");
+    layered.stack(first);
+    layered.stack(second);
+    check(equal(render(layered), preview) && layered.touches(2), "stacked stencils differ from append");
+    swapped.stack(second);
+    swapped.stack(first);
+    check(reversed.append(mono + iris) && equal(render(swapped), render(reversed)), "wrong stencil order");
+    check(!equal(render(swapped), preview), "stencil order ignored");
+    check(equal(render(first), full), "stacking changed a stencil");
 }
 
 // The last old face must keep its address. New addresses belong only to the hidden seam patch.

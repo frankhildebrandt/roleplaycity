@@ -6,7 +6,7 @@ local Mouse = require("tests.tattoo_camera")
 local Studio = require("games.linden.tattoos.editor")
 local ready = require("tests.ink_ready")
 
--- Wrap in the same column even when the last catalogue row has just two buttons.
+-- Wrap in the same column at both ends of the catalogue.
 local function arrows(studio)
     local original, active = input
     input = {
@@ -18,11 +18,11 @@ local function arrows(studio)
     studio:browse()
     studio.catalogue, active = 1, key.left
     studio:control()
-    assert(studio.catalogue == 38)
+    assert(studio.catalogue == 44)
     active = key.right
     studio:control()
     assert(studio.catalogue == 1)
-    for column, last in ipairs({37, 38, 35, 36}) do
+    for column, last in ipairs({41, 42, 43, 44}) do
         studio.catalogue, active = column, key.up
         studio:control()
         assert(studio.catalogue == last)
@@ -31,13 +31,13 @@ local function arrows(studio)
         assert(studio.catalogue == column)
     end
     studio:browse()
-    studio:edit("motif", 320)
+    studio:edit("motif", 380)
     active = key.right
     studio:control()
     assert(studio.design.motif == 1 and studio.page == 1)
     active = key.left
     studio:control()
-    assert(studio.design.motif == 320 and studio.page == 38)
+    assert(studio.design.motif == 380 and studio.page == 44)
     input = original
     studio:edit("motif", 1)
 end

@@ -4,6 +4,7 @@
 #include "tattoos_data.hpp"
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace rpc::tattoos {
 // The decoded, premultiplied level is shared between ordinary stamps and the cropped band.
@@ -61,6 +62,39 @@ class InkSheet {
         }
         static const InkSheet revier("assets/characters/ink/revier.png", 308, 2);
         return revier.tile(motif);
+    }
+};
+
+// Line engravings need finer cells. One byte of coverage keeps the larger sheet small in memory,
+// and only the designs in use are expanded to premultiplied ink.
+class EngravedSheet {
+    MeshImage source;
+
+  public:
+    static constexpr int first = 320, side = 512, rows = 8;
+    static constexpr uint8_t ink = 8;
+
+    explicit EngravedSheet(const char* path) : source(LoadImage(path)) {
+        const auto& image = source.image;
+        if (!image.data || image.width != 8 * side || image.height != rows * side ||
+            image.format != PIXELFORMAT_UNCOMPRESSED_GRAYSCALE)
+            throw std::runtime_error(std::string("Invalid tattoo sheet: ") + path);
+    }
+
+    static std::vector<Color> load(int motif, int inset) {
+        static const EngravedSheet kupfer("assets/characters/ink/kupferstille.png");
+        const int index = motif - first;
+        const auto* pixels = static_cast<const uint8_t*>(kupfer.source.image.data) +
+                             (index / 8 * 8 * side + index % 8) * side;
+        std::vector<Color> tile;
+        tile.reserve(side * (side - 2 * inset));
+        for (int y = 0; y < side; ++y)
+            for (int x = inset; x < side - inset; ++x) {
+                const int a = pixels[y * 8 * side + x];
+                const auto v = uint8_t((ink * a + 127) / 255);
+                tile.push_back({v, v, v, uint8_t(a)});
+            }
+        return tile;
     }
 };
 } // namespace rpc::tattoos

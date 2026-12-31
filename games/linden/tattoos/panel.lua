@@ -4,6 +4,8 @@ local Rack = require("games.linden.tattoos.rack")
 local Layer = require("games.linden.tattoos.layer")
 local Catalog = require("games.linden.tattoos.catalog")
 local Gallery = require("games.linden.tattoos.gallery")
+local Gizmo = require("games.linden.tattoos.gizmo")
+local Layers = require("games.linden.tattoos.layers")
 local UI = require("games.linden.ui.panel")
 local label, rect, circle = UI.label, overlay.rect, overlay.circle
 local dark, paper, soft, tile, border = 0x10232b, 0xfff9eb, 0xaac6c8, 0x1e363e, 0x395158
@@ -45,21 +47,25 @@ local function controls(self, l, fonts, accent, design)
         label(fonts.bold,design.wrap and "Rundum  ·  An" or "Rundum  ·  Aus",r.cx,r.cy,text,
               design.wrap and dark or paper,r.w-14,"center")
     end
-    local r = l.remove
-    label(fonts.bold,"Entwurf verwerfen", r.x+r.w/4,r.cy,text,design and 0xffb394 or soft,r.w/2-12,"center")
-    label(fonts.bold,"Z   Rückgängig", r.cx+r.w/4,r.cy,text, #self.history>0 and accent or soft,r.w/2-12,"center")
-    rect(r.cx,r.y+4,1,r.h-8,0,border)
-    rect(r.x,r.y+r.h+3,r.w,1,0,border)
+    local set = self:placed()
+    local tools = {{"L", "Ebenen "..#self.stencils, self.listing and dark or accent}, {"N", "Weitere", design.face and accent or soft},
+                   {"Entf", "Löschen", (design.face or #self.stencils > 1) and 0xffb394 or soft}, {"Z", "Zurück", #self.history > 0 and accent or soft}}
+    for i, r in ipairs(l.tools) do
+        local hotkey, name, color = unpack(tools[i])
+        box(r,i == 1 and self.listing and accent or UI.hit(r,input.position()) and border or tile,7)
+        label(fonts.bold,l.small and name or hotkey.."  "..name,r.cx,r.cy,text-1,color,r.w-10,"center")
+    end
     label(fonts.body,"Dauerhaft · Nur in der Klinik vollständig entfernbar",l.x,l.note,text-2,soft,l.size)
     UI.button(fonts.bold,l.back,"Abbrechen",false,l.small)
     box(l.next,accent,9)
-    label(fonts.bold,"Jetzt stechen",l.next.cx,l.next.cy,text+1,dark,l.next.w-16,"center")
+    label(fonts.bold,set > 1 and set.." Motive stechen" or "Jetzt stechen",l.next.cx,l.next.cy,text+1,dark,l.next.w-16,"center")
 end
 
 return function(self, l)
     local fonts, design = self.editor.fonts, self.design
     local accent = self.id == 1 and 0x91e2c6 or 0xffbc9b
     local text = l.small and 13 or 16
+    local grip = Gizmo.draw(self,fonts,accent,label)
     rect(l.stage,0,l.w-l.stage,l.h,0,0x0d1d24)
     if self.catalogue then
         label(fonts.serif,"Tattoo-Stile",l.x,l.title,text+13,paper,l.size*0.61)
@@ -88,19 +94,24 @@ return function(self, l)
     box(l.region,tile,8)
     arrows(l.region,accent,5)
     label(fonts.bold,self.editor.preview.region.name,l.region.cx,l.region.cy,text+3,paper,l.size-68,"center")
-    box(l.page,tile,7)
-    arrows(l.page,accent,4)
-    local title = Catalog.groups[self.page].name.."   "..self.page.."/"..#Catalog.groups
-    label(fonts.bold,title,l.page.cx,l.page.cy,text-1,paper,l.page.w-38,"center")
-    box(l.browse,UI.hit(l.browse,input.position()) and border or tile,7)
-    label(fonts.bold,"F   Alle Stile",l.browse.cx,l.browse.cy,text-1,accent,l.browse.w-10,"center")
-    Gallery.palette(self,l,fonts,accent)
+    if self.listing then
+        Layers.draw(self,l,fonts,accent)
+    else
+        box(l.page,tile,7)
+        arrows(l.page,accent,4)
+        local title = Catalog.groups[self.page].name.."   "..self.page.."/"..#Catalog.groups
+        label(fonts.bold,title,l.page.cx,l.page.cy,text-1,paper,l.page.w-38,"center")
+        box(l.browse,UI.hit(l.browse,input.position()) and border or tile,7)
+        label(fonts.bold,"F   Alle Stile",l.browse.cx,l.browse.cy,text-1,accent,l.browse.w-10,"center")
+        Gallery.palette(self,l,fonts,accent)
+    end
     controls(self,l,fonts,accent,design)
     box(l.outfit,0xe4122931,8)
     local mode = self.outfit and "V   Studioansicht" or "V   Mit Kleidung"
     label(fonts.bold,mode,l.outfit.cx,l.outfit.cy,text-1,accent,l.outfit.w-10,"center")
     local tip = Rack.draw(self,l,fonts,accent)
-    local hint = tip or self.covered and "Unter dem Stoff platziert · V zeigt die Stelle"
+    local hint = tip or grip or self.covered and "Unter dem Stoff platziert · V zeigt die Stelle"
+        or design.face and "Shift + Klick setzt weitere · WASD schiebt · R dreht"
         or "Klick setzt Motiv · Ziehen verschiebt Ansicht"
     local hintWidth = math.min(l.stage-12,400)
     local y = l.zoom.y-32*l.scale

@@ -101,15 +101,26 @@ function Framing.restore(preview, frame)
 end
 
 -- Follow the posed wrist or knuckle through breathing and rotation, including its depth.
-local function anchor(avatar, view, scale)
+local function anchor(avatar, view, scale, yaw)
     local pose, motion = avatar.pose, avatar.motion
     local x, y, z = pose:point(view.bone, pose:pivot(view.bone))
     if view.to then
         local tx, ty, tz = pose:point(view.to, pose:pivot(view.to))
         x, y, z = (x+tx)/2, (y+ty)/2, (z+tz)/2
     end
-    local c, s = math.cos(motion.yaw) * scale, math.sin(motion.yaw) * scale
+    yaw = yaw or motion.yaw
+    local c, s = math.cos(yaw) * scale, math.sin(yaw) * scale
     return x * c + z * s, (y + view.offset) * scale + motion.offset, z * c - x * s
+end
+
+-- How far turning the figure will move the framed centre sideways and in depth, in metres.
+function Framing.shift(preview, yaw)
+    local avatar, view = preview.avatar, preview.region
+    local scale, before = avatar.motion.scale, avatar.motion.yaw
+    if not view.bone then return (math.sin(before) - math.sin(yaw)) * 0.060 * scale, 0 end
+    local x, _, z = anchor(avatar, view, scale, before)
+    local tx, _, tz = anchor(avatar, view, scale, yaw)
+    return tx - x, tz - z
 end
 
 -- The shadow pass poses the rig before the camera follows the selected joint.
