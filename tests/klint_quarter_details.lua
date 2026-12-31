@@ -11,6 +11,8 @@ local mesh = {}
 function mesh:tube() end
 function mesh:oval() end
 function mesh:hem() end
+function mesh:plant() end
+function mesh:still() end
 function mesh:vertexCount() return 0 end
 function mesh:triangle() end
 
