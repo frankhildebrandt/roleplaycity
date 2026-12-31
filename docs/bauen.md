@@ -82,6 +82,14 @@ Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit da
 4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
 5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben und Kompression gehören noch nicht zum unterstützten Umfang.
 
+### Dünnes Glas
+
+Für einen leeren Becher oder Kelch in jeder Detailstufe eine einzelne Außenwand mit nach außen gerichteten Normalen modellieren. Die Öffnung oben frei lassen. Der gerundete Rand, der Boden und ein möglicher Stiel bekommen ein eigenes deckendes Material. Die Rezepte für [Wasserglas](../examples/kneipe/drinks.py) und [Kelch](../examples/restaurant/tableware.py) zeigen beide Bauweisen.
+
+Das Wandmaterial muss genau `RPC_thin_glass` heißen. In Blender **Backface Culling** einschalten, die Darstellung auf **Blended** stellen und am Principled BSDF **Metallic** auf 0 setzen. **Base Color** und **Roughness** sind feste Werte. **Alpha** liegt zwischen 0 und 1, beide Grenzen ausgeschlossen. Der Becher verwendet 0,24. Der GLB-Export muss `alphaMode: "BLEND"` und den Alphawert in `baseColorFactor` enthalten. Texturen, Emission und beidseitige Flächen sind hier ausgeschlossen. Andere transparente Materialien lehnt der Importer ab.
+
+Das Spiel beleuchtet die Wand wie andere Objekte und zeichnet sie nach den deckenden Flächen und Figuren von hinten nach vorn. Nebeneinander sortierte Kopien derselben Wand können sich einen Zeichenaufruf teilen. Die Sortierung gilt je Objekt. Sich durchdringende Gläser können daher falsch erscheinen. Die Wand bricht kein Licht, schreibt keine Tiefe und wirft keinen Schatten. Boden, Rand und Stiel werfen weiterhin Schatten.
+
 ### Fugen in Böden
 
 Eine Fuge ist schon nach wenigen Metern schmaler als ein Bildpunkt. Als echter Spalt oder als dünne Leiste zerfällt sie dann in Punkte. Deshalb Bretter und Platten ohne Lücke aneinandersetzen und die Fuge anders zeigen:
