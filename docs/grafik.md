@@ -81,7 +81,7 @@ function style.scenery.lights(renderer, tiles, climate)
 end
 ```
 
-Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter, bleiben auf große Entfernung sichtbar und haben einen Lichthof, der bei Regen und Nebel wächst.
+Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter und bleiben auf große Entfernung sichtbar. Regen und Nebel **an der Lampe** verbreitern ihren [Lichthof](../shaders/glow.vs). Eine Nebelbank auf dem Weg dorthin dämpft das Licht. Ist [Wetter in der Ferne](#wetter-in-der-ferne) ausgeschaltet, gilt für alle Lampen das Wetter am Ort der Kamera.
 
 - Gleichzeitig leuchten bis zu 223 feste und 32 bewegte Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
 - Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.
@@ -121,9 +121,17 @@ local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x
 
 `glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. `lacquer` ist Autolack. `backlit` ist für Zifferblätter und Tasten mit einer kleinen Lampe dahinter: bei Tag normale Farbe, bei Nacht ein schwacher Schein. GLB-Modelle behalten ihre eigenen Texturen.
 
+### Feuchte am Sockel
+
+Für Außenwände mit `Materials.exterior` und für Stahl mit `Materials.iron` gibt [`wallUV`](../native/graphics/geometry.cpp) die Höhe über dem Sockel und den Abstand zu den Hausecken an. [Pflaster und Straßen](../shaders/wear.glsl) und [Fassaden](../shaders/facade.glsl) nutzen am selben Ort dasselbe Muster für Regenabläufe. Spritzwasser reicht bis zu 33 cm hoch. In porösen Wänden steigt Feuchte weiter auf und hinterlässt beim Trocknen einen Saum. Stahl fängt nur Spritzwasser auf.
+
+Nach einem Schauer trocknet die Südseite früher als die Nordseite. Bei Starkregen bleibt der Einfluss der Ausrichtung auf die Restnässe aus. Unter einem Dach und bei Frost bleiben die alten Spuren sichtbar, frischer Nassglanz entfällt. Der [Fassadentest](../tests/facade_wetness.lua) vergleicht beide Seiten bei halber Restnässe jeweils mit der trockenen und der durchnässten Wand. Die [Materialrezepte](reliefrezepturen.md) beschreiben die Oberfläche darunter.
+
 ### Tiefe in Stein und Kies
 
-Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. Wie tief es ist, steht in `depthOf` in [material_list.glsl](../shaders/material_list.glsl): 1,2 cm für Ziegel, Pflaster und Erde, 3 cm für Schotter, 4 cm für Fels. Putz, Holz, Beton und gewölbte Flächen bleiben glatt.
+Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. In [material_list.glsl](../shaders/material_list.glsl) legt `depthOf` die Tiefe fest, 1,2 cm für Ziegel, Pflaster und Erde, 3 cm für Schotter und 4 cm für Fels. Putz, Holz und Beton behalten ihr Oberflächenrelief ohne Tiefenversatz.
+
+Auf [Fels, Erde und Kies](naturmaterialien.md) geht das Muster von der Oberseite in die Flanken über. An [Bodenübergängen](bodenmischung.md) mischt der Shader die Schichten nach ihrer Höhe. Pro Bildpunkt sucht er höchstens einmal in der Höhenkarte nach der sichtbaren Stelle, auch wenn am Straßenrand Schotter auf Erde und Fels trifft.
 
 Die höchsten Steine liegen auf der Fläche des Meshes, deshalb stehen Füße und Räder darauf. Zwischen 6 und 12 m läuft der Effekt aus. Den Umriss eines Hauses verändern erst [bestoßene Kanten](#bestoßene-kanten). In `kai-mittag` lag der Unterschied der Bildzeit bei 2.560 × 1.600 Pixeln unter der Messgenauigkeit von 0,1 ms. Der Test [`relief`](../tests/relief.lua) vergleicht Ecken und Böden aus vier Materialien mit und ohne Tiefe.
 
@@ -586,7 +594,7 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 ### Gras
 
-Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Sie werden zum Rand hin kürzer und seltener, dahinter bleibt der gemalte Boden. Licht, Farbe und Körnung übernimmt jeder Halm vom Boden unter sich, deshalb wechselt die Wiese am Rand nicht die Helligkeit. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
+Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Zum Rand hin werden sie kürzer und seltener. Die Halme übernehmen die hellen und trockenen Flecken der Wiese und lesen für ihre Körnung nur die Graskarte. Sie bleiben matt und behalten ihre eigene Neigung zum Licht. Die [Mischung aus Gras, Erde, Laub und Stein](bodenmischung.md) liegt auf dem Boden darunter. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
 
 In Flecken, an Wegrändern und an Gartenzäunen steht das Gras höher, dazwischen blühen Blumen. Gepflegter Rasen bleibt kurz. Eine [Blüte](../shaders/blossom.glsl) ist ein Halm, dessen fünf Eckpunkte an seiner Spitze einen Blütenkopf bilden, sie kostet also kein zusätzliches Dreieck. Welche Farbe wo wächst, hängt nur vom Ort ab.
 
@@ -734,7 +742,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
-- `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
+- [`lamp_glass`](../tests/lamp_glass.lua) hängt ein Licht 36 cm unter sein Lampenglas. Der Test prüft den hellen Punkt aus der Nähe und der Ferne, Regen und Nebel an beiden Enden der Sichtlinie, eine Nebelbank dazwischen und die Verdeckung durch eine Wand.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `undergrowth` prüft Nadeln, Moos und Laub auf dem Boden und dass Blumen nur in hohem Gras blühen und stillstehen. `test forest_floor` prüft auf der echten Insel, dass der Boden den Kronen folgt, für alle gleich ist und liegende Stämme fest sind.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
