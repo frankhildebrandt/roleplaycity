@@ -16,9 +16,8 @@ return function(k,b,count,rough)
     local width = 2.45
     local finish = masonry[seed%4+1]
     if k.detail>0 then
-        local pipe = side*(b.w/2-0.8)
         k:box(x,0.65,z,width,0.93,0.074,finish)
-        k:tube(pipe,0.12,z+0.094,pipe,3.98,z+0.094,0.066,0.066,6,steel)
+        Drain.outlet(k,b)
         return
     end
     -- The stone backing is recessed by 8 cm. Keep the patch below the sill and off rolling doors.

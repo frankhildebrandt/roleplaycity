@@ -33,6 +33,8 @@ function Shell.draw(g,cell,house,detail)
         b = setmetatable({x=house.x-cell.x,z=house.z-cell.z},{__index=house})
     end
     local k = Kit.new(g,b,detail)
+    -- The sill leaves a 16 cm strip between its end and the outside corner.
+    if detail==0 then k.drainInset=0.09 end
     local first,color = g:vertexCount(),skin[b.style]
     if b.style=="finance" then tower(k,b,color,tier)
     else
