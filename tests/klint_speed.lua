@@ -64,4 +64,4 @@ local function lap(offset)
         :format(offset, metres/1000, ticks/60, metres*216/ticks, peak))
 end
 
-for _, offset in ipairs({-5.4, -2, 2, 5.4}) do lap(offset) end
+for _, offset in ipairs({-6.4, -2, 2, 6.4}) do lap(offset) end

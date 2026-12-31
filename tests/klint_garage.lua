@@ -8,7 +8,7 @@ world.vehicles = fleet
 
 -- Follow the rear aisle, then turn into the second bay from the left.
 local function park(car)
-    if car.z>=12045.72 then return end
+    if car.z>=12046.4 then return end
     local goal = car.x<644.55 and math.pi or car.z>12030.5 and math.pi/2 or math.pi
     local left = (goal-car.yaw+math.pi)%(2*math.pi)-math.pi
     return {forward=1,right=math.max(-1,math.min(1,-8*left))}

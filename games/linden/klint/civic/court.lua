@@ -94,6 +94,71 @@ local function chamber(b)
     F.lamp(b,12,2)
 end
 
+-- The small courtroom sits in front of the holding cells, so an escort never crosses the public hall.
+local function hearing(b)
+    local x = 8
+    b:along(1.5,-2.2,3,-0.5,"Judge","privacy")
+    b:along(1.5,3,15.3,13.4,"Courtroom 2")
+    R.bench(b,x,1)
+    b:wall(x,2.125,-2.02,8.4,4.25,0.16,F.oak)
+    for i=-8,8 do b:box(x+i*0.49,2.1,-1.9,0.18,4.2,0.1,F.navy) end
+    R.rug(b,x,3.6,5,2.6)
+    for sign=-1,1,2 do
+        local u = x+sign*2.8
+        b:prop("polizei_besprechungstisch",u,5.2,90)
+        for side=-1,1,2 do
+            b:prop("polizei_stuhl",u+side*0.52,6.31,180)
+            b:prop("kcpd_report",u+side*0.52,5.2,side*7,0.764)
+        end
+        b:wall(x+sign*3.6,0.49,7.7,5.2,0.98,0.12,F.oak)
+        b:box(x+sign*3.6,1,7.7,5.28,0.09,0.21,F.brass)
+        for _,z in ipairs({5,11}) do F.lamp(b,x+sign*4.4,z) end
+    end
+    R.audience(b,x,9.1,3,4)
+    b:wall(13.5,0.48,0.5,0.13,0.96,2.6,F.oak)
+    b:wall(16.1,0.48,1.8,2.4,0.96,0.13,F.oak)
+    b:prop("polizei_stuhl",16.5,0.9,-90)
+    F.lamp(b,15.2,-0.4)
+end
+
+local function cells(b)
+    b:along(1.5,-15.3,-2.2)
+    b:secure(b:across(-2.2,1.5,17.3,15.2,"Dock","steel"))
+    b:secure(b:along(13.45,-15.3,-2.2,-7,"Holding","bars"))
+    for i=0,3 do
+        b:prop("polizei_stuhl",16.5,-11+i*2,-90)
+        b:prop("polizei_schliessfach",2.2+i*0.63,-14.86,0)
+    end
+    b:prop("kcpd_counter",5,-9.4)
+    b:prop("kcpd_files",4.6,-9.4,0,1.04)
+    b:prop("polizei_drehstuhl",5,-10.5)
+    for _,x in ipairs({4.9,15.4}) do F.lamp(b,x,-9) end
+    F.lamp(b,8,-3.85)
+end
+
+local function library(b)
+    b:along(-9,-4,5,3.4,"Library")
+    b:across(5,-17.2,-9)
+    for i=0,2 do b:prop("eigenheim_buecherwand",-16.89,-2.6+i*2.52,90) end
+    F.table(b,-12.6,-1.2)
+    F.table(b,-12.6,2)
+    F.lamp(b,-13,0)
+end
+
+local function upper(b)
+    b:along(-9,-15.3,-4,-9,"Chief Judge")
+    b:across(-4,-17.2,-9)
+    R.office(b,-13,-10)
+    library(b)
+    cells(b)
+    hearing(b)
+    R.lounge(b,-12,10)
+    R.lounge(b,-4,-10.4)
+    for _,z in ipairs({5.4,12.4}) do F.lamp(b,-3.6,z) end
+end
+
+local floors = {[0]=lobby,chamber,upper}
+
 return function(b)
-    if b.floor==0 then lobby(b) else chamber(b) end
+    floors[b.floor](b)
 end

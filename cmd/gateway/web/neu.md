@@ -25,5 +25,22 @@
 • Das Gesicht formst du mit 60 zusätzlichen Reglern. Haare, Brillen und Hüte passen sich an.
 • Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und die Outfits „Samtpfote“ und „Hagebutte“.
 
+**Straßen und Autos**
+• Hochstraße, Rampen und Hauptstraßen auf Klint sind breiter.
+• Die Bremsen packen kräftiger zu. Aus 100 km/h stehen die meisten Autos nach rund 25 Metern.
+• Hydranten, Zeitungsautomaten, Schilder und andere kleine Hindernisse lassen sich mit dem Auto umfahren.
+
+**Neu auf Klint**
+• **Halftone** ist der dritte Friseur, **Thimble & Tweed** schneidert nach Maß. Beide liegen an der Civic Avenue.
+• **Seradine**, **Pechdraht** und **Klangbeton** führen neue Abendmode, Leder und Clubmode.
+• **Three Tides Pawn** kauft Gegenstände aus deinem Inventar gegen Bargeld.
+• **Highside Cycles** zeigt Motorräder, **Halcyon Motors** Klassiker. Kaufen kannst du sie noch nicht.
+• Die **Rustjaws MC** und **Night Herons MC** haben eigene Klubhäuser am Blackwater Boulevard.
+• Das Gericht hat ein drittes Geschoss mit zweitem Saal und Bibliothek.
+
+**Wohnen auf Klint**
+• In 78 Häusern sind 931 Wohnungen begehbar: Altbau, Lofts, Reihenhäuser, Motel, Mobilheime und ein Wohnturm.
+• Treppen, Aufzüge, Balkone und viele Dachterrassen gehören dazu. Mieten kannst du noch nicht.
+
 **Bekannte Einschränkungen**
 • Klang und Lautstärke sind neu abgestimmt. Melde bitte, wenn Stimmen zu leise, zu dumpf oder zu weit zu hören sind.

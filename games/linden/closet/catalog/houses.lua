@@ -22,7 +22,7 @@ return {
     },
     {
         site = "klintcutler", maker = "cutler", level = 1.6, occasions = {"Business"}, lines = {"kordt", "fleetleder"},
-        brands = {{maker = "seradine", level = 1.7, occasions = {"Abend"}}}, slogan = "Sitzt, bevor du sitzt.",
+        slogan = "Sitzt, bevor du sitzt.",
     },
     {
         site = "airwear", maker = "mercer", level = 1.2, occasions = {"Sommer"}, lines = {"prielklee", "deichfalte"},
@@ -50,4 +50,18 @@ return {
     },
     {site = "corvane", maker = "corvane", occasions = {}, lines = {}},
     {site = "thornbuckle", maker = "thornbuckle", occasions = {}, lines = {}},
+    {
+        site = "seradine", maker = "seradine", level = 1.7, occasions = {"Abend"}, lines = {"kreidehaus", "sielmond"},
+        slogan = "Bis der Vorhang fällt.",
+    },
+    {
+        site = "pechdraht", maker = "pechdraht", level = 1.4, occasions = {},
+        lines = {"pechdraht", "kaikerbe", "spillholz", "rostbluete", "klinkertritt", "gusskai", "nachtniet"},
+        slogan = "Durch die Nacht genietet.",
+    },
+    {
+        site = "klangbeton", maker = "klangbeton", level = 1.1, occasions = {},
+        lines = {"klangbeton", "steinkamm", "prielsprung", "sielkant", "rinnensteg", "saumlaeufer"},
+        slogan = "Der Block hört mit.",
+    },
 }

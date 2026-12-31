@@ -1,5 +1,6 @@
 local Plan = require("games.linden.klint.plan")
 local M = require("games.linden.scenery.materials")
+local kerb = require("games.linden.klint.lanes.profile").road
 local Paint = require("games.linden.scenery.traces.paint")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
 local Returns = require("games.linden.scenery.traces.models.returns")
@@ -52,13 +53,13 @@ function Grime.street(k,s,t,seed,style,finish)
     if style=="freight" then style="mill" end
     local yaw = t==1 and 0 or 180
     local track = tracks[math.floor(seed/19)%#tracks+1]
-    track(k:at((26+seed%18)*s,0.031,4.97*t,yaw+seed%35-17))
+    track(k:at((26+seed%18)*s,0.031,(kerb-1.03)*t,yaw+seed%35-17))
     local x = 19+seed%math.floor(finish-20)
-    drift(k:at(x*s,0.035,6*t,yaw),seed,style)
-    if litter[style] and seed%3~=0 then drift(k:at(14.24*s,0.035,6*t,yaw),seed+31,style) end
+    drift(k:at(x*s,0.035,kerb*t,yaw),seed,style)
+    if litter[style] and seed%3~=0 then drift(k:at(14.24*s,0.035,kerb*t,yaw),seed+31,style) end
     if seed%3==0 or style=="mill" then
         local draw = stains[style] or Spills.kaffeelache
-        draw(k:at((x-1.6)*s,0.154,7.8*t,yaw+seed%49-24))
+        draw(k:at((x-1.6)*s,0.154,(kerb+1.4)*t,yaw+seed%49-24))
     end
 end
 
@@ -76,11 +77,11 @@ function Grime.lane(k,p)
 end
 
 function Grime.bin(k,s,t,seed)
-    Paint.spot(k,38*s,0.157,7.3*t,1.16,0.57,M.flags+0x514b41,edge)
-    waste[math.floor(seed/13)%#waste+1](k:at(38*s,0.158,6.66*t,seed%13-6))
-    Wrap.wickelpapier(k:at(37.24*s,0.157,6.59*t,seed))
-    Wrap.folienrest(k:at((38.7+seed%6*0.12)*s,0.157,6.54*t,seed+43))
-    Spills.tropfspur(k:at(38.5*s,0.155,7.96*t,seed%23-11))
+    Paint.spot(k,38*s,0.157,(kerb+1)*t,1.16,0.57,M.flags+0x514b41,edge)
+    waste[math.floor(seed/13)%#waste+1](k:at(38*s,0.158,(kerb+0.47)*t,seed%13-6))
+    Wrap.wickelpapier(k:at(37.24*s,0.157,(kerb+0.44)*t,seed))
+    Wrap.folienrest(k:at((38.7+seed%6*0.12)*s,0.157,(kerb+0.42)*t,seed+43))
+    Spills.tropfspur(k:at(38.5*s,0.155,(kerb+1.62)*t,seed%23-11))
 end
 
 return Grime

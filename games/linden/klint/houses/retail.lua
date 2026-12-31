@@ -157,7 +157,7 @@ end
 function Retail.lights(renderer,cell)
     if not cell.venues then return end
     local site = cell.venues[1].target
-    if site.hospitality or site.service then return end
+    if site.hospitality or site.service or not site.light then return end
     local x,z = site.origin.x,site.origin.z
     for s = -1,1,2 do
         for _,v in ipairs({-2.6,-8.7}) do

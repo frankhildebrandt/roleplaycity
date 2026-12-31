@@ -2,6 +2,7 @@ local Blinkers = require("games.linden.vehicles.blinkers")
 local Chase = require("games.linden.sound.chase")
 local Doors = require("games.linden.vehicles.doors")
 local Power = require("games.linden.vehicles.power")
+local Toppled = require("games.linden.scenery.toppled")
 local abs, min, max = math.abs, math.min, math.max
 
 -- Engine pitch follows the shaft through shifts. Road noise stays coupled to wheel speed.
@@ -68,8 +69,17 @@ local function relay(bus, vehicles)
     bus.relay = lit
 end
 
+-- Sheet metal and splinters when a car sweeps something off the pavement. The heavier it is, the deeper it sounds.
+local function clatter(bus, world)
+    Toppled.noise(world, function(place, mass)
+        local gain, pan = bus:locate(place, 58)
+        if gain > 0 then bus.bank:play("cars", "crash", gain * 0.42, pan, 1.55 - min(0.5, mass / 300)) end
+    end)
+end
+
 return function(bus, vehicles)
     relay(bus, vehicles)
+    clatter(bus, vehicles.world)
     -- Keep eleven three-loop voices, even when every demonstration bay is occupied.
     local audible = {}
     for _, car in pairs(vehicles.list) do

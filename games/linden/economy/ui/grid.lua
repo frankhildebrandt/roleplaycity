@@ -3,6 +3,7 @@ local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Hotbar = require("games.linden.economy.ui.hotbar")
 local Layout = require("games.linden.economy.ui.layout")
+local Pawn = require("games.linden.economy.pawn")
 local Space = require("games.linden.economy.space")
 local Grid = {draw = require("games.linden.economy.ui.tiles")}
 
@@ -50,7 +51,8 @@ local function container(ui, l, kind, top, height)
 end
 
 function Grid.layout(ui, l)
-    ui.title, ui.hint = "Inventar", "Artikel ziehen · Rechtsklick oder Eingabe für Aktionen"
+    ui.title, ui.hint = "Inventar", Pawn.open(ui.here) and "Verkaufen per Rechtsklick oder Eingabe auf den Gegenstand"
+        or "Artikel ziehen · Rechtsklick oder Eingabe für Aktionen"
     local m, gap = l.main, l.gap
     l.jacket = Layout.box(l.side.x, l.titleY-l.bar/2, l.side.w, l.bar)
     if ui.editor.sheet and not ui.editor.sheet.duty then

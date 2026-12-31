@@ -5,7 +5,10 @@ local marks = {
     drypoint={{-4,0,0,5,4,0,0,-5,-4,0},{0,-5,0,0},{-1,0,0,1,1,0,0,-1,-1,0}},
     ironmark={{-5,4,5,4,3,1,1,1,1,-2,4,-4,-4,-4,-1,-2,-1,1,-3,1,-5,4}},
     threadline={{-5,-4,2,4,4,4,4,2,-5,-4},{-4,3,-1,2,2,-3,5,-2}},
+    halftone={{-5,-4,5,-4},{-4,-2,4,-2},{-3,0,3,0},{-2,2,2,2},{-1,4,1,4}},
 }
+
+local poles = {slatecuts=true,halftone=true}
 
 local function emblem(k,s)
     for _,line in ipairs(marks[s.id]) do
@@ -58,5 +61,5 @@ return function(k,s)
             end
         end
     end
-    if s.id=="slatecuts" and k.detail==0 then barberPole(k:at(-1.35,0,0.41)) end
+    if poles[s.id] and k.detail==0 then barberPole(k:at(-1.35,0,0.41)) end
 end

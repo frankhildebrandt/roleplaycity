@@ -1,30 +1,31 @@
+local Frame = require("games.linden.scenery.city.frame")
 local Materials = require("games.linden.scenery.materials")
 local stone, rim = Materials.concrete + 0xb9ad99, Materials.concrete + 0xe7d9bb
 local blue, white, red, steel = 0x1767ad, 0xf6f5e6, 0xc84434, 0x43595f
 
--- The two signs face the approaching driver. Their arrows point down to the driver's right.
-local function sign(g, x, y, z, s, detail)
+-- The two signs face the approaching driver, who sees them along local +Z. Their arrows point down to the driver's
+-- right.
+local function sign(k)
     local function disc(radius, a, b, color)
-        g:tube(x, y+1.85, z+a*s, x, y+1.85, z+b*s, radius, radius, 24, color)
+        k:tube(0,1.85,a, 0,1.85,b, radius,radius,24,color)
     end
-    g:tube(x,y,z, x,y+1.85,z, 0.05,0.041,8,steel)
-    g:box(x,y+0.69,z,0.225,1.04,0.14,white)
+    k:tube(0,0,0, 0,1.85,0, 0.05,0.041,8,steel)
+    k:box(0,0.69,0,0.225,1.04,0.14,white)
     for i = 0, 2 do
-        g:box(x,y+0.34+0.31*i,z+0.077*s,0.204,0.148,0.022,red,0,0,-0.36*s)
+        k.g:box(k.x + 0.077*k.s,k.y + 0.34 + 0.31*i,k.z + 0.077*k.c,0.204,0.148,0.022,red,k.yaw,0,-0.36)
     end
     disc(0.363, -0.056, 0.055, steel)
     disc(0.354, 0.055, 0.067, white)
     disc(0.33, 0.067, 0.078, blue)
     local function arrow(a, b, c, d, e, f)
-        local front = z + s*0.085
-        g:triangle(x+a*s,y+1.85+b,front, x+c*s,y+1.85+d,front, x+e*s,y+1.85+f,front, white)
+        k:tri(a,1.85+b,0.085, c,1.85+d,0.085, e,1.85+f,0.085, white)
     end
     arrow(-0.193,0.103, 0.0105,-0.1005, 0.1005,-0.0105)
     arrow(-0.193,0.103, 0.1005,-0.0105, -0.103,0.193)
     arrow(-0.079,-0.19, 0.19,-0.19, 0.19,0.079)
-    if detail < 2 then
-        g:box(x,y+1.85,z-0.085*s,0.09,0.42,0.07,steel)
-        g:box(x,y+0.22,z,0.265,0.135,0.178,steel)
+    if k.detail < 2 then
+        k:box(0,1.85,-0.085,0.09,0.42,0.07,steel)
+        k:box(0,0.22,0,0.265,0.135,0.178,steel)
     end
 end
 
@@ -57,10 +58,18 @@ local function edging(m, p)
     end
 end
 
-return function(m, p)
+local Refuge = {}
+
+-- A car takes only the sign along. The planted island behind it is low enough to drive over.
+function Refuge.post(p)
+    return {kind = p.kind, x = p.x, y = p.y, z = p.z + p.sign * 1.12, yaw = p.sign == 1 and 0 or math.pi,
+            model = {0.66, 0.2, 2.22, draw = sign}}
+end
+
+function Refuge.draw(m, p)
     local x, z, y, s = p.x - m.x, p.z - m.z, p.y, p.sign
     edging(m, p)
-    sign(m.g, x, y, z + s * 1.12, s, m.detail)
+    if not p.item.fallen then sign(Frame.new(m.g, m, p.item, m.detail)) end
     for j = 0, 5 do
         local u, v = x + 0.18 * math.sin(j*3.7), z + s * (0.50 - j * 0.39)
         local h = y + 0.23 + j % 3 * 0.033
@@ -74,3 +83,5 @@ return function(m, p)
         end
     end
 end
+
+return Refuge

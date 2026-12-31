@@ -9,11 +9,13 @@ for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
     if site.service then venues[#venues+1] = site end
 end
 
+local editors = {salon = true, shop = true, tailor = true}
+
 -- Test the sales floor and a workshop behind it in the same local coordinates used for model placement.
 return function(player)
     if (player.state.floor or 0) ~= 0 then return end
     for _, site in ipairs(venues) do
-        if site.service == "salon" or site.service == "shop" then
+        if editors[site.service] then
             local origin = site.origin
             local angle = math.rad(origin.yaw)
             local dx, dz = player.x - origin.x, player.z - origin.z

@@ -1,6 +1,8 @@
 local Buckets = require("engine.world.buckets")
 local Lane = require("games.linden.klint.expressway.auxiliary")
+local loop = 14+require("games.linden.klint.expressway.clover").fork
 local Belt = {name="Klint Beltway",spans={},length=0}
+local outer = Lane.edge+Lane.width
 local index,owners = Buckets.new(48),Buckets.new(48)
 local abs,pi = math.abs,math.pi
 local x,z = -76,11688
@@ -69,10 +71,10 @@ side(984,1)
 bend(892,12076,0)
 horizontal(396,12168,-1,"both")
 horizontal(120,12168,1,-1)
-straight(24+19.6+Lane.nose,12168)
-straight(24+19.6,12168,1,0,0)
-straight(24-19.6,12168,1,Lane.width,Lane.width)
-straight(24-19.6-Lane.nose,12168,1,0,0)
+straight(24+loop+Lane.nose,12168)
+straight(24+loop,12168,1,0,0)
+straight(24-loop,12168,1,Lane.width,Lane.width)
+straight(24-loop-Lane.nose,12168,1,0,0)
 straight(-72,12168)
 straight(-76,12168,-1,Lane.width,Lane.width)
 bend(-76,12076,1)
@@ -119,7 +121,7 @@ function Belt.at(cell)
 end
 
 function Belt.height(x,z)
-    if z<11674 or z>12182 or x< -182 or x>998 then return end
+    if z<11688-outer or z>12168+outer or x< -168-outer or x>984+outer then return end
     local list = index:at(x,z)
     if not list then return end
     for _,p in ipairs(list) do

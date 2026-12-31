@@ -18,17 +18,17 @@ local sample = terrain.sampler()
 for _, bridge in ipairs(Plan.bridges) do
     local x,z = bridge.x,bridge.z
     local bed, cover = terrain.sample(x,z)
-    assert(cover == "sea" and bed < terrain.sea and terrain.blocked(x,z+14))
+    assert(cover == "sea" and bed < terrain.sea and terrain.blocked(x,z+15.5))
     for side = -1, 1, 2 do
-        assert(world:blocked(x,z+side*7.64,Game.radius))
-        local walker = {x=x-96,z=z+side*6.1}
+        assert(world:blocked(x,z+side*9.14,Game.radius))
+        local walker = {x=x-96,z=z+side*7.6}
         world:move(walker,192,0,Game.radius)
         assert(math.abs(walker.x-x-96)<0.001,bridge.name.." "..walker.x.." "..walker.z)
         for u = x-96, x+96 do
             local lane = z+side*2.7
             local y = terrain.height(u,lane)
             assert(y>=0.03 and y<=0.052 and sample(u,lane)==y,bridge.name)
-            if math.abs(u-x)<80 then assert(terrain.height(u,z+side*7)==0.11,bridge.name) end
+            if math.abs(u-x)<80 then assert(terrain.height(u,z+side*8.5)==0.11,bridge.name) end
             assert(not Collision.blocked(fleet,{},u,0,lane,side*math.pi/2),bridge.name)
         end
     end
@@ -87,7 +87,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
     end
     for _, b in ipairs(cell.oldtown or {}) do
         houses = houses+1
-        if not b.rebuilt then assert(world:blocked(b.x,b.z,Game.radius)==(not b.interior)) end
+        if not (b.rebuilt or b.residents) then assert(world:blocked(b.x,b.z,Game.radius)==(not b.interior)) end
         assert(Plan.shore(b.x,b.z) > 0)
         if b.shop then
             assert(not shops[b.shop.name],b.shop.name)
@@ -113,7 +113,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         if b.shop then
             assert(not shops[b.shop.name],b.shop.name)
             shops[b.shop.name] = true
-            assert(not world:blocked(b.x,b.z+b.facing*(b.d/2+1.6),Game.radius),b.shop.name)
+            assert(not world:blocked(b.x,b.z+b.facing*(b.d/2+0.6),Game.radius),b.shop.name)
         end
     end
 end)

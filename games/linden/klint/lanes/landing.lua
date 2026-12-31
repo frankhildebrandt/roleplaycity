@@ -1,11 +1,13 @@
 local Surface = require("games.linden.klint.lanes.surface")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Profile = require("games.linden.klint.lanes.profile")
 local Landing = {}
 local road,stone,iron = M.road+0x38393a,M.concrete+0x747169,M.iron+0x31393c
 local white,yellow = M.chalk+0xbfb9a6,M.chalk+0xbd8943
 local root = math.sqrt(2)
 local reach = 16
+local avenue,depth = Profile.road,Profile.slab-Profile.road
 
 -- Both southern corners of Crown Point have a 45 degree exit from the grid.
 function Landing.entry(link)
@@ -15,16 +17,16 @@ end
 
 -- Intersect the two tangent lines and sweep the same quadratic for both banks.
 local function bend(t)
-    local control = 6-3.5*root
+    local control = avenue-3.5*root
     local u,v = (reach-3.5)/root,(reach+3.5)/root
     local s = 1-t
-    local x,z = -6*s*s+2*s*t*control+t*t*u,6+(v-6)*t*t
-    local dx,dz = s*(control+6)+t*(u-control),t*(v-6)
+    local x,z = -avenue*s*s+2*s*t*control+t*t*u,avenue+(v-avenue)*t*t
+    local dx,dz = s*(control+avenue)+t*(u-control),t*(v-avenue)
     local n = math.sqrt(dx*dx+dz*dz)
     return x,z,-dz/n,dx/n
 end
 
-local function point(p,axis,x,z,nx,nz,h,depth)
+local function point(p,axis,x,z,nx,nz,h)
     if axis<0 then x,z,nx,nz=z,x,nz,nx end
     return {x=p.side*x,z=z,nx=p.side*nx,nz=nz,h=h,depth=depth,crossing=true}
 end
@@ -32,7 +34,7 @@ end
 -- A fan anchored at the grid corner fills only the area outside the existing asphalt.
 local function asphalt(k,p,x,z)
     local function face(a,b)
-        local cx,cz = 6*p.side,6
+        local cx,cz = avenue*p.side,avenue
         if (a.x-cx)*(b.z-cz)>(a.z-cz)*(b.x-cx) then a,b=b,a end
         k:tri(x+cx,0.03,z+cz,x+a.x,a.y,z+a.z,x+b.x,b.y,z+b.z,road)
     end
@@ -54,9 +56,11 @@ end
 -- Continue to the next grid intersection and lower the kerb opposite each crossing.
 local function pavement(p,own,axis,start)
     local a = start
-    for _,d in ipairs({7.2,7.86,9.54,10.2,23,39,55,71,85.8,86.46,88.14,88.8,90}) do
-        local crossing = math.abs(math.min(d,96-d)-8.7)<1
-        local b = point(p,axis,-d,6,0,1,crossing and 0.08 or 1,3)
+    local near,far = Profile.corner,Profile.past
+    for _,d in ipairs({near,near+0.66,far-0.66,far,23,39,55,71,
+                       96-far,96.66-far,95.34-near,96-near,96-avenue}) do
+        local crossing = math.abs(math.min(d,96-d)-Profile.crossing)<1
+        local b = point(p,axis,-d,avenue,0,1,crossing and 0.08 or 1)
         edge(p,own,b,a,axis)
         a=b
     end
@@ -75,7 +79,7 @@ function Landing.install(link,entry,height,own,solid)
         for i=0,16 do
             local t = i/16
             local x,z,nx,nz = bend(t)
-            local q = point(p,axis,x,z,nx,nz,1,3-t)
+            local q = point(p,axis,x,z,nx,nz,1)
             q.y = 0.03+(Surface.road-0.03)*t
             local a = curve[#curve]
             if a then

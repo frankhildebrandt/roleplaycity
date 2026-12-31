@@ -4,6 +4,7 @@ local fronts = require("games.linden.klint.motors.fronts")
 local iron,steel = M.iron+0x282f32,M.iron+0x707a7b
 local panel,glass = M.plaster+0xd8d7cb,M.pane+0xa0c7d1
 local height = 6.4
+local glazed = {new=true,used=true,tuner=true,cycles=true,classic=true}
 
 local function reveal(b,x,z,w,h,color,style)
     b:door(x,z+0.255,w,h,style)
@@ -80,8 +81,8 @@ end
 return function(b,p)
     local z = p.front
     local modern = p.kind=="new"
-    local open = modern or p.kind=="used" or p.kind=="tuner"
-    local color = modern and panel or M.exterior(M.brick)+(p.kind=="tuner" and 0x38333e or 0x7d5140)
+    local open = glazed[p.kind]
+    local color = modern and panel or M.exterior(M.brick)+(p.wall or 0x7d5140)
     b:box(0,-0.044,z-10.5,48,0.102,21,modern and M.flags+0xc6c5ba or M.concrete+0x848582)
     b:wall(0,height/2,z-21,48.32,height,0.32,color)
     for s=-1,1,2 do

@@ -220,6 +220,12 @@ assert(ask(sew) == "dressed" and ask(sew) == "owned" and player.economy.bank == 
 local piece = player.closet[#player.closet]
 assert(piece.maker == "nadeloehr" and piece.name == "Nachtblauer Kurzblazer" and piece.content == design)
 
+-- The second tailor in Klint signs the same cut with an own label.
+place(player, klint.thimble, 0, -5)
+assert(ask(buy) == "invalid" and ask(sew) == "dressed" and ask(sew) == "owned")
+assert(player.closet[#player.closet].maker == "thimble")
+place(player, sites.zweitfaden, 1.2, -13.5)
+
 -- A custom Corvane cut has the same base whatever the dye. A material change and an applique cost extra.
 local top = Catalog.articles["corvane-top230"]
 local custom = Piece.encode(top.kind, {top = top.cut, topColor = 30, topFinish = Finish.encode({

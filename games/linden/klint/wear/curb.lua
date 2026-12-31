@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local road = require("games.linden.klint.lanes.profile").road
 local core, scar = M.concrete+0x72695b, M.concrete+0x948674
 
 -- Cut into the bevel between two intact ends. Work from left to right as seen from the road.
@@ -7,7 +8,7 @@ return function(k,a,b,s,t,seed,face,lip,top)
     local function section(f,h,d)
         local x = (a+(b-a)*f)*s
         local y = 0.181-0.031*(d-0.042)/0.278
-        return {{x,0.023,6*t},{x,h,6*t},{x,y,(6+d)*t},{x,0.15,6.32*t}}
+        return {{x,0.023,road*t},{x,h,road*t},{x,y,(road+d)*t},{x,0.15,(road+0.32)*t}}
     end
     local prev = section(0,0.149,0.042)
     local function span(next,edge)

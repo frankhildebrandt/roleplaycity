@@ -1,10 +1,12 @@
 local Mesh = require("games.linden.klint.expressway.mesh")
+local Deck = require("games.linden.klint.expressway.deck")
 local M = require("games.linden.scenery.materials")
-local Lane = {edge=7.8, width=5.4, run=72, taper=36}
+-- A slip road runs beside its avenue until it rises to the auxiliary lane.
+local Lane = {edge=Deck.edge, width=5.4, run=72, taper=36, ramp=17}
 Lane.centre = Lane.edge+Lane.width/2
 Lane.loop = 14+Lane.centre
 Lane.nose = (Lane.loop-Lane.edge)*math.tan(math.pi/8)
-Lane.wharf = 55-Lane.centre
+Lane.wharf = 40+Lane.ramp-Lane.centre
 local road,stone,base = M.road+0x333536,M.concrete+0x79776d,M.concrete+0x555753
 local paint = M.chalk+0xc9c4b4
 

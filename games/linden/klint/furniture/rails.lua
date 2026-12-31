@@ -52,6 +52,6 @@ local function planter(k,item)
 end
 
 return {
-    locks = {3.91,0.97,1.13,draw=locks},
-    planter = {3.61,0.94,2.42,draw=planter},
+    locks = {3.91,0.97,1.13,brittle=70,draw=locks},
+    planter = {3.61,0.94,2.42,brittle=180,draw=planter},
 }

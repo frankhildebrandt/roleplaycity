@@ -22,7 +22,7 @@ for _, kind in ipairs(cars) do
     local time, way = hundred(kind), braking(kind)
     local bend = Range.corner(road, Range.car(kind, 22), 22)
     assert(time > 2.4 and time < 10, kind .. " takes " .. time .. " s to 100 km/h")
-    assert(way > 29 and way < 47, kind .. " stops after " .. way .. " m")
+    assert(way > 18 and way < 28, kind .. " stops after " .. way .. " m")
     assert(bend > 0.85 and bend < 1.35, kind .. " corners with " .. bend .. " g")
     quickest[kind] = time
 end
@@ -54,7 +54,7 @@ assert(hundred(2, {gearing = 1}) < stock.time and top(2, {gearing = 1}) < stock.
 local strong = {motor = 2, chip = 2, charger = 4, exhaust = 2}
 local long = {motor = 2, chip = 2, charger = 4, exhaust = 2, gearing = 2}
 assert(top(2, long) > top(2, strong) + 5, "A strong engine does not use the long axle")
-assert(braking(2, {brakes = 2}) < stock.way - 3 and braking(2, {tyres = 2}) < stock.way)
+assert(braking(2, {brakes = 2}) < 0.95 * stock.way and braking(2, {brakes = 2, tyres = 2}) < braking(2, {brakes = 2}) - 0.5)
 for _, look in ipairs({{tyres = 2}, {spoiler = 4}, {kit = 2}}) do
     assert(Range.corner(road, Range.car(2, 50, look), 50) > stock.bend + 0.03, next(look) .. " brings no grip")
 end
@@ -99,7 +99,7 @@ end
 -- Rain lengthens the way to a stop, wet tyres win some of it back and semi-slicks lose more.
 local rain = Range.new({weather = {1, 1, 0.3, 1, 0}})
 local function wet(look) return Range.stop(rain, Range.car(2, 100 * kmh, look)) end
-assert(wet() > stock.way + 2 and wet({tyres = 3}) < wet() and wet({tyres = 2}) > wet() + 4)
+assert(wet() > stock.way + 2 and wet({tyres = 3}) < wet() and wet({tyres = 2}) > wet() + 2)
 assert(Range.corner(rain, Range.car(2, 22), 22) < 0.87 * Range.corner(road, Range.car(2, 22), 22))
 
 -- A parked car stays on a hill, a climb costs speed.

@@ -1,6 +1,7 @@
 local Lane = require("games.linden.klint.expressway.auxiliary")
 local Buckets = require("engine.world.buckets")
 local Belt = require("games.linden.klint.expressway.belt")
+local Deck = require("games.linden.klint.expressway.deck")
 local bins = Buckets.new(48)
 local abs = math.abs
 
@@ -16,20 +17,21 @@ local function box(x,z,w,d,y,h,yaw,step,cushionJoules)
 end
 
 for _,p in ipairs(Belt.spans) do
-    box(p.x,p.z,p.length,15.6,7.85,1.08,p.yaw)
+    box(p.x,p.z,p.length,Deck.width,7.85,1.08,p.yaw)
     for side=-1,1 do
         if p[side] then
             Lane.colliders(box,p[side],p.x,p.z,p.c,p.s)
         elseif side~=p.open then
-            local v = side*7.55
+            local v = side*Deck.rail
             local u = (p.left+p.right)*v/2
             box(p.x+p.c*u+p.s*v,p.z-p.s*u+p.c*v,p.length+(p.right-p.left)*v+0.04,0.5,9,1.08,p.yaw)
         end
     end
-    if p.pier then box(p.x,p.z,4.52,13.68,-16,23.2,p.yaw) end
+    if p.pier then box(p.x,p.z,4.52,Deck.width-1.92,-16,23.2,p.yaw) end
     if p.column then
         for s=-1,1,2 do
-            box(p.x+p.c*p.column+p.s*s*6.5,p.z-p.s*p.column+p.c*s*6.5,1.27,1.27,0,7.6)
+            local v = s*Deck.column
+            box(p.x+p.c*p.column+p.s*v,p.z-p.s*p.column+p.c*v,1.27,1.27,0,7.6)
         end
     end
 end

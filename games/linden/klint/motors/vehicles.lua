@@ -22,8 +22,25 @@ local function rims(k,spec)
     end
 end
 
-local function model(k,spec,paint,show)
+-- Hand a frame to a vehicle builder that expects the methods of a bare geometry.
+local function builder(k)
     k.triangle,k.box = k.tri,box
+    return k
+end
+
+-- Cycles come in parts, so wheels and handlebar take their places on the frame.
+local function cycle(k,spec,paint,show)
+    local level = k.detail==0 and (show and 0 or 1) or 2
+    spec.build(builder(k),level,paint,spec.accent)
+    for s=-1,1,2 do spec.wheel(builder(k:at(0,spec.radius,s*spec.axle)),level,s<0) end
+    local bar = builder(k:at(0,spec.handleY,spec.handleZ))
+    spec.handlebar(bar,level,paint,spec.accent)
+    spec.headlight(bar)
+end
+
+local function model(k,spec,paint,show)
+    if spec.cycle then return cycle(k,spec,M.lacquer+paint,show) end
+    builder(k)
     spec.build(k,k.detail==0 and (show and 0 or 1) or 2,M.lacquer+paint,0x26373e)
     Wheels.fixed(k,k.detail>0,spec)
     if k.detail==0 and show then rims(k,spec) end
@@ -41,6 +58,11 @@ local function display(k,x,z,yaw,spec,color,y,tuned)
         body:box(0,1.436,2.13,2.045,0.061,0.303,iron)
         body:box(0,0.219,-2.36,1.95,0.047,0.287,iron)
     end
+end
+
+-- Draw a parked machine inside another building. That building supplies its own collider.
+function Vehicles.show(k,x,z,turn,kind,paint)
+    display(k,x,z,turn,Models[kind],paint,0.008)
 end
 
 function Vehicles.park(b,x,z,turn,kind,paint,y,tuned)

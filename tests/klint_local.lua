@@ -89,6 +89,7 @@ print(("Klint · %d street lanes, %.2f km at ground level"):format(lanes, metres
 
 -- The sampled foot height must agree with the curb, including its driveway openings.
 local height, sample = world.terrain.height, world.terrain.sampler()
+local Profile = require("games.linden.klint.lanes.profile")
 
 -- Cross both tile seams at every entrance. The two dropped kerbs must flank a continuous walk.
 local function parkGate(x,z,sx,sz)
@@ -97,14 +98,14 @@ local function parkGate(x,z,sx,sz)
     end
     for i=-44,44 do
         local u = i/4
-        local a,b = at(u,8.2)
+        local a,b = at(u,9.1)
         assert(height(a,b)==0.15 and sample(a,b)==height(a,b) and not world:blocked(a,b,Game.radius))
-        assert(height(at(u,5.4))==0.03)
-        if math.abs(u)<7.2 then assert(height(at(u,6.12))>0.15) end
+        assert(height(at(u,6.9))==0.03)
+        if math.abs(u)<Profile.corner then assert(height(at(u,Profile.road+0.12))>0.15) end
     end
-    for s=-1,1,2 do assert(height(at(s*8.7,6.35))<0.05) end
+    for s=-1,1,2 do assert(height(at(s*Profile.crossing,Profile.road+0.35))<0.05) end
     for i=0,8 do
-        local a,b = at(0,9+i/4)
+        local a,b = at(0,Profile.slab+i*(Profile.wall-Profile.slab)/8)
         local expected = 0.15+((sx==0 and 0.022 or 0.018)-0.15)*i/8
         assert(math.abs(height(a,b)-expected)<1e-6 and not world:blocked(a,b,Game.radius))
     end
@@ -127,13 +128,13 @@ for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
         end
     end
 end
-for _,point in ipairs({{118,13024},{355,11776.5},{333,11777.75},{-220,11791.5},{408+7.5,12318}}) do
+for _,point in ipairs({{118,13024},{355,11775},{333,11776.25},{-220,11793},{408+9,12318}}) do
     local x,z=point[1],point[2]
     local h=height(x,z)
     assert(h>=0.145 and h<0.2 and sample(x,z)==h,("Missing sidewalk at %g, %g"):format(x,z))
 end
 assert(height(156,13027)<0.07 and height(149,13027)>0.15)
-assert(height(224.7,11873.75)<0.075 and height(227,11873.75)>0.145)
+assert(height(226.2,11872.25)<0.075 and height(228.5,11872.25)>0.145)
 for _,path in ipairs(require("games.linden.klint.expressway.feeds").paths) do
     local p=path[1].y==0 and path[1] or path[#path]
     local q=path[1].y==0 and path[2] or path[#path-1]

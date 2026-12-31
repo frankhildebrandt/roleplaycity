@@ -153,6 +153,7 @@ function Levels.view(world, level)
                 end
             end
             Lookout.populate(cell)
+            if cell.z > 10000 then Projects.storey(cell, level) end
         end)
     end
     if level == Route.level or level == Route.lower then

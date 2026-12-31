@@ -4,20 +4,37 @@ local Collision = require("games.linden.vehicles.collision")
 local Motors = require("games.linden.klint.motors")
 local Sites = require("games.linden.klint.motors.sites")
 
+-- Pillars of the elevated road stand in the middle of Ravenmere Drive, so this yard is entered by turning in.
+local turning = {classic=true}
+
+-- Swing a truck from the near lane through a quarter circle until it faces the gate.
+local function turnIn(car,p,x,blocked)
+    local lane,radius = 6.5,8
+    for degrees=0,90,5 do
+        local a = math.rad(degrees)
+        car.yaw = p.yaw+math.pi/2-a
+        assert(not blocked(lane-radius*(1-math.cos(a)),x+radius*(1-math.sin(a))),
+            p.name.." cannot turn in at "..degrees)
+    end
+    car.yaw = p.yaw
+    return lane-radius
+end
+
 -- Approach each closed gate with a real truck, enter the hall and back out to the road.
 local function bay(world,p,side)
     local x = side*17
     local fleet = world.vehicles
     local car = fleet:add(400,8,p,p.yaw)
-    local function blocked(z)
-        car.x,car.z = Sites.point(p,x,z)
+    local function blocked(z,u)
+        car.x,car.z = Sites.point(p,u or x,z)
         car.y = world:height(car.x,car.z)
         return Collision.blocked(fleet,car,car.x,car.y,car.z,car.yaw)
     end
     assert(blocked(p.front),p.name)
     assert(not blocked(p.front+6),p.name)
     Game.updateDoors(world,{},0.8,Game.radius)
-    for z=11,p.front-14,-0.5 do
+    local start = turning[p.kind] and turnIn(car,p,x,blocked) or 11
+    for z=start,p.front-14,-0.5 do
         assert(not blocked(z),p.name.." blocked at "..x.." / "..z)
         assert(car.y<0.05,p.name.." raised kerb at "..z)
     end
@@ -26,7 +43,7 @@ local function bay(world,p,side)
     assert(blocked(p.front),p.name.." gate left open")
     assert(not blocked(p.front-6))
     Game.updateDoors(world,{},0.8,Game.radius)
-    for z=p.front-14,11,0.5 do assert(not blocked(z),p.name) end
+    for z=p.front-14,start,0.5 do assert(not blocked(z),p.name) end
     fleet.list[400]=nil
     Game.updateDoors(world,{},3,Game.radius)
 end

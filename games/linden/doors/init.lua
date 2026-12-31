@@ -1,6 +1,7 @@
 local Clearance = require("games.linden.klint.airport.clearance")
 local Motion = require("games.linden.doors.motion")
 local Acts = require("games.linden.activities")
+local Homes = require("games.linden.klint.homes.access")
 local Doors = {}
 local delay = 1.8
 
@@ -94,8 +95,10 @@ function Doors.toggle(world, player, players, door, radius)
     if world.open[door.lockId] then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
     if door.teamOnly and not Clearance.escort(player,door) then return false end
+    if not Homes.allowed(world,player,door) then return false end
     if door.leaves and occupied(door, players, radius) then return false end
     if not world:toggle(door, players, radius) then return false end
+    Homes.track(world,door)
     if door.automatic then
         local state = Motion.state(world, door)
         if world.open[door.id] then
@@ -176,6 +179,7 @@ function Doors.step(world, players, dt, radius)
     for _, door in ipairs(objects.slidingDoors or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.polizeiDoors or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.motelDoors or {}) do update(world, door, players, dt, radius) end
+    Homes.step(world, players, dt, radius, update)
 end
 
 return Doors

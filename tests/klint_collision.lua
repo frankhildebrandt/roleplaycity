@@ -13,10 +13,11 @@ local function check(x,z,blocked,name)
     end
 end
 
+-- Short steps like those of a player, who corrects the course after brushing against an oblique leaf.
 local function walk(view,x,z,u,v,name)
     local p = {x=x,z=z}
     assert(not view:blocked(x,z,radius),name)
-    view:move(p,u-x,v-z,radius)
+    for left=10,1,-1 do view:move(p,(u-p.x)/left,(v-p.z)/left,radius) end
     assert(math.abs(p.x-u)+math.abs(p.z-v)<0.001,("%s stopped at %.2f / %.2f"):format(name,p.x,p.z))
 end
 
@@ -31,7 +32,9 @@ local function doorway(d)
     end
     pose(nil)
     pose(true)
-    local dx,dz = 0.8*d.sin,0.8*d.cos
+    -- The passage of a mobile home is narrow. Its rooms have their own walk in klint_homes.walk.
+    local reach = d.home and 0.55 or 0.8
+    local dx,dz = reach*d.sin,reach*d.cos
     walk(view,d.x-dx,d.z-dz,d.x+dx,d.z+dz,name)
     pose(nil)
 end
@@ -63,7 +66,7 @@ local function exterior(b)
 end
 
 local function house(b)
-    if b.rebuilt then return end
+    if b.rebuilt or b.residents then return end
     local name = b.address or b.style
     if not b.interior then
         shell(b,b.w,b.d,name)

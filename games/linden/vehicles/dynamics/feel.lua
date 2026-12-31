@@ -2,6 +2,8 @@
 return {
     thrust = 1.25,              -- engine torque at the wheels
     grip = 1.18,                -- tyre friction on a dry road
+    brake = 1.5,                -- force of the brakes
+    bite = 1.6,                 -- how much harder a tyre holds against the brakes than against the engine or a bend
     governor = 280 / 3.6,       -- m/s at which every vehicle stops pulling, unless the server team released it
     reverse = 12,               -- m/s in reverse gear
     counter = 0.62,             -- share of a slide the front wheels correct on their own

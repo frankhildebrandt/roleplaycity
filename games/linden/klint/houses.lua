@@ -56,12 +56,16 @@ local function tier(k, b, scale, low, high, color)
     k:box(0, high-cap/2, 0, w+0.22, cap, d+0.22, slate)
 end
 
+function Houses.color(b)
+    local palette = finishes[b.style]
+    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
+    return palette[finish%#palette+1]
+end
+
 function Houses.draw(g, b, detail)
     local k = Kit.new(g, b, detail)
     local first = g:vertexCount()
-    local palette = finishes[b.style]
-    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
-    local color = palette[finish%#palette+1]
+    local color = Houses.color(b)
     if b.style == "finance" then
         tower(k, b, color, tier)
     else

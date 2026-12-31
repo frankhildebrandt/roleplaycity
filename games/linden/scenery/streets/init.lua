@@ -13,7 +13,7 @@ end
 local draw = {
     walk = Paving.walk, corner = Paving.corner, setts = Paving.setts,
     avenue = avenue,
-    refuge = require("games.linden.scenery.streets.refuge"),
+    refuge = require("games.linden.scenery.streets.refuge").draw,
 }
 
 function Streets.draw(g, cell, detail)

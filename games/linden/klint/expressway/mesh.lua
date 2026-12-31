@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local surface = require("games.linden.klint.expressway.surface")
+local Deck = require("games.linden.klint.expressway.deck")
 local Mesh = {}
 local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
 local concrete, base = M.concrete+0x726f67, M.concrete+0x555753
@@ -63,9 +64,9 @@ end
 
 -- Keep all crossheads above the clearance envelope of the street below.
 function Mesh.pier(k,x)
-    k:bevel(x,7.58,0,2.4,0.93,15.46,concrete,0.089)
+    k:bevel(x,7.58,0,2.4,0.93,Deck.width-0.14,concrete,0.089)
     for s = -1,1,2 do
-        local z = s*6.5
+        local z = s*Deck.column
         k:bevel(x,3.54,z,1.25,7.57,1.25,concrete,0.094)
         if k.detail < 3 then
             k:bevel(x,0.62,z,1.269,1.34,1.269,base,0.095)
@@ -82,21 +83,21 @@ function Mesh.pier(k,x)
 end
 
 function Mesh.marine(k,x)
-    k:bevel(x,-5.69,0,6.6,7.3,17.42,base,0.14)
-    k:bevel(x,2.51,0,4.52,9.52,13.68,concrete,0.13)
-    k:bevel(x,7.59,0,5.33,0.94,15.55,base,0.11)
+    k:bevel(x,-5.69,0,6.6,7.3,Deck.width+1.82,base,0.14)
+    k:bevel(x,2.51,0,4.52,9.52,Deck.width-1.92,concrete,0.13)
+    k:bevel(x,7.59,0,5.33,0.94,Deck.width-0.05,base,0.11)
     if k.detail > 1 then return end
-    k:box(x,-1.92,0,5.55,0.58,15.81,iron)
+    k:box(x,-1.92,0,5.55,0.58,Deck.width+0.21,iron)
     for s = -1,1,2 do
-        k:box(x,0.12,s*6.88,4.26,4.11,0.37,base)
-        k:box(x,4.75,s*6.86,0.49,4.58,0.28,rust)
-        k:box(x,5.04,s*7.03,0.36,0.45,0.16,0x18fa8245)
+        k:box(x,0.12,s*(Deck.edge-0.92),4.26,4.11,0.37,base)
+        k:box(x,4.75,s*(Deck.edge-0.94),0.49,4.58,0.28,rust)
+        k:box(x,5.04,s*(Deck.edge-0.77),0.36,0.45,0.16,0x18fa8245)
     end
 end
 
 -- The steel webs sit inside the slab edge. Rivet plates and runoff only stream nearby.
 local function girder(k,a,b,s,water)
-    local x,z = (a+b)/2,7.18*s
+    local x,z = (a+b)/2,Deck.girder*s
     local steel = water and rust or iron
     k:box(x,7.87,z,b-a,1.28,0.24,steel)
     k:box(x,7.22,z,b-a,0.21,0.75,iron)
@@ -110,7 +111,7 @@ local function girder(k,a,b,s,water)
             k:rod(l,7.33,z+s*0.16, r,8.37,z+s*0.16,0.09,iron)
         end
         if k.detail == 0 then
-            k:box(u+0.12,8.67,s*7.797,0.14,0.42,0.03,0x595950)
+            k:box(u+0.12,8.67,s*(Deck.edge-0.003),0.14,0.42,0.03,0x595950)
             for i = -1,1 do
                 k:box(u,7.86+0.388*i,z+s*0.307,0.085,0.084,0.053,zinc)
             end
@@ -125,7 +126,7 @@ function Mesh.span(k,a,b,height,junction,water)
     k = k:at(0,height(a)-9,0)
     for s = -1,1,2 do girder(k,a,b,s,water) end
     if k.detail < 2 then
-        for x = a+4,b-1,8 do k:box(x,8.04,0,0.28,0.86,14.4,iron) end
+        for x = a+4,b-1,8 do k:box(x,8.04,0,0.28,0.86,Deck.width-1.2,iron) end
     end
 end
 

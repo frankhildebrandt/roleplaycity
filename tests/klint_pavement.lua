@@ -172,10 +172,10 @@ local function check(detail)
     end
 
     -- All four lanes at the foot of the elevated spur merge into Belt Approach.
-    for _,dx in ipairs({-6,-2,2,6}) do paved(24+dx,12577) end
+    for _,dx in ipairs({-7.4,-2,2,7.4}) do paved(24+dx,12577) end
     for _,bridge in ipairs(Plan.bridges) do
         for x=bridge.x-96,bridge.x+96 do
-            for _,d in ipairs({-5.8,0,5.8}) do paved(x,bridge.z+d) end
+            for _,d in ipairs({-7.3,0,7.3}) do paved(x,bridge.z+d) end
         end
     end
 
@@ -186,8 +186,8 @@ local function check(detail)
                 local a,b = x+24*sx,z+24*sz
                 local walk = Walk.at(x,z)
                 if walk.row or walk.column then connected(a,b) end
-                if walk.row and walk.column then paved(a-6.2*sx,b-6.2*sz) end
-                for _,offset in ipairs({-5.8,0,5.8}) do
+                if walk.row and walk.column then paved(a-7.7*sx,b-7.7*sz) end
+                for _,offset in ipairs({-7.3,0,7.3}) do
                     for d=0,48 do
                         if walk.row then paved(a-d*sx,b+offset) end
                         if walk.column then paved(a+offset,b-d*sz) end
@@ -201,8 +201,8 @@ local function check(detail)
         local a,b = path[1],path[2]
         if a.y~=0 then a,b=path[#path],path[#path-1] end
         for i=0,6 do
-            local x,z = a.x+(a.x-b.x)*i/2,a.z+(a.z-b.z)*i/2
-            for _,offset in ipairs({-3.75,0,3.75}) do
+            local x,z = a.x+(a.x-b.x)*i*3/8,a.z+(a.z-b.z)*i*3/8
+            for _,offset in ipairs({-4.8,0,4.8}) do
                 paved(x+(b.z-a.z)*offset/2,z-(b.x-a.x)*offset/2)
             end
             assert(math.abs(Walk.lift(x,z)-(0.049-0.019*i/6))<1e-6,("Ramp at %g, %g"):format(x,z))

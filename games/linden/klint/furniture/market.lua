@@ -79,6 +79,6 @@ local function cafe(k,item)
 end
 
 return {
-    clothing = {3.98,1.11,2.38,draw=clothing},
-    cafe = {3.21,1.11,2.38,draw=cafe,seat=Seats.chairOffset},
+    clothing = {3.98,1.11,2.38,brittle=45,draw=clothing},
+    cafe = {3.21,1.11,2.38,brittle=45,draw=cafe,seat=Seats.chairOffset},
 }

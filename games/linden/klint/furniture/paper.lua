@@ -92,6 +92,6 @@ local function phone(k)
 end
 
 return {
-    news = {2.28,0.81,1.69,draw=news},
-    phone = {1.31,1.08,2.6,draw=phone},
+    news = {2.28,0.81,1.69,brittle=80,draw=news},
+    phone = {1.31,1.08,2.6,brittle=110,draw=phone},
 }
