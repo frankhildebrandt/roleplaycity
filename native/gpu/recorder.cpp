@@ -85,64 +85,6 @@ Program figure(int kind, bool depth) {
 constexpr SDL_FColor softLight{0.65f, 0.65f, 0.65f, 0.65f};
 } // namespace
 
-// The tree atlas uses its own render targets, independent of the player's graphics settings.
-void Recorder::warmPortraits(const Target& color) {
-    pipelines.get(Program::world, color);
-    pipelines.get(Program::canopy, color);
-}
-
-// Everything a figure wears or carries.
-void Recorder::warmFigures(const Target& color) {
-    pipelines.get(Program::rigid, color);
-    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_FRONT);
-    pipelines.get(Program::fabric, color, SDL_GPU_CULLMODE_BACK);
-    for (bool flag : {false, true})
-        for (const auto shader : {Program::person, Program::skin, Program::hair, Program::strands,
-                                  Program::garment, Program::fabric})
-            pipelines.get(shader, color, true, flag);
-}
-
-// The studio shows a person in the editor or a car in the workshop.
-void Recorder::warmStudio(const Target& color) {
-    for (const auto shader : {Program::world, Program::lacquer, Program::windows})
-        pipelines.get(shader, color);
-    pipelines.get(Program::pane, color, false, true);
-    warmFigures(color);
-}
-
-// Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
-void Recorder::warmScene(const Target& color) {
-    pipelines.get(Program::background, color, true, true);
-    pipelines.get(Program::weather, color, true, true);
-    pipelines.get(Program::object, color, false, true);
-    pipelines.get(Program::transition, color, false, true);
-    for (const auto shader : {Program::world, Program::lacquer, Program::ground, Program::canopy, Program::card,
-                              Program::windows, Program::water, Program::sky})
-        pipelines.get(shader, color);
-    pipelines.get(Program::grass, color, true);
-    pipelines.get(Program::runoff, color, true, true);
-    pipelines.get(Program::glow, color);
-    for (bool flag : {false, true}) {
-        pipelines.get(Program::pane, color, flag, true);
-        pipelines.get(Program::object, color, flag);
-        pipelines.get(Program::transition, color, flag);
-    }
-    warmFigures(color);
-}
-
-void Recorder::warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
-    for (bool flag : {false, true}) {
-        pipelines.get(Program::cover, {SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, cover}, flag);
-        pipelines.get(Program::depth, {SDL_GPU_TEXTUREFORMAT_INVALID, LampShadows::format()}, flag);
-        const Target depth{SDL_GPU_TEXTUREFORMAT_INVALID, sun, SDL_GPU_SAMPLECOUNT_1, flag};
-        pipelines.get(Program::depth, depth);
-        pipelines.get(Program::depth, depth, true);
-        pipelines.get(Program::personDepth, depth, true);
-        pipelines.get(Program::solidSkinDepth, depth, true);
-        pipelines.get(Program::rigidDepth, depth);
-    }
-}
-
 void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const Frame& frame) {
     if (!next) throw std::logic_error("Missing scene render pass");
     pass = next;
@@ -161,7 +103,7 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
 }
 
 void Recorder::bind(Program shader, SDL_GPUCullMode cull, bool translucent) {
-    auto* pipeline = pipelines.get(shader, target, cull, translucent);
+    auto* pipeline = pipelines.get({shader, target, cull, translucent});
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;

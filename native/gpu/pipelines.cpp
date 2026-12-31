@@ -1,5 +1,6 @@
 #include "pipelines.hpp"
 #include "mesh.hpp"
+#include "parallel.hpp"
 #include "shader.hpp"
 
 #include <stdexcept>
@@ -136,19 +137,35 @@ SDL_GPUColorTargetBlendState albedoState(Program program, bool translucent) {
     state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return state;
 }
+
+// Entries of a map keep their place, so every worker can fill its own while the map stays as it is.
+template <class Map, class Build> void fillMissing(Map& entries, const Build& build) {
+    std::vector<typename Map::value_type*> missing;
+    for (auto& entry : entries)
+        if (!entry.second) missing.push_back(&entry);
+    inParallel(missing.size(), [&](size_t i) { missing[i]->second.reset(build(missing[i]->first)); });
+}
 } // namespace
 
-SDL_GPUShader* Pipelines::shader(const char* name) {
-    auto& handle = shaders[name];
-    if (!handle) handle.reset(loadShader(name));
-    return handle.get();
+SDL_GPUGraphicsPipeline* Pipelines::get(const PipelineStyle& style) {
+    const auto& pipeline = pipelines[style];
+    if (!pipeline) warm({&style, 1});
+    return pipeline.get();
 }
 
-SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, SDL_GPUCullMode cull,
-                                        bool translucent) {
-    auto& pipeline = pipelines[{program, target, cull, translucent}];
-    if (pipeline) return pipeline.get();
+void Pipelines::warm(std::span<const PipelineStyle> styles) {
+    for (const auto& style : styles) {
+        const auto [vertex, fragment, input] = stages(style.program);
+        shaders.try_emplace(vertex);
+        shaders.try_emplace(fragment);
+        pipelines.try_emplace(style);
+    }
+    fillMissing(shaders, [](std::string_view name) { return loadShader(name.data()); });
+    fillMissing(pipelines, [this](const PipelineStyle& style) { return build(style); });
+}
 
+SDL_GPUGraphicsPipeline* Pipelines::build(const PipelineStyle& style) const {
+    const auto& [program, target, cull, translucent] = style;
     const bool color = target.color != SDL_GPU_TEXTUREFORMAT_INVALID;
     const bool depth = target.depth != SDL_GPU_TEXTUREFORMAT_INVALID;
     if (!color && !depth) throw std::runtime_error("GPU pipeline requires a render target");
@@ -156,8 +173,8 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, S
     const auto [vertex, fragment, input] = stages(program);
     const bool glow = program == Program::glow;
     SDL_GPUGraphicsPipelineCreateInfo info{};
-    info.vertex_shader = shader(vertex);
-    info.fragment_shader = shader(fragment);
+    info.vertex_shader = shaders.at(vertex).get();
+    info.fragment_shader = shaders.at(fragment).get();
     info.vertex_input_state = input;
     info.primitive_type = glow || program == Program::grass ? SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP : SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
@@ -191,10 +208,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, S
         info.target_info.num_color_targets = target.layers();
     }
 
-    pipeline.reset(SDL_CreateGPUGraphicsPipeline(device(), &info));
-    if (!pipeline)
-        throw std::runtime_error(std::string("GPU pipeline ") + vertex + " + " + fragment + ": " +
-                                 SDL_GetError());
-    return pipeline.get();
+    if (auto* pipeline = SDL_CreateGPUGraphicsPipeline(device(), &info)) return pipeline;
+    throw std::runtime_error(std::string("GPU pipeline ") + vertex + " + " + fragment + ": " + SDL_GetError());
 }
 } // namespace rpc::gpu

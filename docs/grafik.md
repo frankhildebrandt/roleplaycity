@@ -30,14 +30,29 @@ Alle Varianten laufen ohne Spielkonto.
 
 Shader übersetzt der Client hinter dem Hafenbild, bevor er sich verbindet. Danach
 antwortet er dem Server erst nach dem ersten Spielbild wieder, und der Server trennt
-nach 8 bis 12 Sekunden Stille. `warmScene` im [Renderer](../native/gpu/renderer.cpp)
-bereitet deshalb die Programme für die Szene und für ihr Spiegelbild vor. Kommt ein
-Programm oder ein Bildziel dazu, gehört es dort hinein. `check3d join` meldet sich mit
+nach 8 bis 12 Sekunden Stille. Das [Repertoire](../native/gpu/repertoire.cpp) nennt
+deshalb alle Programme für die Szene und für ihr Spiegelbild. Kommt ein Programm oder
+ein Bildziel dazu, gehört es dort hinein. `check3d join` meldet sich mit
 verstecktem Fenster an einem lokalen Server an und schlägt fehl, wenn der Client ihn
 länger als vier Sekunden warten lässt. Aussagekräftig ist nur der erste Start nach
 geänderten Shadern, danach liegen die Programme im Cache des Grafiktreibers. Mit leerem Cache auf
-einem M5 Pro und Ultra sank die längste Pause von 7,5 auf 1,5 Sekunden. Das Laden
-davor dauerte 42 statt 39 Sekunden.
+einem M5 Pro und Ultra sank die längste Pause von 7,5 auf 1,5 Sekunden.
+
+Die [Pipelines](../native/gpu/pipelines.cpp) übersetzen erst alle fehlenden Shader und
+dann alle Kombinationen daraus, jeweils auf allen Kernen bis auf einen. Der freie Kern
+zeichnet das Hafenbild. SDL erlaubt das gleichzeitige Erzeugen mit Metal und mit Vulkan.
+Auf dem M5 Pro mit 18 Kernen, leerem Cache, Ultra und anderer Arbeit im Hintergrund
+dauerte das Laden vor dem Verbinden noch 17 bis 21 statt 66 Sekunden:
+
+| Übersetzer nebeneinander | Laden | Speicher der Metal-Übersetzer |
+| ---: | ---: | ---: |
+| 1 | 66 s | 1,0 GB |
+| 4 | 30 s | 1,3 GB |
+| 8 | 25 s | 1,5 GB |
+| 17 | 17 bis 21 s | 1,9 bis 2,4 GB |
+
+Rund sechs Sekunden davon übersetzt der Client weiter nacheinander, vor allem die
+Bildeffekte und die Materialien.
 
 ### Bildwechsel im Vulkan-Client
 

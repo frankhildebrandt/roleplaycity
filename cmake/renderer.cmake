@@ -61,6 +61,7 @@ else()
         native/gpu/typeface.cpp
         native/gpu/targets.cpp
         native/gpu/recorder.cpp
+        native/gpu/repertoire.cpp
         native/gpu/screen_pass.cpp
         native/gpu/smaa.cpp
         native/gpu/temporal.cpp
