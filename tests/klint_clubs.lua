@@ -3,6 +3,8 @@ local Game = require("games.linden")
 local Clubs = require("games.linden.klint.clubs")
 local Nightlife = require("games.linden.klint.nightlife")
 local Plan = require("games.linden.klint.plan")
+local DJs = require("games.linden.klint.clubs.djs")
+local Look = require("games.linden.character.look")
 
 -- Each route starts in the main aisle. Walk the same way back from behind the bar or decks.
 local routes = {
@@ -48,6 +50,41 @@ local function frontage(cell,p)
     end
 end
 
+-- Approach every seat from the connected part of the dance floor, including both ends of each sofa.
+local function seating(world,p)
+    local o = p.origin
+    local player = Game.spawn(1,"Sam")
+    local players = {player}
+    local queue,seen,seated = {},{},{}
+    local function step(x,z)
+        if math.abs(x)>6.5 or z< -17.5 or z> -0.5 then return end
+        local key = 100*z+x
+        if seen[key] then return end
+        seen[key] = true
+        if not world:blocked(o.x+x,o.z+z,Game.radius) then queue[#queue+1]={x,z} end
+    end
+    step(0,-1)
+    local count = 0
+    for _,point in ipairs(queue) do
+        local x,z = unpack(point)
+        player.x,player.z = o.x+x,o.z+z
+        local action,seat = Game.interaction(world,player,players)
+        if action=="sit" and not seated[seat] then
+            assert(Game.action(world,player,players,"use") and player.state.sitting)
+            assert(player.x==seat.x and player.z==seat.z and seat.object)
+            assert(Game.action(world,player,players,"use") and not player.state.sitting)
+            assert(player.x==o.x+x and player.z==o.z+z)
+            seated[seat],count = true,count+1
+        end
+        step(x-0.25,z)
+        step(x+0.25,z)
+        step(x,z-0.25)
+        step(x,z+0.25)
+    end
+    local expected = {rubyrooms=16,aftercut=12,velvetfinch=17}
+    assert(count==expected[p.id],p.name.." reachable seats "..count)
+end
+
 local function visit(world,p)
     local player,o = Game.spawn(1,"Nora"),p.origin
     local players = {player}
@@ -56,6 +93,7 @@ local function visit(world,p)
     local cell = world.grid:at(player.x,player.z)
     assert(cell.clubHouse.club==p and cell.clubHouse.rebuilt and Game.location(world,player)==p.name,p.name)
     frontage(cell,p)
+    seating(world,p)
     local function blocked(x,z)
         return world:blocked(o.x+x,o.z+z,Game.radius)
     end
@@ -136,8 +174,16 @@ end
 
 local function check(world)
     assert(#Clubs.sites==3)
-    for _,p in ipairs(Clubs.sites) do visit(world,p) end
-    print("Klint · 3 nightclubs with working entrances, bars, DJ booths, seating, offices and WC")
+    local performers = DJs.new()
+    for i,p in ipairs(Clubs.sites) do
+        local found = 0
+        for _,target in ipairs(Plan.leisure) do if target==p then found=found+1 end end
+        assert(found==1,p.name)
+        local dj = performers[i].actor
+        assert(Look.valid(dj.state.look) and world:blocked(dj.x,dj.z,0.01),dj.name)
+        visit(world,p)
+    end
+    print("Klint · 3 nightclubs with working entrances, bars, DJs, 45 seats, offices and WC")
 end
 
 if ... then return check end
