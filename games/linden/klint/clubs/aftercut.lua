@@ -132,8 +132,9 @@ end
 function Aftercut.lights(lamp)
     lamp(-4.72,2.47,-4.8,5.8,0xffba84,1.35)
     lamp(4.88,2.35,-2.74,4.6,0x8fe6dc,1.15)
-    -- Place the lights 96 mm along the 25° axes of the rear ice-blue and front coral lenses.
-    lamp(-0.7135,2.64698,-12.31476,7.15,0x89dbf5,0.5)
+    -- Follow the 25° axes 126 mm past the rear glass and 96 mm past the front.
+    -- The extra clearance at the rear keeps the side flag out of the path to the west benches.
+    lamp(-0.7135,2.619792,-12.302084,8.1,0x89dbf5,0.41)
     lamp(2.1405,2.64698,-7.68524,6.65,0xff7855,2.43)
     lamp(4.25,2.67,-16.96,5.2,violet,1.24)
 end
