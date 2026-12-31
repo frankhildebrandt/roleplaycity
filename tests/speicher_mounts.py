@@ -7,7 +7,7 @@ import sys
 import unittest
 
 import numpy as np
-from shapely import MultiPoint, polygons, union_all
+from shapely import MultiPoint, intersects, polygons, union_all
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -89,6 +89,13 @@ class Mounts(unittest.TestCase):
                         skin = support(local, axis, -1 if ceiling else 1)
                         mount = MultiPoint(np.delete(back*scale, axis, axis=1)).convex_hull
                         self.assertLess(mount.difference(skin).area, 1e-6)
+                        if not ceiling:
+                            # The booth sill and its trim have no colliders. Check their visible faces.
+                            depth = local[:, :, 2]
+                            trim = (np.ptp(depth, axis=1) < 1e-6) & (depth[:, 0] > 0)
+                            trim &= depth[:, 0] < vertices[:, 2].max()*scale
+                            self.assertFalse(intersects(mount, polygons(local[trim, :, :2])).any(),
+                                             "Window trim projects into the acoustic panel")
             self.assertEqual(counts, {(False, FIN): 19, (False, GRID): 2, (False, RIG): 2,
                                       (True, FIN): 4, (True, GRID): 1, (True, RIG): 2})
 
