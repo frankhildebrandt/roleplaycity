@@ -44,17 +44,7 @@ function M.verstaerker(k)
     Parts.handle(k,0,0.518,0,0.202,0.042,0.018,C.iron)
 end
 
-function M.plattenkiste(k)
-    Parts.tray(k,0,0,0, 0.384,0.177,0.311,0x643742)
-    local sleeves = {C.cream,C.blue,C.red,C.iron,C.yellow,C.mint,C.violet}
-    for i, color in ipairs(sleeves) do
-        k:box(0,0.179,i*0.035-0.14, 0.321,0.317,0.019,color)
-    end
-    k:rod(0,0.211,0.114, 0,0.211,0.119, 0.118,0x191c29,11)
-    k:rod(0,0.211,0.119, 0,0.211,0.123, 0.038,C.coral)
-    for s = -1, 1, 2 do P.face(k,s*0.137,0.087,0.157, 0.021,0.167,C.oak) end
-    P.face(k,0,0.089,0.158, 0.144,0.049,C.cream,-4)
-end
+M.plattenkiste = require("games.linden.scenery.traces.models.record_crate")
 
 function M.klinkenkabel(k)
     k:loop(0,0.009,0, 0.166,0.123,0.009,C.coal)
