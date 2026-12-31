@@ -40,7 +40,7 @@ local function transform(origin)
 end
 
 local rotate = transform(second)
-local models, boxes = {}, 0
+local models, boxes, own = {}, 0, 0
 for i = 1, count do
     local a, b = props.all[i], props.all[i+count]
     local x, z = rotate(a.x, a.z)
@@ -52,13 +52,15 @@ for i = 1, count do
         assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                and levels[2].triangles > levels[3].triangles, id)
         if id:match("^kneipe_") then
-            local batches = id == "kneipe_wasserglas" and 2 or 1
+            own = own + 1
+            local batches = (id == "kneipe_wasserglas" or id == "kneipe_wasserglas_benutzt") and 2 or 1
             for _, level in ipairs(levels) do assert(level.batches == batches, id) end
         end
     end
     models[id] = (models[id] or 0) + 1
     boxes = boxes + #a.shape.colliders
 end
+assert(own == 43 and count == 198 and boxes == 54)
 assert(models.kneipe_haus == 1 and models.kneipe_regal == 2 and models.kneipe_barhocker == 7)
 assert(models.kneipe_anbau == 1 and models.kneipe_tuer == 3 and models.kneipe_wc_schild == 2)
 assert(models.restaurant_schiebetuer == 2 and #props.slidingDoors == 4)

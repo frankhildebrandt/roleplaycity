@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw
 
 from artwork import PRINTS
+from patina import enamel, glass, receipt
 from stationery import PAPERS
 
 COLORS = {
@@ -97,6 +98,7 @@ def staves():
 
 
 TILES = {
+    "enamel": enamel, "receipt": receipt, "brine": glass, "inside": lambda: glass(inside=True),
     "leather": hide, "stitched": lambda: hide(True), "staves": staves, "celadon": celadon,
     **PRINTS, **PAPERS, "planks": floor, "brick": masonry, "tiles": lambda: masonry(True),
     "oak": lambda: grain("#D4894E"), "beam": lambda: grain("#824431"),

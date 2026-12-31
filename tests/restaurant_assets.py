@@ -74,7 +74,8 @@ class BuildingSurfaces(unittest.TestCase):
 
     def test_drinking_glasses(self):
         """One clear face per direction, with no opaque lid or interior wall across the sight lines."""
-        for asset, floor, rim in (("kneipe_wasserglas", .015, .108), ("restaurant_glas", .061, .161)):
+        for asset, floor, rim in (("kneipe_wasserglas", .015, .108), ("kneipe_wasserglas_benutzt", .015, .108),
+                                  ("restaurant_glas", .061, .161)):
             source = Source((ROOT / "assets/objects" / asset / "model.glb").read_bytes())
             for lod, mesh, transform in instances(source):
                 with self.subTest(asset=asset, level=lod):
