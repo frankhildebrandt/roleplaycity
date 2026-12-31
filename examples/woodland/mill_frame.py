@@ -3,14 +3,14 @@
 from functools import cache
 from math import atan2, cos, hypot, sin
 
-import greenware as gw
 import numpy as np
 
 from examples.gaengeviertel.surfaces import grain, tile
 from examples.inselleben.finishes import wood
 from examples.woodland.boards import siding
-from examples.woodland.coating import coat
+from examples.woodland.coating import coat, planar
 from examples.woodland.materials import CREAM, IRON, STEEL, ZINC, weather
+from examples.woodland.mill_roof import flashing
 
 
 @cache
@@ -45,22 +45,12 @@ def galvanised():
     return coat(image, .54, metal=.62, depth=.46)
 
 
-@cache
-def roofing():
-    return coat(weather("#416761", True).resize((160, 128)), .52, metal=.32, depth=.32)
-
-
-def seams(m, start, end, rise):
-    """Fold a pair of flanks up from the roof sheet without buried end caps or undersides."""
-    (x, z), (u, h) = sorted((start, end))
-    angle = atan2(h-z, u-x)
-    dx, dz = -sin(angle)*rise, cos(angle)*rise
-    for i in range(18):
-        y = i-.5
-        vertices = [(x, y-.023, z-.02), (u, y-.023, h-.02),
-                    (x+dx, y, z+dz), (u+dx, y, h+dz),
-                    (x, y+.023, z-.02), (u, y+.023, h-.02)]
-        m.put(STEEL, gw.mesh(vertices, [(0, 1, 2), (1, 3, 2), (2, 3, 4), (3, 5, 4)]))
+def shoe(m, at, size):
+    """Keep the damp hem at ground level on all four sides of a post."""
+    paint = galvanised()
+    part = m.box(paint, at, size, .012)
+    span = np.array(paint.size)-1
+    part.uv0 = .5+planar(part, at, (1, 2, 0))*min(span[0]/size[1], span[1]/size[2])/span
 
 
 def timber(m, at, size, bevel=0, angle=0):
@@ -69,17 +59,12 @@ def timber(m, at, size, bevel=0, angle=0):
     part = m.box(paint, (0, 0, 0), size, bevel)
     length = size.index(max(size))
     a, b = (length+1) % 3, (length+2) % 3
-    span = size[a]+size[b]
     pixels = np.array(paint.size)-1
-    density = min(pixels[0]/size[length], pixels[1]/span, 144)/pixels
-    p = part.positions
-    end = abs(part.normals[:, length]) > .99
-    along = np.where(end, .5*(p[:, a]-p[:, b]), p[:, length])
-    cross = p[:, a]+.92*p[:, b]
+    density = min(pixels[0]/size[length], pixels[1]/max(size[a], size[b]), 144)/pixels
     offset = .45*sin(sum(at)+angle)*(1-size[length]*density[0])
-    part.uv0[:] = np.column_stack((along, cross))*density + (.5+offset, .5)
+    part.uv0 = planar(part, 0, (length, a, b))*density + (.5+offset, .5)
     rotation = np.array(((cos(angle), 0, sin(angle)), (0, 1, 0), (-sin(angle), 0, cos(angle))))
-    part.positions = p @ rotation + at
+    part.positions = part.positions @ rotation + at
     part.normals = part.normals @ rotation
 
 
@@ -115,7 +100,7 @@ def windows(m, x):
                 m.box(CREAM, (x, y, 2.64), (.186, .047, 2.02))
     m.box(CREAM, (x, 8, 3.17), (.115, 16.014, .062))
     if m.fine:
-        m.box(galvanised(), (x, 8, 1.674), (.358, 16.04, .032), .006)
+        flashing(m, (x, 8, 1.674), (.358, 16.04, .032), .006)
         m.box(STEEL, (x, 8, 3.134), (.148, 16.014, .022))
 
 
@@ -125,7 +110,7 @@ def post(m, x, y):
     m.solid(f"wall_{len(m.boxes)}", at, size)
     timber(m, at, size, .018)
     if m.near:
-        m.box(galvanised(), (x, y, .31), (.49, .49, .62), .012)
+        shoe(m, (x, y, .31), (.49, .49, .62))
         if m.fine:
             m.box(IRON, (x, y, .051), (.59, .58, .054), .008)
             for z in (.21, .485):
@@ -136,9 +121,9 @@ def doorway(m, side, y):
     """Protect the portal jambs and connect their diagonal braces to the toe rails."""
     x = side*3.35
     timber(m, (x, y, 2.5), (.31, .46, 5), .015)
-    m.box(galvanised(), (side*5.12, y, .18), (3.47, .36, .36), .009)
+    flashing(m, (side*5.12, y, .18), (3.47, .36, .36), .009)
     brace(m, (side*3.4, .45), (side*6.81, 3.81), y-.165, .11, .16)
     if m.fine:
-        m.box(galvanised(), (x, y, .394), (.354, .491, .74), .012)
+        shoe(m, (x, y, .394), (.354, .491, .74))
         for z in (.16, .63):
             m.disc(ZINC, (x, y, z), .035, .522, "+y", 6)

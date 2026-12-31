@@ -22,23 +22,42 @@ def image(model, reference):
 
 
 def levels(name):
-    """Read each detail level as position and UV triangles on the shared atlas."""
+    """Read positions, per-corner normals and atlas texels for the imported triangles."""
     model = asset(name)
     for mesh in model.doc["meshes"]:
         part, = mesh["primitives"]
         vertices, indices = surface(model, part)
+        normals = np.array(model.read(part["attributes"]["NORMAL"], "NORMAL"))
         uv = np.array(model.read(part["attributes"]["TEXCOORD_0"], "TEXCOORD_0"))
         material = model.element("materials", part["material"])
         colour = material["pbrMetallicRoughness"]["baseColorTexture"]
         faces = np.array(indices).reshape(-1, 3)
         with image(model, colour) as atlas:
-            yield np.array(vertices)[faces], uv[faces]*atlas.size
+            yield np.array(vertices)[faces], normals[faces], uv[faces]*atlas.size
 
 
 class Woodland(unittest.TestCase):
+    def test_surface_mapping(self):
+        """Check each normal separately and measure both principal texel densities per triangle."""
+        for name in ("halle", "gatter", "buehne", "rangbank", "leuchtfeuer"):
+            for lod, (xyz, normals, texels) in enumerate(levels(name)):
+                with self.subTest(model=name, lod=lod):
+                    edges = np.diff(xyz, axis=1)
+                    cross = np.cross(edges[:, 0], edges[:, 1])
+                    self.assertTrue(((cross[:, None]*normals).sum(axis=2) > 0).all())
+                    mapping = np.linalg.pinv(edges) @ np.diff(texels, axis=1)
+                    major, minor = np.linalg.svd(mapping, compute_uv=False).T
+                    self.assertTrue((major <= 4*minor).all())
+                    if name == "halle":
+                        width, height, depth = np.ptp(xyz, axis=1).T
+                        roof = (depth > 17.8) & (height > .19) & (width > .04)
+                        self.assertTrue((roof & (width < .1)).any())
+                        self.assertTrue((roof & (width > 1)).any())
+                        np.testing.assert_allclose([major[roof], minor[roof]], 80, atol=.01)
+
     def test_atlas_channels(self):
         """Check that the imported maps share a layout and carry real material variation."""
-        for name in ("halle", "gatter", "rundholz", "buehne", "rangbank"):
+        for name in ("halle", "gatter", "rundholz", "buehne", "rangbank", "leuchtfeuer"):
             model = asset(name)
             material, = model.doc["materials"]
             pbr = material["pbrMetallicRoughness"]
@@ -56,7 +75,7 @@ class Woodland(unittest.TestCase):
         """Check the walking surface beneath the cast, the microphone and both seat points."""
         for name, height, places in (("buehne", .024, [(0, -2), (2.95, -1.63)]),
                                      ("rangbank", .478, [(-.485, .062), (.485, .062)])):
-            for xyz, _ in levels(name):
+            for xyz, _, _ in levels(name):
                 top = np.isclose(xyz[:, :, 1], height).all(axis=1)
                 plan = xyz[top][:, :, (0, 2)]
                 edges = np.roll(plan, -1, axis=1)-plan
@@ -64,9 +83,19 @@ class Woodland(unittest.TestCase):
                     d = point-plan
                     cross = edges[:, :, 0]*d[:, :, 1]-edges[:, :, 1]*d[:, :, 0]
                     self.assertTrue((cross <= 1e-6).all(axis=1).any(), (name, point))
+        for xyz, _, _ in levels("leuchtfeuer"):
+            self.assertAlmostEqual(xyz[:, :, 1].min(), 0)
+
+    def test_bench_feet(self):
+        """Match both soles to the footprint sampled on the theatre slope in the game test."""
+        for xyz, _, _ in levels("rangbank"):
+            points = xyz.reshape(-1, 3)
+            soles = np.unique(points[points[:, 1] < 0], axis=0)
+            corners = [(x, -.131, z) for x in (-.8135, -.6625, .6625, .8135) for z in (-.2285, .2285)]
+            np.testing.assert_allclose(soles, corners, atol=1e-6)
 
     def test_slabs_and_cladding(self):
-        for xyz, texels in levels("halle"):
+        for xyz, _, texels in levels("halle"):
             span = np.ptp(xyz, axis=1)
             width, height, depth = span.T
             floor = np.isclose(xyz[:, :, 1], .024).all(axis=1) & (width > 1)
@@ -81,7 +110,7 @@ class Woodland(unittest.TestCase):
 
     def test_log_supports(self):
         """The faceted bottom log can have a different bearing height at each level."""
-        for xyz, _ in levels("rundholz"):
+        for xyz, _, _ in levels("rundholz"):
             x, y, z = xyz.reshape(-1, 3).T
             bark = y[abs(z) > 2.6].min()
             for sign in (-1, 1):
@@ -91,7 +120,7 @@ class Woodland(unittest.TestCase):
 
     def test_infeed(self):
         """Compare the log at the infeed end to the roller crowns and both feet to the floor."""
-        for xyz, _ in levels("gatter"):
+        for xyz, _, _ in levels("gatter"):
             x, y, z = xyz.reshape(-1, 3).T
             log = y[(abs(x) < .26) & (y > 1) & (z > 3.25)]
             rollers = y[(abs(x) > .53) & (abs(x) < .56) & (z > 3.15)]

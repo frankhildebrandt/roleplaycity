@@ -17,15 +17,16 @@ from examples.woodland.materials import (
     beam, placard, printwork,
 )
 from examples.woodland.mill_floor import mill_floor
-from examples.woodland.mill_frame import cladding, doorway, frame, post, roofing, seams, timber, windows
+from examples.woodland.mill_frame import cladding, doorway, frame, post, timber, windows
+from examples.woodland.mill_roof import roof
 from examples.woodland.saw import machine
 
 
 def hall(m):
     depth = 16
-    zinc = roofing()
     mill_floor(m)
     m.solid("roof", (0, 8, 5.18), (14.7, depth, .23))
+    roof(m)
     for side in (-1, 1):
         x = side*7.1
         wall(m, cladding(), (x, 8, .805), (.2, depth, 1.61))
@@ -38,9 +39,6 @@ def hall(m):
             wall(m, cladding(True), (side*5.15, y, 2.55), (3.74, .22, 5.1))
             if m.near:
                 doorway(m, side, y)
-        beam(m, zinc, (side*7.96, 5.07), (side*2.18, 6.61), 8, 17.86, .225)
-        beam(m, zinc, (side*2.96, 7.07), (0, 7.89), 8, 17.82, .212)
-        m.box(IRON, (side*7.91, 8, 5.01), (.14, 17.88, .22))
         timber(m, (side*2.38, 8, 6.52), (.175, 16.42, .18))
         timber(m, (side*2.38, 8, 7.05), (.175, 16.42, .16))
         if m.near:
@@ -49,9 +47,6 @@ def hall(m):
                 beam(m, CREAM, (side*2.96, 7.07), (0, 7.89), y, .095, .23)
             for i in range(1, 13):
                 m.box(STEEL, (side*2.38, i*1.25, 6.8), (.11, .08, .58))
-        if m.fine:
-            seams(m, (side*7.94, 5.19), (side*2.23, 6.712), .025)
-            seams(m, (side*2.94, 7.175), (0, 8.0), .0235)
     for y in (0, 4, 8, 12, 16) if m.near else (0, 16):
         frame(m, y)
     if m.near:
