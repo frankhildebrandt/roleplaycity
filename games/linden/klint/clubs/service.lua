@@ -9,8 +9,8 @@ local function spread(fold,x,z,turn) fold.x,fold.z,fold.turn = x,z,turn end
 function Service.wipe(work,top,t,busy)
     local x,z = 0.125+0.016*busy*sin(1.9*t),0.435+0.045*busy*cos(1.9*t)
     work:touch(work.left,"palm",0.15,top,0.42,0.1)
-    work:touch(work.right,"palm",x,top+work.fold.height,z,0.12-0.1*busy*sin(1.9*t))
-    spread(work.fold,x,z+0.02,work.right.turn)
+    work:touch(work.right,"cloth",x,top+work.fold.height,z,0.12-0.1*busy*sin(1.9*t))
+    spread(work.fold,x,z+0.03,work.right.turn)
 end
 
 -- Lean on both palms. Now and then the fingers of one hand follow the record, little finger first.
@@ -26,11 +26,11 @@ function Service.smooth(work,top,t,busy)
     local right,offer = work.right,(1-busy)*Pose.ease(sin(0.45*t),0.45,0.8)
     local lift = 0.022*busy*max(0,-cos(1.5*t))+0.12*offer
     work:touch(work.left,"palm",0.2,top,0.41,0.25)
-    work:touch(right,"palm",0.14+0.13*offer,top+work.fold.height+lift,0.43+0.035*busy*sin(1.5*t)+0.04*offer,
+    work:touch(right,"cloth",0.14+0.13*offer,top+work.fold.height+lift,0.43+0.035*busy*sin(1.5*t)+0.04*offer,
         0.15-0.4*offer)
     right.roll = 2.1*offer
     Hands.mix(right.shape,Hands.open,offer)
-    spread(work.fold,0.14,0.45,0.08)
+    spread(work.fold,0.14,0.46,0.08)
 end
 
 return Service
