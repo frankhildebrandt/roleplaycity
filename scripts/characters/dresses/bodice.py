@@ -22,6 +22,7 @@ def neckline(model, neck):
         "boat": (0.57, 0.011, 0.59, 0.071, 0.036),
         "vee": (0.43, 0.066, 0.46, 0.017, 0.030),
         "shirt": (0.43, 0.052, 0.44, -0.022, 0.028),
+        "zip": (0.43, 0.150, 0.44, -0.022, 0.012),
         "high": (0.397, -0.014, 0.39, -0.021, 0.042),
         "square": (0.48, 0.048, 0.61, 0.087, 0.013),
         "bias": (0.50, 0.050, 0.57, 0.091, 0.042),
@@ -29,8 +30,8 @@ def neckline(model, neck):
     back = fade(-0.036, 0.025, z)
     dx = abs(x) - width * (front + (rear - front) * back)
     dy = shoulder - y - (drop + (fall - drop) * back)
-    if neck in ("vee", "shirt"):
-        dy += abs(x) * (0.98 if neck == "vee" else 0.71) * (1 - back)
+    slope = {"vee": 0.98, "shirt": 0.71, "zip": 1.50}.get(neck, 0)
+    dy += abs(x) * slope * (1 - back)
     if neck == "bias":
         dy += x * 0.56
     corner = np.hypot(np.maximum(dx + radius, 0), np.maximum(dy + radius, 0))

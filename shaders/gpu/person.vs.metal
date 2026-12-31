@@ -668,17 +668,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
             point.z = _2744.z;
             n += ((((in.normalA * _369.blend.x) + (in.normalB * _369.blend.y)) + (in.normalC * _369.blend.z)) + (in.normalD * _369.blend.w));
         }
-        bool _2775 = _257.surface == 6;
-        bool _2782;
-        if (_2775)
+        int _2777;
+        if (_257.surface == 6)
         {
-            _2782 = _257.detail.w == 3.0;
+            _2777 = int(_257.detail.w);
         }
         else
         {
-            _2782 = _2775;
+            _2777 = 0;
         }
-        if (_2782)
+        int coat = _2777;
+        if ((coat == 3) || (coat > 127))
         {
             float2 lash = in.vertexTexCoord;
             if (in.vertexPosition.x < 0.0)
@@ -687,61 +687,70 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
             }
             float x = lash.x - 0.36000001430511474609375;
             float tip = 1.0 - smoothstep(0.0350000001490116119384765625, 0.1550000011920928955078125, lash.y - ((1.12999999523162841796875 * x) * x));
-            float4 _2826 = point;
-            float3 _2828 = _2826.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _369.blend.x), -0.001599999959580600261688232421875) * tip);
-            point.x = _2828.x;
-            point.y = _2828.y;
-            point.z = _2828.z;
+            float _2823;
+            if (coat > 127)
+            {
+                _2823 = 0.699999988079071044921875 * float(coat >> 7);
+            }
+            else
+            {
+                _2823 = 1.0;
+            }
+            float4 _2848 = point;
+            float3 _2850 = _2848.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _369.blend.x), -0.001599999959580600261688232421875) * (tip * _2823));
+            point.x = _2850.x;
+            point.y = _2850.y;
+            point.z = _2850.z;
         }
-        bool _2842;
+        bool _2864;
         if (underNet)
         {
-            _2842 = abs(point.x) < 0.2800000011920928955078125;
+            _2864 = abs(point.x) < 0.2800000011920928955078125;
         }
         else
         {
-            _2842 = underNet;
+            _2864 = underNet;
         }
-        if (_2842)
+        if (_2864)
         {
             float waist = 1.0 - smoothstep(0.0599999986588954925537109375, 0.20999999344348907470703125, abs(point.y - 0.980000019073486328125));
-            float4 _2855 = point;
-            float4 _2861 = point;
-            float2 _2863 = _2861.xz - ((_2855.xz + float2(0.0, 0.026000000536441802978515625)) * (0.14000000059604644775390625 * waist));
-            point.x = _2863.x;
-            point.z = _2863.y;
+            float4 _2877 = point;
+            float4 _2883 = point;
+            float2 _2885 = _2883.xz - ((_2877.xz + float2(0.0, 0.026000000536441802978515625)) * (0.14000000059604644775390625 * waist));
+            point.x = _2885.x;
+            point.z = _2885.y;
         }
         int4 bone = int4(in.vertexBoneIndices);
-        float4x4 _2879 = _369.joints[bone.x] * in.vertexBoneWeights.x;
-        float4x4 _2886 = _369.joints[bone.y] * in.vertexBoneWeights.y;
-        float4x4 _2899 = float4x4(_2879[0] + _2886[0], _2879[1] + _2886[1], _2879[2] + _2886[2], _2879[3] + _2886[3]);
-        float4x4 _2906 = _369.joints[bone.z] * in.vertexBoneWeights.z;
-        float4x4 _2919 = float4x4(_2899[0] + _2906[0], _2899[1] + _2906[1], _2899[2] + _2906[2], _2899[3] + _2906[3]);
-        float4x4 _2926 = _369.joints[bone.w] * in.vertexBoneWeights.w;
-        float4x4 pose = float4x4(_2919[0] + _2926[0], _2919[1] + _2926[1], _2919[2] + _2926[2], _2919[3] + _2926[3]);
+        float4x4 _2901 = _369.joints[bone.x] * in.vertexBoneWeights.x;
+        float4x4 _2908 = _369.joints[bone.y] * in.vertexBoneWeights.y;
+        float4x4 _2921 = float4x4(_2901[0] + _2908[0], _2901[1] + _2908[1], _2901[2] + _2908[2], _2901[3] + _2908[3]);
+        float4x4 _2928 = _369.joints[bone.z] * in.vertexBoneWeights.z;
+        float4x4 _2941 = float4x4(_2921[0] + _2928[0], _2921[1] + _2928[1], _2921[2] + _2928[2], _2921[3] + _2928[3]);
+        float4x4 _2948 = _369.joints[bone.w] * in.vertexBoneWeights.w;
+        float4x4 pose = float4x4(_2941[0] + _2948[0], _2941[1] + _2948[1], _2941[2] + _2948[2], _2941[3] + _2948[3]);
         float4x4 plain = pose;
         float grip = 0.0;
-        bool _2945 = _257.surface == 15;
-        bool _2952;
-        if (_2945)
+        bool _2967 = _257.surface == 15;
+        bool _2974;
+        if (_2967)
         {
-            _2952 = abs(_257.detail.y) > 1.0;
+            _2974 = abs(_257.detail.y) > 1.0;
         }
         else
         {
-            _2952 = _2945;
+            _2974 = _2967;
         }
-        if (_2952)
+        if (_2974)
         {
             float4 param = point;
             float3 param_1 = n;
             float4x4 param_2 = pose;
             int4 param_3 = bone;
-            float _2963 = fastenJacket(param, param_1, param_2, param_3, in.vertexColor, _257, _369, in.vertexTexCoord, in.vertexBoneWeights);
+            float _2985 = fastenJacket(param, param_1, param_2, param_3, in.vertexColor, _257, _369, in.vertexTexCoord, in.vertexBoneWeights);
             point = param;
             n = param_1;
             pose = param_2;
-            grip = _2963;
+            grip = _2985;
         }
         float4 original = point;
         rested = point.xyz;
@@ -756,35 +765,35 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
             point = param_5;
             n = param_6;
         }
-        bool _2998 = _257.surface == 15;
-        bool _3005;
-        if (!_2998)
+        bool _3020 = _257.surface == 15;
+        bool _3027;
+        if (!_3020)
         {
-            _3005 = _257.surface == 4;
+            _3027 = _257.surface == 4;
         }
         else
         {
-            _3005 = _2998;
+            _3027 = _3020;
         }
-        bool _3011;
-        if (_3005)
+        bool _3033;
+        if (_3027)
         {
-            _3011 = in.vertexColor.y > 0.0;
+            _3033 = in.vertexColor.y > 0.0;
         }
         else
         {
-            _3011 = _3005;
+            _3033 = _3027;
         }
-        bool _3017;
-        if (_3011)
+        bool _3039;
+        if (_3033)
         {
-            _3017 = in.vertexColor.y < 1.0;
+            _3039 = in.vertexColor.y < 1.0;
         }
         else
         {
-            _3017 = _3011;
+            _3039 = _3033;
         }
-        if (_3017)
+        if (_3039)
         {
             float3 param_7 = point.xyz;
             float3 param_8 = n;
@@ -797,17 +806,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
             n = param_8;
         }
         folded = point.xyz - float3((plain * original).xyz);
-        bool _3058 = _257.surface == 2;
-        bool _3066;
-        if (!_3058)
+        bool _3080 = _257.surface == 2;
+        bool _3088;
+        if (!_3080)
         {
-            _3066 = _257.surface == 8;
+            _3088 = _257.surface == 8;
         }
         else
         {
-            _3066 = _3058;
+            _3088 = _3080;
         }
-        if (_3066)
+        if (_3088)
         {
             out.fiber = (float3x3(_257.matModel[0].xyz, _257.matModel[1].xyz, _257.matModel[2].xyz) * float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz)) * ((in.vertexColor.xyz * 2.0) - float3(1.0));
             out.tint.w = fast::min(1.0, length((in.vertexColor.xyz * 2.0) - float3(1.0)));
@@ -821,20 +830,20 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
     out.rest = in.vertexPosition;
     out.offset = float3((_257.matModel * point).xyz);
     out.normal = float3x3(_257.matModel[0].xyz, _257.matModel[1].xyz, _257.matModel[2].xyz) * n;
-    float3 _3157;
+    float3 _3179;
     if (_149.tracking > 0.0)
     {
         float3 param_12 = rested;
         float3 param_13 = folded;
         int4 param_14 = int4(in.vertexBoneIndices);
-        float3 _3167 = formerPosition(param_12, param_13, param_14, _257, _369, in.vertexTexCoord, in.deltaA, in.deltaB, in.deltaC, in.deltaD, in.vertexBoneWeights, _2473);
-        _3157 = _3167;
+        float3 _3189 = formerPosition(param_12, param_13, param_14, _257, _369, in.vertexTexCoord, in.deltaA, in.deltaB, in.deltaC, in.deltaD, in.vertexBoneWeights, _2473);
+        _3179 = _3189;
     }
     else
     {
-        _3157 = out.offset;
+        _3179 = out.offset;
     }
-    out.former = _3157;
+    out.former = _3179;
     out.uv = in.vertexTexCoord;
     out.secondary = in.vertexTexCoord2;
     if (_257.surface == 19)
@@ -842,18 +851,18 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _149 [
         spreadTuft(_257, out.fiber, out.offset, out.uv, out.former, out.secondary);
     }
     float4 param_15 = _149.viewProjection * float4(out.offset, 1.0);
-    float4 _3192 = clipPosition(param_15, _149);
-    out.gl_Position = _3192;
-    bool _3200;
+    float4 _3214 = clipPosition(param_15, _149);
+    out.gl_Position = _3214;
+    bool _3222;
     if (underNet)
     {
-        _3200 = _149.pass != 1;
+        _3222 = _149.pass != 1;
     }
     else
     {
-        _3200 = underNet;
+        _3222 = underNet;
     }
-    if (_3200)
+    if (_3222)
     {
         float4 behind = _149.viewProjection * float4(out.offset + (fast::normalize(out.offset) * 0.026000000536441802978515625), 1.0);
         out.gl_Position.z = (behind.z * out.gl_Position.w) / behind.w;

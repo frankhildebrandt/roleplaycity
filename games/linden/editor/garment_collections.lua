@@ -2,9 +2,10 @@ local Catalogue = require("games.linden.brands.collections")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 
 -- All numbers here are published cuts, including the individually wearable trousers.
-local function line(name, brand, first, last)
+local function line(name, brand, first, last, later)
     local ids = {}
     for cut = first, last or first do ids[#ids + 1] = cut end
+    ids[#ids + 1] = later
     return {name = name, brand = brand, ids = ids}
 end
 
@@ -34,7 +35,7 @@ local collections = {
         line("Dienst & Werft", "Schottmaß", 68, 79),
         line("Bar & Büro", "Federkai", 80, 87),
         line("Livemusik", "Bruchlicht", 88, 97),
-        line("Streetwear", nil, 223, 229),
+        line("Streetwear", nil, 223, 229, 280),
         line("Underboob", nil, 250, 269),
     },
     vest = {
@@ -50,7 +51,7 @@ local collections = {
         line("Skate & Street", "Rollensturz", 81, 84),
         line("Hafen & Werkstatt", "Kranlasche", 85, 90),
         line("Feierabend", "Bogenhain", 91, 96),
-        line("Streetwear", nil, 173, 177),
+        line("Streetwear", nil, 173, 177, 198),
     },
     shorts = {
         line("Überzieher", "Halbflut", 4, 6),
@@ -74,7 +75,7 @@ local collections = {
     },
     costume = {
         line("Overalls", "Werksiel", 20, 23), trade(24), revier(25),
-        line("Backbord", "Dockfalte", 26, 35),
+        line("Backbord", "Dockfalte", 26, 35), line("Streetwear", nil, 36),
     },
     foundation = {
         line("Rollenmode", nil, 24, 26), line("Betriebe", "Fadengang", 27),
@@ -123,6 +124,6 @@ local jewellery = {
 }
 for _, key in ipairs(require("games.linden.character.details").jewellery) do collections[key] = jewellery end
 collections.neck = {unpack(jewellery)}
-collections.neck[#jewellery+1] = line("Streetwear", nil, 17, 20)
+collections.neck[#jewellery+1] = line("Streetwear", nil, 17, 21)
 
 return collections

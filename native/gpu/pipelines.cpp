@@ -103,11 +103,13 @@ SDL_GPUColorTargetBlendState surfaceState(Program program) {
     return state;
 }
 
-// Strands of hair, glasses and drops leave their share of what is behind them.
+// Strands of hair, glasses and drops leave their share of what is behind them. Their cover adds up to a whole
+// in front of a solid surface, or chipped.fs would take soft lashes and strands for brittle stone.
 SDL_GPUColorTargetBlendState albedoState(Program program, bool translucent) {
     auto state = surfaceState(program);
     state.enable_blend = program == Program::person || translucent;
-    state.src_color_blendfactor = state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
     state.dst_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
     state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return state;

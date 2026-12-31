@@ -76,6 +76,7 @@ local closeups = {
     cuff = bareLegs({shoes = 4, shoeCut = 1, socks = 4, stockings = 9, notice = "Abschluss am Probestrumpf"}),
     hair = {hat = 1, headwear = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
     beard = {mask = 1, notice = "Vorschau ohne Maske"},
+    eyes = clearFace, lips = clearFace, face = clearFace,
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,
 }

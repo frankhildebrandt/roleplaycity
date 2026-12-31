@@ -24,6 +24,7 @@ class Cut:
     bangs: tuple = ()               # length and outward curl of a parted fringe
     tendrils: float = 0.             # length of a thin strand that falls into the face on each side
     cropped: bool = False           # show the hairline with sideburns below short sides
+    arch: tuple = ()                # height added to the front hairline, more of it at the parting, lift at the root
     tied: float = 0.                # share of each side at the front that belongs to a knot
     heavy: dict = field(default_factory=dict)   # other measurements for the side away from the parting
 
@@ -77,5 +78,6 @@ CUTS = {
     "braidbob": Cut(back=128, side=124, volume=10, front=.9, flare=6),
     "swept": Cut(back=440, side=330, part=-14, volume=14, front=.95, wave=(3, 190, .15), tip=40, ragged=.05,
                  tendrils=112, heavy=dict(side=575, tendrils=88, split=.74, volume=18, flare=9, tip=70, ragged=.08)),
+    "full": Cut(back=262, side=238, volume=39, front=.46, face=(68, 0, -60), bow=1.2, flare=13, curl=-16, split=.62, tip=22, ragged=.04),
     "halfbun": Cut(back=300, side=280, volume=11, split=.46, wave=(5, 118, .3), tip=22, ragged=.05, tied=.13),
 }

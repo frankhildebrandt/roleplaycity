@@ -4,6 +4,7 @@ local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
+local Cosmetics = require("games.linden.character.cosmetics")
 local Costumes = require("games.linden.character.costumes")
 local Harness = require("games.linden.character.harness")
 local Materials = require("games.linden.character.materials")
@@ -132,6 +133,9 @@ function Dressing.washes(look, key)
 end
 
 function Dressing.set(look, key, value)
+    -- A style needs its pigment. Choosing one for bare skin puts it on.
+    local base = Cosmetics.needs[key]
+    if base and value > 1 and look[base[1]] == 1 then look[base[1]] = base[2] end
     local cloth = key:match("^(.*)Cloth$")
     if cloth and Materials.original(cloth, look[cloth]) == value then value = 1 end
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value

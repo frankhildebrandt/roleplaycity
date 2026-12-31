@@ -315,9 +315,16 @@ function Wardrobe.fit(look, ink)
     end
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
-    local brow = brows[look.brows]
-    add(brow, brow .. ".png", 5, dyes.brows, table.concat({eyes, look.browHeight, look.browTilt}, ":"))
-    Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
+    Cosmetics.apply(look, parts[1], dyes.brows)
+    local brow, browColor = brows[look.brows], Cosmetics.brows(look, dyes.brows)
+    if browColor then
+        add(brow, brow .. ".png", 5, browColor, table.concat({eyes, look.browHeight, look.browTilt}, ":")).variant = look.browStyle == 5 and 1 or 0
+    end
+    local lashes, coat, mascara = Cosmetics.lashes(look)
+    if lashes then
+        local part = add("lashes", lashes, 6, nil, eyes)
+        part.variant, part.accent = coat, mascara
+    end
     -- Everything from here on is worn on the head and follows its finer shape.
     targets.headField, targets.headKey = Face.field(look), finer
     local covered = Outfit.masked(look)
@@ -338,6 +345,7 @@ function Wardrobe.fit(look, ink)
     if lengths then drawn("street-hair", lengths, 1, dyes.hair, head, dyes.tips) end
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
+    Cosmetics.bones(look, parts)
     return rig:pose(), parts
 end
 

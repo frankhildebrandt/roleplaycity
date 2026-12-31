@@ -49,6 +49,10 @@ Die Reihenfolge ist wichtig. `garments.py` ergänzt die beiden frisch erzeugten 
 
 Bei abweichender Prüfsumme zuerst die Quelle und die Lizenz des geänderten Archivs prüfen. Für reine Geometrieänderungen lässt sich die Texturverarbeitung mit `--meshes-only` überspringen, sofern die sichtbaren Hautbereiche gleich bleiben.
 
+## Aufgeklebte Wimpern zeichnen
+
+`build/characters/venv/bin/python -B scripts/characters/lashes.py` zeichnet die sieben Texturen `lashes-*.png` für das vorhandene Wimpernnetz. Sie sind selbst erzeugte Projektinhalte.
+
 ## Zusätzliche Frisuren erzeugen
 
 Die beiden Basisfiguren werden zuerst gebaut. Anschließend erzeugt `python3 scripts/characters/bake_styles.py` mit NumPy und SciPy acht GLB-Bibliotheken für die Frisuren und `strands.png`. `bake_beards.py` ergänzt vier Bibliotheken für die Bärte. Beide benutzen die Einträge im Katalog der [Frisuren](../../games/linden/character/hair_catalog.lua) und der [Bärte](../../games/linden/character/beard_catalog.lua), um für beide Grundkörper dieselbe Form auf die jeweilige Kopfoberfläche zu übertragen. Kiefer, Profil und Alter bleiben Teil der Figur. Die Haarwurzeln folgen der Kopfbreite und den Alters- und Profilformen. Die Spitzen sind an die Haar- und Endgelenke gebunden.

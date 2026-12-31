@@ -1,5 +1,3 @@
-local Cosmetics = require("games.linden.character.cosmetics")
-
 local function slider(key, name, left, right)
     return {key, name, "slider", {left, right}}
 end
@@ -8,18 +6,8 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
-local function pigment(key, name, groups)
-    return {key, name, "swatches", Cosmetics.pigments[key], Cosmetics.labels[key], groups = groups}
-end
-
--- Longer palettes open as tiles, sorted into groups.
-local function makeup(classic)
-    return {{name = classic, ids = {1, 2, 3, 4, 5, 6, 7, 8}},
-            {name = "Auffällig", ids = {9, 10, 11, 12, 13, 14, 15, 16}}}
-end
-
 -- Pages of one area share a button in the upper row. The turn shows the figure from a helpful side, in radians.
-return {
+local pages = {
     {
         area = "Kopf", title = "Umriss",
         slider("shape", "Kontur", "Rund", "Kantig"),
@@ -189,14 +177,7 @@ return {
         slider("earSquare", "Eckig", "Neutral", "Eckig"),
         slider("earTriangle", "Dreieckig", "Neutral", "Dreieckig"),
     },
-    {
-        area = "Make-up", title = "Make-up", reset = 1,
-        pigment("lipstick", "Lippenstift", makeup("Klassisch")),
-        pigment("eyeshadow", "Lidschatten", makeup("Dezent")),
-        stepper("eyeStyle", "Augen-Make-up", Cosmetics.labels.eyeStyle),
-        pigment("blush", "Rouge"),
-        stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
-        stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
-        stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
-    },
 }
+for _, section in ipairs(require("games.linden.editor.makeup")) do pages[#pages + 1] = section end
+
+return pages

@@ -16,7 +16,7 @@ end
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Costumes = setfenv(assert(loadfile("games/linden/character/costumes.lua")), env)()
 local names = {}
-assert(#Costumes.names == 35 and Costumes.names[1] == "Kein Kostüm")
+assert(#Costumes.names == 36 and Costumes.names[1] == "Kein Kostüm")
 for i, name in ipairs(Costumes.names) do
     assert(#name > 0 and not names[name])
     names[name] = i
@@ -61,7 +61,7 @@ local function fit(look, torso)
     local texture, tone = {}, 0xd3aa8c
     local parts, cut = {}, look.costume
     local mascot = cut >= 17 and cut <= 19
-    local prefix = cut >= 26 and "coveralls-backbord-" or
+    local prefix = cut == 36 and "coveralls-street-" or cut >= 26 and "coveralls-backbord-" or
                    cut == 25 and "coveralls-revier-" or cut == 24 and "coveralls-trade-" or
                    cut >= 20 and "coveralls-" or "costumes-"
     local function add(name, file, kind, color, size, library)
