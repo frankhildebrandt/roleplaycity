@@ -1,0 +1,70 @@
+-- Two lamps over a patch of road. Only the water should move when another drop falls.
+local shader = require("engine.client.shader")
+local Materials = require("games.linden.scenery.materials")
+local Picture = require("tests.picture")
+window.open(720, 480, "Rain on paving", true)
+window.limit(0)
+local renderer = Renderer.new(512, shader)
+renderer:grain(512)
+renderer:antialias(0)
+
+local function slab(color)
+    local geometry = Geometry.new()
+    geometry:box(0, -0.05, 0, 100, 0.1, 100, color)
+    geometry:upload()
+    return geometry
+end
+
+local road = slab(Materials.road + 0x414244)
+local stone = slab(Materials.flags + 0x414244)
+local paint = slab(Materials.chalk + 0xe7e2ce)
+local wood = slab(Materials.planks + 0xab7848)
+
+-- Change the reflected sky independently of the light that reaches the ground.
+local function shot(ground, view)
+    local x, time = view.shift or 0, view.time or 10
+    renderer:atmosphere(0, -0.4, 0.9, 1, 1, view.rain or 0, 0, view.wet or 1)
+    renderer:light(-1.4, 3.2, -2, 12, 0xffc882, 1.8, true)
+    renderer:light(1.7, 3.2, -4.7, 12, 0x99ccff, 1.5, true)
+    renderer:illuminate(x, 1.65, 6)
+    window.begin()
+    if view.sky then
+        assert(renderer:beginReflection(0, 640))
+        renderer:begin(x, -1.65, 6, x, 0.35, 0, 53, view.sky, view.sky, time, 7000)
+        renderer:endReflection()
+    end
+    renderer:begin(x, 1.65, 6, x, -0.35, 0, 53, 0x172638, 0x172638, time, 7000)
+    renderer:draw(ground, 0, 0, 0, 0, view.pitch or 0, 0)
+    renderer:finish()
+    return Picture.take()
+end
+
+-- Share of the ground that changes by more than the given number of red levels.
+local function changed(a, b, threshold)
+    local first, count = math.floor(0.28 * a.height) * a.width, 0
+    for i = 4 * first + 1, #a.pixels, 4 do
+        if math.abs(a.pixels:byte(i) - b.pixels:byte(i)) > threshold then count = count + 1 end
+    end
+    return count / (a.width * a.height - first)
+end
+
+-- Isolate the strong mirror response from the colour and texture of each slab.
+local function reflected(ground, wet)
+    return changed(shot(ground, {wet = wet, sky = 0xff0808}), shot(ground, {wet = wet, sky = 0x010101}), 80)
+end
+
+local still = shot(road, {})
+assert(changed(still, shot(road, {time = 14}), 3) == 0, "The puddles move after the rain")
+local jitter = changed(still, shot(road, {shift = 0.00025}), 3)
+assert(jitter < 0.003, "The edges flicker")
+local drops = changed(shot(road, {rain = 1}), shot(road, {rain = 1, time = 14}), 3)
+local slope = changed(shot(road, {rain = 1, pitch = 0.16}), shot(road, {rain = 1, pitch = 0.16, time = 14}), 3)
+assert(drops > 0.00005 and slope == 0, "Raindrops need standing water")
+
+local full, half, paving = reflected(road, 1), reflected(road, 0.5), reflected(stone, 1)
+print(("Strong reflections on asphalt %.3f, half dry %.3f, on stone %.3f"):format(full, half, paving))
+assert(full > 0.1 and full < 0.7 and half < 0.4 * full, "Puddles should recede as the road dries")
+assert(paving > 0 and paving < full, "Paving should drain faster than asphalt")
+assert(reflected(paint, 1) < 0.3 * full, "The markings disappear under the water")
+assert(reflected(wood, 1) == 0, "Puddles on wooden boards")
+print("PASS wet_ground")
