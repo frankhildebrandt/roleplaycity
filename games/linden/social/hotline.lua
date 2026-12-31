@@ -17,14 +17,14 @@ local function valid(player)
 end
 
 -- The hotline somebody works on right now.
-local function desk(player)
+function Hotline.desk(player)
     if not player.hotline or player.economy and player.economy.rest > 0 then return end
     return valid(player) and player.hotline or nil
 end
 
 local function crew(self, number)
     local list = {}
-    for _, player in pairs(self.sim.players) do if desk(player) == number then list[#list + 1] = player end end
+    for _, player in pairs(self.sim.players) do if Hotline.desk(player) == number then list[#list + 1] = player end end
     return list
 end
 
@@ -58,7 +58,7 @@ end
 local function brief(self, player)
     self.send(player.id, "case list")
     for _, case in ipairs(self.cases) do
-        if case.desk == desk(player) then self.send(player.id, describe(self, case)) end
+        if case.desk == Hotline.desk(player) then self.send(player.id, describe(self, case)) end
     end
 end
 
@@ -129,7 +129,7 @@ end
 -- Returns true once the message belongs to this player.
 function Hotline:take(player, id)
     local case = find(self, id)
-    if not case or case.helper or case.desk ~= desk(player) then return end
+    if not case or case.helper or case.desk ~= Hotline.desk(player) then return end
     case.helper = player.characterName or player.name
     broadcast(self, case, describe(self, case))
     if self.sim.players[case.player.id] == case.player then
@@ -140,7 +140,7 @@ end
 
 function Hotline:finish(player, id)
     local case, index = find(self, id)
-    if not case or case.desk ~= desk(player) then return end
+    if not case or case.desk ~= Hotline.desk(player) then return end
     table.remove(self.cases, index)
     broadcast(self, case, "case close " .. id)
 end

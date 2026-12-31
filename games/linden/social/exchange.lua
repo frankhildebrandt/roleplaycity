@@ -175,6 +175,19 @@ function Exchange:result(player, action, accepted)
     end
 end
 
+-- A ring can outlast the shift. Recheck the receiving end both at pick-up and while the call is open.
+local function incoming(self, player)
+    local call = player.call
+    if not call or call.callee ~= player then return end
+    if call.hotline and Hotline.desk(player) ~= tonumber(call.hotline) then
+        self.calls:finish(player, "offline")
+    elseif call.expires and self.sim.tick >= call.expires then
+        self.calls:finish(player, "missed")
+    else
+        return call
+    end
+end
+
 -- Verbs that cost nothing: they end something or only concern the own phone.
 local own = {}
 
@@ -190,7 +203,9 @@ function own.speaker(self, player, value)
 end
 
 function own.hang(self, player, key) self.calls:hang(player, key) end
-function own.pick(self, player, key) self.calls:accept(player, key) end
+function own.pick(self, player, key)
+    if incoming(self, player) then self.calls:accept(player, key) end
+end
 function own.agree(self, player, number) self:agree(player, number) end
 
 function own.decline(self, player, number)
@@ -386,8 +401,7 @@ function Exchange:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
-        local call = player.call
-        if call and call.expires and self.sim.tick >= call.expires then self.calls:finish(player, "missed") end
+        if player.call then incoming(self, player) end
     end
 end
 
