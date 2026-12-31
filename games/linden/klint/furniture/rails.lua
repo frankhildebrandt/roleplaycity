@@ -1,27 +1,14 @@
 local M = require("games.linden.scenery.materials")
 local Cycles = require("games.linden.scenery.city.cycles")
 local Paint = require("games.linden.scenery.traces.paint")
-local iron, zinc = M.iron+0x343936, M.iron+0x86867a
+local iron = M.iron+0x343936
 local leaves = M.palette(M.leaves,{0x45513b,0x646a40,0x354a35})
 local blooms = {0xceac77,0x943c2c,0x986c68,0xae7247}
 
 -- The two bicycles lean against opposite faces of the street rail.
 local function locks(k,item)
     for s = -1,1,2 do
-        local x = 1.03*s
-        k:cord(0.062,iron,{x-0.58,0,0,x-0.58,0.84,0,x-0.46,0.988,0,
-                            x+0.46,0.988,0,x+0.58,0.84,0,x+0.58,0,0})
-        k:box(x,0.617,0,1.14,0.104,0.074,iron)
-        Cycles.single(k:at(x,0,s*0.153,s>0 and 0 or 180),{seed=item.seed+s})
-        if k.detail == 0 then
-            local lock = k:at(x-s*0.174,0,s*0.082,90)
-            lock:loop(0,0.62,0,0.143,0.18,0.019,0xb6873b,true,8)
-            lock:box(0,0.461,0,0.212,0.052,0.091,iron)
-            for t = -1,1,2 do
-                k:post(x+t*0.58,0,0,0.122,0.043,zinc)
-                k:post(x+t*0.58,0.754,0,0.068,0.093,0xd3c394)
-            end
-        end
+        Cycles.locked(k:at(1.03*s,0,0,s>0 and 0 or 180),{seed=item.seed+s})
     end
 end
 

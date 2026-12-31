@@ -35,10 +35,10 @@ return function(k, look)
         fork(k, s, look)
     end
     Loft.tube(k, {0.349,0.709,-0.05, 0.349,0.709,0.05}, 0.0145, paint, 8, true)
-    Loft.tube(k, {0.3475,0.707,0, 0.3425,0.7205,0}, 0.0235, chrome, 10, true)
-    Loft.tube(k, {0.3015,0.831,0, 0.2955,0.847,0}, {0.0235,0.019}, chrome, 10, true)
+    Loft.tube(k, {0.3475,0.707,0, 0.3425,0.7205,0}, 0.0235, chrome, 8, true)
+    Loft.tube(k, {0.3015,0.831,0, 0.2955,0.847,0}, {0.0235,0.019}, chrome, 8, true)
     Loft.tube(k, {-0.085,0.29,-0.038, -0.085,0.29,0.038}, 0.0215, paint, 10, true)
     Loft.tube(k, {-0.2295,0.748,0, -0.2345,0.764,0}, 0.0195, chrome, 8, true)
     -- Seat post
-    Loft.tube(k, {-0.233,0.759,0, -0.277,0.899,0}, 0.0125, chrome, 8, true)
+    Loft.tube(k, {-0.233,0.759,0, -0.277,0.899,0}, 0.0125, chrome, 8)
 end
