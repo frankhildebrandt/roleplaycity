@@ -10,7 +10,7 @@ float traceThree(vec3 origin, vec3 direction, vec3 t, float shadow, bool interio
     // None of these taps can contribute below the lower edge of smoothstep.
     if (max(behind.x, max(behind.y, behind.z)) <= 0.003) return shadow;
     vec3 thickness = 0.07 + 0.18 * travel;
-    vec3 hit = smoothstep(0.003, 0.025, behind) * (1.0 - smoothstep(vec3(0.04), thickness, behind));
+    vec3 hit = smoothstep(0.003, 0.018, behind) * (1.0 - smoothstep(vec3(0.04), thickness, behind));
     vec3 fade = 1.0 - smoothstep(0.12, 0.55, travel);
     if (!interior) {
         vec3 edge = min(min(x, 1.0 - x), min(y, 1.0 - y));
@@ -39,10 +39,13 @@ float traceContact(vec3 origin, vec3 direction, int steps) {
     return shadow;
 }
 
-// Screen derivatives increase downwards on SDL GPU and upwards on GL.
-vec3 contactNormal(vec3 position) {
-    vec3 normal = normalize(cross(dFdx(position), dFdy(position)));
+// A derivative across a silhouette describes the gap. Fade the trace before that false normal casts a shadow.
+vec3 contactNormal(vec3 position, out float gap) {
+    vec3 dx = dFdx(position), dy = dFdy(position);
+    gap = max(abs(dx.z), abs(dy.z));
+    vec3 normal = normalize(cross(dx, dy));
 #ifdef RPC_GPU
+    // Screen derivatives increase downwards on SDL GPU and upwards on GL.
     normal = -normal;
 #endif
     return normal;
@@ -50,12 +53,16 @@ vec3 contactNormal(vec3 position) {
 
 // Bias along the receiver normal to avoid tracing the surface we start from.
 float contactShadow(vec3 position) {
-    vec3 normal = contactNormal(position);
+    float gap;
+    vec3 normal = contactNormal(position, gap);
     float facing = dot(normal, lightDirection);
     float depth = -position.z;
     float reach = rayCount > 2 ? 36.0 : 26.0;
     if (depth > reach || facing <= 0.05) return 0.0;
-    vec3 origin = position + normal * (0.007 + 0.0015 * depth);
+    float pixel = 2.0 * depth / (focalScale().y * float(textureSize(depthMap, 0).y));
+    float surface = 1.0 - smoothstep(0.01 + 4.0 * pixel, 0.04 + 8.0 * pixel, gap);
+    if (surface == 0.0) return 0.0;
+    vec3 origin = position + normal * (0.005 + min(0.0015 * depth, pixel));
     float shadow;
     if (rayCount == 1) {
         shadow = traceContact(origin, lightDirection, 6);
@@ -66,5 +73,5 @@ float contactShadow(vec3 position) {
                       + traceContact(origin, lightDirection + spread, steps));
         if (rayCount > 2) shadow = mix(shadow, traceContact(origin, lightDirection, 12), 0.4);
     }
-    return 0.24 * shadow * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(reach - 12.0, reach, depth));
+    return 0.24 * surface * shadow * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(reach - 12.0, reach, depth));
 }
