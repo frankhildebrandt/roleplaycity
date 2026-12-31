@@ -175,6 +175,7 @@ function Studios.draw(k,b,p)
                key=math.floor(key/12),paint=paint}
     draw[p.kind](k,f,p)
     if floors>=2 and (b.w>=22 or f.key%5<3) then lift(k,f) end
+    if b.club then return end
     if p.kind=="nightclub" or p.kind=="publisher" or f.key%4==0 then
         Prints.case(k,b,b.seed%2==0 and -1 or 1,paint,f.key)
     end
