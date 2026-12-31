@@ -122,7 +122,14 @@ end
 
 function Layout.room(world, point)
     local cell = world.grid:at(point.x, point.z)
-    if not cell or point.z >= cell.z or point.z <= cell.z - 11 then return end
+    if not cell then return end
+    -- The club's street label extends past the rail. The room ends at the sliding leaves.
+    local club = cell.clubRoom
+    if club and (world.level or 0) == 0 and (point.state and point.state.floor or 0) == 0
+        and point.z < club.door.z and point.z > club.z - club.rz and math.abs(point.x - club.x) < club.rx then
+        return club
+    end
+    if point.z >= cell.z or point.z <= cell.z - 11 then return end
     for _, shop in ipairs(cell.shops) do
         if math.abs(point.x - shop.door.x) < 6.4 then return shop end
     end
