@@ -29,7 +29,8 @@ float arc(float horizon, float n) {
     return 0.25 * (cos(n) + 2.0 * horizon * sin(n) - cos(2.0 * horizon - n));
 }
 
-// Return the visible arc and the strongest near contact on either side of this slice.
+// Return the visible arc and contact on both sides. A normal reconstructed across a crease
+// sees two low horizons instead of one high wall and still needs their combined support.
 vec2 openSlice(ivec2 texel, vec3 center, vec3 normal, vec3 view, float angle, float shift, float radius) {
     vec2 side = vec2(cos(angle), sin(angle));
     vec3 along = vec3(renderUV(side) - renderUV(vec2(0.0)), 0.0);
@@ -48,7 +49,8 @@ vec2 openSlice(ivec2 texel, vec3 center, vec3 normal, vec3 view, float angle, fl
     }
     float ahead = n + clamp(acos(clamp(left.x, -1.0, 1.0)) - n, -HALF_PI, HALF_PI);
     float behind = n + clamp(-acos(clamp(right.x, -1.0, 1.0)) - n, -HALF_PI, HALF_PI);
-    return vec2(share * (arc(ahead, n) + arc(behind, n)), max(left.y, right.y));
+    float support = left.y + right.y + left.y * right.y;
+    return vec2(share * (arc(ahead, n) + arc(behind, n)), support);
 }
 
 // Fine objects near a surface are smaller than a texel of the shadow map. Walk towards the light and look for
@@ -81,7 +83,8 @@ float contact(vec3 center, vec3 normal, float facing, float shift) {
 
 // Ground-truth ambient occlusion after Jimenez et al. 2016. Sixteen neighbours share the directions, and
 // occlusion_blur.fs averages exactly these sixteen. Green keeps the depth for both later passes, blue the
-// contact shadow. Alpha bounds the depth change across the blur and is negative on faces turned away from the sun.
+// contact shadow. Alpha stores the distance to the unbiased plane scaled by focal length per half-size
+// row. Its sign keeps direct shadows off faces turned away from the sun.
 void main() {
     ivec2 place = ivec2(gl_FragCoord.xy), texel = max(2 * place, ivec2(1));
     vec3 center = pointAt(texel);
@@ -97,6 +100,7 @@ void main() {
     float shift = 0.25 * float((place.y - place.x) & 3) + 0.125;
     float facing = dot(normal, lightDirection);
     float shade = contact(center, normal, facing, shift);
+    float plane = max(0.0001, -dot(normal, center) / lens.y);
     center += normal * 0.0015 * depth;
     float open = 0.0, close = 0.0;
     for (int i = 0; i < slices; ++i) {
@@ -107,8 +111,6 @@ void main() {
     }
     // Four steps miss narrow gaps between them, so deepen what they found.
     open = pow(clamp(open / float(slices), 0.0, 1.0), 1.7 + 0.70 * close);
-    float span = 5.0 * depth * length(normal.xy) / (focal * max(dot(normal, view), 0.10));
-    float tolerance = min(0.05 * depth, 0.002 * depth + span);
     open = mix(open, 1.0, smoothstep(0.6 * farthest, farthest, depth));
-    finalColor = vec4(open, depth, shade, facing > 0.05 ? tolerance : -tolerance);
+    finalColor = vec4(open, depth, shade, facing > 0.05 ? plane : -plane);
 }
