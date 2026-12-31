@@ -228,7 +228,9 @@ local function path(k,s,t,start,finish,seed,style)
         stone(k,point(start),a,s,t,seed)
         stone(k,a,b,s,t,seed)
         stone(k,b,point(past),s,t,seed)
-        if k.detail<2 then
+        if k.detail==0 then
+            Paving.tactile(k,crossing*s,(road+1.44)*t)
+        elseif k.detail==1 then
             for i=-3,3 do
                 Paint.sheet(k,(crossing+i*0.22)*s,0.153,(road+1.44)*t,0.19,0.45,M.pavers+0xc39553)
             end
@@ -248,10 +250,25 @@ local function path(k,s,t,start,finish,seed,style)
     end
 end
 
+-- The two aprons stop short of the house corner. Mitre their low infill along a narrow iron drain.
+local function returnSlab(k,s,t)
+    local inner = {x=slab,z=slab,dx=1,dz=1,drop=0.004}
+    local edge = {x=slab+0.064,z=slab,dx=1,dz=1,drop=0}
+    local endcap = {x=past,z=slab,dx=0,dz=1,drop=0}
+    local depth,low,high = wall-slab,0.008,Walk.slope(wall)
+    strip(k,inner,edge,s,t,0,low,depth,high,M.iron+0x484742)
+    strip(k,edge,endcap,s,t,0,low,depth,high,M.concrete+0x777368)
+    -- Close the exposed triangular end of the ramp without raising the walking surface.
+    local top = 0.15
+    if s~=t then low,top=top,low end
+    k:tri(past*s,low,slab*t, past*s,high,wall*t, past*s,top,slab*t,face)
+end
+
 function Walk.draw(k,s,t,seed,sections,apron,style)
     for _,span in ipairs(sections) do
         path(k,s,t,span[1],span[2],seed,style)
         if apron and k.detail<3 then
+            if k.detail==0 and span[1]==corner then returnSlab(k,s,t) end
             local a={x=math.max(past,span[1]),z=slab,dx=0,dz=1,drop=0}
             local b={x=span[2],z=slab,dx=0,dz=1,drop=0}
             strip(k,a,b,s,t,0,0.15,wall-slab,Walk.slope(wall),apron)
