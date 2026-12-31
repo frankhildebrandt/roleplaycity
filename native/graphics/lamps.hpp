@@ -107,6 +107,7 @@ class Lamps {
     std::vector<size_t> order;
     std::vector<int> assigned;
     Vector3 anchor{};
+    int switches = 0; // of the shadows, at the last arrangement
 #ifdef RPC_GPU
     auto blockBytes() const { return std::as_bytes(std::span(&block, 1)); }
     gpu::LampBuffers buffers;

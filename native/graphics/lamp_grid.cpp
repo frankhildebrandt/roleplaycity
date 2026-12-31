@@ -34,6 +34,13 @@ bool LampSphere::Beam::lights(Vector3 center, float size) const {
     return along > -around && aside - cone.slope * along < around * std::sqrt(1 + cone.slope * cone.slope);
 }
 
+bool Slab::meets(const LampSphere& lamp) const {
+    const auto& [x, y, z] = lamp.center;
+    const auto stops = [&](float gap) { return gap >= lamp.shadowFrom && gap < lamp.reach; };
+    return (stops(bottom - y) || stops(y - top)) && x + lamp.reach > area.left && x - lamp.reach < area.right &&
+           z + lamp.reach > area.back && z - lamp.reach < area.front;
+}
+
 // Follow the light through the outline of the cell to the face of the slab that it meets first.
 bool Slab::hides(const LampSphere& lamp, Vector3 center, float size) const {
     const auto& from = lamp.center;
@@ -55,7 +62,7 @@ bool Slab::hides(const LampSphere& lamp, Vector3 center, float size) const {
     });
 }
 
-LampGrid::LampGrid() : cells(sizes.size() * layers * side * side) {
+LampGrid::LampGrid() : cells(sizes.size() * layers * side * side), spares(cells.size()) {
 #ifndef RPC_GPU
     glGenTextures(1, &texture);
     glActiveTexture(GL_TEXTURE0 + lampCellUnit);
@@ -77,6 +84,8 @@ void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std:
     touched.clear();
     for (auto& list : cells)
         list.fill(none);
+    std::fill(spares.begin(), spares.end(), Spare{});
+    std::vector<const Slab*> near;
     std::vector<std::pair<size_t, uint8_t>> hidden;
     for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
         const float size = sizes[level];
@@ -84,23 +93,23 @@ void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed, const std:
         places[level] = {corner(viewer.x, side), corner(viewer.y, layers), corner(viewer.z, side), size};
         for (size_t i = 0; i < lamps.size(); ++i) {
             const auto index = static_cast<uint8_t>(i);
+            near.clear();
+            for (const auto& slab : slabs)
+                if (slab.meets(lamps[i])) near.push_back(&slab);
             insert(level, index, [&](size_t cell, Vector3 center) {
-                const auto hides = [&](const Slab& slab) { return slab.hides(lamps[i], center, size); };
-                if (std::any_of(slabs.begin(), slabs.end(), hides)) hidden.emplace_back(cell, index);
-                else put(cells[cell], index, center);
+                const auto hides = [&](const Slab* slab) { return slab->hides(lamps[i], center, size); };
+                if (std::any_of(near.begin(), near.end(), hides)) hidden.emplace_back(cell, index);
+                else put(cell, index, center);
             });
         }
     }
-    for (const auto& [cell, index] : hidden) {
-        auto& list = cells[cell];
-        if (const auto free = std::find(list.begin(), list.end(), none); free != list.end()) *free = index;
-    }
+    for (const auto& [cell, index] : hidden) fill(cell, index);
 }
 
 bool LampGrid::move(const std::vector<LampSphere>& moving) {
     const bool cleared = !touched.empty();
     for (auto it = touched.rbegin(); it != touched.rend(); ++it)
-        cells[it->first] = it->second;
+        cells[it->cell] = it->list, spares[it->cell] = it->spare;
     touched.clear();
     lamps.resize(fixedCount);
     lamps.insert(lamps.end(), moving.begin(), moving.end());
@@ -108,8 +117,8 @@ bool LampGrid::move(const std::vector<LampSphere>& moving) {
         for (size_t i = fixedCount; i < lamps.size(); ++i) {
             const auto index = static_cast<uint8_t>(i);
             insert(level, index, [&](size_t cell, Vector3 center) {
-                touched.emplace_back(cell, cells[cell]);
-                put(cells[cell], index, center);
+                touched.push_back({cell, cells[cell], spares[cell]});
+                put(cell, index, center);
             });
         }
     }
@@ -150,15 +159,32 @@ template <class Visit> void LampGrid::insert(int level, uint8_t index, Visit vis
     }
 }
 
-// A full list drops the lamp that adds the least light to its cell.
-void LampGrid::put(List& list, uint8_t index, Vector3 center) const {
+// A full list drops a hidden lamp, otherwise the one that adds the least light to its cell.
+void LampGrid::put(size_t cell, uint8_t index, Vector3 center) {
+    auto& list = cells[cell];
     if (const auto free = std::find(list.begin(), list.end(), none); free != list.end()) {
         *free = index;
+        return;
+    }
+    if (auto& spare = spares[cell]; spare.from < spare.to) {
+        list[spare.from++] = index;
         return;
     }
     const auto weakest = std::min_element(list.begin(), list.end(), [&](uint8_t a, uint8_t b) {
         return strength(lamps[a], center) < strength(lamps[b], center);
     });
     if (strength(lamps[*weakest], center) < strength(lamps[index], center)) *weakest = index;
+}
+
+// Hidden lamps come last and side by side, so a moving one finds them.
+void LampGrid::fill(size_t cell, uint8_t index) {
+    auto& list = cells[cell];
+    const auto free = std::find(list.begin(), list.end(), none);
+    if (free == list.end()) return;
+    *free = index;
+    auto& spare = spares[cell];
+    const auto place = static_cast<uint8_t>(free - list.begin());
+    if (spare.from == spare.to) spare.from = place;
+    spare.to = place + 1;
 }
 } // namespace rpc

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <iostream>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -97,6 +98,66 @@ void movingLampsComeAndGo() {
     grid.move({});
     check(listed(grid, room) == before, "The fixed lamps return after the car");
 }
+
+// Eight cars fill the places of the hidden lamps before a ninth one takes the faintest lamp of the room.
+void carsReplaceHiddenLampsFirst() {
+    LampGrid grid;
+    grid.rebuild({}, storeys(0.5f), {floorPlate});
+    const auto before = listed(grid, room);
+    std::vector<LampSphere> cars;
+    for (int count = 1; count <= 9; ++count) {
+        cars.push_back({room, 9, 50});
+        grid.move(cars);
+        const auto list = listed(grid, room);
+        check(all(list, lamps, lamps + count), "Every car lights the room");
+        check(all(list, upstairs, lamps) == (count <= 8), "Hidden lamps give way before those of the room");
+        check(list.size() == LampGrid::listed, "Lamps must not be listed twice");
+    }
+    grid.move({cars.front()});
+    check(all(listed(grid, room), upstairs, lamps), "The places are free again in the next frame");
+    grid.move({});
+    check(listed(grid, room) == before, "The hidden lamps return as well");
+}
+
+// Garage lamps stay out of the street except at the ramp, and only while they cast shadows.
+void rampLightsTheStreet() {
+    const Slab ground{0, -INFINITY, {-60, -60, 60, 60}, {{20, 0, 30, 30}}};
+    auto spheres = storeys(0.5f);
+    for (int i = 0; i < upstairs; ++i) spheres[i].center = {15 + 0.1f * i, -1, 10};
+    for (int i = upstairs; i < lamps; ++i) spheres[i].center = {15, 3, 10};
+    LampGrid grid;
+    grid.rebuild({}, spheres, {ground});
+    check(all(listed(grid, {22, 1, 10}), 0, upstairs), "Light comes up the ramp");
+    check(all(listed(grid, {10, 1, 10}), upstairs, lamps), "The closed street keeps its own lamps");
+    for (int i = 0; i < upstairs; i += 2) spheres[i].shadowFrom = INFINITY;
+    grid.rebuild({}, spheres, {ground});
+    const auto mixed = listed(grid, {10, 1, 10});
+    check(mixed.contains(0) && !mixed.contains(1), "Lamps without a shadow keep shining through the street");
+}
+
+// The quick test for a whole lamp must never skip a slab that hides one of its cells.
+void quickTestMissesNothing() {
+    std::mt19937 random(7);
+    const auto in = [&](float from, float to) { return std::uniform_real_distribution(from, to)(random); };
+    int hidden = 0;
+    for (int i = 0; i < 200000; ++i) {
+        const float left = in(-30, 20), back = in(-30, 20), bottom = in(-6, 20);
+        const Slab slab{bottom, bottom + in(0, 0.5f), {left, back, left + in(5, 60), back + in(5, 60)}, {}};
+        LampSphere lamp{{in(-30, 30), in(-6, 25), in(-30, 30)}, in(3, 30), 1};
+        lamp.shadowFrom = 0.5f;
+        const float size = i % 2 ? 4 : 16;
+        const auto cell = [&](float value) { return (std::floor((value + in(-20, 20)) / size) + 0.5f) * size; };
+        const Vector3 center{cell(lamp.center.x), cell(lamp.center.y), cell(lamp.center.z)};
+        const auto gap = [&](float a, float b) { return std::max(0.0f, std::abs(a - b) - size / 2); };
+        const Vector3 away{gap(center.x, lamp.center.x), gap(center.y, lamp.center.y), gap(center.z, lamp.center.z)};
+        if (Vector3Length(away) >= lamp.reach || !slab.hides(lamp, center, size)) continue;
+        ++hidden;
+        check(slab.meets(lamp), "A slab in the way was skipped");
+        lamp.shadowFrom = INFINITY;
+        check(!slab.meets(lamp), "Lamps without shadows need no floors");
+    }
+    check(hidden > 1000, "The random cases must hide some lamps");
+}
 } // namespace
 
 int main() {
@@ -106,6 +167,9 @@ int main() {
         openingsStayLit();
         coarseCells();
         movingLampsComeAndGo();
+        carsReplaceHiddenLampsFirst();
+        rampLightsTheStreet();
+        quickTestMissesNothing();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

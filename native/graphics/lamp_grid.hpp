@@ -41,6 +41,8 @@ struct Slab {
     Area area;
     std::vector<Area> openings;
 
+    // Whether it lies within reach of a lamp and far enough away to stop its light.
+    bool meets(const LampSphere& lamp) const;
     // Whether it keeps the light away from every corner of a cell.
     bool hides(const LampSphere& lamp, Vector3 center, float size) const;
 };
@@ -73,17 +75,26 @@ class LampGrid {
   private:
     using List = std::array<uint8_t, listed>;
     static_assert(sizeof(List) == 16);
+    // The places of a list that went to hidden lamps, for want of better ones.
+    struct Spare { uint8_t from = 0, to = 0; };
+    struct Touched {
+        size_t cell;
+        List list;
+        Spare spare;
+    };
 
     template <class Visit> void insert(int level, uint8_t index, Visit visit);
-    void put(List& list, uint8_t index, Vector3 center) const;
+    void put(size_t cell, uint8_t index, Vector3 center);
+    void fill(size_t cell, uint8_t index);
 
 #ifndef RPC_GPU
     unsigned int texture = 0;
 #endif
     std::array<Vector4, 2> places{};
     std::vector<List> cells;
+    std::vector<Spare> spares;
     std::vector<LampSphere> lamps;
     size_t fixedCount = 0;
-    std::vector<std::pair<size_t, List>> touched; // lists of the fixed lamps below the moving ones
+    std::vector<Touched> touched; // lists of the fixed lamps below the moving ones
 };
 } // namespace rpc
