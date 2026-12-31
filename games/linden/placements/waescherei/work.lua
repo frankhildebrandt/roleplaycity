@@ -29,6 +29,10 @@ local function wash(put)
     end
     put("waescherei_buntwaschmittel", 6.96, -3.83, -67, .92)
     put("motel_waeschestapel", 6.771, -3.25, -96, .92)
+    put("waescherei_waschpulver", 6.67, -3.809, -81, .92)
+    put("waescherei_pulverspur", 6.607, -3.64, -66, .92)
+    put("waescherei_fleckbuerste", 6.876, -3.579, -17, .92)
+    put("waescherei_kantenblech", 6.495, -3.707, -90, .877)
     trolley(put, 3.78, -1.15, 13)
 end
 
@@ -41,6 +45,8 @@ local function dry(put)
     put("waescherei_buegeltisch", 5.52, -8.4)
     put("waescherei_buegeleisen", 5.68, -8.37, -8, .92)
     put("waescherei_paket", 4.81, -8.47, 7, .92)
+    put("waescherei_buegeltuch", 5.273, -7.93, 0, .92)
+    put("waescherei_kleiderbuegel", 5.736, -8.096, -9, .92)
     put("motel_waeschestapel", 6.25, -8.27, -6, .92)
     for i = -1, 1 do
         put("motel_waeschestapel", 5.52 + .535*i, -8.36, 0, .272)
