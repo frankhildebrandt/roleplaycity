@@ -14,6 +14,7 @@ local function route(x, z, yaw, kind)
     local renderer = {mark = function(_, mark)
         assert(mark.shape == Kinds.shape.tyre and mark.length > 0 and mark.length <= 6)
         assert(mark.strength > 0 and mark.strength <= 1 and mark.life > 0)
+        if mark.matter == matter.rubber or mark.matter == matter.dent then assert(not mark.falloff) end
         made[#made + 1] = mark
     end}
     marks:update(renderer, world, {}, {}, car, time)
@@ -29,8 +30,11 @@ local function route(x, z, yaw, kind)
             marks:update(renderer, world, {}, {}, car, time)
         end
     end
-    return car, made, roll, world
+    return car, made, roll, world, marks
 end
+
+require("tests.marks_stops")(route)
+require("tests.marks_film")(route)
 
 -- Carry water off the wet road. Shorter time steps change chord lengths but not the amount of water.
 local function drying(dt)

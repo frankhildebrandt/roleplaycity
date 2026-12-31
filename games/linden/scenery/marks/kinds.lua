@@ -15,15 +15,17 @@ local soft = {
     snow = {step = 1, tyre = 1, life = 240},
 }
 
--- Water spreads farther than grit. A tyre reports the amount halfway along the segment, see tracks.fs.
+-- A tyre sends both the midpoint load and its falloff per metre so tracks.fs can recover the two ends.
 function Kinds.transfer(mark, patch, open, wear)
     local amount = patch.amount or 0
     if amount < faint then return end
     local wet = patch.matter == Kinds.matter.wet
-    patch.amount = amount * math.exp(-wear * (wet and 0.20 or 0.42))
+    local decay = wear * (wet and 0.20 or 0.42)
+    patch.amount = amount * math.exp(-decay)
     if mark.shape == Kinds.shape.tyre then
         amount = math.sqrt(amount * patch.amount)
         if amount < faint then return end
+        mark.falloff = decay / mark.length
     end
     local life = wet and (open and 45 or 70) or 95
     mark.matter, mark.strength, mark.life = patch.matter, amount, life * (0.4 + 0.6 * amount)

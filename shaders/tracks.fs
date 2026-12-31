@@ -9,6 +9,7 @@ flat in vec4 form;
 flat in vec4 lie;
 flat in vec2 middle;
 flat in float amount;
+flat in float falloff;
 out vec4 finalColor;        // what remains of the light below
 uniform sampler2D depthMap;
 uniform sampler2D noiseMap;
@@ -50,8 +51,7 @@ void main() {
     float above = seen.y - lie.z - lie.w * dot(seen.xz - middle, lie.xy);
     // Continue the falloff from the centre of each segment to both ends, matching Kinds.transfer.
     float film = amount;
-    if (form.z == TYRE && (form.w == WET || form.w == DIRT))
-        film = min(1.0, amount * exp(-spot.x * (form.w == WET ? 0.20 : 0.42)));
+    if (falloff > 0.0) film = min(1.0, amount * exp(-spot.x * falloff));
     float cover = film * (1.0 - smoothstep(0.022, 0.045, abs(above) - 0.0006 * depth));
     if (cover < 0.004) discard;
 

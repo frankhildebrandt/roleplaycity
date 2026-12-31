@@ -182,7 +182,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
         renderer.mark({{number("x"), number("y"), number("z")}, number("yaw"), number("length"), number("width"),
                        number("shape"), number("matter"), number("rise"), number("strength"), number("life"), 0,
-                       number("above"), number("exposure"), number("open"), 0});
+                       number("above"), number("exposure"), number("open"), number("falloff")});
     });
     renderer.set_function("puff", [](Renderer& renderer, const sol::table& values) {
         const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
