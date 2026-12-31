@@ -13,5 +13,5 @@ case "$(uname -s)" in
 esac
 "${CXX:-c++}" -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror -Inative -isystem "$deps/raylib-src/src" \
     native/graphics/ink_canvas.cpp native/graphics/ink_loader.cpp native/graphics/ink_mesh.cpp \
-    -pthread "tests/$program.cpp" "$deps/raylib-build/raylib/libraylib.a" "$@" -o "$out/$program"
+    native/graphics/rig_file.cpp -pthread "tests/$program.cpp" "$deps/raylib-build/raylib/libraylib.a" "$@" -o "$out/$program"
 "$out/$program"
