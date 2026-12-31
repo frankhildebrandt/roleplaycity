@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Sites = require("games.linden.klint.hospitality.sites")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
+local Interior = require("games.linden.klint.hospitality.interior")
 local seats = {
     pier={2,-2,"bugholzstuhl"}, lowell={-2,-2.14,"kneipe_barhocker"},
     sideb={2.5,-2.12,"kneipe_barhocker"}, ninth={-2.85,-1.28,"restaurant_stuhl"},
@@ -8,8 +9,28 @@ local seats = {
     moon={-1.93,-2.23,"kneipe_barhocker"},
 }
 
+-- Lowell shares its lighting cells with Ruby Rooms. Keep the other six circuits unchanged.
+local function lighting(p)
+    for power=0,1 do
+        local lamps,inside,outside = {},0,0
+        function lamps:light(x,y,z,r,color,level,open)
+            assert(r>0 and level>0)
+            if (x-p.x)*p.s+(z-p.z)*p.c>0 then
+                assert(open and color==p.light and level==1.5,p.name)
+                outside=outside+1
+            else
+                assert(open==(p.id~="lowell"),p.name)
+                inside=inside+1
+            end
+        end
+        Interior.lights(lamps,p,power)
+        assert(inside==7 and outside==power,p.name)
+    end
+end
+
 -- Approach from the street, sit down and operate the two service rooms from both sides.
 local function visit(world,p)
+    lighting(p)
     local player = Game.spawn(1,"Nora")
     local players = {player}
     local function blocked(u,v)

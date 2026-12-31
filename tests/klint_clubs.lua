@@ -28,22 +28,47 @@ local routes = {
 }
 
 -- Draw the shell in every pass. Only the two interior meshes include the rain-sensitive threshold.
-local function geometry(cell)
-    local count,wet,smoothed
+local function geometry(cell,door)
+    local count,wet,smoothed,interior
+    local x,z = door.x-cell.x,door.z-cell.z
+    local reach = door.w/2+math.abs(door.leaves[1].travel)
+    -- Reserve the whole slide, including the 22 mm grips on their 146 mm arms.
+    local function clear(x0,y0,z0,x1,y1,z1)
+        if not interior or y0>=door.y+door.h or y1<=door.y then return end
+        assert(x0>x+reach or x1<x-reach or z0>z+0.168 or z1<z-0.168,cell.clubHouse.club.name.." door track")
+    end
     local function draw() count=count+1 end
     local function size() return count end
-    local mesh = {box=draw,tube=draw,oval=draw,hem=draw,flag=draw,wallUV=draw,vertexCount=size,triangles=size}
-    function mesh:triangle(...)
+    local mesh = {hem=draw,flag=draw,wallUV=draw,vertexCount=size,triangles=size}
+    function mesh:box(u,y,v,w,h,d,color,yaw)
         draw()
-        if select(10,...)==M.flags+cell.clubHouse.club.brand.color then wet=true end
+        local c,s = math.abs(math.cos(yaw or 0)),math.abs(math.sin(yaw or 0))
+        local a,b = (w*c+d*s)/2,(w*s+d*c)/2
+        clear(u-a,y-h/2,v-b,u+a,y+h/2,v+b)
+    end
+    function mesh:oval(u,y,v,a,b,c)
+        draw()
+        clear(u-a,y-b,v-c,u+a,y+b,v+c)
+    end
+    function mesh:tube(u,y,v,a,b,c,r,tip)
+        draw()
+        local m = math.max(r,tip)
+        clear(math.min(u,a)-m,math.min(y,b)-m,math.min(v,c)-m,
+              math.max(u,a)+m,math.max(y,b)+m,math.max(v,c)+m)
+    end
+    function mesh:triangle(u,y,v,a,b,c,d,e,f,color)
+        draw()
+        clear(math.min(u,a,d),math.min(y,b,e),math.min(v,c,f),
+              math.max(u,a,d),math.max(y,b,e),math.max(v,c,f))
+        if color==M.flags+cell.clubHouse.club.brand.color then wet=true end
     end
     function mesh:smooth() smoothed=true end
     local last = math.huge
     for detail=0,3 do
-        count,wet,smoothed = 0,false,false
+        count,wet,smoothed,interior = 0,false,false,detail<2
         Clubs.draw(mesh,cell,detail)
         Nightlife.draw(mesh,cell,detail)
-        assert(wet==(detail<2) and smoothed==(detail==0))
+        assert(wet==interior and smoothed==(detail==0))
         assert(count>0 and (count<last or detail==3 and count==last))
         last = count
     end
@@ -63,14 +88,19 @@ local function frontage(cell,p)
     if p.id=="rubyrooms" then assert(names["Harlan Peep Show"]==1) end
     for power=0,1 do
         local outside,inside = 0,0
-        function lights:light(x,y,z,r,color,level)
+        function lights:light(x,y,z,r,color,level,open)
             assert(r>0 and level>0)
-            if z>p.origin.z and color==p.light then outside=outside+1 end
-            if z<p.origin.z and z>p.origin.z-18 then inside=inside+1 end
+            if z<p.origin.z and z>p.origin.z-22.7 then
+                assert(not open,p.name.." indoor lamp")
+                inside=inside+1
+            else
+                assert(open,p.name.." exterior lamp")
+                if z>p.origin.z and color==p.light then outside=outside+1 end
+            end
         end
         Clubs.lights(lights,cell,power)
         Nightlife.lights(lights,cell,power)
-        assert(inside>=4 and (outside>0)==(power==1),p.name)
+        assert(inside==8 and outside==power*(p.id=="rubyrooms" and 2 or 1),p.name)
     end
 end
 
@@ -148,7 +178,9 @@ local function visit(world,p)
     assert(Game.action(world,player,players,"travel:"..p.id))
     local cell = world.grid:at(player.x,player.z)
     assert(cell.clubHouse.club==p and cell.clubHouse.rebuilt and Game.location(world,player)==p.name,p.name)
-    geometry(cell)
+    local door = assert(world:nearDoor({x=o.x,z=o.z,state={}},Game.reach))
+    assert(door.id==o.door and door.y==0.029 and door.z==o.z-0.35,p.name)
+    geometry(cell,door)
     frontage(cell,p)
     seating(world,p)
     local function blocked(x,z)
@@ -162,11 +194,11 @@ local function visit(world,p)
     local function cross(s)
         player.move = {x=0,z=s}
         Game.updateDoors(world,players,0.5,Game.radius)
-        assert(world.open[o.door] and not blocked(0,0.17),p.name)
+        assert(world.open[o.door] and not blocked(0,-0.35),p.name)
         player.move = nil
         walk(0,1.9*s)
         Game.updateDoors(world,players,3,Game.radius)
-        assert(blocked(0,0.17),p.name)
+        assert(blocked(0,-0.35),p.name)
     end
     local function use(verb,id)
         local action,item = Game.interaction(world,player,players)
@@ -179,9 +211,10 @@ local function visit(world,p)
             assert(world:blocked(item.x,item.z,Game.radius)==(verb=="close"))
         end
     end
-    assert(blocked(0,0.17) and blocked(-4,0) and blocked(4,0) and blocked(0,-22.7),p.name)
+    assert(blocked(0,-0.35) and not blocked(0,0.17),p.name)
+    assert(blocked(-4,0) and blocked(4,0) and blocked(0,-22.7),p.name)
     for _,v in ipairs(routes[p.id].solid) do assert(blocked(unpack(v)),p.name.." missing obstacle "..v[1]) end
-    walk(0,1.05)
+    walk(0,0.6)
     cross(-1)
     for _,route in ipairs(routes[p.id]) do
         walk(0,route[1][2])

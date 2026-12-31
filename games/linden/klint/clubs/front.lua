@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Marks = require("games.linden.klint.clubs.marks")
-local threshold = require("games.linden.klint.clubs.threshold")
+local Threshold = require("games.linden.klint.clubs.threshold")
 local Front = {}
 local iron,brass = M.iron+0x2b2c33,M.iron+0xb08a58
 
@@ -96,7 +96,7 @@ function Front.draw(k,p)
     end
     k:bevel(0,2.75,0.12,2.6,0.16,0.36,iron,0.015)
     if not ruby then canopy(k,b) end
-    threshold(k,p)
+    Threshold.draw(k,p)
     local metal = b.mark=="record" and iron or brass
     for s=-1,1,2 do k:bevel(s*0.97,1.205,-17.916,0.12,2.39,0.06,metal,0.011) end
     k:bevel(0,2.445,-17.916,2.08,0.118,0.06,metal,0.012)
