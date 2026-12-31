@@ -8,7 +8,7 @@ local function bar(put)
     put("kneipe_knabberschale", -2.644, -3.523, 0, 1.056)
     for _, z in ipairs({-2.37, -3.49}) do
         put("kneipe_barhocker", -1.636, z, -90)
-        put("kneipe_pils", -2.244, z, 90, .811)
+        put("kneipe_pils", -2.244, z, 90, .810)
     end
     put("kneipe_regal", .651, -3.438, -90)
     for i, id in ipairs({"kneipe_kaigold", "kneipe_sanddorn", "kneipe_roter_priel"}) do
