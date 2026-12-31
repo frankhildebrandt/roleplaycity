@@ -3,7 +3,7 @@ float lane() {
     if (tagged(0x10) && uv.x < 0.0) {
         float wheel = 1.0 - smoothstep(0.30, 0.62, abs(abs(abs(uv.y) - 1.95) - 0.74));
         float road = smoothstep(-1.85, -1.23, secondary.y);
-        return mix(0.25, mix(0.50, 1.0, wheel), road) * smoothstep(0.0, -0.35, uv.x);
+        return mix(0.25, mix(0.50, 1.0, wheel), road) * (1.0 - smoothstep(-0.35, 0.0, uv.x));
     }
     if (tagged(0x1f)) return 0.55;
     if (!tagged(0x14) || tint.r >= 0.6) return 0.0;
