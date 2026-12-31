@@ -30,7 +30,29 @@ Mittlere Bildzeit in Millisekunden, einmal gemessen:
 | `personen-nacht` | 41,3 | 17,0 | 59 % |
 | **Mittel** | **35,5** | **12,9** | **64 %** |
 
-Eine Gegenprobe auf einem zweiten Mac steht noch aus. Nicht gemessen sind Vulkan, Windows, Linux und kleinere Renderauflösungen. Bei 67 oder 77 % fällt der Gewinn vermutlich kleiner aus, weil die feste Arbeit je Bild gleich bleibt.
+### Gegenprobe auf einem M1 Pro
+
+Gleicher Aufbau auf einem zweiten Mac (M1 Pro, 16 GPU-Kerne, 32 GB, macOS 27.2.1, am Netzteil). Die Tabelle zeigt das Mittel aus zwei Durchgängen, der zweite in umgekehrter Reihenfolge. Je Szene wichen sie höchstens 0,3 % voneinander ab.
+
+| Szene | Vorher | Nachher | Gespart |
+| --- | ---: | ---: | ---: |
+| `stadt` | 111,8 | 36,2 | 68 % |
+| `kai-mittag` | 136,1 | 40,2 | 70 % |
+| `kai-regen` | 162,0 | 42,7 | 74 % |
+| `pass` | 90,6 | 30,5 | 66 % |
+| `forst` | 92,6 | 31,8 | 66 % |
+| `cafe` | 162,8 | 28,1 | 83 % |
+| `strasse-nachtregen` | 154,5 | 40,6 | 74 % |
+| `salon-nacht` | 167,3 | 30,6 | 82 % |
+| `baudi-halle` | 145,9 | 29,4 | 80 % |
+| `personen-nacht` | 171,7 | 53,4 | 69 % |
+| **Mittel** | **139,5** | **36,3** | **74 %** |
+
+Der ältere Chip gewinnt mehr, bleibt auf Ultra in dieser Auflösung aber bei rund 28 Bildern pro Sekunde.
+
+### Noch nicht gemessen
+
+Nicht gemessen sind Vulkan, Windows, Linux und kleinere Renderauflösungen. Bei 67 oder 77 % fällt der Gewinn vermutlich kleiner aus, weil die feste Arbeit je Bild gleich bleibt.
 
 ## Was die Zeit gekostet hat
 
