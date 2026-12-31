@@ -19,10 +19,10 @@ local residents = {
 -- "show" is the turn to something worth a look between two tasks. "nod" replaces the quicker beat of the head.
 local decks = {
     -- Jo runs a single turntable. The left hand changes between its start button and the near rim.
-    -- Her glance goes to the microphone on the stage, 1.92 m to the left and 6.33 m ahead.
+    -- Her glance goes to the pole on the stage, 6.75 m to the left and 10.85 m ahead.
     rubyrooms={cue="right",mix="left",lean=0.27,turn=0.4,record={0.24,0.996,0.51},
         from={-0.027,0.966,0.439},to={-0.1,0.996,0.475},
-        show=atan(1.92,6.33)},
+        show=atan(6.75,10.85)},
     -- A fader and the headphone knob in line with it at the edge of the mixer. Cam nods once a second, twice in every
     -- step of the dancers.
     aftercut={cue="right",mix="left",lean=0.2,turn=0.08,record={0.12,1.156,0.56},

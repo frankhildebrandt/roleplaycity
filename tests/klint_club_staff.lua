@@ -363,16 +363,12 @@ local function rhythm(nose,speed)
     return 2*math.sqrt(c*c+s*s)/#nose
 end
 
--- Jo looks over to the microphone on the stage between two tasks, with nothing in the way. Cam nods with the dancers.
+-- Jo looks over to the pole on the stage between two tasks, with nothing in the way. Cam nods with the dancers.
 local function company(i,site)
     local set,plain,deck,nose = DJs.new()[i],DJs.new()[i],{},{}
     for key,value in pairs(set.deck) do deck[key] = value end
     deck.show,deck.nod,plain.deck = nil,nil,deck
-    local stage
-    for _,item in ipairs(world.objects.all) do
-        if item.shape.id=="ton_mikro" and (item.x-set.actor.x)^2+(item.z-set.actor.z)^2<8^2 then stage = item end
-    end
-    assert((stage~=nil)==(site.id=="rubyrooms"),site.name.." has another stage")
+    local stage = site.id=="rubyrooms" and {x=site.origin.x-0.7,z=site.origin.z-15.6}
     local looks,sum,before = 0,0,0
     for frame=0,40*30 do
         local time = 200+frame/30

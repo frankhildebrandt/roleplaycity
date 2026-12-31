@@ -4,21 +4,27 @@ local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Threshold = require("games.linden.klint.clubs.threshold")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
+local Seats = require("games.linden.seats")
 local ends = require("games.linden.klint.houses.ends")
-local extra = 6
-local Shell = {seam=Rooms.seam+extra,back=Rooms.back+extra}
+local Shell = {}
 local finishes = {
-    rubyrooms={M.plaster+0x50202a,M.planks+0x553532,0x2d1b25},
+    rubyrooms={M.wear+0x4a1a27,M.planks+0x553532,0x2d1b25},
     aftercut={M.brick+0x393341,M.concrete+0x343542,0x181a24},
     velvetfinch={M.plaster+0x1b423c,M.planks+0x533627,0x273b35},
 }
 
--- Extend the public room by six metres and move the entire service wing with it.
+-- The service wing starts behind the public room. Each club brings its own length.
+function Shell.seam(p) return Rooms.seam+p.extra end
+function Shell.back(p) return Rooms.back+p.extra end
+
+-- Extend the public room and move the entire service wing with it. A turn in radians applies to free-standing pieces.
 function Shell.fit(cell,b,design)
-    local p,back = b.club,Shell.back
+    local p,back = b.club,Shell.back(b.club)
     local center = b.x-p.origin.x
-    local function solid(x,z,w,d,h,y)
-        cell.solids[#cell.solids+1] = {x=p.origin.x+x,y=y or 0,z=p.origin.z+z,w=w,d=d,h=h,volume=true}
+    local function solid(x,z,w,d,h,y,yaw)
+        local box = {x=p.origin.x+x,y=y or 0,z=p.origin.z+z,w=w,d=d,h=h,volume=true}
+        if yaw then box.cos,box.sin = math.cos(yaw),math.sin(yaw) end
+        cell.solids[#cell.solids+1] = box
     end
     local function trim(x,y,z,w,h,d,part)
         if part=="back" then
@@ -41,8 +47,11 @@ function Shell.fit(cell,b,design)
         Threshold.pocket(s,trim)
         if p.id=="rubyrooms" then solid(s*3.23,0.32,3.19,0.38,2.76) end
     end
-    Rooms.fit(function(x,z,...) solid(x,z-extra,...) end)
+    Rooms.fit(function(x,z,...) solid(x,z-p.extra,...) end)
     design.solids(solid)
+    if design.seats then
+        design.seats(function(x,z,yaw) Seats.add(cell,p.origin.x-cell.x+x,p.origin.z-cell.z+z,math.rad(yaw)) end)
+    end
     solid(p.dj.x,p.dj.z,0.42,0.42,1.73)
     cell.venues = cell.venues or {}
     local room = {target=p,x=p.origin.x,z=p.origin.z-back/2,rx=7,rz=back/2}
@@ -82,14 +91,15 @@ function Shell.block(g,cell,b,detail)
 end
 
 function Shell.room(k,p)
+    local length = Shell.seam(p)-0.2
     local wall,floor,ceiling = unpack(finishes[p.id])
-    k:box(0,-0.05,-9,14,0.12,18,floor)
-    k:box(0,3.82,-9,14,0.14,18,ceiling)
-    Rooms.draw(k,-extra,wall,floor)
+    k:box(0,-0.05,-length/2,14,0.12,length,floor)
+    k:box(0,3.82,-length/2,14,0.14,length,ceiling)
+    Rooms.draw(k,-p.extra,wall,floor)
     for s=-1,1,2 do
-        k:box(s*7.04,1.87,-9,0.08,3.76,18,wall)
-        k:box(s*6.977,0.11,-9,0.046,0.2,18,M.planks+p.brand.color)
-        k:box(s*6.965,3.56,-9,0.075,0.19,18,p.brand.color)
+        k:box(s*7.04,1.87,-length/2,0.08,3.76,length,wall)
+        k:box(s*6.977,0.11,-length/2,0.046,0.2,length,M.planks+p.brand.color)
+        k:box(s*6.965,3.56,-length/2,0.075,0.19,length,p.brand.color)
     end
 end
 

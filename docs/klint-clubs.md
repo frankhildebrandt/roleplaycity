@@ -13,8 +13,11 @@ Linie, mit **↑ ↓** das Ziel. Bestätige mit **Enter**.
   im Nachtsalon blickst du über das runde Nussbaumparkett. Hinten links
   bekommst du Cappuccino, Roten Priel und Mineralwasser.
 - **Ruby Rooms**, 7 East Cut Avenue, Ruby Alley (**03 → Slate Row**).
-  Von den Bistrotischen siehst du die Varietébühne mit ihren roten
-  Samtvorhängen. Links am Eingang gibt es Kaigold, Roten Priel und Mineralwasser.
+  Der Stripclub ist von außen abgedunkelt. Durch die Lobby mit Garderobe
+  gehst du links am Samtvorhang vorbei in die Halle. Rund um den Laufsteg stehen
+  Hocker, an den Wänden Samtbänke in Nischen. Links vorn an der Bar gibt es
+  Kaigold, Roten Priel und Mineralwasser. Rechts neben der Bühne führt ein Gang
+  zu vier Kabinen mit Eckcouch, zur Umkleide und zum WC.
 
 ## Getränke an der Theke
 

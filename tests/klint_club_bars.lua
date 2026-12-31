@@ -11,6 +11,7 @@ local Pace = require("tests.pace")
 local Places = require("games.linden.economy.places")
 local Plan = require("games.linden.klint.plan")
 local Record = require("games.linden.economy.record")
+local Shell = require("games.linden.klint.clubs.shell")
 local Sites = require("games.linden.klint.clubs.sites")
 
 -- Approach each stool from the aisle. Leave the centre behind each bar free for the bartender.
@@ -18,7 +19,10 @@ local routes = {
     rubyrooms = {
         drink = "spirit", unavailable = "coffee", stock = "beer spirit water",
         stools = {{-2.2,-1.94}, {-2.2,-3.2}, {-2.2,-4.46}},
-        bar = {{-5.06,-0.97}, {-5.06,-2.36}}, decks = {{-4.2,-16.9}}, edge = {{-2.95,-1.05}},
+        bar = {{-2.2,-5.5}, {-2.2,-1.4}, {-3,-0.95}, {-5.06,-0.95}, {-5.06,-2.36}},
+        decks = {{2.2,-5.5}, {2.2,-4.5}, {5.4,-4.5}}, edge = {{-2.2,-5.5}, {-2.2,-1.4}, {-2.95,-1.05}},
+        aisle = 1.85, entrance = {{0,-1.5}, {-0.92,-1.9}, {-0.92,-3.42}, {1.6,-3.42}, {1.6,-5.5}, {-2.2,-5.5}},
+        service = {{1.85,-13.5}, {3.6,-13.5}, {3.6,-24.4}, {0,-24.4}},
     },
     aftercut = {
         drink = "beer", unavailable = "spirit", stock = "water beer",
@@ -59,6 +63,10 @@ local function visit(site, route)
         end
         error(("%s blocked at %.2f / %.2f towards %g / %g"):format(site.name, p.x-o.x, p.z-o.z, x, z))
     end
+    local aisle = route.aisle or 0
+    local function follow(path)
+        for _, point in ipairs(path) do walk(unpack(point)) end
+    end
     local function reject(order, status)
         local before, stored = Record.encode(p.economy), f.store:read(p.name)
         f:action(p, order, status)
@@ -90,10 +98,16 @@ local function visit(site, route)
     local dx, dz = 1, 0
     if site.id == "velvetfinch" then dx, dz = 0, 1 end
     local x, z = till.x-o.x, till.z-o.z
-    walk(0, z+dz*2.5)
-    walk(x+dx*2.5, z+dz*2.5)
-    away()
-    walk(x+dx*2.3, z+dz*2.3)
+    if route.entrance then
+        follow(route.entrance)
+        away()
+        walk(-2.2, z)
+    else
+        walk(0, z+dz*2.5)
+        walk(x+dx*2.5, z+dz*2.5)
+        away()
+        walk(x+dx*2.3, z+dz*2.3)
+    end
     assert(Places.at(world, p) == site.id and world:blocked(till.x, till.z, Game.radius))
     p.state.floor = 1
     away()
@@ -129,28 +143,31 @@ local function visit(site, route)
         if i == 1 then buy(route.drink, "bank") end
         assert(sim:action(p, "use") and not p.state.sitting)
     end
-    walk(0, route.stools[#route.stools][2])
+    if route.entrance then walk(-2.2, -5.5) end
+    walk(aisle, route.entrance and -5.5 or route.stools[#route.stools][2])
     away()
 
     for _, path in ipairs({route.bar, route.decks, route.edge}) do
-        walk(0, path[1][2])
-        for _, point in ipairs(path) do walk(unpack(point)) end
+        walk(aisle, path[1][2])
+        follow(path)
         if path == route.bar then assert((p.x-till.x)^2+(p.z-till.z)^2 < 2.4^2) end
         away()
         for i = #path-1, 1, -1 do walk(unpack(path[i])) end
-        walk(0, path[1][2])
+        walk(aisle, path[1][2])
     end
-    walk(0, -20.04)
-    walk(0.67, -20.04)
+    if route.service then follow(route.service) end
+    local wc = -1.84-Shell.seam(site)
+    walk(0, wc)
+    walk(0.67, wc)
     local action, door = Game.interaction(world, p, sim.players)
     assert(action == "open" and door.object.shape.id == "shop_wctuer" and sim:action(p, "use"))
     for _ = 1, 60 do sim:step() end
-    walk(2.2, -20.04)
+    walk(2.2, wc)
     assert(sim:action(p, "use") and not world.open[door.id])
     for _ = 1, 60 do sim:step() end
-    walk(4.1, -20.95)
+    walk(4.1, wc-0.91)
     away()
-    walk(2.72, -21.34)
+    walk(2.72, wc-1.3)
     assert(sim:action(p, "use") and p.state.sitting and p.seatObject.shape.id == "polizei_wc")
     away()
     assert(sim:action(p, "use") and not p.state.sitting)

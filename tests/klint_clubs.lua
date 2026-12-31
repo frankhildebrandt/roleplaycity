@@ -7,13 +7,26 @@ local DJs = require("games.linden.klint.clubs.djs")
 local Look = require("games.linden.character.look")
 local M = require("games.linden.scenery.materials")
 local Profile = require("games.linden.klint.lanes.profile")
+local Shell = require("games.linden.klint.clubs.shell")
+local Ruby = require("games.linden.klint.clubs.ruby.plan")
+
+-- The entrance and service paths join the main aisle of each club. The lobby of Ruby Rooms turns twice.
+local clubs = {
+    rubyrooms={aisle=1.85,seats=43,lamps=22,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
+        service={{1.85,-13.5},{3.6,-13.5},{3.6,-24.4},{0,-24.4}}},
+    aftercut={aisle=0,seats=12,lamps=8,entrance={},service={}},
+    velvetfinch={aisle=0,seats=17,lamps=8,entrance={},service={}},
+}
 
 -- Each route starts in the main aisle. Walk the same way back from behind the bar or decks.
 local routes = {
     rubyrooms={
-        {{-2.2,-3.2,"kneipe_barhocker"}}, {{-5.45,-0.99},{-5.45,-3.2}},
-        {{-4.2,-9}}, {{-4.2,-16.9}}, {{3.62,-16.47,"kneipe_barhocker"}},
-        solid={{-4.12,-3.2},{-3.48,-10},{-4.2,-15.65},{-2.78,-15.65},{5.2,-15.05}},
+        {{-2.2,-5.5},{-2.2,-3.2,"kneipe_barhocker"}},
+        {{-2.2,-5.5},{-2.2,-1.4},{-3,-0.95},{-5.45,-0.95},{-5.45,-3.2}},
+        {{2.2,-5.5},{2.2,-4.5},{5.4,-4.5}}, {{-3.6,-13.5},{-3.6,-6}},
+        {{3.6,-13.5},{3.6,-20.4},{5.3,-20.4}},
+        solid={{-4.12,-3.2},{4.85,-5.43},{2.85,-8.55},{-6.57,-11.85},{Ruby.runway.x,Ruby.runway.z},
+            {2.3,-2.16},{5,-1.15},{5.65,-16.42},{-1.43,-18.86}},
     },
     aftercut={
         {{-2.72,-3,"kneipe_barhocker"}}, {{-5.74,-1.2},{-5.74,-4.8}},
@@ -88,7 +101,7 @@ local function frontage(cell,p)
         local outside,inside = 0,0
         function lights:light(x,y,z,r,color,level,open)
             assert(r>0 and level>0)
-            if z<p.origin.z and z>p.origin.z-22.7 then
+            if z<p.origin.z and z>p.origin.z-Shell.back(p) then
                 assert(not open,p.name.." indoor lamp")
                 inside=inside+1
             else
@@ -98,7 +111,7 @@ local function frontage(cell,p)
         end
         Clubs.lights(lights,cell,power)
         Nightlife.lights(lights,cell,power)
-        assert(inside==8 and outside==power*(p.id=="rubyrooms" and 2 or 1),p.name)
+        assert(inside==clubs[p.id].lamps and outside==power*(p.id=="rubyrooms" and 2 or 1),p.name)
     end
 end
 
@@ -116,39 +129,40 @@ local function seating(world,p)
     local o = p.origin
     local player = Game.spawn(1,"Sam")
     local players,queue,seen,seated = {},{},{},{}
-    local stage = p.id=="rubyrooms"
-    local focus = {x=o.x-(stage and 4 or 0),y=1.72,z=o.z-9.5}
-    local function step(x,z)
-        if math.abs(x)>6.5 or z< -17.5 or z> -0.5 then return end
-        local key = 100*z+x
+    local ruby,rear = p.id=="rubyrooms",0.7-Shell.seam(p)
+    local focus = {x=o.x-(ruby and 0.7 or 0),y=1.72,z=o.z-(ruby and 10.5 or 9.5)}
+    -- Walk on a grid of twenty centimetres.
+    local function step(i,j)
+        local x,z = i/5,j/5
+        if math.abs(x)>6.5 or z<rear or z> -0.5 then return end
+        local key = 1000*j+i
         if seen[key] then return end
         seen[key] = true
-        if not world:blocked(o.x+x,o.z+z,Game.radius) then queue[#queue+1]={x,z} end
+        if not world:blocked(o.x+x,o.z+z,Game.radius) then queue[#queue+1]={i,j} end
     end
-    step(0,-1)
+    step(0,-5)
     for _,point in ipairs(queue) do
-        local x,z = unpack(point)
-        player.x,player.z = o.x+x,o.z+z
+        local i,j = unpack(point)
+        player.x,player.z = o.x+i/5,o.z+j/5
         local action,seat = Game.interaction(world,player,players)
         if action=="sit" and roomToStand(players,player) then
-            assert(not seated[seat] and seat.object)
+            assert(not seated[seat] and (ruby or seat.object))
             players[#players+1] = player
             assert(Game.action(world,player,players,"use") and player.state.sitting)
             assert(player.x==seat.x and player.z==seat.z and Game.location(world,player)==p.name)
-            -- Only the make-up stool should be screened from the stage.
-            local backstage = stage and seat.z<o.z-15
+            -- Only the cabins and the dressing room are private.
+            local private = ruby and seat.z<o.z-14
             local eye = {x=player.x,y=1.27,z=player.z}
-            assert((world:trace(eye,focus)<1)==backstage,p.name.." sightline")
+            assert((world:trace(eye,focus)<1)==private,p.name.." sightline")
             seated[seat] = true
             player = Game.spawn(#players+1,"Guest")
         end
-        step(x-0.25,z)
-        step(x+0.25,z)
-        step(x,z-0.25)
-        step(x,z+0.25)
+        step(i-1,j)
+        step(i+1,j)
+        step(i,j-1)
+        step(i,j+1)
     end
-    local expected = {rubyrooms=16,aftercut=12,velvetfinch=17}
-    assert(#players==expected[p.id],p.name.." reachable seats "..#players)
+    assert(#players==clubs[p.id].seats,p.name.." reachable seats "..#players)
     for _,guest in ipairs(players) do
         assert(Game.action(world,guest,players,"use") and not guest.state.sitting)
         assert(not world:blocked(guest.x,guest.z,Game.radius))
@@ -210,22 +224,31 @@ local function visit(world,p)
         end
     end
     assert(blocked(0,-0.35) and not blocked(0,0.17),p.name)
-    assert(blocked(-4,0) and blocked(4,0) and blocked(0,-22.7),p.name)
+    assert(blocked(-4,0) and blocked(4,0) and blocked(0,-Shell.back(p)),p.name)
     for _,v in ipairs(routes[p.id].solid) do assert(blocked(unpack(v)),p.name.." missing obstacle "..v[1]) end
+    local plan = clubs[p.id]
+    local function follow(path)
+        for _,v in ipairs(path) do walk(unpack(v)) end
+    end
+    local function back(path)
+        for i=#path,1,-1 do walk(unpack(path[i])) end
+    end
     walk(0,0.6)
     cross(-1)
+    follow(plan.entrance)
     for _,route in ipairs(routes[p.id]) do
-        walk(0,route[1][2])
+        walk(plan.aisle,route[1][2])
         for _,v in ipairs(route) do
             walk(v[1],v[2])
             assert(Game.location(world,player)==p.name)
             if v[3] then use("sit",v[3]) end
         end
-        for i=#route-1,1,-1 do walk(route[i][1],route[i][2]) end
-        walk(0,route[1][2])
+        back(route)
+        walk(plan.aisle,route[1][2])
     end
     -- Close and reopen each service door from inside the room.
-    local z = -20.04
+    local z = -1.84-Shell.seam(p)
+    follow(plan.service)
     walk(0,z)
     for s=-1,1,2 do
         local door = s<0 and "shop_buerotuer" or "shop_wctuer"
@@ -248,10 +271,13 @@ local function visit(world,p)
         use("close",door)
         walk(0,z)
     end
+    back(plan.service)
+    walk(plan.aisle,-5.5)
+    back(plan.entrance)
     walk(0,-0.87)
     cross(1)
     if p.id=="rubyrooms" then
-        assert(world:height(o.x-4.2,o.z-9)==0.15 and world:height(o.x-1.8,o.z-9)==0)
+        assert(world:height(o.x-0.7,o.z-9)==Ruby.stage.y and world:height(o.x-2.6,o.z-9)==0)
         walk(10,1.9)
         walk(10,-32)
         walk(0,-32)
@@ -272,7 +298,7 @@ local function check(world)
         arrivals(world,p)
         visit(world,p)
     end
-    print("Klint · 3 nightclubs with working entrances, bars, DJs, 45 seats, offices and WC")
+    print("Klint · 3 nightclubs with working entrances, bars, DJs, 72 seats, offices and WC")
 end
 
 if ... then return check end

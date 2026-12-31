@@ -26,11 +26,11 @@ function Structure.walls(p,b)
     return boxes
 end
 
--- Sliding leaves are indexed along their full travel, including on oblique waterfront lots.
-function Structure.entrance(objects,p,depth,base)
+-- Sliding leaves are indexed along their full travel, including on oblique waterfront lots. A tint darkens the panes.
+function Structure.entrance(objects,p,depth,base,tint)
     local x,z = Sites.point(p,0,depth or 0.17)
     local d = {id=p.door,x=x,y=base or 0.018,z=z,w=2.2,h=2.65,d=0.14,floor=0,
-        yaw=p.yaw,cos=p.c,sin=p.s,swing=0,depth=0,style="entry",automatic=true,
+        yaw=p.yaw,cos=p.c,sin=p.s,swing=0,depth=0,style="entry",automatic=true,tint=tint,
         leaves={},reachable=Doors.reachable}
     objects.kcpdDoors[#objects.kcpdDoors+1] = d
     x,z = x+objects.size/2,z+objects.size/2

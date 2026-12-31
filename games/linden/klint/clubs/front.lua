@@ -103,9 +103,10 @@ function Front.draw(k,p)
     if not ruby then canopy(k,b) end
     Threshold.draw(k,p)
     local metal = b.mark=="record" and iron or brass
-    for s=-1,1,2 do k:bevel(s*0.965,1.205,-17.916,0.12,2.39,0.06,metal,0.011) end
-    k:bevel(0,2.445,-17.916,2.08,0.118,0.06,metal,0.012)
-    k:bevel(0,2.763,-17.953,0.86,0.354,0.095,M.iron+b.color,0.021)
+    local rear = k:at(0,0,-12-p.extra)
+    for s=-1,1,2 do rear:bevel(s*0.965,1.205,0.084,0.12,2.39,0.06,metal,0.011) end
+    rear:bevel(0,2.445,0.084,2.08,0.118,0.06,metal,0.012)
+    rear:bevel(0,2.763,0.047,0.86,0.354,0.095,M.iron+b.color,0.021)
 end
 
 function Front.label(fonts,p)
@@ -115,7 +116,7 @@ function Front.label(fonts,p)
         local size = math.min(0.52,(b.mark=="record" and 4.1 or 5.86)/font:width(b.name,1,0.064))
         font:sign(b.name,o.x+0.32,3.235,o.z+1.683,size,0,b.ink,0.064,3)
     end
-    fonts.bold:sign("WC",o.x,2.76,o.z-17.891,0.204,0,b.ink,0.055)
+    fonts.bold:sign("WC",o.x,2.76,o.z-11.891-p.extra,0.204,0,b.ink,0.055)
 end
 
 return Front

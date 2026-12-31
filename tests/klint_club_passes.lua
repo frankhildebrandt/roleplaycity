@@ -72,7 +72,7 @@ local function expect(label,moved,shadow,mirror,main,contacted)
         and seen.taken.main==contacted and seen.taken.mirror==0,text)
 end
 
--- Ruby Rooms shows Milo at the bar and Jo on the stage from the same aisle.
+-- Ruby Rooms shows Milo at the bar and Jo at the decks from the same aisle.
 local milo,jo = scene.fixtures.bartenders[1].actor,scene.fixtures.djs[1].actor
 local aisle = {x=milo.x+3,y=1.6,z=milo.z-3}
 local function at(actor) return {x=actor.x,y=1.2,z=actor.z} end
@@ -84,15 +84,15 @@ frame(aisle,at(milo))
 expect("bar again",1,1,1,1,2)
 -- Milo is just out of view beside the camera, but his shadow may still fall into it.
 frame(aisle,at(jo))
-expect("stage",2,2,1,1,4)
+expect("decks",2,2,1,1,4)
 -- Without a shadow pass nobody outside the picture moves at all.
 seen = {moved=0,shadow=0,mirror=0,main=0,taken={}}
 style.preview.seconds = style.preview.seconds+1/60
 scene:colorPass({id=0},{},{eye=aisle,target=at(jo)},style.preview.seconds,style.preview)
 assert(seen.moved==1 and seen.main==1)
 renderer:finish()
-frame({x=aisle.x+2,y=1.6,z=aisle.z},{x=aisle.x+5,y=1.6,z=aisle.z})
-expect("exit",0,0,0,0,0)
+frame({x=aisle.x,y=1.6,z=aisle.z-3},{x=aisle.x,y=1.6,z=aisle.z-6})
+expect("facing the show",0,0,0,0,0)
 frame({x=aisle.x,y=120,z=aisle.z},{x=aisle.x,y=0,z=aisle.z-1})
 expect("above the roofs",0,0,0,0,0)
 frame({x=aisle.x+400,y=1.6,z=aisle.z},at(milo))
