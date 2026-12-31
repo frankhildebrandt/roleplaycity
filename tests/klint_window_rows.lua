@@ -7,6 +7,7 @@ local Wall = require("games.linden.scenery.buildings.wall")
 local design = require("games.linden.klint.oldtown.design")
 local oldHouses = require("games.linden.klint.oldtown").houses
 local oldWindows = require("games.linden.klint.oldtown.windows")
+local residences = {villa=require("games.linden.klint.breakers.villa"),apartments=require("games.linden.klint.breakers.apartments")}
 local shell = require("games.linden.klint.hotels.shell")
 local windows = require("games.linden.klint.houses.windows")
 local tint, suites = Rooms.tint, Rooms.plan({frontage={kind="hotel"}})
@@ -24,7 +25,7 @@ local function varied(row,alike)
     local text = {}
     for i,style in ipairs(row) do text[i] = string.char(65+style) end
     text = table.concat(text)
-    for _,series in ipairs({"(.)"..("%1"):rep(alike),"(..)%1%1","(...)%1%1"}) do assert(not text:find(series),text) end
+    for _,series in ipairs({"([^@])"..("%1"):rep(alike),"([^@][^@])%1%1","([^@][^@][^@])%1%1"}) do assert(not text:find(series),text) end
 end
 
 -- A varied row changes nothing but the motif, which still belongs to the use of the house.
@@ -49,14 +50,19 @@ local stairs = {}
 for i=1,12 do assert(tint(Rooms.stairs,i,stairs)==tint(Rooms.stairs,i)) end
 
 -- Collect the tint of every pane by its place, and the motifs of each row from left to right.
-local function collect(draw,detail)
-    local panel,panes,rows = Kit.panel,{},{}
-    function Kit.panel(_,x,y,z,_,_,color,side)
+-- With a reach in pane widths, a wider gap such as a wooden field or an open doorway interrupts the row.
+local function collect(draw,detail,reach)
+    local panel,panes,rows,last = Kit.panel,{},{},{}
+    local frames,count = {},0
+    function Kit.panel(frame,x,y,z,w,_,color,side)
         local material = color-color%0x1000000
         if material~=M.lit and material~=M.glass then return end
-        local wall = table.concat({side and "side" or "front",side and x or z,y},":")
-        panes[wall..":"..(side and z or x)] = color
+        if not frames[frame] then frames[frame],count = count,count+1 end
+        local wall,at = table.concat({frames[frame],side and "side" or "front",side and x or z,y},":"),side and z or x
+        panes[wall..":"..at] = color
         rows[wall] = rows[wall] or {}
+        if reach and last[wall] and at-last[wall]>reach*w then table.insert(rows[wall],-1) end
+        last[wall] = at
         table.insert(rows[wall],motif(color))
     end
     draw(detail)
@@ -73,8 +79,8 @@ local function whole(color) return color end
 local function light(color) return color-motif(color) end
 
 -- Both near detail levels show the same rooms. Without the memory of a row only the motifs differ.
-local function check(draw,alike)
-    local panes,rows = collect(draw,0)
+local function check(draw,alike,reach)
+    local panes,rows = collect(draw,0,reach)
     assert(next(rows),"No furnished panes")
     for _,styles in pairs(rows) do varied(styles,alike) end
     same(panes,(collect(draw,1)),whole)
@@ -114,6 +120,17 @@ for _,b in ipairs(oldHouses) do
     end
 end
 assert(painted>800)
+
+-- The closed houses of the Breakers and the blocks around real homes. A villa somebody lives in has no painted rooms.
+require("games.linden")
+local breakers = {villa=0,apartments=0}
+for _,b in ipairs(oldHouses) do
+    if b.home and not b.interior and not (b.home=="villa" and b.residents) then
+        check(function(detail) residences[b.home](Frame.new(mesh,{x=0,z=0},b,detail),b) end,2,1.5)
+        breakers[b.home] = breakers[b.home]+1
+    end
+end
+assert(breakers.villa==85 and breakers.apartments==20)
 
 -- Most windows of a hotel still show a guest room.
 for _,s in ipairs(Sites) do

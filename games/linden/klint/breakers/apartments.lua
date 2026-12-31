@@ -10,18 +10,19 @@ local Slab = require("games.linden.klint.homes.facade.slab")
 local rail = M.pane+0x9dbecc
 local brass = M.iron+0xac895a
 
--- Glass and the opaque spandrels share one plane, even in the horizon mesh.
+-- Glass and the opaque spandrels share one plane, even in the horizon mesh. Wood and real openings start a new row of rooms.
 local function elevation(k,b,width,z,height,seed,open)
     local p = b.palette
     local bays = math.max(2,math.floor(width/(k.detail<2 and 2.25 or 4.5)))
-    local step = width/bays
+    local step,rooms = width/bays,{}
     k.b,k.panel = b,Kit.panel
     for i=1,bays do
         local x = (i-(bays+1)/2)*step
         local id = (seed+i*17)%19
         local frame = id==0 and 0.48 or 0.095
         local color = id<4 and p.lit or id==8 and p.wood or p.glass
-        if k.detail<2 and id~=8 then color = Rooms.tint(Rooms.plan(b),seed+i) end
+        if id==8 or open and open[i] then rooms = {}
+        elseif k.detail<2 then color = Rooms.tint(Rooms.plan(b),seed+i,rooms) end
         if not (open and open[i]) then k:panel(x-frame/2,height/2,z,step-frame,height,color) end
         k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
     end
