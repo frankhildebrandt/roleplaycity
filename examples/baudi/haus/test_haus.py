@@ -6,8 +6,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
-from build import ASSETS, ROOT
-from export import assemble
+from build import ASSETS, ROOT, assemble
 from objects.geometry import surface
 from objects.glb import Source
 from objects.import_asset import convert

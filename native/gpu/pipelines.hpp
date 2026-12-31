@@ -4,6 +4,7 @@
 
 #include <compare>
 #include <map>
+#include <span>
 #include <string_view>
 
 namespace rpc::gpu {
@@ -41,6 +42,15 @@ struct Target {
 // The parts of a figure. The most common ones have a program of their own, see shaders/surface.glsl.
 constexpr bool isFigure(Program program) { return program >= Program::person && program <= Program::fabric; }
 
+// A program in one render state. Every style needs a pipeline of its own.
+struct PipelineStyle {
+    Program program;
+    Target target;
+    SDL_GPUCullMode cull = SDL_GPU_CULLMODE_BACK;
+    bool translucent = false;
+    auto operator<=>(const PipelineStyle&) const = default;
+};
+
 // Keep one cache per renderer. Destroy it before releasing the display device.
 class Pipelines {
   public:
@@ -50,23 +60,13 @@ class Pipelines {
 
     // Shadows have no color target. Both personDepth and rigidDepth keep the person fragment bindings.
     // Rigid attachments use a world mesh and surface zero in both person stages.
-    SDL_GPUGraphicsPipeline* get(Program program, const Target& target, bool doubleSided = false,
-                                 bool translucent = false) {
-        return get(program, target, doubleSided ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK, translucent);
-    }
-    SDL_GPUGraphicsPipeline* get(Program program, const Target& target, SDL_GPUCullMode cull, bool translucent = false);
+    SDL_GPUGraphicsPipeline* get(const PipelineStyle& style);
+    // Build everything that is missing side by side. Nothing else may use the cache in the meantime.
+    void warm(std::span<const PipelineStyle> styles);
 
   private:
-    struct Key {
-        Program program;
-        Target target;
-        SDL_GPUCullMode cull;
-        bool translucent;
-        auto operator<=>(const Key&) const = default;
-    };
-
-    SDL_GPUShader* shader(const char* name);
+    SDL_GPUGraphicsPipeline* build(const PipelineStyle& style) const;
     std::map<std::string_view, ShaderHandle> shaders;
-    std::map<Key, PipelineHandle> pipelines;
+    std::map<PipelineStyle, PipelineHandle> pipelines;
 };
 } // namespace rpc::gpu

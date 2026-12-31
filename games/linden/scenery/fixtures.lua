@@ -1,4 +1,6 @@
 local Clerk = require("games.linden.klint.transit.clerk")
+local DJs = require("games.linden.klint.clubs.djs")
+local Bartenders = require("games.linden.klint.clubs.bartenders")
 local Baggage = require("games.linden.klint.airport.terminal.baggage")
 local Scanner = require("games.linden.klint.airport.scanner")
 local Clocks = require("games.linden.scenery.clocks")
@@ -12,8 +14,19 @@ Fixtures.__index = Fixtures
 function Fixtures.new()
     return setmetatable({
         mirrors = {}, clerk = Clerk.new(), bags = {}, scanner = {}, clocks = Clocks.new(), sea = Life.new(), windows = Windows.new(),
-        signals = {},
+        signals = {}, djs = DJs.new(), bartenders = Bartenders.new(),
     }, Fixtures)
+end
+
+-- The club staff belongs to every pass that shows avatars, including their shadows.
+function Fixtures:people(renderer, camera, climate, avatars)
+    self.djs:draw(renderer, camera, climate.seconds)
+    self.bartenders:draw(renderer, camera, climate.seconds, avatars)
+end
+
+function Fixtures:contacts(renderer, camera)
+    self.djs:contacts(renderer, camera)
+    self.bartenders:contacts(renderer, camera)
 end
 
 function Fixtures:draw(renderer, camera, objects, climate, avatars, graphics)

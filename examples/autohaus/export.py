@@ -6,7 +6,9 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
+from examples.finish import dress
 from examples.glow import emit, unwrap
+from examples.restaurant.export import swatch_maps
 from formen import Model, PAINT
 from objects.output import Batch, Output
 
@@ -16,13 +18,15 @@ def game(points):
     return points[:, (0, 2, 1)] * (1, 1, -1)
 
 
-def material(out, image, strength=0):
+def material(out, image, strength=0, maps=()):
     data = BytesIO()
     image.save(data, format="PNG")
     view = out.view(data.getvalue())
     source = out.add("images", {"bufferView": view, "mimeType": "image/png"})
     texture = out.add("textures", {"source": source})
     finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture}, "metallicFactor": 0}}
+    if maps:
+        dress(out, finish, *maps)
     return out.add("materials", emit(out, finish, strength) if strength else finish)
 
 
@@ -50,10 +54,12 @@ def collision(out, name, shape):
 def assemble(recipe):
     out = Output()
     paints, centres = palette()
-    textures = {("palette", 0): material(out, paints)}
+    textures = {}
     for lod in range(3):
         model = Model(lod)
         recipe(model)
+        if not lod:
+            textures["palette", 0] = material(out, paints, maps=swatch_maps(PAINT, model.finishes))
         batches = {}
         for paint, positions, indices, normals, uv in model.parts:
             key, strength = unwrap(paint)
@@ -62,7 +68,7 @@ def assemble(recipe):
                 key = "palette"
             if (key, strength) not in textures:
                 image = paints if key == "palette" else model.images[key]
-                textures[key, strength] = material(out, image, strength)
+                textures[key, strength] = material(out, image, strength, model.maps.get(key))
             index = textures[key, strength]
             if index not in batches:
                 batches[index] = Batch(out, index, True)

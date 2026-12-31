@@ -196,6 +196,7 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
 }
 
 void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 total, inout vec3 rgb) {
+    if (ray.energy == vec3(0.0)) return;
     total += ray.energy * (0.18 + 0.82 * received(n, ray.direction));
     rgb += (0.18 * base + 0.82 * (lit(base, n, v, ray.direction, pore) + wetSheen(n, v, ray.direction))) * ray.energy;
 }
@@ -210,6 +211,8 @@ void lodCoverage() {
 #endif
 
 void main() {
+    // Take the weave derivatives before coverage discards and the per-light visibility branches.
+    clothWeft = dFdy(offset) * dFdx(rest.y) - dFdx(offset) * dFdy(rest.y);
 #ifdef RPC_GPU
     bool softLayer = surface == 6 || surface == 8 || surface == 19;
     if (lodFade != 0.0 && (!softLayer || pass == 1)) lodCoverage();
@@ -264,17 +267,20 @@ void main() {
     LampRay daylight = daylightRay();
     float lamps = lampsBeside(daylight);
     uvec4 nearby = lampsNearby();
-    for (int i = 0; i < 16; i += 2) {
-        int a = lampAt(nearby, i);
-        if (a == 255) break;
-        int b = lampAt(nearby, i + 1);
-        LampRay first, second;
-        lampPair(a, b, n, first, second);
-        first.energy *= lamps;
-        second.energy *= lamps;
-        addLamp(first, base, n, v, pore, total, rgb);
-        if (b == 255) break;
-        addLamp(second, base, n, v, pore, total, rgb);
+    if (lampAt(nearby, 0) != 255) {
+        LampView view = lampView();
+        for (int i = 0; i < 16; i += 2) {
+            int a = lampAt(nearby, i);
+            if (a == 255) break;
+            int b = lampAt(nearby, i + 1);
+            LampRay first, second;
+            lampPair(a, b, n, view, first, second);
+            first.energy *= lamps;
+            second.energy *= lamps;
+            addLamp(first, base, n, v, pore, total, rgb);
+            if (b == 255) break;
+            addLamp(second, base, n, v, pore, total, rgb);
+        }
     }
     addLamp(windowRay(), base, n, v, pore, total, rgb);
     addLamp(daylight, base, n, v, pore, total, rgb);

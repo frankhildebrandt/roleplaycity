@@ -1,7 +1,7 @@
-local Chassis = require("games.linden.vehicles.chassis")
 local Slide = require("games.linden.vehicles.slide")
 local slope = require("games.linden.vehicles.slope")
 local Underfoot = require("games.linden.island.underfoot")
+local groundedHub = require("games.linden.scenery.wake.hub")
 local Kinds = require("games.linden.scenery.wake.kinds")
 local puff = require("games.linden.scenery.wake.puff")
 local max, min, random = math.max, math.min, math.random
@@ -20,8 +20,8 @@ return function(track, renderer, fleet, car, moisture, lamps, dt)
     local spec, pitch, bank = car.spec, slope(fleet, car)
     local vx, vz = car.vx or 0, car.vz or 0
     for side = -1, 1, 2 do
-        local x, y, z = Chassis.hub(car, pitch, bank, side * spec.track, spec.axle)
-        if not Underfoot.soft(x, z, y) then
+        local x, y, z = groundedHub(car, pitch, bank, side * spec.track, spec.axle)
+        if x and not Underfoot.soft(x, z, y) then
             puff(renderer, Kinds.smoke, {
                 x = x, y = y - 0.6 * spec.radius, z = z, dx = 0.3 * vx + random() - 0.5, dy = 0.4 + 0.5 * random(),
                 dz = 0.3 * vz + random() - 0.5,

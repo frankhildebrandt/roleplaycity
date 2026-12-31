@@ -58,7 +58,7 @@ local function observation(b, z, side)
     b:box(-17.75, 2.125, z + side * 2.25, 0.12, 4.25, 4.32, F.navy)
     b:box(x, 4.17, z + side * 3.64, 3.86, 0.16, 0.31, F.steel)
     b:box(x, 4.08, z + side * 3.64, 3.65, 0.036, 0.16, 0x0191afbc)
-    b:light(x, 3.94, z + side * 3.64, 4.3, 0xc3deed, 0.48)
+    b:light(x, F.lampHeight, z + side * 3.64, 4.3, 0xc3deed, 0.48)
     b:prop("polizei_regal", -17.41, z + side * 2.25, 90)
     local desk = z + side * 0.64
     receiver(b, desk, side)

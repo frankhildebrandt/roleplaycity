@@ -1,6 +1,11 @@
 local Frame = require("games.linden.scenery.city.frame")
 local Materials = require("games.linden.scenery.materials")
+local row = require("games.linden.scenery.planter.row")
+local shrub = require("games.linden.scenery.planter.shrub")
 local stone, rim = Materials.concrete + 0xb9ad99, Materials.concrete + 0xe7d9bb
+local leaves = Materials.palette(Materials.leaves, {0x3b5434, 0x466140, 0x537248, 0x6b8746, 0x86a058})
+local greens = {0x537248, 0x64843f, 0x7a9650}
+local pinks = {{0xf09aa3, 0xe28b95, 0xc27682}, {0xfcd0c2, 0xf5c1b2, 0xdaa597}}
 local blue, white, red, steel = 0x1767ad, 0xf6f5e6, 0xc84434, 0x43595f
 
 -- The two signs face the approaching driver, who sees them along local +Z. Their arrows point down to the driver's
@@ -58,6 +63,16 @@ local function edging(m, p)
     end
 end
 
+-- Pink geraniums grow in the middle of the island and one low evergreen at either end.
+local function planting(k, seed)
+    local near = k.detail == 0
+    row(k, 1.96, 4, seed, leaves, greens, pinks)
+    for s = -1, 1, 2 do
+        local at = k:at(1.03*s, 0, 0.1*math.sin(seed + s))
+        shrub(k.g, at.x,at.y,at.z, 0.30,0.37 + 0.05*math.sin(seed*1.7 + s), seed + s, leaves, 5, near and 13 or nil)
+    end
+end
+
 local Refuge = {}
 
 -- A car takes only the sign along. The planted island behind it is low enough to drive over.
@@ -67,21 +82,10 @@ function Refuge.post(p)
 end
 
 function Refuge.draw(m, p)
-    local x, z, y, s = p.x - m.x, p.z - m.z, p.y, p.sign
     edging(m, p)
     if not p.item.fallen then sign(Frame.new(m.g, m, p.item, m.detail)) end
-    for j = 0, 5 do
-        local u, v = x + 0.18 * math.sin(j*3.7), z + s * (0.50 - j * 0.39)
-        local h = y + 0.23 + j % 3 * 0.033
-        m.g:oval(u, h, v, 0.39, 0.21, 0.41, 6, Materials.leaves + (j % 2 == 0 and 0x537248 or 0x6b8746))
-        if m.detail == 0 then
-            for i = 1, 4 do
-                local a = j + i * 2.4
-                m.g:oval(u + math.cos(a)*0.23, h + 0.16, v + math.sin(a)*0.23,
-                         0.077, 0.075, 0.069, 5, i % 2 == 0 and 0xe28b95 or 0xf5c1b2)
-            end
-        end
-    end
+    local bed = {x = p.x, y = p.y + 0.114, z = p.z - p.sign*0.475, yaw = p.sign*math.pi/2}
+    planting(Frame.new(m.g, m, bed, m.detail), math.floor(p.x + p.z))
 end
 
 return Refuge

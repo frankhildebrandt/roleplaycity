@@ -2,6 +2,7 @@ local Decks = require("games.linden.klint.parking.decks")
 local Lift = require("games.linden.klint.parking.lift")
 local Rooms = require("games.linden.klint.parking.rooms")
 local M = require("games.linden.scenery.materials")
+local track = require("games.linden.vehicles.chassis").track
 local Garage = {}
 local concrete,steel,amber = M.concrete+0x9d9a8d,M.iron+0x303d42,M.iron+0xffbc47
 local pitch = Decks.pitch
@@ -106,6 +107,34 @@ function Garage.build(b)
         b:box(s*3.65,1.02,13.4,0.3,0.08,4.96,amber)
     end
     if p.floors==4 then b:solid(0,35.2,0,29,45.6,27) end
+end
+
+-- Run, steering offset and half-width. Both turns open towards the aisles at +Z.
+local wheelPath = {
+    {-11.42,0.84,0.045}, {-10,0.23,0.18}, {-9,0.07,0.16}, {-8,0.01,0.14},
+    {-4,-0.05,0.13}, {4,0.035,0.14}, {8,0.08,0.13}, {9,0.15,0.16},
+    {10,0.31,0.19}, {11.38,0.88,0.06},
+}
+
+-- Plain paint gives smoother highlights than porous concrete. Taper out on the turning pads.
+function Garage.rampTracks(k)
+    for lane=-1,1,2 do
+        local polish = lane==1 and 0x585a55 or 0x5d5e59
+        for side=-1,1,2 do
+            local centre = -12.4+1.6*lane+side*track
+            local x,y,left,right
+            for _,point in ipairs(wheelPath) do
+                local u,offset,r = unpack(point)
+                local h = Decks.rise(u)+0.005
+                local a,b = centre+offset-r,centre+offset+r
+                if x then
+                    k:tri(x,y,left,x,y,right,u,h,b,polish)
+                    k:tri(x,y,left,u,h,b,u,h,a,polish)
+                end
+                x,y,left,right = u,h,a,b
+            end
+        end
+    end
 end
 
 -- Recess the office tower behind the limestone rim of the Pilot Avenue podium.

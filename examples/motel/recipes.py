@@ -6,13 +6,20 @@ import arcade
 import bath
 import bedroom
 import building
+import chart
 import coast
+import counter
 import directions
+import guestbook
+import guide
 import kitchen
+import locker
 import porch
 import reception
 import signs
+import spectacles
 import stairs
+import tables
 import travel
 import wardrobe
 from palette import CORAL, GOLD, MINT, PETROL
@@ -32,9 +39,13 @@ RECIPES = {
     "motel_strauss": coast.bouquet,
     "motel_empfang": reception.desk,
     "motel_schluesselbrett": reception.keys,
-    "motel_schluessel": reception.key,
-    "motel_glocke": reception.bell,
-    "motel_gaestebuch": reception.book,
+    "motel_schluessel": counter.room_key,
+    "motel_glocke": counter.bell,
+    "motel_gaestebuch": guestbook.book,
+    "motel_fachschluessel": locker.key,
+    "motel_inselkarte": chart.folded,
+    "motel_brillenetui": spectacles.case,
+    "motel_vogelfuehrer": guide.field_guide,
     "motel_pendelleuchte": reception.pendant,
     "motel_kleiderschrank": wardrobe.wardrobe,
     "motel_kleiderbuegel": wardrobe.hanger,
@@ -58,11 +69,11 @@ RECIPES = {
     "motel_einzelbett": partial(bedroom.bed, width=1.035, fabric=CORAL, accent=GOLD),
     "motel_kissen": bedroom.pillow,
     "motel_zierkissen": bedroom.throw_pillow,
-    "motel_nachttisch": bedroom.nightstand,
+    "motel_nachttisch": tables.nightstand,
     "motel_tischlampe": bedroom.lamp,
     "motel_teppich": bedroom.rug,
     "motel_sessel": bedroom.chair,
-    "motel_beistelltisch": bedroom.table,
+    "motel_beistelltisch": tables.side_table,
     "motel_aussengang": porch.gallery,
     "motel_stuetze": porch.column,
     "motel_tuer": porch.door,

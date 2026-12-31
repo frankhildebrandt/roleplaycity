@@ -4,6 +4,7 @@
 #include "postprocess.hpp"
 #include "prepare.hpp"
 #include "recorder.hpp"
+#include "repertoire.hpp"
 #include "skyline.hpp"
 #include "stamp_maps.hpp"
 #include "steam.hpp"
@@ -20,6 +21,7 @@
 #include "graphics/placements.hpp"
 #include "graphics/renderer_binding.hpp"
 
+#include <initializer_list>
 #include <optional>
 #include <set>
 #include <utility>
@@ -45,22 +47,22 @@ struct Scene {
     // Compile what no graphics setting changes: shadows, the tree atlas and the studio.
     void warmBasics(LoadingFrame& draw) {
         const auto studio = targets.format(false);
-        const bool trees = draw.has_value();
-        prepare(redraw(draw), [&] {
-            recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
-            if (trees) recorder.warmPortraits(Portraits::format(studio.depth));
-            recorder.warmStudio(studio);
-        });
+        warm(draw, {depthStyles(shadows.depthFormat(), sky.depthFormat()), studioStyles(studio),
+                    draw ? portraitStyles(Portraits::format(studio.depth)) : PipelineStyles{}});
     }
     // Compile the pipelines for the current kind of scene and its mirror image before the player can see it.
     // A client that compiles them after joining stops answering the server for so long that it gets disconnected.
     void warmScene(LoadingFrame& draw) {
         const auto format = targets.sceneFormat();
-        prepare(redraw(draw), [&] {
-            recorder.warmScene(format);
-            recorder.warmScene(targets.mirrorFormat());
-        });
+        warm(draw, {sceneStyles(format), sceneStyles(targets.mirrorFormat())});
         prepareInk(format.depth, format.color);
+    }
+    // One batch keeps all cores busy until the slowest program is ready.
+    void warm(LoadingFrame& draw, std::initializer_list<PipelineStyles> sets) {
+        PipelineStyles all;
+        for (const auto& set : sets)
+            all.insert(all.end(), set.begin(), set.end());
+        prepare(redraw(draw), [&] { recorder.warm(all); });
     }
     Frame frame{};
     Shadows shadows;
@@ -313,6 +315,8 @@ class Renderer {
     void showLawn(bool wanted) { scene().lawn.show(wanted); }
     // The ground of a tile for the grass around the camera. See LawnTiles.
     void lawn(float x, float z, std::span<const Vector4> samples) { scene().lawn.fill(x, z, samples); }
+    // Without the closed floors, lamps from other storeys take places in the lists of a crowded building.
+    void slab(Slab slab) { scene().lamps.add(std::move(slab)); }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }

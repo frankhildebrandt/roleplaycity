@@ -29,6 +29,12 @@ local quarters = require("games.linden.klint.quarters")
 local City = {}
 Projects.load()
 
+-- The skyline takes the lamps without these closed floors.
+function City.slabs(renderer, cell)
+    Projects.slabs(renderer,cell)
+    KCPD.slabs(renderer,cell)
+end
+
 function City.lights(renderer, cell, power)
     Projects.lights(renderer,cell,power)
     KCPD.lights(renderer,cell)
@@ -84,6 +90,11 @@ end
 local function finish(cell,b)
     Addresses.assign(b)
     if Projects.claim(b) then
+        -- A club keeps its street unless another project replaces the whole block.
+        if b.club then
+            cell.clubHouse = b
+            return
+        end
         cell.rebuilt = cell.rebuilt or not b.homes or b.community ~= nil
         return
     end
@@ -184,8 +195,10 @@ function City.populate(cell)
     Arcade.populate(cell)
     Highway.populate(cell)
     Guide.populate(cell)
-    if not cell.rebuilt then Trees.populate(cell) end
+    -- Check crowns against the club walls in place of the old solid block.
+    if not cell.rebuilt and not cell.clubHouse then Trees.populate(cell) end
     Projects.populate(cell)
+    if not cell.rebuilt and cell.clubHouse then Trees.populate(cell) end
 end
 
 function City.draw(g, cell, detail)

@@ -1,4 +1,5 @@
 local Poses = require("games.linden.character.animation.emote_poses")
+local StepTouch = require("games.linden.character.animation.step_touch")
 local sin, cos, tau = math.sin, math.cos, 2 * math.pi
 local min, max = math.min, math.max
 
@@ -154,4 +155,5 @@ return {
             p.smile, p.brow, p.squint = 0.41 + 0.43 * offer, 0.44 - 0.23 * offer, 0.14 * offer
         end,
     },
+    StepTouch,
 }

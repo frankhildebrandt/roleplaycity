@@ -55,19 +55,31 @@ for _, machine in ipairs(require("games.linden.klint.airport.vending")) do
     Places[#Places+1], Places[machine.id] = machine, machine
 end
 
+for _, bar in ipairs(require("games.linden.klint.clubs.bars")) do
+    counter(bar.id, bar.x, bar.z, bar.label, bar.stock)
+    Places[bar.id].bar = bar
+end
+
 function Places.bank(id)
     return type(Places[id]) == "table" and Places[id].bank
 end
 
-function Places.at(world, player)
+local function inFront(site, dx, dz)
+    if site.bar then return site.bar.serves(dx, dz) end
+    if site.cabinet then return dz > 0 and math.abs(dx) <= 0.7 and dz <= 1.6 end
+    if site == atm then return dz > 0 end
+    return not site.destination or dz < 0
+end
+
+-- HUD hints can check a short list. Purchases always consider every register.
+function Places.at(world, player, candidates)
     local state = player.state
     if (state.floor or 0) ~= 0 or state.car or state.climb or state.lift or state.bed or state.ragdoll then return end
     local nearest, distance = nil, 2.4^2
-    for _, site in ipairs(Places) do
+    for _, site in ipairs(candidates or Places) do
         local dx, dz = site.x - player.x, site.z - player.z
         local d = dx*dx + dz*dz
-        local front = not site.cabinet or dz > 0 and math.abs(dx) <= 0.7 and dz <= 1.6
-        if d <= distance and front and (site ~= atm or dz > 0) and (not site.destination or dz < 0) then
+        if d <= distance and inFront(site, dx, dz) then
             local eyes = world:height(player.x, player.z) + (state.sitting and 1.18 or 1.57)
             local target = {x = site.x, z = site.z, y = world:height(site.x, site.z) + 1.58}
             if world:trace({x = player.x, z = player.z, y = eyes}, target) == 1 then

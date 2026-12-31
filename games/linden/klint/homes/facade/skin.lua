@@ -1,4 +1,4 @@
-local Kinds = require("games.linden.klint.homes.kinds")
+local Sills = require("games.linden.klint.homes.facade.sills")
 local M = require("games.linden.scenery.materials")
 local Openings = require("games.linden.klint.homes.openings")
 local Rooms = require("games.linden.klint.window_rooms")
@@ -56,7 +56,7 @@ local function trim(k,face,o,color)
     end
     bar(o.from-0.1,o.to+0.1,o.high,o.high+0.14,0.09)
     if o.door then return end
-    bar(o.from-0.12,o.to+0.12,o.low-0.11,o.low,0.15)
+    bar(o.from-0.12,o.to+0.12,o.low-Sills.height,o.low,Sills.depth)
 end
 
 local function pane(k,b,face,o,index)
@@ -83,6 +83,7 @@ function Skin.face(k,b,level,face,low,high,colors,shop)
         at = o.to
     end
     put(k,face,at,half,low,high,wall)
+    if k.detail==0 and level==0 and face.name=="front" and not b.host then Sills.draw(k,b,colors) end
 end
 
 function Skin.storey(k,b,level,low,high,colors,shop)

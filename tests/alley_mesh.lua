@@ -1,5 +1,8 @@
+if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
+
 local Alleys = require("games.linden.island.alleys")
 local Lanes = require("games.linden.island.lanes")
+local Materials = require("games.linden.scenery.materials")
 local Terrain = require("games.linden.island.terrain")
 local drape = require("games.linden.scenery.alleys")
 local courses = require("games.linden.scenery.alleys.courses")
@@ -50,7 +53,16 @@ local function patch(tile, list)
     coverage(tile, list, faces)
     if #faces == 0 then return false end
     assert(tile.z ~= -24 or tile.x < -72 or tile.x > 24, "Quay has its own pavement")
+    local reversed = {}
+    for i, p in ipairs(list) do reversed[#list+1-i] = p end
+    local other = courses(reversed, tile)
+    assert(#faces == #other, "Paving layout depends on strip order")
     for i, p in ipairs(faces) do
+        local material = p.layer == 1 and Materials.flags or Materials.pavers
+        assert(p.color >= material and p.color <= material + 0xffffff, "Changed paving bond")
+        local same = other[i]
+        assert(p.x1 == same.x1 and p.x2 == same.x2 and p.z1 == same.z1 and p.z2 == same.z2
+            and p.layer == same.layer and p.color == same.color, "Paving depends on strip order")
         for j = 1, i-1 do
             local q = faces[j]
             assert(min(p.x2,q.x2) <= max(p.x1,q.x1) or min(p.z2,q.z2) <= max(p.z1,q.z1),
@@ -80,4 +92,36 @@ for key, list in pairs(Alleys.tiles) do
         if patch({x = (col-0.5)*size, z = (row-0.5)*size, size = size}, list) then count = count+1 end
     end
 end
+
+-- Read the finished courses on either side of real streaming seams.
+local function color(x, z, layer)
+    local function origin(v) return (math.floor(v/size + 0.5) - 0.5)*size end
+    local tile = {x = origin(x), z = origin(z), size = size}
+    local list = assert(Alleys.tiles:at(x+size/2, z+size/2))
+    for _, p in ipairs(courses(list, tile)) do
+        if x >= p.x1 and x < p.x2 and z >= p.z1 and z < p.z2 then
+            assert(p.layer == layer, "Wrong paving course")
+            return p.color
+        end
+    end
+    error("Missing paving course")
+end
+
+-- The two marsh villages share a bond. The lake and the cape retain the town paving.
+local town = color(-213,-110,3)
+assert(town == Materials.pavers + 0x9f6952 and color(1303,-2395,3) == town and color(-986,-6475,3) == town)
+local lanes, rims = {[town] = true}, {}
+for _, point in ipairs({{-946,-3995}, {-2921,-2720}, {654,-1600}, {844,1500}}) do
+    local x, z = point[1], point[2]
+    local lane, rim = color(x,z,3), color(x+0.82,z,1)
+    assert(not lanes[lane] and not rims[rim], "Missing village paving")
+    lanes[lane], rims[rim] = true, true
+end
+assert(color(-1274,1490,3) == color(844,1500,3))
+
+-- A relaid spur in Mühlgrund and the damp edge of a barn apron in the eastern marsh.
+local repair = color(637.375,-1561,2)
+assert(repair == color(637.375,-1559,2) and repair ~= color(644.625,-1561,2))
+local wet = color(839.7,1580.06,1)
+assert(wet == color(841,1580.06,1) and wet < color(839.7,1581,1))
 print(("Paving %d patches, %d triangles, %.1f m²"):format(count, mesh.count, mesh.area))

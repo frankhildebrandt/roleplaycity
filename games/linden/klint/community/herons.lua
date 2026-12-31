@@ -32,7 +32,7 @@ local Herons = {
 
 function Herons.fit(b)
     Clubhouse.fit(b)
-    b:prop("moewenhof_plattenspieler",6.6,-9.1,-90,0.95)
+    b:prop("moewenhof_plattenspieler",6.6,-9.1,-90,0.94)
     b:wall(6.8,0.47,-9.1,0.7,0.94,1.2,night)
 end
 

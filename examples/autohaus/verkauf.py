@@ -3,29 +3,30 @@
 from PIL import Image, ImageDraw
 
 from grafik import CREAM, GOLD, INK, SEA, header, text
-from oberflaechen import cladding, oak
+from oberflaechen import cladding, worktop
 
 
 def verkaufstheke(m):
+    """Include the oak veneer's thickness in the simplified shelf at every distance."""
     m.solid("tresen", (-.573, 0, .54), (2.718, .869, 1.08))
     m.solid("ablage", (1.344, 0, .402), (1.128, .795, .804))
     if m.lod == 2:
         m.box("oak", (-.58, 0, .51), (2.729, .826, 1.02))
         m.box("cream", (-.58, 0, 1.047), (2.812, .941, .066))
-        m.box("petrol", (1.351, 0, .399), (1.133, .78, .798))
+        m.box("petrol", (1.351, 0, .403), (1.133, .78, .806))
         return
     m.slab("navy", (-.58, 0, .076), (2.616, .766, .152), .117)
     m.slab("ash", (-.58, 0, .573), (2.69, .805, .886), .114)
     m.slab("gold", (-.58, 0, .988), (2.713, .841, .048), .133)
-    m.slab("white", (-.58, 0, 1.044), (2.793, .959, .072), .126)
+    m.slab("white", (-.58, 0, 1.044), (2.793, .959, .072), .126, bevel=.006)
     m.box("petrol", (1.294, .179, .396), (1.097, .152, .722))
     m.box("navy", (1.812, -.015, .373), (.145, .716, .746), .019)
-    m.slab("ash", (1.377, 0, .758), (1.226, .839, .092), .088)
+    m.slab("ash", (1.377, 0, .760 if m.lod else .758), (1.226, .839, .092), .088, bevel=.005)
     m.images["empfang"] = header("EMPFANG")
     m.box("navy", (-.58, -.438, .601), (1.918, .066, .378), .022)
     m.panel("empfang", (-.58, -.486, .601), 1.881, .3135)
     if m.lod == 0:
-        m.images["eiche"] = oak()
+        worktop(m)
         m.images["leisten"] = cladding()
         m.panel("leisten", (-.58, -.414, .594), 2.46, .736, repeat=(4, 1))
         m.panel("eiche", (1.375, 0, .806), 1.101, .715, (-90, 0, 0))

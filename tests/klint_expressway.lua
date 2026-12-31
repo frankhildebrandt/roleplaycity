@@ -36,6 +36,7 @@ end
 assert(#require("games.linden.klint.expressway.clover").paths==4)
 require("tests.klint_cushions")(world)
 require("tests.klint_ramps")(world)
+require("tests.klint_retaining")
 assert(not Route.deck(24,12072))
 local walker = {x=24-outer,z=12150,state={floor=Route.lower}}
 for i = 12151,12577 do

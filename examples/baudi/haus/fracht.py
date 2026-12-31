@@ -1,28 +1,8 @@
-"""Reusable Euro pallets with cartons, mortar bags or strapped lengths of pine."""
+"""Reusable Euro pallets with cartons, mortar sacks or strapped boards of spruce."""
 
-from functools import lru_cache
-
-import greenware as gw
-from greenware.geom import profile_rounded_rect
-from PIL import Image, ImageDraw
-
-from grafik import text
-from oberflaechen import oak
-from wegweiser import GOLD, NAVY, PAPER, TEAL
-
-
-@lru_cache
-def label(name):
-    """A two-colour stencil, a roof icon and a short run of stock-control bars."""
-    image = Image.new("RGB", (320, 152), PAPER)
-    d = ImageDraw.Draw(image)
-    d.rectangle((0, 0, 320, 73), TEAL)
-    d.line(((18, 49), (44, 21), (72, 49)), fill=GOLD, width=13, joint="curve")
-    text(d, 171, 37, "Baudi", 57, PAPER)
-    text(d, 99, 112, name, 39, NAVY, width=167)
-    for i, w in enumerate((3, 1, 4, 2, 2, 4, 1, 3, 1, 2, 4, 2, 3, 2, 1)):
-        d.rectangle((205+7*i, 91, 205+7*i+w, 131), NAVY)
-    return image
+from etikett import label
+from moertelsack import stack
+from schnittholz import bundle
 
 
 def skid(m, height):
@@ -71,45 +51,12 @@ def kartons(m):
 
 
 def saecke(m):
-    """Loft each rounded bag between its two compressed ends. Wrap the stack in two straps."""
-    skid(m, 1.025)
-    if m.lod == 2:
-        m.box("cream", (0, 0, .583), (1.174, .754, .878))
-        return
-    m.images["etikett"] = label("Mörtel")
-    if m.lod == 0:
-        body = profile_rounded_rect(.568, .174, .068, corner_steps=2)
-        end = body * (.914, .878)
-        sack = gw.loft([end, body, end], .76, axis="+y", at=(0, -.38, 0), crease_deg=55)
-    for s in (-1, 1):
-        m.box("honey", (s*.46, 0, .585), (.065, .785, .882))
-        for i in range(5):
-            x, z = .29*s+.012*(-1)**i, .232+i*.176
-            if m.lod == 0:
-                m.add("cream", sack, (x, 0, z))
-                m.panel("etikett", (x-.033*s, .385, z), .252, .123, (0, 0, 180))
-            else:
-                m.box("cream", (x, 0, z), (.567, .759, .167))
-            m.panel("etikett", (x-.033*s, -.385, z), .252, .123)
+    """One pallet of mortar. The box around it also stops the player and the camera."""
+    m.solid("ladung", (0, 0, .5125), (1.2, .8, 1.025))
+    stack(m)
 
 
 def holzpaket(m):
     """A strapped bundle of boards on three skids occupies one full bay."""
     m.solid("bohlen", (0, 0, .55), (2.608, .862, 1.1))
-    for x in (-.967, 0, .967):
-        m.box("walnut", (x, 0, .07), (.167, .834, .14))
-    if m.lod == 2:
-        m.box("ash", (0, 0, .624), (2.6, .836, .967))
-        return
-    m.images["kiefer"] = oak()
-    for j in range(7):
-        z = .208+j*.138
-        m.box("oak" if j % 3 == 0 else "ash", (0, 0, z), (2.6, .815, .131))
-        m.panel("kiefer", (0, -.412, z), 2.59, .121, repeat=(2.51, .51))
-        if not m.lod:
-            for i in range(-1, 2):
-                m.box("sand", (0, .205*i+.102, z), (2.614, .012, .134))
-    for x in (-.96, .96):
-        m.box("spruce", (x, 0, .609), (.067, .843, 1.014))
-        if not m.lod:
-            m.box("silver", (x, -.424, .711), (.083, .025, .132))
+    bundle(m)

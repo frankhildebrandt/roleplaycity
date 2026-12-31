@@ -1,4 +1,7 @@
 local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
+local Patina = require("games.linden.klint.quarters.patina")
+local Cloth = require("games.linden.klint.quarters.cloth")
 local iron, brass = M.iron+0x293535, M.iron+0xc99455
 local linen, porcelain, light = M.wear+0xefdfbd, M.lacquer+0xffefd7, 0x01ffcf83
 local stone, wood = M.concrete+0xe2cca9, M.planks+0x925533
@@ -143,6 +146,12 @@ local function trattoria(k)
         k:rod(x,0.165,0.042,x,0.165,0.053,0.132,0x26597b,12)
         k:rod(x,0.165,0.053,x,0.165,0.062,0.109,porcelain,12)
     end
+    -- A small painted sailboat on the middle plate, a chip on its neighbour.
+    local glaze = M.lacquer+0x26597b
+    k:tri(-0.074,0.145,0.068, 0.031,0.11,0.068, 0.06,0.145,0.068,glaze)
+    k:tri(-0.012,0.157,0.068, 0.048,0.157,0.068, -0.012,0.251,0.068,glaze)
+    k:tri(-0.063,0.157,0.068, -0.023,0.157,0.068, -0.023,0.221,0.068,0xc45c37)
+    Patina.chip(k,-0.36,0.313,0.048,0.082,0.033,M.wear+0x9c8064)
 end
 
 local function gelato(k)
@@ -151,6 +160,10 @@ local function gelato(k)
         local x = (i-3)*0.32
         k:post(x,0.24,0,0.027,0.26,0xcb853e,0.107)
         k:ball(x,0.526,0,0.117,tint)
+        if i==4 then
+            Paint.spot(k,x,0.245,0.059,0.081,0.066,tint,{1,0.86,0.94,1,1.2,0.77,1,0.64})
+            Patina.runs(k,x-0.02,0.24,0.126,0.181,tint)
+        end
     end
 end
 
@@ -171,7 +184,18 @@ local function frontage(side,cloth,depth,display,lights)
         sill:box(0,0.986,0.366,2.09,0.065,0.026,brass)
         sill:box(0,2.93,0.071,1.93,0.091,0.39,iron)
         sill:box(0,2.87,0.158,1.82,0.045,0.158,light)
-        if k.detail==0 then display(sill:at(0,1.047,0.222)) end
+        if k.detail==0 then
+            display(sill:at(0,1.047,0.222))
+            Patina.chip(sill,side*(depth-1),1.018,0.385,0.47,0.055,M.iron+0x596052)
+            if display==pasta or display==deli or display==bakery then
+                Cloth.towel(sill:at(-side*0.904,1.0465,0.357),linen,M.wear+cloth,side)
+            elseif display==espresso or display==enoteca then
+                local stain = display==espresso and M.wear+0x855438 or M.wear+0x894637
+                local x = display==espresso and 0.83 or -0.83
+                Patina.ring(sill,x,1.052,0.222,display==espresso and 0.106 or 0.081,stain)
+                Patina.runs(sill,x+0.04,1.018,0.385,0.064,stain)
+            end
+        end
     end
 end
 

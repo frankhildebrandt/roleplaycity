@@ -1,8 +1,14 @@
 local M = require("games.linden.scenery.materials")
+local Patina = require("games.linden.klint.quarters.patina")
+local trough = require("games.linden.klint.quarters.trough")
+local Crate = require("games.linden.scenery.planter.crate")
+local sill = require("games.linden.scenery.planter.sill")
+local plans = require("games.linden.klint.sills").mexico
 local paint = M.exterior(M.plaster)
 local cobalt, jade, clay = paint+0x20426b, paint+0x148783, paint+0xc34c31
 local ivory, maize, pink = paint+0xffebbc, paint+0xffb52d, paint+0xd93268
 local iron = M.iron+0x283335
+local blossoms = {[pink]=plans.pink, [maize]=plans.maize, [ivory]=plans.ivory, [clay]=plans.clay}
 
 -- A painted ferry rounding the headland in the empty seventh bay on the west wall.
 local function harbour(k, b)
@@ -17,6 +23,8 @@ local function harbour(k, b)
     wall:tri(-1.11,1.58,0.12, -0.75,1.24,0.12, 1.07,1.58,0.12,cobalt)
     wall:tri(-0.75,1.24,0.12, 0.58,1.24,0.12, 1.07,1.58,0.12,cobalt)
     if k.detail > 0 then return end
+    Patina.chip(wall,-0.73,0.68,0.063,0.89,0.162,M.plaster+0xd8b284)
+    Patina.chip(wall,1.12,0.597,0.063,0.53,0.117,M.plaster+0xb89668)
     for i=-2,2 do wall:box(i*0.24-0.05,1.84,0.114, 0.15,0.15,0.018,cobalt) end
     for i=0,5 do
         local x = -1.5+i*0.5
@@ -61,19 +69,11 @@ local function surround(k, x, width, base, tile)
 end
 
 -- Shallow troughs clip onto the street grilles and projecting oriel sills.
-local function flowers(k, x, colour)
-    k:box(x,0.69,0.29, 2.12,0.32,0.41,clay)
-    k:box(x,0.84,0.29, 2.23,0.086,0.47,maize)
-    for i=-2,2 do
-        local u = x+i*0.39
-        local y = 0.94+0.08*math.sin(i*4+x)
-        k:oval(u,y,0.4,0.32,0.19,0.23,5,M.leaves+0x49713a)
-        k:ball(u+0.08,y+0.11,0.53,0.14,colour)
-        if k.detail == 0 then
-            k:ball(u-0.14,y+0.02,0.59,0.085,colour)
-            k:ball(u,y+0.15,0.63,0.042,ivory)
-        end
-    end
+local function flowers(k, x, colour, index, street)
+    trough(k,x,index,street,clay,maize,iron)
+    local earth = k:at(x,0.89,0.29)
+    Crate.bed(earth,2.05,0.36,0,M.soil+0x493024)
+    sill(earth,2.05,blossoms[colour])
 end
 
 -- The canvas clears the fire escape on the other half of the house.
@@ -98,6 +98,7 @@ end
 
 -- The walk-ups with flats keep the colours of the street: tiled window frames and flowers where people live.
 local function windows(k, b, base, tile, colour)
+    local count = 0
     for n=0,2 do
         for i,o in ipairs(b.homes.plans[n].openings) do
             if o.face=="front" and (n==0 or (i+n)%3==0) then
@@ -105,10 +106,21 @@ local function windows(k, b, base, tile, colour)
                 for s=-1,1,2 do k:box(o.at+s*(w/2+0.13),o.low+h/2,0.03, 0.2,h,0.08,base) end
                 k:box(o.at,o.high+0.26,0.045, w+0.62,0.24,0.09,tile)
                 for j=-1,1 do k:box(o.at+j*w*0.36,o.high+0.26,0.095, 0.13,0.13,0.014,maize) end
-                flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory)
+                count = count+1
+                flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory,count,n==0)
             end
         end
     end
+end
+
+-- Repeat the awning colours in the low tile course, with a missing shard at the end.
+local function border(k)
+    for i=0,5 do
+        local x = 2.45+i*0.38
+        k:tri(x-0.17,0.619,0.055, x,0.537,0.055, x+0.17,0.619,0.055,ivory)
+        if i<5 then k:tri(x-0.17,0.619,0.055, x+0.17,0.619,0.055, x,0.701,0.055,jade) end
+    end
+    Patina.chip(k,4.36,0.722,0.061,0.41,0.128,M.concrete+0xad8056)
 end
 
 return {
@@ -122,7 +134,8 @@ return {
     ["5 Chain Street"] = function(k)
         for s=-1,1,2 do surround(k,s*5.19,6.21,maize,clay) end
         shade(k)
-        flowers(k:at(7.36,4,0.72),0,clay)
+        flowers(k:at(7.36,4,0.72),0,clay,1)
+        if k.detail==0 then border(k) end
     end,
     ["6 Chain Street"] = function(k,b) windows(k,b,jade,clay,maize) end,
 }

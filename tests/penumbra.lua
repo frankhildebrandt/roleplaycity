@@ -6,13 +6,14 @@ if not window.backend then
     print("SKIP penumbra | the reference renderer has no film")
     return
 end
-window.open(640, 480, "Soft shadows", true)
+local referenceWidth = 640
+window.open(referenceWidth, 480, "Soft shadows", true)
 window.limit(0)
 local renderer = Renderer.new(2048, shader)
 assert(renderer:effects(shader("post.fs")))
 renderer:antialias(0)
-local above = 10
-local metre = 480 / (2 * above * math.tan(math.rad(30)))
+local above, fov = 10, 60
+local viewHeight = 2 * above * math.tan(math.rad(fov / 2))
 
 -- The sun stands at 45 degrees, so the edge of every board falls on the middle of the picture.
 local function scene(height)
@@ -34,7 +35,7 @@ local function shot(geometry, soft, centre)
         renderer:endShadow()
     end
     renderer:beginEffects(0, 0, 2, 0, 1 / 60)
-    renderer:begin(0, above, 0, 0, 0, -0.01, 60, 0x101828, 0x101828, 0, 7000)
+    renderer:begin(0, above, 0, 0, 0, -0.01, fov, 0x101828, 0x101828, 0, 7000)
     renderer:draw(geometry, 0, 0, 0, 0, 0, 0)
     renderer:finish()
     renderer:endEffects()
@@ -53,23 +54,26 @@ local function profile(picture, top, bottom)
 end
 
 -- The width in metres in which the light falls from 80 to 20 percent. It never grows again on the way.
-local function edge(columns)
-    local light, dark = columns[60], columns[345]
+local function edge(picture, top, bottom)
+    -- Sample the same part of the picture at every pixel density. The camera's field of view is vertical.
+    local scale = picture.width / referenceWidth
+    local left, right = math.floor(60 * scale + 0.5), math.floor(345 * scale + 0.5)
+    local columns = profile(picture, top, bottom)
+    local light, dark = columns[left], columns[right]
     assert(light > 1.5 * dark, "The board casts no shadow")
     local first, last
-    for x = 60, 345 do
+    for x = left, right do
         local share = (columns[x] - dark) / (light - dark)
         if share < 0.8 and not first then first = x end
         if share > 0.2 then last = x end
         assert(columns[x] <= columns[x - 1] + 1.5, "The shadow has a ring")
     end
-    return (last - first + 1) / metre, light, dark
+    return (last - first + 1) * viewHeight / picture.height, light, dark
 end
 
-local function measure(height, soft, centre)
-    local picture = shot(scene(height), soft, centre or 0)
-    local width, light, dark = edge(profile(picture, 0, picture.height))
-    return width, light, dark, picture
+local function measure(height, soft)
+    local picture = shot(scene(height), soft, 0)
+    return edge(picture, 0, picture.height)
 end
 
 local before
@@ -85,9 +89,11 @@ end
 
 -- The border of the near layer crosses the picture from left to right. The edge keeps its place and width.
 local picture = shot(scene(12), true, 18.5)
-local widths = {}
-for band = 0, 11 do
-    widths[#widths + 1] = edge(profile(picture, band * 40, band * 40 + 40))
+local widths, bands = {}, 12
+for band = 0, bands - 1 do
+    local top = math.floor(band * picture.height / bands)
+    local bottom = math.floor((band + 1) * picture.height / bands)
+    widths[#widths + 1] = edge(picture, top, bottom)
 end
 table.sort(widths)
 print(("edge across two layers: %.3f to %.3f m"):format(widths[1], widths[#widths]))

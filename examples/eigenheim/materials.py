@@ -3,7 +3,8 @@
 import numpy as np
 from PIL import Image, ImageColor
 
-from finishes import BLUE, CHALK, FOG, HONEY, INK, LINEN, OAK, SAGE, SAND, TIDE, WALNUT, WOOD
+from finishes import BERRY, BLUE, CHALK, FOG, GOLD, HONEY, INK, LINEN, OAK, SAGE, SAND, TIDE, WALNUT, WOOD
+from upholstery import sofa_maps
 
 GRAIN = {
     "ankleide": (WALNUT, WOOD), "buecherwand": (OAK, WOOD, WALNUT), "flechtstuhl": (WALNUT,),
@@ -13,8 +14,8 @@ GRAIN = {
     "waschtisch": (OAK, WALNUT), "wegleuchte": (OAK,),
 }
 WEAVE = {
-    "flechtstuhl": (HONEY,), "kojenbett": (CHALK, LINEN), "leinensofa": (SAND, LINEN, TIDE),
-    "polsterbett": (CHALK, LINEN, TIDE), "samtsofa": (INK, BLUE), "store": ("#E4CCAA",),
+    "flechtstuhl": (HONEY,), "kojenbett": (CHALK, LINEN), "leinensofa": (SAND, LINEN, TIDE, GOLD),
+    "polsterbett": (CHALK, LINEN, TIDE), "samtsofa": (INK, BLUE, BERRY, GOLD), "store": ("#E4CCAA",),
 }
 
 
@@ -33,10 +34,15 @@ def sample(colour, fabric):
     return Image.fromarray(pixels.clip(0, 255).astype("uint8"))
 
 
-def finish(name, models, separate=()):
+def finish(name, models, separate):
     """Retain separate artwork, glow and fire UVs. Share the same layout at every distance."""
     item = name.removeprefix("eigenheim_")
     woods, fabrics = GRAIN.get(item, ()), WEAVE.get(item, ())
+    if item in ("leinensofa", "samtsofa"):
+        grain = {colour: sample(colour, False) for colour in woods}
+        paint, maps = sofa_maps(models, grain, fabrics, item == "leinensofa")
+        separate[paint] = maps
+        return
     if not woods and not fabrics:
         return
     colours = dict.fromkeys(p for m in models for p, _ in m.parts if isinstance(p, str) and p not in separate)

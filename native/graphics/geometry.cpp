@@ -12,7 +12,9 @@
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace rpc {
@@ -204,10 +206,62 @@ void Geometry::cut(Geometry& part, const cut::Shape& shape) {
     join(secondary, rest.secondary);
 }
 
+Geometry::TriangleColors::TriangleColors(uint32_t rgb) : first(color(rgb)), second(first), third(first) {}
+
+// Only RGB can vary. The renderer assigns a whole triangle to the layer of its first corner.
+Geometry::TriangleColors::TriangleColors(uint32_t a, uint32_t b, uint32_t c)
+    : first(color(a)), second(color(b)), third(color(c)) {
+    if (first.a != second.a || first.a != third.a)
+        throw std::invalid_argument("Triangle corners must share one material");
+}
+
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
+    triangle(a, b, c, TriangleColors(rgb));
+}
+
+void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint) {
     const auto normal = Vector3Normalize(Vector3CrossProduct(b - a, c - a));
-    for (Vector3 point : {a, b, c})
-        vertex(point, normal, color(rgb));
+    vertex(a, normal, paint.first);
+    vertex(b, normal, paint.second);
+    vertex(c, normal, paint.third);
+}
+
+void Geometry::stamp(const Geometry& source, double x, double y, double z, double yaw,
+                     std::span<const Color> palette, std::size_t first, std::size_t end) {
+    if (&source == this || source.gridIndices.indexed() || !source.uv.empty() ||
+        first > end || end > source.triangles())
+        throw std::invalid_argument("Expected a separate, untextured triangle list and a valid range");
+    constexpr double limit = std::numeric_limits<float>::max();
+    if (!(std::abs(x) <= limit && std::abs(y) <= limit && std::abs(z) <= limit && std::isfinite(yaw)))
+        throw std::invalid_argument("Invalid stamp transform");
+
+    // Validate the entire range before appending anything. A gradient still belongs to just one layer.
+    const auto material = [&](Color slot) {
+        if (slot.a != 255 || slot.r || slot.g || !slot.b || slot.b > palette.size())
+            throw std::invalid_argument("Invalid stamp palette slot");
+        return palette[slot.b - 1].a;
+    };
+    for (auto i = 3 * first; i < 3 * end; i += 3) {
+        const auto tag = material(source.colors[i]);
+        if (material(source.colors[i + 1]) != tag || material(source.colors[i + 2]) != tag)
+            throw std::invalid_argument("Triangle corners must share one material");
+    }
+
+    // Keep the placement in Lua's precision until the final conversion to staging vertices.
+    const double c = std::cos(yaw), s = std::sin(yaw);
+    const auto turn = [=](Vector3 p, double dx, double dy, double dz) {
+        return Vector3{float(dx + p.x * c + p.z * s), float(dy + p.y), float(dz + p.z * c - p.x * s)};
+    };
+    auto out = vertices.size();
+    const auto count = out + 3 * (end - first);
+    vertices.resize(count);
+    normals.resize(count);
+    colors.resize(count);
+    for (auto i = 3 * first; i < 3 * end; ++i, ++out) {
+        vertices[out] = turn(source.vertices[i], x, y, z);
+        normals[out] = turn(source.normals[i], 0, 0, 0);
+        colors[out] = palette[source.colors[i].b - 1];
+    }
 }
 
 void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
@@ -492,6 +546,13 @@ static Color look(float size, float spread, float ring, float cover) {
     return ColorFromNormalized({std::clamp(size, 0.0f, 1.0f), std::clamp(spread, 0.0f, 1.0f), ring, cover});
 }
 
+// Validate before narrowing so an out-of-range value cannot wrap into a different material.
+static uint32_t cornerColor(double value) {
+    if (!(value >= 0 && value <= UINT32_MAX && value == std::trunc(value)))
+        throw std::invalid_argument("Invalid triangle color");
+    return static_cast<uint32_t>(value);
+}
+
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
     Geometry::clearPlants();
@@ -525,6 +586,24 @@ void bindGeometry(sol::state& lua) {
     });
     shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
+    });
+    shape.set_function("stamp", [](Geometry& g, const Geometry& source, double x, double y, double z, double yaw,
+                                    sol::stack_table values, sol::variadic_args range) {
+        if (range.size() != 0 && range.size() != 2) throw std::invalid_argument("Expected a triangle range");
+        const auto index = [&](int i) {
+            const auto v = range.get<double>(i);
+            if (!(v >= 0 && v <= source.triangles() && v == std::trunc(v)))
+                throw std::invalid_argument("Invalid stamp triangle index");
+            return static_cast<std::size_t>(v);
+        };
+        std::array<Color, 255> palette;
+        const auto count = values.size();
+        if (!count || count > palette.size()) throw std::invalid_argument("Invalid stamp palette size");
+        for (std::size_t i = 0; i < count; ++i)
+            palette[i] = color(cornerColor(values.raw_get<double>(i + 1)));
+        const auto first = range.size() ? index(0) : 0;
+        const auto end = range.size() ? index(1) : source.triangles();
+        g.stamp(source, x, y, z, yaw, {palette.data(), count}, first, end);
     });
     shape.set_function("follow", [](Geometry& g, const HeadField& field, float x, float y, float z, float pitch) {
         g.follow(field, {x, y, z}, pitch);
@@ -595,9 +674,16 @@ void bindGeometry(sol::state& lua) {
                                   uint32_t rgb) { g.tube({x, y, z}, {tx, ty, tz}, r, end, n, rgb); });
     shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
                                   uint32_t rgb) { g.oval({x, y, z}, {w, h, d}, n, rgb); });
+    shape.set_function("vertexColors", [](Geometry&, sol::variadic_args values) {
+        if (values.size() != 3) throw std::invalid_argument("Expected three triangle colors");
+        return Geometry::TriangleColors(cornerColor(values.get<double>(0)), cornerColor(values.get<double>(1)),
+                                        cornerColor(values.get<double>(2)));
+    });
     shape.set_function("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
-                                      float cx, float cy, float cz, uint32_t rgb) {
-        g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
+                                      float cx, float cy, float cz, sol::stack_object paint) {
+        const Vector3 a{x, y, z}, b{bx, by, bz}, c{cx, cy, cz};
+        if (paint.get_type() == sol::type::number) return g.triangle(a, b, c, paint.as<uint32_t>());
+        g.triangle(a, b, c, paint.as<const Geometry::TriangleColors&>());
     });
     shape.set_function("upload", &Geometry::upload);
     shape.set_function("bytes", &Geometry::bytes);

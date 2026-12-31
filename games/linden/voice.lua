@@ -55,20 +55,26 @@ local function obstructed(world, speaker, from, to, limit)
     return extra, muffle
 end
 
-local function carry(world, speaker, listener, actors, limit)
+-- Only direct speech crosses a club boundary here. An open slider leaves the full width clear.
+local function barrier(world, point, direct)
+    local room = Layout.room(world, point)
+    if room and room.club and (not direct or world.open[room.door.id]) then return end
+    return room
+end
+
+local function carry(world, speaker, listener, actors, limit, direct)
     local base = world.base or world
     world = Levels.view(world, speaker.state.floor)
     local straight = distance(world, speaker, listener)
     local path = Interviews.path(world, speaker, listener, straight)
     if path >= limit then return 0 end
-    local first, last = Layout.room(world, speaker), Layout.room(world, listener)
+    local first, last = barrier(world, speaker, direct), barrier(world, listener, direct)
     if first ~= last then
         local a, b = first and first.door or speaker, last and last.door or listener
         local through = path + shopWall * ((first and 1 or 0) + (last and 1 or 0))
         path = distance(world, speaker, a) + distance(world, a, b) + distance(world, b, listener) + 0.8
-        for _, room in ipairs({first or last, first and last}) do
-            if not world.open[room.door.id] then path = path + Acoustics.door end
-        end
+        if first and not world.open[first.door.id] then path = path + Acoustics.door end
+        if last and not world.open[last.door.id] then path = path + Acoustics.door end
         path = math.min(path, through)
     end
     local rise, muffle
@@ -95,7 +101,7 @@ function Voice.gain(world, speaker, listener, actors)
     if speaker.economy and speaker.economy.rest > 0 then return 0 end
     if not Levels.same(speaker, listener) then return 0 end
     local limit = Voice.range(speaker)
-    local gain, rise, muffle = carry(world, speaker, listener, actors, limit)
+    local gain, rise, muffle = carry(world, speaker, listener, actors, limit, true)
     local box = Loudspeaker.carrying(world, speaker, limit)
     if box then
         local louder, above, dull = carry(world, box, listener, actors, Voice.modes[2].range)

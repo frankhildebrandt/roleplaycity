@@ -20,6 +20,8 @@ class LampShadows {
   public:
     static constexpr int faces = 6;
     static_assert(faces == Spots::layer);
+    // Scenery closer to the lamp casts no shadow.
+    static constexpr float nearClip = 0.5f;
 
     // A place in the atlas. The shadow and the wider reach of the light fade in once it has been drawn.
     struct Place {
@@ -35,6 +37,8 @@ class LampShadows {
     ~LampShadows();
 
     void enable(bool value);
+    // Counts the switches that emptied the atlas. All lamps need new places after each of them.
+    int switches() const { return switched; }
 
     // Lamps keep their place while they stay among the nearest. The rest go to new ones.
     void assign(const std::vector<Vector3>& nearest);
@@ -66,5 +70,6 @@ class LampShadows {
 #endif
     std::vector<Place> places;
     bool enabled = true;
+    int switched = 0;
 };
 } // namespace rpc

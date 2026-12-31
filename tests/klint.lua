@@ -75,8 +75,16 @@ end
 
 local shops, seats, park, yards, houses = {},0,0,0,0
 local shopfronts, chimneys, grates = 0, 0, 0
+local checkSoundcheck = require("tests.klint_soundcheck")
+local soundchecks = 0
 local bounds = Plan.bounds
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+    for _, item in ipairs(cell.furniture or {}) do
+        if item.kind == "soundcheck" then
+            checkSoundcheck(cell,item)
+            soundchecks = soundchecks+1
+        end
+    end
     if cell.style == "park" then
         park = park+1
         seats = seats+#cell.seats
@@ -122,6 +130,7 @@ for _, list in pairs(Houses.shops) do
 end
 for _, shop in ipairs(require("games.linden.klint.oldtown.shops")) do assert(shops[shop.name],shop.name) end
 assert(houses > 1400)
+assert(soundchecks == 5)
 assert(shopfronts == #require("games.linden.klint.stores") and chimneys > 0 and grates > 0,
     "Storefronts, chimneys and street steam must coexist on Klint")
 assert(park == 32 and seats >= 40 and yards == 8)
@@ -129,26 +138,41 @@ assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
 require("tests.klint_junctions")
 require("tests.klint_signals")(world)
+require("tests.klint_signal_head")
 require("tests.klint_markings")
 require("tests.klint_wear")
+require("tests.klint_gutter")
+require("tests.klint_verge")
+require("tests.klint_quarter_details")
+require("tests.klint_canopy")
 require("tests.klint_ads")(world)
 require("tests.klint_facades")
+require("tests.klint_plinth")
+require("tests.klint_stoops")
 require("tests.klint_collision")
 require("tests.klint_windows")
+require("tests.klint_window_rows")
+require("tests.klint_home_light")
 require("tests.klint_addresses")(world)
 require("tests.klint_scenes")(world)
 require("tests.klint_trees")(world)
 require("tests.klint_planting")(world)
+require("tests.klint_clothing")
 require("tests.klint_arcade")
+require("tests.klint_worktops")
 require("tests.klint_expressway")
 require("tests.klint_local")
 require("tests.klint_stores")
 require("tests.klint_transit")
+require("tests.klint_stop_boards")
 require("tests.klint_rental")
 require("tests.klint_fuel")(world)
 require("tests.klint_landings")(world)
 require("tests.klint_waterfront")
+require("tests.klint_quay_finish")
 require("tests.klint_breakers")(world)
+require("tests.klint_breakers_elevation")
+require("tests.klint_breakers_traces")
 require("tests.klint_gardens")(world)
 require("tests.klint_garage")
 require("tests.klint_lobby")(world)
@@ -156,10 +180,22 @@ require("tests.klint_kcpd")
 require("tests.klint_crown")
 require("tests.klint_flint")(world)
 require("tests.klint_hospital")(world)
+require("tests.klint_slabs")
 require("tests.klint_civic")(world)
 require("tests.klint_community")(world)
 require("tests.klint_salons")(world)
 require("tests.klint_hospitality")(world)
+require("tests.klint_clubs")(world)
+require("tests.klint_club_street")(world)
+require("tests.klint_club_arrivals")(world)
+require("tests.klint_club_voice")(world)
+require("tests.klint_club_bars")
+require("tests.klint_club_shelves")
+require("tests.klint_club_lights")
+require("tests.klint_curtains")
+require("tests.klint_finch_bar")
 require("tests.klint_hotels")(world)
 require("tests.klint_motors")(world)
 require("tests.klint_parking")(world)
+require("tests.klint_parking_wear")
+require("tests.klint_arrival_detail")

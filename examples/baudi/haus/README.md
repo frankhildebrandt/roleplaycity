@@ -21,8 +21,10 @@ Befehlsende begrenzen den Lauf, etwa `baudi_haus_rolltor`.
 
 ```sh
 python3 examples/baudi/haus/build.py
-python3 examples/baudi/haus/test_haus.py
+python3 -m unittest discover -s examples/baudi/haus
 luajit tests/baudi_haus.lua
+luajit tests/baudi_fracht.lua
+luajit tests/baudi_loescher.lua
 ```
 
 Die Drucktexte nutzen den lokalen Schriftbestand über `grafik.font` aus dem Autohaus.
@@ -78,3 +80,18 @@ Alle folgenden IDs tragen das Präfix `baudi_haus_`.
 
 Regale, Ladungen, Hubwagen, Türblätter und Schilder sind eigene Objekte. Tische, Stühle,
 Sanitärkeramik und weitere neutrale Einrichtungsstücke kommen aus dem Linden-Bestand.
+
+## Holzpaket und Sackpalette
+
+`holzpaket` und `saecke` haben je einen eigenen Texturatlas mit Farbe, Relief, Rauheit, Metall
+und Verschattung. Alle drei Stufen lesen denselben Atlas und bleiben bei einer Materialgruppe.
+
+- [schnittholz.py](schnittholz.py) legt 21 Lagen Fichtenbretter auf drei Unterzüge. [frachtholz.py](frachtholz.py) schneidet Hirnholz, Kanten und Brettflächen aus denselben simulierten Jahresringen.
+- [moertelsack.py](moertelsack.py) stapelt 28 Papiersäcke in sieben Lagen. Unten sind die Säcke flacher als oben. [frachtpapier.py](frachtpapier.py) zeichnet Kraftpapier, Falten, Nähte und Staub. Den Aufdruck tragen ein Sack je Längsseite und zwei auf der Oberseite. In der mittleren Stufe bleiben die Eckklötze der Palette vollständig. Den Endklötzen der mittleren Kufe fehlen die Innenseiten, damit das Modell unter 212 Dreiecken bleibt.
+- [frachtfinish.py](frachtfinish.py) ergänzt nach dem gemeinsamen Export nur bei diesen beiden Modellen die Materialkarten.
+
+Die Hüllmaße bestimmen Detaildistanzen und Stapelhöhe. Ändere sie nicht nebenbei. Das Holzpaket
+ist 1,116 m hoch. Im Sägewerk liegt es bei Maßstab 1,37 doppelt. Das obere steht neben den Bändern
+direkt auf den Brettern, die bei 1,1155 m enden. In den Regalen bleiben 0,1 mm, weil die Bauansicht
+sich berührende Kollisionsboxen sonst als Überlappung melden kann.
+`test_fracht.py` prüft Hülle, Kollision, Kontakt der Lagen, Doppelstapel, Palettenklötze, Faserrichtung und Karten.

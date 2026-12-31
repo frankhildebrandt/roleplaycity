@@ -1,36 +1,29 @@
 local Props = require("games.linden.scenery.props")
+local Frame = require("games.linden.scenery.city.frame")
+local M = require("games.linden.scenery.materials")
+local stock = require("games.linden.scenery.shop_stock")
 local oak, walnut, brass = 0xc98d52, 0x684538, 0xd3994e
+local origin = {x = 0, z = 0}
 
-local function shelves(g, x, index)
-    g:box(x, 1.65, -10.53, 8.5, 3.26, 0.53, walnut)
-    g:box(x, 1.65, -10.22, 8.17, 3.06, 0.09, 0x412f2e)
+-- Round the turned jars in one pass. Keep the folds of the bindings crisp.
+local function shelves(g, x, title)
+    g:box(x, 1.65, -10.53, 8.5, 3.26, 0.53, M.planks + walnut)
+    g:box(x, 1.65, -10.22, 8.17, 3.06, 0.09, M.planks + 0x412f2e)
+    local first = title == "Rösterei" and g.smooth and g:triangles()
     for row = 1, 4 do
         local y = 0.56 + row * 0.56
-        g:box(x, y, -10.1, 8.32, 0.08, 0.49, oak)
-        if index == 2 then
-            for i = 1, 12 do
-                local px = x - 3.6 + (i - 1) * 0.65
-                local height = 0.23 + 0.055 * ((i + row) % 4)
-                g:tube(px, y + 0.04, -10.06, px, y + height, -10.06, 0.12, 0.12, 8,
-                       ({0xb26c43, 0xe9d5a5, 0x6a8f80})[(i + row) % 3 + 1])
-                g:box(px, y + height + 0.009, -10.06, 0.21, 0.04, 0.2, 0x4c3b32)
-            end
-        else
-            local colors = {0xda8648, 0x7d9ca5, 0xe0c582, 0xab5644, 0x4b7863}
-            for i = 1, 36 do
-                local height = 0.25 + 0.04 * ((i + row) % 6)
-                g:box(x - 4.12 + i * 0.22, y + height / 2 + 0.04, -10.02, 0.195, height, 0.25,
-                      colors[(i * 3 + row) % 5 + 1])
-            end
-        end
+        g:box(x, y, -10.1, 8.32, 0.08, 0.49, M.lacquer + oak)
+        stock(g, x, y + 0.04, title, row)
     end
-    for i = -2, 2 do g:box(x + i * 2.06, 1.85, -9.98, 0.09, 2.65, 0.38, walnut) end
+    if first then g:smooth(47, first) end
+    for i = -2, 2 do g:box(x + i * 2.06, 1.85, -9.98, 0.09, 2.65, 0.38, M.planks + walnut) end
 end
 
 local function counter(g, x, index)
-    g:box(x, 0.52, -7.65, 6.24, 1.04, 0.98, walnut)
+    g:box(x, 0.52, -7.65, 6.24, 1.04, 0.98, M.planks + walnut)
     for i = -17, 17 do g:box(x + i * 0.175, 0.52, -7.14, 0.14, 0.92, 0.06, 0xb8764b) end
-    g:box(x, 1.07, -7.65, 6.48, 0.12, 1.15, 0xf3d6a5)
+    local k = Frame.new(g, origin, {x = x, y = 0, z = -7.65, yaw = 0}, 0)
+    k:bevel(0, 1.07, 0, 6.48, 0.12, 1.15, M.lacquer + 0xf3d6a5, 0.018, 0.014)
     g:box(x - 1.95, 1.29, -7.65, 0.44, 0.32, 0.25, 0x303134)
     g:box(x - 1.95, 1.29, -7.51, 0.36, 0.23, 0.04, 0x0173c0ad)
     if index == 2 then
@@ -71,7 +64,7 @@ return function(g, shop, accent)
             g:oval(x + 5.955 * sign, 2.42, z, 0.02, 0.49, 0.39, 12, i % 2 == 0 and accent or 0xd28255)
         end
     end
-    shelves(g, x + 0.95, shop.index)
+    shelves(g, x + 0.95, shop.title)
     counter(g, x + 1.5, shop.index)
     for _, dx in ipairs({-3.75, 0, 3.75}) do
         pendant(g, x + dx, -2.85)

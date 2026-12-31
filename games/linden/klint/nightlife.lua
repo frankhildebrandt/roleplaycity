@@ -4,10 +4,10 @@ local passage = require("games.linden.klint.nightlife.passage")
 local Nightlife = {}
 
 local tenants = {
-    [-244] = {name="Lowell Bar",       mark="glass", font="serif", paint=0x32322a, ink=0xe6b77c, light=0xff8942},
-    [-226] = {name="Ruby Rooms",       mark="stone", font="serif", paint=0x471920, ink=0xff9a86, light=0xe52029},
-    [-206] = {name="The Revue",        mark="fan",   font="bold",  paint=0x27232a, ink=0xe9bf91, light=0xeb3642},
-    [-195] = {name="Brass Pole Club",  mark="pole",  font="bold",  paint=0x33262b, ink=0xdfad66, light=0xe24734},
+    [-244] = {name="Lowell Bar",       mark="glass", font="serif", color=0x32322a, ink=0xe6b77c, light=0xff8942},
+    [-226] = require("games.linden.klint.clubs.sites")["7 East Cut Avenue"].brand,
+    [-206] = {name="The Revue",        mark="fan",   font="bold",  color=0x27232a, ink=0xe9bf91, light=0xeb3642},
+    [-195] = {name="Brass Pole Club",  mark="pole",  font="bold",  color=0x33262b, ink=0xdfad66, light=0xe24734},
 }
 local booths = {name="Harlan Peep Show", mark="eye", font="bold", paint=0x382629, ink=0xea8f79, light=0xe72e25}
 
@@ -17,15 +17,17 @@ function Nightlife.populate(cell)
     cell.nightlife = {}
     for _, b in ipairs(cell.houses) do
         local venue = tenants[b.x]
-        if venue and not b.shop and not b.rebuilt then
+        if venue and not b.shop and (not b.rebuilt or b.club) then
             local site = {
                 x=b.x, y=0, z=b.z+b.d/2, yaw=0, rear=b.z-b.d/2, venue=venue,
-                booths=b.x == -226 and booths or nil,
+                booths=b.x == -226 and booths or nil, club=b.club,
             }
             cell.nightlife[#cell.nightlife+1] = site
-            cell.solids[#cell.solids+1] = {
-                x=b.x, y=0, z=site.z+0.22, w=10.4, h=3.8, d=0.44, volume=true,
-            }
+            if not b.club then
+                cell.solids[#cell.solids+1] = {
+                    x=b.x, y=0, z=site.z+0.22, w=10.4, h=3.8, d=0.44, volume=true,
+                }
+            end
             if site.booths then
                 cell.solids[#cell.solids+1] = {
                     x=b.x, y=0, z=site.rear-0.18, w=6.9, h=3.4, d=0.36, volume=true,
@@ -39,7 +41,7 @@ function Nightlife.draw(g,cell,detail)
     if not cell.nightlife or detail == 3 then return end
     for _, site in ipairs(cell.nightlife) do
         local k = Frame.new(g,cell,site,detail)
-        frontage(k,site.venue)
+        frontage(k,site.venue,site.club)
         passage(k:at(0,0,site.rear-site.z,180),site)
     end
 end

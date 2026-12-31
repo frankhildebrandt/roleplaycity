@@ -6,10 +6,10 @@ local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local deck = require("games.linden.klint.expressway.clover.mesh")
+local retainingWall = require("games.linden.klint.expressway.retaining")
 local Feeds = {paths={}}
 local origin = {x=0,y=0,z=0,yaw=0}
 local bins,spans = Buckets.new(48),{}
-local concrete = M.concrete+0x66655e
 
 local join = 132-Lane.run/2
 
@@ -84,31 +84,6 @@ function Feeds.colliders(box)
     end
 end
 
-local function retainingWall(k,p)
-    local a,b = p.a,p.b
-    if math.min(a.y,b.y) < 1 then return end
-    if a.z==b.z then
-        k = k:at(0,0,0,-90)
-        a,b = {x=a.z,y=a.y,z=-a.x},{x=b.z,y=b.y,z=-b.x}
-    end
-    local l,r = math.min(a.z,b.z),math.max(a.z,b.z)
-    local h,t = a.y-0.94,b.y-0.94
-    if a.z>b.z then h,t=t,h end
-    for s = -1,1,2 do
-        local x = a.x+(Width.half-0.03)*s
-        local v,w = l,r
-        local y,u = h,t
-        if s<0 then v,w,y,u = r,l,t,h end
-        k:tri(x,-0.26,v,x,y,v,x,u,w,concrete)
-        k:tri(x,-0.26,v,x,u,w,x,-0.26,w,concrete)
-        if p.reflect and k.detail < 2 then
-            k:box(x,y/2,v,0.028,y,0.042,0x444843)
-        end
-    end
-    local high = a.y>b.y and a or b
-    if high.y == 9 or high.z==11648 then k:box(high.x,high.y/2-0.5,high.z,2*Width.half-0.06,high.y-0.72,0.2,concrete) end
-end
-
 -- Bridge the kerb cut between a street and the foot of its ramp.
 local mouths = Buckets.new(48)
 for _,path in ipairs(Feeds.paths) do
@@ -151,9 +126,10 @@ function Feeds.draw(g,cell,detail)
     local list = bins:at(cell.x,cell.z)
     if not list then return end
     local k = Frame.new(g,detail==3 and origin or cell,origin,detail)
-    for _, p in ipairs(list) do
+    local lastWall = 0
+    for i,p in ipairs(list) do
         deck(k,p)
-        if p.bank then retainingWall(k,p) end
+        if p.bank and i>lastWall then lastWall=retainingWall(k,list,i) end
     end
 end
 

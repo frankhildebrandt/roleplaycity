@@ -2,7 +2,6 @@ local C = require("games.linden.scenery.traces.palette")
 local Paint = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
-local Posters = require("games.linden.scenery.traces.models.posters")
 local Seat = require("games.linden.seats")
 local teal, brass, glow = 0x174d51, 0xe9a64a, 0x18ffca70
 local fruit = {C.coral, C.yellow, C.rose, C.mint}
@@ -50,6 +49,17 @@ local function bottle(k, x, y, tint)
     end
 end
 
+-- The six small menus on the back of the shelves are painted directly on the wood.
+local function menu(k)
+    Paint.face(k,0,0.343,0.005, 0.342,0.686,C.oak)
+    Paint.face(k,0,0.343,0.007, 0.303,0.629,0x35463d)
+    Paint.face(k,0,0.577,0.01, 0.201,0.034,C.yellow)
+    for i = 1, 4 do
+        Paint.face(k,-0.037,0.56-i*0.106,0.01, 0.121+i%2*0.044,0.02,C.cream)
+        Paint.face(k,0.096,0.56-i*0.106,0.01, 0.049,0.018,C.paper)
+    end
+end
+
 local function shelves(k)
     k:box(0,1.075,-0.134, 3.32,2.212,0.176,teal)
     k:box(0,0.453,0, 3.35,0.952,0.594,C.wood)
@@ -62,7 +72,7 @@ local function shelves(k)
     end
     for s = -1, 1, 2 do
         k:box(1.61*s,1.532,0.142, 0.076,1.311,0.285,C.wood)
-        if k.detail == 0 then Posters.wochenkarte(k:at(s*1.14,1.21,-0.23,180)) end
+        if k.detail == 0 then menu(k:at(s*1.14,1.21,-0.23,180)) end
     end
 end
 

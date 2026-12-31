@@ -1,109 +1,84 @@
-"""Public desk, wall-mounted key cabinet, counter accessories and pendant."""
+"""Public desk, wall-mounted key cabinet and pendant."""
 
-from math import cos, sin
+from functools import partial
 
 import greenware as gw
-from PIL import Image, ImageDraw
+from greenware.geom import profile_circle
 
 import art
 import finishes
 import paint
-from palette import (BRASS, BRONZE, CEDAR, CORAL, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL,
-                     RUST, SHELL, WALNUT, WHITE)
-from signs import badge
+import wrapping
+from examples.finish import Finish
+from palette import BRASS, BRONZE, CEDAR, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL, WALNUT
 from turning import turned
 
 
 def desk(m):
     """Fluted counter with an open staff side and worktop at exactly 1.08 m."""
-    m.box(NAVY, (0, 0, .086), (3.194, .738, .172), .022)
-    m.box(PETROL, (0, -.301, .578), (3.198, .146, .917))
-    m.box(WALNUT, (0, -.023, 1.008), (3.37, .88, .082), .018)
-    m.box(HONEY, (0, -.023, 1.046), (3.448, .914, .068), .018)
-    m.box(GOLD, (0, -.461, 1.012), (3.377, .012, .021), last=1)
-    for x in (-1.542, 1.542):
-        m.box(OAK, (x, .024, .572), (.12, .701, .884), .011)
-        m.box(BRASS, (x, -.389, .554), (.066, .059, .828), last=1)
+    m.finishes = {finishes.worktop: Finish(.46, depth=.27), HONEY: Finish(.51), WALNUT: Finish(.5),
+                  OAK: Finish(.57), CEDAR: Finish(.54), PETROL: Finish(.44), art.emblem: Finish(.29),
+                  BRASS: Finish(.34, .78), GOLD: Finish(.27, .88)}
+    m.box(NAVY, (0, 0, .075), (3.194, .738, .15), .018)
+    m.box(PETROL, (0, -.301, .556), (3.194, .146, .812))
+    m.box(WALNUT, (0, -.023, .987), (3.37, .88, .05), .01)
+    slab = gw.bevel(gw.box(3.448, .914, .068, at=(0, -.023, 1.046)), .018, segments=2)
+    height = wrapping.size(m, finishes.worktop)[1]
+    for level in range(3):
+        m.put(HONEY, wrapping.tiled_cap(slab, level, height), first=level, last=level, top=finishes.worktop)
+    m.box(GOLD, (0, -.466, .987), (3.34, .006, .014), .002, last=1)
+    for x in (-1.537, 1.537):
+        m.box(OAK, (x, .073, .556), (.12, .602, .812), .009)
+        m.box(BRASS, (x, -.395, .556), (.066, .042, .674), .006, last=1)
+    fluting = [(-.033, 0), (-.033, -.027), (-.029, -.039), (-.02, -.044),
+               (.02, -.044), (.029, -.039), (.033, -.027), (.033, 0)]
     for i in range(-19, 20):
         if abs(i) > 5:
-            m.box(HONEY if i%2 else OAK, (i*.077, -.392, .574), (.066, .052, .776), .009, 0)
-    for z in (.176, .943):
-        m.box(CEDAR, (0, -.392, z), (3.192, .077, .081), last=1)
-        m.box(BRASS, (0, -.437, z), (3.193, .018, .022), last=1)
-    m.disk(BRASS, (0, -.401, .563), .362, .088, "y", 32, 1)
-    badge(m, 0, -.449, .563, .33)
-    for x in (-.838, .838):
-        m.box(OAK, (x, .034, .531), (1.384, .559, .041), last=1)
-    m.box(CEDAR, (0, .051, .558), (.097, .589, .849), last=1)
+            slat = gw.loft([fluting], .674, at=(i*.077, -.374, .219), crease_deg=56)
+            m.put(HONEY if i%2 else OAK, slat, last=0)
+    for z in (.1845, .9275):
+        m.box(CEDAR, (0, -.4025, z), (3.192, .057, .069), .004, last=1)
+        m.box(BRASS, (0, -.436, z), (3.177, .01, .014), .003, last=1)
+    for level, count in enumerate((30, 21, 9)):
+        radii = (.334, .334, .317) if level == 0 else (.334, .317)
+        rings = [profile_circle(r, sides=count) for r in radii]
+        badge = gw.loft(rings, .068, axis="-y", at=(0, -.374, .556), crease_deg=46)
+        paint.faces(m, badge, BRASS, art.emblem, first=level, last=level)
+    for x in (-.7625, .7625):
+        m.box(OAK, (x, .044, .531), (1.429, .544, .041), last=1)
+    m.box(CEDAR, (0, .052, .556), (.096, .56, .812), last=1)
     m.solid("empfang", (0, -.018, .54), (3.41, .889, 1.08))
 
 
+STILE = partial(finishes.timber, OAK, size=(540, 40))
+RAIL = partial(finishes.timber, HONEY, size=(900, 40))
+
+
+def moulding(m, finish, centre, size, bevel):
+    """Run the grain along a rail or stile at 375 texels per metre, including the chamfers."""
+    shape = gw.bevel(gw.box(*size, at=centre), width=bevel, segments=1)
+    for level in (0, 1):
+        wrapping.projected(m, finish, shape, 375, level=level, vertical=size[2] > size[0])
+
+
 def keys(m):
-    """Two rows per storey, in the same left-to-right order as the courtyard."""
-    m.box(WALNUT, (0, 0, 0), (2.286, .094, 1.559), .025)
-    board = gw.box(2.16, .03, 1.44, at=(0, -.048, 0))
+    """Mount above the dado on a recessed back. Two rows per storey follow the courtyard."""
+    m.finishes = {BRASS: Finish(.36, .76), GOLD: Finish(.29, .83), art.labels: Finish(.49),
+                  STILE: Finish(.53), RAIL: Finish(.53), WALNUT: Finish(.52)}
+    m.box(WALNUT, (0, -.035, 0), (2.286, .024, 1.559), .007)
+    m.box(WALNUT, (0, .0035, .15), (2.122, .053, 1.094), .009)
+    board = gw.box(2.16, .016, 1.44, at=(0, -.055, 0))
     paint.faces(m, board, PETROL, art.labels)
     for s in (-1, 1):
-        m.box(finishes.JOINERY, (s*1.133, -.069, 0), (.088, .128, 1.564), .013, 1)
-        m.box(finishes.BIRCH, (0, -.069, s*.758), (2.4, .168, .083), .015, 1)
-        m.box(BRASS, (0, -.162, s*.758), (2.318, .019, .021), last=0)
-    m.box(BRASS, (0, -.078, 0), (2.18, .023, .013), last=1)
+        moulding(m, STILE, (s*1.13, -.09, 0), (.1, .086, 1.44), .013)
+        moulding(m, RAIL, (0, -.1, s*.76), (2.4, .106, .08), .015)
+        m.box(BRASS, (0, -.1625, s*.76), (2.318, .019, .021), .003, last=0)
+    m.box(BRASS, (0, -.069, 0), (2.16, .012, .013), .002, last=1)
     for n in range(20):
         x, z = (n%5-2)*.432, .579-(n//5)*.36
-        m.disk(BRASS, (x, -.105, z), .017, .091, "y", 8, 1)
-        m.disk(GOLD, (x, -.156, z), .024, .032, "y", 12, 0)
-
-
-def key(m):
-    """Hang from the hook centre. The brass key and enamel fob share a split ring."""
-    m.lathe(BRASS, (0, 0, -.022), [(.051, 0), (.051, .014), (.04, .014), (.04, 0)],
-            16, 1, axis="-y")
-    m.oval(CORAL, (-.033, .008, -.14), (.048, .024, .089), 1, (0, 14, 0), 10)
-    m.disk(GOLD, (-.032, -.017, -.132), .015, .009, "y", 8, 0)
-    m.box(GOLD, (.034, .003, -.13), (.022, .021, .152), last=1, turn=(0, -13, 0))
-    for z in (-.162, -.191):
-        m.box(BRASS, (.064, .003, z), (.044, .017, .018), last=0, turn=(0, -13, 0))
-    m.box(CORAL, (-.024, 0, -.119), (.072, .035, .194), first=2)
-
-
-def bell(m):
-    turned(m, INK, [(.091, 0), (.095, .004), (.095, .017), (.084, .027), (.075, .033)],
-           (0, 2, 4), (0, 4))
-    m.disk(BRASS, (0, 0, .018), .0955, .006, sides=32, last=0)
-    turned(m, finishes.spun_brass, [(.083, .032), (.086, .036), (.086, .039), (.082, .043),
-           (.074, .046), (.07, .06), (.064, .074), (.055, .085), (.043, .094),
-           (.03, .101), (.015, .104)], (0, 2, 4, 6, 8, 10), (0, 6, 10))
-    m.disk(INK, (0, 0, .106), .01, .032, sides=12, last=1)
-    m.disk(GOLD, (0, 0, .124), .023, .01, sides=20, last=1)
-
-
-def guest_pages():
-    image = Image.new("RGB", (432, 300), WHITE)
-    d = ImageDraw.Draw(image)
-    for x in (4, 225):
-        art.lettering(d, (x+100, 34), "Gästebuch", 26, PETROL, "name")
-        for i in range(7):
-            y = 62 + i*31
-            d.line((x+10, y, x+193, y), fill=HONEY, width=2)
-            if x == 4 or i < 2:
-                path = [(x+19+j, y+17+sin(j*.32+i*3)*4+cos(j*.72)*3) for j in range(93+i*4)]
-                d.line(path, fill=NAVY, width=2)
-    return image
-
-
-def book(m):
-    m.box(RUST, (0, 0, .012), (.474, .333, .024), .008)
-    for s in (-1, 1):
-        m.box(SHELL, (s*.111, 0, .032), (.22, .305, .032), .007)
-    m.print(guest_pages, (0, 0, .049), .44, .298, (-90, 0, 0), 1)
-    m.box(BRASS, (0, 0, .049), (.007, .315, .005), last=1)
-    for z in (.027, .035, .043):
-        for x in (-.111, .111):
-            m.box(HONEY, (x, -.153, z), (.201, .002, .001), last=0)
-    m.tube(INK, [(.11, -.131, .056), (.181, .021, .056)], .006, 0, sides=12)
-    m.tube(BRASS, [(.11, -.131, .056), (.105, -.142, .056)], .004, 0)
-    m.tube(GOLD, [(.168, -.01, .062), (.181, .018, .062)], .002, 0)
-    m.tube(GOLD, [(.157, -.03, .056), (.165, -.013, .056)], .007, 0)
+        peg = gw.loft([profile_circle(.017, sides=8)], .077, axis="-y", at=(x, -.063, z), crease_deg=50)
+        m.put(BRASS, peg, last=1)
+        m.lathe(GOLD, (x, -.14, z), [(.024, 0), (.024, .025), (.019, .032)], 8, 0, axis="-y")
 
 
 def pendant(m):

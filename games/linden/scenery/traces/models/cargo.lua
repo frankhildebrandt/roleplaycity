@@ -1,7 +1,9 @@
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
-local M = {}
+local ring = require("games.linden.scenery.traces.ring")
+local Fittings = require("games.linden.scenery.traces.fittings")
+local M = {segelsack = require("games.linden.scenery.traces.sailbag")}
 
 function M.holzpalette(k)
     for i = -1, 1 do k:box(i*0.484,0.071,0, 0.116,0.094,0.64,C.oak) end
@@ -49,11 +51,28 @@ function M.eiskiste(k)
     for s = -1, 1, 2 do k:box(0,0.147,s*0.218, 0.623,0.047,0.01,C.blue) end
 end
 
+-- The unfastened webbing curls up along the middle, both edges resting on the quay.
 function M.spannband(k)
-    k:loop(-0.081,0.012,0, 0.256,0.138,0.012,C.ochre)
+    local x,z = 1,0
+    for i = 1, 12 do
+        local a = i*math.pi/6
+        local u,v = math.cos(a),math.sin(a)
+        for side = -1, 1, 2 do
+            local w,d = 0.256+side*0.012,0.138+side*0.012
+            local p,q,r,s = x,z,u,v
+            if side < 0 then p,q,r,s = u,v,x,z end
+            k:tri(p*w-0.081,0,q*d, p*0.256-0.081,0.011,q*0.138, r*0.256-0.081,0.011,s*0.138,C.ochre)
+            k:tri(p*w-0.081,0,q*d, r*0.256-0.081,0.011,s*0.138, r*w-0.081,0,s*d,C.ochre)
+        end
+        x,z = u,v
+    end
     k:box(0.178,0.024,0, 0.119,0.048,0.071,C.iron)
     k:box(0.218,0.055,0, 0.14,0.018,0.054,C.zinc)
-    k:box(0.349,0.006,0.035, 0.251,0.012,0.034,C.yellow,-16)
+    k:tri(0.226,0,0.017, 0.463,0,0.086, 0.468,0.005,0.07,C.yellow)
+    k:tri(0.226,0,0.017, 0.468,0.005,0.07, 0.231,0.014,0.001,C.yellow)
+    k:tri(0.231,0.014,0.001, 0.468,0.005,0.07, 0.473,0,0.054,C.yellow)
+    k:tri(0.231,0.014,0.001, 0.473,0,0.054, 0.236,0,-0.015,C.yellow)
+    k:tri(0.463,0,0.086, 0.473,0,0.054, 0.468,0.005,0.07,C.ochre)
 end
 
 function M.packstroh(k)
@@ -67,21 +86,15 @@ function M.packstroh(k)
     end
 end
 
-function M.segelsack(k)
-    k:post(0,0,0, 0.174,0.167,C.navy,0.192,8)
-    k:post(0,0.167,0, 0.192,0.321,C.paper,0.171,8)
-    k:post(0,0.488,0, 0.171,0.111,C.paper,0.091)
-    k:post(0,0.599,0, 0.097,0.03,C.rope)
-    k:post(0,0.629,0, 0.086,0.074,C.cream,0.132,7)
-    k:cord(0.013,C.navy,{0,0.608,0.089, 0.062,0.575,0.181, 0.049,0.377,0.211, -0.013,0.314,0.226})
-end
+local staves = {
+    {0.238,0,C.wood}, {0.294,0.361,C.wood}, {0.238,0.723,C.wood},
+    {0.183,0.723,C.pine}, {0.183,0.732,C.pine}, {0,0.732},
+}
 
 function M.fassdaube(k)
-    k:post(0,0,0, 0.238,0.361,C.wood,0.294,11)
-    k:post(0,0.361,0, 0.294,0.362,C.wood,0.238,11)
-    k:post(0,0.1,0, 0.266,0.046,C.iron,0.269,11)
-    k:post(0,0.541,0, 0.274,0.047,C.iron,0.268,11)
-    k:post(0,0.723,0, 0.183,0.009,C.pine,0.183,11)
+    ring(k,staves,11)
+    k:post(0,0.1,0, 0.268,0.046,C.iron,0.275,11)
+    k:post(0,0.541,0, 0.28,0.047,C.iron,0.274,11)
     k:post(0.122,0.732,0, 0.039,0.022,C.oak)
 end
 
@@ -112,10 +125,13 @@ function M.faltplane(k)
     for s = -1, 1, 2 do k:box(s*0.286,0.108,0, 0.034,0.216,0.56,C.ochre) end
 end
 
+local parcel = {
+    {0.087,-0.514,C.red}, {0.085,-0.484,C.rope}, {0.086,-0.18,C.cream},
+    {0.086,-0.046,C.rope}, {0.085,0.484,C.red}, {0.087,0.514,C.red}, {0,0.514},
+}
+
 function M.paketrolle(k)
-    k:rod(-0.484,0.087,0, 0.484,0.087,0, 0.084,C.rope,9)
-    for s = -1, 1, 2 do k:rod(s*0.484,0.087,0, s*0.514,0.087,0, 0.087,C.red,9) end
-    k:rod(-0.18,0.087,0, -0.046,0.087,0, 0.086,C.cream,9)
+    Fittings.roll(k,0.087,parcel,10)
 end
 
 function M.umreifung(k)

@@ -8,7 +8,7 @@ local function bar(put)
     put("kneipe_knabberschale", -2.644, -3.523, 0, 1.056)
     for _, z in ipairs({-2.37, -3.49}) do
         put("kneipe_barhocker", -1.636, z, -90)
-        put("kneipe_pils", -2.244, z, 90, .811)
+        put("kneipe_pils", -2.244, z, 90, .810)
     end
     put("kneipe_regal", .651, -3.438, -90)
     for i, id in ipairs({"kneipe_kaigold", "kneipe_sanddorn", "kneipe_roter_priel"}) do
@@ -23,10 +23,10 @@ function Clubs.ropewalk(put)
     put("kneipe_stammtisch", -5.79, -2.747)
     for side = -1, 1, 2 do
         put("kneipe_polsterbank", -5.79, -2.747+side*1.044, side == 1 and 180 or 0)
-        put("kneipe_wasserglas", -5.32, -2.747+side*.317, 0, .779)
-        put("kneipe_pils", -6.31, -2.747+side*.317, 0, .779)
+        put("kneipe_wasserglas", -5.32, -2.747+side*.317, 0, .776)
+        put("kneipe_pils", -6.31, -2.747+side*.317, 0, .776)
     end
-    put("kneipe_windlicht", -5.806, -2.774, 0, .779)
+    put("kneipe_windlicht", -5.806, -2.774, 0, .776)
     put("kneipe_dartscheibe", -7.903, -4.976, 90, 1.734)
     put("kneipe_rettungsring", -7.922, -.871, 90, 1.63)
     put("kneipe_kuestenbild", -5.931, -5.795, 0, 1.908)

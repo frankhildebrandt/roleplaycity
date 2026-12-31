@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Wear = require("games.linden.klint.arcade.wear")
 local stock = require("games.linden.klint.arcade.stock")
 local iron,steel = M.iron+0x353c3d, M.iron+0x797874
 local tar,wall = M.roof+0x303338, M.exterior(M.plaster)+0x756f60
@@ -61,6 +62,29 @@ local function sign(k,b)
     end
 end
 
+-- Press the stiffener out of the front sheet and taper both ends back into it.
+local function fold(k,x,z)
+    local left,right,tip = x-0.018,x+0.018,z+0.036
+    local lo,hi = 0.195,1.025
+    local a,b = lo+0.026,hi-0.026
+    k:tri(left,lo,z, right,lo,z, x,a,tip, iron)
+    k:tri(left,lo,z, x,a,tip, x,b,tip, iron)
+    k:tri(left,lo,z, x,b,tip, left,hi,z, iron)
+    k:tri(x,a,tip, right,lo,z, right,hi,z, iron)
+    k:tri(x,a,tip, right,hi,z, x,b,tip, iron)
+    k:tri(left,hi,z, x,b,tip, right,hi,z, iron)
+end
+
+-- The first and last ribs are hidden inside the posts.
+local function ribs(k,w,z)
+    local inset = k.detail == 0 and 1 or 0
+    for i = inset,7-inset do
+        local x = (i/7-0.5)*(w-0.66)
+        if k.detail == 0 then fold(k,x,z-0.03)
+        else k:box(x,0.61,z-0.02,0.036,0.83,0.052,iron) end
+    end
+end
+
 return function(k,b)
     local w,z = b.w,b.face
     local paint = M.iron+b.paint
@@ -72,17 +96,14 @@ return function(k,b)
         k:box(s*(w/2-0.28),1.69,z-0.1,0.46,3.3,0.26,paint)
     end
     k:box(0,0.57,z-0.36,w-0.28,1.08,0.66,paint)
-    k:box(0,1.1,z-0.29,w-0.29,0.1,0.88,steel)
+    k:bevel(0,1.1,z-0.29,w-0.29,0.1,0.88,steel,Wear.bevel)
     k:box(0,2.91,z-0.1,w-0.17,0.65,0.33,b.paint)
     k:box(0,2.56,z-0.1,w+0.08,0.07,0.92,iron)
     if k.detail > 1 then return end
     k:box(0,2.51,z-0.1,w-1.16,0.044,0.19,0x01000000+b.light)
     sign(k:at(0.49-w/2,2.91,z+0.11),b)
     k:box(0,3.19,z+0.06,w-0.14,0.058,0.095,b.ink)
-    for i = 0,7 do
-        local x = (i/7-0.5)*(w-0.66)
-        k:box(x,0.61,z-0.02,0.036,0.83,0.052,iron)
-    end
+    ribs(k,w,z)
     for s = -1,1,2 do
         k:box(s*w*0.37,1.77,z-0.1,0.059,1.42,0.12,steel)
         k:box(s*w*0.24,2.74,-0.14,1.58,0.072,0.18,0x01000000+b.light)

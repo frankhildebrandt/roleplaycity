@@ -7,11 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from examples.mode.salon.atlas import atlas
 from examples.mode.salon.forms import Display
 from examples.woodland import (
     apiary, bus, clinic, foliage, glasshouse, honey, kiosk, mill, relics, scenery, theatre,
 )
+from examples.woodland.coating import coated_atlas
 from objects.import_asset import import_asset
 
 
@@ -31,7 +31,7 @@ def main():
         for model in levels:
             recipes[name](model)
         path = args.work / f"{name}.glb"
-        path.write_bytes(atlas(levels))
+        path.write_bytes(coated_atlas(levels))
         asset = import_asset(path, name, args.output)
         triangles = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{name:25} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {triangles}")

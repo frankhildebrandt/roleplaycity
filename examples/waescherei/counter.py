@@ -1,11 +1,14 @@
 """Public side of the laundry. The collection cubbies hold loose bundles in the game."""
 
 from functools import cache
-from math import pi, sin
+from math import cos, pi, sin
 
+import greenware as gw
 from PIL import Image, ImageDraw
 
-from paint import AQUA, BRASS, GOLD, INK, IVORY, LINEN, MINT, OAK, SEA, TEAL, WALNUT, WHITE, oak
+from examples.restaurant.model import take_face
+from paint import AQUA, BRASS, GOLD, INK, IVORY, LINEN, MINT, OAK, SEA, TEAL, WALNUT, WHITE, worn_oak
+from repair import patch
 from signs import text
 
 
@@ -21,24 +24,58 @@ def counter_sign():
     return image
 
 
+def worktop(m):
+    """Repeat the oak across the slab, reserving the last two boards for the area above the repair."""
+    slab = m.box(OAK, (0, 0, .992), (3.88, .918, .096), .032)
+    cap = take_face(slab, 2, 1)
+    x, y, h = slab.positions[cap].max(axis=(0, 1))
+    points, uv, faces = [], [], []
+
+    def boards(left, right, row, count, v):
+        bottom, top = y*(row/5-1), y*((row+count)/5-1)
+        i = len(points)
+        for u, t in ((left, bottom), (right, bottom), (right, top), (left, top)):
+            points.append((x*u/3, t, h))
+            uv.append((u, v if t == bottom else v-count/4))
+        faces.extend(((i, i+1, i+2), (i, i+2, i+3)))
+
+    for row in (1, 4, 7):
+        boards(-3, 3, row, 3, .75)
+    boards(-3, 0, 0, 1, .75)
+    boards(0, 1, 0, 1, 1)
+    boards(1, 3, 0, 1, .75)
+    m.put(worn_oak, gw.mesh(points, faces, uv0=uv))
+
+
+def fluting(m):
+    """Round the lacquered reeds from the cabinet face out to the back of the sign."""
+    n = 6 if m.fine else 2
+    arc = [(-.018*cos(pi*i/n), -.018*sin(pi*i/n)) for i in range(n+1)]
+    for i in range(-18, 19, 1 if m.fine else 2):
+        m.put(SEA, gw.loft([arc], .73, at=(i*.096, -.3815, .177), crease_deg=38))
+
+
 def counter(m):
+    """Seat the cabinet between two brass ledges and keep the original 1.04 m working height."""
     m.solid("counter", (0, 0, .52), (3.77, .856, 1.04))
-    m.box(INK, (0, 0, .09), (3.59, .69, .18), .025)
-    m.box(TEAL, (0, 0, .545), (3.74, .763, .824), .075)
-    top = m.box(OAK, (0, 0, .992), (3.88, .918, .096), .032)
-    m.top(top, oak)
-    m.framed(BRASS, (0, -.415, .63), (3.27, .066, .401), counter_sign, (3.2, .36), .013)
-    if m.near:
-        for h in (.159, .931):
-            m.box(BRASS, (0, 0, h), (3.765, .806, .037), .015)
-        for i in range(-18, 19, 1 if m.fine else 2):
-            m.box(SEA, (i * .096, -.38, .54), (.034, .032, .728))
-        for x in (-1.68, 0, 1.68):
-            m.box(INK, (x, .389, .54), (.082, .037, .682))
-        if m.fine:
-            for x in (-1.18, -.4, .4, 1.18):
-                m.box(SEA, (x, .392, .737), (.726, .044, .24), .017)
-                m.box(BRASS, (x, .428, .744), (.206, .041, .026), .01)
+    m.box(INK, (0, 0, .07), (3.59, .69, .14), .025)
+    worktop(m)
+    patch(m)
+    back = .3995 if m.near else .3815
+    m.framed(BRASS, (0, -back-.026, .63), (3.27, .052, .401), counter_sign, (3.2, .36), .013)
+    if not m.near:
+        m.box(TEAL, (0, 0, .542), (3.74, .763, .804))
+        return
+    m.box(TEAL, (0, 0, .542), (3.74, .763, .73), .045)
+    for h in (.1585, .9255):
+        m.box(BRASS, (0, 0, h), (3.765, .806, .037), .009)
+    fluting(m)
+    for x in (-1.68, 0, 1.68):
+        m.box(INK, (x, .3935, .54), (.082, .024, .682), .005)
+    if m.fine:
+        for x in (-1.18, -.4, .4, 1.18):
+            m.box(SEA, (x, .3945, .737), (.704, .026, .24), .009)
+            m.box(BRASS, (x, .428, .744), (.206, .041, .026), .01)
 
 
 def cubbies(m):
@@ -57,34 +94,6 @@ def cubbies(m):
                 if m.fine:
                     m.box(LINEN, (x, -.31, z), (.134, .009, .032))
     m.box(TEAL, (0, 0, 2.109), (1.773, .608, .056), .014)
-
-
-@cache
-def docket():
-    image = Image.new("RGB", (144, 192), WHITE)
-    d = ImageDraw.Draw(image)
-    d.rectangle((0, 0, 144, 42), TEAL)
-    text(d, (72, 22), "WATTFEIN", 21, WHITE, weight=0)
-    text(d, (72, 91), "042", 66, INK)
-    for i, w in enumerate((4, 6, 3, 5, 5, 3, 4, 6, 2, 6, 2, 4)):
-        x = 14 + i * 10
-        d.rectangle((x, 137, x + w, 174), INK)
-    return image
-
-
-def parcel(m):
-    """Three neatly folded towels, wrapped for collection with a paper claim check."""
-    for i, colour in enumerate((AQUA, MINT, WHITE)):
-        z = .046 + i * .092
-        m.box(colour, (0, 0, z), (.46 - i * .008, .388, .092), .03)
-        if m.near:
-            m.box(TEAL, (-.139, 0, z + .039), (.024, .334, .018))
-            m.box(TEAL, (-.139, -.194, z), (.024, .008, .04))
-            if m.fine:
-                m.box(IVORY, (0, -.193, z), (.391, .009, .007))
-    m.box(TEAL, (.081, 0, .14), (.081, .403, .281), .006)
-    if m.near:
-        m.framed(BRASS, (.081, -.208, .153), (.119, .017, .154), docket, (.106, .143), .005)
 
 
 @cache

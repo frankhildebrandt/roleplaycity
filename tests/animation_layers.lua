@@ -1,4 +1,5 @@
 local Figure = require("tests.animation_figure")
+local Emotes = require("games.linden.character.animation.emotes")
 local sin, cos, min, max, abs, sqrt = math.sin, math.cos, math.min, math.max, math.abs, math.sqrt
 local arms = {"upperarm_l", "lowerarm_l", "hand_l", "middle_03_l", "upperarm_r", "lowerarm_r", "hand_r", "middle_03_r"}
 
@@ -34,8 +35,8 @@ end
 
 -- Another choice at any time continues from the pose it interrupts, even in quick succession.
 local function switches(body)
-    for first = 1, 12 do
-        for second = 1, 12 do
+    for first in ipairs(Emotes) do
+        for second in ipairs(Emotes) do
             local figure = begin(Figure.new(body):run(0.5), first):run(0.15 * (1 + (first + second) % 5))
             assert(pace(begin(figure, second), 0.1) < 0.16, "A gesture jumped")
             assert(pace(begin(figure, first), 0.5) < 0.16, "A gesture jumped")

@@ -18,7 +18,7 @@ function Expressway.draw(g,cell,detail)
     for _,p in ipairs(list) do
         local k = Frame.new(g,origin,p,detail)
         draw(k,p)
-        if p.column then Mesh.pier(k,p.column) end
+        if p.column then Mesh.pier(k,p) end
     end
 end
 

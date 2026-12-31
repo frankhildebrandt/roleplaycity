@@ -2,6 +2,8 @@ local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Downpipes = require("games.linden.scenery.buildings.downpipes")
+local outlet = require("games.linden.scenery.buildings.coastline.outlet")
+local footing = require("games.linden.scenery.buildings.coastline.footing")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Porch = require("games.linden.scenery.buildings.coastline.porch")
 local Store = require("games.linden.scenery.buildings.coastline.store")
@@ -150,8 +152,10 @@ function Walls.draw(k, p)
             end
         end
     end
+    local weathered = p.wall >= Materials.exterior(Materials.plaster)
+    footing(k, p, weathered)
     for _, pipe in ipairs(Downpipes.coastline(k.b, p.w, p.d)) do
-        k:box(pipe[1], p.eave/2, pipe[2], 0.082, p.eave-0.318, 0.084, k.iron)
+        outlet(k, pipe, p.eave-0.159)
     end
 end
 

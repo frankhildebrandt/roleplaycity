@@ -7,6 +7,7 @@ local function hillside(b,ground)
     local mesh = {count=0}
     function mesh:triangle() end
     function mesh:tube() end
+    function mesh:joint() end
     function mesh:grass() end
     function mesh:plant() end
     function mesh:still() end

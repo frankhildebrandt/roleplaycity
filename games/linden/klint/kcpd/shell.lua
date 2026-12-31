@@ -11,6 +11,9 @@ local obsidian = M.glass+0x101920
 local cut = Site.setback
 local deck = M.concrete+0x99978c
 local finish,ceiling = 0.07,0.05
+-- Position and relative length of the panels below the canopy. Each one carries a single light at its middle,
+-- with the same power per metre. Three lights leave room in the lamp lists of the pavement.
+local canopy = {{-3,2},{0,1},{3,2}}
 
 -- The two galleries wrap around the inset command floor, with exits to both ends.
 local function edge(b,x,z,w,d)
@@ -91,7 +94,7 @@ function Shell.build(b,n)
         b:light(0,6.65,-2.14,5.5,0xffdb9c,1.7)
         b:light(0,2.95,6.23,7,0xffedda,0.95)
         b:sign("KLINT CITY POLICE DEPARTMENT",0,3.81,-2.14,0.337,180,0xffe6bc)
-        for _,x in ipairs({-4,-2,0,2,4}) do b:light(x,3.12,-1.02,4,0xffdfac,0.73) end
+        for _,p in ipairs(canopy) do b:light(p[1],3.12,-1.02,4,0xffdfac,0.73*p[2]) end
     elseif n==2 then terrace(b)
     elseif n==6 then require("games.linden.klint.kcpd.skydeck")(b,edge)
     elseif n==3 then
@@ -153,10 +156,16 @@ local function face(k,a,c,x,gap,high)
     else bays(k,a,c,high) end
 end
 
+-- The diffuser stands 15 mm proud of its iron tray. The tray is recessed into the soffit.
+local function panel(k,x,length)
+    k:box(x,3.39,-1.05,length,0.04,0.22,light)
+    if k.detail<=1 then k:box(x,3.405,-1.05,length+0.08,0.04,0.3,iron) end
+end
+
 local function entrance(k)
     k:box(0,3.95,-1.01,12.4,1.08,2.2,navy)
     for _,y in ipairs({3.48,4.41}) do k:box(0,y,-1.03,12.46,0.054,2.23,gold) end
-    for x=-4,4,2 do k:box(x,3.39,-1.05,1.42,0.04,0.22,light) end
+    for _,p in ipairs(canopy) do panel(k,p[1],1.42*p[2]) end
     for s=-1,1,2 do
         k:box(s*1.74,1.77,Steps.door-0.19,0.24,3.54,0.18,navy)
         k:box(s*1.74,1.77,Steps.door-0.293,0.068,3.54,0.045,gold)

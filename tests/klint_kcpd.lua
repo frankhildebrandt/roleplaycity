@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Site = require("games.linden.klint.kcpd.site")
 local Steps = require("games.linden.klint.kcpd.steps")
+local KCPD = require("games.linden.klint.kcpd")
 local Levels = require("games.linden.levels")
 local world = require("engine.world").new(Game.layout)
 local p = Game.spawn(1,"Robin")
@@ -312,4 +313,37 @@ for _,cx in ipairs({624,672}) do
     end
     require("games.linden.klint.kcpd.memorial").draw(drawn,{x=cx,z=12048},0)
     assert(drawn.surfaces==2)
+end
+
+-- Every light below the canopy hangs from the middle of a glowing panel, near and far.
+local function canopyPanels(detail)
+    local cell,panels = {x=624,z=12000},{}
+    local origin = detail==3 and {x=0,z=0} or cell
+    local g = setmetatable({},{__index=function() return function() end end})
+    function g:box(x,y,z,w,h,d,color)
+        z = z+origin.z-Site.z
+        if color==0x01ffe3b9 and math.abs(y-Site.heights[0]-3.39)<0.03 and z>-2.11 and z<0.09 then
+            panels[#panels+1] = {x=x+origin.x-Site.x,z=z,w=w,d=d,bottom=y-h/2-Site.heights[0]}
+        end
+    end
+    KCPD.draw(g,cell,detail)
+    return panels
+end
+local canopyLights = {}
+KCPD.lights({light=function(_,x,y,z,_,tint,power)
+    x,y,z = x-Site.x,y-Site.heights[0],z-Site.z
+    if tint==0xffdfac then canopyLights[#canopyLights+1] = {x=x,y=y,z=z,power=power} end
+end},{x=624,z=12000})
+for detail=0,3 do
+    local panels = canopyPanels(detail)
+    assert(#panels==#canopyLights and #panels==3)
+    for _,lamp in ipairs(canopyLights) do
+        local mine
+        for _,p in ipairs(panels) do
+            if math.abs(p.x-lamp.x)<0.001 and math.abs(p.z-lamp.z)<p.d/2 then mine = p end
+        end
+        assert(mine,"No panel above the canopy light at "..lamp.x)
+        assert(mine.bottom>lamp.y and mine.bottom-lamp.y<0.3)
+        assert(math.abs(lamp.power/mine.w-0.73/1.42)<0.001)
+    end
 end

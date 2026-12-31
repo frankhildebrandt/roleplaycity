@@ -1,4 +1,5 @@
 local Kit = require("games.linden.scenery.traces.kit")
+local Materials = require("games.linden.scenery.materials")
 local Probe = {}
 Probe.__index = Probe
 local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
@@ -11,10 +12,12 @@ function Probe.new()
     }, Probe)
 end
 
--- The wind moves cloth in the shader only, so the marks change nothing here.
+-- Wind moves cloth and foliage in the shader only, so the marks change no geometry here.
 function Probe:vertexCount() return 0 end
 function Probe:flag() end
 function Probe:hem() end
+function Probe:plant() end
+function Probe:still() end
 
 function Probe:point(x, y, z)
     assert(abs(x) < 10000 and abs(y) < 1000 and abs(z) < 10000)
@@ -29,7 +32,8 @@ function Probe:point(x, y, z)
 end
 
 function Probe:record(kind, count, color, ...)
-    assert(color >= 0 and color < 0x30000000 and color % 1 == 0)
+    local material = color - color % 0x1000000
+    assert(color >= 0 and (color < 0x30000000 or material == Materials.iron) and color % 1 == 0)
     local part = {kind, ...}
     part.bounds, part.color = self.current, color
     self.current = nil

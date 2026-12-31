@@ -5,6 +5,7 @@ from typing import NamedTuple
 import greenware as gw
 
 from examples.cladding import open_box
+from examples.restaurant.model import take_face
 from paint import BRASS, INK, IVORY, OAK, TEAL, clinker
 
 HEIGHT = 3.55
@@ -46,26 +47,46 @@ class Wall:
     def bar(self, colour, u, v, z, w, d, h):
         self.m.box(colour, self.xyz(u, self.line + v, z), self.xyz(w, d, h))
 
+    def face(self, side):
+        return ("+" if side == 1 else "-") + ("x" if self.side else "y")
+
     def panel(self, a, b, low=0, high=HEIGHT, pocket=False):
+        """Leave the top of each parapet to the sill wherever its trim is visible."""
         w, h, k = b - a, high - low, self.half
         x, z = (a + b) / 2, (low + high) / 2
         at, size = self.xyz(x, self.line, z), self.xyz(w, 2 * k, h)
         self.m.solid(f"wall_{len(self.m.boxes)}", at, size)
+        covered = high < HEIGHT and self.m.near
         if pocket:
             for s in (-1, 1):
                 self.bar(self.colour, x, s * (k - .015), z, w, .03, h)
         elif self.exterior:
             s = self.exterior
-            face = ("+" if s == 1 else "-") + ("x" if self.side else "y")
-            self.m.put(self.colour, open_box(size, face, at=at))
+            openings = [self.face(s)]
+            if covered:
+                openings.append("+z")
+            self.m.put(self.colour, open_box(size, *openings, at=at))
             pts = [(a, low), (b, low), (b, high), (a, high)]
             brickwork(self.m, [self.xyz(u, self.line + k * s, v) for u, v in pts],
                       int(self.side), reverse=(s > 0) != self.side)
         else:
-            self.m.box(self.colour, at, size)
+            wall = self.m.box(self.colour, at, size)
+            if covered:
+                take_face(wall, 2, 1)
         if low == 0 and self.m.near:
             for s in (-1, 1):
                 self.bar(INK, x, s * (k + .011), .086, w, .022, .14)
+
+    def sill(self, mid, width, level):
+        """The wall cap carries the oak finish. Butt the two overhangs against its edges."""
+        x, y, _ = self.xyz(width, 2 * self.half, 0)
+        self.m.panel(OAK, self.xyz(mid, self.line, level), x, y, (-90, 0, 0))
+        for side in (-1, 1):
+            stone = self.m.fine and side == self.exterior
+            w, d, h = (width + .29, .118, .13) if stone else (width + .16, .075, .082)
+            at = self.xyz(mid, self.line + side * (self.half + d/2), level - h/2)
+            lip = open_box(self.xyz(w, d, h), self.face(-side), at=at)
+            self.m.put(IVORY if stone else OAK, lip)
 
     def trim(self, hole):
         a, b, low, top, count = hole
@@ -87,10 +108,9 @@ class Wall:
                 self.bar(TEAL, a + w * i / count, 0, (low + top) / 2, .055, .11, top - low - .2)
             if top - low > 1.45:
                 self.bar(TEAL, mid, .01, top - .52, w - .204, .122, .06)
-            self.bar(OAK, mid, 0, low - .041, w + .16, 2 * k + .15, .082)
+            self.sill(mid, w, low)
         if self.m.fine and self.exterior:
             s = self.exterior
-            self.bar(IVORY, mid, s * .2, low - .065, w + .29, .156, .13)
             for x in (a - .048, b + .048):
                 self.bar(IVORY, x, s * .192, (top + low) / 2, .096, .064, top - low)
             self.bar(IVORY, mid, s * .21, top + .065, w + .28, .10, .13)

@@ -79,6 +79,7 @@ local function entrance(k,z,p)
     end
 end
 
+-- Windows beside a street entrance show furnished rooms. A blind bay starts a new row of them.
 local function landing(k,z,w,seed,p,offset)
     if offset then
         local face = k:at(offset,0,0)
@@ -86,13 +87,14 @@ local function landing(k,z,w,seed,p,offset)
         k = face
     end
     local n = math.max(2,math.floor(w/2.5))
-    local step = w/n
+    local step,rooms = w/n,{}
     Paint.face(k,0,1.89,z+0.062,w,2.32,iron)
     for i=1,n do
         local x = (i-(n+1)/2)*step
         local blind = (i+seed)%5==0
+        if blind then rooms = {} end
         if offset and not blind and p.entrance~="freight" then
-            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(Rooms.plan(k.b,true),seed+i))
+            k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(Rooms.plan(k.b,true),seed+i,rooms))
         else
             Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
         end

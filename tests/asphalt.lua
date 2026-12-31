@@ -1,4 +1,7 @@
+package.path = "./?.lua;./?/init.lua;" .. package.path
+
 local Game = require("games.linden")
+local Objects = require("engine.world.objects")
 local Atlas = require("games.linden.island.atlas")
 local Stations = require("games.linden.island.stations")
 local Lanes = require("games.linden.island.lanes")
@@ -35,7 +38,39 @@ local function assets()
             end
         end
     end
-    assert(count == 33 and not next(pivots))
+    assert(count == 36 and not next(pivots))
+end
+
+-- Only the front strip of the west-facing bench is clear of the vice, pipes and hammer.
+local function workbench(site)
+    local x, z = Plan.point(site, 13.72, 16.57)
+    local bench
+    local tools = {asphalt_nusskasten = false, asphalt_prueflehre = false, asphalt_werkstattlappen = false}
+    for _, item in ipairs(world.objects.all) do
+        local id = item.shape.id
+        local dx, dz = math.abs(item.x-x), math.abs(item.z-z)
+        if id == "ganghof_werkbank" and dx+dz < .001 then
+            bench = item
+        elseif tools[id] ~= nil and dx < .55 and dz < 1.7 then
+            assert(not tools[id] and #item.shape.colliders == 0 and item.scale == 1, id)
+            assert(item.shape.levels[3].batches == 1, id)
+            tools[id] = Objects.volume(item, item.shape.bounds)
+        end
+    end
+    assert(bench and bench.s < -.9999 and math.abs(bench.y-world:height(site.x, site.z)-.012) < .0001)
+    local slab = Objects.volume(bench, bench.shape.colliders[1])
+    local bevel = .018
+    for id, box in pairs(tools) do
+        assert(box and math.abs(box.y-slab.y-slab.h) < .0001, id)
+        assert(box.x-box.rx > x-slab.rx+bevel and box.x+box.rx < x+.1, id)
+        assert(box.z-box.rz > z-.807 and box.z+box.rz < z+slab.rz-bevel, id)
+        for other, part in pairs(tools) do
+            if other < id then
+                assert(part and (math.abs(box.x-part.x) > box.rx+part.rx
+                    or math.abs(box.z-part.z) > box.rz+part.rz), id .. " overlaps " .. other)
+            end
+        end
+    end
 end
 
 local function surroundings(site)
@@ -112,6 +147,7 @@ end
 assets()
 assert(#Plan == 5)
 for _, site in ipairs(Plan) do
+    if site.target.id == "tiefgang" then workbench(site) end
     surroundings(site)
     pavement(site)
     arrival(site.target)

@@ -2,6 +2,8 @@ local Park = require("games.linden.klint.park")
 local Port = require("games.linden.klint.ferry_port")
 local Klint = require("games.linden.klint.city")
 local street = require("games.linden.scenery.street")
+local quayLantern = require("games.linden.scenery.city.quay_lantern")
+local quayX, quayZ = 4.8, 8.6
 local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
 local Terminal = require("games.linden.scenery.terminal")
@@ -98,6 +100,9 @@ function Scenery.tile(cell, detail)
         Klint.draw(g, cell, detail)
     elseif cell.quay then
         street(g, cell, detail)
+        if detail == 0 then
+            for side = -1, 1, 2 do quayLantern(g, side*quayX, quayZ) end
+        end
     else
         Nature.draw(g, cell, detail)
         City.draw(g, cell, detail)
@@ -121,49 +126,43 @@ function Scenery.tile(cell, detail)
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
         if not shop.fitted then store(g, shop, detail) end
+        Lamps.drawQuay(g, shop, detail)
     end
     Traces.draw(g, cell, detail)
     g:upload()
     return g
 end
 
--- Warm light in the shop windows of the quay and its reflection on the pavement after dusk.
-local function shopLights(renderer, cell, power)
-    for _, shop in ipairs(cell.shops) do
-        local x = shop.door.x
-        renderer:light(x, 2.67, cell.z + 1, 6.3, 0xffc073, power * 0.96)
-        for _, dx in ipairs({-3.75, 3.75, 0}) do
-            for _, dz in ipairs({-2.85, -6.85}) do
-                renderer:light(x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
-            end
+-- Leave the daylight budget to furnished interiors. Outdoor glass follows the same level as its light.
+local function outsideLights(renderer, cell, power)
+    if cell.style == "park" then Park.lights(renderer, cell, power) end
+    if cell.quay then
+        for side = -1, 1, 2 do
+            renderer:light(cell.x+side*quayX, 4.12, cell.z+quayZ, 8, 0xffe3a2, 1.24*power, true)
         end
     end
-end
-
-local function streetLamp(renderer, x, z, power)
-    renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power, true)
+    Lamps.light(renderer, cell, power)
+    if cell.station then Stations.lights(renderer, cell.station, power) end
+    if cell.rack then Dives.lights(renderer, cell, power) end
+    City.glow(renderer, cell, power)
+    Corners.lights(renderer, cell, power)
+    if cell.cape then Cape.lights(renderer, cell.cape, power) end
+    Walkways.lights(renderer, cell, power)
 end
 
 -- Fixed fixtures depend only on the visible cells and the street lighting level.
 function Scenery.lights(renderer, tiles, climate)
     Fixtures.collectFires(renderer)
     local power = climate and climate.lamps or 0
-    if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
+    City.lights(renderer, power)
     for _, tile in pairs(tiles) do
         local cell = tile.cell
-        if cell.klint then Klint.lights(renderer,cell,power) end
-        if cell.style == "park" then Park.lights(renderer, cell, power) end
-        if cell.quay then
-            for _, side in ipairs({-1, 1}) do streetLamp(renderer, cell.x + side * 4.8, cell.z + 8.6, power) end
+        if cell.klint then
+            Klint.lights(renderer, cell, power)
+            Klint.slabs(renderer, cell)
         end
-        if not cell.park then shopLights(renderer, cell, power) end
-        if power > 0 then Lamps.light(renderer, cell, power) end
-        if cell.station then Stations.lights(renderer, cell.station, power) end
-        if cell.rack then Dives.lights(renderer, cell, power) end
-        City.glow(renderer, cell, power)
-        Corners.lights(renderer, cell, power)
-        if cell.cape and power > 0 then Cape.lights(renderer, cell.cape, power) end
-        Walkways.lights(renderer, cell, power)
+        if cell.quay then Lamps.quay(renderer, cell, power) end
+        if power > 0 then outsideLights(renderer, cell, power) end
         Dockyards.lights(renderer, cell, power)
         for _, site in ipairs(cell.venues or {}) do
             if site.lights and owns(cell, site) then site.lights(renderer) end

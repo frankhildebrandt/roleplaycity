@@ -47,7 +47,7 @@ local function holding(b)
         b:prop("polizei_sanitaermodul", x + 1.58, 49.12, 180)
         b:prop("polizei_sichtschutz", x + 1.78, 47.5, 180)
         b:prop("polizei_zellenlicht", x, 46.98, 0, 4.11)
-        b:light(x, 3.95, 46.98, 4.6, 0xd7e9ef, 0.91)
+        b:light(x, F.lampHeight, 46.98, 4.6, 0xd7e9ef, 0.91)
         for j = -6, 6 do b:box(x + j * 0.35, 3.28, 49.67, 0.04, 1.94, 0.06, F.steel) end
     end
     b:wall(0, 1.16, 49.71, 35.8, 2.32, 0.16, F.chalk)

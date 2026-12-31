@@ -13,6 +13,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace rpc {
@@ -50,9 +51,12 @@ class Lamps {
     // The light of a lamp as the eye sees it.
     static Vector3 color(uint32_t rgb, const std::optional<Cone>& cone);
 
+    // Closed floors belong to the fixed lamps of their building and are submitted together with them.
+    void add(Slab slab) { slabs.push_back(std::move(slab)); }
+
     // The scene submits fixed fixtures first. Moving lights are appended independently on each frame.
-    void saveFixtures() { fixtures = submitted; }
-    void useFixtures() { submitted = fixtures; }
+    void saveFixtures() { fixtures = submitted, fixedSlabs = slabs; }
+    void useFixtures() { submitted = fixtures, slabs = fixedSlabs; }
 
     // Take over all lamps since the last call, as seen by a player at this point.
     void publish(Vector3 viewer);
@@ -98,10 +102,12 @@ class Lamps {
     Spots cones;
     Block block{};
     std::vector<Lamp> submitted, known, fixtures;
+    std::vector<Slab> slabs, fixedSlabs;
     size_t still = 0, knownStill = 0; // lamps before the first moving one
     std::vector<size_t> order;
     std::vector<int> assigned;
     Vector3 anchor{};
+    int switches = 0; // of the shadows, at the last arrangement
 #ifdef RPC_GPU
     auto blockBytes() const { return std::as_bytes(std::span(&block, 1)); }
     gpu::LampBuffers buffers;
