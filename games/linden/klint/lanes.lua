@@ -3,6 +3,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
 local Roads = require("games.linden.klint.lanes.roads")
 local Surface = require("games.linden.klint.lanes.surface")
+local Lantern = require("games.linden.klint.lanes.lantern")
 local Height = require("games.linden.klint.lanes.height")
 local Curb = require("games.linden.klint.lanes.curb")
 local Divider = require("games.linden.klint.lanes.divider")
@@ -69,6 +70,22 @@ local function clear(p, street)
     return true
 end
 
+-- Alternate verges, keeping the foot clear of driveways and the ends of the broad avenues.
+local function lamp(p,style)
+    local side = p.index%4 == 0 and 1 or -1
+    local fixture = Lantern.profile(style,p.bridge)
+    if not p.bridge then
+        local offset = side*Lantern.kerb
+        local x,z = p.x+offset*p.s,p.z+offset*p.c
+        local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
+        if not Entries.clear(x,z) then return end
+        if (dx<avenue or dz<avenue) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then return end
+        solid(p,0,offset,0.36,0.36,fixture.y-0.05)
+    end
+    p.lamp,p.lantern = side,fixture
+    p.shift = p.bridge == 3 and p.length/4 or 0
+end
+
 local function section(a,b,street,bridge,index)
     local dx,dz = b.x-a.x,b.z-a.z
     local length = math.sqrt(dx*dx+dz*dz)
@@ -96,19 +113,7 @@ local function section(a,b,street,bridge,index)
             p.clear = length > 8 and clear(p,street)
         end
         local interior = bridge or (street.points and index > 3 and index < #street.points-1)
-        if interior and p.clear and p.index%2 == 0 then
-            p.lamp = p.index%4 == 0 and 1 or -1
-            p.shift = bridge == 3 and p.length/4 or 0
-            if not bridge then
-                local x,z = p.x+p.lamp*p.s*4.74,p.z+p.lamp*p.c*4.74
-                local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
-                if not Entries.clear(x,z) or ((dx<avenue or dz<avenue) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7))) then
-                    p.lamp = nil
-                else
-                    solid(p,0,p.lamp*4.74,0.36,0.36,5.75)
-                end
-            end
-        end
+        if interior and p.clear and p.index%2 == 0 then lamp(p,style) end
         own(p)
     end
 end
@@ -168,7 +173,7 @@ function Lanes.draw(g,cell,detail)
             Walk.draw(k,p)
         elseif p.curves then
             Landing.draw(k,p)
-        elseif p.stop then
+        elseif p.stop and detail<3 then
             Stop.draw(k)
         elseif p.star then
             Star.draw(k)
@@ -191,10 +196,9 @@ function Lanes.lights(renderer,cell,power)
     if not cell.lanes or power <= 0 then return end
     for _, p in ipairs(cell.lanes) do
         if p.stop then
-            renderer:light(p.x-0.74*p.c+2.49*p.s,6.17,p.z+0.74*p.s+2.49*p.c,14,0xffcb89,power*1.5,true)
+            renderer:light(p.x-0.74*p.c+2.49*p.s,6.17,p.z+0.74*p.s+2.49*p.c,12.4,0xffdd9b,power*1.32,true)
         elseif p.lamp then
-            local z = p.lamp*2.35
-            renderer:light(p.x+z*p.s+p.shift*p.c,5.62,p.z+z*p.c-p.shift*p.s,10.6,0xffbc73,power*1.35,true)
+            Lantern.light(renderer,p,power)
         end
     end
 end
