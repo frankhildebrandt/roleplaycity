@@ -255,5 +255,5 @@ set_tests_properties(
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher
-    visibility materials grid-indices smooth projection launcher
+    visibility materials grid-indices smooth geometry-stamp projection launcher
     PROPERTIES LABELS core)
