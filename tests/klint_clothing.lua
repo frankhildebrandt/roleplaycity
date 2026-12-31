@@ -8,8 +8,10 @@ local origin = {x=0,y=0,z=0,yaw=0}
 local pitch,shelf,rail = 0.612,0.196,1.865
 local min,max,abs = math.min,math.max,math.abs
 
+-- Coats and stock are wool, lining and buttons stay plain.
 local function dyed(color)
-    return color>=M.wear and color<M.wear+0x1000000
+    local material = color-color%0x1000000
+    return material==M.wool or material==M.wear
 end
 
 -- Record one stand. Bounds are only needed for the matte cloth and the wire of the hangers.

@@ -1,4 +1,5 @@
 local Fabric = require("games.linden.klint.furniture.fabric")
+local wool = require("games.linden.scenery.materials").wool
 
 -- Follow the pile from the hem at the back over the top to the double fold in front, as shares of depth and height.
 local section = {
@@ -7,7 +8,7 @@ local section = {
 
 -- One folded garment. The underside stays open because it always lies on the shelf or on the next garment.
 return function(k,color,w,h,d)
-    local cloth,rows,left,right = Fabric.new(k,color),{},{},{}
+    local cloth,rows,left,right = Fabric.new(k,color,wool),{},{},{}
     for j,p in ipairs(section) do
         local z,y,shade = p[1]*d/2,p[2]*h,p[3]
         local inner,edge = w/2-0.024,0.86*y

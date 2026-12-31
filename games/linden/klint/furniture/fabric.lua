@@ -3,20 +3,22 @@ local Fabric = {}
 Fabric.__index = Fabric
 
 -- Sew matte cloth from points of the form {x,y,z,shade}. A shade below one darkens the hollow of a fold.
-function Fabric.new(k,color)
-    return setmetatable({k=k,color=color,start=k.g.smooth and k.g:triangles()},Fabric)
+-- Without a material of its own the cloth stays plain.
+function Fabric.new(k,color,material)
+    return setmetatable({k=k,color=color,material=material or M.wear,start=k.g.smooth and k.g:triangles()},Fabric)
 end
 
-local function dyed(color,shade)
+local function dyed(material,color,shade)
     local r,g,b = math.floor(color/65536),math.floor(color/256)%256,color%256
     local function tone(v) return math.floor(v*(shade or 1)+0.5) end
-    return M.wear+tone(r)*65536+tone(g)*256+tone(b)
+    return material+tone(r)*65536+tone(g)*256+tone(b)
 end
 
 function Fabric:tri(a,b,c)
-    local g,paint = self.k.g,M.wear+self.color
+    local g,material,color = self.k.g,self.material,self.color
+    local paint = material+color
     if g.vertexColors then
-        paint = g:vertexColors(dyed(self.color,a[4]),dyed(self.color,b[4]),dyed(self.color,c[4]))
+        paint = g:vertexColors(dyed(material,color,a[4]),dyed(material,color,b[4]),dyed(material,color,c[4]))
     end
     self.k:tri(a[1],a[2],a[3], b[1],b[2],b[3], c[1],c[2],c[3],paint)
 end
