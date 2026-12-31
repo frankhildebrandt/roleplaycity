@@ -9,19 +9,19 @@ from greenware.geom import profile_rounded_rect
 from PIL import ImageDraw
 
 import finishes
-import paint
 import paper
+import wrapping
 from examples.finish import Finish
 from palette import BRASS, BRONZE, FOAM, GOLD, INK, NAVY, SHELL, WHITE
 
 BLUE, COPPER = "#183A50", "#E58938"
-CANVAS = partial(finishes.weave, BLUE)
-LINING = partial(finishes.weave, "#382731")
+CANVAS = partial(finishes.weave, BLUE, (320, 96))
+LINING = partial(finishes.weave, "#382731", (184, 80))
 
 
 def lid():
     """Foil piping, a line of saddle stitch and the original sextant mark."""
-    image = CANVAS().resize((384, 128))
+    image = finishes.weave(BLUE, (384, 128))
     d = ImageDraw.Draw(image)
     d.rounded_rectangle((4, 4, 379, 123), 30, outline=COPPER, width=4)
     for x in range(34, 349, 10):
@@ -85,9 +85,10 @@ def case(m):
         else:
             lower, upper = [foot, edge], [edge, crown]
         height = .011 if level < 2 else .023
-        m.put(CANVAS, gw.loft(lower, height, crease_deg=25), first=level, last=level, top=LINING)
-        paint.faces(m, gw.loft(upper, .016, crease_deg=22), CANVAS, lid, axis=2, sign=1, back=LINING,
-                    first=level, last=level, at=hinge, turn=(angle, 0, 0))
+        base = gw.loft(lower, height, crease_deg=25)
+        cover = gw.loft(upper, .016, crease_deg=22)
+        wrapping.band(m, base, CANVAS, LINING, CANVAS, level, 2)
+        wrapping.band(m, cover, CANVAS, lid, LINING, level, 2, at=hinge, turn=(angle, 0, 0))
         if level < 2:
             outline = oblong(.18, .076, .02)
             bands = ((BLUE, .016, .01), (COPPER, .022, .002)) if level == 0 else ((BLUE, .017, .012),)
