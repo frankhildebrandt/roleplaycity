@@ -12,6 +12,7 @@ end
 -- Measure inwards from an actual front pipe, outwards from the wall. The shop kickboard
 -- stands ahead of the plinth. Its stone pier is another 108 mm closer to the pavement.
 local pier = 0.3065
+local coastPost = 0.084 + 0.197
 local function corner(plan, name, x, z, side)
     local b = lot(x,z)
     local w, d = Frame.size(b)
@@ -47,15 +48,20 @@ local function thresholds(plan)
     books("spur_folienrest", 0.51, 0.476, 16)
 
     local roast = corner(plan, "Röstgut · Kaffeepause am Ablauf", -37.5,-152.375,1)
-    roast("spur_spuelrand", 0, pier)
+    roast("spur_eisenfahne", 0, pier)
     roast("spur_zuckerbrief", 0.249, 0.499, -21)
     local wine = corner(plan, "Marktweine · Bruch beim Abladen", -60,-97.625,1)
     wine("spur_rollspur", 0.673)
     wine("spur_scherben", 0.548, 0.553, 13)
     local alley = corner(plan, "Marktgasse · neben dem Kellerfenster", -60,-60.125,-1)
     alley("spur_sockelriss", 0.297)
+    local gable = corner(plan, "Giebelhaus · Gras am Rohrknick", -96,-81.75,-1)
+    gable("spur_mauergras", 0.315)
+    gable("spur_sockelriss", 0.793)
+    local mint = corner(plan, "Alte Münze · Ausblühung am Radständer", -26,-56,1)
+    mint("spur_salzkruste", coastPost, pier)
     local farm = corner(plan, "Hof Reese · Brotlieferung", -16,-125,1)
-    farm("spur_rollspur", 1.141)
+    farm("spur_kehrsaum", 1.141)
     farm("spur_brottuete", 0.58, 0.47, 19)
 end
 
@@ -84,13 +90,13 @@ local function waterside(plan)
     nets("spur_spuelrand", 0, pier)
     nets("spur_salzausbluehung", 0.917, 0.612, 7)
     local fish = corner(plan, "Fisch Kühl · die letzte Eislieferung", -3492,-715,-1)
-    fish("spur_salzkruste", 0.281, pier)
+    fish("spur_salzkruste", coastPost, pier)
     fish("spur_rollspur", 0.941)
     local yard = corner(plan, "Trockendock · Salzwind", 462,3455,-1)
-    yard("spur_salzkruste", 0.281, pier)
+    yard("spur_salzkruste", coastPost, pier)
     yard("spur_kehrsaum", 1.108)
     local tools = corner(plan, "Kruse Werkzeug · hinter den Kisten", 319,3533,1)
-    tools("spur_spuelrand", 0, pier)
+    tools("spur_eisenfahne", 0, pier)
     tools("spur_rollspur", 0.804)
 end
 
