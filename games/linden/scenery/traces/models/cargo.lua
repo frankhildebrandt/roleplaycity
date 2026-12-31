@@ -93,8 +93,8 @@ local staves = {
 
 function M.fassdaube(k)
     ring(k,staves,11)
-    k:post(0,0.1,0, 0.266,0.046,C.iron,0.269,11)
-    k:post(0,0.541,0, 0.274,0.047,C.iron,0.268,11)
+    k:post(0,0.1,0, 0.268,0.046,C.iron,0.275,11)
+    k:post(0,0.541,0, 0.28,0.047,C.iron,0.274,11)
     k:post(0.122,0.732,0, 0.039,0.022,C.oak)
 end
 

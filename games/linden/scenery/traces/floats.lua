@@ -25,7 +25,7 @@ local fender = {
     {0.114,0.158,faded+C.blue}, {0.09,0.209,C.navy}, {0.039,0.239,C.navy}, {0,0.239},
 }
 
--- A line passes through the starboard eye. Scuffs follow the flat between two meridians.
+-- One eye carries a length of line. Scuffs follow the flat between two meridians.
 function M.fender(k)
     Fittings.roll(weathered(k),0.114,fender,12)
     Fittings.eye(k,-0.302,0.114,0, 0.046,0.013,C.navy)
@@ -52,14 +52,15 @@ function M.spierboje(k)
         k:tri(0.014,0.141,0.19, 0.082,0.143,0.171, 0.033,0.164,0.184,wear)
         k:tri(0.056,0.164,0.178, 0.071,0.159,0.174, 0.068,0.172,0.175,wear)
     end
-    k:flag(0,0,function()
+    local function pennant()
         for s = -1, 1, 2 do
             local y,h = 0.722+s*0.079,0.72+s*0.036
             k:tri(0,y,0, 0,1.444-y,0, 0.109,1.44-h,0.029,C.yellow)
             k:tri(0,y,0, 0.109,1.44-h,0.029, 0.109,h,0.029,C.yellow)
             k:tri(0.109,h,0.029, 0.109,1.44-h,0.029, 0.212,0.716,-0.013,C.ochre)
         end
-    end)
+    end
+    if k.g.flag then k:flag(0,0,pennant) else pennant() end
 end
 
 return M
