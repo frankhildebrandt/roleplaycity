@@ -13,7 +13,9 @@ local function slab(wall,n)
     local a,b,c,d = unpack(Site.levels[n])
     local y = n*Site.pitch
     local function strip(l,r,u,v)
-        return wall((l+r)/2,y-0.17,(u+v)/2,r-l,0.34,v-u,M.plaster+0xcebba3)
+        local part = wall((l+r)/2,y-0.17,(u+v)/2,r-l,0.34,v-u,M.plaster+0xcebba3)
+        if n==2 then part.finish = M.concrete+0xd3c6b5 end
+        return part
     end
     strip(a,b,c,back)
     -- Feet can touch the landing while the centre of the avatar is still one riser below.

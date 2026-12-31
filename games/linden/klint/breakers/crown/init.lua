@@ -1,5 +1,6 @@
 local Leaf = require("games.linden.doors.leaf")
 local Glass = require("games.linden.klint.breakers.glazing")
+local tiles = require("games.linden.klint.breakers.tiles")
 local Site = require("games.linden.klint.breakers.crown.site")
 local Buckets = require("engine.world.buckets")
 local Crown = {}
@@ -37,8 +38,17 @@ require("games.linden.klint.breakers.crown.shell")(box,wall,door)
 local stairs = require("games.linden.klint.breakers.crown.stairs")
 stairs.build(box,wall)
 
+-- The stone finish replaces the top of the slab without changing its collision bounds.
 function Crown.draw(k)
-    for _,p in ipairs(parts) do k:box(unpack(p)) end
+    for _,p in ipairs(parts) do
+        if p.finish then
+            local x,y,z,w,h,d,color = unpack(p)
+            k:box(x,y-0.007,z,w,h-0.014,d,color)
+            tiles(k,x,y+(h-0.014)/2,z,w,0.014,d,p.finish)
+        else
+            k:box(unpack(p))
+        end
+    end
     stairs.rails(k:at(0,0.105,0))
 end
 
