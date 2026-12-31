@@ -91,9 +91,11 @@ def saddle(m, x, z, *, anchored=False):
 
 def ladder(m):
     """Weld the rungs inside the rails and clamp both rails to all three painted collars."""
+    back, front, height = 1.395, 1.78, 10.425
+    m.solid("ladder", (0, -(front+back)/2, height/2), (.756, front-back, height))
     for side in (-1, 1):
         x = side*.296
-        stile = m.box(metal.frame(), (x, -1.69, 10.425/2), (.064, .064, 10.425))
+        stile = m.box(metal.frame(), (x, -1.69, height/2), (.064, .064, height))
         enamel(stile, 64+side*48, 172)
         shoe = m.box(metal.treads(), (x, -1.69, .022), (.164, .18, .044))
         take_face(shoe, 2, -1)
