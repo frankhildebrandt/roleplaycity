@@ -26,6 +26,8 @@ function Shell.fit(cell,b,design)
         local wing = b.w/2-7+s*center
         solid(s*(7+wing/2),-back/2,wing,back,b.h)
         solid(s*4.05,0.04,5.9,0.32,3.75)
+        -- Close the sliding pocket between the leaf face at -0.28 and the wall at -0.12.
+        solid(s*1.67,-0.2,1.14,0.16,2.67)
         if p.id=="rubyrooms" then solid(s*3.23,0.32,3.19,0.38,2.76) end
     end
     Rooms.fit(function(x,z,...) solid(x,z-extra,...) end)
