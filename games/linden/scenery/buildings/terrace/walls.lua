@@ -1,10 +1,9 @@
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
-local Downpipes = require("games.linden.scenery.buildings.downpipes")
+local Footing = require("games.linden.scenery.buildings.terrace.footing")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Store = require("games.linden.scenery.buildings.coastline.store")
 local Materials = require("games.linden.scenery.materials")
-local plinth = Materials.exterior(Materials.concrete + 0x726257)
 local Walls = {}
 
 -- Lofts and offices have frames in the colour of the house.
@@ -57,7 +56,7 @@ local function ground(face, p, front, side)
         if k.detail == 0 then face:fill(3.88, p.paint) end
     elseif front and p.freight then
         face:fill(0.03)
-        face:row(1.63, 3.13, 1, p.w, p.w*0.56, Materials.iron + p.paint)
+        face:row(1.63, 3.13, 1, p.w, Footing.gate(p.w), Materials.iron + p.paint)
         if k.detail < 2 then
             k:panel(0, 1.63, face.offset+0.051, 0.13, 3.13, k.iron)
             for s = -1, 1, 2 do
@@ -65,7 +64,7 @@ local function ground(face, p, front, side)
             end
         end
     else
-        face:fill(0.026, plinth)
+        face:fill(0.026, Footing.stone)
         windows(face, p, 1.96, face.half*2, 3, 1.8, not side)
     end
 end
@@ -95,16 +94,12 @@ function Walls.draw(k, p)
         end
     end
     if k.detail > 1 then return end
-    k:box(0, -0.07, 0, p.w+0.09, 0.79, p.d+0.14, plinth)
+    Footing.draw(k, p)
     -- Drop the stone lip below the gable soffit at eave minus 20 cm.
     k:box(0, p.eave-0.102, 0, p.w+0.33, 0.22, p.d+0.46, p.stone)
     if k.b.floors > 1 then k:box(0, 3.98, 0, p.w+0.24, 0.16, p.d+0.31, p.stone) end
     for s = -1, 1, 2 do
         k:box(s*(p.w/2-0.08), p.eave/2, p.d/2, 0.24, p.eave-0.06, 0.32, p.stone)
-    end
-    if k.detail > 0 then return end
-    for _, pipe in ipairs(Downpipes.terrace(p.w, p.d)) do
-        k:box(pipe[1], p.eave/2, pipe[2], 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
     end
 end
 
