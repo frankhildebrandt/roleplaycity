@@ -1,6 +1,7 @@
 """Paint chips, bearing grease and turned metal on the Balkenbruch saw."""
 
 from functools import cache
+from math import cos, sin, tau
 
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter
@@ -135,6 +136,31 @@ def blade():
     return coat(tile([162, 172, 176]+shade[..., None]).convert("RGB"), .25, metal=.94, depth=.15)
 
 
+def fresh_cut(edge):
+    """Group latewood into broad bands that survive minification on the infeed log."""
+    rng = np.random.default_rng(855)
+    y, x = np.indices(edge.shape)
+    radius = np.hypot((x-89)*.98, y-101)+2.02*grain(rng, x.shape, 24)+.62*grain(rng, x.shape, 8)
+    phase = tau*(radius+1.34*np.sin(radius*.126))/11
+    late = (.5+.5*np.cos(phase))**(2.7+.66*np.sin(.18*radius))
+    late *= np.clip(1+.18*grain(rng, x.shape, 24), .56, 1.34)
+    sap = np.clip((edge-60+.9*grain(rng, x.shape, 8))/17, 0, 1)
+    shade = 8*grain(rng, x.shape, 6)+rng.normal(0, 6, x.shape)-34*np.exp(-radius/18)
+    shade += 13*np.sin(phase)+12*np.sin(.29*radius)-113*late*(1-.54*sap)
+    shade -= 14*(.5+.5*np.cos(2*phase-.73))**6
+    cut = [255, 218, 149]+shade[..., None]*[1, 1, .86]+sap[..., None]*[6, 26, 34]
+    image = tile(cut).convert("RGB")
+    draw = ImageDraw.Draw(image)
+    for angle, start, width in ((.63, 8, 4), (2.79, 45, 3), (4.38, 34, 3)):
+        path = [(89+r*cos(angle)+rng.normal(), 101+r*sin(angle)+rng.normal()) for r in range(start, 102, 6)]
+        draw.line(path, "#774221")
+        draw.line(path[-7:], "#60321B", 2)
+        draw.line(path[-4:], "#482815", width)
+        a, b = path[-5]
+        draw.line((a, b, a-16*cos(angle+.4), b-16*sin(angle+.4)), "#875432")
+    return image
+
+
 @cache
 def chips(rim):
     """Fade into damp fines along each irregular footprint at a constant 128 texels per metre."""
@@ -143,15 +169,17 @@ def chips(rim):
     silhouette = Image.new("L", tuple(size))
     outline = [tuple(p) for p in (np.asarray(rim)-origin)*128]
     ImageDraw.Draw(silhouette).polygon(outline, fill=255)
-    coverage = np.asarray(silhouette.filter(ImageFilter.GaussianBlur(6)))/255
+    coverage = np.asarray(silhouette.filter(ImageFilter.GaussianBlur(9)))/255
     rng = np.random.default_rng(351+size.sum())
-    centre = np.clip((coverage-.37)/.63+.14*grain(rng, coverage.shape, 8), 0, 1)
-    flecks = grain(rng, coverage.shape, 4)*9 + rng.normal(0, 12, coverage.shape)
-    image = tile([116, 92, 67]+centre[..., None]*[51, 37, 22]+flecks[..., None]).convert("RGB")
+    centre = np.clip((coverage-.43)/.57+.14*grain(rng, coverage.shape, 8), 0, 1)
+    flecks = grain(rng, coverage.shape, 4)*9 + rng.normal(0, 13, coverage.shape)
+    image = tile([102, 76, 52]+centre[..., None]*[116, 96, 67]+flecks[..., None]).convert("RGB")
     draw = ImageDraw.Draw(image, "RGBA")
-    for i in range(coverage.size//52):
+    for i in range(coverage.size//25):
         x, y = rng.integers((0, 0), image.size)
-        dx, dy = rng.integers(-5, 6, 2)
-        colour = ("#E7BF86B0", "#9B693D9C", "#CAA264B7", "#6F4A2CA8")[i%4]
-        draw.line((x, y, x+dx, y+dy), colour)
-    return coat(image, .91, depth=.79), origin, size/128
+        dx, dy = rng.integers(-8, 9, 2)
+        width = 1+i%2
+        colour = ("#FFE7ACEA", "#BA7A3CD8", "#FFE0A4BF", "#E6B975DF")[i%4]
+        draw.line((x, y+1, x+dx, y+dy+1), "#593514B4", width)
+        draw.line((x, y, x+dx, y+dy), colour, width)
+    return coat(image, .87, depth=.47), origin, size/128

@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 from examples.gaengeviertel.surfaces import grain, tile
 from examples.inselleben.finishes import wood
 from examples.restaurant.model import take_face
+from examples.woodland import saw_finishes
 from examples.woodland.boards import wall
 from examples.woodland.coating import coat
 from examples.woodland.materials import (
@@ -96,8 +97,8 @@ def cyclone(m):
 
 
 @cache
-def rings():
-    """Vary the width of the latewood bands around an off-centre heart and split the drying ends."""
+def rings(fresh=False):
+    """Keep the original bark rim around both the seasoned logs and the fresh saw cut."""
     rng = np.random.default_rng(42)
     y, x = np.indices((192, 192))
     edge = np.hypot(x-95.5, y-95.5)+grain(rng, x.shape, 4)
@@ -114,6 +115,8 @@ def rings():
         path = [(90+r*cos(angle)+rng.normal(), 101+r*sin(angle)+rng.normal()) for r in range(start, 104, 7)]
         draw.line(path, "#603823")
         draw.line(path[-5:], "#4E301F", 2)
+    if fresh:
+        image.paste(saw_finishes.fresh_cut(edge), mask=Image.fromarray(edge <= 89))
     return coat(image, .74, depth=.38)
 
 
@@ -148,7 +151,7 @@ def sleeper_end():
     return coat(tile(woodcut*stain).convert("RGB"), .84, depth=.43)
 
 
-def trunk(m, at, length, angle, radius=.276, sides=12):
+def trunk(m, at, length, angle, radius=.276, sides=12, fresh=False):
     """Rotate the checks on both ends and return the actual bearing height of the faceted log."""
     log = m.disc(bark(), at, radius, length, "+y", sides)
     if cos(angle) < 0:
@@ -163,7 +166,7 @@ def trunk(m, at, length, angle, radius=.276, sides=12):
         log.positions[:, (0, 2)] += radial*(knots*np.sin(2*theta)**2)[:, None]
     for sign in (-1, 1):
         indices = take_face(log, 1, sign)
-        m.parts.append((rings(), replace(log, indices=indices, uv0=uv.copy())))
+        m.parts.append((rings(fresh), replace(log, indices=indices, uv0=uv.copy())))
     return log.positions[:, 2].min()
 
 
@@ -192,7 +195,7 @@ def logs(m):
 def saw(m):
     m.solid("track", (0, 0, .62), (1.29, 7.4, 1.24))
     m.solid("saw", (0, 0, 1.6), (1.87, .84, 3.2))
-    bearing = trunk(m, (0, -1.97, 1.27), 3.24, .23, .244, 24 if m.fine else 16)
+    bearing = trunk(m, (0, -1.97, 1.27), 3.24, .23, .244, 24 if m.fine else 16, fresh=True)
     machine(m, bearing)
 
 
