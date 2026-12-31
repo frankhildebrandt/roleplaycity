@@ -1,17 +1,32 @@
-# Klint bekommt 947 begehbare Wohnungen
+# Klint-Telefon, Jobs, Werkstatt und freie Fotokamera
 
-**Wohnen auf Klint**
-• In zehn Vierteln kannst du jetzt 947 Wohnungen in 94 Häusern betreten. Jede Wohnung hat eine eigene Nummer, eine Küche mit Spüle und Herd sowie ein Bad mit Dusche oder Wanne. Du kannst dich schon umsehen. Mieten kannst du die Wohnungen noch nicht.
-• Schau dir die Lofts in **16 Chain Street** an oder nimm im Wohnturm in **24 Ravenmere Drive** den Aufzug.
-• In The Breakers stehen dir 16 Villen am **Crown Walk**, am **Beacon Point** und am **Belmont Drive** offen, viele mit Blick aufs Wasser. Dazu kommen 74 Wohnungen in sieben bestehenden Häusern.
+**Deine Nummer bleibt**
+• Öffne das Telefon mit **P** oder **F2**. Unter **Kontakte → Nummer anbieten** tauschst du mit einer Figur in deiner Nähe die Nummern aus. Deine Kontakte, blockierte Nummern und die letzten 64 Anrufe bleiben auch nach einem Neustart erhalten.
+• Blättere auf dem Startbildschirm mit dem Mausrad. Auf **Rooftalk** kannst du Beiträge schreiben und beantworten, im **Ledger** eine Kleinanzeige aufgeben. Mit **Langford Pay** überweist du Geld an Kontakte und bezahlst Bußgelder.
+• Am Ohr hörst du Anrufe von rechts. Stellst du auf **Lautsprecher**, hören Figuren in deiner Nähe beide Seiten des Gesprächs. Die andere Person sieht das in ihrer Anrufansicht.
 
-**Läden und Treffpunkte**
-• An der **Civic Avenue** führt Pechdraht in Haus 3 Leder und Stiefel. In Haus 29 näht Thimble & Tweed nach Maß, in Haus 33 schneidet Halftone Haare. Klangbeton hat in Haus 35 Sneaker und Clubmode.
-• **Seradine** verkauft Abendmode und Schmuck in 27 Chain Street. Bei **Three Tides Pawn** in 45 East Cut Avenue kannst du Gegenstände aus deiner Tasche gegen Bargeld verkaufen.
-• Am **Ravenmere Drive** stellt Highside Cycles in Haus 5 Motorräder aus, Halcyon Motors in Haus 17 Klassiker. Die Fahrzeuge stehen noch nicht zum Verkauf.
-• Am **Blackwater Boulevard** haben die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19 ihre Klubhäuser.
-• Das Gericht in **27 Civic Avenue** hat jetzt im zweiten Stock einen weiteren Gerichtssaal, eine Bibliothek und ein Richterzimmer.
+**Jobs auf dem Tablet**
+• Mit **T** oder **F4** öffnest du das Tablet. Unter **Jobs → Mein Job** siehst du deinen Rang, deine Rechte und deinen Gehaltszuschlag. Den Zuschlag bekommst du auch außerhalb des Dienstes.
+• Bei Polizei, Klinik und Werkstatt beginnt der Dienst mit **K** in der Umkleide. In anderen Jobs kannst du ihn direkt in der App beginnen. Wer die nötigen Rechte hat, stellt dort Kolleginnen und Kollegen ein.
+• Mit **F** schließt du Türen deines Jobs auf und zu. Dienstwagen holst du an einem Stellplatz des Fuhrparks ab und gibst sie dort wieder zurück.
+• Im Dienst erreichst du deine Kolleginnen und Kollegen über beide Inseln. Halte zum Funken **Y** gedrückt, auf einer US-Tastatur **Z**.
 
-**Unterwegs mit dem Auto**
-• Die Hochstraße, ihre Rampen und die Hauptstraßen auf Klint sind breiter. Hydranten, Schilder und Zeitungsautomaten geben beim Zusammenstoß mit einem Auto nach.
-• Die Bremsen greifen kräftiger. Auf trockener, ebener Straße kommen die meisten Autos im Spiel aus 100 km/h nach rund 25 Metern zum Stehen.
+**Hotlines und Dienstakten**
+• Unter **Notruf** kannst du eine Hotline anrufen oder eine Nachricht mit deinem Standort senden. Wer Anrufe übernehmen möchte, meldet sich im Dienst unter **Mein Job** an.
+• Im Gespräch und im Verlauf siehst du den Namen der Hotline. Der Hörer im Verlauf wählt wieder die Hotline. Wer von dort selbst zurückruft, telefoniert mit der eigenen Nummer.
+• Polizei und Klinik führen in **Rookfold Files** Akten und Berichte. Die Polizei kann mit entsprechender Berechtigung Anruflisten einsehen. Am Dienstcomputer öffnest du die App mit **F**.
+
+**Werkstatt Tiefgang 12**
+• Umbauten gelten jetzt für alle, die den jeweiligen Wagen fahren. Nur Mechaniker im Dienst und die Serverleitung können sie vornehmen. Die Werkstatt protokolliert Umbauten, Reparaturen und Tankfüllungen.
+• Früher für deine Figur gekaufte Umbauten wirken nicht mehr. Eine Erstattung gibt es dafür nicht.
+
+**Freie Fotokamera**
+• Öffne **Nash Lens** auf dem Telefon oder drücke **F6**. Mit **WASD** fliegst du, mit **Leertaste** und **Strg** änderst du die Höhe. Ziehe mit der rechten Maustaste, um zu schwenken und zu neigen. **Q** und **E** drehen den Horizont, **X** richtet ihn gerade. Mit **R** bist du wieder bei deiner Figur.
+• Du kannst dich mit der Kamera bis zu zehn Meter von deiner Figur entfernen. Geschlossene Türen und Wände halten die Kamera auf. Die Serverleitung kann frei fliegen.
+• Ultra startet mit **8K und 400 %**. Für schnellere Aufnahmen ändere die Renderauflösung mit **B** oder wähle mit **1**, **2** oder **3** Full HD, 4K oder 8K. **Eingabe** löst aus. **Esc** bricht die Aufnahme ab. Das Spiel läuft weiter.
+
+**Spielstart**
+Das Spiel bereitet Spiegelungen jetzt schon auf dem Ladebildschirm vor. So bleibt beim ersten Betreten der Stadt mehr Zeit für die Verbindung zum Server.
+
+**Rollenspiel und Aufnahmen**
+Beim nächsten Start bestätigst du einmal, dass andere das Spielgeschehen aufnehmen und streamen dürfen. Sprich und schreibe im Spiel als deine Figur und lass persönliche Angaben über echte Menschen aus dem Spiel.

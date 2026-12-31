@@ -1,10 +1,15 @@
 local Game = require("games.linden")
 local Site = require("games.linden.klint.kcpd.site")
 local Levels = require("games.linden.levels")
+local Catalog = require("games.linden.jobs.catalog")
+local Locks = require("games.linden.jobs.locks")
 
 -- Reproduce each small movement, including the exact seam between the two storeys.
 return function(world)
     local p = Game.spawn(1,"Alex")
+    Locks.prepare(world)
+    world.jobs = Catalog.new()
+    world.locks, p.rank = Locks.new(world,world.jobs), world.jobs.ranks[2]
     p.state.floor,p.x,p.z = 4,Site.x+1,Site.z+31
     local last = Site.heights[4]
     local players = {p}

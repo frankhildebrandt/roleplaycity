@@ -81,6 +81,15 @@ local code = member.profile.code
 write(path, name .. "\nleadership")
 member:action("wave")
 member:action("start 24 " .. Holdings.basic(code) .. " Nova Ludwig")
+
+-- Nothing starts before the rules are accepted. The answer belongs to the account.
+await(member, function() return member.profile.status == "denied" end)
+assert(member.profile.consentDue and not member.profile.created)
+member:action("agree 0")
+member:action("agree 1")
+await(member, function() return not member.profile.consentDue end)
+assert(server.sim.service.consent:has(name) and not server.sim.service.consent:has("Anna"))
+member:action("start 24 " .. Holdings.basic(code) .. " Nova Ludwig")
 await(member, function() return member.profile.created end)
 assert(not member.profile.reset and member.profile.name == "Nova Ludwig")
 assert(roles().leadership and not roles().team and not roles().support)

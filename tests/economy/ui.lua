@@ -98,7 +98,7 @@ press("B")
 click(layout().jacket)
 assert(editor.draft.coatClosure == 1 and editor.draft.coat == 79)
 local state = session.players[session.id].state
-editor.sheet.duty, state.duty = true, true
+editor.sheet.duty, state.duty = 1, 1
 assert(not layout().jacket.label)
 press("V")
 assert(editor.draft.coatClosure == 1)

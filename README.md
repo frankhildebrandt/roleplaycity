@@ -4,7 +4,7 @@
 
 [Änderungen](CHANGELOG.md) · [Grafik](docs/grafik.md) · [GPL-3.0-only](LICENSE) · [Lizenzen und Quellen](NOTICE.md) · [Architektur](docs/architektur.md) · [Bauen mit Blender und Lua](docs/bauen.md)
 
-Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Über ihr Handy können sie Nummern austauschen, schreiben, einen Treffpunkt teilen und einander anrufen. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
+Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Über ihr Handy können sie Nummern austauschen, schreiben, einen Treffpunkt teilen, einander anrufen und [vieles mehr](docs/geraete.md). Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
 
 ![Frank und Mira vor dem Café Linde im nativen 3D-Client](docs/lindenkai.png)
 
@@ -31,7 +31,7 @@ In [config.lua](games/linden/environment/config.lua) wählst du den Tageszyklus,
 Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hunger und Durst melden sich ab 75 %, ab 95 % wird die Warnung rot. Ein aktiver Rausch zeigt seine Restzeit. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
 
 1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **P → Kontakte → Nummer anbieten** und die passende Richtung. Die andere Person nimmt mit **P → Annehmen** an.
-2. Öffne den Kontakt und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
+2. Klicke beim Kontakt auf die Sprechblase und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
 3. Der grüne Hörer startet einen direkten Anruf. Nach der Annahme **V** zum Sprechen halten. Mit **Esc** steckst du das Telefon ein und kannst weiterlaufen. **P** bringt dich zum roten Hörer zurück.
 
 ![Nachrichten und geteilter Standort am Lindenkai](docs/chat.png)
@@ -48,9 +48,9 @@ In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand e
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
+Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
 
-Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
+Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit einem passenden [Job](docs/jobs.md). Jobs, Ränge und Rechte verwaltet die Serverleitung auf dem Tablet.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
@@ -90,7 +90,7 @@ Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Kaufe bei **[Zwe
 
 **I** öffnet die eigene [Kleiderschrank mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts eines deiner Stücke. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
-Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
+Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen und abheben. Überweisungen an deine Kontakte gehen von überall. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
 [Spielstand und einmaliger Neuanfang](docs/charaktere.md#lokale-profile) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 
@@ -139,7 +139,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
-| F6 | [Fotomodus](docs/fotomodus.md) bis 8K öffnen. Im Sucher mit Tab zum letzten Bild wechseln |
+| F6 | [Fotomodus](docs/fotomodus.md) bis 8K und 400 % öffnen. WASD bewegt die Kamera, Q und E rollen sie, R setzt sie zurück |
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |

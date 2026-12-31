@@ -4,6 +4,7 @@ local Dynamics = require("engine.world.dynamics")
 local Fleet = require("games.linden.vehicles")
 local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
+local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
 local Levels = require("games.linden.levels")
 local Shore = require("games.linden.diving.shore")
@@ -14,6 +15,7 @@ local Runtime = {}
 function Runtime.prepare(world, players, radius)
     world.dynamic = Dynamics.new(world, Catalog)
     world.vehicles = Fleet.new(world)
+    Locks.prepare(world)
     if not players then return end
     world.players = players
     world.occupants = Occupants.new(radius)
@@ -47,6 +49,7 @@ end
 
 function Runtime.depart(world, player)
     if world.vehicles then world.vehicles:leave(player) end
+    if world.pool then world.pool:leave(player) end
     if player.rental then require("games.linden.klint.rental.service").release(world,player) end
     if player.admin then require("games.linden.admin.vehicles").release(world, player) end
     if world.props then world.props:leave(player) end
@@ -57,7 +60,6 @@ function Runtime.beforeStep(world, players, tick, dt, environment)
     if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
     if tick % 60 == 0 then Dirt.rinse(world, 60 * dt) end
-    if tick % 300 == 0 then Duty.refresh(world, players) end
 end
 
 function Runtime.afterStep(world, players, dt)

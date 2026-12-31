@@ -15,7 +15,7 @@ function mixer:play(name, gain, pan, pitch)
     self.events[#self.events+1] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 function mixer:loop(slot, name, gain, pan, pitch)
-    assert(slot > 0 and slot <= 49 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
+    assert(slot > 0 and slot <= 50 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
     self.levels[slot] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 
@@ -237,9 +237,30 @@ end
 client.editor.active, client.editor.inventory = false, nil
 step(0.1)
 last("zip")
-inbox.alert = {number=12}
+local hud = client.hud
+inbox.alert = {number="123456", app="thread"}
 step(0.1)
-last("tap")
+last("ping")
+hud:chime("wecker")
+step(0.1)
+last("wecker")
+count = #mixer.events
+inbox.call = {state="incoming"}
+inbox.alert = {number="123456", app="call"}
+step(0.1)
+assert(mixer.levels[50].name == "ringklassik" and mixer.levels[50].gain > 0)
+hud.memory:set("ring", "kai")
+step(0.1)
+assert(mixer.levels[50].name == "ringkai")
+hud.notifications = false
+step(0.1)
+assert(mixer.levels[50].gain == 0)
+hud.notifications = true
+step(0.1)
+inbox.call.state = "live"
+step(0.1)
+assert(mixer.levels[50].gain == 0 and #mixer.events == count)
+inbox.call = nil
 inbox.credit = {amount=1}
 step(0.1)
 last("coins")

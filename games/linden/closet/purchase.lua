@@ -1,3 +1,4 @@
+local Ranks = require("games.linden.duty.ranks")
 local Actions = require("games.linden.economy.actions")
 local Catalog = require("games.linden.closet.catalog")
 local Closet = require("games.linden.closet")
@@ -36,7 +37,7 @@ end
 function Purchase.request(sim, player, action, draft, commit)
     local verb, payment, quote, subject = action:match("^(%a+) (%a+) (%d+) (.+)$")
     if payment ~= "cash" and payment ~= "bank" then return "invalid" end
-    if Actions.busy(player) or player.state.duty then return "busy" end
+    if Actions.busy(player) or Ranks.uniform(player.state.duty) then return "busy" end
     local service, site = venue(player)
     if service ~= "shop" and service ~= "tailor" then return "far" end
     local pieces, price = order(service, site, verb, subject, player.closet)

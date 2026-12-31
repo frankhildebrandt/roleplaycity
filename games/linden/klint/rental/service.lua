@@ -1,21 +1,8 @@
 local Locations = require("games.linden.klint.rental.locations")
 local Fleet = require("games.linden.admin.fleet")
-local Collision = require("games.linden.vehicles.collision")
-local models = require("games.linden.vehicles.catalog")
 local Money = require("games.linden.economy.money")
 local Tariff = require("games.linden.klint.rental.tariff")
 local Rental = {}
-
--- Check the whole parked footprint, including pedestrians and reserved exits.
-local function clear(world,bay,kind)
-    local car = {spec=models[kind],x=bay.x,z=bay.z,y=world:height(bay.x,bay.z),yaw=0}
-    if Collision.blocked(world.vehicles,car,car.x,car.y,car.z,0) then return end
-    for _,other in pairs(world.players or {}) do
-        local spot = other.standing
-        if spot and Collision.pedestrian({car},spot.x,spot.z,0.4) then return end
-    end
-    return car
-end
 
 function Rental.release(world,p)
     local car = p.rental
@@ -34,7 +21,7 @@ local function rent(sim,p,kind,draft,commit)
     local id = Fleet.available(world.vehicles,nil,kind)
     if not id then return "sold" end
     for i,bay in ipairs(Locations.pickup) do
-        local pose = clear(world,bay,kind)
+        local pose = Fleet.clear(world,kind,{x=bay.x,z=bay.z,yaw=0})
         if pose then
             if not commit(sim,p,draft) then return "error" end
             local car = Fleet.add(world.vehicles,id,pose)

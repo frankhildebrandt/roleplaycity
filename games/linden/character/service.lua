@@ -6,17 +6,19 @@ local Registration = require("games.linden.character.registration")
 local venue = require("games.linden.character.venues")
 local Economy = require("games.linden.economy.record")
 local Arrivals = require("games.linden.klint.airport.arrivals")
+local Ranks = require("games.linden.duty.ranks")
+local Consent = require("games.linden.character.consent")
 local Characters = {}
 
 -- Names, precise age and reset permission only travel on the owner's reliable channel.
 function Characters.packet(player, status)
     local reset = player.created and player.resetGranted and not player.resetUsed
-    return ("profile %s %s %d %d %s"):format(status, player.state.look,
-        reset and 1 or 0, player.characterAge or 0, player.characterName or "-")
+    return ("profile %s %s %d %d %d %s"):format(status, player.state.look,
+        reset and 1 or 0, player.consentDue and 1 or 0, player.characterAge or 0, player.characterName or "-")
 end
 
 function Characters.parse(data)
-    local status, look, grant, age, name = data:match("^profile (%a+) (%S+) ([01]) (%d+) (.+)$")
+    local status, look, grant, due, age, name = data:match("^profile (%a+) (%S+) ([01]) ([01]) (%d+) (.+)$")
     if not Look.valid(look) then return end
     age = tonumber(age)
     if age == 0 and name == "-" then
@@ -24,12 +26,14 @@ function Characters.parse(data)
     elseif not Registration.valid(name, age) then
         return
     end
-    return {status = status, code = look, reset = grant == "1",
+    return {status = status, code = look, reset = grant == "1", consentDue = due == "1",
         age = age, name = name, created = name ~= nil}
 end
 
-function Characters.join(player)
+-- Only the public server passes its service and asks for consent. A round among friends has no strangers' streams.
+function Characters.join(player, service)
     player.managed = true
+    player.consentDue = service and not service.consent:has(player.name) or nil
     player.closet = player.closet or Closet.from(player.state.look)
 end
 
@@ -39,7 +43,7 @@ end
 
 -- Everything put on must hang in the player's own closet, wherever the player changes.
 function Characters.equip(player, code)
-    if player.state.duty or not player.created or not Look.valid(code) then return false end
+    if Ranks.uniform(player.state.duty) or not player.created or not Look.valid(code) then return false end
     local before, after = Look.decode(player.state.look), Look.decode(code)
     if not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
     if not fastened(after) then return false end
@@ -82,7 +86,19 @@ local function create(sim, player, action, age, look, name)
     return reset and "reset" or "saved"
 end
 
+-- Movement, actions and voice count only for a registered figure whose player accepted the rules.
+function Characters.ready(player)
+    return not player.managed or player.created and not player.consentDue
+end
+
 function Characters.request(sim, player, data)
+    if data:sub(1, 6) == "agree " then
+        if data ~= "agree " .. Consent.version then return "denied" end
+        if player.consentDue then sim.service.consent:keep(player.name) end
+        player.consentDue = nil
+        return "agreed"
+    end
+    if player.consentDue then return "denied" end
     if player.economy.rest > 0 then return "busy" end
     if sim.tick < (player.nextEdit or 0) then return "busy" end
     player.nextEdit = sim.tick + 5

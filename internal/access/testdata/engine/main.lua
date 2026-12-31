@@ -2,6 +2,7 @@
 package.path = arg[1] .. "/?.lua;" .. arg[1] .. "/?/init.lua"
 local Session = require("engine.client.session")
 local Game = require("games.linden")
+local Consent = require("games.linden.character.consent")
 local Holdings = require("tests.holdings")
 local Signal = require("tests.signal")
 
@@ -55,6 +56,9 @@ end
 
 await(function() return a.count == 2 and b.count == 2 and a.profile and b.profile end)
 assert(not a.profile.created and not b.profile.created)
+assert(a.profile.consentDue and b.profile.consentDue)
+for _, session in ipairs({a, b}) do session:action("agree " .. Consent.version) end
+await(function() return not a.profile.consentDue and not b.profile.consentDue end)
 a:action("start 28 " .. Holdings.basic(a.profile.code) .. " Anna Meier")
 b:action("start 43 " .. Holdings.basic(b.profile.code) .. " Luca Weiß")
 await(function() return a.profile.created and b.profile.created end)

@@ -1,6 +1,6 @@
 # Teamrollen im Spiel
 
-**Nur die Serverleitung kann das [Adminmenü](admin.md) für die eigene Figur öffnen.** Eine Rolle vererbt keine anderen Rollen. Die [einmalige Charakterzurücksetzung](betrieb.md#anmeldung-und-spielbetrieb) bleibt an `RPC_DISCORD_RESET_ROLE` gebunden. Die Fraktionsliste und die Ränge von Polizei und Klinik bleiben unabhängig.
+**Nur die Serverleitung kann das [Adminmenü](admin.md) für die eigene Figur öffnen und alle [Jobs](jobs.md) verwalten.** Eine Rolle vererbt keine anderen Rollen. Die [einmalige Charakterzurücksetzung](betrieb.md#anmeldung-und-spielbetrieb) bleibt an `RPC_DISCORD_RESET_ROLE` gebunden. Die Ränge der Jobs im Spiel geben umgekehrt keine Teamrechte.
 
 ## Zuordnung im Gateway
 
@@ -27,7 +27,7 @@ Die interne Datei zum lokalen UDP-Port enthält die Spielerkennung, optional die
 
 [`Admissions:name(host, id)`](../engine/admissions.lua) liefert `name, resetGranted, roles`. Bei ausschließlich zugewiesenem Support ist `roles` beispielsweise `{support = true}`, ohne Zuordnung `{}`. Der Spielserver liest die Datei beim Beitritt, bei Charakteranfragen und während der Sitzung alle 250 ms. Änderungen und Entzüge erreichen so auch laufende Sitzungen nach der nächsten Discord-Prüfung. Bei einer fehlenden oder ungültigen Datei trennt der Server die Verbindung.
 
-Die Rollen liegen nur am serverseitigen Spielerobjekt unter `player.teamRoles`. Sie gelangen nicht in Clientpakete. Das Profil speichert nur, ob die Whitelist zuletzt bestätigt war. Vor jeder Menüaktion liest der Server die aktuelle Zuordnung und prüft [`Permissions.allows(player, "adminMenu")`](../engine/permissions.lua). Nur `leadership` ist dafür eingetragen. Der eigene Client erhält den Menüzustand über seinen privaten Kanal. Ohne ausdrückliche Zuordnung liefert die Funktion immer `false`.
+Die Rollen liegen nur am serverseitigen Spielerobjekt unter `player.teamRoles`. Sie gelangen nicht in Clientpakete. Das Profil speichert nur, ob die Whitelist zuletzt bestätigt war. Vor jeder Menüaktion liest der Server die aktuelle Zuordnung und prüft [`Permissions.allows(player, "adminMenu")`](../engine/permissions.lua). Nur `leadership` ist dafür eingetragen. Dasselbe Recht öffnet ohne Dienst die App [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt) zum Umbau von Autos samt Protokoll. Der eigene Client erhält den Menüzustand über seinen privaten Kanal. Ohne ausdrückliche Zuordnung liefert die Funktion immer `false`.
 
 ## Whitelist und Einreise
 
@@ -69,7 +69,7 @@ Hinter dem Zaun sind Schnellreise, Start des Adminflugs und Bereitstellen von Fa
 
 ## Bilder teilen
 
-Alle Spieler können mit **F12** lokal speichern und mit **F6** den [Fotomodus](fotomodus.md) öffnen. Für die Aktion `postPhoto` braucht die Figur die Discord-Rolle **Serverleitung**. Der Spielserver prüft diese Rolle vor dem Empfang und unmittelbar vor der Übergabe an den Lindenboten. Die Rolle **Team** allein schaltet den Versand nicht frei.
+Alle Spieler können mit **F12** lokal speichern und mit **F6** den [Fotomodus](fotomodus.md) öffnen. Der Flugradius beträgt zehn Meter mit Wandkollision. Die Serverleitung und das lokale Labor haben eine freie Kamera. Für die Aktion `postPhoto` braucht die Figur die Discord-Rolle **Serverleitung**. Der Spielserver prüft diese Rolle vor dem Empfang und unmittelbar vor der Übergabe an den Lindenboten. Die Rolle **Team** allein schaltet den Versand nicht frei.
 
 ## Lokal prüfen
 

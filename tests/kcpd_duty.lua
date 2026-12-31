@@ -25,20 +25,24 @@ return function(sim, actor, roster)
         assert(id == actor.id)
         inbox:receive(message)
     end)
+    local function employ(line)
+        roster(line)
+        exchange.jobs:tell(actor)
+    end
     local function change(action)
         local ok = Game.action(sim.world, actor, sim.players, action)
         exchange:result(actor, action, ok)
         assert(state.look == outfit and actor.closet == ownership)
         return ok
     end
-    for _, code in ipairs({11, 16, 22, 32, 42, 48, 54, 63}) do assert(not KCPD.read({}, code)) end
+    for _, code in ipairs({16, 22, 27, 32, 42, 48, 54, 63}) do assert(not KCPD.read({}, code)) end
     roster("Nora:0 klinik 3")
     actor.x, actor.z, state.floor = 620, 12008.5, 1
     assert(not change("duty") and not change("vest"))
-    for rank, title in ipairs(KCPD.ranks) do
-        roster("Nora:0 polizei " .. rank)
+    for rank = 1, 5 do
+        employ("Nora:0 polizei " .. rank)
         assert(not change("vest") and change("duty") and state.duty == rank and KCPD.kit(actor) == 0)
-        assert(inbox.alert.title == "KCPD · " .. title)
+        assert(inbox.alert.title == "Polizei · " .. sim.world.jobs.ranks[rank].title)
         for i, label in ipairs(KCPD.vests) do
             assert(change("vest") and state.vest == i and state.duty == rank)
             assert(inbox.alert.detail:find(label, 1, true))

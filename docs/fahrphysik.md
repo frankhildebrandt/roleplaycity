@@ -55,9 +55,10 @@ einem echten Auto, damit du im Stadtverkehr noch vor der Kreuzung zum Stehen kom
 
 ## Drosselung bei 280 km/h
 
-Kein Fahrzeug beschleunigt über 280 km/h hinaus, auch nicht mit allen Umbauten. Der Orkan käme ohne Drosselung auf
-rund 365 km/h. Nur die Serverleitung kann sie für den Wagen aufheben, in dem sie gerade sitzt
-([Adminmenü](admin.md)). Die Freigabe gilt für dieses Auto bis zum Ausschalten oder bis zum Neustart des Servers.
+Kein Fahrzeug beschleunigt über 280 km/h hinaus, auch nicht mit allen Teilen. Der Orkan käme ohne Drosselung auf
+rund 365 km/h. Die Werkstatt verschiebt die Grenze mit dem Regler [Abregelung](#feinabstimmung) auf 40 bis
+370 km/h. Ganz aufheben kann sie nur die Serverleitung für den Wagen, in dem sie gerade sitzt ([Adminmenü](admin.md)).
+Das gilt bis zum Ausschalten oder bis zum Neustart des Servers.
 
 ## Insassen und Gewicht
 
@@ -76,8 +77,8 @@ sitzen kann, steht unter [Mitfahren](autos.md#mitfahren).
 
 ## Teile
 
-Die Werkstatt öffnet im Stand mit **K**. Sie zeigt zu jedem Teil Wirkung und Preis. Beim Wechsel nimmt sie das alte
-Teil in Zahlung und berechnet nur die Differenz. [parts.lua](../games/linden/vehicles/tuning/parts.lua) enthält alle
+Einbauen kann sie nur die [Werkstatt](autos.md#umbauten-durch-die-werkstatt). Die Zeichnung zeigt zu jedem Teil
+Wirkung und Richtpreis. [parts.lua](../games/linden/vehicles/tuning/parts.lua) enthält alle
 Werte.
 
 | Teil | Wirkung auf die Fahrt |
@@ -94,7 +95,31 @@ Werte.
 | Unterbodenlicht | Zwölf Farben als Dauerlicht, Atmen oder Lauflicht. Es leuchtet, sobald jemand am Steuer sitzt. |
 
 Elektroautos bekommen kein Teil, das Abgas oder Kraftstoff braucht. Lkw und Bus tragen weder Spoiler noch Kit, Zweiräder
-nur Lack und Akzent. Neue Einträge gehören ans Ende einer Liste, weil gespeicherte Garagen die Position merken.
+nur Lack und Akzent. Neue Einträge gehören ans Ende einer Liste, weil gespeicherte Umbauten die Position merken.
+
+## Feinabstimmung
+
+13 Regler wirken zusätzlich zu den Teilen. Null ist immer das Werk. Die Bereiche sind absichtlich weit und enden erst
+dort, wo Simulation oder Übertragung nicht mehr mitkommen. Für das Maß sorgt das
+[Protokoll](autos.md#protokoll).
+
+| Regler | Bereich | Wirkung |
+| --- | --- | --- |
+| Leistung | -90 bis +400 % | Kraft des Motors |
+| Abregelung | 40 bis 370 km/h | Tempo, bei dem der Motor zumacht |
+| Achsübersetzung | -50 bis +100 % | Mehr zieht besser, weniger läuft schneller |
+| Schaltzeit | -90 bis +200 % | Pause beim Gangwechsel |
+| Bremskraft | -80 bis +300 % | Bremsweg, begrenzt durch die Haftung |
+| Haftung | -70 bis +200 % | Grip aller Reifen |
+| Haftung hinten | -50 bis +50 % | Weniger lässt das Heck los, mehr schiebt über die Vorderräder |
+| Abtrieb | 0 bis +579 kg | Zusätzlicher Druck auf die Straße bei hohem Tempo |
+| Luftwiderstand | -70 bis +200 % | Weniger bringt mehr Spitze |
+| Gewicht | -60 bis +150 % | Beschleunigung, Bremsweg, Wucht beim Aufprall |
+| Schwerpunkthöhe | -60 bis +80 % | Höher kippt früher |
+| Federhärte | -60 bis +300 % | Nicken, Wanken und Federweg |
+| Bodenfreiheit | -60 bis +120 mm | Höhe der Karosserie |
+
+[setting.lua](../games/linden/vehicles/tuning/setting.lua) enthält Reihenfolge und Grenzen.
 
 ## Unfälle
 

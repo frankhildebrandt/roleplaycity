@@ -129,9 +129,8 @@ for _, size in ipairs({{1280, 800}, {560, 420}}) do
     assert(client.editor.rack)
     capture("sheet")
     client.editor:finish()
+    inbox.garage.role = "local"
     client:action("garage")
-    inbox.economy = {status = "ready", state = me.economy}
-    hud.preview:sync(inbox)
     capture("garage")
     hud:dismiss()
 end

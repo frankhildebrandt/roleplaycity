@@ -1,55 +1,48 @@
 local Text = require("games.linden.social.text")
+local KCPD = require("games.linden.duty.kcpd")
 local Closet = require("games.linden.closet")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
 local Marks = require("games.linden.klint.airport.marks")
+local Phonebook = require("games.linden.social.phonebook")
+local Notices = require("games.linden.social.notices")
+local Feed = require("games.linden.social.feed")
+local Cases = require("games.linden.social.cases")
+local Log = require("games.linden.social.log")
+local Files = require("games.linden.records.inbox")
+local Garage = require("games.linden.garage.inbox")
+local Jobs = require("games.linden.jobs.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
 
-local notices = {
-    busy = "Anschluss besetzt", far = "Kein Sichtkontakt in der Nähe", pending = "Anfrage läuft bereits",
-    offline = "Kontakt nicht erreichbar", wait = "Bitte kurz warten", invalid = "Nachricht ungültig",
-    timeout = "Anfrage abgelaufen", cancelled = "Anfrage zurückgezogen", declined = "Anfrage abgelehnt",
-    ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
-}
-
 function Inbox.new()
-    return setmetatable({contacts = {}, order = {}, ink = {}, streams = {}}, Inbox)
+    return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
+                         boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
+                         bills = {}, ink = {}, streams = {}}, Inbox)
+end
+
+-- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
+function Inbox:inherit(previous)
+    self.number, self.closet, self.calls = previous.number, previous.closet, previous.calls
+    self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
 end
 
 function Inbox:notify(title, detail, app, number)
-    self.alert = {title = title, detail = detail, app = app, number = number, at = clock.now()}
-end
-
--- Keep recent offline threads without letting repeated reconnects grow the inbox forever.
-local function recent(self, contact)
-    local list = self.order
-    for i, item in ipairs(list) do
-        if item == contact then table.remove(list, i) break end
-    end
-    table.insert(list, 1, contact)
-    if #list > 32 then
-        for i = #list, 1, -1 do
-            if not list[i].slot then
-                self.contacts[table.remove(list, i).number] = nil
-                break
-            end
-        end
-    end
+    Notices.add(self, title, detail, app, number)
 end
 
 function Inbox:post(contact, entry)
-    entry.time = self.stamp and os.date("!%H:%M", math.floor(self.stamp)) or os.date("%H:%M")
+    entry.time = Notices.time(self)
     local history = contact.history
     if #history == 64 then table.remove(history, 1) end
     history[#history + 1] = entry
-    recent(self, contact)
-    if not entry.me then
-        contact.unread = math.min(64, contact.unread + 1)
-        local hint = entry.x and "Standort geteilt" or entry.status or "Neue Nachricht"
-        self:notify(contact.name, hint, "thread", contact.number)
-    end
+    Phonebook.touch(self, contact)
+    if entry.me then return end
+    contact.unread = math.min(64, contact.unread + 1)
+    if entry.status then return end
+    local hint = entry.x and "Standort geteilt" or entry.card and "Kontakt geteilt" or "Neue Nachricht"
+    self:notify(contact.name, hint, "thread", contact.number)
 end
 
 function Inbox:unread()
@@ -58,48 +51,99 @@ function Inbox:unread()
     return n
 end
 
+local kinds = {}
+
+function kinds.text(value)
+    return Text.valid(value) and {text = value}
+end
+
+function kinds.pin(value)
+    local x, z = value:match("^(%-?%d+) (%-?%d+)$")
+    x, z = tonumber(x), tonumber(z)
+    return x and math.abs(x) <= 25000 and math.abs(z) <= 25000 and {x = x, z = z}
+end
+
+function kinds.card(value)
+    local number, name = value:match("^(%d%d%d%d%d%d) (.+)$")
+    return number and #name <= 64 and Text.valid(name) and {card = number, name = name}
+end
+
 local function message(self, data)
     local number, author, kind, value = data:match("^(%d+) (%a+) (%a+) (.+)$")
     local contact = self.contacts[number]
     if not contact or (author ~= "me" and author ~= "them") then return end
-    if kind == "text" and Text.valid(value) then
-        if author == "me" and contact.pending == value then
-            contact.pending, contact.draft = nil, ""
-        end
-        self:post(contact, {me = author == "me", text = value})
-    elseif kind == "pin" then
-        local x, z = value:match("^(%-?%d+) (%-?%d+)$")
-        x, z = tonumber(x), tonumber(z)
-        if not x or math.abs(x) > 25000 or math.abs(z) > 25000 then return end
-        self:post(contact, {me = author == "me", x = x, z = z})
-    end
+    local entry = kinds[kind] and kinds[kind](value)
+    if not entry then return end
+    entry.me = author == "me"
+    if entry.me and entry.text and contact.pending == value then contact.pending, contact.draft = nil, "" end
+    self:post(contact, entry)
 end
 
-local function call(self, data)
-    local key, number, state = data:match("^(%d+) (%d+) (%a+)$")
+local actions = {}
+
+local function title(self)
+    return self.job and self.job.name .. " · " .. self.job.title or "Dienst"
+end
+
+function actions.kcpd(self, detail)
+    local vest = detail:match("^[1-5] ([0-3])$")
+    if not vest then return end
+    self:notify(title(self), (KCPD.vests[tonumber(vest)] or "Dienstuniform") .. " · Umschalt+K für Westen", "jobs")
+end
+
+function actions.duty(self, detail)
+    if detail == "0" then self:notify("Dienst beendet", "Du bist wieder privat unterwegs", "jobs")
+    elseif tonumber(detail) then self:notify(title(self), "Dienst angetreten · Y halten zum Funken", "jobs")
+    else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Job und Standort.", "jobs") end
+end
+
+-- Another number belongs to another figure, so its contacts replace those of the previous one.
+function actions.number(self, detail)
+    local number = detail:match("^%d+$")
+    if number and number ~= self.number then self.contacts, self.order = {}, {} end
+    self.number = number or self.number
+end
+
+function actions.offered(self) self.offered = true end
+
+function actions.invite(self, detail)
+    local number, name = detail:match("^(%d+) (.+)$")
+    if not number or #name > 64 or not Text.valid(name) then return end
+    self.invite = {number = number, name = name}
+    self:notify(name, "Möchte Nummern tauschen", "contacts")
+end
+
+function actions.agreed(self, number)
+    self.invite, self.offered = nil, nil
     local contact = self.contacts[number]
-    if not contact then return end
-    if state == "incoming" or state == "outgoing" then
-        self.call = {key = key, contact = contact, state = state, at = clock.now()}
-        if state == "incoming" then self:notify(contact.name, "Ruft an", "call", number) end
-    elseif state == "live" and self.call and self.call.key == key then
-        self.line, self.call.state, self.call.at = key, state, clock.now()
-        self.speaker = contact.slot
-        self.alert = nil
-    elseif (state == "speaker" or state == "ear") and self.line == key then
-        self.call.speaker = state == "speaker"
-    end
+    if contact and not contact.stranger then self:notify(contact.name, "Kontakt gespeichert", "thread", number) end
 end
 
-local function ended(self, data)
-    local key, why = data:match("^(%d+) (%a+)$")
-    local active = self.call
-    if not active or active.key ~= key then return end
-    self.line, self.call, self.speaker = nil, nil, nil
-    local missed = active.state == "incoming" and why ~= "rejected"
-    local status = missed and "Verpasster Anruf" or notices[why] or notices.ended
-    self:post(active.contact, {me = not missed, status = status})
-    self:notify(active.contact.name, status, "thread", active.contact.number)
+function actions.failed(self, detail)
+    local number, reason = detail:match("^(%d+) (%a+)$")
+    local contact = self.contacts[number]
+    if contact then contact.pending = nil end
+    self:notify("Nicht gesendet", Notices.reasons[reason] or "Nicht verfügbar", "thread", number)
+    self.alert.failed = true
+end
+
+function actions.withdraw(self, detail)
+    self.invite, self.offered = nil, nil
+    self:notify("Telefon", Notices.reasons[detail] or "Nicht verfügbar", "contacts")
+end
+
+-- A refused post or emergency call keeps its text for another attempt.
+function actions.error(self, detail)
+    for _, board in pairs(self.boards) do board.pending = nil end
+    if self.alarm then self.alarm.pending = nil end
+    self:notify("Telefon", Notices.reasons[detail] or "Nicht verfügbar", "home")
+end
+
+actions.post = message
+actions.board = Feed.receive
+actions.case = Cases.receive
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs}) do
+    for name, action in pairs(part.actions) do actions[name] = action end
 end
 
 function Inbox:receive(data, environment)
@@ -122,54 +166,7 @@ function Inbox:receive(data, environment)
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp
     local action, detail = data:match("^(%a+) ?(.*)$")
-    if action == "kcpd" then
-        local KCPD = require("games.linden.duty.kcpd")
-        local rank, vest = detail:match("^([1-5]) ([0-3])$")
-        if rank then
-            local item = KCPD.vests[tonumber(vest)] or "Dienstuniform"
-            self:notify("KCPD · " .. KCPD.ranks[tonumber(rank)], item .. " · Umschalt+K für Westen")
-        end
-    elseif action == "duty" then
-        local rank = require("games.linden.duty.ranks")[tonumber(detail)]
-        if rank then self:notify("Dienst angetreten", rank .. " · Y halten zum Funken")
-        elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")
-        else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
-    elseif action == "number" then
-        self.number = detail:match("^%d+$")
-    elseif action == "offered" then
-        self.offered = true
-    elseif action == "invite" then
-        local number, name = detail:match("^(%d+) (.+)$")
-        if not number or #name > 64 or not Text.valid(name) then return end
-        self.invite = {number = number, name = name}
-        self:notify(name, "Möchte Nummern tauschen", "contacts")
-    elseif action == "contact" then
-        local number, id, name = detail:match("^(%d+) (%d+) (.+)$")
-        if not name or #name > 64 or not Text.valid(name) or self.contacts[number] then return end
-        self.invite, self.offered = nil, nil
-        local contact = {number = number, name = name, slot = tonumber(id), history = {}, unread = 0}
-        self.contacts[number] = contact
-        recent(self, contact)
-        self:notify(name, "Kontakt gespeichert", "thread", number)
-    elseif action == "failed" then
-        local number, reason = detail:match("^(%d+) (%a+)$")
-        local contact = self.contacts[number]
-        if contact then contact.pending = nil end
-        self:notify("Nicht gesendet", notices[reason] or "Nicht verfügbar", "thread", number)
-        self.alert.failed = true
-    elseif action == "withdraw" or action == "error" then
-        if action == "withdraw" then self.invite, self.offered = nil, nil end
-        self:notify("Telefon", notices[detail] or "Nicht verfügbar", "contacts")
-    elseif action == "gone" then
-        local contact = self.contacts[detail]
-        if contact then contact.slot = nil end
-    elseif action == "post" then
-        message(self, detail)
-    elseif action == "call" then
-        call(self, detail)
-    elseif action == "ended" then
-        ended(self, detail)
-    end
+    if actions[action] then actions[action](self, detail) end
 end
 
 return Inbox

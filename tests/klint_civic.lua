@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local shift = require("tests.shift")
 local Acts = require("games.linden.activities")
 local Levels = require("games.linden.levels")
 local Sites = require("games.linden.klint.civic.sites")
@@ -80,7 +81,7 @@ return function(world)
     -- The public may not operate either interlock. An on-duty officer can escort a player.
     start(Sites[2],0,-16.45)
     assert(not Game.action(world,p,players,"use"))
-    p.state.duty = 1
+    shift(p,1)
     use()
     walk(0,-5.1)
     walk(2.1,-5.1)
@@ -102,7 +103,7 @@ return function(world)
     walk(15.2,-3.1)
     use()
     walk(15.2,-0.9)
-    p.state.duty = nil
+    shift(p)
     Game.updateDoors(world,players,3,Game.radius)
     assert(Levels.view(world,2):blocked(site.x+15.2,site.z-2.2,Game.radius))
     assert(not Game.action(world,p,players,"use"))

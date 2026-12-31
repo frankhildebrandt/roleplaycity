@@ -132,6 +132,76 @@ def alarm():
     return tone * np.clip(np.minimum(inside / 0.006, (0.207 - inside) / 0.012), 0, 1)
 
 
+def melody(seconds, notes, partials, ring, swell=0.004):
+    """Strike small bells or bars one after the other. Each note names its start, its pitch in hertz and its strength.
+
+    Partials name a multiple of the pitch, a strength and how much faster than the note it dies away.
+    """
+    moments = np.arange(round(seconds * RATE)) / RATE
+    clip = np.zeros(len(moments))
+    for start, pitch, strength in notes:
+        after = np.maximum(moments - start, 0)
+        for multiple, share, haste in partials:
+            tone = np.sin(2 * np.pi * pitch * multiple * after) * np.exp(-after * haste / ring)
+            clip += strength * share * tone * np.minimum(after / swell, 1)
+    return clip * np.minimum((seconds - moments) / 0.05, 1)
+
+
+BELL = [(1, 1.0, 1.0), (2.76, 0.45, 2.2), (5.4, 0.2, 4.0)]
+BAR = [(1, 1.0, 1.0), (4, 0.3, 3.0), (9.2, 0.08, 6.0)]
+REED = [(1, 1.0, 1.0), (2, 0.5, 1.2), (3, 0.36, 1.4), (4, 0.16, 1.8)]
+
+
+def carillon():
+    """Play a short rising and falling phrase on the bells of the quay, then rest."""
+    phrase = [(0, 784, 1), (0.22, 988, 0.9), (0.44, 1175, 0.9), (0.66, 1568, 1), (1.1, 1319, 0.9), (1.32, 1175, 0.8),
+              (1.54, 988, 0.9)]
+    return melody(3.4, phrase, BELL, 0.42)
+
+
+def disco():
+    """Jump between two chords on short reeds above a bouncing bass."""
+    notes = []
+    for bar, chord in enumerate(((440, 523, 659), (392, 494, 587))):
+        for step in range(8):
+            at = bar + step * 0.125
+            notes.append((at, chord[(step * 2) % 3] * (2 if step % 4 == 3 else 1), 0.8))
+            if step % 2 == 0:
+                notes.append((at, chord[0] / (4 if step % 4 == 0 else 2), 1.0))
+    return melody(3.0, notes, REED, 0.09)
+
+
+def gull():
+    """Let a gull laugh in falling, slightly hoarse calls."""
+    moments = np.arange(round(3.0 * RATE)) / RATE
+    clip = np.zeros(len(moments))
+    for start, length, pitch, strength in ((0, 0.42, 1240, 1), (0.5, 0.3, 1330, 0.9), (0.86, 0.22, 1290, 0.8),
+                                           (1.12, 0.2, 1230, 0.7), (1.36, 0.2, 1160, 0.55)):
+        inside = np.clip((moments - start) / length, 0, 1)
+        glide = pitch * (1 + 0.16 * np.sin(np.pi * np.minimum(inside * 1.6, 1)) - 0.24 * inside)
+        phase = 2 * np.pi * np.cumsum(glide * ((inside > 0) & (inside < 1))) / RATE
+        call = sum(np.sin(n * phase) / n for n in (1, 2, 3, 4)) * (1 + 0.35 * np.sin(2 * np.pi * 46 * moments))
+        clip += strength * call * np.sin(np.pi * inside) ** 0.6
+    return clip
+
+
+def telephone():
+    """Ring two brass bells with a clapper, twice, as an old desk telephone does."""
+    notes = [(start + i * 0.05, 1050 if i % 2 else 1270, 0.8) for start in (0, 0.62) for i in range(8)]
+    return melody(3.0, notes, BELL, 0.16, 0.001)
+
+
+def ping():
+    """Announce a message with two bars a fourth apart."""
+    return melody(0.7, [(0, 1175, 0.8), (0.09, 1568, 1)], BAR, 0.14, 0.002)
+
+
+def buzzer():
+    """Wake somebody up: four quick beeps, three times."""
+    notes = [(group * 0.9 + i * 0.13, 1865, 1) for group in range(3) for i in range(4)]
+    return melody(2.8, notes, REED, 0.05)
+
+
 def hum(seconds, bands, seed):
     """Fill narrow bands with noise. The spectrum is periodic, so the clip loops without a seam.
 
@@ -230,6 +300,12 @@ CALCULATED = {
     "swing": swing,
     "blow": blow,
     "shot": shot,
+    "ringmoewe": gull,
+    "ringkai": carillon,
+    "ringdisko": disco,
+    "ringklassik": telephone,
+    "ping": ping,
+    "wecker": buzzer,
 }
 
 

@@ -1,6 +1,7 @@
 local Input = require("engine.voice.input")
 local Track = require("engine.voice.track")
-local Voice = {}
+-- A phone on loudspeaker keeps its own queue next to the voice of its carrier.
+local Voice = {phones = 1000}
 Voice.__index = Voice
 
 function Voice.new(devices)
@@ -128,7 +129,8 @@ end
 
 function Voice:update(players, line, radio)
     for id, track in pairs(self.listeners) do
-        local present = id == 0 and track.line == line or id < 0 and radio or players[id]
+        local present = id == 0 and track.line == line or id < 0 and radio
+            or players[id > Voice.phones and id - Voice.phones or id]
         if self.muted or not present or clock.now() - track.last > 1 then
             track.stream:close()
             self.listeners[id] = nil

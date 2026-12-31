@@ -1,5 +1,6 @@
 local targets = require("games.linden.island.atlas").targets
 local Site = require("games.linden.klint.kcpd.site")
+local shop = require("games.linden.klint.motors.sites")[6]
 local Rooms = {}
 
 -- Inner wall faces in metres from the two main thresholds. The door recesses belong to the hall.
@@ -9,6 +10,10 @@ local rooms = {
     {origin = targets.krankenhaus.origin, floor = 0, left = 5.84, right = 8.475, back = -1.96, front = -.185,
      x = 6.82, z = -1.16, yaw = -math.pi / 2},
 }
+
+-- The office of Tiefgang 12 and the strip in front of it. Its site does not turn.
+assert(shop.name == "Tiefgang 12" and shop.turn == 0)
+rooms[3] = {origin = shop, floor = 0, left = -5.4, right = 5.4, back = -33.5, front = -24.6, x = 0, z = -26, yaw = 0}
 
 -- Compare absolute coordinates so points on a wall stay outside.
 function Rooms.at(player)

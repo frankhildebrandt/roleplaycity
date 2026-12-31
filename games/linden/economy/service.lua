@@ -4,7 +4,6 @@ local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
 local Influence = require("games.linden.influence")
-local Garage = require("games.linden.vehicles.purchase")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
@@ -66,17 +65,13 @@ local function commit(sim, player, draft, peer, credit)
     return false
 end
 
--- A phone number belongs to this connection. Never resolve a payment by a reusable network slot.
-local function transfer(exchange, player, draft, here, verb, number, amount)
+-- Pay only a figure from the own contact book. Never resolve a payment by a reusable network slot. A transfer works
+-- from any place through the phone, cash changes hands in person.
+local function transfer(exchange, player, draft, verb, number, amount)
     local sim = exchange.sim
-    local peer = player.contacts[number]
-    if not peer or peer.name == player.name or sim.players[peer.id] ~= peer or peer.number ~= number
-        or peer.contacts[player.number] ~= player or (peer.managed and not peer.created) then return "contact" end
-    if verb == "give" then
-        if Actions.busy(peer) or not nearby(sim.world, player, peer) then return "near" end
-    elseif not Places.bank(here) then
-        return "far"
-    end
+    local peer = player.phone.contacts[number] and exchange:reach(player, number)
+    if not peer then return "contact" end
+    if verb == "give" and (Actions.busy(peer) or not nearby(sim.world, player, peer)) then return "near" end
     local source = verb == "give" and "cash" or "bank"
     local credit = Record.decode(Record.encode(peer.economy))
     local status = Money.move(draft, source, credit, source, Money.read(amount))
@@ -85,6 +80,18 @@ local function transfer(exchange, player, draft, here, verb, number, amount)
     exchange.send(peer.id, ("econ credit %s %s %s"):format(source, amount, player.number))
     keys(exchange, peer)
     return status
+end
+
+-- A fine leaves the bank account. The files only call it settled once the profile is saved.
+local function fine(exchange, player, draft, id)
+    local records = exchange.records
+    local bill = records.tickets:bill(player.number, tonumber(id))
+    if not bill then return "settled" end
+    if draft.bank < bill.cents then return "funds" end
+    draft.bank = draft.bank - bill.cents
+    if not commit(exchange.sim, player, draft) then return "error" end
+    records:settle(player, bill)
+    return "paid"
 end
 
 -- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same.
@@ -103,7 +110,10 @@ local function request(exchange, player, here, data)
     local draft = Record.decode(Record.encode(player.economy))
     if fashion then return Purchase.request(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
-    if action:sub(1, 5) == "tune " then return Garage(exchange.sim, player, action, draft, commit) end
+    local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
+    if verb == "wire" then return transfer(exchange, player, draft, verb, number, amount) end
+    local bill = action:match("^fine (%d+)$")
+    if bill then return fine(exchange, player, draft, bill) end
     if Actions.busy(player) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
@@ -111,10 +121,7 @@ local function request(exchange, player, here, data)
     if action:match("^quick ") and Actions.handsBusy(player) then return "busy" end
     local drawn = weapon(player, action)
     if drawn then return drawn end
-    local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
-    if verb == "give" or verb == "wire" then
-        return transfer(exchange, player, draft, here, verb, number, amount)
-    end
+    if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end
     local status = Actions.apply(draft, here, action)
     if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
     return status
@@ -144,17 +151,19 @@ function Service.receive(exchange, player, data)
     exchange.send(player.id, prefix .. ("state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
 end
 
--- Keep the full credit due if the balance is capped or the profile cannot be written.
+-- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the
+-- profile cannot be written.
 local function salary(exchange, player)
-    local e = player.economy
-    if e.bank + Money.salary > Money.limit then
+    local e, wage = player.economy, player.rank and player.rank.pay or 0
+    local pay = Money.salary + wage
+    if e.bank + pay > Money.limit then
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
     local draft = Record.decode(Record.encode(e))
-    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary
+    draft.online, draft.bank = e.online - Money.interval, e.bank + pay
     if commit(exchange.sim, player, draft) then
-        exchange.send(player.id, "econ salary " .. Money.salary)
+        exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))
         keys(exchange, player)
     end
 end

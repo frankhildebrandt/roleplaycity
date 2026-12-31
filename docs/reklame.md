@@ -60,6 +60,33 @@ Ein Schild am Haus oder ein Plakat gibt es für sie nicht.
 | Nadelöhr, Schneider im Nähzimmer des Zweitfadens | Nadelöhr, durch das ein Goldfaden läuft | #23323b | #c9a14a | Antiqua, kursiv |
 | Grundton, Grundausstattung neuer Figuren | Ausgefüllter Kreis über einer Linie | #4b5a5e | #e9e2d3 | Grotesk |
 
+## Dienste auf dem Telefon
+
+Die Technik kommt aus Klint. Telefon und Tablet baut **Fordham**, bekannt vom Radiogeschäft unter dem
+Crosscut Expressway. Das Telefon heißt Fordham One, das Tablet Fordham Slate. Der Funkimpuls sitzt in
+Creme auf der Rückseite und unter **Anzeige**. Oberfläche und Rahmen verwenden Tintenblau
+(#2f3d66) und Messing (#f0b95f).
+
+Diese Dienste tragen in den [Apps](geraete.md#die-übrigen-apps) den Namen einer Firma. Darunter steht
+auf Deutsch, was die App kann. Was Fordham selbst mitliefert, heißt schlicht Telefon, Nachrichten,
+Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder sofort findet.
+
+| Dienst | Zeichen | Grundton | Zeichenfarbe | Schrift |
+| --- | --- | --- | --- | --- |
+| Langford Pay, Zahlungsdienst von Langford Trust für das Konto bei der Inselbank | Stufengiebel | #18272b | #d7b67f | Grotesk |
+| Nash Lens, Kamera von Nash Opticians | Kamera mit runder Linse | #263e40 | #d6c6ab | Grotesk |
+| Novak Time, Uhr von Novak Watch | Zifferblatt | #d9c38b | #213a39 | Grotesk |
+| Marlow Notes, Notizen von Marlow Books | Buchrücken | #e8c5a1 | #493436 | Grotesk |
+| Ledger, Kleinanzeigen der Ledger News | Gefaltete Zeitung | #462e32 | #e7d8b8 | Grotesk |
+| Rookfold Files, Dienstakten von Rookfold Press für Polizei und Klinik, nur auf dem Tablet | Aktenmappe mit drei Buchrücken | #1e3032 | #e39c54 | Grotesk |
+| Tiefgang 12, Umbau und Protokoll der gleichnamigen [Werkstatt](#klint--autohandel-und-werkstätten), nur auf dem Tablet | Drei Schrägstreifen | #212134 | #52ead2 | Grotesk |
+| Rooftalk, Neuigkeiten aus der Stadt und von der Insel | Wassertank auf dem Dach | #3d2c5e | #ffb454 | Grotesk |
+| Mistcast, Wetter aus Mist Wharf | Wolke über zwei Nebelstreifen | #4c6c8c | #eef3f6 | Grotesk |
+
+Rooftalk und Mistcast gibt es nur auf den Geräten. Die übrigen Firmen haben ein Geschäft in
+[Klint](#klint). Novak Time und Marlow Notes tauschen Grundton und Zeichenfarbe, damit sich die
+Kacheln auf dem Startbildschirm unterscheiden.
+
 ## Aushang
 
 Die [acht Plakate](../assets/brands/posters.png) haben das Seitenverhältnis

@@ -3,6 +3,7 @@ local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Templates = require("games.linden.editor.templates")
 local Devices = require("tests.devices")
+local shift = require("tests.shift")
 local sim, devices = Simulation.new(Game), Devices.new(53)
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true}, devices)
 local me, guest = sim:join(1, "Frank"), sim:join(2, "Mira")
@@ -49,6 +50,12 @@ input.mouse = function() return false end
 input.wheel = function() return event.wheel or 0 end
 input.command = function() return false end
 input.codepoint = function() return event.chars and table.remove(event.chars, 1) or 0 end
+
+-- Begin or end a shift and tell the phone about the job.
+function driver.shift(player, id)
+    shift(player, id, sim.world.jobs)
+    service.jobs:tell(player)
+end
 
 function driver.remote(data)
     sim.tick = sim.tick + 30

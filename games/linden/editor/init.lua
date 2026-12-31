@@ -31,7 +31,7 @@ local Roles = require("games.linden.editor.roles")
 local Motifs = require("games.linden.closet.motifs")
 local ZoneRows = require("games.linden.editor.zone_rows")
 local edit = require("games.linden.editor.input")
-local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm}
+local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm, agree = Account.agree}
 Editor.__index = Editor
 
 -- Hex keeps case-sensitive player names distinct on case-insensitive file systems.
@@ -71,9 +71,10 @@ function Editor:open(player, sheet, ink)
     self.mode, self.site = venue(player)
     if sheet or not self.mode then
         self.mode = "sheet"
-        self.sheet, self.preview.zoom = {duty = player.state.duty}, 0
+        local uniform = require("games.linden.duty.ranks").uniform(player.state.duty)
+        self.sheet, self.preview.zoom = {duty = uniform}, 0
         self.preview.player.kcpd = require("games.linden.duty.kcpd").kit(player)
-        self.preview.player.state.duty = player.state.duty
+        self.preview.player.state.duty = uniform
     end
     self:hang()
     self:select(self.mode == "salon" and 4 or 5)
@@ -425,9 +426,10 @@ function Editor:sync(session)
         return
     end
     if self.studio then return self.studio:sync(session, me) end
-    if self.sheet and me and self.sheet.duty ~= me.state.duty then self:finish() end
+    if self.sheet and me and self.sheet.duty ~= require("games.linden.duty.ranks").uniform(me.state.duty) then self:finish() end
     if session.managed then
         self.closet = session.inbox and session.inbox.closet
+        self.wage = session.inbox and session.inbox.job and session.inbox.job.pay or 0
         if self.form and self.form.sync then self.form:sync(session) end
         self.economy = session.inbox and (not session.game or session.game.id == "linden")
         Account.sync(self, session, me)

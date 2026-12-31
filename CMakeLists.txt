@@ -36,14 +36,15 @@ else()
     target_compile_options(rpc-runtime PUBLIC -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(roleplaycity-server native/main.cpp native/picture_pipe.cpp)
+add_executable(roleplaycity-server native/main.cpp native/picture_pipe.cpp native/database.cpp)
 target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
-target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
+target_link_libraries(roleplaycity-server PRIVATE rpc-runtime ${CMAKE_DL_LIBS})
 
 enable_testing()
 # "ctest -L core" checks what costs players progress, access or the connection, and the mechanics everybody uses.
 # Plain "ctest" is the full suite. New suites belong there unless they guard one of these.
-foreach(suite protocol network capacity profiles economy combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+# With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
+foreach(suite protocol database network capacity profiles economy records combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -129,12 +130,17 @@ target_link_libraries(crop-test PRIVATE rpc-cloth rpc-runtime raylib)
 add_test(NAME crop COMMAND crop-test)
 set_tests_properties(crop PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
+add_executable(photo-samples-test tests/photo_samples.cpp native/photo/samples.cpp)
+target_link_libraries(photo-samples-test PRIVATE rpc-runtime)
+add_test(NAME photo-samples COMMAND photo-samples-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
     native/photo/encode.cpp
+    native/photo/samples.cpp
     native/audio/device.cpp
     native/audio/binaural.cpp
     native/audio/tone.cpp
@@ -178,7 +184,7 @@ include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
-              protocol controls identity face editor motion steering animation_turns idle playback audio sound network contacts phone capacity
+              protocol controls identity face editor motion steering animation_turns idle playback audio sound network database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
@@ -200,7 +206,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              touring utility transit convertibles cycles rider rider_transition custom_wheels garage
+              touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
               vehicle_power suspension vehicle_damage instruments stations
               maintenance
               drivetrain
@@ -232,13 +238,13 @@ set_tests_properties(headwear skirts belts bottoms dresses stockings costumes un
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
-    world seating streaming island island_map objects venues klint_airport doors environment
+    world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
-    controls steering playback audio activation spatial muffling radio intercom contacts phone settings editor admin.ui
+    controls steering playback audio activation spatial muffling radio intercom contacts boards records loudspeaker phone settings editor admin.ui
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles
-    vehicles vehicle_power vehicle_damage suspension drivetrain garage maintenance
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage tuning_shop jobs maintenance
     # Shared physics and occupancy
     replication dynamics occupants movable rest
     # Renderer contracts and launcher

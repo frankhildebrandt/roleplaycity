@@ -77,9 +77,10 @@ local function held(world, door, state, players)
     state.holder = nil
 end
 
+-- Lock or unlock the closest door. Only the job that owns it may do so.
 function Doors.lock(world, player, players, radius)
     local door = require("games.linden.klint.kcpd.access").door(world,player)
-    if not door then return false end
+    if not door or not world.locks:may(player, door) then return false end
     if world.open[door.lockId] then
         world.open[door.lockId] = nil
     else

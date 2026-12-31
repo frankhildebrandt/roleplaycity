@@ -1,9 +1,9 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 43, interval = 2, radio = "radio"}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 44, interval = 2, radio = "radio", phone = "phone"}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
-Protocol.stateLimit, Protocol.requestLimit = 1024, 1024
+Protocol.stateLimit, Protocol.requestLimit, Protocol.serviceLimit = 1024, 1024, 8196
 
 -- Each talk spurt starts at zero, then advances from 1 to 255 independently of the call tag.
 function Protocol.audio(packet, line, sequence)
@@ -27,6 +27,11 @@ end
 -- Towards the listeners a radio frame names its speaker, who may be far outside their view.
 function Protocol.relay(id, packet, sequence)
     return string.char(255, id, sequence or 0) .. packet
+end
+
+-- A phone on loudspeaker plays the far end of a call to the people around its carrier.
+function Protocol.aloud(id, gain, packet, sequence)
+    return string.char(254, id, gain, sequence or 0) .. packet
 end
 
 function Protocol.validName(name)

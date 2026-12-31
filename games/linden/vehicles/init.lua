@@ -16,6 +16,7 @@ local Route = require("games.linden.klint.expressway.route")
 local Access = require("games.linden.vehicles.access")
 local Boarding = require("games.linden.vehicles.boarding")
 local Hinges = require("games.linden.vehicles.doors.hinges")
+local Shift = require("games.linden.jobs.shift")
 local Fleet = {drawDamage = require("games.linden.vehicles.damage").draw}
 Fleet.__index = Fleet
 local radius, reach = 0.32, 2.5
@@ -73,11 +74,16 @@ local function slow(car)
     return math.abs(car.speed) < 1 and not Fleet.sliding(car)
 end
 
--- Which seat a player next to the car gets: the wheel if it is free, otherwise the next door. Nobody but its keeper
--- drives a rented car, and nobody boards one that lies on its side. Without a seat, tell whether a door jams.
+-- Nobody but its keeper drives a rented car, and nobody outside of the job drives one of its pool.
+local function entitled(car, player)
+    return (not car.keeper or car.keeper == player) and Shift.drives(car, player)
+end
+
+-- Which seat a player next to the car gets: the wheel if it is free, otherwise the next door. Nobody boards a car that
+-- lies on its side. Without a seat, tell whether a door jams.
 local function vacancy(car, player)
     if car.tumbling then return end
-    local own, jams = not car.keeper or car.keeper == player, false
+    local own, jams = entitled(car, player), false
     if not car.driver and own and door(car, player) < math.huge then
         local entry
         entry, jams = Access.wheel(car, player)
@@ -197,10 +203,6 @@ function Fleet:use(player, players)
     if not place then
         car.righting, self.loose[car] = true, true
         return true
-    end
-    if place == 1 then
-        local garage = player.economy and player.economy.garage
-        Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
     end
     player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor or 0}, nil
     Access.enter(self, car, player, entry)

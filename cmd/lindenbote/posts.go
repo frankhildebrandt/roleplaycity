@@ -28,8 +28,8 @@ func (b *bot) guides() []guide {
 		{"regeln", "Unsere Spielregeln",
 			"**1 · Ein Platz für alle**\nBehandle andere respektvoll. Beleidigungen, Diskriminierung, Belästigung und Drohungen haben hier keinen Platz. Die [Discord-Richtlinien](https://discord.com/guidelines) gelten auch hier.\n\n" +
 				"**2 · Spielt miteinander**\nLass deinem Gegenüber Zeit zum Reagieren und die Freiheit, selbst zu entscheiden. Ein Stopp beendet die Szene. Kläre vorab, ob sich alle mit einem heiklen Thema wohlfühlen.\n\n" +
-				"**3 · Wissen gehört zur Rolle**\nDeine Figur weiß, was sie erlebt hat. Informationen aus Discord und Streams bleiben außerhalb der Rolle. Konflikte zwischen Figuren enden mit der Szene.\n\n" +
-				"**4 · Schützt eure Privatsphäre**\nKeine persönlichen Daten, privaten Chats, Sprachaufnahmen oder Bilder anderer ohne ihre Erlaubnis teilen. Frag vor einer Aufnahme.\n\n" +
+				"**3 · Wissen gehört zur Rolle**\nDeine Figur weiß, was sie erlebt hat. Informationen aus Discord und Streams bleiben außerhalb der Rolle. Im Spiel wird nur **In Character** gesprochen und geschrieben. Persönliche Angaben über echte Menschen gehören nicht hinein. Konflikte zwischen Figuren enden mit der Szene.\n\n" +
+				"**4 · Streams und Privatsphäre**\nDas Spiel darf jederzeit gestreamt und aufgenommen werden, auch mit deiner Stimme. Wer mitspielt, ist damit einverstanden. Außerhalb des Spiels gilt: Keine persönlichen Daten, privaten Chats, Gespräche oder Bilder anderer ohne ihre Erlaubnis teilen.\n\n" +
 				"**5 · Haltet die Insel spielbar**\nKein Spam, keine ungefragte Werbung, keine Cheats und kein Ausnutzen von Fehlern. Melde technische Probleme in {fehlerberichte}. Wende dich bei Konflikten vertraulich an die Serverleitung.", 0xf5ae63},
 		{"einstieg", "Deine ersten Minuten am Lindenkai",
 			first + "\n\n**Anmelden**\nWähle im Launcher **Mit Discord anmelden** und bestätige im Browser den Zugang für dein Discord-Konto. Bleib Mitglied dieses Servers. Der Launcher prüft die Spieldateien und lädt Änderungen. Mit **Spielen** geht es auf die Insel. Das Launcher-Fenster schließt sich beim Spielstart und erscheint nach dem Beenden wieder.\n\n" +

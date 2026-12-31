@@ -19,7 +19,7 @@ return function(client, game)
     local old = scene.graphics
     local code = Options.pack(client.settings.values)
     local function draw(name)
-        client.actors:update(session.players, 1)
+        if not scene.still then client.actors:update(session.players, 1) end
         client:render(clock.now(), name and directory .. "/" .. name .. ".png")
     end
     local function act(name) photo:act(client, name) end
@@ -34,9 +34,10 @@ return function(client, game)
         assert(#sent==1 and sent[1]:match("start ") and session.photos.data==pictures.attachment())
         return session.photos.data
     end
-    local function press(code)
+    local function press(code, keys, wheel)
         local oldInput, focused = input, window.focused
-        input = setmetatable({pressed=function(k) return k==code end, clicked=function() return false end},
+        input = setmetatable({pressed=function(k) return k==code end, clicked=function() return false end,
+                             down=function(k) return keys and keys[k] or false end, wheel=function() return wheel or 0 end},
                              {__index=input})
         window.focused = function() return true end
         local handled = photo:control(client, 1/60)
@@ -45,7 +46,21 @@ return function(client, game)
     end
     local function expose(width)
         local untilTime = clock.now()+40
-        repeat draw() assert(clock.now()<untilTime) until not photo.shot
+        local shot = photo.shot
+        local time
+        repeat
+            draw()
+            if shot.sampling then
+                assert(not time or time == shot.time)
+                time = shot.time
+            end
+            assert(clock.now()<untilTime)
+        until not photo.shot
+        if shot.sampling then
+            local grid = (width == 7680 and 2 or 1) * shot.factor
+            assert(shot.done == grid*grid and shot.done == shot.count)
+            print("PASS spatial grid", width, shot.factor, shot.done)
+        end
         while photo.pending do
             clock.sleep(5)
             photo:update(client)
@@ -53,7 +68,8 @@ return function(client, game)
         end
         local result = assert(photo.last,photo.toast)
         assert(result.share and result.w==width, result.path)
-        assert(scene.graphics==old and not scene.hidden and Options.pack(client.settings.values)==code)
+        assert(scene.graphics==old and not scene.hidden and not scene.still and not scene.photoCamera)
+        assert(Options.pack(client.settings.values)==code)
         print("PASS PNG",result.w,result.h,result.path)
     end
     window.limit(0)
@@ -73,6 +89,53 @@ return function(client, game)
     assert(press(key.enter) and photo.mode=="finder")
     assert(press(string.byte("H")) and photo.hide)
     assert(press(string.byte("3")) and photo.size==3)
+    draw()
+    if window.photoTarget then
+        assert(photo.factor==4 and press(string.byte("B")) and photo.factor==1)
+        click("factor")
+        assert(photo.factor==2 and press(string.byte("B")) and photo.factor==4)
+    end
+    local original = photo.camera
+    for i=1,18 do
+        assert(press(nil, {[string.byte("D")]=true, [key.up]=true, [string.byte("E")]=true}, i==1 and 2 or 0))
+        draw()
+    end
+    assert(math.abs(photo.camera.roll-math.rad(14.4))<1e-6 and photo.camera.pitch < -0.07 and photo.camera.fov == old.fov-6)
+    assert(math.abs(photo.camera.eye.x-camera.eye.x)>0.7)
+    draw("neigung")
+    assert(press(string.byte("X")) and photo.camera.roll==0)
+    click("reset")
+    draw()
+    assert(photo.camera ~= original and math.abs(photo.camera.eye.x-camera.eye.x)<0.001)
+    if window.photoTarget then
+        assert(press(key.enter))
+        draw("belichtung")
+        assert(scene.still and pictures.busy() and pictures.attachment()=="")
+        assert(press(key.escape) and not photo.mode)
+        assert(not pictures.busy() and not scene.still and not scene.photoCamera and scene.graphics==old)
+        assert(window.size()==1280)
+        assert(press(key.f6) and photo.mode=="finder")
+        draw()
+        local admin = inbox.admin
+        assert(photo.unrestricted and press(key.enter))
+        draw()
+        inbox.admin = nil
+        photo:update(client)
+        assert(not photo.mode and not pictures.busy() and not scene.still and scene.graphics==old)
+        act("finder")
+        draw()
+        assert(not photo.unrestricted)
+        local sim = client.sim
+        client.sim = {}
+        draw()
+        assert(photo.unrestricted and not photo:shareable(session))
+        client.sim, inbox.admin = sim, admin
+    end
+    for _=1,10 do
+        assert(press(nil, {[string.byte("Q")]=true, [key.up]=true}))
+        draw()
+    end
+    assert(math.abs(photo.camera.roll+math.rad(8))<1e-6)
     draw("sucher")
     local g = scene.graphics
     assert(g.range==5 and g.shadowSize==4096 and g.antialias==3 and g.grain==2048 and scene.hidden==me.id)

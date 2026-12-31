@@ -7,6 +7,7 @@ local Wind = require("games.linden.environment.wind")
 local Sound = {}
 Sound.__index = Sound
 local clear = {0.17, 0, 0.035, 0, 0}
+local phoneSlot = 50
 local actions = {paid = "coins", bought = "coins", moved = "bag", used = "cap"}
 
 function Sound.new(offline)
@@ -53,19 +54,32 @@ function Sound:locate(source, radius)
     return gain, pan * 0.92
 end
 
+-- The ringtone goes on until somebody answers, the caller gives up or the phone is silenced. The own phone sounds from
+-- the pocket or the hand, so it has no place in the world.
+local function phone(self, hud, inbox)
+    local call = inbox.call
+    local ringing = hud.notifications and call and call.state == "incoming"
+    self.bank:loop(phoneSlot, "action", "ring" .. hud.memory:get("ring"), ringing and 0.75 or 0)
+    if self.now and hud.tone ~= self.tone and hud.tone then self.bank:play("action", hud.tone.name, 0.75) end
+    local alert = inbox.alert
+    if self.now and hud.notifications and alert and alert ~= self.alert and alert.number and alert.app ~= "call" then
+        self.bank:play("action", "ping", 0.6)
+    end
+    self.tone, self.alert = hud.tone, alert
+end
+
 -- A receipt or notification happens once, including while the bag covers the world.
 local function notices(self, inventory, inbox)
     if not inbox then return end
-    local receipt, alert = inbox.economy, inbox.alert
+    local receipt = inbox.economy
     if self.now then
         local sound
         if inventory ~= self.inventory then sound = inventory and "bag" or "zip" end
         if receipt and receipt ~= self.receipt then sound = actions[receipt.status] or sound end
-        if alert and alert ~= self.alert and alert.number then sound = "tap" end
         if inbox.credit and inbox.credit ~= self.credit then sound = "coins" end
         if sound then self.bank:play("action", sound, 0.69) end
     end
-    self.inventory, self.receipt, self.credit, self.alert = inventory, receipt, inbox.credit, alert
+    self.inventory, self.receipt, self.credit = inventory, receipt, inbox.credit
 end
 
 function Sound:update(client, player, time)
@@ -84,6 +98,7 @@ function Sound:update(client, player, time)
         self.suspended = suspended
     end
     notices(self, editor and editor.inventory, client.session.inbox)
+    if client.hud and client.hud.memory and client.session.inbox then phone(self, client.hud, client.session.inbox) end
     self.listener, self.now, self.x, self.z = player, time, player.x, player.z
     if suspended then return end
     local world, avatars = client.world, client.scene.avatars

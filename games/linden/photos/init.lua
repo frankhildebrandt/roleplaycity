@@ -1,3 +1,4 @@
+local Camera = require("games.linden.photos.camera")
 local Draw = require("games.linden.photos.draw")
 local Exposure = require("games.linden.photos.exposure")
 local Layout = require("games.linden.photos.layout")
@@ -6,7 +7,7 @@ local Photo = {}
 Photo.__index = Photo
 
 function Photo.new(fonts)
-    return setmetatable({fonts=fonts, size=2, ultra=true, hide=false}, Photo)
+    return setmetatable({fonts=fonts, size=3, ultra=true, factor=4, hide=false}, Photo)
 end
 
 function Photo:shareable(session)
@@ -24,21 +25,26 @@ local function live(client)
 end
 
 local function restore(self, client)
+    if self.shot then Exposure.release(self.shot) end
+    client.scene.photoCamera, client.scene.still, client.scene.hidden = nil, nil, nil
     if self.original then
         client.scene:configure(self.original)
-        client.scene.lens.eye = nil
         self.original = nil
     end
-    client.scene.hidden = nil
+    if client.scene.lens then client.scene.lens.eye = nil end
 end
 
 function Photo:close(client)
     restore(self, client)
-    self.mode, self.shot, self.message, self.reviewed = nil, nil, nil, nil
+    self.mode, self.shot, self.message, self.reviewed, self.camera = nil, nil, nil, nil, nil
 end
 
 local function notify(self, text)
     self.toast, self.untilTime = text, clock.now()+4
+end
+
+local function unrestricted(client)
+    return client.sim ~= nil or not not client.session.inbox.admin
 end
 
 -- Poll only while the encoder owns a frame. A closed finder never reopens itself.
@@ -50,6 +56,12 @@ function Photo:update(client)
     end
     self.session = session
     if (self.mode or self.shot) and not live(client) then self:close(client) end
+    if self.unrestricted and self.camera and not unrestricted(client) then
+        if self.mode=="finder" then
+            self:close(client)
+            notify(self, "Freier Flug beendet. Du kannst im Umkreis von 10 m fotografieren.")
+        else self.camera = nil end
+    end
     if self.mode=="confirm" and (not self:shareable(session) or not window.focused()) then self.mode="review" end
     if self.toast and clock.now() >= self.untilTime then self.toast = nil end
     if self.sent and self.sent.status~=self.status then
@@ -88,7 +100,7 @@ function Photo:act(client, action)
     if self.mode=="review" then
         if action=="share" and self:shareable(session) then
             self.mode, self.armed = "confirm", clock.now()+0.4
-        elseif action=="redo" then self.mode, self.message = "finder", nil end
+        elseif action=="redo" then self.mode, self.message, self.toast = "finder", nil, nil end
         return
     end
     if self.pending or self.shot then return end
@@ -102,10 +114,14 @@ function Photo:act(client, action)
             notify(self, message)
             return
         end
-        self.shot = Exposure.new(action=="quick", self.size, self.ultra)
+        self.shot = Exposure.new(action=="quick", self.size, self.ultra, self.factor)
         self.sent, self.message, self.toast = nil, nil, nil
     elseif action=="hide" then self.hide = not self.hide
     elseif action=="ultra" then self.ultra = not self.ultra
+    elseif action=="factor" and window.photoTarget then
+        self.factor = not self.ultra and 4 or self.factor==4 and 1 or self.factor*2
+        self.ultra = true
+    elseif action=="reset" then self.camera = nil
     elseif type(action)=="number" then self.size = action end
 end
 
@@ -125,10 +141,12 @@ function Photo:control(client, dt)
     elseif not self.shot and not self.pending then
         if input.clicked(0) then self:act(client,Layout.click(self.mode,input.position()))
         elseif self.mode=="finder" then
-            client.camera:orbit(dt)
+            if self.camera then self.camera:control(client.camera, dt) end
             if pressed(key.enter) or pressed(key.f12) then self:act(client,"shutter")
             elseif pressed(string.byte("H")) then self:act(client,"hide")
             elseif pressed(string.byte("U")) then self:act(client,"ultra")
+            elseif pressed(string.byte("B")) then self:act(client,"factor")
+            elseif pressed(string.byte("R")) then self:act(client,"reset")
             elseif pressed(key.tab) then self:act(client,"last")
             else
                 for i=1,3 do if pressed(48+i) then self:act(client,i) end end
@@ -140,10 +158,23 @@ end
 
 function Photo:prepare(client, player)
     if self.mode=="finder" then
+        if not self.camera then
+            local source = client.camera
+            if not source.eye then source:place(client.world, player) end
+            local fov = (client.scene.graphics or {}).fov or client.scene.style.fov
+            self.camera = Camera.new(source, math.min(100, fov+(source.widen or 0)))
+        end
         if self.ultra and not self.original then
             self.original = client.scene.graphics
             client.scene:configure(quality(client.settings))
         elseif not self.ultra and self.original then restore(self,client) end
+        self.unrestricted = unrestricted(client)
+        if not client.scene.still then
+            local avatar = client.scene.avatars[player.id]
+            local w, h = window.size()
+            self.camera:place(client.world, player, self.unrestricted, avatar and avatar.motion, w/math.max(h,1))
+        end
+        client.scene.photoCamera = self.camera
         client.scene.hidden = self.hide and player.id or nil
     end
     if self.shot then
@@ -159,14 +190,18 @@ end
 function Photo:finish(client)
     local shot = self.shot
     if not shot or not Exposure.finish(shot) then return end
-    self:close(client)
+    restore(self, client)
+    self.shot, self.reviewed = nil, nil
     if not shot.ok then notify(self,"Aufnahme fehlgeschlagen.") return end
     self.pending, self.pendingSession, self.last = true, client.session, nil
     if not shot.quick then self.mode="saving" end
 end
 
 function Photo:render(session)
-    if self.shot then return end
+    if self.shot then
+        if self.shot.camera then Draw.progress(self.fonts, self.shot) end
+        return
+    end
     if self.mode=="finder" then Draw.finder(self)
     elseif self.mode=="saving" then Draw.toast(self.fonts.bold, "Foto wird gespeichert …", nil, 15)
     else Draw.review(self, session) end

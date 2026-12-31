@@ -1,3 +1,5 @@
+local Setting = require("games.linden.vehicles.tuning.setting")
+
 -- Every part a workshop fits, with its price in cents and its effect on the drive. The first choice of a part is always
 -- the factory one. Keep the order, since saved garages store the position in the list, and append new choices.
 --
@@ -77,7 +79,7 @@ function Parts.names(key)
     return names
 end
 
--- Add up the effects of all fitted parts. Missing effects count as zero.
+-- Add up the effects of all fitted parts and of the fine tuning. Missing effects count as zero.
 function Parts.sum(fit)
     local total = setmetatable({}, {__index = function() return 0 end})
     for key, choice in pairs(fit or {}) do
@@ -86,6 +88,7 @@ function Parts.sum(fit)
             if effect ~= "name" and effect ~= "price" and effect ~= "color" then total[effect] = total[effect] + value end
         end
     end
+    Setting.mix(total, fit or {})
     return total
 end
 
