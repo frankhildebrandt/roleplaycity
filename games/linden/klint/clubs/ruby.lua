@@ -3,6 +3,8 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Live = require("games.linden.scenery.traces.models.live")
 local Seating = require("games.linden.klint.hospitality.seating")
 local drape = require("games.linden.klint.clubs.velvet")
+local plinth = require("games.linden.klint.clubs.plinth")
+local Trim = require("games.linden.klint.clubs.trim")
 local Ruby = {stage={x=-4.54,z=-10,w=4.8,d=7.1,y=0.15}}
 local banquettes = {-6.65,-9.85,-13.05}
 local counters = {-2.3,-4.1}
@@ -115,6 +117,7 @@ end
 function Ruby.draw(k,p)
     local a = Ruby.stage
     stage(k:at(a.x,0,a.z,90),p)
+    Trim.boxes(k,banquettes)
     local enamel = M.lacquer+p.brand.color
     k:box(-6.54,2.95,-3.2,0.64,0.2,3.61,enamel)
     for _,z in ipairs(counters) do
@@ -127,8 +130,10 @@ function Ruby.draw(k,p)
         k:bevel(x,0.84,-15.65,0.84,0.04,0.86,brass,0.043,0.008,true)
         k:box(x,0.72,-15.23,0.73,0.026,0.03,amber)
     end
+    for s=-1,1,2 do plinth(k,4.32,-2.63+s) end
     for _,z in ipairs(banquettes) do
-        k:bevel(6.88,2.18,z,0.18,1.21,0.48,brass,0.044,0.06,true)
+        plinth(k,5.91,z,90)
+        k:bevel(6.895,2.18,z,0.21,1.21,0.48,brass,0.044,0.06,true)
         for i=-1,1 do
             local h = 1.06-math.abs(i)*0.33
             k:post(6.77,2.18-h/2,z+i*0.122,0.044,h,amber,nil,10)
