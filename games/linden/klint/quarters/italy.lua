@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Patina = require("games.linden.klint.quarters.patina")
+local Cloth = require("games.linden.klint.quarters.cloth")
 local iron, brass = M.iron+0x293535, M.iron+0xc99455
 local linen, porcelain, light = M.wear+0xefdfbd, M.lacquer+0xffefd7, 0x01ffcf83
 local stone, wood = M.concrete+0xe2cca9, M.planks+0x925533
@@ -172,15 +173,6 @@ local function enoteca(k)
     end
 end
 
--- Fold the kitchen towel around the brass nosing. Its woven stripe continues over the fold.
-local function towel(k,ink)
-    k:box(0,0.006,-0.145,0.25,0.012,0.31,linen)
-    k:box(0,-0.153,0,0.25,0.306,0.02,linen)
-    Paint.sheet(k,-0.073,0.017,-0.145,0.027,0.31,ink)
-    Paint.face(k,-0.073,-0.147,0.016,0.027,0.318,ink)
-    for i=0,1 do Paint.face(k,0,-0.249-i*0.032,0.022,0.25,0.016,ink) end
-end
-
 -- The two 2.69 m bays flank each shutter. Use the inner sill opposite any print case.
 local function frontage(side,cloth,depth,display,lights)
     return function(k,b)
@@ -196,7 +188,7 @@ local function frontage(side,cloth,depth,display,lights)
             display(sill:at(0,1.047,0.222))
             Patina.chip(sill,side*(depth-1),1.018,0.385,0.47,0.055,M.iron+0x596052)
             if display==pasta or display==deli or display==bakery then
-                towel(sill:at(-side*0.904,1.0465,0.391),M.wear+cloth)
+                Cloth.towel(sill:at(-side*0.904,1.0465,0.357),linen,M.wear+cloth,side)
             elseif display==espresso or display==enoteca then
                 local stain = display==espresso and M.wear+0x855438 or M.wear+0x894637
                 local x = display==espresso and 0.83 or -0.83
