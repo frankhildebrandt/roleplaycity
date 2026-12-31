@@ -10,6 +10,7 @@ local Game = require("games.linden")
 local Avatar = require("games.linden.avatar")
 local Sites = require("games.linden.klint.clubs.sites")
 local Bartenders = require("games.linden.klint.clubs.bartenders")
+local DJs = require("games.linden.klint.clubs.djs")
 local Fixtures = require("games.linden.scenery.fixtures")
 local Look = require("games.linden.character.look")
 
@@ -25,6 +26,14 @@ local bars = {
     velvetfinch={front=-15.22,plinth=-15.145,
         walks={{0,-16.1,-4.05,-16.1},{-4.05,-16.1,-5.4,-16.1},{0,-15.71,-3.21,-15.71}},
         things={{-3.36,-14.94,0.07,0.07},{-4.05,-14.62,0.069,0.069}}},
+}
+
+-- Measured on the drawn models, right of the DJ and ahead: the middle of the record and both controls, the latter as
+-- {right, ahead, half width, half depth}. "desk" is the face of the booth.
+local decks = {
+    rubyrooms={record={0.176,0.59},controls={{0.025,0.448,0.021,0.021},{0.176,0.59,0.157,0.157}},desk=0.25},
+    aftercut={record={0.086,0.67},controls={{-0.312,0.61,0.0275,0.0135},{-0.312,0.451,0.019,0.019}},desk=0.29},
+    velvetfinch={record={-0.194,0.66},controls={{0.327,0.58,0.0275,0.0135},{0.327,0.421,0.019,0.019}},desk=0.315},
 }
 
 local function near(a,b,limit,message)
@@ -82,7 +91,8 @@ local function skins(avatar)
     local clothes = {}
     for _,part in ipairs(avatar.parts) do
         local name = part.mesh.name
-        if name:match("^top%d") or name:match("^openCoat%d") or name:match("^bottom%d") or name:match("^shoe%d") then
+        if name:match("^top%d") or name:match("^openCoat%d") or name:match("^bottom%d") or name:match("^shoe")
+            or name:match("^upper%d") or name:match("^jacket%d") or name:match("^trousers%d") then
             for _,p in ipairs(points(avatar.pose,part.mesh.path,name)) do
                 if not (p.joint:match("arm") or p.joint:match("hand") or p.joint:match("clavicle")) then
                     clothes[#clothes+1] = p
@@ -170,6 +180,61 @@ local function reach(set)
     end
 end
 
+-- Fingertips rest on the record or on a control whenever a hand is down. The tone arm keeps its room.
+local function decked(set,deck,all,used)
+    local a,work,touch,low = set.actor,set.work,{},{l=9,r=9}
+    local mx,mz = unpack(deck.record)
+    for _,p in ipairs(all) do
+        local x,y,z = place(set.avatar.motion,p)
+        local dx,dz,c,s = x-a.x,z-a.z,math.cos(a.yaw),math.sin(a.yaw)
+        local right,ahead,side = dx*c-dz*s,-dx*s-dz*c,p.joint:match("_([lr])$")
+        assert(not (y<set.record+0.049 and right>mx+0.183 and right<mx+0.25 and math.abs(ahead-mz)<0.18),
+            a.name.." bends the tone arm")
+        low[side] = math.min(low[side],y)
+        touch[#touch+1] = {side=side,right=right,ahead=ahead,y=y}
+    end
+    for side,hand in pairs({l=work.left,r=work.right}) do near(low[side],hand.y,0.0015,a.name.." hand "..side) end
+    local cue,mix = "r","l"
+    if work[set.deck.cue]==work.left then cue,mix = mix,cue end
+    for _,p in ipairs(touch) do
+        if p.y<low[p.side]+0.002 then
+            if p.side==cue and p.y<set.record+0.002 then
+                assert((p.right-mx)^2+(p.ahead-mz)^2<0.157^2,a.name.." cues beside the record")
+                used.record = true
+            end
+            for i,c in ipairs(deck.controls) do
+                local height = set.deck[i==1 and "from" or "to"][2]
+                if p.side==mix and p.y<height+0.002 and math.abs(p.right-c[1])<c[3] and math.abs(p.ahead-c[2])<c[4] then
+                    used[i] = true
+                end
+            end
+        end
+    end
+    assert(low[cue]>set.record-0.0015 and low[mix]>math.min(set.deck.from[2],set.deck.to[2])-0.0015)
+end
+
+-- A set of forty seconds covers every touch and every change between the controls.
+local function performance(djs,set,site,deck)
+    local a,pass,used = set.actor,recorder(),{}
+    local handSkin,clothes
+    set.record = site.dj.platter
+    for frame=0,40*30 do
+        djs:draw(pass,{x=a.x+2,y=1.7,z=a.z},200+frame/30)
+        if not handSkin then handSkin,clothes = skins(set.avatar) end
+        if frame%11==0 and frame>30 then
+            decked(set,deck,handSkin,used)
+            reach(set)
+            if frame%88==0 then
+                for _,p in ipairs(clothes) do
+                    local x,y,z = place(set.avatar.motion,p)
+                    assert(y>0.9 or -(x-a.x)*math.sin(a.yaw)-(z-a.z)*math.cos(a.yaw)<deck.desk,a.name.." stands in the desk")
+                end
+            end
+        end
+    end
+    assert(used.record and used[1] and used[2],a.name.." never touches the record and both controls")
+end
+
 -- Angle between the nose and a point in the room.
 local function gaze(set,x,y,z)
     local m = set.avatar.motion
@@ -234,7 +299,7 @@ local function passes()
 end
 
 local world = require("engine.world").new(Game.layout)
-local bartenders,outfits = Bartenders.new(),{}
+local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
 assert(#bartenders==3 and #Fixtures.new().bartenders==3)
 for i,site in ipairs(Sites) do
     local set = bartenders[i]
@@ -248,5 +313,6 @@ for i,site in ipairs(Sites) do
     end
     presence(world,set,site,bars[site.id])
     shift(bartenders,set,site,bars[site.id])
+    performance(djs,djs[i],site,decks[site.id])
 end
-print(("Klint clubs · 3 bartenders with planted hands, clear walkways and shared passes, %.2f ms per frame"):format(passes()))
+print(("Klint clubs · 3 bartenders and 3 DJs with hands on their work, clear walkways and shared passes, %.2f ms per frame"):format(passes()))
