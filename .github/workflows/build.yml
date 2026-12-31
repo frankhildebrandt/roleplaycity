@@ -69,7 +69,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libluajit-5.1-dev libopus-dev ninja-build pkg-config libgtk-3-dev \
+          sudo apt-get install -y --no-install-recommends luajit libluajit-5.1-dev libopus-dev ninja-build pkg-config libgtk-3-dev \
             libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
             libxinerama-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
@@ -83,9 +83,10 @@ jobs:
           sudo -u postgres createuser "$USER"
           sudo -u postgres createdb --owner="$USER" roleplaycity
           echo "RPC_TEST_DATABASE=host=/var/run/postgresql dbname=roleplaycity user=$USER" >> "$GITHUB_ENV"
-      # Pull requests run the core. Every push, and so every release, has to pass the full suite.
+      # Every push, and so every release, has to pass the full suite on Linux. The label native marks the compiled checks
+      # that depend on the compiler and processor. Mac, Windows and pull requests run them together with the core.
       # The Mac runner has three cores, the others four. Suites that race the clock still run alone, see CMakeLists.txt.
-      - run: ctest --test-dir build -C Release --parallel 3 --output-on-failure ${{ github.event_name == 'pull_request' && '-L core' || '' }}
+      - run: ctest --test-dir build -C Release --parallel 3 --output-on-failure ${{ (github.event_name == 'pull_request' || runner.os != 'Linux') && '-L "core|native"' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater
         if: runner.os != 'Windows'
         run: RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...

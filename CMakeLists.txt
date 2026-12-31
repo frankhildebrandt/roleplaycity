@@ -43,6 +43,7 @@ target_link_libraries(roleplaycity-server PRIVATE rpc-runtime ${CMAKE_DL_LIBS})
 enable_testing()
 # "ctest -L core" checks what costs players progress, access or the connection, and the mechanics everybody uses.
 # Plain "ctest" is the full suite. New suites belong there unless they guard one of these.
+# The label native marks compiled checks outside the core. The CI runs the full suite on Linux, and both labels everywhere.
 # A time limit only ends a hanging suite. Shared runners need up to three times as long as a Mac at the desk.
 set(suite_timeout 60)
 set(long_suite_timeout 300)
@@ -312,6 +313,11 @@ endforeach()
 # Start the longest suites first, otherwise they leave the other cores idle at the end.
 set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples)
+if(TARGET lamp-shadow-edges-test)
+    list(APPEND native_suites lamp_shadow_edges)
+endif()
+set_tests_properties(${native_suites} PROPERTIES LABELS native)
 set_tests_properties(audio sound footsteps PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals

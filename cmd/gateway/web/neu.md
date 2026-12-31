@@ -1,25 +1,24 @@
-# Klint bei Nacht · Drei Clubs und ein neuer Tanz
+# Klint im Detail · Neue Schritte, volles Gras und der Laufsteg
 
-**Auf die Tanzfläche**
-• Im **Aftercut** tanzt du auf den beiden Hälften einer Schallplatte. Vom Anleger Mist Wharf bringt dich die Linie **05** zum Ravenmere Park. Du findest den Eingang an der 21 Civic Avenue.
-• Im **Velvet Finch** kannst du vom Samtsofa aus das runde Tanzparkett überblicken. Nimm ab Klint Central die **02** nach Crown Point und geh zur 9 Crown Street.
-• In den **Ruby Rooms** stehen die Bistrotische direkt an der Varietébühne. Fahr ab Klint Central mit der **03** nach Slate Row. Von dort geht es zur 7 East Cut Avenue in der Ruby Alley.
+**Klint aus der Nähe**
+• Hinter allen Erdgeschossfenstern der Altstadt siehst du jetzt eingerichtete Räume. Rolltore haben echte Lamellen, lackiertes Metall zeigt Pinselspuren.
+• Innenwände scheinen nicht mehr durch die Fassaden der Wohnhäuser. In den Wohnungen schließen Wandecken und Fußleisten sauber ab.
+• An Klints Satteldächern hängen jetzt Dachrinnen mit Fallrohren. Bei den Küstenvillen auf Breakers bleiben die Fenster auch aus der Ferne gefüllt.
+• Die **East Cut Bridge** steht auf neuen Endstreben. Enge Kurven in Klint sind samt Bordstein und Markierung rund.
 
-Alle drei Clubs findest du auf der Karte unter **Unterhaltung**. Am Halteschild öffnest du den Busplan mit **N**. Mit den Pfeiltasten wechselst du Linie und Ziel, mit **Enter** steigst du ein.
+**Ruby Rooms ist umgebaut**
+In der 7 East Cut Avenue ist jetzt ein Stripclub. Von der Lobby mit Garderobe gehst du links am Samtvorhang vorbei in die dunkle Halle mit Laufsteg. Drinks gibt es links vorn an der Bar, neben der Bühne liegen vier Kabinen. Ab Klint Central bringt dich die Linie **03** nach Slate Row.
 
-**Erst an die Bar, dann tanzen**
-• Stell dich vor die Theke oder setz dich mit **E** auf einen der Hocker am Tresen. Drück **I** und dann **B**. Unter **Vor Ort** legst du Getränke in den Korb und bezahlst bar oder mit Karte. Im Velvet Finch gibt es auch Cappuccino.
-• Zum Tanzen brauchst du freie Hände. Steh auf, bleib kurz stehen und wähle mit **J** oder **RB** die Geste **Tanzen**. Du kannst zusammen mit anderen tanzen. Sobald du losgehst, endet nur dein eigener Tanz.
-• An den Clubtüren hörst du den Unterschied zwischen einer offenen und einer geschlossenen Tür auch beim Flüstern. Die Türrahmen begrenzen jetzt auch die Fotokamera.
+**Du hörst, was du trägst**
+• Stiletto, Blockabsatz, Lederschuh, Stiefel, Sneaker, Sandale und nackte Füße klingen jetzt verschieden. Auch der Boden zählt, von Asphalt über Holz bis Gras, Sand und Schnee.
+• Figuren gehen mit gestreckteren Beinen. Mit hohen Absätzen werden die Schritte kürzer und schmaler.
 
-**Lindenholm am Morgen**
-• Im Café Linde liegen noch die Krümel vom Frühstück. Im Autohaus kannst du neben dem Lackfächer die Polstermuster ansehen. Im Sägewerk Balkenbruch führen zwei Reifenspuren durch die Halle. Achte beim Rangieren auf die Stahlfüße an den Toren.
-• Auf nassen Straßen flimmern die Lichtreflexe beim Bewegen der Kamera weniger. Unter Dächern bleibt der Asphalt trocken. In mehrstöckigen Häusern fällt weniger Licht durch die Geschossdecken.
+**Unterwegs**
+• Die Kamera folgt dir auf Treppen ruhiger und bleibt unter der Decke deiner Etage. In engen Treppenhäusern wechselt sie öfter in die Ich-Sicht.
+• Türen schwingen sichtbar auf, und deine Figur macht beim Öffnen Platz.
+• Das Gras wächst dichter und reicht gleichmäßig bis 95 Meter weit. Auf Wiesen kostet das etwas Bildrate. Wird es zu langsam, stell die Grafik in den Einstellungen eine Stufe niedriger.
+• Die Schatten von Lampen haben weichere Kanten. Mit Tiefenschärfe bleibt deine eigene Figur scharf.
 
-**Schneller ins Spiel**
-Beim ersten Start nach einem Grafikupdate bereitet das Spiel mehrere Grafikprogramme gleichzeitig vor. Auf dem getesteten Mac verkürzt das die Wartezeit vor dem Verbinden. Wenn mehrere Personen gleichzeitig in Sicht kommen, lädt das Spiel die nächsten zuerst und gibt ungenutzte Texturen wieder frei.
-
-**Mit dem Gamepad unterwegs**
-• Im Auto setzt du den Blinker mit einem Druck auf den linken oder rechten Stick. Drück beide für den Warnblinker.
-• Zu Fuß wechselst du mit **Steuerkreuz rechts** oder **0** durch die Waffen auf deiner Schnellleiste. Nach der letzten hast du wieder die Hände frei. Am Bushalt öffnet das Steuerkreuz rechts mit leeren Händen den Busplan.
-• Mit **LT** hebst du eine gezogene Waffe. Halte **LT** und drücke **RT** zum Angreifen.
+**Bekannt**
+• Im Aftercut zeigt der Ring um die Tanzfläche Rostflecken, die dort nicht hingehören.
+• Gras kann in der Ferne leicht flimmern. Am ruhigsten wird es mit der Kantenglättung **TAA**.
