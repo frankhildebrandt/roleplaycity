@@ -1,6 +1,7 @@
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
+local ring = require("games.linden.scenery.traces.ring")
 local M = {}
 
 function M.sandburg(k)
@@ -21,6 +22,23 @@ function M.sandfoermchen(k)
         local x,z = math.cos(i*math.pi*0.4),math.sin(i*math.pi*0.4)
         k:tube(x*0.057,0.027,z*0.057, x*0.162,0.013,z*0.162, 0.027,0.013,4,C.coral)
     end
+end
+
+-- The packed sand keeps the five points of the mould except for one crumbled tip.
+function M.sandstern(k)
+    local x,z,h = 0.152,0,0.023
+    for i = 1, 10 do
+        local a = i*math.pi/5
+        local r = i == 6 and 0.105 or (i%2 == 0 and 0.152 or 0.067)
+        local u,v = math.cos(a)*r,math.sin(a)*r
+        local y = i == 6 and 0.011 or (i%2 == 0 and 0.023 or 0.042)
+        k:tri(x,0,z, x*0.82,h,z*0.82, u,0,v,0xb79059)
+        k:tri(u,0,v, x*0.82,h,z*0.82, u*0.82,y,v*0.82,0xb79059)
+        k:tri(0,0.051,0, u*0.82,y,v*0.82, x*0.82,h,z*0.82,0xd1ad71)
+        x,z,h = u,v,y
+    end
+    k:post(-0.109,0,-0.079, 0.023,0.021,0xc39c63,0.011,5)
+    k:post(-0.144,0,-0.068, 0.014,0.013,0xb79059,0,4)
 end
 
 function M.badetuch(k)
@@ -57,14 +75,19 @@ function M.schnorchel(k)
     for s = -1, 1, 2 do P.sheet(k,-0.031+s*0.044,0.073,0.058, 0.073,0.066,C.mint,s*7) end
 end
 
+-- The flattened underside follows the beach slope. The valve sits on the crown.
+local inflatable = {
+    {0.302,0}, {0.345,0.066}, {0.33,0.126}, {0.283,0.161},
+    {0.245,0.161}, {0.198,0.126}, {0.183,0.066}, {0.226,0},
+}
+
+local function stripes(i)
+    return i%4 == 0 and C.cream or C.yellow
+end
+
 function M.schwimmring(k)
-    for i = 1, 12 do
-        local a = i*math.pi/6
-        k:rod(0.264*math.cos(a),0.081,0.264*math.sin(a),
-              0.264*math.cos(a+math.pi/6),0.081,0.264*math.sin(a+math.pi/6),
-              0.081,i%3 == 0 and C.cream or C.yellow,6)
-    end
-    k:post(0.26,0.161,0, 0.014,0.024,C.red,0.014,5)
+    ring(k,inflatable,16,stripes)
+    k:post(0.264,0.161,0, 0.014,0.024,C.red,0.014,5)
 end
 
 function M.strandtasche(k)
@@ -98,6 +121,54 @@ function M.treibholz(k)
     k:tube(-0.417,0.057,-0.021, 0.349,0.041,0.037, 0.057,0.037,6,0xb79a73)
     k:tube(-0.017,0.048,0.007, 0.199,0.096,-0.172, 0.039,0.009,5,0xa28b6b)
     k:tube(0.14,0.029,0.016, 0.29,0.022,0.143, 0.026,0.003,5,0xb19976)
+end
+
+-- Fold each fork of the wrack along its midrib. The paired air bladders sit on the folds.
+local function frond(k,x,z,u,v,h)
+    local a,b = (x+u)/2,(z+v)/2
+    local w,d = (v-z)*0.154,(x-u)*0.154
+    k:tri(x,0.002,z, a-w,0.004,b-d, a,h,b,0x697039)
+    k:tri(a-w,0.004,b-d, u,0.002,v, a,h,b,0x697039)
+    k:tri(x,0.002,z, a,h,b, a+w,0.004,b+d,0x595632)
+    k:tri(a,h,b, u,0.002,v, a+w,0.004,b+d,0x595632)
+end
+
+function M.blasentang(k)
+    frond(k,0,-0.251, 0.032,-0.056,0.019)
+    frond(k,0.032,-0.056, -0.034,0.069,0.028)
+    frond(k,-0.034,0.069, -0.148,0.179,0.012)
+    frond(k,-0.034,0.069, 0.019,0.222,0.024)
+    frond(k,0.032,-0.056, 0.151,0.042,0.017)
+    frond(k,0.151,0.042, 0.184,0.171,0.029)
+    frond(k,0.151,0.042, 0.27,0.009,0.013)
+    for s = -1, 1, 2 do
+        k:ball(0.016+s*0.019,0.016,-0.154, 0.021,0x958141,0.016)
+        k:ball(0.092+s*0.011,0.013,-0.007-s*0.014, 0.018,0x847337,0.013)
+    end
+end
+
+function M.netzschwimmer(k)
+    k:tube(-0.137,0.069,0, -0.056,0.069,0, 0.032,0.069,8,0xcc6c43)
+    k:rod(-0.056,0.069,0, 0.056,0.069,0, 0.069,C.paper,8)
+    k:tube(0.056,0.069,0, 0.137,0.069,0, 0.069,0.032,8,0xcc6c43)
+    k:cord(0.011,C.teal,{-0.137,0.069,0, -0.195,0.011,0.039, -0.308,0.011,0.021})
+    k:cord(0.011,C.teal,{0.137,0.069,0, 0.188,0.011,-0.014, 0.217,0.011,-0.092})
+    for i = -1, 1 do
+        k:tube(0.217,0.011,-0.092, 0.226+i*0.038,0.003,-0.158-i*0.016, 0.005,0,3,C.mint)
+    end
+end
+
+-- A small gull crossed the sand towards the sea (+X), alternating its webbed feet.
+function M.moewentritte(k)
+    for i = -2, 2 do
+        local x,z = i*0.183,0.039*(i%2*2-1)+i*i*0.013
+        local v = z+i*0.006
+        k:tri(x,0.005,z, x+0.053,0.005,v+0.041, x+0.043,0.005,v+0.013,0xab8859)
+        k:tri(x,0.005,z, x+0.043,0.005,v+0.013, x+0.078,0.005,v,0xb99864)
+        k:tri(x,0.005,z, x+0.078,0.005,v, x+0.043,0.005,v-0.013,0xb99864)
+        k:tri(x,0.005,z, x+0.043,0.005,v-0.013, x+0.055,0.005,v-0.037,0xab8859)
+        k:tri(x,0.005,z, x+0.045,0.009,v+0.046, x+0.053,0.005,v+0.041,0xe0c18c)
+    end
 end
 
 function M.muschelfund(k)
