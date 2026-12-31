@@ -1,4 +1,5 @@
 local Deck = require("games.linden.klint.homes.facade.deck")
+local Gutters = require("games.linden.klint.homes.facade.gutters")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
 local Lodge = require("games.linden.klint.homes.facade.lodge")
@@ -43,7 +44,9 @@ end
 
 local function pitched(k,b,y,colors)
     local rise = b.d*(b.type=="row" and 0.27 or 0.34)
-    k:gable(0,0,b.w+(b.shared and 0 or 0.5),b.d+0.6,y,y+rise,colors.wall,colors.roof,true)
+    local length,overhang = b.w+(b.shared and 0 or 0.5),0.3
+    k:gable(0,0,length,b.d+2*overhang,y,y+rise,colors.wall,colors.roof,true)
+    Gutters.draw(k,b,y,length,overhang)
     if k.detail>1 then return end
     local x = (b.seed%2-0.5)*(b.w-1.4)
     k:box(x,y+rise*0.75,-b.d*0.16,0.62,rise+1.1,0.62,M.exterior(M.brick)+0x74463a)

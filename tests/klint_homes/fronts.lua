@@ -141,7 +141,7 @@ for _,b in ipairs(Stock.all()) do
     for detail=1,3 do draw(b,detail) end
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
--- The original meshes had 380052 faces. Allow 6500 for the fittings and 2500 for the round drains.
-assert(nearFaces<389052 and plants>25 and switches>60 and linen>0)
+-- The original meshes had 380052 faces. Allow 6500 for the fittings, 2500 for the round drains and 10000 for the gutters.
+assert(nearFaces<399052 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))
