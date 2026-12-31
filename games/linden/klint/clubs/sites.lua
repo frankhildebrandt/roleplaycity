@@ -1,22 +1,30 @@
+local Routes = require("games.linden.klint.transit.routes")
 local sites = {}
 local arrival = 1.86
-local sidewalk = {}
+local rows = {1.65,2.35,0.95,3.05}
 
--- Spread large parties along the 3.5 m pavement. The last row beside the shopfront clears the bus shelter.
-for column=0,16 do
-    for _,row in ipairs({0,1,-1,2}) do
-        for s=-1,1,2 do sidewalk[#sidewalk+1] = {s*(column+0.5)*0.65,row*0.65} end
+-- Fill both sides of the entrance along the continuous pavement, short of the dropped kerbs.
+-- Leave the whole bus stop free for boarding and getting up from the bench.
+local function sidewalk(x,street)
+    local offsets = {}
+    for distance=1.65,math.max(street.west,street.east),0.65 do
+        for _,depth in ipairs(rows) do
+            for side=-1,1,2 do
+                local u = side*distance
+                if u>=-street.west and u<=street.east and (not street.stop or math.abs(x+u-street.stop.x)>3.75) then
+                    offsets[#offsets+1] = {u,depth-arrival}
+                end
+            end
+        end
     end
-end
-for column=11,16 do
-    for s=-1,1,2 do sidewalk[#sidewalk+1] = {s*(column+0.5)*0.65,-1.3} end
+    return offsets
 end
 
 -- Map arrivals face the doors from the pavement. The rooms start at the threshold.
-local function add(id,address,x,z,door,kind,brand,dj)
+local function add(id,address,x,z,door,kind,brand,dj,street)
     local site = {
         id=id, address=address, name=brand.name, description=kind.." · "..address,
-        x=x, z=z+arrival, yaw=0, fixed=true, distance=arrival, arrivalOffsets=sidewalk,
+        x=x, z=z+arrival, yaw=0, fixed=true, distance=arrival, arrivalOffsets=sidewalk(x,street),
         brand=brand, light=brand.light, hospitality=true, dj=dj,
         origin={x=x, y=0, z=z, yaw=0, c=1, s=0, door=door},
     }
@@ -25,13 +33,16 @@ end
 
 add("rubyrooms","7 East Cut Avenue",-226,11869,16180001,"Varieté-Bar in Ruby Alley",
     {name="Ruby Rooms",mark="stone",font="serif",color=0x471920,ink=0xff9a86,light=0xe52029},
-    {name="Jo Ellis",x=-5.4,z=-16.33,yaw=math.pi,platter=0.996})
+    {name="Jo Ellis",x=-5.4,z=-16.33,yaw=math.pi,platter=0.996},
+    {west=13,east=13})
 add("aftercut","21 Civic Avenue",292,11965,16180002,"Tanzclub in Press Lane",
     {name="Aftercut",mark="record",font="bold",color=0x1c203c,ink=0x57f5d5,light=0x3bded7},
-    {name="Cam Brooks",x=5.54,z=-10.51,yaw=math.pi/2,platter=1.156})
+    {name="Cam Brooks",x=5.54,z=-10.51,yaw=math.pi/2,platter=1.156},
+    {west=21,east=8})
 -- The shelter and its four seats occupy the centre bays of the tower.
 add("velvetfinch","9 Crown Street",428.5,12349,16180003,"Nachtsalon in Crown Point",
     {name="Velvet Finch",mark="finch",font="serif",color=0x143635,ink=0xf5cc81,light=0xffbb66},
-    {name="Rae Nolan",x=5.06,z=-8.59,yaw=math.pi/2,platter=1.156})
+    {name="Rae Nolan",x=5.06,z=-8.59,yaw=math.pi/2,platter=1.156},
+    {west=8.5,east=29.5,stop=Routes.stops.crown})
 
 return sites
