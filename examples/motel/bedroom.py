@@ -85,22 +85,6 @@ def leg(m, foot, shoulder, radius, ferrule, *, flare=1, last=1):
         m.put(CEDAR, wood, first=level, last=level)
 
 
-def nightstand(m):
-    for x in (-.219, .219):
-        for y in (-.171, .171):
-            leg(m, (x, y), (x*.88, y*.89, .154), .028, .036)
-        m.box(finishes.JOINERY, (x, 0, .331), (.042, .42, .391), .009, 1)
-    m.box(finishes.BIRCH, (0, 0, .545), (.532, .465, .05), .01)
-    m.box(OAK, (0, 0, .438), (.464, .406, .166), last=1)
-    m.box(finishes.BIRCH, (0, 0, .156), (.466, .41, .042), last=1)
-    m.box(PETROL, (0, -.212, .439), (.424, .039, .135), .014, 1)
-    m.disk(BRONZE, (0, -.235, .439), .035, .012, "y", sides=20, last=0)
-    m.disk(BRASS, (0, -.247, .439), .016, .029, "y", sides=16, last=0)
-    m.oval(BRASS, (0, -.26, .439), (.028, .013, .028), 0, sides=16)
-    m.box(OAK, (0, 0, .283), (.49, .425, .523), first=2)
-    m.solid("schrank", (0, 0, .285), (.52, .45, .57))
-
-
 def lamp(m):
     m.disk(BRONZE, (0, 0, .018), .102, .036, sides=24, last=1)
     turned(m, finishes.CELADON, [(.083, .016), (.101, .046), (.109, .072),
@@ -151,16 +135,3 @@ def chair(m):
         m.oval(MINT, (side*.109, .224, .769), (.019, .01, .019), 0, sides=12)
     m.box(OAK, (0, 0, .156), (.601, .49, .312), first=2)
     m.solid("sessel", (0, .018, .492), (.774, .708, .984))
-
-
-def table(m):
-    """Keep the inlaid surface at 557 mm and all three splayed legs at every distance."""
-    turned(m, finishes.VENEER, [(.311, .478), (.325, .481), (.332, .489), (.333, .499),
-           (.333, .535), (.33, .546), (.324, .553), (.315, .557)],
-           (0, 2, 4, 7), (0, 7), sides=40, top=finishes.tabletop)
-    m.disk(GOLD, (0, 0, .528), .336, .009, sides=40, last=0)
-    for i in range(3):
-        c, s = cos(tau*i/3), sin(tau*i/3)
-        leg(m, (.244*c, .244*s), (.147*c, .147*s, .498), .031, .048, flare=1.32, last=2)
-        m.disk(WALNUT, (.147*c, .147*s, .468), .057, .028, sides=16, last=0)
-    m.solid("tisch", (0, 0, .2785), (.604, .604, .557))

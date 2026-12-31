@@ -8,8 +8,15 @@ import numpy as np
 from greenware.geom import profile_circle, rounded_path
 from PIL import Image, ImageDraw
 
+from examples.finish import MATTE, dress, normals, packed
 from examples.glow import emit, unwrap
 from objects.output import Batch, Output
+
+
+def padded(image):
+    """Keep colour and surface data aligned across the eight-pixel bleed."""
+    data = np.pad(np.asarray(image), ((8, 8), (8, 8), (0, 0)), mode="edge")
+    return Image.fromarray(data)
 
 
 class Atlas:
@@ -29,7 +36,25 @@ class Atlas:
         elif finish not in self.images:
             self.images[finish] = finish()
 
-    def bake(self, out):
+    def maps(self, size, rects, finishes):
+        """Use the same UVs for brass, glaze and paper. Only textured relief needs full resolution."""
+        orm = Image.new("RGB", size, MATTE)
+        relief = any(f.depth for f in finishes.values())
+        normal = Image.new("RGB", size, (128, 128, 255)) if relief else None
+        for key, finish in finishes.items():
+            (x, y), (w, h) = rects[key]
+            box = (x-8, y+h-8, x+w+8, y+8)
+            if finish.depth:
+                image = self.images[key]
+                orm.paste(padded(packed(image, finish)), box)
+                normal.paste(padded(normals(image, finish)), box)
+            else:
+                orm.paste(finish.packed, box)
+        if not relief:
+            orm = orm.resize((size[0]//4, size[1]//4), Image.Resampling.NEAREST)
+        return orm, normal
+
+    def bake(self, out, finishes):
         width = max([128] + [image.width + 16 for image in self.images.values()])
         top = 16 * ((len(self.colors) + 7) // 8)
         height = top + sum(image.height + 16 for image in self.images.values())
@@ -41,8 +66,7 @@ class Atlas:
             draw.rectangle((x, y, x + 15, y + 15), fill=color)
             rects[color] = ((x + 8, y + 8), (0, 0))
         for key, image in self.images.items():
-            extended = np.pad(np.asarray(image), ((8, 8), (8, 8), (0, 0)), mode="edge")
-            canvas.paste(Image.fromarray(extended), (0, top))
+            canvas.paste(padded(image), (0, top))
             rects[key] = ((8, top + 8 + image.height), (image.width, -image.height))
             top += image.height + 16
         data = BytesIO()
@@ -51,6 +75,8 @@ class Atlas:
         texture = out.add("textures", {"source": image})
         for strength in self.strengths:
             finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture}, "metallicFactor": 0}}
+            if finishes and not strength:
+                dress(out, finish, *self.maps(canvas.size, rects, finishes))
             out.add("materials", emit(out, finish, strength) if strength else finish)
         return {key: np.array(rect) / canvas.size for key, rect in rects.items()}
 
@@ -80,6 +106,7 @@ def triangles(shape, level, rect=None, top=None):
 class Model:
     def __init__(self):
         self.atlas = Atlas()
+        self.finishes = {}
         self.uv_rects = {}  # Optional material coordinates for animated surfaces.
         self.parts = []
         self.boxes = {}
@@ -122,7 +149,7 @@ class Model:
 
     def encode(self):
         out = Output()
-        rects = self.atlas.bake(out)
+        rects = self.atlas.bake(out, self.finishes)
         rects.update(self.uv_rects)
         for level in range(3):
             batches = {}

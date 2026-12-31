@@ -5,6 +5,7 @@ local Objects = require("engine.world.objects")
 local Atlas = require("games.linden.island.atlas")
 local motel = require("games.linden.placements.motel")
 local walk = require("tests.motel_walk")
+local details = require("tests.motel_details")
 
 local function audit(objects)
     local numbers, layers, totals = {}, {}, {}
@@ -75,7 +76,10 @@ local function repeated(worldFor, seats, height)
     motel(objects, {x = -46, z = -41, yaw = 29})
     local plan = {}
     for i = 1, 20 do plan[i] = i == 17 and "koje" or "duene" end
-    motel(objects, {x = 42, z = 47, yaw = -71}, plan)
+    plan[11] = "reede"
+    local second = {x = 42, z = 47, yaw = -71}
+    motel(objects, second, plan)
+    details(objects, second)
     local doors, stoves = {}, 0
     for _, door in ipairs(objects.motelDoors) do
         assert(not doors[door.id], "Door ID shared by different motels")
@@ -101,6 +105,7 @@ end
 local function island()
     local world = World.new(Game.layout)
     local origin = Atlas.targets.motel.origin
+    details(world.objects, origin)
     local crowd = {}
     for id = 1, Game.capacity do
         local guest = Game.spawn(id, "Jan")
@@ -138,6 +143,7 @@ return function(worldFor, seats)
         local origin = {x = 22.64, z = 24.03, yaw = yaw}
         motel(objects, origin)
         audit(objects)
+        details(objects, origin)
         local world = worldFor(objects)
         walk(world, origin, false)
         walk(world, origin, true)
@@ -147,6 +153,7 @@ return function(worldFor, seats)
     end
     repeated(worldFor, seats, flat)
     island()
+    print("PASS motel desk and five individual rooms, surface contact at five angles and on the island")
     require("tests.motel_doors")()
     print("PASS 20 rooms and wardrobes, 4 kitchens, both staircases, 62 seats and 128 island arrivals")
 end
