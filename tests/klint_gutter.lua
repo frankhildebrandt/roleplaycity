@@ -127,7 +127,8 @@ local function pavement(s,t,detail)
                     local x,y,d = p[i]*s,p[i+1],p[i+2]*t-Profile.road
                     assert(x>=Profile.past and (x<=24 or x>=28 and x<=36 or x>=44 and x<=48))
                     if layer==M.leaves then
-                        assert(d>=0.32 and d<=1 and y>=0.15 and y<0.28)
+                        local rear = d>=1.44 and d<=Profile.slab-Profile.road
+                        assert((d>=0.32 and d<=1 or rear) and y>=0.15 and y<0.28)
                         leaves=leaves+1
                     elseif layer==M.wear and y>0.15 then
                         assert(x<Profile.past+2 and d>=1.2 and d<=2)
