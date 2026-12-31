@@ -1,5 +1,6 @@
 #include "waterline.glsl"
 
+float rainfall();
 bool tagged(int value);
 float lane();
 
@@ -14,6 +15,7 @@ float roadPaint(vec3 color, float road) {
 }
 
 // The geometric grade and the same wheel paths as the snow determine drainage.
+// Rain replenishes the film only on damp asphalt, even on slopes.
 // Fine pores hold moisture along the receding waterline.
 WetPatch wetPatch(vec3 color, float soak, float pixel) {
     float path = lane();
@@ -33,6 +35,8 @@ WetPatch wetPatch(vec3 color, float soak, float pixel) {
 
     float absorb = 1.0 - 0.60 * roadPaint(color, road);
     float darkening = 0.14 * soak + (0.23 + 0.07 * road) * damp + 0.13 * rim;
+    float rain = rainfall() * (1.0 - cold()) * smoothstep(0.30, 0.50, path);
     float film = mix(0.11 * damp * damp + 0.17 * rim * flatness, 0.96, pool);
+    film += 0.28 * rain * min(soak, damp) * (1.0 - pool);
     return WetPatch(darkening * absorb, film * absorb * (1.0 - 0.22 * wheels), pool);
 }
