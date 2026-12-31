@@ -100,12 +100,24 @@ def cuttings(m):
         ], 2)
 
 
+def support(m, x, y, sole):
+    """Keep the profile's bevels in bare iron and fit each oil streak between the two welds."""
+    leg = m.box(IRON, (x, y, (.76+sole)/2), (.144, .17, .76-sole), .011)
+    for axis in (0, 1):
+        for sign in (-1, 1):
+            face = take_face(leg, axis, sign)
+            plane = leg.positions[:, (1-axis, 2)]*(sign*np.sign(x), 1)
+            edge = plane[face].reshape(-1, 2)
+            uv = (plane-edge.min(axis=0))/np.ptp(edge, axis=0)
+            m.parts.append((finish.support(), replace(leg, indices=face, uv0=uv)))
+
+
 def feet(m, side):
     """Anchor the stands and share the centre mounting plate with the portal."""
     x = side*.58
     sole = .036 if m.fine else 0
     for y in (-3.54, 0, 3.54):
-        m.box(IRON, (x, y, (.76+sole)/2), (.144, .17, .76-sole), .011)
+        support(m, x, y, sole)
         if m.fine and y != 0:
             plate = m.box(STEEL, (x, y, .018), (.223, .262, .036), .007)
             m.top(plate, finish.mounting_plate())

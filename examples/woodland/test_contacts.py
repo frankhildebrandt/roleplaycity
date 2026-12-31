@@ -120,6 +120,35 @@ class Woodland(unittest.TestCase):
                 self.assertAlmostEqual(sleeper.min(), 0)
                 self.assertAlmostEqual(sleeper.max(), bark, places=6)
 
+    def test_bark_wrap(self):
+        """Check each log's own atlas window and both sides of its seam on all three maps."""
+        for name, count in (("gatter", 1), ("rundholz", 10)):
+            model = asset(name)
+            material, = model.doc["materials"]
+            pbr = material["pbrMetallicRoughness"]
+            maps = []
+            for ref in (pbr["baseColorTexture"], pbr["metallicRoughnessTexture"], material["normalTexture"]):
+                with image(model, ref) as sheet:
+                    maps.append(np.asarray(sheet.convert("RGB")))
+            for xyz, _, texels in levels(name):
+                lengths = np.ptp(xyz[:, :, 2], axis=1)
+                sides = np.isclose(lengths, 3.24) if name == "gatter" else lengths > 5
+                windows = set()
+                for length in np.unique(lengths[sides]):
+                    u, v = texels[lengths == length].reshape(-1, 2).T
+                    ends = [u[v == edge] for edge in (v.min(), v.max())]
+                    width = round(np.ptp(ends[0]))
+                    self.assertGreater(np.ptp(v), length*50)
+                    self.assertGreater(width, 120)
+                    np.testing.assert_allclose([np.ptp(end) for end in ends], width, atol=.001)
+                    left = [end.min() for end in ends]
+                    windows.add((round(left[0]), round(v.min())))
+                    y = np.arange(int(v.min())+1, int(v.max()))
+                    x = np.interp(y+.5, [v.min(), v.max()], left).astype(int)
+                    for sheet in maps:
+                        np.testing.assert_array_equal(sheet[y, x], sheet[y, x+width])
+                self.assertEqual(len(windows), count)
+
     def test_cyclone_supports(self):
         """Check all four outer edges from the ground to the underside of the first collar."""
         for xyz, _, _ in levels("abscheider"):
