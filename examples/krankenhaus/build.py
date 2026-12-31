@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 
+import greenery
 import prints
 import signs
 import surfaces
@@ -30,7 +31,7 @@ def main():
     work = args.work.resolve()
     textures = work / "textures"
     textures.mkdir(parents=True, exist_ok=True)
-    for recipe in (surfaces, signs, prints):
+    for recipe in (surfaces, signs, prints, greenery):
         recipe.generate(textures)
     cache = work / "cache"
     cache.mkdir(exist_ok=True)

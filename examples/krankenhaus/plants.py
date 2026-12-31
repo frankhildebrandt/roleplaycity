@@ -76,41 +76,6 @@ def frond(m, origin, angle, reach, height, width, shade):
     m.part("laub", points, faces)
 
 
-def gruenpflanze(m):
-    m.smooth_rounds = True
-    m.collision("Pot", (0, 0, .289), (.514, .514, .578))
-    if m.lod == 2:
-        m.rod("cream", (0, 0, 0), (0, 0, .56), .208, 5, .279)
-        for i in range(3):
-            leaf(m, (0, 0, .54), i * 2.09, .43, 1.26 - .17 * i, .29, ("bud", "leaf", "pine")[i],
-                 droop=.04)
-        return
-    if m.lod:
-        m.rod("cream", (0, 0, 0), (0, 0, .55), .208, 8, .279)
-        m.disc("lagoon", (0, 0, .501), .285, .129, 8)
-    else:
-        m.turned("cream", [(0, .192), (.018, .211), (.41, .266), (.458, .281)], 20)
-        m.turned("lagoon", [(.425, .267), (.446, .285), (.558, .285), (.574, .269)], 24)
-        for z in (.438, .555):
-            m.turned("gold", [(z - .0075, .287), (z + .0075, .287)], 24)
-        m.disc("shade", (0, 0, .569), .251, .016, 16)
-    for i, height in enumerate((1.06, 1.54, 1.29)):
-        x, y = .133 * cos(i * 2.09), .133 * sin(i * 2.09)
-        m.rod("shade", (0, 0, .56), (x, y, height), .021, 5 if m.lod else 7, .01)
-        count = 4 if m.lod else 9
-        for j in range(count):
-            t = j / (count - 1)
-            z = height - .31 * t
-            along = (z - .56) / (height - .56)
-            stem = (x * along, y * along, z)
-            angle = j * 2.393 + i * 2.11
-            shape = (.24 + t * .16, .43 - .239 * t, .088 + .033 * t)
-            if m.lod:
-                leaf(m, stem, angle, *shape, ("bud", "leaf", "pine")[j % 3])
-            else:
-                frond(m, stem, angle, *shape, j % 3)
-
-
 def blumen(m):
     m.smooth_rounds = True
     if m.lod == 2:
