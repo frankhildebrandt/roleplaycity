@@ -1,31 +1,7 @@
 local Folder = require("tests.world_cache.folder")
-local meadow = require("tests.world_cache.meadow")
+local Kiln = require("tests.world_cache.kiln")
+local live, bundle, read = Kiln.live, Kiln.bundle, Kiln.read
 local red, blue = 0xcc2211, 0x1122cc
-
--- What the game would build itself.
-local function live(color)
-    WorldCache.note(false)
-    Geometry.clearPlants()
-    return meadow(color):fingerprint()
-end
-
-local function bundle(color)
-    WorldCache.note(true)
-    Geometry.clearPlants()
-    local result = WorldBundle.new()
-    result:add(meadow(color), {1.5, -2, 0xffeedd})
-    result:skip()
-    result:numbers({3, 4, 5})
-    WorldCache.note(false)
-    return result
-end
-
-local function read(world, name, block, part)
-    local job = world:request(name, block, part)
-    world:wait(job)
-    return job:state(), job
-end
-
 local expected = {[red] = live(red), [blue] = live(blue)}
 assert(expected[red] ~= expected[blue] and expected[red] == live(red))
 
@@ -122,6 +98,7 @@ assert(index:note(0, bundle(red)) and index:note(1, bundle(red)))
 bakery = nil
 collectgarbage()
 collectgarbage()
+assert(os.remove(world .. "/index"))
 bakery = assert(WorldCache.bakery(world, shipped, 3, 1e9))
 assert(bakery:informed() and bakery:fresh("1/0/0", 0) and not bakery:fresh("1/0/1", 1))
 reader = WorldCache.open(world, shipped)
@@ -131,21 +108,6 @@ assert(bakery:finish("1/0/1", 1, bundle(red)) == written)
 check(reader, "1/0/1", 1, red)
 folder:write("source.lua", "other")
 assert(not WorldIndex.new():open(shipped))
-
--- A full cache keeps what it has and stops growing. Files of somebody else in the same directory do not count.
-folder:write("world/holiday.jpg", ("x"):rep(20000))
-local function limited(budget)
-    bakery = nil
-    collectgarbage()
-    collectgarbage()
-    bakery = assert(WorldCache.bakery(world, none, 3, budget))
-    if not bakery:informed() then assert(bakery:begin({source, missing, late})) end
-    assert(bakery:finish("1/0/0", 0, bundle(red)) == kept)
-    return bakery:finish("1/0/2", 2, bundle(blue))
-end
-assert(limited(500) == WorldCache.outcome.failed and not folder:read("world/blocks/1/0/2"))
-assert(limited(20000) == written)
-assert(#folder:read("world/holiday.jpg") == 20000)
 
 -- A model from before the notes began has none. Baking must stop there instead of leaving something out.
 local early = Geometry.new()

@@ -31,4 +31,15 @@ function Folder:read(name)
     return text
 end
 
+-- The names of the files in a directory without any others below it.
+function Folder:list(name)
+    local windows = package.config:sub(1, 1) == "\\"
+    local path = self.path .. "/" .. name
+    local pipe = assert(io.popen(windows and 'dir /b "' .. path:gsub("/", "\\") .. '"' or 'ls "' .. path .. '"'))
+    local names = {}
+    for line in pipe:lines() do names[#names + 1] = line end
+    pipe:close()
+    return names
+end
+
 return Folder

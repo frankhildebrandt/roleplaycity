@@ -1,4 +1,5 @@
 local Folder = require("tests.world_cache.folder")
+local Kiln = require("tests.world_cache.kiln")
 local plan = require("games.linden.baked")
 local Shelf = require("engine.client.shelf")
 local World = require("engine.world")
@@ -33,6 +34,14 @@ local function items(world, block)
     return list
 end
 
+-- Order an item and pick it up when the loader is done.
+local function fetch(baked, kind, item)
+    local shelf = Shelf.new(baked, plan[kind])
+    shelf:expect({item})
+    for _, job in pairs(shelf.jobs) do Kiln.settle(job) end
+    return shelf, item
+end
+
 local world, blocks = World.new(Layout), {}
 for _, place in ipairs(places) do
     for _, size in ipairs({48, 192}) do
@@ -57,7 +66,7 @@ local meshes = 0
 for _, block in ipairs(blocks) do
     for _, entry in ipairs(items(world, block)) do
         local kind, item = unpack(entry)
-        local mesh, job = Shelf.new(baked, plan[kind]):mesh(item, true)
+        local mesh, job = Shelf.mesh(fetch(baked, kind, item))
         assert(mesh and mesh ~= "waiting", "Missing " .. plan.name(block))
         local live, lamps = build(kind, item, world.objects)
         assert(mesh:fingerprint() == live:fingerprint(), ("Another %s in %s"):format(kind, plan.name(block)))
@@ -69,7 +78,7 @@ for _, block in ipairs(blocks) do
     local lawn = cell and Scenery.lawn(cell)
     if lawn then
         repeat until lawn:grow()
-        local job = Shelf.new(baked, plan.lawn):take(cell, true)
+        local job = Shelf.take(fetch(baked, "lawn", cell))
         assert(job and same(lawn.samples, job:numbers()), "Another lawn in " .. plan.name(block))
     end
 end

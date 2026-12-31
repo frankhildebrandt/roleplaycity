@@ -200,7 +200,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
               plant_cache
-              world_cache world_cache.parity world_cache.stream
+              world_cache world_cache.parity world_cache.stream world_cache.turns world_cache.baker world_cache.repair
               marsh
               klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
@@ -240,7 +240,7 @@ set_tests_properties(headwear skirts belts bottoms dresses stockings costumes un
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
-    world world_cache world_cache.parity seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
+    world world_cache world_cache.parity world_cache.repair seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
     controls steering playback audio activation spatial muffling radio intercom contacts phone settings editor admin.ui
     # Characters, saved outfits and permissions

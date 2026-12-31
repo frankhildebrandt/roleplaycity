@@ -29,12 +29,22 @@ local function missing(self, grid, player)
     return nearest
 end
 
--- Grass from the disk arrives as a whole. False while it is on its way.
+local function order(self, cell)
+    self.shelf:retain({cell})
+    self.shelf:expect({cell})
+end
+
+-- Order the grass for a new place before everything else, so that it has arrived when it is needed.
+function Lawns:expect(grid, player)
+    local work = self.shelf and not self.work and missing(self, grid, player)
+    if work then order(self, work.cell) end
+end
+
+-- Grass from the disk arrives as a whole. False while it is on its way. Under the camera nobody waits for it.
 local function begin(self, work)
     local job
     if self.shelf then
-        self.shelf:retain({work.cell})
-        self.shelf:expect({work.cell}, 1)
+        order(self, work.cell)
         job = self.shelf:take(work.cell, work.urgent)
         if job == "waiting" then return false end
     end

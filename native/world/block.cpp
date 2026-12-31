@@ -8,6 +8,7 @@
 #include <array>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 
 namespace rpc::world {
 namespace {
@@ -21,7 +22,7 @@ struct FreePacker {
     void operator()(ZSTD_DCtx* context) const { ZSTD_freeDCtx(context); }
 };
 
-Bytes pack(std::span<const std::byte> data) {
+Bytes compress(std::span<const std::byte> data) {
     static thread_local const std::unique_ptr<ZSTD_CCtx, FreePacker> context(ZSTD_createCCtx());
     Bytes result(ZSTD_compressBound(data.size()));
     const auto size = ZSTD_compressCCtx(context.get(), result.data(), result.size(), data.data(), data.size(), level);
@@ -45,7 +46,7 @@ struct Block::Head {
     uint64_t sum() const { return world::digest(std::as_bytes(std::span(this, 1)).first(offsetof(Head, digest))); }
 };
 
-bool Block::write(const std::filesystem::path& path, uint64_t label, std::span<const Bytes> parts) {
+Bytes Block::pack(uint64_t label, std::span<const Bytes> parts) {
     if (parts.size() > most) throw std::invalid_argument("Too many parts in a world block");
     Head head{magic, version, label, {}, 0};
     Writer body;
@@ -60,7 +61,7 @@ bool Block::write(const std::filesystem::path& path, uint64_t label, std::span<c
             slot = *twin;
             continue;
         }
-        const auto packed = pack(parts[i]);
+        const auto packed = compress(parts[i]);
         slot.offset = static_cast<uint32_t>(sizeof(Head) + body.data.size());
         slot.packed = static_cast<uint32_t>(packed.size());
         slot.size = static_cast<uint32_t>(parts[i].size());
@@ -70,7 +71,7 @@ bool Block::write(const std::filesystem::path& path, uint64_t label, std::span<c
     Writer file;
     file.put(head);
     file.raw(body.data.data(), body.data.size());
-    return replaceFile(path, file.data);
+    return std::move(file.data);
 }
 
 bool Block::readHead(std::FILE* file, Head& head) {

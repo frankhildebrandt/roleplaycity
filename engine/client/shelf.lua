@@ -29,9 +29,9 @@ function Shelf:retain(queue)
     end
 end
 
--- Ask early for the next items, so that the disk works while the game draws.
-function Shelf:expect(queue, last, cache)
-    for i = last, math.max(1, last - self.ahead + 1), -1 do
+-- Order the nearest items that nobody has ordered yet, so that the disk works while the game draws.
+function Shelf:expect(queue, cache)
+    for i = #queue, 1, -1 do
         if self.count >= self.ahead then return end
         local item = queue[i]
         local key, block, part = find(self, item)
@@ -41,26 +41,24 @@ function Shelf:expect(queue, last, cache)
     end
 end
 
--- The finished job, or "waiting", or nothing if the game has to build this item itself.
-function Shelf:take(item, patient)
-    local key, block, part = find(self, item)
+-- The finished job, or "waiting", or nothing if the game has to build this item itself. Never wait for the disk here:
+-- whoever needs the item now goes without a job that has no answer yet.
+function Shelf:take(item, now)
+    local key = find(self, item)
     if not key then return end
     local job = self.jobs[key]
-    if not job then
-        if not patient then return "waiting" end
-        job = self.world:request(self.name(block), block, part)
-        self.jobs[key], self.count = job, self.count + 1
+    local state = job and job:state() or "waiting"
+    if state == "waiting" and not now then return state end
+    if job then
+        if state == "waiting" then job:drop() end
+        forget(self, key)
     end
-    if patient then self.world:wait(job) end
-    local state = job:state()
-    if state == "waiting" then return state end
-    forget(self, key)
     return state == "ready" and job or nil
 end
 
 -- A finished mesh on the graphics card, or the same answers as above.
-function Shelf:mesh(item, patient)
-    local job = self:take(item, patient)
+function Shelf:mesh(item, now)
+    local job = self:take(item, now)
     if not job or job == "waiting" then return job end
     local mesh = job:mesh()
     mesh:upload()

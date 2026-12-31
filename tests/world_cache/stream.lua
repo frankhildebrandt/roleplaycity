@@ -3,7 +3,7 @@ local Tiles = require("engine.client.tiles")
 local Lawns = require("engine.client.lawns")
 local Shelf = require("engine.client.shelf")
 -- Streams an empty plain from a disk that answers when the test wants it to.
-local disk = {jobs = {}, dropped = 0, waited = 0}
+local disk = {jobs = {}, dropped = 0}
 local built, uploaded = 0, 0
 
 local function mesh(origin)
@@ -18,11 +18,6 @@ function disk:request(name, block, part)
     function job:drop() disk.dropped = disk.dropped + 1 end
     self.jobs[#self.jobs + 1] = job
     return job
-end
-
-function disk:wait(job)
-    self.waited = self.waited + 1
-    job.answer = "ready"
 end
 
 function disk:answer(state)
@@ -44,11 +39,39 @@ local function count(tiles, origin)
     return n
 end
 
--- The first scene waits for the disk instead of building everything.
+-- The first scene never waits for a disk that is silent.
 local tiles = Tiles.new(grid, scenery, baked)
 tiles:update(player, 5, true)
 tiles:publish()
-assert(count(tiles, "disk") == 49 and built == 0 and disk.waited == 49 and uploaded == 49)
+assert(count(tiles, "live") == 49 and built == 49 and disk.dropped == Shelf.ahead and tiles.shelf.count == 0)
+
+-- While the game builds one end of it, a working disk delivers the other one.
+tiles, built, uploaded = Tiles.new(grid, setmetatable({tile = function(...)
+    disk:answer("ready")
+    return scenery.tile(...)
+end}, {__index = scenery}), baked), 0, 0
+disk.jobs = {}
+tiles:update(player, 5, true)
+tiles:publish()
+assert(count(tiles) == 49 and count(tiles, "disk") == uploaded and built <= 5 and built + uploaded == 49)
+assert(tiles.loaded[grid:at(0, 0).id].mesh.origin == "disk")
+
+-- A hurry ends with its budget as well, whatever the disk does.
+local slow = Tiles.new(grid, scenery, baked)
+slow:update(player, 0, true)
+assert(#slow.queue == 48 or #slow.queue == 49)
+slow:release()
+tiles = Tiles.new(grid, scenery, baked)
+tiles.shelf.world = {request = function(_, ...)
+    local job = disk:request(...)
+    job.answer = "ready"
+    return job
+end}
+tiles:update(player, 5, true)
+tiles:publish()
+tiles.shelf.world = disk
+assert(count(tiles, "disk") >= 45)
+built = 0
 
 -- Later nobody waits. The old view stays complete until the new meshes have arrived.
 disk.jobs = {}
@@ -64,7 +87,7 @@ for _ = 1, 20 do
 end
 assert(#tiles.queue == 0 and built == 0)
 tiles:publish()
-assert(count(tiles, "disk") == 49)
+assert(count(tiles) == 49 and count(tiles, "disk") >= 45)
 
 -- Whatever the disk does not have comes from the generator.
 player.x = 120
@@ -75,7 +98,7 @@ for _ = 1, 20 do
 end
 assert(#tiles.queue == 0 and built > 0)
 tiles:publish()
-assert(count(tiles) == 49 and count(tiles, "live") == built)
+assert(count(tiles) == 49 and count(tiles, "live") >= built)
 
 -- A changed cell leaves the baked world for good, also after a visit elsewhere.
 local cell = grid:at(player.x, player.z)
@@ -83,12 +106,18 @@ built = 0
 tiles:renew(cell)
 tiles:update(player, 5)
 assert(built == 1 and tiles.loaded[cell.id].mesh.origin == "live")
-tiles:update({x = 960, z = 960}, 5, true)
-tiles:publish()
+local function visit(point)
+    for _ = 1, 20 do
+        tiles:update(point, 5)
+        disk:answer("ready")
+    end
+    assert(#tiles.queue == 0)
+    tiles:publish()
+end
+visit({x = 960, z = 960})
 tiles.cache = nil
 built = 0
-tiles:update(player, 5, true)
-tiles:publish()
+visit(player)
 assert(built == 1 and tiles.loaded[cell.id].mesh.origin == "live" and count(tiles, "disk") == 48)
 
 -- Turning round drops the orders for the way ahead.
@@ -107,12 +136,14 @@ plain:publish()
 assert(built == 49 and count(plain, "live") == 49)
 
 -- Grass under the feet cannot wait. The tiles around it can.
-disk.jobs, disk.waited = {}, 0
+disk.jobs = {}
 local grown, described = {}, 0
 local lawns = Lawns.new(function() described = described + 1 return nil end, baked)
 local renderer = {lawn = function(_, x, z, samples) grown[#grown + 1] = samples end}
+lawns:expect(grid, {x = 0, z = 0})
+disk:answer("ready")
 lawns:update(renderer, grid, {x = 0, z = 0})
-assert(#grown == 1 and grown[1][2] == 6 and disk.waited == 1)
+assert(#grown == 1 and grown[1][2] == 6 and described == 0)
 lawns:update(renderer, grid, {x = 0, z = 0})
 assert(#grown == 1)
 for _ = 1, 8 do
@@ -120,3 +151,6 @@ for _ = 1, 8 do
     lawns:update(renderer, grid, {x = 0, z = 0})
 end
 assert(#grown == 9 and described == 0)
+lawns:forget()
+lawns:update(renderer, grid, {x = 0, z = 0})
+assert(described == 1, "The game waits for the grass under the feet")

@@ -2,7 +2,7 @@
 
 #include "bundle.hpp"
 #include "files.hpp"
-#include "index.hpp"
+#include "labels.hpp"
 #include "names.hpp"
 
 #include <cstdint>
@@ -24,14 +24,14 @@ class Bakery {
     // False if another process bakes here already or nothing can be written.
     explicit operator bool() const { return static_cast<bool>(lock); }
     // Whether an index for this very world exists. Without one, start a new one from the sources.
-    bool informed() const { return static_cast<bool>(index); }
-    bool begin(const std::vector<std::string>& sources) { return index.create(directory / names::index, sources, blocks); }
-    bool describe(const std::vector<std::string>& sources) { return release || index.describe(sources); }
+    bool informed() const { return static_cast<bool>(labels); }
+    bool begin(const std::vector<std::string>& sources) { return labels.begin(sources, blocks); }
+    bool describe(const std::vector<std::string>& sources) { return labels.describe(sources); }
 
     // Whether the file of a block is the one this world needs.
     bool fresh(const std::string& name, uint32_t block);
     enum class Outcome { kept, written, failed };
-    // Write a block unless its file already holds exactly this.
+    // Write a block unless its file already holds exactly this. The label always follows from the content itself.
     Outcome finish(const std::string& name, uint32_t block, const Bundle& content);
 
   private:
@@ -43,8 +43,7 @@ class Bakery {
     const std::uintmax_t budget;
     std::optional<std::uintmax_t> used; // counted before the first write
     Lock lock;
-    Index index;
-    bool release = false;
+    Labels labels;
     std::set<uint64_t> stored;
 };
 } // namespace rpc::world

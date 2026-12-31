@@ -21,11 +21,20 @@ local function builder(plan, bakery)
     end
 end
 
+-- Another game may be baking here already. Take over when it ends.
+local function occupy(directory, plan)
+    repeat
+        local bakery = WorldCache.bakery(directory, plan.index, plan.count, budget)
+        if bakery then return bakery end
+        clock.sleep(2000)
+    until WorldCache.abandoned()
+end
+
 -- Bake until all is done, the player has left, or nothing can be written any more. Begin once there is a place.
 function Bake.run(directory, plan, focus, report)
-    local bakery = WorldCache.bakery(directory, plan.index, plan.count, budget)
-    if not bakery then return false end
     if not focus() then return true end
+    local bakery = occupy(directory, plan)
+    if not bakery then return true end
     local queue, failures, build = Queue.new(plan), 0, nil
     if not bakery:informed() then build = builder(plan, bakery) end
     while failures < patience do

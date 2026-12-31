@@ -25,6 +25,7 @@ target_sources(roleplaycity PRIVATE
     native/world/block.cpp
     native/world/files.cpp
     native/world/index.cpp
+    native/world/labels.cpp
     native/world/loader.cpp
 )
 target_link_libraries(roleplaycity PRIVATE rpc-zstd)

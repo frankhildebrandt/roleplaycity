@@ -11,7 +11,8 @@ namespace rpc::world {
 // All meshes of one square of the world in one file. The label names the world it belongs to, a digest guards each part.
 class Block {
   public:
-    static bool write(const std::filesystem::path& path, uint64_t label, std::span<const Bytes> parts);
+    // The whole file.
+    static Bytes pack(uint64_t label, std::span<const Bytes> parts);
     // The label of a file whose head is intact.
     static std::optional<uint64_t> label(const std::filesystem::path& path);
 

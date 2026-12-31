@@ -106,11 +106,12 @@ function Horizon:request(cx, cz, cache)
     if self.shelf then self.shelf:retain(queue) end
 end
 
--- The mesh of a patch from memory, from the disk or fresh from the generator. False while the disk is busy with it.
-local function obtain(self, patch, cache, patient, objects)
+-- The mesh of a patch from memory, from the disk or fresh from the generator. False while the disk is busy with it,
+-- unless it is needed now.
+local function obtain(self, patch, cache, now, objects)
     local mesh, job = cache and cache:take(patch), nil
     if not mesh and self.shelf then
-        mesh, job = self.shelf:mesh(patch, patient)
+        mesh, job = self.shelf:mesh(patch, now)
         if mesh == "waiting" then return false end
         if job then patch.lamps = job:numbers() end
     end
@@ -171,8 +172,8 @@ function Horizon:update(player, warmup, tiles, deadline, objects, loading)
     if self.required then
         if deadline and #self.queue > 0 and clock.now() >= deadline then return end
         deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))
-        drain(self.queue, self.shelf, cache, warmup, deadline, function(patch)
-            local ready = obtain(self, patch, cache, warmup, objects)
+        drain(self.queue, self.shelf, cache, warmup, deadline, function(patch, now)
+            local ready = obtain(self, patch, cache, now, objects)
             if ready and loading then loading:pulse() end
             return ready
         end)

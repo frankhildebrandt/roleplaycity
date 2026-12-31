@@ -309,7 +309,8 @@ function Client:render(time, capture)
         window.begin()
     end
     self.loading = nil
-    if self.baked and player and not capture then self.baked:follow(player, time) end
+    local tiles = self.scene and self.scene.tiles
+    if self.baked and tiles and tiles.x and not capture then self.baked:follow(tiles.x, tiles.z, time) end
     if self.sound then
         local listening = player and not paused and not self.session.closed and window.focused()
         self.sound:update(self, listening and player or nil, time)

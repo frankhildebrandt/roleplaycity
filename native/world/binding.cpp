@@ -47,7 +47,7 @@ std::unique_ptr<Geometry> collect(Job& job) {
 void bindReading(sol::state& lua, sol::table& cache) {
     lua.new_usertype<Job>("BakedMesh", sol::no_constructor, "state", &stateOf, "mesh", &collect, "drop", &Job::drop,
                           "numbers", [](Job& job) { return sol::as_table(std::move(job.numbers)); });
-    lua.new_usertype<Loader>("BakedWorld", sol::no_constructor, "request", &Loader::request, "wait", &Loader::wait);
+    lua.new_usertype<Loader>("BakedWorld", sol::no_constructor, "request", &Loader::request);
     cache.set_function("open", [](const std::string& directory, const std::string& shipped) {
         return std::make_unique<Loader>(place(directory), place(shipped));
     });

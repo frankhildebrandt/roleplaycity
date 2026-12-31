@@ -14,26 +14,32 @@ local function directory()
     return "../world"
 end
 
+-- Starting a process costs several frames, so do it before the first one. The baker waits for a place. Without one the
+-- game reads what is there and builds the rest itself.
+local function hire(path, game)
+    local started, baker = pcall(process.start, {"bake", path, "--game", game}, true)
+    return started and baker or nil
+end
+
 function Baked.open(game)
     local path = directory()
     if not path then return end
     local plan = require("games." .. game .. ".baked")
-    -- Starting a process costs several frames, so do it before the first one. The baker waits for a place.
-    local baker = process.start({"bake", path, "--game", game}, true)
-    return setmetatable({path = path, plan = plan, baker = baker, world = WorldCache.open(path, plan.index)}, Baked)
+    return setmetatable({path = path, plan = plan, baker = hire(path, game), world = WorldCache.open(path, plan.index)}, Baked)
 end
 
 function Baked:shelf(address)
     return Shelf.new(self, address)
 end
 
--- Tell the baker where the player is, but give the first view some time to settle.
-function Baked:follow(player, now)
+-- Tell the baker which place the view shows, but give the first one some time to settle. A baker that has gone away is
+-- not replaced before the next start of the game.
+function Baked:follow(x, z, now)
     self.start = self.start or now + pause
-    if now < self.start then return end
-    if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < stride^2 then return end
-    self.baker:write(("%d %d\n"):format(player.x, player.z))
-    self.x, self.z = player.x, player.z
+    if not self.baker or now < self.start then return end
+    if self.x and (x - self.x)^2 + (z - self.z)^2 < stride^2 then return end
+    if not self.baker:write(("%d %d\n"):format(x, z)) then self.baker = nil end
+    self.x, self.z = x, z
 end
 
 return Baked

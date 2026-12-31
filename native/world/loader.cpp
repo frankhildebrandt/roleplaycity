@@ -17,7 +17,7 @@ void Job::drop() {
 }
 
 Loader::Loader(std::filesystem::path root, std::filesystem::path release)
-    : directory(std::move(root)), shipped(std::move(release)), thread([this] { run(); }) {}
+    : directory(std::move(root)), labels(std::move(release), directory / names::index), thread([this] { run(); }) {}
 
 Loader::~Loader() {
     {
@@ -38,11 +38,6 @@ std::shared_ptr<Job> Loader::request(std::string name, uint32_t block, uint32_t 
     return job;
 }
 
-void Loader::wait(const Job& job) {
-    std::unique_lock lock(mutex);
-    finished.wait(lock, [&] { return job.state() != Job::waiting; });
-}
-
 void Loader::run() {
     label(0); // compare the sources while the game itself is still loading
     std::unique_lock lock(mutex);
@@ -58,30 +53,30 @@ void Loader::run() {
             job->progress.compare_exchange_strong(expected, result, std::memory_order_release);
         }
         lock.lock();
-        finished.notify_all();
     }
 }
 
-// The index of the release knows every block. Without a matching one, trust what the baker has checked so far.
+// The baker may start or replace its index at any time, so look for it now and then.
 uint64_t Loader::label(uint32_t block) {
     const auto now = std::chrono::steady_clock::now();
-    if (!index && now >= nextLook) {
+    if (now >= nextLook) {
         nextLook = now + std::chrono::seconds(2);
-        if (!index.open(shipped)) index.open(directory / names::index);
+        labels.look();
     }
-    return index.label(block);
+    return labels.of(block);
 }
 
 // A damaged file makes room for a new one. The game builds its content itself in the meantime.
+void Loader::discard(const std::string& name) {
+    std::error_code error;
+    std::filesystem::remove(directory / name, error);
+}
+
 Bytes Loader::fetch(const std::string& name, uint64_t expected, uint32_t part) {
-    const auto path = directory / name;
     Bytes data;
-    const auto result = Block::read(path, expected, part, data);
+    const auto result = Block::read(directory / name, expected, part, data);
     if (result == Block::Result::found) return data;
-    if (result == Block::Result::damaged) {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
+    if (result == Block::Result::damaged) discard(name);
     throw std::runtime_error("Missing world block");
 }
 
@@ -108,25 +103,34 @@ void Loader::provide(const Part& part) {
     }
 }
 
+// Rebuild the vertices of a job from its notes.
+void Loader::rebuild(Job& job, const Bytes& data) {
+    auto mesh = std::make_unique<Geometry>();
+    if (!data.empty()) {
+        Part part(data);
+        provide(part);
+        replay(*mesh, part.calls);
+        mesh->prepare();
+        job.numbers = std::move(part.numbers);
+    }
+    job.mesh = std::move(mesh);
+}
+
+// A block whose models are missing goes as well. The next baker only looks at the blocks and then restores both.
 bool Loader::load(Job& job) {
+    const auto name = names::block(job.name);
     try {
         const auto expected = label(job.block);
         if (!expected) return false;
-        const auto data = fetch(names::block(job.name), expected, job.part);
-        if (data.empty()) {
-            job.mesh = std::make_unique<Geometry>();
+        const auto data = fetch(name, expected, job.part);
+        try {
+            rebuild(job, data);
             return true;
+        } catch (const std::exception&) {
+            discard(name);
         }
-        Part part(data);
-        provide(part);
-        auto mesh = std::make_unique<Geometry>();
-        replay(*mesh, part.calls);
-        mesh->prepare();
-        job.mesh = std::move(mesh);
-        job.numbers = std::move(part.numbers);
-        return true;
     } catch (const std::exception&) {
-        return false;
     }
+    return false;
 }
 } // namespace rpc::world

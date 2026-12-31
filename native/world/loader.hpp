@@ -2,7 +2,7 @@
 
 #include "bytes.hpp"
 #include "graphics/geometry.hpp"
-#include "index.hpp"
+#include "labels.hpp"
 #include "part.hpp"
 
 #include <atomic>
@@ -47,23 +47,24 @@ class Loader {
     ~Loader();
 
     std::shared_ptr<Job> request(std::string name, uint32_t block, uint32_t part);
-    void wait(const Job& job);
 
   private:
     void run();
     uint64_t label(uint32_t block);
     bool load(Job& job);
+    void rebuild(Job& job, const Bytes& data);
+    void discard(const std::string& name);
     void provide(const Part& part);
     Part shared(uint64_t digest);
     Bytes fetch(const std::string& name, uint64_t label, uint32_t part);
 
-    const std::filesystem::path directory, shipped;
-    Index index;
+    const std::filesystem::path directory;
+    Labels labels;
     std::chrono::steady_clock::time_point nextLook{};
     std::unordered_map<int, uint64_t> plants;
 
     std::mutex mutex;
-    std::condition_variable arrived, finished;
+    std::condition_variable arrived;
     std::deque<std::shared_ptr<Job>> queue;
     bool closing = false;
     std::thread thread;

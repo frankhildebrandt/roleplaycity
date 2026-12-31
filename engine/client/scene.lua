@@ -71,6 +71,7 @@ end
 function Scene:stream(player, warmup)
     self.tiles.transition = self.graphics and self.graphics.transition or 0
     local loading = self.loading
+    if warmup and self.lawns and self.graphics and self.graphics.grass then self.lawns:expect(self.world.grid, player) end
     if loading then loading:show("Straßen und Häuser aufbauen") end
     local deadline = self.tiles:update(player, warmup and 10 or nil, warmup, loading)
     if self.horizon then

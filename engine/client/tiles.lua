@@ -132,21 +132,22 @@ function Tiles:request(point)
     if self.shelf then self.shelf:retain(queue) end
 end
 
--- The mesh of a tile from memory, from the disk or fresh from the generator. Nothing while the disk is busy with it.
-local function obtain(self, tile, patient)
-    local mesh = self.cache and self.cache:take(tile) or self.shelf and self.shelf:mesh(tile, patient)
+-- The mesh of a tile from memory, from the disk or fresh from the generator. Nothing while the disk is busy with it,
+-- unless it is needed now.
+local function obtain(self, tile, now)
+    local mesh = self.cache and self.cache:take(tile) or self.shelf and self.shelf:mesh(tile, now)
     if mesh ~= "waiting" then return mesh or self.scenery.tile(tile.cell, tile.detail) end
 end
 
 -- Put a tile in its place and fade out the one before. False if its mesh is not there yet.
-local function place(self, tile, warmup, fade)
+local function place(self, tile, now, fade)
     local target, id = self.pending or self.loaded, tile.cell.id
     local old, previous, start = target[id], self.fades[id], self.now
     if previous and previous.detail == tile.detail and not previous.stale then
         tile.mesh = previous.mesh
         start = self.now - (1 - (self.now - previous.start) / previous.duration) * self.transition
     else
-        tile.mesh = obtain(self, tile, warmup)
+        tile.mesh = obtain(self, tile, now)
         if not tile.mesh then return false end
         if previous then retire(self, previous) end
     end
@@ -173,8 +174,8 @@ function Tiles:update(point, budget, warmup, loading)
         self:request(point)
     end
     if #self.queue > 0 then
-        drain(self.queue, self.shelf, self.cache, warmup, deadline, function(tile)
-            local placed = place(self, tile, warmup, fade)
+        drain(self.queue, self.shelf, self.cache, warmup, deadline, function(tile, now)
+            local placed = place(self, tile, now, fade)
             if placed and loading then loading:pulse() end
             return placed
         end)
