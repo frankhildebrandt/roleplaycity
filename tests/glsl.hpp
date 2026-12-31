@@ -61,6 +61,7 @@ inline float fract(float v) { return v - std::floor(v); }
 inline vec3 fract(vec3 v) { return {fract(v.x), fract(v.y), fract(v.z)}; }
 inline vec3 floor(vec3 v) { return {std::floor(v.x), std::floor(v.y), std::floor(v.z)}; }
 inline float max(double a, double b) { return float(a > b ? a : b); }
+inline float min(double a, double b) { return float(a < b ? a : b); }
 inline vec3 max(vec3 a, double b) { return {max(a.x, b), max(a.y, b), max(a.z, b)}; }
 inline float clamp(double v, double low, double high) { return float(std::clamp(v, low, high)); }
 inline float smoothstep(double from, double to, double v) {
