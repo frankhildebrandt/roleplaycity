@@ -3,6 +3,7 @@ local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
 local Shops = require("games.linden.klint.oldtown.shops")
+local slats = require("games.linden.klint.slats")
 local iron,stone = M.iron+0x282e2e,M.concrete+0x877e6c
 local glass,rust = M.glass+0x32484e,M.iron+0x714635
 local canvas = {0x4d302c,0x33433f,0x313d44,0x6a4832}
@@ -24,7 +25,8 @@ end
 local function shutter(k,z,w,seed)
     local roller = seed%3==2 or seed%2==0
     k:box(0,1.66,z+0.064,w+0.34,3.32,0.17,iron)
-    Paint.face(k,0,1.56,z+0.16,w,3.12,roller and M.iron+0x676863 or rust)
+    if roller and k.detail==0 then slats(k,0,z+0.16,0,3.12,w,M.iron+0x676863)
+    else Paint.face(k,0,1.56,z+0.16,w,3.12,roller and M.iron+0x676863 or rust) end
     Paint.face(k,0,2.43,z+0.179,w-0.18,0.57,glass)
     for i=-2,2 do Paint.face(k,i*w/5,2.43,z+0.192,0.061,0.58,iron) end
     if not roller then
@@ -33,9 +35,8 @@ local function shutter(k,z,w,seed)
             Paint.face(k,s*w/4,1.11,z+0.186,0.119,2.36,iron,44*s)
             Paint.face(k,s*(w/2+0.09),0.59,z+0.164,0.17,1.19,0xb38638)
         end
-    else
-        local n = k.detail==0 and 10 or 5
-        for i=1,n do Paint.face(k,0,i*2.03/n,z+0.174,w,0.042,iron) end
+    elseif k.detail>0 then
+        for i=1,5 do Paint.face(k,0,i*0.406,z+0.174,w,0.042,iron) end
     end
     k:box(0,3.31,z+0.34,w+0.72,0.21,0.94,iron)
     Paint.face(k,0,3.23,z+0.818,1.82,0.071,0x18ffd697)
@@ -95,11 +96,10 @@ local function landing(k,z,w,seed,p,offset)
         if blind then rooms = {} end
         if offset and not blind and p.entrance~="freight" then
             k:panel(x,1.89,z+0.091,step-0.16,2.06,Rooms.tint(Rooms.plan(k.b,true),seed+i,rooms))
+        elseif blind and k.detail==0 then
+            slats(k,x,z+0.091,0.86,2.92,step-0.16,M.iron+0x5c5952)
         else
             Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
-        end
-        if k.detail==0 and blind then
-            for j=-4,4 do Paint.face(k,x,1.91+j*0.22,z+0.107,step-0.18,0.039,iron) end
         end
     end
     Paint.face(k,0,2.28,z+0.116,w,0.081,iron)

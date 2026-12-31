@@ -4,6 +4,7 @@ local ends = require("games.linden.klint.houses.ends")
 local M = require("games.linden.scenery.materials")
 local Shops = require("games.linden.klint.houses.shops")
 local Rooms = require("games.linden.klint.window_rooms")
+local slats = require("games.linden.klint.slats")
 local iron, bronze = M.iron+0x383c3c, 0xb99660
 local stone = M.exterior(M.concrete)+0x877b6b
 local shutters = M.palette(M.iron,{0x67665a,0x505350,0x43504f,0x634438,0x797265})
@@ -15,9 +16,7 @@ local function shutter(k, x, z, w, c)
     k:box(x, 3.45, z, w+0.38, 0.28, 0.48, iron)
     k:panel(x, 2.45, z+0.097, w-0.6, 0.34, glass)
     if k.detail > 0 then return end
-    for i = 1, 13 do
-        if i ~= 10 and i ~= 11 then k:panel(x, 0.23*i, z+0.11, w, 0.033, iron) end
-    end
+    slats(k, x, z+0.08, 0, 3.31, w-0.16, c)
     for i = -2, 2 do k:panel(x+i*w/6, 2.45, z+0.12, 0.08, 0.38, iron) end
     for s = -1, 1, 2 do k:box(x+s*w/2, 1.67, z, 0.16, 3.34, 0.39, iron) end
 end

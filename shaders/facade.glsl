@@ -102,6 +102,16 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     finish.gloss = mix(finish.gloss, 0.48, fresh * (0.68 - 0.36 * recess));
 }
 
+// Brush marks, orange peel and pinholes of old paint, up close only. Rust swells and breaks up the surface more.
+void weatheredPaint(Face face, vec4 peel, float close, float rust, inout vec3 color, inout Finish finish) {
+    vec4 brush = noiseOn(Face(0.14 * face.side, face.up), 2.3);
+    float pit = smoothstep(0.60, 0.76, peel.g) * (0.30 + 0.70 * rust);
+    color *= 1.0 + close * ((peel.g - 0.5) * 0.46 + (brush.g - 0.5) * 0.34 - 0.34 * pit);
+    vec2 slope = vec2(peel.g - 0.5, 0.6 * (peel.a - 0.5) + 0.5 * (brush.g - 0.5));
+    finish.normal = tilt(finish.normal, face, close * mix(0.45, 1.1, rust) * slope);
+    finish.gloss *= 1.0 - 0.6 * close * abs(brush.g - 0.5);
+}
+
 // Steel takes road spray but does not wick water. Only exposed paint shines in rain.
 void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     float near = 1.0 - smoothstep(9.0, 62.0, dist);
@@ -113,13 +123,18 @@ void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Fin
     vec4 flow = noiseOn(Face(face.side, 0.105 * face.up), 0.43);
     float splash = 0.0;
     if (face.up.y >= 0.94 && hasWallUV() && uv.y < splashHeight) splash = pavingWater(group.a, chip.g).y;
-    float rust = smoothstep(0.661, 0.764, 0.49 * group.r + 0.36 * chip.a + 0.15 * chip.r + 0.081 * splash);
+    vec4 peel = noiseOn(face, 3.7);
+    float close = 1.0 - smoothstep(5.0, 26.0, dist);
+    float flaking = 0.49 * group.r + 0.36 * chip.a + 0.15 * chip.r + 0.081 * splash;
+    float soft = mix(0.051, 0.018, close);
+    float rust = smoothstep(-soft, soft, flaking + 0.21 * close * (peel.g - 0.5) - 0.712);
     float trail = smoothstep(0.51, 0.73, flow.r) * smoothstep(0.43, 0.70, group.a);
     color *= 1.0 + near * ((group.a - 0.5) * 0.31 + (chip.g - 0.5) * 0.14);
     color *= 1.0 - near * (trail * vec3(0.12, 0.35, 0.47) + 0.22 * splash);
     vec3 oxide = mix(vec3(0.22, 0.099, 0.045), vec3(0.69, 0.35, 0.12), chip.g);
     color = mix(color, oxide, near * rust);
     finish.gloss *= 1.0 - near * rust;
+    weatheredPaint(face, peel, close, rust, color, finish);
     float fresh = near * rainExposure * pouring() * splash;
     color *= 1.0 - 0.16 * fresh;
     finish.gloss = mix(finish.gloss, 0.56, fresh * (1.0 - rust));
