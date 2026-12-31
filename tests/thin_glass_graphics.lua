@@ -115,16 +115,50 @@ for _, glass in ipairs(glasses) do
     check(64, 6)
 end
 
+local dim, bright = 0x161616, 0xc0c0c0
+
 -- Neutral backgrounds add the same light to every channel. Invert the brightest one exactly
 -- as in tone.glsl. The exposure cancels when comparing the two differences.
+local function lightLevel(r, g, b)
+    local peak = math.max(r, g, b) / 255
+    return -math.log(1 - peak * peak), peak
+end
+
 local function measure(draw, opening)
     local function level(sky)
-        local rgb = Picture.tone(shot(sky, draw, false, opening), .5, .5)
-        local peak = math.max(unpack(rgb)) / 255
-        return -math.log(1 - peak * peak), peak
+        return lightLevel(unpack(Picture.tone(shot(sky, draw, false, opening), .5, .5)))
     end
-    local low, darkPeak = level(0x161616)
-    return level(0xc0c0c0) - low, darkPeak
+    local low, darkPeak = level(dim)
+    return level(bright) - low, darkPeak
+end
+
+-- At the eye's height the beer ends at 35.0 mm and the glass at 37.2 mm. Through the 28 degree
+-- lens their midpoint projects 0.145 picture heights from the centre on either side.
+local function checkPils(range)
+    local pils = StaticModel.new("assets/objects/kneipe_pils/model.glb")
+    local function draw() place(pils, 0) end
+    local low, high = shot(dim, draw), shot(bright, draw)
+    local function wall(side)
+        local x = math.floor(low.width / 2 + side * .145 * low.height)
+        local y, sum = math.floor(low.height / 2), 0
+        for row = y - 2, y + 2 do
+            local k = 4 * (row * low.width + x) + 1
+            sum = sum + lightLevel(high.pixels:byte(k, k + 2)) - lightLevel(low.pixels:byte(k, k + 2))
+        end
+        return sum / (5 * range)
+    end
+    local left, right = wall(-1), wall(1)
+    local beer, foam = Picture.tone(low, .5, .63), Picture.tone(low, .5, .2)
+    local ink, sail = Picture.tone(low, .535, .45), Picture.tone(low, .485, .47)
+    local drift = math.abs(beer[1] - Picture.tone(high, .5, .63)[1])
+    local function rgb(c) return ("%.0f/%.0f/%.0f"):format(unpack(c)) end
+    print(("HDR Pils walls %.3f/%.3f beer %s red drift %.1f foam %s ink %s sail %s"):format(
+        left, right, rgb(beer), drift, rgb(foam), rgb(ink), rgb(sail)))
+    assert(math.abs(left - .84) < .03 and math.abs(right - .84) < .03, "Incorrect Pils wall transmission")
+    assert(drift < 3, "Background leaking through beer")
+    assert(beer[1] > 1.25 * beer[2] and beer[2] > 1.35 * beer[3], "Missing amber beer")
+    assert(foam[3] > beer[3] + 40 and foam[3] > .65 * foam[1], "Missing pale foam")
+    assert(ink[3] > ink[1] + 8 and sail[2] > ink[2] + 40, "Missing cutter print")
 end
 
 -- The reference renderer always writes display values. SDL GPU also blends before the film.
@@ -145,5 +179,6 @@ if window.backend then
         assert(math.abs(inside / range - math.sqrt(glass.transmission)) < .03, "Missing inner wall")
         assert(through - black < .16, "Milky glass over a dark background")
     end
+    checkPils(range)
 end
 print("PASS thin glass")
