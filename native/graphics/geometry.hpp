@@ -95,6 +95,7 @@ class Geometry {
     const Sphere& bounds() const { return sphere; }
 
   private:
+    friend struct GeometryProbe;
     template <class Mark> void hang(std::size_t first, Mark mark);
     void vertex(Vector3 point, Vector3 normal, Color color);
     void halve(std::size_t triangle, int edge);
