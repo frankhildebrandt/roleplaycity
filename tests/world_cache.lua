@@ -106,6 +106,12 @@ check(reader, "1/0/0", 0, red)
 assert(read(reader, "1/0/1", 1, 0) == "absent")
 assert(bakery:finish("1/0/1", 1, bundle(red)) == written)
 check(reader, "1/0/1", 1, red)
+
+-- A mesh that nobody wants any more leaves the memory at once, not when the collector finds its job.
+local unwanted = select(2, read(reader, "1/0/1", 1, 0))
+assert(unwanted:state() == "ready")
+unwanted:drop()
+assert(not pcall(unwanted.mesh, unwanted), "A dropped mesh stays")
 folder:write("source.lua", "other")
 assert(not WorldIndex.new():open(shipped))
 

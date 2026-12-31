@@ -25,7 +25,11 @@ class Job {
 
     Job(std::string name, uint32_t block, uint32_t part) : name(std::move(name)), block(block), part(part) {}
     State state() const { return progress.load(std::memory_order_acquire); }
-    void drop() { answer(dropped); }
+    // Lua may keep the job for a while, but nobody collects its mesh any more.
+    void drop() {
+        answer(dropped);
+        if (state() == ready) mesh.reset();
+    }
 
     const std::string name;
     const uint32_t block, part;
