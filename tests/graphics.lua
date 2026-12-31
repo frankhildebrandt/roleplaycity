@@ -1,3 +1,4 @@
+if arg[2] == "gait_sheet" then return require("tests.gait_sheet") end
 if arg[2] == "clipping" then return require("tests.clipping_graphics") end
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
