@@ -82,8 +82,7 @@ float contact(vec3 center, vec3 normal, float facing, float shift) {
 
 // Ground-truth ambient occlusion after Jimenez et al. 2016. Sixteen neighbours share the directions, and
 // occlusion_blur.fs averages exactly these sixteen. Green keeps the depth for both later passes, blue the
-// contact shadow. Alpha stores the distance to the unbiased plane scaled by focal length per half-size
-// row. Its sign keeps direct shadows off faces turned away from the sun.
+// contact shadow. Alpha stores inverse depth once for the filter, negative on faces turned away from the sun.
 void main() {
     ivec2 place = ivec2(gl_FragCoord.xy), texel = max(2 * place, ivec2(1));
     vec3 center = pointAt(texel);
@@ -99,7 +98,6 @@ void main() {
     float shift = 0.25 * float((place.y - place.x) & 3) + 0.125;
     float facing = dot(normal, lightDirection);
     float shade = contact(center, normal, facing, shift);
-    float plane = max(0.0001, -dot(normal, center) / lens.y);
     center += normal * 0.0015 * depth;
     float open = 0.0, close = 0.0;
     for (int i = 0; i < slices; ++i) {
@@ -111,5 +109,5 @@ void main() {
     // Four steps miss narrow gaps between them, so deepen what they found.
     open = pow(clamp(open / float(slices), 0.0, 1.0), 1.7 + 0.70 * close);
     open = mix(open, 1.0, smoothstep(0.6 * farthest, farthest, depth));
-    finalColor = vec4(open, depth, shade, facing > 0.05 ? plane : -plane);
+    finalColor = vec4(open, depth, shade, (facing > 0.05 ? 1.0 : -1.0) / depth);
 }
