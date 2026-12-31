@@ -11,7 +11,7 @@ local scene = Scene.new(world, style, require("engine.client.fonts").new())
 scene:configure(require("tests.film")())
 local time = 0
 
-local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds)
+local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds,prepare)
     if arg[4] and arg[4]~="transit" and not (","..arg[4]..","):find(","..name..",",1,true) then return end
     local camera = {eye={x=x,y=y,z=z}, target={x=tx,y=ty,z=tz}, yaw=math.atan2(tx-x,z-tz), overview=name~="kinterview" and name~="kinterview2"}
     local focus = {id=0, x=x, z=z}
@@ -21,6 +21,7 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds)
     end
     time, style.fov = time+1, fov
     world.environment = Game.environment.preview(hour, seconds, weather or {0.64,0,0.07,0.56})
+    local restore = prepare and prepare(scene,camera)
     scene:update(focus, {}, time, true)
     -- Store windows sample the last frame. Let them reflect this street, not the previous viewpoint.
     if window.backend then
@@ -33,6 +34,7 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds)
     if overlay then overlay(scene.fonts) end
     assert(window.screenshot(output.."/"..name..".png"))
     window.finish()
+    if restore then restore() end
     print(name)
 end
 
@@ -542,3 +544,4 @@ villa("crownguest",1,2.37,1.6,-0.46,2.61,1.18,-5.23,74)
 villa("crownprivacy",1,5.75,1.6,1.52,4.11,1.28,-2.61,74)
 villa("crownflight",1,5.17,0.86,-3.09,3.55,1.08,-4.15,78)
 require("tests.klint_city_views")(view)
+require("tests.klint_club_views")(view)
