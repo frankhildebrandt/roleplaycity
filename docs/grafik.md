@@ -118,6 +118,8 @@ Ein Haus braucht dafür nur Scheiben mit `Materials.lit` oder `Materials.window`
 
 Mit **O → Licht → Tageslicht in Räumen** fällt am Tag der Himmel durch klare Scheiben in den Raum. Neben dem Fenster ist es am hellsten, nach 13 m endet das Licht. Scheint die Sonne auf das Fenster, wird es stärker und wärmer. Wo viel Tageslicht ankommt, treten die Lampen zurück. Morgens, mittags, bei Regen und nachts sieht derselbe Raum deshalb verschieden aus. Räume ohne Fenster, Anprobe und Friseureditor bleiben unverändert.
 
+In den drei [Nachtclubs](klint-clubs.md) bleibt es auch mittags dunkel. [halls.glsl](../shaders/halls.glsl) nimmt dort hinter den ersten drei Metern das Licht von Sonne und Himmel auf den Wert der Nacht zurück, in Ruby Rooms auf 40 Prozent davon. Das kostet je Bildpunkt drei Vergleiche mit festen Raumgrenzen und keinen Texturzugriff. Wird ein Club verschoben oder verlängert, meldet `tests/klint_club_halls.lua` die veralteten Grenzen.
+
 Das Licht liegt im selben Volumen wie das [Licht aus Fenstern](#licht-aus-fenstern). [lit_windows.cpp](../native/graphics/lit_windows.cpp) meldet dafür auch Scheiben aus `Materials.pane` ab 0,5 m². Welche Seite draußen liegt und wie viel Himmel sie sieht, liest [windows.vs](../shaders/windows.vs) aus dem Höhenbild von oben. Eine Scheibe zwischen zwei Räumen gibt kein Licht. Ein neues Haus braucht also nur klare Scheiben und ein geschlossenes Dach.
 
 Trennwände kennt das Volumen nicht. Liegt hinter einer Wand innerhalb von 13 m ein weiterer Raum in Blickrichtung des Fensters, wird auch er ein wenig heller.

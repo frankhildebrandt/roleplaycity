@@ -33,6 +33,7 @@ bool skinSurface();
 #include "light.glsl"
 #include "albedo.glsl"
 #include "daylight.glsl"
+#include "halls.glsl"
 #include "air.glsl"
 #include "surroundings.glsl"
 #include "lamps.glsl"
@@ -221,6 +222,7 @@ void main() {
     recordAlbedo(vec3(0.0), 1.0);
     position = offset + origin;
     setDaylight(position.xz);
+    dimHalls();
     float opacity;
     vec3 base = albedo(opacity);
 #ifdef RPC_GPU
