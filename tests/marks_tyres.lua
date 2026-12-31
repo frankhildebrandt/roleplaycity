@@ -117,12 +117,51 @@ for _, jump in ipairs({{x = 4}, {z = 20}, {yaw = math.pi}}) do
     assert(#made == 0, "A snap carries water or looks like hard braking")
 end
 
--- A bicycle has only one rear wheel. Losing contact on one side of a car also leaves one trace.
+-- A cycle must forget its wet rear contact even when the correction is shorter than the six metre segment limit.
+for kind = 12, 15 do
+    for _, change in ipairs({"position", "heading", "clock"}) do
+        local cycle, made, roll = route(-108, 60, 0, kind)
+        assert(cycle.spec.cycle)
+        cycle.speed = 6
+        roll(4, 1)
+        roll(1, 0)
+        assert(#made == 1 and made[1].matter == matter.wet)
+        if change == "position" then cycle.x = cycle.x + 4
+        elseif change == "heading" then cycle.yaw = math.pi / 2
+        else roll(1, 0, 0, -0.1) end
+        roll(4, 0)
+        assert(#made == 1, ("%s left %d stale marks after %s correction"):format(cycle.spec.name, #made - 1, change))
+        roll(2, 1)
+        roll(1, 0)
+        assert(#made == 2 and made[2].matter == matter.wet and math.abs(made[2].length - 0.6) < 0.01)
+    end
+end
+
+-- A bicycle has one centred track. Rear load affects pressure, and lifting the wheel ends the wet trail.
 local bike, single, pedal = route(-108, 60, 0, 12)
+assert(bike.spec.cycle and bike.spec.crank)
 bike.speed = 6
 pedal(2, 1)
+pedal(1, 0)
+assert(#single == 1 and single[1].width < 0.08 and single[1].x == bike.x)
+pedal(1, 0, 0.6)
+pedal(2, 0, -0.6)
+assert(#single == 4)
+for i = 2, #single do assert(single[i].strength < single[i-1].strength and single[i].width == single[1].width) end
+local rear = {contact = true, load = 250}
+bike.suspension = {pitch = 0, roll = 0, y = 0, laden = 90, wheels = {{}, rear}}
+pedal(2, 1)
+pedal(1, 0)
+rear.load = 550
+pedal(2, 1)
+pedal(1, 0)
+assert(single[5].strength < single[6].strength and single[5].width < single[6].width)
+rear.contact = false
+pedal(1, 0)
+rear.contact = true
 pedal(4, 0)
-assert(#single == 4 and single[1].width < 0.08 and single[1].x == bike.x)
+assert(#single == 6, "A lifted rear wheel carried old water past its landing")
+
 local _, motor, ride = route(-108, 60, 0, 15)
 ride(2, 1)
 ride(4, 0)
