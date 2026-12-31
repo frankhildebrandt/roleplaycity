@@ -3,6 +3,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Markings = require("games.linden.klint.markings")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
+local Truss = require("games.linden.klint.truss")
 local half = require("games.linden.klint.lanes.profile").road
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
@@ -10,6 +11,7 @@ local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
 local horizon = {x=0, z=0}
 local footing = {w=6,d=4.2}
 local path,rail,tower = half+1,half+1.64,half+2.6
+local bearing = 0.9
 
 -- Continue the parapet across the approach slab wherever the span ends over water.
 local function parapet(b,offset)
@@ -35,6 +37,9 @@ function Bridges.populate(cell)
             cell.solids[#cell.solids+1] = {
                 x=b.x+mid, z=b.z+side*rail, w=width, d=0.6, h=1.36,
             }
+            if b.kind == "truss" and math.abs(x) == 72 then
+                cell.solids[#cell.solids+1] = {x=b.x+x*10/9, z=b.z+side*rail, w=bearing, d=0.64, h=bearing}
+            end
             if b.kind == "cable" then
                 local px,pz = b.x+(x<0 and -48 or 48),b.z+side*tower
                 cell.solids[#cell.solids+1] = {x=px, z=pz, w=4, d=2.8, h=37}
@@ -65,23 +70,15 @@ end
 
 local function height(x, kind)
     if kind == "arch" then return 1.2+20*(1-(x/80)^2) end
-    if kind == "truss" then return 8+7*math.max(0,1-math.abs(math.abs(x)-40)/30) end
     if math.abs(x) <= 48 then return 7+28*(x/48)^2 end
     return 35-1.04*(math.abs(x)-48)
 end
 
 local function span(k, b, x, z, color)
-    local truss = b.kind == "truss"
+    if b.kind == "truss" then return Truss.panel(k,x,z,color) end
     local a, c = height(x,b.kind), height(x+4,b.kind)
-    local r = b.kind == "cable" and 0.24 or 0.51
-    k:rod(x,a,z, x+4,c,z, r,color,6)
-    if truss then
-        local even = x%8 == 0
-        k:rod(x,even and 1 or a,z,x+4,even and c or 1,z,0.23,color)
-        if even and z > 0 then k:box(x,a,0,0.45,0.68,2*rail-0.08,iron) end
-    else
-        k:rod(x,0,z,x,a,z,0.086,iron)
-    end
+    k:rod(x,a,z, x+4,c,z, b.kind == "cable" and 0.24 or 0.51,color,6)
+    k:rod(x,0,z,x,a,z,0.086,iron)
 end
 
 function Bridges.draw(g, cell, detail)
@@ -98,7 +95,10 @@ function Bridges.draw(g, cell, detail)
         local length = 16-half
         local x = (80+length/2)*sign
         k:box(x,-0.06,0,length,0.18,2*half,road)
-        for s = -1, 1, 2 do k:box(x,0.02,s*path,length,0.18,2,curb) end
+        for s = -1, 1, 2 do
+            k:box(x,0.02,s*path,length,0.18,2,curb)
+            if b.kind == "truss" then k:box(80*sign,bearing/2,s*rail,bearing,bearing,0.64,curb) end
+        end
         if detail<3 then
             local approach = k:at(96*sign,0,0)
             for s=-1,1,2 do Markings.crossing(approach,-sign,s,cell.signal) end
@@ -120,6 +120,7 @@ function Bridges.draw(g, cell, detail)
         end
         for x = left, right-4, 4 do
             span(k,b,x,z,color)
+            if s==1 and b.kind=="truss" then Truss.strut(k,x,2*rail-0.08,iron) end
             if detail < 3 then
                 k:box(x,0.85,z,0.15,0.85,0.14,iron)
                 k:box(x+2,0.81,z,4,0.08,0.09,iron)
