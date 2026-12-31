@@ -2,6 +2,7 @@ local Flight = require("games.linden.klint.homes.flight")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Walls = require("games.linden.klint.homes.walls")
+local linen = require("games.linden.klint.homes.facade.linen")
 local Deck = {}
 local iron,zinc = M.iron+0x2f3637,M.iron+0x7a817f
 local slab = M.exterior(M.concrete)+0x9a958a
@@ -49,7 +50,12 @@ local function edge(k,b,plan,e,style,roof)
     if roof then
         along(k,e,e.from,e.to,y,1.02,0.2,roof)
         along(k,e,e.from-0.02,e.to+0.02,y+1.02,0.09,0.3,slab)
-    else balustrade(k,e,y,style) end
+    else
+        balustrade(k,e,y,style)
+        if k.detail==0 and plan.level==1 and not e.upright and not c and a.kind=="balcony" and e.at>0 then
+            linen(k,e,y+1.08)
+        end
+    end
 end
 
 function Deck.style(b)
