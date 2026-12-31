@@ -8,7 +8,7 @@ world.vehicles = require("games.linden.vehicles").new(world)
 local targets = require("games.linden.places.woodland")
 local Terrain = Game.layout.terrain
 local expected = {saege = 4, rast = 9, wabe = 6, farn = 57, quelle = 10}
-local millParts = {wald_halle = 1, wald_gatter = 1, wald_rundholz = 6, baudi_haus_lichtband = 4}
+local millParts = {wald_halle = 1, wald_gatter = 1, wald_rundholz = 6, wald_abscheider = 1, baudi_haus_lichtband = 4}
 local sightlines = 0
 
 -- At end-cap height the brace leaves 5.505 m to the centreline. The trolley occupies the inner 260 mm.
@@ -25,12 +25,35 @@ local function millLight(item, target)
         "Mill light hangers miss the tie beam")
 end
 
+-- Stop at the ladder shoes while keeping both sides and the passage to the hall open.
+local function ladder(item)
+    local function point(x, z, y)
+        return {x = item.x+x*item.c+z*item.s, z = item.z-x*item.s+z*item.c, y = item.y+(y or 0)}
+    end
+    for _, x in ipairs({-.296, 0, .296}) do
+        local p = point(x, 2.42)
+        for _ = 1, 80 do world:move(p, -.01*item.s, -.01*item.c, Game.radius) end
+        local gap = (p.x-item.x)*item.s+(p.z-item.z)*item.c-1.78-Game.radius
+        assert(gap >= -.0001 and gap < .0101, "Collector ladder contact")
+    end
+    for side = -1, 1, 2 do
+        local p = point(side*.70, 1.72)
+        assert(not world:blocked(p.x, p.z, Game.radius), "Collector side blocked")
+    end
+    local p, goal = point(2.15, -4), point(2.15, 4)
+    world:move(p, goal.x-p.x, goal.z-p.z, Game.radius)
+    assert(math.abs(p.x-goal.x)+math.abs(p.z-goal.z) < .001, "Collector passage blocked")
+    assert(world:trace(point(.296, 2.42, 10.42), point(.296, 1.5, 10.42)) < 1)
+    assert(world:trace(point(.296, 2.42, 10.43), point(.296, 1.5, 10.43)) == 1)
+end
+
 -- Check the saw against its floor marks and the timber supports against the yard.
 local function mill(item, target)
     local id, box = item.shape.id, item.shape.bounds
     if not millParts[id] then return end
     millParts[id] = millParts[id]-1
     if id == "baudi_haus_lichtband" then return millLight(item, target) end
+    if id == "wald_abscheider" then return ladder(item) end
     local bottom = item.y + (box.y-box.h/2)*item.scale
     local floor = world:height(item.x, item.z)
     if id ~= "wald_rundholz" then
