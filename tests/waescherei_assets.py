@@ -11,10 +11,11 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from objects.geometry import surface
 from objects.glb import Source
+from tests.building_surfaces import layers
 
 BENCH = "restaurant_arbeitstisch"
 BOARD = "waescherei_buegeltisch"
@@ -87,6 +88,23 @@ def panel(triangles, axis, coordinate):
     faces = triangles[(abs(triangles[:, :, axis] - coordinate) < EPS).all(axis=1)]
     assert len(faces), (axis, coordinate)
     return faces.min(axis=(0, 1)), faces.max(axis=(0, 1))
+
+
+class WindowSills(unittest.TestCase):
+    def test_single_surface(self):
+        """Probe both reveals and projecting lips along the outward normal of each window."""
+        windows = [(-5.29, .98, -11.5, 0, -1), (-1.755, 2.15, -11.5, 0, -1),
+                   (5.48, 1.22, -11.5, 0, -1)]
+        for side in (-1, 1):
+            windows.extend([(side*4.46, .62, 0, 0, 1), (side*7.56, 1.23, -1.9, side, 0),
+                            (side*7.56, 1.14, -9.225, side, 0)])
+        for x, y, z, nx, nz in windows:
+            for lod in range(3):
+                offsets = (-.13, .14, -.19, .19) if lod < 2 else (-.13, .14)
+                for d in offsets:
+                    point = (x + d*nx, y, z + d*nz)
+                    with self.subTest(lod=lod, point=point):
+                        self.assertEqual(layers("waescherei_haus", lod, "+y", point, .001), 1)
 
 
 class Workplaces(unittest.TestCase):
