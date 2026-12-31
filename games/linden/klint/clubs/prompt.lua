@@ -20,6 +20,7 @@ return function(view, fonts)
         or "I, dann B   ·   Vor Ort bestellen"
     local w, h = window.size()
     local width = math.min(w - 96, fonts.bold:width(text, 15, 0) + 36)
-    overlay.rect((w - width)/2, h - 68, width, 38, 10, 0xe0122028)
-    Panel.label(fonts.bold, text, w/2, h - 49, 15, 0xf5c777, width - 16, "center")
+    local height, bottom = 38, h - 16
+    overlay.rect((w - width)/2, bottom - height, width, height, 10, 0xe0122028)
+    Panel.label(fonts.bold, text, w/2, bottom - height/2, 15, 0xf5c777, width - 16, "center")
 end
