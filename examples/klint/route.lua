@@ -1,4 +1,8 @@
+local Spielabend = require("examples.klint.spielabend")
 local Atlas = require("games.linden.island.atlas")
+local Cart = require("games.linden.economy.cart")
+local Goods = require("games.linden.economy.goods")
+local Places = require("games.linden.economy.places")
 local Pace = require("tests.pace")
 local Routes = require("games.linden.klint.transit.routes")
 local Route = {}
@@ -128,4 +132,59 @@ function Route:leave(id)
     if id ~= "aftercut" then self:walk(o.x + (self.player.id == 1 and -1 or 1), o.z + 1.5) end
 end
 
-return Route
+local function buy(f, p, site, id)
+    f:action(p, "view", "ready")
+    assert(f.inbox[p.id].economy.here == site)
+    local before = p.economy
+    local e = f:action(p, Cart.order(site, {[id] = 1}, "cash"), "bought")
+    assert(e.cash == before.cash - Goods[id].price and e.pocket[id] == (before.pocket[id] or 0) + 1)
+    assert(f.store:read(p.name) == f.sim.game.profile.encode(p))
+    if site == "cafe" or site == "aftercut" then f:action(p, "use pocket " .. id, "used") end
+end
+
+local function club(f, guests, site, line)
+    for i = 2, 1, -1 do
+        local guest = guests[i]
+        if line then
+            guest:leave("aftercut")
+            guest:change(line)
+        else
+            guest:aftercut()
+        end
+        guest:bar(site)
+    end
+    assert(guests[1].player.seatObject ~= guests[2].player.seatObject)
+    for _, guest in ipairs(guests) do buy(f, guest.player, site, Places[site].stock[1]) end
+    for _, guest in ipairs(guests) do guest:dance(site) end
+    for _ = 1, 130 do f.sim:step() end
+    assert(guests[1].player.dance and guests[2].player.dance)
+    print(Places[site].name)
+end
+
+-- Exercise the saved pair, including the contact exchange, both seats and the actual transfer at Central.
+return function(line)
+    assert(line == 2 or line == 3)
+    local f = Spielabend.restore()
+    for _, p in ipairs(f.sim.players) do
+        assert(not p.whitelisted and not p.rank and p.economy.cash == 50000)
+    end
+    local a, b = f.sim.players[1], f.sim.players[2]
+    f:send(a, "offer 2")
+    f:send(b, "agree " .. a.number)
+    assert(f.inbox[1].contacts[b.number] and f.inbox[2].contacts[a.number])
+    local guests = {Route.new(f.sim, a), Route.new(f.sim, b)}
+    for _, guest in ipairs(guests) do guest:cafe() end
+    assert(a.seatObject ~= b.seatObject)
+    for _ = 1, 10 do f.sim:step() end
+    for i = 2, 1, -1 do
+        guests[i]:cafeCounter()
+        buy(f, guests[i].player, "cafe", i == 1 and "coffee" or "pastry")
+        guests[i]:ferry()
+    end
+    print("Mist Wharf")
+    if not Places.aftercut then return end
+    club(f, guests, "aftercut")
+    local site = line == 2 and "velvetfinch" or "rubyrooms"
+    club(f, guests, site, line)
+    for _, guest in ipairs(guests) do guest:leave(site) end
+end

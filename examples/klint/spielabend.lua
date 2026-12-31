@@ -1,104 +1,34 @@
-assert(not arg[1] and not net and not os.getenv("RPC_PROFILES") and not os.getenv("RPC_ROSTER"),
-    "Bitte mit python3 examples/klint/spielabend.py starten.")
+assert(... == "examples.klint.spielabend" and not net, "Bitte mit python3 examples/klint/spielabend.py starten.")
 package.path = "./?.lua;./?/init.lua"
 clock = {now = os.clock, unix = os.time}
 
 local Fixture = require("tests.economy.fixture")
-local Cart = require("games.linden.economy.cart")
-local Goods = require("games.linden.economy.goods")
-local Money = require("games.linden.economy.money")
-local Places = require("games.linden.economy.places")
-local Route = require("examples.klint.route")
-local f = Fixture.new()
-local guests = {}
+local Profiles = require("engine.profiles")
+local Spielabend = {}
 
-local function choose(prompt, options)
-    while true do
-        io.write(prompt, "  > ")
-        io.flush()
-        local answer = io.read()
-        if not answer or answer == "q" then
-            print("Probe beendet.")
-            os.exit(0)
-        end
-        if options[answer] then return options[answer] end
-        print("Bitte eine der angezeigten Ziffern wählen oder q zum Beenden.")
+-- Use the two names from the local launcher and the public-world start from the economy tests.
+local function guests(restore)
+    local home = assert(os.getenv("HOME"))
+    local directory = assert(os.getenv("RPC_PROFILES"))
+    assert(not os.getenv("RPC_ROSTER") and directory == home .. "/profiles"
+        and home == os.getenv("CFFIXED_USER_HOME") and home == os.getenv("TMPDIR"))
+    local f = Fixture.new(Profiles.new(directory))
+    for i, name in ipairs({"Frank", "Mira"}) do
+        local p = f:join(i, name, restore)
+        assert(p.created and (p.restored or false) == restore and f.sim.game.characters.ready(p))
+        assert(f.sim.game.location(f.sim.world, p) == "Lindenkai")
     end
+    return f
 end
 
-local function order(p, site)
-    local stock = Places[site].stock
-    local menu, options = {}, {["0"] = "skip"}
-    for i, id in ipairs(stock) do
-        local item = Goods[id]
-        menu[i] = ("[%d] %s (%s)"):format(i, item.name, Money.format(item.price))
-        options[tostring(i)] = id
-    end
-    print(table.concat(menu, "   ") .. "   [0] Nichts")
-    return choose(p.name .. " · Barzahlung", options)
+-- Registration is saved before the fixture places the guests at the café.
+function Spielabend.prepare()
+    assert(guests(false).sim:flush())
 end
 
--- Only order at the actual counter. Finish the snack and water before the next stop.
-local function counter(p, site)
-    f:action(p, "view", "ready")
-    assert(f.inbox[p.id].economy.here == site)
-    local id = site == "aftercut" and "water" or order(p, site)
-    if id == "skip" then return end
-    local before = p.economy
-    local e = f:action(p, Cart.order(site, {[id] = 1}, "cash"), "bought")
-    assert(e.cash == before.cash - Goods[id].price and e.pocket[id] == (before.pocket[id] or 0) + 1)
-    assert(f.store:read(p.name) == f.sim.game.profile.encode(p))
-    print(p.name .. " · " .. Goods[id].name .. " · übrig " .. Money.format(e.cash))
-    if site == "cafe" or site == "aftercut" then f:action(p, "use pocket " .. id, "used") end
+-- A second process must be able to join without creating either character.
+function Spielabend.restore()
+    return guests(true)
 end
 
-local function club(id, line)
-    for i = 2, 1, -1 do
-        local guest = guests[i]
-        if line then
-            guest:leave("aftercut")
-            guest:change(line)
-        else
-            guest:aftercut()
-        end
-        guest:bar(id)
-    end
-    assert(guests[1].player.seatObject ~= guests[2].player.seatObject)
-    print(Places[id].name .. " · Zwei Plätze an der Theke")
-    for _, guest in ipairs(guests) do counter(guest.player, id) end
-    for _, guest in ipairs(guests) do guest:dance(id) end
-    for _ = 1, 130 do f.sim:step() end
-    assert(guests[1].player.dance and guests[2].player.dance)
-    print("Jule und Finn tanzen zusammen.")
-end
-
-print("Klint · Offline-Probe für zwei am selben Terminal · q beendet die Probe")
-for i, name in ipairs({"Jule", "Finn"}) do
-    assert(not f.store:read(name))
-    local p = f:join(i, name)
-    assert(p.created and not p.restored and f.sim.game.location(f.sim.world, p) == "Lindenkai")
-    guests[i] = Route.new(f.sim, p)
-    print(p.characterName .. " · Lindenkai · " .. Money.format(p.economy.cash))
-end
-for _, guest in ipairs(guests) do guest:cafe() end
-assert(guests[1].player.seatObject ~= guests[2].player.seatObject)
-print("Café Linde · Am selben Tisch. Was möchtet ihr vor der Fähre essen oder trinken?")
-for _ = 1, 10 do f.sim:step() end
-for i = 2, 1, -1 do
-    guests[i]:cafeCounter()
-    counter(guests[i].player, "cafe")
-    guests[i]:ferry()
-end
-print("Südhafen · Mit der Fähre nach Mist Wharf")
-if not Places.aftercut then
-    print("Dieser Stand enthält die Clubs noch nicht. Die Probe endet in Mist Wharf.")
-    return
-end
-print("05 → Ravenmere Park · Im Aftercut gibt es für beide ein Mineralwasser.")
-club("aftercut")
-print("05 → Klint Central · An welchem Steig geht es weiter?")
-local line = choose("[2] 02 Crown Point → Velvet Finch   [3] 03 Slate Row → Ruby Rooms", {["2"] = 2, ["3"] = 3})
-local id = line == 2 and "velvetfinch" or "rubyrooms"
-club(id, line)
-for _, guest in ipairs(guests) do guest:leave(id) end
-print("Feierabend · Beide sind wieder vor der Tür.")
+return Spielabend
