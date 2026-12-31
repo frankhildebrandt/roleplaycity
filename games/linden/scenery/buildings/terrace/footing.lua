@@ -76,14 +76,13 @@ local function vent(k, x, z)
     end
 end
 
--- Hill rows can rise by nearly a metre along the front. Only level outlets meet the rain jet at a fixed height.
+-- Keep the loading gate clear at both plinth levels. Only near houses carry drain and sill details.
 function Footing.draw(k, p)
     base(k, p)
     if k.detail > 0 then return end
     local b = k.b
     for _, pipe in ipairs(Downpipes.terrace(p.w, p.d)) do
-        k:box(pipe[1], p.eave/2, pipe[2], 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
-        if b.y == 0 and (b.name or p.business) then outlet(k, pipe, b.name ~= nil) end
+        outlet(k, pipe, p.eave-0.11, b.name ~= nil)
     end
     if b.name then
         if p.business or b.style == "bay" then nosing(k, Store.entrance(b, p.w), p.d/2) end
