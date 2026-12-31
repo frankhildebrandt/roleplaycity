@@ -25,7 +25,10 @@ return function(guest, escort, await)
             return a and b
         end)
     end
-    walk(103,13128)
+    -- Either passenger may spawn in front. Let the escort clear the crossing before the guest moves.
+    await(function()
+        return step(escort, 103, 13128) and step(guest, 103, 13131)
+    end)
     walk(84,13118)
     walk(84,13102)
     walk(84,13086)
