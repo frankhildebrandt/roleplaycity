@@ -27,6 +27,24 @@ JOINERY = partial(timber, OAK, True)
 VENEER = partial(timber, WALNUT)
 
 
+def worktop():
+    """Waxed birch with curved grain around two pin knots and a paler, handled front edge."""
+    y, x = np.indices((168, 648))
+    grain = y + 1.8*np.sin(x*.024+y*.08) + .61*np.sin(x*.062-y*.12)
+    wear = .065*np.exp(-((y-162)/9)**2)
+    for u, v in ((109, 44), (492, 103)):
+        r = ((x-u)/23)**2 + ((y-v)/8)**2
+        grain += (y-v)*1.8*np.exp(-r)
+        wear -= .22*np.exp(-r*9)
+    tone = 1 + wear + .06*np.sin(grain*.51) + .047*np.sin(grain*2.71) + .024*np.sin(x*.37+grain*5)
+    image = tinted(HONEY, np.round(tone*36)/36)
+    d = ImageDraw.Draw(image, "RGBA")
+    for x, y, length in ((236, 142, 17), (229, 139, 9), (534, 120, 23), (374, 151, 14)):
+        d.line((x, y, x+length, y-3), fill=(105, 53, 24, 58))
+        d.line((x, y+1, x+length, y-2), fill=(255, 227, 167, 107))
+    return image
+
+
 def tabletop():
     image = BIRCH().resize((192, 192))
     draw = ImageDraw.Draw(image)
