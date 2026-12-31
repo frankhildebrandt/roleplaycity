@@ -68,7 +68,7 @@ end
 -- The spill stops short of the drip tray. Smaller drops follow the cups towards the tables.
 local function roastery(k, top)
     local coffee = 0x895335
-    Spills.kaffeelache(top:at(0.26, 0, 0.204, -9))
+    Spills.kaffeelache(top:at(0.26, -0.001, 0.204, -9))
     Paint.spot(k, 3.14, floor, -6.95, 0.088, 0.064, coffee, drop)
     Paint.spot(k, 3.22, floor, -6.79, 0.042, 0.034, coffee, drop)
     Paint.spot(k, 3.46, floor, -6.49, 0.022, 0.028, coffee, drop)
