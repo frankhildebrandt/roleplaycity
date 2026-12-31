@@ -18,7 +18,7 @@ local leatherDepth, leatherWidth = folds("openCoat24")
 assert(leatherDepth / leatherWidth < 0.4 * shirtDepth / shirtWidth, "Leather hardly gives")
 
 window.open(400, 400, "Folds test", true)
-window.limit(0)
+require("tests.render_scenes").resize(400, 400)
 if not window.backend then
     print("SKIP folds | the reference renderer keeps cloth smooth")
     return
