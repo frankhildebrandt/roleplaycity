@@ -118,12 +118,15 @@ def post(m, x, y):
 
 
 def doorway(m, side, y):
-    """Protect the portal jambs and connect their diagonal braces to the toe rails."""
+    """Use the steel shoe's footprint for the full jamb so feet and loads stop at the same edge."""
     x = side*3.35
-    timber(m, (x, y, 2.5), (.31, .46, 5), .015)
+    at, size = (x, y, 2.5), (.31, .46, 5)
+    socket = (.354, .491, .74)
+    m.solid(f"jamb_{len(m.boxes)}", at, (*socket[:2], size[2]))
+    timber(m, at, size, .015)
     flashing(m, (side*5.12, y, .18), (3.47, .36, .36), .009)
     brace(m, (side*3.4, .45), (side*6.81, 3.81), y-.165, .11, .16)
     if m.fine:
-        shoe(m, (x, y, .394), (.354, .491, .74))
+        shoe(m, (x, y, .394), socket)
         for z in (.16, .63):
             m.disc(ZINC, (x, y, z), .035, .522, "+y", 6)
