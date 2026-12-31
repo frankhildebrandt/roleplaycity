@@ -14,71 +14,90 @@ from examples.woodland.materials import IRON, STEEL, TEAL, ZINC
 
 
 def curls(m, points, faces, count):
-    """Curl sapwood strips along the slope with the bend seated in a real triangle."""
-    rng = np.random.default_rng(440+count)
-    slopes = np.asarray(points)[faces]
+    """Seat the belly of each tapered shaving in a slope and turn up its broken ends."""
+    rng = np.random.default_rng(440+len(points))
+    slopes = points[faces]
     a, b, c = slopes.swapaxes(0, 1)
     area = np.cross(b-a, c-a)[:, 2]
+    area[slopes[:, :, 2].mean(axis=1) < .36*points[:, 2].max()] = 0
     for i in rng.choice(len(slopes), count, replace=False, p=area/area.sum()):
         normal = np.cross(b[i]-a[i], c[i]-a[i])
         normal /= np.linalg.norm(normal)
         angle = rng.uniform(0, tau)
         along = np.cross(normal, (cos(angle), sin(angle), 0))
         along /= np.linalg.norm(along)
-        length = rng.uniform(.066, .116)
-        width = .093*length*np.cross(normal, along)
+        length = rng.uniform(.089, .134)
+        width = rng.uniform(.012, .018)*np.cross(normal, along)
+        rise = rng.uniform(.27, .47)
         centre = slopes[i].mean(axis=0)
         strip, triangles = [], []
-        for u, h in ((-.37, .1), (0, -.018), (.38, .052), (.57, .224), (.4, .359)):
+        for u, h, w in ((-.44, .096, .55), (0, -.009, 1), (.27, .094, .91),
+                        (.28, rise*.82, .74), (.044, rise, .35)):
             p = centre+length*(u*along+h*normal)
             j = len(strip)
-            strip.extend((p-width, p+width))
+            strip.extend((p-w*width, p+w*width+u*.009*along))
             if j:
                 triangles.extend(((j-2, j, j+1), (j-2, j+1, j-1)))
-        m.put(("#D2A46B", "#BF864D", "#E1BB84")[i%3], gw.mesh(strip, triangles, two_sided=True))
+        paint = ("#F8CE8D", "#FFE8BB", "#ECAE60")[i%3]
+        m.put(paint, gw.mesh(strip, triangles))
+        m.put("#DFA664", gw.mesh(strip, [(a, c, b) for a, b, c in triangles]))
 
 
-def heap(m, peak, rim, count):
-    """Follow a broken shoulder from the discharge point down to the concrete."""
-    cx, cy, height = peak
+def heap(m, crest, rim, count):
+    """Join the spill to an offset crown and stitch across the top without a common apex."""
+    cx, cy, height = crest
     image, origin, size = finish.chips(tuple(rim))
-    points, faces = [peak], []
+    rim = np.asarray(rim if m.fine else rim[::2])
+    n = len(rim)
+    angle = np.arange(n)*tau/n+.14
+    oval = np.column_stack((np.cos(angle), np.sin(angle)))
+    crown = (cx, cy)+.15*np.ptp(rim, axis=0)*oval
+    level = .93+.05*np.cos(angle)+.02*np.sin(2*angle)
+    rings = [np.column_stack((crown, height*level))]
     if m.fine:
-        corners = np.asarray(rim)
-        next_corner = np.roll(corners, -1, axis=0)
-        rim = np.stack((.78*corners+.22*next_corner, .22*corners+.78*next_corner), axis=1).reshape(-1, 2)
-        rim += (rim-(cx, cy))*(.089*np.sin(2.84*np.arange(len(rim))))[:, None]
-    else:
-        rim = rim[::2]
-    for i, (x, y) in enumerate(rim):
-        j = i*2+1
-        k = (i+1) % len(rim)*2+1
-        r = .48+.11*cos(4.3*i)
-        points.append((cx+r*(x-cx), cy+r*(y-cy), height*(.44+.13*sin(2.4*i))))
-        points.append((x, y, 0))
-        faces.extend(((0, j, k), (j, j+1, k+1), (j, k+1, k)))
-    uv = (np.asarray(points)[:, :2]-origin)/size
-    m.put(image, gw.mesh(points, faces, uv0=uv, crease_deg=50))
+        shoulder = .5*rim+.25*(np.roll(rim, 1, axis=0)+np.roll(rim, -1, axis=0))
+        level = .39+.06*np.sin(2*angle)+.04*np.cos(3*angle)
+        rings.append(np.column_stack((.57*shoulder+.43*crown, height*level)))
+    rings.append(np.column_stack((rim, np.zeros(n))))
+    faces = []
+    for i in range(n-2):
+        a, b = i//2, n-1-i//2
+        faces.append((a+1, b-1, b) if i%2 else (a, a+1, b))
+    for i in range(n):
+        j = (i+1)%n
+        faces.extend(((i, i+n, j+n), (i, j+n, j)))
+    if m.fine:
+        following = np.roll(rim, -1, axis=0)
+        split = (rim+following)/2
+        amount = .18+.14*np.sin(2.65*np.arange(n))
+        split += amount[:, None]*(rings[1][:, :2]-split)
+        rings.append(np.column_stack((split, np.zeros(n))))
+        for i in range(n):
+            a, b = n+i, n+(i+1)%n
+            faces.extend(((a, a+n, a+2*n), (a, a+2*n, b), (b, a+2*n, b+n)))
+    points = np.vstack(rings)
+    uv = (points[:, :2]-origin)/size
+    m.put(image, gw.mesh(points, faces, uv0=uv))
     if m.fine:
         curls(m, points, faces, count)
 
 
 def cuttings(m):
     """The blade ejects a narrow tongue towards the infeed and a loose spill towards the aisle."""
-    heap(m, (.113, 0, .228), [
-        (.71, .03), (.51, .27), (.4, .58), (.1, .45), (-.16, .62), (-.26, .39), (-.55, .29),
-        (-.52, .045), (-.69, -.21), (-.35, -.30), (-.22, -.53), (.02, -.39), (.26, -.66),
-        (.45, -.40), (.67, -.23),
-    ], 10)
+    heap(m, (.072, -.086, .142), [
+        (.464, .03), (.433, .27), (.37, .47), (.1, .51), (-.16, .6), (-.29, .39), (-.45, .29),
+        (-.468, .045), (-.443, -.23), (-.35, -.37), (-.22, -.51), (.02, -.47), (.23, -.56),
+        (.39, -.40), (.465, -.23),
+    ], 5)
     if m.fine:
-        heap(m, (.056, -.822, .103), [
-            (.39, -.78), (.29, -.69), (.12, -.54), (-.09, -.53), (-.15, -.71), (-.11, -.84),
-            (-.28, -1.16), (-.16, -1.4), (-.052, -1.37), (.05, -1.17), (.22, -.97),
-        ], 5)
-        heap(m, (-.56, -.64, .074), [
-            (-.28, -.61), (-.42, -.39), (-.56, -.43), (-.81, -.53), (-.77, -.69),
-            (-.90, -.82), (-.79, -.86), (-.59, -.92), (-.47, -.79), (-.37, -.85),
-        ], 4)
+        heap(m, (.046, -.897, .073), [
+            (.39, -.83), (.29, -.69), (.12, -.56), (-.09, -.53), (-.15, -.71), (-.18, -.89),
+            (-.28, -1.16), (-.16, -1.4), (-.052, -1.37), (.105, -1.14), (.29, -1.033),
+        ], 2)
+        heap(m, (-.6, -.692, .052), [
+            (-.305, -.644), (-.401, -.5), (-.535, -.416), (-.76, -.445), (-.85, -.58),
+            (-.935, -.73), (-.794, -.859), (-.664, -.934), (-.479, -.906), (-.336, -.833),
+        ], 2)
 
 
 def feet(m, side):
