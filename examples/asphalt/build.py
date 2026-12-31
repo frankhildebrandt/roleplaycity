@@ -7,18 +7,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from examples.finish import Finish
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
 from objects.import_asset import import_asset
 
 from boxing import bag, ring, score
 from depot import depot
-from paint import finishes
+from paint import GOLD, LACQUER, TEAL, finishes, lacquer
 from fixtures import floodlight, notice
 from skate import court, funbox, grind, transition
 from stands import seats, stand
 from garage import backdrop, lot, seat
 from inspection import canopy, cart, pit
+from socket_art import chrome, insert, insert_finish, lid
+from sockets import sockets
+from gauge import engravings, gauge, guard
+from rag import cotton, rag
 from yard import gate, painted_wall, yard
 from scaffold import bench, scaffold, spray
 from trafo import hall, tower
@@ -44,6 +49,9 @@ RECIPES = {
     "asphalt_grube": pit,
     "asphalt_schrauberdach": canopy,
     "asphalt_werkzeugwagen": cart,
+    "asphalt_nusskasten": sockets,
+    "asphalt_prueflehre": gauge,
+    "asphalt_werkstattlappen": rag,
     "asphalt_reifensitz": seat,
     "asphalt_spruehhof": yard,
     "asphalt_werfttor": gate,
@@ -63,6 +71,18 @@ RECIPES = {
 }
 
 
+def finishes_for(recipe):
+    """Keep the workshop enamels local to the tools that carry them."""
+    if recipe is sockets:
+        return finishes | {TEAL: LACQUER, chrome: Finish(.37, .72, .65),
+                           lid: lacquer(lid()), insert: insert_finish()}
+    if recipe is gauge:
+        return finishes | {GOLD: LACQUER, guard: lacquer(guard()), engravings: Finish(.42, .65, .43)}
+    if recipe is rag:
+        return {cotton: Finish(1, depth=.96)}
+    return finishes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*", help="Full object IDs. Build all by default.")
@@ -79,7 +99,7 @@ def main():
             for _, part in model.parts:
                 part.positions[:] = part.positions.astype(float).round(5)
         path = args.work / f"{name}.glb"
-        path.write_bytes(source(models, finishes))
+        path.write_bytes(source(models, finishes_for(RECIPES[name])))
         asset = import_asset(path, name, args.output)
         tris = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{name:25} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {tris}")

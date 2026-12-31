@@ -31,13 +31,16 @@ local function advice(site, x, z)
         site:place("autohaus_sessel", {x = x + s, z = z, yaw = -90 * s, lift = rug})
     end
     site:place("autohaus_sessel", {x = x, z = z - 1, lift = rug})
-    site:place("autohaus_lackfaecher", {x = x + 0.06, z = z + 0.08, yaw = 23, lift = rug + 0.761})
+    local top = rug + 0.761
+    site:place("autohaus_polstermusterbuch", {x = x - 0.05, z = z - 0.175, yaw = -8, lift = top})
+    site:place("autohaus_lackfaecher", {x = x + 0.06, z = z + 0.282, yaw = 23, lift = top})
 end
 
 local function reception(site)
     site:place("autohaus_verkaufstheke", {z = -11.85, lift = floor})
     site:place("autohaus_sessel", {x = -0.91, z = -13, lift = floor})
     site:place("autohaus_terminal", {x = -0.91, z = -11.82, lift = floor + 1.08})
+    site:place("autohaus_auftragsmappe", {x = 1.02, z = -11.872, yaw = -8, lift = floor + 0.806})
     site:place("autohaus_schluessel", {x = 1.36, z = -11.76, yaw = 12, lift = floor + 0.806})
     site:place("autohaus_wandbild", {z = -15.814, lift = 1.386})
     for _, side in ipairs({-1, 1}) do
