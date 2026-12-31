@@ -13,13 +13,19 @@ local function paved(b,u,v)
     return math.abs(y-0.172)<0.001
 end
 
--- A small flake crosses the exposed lip and breaks down the face of the stone.
+-- Two sloping facets turn a thin flake over the lip. The broken face sits
+-- 2 mm inside the rough outer edge and stays clear of the original stone.
 local function chip(k,x,z,seed)
     local a,b = x-0.056-seed%5*0.012,x+0.079
-    local y = 0.444
-    k:tri(a,y,z, x+0.012,y-0.046,z, b,y,z,M.concrete+0x857867)
-    k:tri(a,y,z, b,y,z, x-0.026,y,z-0.047,M.concrete+0x978972)
-    k:tri(a,y,z, a+0.012,y-0.023,z, x+0.012,y-0.046,z,0x4e473f)
+    local y,h = 0.444,0.417-math.floor(seed/5)%5*0.005
+    local u,v = x+0.012,x+0.003
+    local front,top = z-0.002,z-0.006
+    k:tri(a,y,z, u,h,z, u,0.439,front,M.concrete+0x6a5d50)
+    k:tri(u,0.439,front, u,h,z, b,y,z,M.concrete+0x817361)
+    k:tri(a,y,z, u,0.439,front, v,y,top,M.concrete+0x91816d)
+    k:tri(v,y,top, u,0.439,front, b,y,z,M.concrete+0x786b59)
+    k:tri(a,y,z, v,y,top, x-0.026,y,z-0.047,M.concrete+0x857867)
+    k:tri(v,y,top, b,y,z, x-0.026,y,z-0.047,M.concrete+0x978972)
 end
 
 -- The corner pier is 42 cm wide. Root the shoots in the next joint, on lots
@@ -64,7 +70,7 @@ return function(k,b,p)
         mend(k,dir*(half-1.42),0.234,z+0.069,seed,2,not keep and p.base)
     end
     if keep then return end
-    if math.floor(seed/19)%4<2 then chip(k,side*(half-0.62-seed%6*0.014),z+0.069,seed) end
+    if math.floor(seed/19)%4<2 then chip(k,side*(half-0.62-seed%6*0.014),z+0.071,seed) end
     if math.floor(seed/13)%5>=3 then shoots(k,b,side*(half-0.55),z+0.12) end
     if seed%4~=1 then splash(k,b,p,side*(half-0.23),z) end
 end

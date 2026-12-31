@@ -10,15 +10,17 @@ local M = require("games.linden.scenery.materials")
 local abs = math.abs
 local function ignore() end
 local mesh = {box=ignore,tube=ignore,triangle=ignore,hem=ignore,vertexCount=ignore}
-local plants,wet,peak = 0,0,0
+local plants,wet,peak,bevels = 0,0,0,0
 
 -- Find the actual outlet on this elevation before inspecting its splash marks.
 local function check(b)
     local _,p = design(b)
     local k = Frame.new(mesh,b,b,0)
     local wall,pipe,stain,n = b.d/2,nil,false,0
+    local posts = {}
     k.b,k.panel = b,Kit.panel
-    function k:post(x,_,z,r)
+    function k:post(x,y,z,r)
+        if y<0.3 then posts[#posts+1]={x,z,r} end
         if r==0.077 then
             assert(abs(z-wall-0.29)<1e-6)
             pipe=x
@@ -46,6 +48,10 @@ local function check(b)
         local ny = (w-z)*(a-x)-(u-x)*(d-z)
         local nz = (u-x)*(c-y)-(v-y)*(a-x)
         assert(ny>=0 and nz>=0 and ny+nz>0,b.address)
+        if ny>0 and nz>0 then
+            assert(not keep and math.min(y,v,c)>0.39 and math.max(z,w,d)<wall+0.072,b.address)
+            bevels=bevels+1
+        end
         point(x,y,z)
         point(u,v,w)
         point(a,c,d)
@@ -58,6 +64,13 @@ local function check(b)
     end
     function mesh:grass(x,y,z,seed,h,count)
         assert(self.root)
+        -- Allow the full span of the longest blade emitted by Geometry::grass.
+        local r = h*(0.18+(count-1)*0.069)
+        local u,v = x*b.cos-z*b.sin,x*b.sin+z*b.cos
+        assert(v-r>wall+0.065 and abs(u)+r<b.w/2-0.42,b.address)
+        for _,post in ipairs(posts) do
+            assert((u-post[1])^2+(v-post[2])^2>(r+post[3])^2,b.address)
+        end
         n=n+2*count
         plants=plants+1
     end
@@ -77,7 +90,7 @@ end
 for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if not b.home and not b.shed then check(b) end
 end
-assert(plants>0 and wet>0)
+assert(plants>0 and wet>0 and bevels>0)
 
 -- Hold the lot and tint fixed. The substrate determines the repair, regardless of the exterior shader.
 local function repair(material)
