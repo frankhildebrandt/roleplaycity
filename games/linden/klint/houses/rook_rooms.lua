@@ -20,11 +20,18 @@ function Rooms.draw(k,z,backing,floor)
     k:box(0,2.45,z-11.96,2.02,0.1,0.1,0x16433e)
 end
 
-function Rooms.lights(renderer,x,z)
+-- The office, WC and passage share a layout. Each tenant supplies its own lighting circuit.
+function Rooms.fixtures(lamp,seam)
     for side=-1,1,2 do
-        renderer:light(x+side*3.08,2.58,z-Rooms.seam-2.44,4.2,0xffefcf,0.95,true)
+        lamp(side*3.08,2.58,-seam-2.44,4.2,0xffefcf,0.95)
     end
-    renderer:light(x,2.71,z-Rooms.seam-2.29,3.2,0xffefcf,0.75,true)
+    lamp(0,2.71,-seam-2.29,3.2,0xffefcf,0.75)
+end
+
+function Rooms.lights(renderer,x,z)
+    Rooms.fixtures(function(u,y,v,r,color,level)
+        renderer:light(x+u,y,z+v,r,color,level,true)
+    end,Rooms.seam)
 end
 
 return Rooms

@@ -1,8 +1,10 @@
 local Sites = require("games.linden.klint.clubs.sites")
 local Shell = require("games.linden.klint.clubs.shell")
 local Front = require("games.linden.klint.clubs.front")
+local Threshold = require("games.linden.klint.clubs.threshold")
 local Frame = require("games.linden.scenery.city.frame")
 local Structure = require("games.linden.klint.hospitality.structure")
+local Interior = require("games.linden.klint.hospitality.interior")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
 local rooms = require("games.linden.placements.shop_rooms")
 local designs = {
@@ -25,7 +27,7 @@ end
 
 function Clubs.install(objects)
     for _,p in ipairs(Sites) do
-        Structure.entrance(objects,p.origin)
+        Structure.entrance(objects,p.origin,Threshold.track,Threshold.base)
         local site = objects:group(p.origin)
         designs[p.id].furnish(site)
         rooms(site,nil,Shell.seam,true)
@@ -71,12 +73,9 @@ end
 function Clubs.lights(renderer,cell,power)
     if not cell.clubHouse then return end
     local p = cell.clubHouse.club
-    local o = p.origin
-    local function lamp(x,y,z,r,color,intensity)
-        renderer:light(o.x+x,y,o.z+z,r,color,intensity,true)
-    end
+    local lamp = Interior.lamp(renderer,p.origin,Shell.seam)
     designs[p.id].lights(lamp)
-    Rooms.lights(renderer,o.x,o.z-Shell.seam+Rooms.seam)
+    Rooms.fixtures(lamp,Shell.seam)
     if power>0 and p.id~="rubyrooms" then
         lamp(0,2.52,1.58,5.6,p.light,1.68*power)
     end
