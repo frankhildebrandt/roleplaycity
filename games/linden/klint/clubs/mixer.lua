@@ -3,6 +3,15 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local black,knob = M.iron+0x1c1c25,M.lacquer+0x2a2a32
 local slot,amber = 0x0c0d13,M.backlit+0xe79944
+local salon = {cue=4}
+
+-- A headphone cue box docks on the operator's edge, in line with the active fader.
+local function cue(k,x,body,cap,lamp)
+    k:box(x,0.041,-0.242,0.074,0.082,0.058,body)
+    k:post(x,0.082,-0.239,0.023,0.0365,knob,0.019,10)
+    Paint.sheet(k,x,0.119,-0.248,0.004,0.012,cap)
+    Paint.sheet(k,x+0.03,0.083,-0.247,0.005,0.009,lamp)
+end
 
 -- The two deck channels have tape marks next to the polished stretch of the fader slot.
 local function channel(k,x,z,strip,lamp)
@@ -20,10 +29,13 @@ end
 return function(k,w,body,cap,lamp,strips)
     k:bevel(0,0.043,0,w,0.086,0.426,body,0.016,0.009,true)
     if k.detail>0 then return end
-    for i=-2,2 do
+    strips = strips or salon
+    for channelIndex=1,5 do
+        local i = channelIndex-3
         local x = i*w*0.18
         local z = -0.128+i%3*0.048
-        local strip = strips and strips[i+3]
+        if channelIndex==strips.cue then cue(k,x,body,cap,lamp) end
+        local strip = strips[channelIndex]
         local tint = strip and strip[2]
         if strip then channel(k,x,z,strip,lamp) end
         Paint.sheet(k,x,0.087,-0.08,0.012,0.181,strip and slot or black)
