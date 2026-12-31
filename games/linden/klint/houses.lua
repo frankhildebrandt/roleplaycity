@@ -76,10 +76,8 @@ function Houses.draw(g, b, detail)
     end
     if detail < 2 then
         k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
-        if not b.club then
-            street(k, b)
-            if b.frontage then Addresses.draw(k,b) end
-        end
+        if not b.club then street(k, b) end
+        if b.frontage then Addresses.draw(k,b) end
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end
 end
