@@ -24,6 +24,7 @@ python3 examples/baudi/haus/build.py
 python3 examples/baudi/haus/test_haus.py
 python3 examples/baudi/haus/test_fracht.py
 luajit tests/baudi_haus.lua
+luajit tests/baudi_fracht.lua
 ```
 
 Die Drucktexte nutzen den lokalen Schriftbestand über `grafik.font` aus dem Autohaus.
@@ -90,5 +91,7 @@ und Verschattung. Alle drei Stufen lesen denselben Atlas und bleiben bei einer M
 - [frachtfinish.py](frachtfinish.py) ergänzt nach dem gemeinsamen Export nur bei diesen beiden Modellen die Materialkarten.
 
 Die Hüllmaße bestimmen Detaildistanzen und Stapelhöhe. Ändere sie nicht nebenbei. Das Holzpaket
-ist 1,116 m hoch und liegt im Sägewerk bei Maßstab 1,37 doppelt, das obere mit `lift = 1.529`.
+ist 1,116 m hoch. Im Sägewerk liegt es bei Maßstab 1,37 doppelt. Das obere steht neben den Bändern
+direkt auf den Brettern, die bei 1,1155 m enden. In den Regalen bleiben 0,1 mm, weil die Bauansicht
+sich berührende Kollisionsboxen sonst als Überlappung melden kann.
 `test_fracht.py` prüft Hülle, Kollision, Kontakt der Lagen, Doppelstapel, Faserrichtung und Karten.
