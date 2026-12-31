@@ -29,9 +29,10 @@ function M.sandstern(k)
     local x,z,h = 0.152,0,0.023
     for i = 1, 10 do
         local a = i*math.pi/5
-        local r = i == 6 and 0.105 or (i%2 == 0 and 0.152 or 0.067)
+        local r,y = 0.067,0.042
+        if i%2 == 0 then r,y = 0.152,0.023 end
+        if i == 6 then r,y = 0.105,0.011 end
         local u,v = math.cos(a)*r,math.sin(a)*r
-        local y = i == 6 and 0.011 or (i%2 == 0 and 0.023 or 0.042)
         k:tri(x,0,z, x*0.82,h,z*0.82, u,0,v,0xb79059)
         k:tri(u,0,v, x*0.82,h,z*0.82, u*0.82,y,v*0.82,0xb79059)
         k:tri(0,0.051,0, u*0.82,y,v*0.82, x*0.82,h,z*0.82,0xd1ad71)
@@ -46,14 +47,36 @@ function M.badetuch(k)
     for s = -1, 1, 2 do
         P.sheet(k,0,0.02,s*0.569, 0.728,0.084,C.cream)
         P.sheet(k,0,0.02,s*0.648, 0.728,0.031,C.teal)
-        for i = -4, 4 do P.sheet(k,i*0.073,0.007,s*0.748, 0.039,0.056,C.cream,i*2) end
+        for i = -4, 4 do
+            local x,z = i*0.073,s*0.722
+            local u,v = x+i*0.004+s*0.006,s*(0.772+0.009*math.sin(2*i+s))
+            k:tri(x-s*0.019,0.012,z, u-s*0.016,0.002,v, u+s*0.016,0.003,v,C.cream)
+            k:tri(x-s*0.019,0.012,z, u+s*0.016,0.003,v, x+s*0.019,0.012,z,C.cream)
+        end
+    end
+end
+
+local sole = {
+    {0.037,-0.119}, {0.055,-0.082}, {0.052,0.008}, {0.044,0.092}, {0.022,0.123},
+    {-0.022,0.123}, {-0.044,0.092}, {-0.052,0.008}, {-0.055,-0.082}, {-0.037,-0.119},
+}
+
+-- Flare the toes apart and leave the underside flush with the seat cushion.
+local function footbed(k, x, side)
+    for i, p in ipairs(sole) do
+        local q = sole[i%#sole+1]
+        local z,v = p[2],q[2]
+        local a,b = x+p[1]-side*z*0.09,x+q[1]-side*v*0.09
+        k:tri(x,0.026,0, b,0.026,v, a,0.026,z,C.blue)
+        k:tri(a,0,z, a,0.026,z, b,0,v,C.navy)
+        k:tri(b,0,v, a,0.026,z, b,0.026,v,C.navy)
     end
 end
 
 function M.badelatschen(k)
     for s = -1, 1, 2 do
         local x = s*0.083
-        k:box(x,0.013,0, 0.109,0.026,0.253,C.blue,s*6)
+        footbed(k,x,s)
         k:cord(0.012,C.coral,{x-0.048,0.024,0, x,0.081,-0.063, x+0.048,0.024,0})
         k:rod(x,0.081,-0.063, x,0.022,-0.094, 0.008,C.coral)
     end
@@ -127,10 +150,10 @@ end
 local function frond(k,x,z,u,v,h)
     local a,b = (x+u)/2,(z+v)/2
     local w,d = (v-z)*0.154,(x-u)*0.154
-    k:tri(x,0.002,z, a-w,0.004,b-d, a,h,b,0x697039)
-    k:tri(a-w,0.004,b-d, u,0.002,v, a,h,b,0x697039)
-    k:tri(x,0.002,z, a,h,b, a+w,0.004,b+d,0x595632)
-    k:tri(a,h,b, u,0.002,v, a+w,0.004,b+d,0x595632)
+    k:tri(x,0,z, a-w,0.004,b-d, a,h,b,0x697039)
+    k:tri(a-w,0.004,b-d, u,0,v, a,h,b,0x697039)
+    k:tri(x,0,z, a,h,b, a+w,0.004,b+d,0x595632)
+    k:tri(a,h,b, u,0,v, a+w,0.004,b+d,0x595632)
 end
 
 function M.blasentang(k)
