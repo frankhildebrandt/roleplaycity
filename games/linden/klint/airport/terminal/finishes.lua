@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local mat = require("games.linden.klint.airport.terminal.mat")
 -- Sleeve the last 20 mm of each wall in steel, including the end of the hardwood bumper.
 local F = {jamb=0.135}
 F.recess = F.jamb-0.02
@@ -39,6 +40,13 @@ function F.dado(k,w,d)
     end
 end
 
+-- The pressed fins return into the backing plate. Both ends sit inside the header rails.
+local function fold(k,x,z,u,v)
+    local enamel = M.iron+0x7d8178
+    k:tri(x,0.311,z, u,0.311,v, u,0.881,v, enamel)
+    k:tri(x,0.311,z, u,0.881,v, x,0.881,z, enamel)
+end
+
 local function radiator(k)
     if k.detail>1 then return end
     k:bevel(0,0.596,0,1.91,0.63,0.17,iron,0.026)
@@ -51,10 +59,14 @@ local function radiator(k)
             k:post(s*1.08,0.824,0,0.049,0.035,0x555a59,nil,10)
         end
         for i=-10,10 do
-            Paint.face(k,i*0.089-0.018,0.596,0.145,0.008,0.512,0x9a9e97)
+            local x = i*0.089
+            fold(k,x-0.028,0.082,x-0.017,0.143)
+            fold(k,x-0.017,0.143,x+0.017,0.143)
+            fold(k,x+0.017,0.143,x+0.028,0.082)
         end
+    else
+        for i=-10,10 do k:box(i*0.089,0.596,0.089,0.056,0.57,0.108,0x7d8178) end
     end
-    for i=-10,10 do k:box(i*0.089,0.596,0.089,0.056,0.57,0.108,0x7d8178) end
     for s=-1,1,2 do
         k:rod(0.94*s,0.75,0,1.08*s,0.75,0,0.037,brass)
         k:post(1.08*s,0.03,0,0.028,0.72,iron)
@@ -101,13 +113,6 @@ local function panelling(k,w,h)
     for i=0,n do k:box(w*(i/n-0.5),(h+0.3)/2,0,0.039,h-0.3,0.135,0x372a22) end
 end
 
-local function mat(k,w,d)
-    if k.detail>1 then return end
-    Paint.sheet(k,0,0.032,0,w,d,iron)
-    Paint.sheet(k,0,0.035,0,w-0.13,d-0.13,0x283335)
-    for i=-9,9 do Paint.sheet(k,0,0.038,i*d/21,w-0.2,0.021,0x445151) end
-end
-
 function F.install(site)
     site.part(panelling,74.7,17.225,0,9.24,3.8)
     site.part(panelling,81.47,17.225,0,2.39,2.53)
@@ -122,8 +127,9 @@ function F.install(site)
                        {91.37,34.54,-90,14.84},{101.36,32.53,90,30.36}}) do
         site.part(service,unpack(v))
     end
-    for _,z in ipairs({1.61,46.39}) do site.part(mat,84,z,0,4.65,2.59) end
-    site.part(mat,84,28.27,0,4.13,2.14)
+    site.part(mat,84,1.61,0,4.65,2.59,-0.36,-1)
+    site.part(mat,84,46.39,0,4.65,2.59,0.27,1)
+    site.part(mat,84,28.27,0,4.13,2.14,-0.16)
     site.part(mat,89.35,24.21,90,3.15,2.14)
     site.part(mat,98,5.19,0,4.14,1.6)
 end
