@@ -33,14 +33,25 @@ local function height(gait, x, z)
     return (gait.terrain:height(root.x + x * root.scale, root.z + z * root.scale) - root.ground) / root.scale
 end
 
+-- A raised heel sweeps slightly behind the flat sole as it rolls down.
+local heelSweep = 0.02
+
 -- Probe the world bounds of the full step once. The toes can cross a corner
 -- even when all four corners of a box aligned with the dancer miss it.
-local function ledge(gait, width)
+local function ledge(gait, width, snap)
     if not gait.terrain then return false end
     local root, foot = gait.root, gait.feet[1]
     local reach = width * gait.scale + 0.04
     local front = foot.rest - foot.front - foot.sole.tip - 0.07 * gait.scale
     local back = foot.rest + foot.sole.heel + 0.032
+    -- Either foot can trail farther back after a long idle. After a gap in
+    -- visibility the dance starts in the normal stance, without old footprints.
+    if not snap then
+        for _, shoe in ipairs(gait.feet) do
+            local heel = shoe.at.z + shoe.sole.heel
+            back = max(back, heel + (shoe.pitch < 0 and heelSweep or 0))
+        end
+    end
     local mid, depth = (front + back) / 2, (back - front) / 2
     local c, s = root.cos, root.sin
     local dx, dz = abs(c) * reach + abs(s) * depth, abs(s) * reach + abs(c) * depth
@@ -65,12 +76,15 @@ local function shorten(gait, foot, leg, snap, limit)
     local function support(x)
         local u, v = x * root.cos + from.z * root.sin, from.z * root.cos - x * root.sin
         local heel = height(gait, u + s * sole.heel, v + c * sole.heel)
-        -- A raised heel sweeps slightly behind the flat sole as it rolls down.
-        local back = sole.heel + 0.02
-        if from.pitch < 0 and height(gait, u + s * back, v + c * back) > heel then from.pitch = 0 end
-        u, v = u + c * side - s * foot.front, v - s * side - c * foot.front
-        local toe = height(gait, u - s * sole.tip, v - c * sole.tip) - sole.spring
-        return max(heel, height(gait, u, v), toe)
+        local bx, bz = u + c * side - s * foot.front, v - s * side - c * foot.front
+        local ball = height(gait, bx, bz)
+        -- Plant the heel if the ball has no support or the roll would cross the riser.
+        local back = sole.heel + heelSweep
+        if from.pitch < 0 and (ball < heel or height(gait, u + s * back, v + c * back) > heel) then
+            from.pitch = 0
+        end
+        local toe = height(gait, bx - s * sole.tip, bz - c * sole.tip) - sole.spring
+        return max(heel, ball, toe)
     end
     local y = support(from.x)
     if y ~= from.y then from.pitch = 0 end
@@ -83,7 +97,7 @@ end
 -- Start each foot from its actual idle footprint. A new observer can sample the loop directly.
 local function begin(gait, t, snap)
     local width = min(0.222, max(0.184, gait.now.track + 0.05))
-    local edge, limit = ledge(gait, width)
+    local edge, limit = ledge(gait, width, snap)
     gait.dancing = {width = width, started = t, edge = edge}
     local first = math.ceil(2 * (t + 0.43)) / 2
     for i, foot in ipairs(gait.feet) do
