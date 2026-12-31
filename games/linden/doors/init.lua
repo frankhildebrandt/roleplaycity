@@ -1,4 +1,5 @@
 local Clearance = require("games.linden.klint.airport.clearance")
+local Aside = require("games.linden.doors.aside")
 local Motion = require("games.linden.doors.motion")
 local Acts = require("games.linden.activities")
 local Homes = require("games.linden.klint.homes.access")
@@ -92,14 +93,29 @@ function Doors.lock(world, player, players, radius)
     return true
 end
 
+-- Whoever uses a door steps out of its way. Everybody else keeps it from moving.
+local function makeRoom(world, player, players, door, radius)
+    if not door.leaves or not occupied(door, players, radius) then return true, players end
+    local others = {}
+    for id, other in pairs(players) do
+        if other ~= player then others[id] = other end
+    end
+    if occupied(door, others, radius) then return false end
+    local plan = Aside.plan(world, player, radius,
+        function(x, z) return select(2, localPoint(door, x, z)) > 0 end,
+        function(x, z) return inSweep(door, x, z, radius) end)
+    return plan ~= nil, others, plan
+end
+
 function Doors.toggle(world, player, players, door, radius)
     if world.open[door.lockId] then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
     if door.teamOnly and not Clearance.escort(player,door) then return false end
     if not Homes.allowed(world,player,door) then return false end
-    if door.leaves and occupied(door, players, radius) then return false end
-    if not world:toggle(door, players, radius) then return false end
+    local ready, others, plan = makeRoom(world, player, players, door, radius)
+    if not ready or not world:toggle(door, others, radius) then return false end
     Homes.track(world,door)
+    if door.leaves then Motion.state(world, door).aside = plan end
     if door.automatic then
         local state = Motion.state(world, door)
         if world.open[door.id] then
@@ -148,7 +164,16 @@ local function attended(door, players)
     return false
 end
 
+-- A closing leaf waits until its user has left the doorway. An opening one follows them.
+local function waits(world, door, players, dt, radius)
+    local state = Motion.state(world, door)
+    if not state.aside then return false end
+    if not Aside.step(world, players, state.aside, dt, radius) then state.aside = nil end
+    return state.aside and not world.open[door.id]
+end
+
 local function update(world, door, players, dt, radius)
+    if waits(world, door, players, dt, radius) then return end
     if door.teamOnly and world.open[door.id] and not attended(door, players)
         and not occupied(door, players, radius) then world.open[door.id] = nil end
     if door.automatic and not world.open[door.lockId] then automatic(world, door, players, radius, dt) end

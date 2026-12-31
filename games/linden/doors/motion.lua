@@ -52,6 +52,13 @@ function Motion.advance(world, door, dt, players, radius)
     return true
 end
 
+-- Put a door that nobody has moved yet into its closed position, so that it swings open from there.
+function Motion.shut(world, door)
+    world.poses = world.poses or {}
+    Motion.state(world, door).phase = 0
+    for _, leaf in ipairs(door.leaves) do world.poses[leaf.box] = Leaf.pose(leaf, 0, setmetatable({}, {__index = leaf.box})) end
+end
+
 -- An untimed model preview uses the threshold's immediate open/closed collision.
 function Motion.preview(world, doors)
     for _, door in ipairs(doors or {}) do

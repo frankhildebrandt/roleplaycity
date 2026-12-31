@@ -55,13 +55,27 @@ function Access.step(world,players,dt,radius,update)
     end
 end
 
+-- Remember which doors the last picture already showed open. Only the others still have to swing.
+local function opened(world)
+    local before,now = world.shownOpen or {},{}
+    for id in pairs(world.open) do
+        if id>=first then now[id] = true end
+    end
+    world.shownOpen = now
+    return before
+end
+
 -- The server only names open doors. Those of a loaded storey swing, all others are out of sight.
 function Access.display(world,time,previous)
     local dt = time and previous and time>=previous and time-previous or nil
+    local before = opened(world)
     for id in pairs(world.open) do
         if id>=first and not (world.active and world.active[id]) then
             local door = Storeys.door(world.objects,id)
-            if door then Access.track(world,door) end
+            if door then
+                Access.track(world,door)
+                if dt and not before[id] then Motion.shut(world,door) end
+            end
         end
     end
     for id,door in pairs(world.active or {}) do

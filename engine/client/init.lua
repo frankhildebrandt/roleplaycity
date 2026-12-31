@@ -313,7 +313,8 @@ function Client:render(time, capture)
         if self.style.viewpoint then
             anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
         end
-        self.camera:place(self.world, anchor or player)
+        local storey = self.style.storey
+        self.camera:place(storey and storey(self.world, player) or self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
         if self.photos then self.photos:expose() end
         local packs = self.session.packages

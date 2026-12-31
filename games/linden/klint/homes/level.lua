@@ -2,6 +2,7 @@ local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
 local Furnish = require("games.linden.klint.homes.furnish")
+local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Stairs = require("games.linden.klint.homes.stairs")
@@ -208,6 +209,7 @@ function Level.shape(b,number)
         local x,z = Doors.plate(d)
         if x then self:part(x,self.y+1.56,z,0.2,0.13,0.018,enamel) end
     end
+    inset(self.parts,self.plan.walls)
     return self.parts
 end
 

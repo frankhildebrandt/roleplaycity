@@ -1,5 +1,8 @@
+local Glide = require("engine.client.glide")
 local Camera = {}
 Camera.__index = Camera
+-- Below the first distance the view moves into the head. It leaves again only with some room to spare.
+local near, clear = 1.92, 2.3
 
 function Camera.new()
     return setmetatable({yaw = 0, pitch = 0.115, zoom = 3.45, first = false, height = 1.64}, Camera)
@@ -48,10 +51,26 @@ local function aside(world, target, x, z)
     target.x, target.z = target.x + x * free, target.z + z * free
 end
 
+-- Return the share of a climb or descent that stays between both heights.
+local function within(rise, low, high)
+    if rise < low then return low / rise end
+    return rise > high and high / rise or 1
+end
+
+-- Pull the eye towards its target until only this share of their distance is left.
+local function toward(eye, target, share)
+    eye.x = target.x + (eye.x - target.x) * share
+    eye.y = target.y + (eye.y - target.y) * share
+    eye.z = target.z + (eye.z - target.z) * share
+end
+
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
     local ground = player.ground or world:height(player.x, player.z)
     self.floor = ground
+    self.glide = self.glide or Glide.new()
+    self.glide:advance(clock.now(), player.x, player.z, ground, self.car or player.orbit)
+    ground = self.glide.height
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
     if self.side and not self.first then aside(world, target, math.cos(self.yaw) * self.side, math.sin(self.yaw) * self.side) end
     local zoom = self.car and self.zoom + (self.extra or 2.8) or self.zoom
@@ -59,19 +78,15 @@ function Camera:place(world, player)
     local eye = {x = target.x - dx * distance, z = target.z - dz * distance,
                  y = target.y + zoom * math.sin(self.pitch)}
     if player.orbit then player:orbit(world, target, eye) end
-    local fraction = world:trace(target, eye, 0.19)
-    local rise = eye.y - target.y
-    if rise < -1.12 then fraction = math.min(fraction, -1.12 / rise) end
-    local limit = self.rise or 1.95
-    if rise > limit then fraction = math.min(fraction, limit / rise) end
-    self.inside = self.first or fraction * zoom < 1.92
+    local reach = within(eye.y - target.y, -1.12, self.rise or 1.95)
+    toward(eye, target, reach)
+    local free = self.glide:reach(world:trace(target, eye, 0.19))
+    self.inside = self.first or free * reach * zoom < (self.inside and not self.glide.cut and clear or near)
     if self.inside then
         eye = {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}
     else
-        eye.x = target.x + (eye.x - target.x) * fraction
-        eye.y = target.y + (eye.y - target.y) * fraction
-        eye.z = target.z + (eye.z - target.z) * fraction
+        toward(eye, target, free)
     end
     self.eye, self.target = eye, target
 end

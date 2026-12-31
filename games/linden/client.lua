@@ -6,6 +6,7 @@ local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
 local Gamepad = require("games.linden.gamepad")
+local Levels = require("games.linden.levels")
 local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
 
@@ -163,6 +164,8 @@ return {
     gestures = require("games.linden.gestures"),
     locker = function(me) return require("games.linden.duty.rooms").at(me) end,
     viewpoint = viewpoint,
+    -- Ceilings and walls of an upper storey only exist in its own view of the world.
+    storey = function(world, player) return Levels.view(world, player.state and player.state.floor) end,
     hud = require("games.linden.hud"),
     pushToTalk = function() return input.down(string.byte("V")) end,
     -- The physical key left of X, labelled Y on German keyboards and Z on American ones.
