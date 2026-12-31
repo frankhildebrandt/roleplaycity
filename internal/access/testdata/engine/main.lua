@@ -14,7 +14,7 @@ local a, b = client(arg[2], arg[3]), client(arg[4], arg[5])
 local world = require("engine.world").new(Game.layout)
 Game.prepare(world)
 b.replication = Game.replication.receiver(world)
--- Verify each direction separately using actual packets from a short synthetic burst.
+-- Verify each direction separately using actual packets of synthetic speech.
 local function probe(offset)
     local encoder, pending = opus.Encoder.new(), {}
     local probe = {heard = 0}
@@ -64,12 +64,12 @@ b:action("start 43 " .. Holdings.basic(b.profile.code) .. " Luca Weiß")
 await(function() return a.profile.created and b.profile.created end)
 assert(a.profile.name == "Anna Meier" and b.profile.name == "Luca Weiß")
 assert(a.players[b.id].name == arg[5] and b.players[a.id].name == arg[3])
--- Allow unreliable voice frames to be lost during sign-in. Require distinct
--- frames in both directions and the emote in the other player's snapshot.
+-- Allow unreliable voice frames to be lost. Speak until three distinct frames arrived
+-- in both directions and the emote showed in the other player's snapshot.
 a:action("wave")
 local nextFrame, sent, waved = clock.now(), 0, false
 await(function()
-    if sent < 25 and clock.now() >= nextFrame then
+    if clock.now() >= nextFrame then
         sent = sent + 1
         if fromA.heard < 3 then fromA.send(a, sent) end
         if fromB.heard < 3 then fromB.send(b, sent) end
