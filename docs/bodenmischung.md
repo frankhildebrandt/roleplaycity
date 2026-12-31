@@ -60,6 +60,15 @@ entfällt die zusätzliche Nässe von Grasnarbe und Schotter. Auf der Fahrbahn
 nimmt die Wirkung von Salz und Reifen in den äußeren 35 cm bis zum Rand
 stetig ab.
 
+Schnee und [Pfützen](../shaders/puddles.glsl) nutzen dieselbe Fahrspur.
+Je steiler die Fläche, desto besser läuft sie ab. Zwischen zwei und acht
+Prozent Gefälle verschwindet das stehende Wasser allmählich. Die
+[Gischt am Reifen](../shaders/puffs.vs) liest dieselben Senken und
+dieselbe [Wasserlinie](../shaders/waterline.glsl) am Entstehungsort.
+Sie nimmt dort eine ebene Radspur an. Am Strand übernimmt die Brandung
+die Benetzung des Sands. Über ihrer Reichweite setzt die Regenwirkung
+innerhalb von 15 cm wieder ein.
+
 [`pavingRunoff`](../shaders/wear.glsl) liefert den Regenlauf und die
 zugrunde liegende Rauschprobe gemeinsam. So folgen die Schmutzspuren am
 Fahrbahnrand und das Spritzwasser am [Haussockel](grafik.md#feuchte-am-sockel)
