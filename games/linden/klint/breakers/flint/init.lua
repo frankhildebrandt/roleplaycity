@@ -45,7 +45,9 @@ stairs.build(box,wall)
 function Flint.draw(k)
     local frame = k:at(0,0.105,0)
     for _,p in ipairs(parts) do
-        if p.tiled then tiles(frame,unpack(p)) else frame:box(unpack(p)) end
+        if p.channel then Glass.framed(frame,p)
+        elseif p.tiled then tiles(frame,unpack(p))
+        else frame:box(unpack(p)) end
     end
     stairs.rails(frame)
     Kit.gable(k,-3.06,-0.12,10.05,13.54,6.7,8.43,M.planks+0xb37a4e,M.roof+0x31363a)

@@ -65,7 +65,7 @@ function Stairs.build(box,wall)
         box(0.52,roof+0.009,-5.95+i*0.185,7.42,0.018,0.179,M.planks+0x9a6e4b)
     end
     for side=-1,1,2 do
-        shaft(box,wall,x+side*w,roof+1.16,front,back,2.32,metal,glass)
+        shaft(box,wall,x+side*w,roof+1.16,front,back,2.32,metal,Glass.solar(220)).channel = metal
     end
     wall(x,roof+1.16,back,w*2,2.32,0.11,metal)
     wall(x+w/2,roof+1.16,front,w,2.32,0.1,wood)

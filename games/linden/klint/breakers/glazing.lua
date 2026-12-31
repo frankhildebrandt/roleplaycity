@@ -19,4 +19,16 @@ function Glass.solar(tone)
     return pane(tone,2)
 end
 
+-- Recess the glass and its channels inside the full frame used for collision.
+-- The sill spans both 12 mm rebates where the two storeys meet.
+function Glass.framed(k,part)
+    local x,y,z,w,h,d,color = unpack(part)
+    local side = w<d
+    local function strip(at,height,depth,finish)
+        k:box(x,at,z,side and depth or w,height,side and d or depth,finish)
+    end
+    for sign=-1,1,2 do strip(y+sign*h/2,0.048,0.06,part.channel) end
+    strip(y,h,Glass.thickness,color)
+end
+
 return Glass

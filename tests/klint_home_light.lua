@@ -63,6 +63,23 @@ end
 
 local function ignore() end
 
+-- Stand on the final tread. Only the exposed stair enclosure should light this landing.
+local function checkExit(site,openings)
+    local floor = #site.levels
+    local u,v = site.centre-site.width/2,(site.front or site.first)-0.14
+    local roof = site.floor(floor)
+    assert(site.height(floor,site.point(u,v))==roof)
+    local sum = 0
+    for _,p in ipairs(openings) do
+        if p.y>roof then
+            assert(min(p.w,p.d)==Glass.thickness and p.h>2,"Incorrect roof glazing")
+            sum = sum+daylight(p,u,roof+1.65,v)
+        end
+    end
+    assert(sum>0.20 and sum<0.40,"Roof exit daylight")
+    return sum
+end
+
 -- Use the built geometry and registered sliding doors at the same local positions as the furnishings.
 local function check(name,fixtures,expected,samples)
     local prefix = "games.linden.klint.breakers."..name
@@ -79,7 +96,7 @@ local function check(name,fixtures,expected,samples)
             end
         end
         if material~=M.pane or coating(color)==1 then return end
-        assert(min(w,d)<0.05,"Both faces of a thick transom would light the room")
+        assert(min(w,d)<0.05,"Both faces of a thick pane would light the room")
         local u,v = site.localPoint(x,z)
         openings[#openings+1] = {x=u,y=y,z=v,w=w,h=h,d=d}
     end
@@ -104,6 +121,7 @@ local function check(name,fixtures,expected,samples)
 
     assert(#openings==expected,name.." daylight openings")
     checkLamps(site,tiles,fixtures)
+    print(("%s roof exit: open sky %.3f"):format(name,checkExit(site,openings)))
     for _,sample in ipairs(samples) do
         local room,n,u,v = unpack(sample)
         local sum = 0
@@ -115,5 +133,5 @@ local function check(name,fixtures,expected,samples)
     end
 end
 
-check("flint",28,14,{{"dining",0,-4.75,2.88},{"kitchen",0,-6,-3},{"gallery",1,0,0}})
-check("crown",29,19,{{"studio",2,-1,-2.36}})
+check("flint",28,17,{{"dining",0,-4.75,2.88},{"kitchen",0,-6,-3},{"gallery",1,0,0}})
+check("crown",29,21,{{"studio",2,-1,-2.36}})
