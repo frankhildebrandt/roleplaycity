@@ -49,8 +49,9 @@ void aimed(int i, vec3 n, inout float energy, inout vec3 twin) {
     twin = spotTwin(spot);
 }
 
-// Fetch two independent shadows in parallel. An odd tail reuses a valid lamp with zero energy.
-void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
+// Share one shadow filter between the two lights. Keep the paired falloff and the order of the colour sums.
+// An odd tail reuses a valid lamp with zero energy.
+void lampPair(int a, int b, vec3 n, LampView view, out LampRay first, out LampRay second) {
     bool paired = b != 255;
     if (!paired) b = a;
     vec3 u = lamp[a].position - position;
@@ -59,14 +60,16 @@ void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
     vec2 edge = d2 * vec2(lamp[a].edge, lamp[b].edge);
     bvec2 valid = bvec2(edge.x < 1.0, paired && edge.y < 1.0);
     vec2 shade = vec2(lamp[a].shade, lamp[b].shade);
-    float left = valid.x && shade.x > 0.0 ? lampOpen(a, n, d2.x) : 1.0;
-    float right = valid.y && shade.y > 0.0 ? lampOpen(b, n, d2.y) : 1.0;
+    vec2 open = vec2(1.0);
+    for (int j = 0; j < 2; ++j) {
+        if (valid[j] && shade[j] > 0.0) open[j] = lampOpen(j == 0 ? a : b, n, d2[j], view);
+    }
     vec2 inverseLength = inversesqrt(max(d2, vec2(0.0001)));
     u *= inverseLength.x;
     w *= inverseLength.y;
     vec2 falloff = 1.0 - edge * edge;
     vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
-    energy *= mix(vec2(1.0), vec2(left, right), shade);
+    energy *= mix(vec2(1.0), open, shade);
     energy = mix(vec2(0.0), 2.0 * energy, valid);
     vec3 p = vec3(0.0), q = vec3(0.0);
     aimed(a, n, energy.x, p);

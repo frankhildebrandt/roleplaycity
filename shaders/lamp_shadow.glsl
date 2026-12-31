@@ -2,6 +2,17 @@
 const float lampTiles = 12.0;
 const float lampFaceSize = 128.0;
 
+// All lights reaching a fragment share the camera distance and the size of one cube face.
+struct LampView {
+    float texel, eye2;
+    bool reduced;
+};
+
+LampView lampView() {
+    float extent = max(float(textureSize(lampShadow, 0).x), 1.0);
+    return LampView(lampTiles / extent, dot(offset, offset), extent < lampTiles * lampFaceSize);
+}
+
 // LampShadows::clip maps 0.5 to 32 metres on each axis to the D16 depth range.
 float lampDepth(float depth) {
     return clamp(0.5 + 0.5 * (32.5 - 32.0 / max(depth, 0.5)) / 31.5, 0.0, 1.0);
@@ -81,16 +92,14 @@ float lampCube(vec3 ray, vec2 tile, float texel, bool fine) {
 
 // Keep the ray camera-relative in large towns. Fade results, never comparison depths, as the eye moves.
 // A tilted receiver needs the span of a texel along both transverse axes, including both faces at a seam.
-float lampOpen(int i, vec3 n, float d2) {
+float lampOpen(int i, vec3 n, float d2, LampView view) {
     vec3 ray = (origin - lamp[i].position) + offset;
     vec3 size = abs(ray);
     float depth = max(size.x, max(size.y, size.z));
     if (depth <= 0.5 || lamp[i].place < 0.0) return 1.0;
     vec2 tile = vec2(mod(lamp[i].place, lampTiles), floor(lamp[i].place / lampTiles));
-    float extent = float(textureSize(lampShadow, 0).x);
-    float texel = lampTiles / extent;
-    float span = 2.0 * depth * texel;
-    float range2 = max(dot(offset, offset), d2);
+    float span = 2.0 * depth * view.texel;
+    float range2 = max(view.eye2, d2);
     float fine = 0.0;
     const float limit = 3.5 * 3.5;
     if (range2 < limit)
@@ -98,12 +107,12 @@ float lampOpen(int i, vec3 n, float d2) {
     float open = 1.0;
     if (fine < 1.0) {
         float coarse = 0.03 + 0.02 * depth;
-        if (extent < lampTiles * lampFaceSize) coarse = max(coarse, 1.55 * span);
-        open = lampCube(ray + n * coarse, tile, texel, false);
+        if (view.reduced) coarse = max(coarse, 1.55 * span);
+        open = lampCube(ray + n * coarse, tile, view.texel, false);
     }
     if (fine == 0.0) return open;
 
     vec3 across = 1.0 - smoothstep(0.0, 4.0 * span, size - max(size.yzx, size.zxy));
     float bias = 0.001 + span * (0.3 + dot(across, abs(n)));
-    return mix(open, lampCube(ray + n * bias, tile, texel, true), fine);
+    return mix(open, lampCube(ray + n * bias, tile, view.texel, true), fine);
 }

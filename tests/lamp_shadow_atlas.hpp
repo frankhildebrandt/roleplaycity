@@ -98,7 +98,7 @@ struct LampProbe {
         offset = ray - (origin - lamp[0].position);
         vec3 toLamp = lamp[0].position - (origin + offset);
         taps = 0;
-        float open = lampOpen(0, n, dot(toLamp, toLamp));
+        float open = lampOpen(0, n, dot(toLamp, toLamp), lampView());
         check(open >= 0 && open <= 1, "Invalid shadow visibility");
         return open;
     }

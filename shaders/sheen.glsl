@@ -12,9 +12,9 @@ float skim(vec3 v, vec3 l) {
 }
 
 // A film of water covers the dry surface. Dry highlights fade before a surface turns away from the light.
-vec3 glint(vec3 n, vec3 v, vec3 l, vec3 sheen, float film, float gloss) {
+vec3 glint(vec3 n, vec3 v, vec3 l, vec3 sheen, float film, float sharp) {
     vec3 dry = sheen * (1.6 * skim(v, l) * min(4.0 * max(dot(n, l), 0.0), 1.0));
-    return max(dry, vec3(film)) * highlight(n, v, l, gloss);
+    return max(dry, vec3(film)) * blinn(n, v, l, sharp);
 }
 
 // Outside the camera image a polished surface still separates floor, openings and ceiling.
