@@ -24,7 +24,7 @@ local function display(k,b,color)
     elseif b.trade == "tires" then
         k:rod(0,0.24,-0.14,0,0.24,0.12,0.24,charcoal,10)
         k:rod(0,0.24,0.12,0,0.24,0.135,0.14,zinc,10)
-        k:rod(0,0.24,0.135,0,0.24,0.148,0.072,charcoal,8)
+        k:rod(0,0.24,0.135,0,0.24,0.148,0.072,charcoal,6)
     elseif b.trade == "radio" then
         k:box(0,0.17,0,0.44,0.34,0.24,charcoal)
         k:rod(-0.088,0.162,0.11,-0.088,0.162,0.136,0.105,zinc,8)
