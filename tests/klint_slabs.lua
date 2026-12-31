@@ -66,6 +66,19 @@ for _,case in ipairs({{KCPD,6},{Hospital,6}}) do
     end
 end
 
+-- The shadow cube of a lamp skips everything within half a metre. A closer ceiling would let its light through.
+local slabs = reported(KCPD)
+local renderer = {ball=function() end}
+function renderer:light(x,y,z)
+    for _,slab in ipairs(slabs) do
+        local below = y<slab[1] and inside(x,z,unpack(slab,3,6)) and not open(slab,x,z)
+        assert(not below or slab[1]-y>=0.5,("Lamp %.2f / %.2f / %.2f shines through its ceiling"):format(x,y,z))
+    end
+end
+for _,x in ipairs({624,672}) do
+    for _,z in ipairs({12000,12048}) do KCPD.lights(renderer,{x=x,z=z}) end
+end
+
 -- The real light pass has to report every floor once, by day as well as by night.
 local world = require("engine.world").new(Game.layout)
 local tiles = {}
