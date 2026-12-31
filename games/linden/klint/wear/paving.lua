@@ -103,7 +103,11 @@ function Paving.slab(k,s,t,x,step,seed,style,first)
             local inset = (s==t and 1.5 or 1.34)+seed%5*0.024
             scuff(k:at((x+0.51+seed%4*0.11)*s,0.15,(road+inset)*t,yaw))
         elseif not first and roll<chance+growth[style] then
-            weeds(k:at(x*s,0.15,(road+0.53+seed%4*0.051)*t,t==1 and 0 or 180),seed,style)
+            -- Grow by the kerb at park edges and near the crossing, clear of the bridge piers.
+            -- Along shopfronts the other end of the joint lies behind furniture and tree grates.
+            local kerb = style=="park" or x<Profile.past+6
+            local edge = kerb and road+0.53+seed%4*0.051 or Profile.slab-0.39+seed%4*0.015
+            weeds(k:at(x*s,0.15,edge*t,t==1 and 0 or 180),seed,style)
         end
         return
     end
