@@ -36,13 +36,13 @@ vec2 rings(float scale, float seed) {
 
 #include "puddles.glsl"
 
-// Shelter and snow already reduce soak. Fade out rain where washBeach takes over.
-// Only standing water levels the grain and catches raindrops.
+// Shelter and snow already reduce soak. Rain reaches the gaps between the
+// highest waves, while washBeach alone wets the lower half of the surf.
 vec3 wetGround(vec3 color, inout vec3 n, inout float film, float soak, float dist, float path) {
     if (tagged(0x10) && secondary.y < -2.0) {
         float exposure = clamp(secondary.x, 0.0, 1.0) * smoothstep(8.0, 10.0, uv.x);
         float top = surfTop(weather, exposure) * (1.0 - smoothstep(90.0, 170.0, dist));
-        float above = smoothstep(top, top + 0.15, position.y - secondary.y);
+        float above = smoothstep(0.5 * top, max(top, 0.01), position.y - secondary.y);
         float shore = smoothstep(6.0, 8.0, uv.x) * (1.0 - smoothstep(-2.5, -2.0, secondary.y));
         soak *= mix(1.0, above, shore);
     }
