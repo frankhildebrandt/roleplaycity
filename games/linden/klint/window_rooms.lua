@@ -35,11 +35,11 @@ function Rooms.plan(b, ground)
     return plan
 end
 
--- Tell whether the last one, two or three rooms of a row now stand there for the third time running.
-local function monotonous(row)
+-- Tell whether a row ends with more equal rooms than allowed, or with a pair or trio standing there for the third time.
+local function monotonous(row, alike)
     for size = 1, 3 do
         local i = #row
-        local first = i-2*size
+        local first = i-(size == 1 and alike or 2*size)
         while i > first and row[i] == row[i-size] do i = i-1 end
         if i == first then return true end
     end
@@ -47,14 +47,14 @@ local function monotonous(row)
 end
 
 -- Add the picked room to a row, or the next one of its plan that breaks the series.
--- Club rooms never step in for others because their light is always on.
+-- Club rooms never step in for others because their light is always on. Guest rooms may form longer series.
 local function extend(row, plan, pick)
-    local n = #row+1
+    local n, alike = #row+1, plan == guestRooms and 3 or 2
     for i = pick, pick+#plan-1 do
         local style = plan[i%#plan+1]
         if i == pick or style ~= records then
             row[n] = style
-            if not monotonous(row) then break end
+            if not monotonous(row, alike) then break end
         end
     end
     return row[n]
