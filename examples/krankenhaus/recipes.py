@@ -6,11 +6,12 @@ from amenities import becher, waschplatz, wasserspender, zeitschrift
 from beds import bett, kissen, liege
 from cabinets import nachttisch, rollwagen, schale, schrank
 from counter import kartenhalter, tuchbox
+from daffodils import blumen
 from desk import aufnahmemappe, bildschirm, empfang, klemmbrett, klingel, tastatur
 from devices import infusionsstaender, monitor, untersuchungslicht
 from entrance import emblem, plaque, schriftzug, vordach, vorplatz, wegweiser
 from fixtures import bild, leuchte, spender, uhr, versorgung
-from plants import blumen, blumenkasten, gruenpflanze
+from plants import blumenkasten, gruenpflanze
 from roof import dach
 from screen import trennwand
 from seating import hocker, tisch, wartestuhl
