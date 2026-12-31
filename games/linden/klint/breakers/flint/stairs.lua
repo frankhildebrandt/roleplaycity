@@ -15,7 +15,14 @@ local function slab(box,wall,n,rise)
     local function strip(l,r,u,v)
         local cx,cz = (l+r)/2,(u+v)/2
         local slab = wall(cx,level.y-0.177,cz,r-l,0.326,v-u,M.plaster+0x36393a)
-        box(cx,level.y-0.007,cz,r-l,0.014,v-u,n==1 and M.flags+0xd4caba or M.planks+0x966347)
+        local top = level.y-0.007
+        if n==1 then
+            local edge = math.min(r,math.max(l,Site.galleryEdge))
+            if l<edge then box((l+edge)/2,top,cz,edge-l,0.014,v-u,M.concrete+0xd4caba).tiled = true end
+            if edge<r then box((edge+r)/2,top,cz,r-edge,0.014,v-u,M.flags+0xd4caba) end
+        else
+            box(cx,top,cz,r-l,0.014,v-u,M.planks+0x966347)
+        end
         box(cx,level.y-0.34,cz,r-l-0.18,0.012,v-u-0.18,M.plaster+0xf8f2e7)
         return slab
     end

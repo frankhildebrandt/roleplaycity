@@ -1,5 +1,5 @@
 local Site = {x=686,z=12597,angle=0.06,base=6.27,centre=5.95,width=1.35,
-    front=-0.75,turn=-4.11,back=-5.46,count=12}
+    front=-0.75,turn=-4.11,back=-5.46,count=12,galleryEdge=1.615}
 local c,s = -math.cos(Site.angle),-math.sin(Site.angle)
 Site.yaw = math.atan2(s,c)
 Site.levels = {
