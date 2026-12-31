@@ -22,7 +22,7 @@ ENVELOPES = {
     TIMBER: ((0, .558, .0075, 2.614, 1.116, .858), (0, .55, 0, 2.608, 1.1, .862), (3000, 158, 48)),
     SACKS: ((0, .513, 0, 1.2, 1.026, .8), (0, .5125, 0, 1.2, 1.025, .8), (3500, 212, 24)),
 }
-MILL_SCALE, MILL_LIFT = 1.37, 1.529
+LOADS = 1.1155
 
 
 def triangles(name, lod):
@@ -35,12 +35,12 @@ def triangles(name, lod):
     return np.array(points)[faces], uv[faces]
 
 
-def planes(corners, sign):
-    """Heights of level surfaces that face up or down and measure at least 0.05 square metres."""
+def planes(corners, sign, least=.05):
+    """Heights of level surfaces that face up or down and measure more than the least area."""
     normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
     level = normal[:, 1]*sign > .999*np.linalg.norm(normal, axis=1)
     heights, index = np.unique(corners[level, 0, 1].round(5), return_inverse=True)
-    return heights[np.bincount(index.ravel(), np.abs(normal[level, 1])/2) > .05]
+    return heights[np.bincount(index.ravel(), np.abs(normal[level, 1])/2) > least]
 
 
 class Cargo(unittest.TestCase):
@@ -69,11 +69,16 @@ class Cargo(unittest.TestCase):
                     self.assertLess(np.abs(over - height).min(), .00002)
 
     def test_double_stack(self):
-        """The upper bundle at the mill rests on the lower one without sinking into its boards."""
-        corners, _ = triangles(TIMBER, 0)
-        wood = planes(corners, 1).max()*MILL_SCALE
-        self.assertTrue(0 <= MILL_LIFT - corners[..., 1].max()*MILL_SCALE < .0002)
-        self.assertTrue(0 < MILL_LIFT - wood < .001)
+        """At the mill the second bundle stands on boards of this height, clear of the straps below."""
+        for lod in range(3):
+            corners, _ = triangles(TIMBER, lod)
+            self.assertAlmostEqual(planes(corners, 1, 1).max(), LOADS, places=6)
+            self.assertEqual(corners[..., 1].min(), 0)
+            across = np.abs(corners[..., 0])
+            outer = (corners[..., 1].min(1) < BASE/2) & (across.min(1) > .2)
+            straps = corners[..., 1].min(1) > LOADS + .0001
+            if straps.any():
+                self.assertGreater(across[outer].min() - across[straps].max(), .02)
 
     def test_grain_direction(self):
         """Growth rings belong on the sawn ends, long fibres on edges and faces."""

@@ -1,3 +1,7 @@
+-- The boards of a bundle end 1.1155 m above its base. The skids of a second one stand on them, beside the straps.
+local bundle = 1.37
+local stacked = 1.1155 * bundle
+
 -- Two exits on the yellow centre lane. Cut boards leave on the opposite side to the log stacks.
 return function(put, light)
     put("wald_halle", 0, -12)
@@ -10,9 +14,9 @@ return function(put, light)
     for i, z in ipairs({-8.5, -16.2, -23.9}) do
         put("wald_rundholz", 10.1, z)
         put("wald_rundholz", 13.5, z-.48, i%2*180)
-        put("baudi_haus_holzpaket", -10.8, -8.5-i*1.3, 0, 0, 1.37)
+        put("baudi_haus_holzpaket", -10.8, -8.5-i*1.3, 0, 0, bundle)
     end
-    put("baudi_haus_holzpaket", -10.8, -12.4, 0, 1.529, 1.37)
+    put("baudi_haus_holzpaket", -10.8, -12.4, 0, stacked, bundle)
     put("baudi_haus_saecke", -8.58, -14.8)
     put("baudi_haus_saecke", -8.5, -15.75)
     put("bank", -5.05, -11.3)
