@@ -49,8 +49,8 @@ void furrows(float dist, float field, inout vec3 color, inout vec3 normal) {
     normal = normalize(normal + vec3(0.17, 0.0, -0.03) * cos(row) * fade);
 }
 
-// Use the original terrain paint and slope for all contributing materials.
-void openGround(float dist, inout vec3 color, inout Finish finish) {
+// Use the original paint and slope for all layers. Share the relief between terrain and road gravel.
+void openGround(float dist, inout vec2 weights, inout vec3 color, inout Finish finish) {
     vec3 paint = color, terrainNormal = finish.normal;
     vec4 patches = noiseOn(level, 0.041);
     float field;
@@ -59,7 +59,8 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
     float uneven = patches.a - 0.5 + 0.45 * (patches.g - 0.5);
     float share[GROUND_COUNT];
     groundLayers(paint, terrainNormal.y, uneven, forest, share);
-    groundCover(share, green, color, finish);
+    weights = reliefWeights(share, weights);
+    groundCover(share, green, weights.x, color, finish);
     finish.gloss *= 1.0 - forest.litter;
     furrows(dist, field, color, finish.normal);
 }
@@ -143,10 +144,14 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
     bool city = style < -0.5;
     Finish flatFinish = finish;
     paving = cover;
+    vec2 weights = vec2(0.0, 1.0);
     if (cover < 1.0 && edge.gravel < 1.0) {
         float town = slabCover(color);
         vec3 paved = color;
-        if (town < 1.0) openGround(dist, color, finish);
+        if (town < 1.0) {
+            weights = vec2((1.0 - edge.gravel) * (1.0 - town), edge.gravel);
+            openGround(dist, weights, color, finish);
+        }
         if (town > 0.0) {
             Finish surface = flatFinish;
             paved *= 1.0 + 0.20 * (noiseOn(level, 0.047).r - 0.5);
@@ -157,9 +162,11 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
         color = mix(color, vec3(0.81, 0.79, 0.71), edge.kerb);
     }
     if (cover < 1.0 && edge.gravel > 0.0) {
+        mineralShare = weights.y;
         float gravel = looseStones(edge.gravel, road, flatFinish, color, finish);
         paving = mix(paving, cover, gravel);
     }
+    mineralShare = 1.0;
     pavedShare = paving;
     if (cover <= 0.0) return;
     float wheel = 1.0 - smoothstep(0.12, 0.45, abs(abs(track - 1.95) - 0.74));

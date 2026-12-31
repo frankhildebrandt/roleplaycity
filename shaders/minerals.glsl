@@ -34,13 +34,16 @@ vec2 fineSlope(int layer, vec2 p, vec2 dx, vec2 dy) {
     return (slope * finer) * (0.32 / 5.0);
 }
 
-// Only one projection can exceed half the weight. Fade its single ray out before either the
-// dominant projection or the dominant tile changes. Keep gradients independent of both choices.
+// Only terrain blends several minerals at one pixel. Separate meshes always have the full share.
+float mineralShare = 1.0;
+
+// Only one layer and one projection can each exceed half the weight. Fade the ray out before
+// the dominant layer, projection or tile changes. Keep gradients independent of these choices.
 Grain mineralPlane(int layer, Face face, TilePair tiles, float weight) {
     float scale = tilesPerMetre[layer];
     vec2 p = pattern(face, scale);
     vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
-    float depth = smoothstep(0.5, 0.90, weight) * (1.0 - smoothstep(0.15, 0.50, tiles.blend));
+    float depth = smoothstep(0.5, 0.90, min(weight, mineralShare)) * (1.0 - smoothstep(0.15, 0.50, tiles.blend));
     if (depth > 0.0) p += depth * sunk(layer, face, vec3(p + tiles.first, layer), dx, dy);
     vec3 at = vec3(p + tiles.first, layer);
     vec4 texel = textureGrad(materialMap, at, dx, dy), shape = textureGrad(reliefMap, at, dx, dy);
