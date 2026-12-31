@@ -1,4 +1,5 @@
 local Leaf = require("games.linden.doors.leaf")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.flint.site")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
@@ -29,6 +30,7 @@ function Flint.doors(place)
         local d = place(origin,spec,i)
         d.floor,d.travel = spec.floor,spec.travel
         d.interior = spec.style~="crown"
+        if spec.style=="steel" then d.tint = spec.floor==0 and Glass.screen(245) or Glass.solar(245) end
         d.leaves[1].travel = spec.travel
         Leaf.pose(d.leaves[1],0,d.leaves[1].box)
     end
