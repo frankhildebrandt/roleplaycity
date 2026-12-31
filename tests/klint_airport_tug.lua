@@ -39,7 +39,7 @@ function Mesh:box(x,y,z,w,h,d,color,yaw)
         local u,v,t = (i%2-0.5)*w,(math.floor(i/2)%2-0.5)*h,(math.floor(i/4)-0.5)*d
         p[i] = {x+u*c+t*s,y+v,z+t*c-u*s}
     end
-    for _,f in ipairs({{1,5,7,3},{0,2,6,4},{2,3,7,6},{0,4,5,1},{4,6,7,5},{0,1,3,2}}) do
+    for _,f in ipairs({{1,3,7,5},{0,4,6,2},{2,6,7,3},{0,1,5,4},{4,5,7,6},{0,2,3,1}}) do
         quad(self,p[f[1]],p[f[2]],p[f[3]],p[f[4]],color)
     end
 end
@@ -230,6 +230,65 @@ local function apart(first,second,name)
     end
 end
 
+-- Shared area of two triangles seen from above, as a convex ring of X and Z.
+local function shared(first,second)
+    local ring = {{first[1][1],first[1][3]},{first[2][1],first[2][3]},{first[3][1],first[3][3]}}
+    local a,b,c = second[1],second[2],second[3]
+    local turn = (b[1]-a[1])*(c[3]-a[3])-(b[3]-a[3])*(c[1]-a[1])
+    for i=1,3 do
+        local p,q,rest = second[i],second[i%3+1],{}
+        local function side(v) return turn*((q[1]-p[1])*(v[2]-p[3])-(q[3]-p[3])*(v[1]-p[1])) end
+        for j,v in ipairs(ring) do
+            local w = ring[j%#ring+1]
+            local from,to = side(v),side(w)
+            if from>=0 then rest[#rest+1] = v end
+            if from*to<0 then
+                local r = from/(from-to)
+                rest[#rest+1] = {v[1]+r*(w[1]-v[1]),v[2]+r*(w[2]-v[2])}
+            end
+        end
+        ring = rest
+    end
+    return ring
+end
+
+-- Faces that look up or down, with their height as a plane over X and Z.
+local function level(mesh,up)
+    local faces = {}
+    for _,t in ipairs(mesh) do
+        local a,b,c = t[1],t[2],t[3]
+        local d,e,f,g,h,i = b[1]-a[1],b[2]-a[2],b[3]-a[3],c[1]-a[1],c[2]-a[2],c[3]-a[3]
+        local ny = f*g-d*i
+        if ny*up>1e-9 then
+            local sx,sz = -(e*i-f*h)/ny,-(d*h-e*g)/ny
+            faces[#faces+1] = {t=t,height=function(p) return a[2]+sx*(p[1]-a[1])+sz*(p[2]-a[3]) end}
+        end
+    end
+    return faces
+end
+
+-- Smallest gap between a load and its support, measured on the real faces, and how far the contact reaches along X.
+local function rest(load,support)
+    local gap,first,last = math.huge,math.huge,-math.huge
+    local tops = level(support,1)
+    for _,a in ipairs(level(load,-1)) do
+        for _,b in ipairs(tops) do
+            local ring = shared(a.t,b.t)
+            local touching = #ring>2
+            for _,p in ipairs(ring) do
+                local space = a.height(p)-b.height(p)
+                -- Faces above the load, such as the canopy of the cart, carry nothing. Cuts are checked separately.
+                if space>-1e-6 then gap = math.min(gap,math.abs(space)) end
+                touching = touching and math.abs(space)<1e-6
+            end
+            if touching then
+                for _,p in ipairs(ring) do first,last = math.min(first,p[1]),math.max(last,p[1]) end
+            end
+        end
+    end
+    return gap,first,last
+end
+
 -- Vehicles only meet in the coupling, and the pieces of luggage neither cut each other nor the cart.
 for detail=0,1 do
     local cart = record(Cart.draw,detail)
@@ -239,7 +298,7 @@ for detail=0,1 do
     for i,p in ipairs(Luggage.pieces) do
         pieces[i] = record(function(k) p.draw(k:at(p.x,Cart.deck+p.y,p.z,p.angle)) end,detail)
         local lo = bounds(pieces[i])
-        assert(math.abs(lo[2]-Cart.deck-p.y)<(detail==0 and 1e-6 or 0.007),"Luggage "..i.." floats")
+        assert(math.abs(lo[2]-Cart.deck-p.y)<1e-6,"Luggage "..i.." floats")
         apart(pieces[i],cart,"Luggage "..i.." cuts the cart")
         for j=1,i-1 do apart(pieces[i],pieces[j],"Luggage "..i.." cuts luggage "..j) end
         local volume = 0
@@ -249,7 +308,10 @@ for detail=0,1 do
         end
         assert(volume/6>0.03 and volume/6<0.14,"Luggage "..i.." is inside out")
     end
-    -- The bag rests on the straps of the case below it.
-    local _,top = bounds(record(function(k) Luggage.pieces[2].draw(k) end,1))
-    assert(math.abs(Luggage.pieces[3].y-top[2])<1e-6)
+    -- Trolley and case stand on the deck at both ends. The bag lies on both straps of the case.
+    for i,support in ipairs({cart,cart,pieces[2]}) do
+        local gap,first,last = rest(pieces[i],support)
+        print(("Luggage %d at detail %d: gap %.3f mm, contact over %.2f m"):format(i,detail,1000*gap,last-first))
+        assert(gap<1e-6 and last-first>({0.3,0.4,0.4})[i],"Luggage "..i.." has no even support")
+    end
 end
