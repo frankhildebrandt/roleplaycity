@@ -1,3 +1,4 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local face = require("games.linden.scenery.traces.paint").face
 local C = require("games.linden.scenery.traces.palette")
 local M = {}
@@ -177,10 +178,10 @@ end
 -- The roaster redraws the cup by hand. Yesterday's last price still shows through.
 function M.wochenkarte(k)
     local slate = 0x35463d
-    k:box(0,0.343,0.007, 0.342,0.686,0.014,C.oak)
+    bevel(k,0,0.343,0.007, 0.342,0.686,0.014,C.oak,0.004)
     face(k,0,0.352,0.016, 0.303,0.612,slate)
-    k:tri(0.083,0.686,0.016, 0.162,0.673,0.016, 0.171,0.686,0.016,C.pine)
-    k:tri(-0.171,0.059,0.016, -0.162,0.092,0.016, -0.171,0.178,0.016,C.wood)
+    k:tri(0.083,0.682,0.016, 0.159,0.673,0.016, 0.167,0.682,0.016,C.pine)
+    k:tri(-0.167,0.059,0.016, -0.158,0.092,0.016, -0.167,0.178,0.016,C.wood)
     face(k,0.066,0.516,0.018, 0.061,0.052,C.cream,13)
     face(k,0.071,0.517,0.02, 0.031,0.026,slate,17)
     k:tri(-0.094,0.556,0.021, -0.059,0.464,0.021, 0.026,0.464,0.021,C.cream)
@@ -197,7 +198,7 @@ function M.wochenkarte(k)
         face(k,0.101,y+0.003,0.019, 0.046,0.014,C.yellow,2*i-5)
         face(k,0.094,y-0.017,0.019, 0.063,0.005,C.paper,1)
     end
-    k:box(0,0.032,0.041, 0.308,0.018,0.054,C.wood)
+    bevel(k,0,0.032,0.04, 0.308,0.018,0.054,C.wood,0.004,0.003)
     k:rod(-0.098,0.048,0.045, -0.017,0.048,0.051, 0.007,C.cream,8)
     k:tri(-0.006,0.041,0.046, -0.002,0.041,0.056, 0,0.046,0.051,C.cream)
     k:tri(-0.002,0.041,0.056, 0.006,0.041,0.052, 0,0.046,0.051,C.paper)

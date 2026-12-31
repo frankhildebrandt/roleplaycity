@@ -1,15 +1,17 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local P = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.scenery.traces.palette")
+local glass = require("games.linden.scenery.materials").glass
 local M = {}
 
 -- A ten-hole harp beside its leather sleeve, with a folded steel cover over the comb.
 function M.mundharmonika(k)
-    k:box(-0.027,0.01,-0.029, 0.146,0.02,0.054,0x6a3730)
-    P.sheet(k,-0.027,0.021,-0.029, 0.134,0.041,0x834c38)
-    for i = 0, 8 do P.sheet(k,-0.086+i*0.014,0.022,-0.011, 0.009,0.002,C.rope) end
-    k:tri(0.046,0.007,-0.055, 0.046,0.007,-0.003, 0.084,0.003,-0.013,C.rust)
-    k:tri(0.046,0.007,-0.055, 0.084,0.003,-0.013, 0.084,0.003,-0.044,C.rust)
-    k:post(0.073,0.004,-0.029, 0.005,0.002,C.ochre,0.005,5)
+    bevel(k,-0.027,0.01,-0.029, 0.146,0.02,0.054,0x834c38,0.006,0.005,true)
+    for i = 0, 8 do P.sheet(k,-0.09,0.021,-0.045+i*0.004, 0.001,0.0028,C.rope,-7) end
+    k:tri(-0.079,0.021,-0.045, -0.073,0.021,-0.039, -0.038,0.021,-0.043,0xa57150)
+    k:tri(0.046,0.007,-0.05, 0.046,0.007,-0.008, 0.084,0.003,-0.013,C.rust)
+    k:tri(0.046,0.007,-0.05, 0.084,0.003,-0.013, 0.084,0.003,-0.044,C.rust)
+    k:rod(0.073,0.004,-0.029, 0.0732,0.006,-0.029, 0.005,C.ochre,5)
     k:box(0.025,0.002,0.031, 0.124,0.004,0.04,C.zinc)
     k:box(0.025,0.008,0.031, 0.122,0.008,0.04,C.ochre)
     for i = 0, 9 do P.face(k,-0.025+i*0.011,0.008,0.052, 0.008,0.006,C.coal) end
@@ -50,6 +52,7 @@ end
 
 -- Follow the outside, lip and inside down to the recessed floor or liquid.
 local function vessel(k, x, z, sides, base, profile)
+    local start = k.g.smooth and k.g:triangles()
     local c, s = 1, 0
     for i = 1, sides do
         local angle = i*2*math.pi/sides
@@ -65,6 +68,8 @@ local function vessel(k, x, z, sides, base, profile)
         end
         c, s = u, v
     end
+    -- Blend around the ring while keeping the fold across its lip sharp.
+    if start then k.g:smooth(360/sides+6,start) end
 end
 
 function M.aschenbecher(k)
@@ -85,27 +90,31 @@ end
 
 -- Crumpled foil folds back from the filters. The lid is still attached at the spine.
 function M.kippenschachtel(k)
-    k:box(0,0.013,0.006, 0.062,0.026,0.071,C.cream)
-    P.sheet(k,0,0.027,0.014, 0.061,0.053,0x85354a)
+    bevel(k,0,0.013,0.006, 0.062,0.026,0.071,C.cream,0.0025,0.002)
+    P.sheet(k,0,0.027,0.013, 0.056,0.051,0x85354a)
     P.sheet(k,0,0.028,0.011, 0.029,0.006,C.cream)
-    P.sheet(k,0,0.002,-0.042, 0.062,0.025,C.paper)
-    k:tri(-0.031,0.002,-0.0545, 0.031,0.002,-0.0545, 0.027,0.015,-0.073,0x85354a)
-    k:tri(-0.031,0.002,-0.0545, 0.027,0.015,-0.073, -0.038,0.012,-0.078,0x85354a)
+    P.sheet(k,0,0.002,-0.042, 0.057,0.025,C.paper)
+    k:tri(-0.0285,0.002,-0.0545, 0.0285,0.002,-0.0545, 0.027,0.015,-0.073,0x85354a)
+    k:tri(-0.0285,0.002,-0.0545, 0.027,0.015,-0.073, -0.038,0.012,-0.078,0x85354a)
     for i = -2, 1 do
         k:rod(i*0.012,0.015,-0.048-i%3*0.001, i*0.012,0.015,-0.0295, 0.005,C.ochre,6)
     end
-    k:tri(-0.031,0.026,-0.0295, -0.011,0.027,-0.0295, -0.032,0.021,-0.048,C.tin)
-    k:tri(0.002,0.026,-0.0295, 0.031,0.026,-0.0295, 0.023,0.023,-0.043,C.zinc)
-    k:tri(0.023,0.023,-0.043, 0.031,0.026,-0.0295, 0.031,0.016,-0.05,C.tin)
+    k:tri(-0.028,0.026,-0.027, -0.011,0.026,-0.027, -0.032,0.021,-0.048,C.tin)
+    k:tri(0.002,0.026,-0.027, 0.028,0.026,-0.027, 0.023,0.023,-0.043,C.zinc)
+    k:tri(0.023,0.023,-0.043, 0.028,0.026,-0.027, 0.031,0.016,-0.05,C.tin)
 end
 
+-- The lid rests open at a right angle. Two scratches cut through the enamel on the case.
 function M.sturmfeuerzeug(k)
-    k:box(0,0.009,0, 0.041,0.018,0.049,C.zinc)
+    bevel(k,0,0.009,0, 0.041,0.018,0.049,C.zinc,0.003,0.002)
+    bevel(k,-0.0315,0.009,-0.045, 0.022,0.018,0.041,C.iron,0.003,0.002)
+    k:post(-0.0205,0,-0.0245, 0.0035,0.018,C.copper,0.0035,4)
     k:box(0,0.009,-0.034, 0.019,0.014,0.019,C.tin)
-    k:rod(-0.015,0.009,-0.028, -0.007,0.009,-0.028, 0.009,C.coal,6)
-    k:box(-0.031,0.009,-0.025, 0.022,0.018,0.042,C.iron,32)
+    k:rod(-0.015,0.009,-0.031, -0.0095,0.009,-0.031, 0.0065,C.coal,6)
     for i = -1, 1 do P.sheet(k,0.005*i,0.017,-0.034, 0.003,0.003,C.iron) end
     P.sheet(k,0,0.019,0.002, 0.018,0.018,C.red,45)
+    k:tri(-0.013,0.02,0.008, -0.012,0.02,0.01, 0.004,0.02,0.003,C.tin)
+    k:tri(-0.007,0.02,0.012, -0.006,0.02,0.013, 0.002,0.02,0.008,C.tin)
 end
 
 -- Each die has a different roll. Opposite faces add up to seven even from behind the table.
@@ -166,20 +175,31 @@ function M.bierkranz(k)
     P.sheet(k,0.136,0.004,-0.011, 0.003,0.022,C.violet,11)
 end
 
+-- The label follows three facets of the amber bottle. The tumbler has a heavy foot.
 function M.rumflasche(k)
-    k:box(-0.048,0.089,0, 0.112,0.178,0.079,0x5c332b)
-    k:post(-0.048,0.178,0, 0.041,0.041,0x80462d,0.019)
-    k:post(-0.048,0.219,0, 0.019,0.071,0x663525)
-    k:post(-0.048,0.29,0, 0.024,0.013,C.ochre)
-    P.face(k,-0.048,0.081,0.041, 0.092,0.092,0x231e2a)
-    P.face(k,-0.048,0.081,0.043, 0.035,0.035,C.ochre,45)
-    P.face(k,-0.048,0.081,0.044, 0.019,0.019,0x231e2a,45)
-    P.face(k,-0.048,0.114,0.043, 0.057,0.005,C.cream,-3)
-    k:post(-0.048,0.303,0, 0.016,0.001,0x261d1e)
-    vessel(k,0.081,0.013,9,0.032,{
-        {0.039,0.065,0x938776},{0.035,0.065,C.tin},{0.033,0.045,0x736658},{0,0.045,0x9a522a},
+    local amber = glass+0x804429
+    vessel(k,-0.048,0,10,0.042,{
+        {0.048,0.009,glass+0x452416},{0.048,0.165,glass+0x613326},
+        {0.045,0.185,amber},{0.036,0.198,amber},{0.019,0.212,amber},{0.016,0.221,amber},
+        {0.016,0.283,glass+0x683328},{0.02,0.287,C.copper},{0.02,0.3,C.ochre},
+        {0.012,0.302,amber},{0.011,0.281,0x452414},{0,0.281,0x261d1e},
     })
-    k:post(0.056,0,-0.069, 0.019,0.031,C.rope)
+    local x, z = -0.048+0.049*math.cos(math.pi/5), 0.049*math.sin(math.pi/5)
+    for i = 2, 4 do
+        local a = i*math.pi/5
+        local u, v = -0.048+0.049*math.cos(a),0.049*math.sin(a)
+        k:tri(x,0.035,z, x,0.129,z, u,0.129,v,0x231e2a)
+        k:tri(x,0.035,z, u,0.129,v, u,0.035,v,0x231e2a)
+        x, z = u, v
+    end
+    P.face(k,-0.048,0.081,0.048, 0.02,0.02,C.ochre,45)
+    P.face(k,-0.048,0.081,0.049, 0.01,0.01,0x231e2a,45)
+    P.face(k,-0.048,0.114,0.048, 0.027,0.005,C.cream,-3)
+    vessel(k,0.081,0.013,9,0.029,{
+        {0.033,0.006,glass+0x71624f},{0.033,0.014,glass+0xb8b7aa},{0.039,0.065,glass+0x998876},
+        {0.035,0.065,C.tin},{0.033,0.045,glass+0x736658},{0,0.045,0x9a522a},
+    })
+    k:post(0.056,0,-0.069, 0.013,0.031,C.rope)
 end
 
 -- The splashed cap is upside down next to the can. Its colour matches the wet heart.
