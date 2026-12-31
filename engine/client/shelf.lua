@@ -17,15 +17,25 @@ local function forget(self, key)
     self.jobs[key], self.count = nil, self.count - 1
 end
 
+-- Nobody needs this order any more. A slow disk still owes its overdue answer.
+local function drop(self, key)
+    local job = self.jobs[key]
+    if job ~= self.overdue then job:drop() end
+    forget(self, key)
+end
+
+-- An item that has its mesh, from wherever, must not keep a place among the orders.
+function Shelf:cancel(item)
+    local key = find(self, item)
+    if key and self.jobs[key] then drop(self, key) end
+end
+
 -- Drop what no item of a new queue needs any more.
 function Shelf:retain(queue)
     local wanted = {}
     for _, item in ipairs(queue) do wanted[find(self, item) or 0] = true end
-    for key, job in pairs(self.jobs) do
-        if not wanted[key] then
-            job:drop()
-            forget(self, key)
-        end
+    for key in pairs(self.jobs) do
+        if not wanted[key] then drop(self, key) end
     end
 end
 
@@ -57,11 +67,11 @@ function Shelf:take(item, now)
     local job = self.jobs[key]
     local state = job and job:state() or "waiting"
     if state == "waiting" and not now and not silent(self, key, job) then return state end
-    if job then
-        if state == "waiting" and job ~= self.overdue then job:drop() end
+    if state == "ready" then
         forget(self, key)
+        return job
     end
-    return state == "ready" and job or nil
+    if job then drop(self, key) end
 end
 
 -- A finished mesh on the graphics card, or the same answers as above.
