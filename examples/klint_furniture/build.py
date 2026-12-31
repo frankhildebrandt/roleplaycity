@@ -42,6 +42,8 @@ def variant(name, source):
             image["bufferView"] = out.view(png(colour))
             updated[texture] = colour, finish
         colour, finish = updated[texture]
+        if finish is None:
+            continue
         if "normalTexture" in material:
             dress(out, material, finish, normals(colour, Finish(.42, depth=.12)))
         else:
@@ -57,11 +59,18 @@ def geometry(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ids", nargs="*", help="Full Klint IDs. Defaults to all lounge furniture.")
     parser.add_argument("--work", type=Path, default=ROOT / "build/klint-furniture")
     parser.add_argument("--output", type=Path, default=ROOT / "assets/objects")
     args = parser.parse_args()
+    known = {f"klint_wohn_{name}" for names in SETS.values() for name in names}
+    if unknown := set(args.ids) - known:
+        parser.error(f"Unknown objects: {sorted(unknown)}")
     stock = args.work / "source"
     for package, names in SETS.items():
+        names = [name for name in names if not args.ids or f"klint_wohn_{name}" in args.ids]
+        if not names:
+            continue
         ids = [f"{package}_{name}" for name in names]
         subprocess.run([sys.executable, ROOT / "examples" / package / "build.py", *ids,
                         "--work", stock, "--output", args.work / "stock"], check=True)
