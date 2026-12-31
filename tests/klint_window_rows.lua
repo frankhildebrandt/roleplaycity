@@ -75,6 +75,7 @@ local first = {}
 for i,b in ipairs(houses) do
     local rows
     first[i],rows = paint(b,0)
+    assert(next(rows),"No furnished panes")
     for _,styles in pairs(rows) do varied(styles) end
     for _,styles in pairs(select(2,paint(b,0,true))) do varied(styles) end
 end
