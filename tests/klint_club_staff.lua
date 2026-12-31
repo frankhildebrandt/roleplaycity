@@ -16,10 +16,10 @@ local world = require("engine.world").new(Game.layout)
 -- "walks" lead past the bartender. "front" and "plinth" are the cabinet faces above and below 0.2 m.
 -- "things" stand upright on the counter as {x, z, half width, half depth}, all relative to the threshold.
 local bars = {
-    rubyrooms={front=-4.625,plinth=-4.57,
+    rubyrooms={front=-4.625,plinth=-4.57,glasses=3,
         walks={{-5.45,-0.99,-5.45,-3.2},{-5.45,-3.2,-5.45,-4.9},{-5.06,-0.97,-5.06,-2.36}},
-        things={{-4.12,-3.2,0.295,0.468},{-4.28,-4.26,0.046,0.046},{-4.28,-4.43,0.046,0.046},{-4.28,-4.6,0.046,0.046}}},
-    aftercut={front=-5.105,plinth=-5.05,
+        things={{-4.12,-3.2,0.295,0.468}}},
+    aftercut={front=-5.105,plinth=-5.05,glasses=5,
         walks={{-5.74,-1.2,-5.74,-4.8},{-5.94,-4.8,-5.94,-7},{-5.46,-1.2,-5.46,-3.96}},
         things={{-4.6,-4.8,0.295,0.468}}},
     velvetfinch={front=-15.22,plinth=-15.145,
@@ -317,8 +317,25 @@ local function gaze(set,x,y,z)
     return math.deg(math.acos((dx*u+dy*v+dz*w)/math.sqrt((dx*dx+dy*dy+dz*dz)*(u*u+v*v+w*w))))
 end
 
+-- Follow the glasses on the actual serving surface when the bar is restocked.
+local function servingGlasses(set,o,bar)
+    if not bar.glasses then return end
+    local a,n = set.actor,0
+    for _,p in ipairs(world.objects.all) do
+        local id = p.shape.id
+        if (id=="restaurant_glas" or id=="kneipe_wasserglas") and p.y==set.post.top
+                and (p.x-a.x)^2+(p.z-a.z)^2<set.post.talk^2 then
+            local r = math.max(p.shape.bounds.w,p.shape.bounds.d)/2
+            table.insert(bar.things,{p.x-o.x,p.z-o.z,r,r})
+            n = n+1
+        end
+    end
+    assert(n==bar.glasses,a.name.." is missing serving glasses")
+end
+
 -- Work alone first. Then a guest steps up to the counter, a little to the right.
 local function shift(bartenders,set,site,bar)
+    servingGlasses(set,site.origin,bar)
     local a,pass = set.actor,renderer()
     local c,s = math.cos(a.yaw),math.sin(a.yaw)
     local guest = {motion={x=a.x+0.35*c-1.5*s,z=a.z-0.35*s-1.5*c,eyeY=1.62,ground=0}}
