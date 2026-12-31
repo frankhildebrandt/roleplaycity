@@ -25,6 +25,8 @@ end
 
 local function choose(self, index)
     self:close()
+    -- Preserve the intent shown when the menu opened, even if a newer snapshot has arrived.
+    if index == Dance.id and self.dancing then return self.dispatch("dance:stop") end
     local kind, id = Catalog.find(index)
     self.dispatch(kind .. ":" .. id)
 end

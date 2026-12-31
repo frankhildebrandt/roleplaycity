@@ -5,7 +5,7 @@ local Catalog = require("games.linden.gestures.catalog")
 local Protocol = require("engine.protocol")
 local Legacy = require("tests.legacy")
 local hurt = require("games.linden.influence.catalog").hurt.index
-local play, dt = "emote:13", 1 / 60
+local play, stop, dt = "emote:13", "dance:stop", 1 / 60
 local world = {grid = {edge = 25000}, blocked = function() return false end, openDoorsNear = function() end}
 
 -- Send a view to a second player. The native audience uses deltas, plain LuaJIT sends full rows.
@@ -44,9 +44,15 @@ for id, name in ipairs(names) do
     end
 end
 assert(Game.state.encode(p.state):sub(-10) == ":017000000")
+Acts.tick(p, 2)
 assert(not command(p, "emote:14") and command(p))
 assert(Game.state.encode(p.state):sub(-10) == ":EAT000000")
+Acts.tick(p, 0.5)
+local start = p.dance
+assert(not command(p) and p.dance == start and peer(p).wave == 1.5, "Duplicate start changed the beat")
 assert(command(p, "wave") and peer(p).emote == 1)
+assert(not command(p, stop) and not command(p) and peer(p).emote == 1)
+Acts.tick(p, 2)
 -- Without a running gesture even the reserved stamp still describes a legacy hand action.
 local old = Game.spawn(1, "Mila").state
 old.emote, old.activity, old.remaining = 9, 5, 2
@@ -68,7 +74,7 @@ for floor = 0, 6 do
             assert(math.abs(s.wave - (2 - tick % 120 * dt)) < 0.003)
         end
     end
-    assert(command(q) and peer(q).wave == 0)
+    assert(command(q, stop) and not command(q, stop) and peer(q).wave == 0)
 end
 
 -- A state that takes over during a dance must also prevent it from starting.
@@ -93,7 +99,7 @@ blocks("economy", "rest", 1)
 blocks(nil, "move", {x = 0, z = -1})
 assert(command(p))
 Acts.tick(p, dt, {x = 1, z = 0})
-assert(p.state.wave == 0 and command(p))
+assert(p.state.wave == 0 and not command(p, stop) and command(p))
 p.tradeTick = 21
 Acts.tick(p, dt)
 assert(p.state.wave == 0 and command(p))
@@ -104,6 +110,7 @@ p.state.floor = 1
 Acts.tick(p, dt)
 assert(p.state.wave == 0 and command(p) and command(p, "watch"))
 assert(p.state.wave == 0 and p.state.activity == 5 and not command(p))
+assert(not command(p, stop) and p.state.activity == 5)
 
 -- All generations of the character record remain readable. The clock and the transient pose stay out.
 local q = Game.spawn(1, "Mila")
