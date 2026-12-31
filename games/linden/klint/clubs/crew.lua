@@ -1,13 +1,14 @@
 -- One bartender works behind each counter. Positions start at the club threshold, "top" is the working surface.
+-- "talk" reaches the last bar stool wherever it stands farther away than 2.6 m.
 local Crew = {
     -- A white shirt with a tie under a burgundy waistcoat suits the revue.
-    rubyrooms={name="Milo Renner",x=-4.865,z=-3.93,yaw=-math.pi/2,top=1.066,work="wipe",walk=4,lean=0.18,
+    rubyrooms={name="Milo Renner",x=-4.865,z=-3.93,yaw=-math.pi/2,top=1.066,work="wipe",walk=4,lean=0.18,talk=2.8,
         cloth=0xd9c8b4,stripe=0x7a2030,
         look={body=1,skin=3,age=2,height=5,hair=21,color=2,beard=3,brows=4,eyes=2,shape=6,jaw=5,
             top=84,topColor=2,coat=113,coatColor=9,coatClosure=2,bottom=67,bottomColor=3,shoeCut=10,shoeColor=3,
             belt=1,wristL=13}},
     -- Rolled sleeves, sturdy trousers and boots belong to the concrete and steel of the dance club.
-    aftercut={name="Tess Calder",x=-5.34,z=-5.85,yaw=-math.pi/2,top=1.066,work="lean",walk=5,lean=0.12,
+    aftercut={name="Tess Calder",x=-5.34,z=-5.85,yaw=-math.pi/2,top=1.066,work="lean",walk=5,lean=0.12,talk=3.4,
         look={body=2,skin=4,age=1,height=6,hair=32,color=1,brows=2,eyes=1,shape=4,cheeks=6,
             top=80,topColor=29,bottom=14,bottomColor=22,shoeCut=15,shoeColor=3,
             belt=2,earL=2,earR=3,wristR=3}},

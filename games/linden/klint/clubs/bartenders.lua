@@ -32,8 +32,8 @@ local function sight(actor,eye,x,y,z)
 end
 
 -- Find the nearest face on the guests' side of the counter.
-local function guest(actor,eye,avatars)
-    local best,yaw,pitch = talk^2
+local function guest(actor,eye,avatars,near)
+    local best,yaw,pitch = near^2
     for _,avatar in pairs(avatars or {}) do
         local other = avatar.motion
         local d = other and other.x and (other.x-actor.x)^2+(other.z-actor.z)^2 or best
@@ -48,7 +48,7 @@ end
 -- Look at the working hand, up into the room between two tasks, and longer at a guest.
 local function attend(set,time,dt,avatars)
     local a,m = set.actor,set.work.motion
-    local yaw,pitch = guest(a,m.ground+m.eyeY,avatars)
+    local yaw,pitch = guest(a,m.ground+m.eyeY,avatars,set.post.talk or talk)
     local pause = sin(0.41*time+a.id)
     local watch = Pose.ease(pause,yaw and -0.75 or 0.35,yaw and -0.35 or 0.7)
     set.watch = set.watch+(watch-set.watch)*(1-exp(-4*dt))
