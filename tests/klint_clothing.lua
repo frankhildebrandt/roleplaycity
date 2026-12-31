@@ -17,6 +17,10 @@ local function dyed(color)
     return material==M.wool or material==M.wear
 end
 
+local function woollen(color)
+    return color-color%0x1000000==M.wool
+end
+
 -- Grow the recorded bounds by one point.
 local function include(b,x,y,z)
     b.left,b.right = min(b.left or x,x),max(b.right or x,x)
@@ -26,7 +30,7 @@ end
 
 -- Record one stand. Bounds are only needed for the shelf, the matte cloth and the wire of the hangers.
 local function build(seed,detail,painted)
-    local g = {count=0,coats={},garments={},wires={},shelf={},collars={}}
+    local g = {count=0,coats={},garments={},wires={},shelf={},collars={},shells=0}
     local function inside(x,y,z)
         assert(abs(x)<=width/2+0.001 and abs(z)<=depth/2+0.04 and y>=-0.001 and y<=height+0.03,"Outside the stand")
     end
@@ -34,6 +38,7 @@ local function build(seed,detail,painted)
     function g:vertexCount() return 3*self.count end
     function g:box(x,y,z,w,h,d,color)
         self.count = self.count+12
+        if woollen(color) then self.shells = self.shells+1 end
         if color~=oak or y>shelf then return end
         include(self.shelf,x-w/2,y-h/2,z-d/2)
         include(self.shelf,x+w/2,y+h/2,z+d/2)
@@ -172,7 +177,7 @@ local function carried(near,far)
             if item.pile==i and item.low==item.high then lid = item.color end
             if item.pile==i and item.low<item.high then wall = item.color end
         end
-        assert(lid==a.top and dyed(wall),"Pile changes its colour")
+        assert(lid==a.top and woollen(lid) and woollen(wall),"Pile changes its colour")
         for unit = 0,2 do
             assert(abs(mean({wall},256^unit)-mean(a.colors,256^unit))<=0.5,"Pile changes its tone")
         end
@@ -193,9 +198,10 @@ require("engine.world").new(Game.layout).grid:visit(bounds.left,bounds.top,bound
             varied(near)
             carried(near,far)
             assert(far.count==903,far.count)
+            assert(near.shells==0 and far.shells==15,"Coats change their cloth")
             for detail = 2,3 do
                 local bare = build(item.seed,detail)
-                assert(bare.count==612 and #bare.garments==0 and not next(bare.shelf))
+                assert(bare.count==612 and bare.shells==15 and #bare.garments==0 and not next(bare.shelf))
             end
             stands = stands+1
         end
