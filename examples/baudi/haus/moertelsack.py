@@ -3,7 +3,7 @@
 import numpy as np
 
 from frachtatlas import Region
-from frachtform import Patches, band, bar, block, hoop, section
+from frachtform import Patches, band, bar, block, hoop, quad, section
 from frachtpapier import BAND, BLOCK, BOARD, LONG, ROWS, RUNNER, SEAL, SHORT, TOPS, paper
 from sacklage import sack, surface
 
@@ -82,14 +82,27 @@ def tops(patches, z, w, d):
         patches.grid([[(-w, y0, z), (w, y0, z)], [(-w, y1, z), (w, y1, z)]], (0, 0, 1), [[0, 1]], [[1], [0]], region)
 
 
+def open_pallet(patches):
+    """Runners along X and separate blocks keep the fork openings on all four sides.
+
+    Faces that look at another block stay out, as does the hidden block in the middle.
+    """
+    end, long = (BLOCK, (0, 1), (0, 1)), (BOARD, (0, .9), (0, 1))
+    for y in (-.329, 0, .329):
+        block(patches, (-.6, y-.071, 0), (.6, y+.071, .022), (long, None, long, None), long)
+        for x in (-.527, 0, .527):
+            if x or y:
+                faces = y < 0, x <= 0, y > 0, x >= 0
+                block(patches, (x-.0715, y-.071, .022), (x+.0715, y+.071, .1), [end if seen else None for seen in faces])
+        for side in (-1, 1):
+            quad(patches, [(side*.6, y+side*v, z) for v, z in ((-.071, 0), (.071, 0), (.071, .1), (-.071, .1))], *end)
+    block(patches, (-.6, -.3975, .1), (.6, .3975, DECK), (long,)*4, long, long)
+
+
 def medium(patches):
     cushions(patches)
     tops(patches, TOP, .571, .368)
-    end, long = (BLOCK, (0, 1), (0, 1)), (BOARD, (0, .6), (0, 1))
-    for x in (-.527, 0, .527):
-        block(patches, (x-.0715, -.4, 0), (x+.0715, .4, .1), (end, long, end, long))
-    deck = BOARD, (0, .9), (0, 1)
-    block(patches, (-.6, -.3975, .1), (.6, .3975, DECK), (deck, long, deck, long), deck, deck)
+    open_pallet(patches)
 
 
 def far(patches):
@@ -105,6 +118,16 @@ def far(patches):
     block(patches, (-.6, -.4, 0), (.6, .4, DECK), (deck,)*4)
 
 
+def straps(patches, lod):
+    """Close to the player the bands run around the deck. Further away they end at its lower edge."""
+    outline, normals = hoop((-SIDE, .07 if lod else .1195), (SIDE, 1.026), .03, 1 if lod else 3)
+    if lod:
+        visible = 3, 4, 5, 6, 7, 0
+        outline, normals = outline[visible, :], normals[visible, :]
+    for x in BANDS:
+        band(patches, x, .019, outline, normals, .0012, BAND, edges=False, closed=not lod)
+
+
 def stack(m):
     m.images["ladung"] = paper().print()
     patches = Patches()
@@ -114,9 +137,7 @@ def stack(m):
     else:
         (medium if m.lod == 1 else far)(patches)
     if m.lod < 2:
-        outline, normals = hoop((-SIDE, .1195), (SIDE, 1.026), .03, 3 - 2*m.lod)
-        for x in BANDS:
-            band(patches, x, .019, outline, normals, .0012, BAND, edges=False)
+        straps(patches, m.lod)
     if m.lod == 0:
         look = SEAL, (0, 1), (0, 1)
         for x, z in zip(BANDS, (.58, .63)):

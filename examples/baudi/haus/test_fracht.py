@@ -43,6 +43,14 @@ def planes(corners, sign, least=.05):
     return heights[np.bincount(index.ravel(), np.abs(normal[level, 1])/2) > least]
 
 
+def covered(flat, point):
+    """Whether any triangle hides this point in a straight side view."""
+    a, b, c = flat.transpose(1, 0, 2)
+    u, v, w = (np.cross(np.pad(q-p, ((0, 0), (0, 1))), np.append(point, 0) - np.pad(p, ((0, 0), (0, 1))))[:, 2]
+               for p, q in ((a, b), (b, c), (c, a)))
+    return bool((((u > 0) & (v > 0) & (w > 0)) | ((u < 0) & (v < 0) & (w < 0))).any())
+
+
 class Cargo(unittest.TestCase):
     def test_envelope(self):
         for name, (bounds, box, limits) in ENVELOPES.items():
@@ -79,6 +87,18 @@ class Cargo(unittest.TestCase):
             straps = corners[..., 1].min(1) > LOADS + .0001
             if straps.any():
                 self.assertGreater(across[outer].min() - across[straps].max(), .02)
+
+    def test_fork_openings(self):
+        """Near and at medium distance the pallet is open from all four sides above its runners."""
+        for lod in (0, 1):
+            corners, _ = triangles(SACKS, lod)
+            for axis, across, runner in ((0, .26, True), (2, .165, False)):
+                flat = corners[..., (axis, 1)]
+                for side in (-1, 1):
+                    with self.subTest(lod=lod, axis=axis, side=side):
+                        self.assertFalse(covered(flat, (side*across, .061)))
+                        self.assertTrue(covered(flat, (side*across, .134)))
+                        self.assertEqual(covered(flat, (side*across, .011)), runner)
 
     def test_grain_direction(self):
         """Growth rings belong on the sawn ends, long fibres on edges and faces."""
