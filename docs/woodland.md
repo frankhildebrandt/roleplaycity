@@ -83,3 +83,25 @@ Sitzen, Aufstehen, den Bodenkontakt der 56 Bankfüße und die freie Sicht der
 Spielclient und meldet die gezeichneten Objekte, Materialgruppen und
 Dreiecke pro Aufnahme. Eine zusätzliche Orts-ID
 wie `farn` am Ende des Grafikbefehls beschränkt den Durchlauf auf diesen Ort.
+
+Für das Sägewerk gibt es zwei Vergleiche aus derselben Kamera, jeweils um 14 und
+21:30 Uhr mit 840 × 540 Punkten oder einem ganzzahligen Vielfachen:
+
+```sh
+./build/roleplaycity check3d woodland build/woodland/views saege referenz
+./build/roleplaycity check3d woodland build/woodland/views saege spiel
+```
+
+`referenz` zeichnet ohne Grafikprofil. Leuchten, Oberflächenglanz und HDR sind
+aus, das Bild zeigt Form und Farbtextur. `spiel` nimmt über
+[film.lua](../tests/film.lua) die Voreinstellung des Spiels, das Profil
+**Mittel**. Leuchten, Oberflächenglanz, Sonnen- und Lampenschatten sind an. Die
+gespeicherten Einstellungen bleiben unberührt. Variablen wie `RPC_FILM` dürfen
+nicht gesetzt sein. Vor jeder Aufnahme laufen 64 Bilder, bis Lampenschatten,
+Gras und Belichtung fertig sind.
+
+**Ultra** schaltet für diese Ansicht keine weitere Materialwirkung ein. Es
+verfeinert Sonnenschatten, Kontaktschatten, Lichtschein, Spiegelungen und die
+prozeduralen Materialien des Geländes und zeigt mehr Ferne. Halle und Säge
+stehen in beiden Profilen auf der feinsten Stufe. Mittel zeigt deshalb, was
+neue Spieler ohne Änderung sehen.
