@@ -125,9 +125,10 @@ class BuildingSurfaces(unittest.TestCase):
 
     def test_fittings(self):
         self.single("polizei_zellenlicht", "-y", (.385, 0, .023))
-        self.single("polizei_kaffeeautomat", "+z", (.071, .537, .0185), levels=(0, 1))
+        self.single("polizei_kaffeeautomat", "+z", (.071, .548, .0185), levels=(0, 1))
         self.single("polizei_schliessfach", "+x", (.29, 2.037, -.118))
-        self.single("polizei_ordner", "+x", (.0325, .275, .152), levels=(0, 1))
+        self.single("polizei_ordner", "+z", (.013, .275, .142), levels=(0, 1))
+        self.single("polizei_ordner", "+x", (.044, .275, .125), levels=(0, 1))
         self.single("friseur_regal", "+x", (.8035, 1.012, .418))
         self.single("mode_haus_schild_buero", "-y", (.32, 0, .04))
         self.single("mode_haus_bild_havn", "+z", (.2, .48, .025), .01)
