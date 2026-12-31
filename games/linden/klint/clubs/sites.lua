@@ -7,7 +7,15 @@ local rows = {1.65,2.35,0.95,3.05}
 -- Leave the whole bus stop free for boarding and getting up from the bench.
 local function sidewalk(x,street)
     local offsets = {}
-    for distance=1.65,math.max(street.west,street.east),0.65 do
+    -- Stagger the first sixteen within two metres of the pin, 0.65 m apart diagonally.
+    -- Start opposite the door and fill the pairs with a view of the entrance first.
+    for _,row in ipairs({2,4,6,5,7,0,3,1}) do
+        local u = row%2==0 and 1.43 or 1.99
+        local depth = 0.84+row*0.33
+        offsets[#offsets+1] = {-u,depth-arrival}
+        offsets[#offsets+1] = {u,depth-arrival}
+    end
+    for distance=2.95,math.max(street.west,street.east),0.65 do
         for _,depth in ipairs(rows) do
             for side=-1,1,2 do
                 local u = side*distance
