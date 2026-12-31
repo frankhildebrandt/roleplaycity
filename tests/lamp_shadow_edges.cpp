@@ -1,4 +1,5 @@
 #include "lamp_shadow_atlas.hpp"
+#include "lamp_shadow_contacts.hpp"
 #include <cstdio>
 #include <numbers>
 #include <random>
@@ -132,6 +133,31 @@ void cost(float retreat) {
     std::printf("Linde +%.0f m: %.3f -> %.3f taps/point (%d points, max %d/lamp)\n", retreat,
                 double(before) / points, double(after) / points, points, peak);
     check(after <= before * (retreat == 0 ? 2.0 : 1.02), "Filtered too many lamps");
+}
+
+// A wide silhouette alone cannot expose a filter that washes out a single column of shadow texels.
+void narrow(int size) {
+    LampProbe atlas;
+    atlas.lampShadow = size;
+    auto chair = behind(atlas, 1.62f, 0.015f, 0.45f);
+    auto lowLamp = behind(atlas, 1.62f, 0.020f, 0.70f);
+    auto highLamp = behind(atlas, 2.40f, 0.020f, 0.70f);
+    auto bottle = behind(atlas, 2.40f, 0.032f, 0.28f);
+    float door = doorContrast(atlas);
+    int taps = chair.taps + lowLamp.taps + highLamp.taps + bottle.taps;
+    std::printf("%d: chair %.3f, table %.3f/%.3f, bottle %.3f, door contrast %.3f, %d taps\n", size,
+                chair.mean, lowLamp.mean, highLamp.mean, bottle.mean, door, taps);
+    bool full = size == 128;
+    check(chair.mean > (full ? 0.65f : 0.27f), "Chair leg lost its shadow");
+    check(lowLamp.mean > (full ? 0.85f : 0.45f) && highLamp.mean > (full ? 0.66f : 0.175f),
+          "Table leg lost its shadow");
+    check(bottle.mean > (full ? 0.78f : 0.39f), "Bottle lost its shadow");
+    check(door > (full ? 0.30f : 0.20f), "Door edge washed out");
+    check(taps <= (full ? 20107 : 18053), "More taps than the original wide filter");
+    if (full) {
+        check(chair.weakest > 0.5f && bottle.weakest > 0.65f, "Contact lost at a sub-texel position");
+        check(behind(atlas, 1.62f, 0.006f, 0.060f).mean > 0.4f, "Low glass stem lost its shadow");
+    }
 }
 
 // Sweep the camera past both ends of the fade with a blocker the original bias misses entirely.
@@ -273,6 +299,7 @@ int main() try {
                   soft.peak < 0.8f * old.peak,
               "No contact or silhouette improvement");
         motion(atlas);
+        narrow(size);
         receiver(size);
         bar(size);
         for (bool metal : {true, false}) {
