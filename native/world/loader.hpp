@@ -3,6 +3,7 @@
 #include "bytes.hpp"
 #include "graphics/geometry.hpp"
 #include "index.hpp"
+#include "part.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -52,7 +53,8 @@ class Loader {
     void run();
     uint64_t label(uint32_t block);
     bool load(Job& job);
-    bool provide(int key, uint64_t digest);
+    void provide(const Part& part);
+    Part shared(uint64_t digest);
     Bytes fetch(const std::string& name, uint64_t label, uint32_t part);
 
     const std::filesystem::path directory, shipped;

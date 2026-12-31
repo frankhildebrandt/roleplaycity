@@ -3,7 +3,7 @@
 #include "digest.hpp"
 #include "journal.hpp"
 #include "names.hpp"
-#include "part.hpp"
+#include "shared.hpp"
 
 #include <exception>
 #include <stdexcept>
@@ -85,18 +85,27 @@ Bytes Loader::fetch(const std::string& name, uint64_t expected, uint32_t part) {
     throw std::runtime_error("Missing world block");
 }
 
-// Each thread grows its own shared plants. Replace one whose shape has changed.
-bool Loader::provide(int key, uint64_t digest) {
-    auto& known = plants[key];
-    if (known == digest) return true;
-    const auto calls = fetch(names::plant(digest), digest, 0);
-    Geometry::clearPlant(key);
-    known = 0;
-    Geometry plant;
-    replay(plant, calls);
-    if (!Geometry::planted(key)) return false;
-    known = digest;
-    return true;
+Part Loader::shared(uint64_t digest) {
+    const Part part(fetch(names::shared(digest), digest, 0));
+    provide(part);
+    return part;
+}
+
+// Get everything that a part refers to. Each thread keeps its own models. Replace a plant whose shape has changed.
+void Loader::provide(const Part& part) {
+    for (const auto digest : part.models)
+        if (!shared::provided(digest)) shared::provide(digest, shared(digest));
+    for (const auto& [key, digest] : part.plants) {
+        auto& known = plants[key];
+        if (known == digest) continue;
+        const auto model = shared(digest);
+        Geometry::clearPlant(key);
+        known = 0;
+        Geometry plant;
+        replay(plant, model.calls);
+        if (!Geometry::planted(key)) throw std::runtime_error("Missing plant");
+        known = digest;
+    }
 }
 
 bool Loader::load(Job& job) {
@@ -109,8 +118,7 @@ bool Loader::load(Job& job) {
             return true;
         }
         Part part(data);
-        for (const auto& plant : part.plants)
-            if (!provide(plant.key, plant.digest)) return false;
+        provide(part);
         auto mesh = std::make_unique<Geometry>();
         replay(*mesh, part.calls);
         mesh->prepare();

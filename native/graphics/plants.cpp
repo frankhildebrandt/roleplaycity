@@ -1,5 +1,5 @@
 #include "geometry.hpp"
-#include "world/journal.hpp"
+#include "world/shared.hpp"
 
 #include <raymath.h>
 
@@ -139,7 +139,7 @@ void Geometry::still() {
     if (!root.height) throw std::logic_error("Missing plant root");
     auto& form = forms[root.key];
     const bool save = root.key && form.empty();
-    if (save && journal) world::keepPlant(root.key, root.first ? nullptr : journal.get());
+    if (save && journal) world::shared::keep(root.key, root.first ? nullptr : journal.get());
     if (save) form.reserve(vertices.size() - root.first);
     uv.resize(vertices.size());
     secondary.resize(vertices.size());

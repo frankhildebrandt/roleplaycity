@@ -1,0 +1,47 @@
+-- Writes the index that goes with a release: the label of every square for exactly these sources. Several processes
+-- share the squares, and one merges their results.
+local Index = {}
+
+-- Label every square whose number leaves this remainder. Nothing but the index is written.
+function Index.share(path, plan, remainder, shares)
+    WorldCache.note(true)
+    local sources, build = require("engine.bake.sources").list, require(plan.builder)
+    local index = WorldIndex.new()
+    assert(index:create(path, sources, plan.count), "Cannot write " .. path)
+    for block = remainder, plan.count - 1, shares do
+        local bundle = build(plan.square(block))
+        assert(index:describe(sources) and index:note(block, bundle))
+    end
+end
+
+-- Every share must speak for the present sources, and together they must know every square.
+function Index.merge(path, plan, shares)
+    local parts, sources = {}, {}
+    for i, name in ipairs(shares) do
+        parts[i] = WorldIndex.new()
+        assert(parts[i]:open(name) and parts[i]:size() == plan.count, name .. " belongs to another world")
+        for _, source in ipairs(parts[i]:sources()) do sources[#sources + 1] = source end
+    end
+    local index = WorldIndex.new()
+    assert(index:create(path, sources, plan.count), "Cannot write " .. path)
+    for block = 0, plan.count - 1 do
+        assert(index:adopt(block, parts[block % #parts + 1]), "Square " .. block .. " has no label")
+    end
+end
+
+-- Run all shares side by side and leave a single file.
+function Index.write(path, game, plan, count)
+    local names, children = {}, {}
+    for i = 1, count do
+        names[i] = path .. "." .. i
+        children[i] = process.start({"index", names[i], "--game", game, "--share", tostring(i), "--shares", tostring(count)})
+    end
+    for i, child in ipairs(children) do
+        while not child:status() do clock.sleep(50) end
+        assert(child:status() == 0, "Share " .. i .. " of the world index failed")
+    end
+    Index.merge(path, plan, names)
+    for _, name in ipairs(names) do os.remove(name) end
+end
+
+return Index

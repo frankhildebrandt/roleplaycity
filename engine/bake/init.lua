@@ -9,6 +9,8 @@ local function builder(plan, bakery)
     local sources = require("engine.bake.sources").list
     local build = require(plan.builder)
     local known = #sources
+    collectgarbage("setpause", 120)
+    collectgarbage("setstepmul", 400)
     if not bakery:informed() then assert(bakery:begin(sources), "Cannot write the index of the baked world") end
     return function(block)
         local bundle = build(plan.square(block))

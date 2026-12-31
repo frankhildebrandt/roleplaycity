@@ -6,6 +6,7 @@
 #include "modules.hpp"
 #include "world/digest.hpp"
 #include "world/journal.hpp"
+#include "world/shared.hpp"
 #ifdef RPC_GPU
 #include "layers.hpp"
 #endif
@@ -14,7 +15,9 @@
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace rpc {
@@ -208,10 +211,64 @@ void Geometry::cut(Geometry& part, const cut::Shape& shape) {
     join(secondary, rest.secondary);
 }
 
+Geometry::TriangleColors::TriangleColors(uint32_t rgb) : first(color(rgb)), second(first), third(first) {}
+
+// Only RGB can vary. The renderer assigns a whole triangle to the layer of its first corner.
+Geometry::TriangleColors::TriangleColors(uint32_t a, uint32_t b, uint32_t c)
+    : TriangleColors(color(a), color(b), color(c)) {}
+
+Geometry::TriangleColors::TriangleColors(Color a, Color b, Color c) : first(a), second(b), third(c) {
+    if (first.a != second.a || first.a != third.a)
+        throw std::invalid_argument("Triangle corners must share one material");
+}
+
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
+    triangle(a, b, c, TriangleColors(rgb));
+}
+
+void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint) {
     const auto normal = Vector3Normalize(Vector3CrossProduct(b - a, c - a));
-    for (Vector3 point : {a, b, c})
-        vertex(point, normal, color(rgb));
+    vertex(a, normal, paint.first);
+    vertex(b, normal, paint.second);
+    vertex(c, normal, paint.third);
+}
+
+void Geometry::stamp(const Geometry& source, double x, double y, double z, double yaw,
+                     std::span<const Color> palette, std::size_t first, std::size_t end) {
+    if (&source == this || source.gridIndices.indexed() || !source.uv.empty() ||
+        first > end || end > source.triangles())
+        throw std::invalid_argument("Expected a separate, untextured triangle list and a valid range");
+    constexpr double limit = std::numeric_limits<float>::max();
+    if (!(std::abs(x) <= limit && std::abs(y) <= limit && std::abs(z) <= limit && std::isfinite(yaw)))
+        throw std::invalid_argument("Invalid stamp transform");
+
+    // Validate the entire range before appending anything. A gradient still belongs to just one layer.
+    const auto material = [&](Color slot) {
+        if (slot.a != 255 || slot.r || slot.g || !slot.b || slot.b > palette.size())
+            throw std::invalid_argument("Invalid stamp palette slot");
+        return palette[slot.b - 1].a;
+    };
+    for (auto i = 3 * first; i < 3 * end; i += 3) {
+        const auto tag = material(source.colors[i]);
+        if (material(source.colors[i + 1]) != tag || material(source.colors[i + 2]) != tag)
+            throw std::invalid_argument("Triangle corners must share one material");
+    }
+
+    // Keep the placement in Lua's precision until the final conversion to staging vertices.
+    const double c = std::cos(yaw), s = std::sin(yaw);
+    const auto turn = [=](Vector3 p, double dx, double dy, double dz) {
+        return Vector3{float(dx + p.x * c + p.z * s), float(dy + p.y), float(dz + p.z * c - p.x * s)};
+    };
+    auto out = vertices.size();
+    const auto count = out + 3 * (end - first);
+    vertices.resize(count);
+    normals.resize(count);
+    colors.resize(count);
+    for (auto i = 3 * first; i < 3 * end; ++i, ++out) {
+        vertices[out] = turn(source.vertices[i], x, y, z);
+        normals[out] = turn(source.normals[i], 0, 0, 0);
+        colors[out] = palette[source.colors[i].b - 1];
+    }
 }
 
 void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
@@ -488,11 +545,23 @@ uint64_t Geometry::fingerprint() {
     return result.value();
 }
 
-// Both backends copy the staging arrays before returning.
+void Geometry::clear() {
+    sway = 0;
+    std::vector<Vector3>().swap(vertices);
+    std::vector<Vector3>().swap(normals);
+    std::vector<Color>().swap(colors);
+    std::vector<Vector2>().swap(uv);
+    std::vector<Vector2>().swap(secondary);
+}
+
+// Both backends copy the staging arrays before returning. The notes for the baked world are all it needs. Without a
+// window the vertices stay where they are, so tests can look at them.
 void Geometry::upload() {
-    if (vertices.empty() || journal) return;
+    if (journal) return clear();
+    if (vertices.empty()) return;
     release();
 #ifdef RPC_GPU
+    if (!rpc::gpu::device()) return;
     if (!prepared) prepare();
     Mesh gpu{};
 #else
@@ -519,12 +588,7 @@ void Geometry::upload() {
     gpu.colors = nullptr;
     gpu.texcoords = gpu.texcoords2 = nullptr;
 #endif
-    sway = 0;
-    std::vector<Vector3>().swap(vertices);
-    std::vector<Vector3>().swap(normals);
-    std::vector<Color>().swap(colors);
-    std::vector<Vector2>().swap(uv);
-    std::vector<Vector2>().swap(secondary);
+    clear();
 }
 
 // Shares between zero and one, packed the way shaders/drops.glsl reads them.
@@ -535,6 +599,13 @@ static Color look(float size, float spread, float ring, float cover) {
 // Baked geometry can only repeat calls whose arguments are plain numbers.
 static void unrepeatable(const Geometry& g) {
     if (g.journal) throw std::logic_error("This geometry cannot be baked");
+}
+
+// Validate before narrowing so an out-of-range value cannot wrap into a different material.
+static uint32_t cornerColor(double value) {
+    if (!(value >= 0 && value <= UINT32_MAX && value == std::trunc(value)))
+        throw std::invalid_argument("Invalid triangle color");
+    return static_cast<uint32_t>(value);
 }
 
 void bindGeometry(sol::state& lua) {
@@ -576,6 +647,33 @@ void bindGeometry(sol::state& lua) {
     });
     repeatable("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
+    });
+    // A baked mesh names the model by its content and finds it among the shared ones.
+    const auto copy = world::noted("stamp", [](Geometry& g, uint64_t model, double x, double y, double z, double yaw,
+                                               std::vector<Color> palette, uint64_t first, uint64_t end) {
+        g.stamp(world::shared::model(model), x, y, z, yaw, palette, first, end);
+    });
+    shape.set_function("stamp", [copy](Geometry& g, Geometry& source, double x, double y, double z, double yaw,
+                                    sol::stack_table values, sol::variadic_args range) {
+        if (range.size() != 0 && range.size() != 2) throw std::invalid_argument("Expected a triangle range");
+        const auto index = [&](int i) {
+            const auto v = range.get<double>(i);
+            if (!(v >= 0 && v <= source.triangles() && v == std::trunc(v)))
+                throw std::invalid_argument("Invalid stamp triangle index");
+            return static_cast<std::size_t>(v);
+        };
+        std::array<Color, 255> palette;
+        const auto count = values.size();
+        if (!count || count > palette.size()) throw std::invalid_argument("Invalid stamp palette size");
+        for (std::size_t i = 0; i < count; ++i)
+            palette[i] = color(cornerColor(values.raw_get<double>(i + 1)));
+        const auto first = range.size() ? index(0) : 0;
+        const auto end = range.size() ? index(1) : source.triangles();
+        const std::span colors(palette.data(), count);
+        if (!g.journal) return g.stamp(source, x, y, z, yaw, colors, first, end);
+        const auto model = world::shared::keep(source);
+        g.journal->models.insert(model);
+        copy(g, model, x, y, z, yaw, {colors.begin(), colors.end()}, first, end);
     });
     shape.set_function("follow", [](Geometry& g, const HeadField& field, float x, float y, float z, float pitch) {
         unrepeatable(g);
@@ -650,9 +748,25 @@ void bindGeometry(sol::state& lua) {
                                   uint32_t rgb) { g.tube({x, y, z}, {tx, ty, tz}, r, end, n, rgb); });
     repeatable("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
                                   uint32_t rgb) { g.oval({x, y, z}, {w, h, d}, n, rgb); });
-    repeatable("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
-                                      float cx, float cy, float cz, uint32_t rgb) {
+    shape.set_function("vertexColors", [](Geometry&, sol::variadic_args values) {
+        if (values.size() != 3) throw std::invalid_argument("Expected three triangle colors");
+        return Geometry::TriangleColors(cornerColor(values.get<double>(0)), cornerColor(values.get<double>(1)),
+                                        cornerColor(values.get<double>(2)));
+    });
+    const auto plain = world::noted("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
+                                                   float cx, float cy, float cz, uint32_t rgb) {
         g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
+    });
+    using Corners = std::array<Color, 3>;
+    const auto graded = world::noted("graded", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
+                                                  float cx, float cy, float cz, Corners paint) {
+        g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, Geometry::TriangleColors(paint[0], paint[1], paint[2]));
+    });
+    shape.set_function("triangle", [=](Geometry& g, float x, float y, float z, float bx, float by, float bz,
+                                       float cx, float cy, float cz, sol::stack_object paint) {
+        if (paint.get_type() == sol::type::number) return plain(g, x, y, z, bx, by, bz, cx, cy, cz, paint.as<uint32_t>());
+        const auto& corners = paint.as<const Geometry::TriangleColors&>();
+        graded(g, x, y, z, bx, by, bz, cx, cy, cz, {corners.first, corners.second, corners.third});
     });
     shape.set_function("upload", &Geometry::upload);
     shape.set_function("bytes", &Geometry::bytes);

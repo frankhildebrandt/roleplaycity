@@ -164,6 +164,7 @@ add_executable(roleplaycity
     native/graphics/body_hair.cpp
 )
 include(cmake/renderer.cmake)
+include(cmake/world_cache.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
 target_link_libraries(roleplaycity PRIVATE rpc-cloth rpc-runtime raylib SDL3::SDL3 Threads::Threads)
 if(APPLE)
@@ -175,6 +176,12 @@ if(APPLE)
 endif()
 
 include(cmake/launcher.cmake)
+
+add_executable(geometry-stamp-test tests/geometry_stamp.cpp native/graphics/geometry.cpp
+    native/graphics/head_field.cpp native/graphics/plants.cpp native/graphics/layers.cpp ${world_notes})
+target_link_libraries(geometry-stamp-test PRIVATE rpc-runtime raylib)
+add_test(NAME geometry-stamp COMMAND geometry-stamp-test)
+set_tests_properties(geometry-stamp PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
@@ -193,6 +200,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
               plant_cache
+              world_cache world_cache.parity world_cache.stream
               marsh
               klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
@@ -214,7 +222,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics brittle vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -232,7 +240,7 @@ set_tests_properties(headwear skirts belts bottoms dresses stockings costumes un
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
-    world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
+    world world_cache world_cache.parity seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
     controls steering playback audio activation spatial muffling radio intercom contacts phone settings editor admin.ui
     # Characters, saved outfits and permissions

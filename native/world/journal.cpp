@@ -36,22 +36,6 @@ void replay(Geometry& geometry, std::span<const std::byte> calls) {
     }
 }
 
-namespace {
-std::unordered_map<int, Bytes>& plants() {
-    static std::unordered_map<int, Bytes> journals;
-    return journals;
-}
-} // namespace
-
-void keepPlant(int key, const Journal* journal) {
-    if (!journal) throw std::logic_error("A shared plant needs a geometry of its own");
-    plants()[key] = journal->calls.data;
-}
-
-const Bytes& plantCalls(int key) {
-    return plants().at(key);
-}
-
 Journal* journalOf(Geometry& geometry) {
     return geometry.journal.get();
 }

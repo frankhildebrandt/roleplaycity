@@ -31,13 +31,13 @@ class Bakery {
     Outcome finish(const std::string& name, uint32_t block, const Bundle& content);
 
   private:
-    bool plant(int key, uint64_t digest);
+    bool share(uint64_t digest);
 
     const std::filesystem::path directory;
     const uint32_t blocks;
     Lock lock;
     Index index;
     bool release = false;
-    std::set<uint64_t> planted;
+    std::set<uint64_t> stored;
 };
 } // namespace rpc::world

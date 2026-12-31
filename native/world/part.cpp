@@ -1,13 +1,15 @@
 #include "bundle.hpp"
 #include "digest.hpp"
 #include "journal.hpp"
+#include "shared.hpp"
 
 #include <utility>
 
 namespace rpc::world {
 Part::Part(const Journal& journal, std::vector<float> values)
     : numbers(std::move(values)), calls(journal.calls.data) {
-    for (const int key : journal.plants) plants.push_back({key, digest(plantCalls(key))});
+    for (const int key : journal.plants) plants.push_back({key, shared::plant(key)});
+    models.assign(journal.models.begin(), journal.models.end());
 }
 
 Part::Part(std::span<const std::byte> stored) {
@@ -17,6 +19,7 @@ Part::Part(std::span<const std::byte> stored) {
         const auto key = in.take<int>();
         plants.push_back({key, in.take<uint64_t>()});
     }
+    models = in.take<std::vector<uint64_t>>();
     numbers = in.take<std::vector<float>>();
     const auto rest = in.raw(in.left());
     calls.assign(rest.begin(), rest.end());
@@ -30,6 +33,7 @@ Bytes Part::pack() const {
         out.put(plant.key);
         out.put(plant.digest);
     }
+    out.put(models);
     out.put(numbers);
     out.raw(calls.data(), calls.size());
     return std::move(out.data);

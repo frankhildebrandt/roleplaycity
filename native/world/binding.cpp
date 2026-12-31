@@ -10,6 +10,7 @@
 
 #include <memory>
 #include <tuple>
+#include <utility>
 
 namespace rpc {
 namespace {
@@ -56,9 +57,10 @@ void bindBaking(sol::state& lua, sol::table& cache) {
     cache.new_enum("outcome", "kept", Bakery::Outcome::kept, "written", Bakery::Outcome::written, "failed",
                    Bakery::Outcome::failed);
     auto bundle = lua.new_usertype<Bundle>("WorldBundle", sol::constructors<Bundle()>());
+    // The collector of Lua does not know how large these objects are, so empty them right after their use.
     bundle.set_function("add", [](Bundle& bundle, Geometry& mesh, const sol::object& values) {
         if (!mesh.journal) throw std::logic_error("Geometry without notes");
-        bundle.add(*mesh.journal, numbers(values));
+        bundle.add(std::exchange(*mesh.journal, {}), numbers(values));
     });
     bundle.set_function("numbers", [](Bundle& bundle, const sol::object& values) {
         bundle.add(Journal{}, numbers(values));
@@ -67,7 +69,9 @@ void bindBaking(sol::state& lua, sol::table& cache) {
 
     auto bakery = lua.new_usertype<Bakery>("Bakery", sol::no_constructor);
     bakery.set_function("fresh", &Bakery::fresh);
-    bakery.set_function("finish", &Bakery::finish);
+    bakery.set_function("finish", [](Bakery& bakery, const std::string& name, uint32_t block, Bundle& bundle) {
+        return bakery.finish(name, block, std::exchange(bundle, {}));
+    });
     bakery.set_function("informed", &Bakery::informed);
     bakery.set_function("begin", [](Bakery& b, Strings sources) { return b.begin(sources.value()); });
     bakery.set_function("describe", [](Bakery& b, Strings sources) { return b.describe(sources.value()); });

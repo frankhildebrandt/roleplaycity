@@ -27,6 +27,7 @@ Die Bibliotheken behalten ihre jeweiligen Lizenzen. Bei der Weitergabe gebauter 
 | ENet | [MIT](https://github.com/lsalzman/enet/blob/v1.3.18/LICENSE) |
 | ReactPhysics3D | [zlib](https://github.com/DanielChappuis/reactphysics3d/blob/v0.10.2/LICENSE) |
 | raylib mit GLFW | [zlib/libpng](https://github.com/raysan5/raylib/blob/6.0/LICENSE) und Hinweise der eingebundenen Komponenten |
+| Zstandard | [BSD-3-Clause](https://github.com/facebook/zstd/blob/v1.5.7/LICENSE) |
 | SDL3 | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) |
 | Opus | [BSD-3-Clause und ergänzende Hinweise](https://opus-codec.org/license/) |
 | Go, OAuth2 und Systemintegration | [BSD-3-Clause](https://go.dev/LICENSE) |

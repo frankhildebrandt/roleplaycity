@@ -6,7 +6,7 @@ local function options(mode)
     for i = 2, #arg, 2 do
         local name, value = arg[i]:match("^%-%-([%w_]+)$"), arg[i + 1]
         assert(name and value, "Expected --option value")
-        if name == "port" or name == "slot" then
+        if name == "port" or name == "slot" or name == "share" or name == "shares" then
             config[name] = assert(tonumber(value), "Expected number for --" .. name)
         elseif name == "lan" and launcher then
             config.lan, config.host = true, value
@@ -33,7 +33,7 @@ end
 local mode = arg[1] or "play"
 
 -- Leave room for both city streaming and outfit animation. Short-lived setup loops need no traces.
-if mode == "client" or mode == "pair" or mode == "check3d" or mode == "labor" or mode == "bake" then
+if mode == "client" or mode == "pair" or mode == "check3d" or mode == "labor" or mode == "bake" or mode == "index" then
     require("jit.opt").start("maxtrace=16384", "maxmcode=16384", "hotloop=200", "hotexit=64", "maxside=40")
 end
 
@@ -56,6 +56,16 @@ elseif mode == "bake" then
     local directory = assert(table.remove(arg, 2), "Name a directory for the baked world")
     local plan = require("games." .. options(mode).game .. ".baked")
     require("engine.bake").run(directory, plan, WorldCache.focus)
+elseif mode == "index" then
+    require("engine.bake.sources")
+    local path = assert(table.remove(arg, 2), "Name a file for the index")
+    local config = options(mode)
+    local plan, Index = require("games." .. config.game .. ".baked"), require("engine.bake.index")
+    if config.share then
+        Index.share(path, plan, config.share - 1, config.shares)
+    else
+        Index.write(path, config.game, plan, config.shares or 4)
+    end
 elseif mode == "client" then
     require("engine.client").run(options(mode))
 elseif mode == "play" or mode == "check" or mode == "server" or mode == "pair" then
@@ -70,7 +80,7 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity bake DIRECTORY [--game linden]")
+    print("roleplaycity bake DIRECTORY [--game linden] | index FILE [--shares 4] [--game linden]")
     print("roleplaycity checkpack <id> | workshop [id] | labor [id]")
     print("roleplaycity test | check3d [portraits|workshop|devices|weather|station|benchmark]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end

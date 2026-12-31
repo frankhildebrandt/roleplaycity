@@ -1,7 +1,8 @@
 #include "bakery.hpp"
 #include "block.hpp"
 #include "digest.hpp"
-#include "journal.hpp"
+#include "names.hpp"
+#include "shared.hpp"
 
 #include <array>
 #include <system_error>
@@ -31,13 +32,18 @@ bool Bakery::fresh(const std::string& name, uint32_t block) const {
     return expected && Block::label(directory / name) == expected;
 }
 
-// Shared plants are named after their content, so an old block never meets a new tree.
-bool Bakery::plant(int key, uint64_t digest) {
-    if (planted.contains(digest)) return true;
-    const auto path = directory / names::plant(digest);
-    const std::array content{plantCalls(key)};
+// Shared models are named after their content, so an old block never meets a new tree. What a model needs itself goes first.
+bool Bakery::share(uint64_t digest) {
+    if (stored.contains(digest)) return true;
+    const auto& part = shared::part(digest);
+    for (const auto& plant : part.plants)
+        if (!share(plant.digest)) return false;
+    for (const auto model : part.models)
+        if (!share(model)) return false;
+    const auto path = directory / names::shared(digest);
+    const std::array content{part.pack()};
     if (Block::label(path) != digest && !Block::write(path, digest, content)) return false;
-    planted.insert(digest);
+    stored.insert(digest);
     return true;
 }
 
@@ -50,9 +56,9 @@ Bakery::Outcome Bakery::finish(const std::string& name, uint32_t block, const Bu
         const auto room = std::filesystem::space(directory, error);
         if (error || room.available < reserve) return Outcome::failed;
     }
-    // Plants go first. A block on the disk must never refer to one that is missing.
-    for (const auto& [key, digest] : content.plants)
-        if (!plant(key, digest)) return Outcome::failed;
+    // A block on the disk must never refer to a model that is missing.
+    for (const auto digest : content.shared)
+        if (!share(digest)) return Outcome::failed;
     if (!same && !Block::write(path, expected, content.parts)) return Outcome::failed;
     if (!release && !index.label(block, expected)) return Outcome::failed;
     return same ? Outcome::kept : Outcome::written;

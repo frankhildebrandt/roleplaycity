@@ -11,6 +11,19 @@ local function tree(g, key, x, height)
     g:still()
 end
 
+-- A model that is copied in several colours, one that is made from it, and a change to the first one afterwards.
+local function crates(g, color)
+    local crate, stack = Geometry.new(), Geometry.new()
+    crate:box(0, 0.5, 0, 1, 1, 1, 1)
+    crate:oval(0, 1.2, 0, 0.3, 0.3, 0.3, 8, 2)
+    stack:stamp(crate, 0, 0, 0, 0, {1, 2})
+    stack:stamp(crate, 0, 1, 0, 0.5, {2, 1})
+    crate:smooth(60)
+    g:stamp(crate, 5, 0, 5, 1, {color, 0xffffff}, 0, 12)
+    g:stamp(crate, 7, 0, 5, 2, {0x808080, color})
+    g:stamp(stack, 9, 0, 5, 3, {color, 0x404040})
+end
+
 return function(color)
     local g, samples = Geometry.new(), {}
     for i = 1, 5 * 5 do
@@ -22,6 +35,8 @@ return function(color)
     local first = g:vertexCount()
     g:triangle(0, 0, 0, 1, 0, 0, 0, 1, 0, color)
     g:wallUV(first, 0, 0, 0, 2, 2)
+    g:triangle(0, 0, 1, 1, 0, 1, 0, 1, 1, g:vertexColors(color, 0x112233, 0x445566))
+    crates(g, color)
     tree(g, 40, 1, 4)
     tree(g, 41, -2, 5.5)
     return g
