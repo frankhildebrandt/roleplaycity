@@ -78,6 +78,21 @@ local drops = changed(shot(road, {rain = 1}), shot(road, {rain = 1, time = 14}),
 local slope = changed(shot(road, {rain = 1, pitch = 0.16}), shot(road, {rain = 1, pitch = 0.16, time = 14}), 3)
 assert(drops > 0.00005 and slope == 0, "Raindrops need standing water")
 
+-- A gradient drains the pools. Measure just the reflected red light at fixed ground moisture.
+local function hillside(rain, wet)
+    local view = {rain = rain, wet = wet, pitch = math.atan(0.10), sky = 0xff0808}
+    local bright = shot(road, view).pixels
+    view.sky = 0x010101
+    local dark = shot(road, view).pixels
+    local red = 0
+    for i = 1, #bright, 4 do red = red + bright:byte(i) - dark:byte(i) end
+    return red
+end
+
+local after, shower, downpour = hillside(0, 1), hillside(0.3, 1), hillside(1, 1)
+assert(after < shower and shower < downpour and downpour > 1.25 * after, "Rain should renew the film on a slope")
+assert(hillside(1, 0.5) > hillside(0, 0.5), "Rain should reach a partly wet road")
+
 local full, half, paving = reflected(road, 1), reflected(road, 0.5), reflected(stone, 1)
 print(("Strong reflections on asphalt %.3f, half dry %.3f, on stone %.3f"):format(full, half, paving))
 assert(full > 0.1 and full < 0.7 and half < 0.4 * full, "Puddles should recede as the road dries")
