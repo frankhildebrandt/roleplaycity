@@ -20,6 +20,24 @@ class KuttermondTest(unittest.TestCase):
     def test_catalogue(self):
         self.assertEqual(set(RECIPES), {p.name for p in ASSETS.glob("kneipe_*")})
 
+    def test_bar_props(self):
+        """Check the finish on the shipped mesh and keep every LOD on the wood."""
+        finishes = {}
+        for key in ("flaschenoeffner", "kronkorken", "bon", "wasserglas_benutzt"):
+            source = Source((ASSETS / ("kneipe_" + key) / "model.glb").read_bytes())
+            material, = source.doc["materials"]
+            finishes[key] = material["pbrMetallicRoughness"]
+            for name, mesh, _ in instances(source):
+                with self.subTest(asset=key, lod=name):
+                    part, = mesh["primitives"]
+                    bounds = source.element("accessors", part["attributes"]["POSITION"])
+                    self.assertAlmostEqual(bounds["min"][1], 0, places=6)
+        self.assertIn("metallicRoughnessTexture", finishes["flaschenoeffner"])
+        self.assertGreater(finishes["flaschenoeffner"]["metallicFactor"], 0)
+        self.assertGreater(finishes["kronkorken"]["metallicFactor"], 0)
+        self.assertLess(finishes["wasserglas_benutzt"]["roughnessFactor"], finishes["kronkorken"]["roughnessFactor"])
+        self.assertGreater(finishes["bon"].get("roughnessFactor", 1), 0.85)
+
     def test_game_files(self):
         for name in RECIPES:
             with self.subTest(asset=name):
@@ -36,12 +54,15 @@ class KuttermondTest(unittest.TestCase):
 
     def check_texture(self, source):
         material, = source.doc["materials"]
-        paint = material["pbrMetallicRoughness"]["baseColorTexture"]
-        tex = source.element("textures", paint["index"])
-        image = source.element("images", tex["source"])
-        self.assertNotIn("uri", image)
-        self.assertEqual(image["mimeType"], "image/png")
-        self.assertEqual(source.view(image["bufferView"])[:8], b"\x89PNG\r\n\x1a\n")
+        pbr = material["pbrMetallicRoughness"]
+        self.assertIn("baseColorTexture", pbr)
+        for key in ("baseColorTexture", "metallicRoughnessTexture"):
+            if key in pbr:
+                tex = source.element("textures", pbr[key]["index"])
+                image = source.element("images", tex["source"])
+                self.assertNotIn("uri", image)
+                self.assertEqual(image["mimeType"], "image/png")
+                self.assertEqual(source.view(image["bufferView"])[:8], b"\x89PNG\r\n\x1a\n")
 
     def check_mesh(self, source, mesh, transform):
         primitive, = mesh["primitives"]

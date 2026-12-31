@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from model import Model
+from patina import opener_finish
 from recipes import RECIPES
 from surfaces import Atlas
 
@@ -21,6 +22,8 @@ def prepare(work, name):
         RECIPES[name](model)
     atlas = Atlas(models)
     atlas.image.save(work / f"{name}.png")
+    if name == "kneipe_flaschenoeffner":
+        opener_finish(atlas).save(work / f"{name}_orm.png")
     source = {"lod": [m.mesh(atlas) for m in models], "boxes": models[0].boxes}
     (work / f"{name}.json").write_text(json.dumps(source, separators=(",", ":"), allow_nan=False))
 

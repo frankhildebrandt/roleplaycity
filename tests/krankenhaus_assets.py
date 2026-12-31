@@ -22,6 +22,18 @@ def edge(a, b):
     return tuple(b[i] - a[i] for i in range(3))
 
 
+def check_reception(src, levels, name):
+    """Keep the contact plane, packed finishes and draw budget of the reception furniture."""
+    assert [len(mesh["primitives"]) for _, mesh, _ in levels] == [2, 1, 1], name
+    paints = [material["pbrMetallicRoughness"] for material in src.doc["materials"]]
+    packed = sum("metallicRoughnessTexture" in paint for paint in paints)
+    assert packed == (1 if name == "krankenhaus_kartenhalter" else 2), name
+    for level, mesh, _ in levels:
+        positions = [part["attributes"]["POSITION"] for part in mesh["primitives"]]
+        bottom = min(src.element("accessors", index)["min"][1] for index in positions)
+        assert abs(bottom) < 1e-6, (name, level, bottom)
+
+
 def audit(folder, sources):
     data = (folder / "model.glb").read_bytes()
     manifest = (folder / "manifest.lua").read_text()
@@ -32,11 +44,14 @@ def audit(folder, sources):
     materials = Materials(src, Output())
     levels = list(instances(src))
     assert [name for name, _, _ in levels] == ["LOD0", "LOD1", "LOD2"], folder
+    if folder.name in ("krankenhaus_empfang", "krankenhaus_kartenhalter", "krankenhaus_tuchbox"):
+        check_reception(src, levels, folder.name)
     stats = []
     for name, mesh, transform in levels:
         assert mesh["name"] == name
         batches = mesh["primitives"]
         count = 0
+        tops = set()
         for primitive in batches:
             _, textured = materials.resolve(primitive)
             assert textured, (folder, name)
@@ -45,7 +60,11 @@ def audit(folder, sources):
                 normal = cross(edge(a, b), edge(a, c))
                 assert hypot(*normal) > 1e-11, (folder, name, count)
                 assert all(dot(normal, p[3:6]) > 0 for p in (a, b, c)), (folder, name, count)
+                if folder.name == "krankenhaus_empfang" and normal[1] > 0 and a[1] == b[1] == c[1]:
+                    tops.add(round(a[1], 5))
                 count += 1
+        if folder.name == "krankenhaus_empfang":
+            assert {0.805, 1.083} <= tops, (name, "Missing reception worktop", tops)
         stats.append((count, len(batches)))
     rows = re.findall(r"triangles = (\d+), batches = (\d+)", manifest)
     assert stats == [(int(n), int(m)) for n, m in rows], folder.name
@@ -64,7 +83,7 @@ def main():
     assert {folder.name for folder in folders} == ids
     sources = (ROOT / "examples/krankenhaus/quellen").glob("*.blend")
     assert {path.stem for path in sources} == ids
-    assert len(folders) == 52
+    assert len(folders) == 54
     for folder in folders:
         audit(folder, args.sources)
     print(f"PASS {len(folders)} clinic GLBs with three LODs, embedded textures, indices and face normals")
