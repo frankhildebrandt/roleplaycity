@@ -10,21 +10,28 @@ from PIL import Image, ImageDraw
 
 import art
 import finishes
+import wrapping
 from examples.finish import Finish
 from palette import BRASS, BRONZE, CORAL, FOAM, GOLD, INK, MINT, PETROL, SEA, WHITE
 
 
 def patina():
-    y, x = np.indices((96, 192))
-    tone = .88 + .13*np.sin(x*.061+y*.14) + .08*np.cos(.66*y) + .06*np.sin(1.7*x-.62*y)
-    image = finishes.tinted(BRASS, tone)
-    draw = ImageDraw.Draw(image, "RGBA")
+    """Keep the brass bright. A few pits and short fine scuffs interrupt the polish."""
+    width, height = 192, 112
     rng = Random(87)
-    for i in range(160):
-        x, y = rng.randrange(192), rng.randrange(96)
-        ink = (93, 52, 23, 95) if i%2 else (255, 247, 185, 95)
-        draw.line((x, y, x+rng.randrange(12), y-2), fill=ink)
+    tone = np.random.default_rng(87).integers(-3, 4, (height, width))
+    image = finishes.tinted(BRASS, .984 + tone*.004)
+    draw = ImageDraw.Draw(image, "RGBA")
+    for i in range(112):
+        x, y = rng.randrange(width), rng.randrange(height)
+        ink = (90, 93, 73, 78) if i%3 else (255, 249, 203, 141)
+        draw.line((x, y, x+rng.randrange(-3, 4), y+rng.randrange(-2, 3)), fill=ink)
     return image
+
+
+def brass(m, shape):
+    """Keep the scuffs at half a millimetre per pixel on the bow, blade and bevels."""
+    wrapping.projected(m, patina, shape, 2000)
 
 
 def enamel():
@@ -47,13 +54,14 @@ def enamel():
 
 
 def glass():
-    image = Image.new("RGB", (64, 96), SEA)
+    """Follow the circumference of the loop with slender turquoise and white streaks."""
+    image = Image.new("RGB", (272, 36), SEA)
     d = ImageDraw.Draw(image)
-    for x, ink, w in ((5, PETROL, 9), (19, MINT, 16), (22, WHITE, 3), (31, FOAM, 5),
-                      (43, PETROL, 9), (51, INK, 4), (59, MINT, 4)):
-        d.line((x, 0, x, 95), fill=ink, width=w)
-    for y in (16, 61):
-        d.line((7, y, 35, y+5), fill=WHITE, width=3)
+    for y, ink, w in ((3, PETROL, 4), (11, MINT, 9), (13, WHITE, 2), (17, FOAM, 2),
+                      (24, PETROL, 5), (29, INK, 2), (33, MINT, 2)):
+        d.line((0, y, 271, y), fill=ink, width=w)
+    for x in (37, 168):
+        d.line((x, 4, x+12, 19), fill=WHITE, width=2)
     return image
 
 
@@ -61,7 +69,8 @@ def link(m):
     """Leave a real aperture around the ring. Both C-shaped lugs close against the brass."""
     path = [(.02*cos(i*tau/24), .02*sin(i*tau/24), .0035) for i in range(24)]
     loop = gw.sweep(profile_circle(.002, sides=8), path, closed=True, crease_deg=73)
-    m.put(glass, loop, last=0)
+    mesh = gw.draw(loop)
+    m.put(glass, gw.mesh(mesh.positions, mesh.indices, normals=mesh.normals, uv0=mesh.uv0[:, ::-1]), last=0)
     lug = [(.024, 0), (.024, .0015), (.018, .0015), (.016, .004), (.018, .0065),
            (.024, .0065), (.024, .008), (.018, .008), (.014, .006), (.014, .002), (.018, 0)]
     for side in (-1, 1):
@@ -78,7 +87,7 @@ def fob(m):
     outline = half + [(x, -y) for x, y in reversed(half)]
     inset = [(x*.925, y*.875) for x, y in outline]
     base = gw.loft([outline], .008, at=(-.066, 0, 0))
-    m.put(patina, gw.bevel(base, .0008, edges="bottom"), last=0)
+    brass(m, gw.bevel(base, .0008, edges="bottom"))
     rim = gw.loft([outline, inset], .0015, at=(-.066, 0, .008))
     m.put(GOLD, rim, last=0, top=enamel)
     for level, indices in ((1, (0, 2, 5, 7)), (2, (0, 3, 4, 7))):
@@ -90,7 +99,7 @@ def fob(m):
 
 def key(m):
     """Mill the groove and pierce the bow, keeping the stepped teeth in the middle LOD."""
-    m.finishes = {patina: Finish(.38, .82, depth=.15), BRASS: Finish(.32, .85),
+    m.finishes = {patina: Finish(.34, .84, depth=.08), BRASS: Finish(.32, .85),
                   GOLD: Finish(.24, .9), enamel: Finish(.23), glass: Finish(.13, .06)}
     bow = [(.024, -.008), (.032, -.017), (.047, -.017), (.056, -.008),
            (.056, .008), (.047, .017), (.032, .017), (.024, .008)]
@@ -101,8 +110,8 @@ def key(m):
     blade = gw.loft([teeth], .004)
     hole = gw.cylinder(.0075, .012, at=(.04, 0, -.002), sides=16)
     slot = gw.box(.055, .002, .003, at=(.094, .0015, .0045))
-    m.put(patina, gw.bevel(gw.cut(blank, hole), .0007, edges="top", segments=1), last=0)
-    m.put(patina, gw.bevel(gw.cut(blade, slot), .0004, edges="top", segments=1), last=0)
+    brass(m, gw.bevel(gw.cut(blank, hole), .0007, edges="top", segments=1))
+    brass(m, gw.bevel(gw.cut(blade, slot), .0004, edges="top", segments=1))
     m.put(BRASS, blank, first=1, last=1)
     m.put(BRASS, blade, first=1, last=1)
     m.box(BRASS, (.04, 0, .004), (.032, .029, .008), first=2)
