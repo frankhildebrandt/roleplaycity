@@ -97,6 +97,9 @@ function Front.draw(k,p)
     k:bevel(0,2.75,0.12,2.6,0.16,0.36,iron,0.015)
     if not ruby then canopy(k,b) end
     threshold(k,p)
+    local metal = b.mark=="record" and iron or brass
+    for s=-1,1,2 do k:bevel(s*0.97,1.205,-17.916,0.12,2.39,0.06,metal,0.011) end
+    k:bevel(0,2.445,-17.916,2.08,0.118,0.06,metal,0.012)
     k:bevel(0,2.763,-17.953,0.86,0.354,0.095,M.iron+b.color,0.021)
 end
 

@@ -3,6 +3,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Live = require("games.linden.scenery.traces.models.live")
 local mixer = require("games.linden.klint.clubs.mixer")
 local cocktails = require("games.linden.klint.clubs.cocktails")
+local Trim = require("games.linden.klint.clubs.trim")
 local Finch = {}
 local gold,opal = M.lacquer+0xc59b5d,0x01ffdda3
 local green,ebony = M.lacquer+0x15413e,M.lacquer+0x221f23
@@ -25,8 +26,8 @@ end
 
 function Finch.furnish(site)
     for _,pair in ipairs(lounges) do lounge(site,unpack(pair)) end
-    site:place("klint_bild_nacht",{x=6.94,z=-8.18,lift=1.27,yaw=-90})
-    site:place("klint_bild_regen",{x=6.94,z=-9.82,lift=1.27,yaw=-90})
+    site:place("klint_bild_nacht",{x=6.9585,z=-8.18,lift=1.27,yaw=-90})
+    site:place("klint_bild_regen",{x=6.9585,z=-9.82,lift=1.27,yaw=-90})
     site:row("moewenhof_plattenspieler",{x=deck,z=-9.56,lift=1.02,yaw=90,count=2,dz=1.12})
     site:row("kneipe_barhocker",{x=bar-1.38,z=-13.85,lift=0.01,yaw=180,count=3,dx=1.38})
     for i,id in ipairs({"pizzeria_rotwein","kneipe_sanddorn","kneipe_roter_priel"}) do
@@ -124,6 +125,7 @@ local function cabinet(k)
 end
 
 function Finch.draw(k,p)
+    Trim.salon(k,green)
     for _,pair in ipairs(lounges) do shell(k:at(pair[1]*6.99,1.32,pair[2],-90*pair[1])) end
     ballroom(k:at(0,0,-9),p.brand)
     booth(k:at(deck,0,-9,-90))
