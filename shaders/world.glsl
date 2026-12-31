@@ -24,6 +24,7 @@ vec3 position;
 #include "backlight.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "textile.glsl"
 #include "brittle.glsl"
 #include "fire_uv.glsl"
 #include "hearth.glsl"
@@ -263,6 +264,10 @@ void main() {
         float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
         base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
         paving = 1.0;
+    } else if (tagged(WOOL) || tagged(VELVET)) {
+        Woven cloth = woven(tag(), base, n, v);
+        base = cloth.color;
+        finish.normal = cloth.normal;
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
