@@ -7,7 +7,7 @@ local Models = require("games.linden.klint.homes.models")
 local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
-local Interior = {near=13,far=170,lamps=14}
+local Interior = {near=13,open=34,far=170}
 Interior.__index = Interior
 
 function Interior.new()
@@ -32,11 +32,16 @@ local function around(b,n,u,v,want)
     end
 end
 
+-- The storeys to load, the closest house first and from the ground up.
 local function select(self,player)
-    local wanted = {}
+    local wanted,order = {},{}
     local function want(b,n,now)
         local id = key(b,n)
-        local entry = wanted[id] or {b=b,n=n}
+        local entry = wanted[id]
+        if not entry then
+            entry = {b=b,n=n,id=id,gap=distance(b,player.x,player.z)}
+            order[#order+1] = entry
+        end
         entry.now = entry.now or now
         wanted[id] = entry
     end
@@ -45,7 +50,9 @@ local function select(self,player)
         if math.abs(b.x-player.x)<Interior.far and math.abs(b.z-player.z)<Interior.far then
             self.close[#self.close+1] = b
             local gap = distance(b,player.x,player.z)
-            if gap<Interior.near then want(b,0) end
+            if b.open and gap<Interior.open then
+                for level=0,b.top do want(b,level) end
+            elseif gap<Interior.near then want(b,0) end
             local n = player.state and player.state.floor or 0
             if gap==0 and n<=b.top then
                 local u,v = b:locate(player.x,player.z)
@@ -53,7 +60,11 @@ local function select(self,player)
             end
         end
     end
-    return wanted
+    table.sort(order,function(p,q)
+        if p.gap~=q.gap then return p.gap<q.gap end
+        return p.id<q.id
+    end)
+    return wanted,order
 end
 
 -- Build in small steps. Somebody who already stands in the rooms cannot wait for the next frame.
@@ -79,6 +90,11 @@ local function release(self,room)
     self.models:release(room.batches)
 end
 
+-- Glass houses show all their rooms from the street, others only the ground floor.
+local function margin(room)
+    return room.b.open and Interior.open+9 or room.n==0 and 22 or 3
+end
+
 function Interior:update(world,player)
     if not world.objects or player.z<10000 then return end
     if self.world~=world then
@@ -86,14 +102,16 @@ function Interior:update(world,player)
         self.world,self.ahead = world,Ahead.new()
     end
     self.ahead:update(world.objects,player)
-    local wanted,idle = select(self,player),true
+    local wanted,order = select(self,player)
+    local idle = true
     for id,room in pairs(self.rooms) do
-        if not wanted[id] and distance(room.b,player.x,player.z)>(room.n==0 and 22 or 3) then
+        if not wanted[id] and distance(room.b,player.x,player.z)>margin(room) then
             release(self,room)
             self.rooms[id] = nil
         end
     end
-    for id,entry in pairs(wanted) do
+    for _,entry in ipairs(order) do
+        local id = entry.id
         local room = self.rooms[id]
         if not room then
             room = {b=entry.b,n=entry.n}

@@ -77,7 +77,7 @@ function Cottage.trailer(b,plan)
     s:space("hall",bed,wet,0,1.2,"day")
     s:space("bath",bed,wet,1.2,d)
     s:across((bed+wet)/2,1.2,1)
-    s:along(bed,0.62,-1)
+    s:along(bed,0.62,-1).hinge = 1
     s:space("kitchen",wet,wet+2.5,0,d,"day")
     s:space("living",wet+2.5,w,0,d,"day")
     local door = s:across(wet+1.2,0,1,"house",0.94)

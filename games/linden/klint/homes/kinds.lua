@@ -6,6 +6,8 @@ local Kinds = {
     bath = {name="Bad", glazed=true},
     hall = {name="Diele"},
     store = {name="Abstellraum"},
+    study = {name="Arbeitszimmer", glazed=true},
+    garage = {name="Garage"},
     corridor = {name="Flur", common=true, glazed=true},
     entrance = {name="Hauseingang", common=true},
     stair = {name="Treppenhaus", common=true, glazed=true},

@@ -1,8 +1,10 @@
 local Bays = require("games.linden.klint.houses.bays")
 local Building = require("games.linden.klint.homes.building")
+local decor = require("games.linden.klint.homes.villa.decor")
 local Buckets = require("engine.world.buckets")
+local Villa = require("games.linden.klint.homes.villa")
 local Stock = {level=0.02}
-local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers"}
+local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas"}
 local shell,cap = 0.12,0.39
 local lists,near = {},Buckets.new(48)
 
@@ -73,13 +75,17 @@ local function detached(p,b)
     for n=0,p.floors do b.heights[n] = (p.layout=="trailer" and 0.52 or 0)+n*step end
 end
 
+local function owner(address)
+    for _,host in ipairs(require("games.linden.klint.oldtown").houses) do
+        if host.address==address then return host end
+    end
+    error("No house at "..address)
+end
+
 -- An existing apartment house of The Breakers gives its glass line, its floors and its terraces.
 local function resident(p,b)
-    for _,host in ipairs(require("games.linden.klint.oldtown").houses) do
-        if host.address==p.address then b.host = host end
-    end
-    local host = assert(b.host,p.address)
-    host.residents = b
+    local host = owner(p.address)
+    b.host,host.residents = host,b
     local front,rear = host.d/2-1.94,-host.d/2+0.31
     local middle,step = (front+rear)/2,host.h/host.floors
     b.w,b.d = host.w-0.62,front-rear
@@ -109,7 +115,10 @@ local function describe(p)
         style=p.style,skin=p.skin,shop=p.shop,layout=p.layout or "block",shared=p.shared,yard=p.yard,raised=p.raised,above=p.above,
         served=p.served,floors=p.floors,site=p,residents=true,
         spec={balconies=p.balconies,loft=p.loft,stairs=p.stairs,halves=p.halves,garden=p.garden,flip=p.flip,form=p.form}}
-    if p.resident then resident(p,b)
+    if b.layout=="villa" then
+        Villa.measure(b,owner(p.address))
+        p.floors,b.decor = #b.form,decor
+    elseif p.resident then resident(p,b)
     else
         local width,depth = p.w,p.d or 18.24
         local margin = b.layout=="block" and 2*shell or 0
@@ -118,7 +127,7 @@ local function describe(p)
         b.cos,b.sin,b.yaw,b.facing = p.facing,0,p.facing==1 and 0 or math.pi,p.facing
     end
     if b.layout=="block" and not p.resident then block(p,b)
-    elseif not p.resident then detached(p,b) end
+    elseif not b.host then detached(p,b) end
     b.storeys = storeys(p)
     return Building.new(b)
 end

@@ -63,7 +63,7 @@ block(-240,11760,"art deco apartments",{0,1,4,8})
 block(-288,12096,"machine shop",{6,7})
 block(336,11760,"klintrook",{0})
 block(912,11952,"stair tower apartments",{11})
-local samples = {["118 Anchor Street"]={7},["128 Anchor Street"]={2},["4 Crown Walk"]={0,4},["6 Crown Walk"]={}}
+local samples = {["118 Anchor Street"]={7},["128 Anchor Street"]={2},["8 Belmont Drive"]={0,4},["6 Crown Walk"]={}}
 for _,b in ipairs(Old.houses) do
     if b.interior or samples[b.address] then
         check(b,samples[b.address])

@@ -1,10 +1,15 @@
 local Flats = {}
-local strip = 1.3
+local strip,wet = 1.3,3.15
 
 local function clamp(value,low,high) return math.max(low,math.min(high,value)) end
 
+-- The inner strip needs room for an entrance beside a bathroom. In narrow flats the kitchen gives some of it.
+local function inner(l,w) return math.min(l,w-wet) end
+
 -- Bathroom, entrance and storage share the inner strip, away from the daylight.
-local function service(s,left,right,low,open,baths,seed)
+-- Where the strip begins before the hall, the bathroom comes first and the entrance keeps its full opening.
+local function service(s,hall,right,low,open,baths,seed)
+    local left = inner(hall,right)
     local width,at = right-left,left
     local entry = clamp(width*0.42,1.24,1.7)
     local bath = clamp(width-entry,1.55,2.45)
@@ -21,7 +26,7 @@ local function service(s,left,right,low,open,baths,seed)
         at = at+size
     end
     if rest<1.2 then bath,rest = width-entry,0 end
-    if seed%2==0 or rest==0 then
+    if (seed%2==0 or rest==0) and hall-left<0.15 then
         place("hall",entry)
         place("bath",bath)
     else
@@ -35,7 +40,7 @@ end
 function Flats.studio(s)
     local inner = clamp(s.depth*0.3,2.15,2.7)
     local v,w = s.depth-inner,s.width
-    local bath,wide = clamp(w*0.52,1.6,2.4),w>=5.5
+    local bath,wide = math.max(1.7,math.min(w*0.62,2.6,w-1.3)),w>=5.5
     if wide then
         s:space("living",0,w,0,v,"day")
         s:space("kitchen",0,w-bath-1.45,v,s.depth,"day")
@@ -57,12 +62,13 @@ function Flats.rooms(s,living,beds,seed)
     local low = v+strip
     local closed,pantry = seed%3==0,l>5.2 and seed%4==1 and 1.9 or 0
     s:space("living",0,l,0,low,"day")
-    s:space("kitchen",pantry,l,low,s.depth,not closed and "day" or nil)
+    local edge = inner(l,w)
+    s:space("kitchen",pantry,edge,low,s.depth,not closed and "day" or nil)
     if pantry>0 then
         s:space("store",0,pantry,low,s.depth)
         s:across(pantry/2,low,1)
     end
-    if closed then s:across(pantry+math.min((l-pantry)/2,1.6),low,1) end
+    if closed then s:across(pantry+math.min((edge-pantry)/2,1.6),low,1) end
     s:space("hall",l,w,v,low,"hall")
     s:along(l,v+strip/2,-1)
     local bays,at = math.floor((w-l)/s.gap+0.5),l
@@ -82,7 +88,8 @@ function Flats.lower(s,living,seed)
     local w,l = s.width,living*s.gap
     local low = v+strip
     s:space("living",0,l,0,low,"day")
-    s:space("kitchen",0,l,low,s.depth,"day")
+    local edge = inner(l,w)
+    s:space("kitchen",0,edge,low,s.depth,"day")
     s:space("hall",l,w,v,low,"hall")
     s:along(l,v+strip/2,-1)
     s:space("stair",l,w,0,v,"hall")
@@ -104,12 +111,14 @@ function Flats.upper(s,living,beds,seed)
     end
     s:space("stair",l,w,0,v,"hall")
     s:space("hall",0,w,v,low,"hall")
-    local bath = math.min(3.1,l*0.55)
+    local bath = l<3.2 and l or math.min(3.1,l*0.55)
     s:space("bath",0,bath,low,s.depth)
     s:across(bath/2,low,1)
-    s:space("store",bath,l,low,s.depth)
-    s:across((bath+l)/2,low,1)
-    s:space("bath",l,w,low,s.depth)
+    if bath<l then
+        s:space("store",bath,l,low,s.depth)
+        s:across((bath+l)/2,low,1)
+    end
+    s:space(w-l>1.6 and "bath" or "store",l,w,low,s.depth)
     s:across((l+w)/2,low,1)
 end
 

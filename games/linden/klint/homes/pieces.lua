@@ -1,6 +1,9 @@
 -- Furniture per room and price level. Each entry offers alternatives, "-" leaves the place empty.
 local Pieces = {}
 
+-- The same number always chooses the same piece.
+function Pieces.pick(list,seed) return list[seed%#list+1] end
+
 local sofas = {
     reich={"klint_wohn_leinensofa","eigenheim_samtsofa"},gehoben={"eigenheim_leinensofa","eigenheim_samtsofa","lichtflut_sofa"},
     mittel={"moewenhof_sofa","lichtflut_sofa","eigenheim_samtsofa"},arm={"moewenhof_sofa","motel_sessel","ironhook_armchair_chestnut"},
@@ -69,26 +72,43 @@ Pieces.stool = seats
 Pieces.rugs = rugs
 Pieces.tables = tables
 
+-- Modules that stand side by side and count as one piece.
+Pieces.rows = {
+    pantry={"motel_spuele","motel_kochfeld","motel_kuehlschrank"},
+    pantry_small={"motel_spuele","motel_kochfeld"},
+}
+
 -- Fixed equipment comes first. An empty flat keeps it and leaves out everything else.
+-- Each room offers sets from the wanted pieces down to the smallest ones, given with their scale.
 Pieces.fixed = {
-    kitchen=function(class) return {{kitchens[class],"wall"}} end,
-    bath=function(class) return {{tubs[class],"corner",fallback="motel_dusche"},{{"motel_wc"},"wall"},{basins[class],"wall",fallback="polizei_waschbecken"}} end,
+    kitchen=function(class,seed)
+        return {{{id=Pieces.pick(kitchens[class],seed)}},{{id="lotsen_kombuese"}},{{id="pantry"}},{{id="pantry_small"},{id="motel_kuehlschrank"}},{{id="pantry_small"}}}
+    end,
+    bath=function(class,seed)
+        local tub,basin = {id=Pieces.pick(tubs[class],seed)},{id=Pieces.pick(basins[class],seed+2)}
+        local shower,toilet,sink = {id="motel_dusche",scale=0.8},{id="motel_wc",scale=0.9},{id="polizei_waschbecken",scale=0.75}
+        return {{tub,{id="motel_wc"},basin},{tub,toilet,sink},{shower,toilet,basin},{shower,toilet,sink}}
+    end,
 }
 
 Pieces.loose = {
-    living=function(class,alone)
+    living=function(class,alone,area)
         local list = {{sofas[class],"wall",group="lounge"},{screens[class],"wall",group="screen"}}
-        if alone then table.insert(list,1,{single[class],"corner"}) end
+        if alone then table.insert(list,1,{single[class],"corner",use="bed"}) end
         list[#list+1] = {dining[class],"free",group="dining"}
-        list[#list+1] = {shelves[class],"wall"}
+        list[#list+1] = {shelves[class],"wall",use="front"}
         list[#list+1] = {chairs[class],"corner"}
         list[#list+1] = {plants,"corner"}
         list[#list+1] = {{"moewenhof_stehlampe","-"},"corner"}
         list[#list+1] = {pictures,"picture"}
+        if area>38 then
+            for _,entry in ipairs({{sofas[class],"wall",group="lounge"},{chairs[class],"corner"},{{"zitrusbaum","pflanzkuebel"},"corner"},
+                {shelves[class],"wall",use="front"},{dining[class],"free",group="dining"}}) do list[#list+1] = entry end
+        end
         return list
     end,
     bed=function(class,_,area)
-        return {{area>10 and double[class] or single[class],"wall",group="bed",fallback="motel_einzelbett"},{wardrobes[class],"wall"},
+        return {{area>10 and double[class] or single[class],"corner",group="bed",use="bed",fallback="motel_einzelbett"},{wardrobes[class],"wall",use="front"},
             {{"eigenheim_schreibtisch","-","moewenhof_kommode"},"wall",group="desk"},{plants,"corner"},{pictures,"picture"}}
     end,
     kitchen=function(class)
@@ -96,6 +116,12 @@ Pieces.loose = {
     end,
     hall=function(class)
         return {{class=="slum" and {"-"} or {"moewenhof_kommode","-","-"},"wall"},{pictures,"picture"}}
+    end,
+    study=function(class)
+        return {{{"eigenheim_schreibtisch"},"wall",group="desk"},{shelves[class],"wall",use="front"},{chairs[class],"corner"},{plants,"corner"},{pictures,"picture"}}
+    end,
+    garage=function()
+        return {{{"polizei_regal"},"wall"},{{"moewenhof_fahrrad","ganghof_fahrrad"},"wall"},{{"ganghof_fahrrad"},"wall"},{{"baudi_haus_kartons"},"corner"}}
     end,
     store=function()
         return {{{"polizei_regal","moewenhof_regal"},"wall"},{{"baudi_haus_kartons","motel_kofferablage","-"},"corner"}}

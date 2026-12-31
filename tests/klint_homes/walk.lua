@@ -8,6 +8,9 @@ local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
 local step = 0.15
+-- Somebody stands beside a bed and in front of everything else that is used.
+local used = {bett="side",schlafsack="side",_wc="front",waschbecken="front",waschtisch="front",dusche="front",wanne="front",
+    kueche="front",kochzeile="front",kombuese="front",motel_spuele="front",schrank="front",ankleide="front"}
 
 local function open(world,b)
     for n=0,b.top do
@@ -74,6 +77,14 @@ local function walk(world,b,watch)
             end
         end
     end
+    local function near(n,u,v)
+        local a,c = math.floor(u/step+0.5),math.floor(v/step+0.5)
+        for i=a-2,a+2 do
+            for j=c-2,c+2 do
+                if seen[n*4194304+(i+1024)*2048+j+1024] then return true end
+            end
+        end
+    end
     local missing = {}
     for n=0,b.top do
         for _,s in ipairs(b.plans[n].spaces) do
@@ -82,7 +93,38 @@ local function walk(world,b,watch)
             end
         end
     end
-    return missing
+    return missing,near
+end
+
+local function approach(item)
+    for part,way in pairs(used) do
+        if item.shape.file:find(part,1,true) then return way end
+    end
+end
+
+-- Places half a step beside or before a piece, in its own frame.
+local function places(item)
+    local way,size = approach(item),item.shape.bounds
+    local scale = item.scale or 1
+    local w,d = size.w/2+0.42/scale,size.d/2+0.42/scale
+    if way=="front" then return {{size.x,size.z+d}} end
+    return way and {{size.x-w,size.z},{size.x+w,size.z}} or {}
+end
+
+-- Furniture that nobody can get to is as bad as a closed room.
+local function cramped(world,b,near)
+    local list = {}
+    for n=0,b.top do
+        for _,item in ipairs(Storeys.get(world.objects,b,n).items) do
+            local spots,free = places(item),nil
+            for _,p in ipairs(spots) do
+                local u,v = b:locate(item.x+item.c*p[1]+item.s*p[2],item.z-item.s*p[1]+item.c*p[2])
+                free = free or near(n,u,v)
+            end
+            if #spots>0 and not free and item.room then list[#list+1] = name(b,n,item.room)..": no way to "..item.shape.file:match("([^/]+)/[^/]+$") end
+        end
+    end
+    return list
 end
 
 -- Name the districts to walk. The watcher may note every reached step.
@@ -94,9 +136,12 @@ return function(districts,watch)
         if wanted[b.district] then
             houses = houses+1
             open(world,b)
-            for _,text in ipairs(walk(world,b,watch)) do failures[#failures+1] = text end
+            local missing,near = walk(world,b,watch)
+            for _,list in ipairs({missing,cramped(world,b,near)}) do
+                for _,text in ipairs(list) do failures[#failures+1] = text end
+            end
         end
     end
     assert(houses>0,"No homes in these districts")
-    assert(#failures==0,#failures.." rooms out of reach\n"..table.concat(failures,"\n",1,math.min(#failures,25)))
+    assert(#failures==0,#failures.." places out of reach\n"..table.concat(failures,"\n",1,math.min(#failures,25)))
 end

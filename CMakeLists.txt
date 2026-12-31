@@ -194,7 +194,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               stories fishery asphalt woodland docks
               plant_cache
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos

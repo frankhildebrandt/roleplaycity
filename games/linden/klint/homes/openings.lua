@@ -3,6 +3,7 @@ local Openings = {}
 
 -- The four outer faces in the frame of the house. A face runs along X or, for the two sides, along Z.
 function Openings.faces(b,level)
+    if b.outline then return b.outline(level) end
     return {
         {name="front",at=b.d/2+(level==0 and b.porch or 0),span=b.w,key="z2",low="x1",high="x2"},
         {name="rear",at=-b.d/2,span=b.w,key="z1",low="x1",high="x2"},
@@ -35,15 +36,22 @@ local function regular(b,plan,face,space,bays,low,high)
     end
 end
 
+local function lit(plan,space)
+    for _,o in ipairs(plan.openings) do
+        if o.space==space then return true end
+    end
+end
+
+-- One window is enough for a bathroom. In a narrow one it moves aside and leaves a corner for the shower.
 -- A house of its own derives its windows from the rooms behind them.
 local function individual(b,plan,face,space,y)
     local span = space[face.high]-space[face.low]
-    if span<1.1 then return end
+    if span<1.1 or space.kind=="bath" and lit(plan,space) then return end
     local small = space.kind=="bath" or space.kind=="hall"
     local count = small and 1 or math.max(1,math.floor(span/2.7))
     local width = small and 0.62 or math.min(1.5,span/count-0.75)
     for i=1,count do
-        local at = space[face.low]+(i-0.5)*span/count
+        local at = space[face.low]+(space.kind=="bath" and span<2.2 and 0.41 or (i-0.5)*span/count)
         add(plan,face,space,at,width,y+(small and 1.35 or 0.86),y+2.24)
     end
 end
@@ -61,6 +69,7 @@ end
 
 function Openings.fit(b,plan)
     plan.openings = {}
+    if b.glazing then return b.glazing(b,plan) end
     local y,window = b.heights[plan.level],b.window and b.window(plan.level)
     for _,d in ipairs(plan.doors) do
         if window and d.style=="terrace" and not d.street then

@@ -39,7 +39,7 @@
 • Das Gericht hat ein drittes Geschoss mit zweitem Saal und Bibliothek.
 
 **Wohnen auf Klint**
-• In 78 Häusern sind 931 Wohnungen begehbar: Altbau, Lofts, Reihenhäuser, Motel, Mobilheime und ein Wohnturm.
+• In 94 Häusern sind 947 Wohnungen begehbar: Altbau, Lofts, Reihenhäuser, Motel, Mobilheime, ein Wohnturm und die Villen am Crown Walk.
 • Treppen, Aufzüge, Balkone und viele Dachterrassen gehören dazu. Mieten kannst du noch nicht.
 
 **Bekannte Einschränkungen**

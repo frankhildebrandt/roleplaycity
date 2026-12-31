@@ -24,10 +24,17 @@ local function mix(bays,gap,seed)
     return living,gap<2.7 and math.ceil(rest/2) or rest
 end
 
+-- Where every bedroom would be only one narrow bay wide, two bays become a room for a double bed.
+local function sleeping(beds,bays,gap,seed)
+    if gap<3.2 and beds==bays and (beds>2 or beds==2 and seed%2==0) then return beds-1 end
+    return beds
+end
+
 local function flat(b,plan,s,item,seed)
     if item.kind=="U" then
         s.unit = assert(Units.below(b,plan.level,s),b.id)
-        Flats.upper(s,item.bays-1,math.min(item.bays-1,1+seed%2+(item.bays>3 and 1 or 0)),seed)
+        local bays = item.bays-1
+        Flats.upper(s,bays,sleeping(math.min(bays,1+seed%2+(item.bays>3 and 1 or 0)),bays,s.gap,seed),seed)
         return
     end
     s.unit = Units.open(b,plan.level,item.class)
@@ -44,7 +51,7 @@ local function flat(b,plan,s,item,seed)
             Flats.studio(s)
         else
             s.unit.form = b.spec.loft and "Loft" or "Wohnung"
-            Flats.rooms(s,living,beds,seed)
+            Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed)
         end
     end
     local d = s:across(s.entry,s.depth,-1,"flat",0.94)

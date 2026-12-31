@@ -19,7 +19,7 @@ local function flat(b,unit)
     for _,s in ipairs(unit.spaces) do has[s.kind] = (has[s.kind] or 0)+1 end
     assert(unit.id:match("^[%w%-]+/%w+$") and unit.id:sub(1,#b.id+1)==b.id.."/",unit.id)
     assert(has.kitchen and has.bath,unit.id.." lacks kitchen or bathroom")
-    assert(unit.rooms>=1 and unit.rooms<=5,unit.id.." has "..unit.rooms.." rooms")
+    assert(unit.rooms>=1 and unit.rooms<=(b.type=="mansion" and 8 or 5),unit.id.." has "..unit.rooms.." rooms")
     assert(#unit.doors==1,unit.id.." has "..#unit.doors.." entrances")
     assert(unit.area>=14,unit.id.." is only "..unit.area.." m²")
     assert(Categories[unit.category],unit.id)

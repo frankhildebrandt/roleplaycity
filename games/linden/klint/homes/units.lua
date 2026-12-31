@@ -31,7 +31,7 @@ end
 function Units.on(b,level)
     local list = {}
     for _,unit in ipairs(b.units) do
-        if unit.level==level or unit.slot and unit.level==level-1 or b.layout=="cottage" then list[#list+1] = unit end
+        if unit.level==level or unit.slot and unit.level==level-1 or b.layout=="cottage" or b.layout=="villa" then list[#list+1] = unit end
     end
     return list
 end

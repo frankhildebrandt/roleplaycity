@@ -49,11 +49,16 @@ local function edges(spaces,upright)
     return result
 end
 
+-- A stair is only open at its foot. Beside the flight there is always a wall.
+local function flank(e)
+    return e.upright and (e.a.kind=="stair")~=(e.b.kind=="stair")
+end
+
 -- A wall between two flats is thicker than a partition. Outer walls stand entirely on the indoor side.
 local function classify(e)
     local a,b = Walls.indoor(e.a),Walls.indoor(e.b)
     if a and b then
-        if e.a.open and e.a.open==e.b.open then return end
+        if e.a.open and e.a.open==e.b.open and not flank(e) then return end
         local thick = e.a.unit==e.b.unit and 0.12 or 0.22
         return "wall",-thick/2,thick/2
     elseif a then return "wall",-0.26,0
@@ -86,6 +91,17 @@ function Walls.holds(e,point)
     local on = point.line or e.upright and point.x or not e.upright and point.z
     local along = point.at or e.upright and point.z or not e.upright and point.x
     return math.abs(on-e.at)<0.01 and along>e.from and along<e.to,along
+end
+
+-- How far the walls along one line reach into a space, at most between two marks.
+function Walls.depth(plan,space,upright,at,low,high)
+    local deep = 0
+    for _,e in ipairs(plan.walls) do
+        if e.kind=="wall" and e.upright==upright and e.at==at and e.to>(low or -math.huge) and e.from<(high or math.huge) then
+            if e.a==space then deep = math.max(deep,-e.near) elseif e.b==space then deep = math.max(deep,e.far) end
+        end
+    end
+    return deep
 end
 
 return Walls

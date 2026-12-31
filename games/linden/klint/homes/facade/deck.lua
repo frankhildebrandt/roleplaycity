@@ -67,7 +67,7 @@ function Deck.draw(k,b,level,roof)
     end
     if k.detail>1 then return end
     if level>0 then
-        for _,e in ipairs(Walls.of(plan)) do
+        for _,e in ipairs(plan.walls) do
             if e.kind=="rail" then edge(k,b,plan,e,style,roof) end
         end
     end
@@ -97,7 +97,7 @@ end
 function Deck.heads(k,b,level,wall)
     local plan,y = b.plans[level],b.heights[level]
     local h = b:ceiling(level)+0.2
-    for _,e in ipairs(Walls.of(plan)) do
+    for _,e in ipairs(plan.walls) do
         if e.kind=="wall" and not (Walls.indoor(e.a) and Walls.indoor(e.b)) then
             local out = Walls.indoor(e.a) and 1 or -1
             local face = {at=e.at+out*0.02,upright=e.upright}

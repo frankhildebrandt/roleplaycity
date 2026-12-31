@@ -64,8 +64,10 @@ local function pane(self,e,o)
     local middle = e.near<0 and e.near+0.1 or e.far-0.1
     if e.near<0 and e.far>0 then middle = 0 end
     onto(self,e,o.from,o.to,o.low,o.high,middle-0.01,middle+0.01,"part",glass)
-    for _,edge in ipairs({{o.from,o.from+0.05},{o.to-0.05,o.to},{(o.from+o.to)/2-0.02,(o.from+o.to)/2+0.02}}) do
-        onto(self,e,edge[1],edge[2],o.low,o.high,middle-0.03,middle+0.03,"part",frame)
+    local sash = self.building.sash
+    local frame = sash or frame
+    for i,edge in ipairs({{o.from,o.from+0.05},{o.to-0.05,o.to},{(o.from+o.to)/2-0.02,(o.from+o.to)/2+0.02}}) do
+        if i<3 or not sash then onto(self,e,edge[1],edge[2],o.low,o.high,middle-0.03,middle+0.03,"part",frame) end
     end
     onto(self,e,o.from,o.to,o.low-0.03,o.low+0.03,math.min(e.near,middle)-(e.near<0 and 0.05 or 0),
         math.max(e.far,middle)+(e.far>0 and 0.05 or 0),"part",frame)
@@ -192,7 +194,7 @@ local function construct(b,number,parts)
         parts=parts,solids={},doors={},lamps={},seats={},items={}},Level)
     for _,f in ipairs(plan.flights) do self.rising = b.heights[f.upper] end
     for _,space in ipairs(plan.spaces) do decks(self,space) end
-    for _,e in ipairs(Walls.of(plan)) do
+    for _,e in ipairs(plan.walls) do
         if e.kind=="wall" then wall(self,e) else rail(self,e) end
     end
     stairs(self)

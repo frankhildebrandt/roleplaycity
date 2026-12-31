@@ -30,7 +30,7 @@ function Doors.new(level,spec,index)
     local v = spec.z+(spec.upright and 0 or shift)
     local x,z = b:point(u,v)
     local yaw = b.yaw+(spec.upright and math.pi/2 or 0)
-    local sliding = spec.style=="terrace" or spec.style=="lift"
+    local sliding = spec.style=="terrace" or spec.style=="lift" or spec.swing==0
     local id = Doors.id(b,level.number,index)
     local d = {id=id,floor=level.number,x=x,y=b.y+level.y+0.012,z=z,w=spec.width,h=(spec.height or Doors.height)-0.02,
         d=0.07,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=spec.style,single=spec.style~="lift",

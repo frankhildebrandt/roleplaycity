@@ -44,15 +44,30 @@ function Homes.install(list)
     objects = list
 end
 
+-- The upper storeys of a villa stand back from the ground floor, each behind its own glass.
+local function recessed(b,put)
+    for n=1,b.top do
+        for _,f in ipairs(b.outline(n)) do
+            local middle,span = (f.from+f.to)/2,f.to-f.from
+            local across = f.at-f.out*0.13
+            if f.upright then put(across,middle,0.26,span,b.heights[n],b.pitch)
+            else put(middle,across,span,0.26,b.heights[n],b.pitch) end
+        end
+    end
+end
+
 -- Somebody on the street meets only the outer walls of the upper storeys. The rooms take over upstairs.
 local function envelope(cell,b)
     if b.top==0 or math.abs(b.x-cell.x)>24+b.rx or math.abs(b.z-cell.z)>24+b.rz then return end
+    local function put(u,v,w,d,y,h)
+        local x,z = b:point(u,v)
+        cell.solids[#cell.solids+1] = {x=x,y=b.y+y,z=z,w=w,d=d,h=h,cos=b.cos,sin=b.sin,volume=true}
+    end
+    if b.outline then return recessed(b,put) end
     local y,thick = b.heights[1],0.24
     for side=-1,1,2 do
-        for _,wall in ipairs({{0,side*(b.d-thick)/2,b.w,thick},{side*(b.w-thick)/2,0,thick,b.d}}) do
-            local x,z = b:point(wall[1],wall[2])
-            cell.solids[#cell.solids+1] = {x=x,y=b.y+y,z=z,w=wall[3],d=wall[4],h=b.h-y,cos=b.cos,sin=b.sin,volume=true}
-        end
+        put(0,side*(b.d-thick)/2,b.w,thick,y,b.h-y)
+        put(side*(b.w-thick)/2,0,thick,b.d,y,b.h-y)
     end
 end
 

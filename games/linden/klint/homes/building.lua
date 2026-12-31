@@ -1,12 +1,15 @@
 local Plan = require("games.linden.klint.homes.plan")
+local Pocket = require("games.linden.klint.homes.pocket")
 local Units = require("games.linden.klint.homes.units")
 local Openings = require("games.linden.klint.homes.openings")
+local Walls = require("games.linden.klint.homes.walls")
 local Building = {}
 Building.__index = Building
 local storeys = {
     block = require("games.linden.klint.homes.block").storey,
     gallery = require("games.linden.klint.homes.gallery").storey,
     cottage = require("games.linden.klint.homes.cottage").storey,
+    villa = require("games.linden.klint.homes.villa").storey,
     trailer = require("games.linden.klint.homes.cottage").trailer,
 }
 
@@ -38,6 +41,8 @@ function Building.new(b)
     for level=0,b.top do
         local spec,plan = b.storeys[level],Plan.new(level)
         storeys[spec.layout or b.layout](b,plan,spec,spec.upper)
+        plan.walls = Walls.of(plan)
+        Pocket.fit(plan)
         b.plans[level] = plan
         for _,f in ipairs(plan.flights) do table.insert(b.arrivals[f.upper],f) end
     end

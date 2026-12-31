@@ -39,7 +39,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "outfit_layers", "separates", "wardrobe_fit", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
                 "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "summer",
-                "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
+                "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown"}
 if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "combat", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
