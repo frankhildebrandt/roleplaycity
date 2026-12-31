@@ -3,9 +3,10 @@
 from functools import lru_cache, partial
 from math import cos, radians, sin
 
+import greenware as gw
 from PIL import Image, ImageDraw
 
-from examples.restaurant.model import Model
+from examples.restaurant.model import Model, take_face
 
 from .finishes import BLACK, CORAL, CYAN, GOLD, IVORY, MINT, RUBBER, SILVER, SLATE, STEEL, label, meter, mount, vu
 from .screens import TRACKS
@@ -68,31 +69,43 @@ def surface(count):
     return image
 
 
+def printed_cap(panel, part, art, centre, span):
+    """Reuse the strip's index marks on the raised caps, without hidden bases or floating lines."""
+    take_face(part, 2, -1)
+    panel.top(part, art)
+    cap = panel.parts[-1][1]
+    cap.uv0[:] = (centre + (cap.uv0-.5)*span) / art().size
+
+
 def console(m, width, depth, y, count):
     """Tilt the finished desk panel, including the jog wheel, faders and bank of knobs."""
     panel = Model(m.lod)
     body = panel.box(SLATE, (0, 0, -.048), (width, depth, .096), .009)
-    panel.top(body, partial(surface, count))
+    art = partial(surface, count)
+    panel.top(body, art)
     if m.near:
-        sx = (width-.018) / (count*PITCH+MASTER)
-        sy = (depth-.018) / DEPTH
+        inset = .018 if m.fine else 0
+        sx = (width-inset) / (count*PITCH+MASTER)
+        sy = (depth-inset) / DEPTH
 
         def point(u, v, h):
             return sx*(u-(count*PITCH+MASTER)/2), sy*(DEPTH/2-v), h
 
         for i in range(count):
             u, v = i*PITCH+32, fader(i)
-            panel.box(IVORY, point(u, v, .009), (.044, .025, .018))
+            handle = panel.put(IVORY, gw.loft([(.044, .025), (.039, .021)], .018, at=point(u, v, 0)))
+            printed_cap(panel, handle, art, (u, v), (36, 18))
             if m.fine:
-                panel.box(BLACK, point(u, v, .019), (.039, .004, .002))
                 for row, tint in ROWS:
-                    panel.disc(tint, point(u, row, .010), .014, .02, sides=8)
+                    knob = panel.disc(tint, point(u, row, .010), .014, .02, sides=8)
+                    printed_cap(panel, knob, art, (u, row), (28, 28))
         jog = count*PITCH+256
-        panel.disc(SILVER, point(jog, 277, .011), .056, .022, sides=28)
-        panel.disc(SLATE, point(jog, 277, .024), .044, .004, sides=24)
+        take_face(panel.disc(SILVER, point(jog, 277, .011), .056, .022, sides=28), 2, -1)
+        take_face(panel.disc(SLATE, point(jog, 277, .024), .044, .004, sides=24), 2, -1)
         if m.fine:
-            panel.disc(BLACK, point(jog+18, 259, .027), .011, .002, sides=12)
+            take_face(panel.disc(BLACK, point(jog+18, 259, .027), .011, .002, sides=12), 2, -1)
             for i in range(16):
                 u, v = count*PITCH+38+40*(i%4), 222+40*(i//4)
-                panel.box(TRACKS[(i//4+i%4)%8], point(u, v, .005), (.032, .032, .010))
+                key = gw.loft([(.032, .032), (.029, .029)], .01, at=point(u, v, 0))
+                take_face(panel.put(TRACKS[(i//4+i%4)%8], key), 2, -1)
     mount(m, panel, (0, y, .853), tilt=8)
