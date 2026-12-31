@@ -5,6 +5,7 @@ from typing import NamedTuple
 import greenware as gw
 
 from examples.cladding import open_box
+from examples.restaurant.model import take_face
 from paint import BRASS, INK, IVORY, OAK, TEAL, clinker
 
 HEIGHT = 3.55
@@ -50,34 +51,34 @@ class Wall:
         return ("+" if side == 1 else "-") + ("x" if self.side else "y")
 
     def panel(self, a, b, low=0, high=HEIGHT, pocket=False):
-        """Leave the top of each exterior parapet to the sill wherever its trim is visible."""
+        """Leave the top of each parapet to the sill wherever its trim is visible."""
         w, h, k = b - a, high - low, self.half
         x, z = (a + b) / 2, (low + high) / 2
         at, size = self.xyz(x, self.line, z), self.xyz(w, 2 * k, h)
         self.m.solid(f"wall_{len(self.m.boxes)}", at, size)
+        covered = high < HEIGHT and self.m.near
         if pocket:
             for s in (-1, 1):
                 self.bar(self.colour, x, s * (k - .015), z, w, .03, h)
         elif self.exterior:
             s = self.exterior
             openings = [self.face(s)]
-            if high < HEIGHT and self.m.near:
+            if covered:
                 openings.append("+z")
             self.m.put(self.colour, open_box(size, *openings, at=at))
             pts = [(a, low), (b, low), (b, high), (a, high)]
             brickwork(self.m, [self.xyz(u, self.line + k * s, v) for u, v in pts],
                       int(self.side), reverse=(s > 0) != self.side)
         else:
-            self.m.box(self.colour, at, size)
+            wall = self.m.box(self.colour, at, size)
+            if covered:
+                take_face(wall, 2, 1)
         if low == 0 and self.m.near:
             for s in (-1, 1):
                 self.bar(INK, x, s * (k + .011), .086, w, .022, .14)
 
     def sill(self, mid, width, level):
         """The wall cap carries the oak finish. Butt the two overhangs against its edges."""
-        if not self.exterior:
-            self.bar(OAK, mid, 0, level - .041, width + .16, 2 * self.half + .15, .082)
-            return
         x, y, _ = self.xyz(width, 2 * self.half, 0)
         self.m.panel(OAK, self.xyz(mid, self.line, level), x, y, (-90, 0, 0))
         for side in (-1, 1):
