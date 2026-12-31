@@ -2,6 +2,8 @@ local Park = require("games.linden.klint.park")
 local Port = require("games.linden.klint.ferry_port")
 local Klint = require("games.linden.klint.city")
 local street = require("games.linden.scenery.street")
+local quayLantern = require("games.linden.scenery.city.quay_lantern")
+local quayX, quayZ = 4.8, 8.6
 local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
 local Terminal = require("games.linden.scenery.terminal")
@@ -98,6 +100,9 @@ function Scenery.tile(cell, detail)
         Klint.draw(g, cell, detail)
     elseif cell.quay then
         street(g, cell, detail)
+        if detail == 0 then
+            for side = -1, 1, 2 do quayLantern(g, side*quayX, quayZ) end
+        end
     else
         Nature.draw(g, cell, detail)
         City.draw(g, cell, detail)
@@ -133,7 +138,7 @@ local function outsideLights(renderer, cell, power)
     if cell.style == "park" then Park.lights(renderer, cell, power) end
     if cell.quay then
         for side = -1, 1, 2 do
-            renderer:light(cell.x+side*4.8, 4.12, cell.z+8.6, 8, 0xffe3a2, 1.24*power, true)
+            renderer:light(cell.x+side*quayX, 4.12, cell.z+quayZ, 8, 0xffe3a2, 1.24*power, true)
         end
     end
     Lamps.light(renderer, cell, power)

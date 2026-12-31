@@ -7,6 +7,7 @@ local bulk = require("games.linden.scenery.traces.models.bulk")
 local yard = require("games.linden.scenery.traces.models.yard")
 local Walk = require("games.linden.klint.sidewalk")
 local Signals = require("games.linden.klint.signals")
+local signalBase = require("games.linden.klint.signal_base")
 local Stop = require("games.linden.klint.lanes.stop")
 local Profile = require("games.linden.klint.lanes.profile")
 local Street = {}
@@ -78,8 +79,9 @@ end
 
 -- The light and the signal arm project over perpendicular streets.
 local function lamp(k, signal)
-    k:post(0,0,0,0.18,0.6,iron)
-    k:post(0,0.6,0,0.105,5.9,iron,0.07)
+    local close = signal and k.detail == 0
+    if close then signalBase(k,signal) else k:post(0,0,0,0.18,0.6,iron) end
+    k:post(0,0.6,0,0.105,5.9,iron,0.07,close and 12 or 8)
     k:rod(0,5.7,0, 0,6.55,2.4,0.06,iron)
     k:box(0,6.55,1.6,0.13,0.12,3.2,iron)
     k:box(0,6.53,3.4,0.41,0.21,0.98,iron)
