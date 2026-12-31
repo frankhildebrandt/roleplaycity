@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Live = require("games.linden.scenery.traces.models.live")
 local Paint = require("games.linden.scenery.traces.paint")
+local mixer = require("games.linden.klint.clubs.mixer")
 local Aftercut = {}
 local steel,black = M.iron+0x666878,M.iron+0x191922
 local violet = 0x9656ff
@@ -72,35 +73,34 @@ end
 local function speaker(k,glow)
     for i=0,1 do
         local y = 0.45+i*0.9
-        k:bevel(0,y,0,0.92,0.9,0.78,black,0.028)
-        k:tube(0,y,0.39,0,y,0.415,0.36,0.31,16,0x474456)
-        k:rod(0,y,0.415,0,y,0.43,0.12,0x11121d,10)
+        k:bevel(0,y,0,0.92,0.9,0.78,M.wear+0x1e1d29,0.032,0.024,true)
+        local n = k.detail==0 and 24 or 12
+        k:tube(0,y,0.389,0,y,0.409,0.366,0.354,n,black)
+        k:rod(0,y,0.407,0,y,0.414,0.318,M.wear+0x363545,n)
+        k:oval(0,y,0.415,0.124,0.124,0.036,n/2,black)
         if k.detail==0 then
+            k:loop(0,y,0.421,0.314,0.314,0.026,M.wear+0x211f2a,true,n)
             for s=-1,1,2 do
-                k:box(s*0.414,y-0.401,0.384,0.084,0.088,0.04,steel)
+                k:bevel(s*0.414,y-0.401,0.384,0.084,0.088,0.04,steel,0.011)
+                k:rod(s*0.414,y-0.401,0.404,s*0.414,y-0.401,0.409,0.011,black,6)
                 k:box(s*0.46,y,0,0.014,0.11,0.24,0x090914)
+                k:rod(s*0.469,y,-0.12,s*0.469,y,0.12,0.018,steel,8)
             end
         end
     end
-    k:bevel(0,2.08,0,0.87,0.56,0.7,black,0.024)
-    k:box(0,2.11,0.351,0.68,0.23,0.014,0x080910)
+    k:bevel(0,2.08,0,0.87,0.56,0.7,black,0.033,0.024,true)
+    k:bevel(0,2.11,0.351,0.68,0.23,0.041,M.wear+0x080910,0.016)
     k:box(0.31,1.88,0.357,0.08,0.018,0.017,glow)
 end
 
 local function booth(k,brand,glow)
-    k:bevel(0,0.47,0,3.48,0.92,0.9,M.wear+brand.color,0.04)
-    k:bevel(0,0.975,0,3.54,0.09,0.98,steel,0.025)
+    k:bevel(0,0.47,0,3.48,0.92,0.9,M.wear+brand.color,0.04,0.024,true)
+    k:bevel(0,0.975,0,3.54,0.09,0.98,steel,0.044,0.013,true)
     k:box(0,0.87,0.451,3.39,0.024,0.016,glow)
-    k:box(0,1.071,-0.05,0.55,0.102,0.43,black)
+    mixer(k:at(0,1.02,-0.05),0.55,black,M.lacquer+0xc0c6d3,glow)
     if k.detail>0 then return end
     Live.plattenkiste(k:at(-1.32,1.02,0,180))
     Live.klinkenkabel(k:at(0.25,1.02,0.33))
-    for i=-2,2 do
-        local x = i*0.105
-        k:box(x,1.124,-0.113,0.014,0.006,0.184,steel)
-        k:box(x,1.139,-0.17+i%3*0.061,0.067,0.029,0.031,0xc0c6d3)
-        k:post(x,1.122,0.067,0.026,0.042,i==0 and glow or steel)
-    end
     for i=0,6 do Paint.face(k,-1.69+i*0.049,0.98,0.491,0.012,0.032+i%3*0.01,0x33323a,-17) end
 end
 
@@ -113,7 +113,7 @@ function Aftercut.draw(k,p)
         k:box(s*4.25,2.85,-17.94,2.62,0.047,0.12,0x01000000+violet)
         k:rod(-4.72,2.8,-4.8+s*1.95,-4.72,3.75,-4.8+s*1.95,0.014,steel)
     end
-    k:box(-4.72,2.75,-4.8,0.25,0.13,4.92,black)
+    k:bevel(-4.72,2.75,-4.8,0.25,0.13,4.92,black,0.032)
     k:box(-4.72,2.68,-4.8,0.21,0.026,4.86,0x01ffba84)
     k:box(-4.14,0.755,-4.8,0.022,0.027,5.34,glow)
     k:box(6.39,2.094,-2.74,0.07,0.041,2.97,glow)
