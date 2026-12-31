@@ -82,7 +82,7 @@ Program figure(int kind, bool depth) {
 }
 
 // Figures blend with their cover, so all of them share one estimate of the light from their surroundings.
-constexpr float softLight = 0.65f;
+constexpr SDL_FColor softLight{0.65f, 0.65f, 0.65f, 0.65f};
 } // namespace
 
 // The tree atlas uses its own render targets, independent of the player's graphics settings.
@@ -114,6 +114,8 @@ void Recorder::warmStudio(const Target& color) {
 void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::weather, color, true, true);
+    pipelines.get(Program::object, color, false, true);
+    pipelines.get(Program::transition, color, false, true);
     for (const auto shader : {Program::world, Program::lacquer, Program::ground, Program::canopy, Program::card,
                               Program::windows, Program::water, Program::sky})
         pipelines.get(shader, color);
@@ -149,7 +151,7 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
     target = format;
     this->mode = mode;
     this->frame = frame;
-    SDL_SetGPUBlendConstants(pass, {softLight, softLight, softLight, softLight});
+    SDL_SetGPUBlendConstants(pass, softLight);
     vertex(0, frame);
     fragment(0, frame);
     if (tracks())
@@ -206,20 +208,37 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, Layer layer) {
     else mesh.draw(pass);
 }
 
-void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements,
-                         bool fading) {
+void Recorder::place(std::span<const Placement> placements) {
     if (placements.size_bytes() > sizeof(world.placements)) throw std::out_of_range("Too many instances");
     std::memcpy(world.placements.data(), placements.data(), placements.size_bytes());
     world.surface = 12;
     // The vertex shader indexes the tail only up to the number of submitted instances.
     const auto bytes = offsetof(World, placements) + placements.size_bytes();
     SDL_PushGPUVertexUniformData(commands(), 1, &world, static_cast<Uint32>(bytes));
+}
+
+void Recorder::instances(std::span<const StaticModel::Part> parts, std::span<const Placement> placements,
+                         bool fading) {
+    place(placements);
     const auto shader = !shading() ? mode : fading ? Program::transition : Program::object;
     for (const auto& part : parts) {
         bind(shader, part.doubleSided);
         paint(part);
         part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
     }
+}
+
+// world.fs uses its alpha for ambient light. Only RGB takes the opacity of this sheet.
+void Recorder::glass(const StaticModel::Part& part, std::span<const Placement> placements) {
+    const bool fading =
+        std::ranges::any_of(placements, [](const auto& p) { return std::abs(p.rotation.x) >= 2; });
+    place(placements);
+    bind(fading ? Program::transition : Program::object, false, true);
+    paint(part);
+    const float alpha = part.tint.a / 255.0f;
+    SDL_SetGPUBlendConstants(pass, {alpha, alpha, alpha, alpha});
+    part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
+    SDL_SetGPUBlendConstants(pass, softLight);
 }
 
 void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner) {
