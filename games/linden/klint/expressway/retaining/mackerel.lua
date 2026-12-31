@@ -153,8 +153,30 @@ local function wear(k)
     end
 end
 
--- One six-metre pour beside East Cut Avenue. Keep the silvery flank at the first LOD change.
+-- From the avenue the flank, fork and two broad passes of spray carry the silhouette.
+local function distant(k)
+    stroke(k,0.004,red,ochre,{
+        0.58,1.39,1.39, 1.81,1.72,2.39, 2.84,2.16,2.79, 3.9,2.81,2.81,
+    })
+    stroke(k,0.004,deep,sea,{
+        0.46,0.24,0.24, 1.77,0.44,0.93, 3.85,0.56,0.92, 5.62,1.67,1.67,
+    })
+    stroke(k,0.007,ink,deep,{0.41,2.14,2.14, 0.98,1.32,1.8, 1.34,1.27,1.51})
+    stroke(k,0.007,ink,deep,{0.32,0.43,0.43, 0.98,0.78,1.32, 1.34,1.14,1.27})
+    stroke(k,0.007,sea,deep,{
+        1.34,1.14,1.51, 2.6,0.86,2.12, 3.6,0.92,2.47, 4.54,1.24,2.43, 5.44,2.04,2.04,
+    })
+    stroke(k,0.01,foam,bone,{
+        1.36,1.22,1.33, 2.72,0.95,1.41, 3.63,1.01,1.62, 4.59,1.37,1.92, 5.3,2.04,2.04,
+    })
+    stroke(k,0.01,deep,ink,{2.33,2.63,2.63, 2.76,2.11,2.61, 3.65,2.45,2.45})
+    stroke(k,0.013,red,ochre,{2.94,1.19,1.19, 3.54,1.29,1.56, 3.99,1.65,1.65})
+    stroke(k,0.013,ink,bone,{4.48,2.08,2.08, 4.65,1.92,2.23, 4.81,2.08,2.08})
+end
+
+-- One six-metre pour beside East Cut Avenue.
 return function(k)
+    if k.detail>=2 then return distant(k) end
     wake(k)
     fish(k)
     markings(k)

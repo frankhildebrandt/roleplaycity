@@ -42,6 +42,21 @@ local function covered(wall,x,y)
     end
 end
 
+-- Compare the visible outlines on a ten-centimetre grid. Layered strokes
+-- that cover the same spot count only once.
+local function silhouette(middle,far)
+    local common,total = 0,0
+    for i=0,59 do
+        for j=0,29 do
+            local x,y = 11862.05+i/10,0.05+j/10
+            local a,b = covered(middle,x,y),covered(far,x,y)
+            if a or b then total=total+1 end
+            if a and b then common=common+1 end
+        end
+    end
+    assert(common>600 and common>0.85*total,"Lost the distant silhouette")
+end
+
 local function check(wall)
     assert(wall.ground or wall.foot,"Unbacked wall")
     for i,p in ipairs(wall) do
@@ -76,9 +91,16 @@ end
 -- The coloured strokes stay in the last six-metre pour and left of the signal
 -- pole from the ashcorner camera.
 local function paint(x,y,z)
-    assert(mesh.detail<=1 and x>996.76 and x<996.778 and z>11862.12 and z<11867.9)
+    assert(x>996.76 and x<996.778 and z>11862.12 and z<11867.9)
     local t = (mast.x-981)/(x-981)
     assert(y>0.14 and y<3 and 11877+t*(z-11877)<mast.z-0.8)
+end
+
+-- Paired edges cancel inside a tile. The exposed ends must match across
+-- detail levels, including the colour and height of the wet course.
+local function edge(x,y,z,axis,tone)
+    local key = ("%d/%d/%s/%.3f/%.3f/%.5f/%d"):format(mesh.cx,mesh.cz,axis,x,z,y,tone)
+    if mesh.edges[key] then mesh.edges[key]=nil else mesh.edges[key]=true end
 end
 
 function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
@@ -93,7 +115,6 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
             leaf(u,v,w)
             return leaf(a,b,c)
         end
-        assert(self.detail<2)
         if y==0 and v==0 then self.joints[#self.joints+1] = {x=(x+u)/2,z=(z+w)/2} end
     end
     if x>996.76 and x<996.778 and z>11862.14 and z<11867.89 and min(y,v,b)>0.15 and max(y,v,b)<3 then
@@ -101,16 +122,21 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
         paint(u,v,w)
         paint(a,b,c)
         local key = table.concat({x,y,z,u,v,w,a,b,c,type(color)=="table" and table.concat(color,"/") or color},",")
-        if self.detail==0 then self.strokes[key]=true else assert(self.strokes[key],"Repainted at LOD 1") end
-        self.art = self.art+1
+        if self.detail%2==0 then self.strokes[key]=true else assert(self.strokes[key],"Unexpected change of paint") end
+        self.art[#self.art+1] = {z,y,w,v,c,b,d=0}
     elseif type(color)=="table" then
+        assert(self.detail<2 or y<0,"Fine detail beyond LOD 1")
         for _,value in ipairs(color) do assert(value~=M.concrete+0x64978c,"Duplicate mural") end
     end
     if abs(y-v)+abs(y-b)<1e-7 then
         assert(y>=0.003 and y<0.01 and Terrain.height(x,z)==0 and Terrain.height(u,w)==0 and Terrain.height(a,c)==0)
         return record("ground",y,x,-z,u,-w,a,-c)
     end
-    if min(y,v,b)<0 then self.bases = self.bases+1 end
+    if y<0 then
+        local tone = type(color)=="table" and color[v<0 and 2 or 1] or color
+        edge(a,b,c,abs(x-u)<1e-7 and "x" or "z",tone)
+        self.bases = self.bases+1
+    end
     if abs(x-u)+abs(x-a)<1e-7 then
         local s = (v-y)*(c-z)>(w-z)*(b-y) and 1 or -1
         record(("x%.1f/%d"):format(x,s),s*x,-s*z,y,-s*w,v,-s*c,b)
@@ -144,16 +170,18 @@ local function corner(detail)
 end
 
 -- Peak and totals before the retaining work, measured on the unmodified feeders.
-local near
-mesh.strokes = {}
+local near,middle,far,edges
 for detail=0,3 do
     local total,peak,roots = 0,0,0
-    mesh.detail,mesh.roots,mesh.art,mesh.bases = detail,{},0,0
+    mesh.detail,mesh.roots,mesh.art,mesh.bases = detail,{},{depth=0},0
+    mesh.edges = {}
+    if detail%2==0 then mesh.strokes={} end
     mesh.joints = {}
     mesh.planes = {ground={ground=true,depth=0}}
     for i=math.floor(bounds.left/48),math.ceil(bounds.right/48) do
         for j=math.floor(bounds.top/48),math.ceil(bounds.bottom/48) do
             local cell = {x=i*48,z=j*48}
+            mesh.cx,mesh.cz = cell.x,cell.z
             mesh.x,mesh.z,mesh.count = detail==3 and 0 or cell.x,detail==3 and 0 or cell.z,0
             Feeds.draw(mesh,cell,detail)
             total,peak = total+mesh.count,max(peak,mesh.count)
@@ -161,7 +189,10 @@ for detail=0,3 do
     end
     assert(total<=({91620,62052,30116,13488})[detail+1])
     assert(peak<=({4656,3136,1416,624})[detail+1])
-    assert(mesh.bases==2*(356*2+12),"Missing wall or return")
+    assert(mesh.bases==2*((detail<2 and 356 or 124)*2+12),"Missing wall or return")
+    edges = edges or mesh.edges
+    for key in pairs(edges) do assert(mesh.edges[key],"Missing boundary at "..key) end
+    for key in pairs(mesh.edges) do assert(edges[key],"Broken wall at "..key) end
     for _,wall in pairs(mesh.planes) do check(wall) end
     for _,root in pairs(mesh.roots) do
         local nearest = math.huge
@@ -170,10 +201,18 @@ for detail=0,3 do
         roots = roots+1
     end
     assert(roots==(detail==0 and 5 or 0))
-    if detail==0 then near=mesh.art end
-    if detail==1 then assert(mesh.art>100 and mesh.art<near) end
-    if detail>=2 then assert(mesh.art==0) end
+    if detail==0 then near=#mesh.art end
+    if detail==1 then
+        middle = mesh.art
+        assert(#middle>100 and #middle<near)
+    end
+    if detail==2 then
+        far = #mesh.art
+        assert(far<=40)
+        silhouette(middle,mesh.art)
+    end
+    if detail==3 then assert(#mesh.art==far,"Mural changed at the horizon") end
     corner(detail)
     print(("Klint ramps · LOD %d · %d triangles · peak %d · %d plants · %d mural faces")
-        :format(detail,total,peak,roots,mesh.art))
+        :format(detail,total,peak,roots,#mesh.art))
 end
