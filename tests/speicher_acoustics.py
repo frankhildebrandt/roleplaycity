@@ -50,7 +50,7 @@ def triangles(source, part, lod):
 
 
 def aperture(source, parts, housing, lenses, lod):
-    """Project every possible obstruction onto the full outer polygon of each optical exit."""
+    """Check each optical exit for obstructions and return its measured tip and axis."""
     material = source.doc["materials"][parts[1]["material"]]
     glass = material["pbrMetallicRoughness"]["baseColorTexture"]
     assert material["emissiveTexture"] == glass and material["emissiveFactor"] == [.65]*3
@@ -62,6 +62,7 @@ def aperture(source, parts, housing, lenses, lod):
     s, c = np.sin(np.deg2rad(25)), np.cos(np.deg2rad(25))
     basis = np.array([[1, 0, 0], [0, s, c], [0, -c, s]])
     n = (32, 12, 8)[lod]
+    axes = {}
     for i, colour in enumerate(((255, 120, 85), (137, 219, 245), (255, 199, 104), (102, 206, 209))):
         x = (i-1.5)*1.427
         origin = np.array([x, -.813, 0])
@@ -71,6 +72,7 @@ def aperture(source, parts, housing, lenses, lod):
         np.testing.assert_allclose(normals[tip], basis[2], atol=2e-7, rtol=0)
         u, v = (uv[tip]*rgb.shape[1::-1]).astype(int)
         np.testing.assert_array_equal(rgb[v, u], colour)
+        axes[int.from_bytes(bytes(colour), "big")] = points[tip], normals[tip]
         local = (lenses[abs(lenses[:, 0, 0]-x) < .16]-origin) @ basis.T
         assert np.isclose(local[:, :, 2].min(), .214) and np.isclose(local[:, :, 2].max(), .224)
         boundary = local[abs(local[:, :, 2]-.214) < 2e-7, :2]
@@ -81,6 +83,7 @@ def aperture(source, parts, housing, lenses, lod):
         body = (housing-origin) @ basis.T
         blockers = body[body[:, :, 2].max(axis=1) > .2140002]
         assert all(g.area < 1e-10 for g in intersection(polygons(blockers[:, :, :2]), rim))
+    return axes
 
 
 class Acoustics(unittest.TestCase):

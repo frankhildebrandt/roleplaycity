@@ -10,22 +10,28 @@ import numpy as np
 from shapely import MultiPoint, intersects, polygons, union_all
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from objects.glb import Source
 from tests.building_surfaces import triangles
-from tests.speicher_acoustics import FIN, GRID, RIG
+from tests.speicher_acoustics import FIN, GRID, RIG, aperture, triangles as surfaces
 
-# Replay only the Aftercut mounting points so the prop tests also run without the club package.
 PLACEMENTS = """
 package.path = "./?/init.lua;" .. package.path
 local Objects = require("engine.world.objects")
 local world = Objects.new(48, function() return 0 end)
 require("games.linden.placements.speicher")(world, {x=0, z=0})
-local club = world:group({x=292, z=11965})
-club:place("speicher_diffusor", {x=7, z=-10, lift=1.82, yaw=-90})
-club:row("speicher_absorber", {x=-7, z=-9.28, count=4, dz=-1.5, lift=1.22, yaw=90})
-for s=-1,1,2 do
-    club:place("speicher_traverse", {z=-10+s*2.45, lift=3.75, yaw=s>0 and 180 or 0})
+require("games.linden.placements.kneipe_sitze")(world)
+local club = require("games.linden.klint.clubs.aftercut")
+local origin = require("games.linden.klint.clubs.sites")["21 Civic Avenue"].origin
+club.furnish(world:group(origin))
+club.lights(function(x, y, z, _, colour)
+    print("lamp", colour, origin.x+x, y, origin.z+z)
+end)
+for _, seat in ipairs(world.seats:at(origin.x+24, origin.z-10+24)) do
+    if seat.object.shape.id=="kneipe_polsterbank" and seat.x<origin.x-6 then
+        print("eye", seat.x, 1.27, seat.z)
+    end
 end
 for _, item in ipairs(world.all) do
     local name = item.shape.id
@@ -41,6 +47,25 @@ end
 """
 
 
+def transform(c, s, scale):
+    """Apply the object's scaled yaw in the same frame as the Lua placement."""
+    return np.array([[c, 0, -s], [0, scale, 0], [s, 0, c]])
+
+
+def blocked(faces, lamp, eye):
+    """Intersect the lamp-to-eye segment with both sides of every truss triangle."""
+    a, b, c = faces.transpose(1, 0, 2)
+    direction = eye-lamp
+    p = np.cross(direction, c-a)
+    q = np.cross(lamp-a, b-a)
+    det = ((b-a)*p).sum(1)
+    sign, area = np.sign(det), abs(det)
+    u = sign*((lamp-a)*p).sum(1)
+    v = sign*(q @ direction)
+    depth = sign*(q*(c-a)).sum(1)
+    return np.any((area > 1e-10) & (u >= 0) & (v >= 0) & (u+v <= area) & (depth > 0) & (depth < area))
+
+
 def support(walls, axis, sign):
     """Keep the back skin within the existing 5–7 mm standoff, or the ceiling exactly flush."""
     a, b, c = walls.transpose(1, 0, 2)
@@ -53,19 +78,54 @@ def support(walls, axis, sign):
 
 
 class Mounts(unittest.TestCase):
+    def setUp(self):
+        self.rows, self.lamps, self.eyes = [], {}, []
+        for line in subprocess.check_output(["luajit", "-e", PLACEMENTS], cwd=ROOT, text=True).splitlines():
+            name, *values = line.split()
+            if name == "lamp":
+                self.lamps[int(values[0])] = np.array(values[1:], dtype=float)
+            elif name == "eye":
+                self.eyes.append(np.array(values, dtype=float))
+            else:
+                self.rows.append((name, tuple(map(float, values))))
+
+    def test_lights(self):
+        """Match both emitters to their lenses and keep the rear beam clear at all four west seats."""
+        self.assertEqual(len(self.lamps), 5)
+        self.assertEqual(len(self.eyes), 4)
+        rig = Source((ROOT/"assets/objects"/RIG/"model.glb").read_bytes())
+        for lod in range(3):
+            parts = rig.doc["meshes"][lod]["primitives"]
+            body, glass = (surfaces(rig, part, lod) for part in parts)
+            axes = aperture(rig, parts, body, glass, lod)
+            active = []
+            for name, (x, y, z, c, s, scale, *_) in self.rows:
+                if name != RIG or z < 11900:
+                    continue
+                matrix = transform(c, s, scale)
+                faces = np.vstack((body, glass)) @ matrix + (x, y, z)
+                for eye in self.eyes:
+                    self.assertFalse(blocked(faces, self.lamps[0x89dbf5], eye), (lod, eye))
+                for colour in axes.keys() & self.lamps.keys():
+                    tip, normal = axes[colour]
+                    delta = self.lamps[colour] - (tip @ matrix + (x, y, z))
+                    axis = normal @ matrix / scale
+                    if np.linalg.norm(np.cross(delta, axis)) < .001:
+                        self.assertGreater(delta @ axis, 0)
+                        active.append(colour)
+            self.assertCountEqual(active, [0x89dbf5, 0xff7855])
+
     def test_positions(self):
-        rows = subprocess.check_output(["luajit", "-e", PLACEMENTS], cwd=ROOT, text=True).splitlines()
         for lod in range(3):
             walls = np.vstack([triangles("speicher_"+name, lod) for name in ("haus", "ausbau")])
             counts = Counter()
-            for row in rows:
-                name, *values = row.split()
-                x, y, z, c, s, scale, bx, by, bz, rx, h, rz = map(float, values)
+            for name, values in self.rows:
+                x, y, z, c, s, scale, bx, by, bz, rx, h, rz = values
                 club = z > 11900
                 counts[club, name] += 1
                 with self.subTest(asset=name, lod=lod, x=x, z=z):
                     vertices = triangles(name, lod).reshape(-1, 3)
-                    matrix = np.array([[c, 0, -s], [0, scale, 0], [s, 0, c]])
+                    matrix = transform(c, s, scale)
                     placed = vertices @ matrix+(x, y, z)
                     bounds = [(bx-rx, by, bz-rz), (bx+rx, by+h, bz+rz)]
                     np.testing.assert_allclose([placed.min(0), placed.max(0)], bounds, atol=2e-6, rtol=0)
