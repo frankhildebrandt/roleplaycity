@@ -4,6 +4,7 @@ local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
 local Arms = require("games.linden.combat.codec")
+local Dance = require("games.linden.gestures.dance")
 local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
 
@@ -11,6 +12,10 @@ local floor, min = math.floor, math.min
 -- the hand timer for grip strength. Unmounted poses retain their original encoding.
 local stride, activities = 65536, 8
 assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
+
+-- A watch lasts only 1.85 seconds and is never active during a gesture. Use its unreachable
+-- two-second stamp with applause so older clients can still read the entire snapshot.
+local dance = (100 * activities + 5) * 12 + 8
 
 -- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
 local row = 128
@@ -38,7 +43,8 @@ end
 
 function Posture.encode(state)
     local hand = (state.activity or 0) + activities * math.ceil((state.remaining or 0) * 50)
-    local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
+    local code = state.emote == Dance.id and dance or (state.emote or 1) - 1 + hand * 12
+    local gesture = code * 6 + (state.walk or 1) - 1
     if state.climb then
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
     end
@@ -81,7 +87,11 @@ function Posture.read(state, data)
     local activity, ticks = hand % activities, floor(hand / activities)
     if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
     state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
-    if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
+    if floor(gesture / 6) == dance and (state.wave or 0) > 0 then
+        state.emote = Dance.id
+    elseif activity > 0 then
+        state.activity, state.remaining = activity, ticks / 50
+    end
     local object = n[4] * 64 + n[5]
     -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
     if state.sitting and object > 0 then

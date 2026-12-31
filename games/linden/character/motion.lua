@@ -137,19 +137,21 @@ function Motion:apply(player, time, actors, world)
     local busy = state.carry or (state.remaining or 0) > 0
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
-    act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
+    act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)), player)
     self.arms.armed:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
-    gait:walk(now, speed, self.root, world, seated, dt)
-    if seated == 0 then self.idle:tread(gait.feet) end
+    gait:walk(now, speed, self.root, world, seated, dt, act)
+    if seated == 0 and not gait.dancing then self.idle:tread(gait.feet) end
     gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)
-    torso:hips(now, frame, gait, act.bow)
+    torso:hips(now, frame, gait, act)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
+    -- Foot heights refer to the standing spot. The avatar samples the slope under the shifted pelvis.
+    if world and act.transfer ~= 0 then self.offset = self.offset + (self.root.ground - world:height(self.x, self.z)) end
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)

@@ -2,6 +2,7 @@ local advance = require("games.linden.character.animation.stride")
 local Foot = require("games.linden.character.animation.foot")
 local Leg = require("games.linden.character.animation.leg")
 local Rotation = require("games.linden.character.animation.rotation")
+local StepTouch = require("games.linden.character.animation.step_touch")
 local Gait = {}
 Gait.__index = Gait
 local sin, cos, pi, sqrt, atan, abs = math.sin, math.cos, math.pi, math.sqrt, math.atan2, math.abs
@@ -137,11 +138,14 @@ function Gait:solve()
 end
 
 -- Advance the cycle and move both feet, before the hips are turned for the new phase.
-function Gait:walk(now, speed, root, terrain, seated, dt)
+function Gait:walk(now, speed, root, terrain, seated, dt, act)
     local body, snap = 1 - seated, dt >= 0.25
     self.now, self.root, self.terrain = now, root, terrain
     self.move = min(1, speed / 2.4) * body
     self.run = smooth((speed - 3.25) / 2.55) * body
+    self.dip = act.dip
+    self.sway = self.sway + 0.136 * self.scale * act.transfer * body
+    if (act.emote == StepTouch or self.dancing) and StepTouch.update(self, act, dt, seated) then return end
     if seated > 0 then return end
     advance(self, speed / root.scale, root.shift, dt, snap)
     self.stagger = (self.stance or 0.032) * (1 - min(1, speed / 0.8))
@@ -167,7 +171,7 @@ end
 function Gait:stand(now, leap, seated, seatHeight, dt)
     for _, foot in ipairs(self.feet) do foot:roll(now, self.scale) end
     shift(self, now, leap.air)
-    self.offset = self.scale * (now.bounce * cos(4 * pi * (self.phase - now.apex)) * (1 - leap.air) - now.sink - leap.sink)
+    self.offset = self.scale * (now.bounce * cos(4 * pi * (self.phase - now.apex)) * (1 - leap.air) - now.sink - leap.sink - self.dip)
     yield(self, dt)
     self.offset = (self.offset + self.gain) * (1 - seated) - seatHeight * seated
     if leap.air > 0 then hover(self, leap) end
