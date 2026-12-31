@@ -15,7 +15,7 @@ end
 
 -- Show the cloth only as close as the glasses beside it are visible.
 function Linen.draw(renderer,set,distance)
-    if distance>14^2 then return end
+    if distance>14 then return end
     local post,a,fold = set.post,set.actor,set.work.fold
     set.linen = set.linen or folded(post.cloth,post.stripe)
     local c,s = math.cos(a.yaw),math.sin(a.yaw)
