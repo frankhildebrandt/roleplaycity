@@ -276,7 +276,7 @@ function Walk.draw(k,s,t,seed,sections,apron,style)
     for _,span in ipairs(sections) do
         path(k,s,t,span[1],span[2],seed,style)
         if apron and k.detail<3 then
-            if k.detail==0 and span[1]==corner then returnSlab(k,s,t) end
+            if k.detail<2 and span[1]==corner then returnSlab(k,s,t) end
             local a={x=math.max(past,span[1]),z=slab,dx=0,dz=1,drop=0}
             local b={x=span[2],z=slab,dx=0,dz=1,drop=0}
             strip(k,a,b,s,t,0,0.15,wall-slab,Walk.slope(wall),apron)
