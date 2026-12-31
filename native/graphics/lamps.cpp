@@ -70,7 +70,7 @@ Lamps::Lamps() {
 #endif
 
 void Lamps::publish(Vector3 viewer) {
-    if (submitted.empty() && known.empty()) return;
+    if (submitted.empty() && known.empty()) return slabs.clear();
     const auto first = std::stable_partition(submitted.begin(), submitted.end(),
                                              [](const Lamp& lamp) { return lamp.mount != Mount::moving; });
     still = size_t(first - submitted.begin());
@@ -97,6 +97,7 @@ void Lamps::publish(Vector3 viewer) {
     known.swap(submitted);
     knownStill = still;
     submitted.clear();
+    slabs.clear();
 }
 
 // The published lamps are sorted by distance, so the first ones are the nearest. Many of them are out of view.
@@ -141,13 +142,16 @@ std::vector<LampSphere> Lamps::choose(size_t from, size_t to, size_t count, Vect
 void Lamps::arrange(Vector3 viewer) {
     anchor = viewer;
     order.clear();
-    grid.rebuild(viewer, choose(0, still, limit - mobile, viewer));
+    auto spheres = choose(0, still, limit - mobile, viewer);
     std::vector<Vector3> fixed;
     for (const auto i : order) fixed.push_back(submitted[i].position);
     cubes.assign(fixed);
     assigned.clear();
     for (const auto i : order)
         assigned.push_back(cubes.find(submitted[i].position).value_or(-1));
+    for (size_t i = 0; i < spheres.size(); ++i)
+        if (assigned[i] >= 0) spheres[i].shadowFrom = LampShadows::nearClip;
+    grid.rebuild(viewer, std::move(spheres), slabs);
 }
 
 // The nearest cones come first, faint ones after all others. A lamp names its cone below the number for

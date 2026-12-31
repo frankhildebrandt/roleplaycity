@@ -4,6 +4,7 @@ local Site = require("games.linden.klint.hospital.site")
 local Grounds = require("games.linden.klint.hospital.grounds")
 local shell = require("games.linden.klint.hospital.shell")
 local floor = require("games.linden.klint.hospital.floor")
+local slabs = require("games.linden.klint.hospital.slabs")
 local Hospital = {replace=Site.replace,ground=Site.ground,height=Site.height,advance=Site.advance}
 local origin = {x=Site.x,y=0,z=Site.z,yaw=0}
 local horizon = {x=0,z=0}
@@ -39,6 +40,12 @@ function Hospital.draw(g,cell,detail)
             if p.rod then k:rod(unpack(p)) else k:box(unpack(p)) end
         end
     end
+end
+
+-- Tell the renderer which lamps the floors hide from a crowded cell.
+function Hospital.slabs(renderer,cell)
+    if cell.x~=672 or cell.z~=11808 then return end
+    for _,s in ipairs(slabs) do renderer:slab(unpack(s)) end
 end
 
 function Hospital.lights(renderer,cell,power)

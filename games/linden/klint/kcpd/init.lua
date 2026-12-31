@@ -5,6 +5,7 @@ local Site = require("games.linden.klint.kcpd.site")
 local Garage = require("games.linden.klint.kcpd.garage")
 local Lift = require("games.linden.klint.kcpd.lift")
 local Shell = require("games.linden.klint.kcpd.shell")
+local slabs = require("games.linden.klint.kcpd.slabs")
 local KCPD = {lot=Site.lot}
 local floors,tiles = {},{}
 local Stairs = require("games.linden.klint.kcpd.stairs")
@@ -73,6 +74,12 @@ function KCPD.label(fonts,cell,open)
     if not Site.lot(cell.x,cell.z) then return end
     if open then require("games.linden.klint.kcpd.lobby.loudspeaker").label(fonts,cell,open) end
     for _,s in ipairs(tile(cell.x,cell.z).labels) do fonts.bold:sign(unpack(s)) end
+end
+
+-- Tell the renderer which lamps the floors hide from a crowded cell.
+function KCPD.slabs(renderer,cell)
+    if cell.x~=624 or cell.z~=12000 then return end
+    for _,s in ipairs(slabs) do renderer:slab(unpack(s)) end
 end
 
 function KCPD.lights(renderer,cell)
