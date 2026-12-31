@@ -16,7 +16,7 @@ end
 -- Paint the lower course into the wall itself. Leave the sheltered backs dry.
 local function panel(k,l,r,h,t,leftKey,rightKey)
     local y,v = -0.26,-0.26
-    if leftKey and k.detail<2 then
+    if leftKey then
         local u,dark = foot(leftKey,h)
         local w,wet = foot(rightKey,t)
         local base = M.concrete+0x53544a
@@ -28,11 +28,27 @@ local function panel(k,l,r,h,t,leftKey,rightKey)
     k:tri(l,y,0, r,t,0, l,h,0,concrete)
 end
 
+-- Join up to three straight spans inside one tile. The wharf stores one bank
+-- in reverse order. Both directions keep the same wet edge at the tile boundary.
+local function pour(list,i,a,b)
+    for j=i+1,i+2 do
+        local p = list[j]
+        if not p or not p.bank or math.min(p.a.y,p.b.y)<1 then break end
+        if p.a==b then b=p.b
+        elseif p.b==a then a=p.a
+        else break end
+        i = j
+    end
+    return a,b,i
+end
+
 -- The old cap box shared its last ten centimetres with both side faces.
 -- Carry the two sides to the outside of the cap and close just the open end.
-return function(k,p)
+return function(k,list,i)
+    local p = list[i]
     local a,b = p.a,p.b
-    if math.min(a.y,b.y)<1 then return end
+    if math.min(a.y,b.y)<1 then return i end
+    if k.detail>=2 then a,b,i=pour(list,i,a,b) end
     local street = a.z==b.z and a.dz or a.dx
     if a.z==b.z then
         k = k:at(0,0,0,-90)
@@ -51,10 +67,10 @@ return function(k,p)
         panel(face,l,r,left.y-0.94,right.y-0.94,s==street and seed+left.z,seed+right.z)
         if k.detail<2 and p.reflect then
             Wash.joint(face,right.y-Width.web(p.a),a.x,right.z,s==street)
-            if a.x==1001 and right.z==11862 and s==street then
-                mackerel(face)
-                if k.detail==0 then Wash.pour(face) end
-            end
+        end
+        if a.x==1001 and right.z==11862 and s==street then
+            mackerel(face)
+            if k.detail==0 then Wash.pour(face) end
         end
     end
     if cap then
@@ -66,4 +82,5 @@ return function(k,p)
             Wash.cap(endWall:at(-half,0,0),high.y-Width.web(p.a))
         end
     end
+    return i
 end
