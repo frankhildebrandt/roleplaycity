@@ -15,6 +15,8 @@ class Index {
   public:
     // Compare the listed sources in the working directory. False if the file is missing or describes another world.
     bool open(const std::filesystem::path& path, bool writable = false);
+    // The sources in a file, even if it describes another world.
+    static std::vector<std::string> listed(const std::filesystem::path& path);
     // Keep the first look at each of these sources. Whoever edits one later must not vouch for labels that came before.
     void look(const std::vector<std::string>& sources);
     // Start afresh for these sources and those looked at before. All labels are unknown.
@@ -37,6 +39,7 @@ class Index {
 
   private:
     struct Head;
+    static bool parse(std::FILE* file, Head& head, std::vector<std::string>& names);
     bool read(const std::filesystem::path& path, bool writable);
     bool at(std::size_t offset) const;
     uint64_t sum() const;

@@ -48,7 +48,10 @@ function Bake.run(directory, plan, focus, report)
     while failures < patience do
         local x, z = focus()
         local block = x and queue:take(x, z)
-        if not block then break end
+        if not block then
+            if x then bakery:settle() end
+            break
+        end
         local name = plan.name(block)
         if needed(bakery, name, block, refusals >= patience) then
             build = build or builder(plan, bakery)

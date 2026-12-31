@@ -41,6 +41,18 @@ bool Index::at(std::size_t offset) const {
     return std::fseek(file.get(), static_cast<long>(offset), SEEK_SET) == 0;
 }
 
+// False if this is no index. Whether it fits the present world is another question.
+bool Index::parse(std::FILE* file, Head& head, std::vector<std::string>& names) {
+    if (!file || std::fread(&head, sizeof(head), 1, file) != 1 || head.magic != magic || head.sources > largest)
+        return false;
+    std::string text(head.sources, '\0');
+    const auto place = static_cast<long>(sizeof(head) + sizeof(uint64_t) * std::size_t(head.blocks));
+    if (std::fseek(file, place, SEEK_SET) != 0 || std::fread(text.data(), 1, text.size(), file) != text.size())
+        return false;
+    names = lines::split(text);
+    return true;
+}
+
 // Leave nothing behind that does not fit, not even an open file. Windows would refuse to remove it.
 bool Index::open(const std::filesystem::path& path, bool writable) {
     if (read(path, writable)) return true;
@@ -62,19 +74,22 @@ bool Index::read(const std::filesystem::path& path, bool writable) {
     stamp = 0;
     file = world::open(path, writable ? "rb+" : "rb");
     Head head;
-    if (!file || std::fread(&head, sizeof(head), 1, file.get()) != 1 || head.magic != magic || !head.stamp ||
-        head.sources > largest)
-        return false;
-    std::string text(head.sources, '\0');
-    if (!at(sizeof(head) + sizeof(uint64_t) * std::size_t(head.blocks)) ||
-        std::fread(text.data(), 1, text.size(), file.get()) != text.size())
-        return false;
+    std::vector<std::string> names;
+    if (!parse(file.get(), head, names) || !head.stamp) return false;
     contents.clear();
-    look(lines::split(text));
+    look(names);
     if (sum() != head.stamp) return false;
     blocks = head.blocks;
     stamp = head.stamp;
     return true;
+}
+
+std::vector<std::string> Index::listed(const std::filesystem::path& path) {
+    const auto file = world::open(path, "rb");
+    Head head;
+    std::vector<std::string> names;
+    parse(file.get(), head, names);
+    return names;
 }
 
 // The stamp goes last. Until then nobody trusts the labels.

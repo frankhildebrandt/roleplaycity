@@ -70,6 +70,7 @@ void bindBaking(sol::state& lua, sol::table& cache) {
     auto bakery = lua.new_usertype<Bakery>("Bakery", sol::no_constructor);
     bakery.set_function("fresh", &Bakery::fresh);
     bakery.set_function("knows", &Bakery::knows);
+    bakery.set_function("settle", &Bakery::settle);
     bakery.set_function("finish", [](Bakery& bakery, const std::string& name, uint32_t block, Bundle& bundle) {
         return bakery.finish(name, block, std::exchange(bundle, {}));
     });

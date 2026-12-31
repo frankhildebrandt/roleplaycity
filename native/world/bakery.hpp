@@ -32,6 +32,8 @@ class Bakery {
     bool fresh(const std::string& name, uint32_t block);
     // Whether its label is known, no matter what the disk holds.
     bool knows(uint32_t block) { return labels.of(block) != 0; }
+    // All blocks have had their turn.
+    void settle() { labels.settle(); }
     enum class Outcome { kept, written, refused, failed };
     // Write a block unless its file already holds exactly this. The label always follows from the content itself. A block
     // is refused if only its label could be kept, and has failed if not even that.

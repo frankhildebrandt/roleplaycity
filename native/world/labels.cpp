@@ -18,21 +18,19 @@ std::vector<std::string> recall(const std::filesystem::path& path) {
 }
 } // namespace
 
+// An own index may be out of date just because an extra has changed, so its list counts in any case.
 void Labels::look(bool writable) {
-    std::error_code error;
     const auto index = directory / names::index;
     if (std::exchange(first, false)) {
         if (release.open(shipped) && !fits(release)) release.close();
         extras = recall(directory / names::extras);
         trusted = beyond(extras).empty();
-        if (writable && release && trusted) std::filesystem::remove(directory / names::extras, error);
     }
     if (own) return;
+    doubt(Index::listed(index));
+    if (writable) remember();
     if (own.open(index, writable) && !fits(own)) own.close();
-    if (own && !beyond(own.sources()).empty()) {
-        trusted = false;
-        if (writable) distrust(own.sources());
-    }
+    std::error_code error;
     if (!own && writable && release && trusted) std::filesystem::remove(index, error);
 }
 
@@ -43,30 +41,53 @@ std::vector<std::string> Labels::beyond(const std::vector<std::string>& sources)
     return result;
 }
 
-// Remember the extras before anything else, so that no later start trusts the release again.
-bool Labels::distrust(const std::vector<std::string>& sources) {
-    auto unlisted = beyond(sources);
-    std::erase_if(unlisted, [&](const auto& name) { return std::ranges::find(extras, name) != extras.end(); });
-    if (unlisted.empty()) return true;
-    trusted = false;
-    extras.insert(extras.end(), unlisted.begin(), unlisted.end());
+void Labels::doubt(const std::vector<std::string>& sources) {
+    for (auto& name : beyond(sources)) {
+        trusted = false;
+        if (std::ranges::find(extras, name) != extras.end()) continue;
+        extras.push_back(std::move(name));
+        remembered = false;
+    }
+}
+
+bool Labels::remember() {
+    if (remembered) return true;
     const auto text = lines::join(extras);
-    return roomFor(directory, text.size(), reserve) &&
-           replaceFile(directory / names::extras, std::as_bytes(std::span(text)));
+    remembered = roomFor(directory, text.size(), reserve) &&
+                 replaceFile(directory / names::extras, std::as_bytes(std::span(text)));
+    return remembered;
 }
 
 bool Labels::start() {
-    own.look(extras);
     return roomFor(directory, own.extent(blocks), reserve) && own.create(directory / names::index, {}, blocks);
 }
 
+// Remember the extras before anything else, so that no later start trusts the release again.
 bool Labels::describe(const std::vector<std::string>& sources) {
-    if (!distrust(sources)) return false;
+    doubt(sources);
+    if (!remember()) return false;
     const bool complete = std::ranges::all_of(sources, [&](const auto& name) { return own.knows(name); });
     if (own && complete) return true;
     own.look(sources);
     if (!own) return (release && trusted) || start();
     return roomFor(directory, own.extent(blocks), reserve) && own.describe({});
+}
+
+template <class Test> bool Labels::every(Test test) {
+    for (uint32_t block = 0; block < blocks; ++block)
+        if (!test(block)) return false;
+    return true;
+}
+
+void Labels::settle() {
+    if (!own || !every([&](uint32_t block) { return own.label(block) != 0; })) return;
+    if (std::erase_if(extras, [&](const auto& name) { return !own.knows(name); })) remembered = false;
+    trusted = beyond(extras).empty();
+    if (!remember() || !release || !trusted) return;
+    if (!every([&](uint32_t block) { return own.label(block) == release.label(block); })) return;
+    own.close();
+    std::error_code error;
+    std::filesystem::remove(directory / names::index, error);
 }
 
 uint64_t Labels::of(uint32_t block) {

@@ -51,7 +51,7 @@ auf einem Rechner, bäckt nur eines, das andere übernimmt später.
 | `blocks/<Größe>/<x>/<z>` | alle Meshes eines Quadrats von 48 bis 768 Metern |
 | `shared/<Prüfsumme>` | ein Modell, das viele Quadrate verwenden, etwa ein Baum oder Fahrrad |
 | `index` | die gültige Kennung jedes Quadrats auf diesem Rechner |
-| `extras` | Quellen, die der Generator hier gelesen hat und die das Release nicht nennt |
+| `extras` | Quellen, die der Generator hier gelesen hat und die ein Release nicht nannte |
 
 Gespeichert sind die Aufrufe des Generators, keine fertigen Eckpunkte. Beim Lesen
 laufen sie durch denselben C++-Code und ergeben dieselben Eckpunkte. Jeder Teil trägt
@@ -76,7 +76,13 @@ die geht vor.
 
 Liest der Generator auf einem Rechner eine Datei, die der Index des Releases nicht nennt,
 kann dieser Index ihre Änderungen nicht bemerken. Der Bäcker hält den Namen in `extras`
-fest. Ab dann gilt nur der eigene Index, bis ein Release alle diese Dateien nennt.
+fest. Ab dann gilt nur der eigene Index, bis ein Release alle diese Dateien nennt. Das
+gilt auch, wenn der eigene Index schon da war und erst danach ein Release seinen ersten
+mitbringt. Lässt ein späteres Release die Datei wieder weg, gilt es wieder nicht.
+
+In dieser Zeit vergleicht der Bäcker alle Quadrate selbst und schreibt nur die geänderten.
+Hat er alle verglichen, streicht er Namen, die der Generator nicht mehr braucht. Sagt der
+eigene Index dann dasselbe wie das Release, entfällt er.
 
 Fehlt der Index im Release, muss der Bäcker nach jeder Quelländerung alle Quadrate
 nachrechnen. Nur so ist sicher, welche gleich geblieben sind, denn jede Datei kann jedes
