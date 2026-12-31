@@ -22,6 +22,15 @@ function Tiles:setQuality(range, detail, lod)
     self.range, self.detail, self.dirty = range, detail, true
 end
 
+-- A fading mesh still counts until its final frame. A pending replacement does not.
+function Tiles:showsDetail(x, z, maximum)
+    local grid = self.grid
+    local id = grid:id(grid:index(x), grid:index(z))
+    local current, old = self.loaded[id], self.fades[id]
+    if not current then return false end
+    return current.detail <= maximum or (old ~= nil and old.detail <= maximum)
+end
+
 function Tiles:release()
     release(self.fades)
     self.fades = {}
