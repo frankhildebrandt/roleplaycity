@@ -129,6 +129,38 @@ class Woodland(unittest.TestCase):
                 foot = y[(sign*x > .45) & (sign*x < .7) & (z > 3.25)]
                 self.assertAlmostEqual(foot.min(), 0)
 
+    def test_end_grain(self):
+        """Check the contrast of the cut after a fourfold reduction to player scale."""
+        xyz, _, texels = next(levels("gatter"))
+        end = texels[np.isclose(xyz[:, :, 2], 3.59).all(axis=1)].reshape(-1, 2)
+        x, y = np.rint((end.min(axis=0)+end.max(axis=0))/2).astype(int)
+        model = asset("gatter")
+        colour = model.doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]
+        with image(model, colour) as atlas:
+            heart = atlas.crop((x-52, y-52, x+52, y+52)).convert("L")
+            grey = np.asarray(heart.resize((26, 26), Image.Resampling.BOX))
+            self.assertGreater(grey.mean(), 160)
+            self.assertGreater(grey.std(), 20)
+
+    def test_cuttings(self):
+        """Keep the textured spill between the feet low and broad without a radial fan."""
+        for lod, (xyz, normals, texels) in enumerate(levels("gatter")):
+            x, y, z = xyz.transpose(2, 0, 1)
+            self.assertGreaterEqual(y.min(), 0)
+            sloped = (y.max(axis=1) < .25) & (np.ptp(y, axis=1) > 0)
+            painted = np.ptp(texels, axis=1).max(axis=1) > 0
+            spill = sloped & painted & ((abs(x) < .48) | (z > .4)).all(axis=1)
+            if lod == 2:
+                self.assertFalse(spill.any())
+                continue
+            points, degree = np.unique(xyz[spill].reshape(-1, 3), axis=0, return_counts=True)
+            self.assertLessEqual(degree.max(), 8)
+            self.assertGreater(normals[spill][:, :, 1].min(), .7)
+            self.assertAlmostEqual(points[:, 1].min(), 0)
+            self.assertLess(points[:, 1].max(), .16)
+            crest = points[points[:, 1] > .11]
+            self.assertGreater(np.ptp(crest[:, (0, 2)], axis=0).min(), .2)
+
 
 if __name__ == "__main__":
     unittest.main()
