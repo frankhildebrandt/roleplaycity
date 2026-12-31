@@ -1,0 +1,63 @@
+local Game = require("games.linden")
+local bounds = require("games.linden.klint.plan").bounds
+local Street = require("games.linden.klint.streets")
+local Freight = require("games.linden.klint.freight")
+local Shipyard = require("games.linden.klint.shipyard")
+local quarters = require("games.linden.klint.quarters")
+local world = require("engine.world").new(Game.layout)
+local mesh = {}
+
+-- Count the triangles emitted by native Geometry, including caps and the poles of each oval.
+function mesh:triangle(x,y,z,u,v,w,a,b,c)
+    local nx = (v-y)*(c-z)-(w-z)*(b-y)
+    local ny = (w-z)*(a-x)-(u-x)*(c-z)
+    local nz = (u-x)*(b-y)-(v-y)*(a-x)
+    assert(nx*nx+ny*ny+nz*nz>1e-14,"Collapsed face")
+    self.count = self.count+1
+end
+function mesh:box(_,_,_,w,h,d)
+    assert(w>0 and h>0 and d>0)
+    self.count = self.count+12
+end
+function mesh:tube(x,y,z,u,v,w,r,tip,n)
+    assert((x-u)^2+(y-v)^2+(z-w)^2>1e-12 and r>0 and tip>=0)
+    self.count = self.count+n*(tip>0 and 4 or 2)
+end
+function mesh:oval(_,_,_,w,h,d,n)
+    assert(w>0 and h>0 and d>0)
+    self.count = self.count+2*n*(math.floor(n/2)-1)
+end
+function mesh:joint() self.count = self.count+2 end
+function mesh:vertexCount() return 3*self.count end
+function mesh:flag() end
+function mesh:hem() end
+
+local function freight(g,cell,detail)
+    if cell.freight then Freight.draw(g,cell,detail) end
+end
+
+-- Bound the busiest tile as well as the cost of repeating a detail across every street.
+local function budget(name,draw,peak,limits)
+    local total = {0,0,0,0}
+    world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+        local previous = peak
+        for i=1,4 do
+            mesh.count = 0
+            draw(mesh,cell,i-1)
+            assert(mesh.count<=previous,("%s at %d, %d · LOD %d reached %d triangles")
+                :format(name,cell.x,cell.z,i-1,mesh.count))
+            total[i] = total[i]+mesh.count
+            previous = mesh.count
+        end
+    end)
+    assert(total[1]>total[2] and total[2]>0,name)
+    for i,limit in ipairs(limits) do
+        assert(total[i]<=limit,("%s · LOD %d used %d of %d triangles"):format(name,i-1,total[i],limit))
+    end
+    print(("Klint · %s · LOD 0–3 · %s triangles"):format(name,table.concat(total,", ")))
+end
+
+budget("streets",Street.draw,3500,{580000,355000,94000,45000})
+budget("quarters",quarters,5000,{46000,15500,0,0})
+budget("freight",freight,40500,{128000,47500,7900,6300})
+budget("shipyard",Shipyard.draw,18000,{70000,38000,9300,6100})
