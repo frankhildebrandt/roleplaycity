@@ -34,16 +34,24 @@ vec2 rings(float scale, float seed) {
     return from / dist * sin(wave * 62.0) * exp(-240.0 * wave * wave) * (1.0 - age) * (1.0 - age);
 }
 
-// Wet ground turns darker, hollows fill to puddles and both mirror their surroundings.
+#include "puddles.glsl"
+
+// Only standing water levels the grain and catches raindrops. Shelter and snow
+// already reduce soak. At the shore the swash takes over from the rain.
 vec3 wetGround(vec3 color, inout vec3 n, inout float film, float soak, float dist) {
-    float pool = 0.7 * noiseOn(level, 0.052).r + 0.3 * noiseOn(level, 0.17).a;
-    float puddle = smoothstep(0.47, 0.55, pool) * smoothstep(0.35, 1.0, soak);
-    film = soak * mix(0.60, 1.0, puddle);
-    vec2 slope = vec2(0.0);
-    float close = 1.0 - smoothstep(9.0, 22.0, dist);
-    float falling = weather.y * (1.0 - cold());
-    if (falling > 0.02 && close > 0.0)
-        slope += (rings(3.1, 0.0) + rings(4.3, 19.0)) * 0.085 * close * falling * (0.25 + 0.75 * puddle);
-    n = normalize(mix(n, vec3(0, 1, 0), 0.9 * puddle) + vec3(slope.x, 0.0, slope.y));
-    return color * mix(1.0, 0.46, soak);
+    if (tagged(0x10) && secondary.y < -2.0)
+        soak *= 1.0 - smoothstep(6.0, 8.0, uv.x) * (1.0 - smoothstep(-2.5, -2.0, secondary.y));
+    if (soak <= 0.0) return color;
+
+    float pixel = max(length(stepX.xz), length(stepY.xz));
+    WetPatch wet = wetPatch(color, soak, pixel);
+    film = wet.film;
+    if (wet.pool > 0.0) {
+        vec2 slope = vec2(0.0);
+        float falling = weather.y * (1.0 - smoothstep(9.0, 22.0, dist)) * (1.0 - smoothstep(0.006, 0.022, pixel));
+        if (falling > 0.0)
+            slope = (rings(3.1, 0.0) + rings(4.3, 19.0)) * (0.075 * falling * wet.pool);
+        n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.96 * wet.pool) + vec3(slope.x, 0.0, slope.y));
+    }
+    return color * (1.0 - wet.darkening);
 }
