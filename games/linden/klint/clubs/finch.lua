@@ -6,16 +6,16 @@ local gold,opal = M.lacquer+0xc59b5d,0x01ffdda3
 local green,ebony = M.lacquer+0x15413e,M.lacquer+0x221f23
 local bar,deck = -4.05,4.4
 local barWidth,deckWidth = 4.4,3.6
-local lounges = {{-1,-3.2},{1,-3.2},{1,-14.8},{-1,-9}}
+local lounges = {{-1,-3.2},{1,-3.2},{1,-14.8},{-1,-9,true}}
 
 -- The sofa by the dance floor has an uninterrupted view across the parquet.
-local function lounge(site,s,z)
+local function lounge(site,s,z,open)
     site:place("eigenheim_samtsofa",{x=s*5.84,z=z,yaw=-s*90,lift=0.01})
     site:place("klint_wohn_beistelltisch",{x=s*4.55,z=z,lift=0.01})
     site:place("kneipe_windlicht",{x=s*4.66,z=z,lift=0.567})
     for t=-1,1,2 do
         site:place("restaurant_glas",{x=s*4.44,z=z+t*0.15,lift=0.567})
-        if z~=-9 then
+        if not open then
             site:place("klint_wohn_sessel",{x=s*3.35,z=z+t*0.9,yaw=s*(90+t*33),lift=0.01})
         end
     end
@@ -23,6 +23,8 @@ end
 
 function Finch.furnish(site)
     for _,pair in ipairs(lounges) do lounge(site,unpack(pair)) end
+    site:place("klint_bild_nacht",{x=6.94,z=-8.18,lift=1.27,yaw=-90})
+    site:place("klint_bild_regen",{x=6.94,z=-9.82,lift=1.27,yaw=-90})
     site:row("moewenhof_plattenspieler",{x=deck,z=-9.56,lift=1.02,yaw=90,count=2,dz=1.12})
     site:row("kneipe_barhocker",{x=bar-1.38,z=-13.85,lift=0.01,yaw=180,count=3,dx=1.38})
     for i,id in ipairs({"pizzeria_rotwein","kneipe_sanddorn","kneipe_roter_priel"}) do
@@ -56,10 +58,10 @@ local function shell(k)
 end
 
 -- The glass drops and the radial walnut inlay share one centre.
-local function ballroom(k)
+local function ballroom(k,brand)
     k:post(0,0.01,0,3.3,0.006,gold,nil,32)
     k:post(0,3.32,0,0.054,0.43,gold)
-    k:post(0,3.25,0,1.24,0.07,green,nil,16)
+    k:post(0,3.25,0,1.24,0.07,M.lacquer+brand.color,nil,16)
     k:post(0,3.19,0,1.26,0.06,gold,nil,16)
     k:post(0,2.84,0,0.62,0.35,opal,nil,16)
     k:post(0,2.78,0,0.66,0.06,gold,nil,16)
@@ -73,7 +75,7 @@ local function ballroom(k)
         end
         x,z = u,v
     end
-    k:post(0,0.019,0,0.27,0.005,gold,nil,16)
+    k:post(0,0.019,0,0.27,0.005,M.lacquer+brand.ink,nil,16)
 end
 
 local function counter(k,w)
@@ -83,9 +85,9 @@ local function counter(k,w)
     if k.detail>0 then return end
     local n = math.floor(w*3)
     for i=-n,n do k:box(i*0.15,0.54,0.35,0.02,0.69,0.026,gold) end
-    for i=1,5 do
-        Paint.face(k,w*(0.39-i*0.12),0.982,0.421,0.053+i*0.013,0.006,0xab8254,7-i*3)
-    end
+    Paint.face(k,w*0.37,0.983,0.422,0.12,0.006,0xab8254,4)
+    Paint.face(k,w*0.36,0.972,0.422,0.064,0.004,0x96693f,-3)
+    Paint.face(k,-w*0.17,0.997,0.422,0.092,0.008,0xab8254,-7)
 end
 
 -- Twin turntables flank a mixer, with the controls facing the booth.
@@ -114,6 +116,7 @@ local function cocktails(k)
     k:box(0,0.49,-2.83,barWidth,0.96,0.62,green)
     k:box(0,1.83,-3.08,barWidth,1.74,0.12,M.glass+0x775d45)
     for i=0,3 do
+        k:post((i-1.5)*1.38,1.02,-2.62,0.023,1.62,gold)
         k:box(0,0.99+i*0.56,-2.83,barWidth,0.06,0.62,gold)
         k:box(0,0.96+i*0.56,-2.516,barWidth-0.1,0.021,0.025,opal)
     end
@@ -131,9 +134,9 @@ local function cocktails(k)
     k:post(0.69,1.27,-0.14,0.036,0.03,0xaca99f)
 end
 
-function Finch.draw(k)
+function Finch.draw(k,p)
     for _,pair in ipairs(lounges) do shell(k:at(pair[1]*6.99,1.32,pair[2],-90*pair[1])) end
-    ballroom(k:at(0,0,-9))
+    ballroom(k:at(0,0,-9),p.brand)
     booth(k:at(deck,0,-9,-90))
     cocktails(k:at(bar,0,-14.8))
 end

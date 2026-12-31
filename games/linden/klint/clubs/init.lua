@@ -1,0 +1,86 @@
+local Sites = require("games.linden.klint.clubs.sites")
+local Shell = require("games.linden.klint.clubs.shell")
+local Front = require("games.linden.klint.clubs.front")
+local Frame = require("games.linden.scenery.city.frame")
+local Structure = require("games.linden.klint.hospitality.structure")
+local Rooms = require("games.linden.klint.houses.rook_rooms")
+local rooms = require("games.linden.placements.shop_rooms")
+local designs = {
+    rubyrooms=require("games.linden.klint.clubs.ruby"),
+    aftercut=require("games.linden.klint.clubs.aftercut"),
+    velvetfinch=require("games.linden.klint.clubs.finch"),
+}
+local Clubs = {sites=Sites}
+
+-- Only claim the three unoccupied ground floors at their surveyed thresholds.
+function Clubs.replace(b)
+    local site = Sites[b.address]
+    if not site then return end
+    assert(not (b.rebuilt or b.store or b.shop or b.homes or b.levels or b.frontage.brand),b.address)
+    assert(b.facing==1 and b.z+b.d/2==site.origin.z,b.address)
+    assert(math.abs(b.x-site.origin.x)+7<b.w/2 and b.d>Shell.back,b.address)
+    b.club = site
+    return true
+end
+
+function Clubs.install(objects)
+    for _,p in ipairs(Sites) do
+        Structure.entrance(objects,p.origin)
+        local site = objects:group(p.origin)
+        designs[p.id].furnish(site)
+        rooms(site,nil,Shell.seam,true)
+    end
+end
+
+-- All three buildings fit inside their own tile. Ruby shares its tile with Lowell.
+function Clubs.populate(cell)
+    for _,b in ipairs(cell.houses) do
+        if b.club then
+            cell.clubHouse = b
+            Shell.fit(cell,b,designs[b.club.id])
+        end
+    end
+end
+
+local stage = designs.rubyrooms.stage
+local ruby = Sites["7 East Cut Avenue"].origin
+function Clubs.ground(x,z)
+    if math.abs(x-ruby.x-stage.x)<=stage.w/2 and math.abs(z-ruby.z-stage.z)<=stage.d/2 then
+        return stage.y
+    end
+end
+
+function Clubs.draw(g,cell,detail)
+    local b = cell.clubHouse
+    if not b then return end
+    Shell.block(g,cell,b,detail)
+    if detail>1 then return end
+    local p = b.club
+    local k = Frame.new(g,cell,p.origin,detail)
+    local first = g:vertexCount()
+    Shell.room(k,p)
+    Front.draw(k,p)
+    designs[p.id].draw(k,p)
+    g:wallUV(first,b.x-cell.x,b.y,b.z-cell.z,b.w,b.d)
+end
+
+function Clubs.label(fonts,cell)
+    if cell.clubHouse then Front.label(fonts,cell.clubHouse.club) end
+end
+
+-- The shaded halls stay lit at noon. Ruby Alley's own circuit lights both ends of its passage.
+function Clubs.lights(renderer,cell,power)
+    if not cell.clubHouse then return end
+    local p = cell.clubHouse.club
+    local o = p.origin
+    local function lamp(x,y,z,r,color,intensity)
+        renderer:light(o.x+x,y,o.z+z,r,color,intensity,true)
+    end
+    designs[p.id].lights(lamp)
+    Rooms.lights(renderer,o.x,o.z-Shell.seam+Rooms.seam)
+    if power>0 and p.id~="rubyrooms" then
+        lamp(0,2.52,1.58,5.6,p.light,1.68*power)
+    end
+end
+
+return Clubs
