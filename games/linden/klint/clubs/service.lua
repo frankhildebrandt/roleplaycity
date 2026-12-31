@@ -21,9 +21,9 @@ function Service.lean(work,top,t,busy)
     for i=1,4 do shape[i] = shape[i]-0.26*play*max(0,sin(6.6*t+0.7*i))^3 end
 end
 
--- Stroke a linen napkin flat towards the guest. Offer the finished drink with an open palm while someone watches.
-function Service.smooth(work,top,t,busy)
-    local right,offer = work.right,(1-busy)*Pose.ease(sin(0.45*t),0.45,0.8)
+-- Stroke a linen napkin flat, also while looking around. Offer the finished drink with an open palm to a guest only.
+function Service.smooth(work,top,t,_,guest)
+    local right,busy,offer = work.right,1-guest,guest*Pose.ease(sin(0.45*t),0.45,0.8)
     local lift = 0.022*busy*max(0,-cos(1.5*t))+0.12*offer
     work:touch(work.left,"palm",0.2,top,0.41,0.25)
     work:touch(right,"cloth",0.14+0.13*offer,top+work.fold.height+lift,0.43+0.035*busy*sin(1.5*t)+0.04*offer,

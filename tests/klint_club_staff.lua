@@ -77,6 +77,18 @@ local function points(pose,path,name)
     return all
 end
 
+-- Add whatever is really placed on the counter, so that the hands keep clear after a rearrangement as well.
+local function clutter(bar,site,top)
+    for _,item in ipairs(world.objects.all) do
+        local x,z,b = item.x-site.origin.x,item.z-site.origin.z,item.shape.bounds
+        if b and math.abs(item.y-top)<0.05 and math.abs(x)<7 and z<0 and z> -18 then
+            local c,s = math.abs(item.c),math.abs(item.s)
+            bar.things[#bar.things+1] = {x+b.x*item.c+b.z*item.s,z+b.z*item.c-b.x*item.s,
+                (b.w*c+b.d*s)/2,(b.d*c+b.w*s)/2}
+        end
+    end
+end
+
 local function skins(avatar)
     local hands = points(avatar.pose,("assets/characters/%s.glb"):format(avatar.look.body==1 and "male" or "female"),"skinHands")
     local clothes = {}
@@ -366,6 +378,72 @@ local function greetings(bartenders,set)
     end
 end
 
+-- Work for three minutes at 30 Hz. Count the frames with an open palm and those spent looking up from the work.
+local function evening(post,avatars,guest)
+    local set = Bartenders.new()[post]
+    local right,offered,offers,up,low,high = nil,0,0,0,9,-9
+    for frame=0,5400 do
+        local before = right and right.roll or 0
+        Bartenders.perform(set,200+frame/30,avatars)
+        right = set.work.right
+        if right.roll>0.05 then offered = offered+1 end
+        if right.roll>1.7 then
+            if before<=1.7 then offers = offers+1 end
+            assert(not guest or gaze(set,guest.x,guest.eyeY,guest.z)<25,set.actor.name.." offers without a look")
+        elseif not guest and set.watch>0.95 then
+            up,low,high = up+1,math.min(low,right.z),math.max(high,right.z)
+        end
+    end
+    return offered,offers,up,high-low
+end
+
+-- Follow the hand of a bartender whose guest leaves in the middle of an offer.
+local function farewell(post,guest)
+    local set,x,y,z,speed,left = Bartenders.new()[post],nil,nil,nil,nil,nil
+    for frame=0,5400 do
+        Bartenders.perform(set,200+frame/30,left and {} or {guest})
+        local hand = set.work.right
+        left = left or hand.roll>1 and frame or nil
+        local now = x and 30*math.sqrt((hand.x-x)^2+(hand.y-y)^2+(hand.z-z)^2) or 0
+        if left and frame>left then
+            assert(now<0.6 and math.abs(now-speed)<0.25,set.actor.name.." snatches the hand back")
+        end
+        if left and frame>left+60 then return assert(hand.roll<0.05,set.actor.name.." keeps offering") end
+        x,y,z,speed = hand.x,hand.y,hand.z,now
+    end
+    error(set.actor.name.." never offers")
+end
+
+-- An open palm is meant for someone at the bar, not for the empty room, another storey or the staff side.
+local function hospitality(post)
+    local a = Bartenders.new()[post].actor
+    local c,s = math.cos(a.yaw),math.sin(a.yaw)
+    local function someone(ahead,ground,right)
+        return {motion={x=a.x-ahead*s+(right or 0)*c,z=a.z-ahead*c-(right or 0)*s,ground=ground or 0,eyeY=1.27}}
+    end
+    local crowd = {}
+    for i=1,128 do crowd[i] = someone(4+i%11,0,i%7-3) end
+    local empty = {nobody={},["an upper floor"]={someone(1.64,4)},["a cellar"]={someone(1.64,-3)},
+        ["the staff side"]={someone(-0.6)},["the counter"]={someone(0.72)},["the dance floor"]=crowd}
+    for place,avatars in pairs(empty) do
+        local offered,_,up,stroke = evening(post,avatars)
+        assert(offered==0,("%s offers a drink to %s in %d of 5400 frames"):format(a.name,place,offered))
+        assert(up>600 and stroke>0.06,a.name.." rests instead of looking around at work")
+    end
+    local seats = 0
+    for _,item in ipairs(world.objects.all) do
+        local x,z = item.x-a.x,item.z-a.z
+        if item.shape.id=="kneipe_barhocker" and x*x+z*z<2.6^2 then
+            local guest = {motion={x=item.x,z=item.z,ground=0,eyeY=1.27}}
+            local _,offers = evening(post,{guest},guest.motion)
+            assert(offers>=8,a.name.." forgets a guest")
+            farewell(post,guest)
+            seats = seats+1
+        end
+    end
+    assert(seats>=2)
+end
+
 local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
 assert(#bartenders==3 and #Fixtures.new().bartenders==3)
 for i,site in ipairs(Sites) do
@@ -379,8 +457,10 @@ for i,site in ipairs(Sites) do
         outfits[key] = true
     end
     presence(set,site,bars[site.id])
+    clutter(bars[site.id],site,set.post.top)
     shift(bartenders,set,site,bars[site.id])
     greetings(bartenders,set)
+    if set.post.work=="smooth" then hospitality(i) end
     performance(djs,djs[i],site,decks[site.id])
 end
 print("Klint clubs · 3 bartenders and 3 DJs with hands on their work and clear walkways")
