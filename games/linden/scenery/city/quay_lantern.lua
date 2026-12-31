@@ -33,6 +33,16 @@ local function scuffs(k, side)
     end
 end
 
+-- Clip the flared glass of Props.lamp between a bronze seat and the drip edge of the roof.
+local function cage(k)
+    k:post(0,4.005,0, 0.306,0.051,bronze,0.253,8)
+    k:post(0,4.534,0, 0.362,0.056,patina,0.433,8)
+    for s = -1, 1, 2 do
+        k:rod(0.224*s,4.045,0, 0.352*s,4.566,0, 0.018,iron,3)
+        k:rod(0,4.045,0.224*s, 0,4.566,0.352*s, 0.018,iron,3)
+    end
+end
+
 -- Sleeve the original conical base. The bronze shoulder closes around the eight-sided shaft.
 return function(g, x, z)
     local k = Frame.new(g, origin, {x=x, y=0, z=z, yaw=0}, 0)
@@ -41,4 +51,5 @@ return function(g, x, z)
     k:post(0,0.459,0, 0.154,0.065,patina,0.146,8)
     k:post(0,0.519,0, 0.15,0.052,bronze,0.091,8)
     scuffs(k,x < 0 and -1 or 1)
+    cage(k)
 end

@@ -4,7 +4,7 @@ local iron, navy, verdigris = M.iron + 0x294345, M.iron + 0x314d60, M.iron + 0x4
 local brass, copper = 0xcda265, 0xb86c43
 
 -- Local height and reach of the light under the lens, radius, glass colour and output.
-local market = {3.94, 0, 8.2, 0xffbf79, 1.12}
+local market = {3.94, 0, 6.15, 0xffbf79, 1.55}
 local harbour = {3.69, 0.94, 8.4, 0xffdfb8, 1.05}
 local street = {3.69, 0.72, 7.35, 0xffd49a, 1.13}
 Lanterns.garden = {3.8, 0.72, 8.4, 0xffbc73, 1}

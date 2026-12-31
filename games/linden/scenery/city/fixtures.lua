@@ -10,7 +10,7 @@ local Neighbours = require("games.linden.scenery.city.neighbours")
 local Fountain = require("games.linden.scenery.city.fountain")
 local farmshop = {2.06, 0.9, 2.19, draw = require("games.linden.scenery.city.farmshop")}
 local kiosk = {3.71, 2.48, 3.48, draw = require("games.linden.scenery.city.kiosk"),
-    sign = {2.837, 1.344, 0.391}, light = {2.125, 0.32, 4.3, 0xffdda4, 0.76}}
+    sign = {2.837, 1.344, 0.391}, light = {2.125, 0.32, 3.35, 0xffdda4, 0.88}}
 
 -- Each footprint is given in its local frame. Festoon cables remain walkable underneath. What a car can knock over
 -- carries its mass in kilograms.
