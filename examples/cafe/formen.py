@@ -51,14 +51,33 @@ TINTS = {
 }
 
 
+def sheet(points, uv, width, thickness, crease):
+    """Close a bent rectangular grid with a matching underside and a narrow edge."""
+    n = len(points)
+    faces = []
+    for i in range(n - width):
+        if (i + 1) % width:
+            faces.extend(((i, i + 1, i + width), (i + 1, i + width + 1, i + width)))
+    faces += [(c + n, b + n, a + n) for a, b, c in faces]
+    edge = [*range(width), *range(2 * width - 1, n, width),
+            *range(n - 2, n - width, -1), *range(n - width, 0, -width)]
+    for a, b in zip(edge, edge[1:] + edge[:1]):
+        faces.extend(((a, a + n, b), (b, a + n, b + n)))
+    underside = [(x, y, z - thickness) for x, y, z in points]
+    return mesh(points + underside, faces, uv0=uv * 2, crease_deg=crease)
+
+
 class Werk:
     def __init__(self, name):
         self.model = Asset(name)
         self.materials = set()
         self.groups = set()
 
-    def texture(self, name, image):
-        self.model.material(name, base_color="#FFFFFF", base_map=image, roughness=1, metallic=0)
+    def texture(self, name, image, *, roughness=1, finish=None, normal=None):
+        """A packed finish controls occlusion, roughness and metal on the same UVs as the print."""
+        self.model.material(name, base_color="#FFFFFF", base_map=image, roughness=roughness,
+                            metallic=1 if finish is not None else 0, mr_map=finish,
+                            occlusion_map=finish, normal_map=normal)
         self.materials.add(name)
 
     def put(self, name, shape, at, group="body", turn=None):

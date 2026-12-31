@@ -34,19 +34,14 @@ def palette(out, colours):
 
 
 def level(out, src, mesh, transform, index):
+    """Keep authored finishes and the integer zero of the original matte GLBs."""
     materials = Materials(src, out)
     colours, batches = {}, {}
     for primitive in mesh["primitives"]:
         pbr = src.element("materials", primitive["material"])["pbrMetallicRoughness"]
         if "baseColorTexture" in pbr:
-            # The game samples the baked albedo. Keep full PBR maps in the source build.
-            material = src.doc["materials"][primitive["material"]]
-            material.clear()
-            material["pbrMetallicRoughness"] = {
-                "baseColorTexture": pbr["baseColorTexture"],
-                "metallicFactor": 0,
-                "baseColorFactor": pbr.get("baseColorFactor", [1, 1, 1, 1]),
-            }
+            if pbr.get("metallicFactor") == 0:
+                pbr["metallicFactor"] = 0
             i, _ = materials.resolve(primitive)
             if i not in batches:
                 batches[i] = Batch(out, i, True)
