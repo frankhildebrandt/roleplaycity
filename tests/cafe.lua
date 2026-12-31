@@ -55,6 +55,30 @@ for _, item in ipairs(world.objects.all) do
 end
 assert(tables == 5 and chairs == 2 * tables)
 
+-- A bouquet stands on the 84 mm well inside each open vase, including the one at the bar.
+local bouquets = 0
+for _, vase in ipairs(cafe) do
+    if vase.shape.id == "blumenvase" then
+        local top = near(vase.y, 0.779) and "bistrotisch" or "tresenmodul"
+        local support, stems
+        for _, item in ipairs(cafe) do
+            if item.shape.id == top then
+                local box = Objects.volume(item, item.shape.bounds)
+                if math.abs(vase.x - box.x) + 0.074 < box.rx and math.abs(vase.z - box.z) + 0.074 < box.rz then
+                    support = near(vase.y, box.y + box.h)
+                end
+            elseif item.shape.id == "tulpen" and near(vase.x, item.x) and near(vase.z, item.z) then
+                assert(not stems and near(item.y, vase.y + 0.084))
+                assert(#item.shape.colliders == 0 and item.range == vase.range)
+                stems = true
+            end
+        end
+        assert(support and stems and #vase.shape.colliders == 0)
+        bouquets = bouquets + 1
+    end
+end
+assert(bouquets == tables + 1)
+
 -- A loose detail must have its own clear spot at the height of its support.
 local function loose(id, height)
     local found

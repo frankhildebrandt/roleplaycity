@@ -1,4 +1,4 @@
-"""Check the shipped breakfast settings without a renderer or a modelling environment."""
+"""Check the shipped café settings without a renderer or a modelling environment."""
 
 import unittest
 from io import BytesIO
@@ -10,21 +10,25 @@ from building_surfaces import ROOT, layers, triangles
 from objects.glb import Source
 
 SETTINGS = ("cappuccino", "linde_tasse_leer", "linde_serviette", "linde_kruemel",
-            "linde_untersetzer", "linde_wasserglas", "linde_tablett")
+            "linde_untersetzer", "linde_wasserglas", "linde_tablett", "bistrotisch", "blumenvase", "tulpen")
 
 
 def model(name):
     return Source((ROOT / "assets/objects" / name / "model.glb").read_bytes())
 
 
+def pixels(source, texture):
+    image = source.doc["images"][source.doc["textures"][texture["index"]]["source"]]
+    return np.asarray(Image.open(BytesIO(source.view(image["bufferView"]))))
+
+
 def samples(source, part, texture):
     """Sample the finish at actual triangle centroids to catch misplaced UV islands."""
-    image = source.doc["images"][source.doc["textures"][texture["index"]]["source"]]
-    pixels = Image.open(BytesIO(source.view(image["bufferView"])))
+    image = pixels(source, texture)
     coords = np.array(source.read(part["attributes"]["TEXCOORD_0"], "TEXCOORD_0"))
     faces = np.array(source.read(part["indices"], "indices")).reshape(-1, 3)
-    x, y = ((coords[faces].mean(axis=1) % 1 * pixels.size).astype(int)).T
-    return np.asarray(pixels)[y, x].T / 255
+    x, y = ((coords[faces].mean(axis=1) % 1 * image.shape[1::-1]).astype(int)).T
+    return image[y, x].T / 255
 
 
 def piercing(edges, faces):
@@ -36,7 +40,7 @@ def piercing(edges, faces):
     for edge in edges:
         p, q = edge.reshape(2, 3)
         start, end = normal @ p - height, normal @ q - height
-        cuts = (start < -1e-8) & (end > 1e-8)
+        cuts = ((start < -1e-8) & (end > 1e-8)) | ((start > 1e-8) & (end < -1e-8))
         if not cuts.any():
             continue
         t = start[cuts] / (start[cuts] - end[cuts])
@@ -49,7 +53,7 @@ def piercing(edges, faces):
 
 
 class Breakfast(unittest.TestCase):
-    def test_closed_and_grounded(self):
+    def test_oriented_and_grounded(self):
         for name in SETTINGS:
             asset = model(name)
             self.assertEqual(len(asset.doc["meshes"]), 3)
@@ -67,10 +71,13 @@ class Breakfast(unittest.TestCase):
                     outward = np.cross(b - a, c - a)
                     self.assertTrue(((outward[:, None] * normals[indices]).sum(axis=2) > 0).all())
                     edges = np.stack((faces, np.roll(faces, -1, axis=1)), axis=2).reshape(-1, 6)
+                    self.assertFalse(piercing(edges, faces))
+                    if name == "tulpen":
+                        self.assertTrue(asset.doc["materials"][part["material"]]["doubleSided"])
+                        continue
                     directed, counts = np.unique(edges.round(7), axis=0, return_counts=True)
                     self.assertTrue((counts == 1).all())
                     self.assertEqual(set(map(tuple, directed)), set(map(tuple, np.roll(directed, 3, axis=1))))
-                    self.assertFalse(piercing(edges, faces))
 
     def test_supports_and_contents(self):
         top = {

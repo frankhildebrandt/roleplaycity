@@ -43,7 +43,9 @@ Der [Aufbau am Lindenkai](../games/linden/placements/cafe.lua) enthält alle 131
 | Nach dem Frühstück | `linde_tasse_leer`, `linde_serviette`, `linde_kruemel`, `linde_untersetzer`, `linde_wasserglas`, `linde_tablett` |
 | Pflanzen | `blumenvase`, `tulpen`, `pflanzkuebel`, `zitrusbaum` |
 
-Ein Modul der Theke ist 6,4 / 3 m breit. Die Arbeitsfläche liegt bei 1,08 m, die Tischplatte bei 0,779 m. Die Böden der Vitrine liegen 0,15 und 0,441 m über deren Standpunkt. Für die Kombinationen aus den Beispielen beginnen die Tulpen 0,084 m über dem Vasenboden und der Baum 0,55 m über dem Kübelboden.
+Ein Modul der Theke ist 6,4 / 3 m breit. Die Arbeitsfläche liegt bei 1,08 m, die Tischplatte bei 0,779 m. Die Böden der Vitrine liegen 0,15 und 0,441 m über deren Standpunkt. Der Baum beginnt 0,55 m über dem Kübelboden.
+
+Die [Vase](../examples/cafe/vase.py) ist 21 cm hoch. Die Schnittflächen der fünf [Tulpen](../examples/cafe/tulpen.py) sitzen auf ihrem Innenboden, 84 mm über der Standfläche. Setze beide Teile bei gleichem X und Z. Auf dem Bistrotisch erhält die Vase `lift = 0.779` und der Strauß `lift = 0.863`. Die Blüten tragen in den ersten beiden Detailstufen je sechs dünne, beidseitig sichtbare Blätter. Aus der Ferne bleibt der offene Kelch erhalten.
 
 Beide Tassenmodelle enthalten ihre Untertasse und belegen jeweils 20 cm Durchmesser. Die übrigen Teile lassen sich einzeln setzen. Der Untersetzer ist 4 mm dick, das Glas darauf steht bei `lift = 0.783`. Beim 44 × 30 cm großen Tablett liegt die ebene Ablage 9 mm über der Standfläche. Für die Tasse auf dem Tablett an der Theke gilt daher `lift = 1.089`. Alle sechs neuen Stücke haben ihren Ursprung auf der Standfläche und kommen ohne Kollisionsbox aus.
 
@@ -54,7 +56,8 @@ Die [fertigen Modelle](../assets/objects) liegen mit eingebetteten Texturen und 
 Die [Modellrezepte](../examples/cafe) verwenden Python 3.12 mit Greenware 0.1.7, NumPy und Pillow. Für die Siebträgermaschine wird zusätzlich Marmor 0.7.0 im Suchpfad benötigt. Die Schilder nutzen nach Verfügbarkeit Georgia und Arial, mit Ersatzschriften auf anderen Systemen. Der erste Aufruf erzeugt das Frühstück zur Prüfung unter `build/cafe-detail`, der zweite aktualisiert alle 34 Modelle im Projekt.
 
 ```sh
-python examples/cafe/build.py cappuccino linde_tasse_leer linde_serviette linde_kruemel \
+python examples/cafe/build.py bistrotisch blumenvase tulpen \
+    cappuccino linde_tasse_leer linde_serviette linde_kruemel \
     linde_untersetzer linde_wasserglas linde_tablett \
     --work build/cafe-detail --output build/cafe-detail/objects
 python examples/cafe/build.py
@@ -64,4 +67,6 @@ Die Zwischenstufe `build/cafe/<id>.glb` enthält benannte Detailstufen und gegeb
 
 Die [Glasur](../examples/cafe/spuren.py) und das [Tablett](../examples/cafe/tablett.py) nutzen für Verschattung, Rauheit und Metall eine gemeinsame [ORM-Karte](bauen.md#rauheit-metall-und-relief) je Modell. So teilen sich etwa Messinglöffel, Porzellan und Milchschaum eine Materialgruppe. Das Tablett trägt zusätzlich eine Normalenkarte für die Walnussmaserung. Das [Glas](../examples/cafe/wasser.py) hat eine offene Mulde und eine deckende Textur mit Lichtstreifen und Wasserlinie.
 
-`python tests/cafe_assets.py` prüft die installierten Spielmodelle in allen drei Detailstufen auf geschlossene Geometrie, Durchdringungen, Auflagehöhen und Materialwerte. `./build/roleplaycity test cafe` prüft Tür, Thekengang, alle zehn Plätze und die Abstände der Gedecke. Der Test läuft auch mit `LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/cafe.lua`. `./build/roleplaycity check3d workshop` prüft das Platzieren, Speichern und Verschieben auf Tischhöhe.
+Die [Marmorplatte](../examples/cafe/stein.py) nutzt einen einzigen Ausschnitt bis über die Fase. Über den Durchmesser der ebenen Fläche von 1,066 m erstrecken sich rund 942 Texel. Die Wischspuren ändern nur die Rauheit. Glanz und feine Vertiefungen am Messingrand teilen sich mit der Platte einen Atlas. Tisch, Vase und Tulpen benötigen je eine Materialgruppe pro Detailstufe.
+
+`python -m unittest discover -s tests -p 'cafe*.py'` prüft die installierten Spielmodelle in allen drei Detailstufen auf Durchdringungen, Auflagehöhen und Materialwerte. Die [Tests für den Salon](../tests/cafe_salon.py) erkennen auch wiederkehrende Marmormuster, fehlerhafte UVs und geschlossene Blüten beim Detailwechsel. `./build/roleplaycity test cafe` prüft Tür, Thekengang, alle zehn Plätze und die Abstände der Gedecke. Der Test läuft auch mit `LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/cafe.lua`. `./build/roleplaycity check3d workshop` prüft das Platzieren, Speichern und Verschieben auf Tischhöhe.
