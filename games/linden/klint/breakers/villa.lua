@@ -76,7 +76,7 @@ end
 
 local seeds = {[0]=9,0,14}
 
--- Closed houses and the skyline keep the simple glass pavilions.
+-- Closed houses keep the simple glass pavilions.
 local function masses(k,b,form)
     for n=0,#form do
         local m = form[n]
@@ -97,7 +97,7 @@ return function(k,b)
     local base = lived and 0.04 or 0.15
     k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,p.stone)
     if lived then dwelling(k,b,form)
-    elseif b.residents and k.detail==2 then elevation(k,b,form,x,wing,base)
+    elseif b.residents then elevation(k,b,form,x,wing,base)
     else masses(k,b,form) end
     if b.variant==2 then
         local m = form[1]
