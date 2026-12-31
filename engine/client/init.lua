@@ -111,7 +111,7 @@ function Client:action(action)
 end
 
 function Client:poll(dt)
-    local session = self.session
+    local session, still = self.session, self.scene and self.scene.still
     session:poll(function(id, gain, packet, line, sequence)
         local speaker, listener = session.players[id], session.players[session.id]
         if line == Protocol.radio then
@@ -122,13 +122,17 @@ function Client:poll(dt)
             return self.voice:direct(line, packet, sequence, receiver and receiver(session.inbox.call))
         end
         -- Voice and door snapshots travel on independent channels.
-        self.world.open = session.open
+        if not still then self.world.open = session.open end
         if not self.game.voice or not listener or not speaker then return end
         local audible, rise, muffle, source = self.game.voice.gain(self.world, speaker, listener, self.actors.visible)
         if audible > 0 then
             self.voice:receive(speaker, listener, self.camera, math.min(gain, audible), packet, sequence, rise, muffle, source)
         end
     end)
+    -- Keep receiving snapshots and sound. Only presentation is held while a photograph accumulates.
+    if still and not session.closed and session.players[session.id] and not session.inbox.paused then
+        return self.actors.visible[session.id]
+    end
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
@@ -243,7 +247,7 @@ function Client:control(dt)
         end
     end
     local replication, stamp = self.session.replication, nil
-    if replication and replication.steer then
+    if replication and replication.steer and not (self.scene and self.scene.still) then
         local id = self.session.id
         stamp = replication:steer(self.session.players[id], self.actors.visible[id], dt, x, z, run, control)
     end
@@ -287,7 +291,7 @@ function Client:render(time, capture)
             actor.level = self.voice:level(id ~= player.id and source or nil)
             if id ~= player.id then actor.level = math.max(actor.level, self.voice:level(-id)) end
         end
-        if self.style.packages then self.style.packages(self, self.session.players[player.id]) end
+        if self.style.packages and not self.scene.still then self.style.packages(self, self.session.players[player.id]) end
         local defer = window.backend ~= nil
         local warmup = self.photos and self.photos:prepare(self, player)
         afterSubmit = self.scene:update(player, self.actors.visible, time, warmup or capture ~= nil, defer)

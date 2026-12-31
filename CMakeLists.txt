@@ -129,12 +129,17 @@ target_link_libraries(crop-test PRIVATE rpc-cloth rpc-runtime raylib)
 add_test(NAME crop COMMAND crop-test)
 set_tests_properties(crop PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
+add_executable(photo-samples-test tests/photo_samples.cpp native/photo/samples.cpp)
+target_link_libraries(photo-samples-test PRIVATE rpc-runtime)
+add_test(NAME photo-samples COMMAND photo-samples-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
     native/photo/encode.cpp
+    native/photo/samples.cpp
     native/audio/device.cpp
     native/audio/binaural.cpp
     native/audio/tone.cpp

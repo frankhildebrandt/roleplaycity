@@ -196,6 +196,7 @@ end
 
 function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
+    if camera.free then sx, sz = 0, 0 end
     local items = camera.overview and self.overview or self.nearby
     local moved, hidden = self.dynamic and self.dynamic.moved, self.dynamic and self.dynamic.hidden
     if renderer.group and not (self.onerror or camera.overview or camera.prediction or self.hidden or self.preview) then

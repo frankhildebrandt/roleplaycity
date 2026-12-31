@@ -11,7 +11,14 @@ function View.lens(camera, fov, aspect)
     local level = sqrt(fx*fx + fz*fz)
     local rx, rz = -fz / level, fx / level
     local high = math.tan(math.rad(fov) / 2)
-    return {eye = eye, right = {rx, 0, rz}, up = {-rz * fy, level, rx * fy}, ahead = {fx, fy, fz},
+    local right, up = {rx, 0, rz}, {-rz * fy, level, rx * fy}
+    if camera.roll and camera.roll ~= 0 then
+        local c, s = math.cos(camera.roll), math.sin(camera.roll)
+        for i = 1, 3 do
+            right[i], up[i] = c*right[i] - s*up[i], c*up[i] + s*right[i]
+        end
+    end
+    return {eye = eye, right = right, up = up, ahead = {fx, fy, fz},
             wide = high * aspect, high = high}
 end
 

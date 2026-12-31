@@ -6,8 +6,14 @@
 
 | Im Sucher | Wirkung |
 | --- | --- |
-| Rechte Maustaste ziehen oder Pfeiltasten | Bildausschnitt drehen und neigen |
-| Mausrad | Abstand ändern |
+| W, A, S, D | In Blickrichtung fliegen und seitlich versetzen |
+| Leertaste, Strg | Steigen und sinken |
+| Umschalt, C | Schnell fliegen oder fein ausrichten |
+| Rechte Maustaste ziehen oder Pfeiltasten | Blick drehen und neigen |
+| Q, E | Kamera um die Blickachse rollen |
+| X, R | Horizont begradigen oder zur Figur zurückkehren |
+| Mausrad | Bildwinkel zwischen 10° und 100° ändern |
+| B | Für Ultra zwischen 100 %, 200 % und 400 % Renderauflösung wechseln |
 | 1, 2, 3 | Full HD, 4K oder 8K im Seitenverhältnis 16∶9 |
 | H | Die eigene Figur samt Schatten für das Foto ein- oder ausblenden |
 | U | Zwischen Ultra und der persönlichen Spielgrafik wechseln |
@@ -15,13 +21,17 @@
 | Tab | Letzte Aufnahme dieser Sitzung ansehen |
 | Esc | Zurück ins Spiel. Bei der Freigabe zurück zur Vorschau |
 
-Das Spiel läuft weiter. Bei einer Aufnahme im Sucher ruht die Steuerung der eigenen Figur. Auf dem Server läuft die Zeit für alle weiter. Stelle dein Auto vor einer Aufnahme ab.
+Im Mehrspielerbetrieb kann die Kamera bis zu zehn Meter vom Kopf der eigenen Figur wegfliegen. Wände, geschlossene Türen, Decken und der Boden begrenzen den Flug. Der Weg der Kamera und die direkte Verbindung zur Figur müssen frei bleiben. Mit der Discord-Rolle **Serverleitung** und im lokalen Labor kannst du frei fliegen. Die Freigabe zum Teilen auf Discord bleibt an die Serverrolle gebunden.
+
+Im Sucher ruht die Steuerung der eigenen Figur. Auf dem Server läuft das Spiel weiter. Stelle dein Auto vor einer Aufnahme ab. Mit **Esc** kannst du eine laufende Belichtung abbrechen.
 
 ## Bild und Ausschnitt
 
-Die Ecken markieren die Aufnahme. Im Sucher bleiben beim Wechsel auf Ultra die gewählte Perspektive und die persönlichen Audioeinstellungen erhalten. Ultra verwendet volle Sichtweite und Detaildistanz, feine Texturen, Schatten, Wolken, Materialeffekte und TAA. Der Bewegungsunschärfe-Regler wirkt sich nur bei Spielgrafik aus. Die normale Grafikkonfiguration wird nach dem Auslösen oder Schließen wiederhergestellt. Das Wetter bleibt erhalten.
+Die Ecken markieren den 16∶9-Ausschnitt. Ultra wählt volle Sichtweite, hohe Detaildistanz, feine Texturen, Schatten, Wolken und Materialeffekte. Die Vorschau verwendet TAA. Beim Auslösen hält der Client die Szene fest und tastet jedes Pixel an mehreren Positionen ab. Die Bewegungsunschärfe bleibt dabei aus. Nach der Aufnahme oder beim Schließen gelten wieder deine Grafikeinstellungen.
 
-Die ausgelieferten Grafiktreiber Metal und Vulkan erstellen für Ultra ein eigenes Bild außerhalb des Fensters. Die Szene bekommt acht Bilder zum Aufbau der zeitlichen Kantenglättung. Die Renderauflösung beträgt 150 % je Achse, soweit das Gerät dies unterstützt. Für Full HD beträgt die Ausgabe des Renderers 1920 × 1080, für 4K und 8K 3840 × 2160. Für **8K** vergrößert der Client diese Aufnahme auf **7680 × 4320**. Bei Spielgrafik und im OpenGL-Referenzmodus stammen die Pixel aus dem mittigen 16∶9-Ausschnitt des aktuellen Fensters. Die PNG-Kodierung erfolgt im Hintergrund. Bei knappem Grafikspeicher helfen Spielgrafik und eine kleinere Ausgabe.
+Auf Metal und Vulkan startet der Fotomodus mit **8K und 400 %**. Die Prozentzahl gilt pro Achse. Bei 200 % kommen vier und bei 400 % sechzehn Lichtproben auf jeden Ausgabepixel. Für 8K setzt der Client vier versetzte 4K-Raster zu **7680 × 4320** Pixeln zusammen. Bei 400 % braucht das 64 Durchgänge. Ein Balken zeigt den Fortschritt. Helligkeiten werden in linearem Licht gemittelt, anschließend speichert der Client das PNG im Hintergrund.
+
+Für eine schnellere Aufnahme wähle mit **B** eine niedrigere Stufe oder mit **1** eine kleinere Ausgabe. Bei Spielgrafik und im OpenGL-Referenzmodus verwendet der Client den mittigen Ausschnitt des aktuellen Fensters und skaliert ihn auf die gewählte Größe.
 
 ## Über den Lindenboten teilen
 
@@ -32,7 +42,7 @@ Der Spielserver prüft die Rolle vor und nach der Übertragung. Der Lindenbote p
 ## Lokale Prüfung
 
 ```sh
-ctest --test-dir build-gpu -R 'photos|permissions|admissions' --output-on-failure
+ctest --test-dir build-gpu -R 'photos|photo-samples|projection|permissions|admissions' --output-on-failure
 RPC_PHOTO_DIRECTORY=build-gpu/fototest build-gpu/roleplaycity check3d photos
 python3 tests/photo_framing.py build-gpu/fototest
 RPC_PHOTO_DIRECTORY=build-gpu/fotopixel build-gpu/roleplaycity check3d photo_pixels

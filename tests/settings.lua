@@ -231,9 +231,15 @@ assert(speakers.spatial == 2 and speakers.voice == beforeSpatial.voice and speak
 -- Preserve the audio digit at the end of a real 2026.12.45 profile.
 local low45 = Options.read("U11132121131331211176767122111123112")
 assert(Presets.index(low45) == 1 and low45.voice == 3 and low45.spatial == 2)
-local photo = require("games.linden.photos.quality")({values = low45}, 16/9, true)
+local quality = require("games.linden.photos.quality")
+local original = Options.pack(low45)
+local finder = quality({values = low45})
+local photo = quality({values = low45}, true)
 assert(photo.film.mirrors and photo.film.skyline and photo.film.steam and photo.film.iris and photo.film.billows)
-assert(photo.scale == 1.5 and Presets.index(low45) == 1 and low45.spatial == 2)
+-- The spatial grid supplies the extra resolution. Each ray needs a full, unjittered render target.
+assert(finder.antialias == 3 and photo.antialias == 0 and photo.scale == 1 and photo.motion == 0)
+assert(photo.range == 5 and photo.shadowSize == 4096 and photo.grain == 2048 and photo.moods)
+assert(Options.pack(low45) == original and Presets.index(low45) == 1 and low45.spatial == 2)
 -- The same holds for effects that came after 2026.12.50.
 local low50 = Options.read("U1113212113133121117676712211112311211111")
 assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and low50.flashes == 2)
