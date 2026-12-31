@@ -1,8 +1,8 @@
 local M = require("games.linden.scenery.materials")
-local Foliage = require("games.linden.scenery.nature.foliage")
 local Plants = require("games.linden.scenery.nature.plants")
 local Crate = require("games.linden.scenery.planter.crate")
 local row = require("games.linden.scenery.planter.row")
+local shrub = require("games.linden.scenery.planter.shrub")
 local Planting = {}
 local shells = {finance=M.concrete+0x626563,luxury=M.concrete+0xafa38c,terminal=M.concrete+0x86867b}
 local leaves = M.palette(M.leaves,{
@@ -23,10 +23,8 @@ function Planting.border(k,width,seed,coastal)
         local u = (width-0.74)*((i-1)/(n-1)-0.5)
         local v = 0.057*math.sin(phase)-0.04
         local x,z = k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c
-        local h = 0.21+0.07*math.sin(phase*1.7)
-        Foliage.tuft(k.g,x,k.y+h,z,0.36,h,phase,colors,3,5,k.detail==0)
+        shrub(k.g,x,k.y,z,0.36,0.42+0.14*math.sin(phase*1.7),phase,colors,5,k.detail==0 and 13 or nil)
         if k.detail==0 then
-            Foliage.spray(k.g,x,k.y+h,z,0.396,h*1.17,phase,colors,3,13)
             if coastal and i%3==1 then
                 Plants.patch(k.g,x,k.y,z,"sand",phase%23/23)
             elseif (i+seed)%3~=0 then

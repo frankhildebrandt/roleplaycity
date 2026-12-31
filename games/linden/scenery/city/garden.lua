@@ -4,6 +4,7 @@ local Trees = require("games.linden.scenery.nature.trees")
 local Foliage = require("games.linden.scenery.nature.foliage")
 local Crate = require("games.linden.scenery.planter.crate")
 local row = require("games.linden.scenery.planter.row")
+local shrub = require("games.linden.scenery.planter.shrub")
 local C = require("games.linden.scenery.traces.palette")
 local Garden = {}
 local tones = Materials.palette(Materials.leaves, {0x3a5435, 0x4c7039, 0x698744, 0x859e53, 0x99ac61})
@@ -45,9 +46,8 @@ function Garden.hedge(k, item)
     for i = -2, 2 do
         local seed = item.seed+i
         local x, z = k.x+i*0.803*k.c, k.z-i*0.803*k.s
-        local h = 0.519+(seed%5)*0.044
-        Foliage.tuft(k.g, x,k.y+h,z, 0.727,h,seed,tones,3,k.detail == 0 and 8 or 6,k.detail == 0)
-        if k.detail == 0 then Foliage.spray(k.g, x,k.y+h,z, 0.798,h*1.14,seed,tones,3,22) end
+        local near = k.detail == 0
+        shrub(k.g, x,k.y+0.19,z, 0.727,0.848+(seed%5)*0.088, seed, tones, near and 8 or 6, near and 22 or nil)
     end
 end
 
@@ -66,7 +66,10 @@ function Garden.lime(k, item)
     if k.detail ~= 0 then return end
     for i = 0, 7 do
         local a = i*math.pi/4
-        Foliage.spray(k.g, k.x+math.cos(a)*0.72,k.y+0.533,k.z+math.sin(a)*0.72, 0.4,0.29,i,tones,3,14)
+        local x, z = k.x+math.cos(a)*0.72, k.z+math.sin(a)*0.72
+        k.g:plant(x, k.y+0.486, z, 0.34, 1.5)
+        Foliage.spray(k.g, x,k.y+0.533,z, 0.4,0.29, i+item.seed, tones, 3, 14)
+        k.g:still()
     end
 end
 
