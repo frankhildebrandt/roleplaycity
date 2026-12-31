@@ -1,11 +1,50 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
-local road = require("games.linden.klint.lanes.profile").road
+local Profile = require("games.linden.klint.lanes.profile")
+local road = Profile.road
 local Paving = {}
 local frequency = {freight=38,mill=24,tenement=19,estate=16,quay=14,loft=11,finance=4,luxury=3,park=3}
+local growth = {freight=6,mill=9,tenement=12,estate=10,quay=7,loft=6,finance=1,luxury=1,park=12}
 local seam = M.asphalt+0x282522
 local patches = {Repairs.plattentausch,Repairs.nahtverguss,Repairs.stopfbeton,Repairs.kabelschlitz}
+local blades = M.palette(M.leaves,{0x4a5a32,0x758644,0x909e51})
+local dry = M.palette(M.leaves,{0x635c35,0x958347,0xada35e})
+local rubber, dust = M.wear+0x494741,M.wear+0x635e55
+
+-- A small rosette grows along the open joint. Each blade folds up from a root on the seam.
+local function weeds(k,seed,style)
+    local colors = (style=="mill" or style=="freight" or seed%5==1) and dry or blades
+    local size = 0.078+seed%5*0.014
+    k:tri(-0.034,0.006,-0.076, 0,0.006,0.214, 0.037,0.006,-0.122,M.soil+0x49432d)
+    for i=1,4+seed%3 do
+        local a = seed+i*2.4
+        local x,z = size*math.cos(a),size*math.sin(a)
+        local root,h = (i%3-1)*0.024,size*(0.39+i%3*0.26)
+        local u,v = x*0.43,root+z*0.43
+        k:tri(0,0,root, u-z*0.11,size*0.72,v+x*0.11, x,h,root+z,colors[1])
+        k:tri(0,0,root, x,h,root+z, u+z*0.11,size*0.72,v-x*0.11,colors[2+i%2])
+    end
+end
+
+-- A heel pivots towards the crossing and the following step leaves only part of its tread.
+local function scuff(k)
+    local y = 0.006
+    k:tri(-0.186,y,-0.037, -0.086,y,0.028, -0.053,y,0.001,dust)
+    k:tri(-0.086,y,0.028, 0.049,y,0.044, -0.053,y,0.001,rubber)
+    k:tri(-0.053,y,0.001, 0.049,y,0.044, 0.044,y,0.012,rubber)
+    k:tri(0.044,y,0.012, 0.049,y,0.044, 0.126,y,0.019,dust)
+    Paint.sheet(k,-0.015,y,-0.022,0.146,0.011,dust,-7)
+    Paint.sheet(k,0.63,y,-0.18,0.059,0.081,dust,9)
+    for i=0,2 do Paint.sheet(k,0.46+i*0.032,y,-0.153,0.016,0.071+i*0.009,dust,9) end
+end
+
+-- Continue the saw cut over the sloping stone to the exact end of the cable trench.
+local function trench(k)
+    Repairs.kabelschlitz(k:at(0,0,1.16,90))
+    k:tri(-0.115,0.037,0.042, -0.115,0.005,0.335, 0.115,0.005,0.335,seam)
+    k:tri(-0.115,0.037,0.042, 0.115,0.005,0.335, 0.115,0.037,0.042,seam)
+end
 
 -- A settlement crack starts at a joint and forks into a finer hairline.
 function Paving.crack(k,seed)
@@ -25,18 +64,37 @@ function Paving.lane(k,p,road)
 end
 
 -- Decorate one full slab or return true to cut the kerb beside it instead.
-function Paving.slab(k,s,t,x,step,seed,style)
+function Paving.slab(k,s,t,x,step,seed,style,first)
+    local chance = frequency[style]
+    if not chance then return end
     local roll = (seed*37+math.floor(x*19))%101
-    if roll>=(frequency[style] or 0) then return end
+    if roll>=chance then
+        if x==Profile.past and seed%5<3 then
+            local yaw = (s==1 and 0 or 180)-s*t*(6+seed%20)
+            local inset = (s==t and 1.5 or 1.34)+seed%5*0.024
+            scuff(k:at((x+0.51+seed%4*0.11)*s,0.15,(road+inset)*t,yaw))
+        elseif not first and roll<chance+growth[style] then
+            weeds(k:at(x*s,0.15,(road+0.53+seed%4*0.051)*t,t==1 and 0 or 180),seed,style)
+        end
+        return
+    end
     local center = (x+step)*s
     if style=="luxury" or style=="finance" or style=="park" then
         Paint.sheet(k,center,0.154,(road+1.14)*t,step*2-0.04,1.62,M.flags+0x8c877c)
     elseif seed%3==0 then
         return true
     elseif seed%3==1 then
-        Paving.crack(k:at((x+1.01)*s,0.15,(road+1.1)*t,s==1 and 0 or 180),seed)
+        local inset = s==t and 0.88 or 1.44
+        Paving.crack(k:at((x+1.01)*s,0.15,(road+inset)*t,s==1 and 0 or 180),seed)
     else
         local repair = patches[math.floor(seed/7)%#patches+1]
+        if repair==Repairs.kabelschlitz then
+            trench(k:at(center,0.15,road*t,t==1 and 0 or 180))
+            return
+        end
+        if repair==Repairs.plattentausch and (style=="tenement" or style=="estate") then
+            repair = Repairs.falschesformat
+        end
         repair(k:at(center,0.15,(road+0.9+seed%5*0.11)*t,seed%2*180))
     end
 end
