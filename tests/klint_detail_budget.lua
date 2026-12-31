@@ -33,6 +33,8 @@ function mesh:joint() self.count = self.count+2 end
 function mesh:vertexCount() return 3*self.count end
 function mesh:flag() end
 function mesh:hem() end
+function mesh:plant() end
+function mesh:still() end
 
 local function freight(g,cell,detail)
     if cell.freight then Freight.draw(g,cell,detail) end
