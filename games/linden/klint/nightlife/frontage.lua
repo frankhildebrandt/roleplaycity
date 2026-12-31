@@ -6,7 +6,7 @@ local ruby = 0x18e11d25
 -- Double-sided blades read from along the sidewalk, below the first fire escape.
 local function blade(k,v)
     local ink = 0x18000000+v.ink
-    k:box(0,0,0,0.15,1.3,1.12,v.paint)
+    k:box(0,0,0,0.15,1.3,1.12,v.color)
     k:box(0,0.6,0,0.17,0.04,1.12,ink)
     k:box(0,-0.6,0,0.17,0.04,1.12,ink)
     for s = -1,1,2 do
@@ -80,14 +80,13 @@ local function window(k,v)
     for s = -1,1,2 do k:box(s*1.45,1.71,0.45,0.043,1.96,0.068,brass) end
 end
 
-return function(k,v)
-    local color = M.iron+v.paint
+return function(k,v,club)
     local width = v.mark == "fan" and 10.08 or 6.32
-    k:box(0,1.92,0.12,10.4,3.84,0.34,color)
-    k:box(0,3.22,0.82,width,0.86,1.42,v.paint)
+    if not club or k.detail>1 then k:box(0,1.92,0.12,10.4,3.84,0.34,M.iron+v.color) end
+    k:box(0,3.22,0.82,width,0.86,1.42,v.color)
     k:box(0,2.83,1.54,width,0.037,0.045,0x18000000+v.light)
     if k.detail > 1 then return end
-    doors(k,v)
+    if not club then doors(k,v) end
     blade(k:at(-4.93,3.28,1.13),v)
     for s = -1,1,2 do
         window(k:at(s*3.23,0,0),v)
