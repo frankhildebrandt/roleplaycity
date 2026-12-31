@@ -57,12 +57,23 @@ local function darkening(covered, frost)
     else
         assert(wall > 1 and steel > 1, "Exposed surfaces stayed dry")
     end
-    return dry
+    return Picture.tone(dry, 0.125, 0.5)[2], wall
 end
 
-local south = darkening(false, 0)
-local north = shot(false, 0, 0, true)
-local difference = Picture.tone(south, 0.125, 0.5)[2] - Picture.tone(north, 0.875, 0.5)[2]
+-- Measure each face against its own dry and soaked colours so old stains cannot pass the drying test.
+local function concrete(north, wet)
+    return Picture.tone(shot(false, 0, wet, north), north and 0.875 or 0.125, 0.5)[2]
+end
+
+local south, southChange = darkening(false, 0)
+local north = concrete(true, 0)
+local northChange = north - concrete(true, 1)
+assert(northChange > 1, "The north wall stayed dry")
+local southHalf = (south - concrete(false, 0.5)) / southChange
+local northHalf = (north - concrete(true, 0.5)) / northChange
+print(("Remaining darkening at half wetness: south %.3f, north %.3f"):format(southHalf, northHalf))
+assert(northHalf > southHalf + 0.10, "The south wall should dry faster after rain")
+local difference = south - north
 print(("South minus north on dry concrete: %.2f"):format(difference))
 darkening(false, 0.1)
 darkening(true, 0)
