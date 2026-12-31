@@ -115,6 +115,8 @@ if arg[2] == "snow" then return require("tests.snow") end
 if arg[2] == "rainbow" then return require("tests.rainbow") end
 if arg[2] == "night" then return require("tests.night_graphics") end
 if arg[2] == "raindrops" then return require("tests.raindrops") end
+if arg[2] == "wet_ground" then return require("tests.wet_ground") end
+if arg[2] == "facade_wetness" then return require("tests.facade_wetness") end
 if arg[2] == "runoff" then return require("tests.runoff_graphics") end
 if arg[2] == "cloth" then return require(arg[3] and "tests.cloth_graphics" or "tests.cloth") end
 if arg[2] == "drift" then return require("tests.drift_graphics") end

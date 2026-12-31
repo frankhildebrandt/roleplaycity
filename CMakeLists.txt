@@ -119,6 +119,13 @@ target_include_directories(textile-test PRIVATE native)
 target_compile_definitions(textile-test PRIVATE RPC_GPU)
 add_test(NAME textile COMMAND textile-test)
 
+# The shader fixture uses Clang's vector swizzles.
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$")
+    add_executable(lamp-shadow-edges-test tests/lamp_shadow_edges.cpp)
+    target_compile_features(lamp-shadow-edges-test PRIVATE cxx_std_20)
+    add_test(NAME lamp_shadow_edges COMMAND lamp-shadow-edges-test)
+endif()
+
 add_library(rpc-cloth STATIC
     native/graphics/cloth/disk.cpp
     native/graphics/cloth/workshop.cpp
