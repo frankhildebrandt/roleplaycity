@@ -20,17 +20,18 @@ local lid = caseY+0.796
 
 -- Leave a working aisle behind the counter, open at both ends.
 local function bar(site)
+    local Shelves = require("games.linden.klint.clubs.shelves")
     site:row("kneipe_tresen",{x=-4.6,z=-3,count=3,dz=-1.8,yaw=90,lift=0.01})
     site:row("kneipe_barhocker",{x=-3.65,z=-3,count=4,dz=-1.2,yaw=-90,lift=0.01})
     site:place("kneipe_zapfanlage",{x=-4.78,z=-4.8,yaw=90,lift=1.066})
-    site:row("kneipe_wasserglas",{x=-4.8,z=-2.76,count=5,dz=-0.14,lift=1.066})
+    -- Three at the serving end and a pair beside the taps, clear of Tess's left hand.
+    for _,p in ipairs({{-4.84,-2.84,8},{-4.83,-2.97,-20},{-4.72,-2.92,16},{-4.85,-5.36,7},{-4.74,-5.41,-33}}) do
+        site:place("kneipe_wasserglas",{x=p[1],z=p[2],lift=1.066,yaw=p[3]})
+    end
     site:place("kneipe_pils",{x=-4.29,z=-3,lift=0.82})
     site:place("kneipe_knabberschale",{x=-4.31,z=-6.51,lift=0.82})
-    for _,z in ipairs({-3.9,-5.7}) do
-        site:place("kneipe_regal",{x=-6.62,z=z,yaw=90,lift=0.01})
-        for i,id in ipairs({"kaigold","roter_priel","sanddorn","wasserglas"}) do
-            site:row("kneipe_"..id,{x=-6.58,z=z+0.54-i%2*0.25,count=5,dz=-0.21,yaw=90,lift=0.99+(i-1)*0.48})
-        end
+    for i,z in ipairs({-3.9,-5.7}) do
+        Shelves.fill(site,-6.62,z,Shelves.aftercut[i])
     end
 end
 
