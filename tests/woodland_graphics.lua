@@ -4,8 +4,9 @@ local Templates = require("games.linden.editor.templates")
 local Style = setmetatable({}, {__index = require("games.linden.client")})
 local world = require("engine.world").new(Game.layout)
 local output = arg[3] or "build/woodland/views"
-local comparison = arg[5] == "referenz"
-assert(not arg[5] or comparison and arg[4] == "saege", "Only saege has a referenz comparison")
+local comparison = arg[5]
+assert(not comparison or arg[4] == "saege" and (comparison == "referenz" or comparison == "spiel"),
+       "Compare saege as referenz or spiel")
 assert(os.ensureDirectory(output))
 if comparison then
     window.open(840, 540, "Lindenholm · Vergleich", true)
@@ -17,6 +18,21 @@ end
 window.limit(0)
 local scene = require("engine.client.scene").new(world, Style, require("engine.client.fonts").new())
 local player, time = Game.spawn(1, "Nele"), 0
+local graphics
+if comparison == "spiel" then
+    graphics = require("tests.film")()
+    scene:configure(graphics)
+end
+
+-- The six lamp shadows are complete after 30 frames and the grass after 49. Steps of an eighth of
+-- a second also give the exposure eight seconds to forget the previous view.
+local function settle(actors, camera)
+    for _ = 1, 64 do
+        scene:render(player, actors, camera, time)
+        window.finish()
+        time = time + 1/8
+    end
+end
 
 -- Use the actual island, terrain heights, camera headings and renderer, including distant LODs.
 local function set(target)
@@ -46,12 +62,14 @@ local function set(target)
         player.x, player.z = eye.x, eye.z
         local camera = {eye = eye, target = aim, yaw = math.atan2(aim.x-eye.x, eye.z-aim.z)}
         Style.fov = fov
+        if graphics then graphics.fov = fov end
         world.environment = Game.environment.preview(hour or 14)
         time = time+2
         scene:update(player, actors, time, true)
         for i, visitor in pairs(actors) do
             for frame = 1, 18 do scene.avatars[i]:animate(visitor, time+frame/10, actors, world) end
         end
+        if graphics then settle(actors, camera) end
         local result = Bench.measure(scene)
         scene:render(player, actors, camera, time+1.8)
         local stats = result()
@@ -135,18 +153,19 @@ function views.quelle(shot, guest)
 end
 
 -- Repeat the LOD0 model preview from the same eye. The horizontal angle is 80 degrees at 14:9.
-local function reference(shot)
+local function compare(shot)
+    local detail = graphics and "spiel-detail-" or "detail-"
     for _, light in ipairs({{"tag", 14}, {"nacht", 21.5}}) do
         local name, hour = unpack(light)
-        shot("referenz-" .. name, -.06, -12.72, .86, .43, -19.8, 56.686727906, hour)
-        shot("detail-" .. name, .7, -17.2, 2.9, 1.1, -19.8, 50, hour)
+        shot(comparison .. "-" .. name, -.06, -12.72, .86, .43, -19.8, 56.686727906, hour)
+        shot(detail .. name, .7, -17.2, 2.9, 1.1, -19.8, 50, hour)
     end
 end
 
 assert(not arg[4] or views[arg[4]], "Unknown woodland location")
 for _, target in ipairs(require("games.linden.places.woodland")) do
     if not arg[4] or target.id == arg[4] then
-        local capture = comparison and reference or views[target.id]
+        local capture = comparison and compare or views[target.id]
         capture(set(target))
     end
 end
