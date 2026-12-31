@@ -131,10 +131,10 @@ float contact(thread const float3& center, thread const float3& normal, thread c
             break;
         }
         float2 param_1 = uv;
-        float2 _674 = renderUV(param_1);
-        int2 param_2 = int2(_674 * size);
-        float3 _679 = pointAt(param_2, _105, depthMap, depthMapSmplr);
-        float3 obstacle = _679;
+        float2 _669 = renderUV(param_1);
+        int2 param_2 = int2(_669 * size);
+        float3 _674 = pointAt(param_2, _105, depthMap, depthMapSmplr);
+        float3 obstacle = _674;
         float behind = obstacle.z - point.z;
         float hit = smoothstep(0.00200000009499490261077880859375, 0.01200000010430812835693359375, behind) * (1.0 - smoothstep(0.039999999105930328369140625, 0.070000000298023223876953125 + (0.180000007152557373046875 * travel), behind));
         hit *= (smoothstep(0.0, bias0, dot(obstacle - center, normal)) * smoothstep(0.0, 0.02500000037252902984619140625, edge));
@@ -207,7 +207,7 @@ float2 openSlice(thread const int2& texel, thread const float3& center, thread c
     }
     float ahead = n + fast::clamp(acos(fast::clamp(left.x, -1.0, 1.0)) - n, -1.57079601287841796875, 1.57079601287841796875);
     float behind = n + fast::clamp((-acos(fast::clamp(right.x, -1.0, 1.0))) - n, -1.57079601287841796875, 1.57079601287841796875);
-    float support = (left.y + right.y) + (left.y * right.y);
+    float support = fast::min(1.0, left.y + right.y);
     float param_14 = ahead;
     float param_15 = n;
     float param_16 = behind;
@@ -221,21 +221,21 @@ fragment rpc_main_out rpc_main(constant Draw& _105 [[buffer(0)]], texture2d<floa
     int2 place = int2(gl_FragCoord.xy);
     int2 texel = max((int2(2) * place), int2(1));
     int2 param = texel;
-    float3 _759 = pointAt(param, _105, depthMap, depthMapSmplr);
-    float3 center = _759;
+    float3 _754 = pointAt(param, _105, depthMap, depthMapSmplr);
+    float3 center = _754;
     float depth = -center.z;
     int2 size = int2(depthMap.get_width(), depthMap.get_height());
-    bool _770 = depth > 90.0;
-    bool _779;
-    if (!_770)
+    bool _765 = depth > 90.0;
+    bool _774;
+    if (!_765)
     {
-        _779 = any(size < int2(3));
+        _774 = any(size < int2(3));
     }
     else
     {
-        _779 = _770;
+        _774 = _765;
     }
-    if (_779)
+    if (_774)
     {
         out.finalColor = float4(1.0, fast::min(depth, 60000.0), 0.0, 0.0);
         return out;
@@ -253,7 +253,6 @@ fragment rpc_main_out rpc_main(constant Draw& _105 [[buffer(0)]], texture2d<floa
     float param_5 = facing;
     float param_6 = shift;
     float shade = contact(param_3, param_4, param_5, param_6, _105, depthMap, depthMapSmplr);
-    float plane = fast::max(9.9999997473787516355514526367188e-05, (-dot(normal, center)) / _105.lens.y);
     center += ((normal * 0.00150000001303851604461669921875) * depth);
     float open = 0.0;
     float close = 0.0;
@@ -273,15 +272,6 @@ fragment rpc_main_out rpc_main(constant Draw& _105 [[buffer(0)]], texture2d<floa
     }
     open = powr(fast::clamp(open / 2.0, 0.0, 1.0), 1.7000000476837158203125 + (0.699999988079071044921875 * close));
     open = mix(open, 1.0, smoothstep(54.0, 90.0, depth));
-    float _930;
-    if (facing > 0.0500000007450580596923828125)
-    {
-        _930 = plane;
-    }
-    else
-    {
-        _930 = -plane;
-    }
-    out.finalColor = float4(open, depth, shade, _930);
+    out.finalColor = float4(open, depth, shade, ((facing > 0.0500000007450580596923828125) ? 1.0 : (-1.0)) / depth);
     return out;
 }
