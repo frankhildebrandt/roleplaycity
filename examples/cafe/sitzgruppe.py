@@ -2,41 +2,50 @@
 
 from math import cos, pi, sin
 
-from oberflaechen import stone, upholstery, walnut
+import greenware as gw
+import numpy as np
+
+from oberflaechen import upholstery, walnut
+from stein import slab
+
+
+def table(profile, sides):
+    """Unfold the binding around the rim. Continue the planar marble down the bevel."""
+    part = gw.draw(gw.revolve(np.array(profile) / 1000, sides=sides, crease_deg=48))
+    corners = part.indices.ravel()
+    xyz, normals = part.positions[corners], part.normals[corners]
+    z = np.rint(1000 * xyz[:, 2])
+    levels = z.reshape(-1, 3)
+    low, high = levels.min(1).repeat(3), levels.max(1).repeat(3)
+    uv = part.uv0[corners] * (1024, -12) + (0, 1142)
+    backing = (low >= 693) & (high <= 718)
+    uv[backing, 1] = 1112 - 22*np.linalg.norm(xyz[backing, :2], axis=1) - 0.19*(z[backing]-693)
+    collar = (low == 117) | (low == 614)
+    uv[collar, 1] = 1067 - 1.4 * (z[collar] - low[collar])
+    brass = (low >= 718) & (high > 718) & (low < 756)
+    uv[brass, 1] = 1080 - (z[brass] - 718) * 1.26
+    stone = low >= 756
+    xy = xyz[stone, :2]
+    scale = 884 * (1 + (779 - z[stone]) / 539)
+    uv[stone] = 512 + xy * scale[:, None] * (1, -1)
+    normals[z == 779] = (0, 0, 1)
+    indices = np.arange(len(corners)).reshape(-1, 3)
+    return gw.mesh(xyz, indices, normals=normals, uv0=uv / (1024, 1152))
 
 
 def bistrotisch(k):
-    k.texture("marmor", stone())
-    k.lathe(
-        "tinte",
-        (0, 0, 0),
-        [
-            (0.303, 0),
-            (0.303, 0.018),
-            (0.297, 0.034),
-            (0.248, 0.062),
-            (0.134, 0.086),
-            (0.105, 0.158),
-            (0.072, 0.2),
-            (0.053, 0.62),
-            (0.11, 0.684),
-            (0.222, 0.704),
-            (0.222, 0.72),
-        ],
-        "fine",
-        sides=36,
-    )
-    for z, r in ((0.126, 0.122), (0.202, 0.074), (0.623, 0.068), (0.664, 0.096)):
-        k.disc("messing", (0, 0, z), r, 0.017, "fine")
-    k.disc("nuss", (0, 0, 0.711), 0.503, 0.036, "fine", sides=40)
-    k.lathe("messing", (0, 0, 0),
-            [(0.539, 0.718), (0.549, 0.724), (0.552, 0.736), (0.55, 0.75), (0.542, 0.758)], "fine", sides=56)
-    k.lathe("marmor", (0, 0, 0), [(0.539, 0.747), (0.539, 0.773), (0.533, 0.779)], "fine", sides=56)
-    for group, n in (("middle", 24), ("distant", 12)):
-        k.lathe("tinte", (0, 0, 0), [(0.303, 0), (0.298, 0.04), (0.11, 0.1),
-                                    (0.07, 0.2), (0.053, 0.62), (0.22, 0.715)], group, n)
-        k.disc("messing", (0, 0, 0.736), 0.552, 0.052, group, sides=n)
-        k.disc("marmor", (0, 0, 0.769), 0.539, 0.02, group, sides=n)
+    """Turn the foot, stem, backing, rolled brass and slab as one closed profile."""
+    image, orm, normal = slab()
+    k.texture("marmor", image, finish=orm, normal=normal)
+    fine = [(303, 0), (303, 18), (297, 34), (248, 62), (134, 86), (122, 117), (122, 134),
+            (72, 200), (53, 614), (66, 628), (110, 684), (222, 693), (503, 693), (503, 718),
+            (539, 718), (550, 725), (552, 736), (551, 749), (544, 756), (539, 756),
+            (539, 773), (533, 779)]
+    middle = [(303, 0), (298, 40), (110, 100), (70, 200), (53, 620), (222, 693),
+              (503, 693), (539, 718), (552, 736), (539, 756), (533, 779)]
+    distant = [(303, 0), (72, 147), (53, 620), (222, 693), (552, 718), (539, 756), (533, 779)]
+    for group, profile, sides in (("fine", fine, 48), ("middle", middle, 20), ("distant", distant, 16)):
+        k.put("marmor", table(profile, sides), (0, 0, 0), group)
     k.solid("platte", (0, 0, 0.3895), (1.01, 1.01, 0.779))
 
 

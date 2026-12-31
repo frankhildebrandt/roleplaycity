@@ -1,9 +1,27 @@
-"""Small, tileable base-colour textures for the opaque game shader."""
+"""Small repeating prints and surface utilities for the opaque game shader."""
 
 from math import cos, pi, sin, tau
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+
+def cloud(rng, grid, size, *, wrap=False):
+    """Interpolate seeded mineral or glaze variation at the requested grain size."""
+    data = rng.standard_normal(grid, dtype=np.float32)
+    box = None
+    if wrap:
+        data = np.pad(data, ((0, 0), (2, 2)), mode="wrap")
+        box = (2, 0, grid[1]+2, grid[0])
+    return np.asarray(Image.fromarray(data).resize(size, Image.Resampling.BICUBIC, box=box))
+
+
+def relief(height):
+    """Encode slopes in texel units. The green channel points up the image."""
+    dy, dx = np.gradient(height)
+    normals = np.dstack((-dx, dy, np.ones_like(dx)))
+    normals /= np.linalg.norm(normals, axis=2, keepdims=True)
+    return np.rint(127.5 + 127.5 * normals).astype("uint8")
 
 
 def timber(vertical=False, light=False):

@@ -1,7 +1,7 @@
 """Source of truth for the Greenware selector and the command-line batch build."""
 
 from fruehstueck import linde_kruemel, linde_serviette
-from gruen import blumenvase, pflanzkuebel, tulpen, zitrusbaum
+from gruen import pflanzkuebel, zitrusbaum
 from kaffee import kaffeedose, kaffeemuehle, kaffeepaket, kasse
 from konditorei import beerentarte, croissant, dessertteller
 from ladenbau import cafe_linde, markise
@@ -10,6 +10,8 @@ from schilder import aufsteller, ausleger, schild_linde, speisekarte
 from sitzgruppe import bistrotisch, bugholzstuhl
 from tablett import linde_tablett
 from theke import bogenschrank, pendelleuchte, tortenvitrine, tresenmodul
+from tulpen import tulpen
+from vase import blumenvase
 from wand import bild_lindenkai, bild_silbersee, wanduhr
 from wasser import linde_untersetzer, linde_wasserglas
 
