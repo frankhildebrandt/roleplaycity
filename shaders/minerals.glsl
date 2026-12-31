@@ -15,10 +15,11 @@ vec2 tileShift(float index) {
     return vec2(grain(vec2(index, 17.0)), grain(vec2(index, 53.0)));
 }
 
-// A continuous noise field selects neighbouring random translations. They trade places at equal
-// weight. Both maps and all three projections share the same pair, including at a change of axis.
+// Choose both translations in world space at a fixed mip (64 texels across 27 m). Neither a
+// change of camera anchor nor the pixel footprint should move the patches. At equal weight the
+// translations trade places together on both maps and all three projections.
 TilePair tilesFor(int layer, vec2 shift) {
-    float selector = 10.0 * noiseOn(outcrop, 0.037).r;
+    float selector = 10.0 * textureLod(noiseMap, along(outcrop, origin + offset) * 0.037, 3.0).r;
     float first = floor(selector + 0.5), delta = selector - first;
     float blend = smoothstep(0.20, 0.80, abs(delta));
     float detail = 1.0 - smoothstep(2.5, 8.0, length(offset));
