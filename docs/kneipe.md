@@ -22,9 +22,9 @@ python3 examples/kneipe/run.py
 
 ## Am rechten Barhocker
 
-Zwischen den sauberen Wassergläsern und dem Windlicht liegen der [Flaschenöffner](../examples/kneipe/opener.py) mit abgeriebener Emaille und zwei eingedrückte Kronkorken. Auf der tieferen Gästeablage steht ein leeres Glas mit Salzspur und einem Abdruck am Rand. Daneben liegt der gefaltete Bon für Kaigold und Sanddorn. Die [Aufdrucke und Gebrauchsspuren](../examples/kneipe/patina.py) stecken in den Texturen der einzelnen Stücke.
+Zwischen den sauberen Wassergläsern und dem Windlicht liegen der [Flaschenöffner](../examples/kneipe/opener.py) mit abgeriebener Emaille und zwei eingedrückte Kronkorken. Auf der tieferen Gästeablage steht ein leeres Glas mit Salzspur und einem Abdruck am Rand. Daneben liegt der gefaltete Bon für Kaigold und Sanddorn. Die [Aufdrucke und der Lippenabdruck](../examples/kneipe/patina.py) stecken in den Texturen. Die unterbrochene Salzspur besteht aus schmalen Flächen auf der Glaswand.
 
-Beim Öffner steuert dieselbe Maske die Farbabplatzer und die freiliegenden Stahlflächen. Eine zweite Textur mit 324 × 96 Pixeln unterscheidet Metall, polierte Fasen und Emaille. Jede Detailstufe braucht dafür nur eine Materialgruppe. Die 26 sauberen Wassergläser haben eine [durchsichtige Wand](bauen.md#dünnes-glas). Beim benutzten Glas ist der gerundete Mundrand Teil der deckenden Oberfläche.
+Beim Öffner steuert dieselbe Maske die Farbabplatzer und die freiliegenden Stahlflächen. Eine zweite Textur mit 324 × 96 Pixeln unterscheidet Metall, polierte Fasen und Emaille. Jede Detailstufe braucht dafür nur eine Materialgruppe. Die 26 sauberen Becher und das benutzte Glas haben eine [durchsichtige Wand](bauen.md#dünnes-glas). Der gerundete Rand und der vertiefte Boden teilen sich ein deckendes Material.
 
 Alle vier Modelle lassen sich im Baukatalog einzeln platzieren. Der Drehpunkt liegt auf der Standfläche. Die [feste Gruppe](../games/linden/placements/kneipe.lua) verwendet den Kronkorken zweimal mit unterschiedlicher Drehung. Keines der Teile hat eine Kollisionsbox. Die Nahansicht beider Ebenen entsteht bei `--render` als `thekenablage.png`.
 
@@ -99,9 +99,9 @@ python3 examples/kneipe/run.py --render
 
 - Der [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke, Manifestzahlen und die Standfläche der [losen Barartikel](../examples/kneipe/service.py) in allen drei Detailstufen. Der [Spieltest](../tests/kneipe.lua) prüft auch die Abstände auf beiden Ebenen der Theke. Zusammen mit dem [Raumtest](../tests/kneipe_anbau.lua) deckt er bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen ab.
 - Der [Katalogtest](../tests/kneipe_catalog.lua) besucht den Westhafen und acht temporäre Inselstandorte. Eine Serversimulation prüft mit zwei Figuren die Übertragung der Türzustände und das Schließen bei belegter Schwelle.
-- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 47 eigene und 13 wiederverwendete Modelle ergeben 203 Instanzen und 54 Kollisionsboxen. Über die gesamte Gruppe ergeben sich für LOD 0 / 1 / 2 jeweils 63 / 63 / 61 Materialgruppen und 120 688 / 31 202 / 9 896 Dreiecke.
+- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 47 eigene und 13 wiederverwendete Modelle ergeben 203 Instanzen und 54 Kollisionsboxen. Über die gesamte Gruppe ergeben sich für LOD 0 / 1 / 2 jeweils 64 / 64 / 62 Materialgruppen und 120 808 / 31 198 / 9 920 Dreiecke.
 
-Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender. Die vier Barartikel wurden mit Blender 5.2.4 LTS gebaut. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen. Bei älteren Modellen wie dem kurzen Tresen kann die Dreieckszahl beim Neubau von der mitgelieferten GLB abweichen.
+Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender. Beide Wassergläser wurden mit Blender 4.5.18 LTS gebaut, Öffner, Kronkorken und Bon mit Blender 5.2.4 LTS. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen. Bei älteren Modellen wie dem kurzen Tresen kann die Dreieckszahl beim Neubau von der mitgelieferten GLB abweichen.
 
 ```sh
 python3 examples/kneipe/build.py kneipe_flaschenoeffner kneipe_kronkorken kneipe_bon kneipe_wasserglas_benutzt

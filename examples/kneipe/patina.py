@@ -1,6 +1,5 @@
 """Colour and material wear for the small counter props."""
 
-from math import tau
 from random import Random
 
 import numpy as np
@@ -87,33 +86,13 @@ def receipt():
 
 
 def glass(inside=False):
-    """Join the lipstick across the top rim and leave a broken salt tide line on the outside."""
-    y, x = np.indices((192, 512))
-    a = tau * x / 512
-    shine = .91 + .1 * np.cos(2 * a) + .27 * np.cos(3 * a + .66) ** 28 + .24 * np.cos(5 * a) ** 80
-    base = (91, 137, 147) if inside else (148, 199, 203)
-    color = shine[..., None] * base
-    if not inside:
-        edge = 123 + 6 * np.sin(3 * a) + 2 * np.sin(17 * a) + np.cos(41 * a)
-        distance = y - edge
-        crust = np.exp(-(distance / (2.3 + np.cos(13 * a))) ** 2) * (.79 + .2 * np.sin(9 * a))
-        crust += .5 * np.exp(-((distance - 8) / 1.5) ** 2) * np.maximum(0, np.cos(7 * a))
-        color += (13 * (distance > 0) - 36 * np.exp(-((distance + 3) / 2) ** 2))[..., None]
-        color += crust[..., None] * ((255, 249, 221) - color)
-    color[y < 4] = (230, 239, 223)
+    """Meet both halves of a worn lipstick print at the rolled edge."""
+    y, x = np.indices((16, 512))
     lip = (x - 267) / 36
-    depth = (8 if inside else 18) * (1 - lip ** 2) * (.89 + .11 * np.sin(6 * lip) + .08 * np.cos(22 * lip))
+    depth = (10 if inside else 18) * (1 - lip ** 2) * (.89 + .11 * np.sin(6 * lip) + .08 * np.cos(22 * lip))
     pickup = .77 + .15 * np.sin(.47 * x + .06 * y) + .08 * np.cos(1.63 * x - .35 * y)
     pickup -= .38 * np.exp(-((x - 253 - .31 * y) / 2) ** 2)
     stain = np.clip((depth - y) / 2, 0, 1) * pickup
-    color += stain[..., None] * ((152, 43, 52) - color)
+    color = (213, 228, 224) + stain[..., None] * (-61, -185, -172)
     image = Image.fromarray(color.clip(0, 255).astype("uint8"))
-    if inside:
-        return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    d = ImageDraw.Draw(image, "RGBA")
-    rng = Random(471)
-    for _ in range(185):
-        x = rng.randrange(512)
-        y = int(edge[0, x] + rng.gauss(3, 5))
-        d.ellipse((x, y, x + 1, y + 2), (251, 250, 229, 156))
-    return image
+    return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if inside else image
