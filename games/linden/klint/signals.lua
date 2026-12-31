@@ -5,7 +5,10 @@ local Signals = {}
 local iron,case,black = M.iron+0x353c3b,M.iron+0xd49126,0x191f20
 local green,white = M.iron+0x145044,0xf5f2db
 local colors = {red=0x01ff3419,amber=0x01ffae0c,green=0x0112f590}
-local heights = {red=5.69,amber=5.31,green=4.93}
+-- Baked tiles need a fixed order from the red lens down to the green one.
+local rows = {5.69,5.31,4.93}
+local heights = {red=rows[1],amber=rows[2],green=rows[3]}
+local centre,pitch = rows[2],rows[2]-rows[3]
 local heads, corners = {},{}
 
 -- Each approach has one far-side mast on its right. Local +Z points into oncoming traffic.
@@ -57,10 +60,10 @@ end
 
 -- Plain boxes carry the same silhouette beyond the nearest tiles.
 local function distant(k)
-    k:box(-4.5,5.31,0,0.51,1.36,0.4,case)
-    k:box(-4.5,5.31,0.2,0.438,1.26,0.05,black)
+    k:box(-4.5,centre,0,0.51,1.36,0.4,case)
+    k:box(-4.5,centre,0.2,0.438,1.26,0.05,black)
     if k.detail>1 then return end
-    for _,y in pairs(heights) do
+    for _,y in ipairs(rows) do
         k:rod(-4.5,y,0.22,-4.5,y,0.255,0.158,0x303638,12)
         k:box(-4.5,y+0.168,0.325,0.355,0.03,0.23,black)
     end
@@ -69,7 +72,7 @@ end
 function Signals.draw(k,head)
     k:box(-2.39,6.04,0,4.78,0.135,0.135,iron)
     k:rod(0,4.88,0,-2.36,6.04,0,0.062,iron,6)
-    if k.detail==0 then signalHead(k:at(-4.5,5.31,0)) else distant(k) end
+    if k.detail==0 then signalHead(k:at(-4.5,centre,0),pitch) else distant(k) end
     if k.detail>1 then return end
     if not head.street then return end
     k:box(-2.2,5.78,0.145,3.54,0.65,0.16,green)
@@ -97,7 +100,7 @@ function Signals.lenses(meshes,renderer,eye,seconds)
     if eye.z<11590 or eye.z>12460 then return end
     for _,p in ipairs(heads) do
         local dx,dz = eye.x-p.lensX,eye.z-p.lensZ
-        if dx*dx+dz*dz+(eye.y-5.31)^2<72^2 and dx*p.s+dz*p.c>0 then
+        if dx*dx+dz*dz+(eye.y-centre)^2<72^2 and dx*p.s+dz*p.c>0 then
             local phase = Signals.phase(p,seconds)
             meshes[phase] = meshes[phase] or lens(colors[phase])
             renderer:draw(meshes[phase],p.lensX,heights[phase],p.lensZ,p.yaw,0,0)
