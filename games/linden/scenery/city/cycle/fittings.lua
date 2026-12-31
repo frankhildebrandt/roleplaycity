@@ -95,10 +95,25 @@ function Fittings.basket(k, look)
     end
 end
 
--- The stand leans out to the left and ends in a rubber foot.
+-- The stand leans out to the left as far as its rubber sleeve.
 function Fittings.stand(k, look)
     Loft.tube(k, {-0.135,0.301,-0.026, -0.156,0.265,-0.045, -0.214,0.012,-0.176}, {0.011,0.008,0.007}, look.steel, 6)
-    Loft.tube(k, {-0.211,0.028,-0.168, -0.217,0.003,-0.181}, 0.0105, look.plastic, 6, true)
+    Loft.tube(k, {-0.21,0.032,-0.166, -0.2145,0.011,-0.177}, 0.0105, look.plastic, 6, true)
+end
+
+-- A thin rod slides out of the sleeve until its hinged plate lies flat on the ground below.
+-- The callback gives the local ground height at a local place.
+function Fittings.foot(k, look, ground)
+    local x, y, z = -0.2145, 0.011, -0.177
+    local u, v = x, z
+    for _ = 1, 3 do
+        local reach = (y-ground(u,v))/0.025
+        u, v = x-0.006*reach, z-0.013*reach
+    end
+    local h, d = ground(u,v), 0.015
+    local a, b = (ground(u-d,v)-ground(u+d,v))/(2*d), (ground(u,v-d)-ground(u,v+d))/(2*d)
+    Loft.tube(k, {x,y,z, u,h+0.003,v}, 0.0055, look.steel, 5)
+    Loft.tube(k, {u-0.001*a,h-0.001,v-0.001*b, u+0.006*a,h+0.006,v+0.006*b}, 0.0165, look.plastic, 8, "tip")
 end
 
 return Fittings
