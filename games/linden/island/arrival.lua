@@ -33,12 +33,14 @@ end
 -- Keep the door, pavement and player spacing valid after a rotation or a change to the map.
 -- On narrow pavements a large group's outer rings may reach behind a fixed facade.
 return function(world, target, player, players, radius)
-    local step = target.gathering and 0.70 or target.origin and 0.76 or 0.95
+    -- Narrow pavements may supply their own offsets in metres, still subject to the same clearance tests.
+    local slots = target.arrivalOffsets or offsets
+    local step = target.arrivalOffsets and 1 or target.gathering and 0.70 or target.origin and 0.76 or 0.95
     local c, s = step, 0
     if target.origin then c, s = math.cos(target.yaw) * step, math.sin(target.yaw) * step end
     local start = player.id <= 16 and player.id or 1
-    for i = 0, #offsets - 1 do
-        local offset = offsets[(start + i - 1) % #offsets + 1]
+    for i = 0, #slots - 1 do
+        local offset = slots[(start + i - 1) % #slots + 1]
         if not target.origin and i == 0 and player.id <= 16 then
             offset = {(player.id - 1) % 4 - 1.5, math.floor((player.id - 1) / 4) - 1.5}
         end
