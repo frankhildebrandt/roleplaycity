@@ -18,11 +18,20 @@ function Fixtures.new()
     }, Fixtures)
 end
 
+-- The club staff belongs to every pass that shows avatars, including their shadows.
+function Fixtures:people(renderer, camera, climate, avatars)
+    self.djs:draw(renderer, camera, climate.seconds)
+    self.bartenders:draw(renderer, camera, climate.seconds, avatars)
+end
+
+function Fixtures:contacts(renderer, camera)
+    self.djs:contacts(renderer, camera)
+    self.bartenders:contacts(renderer, camera)
+end
+
 function Fixtures:draw(renderer, camera, objects, climate, avatars, graphics)
     Signals.lenses(self.signals,renderer,camera.eye,climate.seconds)
     self.clerk:draw(renderer, camera.eye, climate.seconds, avatars)
-    self.djs:draw(renderer, camera.eye, climate.seconds)
-    self.bartenders:draw(renderer, camera.eye, climate.seconds, avatars)
     Baggage.draw(self.bags, renderer, camera.eye, climate.seconds)
     Scanner.draw(self.scanner, renderer, camera.eye)
     self.clocks:draw(renderer, camera, objects, climate)

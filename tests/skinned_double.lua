@@ -152,4 +152,19 @@ function Double.skin(rig, name, pose)
     return points
 end
 
-return setmetatable(Double, {__index = {Rig = Rig}})
+-- Let every native class answer without a GPU. The returned function makes renderers that accept all calls.
+function Double.stage()
+    local silent = {__index = function() return function() end end}
+    _G.Rig = Rig
+    for _, name in ipairs({"Surface", "SkinBatch", "Geometry", "SheerMap", "StrapBed"}) do
+        _G[name] = {new = function() return setmetatable({}, silent) end}
+    end
+    return function(calls)
+        calls = calls or {}
+        calls.visible = calls.visible or function() return true end
+        return setmetatable(calls, silent)
+    end
+end
+
+Double.Rig = Rig
+return Double

@@ -1,3 +1,4 @@
+local Staff = require("games.linden.klint.clubs.staff")
 local Sites = require("games.linden.klint.clubs.sites")
 local Crew = require("games.linden.klint.clubs.crew")
 local Worktop = require("games.linden.klint.clubs.worktop")
@@ -6,9 +7,8 @@ local linen = require("games.linden.klint.clubs.linen")
 local Avatar = require("games.linden.avatar")
 local Look = require("games.linden.character.look")
 local Pose = require("games.linden.character.interactions.pose")
-local Bartenders = {}
-Bartenders.__index = Bartenders
-local range,talk = 30,2.6
+local Bartenders = Staff.crew()
+local talk = 2.6
 local atan,exp,sin,sqrt = math.atan2,math.exp,math.sin,math.sqrt
 
 function Bartenders.new()
@@ -59,7 +59,7 @@ local function attend(set,time,dt,avatars)
     set.pitch = set.pitch+(tilt+(pitch-tilt)*set.watch-set.pitch)*blend
 end
 
-local function perform(set,time,avatars)
+function Bartenders.perform(set,time,avatars)
     local a,v,post = set.actor,set.avatar,set.post
     local dt = set.time and math.max(0,time-set.time) or 1
     v:animate(a,time)
@@ -75,18 +75,8 @@ local function perform(set,time,avatars)
     set.time = time
 end
 
--- Only the club around the camera is staffed. Its reflection and the main pass share one pose.
-function Bartenders:draw(renderer,eye,time,avatars)
-    for _,set in ipairs(self) do
-        local a = set.actor
-        local d = (eye.x-a.x)^2+(eye.z-a.z)^2
-        if d<range^2 then
-            if time~=set.time then perform(set,time,avatars) end
-            set.avatar:draw(renderer,a,time,sqrt(d))
-            set.avatar:contacts(renderer,eye)
-            if set.post.cloth then linen.draw(renderer,set,d) end
-        end
-    end
+function Bartenders.furnish(renderer,set,distance)
+    if set.post.cloth then linen.draw(renderer,set,distance) end
 end
 
 return Bartenders
