@@ -40,7 +40,7 @@ end
 
 -- From afar three boxes keep the outline of a coat on its hanger. The collar opens on the side it has up close.
 local function coat(k,seed)
-    local cloth = fabrics[seed%#fabrics+1]
+    local cloth = M.wool+fabrics[seed%#fabrics+1]
     local hem = 0.46+seed%5*0.073
     k:box(0,(hem+1.66)/2,0,0.397,1.66-hem,0.118,cloth)
     for s = -1,1,2 do
@@ -92,7 +92,7 @@ local function pile(k,seed,count)
         y = y+h-0.001
     end
     if k.detail > 0 then
-        block(k,base,0.475,y+0.001-base,0.403,M.wear+colors[count],M.wear+blend(colors))
+        block(k,base,0.475,y+0.001-base,0.403,M.wool+colors[count],M.wool+blend(colors))
     end
 end
 
