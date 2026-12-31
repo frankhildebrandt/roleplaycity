@@ -89,6 +89,7 @@ void bindBaking(sol::state& lua, sol::table& cache) {
     index.set_function("describe", [](Index& index, Strings sources) { return index.describe(sources.value()); });
     index.set_function("sources", [](const Index& index) { return sol::as_table(index.sources()); });
     index.set_function("size", &Index::size);
+    index.set_function("close", &Index::close);
     index.set_function("note", [](Index& index, uint32_t block, const Bundle& bundle) {
         return index.label(block, bundle.label());
     });

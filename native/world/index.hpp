@@ -22,6 +22,9 @@ class Index {
     // Add the sources that have turned up since. The labels found so far stay valid.
     bool describe(const std::vector<std::string>& sources);
 
+    // Forget everything and let go of the file.
+    void close();
+
     explicit operator bool() const { return stamp != 0; }
     uint32_t size() const { return blocks; }
     std::vector<std::string> sources() const;

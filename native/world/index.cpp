@@ -45,9 +45,14 @@ bool Index::at(std::size_t offset) const {
 // Leave nothing behind that does not fit, not even an open file. Windows would refuse to remove it.
 bool Index::open(const std::filesystem::path& path, bool writable) {
     if (read(path, writable)) return true;
+    close();
+    return false;
+}
+
+void Index::close() {
     file.reset();
     contents.clear();
-    return false;
+    stamp = 0;
 }
 
 bool Index::read(const std::filesystem::path& path, bool writable) {

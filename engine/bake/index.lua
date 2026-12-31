@@ -20,7 +20,8 @@ function Index.share(path, plan, remainder, shares)
     end
 end
 
--- Every share must speak for the present sources, and together they must know every square.
+-- Every share must speak for the present sources, and together they must know every square. The file gets its name only once
+-- it is complete, so whatever fails leaves the one before or none.
 function Index.merge(path, plan, shares)
     local parts, sources = {}, {}
     for i, name in ipairs(shares) do
@@ -28,11 +29,14 @@ function Index.merge(path, plan, shares)
         assert(parts[i]:open(name) and parts[i]:size() == plan.count, name .. " belongs to another world")
         for _, source in ipairs(parts[i]:sources()) do sources[#sources + 1] = source end
     end
-    local index = WorldIndex.new()
-    assert(index:create(path, sources, plan.count), "Cannot write " .. path)
+    local index, draft = WorldIndex.new(), path .. ".draft"
+    assert(index:create(draft, sources, plan.count), "Cannot write " .. draft)
     for block = 0, plan.count - 1 do
         assert(index:adopt(block, parts[block % #parts + 1]), "Square " .. block .. " has no label")
     end
+    index:close()
+    os.remove(path)
+    assert(os.rename(draft, path))
 end
 
 -- Run all shares side by side and leave a single file.
