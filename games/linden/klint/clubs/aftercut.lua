@@ -2,10 +2,16 @@ local M = require("games.linden.scenery.materials")
 local Live = require("games.linden.scenery.traces.models.live")
 local Paint = require("games.linden.scenery.traces.paint")
 local mixer = require("games.linden.klint.clubs.mixer")
+local plinth = require("games.linden.klint.clubs.plinth")
+local Trim = require("games.linden.klint.clubs.trim")
 local Aftercut = {}
 local steel,black = M.iron+0x666878,M.iron+0x191922
 local violet = 0x9656ff
 local stacks = {-7.3,-12.7}
+local benches = {{-6.39,-10.48,90},{-6.39,-12.58,90},{-4.25,-17.4,0},{4.25,-17.4,0}}
+-- The rollers on the flight case stop just above its origin.
+local caseY = 0.01-0.00274
+local lid = caseY+0.796
 
 -- Leave a working aisle behind the counter, open at both ends.
 local function bar(site)
@@ -26,21 +32,22 @@ end
 function Aftercut.furnish(site)
     bar(site)
     site:row("polizei_schliessfach",{x=6.57,z=-1.52,count=5,dz=-0.61,lift=0.01,yaw=-90})
-    site:place("speicher_case",{x=4.5,z=-2.8,lift=0.01,yaw=-90})
-    site:place("speicher_laptop",{x=4.58,z=-2.56,lift=0.806,yaw=90})
+    site:place("speicher_case",{x=4.5,z=-2.8,lift=caseY,yaw=-90})
+    site:place("speicher_laptop",{x=4.58,z=-2.56,lift=lid,yaw=90})
     site:row("moewenhof_plattenspieler",{x=4.87,z=-10.64,count=2,dz=1.28,lift=1.02,yaw=90})
     site:place("speicher_laptop",{x=4.88,z=-8.77,lift=1.02,yaw=105})
     site:place("ton_rack",{x=6.45,z=-12.8,lift=0.01,yaw=-90})
-    site:place("speicher_diffusor",{x=6.97,z=-10,lift=1.82,yaw=-90})
-    site:row("kneipe_polsterbank",{x=-6.39,z=-10.48,count=2,dz=-2.1,lift=0.01,yaw=90})
-    site:row("speicher_absorber",{x=-6.97,z=-9.28,count=4,dz=-1.5,lift=1.22,yaw=90})
+    site:place("speicher_diffusor",{x=7,z=-10,lift=1.82,yaw=-90})
+    site:row("speicher_absorber",{x=-7,z=-9.28,count=4,dz=-1.5,lift=1.22,yaw=90})
+    for _,seat in ipairs(benches) do
+        site:place("kneipe_polsterbank",{x=seat[1],z=seat[2],lift=0.01,yaw=seat[3]})
+    end
     for s=-1,1,2 do
         site:place("speicher_traverse",{z=-10+s*2.45,lift=3.75,yaw=s>0 and 180 or 0})
-        site:place("kneipe_polsterbank",{x=s*4.25,z=-17.4,lift=0.01})
-        site:place("speicher_platten",{x=s*4.25,z=-17.97,lift=1.57})
-        site:place("speicher_case",{x=s*4.52,z=-16.08,lift=0.01})
-        site:place("kneipe_kaigold",{x=s*4.76,z=-16.16,lift=0.806})
-        site:place("kneipe_wasserglas",{x=s*4.49,z=-16.13,lift=0.806})
+        site:place("speicher_platten",{x=s*4.25,z=-18,lift=1.57})
+        site:place("speicher_case",{x=s*4.52,z=-16.08,lift=caseY})
+        site:place("kneipe_kaigold",{x=s*4.76,z=-16.16,lift=lid})
+        site:place("kneipe_wasserglas",{x=s*4.49,z=-16.13,lift=lid})
     end
 end
 
@@ -106,6 +113,8 @@ end
 
 function Aftercut.draw(k,p)
     local glow = 0x01000000+p.brand.ink
+    Trim.power(k,stacks)
+    for _,seat in ipairs(benches) do plinth(k,unpack(seat)) end
     booth(k:at(4.8,0,-10,-90),p.brand,glow)
     for _,z in ipairs(stacks) do speaker(k:at(4.2,0.01,z,-90),glow) end
     for s=-1,1,2 do
@@ -117,7 +126,7 @@ function Aftercut.draw(k,p)
     k:box(-4.72,2.68,-4.8,0.21,0.026,4.86,0x01ffba84)
     k:box(-4.14,0.755,-4.8,0.022,0.027,5.34,glow)
     k:box(6.39,2.094,-2.74,0.07,0.041,2.97,glow)
-    if k.detail==0 then Live.konzertband(k:at(4.49,0.806,-3.12,79)) end
+    if k.detail==0 then Live.konzertband(k:at(4.49,lid,-3.12,79)) end
 end
 
 function Aftercut.lights(lamp)
