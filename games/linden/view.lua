@@ -1,8 +1,9 @@
 local Protocol = require("engine.protocol")
 
--- State for the device UI. The idle game view has no world labels or interaction prompts.
+-- State for the HUD and device UI.
 return function(client)
     local session, game, voice = client.session, client.game, client.voice
+    local editor = client.editor
     local me = session.players[session.id]
     if not me then
         return {status = session.status, retry = session.closed or false, address = client.config.host}
@@ -11,7 +12,8 @@ return function(client)
     return {
         me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
         stamp = client.world.environment and client.world.environment.stamp,
-        profileError = client.editor and client.editor.failure,
+        profileError = editor and editor.failure,
+        canShop = editor and editor.economy and editor.profile and editor.profile.created and not editor.active,
         location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
         renderer = client.scene and client.scene.renderer, avatars = client.scene and client.scene.avatars,
         yaw = client.camera.yaw, camera = client.camera,
