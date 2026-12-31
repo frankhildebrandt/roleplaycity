@@ -30,6 +30,7 @@ function Clubs.install(objects)
         Structure.entrance(objects,p.origin,Threshold.track,Threshold.base)
         local site = objects:group(p.origin)
         designs[p.id].furnish(site)
+        require("games.linden.klint.clubs.crew").stand(objects,p)
         rooms(site,nil,Shell.seam,true)
     end
 end
