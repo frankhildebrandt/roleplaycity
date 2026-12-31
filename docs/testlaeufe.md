@@ -16,12 +16,24 @@ In keinem der untersuchten CI-Protokolle ist ein Programm abgestürzt. Es gab dr
 
 ## Was sich geändert hat
 
-- Die CI startet drei Suiten gleichzeitig. Anzahl und Auswahl bleiben gleich, 295 Suiten auf dem Mac, davon 80 im Kern.
+- Die CI startet drei Suiten gleichzeitig. Die Verteilung auf die Systeme steht im nächsten Abschnitt.
 - 19 Suiten mit echten Verbindungen, Audiogeräten oder eigener Uhr laufen allein (`RUN_SERIAL`).
 - Es gibt nur noch zwei Zeitlimits, 60 und 300 Sekunden. Sie beenden hängende Suiten und messen keine Leistung.
 - Der Speichercode der Figuren überspringt Felder, die auf ihrem neutralen Wert stehen. Das Format bleibt Byte für Byte gleich. Davon profitieren auch Spiel und Server.
 - `headwear` prüft dieselben Eckpunkte mit festen Argumenten, die LuaJIT übersetzen kann.
 - `radio` spricht vier Pakete lang und prüft bei jedem angekommenen Sprecher, Kanal, Nummer und Dopplung.
+
+## Welche Suiten wo laufen
+
+| System | Push auf `main` | Pull Request |
+| --- | --- | --- |
+| Linux | Alle Suiten | `core` und `native` |
+| macOS | `core` und `native`, dazu Metal, Tattoos, Paket und Signatur | `core` und `native`, dazu Metal ohne die Suche nach durchstechender Kleidung, Tattoos, Paket und Signatur |
+| Windows | `core` und `native`, dazu Launcher und Paket | wie beim Push |
+
+`native` umfasst die C++-Tests außerhalb des Kerns. Sie hängen von Compiler und Prozessor ab. Der Test `lamp_shadow_edges` braucht Clang und läuft deshalb nur auf dem Mac. Die drei Klint-Club-Tests fehlten auf Linux bisher, weil dort das Programm `luajit` nicht installiert war. Die CI installiert es nun.
+
+Ein Fehler, der nur auf macOS oder Windows und nur außerhalb von `core` und `native` auftritt, bleibt in der CI unbemerkt. Einen nächtlichen Volltest auf allen Systemen gibt es bewusst nicht.
 
 ## Messung
 
@@ -36,7 +48,7 @@ Mac mit 18 Kernen, dieselben Programme, je ein Lauf mit `--parallel 3`.
 | Summe aller Suiten | 1051 s | 916 s |
 | Gesamtdauer | 363 s | 345 s |
 
-Lokal ändert sich die Gesamtdauer wenig, weil hier schon parallel gemessen wurde und die 19 Einzelläufe Zeit kosten. In der CI fällt der serielle Ablauf weg. Aus 2251 Sekunden auf dem Mac werden rechnerisch rund 700 bis 1000. Diese Zahl ist eine Schätzung. Der nächste normale GitHub-Lauf muss sie bestätigen.
+Lokal ändert sich die Gesamtdauer wenig, weil hier schon parallel gemessen wurde und die 19 Einzelläufe Zeit kosten. In der CI fällt der serielle Ablauf weg. Auf Mac und Windows entfallen außerdem die langen Suiten. Wie viel das zusammen bringt, zeigt der nächste normale GitHub-Lauf.
 
 ## Geprüft
 
@@ -44,6 +56,7 @@ Lokal ändert sich die Gesamtdauer wenig, weil hier schon parallel gemessen wurd
 - 271 Suiten und die Zwei-Spieler-Partie mit AddressSanitizer, UndefinedBehaviorSanitizer und aktiven Asserts. Kein Speicherfehler. Gemeldet wurde nur ein Zeigermuster in ENet, das Feldabstände berechnet und nichts liest. Die langen Kleidungs-, Klint- und Ortssuiten liefen dabei nicht mit.
 - `radio` unter Überlast, 150 Läufe mit 50 gleichzeitig auf 18 Kernen. Vorher 27 Ausfälle, nachher 3. `phone` (24), `intercom` (6) und `network` (6) fielen dabei ebenfalls aus. Nachgesehen wurde bei `radio`, `phone` und `intercom`, dort fehlten immer Sprachpakete. Darum laufen diese Suiten allein.
 - Volle Suite mit 295 von 295, Go-Tests mit `-race`, Inhalts- und Paketwerkzeuge, Tattoo-Prüfung, `check` mit zwei Clients und die Suche nach durchstechender Kleidung.
+- Auswahl `core` und `native` mit 92 von 92 in 109 s auf dem Mac. Die drei Klint-Club-Tests bestehen auch unter Linux mit dem LuaJIT aus Ubuntu 24.04 (Container, arm64).
 - Nicht geprüft sind Windows und Linux mit drei gleichzeitigen Suiten. Das zeigt erst der nächste GitHub-Lauf.
 - `check3d workshop` scheitert lokal schon ohne diese Änderungen in `tests/workshop_graphics.lua:118`. Der Aufruf gehört nicht zur CI.
 
