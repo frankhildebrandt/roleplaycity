@@ -51,14 +51,14 @@ void furrows(float dist, float field, inout vec3 color, inout vec3 normal) {
 
 // Use the original terrain paint and slope for all contributing materials.
 void openGround(float dist, inout vec3 color, inout Finish finish) {
-    vec3 paint = color;
+    vec3 paint = color, terrainNormal = finish.normal;
     vec4 patches = noiseOn(level, 0.041);
     float field;
     float green = groundTint(patches, color, field);
     ForestCover forest = forestFloor(paint, patches, color);
     float uneven = patches.a - 0.5 + 0.45 * (patches.g - 0.5);
     float share[GROUND_COUNT];
-    groundLayers(paint, finish.normal.y, uneven, forest, share);
+    groundLayers(paint, terrainNormal.y, uneven, forest, share);
     groundCover(share, green, color, finish);
     finish.gloss *= 1.0 - forest.litter;
     furrows(dist, field, color, finish.normal);
