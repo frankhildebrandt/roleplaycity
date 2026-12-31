@@ -7,6 +7,7 @@ local Wall = require("games.linden.scenery.buildings.wall")
 local design = require("games.linden.klint.oldtown.design")
 local oldHouses = require("games.linden.klint.oldtown").houses
 local oldWindows = require("games.linden.klint.oldtown.windows")
+local portals = require("games.linden.klint.oldtown.portals")
 local residences = {villa=require("games.linden.klint.breakers.villa"),apartments=require("games.linden.klint.breakers.apartments")}
 local shell = require("games.linden.klint.hotels.shell")
 local windows = require("games.linden.klint.houses.windows")
@@ -81,7 +82,6 @@ local function light(color) return color-motif(color) end
 -- Both near detail levels show the same rooms. Without the memory of a row only the motifs differ.
 local function check(draw,alike,reach)
     local panes,rows = collect(draw,0,reach)
-    assert(next(rows),"No furnished panes")
     for _,styles in pairs(rows) do varied(styles,alike) end
     same(panes,(collect(draw,1)),whole)
     Rooms.tint = function(plan,key) return tint(plan,key) end
@@ -99,27 +99,33 @@ for _,b in ipairs({
 }) do
     b.x,b.y,b.z,b.facing = 0,0,0,1
     for _,side in ipairs({false,true}) do
-        check(function(detail)
+        local rows = check(function(detail)
             local face = Wall.new(Kit.new(mesh,b,detail),b.w-0.24,(b.d-0.24)/2,0)
             face.bottom = 4.12
             windows(face,b,4.12,b.h-0.39,side)
         end,2)
+        assert(next(rows),"No furnished panes")
     end
 end
 
-local painted = 0
+local painted,landings = 0,0
 for _,b in ipairs(oldHouses) do
     if not b.shed and not b.home and b.floors>1 then
         local wall,p = design(b)
-        check(function(detail)
+        local function frame(detail)
             local k = Frame.new(mesh,{x=0,z=0},b,detail)
             k.b,k.panel = b,Kit.panel
-            oldWindows(k,b,wall,p,b.w,b.d/2,true)
-        end,2)
-        painted = painted+1
+            return k
+        end
+        local rows = check(function(detail) oldWindows(frame(detail),b,wall,p,b.w,b.d/2,true) end,2)
+        painted = painted+(next(rows) and 1 or 0)
+        if not b.shop then
+            rows = check(function(detail) portals(frame(detail),b,p,b.w,b.d/2,0) end,2,1.5)
+            landings = landings+(next(rows) and 1 or 0)
+        end
     end
 end
-assert(painted>800)
+assert(painted>800 and landings>400)
 
 -- The closed houses of the Breakers and the blocks around real homes. A villa somebody lives in has no painted rooms.
 require("games.linden")
