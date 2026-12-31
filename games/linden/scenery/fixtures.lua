@@ -1,5 +1,6 @@
 local Clerk = require("games.linden.klint.transit.clerk")
 local DJs = require("games.linden.klint.clubs.djs")
+local Bartenders = require("games.linden.klint.clubs.bartenders")
 local Baggage = require("games.linden.klint.airport.terminal.baggage")
 local Scanner = require("games.linden.klint.airport.scanner")
 local Clocks = require("games.linden.scenery.clocks")
@@ -13,7 +14,7 @@ Fixtures.__index = Fixtures
 function Fixtures.new()
     return setmetatable({
         mirrors = {}, clerk = Clerk.new(), bags = {}, scanner = {}, clocks = Clocks.new(), sea = Life.new(), windows = Windows.new(),
-        signals = {}, djs = DJs.new(),
+        signals = {}, djs = DJs.new(), bartenders = Bartenders.new(),
     }, Fixtures)
 end
 
@@ -21,6 +22,7 @@ function Fixtures:draw(renderer, camera, objects, climate, avatars, graphics)
     Signals.lenses(self.signals,renderer,camera.eye,climate.seconds)
     self.clerk:draw(renderer, camera.eye, climate.seconds, avatars)
     self.djs:draw(renderer, camera.eye, climate.seconds)
+    self.bartenders:draw(renderer, camera.eye, climate.seconds, avatars)
     Baggage.draw(self.bags, renderer, camera.eye, climate.seconds)
     Scanner.draw(self.scanner, renderer, camera.eye)
     self.clocks:draw(renderer, camera, objects, climate)
