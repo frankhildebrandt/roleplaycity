@@ -1,7 +1,7 @@
 """Run in Blender 4.5. Save editable, packed scenes and full LOD/COL exports."""
 
 import json
-from math import radians
+from math import radians, sqrt
 from pathlib import Path
 import sys
 
@@ -66,16 +66,15 @@ def material(path):
 
 
 def thin_glass(name):
-    """Use one untextured, outward-facing wall with linear opacity for all three LODs."""
+    """Share one material across the walls. Two empty sides together transmit 76% of the light."""
     mat = bpy.data.materials.new("RPC_thin_glass")
     mat.use_nodes = True
     mat.use_backface_culling = True
     mat.surface_render_method = "BLENDED"
     inputs = mat.node_tree.nodes["Principled BSDF"].inputs
-    full = name == "kneipe_pils"
-    inputs["Base Color"].default_value = (.12, .15, .16, 1) if full else (.58, .77, .81, 1)
+    inputs["Base Color"].default_value = (.12, .15, .16, 1)
     inputs["Roughness"].default_value = .11
-    inputs["Alpha"].default_value = .16 if full else .24
+    inputs["Alpha"].default_value = .16 if name == "kneipe_pils" else 1 - sqrt(.76)
     return mat
 
 

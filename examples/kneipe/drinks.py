@@ -78,19 +78,20 @@ def pils(m):
 
 
 def wasserglas(m, *, used=False):
-    """Keep the heavy foot and roll the lip around an open, empty tumbler."""
-    n = m.detail(24, 8, 6)
+    """Draw the inside before the outside. The used glass shares its 24 facets with the salt trace."""
+    n = m.detail(24 if used else 16, 8, 4)
     seat, edge = (.015, .035), (.1065, .043)
     if m.close:
-        foot = [(0, .031), (.008, .036), seat, (.014, .032), (.011, .027)]
-        m.turn(["steel", "glass", "pearl", "glass"], (0, 0, 0), foot, n, top="steel")
-    else:
-        m.turn("glass", (0, 0, 0), [(0, .031), seat], n, top="steel")
-    m.turn("clear", (0, 0, 0), [seat, edge], n, caps=False)
-    if m.close:
+        foot = [(0, .031), (.008, .036), seat, (.011, .027)]
+        m.turn(["steel", "glass", "pearl"], (0, 0, 0), foot, n, top="steel")
+        inside = (.0135, .032)
         lip = [edge, (.10756, .04256), (.108, .0415), (.10756, .04044), (.1065, .04)]
     else:
+        m.turn("glass", (0, 0, 0), [(0, .031), seat], n, top="steel")
+        inside = (.015, .032)
         lip = [edge, (.108, .0415), (.1065, .04)]
+    m.turn("clear", (0, 0, 0), [lip[-1], inside], n, caps=False)
+    m.turn("clear", (0, 0, 0), [seat, edge], n, caps=False)
     if used and m.near:
         middle = len(lip) // 2
         m.turn("brine", (0, 0, 0), lip[:middle+1], n, caps=False, wrap=True)
