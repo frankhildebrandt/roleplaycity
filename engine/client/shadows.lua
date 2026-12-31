@@ -87,7 +87,8 @@ end
 -- The near layer also shows people and moving doors. Place it ahead of the camera.
 function Shadows:draw(scene, player, actors, camera, sun, now)
     self:spots(scene, player, actors, now)
-    local focus = {x = player.x, y = camera.floor or scene.world:height(player.x, player.z), z = player.z}
+    local point = camera.free and camera.eye or player
+    local focus = {x = point.x, y = camera.floor or scene.world:height(point.x, point.z), z = point.z}
     self:sky(scene, focus, camera, now)
     self:lamp(scene)
     self:wide(scene, focus, camera, sun, now)

@@ -101,6 +101,7 @@ function Solo:control(dt)
 end
 
 function Solo:update(dt, move, use)
+    if self.scene.still then return end
     self.time = self.time+dt
     Bridge.poll(self.packs, self.world, self.me, self.camera)
     local lab, world, player = self.packs.labor, self.world, self.me

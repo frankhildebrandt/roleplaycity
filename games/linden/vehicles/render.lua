@@ -260,7 +260,7 @@ return function(fleet, renderer, camera, shadow, lod, grime)
             draw(fleet, renderer, fleet.meshes, car, 0, shadow, 0)
         elseif shadow then
             if d2 < 52^2 then draw(fleet, renderer, fleet.meshes, car, 1, true, d2) end
-        elseif d2 < 84^2 and (camera.overview or dx*sx + dz*sz > -car.spec.extent - 0.8) then
+        elseif d2 < 84^2 and (camera.overview or camera.free or dx*sx + dz*sz > -car.spec.extent - 0.8) then
             local scaled = d2 / (lod or 1)^2
             local level = detail(fleet.meshes, car, camera, scaled)
             draw(fleet, renderer, fleet.meshes, car, level, false, scaled, condition(fleet, car, grime))

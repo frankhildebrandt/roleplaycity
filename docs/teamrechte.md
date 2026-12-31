@@ -69,7 +69,7 @@ Hinter dem Zaun sind Schnellreise, Start des Adminflugs und Bereitstellen von Fa
 
 ## Bilder teilen
 
-Alle Spieler können mit **F12** lokal speichern und mit **F6** den [Fotomodus](fotomodus.md) öffnen. Für die Aktion `postPhoto` braucht die Figur die Discord-Rolle **Serverleitung**. Der Spielserver prüft diese Rolle vor dem Empfang und unmittelbar vor der Übergabe an den Lindenboten. Die Rolle **Team** allein schaltet den Versand nicht frei.
+Alle Spieler können mit **F12** lokal speichern und mit **F6** den [Fotomodus](fotomodus.md) öffnen. Der Flugradius beträgt zehn Meter mit Wandkollision. Die Serverleitung und das lokale Labor haben eine freie Kamera. Für die Aktion `postPhoto` braucht die Figur die Discord-Rolle **Serverleitung**. Der Spielserver prüft diese Rolle vor dem Empfang und unmittelbar vor der Übergabe an den Lindenboten. Die Rolle **Team** allein schaltet den Versand nicht frei.
 
 ## Lokal prüfen
 

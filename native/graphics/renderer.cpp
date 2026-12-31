@@ -103,8 +103,8 @@ class Renderer {
 
     bool beginReflection(float height, int width) { return reflection.begin(height, width); }
     // The reference keeps the painted surface of mirrors.
-    bool beginGlass(const rpc::LookingGlass&, double, double, double, double, double, double, float, int, float,
-                    sol::optional<float>) {
+    bool beginGlass(const rpc::LookingGlass&, double, double, double, double, double, double, float, int,
+                    float, sol::optional<float>, float) {
         return false;
     }
     void endReflection() {
@@ -230,8 +230,9 @@ class Renderer {
     }
 
     void begin(double x, double y, double z, double tx, double ty, double tz, float fov, uint32_t sky,
-               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX) {
-        view = aim(x, y, z, tx, ty, tz, fov);
+               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX,
+               sol::optional<sol::table> photo) {
+        view = aim(x, y, z, tx, ty, tz, fov, photo ? photo->get_or("roll", 0.0f) : 0.0f);
         ClearBackground(rpc::color(horizon));
         DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky),
                                rpc::color(horizon));

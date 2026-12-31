@@ -2,6 +2,7 @@ local Receiver = require("engine.photos.server")
 local Sender = require("engine.photos.client")
 local Wire = require("engine.photos.wire")
 local Protocol = require("engine.protocol")
+if not dedicated then require("tests.photo_camera") end
 local f, p, inbox, server = require("tests.admin.fixture")()
 local packet = "\255\216" .. ("\0\255abc \n"):rep(3500) .. "\255\217"
 local pipe = {count = 0, reset = function(self) self.data = nil end}

@@ -254,10 +254,16 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         const auto at = [&](const char* name) { return glass.get<float>(name); };
         const sol::table eye = camera["eye"], target = camera["target"];
         const auto place = [](const sol::table& point, const char* name) { return point.get<double>(name); };
-        return renderer.beginGlass({{at("nx"), at("nz")}, at("depth"), at("left"), at("right"), at("bottom"),
-                                    at("top"), at("share")},
+        return renderer.beginGlass({{at("nx"), at("nz")},
+                                    at("depth"),
+                                    at("left"),
+                                    at("right"),
+                                    at("bottom"),
+                                    at("top"),
+                                    at("share")},
                                    place(eye, "x"), place(eye, "y"), place(eye, "z"), place(target, "x"),
-                                   place(target, "y"), place(target, "z"), fov, widest, seconds, farPlane);
+                                   place(target, "y"), place(target, "z"), fov, widest, seconds, farPlane,
+                                   camera.get_or("roll", 0.0f));
     });
     renderer.set_function("endReflection", &Renderer::endReflection);
     renderer.set_function("particles", &Renderer::particles);

@@ -40,7 +40,7 @@ const char* compiledBackend() {
 struct Display {
     DisplayWindow screen;
     SDL_GPUDevice* device{};
-    bool initialized{}, hidden{}, closing{}, firstFrame{};
+    bool initialized{}, hidden{}, closing{}, firstFrame{}, photoPreview{};
     int limit{}, fps{}, frames{};
     uint32_t photoWidth{};
     Uint64 deadline{}, sample{};
@@ -126,7 +126,8 @@ void finish(sol::optional<sol::protected_function> afterSubmit) {
         if (!SDL_ShowWindow(display.screen.get())) displayError("show game window");
         display.firstFrame = false;
     }
-    finishDrawing(!display.photoWidth && display.screen.visible());
+    finishDrawing((!display.photoWidth || display.photoPreview) && display.screen.visible(),
+                  display.photoPreview);
     if (afterSubmit) {
         auto result = (*afterSubmit)();
         if (!result.valid()) throw result.get<sol::error>();
@@ -205,9 +206,10 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("headroom", [] { return gpu::highRange().brightest(); });
     window.set_function("pretendHeadroom", [](float brightest) { gpu::highRange().pretend(brightest); });
     photo::bind(lua);
-    window.set_function("photoTarget", [](int w) {
+    window.set_function("photoTarget", [](int w, sol::optional<bool> preview) {
         if (gpu::commands() || (w != 0 && w != 1920 && w != 2560 && w != 3840)) return false;
         display.photoWidth = static_cast<uint32_t>(w);
+        display.photoPreview = w != 0 && preview.value_or(false);
         return true;
     });
     gpu::bindInput(lua);
