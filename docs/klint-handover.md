@@ -1,56 +1,49 @@
-# Klint und Lindenholm · Übergabe vom 31. Dezember 2026
+# Klint bei Nacht · Übergabe vom 31. Dezember 2026
 
-**Für den nächsten Build mit [21f95a0c](https://github.com/frankhildebrandt/roleplaycity/tree/21f95a0cccae22d61d6191a730d4c823edd5708a) starten.** Dieser Stand enthält die veröffentlichte Version 2026.12.67 und die gemeinsame Arbeit an den Inseln. Er ist ein Kandidat für den Onlinegang. Der letzte vollständige Testlauf gehört zu einem früheren Commit. Eine Veröffentlichung des Kandidaten ist zum Zeitpunkt der Übergabe nicht bestätigt.
+**2026.12.68 ist online.** Stand der Prüfung um 20:51 Uhr MEZ. Ausgeliefert wurde [b54dded1](https://github.com/frankhildebrandt/roleplaycity/commit/b54dded1f116c811fb97d506f901c2c08ada1376). Die [Spielhinweise](https://github.com/frankhildebrandt/roleplaycity/blob/b54dded1f116c811fb97d506f901c2c08ada1376/cmd/gateway/web/neu.md) stimmen mit dem [Beitrag des Lindenboten](https://discord.com/channels/1586801568580243590/1586809089864900648/1588283247878607080) überein.
 
-Frank hat die parallele Arbeit beendet und den Onlinegang an die bestehende Releasebetreuung übergeben. Klint hat Vorrang. Die Arbeiten an Sandö ruhen. Dieses Dokument liegt auf einem eigenen Zweig und ändert weder den Spielzweig noch die veröffentlichte Version.
+## Womit weiterarbeiten?
 
-## In fünf Minuten wieder einsteigen
-
-1. Vom GitHub-Stand ausgehen. Der lokale Hauptzweig kann abweichen. Vor der Integration die aktuelle Spitze von `origin/main` und zwischenzeitliche Veröffentlichungen prüfen.
-2. Den gemeinsamen Spielstand als Ausgangspunkt verwenden und die offenen Korrekturen unten einzeln bewerten. Die früheren Arbeitszweige enthalten dieselben Änderungen teils unter anderen Commit-IDs. Ein vollständiger Merge dieser Zweige würde die Integration wiederholen.
-3. Die Regenprobe auf einem echten 2×-Display reproduzieren. Den Korrekturstand mit derselben Kamera und demselben Profil vergleichen. Die Grenze im Test beibehalten.
-4. Auf dem endgültigen Stand den vollständigen Build, die Spielprobe und die Plattformprüfungen durchführen. Erst danach den Onlinegang nach dem bestehenden Freigabeverfahren fortsetzen. Ergebnis mit SHA, Prüfungen und tatsächlicher Versionsnummer ergänzen.
+1. Für Änderungen den aktuellen Stand von `origin/main` holen. Den Stand oben zum Nachstellen der Veröffentlichung verwenden. Dieser Dokumentationszweig baut auf der [ersten Übergabe](https://github.com/frankhildebrandt/roleplaycity/blob/2611d42f68c94d65f8d98dc9a949451773bab473/docs/klint-handover.md) auf. Er enthält die damaligen Arbeitsdateien.
+2. Die Inselzweige sind bereits integriert. Die 14 Einzelkorrekturen tragen bei der Übernahme neue Commit-IDs. Keine alten Arbeitszweige erneut zusammenführen.
+3. Vor dem nächsten Spielupdate den geprüften Archivstand `a04e073a4244` aus `release/klint-live-68` auf dem Release-Mac berücksichtigen. Er ergänzt die Spielhinweise und den Discord-Link zu 2026.12.68. Eine Veröffentlichung des Archivs allein würde einen weiteren Serverwechsel auslösen.
+4. Die nächsten Sichtprüfungen stehen [am Ende dieser Übergabe](#später-getrennt-fortsetzen). Beim Testen lokale Profile und den Testserver verwenden.
 
 ```sh
-git fetch --no-tags origin main t3/klint-spielstand-mit-telefon-jobs-und
-git rev-parse origin/main origin/t3/klint-spielstand-mit-telefon-jobs-und
-git rev-list --left-right --count origin/main...21f95a0c
-git log --oneline 85f3fc84..21f95a0c
-git diff --check b88482e1 21f95a0c
+git fetch --no-tags origin main
+git merge-base --is-ancestor b54dded1f116c811fb97d506f901c2c08ada1376 origin/main
+git log --oneline b54dded1f116c811fb97d506f901c2c08ada1376..origin/main
+git diff --stat b88482e101d09ccc92947a676cd2a367b0b4251a b54dded1f116c811fb97d506f901c2c08ada1376
 ```
 
-Beim Abgleich um 18:49 Uhr MEZ enthielt der Kandidat alle Commits von `origin/main`. Der Vergleich ergab **0 links und 286 rechts** und 974 geänderte Dateien. `git diff --check` blieb ohne Befund. Seit dem letzten vollständigen Testlauf sind 22 Commits in 56 Dateien hinzugekommen.
+## Was ist enthalten?
 
-## Welcher Stand ist wie geprüft?
+Der gemeinsame Stand `21f95a0c` baut auf 2026.12.67 mit Telefon, Jobs, Startkorrektur und Fotokamera auf. Die Einzelübernahmen umfassen die Asphaltkorrekturen aus `43279108..4b719acf`, die Arbeiten an Licht, Fassaden und Requisiten aus `e1616bd6..d605ade5`, die Türpfosten aus `9eeb2d00` und den Feuerlöscher im Sägewerk aus `ed45ab6b`.
 
-| Stand | Beleg | Was das Ergebnis abdeckt |
-| --- | --- | --- |
-| [b88482e1](https://github.com/frankhildebrandt/roleplaycity/commit/b88482e101d09ccc92947a676cd2a367b0b4251a) | Zuletzt als 2026.12.67 veröffentlicht | Telefon, Jobs, Startkorrektur und Fotokamera. Die neue Inselarbeit war in dieser Veröffentlichung noch nicht enthalten. |
-| [85f3fc84](https://github.com/frankhildebrandt/roleplaycity/tree/85f3fc84f294b1e07697ffe59929843bcef3b084) | Zweiter Mac, Release mit CMake und Ninja, **291/291 CTests** in 415,92 s, davon 80 Kernprüfungen. Dedizierter PostgreSQL-Test und sieben Spielabend-Tests bestanden. | Zwei lokale Metal-Clients besuchten alle drei Clubs. Sechs Getränkekäufe blieben nach einem Neustart erhalten. Getrennte Hocker, gemeinsames Tanzen und das Verlassen der Tanzfläche durch nur eine Person wurden geprüft. Die separate Regenprobe schlug fehl. |
-| [21f95a0c](https://github.com/frankhildebrandt/roleplaycity/tree/21f95a0cccae22d61d6191a730d4c823edd5708a) | Zweiter Mac meldete **19/19 Build-Schritte** und **7/7 Spielabend-Tests**. GitHub-Spitze und Dateiabgleich bestätigt. | Neu sind unter anderem Bus- und Controllerhinweise, Clubtüren, Flüstern, Bewegung am Bordstein, Plattenkiste, Feuerlöscher, Fernansicht und Lampenauswahl. Der vollständige Testlauf und die native Grafikabnahme für diese Kombination sind offen. |
+[PR 133](https://github.com/frankhildebrandt/roleplaycity/pull/133) bereitet Grafikprogramme parallel vor. Die zusammengeführte Version berücksichtigt beide einseitigen Glasvarianten. `3104b0f2` bringt den Corvane-Piloten und die Speicherarbeit an Figuren ein. `7d5b210d` ergänzt die [Controllerbelegung](https://github.com/frankhildebrandt/roleplaycity/blob/b54dded1f116c811fb97d506f901c2c08ada1376/docs/gamepad.md). `6f6ab4d7` setzt die Vulkan-Konfiguration des Testbuilds auf dem Mac.
 
-Der zugehörige GitHub-Zweig heißt `t3/klint-spielstand-mit-telefon-jobs-und`. Sein vollständiger Stand bei der Übergabe ist `21f95a0cccae22d61d6191a730d4c823edd5708a`. Die sieben automatischen Spielabend-Tests ersetzen keinen manuellen Durchgang mit zwei Fenstern. Zwei gleichzeitige Clients mit 3200 × 1800 Pixeln brauchten bei der früheren Probe jeweils etwa 90–115 ms pro Bild. Das ist keine Messung eines einzelnen Clients.
+Am Bushalt öffnet Steuerkreuz rechts mit leeren Händen den Fahrplan. Mit gezogener Waffe bleibt es beim Waffenwechsel. Für die Abnahme wurden außerdem das Testmodell für gefütterte Stoffe und die Verlinkung der beiden eigenständigen Tattoo-Prüfungen korrigiert.
 
-## Offene Korrekturen außerhalb des gemeinsamen Spielstands
+## Warum steht der Lauf bei GitHub auf „abgebrochen“?
 
-Die folgenden Angaben beziehen sich auf die festen Endpunkte. Für die beiden Bereiche gilt die übliche Git-Schreibweise mit ausgeschlossenem Start und eingeschlossenem Ende. Innerhalb jedes Bereichs vom ältesten zum neuesten Commit vorgehen. Die Detailkorrekturen in der angegebenen Reihenfolge prüfen. Die Shader können getrennt davon verglichen werden.
+Der [Lauf für diesen Commit](https://github.com/frankhildebrandt/roleplaycity/actions/runs/53017690239) hat die Pakete für Linux und Windows gebaut. Auf dem Mac bestanden alle 295 Tests, die Tattoo-Prüfung, der Clienttest und der Kleidungsvergleich. Beim anschließenden Test des gepackten Servers erreichte der Job das Gesamtlimit von 55 Minuten. Für diese Veröffentlichung wurde der Mac-Build einmalig lokal erstellt und der Test des gepackten Servers in 42,22 Sekunden abgeschlossen. Nach der lokalen Gegenprobe wurde der zweite automatische Versuch gestoppt, um einen weiteren Serverwechsel zu vermeiden.
 
-| Reihenfolge | Quelle auf origin | Nur diese Änderungen | Prüfung danach |
-| --- | --- | --- | --- |
-| 1 | `t3/insellicht-gemeinsame-spielversion` | `e1616bd6..d605ade5` umfasst `a3f27135`, `4b0e2022`, `4c3919e4`, `d943e52d`, `d605ade5` | Schräge Sicht an Clubtüren, Fernansicht der 16 Breakers-Villen, Topfpflanze und fünf Musikausrüstungen an abschüssigen Standorten prüfen. |
-| 2 | `t3/2-6-ruby-rooms-tanzclub-und-salon-in` | `9eeb2d00` setzt den Türfalz aus Schritt 1 voraus | Alle sechs Pfosten bei geschlossener, halb und ganz geöffneter Tür prüfen. Kamera, Bewegung und Stimme müssen zum sichtbaren Blech passen. |
-| 3 | `t3/balkenbruch-wandloescher` | `ed45ab6b` | An vier Stahlschuhen der Hallentore Spieler und Fracht prüfen. Fahrweg zwischen den Toren freihalten. |
-| Grafik | `t3/integration-boden-fassade-und-licht-im` | `43279108..4b719acf` umfasst `d0e868b0`, `a9bba4ba`, `fc0d27e4`, `ba20a327`, `cafc228a`, `46319680`, `4b719acf` | Lampen, Mineralien und nassen Asphalt zusammen mit dem erzeugten GPU-Paket prüfen. Der Zwischenstand `cafc228a` enthält die Korrektur für geschützten Asphalt noch nicht. |
+Das Paket enthält die GitHub-Artefakte für Linux und Windows und den lokalen Mac-Build desselben Commits. Alle 5.622 Dateien der Spielwelt stimmen mit Git überein. Der reguläre Auslieferungscode hat das Paket geprüft, die Manifeste auf dem Server signiert und die neue Version aktiviert. Die Gesundheitsprüfung bestand beim ersten Wechsel. Eine Rücknahme war nicht nötig. Der temporäre Helfer wurde entfernt. Der nächste Push auf `main` verwendet wieder den regulären Ablauf. Eine erneute Ausführung dieses alten Laufs könnte einen zweiten Serverwechsel auslösen.
 
-Für diese Reihenfolge wurden die jeweiligen Ausgangsdateien gegen den Kandidaten und die vorangehenden Änderungen im Speicher verglichen. Alle **22, 5, 3 und 51** betroffenen Pfade stimmten vor dem jeweiligen Schritt in Git-Objekt und Dateimodus überein. Dabei wurden keine Änderungen eingespielt. Das belegt die passende Dateibasis, keine gemeinsame Laufzeitprüfung. Der Shaderbaum von `21f95a0c` und `43279108` ist identisch.
+## Wie wurde das geprüft?
 
-### Regen und Grafik
+| Bereich | Ergebnis |
+| --- | --- |
+| Veröffentlichung | 291 Tests unter Linux, 294 unter Windows und 295 im frischen lokalen Mac-Build bestanden. Der gepackte Server und das Launcher-Update liefen auch auf dem Mac durch. Öffentliche Revision, Spielhinweise, Prüfsummen der drei Launcher, signierte Manifeste und Discord-Index abgeglichen. Netzwerkprotokoll 44. |
+| Lokale Tests | 295 von 295 CTests, darunter 80 Kerntests. PostgreSQL mit Neustart und Migration, Go und Spiel-MCP mit Race-Detektor. Die Tattoo-Prüfungen umfassen 380 Motive, 24 Bänder und 360 Strahlen. |
+| Anreise | 198 gerichtete Busverbindungen, 128 Ankünfte je Club, 45 Sitzplätze, zehn Barhocker. Geschlossene Türpfosten halten Flüstern auf. |
+| Gemeinsamer Abend | Zwei lokale Clients, sechs Käufe, getrennte Sitze und gleichzeitig tanzende Figuren. Nach drei Prozessneustarts stimmten Bestände und Konten. Die Probe setzt die Figuren an Hocker und auf die Tanzflächen. Sieben ergänzende Tests decken unter anderem Fußwege, Fähre und Bus ab. Ein manueller Abend zweier Spieler steht noch aus. |
+| Grafik | Auf dem 2×-Display änderten sich bei 0,25 mm Kameraversatz 1.631 von 996.480 Asphaltpixeln um mehr als drei Rotstufen. In der Gegenprobe davor waren es 5.198. Die Grenze blieb bei 2.989. Metal und Vulkan über MoltenVK geprüft, 75 Shader reproduziert. |
+| Start und Speicher | Ultra auf dem Test-Mac brauchte mit leerem Cache 19,0 Sekunden zur Vorbereitung und beim zweiten Beitritt 2,0 Sekunden. In der Anprobe fiel der Median der letzten fünf Pausen von 2.385,4 auf 1.931,4 MiB. Der Spitzenwert stieg von 2.397,5 auf 2.506,2 MiB. |
 
-In [wet_ground.lua](../tests/wet_ground.lua#L76) änderten sich auf `85f3fc84` bei 1440 × 960 Pixeln **5.195 von 996.480** untersuchten Bodenpixeln um mehr als drei Rotstufen. Erlaubt sind **höchstens 2.989**. Das Fenster ist logisch 720 × 480 Punkte groß. Auge und Ziel verschieben sich um 0,25 mm in X, Zeit und Blickrichtung bleiben konstant. Das entspricht 0,5213 Prozent bei einer Grenze von strikt unter 0,3 Prozent. Die separat ausgeführten nachfolgenden Prüfungen waren grün.
+Bei einer zusätzlichen Zeitmessung unter Last scheiterte die Funkprobe einmal an ihrer Vier-Sekunden-Grenze. Auf dem frisch gebauten Mac-Client bestanden zehn Wiederholungen in Folge. Eine Sichtprobe auf Windows- und Linux-Grafikkarten steht noch aus. Ein physisches Gamepad stand hier ebenfalls nicht für die Prüfung zur Verfügung. Beim Vergleich von 300 Kleidungskombinationen blieben die 17 bereits bekannten Durchdringungen bestehen.
 
-Beim Vergleich von `4b719acf` mit der Ausgangsversion auch trockene und überdachte Straßen, Markierungen, Gefälle und Frost kontrollieren. Die Shader- und CPU-Prüfungen des Einzelzweigs ersetzen die noch fehlende Bestätigung auf der GPU nicht. Die Optimierung aus [PR 133](https://github.com/frankhildebrandt/roleplaycity/pull/133) bleibt ein eigener Vorgang.
-
-## Prüfablauf für den nächsten gemeinsamen Stand
+## So lässt sich die Abnahme wiederholen
 
 In einem sauberen Arbeitsverzeichnis des gewählten Kandidaten mit eigenen Build- und Ausgabeverzeichnissen arbeiten. Abhängigkeiten und andere Plattformen stehen in der [Bauanleitung](../README.md). Die Grafikprüfungen erfordern eine grafische Sitzung. Schwere Grafikläufe je Rechner nacheinander starten.
 
@@ -72,7 +65,7 @@ python3 -B -m unittest examples.klint.test_spielabend
 
 Die [Einreiseprobe](../tests/join_graphics.lua) startet ihren eigenen lokalen Server auf Port 27311. Für den ersten Start nach einem Update ein frisches Testprofil mit leerem Shader-Cache verwenden. Auf macOS mit freiem lokalem Port 27180 und LuaJIT im Suchpfad über `python3 examples/klint/spielabend.py` zwei temporäre Profile starten. Den [Spielabend](spielabend.md) mit beiden Figuren durchspielen. Beide Fenster zum Beenden schließen.
 
-Vor dem Onlinegang den dedizierten Server mit eigener Testdatenbank, Einreise, Telefon, Job, Fähre, Bus, Clubtüren, Sprachreichweite, Käufe und erneute Anmeldung prüfen. Keine Testdaten an den Live-Server senden. [Protokollversion 44](../engine/protocol.lua#L3) auf Client und Server gemeinsam prüfen. Unter Windows, Linux und macOS die jeweilige Releaseprüfung einschließlich Launcher und signiertem Update abschließen.
+Bei der nächsten Abnahme den dedizierten Server mit eigener Testdatenbank, Einreise, Telefon, Job, Fähre, Bus, Clubtüren, Sprachreichweite, Käufe und erneute Anmeldung prüfen. Keine Testdaten an den Live-Server senden. [Protokollversion 44](../engine/protocol.lua#L3) auf Client und Server gemeinsam prüfen. Unter Windows, Linux und macOS die jeweilige Releaseprüfung einschließlich Launcher und signiertem Update abschließen.
 
 ## Spielorte und Gestaltung
 
@@ -85,7 +78,7 @@ Von Lindenholm über den Südhafen nach Mist Wharf fahren. Mit Linie 05 geht es 
 | Velvet Finch, 9 Crown Street | 02 · Crown Point | Nachtsalon mit Nussbaumparkett, Samtsofa und goldenem Finken |
 | Sägewerk Balkenbruch, Alte Forststraße | Westliches Lindenholm | Rinde, Stirnholz, Späne, Sägeauflager, Zinkdach, Absaugung und Kontakt der Träger. Die [Aufnahme im Spielprofil](woodland.md) zeigt Beleuchtung und Schatten. Das Referenzbild zeigt Form und Farbtextur ohne diese Effekte. |
 
-Für die drei Clubs ist keine neue Musik eingebunden. Das Sägewerk ist eine Rollenspielkulisse. [Klint](klint-wohnen.md) dokumentiert 947 Wohnungen in 94 Häusern, ohne Kauf oder Mietsystem. Der [Lindenholmer Katalog](inselspuren.md) erfasst 145 Szenen mit 726 Platzierungen und 316 Modellen. Diese Zahlen beschreiben den Bestand des Kandidaten.
+Für die drei Clubs ist keine neue Musik eingebunden. Das Sägewerk ist eine Rollenspielkulisse. [Klint](klint-wohnen.md) dokumentiert 947 Wohnungen in 94 Häusern, ohne Kauf oder Mietsystem. Der [Lindenholmer Katalog](inselspuren.md) erfasst 145 Szenen mit 726 Platzierungen und 316 Modellen. Diese Zahlen beziehen sich auf die Inhalte der ersten Übergabe.
 
 ### Wo die neun Gestaltungstechniken sitzen
 
@@ -105,6 +98,8 @@ Die [Mikrodetailprobe](mikrodetailprobe.md) deckt 13 Außenansichten und zwölf 
 
 ## Später getrennt fortsetzen
 
-- **Klint**. Bei den Villen die Fensterscheiben ab 170 m mit der noch sichtbaren Fassade vergleichen. [Innenraumgrenze](../games/linden/klint/homes/interior.lua#L10), Schuhe an schrägen Bordsteinen und den Lichtübergang am KCPD-Obergeschoss nachprüfen. Die Beobachtungen erst am endgültigen gemeinsamen Stand erneut bewerten.
-- **Weltcache**. Der getrennte [Stand d93c0f46](https://github.com/frankhildebrandt/roleplaycity/tree/d93c0f46c104d034b016118a1021650bab7711af) gehört nicht zum Kandidaten. Bei späterer Integration die Testregistrierungen in `CMakeLists.txt` und `tests/run.lua` zusammenführen. Das Zahlenfeld `planted` des Testdoubles in `tests/plant_probe.lua` kollidiert mit der neuen Methode gleichen Namens. `rooted_beds`, Profilwechsel, Schatten und Bildgleichheit separat prüfen.
+- **Fenster an der Küste**. Im ausgelieferten Stand werden die Fenster der begehbaren Villen auf Ultra bei 170 m ausgeblendet, obwohl die Fassade noch offen ist. Kamera vor 4 oder 12 Crown Walk festhalten und den Abstand der Spielfigur zur Hausmitte von 169,999 auf 170,001 m ändern. Die getrennte lokale Korrektur `86c0b6ad` knüpft die Fenster an die sichtbare Geometrie, auch beim Ausblenden der vorigen Detailstufe. Vor einer Übernahme auf dem dann aktuellen Stand gegenprüfen.
+- **Bordsteine**. Vor den drei Clubtüren treffen 30 mm Straßenhöhe auf 181 mm Kante und 150 mm Gehweg. Nach vier Sekunden Stillstand blieben in 630 Posen beide Füße aufgesetzt. Bei der strengeren Grenze von 1 mm lagen 54 von 180 Kantenposen pro Club außerhalb der Toleranz. Die größte Abweichung im gesamten Test lag bei 4,21 mm. Den ersten Schritt und das Absetzen nach dem Anhalten getrennt von der Ruhepose beurteilen.
+- **KCPD**. Drei feste Blickwinkel und eine 2,4 m lange Kamerafahrt im Obergeschoss zeigten nachts keinen auffälligen Helligkeitssprung. Über 61 Bilder änderte sich die mittlere Helligkeit am Bodenpunkt `(632, 14.49, 12014.5)` pro Bild um höchstens 1,1 von 255 Stufen. Andere Tageszeiten und Blickwinkel sind offen.
+- **Weltcache**. Der getrennte [Stand d93c0f46](https://github.com/frankhildebrandt/roleplaycity/tree/d93c0f46c104d034b016118a1021650bab7711af) bleibt separat. Bei späterer Integration die Testregistrierungen in `CMakeLists.txt` und `tests/run.lua` zusammenführen. Das Zahlenfeld `planted` des Testdoubles in `tests/plant_probe.lua` kollidiert mit der neuen Methode gleichen Namens. `rooted_beds`, Profilwechsel, Schatten und Bildgleichheit separat prüfen.
 - **Sandö**. [08e1bb38](https://github.com/frankhildebrandt/roleplaycity/blob/08e1bb3813fd7888f902468f0164bbe00e5be583/games/linden/sando/plan.lua) enthält einen separaten Küsten- und Koordinatenentwurf. Havelbrück, rund 3,31 km² Land, zweite Fähre, Stadtautobahn, Betriebe, unterschiedliche Wohnlagen, Hilfsangebote und Nachtleben bleiben Planungsziele. In dieser Spielversion ist die dritte Insel nicht freigeschaltet.
