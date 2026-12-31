@@ -181,6 +181,10 @@ function Scene:draw(player, actors, camera, time, shadow)
             avatar:draw(renderer, actor, time, distance / (self.lod or 1), owner)
         end
     end
+    local climate = self.world.environment or self.style.preview
+    if climate and self.fixtures and self.fixtures.people then
+        self.fixtures:people(renderer, camera, climate, self.avatars)
+    end
     renderer:weathered(0, 0, 0)
 end
 
@@ -350,6 +354,7 @@ function Scene:render(player, actors, camera, time, guides)
             avatar:contacts(renderer, camera.eye)
         end
     end
+    if self.fixtures and self.fixtures.contacts then self.fixtures:contacts(renderer, camera) end
     if self.lens then
         if style.vision then style.vision(renderer, player, time, self.graphics) end
         self.lens:begin(self, camera, player.id, time)

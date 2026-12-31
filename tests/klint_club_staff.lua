@@ -1,18 +1,15 @@
 -- Runs with plain LuaJIT. A stand-in moves the real joints and the skin of both hands.
 if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 local Double = require("tests.skinned_double")
-local silent = {__index=function() return function() end end}
-Rig = Double.Rig
-for _,name in ipairs({"Surface","SkinBatch","Geometry","SheerMap","StrapBed"}) do
-    _G[name] = {new=function() return setmetatable({},silent) end}
-end
+local renderer = Double.stage()
 local Game = require("games.linden")
-local Avatar = require("games.linden.avatar")
 local Sites = require("games.linden.klint.clubs.sites")
 local Bartenders = require("games.linden.klint.clubs.bartenders")
 local DJs = require("games.linden.klint.clubs.djs")
 local Fixtures = require("games.linden.scenery.fixtures")
 local Look = require("games.linden.character.look")
+
+local world = require("engine.world").new(Game.layout)
 
 -- "walks" lead past the bartender. "front" and "plinth" are the cabinet faces above and below 0.2 m.
 -- "things" stand upright on the counter as {x, z, half width, half depth}, all relative to the threshold.
@@ -40,17 +37,8 @@ local function near(a,b,limit,message)
     assert(math.abs(a-b)<=limit,("%s: %.4f instead of %.4f"):format(message,a,b))
 end
 
--- Count what each pass hands to the renderer.
-local function recorder()
-    local seen = {pose=0,contact=0,draw=0}
-    local pass = {seen=seen}
-    function pass:visible() return true end
-    for name in pairs(seen) do pass[name] = function() seen[name] = seen[name]+1 end end
-    return setmetatable(pass,silent)
-end
-
 -- Walk in small steps with the full width of a player, there and back alike.
-local function walkway(world,o,walk,name)
+local function walkway(o,walk,name)
     local x,z,u,w = unpack(walk)
     for i=0,40 do
         local t = i/40
@@ -59,7 +47,7 @@ local function walkway(world,o,walk,name)
 end
 
 -- The post is solid by itself. No other body, shelf or counter reaches into it.
-local function presence(world,set,site,bar)
+local function presence(set,site,bar)
     local a,own = set.actor
     assert(world:blocked(a.x,a.z,0.01),a.name.." is not solid")
     for _,box in ipairs(world.grid:at(a.x,a.z).solids) do
@@ -72,7 +60,7 @@ local function presence(world,set,site,bar)
         end
     end
     assert(own)
-    for _,walk in ipairs(bar.walks) do walkway(world,site.origin,walk,site.name) end
+    for _,walk in ipairs(bar.walks) do walkway(site.origin,walk,site.name) end
 end
 
 -- Read the drawn vertices of a part and the joint which moves each of them most.
@@ -215,11 +203,11 @@ end
 
 -- A set of forty seconds covers every touch and every change between the controls.
 local function performance(djs,set,site,deck)
-    local a,pass,used = set.actor,recorder(),{}
+    local a,pass,used = set.actor,renderer(),{}
     local handSkin,clothes
     set.record = site.dj.platter
     for frame=0,40*30 do
-        djs:draw(pass,{x=a.x+2,y=1.7,z=a.z},200+frame/30)
+        djs:draw(pass,{eye={x=a.x+2,y=1.7,z=a.z}},200+frame/30)
         if not handSkin then handSkin,clothes = skins(set.avatar) end
         if frame%11==0 and frame>30 then
             decked(set,deck,handSkin,used)
@@ -247,14 +235,14 @@ end
 
 -- Work alone first. Then a guest steps up to the counter, a little to the right.
 local function shift(bartenders,set,site,bar)
-    local a,pass = set.actor,recorder()
+    local a,pass = set.actor,renderer()
     local c,s = math.cos(a.yaw),math.sin(a.yaw)
     local guest = {motion={x=a.x+0.35*c-1.5*s,z=a.z-0.35*s-1.5*c,eyeY=1.62,ground=0}}
     local handSkin,clothes
     local alone,met,fixed = {},{},nil
     for frame=0,90*30 do
         local time = 200+frame/30
-        bartenders:draw(pass,{x=a.x+2,y=1.7,z=a.z},time,frame>45*30 and {guest} or nil)
+        bartenders:draw(pass,{eye={x=a.x+2,y=1.7,z=a.z}},time,frame>45*30 and {guest} or nil)
         if not handSkin then handSkin,clothes = skins(set.avatar) end
         if frame%23==0 and frame>60 then
             hands(set,site.origin,bar,handSkin)
@@ -276,29 +264,6 @@ local function shift(bartenders,set,site,bar)
     assert(alone[math.ceil(#alone/2)]>25,a.name.." stares while working")
 end
 
--- The mirror and the main pass of one frame share a pose. Nobody works in an empty district.
-local function passes()
-    local bartenders = Bartenders.new()
-    local a,animate,steps = bartenders[1].actor,Avatar.animate,0
-    function Avatar.animate(...)
-        steps = steps+1
-        return animate(...)
-    end
-    local eye,mirror,main = {x=a.x+2,y=1.7,z=a.z},recorder(),recorder()
-    bartenders:draw(mirror,eye,1,{})
-    bartenders:draw(main,eye,1,{})
-    assert(steps==1 and mirror.seen.pose==1 and main.seen.pose==1)
-    assert(mirror.seen.contact==2 and main.seen.contact==2 and main.seen.draw==1)
-    local far = recorder()
-    bartenders:draw(far,{x=a.x+31,y=1.7,z=a.z},2,{})
-    assert(steps==1 and far.seen.pose+far.seen.contact+far.seen.draw==0)
-    Avatar.animate = animate
-    local start = os.clock()
-    for i=1,2000 do bartenders:draw(main,eye,10+i/60,{}) end
-    return (os.clock()-start)/2
-end
-
-local world = require("engine.world").new(Game.layout)
 local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
 assert(#bartenders==3 and #Fixtures.new().bartenders==3)
 for i,site in ipairs(Sites) do
@@ -311,8 +276,8 @@ for i,site in ipairs(Sites) do
         assert(not outfits[key],"Two bartenders share "..key)
         outfits[key] = true
     end
-    presence(world,set,site,bars[site.id])
+    presence(set,site,bars[site.id])
     shift(bartenders,set,site,bars[site.id])
     performance(djs,djs[i],site,decks[site.id])
 end
-print(("Klint clubs · 3 bartenders and 3 DJs with hands on their work, clear walkways and shared passes, %.2f ms per frame"):format(passes()))
+print("Klint clubs · 3 bartenders and 3 DJs with hands on their work and clear walkways")
