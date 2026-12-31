@@ -97,11 +97,11 @@ def hoop(low, high, radius, steps):
     return np.array([(y, z) for y, z, _ in turns]) + radius*normals, normals
 
 
-def band(patches, x, width, outline, normals, thickness, region, edges=True):
+def band(patches, x, width, outline, normals, thickness, region, edges=True, closed=True):
     """A flexible strap around the load. Its outer face lies on the outline.
 
     The region spans the full atlas width and repeats once per metre."""
-    outer, out = np.vstack((outline, outline[:1])), np.vstack((normals, normals[:1]))
+    outer, out = (np.vstack((line, line[:1])) if closed else line for line in (outline, normals))
     inner = outer - out*thickness
     along = np.concatenate(((0,), np.cumsum(np.linalg.norm(np.diff(outer, axis=0), axis=1))))
 
