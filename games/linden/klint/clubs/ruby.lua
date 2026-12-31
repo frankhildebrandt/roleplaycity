@@ -11,18 +11,18 @@ local counters = {-2.3,-4.1}
 local velvet,brass,amber = M.wear+0x831528,M.iron+0xc89957,0x01ffbb76
 
 local function bar(site)
-    for _,z in ipairs(counters) do
+    local Shelves = require("games.linden.klint.clubs.shelves")
+    for i,z in ipairs(counters) do
         site:place("kneipe_tresen",{x=-4.12,z=z,yaw=90,lift=0.01})
-        site:place("kneipe_regal",{x=-6.55,z=z,yaw=90,lift=0.01})
-        for i,id in ipairs({"kaigold","roter_priel","sanddorn","wasserglas"}) do
-            site:row("kneipe_"..id,{x=-6.51,z=z-0.44,dz=0.22,count=5,yaw=90,lift=0.99+(i-1)*0.48})
-        end
+        Shelves.fill(site,-6.55,z,Shelves.ruby[i])
     end
     site:row("kneipe_barhocker",{x=-3.16,z=-4.46,count=3,dz=1.26,yaw=-90,lift=0.01})
     site:place("kneipe_zapfanlage",{x=-4.28,z=-3.2,yaw=90,lift=1.066})
     site:place("kneipe_windlicht",{x=-4.28,z=-1.85,lift=1.066})
     site:place("kneipe_knabberschale",{x=-3.81,z=-3.2,lift=0.82})
-    site:row("restaurant_glas",{x=-4.28,z=-4.6,count=3,dz=0.17,lift=1.066})
+    site:place("restaurant_glas",{x=-4.24,z=-4.6,lift=1.066,yaw=14})
+    site:place("restaurant_glas",{x=-4.31,z=-4.5,lift=1.066,yaw=-9})
+    site:place("restaurant_glas",{x=-4.28,z=-4.26,lift=1.066})
     site:place("kneipe_haengelampe",{x=-4.12,z=-3.2,lift=3.75})
 end
 
