@@ -1,7 +1,8 @@
 local M = require("games.linden.scenery.materials")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.crown.site")
 local wood,metal = M.planks+0x7d4631,M.iron+0x394845
-local glass,rail = M.pane+0xc2d5d4,M.pane+0xacc7cb
+local glass,rail = Glass.solar(207),Glass.screen(192)
 local stone,linen = M.concrete+0x786f65,M.plaster+0xe2d8c6
 local height = Site.pitch-0.34
 
@@ -13,14 +14,16 @@ return function(box,wall,door)
             if side then place(z,y+height/2,x,d,height,w,color)
             else place(x,y+height/2,z,w,height,d,color) end
         end
-        panel((a+b)/2,b-a-0.06,0.038,glass,wall)
+        panel((a+b)/2,b-a-0.06,Glass.thickness,glass,wall)
         for i=0,count do panel(a+i*step,0.078,0.125,metal,box) end
     end
 
     local function doorway(n,x,z,w,h,style,travel)
         local y = n*Site.pitch
         for sign=-1,1,2 do wall(x+sign*(w/2+0.035),y+h/2,z,0.07,h,0.18,metal) end
-        wall(x,y+(h+height)/2,z,w+0.14,height-h,0.13,n==0 and wood or style=="steel" and glass or linen)
+        local glazed = style=="steel"
+        local infill = n==0 and wood or glazed and glass or linen
+        wall(x,y+(h+height)/2,z,w+0.14,height-h,glazed and Glass.thickness or 0.13,infill)
         door(n,x,z+(n==0 and 0.23 or 0.145),w,h,style,travel)
     end
 
@@ -89,7 +92,7 @@ return function(box,wall,door)
     end
     for _,x in ipairs({-4.45,-1.1,2.45}) do doorway(1,x,0.25,1.16,2.32,"privacy",1.24) end
     -- Continue the low splash guard in glass, leaving the gallery side open for entry.
-    wall(-2.31,Site.pitch+1.50,-0.881,0.81,1.05,0.028,glass)
+    wall(-2.31,Site.pitch+1.50,-0.881,0.81,1.05,0.028,Glass.screen(207))
     box(-1.905,Site.pitch+1.50,-0.881,0.026,1.05,0.032,metal)
     wall(-1.1,y,-6.29,3.5,height,0.1,linen)
     wall(-5.6,y,-6.28,5.44,height,0.1,linen)

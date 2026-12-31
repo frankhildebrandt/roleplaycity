@@ -1,26 +1,29 @@
 local M = require("games.linden.scenery.materials")
+local Glass = require("games.linden.klint.breakers.glazing")
 local Site = require("games.linden.klint.breakers.flint.site")
 local wood,metal = M.planks+0xb37a4e,M.iron+0x21242a
-local glass,rail = M.pane+0xd3e0e0,M.pane+0x9db8bc
+local glass,rail,partition = Glass.solar(220),Glass.screen(177),Glass.screen(220)
 local stone,linen = M.concrete+0x605e58,M.plaster+0xf0e9dc
 local trim = M.plaster+0x36393a
 
 return function(box,wall,door)
-    local function windows(y,a,b,z,side,h)
+    local function windows(y,a,b,z,side,h,pane)
         h = h or 3.01
         local count = math.ceil((b-a)/2.24)
         local function panel(x,w,d,color,place)
             if side then place(z,y+h/2,x,d,h,w,color)
             else place(x,y+h/2,z,w,h,d,color) end
         end
-        panel((a+b)/2,b-a-0.06,0.038,glass,wall)
+        panel((a+b)/2,b-a-0.06,Glass.thickness,pane or glass,wall)
         for i=0,count do panel(a+(b-a)*i/count,0.078,0.125,metal,box) end
     end
 
     local function opening(n,x,z,w,h,style,travel,top)
         local y = Site.levels[n].y
         for sign=-1,1,2 do wall(x+sign*(w/2+0.035),y+h/2,z,0.07,h,0.18,metal) end
-        wall(x,y+(h+top)/2,z,w+0.14,top-h,0.14,style=="steel" and glass or wood)
+        local glazed = style=="steel"
+        local infill = glazed and (n==0 and partition or glass) or wood
+        wall(x,y+(h+top)/2,z,w+0.14,top-h,glazed and Glass.thickness or 0.14,infill)
         door(n,x,z+(style=="crown" and 0.235 or 0.155),w,h,style,travel)
     end
 
@@ -63,8 +66,8 @@ return function(box,wall,door)
     -- The study borrows daylight through its glazed wall to the hall.
     wall(-1.85,1.505,-4.21,0.14,3.01,4.87,linen)
     wall(3.55,1.505,-4.21,0.14,3.01,4.87,wood)
-    windows(0,-1.85,0.16,-1.78)
-    windows(0,1.54,3.55,-1.78)
+    windows(0,-1.85,0.16,-1.78,false,3.01,partition)
+    windows(0,1.54,3.55,-1.78,false,3.01,partition)
     opening(0,0.85,-1.78,1.24,2.4,"steel",1.33,3.01)
     wall(-8.04,1.505,-3.46,0.14,3.01,4.85,linen)
     wall(8.04,1.505,3.45,0.14,3.01,4.62,stone)
@@ -105,7 +108,7 @@ return function(box,wall,door)
     opening(1,0,-1.7,1.16,2.32,"privacy",-1.24,2.91)
     for _,z in ipairs({0.04,4.02}) do wall(-5.91,mid,z,3.65,2.91,0.14,linen) end
     wall(-7.63,y+1.15,2.03,0.11,2.3,4,linen)
-    wall(-6.95,y+1.57,0.252,0.89,1.02,0.032,glass)
+    wall(-6.95,y+1.57,0.252,0.89,1.02,0.032,partition)
     box(-6.51,y+1.57,0.252,0.028,1.02,0.038,metal)
     wall(-4.12,mid,0.53,0.14,2.91,1.04,linen)
     wall(-4.12,mid,3.16,0.14,2.91,1.72,linen)
