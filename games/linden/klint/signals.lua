@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local signalHead = require("games.linden.klint.signal_head")
 local kerb = require("games.linden.klint.lanes.profile").lamp
 local Signals = {}
 local iron,case,black = M.iron+0x353c3b,M.iron+0xd49126,0x191f20
@@ -54,9 +55,8 @@ function Signals.phase(head,seconds)
     return "red"
 end
 
-function Signals.draw(k,head)
-    k:box(-2.39,6.04,0,4.78,0.135,0.135,iron)
-    k:rod(0,4.88,0,-2.36,6.04,0,0.062,iron,6)
+-- Plain boxes carry the same silhouette beyond the nearest tiles.
+local function distant(k)
     k:box(-4.5,5.31,0,0.51,1.36,0.4,case)
     k:box(-4.5,5.31,0.2,0.438,1.26,0.05,black)
     if k.detail>1 then return end
@@ -64,6 +64,13 @@ function Signals.draw(k,head)
         k:rod(-4.5,y,0.22,-4.5,y,0.255,0.158,0x303638,12)
         k:box(-4.5,y+0.168,0.325,0.355,0.03,0.23,black)
     end
+end
+
+function Signals.draw(k,head)
+    k:box(-2.39,6.04,0,4.78,0.135,0.135,iron)
+    k:rod(0,4.88,0,-2.36,6.04,0,0.062,iron,6)
+    if k.detail==0 then signalHead(k:at(-4.5,5.31,0)) else distant(k) end
+    if k.detail>1 then return end
     if not head.street then return end
     k:box(-2.2,5.78,0.145,3.54,0.65,0.16,green)
     for side=-1,1,2 do
