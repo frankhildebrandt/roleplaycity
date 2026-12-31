@@ -5,6 +5,8 @@ local Nightlife = require("games.linden.klint.nightlife")
 local Plan = require("games.linden.klint.plan")
 local DJs = require("games.linden.klint.clubs.djs")
 local Look = require("games.linden.character.look")
+local M = require("games.linden.scenery.materials")
+local Profile = require("games.linden.klint.lanes.profile")
 
 -- Each route starts in the main aisle. Walk the same way back from behind the bar or decks.
 local routes = {
@@ -24,6 +26,28 @@ local routes = {
         solid={{-4.05,-14.8},{-4.05,-17.63},{4.4,-9}},
     },
 }
+
+-- Draw the shell in every pass. Only the two interior meshes include the rain-sensitive threshold.
+local function geometry(cell)
+    local count,wet,smoothed
+    local function draw() count=count+1 end
+    local function size() return count end
+    local mesh = {box=draw,tube=draw,oval=draw,hem=draw,flag=draw,wallUV=draw,vertexCount=size,triangles=size}
+    function mesh:triangle(...)
+        draw()
+        if select(10,...)==M.flags+cell.clubHouse.club.brand.color then wet=true end
+    end
+    function mesh:smooth() smoothed=true end
+    local last = math.huge
+    for detail=0,3 do
+        count,wet,smoothed = 0,false,false
+        Clubs.draw(mesh,cell,detail)
+        Nightlife.draw(mesh,cell,detail)
+        assert(wet==(detail<2) and smoothed==(detail==0))
+        assert(count>0 and (count<last or detail==3 and count==last))
+        last = count
+    end
+end
 
 -- Verify the two sides of Ruby Alley and the change from room lights to street neon at dusk.
 local function frontage(cell,p)
@@ -85,6 +109,20 @@ local function seating(world,p)
     assert(count==expected[p.id],p.name.." reachable seats "..count)
 end
 
+-- A server-sized crowd must stay on the pavement, even beside the Crown Street shelter.
+local function arrivals(world,p)
+    local visitors = {}
+    for id=1,Game.capacity do
+        local guest = Game.spawn(id,"Guest")
+        guest.x,guest.z = Plan.stops[1].x,Plan.stops[1].z
+        assert(Game.action(world,guest,visitors,"travel:"..p.id),p.name.." arrival "..id)
+        local z = guest.z-p.origin.z
+        assert(z>Game.radius and z+Game.radius<Profile.wall-Profile.road,p.name)
+        if id<=16 then assert(Game.location(world,guest)==p.name) end
+        visitors[id] = guest
+    end
+end
+
 local function visit(world,p)
     local player,o = Game.spawn(1,"Nora"),p.origin
     local players = {player}
@@ -92,6 +130,7 @@ local function visit(world,p)
     assert(Game.action(world,player,players,"travel:"..p.id))
     local cell = world.grid:at(player.x,player.z)
     assert(cell.clubHouse.club==p and cell.clubHouse.rebuilt and Game.location(world,player)==p.name,p.name)
+    geometry(cell)
     frontage(cell,p)
     seating(world,p)
     local function blocked(x,z)
@@ -181,6 +220,7 @@ local function check(world)
         assert(found==1,p.name)
         local dj = performers[i].actor
         assert(Look.valid(dj.state.look) and world:blocked(dj.x,dj.z,0.01),dj.name)
+        arrivals(world,p)
         visit(world,p)
     end
     print("Klint · 3 nightclubs with working entrances, bars, DJs, 45 seats, offices and WC")
