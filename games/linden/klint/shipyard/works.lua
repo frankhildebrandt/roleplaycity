@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
 local iron, oxide = M.iron+0x323837, M.iron+0x753d30
 local brick, zinc = M.exterior(M.brick)+0x754334, M.iron+0x7d8079
 local pane = M.glass+0x36464c
@@ -18,7 +19,38 @@ local function chimney(k,x,z,y,h)
     k:post(x+2.01,y,z,0.131,h-1,zinc)
 end
 
-local function wall(k,w,d,h)
+-- The apron is only 2.5 m deep. Wheel marks end short of the sill and the jambs lose paint at bumper height.
+local function loading(k,seed)
+    local drift = seed%9-4
+    for s=-1,1,2 do
+        local n = (seed+s)%5
+        local x,y = s*3.71,0.78+n*0.12
+        k:tri(x-0.108,y+0.058,0.425,x-0.024,y-0.31-n*0.058,0.425,x+0.096,y,0.425,oxide)
+        Paint.face(k,x,y,0.43,0.215,0.051,zinc,-9*s)
+        Paint.face(k,x+s*0.061,y-0.105,0.43,0.083,0.046,iron,14*s)
+        if n ~= 0 then
+            Paint.face(k,1.5*s,0.54+n%3*0.36,0.126,0.73+n*0.33,0.058,M.iron+0x83624a,3*s)
+        end
+        if seed%3 == 0 then
+            Paint.sheet(k,0.42*s,0.028,0.91,0.086,1.19+n*0.063,M.concrete+0x8c8173,drift)
+        else
+            Paint.sheet(k,s*1.04,0.028,1.38,0.26,1.53+n*0.115,M.asphalt+0x46423c,drift+s)
+            Paint.sheet(k,s*0.84,0.028,1.43,0.081,1.33+n*0.147,M.asphalt+0x514b44,drift+s)
+        end
+    end
+end
+
+-- A ragged tide line climbs the brickwork next to the steel upright.
+local function bloom(k,x,z,seed)
+    local h = 0.42+seed%5*0.085
+    local lime = M.salt+0x8a6250
+    k:tri(x,0.022,z,x+2.31,0.022,z,x+0.92,h*0.42,z,lime)
+    k:tri(x,0.022,z,x+0.92,h*0.42,z,x+0.31,h*0.63,z,lime)
+    k:tri(x,0.022,z,x+0.31,h*0.63,z,x,h,z,lime)
+    Paint.face(k,x+0.24,0.21,z+0.005,0.33,0.069,M.salt+0xab8b71,-6)
+end
+
+local function wall(k,w,d,h,seed)
     local bays = math.max(2,math.floor(w/5.4))
     local span = w/bays
     local z = d/2
@@ -30,6 +62,9 @@ local function wall(k,w,d,h)
             k:box(x,h-3.41,z+0.12,span,0.098,0.08,iron)
             for s = -1,1 do k:box(x+s*span/4,h-3.54,z+0.12,0.087,3.8,0.08,iron) end
             if h > 16 then k:box(x,h-9.85,z,span-0.53,3.31,0.17,pane) end
+            if k.detail == 0 and math.abs(x)>7 and (seed+i)%3 == 0 then
+                bloom(k,x-span/2+0.205,z+0.006,seed+i)
+            end
         end
     end
     k:box(0,3.02,z,7.23,6,0.24,iron)
@@ -37,6 +72,7 @@ local function wall(k,w,d,h)
     if k.detail == 0 then
         for i = 1,16 do k:box(0,i*0.36,z+0.14,7.03,0.032,0.12,zinc) end
         for s = -1,1,2 do k:box(s*3.71,2.77,z+0.21,0.27,5.51,0.42,0x9e672c) end
+        loading(k:at(0,0,z),seed)
         k:box(0,6.1,z+0.92,2.11,0.12,0.24,0x18ffce8b)
     end
 end
@@ -58,6 +94,6 @@ return function(k,p)
     if k.detail == 3 then return end
     for turn = 0,3 do
         local side = turn%2 == 1
-        wall(k:at(0,0,0,90*turn),side and d or w,side and w or d,h)
+        wall(k:at(0,0,0,90*turn),side and d or w,side and w or d,h,p.x+p.z*3+turn*7)
     end
 end
