@@ -143,16 +143,19 @@ function Motion:apply(player, time, actors, world)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt, act)
-    if seated == 0 and not gait.dancing then self.idle:tread(gait.feet) end
+    if seated == 0 and not gait.dancing and not gait.ledge then self.idle:tread(gait.feet) end
     gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
-    -- The idle sway can already place the pelvis over a ledge before the first dance beat.
-    if world and (act.transfer ~= 0 or gait.dancing and gait.dancing.edge) then
-        self.offset = self.offset + (self.root.ground - world:height(self.x, self.z))
+    -- Keep the pelvis on the root's level when sway crosses the edge of a step.
+    local dancing = act.transfer ~= 0 or gait.dancing and gait.dancing.edge
+    local step = gait.ledge or gait.feet[1].onStep or gait.feet[2].onStep
+    if world and (dancing or step and gait.side ~= 0 and seated < 1) then
+        local delta = self.root.ground - world:height(self.x, self.z)
+        if dancing or math.abs(delta) >= 0.10 then self.offset = self.offset + delta end
     end
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
