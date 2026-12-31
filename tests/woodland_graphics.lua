@@ -24,13 +24,13 @@ if comparison == "spiel" then
     scene:configure(graphics)
 end
 
--- The six lamp shadows are complete after 30 frames and the grass after 49. Steps of an eighth of
--- a second also give the exposure eight seconds to forget the previous view.
+-- The night view queued 49 lamp cubes, then the last shadow needed 24 frames to fade in.
+-- Keep the same eight seconds for exposure while the grass and shadows settle.
 local function settle(actors, camera)
-    for _ = 1, 64 do
+    for _ = 1, 80 do
         scene:render(player, actors, camera, time)
         window.finish()
-        time = time + 1/8
+        time = time + 0.1
     end
 end
 
