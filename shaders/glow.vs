@@ -35,22 +35,22 @@ float shapeHalo(float dist) {
     return radius;
 }
 
-// A square facing the camera around each lamp in the open, never smaller than a few pixels.
+// The camera-facing square crosses the 12 cm near plane all at once. Fade it by its depth after the housing offset.
 void main() {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_ClipDistance[0] = 1.0;
     Lamp source = lamp[gl_InstanceID];
     position = source.position;
     vec3 ray = position - eye;
     float dist = length(ray);
-    if (source.halo == 0.0 || dist <= depthBias) {
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        gl_ClipDistance[0] = 1.0;
-        return;
-    }
+    if (source.halo == 0.0 || dist <= depthBias) return;
+    vec4 center = viewProjection * vec4(position - origin - ray / dist * depthBias, 1.0);
+    float visibility = smoothstep(0.13, 0.8, center.w);
+    if (visibility <= 0.0) return;
     float power = mix(1.0, skySun.w, source.distant) * min(1.0, fading / dist) * (1.0 - haloFade);
-    glow = source.light * power * (1.0 - hazeAt(dist));
+    glow = source.light * (power * visibility) * (1.0 - hazeAt(dist));
     float size = shapeHalo(dist);
     corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
-    vec4 center = viewProjection * vec4(position - origin - ray / dist * depthBias, 1.0);
     vec2 focal = vec2(length(vec3(viewProjection[0][0], viewProjection[1][0], viewProjection[2][0])),
                       length(vec3(viewProjection[0][1], viewProjection[1][1], viewProjection[2][1])));
     gl_Position = center + vec4(corner * size * focal, 0.0, 0.0);

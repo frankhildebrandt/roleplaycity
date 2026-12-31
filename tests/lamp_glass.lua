@@ -4,6 +4,7 @@ local shader = require("engine.client.shader")
 local Picture = require("tests.picture")
 local Cells = require("games.linden.environment.cells")
 local View = require("games.linden.environment.view")
+local Weather = require("games.linden.environment.weather")
 window.open(560, 420, "Lamp glass test", true)
 window.limit(0)
 local renderer = Renderer.new(256, shader)
@@ -83,4 +84,29 @@ wall:box(0, 0, 0, 6, 6, 0.2, 0x53504c)
 wall:upload()
 local blocked = {climate = front(1, -60), wall = wall}
 assert(shot(60, 1.33, blocked).pixels == shot(60, 0, blocked).pixels, "The glow shines through a wall")
+
+-- Walk past the red light at Ruby Rooms looking east. Isolate its glow against black as it crosses the near plane.
+local function doorwayGlow(x)
+    local y, z = 1.85, 11870.86
+    renderer:atmosphere(0, -0.4, 0.5, 1, unpack(Weather.types.rain))
+    renderer:light(-228.35, 2.1, 11870.28, 5.8, 0xe52029, 1.86, true)
+    renderer:illuminate(x, y, z)
+    window.begin()
+    renderer:begin(x, y, z, x + 10, y, z, 58, 0, 0, 0, 7000)
+    renderer:halos()
+    renderer:finish()
+    return brightness(Picture.take(), 0)
+end
+
+-- Cross the near plane in five millimetres, then step back three centimetres at a time.
+local last, jump, peak = doorwayGlow(-228.630), 0, 0
+assert(last < 1, "The halo reaches past the near plane")
+for step = 0, 36 do
+    local red = doorwayGlow(-228.635 - step * 0.03)
+    jump = math.max(jump, math.abs(red - last))
+    peak, last = math.max(peak, red), red
+end
+print(("doorway glow: largest step %.1f, peak %.1f"):format(jump, peak))
+assert(jump < 4, "The entire halo disappears at the near plane")
+assert(peak > 38, "The doorway light fades too soon")
 print("PASS lamp_glass")
