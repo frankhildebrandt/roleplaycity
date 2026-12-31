@@ -47,6 +47,21 @@ def enamel():
 
 
 @cache
+def support():
+    """Settle sawdust against the sole plate and wick bearing oil down from the rail."""
+    rng = np.random.default_rng(744)
+    y, x = np.indices((128, 32))
+    grit = grain(rng, x.shape, 4)+rng.normal(0, .6, x.shape)
+    edge = np.exp(-np.minimum(x, 31-x)/1.7)
+    oil = np.exp(-((y-118)/15)**2)*np.clip(.7+.24*grit+.4*edge, 0, 1)
+    dust = np.exp(-y/10)*np.clip(.65+.37*grit, 0, 1)
+    wear = edge*np.clip(13+11*grit, 0, 34)
+    iron = [40, 51, 54]+(wear+4*grit)[..., None]-oil[..., None]*[15, 19, 16]
+    iron += dust[..., None]*[108, 68, 23]
+    return coat(tile(iron).convert("RGB"), .54+.43*dust-.51*oil, metal=.62, depth=.25)
+
+
+@cache
 def mounting_plate(side=0):
     """Rust and compacted dust catch against the weld around each foot."""
     rng = np.random.default_rng(815)
