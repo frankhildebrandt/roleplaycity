@@ -118,6 +118,16 @@ class Woodland(unittest.TestCase):
                 self.assertAlmostEqual(sleeper.min(), 0)
                 self.assertAlmostEqual(sleeper.max(), bark, places=6)
 
+    def test_cyclone_supports(self):
+        """Check all four outer edges from the ground to the underside of the first collar."""
+        for xyz, _, _ in levels("abscheider"):
+            points = np.unique(xyz.reshape(-1, 3), axis=0)
+            x, y, z = points.T
+            collar = y[np.isclose(np.hypot(x, z), 1.61)].min()
+            outside = np.isclose(abs(x), 1.115) & np.isclose(abs(z), 1.135)
+            edges = [(a, h, b) for a in (-1.115, 1.115) for h in (0, collar) for b in (-1.135, 1.135)]
+            np.testing.assert_allclose(points[outside], edges, atol=1e-6)
+
     def test_infeed(self):
         """Compare the log at the infeed end to the roller crowns and both feet to the floor."""
         for xyz, _, _ in levels("gatter"):

@@ -69,8 +69,10 @@ def sign(m):
 
 
 def cyclone(m):
-    """A tapered chip collector with a ring ladder and return duct to the west wall."""
+    """Seat the first collar on the legs below the collector's cylindrical wall."""
     metal = "#92A5A2"
+    collar, thickness = 4.05, .19
+    leg = collar-thickness/2
     m.solid("silo", (0, 0, 5.1), (2.79, 2.79, 10.2))
     m.lathe(metal, (0, 0, 0), [(0, .35), (.7, .35), (.72, 1.63), (1.58, 4.03),
                                (1.58, 9.84), (.57, 10.69), (.55, 11.46), (0, 11.46)], 24)
@@ -78,13 +80,13 @@ def cyclone(m):
            .246, .44, 14)
     for side in (-1, 1):
         for y in (-1.04, 1.04):
-            m.box(OXIDE, (side*1.02, y, 2.92), (.19, .19, 5.84))
+            m.box(OXIDE, (side*1.02, y, leg/2), (.19, .19, leg))
             if m.near:
                 beam(m, OXIDE, (side*1.02, .38), (-side*1.02, 2.84), y, .12, .13)
         if m.near:
             m.box(OXIDE, (side*.296, -1.69, 5.41), (.064, .064, 10.03))
-    for z in (4.05, 8.82, 9.82):
-        m.disc(OXIDE, (0, 0, z), 1.61, .19 if z != 8.82 else .6, sides=24)
+    for z in (collar, 8.82, 9.82):
+        m.disc(OXIDE, (0, 0, z), 1.61, .6 if z == 8.82 else thickness, sides=24)
     if m.near:
         for i in range(27):
             m.box(STEEL, (0, -1.69, .65+i*.37), (.59, .05, .047))
