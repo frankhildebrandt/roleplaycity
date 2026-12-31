@@ -20,8 +20,8 @@ end
 -- A mooring line hangs over the cleat, with dark whipping on its free end.
 local function line(k)
     local hemp = M.wear+0xc49961
-    k:box(0,1.465,0.335,0.078,0.056,0.15,iron)
-    k:box(0,1.494,0.412,0.113,0.127,0.033,iron)
+    k:tube(0,1.465,0.261,0,1.465,0.419,0.038,0.031,8,iron)
+    k:ball(0,1.492,0.422,0.056,M.iron+0x475553,0.066)
     k:loop(0,1.208,0.34,0.177,0.318,0.041,hemp,true)
     k:rod(-0.177,1.208,0.34,-0.143,0.7,0.37,0.024,hemp)
     k:rod(-0.143,0.7,0.37,-0.137,0.61,0.375,0.027,navy)

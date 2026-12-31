@@ -15,32 +15,51 @@ function mesh:vertexCount() return 0 end
 function mesh:triangle() end
 
 -- Each folded rug rests on a real rail, even when the street faces the opposite way.
-local rails,folds = {},0
+local supports,contacts = {},0
 function mesh:box(x,y,z,w,h,d)
-    if h==0.06 and d==0.07 then
-        rails[#rails+1] = {x=x,y=y+h/2,z=z,w=w}
-    elseif h==0.028 and d==0.262 then
-        folds = folds+1
-        for _,r in ipairs(rails) do
-            if math.abs(x-r.x)+w/2<=r.w/2 and math.abs(z-r.z)<d/2
-                and math.abs(y-h/2-r.y)<1e-6 then return end
-        end
-        error("Unsupported balcony runner")
+    if h==0.06 and d==0.07 or h==0.139 and d==0.45 then
+        supports[#supports+1] = {x=x,y=y+h/2,z=z,w=w,d=d}
     end
 end
+function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
+    if color<M.wear or color>=M.wear+0x1000000 then return end
+    if y~=v or y~=b or (w-z)*(a-x)>(u-x)*(c-z) then return end
+    for _,r in ipairs(supports) do
+        if math.max(math.abs(x-r.x),math.abs(u-r.x),math.abs(a-r.x))<=r.w/2
+            and math.min(z,w,c)<r.z+r.d/2 and math.max(z,w,c)>r.z-r.d/2
+            and y<=r.y and r.y-y<0.002 then
+            contacts = contacts+1
+            return
+        end
+    end
+    error("Cloth lining lost contact with its support")
+end
+local folds = 0
 for _,b in ipairs(require("games.linden.klint.homes.stock").all()) do
     if Moscow[b.address] then
         local cell = {x=b.x,z=b.z,houses={{address=b.address,homes=b}}}
-        rails = {}
+        supports,contacts = {},0
         Deck.draw(Frame.new(mesh,cell,b,0),b,1)
-        local before = folds
         quarters(mesh,cell,0)
-        assert(folds==before+1,b.address)
+        assert(contacts>0,b.address)
+        folds = folds+1
+        contacts = 0
         quarters(mesh,cell,1)
-        assert(folds==before+1,b.address)
+        assert(contacts==0,b.address)
     end
 end
 assert(folds==3)
+
+-- The kitchen towels fold over the lip of the stone shelf, on both sides of the street.
+for _,number in ipairs({12,14,23}) do
+    local address = number.." East Cut Avenue"
+    local draw = require("games.linden.klint.quarters.italy")[address]
+    for detail=0,1 do
+        supports,contacts = {},0
+        draw(Frame.new(mesh,origin,origin,detail),{w=17.9})
+        assert((contacts>0)==(detail==0),address)
+    end
+end
 
 -- The Anchor Street workshop has a side entrance. Find the pane under the stencil.
 local shop
