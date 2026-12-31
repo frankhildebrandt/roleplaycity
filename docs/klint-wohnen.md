@@ -115,7 +115,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | --- | --- |
 | `./build/roleplaycity test klint_homes.stock` | Anzahl, Kennungen, Küche und Bad, Überlappungen, Fenster, Treppen, Aufzugschächte, Verteilung, The Breakers, eingecheckte Liste |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
-| `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne und Betten in jeder Wohnung, Briefkästen an einer Wand |
+| `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
 | `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |
 | `./build/roleplaycity test klint_homes.walk_slate` und `walk_ashbank`, `walk_mills`, `walk_uptown` | geht mit dem Körper der Spielfigur vom Gehweg in jeden Raum jedes Hauses, dort neben jedes Bett und vor Schränke, Küche und Bad |
 | `./build/roleplaycity test klint_collision` | Türen, Hauswände und Läden der ganzen Stadt |

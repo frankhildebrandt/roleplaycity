@@ -1,10 +1,11 @@
--- Every flat has the equipment nobody can live without, and nothing hangs in the air.
+-- Inspect the placed models in every room and the wall behind each letter box.
+local Collision = require("engine.world.collision")
+local Objects = require("engine.world.objects")
 local Game = require("games.linden")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
 local objects = require("engine.world").new(Game.layout).objects
 local needs = {
-    kitchen = {{"kueche","kochzeile","kombuese","spuele"}},
     bath = {{"_wc"},{"waschtisch","waschbecken"},{"dusche","wanne"}},
     bed = {{"bett","schlafsack"}},
 }
@@ -21,7 +22,17 @@ local function name(b,n,s)
     return ("%s level %d %s %s"):format(b.id,n,s.unit and s.unit.label or "",s.kind)
 end
 
--- An empty flat keeps its kitchen and bathroom, but nobody has slept there yet.
+-- Furnished studios use the living room for sleeping. Bare units keep all fixtures.
+local function required(s)
+    if not s.unit then return end
+    if s.kind=="bed" or s.kind=="living" and s.unit.rooms==1 then
+        if s.unit.furnished then return needs.bed end
+        return
+    end
+    return needs[s.kind]
+end
+
+-- Cabinet rows have a built-in sink and hob. A modular kitchenette must contain both parts.
 local function complete(b,n,level)
     local rooms = {}
     for _,item in ipairs(level.items) do
@@ -32,9 +43,27 @@ local function complete(b,n,level)
         end
     end
     for _,s in ipairs(level.plan.spaces) do
-        if s.unit and (s.kind~="bed" or s.unit.furnished) then
-            for _,names in ipairs(needs[s.kind] or {}) do
-                assert(has(rooms[s],names),name(b,n,s).." lacks "..names[1])
+        if s.unit and s.kind=="kitchen" then
+            local row = has(rooms[s],{"kueche","kochzeile","kombuese"})
+            local modules = has(rooms[s],{"motel_spuele"}) and has(rooms[s],{"motel_kochfeld"})
+            assert(row or modules,name(b,n,s).." lacks sink or hob")
+        end
+        for _,names in ipairs(required(s) or {}) do
+            assert(has(rooms[s],names),name(b,n,s).." lacks "..names[1])
+        end
+    end
+end
+
+-- Use the full model bounds here. A potted tree can hide a mailbox above its small collider.
+local function clear(b,n,level,item)
+    local size = item.shape.bounds
+    for _,other in ipairs(level.items) do
+        if other~=item and other.room==item.room and #other.shape.colliders>0 then
+            local box = Objects.volume(other,other.shape.bounds)
+            for side=-1,1 do
+                local u,v = side*(size.w/2-Game.radius),size.d+Game.radius
+                local x,z = item.x+item.c*u+item.s*v,item.z-item.s*u+item.c*v
+                assert(not Collision.overlaps(box,x,z,Game.radius),name(b,n,item.room)..": blocked letter box")
             end
         end
     end
@@ -65,9 +94,11 @@ for _,b in ipairs(Stock.all()) do
         for _,item in ipairs(level.items) do
             if item.shape.file:find("moewenhof_post",1,true) then
                 mounted(b,n,level,item)
+                clear(b,n,level,item)
                 boxes = boxes+1
             end
         end
     end
 end
-print(("Klint homes · %d flats with kitchen, toilet, basin and shower, %d letter boxes"):format(flats,boxes))
+assert(flats>0 and boxes>0,"No Klint flats or letter boxes to check")
+print(("Klint homes · %d flats with kitchen and complete bathroom, %d letter boxes"):format(flats,boxes))

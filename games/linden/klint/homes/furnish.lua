@@ -35,7 +35,7 @@ local function picture(ctx,id)
     end
 end
 
--- The letter boxes hang on the nearest closed piece of a side wall, seen from the street.
+-- Hang the letter boxes near the entrance and keep the floor in front clear of planters.
 local function mailbox(ctx,id)
     local room,bounds = ctx.room,shape(ctx.objects,id).bounds
     local half = bounds.w/2+0.05
@@ -43,7 +43,11 @@ local function mailbox(ctx,id)
         for turn=0,1 do
             local side = room.sides[(ctx.seed+turn)%2+3]
             local z = room.z2-1.9-i*0.2
-            if room:clear(side,z-half,z+half,true) and hang(ctx,id,side,z,half,1) then return end
+            if room:clear(side,z-half,z+half,true) and hang(ctx,id,side,z,half,1) then
+                local depth = bounds.d+0.8
+                room.rects[#room.rects+1] = {x=room[side.name]+side.nx*depth/2,z=z,w=depth,d=2*half,gate=true}
+                return
+            end
         end
     end
 end

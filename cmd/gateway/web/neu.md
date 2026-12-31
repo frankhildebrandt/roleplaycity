@@ -1,46 +1,17 @@
-# Einreise in Klint, Stimmen durch Türen und Dienstfunk
-
-**Ankunft am Flughafen Ironhook Field**
-• Stell dich nach dem Einreisegespräch allein auf die grünen Fußabdrücke vor **Clearance**. Dort kann dir das Team die Discord-Rolle **Whitelist** geben.
-• Mit der Rolle öffnen sich die Türen bei **Security** und am Hauptausgang. Bestehende Figuren behalten beim Update ihren gespeicherten Standort.
-
-**Stimmen im Raum**
-• Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
-
-**Telefon**
-• Anrufe klingen nach Telefon und liegen am rechten Ohr. Mit **Lautsprecher** hörst du sie normal auf beiden Seiten.
-
-**Funk für Polizei und Klinik**
-• Im Dienst hat jede der beiden Fraktionen einen eigenen Kanal. Er reicht über beide Inseln.
-• Halte **Y** gedrückt und sprich, auf US-Tastaturen **Z**. Nach einem Fensterwechsel musst du neu drücken.
-• Der Funk kommt aus dem Headset am linken Ohr oder aus dem Gerät an der KCPD-Schutzweste.
-
-**Verhörzimmer im KCPD**
-• Am Pult im Beobachtungsraum schaltest du mit **F** das Mithören über die Lautsprecher ein und aus.
-• **Umschalt+F** überträgt deine Stimme ins Verhörzimmer. Das endet von selbst, wenn niemand mehr am Pult steht.
-
-**Aussehen und Kleidung**
-• Haare gibt es in 128 weiteren Farben und mit Verlauf in die Spitzen. Bart und Brauen lassen sich einzeln färben.
-• Beim Make-up sind neue Farben, Smokey Eyes und verlaufene Mascara dazugekommen.
-• Das Gesicht formst du mit 60 zusätzlichen Reglern. Haare, Brillen und Hüte passen sich an.
-• Fünf Jacken sind jetzt aus Leder. Neu sind der Lammfellstiefel mit Leopardenmuster, ein Blazer mit schwarzem Revers und die Outfits „Samtpfote“ und „Hagebutte“.
-
-**Straßen und Autos**
-• Hochstraße, Rampen und Hauptstraßen auf Klint sind breiter.
-• Die Bremsen packen kräftiger zu. Aus 100 km/h stehen die meisten Autos nach rund 25 Metern.
-• Hydranten, Zeitungsautomaten, Schilder und andere kleine Hindernisse lassen sich mit dem Auto umfahren.
-
-**Neu auf Klint**
-• **Halftone** ist der dritte Friseur, **Thimble & Tweed** schneidert nach Maß. Beide liegen an der Civic Avenue.
-• **Seradine**, **Pechdraht** und **Klangbeton** führen neue Abendmode, Leder und Clubmode.
-• **Three Tides Pawn** kauft Gegenstände aus deinem Inventar gegen Bargeld.
-• **Highside Cycles** zeigt Motorräder, **Halcyon Motors** Klassiker. Kaufen kannst du sie noch nicht.
-• Die **Rustjaws MC** und **Night Herons MC** haben eigene Klubhäuser am Blackwater Boulevard.
-• Das Gericht hat ein drittes Geschoss mit zweitem Saal und Bibliothek.
+# Klint bekommt 947 begehbare Wohnungen
 
 **Wohnen auf Klint**
-• In 94 Häusern sind 947 Wohnungen begehbar: Altbau, Lofts, Reihenhäuser, Motel, Mobilheime, ein Wohnturm und die Villen am Crown Walk.
-• Treppen, Aufzüge, Balkone und viele Dachterrassen gehören dazu. Mieten kannst du noch nicht.
+• In zehn Vierteln kannst du jetzt 947 Wohnungen in 94 Häusern betreten. Jede Wohnung hat eine eigene Nummer, eine Küche mit Spüle und Herd sowie ein Bad mit Dusche oder Wanne. Du kannst dich schon umsehen. Mieten kannst du die Wohnungen noch nicht.
+• Schau dir die Lofts in **16 Chain Street** an oder nimm im Wohnturm in **24 Ravenmere Drive** den Aufzug.
+• In The Breakers stehen dir 16 Villen am **Crown Walk**, am **Beacon Point** und am **Belmont Drive** offen, viele mit Blick aufs Wasser. Dazu kommen 74 Wohnungen in sieben bestehenden Häusern.
 
-**Bekannte Einschränkungen**
-• Klang und Lautstärke sind neu abgestimmt. Melde bitte, wenn Stimmen zu leise, zu dumpf oder zu weit zu hören sind.
+**Läden und Treffpunkte**
+• An der **Civic Avenue** führt Pechdraht in Haus 3 Leder und Stiefel. In Haus 29 näht Thimble & Tweed nach Maß, in Haus 33 schneidet Halftone Haare. Klangbeton hat in Haus 35 Sneaker und Clubmode.
+• **Seradine** verkauft Abendmode und Schmuck in 27 Chain Street. Bei **Three Tides Pawn** in 45 East Cut Avenue kannst du Gegenstände aus deiner Tasche gegen Bargeld verkaufen.
+• Am **Ravenmere Drive** stellt Highside Cycles in Haus 5 Motorräder aus, Halcyon Motors in Haus 17 Klassiker. Die Fahrzeuge stehen noch nicht zum Verkauf.
+• Am **Blackwater Boulevard** haben die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19 ihre Klubhäuser.
+• Das Gericht in **27 Civic Avenue** hat jetzt im zweiten Stock einen weiteren Gerichtssaal, eine Bibliothek und ein Richterzimmer.
+
+**Unterwegs mit dem Auto**
+• Die Hochstraße, ihre Rampen und die Hauptstraßen auf Klint sind breiter. Hydranten, Schilder und Zeitungsautomaten geben beim Zusammenstoß mit einem Auto nach.
+• Die Bremsen greifen kräftiger. Auf trockener, ebener Straße kommen die meisten Autos im Spiel aus 100 km/h nach rund 25 Metern zum Stehen.
