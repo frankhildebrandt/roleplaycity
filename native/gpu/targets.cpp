@@ -68,9 +68,9 @@ float Targets::reflected() {
 }
 
 Target Targets::format(bool collectsLight) const {
+    if (drawing) return mirrorFormat();
     auto result = formats;
-    if (!drawing) result.color = collectsLight ? lightFormat : displayFormat;
-    if (drawing) result.motion = result.albedo = result.focus = false;
+    result.color = collectsLight ? lightFormat : displayFormat;
     return result;
 }
 
