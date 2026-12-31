@@ -9,6 +9,25 @@ local M = require("games.linden.scenery.materials")
 local Waterfront = {}
 local horizon = {x=0,z=0}
 local salt, crust = M.salt+0x3c413b, M.salt+0x777566
+local bends, depth, lip = {}, 0.716, 0.03
+
+-- Two quarter-point smoothing passes put the coastline on a sixteenth-metre grid.
+local function key(x,z)
+    return math.floor(x*16+0.5)+65536*math.floor(z*16+0.5)
+end
+
+-- Neighbouring walls use the same half-angle tangent, even across streamed tiles.
+for _,coast in ipairs(Plan.coasts) do
+    local a = coast[#coast]
+    for i,b in ipairs(coast) do
+        local c = coast[i%#coast+1]
+        local x,z = b.x-a.x,b.z-a.z
+        local u,v = c.x-b.x,c.z-b.z
+        local lengths = math.sqrt((x*x+z*z)*(u*u+v*v))
+        bends[key(b.x,b.z)] = (x*v-z*u)/(lengths+x*u+z*v)
+        a = b
+    end
+end
 
 local function clear(x,z,r)
     return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r)
@@ -27,17 +46,31 @@ local function highWater(k,p,x)
     return Grounds.sea-p.y+0.61+0.09*math.sin(u*1.37+v*0.93)
 end
 
--- Only the seaward face is wet. Leave broken salt deposits along its upper edge.
+-- Follow the exposed end of the concrete back to the bisector. Inside bends meet on the face.
+local function endFace(k,p,side,bottom)
+    local x = side*p.w/2
+    local y = highWater(k,p,x)
+    local bend = bends[key(p.x+x*k.c,p.z-x*k.s)] or 0
+    if depth*bend<=lip then return x+side*depth*bend,y,false end
+    x = x+side*lip
+    local a,b = -depth,-lip/bend
+    if side<0 then a,b = b,a end
+    k:tri(x,y,a,x,y,b,x,bottom,b,salt)
+    k:tri(x,y,a,x,bottom,b,x,bottom,a,salt)
+    return x,y,true
+end
+
+-- Fan the three waterline spans to one submerged corner. Two returns use the crust budget.
 local function tide(k,p,seed)
     local bottom = Grounds.sea-p.y-0.52
-    local x = -p.w/2
-    local y = highWater(k,p,x)
+    local x,y,left = endFace(k,p,-1,bottom)
+    local stop,top,right = endFace(k,p,1,bottom)
+    k:tri(x,y,-depth,stop,bottom,-depth,x,bottom,-depth,salt)
     for i=1,3 do
-        local u = p.w*(i/3-0.5)
-        local v = highWater(k,p,u)
-        k:tri(x,y,-0.716,u,v,-0.716,u,bottom,-0.716,salt)
-        k:tri(x,y,-0.716,u,bottom,-0.716,x,bottom,-0.716,salt)
-        if (seed+i)%3~=0 then
+        local u = i==3 and stop or p.w*(i/3-0.5)
+        local v = i==3 and top or highWater(k,p,u)
+        k:tri(x,y,-depth,u,v,-depth,stop,bottom,-depth,salt)
+        if not (left and right) and (seed+i)%3~=0 then
             local f = 0.32+(seed+i*3)%8*0.08
             k:tri(x,y,-0.72,x+f*(u-x),y+f*(v-y),-0.72,x+0.19*(u-x),y-0.064,-0.72,crust)
         end
