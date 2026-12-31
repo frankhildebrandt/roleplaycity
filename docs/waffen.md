@@ -8,6 +8,8 @@ Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballsc
 2. Halte die **rechte Maustaste**, um die Waffe zu heben. Die Figur folgt dann deinem Blick. Bei der Pistole rückt die Kamera über die rechte Schulter und das Fadenkreuz erscheint.
 3. Drücke die **linke Maustaste** zum Zustechen, Zuschlagen oder Schießen. Die Pistole schießt nur, wenn sie gehoben ist.
 
+**0** zieht die nächste Waffe auf der Schnellleiste und steckt die letzte wieder weg. Mit dem [Gamepad](gamepad.md) ziehst du mit **Steuerkreuz rechts**, hebst mit **LT** und greifst mit **RT** an.
+
 Für eine Waffe brauchst du beide Hände und festen Stand. Beim Tragen, Sitzen, Klettern, Schwimmen, Fahren, Telefonieren und bei Bewusstlosigkeit steckt die Figur sie weg. Dasselbe passiert, sobald die Waffe nicht mehr in deinen Hosentaschen oder im Rucksack liegt.
 
 | Waffe | Preis | Schaden | Reichweite | Zeit bis zum Treffer | Nächster Angriff nach | Tempo beim Zielen |

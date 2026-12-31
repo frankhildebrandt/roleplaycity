@@ -11,6 +11,7 @@
 #include <sol/sol.hpp>
 
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -86,8 +87,17 @@ void icon() {
 #endif
 }
 
+// Apple's shader compiler crashes on world.fs when MoltenVK passes textures in argument buffers. Only the Vulkan test
+// build on macOS needs this, a value from the shell wins. macOS copies the environment as SDL starts, so call it before.
+void prepareTestDriver() {
+#if defined(__APPLE__) && defined(RPC_TEST_VULKAN)
+    setenv("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", "0", 0);
+#endif
+}
+
 void openWindow(int w, int h, const std::string& title, bool hidden) {
     if (display.initialized) throw std::logic_error("The game window is already open");
+    prepareTestDriver();
     SetTraceLogLevel(LOG_WARNING);
     SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, hidden ? "1" : "0");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");

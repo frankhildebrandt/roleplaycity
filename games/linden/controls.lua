@@ -79,6 +79,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
         for choice = 1, 3 do
             if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
         end
+        if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
     Shortcuts.control(me, inbox, dispatch)

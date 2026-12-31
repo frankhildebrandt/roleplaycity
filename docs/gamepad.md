@@ -9,22 +9,27 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | --- | --- | --- |
 | **Linker Stick** | Gehen | Lenken, stufenlos |
 | **Rechter Stick** | Umsehen | Umsehen. Losgelassen kehrt der Blick hinter den Wagen zurück. |
-| **RT** | Rennen | Gas, stufenlos |
-| **LT** | Joggen, im Wasser abtauchen | Bremse, im Stand rückwärts |
+| **RT** | Rennen, mit gehobener Waffe angreifen | Gas, stufenlos |
+| **LT** | Joggen, im Wasser abtauchen, mit Waffe in der Hand heben | Bremse, im Stand rückwärts |
 | **A** | Springen | Handbremse |
 | **B** | Aufheben, abstellen | Tanken, laden, reparieren, Pannenhilfe |
 | **X** | Tür, Sitz, einsteigen, mitfahren | Aussteigen |
 | **Y** | Perspektive | Perspektive |
 | **LB** halten | Sprechen | Sprechen |
 | **RB** | Gesten | Lachgas |
-| **Linken Stick drücken** | Joggen | |
-| **Rechten Stick drücken** | Fallen lassen, aufstehen | |
+| **Linken Stick drücken** | Joggen | Blinker links |
+| **Rechten Stick drücken** | Fallen lassen, aufstehen | Blinker rechts |
+| **Beide Sticks drücken** | | Warnblinker |
 | **Steuerkreuz hoch** | Smartphone | Smartphone |
 | **Steuerkreuz runter** | Tablet | [Umbau](autos.md#umbauten-durch-die-werkstatt) |
 | **Steuerkreuz links** | Kleidung | Tablet |
-| **Steuerkreuz rechts** | Buslinien | Cabriodach |
+| **Steuerkreuz rechts** | Nächste Waffe, an der Haltestelle Buslinien | Cabriodach |
 | **Zurück** | Karte | Karte |
 | **Start** | Einstellungen | Einstellungen |
+
+**Steuerkreuz rechts** geht die [Waffen](waffen.md) auf der [Schnellleiste](wirtschaft.md#schnellleiste) der Reihe nach
+durch. Nach der letzten sind die Hände wieder leer. An der Haltestelle öffnet der Knopf die Buslinien, solange du keine
+Waffe in der Hand hältst. Mit gehobener Waffe schaust du dich langsamer um, damit du genauer zielst.
 
 In Menüs wandert die Auswahl mit dem Steuerkreuz, **A** bestätigt und **B** schließt. Der linke Stick bewegt den
 Mauszeiger, dann klickt **A**. Der rechte Stick blättert.
@@ -34,10 +39,11 @@ Texte brauchen weiterhin eine Tastatur.
 
 ## Aufbau
 
-[gamepad.cpp](../native/gpu/gamepad.cpp) liest das Gerät über SDL3 und meldet jeden Knopf als Taste. Deshalb kennen
-HUD, Geräte und Spielregeln kein Gamepad. [layouts.lua](../games/linden/gamepad/layouts.lua) legt fest, welcher Knopf in
-welcher Lage für welche Taste steht. [gamepad.lua](../games/linden/gamepad.lua) rechnet Sticks und Trigger in Wege um,
-[rumble.lua](../games/linden/gamepad/rumble.lua) die Fahrt in Vibration.
+[gamepad.cpp](../native/gpu/gamepad.cpp) liest das Gerät über SDL3 und meldet jeden Knopf als Taste oder Maustaste.
+Deshalb kennen HUD, Geräte und Spielregeln kein Gamepad. [layouts.lua](../games/linden/gamepad/layouts.lua) legt fest,
+welcher Knopf in welcher Lage für welche Taste steht. [gamepad.lua](../games/linden/gamepad.lua) rechnet Sticks und
+Trigger in Wege um, [rumble.lua](../games/linden/gamepad/rumble.lua) die Fahrt in Vibration. Nur die Blinker liest
+[signals.lua](../games/linden/gamepad/signals.lua) direkt, weil ein Druck kurz auf den zweiten Stick wartet.
 
 `./roleplaycity test gamepad` prüft Belegung, Totzone, Lenkkurve und Vibration ohne Gerät. Die native Schicht lief mit
 einem virtuellen SDL-Gamepad. Mit einem echten Gerät ist sie noch nicht geprüft.

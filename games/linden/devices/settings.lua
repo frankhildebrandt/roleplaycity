@@ -14,7 +14,7 @@ local rows = {
     {"K im Stand", "Umbau (nur Werkstatt)"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},
 
-    {"I (Kleidung), dann B", "Taschen, Geld, Bestellen"}, {"1 bis 8", "Schnelltaste benutzen"},
+    {"I (Kleidung), dann B", "Taschen, Geld, Bestellen"}, {"1 bis 8 / 0", "Schnelltaste / Nächste Waffe"},
     {"Rechtsklick", "Aktionen im Inventar"}, {"K", "Laden, Studio, Umkleide"},
     {"G in der Anprobe", "Rollenlooks durchstöbern"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
@@ -33,10 +33,12 @@ local buttons = {
     {"X", "Tür, Sitz, Bett oder Auto"}, {"B", "Heben, ablegen / Zurück"},
     {"Y", "Ansicht wechseln"}, {"LB halten", "Sprechen"},
     {"RB", "Gesten, Tanzen, Gehstil"}, {"Rechten Stick drücken", "Fallen, aufstehen"},
+    {"Kreuz rechts", "Nächste Waffe / Buslinien"}, {"LT / RT mit Waffe", "Heben / Angreifen"},
 
     {"RT / LT im Auto", "Gas / Bremse, rückwärts"}, {"A im Auto", "Handbremse"},
     {"RB im Auto", "NOS öffnen"}, {"B im Stand", "Tanken, laden, Pannenhilfe"},
-    {"Kreuz unten im Stand", "Fahrzeug umbauen"}, {"Kreuz rechts", "Bus am Halt / Verdeck im Stand"},
+    {"Kreuz unten im Stand", "Fahrzeug umbauen"}, {"Kreuz rechts im Cabrio", "Verdeck im Stand bewegen"},
+    {"Sticks drücken im Auto", "Blinker / beide: Warnblinker"},
     {"Kreuz oben / unten", "Telefon / Tablet (im Auto links)"}, {"Kreuz links", "Kleidung / Vor Ort bestellen"},
     {"Zurück-Taste", "Inselkarte und Reise"}, {"Start-Taste", "Einstellungen"},
 }

@@ -17,4 +17,9 @@ Alle drei Clubs findest du auf der Karte unter **Unterhaltung**. Am Halteschild 
 • Auf nassen Straßen flimmern die Lichtreflexe beim Bewegen der Kamera weniger. Unter Dächern bleibt der Asphalt trocken. In mehrstöckigen Häusern fällt weniger Licht durch die Geschossdecken.
 
 **Schneller ins Spiel**
-Beim ersten Start nach einem Grafikupdate bereitet das Spiel mehrere Grafikprogramme gleichzeitig vor. Auf dem getesteten Mac verkürzt das die Wartezeit vor dem Verbinden.
+Beim ersten Start nach einem Grafikupdate bereitet das Spiel mehrere Grafikprogramme gleichzeitig vor. Auf dem getesteten Mac verkürzt das die Wartezeit vor dem Verbinden. Wenn mehrere Personen gleichzeitig in Sicht kommen, lädt das Spiel die nächsten zuerst und gibt ungenutzte Texturen wieder frei.
+
+**Mit dem Gamepad unterwegs**
+• Im Auto setzt du den Blinker mit einem Druck auf den linken oder rechten Stick. Drück beide für den Warnblinker.
+• Zu Fuß wechselst du mit **Steuerkreuz rechts** oder **0** durch die Waffen auf deiner Schnellleiste. Nach der letzten hast du wieder die Hände frei. Am Bushalt öffnet das Steuerkreuz rechts mit leeren Händen den Busplan.
+• Mit **LT** hebst du eine gezogene Waffe. Halte **LT** und drücke **RT** zum Angreifen.

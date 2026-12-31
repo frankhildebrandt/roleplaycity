@@ -1,4 +1,5 @@
 local Actions = require("games.linden.economy.actions")
+local Gamepad = require("games.linden.gamepad")
 local Goods = require("games.linden.economy.goods")
 local Slots = require("games.linden.economy.slots")
 local label = require("games.linden.ui.panel").label
@@ -11,7 +12,9 @@ local notes = {
     satisfied = "Kein Bedarf · Artikel behalten", error = "Speichern fehlgeschlagen",
     changed = "Bestand aktualisiert · Erneut wählen", used = "Benutzt",
     drawn = "In der Hand · Rechte Maustaste heben, linke angreifen", holstered = "Weggesteckt",
+    unarmed = "Keine Waffe auf der Schnellleiste",
 }
+local raise = "In der Hand · LT heben, RT angreifen"
 local settled = {used = true, drawn = true, holstered = true}
 
 function Hotbar.row(state, x, y, width, height, gap)
@@ -70,8 +73,9 @@ function Hotbar.present(view, fonts, edge)
     overlay.rect(x-10, 12, width+20, 92, 14, 0xf20c2029)
     local cells = Hotbar.row(state, x, 22, width, 46, 5)
     for i, cell in ipairs(cells) do Hotbar.draw(fonts, cell, i == use.index) end
-    local good = Goods[cells[use.index].id]
-    local note = notes[use.status] or (age > 3 and "Keine Antwort · Bestand prüfen" or "Warte auf den Server ...")
+    local cell = cells[use.index]
+    local good = cell and Goods[cell.id]
+    local note = use.status == "drawn" and Gamepad.used() and raise or notes[use.status] or (age > 3 and "Keine Antwort · Bestand prüfen" or "Warte auf den Server ...")
     if good then note = good.name .. "   ·   " .. note end
     label(fonts.bold, note, x+width/2, 85, 16, settled[use.status] and mint or amber, width, "center")
     return true

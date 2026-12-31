@@ -6,7 +6,7 @@ local down = {}
 rawset(_G, "key", setmetatable({shift = 340, ctrl = 341, tab = 258, enter = 257, escape = 256, space = 32,
                                 up = 265, down = 264, left = 263, right = 262}, {__index = function(t, k) t[k] = 900 + #k return t[k] end}))
 rawset(_G, "pad", {
-    click = -1, used = function() return used end, axis = function(name) return sticks[name] or 0 end,
+    click = -1, aim = -2, used = function() return used end, axis = function(name) return sticks[name] or 0 end,
     pressed = function(name) return pressed[name] or false end,
     layout = function(keys) layouts[#layouts + 1] = keys end,
     rumble = function(low, high, ms) rumbles[#rumbles + 1] = {low, high, ms} end,
@@ -94,6 +94,51 @@ local function halt(pedal)
 end
 assert(halt(0.35) > 1.4 * halt(1), "Soft and hard braking")
 
+-- A drawn weapon takes over the left trigger, a raised one the right trigger too. A bus stop only borrows an arrow.
+local Routes = require("games.linden.klint.transit.routes")
+local stop = Routes.points[1].arrival
+local walker = {x = 0, z = 0, state = {}}
+local function button(name)
+    Gamepad.update(Gamepad.stance(walker), nil, 0.02)
+    return layouts[#layouts][name]
+end
+assert(button("dpright") == string.byte("0") and button("lefttrigger") == key.ctrl)
+walker.x, walker.z = stop.x, stop.z
+assert(button("dpright") == string.byte("N"))
+walker.state.weapon = 4
+assert(button("dpright") == string.byte("0") and button("lefttrigger") == pad.aim and button("righttrigger") == key.shift)
+walker.state.aim = 0
+assert(button("lefttrigger") == pad.aim and button("righttrigger") == pad.click and button("leftstick") == key.ctrl)
+
+-- A raised weapon slows the view down.
+local function turned(aim)
+    camera.yaw, camera.aim, sticks.rightx = 0, aim, 1
+    Gamepad.look(camera, 0.1)
+    sticks.rightx, camera.aim = 0, nil
+    return camera.yaw
+end
+assert(turned({}) < 0.6 * turned() and turned({}) > 0)
+
+-- One stick switches its indicator, both the hazard lights, also if one of them comes a little later.
+local function signals(...)
+    local sent = {}
+    for _, names in ipairs({...}) do
+        for name in pairs(pressed) do pressed[name] = nil end
+        for name in names:gmatch("%a+") do pressed[name] = true end
+        Gamepad.update("wheel", car, 0.05)
+        controls(camera, 0.05, function(message) sent[#sent + 1] = message end, me)
+    end
+    pressed.leftstick, pressed.rightstick = nil, nil
+    return table.concat(sent, ",")
+end
+assert(signals("leftstick", "", "", "", "", "") == "app signal 1")
+assert(signals("rightstick", "", "", "", "", "") == "app signal 2")
+assert(signals("leftstick rightstick", "", "", "", "") == "app signal 3")
+assert(signals("rightstick", "", "leftstick", "", "", "", "") == "app signal 3")
+assert(signals("leftstick") == "")
+Gamepad.update("menu", nil, 0.05)
+assert(signals("", "", "", "") == "", "A menu drops a press that still waits")
+
 -- The view returns behind the car, but not while somebody looks around.
 camera.yaw, sticks.rightx = 1, 0.8
 Gamepad.look(camera, 0.1, true)
@@ -121,4 +166,4 @@ Gamepad.hands = true
 for name, value in pairs(saved) do rawset(_G, name, value) end
 for _, name in ipairs({"games.linden.gamepad", "games.linden.gamepad.layouts", "games.linden.controls"}) do package.loaded[name] = nil end
 for _, name in ipairs({"pad", "window", "input", "key"}) do rawset(_G, name, saved[name]) end
-print("PASS gamepad | sticks, triggers, three layouts, pointer, view and vibration")
+print("PASS gamepad | sticks, triggers, layouts, weapons, indicators, pointer, view and vibration")

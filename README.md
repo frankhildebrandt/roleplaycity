@@ -127,6 +127,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | Strg, Leertaste im Wasser | Abtauchen, auftauchen |
 | I, dann B | Taschen, Geld und Schlüssel öffnen |
 | 1 bis 8 | Belegten Schnellplatz benutzen, Waffe ziehen oder wegstecken |
+| 0 | Nächste Waffe der Schnellleiste ziehen, nach der letzten wegstecken |
 | 1, 2, 3 im Auto | Links blinken, rechts blinken, Warnblinker |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
 | O oder F3 | Grafik, Effekte, Licht, Steuerung, Sprache und [Ton](docs/klang.md) |

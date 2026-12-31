@@ -10,7 +10,7 @@ Unter Windows benötigt der Client das in [vcpkg.json](../vcpkg.json) aktivierte
 
 Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beiden Plattformen gleich. Materialien, Licht, Spiegelungen, Figuren, Schrift und die Bildfilter verwenden vorbereitete Shader. Mit `python3 scripts/shaders/compile.py` entstehen aus den GLSL-Quellen SPIR-V und Metal-Quelltext. Die [Bauanleitung](../scripts/shaders/README.md) erklärt Werkzeuge und Prüfsummen. Das signierte Weltpaket enthält beide Formate. Änderungen an der C++-Schnittstelle erfordern weiterhin einen neuen Client.
 
-Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Starte ihn mit `MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0`, sonst stürzt Apples Shader-Compiler an [world.fs](../shaders/world.fs) ab. Tests auf echter Windows-Hardware bleiben erforderlich.
+Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Er setzt `MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0` selbst, sonst stürzt Apples Shader-Compiler an [world.fs](../shaders/world.fs) ab. Tests auf echter Windows-Hardware bleiben erforderlich.
 
 ### Ankunft in Lindenholm
 

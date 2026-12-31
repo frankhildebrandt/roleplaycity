@@ -14,7 +14,9 @@ end
 function Menu.prompt(view,fonts)
     local p = Routes.near(view.me)
     if not p then return end
-    local text = hints().open.."   ·   Bus ab "..p.name
+    local device = hints()
+    if device==controller and (view.me.state.weapon or view.me.state.aim) then return end
+    local text = device.open.."   ·   Bus ab "..p.name
     if p.kind=="bay" then text=text.."   /   Bay "..p.platform end
     if p.kind=="island" then text=text.."   /   0"..p.platform.."  "..Routes.lines[p.platform].name end
     local w,h = window.size()

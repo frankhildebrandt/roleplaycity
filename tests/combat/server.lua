@@ -61,6 +61,25 @@ run(0.05)
 assert(not p.state.weapon)
 f:action(p, "quick 3", "missing")
 
+-- Zero walks along the weapons on the bar, skips what is not in the bags and ends with empty hands.
+local function draw(status, key)
+    f:send(p, "econ " .. p.economy.revision .. " draw")
+    local answer = f.inbox[p.id].economy
+    assert(answer.status == status and answer.key == key, answer.status)
+end
+draw("unarmed", 0)
+p.economy.pocket = {knife = 1, pistol = 1, water = 1}
+for key, id in ipairs({"water", "bat", "knife", "pistol"}) do p.economy.quick[key] = id end
+draw("drawn", 3)
+assert(Weapons[p.state.weapon].id == "knife")
+draw("drawn", 4)
+assert(Weapons[p.state.weapon].id == "pistol")
+draw("holstered", 0)
+assert(not p.state.weapon and p.economy.pocket.water == 1)
+p.economy.quick = {}
+f:action(p, "use pocket knife", "drawn")
+draw("holstered", 0)
+
 -- A blow lands at its moment, only within reach and in front, and costs the victim the same everywhere.
 for _, weapon in ipairs(Weapons) do
     if weapon.reach then

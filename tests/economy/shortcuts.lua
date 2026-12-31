@@ -28,7 +28,7 @@ session.players = Protocol.readSnapshot(Protocol.snapshot(f.sim, me), Game).play
 session.profile = assert(Game.characters.parse(Game.characters.packet(me, "ready")))
 local count = 0
 function session:action(data)
-    if data:match("^app econ .+ quick ") then
+    if data:match("^app econ .+ quick ") or data:match("^app econ %d+ draw$") then
         count, self.last = count + 1, data
         if not self.hold then f:send(me, data:sub(5)) end
     end
@@ -116,4 +116,13 @@ f:advance(1)
 local sent = #f.sent
 for _ = 1, 200 do step() end
 assert(count == 9 and #f.sent == sent)
+
+-- Zero asks for the next weapon and shows the key the server chose.
+session.hold = false
+me.economy.pocket.knife, me.economy.order.pocket = 1, nil
+f:action(me, "bind 5 knife", "bound")
+step({key = 48})
+assert(session.last:match(" draw$") and inbox.shortcut.status == "drawn" and inbox.shortcut.index == 5)
+step({key = 48})
+assert(inbox.shortcut.status == "holstered" and inbox.shortcut.index == 0 and not me.state.weapon)
 input, window.focused = before, focused

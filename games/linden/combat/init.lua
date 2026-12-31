@@ -1,4 +1,5 @@
 local Codec = require("games.linden.combat.codec")
+local Slots = require("games.linden.economy.slots")
 local Target = require("games.linden.combat.target")
 local Weapons = require("games.linden.combat.weapons")
 local Wounds = require("games.linden.combat.wounds")
@@ -35,6 +36,24 @@ function Combat.toggle(player, id)
     holster(player)
     if drawn then player.state.weapon = weapon.index end
     return drawn and "drawn" or "holstered"
+end
+
+-- Find the key of the next weapon on the quick bar behind the drawn one, or of the first one with empty hands.
+function Combat.following(player)
+    local e, drawn = player.economy, player.state.weapon
+    local passed = not drawn
+    for key = 1, Slots.keys do
+        local weapon = Weapons[e.quick[key]]
+        if passed and weapon and carried(e, weapon.id) then return key end
+        passed = passed or weapon ~= nil and weapon.index == drawn
+    end
+end
+
+-- Put the weapon away that is in the hand.
+function Combat.sheathe(player)
+    local weapon = Weapons[player.state.weapon]
+    if not weapon then return "unarmed" end
+    return Combat.toggle(player, weapon.id)
 end
 
 local function angle(text, limit)

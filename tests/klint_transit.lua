@@ -133,6 +133,7 @@ input = {pressed=function(code) return code and code==pressed end,clicked=noop,p
 pad = {used=function() return controller end}
 key = setmetatable({},{__index=function(_,name) return name end})
 local buttons = require("games.linden.gamepad.layouts")
+local Gamepad = require("games.linden.gamepad")
 local font = {}
 function font:width(text,size) return #text*size*0.52 end
 function font:draw(text,x,y,size)
@@ -169,6 +170,15 @@ end
 local function trip(line,from,direction,steps,to)
     local stop = Routes.lines[line].stops[from]
     rider.x,rider.z = stop.x,stop.z
+    assert(buttons[Gamepad.stance(rider)].dpright==string.byte("N"))
+    controller,labels,rider.state.weapon = true,{},4
+    assert(buttons[Gamepad.stance(rider)].dpright==string.byte("0"))
+    Menu.prompt(view,hud.fonts)
+    assert(#labels==0, "The gamepad is cycling weapons at this stop")
+    controller = false
+    Menu.prompt(view,hud.fonts)
+    assert(labels[1]:find("N ",1,true)==1)
+    rider.state.weapon = nil
     local menu = Menu.open(hud,stop)
     frame(menu,false)
     controller,pressed,closed,ride = true,direction,nil,nil
@@ -184,7 +194,7 @@ local function trip(line,from,direction,steps,to)
     assert(closed and not ride)
 end
 
-assert(buttons.foot.dpright==string.byte("N"))
+assert(buttons.foot.dpright==string.byte("0"))
 for _,size in ipairs({{560,420},{800,600},{1280,800},{3840,2160}}) do
     w,h = unpack(size)
     trip(5,"pier",buttons.menu.dpup,1,"park")
