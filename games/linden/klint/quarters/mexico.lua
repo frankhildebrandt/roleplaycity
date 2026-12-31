@@ -1,6 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Patina = require("games.linden.klint.quarters.patina")
-local Paint = require("games.linden.scenery.traces.paint")
+local trough = require("games.linden.klint.quarters.trough")
 local paint = M.exterior(M.plaster)
 local cobalt, jade, clay = paint+0x20426b, paint+0x148783, paint+0xc34c31
 local ivory, maize, pink = paint+0xffebbc, paint+0xffb52d, paint+0xd93268
@@ -64,25 +64,9 @@ local function surround(k, x, width, base, tile)
     end
 end
 
--- Wire staples bridge a crack in the terracotta just below the yellow rim.
-local function repair(k,x)
-    local split = M.wear+0x663124
-    Paint.face(k,x,0.739,0.501,0.023,0.125,split,22)
-    Paint.face(k,x+0.008,0.61,0.507,0.018,0.159,split,-13)
-    for i=0,1 do k:box(x,0.735-i*0.127,0.507,0.146,0.024,0.026,iron) end
-    Patina.chip(k,x,0.813,0.531,0.22,0.016,clay)
-end
-
 -- Shallow troughs clip onto the street grilles and projecting oriel sills.
-local function flowers(k, x, colour, index)
-    k:box(x,0.69,0.29, 2.12,0.32,0.41,clay)
-    k:box(x,0.84,0.29, 2.23,0.086,0.47,maize)
-    if k.detail==0 then
-        if index%3~=0 then
-            Patina.runs(k,x+(index%4-2)*0.33,0.797,0.501,0.162+index%5*0.022,M.wear+0x873727)
-        end
-        if index==1 then repair(k,x+0.41) end
-    end
+local function flowers(k, x, colour, index, street)
+    trough(k,x,index,street,clay,maize,iron)
     for i=-2,2 do
         local u = x+i*0.39
         local y = 0.94+0.08*math.sin(i*4+x)
@@ -126,7 +110,7 @@ local function windows(k, b, base, tile, colour)
                 k:box(o.at,o.high+0.26,0.045, w+0.62,0.24,0.09,tile)
                 for j=-1,1 do k:box(o.at+j*w*0.36,o.high+0.26,0.095, 0.13,0.13,0.014,maize) end
                 count = count+1
-                flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory,count)
+                flowers(k:at(o.at,o.low-0.92,0),0,(i+n)%2==0 and colour or ivory,count,n==0)
             end
         end
     end
