@@ -19,8 +19,9 @@ function Menu.prompt(view,fonts)
     if p.kind=="island" then text=text.."   /   0"..p.platform.."  "..Routes.lines[p.platform].name end
     local w,h = window.size()
     local width = math.min(w-24,fonts.bold:width(text,15,0)+36)
-    overlay.rect((w-width)/2,h-68,width,38,10,0xee11232a)
-    Panel.label(fonts.bold,text,w/2,h-49,15,gold,width-16,"center")
+    local height,bottom = 38,h-16
+    overlay.rect((w-width)/2,bottom-height,width,height,10,0xee11232a)
+    Panel.label(fonts.bold,text,w/2,bottom-height/2,15,gold,width-16,"center")
 end
 
 -- Keep the direction implicit in the ordered stops. Both directions use the same platform.
