@@ -1,14 +1,14 @@
 """Bake the hairstyles of the salon."""
 
 from packs import bake, entries
-from salon import braids, crests, crops, curls, updos
+from salon import blowout, braids, crests, crops, curls, updos
 from salon.loose import loose
 from salon.mesh import Groom
 from salon.skull import Skull
 from salon.texture import atlas
 from source import OUTPUT
 
-SHAPED = braids.STYLES | crops.STYLES | crests.STYLES | curls.STYLES | updos.STYLES
+SHAPED = blowout.STYLES | braids.STYLES | crops.STYLES | crests.STYLES | curls.STYLES | updos.STYLES
 
 
 def design(skull, name, number):

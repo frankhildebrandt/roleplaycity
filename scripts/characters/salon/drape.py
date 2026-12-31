@@ -3,11 +3,13 @@
 import numpy as np
 
 from groom import unit
-from .geometry import PI, X, dot, farther, heading, lengths, ramp, relax, slerp, spline, strands, vector
+from .geometry import PI, X, Z, dot, farther, heading, lengths, ramp, relax, slerp, spline, strands, vector
 from .mesh import Sheet
 
 # Space that the outer strands of a cut keep to the clothes below them.
 REST = 13.
+# Share of the way along the hairline at which open hair leaves the temple.
+TEMPLE = .26
 
 
 def roots(skull, part, u):
@@ -16,6 +18,15 @@ def roots(skull, part, u):
     whorl = unit(heading(PI, .42) + X * (part / 190.))
     shape = len(u), 3
     return slerp(np.broadcast_to(front, shape), np.broadcast_to(whorl, shape), ramp(0, .62, u))
+
+
+def crest(skull, arch, f):
+    """Follow a high front hairline from the parting at 0 to the temple at 1, where the hair falls a little over the skin."""
+    height, peak, _ = arch
+    f = np.asarray(f, dtype=float)
+    low, high = (skull.hairline(TEMPLE * f, forehead=lift) for lift in (height, height + peak))
+    front = np.broadcast_to(-Z, low.shape)
+    return slerp(slerp(low, high, ramp(.35, 0, f)), front, .13 * ramp(.25, .75, f))
 
 
 def hang(skull, cut, turn, release, tips, forward, rest):
@@ -97,11 +108,21 @@ def drape(skull, cut, side, rng, *, lift=0., share=1., curl=None, columns=40, ro
     start = roots(skull, cut.part * side, u)
     over = heading(turn, cut.bow + (.62 - cut.bow) * (1 - near))
     volume = cut.volume * (1 - (1 - cut.front) * near) + lift
-    knots = [skull.surface(start, np.maximum(volume - 6, .55 * volume))]
+    base = np.maximum(volume - 6, .55 * volume)
+
+    def rise(height, f):
+        """Let hair leave a high front hairline close to the skin, where all layers meet."""
+        return height + (cut.arch[2] + 7 * f + .12 * lift - height) * ramp(.34, 0, u) if cut.arch else height
+
+    if cut.arch:
+        start, base = slerp(start, crest(skull, cut.arch, np.zeros(columns)), near), .4 * base
+    knots = [skull.surface(start, rise(base, 0.))]
     for f, grow in ((.12, .86), (.3, 1.), (.5, 1.05), (.75, 1.02)):
         way = unit((1 - f) ** 2 * start + 2 * f * (1 - f) * over + f * f * away)
-        knots.append(skull.surface(way, np.maximum(volume * grow, 3.)))
-    release = skull.surface(away, volume + 2)
+        if cut.arch:
+            way = slerp(way, crest(skull, cut.arch, np.full(columns, f)), near)
+        knots.append(skull.surface(way, rise(np.maximum(volume * grow, 3.), f)))
+    release = skull.surface(away, rise(volume + 2, 1.))
     knots.append(release)
     full = -(cut.side + (cut.back - cut.side) * ramp(*cut.slope, turn))
     tips = release[:, 1] + (full - release[:, 1]) * share

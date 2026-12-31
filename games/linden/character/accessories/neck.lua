@@ -1,6 +1,7 @@
 local Fit = require("games.linden.character.accessories.fit")
 local Mesh = require("games.linden.character.accessories.mesh")
 local Coats = require("games.linden.character.coats")
+local Costumes = require("games.linden.character.costumes")
 local Dresses = require("games.linden.character.dresses")
 local Swimwear = require("games.linden.character.swimwear")
 local Tops = require("games.linden.character.tops")
@@ -145,7 +146,7 @@ local function neckline(look, upper)
     if look.studio or look.duty then return upper end
     if look.neck >= 9 then
         if (look.swim or 1) > 1 then return Swimwear.openings[look.swim] and 8 or upper end
-        if (look.costume or 1) > 1 then return upper end
+        if (look.costume or 1) > 1 then return Costumes.openings[look.costume] and 8 or upper end
         if (look.dress or 1) > 1 then return Dresses.openings[look.dress] and 8 or 4 end
     end
     if Coats.closed[look.coat] then return look.coat <= 10 and 9 or 10 end

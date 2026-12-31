@@ -173,6 +173,14 @@ function Tops.prepare(look, priority)
     return jobs
 end
 
+-- Keep the workshop closure out of Tops.fit so LuaJIT can trace the regular fitting loop.
+local function sewnRig(look, pattern, base)
+    return {part = function(_, name, weights, channels)
+        local job = look.cropJobs and look.cropJobs[name] or request(pattern, look.body, name, true)
+        return base:sew(name, weights, channels, job)
+    end}
+end
+
 -- The matching trim carries the exposed arms, neck and waist on the tattooed layer map.
 -- Under a sleeveless coat it moves with the cloth, which keeps the bare arm inside a short sleeve.
 function Tops.fit(look, add, parts, targets, animated, lowerSkin, base)
@@ -183,10 +191,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base)
     local rig
     if pattern and base and base.sew then
         shape = shape .. ":" .. pattern.key
-        rig = {part = function(_, name, weights, channels)
-            local job = look.cropJobs and look.cropJobs[name] or request(pattern, look.body, name, true)
-            return base:sew(name, weights, channels, job)
-        end}
+        rig = sewnRig(look, pattern, base)
     else
         rig = library(look.body, cut)
     end

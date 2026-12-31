@@ -65,7 +65,7 @@ local function trial(key, cut)
             assert(group.brand == "Molenbruch")
         else
             assert(#bought == #inventory + 1 and bought[1] == inventory[1])
-            assert(#group.ids == 4)
+            assert(#group.ids == (cut >= 17 and 5 or 4))
             if cut <= 12 then
                 assert(group.name == "Revierwechsel" and group.brand == "Lotfaden")
             elseif cut <= 16 then
@@ -88,8 +88,8 @@ local function trial(key, cut)
 end
 
 for _, key in ipairs(slots) do
-    assert(Look.limits[key] == (key == "neck" and 20 or 16), key)
+    assert(Look.limits[key] == (key == "neck" and 21 or 16), key)
     for cut = 5, Look.limits[key] do trial(key, cut) end
 end
 for cut = 34, 51 do trial("eyewear", cut) end
-print("PASS jewellery | legacy codes and inventory, 49152 round trips, 178 separate shop trials and grants")
+print("PASS jewellery | legacy codes and inventory, 49152 round trips, 179 separate shop trials and grants")

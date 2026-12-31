@@ -6,6 +6,7 @@ from complexion import fade
 from dresses.applique import Surface
 from dresses.bindings import shifted
 from dresses.shell import loops, unit
+from gltf import normals
 from underwear.panels import BAND, STITCH
 
 
@@ -34,8 +35,25 @@ def drape(shell, tip, z):
         tip[1:-1] = (tip[:-2] + 2 * tip[1:-1] + tip[2:]) / 4
 
 
-def collar(shell, y, style):
-    """Shape the turned-down ends into pointed leaves or the upper half of a notch."""
+def settle(shell, row, z, height):
+    """Lay a wide fold onto the shoulders and the back, following the nearest cloth in every pose."""
+    values, faces = np.vstack(shell.rows), np.vstack(shell.faces)
+    used = np.unique(faces)
+    cloth, normal = values[used], normals(values[:, :3], faces)[used]
+    distance = np.linalg.norm(row[:, None, :3] - cloth[None, :, :3], axis=2)
+    near = np.argsort(distance, axis=1)[:, :6]
+    share = 1 / (np.take_along_axis(distance, near, axis=1) + 0.002)
+    share /= share.sum(axis=1, keepdims=True)
+    rested = np.einsum("ij,ijk->ik", share, cloth[near])
+    rested[:, :3] += height * unit(np.einsum("ij,ijk->ik", share, normal[near]))
+    row += fade(-0.088, -0.057, z)[:, None] * (rested - row)
+    for _ in range(3):
+        row[1:-1] = (row[:-2] + 2 * row[1:-1] + row[2:]) / 4
+
+
+def collar(shell, y, style, roles=(STITCH, BAND, STITCH), rest=None):
+    """Shape the turned-down ends into pointed leaves or the upper half of a notch.
+    A collar on a wide neck rests its outer edge at the given height above the shoulders."""
     lapel = style == "lapel"
     stop = {"shirt": 0.051, "lapel": 0.037, "polo": 0.031}[style]
     edge = stand(shell, y - stop)
@@ -50,6 +68,7 @@ def collar(shell, y, style):
     tip[:, 0] += np.sign(x) * front * (0.045 if lapel else 0.031)
     tip[:, 1] += -0.037 + 0.027 * shoulder + front * (0.043 if lapel else -0.017)
     drape(shell, tip, z)
+    if rest:
+        settle(shell, tip, z, rest)
     inner = shifted(edge, -0.005 * radial + [0, -0.010, 0])
-    shell.facing([stand_up, turn, 0.09 * turn + 0.91 * tip, tip], [STITCH, BAND, STITCH],
-                 inner, closed=False)
+    shell.facing([stand_up, turn, 0.09 * turn + 0.91 * tip, tip], roles, inner, closed=False)
