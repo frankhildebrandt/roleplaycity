@@ -8,6 +8,8 @@ namespace rpc::world {
 namespace {
 constexpr uint64_t magic = 0x3158444943505200; // "\0RPCIDX1"
 constexpr std::size_t largest = 16 * 1024 * 1024;
+// Count up when labels from before may be wrong. Every client then compares its blocks once and keeps the right ones.
+constexpr uint64_t rules = 2;
 
 // A source that does not exist counts as well, because adding it can change the world.
 uint64_t digestOf(const std::string& name) {
@@ -29,9 +31,9 @@ void Index::look(const std::vector<std::string>& sources) {
     }
 }
 
-// Also covers the native code that builds shapes, see cmake/world_cache.cmake.
+// Also covers the native code that builds shapes, see cmake/world_cache.cmake, and the rules by which labels come about.
 uint64_t Index::sum() const {
-    auto result = Digest().add(std::string(RPC_SHAPES));
+    auto result = Digest().add(std::string(RPC_SHAPES)).add(rules);
     for (const auto& [name, content] : contents) result.add(name).add(content);
     return result.value();
 }

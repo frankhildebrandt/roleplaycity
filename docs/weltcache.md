@@ -67,6 +67,10 @@ Modelle. Ein Index gilt nur, wenn alle Quelldateien, die der Generator gelesen o
 gesucht hat, Byte für Byte gleich sind. Dazu zählt auch der C++-Code, der Formen
 in Dreiecke zerlegt.
 
+Waren frühere Kennungen womöglich falsch vergeben, zählt `rules` in
+[index.cpp](../native/world/index.cpp) hoch. Dann gilt kein älterer Index mehr. Jeder
+Rechner vergleicht seine Quadrate einmal neu und schreibt nur die falschen.
+
 Nach einem Update vergleicht der Client deshalb Kennungen. Unveränderte Quadrate
 bleiben liegen, nur geänderte werden neu geschrieben. Eine andere Haushöhe betrifft
 fünf von 55.481 Quadraten, eines je Größe.
