@@ -6,8 +6,9 @@ from random import Random
 import greenware as gw
 from PIL import Image, ImageDraw
 
-from finishes import (ASH, BLUE, BRASS, CHESTNUT, DARK, GREEN, INK, IRON, MILK, OAK, ROSE, RUST,
-                      SAGE, SAND, SUN, TEAL, WHITE, ZINC)
+from examples.moewenhof import deck
+from finishes import (ASH, BLUE, BRASS, CHESTNUT, DARK, GREEN, INK, MILK, OAK, ROSE, RUST,
+                      SAGE, SAND, SUN, TEAL, WHITE)
 
 
 @cache
@@ -89,34 +90,13 @@ def cabinet(m):
                 m.box(BRASS, (0, -.28, z+.032), (.216, .034, .026), .005)
 
 
-@cache
-def vinyl():
-    image = Image.new("RGB", (128, 128), INK)
-    draw = ImageDraw.Draw(image)
-    for i in range(5, 41, 5):
-        draw.ellipse((i, i, 127-i, 127-i), outline=IRON, width=2)
-    draw.ellipse((44, 44, 83, 83), SUN)
-    draw.pieslice((44, 44, 83, 83), 180, 360, RUST)
-    return image
-
-
 def turntable(m):
-    """A static record player. Leave the stylus parked next to the record."""
-    m.box(DARK, (0, 0, .038), (.492, .381, .076), .01)
-    m.box(grain if m.fine else ASH, (0, 0, .084), (.507, .393, .016), .004)
-    m.disc(ZINC, (-.044, 0, .11), .168, .036, sides=48 if m.fine else 32)
-    record = m.disc(INK, (-.044, 0, .132), .157, .008, sides=48 if m.fine else 36)
-    m.top(record, vinyl)
-    if m.near:
-        m.disc(IRON, (.172, .126, .125), .034, .066, sides=12)
-        m.rail(BRASS, [(.172, .168, .163), (.172, -.065, .163), (.155, -.12, .163)], .009)
-        m.box(INK, (.155, -.135, .148), (.029, .054, .041))
+    """Park the stylus to the right of the accessible playing surface."""
+    deck.chassis(m)
+    deck.platter(m)
+    deck.tonearm(m)
     if m.fine:
-        m.disc(BRASS, (-.044, 0, .144), .006, .021, sides=8)
-        m.disc(TEAL, (-.195, -.142, .102), .021, .02, sides=20)
-        m.disc(BRASS, (.172, .126, .165), .021, .024, sides=20)
-        m.disc(IRON, (.172, .162, .163), .022, .035, "+y", 16)
-        m.box(ROSE, (.155, -.153, .125), (.017, .015, .009))
+        deck.controls(m)
 
 
 def bookcase(m):
