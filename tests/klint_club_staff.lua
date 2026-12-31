@@ -264,6 +264,24 @@ local function shift(bartenders,set,site,bar)
     assert(alone[math.ceil(#alone/2)]>25,a.name.." stares while working")
 end
 
+-- Everybody on a bar stool gets a look, also at the far end of the counter.
+local function greetings(bartenders,set)
+    local a,near = set.actor,{}
+    for _,item in ipairs(world.objects.all) do
+        local x,z = item.x-a.x,item.z-a.z
+        if item.shape.id=="kneipe_barhocker" and x*x+z*z<3.6^2 then near[#near+1] = item end
+    end
+    for i,item in ipairs(near) do
+        local guest = {motion={x=item.x,z=item.z,eyeY=1.27,ground=0}}
+        local most,angle = 0
+        for frame=0,25*30 do
+            bartenders:draw(renderer(),{eye={x=a.x+2,y=1.7,z=a.z}},400+100*i+frame/30,{guest})
+            if set.watch>most then most,angle = set.watch,gaze(set,item.x,1.27,item.z) end
+        end
+        assert(most>0.95 and angle<25,("%s ignores a stool, %.0f degrees"):format(a.name,angle or 180))
+    end
+end
+
 local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
 assert(#bartenders==3 and #Fixtures.new().bartenders==3)
 for i,site in ipairs(Sites) do
@@ -278,6 +296,7 @@ for i,site in ipairs(Sites) do
     end
     presence(set,site,bars[site.id])
     shift(bartenders,set,site,bars[site.id])
+    greetings(bartenders,set)
     performance(djs,djs[i],site,decks[site.id])
 end
 print("Klint clubs · 3 bartenders and 3 DJs with hands on their work and clear walkways")
