@@ -289,6 +289,12 @@ function Editor:randomize()
         self.preview.zoom = 0
         return
     end
+    if Catalog.rows(self.page, self.section).makeup then
+        for _, row in ipairs(Catalog.rows(self.page, self.section)) do
+            Dressing.set(self.draft, row[1], math.random(Look.limits[row[1]]))
+        end
+        return
+    end
     if self.page == 5 then
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do

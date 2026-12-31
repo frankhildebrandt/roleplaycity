@@ -27,4 +27,11 @@ function Figure.clearance(look)
     return math.max(reach, Figure.waist(look)) * 1.94 + 0.045 * positive(look.armSize)
 end
 
+-- How much of the collarbones shows, from zero on an average body to seven on a slight one. Body fat counts twice.
+function Figure.lean(look)
+    local neutral = Figure.neutral
+    local spare = 3 * neutral - (look.build or neutral) - 2 * (look.fullness or neutral)
+    return math.max(0, math.min(7, spare))
+end
+
 return Figure

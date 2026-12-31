@@ -116,10 +116,12 @@ local function sheet(body, name, setup)
     catalogue(body, name, setup, true)
 end
 
+local cuts = {173, 174, 175, 176, 177, 198, 199}
+
 -- Show the pocket bags, fishnet through the tears, both belts and all four boxer prints.
 local function street(body)
-    Studio.sheet(renderer, "bottoms-street-" .. body, 6, 4, function(p, i)
-        local cut, row = 173 + (i - 1) % 6, math.ceil(i / 6)
+    Studio.sheet(renderer, "bottoms-street-" .. body, #cuts, 4, function(p, i)
+        local cut, row = cuts[(i - 1) % #cuts + 1], math.ceil(i / #cuts)
         local look = outfit(body, cut)
         look.top, look.topColor, look.boxerPattern = 7, 17, row
         if cut == 175 then look.stockings, look.stockingsWeave, look.stockingsColor = 22, 5, 23 end
@@ -143,7 +145,7 @@ for body = 1, 2 do
         if check(body, cut) then cropped = cropped + 1 end
     end
     assert(cropped == 16)
-    for _, cut in ipairs({173, 174, 175, 176, 177, 198}) do assert(check(body, cut) == (Denim[cut].legs == true)) end
+    for _, cut in ipairs(cuts) do assert(check(body, cut) == (Denim[cut].legs == true)) end
     street(body)
     sheet(body, "front", function() end)
     sheet(body, "print", function(p, look, i)

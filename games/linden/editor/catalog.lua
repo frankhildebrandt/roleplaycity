@@ -98,10 +98,10 @@ function Catalog.rows(page, section)
     return tabs[page][section or 1]
 end
 
--- Name what the dice change. Each section about hair has its own roll.
+-- Name what the dice change. Each section about hair or make-up has its own roll.
 function Catalog.rolled(page, section)
     local rows = tabs[page][section]
-    return page == 4 and (rows.rolled or rows.title) or Catalog.tabs[page]
+    return (page == 4 or rows.makeup) and (rows.rolled or rows.title) or Catalog.tabs[page]
 end
 
 -- Visit the saved fields of a page, or only those of one section.

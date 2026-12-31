@@ -9,6 +9,8 @@ local Framing = {}
 local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
     gallery = {down = 0.365, height = 1.38, width = 0.95},
+    eyes = {down = 0.002, height = 0.105, width = 0.150, yaw = 0},
+    lips = {down = 0.066, height = 0.085, width = 0.110, yaw = 0},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
     mask = {down = 0.056, height = 0.47, width = 0.36, yaw = 0.29},
     hair = {down = 0.062, height = 0.69, width = 0.49},
@@ -159,6 +161,9 @@ local details = {
     back = {down = 0.37, height = 0.36, width = 0.36},
     galaL = {bone = "lowerarm_l", to = "hand_l", offset = -0.02, height = 0.84, width = 0.44},
     galaR = {bone = "lowerarm_r", to = "hand_r", offset = -0.02, height = 0.84, width = 0.44},
+    eyes = {down = -0.002, height = 0.064, width = 0.070, side = 0.036},
+    lips = {down = 0.066, height = 0.058, width = 0.064},
+    face = {down = 0.028, height = 0.200, width = 0.190},
     portrait = {down = 0.006, height = 0.22, width = 0.235},
     briefsBack = {down = 0.74, height = 0.43, width = 0.51},
     mask = {down = 0.083, height = 0.28, width = 0.26, depth = 0.125},

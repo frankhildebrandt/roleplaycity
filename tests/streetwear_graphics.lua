@@ -70,7 +70,7 @@ if lookbook then
         p.state.look = Look.encode(look)
         local scale = look.body == 1 and 1.075 or 1
         p.yaw, p.id = i%2 == 0 and -0.22 or 0.19, 1
-        return 19.1 * scale, 0.8 * scale, 3
+        return 19.13 * scale, 0.8 * scale, 3
     end, function(i, x, y, w, h)
         local cy = y + h/2 - 43
         local width = font.bold:width(Street[i][1], 23, 0) + 77
