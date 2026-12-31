@@ -43,6 +43,23 @@ end
 assert(minutes >= 10 and minutes <= 15 and math.abs(minutes - Atlas.journey.minutes) < 0.001)
 assert(math.abs(meters - Atlas.journey.meters) < 0.01 and math.abs(walker.z - Atlas.targets.sued.z) < 40)
 
+-- The first party stays close to the pin. A surveyed footpath defines exact places
+-- for the crowd, while ordinary destinations use the square around the pin.
+local function fitsArrival(target, p, id)
+    local dx, dz = p.x - target.x, p.z - target.z
+    local distance = math.max(math.abs(dx), math.abs(dz))
+    if id <= 16 and distance >= 2 then return false end
+    if not target.arrivalOffsets then return distance < 11 end
+    local c, s = math.cos(target.yaw), math.sin(target.yaw)
+    local u, v = c * dx + s * dz, c * dz - s * dx
+    for _, slot in ipairs(target.arrivalOffsets) do
+        if math.abs(u - slot[1]) + math.abs(v - slot[2]) < 0.000001 then
+            return not world:blocked(p.x, p.z, Game.radius)
+        end
+    end
+    return false
+end
+
 local arrivals = 0
 for _, target in pairs(Atlas.targets) do
     local port, occupied = Atlas.island(target).port, {}
@@ -50,8 +67,7 @@ for _, target in pairs(Atlas.targets) do
         local p = Game.spawn(id, "Test")
         p.x, p.z = port.x, port.z
         assert(Game.action(world, p, occupied, "travel:" .. target.id), "Blocked arrival at " .. target.id)
-        local limit = id <= 16 and 2 or 11
-        assert(math.abs(p.x - target.x) < limit and math.abs(p.z - target.z) < limit,
+        assert(fitsArrival(target, p, id),
             ("Arrival at %s #%d offset %.2f / %.2f"):format(target.id,id,p.x-target.x,p.z-target.z))
         if target.gathering then
             assert(Lanes.nearest(p.x, p.z, true) > Game.radius, "Arrival on street at " .. target.id)
