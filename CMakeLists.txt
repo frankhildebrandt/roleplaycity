@@ -251,10 +251,10 @@ set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon frise
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
-# Each staff probe needs its own LuaJIT process for FFI and global rig replacements.
+# Isolate the club probes that replace the native rigs or input globals.
 find_program(luajit_executable NAMES luajit luajit-2.1)
 if(luajit_executable)
-    foreach(test IN ITEMS klint_club_staff klint_club_passes)
+    foreach(test IN ITEMS klint_club_staff klint_club_passes klint_club_prompt)
         add_test(NAME ${test} COMMAND "${luajit_executable}" tests/${test}.lua)
         set_tests_properties(${test} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     endforeach()
