@@ -40,8 +40,46 @@ function Walk.point(target, x, z)
     return target.x + c*x - s*z, target.z + s*x + c*z
 end
 
+-- Bracket the inside edge and both faces of each steel shoe to within two millimetres.
+local function millGates(world, target)
+    local function blocked(x, z)
+        local u, v = Walk.point(target, x, z)
+        return world:blocked(u, v, Game.radius)
+    end
+    local edge, face = 3.173-Game.radius, .2455+Game.radius
+    for _, z in ipairs({-12, -28}) do
+        for side = -1, 1, 2 do
+            local x = side*3.35
+            assert(blocked(side*(edge+.002), z) and not blocked(side*(edge-.002), z), "Mill gate width")
+            for dir = -1, 1, 2 do
+                assert(blocked(x, z+dir*(face-.002)) and not blocked(x, z+dir*(face+.002)), "Mill gate depth")
+            end
+        end
+    end
+end
+
+-- Pass the high box truck beside the hanging hook and the low timber bundle down the centre.
+local function millFreight(world, target)
+    local collision = require("games.linden.vehicles.collision")
+    local function sweep(x, spec)
+        local load = {spec = spec}
+        for z = -32, -8, .25 do
+            local u, v = Walk.point(target, x, z)
+            assert(not collision.blocked(world.vehicles, load, u, world:height(u, v), v, -target.yaw),
+                ("Mill passage blocked at %.2f, %.2f"):format(x, z))
+        end
+    end
+    sweep(-1.5, require("games.linden.vehicles.transit.truck"))
+    local box, scale = world.objects.library.baudi_haus_holzpaket.bounds, 1.37
+    sweep(0, {halfWidth = box.w*scale/2, halfLength = box.d*scale/2, height = box.h*scale})
+end
+
 -- Walk both directions, including machine aisles, the bus, backstage and the side passage.
 function Walk.approach(world, t)
+    if t.id == "saege" then
+        millGates(world, t)
+        millFreight(world, t)
+    end
     local paved = require("tests.alley_walk")(world, Game.radius, true)
     local x, z, distance = t.x, t.z, 0
     while Lanes.nearest(x, z) > 0 do
