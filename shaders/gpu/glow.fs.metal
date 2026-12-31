@@ -69,8 +69,8 @@ struct rpc_main_in
 {
     float2 corner [[user(locn0)]];
     float3 glow [[user(locn1), flat]];
-    float spread [[user(locn2), flat]];
-    float remote [[user(locn3), flat]];
+    float2 core [[user(locn2), flat]];
+    float2 halo [[user(locn3), flat]];
 };
 
 static inline __attribute__((always_inline))
@@ -104,9 +104,9 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _36 
     float thunder = _36.storm.w;
     float r = dot(in.corner, in.corner);
     float ring = fast::max(0.0, 1.0 - r);
-    float centre = (0.89999997615814208984375 * in.remote) * exp((-mix(70.0, 320.0, in.spread)) * r);
-    float light = centre + (((mix(0.026000000536441802978515625, 0.02199999988079071044921875, in.spread) * ring) * ring) / (mix(0.60000002384185791015625, 0.0500000007450580596923828125, in.remote) + (2.0 * r)));
-    float3 param = (in.glow * light) * (1.0 - _36.haloFade);
+    float centre = in.core.x * exp((-in.core.y) * r);
+    float light = centre + (((in.halo.x * ring) * ring) / (in.halo.y + (2.0 * r)));
+    float3 param = in.glow * light;
     float3 shown = display(param);
     if (_36.linearTarget > 0.0)
     {
