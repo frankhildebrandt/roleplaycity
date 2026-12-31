@@ -29,3 +29,15 @@ target_sources(roleplaycity PRIVATE
     native/world/loader.cpp
 )
 target_link_libraries(roleplaycity PRIVATE rpc-zstd)
+
+# Generators ask geometry for its vertex counts, so another way to divide a shape changes the notes without any change in
+# Lua. The index of the world therefore also depends on these sources.
+set(world_shapes "")
+foreach(name geometry.cpp geometry.hpp plants.cpp smooth.hpp crumple.hpp cut.hpp color.hpp)
+    set(source "${CMAKE_CURRENT_SOURCE_DIR}/native/graphics/${name}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+    file(SHA256 "${source}" digest)
+    string(APPEND world_shapes "${digest}")
+endforeach()
+string(SHA256 world_shapes "${world_shapes}")
+set_source_files_properties(native/world/index.cpp PROPERTIES COMPILE_DEFINITIONS "RPC_SHAPES=\"${world_shapes}\"")

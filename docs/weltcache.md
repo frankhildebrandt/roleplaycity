@@ -1,0 +1,109 @@
+# Weltcache
+
+Der Client muss die feste Welt nicht bei jedem Besuch neu berechnen. Ein eigener
+Prozess baut Häuser, Boden, Pflanzen und ferne Landschaft im Hintergrund und legt
+sie auf die Platte. Beim nächsten Mal liest das Spiel sie von dort.
+
+Der Cache ist reine Beschleunigung. Fehlt er, ist er beschädigt oder veraltet, baut
+der Client wie bisher selbst. Türen, umgefallene Gegenstände, Licht, Wetter und
+Spieler gehören nicht dazu. Eine Kachel, die sich im Spiel verändert hat, kommt nie
+wieder von der Platte.
+
+## Einschalten und abschalten
+
+Ein installiertes Spiel nutzt `../world` neben seinen Versionsordnern. So überlebt
+der Cache jedes Update. In einer Arbeitskopie ist er aus.
+
+| `RPC_WORLD_CACHE` | Wirkung |
+|---|---|
+| nicht gesetzt | installiert `../world`, sonst aus |
+| `off` | aus |
+| ein Verzeichnis | dieses Verzeichnis |
+
+Den Ordner kannst du jederzeit löschen. Er wächst auf höchstens 3 GiB. Sind auf der
+Platte weniger als 5 GiB frei, schreibt der Bäcker nichts mehr.
+
+## Ablauf im Spiel
+
+1. Beim Laden startet der Bäcker als eigener Prozess mit niedriger Priorität. Er
+   wartet, bis die erste Ansicht steht.
+2. Er bäckt zuerst, was vom aktuellen Ort aus am größten erscheint. Nach 192 Metern
+   sortiert er neu.
+3. Ein eigener Thread im Client liest Dateien und baut die Eckpunkte auf. Der
+   Spielthread fragt nur, ob etwas fertig ist, und wartet nie.
+4. Beim ersten Bild und nach einem Sprung baut der Client vom fernen Ende her selbst,
+   während die Platte das nahe Ende liefert.
+
+Endet das Spiel, endet auch der Bäcker. Startet er nicht oder bricht er ab, läuft das
+Spiel ohne ihn weiter. Der nächste Spielstart versucht es erneut. Laufen zwei Spiele
+auf einem Rechner, bäckt nur eines, das andere übernimmt später.
+
+## Was auf der Platte liegt
+
+| Pfad | Inhalt |
+|---|---|
+| `blocks/<Größe>/<x>/<z>` | alle Meshes eines Quadrats von 48 bis 768 Metern |
+| `shared/<Prüfsumme>` | ein Modell, das viele Quadrate verwenden, etwa ein Baum oder Fahrrad |
+| `index` | die gültige Kennung jedes Quadrats auf diesem Rechner |
+
+Gespeichert sind die Aufrufe des Generators, keine fertigen Eckpunkte. Beim Lesen
+laufen sie durch denselben C++-Code und ergeben dieselben Eckpunkte. Jeder Teil trägt
+eine Prüfsumme. Eine neue Datei ersetzt die alte erst, wenn sie vollständig ist.
+
+## Wann eine Datei gilt
+
+Die Kennung eines Quadrats folgt aus seinem Inhalt, einschließlich der verwendeten
+Modelle. Ein Index gilt nur, wenn alle Quelldateien, die der Generator gelesen oder
+gesucht hat, Byte für Byte gleich sind. Dazu zählt auch der C++-Code, der Formen
+in Dreiecke zerlegt.
+
+Nach einem Update vergleicht der Client deshalb Kennungen. Unveränderte Quadrate
+bleiben liegen, nur geänderte werden neu geschrieben. Eine andere Haushöhe betrifft
+fünf von 55.481 Quadraten, eines je Größe.
+
+Prozessoren und Systembibliotheken runden manche Zahlen verschieden. Ein auf x86
+erzeugter Index nannte für 45 % der geprüften Quadrate eine andere Kennung als Apple
+Silicon. Jede Plattform bringt deshalb ihren eigenen Index mit. Passt ein Quadrat
+trotzdem nicht dazu, merkt sich der Rechner die eigene Kennung im lokalen `index`, und
+die geht vor.
+
+Fehlt der Index im Release, vergleicht der Bäcker selbst. Bis dahin baut der Client
+die noch ungeprüften Quadrate live.
+
+## Befehle
+
+```sh
+# Bäckt, bis alles fertig ist oder die Eingabe endet. Die Zahlen nennen den Ort.
+(echo "0 10"; cat) | build/roleplaycity bake /tmp/welt
+
+# Schreibt den Index dieser Plattform nach build/stage
+build/roleplaycity index build/stage --shares 4
+
+# Vergleicht Bilder und Zeiten mit und ohne Cache, zuletzt die Grafikstufe
+RPC_WORLD_CACHE=/tmp/welt build/roleplaycity check3d world_cache 4
+```
+
+Der Build ruft `index` auf jeder Plattform auf. `release.py pack` legt die Dateien
+unter `games/linden/baked/` ab. Schlägt der Schritt fehl, erscheint das Release ohne
+diesen Index.
+
+## Regeln für Generatoren
+
+- Zeichne in fester Reihenfolge. `pairs` über Namen kann bei jedem Lauf anders
+  sortieren, dann gilt ein unverändertes Quadrat als neu.
+- Lies Dateien über `io.open` oder `require`. Nur dann bemerkt der Index eine Änderung.
+- Eine neue Zeichenfunktion auf `Geometry` braucht in
+  [geometry.cpp](../native/graphics/geometry.cpp) die Hülle `noted`. Ohne sie fehlt der
+  Aufruf im Cache.
+- Neue C++-Dateien für Formen gehören in die Liste in
+  [world_cache.cmake](../cmake/world_cache.cmake).
+- Ändert sich nur die Bedeutung eines Arguments, gib dem Aufruf einen neuen Namen.
+
+## Grenzen
+
+- Beschädigte Dateien ersetzt erst der nächste Spielstart.
+- Dateien aus einer früheren Kartenaufteilung bleiben liegen, bis du den Ordner löschst.
+- Der erste Besuch nach der Installation ist nicht schneller als bisher.
+
+Tests: `world_cache`, `world_cache.parity`, `world_cache.stream`, `world_cache.turns`,
+`world_cache.baker` und `world_cache.repair`.

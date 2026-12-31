@@ -26,8 +26,9 @@ void Index::look(const std::vector<std::string>& sources) {
         if (!contents.contains(name)) contents.emplace(name, digestOf(name));
 }
 
+// Also covers the native code that builds shapes, see cmake/world_cache.cmake.
 uint64_t Index::sum() const {
-    Digest result;
+    auto result = Digest().add(std::string(RPC_SHAPES));
     for (const auto& [name, content] : contents) result.add(name).add(content);
     return result.value();
 }
