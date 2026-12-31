@@ -1,8 +1,12 @@
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Store = require("games.linden.scenery.buildings.coastline.store")
+local Materials = require("games.linden.scenery.materials")
+local bevel = require("games.linden.scenery.city.bevel")
 local Lamps = {}
-local iron, brass = 0x263839, 0xb38548
-local reach = 0.96
+local iron = 0x263839
+local cast, enamel = Materials.iron + iron, Materials.lacquer + 0x294440
+local brass, clips = Materials.lacquer + 0xb38548, Materials.iron + 0x82948f
+local reach, arm = 0.96, 3.107
 local quay = {y = 2.47, color = 0xffce8c, radius = 4.7, power = 0.72}
 local shop = {y = 2.69, color = 0xffd294, radius = 5.45, power = 0.84}
 local office = {y = 2.69, color = 0xd5e7ee, radius = 5.25, power = 0.75}
@@ -12,25 +16,46 @@ local function position(b, w, d)
     return Store.entrance(b, w), d/2 + reach, business and office or shop
 end
 
--- A hooded strip marks the counting houses. The shops have brass-rimmed enamel shades.
-local function fitting(k, detail, x, z, lamp)
-    local y, glass = lamp.y, 0x18000000 + lamp.color
-    local stem = 3.107 - (y+0.19)
-    k:box(x, 3.107, z-0.47, 0.068, 0.067, 1.01, iron)
-    k:box(x, 3.107-stem/2, z, 0.057, stem, 0.057, iron)
-    if detail == 0 then k:box(x, 3.078, z-0.706, 0.153, 0.14, 0.307, iron) end
-    if lamp == office then
+-- The thin mounting plate fits between the transom and the shop sign.
+-- On the quay the arm bolts straight into the solid lintel.
+local function bracket(k, detail, x, z, lamp)
+    local neck = lamp.y+0.19
+    if detail > 0 then
+        k:box(x, arm, z-0.47, 0.068, 0.067, 1.01, iron)
+        k:box(x, (arm+neck)/2, z, 0.057, arm-neck, 0.057, iron)
+        return
+    end
+    local wall = z-reach
+    local start = wall-0.015
+    if lamp ~= quay then
+        k:box(x, 3.1395, wall+0.108, 0.152, 0.019, 0.24, cast)
+        start = wall+0.154
+    end
+    k:tube(x,arm,start, x,arm,z+0.029, 0.039,0.031,6,cast)
+    k:tube(x,neck,z, x,arm,z, 0.055,0.024,6,lamp == office and cast or brass)
+end
+
+-- A folded steel hood covers the upper half of the tube. Two clips hold its ends.
+local function strip(k, detail, x, y, z, glass)
+    if detail > 0 then
         k:box(x, y+0.152, z, 0.711, 0.134, 0.324, iron)
         k:box(x, y+0.052, z, 0.596, 0.104, 0.228, glass)
-        if detail == 0 then
-            for s = -1, 1, 2 do k:box(x+s*0.306, y+0.06, z, 0.04, 0.154, 0.267, 0x778686) end
-        end
-    else
-        local sides = detail == 0 and 8 or 5
-        k:tube(x,y,z, x,y+0.133,z, 0.106,0.193,sides,glass)
-        k:tube(x,y+0.125,z, x,y+0.258,z, 0.279,0.084,sides,iron)
-        if detail == 0 then k:tube(x,y+0.114,z, x,y+0.143,z, 0.29,0.269,sides,brass) end
+        return
     end
+    bevel(k, x,y+0.152,z, 0.711,0.134,0.324, cast,0.043,0.028)
+    k:tube(x-0.3,y+0.1,z, x+0.3,y+0.1,z, 0.1,0.1,8,glass)
+    for s = -1, 1, 2 do k:box(x+s*0.306, y+0.06, z, 0.04, 0.154, 0.267, clips) end
+end
+
+-- The cone disappears into the socket, leaving no need for a cap above the enamel.
+local function fitting(k, detail, x, z, lamp)
+    bracket(k, detail, x, z, lamp)
+    local y, glass = lamp.y, 0x18000000 + lamp.color
+    if lamp == office then return strip(k, detail, x, y, z, glass) end
+    local sides = detail == 0 and 8 or 5
+    k:tube(x,y,z, x,y+0.133,z, 0.106,0.193,sides,glass)
+    k:tube(x,y+0.125,z, x,y+0.316,z, 0.279,0,sides,detail == 0 and enamel or iron)
+    if detail == 0 then k:tube(x,y+0.114,z, x,y+0.143,z, 0.29,0.269,sides,brass) end
 end
 
 function Lamps.draw(k, p)
