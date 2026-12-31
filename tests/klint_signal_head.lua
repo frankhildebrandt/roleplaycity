@@ -55,6 +55,39 @@ for detail,expected in pairs({[0]={296,356},{240,300},{60,60}}) do
     end
 end
 
+-- Baked tiles must not depend on the order in which a hash table is walked.
+local function sequence(detail)
+    local g,out = {},{}
+    for _,name in ipairs({"box","tube","triangle"}) do
+        g[name] = function(_,...) out[#out+1] = name.." "..table.concat({...}," ") end
+    end
+    Signals.draw(Frame.new(g,{x=0,z=0},{x=0,y=0,z=0,yaw=0},detail),named)
+    return table.concat(out,"\n")
+end
+local native = pairs
+local function ordered(descending)
+    return function(t)
+        local keys,i = {},0
+        for key in native(t) do keys[#keys+1] = key end
+        table.sort(keys,function(a,b)
+            if descending then a,b = b,a end
+            return tostring(a)<tostring(b)
+        end)
+        return function()
+            i = i+1
+            return keys[i],t[keys[i]]
+        end
+    end
+end
+for detail=0,2 do
+    pairs = ordered(false)
+    local first = sequence(detail)
+    pairs = ordered(true)
+    local second = sequence(detail)
+    pairs = native
+    assert(first==second,("LOD %d follows the hash order"):format(detail))
+end
+
 -- The yellow casting closes on every edge, faces outwards and keeps the size of the old housing.
 local near = draw(0,plain).list
 local paint = 0x3bd49126
