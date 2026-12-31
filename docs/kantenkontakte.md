@@ -26,14 +26,18 @@ Normale zwischen Wand und Boden zeigen. Hier tragen beide Seiten zusammen
 höchstens so viel zur Verschattung bei wie ein voller Kontakt. Damit bleibt
 der Exponent für die Offenheit auch in engen Fugen zwischen 1,7 und 2,4.
 
-Der [Weichzeichner](../shaders/occlusion_blur.fs) vergleicht den senkrechten
-Abstand der Kamera zur jeweiligen Ebene. Er bleibt auf einer schrägen Straße
-konstant und ändert sich an einer parallelen Stufe. Der Betrag von Alpha im
-Zwischenbild enthält diesen Abstand geteilt durch `lens.y`. Null kennzeichnet
-die Ferne, ein negatives Vorzeichen schließt den direkten Kontaktschatten aus.
-Zusätzlich begrenzt die Diagonale des Abtastbereichs die Änderung der inversen
-Tiefe. Für Rundung und Normalenschätzung bleiben 0,4 % Spielraum. Bis 0,6 %
-fällt das Gewicht weich auf null.
+Der [Weichzeichner](../shaders/occlusion_blur.fs) schätzt für jede Probe die
+inverse Tiefe aus der örtlichen Steigung. Auf einer Ebene stimmt die Schätzung
+auch bei flachem Blick. Für gekrümmte Flächen und Rundungsfehler bleiben
+0,4 % Spielraum. Bis 0,6 % Abweichung fällt das Gewicht weich auf null.
+
+Je Achse liefern vier Punkte drei Steigungen. Der Median fängt eine einzelne
+Stufe ab, auch wenn sie das Gefälle gerade ausgleicht. Bei einem großen äußeren
+Tiefensprung bevorzugt der Filter die flachere Seite am Mittelpunkt. Er liest
+jede der 16 Proben einmal. Der Betrag von Alpha enthält dafür schon die inverse
+Tiefe. Null kennzeichnet die Ferne, ein negatives Vorzeichen die von der Sonne
+abgewandten Flächen. Diese zählen nur beim Umgebungsschatten mit. So hellt
+eine abgewandte Wand den direkten Kontaktschatten auf dem Boden nicht auf.
 
 [film.fs](../shaders/film.fs) wendet Umgebungsschatten und direkte Schatten auf
 getrennte Lichtanteile an. Ohne diesen Durchgang übernimmt
@@ -56,6 +60,14 @@ Für den Filter nacheinander jede der 16 Proben im 4 × 4-Feld auf 1 setzen,
 die übrigen auf 0. Auf einer 45°-Wand und auf dem Boden bei 10 m muss jede
 Probe 1/16 beitragen, jede Reihe 1/4. Eine um 25 mm versetzte parallele Fläche
 bei 2 m soll nichts beitragen. Die Zwischenwerte dabei auf RGBA16F runden.
+
+Auf Rundungen zeigt `1 / sum(w²)` die wirksame Zahl der Proben für die auf
+Summe 1 normierten Gewichte `w`. Bei 1.080 Zeilen im inneren Bereich bis 90 %
+des sichtbaren Radius prüfen. Geeignet sind ein Kopf als Kugel mit 11 cm Radius
+in 2 m Entfernung, eine Kugel mit 50 cm Radius in 5 m und ein Stamm mit 25 cm
+Radius in 6 m. Für alle drei sollten im Mittel knapp 16 Proben beitragen.
+An einer Wand mit der Rückseite zur Sonne muss der direkte Schatten auf der
+Wand null bleiben und am Fuß auf dem Boden erhalten bleiben.
 
 Für den Bildvergleich eignen sich [chipped](../tests/chipped.lua),
 [surroundings](../tests/surroundings.lua) und [flicker](../tests/render_flicker.lua).
