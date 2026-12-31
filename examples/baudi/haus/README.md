@@ -21,10 +21,10 @@ Befehlsende begrenzen den Lauf, etwa `baudi_haus_rolltor`.
 
 ```sh
 python3 examples/baudi/haus/build.py
-python3 examples/baudi/haus/test_haus.py
-python3 examples/baudi/haus/test_fracht.py
+python3 -m unittest discover -s examples/baudi/haus
 luajit tests/baudi_haus.lua
 luajit tests/baudi_fracht.lua
+luajit tests/baudi_loescher.lua
 ```
 
 Die Drucktexte nutzen den lokalen Schriftbestand über `grafik.font` aus dem Autohaus.
