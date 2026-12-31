@@ -11,19 +11,28 @@ local patches = {Repairs.plattentausch,Repairs.nahtverguss,Repairs.stopfbeton,Re
 local blades = M.palette(M.leaves,{0x4a5a32,0x758644,0x909e51})
 local dry = M.palette(M.leaves,{0x635c35,0x958347,0xada35e})
 local rubber, dust = M.wear+0x494741,M.wear+0x635e55
+local soil, moss = M.soil+0x49432d,M.soil+0x575637
 
 -- A small rosette grows along the open joint. Each blade folds up from a root on the seam.
 local function weeds(k,seed,style)
     local colors = (style=="mill" or style=="freight" or seed%5==1) and dry or blades
     local size = 0.078+seed%5*0.014
-    k:tri(-0.034,0.006,-0.076, 0,0.006,0.214, 0.037,0.006,-0.122,M.soil+0x49432d)
+    k:tri(0,0.009,0, -0.008,0,-0.127, -0.036,0,0.029,soil)
+    k:tri(0,0.009,0, -0.036,0,0.029, 0.006,0,0.177,moss)
+    k:tri(0,0.009,0, 0.006,0,0.177, 0.031,0,-0.043,soil)
+    k:tri(0,0.009,0, 0.031,0,-0.043, -0.008,0,-0.127,soil)
     for i=1,4+seed%3 do
         local a = seed+i*2.4
-        local x,z = size*math.cos(a),size*math.sin(a)
+        local reach = size*(0.65+(seed+i*3)%7*0.061)
+        local x,z = reach*math.cos(a),reach*math.sin(a)
         local root,h = (i%3-1)*0.024,size*(0.39+i%3*0.26)
-        local u,v = x*0.43,root+z*0.43
-        k:tri(0,0,root, u-z*0.11,size*0.72,v+x*0.11, x,h,root+z,colors[1])
-        k:tri(0,0,root, x,h,root+z, u+z*0.11,size*0.72,v-x*0.11,colors[2+i%2])
+        local u,v = x*0.49,root+z*0.49
+        local ridge = size*(0.64+i%3*0.109)
+        local left,right = ridge-size*0.093,ridge-size*0.147
+        k:tri(0,0,root, u-z*0.14,left,v+x*0.14, u,ridge,v,colors[1])
+        k:tri(u,ridge,v, u-z*0.14,left,v+x*0.14, x,h,root+z,colors[2])
+        k:tri(0,0,root, u,ridge,v, u+z*0.14,right,v-x*0.14,colors[2])
+        k:tri(u,ridge,v, x,h,root+z, u+z*0.14,right,v-x*0.14,colors[2+i%2])
     end
 end
 
