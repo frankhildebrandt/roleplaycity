@@ -5,17 +5,25 @@ local M = require("games.linden.scenery.materials")
 local iron,steel,navy = M.iron+0x353838,M.iron+0x848786,M.iron+0x193342
 local amber,ivory = M.iron+0xc4822d,0xe5dcc7
 
-local function pole(k)
+local extension,roofDepth = 0.36,2.28
+
+-- A short steel arm carries the board past the eaves without moving the timetable or foot.
+local function drawPole(k,offset)
     if k.detail > 2 then return end
-    k:post(0,0,0,0.062,3.35,iron)
-    k:post(0,0,0,0.134,0.22,steel)
-    k:bevel(0,2.88,0,1.14,0.79,0.14,navy,0.027,nil,true)
-    k:bevel(0,3.32,0,1.14,0.111,0.155,amber,0.021,nil,true)
+    local simple = offset>0 and k.detail>0
+    k:post(0,0,0,0.062,offset>0 and 2.39 or 3.35,iron,nil,simple and 4 or 6)
+    k:post(0,0,0,0.134,0.22,steel,nil,simple and 6 or 8)
+    if offset>0 then k:rod(0,2.34,0,offset,2.55,0,0.052,steel,simple and 4 or 8) end
+    k:bevel(offset,2.88,0,1.14,0.79,0.14,navy,0.027,nil,true)
+    k:bevel(offset,3.32,0,1.14,0.111,0.155,amber,0.021,nil,true)
     if k.detail > 1 then return end
     k:bevel(0,1.59,0,0.41,0.68,0.14,steel,0.016)
     k:box(0,1.59,0.078,0.36,0.63,0.02,0xcac5b9)
     for i=0,5 do k:box(0,1.812-0.085*i,0.095,0.295,0.023,0.009,i==0 and amber or navy) end
 end
+
+local function pole(k) drawPole(k,0) end
+local function offsetPole(k) drawPole(k,extension) end
 
 local function landing(k)
     k:box(0,0.014,0.14,8.2,0.16,3.54,M.flags+0x837d70)
@@ -54,7 +62,7 @@ end
 
 local function shelter(k,y,p)
     if k.detail == 3 then return end
-    k:bevel(0,2.93,0,5.83,0.18,2.28,navy,0.033)
+    k:bevel(0,2.93,0,5.83,0.18,roofDepth,navy,0.033)
     k:box(0,2.83,1.118,5.83,0.069,0.067,amber)
     for i=-2,2 do k:box(i*1.35,1.51,-0.97,0.087,2.86,0.118,iron) end
     if k.detail > 1 then return end
@@ -78,8 +86,12 @@ local function build(site,p)
     local function pos(u,v)
         return p.x+c*u+s*v,p.z-s*u+c*v
     end
-    local x,z = pos(p.kind=="bay" and -1.42 or p.kind and 1.14 or 3.18,p.kind and 0 or p.id=="breakers" and 1.48 or 0.74)
-    local post = site.post(pole,x,z,p.degrees,0.24,3.33,60)
+    local side = p.kind=="bay" and -1.42 or p.kind and 1.14 or 3.18
+    local depth = p.kind and 0 or p.id=="breakers" and 1.48 or 0.74
+    local besideRoof = not p.kind and depth<roofDepth/2
+    local x,z = pos(side,depth)
+    local post = site.post(besideRoof and offsetPole or pole,x,z,p.degrees,0.24,3.33,60)
+    if besideRoof then x,z = pos(side+extension,depth) end
     local label = #p.lines > 3 and "01 - 06" or "0"..table.concat(p.lines,"  0")
     for d=-1,1,2 do
         local angle = p.degrees+(d==1 and 0 or 180)
