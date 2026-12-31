@@ -6,6 +6,7 @@ local Seats = require("games.linden.seats")
 local Terrain = require("games.linden.island.terrain")
 local Frame = require("games.linden.scenery.city.frame")
 local Furniture = require("games.linden.scenery.city.furniture")
+local Lighting = require("games.linden.scenery.city.lighting")
 local Market = require("games.linden.scenery.city.market")
 local Fixtures = require("games.linden.scenery.city.fixtures")
 local plan = require("games.linden.scenery.city.plan")
@@ -49,9 +50,10 @@ plan(function(kind, x, z, degrees, title)
         yaw = math.rad(degrees or 0), title = title, model = Fixtures[kind],
     }
     displays:add(item, x + 24, z + 24, x + 24, z + 24)
-    if kind == "lamp" or kind == "banner" then lamps[#lamps + 1] = item end
+    if kind == "lamp" or kind == "banner" then lamps[#lamps + 1] = Lighting.place(item, true) end
     if item.model then
         item.y = Terrain.height(x, z)
+        if item.model.light then item.light = Lighting.place(item, kind == "lantern") end
         fixture(item, item.model)
     elseif Market.colors[kind] then
         Market.colliders(solid, x, z)
@@ -114,22 +116,18 @@ function City.label(fonts, cell)
     end
 end
 
--- Submit the smaller pools of warm light only while their fixtures are present.
+-- Local fixtures only cast light while their owning tile is present.
 function City.glow(renderer, cell, power)
     if not cell.city or power <= 0 then return end
     for _, item in ipairs(cell.city) do
-        local bulb = item.model and item.model.light
-        if bulb then
-            local y, z, radius = unpack(bulb)
-            renderer:light(item.x + z*math.sin(item.yaw), item.y + y, item.z + z*math.cos(item.yaw),
-                radius, 0xffbc73, power, item.kind == "lantern")
-        end
+        if item.light and not item.fallen then Lighting.emit(renderer, item.light, power) end
     end
 end
 
 -- All street lamps of the town, so their light and halo already show from afar.
-function City.lights(emit)
-    for _, lamp in ipairs(lamps) do emit(lamp.x, lamp.z) end
+function City.lights(renderer, power)
+    if power <= 0 then return end
+    for _, lamp in ipairs(lamps) do Lighting.emit(renderer, lamp, power) end
 end
 
 return City

@@ -121,42 +121,30 @@ function Scenery.tile(cell, detail)
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
         if not shop.fitted then store(g, shop, detail) end
+        Lamps.drawQuay(g, shop, detail)
     end
     Traces.draw(g, cell, detail)
     g:upload()
     return g
 end
 
--- Warm light in the shop windows of the quay and its reflection on the pavement after dusk.
-local function shopLights(renderer, cell, power)
-    for _, shop in ipairs(cell.shops) do
-        local x = shop.door.x
-        renderer:light(x, 2.67, cell.z + 1, 6.3, 0xffc073, power * 0.96)
-        for _, dx in ipairs({-3.75, 3.75, 0}) do
-            for _, dz in ipairs({-2.85, -6.85}) do
-                renderer:light(x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
-            end
-        end
-    end
-end
-
-local function streetLamp(renderer, x, z, power)
-    renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power, true)
-end
-
 -- Fixed fixtures depend only on the visible cells and the street lighting level.
 function Scenery.lights(renderer, tiles, climate)
     Fixtures.collectFires(renderer)
     local power = climate and climate.lamps or 0
-    if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
+    City.lights(renderer, power)
     for _, tile in pairs(tiles) do
         local cell = tile.cell
         if cell.klint then Klint.lights(renderer,cell,power) end
         if cell.style == "park" then Park.lights(renderer, cell, power) end
         if cell.quay then
-            for _, side in ipairs({-1, 1}) do streetLamp(renderer, cell.x + side * 4.8, cell.z + 8.6, power) end
+            Lamps.quay(renderer, cell, power)
+            if power > 0 then
+                for side = -1, 1, 2 do
+                    renderer:light(cell.x+side*4.8, 4.12, cell.z+8.6, 8, 0xffe3a2, 1.24*power, true)
+                end
+            end
         end
-        if not cell.park then shopLights(renderer, cell, power) end
         if power > 0 then Lamps.light(renderer, cell, power) end
         if cell.station then Stations.lights(renderer, cell.station, power) end
         if cell.rack then Dives.lights(renderer, cell, power) end

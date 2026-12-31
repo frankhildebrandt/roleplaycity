@@ -1,27 +1,20 @@
 local C = require("games.linden.scenery.traces.palette")
+local Lanterns = require("games.linden.scenery.city.lanterns")
 local Lighting = {}
 local glass, steel, brass = 0x18ffdf98, 0x24454a, 0xc98e48
 
--- A cast iron crook carries a copper shade and an exposed enamel reflector.
-function Lighting.lantern(k)
-    if k.detail > 1 then
-        k:box(0,2.073,0, 0.158,4.389,0.158,steel)
-        k:box(0,4.211,0.409, 0.125,0.11,0.871,steel)
-        k:box(0,3.951,0.72, 0.301,0.33,0.301,glass)
-        k:post(0,4.063,0.72, 0.406,0.179,steel,0.112,5)
-        return
-    end
-    k:post(0,-0.12,0, 0.105,4.52,steel,0.065,6)
-    k:rod(0,4.22,0, 0,4.22,0.76, 0.053,steel)
-    k:post(0,3.8,0.72, 0.165,0.31,glass,0.115,7)
-    k:post(0,4.063,0.72, 0.404,0.17,0x45736a,0.11,8)
-    if k.detail > 0 then return end
-    k:post(0,-0.12,0, 0.206,0.714,steel,0.157)
-    k:post(0,0.568,0, 0.178,0.116,brass,0.114)
-    k:post(0,3.99,0.72, 0.398,0.075,brass,0.431)
-    k:post(0,3.78,0.72, 0.175,0.055,steel,0.18)
-    k:rod(0,3.63,0, 0,4.22,0.592, 0.034,steel)
-    k:ball(0,4.42,0, 0.11,brass)
+-- Transform each fixed lens once. Only its brightness changes as the sun sets.
+function Lighting.place(item, street)
+    local bulb = street and Lanterns.forItem(item) or item.model.light
+    local y, z, radius, color, power = unpack(bulb)
+    return {
+        x = item.x + z*math.sin(item.yaw), y = (item.y or 0) + y, z = item.z + z*math.cos(item.yaw),
+        radius = radius, color = color or 0xffbc73, power = power or 1, open = street,
+    }
+end
+
+function Lighting.emit(renderer, lamp, power)
+    renderer:light(lamp.x, lamp.y, lamp.z, lamp.radius, lamp.color, lamp.power*power, lamp.open)
 end
 
 -- Coloured signal pennants hang from the low points between warm festoon bulbs.
@@ -29,6 +22,11 @@ local flags = {0xbc3c30, 0xf1bc52, 0x167272, 0xf5ebca, 0x467c97}
 local function cable(t)
     return 12*t-6, 4.93 - 3.46*t*(1-t), math.sin(t*math.pi)*0.27
 end
+
+-- One pool below the centre bulb serves the whole string.
+local _, low, bow = cable(0.5)
+local drop = 0.201
+Lighting.festoon = {low-drop-0.155, bow, 6.1, glass%0x1000000, 0.8}
 
 function Lighting.line(k, item)
     for s = -1, 1, 2 do
@@ -54,9 +52,9 @@ function Lighting.line(k, item)
                 k:tri(x,y,z, a,b,w+0.115, u,v,w, tint)
                 k:tri(x,y,z, u,v,w, a,b,w+0.115, tint)
             end)
-        elseif k.detail < 2 then
-            if k.detail == 0 then k:box(x,y-0.067,z, 0.074,0.156,0.074,steel) end
-            k:oval(x,y-0.201,z, 0.095,0.121,0.095,4,glass)
+        elseif i < 20 and k.detail < 2 then
+            k:box(u,v-0.052,w, 0.074,0.192,0.074,steel)
+            k:oval(u,v-drop,w, 0.095,0.121,0.095,4,glass)
         end
         x, y, z = u, v, w
     end
