@@ -18,16 +18,25 @@ def section(faces):
             for face in faces for x, y, z, *_ in face}
 
 
+def supports(face, x, z):
+    """Use the upward triangle winding, independent of the bevel's smooth shading."""
+    return all((b[2] - a[2]) * (x - a[0]) >= (b[0] - a[0]) * (z - a[2])
+               for a, b in zip(face, face[1:] + face[:1]))
+
+
 class DraughtTest(unittest.TestCase):
     def test_guest_ledge(self):
         """Check the support plane used by the Ropewalk placement against each counter mesh."""
         source = Source((ASSETS / "kneipe_tresen/model.glb").read_bytes())
         for lod, mesh, transform in instances(source):
             with self.subTest(lod=lod):
-                faces = triangles(source, mesh["primitives"][0], transform, textured=True)
-                top = [face for face in faces if all(abs(v[1] - .810) < 1e-6 and v[4] > .99 for v in face)]
-                corners = {(round(v[0], 5), round(v[2], 5)) for face in top for v in face}
-                self.assertEqual(corners, {(x, z) for x in (-.90, .90) for z in (-.45, .45)})
+                top = [face for part in mesh["primitives"]
+                       for face in triangles(source, part, transform, textured=True)
+                       if all(abs(v[1] - .810) < 1e-6 for v in face)]
+                for center in (-.586, .534):
+                    for x in (center - .032, center + .032):
+                        for z in (.325 - .032, .325 + .032):
+                            self.assertTrue(any(supports(face, x, z) for face in top))
 
     def test_fill(self):
         source = Source((ASSETS / "kneipe_pils/model.glb").read_bytes())
