@@ -26,6 +26,9 @@ class Index {
     void close();
 
     explicit operator bool() const { return stamp != 0; }
+    bool knows(const std::string& source) const { return contents.contains(source); }
+    // The bytes that the file takes with all sources looked at.
+    std::size_t extent(uint32_t blocks) const;
     uint32_t size() const { return blocks; }
     std::vector<std::string> sources() const;
     // Zero stands for unknown. Once another process has rewritten the head of the file, this index has to be opened again.

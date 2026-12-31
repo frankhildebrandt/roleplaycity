@@ -46,7 +46,7 @@ class Job {
 // Reads baked meshes and rebuilds their vertices on a thread of its own. Nothing here ever waits for the baker.
 class Loader {
   public:
-    Loader(std::filesystem::path directory, std::filesystem::path shipped);
+    Loader(std::filesystem::path directory, const std::filesystem::path& shipped);
     Loader(const Loader&) = delete;
     Loader& operator=(const Loader&) = delete;
     ~Loader();

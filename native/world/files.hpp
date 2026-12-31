@@ -22,6 +22,10 @@ std::optional<Bytes> readFile(const std::filesystem::path& path, std::size_t lim
 // Readers see either the old file or the complete new one, even if the process dies halfway.
 bool replaceFile(const std::filesystem::path& path, std::span<const std::byte> data);
 
+// Leave the player some room on the disk.
+inline constexpr std::uintmax_t defaultReserve = 5ull * 1024 * 1024 * 1024;
+bool roomFor(const std::filesystem::path& directory, std::uintmax_t bytes, std::uintmax_t reserve);
+
 // One process at a time may write to a directory. The system frees the lock when that process ends.
 class Lock {
   public:

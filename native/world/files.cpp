@@ -54,6 +54,12 @@ bool replaceFile(const fs::path& path, std::span<const std::byte> data) {
     return false;
 }
 
+bool roomFor(const fs::path& directory, std::uintmax_t bytes, std::uintmax_t reserve) {
+    std::error_code error;
+    const auto room = fs::space(directory, error);
+    return !error && room.available >= reserve + bytes;
+}
+
 #ifdef _WIN32
 Lock::Lock(const fs::path& path) {
     const auto file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);

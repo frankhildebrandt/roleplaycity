@@ -32,9 +32,11 @@ end
 
 local mode = arg[1] or "play"
 
--- These two only ever build geometry to take notes of it. Begin before any module can make a model without them.
+-- These two only ever build geometry to take notes of it. Begin before any module can make a model without them. They shape
+-- nothing themselves, so they do not belong to the sources of the world. Otherwise each would list what the other lacks.
 if mode == "bake" or mode == "index" then
     WorldCache.note(true)
+    require(mode == "bake" and "engine.bake" or "engine.bake.index")
     require("engine.bake.sources")
 end
 

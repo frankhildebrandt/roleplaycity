@@ -20,8 +20,13 @@ der Cache jedes Update. In einer Arbeitskopie ist er aus.
 | `off` | aus |
 | ein Verzeichnis | dieses Verzeichnis |
 
-Den Ordner kannst du jederzeit löschen. Er wächst auf höchstens 3 GiB. Sind auf der
-Platte weniger als 5 GiB frei, schreibt der Bäcker nichts mehr.
+Den Ordner kannst du jederzeit löschen. Quadrate und Modelle belegen zusammen höchstens
+3 GiB. Sind auf der Platte weniger als 5 GiB frei, legt der Bäcker keine neuen Dateien
+mehr an, auch keinen Index.
+
+Ist kein Platz mehr, prüft der Bäcker trotzdem alle Quadrate, deren Kennung er noch nicht
+kennt. Unveränderte bleiben so in Gebrauch. Was nicht mehr hineinpasst, baut der Client
+live. Der nächste Spielstart versucht es mit höchstens drei Quadraten noch einmal.
 
 ## Ablauf im Spiel
 
@@ -46,6 +51,7 @@ auf einem Rechner, bäckt nur eines, das andere übernimmt später.
 | `blocks/<Größe>/<x>/<z>` | alle Meshes eines Quadrats von 48 bis 768 Metern |
 | `shared/<Prüfsumme>` | ein Modell, das viele Quadrate verwenden, etwa ein Baum oder Fahrrad |
 | `index` | die gültige Kennung jedes Quadrats auf diesem Rechner |
+| `extras` | Quellen, die der Generator hier gelesen hat und die das Release nicht nennt |
 
 Gespeichert sind die Aufrufe des Generators, keine fertigen Eckpunkte. Beim Lesen
 laufen sie durch denselben C++-Code und ergeben dieselben Eckpunkte. Jeder Teil trägt
@@ -68,6 +74,10 @@ Silicon. Jede Plattform bringt deshalb ihren eigenen Index mit. Passt ein Quadra
 trotzdem nicht dazu, merkt sich der Rechner die eigene Kennung im lokalen `index`, und
 die geht vor.
 
+Liest der Generator auf einem Rechner eine Datei, die der Index des Releases nicht nennt,
+kann dieser Index ihre Änderungen nicht bemerken. Der Bäcker hält den Namen in `extras`
+fest. Ab dann gilt nur der eigene Index, bis ein Release alle diese Dateien nennt.
+
 Fehlt der Index im Release, muss der Bäcker nach jeder Quelländerung alle Quadrate
 nachrechnen. Nur so ist sicher, welche gleich geblieben sind, denn jede Datei kann jedes
 Quadrat beeinflussen. Geschrieben werden auch dann nur die geänderten. Bis dahin baut der
@@ -87,8 +97,8 @@ RPC_WORLD_CACHE=/tmp/welt build/roleplaycity check3d world_cache 4
 ```
 
 Der Build ruft `index` auf jeder Plattform auf. `release.py pack` legt die Dateien
-unter `games/linden/baked/` ab. Schlägt der Schritt fehl, erscheint das Release ohne
-diesen Index.
+unter `games/linden/baked/` ab. Ein Index bekommt seinen Namen erst, wenn er jedes Quadrat
+kennt. Schlägt der Schritt fehl, erscheint das Release ohne diesen Index.
 
 ## Regeln für Generatoren
 
@@ -109,4 +119,5 @@ diesen Index.
 - Der erste Besuch nach der Installation ist nicht schneller als bisher.
 
 Tests: `world_cache`, `world_cache.parity`, `world_cache.stream`, `world_cache.turns`,
-`world_cache.silence`, `world_cache.baker` und `world_cache.repair`.
+`world_cache.profiles`, `world_cache.silence`, `world_cache.baker`, `world_cache.repair`,
+`world_cache.extras`, `world_cache.full`, `world_cache.merge` und `world_cache.tools`.

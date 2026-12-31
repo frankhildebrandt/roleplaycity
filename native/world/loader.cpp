@@ -17,8 +17,8 @@ void Job::answer(State state) {
     progress.compare_exchange_strong(expected, state, std::memory_order_release);
 }
 
-Loader::Loader(std::filesystem::path root, std::filesystem::path release)
-    : directory(std::move(root)), labels(std::move(release), directory / names::index), thread([this] { run(); }) {}
+Loader::Loader(std::filesystem::path root, const std::filesystem::path& release)
+    : directory(std::move(root)), labels(release, directory), thread([this] { run(); }) {}
 
 Loader::~Loader() {
     {

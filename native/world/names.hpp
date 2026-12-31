@@ -7,6 +7,7 @@
 // Where everything lies inside the directory of the baked world.
 namespace rpc::world::names {
 inline constexpr const char* index = "index";
+inline constexpr const char* extras = "extras";
 inline constexpr const char* lock = "lock";
 
 // Everything that takes much room lies in these two directories.

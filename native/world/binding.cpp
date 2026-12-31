@@ -54,8 +54,8 @@ void bindReading(sol::state& lua, sol::table& cache) {
 }
 
 void bindBaking(sol::state& lua, sol::table& cache) {
-    cache.new_enum("outcome", "kept", Bakery::Outcome::kept, "written", Bakery::Outcome::written, "failed",
-                   Bakery::Outcome::failed);
+    cache.new_enum("outcome", "kept", Bakery::Outcome::kept, "written", Bakery::Outcome::written, "refused",
+                   Bakery::Outcome::refused, "failed", Bakery::Outcome::failed);
     auto bundle = lua.new_usertype<Bundle>("WorldBundle", sol::constructors<Bundle()>());
     // The collector of Lua does not know how large these objects are, so empty them right after their use.
     bundle.set_function("add", [](Bundle& bundle, Geometry& mesh, const sol::object& values) {
@@ -69,15 +69,17 @@ void bindBaking(sol::state& lua, sol::table& cache) {
 
     auto bakery = lua.new_usertype<Bakery>("Bakery", sol::no_constructor);
     bakery.set_function("fresh", &Bakery::fresh);
+    bakery.set_function("knows", &Bakery::knows);
     bakery.set_function("finish", [](Bakery& bakery, const std::string& name, uint32_t block, Bundle& bundle) {
         return bakery.finish(name, block, std::exchange(bundle, {}));
     });
     bakery.set_function("informed", &Bakery::informed);
     bakery.set_function("describe", [](Bakery& b, Strings sources) { return b.describe(sources.value()); });
     cache.set_function("bakery", [](const std::string& directory, const std::string& shipped, uint32_t blocks,
-                                    double budget) {
+                                    double budget, sol::optional<double> reserve) {
         auto result = std::make_unique<Bakery>(place(directory), place(shipped), blocks,
-                                               static_cast<std::uintmax_t>(budget));
+                                               static_cast<std::uintmax_t>(budget),
+                                               reserve ? static_cast<std::uintmax_t>(*reserve) : defaultReserve);
         return *result ? std::move(result) : nullptr;
     });
 

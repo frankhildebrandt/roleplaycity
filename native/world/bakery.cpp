@@ -11,9 +11,6 @@
 
 namespace rpc::world {
 namespace {
-// Leave the player some room on the disk.
-constexpr std::uintmax_t reserve = 5ull * 1024 * 1024 * 1024;
-
 std::filesystem::path prepared(std::filesystem::path directory) {
     std::error_code error;
     std::filesystem::create_directories(directory, error);
@@ -40,9 +37,9 @@ std::uintmax_t occupied(const std::filesystem::path& directory) {
 } // namespace
 
 Bakery::Bakery(std::filesystem::path root, const std::filesystem::path& shipped, uint32_t blocks,
-               std::uintmax_t budget)
-    : directory(prepared(std::move(root))), blocks(blocks), budget(budget), lock(directory / names::lock),
-      labels(shipped, directory / names::index) {
+               std::uintmax_t budget, std::uintmax_t reserve)
+    : directory(prepared(std::move(root))), budget(budget), reserve(reserve),
+      lock(directory / names::lock), labels(shipped, directory, blocks, reserve) {
     if (lock) labels.look(true);
 }
 
@@ -55,11 +52,9 @@ bool Bakery::fresh(const std::string& name, uint32_t block) {
 // a smaller one is always welcome.
 bool Bakery::write(const std::filesystem::path& path, uint64_t label, std::span<const Bytes> parts) {
     if (!used) used = occupied(directory);
-    std::error_code error;
-    const auto room = std::filesystem::space(directory, error);
     const auto file = Block::pack(label, parts);
     const auto after = *used - std::min(*used, sizeOf(path)) + file.size();
-    const bool fits = !error && room.available >= reserve + file.size() && (after <= budget || after <= *used);
+    const bool fits = roomFor(directory, file.size(), reserve) && (after <= budget || after <= *used);
     if (!fits || !replaceFile(path, file)) return false;
     used = after;
     return true;
@@ -84,11 +79,11 @@ Bakery::Outcome Bakery::finish(const std::string& name, uint32_t block, const Bu
     const auto label = content.label();
     const auto path = directory / names::block(name);
     const bool same = Block::label(path) == label;
-    // A block on the disk must never refer to a model that is missing.
-    for (const auto digest : content.shared)
-        if (!share(digest)) return Outcome::failed;
-    if (!same && !write(path, label, content.parts)) return Outcome::failed;
+    // The models go first, so a new block never refers to one that is missing.
+    const bool stored = std::ranges::all_of(content.shared, [&](uint64_t digest) { return share(digest); }) &&
+                        (same || write(path, label, content.parts));
     if (!labels.learn(block, label)) return Outcome::failed;
+    if (!stored) return Outcome::refused;
     return same ? Outcome::kept : Outcome::written;
 }
 } // namespace rpc::world

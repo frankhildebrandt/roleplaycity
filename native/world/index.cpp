@@ -1,7 +1,6 @@
 #include "index.hpp"
 #include "digest.hpp"
-
-#include <sstream>
+#include "lines.hpp"
 
 namespace rpc::world {
 namespace {
@@ -55,6 +54,10 @@ void Index::close() {
     stamp = 0;
 }
 
+std::size_t Index::extent(uint32_t count) const {
+    return sizeof(Head) + sizeof(uint64_t) * std::size_t(count) + lines::join(sources()).size();
+}
+
 bool Index::read(const std::filesystem::path& path, bool writable) {
     stamp = 0;
     file = world::open(path, writable ? "rb+" : "rb");
@@ -66,11 +69,8 @@ bool Index::read(const std::filesystem::path& path, bool writable) {
     if (!at(sizeof(head) + sizeof(uint64_t) * std::size_t(head.blocks)) ||
         std::fread(text.data(), 1, text.size(), file.get()) != text.size())
         return false;
-    std::vector<std::string> sources;
-    std::istringstream lines(text);
-    for (std::string line; std::getline(lines, line);) sources.push_back(line);
     contents.clear();
-    look(sources);
+    look(lines::split(text));
     if (sum() != head.stamp) return false;
     blocks = head.blocks;
     stamp = head.stamp;
@@ -93,8 +93,7 @@ bool Index::create(const std::filesystem::path& path, const std::vector<std::str
 
 bool Index::describe(const std::vector<std::string>& sources) {
     look(sources);
-    std::string text;
-    for (const auto& [name, content] : contents) text += name + '\n';
+    const auto text = lines::join(this->sources());
     Head head{magic, 0, blocks, static_cast<uint32_t>(text.size())};
     const auto put = [&] { return at(0) && std::fwrite(&head, sizeof(head), 1, file.get()) == 1; };
     if (!put() || !at(sizeof(head) + sizeof(uint64_t) * std::size_t(blocks)) ||
