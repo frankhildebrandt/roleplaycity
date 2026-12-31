@@ -22,8 +22,9 @@ berühren, erfährt der Bildfilter nicht.
 für die Umgebung. Ein Hindernis über der Fläche verstärkt deren Verschattung
 bis zu einem Abstand von 20 cm. Ein Sprung zur Kamera zählt weniger, wenn
 keine nähere Probe den Kontakt bestätigt. Genau am Wandfuß kann die geschätzte
-Normale zwischen Wand und Boden zeigen. Hier tragen die nahen Hindernisse
-auf beiden Seiten gemeinsam zur Verschattung bei.
+Normale zwischen Wand und Boden zeigen. Hier tragen beide Seiten zusammen
+höchstens so viel zur Verschattung bei wie ein voller Kontakt. Damit bleibt
+der Exponent für die Offenheit auch in engen Fugen zwischen 1,7 und 2,4.
 
 Der [Weichzeichner](../shaders/occlusion_blur.fs) vergleicht den senkrechten
 Abstand der Kamera zur jeweiligen Ebene. Er bleibt auf einer schrägen Straße
