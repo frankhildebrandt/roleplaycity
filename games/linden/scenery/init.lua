@@ -157,7 +157,10 @@ function Scenery.lights(renderer, tiles, climate)
     City.lights(renderer, power)
     for _, tile in pairs(tiles) do
         local cell = tile.cell
-        if cell.klint then Klint.lights(renderer, cell, power) end
+        if cell.klint then
+            Klint.lights(renderer, cell, power)
+            Klint.slabs(renderer, cell)
+        end
         if cell.quay then Lamps.quay(renderer, cell, power) end
         if power > 0 then outsideLights(renderer, cell, power) end
         Dockyards.lights(renderer, cell, power)

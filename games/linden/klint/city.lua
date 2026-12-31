@@ -29,6 +29,12 @@ local quarters = require("games.linden.klint.quarters")
 local City = {}
 Projects.load()
 
+-- The skyline takes the lamps without these closed floors.
+function City.slabs(renderer, cell)
+    Projects.slabs(renderer,cell)
+    KCPD.slabs(renderer,cell)
+end
+
 function City.lights(renderer, cell, power)
     Projects.lights(renderer,cell,power)
     KCPD.lights(renderer,cell)

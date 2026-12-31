@@ -183,6 +183,7 @@ class Renderer {
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
+    void slab(rpc::Slab slab) { lamps.add(std::move(slab)); }
     void saveFixtures() { lamps.saveFixtures(); }
     void useFixtures() { lamps.useFixtures(); }
     void shadowSize(int size) { shadows.resize(size); }
