@@ -192,7 +192,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden
               stories fishery asphalt woodland docks
-              plant_cache planter flower_boxes rooted_beds
+              plant_cache planter flower_boxes rooted_beds window_boxes
               marsh
               klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
