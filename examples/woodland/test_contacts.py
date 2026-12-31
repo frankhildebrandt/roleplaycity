@@ -1,0 +1,105 @@
+"""Check physical contacts on the imported woodland triangles and packed texture coordinates."""
+
+import unittest
+from io import BytesIO
+
+import numpy as np
+from PIL import Image
+
+from build import ROOT
+from objects.geometry import surface
+from objects.glb import Source
+
+
+def asset(name):
+    return Source((ROOT / "assets/objects" / f"wald_{name}" / "model.glb").read_bytes())
+
+
+def image(model, reference):
+    texture = model.element("textures", reference["index"])
+    data = model.element("images", texture["source"])
+    return Image.open(BytesIO(model.view(data["bufferView"])))
+
+
+def levels(name):
+    """Read each detail level as position and UV triangles on the shared atlas."""
+    model = asset(name)
+    for mesh in model.doc["meshes"]:
+        part, = mesh["primitives"]
+        vertices, indices = surface(model, part)
+        uv = np.array(model.read(part["attributes"]["TEXCOORD_0"], "TEXCOORD_0"))
+        material = model.element("materials", part["material"])
+        colour = material["pbrMetallicRoughness"]["baseColorTexture"]
+        faces = np.array(indices).reshape(-1, 3)
+        with image(model, colour) as atlas:
+            yield np.array(vertices)[faces], uv[faces]*atlas.size
+
+
+class Woodland(unittest.TestCase):
+    def test_atlas_channels(self):
+        """Check that the imported maps share a layout and carry real material variation."""
+        for name in ("halle", "gatter", "rundholz", "buehne", "rangbank"):
+            model = asset(name)
+            material, = model.doc["materials"]
+            pbr = material["pbrMetallicRoughness"]
+            orm = pbr["metallicRoughnessTexture"]
+            self.assertEqual(pbr["metallicFactor"], 1)
+            self.assertEqual(orm["index"], material["occlusionTexture"]["index"])
+            with image(model, pbr["baseColorTexture"]) as atlas:
+                size = atlas.size
+            for reference in (orm, material["normalTexture"]):
+                with image(model, reference) as sheet:
+                    self.assertEqual(sheet.size, size, name)
+                    self.assertTrue(all(lo < hi for lo, hi in sheet.convert("RGB").getextrema()), name)
+
+    def test_stage_and_seats(self):
+        """Check the walking surface beneath the cast, the microphone and both seat points."""
+        for name, height, places in (("buehne", .024, [(0, -2), (2.95, -1.63)]),
+                                     ("rangbank", .478, [(-.485, .062), (.485, .062)])):
+            for xyz, _ in levels(name):
+                top = np.isclose(xyz[:, :, 1], height).all(axis=1)
+                plan = xyz[top][:, :, (0, 2)]
+                edges = np.roll(plan, -1, axis=1)-plan
+                for point in places:
+                    d = point-plan
+                    cross = edges[:, :, 0]*d[:, :, 1]-edges[:, :, 1]*d[:, :, 0]
+                    self.assertTrue((cross <= 1e-6).all(axis=1).any(), (name, point))
+
+    def test_slabs_and_cladding(self):
+        for xyz, texels in levels("halle"):
+            span = np.ptp(xyz, axis=1)
+            width, height, depth = span.T
+            floor = np.isclose(xyz[:, :, 1], .024).all(axis=1) & (width > 1)
+            side = (depth > 15.9) & (height > 1.4) & (width < .001)
+            end = (width > 3.7) & (height > 5) & (depth < .001)
+            self.assertAlmostEqual(np.sum(width[floor]*depth[floor])/2, 14.42*16, places=4)
+            for mask, axes, minimum in ((floor, (0, 2), 80), (side, (2, 1), 50), (end, (0, 1), 50)):
+                self.assertTrue(mask.any())
+                density = np.ptp(texels[mask], axis=1)/span[mask][:, axes]
+                self.assertGreater(density.min(), minimum)
+                np.testing.assert_allclose(density[:, 0], density[:, 1], rtol=.1)
+
+    def test_log_supports(self):
+        """The faceted bottom log can have a different bearing height at each level."""
+        for xyz, _ in levels("rundholz"):
+            x, y, z = xyz.reshape(-1, 3).T
+            bark = y[abs(z) > 2.6].min()
+            for sign in (-1, 1):
+                sleeper = y[(abs(x) > 1.35) & (sign*z > 1.8)]
+                self.assertAlmostEqual(sleeper.min(), 0)
+                self.assertAlmostEqual(sleeper.max(), bark, places=6)
+
+    def test_infeed(self):
+        """Compare the log at the infeed end to the roller crowns and both feet to the floor."""
+        for xyz, _ in levels("gatter"):
+            x, y, z = xyz.reshape(-1, 3).T
+            log = y[(abs(x) < .26) & (y > 1) & (z > 3.25)]
+            rollers = y[(abs(x) > .53) & (abs(x) < .56) & (z > 3.15)]
+            self.assertAlmostEqual(rollers.max(), log.min(), places=6)
+            for sign in (-1, 1):
+                foot = y[(sign*x > .45) & (sign*x < .7) & (z > 3.25)]
+                self.assertAlmostEqual(foot.min(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

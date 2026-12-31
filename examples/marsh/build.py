@@ -13,6 +13,7 @@ from examples.restaurant.model import Model
 from objects.import_asset import import_asset
 from surfaces import BRASS, COPPER, IRON, STEEL, ZINC
 
+from finishes import POLISHED, piles, plate_maps, plates, rubbed_oak, straw, wet_brick
 from lettering import signs
 from stable import barn, stall, fence, jump, hay, saddle, bridles, trough
 from grazing import horse
@@ -34,7 +35,9 @@ RECIPES = {
 }
 FINISHES = {
     IRON: Finish(.68, .47), STEEL: Finish(.45, .6), ZINC: Finish(.53, .42),
-    COPPER: Finish(.42, .62), BRASS: Finish(.39, .58),
+    COPPER: Finish(.42, .62), BRASS: Finish(.39, .58), POLISHED: Finish(.31, .76),
+    rubbed_oak: Finish(.57, depth=.8), straw: Finish(.92, depth=.32),
+    wet_brick: Finish(.78, depth=1.2), piles: Finish(.69, depth=.64),
 }
 
 
@@ -55,7 +58,8 @@ def main():
             for _, part in model.parts:
                 part.positions[:] = part.positions.astype(float).round(5)
         path = args.work / f"marsch_{key}.glb"
-        path.write_bytes(source(models, FINISHES))
+        finishes = FINISHES | {plates: plate_maps()[1]} if key == "sieltor" else FINISHES
+        path.write_bytes(source(models, finishes))
         asset = import_asset(path, path.stem, args.output)
         triangles = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{path.stem:25} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {triangles}")

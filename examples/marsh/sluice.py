@@ -6,13 +6,26 @@ from math import cos, sin, tau
 from PIL import Image, ImageDraw
 
 from craft import block, brace, shell, wheel
+from finishes import TIDE_SPAN, fold, pile_head, piles, plates, wet_brick
 from masonry import Opening, carpet, window
 from roofs import gable
 from signs import text
-from surfaces import (BEAM, BRASS, COPPER, CREAM, GLOW, HEMP, IRON, OAK, PETROL, SAND, STEEL,
+from surfaces import (BEAM, BRASS, COPPER, CREAM, GLOW, HEMP, IRON, PETROL, SAND, STEEL,
                       TAR, WINE, ZINC, driftwood, quay as brick, setts)
 
 TEAL, RUST, YELLOW = "#1C6D68", "#A45132", "#FFCA3E"
+WATER, RIB_PITCH = -1.55, 1.451
+
+
+def tidal_box(m, paint, at, size, span, bevel=0, solid=None):
+    """Fold the print over the front edges, keeping the same dry datum along every wall."""
+    part = m.box(paint, at, size, bevel)
+    x, z = fold(part)
+    part.uv0[:, 0] = x/span
+    part.uv0[:, 1] = .5+(WATER-z)/TIDE_SPAN
+    if solid:
+        m.solid(solid, at, size)
+    return part
 
 
 def house(m):
@@ -74,7 +87,7 @@ def pump(m):
 
 def gate(m):
     """The gate pivot is on the crossing axis. One half-turn fits the opposite face."""
-    block(m, PETROL, (0, -2.874, -1.656), (15.54, .589, 3.296))
+    tidal_box(m, plates, (0, -2.874, -1.656), (15.54, .589, 3.296), 3*RIB_PITCH, .018, "sill")
     for sign in (-1, 1):
         x = sign*6.938
         block(m, STEEL, (x, -2.841, 2.082), (.687, .793, 5.446))
@@ -93,9 +106,9 @@ def gate(m):
             m.box(IRON, (0, -2.843, z), (15.177, .94, .08))
         for i in range(-8, 9):
             brace(m, ZINC, (i*.76-.39, 4.351), (i*.76+.39, 4.96), -3.241, .088, .116)
-        m.box(YELLOW, (0, -3.181, -.24), (13.551, .092, .127))
+        m.box(YELLOW, (0, -3.181, -.24), (13.551, .092, .127), .009)
         for i in range(-4, 5):
-            m.box(IRON, (1.451*i, -3.216, -1.318), (.137, .182, 2.592))
+            tidal_box(m, plates, (RIB_PITCH*i, -3.216, -1.318), (.137, .182, 2.592), 3*RIB_PITCH, .01)
         if m.fine:
             for i in range(-29, 30):
                 m.disc(BRASS, (i*.239, -3.311, 4.333), .027, .035, "+y", 6)
@@ -120,14 +133,15 @@ def walkway(m):
 
 def quay(m):
     """An eight-metre retaining wall. The apron and kerb conceal the graded bank edge."""
-    block(m, STEEL, (0, -.626, -1.422), (8, 1.597, 2.927))
-    m.panel(brick, (0, -1.427, -1.34), 7.998, 2.71, tiles=(2, 1))
+    tidal_box(m, wet_brick, (0, -.626, -1.422), (8, 1.597, 2.927), 4, solid="wall")
     m.box(SAND, (0, -.713, .087), (8, 1.604, .122))
-    for x in (-3.937, -2, 0, 2):
-        m.box(OAK, (x, -1.542, -.941), (.207, .22, 2.489))
+    for index, x in enumerate((-3.937, -2, 0, 2)):
+        pile = tidal_box(m, piles, (x, -1.537, -.941), (.207, .23, 2.489), .64, .012)
+        if m.fine:
+            pile_head(m, pile, index)
         m.box(TEAL, (x, .098, .626), (.13, .136, 1.252))
         if m.near:
-            m.box(IRON, (x, -1.546, .191), (.245, .244, .134))
+            m.box(IRON, (x, -1.546, .191), (.245, .244, .134), .008)
             m.disc(BRASS, (x, .098, 1.262), .095, .061, sides=8)
     m.box(TEAL, (0, .098, 1.156), (8, .082, .085))
     if m.near:
