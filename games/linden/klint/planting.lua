@@ -1,6 +1,8 @@
 local M = require("games.linden.scenery.materials")
 local Foliage = require("games.linden.scenery.nature.foliage")
 local Plants = require("games.linden.scenery.nature.plants")
+local Crate = require("games.linden.scenery.planter.crate")
+local row = require("games.linden.scenery.planter.row")
 local Planting = {}
 local shells = {finance=M.concrete+0x626563,luxury=M.concrete+0xafa38c,terminal=M.concrete+0x86867b}
 local leaves = M.palette(M.leaves,{
@@ -8,6 +10,8 @@ local leaves = M.palette(M.leaves,{
     {0x394524,0x506334,0x69813c,0x95a64b,0xb0be65},
     {0x344c44,0x466359,0x628370,0x8fa17c,0xb9c594},
 })
+-- Single leaves have no leaf texture. Their tones follow the palettes above.
+local greens = {{0x3d6b49,0x4f8055,0x6a9558},{0x566d38,0x6f8840,0x8a9f49},{0x4f6f64,0x638371,0x83987a}}
 
 -- Stagger the evergreen mounds behind drifts of one flower colour per bed.
 function Planting.border(k,width,seed,coastal)
@@ -49,8 +53,9 @@ function Planting.trough(k,item)
     local shell = shells[item.style] or (item.seed%2==0 and M.planks+0x85563c or M.iron+0x385950)
     k:box(0,0.112,0,w-0.06,0.39,0.72,shell)
     k:box(0,0.296,0,w,0.068,0.78,shell)
-    k:box(0,0.329,0,w-0.13,0.024,0.65,M.soil+0x493729)
-    Planting.border(k:at(0,0.341,0),w,item.seed,item.style=="quay")
+    Crate.earth(k,w-0.13,0.65,0.331,M.soil+0x493729)
+    local tone = item.style=="quay" and 3 or item.seed%2+1
+    row(k:at(0,0.331,0),w,math.max(4,math.floor(w/0.84)),item.seed,leaves[tone],greens[tone])
 end
 
 -- Short volunteers hug the seam between a wall and the pavement.
