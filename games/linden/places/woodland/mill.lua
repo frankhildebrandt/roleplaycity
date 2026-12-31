@@ -20,10 +20,10 @@ return function(put, light)
     put("kneipe_fasstisch", -4.4, -24.8, 0, .024)
     put("baudi_haus_lieferschein", -4.4, -24.8, -60, .8)
     put("krankenhaus_becher", -4.2, -24.56, 12, .8)
-    for _, x in ipairs({-3.54, 3.54}) do
+    for side = -1, 1, 2 do
         for _, z in ipairs({-16, -24}) do
-            light(put("baudi_haus_lichtband", x, z, 0, 4.25), -.12, 6.8, 0xffe6bb, .94)
+            light(put("baudi_haus_lichtband", side*2.88, z, 0, 4.25), -.12, 6.8, 0xffe6bb, .94)
         end
-        light(put("kneipe_wandlaterne", x, -11.75, 0, 3.38), 0, 6, 0xffb264, 1.16, .64, true)
+        light(put("kneipe_wandlaterne", side*3.54, -11.75, 0, 3.38), 0, 6, 0xffb264, 1.16, .64, true)
     end
 end
