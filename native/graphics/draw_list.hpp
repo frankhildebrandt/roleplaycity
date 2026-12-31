@@ -1,7 +1,7 @@
 #pragma once
 
 #include "frustum.hpp"
-#include "objects.hpp"
+#include "glazing.hpp"
 #ifndef RPC_GPU
 #include "program.hpp"
 #endif
@@ -17,12 +17,10 @@ class Geometry;
 namespace gpu {
 class Recorder;
 }
-using SceneryMesh = gpu::MeshBuffer;
 struct SceneryProgram {
     gpu::Recorder& recorder;
 };
 #else
-using SceneryMesh = Mesh;
 // The two programs for static scenery share their inputs. Shadows only need the depth.
 class SceneryProgram : public Program {
   public:
@@ -49,10 +47,8 @@ class DrawList {
     void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true,
              std::span<const float> masks = {});
     void submit(const SceneryProgram& program);
-#ifdef RPC_GPU
     // Blend the clear panes of all submitted scenery over the picture, the farthest first.
     void glaze(const SceneryProgram& program);
-#endif
 
     // Draw one of several views of the same scenery without giving it up.
     void draw(const SceneryProgram& program, const Frustum& view) const;
@@ -68,22 +64,16 @@ class DrawList {
     struct Item {
         Sphere bounds;
         float distance;
+        bool fading;
         const SceneryMesh* mesh;
-        const std::vector<StaticModel::Part>* parts;
+        std::span<const StaticModel::Part> parts;
         size_t first, count;
-        bool fading = false;
-    };
-
-    struct Pane {
-        float distance;
-        const SceneryMesh* mesh;
-        Matrix model;
     };
 
     Frustum frustum;
     Vector3 origin{}, weathered{};
     std::vector<Item> items;
-    std::vector<Pane> panes;
+    Glazing panes;
     std::vector<Matrix> models;
     std::vector<Placement> placements;
 };

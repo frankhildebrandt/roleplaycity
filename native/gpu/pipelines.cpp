@@ -171,9 +171,21 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, S
         camera ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
-    const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color)},
-                                                  {target.motionFormat(), surfaceState(program)},
-                                                  {albedoFormat, albedoState(program, translucent)}};
+    SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color)},
+                                            {target.motionFormat(), surfaceState(program)},
+                                            {albedoFormat, albedoState(program, translucent)}};
+    if (translucent && (program == Program::object || program == Program::transition)) {
+        // The object shader writes ambient light in alpha. Preserve it and both surfaces behind the glass.
+        auto& blend = outputs[0].blend_state;
+        blend.enable_blend = true;
+        blend.src_color_blendfactor = SDL_GPU_BLENDFACTOR_CONSTANT_COLOR;
+        blend.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_CONSTANT_COLOR;
+        blend.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ZERO;
+        blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+        blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+        outputs[1].blend_state.enable_color_write_mask = true;
+        outputs[2].blend_state = outputs[1].blend_state;
+    }
     if (color) {
         info.target_info.color_target_descriptions = outputs;
         info.target_info.num_color_targets = target.layers();

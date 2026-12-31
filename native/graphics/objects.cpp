@@ -15,6 +15,20 @@ unsigned char channel(float factor) {
     return static_cast<unsigned char>(std::lround(s * 255));
 }
 
+// Only the importer's named, one-sided material opts in. Keep opacity linear and reserve 255 for solids.
+unsigned char opacity(const cgltf_material& material) {
+    if (material.alpha_mode != cgltf_alpha_mode_blend) return 255;
+    const auto& pbr = material.pbr_metallic_roughness;
+    const float alpha = pbr.base_color_factor[3];
+    if (!material.name || std::string_view(material.name) != "RPC_thin_glass" || material.double_sided ||
+        !(alpha > 0 && alpha < 1) || pbr.metallic_factor != 0 || pbr.base_color_texture.texture ||
+        pbr.metallic_roughness_texture.texture || material.normal_texture.texture ||
+        material.occlusion_texture.texture || material.emissive_texture.texture ||
+        std::ranges::any_of(material.emissive_factor, [](float channel) { return channel != 0; }))
+        throw std::runtime_error("Invalid thin glass. Run import_asset.py first");
+    return static_cast<unsigned char>(std::clamp(std::lround(255 * alpha), 1L, 254L));
+}
+
 // The importer guarantees that an emissive texture is the base colour texture.
 Vector3 emitted(const cgltf_material& material) {
     const float strength =
@@ -35,7 +49,7 @@ void dress(rpc::StaticModel::Part& part, const cgltf_material& material) {
     const auto& tint = pbr.base_color_factor;
     part.doubleSided = material.double_sided;
     part.glow = emitted(material);
-    part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), 255};
+    part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), opacity(material)};
     part.images = {imageOf(pbr.base_color_texture), imageOf(material.normal_texture),
                    imageOf(pbr.metallic_roughness_texture)};
     part.body = {pbr.roughness_factor, pbr.metallic_factor,
@@ -175,6 +189,8 @@ const StaticModel::Level& StaticModel::level(int index) {
         part.mesh = upload(primitive, textured, cloth, box);
         parts.push_back(std::move(part));
     }
+    // Leave the opaque span contiguous for every batch, including shadow and cover passes.
+    std::stable_partition(parts.begin(), parts.end(), [](const Part& part) { return part.tint.a == 255; });
     bounds = Sphere::around(box);
     return levels[index];
 }
