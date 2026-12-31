@@ -5,8 +5,7 @@ local Luggage = require("games.linden.klint.airport.airfield.luggage")
 local function train(k)
     if k.detail==3 then return end
     tug(k:at(-3.33,0,0))
-    Cart.draw(k)
-    Cart.draw(k:at(3.33,0,0))
+    Cart.draw(k,k:at(3.33,0,0))
     Luggage.draw(k,Cart.deck)
 end
 
