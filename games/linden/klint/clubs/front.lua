@@ -39,12 +39,13 @@ local function fanlights(k,s,b)
     k:box(s*4.57,2.54,0.084,4.78,0.044,0.087,brass)
 end
 
-local function bay(k,s,b)
+-- The salon's lacquered panels and polished mullions match the brass around the parquet.
+local function bay(k,s,b,lining)
     local record = b.mark=="record"
-    local metal = record and iron or brass
+    local metal = record and iron or M.lacquer+0xc59b5d
     local x = s*4.57
-    k:box(s*1.67,1.36,0,1.14,2.72,0.22,M.iron+b.color)
-    k:box(x,0.34,0,4.76,0.68,0.29,M.iron+b.color)
+    k:box(s*1.67,1.36,0,1.14,2.72,0.22,lining)
+    k:box(x,0.34,0,4.76,0.68,0.29,lining)
     k:box(x,1.71,0,4.72,2.09,0.014,M.pane+(record and 0xd6e3ff or 0xfff0d7))
     for i=0,3 do k:bevel(s*(2.22+1.57*i),1.71,0,0.095,2.12,0.16,metal,0.011) end
     k:box(s*6.96,1.37,0,0.14,2.74,0.3,metal)
@@ -68,10 +69,10 @@ local function canopy(k,b)
     end
 end
 
--- The jambs stand outside the swept glass. Boots have worn through the lower strip on the street side.
+-- Both sets of jambs stand 5 mm proud of their reveals, clear of the sliding glass.
 local function jamb(k,s,b)
     local metal = b.mark=="record" and iron or brass
-    k:bevel(s*1.17,1.34,0,0.14,2.68,0.32,iron,0.017)
+    k:bevel(s*1.165,1.34,0,0.14,2.68,0.32,iron,0.017)
     k:bevel(s*1.26,1.39,0.181,0.155,2.61,0.146,metal,0.019)
     k:post(s*1.26,0.32,0.263,0.027,2.33,0x18000000+b.light,nil,8)
     if k.detail>0 then return end
@@ -84,13 +85,14 @@ end
 function Front.draw(k,p)
     local b = p.brand
     local ruby = b.mark=="stone"
-    k:box(0,3.28,0,14,1.22,0.27,M.iron+b.color)
+    local lining = (b.mark=="finch" and M.lacquer or M.iron)+b.color
+    k:box(0,3.28,0,14,1.22,0.27,lining)
     for s=-1,1,2 do
         if ruby then
             -- The original red canopy, curtains and blade are part of Ruby Alley.
-            k:box(s*4.05,1.335,0.05,5.9,2.67,0.34,M.iron+b.color)
+            k:box(s*4.05,1.335,0.05,5.9,2.67,0.34,lining)
         else
-            bay(k,s,b)
+            bay(k,s,b,lining)
         end
         jamb(k,s,b)
     end
@@ -98,7 +100,7 @@ function Front.draw(k,p)
     if not ruby then canopy(k,b) end
     Threshold.draw(k,p)
     local metal = b.mark=="record" and iron or brass
-    for s=-1,1,2 do k:bevel(s*0.97,1.205,-17.916,0.12,2.39,0.06,metal,0.011) end
+    for s=-1,1,2 do k:bevel(s*0.965,1.205,-17.916,0.12,2.39,0.06,metal,0.011) end
     k:bevel(0,2.445,-17.916,2.08,0.118,0.06,metal,0.012)
     k:bevel(0,2.763,-17.953,0.86,0.354,0.095,M.iron+b.color,0.021)
 end
