@@ -1,12 +1,14 @@
 local Atlas = require("games.linden.island.atlas")
 local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
+local Terrain = require("games.linden.island.terrain")
 local Sections = require("games.linden.island.streets.sections")
 local Market = require("games.linden.scenery.city.market")
 local parking = require("games.linden.vehicles.parking")
 local radius = require("games.linden").radius
 local abs = math.abs
 local stalls = {}
+local paving = {spur_kinderkreide=true, spur_ziegelersatz=true, spur_falschesformat=true, spur_fussspur=true}
 require("games.linden.scenery.city.plan")(function(kind, x, z)
     if Market.colors[kind] then stalls[#stalls+1] = {x=x, z=z} end
 end)
@@ -44,6 +46,9 @@ local function terrain(check, world, site, p)
             local lift = Surface.lift(x,z)
             local base = site.y + (x-site.x)*math.tan(site.roll or 0)
             local height = world:height(x,z)
+            if onGround and paving[site.id] then
+                check(site, select(2,Terrain.sample(x,z)) == "town", "Missing pavement")
+            end
             check(site, Lanes.nearest(x,z) > 0.1 and not world.terrain.blocked(x,z), "Road or water")
             check(site, lift == 0 or abs(lift-Sections.full) < 0.0001, "Ramp or driveway")
             check(site, height <= base+0.002, "Below terrain")
