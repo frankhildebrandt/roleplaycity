@@ -1,0 +1,72 @@
+local Game = require("games.linden")
+local Sites = require("games.linden.klint.clubs.sites")
+local Motion = require("games.linden.doors.motion")
+local day = {hour=15.4,weather={0.29,0,0.045,0}}
+local night = {hour=22.25,weather={0.38,0,0.06,0}}
+local rain = {hour=22.3,weather={0.96,0.71,0.26,1}}
+local office,wc = "shop_buerotuer","shop_wctuer"
+
+-- Use the walker's culling and mirror pass. Measure the eye above the actual pavement.
+local function prepare(scene,camera,open)
+    local world,eye = scene.world,camera.eye
+    camera.overview = false
+    camera.widen = scene.style.fov-(scene.graphics.fov or scene.style.fov)
+    eye.y = eye.y+world:height(eye.x,eye.z)
+    if not open then return end
+
+    -- Stand within reach of the actual leaf. Restore its collider and displayed pose between shots.
+    local door = world:nearDoor({x=eye.x,z=eye.z,state={}},Game.reach)
+    assert(door and (door.id==open or door.object and door.object.shape.id==open),"Expected club door "..open)
+    local previous = world.open[door.id]
+    world.open[door.id] = true
+    Motion.advance(world,door)
+    return function()
+        world.open[door.id] = previous
+        Motion.advance(world,door)
+    end
+end
+
+-- Offsets are measured from each entrance, with negative Z towards the dance floor.
+local function club(view,address,seconds)
+    local o = Sites[address].origin
+    return function(name,x,z,tx,ty,tz,fov,sky,door)
+        local function setup(scene,camera)
+            return prepare(scene,camera,door=="entry" and o.door or door)
+        end
+        sky = sky or night
+        view(name,o.x+x,1.62,o.z+z,o.x+tx,ty,o.z+tz,fov,sky.hour,nil,sky.weather,seconds,setup)
+    end
+end
+
+return function(view)
+    -- Each DJ looks up at a different point in the cueing loop.
+    local ruby = club(view,"7 East Cut Avenue",19.74)
+    ruby("rubyday",-8.3,3.06,-0.23,2.1,0.79,56,day)
+    ruby("rubyrain",3.8,8.52,-0.52,1.32,0.91,54,rain)
+    ruby("rubyentry",0.49,1.42,-2.52,1.38,-7.45,73,nil,"entry")
+    ruby("rubystage",1.97,-12.36,-4.2,1.52,-11.54,64)
+    ruby("rubybar",-2.67,-3.83,-4.28,1.21,-3.47,55)
+    ruby("rubybooths",0.9,-5,5.2,1.31,-9.75,56)
+    ruby("rubyoffice",-0.74,-19.75,-3.64,1.16,-21.5,67,nil,office)
+    ruby("rubyrear",3.16,-36.32,0,1.84,-30.79,54)
+
+    local cut = club(view,"21 Civic Avenue",17.04)
+    cut("aftercutday",6.15,19.15,0.1,3.62,0.3,35,day)
+    cut("aftercutrain",-2.9,8.1,0.21,1.34,0.79,56,rain)
+    cut("aftercutentry",0.32,1.48,-2.12,1.34,-7.45,71,nil,"entry")
+    cut("aftercutfloor",-5.4,-9.6,0.3,0.92,-10.07,64)
+    cut("aftercutdecks",2.76,-10.96,5.1,1.33,-10.13,47)
+    cut("aftercutbar",-2.88,-3.83,-4.78,1.21,-3.85,49)
+    cut("aftercutseats",-1.83,-13.95,-4.65,1.1,-16.93,53)
+    cut("aftercutwc",0.6,-19.77,4.65,1.31,-20.95,68,nil,wc)
+
+    local finch = club(view,"9 Crown Street",14.34)
+    finch("finchday",6.72,3.08,-0.18,2.04,0.5,67,day)
+    finch("finchrain",-4.05,8.68,0.2,1.36,0.91,54,rain)
+    finch("finchentry",0.04,1.53,-2.35,1.37,-12.5,67,nil,"entry")
+    finch("finchfloor",-1.66,-3.15,0.85,1.25,-9.57,61)
+    finch("finchbar",-3.76,-12.72,-4.05,1.23,-14.68,51)
+    finch("finchlounge",1.28,-5.15,5.56,1.42,-3.3,58)
+    finch("finchwc",2.04,-19.64,3.89,1.22,-21.14,68,nil,wc)
+    finch("finchstop",8.92,12.4,6.6,1.9,1.45,60,day)
+end
