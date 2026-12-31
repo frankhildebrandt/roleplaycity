@@ -30,7 +30,7 @@ end
 -- Two rubber blocks grip the sole, amber reflectors face forward and back.
 local function pedal(k, u, v, s, look)
     local z = s*0.128
-    Loft.tube(k, {u,v,s*0.07, u,v,s*0.176}, 0.006, look.steel, 6, true)
+    Loft.tube(k, {u,v,s*0.07, u,v,s*0.176}, 0.006, look.steel, 6, "tip")
     for t = -1, 1, 2 do
         Loft.tube(k, {u+t*0.024,v,z-0.041, u+t*0.024,v,z+0.041}, 0.0135, look.plastic, 6, true)
         Loft.tube(k, {u+t*0.036,v,z, u+t*0.0395,v,z}, {0.0135,0.009}, look.amber, 4, true)
@@ -45,7 +45,7 @@ return function(k, look)
     local a = -0.62
     for s = -1, 1, 2 do
         local u, v = x+s*reach*cos(a), y+s*reach*sin(a)
-        Loft.tube(k, {x,y,s*0.062, u,v,s*0.07}, {0.0155,0.01}, look.chrome, 6, true)
+        Loft.tube(k, {x,y,s*0.062, u,v,s*0.07}, {0.0155,0.01}, look.chrome, 6, "tip")
         pedal(k, u, v, s, look)
     end
 end
