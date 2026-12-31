@@ -24,8 +24,10 @@ end
 
 -- Plant geraniums in a box whose earth lies at the origin of the frame. They lean over both long edges in turn.
 -- The shared root opens the gaps between the leaves and lets the plants sway. Leaves need five tones, greens three.
-return function(k, width, count, seed, leaves, greens)
-    local g, varieties = k.g, Geranium.varieties
+-- A bed may bring its own varieties of flowers.
+return function(k, width, count, seed, leaves, greens, varieties)
+    local g = k.g
+    varieties = varieties or Geranium.varieties
     g:plant(k.x, k.y, k.z, 0.44, 2)
     for i = 1, count do
         local phase, side = seed + i*1.3, (seed + i) % 2 == 0 and 1 or -1

@@ -2,6 +2,8 @@ local Seating = require("games.linden.scenery.city.seating")
 local Paint = require("games.linden.scenery.traces.paint")
 local Routes = require("games.linden.klint.transit.routes")
 local M = require("games.linden.scenery.materials")
+local evergreens = require("games.linden.scenery.planter.evergreens")
+local leaves = M.palette(M.leaves,{0x22341f,0x2c4029,0x354932,0x4a6240,0x5f7850})
 local iron,steel,navy = M.iron+0x353838,M.iron+0x848786,M.iron+0x193342
 local amber,ivory = M.iron+0xc4822d,0xe5dcc7
 
@@ -28,13 +30,12 @@ local function offsetPole(k) drawPole(k,extension) end
 local function landing(k)
     k:box(0,0.014,0.14,8.2,0.16,3.54,M.flags+0x837d70)
     if k.detail > 1 then return end
+    local near = k.detail == 0
     for i=-3,3 do k:box(i*1.065,0.096,0.14,0.025,0.006,3.54,iron) end
     for s=-1,1,2 do
         k:bevel(s*3.39,0.36,-1.16,1.14,0.57,0.81,M.concrete+0x756e63,0.045)
         k:box(s*3.39,0.644,-1.16,0.99,0.028,0.68,M.soil+0x372c23)
-        for i=-1,1 do
-            k:oval(s*3.39+i*0.28,0.79,-1.16,0.295,0.24,0.3,6,M.leaves+0x354932)
-        end
+        evergreens(k:at(s*3.39,0.658,-1.16),1.08,2,0.3,0.38,leaves,near and 5 or 8,near and 13 or nil)
     end
 end
 
