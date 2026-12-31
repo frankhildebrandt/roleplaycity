@@ -273,9 +273,9 @@ void main() {
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
-        float traffic = tagged(0x1f) || (tagged(0x10) && uv.x < 0.0) || (tagged(0x14) && tint.r < 0.6) ? 1.0 : 0.0;
         // On paved streets only weathered stretches lose the top course. Keep paint aligned with its substrate.
-        bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
+        bool sealed = tagged(0x1f) || (tagged(0x14) && tint.r < 0.6);
+        float traffic = tagged(0x10) ? 1.0 - smoothstep(-0.06, 0.06, uv.x) : float(sealed);
         wear(dist, traffic, edge, sealed, base, finish);
     }
 #if defined(RPC_GPU) && !defined(RPC_PICTURES)

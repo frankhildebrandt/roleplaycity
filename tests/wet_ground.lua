@@ -53,6 +53,23 @@ local function reflected(ground, wet)
     return changed(shot(ground, {wet = wet, sky = 0xff0808}), shot(ground, {wet = wet, sky = 0x010101}), 80)
 end
 
+-- Keep the same world positions and vary only the signed distance to the edge of the road.
+local function verge(style, distance)
+    local geometry, samples = Geometry.new(), {}
+    local color = style == -1 and 0x10beb9ac or 0x10879e58
+    for _ = 1, 4 do
+        for _, value in ipairs({0, color, distance, 5, 0, style}) do samples[#samples + 1] = value end
+    end
+    geometry:grid(-50, -50, 100, 2, samples)
+    geometry:upload()
+    return shot(geometry, {rain = 1})
+end
+
+for _, style in ipairs({-1, 0}) do
+    local seam = changed(verge(style, -1e-8), verge(style, 1e-8), 3)
+    assert(seam < 0.00005, ("Wear jumps at road edge %d on %.4f of the ground"):format(style, seam))
+end
+
 local still = shot(road, {})
 assert(changed(still, shot(road, {time = 14}), 3) == 0, "The puddles move after the rain")
 local jitter = changed(still, shot(road, {shift = 0.00025}), 3)
