@@ -19,7 +19,7 @@ function Gait.new(pose, sole)
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
         gain = sole and sole.gain or 0, arch = sole and sole.pitch or 0,
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
-        x = 0, z = -1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
+        x = 0, z = -1, course = 1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
         stagger = 0, sway = 0, crossed = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
@@ -96,7 +96,7 @@ local function yield(self, dt)
         if weight > 0 then
             local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
             local x, z = ankle.x - hx, ankle.z - hz - leg.depth
-            local limit = 0.995 * (leg.upper + leg.lower)
+            local limit = 0.9985 * (leg.upper + leg.lower)
             local ankleY = ankle.y - foot.sole.rise
             local missing = leg.height + hy + self.offset - ankleY - sqrt(max(0, limit^2 - x*x - z*z))
             need = max(need, min(0.16, missing) * weight)

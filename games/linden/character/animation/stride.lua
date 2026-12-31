@@ -41,6 +41,11 @@ local function corner(self, shift, dt, snap)
     return rate, pivot
 end
 
+-- Steps to the side and backwards are shorter than steps ahead.
+local function reach(self)
+    return 1 - 0.42 * min(1, self.x^2) - 0.18 * max(0, self.z)
+end
+
 -- Advance the cycle by the distance covered, so the stride length follows the speed. Course and pace of the next
 -- footprints change smoothly. On stairs, adapt to the slope early enough to pick a tread before landing.
 return function(self, speed, shift, dt, snap)
@@ -51,15 +56,16 @@ return function(self, speed, shift, dt, snap)
         self.z = self.z + (shift.z / shift.travel - self.z) * follow
         self.grade = self.grade + (min(0.6, abs(shift.y) / shift.travel) - self.grade) * slope
     end
-    local pace = self.now.stride * self.scale * (1 - 0.5 * self.grade)
+    self.course = max(-1, min(1, -self.z))
+    local pace = self.now.stride * self.scale * (1 - 0.5 * self.grade) * reach(self)
     self.length = pace
     local rate, pivot = corner(self, shift, dt, snap)
     local cycles = speed / pace
     local quicker = min(2.34, 1.7 * pivot + abs(rate) * 0.12)
     local stopped = not snap and shift.travel <= 0.005 * dt
     local extra = snap and 0 or max(fidget(self, speed), quicker - cycles)
-    local reach = not stopped and speed > 0 and speed / (cycles + extra) or 0
-    self.pace = self.pace + (reach - self.pace) * (stopped and 1 - exp(-13 * dt) or slope)
+    local covered = not stopped and speed > 0 and speed / (cycles + extra) or 0
+    self.pace = self.pace + (covered - self.pace) * (stopped and 1 - exp(-13 * dt) or slope)
     if snap and speed < 0.3 then self.phase = 0 end
     local adjust = snap and 1 or adapt(self, speed)
     local steps = shift.travel / pace * (adjust + (1 - adjust) * pivot)

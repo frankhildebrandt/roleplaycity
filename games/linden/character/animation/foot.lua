@@ -61,12 +61,17 @@ function Foot:carry(shift)
     at.yaw, from.yaw = yaw, max(-0.9, min(0.9, from.yaw))
 end
 
+-- Share of the contact ahead of the hip. Walking on stairs, the foot lands closer to the body.
+local function lead(stride)
+    return stride.now.lead * (1 - 0.33 * stride.grade * (1 - stride.run))
+end
+
 -- Predict the next footprint from the distance the root still covers before this foot lands.
 local function land(self, stride, remaining)
     local now, to = stride.now, self.to
-    local ahead = (remaining + now.lead * now.contact) * stride.pace
+    local ahead = (remaining + lead(stride) * now.contact) * stride.pace
     local spread = (max(0.028 + 0.018 * stride.run, now.track) + 0.076 * stride.pivot) * stride.scale
-    local side = stride.x * min(0.18, ahead)
+    local side = stride.x * min(0.26, ahead)
     to.x = self.sign * max(0.73 * spread, spread + self.sign * side * (1 - 0.55 * stride.pivot))
     to.z = self.rest - self.sign * stride.stagger + stride.z * ahead * (1 - 0.36 * stride.pivot)
     to.yaw = -self.sign * now.splay + stride.lead
@@ -77,11 +82,34 @@ local function copy(spot, other)
     spot.x, spot.y, spot.z, spot.yaw, spot.tilt = other.x, other.y, other.z, other.yaw, other.tilt
 end
 
--- Land on the heel and leave over the toes. A foot left far behind lifts its heel at any time.
-local function planted(now, t, behind)
+-- Angle of the landing sole. Walking backwards reaches for the ground with the toes, a side step lands flat.
+local function strike(stride)
+    return stride.now.heel * stride.course
+end
+
+-- Angle over the toes at the end of a contact: full on the way forward, small sideways and slightly reversed on the
+-- way back. On stairs the foot is lifted off earlier instead of rolling all the way.
+local function parting(stride)
+    local course = stride.course
+    return stride.now.toe * (1 - 0.7 * max(0, stride.grade - 0.3)) * (0.3 + (course > 0 and 0.7 or 0.5) * course)
+end
+
+-- Land on the heel and leave over the toes, or the other way round on the way back. A foot left far behind lifts its
+-- heel at any time.
+local function planted(stride, t, behind)
+    local now = stride.now
     local push = min(1, max(0, (t - now.rise) / (1 - now.rise)))
-    local pitch = now.heel * (1 - smooth(t / 0.13)) - now.toe * push^2.4
+    local pitch = strike(stride) * (1 - smooth(t / 0.13)) - parting(stride) * push^now.snap
     return behind > 0.22 and min(pitch, -min(now.toe, 0.8 * ((behind - 0.22) / 0.35)^2)) or pitch
+end
+
+-- Let go at the exact moment between two frames, with the angle the sole has reached by then.
+local function leave(self, stride, before, phase)
+    local contact = stride.now.contact
+    copy(self.from, self.at)
+    self.planted, self.release = false, max(before, min(phase, contact))
+    self.angle = planted(stride, self.release / contact, (self.at.z - self.rest) / stride.scale)
+    if self.pitch < 0 then self.angle = min(self.angle, self.pitch) end
 end
 
 -- Swing from the last footprint to the next one. A fast foot leaves and lands with some speed of its own. Between
@@ -97,7 +125,7 @@ local function travel(self, stride, s)
     at.x = at.x + self.sign * max(0, room - self.sign * at.x) * arch
     at.yaw, at.tilt = from.yaw + (to.yaw - from.yaw) * way, from.tilt + (to.tilt - from.tilt) * way
     at.y = from.y + (to.y - from.y) * way + min(0.08, 0.3 * abs(to.y - from.y)) * sin(pi * s)
-    self.pitch = self.angle * (1 - smooth(s / 0.50)) + now.heel * smooth((s - 0.35) / 0.55)
+    self.pitch = self.angle * (1 - smooth(s / 0.55)) + strike(stride) * smooth((s - 0.35) / 0.55)
 end
 
 -- Let go before the hips carry the leg across the other one, or beyond a comfortable reach.
@@ -105,13 +133,14 @@ local function strained(self, stride)
     local at, now = self.at, stride.now
     local drift = self.sign * stride.root.shift.x
     if self.sign * at.x < 0.055 * stride.pivot + max(0, 1.15 * drift) then return true end
-    local limit = (1 - now.lead) * now.contact * stride.length + 0.05
+    local limit = (1 - lead(stride)) * now.contact * stride.length + 0.05
     return at.x^2 + (at.z - self.rest)^2 > max(limit, 0.62 * stride.scale)^2
 end
 
 -- Land as the phase wraps. Braking can lengthen the contact, but a raised heel must not roll back mid-push.
 function Foot:step(phase, stride)
-    local now, struck = stride.now, phase < self.phase
+    local now, before = stride.now, self.phase
+    local struck = phase < before
     self.phase = phase
     if struck then
         self.afterTap = nil
@@ -119,12 +148,11 @@ function Foot:step(phase, stride)
         copy(self.at, self.to)
         self.planted = true
     elseif self.planted and (phase >= now.contact or strained(self, stride)) then
-        copy(self.from, self.at)
-        self.planted, self.release, self.angle = false, phase, self.pitch
+        leave(self, stride, before, phase)
     end
     if self.planted then
         local behind = (self.at.z - self.rest) / stride.scale
-        local pitch = planted(now, phase / now.contact, behind)
+        local pitch = planted(stride, phase / now.contact, behind)
         if not struck and self.pitch < 0 and behind > 0.25 then pitch = min(pitch, self.pitch) end
         self.swing, self.pitch = 0, pitch
     else
@@ -142,11 +170,11 @@ function Foot:settle(phase, stride)
     land(self, stride, -phase)
     copy(self.at, self.to)
     if self.planted then
-        self.swing, self.pitch = 0, planted(now, phase / now.contact, 0)
+        self.swing, self.pitch = 0, planted(stride, phase / now.contact, 0)
         return
     end
     copy(self.from, self.at)
-    self.release, self.angle = now.contact, planted(now, 1, 0)
+    self.release, self.angle = now.contact, planted(stride, 1, 0)
     self.swing = (phase - now.contact) / (1 - now.contact)
     land(self, stride, 1 - phase)
     travel(self, stride, self.swing)
@@ -182,7 +210,7 @@ function Foot:roll(now, scale)
     ankle.x, ankle.z = at.x + sin(at.yaw) * back, at.z + cos(at.yaw) * back
     ankle.y = at.y + up + max(0.3 * arc, arc - max(0, at.y))
     ankle.pitch, ankle.yaw, ankle.knee = angle + at.tilt, at.yaw, 0.5 * at.yaw
-    ankle.free = s > 0 and smooth(s / 0.16) * smooth((1 - s) / 0.30) or 0
+    ankle.free = s > 0 and smooth(s / now.loose) * smooth((1 - s) / 0.30) or 0
     ankle.droop = 0.07 + (now.droop - 0.07) * (1 - smooth(s / 0.62))
     local clear = (ankle.y - at.y - 0.014) / self.length
     ankle.low = self.slant - asin(min(1, clear)) - 2.5 * max(0, clear - 0.9) + at.tilt
@@ -192,7 +220,7 @@ end
 function Foot:moment(stride)
     local at, now = self.at, stride.now
     local side, back = at.x - self.sign * now.track * stride.scale, at.z - self.rest
-    return now.lead * now.contact - (side * stride.x + back * stride.z) / stride.length
+    return lead(stride) * now.contact - (side * stride.x + back * stride.z) / stride.length
 end
 
 -- Tell how far a planted foot has strayed from its resting place. Feet too close together count more than one ahead.

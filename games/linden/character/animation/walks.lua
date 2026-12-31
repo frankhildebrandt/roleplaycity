@@ -22,7 +22,7 @@ return {
     {
         label = "Federnd",
         times = {stride = 0.97, swing = 1.12, toe = 1.12, twist = 1.1},
-        plus = {contact = -0.03, bounce = 0.013, lift = 0.030, rise = -0.12, sink = 0.008, elbow = 0.34, slouch = -0.03,
+        plus = {contact = -0.03, bounce = 0.016, lift = 0.030, rise = -0.12, sink = 0.020, elbow = 0.34, slouch = -0.03,
                 nod = 0.040, flare = 0.03, fist = -0.08},
     },
     {

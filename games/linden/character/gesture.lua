@@ -69,13 +69,13 @@ end
 
 local turn = Rotation.new()
 
--- Swing one arm against its leg. Keep elbows bent through a fast reversal, raise both arms in the air and
--- follow the slope of the thighs with the resting hands before gestures take over.
+-- Swing one arm against its leg, whichever way the figure goes. Keep elbows bent through a fast reversal, raise both
+-- arms in the air and follow the slope of the thighs with the resting hands before gestures take over.
 local function swing(self, arm, now, frame)
     local phase, body, seated, breath = frame.phase, frame.body, frame.seated, frame.breath
     local first, second = rest[self.body], lap[self.body]
-    local wave = -arm.sign * cos(phase - 2 * pi * now.swung) * body
-    local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped)
+    local wave = -arm.sign * cos(phase - 2 * pi * now.swung) * frame.course * body
+    local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped) * frame.course
     local function base(i, k)
         local target = second[i][k]
         if k == 1 and frame.lapRest then target = target + frame.lapRest[i] end

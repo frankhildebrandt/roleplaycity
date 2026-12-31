@@ -96,6 +96,7 @@ local function describe(self, time, player, seated)
     local idle, pant = self.idle, beat * 1.76 * self.idle.rate
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
+    frame.course = self.gait.course
     frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
     frame.belly, frame.skirt, frame.crossed = self.belly, self.skirt, self.gait.crossed
     frame.lapRest = seated > 0 and not player.state.car and not player.state.activity and self.lapRest

@@ -1,4 +1,5 @@
 -- Averages of our own evaluation, made with scripts/characters/gait_reference.py. Sources: docs/gangreferenzen.md
+-- Thigh and knee of the walk are laboratory angles, as the skeletons of the recordings never stretch their knees.
 -- "size" and "peak" belong to the first harmonic of the left side over one cycle, or to the second one for movements
 -- that repeat with each step. Angles are in degrees, ways in centimetres, "within" and "around" the accepted distance.
 return {
@@ -9,8 +10,8 @@ return {
         hipUp = {wave = 2, size = 1.6, peak = 0.26, within = 0.8},
         hipSide = {wave = 1, size = 1.6, peak = 0.75, within = 0.6},
         trunk = {wave = 2, size = 0.2, peak = 0.28, within = 0.5, mean = 2.0, around = 4},
-        thigh = {wave = 1, size = 28.1, peak = 0.95, within = 5},
-        knee = {wave = 1, size = 16.3, peak = 0.77, within = 7},
+        thigh = {wave = 1, size = 21.6, peak = 0.98, within = 4},
+        knee = {wave = 1, size = 21.9, peak = 0.74, within = 5},
         arm = {wave = 1, size = 19.2, peak = 0.47, within = 4, mean = -6.4, around = 5},
         elbow = {wave = 1, size = 16.9, peak = 0.52, within = 6, mean = 28.0, around = 7},
     }},
