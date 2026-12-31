@@ -17,8 +17,9 @@ local function distant(k)
 end
 
 return function(k)
+    local wheel = Wheel.make(k,Shape.radius,0.17,5)
     for _,x in ipairs({Shape.front,Shape.rear}) do
-        for side=-1,1,2 do Wheel.draw(k,x,side*0.612,Shape.radius,0.17,5) end
+        for side=-1,1,2 do wheel(k,x,side*0.612) end
     end
     if k.detail>1 then return distant(k) end
     body(k)
