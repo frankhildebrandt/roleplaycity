@@ -30,6 +30,12 @@ class Geometry {
         Vector2 uv, secondary;
     };
 
+    struct TriangleColors {
+        const Color first, second, third;
+        explicit TriangleColors(uint32_t rgb);
+        TriangleColors(uint32_t a, uint32_t b, uint32_t c);
+    };
+
     Geometry() = default;
     Geometry(const Geometry&) = delete;
     Geometry& operator=(const Geometry&) = delete;
@@ -39,6 +45,7 @@ class Geometry {
     void tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t color);
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
+    void triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint);
     std::size_t vertexCount() const { return vertices.size(); }
     // Tell the shader where the wipers of a windscreen turn, see games/linden/vehicles/wipers.lua. Only panes in the
     // plane through the left pivot that leans back by this angle take the place in it.

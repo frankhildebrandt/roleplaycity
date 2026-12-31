@@ -204,10 +204,24 @@ void Geometry::cut(Geometry& part, const cut::Shape& shape) {
     join(secondary, rest.secondary);
 }
 
+Geometry::TriangleColors::TriangleColors(uint32_t rgb) : first(color(rgb)), second(first), third(first) {}
+
+// Only RGB can vary. The renderer assigns a whole triangle to the layer of its first corner.
+Geometry::TriangleColors::TriangleColors(uint32_t a, uint32_t b, uint32_t c)
+    : first(color(a)), second(color(b)), third(color(c)) {
+    if (first.a != second.a || first.a != third.a)
+        throw std::invalid_argument("Triangle corners must share one material");
+}
+
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
+    triangle(a, b, c, TriangleColors(rgb));
+}
+
+void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, const TriangleColors& paint) {
     const auto normal = Vector3Normalize(Vector3CrossProduct(b - a, c - a));
-    for (Vector3 point : {a, b, c})
-        vertex(point, normal, color(rgb));
+    vertex(a, normal, paint.first);
+    vertex(b, normal, paint.second);
+    vertex(c, normal, paint.third);
 }
 
 void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
@@ -492,6 +506,13 @@ static Color look(float size, float spread, float ring, float cover) {
     return ColorFromNormalized({std::clamp(size, 0.0f, 1.0f), std::clamp(spread, 0.0f, 1.0f), ring, cover});
 }
 
+// Validate before narrowing so an out-of-range value cannot wrap into a different material.
+static uint32_t cornerColor(double value) {
+    if (!(value >= 0 && value <= UINT32_MAX && value == std::trunc(value)))
+        throw std::invalid_argument("Invalid triangle color");
+    return static_cast<uint32_t>(value);
+}
+
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
     Geometry::clearPlants();
@@ -595,9 +616,16 @@ void bindGeometry(sol::state& lua) {
                                   uint32_t rgb) { g.tube({x, y, z}, {tx, ty, tz}, r, end, n, rgb); });
     shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
                                   uint32_t rgb) { g.oval({x, y, z}, {w, h, d}, n, rgb); });
+    shape.set_function("vertexColors", [](Geometry&, sol::variadic_args values) {
+        if (values.size() != 3) throw std::invalid_argument("Expected three triangle colors");
+        return Geometry::TriangleColors(cornerColor(values.get<double>(0)), cornerColor(values.get<double>(1)),
+                                        cornerColor(values.get<double>(2)));
+    });
     shape.set_function("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
-                                      float cx, float cy, float cz, uint32_t rgb) {
-        g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
+                                      float cx, float cy, float cz, sol::stack_object paint) {
+        const Vector3 a{x, y, z}, b{bx, by, bz}, c{cx, cy, cz};
+        if (paint.get_type() == sol::type::number) return g.triangle(a, b, c, paint.as<uint32_t>());
+        g.triangle(a, b, c, paint.as<const Geometry::TriangleColors&>());
     });
     shape.set_function("upload", &Geometry::upload);
     shape.set_function("bytes", &Geometry::bytes);
