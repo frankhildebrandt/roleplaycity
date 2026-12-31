@@ -32,7 +32,7 @@ local function snapshots(id, rate)
     end
     if Emotes[id].sustain then
         assert(act.weight == 1 and state.wave == 2 and act.time > 1.99)
-        assert(Acts.play(player, "emote:" .. id))
+        assert(Acts.play(player, "dance:stop"))
         for _ = 1, rate do act:update(player.state, nil, nil, 1 / rate, 1) end
     end
     assert(act.weight == 0 and act.fade == 0 and act.still == 0)

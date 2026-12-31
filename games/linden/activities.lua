@@ -45,6 +45,11 @@ end
 -- Use a separate gesture ID while preserving the original two-second wave clock.
 function Acts.play(player, action)
     local state = player.state
+    if action == "dance:stop" then
+        if state.emote ~= Dance.id or (state.wave or 0) <= 0 then return false end
+        state.wave, state.emote, player.dance = 0, nil, nil
+        return true
+    end
     local id = tonumber(action:match("^walk:(%d)$"))
     if Gestures.walk[id] then
         state.walk = id
@@ -64,11 +69,8 @@ function Acts.play(player, action)
     id = action == "wave" and 1 or tonumber(action:match("^emote:(%d%d?)$"))
     if not Gestures.emote[id] then return false end
     if id == Dance.id then
-        if state.emote == id then
-            state.wave, state.emote, player.dance = 0, nil, nil
-            return true
-        end
-        if not Dance.available(player) then return false end
+        -- A repeated start must neither reset the beat nor replace a newer gesture.
+        if (state.wave or 0) > 0 or not Dance.available(player) then return false end
         player.dance = {x = player.x, z = player.z, floor = state.floor, trade = player.tradeTick}
     end
     state.activity, state.remaining = nil, nil

@@ -90,14 +90,26 @@ for column = 1, 3 do
     step({key = key.up})
     assert(menu.index == 9 + column)
 end
-menu:open({state = {emote = 13, wave = 0.8}})
-assert(menu.index == 13 and menu.dancing)
-step({key = key.enter}, "emote:13")
 local buttons = require("games.linden.gamepad.layouts")
 assert(buttons.foot.rightshoulder == string.byte("J"))
 menu:open(player)
 for _ = 1, 4 do step({key = buttons.menu.dpdown}) end
 step({key = buttons.menu.a}, "emote:13")
+
+-- A newer snapshot can replace the dance while the old stop button still has focus.
+local Game = require("games.linden")
+local dancer = Game.spawn(1, "Mila")
+local function send(name) return Game.action({}, dancer, {dancer}, name) end
+assert(send(action))
+menu:open({state = Game.state.decode(Game.state.encode(dancer.state))})
+assert(menu.index == 13 and menu.dancing)
+assert(send("wave"))
+step({key = buttons.menu.a}, "dance:stop")
+assert(not send(action) and dancer.state.emote == 1, "Late stop replaced a newer wave")
+menu:open({state = {emote = 13, wave = 0.8}})
+step({key = key.enter}, "dance:stop")
+menu:open({state = {emote = 13, wave = 0.8}})
+click(Layout.new().items[13], "dance:stop")
 
 -- Tab jumps to the server's saved style. Selection never writes to the player snapshot.
 for id in ipairs(Catalog.walk) do

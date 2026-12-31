@@ -65,7 +65,7 @@ local function watch(body, rate, walk, height, cut)
     local act, before, last, rising, dips = f.motion.act, {}, 0, false, 0
     assert(Acts.play(source, play))
     for i = 0, rate * 4.7 do
-        if i == 4 * rate then assert(Acts.play(source, play)) end
+        if i == 4 * rate then assert(Acts.play(source, "dance:stop")) end
         if i % (rate / 15) == 0 and i ~= 2 * rate then
             f.player.state = assert(State.decode(State.encode(source.state)))
         end
