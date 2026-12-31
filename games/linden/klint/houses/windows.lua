@@ -31,10 +31,11 @@ return function(face, b, low, top, side)
                 return not open[math.floor(col+(count+1)/2+0.5)] and face.color
             end)
         end
+        local rooms = {}
         face:row(y, h, count, gap, w, function(_, col)
             if open and open[math.floor(col+(count+1)/2+0.5)] then return false end
             local key = math.floor(col*11 + seed + floor*7)
-            if plan then return Rooms.tint(plan, key + (side and 43 or 0)) end
+            if plan then return Rooms.tint(plan, key + (side and 43 or 0), rooms) end
             local lit = (key*3+floor*floor)%13 < 3
             return (lit and M.lit or M.glass) + shades[key%#shades+1]
         end)
