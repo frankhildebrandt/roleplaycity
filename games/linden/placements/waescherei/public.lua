@@ -1,6 +1,7 @@
 local function collection(put)
     put("waescherei_theke", -3.27, -3.14)
     put("restaurant_klingel", -4.69, -2.91, 0, 1.04)
+    put("waescherei_fundsocke", -4.24, -2.97, -21, 1.04)
     put("waescherei_kasse", -3.64, -3.25, 0, 1.04)
     put("shop_kartenleser", -3.56, -2.893, -10, 1.04)
     put("waescherei_paket", -2.37, -3.01, 8, 1.04)
