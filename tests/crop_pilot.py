@@ -68,7 +68,11 @@ def render(pilot, reels=False):
                     continue
                 (root / name / item.name).symlink_to(item, target_is_directory=item.is_dir())
         assert bool(list((root / "assets/characters").glob("corvane-crops-*.glb"))) != pilot
-        env = dict(os.environ, RPC_CROP_PILOT=str(int(pilot)), RPC_CROP_CACHE=str(root / "cache"))
+        env = dict(os.environ, RPC_CROP_CACHE=str(root / "cache"))
+        if pilot:
+            env.pop("RPC_CROP_PILOT", None)
+        else:
+            env["RPC_CROP_PILOT"] = "0"
 
         def run(*args):
             subprocess.run([client, "check3d", *map(str, args)], cwd=root, env=env, check=True)

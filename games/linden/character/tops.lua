@@ -6,9 +6,9 @@ local Tailoring = require("games.linden.character.tailoring")
 local Coats = require("games.linden.character.coats")
 local Corvane = require("games.linden.character.corvane")
 local Tops = {}
-local pilot = CropWorkshop and os.getenv("RPC_CROP_PILOT") == "1"
-local patterns = pilot and require("games.linden.character.corvane.patterns") or {}
-local workshop = pilot and CropWorkshop.new()
+Tops.procedural = CropWorkshop ~= nil and os.getenv("RPC_CROP_PILOT") ~= "0"
+local patterns = Tops.procedural and require("games.linden.character.corvane.patterns") or {}
+local workshop = Tops.procedural and CropWorkshop.new()
 local pending = setmetatable({}, {__mode = "v"})
 local bodies = {"male", "female"}
 local meshes = setmetatable({}, {__mode = "v"})

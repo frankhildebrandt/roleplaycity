@@ -25,7 +25,8 @@ local Tailoring = require("games.linden.character.tailoring")
 local folds = require("games.linden.character.folds")
 local Zoning = require("games.linden.character.zoning")
 local Wardrobe = {}
-local bodyLod = os.getenv("RPC_CROP_PILOT") == "1" and os.getenv("RPC_BODY_LOD") ~= "0"
+local Tops = require("games.linden.character.tops")
+local bodyLod = Tops.procedural and os.getenv("RPC_BODY_LOD") ~= "0"
 local outfitLod = bodyLod and os.getenv("RPC_OUTFIT_LOD") ~= "0"
 local directory = "assets/characters/"
 local rigs = {}

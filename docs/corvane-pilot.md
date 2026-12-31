@@ -1,10 +1,10 @@
 # Corvane 270–279 im Client
 
-Der Pilot ist lokal und standardmäßig aus. Der Client wählt den Ladeweg beim Start. Mit
-`RPC_CROP_PILOT=1` schneidet er die zehn Tops für beide erwachsenen Körper zu. Ohne die
-Variable lädt er wie bisher die fünf GLB-Pakete je Körper. Aufrufer ohne natives Körper-Rig
-behalten ebenfalls den bisherigen Weg. Fehler im aktivierten Zuschnitt bleiben sichtbar.
-Der Pilot lädt dann keine Ersatz-GLB nach.
+Der Client schneidet die zehn Tops für beide erwachsenen Körper standardmäßig bei
+Bedarf zu und verwendet die gestaffelten Detailstufen für Figuren. Der Start mit
+`RPC_CROP_PILOT=0` schaltet beides ab und lädt wieder die fünf GLB-Pakete je Körper.
+Ohne native Werkstatt oder Körper-Rig bleibt der GLB-Weg erhalten. Fehler im
+aktivierten Zuschnitt bleiben sichtbar. Der Pilot lädt dann keine Ersatz-GLB nach.
 
 ## Ausprobieren
 
@@ -12,9 +12,9 @@ Im Projektstamm mit einem eingerichteten Release-Build ausführen.
 
 ```sh
 cmake --build build --parallel 4 --target roleplaycity crop-test
+RPC_CROP_PILOT=0 build/roleplaycity check3d cloth 278 60 fit
 build/roleplaycity check3d cloth 278 60 fit
-RPC_CROP_PILOT=1 build/roleplaycity check3d cloth 278 60 fit
-RPC_CROP_PILOT=1 build/roleplaycity check3d corvane crops top 270 279 2 0.35,3.5 bottom=60 4.5,1.27
+build/roleplaycity check3d corvane crops top 270 279 2 0.35,3.5 bottom=60 4.5,1.27
 ```
 
 Die Einzelproben überschreiben ihre Tafel. Für einen direkten Vergleich speichert
@@ -27,10 +27,10 @@ Ein bloßer Wechsel des Arbeitsverzeichnisses wäre daher kein Nachweis.
 ```sh
 build/crop-test
 build/crop-test bench
+RPC_CROP_PILOT=0 build/roleplaycity check3d cloth crops
 build/roleplaycity check3d cloth crops
-RPC_CROP_PILOT=1 build/roleplaycity check3d cloth crops
-RPC_CROP_PILOT=1 build/roleplaycity check3d cloth arrivals
-RPC_CROP_PILOT=1 build/roleplaycity check3d loading arrivals
+build/roleplaycity check3d cloth arrivals
+build/roleplaycity check3d loading arrivals
 build/characters/venv/bin/python -B tests/corvane_crops.py
 build/characters/venv/bin/python -B tests/crop_pilot.py --render --reels
 ```
@@ -107,8 +107,8 @@ Ein Kamerasprung über das gesamte Intervall oder eine spät fertige Fernstufe k
 daher weiterhin einen sichtbaren Wechsel verursachen.
 
 ```sh
-RPC_CROP_PILOT=1 build/roleplaycity check3d cloth fade
-RPC_CROP_PILOT=1 build/roleplaycity check3d cloth 278 60 crowd fade
+build/roleplaycity check3d cloth fade
+build/roleplaycity check3d cloth 278 60 crowd fade
 ```
 
 Die erste Probe zeigt bei fester Kamera und fünf erzwungenen Entfernungen beide
@@ -148,7 +148,7 @@ aktiv. Die Kontur kann beim Wechsel springen und bei streifendem Licht vom
 Farbmodell abweichen. Die sichtbaren Mesh-Wechsel bleiben weich.
 
 ```sh
-export RPC_CROP_PILOT=1 RPC_CROP_CACHE="$PWD/build/body-cache"
+export RPC_CROP_CACHE="$PWD/build/body-cache"
 build/roleplaycity check3d cloth 278 60 crowd compare city
 build/roleplaycity check3d cloth 278 60 crowd compare fast
 ```
@@ -161,6 +161,44 @@ Zeichenzeit bis zur GPU-Synchronisation ohne Animation, Stadt, Netzwerk oder
 Nachladen. `city` misst 120 Paare mit einem Schattenpass, `fast` je 42 Paare
 an 16 erzwungenen Entfernungen ohne Schatten. Bei `check3d cloth fade` zeigt
 `build/lod-comparison.png` paarweise alt und neu bei 20, 25 und 35 m.
+
+### Standardbetrieb nach der Shader-Aufteilung
+
+Die Probe `active` zeichnet nur die beim Start gewählte Variante. Sie verwendet
+dieselben 80 Figuren und 120 Messbilder wie `city` bei 20–36 m mit einem Schattenpass.
+
+```sh
+RPC_CROP_PILOT=0 build/roleplaycity check3d cloth 278 60 crowd compare active
+build/roleplaycity check3d cloth 278 60 crowd compare active
+```
+
+Metal, Release auf Basis von `46fbe959`, 1560 × 1000. Median der drei Laufmediane
+und der drei 95. Perzentile in Millisekunden. Bei `active` wechseln die Prozesse
+die Startreihenfolge. Bei `city` wechseln die Varianten innerhalb eines Prozesses.
+
+| Vergleich | Bisher | Neu | Rückgang Median / P95 |
+| --- | ---: | ---: | ---: |
+| `active` GLB ohne Pilot gegen neuen Standard | 13,948 / 14,694 | 8,631 / 9,369 | 38,1 % / 36,2 % |
+| `city` frühere gegen optimierte Staffelung | 12,432 / 13,030 | 8,308 / 8,754 | 33,2 % / 32,8 % |
+
+Die Ersparnis beim Zeichnen stammt überwiegend aus den Detailstufen. Sie gilt
+nicht für das gesamte Spiel. Im Einzeltest ohne Schatten bei 14 m lag die neue
+Staffelung bei 8,875 statt 8,797 ms, bei 25 m bei 6,155 statt 9,088 ms.
+Andere Grafiktests auf demselben Rechner können die Messwerte beeinflussen.
+
+Die direkte erste Anprobe aller 20 Kombinationen aus Körper und Top kostete
+im Median 6,88 ms bei leerem Schnittcache, 2,82 ms nach Neustart mit gefülltem
+Cache und 2,39 ms mit GLB. Eine Wiederholung im selben Prozess lag beim neuen
+Standard bei rund 0,12 ms. Der teuerste kalte Aufruf war Top 278 auf Körper 2
+mit 35,49 ms einschließlich Anpassung und GPU-Synchronisation.
+
+Ohne die zehn Crop-GLBs und ohne gesetzten Pilot-Schalter wurden 42 Mesh-Dateien
+für die 20 Anproben erzeugt. Bei zehn gleichzeitig eintreffenden Spielern waren
+alle Outfits nach elf Bildern mit leerem und zehn Bildern mit warmem Cache
+fertig. Der längste Renderaufruf in der Testszene lag beide Male bei 56,45 ms.
+Das Vorladen der Schnitte allein beseitigt die Spitzen beim ersten Anziehen nicht.
+
+### Frühere Messung vor der Shader-Aufteilung
 
 Drei getrennte Metal-Läufe mit verteilten Figuren und Schatten ergaben folgende
 Bildzeiten. Jede Zelle enthält Median und 95. Perzentil in Millisekunden.
@@ -198,7 +236,7 @@ Differenz zwischen gestaffelter und kurzer synchroner Variante. Negative Werte b
 einen Vorteil der Staffelung. Die Posenberechnung liegt außerhalb der Messung.
 
 ```sh
-export RPC_CROP_PILOT=1 RPC_CROP_CACHE="$PWD/build/body-cache"
+export RPC_CROP_CACHE="$PWD/build/body-cache"
 build/roleplaycity check3d cloth 278 60 crowd compare
 build/roleplaycity check3d cloth 278 60 crowd compare spread
 ```
@@ -375,7 +413,7 @@ Kombinationen aus Gesichtsmorphs, Mimik und Gelenkstellungen ab.
 ```sh
 cmake --build build --parallel 4 --target roleplaycity body-lod-test
 build/body-lod-test
-export RPC_CROP_PILOT=1 RPC_CROP_CACHE="$PWD/build/body-cache"
+export RPC_CROP_CACHE="$PWD/build/body-cache"
 for mode in 0 1; do
     RPC_OUTFIT_LOD=0 RPC_BODY_LOD=$mode build/roleplaycity check3d cloth 278 60 lod
     RPC_OUTFIT_LOD=0 RPC_BODY_LOD=$mode build/roleplaycity check3d cloth 278 60 crowd 35
@@ -422,7 +460,7 @@ sich zwischen 7,99 und 8 m auf beiden Tafeln zusammen 107 von 3.120.000 Pixeln
 über derselben Schwelle. Dieser frühere Wechsel war hart.
 
 ```sh
-export RPC_CROP_PILOT=1 RPC_BODY_LOD=1 RPC_CROP_CACHE="$PWD/build/body-cache"
+export RPC_BODY_LOD=1 RPC_CROP_CACHE="$PWD/build/body-cache"
 for mode in 0 1; do
     RPC_OUTFIT_LOD=$mode build/roleplaycity check3d cloth 278 60 lod
     RPC_OUTFIT_LOD=$mode build/roleplaycity check3d cloth 278 60 crowd 35

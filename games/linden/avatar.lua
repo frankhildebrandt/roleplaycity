@@ -17,7 +17,7 @@ local Influence = require("games.linden.influence")
 local Wetness = require("games.linden.character.wetness")
 local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
-local pilot = CropWorkshop and os.getenv("RPC_CROP_PILOT") == "1"
+local pilot = require("games.linden.character.tops").procedural
 local Avatar = {}
 Avatar.__index = Avatar
 local hairRange = 14 -- metres, where the shader has faded the last body hair

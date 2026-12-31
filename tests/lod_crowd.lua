@@ -1,10 +1,14 @@
 -- Rotate all six draw orders per distance, reusing each pose for all three variants.
 local orders = {{1,2,3}, {3,2,1}, {2,3,1}, {1,3,2}, {3,1,2}, {2,1,3}}
-local function report(distance, samples, fast)
+local function report(distance, samples, fast, single)
     local function stats(values)
         table.sort(values)
         local middle = #values / 2
         return ("%.3f/%.3f"):format((values[middle] + values[middle+1]) / 2, values[math.ceil(#values * 0.95)])
+    end
+    if single then
+        print(("metres=%s active=%s"):format(distance, stats(samples[3])))
+        return
     end
     local delta = {}
     for i, elapsed in ipairs(samples[3]) do delta[i] = elapsed - samples[2][i] end
@@ -18,9 +22,11 @@ local function report(distance, samples, fast)
 end
 
 return function(renderer, players, advance)
-    local fast = arg[7] == "fast" or arg[7] == "city"
-    local spread = arg[7] == "spread" or arg[7] == "city"
-    local sequence = fast and {{2,3}, {3,2}} or orders
+    -- Benchmark the active configuration alone, including clients using the GLB fallback.
+    local single = arg[7] == "active"
+    local fast = single or arg[7] == "fast" or arg[7] == "city"
+    local spread = single or arg[7] == "spread" or arg[7] == "city"
+    local sequence = single and {{3}} or fast and {{2,3}, {3,2}} or orders
     local distances = spread and {"20-36"} or {23, 24, 25, 26, 27.5, 28.5, 29, 30, 31, 32.5, 35}
     if fast and not spread then distances = {14, 16, 18, 20, 22, 23, 24, 25, 26, 27.5, 28.5, 29, 30, 31, 32.5, 35} end
     local w, h = window.size()
@@ -72,7 +78,7 @@ return function(renderer, players, advance)
                 for _, part in ipairs(p.avatar.parts) do
                     while not part.mesh:lodReady() do assert(clock.now() < deadline) end
                 end
-                assert(p.avatar.parts[1].mesh:distantTriangles() > 0)
+                if not single then assert(p.avatar.parts[1].mesh:distantTriangles() > 0) end
             end
         end
         local distance = distances[(frame - 31) % #distances + 1]
@@ -82,5 +88,5 @@ return function(renderer, players, advance)
             if frame > 30 then table.insert(samples[distance][mode], elapsed) end
         end
     end
-    for _, distance in ipairs(distances) do report(distance, samples[distance], fast) end
+    for _, distance in ipairs(distances) do report(distance, samples[distance], fast, single) end
 end
