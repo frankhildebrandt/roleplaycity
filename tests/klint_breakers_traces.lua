@@ -1,4 +1,5 @@
 local Frame = require("games.linden.scenery.city.frame")
+local M = require("games.linden.scenery.materials")
 local residence = require("games.linden.klint.breakers.residence")
 local traces = require("games.linden.klint.breakers.traces")
 require("games.linden.klint.lanes")
@@ -13,7 +14,7 @@ local function support(b,x,y,z)
         local top = b.interior and 3.455 or 3.35
         local offset = z-b.d/2-(b.interior and 0 or 0.025)
         assert(b.home=="villa" and math.abs(x)<b.w/2-0.1 and y>=top-0.314 and y<top-0.026,b.address)
-        assert(offset>0.003 and offset<0.03,b.address)
+        assert(math.abs(offset)<1e-6 or (offset>0.003 and offset<0.03),b.address)
         return "balcony"
     elseif y<0.15 then
         local p = b.path
@@ -27,8 +28,8 @@ local function support(b,x,y,z)
                 assert(y<0.52 and math.abs(z-bed.z)<0.34,b.address)
                 return "soil"
             end
-            assert(y>0.02 and y<0.42 and math.abs(z-bed.z-0.43)<0.0001,b.address)
-            return "stone"
+            assert(y>0.02 and y<0.42 and z-bed.z>0.4249 and z-bed.z<0.444,b.address)
+            return "stone",bed
         end
     end
     error(b.address.." unsupported garden detail")
@@ -37,24 +38,37 @@ end
 -- The same faces must reappear in the nearest mesh and disappear from all coarser ones.
 local function check(b)
     local probe,seen,faces = {},{},{}
-    local cost = 0
-    function probe:box(x,y,z,w,h,d)
-        local front = b.d/2+(b.interior and 0 or 0.025)
-        assert(z-d/2<front and z+d/2>front and y>3 and w<0.25 and h<0.08,b.address)
-        cost=cost+12
-    end
-    function probe:tri(x,y,z,u,v,w,a,c,d,color)
-        local on = support(b,x,y,z)
+    function probe:triangle(x,y,z,u,v,w,a,c,d,color)
+        local on,bed = support(b,x,y,z)
         assert(support(b,u,v,w)==on and support(b,a,c,d)==on,b.address)
         local ny,nz = (w-z)*(a-x)-(u-x)*(d-z),(u-x)*(c-y)-(v-y)*(a-x)
         local flat = on=="path" or on=="soil"
         assert((flat and ny>0) or (not flat and nz>0),b.address)
-        seen[on]=true
+        local material = color-color%0x1000000
+        if on=="balcony" and material==M.iron then
+            local depth = math.max(z,w,d)-math.min(z,w,d)
+            if depth>0.014 then
+                local front = b.d/2+(b.interior and 0 or 0.025)
+                assert(math.abs(math.min(z,w,d)-front)<1e-6,b.address)
+                seen.bevel=true
+            elseif depth>0.007 then seen.reveal=true end
+        elseif on=="stone" and material==M.iron then
+            if math.abs(math.min(z,w,d)-bed.z-0.425)<1e-6 then seen.hood=true end
+        elseif on=="soil" then
+            assert(material==M.rock,b.address)
+            if math.min(y,v,c)>0.4725 then seen.cap=true else seen.base=true end
+        elseif on=="path" and material==M.leaves then
+            assert(math.max(y,v,c)-math.min(y,v,c)>0.004,b.address)
+            if math.min(y,v,c)==0.105 then seen.fold=true end
+        elseif on=="path" and material==M.iron then
+            if math.min(y,v,c)==0.105 and math.max(y,v,c)>0.11 then seen.grate=true end
+        end
         faces[#faces+1] = {x,y,z,u,v,w,a,c,d,color}
-        cost=cost+1
     end
-    traces(probe,b)
-    assert(cost<=64 and seen.path and seen.soil and seen.stone and (seen.balcony or b.home=="apartments"),b.address)
+    traces(Frame.new(probe,origin,origin,0),b)
+    assert(#faces<80 and seen.base and seen.cap and seen.hood,b.address)
+    assert((b.garage and seen.grate) or (not b.garage and seen.fold),b.address)
+    assert(b.home=="apartments" or (seen.bevel and seen.reveal),b.address)
     local mesh = {box=skip,tube=skip,oval=skip,plant=skip,grass=skip,still=skip,joint=skip}
     for detail=0,3 do
         local count = 0
@@ -67,7 +81,7 @@ local function check(b)
         residence(Frame.new(mesh,origin,origin,detail),b)
         assert(count==(detail==0 and #faces or 0),b.address)
     end
-    return cost
+    return #faces
 end
 
 local homes,peak = 0,0
