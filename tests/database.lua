@@ -124,10 +124,11 @@ Garage(last)
 Jobs(last)
 
 -- A step that fails leaves no trace, and an older server still works with a newer database.
-local steps = {Schema[1], Schema[2], Schema[3], Schema[4], "CREATE TABLE half (id integer); SELECT nonsense"}
+local steps = {unpack(Schema)}
+steps[#steps + 1] = "CREATE TABLE half (id integer); SELECT nonsense"
 assert(not pcall(last.migrate, last, steps))
 last = connect()
-assert(last:read("SELECT to_regclass('half') IS NULL")[1][1] == "t" and count("schema_steps") == 4)
+assert(last:read("SELECT to_regclass('half') IS NULL")[1][1] == "t" and count("schema_steps") == #Schema)
 last:read("INSERT INTO schema_steps VALUES (99)")
 last:migrate(Schema)
 assert(count("phones") == 3)

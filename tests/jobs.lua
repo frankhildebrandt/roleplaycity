@@ -155,10 +155,22 @@ local function board(player)
 end
 assert(not board(guest) and not guest.state.car, "The police does not drive the cars of another job")
 assert(board(worker))
+done(admin, rank(driver.id, "Fahrer", 2500, "duty,hotline"))
+assert(not worker.jobCar and not worker.state.car and not world.vehicles.list[car.id], "Revoking access returns the car")
+done(admin, rank(driver.id, "Fahrer", 2500, "duty,cars,hotline,doors"))
+worker.x, worker.z = admin.x - 18, admin.z
+world.occupants:update(worker)
+done(worker, "take 1")
+car = assert(worker.jobCar)
+assert(board(worker))
 refused(worker, "back", "park")
 assert(world.vehicles:use(worker, sim.players))
 worker.x = worker.x + 20
 world.occupants:update(worker)
+assert(board(boss))
+done(admin, set(admin, boss, chief, nil))
+assert(not boss.state.car and not car.driver and worker.jobCar == car, "A colleague's car stays with its owner")
+done(admin, set(admin, boss, nil, chief))
 assert(board(boss))
 done(admin, set(admin, worker, driver, nil))
 assert(boss.jobCar == car and not worker.jobCar, "The colleague at the wheel keeps the car")
@@ -187,6 +199,20 @@ worker.economy.online, inbox(worker).credit = Money.interval - 1, nil
 f:advance(2)
 assert(worker.economy.bank == before + Money.salary + 2500 and inbox(worker).credit.amount == Money.salary + 2500)
 
+-- Two jobs in plain clothes share an outfit but not a shift.
+assert(Game.action(world, worker, sim.players, "duty"))
+done(admin, set(admin, worker, driver, catalog.ranks[11]))
+assert(not worker.state.duty and not Game.action(world, worker, sim.players, "duty"), "The workshop needs its locker")
+done(admin, set(admin, worker, catalog.ranks[11], driver))
+assert(not worker.state.duty and Game.action(world, worker, sim.players, "duty"))
+done(admin, set(admin, worker, driver, chief))
+assert(worker.state.duty == 11, "Promoting a colleague in the same station keeps the shift")
+done(admin, set(admin, worker, chief, driver))
+done(admin, rank(driver.id, "Fahrer", 2500, "cars,hotline,doors"))
+assert(not worker.state.duty and not Game.action(world, worker, sim.players, "duty"))
+done(admin, rank(driver.id, "Fahrer", 2500, "duty,cars,hotline,doors"))
+assert(not worker.state.duty and Game.action(world, worker, sim.players, "duty"))
+
 -- The duty computers belong to the station whose building they stand in.
 world.roster:check(guest)
 local site = require("games.linden.klint.kcpd.site")
@@ -208,6 +234,7 @@ assert(#cabs.ranks == 2 and locks.entries[Locks.key(door)].lowest == chief.id)
 -- With another station a rank loses the rights that belong to the old one. The three stations keep theirs.
 refused(admin, "rename 1 0 2 Polizei", "invalid")
 done(admin, ("rename %d %d 3 Klint Garage"):format(cabs.id, cabs.revision))
+assert(not worker.state.duty, "Moving the entire job to a different station ends the shift")
 assert(inbox(boss).job.name == "Klint Garage" and inbox(boss).job.base == 3 and boss.rank:desk() == 3)
 
 -- The log knows who did what. A leader reads the own job without the accounts.

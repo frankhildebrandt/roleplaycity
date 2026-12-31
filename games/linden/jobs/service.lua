@@ -1,7 +1,6 @@
 -- The job app on the server. The server team manages everything, a leader the people below the own rank, and every
 -- member sees the own job. The requests lie in the parts below. Each gets who asks:
 --   player, role ("admin", "leader" or "member"), rank (the own one, if any), by (the names for the log)
-local Shift = require("games.linden.jobs.shift")
 local Rights = require("games.linden.jobs.rights")
 local Roster = require("games.linden.jobs.roster")
 local Wire = require("games.linden.records.wire")
@@ -47,13 +46,18 @@ function Jobs:tell(player, news)
         Rights.write(rank.rights), job.name, rank.title, table.concat(self.world.locks:of(rank), ",")))
 end
 
+-- Reconcile a connected member after either an assignment or a change to the rank itself.
+local function sync(self, player, news)
+    self.roster:check(player)
+    self.world.pool:check(player)
+    self:tell(player, news)
+end
+
 -- Bring everybody of a job in line after a change to it.
 function Jobs:renew(job)
+    self.roster:renew(job)
     for _, player in pairs(self.sim.players) do
-        if player.rank and player.rank.job == job then
-            self.roster:check(player)
-            self:tell(player)
-        end
+        if player.rank and player.rank.job == job then sync(self, player) end
     end
 end
 
@@ -61,10 +65,7 @@ end
 function Jobs:assign(figure, rank, name, by)
     self.roster:assign(figure, rank, name, by)
     local player = self:online()[figure]
-    if not player then return end
-    self.roster:check(player)
-    if player.jobCar and not Shift.drives(player.jobCar, player) then self.world.pool:leave(player) end
-    self:tell(player, true)
+    if player then sync(self, player, true) end
 end
 
 function Jobs:online()

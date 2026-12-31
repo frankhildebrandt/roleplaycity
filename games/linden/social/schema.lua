@@ -1,5 +1,4 @@
--- Tables of the phone, of the files as the second, of the workshop as the third and of the jobs as the fourth
--- step. One text per step. Never change a published step, add the next one below it. The previous server version must
+-- Append one SQL string per migration. Published steps are immutable and the previous server must
 -- still be able to work with the result, because a failed release returns to it.
 return {[[
 CREATE TABLE phones (
@@ -46,4 +45,6 @@ CREATE TABLE consents (
     PRIMARY KEY (account, version)
 )
 ]], require("games.linden.records.schema"), require("games.linden.garage.schema"),
-require("games.linden.jobs.schema")}
+require("games.linden.jobs.schema"), [[
+ALTER TABLE job_members ADD COLUMN shift_desk integer NOT NULL DEFAULT 0
+]]}

@@ -2,6 +2,7 @@ local Catalog = require("games.linden.jobs.catalog")
 local Locks = require("games.linden.jobs.locks")
 local Pool = require("games.linden.jobs.pool")
 local Roster = require("games.linden.jobs.roster")
+local Ranks = require("games.linden.duty.ranks")
 local Rooms = require("games.linden.duty.rooms")
 local KCPD = require("games.linden.duty.kcpd")
 local Duty = {}
@@ -37,6 +38,7 @@ function Duty.toggle(world, player, action)
     else
         state.duty = rank:dress()
     end
+    world.roster:shift(Roster.figure(player), state.duty == Ranks.plain and rank:desk() or nil)
     return true
 end
 

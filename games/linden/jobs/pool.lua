@@ -142,4 +142,12 @@ function Pool:leave(player)
     else remove(self, player) end
 end
 
+-- A member can drive a colleague's car while another car is checked out in their own name.
+function Pool:check(player)
+    if player.jobCar and not Shift.drives(player.jobCar, player) then self:leave(player) end
+    local fleet = self.world.vehicles
+    local car = player.state.car and fleet.list[player.state.car]
+    if car and car.job and car.driver == player.id and not Shift.drives(car, player) then fleet:leave(player) end
+end
+
 return Pool
