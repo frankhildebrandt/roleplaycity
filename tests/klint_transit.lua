@@ -115,3 +115,60 @@ assert(not world:blocked(bay.x+1.42,bay.z,Game.radius))
 for _,x in ipairs({99.41,103,106.59}) do
     assert(Routes.near({x=x,z=13047.1,state={}})==bay)
 end
+
+-- Switch devices on the open menu without losing the destination or clipping a stop name.
+local saved = {window,overlay,input,pad,key}
+local layouts,gamepad = "games.linden.gamepad.layouts","games.linden.gamepad"
+local previousLayouts,previousGamepad = package.loaded[layouts],package.loaded[gamepad]
+package.loaded[layouts],package.loaded[gamepad] = nil,nil
+local controller,pressed,labels
+local function noop() end
+window = {size=function() return 560,420 end,focused=function() return true end}
+overlay = {rect=noop,line=noop,circle=noop}
+input = {pressed=function(code) return code and code==pressed end,clicked=noop,position=function() return 0,0 end}
+pad = {used=function() return controller end}
+key = setmetatable({},{__index=function(_,name) return name end})
+local buttons = require(layouts)
+local font = {}
+function font:width(text,size) return #text*size*0.52 end
+function font:draw(text,x,y,size)
+    assert(size>=13 and x>=0 and x+self:width(text,size)<=560 and y>=0 and y+size<=420,text)
+    labels[#labels+1] = text
+    labels[text] = true
+end
+local view = {me=rider}
+local closed,ride
+local hud = {fonts={bold=font},dismiss=function() closed=true end,dispatch=function(action) ride=action end}
+local function frame(menu,usePad)
+    controller,labels = usePad,{}
+    Menu.prompt(view,hud.fonts)
+    menu:draw()
+    assert(labels[1]:find(usePad and "Kreuz rechts" or "N ",1,true)==1,labels[1])
+    assert(labels[usePad and "B" or "Esc"])
+    assert(labels[#labels]:match(usePad and "^Kreuz .* A +Fahren$" or "^Links/rechts .* Enter +Fahren$"),labels[#labels])
+    for _,id in ipairs(menu.options) do assert(labels[Routes.stops[id].name],id) end
+end
+local function trip(line,from,direction,steps,to)
+    local stop = Routes.lines[line].stops[from]
+    rider.x,rider.z = stop.x,stop.z
+    local menu = Menu.open(hud,stop)
+    frame(menu,false)
+    controller,pressed,closed,ride = true,direction,nil,nil
+    for _=1,steps do menu:control(view) end
+    frame(menu,true)
+    frame(menu,false)
+    assert(menu.options[menu.row]==to and not closed)
+    controller,pressed = true,buttons.menu.a
+    menu:control(view)
+    assert(closed and ride=="bus:"..line..":"..to)
+    closed,ride,pressed = nil,nil,buttons.menu.b
+    Menu.open(hud,stop):control(view)
+    assert(closed and not ride)
+end
+assert(buttons.foot.dpright==string.byte("N"))
+trip(5,"pier",buttons.menu.dpup,1,"park")
+trip(5,"park",buttons.menu.dpup,2,"central")
+trip(2,"central",buttons.menu.dpdown,1,"crown")
+trip(3,"central",buttons.menu.dpdown,2,"slate")
+window,overlay,input,pad,key = unpack(saved,1,5)
+package.loaded[layouts],package.loaded[gamepad] = previousLayouts,previousGamepad
