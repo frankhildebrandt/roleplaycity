@@ -15,10 +15,10 @@ local function curtain(k,s,w,d,low,top,rows)
             local count = math.floor(width/(k.detail<2 and 2.85 or 4.1))
             local spacing = width/count
             for i=1,rows do
-                local seed = 113*i+s.x+axis*11+19*side
+                local seed,guests = 113*i+s.x+axis*11+19*side,{}
                 wall:row(low+(i-0.5)*rise,rise*(s.index==1 and 0.63 or 0.8),count,spacing,
                     spacing*(s.index==3 and 0.93 or 0.79),function(_,j)
-                        return Rooms.tint(suites,seed+math.floor(j*7))
+                        return Rooms.tint(suites,seed+math.floor(j*7),guests)
                     end)
             end
             wall:fill(top)
