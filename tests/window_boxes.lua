@@ -2,6 +2,7 @@ if not ... then package.path = "./?/init.lua;" .. package.path end
 
 local Mexico = require("games.linden.klint.quarters.mexico")
 local Moscow = require("games.linden.klint.quarters.moscow")
+local Skyline = require("games.linden.klint.civic.skyline")
 local dressing = require("games.linden.klint.oldtown.dressing")
 local draw = require("tests.plant_probe")
 
@@ -15,6 +16,9 @@ local function window(address)
     local plans = {[0] = {openings = {{face = "front", at = 0, width = 1.6, low = 1, high = 2.6}}}, {openings = {}}, {openings = {}}}
     return function(k) Mexico[address](k, {homes = {plans = plans}}) end
 end
+local function casa(k)
+    Skyline.shelter(k, {address = "1 Chain Street", w = 17.9, d = 32, h = 26, face = 1, trim = 2, stone = 3})
+end
 local function facade(k, seed)
     dressing(k, {seed = seed, w = 12, d = 0, floors = 2}, {pitch = 3, width = 0.56, height = 1.8, side = 1, accent = "planters"})
 end
@@ -27,6 +31,7 @@ local windows = {
     {name = "3 Chain Street", draw = window("3 Chain Street"), earth = 0.97, wall = 0, limits = {408, 168}},
     {name = "6 Chain Street", draw = window("6 Chain Street"), earth = 0.97, wall = 0, limits = {408, 168}},
     {name = "5 Chain Street", draw = Mexico["5 Chain Street"], earth = 4.89, wall = 0.72, limits = {408, 168}},
+    {name = "Casa del Sol", draw = casa, earth = 5.432, wall = 16, boxes = 7, limits = {1414, 1666}},
     {name = "oldtown", draw = facade, wall = 0.11, limits = {190}},
 }
 
@@ -75,5 +80,5 @@ for _, box in ipairs(windows) do
 end
 local kinds = 0
 for _ in pairs(palettes) do kinds = kinds + 1 end
-assert(kinds >= 4, "Every neighbourhood grows its own colours")
+assert(kinds >= 5, "Every neighbourhood grows its own colours")
 print("PASS window_boxes • rooted flowers, clear walls, no twin windows, own colours and old budgets")

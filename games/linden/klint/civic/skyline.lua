@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local mexico = require("games.linden.klint.quarters.mexico")
+local windowBox = require("games.linden.klint.civic.window_box")
 local gold,copper,steel = 0xcaa565,M.iron+0x3e7668,M.iron+0x313842
 local glass = M.glass+0x39464d
 local limestone = M.concrete+0xe2d8c4
@@ -135,14 +136,7 @@ function Skyline.shelter(k,s)
     f:box(0,8.69,0.24,s.w,0.36,0.68,s.trim)
     for i=-3,3 do
         local x = i*2.26
-        f:box(x,5.23,0.48,1.86,0.36,0.69,0xb64c30)
-        f:box(x,5.39,0.48,2,0.076,0.74,0xffcb45)
-        if k.detail<2 then
-            for j=-2,2 do
-                f:ball(x+j*0.33,5.53,0.64,0.22,M.leaves+0x42764b)
-                f:ball(x+j*0.33,5.68,0.75,0.099,j%2==0 and 0xec4770 or 0xffc333)
-            end
-        end
+        windowBox(f:at(x,5.432,0.48),i)
     end
     for side=-1,1,2 do
         local x = side*1.85
