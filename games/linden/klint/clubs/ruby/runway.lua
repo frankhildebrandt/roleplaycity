@@ -3,7 +3,7 @@ local Plan = require("games.linden.klint.clubs.ruby.plan")
 local Runway = {}
 local stage,runway = Plan.stage,Plan.runway
 local chrome,brass = M.lacquer+0xc9c4c6,M.lacquer+0xb98a4a
-local gloss,skirt = M.lacquer+0x2a0f18,M.velvet+0x5c1024
+local gloss,skirt = M.lacquer+0x5a1a30,M.velvet+0x5c1024
 local glow = 0x01ff4a7d
 local poles = {{runway.x,runway.z},{stage.x,-15.6}}
 local top = 0.76
@@ -75,8 +75,8 @@ function Runway.draw(k)
 end
 
 function Runway.lights(lamp)
-    lamp(runway.x,2.9,-8.9,4.2,0xff2f6e,0.62)
-    lamp(runway.x,2.9,-12.2,4.2,0xf12a48,0.42)
+    lamp(runway.x,2.1,-8.6,2.3,0xff2f6e,2.3)
+    lamp(runway.x,2.1,-11.6,2.3,0xff2f5c,2)
 end
 
 return Runway

@@ -112,7 +112,7 @@ function Stage.draw(k,p)
 end
 
 function Stage.lights(lamp)
-    lamp(a.x,2.6,-15.1,5.4,0xf12539,0.85)
+    lamp(a.x,2.6,-15.1,4,0xf12539,1.05)
 end
 
 return Stage

@@ -25,7 +25,7 @@ function Decks.draw(k)
 end
 
 function Decks.lights(lamp)
-    lamp(4.85,2.5,-5.6,4,0xff5c68,0.5)
+    lamp(4.85,2.5,-5.6,2.8,0xff5c68,0.4)
 end
 
 return Decks

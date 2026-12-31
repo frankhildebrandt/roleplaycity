@@ -103,29 +103,29 @@ end
 -- Ruby Rooms stays dark between small islands of light. Each spot gives its place, the side a face turns to, the least
 -- light without and with the shadow atlas and the most light allowed.
 local spots = {
-    {"Guest at the bar",{-3.16,1.27,-3.2,-1,0},0.135,0.15,0.23},
-    {"Bartender",{-5.3,1.55,-3.2,1,0},0.17,0.18,0.28},
-    {"Jo",{6.05,1.58,-5,0,-1},0.07,0.1,0.17},
-    {"Jo's record",{3.43,0.996,-5.4},0.075,0.13,0.22},
-    {"Ruby second deck",{6.27,0.996,-5.4},0.075,0.11,0.19},
-    {"Seat at the runway",{-2.17,1.27,-11.75,1,0},0.07,0.13,0.21},
-    {"Seat at the tip",{0.08,1.27,-6.75,0,-1},0.04,0.1,0.17},
-    {"West bench",{-6.46,1.27,-9.07,1,0},0.07,0.1,0.17},
-    {"East bench",{6.46,1.27,-12.37,-1,0},0.03,0.07,0.13},
-    {"Cabin",{6.5,1.27,-15.3,-1,0},0.05,0.13,0.22},
+    {"Guest at the bar",{-3.16,1.27,-3.2,-1,0},0.18,0.19,0.29},
+    {"Bartender",{-5.3,1.55,-3.2,1,0},0.23,0.24,0.36},
+    {"Jo",{6.05,1.58,-5,0,-1},0.03,0.05,0.09},
+    {"Jo's record",{3.43,0.996,-5.4},0.02,0.07,0.13},
+    {"Ruby second deck",{6.27,0.996,-5.4},0.018,0.058,0.11},
+    {"Seat at the runway",{-2.17,1.27,-11.75,1,0},0.1,0.24,0.37},
+    {"Seat at the tip",{0.08,1.27,-6.75,0,-1},0.006,0.14,0.23},
+    {"West bench",{-6.46,1.27,-9.07,1,0},0.024,0.032,0.06},
+    {"East bench",{6.46,1.27,-12.37,-1,0},0.008,0.032,0.06},
+    {"Cabin",{6.5,1.27,-15.3,-1,0},0.05,0.11,0.2},
     {"Make-up mirror",{-1,1.27,-22.05,0,-1},0.43,0.53,0.85},
-    {"Stage",{-0.7,0.47,-15.2},0.19,0.25,0.41},
-    {"Runway",{-0.7,0.47,-11},0.06,0.145,0.24},
-    {"Stage steps",{-3,0.32,-13.8},0.06,0.145,0.24},
-    {"Lobby",{-0.9,0.02,-2},0.018,0.09,0.15},
-    {"Main aisle",{1.85,0.02,-9},0.006,0.08,0.135},
-    {"Cabin corridor",{3.6,0.02,-18},0.014,0.12,0.2},
+    {"Stage",{-0.7,0.47,-15.2},0.14,0.2,0.32},
+    {"Runway",{-0.7,0.47,-11},0.095,0.27,0.42},
+    {"Stage steps",{-3,0.32,-13.8},0.02,0.1,0.17},
+    {"Lobby",{-0.9,0.02,-2},0.01,0.085,0.15},
+    {"Main aisle",{1.85,0.02,-9},0,0.03,0.06},
+    {"Cabin corridor",{3.6,0.02,-18},0.014,0.105,0.18},
 }
 local function redLight(lamps,reach)
     for _,spot in ipairs(spots) do
         local name,at,low,shaded,high = unpack(spot)
         local level = sample(lamps,reach,unpack(at))
-        assert(level>(reach==1 and low or shaded) and level<high,("%s is lit at %.3f"):format(name,level))
+        assert(level>=(reach==1 and low or shaded) and level<high,("%s is lit at %.3f"):format(name,level))
     end
     -- The old hall had a mean of 0.328 without and 0.500 with the atlas.
     local o,sum = lamps.origin,0
@@ -136,7 +136,10 @@ local function redLight(lamps,reach)
         end
     end
     local mean = sum/(27*19)
-    assert(mean>(reach==1 and 0.035 or 0.10) and mean<(reach==1 and 0.06 or 0.14),"Ruby hall "..mean)
+    assert(mean>(reach==1 and 0.012 or 0.065) and mean<(reach==1 and 0.02 or 0.10),"Ruby hall "..mean)
+    -- The runway and the bar draw the eye, the rest of the hall stays behind them.
+    assert(sample(lamps,reach,-0.7,0.47,-11)>3*mean,"The runway is lost in the hall")
+    assert(sample(lamps,reach,-3.16,1.27,-3.2,-1,0)>2.5*mean,"The bar is lost in the hall")
 end
 
 for power=0,1 do

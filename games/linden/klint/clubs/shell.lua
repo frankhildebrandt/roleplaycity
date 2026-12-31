@@ -8,7 +8,7 @@ local Seats = require("games.linden.seats")
 local ends = require("games.linden.klint.houses.ends")
 local Shell = {}
 local finishes = {
-    rubyrooms={M.wear+0x4a1a27,M.planks+0x553532,0x2d1b25},
+    rubyrooms={M.wear+0x4a1a27,M.planks+0x553532,0x140b10},
     aftercut={M.brick+0x393341,M.concrete+0x343542,0x181a24},
     velvetfinch={M.plaster+0x1b423c,M.planks+0x533627,0x273b35},
 }

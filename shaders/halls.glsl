@@ -1,7 +1,7 @@
 // The halls of the nightclubs: entrance and depth in metres and the share of the night sky's light. They reach
 // seven metres to both sides. tests/klint_club_halls.lua compares them with games/linden/klint/clubs/sites.lua.
 const vec4 halls[3] = vec4[3](
-    vec4(-226.0, 11869.0, 29.7, 0.4),
+    vec4(-226.0, 11869.0, 29.7, 0.15),
     vec4(292.0, 11965.0, 22.7, 1.0),
     vec4(428.5, 12349.0, 22.7, 1.0));
 
