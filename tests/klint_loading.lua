@@ -113,10 +113,24 @@ local function onPlate(plates,x,y,z)
     end
 end
 
-local ship = {box=ignore,tube=ignore}
-local streaks,apron = 0,0
+local ship = {box=ignore}
+local streaks,apron,wheels = 0,0,0
+
+-- A rolling tread spans the polished rail head, with a vertex at its lowest point.
+function ship:tube(x,y,z,u,v,w,r,tip,n,color)
+    if color~=M.iron+0x585852 then return end
+    local rail = self.rail
+    assert(self.detail==0 and z==w and y==v and r==tip and n%4==0)
+    assert(x<rail.left and u>rail.right and z-r>rail.first and z+r<rail.last)
+    assert(abs(y-r-rail.y)<1e-6)
+    wheels = wheels+1
+end
+
 function ship:triangle(x,y,z,u,v,w,a,b,c,color)
-    if color==M.iron+0x8a3928 then
+    if color==M.iron+0xa09888 then
+        assert(self.detail==0 and y==v and y==b and (w-z)*(a-x)>(u-x)*(c-z))
+        self.rail = {left=math.min(x,u,a),right=math.max(x,u,a),first=math.min(z,w,c),last=math.max(z,w,c),y=y}
+    elseif color==M.iron+0x8a3928 then
         self.plates[#self.plates+1] = {x,y,z,u,v,w,a,b,c}
     elseif color==M.iron+0x623627 or color==M.iron+0xaa542f or color==M.iron+0xb09976 then
         assert(self.detail==0 and x*((v-y)*(c-z)-(w-z)*(b-y))>0)
@@ -143,6 +157,6 @@ for _,p in ipairs(Shipyard.lots) do
         end
     end
 end
-assert(streaks>=40 and apron>=64)
-print(("Klint · %d tyre faces, %d truck poses, %d loaded pallets, %d hull streaks, %d apron faces")
-    :format(tracks,poses,skids,streaks,apron))
+assert(streaks>=40 and apron>=64 and wheels==12)
+print(("Klint · %d tyre faces, %d truck poses, %d loaded pallets, %d hull streaks, %d apron faces, %d crane wheels")
+    :format(tracks,poses,skids,streaks,apron,wheels))
