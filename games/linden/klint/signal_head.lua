@@ -95,17 +95,18 @@ local function saddle(k)
 end
 
 -- A cast body in three sections, seen from the pavement and the windows. The centre of the lenses is the origin.
-return function(k)
+return function(k,pitch)
     local start = k.g.smooth and k.g:triangles()
     body(k)
     cover(k,black,0,front,0.438,1.26,face-front,0.012)
-    for y=-0.38,0.38,0.38 do
+    for i=-1,1 do
+        local y = i*pitch
         cover(k,faded,y,back,0.33,0.3,-0.018,0.015)
         lens(k,y)
         skin(k,y,0.177,1,#ribs)
         skin(k,y,0.163,#ribs,1)
     end
-    for s=-1,1,2 do band(k,gasket,seam,0.19*s-0.006,seam,0.19*s+0.006) end
+    for s=-1,1,2 do band(k,gasket,seam,s*pitch/2-0.006,seam,s*pitch/2+0.006) end
     saddle(k)
     if start then k.g:smooth(32,start) end
 end
