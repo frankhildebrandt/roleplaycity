@@ -30,7 +30,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "tattoo_studios",
                 "plant_cache",
                 "world_cache", "world_cache.parity", "world_cache.stream", "world_cache.turns", "world_cache.profiles", "world_cache.silence", "world_cache.baker", "world_cache.repair",
-                "world_cache.extras", "world_cache.full", "world_cache.merge", "world_cache.tools",
+                "world_cache.extras", "world_cache.full", "world_cache.shortage", "world_cache.merge", "world_cache.tools",
                 "lichtflut", "speicher", "waescherei", "pizzeria", "zweitfaden",
                 "stories", "fishery", "marsh", "asphalt", "woodland", "docks",
                 "windows", "coastline", "traces", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",

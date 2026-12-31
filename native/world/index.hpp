@@ -21,8 +21,10 @@ class Index {
     void look(const std::vector<std::string>& sources);
     // Start afresh for these sources and those looked at before. All labels are unknown.
     bool create(const std::filesystem::path& path, const std::vector<std::string>& sources, uint32_t blocks);
-    // Add the sources that have turned up since. The labels found so far stay valid.
+    // Add the sources that have turned up since. The labels found so far stay valid, even if this fails.
     bool describe(const std::vector<std::string>& sources);
+    // Whether the file names every source looked at. Until then it takes no more labels.
+    bool complete() const { return stamp && listing == names.size(); }
 
     // Forget everything and let go of the file.
     void close();
@@ -32,7 +34,7 @@ class Index {
     // The bytes that the file takes with all sources looked at.
     std::size_t extent(uint32_t blocks) const;
     uint32_t size() const { return blocks; }
-    std::vector<std::string> sources() const;
+    const std::vector<std::string>& sources() const { return names; }
     // Zero stands for unknown. Once another process has rewritten the head of the file, this index has to be opened again.
     uint64_t label(uint32_t block);
     bool label(uint32_t block, uint64_t value);
@@ -42,11 +44,14 @@ class Index {
     static bool parse(std::FILE* file, Head& head, std::vector<std::string>& names);
     bool read(const std::filesystem::path& path, bool writable);
     bool at(std::size_t offset) const;
+    Head head() const;
     uint64_t sum() const;
 
     File file;
     uint64_t stamp = 0;
     uint32_t blocks = 0;
     std::map<std::string, uint64_t> contents;
+    std::vector<std::string> names; // in the order of their first look
+    std::size_t listing = 0;        // so many of them are in the file
 };
 } // namespace rpc::world

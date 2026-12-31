@@ -28,6 +28,9 @@ Ist kein Platz mehr, prüft der Bäcker trotzdem alle Quadrate, deren Kennung er
 kennt. Unveränderte bleiben so in Gebrauch. Was nicht mehr hineinpasst, baut der Client
 live. Der nächste Spielstart versucht es mit höchstens drei Quadraten noch einmal.
 
+Lässt sich eine neu gelesene Quelle nicht im Index festhalten, hört der Bäcker sofort auf.
+Was er schon verglichen hat, bleibt gültig. Der nächste Spielstart macht dort weiter.
+
 ## Ablauf im Spiel
 
 1. Beim Laden startet der Bäcker als eigener Prozess mit niedriger Priorität. Er
@@ -126,4 +129,4 @@ kennt. Schlägt der Schritt fehl, erscheint das Release ohne diesen Index.
 
 Tests: `world_cache`, `world_cache.parity`, `world_cache.stream`, `world_cache.turns`,
 `world_cache.profiles`, `world_cache.silence`, `world_cache.baker`, `world_cache.repair`,
-`world_cache.extras`, `world_cache.full`, `world_cache.merge` und `world_cache.tools`.
+`world_cache.extras`, `world_cache.full`, `world_cache.shortage`, `world_cache.merge` und `world_cache.tools`.

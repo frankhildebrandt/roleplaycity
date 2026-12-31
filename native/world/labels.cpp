@@ -58,7 +58,9 @@ bool Labels::remember() {
     return remembered;
 }
 
+// Without a release, an older index may be the only one that knows of a source, so its list lives on in the new one.
 bool Labels::start() {
+    if (!release) own.look(Index::listed(directory / names::index));
     return roomFor(directory, own.extent(blocks), reserve) && own.create(directory / names::index, {}, blocks);
 }
 
@@ -66,11 +68,9 @@ bool Labels::start() {
 bool Labels::describe(const std::vector<std::string>& sources) {
     doubt(sources);
     if (!remember()) return false;
-    const bool complete = std::ranges::all_of(sources, [&](const auto& name) { return own.knows(name); });
-    if (own && complete) return true;
     own.look(sources);
     if (!own) return (release && trusted) || start();
-    return roomFor(directory, own.extent(blocks), reserve) && own.describe({});
+    return own.complete() || (roomFor(directory, own.extent(blocks), reserve) && own.describe({}));
 }
 
 template <class Test> bool Labels::every(Test test) {

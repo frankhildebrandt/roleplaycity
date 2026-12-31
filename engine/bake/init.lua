@@ -35,7 +35,8 @@ local function needed(bakery, name, block, full)
     return not bakery:fresh(name, block) and not (full and bakery:knows(block))
 end
 
--- Bake until all is done, the player has left, or not even labels can be written any more. Begin once there is a place.
+-- Bake until all is done, the player has left, or not even labels and sources can be written any more. The next start of the
+-- game goes on from there. Begin once there is a place.
 function Bake.run(directory, plan, focus, report)
     if not focus() then return true end
     local bakery = occupy(directory, plan)
@@ -56,7 +57,8 @@ function Bake.run(directory, plan, focus, report)
         if needed(bakery, name, block, refusals >= patience) then
             build = build or builder(plan, bakery)
             local bundle = build and build(block)
-            local outcome = bundle and bakery:finish(name, block, bundle) or outcomes.failed
+            if not bundle then return false end
+            local outcome = bakery:finish(name, block, bundle)
             failures = outcome == outcomes.failed and failures + 1 or 0
             if outcome == outcomes.refused then refusals = refusals + 1 elseif outcome == outcomes.written then refusals = 0 end
             if report then report(block, outcome) end

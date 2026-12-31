@@ -2,6 +2,8 @@
 #include "digest.hpp"
 #include "lines.hpp"
 
+#include <cstring>
+
 namespace rpc::world {
 namespace {
 constexpr uint64_t magic = 0x3158444943505200; // "\0RPCIDX1"
@@ -20,8 +22,11 @@ struct Index::Head {
 };
 
 void Index::look(const std::vector<std::string>& sources) {
-    for (const auto& name : sources)
-        if (!contents.contains(name)) contents.emplace(name, digestOf(name));
+    for (const auto& name : sources) {
+        if (contents.contains(name)) continue;
+        contents.emplace(name, digestOf(name));
+        names.push_back(name);
+    }
 }
 
 // Also covers the native code that builds shapes, see cmake/world_cache.cmake.
@@ -31,10 +36,9 @@ uint64_t Index::sum() const {
     return result.value();
 }
 
-std::vector<std::string> Index::sources() const {
-    std::vector<std::string> result;
-    for (const auto& [name, content] : contents) result.push_back(name);
-    return result;
+// What the file starts with once it names all sources looked at.
+Index::Head Index::head() const {
+    return {magic, sum(), blocks, static_cast<uint32_t>(lines::join(names).size())};
 }
 
 bool Index::at(std::size_t offset) const {
@@ -63,24 +67,26 @@ bool Index::open(const std::filesystem::path& path, bool writable) {
 void Index::close() {
     file.reset();
     contents.clear();
+    names.clear();
+    listing = 0;
     stamp = 0;
 }
 
 std::size_t Index::extent(uint32_t count) const {
-    return sizeof(Head) + sizeof(uint64_t) * std::size_t(count) + lines::join(sources()).size();
+    return sizeof(Head) + sizeof(uint64_t) * std::size_t(count) + lines::join(names).size();
 }
 
 bool Index::read(const std::filesystem::path& path, bool writable) {
-    stamp = 0;
+    close();
     file = world::open(path, writable ? "rb+" : "rb");
     Head head;
-    std::vector<std::string> names;
-    if (!parse(file.get(), head, names) || !head.stamp) return false;
-    contents.clear();
-    look(names);
+    std::vector<std::string> listed;
+    if (!parse(file.get(), head, listed)) return false;
+    look(listed);
     if (sum() != head.stamp) return false;
     blocks = head.blocks;
     stamp = head.stamp;
+    listing = names.size();
     return true;
 }
 
@@ -92,31 +98,37 @@ std::vector<std::string> Index::listed(const std::filesystem::path& path) {
     return names;
 }
 
-// The stamp goes last. Until then nobody trusts the labels.
+// Whatever was there before stays until the new file is complete.
 bool Index::create(const std::filesystem::path& path, const std::vector<std::string>& sources, uint32_t count) {
+    look(sources);
+    file.reset();
     stamp = 0;
-    file = world::open(path, "wb+");
-    if (!file) return false;
-    const Head head{magic, 0, count, 0};
-    const std::vector<uint64_t> unknown(count);
-    if (std::fwrite(&head, sizeof(head), 1, file.get()) != 1 ||
-        std::fwrite(unknown.data(), sizeof(uint64_t), count, file.get()) != count)
-        return false;
     blocks = count;
-    return describe(sources);
+    const auto start = head();
+    const auto text = lines::join(names);
+    Bytes data(extent(count));
+    std::memcpy(data.data(), &start, sizeof(start));
+    std::memcpy(data.data() + data.size() - text.size(), text.data(), text.size());
+    if (!replaceFile(path, data)) return false;
+    file = world::open(path, "rb+");
+    if (!file) return false;
+    stamp = start.stamp;
+    listing = names.size();
+    return true;
 }
 
+// Append the new names first. The old head does not know them, so the file stays valid until the new head takes over.
 bool Index::describe(const std::vector<std::string>& sources) {
     look(sources);
-    const auto text = lines::join(this->sources());
-    Head head{magic, 0, blocks, static_cast<uint32_t>(text.size())};
-    const auto put = [&] { return at(0) && std::fwrite(&head, sizeof(head), 1, file.get()) == 1; };
-    if (!put() || !at(sizeof(head) + sizeof(uint64_t) * std::size_t(blocks)) ||
-        std::fwrite(text.data(), 1, text.size(), file.get()) != text.size())
+    if (!stamp || complete()) return stamp != 0;
+    const auto known = names.begin() + static_cast<std::ptrdiff_t>(listing);
+    const auto text = lines::join({known, names.end()});
+    const auto next = head();
+    if (!at(extent(blocks) - text.size()) || std::fwrite(text.data(), 1, text.size(), file.get()) != text.size() ||
+        !at(0) || std::fwrite(&next, sizeof(next), 1, file.get()) != 1)
         return false;
-    head.stamp = sum();
-    if (!put()) return false;
-    stamp = head.stamp;
+    stamp = next.stamp;
+    listing = names.size();
     return true;
 }
 
@@ -133,7 +145,7 @@ uint64_t Index::label(uint32_t block) {
 }
 
 bool Index::label(uint32_t block, uint64_t value) {
-    return stamp && block < blocks && at(sizeof(Head) + sizeof(value) * std::size_t(block)) &&
+    return complete() && block < blocks && at(sizeof(Head) + sizeof(value) * std::size_t(block)) &&
            std::fwrite(&value, sizeof(value), 1, file.get()) == 1;
 }
 } // namespace rpc::world

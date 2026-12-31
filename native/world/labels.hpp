@@ -29,7 +29,8 @@ class Labels {
     // Whether anything speaks for this very world.
     explicit operator bool() const { return (release && trusted) || own; }
 
-    // Name the sources that the generator of this computer has used so far. Without any index, start one.
+    // Name the sources that the generator of this computer has used so far. Without any index, start one. Nothing built from
+    // sources that could not be written down may get a label.
     bool describe(const std::vector<std::string>& sources);
     // Zero stands for unknown.
     uint64_t of(uint32_t block);
