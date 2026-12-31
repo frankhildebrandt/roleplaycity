@@ -1,3 +1,4 @@
+local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local Surface = require("games.linden.klint.airport.airfield.surface")
@@ -5,6 +6,26 @@ local Parts = {
     iron=M.iron+0x343a3b, zinc=M.iron+0x8f928a, steel=M.iron+0xa9a79d, bare=0x99958a,
     seal=0x17191a, dark=0x26292a, rubber=0x1d1f20, red=0xa32c22, amber=0xb9691f, clear=0xd8d0b8,
 }
+
+-- Draw one fixed shape per detail level in its own frame. Only the palette and
+-- placement can vary between copies. Weak values let Lua collect the meshes
+-- even while the finished tiles are still visible.
+local origin = {x=0,y=0,z=0,yaw=0}
+function Parts.form(draw)
+    local sources = setmetatable({}, {__mode="v"})
+    return function(k,colors,plan)
+        if not k.g.stamp then return draw(k,colors,plan) end
+        local source = sources[k.detail]
+        if not source then
+            local slots = {}
+            for i=1,#colors do slots[i] = i end
+            source = Geometry.new()
+            draw(Frame.new(source,origin,origin,k.detail),slots,plan)
+            sources[k.detail] = source
+        end
+        k.g:stamp(source,k.x,k.y,k.z,k.yaw,colors)
+    end
+end
 
 -- Paint on a flank. X is the distance from the centre line, so both sides use the same places along the vehicle.
 function Parts.mark(k,side,x,y,z,w,h,color,angle)
