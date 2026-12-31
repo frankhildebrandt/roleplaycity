@@ -4,6 +4,7 @@ from math import cos, pi, sin
 
 import greenware as gw
 
+from cushions import throw_pillow
 from finishes import BERRY, BLUE, BRASS, GOLD, HONEY, INK, LINEN, OAK, SAND, TIDE, WALNUT
 
 
@@ -34,8 +35,7 @@ def sofa(m, villa):
     for side in (-1, 1):
         bolster(m, body, (side*(length/2+.088), -.112, .464), (.164, .681, .354), .053)
         if m.near:
-            bolster(m, trim if side < 0 else GOLD, (side*(length/2-.157), -.046, .687), (.296, .199, .373),
-                  .073, (-17, 15*side, 0))
+            throw_pillow(m, trim if side < 0 else GOLD, length/2, side, pitch)
         if m.fine and villa:
             m.box(OAK, (side*(length/2+.088), -.113, .651), (.145, .631, .022), .01)
 
