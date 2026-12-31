@@ -1,10 +1,13 @@
-"""Repeating albedo maps. No runtime noise, transparent surfaces or external images."""
+"""Repeating colour maps and showroom finishes, baked into each object."""
 
 from functools import lru_cache
 from random import Random
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+from examples.finish import Finish
+from examples.restaurant.export import print_maps
 
 
 @lru_cache
@@ -54,13 +57,25 @@ def brick():
 
 @lru_cache
 def oak():
-    image = Image.new("RGB", (256, 256), "#edb372")
-    d, rng = ImageDraw.Draw(image), Random(102)
-    for i in range(210):
-        y = rng.randrange(256)
-        x = rng.randrange(-83, 215)
-        d.line((x, y, x+37, y+1, x+83, y), fill=rng.choice(("#f5c485", "#e2a76b", "#e5aa69")))
-    return image
+    """Run the grain round a small knot and break the latewood up into short pores."""
+    y, x = np.indices((256, 256))
+    line = y + 1.7*np.sin(.028*x + .09*y) + .64*np.sin(.062*x - .23*y)
+    knot = np.hypot((x-68)*.32, line-177)
+    fibre = line + 4*np.tanh((line-177)/3)*np.exp(-knot*.13)
+    pores = (.5 + .5*np.cos(2.27*fibre + .73*np.sin(.14*x)))**6
+    tone = 4*np.sin(.63*fibre) + 3*np.cos(.21*line) - 7*pores - 29*np.exp(-knot*.47)
+    rgb = [237, 180, 118] + np.rint(tone)[..., None]*[1, .91, .73]
+    return Image.fromarray(rgb.astype("uint8")).quantize(32, dither=Image.Dither.NONE)
+
+
+def worktop(m):
+    """Keep satin oak, lacquer and brass distinct on both customer-facing worktops."""
+    m.finishes = {
+        "gold": Finish(.32, .81), "navy": Finish(.52), "petrol": Finish(.42),
+        "white": Finish(.38), "ash": Finish(.51), "oak": Finish(.54), "cedar": Finish(.59),
+    }
+    m.images["eiche"] = oak()
+    m.maps["eiche"] = print_maps(oak(), Finish(.49, depth=.22))
 
 
 @lru_cache
