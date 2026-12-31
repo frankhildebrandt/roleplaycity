@@ -47,6 +47,7 @@ class ReleaseTest(unittest.TestCase):
             release.notices(self.stage, system, REVISION)
         if system == LINUX:
             (self.stage / "roleplaycity-gate").write_bytes(b"gateway")
+            (self.stage / "world.index").write_bytes(b"index")
         with ZipFile(self.dist / "launcher.zip", "w") as launcher:
             launcher.writestr("RoleplayCity", b"launcher")
 
@@ -85,6 +86,7 @@ class ReleaseTest(unittest.TestCase):
                                 for path in archive.namelist()))
             for name, data in WORLD:
                 self.assertEqual(archive.read("world/" + name), data)
+            self.assertEqual(archive.read("world/games/linden/world.index"), b"index")
         with ZipFile(self.dist / f"server-{LINUX}.zip") as archive:
             self.assertNotIn("roleplaycity-gate", archive.namelist())
             self.assertEqual(archive.getinfo("roleplaycity-server").external_attr >> 16, 0o100755)

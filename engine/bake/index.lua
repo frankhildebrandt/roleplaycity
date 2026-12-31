@@ -2,12 +2,14 @@
 -- share the squares, and one merges their results.
 local Index = {}
 
--- Label every square whose number leaves this remainder. Nothing but the index is written.
+-- Label every square whose number leaves this remainder. Nothing but the index is written. The process that asked for
+-- it holds the other end of the input, so an abandoned share stops.
 function Index.share(path, plan, remainder, shares)
     local sources, build = require("engine.bake.sources").list, require(plan.builder)
     local index = WorldIndex.new()
     assert(index:create(path, sources, plan.count), "Cannot write " .. path)
     for block = remainder, plan.count - 1, shares do
+        assert(WorldCache.focus(), "Nobody waits for this share any more")
         local bundle = build(plan.square(block))
         assert(index:describe(sources) and index:note(block, bundle))
     end
@@ -33,7 +35,7 @@ function Index.write(path, game, plan, count)
     local names, children = {}, {}
     for i = 1, count do
         names[i] = path .. "." .. i
-        children[i] = process.start({"index", names[i], "--game", game, "--share", tostring(i), "--shares", tostring(count)})
+        children[i] = process.start({"index", names[i], "--game", game, "--share", tostring(i), "--shares", tostring(count)}, true)
     end
     for i, child in ipairs(children) do
         while not child:status() do clock.sleep(50) end

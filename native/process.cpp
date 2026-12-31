@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <sol/sol.hpp>
 
+#include <csignal>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -18,6 +19,9 @@ class Child {
         for (const auto& value : arguments)
             args.push_back(value.c_str());
         args.push_back(nullptr);
+#ifndef _WIN32
+        if (pipe) std::signal(SIGPIPE, SIG_IGN); // the program may end while we talk to it
+#endif
         const auto properties = SDL_CreateProperties();
         SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, args.data());
         const auto input = pipe ? SDL_PROCESS_STDIO_APP : SDL_PROCESS_STDIO_NULL;

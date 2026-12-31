@@ -112,7 +112,7 @@ bool Loader::load(Job& job) {
     try {
         const auto expected = label(job.block);
         if (!expected) return false;
-        const auto data = fetch(job.name, expected, job.part);
+        const auto data = fetch(names::block(job.name), expected, job.part);
         if (data.empty()) {
             job.mesh = std::make_unique<Geometry>();
             return true;

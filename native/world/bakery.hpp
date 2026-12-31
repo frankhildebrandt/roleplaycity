@@ -7,7 +7,9 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -15,7 +17,9 @@ namespace rpc::world {
 // Turns the meshes that Lua builds into files. Lives in a process of its own.
 class Bakery {
   public:
-    Bakery(std::filesystem::path directory, const std::filesystem::path& shipped, uint32_t blocks);
+    // The files may take this many bytes together.
+    Bakery(std::filesystem::path directory, const std::filesystem::path& shipped, uint32_t blocks,
+           std::uintmax_t budget);
 
     // False if another process bakes here already or nothing can be written.
     explicit operator bool() const { return static_cast<bool>(lock); }
@@ -32,9 +36,12 @@ class Bakery {
 
   private:
     bool share(uint64_t digest);
+    bool write(const std::filesystem::path& path, uint64_t label, std::span<const Bytes> parts);
 
     const std::filesystem::path directory;
     const uint32_t blocks;
+    const std::uintmax_t budget;
+    std::optional<std::uintmax_t> used; // counted before the first write
     Lock lock;
     Index index;
     bool release = false;

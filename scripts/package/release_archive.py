@@ -11,7 +11,7 @@ RESERVED = re.compile(r"(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])", re.I)
 LIBRARY = re.compile(r"lib(?:SDL3|luajit|opus)[-0-9.]*\.dylib")
 NOTICES = {
     "LICENSE", "NOTICE.md", "source.txt", "go.txt", "enet.txt", "sol2.txt", "reactphysics3d.txt", "luajit.txt",
-    "opus.txt", "sdl3.txt", "raylib.txt", "glfw.txt", "raylib-dependencies.txt",
+    "opus.txt", "sdl3.txt", "zstd.txt", "raylib.txt", "glfw.txt", "raylib-dependencies.txt",
 }
 
 

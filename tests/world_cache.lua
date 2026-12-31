@@ -39,8 +39,8 @@ local none = folder.path .. "/none"
 -- A new directory holds nothing. The baker starts an index, and one baker at a time is enough.
 local first = WorldCache.open(world, none)
 assert(read(first, "1/0/0", 0, 0) == "absent")
-local bakery = assert(WorldCache.bakery(world, none, 3))
-assert(not WorldCache.bakery(world, none, 3), "Two bakers share a directory")
+local bakery = assert(WorldCache.bakery(world, none, 3, 1e9))
+assert(not WorldCache.bakery(world, none, 3, 1e9), "Two bakers share a directory")
 assert(not bakery:informed() and not bakery:fresh("1/0/0", 0))
 assert(bakery:begin({source, missing}) and bakery:informed())
 assert(bakery:finish("1/0/0", 0, bundle(red)) == written)
@@ -70,7 +70,7 @@ check(first, "1/0/0", 0, red)
 bakery = nil
 collectgarbage()
 collectgarbage()
-bakery = assert(WorldCache.bakery(world, none, 3))
+bakery = assert(WorldCache.bakery(world, none, 3, 1e9))
 assert(bakery:informed() and bakery:fresh("1/0/0", 0))
 local late = folder:write("late.lua", "late")
 assert(bakery:describe({source, missing, late}) and bakery:fresh("1/0/0", 0))
@@ -83,7 +83,7 @@ local function rebake(change, second)
     collectgarbage()
     change()
     assert(read(WorldCache.open(world, none), "1/0/0", 0, 0) == "absent", "Old files survived a change")
-    bakery = assert(WorldCache.bakery(world, none, 3))
+    bakery = assert(WorldCache.bakery(world, none, 3, 1e9))
     assert(not bakery:informed() and bakery:begin({source, missing, late}))
     assert(bakery:finish("1/0/0", 0, bundle(red)) == kept)
     assert(read(WorldCache.open(world, none), "1/0/1", 1, 0) == "absent")
@@ -96,12 +96,12 @@ assert(rebake(function() os.remove(late) end, blue) == written)
 check(WorldCache.open(world, none), "1/0/1", 1, blue)
 
 -- Damage of any kind leads back to the generator and makes room for a new file.
-local intact = folder:read("world/1/0/0")
+local intact = folder:read("world/blocks/1/0/0")
 local function damage(text)
-    folder:write("world/1/0/0", text)
+    folder:write("world/blocks/1/0/0", text)
     assert(read(WorldCache.open(world, none), "1/0/0", 0, 0) == "absent")
-    assert(not folder:read("world/1/0/0") and not bakery:fresh("1/0/0", 0))
-    assert(bakery:finish("1/0/0", 0, bundle(red)) == written and folder:read("world/1/0/0") == intact)
+    assert(not folder:read("world/blocks/1/0/0") and not bakery:fresh("1/0/0", 0))
+    assert(bakery:finish("1/0/0", 0, bundle(red)) == written and folder:read("world/blocks/1/0/0") == intact)
 end
 damage("")
 damage(intact:sub(1, 100))
@@ -112,12 +112,12 @@ end
 
 -- An index that came with the game knows every block, so nothing has to be built only to compare it.
 local index, shipped = WorldIndex.new(), folder:at("shipped")
-assert(index:create(shipped, {source, missing, late}, 3))
+assert(index:create(shipped, {source, missing, late}, 3, 1e9))
 assert(index:note(0, bundle(red)) and index:note(1, bundle(red)))
 bakery = nil
 collectgarbage()
 collectgarbage()
-bakery = assert(WorldCache.bakery(world, shipped, 3))
+bakery = assert(WorldCache.bakery(world, shipped, 3, 1e9))
 assert(bakery:informed() and bakery:fresh("1/0/0", 0) and not bakery:fresh("1/0/1", 1))
 reader = WorldCache.open(world, shipped)
 check(reader, "1/0/0", 0, red)
@@ -126,6 +126,21 @@ assert(bakery:finish("1/0/1", 1, bundle(red)) == written)
 check(reader, "1/0/1", 1, red)
 folder:write("source.lua", "other")
 assert(not WorldIndex.new():open(shipped))
+
+-- A full cache keeps what it has and stops growing. Files of somebody else in the same directory do not count.
+folder:write("world/holiday.jpg", ("x"):rep(20000))
+local function limited(budget)
+    bakery = nil
+    collectgarbage()
+    collectgarbage()
+    bakery = assert(WorldCache.bakery(world, none, 3, budget))
+    if not bakery:informed() then assert(bakery:begin({source, missing, late})) end
+    assert(bakery:finish("1/0/0", 0, bundle(red)) == kept)
+    return bakery:finish("1/0/2", 2, bundle(blue))
+end
+assert(limited(500) == WorldCache.outcome.failed and not folder:read("world/blocks/1/0/2"))
+assert(limited(20000) == written)
+assert(#folder:read("world/holiday.jpg") == 20000)
 
 -- A model from before the notes began has none. Baking must stop there instead of leaving something out.
 local early = Geometry.new()
@@ -141,6 +156,6 @@ noted:stamp(early, 0, 0, 0, 0, {red})
 assert(noted:triangles() == 12)
 
 -- Without a place to write the game goes on without baked meshes.
-assert(not WorldCache.bakery(source .. "/world", none, 3))
+assert(not WorldCache.bakery(source .. "/world", none, 3, 1e9))
 assert(read(WorldCache.open(source .. "/world", none), "1/0/0", 0, 0) == "absent")
 Geometry.clearPlants()
