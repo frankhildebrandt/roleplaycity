@@ -22,23 +22,57 @@ local function base(k, p)
     end
 end
 
--- A brass nosing folds over the stone tread between the two shop piers.
-local function nosing(k, x, z)
-    k:box(x, 0.129, z+0.432, 1.164, 0.048, 0.052, 0xb48c54)
-    for s = -1, 1, 2 do
-        k:panel(x+s*0.523, 0.127, z+0.462, 0.021, 0.021, k.iron)
+-- Height and depth along the brass-plated strip. Feet polish the bevel more than the skirt.
+local profile = {
+    {0.146, 0.397},
+    {0.153, 0.406, 0xa5814f},
+    {0.153, 0.447, 0xb9965c},
+    {0.145, 0.456, 0xd5b370},
+    {0.112, 0.456, 0x9b7545},
+    {0.106, 0.447, 0x735940},
+}
+
+-- A shallow domed head, seated on the vertical part of the strip.
+local function rivet(k, x, y, z)
+    local a, b = 0, 0.006
+    for i = 1, 5 do
+        local angle = i*2*math.pi/5
+        local u, v = -0.006*math.sin(angle), 0.006*math.cos(angle)
+        k:tri(x+a,y+b,z, x+u,y+v,z, x,y,z+0.0025, Materials.iron + 0x69573c)
+        a, b = u, v
     end
+end
+
+-- Both ends of the section return into the stone, 1 mm below the tread and 1 mm behind the riser.
+local function nosing(k, x, z)
+    local left, right = x-0.582, x+0.582
+    local start, back = profile[1][1], z+profile[1][2]
+    local y, depth = start, back
+    for i = 2, #profile do
+        local h, front, tint = unpack(profile[i])
+        front = z+front
+        k:tri(left,h,front, right,h,front, right,y,depth, Materials.iron+tint)
+        k:tri(left,h,front, right,y,depth, left,y,depth, Materials.iron+tint)
+        if i > 2 then
+            k:tri(left,start,back, left,h,front, left,y,depth, Materials.iron+0x876b42)
+            k:tri(right,start,back, right,y,depth, right,h,front, Materials.iron+0x876b42)
+        end
+        y, depth = h, front
+    end
+    rivet(k, x-0.523, 0.127, z+0.456)
+    rivet(k, x+0.521, 0.129, z+0.456)
 end
 
 -- Three outward-sloping blades keep splashback out of a cellar vent under one window.
 local function vent(k, x, z)
-    k:box(x, 0.181, z+0.076, 0.438, 0.186, 0.038, 0x313933)
+    k:box(x, 0.181, z+0.076, 0.438, 0.186, 0.038, Materials.iron + 0x5c6358)
+    k:panel(x, 0.181, z+0.099, 0.400, 0.146, 0x27302e)
     local left, right = x-0.198, x+0.198
     local zinc = Materials.iron + 0x73796a
     for i = 0, 2 do
-        local y = 0.113+i*0.047
-        k:tri(left,y,z+0.12, right,y,z+0.12, right,y+0.032,z+0.094, zinc)
-        k:tri(left,y,z+0.12, right,y+0.032,z+0.094, left,y+0.032,z+0.094, zinc)
+        local y = 0.122+i*0.05
+        k:tri(left,y,z+0.11, right,y,z+0.11, right,y+0.021,z+0.094, zinc)
+        k:tri(left,y,z+0.11, right,y+0.021,z+0.094, left,y+0.021,z+0.094, zinc)
     end
 end
 
