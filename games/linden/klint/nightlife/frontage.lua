@@ -1,12 +1,13 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local drape = require("games.linden.klint.clubs.velvet")
 local steel, brass, black = M.iron+0x353434, M.iron+0x9e7856, 0x16161a
 local ruby = 0x18e11d25
 
 -- Double-sided blades read from along the sidewalk, below the first fire escape.
 local function blade(k,v)
     local ink = 0x18000000+v.ink
-    k:box(0,0,0,0.15,1.3,1.12,v.paint)
+    k:bevel(0,0,0,0.15,1.3,1.12,M.iron+v.color,0.038)
     k:box(0,0.6,0,0.17,0.04,1.12,ink)
     k:box(0,-0.6,0,0.17,0.04,1.12,ink)
     for s = -1,1,2 do
@@ -64,10 +65,13 @@ end
 local function window(k,v)
     k:box(0,1.7,0.31,3.04,2.04,0.07,black)
     Paint.face(k,0,1.72,0.353,2.83,1.81,0x18000000+v.light)
-    k:box(0,0.66,0.32,3.19,0.13,0.43,steel)
+    k:bevel(0,0.66,0.32,3.19,0.13,0.43,steel,0.03,0.016)
     if v.mark == "glass" then
         Paint.face(k,0,1.66,0.36,2.86,1.54,black)
         if k.detail == 0 then drinks(k) end
+    elseif v.mark == "stone" then
+        drape(k,0,0.82,0.407,2.76,1.79,0.042,11,0x711526)
+        k:box(0,1.72,0.459,2.89,1.88,0.009,M.pane+0xffe6dd)
     elseif v.mark == "pole" then
         for i = -5,5 do k:box(0,1.71+i*0.161,0.41,2.87,0.14,0.13,steel) end
     else
@@ -80,14 +84,13 @@ local function window(k,v)
     for s = -1,1,2 do k:box(s*1.45,1.71,0.45,0.043,1.96,0.068,brass) end
 end
 
-return function(k,v)
-    local color = M.iron+v.paint
+return function(k,v,club)
     local width = v.mark == "fan" and 10.08 or 6.32
-    k:box(0,1.92,0.12,10.4,3.84,0.34,color)
-    k:box(0,3.22,0.82,width,0.86,1.42,v.paint)
+    if not club or k.detail>1 then k:box(0,1.92,0.12,10.4,3.84,0.34,M.iron+v.color) end
+    k:bevel(0,3.22,0.82,width,0.86,1.42,M.iron+v.color,0.066,0.028,true)
     k:box(0,2.83,1.54,width,0.037,0.045,0x18000000+v.light)
     if k.detail > 1 then return end
-    doors(k,v)
+    if not club then doors(k,v) end
     blade(k:at(-4.93,3.28,1.13),v)
     for s = -1,1,2 do
         window(k:at(s*3.23,0,0),v)
