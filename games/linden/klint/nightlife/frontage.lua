@@ -70,7 +70,7 @@ local function window(k,v)
         Paint.face(k,0,1.66,0.36,2.86,1.54,black)
         if k.detail == 0 then drinks(k) end
     elseif v.mark == "stone" then
-        drape(k,0,0.82,0.407,2.76,1.79,0.042,11,0x711526)
+        drape(k,0,0.82,0.407,2.76,1.79,0.042,11,0x711526,M.velvet)
         k:box(0,1.72,0.459,2.89,1.88,0.009,M.pane+0xffe6dd)
     elseif v.mark == "pole" then
         for i = -5,5 do k:box(0,1.71+i*0.161,0.41,2.87,0.14,0.13,steel) end
