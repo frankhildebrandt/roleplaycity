@@ -6,7 +6,25 @@ Die [aktuellen Spielhinweise dieses Quellstands](cmd/gateway/web/neu.md) stehen 
 
 Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Veröffentlichungen pro Kalendermonat nach Berliner Zeit, beginnend mit 1.
 
+## 31. Dezember 2026
+
+- **[2026.12.66 · Klint bekommt 947 begehbare Wohnungen](cmd/lindenbote/history/2026.12.66.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588191644904333456) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/fb38dc04ae539e07551d8725d4c6cce907ba0b5d)
+
+- **[2026.12.65 · Flüssiger durch Lindenholm auf Ultra](cmd/lindenbote/history/2026.12.65.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588151505473773832) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3f6ce5830efe1104b751e3b9388008090f24b3b1)
+
+- **[2026.12.64 · Technische Aktualisierung](cmd/lindenbote/history/2026.12.64.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588026556134072362) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/9ab9c58e9b18e092261bfc2e9936d824e4b02171)
+
+- **[2026.12.63 · Einreise in Klint, Stimmen durch Türen und Dienstfunk](cmd/lindenbote/history/2026.12.63.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1588001642320760906) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/aa1e55b587f77c6057174efbaa0f0d9fb1dd6fcf)
+
+- **[2026.12.62 · Technische Aktualisierung](cmd/lindenbote/history/2026.12.62.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587975344239935499) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/7a4c0bc06154fdfa7d8c7a177b4f8497b605d90b)
+
 ## 30. Dezember 2026
+
+- **[2026.12.61 · Technische Aktualisierung](cmd/lindenbote/history/2026.12.61.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587963515791220829) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b7e04f1beba1dc6e2c3710d56825927dde0594d7)
+
+- **[2026.12.60 · Technische Aktualisierung](cmd/lindenbote/history/2026.12.60.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587959920404201493) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b7a0f9ebcd6cccbda6e7623dfd1f9589823dfbf7)
+
+- **[2026.12.59 · Markenmode, Maßarbeit, Inselkarten, Fahrphysik, Wetter und Waffen](cmd/lindenbote/history/2026.12.59.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587942937751199775) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/bedc60eb30290a4c24db25f2003d0d60c774f8a5)
 
 - **[2026.12.58 · Lindenholm läuft jetzt auch unter Linux](cmd/lindenbote/history/2026.12.58.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587833336234123428) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b7b8070ccb8a9ed0603a99bbef70716b8b4a2238)
 
