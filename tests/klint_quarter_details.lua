@@ -82,7 +82,7 @@ require("games.linden.klint.oldtown.portals")(k,shop,profile,shop.w,0,0)
 assert(pane)
 local marks = 0
 function mesh:triangle(x,y,z,u,v,w,a,b,c)
-    if math.min(y,v,b)<1 then return end
+    if math.min(y,v,b)>pane.top or math.max(y,v,b)<pane.bottom then return end
     assert(math.min(x,u,a)>pane.left and math.max(x,u,a)<pane.right)
     assert(math.min(y,v,b)>pane.bottom and math.max(y,v,b)<pane.top)
     assert(z==w and z==c and z>pane.z and z-pane.z<0.015)
@@ -90,7 +90,7 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c)
     marks = marks+1
 end
 require("games.linden.klint.quarters.ireland")[shop.address](k,shop)
-assert(marks>=8)
+assert(marks==11, "Expected two four-triangle gulls and three paint runs")
 
 -- A cup ring faces up and fits on the narrow stone shelf.
 function mesh:triangle(x,y,z,u,v,w,a,b,c)

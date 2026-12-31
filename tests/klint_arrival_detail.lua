@@ -23,6 +23,8 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c)
     self.count = self.count+1
 end
 function mesh:box() self.count = self.count+12 end
+function mesh:plant() end
+function mesh:still() end
 function mesh:tube(_,_,_,_,_,_,base,tip,n)
     assert(base>0 and tip>=0)
     self.count = self.count+n*(tip>0 and 4 or 2)
