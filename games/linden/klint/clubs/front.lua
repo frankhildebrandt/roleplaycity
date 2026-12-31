@@ -1,0 +1,96 @@
+local M = require("games.linden.scenery.materials")
+local Marks = require("games.linden.klint.clubs.marks")
+local threshold = require("games.linden.klint.clubs.threshold")
+local Front = {}
+local iron,brass = M.iron+0x2b2c33,M.iron+0xb08a58
+
+-- A narrow strip of glass between the slats reveals the coloured floor through the factory wall.
+local function louvers(k,s,b)
+    local glow = 0x18000000+b.ink
+    for i=0,9 do
+        local x = s*(2.53+i*0.44)
+        local h = 0.53+(i*7%5)*0.26
+        k:box(x,2.77-h/2,0.07,0.31,h,0.17,iron,-s*19)
+        k:box(x,2.78-h,0.16,0.25,0.039,0.052,i%3==0 and 0x189656ff or glow)
+    end
+    k:box(s*4.57,0.67,0.14,4.78,0.115,0.3,iron)
+    if k.detail>0 then return end
+    for i=0,6 do
+        k:box(s*(2.6+i*0.66),0.34,0.164,0.042,0.56,0.05,M.iron+0x575361)
+    end
+end
+
+-- Scalloped brass fanlights echo the upholstered alcoves inside the salon.
+local function fanlights(k,s,b)
+    local lamp = 0x18000000+b.ink
+    for i=1,3 do
+        local x = s*(1.46+i*1.57)
+        k:box(x,1.72,0.071,0.062,2.08,0.071,brass)
+        for side=-1,1,2 do
+            k:rod(x,1.73,0.08,x+side*0.72,2.52,0.08,0.027,brass)
+        end
+        k:post(x,1.61,0.148,0.078,0.39,lamp,0.116,8)
+        k:box(x,1.59,0.124,0.27,0.047,0.26,brass)
+    end
+    k:box(s*4.57,0.72,0.118,4.78,0.073,0.32,brass)
+    k:box(s*4.57,2.54,0.084,4.78,0.044,0.087,brass)
+end
+
+local function bay(k,s,b)
+    local record = b.mark=="record"
+    local metal = record and iron or brass
+    local x = s*4.57
+    k:box(s*1.67,1.36,0,1.14,2.72,0.22,M.iron+b.color)
+    k:box(x,0.34,0,4.76,0.68,0.29,M.iron+b.color)
+    k:box(x,1.71,0,4.72,2.09,0.014,M.pane+(record and 0xd6e3ff or 0xfff0d7))
+    for i=0,3 do k:box(s*(2.22+1.57*i),1.71,0,0.095,2.12,0.16,metal) end
+    k:box(s*6.96,1.37,0,0.14,2.74,0.3,metal)
+    if record then louvers(k,s,b) else fanlights(k,s,b) end
+end
+
+local function canopy(k,b)
+    local record = b.mark=="record"
+    local width = record and 6.4 or 8.3
+    local metal = record and iron or brass
+    local glow = 0x18000000+b.ink
+    k:bevel(0,3.22,0.88,width,0.93,1.55,M.iron+b.color,record and 0.048 or 0.19,0.044,true)
+    k:box(0,3.65,0.88,width+0.07,0.072,1.59,metal)
+    k:box(0,2.8,1.668,width-0.18,0.045,0.048,glow)
+    Marks[b.mark](k:at(0.66-width/2,3.235,1.693),glow)
+    for s=-1,1,2 do
+        k:box(s*0.76,2.746,1.08,0.74,0.042,0.096,glow)
+        k:rod(s*(width/2-0.32),3.7,1.4,s*(width/2-0.32),4.37,0,0.038,metal)
+    end
+end
+
+function Front.draw(k,p)
+    local b = p.brand
+    local ruby = b.mark=="stone"
+    k:box(0,3.28,0,14,1.22,0.27,M.iron+b.color)
+    for s=-1,1,2 do
+        if ruby then
+            -- The original red canopy, curtains and blade are part of Ruby Alley.
+            k:box(s*4.05,1.335,0.05,5.9,2.67,0.34,M.iron+b.color)
+        else
+            bay(k,s,b)
+        end
+        k:box(s*1.17,1.34,0,0.14,2.68,0.32,iron)
+        k:box(s*1.24,1.41,0.264,0.055,2.54,0.057,0x18000000+b.light)
+    end
+    k:box(0,2.75,0.12,2.6,0.16,0.36,iron)
+    if not ruby then canopy(k,b) end
+    threshold(k,p)
+    k:box(0,2.763,-17.953,0.86,0.354,0.095,M.iron+b.color)
+end
+
+function Front.label(fonts,p)
+    local o,b = p.origin,p.brand
+    if b.mark~="stone" then
+        local font = fonts[b.font]
+        local size = math.min(0.52,(b.mark=="record" and 4.1 or 5.86)/font:width(b.name,1,0.064))
+        font:sign(b.name,o.x+0.32,3.235,o.z+1.683,size,0,b.ink,0.064,3)
+    end
+    fonts.bold:sign("WC",o.x,2.76,o.z-17.891,0.204,0,b.ink,0.055)
+end
+
+return Front
