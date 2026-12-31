@@ -91,6 +91,20 @@ def panel(triangles, axis, coordinate):
 
 
 class WindowSills(unittest.TestCase):
+    def test_partition(self):
+        """Check the shared cap and both oak lips from the shop and the washroom."""
+        for lod in range(3):
+            for side, front in ((-1, "-x"), (1, "+x")):
+                x = 1.85 + side*.16
+                probes = [("+y", (1.85 + side*.105, .92, -1.7))]
+                if lod < 2:
+                    probes.extend([("+y", (x, .92, -1.7)), ("-y", (x, .838, -1.7)),
+                                   (front, (1.85 + side*.195, .87, -1.7)),
+                                   ("+z", (x, .87, -.46)), ("-z", (x, .87, -3.07))])
+                for face, point in probes:
+                    with self.subTest(lod=lod, face=face, point=point):
+                        self.assertEqual(layers("waescherei_ausbau", lod, face, point, .001), 1)
+
     def test_single_surface(self):
         """Probe both reveals and projecting lips along the outward normal of each window."""
         windows = [(-5.29, .98, -11.5, 0, -1), (-1.755, 2.15, -11.5, 0, -1),
