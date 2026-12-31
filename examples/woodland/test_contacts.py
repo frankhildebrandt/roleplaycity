@@ -39,7 +39,7 @@ def levels(name):
 class Woodland(unittest.TestCase):
     def test_surface_mapping(self):
         """Check each normal separately and measure both principal texel densities per triangle."""
-        for name in ("halle", "gatter", "buehne", "rangbank", "leuchtfeuer"):
+        for name in ("halle", "gatter", "abscheider", "buehne", "rangbank", "leuchtfeuer"):
             for lod, (xyz, normals, texels) in enumerate(levels(name)):
                 with self.subTest(model=name, lod=lod):
                     edges = np.diff(xyz, axis=1)
@@ -48,6 +48,8 @@ class Woodland(unittest.TestCase):
                     mapping = np.linalg.pinv(edges) @ np.diff(texels, axis=1)
                     major, minor = np.linalg.svd(mapping, compute_uv=False).T
                     self.assertTrue((major <= 4*minor).all())
+                    if name == "abscheider":
+                        self.assertGreater(minor.min(), 0)
                     if name == "halle":
                         width, height, depth = np.ptp(xyz, axis=1).T
                         roof = (depth > 17.8) & (height > .19) & (width > .04)
@@ -57,7 +59,7 @@ class Woodland(unittest.TestCase):
 
     def test_atlas_channels(self):
         """Check that the imported maps share a layout and carry real material variation."""
-        for name in ("halle", "gatter", "rundholz", "buehne", "rangbank", "leuchtfeuer"):
+        for name in ("halle", "gatter", "abscheider", "rundholz", "buehne", "rangbank", "leuchtfeuer"):
             model = asset(name)
             material, = model.doc["materials"]
             pbr = material["pbrMetallicRoughness"]
