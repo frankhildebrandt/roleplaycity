@@ -44,6 +44,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--profiles", type=Path, help="Write the Lua contact table for all pairs instead of GLBs.")
+    parser.add_argument("--treads", type=Path, help="Write the Lua table of heel seats for the step sounds instead of GLBs.")
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--pack", choices=PACKS)
     choice.add_argument("--extra", dest="pack", action="store_const", const="extra", help="Bake only the separate library for cuts 32–47.")
@@ -51,6 +52,10 @@ if __name__ == "__main__":
     if args.profiles:
         from footwear import profiles
         profiles.write(args.profiles)
+        sys.exit()
+    if args.treads:
+        from footwear import treads
+        treads.write(args.treads)
         sys.exit()
     args.output.mkdir(parents=True, exist_ok=True)
     bake("male", 1.81, args.output, args.pack)

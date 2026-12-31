@@ -229,7 +229,7 @@ include(cmake/launcher.cmake)
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.skin klint_homes.yielding glide street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
-              protocol controls identity face editor motion steering animation_turns idle playback audio sound network database contacts boards records loudspeaker phone capacity
+              protocol controls identity face editor motion steering animation_turns idle playback audio sound footsteps network database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
@@ -302,7 +302,7 @@ endforeach()
 set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos PROPERTIES TIMEOUT 90)
-set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+set_tests_properties(audio sound footsteps PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
 set_tests_properties(
     # World and arrivals
     world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment

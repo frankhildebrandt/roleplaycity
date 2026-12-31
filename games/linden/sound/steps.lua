@@ -1,39 +1,52 @@
-local Underfoot = require("games.linden.island.underfoot")
+local Shoes = require("games.linden.sound.shoes")
 local Wind = require("games.linden.environment.wind")
+local ground = require("games.linden.sound.ground")
 local min = math.min
-local heels = {[9] = true, [10] = true, [11] = true, [15] = true, [16] = true, [17] = true,
-               [18] = true, [19] = true, [27] = true, [28] = true, [29] = true, [31] = true}
 
--- Snow crunches like sand.
-local function surfaceBelow(bus, actor, avatar)
-    if not avatar.motion.openAir then return "inside" end
-    if bus.snow > 0.25 and Underfoot.snowy(actor.x, actor.z, avatar.motion.ground) then return "sand" end
-    return Underfoot.surface(actor.x, actor.z, bus.weather[4])
+-- Loudness of each kind of shoe. Hard soles set down the ball as a second contact with its own sound, loudness and pitch.
+local kinds = {
+    pin = {gain = 0.90, toe = "leather", share = 0.42, pitch = 1.28},
+    block = {gain = 1.00, toe = "leather", share = 0.50, pitch = 1.15},
+    leather = {gain = 0.80, toe = "leather", share = 0.50, pitch = 1.22},
+    boot = {gain = 1.00, toe = "boot", share = 0.55, pitch = 1.20},
+    sandal = {gain = 0.50, toe = "sandal", share = 0.75, pitch = 1.20},
+    sneaker = {gain = 0.42},
+    soft = {gain = 0.55},
+}
+local hard = {asphalt = true, paving = true, tile = true, wood = true, metal = true}
+local climate = {}
+
+-- The ball follows the heel sooner the faster somebody walks. A landing sets both down almost at once.
+local function roll(bus, kind, floor, force, pan, pitch, track, landed, speed)
+    local shoe = kinds[kind]
+    bus.bank:play("steps", kind .. floor, force * shoe.gain, pan, pitch)
+    if not shoe.toe then return end
+    track.toe = {at = bus.now + (landed and 0.03 or 0.15 / (1 + 0.45 * speed)), sound = shoe.toe .. floor,
+                 gain = force * shoe.gain * shoe.share, pan = pan, pitch = pitch * shoe.pitch}
 end
 
-local function footfall(bus, actor, avatar, volume, pan, track)
-    local look, landed = avatar.look, track.air
-    local cut = look.shoeCut or 1
-    local bare = cut == 1 and look.shoes == 4
-    local heelsOn = heels[cut]
-    local surface = surfaceBelow(bus, actor, avatar)
-    if surface == "inside" then surface = bare and "soft" or "wood" end
-    if surface == "stone" then
-        if bare then surface = "soft" elseif heelsOn then surface = "wood" end
-    end
-    local rate = (bare and 0.94 or heelsOn and 1.17 or 1) + min(0.1, actor.speed * 0.014)
-    local force = landed and 1.35 or 0.66 + min(0.55, actor.speed * 0.09)
-    if surface == "wet" then force = force * 0.76 end
+local function footfall(bus, world, actor, avatar, volume, pan, track, side)
+    local motion, landed = avatar.motion, track.air
+    climate.snow, climate.moisture = bus.snow, bus.weather[4]
+    local floor, puddle = ground(world, actor.x, actor.z, motion.ground, actor.state.floor or 0, motion.openAir, climate)
+    local kind = Shoes.of(avatar.look)
+    local pitch, force = 0.83, 1.35
     if not landed then
         track.strike = (track.strike + 7) % 17
-        rate = rate * (1 + (track.strike - 8) * 0.0035)
-        force = force * (1 + ((track.strike * 5) % 17 - 8) * 0.006)
+        pitch = (1 + min(0.1, actor.speed * 0.014)) * (1 - side * 0.025) * (1 + (track.strike - 8) * 0.0035)
+        force = min(1.2, 0.38 + actor.speed * 0.17) * (1 + ((track.strike * 5) % 17 - 8) * 0.012)
     end
-    bus.bank:play("steps", surface, volume * force * (bare and 0.56 or 0.86), pan, landed and 0.83 or rate)
+    force = force * volume * 0.86
+    if hard[floor] then
+        roll(bus, kind, floor, force * (puddle and 0.7 or 1), pan, pitch, track, landed, actor.speed)
+        if puddle then bus.bank:play("steps", "wet", force * 0.6, pan, pitch) end
+    else
+        bus.bank:play("steps", floor, force * (0.5 + 0.5 * kinds[kind].gain), pan, pitch)
+    end
 end
 
 -- Use each rendered foot's contact edge, including turning steps. A new pose is a baseline.
-local function contact(bus, actor, avatar, track, gain, pan)
+local function contact(bus, world, actor, avatar, track, gain, pan)
     local motion, state = avatar.motion, actor.state
     if state.depth then
         local phase = motion.swimming and motion.swimming.t or 0
@@ -43,19 +56,26 @@ local function contact(bus, actor, avatar, track, gain, pan)
             bus.bank:play("steps", "wet", gain*0.42, pan, 0.73)
         end
         track.pose, track.free, track.phase = motion, false, phase
+        track.toe = nil
         return
     end
     track.phase = nil
     local feet = motion.gait.feet
     local left, right = feet[1].planted, feet[2].planted
     local airborne = motion.leap.height > 0.03
+    if track.pose ~= motion then track.toe = nil end
+    local toe = track.toe
+    if toe and bus.now >= toe.at then
+        bus.bank:play("steps", toe.sound, toe.gain, toe.pan, toe.pitch)
+        track.toe = nil
+    end
     local free = not (state.car or state.bed or state.sitting or state.climb or state.ragdoll)
     if track.pose == motion and track.free and free and not airborne then
         local strike = (left and not track.left) or (right and not track.right)
         if track.air or (strike and actor.speed > 0.15 and bus.now - track.hit >= 0.105) then
             local side = track.air and 0 or left and not track.left and -1 or 1
             if bus.listener == actor then pan = side * 0.10 end
-            footfall(bus, actor, avatar, gain, pan, track)
+            footfall(bus, world, actor, avatar, gain, pan, track, side)
             track.hit = bus.now
         end
     end
@@ -81,7 +101,7 @@ return function(bus, actors, avatars, world)
                 track.carry = actor.state.carry
                 bus.bank:play("action", track.carry and "take" or "drop", 0.72 * gain, pan)
             end
-            contact(bus, actor, avatar, track, gain, pan)
+            contact(bus, world, actor, avatar, track, gain, pan)
         else
             bus.people[id] = nil
         end

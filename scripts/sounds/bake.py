@@ -6,14 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
+import steps
+
 RATE = 24000
-STEPS = {
-    "stone": ("sohlen", (0.32, 1.34, 2.37, 3.36, 4.35)),
-    "wood": ("sohlen", (6.37, 7.48, 8.52, 9.59, 10.61, 11.60)),
-    "soft": ("sohlen", (12.79, 14.25, 15.39, 16.52, 17.63)),
-    "grass": ("felder", (0.83, 2.37, 3.97, 5.61)),
-    "gravel": ("felder", (7.29, 8.16, 10.31, 11.03, 11.88)),
-    "sand": ("felder", (13.50, 14.29, 15.09, 15.91, 16.65, 17.45)),
+SPLASHES = {
     "wet": ("bewegung", (0.711, 1.36, 1.96, 2.53, 3.09, 3.69, 4.28)),
 }
 SHOTS = {
@@ -306,6 +302,7 @@ CALCULATED = {
     "ringklassik": telephone,
     "ping": ping,
     "wecker": buzzer,
+    **steps.clips(),
 }
 
 
@@ -318,7 +315,7 @@ def bake(files, folder):
     folder.mkdir(exist_ok=True, parents=True)
     calculate(folder)
     source = {key: read(path) for key, path in files.items()}
-    for material, (key, cues) in STEPS.items():
+    for material, (key, cues) in SPLASHES.items():
         for i, t in enumerate(cues, 1):
             render(folder, f"{material}{i}", cut(source[key], t - 0.017, t + 0.35))
     for name, (key, *cues) in {**SHOTS, **LOOPS}.items():
@@ -327,8 +324,14 @@ def bake(files, folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("takes", type=Path, help="directory with the original WAVs named by take")
+    parser.add_argument("takes", type=Path, nargs="?", help="directory with the original WAVs named by take")
+    parser.add_argument("--steps", action="store_true", help="only calculate the steps, which need no recording")
     parser.add_argument("--out", type=Path, default=Path("assets/sounds"))
     args = parser.parse_args()
-    names = {src[0] for src in {**STEPS, **SHOTS, **LOOPS}.values()}
+    if args.steps:
+        calculate(args.out, steps.clips())
+        parser.exit()
+    if not args.takes:
+        parser.error("the recorded effects need the original takes")
+    names = {src[0] for src in {**SPLASHES, **SHOTS, **LOOPS}.values()}
     bake({name: args.takes / f"{name}.wav" for name in names}, args.out)
