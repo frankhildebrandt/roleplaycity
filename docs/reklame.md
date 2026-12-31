@@ -160,9 +160,10 @@ auf der Blende über der Theke.
 | Novak Watch | Zifferblatt | #213a39 | #d9c38b | Grotesk |
 
 [**Ruby Alley**](../games/linden/klint/nightlife.lua) in Slate Row hat vier
-Eingänge zur Straße. Der fünfte Betrieb liegt
-im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten bei Dämmerung
-ein. Die Lowell Bar öffnet sich zur East Cut Avenue.
+Eingänge zur Straße. Die Lowell Bar und die Varieté-Bar Ruby Rooms öffnen
+sich zur East Cut Avenue. Die Gasse neben Ruby Rooms führt zu Harlan Peep
+Show im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten
+bei Dämmerung ein.
 
 | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- |
@@ -171,6 +172,20 @@ ein. Die Lowell Bar öffnet sich zur East Cut Avenue.
 | The Revue | Fächer | #27232a | #e9bf91 | Grotesk |
 | Brass Pole Club | Stange im Ring | #33262b | #dfad66 | Grotesk |
 | Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |
+
+Die drei [Nachtclubs](../games/linden/klint/clubs/sites.lua) haben jeweils
+eine Bar und ein DJ-Pult. In **Ruby Rooms**, 7 East Cut Avenue, säumen
+rote Vorhänge die niedrige Varietébühne. Im Tanzclub **Aftercut** in
+Press Lane wiederholt die Tanzfläche die beiden versetzten Plattenhälften
+vom Vordach. Türkis und Violett leuchten zwischen den Stahllamellen.
+Am Salon **Velvet Finch** in Crown Point sitzt der goldene Fink über
+dem Eingang westlich der Bushaltestelle. Die Messingfächer der Fenster
+kehren in den Sitznischen rund ums Parkett wieder.
+
+| Betrieb | Adresse | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Aftercut | 21 Civic Avenue | Versetzte Schallplattenhälften | #1c203c | #57f5d5 | Grotesk |
+| Velvet Finch | 9 Crown Street | Fink auf einem Zweig | #143635 | #f5cc81 | Antiqua |
 
 Die sieben [begehbaren Lokale](../games/linden/klint/hospitality/sites.lua)
 haben jeweils einen Gastraum mit Sitzplätzen, ein Büro und ein WC.
