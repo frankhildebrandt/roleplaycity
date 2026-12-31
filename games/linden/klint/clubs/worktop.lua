@@ -76,14 +76,14 @@ local function place(self,arm,hand,...)
     Hands.apply(pose,arm.name,sign,hand.shape)
 end
 
--- Lean over the surface, plant both hands and let the eyes lead the head.
-function Worktop:pose(lean,yaw,pitch)
+-- Lean over the surface, plant both hands and let the eyes lead the head. "aside" turns the head alone.
+function Worktop:pose(lean,yaw,pitch,aside)
     local m = self.motion
     m.pose:turn("spine_01",-lean,0.12*yaw,0)
     local ox,oy,oz,inside = chest(m.pose)
     place(self,m.arms.left,self.left,ox,oy,oz,inside)
     place(self,m.arms.right,self.right,ox,oy,oz,inside)
-    Pose.focus(m.pose,m.face,1,pitch+lean,0.88*yaw,0)
+    Pose.focus(m.pose,m.face,1,pitch+lean,0.88*yaw+(aside or 0),0)
 end
 
 return Worktop

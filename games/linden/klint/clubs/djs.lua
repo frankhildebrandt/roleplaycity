@@ -5,7 +5,7 @@ local Avatar = require("games.linden.avatar")
 local Look = require("games.linden.character.look")
 local Pose = require("games.linden.character.interactions.pose")
 local DJs = Staff.crew()
-local sin,max = math.sin,math.max
+local atan,sin,max = math.atan2,math.sin,math.max
 
 local residents = {
     rubyrooms={body=2,skin=3,age=2,hair=9,color=4,outfit=1,trousers=3,dye=3,pants=8,earL=3,earR=3},
@@ -16,13 +16,18 @@ local residents = {
 -- What each hand works on: metres outwards from the middle of the body, above the booth floor and ahead.
 -- "record" is a spot near the rim. The other hand changes between two controls, "from" and "to",
 -- with its fingers turned inwards by "turn". The middle fingertip lands 8 mm ahead of these points.
+-- "show" is the turn to something worth a look between two tasks. "nod" replaces the quicker beat of the head.
 local decks = {
     -- Jo runs a single turntable. The left hand changes between its start button and the near rim.
+    -- Her glance goes to the microphone on the stage, 1.92 m to the left and 6.33 m ahead.
     rubyrooms={cue="right",mix="left",lean=0.27,turn=0.4,record={0.24,0.996,0.51},
-        from={-0.027,0.966,0.439},to={-0.1,0.996,0.475}},
-    -- A fader and the headphone knob in line with it at the edge of the mixer.
+        from={-0.027,0.966,0.439},to={-0.1,0.996,0.475},
+        show=atan(1.92,6.33)},
+    -- A fader and the headphone knob in line with it at the edge of the mixer. Cam nods once a second, twice in every
+    -- step of the dancers.
     aftercut={cue="right",mix="left",lean=0.2,turn=0.08,record={0.12,1.156,0.56},
-        from={0.306,1.13,0.602},to={0.306,1.1385,0.443}},
+        from={0.306,1.13,0.602},to={0.306,1.1385,0.443},
+        nod=2*math.pi},
     velvetfinch={cue="left",mix="right",lean=0.17,turn=0.08,record={0.2,1.156,0.55},
         from={0.321,1.13,0.572},to={0.321,1.1385,0.413}},
 }
@@ -54,7 +59,7 @@ local function mix(work,hand,from,to,turn,t)
     return Pose.pulse(u,2.2,2.8,4.1,4.9)+Pose.pulse(u,6.5,7.1,8.2,9)
 end
 
--- Nod to the record, follow the busy hand and check the dance floor now and then.
+-- Nod to the record, follow the busy hand and check the dance floor or the show now and then.
 function DJs.perform(set,time)
     local a,v,deck,t = set.actor,set.avatar,set.deck,time+set.phase
     v:animate(a,time)
@@ -68,8 +73,10 @@ function DJs.perform(set,time)
     local turn,tilt = work:sight(control)
     yaw,pitch = yaw+(turn-yaw)*busy,pitch+(tilt-pitch)*busy
     local glance = max(0,sin(0.63*t))^4
-    yaw,pitch = yaw*(1-glance)+0.17*sin(1.7*t)*glance,pitch+(-0.09-pitch)*glance
-    work:pose(deck.lean+0.012*beat,yaw,pitch+0.05*beat)
+    local sway = 0.17*sin(1.7*t)
+    yaw,pitch = yaw*(1-glance)+sway*glance,pitch+(-0.09-pitch)*glance
+    local nod = deck.nod and sin(deck.nod*time) or beat
+    work:pose(deck.lean+0.012*beat,yaw,pitch+0.05*nod,deck.show and glance*(deck.show-sway))
     set.time = time
 end
 
