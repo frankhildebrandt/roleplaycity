@@ -133,13 +133,14 @@ end
 -- the swing and follow the supporting sole until the dancer has returned to idle.
 local function ledge(body, x, z, yaw, options)
     options = options or {}
-    local platform = {height = function(_, u, v) return u < 0 and v < 0 and 0.15 or 0 end}
+    local facing = options.facing or 1
+    local platform = {height = function(_, u, v) return u < 0 and v * facing < 0 and 0.15 or 0 end}
     local sole = options.cut and Last(body, options.cut)
     local f = Figure.new(body, {walk = options.walk or 1}, platform, options.height, sole)
     local p, raised, travel = f.player, 0, 0
     -- Let the idle shift carry the pelvis over the edge before the first beat.
     p.id, p.x, p.z, p.yaw = 2, x, z or -1, yaw or 0
-    f:run(3.2, 30)
+    f:run(options.wait or 3.2, 30)
     local start = f:distance("foot_l", "foot_r")
     assert(Acts.play(p, play))
     p.state.wave = p.state.wave - (options.age or 0)
@@ -199,3 +200,7 @@ ledge(2, 0.05, -1, math.rad(270), {walk = 5, height = 1, age = 0.067, stop = 114
 -- After a break in visibility the normal stance fits. Discard stale footprints.
 local resumed = {walk = 4, height = 1, age = 0.38, gap = 0.38, stop = 114}
 assert(ledge(2, 0.05, -1, math.rad(270), resumed) > 0.08)
+
+-- A figure seen for just one frame can already be transferring weight at either corner.
+ledge(2, 0.11, -0.08, math.pi / 2, {walk = 4, age = 0.067, wait = 1 / 30})
+ledge(1, -0.09, 0.06, math.pi, {walk = 4, age = 0.067, wait = 1 / 30, facing = -1})
