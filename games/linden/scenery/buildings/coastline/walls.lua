@@ -155,8 +155,7 @@ function Walls.draw(k, p)
     local weathered = p.wall >= Materials.exterior(Materials.plaster)
     footing(k, p, weathered)
     for _, pipe in ipairs(Downpipes.coastline(k.b, p.w, p.d)) do
-        k:box(pipe[1], p.eave/2, pipe[2], 0.082, p.eave-0.318, 0.084, k.iron)
-        if weathered and pipe[3] > 0 then outlet(k, pipe) end
+        outlet(k, pipe, p.eave-0.159)
     end
 end
 

@@ -22,16 +22,22 @@ local function fillet(k, x, z, length)
     end
 end
 
--- Foot traffic bevels the 147 mm tread. Coarse aggregate shows through the riser.
+-- The chipped nosing tapers into the 147 mm tread and the riser along its entire perimeter.
 local function nosing(k, x, z)
-    local l, r = x-0.179, x+0.166
-    k:tri(l,0.154,z-0.01, r,0.154,z-0.008, x-0.095,0.151,z-0.093, worn)
-    k:tri(x-0.095,0.151,z-0.093, r,0.154,z-0.008, x+0.036,0.151,z-0.063, worn)
-    k:tri(l,0.154,z-0.01, l,0.143,z, r,0.143,z, grit)
-    k:tri(l,0.154,z-0.01, r,0.143,z, r,0.154,z-0.008, worn)
-    k:tri(l,0.143,z, x-0.059,0.091,z, x+0.028,0.143,z, grit)
-    k:tri(x-0.059,0.091,z, x+0.053,0.121,z, x+0.028,0.143,z, stone)
-    k:tri(x+0.028,0.143,z, x+0.053,0.121,z, r,0.143,z, worn)
+    local l, r, back = x-0.179, x+0.166, z-0.001
+    local a, b, c, d = x-0.11, x+0.087, x-0.121, x+0.074
+    k:tri(l,0.146,back, a,0.152,z-0.004, x-0.095,0.146,z-0.094, worn)
+    k:tri(a,0.152,z-0.004, b,0.151,z-0.003, x-0.095,0.146,z-0.094, worn)
+    k:tri(x-0.095,0.146,z-0.094, b,0.151,z-0.003, x+0.036,0.146,z-0.054, worn)
+    k:tri(b,0.151,z-0.003, r,0.146,back, x+0.036,0.146,z-0.054, grit)
+    k:tri(l,0.146,back, c,0.143,z+0.005, a,0.152,z-0.004, grit)
+    k:tri(a,0.152,z-0.004, c,0.143,z+0.005, d,0.144,z+0.006, grit)
+    k:tri(a,0.152,z-0.004, d,0.144,z+0.006, b,0.151,z-0.003, worn)
+    k:tri(b,0.151,z-0.003, d,0.144,z+0.006, r,0.146,back, grit)
+    k:tri(l,0.146,back, x-0.059,0.091,back, c,0.143,z+0.005, stone)
+    k:tri(c,0.143,z+0.005, x-0.059,0.091,back, d,0.144,z+0.006, grit)
+    k:tri(x-0.059,0.091,back, x+0.053,0.121,back, d,0.144,z+0.006, stone)
+    k:tri(d,0.144,z+0.006, x+0.053,0.121,back, r,0.146,back, worn)
 end
 
 return function(k, p, weathered)
@@ -44,5 +50,5 @@ return function(k, p, weathered)
     elseif p.form == "hip" or p.form == "cape" then
         fillet(k, side*0.71, z+0.06, length)
     end
-    if weathered then nosing(k, x+side*(0.1+seed%7*0.044), z+0.456) end
+    if weathered then nosing(k, x+side*(0.1+seed%7*0.044), z+0.448) end
 end
