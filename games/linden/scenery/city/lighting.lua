@@ -53,7 +53,7 @@ function Lighting.line(k, item)
                 k:tri(x,y,z, u,v,w, a,b,w+0.115, tint)
             end)
         elseif i < 20 and k.detail < 2 then
-            k:box(u,v-0.052,w, 0.074,0.192,0.074,steel)
+            k:post(u,v-0.12,w, 0.049,0.164,steel,0,4)
             k:oval(u,v-drop,w, 0.095,0.121,0.095,4,glass)
         end
         x, y, z = u, v, w
