@@ -161,7 +161,7 @@ local function morphs(look)
 end
 
 -- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
-local function surface(file, body, ink, group)
+local function surface(file, body, ink, group, preparing)
     if file == Fabrics.texture then
         fabricAtlas = fabricAtlas or Surface.new(directory .. file)
         return fabricAtlas
@@ -169,10 +169,11 @@ local function surface(file, body, ink, group)
     if group and ink and ink.draft and not ink.draft:touches(group) then ink = ink.original end
     if type(ink) == "table" then
         local layered = ink.canvas or ink.draft
-        if not layered then return surface(file, body, ink.base) end
+        if not layered then return surface(file, body, ink.base, group, preparing) end
         ink.textures = ink.textures or setmetatable({}, {__mode="v"})
         local name = file or "canvas"
         local key = body .. ":" .. name
+        if preparing then return ink.textures[key] ~= nil or Surface.prepare(directory .. file) end
         if not ink.textures[key] then
             ink.textures[key] = Surface.new(file and directory .. file or "", body, ink.base,
                                             layered, ink.draft or layered, ink.draft ~= nil)
@@ -187,11 +188,39 @@ local function surface(file, body, ink, group)
     end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
+    if preparing then return surfaces[key] ~= nil or Surface.prepare(directory .. file) end
     if not surfaces[key] then
         local path = directory .. file
         surfaces[key] = key == file and Surface.new(path) or Surface.new(path, body, ink)
     end
     return surfaces[key]
+end
+
+local function skinFile(look)
+    return bodies[look.body] .. complexion[look.skin][1] .. look.age .. ".jpg"
+end
+
+-- Keep the two base rigs and the default faces ready for a covered first frame.
+local defaults
+function Wardrobe.warm(loading)
+    if defaults then return end
+    defaults = {surface(clothes[4] .. ".jpg")}
+    for id, body in ipairs(bodies) do
+        rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
+        local look = Look.neutral()
+        look.body = id
+        defaults[#defaults + 1] = surface(skinFile(look))
+        loading:pulse()
+    end
+end
+
+function Wardrobe.photos(look)
+    local file = skinFile(look)
+    return {body = look.body, face = file, layers = "layers-" .. file}
+end
+
+function Wardrobe.available(photos, ink, layers)
+    return surface(layers and photos.layers or photos.face, photos.body, ink, nil, true)
 end
 
 function Wardrobe.fit(look, ink)
@@ -260,7 +289,7 @@ function Wardrobe.fit(look, ink)
         Dyes.apply(add(name, "strands.png", 8, dye, shape, rigs[library]), look, name, tips)
     end
     local tone = complexion[look.skin]
-    local skin = body .. tone[1] .. look.age .. ".jpg"
+    local skin = skinFile(look)
     local function lowerSkin()
         return surface("layers-" .. skin, look.body, ink, look.studio and 6)
     end

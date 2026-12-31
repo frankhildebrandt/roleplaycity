@@ -48,8 +48,24 @@ return function(renderer)
         assert(avatar.look.top == 278)
         finish(avatar, p)
         change(p, 16)
-        assert(not p.cropJobs)
+        assert(not p.cropJobs and not p.cropSkin)
         finish(avatar, p)
+
+        -- A request may still be decoding when the network replaces the entire look.
+        local look = Look.decode(p.state.look)
+        look.top, look.age, look.skin = 271, 3, 5
+        p.state.look = Look.encode(look)
+        Avatar.prepare(p, false)
+        local old = p.cropSkin.face
+        Avatar.canShow(p)
+        look.age, look.skin = 2, 3
+        p.state.look = Look.encode(look)
+        Avatar.prepare(p, false)
+        assert(old ~= p.cropSkin.face)
+        local start = clock.now()
+        while not Avatar.canShow(p) do assert(clock.now() - start < 5) end
+        finish(avatar, p)
+        assert(avatar.look.age == 2 and avatar.look.skin == 3 and not p.cropSkin)
     end
     -- Keep the camera fixed to compare both sides of the distance threshold at readable scale.
     local draw = Avatar.draw

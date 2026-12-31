@@ -1,4 +1,5 @@
 #include "rig.hpp"
+#include "skin_photos.hpp"
 #include "cloth/pattern.hpp"
 #include "cloth/workshop.hpp"
 #include "body_hair.hpp"
@@ -32,6 +33,7 @@
 #include <utility>
 
 namespace {
+rpc::SkinPhotos photos;
 std::vector<Vector2> readLine(const sol::table& values) {
     std::vector<Vector2> line;
     for (std::size_t i = 1; i < values.size(); i += 2)
@@ -281,7 +283,7 @@ Surface::Surface(const Surface& cloth, SheerMap& below) : map(cloth.map), sheet(
 }
 
 Surface::Surface(const std::string& path, int body, const std::string& code) {
-    MeshImage pixels(LoadImage(path.c_str()));
+    MeshImage pixels(photos.take(path));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load texture " + path);
     upload(pixels.image, body, code);
 }
@@ -306,7 +308,7 @@ Surface::Surface(const std::string& path, int body, const std::string& code, con
                  const InkCanvas& draft, bool pending) {
     MeshImage pixels(path.empty() ? GenImageColor(InkCanvas::side, InkCanvas::side, WHITE)
                      : pending ? fitting(path)
-                               : LoadImage(path.c_str()));
+                               : photos.take(path));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load tattoo surface");
     if (!code.empty()) applyTattoos(pixels.image, body, code);
     layers.compose(pixels.image, &draft);
@@ -470,6 +472,7 @@ void bindRig(sol::state& lua) {
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&, bool)>(),
+                              "prepare", [](const std::string& path) { return photos.prepare(path); },
                               "patterns", &Surface::patterns, "forget", &Surface::forget);
     lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
                                [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front,

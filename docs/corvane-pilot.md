@@ -74,6 +74,14 @@ die sichtbaren fremden Schnitte in die Warteschlange. Die Netzwerkgrenze bleibt 
 Gleiche Aufträge teilen ein Ergebnis. Der Worker verarbeitet ausschließlich neutrale Geometrie.
 Lua, Anpassung an die Figur und GPU-Upload bleiben auf dem Hauptthread.
 
+Beim Laden hält der Client beide Grundmodelle, die beiden Standardgesichter und
+das Übergangsshirt bereit. Für die zwei nächsten wartenden Figuren dekodiert
+[SkinPhotos](../native/graphics/skin_photos.hpp) bis zu vier JPEGs parallel.
+Anfragen für dasselbe Bild teilen sich die Arbeit. Bei einem Wechsel werden nur
+abgeschlossene Aufträge verdrängt. Die Zuordnung von Tattoos und das Hochladen
+übernimmt der Hauptthread. Wenn das Gesicht noch fehlt, wartet die neue Figur
+mit dem ersten Aufbau. Die nächste Figur kann ihre Bilder schon vorbereiten.
+
 Beim Laden, nach großen Sprüngen, für Aufnahmen und für die eigene Figur darf die Anprobe
 auf das Ergebnis warten. Im laufenden Spiel übernimmt der Client pro Bild höchstens ein
 vorbereitetes fremdes Crop-Outfit. Dabei wird die nächste wartende Figur zuerst aufgebaut.
@@ -368,7 +376,41 @@ an und wartet einschließlich GPU-Synchronisation. Bei 278 auf Körper 2 waren e
 und 27,95 ms. Die Vorarbeit allein garantiert also keine 60 Bilder pro Sekunde.
 Die Werte sind lokale Stichproben bei parallel laufenden Tests.
 
-### Zehn gleichzeitige Ankünfte
+### Zehn gleichzeitige Ankünfte mit vorbereiteten Hauttexturen
+
+Vergleich gegen `0585cf22` im Metal-Release-Build. Je ein Lauf mit leerem
+Schnittcache und nach Neustart mit demselben Cache, ohne Leeren des Systemcaches.
+Beide Builds verwenden dieselbe Testszene und dieselben Spielerzustände.
+`varied` kombiniert beide Körper mit drei Altersstufen und drei Hauttexturen.
+Die erste Zeit misst das längste CPU-seitige Rendern der ganzen Szene ohne
+GPU-Synchronisation. Die anderen Zeiten laufen ab dem ersten Renderaufruf nach
+dem Empfang der Spielerdaten. Alle Werte in ms, jeweils vorher → nachher.
+
+| Szene | Cache | Spitze | Erste Figur | Alle angezogen |
+| --- | --- | ---: | ---: | ---: |
+| Standard | leer | 53,26 → 15,41 | 44,61 → 15,26 | 171,60 → 91,56 |
+| Standard | warm | 55,60 → 15,40 | 51,04 → 13,20 | 157,71 → 89,80 |
+| Gemischt | leer | 53,85 → 18,56 | 45,06 → 40,44 | 436,34 → 171,16 |
+| Gemischt | warm | 55,51 → 18,80 | 52,38 → 38,10 | 425,97 → 169,20 |
+
+Im Standardfall erschien die erste Figur im ersten Bild. Gemischt brauchte der
+Client bei leerem Cache acht Bilder bis zur ersten sichtbaren Figur, insgesamt
+27 statt elf Bilder bei kürzerer Gesamtdauer. Die Spitze liegt hier weiterhin
+über dem Budget von 16,67 ms bei 60 Hz. Die Ladephase für Figuren und Kleidung
+stieg von 154–156 auf 211–214 ms. Die maximale residente Prozessgröße laut
+`/usr/bin/time -l` stieg in den Standardläufen um 32–35 MiB, bei gemischten
+Figuren um 101–153 MiB. Das ist der Spitzenwert des gesamten Prozesses.
+
+```sh
+for scene in normal varied; do
+    export RPC_CROP_CACHE="$(mktemp -d)"
+    for pass in cold warm; do
+        /usr/bin/time -l build/roleplaycity check3d loading arrivals "$scene"
+    done
+done
+```
+
+### Frühere Messung ohne vorbereitete Hauttexturen
 
 `check3d loading arrivals` speist nach dem ersten Stadtbild zehn simulierte Spieler
 mit den zehn Schnitten in den Client ein und entfernt sie anschließend. Die Probe prüft

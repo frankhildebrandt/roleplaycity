@@ -90,6 +90,15 @@ end
 -- Start CPU work as soon as the network look arrives, before terrain streaming and GPU submission.
 if pilot then
     local Outfit = require("games.linden.character.outfit")
+    Avatar.warm = Wardrobe.warm
+
+    function Avatar.canShow(player)
+        if not player.cropSkin then return true end
+        local face = Wardrobe.available(player.cropSkin, player.ink)
+        Wardrobe.available(player.cropSkin, player.ink, true)
+        return face
+    end
+
     function Avatar.pending(player)
         return player.cropJobs ~= nil
     end
@@ -97,10 +106,12 @@ if pilot then
     function Avatar.prepare(player, priority)
         local code = player.state.look
         if player.state.duty or player.studio then
-            player.cropCode, player.cropJobs = nil, nil
+            player.cropCode, player.cropJobs, player.cropSkin = nil, nil, nil
         elseif player.cropCode ~= code then
             player.cropCode = code
-            player.cropJobs = Outfit.prepare(Look.decode(code), priority)
+            local look = Look.decode(code)
+            player.cropJobs = Outfit.prepare(look, priority)
+            player.cropSkin = player.cropJobs and not priority and Wardrobe.photos(look) or nil
         end
     end
 end
@@ -117,7 +128,8 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
     local kit = player.kcpd or KCPD.kit(player)
     local replace = self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
     local jobs = player.cropCode == code and player.cropJobs
-    local waiting = jobs and not immediate and (deferFit or not ready(jobs))
+    local waiting = jobs and not immediate and (deferFit or not ready(jobs)
+        or player.cropSkin and not Wardrobe.available(player.cropSkin, player.ink, true))
     local applied = jobs and not waiting
     if (self.code ~= code or replace or self.provisional) and (not waiting or not self.look) then
         local look = Look.decode(code)
@@ -136,7 +148,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
         self.coat = Coat.new(self.parts, look, self.coat, time)
         self.look, self.code, self.duty, self.gear, self.kit = look, code, duty, gear, kit
     end
-    if applied then player.cropJobs = nil end
+    if applied then player.cropJobs, player.cropSkin = nil, nil end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
