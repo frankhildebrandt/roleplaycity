@@ -14,7 +14,7 @@ local function shoot(phase, i)
     return a, 0.48 + 0.05*sin(a*3.1), 0.80 + 0.22*sin(phase*1.7 + i*2.1)
 end
 
--- Raise a flower just clear of the leaves of its shoot and lead the stem back down between them.
+-- Raise a flower just clear of the leaves of its shoot. Its stem grows out of the earth, so no open end shows.
 local function flower(g, x, y, z, r, phase, i, colors, near)
     local a, reach, height = shoot(phase, i)
     local u, v = r*cos(a), r*sin(a)
@@ -22,14 +22,14 @@ local function flower(g, x, y, z, r, phase, i, colors, near)
     local rise, size = 0.89 + 0.06*sin(a*5.3), r * (0.205 + 0.02*sin(a*7))
     if not near then return Bloom.far(g, px,py,pz, a, rise, size, colors) end
     local ex, ey, ez = Bloom.open(g, px,py,pz, a, rise, size, colors)
-    Wood.branch(g, x+reach*0.6*u,y+height*0.3*r,z+reach*0.6*v, ex,ey,ez, r*0.05, stem)
+    Wood.branch(g, x+reach*0.6*u,y-0.1*r,z+reach*0.6*v, ex,ey,ez, r*0.05, stem)
 end
 
 local function bud(g, x, y, z, r, phase, i, colors)
     local a, reach, height = shoot(phase, i)
     local b = a + 0.8
     local ex, ey, ez = Bloom.bud(g, x+0.6*r*cos(b),y+(height+0.26)*r,z+0.6*r*sin(b), b, 0.85, r*0.17, colors)
-    Wood.branch(g, x+reach*r*cos(a),y+height*0.3*r,z+reach*r*sin(a), ex,ey,ez, r*0.04, stem)
+    Wood.branch(g, x+reach*r*cos(a),y-0.1*r,z+reach*r*sin(a), ex,ey,ez, r*0.04, stem)
 end
 
 -- Overlapping sprays cover the shoots. Folded leaves break up their outline above and lie across the rim below.
