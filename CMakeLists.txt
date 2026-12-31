@@ -111,6 +111,13 @@ target_include_directories(projection-test PRIVATE native)
 target_link_libraries(projection-test PRIVATE raylib)
 add_test(NAME projection COMMAND projection-test)
 
+add_executable(textile-test tests/textile.cpp native/graphics/noise.cpp)
+target_compile_features(textile-test PRIVATE cxx_std_20)
+target_include_directories(textile-test PRIVATE native)
+# Only the noise itself, without the texture of the OpenGL renderer.
+target_compile_definitions(textile-test PRIVATE RPC_GPU)
+add_test(NAME textile COMMAND textile-test)
+
 add_library(rpc-cloth STATIC
     native/graphics/cloth/disk.cpp
     native/graphics/cloth/workshop.cpp
