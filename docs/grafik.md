@@ -118,7 +118,7 @@ Nach einem Schauer trocknet die Südseite früher als die Nordseite. Bei Starkre
 
 ### Tiefe in Stein und Kies
 
-Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. In [material_list.glsl](../shaders/material_list.glsl) legt `depthOf` die Tiefe fest, 1,2 cm für Ziegel, Pflaster und Erde, 3 cm für Schotter und 4 cm für Fels. Putz, Holz und Beton behalten ihr Oberflächenrelief ohne Tiefenversatz.
+Mit **O → Effekte → Tiefe in Stein und Kies** verschieben sich Fugen und Steine beim Vorbeigehen gegeneinander, und tiefe Stellen verschwinden hinter hohen. [materials.glsl](../shaders/materials.glsl) verfolgt dafür den Blick durch die Höhenkarte des Materials. In [material_list.glsl](../shaders/material_list.glsl) legt `depthOf` die Tiefe fest. Sie beträgt 1,2 cm für Ziegel, Klinkerpflaster und Erde, 3 cm für Schotter und 4 cm für Fels. Putz, Holz und Beton behalten ihr Oberflächenrelief ohne Tiefenversatz.
 
 Auf [Fels, Erde und Kies](naturmaterialien.md) geht das Muster von der Oberseite in die Flanken über. An [Bodenübergängen](bodenmischung.md) mischt der Shader die Schichten nach ihrer Höhe. Pro Bildpunkt sucht er höchstens einmal in der Höhenkarte nach der sichtbaren Stelle, auch wenn am Straßenrand Schotter auf Erde und Fels trifft.
 
@@ -128,7 +128,7 @@ Die höchsten Steine liegen auf der Fläche des Meshes, deshalb stehen Füße un
 
 Mit **O → Effekte → Bestoßene Kanten** sind Kanten aus Stein, Ziegel und Putz abgenutzt. Eine schmale, helle Linie zieht sich an ihnen entlang, und hier und da ist ein Stück bis 5,5 cm Tiefe herausgebrochen. Vor dem Himmel oder einer Wand dahinter wird der Umriss unregelmäßig. Das Mesh und die Kollision bleiben gerade.
 
-[chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet, und verschiebt dort das fertige Licht. Wo etwas fehlt, entscheidet Rauschen am Ort in der Welt. Deshalb wandert der Schaden nicht mit der Kamera, und alle sehen denselben. Gewölbte Flächen haben keine Kante. Ab 16 m läuft der Effekt aus, nach 26 m endet er.
+[chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet. An einer Ecke übernimmt der Shader Licht von der Nachbarfläche nur bei ähnlicher Farbe und Bruchneigung. Das Muster bleibt beim Vorbeigehen am selben Ort. Ab 16 m läuft der Effekt aus, nach 26 m endet er. [Kanten und Bodenkontakt](kantenkontakte.md) erklärt auch, wie der Kontaktschatten auf schrägen Flächen bleibt.
 
 Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
 
@@ -460,6 +460,10 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 | Nasses Fenster aus 2 m | 66 ms | +1,8 ms |
 | Nullmessung, beide Male mit Effekt | 57 ms | +0,3 ms |
 
+### Pfützen
+
+Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
+
 ### Ablaufender Regen
 
 ![Tropfen fallen von der Markise des Cafés, zwei Fallrohre entleeren sich auf den Gehweg, im Rinnstein läuft Wasser zum Gully](wetter/ablauf.jpg)
@@ -490,9 +494,9 @@ Der Test [`shimmer`](../tests/shimmer.lua) prüft das Bild, `test heat` Uhrzeit,
 
 ### Spuren am Boden
 
-Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
+Mit **O → Welt → Spuren am Boden** hinterlassen Schuhe und Reifen Mulden in Sand, Erde und Schnee. Auf hartem Grund tragen sie Wasser und Schmutz weiter. Jede Sohle und jeder Hinterreifen verliert dabei mit jedem Schritt oder Meter einen Teil der Ladung. Im Stand trocknet der Wasserfilm weiter, Schmutz bleibt am Reifen. Bei starkem Bremsen kann Gummi auf dem Asphalt zurückbleiben. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
 
-Jeder Client findet die Spuren im Umkreis von 26 m selbst, aus dem Moment, in dem ein Fuß aufsetzt, und dem Weg der Hinterräder. Über das Netz geht nichts. [feet.lua](../games/linden/scenery/marks/feet.lua) und [tyres.lua](../games/linden/scenery/marks/tyres.lua) melden sie:
+Jeder Client verfolgt selbst, wo ein Fuß aufsetzt und wo die Hinterräder entlangrollen. [feet.lua](../games/linden/scenery/marks/feet.lua) erfasst Schritte bis 26 m, [tyres.lua](../games/linden/scenery/marks/tyres.lua) Reifen bis 39 m von der Kamera. Zwischen 24 und 32 m blendet der Shader die Spuren aus. Über das Netz geht nichts.
 
 ```lua
 renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise = 0,
@@ -501,7 +505,9 @@ renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise
 
 `width` ist beim linken Fuß negativ. `rise` ist die Steigung in Blickrichtung. Welcher Boden weich ist, steht in [underfoot.lua](../games/linden/island/underfoot.lua), dieselbe Datei bestimmt auch den Klang der Schritte. Der Renderer hält die letzten 2.048 Spuren. [tracks.fs](../shaders/tracks.fs) legt sie auf das fertige Licht der Szene und sucht den Boden im Tiefenbild. Deshalb liegen sie auch auf Stufen richtig und nie auf Wänden oder Beinen. Dafür braucht es HDR.
 
-128 gehende Figuren kosteten bei 2.560 × 1.600 Pixeln mit Spuren 0,3 ms mehr (24,9 zu 25,2 ms im Mittel über drei Läufe). Der Test [`tracks`](../tests/tracks.lua) prüft das Bild, `test marks` die Orte.
+Bei Reifenspuren gibt `strength` die Stärke in der Mitte an. [`falloff`](../native/graphics/marks.hpp) im letzten der 16 Zahlenfelder bestimmt, wie schnell Wasser oder Schmutz pro Meter exponentiell abnimmt. So passen die Enden unterschiedlich langer Abschnitte zusammen. Bei gleichmäßigen Spuren ist der Wert null.
+
+Vor der Erweiterung um Schmutz und Reifenprofile kosteten die Spuren von 128 gehenden Figuren bei 2.560 × 1.600 Pixeln 0,3 ms mehr (24,9 zu 25,2 ms im Mittel über drei Läufe). Der Test [`tracks`](../tests/tracks.lua) prüft das Bild. [`test marks`](../tests/marks.lua) prüft auch den [Übergang zwischen Abschnitten](../tests/marks_film.lua) und [Stopps](../tests/marks_stops.lua).
 
 ### Sonnenstrahlen
 
