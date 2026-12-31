@@ -11,6 +11,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
 from examples.speicher.notebook_finish import laptop_sheet
+from examples.speicher.optics import rig_sheet
+from examples.speicher.timber import absorber_sheet, diffuser_sheet
 from objects.import_asset import import_asset
 
 from acoustics import absorber, cloud, diffuser, truss
@@ -41,12 +43,15 @@ RECIPES = {
     "speicher_tuer": door,
 }
 
+SHEETS = {laptop: laptop_sheet, absorber: absorber_sheet, diffuser: diffuser_sheet, truss: rig_sheet}
+
 
 def assemble(recipe):
     models = [Model(lod) for lod in range(3)]
     for model in models:
         recipe(model)
-    return laptop_sheet().source(models) if recipe is laptop else source(models)
+    sheet = SHEETS.get(recipe)
+    return sheet().source(models) if sheet else source(models)
 
 
 def main():
