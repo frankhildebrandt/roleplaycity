@@ -76,15 +76,15 @@ local function width(spec)
     return spec.radius * (spec.cycle and 0.32 or 0.6)
 end
 
--- Parked tyres keep their grit. Evaporate the remaining film once, when the wheel starts rolling again.
+-- Parked tyres keep their grit. Apply evaporation once and release the old skid when rolling again.
 local function resume(patch, time)
     if patch.matter == Kinds.matter.wet then
         patch.amount = patch.amount * math.exp(-(time - patch.stopped) / 10)
     end
-    patch.stopped = nil
+    patch.stopped, patch.slide = nil, 0
 end
 
--- Reuse each contact until its wheel leaves the ground. Fast wheels span longer chords.
+-- Finish the last chord once at the stop. After that, follow the settling suspension without leaving marks.
 local function segment(track, side, car, pitch, bank)
     local spec = car.spec or Chassis
     local offset = side * spec.track
@@ -96,19 +96,24 @@ local function segment(track, side, car, pitch, bank)
     local x, y, z = Chassis.hub(car, pitch, bank, offset, spec.axle)
     y = y - spec.radius
     local last = track[side]
-    if not last or (x - last.x)^2 + (z - last.z)^2 > 6^2 then
-        track[side] = {x = x, y = y, z = z, yaw = car.yaw}
+    local distance2 = last and (x - last.x)^2 + (z - last.z)^2
+    if not last or distance2 > 6^2 then
+        track[side] = {x = x, y = y, z = z, yaw = car.yaw, stopped = car.speed == 0 and track.seen or nil}
         return
     end
     if car.speed == 0 then
-        last.x, last.y, last.z, last.yaw = x, y, z, car.yaw
-        last.slide, last.stopped = 0, last.stopped or track.seen
-        return
+        local parked = last.stopped
+        last.stopped = parked or track.seen
+        if parked or distance2 < 0.05^2 then
+            last.x, last.y, last.z, last.yaw = x, y, z, car.yaw
+            return
+        end
+    else
+        if last.stopped then resume(last, track.seen) end
+        if distance2 < max(0.5, min(2.5, abs(car.speed) * 0.07))^2 then return end
     end
-    if last.stopped then resume(last, track.seen) end
     local dx, dy, dz = x - last.x, y - last.y, z - last.z
-    local way = sqrt(dx*dx + dz*dz)
-    if way < max(0.5, min(2.5, abs(car.speed) * 0.07)) then return end
+    local way = sqrt(distance2)
     local load = pressure(car, wheel, side, last.yaw, way)
     local mark = {x = (x + last.x) / 2, y = (y + last.y) / 2, z = (z + last.z) / 2, yaw = atan2(-dx, -dz), rise = dy / way,
                   length = way, width = width(spec), shape = Kinds.shape.tyre}
