@@ -75,26 +75,25 @@ class LampGrid {
   private:
     using List = std::array<uint8_t, listed>;
     static_assert(sizeof(List) == 16);
-    // The places of a list that went to hidden lamps, for want of better ones.
-    struct Spare { uint8_t from = 0, to = 0; };
-    struct Touched {
+    using Strengths = std::array<float, listed>;
+    // What a moving lamp found in its place.
+    struct Replaced {
         size_t cell;
-        List list;
-        Spare spare;
+        uint8_t place, index;
+        float strength;
     };
 
     template <class Visit> void insert(int level, uint8_t index, Visit visit);
-    void put(size_t cell, uint8_t index, Vector3 center);
-    void fill(size_t cell, uint8_t index);
+    void put(size_t cell, uint8_t index, float strength);
 
 #ifndef RPC_GPU
     unsigned int texture = 0;
 #endif
     std::array<Vector4, 2> places{};
     std::vector<List> cells;
-    std::vector<Spare> spares;
+    std::vector<Strengths> strengths; // light that each listed lamp adds, only valid in taken places
     std::vector<LampSphere> lamps;
     size_t fixedCount = 0;
-    std::vector<Touched> touched; // lists of the fixed lamps below the moving ones
+    std::vector<Replaced> replaced; // in the order in which the moving lamps came
 };
 } // namespace rpc
