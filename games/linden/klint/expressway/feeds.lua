@@ -126,9 +126,10 @@ function Feeds.draw(g,cell,detail)
     local list = bins:at(cell.x,cell.z)
     if not list then return end
     local k = Frame.new(g,detail==3 and origin or cell,origin,detail)
-    for _, p in ipairs(list) do
+    local lastWall = 0
+    for i,p in ipairs(list) do
         deck(k,p)
-        if p.bank then retainingWall(k,p) end
+        if p.bank and i>lastWall then lastWall=retainingWall(k,list,i) end
     end
 end
 
