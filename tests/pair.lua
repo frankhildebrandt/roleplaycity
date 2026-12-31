@@ -186,7 +186,8 @@ function Pair:run()
             end
             session.host:flush()
         end
-        self.client:render(now, self.capture)
+        -- The other process may still be compiling shaders. Keep servicing the socket without competing for the GPU.
+        if self.state then self.client:render(now, self.capture) else clock.sleep(4) end
         if self.appearanceOK and other then
             local jaw = self.client.scene.avatars[other.id].motion.jaw
             self.mouthOK = self.mouthOK or (self.client.voice:level(other.id) > 0.01 and jaw > 0.04)
@@ -210,9 +211,10 @@ function Pair:run()
         :format(self.slot, self.stats.captured, self.stats.received, self.stats.spatial, self.direct))
 end
 
--- Build the spawn scene before the network clock starts on a cold graphics runner.
-local function warmup(client, player)
-    client.actors:update({[player.id] = player}, 0)
+-- Load both sets of meshes before a cold runner has to meet the network deadlines.
+local function warmup(client, players, slot)
+    local player = players[slot]
+    client.actors:update(players, 0)
     local actors = client.actors.visible
     client.scene:update(player, actors, 0, true)
     client.camera:place(client.world, player)
@@ -226,7 +228,13 @@ return function(game, config)
     config.hidden = true
     local devices = Devices.new(53 * config.slot)
     local client = Client.new(game, config, devices)
-    warmup(client, game.spawn(config.slot, config.name))
+    -- Keep both hidden captures independent of the runner's desktop size.
+    window.resize(960, 600)
+    local players = {game.spawn(1, "Frank"), game.spawn(2, "Mira")}
+    players[config.slot].name = config.name
+    warmup(client, players, config.slot)
+    for id, player in ipairs(players) do player.state.look = selected[id] end
+    warmup(client, players, config.slot)
     client:connect()
     local cafe = client.world.grid:at(0, 0).shops[2].door
     setmetatable({client = client, slot = config.slot, stats = devices.stats, cafe = cafe.id}, Pair):run()
