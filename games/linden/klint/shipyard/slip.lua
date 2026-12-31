@@ -1,5 +1,5 @@
 local M = require("games.linden.scenery.materials")
-local Paint = require("games.linden.scenery.traces.paint")
+local bogie = require("games.linden.klint.shipyard.bogie")
 local Slip = {}
 local iron, primer, hull = M.iron+0x373837, M.iron+0x8a3928, M.iron+0x36464a
 local oxide, ochre, zinc = M.iron+0x723728, M.iron+0xb8792c, M.iron+0xa49e8c
@@ -70,35 +70,24 @@ local function skin(k,a,b,s,open)
     end
 end
 
--- Wheel flanges polish the head. Scraped paint exposes salt-streaked metal on both ends of the bogie.
-local function rail(k,s)
-    local x = 10.47*s
-    Paint.sheet(k,x,0.149,0,0.094,77,M.iron+0xa09888)
-    local face = k:at(x+s*0.8,0,8,90*s)
-    for t=-1,1,2 do
-        local z = 8+t*4.45
-        Paint.spot(k,x+s*0.21,0.029,z,0.41,1.56,M.soil+0x774832,{1,0.5,1.18,0.73,0.88,1.21,0.63})
-        for i=-1,1 do
-            Paint.face(face,t*5.36+i*0.31,1.18,0.006,0.17,1.23,ochre,24*t)
-        end
-        Paint.face(face,t*5.29,1.04,0.011,1.38,0.086,M.iron+0x6a4836,3*s)
-        Paint.face(face,t*5.17,1.05,0.016,0.87,0.041,zinc,3*s)
-    end
-end
-
 local function gantry(k)
     for s = -1,1,2 do
         local x = 10.47*s
-        k:box(x,0.09,0,0.21,0.11,77,iron)
-        k:box(x,1.15,8,1.6,1.64,13,iron)
-        if k.detail == 0 then rail(k,s) end
+        if k.detail == 0 then
+            bogie(k,s)
+        else
+            k:box(x,0.09,0,0.21,0.11,77,iron)
+            k:box(x,1.15,8,1.6,1.64,13,iron)
+        end
         for t = -1,1,2 do
             k:rod(x,1.19,8+5.33*t,x,26,8+1.6*t,0.81,oxide)
             if k.detail < 2 then
                 k:rod(x,5.7,8+t*4.68,x,16.9,8-t*2.7,0.28,ochre)
-                for i = -1,1 do
-                    local z = 8+t*4.45+i
-                    k:rod(x-0.77,0.51,z,x+0.77,0.51,z,0.469,iron,8)
+                if k.detail == 1 then
+                    for i = -1,1 do
+                        local z = 8+t*4.45+i
+                        k:rod(x-0.77,0.51,z,x+0.77,0.51,z,0.469,iron,8)
+                    end
                 end
             end
         end
