@@ -30,6 +30,7 @@ return {
         ivory = plan(lush, "petunia", 0.092, 0.24, 9, 9, 5, shell, magenta),
         clay = plan(lush, "petunia", 0.092, 0.24, 9, 9, 5, coral, marigold),
     },
+    casa = plan(lush, "petunia", 0.115, 0.31, 5, 5, 0, magenta, marigold, magenta, coral),
     moscow = {
         clay = plan(olive, "geranium", 0.082, 0.24, 3, 5, 2, brick, brick, cream),
         cream = plan(olive, "geranium", 0.082, 0.24, 3, 5, 2, cream, cream, brick),
