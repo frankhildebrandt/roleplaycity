@@ -82,20 +82,41 @@ def tops(patches, z, w, d):
         patches.grid([[(-w, y0, z), (w, y0, z)], [(-w, y1, z), (w, y1, z)]], (0, 0, 1), [[0, 1]], [[1], [0]], region)
 
 
-def open_pallet(patches):
-    """Runners along X and separate blocks keep the fork openings on all four sides.
+def upright(patches, start, end, out):
+    """One side of a block between runner and deck. It is lit like the straight side facing that axis."""
+    (x0, y0), (x1, y1) = start, end
+    if (y1-y0)*out[0] < (x1-x0)*out[1]:
+        start, end = end, start
+    rows = [[(*start, z), (*end, z)] for z in (.022, .1)]
+    patches.grid(rows, (*out, 0), [[0, 1]], [[1], [0]], BLOCK)
 
-    Faces that look at another block stay out, as does the hidden block in the middle.
+
+def blocks(patches):
+    """Corner blocks are complete. Diagonals behind the front and back block save a side at full width.
+
+    The outer ends belong to the runners. The block in the middle is a wall that shows both ways.
     """
+    for i in (-1, 1):
+        outer, inner, half = i*.6, i*.4555, i*.0715
+        for j in (-1, 1):
+            edge, back = j*.4, j*.258
+            upright(patches, (outer, edge), (inner, edge), (0, j))
+            upright(patches, (outer, back), (inner, back), (0, -j))
+            upright(patches, (inner, edge), (inner, back), (-i, 0))
+            upright(patches, (half, edge), (-half, back), (i, 0))
+    for j in (-1, 1):
+        for y in (j*.4, 0):
+            upright(patches, (-.0715, y), (.0715, y), (0, j))
+
+
+def open_pallet(patches):
+    """Runners along X and separate blocks keep the fork openings on all four sides."""
     end, long = (BLOCK, (0, 1), (0, 1)), (BOARD, (0, .9), (0, 1))
     for y in (-.329, 0, .329):
         block(patches, (-.6, y-.071, 0), (.6, y+.071, .022), (long, None, long, None), long)
-        for x in (-.527, 0, .527):
-            if x or y:
-                faces = y < 0, x <= 0, y > 0, x >= 0
-                block(patches, (x-.0715, y-.071, .022), (x+.0715, y+.071, .1), [end if seen else None for seen in faces])
         for side in (-1, 1):
             quad(patches, [(side*.6, y+side*v, z) for v, z in ((-.071, 0), (.071, 0), (.071, .1), (-.071, .1))], *end)
+    blocks(patches)
     block(patches, (-.6, -.3975, .1), (.6, .3975, DECK), (long,)*4, long, long)
 
 
@@ -118,12 +139,16 @@ def far(patches):
     block(patches, (-.6, -.4, 0), (.6, .4, DECK), (deck,)*4)
 
 
+def bracket():
+    """Two sides and the top of a band from the lower edge of the deck, with plain corners."""
+    top = SIDE-.01, 1.026
+    half = np.array(((SIDE, .1), top, top)), np.array(((1, 0), (1, 0), (0, 1)))
+    return [np.concatenate((line, line[::-1]*(-1, 1))) for line in half]
+
+
 def straps(patches, lod):
     """Close to the player the bands run around the deck. Further away they end at its lower edge."""
-    outline, normals = hoop((-SIDE, .07 if lod else .1195), (SIDE, 1.026), .03, 1 if lod else 3)
-    if lod:
-        visible = 3, 4, 5, 6, 7, 0
-        outline, normals = outline[visible, :], normals[visible, :]
+    outline, normals = bracket() if lod else hoop((-SIDE, .1195), (SIDE, 1.026), .03, 3)
     for x in BANDS:
         band(patches, x, .019, outline, normals, .0012, BAND, edges=False, closed=not lod)
 
