@@ -100,6 +100,22 @@ class Cargo(unittest.TestCase):
                         self.assertTrue(covered(flat, (side*across, .134)))
                         self.assertEqual(covered(flat, (side*across, .011)), runner)
 
+    def test_blocks_from_all_around(self):
+        """On a shelf at eye level the blocks of the medium model hide the same gaps as the near ones."""
+        across = np.linspace(-.7, .7, 113)
+        near, medium = (triangles(SACKS, lod)[0] for lod in (0, 1))
+        differs = []
+        for turn in np.radians(np.arange(0, 360, 15)):
+            views = []
+            for corners in (near, medium):
+                normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+                seen = corners[normal @ (np.sin(turn), 0, np.cos(turn)) > 1e-9]
+                flat = np.stack((seen @ (np.cos(turn), 0, -np.sin(turn)), seen[..., 1]), axis=-1)
+                views.append([covered(flat, (at, .061)) for at in across])
+            differs.append(np.not_equal(*views).mean())
+        self.assertLess(np.mean(differs), .12)
+        self.assertLess(max(differs), .3)
+
     def test_grain_direction(self):
         """Growth rings belong on the sawn ends, long fibres on edges and faces."""
         corners, uv = triangles(TIMBER, 0)
