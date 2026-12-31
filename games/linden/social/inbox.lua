@@ -25,7 +25,7 @@ end
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls = previous.number, previous.closet, previous.calls
-    self.contacts, self.order = previous.contacts, previous.order
+    self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
 end
 
 function Inbox:notify(title, detail, app, number)

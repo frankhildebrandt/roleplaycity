@@ -192,6 +192,14 @@ assert(#f.sent == 0)
 send(chief, "calls " .. civilian.number)
 local seen = f.inbox[chief.id].files.answers.calls.rows
 assert(#seen == 1 and seen[1].out and not seen[1].seconds and seen[1].name == doctor.characterName)
+
+-- A call to a hotline shows its name, not who answered.
+f:send(doctor, "desk 1")
+f:send(civilian, "ring 2")
+f:send(doctor, "hang " .. doctor.call.key)
+send(chief, "calls " .. civilian.number)
+seen = f.inbox[chief.id].files.answers.calls.rows
+assert(#seen == 2 and seen[1].number == "2" and seen[1].name == "Klinik")
 send(chief, "log")
 assert(answer(chief, "log")[2]:find("Anrufliste gelesen\t" .. civilian.characterName))
 

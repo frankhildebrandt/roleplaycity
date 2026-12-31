@@ -3,6 +3,7 @@ local Offences = require("games.linden.records.offences")
 local Wire = require("games.linden.records.wire")
 local Tickets = require("games.linden.records.tickets")
 local Desk = require("games.linden.records.desk")
+local Lines = require("games.linden.jobs.lines")
 local History = require("games.linden.social.history")
 local Police = {}
 
@@ -55,12 +56,17 @@ function Police.void(self, player, id)
     Desk.refresh(self, 1, "ticket")
 end
 
+local function called(self, number)
+    local line = Lines.find(self.sim.world.jobs, tonumber(number))
+    return line and line.name or self.directory:called(number)
+end
+
 -- The past calls of a person, the latest first. Everybody in command can see who looked.
 function Police.calls(self, player, number)
     if not self.directory.numbers[number] then return "gone" end
     if not Desk.may(player, "calls") then return "rights" end
     local list, found = self.history.lists[number] or {}, {}
-    for i = #list, 1, -1 do found[#found + 1] = History.describe(list[i]) .. " " .. self.directory:called(list[i].number) end
+    for i = #list, 1, -1 do found[#found + 1] = History.describe(list[i]) .. " " .. called(self, list[i].number) end
     Desk.note(self, player, "Anrufliste gelesen", self.directory:called(number))
     Desk.rows(self, player, "calls", number, found)
 end

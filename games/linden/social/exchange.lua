@@ -64,6 +64,7 @@ local function connect(self, player)
     self.online[player.number] = player
     self.send(player.id, "number " .. player.number)
     self.send(player.id, self.history:message(player.number))
+    self.hotline:tell(player)
     local book = {}
     for _, entry in pairs(player.phone.contacts) do book[#book + 1] = entry end
     table.sort(book, function(a, b) return a.name < b.name end)
@@ -289,15 +290,15 @@ function verbs.desk(self, player, on)
     if on:match("^[01]$") then return self.hotline:sign(player, on == "1") end
 end
 
--- Call a hotline. It rings at one of the people who signed on, the next call reaches somebody else.
+-- Call a hotline. It rings at one of the people who signed on, the next call reaches somebody else. The caller only sees
+-- the hotline.
 function verbs.ring(self, player, number)
     if player.call then return "busy" end
-    local operator, answer = self.hotline:operator(player, tonumber(number))
-    if not operator then return answer end
-    introduce(self, player, operator)
+    local operator, line = self.hotline:operator(player, tonumber(number))
+    if not operator then return line end
     introduce(self, operator, player)
-    self.calls:dial(player, operator, self.sim.tick)
-    self.send(operator.id, "case ring " .. answer)
+    self.calls:dial(player, operator, self.sim.tick, tostring(line.number))
+    self.send(operator.id, "case ring " .. line.name)
 end
 
 function verbs.garage(self, player, data) self.garage:receive(player, data) end

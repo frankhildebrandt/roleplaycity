@@ -5,8 +5,13 @@ local function other(call, player)
     return call.caller == player and call.callee or call.caller
 end
 
+-- The number a member sees. Whoever calls a hotline never learns the number of the person who answers.
+local function number(call, player)
+    return player == call.caller and call.hotline or other(call, player).number
+end
+
 local function tell(self, call, player, state)
-    self.send(player.id, ("call %s %s %s"):format(call.key, other(call, player).number, state))
+    self.send(player.id, ("call %s %s %d %s"):format(call.key, number(call, player), other(call, player).id, state))
 end
 
 -- `ended(member, number, out, missed, seconds)` hears about both sides of every finished call.
@@ -14,10 +19,11 @@ function Calls.new(send, ended)
     return setmetatable({send = send, ended = ended, sequence = 0}, Calls)
 end
 
-function Calls:dial(player, peer, tick)
+-- `hotline` is the number that was dialled instead of the one of the peer.
+function Calls:dial(player, peer, tick, hotline)
     if player.call or peer.call then return self.send(player.id, "error busy") end
     self.sequence = self.sequence + 1
-    local call = {caller = player, callee = peer, key = tostring(self.sequence), expires = tick + 25 * 60}
+    local call = {caller = player, callee = peer, hotline = hotline, key = tostring(self.sequence), expires = tick + 25 * 60}
     player.call, peer.call = call, call
     tell(self, call, player, "outgoing")
     tell(self, call, peer, "incoming")
@@ -57,7 +63,7 @@ function Calls:finish(player, reason)
     for _, member in ipairs({call.caller, call.callee}) do
         member.call, member.state.device = nil, member.device
         local out = member == call.caller
-        self.ended(member, other(call, member).number, out, not out and not call.live and reason ~= "rejected", seconds)
+        self.ended(member, number(call, member), out, not out and not call.live and reason ~= "rejected", seconds)
         self.send(member.id, "ended " .. call.key .. " " .. reason)
     end
 end

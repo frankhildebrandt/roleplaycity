@@ -1,5 +1,6 @@
 -- The hotlines of the jobs. Whoever is on duty with a rank that may do so signs on, sees the messages of the callers and
 -- takes their calls. Messages live as long as the shift needs them and are never stored.
+local Lines = require("games.linden.jobs.lines")
 local Shift = require("games.linden.jobs.shift")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
@@ -27,23 +28,8 @@ local function crew(self, number)
     return list
 end
 
--- Every job with a rank for it has a hotline. The jobs of one station share that of the station.
-local function lines(self)
-    local list, seen = {}, {}
-    for _, job in ipairs(self.sim.world.jobs and self.sim.world.jobs:sorted() or {}) do
-        for _, rank in ipairs(job.ranks) do
-            local number = rank:desk()
-            if rank:may("hotline") and not seen[number] then
-                seen[number] = true
-                list[#list + 1] = {number = number, name = job.name}
-            end
-        end
-    end
-    return list
-end
-
 local function line(self, number)
-    for _, entry in ipairs(lines(self)) do if entry.number == number then return entry end end
+    return Lines.find(self.sim.world.jobs, number)
 end
 
 local function broadcast(self, case, message)
@@ -76,12 +62,19 @@ local function brief(self, player)
     end
 end
 
--- Everybody may ask which hotlines there are and how many people answer them.
+-- Which hotlines there are and how many people answer them. The list of past calls takes its names from here.
+function Hotline:tell(player)
+    local rows = {}
+    for i, entry in ipairs(Lines.list(self.sim.world.jobs)) do
+        rows[i] = Wire.row(entry.number, #crew(self, entry.number), entry.name)
+    end
+    self.send(player.id, "case lines\n" .. table.concat(Wire.fit(rows), "\n"))
+end
+
+-- Everybody may ask for the hotlines. The open messages only go to those who signed on.
 function Hotline:open(player)
     prune(self)
-    local rows = {}
-    for i, entry in ipairs(lines(self)) do rows[i] = Wire.row(entry.number, #crew(self, entry.number), entry.name) end
-    self.send(player.id, "case lines\n" .. table.concat(Wire.fit(rows), "\n"))
+    self:tell(player)
     brief(self, player)
 end
 
@@ -119,7 +112,8 @@ function Hotline:call(player, number, text)
     self.send(player.id, ("case sent %d %s"):format(#crew(self, number), line(self, number).name))
 end
 
--- Who answers next: somebody without a call, whose last one is the longest ago. Returns a reason if there is nobody.
+-- Who answers next: somebody without a call, whose last one is the longest ago. Returns the person and the hotline,
+-- or a reason if there is nobody.
 function Hotline:operator(player, number)
     local entry, best = line(self, number), nil
     if not entry then return nil, "invalid" end
@@ -129,7 +123,7 @@ function Hotline:operator(player, number)
     end
     if not best then return nil, #people > 0 and "engaged" or "nobody" end
     best.answered = self.sim.tick
-    return best, entry.name
+    return best, entry
 end
 
 -- Returns true once the message belongs to this player.

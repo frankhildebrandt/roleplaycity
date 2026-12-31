@@ -1,4 +1,5 @@
--- Past calls of every figure. They belong to its phone like the contact book and survive the end of a session.
+-- Past calls of every figure, those to a hotline under its number. They belong to its phone like the contact book and
+-- survive the end of a session.
 local History = {most = 64}
 History.__index = History
 

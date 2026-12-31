@@ -101,6 +101,21 @@ send(a, "ring 3")
 assert(one.alert.detail == "Gerade sitzt niemand an der Hotline" and not a.call)
 send(a, "ring 1")
 assert(a.call and b.call and two.alert.title == "Hotline Polizei" and two.alert.app == "call")
+
+-- The caller never learns who answers, neither during the call nor from the list afterwards. The operator sees the caller.
+local function hidden(inbox)
+    return not inbox.contacts[b.number] and #inbox.order == 0
+end
+assert(one.call.contact.name == "Polizei" and one.call.contact.number == "1" and two.call.contact.number == a.number)
+send(b, "pick " .. two.call.key)
+assert(one.line and one.speaker == b.id and two.speaker == a.id and hidden(one))
+send(a, "hang " .. one.call.key)
+assert(not one.call and one.alert.title == "Polizei" and one.alert.app == "calls" and hidden(one))
+assert(one.calls[1].number == "1" and one.calls[1].out and one.calls[1].seconds and two.calls[1].number == a.number)
+send(a, "text 1 Hallo", later)
+assert(one.alert.failed and hidden(one))
+send(a, "ring 0x1", later)
+assert(one.call.contact.number == "1")
 send(c, "ring 1")
 assert(three.alert.detail == "Alle Leitungen sind besetzt")
 send(b, "hang " .. b.call.key)

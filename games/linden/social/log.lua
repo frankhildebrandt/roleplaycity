@@ -16,19 +16,19 @@ end
 
 local states = {}
 
-local function ring(inbox, key, contact, out)
-    inbox.call = {key = key, contact = contact, state = out and "outgoing" or "incoming", out = out, at = clock.now()}
+local function ring(inbox, key, contact, slot, out)
+    inbox.call = {key = key, contact = contact, slot = slot, state = out and "outgoing" or "incoming", out = out, at = clock.now()}
     if not out then inbox:notify(contact.name, "Ruft an", "call", contact.number) end
 end
 
-function states.incoming(inbox, key, contact) ring(inbox, key, contact, false) end
-function states.outgoing(inbox, key, contact) ring(inbox, key, contact, true) end
+function states.incoming(inbox, key, contact, slot) ring(inbox, key, contact, slot, false) end
+function states.outgoing(inbox, key, contact, slot) ring(inbox, key, contact, slot, true) end
 
-function states.live(inbox, key, contact)
+function states.live(inbox, key)
     local call = inbox.call
     if not call or call.key ~= key then return end
     inbox.line, call.state, call.live, call.at = key, "live", true, clock.now()
-    inbox.speaker, inbox.alert = contact.slot, nil
+    inbox.speaker, inbox.alert = call.slot, nil
 end
 
 local function change(field, value)
@@ -49,9 +49,9 @@ Log.actions = {
         if record(inbox, detail) then inbox.missed = inbox.missed + 1 end
     end,
     call = function(inbox, detail)
-        local key, number, state = detail:match("^(%d+) (%d+) (%a+)$")
-        local contact = inbox.contacts[number]
-        if contact and states[state] then states[state](inbox, key, contact) end
+        local key, number, slot, state = detail:match("^(%d+) (%d+) (%d+) (%a+)$")
+        local contact = number and Phonebook.find(inbox, number)
+        if contact and states[state] then states[state](inbox, key, contact, tonumber(slot)) end
     end,
     ended = function(inbox, detail)
         local key, why = detail:match("^(%d+) (%a+)$")
@@ -60,6 +60,7 @@ Log.actions = {
         inbox.line, inbox.call, inbox.speaker = nil, nil, nil
         local missed = call.state == "incoming" and why ~= "rejected"
         local status = missed and "Verpasster Anruf" or Notices.reasons[why] or Notices.reasons.ended
+        if Phonebook.hotline(call.contact.number) then return inbox:notify(call.contact.name, status, "calls") end
         inbox:post(call.contact, {me = not missed, status = status})
         inbox:notify(call.contact.name, status, "thread", call.contact.number)
         Phonebook.touch(inbox, call.contact)

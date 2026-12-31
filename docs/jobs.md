@@ -44,7 +44,7 @@ Pro Modell gibt es derzeit nur zwei zusätzliche Wagen auf der ganzen Insel. Fuh
 
 ## Hotline
 
-Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Mit dem Dienst endet auch die Anmeldung.
+Jeder Job mit einem passenden Rang steht mit seinem Namen in der App [Notruf](geraete.md#die-übrigen-apps). Nachrichten sehen alle Angemeldeten. Ein Anruf klingelt bei der freien Person, deren letzter Anruf am längsten her ist. Wer anruft, sieht nur den Namen der Hotline, auch danach in der Anrufliste. Die angerufene Person sieht die Nummer der anrufenden. Ruft sie selbst zurück, erscheint ihre eigene Nummer. Mit dem Dienst endet auch die Anmeldung.
 
 ## Gehalt
 

@@ -41,6 +41,20 @@ function Phonebook.open(inbox, number)
     if number and number:match("^%d%d%d%d%d%d$") and number ~= inbox.number then return entry(inbox, number) end
 end
 
+-- Numbers of people have six digits, those of hotlines fewer.
+function Phonebook.hotline(number)
+    return #number < 6
+end
+
+-- Whom a call belongs to. A hotline has a name, but no page and no conversation.
+function Phonebook.find(inbox, number)
+    if not Phonebook.hotline(number) then return inbox.contacts[number] end
+    for _, line in ipairs(inbox.lines or {}) do
+        if line.number == tonumber(number) then return {number = number, name = line.name} end
+    end
+    return {number = number, name = "Hotline"}
+end
+
 -- Nobody knows whether a stranger is online before trying.
 function Phonebook.reachable(known)
     return not known.blocked and (known.slot ~= nil or known.stranger == true)

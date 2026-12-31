@@ -27,8 +27,8 @@ end
 
 local function entry(ui, inbox)
     return function(call, x, y, w)
-        local contact = inbox.contacts[call.number] or {number = call.number, name = call.number}
-        Widgets.row(ui, "contact " .. call.number, x, y, w - 46, 58)
+        local contact = Phonebook.find(inbox, call.number) or {number = call.number, name = call.number}
+        Widgets.row(ui, Phonebook.hotline(call.number) and "rescue" or "contact " .. call.number, x, y, w - 46, 58)
         People.face(ui, contact, x + 24, y + 28, 19)
         ui:text(contact.name, x + 53, y + 19, 18, call.missed and ui.theme.danger or ui.theme.ink, w - 108, nil, "bold")
         local kind = call.missed and "Verpasst" or call.out and "Ausgehend" or "Eingehend"
@@ -70,11 +70,19 @@ function Calls.draw(ui, view, hud)
     Widgets.list(ui, hud, inbox.calls, top, ui.h - 40, 58, entry(ui, inbox))
 end
 
-local function dial(view, hud, number)
-    local contact = Phonebook.open(view.inbox, number)
-    if not contact then return end
+local function start(view, hud, message)
     if view.inbox.call then return hud:show("call", view) end
-    hud:send("call " .. number)
+    hud:send(message)
+end
+
+local function dial(view, hud, number)
+    if Phonebook.open(view.inbox, number) then start(view, hud, "call " .. number) end
+end
+
+-- Call somebody from the list again.
+local function redial(view, hud, number)
+    if Phonebook.hotline(number) then return start(view, hud, "ring " .. number) end
+    dial(view, hud, number)
 end
 
 function Calls.press(action, view, hud)
@@ -83,7 +91,7 @@ function Calls.press(action, view, hud)
     if verb == "tab" then state.tab, hud.scroll = tonumber(value), 0
     elseif verb == "key" and #state.number.value < 6 then state.number.value = state.number.value .. value
     elseif verb == "erase" then state.number.value = state.number.value:sub(1, -2)
-    elseif verb == "call" then dial(view, hud, value)
+    elseif verb == "call" then redial(view, hud, value)
     elseif verb == "dial" then dial(view, hud, state.number.value)
     elseif verb == "write" and Phonebook.open(view.inbox, state.number.value) then
         hud:show("thread", view, state.number.value)

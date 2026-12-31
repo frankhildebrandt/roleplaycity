@@ -2,6 +2,7 @@ local Icons = require("games.linden.devices.icons")
 local Config = require("games.linden.devices.config")
 local Apps = require("games.linden.devices.apps")
 local Clock = require("games.linden.devices.clock")
+local Phonebook = require("games.linden.social.phonebook")
 local Text = require("games.linden.social.text")
 local Night = require("games.linden.devices.theme").night
 local Alerts = {}
@@ -98,7 +99,7 @@ function Alerts:sync(view)
         end
     end
     if self.app == "call" and not inbox.call then
-        self:show("thread", view, self.number)
+        self:show(Phonebook.hotline(self.number) and "calls" or "thread", view, self.number)
     end
     if self.app == "thread" then
         local contact = inbox.contacts[self.number]
