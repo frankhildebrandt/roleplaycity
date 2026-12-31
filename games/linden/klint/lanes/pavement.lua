@@ -70,11 +70,11 @@ return function(roads,sections,corners,height,own)
         cut(strip(b.x-96+avenue,b.z,b.x+96-avenue,b.z,1,0,avenue),true)
     end
     for _,r in ipairs(roads) do
-        if r.path and r.path.quay then
-            local n = math.ceil(r.length/20)
+        if r.path and (r.path.quay or r.path.lane) then
+            local n = r.flare and 1 or math.ceil(r.length/20)
             for i=1,n do
                 local d = r.length*(i-0.5)/n
-                sections[#sections+1] = {x=r.x+d*r.dx,z=r.z+d*r.dz,c=r.dx,s=-r.dz,length=r.length/n}
+                sections[#sections+1] = {x=r.x+d*r.dx,z=r.z+d*r.dz,c=r.dx,s=-r.dz,length=r.length/n,flare=r.flare}
             end
         end
     end
@@ -85,7 +85,7 @@ return function(roads,sections,corners,height,own)
             lay(strip(p.x-x,p.z-z,p.x+x,p.z+z,p.c,-p.s,w,p.flare),y,color)
         end
         for _,lane in ipairs(Roads.lanes) do
-            for _,p in ipairs(lane.points) do
+            for _,p in ipairs(lane.path) do
                 if not p.mouth and not p.flare then lay(cap(p.x,p.z,radius),y,color) end
             end
         end

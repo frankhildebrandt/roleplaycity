@@ -8,6 +8,10 @@ Roads.lanes,Roads.arms = require("games.linden.klint.lanes.points").split(Plan.l
 Roads.lanes[#Roads.lanes+1] = {
     name="Ferry Approach",style="quay",points={{x=408,z=11530},{x=408,z=11592}},
 }
+local joints = {}
+for _,link in ipairs(Plan.links) do joints[#joints+1],joints[#joints+2] = link.a,link.b end
+for _,span in ipairs(access) do joints[#joints+1],joints[#joints+2] = {x=span[1],z=span[2]},{x=span[3],z=span[4]} end
+require("games.linden.klint.lanes.curve").install(Roads.lanes,joints)
 local min,max,sqrt = math.min,math.max,math.sqrt
 
 local function add(list,x,z,u,v,width,path,index)
@@ -18,7 +22,10 @@ local function add(list,x,z,u,v,width,path,index)
                path=path,index=index,width=width,
                left=min(x,u)-width,right=max(x,u)+width,top=min(z,v)-width,bottom=max(z,v)+width}
     list[#list+1] = r
-    if path then path[index] = r end
+    if path then
+        r.start = path[index-1] and path[index-1].start+path[index-1].length or 0
+        path[index] = r
+    end
 end
 
 -- Keep a low stone lip at driveways and the airport's pedestrian crossing.
@@ -40,9 +47,9 @@ end
 function Roads.build()
     local roads = {}
     for _,lane in ipairs(Roads.lanes) do
-        local path = {}
-        for i = 2,#lane.points do
-            local a,b = lane.points[i-1],lane.points[i]
+        local path = {lane=true}
+        for i = 2,#lane.path do
+            local a,b = lane.path[i-1],lane.path[i]
             add(roads,a.x,a.z,b.x,b.z,3.5,path,i-1)
             path[i-1].flare = a.flare
             if a.flare then
@@ -74,12 +81,13 @@ function Roads.build()
     return roads
 end
 
--- Evaluate each crossing separately on each side, including roads ending at a T junction.
+-- Evaluate each crossing separately on each side, including roads ending at a T junction. A gentle bend is no crossing
+-- of a road with itself.
 function Roads.near(roads,road)
     local nearby = {}
     for _,r in ipairs(roads) do
-        local step = r.path==road.path and math.abs(r.index-road.index)
-        local bend = step and step>1 and step<=3 and r.dx*road.dx+r.dz*road.dz>0.32
+        local bend = r.path and r.path==road.path and math.abs(r.index-road.index)>1
+            and max(r.start-road.start-road.length,road.start-r.start-r.length)<30 and r.dx*road.dx+r.dz*road.dz>0.32
         if r~=road and not bend and r.left<road.right+4 and r.right>road.left-4
             and r.top<road.bottom+4 and r.bottom>road.top-4 then
             nearby[#nearby+1] = r
