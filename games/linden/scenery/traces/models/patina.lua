@@ -28,12 +28,35 @@ function M.rissanker(k)
     end
 end
 
+-- Rust blooms at the chipped seam. The wet centre wanders as it thins into a wash.
 function M.rostnaht(k)
-    face(k,0,0.408,0.005, 0.043,0.816,0x754130)
-    for i = 0, 3 do
-        local y = 0.185+i*0.19
-        k:tri(0.009,y-0.172,0.006, 0.042+i*0.028,y,0.006, -0.074,y,0.006,C.rust)
-        face(k,0,y,0.008, 0.041,0.036,0x6a4832,45)
+    local shade = require("games.linden.scenery.traces.fittings").shade
+    local grit = require("games.linden.scenery.materials").sand
+    local edge = grit+0x787777
+    local stain = {
+        {0,0.009,0.011,0.012,0x787575}, {0.146,0.001,0.007,0.016,0x866751},
+        {0.224,-0.009,0.003,0.011,0x796253}, {0.411,-0.006,-0.002,0.018,0x89563c},
+        {0.492,-0.017,-0.004,0.009,0x764b39}, {0.657,-0.022,-0.013,0.019,0x8e573b},
+        {0.703,-0.046,-0.009,0.031,0x623d30}, {0.733,-0.029,0.003,0.053,0x995733},
+        {0.754,-0.037,-0.008,0.021,0x674336}, {0.799,-0.011,-0.005,0.004,0x787370},
+    }
+    for i = 1, #stain-1 do
+        local y,l,x,r,a = unpack(stain[i])
+        local h,p,u,q,b = unpack(stain[i+1])
+        a,b = grit+a,grit+b
+        k:tri(l,y,0.005, x,y,0.005, u,h,0.005, shade(k,a,edge,a,b))
+        k:tri(l,y,0.005, u,h,0.005, p,h,0.005, shade(k,b,edge,b,edge))
+        k:tri(x,y,0.005, r,y,0.005, q,h,0.005, shade(k,a,a,edge,edge))
+        k:tri(x,y,0.005, q,h,0.005, u,h,0.005, shade(k,b,a,edge,b))
+    end
+    local drip = grit+0x88604b
+    k:tri(0.031,0.615,0.007, 0.037,0.634,0.007, 0.041,0.722,0.007, shade(k,drip,drip,edge,drip))
+    k:tri(0.031,0.615,0.007, 0.041,0.722,0.007, 0.029,0.704,0.007, shade(k,drip,drip,drip,edge))
+    k:tri(0.031,0.615,0.007, 0.028,0.518,0.007, 0.037,0.634,0.007, shade(k,drip,drip,edge,edge))
+    for _, speck in ipairs({{-0.05,0.72,0.008},{-0.038,0.744,0.005},{-0.031,0.673,0.007},
+                            {0.052,0.706,0.006},{0.059,0.739,0.004},{0.017,0.466,0.005}}) do
+        local x,y,r = unpack(speck)
+        k:tri(x-r,y,0.007, x+r,y-r,0.007, x+r/2,y+r,0.007,grit+0x855539)
     end
 end
 
