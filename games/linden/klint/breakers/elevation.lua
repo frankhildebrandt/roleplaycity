@@ -38,6 +38,7 @@ local function inset(put,f,low,high,a,b,sill,head,frame,color)
     put(f,b,f.to,low,high,frame)
 end
 
+-- Somebody lives here, so the glass shines at night like the real rooms do from close by.
 -- Join neighbouring panes and terrace doors. Keep masonry at the hearth and piers,
 -- the high bathroom windows and the actual front door inside its timber surround.
 local function wall(put,home,n,f,low,high,p)
@@ -54,10 +55,10 @@ local function wall(put,home,n,f,low,high,p)
             if door or f.space.kind=="bath" then
                 local floor = home.y-home.host.y
                 return inset(put,f,low,high,o.from,o.to,door and low or floor+o.low,floor+o.high,
-                    door and p.wood or p.stone,door and Leaves.tint(home,o.door) or p.glass)
+                    door and p.wood or p.stone,door and Leaves.tint(home,o.door) or p.lit)
             end
             if o.from-last>0.18 then
-                put(f,start,last,low,high,p.glass)
+                put(f,start,last,low,high,p.lit)
                 put(f,last,o.from,low,high,p.stone)
                 start = o.from
             end
@@ -65,7 +66,7 @@ local function wall(put,home,n,f,low,high,p)
         end
     end
     if last>start and f.to-last<0.18 then last=f.to end
-    put(f,start,last,low,high,p.glass)
+    put(f,start,last,low,high,p.lit)
     put(f,last,f.to,low,high,p.stone)
 end
 
@@ -82,8 +83,19 @@ local function wallPanels(home,n,p)
 end
 
 -- Only the outer metal outline survives. Clear glass would add daylight openings.
+-- The decks of the estate run around the house, so each edge keeps only its handrail.
 local function terrace(k,home,n,p)
     local deck = home.form.decks[n]
+    local bottom = home.heights[n]
+    local top = bottom+home.y-home.host.y+1.1
+    if home.form.name=="estate" then
+        for _,e in ipairs(home.plans[n].walls) do
+            if e.kind=="rail" then
+                panel(k,{at=e.at,upright=e.upright or nil,out=e.a and 1 or -1},e.from,e.to,top-0.08,top,p.metal)
+            end
+        end
+        return
+    end
     local front = {at=deck.z2-0.02}
     local a,b = math.huge,-math.huge
     for _,e in ipairs(home.plans[n].walls) do
@@ -93,8 +105,6 @@ local function terrace(k,home,n,p)
     end
     if home.form.name=="gable" then a,b=deck.x1+0.05,deck.x2-0.05 end
     if b<=a then return end
-    local bottom = home.heights[n]
-    local top = bottom+home.y-home.host.y+1.1
     panel(k,front,a,b,top-0.08,top,p.metal)
     panel(k,front,a,a+0.08,bottom,top-0.08,p.metal)
     panel(k,front,b-0.08,b,bottom,top-0.08,p.metal)

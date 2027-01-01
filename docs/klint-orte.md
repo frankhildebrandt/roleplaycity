@@ -25,7 +25,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 95 Häusern sind 927 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 

@@ -2,16 +2,17 @@ local Parcels = require("games.linden.klint.oldtown.parcels")
 local Collision = require("engine.world.collision")
 local Entries = {}
 
--- The garage, paving and dropped kerb share the same centre line.
+-- The garage, paving and dropped kerb share the same centre line. A lot may bring the measures of its own drive.
 function Entries.layout(b,depth)
     local side = b.seed%2==1 and 1 or -1
     local offset = (b.d+depth)/2
     b.garage = b.home=="villa" and b.w>=10.8 and b.y==0
-    local width = b.garage and b.w/2+0.63 or 2.64
-    local center = b.garage and -side*(width/2-1.24) or 0
+    local drive = b.drive
+    local width = drive and drive.w or b.garage and b.w/2+0.63 or 2.64
+    local center = drive and drive.x or b.garage and -side*(width/2-1.24) or 0
     local x,z = b.x+center*b.cos+offset*b.sin,b.z-center*b.sin+offset*b.cos
     local p = Parcels.box(x,z,width,depth,b.cos,b.sin)
-    p.center,p.top = center,b.y+0.105
+    p.center,p.top,p.stone = center,b.y+0.105,drive and drive.stone
     b.path = p
     if b.garage then
         local u,v = x+(depth/2+1.47)*b.sin,z+(depth/2+1.47)*b.cos

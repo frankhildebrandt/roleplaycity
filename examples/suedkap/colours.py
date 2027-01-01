@@ -1,0 +1,16 @@
+"""Shared colours of the villa garden and its football lounge."""
+
+from examples.glow import Glow, lamp
+
+BLACK, RED, GOLD = "#1A181D", "#C5151F", "#F5C60B"
+FLAG = BLACK, RED, GOLD
+ANTHRACITE, CHARCOAL, SOOT = "#33383C", "#25282B", "#17191B"
+WHITE, PALE, CREAM = "#F1F1EC", "#D5D8D6", "#EFE5D2"
+ZINC, ALU, CHROME = "#7F878A", "#A9B1B5", "#C9CFD2"
+SPRUCE, TEAK, TEAKLIGHT = "#D9B27C", "#A5663A", "#BE8350"
+BLUE, GREEN = "#86A8C2", "#3F5A2C"
+TURQUOISE, ORANGE = "#1FB9B0", "#EE7A1C"
+LEAF, LEAFDARK, PETAL = "#4D7A35", "#2F5626", "#F8D21A"
+STONE, CORTEN = "#CFC7B8", "#7E4A30"
+SPOT = lamp("#FFF3D6")
+PINK, EMBER = Glow("#FF2D95", 3), Glow("#FF7A18", 3)

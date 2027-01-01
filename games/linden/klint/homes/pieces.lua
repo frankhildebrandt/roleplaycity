@@ -120,6 +120,9 @@ Pieces.loose = {
     study=function(class)
         return {{{"eigenheim_schreibtisch"},"wall",group="desk"},{shelves[class],"wall",use="front"},{chairs[class],"corner"},{plants,"corner"},{pictures,"picture"}}
     end,
+    -- Only the villa with a floor plan of its own has these rooms. Its arrangement fills them.
+    spa=function() return {} end,
+    cinema=function() return {} end,
     garage=function()
         return {{{"polizei_regal"},"wall"},{{"moewenhof_fahrrad","ganghof_fahrrad"},"wall"},{{"ganghof_fahrrad"},"wall"},{{"baudi_haus_kartons"},"corner"}}
     end,

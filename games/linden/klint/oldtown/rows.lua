@@ -121,6 +121,7 @@ return function()
         end
     end
     Homes.ridge(index,houses)
+    Homes.estate(index,houses)
     berths(index,houses)
     for i = 1, #houses do
         local rear = courtyard(index,houses[i])

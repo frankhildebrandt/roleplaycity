@@ -91,9 +91,7 @@ end
 -- The foundation ends below the floor of real rooms.
 return function(k,b)
     local w,d,p,form = b.w,b.d,b.palette,Form.of(b)
-    local s = form.side
-    local wing = (w-3.58)/2
-    local x = -s*(wing/2+1.79)
+    local x,wing = form.wing.x,form.wing.w
     local lived = b.residents and k.detail<2
     local base = lived and 0.04 or 0.15
     k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,p.stone)
