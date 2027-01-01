@@ -128,7 +128,7 @@ Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freie
 
 Poledance geht nur an einer Stange in Reichweite, derzeit an den beiden auf der Bühne der Ruby Rooms. [Poles](../games/linden/poles.lua) kennt ihre Plätze. Jede Stange trägt eine Person. Das Menü nennt den Weg dorthin oder sagt, dass die Stange besetzt ist. Der Server prüft beides noch einmal.
 
-Auf dem Server bleibt die Figur auf ihrem Platz neben der Stange stehen. Nur das sichtbare Skelett geht, kreist und klettert. Kollision und Position ändern sich nicht, und nach dem Tanz kehrt die Figur an ihren Platz zurück. Die Schleife beginnt mit dem nächstgelegenen Schlag der Weltuhr statt mitten im Ablauf. Zwei Personen an zwei Stangen tanzen deshalb auf demselben Schlag, aber nicht unbedingt an derselben Stelle der Schleife.
+Auf dem Server bleibt die Figur auf ihrem Platz neben der Stange stehen. Nur das sichtbare Skelett geht, kreist und klettert. Kollision und Position ändern sich nicht, und nach dem Tanz kehrt die Figur an ihren Platz zurück. In der Ich-Ansicht bleibt auch der Blick dort und steigt beim Klettern mit. Die Schleife beginnt mit dem nächstgelegenen Schlag der Weltuhr statt mitten im Ablauf. Zwei Personen an zwei Stangen tanzen deshalb auf demselben Schlag, aber nicht unbedingt an derselben Stelle der Schleife.
 
 [Path](../games/linden/character/animation/pole/path.lua) beschreibt Weg, Griffe und Tritte. [Pole](../games/linden/character/animation/pole/init.lua) legt sie über die stehende Figur und führt den Hin- und Rückweg. [Hand](../games/linden/character/animation/pole/hand.lua) schließt die Hand um die Stange.
 
@@ -137,7 +137,7 @@ Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation
 ## Prüfen
 
 - `test crossing` prüft Regel, Übergang und Speicherung der Sitzhaltung. `check3d skirts` misst den Rock über den gekreuzten Beinen.
-- `test postures` prüft Möbel, Ausweichhaltungen, Übertragung und Aufstehen. `test postures_motion` und `test postures_lying` messen auf beiden Skeletten Wege, Sohlen, Spätbeitritt und Röcke. `check3d gestures` rendert auch die Seite **Haltung**.
+- `test postures` prüft Möbel, Ausweichhaltungen, Übertragung und Aufstehen. `test postures_motion` und `test postures_lying` messen auf beiden Skeletten Wege, Sohlen, Spätbeitritt und Röcke. `test postures_dance` wechselt aus jeder Haltung in einen Tanz und zurück, ohne Ruck an Gelenken oder Kamera. `check3d gestures` rendert auch die Seite **Haltung**.
 - `test gestures` prüft die Auswahl, die [Netzwerkzeit](../tests/emote_clock.lua), [Gelenkwege und Fingerkontakt](../tests/emote_motion.lua) und [Abbrüche und Wechsel](../tests/emote_transitions.lua). Der [Posentest](../tests/dance_pose.lua) misst den Tanz auf beiden Skeletten bei 30, 60 und 120 Bildern pro Sekunde.
 - `test dances` misst jeden Tanz auf beiden Körpern, in drei Größen, flach und auf Absätzen: rutschende Füße, Bodenkontakt, Gleichgewicht, Hände im Körper, Sprünge, Wechsel, später Einstieg, Kanten und Weggehen.
 - `test pole_dance` prüft Belegung, Takt, Griff, Abstand zur Stange und alle Übergänge.

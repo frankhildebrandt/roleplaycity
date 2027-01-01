@@ -152,15 +152,22 @@ function Motion:settle(player, world, dt)
     return self.settled
 end
 
+-- Note how far the hips have left the place of the body, to the right and ahead in metres. The camera stays there.
+function Motion:stray(right, ahead)
+    local c, s = cos(self.yaw), sin(self.yaw)
+    self.strayX, self.strayZ = self.strayX + right * c - ahead * s, self.strayZ - right * s - ahead * c
+end
+
 -- Look out of the displayed eyes in first person while the root stays at the hips. The weight tells how far the head has
--- left its usual place above them.
+-- left its usual place above the body.
 function Motion:look(weight)
     local pose, scale = self.pose, self.scale
     local ax, ay, az = pose:point("eye_l", pose:pivot("eye_l"))
     local bx, by, bz = pose:point("eye_r", pose:pivot("eye_r"))
     local c, s = cos(self.yaw), sin(self.yaw)
-    local x, z = (ax + bx) * scale / 2, (az + bz) * scale / 2
-    self.eyeX, self.eyeZ = self.x + (x*c + z*s) * weight, self.z + (z*c - x*s) * weight
+    local x, z, rest = (ax + bx) * scale / 2, (az + bz) * scale / 2, 1 - weight
+    self.eyeX = self.x + (x*c + z*s) * weight - self.strayX * rest
+    self.eyeZ = self.z + (z*c - x*s) * weight - self.strayZ * rest
     self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
 end
 
@@ -198,8 +205,9 @@ function Motion:apply(player, time, actors, world)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
-    self.sway = gait.sway * scale
     self:shift(gait.side, 0, -gait.ahead)
+    self.sway = gait.sway * scale
+    self:stray(self.sway, gait.ahead * scale)
     torso:apply(now, frame, face, act, ease)
     self.eyeX, self.eyeZ, frame.settled = nil, nil, self:settle(player, world, dt)
     self.arms:apply(now, frame, act, self.hold)

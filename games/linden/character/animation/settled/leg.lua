@@ -9,6 +9,8 @@ local abs, cos, min, max, pi, sin, sqrt = math.abs, math.cos, math.min, math.max
 local axis = 0.13
 -- Height of an ankle that rests on its side.
 local rest = 0.06
+-- Say of the front of the thigh about the direction of the knee, in metres.
+local front = 0.1
 
 local function ease(t)
     t = min(1, max(0, t))
@@ -30,12 +32,16 @@ function Leg.new(pose, side, sign, foot)
     }, Leg)
 end
 
--- Read the place the ordinary animation has given this leg. The toe direction leaves out the arch of the shoe.
+-- Read the place the ordinary animation has given this leg. The toe direction leaves out the arch of the shoe. The knee
+-- points to where it stands out between hip and ankle, and the front of the thigh decides for a straight leg.
 function Leg:read(frame, out)
     local pose, arch = self.pose, self.foot.sole.pitch
     frame:read(pose, self.names[1])
-    out[10], out[11], out[12] = frame:turn(0, 0, -1)
+    local hx, hy, hz = frame.px, frame.py, frame.pz
+    local fx, fy, fz = frame:turn(0, 0, -front)
+    local kx, ky, kz = pose:point(self.names[2], pose:pivot(self.names[2]))
     frame:read(pose, self.names[3])
+    out[10], out[11], out[12] = Limb.unit(kx - (hx + frame.px) / 2 + fx, ky - (hy + frame.py) / 2 + fy, kz - (hz + frame.pz) / 2 + fz)
     local c, s = cos(arch), sin(arch)
     out[1], out[2], out[3] = frame.px, frame.py, frame.pz
     out[4], out[5], out[6] = frame:turn(0, s, -c)

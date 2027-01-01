@@ -1,6 +1,8 @@
+local Rotation = require("games.linden.character.animation.rotation")
 local rightAngle = math.pi / 2
 -- Way from the hips to the head, in metres, of somebody who fits the headrests as measured in beds.lua.
 local trunk = 0.645
+local stance = {}
 
 -- Settle the back of a relaxed shoe on the cover. The fit follows the rear edge of each unscaled rig.
 local function support(motion)
@@ -15,6 +17,14 @@ local function flatness(motion)
     local _, hip = motion.pose:pivot("pelvis")
     local _, head = motion.pose:pivot("head")
     return (trunk / ((head - hip) * motion.scale))^2
+end
+
+-- Lay the pelvis on its back and fade out how a stance or a dance turns it, until the body sits.
+local function hips(rest, pose)
+    stance[2], stance[3], stance[4], stance[1] = pose:orientation("pelvis")
+    local pitch, yaw, roll = Rotation.angles(stance)
+    local share = 1 - rest.sit
+    pose:rotate("pelvis", pitch * share + rightAngle * rest.recline, yaw * share, roll * share)
 end
 
 -- Lift bent knees before turning the feet onto the cover. Relax each ankle outwards.
@@ -58,7 +68,7 @@ return function(rest, motion, incline)
     local surface = rest.bed.surface
     local slope = incline * flatness(motion)
     local bend, lumbar = slope * surface.back, slope * surface.lumbar
-    pose:rotate("pelvis", rightAngle * recline, 0, 0)
+    hips(rest, pose)
     legs(rest, motion)
     pose:turn("spine_01", motion.torso.tilt - 0.32 * rest.brace - lumbar * recline, 0, 0)
     pose:turn("spine_03", (lumbar - bend) * recline, -0.12 * face.yaw * settle, 0)
