@@ -22,6 +22,9 @@ local function direction(driving)
     return within(right + x), within(forward + y)
 end
 
+-- What the keys open for two free hands.
+local hands = {gestures = true, sheet = true, pockets = true, editor = true, vest = true}
+
 local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
@@ -74,6 +77,10 @@ local function read(camera, dt, dispatch, me, inbox, view)
         elseif me and me.state and KCPD.kit(me) and input.down(key.shift) then screen = "vest"
         else screen = "editor" end
     end
+    if screen and inbox and me and me.state and me.state.cuffs and hands[screen] then
+        inbox.police:say("Mit Handschellen geht das nicht.")
+        return 0, 0, false, false
+    end
     if screen then
         dispatch(screen)
         return 0, 0, false, false
@@ -111,6 +118,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
         if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
+    if pressed("Y") then dispatch("police") end
     Shortcuts.control(me, inbox, dispatch)
     Combat.update(camera, me, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))

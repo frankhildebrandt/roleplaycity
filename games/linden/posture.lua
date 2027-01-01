@@ -6,6 +6,7 @@ local Crossing = require("games.linden.character.animation.crossing")
 local Postures = require("games.linden.postures.catalog")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
+local Restraint = require("games.linden.police.restraint")
 local Posture = {maxCar = 127}
 local floor, min = math.floor, math.min
 
@@ -57,13 +58,14 @@ local function chosen(state)
 end
 
 -- Keep the optional effect and weapon offsets stable. A sitting preference occupies the last
--- symbol even on foot, so entering a vehicle never changes the seat number or the preference.
+-- symbol even on foot, so entering a vehicle never changes the seat number or the preference. Only cuffs and the
+-- ankle monitor follow behind it, and only then an unchanged sitting style takes a symbol of its own.
 local function tail(state)
-    local id = chosen(state)
-    local pose = id > 1 and symbols[id]
+    local id, bonds = chosen(state), Restraint.encode(state)
+    local pose = id > 1 and symbols[id] or bonds and symbols[0]
     if not (state.influence or state.weapon or pose) then return "" end
     local arms = state.weapon and Arms.encode(state) or pose and "00" or ""
-    return symbols[state.influence or 0] .. arms .. (pose or "")
+    return symbols[state.influence or 0] .. arms .. (pose or "") .. (bonds and symbols[bonds] or "")
 end
 
 function Posture.encode(state)
@@ -84,14 +86,15 @@ function Posture.encode(state)
 end
 
 function Posture.read(state, data)
-    if #data ~= 9 and #data ~= 10 and #data ~= 12 and #data ~= 13 then return end
+    if #data < 9 or #data > 14 or #data == 11 then return end
     local n = {}
     for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if not KCPD.read(state, n[9]) then return end
-    if n[13] then
+    if n[14] and not Restraint.read(state, n[14]) then return end
+    if n[13] and not (n[14] and n[13] == 0) then
         if n[13] < 2 then return end
         if Crossing.styles[n[13]] then state.legPose = n[13] else state.pose = n[13] end
     end

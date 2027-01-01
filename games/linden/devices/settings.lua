@@ -21,7 +21,7 @@ local rows = {
     {"G in der Anprobe", "Rollenlooks durchstöbern"},
     {"I / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
     {"M / N am Bushalt", "Inselkarte, Reise / Busplan"}, {"V halten", "Sprechen"},
-    {"Y (US: Z) halten", "Im Dienst funken"},
+    {"Y (US: Z) halten", "Im Dienst funken"}, {"Z zu Fuß", "Polizeiarbeit, Erste Hilfe im Dienst"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
     {"F8", "Wiedergabe umschalten"}, {"O / F3", "Bild, Maus, Sprache und Ton"},
     {"F6", "Fotomodus bis 8K"}, {"F12", "Bild ohne Anzeigen speichern"},

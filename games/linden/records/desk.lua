@@ -31,6 +31,17 @@ function Desk.readable(player, record)
         and (not record.private or record.writer == player.number or Desk.may(player, "private"))
 end
 
+-- Open warrants by person, so that lists can warn without searching every time.
+function Desk.wanted(self, player)
+    local people = {}
+    for _, record in ipairs(self.store.list) do
+        if record.kind == "warrant" and record.state == 1 and record.subject and Desk.readable(player, record) then
+            people[record.subject] = true
+        end
+    end
+    return people
+end
+
 -- A record that the player may read.
 function Desk.find(self, player, id)
     local record = self.store.records[tonumber(id)]

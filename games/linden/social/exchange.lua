@@ -17,6 +17,7 @@ local Jobs = require("games.linden.jobs.service")
 local Duty = require("games.linden.duty")
 local Ground = require("games.linden.ground")
 local Stream = require("games.linden.ground.stream")
+local Police = require("games.linden.police.service")
 -- Only the files send more than a short line.
 local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
@@ -37,6 +38,8 @@ function Exchange.new(sim, send, database)
         jobs = Jobs.new(sim, send, directory),
         directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
     }, Exchange)
+    self.police = Police.new(self, database)
+    self.records.police = self.police
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
     end
@@ -62,6 +65,7 @@ local function connect(self, player)
         self.board:purge(retired)
         self.records:purge(retired)
         self.history:purge(retired)
+        self.police:purge(retired)
         self.jobs:retire(player)
     end
     player.number, player.strangers = player.phone.number, {}
@@ -80,6 +84,7 @@ local function connect(self, player)
     end
     self.records:join(player)
     self.jobs:tell(player)
+    self.police:join(player)
 end
 
 function Exchange:join(player)
@@ -105,6 +110,7 @@ function Exchange:leave(player)
     Ink.leave(self, player)
     if not player.phone then return end
     self:interrupt(player)
+    self.police:leave(player)
     self.records.units:leave(player)
     self.board:close(player)
     self.online[player.number] = nil
@@ -197,6 +203,7 @@ local own = {}
 
 function own.device(self, player, value)
     if not value:match("^[012]$") then return end
+    if player.state.cuffs then value = "0" end
     player.device = value ~= "0" and tonumber(value) or nil
     if value == "0" then self.board:close(player) end
     if not Calls.line(player) then player.state.device = player.device end
@@ -208,7 +215,7 @@ end
 
 function own.hang(self, player, key) self.calls:hang(player, key) end
 function own.pick(self, player, key)
-    if incoming(self, player) then self.calls:accept(player, key) end
+    if not player.state.cuffs and incoming(self, player) then self.calls:accept(player, key) end
 end
 function own.agree(self, player, number) self:agree(player, number) end
 
@@ -323,6 +330,7 @@ end
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
 function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
+function verbs.police(self, player, data) self.police:receive(player, data) end
 
 -- Whoever takes a call is on the way.
 function verbs.take(self, player, id)
@@ -339,7 +347,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" or verb == "jobs" then return self.send(player.id, verb .. " refused " .. reason) end
+    if verb == "garage" or verb == "jobs" or verb == "police" then return self.send(player.id, verb .. " refused " .. reason) end
     local number = verb == "text" and detail:match("^%d+")
     self.send(player.id, (number and "failed " .. number .. " " or "error ") .. reason)
 end
@@ -357,6 +365,7 @@ local function phone(self, player, data)
     local verb, detail = data:match("^(%a+) ?(.*)$")
     if own[verb] then return own[verb](self, player, detail) end
     if not verbs[verb] then return end
+    if player.state.cuffs then return refuse(self, player, verb, detail, "cuffed") end
     local reason = "wait"
     if afford(self, player) then reason = verbs[verb](self, player, detail) end
     if reason then refuse(self, player, verb, detail, reason) end
@@ -412,6 +421,7 @@ function Exchange:update()
     end
     self.turn = (self.turn + 1) % Exchange.shares
     if self.ground then self:look(self.turn) end
+    self.police:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

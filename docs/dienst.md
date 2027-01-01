@@ -37,10 +37,12 @@ Im Dienst liegt auf dem Tablet zusätzlich **Rookfold Files**. Mit der Uniform v
 | Berichte, Fälle, Fahndungen, Behandlungen | Einträge nach Vorlage mit Beteiligten, Stichworten, Kennzeichen und Verweisen aufeinander. Die Suche liest den ganzen Text. |
 | Haft | Wer noch wie lange einsitzt. Die Zeit läuft nach der Uhr weiter, auch wenn die Figur abgemeldet ist. |
 | Bußgeld | Der Katalog mit 24 Verstößen. Nachlass senkt nur den Betrag. |
+| Register | Alle Fahrzeuge mit Halter, alle Waffen mit Seriennummer. [Mehr dazu](polizeiarbeit.md#register-und-erlaubnisse) |
+| Asservate | Was sichergestellt oder am Boden gefunden wurde, mit [Beschriftung](polizeiarbeit.md#spuren-und-asservate) |
 | Dienstchat | Die letzten 64 Zeilen der Abteilung, bis der Server neu startet |
 | Protokoll | Wer wann was angelegt, geändert oder gelöscht und wessen Anrufliste gelesen hat |
 
-Fälle, Fahndungen, Haft und Bußgeld gibt es nur bei der Polizei, Behandlungen nur in der Klinik.
+Fälle, Fahndungen, Haft, Bußgeld, Register und Asservate gibt es nur bei der Polizei, Behandlungen nur in der Klinik.
 
 Ein Bescheid erscheint auf dem Telefon der Person in **Langford Pay**. Sie [bezahlt ihn dort](wirtschaft.md#geld-und-zahlungen), abgebucht wird nichts von selbst. Offene Beträge stehen in der Akte. Auch die Haft ist eine Absprache: Das Tablet zeigt die Restzeit, Einsperren und Freilassen spielt ihr aus.
 
@@ -48,9 +50,9 @@ Was jemand darf, hängt vom [Rang im Job](jobs.md#rechte) ab. Zum Start gilt:
 
 | Ab Stufe | Zusätzliche Rechte |
 | ---: | --- |
-| 1 | Alles lesen und schreiben, eigene Einträge ändern, Hotline |
-| 2 | Bescheide ausstellen, vorzeitig entlassen |
-| 3 | Fremde Einträge ändern, Aushänge schreiben, bei der Polizei Anruflisten lesen |
+| 1 | Alles lesen und schreiben, eigene Einträge ändern, Hotline, bei der Polizei fesseln und durchsuchen |
+| 2 | Bescheide ausstellen, vorzeitig entlassen, abschleppen und absperren |
+| 3 | Fremde Einträge ändern, Aushänge schreiben, bei der Polizei Anruflisten lesen, Führerschein und Waffenschein ändern |
 | 4 | Löschen, fremde Bescheide zurücknehmen, vertrauliche Einträge und das Protokoll lesen |
 | 5 | Leute einstellen und befördern |
 
@@ -61,6 +63,8 @@ Wer einen Bescheid ausgestellt hat, kann ihn zurücknehmen, solange er nicht bez
 Es gibt immer nur einen offenen Entwurf. Er bleibt liegen, bis du ihn speicherst oder verwirfst oder der Dienst endet. Hat inzwischen jemand anderes gespeichert, fragt das Tablet nach, bevor deine Fassung die andere ersetzt.
 
 Akten überdauern einen Neustart nur mit einer [Datenbank](betrieb.md#datenbank). Beginnt jemand mit einer neuen Figur, verschwinden die Einträge, die sie betreffen, ihre Merkmale und Bescheide. Aus der Liste der Beteiligten fällt sie heraus.
+
+Was die Polizei auf der Straße tut, steht unter [Polizeiarbeit](polizeiarbeit.md).
 
 ## Werkstatt
 

@@ -1,11 +1,15 @@
 -- Everything a rank may do, in the order of the app. `bases` lists the stations a right makes sense in: 1 police,
--- 2 clinic, 3 workshop. Without it every job can have the right.
+-- 2 clinic, 3 workshop. Without it every job can have the right. An `extra` right came later and has its own column, since
+-- an older server would drop all rights of a rank over one that it does not know.
 local Rights = {
     {key = "duty", title = "Dienst beginnen"},
     {key = "doors", title = "Türen auf- und abschließen"},
     {key = "cars", title = "Fuhrpark nutzen"},
     {key = "hotline", title = "An der Hotline anmelden"},
     {key = "apps", title = "Dienst-Apps und Dienstcomputer", bases = {true, true, true}},
+    {key = "arrest", title = "Fesseln und durchsuchen", bases = {true}, extra = true},
+    {key = "tow", title = "Abschleppen und absperren", bases = {true}, extra = true},
+    {key = "licence", title = "Erlaubnisse erteilen und entziehen", bases = {true}, extra = true},
     {key = "ticket", title = "Bußgeld und Haft verhängen", bases = {true}},
     {key = "release", title = "Aus der Haft entlassen", bases = {true}},
     {key = "void", title = "Bescheide zurücknehmen", bases = {true}},
@@ -35,10 +39,21 @@ function Rights.read(text, base)
     return set
 end
 
-function Rights.write(set)
+local function write(set, wanted)
     local list = {}
-    for _, right in ipairs(Rights) do if set[right.key] then list[#list + 1] = right.key end end
+    for _, right in ipairs(Rights) do
+        if set[right.key] and wanted(right) then list[#list + 1] = right.key end
+    end
     return table.concat(list, ",")
+end
+
+function Rights.write(set)
+    return write(set, function() return true end)
+end
+
+-- The two columns of a rank in the database.
+function Rights.columns(set)
+    return write(set, function(right) return not right.extra end), write(set, function(right) return right.extra end)
 end
 
 -- The titles that one set has and another one lacks.

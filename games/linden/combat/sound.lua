@@ -1,3 +1,4 @@
+local Breach = require("games.linden.doors.breach")
 local Combat = require("games.linden.combat")
 local Weapons = require("games.linden.combat.weapons")
 local Wounds = require("games.linden.combat.wounds")
@@ -12,18 +13,19 @@ local function fresh(track, state)
     return again and activity
 end
 
-local function attack(bus, actor, track)
+local function attack(bus, actor, track, world)
     local weapon = Weapons[actor.state.weapon]
     if not weapon then return end
     if weapon.range then return bus.bank:play("action", "shot", bus:locate(actor, earshot)) end
     track.swing = {at = bus.now + math.max(0, weapon.strike[2] - early), pitch = pitch[weapon.id]}
+    track.door = world and Breach.at(world, actor)
 end
 
-local function listen(bus, actor, track)
+local function listen(bus, actor, track, world)
     local state = actor.state
     local activity, fallen = fresh(track, state), track.down == false and state.ragdoll
     local gain, pan = bus:locate(actor, nearby)
-    if activity == Combat.strike then attack(bus, actor, track) end
+    if activity == Combat.strike then attack(bus, actor, track, world) end
     if activity == Wounds.flinch or fallen then
         bus.bank:play("action", "blow", 0.85 * gain, pan, fallen and 0.72 or 1)
     end
@@ -31,11 +33,17 @@ local function listen(bus, actor, track)
     if track.swing and bus.now >= track.swing.at then
         bus.bank:play("action", "swing", 0.62 * gain, pan, track.swing.pitch)
         track.swing = nil
+        if track.door then track.thud = bus.now + early end
+    end
+    if track.thud and bus.now >= track.thud then
+        bus.bank:play("action", "blow", gain, pan, 0.55)
+        track.thud, track.door = nil, nil
     end
 end
 
--- Follow the replicated state: a swing just before it lands, a shot far away, and a thud for a blow or a fall.
-return function(bus, actors)
+-- Follow the replicated state: a swing just before it lands, a shot far away, and a thud for a blow, a fall or a crowbar
+-- at a locked door.
+return function(bus, actors, world)
     for id in pairs(bus.fighters) do
         if not actors[id] then bus.fighters[id] = nil end
     end
@@ -45,6 +53,6 @@ return function(bus, actors)
             track = {actor = actor}
             bus.fighters[id] = track
         end
-        listen(bus, actor, track)
+        listen(bus, actor, track, world)
     end
 end

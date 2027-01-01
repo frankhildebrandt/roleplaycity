@@ -234,6 +234,13 @@ function shapes.eye(c)
     circle(0, 0, 4.4, c)
 end
 
+-- A sealed bag with a label.
+function shapes.bag(c)
+    rect(-10, -13, 20, 4.5, 1.5, c)
+    rect(-12, -6.5, 24, 19, 2.5, c)
+    rect(-7, -2, 14, 8, 1, 0x60000000)
+end
+
 function shapes.lock(c)
     arc(0, -4, 7, 2.6, 180, 360, c)
     rect(-10, -3, 20, 15, 3, c)

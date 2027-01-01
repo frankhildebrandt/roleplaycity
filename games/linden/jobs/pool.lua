@@ -1,6 +1,7 @@
 -- The cars of the jobs. The server team sets which models a job has and on which bays they appear. Whoever takes a car
 -- brings it back to a bay, and everybody of the job with the right may drive it.
 local Fleet = require("games.linden.admin.fleet")
+local Impound = require("games.linden.police.impound")
 local Shift = require("games.linden.jobs.shift")
 local Pool = {reach = 40, most = 100}
 Pool.__index = Pool
@@ -119,6 +120,7 @@ end
 local function remove(self, player)
     local car = player.jobCar
     player.jobCar = nil
+    if Impound.detach(car) then return end
     self.world.vehicles:clear(car)
     Fleet.remove(self.world.vehicles, car)
     self.world.vehicles.changed = true

@@ -104,6 +104,9 @@ end
 
 function Actions:control(view, dt)
     if not view.me or not view.inbox then return false end
+    if self.device and not self.counter and not self.admin and view.me.state.cuffs and self.app ~= "map" and self.app ~= "help" then
+        self:dismiss(true)
+    end
     if self.counter then
         self.counter:control(view)
         return true

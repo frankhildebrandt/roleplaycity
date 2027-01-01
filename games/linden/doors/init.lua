@@ -1,5 +1,6 @@
 local Clearance = require("games.linden.klint.airport.clearance")
 local Aside = require("games.linden.doors.aside")
+local Breach = require("games.linden.doors.breach")
 local Motion = require("games.linden.doors.motion")
 local Acts = require("games.linden.activities")
 local Homes = require("games.linden.klint.homes.access")
@@ -78,14 +79,26 @@ local function held(world, door, state, players)
     state.holder = nil
 end
 
--- Lock or unlock the closest door. Only the job that owns it may do so.
+-- Whether a car stands this close in front of or behind a gate.
+local function driven(world, door, range)
+    for _, car in pairs(world.vehicles and world.vehicles.list or {}) do
+        local u, v = localPoint(door, car.x, car.z)
+        if math.abs(u) < door.w / 2 and math.abs(v) < range and car.y > -1 then return true end
+    end
+    return false
+end
+
+-- Lock or unlock the closest door. Only the job that owns it may do so. A broken one needs repair first, and a new lock
+-- replaces the seal of the police.
 function Doors.lock(world, player, players, radius)
     local door = require("games.linden.klint.kcpd.access").door(world,player)
     if not door or not world.locks:may(player, door) then return false end
     if world.open[door.lockId] then
-        world.open[door.lockId] = nil
+        world.open[door.lockId], world.open[door.brokenId] = nil, nil
+    elseif Breach.broken(world, door) then
+        return world.exchange ~= nil and world.exchange.police:try(player, "mendDoor")
     else
-        if occupied(door, players, radius) then return false end
+        if occupied(door, players, radius) or door.style == "gate" and driven(world, door, 3) then return false end
         if world.open[door.id] and not Doors.toggle(world, player, players, door, radius) then return false end
         world.open[door.lockId] = true
     end
@@ -134,6 +147,16 @@ function Doors.toggle(world, player, players, door, radius)
         end
     end
     return true
+end
+
+function Doors.clear(door, players, radius)
+    return not occupied(door, players, radius)
+end
+
+-- Close a door unless it already is. Somebody in the doorway keeps it open.
+function Doors.close(world, player, players, door, radius)
+    if not Doors.clear(door, players, radius) or door.style == "gate" and driven(world, door, 3) then return false end
+    return not world.open[door.id] or Doors.toggle(world, player, players, door, radius)
 end
 
 local function automatic(world, door, players, radius, dt)
@@ -197,15 +220,9 @@ function Doors.step(world, players, dt, radius)
     local objects = world.objects
     world.opening = world.opening or {}
     for _, door in ipairs(objects.kcpdDoors or {}) do
-        if door.style=="gate" and world.vehicles then
-            for _,car in pairs(world.vehicles.list) do
-                local dx,dz = car.x-door.x,car.z-door.z
-                if math.abs(dx*door.cos-dz*door.sin)<door.w/2 and math.abs(dx*door.sin+dz*door.cos)<7 and car.y>-1 then
-                    world.open[door.id] = true
-                    Motion.state(world,door).remaining = delay
-                    break
-                end
-            end
+        if door.style=="gate" and not world.open[door.lockId] and driven(world,door,7) then
+            world.open[door.id] = true
+            Motion.state(world,door).remaining = delay
         end
         update(world, door, players, dt, radius)
     end

@@ -43,7 +43,7 @@ end
 
 -- Everything put on must hang in the player's own closet, wherever the player changes.
 function Characters.equip(player, code)
-    if Ranks.uniform(player.state.duty) or not player.created or not Look.valid(code) then return false end
+    if Ranks.uniform(player.state.duty) or player.state.cuffs or not player.created or not Look.valid(code) then return false end
     local before, after = Look.decode(player.state.look), Look.decode(code)
     if not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
     if not fastened(after) then return false end

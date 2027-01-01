@@ -112,6 +112,16 @@ function Hotline:call(player, number, text)
     self.send(player.id, ("case sent %d %s"):format(#crew(self, number), line(self, number).name))
 end
 
+-- A message without a caller, for example of an alarm system. Nobody gets a call back from it.
+function Hotline:report(number, name, text, spot)
+    self.serial = self.serial + 1
+    local case = {id = self.serial, desk = number, number = "0", name = name, text = text, tick = self.sim.tick,
+                  x = math.floor(spot.x + 0.5), z = math.floor(spot.z + 0.5)}
+    table.insert(self.cases, case)
+    prune(self)
+    broadcast(self, case, describe(self, case))
+end
+
 -- Who answers next: somebody without a call, whose last one is the longest ago. Returns the person and the hotline,
 -- or a reason if there is nobody.
 function Hotline:operator(player, number)
@@ -132,7 +142,7 @@ function Hotline:take(player, id)
     if not case or case.helper or case.desk ~= Hotline.desk(player) then return end
     case.helper = player.characterName or player.name
     broadcast(self, case, describe(self, case))
-    if self.sim.players[case.player.id] == case.player then
+    if case.player and self.sim.players[case.player.id] == case.player then
         self.send(case.player.id, ("case help %s\n%s"):format(player.rank.job.name, case.helper))
     end
     return true
