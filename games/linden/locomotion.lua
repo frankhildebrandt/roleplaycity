@@ -10,6 +10,7 @@ local Steering = require("games.linden.steering")
 local Dive = require("games.linden.diving")
 local Shore = require("games.linden.diving.shore")
 local Breath = require("games.linden.diving.breath")
+local Water = require("games.linden.island.water")
 local deep = 2.5
 
 -- Feet in the air pass over low obstacles. A long fall leaves no way to steer.
@@ -42,7 +43,7 @@ return function(world, player, move, dt, radius)
         local x, z = player.x, player.z
         if state.activity == 5 then state.activity, state.remaining = nil, nil end
         if layer == world then layer = Shore.layer(world, player, floor) end
-        local pace = player.wading and floor < world.terrain.level(x, z) and 1.55
+        local pace = player.wading and floor < Water.surface(x, z) and 1.55
         local dx, dz, speed = Steering.step(player, move, world.props, dt, pace)
         if dx and not Doors.waiting(world, player, dx, dz, radius) then
             player.pushSpeed = speed

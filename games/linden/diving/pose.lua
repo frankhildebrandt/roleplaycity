@@ -18,7 +18,7 @@ local function place(m, player, cycle, weight, climate)
     m.x, m.z, m.sway = mix(m.x, player.x, weight), mix(m.z, player.z, weight), m.sway*(1-weight)
     local c, s = cos(m.yaw), sin(m.yaw)
     m.eyeX, m.eyeZ = m.x + (x*c+z*s)*weight, m.z + (z*c-x*s)*weight
-    local level = Water.level(m.x, m.z)
+    local level = Water.surface(m.x, m.z)
     local lift = depth < 2 and waves(m.eyeX, m.eyeZ, climate)*(1-ease(depth/2)) or 0
     local bob = 0.028*sin(2*math.pi*cycle.t)
     local eye = level + lift - depth + 0.185*(1-cycle.dive) + bob

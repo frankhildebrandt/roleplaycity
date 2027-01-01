@@ -79,7 +79,7 @@ end
 for _, site in ipairs(require("games.linden.klint.gateway.stores")) do
     add(Plan.buildings, site)
 end
-for _, site in ipairs(require("games.linden.klint.clubs.sites")) do
+for _, site in ipairs(require("games.linden.klint.clubs.venues")) do
     add(Plan.leisure, site)
 end
 
