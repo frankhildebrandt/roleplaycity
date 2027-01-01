@@ -93,6 +93,19 @@ function Walls.holds(e,point)
     return math.abs(on-e.at)<0.01 and along>e.from and along<e.to,along
 end
 
+-- Both ends of the wall that a door stands in, across all the rooms beside it.
+function Walls.run(plan,d)
+    local on,along = d.upright and d.x or d.z,d.upright and d.z or d.x
+    local from,to
+    for _,e in ipairs(plan.walls) do
+        if e.kind=="wall" and e.upright==d.upright and e.at==on then
+            if to==e.from then to = e.to
+            elseif not to or to<along then from,to = e.from,e.to end
+        end
+    end
+    return from,to
+end
+
 -- How far the walls along one line reach into a space, at most between two marks.
 function Walls.depth(plan,space,upright,at,low,high)
     local deep = 0

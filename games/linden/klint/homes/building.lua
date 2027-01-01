@@ -1,3 +1,4 @@
+local Clearance = require("games.linden.klint.homes.clearance")
 local Plan = require("games.linden.klint.homes.plan")
 local Pocket = require("games.linden.klint.homes.pocket")
 local Units = require("games.linden.klint.homes.units")
@@ -43,6 +44,7 @@ function Building.new(b)
         local spec,plan = b.storeys[level],Plan.new(level)
         storeys[spec.layout or b.layout](b,plan,spec,spec.upper)
         plan.walls = Walls.of(plan)
+        Clearance.fit(plan)
         Pocket.fit(plan)
         b.plans[level] = plan
         for _,f in ipairs(plan.flights) do table.insert(b.arrivals[f.upper],f) end

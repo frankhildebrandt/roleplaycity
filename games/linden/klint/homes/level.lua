@@ -4,6 +4,7 @@ local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
 local Frames = require("games.linden.klint.homes.frames")
 local Furnish = require("games.linden.klint.homes.furnish")
+local Glassframes = require("games.linden.klint.homes.glassframes")
 local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
@@ -37,12 +38,12 @@ local function coat(self,e,o,middle)
         w=o.to-o.from,h=o.high-o.low,yaw=(e.upright and math.pi/2 or 0)+(e.near<0 and 0 or math.pi)}
 end
 
-local function pane(self,e,o)
+local function pane(self,e,o,paint)
     local middle = e.near<0 and e.near+0.1 or e.far-0.1
     if e.near<0 and e.far>0 then middle = 0 end
     onto(self,e,o.from,o.to,o.low,o.high,middle-0.01,middle+0.01,"part",glass)
     coat(self,e,o,middle)
-    local sash = self.building.sash
+    local sash = paint or self.building.sash
     local frame = sash or frame
     for i,edge in ipairs({{o.from,o.from+0.05},{o.to-0.05,o.to},{(o.from+o.to)/2-0.02,(o.from+o.to)/2+0.02}}) do
         if i<3 or not sash then onto(self,e,edge[1],edge[2],o.low,o.high,middle-0.03,middle+0.03,"part",frame) end
@@ -81,26 +82,30 @@ local function summit(self,e)
     return top
 end
 
+-- Lifts have a portal of their own, glass gets slim profiles instead of joinery.
+local function surround(self,o)
+    if not o.door or o.door.style=="lift" then return end
+    return Frames.fits(self,o) and Frames or Glassframes
+end
+
 local function wall(self,e)
     local top = summit(self,e)
     local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
-        local framed = Frames.around(self,o)
-        local edge = framed and Frames.lining or 0
+        local frame = surround(self,o)
+        local edge = frame and frame.lining or 0
         masonry(self,e,at,o.from-edge,self.y,top,true)
         masonry(self,e,o.from-edge,o.to+edge,o.high+edge,top)
-        if framed then Frames.draw(self,e,o) end
+        if frame then frame.draw(self,e,o,pane) end
         if o.door then
             onto(self,e,barrier,o.from,self.y,barred,e.near,e.far,"solid")
             onto(self,e,o.from,o.to,o.high,barred,e.near,e.far,"solid")
             barrier = o.to
             local side = ((o.door.wide or 0)-o.door.width)/2
             if side>0.05 then
-                for _,span in ipairs({{o.from,o.from+side},{o.to-side,o.to}}) do
-                    pane(self,e,{from=span[1],to=span[2],low=self.y,high=o.high})
-                    onto(self,e,span[1],span[2],self.y,o.high,e.near,e.far,"solid")
-                end
+                onto(self,e,o.from,o.from+side,self.y,o.high,e.near,e.far,"solid")
+                onto(self,e,o.to-side,o.to,self.y,o.high,e.near,e.far,"solid")
             end
         else
             masonry(self,e,o.from,o.to,self.y,o.low,true)

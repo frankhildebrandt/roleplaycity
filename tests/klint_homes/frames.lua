@@ -1,5 +1,6 @@
--- Every door hangs in a frame: lining, casing on each face that shows in a room and no gap above the leaf.
--- Only lifts, storey-high glass and doors between panes go without. Towards the street nothing changes.
+-- Every door but those of lifts hangs in a frame: lining, casing on each face that shows in a room and no gap above
+-- the leaf. Walls across leave the casing in sight. Towards the street nothing changes.
+-- Storey-high glass and doors between panes have slim profiles on both faces instead.
 -- The way through stays as wide as the door, and no leaf or handle turns into a casing.
 local Leaf = require("games.linden.doors.leaf")
 local Level = require("games.linden.klint.homes.level")
@@ -7,7 +8,7 @@ local Stock = require("games.linden.klint.homes.stock")
 local probe,reach,body,grip,strip = 0.002,0.08,0.032,0.096,0.014
 
 local function framed(level,d)
-    return d.style~="lift" and (d.wide or 0)-d.width<=0.1 and level.y+(d.height or Level.Doors.height)+reach<level.y+level.clear
+    return (d.wide or 0)-d.width<=0.1 and level.y+(d.height or Level.Doors.height)+reach<level.y+level.clear
 end
 
 -- The faces that somebody in a room can see, and the way from the wall towards each of them.
@@ -35,7 +36,14 @@ local function drawn(parts,color,...)
     end
 end
 
--- The lining above the leaf names the paint. Beside a wall that stands across, part of the casing lies within it.
+-- Another part in the same place hides this one.
+local function buried(parts,color,...)
+    for _,p in ipairs(parts) do
+        if p[7]~=color and covers(p,...) then return true end
+    end
+end
+
+-- The lining above the leaf names the paint.
 local function finished(parts,d,y,high,name)
     local half = (d.wide or d.width)/2
     local inside = faces(d)[1]
@@ -46,6 +54,7 @@ local function finished(parts,d,y,high,name)
         assert(drawn(parts,color,at(d,y,0,high+0.06,face)),name.." has no casing above")
         for _,side in ipairs({-1,1}) do
             assert(drawn(parts,color,at(d,y,side*(half+0.06),1.5,face)),name.." has no casing")
+            assert(not buried(parts,color,at(d,y,side*(half+0.05),1.5,face)),name.." has its casing within a wall")
             assert(drawn(parts,color,at(d,y,side*(half+0.02),1.5,lining)),name.." has no lining")
             assert(not drawn(parts,color,at(d,y,side*(half+reach+probe),1.5,face)),name.." has a casing that is too wide")
         end
@@ -99,7 +108,7 @@ local function free(level,doors,index,name)
     local d = doors[index]
     local leaf = d.swing~=0 and hinge(d)
     for i,o in ipairs(doors) do
-        if i~=index and framed(level,o) then
+        if i~=index and o.style~="lift" and framed(level,o) then
             if o.upright==d.upright and (o.upright and o.x==d.x or not o.upright and o.z==d.z) then
                 local gap = math.abs(o.x-d.x)+math.abs(o.z-d.z)-((o.wide or o.width)+(d.wide or d.width))/2
                 assert(gap>2*reach,name.." touches the next casing")
@@ -109,14 +118,33 @@ local function free(level,doors,index,name)
     end
 end
 
-local inner,outer = 0,0
+-- The rail above the leaf names the paint. Only a wall across may hide a jamb, a post always shows beside the leaf.
+local function glazed(level,parts,d,high,name)
+    local y,half,wide = level.y,d.width/2,(d.wide or d.width)/2
+    local rail,low = math.min(high-strip,level.clear-0.05)+0.007,high/2
+    local color = drawn(parts,nil,at(d,y,0,rail,d.near-0.006))
+    for _,face in ipairs({d.near-0.006,d.far+0.006}) do
+        assert(color and drawn(parts,color,at(d,y,0,rail,face)),name.." has no rail above its glass")
+        for _,side in ipairs({-1,1}) do
+            local function shows(along) return drawn(parts,color,at(d,y,side*along,low,face)) end
+            assert(shows(wide+0.02) or buried(parts,color,at(d,y,side*(wide+0.02),low,face)),name.." has no jamb beside its glass")
+            assert(wide-half<0.005 or shows(half+0.02),name.." has no post beside its leaf")
+            assert(not shows(half-0.005),name.." is narrower than its glass")
+        end
+    end
+end
+
+local inner,outer,glass = 0,0,0
 for _,b in ipairs(Stock.all()) do
     for number=0,b.top do
         local parts,doors = Level.shape(b,number),b.plans[number].doors
         local level = {y=b.heights[number],clear=b:ceiling(number)}
         for i,d in ipairs(doors) do
-            if framed(level,d) then
-                local name,high = ("%s storey %d door %d"):format(b.id,number,i),d.height or Level.Doors.height
+            local name,high = ("%s storey %d door %d"):format(b.id,number,i),d.height or Level.Doors.height
+            if d.style~="lift" and not framed(level,d) then
+                glazed(level,parts,d,high,name)
+                glass = glass+1
+            elseif d.style~="lift" then
                 finished(parts,d,level.y,high,name)
                 passable(parts,d,level.y,high,name)
                 free(level,doors,i,name)
@@ -125,5 +153,5 @@ for _,b in ipairs(Stock.all()) do
         end
     end
 end
-assert(inner>4000 and outer>400)
-print(("Klint housing · %d inner and %d outer doors in their frames"):format(inner,outer))
+assert(inner>4000 and outer>400 and glass>150)
+print(("Klint housing · %d inner, %d outer and %d glass doors in their frames"):format(inner,outer,glass))
