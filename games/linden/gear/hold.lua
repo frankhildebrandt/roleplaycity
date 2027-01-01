@@ -26,19 +26,21 @@ local shapes = {
     club = {1.12, 1.18, 1.22, 1.26, -0.03, 0.10, 0.12, 0.36, 0.95},
 }
 -- Standing people keep the upper arm at their side and a glass or a cup in front of the belly, about a hand's breadth
--- away. The forearm crosses towards the middle. "belly" moves the hand in front of a round one, in metres.
-local function upright(belly)
-    return {"upperarm_r", -0.055, -0.275, 0.205 + belly, fingers = {-0.62, 0.10, 0.75}, palm = {-0.75, 0, -0.62},
+-- away. The forearm crosses towards the middle. "belly" moves the hand in front of a round one, "up" clear of a raised
+-- leg, both in metres.
+local function upright(belly, up)
+    return {"upperarm_r", -0.055, up - 0.275, 0.205 + belly, fingers = {-0.62, 0.10, 0.75}, palm = {-0.75, 0, -0.62},
             elbow = {0.40, -1, -0.40}}
 end
-local function palm(belly)
-    return {"upperarm_r", -0.040, -0.285, 0.190 + belly, fingers = {-0.55, 0.06, 0.80}, palm = {0, 1, 0},
+local function palm(belly, up)
+    return {"upperarm_r", -0.040, up - 0.285, 0.190 + belly, fingers = {-0.55, 0.06, 0.80}, palm = {0, 1, 0},
             elbow = {0.45, -1, -0.40}}
 end
 -- A pizza box needs more room between itself and the body.
-local round = 0.18
-local tray = {"upperarm_r", 0.040, -0.255, 0.285, fingers = {-0.22, 0.04, 1}, palm = {0, 1, 0},
-              elbow = {0.45, -1, -0.45}}
+local function tray(_, up)
+    return {"upperarm_r", 0.040, up - 0.255, 0.285, fingers = {-0.22, 0.04, 1}, palm = {0, 1, 0}, elbow = {0.45, -1, -0.45}}
+end
+local round, high = 0.18, 0.09
 local cache = {}
 
 local function hang(pitch, chord)
@@ -51,10 +53,12 @@ end
 local function keys(pose, body)
     if not cache[body] then
         local arm = Arm.new(pose)
+        local function reach(goal)
+            return {arm:reach(goal(0, 0)), arm:reach(goal(round, 0)), arm:reach(goal(0, high))}
+        end
         cache[body] = {hang = {arm:reach(hang(-swing, chord)), arm:reach(hang(swing, chord))},
-                       raised = arm:reach(hang(0, bent)), upright = {arm:reach(upright(0)), arm:reach(upright(round))},
-                       palm = {arm:reach(palm(0)), arm:reach(palm(round))},
-                       tray = {arm:reach(tray), arm:reach(tray)}, hand = Grasp.measure(pose, arm)}
+                       raised = arm:reach(hang(0, bent)), upright = reach(upright), palm = reach(palm),
+                       tray = reach(tray), hand = Grasp.measure(pose, arm)}
     end
     return cache[body]
 end
@@ -75,7 +79,7 @@ end
 function Hold.new(pose, body, belly)
     local shoulder = pose:pivot("upperarm_r")
     return setmetatable({pose = pose, keys = keys(pose, body), left = side(), right = side(), turn = Rotation.new(),
-                         skirt = 0, belly = (belly or 0) / round, x = 0, z = 0, side = shoulder + chord * sin(outwards)}, Hold)
+                         skirt = 0, shoulder = shoulder, belly = (belly or 0) / round, x = 0, z = 0, side = shoulder + chord * sin(outwards)}, Hold)
 end
 
 local function take(hand, id)
@@ -121,12 +125,21 @@ local function copy(to, from)
     return to
 end
 
--- Move the arm away from the leg for a wide coat or skirt and for a thick load. What the arm does not clear leans the
+-- How far the knee and the calf of a dancer stand out beside the middle of the body, seen from the shoulder.
+local function stance(self, arm)
+    local pose, sign, calf, foot = self.pose, arm.sign, "calf_" .. arm.name, "foot_" .. arm.name
+    local knee, ankle = sign * pose:point(calf, pose:pivot(calf)), sign * pose:point(foot, pose:pivot(foot))
+    local shoulder = sign * pose:point(arm.joints[1], pose:pivot(arm.joints[1]))
+    return max(knee, (knee + ankle) / 2) + 0.11 - shoulder + self.shoulder
+end
+
+-- Move the arm away from the leg for a wide coat, a skirt or a dance and for a thick load. What the arm does not clear leans the
 -- load outwards against the cloth, which "hand.rest" keeps as a gradient.
-local function room(self, hand, frame)
+local function room(self, hand, arm, frame)
     local half = hand.bag.deep * (hand.bag.scale or 1) / 2
     local open = (frame.clearance or 0) + max(0, half - 0.045) / 0.60
-    local short = max(0, self.skirt + half - self.side - open * 0.60)
+    local reach = frame.dancing and max(self.skirt, stance(self, arm)) or self.skirt
+    local short = max(0, reach + half - self.side - open * 0.60)
     local more = min(0.16, short / 0.60)
     hand.rest = min(0.55, (short - more * 0.60) / (1.25 * hand.bag.fall))
     return min(0.50, open + more)
@@ -141,18 +154,21 @@ local function hanging(self, hand, arm, now, frame)
         Rotation.mix(key[i], pair[2][i], place)
         Rotation.mix(key[i], self.keys.raised[i], hand.lift)
     end
-    Rotation.multiply(key[1], Rotation.around(self.turn, 0, 0, 1, room(self, hand, frame)), key[1])
+    Rotation.multiply(key[1], Rotation.around(self.turn, 0, 0, 1, room(self, hand, arm, frame)), key[1])
     return key
 end
 
--- Hold a good in front of the body. The forearm gives way a little with every step and opens for a second good.
-local function carrying(self, hand, arm, now)
+-- Hold a good in front of the body. The forearm gives way a little with every step and opens for a second good. Below
+-- somebody who leans on a seat the arm swings back at the shoulder, so the good stays level.
+local function carrying(self, hand, arm, now, frame)
     local key, pair = copy(hand.key, self.keys[hand.grip][1]), self.keys[hand.grip]
-    for i = 1, 3 do Rotation.mix(key[i], pair[2][i], self.belly) end
+    local lift, lean = 0, 0
+    if frame.settled then lift, lean = frame.settled:lift(), frame.settled:lean() end
+    for i = 1, 3 do Rotation.mix(Rotation.mix(key[i], pair[2][i], self.belly), pair[3][i], lift) end
     local other = self[arm.sign == 1 and "left" or "right"]
     local open = other.good and hand.grip ~= "tray" and other.amount * apart or 0
     Rotation.multiply(key[1], Rotation.around(self.turn, 0, 1, 0, -open), key[1])
-    Rotation.multiply(key[1], Rotation.around(self.turn, 1, 0, 0, sway * arm.wave * now.swing), key[1])
+    Rotation.multiply(key[1], Rotation.around(self.turn, 1, 0, 0, sway * arm.wave * now.swing - lean), key[1])
     return key
 end
 
@@ -164,7 +180,7 @@ function Hold:reach(arm, mix, now, frame, free)
     if weight == 0 then return end
     local key = arm.shown
     if hand.grip == "hang" then key = hanging(self, hand, arm, now, frame)
-    elseif hand.grip ~= "club" then key = carrying(self, hand, arm, now) end
+    elseif hand.grip ~= "club" then key = carrying(self, hand, arm, now, frame) end
     mix(arm.shown, key, hand.shape, weight)
 end
 

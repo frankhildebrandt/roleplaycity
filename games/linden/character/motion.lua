@@ -109,6 +109,7 @@ local function describe(self, time, player, seated)
     frame.course = self.gait.course
     frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
     frame.belly, frame.skirt, frame.crossed = self.belly, self.skirt, self.gait.crossed
+    frame.dancing = self.gait.dancing
     frame.lapRest = seated > 0 and not player.state.car and not player.state.activity and self.lapRest
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
@@ -198,7 +199,7 @@ function Motion:apply(player, time, actors, world)
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)), player)
     self.arms.armed:update(state, dt)
-    self.arms.gear:update(state, self.arms.armed.amount > 0, dt)
+    self.arms.gear:update(state, self.arms.armed.amount > 0 or self.pole.share > 0, dt)
     self.arms.gear:climb(self.root, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)

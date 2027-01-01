@@ -63,12 +63,12 @@ end
 -- Seats with a model name their measures. One without an entry would silently offer only the simplest poses.
 local function furniture()
     local seen = {}
+    for id, shape in pairs(world.objects.library) do
+        assert(not shape.seats or #shape.seats == 0 or Furniture[id], "Measure the seat " .. id)
+    end
     for _, item in ipairs(world.objects.all) do
         local shape = item.shape
-        if shape.seats and #shape.seats > 0 and not seen[shape.id] then
-            seen[shape.id] = item
-            assert(Furniture[shape.id], "Measure the seat " .. shape.id)
-        end
+        if shape.seats and #shape.seats > 0 then seen[shape.id] = seen[shape.id] or item end
     end
     return seen
 end

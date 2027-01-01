@@ -18,6 +18,8 @@ end
 local sofa = chair(0.39, 0.29, 0.92)
 local lounge = armchair(0.28, 0.24, 0.96, 0.65, 0.27)
 local recliner = armchair(0.27, 0.24, 1.40, 0.79, 0.27)
+local rattan = armchair(0.44, 0.20, 1.23, 0.62, 0.22)
+local ironhook = armchair(0.38, 0.18, 1.04, 0.71, 0.23)
 local dresser = armchair(0.26, 0.20, 1.18, 0.74, 0.27)
 
 return {
@@ -34,12 +36,20 @@ return {
     eigenheim_leinensofa = sofa,
     eigenheim_samtsofa = sofa,
     eigenheim_terrassensessel = armchair(0.29, 0.22, 1.04, 0.65, 0.30),
+    fanlounge_bierbank = plain(0.14),
+    fanlounge_gartensessel = armchair(0.38, 0.26, 1.11, 0.62, 0.25),
+    fanlounge_klappsessel = armchair(0.27, 0.20, 1.12, 0.64, 0.20),
+    fanlounge_polsterstuhl = armchair(0.27, 0.20, 1.03, 0.65, 0.20),
+    fanlounge_rattansessel = rattan,
+    fanlounge_rattansessel_braun = rattan,
     fishery_rang = chair(0.24, 0.18, 0.87),
     friseur_stuhl = dresser,
     friseur_waschplatz = armchair(0.24, 0.18, 0.90, 0.74, 0.27),
     friseur_wartebank = chair(0.29, 0.16, 1.08),
     inselgut_bank = chair(0.24, 0.26, 0.92),
     inselgut_bank_weiss = chair(0.24, 0.26, 0.94),
+    ironhook_armchair_blue = ironhook,
+    ironhook_armchair_chestnut = ironhook,
     klint_wohn_leinensofa = sofa,
     klint_wohn_sessel = lounge,
     kneipe_barhocker = plain(0.21),
@@ -53,6 +63,7 @@ return {
     moewenhof_sofa = chair(0.36, 0.24, 0.96),
     motel_bank = chair(0.27, 0.24, 0.93),
     motel_sessel = lounge,
+    motel_wc = chair(0.27, 0.20, 0.85),
     polizei_drehstuhl = armchair(0.24, 0.22, 1.08, 0.66, 0.24),
     polizei_pritsche = plain(0.24, 0.55),
     polizei_stuhl = chair(0.24, 0.27, 0.90),
@@ -65,6 +76,8 @@ return {
     story_bogenbank = chair(0.27, 0.23, 0.99),
     story_stamm = plain(0.22),
     stuhl = chair(0.24, 0.23, 0.94),
+    suedkap_sauna = chair(0.27, 0.30, 0.95),
+    suedkap_whirlpool = plain(0.21),
     tattoo_stuhl_mohn = recliner,
     tattoo_stuhl_stich = recliner,
     wald_rangbank = chair(0.27, 0.20, 0.93),

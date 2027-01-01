@@ -25,7 +25,7 @@ end
 
 local function zeros()
     local result = {}
-    for i = 1, 3 * (#joints + 1) + 1 do result[i] = 0 end
+    for i = 1, 3 * (#joints + 1) + 2 do result[i] = 0 end
     return result
 end
 
@@ -51,7 +51,7 @@ local function flatten(row, plan)
     for k, joint in ipairs(joints) do
         for i = 1, 3 do row[3 * k + i] = plan[joint] and plan[joint][i] or 0 end
     end
-    row[#row] = plan.level or 0
+    row[#row - 1], row[#row] = plan.level or 0, plan.lift or 0
 end
 
 local function change(self, id, motion, support)
@@ -130,9 +130,19 @@ function Settled:apply(base)
     return self.trunk[1], self.trunk[2], self.trunk[3]
 end
 
+-- How far the chest leans back against the ordinary animation, in radians, and forward below zero.
+function Settled:lean()
+    return self.trunk[4] + self.trunk[7] + self.trunk[10]
+end
+
+-- The share that a held good has to move up, clear of the legs.
+function Settled:lift()
+    return self.trunk[#self.trunk]
+end
+
 -- How far the chest bends forward beyond a comfortable look at the hands.
 function Settled:bend()
-    return max(0, -0.48 - self.trunk[4] - self.trunk[7] - self.trunk[10])
+    return max(0, -0.48 - self:lean())
 end
 
 -- Lay a hand where the pose wants it. "shown" is the arm of the ordinary animation and takes the result.

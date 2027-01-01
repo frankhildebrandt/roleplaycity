@@ -10,7 +10,8 @@ local world = require("engine.world").new(require("games.linden").layout)
 -- Photograph people in their poses on the furniture of the island, seen from the front, the side and above.
 --   roleplaycity check3d postures <model> <poses> [frames] [key=value ...]
 -- Poses are numbers joined by commas and change on the same figure from left to right. With frames every row shows
--- that many moments of the change instead of the finished pose. The keys set the look, such as body=2 or shoes=46.
+-- that many moments of the change instead of the finished pose. The keys set the look, such as body=2 or shoes=46, and
+-- what the person wears and holds, such as back=pack left=suitcase right=coffee.
 local model, poses, frames = arg[3], arg[4], tonumber(arg[5]) or 0
 local options = {}
 for i = 5, #arg do
@@ -39,6 +40,7 @@ end
 -- Take the piece with the most room in front, on whatever storey it stands.
 local function place()
     local player, item, best = {id = 1, yaw = 0, speed = 0, state = {look = dressed(), walk = 1, wave = 0, floor = 0}}, nil, -1
+    player.state.gear = {back = options.back, hip = options.hip, left = options.left, right = options.right}
     for _, bed in ipairs(Beds.list(world)) do
         if bed.item.shape.id == model then
             player.state.bed, player.x, player.z, player.yaw = bed.id, bed:point(-bed.pillow, 0)

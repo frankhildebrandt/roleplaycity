@@ -6,6 +6,7 @@ local atan, cos, max, min, sin, sqrt = math.atan, math.cos, math.max, math.min, 
 --   pelvis, spine_01, spine_03    turns on top of the ordinary animation as pitch, yaw and roll. A positive pitch leans
 --   neck_01, head                 back, a positive yaw turns left
 --   legs, hands                   goals of the left and the right limb, see goal.lua. A missing one stays as it is
+--   lift                          share of a hand's breadth that held goods move up, clear of the legs
 --   first                         the leg that has to be solved first, if the other one rests on it
 -- Left limbs are written like right ones.
 local Seats = {}
@@ -35,7 +36,7 @@ Seats[4] = function(fit)
     end
     local hand = fit.arm and fit:armrest() or fit:lap(0.20, 0.35)
     return {
-        hips = {0, 0, slide}, pelvis = {lean, 0, 0}, spine_03 = {-0.14, 0, 0}, neck_01 = {-0.34 * lean, 0, 0},
+        lift = 1, hips = {0, 0, slide}, pelvis = {lean, 0, 0}, spine_03 = {-0.14, 0, 0}, neck_01 = {-0.34 * lean, 0, 0},
         head = {-0.34 * lean, 0, 0}, legs = {leg(0.15, 0.55, 0.97), leg(0.19, 0.50, 0.93)}, hands = {l = hand, r = hand},
     }
 end
@@ -51,7 +52,7 @@ Seats[5] = function(fit)
     local left, right = hand(0.045, 0.085, -0.035, {-0.45, -0.45, -0.8}), hand(0.035, 0.06, -0.06, {-0.55, -0.35, -0.75})
     if fit.covered then left, right = fit:lap(0.36, 0.45), fit:lap(0.34, 0.45) end
     return {
-        hips = {0, 0, -0.03}, pelvis = {-0.36, 0, 0}, spine_01 = {-0.30, 0, 0}, spine_03 = {-0.26, 0, 0},
+        lift = 1.6, hips = {0, 0, -0.03}, pelvis = {-0.36, 0, 0}, spine_01 = {-0.30, 0, 0}, spine_03 = {-0.26, 0, 0},
         neck_01 = {0.22, 0, 0}, head = {0.36, 0, 0}, legs = {foot(0.05), foot(0.02)},
         hands = {l = left, r = right},
     }
@@ -82,7 +83,7 @@ end
 Seats[8] = function(fit)
     local lean = against(fit, 0, 0.26)
     return {
-        pelvis = {lean, 0, 0}, spine_01 = {-0.10, 0, 0}, spine_03 = {-0.4 * lean, 0, 0}, head = {-0.35 * lean, 0, 0},
+        lift = 1, pelvis = {lean, 0, 0}, spine_01 = {-0.10, 0, 0}, spine_03 = {-0.4 * lean, 0, 0}, head = {-0.35 * lean, 0, 0},
         legs = {
             plain(fit, fit.hip.x + 0.02),
             {joint = "thigh_l", mirror = "thigh_r", x = -0.085, y = -0.80 * fit.upper, z = -0.118, aim = {0.10, -0.97, -0.2},

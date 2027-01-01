@@ -85,7 +85,7 @@ Mit **E** oder **X** stehst du aus jeder Haltung auf. Beim nächsten Hinsetzen b
 | 9 | Beine zur Seite | Platz nach vorn | 7 |
 | 10 | Arm über der Lehne | freie Lehne neben dem Platz | 4 |
 | 11 | Schneidersitz | tiefe, breite Sitzfläche, Hose | 7 |
-| 12 | Knie angezogen | sehr tiefe Sitzfläche, Hose | 11 |
+| 12 | Knie angezogen | sehr tiefe Sitzfläche, Hose, freie Hände | 11 |
 | 13 | Zusammengesunken | nichts | |
 | 14 | Auf der Kante | nichts | |
 
@@ -141,7 +141,7 @@ Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation
 - `test gestures` prüft die Auswahl, die [Netzwerkzeit](../tests/emote_clock.lua), [Gelenkwege und Fingerkontakt](../tests/emote_motion.lua) und [Abbrüche und Wechsel](../tests/emote_transitions.lua). Der [Posentest](../tests/dance_pose.lua) misst den Tanz auf beiden Skeletten bei 30, 60 und 120 Bildern pro Sekunde.
 - `test dances` misst jeden Tanz auf beiden Körpern, in drei Größen, flach und auf Absätzen: rutschende Füße, Bodenkontakt, Gleichgewicht, Hände im Körper, Sprünge, Wechsel, später Einstieg, Kanten und Weggehen.
 - `test pole_dance` prüft Belegung, Takt, Griff, Abstand zur Stange und alle Übergänge.
-- `check3d dances` zeichnet für jeden Tanz einen Bogen unter `build/dances/`, `check3d dances rock` oder `check3d dances 20` nur einen Teil davon.
+- `check3d dances` zeichnet für jeden Tanz einen Bogen unter `build/dances/`, `check3d dances rock` oder `check3d dances 20` nur einen Teil davon. Mit `back=pack left=suitcase right=coffee` tragen die Figuren diese Dinge.
 - `luajit tests/dance.lua` prüft Gesten-IDs, Übertragung, Sperren und die Spielstände der Versionen 1 bis 8.
 - `check3d gestures emotes` rendert ohne sichtbares Fenster unter `build/emotes/` für jede Geste zwölf Zeitpunkte aus vier Perspektiven und Körperformen. `check3d gestures emotes 7` beschränkt die Ausgabe auf die Verbeugung.
 - `check3d gestures emotes wechsel` zeigt nach dem fünften Bild von oben nach unten den Wechsel vom Winken zum Zeigen, den Abbruch von „Hände hoch“, den Wechsel vom Klatschen zum Herz und den Griff zum Telefon beim Abschirmen der Augen.

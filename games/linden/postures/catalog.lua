@@ -3,7 +3,8 @@
 --   support   what carries the pose, "seat" or "bed"
 --   needs     what the furniture has to offer, see support.lua
 --   instead   the pose to take where that is missing, or nil for the plain one
---   clash     the devices by number that the hands cannot hold in this pose, which shows the other one meanwhile
+--   clash     the devices by number that the hands cannot hold in this pose, which shows the other one meanwhile. "goods"
+--             stands for anything else in a hand
 --   feet      way from the seat to the feet in metres, if they do not stand below the knees
 --   height    top of the head in metres above the floor, if it differs from the plain pose
 local Catalog = {
@@ -19,7 +20,7 @@ local Catalog = {
     [11] = {label = "Schneidersitz", note = "Beide Beine auf dem Polster", support = "seat", needs = {"deep", "wide", "trousers"}, instead = 7,
             feet = 0},
     [12] = {label = "Knie angezogen", note = "Arme um die Schienbeine", support = "seat", needs = {"long", "trousers"}, instead = 11,
-            feet = 0},
+            clash = {goods = true}, feet = 0},
     [13] = {label = "Zusammengesunken", note = "Müde und mit rundem Rücken", support = "seat", needs = {},
             height = 1.30},
     [14] = {label = "Auf der Kante", note = "Aufrecht auf dem Sprung", support = "seat", needs = {}},

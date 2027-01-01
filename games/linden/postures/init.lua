@@ -1,6 +1,7 @@
 local Beds = require("games.linden.rest")
 local Catalog = require("games.linden.postures.catalog")
 local Levels = require("games.linden.levels")
+local Slots = require("games.linden.gear.slots")
 local Support = require("games.linden.postures.support")
 local Postures = {catalog = Catalog, seat = {}, bed = {}}
 
@@ -60,6 +61,12 @@ function Postures.resolve(id, support, skirted)
     return id
 end
 
+-- Whether the hands hold something that has no room in this pose.
+local function clashes(id, state)
+    local clash = Catalog[id] and Catalog[id].clash
+    return clash and (clash[state.device] or clash.goods and (Slots.held(state, "left") or Slots.held(state, "right")))
+end
+
 -- The pose to show, or nothing for the plain one. Look at the furniture once per place and choice, and keep the result
 -- and the support in "memo".
 function Postures.choose(memo, world, player, skirted)
@@ -68,8 +75,7 @@ function Postures.choose(memo, world, player, skirted)
         memo.id, memo.x, memo.z, memo.support = id, player.x, player.z, Postures.support(world, player)
         memo.shown = Postures.resolve(id, memo.support, skirted)
     end
-    local clash = id and memo.shown and Catalog[memo.shown].clash
-    return id and (clash and clash[player.state.device] and Catalog[memo.shown].instead or memo.shown)
+    return id and (clashes(memo.shown, player.state) and Catalog[memo.shown].instead or memo.shown)
 end
 
 -- Change the pose on the server, which knows the furniture but not the cut of a skirt. Zero is the plain one.

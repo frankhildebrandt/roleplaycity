@@ -6,8 +6,14 @@ local Stature = require("games.linden.character.stature")
 local Styles = require("games.linden.character.animation.dances")
 local Studio = require("tests.studio")
 
--- check3d dances [id or style] draws one loop of each dance from the front and the side, on flat shoes and heels.
+-- check3d dances [id or style] [back=pack left=suitcase right=coffee] draws one loop of each dance from the front and the
+-- side, on flat shoes and heels, with these things on the back and in the hands.
 local columns, tile, tall = 12, 150, 232
+local gear = {}
+for i = 3, #arg do
+    local place, id = arg[i]:match("^(%w+)=(%w+)$")
+    if place then gear[place] = id end
+end
 local views = {
     {body = 1, yaw = 0.16}, {body = 1, yaw = -1.35}, {body = 2, yaw = 0.16, heels = true}, {body = 2, yaw = 1.2},
 }
@@ -28,7 +34,7 @@ local function dancer(view)
     look.outfit, look.trousers, look.shoes = 4, view.body == 1 and 1 or 5, 2
     if view.heels then look.skirt, look.skirtColor, look.shoeCut, look.shoeColor = 9, 9, 19, 1 end
     for _, field in ipairs(Figure.fields) do look[field] = view.size or 5 end
-    local player = {id = 1, speed = 0, distance = 0, x = 0, z = 0, yaw = view.yaw, state = {wave = 0, look = Look.encode(look)}}
+    local player = {id = 1, speed = 0, distance = 0, x = 0, z = 0, yaw = view.yaw, state = {wave = 0, look = Look.encode(look), gear = gear}}
     if view.pole then player.x, player.z = 0.5 * math.sin(view.yaw), 0.5 * math.cos(view.yaw) end
     return player
 end
@@ -74,7 +80,7 @@ local function sheet(dance)
     window.finish()
 end
 
-local wanted, found = arg[3], false
+local wanted, found = arg[3] and not arg[3]:find("=") and arg[3] or nil, false
 for _, style in ipairs(Styles) do
     for _, dance in ipairs(style) do
         if not wanted or tonumber(wanted) == dance.id or wanted:lower() == style.label:lower() then
