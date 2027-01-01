@@ -35,6 +35,8 @@ end
 for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
     if site.stock then Places[#Places+1], Places[site.id] = site, site end
 end
+local beach = require("games.linden.klint.beach.bar")
+Places[#Places+1], Places[beach.id] = beach, beach
 Places.shop.bank = true
 
 for _, box in ipairs(Terminals) do

@@ -84,8 +84,10 @@ Surf shoreWave(vec2 p, float offshore, float power) {
 }
 
 // Foam that a wave leaves on the last metres of water and on the sheet behind it.
+// It spreads over the rest of the wave before, so no edge shows where the next wave arrives along the shore.
 float surfApron(vec2 p) {
-    return 0.10 + 0.50 * exp2(-3.0 * fract(surfCycle(p, 0.0)));
+    float phase = fract(surfCycle(p, 0.0)), fresh = exp2(-3.0 * phase);
+    return 0.10 + 0.50 * fresh * mix(0.125, 1.0, smoothstep(0.0, 0.20, phase));
 }
 
 // Trough to crest of the surf in front of the beach.

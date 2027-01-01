@@ -40,13 +40,14 @@ def timber(m, at, size, rake=0, taper=0):
     part.normals[:, 2] -= rake*part.normals[:, 1]
     part.normals /= np.linalg.norm(part.normals, axis=1, keepdims=True)
     part.positions += at
+    return part
 
 
 def trim(part, swatch):
     part.uv0[:] = .5, (292+8*swatch)/320
 
 
-def cushion(m, center, half, back=False):
+def cushion(m, center, half, back=False, tilt=76):
     """Loft shallow domes into softly boxed corners, then set the welt into the rolled edge."""
     a, b, h = half
     profile = [(.88, -.92), (.98, -.73), (1, -.4), (1, .36), (.986, .67),
@@ -57,7 +58,7 @@ def cushion(m, center, half, back=False):
         profile = [(1, -.92), (1, 1)]
     arc = (4, 2, 1)[m.lod]
     count = 4*(arc+1)
-    turn = (76 if back else 0, 0, 0)
+    turn = (tilt if back else 0, 0, 0)
     points, uv, faces = [], [], []
     for row, (scale, height) in enumerate(profile):
         for i in range(count):

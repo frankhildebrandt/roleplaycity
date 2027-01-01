@@ -1,5 +1,7 @@
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
+local M = require("games.linden.scenery.materials")
+local pavement = require("games.linden.klint.lanes.height").new()
 local Airfield = {}
 local site = {}
 local horizon = {x=0,z=0}
@@ -17,6 +19,22 @@ end
 function site.part(draw,x,z,degrees,...)
     local p = {x=x,y=0,z=z,yaw=math.rad(degrees),draw=draw,args={...}}
     parts:add(p,x+24,z+24,x+24,z+24)
+    return p
+end
+
+-- Read the ground sheets without the painted lines, lights or parked vehicles.
+function pavement:triangle(x,y,z,u,v,w,a,b,c,color)
+    if color-color%0x1000000 ~= M.chalk then self:tri(x,y,z,u,v,w,a,b,c,color) end
+end
+
+function site.pavement(draw,x,z,degrees,...)
+    local p = site.part(draw,x,z,degrees,...)
+    draw(Frame.new(pavement,horizon,p,3),...)
+end
+
+function Airfield.surface(x,z)
+    local _,material = pavement:surface(x,z)
+    if material then return material==M.asphalt and "asphalt" or "paving" end
 end
 
 -- Static footprints are shared across cell boundaries, including the corners of the fence.

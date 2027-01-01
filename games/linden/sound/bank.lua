@@ -28,19 +28,33 @@ function Bank.new(offline)
         sounds[name] = {}
         for i = 1, count do sounds[name][i] = load(name .. i) end
     end
-    return setmetatable({mixer = mixer, sounds = sounds, playing = {}, previous = {},
+    return setmetatable({mixer = mixer, sounds = sounds, playing = {},
                          ready = offline ~= nil or mixer:start()}, Bank)
+end
+
+-- Start each round differently. Leave two other sounds between uses of a recording,
+-- since boots and sandals draw twice per step from the same set.
+local function nextClip(clips)
+    local n = #clips
+    if not clips.index or clips.index == n then
+        for i = 1, n - 1 do
+            local first, last = i, n
+            if clips.index and i == 1 then first, last = 2, n - 2 end
+            if clips.index and i == 2 then last = n - 1 end
+            local j = math.random(first, last)
+            clips[i], clips[j] = clips[j], clips[i]
+        end
+        clips.index = 0
+    end
+    clips.index = clips.index + 1
+    return clips[clips.index]
 end
 
 function Bank:play(group, name, volume, pan, pitch)
     local gain = self[group] * volume
     if gain < 0.001 then return end
     local clip = self.sounds[name]
-    if type(clip) == "table" then
-        local index = (self.previous[name] or 0) % #clip + 1
-        self.previous[name] = index
-        clip = clip[index]
-    end
+    if type(clip) == "table" then clip = nextClip(clip) end
     self.mixer:play(clip, gain, pan or 0, pitch or 1)
 end
 

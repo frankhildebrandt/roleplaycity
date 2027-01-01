@@ -15,13 +15,14 @@ end
 -- Ground that keeps a print: sand, earth or lawn, and its height above the still water. Boards and slabs that
 -- somebody has laid over it do not.
 function Underfoot.soft(x, z, y)
-    if math.abs(y - Terrain.height(x, z)) > 0.06 then return end
+    local top = Terrain.height(x, z)
+    if math.abs(y - top) > 0.06 then return end
     local height, biome = Terrain.sample(x, z)
     local above = height - Terrain.level(x, z)
     if above < 0.02 then return end
     local gap, lane = Lanes.nearest(x, z)
     if gap < 0.4 then return lane.road.kind == "trail" and "earth" or nil, above end
-    if biome == "sand" then return "sand", above end
+    if biome == "sand" then return top - height < 0.1 and "sand" or nil, above end
     if biome == "field" or biome == "forest" then return "earth", above end
     return biome == "grass" and "lawn" or nil, above
 end

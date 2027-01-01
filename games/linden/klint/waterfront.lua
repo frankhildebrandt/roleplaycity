@@ -2,6 +2,7 @@ local Plan = require("games.linden.klint.plan")
 local Quays = require("games.linden.klint.quays")
 local Grounds = require("games.linden.klint.grounds")
 local Grade = require("games.linden.klint.breakers.grade")
+local taken = require("games.linden.klint.beach.clearing")
 local pilings = require("games.linden.klint.waterfront.pilings")
 local Stairs = require("games.linden.klint.waterfront.stairs")
 local flight = require("games.linden.klint.waterfront.stairs.draw")
@@ -33,6 +34,7 @@ end
 
 local function clear(x,z,r)
     return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r) and Stairs.clear(x,z,r)
+        and not taken(x,z,r)
 end
 
 function Waterfront.populate(cell)
