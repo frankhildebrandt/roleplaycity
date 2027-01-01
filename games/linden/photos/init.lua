@@ -28,6 +28,7 @@ local function live(client)
     return not s.closed and s.players[s.id] and s.inbox and not s.inbox.paused
         and not (client.hud and client.hud.device) and not (client.editor and client.editor.active)
         and not (client.gestures and client.gestures.active) and not client.settings.active
+        and not (client.pause and client.pause.page)
 end
 
 local function restore(self, client)

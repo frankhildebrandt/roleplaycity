@@ -5,7 +5,7 @@ end
 -- Which key each button stands for, so everything the keyboard can do has one place. The names are those of SDL, "a"
 -- is always the lowest of the four buttons on the right.
 local common = {
-    x = letter("E"), y = letter("C"), back = letter("M"), start = letter("O"), leftshoulder = letter("V"), dpup = letter("I"),
+    x = letter("E"), y = letter("C"), back = letter("M"), start = key.escape, leftshoulder = letter("V"), dpup = letter("I"),
 }
 
 local function with(base, buttons)
@@ -20,6 +20,10 @@ local menu = {
     leftshoulder = letter("Q"), rightshoulder = letter("E"),
     dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
 }
+
+-- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game.
+local asleep = with(menu, {})
+asleep.b, asleep.back = nil, nil
 
 local foot = with(common, {
     a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
@@ -39,5 +43,6 @@ return {
         dpright = letter("N"),
     }),
     menu = menu,
+    asleep = asleep,
     pointer = with(menu, {a = pad and pad.click or key.enter}),
 }

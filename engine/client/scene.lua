@@ -388,6 +388,7 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
+    if camera.lamp then camera.lamp(renderer) end
     self.shadows:movers(self, player, actors, camera, time)
     renderer:illuminate(point.x, camera.eye.y, point.z)
     self.shadows:draw(self, player, actors, camera, sun, time)

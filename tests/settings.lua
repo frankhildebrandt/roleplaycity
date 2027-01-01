@@ -2,6 +2,7 @@ local Client = require("engine.client")
 local Camera = require("engine.client.camera")
 local Voice = require("engine.voice")
 local Options = require("games.linden.settings.options")
+local Pause = require("games.linden.pause")
 local Presets = require("games.linden.settings.presets")
 local Settings = require("games.linden.settings")
 local controls = require("games.linden.controls")
@@ -30,7 +31,7 @@ input = {
 }
 local device = require("tests.devices").new(32)
 local config = {name = "Local"}
-local me = {id = 1}
+local me = {id = 1, x = 0, z = 0, state = {}}
 local session = {id = 1, players = {me}, host = {flush = function() end}, move = function() end}
 function session:voice(packet)
     assert(opus.valid(packet))
@@ -39,11 +40,13 @@ end
 local style = {controls = controls, pushToTalk = function() return input.down(string.byte("V")) end}
 local client = setmetatable({
     voice = Voice.new(device), camera = Camera.new(), style = style, session = session,
-    game = {voice = true}, settings = Settings.new(config, {}), scene = {
+    game = {voice = true, location = function() return "Lindenkai" end}, world = {}, settings = Settings.new(config, {}), scene = {
+        avatars = {},
         configure = function(self, values) self.applied = values end,
     },
 }, Client)
 client.dispatch = function(key) client:action(key) end
+client.pause = Pause.new({}, client.dispatch)
 local settings, camera, voice = client.settings, client.camera, client.voice
 settings:apply(client)
 local function step(press, extra)
@@ -129,13 +132,17 @@ step("B")
 assert(client.silenced and not voice.mic)
 step("B")
 assert(not client.silenced and voice.mic)
+-- The pause menu frees the mouse and gives it back.
 step(key.escape)
-assert(not camera.captured and not camera.locked and not client.quit)
+assert(client.pause.page and not camera.captured and camera.locked and not voice.mic and not client.quit)
+step(key.escape)
+step()
+assert(not client.pause.page and camera.captured and not client.quit)
+step(key.f7)
+assert(not camera.locked and not camera.captured)
 step(key.f7, {refused = true})
 assert(camera.locked and not camera.captured)
-step(key.escape)
-assert(not camera.locked and not client.quit)
-step(key.f7)
+step()
 assert(camera.captured)
 step("O")
 assert(not voice.mic and not camera.captured)
