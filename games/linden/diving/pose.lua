@@ -1,16 +1,12 @@
 local Stroke = require("games.linden.diving.stroke")
 local Water = require("games.linden.island.water")
 local waves = require("games.linden.diving.waves")
+local ease = require("games.linden.ease")
 local min, max, cos, sin = math.min, math.max, math.cos, math.sin
 local Pose = {}
 
 local function mix(a, b, t)
     return a + (b-a)*t
-end
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t*t*(3-2*t)
 end
 
 -- Use the same sea clock on both clients. Fade out wave displacement before reaching the bed.

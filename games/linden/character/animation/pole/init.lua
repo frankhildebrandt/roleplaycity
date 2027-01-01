@@ -3,16 +3,12 @@ local Poles = require("games.linden.poles")
 local Hands = require("games.linden.character.animation.hands")
 local grip = require("games.linden.character.animation.grip")
 local reach = require("games.linden.character.animation.pole.hand")
+local smooth = require("games.linden.ease")
 local Pole = {}
 Pole.__index = Pole
 local sin, cos, atan, sqrt, pi = math.sin, math.cos, math.atan2, math.sqrt, math.pi
 local min, max = math.min, math.max
 local enter, change = 1.3, 0.9    -- seconds
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 local function around(angle)
     return (angle + pi) % (2 * pi) - pi

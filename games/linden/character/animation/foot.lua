@@ -1,3 +1,4 @@
+local smooth = require("games.linden.ease")
 local Foot = {}
 Foot.__index = Foot
 local sin, cos, asin, atan, sqrt, pi = math.sin, math.cos, math.asin, math.atan2, math.sqrt, math.pi
@@ -5,11 +6,6 @@ local min, max, abs = math.min, math.max, math.abs
 -- The sole rolls over three points: the heel, the ball and finally the tip of the toes.
 local normal = {heel = 0.052, tip = 0.070, spring = 0, edge = {}, thickness = 0, pitch = 0, rise = 0}
 local crease = 0.72
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Positions are those of the flat sole below the ankle, relative to the root and on the ground below it.
 local function place()

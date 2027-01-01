@@ -1,4 +1,5 @@
 local Weather = require("games.linden.environment.weather")
+local ease = require("games.linden.ease")
 -- A cell is a shower, a thunderstorm or a fog bank on its way. Its numbers never change, and its place and strength
 -- follow from the shared clock. The server and all clients therefore compute the same weather for a place.
 local Cells = {kinds = {"rain", "storm", "fog"}, fade = 90, drying = 240}
@@ -6,11 +7,6 @@ local Cells = {kinds = {"rain", "storm", "fog"}, fade = 90, drying = 240}
 -- The outer and inner reach of cloud, rain, fog and thunder as shares of the radius. Clouds announce a shower.
 local reach = {{1.6, 0.9}, {1, 0.6}, {1.2, 0.4}, [5] = {0.8, 0.4}}
 local max, min, sqrt = math.max, math.min, math.sqrt
-
-local function ease(t)
-    t = max(0, min(1, t))
-    return t * t * (3 - 2 * t)
-end
 
 Cells.ease = ease
 

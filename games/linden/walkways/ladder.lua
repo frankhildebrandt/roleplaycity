@@ -1,6 +1,7 @@
 local Collision = require("engine.world.collision")
 local Gear = require("games.linden.gear")
 local Plan = require("games.linden.walkways.plan")
+local ease = require("games.linden.ease")
 local Ladder = {}
 local abs, min, max, pi = math.abs, math.min, math.max, math.pi
 
@@ -41,11 +42,6 @@ local function clear(world, player, x, z, lift, radius)
 end
 
 -- Align on the flat approach before crossing between the two handholds. Reverse the same path to abort.
-local function ease(t)
-    t = min(1, max(0, t))
-    return t*t*(3 - 2*t)
-end
-
 local function transfer(world, player, site, dt, radius)
     local state, path = player.state, player.transfer
     local u, v = path.x - site.x, (path.z - site.z)*site.facing

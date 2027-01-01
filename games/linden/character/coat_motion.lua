@@ -1,12 +1,8 @@
 local Outfit = require("games.linden.character.outfit")
+local ease = require("games.linden.ease")
 local Coat = {}
 Coat.__index = Coat
 local min, max = math.min, math.max
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Observe the replicated choice. A newly equipped model and a newly visible actor
 -- start in their saved pose. Reversing the same closure continues from the last frame.

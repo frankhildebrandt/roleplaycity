@@ -1,3 +1,4 @@
+local ease = require("games.linden.ease")
 local Rhythm = {}
 local cos, pi = math.cos, math.pi
 
@@ -15,10 +16,6 @@ end
 function Rhythm.between(beat, from, to, beats, rise)
     rise = rise or 0.5
     local t = (beat - from) % beats
-    local function ease(x)
-        x = math.max(0, math.min(1, x))
-        return x * x * (3 - 2 * x)
-    end
     return ease(t / rise) * (1 - ease((t - (to - from)) / rise))
 end
 

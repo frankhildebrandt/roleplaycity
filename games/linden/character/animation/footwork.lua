@@ -1,12 +1,8 @@
 local Track = require("games.linden.character.animation.dances.track")
+local ease = require("games.linden.ease")
 local Footwork = {}
 local sin, cos, min, max, abs = math.sin, math.cos, math.min, math.max, math.abs
 local sqrt, huge = math.sqrt, math.huge
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- World-aligned offsets and heights in units of the rig.
 local function height(gait, x, z)

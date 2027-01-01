@@ -1,6 +1,7 @@
 local Goal = require("games.linden.character.animation.settled.goal")
 local Limb = require("games.linden.character.animation.limb")
 local Rotation = require("games.linden.character.animation.rotation")
+local ease = require("games.linden.ease")
 local Leg = {}
 Leg.__index = Leg
 local abs, cos, min, max, pi, sin, sqrt = math.abs, math.cos, math.min, math.max, math.pi, math.sin, math.sqrt
@@ -11,11 +12,6 @@ local axis = 0.13
 local rest = 0.06
 -- Say of the front of the thigh about the direction of the knee, in metres.
 local front = 0.1
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 local function numbers()
     return {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}

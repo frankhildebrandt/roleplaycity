@@ -1,5 +1,6 @@
 local curve = require("games.linden.island.paths").curve
 local Buckets = require("engine.world.buckets")
+local smooth = require("games.linden.ease")
 local min,max,abs = math.min,math.max,math.abs
 local Grade = {}
 
@@ -11,11 +12,6 @@ Grade.path = curve({
 },false,2)
 -- Leave a full paving course for the transition to the raised sidewalk.
 table.remove(Grade.path,2)
-
-local function smooth(t)
-    t = min(1,max(0,t))
-    return t*t*(3-2*t)
-end
 
 -- Project the ground grid onto the path. Keep a shoulder on both sides of the paving.
 local segments = Buckets.new(16)

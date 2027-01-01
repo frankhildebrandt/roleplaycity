@@ -1,10 +1,6 @@
 -- How much the air shimmers above hot ground. Only the shared clock and weather decide, so everybody sees the same noon.
+local smooth = require("games.linden.ease")
 local Heat = {}
-
-local function smooth(t)
-    t = math.max(0, math.min(1, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- From about ten to two the sun stands high enough. Clouds, fog and wet ground take the heat away, and so does the wind
 -- that comes with bad weather. Below zero nothing gets hot.

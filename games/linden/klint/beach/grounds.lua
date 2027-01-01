@@ -1,7 +1,8 @@
 local Path = require("games.linden.klint.beach.path")
 local Tides = require("games.linden.klint.tides.grounds")
 local Harbour = require("games.linden.klint.harbour")
-local min,max,abs,sin = math.min,math.max,math.abs,math.sin
+local smooth = require("games.linden.ease")
+local max,abs,sin = math.max,math.abs,math.sin
 local Grounds = {left=540,right=1330,top=12660,bottom=13140,x=882,sea=-3}
 
 -- Signed distance to the old cliff edge, positive on the land behind it.
@@ -9,11 +10,6 @@ Grounds.bluff = require("games.linden.island.outline")({Harbour.bluff})
 
 -- House and garden of 15 Net Loft Road keep their surveyed ground. The sand starts right behind the lawn.
 local plot = {x=1152,z=12815.5,w=40,d=47}
-
-local function smooth(t)
-    t = min(1,max(0,t))
-    return t*t*(3-2*t)
-end
 
 -- Sand runs from Belmont Drive around the south and the east up to the rocks below Net Loft Road.
 local function along(x,z)

@@ -1,4 +1,5 @@
 local moods = require("games.linden.environment.moods")
+local smooth = require("games.linden.ease")
 -- The light of this hour. It follows from the shared clock alone, so everybody sees the same evening.
 local Mood = {}
 local quarter, prime = 6 * 3600, 2147483647
@@ -11,11 +12,6 @@ local function chance(...)
         for _ = 1, 3 do state = (state * 48271 + 11) % prime end
     end
     return state / prime
-end
-
-local function smooth(t)
-    t = math.min(1, math.max(0, t))
-    return t * t * (3 - 2 * t)
 end
 
 -- Blend two moods value by value. The stronger one gives its name.

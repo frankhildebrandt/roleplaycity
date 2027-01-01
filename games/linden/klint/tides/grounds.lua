@@ -1,12 +1,8 @@
 local Plan = require("games.linden.klint.tides.plan")
 local Site = require("games.linden.klint.tides.site")
+local smooth = require("games.linden.ease")
 local min,max,abs,sqrt = math.min,math.max,math.abs,math.sqrt
 local Grounds = {near=Plan.near}
-
-local function smooth(t)
-    t = min(1,max(0,t))
-    return t*t*(3-2*t)
-end
 
 -- Dig the sand out below the ramp, so its boards clear the slope.
 local function dug(u,v,y)

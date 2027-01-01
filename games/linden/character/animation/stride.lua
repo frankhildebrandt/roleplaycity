@@ -1,9 +1,5 @@
+local smooth = require("games.linden.ease")
 local min, max, abs, exp = math.min, math.max, math.abs, math.exp
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Close the feet after a stop or a turn on the spot. Returns the extra cycles per second.
 local function fidget(self, speed)

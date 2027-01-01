@@ -1,15 +1,11 @@
 local Look = require("games.linden.character.look")
 local Levels = require("games.linden.levels")
 local Stature = require("games.linden.character.stature")
+local smooth = require("games.linden.ease")
 local Expression = {}
 Expression.__index = Expression
 local sin, exp, pi = math.sin, math.exp, math.pi
 local min, max = math.min, math.max
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Use the local pose, including shoes and the chair transition, once a new arrival has been animated.
 local function eyes(actor, world)

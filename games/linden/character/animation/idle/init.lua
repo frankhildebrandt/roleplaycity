@@ -5,17 +5,13 @@ local Reach = require("games.linden.character.animation.idle.reach")
 local Rhythm = require("games.linden.character.animation.idle.rhythm")
 local Rotation = require("games.linden.character.animation.rotation")
 local Styles = require("games.linden.character.animation.idle.styles")
+local ease = require("games.linden.ease")
 local Idle = {}
 Idle.__index = Idle
 local exp, min, max = math.exp, math.min, math.max
 local noise, latest = Rhythm.noise, Rhythm.latest
 -- Seconds a figure stands before it relaxes, until it is at ease, and until it is ready again.
 local pause, settle, gather = 0.9, 1.6, 0.32
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Everything is a function of the actor and the local clock, so nothing has to be sent.
 function Idle.new(pose, body, look)

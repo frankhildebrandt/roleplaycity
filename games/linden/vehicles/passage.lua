@@ -1,15 +1,11 @@
 local Boarding = require("games.linden.vehicles.boarding")
 local Chassis = require("games.linden.vehicles.chassis")
 local Seating = require("games.linden.vehicles.seating")
+local smooth = require("games.linden.ease")
 local Passage = {}
 Passage.__index = Passage
 local min, max, pi = math.min, math.max, math.pi
 local aisle, stand = 0.1, 0.42
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 local function mix(a, b, t)
     return a + (b - a) * t
