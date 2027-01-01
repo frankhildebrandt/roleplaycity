@@ -1,0 +1,81 @@
+-- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
+-- car that was just brought to the door.
+local Wire = require("games.linden.records.wire")
+local models = require("games.linden.vehicles.catalog")
+local Cars = {actions = {}}
+Cars.__index = Cars
+
+Cars.reasons = {
+    far = "Dafür musst du am Schalter stehen.", out = "Der Wagen ist schon unterwegs.",
+    sold = "Gerade ist kein Kennzeichen dieser Bauart frei.", full = "Alle Übergabeplätze sind belegt.",
+    rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
+    near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
+    wait = "Bitte kurz warten.", invalid = "Das geht gerade nicht.",
+}
+
+function Cars.new()
+    return setmetatable({list = {}, keys = {}}, Cars)
+end
+
+function Cars:find(plate)
+    for _, entry in ipairs(self.list) do if entry.plate == plate then return entry end end
+end
+
+-- The car on the road behind an entry. Its plate can arrive a moment later than the list.
+function Cars.located(entry, fleet)
+    local car = entry and fleet and fleet.list[entry.car]
+    return car and car.plate == entry.plate and car or nil
+end
+
+-- The car that waits outside, until somebody gets in.
+function Cars:awaited(fleet)
+    local car = Cars.located(self:find(self.handover), fleet)
+    if car and next(car.riders or {}) then self.handover = nil return end
+    return car
+end
+
+local function read(line)
+    local parts = Wire.split(line, "\t")
+    local entry = {plate = parts[1], kind = tonumber(parts[2]), mine = parts[3] == "1", car = tonumber(parts[4]),
+                   garage = parts[5], holders = {}}
+    entry.spec = models[entry.kind]
+    if entry.car == 0 then entry.car = nil end
+    for i = 6, #parts do
+        local number, name = parts[i]:match("^(%d+) (.+)$")
+        entry.holders[#entry.holders + 1] = {number = number, name = name}
+    end
+    return entry
+end
+
+local actions = {}
+
+function actions.list(cars, detail)
+    cars.list, cars.keys = {}, {}
+    for line in detail:gmatch("[^\n]+") do
+        local entry = read(line)
+        cars.list[#cars.list + 1], cars.keys[entry.plate] = entry, true
+    end
+end
+
+function actions.ready(cars, plate)
+    cars.handover = plate
+end
+
+function actions.done(cars, verb)
+    cars.reply = {done = verb, at = clock.now()}
+end
+
+function actions.refused(cars, reason)
+    cars.reply = {reason = Cars.reasons[reason] or Cars.reasons.invalid, at = clock.now()}
+end
+
+function actions.given(_, plate, inbox)
+    inbox:notify("Schlüssel erhalten", plate .. " · Du darfst den Wagen fahren", "cars")
+end
+
+function Cars.actions.cars(inbox, detail)
+    local verb, rest = detail:match("^(%l+)%s(.*)$")
+    if actions[verb] then actions[verb](inbox.cars, rest, inbox) end
+end
+
+return Cars

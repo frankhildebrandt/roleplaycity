@@ -4,6 +4,7 @@ local Dynamics = require("engine.world.dynamics")
 local Fleet = require("games.linden.vehicles")
 local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
+local Deeds = require("games.linden.ownership.register")
 local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
 local Levels = require("games.linden.levels")
@@ -25,6 +26,7 @@ function Runtime.prepare(world, players, radius)
     end
     world.occupants:begin(players, world.groundHeight)
     Duty.prepare(world)
+    world.deeds = Deeds.new()
     if Physics then world.props = require("games.linden.props").new(world, players) end
 end
 

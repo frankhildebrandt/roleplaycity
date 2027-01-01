@@ -190,6 +190,7 @@ function Hud:present(view, time)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
+        or require("games.linden.ownership.prompt")(view, self.fonts)
     local vehicle = require("games.linden.vehicles.prompt")(view, self.fonts)
     if view.canShop and not (self.peekBox or shortcut or rental or vehicle) then
         require("games.linden.economy.prompt")(view, self.fonts)

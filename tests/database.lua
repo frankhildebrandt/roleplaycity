@@ -5,6 +5,7 @@ local Board = require("games.linden.social.board")
 local Files = require("tests.database_records")
 local Garage = require("tests.database_garage")
 local Jobs = require("tests.database_jobs")
+local Cars = require("tests.database_cars")
 local History = require("games.linden.social.history")
 local Consent = require("games.linden.character.consent")
 
@@ -121,6 +122,7 @@ assert(count("phones") == 2 and again.numbers[fresh.number].name == "Emil" and c
 
 Files(last)
 Garage(last)
+Cars(last)
 Jobs(last)
 
 -- A step that fails leaves no trace, and an older server still works with a newer database.

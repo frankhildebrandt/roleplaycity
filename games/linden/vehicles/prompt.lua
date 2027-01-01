@@ -1,4 +1,4 @@
-local Panel = require("games.linden.ui.panel")
+local hint = require("games.linden.ui.hint")
 
 -- What F does at a car or in one. The driver of an upright car reads the instruments instead.
 local function guidance(view)
@@ -21,9 +21,6 @@ end
 return function(view, fonts)
     local text = guidance(view)
     if not text then return end
-    local w, h = window.size()
-    local width = math.min(w - 24, fonts.bold:width(text, 15, 0) + 36)
-    overlay.rect((w - width)/2, h - 112, width, 38, 10, 0xee142127)
-    Panel.label(fonts.bold, text, w/2, h - 93, 15, 0xffc16a, width - 16, "center")
+    hint(fonts.bold, text, 112)
     return true
 end

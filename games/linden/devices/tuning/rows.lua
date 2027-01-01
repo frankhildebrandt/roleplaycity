@@ -7,7 +7,8 @@ local models = require("games.linden.vehicles.catalog")
 local Icons = require("games.linden.devices.icons")
 local Widgets = require("games.linden.devices.widgets")
 local Registration = require("games.linden.vehicles.registration")
-local Rows = {plate = Registration.of, actions = {fit = "Umbau", fuel = "Tankstand", repair = "Reparatur"}}
+local Logbook = require("games.linden.garage.logbook")
+local Rows = {plate = Registration.read, actions = {fit = "Umbau", fuel = "Tankstand", repair = "Reparatur"}}
 local roles = {admin = "Serverleitung", tuner = "Werkstatt", ["local"] = "Lokales Spiel"}
 
 function Rows.role(entry) return roles[entry.role] or entry.role end
@@ -64,7 +65,7 @@ function Rows.log(ui, a, c, log, plate)
         Widgets.row(ui, "@entry " .. entry.id, x, y, w, 58)
         ui:text(summary(entry, w), x + 10, y + 19, 16, ui.theme.ink, w - 20, nil, "bold")
         local about = {entry.name, Rows.role(entry), Rows.date(entry.at)}
-        if plate then table.insert(about, 1, Rows.plate(entry.car) .. " " .. Rows.model(entry)) end
+        if plate then table.insert(about, 1, Logbook.plate(entry) .. " " .. Rows.model(entry)) end
         ui:text(table.concat(about, "  ·  "), x + 10, y + 41, 14, ui.theme.soft, w - 20)
     end, a.x, a.w)
     local y = a.y + a.h - 36

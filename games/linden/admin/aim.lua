@@ -16,7 +16,7 @@ local function reference(list, item)
 end
 
 local function describe(world, hit)
-    if hit.car then return Registration.of(hit.car.id) .. " · " .. hit.car.spec.name end
+    if hit.car then return Registration.read(hit.car) .. " · " .. hit.car.spec.name end
     if hit.id then return "Tür #" .. hit.id end
     if hit.object and hit.object.shape then
         local item = hit.object

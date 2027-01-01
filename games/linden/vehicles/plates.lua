@@ -1,4 +1,3 @@
-local Registration = require("games.linden.vehicles.registration")
 local quad = require("games.linden.vehicles.surfaces").quad
 
 -- Strokes through a grid of three columns and five rows, named from a at the top left to o at the bottom right.
@@ -35,8 +34,7 @@ local function glyph(g, side, x, y, z, width, paths)
 end
 
 -- Both plates carry the registration, independently of paint or driver. Longer ones move closer together.
-return function(g, id, spec)
-    local text = Registration.of(id)
+return function(g, text, spec)
     local pitch = math.min(0.079, 0.35 / (#text - 1))
     for side = -1, 1, 2 do
         local y, z = 0.356, side*2.027

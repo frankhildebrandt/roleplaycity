@@ -1,5 +1,5 @@
 local Locations = require("games.linden.klint.rental.locations")
-local Panel = require("games.linden.ui.panel")
+local hint = require("games.linden.ui.hint")
 local Assistance = require("games.linden.vehicles.assistance")
 
 local function guidance(view)
@@ -38,10 +38,6 @@ end
 return function(view,fonts)
     local text = guidance(view)
     if not text then return end
-    local w,h = window.size()
-    local width = math.min(w-24,fonts.bold:width(text,15,0)+36)
-    local y = view.me.state.car and h-120 or h-64
-    overlay.rect((w-width)/2,y,width,38,10,0xee142127)
-    Panel.label(fonts.bold,text,w/2,y+19,15,0xffc16a,width-16,"center")
+    hint(fonts.bold,text,view.me.state.car and 120 or 64)
     return true
 end

@@ -15,7 +15,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **HR 471**
 | **E** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
 | **Z** | Zündung aus- und einschalten, auf einer US-Tastatur **Y**. Beim Einsteigen läuft der Motor von selbst an. |
-| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
+| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht, beim [eigenen Auto](#eigenes-auto) wer es gekauft oder einen Schlüssel bekommen hat. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).
@@ -54,7 +54,30 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
-Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
+Diese Wagen stehen allen zur Verfügung. Ein Fahrzeuggepäck gibt es nicht. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
+
+## Eigenes Auto
+
+Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E**. Unter **Modelle** steht das Angebot, unter **Lack** die Farbe. **Kaufen** zeigt den Preis und den Rest auf dem Konto, **Jetzt kaufen** bucht ab. Bargeld nimmt der Händler nicht.
+
+![Lack aussuchen im Autohaus](autohaus/kauf.png)
+
+| Händler | Adresse | Angebot |
+| --- | --- | --- |
+| Autohaus Lindenholm | Osttor und 20 Blackwater Boulevard | Sechs Alltagswagen von 2.400 € bis 7.900 € |
+| Chain Street Motors | 11 Chain Street | Gebrauchte für 60 Prozent des Neupreises, mit Viertel Tank und kleinen Schäden |
+| Highside Cycles | 5 Ravenmere Drive | Fahrrad, E-Scooter, Roller und Motorrad von 150 € bis 3.400 € |
+| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio und Supersportwagen von 7.400 € bis 24.900 € |
+
+Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
+
+- **Kennzeichen:** Jedes eigene Auto behält seins für immer.
+- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
+- **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
+- **Abholen:** Nach einem Neustart warten alle eigenen Autos beim Händler, bei dem sie gekauft wurden. Dorthin kommt auch ein Wagen, der verlassen auf einem Übergabeplatz steht, sobald jemand anders den Platz braucht. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
+- **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
+
+Preise, Tresen und Übergabeplätze stehen in [dealers.lua](../games/linden/ownership/dealers.lua).
 
 ## Mitfahren
 
@@ -132,7 +155,7 @@ werden an vier Seiten sichtbar und verringern den Vortrieb.
 
 ## Simulation und Darstellung
 
-Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Hinter den Startplätzen folgen die Nummern für Miete, Fuhrpark und Adminmenü bis `maxCar` in [posture.lua](../games/linden/posture.lua), reihum für jedes Modell. Aus der Nummer berechnet [registration.lua](../games/linden/vehicles/registration.lua) das Kennzeichen. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
+Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Hinter den Startplätzen folgen die Nummern für Miete, Fuhrpark und Adminmenü bis `maxCar` in [posture.lua](../games/linden/posture.lua), reihum für jedes Modell. Aus der Nummer berechnet [registration.lua](../games/linden/vehicles/registration.lua) das Kennzeichen. Ein eigenes Auto bekommt auf der Straße eine dieser freien Nummern und trägt sein festes Kennzeichen in `car.plate`. Wem es gehört und wo es steht, hält [register.lua](../games/linden/ownership/register.lua) in `world.deeds` fest. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts `move.run` zieht die Handbremse und `move.control` öffnet das Lachgas. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 
@@ -142,6 +165,7 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 
 ## Prüfen
 
+- `./roleplaycity test ownership` prüft Kauf, Fehlerfälle, Schlüssel, Abholen, Neuanfang und die Übertragung der Kennzeichen. `./roleplaycity check3d ownership` bedient Händler und App und schreibt `build/autokauf-*.png` und `build/berth-*.png`.
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.

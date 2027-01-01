@@ -1,0 +1,21 @@
+-- The sixth step of the database: the cars people bought, with their state and the garage they come back to, and who
+-- else has a key. The log of the workshop names the plate from now on, since a private car gets a new number each time.
+return [[
+CREATE TABLE cars (
+    plate text PRIMARY KEY,
+    owner text NOT NULL,
+    kind smallint NOT NULL,
+    code text NOT NULL,
+    condition text NOT NULL,
+    doors integer NOT NULL,
+    garage text NOT NULL,
+    bought_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX cars_owner ON cars (owner);
+CREATE TABLE car_keys (
+    plate text NOT NULL REFERENCES cars ON DELETE CASCADE ON UPDATE CASCADE,
+    figure text NOT NULL,
+    PRIMARY KEY (plate, figure)
+);
+ALTER TABLE car_log ADD COLUMN plate text NOT NULL DEFAULT ''
+]]

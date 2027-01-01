@@ -1,70 +1,32 @@
 local Panel = require("games.linden.ui.panel")
-local Palette = require("games.linden.palette")
 local Parts = require("games.linden.vehicles.tuning.parts")
 local Setting = require("games.linden.vehicles.tuning.setting")
 local Money = require("games.linden.economy.money")
 local Names = require("games.linden.vehicles.workshop.names")
 local Tabs = require("games.linden.vehicles.workshop.tabs")
 local Registration = require("games.linden.vehicles.registration")
+local Sheet = require("games.linden.vehicles.workshop.sheet")
 local Menu = {}
-local paper, mint, soft, ink = 0xfff9ee, 0x91e2c6, 0xaac0c2, 0x11232a
+local paper, mint, soft = 0xfff9ee, 0x91e2c6, 0xaac0c2
+local area, split, button = Sheet.area, Sheet.split, Sheet.button
 
 local function choice(key, index)
     return {field = key, value = index}
 end
 
 function Menu.layout(self)
-    local layout = Panel.layout(#self.tabs, 10)
-    layout.items = {}
-    return layout
+    return Sheet.layout(#self.tabs)
 end
 
 function Menu.hit(self, x, y)
-    for _, button in ipairs(self.layout.items) do
-        if Panel.hit(button, x, y) then return button.action end
-    end
-end
-
-local function area(l, r, id)
-    r.action = id
-    l.items[#l.items+1] = r
-    return r
-end
-
-local function split(row, index, count)
-    local width = row.w/count
-    return {x = row.x+(index-1)*width+2, w = width-4, cx = row.x+(index-0.5)*width,
-            y = row.y, h = row.h, cy = row.cy}
-end
-
-local function button(l, fonts, r, id, label, active)
-    Panel.button(fonts.bold, area(l, r, id), label, active, l.small or r.h < 35)
+    return Sheet.hit(self.layout, x, y)
 end
 
 local function palette(self, l, fonts, key, value)
     local rows, size = l.rows, l.small and 13 or 16
-    local x = l.x + l.size*0.27
-    local width = (l.size+l.x-x)/8
-    for i = 1, 8 do
-        local family = Palette.families[(self.page-1)*8+i]
-        local row = rows[i]
-        Panel.label(fonts.body, family.name, l.x, row.cy, size, soft, x-l.x-5)
-        for j, index in ipairs(family.ids) do
-            local r = area(l, {x = x+(j-1)*width, y = row.y, w = width, h = row.h}, choice(key, index))
-            local hot = Panel.hit(r, input.position())
-            local pad = value == index and 4 or 2
-            if hot or value == index then
-                overlay.rect(r.x,r.y,r.w,r.h,6, value == index and mint or paper)
-            end
-            overlay.rect(r.x+pad, r.y+pad, r.w-2*pad, r.h-2*pad, 4, Palette.palette[index])
-            if value == index then
-                overlay.circle(r.x+r.w/2,row.cy,4,ink)
-                overlay.circle(r.x+r.w/2,row.cy,2,paper)
-            end
-        end
-    end
+    Sheet.palette(self, l, fonts, value, function(index) return choice(key, index) end)
     button(l, fonts, split(rows[9],1,2), choice(key,0), "Werksfarbe", value == 0)
-    button(l, fonts, split(rows[9],2,2), "page", "Palette  " .. self.page .. " / 2   >")
+    Sheet.turn(self, l, fonts, split(rows[9],2,2))
     local label = key == "trim" and "Felgen und Folie" or Names.field(key)
     Panel.label(fonts.bold, label .. "  ·  " .. Names.choice(key,value), l.x, rows[10].cy, size, paper, l.size)
 end
@@ -186,7 +148,7 @@ function Menu.draw(self, fonts)
         button(l, fonts, split(stage,1,n), "undo", "Entwurf zurücksetzen")
         if car.spec.roof then button(l, fonts, split(stage,2,n), "roof", "Verdeck testen") end
     end
-    Panel.label(fonts.bold, "TIEFGANG 12   /   " .. Registration.of(self.source.id), 18, l.titleY, size, paper, l.stage-36)
+    Panel.label(fonts.bold, "TIEFGANG 12   /   " .. Registration.read(self.source), 18, l.titleY, size, paper, l.stage-36)
     Panel.label(fonts.body, "Ziehen dreht   ·   Mausrad zoomt", l.stage/2, l.note, size, paper, l.stage-14, "center")
 end
 

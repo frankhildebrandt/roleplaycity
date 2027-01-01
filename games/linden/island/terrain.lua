@@ -192,7 +192,7 @@ local function forecourt(x, z)
     if abs(x - studio.x) <= 16 and z >= studio.z - 20 and z <= studio.z + 25 then return true end
     if yard(x, z) or (abs(x - market.x) <= 45 and z > market.z + 30 and z <= market.z + 38) then return true end
     if abs(x - atelier.x) <= 10 and z < atelier.z and z > atelier.z - 18 then return true end
-    if abs(x - showroom.x - 2) <= 26 and z >= showroom.z and z <= showroom.z + 16 then return true end
+    if x >= showroom.x - 24 and x <= showroom.x + 41 and z >= showroom.z and z <= showroom.z + 16 then return true end
     if abs(z - station.z) <= 6 and x >= station.x and x <= station.x + 23 then return true end
     if abs(x - motel.x - 12) <= 16 and z >= motel.z - 4 and z <= motel.z + 12 then return true end
     return (abs(x - motel.x) <= 3 or abs(x - motel.x - 17) <= 2.4)

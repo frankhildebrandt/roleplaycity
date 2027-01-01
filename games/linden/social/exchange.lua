@@ -15,6 +15,8 @@ local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
 local Duty = require("games.linden.duty")
+local Ownership = require("games.linden.ownership.service")
+local Road = require("games.linden.ownership.road")
 -- Only the files send more than a short line.
 local Exchange = {short = 416}
 Exchange.__index = Exchange
@@ -23,6 +25,7 @@ function Exchange.new(sim, send, database)
     if database then
         database:migrate(Schema)
         Duty.load(sim.world, database)
+        sim.world.deeds:load(database)
     end
     local directory = Directory.new(database)
     local history = History.new(database)
@@ -76,6 +79,7 @@ local function connect(self, player)
     end
     self.records:join(player)
     self.jobs:tell(player)
+    Ownership.join(self, player)
 end
 
 function Exchange:join(player)
@@ -317,6 +321,7 @@ function verbs.ring(self, player, number)
 end
 
 function verbs.garage(self, player, data) self.garage:receive(player, data) end
+function verbs.cars(self, player, data) return Ownership.receive(self, player, data) end
 function verbs.jobs(self, player, data) self.jobs:receive(player, data) end
 function verbs.file(self, player, data) self.records:receive(player, data) end
 
@@ -335,7 +340,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
-    if verb == "garage" or verb == "jobs" then return self.send(player.id, verb .. " refused " .. reason) end
+    if verb == "garage" or verb == "jobs" or verb == "cars" then return self.send(player.id, verb .. " refused " .. reason) end
     local number = verb == "text" and detail:match("^%d+")
     self.send(player.id, (number and "failed " .. number .. " " or "error ") .. reason)
 end
@@ -398,6 +403,7 @@ function Exchange:update()
         self.hotline:update()
         self.jobs:update()
     end
+    if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

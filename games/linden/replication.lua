@@ -3,6 +3,7 @@ local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Garage = require("games.linden.replication.garage")
 local Helm = require("games.linden.replication.helm")
+local Plates = require("games.linden.replication.plates")
 local Receiver = require("games.linden.replication.receiver")
 local temporary = require("games.linden.admin.replication")
 local Replication = {receiver = Receiver.new}
@@ -20,7 +21,7 @@ function Replication.sender(world)
             records[#records + 1] = {object = p, last = Pose.copy(p), row = row, original = row}
         end
     end
-    return setmetatable({records = records, joined = {}, frame = -1, fleet = world.vehicles, garage = {}}, Sender)
+    return setmetatable({records = records, joined = {}, frame = -1, fleet = world.vehicles, garage = {}, plates = {}}, Sender)
 end
 
 function Sender:leave(id)
@@ -74,7 +75,7 @@ local function differences(records)
     return rows
 end
 
-local function sendGarage(id, packets, send)
+local function sendAll(id, packets, send)
     if not packets then return end
     for _, data in ipairs(packets) do send(id, data, true) end
 end
@@ -112,15 +113,18 @@ function Sender:step(tick, players, send)
         if not self.joined[id] then joining = true break end
     end
     local changes, fittings = Garage.diff(self, tick, joining)
+    local fresh, plates = Plates.diff(self, joining)
     for id, player in pairs(players) do
         if not self.joined[id] then
             initial = initial or differences(self.records)
             emit(id, tick, initial, send, true, true)
-            sendGarage(id, fittings, send)
+            sendAll(id, fittings, send)
+            sendAll(id, plates, send)
             self.joined[id] = true
         else
             emit(id, tick, events, send, true)
-            sendGarage(id, changes, send)
+            sendAll(id, changes, send)
+            sendAll(id, fresh, send)
             emit(id, tick, distant and motion or nearby:at(player.x, player.z), send, false)
             helm(self, id, player, tick, send)
         end
