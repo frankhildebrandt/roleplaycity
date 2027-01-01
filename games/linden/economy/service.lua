@@ -3,6 +3,7 @@ local Care = require("games.linden.combat.care")
 local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
 local Carried = require("games.linden.economy.carried")
+local Consume = require("games.linden.consume")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
@@ -21,7 +22,10 @@ local nearby = require("games.linden.social.nearby")
 -- A tailored piece names its content and up to 48 letters, which leaves room below the packet limit.
 local Service = {order = 240}
 
-local changed = {paid = true, moved = true, used = true, bought = true, sold = true, danger = true, bound = true}
+local changed = {paid = true, moved = true, bought = true, sold = true, bound = true}
+
+-- What passengers can do in their seat.
+local uses = {use = true, risk = true, quick = true}
 
 -- Only a returning owner with bindings needs a revision before opening the inventory.
 local function keys(exchange, player)
@@ -132,25 +136,42 @@ local function equipment(exchange, player, action)
     return id and (Combat.toggle(player, id) or Aid.use(exchange, player, id))
 end
 
--- Book an article as used up. It never comes from a bag on the ground, so that one stays as it is. A remedy works right
--- after the payment, before anything else that could fail. An overdose relieves nothing.
-local function consume(exchange, player, draft, good, status)
-    local remedy = good.care
-    local refusal = remedy and Care.refuse(player, remedy, Wounds.hurt)
-    if refusal then return refusal end
-    draft.ground = nil
-    if not commit(exchange.sim, player, draft) then return "error" end
-    return remedy and status == "used" and Care.begin(player, remedy) or status
+-- Why a remedy would be wasted, or nothing.
+local function refuse(player, good)
+    return good.care and Care.refuse(player, good.care, Wounds.hurt)
 end
 
--- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground.
+-- Book an article as used up. A remedy works right after the payment, before anything else that could fail. An
+-- overdose relieves nothing.
+local function consume(exchange, player, draft, good, status)
+    local refusal = refuse(player, good)
+    if refusal then return refusal end
+    if not commit(exchange.sim, player, draft) then return "error" end
+    return good.care and status == "used" and Care.begin(player, good.care) or status
+end
+
+-- Somebody has just finished an article. Only now it takes effect. If that fails they still have it.
+function Service.swallow(exchange, player, meal)
+    local draft = Record.copy(player.economy)
+    local place = Consume.place(draft, meal)
+    local status, good = "missing", nil
+    if place then
+        status, good = Needs.consume(draft, place.bag, place.slot, meal.confirmed and draft.effect ~= nil)
+    end
+    if good then status = consume(exchange, player, draft, good, status) end
+    if player.economy ~= draft then return exchange.send(player.id, "econ meal " .. status) end
+    exchange.send(player.id, "econ " .. report(exchange, player, status, Places.at(exchange.sim.world, player)))
+end
+
+-- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. Using something up
+-- only begins here, see Service.swallow for its end.
 local function handle(exchange, player, draft, here, action, revision)
     local entry, arms = Handling.attach(exchange, player, draft)
     local status = Handling.request(exchange, player, draft, here, action)
     if status then return status end
-    local used
-    status, used = Actions.apply(draft, here, action)
-    if used then return consume(exchange, player, draft, used, status) end
+    local good, bag, slot
+    status, good, bag, slot = Actions.apply(draft, here, action)
+    if good then return refuse(player, good) or Consume.begin(player, good.id, bag, slot, status == "danger") end
     if changed[status] then
         return Handling.settle(exchange, player, draft, entry, revision, commit, arms) or status
     end
@@ -175,7 +196,7 @@ local function request(exchange, player, here, data)
     if action:sub(1, 5) == "haul " then
         return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
     end
-    if Actions.busy(player) then return "busy" end
+    if Actions.busy(player, uses[action:match("^%a+")]) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
@@ -185,7 +206,7 @@ local function request(exchange, player, here, data)
     if action:sub(1, 7) == "redeem " then
         return require("games.linden.ownership.service").redeem(exchange, player, action, draft, commit)
     end
-    if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
+    if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player, true) then return "busy" end
     local handled = equipment(exchange, player, action)
     if handled then return handled end
     if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end

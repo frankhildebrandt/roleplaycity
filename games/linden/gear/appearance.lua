@@ -103,6 +103,23 @@ local function weapon(renderer, motion, hold, good, side)
                     side.sign * roll)
 end
 
+-- A bitten piece shrinks, a swallowed one is gone. Returns whether to draw anything and the share that is left.
+local function remaining(motion, good)
+    local meal = motion.arms.meal
+    if good.once then return not meal.taken end
+    return not good.left or meal.left > 0.01, good.left and meal.left
+end
+
+-- Between index and middle finger, with the filter towards the palm.
+local function cigarette(renderer, motion, hold, good, side, left)
+    local hand, at = hold.keys.hand, motion.arms.meal.fingers
+    for i = 1, 3 do up[i], front[i] = hand.thumb[i], -hand.palm[i] end
+    up[1], front[1] = side.sign * up[1], side.sign * front[1]
+    local pitch, turned, roll = Rotation.angles(Turns.axes(local_, up, front))
+    renderer:attach(Forms.mesh(good.form, good.color, left), motion.pose, side.joint, side.sign * at.x, at.y, at.z,
+                    turned, pitch, roll)
+end
+
 local function held(renderer, motion, name, distance)
     local hold, side = motion.arms.gear, hands[name]
     local hand = hold[name]
@@ -111,20 +128,23 @@ local function held(renderer, motion, name, distance)
     if (distance or 0) > small then return end
     local good = hand.good
     if good.weapon then return weapon(renderer, motion, hold, good, side) end
+    local visible, left = remaining(motion, good)
+    if not visible or not (good.form or good.model) then return end
+    if good.grip == "finger" then return cigarette(renderer, motion, hold, good, side, left) end
     local x, y, z = seat(hold, good, side.sign)
     if good.model then
         return fixed(renderer, motion, good.model, side.joint, x, y, z, local_, good.at, good.scale or 1, distance)
     end
     local px, py, pz = Rotation.apply(local_, unpack(good.at))
     local pitch, turned, roll = Rotation.angles(local_)
-    renderer:attach(Forms.mesh(good.form, good.color), motion.pose, side.joint, x - px, y - py, z - pz,
+    renderer:attach(Forms.mesh(good.form, good.color, left), motion.pose, side.joint, x - px, y - py, z - pz,
                     turned, pitch, roll)
 end
 
 -- Draw everything a person wears and holds. "state.gear" names one article for each of back, hip, left and right.
 -- "state.holstered" names the weapon in the holster, if there is one.
 function Appearance.wear(renderer, pose, motion, look, state, distance)
-    if not state.gear then return end
+    if not (state.gear or state.consume) then return end
     local back, hip = Slots.worn(state)
     if back then pack(renderer, motion, back, distance) end
     if hip then holster(renderer, motion, hip, distance, state.holstered) end

@@ -10,7 +10,7 @@ local Profile = require("games.linden.klint.lanes.profile")
 local chalk = require("games.linden.scenery.materials").chalk
 local paint = Buckets.new(12)
 local function ignore() end
-local mesh = {tube=ignore,oval=ignore,box=ignore,plant=ignore,grass=ignore,still=ignore,joint=ignore}
+local mesh = {tube=ignore,oval=ignore,box=ignore,plant=ignore,grass=ignore,still=ignore,joint=ignore,vertexCount=ignore,wallUV=ignore}
 local faces,arms,crossings,stops = 0,0,0,0
 
 local function side(a,b,p)

@@ -25,6 +25,8 @@ return {
     clinic = "Den Rest muss die Klinik versorgen. Du behältst den Artikel.",
     settled = "Dieser Bescheid ist nicht mehr offen.",
     paid = "Zahlung bestätigt.", moved = "Gegenstand umgepackt.", used = "Ein Stück verbraucht.",
+    started = "Läuft. Noch einmal wählen bricht ab.", stopped = "Abgebrochen. Du behältst den Artikel.",
+    eating = "Erst das eine aufbrauchen, dann das nächste.",
     drawn = "Du hältst die Waffe in der Hand.", holstered = "Waffe weggesteckt.",
     bought = "Gekauft und verstaut.", sold = "Verkauft. Das Geld steckt in der Geldbörse.",
     bandaging = "Du verbindest dich. Bleib stehen.", others = "Geh zu einer bewusstlosen Person und drücke F.",

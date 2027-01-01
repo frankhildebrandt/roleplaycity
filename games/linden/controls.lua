@@ -15,6 +15,14 @@ local function within(value)
     return math.max(-1, math.min(1, value))
 end
 
+-- The indicators of the driver.
+local function signal(dispatch)
+    for choice = 1, 3 do
+        if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+    end
+    if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
+end
+
 -- Keys and sticks add up, so nobody has to choose a device. At the wheel the triggers are the pedals.
 local function direction(driving)
     local right, forward = axis(string.byte("D"), string.byte("A")), axis(string.byte("W"), string.byte("S"))
@@ -115,10 +123,12 @@ local function read(camera, dt, dispatch, me, inbox, view)
     if driving then
         if pressed("Y") then dispatch("ignition") end
         if pressed("N") then dispatch("app roof") end
-        for choice = 1, 3 do
-            if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+        if (me.state.seat or 1) > 1 then
+            Shortcuts.control(me, inbox, dispatch)
+            if Gamepad.signal then dispatch("cancel") end
+        else
+            signal(dispatch)
         end
-        if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
     if pressed("Y") then dispatch("police") end

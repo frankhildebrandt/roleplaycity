@@ -214,6 +214,9 @@ function Hud:present(view, time)
             require("games.linden.doors.prompt")(view, self.fonts)
         end
     end
+    if not (shortcut or rental or assistance or vehicle or bag) then
+        require("games.linden.consume.prompt")(view, self.fonts)
+    end
     require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()

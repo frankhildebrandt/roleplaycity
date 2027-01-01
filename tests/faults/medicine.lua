@@ -1,5 +1,6 @@
 local Aid = require("games.linden.aid")
 local Cart = require("games.linden.economy.cart")
+local Consume = require("games.linden.consume")
 local Doors = require("games.linden.doors")
 local Kit = require("tests.luggage")
 local Wounds = require("games.linden.combat.wounds")
@@ -33,7 +34,7 @@ return function(deals, s, trade)
         return doctor, nil, function() Aid.step(sim.service, doctor, nil, 1) end
     end
 
-    -- A badly hurt person looks into a bag on the ground and uses up something from the pocket.
+    -- A badly hurt person looks into a bag on the ground and finishes something from the pocket.
     for _, id in ipairs({"salve", "tablets", "antibiotic", "tiefblau"}) do
         deals[id] = function()
             local pack
@@ -45,7 +46,8 @@ return function(deals, s, trade)
             s.f:send(s.ben, "econ view " .. pack.key)
             assert(s.ben.opened == pack.key)
             s.ben.wounds, s.ben.injury = Wounds.severe + 20, {lasting = 600}
-            return trade(s.ben, "use " .. Kit.at(s.ben.economy.pocket, id))
+            s.f:action(s.ben, "use " .. Kit.at(s.ben.economy.pocket, id), "started")
+            return s.ben, nil, function() Consume.step(sim.service, s.ben, 60) end
         end
     end
 end

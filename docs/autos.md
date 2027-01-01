@@ -246,3 +246,12 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 - `luajit tests/vehicles.lua` prüft die Fußwege von der Kartenankunft, die Fahrt von jedem Stellplatz auf die Straße, Fahrerwechsel, Ein- und Ausstieg, Lenkung, Schaltung, Kollisionen und die Wiederverwendung der Geometrie.
 - `luajit tests/vehicle_route.lua` prüft die Straßenmitten und fährt mit normalen Lenkeingaben vom Nordkap bis zum Südhafen. Die Laufzeit pro Schritt bezieht sich auf die Simulation eines Wagens.
 - `./roleplaycity check3d vehicles` prüft die Hände beider Figurenmodelle in neun Körpergrößen und mit fünf Lenkwinkeln. Der unsichtbare Grafiktest schreibt vier Ansichten nach `build/vehicle-*.png`.
+
+## Wagenschau
+
+`check3d wagenschau` stellt jedes Modell auf das Vorfeld von Ironhook Field und fotografiert es auf Ultra von der Seite, schräg vorn, schräg hinten, vorn und hinten. Ordner, Katalognummern, Zustand (`stock` oder `tuned`) und Uhrzeit sind wählbar. Mit `tuned` trägt der Wagen Heckflügel, Anbausatz, Sportfelgen und andere Farben.
+
+```sh
+./build/roleplaycity check3d wagenschau build/wagenschau
+./build/roleplaycity check3d wagenschau build/wagenschau 1,2,16 tuned 22
+```
