@@ -89,7 +89,8 @@ function Details.roof(k,b,color,p)
     k:box(w/4,h+2.63,-d/4,1.07,0.19,1.32,iron)
 end
 
--- Alternating stair flights face the open yard. Folded rails keep the ground passage clear.
+-- Alternating stair flights face the open yard. Folded rails keep the ground passage clear. From afar the posts are left
+-- out.
 function Details.escape(k,b,z)
     local depth = 0.94
     local face = k:at(0,0,z+depth)
@@ -98,7 +99,7 @@ function Details.escape(k,b,z)
         local s = i%2==0 and 1 or -1
         face:box(0,y,-depth/2,4.52,0.12,depth,iron)
         Paint.face(face,0,y+1,0,4.5,0.091,iron)
-        for j=-4,4 do Paint.face(face,j*0.55,y+0.49,0,0.067,1,iron) end
+        for j=-4,k.detail<2 and 4 or -5 do Paint.face(face,j*0.55,y+0.49,0,0.067,1,iron) end
         if i<b.floors then
             Paint.face(face,0,y+1.55,-0.21,4.49,0.18,iron,44*s)
             Paint.face(face,0,y+2.48,-0.21,4.49,0.071,iron,44*s)

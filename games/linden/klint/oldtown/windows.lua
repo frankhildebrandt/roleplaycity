@@ -83,7 +83,7 @@ return function(k,b,color,p,span,z,front)
         end)
     end
     if whole then wall.color = p.base end
-    if not near then storey(1,1.97) end
+    if k.detail > 2 then storey(1,1.97) end
     if whole then wall:fill(3.88) end
     wall.color = color
     for i=2,b.floors do
