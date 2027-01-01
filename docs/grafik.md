@@ -428,7 +428,7 @@ Wie der Himmel eines Tages aussieht, bestimmen die [Lichtstimmungen](wetter.md#l
 - **Glut:** Ein Band am Horizont, nahe der Sonne gelb, weiter weg rot. Es färbt auch den Dunst vor fernen Hügeln.
 - **Nachleuchten:** Die Sonne erreicht Wolken noch, wenn sie für den Boden schon untergegangen ist, und beleuchtet sie von unten. Über der Glut steht das Purpurlicht, gegenüber steigt das rosa Band über dem Erdschatten auf.
 - **Hohe Wolken** in [wisps.glsl](../shaders/wisps.glsl) sind Streifen oder Flocken weit über den Haufenwolken. Sie entstehen aus dem vorhandenen Rauschen und brauchen keine eigene Textur.
-- **Dunst** macht die Sonne röter, den Mittagshimmel blasser und die Ferne weicher.
+- **Dunst** macht die Sonne röter, den Mittagshimmel blasser und die Ferne weicher. Auch ohne Nebel nimmt er mit den Wolken zu, damit eine Skyline in ein bis zwei Kilometern Entfernung zurücktritt (`airDensity` in [air.glsl](../shaders/air.glsl)).
 
 Das kostete bei 2.560 × 1.600 Pixeln mit Blick aufs Meer 0,1 ms, in der Stadt lag es im Messrauschen. Es wirkt auch ohne HDR. Das Band am Horizont gibt es auch bei abgeschaltetem Wechsel.
 

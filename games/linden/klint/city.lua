@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Projects = require("games.linden.klint.projects")
 local Retail = require("games.linden.klint.houses.retail")
 local Bridges = require("games.linden.klint.bridges")
@@ -234,7 +235,7 @@ function City.draw(g, cell, detail)
         if not b.rebuilt then
             local draw = b.levels and Construction.draw or Houses.draw
             if detail == 3 then
-                draw(g,b,detail)
+                draw(g,Fine(cell,b),detail)
             else
                 local localHouse = setmetatable({x=b.x-cell.x, z=b.z-cell.z}, {__index=b})
                 draw(g,localHouse,detail)
@@ -246,7 +247,7 @@ end
 function City.horizon(g, patch)
     for x = patch.x+24, patch.x+patch.size, 48 do
         for z = patch.z+24, patch.z+patch.size, 48 do
-            local cell = {x=x, z=z, solids={}, seats={}}
+            local cell = {x=x, z=z, solids={}, seats={}, fine=patch.full}
             City.populate(cell)
             City.draw(g, cell, 3)
             City.lights(patch.lamps, cell, 1)

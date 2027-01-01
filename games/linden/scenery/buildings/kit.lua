@@ -110,7 +110,7 @@ local panes = {house = true, chalet = true, block = true, barn = true, depot = t
 function Kit:panel(x, y, z, w, h, color, side)
     local kind = self.b.kind
     local furnished = panes[kind] or (kind == "frontage" and color ~= self.glass)
-    local window = Materials.isFramed(color) or (furnished and self.detail < 3 and h >= 0.9 and h <= 3.2)
+    local window = Materials.isFramed(color) or (furnished and (self.detail < 3 or self.b.fine) and h >= 0.9 and h <= 3.2)
     panel(self, x, y, z, w, h, color, side, window)
 end
 
