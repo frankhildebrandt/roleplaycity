@@ -1,6 +1,7 @@
 // Old panes are never quite flat. The bends are wide and shallow, because the mirrored houses across the street
 // magnify them many times over: a finer grain would tear their image into single pixels. Each window also hangs a little
-// askew, so neighbours mirror a different part of the sky.
+// askew, so neighbours mirror a different part of the sky. Across town that
+// would turn a facade into a mosaic, so there the panes of a wall mirror one image.
 vec3 paneNormal(vec3 n, vec2 askew) {
     Face face = faceOf(n, false);
     vec2 bend = textureLod(noiseMap, pattern(face, 0.037), 4.0).ra;

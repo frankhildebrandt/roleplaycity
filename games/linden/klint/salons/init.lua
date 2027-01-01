@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.salons.plan")
 local sites = require("games.linden.klint.salons.sites")
@@ -50,7 +51,7 @@ end
 function Salons.draw(g,cell,detail)
     local b = cell.salon
     if not b then return end
-    Shell.draw(g,cell,cell.salonHouse,detail)
+    Shell.draw(g,cell,Fine(cell,cell.salonHouse),detail)
     local k = Frame.new(g,detail==3 and horizon or cell,b.site.origin,detail)
     frontage(k,b.site)
     if detail>1 then return end

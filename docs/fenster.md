@@ -44,8 +44,20 @@ zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der 
 Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,
 breitere Achsen und schlichtes Glas. Auf **Ultra** behalten sie die Achsen und die Zimmer der nahen Häuser: `Fine` in
 [fine.lua](../games/linden/klint/fine.lua) gibt dem Haus dafür das Kennzeichen `fine`. Alle anderen Stufen zeichnen die
-Ferne wie bisher. Hochhäuser unter 150 Metern haben einen von sechs Fensterrhythmen, den
-[bays.lua](../games/linden/klint/houses/bays.lua) aus dem Startwert des Hauses wählt. `klint_skyline` prüft beides.
+Ferne mit schlichtem Glas und weniger Achsen.
+
+Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen Baukasten in
+[klint/towers](../games/linden/klint/towers). Er gilt für jede Entfernung, damit sich der Umriss beim Näherkommen nicht
+ändert.
+
+- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest. Der Startwert des Hauses wählt eine davon.
+- `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
+- `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
+- `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
+
+Sprossen gehören in den Shader, nicht in die Geometrie. Auf 300 bis 500 Metern ist ein Bildpunkt etwa 30 Zentimeter
+breit, und schmalere Teile flimmern. Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in
+seinen Mittelwert über. `klint_skyline` prüft Fenster, Umriss und die Zahl der Dreiecke.
 
 ## Rahmen, Sprossen und Gardinen
 
