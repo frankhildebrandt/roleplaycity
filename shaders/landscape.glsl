@@ -16,8 +16,8 @@ void slabs(vec2 grid, float near, float pixel, inout vec3 color, inout Finish fi
 // Water levels the grain of a road. Dry chips stand out, and the pits between them swallow most of the shine.
 Grain dryGrain(Grain grain) {
     float dry = 1.0 - smoothstep(0.0, 0.30, reliefWater);
-    grain.slope *= 1.0 + 1.8 * dry;
-    grain.tone = pow(grain.tone, vec3(1.0 + 0.9 * dry));
+    grain.slope *= 1.0 + 1.3 * dry;
+    grain.tone = pow(grain.tone, vec3(1.0 + 0.5 * dry));
     grain.gloss *= 1.0 - 0.5 * dry;
     return grain;
 }

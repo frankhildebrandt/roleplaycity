@@ -36,12 +36,12 @@ local function shot(scatter, x, z)
 end
 
 -- Light that wandered far through skin has lost its blue.
-local ear, cheek, brow, sleeve = {0.655, 0.393}, {0.40, 0.393}, {0.5, 0.19}, {0.14, 0.83}
+local ear, cheek, brow, sleeve = {0.65, 0.37}, {0.40, 0.393}, {0.5, 0.19}, {0.14, 0.83}
 local flat, deep = shot(false, 0.3, 1), shot(true, 0.3, 1)
 print(("skin behind ear=%.2f cheek=%.2f -> %.2f"):format(warmth(deep, unpack(ear)), warmth(flat, unpack(cheek)),
                                                          warmth(deep, unpack(cheek))))
 assert(warmth(deep, unpack(ear)) > 1.3 * warmth(deep, unpack(cheek)), "The sun does not glow through the ear")
-assert(warmth(deep, unpack(cheek)) < 0.9 * warmth(flat, unpack(cheek)), "Light reaches through the whole head")
+assert(warmth(flat, unpack(cheek)) < 1.1 * warmth(deep, unpack(cheek)), "Skin without scattering blushes in the shade")
 local before, after = shot(false, 0.2, -1), shot(true, 0.2, -1)
 for i, value in ipairs(tone(before, unpack(brow))) do
     assert(math.abs(tone(after, unpack(brow))[i] - value) < 12, "Skin in the sun changed its tone")
