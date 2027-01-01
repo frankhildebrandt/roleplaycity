@@ -49,7 +49,8 @@ local function geometry(world,cell,door)
     end
     local function draw() count=count+1 end
     local function size() return count end
-    local mesh = {hem=draw,flag=draw,wallUV=draw,vertexCount=size,triangles=size}
+    local function still() end
+    local mesh = {hem=draw,flag=draw,wallUV=draw,joint=draw,plant=still,still=still,vertexCount=size,triangles=size}
     function mesh:box(u,y,v,w,h,d,color,yaw)
         draw()
         local c,s = math.abs(math.cos(yaw or 0)),math.abs(math.sin(yaw or 0))

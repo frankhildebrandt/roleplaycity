@@ -6,6 +6,7 @@ local M = require("games.linden.scenery.materials")
 local Lodge = require("games.linden.klint.homes.facade.lodge")
 local Portal = require("games.linden.klint.homes.facade.portal")
 local Skin = require("games.linden.klint.homes.facade.skin")
+local top = require("games.linden.klint.rooftops")
 local brick,render,stone = M.exterior(M.brick),M.exterior(M.plaster),M.exterior(M.concrete)
 local boards = M.exterior(M.planks)
 local iron = M.iron+0x394142
@@ -39,8 +40,8 @@ local function flat(k,b,y,colors)
     local front,rear = b.d/2+0.35,-b.d/2-(b.layout=="gallery" and 1.85 or 0.35)
     k:box(0,y+0.13,(front+rear)/2,b.w+0.7,0.26,front-rear,colors.trim)
     k:box(0,y+0.3,(front+rear)/2,b.w+0.4,0.1,front-rear-0.3,colors.roof)
-    if k.detail>1 then return end
-    for i=1,3 do k:box(b.w*(i/4-0.5),y+0.75,0,1.4,0.8,1.1,iron) end
+    top(k,{x=0,z=(front+rear)/2,w=b.w+0.3,d=front-rear-0.4},y+0.35,"works",b.seed,{wall=colors.wall,trim=colors.trim},
+        b.name and {Lodge.footing(b)})
 end
 
 local function pitched(k,b,y,colors)

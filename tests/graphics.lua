@@ -29,6 +29,8 @@ if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics")
 if arg[2] == "highside" then return require("tests.highside_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
+if arg[2] == "klint_roofs_cost" then return require("tests.klint_roofs_cost") end
+if arg[2] == "klint_roofs" then return require("tests.klint_roofs_graphics") end
 if arg[2] == "klint_facades" then return require("tests.klint_facades_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "estate" then return require("tests.estate_graphics") end

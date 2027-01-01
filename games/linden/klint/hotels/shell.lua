@@ -5,6 +5,8 @@ local Designs = require("games.linden.klint.towers.designs")
 local District = require("games.linden.klint.towers.district")
 local Facade = require("games.linden.klint.towers.facade")
 local Plan = require("games.linden.klint.towers.plan")
+local Programmes = require("games.linden.klint.rooftops.programmes")
+local Tiers = require("games.linden.klint.rooftops.tiers")
 local steel = M.iron+0x303436
 
 -- The facade stands this far in front of the walls of the guest rooms.
@@ -91,7 +93,7 @@ return function(g,cell,s,detail,fine)
     if s.podium>5 then
         Facade.plan(k,Plan.edges(Plan.rect(s.w,s.d)),4.12,s.podium-0.31,
             dressed(s,{head=0.6}))
-        Crowns.parapet(k,Plan.rect(s.w,s.d),s.podium,s.coat.trim)
+        Tiers.draw(k,Plan.rect(s.w,s.d),s.podium,{Plan.rect(s.width+1,s.depth+1)},Programmes.setback,s.index*29,dressed(s,{trim=s.coat.trim}))
     end
     local roof = s.h-0.39
     tower(k,s,roof)

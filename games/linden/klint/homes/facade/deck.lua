@@ -137,7 +137,7 @@ function Deck.heads(k,b,level,wall)
     for _,s in ipairs(plan.spaces) do
         local x,z,w,d = (s.x1+s.x2)/2,(s.z1+s.z2)/2,s.x2-s.x1,s.z2-s.z1
         if s.kind=="solid" then k:box(x,y+h/2,z,w,h,d,wall) end
-        if not Kinds[s.kind].outdoor then k:box(x,y+h+0.06,z,w+0.24,0.13,d+0.24,M.roof+0x3c4243) end
+        if not Kinds[s.kind].outdoor then k:box(x,y+h+0.06,z,w+0.24,0.13,d+0.24,M.asphalt+0x3c4243) end
     end
 end
 

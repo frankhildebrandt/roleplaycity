@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local top = require("games.linden.klint.rooftops")
 local iron, zinc = M.iron+0x303636, M.iron+0x797970
 local stone, sill = M.exterior(M.concrete)+0x70695e, M.concrete+0x998e7a
 local pane, room = M.glass+0x364448, M.lit+0x64584a
@@ -91,6 +92,8 @@ local function building(k,d,n,style)
     k:box(0,h,0,10.64,0.59,d+0.65,slate)
     k:box(0,4.03,0,10.53,0.32,d+0.52,sill)
     if style == 1 then tank(k:at(0,h+0.29,1.65)) end
+    top(k,{x=0,z=0,w=10.1,d=d+0.1},h+0.295,"oldtown",style*7+d*3,{wall=walls[style],trim=sill},
+        {{x=0,z=-d/3,w=5.6,d=4.6},style == 1 and {x=0,z=1.65,w=5,d=5} or nil})
     if k.detail == 3 then return end
     for s = -1,1,2 do
         facade(k:at(0,0,d*s/2,s==1 and 0 or 180),10,n,style)

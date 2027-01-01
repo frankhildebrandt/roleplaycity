@@ -9,6 +9,7 @@ local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
+local Terrace = require("games.linden.klint.rooftops.terrace")
 local Understair = require("games.linden.klint.homes.understair")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
@@ -194,6 +195,7 @@ local function construct(b,number,parts)
     Masonry.join(self,plan.walls,summit)
     Cabin.build(self)
     stairs(self)
+    Terrace.solids(self)
     return self
 end
 

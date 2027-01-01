@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.motors.marks")
 local fronts = require("games.linden.klint.motors.fronts")
+local works = require("games.linden.klint.rooftops.works")
 local iron,steel = M.iron+0x282f32,M.iron+0x707a7b
 local panel,glass = M.plaster+0xd8d7cb,M.pane+0xa0c7d1
 local height = 6.4
@@ -43,6 +44,10 @@ local function office(b,p)
     b:light(0,2.72,z-2.25,4,0xffecda,0.74)
 end
 
+local function covering(k,x,z,seed)
+    works(k:at(x,0,z),48.4,21.5,6.78,seed,{{x=-12,z=0,w=5,d=4.2},{x=12,z=0,w=5,d=4.2}})
+end
+
 local function roof(b,p)
     local z = p.front-10.5
     b:wall(0,6.59,z,49.12,0.38,22.26,M.roof+0x464e50)
@@ -55,6 +60,7 @@ local function roof(b,p)
             b:light(x,5.47,v,9.3,p.light,1.36)
         end
     end
+    b:part(covering,0,z,#p.name)
     for _,x in ipairs({-12,12}) do
         b:box(x,7.18,z,3.9,0.8,3.19,steel,2)
         b:box(x,7.59,z,4.03,0.093,3.26,iron,2)

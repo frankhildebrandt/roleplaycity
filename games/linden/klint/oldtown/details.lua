@@ -4,6 +4,8 @@ local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Yard = require("games.linden.scenery.traces.models.yard")
 local Kit = require("games.linden.scenery.buildings.kit")
+local Oldtown = require("games.linden.klint.rooftops.oldtown")
+local Slopes = require("games.linden.scenery.rooftops.slopes")
 local stone, iron = M.exterior(M.concrete)+0x857a69, M.iron+0x303739
 local timber, slate = M.exterior(M.planks)+0x655245, M.roof+0x40464b
 local Details = {}
@@ -70,17 +72,16 @@ function Details.roof(k,b,color,p)
             k:box(0,h+1.36,d/2-0.2,w*0.68,0.18,0.91,p.trim)
             k:box(0,h+1.28,d/2-0.16,w*0.31,1.16,0.72,color)
         end
+        Oldtown.stepped(k,b,color,p)
     elseif p.roof=="gable" or p.roof=="ridge" then
         local side = p.roof=="ridge"
         Kit.gable(k,0,0,w+0.27,d+0.28,h,h+2.7,color,slate,side)
         if k.detail<2 then gable(k,b,p,side) end
+        Slopes.draw(k,w+0.27,d+0.28,h,h+2.7,side,b.seed)
     else
         k:box(0,h,0,w+0.28,0.36,d+0.28,slate)
-        if p.fixture=="tank" then
-            tank(k,w,h,d)
-        elseif b.seed%3==1 then
-            k:box(-w/5,h+0.87,0,w/3,1.74,d*0.52,color)
-        end
+        if p.fixture=="tank" then tank(k,w,h,d) end
+        Oldtown.flat(k,b,color,p)
     end
     k:box(w/4,h+0.96,-d/4,0.89,3.22,1.13,color)
     if k.detail > 1 then return end
