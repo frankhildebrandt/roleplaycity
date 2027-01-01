@@ -1,6 +1,7 @@
 local Protocol = require("engine.protocol")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
+local Traffic = require("engine.client.traffic")
 local Actors = require("engine.client.actors")
 local Crowd = require("tests.sync.crowd")
 local Wire = require("tests.sync.wire")
@@ -22,7 +23,7 @@ local function probe(group, loss, visible)
         if #inbox > 0 then return "data", 1, unpack(table.remove(inbox, 1)) end
         return ""
     end
-    local session = setmetatable({host = host, game = sim.game, tick = -1, id = 1, deadline = 6, nextMove = 0}, Session)
+    local session = setmetatable({host = host, traffic = Traffic.new(host), game = sim.game, tick = -1, id = 1, deadline = 6, nextMove = 0}, Session)
     local errors, age, samples, worst, turns, turnError, updates = {}, 0, 0, 0, 0, 0, 0
     local bytes, sent, upstream, inputs
     local function enqueue(data, reliable)

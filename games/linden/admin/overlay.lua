@@ -19,15 +19,20 @@ local function metrics(hud, now)
     return m.text
 end
 
+-- Use the large layout only if every line fits with its margins. The small one moves its lines closer in a low window.
+local function layout(w, h, lines)
+    if w >= 850 and h >= lines*23 + 5*15 then return false, 15, 16, 23 end
+    return true, 8, 12, math.min(16, math.floor((h - 5*8)/lines))
+end
+
 return function(hud, view, time)
     local w, h = window.size()
-    local small = w < 850 or h < 570
-    local pad, size, step = small and 8 or 15, small and 12 or 16, small and 16 or 23
-    local width = math.min(math.floor(w*0.44), small and 316 or 436)
-    local key = small and 79 or 112
     local rows, fonts = Diagnostics.read(view), hud.fonts
     hud.activity = hud.activity or Activity.new()
     for _, row in ipairs(hud.activity:rows(view, clock.now())) do rows[#rows+1] = row end
+    local small, pad, size, step = layout(w, h, #rows+1)
+    local width = math.min(math.floor(w*0.44), small and 316 or 436)
+    local key = small and 79 or 112
     local admin = view.inbox.admin
     local mode = admin.mode == "noclip" and "Noclip" or admin.mode == "fly" and "Flug" or "Lindenholm"
     if admin.immortal then mode = mode .. " · Schutz" end

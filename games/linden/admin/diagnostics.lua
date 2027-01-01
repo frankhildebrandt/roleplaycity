@@ -1,4 +1,5 @@
 local Activity = require("games.linden.admin.activity")
+local Connection = require("games.linden.admin.connection")
 local Protocol = require("engine.protocol")
 local Levels = require("games.linden.levels")
 local Lanes = require("games.linden.island.lanes")
@@ -45,7 +46,7 @@ function Diagnostics.read(view)
     local material = ground(world, x, z, gap, lane)
     local site = view.location or cell.name or "Lindenholm"
     if street and street ~= site then site = site .. " · " .. street end
-    return {
+    local rows = {
         {"Ort", site},
         {"Karte", ("Zelle #%d · %d / %d · Ebene %d"):format(cell.id, cell.i, cell.j, me.state.floor)},
         {"Figur XYZ", xyz(position)},
@@ -58,6 +59,8 @@ function Diagnostics.read(view)
         {"Welt", (env and duration(env.seconds) or "–") .. " · Lokal " .. os.date("%H:%M:%S")},
         {"Version", view.inbox.admin.version .. " · Protokoll " .. Protocol.version},
     }
+    for _, row in ipairs(Connection(view)) do rows[#rows+1] = row end
+    return rows
 end
 
 -- Capture the exact camera that was visible at the click, not a later pose after the reply.

@@ -40,6 +40,16 @@ Aktiviere **Debuganzeige** und schließe das Menü. Links oben stehen Ort und St
 
 **Ziel** folgt der Bildmitte bis 96 m ab Kamera. Es zeigt den ersten Treffer auf Kollisionsflächen, zum Beispiel die Tür-, Haus- oder Fahrzeugkennung, und die Entfernung. Dekoration ohne Kollision wird übersprungen. Die Bodenart stammt aus Gelände- und Straßendaten.
 
+Nach der Version folgt die Verbindung zum Server. Die Werte stammen aus Zählern des Clients, sie verursachen keinen Netzverkehr und beginnen mit jeder Verbindung neu. Die Raten sind Mittelwerte der letzten Sekunde und erneuern sich viermal pro Sekunde.
+
+| Zeile | Bedeutung |
+| --- | --- |
+| Netzwerk | Gesendete und empfangene Daten in KB/s zu je 1024 Byte, dann gesendete und empfangene Pakete pro Sekunde. Gezählt werden die Spielpakete mit Sprache. Der Aufwand von UDP, WebSocket und TLS kommt im Tunnel noch dazu |
+| Ping | Geglättete Laufzeit vom Client zum Spielserver und zurück, auch durch Launcher und Gateway. Mindestens zweimal pro Sekunde trifft eine neue Messung ein. Die Wartezeit auf das nächste Bild und den nächsten Servertakt zählt mit, deshalb stehen auch lokal etwa 15 bis 20 ms dort. Kleine Änderungen unter 8 ms übernimmt ENet nicht. *Schwankung* ist die mittlere Abweichung |
+| Spieler | Andere Figuren, die der Server gerade an diesen Client überträgt, alle auf dem Server einschließlich der eigenen und angewendete Snapshots pro Sekunde. Bei Bewegung in der Nähe sind es etwa 30, in Ruhe etwa 10 |
+
+Paketverlust steht nicht dort. Im Livebetrieb laufen die Pakete über TCP. Verlorenes sendet TCP selbst nach, und ENet würde nur verspätete Bestätigungen als Verlust zählen.
+
 Darunter steht viermal pro Sekunde neu, was im Hintergrund läuft und was für die Umgebung schon bereitliegt. Ohne Arbeit steht dort *ruht*.
 
 | Zeile | Bedeutung |
