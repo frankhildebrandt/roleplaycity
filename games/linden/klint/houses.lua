@@ -24,11 +24,11 @@ local finishes = {
 local Masonry = require("games.linden.klint.houses.masonry")
 local slate = M.iron+0x303638
 
--- Windows and shutters remain in the wall at distance, without overlapping trim. The side keeps its small barred windows.
+-- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
 local function ground(face, b, side)
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
-    if face.kit.detail >= 2 then
+    if face.kit.detail > 2 then
         local w = face.half*2
         local count = side and math.floor(b.d/3.2) or math.max(3, math.floor(w/5))
         local glass = b.shop and M.lit+0x3e4e53 or M.glass+0x354047
@@ -47,8 +47,8 @@ local function tier(k, b, scale, low, high, color)
         local side = Wall.new(Frame.turn(k), d, s*w/2, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
-            if b.club and s == 1 and k.detail < 2 then front.bottom = 4.12
-            elseif b.store and s == 1 and k.detail < 2 then Retail.opening(front)
+            if b.club and s == 1 and k.detail < 3 then front.bottom = 4.12
+            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front)
             else ground(front, b) end
             ground(side, b, true)
         end
@@ -84,12 +84,12 @@ function Houses.draw(g, b, detail)
         tier(k, b, 1, 0, b.h, color)
         roof(k, b, color)
     end
-    if detail < 2 then
+    if detail < 3 then
         course(k, b)
         if not b.club then street(k, b) end
         if b.frontage then Addresses.draw(k,b) end
+        g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end
-    if detail < 3 then g:wallUV(first, b.x, b.y, b.z, b.w, b.d) end
 end
 
 return Houses

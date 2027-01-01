@@ -85,7 +85,7 @@ function Shell.block(g,cell,b,detail)
     local center = b.x-b.club.origin.x
     if detail<3 then b = setmetatable({x=b.x-cell.x,z=b.z-cell.z},{__index=b}) end
     Houses.draw(g,b,detail)
-    if detail>1 then return end
+    if detail>2 then return end
     local first = g:vertexCount()
     local k = Kit.new(g,b,detail)
     local base = Masonry.scheme(b).base

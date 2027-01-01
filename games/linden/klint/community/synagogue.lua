@@ -51,8 +51,8 @@ local function star(k,y,z,r)
     end
 end
 
-function Synagogue.draw(k,b)
-    Hall.drawPews(k,b)
+-- What the street shows of the synagogue from every distance.
+function Synagogue.relief(k)
     star(k,5.35,0.34,1.53)
     for s=-1,1,2 do
         local x = s*4.4
@@ -67,6 +67,13 @@ function Synagogue.draw(k,b)
             Hall.arch(k,u,5.48,0.24,0.71,0.71,0.09,gold)
             for j=-1,1 do k:box(u+j*0.41,3.59,0.27,0.061,3.78,0.063,gold) end
         end
+    end
+end
+
+function Synagogue.draw(k,b)
+    Synagogue.relief(k)
+    Hall.drawPews(k,b)
+    for s=-1,1,2 do
         for i=0,3 do
             local z = -6.8-i*5.2
             Hall.arch(k,s*5.8,4.91,z,5.68,2.4,0.16,walnut)

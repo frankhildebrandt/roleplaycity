@@ -1,6 +1,7 @@
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.window_rooms")
+local Masonry = require("games.linden.klint.houses.masonry")
 local canopy = require("games.linden.klint.houses.canopy")
 local iron, zinc = M.iron+0x32383a, M.iron+0x626260
 local print = M.exterior(M.plaster)
@@ -52,6 +53,14 @@ local function grille(k, x, z, width, grand, side, shallow)
     end
 end
 
+-- A walled-up window keeps its sill and its lintel.
+local function blind(k, x, z, width, trim)
+    local s = z > 0 and 1 or -1
+    k:panel(x, 1.97, z+s*0.02, width, 1.65, Masonry.infill)
+    k:panel(x, 2.88, z+s*0.03, width+0.3, 0.22, trim)
+    k:panel(x, 1.1, z+s*0.03, width+0.22, 0.14, trim)
+end
+
 local function service(k, x, z, shallow)
     local s = z > 0 and 1 or -1
     k:panel(x,1.36,z, 1.76,2.72, iron)
@@ -82,6 +91,7 @@ return function(k, b)
     local count = math.floor(b.d/3.2)
     local step = b.d/count
     local shallow = b.w < 18
+    local trim = Masonry.scheme(b).trim
     for s = -1, 1, 2 do
         local z = s*(b.w/2-0.063)
         local art = b.style == "loft" and (b.seed+s)%3 ~= 0
@@ -93,8 +103,9 @@ return function(k, b)
                 if (b.seed+s)%3~=0 then
                     canopy(s==1 and side or Frame.turn(back),s*x,3.57,math.abs(z)+0.21,step+0.27,b.seed+3)
                 end
-            elseif (not art or math.abs(x)>6.3) and (grand or (i+b.seed)%5 ~= 0) then
-                grille(side, x, z, step*(grand and 0.82 or 0.64), grand, true, shallow)
+            elseif not art or math.abs(x)>6.3 then
+                if grand or (i+b.seed)%5 ~= 0 then grille(side, x, z, step*(grand and 0.82 or 0.64), grand, true, shallow)
+                else blind(side, x, z, step*0.64, trim) end
             end
         end
     end

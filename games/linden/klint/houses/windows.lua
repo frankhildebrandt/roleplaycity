@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.window_rooms")
 local levels = require("games.linden.klint.houses.levels")
+local Landings = require("games.linden.klint.houses.landings")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Bays = require("games.linden.klint.houses.bays")
 local Openings = require("games.linden.klint.houses.openings")
@@ -46,6 +47,7 @@ return function(face, b, low, top, side)
         if near then
             levels(face,b,floor,bays.floors,y,bays.step,bays.count,bays.gap,bays.width,bays.height,side,scheme,cuts and cuts[floor])
         elseif k.detail==2 and y<32 then sills(face,bays,y,scheme,side) end
+        if k.detail<3 then Landings.draw(face,b,floor,bays,y,side,scheme) end
     end
     if b.residents and b.cuts and not side and bays.floors>10 then Stacks.draw(face,b,bays,low) end
     if not scheme.ribbon then face:fill(top) end

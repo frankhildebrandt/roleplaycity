@@ -46,6 +46,11 @@ Wechsel keine Fenster verschieben. Jeder Stein verliert dort nur die Flächen, d
 Pfeiler behält Stirn und Flanken, ein Gurt Stirn und Unterseite. Das spart gegenüber einem Quader mindestens die Hälfte
 der Dreiecke, und die dunkle Unterseite hält die Wand auch unter Wolken plastisch.
 
+Feuertreppen, Balkone, Erker, Tore, Ladenfronten und Fensterrahmen stehen auf dieser Stufe schon da, nur ohne Stützen,
+Streben und feine Teile. Innenräume der Läden und Hallen ersetzt eine dunkle Wand hinter den Scheiben. So springt beim
+Näherkommen nichts aus der Fassade. Podest und Lauf kommen auf allen Stufen aus
+[landings.lua](../games/linden/klint/houses/landings.lua).
+
 ## Skyline
 
 Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,

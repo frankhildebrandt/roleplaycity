@@ -6,6 +6,7 @@ local Threshold = require("games.linden.klint.clubs.threshold")
 local Backrooms = require("games.linden.klint.clubs.backrooms")
 local Leaves = require("games.linden.klint.clubs.leaves")
 local Frame = require("games.linden.scenery.city.frame")
+local Venue = require("games.linden.klint.hospitality.front")
 local Structure = require("games.linden.klint.hospitality.structure")
 local Interior = require("games.linden.klint.hospitality.interior")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
@@ -74,13 +75,17 @@ function Clubs.draw(g,cell,detail)
     local b = cell.clubHouse
     if not b then return end
     local first = Shell.block(g,cell,Fine(cell,b),detail)
-    if detail>1 then return end
+    if detail>2 then return end
     local p = b.club
     local k = Frame.new(g,cell,p.origin,detail)
-    Shell.room(k,p,designs[p.id].loft)
     Front.draw(k,p)
-    designs[p.id].draw(k,p)
-    Backrooms.draw(k,p,Shell.seam(p))
+    if detail==2 then
+        Venue.backdrop(k)
+    else
+        Shell.room(k,p,designs[p.id].loft)
+        designs[p.id].draw(k,p)
+        Backrooms.draw(k,p,Shell.seam(p))
+    end
     g:wallUV(first,b.x-cell.x,b.y,b.z-cell.z,b.w,b.d)
 end
 

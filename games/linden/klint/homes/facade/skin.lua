@@ -60,12 +60,35 @@ local function trim(k,face,o,color)
     bar(o.from-0.12,o.to+0.12,o.low-Sills.height,o.low,Sills.depth)
 end
 
+-- From afar lintel and sill are flat.
+local function flat(k,face,o,color)
+    put(k,face,o.from-0.1,o.to+0.1,o.high,o.high+0.14,color,0.05)
+    if not o.door then put(k,face,o.from-0.12,o.to+0.12,o.low-Sills.height,o.low,color,0.05) end
+end
+
+local function frame(k,face,o,color)
+    if k.detail<2 then trim(k,face,o,color) elseif k.detail==2 then flat(k,face,o,color) end
+end
+
+-- Walled-up windows divide a long stretch of wall without rooms behind it, where the colours name their bricks.
+local function blind(k,b,face,from,to,colors)
+    if not colors.blind or face.name=="front" then return end
+    local count = math.floor((to-from)/2.9)
+    for i=1,count do
+        local at,y = from+(i-0.5)*(to-from)/count,b.heights[0]
+        local o = {from=at-0.6,to=at+0.6,low=y+0.86,high=y+2.24}
+        put(k,face,o.from,o.to,o.low,o.high,colors.blind,0.02)
+        frame(k,face,o,colors.trim)
+    end
+end
+
 local function pane(k,b,level,face,o,index)
     put(k,face,o.from,o.to,o.low,o.high,o.display and Rooms.tint(shops,b.seed+index*7+math.floor(face.at*3))
         or Pictures.tint(b,level,o.space))
-    if k.detail>1 then return end
+    if k.detail>2 then return end
     local middle = (o.from+o.to)/2
     put(k,face,middle-0.03,middle+0.03,o.low,o.high,iron,0.02)
+    if k.detail>1 then return end
     put(k,face,o.from,o.to,o.high-0.62,o.high-0.57,iron,0.02)
 end
 
@@ -76,14 +99,16 @@ function Skin.face(k,b,level,face,low,high,colors,shop)
     local wall = colors.wall
     for i,o in ipairs(Skin.holes(b,level,face,shop)) do
         put(k,face,at,o.from,low,high,wall)
+        blind(k,b,face,at,o.from,colors)
         put(k,face,o.from,o.to,low,math.max(low,o.low),wall)
         put(k,face,o.from,o.to,o.high,high,wall)
         if not o.door then pane(k,b,level,face,o,level*13+i)
         elseif k.detail>1 then put(k,face,o.from,o.to,math.max(low,o.low),o.high,o.door.style=="terrace" and M.glass+0x3a474c or iron) end
-        if k.detail<2 then trim(k,face,o,colors.trim) end
+        frame(k,face,o,colors.trim)
         at = o.to
     end
     put(k,face,at,half,low,high,wall)
+    blind(k,b,face,at,half,colors)
     if k.detail==0 and level==0 and face.name=="front" and not b.host then Sills.draw(k,b,colors) end
 end
 
