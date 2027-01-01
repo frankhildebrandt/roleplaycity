@@ -57,6 +57,18 @@ return function(wardrobe)
     look.dressSheer = 2
     assert(not fitted("first"))
 
+    -- The restored skin follows the neckline of its bra, or it bulges through the middle of the cloth.
+    local open = Look.neutral()
+    open.body, open.bra, open.braCloth, open.bust = 2, 107, 18, 9
+    open.outfit, open.trousers, open.top = 8, 8, 1
+    local _, layers = wardrobe.fit(open)
+    local restored
+    for _, piece in ipairs(layers) do
+        if piece.variant == -64 and piece.mesh.name == "torso17" then restored = piece end
+    end
+    local function neckline(key) return key:match("^[^:]*:[^:]*:[^:]*:[^:]*:([^:]*)") end
+    assert(restored and neckline(restored.key) == "1" and neckline(layers.worn.bra.key) == "1")
+
     -- Changing draw order must not transfer the fastener or the glove pose to another mesh.
     look.dressSheer, look.coat, look.armwear, look.armEnd = 1, 6, 34, 3
     local _, parts = wardrobe.fit(look)

@@ -175,6 +175,7 @@ local function lining(look, outer, chest, worn, add)
 end
 
 -- Garments normally replace the skin they hide. Restore the tattoo rig and put both covers on it.
+-- The skin takes the neckline of the cloth above it. A plain front would bulge through its middle.
 function Sheer.skin(look, worn, add, lowerSkin, tone, targets, animated, photoOwner)
     local chest, hips = Openwork.exposed(look, worn)
     if not chest and not hips then return end
