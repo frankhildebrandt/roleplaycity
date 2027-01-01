@@ -57,10 +57,10 @@ local around = routine{
     end,
 }
 
--- Two steps of run-up, then the inner knee hooks around the pole and the outer leg swings wide. The spin sinks to the
+-- Two steps of run-up, then the inner shin leans on the pole and the outer leg swings wide. The spin sinks to the
 -- ground and ends on both feet.
 local spin = routine{
-    id = 39, label = "Drehschwung", note = "Anlauf, mit dem Knie einhaken und im Schwung um die Stange kreisen.",
+    id = 39, label = "Drehschwung", note = "Anlauf, das Schienbein an die Stange legen und im Schwung um sie kreisen.",
     beats = beats, flow = 0.7, shape = "soft", trail = 0.06, span = 0.6,
     pole = {
         turns = 2,
