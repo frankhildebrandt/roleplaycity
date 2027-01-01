@@ -53,6 +53,7 @@ function Routine.new(data)
     local beats, shift, arms = data.beats, data.shift or data.beats / 2, data.arms
     local routine = {
         id = data.id, label = data.label, note = data.note, beats = beats,
+        form = data.form, cue = data.cue,
         side = "both", loop = true, sustain = true, available = Dance.available,
         span = data.span or 0.46, release = data.release or 0.44, shape = data.shape or "soft", trail = data.trail,
         arm = data.arm or arms and hand(arms, 0, beats, data.flow), beat = data.beat,

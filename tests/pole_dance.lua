@@ -21,7 +21,7 @@ end
 
 -- Both poles stand on the stage. Each one holds a single dancer, who keeps it until the dance ends.
 local function occupancy()
-    assert(#Poles == 2 and #routines == 3)
+    assert(#Poles == 2 and #routines == 9)
     for _, pole in ipairs(Ruby.poles) do assert(Ruby.ground(pole[1], pole[2]) == Ruby.stage.y) end
     local first, second, far = guest(Poles[1], 0.5, 0.3), guest(Poles[1], -0.6, 0.2), guest(Poles[2], 0.5, 0)
     local away = guest(Poles[1], 1.4, 0)
@@ -95,10 +95,12 @@ local function perform(body, size, cut, dance)
     for frame = 1, math.ceil(2 * dance.period / dt) do
         f:step(dt)
         if frame * dt > 1.35 then
-            Path.sample(dance.pole, f.motion.act.time * dance.rate % dance.beats, want)
-            feet(f, label, want, before)
-            grip(f, label, want)
-            Clear.clear(f, label)
+            local beat = f.motion.act.time * dance.rate % dance.beats
+            local at = ("%s (beat %.2f)"):format(label, beat)
+            Path.sample(dance.pole, beat, want)
+            feet(f, at, want, before)
+            grip(f, at, want)
+            Clear.clear(f, at)
         end
         last = Clear.smooth(f, last, dt, label)
     end
@@ -123,7 +125,7 @@ local function transitions(body, yaw)
         end
     end
     for i, age in ipairs({0.7, 3.4, 5.1, 2.3, 4.4, 6}) do
-        local dance = routines[i % 3 + 1]
+        local dance = routines[i % #routines + 1]
         run(age, start(f, dance) and "Change to " .. dance.label)
     end
     f.player.state.wave = 0
@@ -143,7 +145,8 @@ local function join(body, dance)
     for _, joint in ipairs({"foot_l", "foot_r", "pelvis", "hand_l", "hand_r"}) do
         local ax, ay, az = first:at(joint)
         local bx, by, bz = second:at(joint)
-        assert(sqrt((ax - bx)^2 + (ay - by)^2 + (az - bz)^2) < 0.03, dance.label .. ": out of step at " .. joint)
+        local d = sqrt((ax - bx)^2 + (ay - by)^2 + (az - bz)^2)
+        assert(d < 0.03, ("%s: out of step at %s (%.4f m, t=%.3f vs %.3f)"):format(dance.label, joint, d, first.motion.act.time, second.motion.act.time))
     end
 end
 

@@ -10,6 +10,8 @@ local beats, side = 12, -math.pi / 2
 -- A dance at the pole brings a way around it, see pole/path.lua. It starts with its first beat instead of joining the
 -- loop, so nobody jumps into the middle of a spin.
 local function routine(data)
+    data.form = data.form or "pole"
+    data.cue = data.cue or 4
     local dance = Routine.new(data)
     dance.pole, Poles.dances[data.id] = Path.new(data.pole, beats), true
     function dance.available(player, move) return Dance.available(player, move) and Poles.near(player) ~= nil end
@@ -136,4 +138,281 @@ local climb = routine{
     end,
 }
 
-return {label = "Poledance", tempo = 90, pole = true, around, spin, climb}
+-- Deep squat and body wave with both hands on the pole, then release one arm while rising into an arch.
+local wave = routine{
+    id = 50, label = "Stangenwelle", note = "Mit beiden Händen an der Stange tief in die Knie gehen und in einer Welle wieder aufrichten.",
+    beats = beats, flow = 0.85, shape = "soft", trail = 0.08, span = 0.6,
+    pole = {
+        turns = 0,
+        body = body(0, {0, 0, 2.5, 0.02, 5.5, -0.02, 8.5, 0.02, 10.5, 0},
+                    {0, 0.41, 2.5, 0.40, 5.5, 0.40, 8.2, 0.46, 10.5, 0.41},
+                    {0, -0.82, 3, -0.78, 6, -0.80, 8.5, -0.95, 10.8, -0.82},
+                    {0, 0, 1.5, -0.04, 3.5, -0.14, 5.5, -0.22, 7.2, -0.12, 9, -0.02, 10.8, 0}),
+        hands = {
+            l = {{0, 0.26, 1, 0.8}, {3.5, 0.14, 1, 2.5}, {5.8, 0.06, 1, 2.0}, {9.2, 0.26, 1, 2.5}},
+            r = {{0, 0.04, 1, 0.8}, {3.5, -0.08, 1, 2.5}, {5.8, -0.16, 1, 2.0}, {7.2, -0.06, 0, 1.0}, {9.8, 0.04, 1, 1.4}},
+        },
+        feet = {
+            l = {
+                {0.5, turn = -0.04, radius = 0.37, yaw = 0.72, heel = 0.04, lift = 0, span = 0.8},
+                {5.5, turn = -0.04, radius = 0.37, yaw = 0.72, heel = 0.18, lift = 0, span = 2.0},
+                {9.5, turn = -0.04, radius = 0.37, yaw = 0.72, heel = 0.04, lift = 0, span = 2.0},
+            },
+            r = {
+                {0.5, turn = 0.04, radius = 0.50, yaw = 0.72, heel = 0.04, lift = 0, span = 0.8},
+                {5.5, turn = 0.04, radius = 0.50, yaw = 0.72, heel = 0.18, lift = 0, span = 2.0},
+                {9.5, turn = 0.04, radius = 0.50, yaw = 0.72, heel = 0.04, lift = 0, span = 2.0},
+            },
+        },
+    },
+    arms = {{0, Arms.fore}, {6.4, Arms.fore}, {8.2, Arms.sideHigh, span = 1.4}, {9.5, Arms.side, span = 1.1}, {10.8, Arms.fore}, shift = 0},
+    move = function(p, beat)
+        local low = between(beat, 2.8, 6.6, beats, 1.4)
+        local arch = between(beat, 6.8, 9.6, beats, 1.0)
+        local hip = sway(beat, 4, 0.3)
+        p.sway, p.twist = 0.08 * hip + 0.05 * low, 0.10 * hip
+        p.tilt = -0.06 * low + 0.05 * arch
+        p.bow = 0.02 * low - 0.16 * arch
+        p.chest = 0.24 * (1 - arch) - 0.24 * arch + 0.06 * hip
+        p.lean = 0.04 * hip - 0.14 * arch
+        p.pitch = -0.04 * low + 0.16 * arch
+        p.yaw, p.roll = 0.08 * hip - 0.36 * arch, 0.04 * hip - 0.08 * arch
+        p.smile, p.brow = 0.32 + 0.16 * arch, 0.14 + 0.10 * arch
+    end,
+}
+
+-- Two steps into a high two-hand grip, hook both ankles around the pole and spiral down into a low crouch, then open
+-- one arm before rising back to standing.
+local fireman = routine{
+    id = 51, label = "Feuerwehr", note = "Mit beiden Händen hoch greifen, die Beine um die Stange kreuzen und tief hinunterkreisen.",
+    beats = beats, flow = 0.75, shape = "soft", trail = 0.06, span = 0.6,
+    pole = {
+        turns = 2,
+        body = body(2, {0, 0, 1, 0.08, 2, 0.18, 2.7, 0.28, 4.5, 0.96, 6.2, 1.62, 7.3, 1.94, 8.2, 2, 11, 2},
+                    {0, 0.50, 1.4, 0.44, 2.4, 0.37, 6.8, 0.37, 8.2, 0.46, 9.8, 0.48, 11.2, 0.50},
+                    {0, side, 1.5, -1.05, 2.4, -0.82, 7.4, -0.82, 8.8, -0.95, 11, side},
+                    {0, 0, 1.3, -0.04, 1.85, -0.03, 2.6, 0.16, 3.4, 0.20, 5.2, 0.04, 7.2, -0.18, 8.8, -0.18, 10.6, 0}),
+        hands = {
+            l = {{0, 0.34, 1, 0.8}, {2.4, 0.42, 1, 1.2}, {5.4, 0.24, 1, 2.4}, {7.5, 0.08, 1, 1.8}, {10.6, 0.34, 1, 2.0}},
+            r = {{1.5, 0.14, 1, 0.9}, {2.6, 0.18, 1, 0.9}, {5.4, 0.0, 1, 2.4}, {7.3, -0.14, 1, 1.6}, {8.3, -0.14, 0, 0.9}, {10.6, 0.06, 0, 1.2}},
+        },
+        feet = {
+            l = {
+                {1.2, turn = 0.14, radius = 0.42, heel = 0.08, span = 0.7},
+                {2.5, clamp = inner, up = 0.36, knee = -0.26, span = 0.9},
+                {7.0, clamp = inner, up = 0.16, knee = -0.26, span = 3.5},
+                {8.0, turn = 2, radius = 0.42, heel = 0.14, span = 0.9},
+                {10.6, turn = 2, radius = 0.42, heel = 0.04, lift = 0, span = 1.4},
+            },
+            r = {
+                {0.8, turn = 0.09, radius = 0.57, heel = 0.06, span = 0.7},
+                {1.8, turn = 0.19, radius = 0.52, heel = 0.12, span = 0.7},
+                {2.6, clamp = {0.09, -0.02}, up = 0.36, knee = 0.28, span = 0.8},
+                {7.1, clamp = {0.09, -0.02}, up = 0.16, knee = 0.28, span = 3.5},
+                {8.2, turn = 2, radius = 0.585, heel = 0.14, span = 0.9},
+                {10.6, turn = 2, radius = 0.585, heel = 0.04, lift = 0, span = 1.4},
+            },
+        },
+    },
+    arms = {{0, Arms.sideLow}, {1.5, Arms.fore}, {7.8, Arms.fore}, {9.1, Arms.sideHigh, span = 1.2}, {10.6, Arms.side, span = 1.2}, shift = 0},
+    move = function(p, beat)
+        local spinNow = between(beat, 2.2, 7.2, beats, 0.9)
+        local lowPose = between(beat, 7.6, 10.2, beats, 0.9)
+        p.tilt = 0.04 * spinNow - 0.06 * lowPose
+        p.sway = -0.06 * spinNow + 0.08 * lowPose
+        p.bow = 0.06 * spinNow - 0.16 * lowPose
+        p.chest = 0.24 * spinNow - 0.20 * lowPose
+        p.lean = -0.18 * spinNow - 0.16 * lowPose
+        p.pitch = 0.08 * spinNow + 0.14 * lowPose
+        p.yaw, p.roll = -0.26 * spinNow - 0.32 * lowPose, -0.06 * spinNow - 0.08 * lowPose
+        p.smile, p.brow = 0.28 + 0.16 * lowPose, 0.16 + 0.10 * lowPose
+    end,
+}
+
+-- Pull up into a pole sit, clamp both legs tightly around the pole, release both hands to open wide during a slow
+-- turn, then catch the pole again and slide down.
+local sit = routine{
+    id = 52, label = "Stangensitz", note = "Hochziehen, die Stange mit den Beinen halten und sich freihändig mit offenen Armen drehen.",
+    beats = beats, flow = 0.8, shape = "soft", span = 0.6,
+    pole = {
+        turns = 1,
+        body = body(1, {0, 0, 5.2, 0, 6.4, 0.16, 7.8, 0.54, 9.2, 0.88, 10.0, 1, 11, 1},
+                    {0, 0.50, 1.2, 0.42, 2.4, 0.36, 5.6, 0.36, 7.4, 0.39, 9.2, 0.36, 10.5, 0.38, 11.6, 0.50},
+                    {0, side, 1.4, -1.0, 2.4, -0.82, 9.2, -0.82, 10.6, -0.90, 11.6, side},
+                    {0, 0, 1.4, -0.03, 2.8, 0.20, 4.6, 0.46, 7.2, 0.44, 9.0, 0.36, 10.4, 0.02, 11.2, 0}),
+        hands = {
+            l = {{0, 0.32, 1, 0.8}, {2.8, 0.56, 1, 1.0}, {4.8, 0.70, 1, 1.0}, {6.2, 0.70, 0, 0.9}, {9.0, 0.62, 1, 1.0}, {10.5, 0.30, 1, 1.4}},
+            r = {{1.5, 0.14, 1, 0.8}, {3.0, 0.38, 1, 0.9}, {4.9, 0.50, 1, 1.0}, {6.2, 0.50, 0, 0.9}, {9.0, 0.40, 1, 1.0}, {10.4, 0.08, 1, 1.3},
+                 {11.4, 0.08, 0, 0.7}},
+        },
+        feet = {
+            l = {
+                {2.4, clamp = inner, up = 0.44, knee = -0.25, span = 0.9},
+                {4.6, clamp = inner, up = 0.68, knee = -0.25, span = 1.2},
+                {9.0, clamp = inner, up = 0.58, knee = -0.25, span = 3.2},
+                {10.4, clamp = inner, up = 0.16, knee = -0.25, span = 1.4},
+                {11.3, turn = 1, radius = 0.415, span = 0.7},
+            },
+            r = {
+                {2.5, clamp = outer, up = 0.44, knee = 0.25, span = 0.9},
+                {4.7, clamp = outer, up = 0.68, knee = 0.25, span = 1.2},
+                {9.05, clamp = outer, up = 0.58, knee = 0.25, span = 3.2},
+                {10.45, clamp = {0.09, -0.02}, up = 0.16, knee = 0.25, span = 1.4},
+                {11.6, turn = 1, radius = 0.585, span = 0.8},
+            },
+        },
+    },
+    arms = {{0, Arms.sideLow}, {1.6, Arms.fore}, {6.4, Arms.side, span = 1.2}, {7.8, Arms.sideHigh, span = 1.4}, {9.0, Arms.fore, span = 1.1}, {10.8, Arms.fore}, shift = 0},
+    move = function(p, beat)
+        local held = between(beat, 2, 10.2, beats, 0.8)
+        local open = between(beat, 6.0, 8.8, beats, 0.9)
+        p.tilt = 0.04 * held - 0.06 * open
+        p.bow = 0.02 - 0.22 * open
+        p.chest = 0.30 * held - 0.48 * open
+        p.lean = -0.14 * open
+        p.pitch = 0.08 + 0.16 * open - 0.16 * between(beat, 9.0, 10.5, beats, 0.6)
+        p.yaw, p.roll = -0.30 * open, -0.06 * open
+        p.smile, p.brow = 0.18 + 0.30 * open, 0.14 + 0.14 * open
+    end,
+}
+
+-- Slow catwalk orbit around the pole with a mid-loop dip and deep outward back-arch while the free arm sweeps high.
+local archWalk = routine{
+    id = 53, label = "Bogenlauf", note = "Langsam um die Stange schreiten, tief einsinken und sich weit nach außen zurücklehnen.",
+    beats = beats, flow = 0.85, shape = "soft", trail = 0.08, span = 0.6,
+    pole = {
+        turns = 1,
+        body = body(1, {0, 0, 1.2, 0.10, 2.4, 0.25, 3.6, 0.40, 4.6, 0.50, 7.2, 0.50, 8.4, 0.65, 9.6, 0.82, 10.8, 0.96, 11.5, 1},
+                    {0, 0.56, 3.5, 0.56, 5.2, 0.59, 6.4, 0.60, 7.6, 0.56, 10.5, 0.56},
+                    {0, side, 4.0, side, 5.6, side + 0.38, 6.8, side + 0.34, 8.2, side, 11, side},
+                    {0, 0, 1.0, -0.06, 4.2, -0.06, 5.6, -0.16, 6.8, -0.15, 8.2, -0.06, 10.8, -0.05, 11.5, 0}),
+        hands = {
+            l = {{0, 0.30, 1, 0.8}, {5.6, 0.18, 1, 2.0}, {8.4, 0.30, 1, 2.0}},
+            r = {{0, 0, 0}},
+        },
+        feet = {
+            r = {
+                {1.0, turn = 0.125, radius = 0.63, heel = 0.05, span = 0.8},
+                {2.9, turn = 0.375, radius = 0.63, heel = 0.05, span = 0.8},
+                {4.6, turn = 0.52, radius = 0.64, heel = 0.14, span = 0.8},
+                {6.8, turn = 0.52, radius = 0.64, heel = 0.18, lift = 0, span = 1.4},
+                {8.4, turn = 0.70, radius = 0.63, heel = 0.05, span = 0.8},
+                {10.0, turn = 0.90, radius = 0.63, heel = 0.05, span = 0.8},
+                {11.2, turn = 1, radius = 0.63, heel = 0.04, span = 0.7},
+            },
+            l = {
+                {1.9, turn = 0.25, radius = 0.49, heel = 0.05, span = 0.8},
+                {3.8, turn = 0.48, radius = 0.49, heel = 0.06, span = 0.8},
+                {6.8, turn = 0.48, radius = 0.49, heel = 0.16, lift = 0, span = 1.6},
+                {7.8, turn = 0.60, radius = 0.49, heel = 0.05, span = 0.8},
+                {9.2, turn = 0.80, radius = 0.49, heel = 0.05, span = 0.8},
+                {10.7, turn = 1, radius = 0.49, heel = 0.04, span = 0.8},
+            },
+        },
+    },
+    arms = {{0, Arms.sideLow}, {2.4, Arms.side}, {4.6, Arms.sideHigh, span = 1.4}, {6.2, Arms.high, span = 1.4},
+            {7.8, Arms.sideHigh, span = 1.2}, {9.8, Arms.side, span = 1.4}, {11.4, Arms.sideLow, span = 1.2}, shift = 0},
+    move = function(p, beat)
+        local out = between(beat, 4.8, 7.6, beats, 1.1)
+        local step = (1 - out) * sway(beat, 2, 0.8)
+        p.sway, p.twist = 0.08 * step - 0.08 * out, 0.08 * step
+        p.tilt = -0.04 - 0.04 * out
+        p.bow = -0.04 - 0.20 * out
+        p.chest = -0.06 - 0.24 * out
+        p.lean = -0.06 - 0.04 * step - 0.20 * out
+        p.pitch = 0.04 + 0.16 * out
+        p.yaw = 0.14 - 0.38 * out
+        p.roll = -0.03 * step - 0.14 * out
+        p.smile, p.brow = 0.30 + 0.16 * out, 0.14 + 0.10 * out
+    end,
+}
+
+-- High-altitude two-turn carousel spin with the inner leg tucked close and the outer leg swept back, ending in a
+-- sweeping one-arm pose on both feet.
+local carousel = routine{
+    id = 61, label = "Karussell", note = "Mit Schwung hoch an der Stange abheben, angewinkelt zweimal kreisen und weich landen.",
+    beats = beats, flow = 0.75, shape = "soft", trail = 0.06, span = 0.6,
+    pole = {
+        turns = 2,
+        body = body(2, {0, 0, 1, 0.08, 2, 0.22, 3.2, 0.54, 5.5, 1.30, 7.4, 1.82, 8.6, 1.98, 9.5, 2, 11, 2},
+                    {0, 0.50, 1.4, 0.44, 2.6, 0.36, 5.2, 0.35, 7.6, 0.36, 9, 0.50, 10.6, 0.50},
+                    {0, side, 1.5, side, 2.8, -0.78, 5.2, -0.72, 7.4, -0.78, 9, side, 10.6, side},
+                    {0, 0, 0.9, -0.04, 1.6, -0.04, 2.35, -0.02, 3.3, 0.28, 5.2, 0.26, 7.0, 0.14, 8.5, 0, 9.6, 0}),
+        hands = {
+            l = {{0, 0.36, 1, 0.8}, {3.2, 0.48, 1, 1.2}, {7.6, 0.36, 1, 1.6}},
+            r = {{2.8, 0.18, 1, 1.2}, {7.6, 0.04, 1, 3.2}, {9.2, -0.04, 0, 1.1}},
+        },
+        feet = {
+            r = {
+                {0.9, turn = 0.135, radius = 0.57, heel = 0.05, span = 0.7},
+                {2.0, turn = 0.30, radius = 0.52, heel = 0.15, span = 0.7},
+                {3.4, out = 0.32, up = 0.46, hem = 0.26, ahead = -0.36, knee = 0.28, span = 1.0},
+                {6.2, out = 0.28, up = 0.48, hem = 0.28, ahead = -0.44, knee = 0.18, span = 1.6},
+                {8.3, turn = 1.98, radius = 0.56, heel = 0.22, span = 1.1},
+                {9.7, turn = 2, radius = 0.585},
+            },
+            l = {
+                {1.4, turn = 0.235, radius = 0.415, heel = 0.10, span = 0.7},
+                {3.0, out = -0.14, up = 0.44, hem = 0.20, ahead = 0.14, knee = -0.16, span = 0.9},
+                {6.2, out = -0.14, up = 0.40, hem = 0.18, ahead = 0.16, knee = -0.16, span = 1.6},
+                {9.0, turn = 2, radius = 0.415, span = 1.1},
+            },
+        },
+    },
+    arms = {{0, Arms.sideLow}, {1.2, Arms.side, span = 0.9}, {3.0, Arms.fore}, {8.4, Arms.fore}, {10.4, Arms.sideHigh, span = 1.2}, shift = 0},
+    move = function(p, beat)
+        local fly = between(beat, 2.4, 8.0, beats, 0.9)
+        local pose = between(beat, 9.2, 11.2, beats, 0.8)
+        p.tilt, p.sway = -0.04 + 0.12 * fly, 0.12 * pose - 0.06 * fly
+        p.bow, p.chest = -0.06 + 0.08 * fly - 0.14 * pose, 0.22 * fly - 0.18 * pose
+        p.lean = -0.22 * fly - 0.14 * pose
+        p.pitch, p.yaw, p.roll = 0.06 + 0.12 * fly + 0.08 * pose, 0.10 - 0.36 * fly - 0.24 * pose, -0.08 * fly - 0.06 * pose
+        p.smile, p.brow = 0.34 + 0.14 * fly, 0.18 + 0.12 * fly
+    end,
+}
+
+-- Grounded sensual pole lean: one hand holds high while the dancer leans far away from the pole, sways the hips
+-- slowly and sweeps the free arm in a wide vertical arc.
+local leanBack = routine{
+    id = 62, label = "Stangenlehne", note = "Mit gestrecktem Arm weit von der Stange weglehnend wiegen und den freien Arm hochführen.",
+    beats = beats, flow = 0.85, shape = "soft", trail = 0.08, span = 0.6,
+    pole = {
+        turns = 0,
+        body = body(0, {0, 0, 3, 0.025, 6, 0, 9, -0.025, 11, 0},
+                    {0, 0.54, 2.5, 0.57, 6, 0.58, 9.5, 0.57, 11.2, 0.54},
+                    {0, side, 3, side + 0.24, 6, side + 0.32, 9, side + 0.20, 11.2, side},
+                    {0, 0, 2.5, -0.06, 6, -0.14, 9.5, -0.06, 11.2, 0}),
+        hands = {
+            l = {{0, 0.28, 1, 0.8}, {6, 0.16, 1, 3.0}, {10.5, 0.28, 1, 2.5}},
+            r = {{0, 0, 0}},
+        },
+        feet = {
+            l = {
+                {0.5, turn = -0.02, radius = 0.48, heel = 0.04, lift = 0, span = 0.8},
+                {6.0, turn = -0.02, radius = 0.48, heel = 0.20, lift = 0, span = 2.5},
+                {10.5, turn = -0.02, radius = 0.48, heel = 0.04, lift = 0, span = 2.0},
+            },
+            r = {
+                {0.5, turn = 0.02, radius = 0.61, heel = 0.04, lift = 0, span = 0.8},
+                {6.0, turn = 0.02, radius = 0.61, heel = 0.24, lift = 0, span = 2.5},
+                {10.5, turn = 0.02, radius = 0.61, heel = 0.04, lift = 0, span = 2.0},
+            },
+        },
+    },
+    arms = {{0, Arms.sideLow}, {2.8, Arms.side}, {5.8, Arms.sideHigh}, {8.2, Arms.high}, {10.5, Arms.side}, shift = 0},
+    move = function(p, beat)
+        local out = between(beat, 1.8, 9.8, beats, 1.6)
+        local hip = sway(beat, 4, 0.4)
+        p.sway, p.twist = 0.09 * hip - 0.08 * out, 0.10 * hip
+        p.tilt = -0.04 - 0.05 * out
+        p.bow = -0.04 - 0.16 * out
+        p.chest = -0.08 - 0.20 * out + 0.08 * hip
+        p.lean = -0.06 - 0.16 * out + 0.05 * hip
+        p.pitch = 0.06 + 0.14 * out
+        p.yaw, p.roll = 0.12 - 0.36 * out + 0.10 * hip, -0.14 * out + 0.05 * hip
+        p.smile, p.brow = 0.34 + 0.14 * out, 0.16 + 0.08 * out
+    end,
+}
+
+return {label = "Poledance", tempo = 90, range = {72, 114}, accents = {41, 42}, pole = true,
+        around, spin, climb, wave, fireman, sit, archWalk, carousel, leanBack}

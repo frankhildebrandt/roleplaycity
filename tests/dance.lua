@@ -47,7 +47,7 @@ for id, name in ipairs(names) do
 end
 assert(Game.state.encode(p.state):sub(-10) == ":017000000")
 Acts.tick(p, 2)
-assert(not command(p, "emote:96") and not command(p, "emote:97") and command(p))
+assert(not command(p, "emote:41") and not command(p, "emote:97") and command(p))
 assert(Game.state.encode(p.state):sub(-10) == ":Fwz000000")
 Acts.tick(p, 0.5)
 local start = p.dance

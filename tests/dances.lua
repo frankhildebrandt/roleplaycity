@@ -18,20 +18,22 @@ for _, style in ipairs(Styles) do
     end
 end
 
--- Nine styles with at least three dances each. The gesture IDs follow one another without a gap.
+-- Thirteen styles with at least three dances each. IDs 41–49 are reserved for Choreography API transitions and accents.
 local function catalogue()
     local names, seen, count = {}, {}, 0
-    assert(#Styles == 9)
+    assert(#Styles == 13)
     for _, style in ipairs(Styles) do
-        assert(#style >= 3 and #style <= 7 and style.tempo >= 60 and style.tempo <= 180)
+        assert(#style >= 3 and #style <= 9 and style.tempo >= 60 and style.tempo <= 180)
         for _, dance in ipairs(style) do
             assert(not names[dance.label] and not seen[dance.id] and Emotes[dance.id] == dance)
             assert(abs(dance.period * style.tempo / 60 - dance.beats) < 1e-9 and dance.period <= 8)
             names[dance.label], seen[dance.id], count = true, true, count + 1
         end
     end
-    for id = Dance.first, Dance.first + count - 1 do assert(seen[id]) end
-    assert(#Emotes == Dance.first + count - 1)
+    local base = 40 - Dance.first + 1
+    for id = Dance.first, 40 do assert(seen[id]) end
+    for id = 41, 49 do assert(not seen[id]) end
+    for id = 50, 50 + count - base - 1 do assert(seen[id]) end
 end
 
 local function dancer(body, size, cut, terrain)

@@ -44,15 +44,62 @@ Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tem
 | [Poledance](../games/linden/character/animation/dances/pole.lua) | 90 | 38 | Umrunden | 12 | Mit langem Arm um die Stange gehen und sich nach außen lehnen. |
 | | | 39 | Drehschwung | 12 | Anlauf, das Schienbein an die Stange legen und im Schwung um sie kreisen. |
 | | | 40 | Klettern | 12 | In drei Zügen hinauf, oben einen Arm öffnen und wieder hinuntergleiten. |
+| | | 50 | Stangenwelle | 12 | Mit beiden Händen an der Stange tief in die Knie gehen und in einer Welle wieder aufrichten. |
+| | | 51 | Feuerwehr | 12 | Mit beiden Händen hoch greifen, die Beine um die Stange kreuzen und tief hinunterkreisen. |
+| | | 52 | Stangensitz | 12 | Hochziehen, die Stange mit den Beinen halten und sich freihändig mit offenen Armen drehen. |
+| | | 53 | Bogenlauf | 12 | Langsam um die Stange schreiten, tief einsinken und sich weit nach außen zurücklehnen. |
+| | | 61 | Karussell | 12 | Mit Schwung hoch an der Stange abheben, angewinkelt zweimal kreisen und weich landen. |
+| | | 62 | Stangenlehne | 12 | Mit gestrecktem Arm weit von der Stange weglehnend wiegen und den freien Arm hochführen. |
+| [Stripclub](../games/linden/character/animation/dances/stripclub.lua) | 96 | 54 | Hüftrolle | 4 | Breiter Stand, langsame runde Hüftkreise und weiche Armbögen seitlich am Körper. |
+| | | 55 | Seidenwelle | 8 | Fließende Brust- und Hüftwelle mit zurückgelehntem Oberkörper und weit öffnenden Armen. |
+| | | 56 | Nackenwurf | 8 | Beide Hände hoch über die Schultern, Kopf im Takt zurückwerfen und Gewicht auf die Ballen verlagern. |
+| | | 57 | Tiefschwung | 8 | Tief in den Knien wippen, Hüften im Takt kreisen lassen und langsam wieder aufsteigen. |
+| | | 58 | Laufsteg | 8 | Selbstbewusste Schritte auf der Stelle mit markantem Hüftknick und kurzem Posenhalt. |
+| | | 59 | Schulterspiel | 4 | Abwechselndes Schulterrollen und lockende Handbewegung vor dem Oberkörper. |
+| | | 60 | Bühnenpose | 8 | Weiter Ausfallschritt, beide Arme hoch ins Licht strecken und die Pose auf den Spitzen halten. |
+| | | 63 | Spiegelpose | 8 | Langsame Seitschritte auf den Ballen, die Arme rahmen im Wechsel hoch und tief. |
+| | | 64 | Kniebogen | 8 | Tief in die Knie gehen, den Oberkörper aufspannen und weich auf die Ballen aufsteigen. |
+| [Rotlicht](../games/linden/character/animation/dances/rotlicht.lua) | 88 | 65 | Samtschritt | 8 | Langsamer Seitschritt mit weichem Hüftschwung und nachziehenden Armen. |
+| | | 66 | Fächerarm | 8 | Beide Arme wie ein Fächer von unten weit über den Kopf aufspannen. |
+| | | 67 | Hüftacht | 4 | Die Hüfte zeichnet auf den Ballen eine liegende Acht, die Hände fließen tief mit. |
+| | | 68 | Rückschwung | 8 | Zurückgelehnter Schritt auf die Ballen mit hoch aufziehendem Gegenarm. |
+| | | 69 | Tiefwelle | 8 | Langsam tief einsinken, die Wirbelsäule durchrollen und weich wieder aufrichten. |
+| | | 70 | Spitzenstand | 8 | Auf den Spitzen schmale Schritte setzen und die Arme im Wechsel hochführen. |
+| | | 71 | Schleierzug | 8 | Weiche Armzüge vor der Brust kreuzen lassen und weit zur Seite öffnen. |
+| | | 72 | Seitenknick | 4 | Akzentuierter Hüftknick zu jeder Seite mit gehobener Ferse und schrägem Blick. |
+| | | 73 | Schlusspose | 8 | Breiter Schritt, tiefer Bogen im Rücken und beide Arme weit oben im Scheinwerferlicht. |
+| [Privat](../games/linden/character/animation/dances/privat.lua) | 84 | 81 | Vorlehnen | 8 | Langsam zum Sitzenden vorlehnen, den Blick senken und die Hüfte weich wiegen. |
+| | | 82 | Hüftwiege | 4 | Enger Stand auf wechselnden Ballen, die Hüfte wiegt langsam vor dem Platz. |
+| | | 83 | Augenspiel | 8 | Ruhiger Blick nach unten und eine langsame, lockende Handbewegung nach vorn. |
+| | | 84 | Taillenzug | 8 | Die Hände fahren langsam an Taille und Schultern entlang, während die Hüfte eng kreist. |
+| | | 85 | Tiefhalt | 8 | Tief vor der Couch einsinken, die tiefe Haltung ruhig wiegend halten und wieder aufsteigen. |
+| | | 86 | Flüsterbogen | 8 | Mit geneigtem Kopf kurz nah heranlehnen und sich dann weich zurückbiegen. |
+| | | 87 | Kniewippe | 4 | Tiefes, weiches Wippen in den Knien mit kleinen Fersenakzenten dicht vor dem Platz. |
+| | | 88 | Aufstieg | 8 | Aus der tiefen Hocke Wirbel für Wirbel hochrollen, die Hände ziehen weich mit nach oben. |
+| [Sofa](../games/linden/character/animation/dances/couch.lua) | 80 | 89 | Nähern | 8 | Ein kleiner Schritt näher zur Couch, ruhiges Wiegen mit Blick nach unten und sanft zurück. |
+| | | 90 | Schmeicheln | 8 | Weiche, abwechselnde Handbewegungen nach vorn mit ruhigem Wiegen über den Knien. |
+| | | 91 | Engkreis | 4 | Kleine, langsame Beckenkreise auf der Stelle mit tief ruhenden Händen an den Seiten. |
+| | | 92 | Tiefblick | 8 | Tief in die Knie sinken, vorgebeugt den Blick halten und die Arme ruhig öffnen. |
+| | | 93 | Schulterneige | 8 | Langsames Neigen von Schulter und Kopf zum Gast auf weichen Ballenschritten. |
+| | | 94 | Haltemoment | 8 | Ruhiges Innehalten in halbtiefer Position mit leisem Atemwiegen und gehobenem Arm. |
+| | | 95 | Gleitbogen | 8 | Tief absinken, beide Arme weich zur Seite öffnen und in einem Bogen wieder aufsteigen. |
+| | | 96 | Abschiedsblick | 8 | Langsam einen Schritt zurücksetzen, über die Schulter blicken und den Arm ausklingen lassen. |
 | [Gogo](../games/linden/character/animation/dances/gogo.lua) | 128 | 29 | Hüftschwung | 4 | Breiter Stand, die Hüfte weit zur Seite. Der Arm gegenüber zieht in die Länge. |
 | | | 30 | Kickschritt | 4 | Schritt und Kick im Wechsel, die Arme weit offen. |
 | | | 31 | Große Kreise | 8 | Ausfallschritte zur Seite mit großen Armkreisen, dann zweimal nach oben strecken. |
+| | | 74 | Podestwippe | 4 | Schnelles Hüftwippen auf den Ballen, die Arme ziehen rhythmisch seitlich hoch. |
+| | | 75 | Kreuzschritt | 8 | Flotte Schritte im Wechsel vor und zurück mit weit geöffneten Armen. |
+| | | 76 | Hochzug | 4 | Beide Arme im Takt nach oben pumpen, dazu federnde Knie und Fersenakzente. |
+| | | 77 | Tiefpuls | 4 | Breiter, tiefer Stand mit sattem Wippen auf jedem Schlag und tief geführten Armen. |
+| | | 78 | Armfächer | 8 | Abwechselnd große Armbögen über die Schultern zu kräftigen Ausfallschritten. |
+| | | 79 | Bühnenkick | 8 | Schritt, lockerer Kick und hohe Seitenpose auf den Ballen im Wechsel. |
 | [Unbeholfen](../games/linden/character/animation/dances/awkward.lua) | 112 | 32 | Papa-Tanz | 4 | Daumen hoch, Ellenbogen raus, und der Kopf nickt etwas zu spät. |
 | | | 33 | Neben dem Takt | 8 | Klatscht daneben, schaut auf die Füße, verbessert sich und strahlt. |
 | | | 34 | Rasensprenger | 8 | Eine Hand am Hinterkopf, der andere Arm ruckt nach außen und schnurrt zurück. |
 | [Wippen](../games/linden/character/animation/dances/groove.lua) | 104 | 35 | Fußwippen | 8 | Die Fußspitze tippt mit, sonst bleibt alles ruhig. |
 | | | 36 | Kopfnicken | 8 | Der Kopf nickt im Takt, die Knie geben leicht nach. |
 | | | 37 | Schulterwippen | 4 | Die Schultern heben sich abwechselnd, das Gewicht wandert mit. |
+| | | 80 | Tresenblick | 4 | Lockeres Hüftwiegen an der Bar mit sanftem Schulterrollen und wechselndem Fersentippen. |
 
 ## Beine im Sitzen
 
@@ -110,7 +157,7 @@ Für die Wechsel in den Schneidersitz, zu angezogenen Knien und zu seitlich gene
 
 ## Bereiche im Menü
 
-Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt bis zu neun Gruppen mit je sieben Einträgen. Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht. Mit `view` zeigt er je nach Lage der Figur eine andere Seite, wie bei den [Haltungen](../games/linden/gestures/poses.lua).
+Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt bis zu dreizehn Gruppen mit je bis zu elf Einträgen. Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht. Mit `view` zeigt er je nach Lage der Figur eine andere Seite, wie bei den [Haltungen](../games/linden/gestures/poses.lua).
 
 ## Zusammenspiel
 
