@@ -23,7 +23,7 @@ for cut, name in pairs(Footwear.names) do
 end
 for _, kind in ipairs(Shoes.names) do assert(known[kind] > 0, "No pair sounds like " .. kind) end
 for cut, kind in pairs({[2] = "sneaker", [10] = "leather", [14] = "boot", [22] = "sandal", [28] = "block", [29] = "pin",
-                        [35] = "soft", [82] = "pin", [97] = "block", [175] = "sneaker", [205] = "pin", [235] = "boot"}) do
+                        [35] = "soft", [82] = "pin", [97] = "block", [175] = "sneaker", [205] = "pin", [235] = "boot", [251] = "pin"}) do
     assert(Shoes.of({shoeCut = cut}) == kind, Footwear.names[cut] .. " sounds like " .. Shoes.of({shoeCut = cut}))
 end
 assert(Shoes.of({shoeCut = 1, shoes = 4}) == "soft" and Shoes.of({shoeCut = 1, shoes = 1}) == "leather")
@@ -69,7 +69,16 @@ for _, floor in ipairs(floors) do
         heard[kind] = {pitch, length}
     end
 end
-for _, loose in ipairs({"grass", "sand", "gravel", "snow"}) do average(loose) end
+for _, loose in ipairs({"sand", "gravel", "snow"}) do average(loose) end
+
+-- Concrete should click distinctly above asphalt. Grass rustles well past either impact.
+local _, rustle = average("grass")
+for _, shoe in ipairs({"pin", "block"}) do
+    local asphalt, rough = average(shoe .. "asphalt")
+    local paving, hard = average(shoe .. "paving")
+    assert(paving > 1.6 * asphalt, shoe .. " on concrete is too close to asphalt")
+    assert(rustle > 3 * math.max(rough, hard), shoe .. " needs a longer rustle on grass")
+end
 
 -- Known places in the open and under a roof.
 local world = require("engine.simulation").new(require("games.linden")).world
@@ -146,4 +155,5 @@ end
 assert(peak < 32000, "Clipped at " .. peak)
 print("STEPS", known.pin, known.block, known.leather, known.boot, known.sneaker, known.sandal, known.soft)
 
-if arg[3] then require("tests.footsteps_demo")(arg[3]) end
+require("tests.heel_walk")(arg[4] == "heels" and arg[3])
+if arg[3] and arg[4] ~= "heels" then require("tests.footsteps_demo")(arg[3]) end

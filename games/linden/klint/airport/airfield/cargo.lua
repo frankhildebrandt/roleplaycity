@@ -96,8 +96,8 @@ end
 return function(site)
     for i=0,5 do
         local x=-333.5+i*41
-        for j=0,2 do site.part(slab,x,13077.5+35*j,0,41,35,i+j*3) end
-        site.part(lane,x,13134,0)
+        for j=0,2 do site.pavement(slab,x,13077.5+35*j,0,41,35,i+j*3) end
+        site.pavement(lane,x,13134,0)
     end
     tanks(site,-332,13083)
     site.part(pumps,-332,13112,0)
@@ -134,7 +134,7 @@ return function(site)
         site.light(x,10.8,13144,24,0xffd5a1,1.52)
     end
 
-    for i=0,1 do site.part(slab,171.75+i*33.5,13082,0,33.5,44,i) end
+    for i=0,1 do site.pavement(slab,171.75+i*33.5,13082,0,33.5,44,i) end
     shed(site,187,13075,5,20,9,M.exterior(M.brick)+0x663b2f,rust,0)
     truck(site,179,13094,0,"fire")
     truck(site,195,13092,0,"fire")

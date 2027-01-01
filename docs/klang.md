@@ -35,7 +35,7 @@ Sekunde. Das Verdeck und jede Wand einzeln werden akustisch nicht simuliert.
 
 Der [Mischer](../native/audio/mixer.hpp) spielt über SDL3 mit 48 kHz in Stereo.
 Er verarbeitet bis zu 24 einzelne Geräusche gleichzeitig und hält für Wind,
-Wellen, Regen, Fahrzeuge und den Klingelton 50 Plätze für Schleifen frei. Die 240 Effekte
+Wellen, Regen, Fahrzeuge und den Klingelton 50 Plätze für Schleifen frei. Die 264 Effekte
 liegen als Mono-WAV mit 24 kHz und 16 Bit im Spiel. Der Client lädt sie vor
 dem Start der Wiedergabe. Fehlende Dateien betreffen nur das jeweilige Geräusch.
 Bei fehlender Audioausgabe bleibt das Spiel bedienbar.
@@ -62,8 +62,9 @@ addiert die Druckwellen eines gezackten Blitzes und das Echo der Landschaft.
 Die Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 [Der Zuschnitt](../scripts/sounds/bake.py) benötigt NumPy und die separaten
 48-kHz-Originale. Für Spiel, Build und Tests genügen die eingecheckten WAVs.
-Die Originale der Schritte sind nicht aufbewahrt. Für einen anderen Zuschnitt
-müssen sie neu erzeugt werden.
+Die sechs neuen Originaltakes liegen lokal unter `build/schritte-originale`.
+Sie gehören nicht ins Repository. Vor dem Löschen des Build-Ordners die Originale
+separat sichern. Die älteren Originaltakes sind nicht mehr vorhanden.
 
 ## Schritte
 
@@ -88,8 +89,19 @@ build/characters/venv/bin/python -B scripts/characters/footwear/build.py --tread
 ```
 
 [ground.lua](../games/linden/sound/ground.lua) unterscheidet Asphalt, Pflaster, Fliesen, Holz,
-Metall, Gras, Sand, Kies, Schnee und Wasser. Bei Nässe spritzt es auf festem Boden zusätzlich
-zum Schuh. Auf losem Grund bestimmt der Boden den Klang, der Schuh nur die Lautstärke.
+Metall, Gras, Sand, Kies, Schnee und Wasser. Auf rauem Asphalt trifft der Absatz gedämpft
+auf, beim Abrollen knirscht es kurz. Auf Beton und Gehwegplatten klickt er heller. Beide
+nutzen denselben Klang `paving`. Bei Nässe spritzt es auf festem Boden zusätzlich zum Schuh.
+Auf Gras sinkt der Absatz ein. Ein leises Rascheln ersetzt beide Kontakte. Auch auf Sand,
+Kies und Schnee bestimmt der Boden den Klang, der Schuh nur die Lautstärke.
+
+Auf Lindenholm zählen die gebauten Gehwege und Pflasterstreifen vor der Entfernung zur
+Straßenmitte. In Klint liefern unter anderem die Dreiecke der Nebenstraßen und Parkwege
+ihren Belag. So klingt die Allee im Ravenmere Park anders als der Rasen daneben. Am
+KCPD-Denkmal liegen zwei Betonwege im Rasen, in Ashbank gepflasterte Terrassen im Garten.
+Am Flugplatz unterscheiden sich Asphaltbahn, Betonvorfeld und Rasen.
+Die Absatzhöhe und das Anheben des Körpers an einer Kante ändern den Belag nicht.
+
 Klinter Wohnungen nennen ihren Bodenbelag selbst. Für die Häuser auf Lindenholm
 steht er in [floors.lua](../games/linden/sound/floors.lua), je Haus mit einem Belag. Teppiche und
 einzelne Räume mit anderem Belag werden dort nicht unterschieden.
@@ -99,15 +111,22 @@ rund 90 ms, im Lauf schneller. Fünf Fassungen je Klang sowie kleine Unterschied
 Lautstärke verhindern Wiederholungen. Der rechte Fuß klingt etwas tiefer als der linke.
 
 Die 220 Kontakte stammen aus 44 Takes, die für dieses Spiel mit OpenAI Sound (gpt-audiogen)
-erzeugt wurden: sieben Schuharten und der Ballen einer harten Sohle auf fünf Böden, dazu Gras,
-Sand, Kies und Schnee. Fremde Aufnahmen sind nicht enthalten. Jeder Take dauert 12,5 Sekunden
+erzeugt wurden. Sie decken sieben Schuharten und den Ballen einer harten Sohle auf fünf Böden
+ab, dazu Gras, Sand, Kies und Schnee. Jeder Take dauert 12,5 Sekunden
 und enthält einzelne Kontakte mit Pausen, weil das Spiel Absatz und Ballen selbst zusammensetzt.
 [steps.py](../scripts/sounds/steps.py) nennt je Take fünf Stellen, die sich in Tonhöhe
-und Lautstärke ähneln. Der Zuschnitt entfernt Rumpeln unter 60 Hz und dämpft bei Stiefeln und
-nackten Füßen helle Nebenklicks. Das Wasser stammt aus der älteren Aufnahme `bewegung`.
+und Lautstärke ähneln. Neu aufgenommen wurden schmale und breite Absätze auf Asphalt
+und Beton, der Ballen auf Asphalt und das Rascheln auf Gras. Die
+[Beschreibungen](../scripts/sounds/steps.md) gehören zu diesen Aufnahmen.
+Der Zuschnitt entfernt Rumpeln unter 60 Hz und dämpft hohe Frequenzen bei Stiefeln,
+nackten Füßen, schmalen Absätzen auf Asphalt und Gras. Das Wasser stammt aus der
+älteren Aufnahme `bewegung`.
+
+Mit `--steps` schneidet das Skript nur die im Ordner vorhandenen Schrittaufnahmen zu.
+Alle anderen WAVs bleiben unverändert.
 
 ```sh
-build/characters/venv/bin/python -B scripts/sounds/bake.py --steps <Ordner mit den Takes>
+build/characters/venv/bin/python -B scripts/sounds/bake.py --steps build/schritte-originale
 ```
 
 Beim Beschreiben eines neuen Takes helfen eine Filmszene („Film foley of a woman in high block heels
@@ -133,3 +152,15 @@ Hörprobe direkt aus dem Spielmischer. Sie öffnen kein Mikrofon.
 [footsteps](../tests/footsteps.lua) prüft die Zuordnung aller Schuhmodelle, bekannte Böden,
 die messbaren Unterschiede zwischen den Schuharten und die Aussteuerung. Mit einem Dateinamen
 schreibt der Test acht Schritte je Schuhart auf Asphalt, Stein und Holz als PCM und nennt die Zeiten.
+
+Mit `heels` läuft Körper 2 mit „Silberwelle unter Petrol“ (251) und Pumps (28) an
+[39 festen Stellen](../tests/heel_walk.lua) auf Lindenholm und in Klint. Die Ausgabe nennt
+Zeit, Ort, X, Z, sichtbaren und erkannten Boden, Schuhart und abgespielte Klänge.
+Jeder Abschnitt enthält acht Schritte. Über je fünf Kontakte muss die effektive Frequenz
+auf Beton mindestens 60 % über der auf Asphalt liegen. Auf Gras muss es mindestens
+dreimal so lange dauern, bis 90 % der Energie abgeklungen sind.
+
+```sh
+SDL_AUDIO_DRIVER=dummy ./build/roleplaycity test footsteps build/absatz.pcm heels
+ffmpeg -f s16le -ar 48000 -ac 2 -i build/absatz.pcm build/absatz.wav
+```
