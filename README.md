@@ -117,7 +117,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | --- | --- |
 | W A S D | Gehen, im Auto Gas geben, lenken und bremsen |
 | Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto öffnet die Umschalttaste das Lachgas. |
-| Leertaste | Springen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
+| Leertaste | Springen. Im Sitzen und Liegen wechselt sie die [Haltung](docs/emotes.md#haltungen-im-sitzen), mit der Umschalttaste zurück. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
 | X | Gesten und Tänze abbrechen, aufstehen. Mit der Umschalttaste lässt du dich fallen. |
 | E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |

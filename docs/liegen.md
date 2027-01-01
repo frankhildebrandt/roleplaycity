@@ -11,6 +11,8 @@ ist für eine Person reserviert. Eine Wand oder ein Sichtschutz zwischen dir und
 Bett verhindert die Benutzung. Leg vorher getragene Gegenstände ab und steck das
 Telefon oder Tablet weg.
 
+Im Liegen wechselst du mit der **Leertaste** die [Haltung](#haltungen-im-liegen).
+
 Drück erneut **E**, um aufzustehen. Ist dein vorheriger Platz besetzt, sucht das Spiel
 einen freien Platz an den Seiten oder am Fußende. Sind alle Ausgänge blockiert, bleibst
 du liegen und kannst es später erneut versuchen.
@@ -18,6 +20,30 @@ du liegen und kannst es später erneut versuchen.
 Beim Verlassen des Servers wird dein Bett frei. Beim nächsten Anmelden stehst du
 wieder neben dem Bett. Ist der gespeicherte Platz besetzt, sucht das Spiel in
 der Nähe nach einem freien Punkt.
+
+## Haltungen im Liegen
+
+Die **Leertaste** oder **A** am Controller nimmt die nächste Haltung, mit der **Umschalttaste**
+oder **RT** die vorige. Unter **J** und **Haltung** stehen alle zur Auswahl. Was das Bett
+nicht trägt, ist blass und nennt den Grund. **E** und **X** helfen aus jeder Haltung auf.
+
+| ID | Haltung | Braucht | Sonst |
+| --- | --- | --- | --- |
+| 33 | Hände hinter dem Kopf | nichts | |
+| 34, 35 | Auf der linken oder rechten Seite | flaches Kopfteil | normal |
+| 36 | Auf dem Bauch | flaches Kopfteil, Hose | 34 |
+| 37 | Eingerollt | flaches Kopfteil, breite Matratze, Hose | 34 |
+| 38 | Auf den Ellbogen gestützt | flaches Kopfteil | 34 |
+| 39 | Am Kopfende angelehnt | Kopfende | 33 |
+| 40 | Ein Bein angestellt | Hose | 33 |
+
+Auf der Untersuchungsliege bleiben damit nur 33 und 40. Mit Telefon oder Tablet in der
+Hand liegt die Figur auf der Seite, statt sich auf den Bauch zu drehen oder einzurollen.
+
+Der [Katalog](../games/linden/postures/catalog.lua) und die [Ziele](../games/linden/character/animation/settled/beds.lua)
+sind Daten, die Überblendung teilen sie mit den [Haltungen im Sitzen](emotes.md#haltungen-im-sitzen).
+Ein neues Bett braucht in den Auflagepunkten `rest` für den Abstand zum Kopfende und
+`cushion` für die Höhe des Kopfes. Ohne `rest` ist „Am Kopfende“ gesperrt.
 
 ## Wie die Bewegung entsteht
 
@@ -40,3 +66,10 @@ Bilder, Töne oder Animationsdaten verwendet.
 - Beim [Aufrichten an der Bettkante](https://mixkit.co/free-stock-video/girl-stretching-on-the-edge-of-her-bed-after-waking-31400/)
   senken sich ab etwa 2,1 s die Arme. Im Spiel kommen die Hände vor dem Aufstehen
   wieder an die Kante.
+- Beim [Drehen von der Seite auf den Rücken](https://mixkit.co/free-stock-video/man-lying-down-moving-a-lot-because-of-not-being-31414/)
+  geht zwischen 7,6 und 8,7 s die Schulter voraus, der Arm kommt zuletzt. So rollt auch
+  die Figur zwischen den Haltungen.
+- In [Seitenlage](https://mixkit.co/free-stock-video/girl-asleep-on-a-sofa-33455/) liegen die
+  Hände vor dem Gesicht unter der Wange, die Knie sind leicht gebeugt.
+- [Auf dem Bauch](https://mixkit.co/free-stock-video/young-woman-with-insomnia-on-her-laptop-in-her-bed-51392/)
+  umfassen die Arme das Kissen, der Kopf liegt zur Seite gedreht.
