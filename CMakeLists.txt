@@ -287,7 +287,7 @@ set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIR
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
-                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.
