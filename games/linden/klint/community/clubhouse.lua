@@ -144,8 +144,11 @@ local function blind(k,club)
     k:box(4.4,1.43,-0.21,3.84,0.05,0.1,oak)
 end
 
+-- Nothing in here can be seen through the closed front.
 local function keepsakes(k,b)
     local club = b.design
+    gate(k)
+    blind(k,club)
     Keepsakes.vests(k:at(5.9,2.2,-7.94,180),club,4)
     Keepsakes.gallery(k:at(4.45,1.85,-7.945,180),4,1)
     Keepsakes.gallery(k:at(-7.37,1.95,club.photos,90),3,4)
@@ -176,8 +179,6 @@ function Clubhouse.draw(k,b)
     end
     for i=1,5 do k:box(0,3.86,-i*2.9,2*b.half-0.2,0.2,0.18,oak) end
     partition(k,club)
-    gate(k)
-    blind(k,club)
     tableLamp(k:at(-4.5,0,-13.4),club)
     if k.detail==0 then keepsakes(k,b) end
 end

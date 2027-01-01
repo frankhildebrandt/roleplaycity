@@ -50,11 +50,11 @@ end
 function Church.draw(k,b)
     Hall.drawPews(k,b)
     Fittings.niche(k)
-    Fittings.organ(k:at(0,0,-0.15,180))
     Fittings.altar(k:at(0,0,-21.75))
     Fittings.ambo(k:at(-4.84,0,-20.56))
     k:box(6.9,2.68,-24.84,0.74,1.3,0.06,oak)
     if k.detail==0 then
+        Fittings.organ(k:at(0,0,-0.15,180))
         Fittings.stations(k)
         Fittings.hymnals(k:at(9.3,0,-5.72,180))
         Fittings.leftBooks(k)

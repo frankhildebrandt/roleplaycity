@@ -78,12 +78,12 @@ function Fittings.shoeRack(k,seed)
     k:box(0,0.79,-0.26,3.52,1.58,0.03,walnut)
     k:box(0,1.6,0,3.62,0.05,0.6,cedar)
     for row=0,3 do k:box(0,0.09+row*0.37,0,3.5,0.03,0.52,cedar) end
+    if k.detail>0 then return end
     for i=0,3 do
         k:box((i-1.5)*0.87,0.84,-0.28,0.76,1.3,0.02,cedar)
         Hall.arch(k,(i-1.5)*0.87,0.98,-0.29,0.28,0.36,0.022,gold)
         for s=-1,1,2 do k:box((i-1.5)*0.87+s*0.28,0.64,-0.29,0.03,0.68,0.02,gold) end
     end
-    if k.detail>0 then return end
     for row=0,3 do
         for i=0,11 do
             local n = i*5+row*7+seed
