@@ -77,6 +77,21 @@ for _, shop in ipairs(Night) do
     assert(Night.closed(world, shop))
     for i = 2, #list do assert(world.open[list[i].lockId]) end
 
+    -- Even a door that the police looks after is only saved as locked if somebody did that, not for the night.
+    local locks = world.locks
+    local item = locks.byDoor[front]
+    locks.entries[item.key] = {key = item.key, job = 1, lowest = 1, name = "Test"}
+    locks:release(sim.players)
+    assert(Night.closed(world, shop) and not item.locked)
+    hour(7)
+    world.open[front.lockId] = true
+    locks:release(sim.players)
+    assert(item.locked)
+    world.open[front.lockId], locks.entries[item.key] = nil, nil
+    locks:release(sim.players)
+    hour(22.2)
+    assert(Night.closed(world, shop) and not item.locked)
+
     -- The hatch takes cash and cards like the till inside. Nobody can buy through the pane from indoors.
     queue()
     assert(Places.at(world, p) == id and Places[id].stock == Places[shop.id].stock)

@@ -133,9 +133,11 @@ local function lasting(self, item)
     return job ~= nil and job.base == 1
 end
 
+-- The night locks its doors again by itself after a restart, and in the morning nobody would open a saved lock.
 local function save(self, item)
     local open = self.world.open
-    local locked, broken = open[item.door.lockId] == true and lasting(self, item), open[item.door.brokenId] == true
+    local locked = open[item.door.lockId] == true and lasting(self, item) and not Night.keeps(self.world, item.door)
+    local broken = open[item.door.brokenId] == true
     if locked == (item.locked or false) and broken == (item.broken or false) then return end
     item.locked, item.broken = locked, broken
     if not locked and not broken then return self.jobs:write("DELETE FROM door_states WHERE door = $1", item.key) end
