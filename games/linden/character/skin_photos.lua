@@ -11,8 +11,8 @@ local function discard(texture, slot)
     texture:release()
 end
 
-function Photos.use(cache, key, outfit)
-    local texture = cache[key]
+-- The caches are weak. The caller hands over the photograph itself, so no collection takes a new one before its claim.
+function Photos.use(cache, key, texture, outfit)
     if not outfit then return texture end
     local owners = users[texture]
     if not owners then
