@@ -61,4 +61,3 @@ python -B scripts/characters/gear/build.py        # Gurte beider Körper
 ```
 
 Die Bilder landen unter `build/`. `taschenorte` legt alle Taschen über das echte Inventar auf Gehweg, Gras, Straße und Treppe ab. `zeit` vergleicht in einem Lauf dieselbe Szene ohne Taschen, mit 48 beladenen Figuren und mit 140 zusätzlichen Taschen am Boden.
-
