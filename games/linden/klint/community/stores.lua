@@ -18,7 +18,7 @@ tailor.maker = "thimble"
 
 local pawn = site("threetides","Three Tides Pawn","Pfandleihe · 45 East Cut Avenue",952,11869)
 pawn.pawn, pawn.till = true, -3
-pawn.stock = {"bat","crowbar","pack"}
+pawn.stock = {"bat","crowbar","pack","briefcase"}
 
 return {
     serving("shop", site("corvane","Corvane","Wäsche, Nachtmode und Lingerie · 25 Chain Street",629,11773), 10.9,20.4),

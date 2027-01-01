@@ -1,6 +1,6 @@
 local brands = {
     snack = {"Rook Market", "rook", 0x16433e, 0xffc15e, {"apple","pastry","bread","water"}},
-    pizza = {"Ninth St. Diner", "bowl", 0x884431, 0xfae8bd, {"moewenrot","deichgruen","water"}},
+    pizza = {"Ninth St. Diner", "bowl", 0x884431, 0xfae8bd, {"moewenrot","deichgruen","water","food"}},
     coffee = {"Pier Coffee", "cup", 0x254244, 0xf4cec0, {"coffee","pastry","water"}},
     fashion = {"Cutler & Pike", "lapel", 0x20262b, 0xd4b583},
 }

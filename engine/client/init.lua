@@ -72,14 +72,16 @@ function Client:connect()
     self.voice:close()
     if self.gestures then self.gestures:close() end
     self.session = Session.new(self.game, self.config)
+    self.session.world = self.world
     if self.game.replication then self.session.replication = self.game.replication.receiver(self.world) end
     self.actors = Actors.new(self.style.snap)
 end
 
 function Client:action(action)
-    local me = self.session.players[self.session.id]
+    local me, subject = self.session.players[self.session.id], nil
     if action == "use" and me and self.style.service then
-        action = self.style.service(self.world, me, self.session) or action
+        local service, key = self.style.service(self.world, me, self.session)
+        action, subject = service or action, key
     end
     if action == "editor" and me and self.style.locker and self.style.locker(me) then
         self.session:action("duty")
@@ -106,7 +108,7 @@ function Client:action(action)
         if me and (action ~= "pockets" or self.editor.economy) then
             if self.hud and self.hud.dismiss then self.hud:dismiss() end
             local ink = self.session.inbox and self.session.inbox.ink
-            self.editor:open(me, action ~= "editor", ink and ink[me.id], action == "pockets")
+            self.editor:open(me, action ~= "editor", ink and ink[me.id], action == "pockets", subject)
         end
     else
         self.session:action(action)
@@ -140,6 +142,7 @@ function Client:poll(dt)
         return self.actors.visible[session.id]
     end
     self.world.open = session.open
+    self.world.belongings = session.inbox and session.inbox.ground
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
     self.actors:update(session.players, dt, session.tick, self.ground)

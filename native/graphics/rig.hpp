@@ -63,6 +63,7 @@ class SkinMesh {
     std::unique_ptr<Cinch> grip;
     std::optional<float> looseWidth;
     bool aboveKnee{};
+    float skirtWidth{};
     float lowest{};
     Silhouette outer;
     std::unique_ptr<BodyShape> source;
@@ -84,6 +85,8 @@ class SkinMesh {
     const Cinch* cinch() const { return grip.get(); }
     bool hangs() const { return seat != nullptr; }
     bool shortened() const { return aboveKnee; }
+    // Half the width of a hanging skirt at the height of a bag in the hand, in metres.
+    float flare() const { return skirtWidth; }
     // Only shirts know how far their hem ends above the pelvis, in metres.
     float hem() const { return lowest; }
     const Silhouette& silhouette() const { return outer; }
@@ -168,6 +171,9 @@ class Pose {
     std::size_t size() const { return joints.size(); }
     Vector3 pivot(std::size_t joint) const { return joints.at(joint).pivot; }
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
+    // Place a point of the bind pose and return the turn of its joint as a quaternion.
+    std::tuple<float, float, float, float, float, float, float> frame(const std::string& joint, float x, float y,
+                                                                      float z);
     // Move points of the bind pose with their four weighted joints, like the vertex shader.
     std::vector<Vector3> carry(const std::vector<float>& positions, const std::vector<float>& bones,
                                const std::vector<float>& weights);

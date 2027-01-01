@@ -54,6 +54,33 @@ Die Ausgabe entspricht den Zielwerten in [animation_reference.lua](../tests/anim
 
 Die Videos dienten nur zum Hinsehen. Sie sind nicht Teil des Projekts.
 
+## Tragen
+
+Die CMU-Aufnahmen der Personen 70 und 123 („suitcase“) zeigen einen Koffer in der rechten Hand. [load_reference.py](../scripts/characters/load_reference.py) misst sie mit denselben Achsen wie das Gehen. Die 123er Dateien enthalten dieselben Bewegungen wie die 70er und zählen deshalb nicht als zweite Person. In 70_03, 70_04, 70_07 und ihren Gegenstücken war die Gehstrecke kürzer als eine Sekunde.
+
+| Größe | Arm mit Koffer | Vergleich |
+| --- | --- | --- |
+| Beugung im Ellbogen, Median | 10 bis 15 Grad | 29 bis 37 Grad am freien Arm |
+| Abstand vom Körper | 6 bis 9 Grad nach außen | etwa 5 Grad beim Gehen ohne Last |
+| Pendeln der Schulter in 70_11 und 70_12 | rund 8 Grad zu beiden Seiten | 15 bis 25 Grad in 07_01 und 07_02 |
+
+Die Aufnahmen laufen mit 0,73 bis 0,92 m/s, also langsamer als unser normales Gehen. Der Rumpf neigt sich rund 2 Grad von der Last weg. Aufnahmen ohne Last zeigen denselben Wert, deshalb bekommt die Figur keine eigene Neigung. Aus den Zahlen stammen Ellbogen, Abstand und Schwung in [hold.lua](../games/linden/gear/hold.lua).
+
+| Clip | Beobachtung | Grenze |
+| --- | --- | --- |
+| [Aktentasche am Strand](https://mixkit.co/free-stock-video/business-man-with-black-briefcase-walks-at-beach-near-the-46277/) | Die Tasche hängt senkrecht, ihre lange Seite liegt in Gehrichtung. Sie dreht sich kaum und bleibt eine Handbreit neben dem Bein. | von hinten, ab der Hüfte |
+| [Rucksack auf dem Waldweg](https://mixkit.co/free-stock-video/man-with-backpack-walking-on-a-forest-path-17954/) | Der Rucksack reicht von Schulterhöhe bis knapp über die Hüfte und ist schmaler als die Schultern. Er bewegt sich mit dem Rumpf, die Arme schwingen daran vorbei. | nur von hinten, die Figur wird schnell klein |
+| [Papiertüten im Einkaufszentrum](https://mixkit.co/free-stock-video/women-walking-through-fashion-mall-shopping-9060/) | Leichte Tüten hängen am gestreckten oder gebeugten Arm und kippen mit den Henkeln. | nur der Oberkörper |
+| [Schwere Säcke](https://mixkit.co/free-stock-video/homeless-man-walking-with-bags-6458/) | Der Müllsack hängt am gestreckten Arm und pendelt kaum. | langsame Schritte mit Bücken, zwei Beutel in einer Hand |
+| [Stoffbeutel auf dem Markt](https://mixkit.co/free-stock-video/market-shoppers-992/) | Beutel hängen am gestreckten Arm neben dem Oberschenkel bis zum Knie. | nur Hüfte bis Fuß, kaum ganze Schritte |
+| [Frau mit Rucksack](https://mixkit.co/free-stock-video/woman-with-backpack-walking-past-graffiti-975/) | Langes Haar fällt über den oberen Rand des Rucksacks, die Gurte liegen auf den Schultern. | nur der Oberkörper von hinten |
+| [Weinrunde auf dem Balkon](https://mixkit.co/free-stock-video/group-of-friends-drinking-wine-on-a-balcony-42716/) | Der Oberarm hängt an der Seite, der Unterarm kreuzt vor dem Bauch. Das Glas steht zwischen Nabel und unteren Rippen, etwa eine Handbreit vor dem Körper. | von unten hinter einem Geländer, Weingläser statt Becher |
+| [Kaffee vom Lieferdienst](https://mixkit.co/free-stock-video/delivery-driver-carrying-coffee-28954/) | Zwei Becher bleiben beim Gehen auf Nabelhöhe dicht am Bauch. Die Oberarme liegen am Rumpf, die Becher bewegen sich kaum. | beide Hände an einer Pappe, nur der Oberkörper |
+
+Für Sporttasche, Waffenholster und das Laufen mit Last fand sich keine brauchbare Aufnahme. Diese Bewegungen leiten sich aus den Werten für Koffer und Tüte ab.
+
+Auch eine Flasche, ein Becher oder ein Burger in nur einer Hand war im Stehen nirgends zu sehen. Diese Haltung folgt den beiden letzten Clips. Dass sich die Unterarme öffnen, wenn beide Hände etwas halten, ist eine eigene Annahme.
+
 ## Absätze
 
 Die Neigung des Fußes im Schuh steuert den Gang stufenlos. Ein Plateau hebt den Fuß, ohne ihn zu neigen, und ändert deshalb fast nichts. Die Werte stehen als `heels` in den [Schrittwerten](../games/linden/character/animation/tempo.lua). Von den Studien wurden nur Zusammenfassungen und Tabellen gelesen.

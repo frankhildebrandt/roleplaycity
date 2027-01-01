@@ -12,14 +12,13 @@ local function inspect(fonts, l, r, top)
     local size = l.small and 14 or 18
     overlay.rect(s.x, top, w, h, 11, 0x1b373e)
     local good = r and Goods[r.id]
-    local title = good and good.name or r.kind == "quick" and "Freie Taste" or "Freier Platz"
+    local title = good and good.name or r and r.name or r and r.kind == "quick" and "Freie Taste" or "Freier Platz"
     local detail = good and Items.describe(good) or "Artikel hier ablegen"
-    local weight = good and ("%d × %d · %d g"):format(good.w, good.h, r.count*good.grams) or ""
-    if good and r.count > 1 then weight = r.count .. " Stück · " .. weight end
-    if r.count == 0 then weight = "Nicht dabei" end
+    local weight = good and Items.measure(r) or ""
+    if good and r.count == 0 then weight = "Nicht dabei" end
     local art = math.min(94, h - 4.3*size)
     local cy = top + (h + math.max(0, art))*.5
-    if art > 0 and r.id then
+    if art > 0 and good then
         icon(r.id, s.cx, top+(h-3.1*size)*.5, art)
     else
         cy = top+h/2
@@ -30,10 +29,23 @@ local function inspect(fonts, l, r, top)
     label(fonts.bold, detail, s.cx, cy+size*1.46, size-1, mint, inner, "center")
 end
 
+-- A small window has no room beside the grid. One line has to do.
+local function brief(ui, l)
+    local e, fonts = ui.state, ui.editor.fonts
+    local function need(key) return math.min(100, math.floor(100 * (e[key]+ui.elapsed) / Needs[key])) end
+    local hunger, thirst = need("hunger"), need("thirst")
+    local right = l.jacket.label and l.jacket.x-l.gap or l.x+l.width
+    local left = l.x+112
+    label(fonts.bold, Money.format(e.cash), left, l.titleY, 13, mint, (right-left)*.38)
+    label(fonts.body, ("Hunger %d %% · Durst %d %%"):format(hunger, thirst), right, l.titleY, 13,
+        math.max(hunger, thirst) >= Needs.warning and amber or soft, (right-left)*.6, "right")
+end
+
 return function(ui, l, focus)
+    if l.side.w == 0 then return brief(ui, l) end
     local e, fonts, s = ui.state, ui.editor.fonts, l.side
     local size = l.small and 13 or 18
-    local h = l.groups and s.h*.63 or s.h
+    local h = l.group and s.h*.63 or s.h
     local pad = l.small and 9 or 21
     local x, top, width = s.x+pad, s.y+pad, s.w-2*pad
     local step = (h-2*pad)/7
@@ -61,6 +73,6 @@ return function(ui, l, focus)
         seconds > 0 and amber or paper)
     local due = Money.interval - e.online - ui.elapsed
     local pay = due > 0 and ("%d:%02d min"):format(math.floor(due/60), due%60) or "Fällig"
-    pair(6, "Gehalt", l.groups and pay or Money.format(Money.salary + (ui.editor.wage or 0)) .. " · " .. pay, soft)
-    if l.groups then inspect(fonts, l, focus, s.y+h+l.gap) end
+    pair(6, "Gehalt", l.group and pay or Money.format(Money.salary + (ui.editor.wage or 0)) .. " · " .. pay, soft)
+    if l.group then inspect(fonts, l, focus, s.y+h+l.gap) end
 end

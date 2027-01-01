@@ -14,6 +14,7 @@ class HipRoom;
 class JacketPanel;
 class LapFit;
 class StrapBed;
+class StrapJob;
 struct ShirtFit {
     float sleeve{};
     bool dress{};
@@ -41,6 +42,7 @@ struct ShirtFit {
     const HeadField* head{};
     bool projectionOnly{};
     bool rolled{};
+    StrapJob* straps{};
 };
 
 namespace shirt {

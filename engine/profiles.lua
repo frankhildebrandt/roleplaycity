@@ -11,8 +11,16 @@ function Profiles.new(directory)
     return setmetatable({directory = directory}, Profiles)
 end
 
+-- A square of the world shares the store and the journal with the characters. No pseudonym can look like its name.
+local function square(name)
+    if type(name) ~= "string" then return end
+    return name:match("^@(%-?%d%d?%d?%d?):(%-?%d%d?%d?%d?)$")
+end
+
 -- Hex preserves distinct pseudonyms even on case-insensitive file systems.
 function Profiles:path(name)
+    local i, j = square(name)
+    if i then return ("%s/ground-%s-%s.txt"):format(self.directory, i:gsub("-", "m"), (j:gsub("-", "m"))) end
     if type(name) ~= "string" or not Protocol.validName(name) then return end
     local key = name:gsub(".", function(c) return ("%02x"):format(c:byte()) end)
     return self.directory .. "/profile-" .. key .. ".txt"
@@ -42,6 +50,7 @@ end
 function Profiles.temporary(capacity)
     local records, count, store = {}, 0, {}
     function store:read(name)
+        if square(name) then return records[name] end
         if type(name) ~= "string" or not Protocol.validName(name) then return nil, "invalid profile name" end
         if not records[name] and count >= capacity then return nil, "temporary roster full" end
         return records[name]
@@ -49,16 +58,26 @@ function Profiles.temporary(capacity)
     function store:write(name, data)
         local previous, err = self:read(name)
         if err or not valid(data) then return false end
-        if not previous then count = count + 1 end
+        if not previous and not square(name) then count = count + 1 end
         records[name] = data
         return true
     end
     function store:writePair(a, first, b, second)
-        if a == b or not records[a] or not records[b] or not valid(first) or not valid(second) then return false end
+        if a == b or not records[a] or not (records[b] or square(b)) or not valid(first) or not valid(second) then return false end
         records[a], records[b] = first, second
         return true
     end
     return store
+end
+
+-- Put a record aside under a label before its format changes. The first copy of a label stays forever.
+function Profiles:keep(name, label, data)
+    local path = self:path(name)
+    if not path or not valid(data) then return false end
+    path = path .. "." .. label
+    local file, _, code = io.open(path, "rb")
+    if file then return file:close() == true end
+    return code == 2 and publish(path, data)
 end
 
 function Profiles:write(name, data)

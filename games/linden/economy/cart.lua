@@ -1,12 +1,19 @@
 local Bags = require("games.linden.economy.bags")
+local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Places = require("games.linden.economy.places")
 local Cart = {}
+
+-- The locker is rented with the same cart, but nobody carries it home.
+function Cart.offer(id)
+    return Goods[id] or Luggage[id]
+end
 
 function Cart.total(cart)
     local total, units = 0, 0
     for id, count in pairs(cart) do
-        total = total + (Goods[id] or Bags[id]).price * count
+        total = total + Cart.offer(id).price * count
         units = units + count
     end
     return total, units
@@ -19,63 +26,58 @@ function Cart.order(here, cart, payment)
     return ("cart %s %s %d %s"):format(here, payment, Cart.total(cart), table.concat(counts))
 end
 
--- Try pockets first, leaving room for later articles that only fit in one of the bags.
-function Cart.plan(e, stock, cart)
-    local pocket, pack = Bags.copy(e.pocket), Bags.copy(e.pack or cart.pack and {})
-    local function fit(i, inPocket, inPack)
-        local id = stock[i]
-        if not id then
-            local left = inPocket and Bags.fit(e, "pocket", pocket)
-            if inPocket and not left then return end
-            local right = inPack and Bags.fit(e, "pack", pack)
-            if inPack and not right then return end
-            return {pocket = pocket, pack = pack, left = left, right = right}
-        end
-        local count = cart[id]
-        if not count or not Goods[id] then return fit(i + 1, inPocket, inPack) end
-        local first = math.min(count, Bags.room(pocket, "pocket", id))
-        local last = math.max(0, count - Bags.room(pack, "pack", id))
-        local left, right = pocket[id], pack and pack[id]
-        for n = first, last, -1 do
-            if n > 0 then pocket[id] = (left or 0) + n end
-            if n < count then pack[id] = (right or 0) + count - n end
-            local plan = fit(i + 1, inPocket or n > 0, inPack or n < count)
-            if plan then return plan end
-            pocket[id] = left
-            if pack then pack[id] = right end
-        end
+-- Bags come first because they take the rest, then the largest articles.
+local function sorted(stock, cart)
+    local list = {}
+    for index, id in ipairs(stock) do
+        local good = Goods[id]
+        if good and cart[id] then list[#list+1] = {good = good, index = index, area = good.w*good.h} end
     end
-    return fit(1)
+    table.sort(list, function(a, b)
+        if (a.good.rank or 0) ~= (b.good.rank or 0) then return (a.good.rank or 0) > (b.good.rank or 0) end
+        if a.area ~= b.area then return a.area > b.area end
+        return a.index < b.index
+    end)
+    return list
 end
 
--- Commit a full placement plan only after all articles fit.
+-- A new bag is worn or taken in a hand, if possible. Everything else needs room in the pockets or a worn bag.
+function Cart.hand(e, id)
+    local good = Goods[id]
+    if not good.rank then return Carried.store(e, Bags.article(id)) end
+    local bag = Bags.new(id)
+    return Carried.wear(e, bag) or Carried.store(e, bag)
+end
+
+-- What the person would have after this purchase, or nothing if it does not fit.
+function Cart.plan(e, stock, cart)
+    local draft = Carried.copy(e)
+    for _, item in ipairs(sorted(stock, cart)) do
+        for _ = 1, cart[item.good.id] do
+            if not Cart.hand(draft, item.good.id) then return end
+        end
+    end
+    if cart.locker then draft.locker = Bags.new("locker") end
+    return draft
+end
+
 local function add(e, stock, cart)
     local plan = Cart.plan(e, stock, cart)
     if not plan then return false end
-    e.pocket, e.pack = plan.pocket, plan.pack
-    if plan.left then Bags.arrange(e, "pocket", plan.left) end
-    if plan.right then Bags.arrange(e, "pack", plan.right) end
-    if cart.locker then e.locker = {} end
+    e.pocket, e.worn, e.locker = plan.pocket, plan.worn, plan.locker
     return true
 end
 
 function Cart.grant(e, id)
-    if id == "pack" or id == "locker" then
-        if e[id] then return "owned" end
-    elseif not Goods[id] then
-        return "invalid"
-    end
+    if not Goods[id] and id ~= "locker" then return "invalid" end
+    if id == "locker" and e.locker then return "owned" end
     return add(e, {id}, {[id] = 1}) and "added" or "full"
 end
 
 local function purchase(e, site, cart, payment)
     if payment ~= "cash" and (payment ~= "bank" or site.id == "gaengeviertel") then return "invalid" end
-    for id, count in pairs(cart) do
-        if not Goods[id] then
-            if count ~= 1 then return "invalid" end
-            if e[id] then return "owned" end
-        end
-    end
+    if cart.locker and cart.locker ~= 1 then return "invalid" end
+    if cart.locker and e.locker then return "owned" end
     local total = Cart.total(cart)
     if e[payment] < total then return "funds" end
     if not add(e, site.stock, cart) then return "full" end

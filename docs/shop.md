@@ -85,6 +85,6 @@ blender -b --factory-startup --python-exit-code 1 --python examples/shop/studio.
 - Der [Spieltest](../tests/shop_game.lua) lädt alle 59 eigenen GLBs in drei Detailstufen. Zwei lokale Sitzungen prüfen die Türzustände, die Sitzplätze an Kasse, Schreibtisch und WC und den Weg bis in den Hof.
 - Spielbilder und die drei Blender-Ansichten landen unter `build/shop/screens/`. Blender 4.5 benötigt für den Szenenaufbau LuaJIT im Suchpfad. Der Schnitt verändert nur die Darstellung in Blender.
 
-An der Kasse rechts vom Eingang öffnet [**E**](wirtschaft.md) den Verkauf von Lebensmitteln, Wasser und Rucksäcken. Über **Bankservice** kannst du Geld einzahlen, abheben und an Kontakte überweisen.
+An der Kasse rechts vom Eingang öffnet [**E**](wirtschaft.md) den Verkauf von Lebensmitteln, Wasser, Rucksäcken und Einkaufstüten. Über **Bankservice** kannst du Geld einzahlen, abheben und an Kontakte überweisen.
 
 **Grenzen.** Die Außeneingänge bleiben offen. Die Innentüren sind beidseitig bedienbar und haben keine Verriegelung. Stimmen folgen der normalen Hörweite. Die Fenster im Anbau sind deckende Motive. Bildschirm, Dienstplan und Lieferschein zeigen feste Inhalte. Waschen, Spülen und Warenaufnahme sind keine Spielaktionen.

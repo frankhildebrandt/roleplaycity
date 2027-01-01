@@ -1,4 +1,5 @@
 local Fixture = require("tests.economy.fixture")
+local Kit = require("tests.luggage")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 
@@ -22,7 +23,7 @@ require("games.linden.economy.service").join(f.sim.service, owner)
 current()
 assert(inbox.conditions.thirst == 1 and not second.conditions and not outside.conditions)
 f:action(owner, "quick 3", "used", inbox.keyRevision)
-assert(not inbox.conditions and not owner.economy.pocket.water and inbox.keyRevision == owner.economy.revision)
+assert(not inbox.conditions and Kit.count(owner.economy.pocket, "water") == 0 and inbox.keyRevision == owner.economy.revision)
 f:visit(owner, "shop")
 f:action(owner, "buy water cash", "bought")
 owner.x, owner.z = 0, 5
@@ -45,11 +46,11 @@ owner.economy.hunger = Needs.hunger-1
 f:advance(1)
 assert(inbox.paused and not inbox.keyRevision and not inbox.economy)
 f:send(owner, "econ " .. owner.economy.revision .. " quick 3")
-assert(not inbox.economy and owner.economy.pocket.water == 1)
+assert(not inbox.economy and Kit.count(owner.economy.pocket, "water") == 1)
 f:advance(Needs.recovery)
 assert(not inbox.paused and not inbox.economy)
 current()
 f:action(owner, "quick 3", "used", inbox.keyRevision)
-assert(not owner.economy.pocket.water)
+assert(Kit.count(owner.economy.pocket, "water") == 0)
 current()
 for _, packet in ipairs(f.sent) do assert(packet[1] == owner.id) end

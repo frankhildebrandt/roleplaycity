@@ -12,6 +12,7 @@ local Log = require("games.linden.social.log")
 local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
 local Jobs = require("games.linden.jobs.inbox")
+local Nearby = require("games.linden.ground.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -19,7 +20,7 @@ Inbox.flush = require("games.linden.tattoos.painting").flush
 function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
                          boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
-                         bills = {}, ink = {}, streams = {}}, Inbox)
+                         bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
@@ -142,7 +143,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Nearby}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

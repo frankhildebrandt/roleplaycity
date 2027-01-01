@@ -1,6 +1,7 @@
 local Client = require("engine.client")
 local Game = require("games.linden")
 local Fixture = require("tests.economy.fixture")
+local Kit = require("tests.luggage")
 local Protocol = require("engine.protocol")
 local Voice = require("engine.voice")
 
@@ -55,11 +56,11 @@ step({key = eight})
 assert(count == 0 and inbox.shortcut.status == "empty")
 for i = 1, 8 do
     f:action(me, "bind " .. i .. " water", "bound")
-    me.economy.pocket.water, me.economy.order.pocket, me.economy.thirst = 2, nil, 3000
+    me.economy.pocket, me.economy.thirst = Kit.fill("pocket", {water = 2}), 3000
     local revision = me.economy.revision
     step({key = 48+i})
     assert(session.last == "app econ " .. revision .. " quick " .. i)
-    assert(inbox.shortcut.status == "used" and inbox.shortcut.index == i and me.economy.pocket.water == 1)
+    assert(inbox.shortcut.status == "used" and inbox.shortcut.index == i and Kit.count(me.economy.pocket, "water") == 1)
     for _ = 1, 10 do step({held = 48+i}) end
     assert(count == i and inbox.keyRevision == me.economy.revision)
 end
@@ -111,7 +112,7 @@ f:action(me, "view", "ready")
 inbox:receive("econ key 7 busy")
 assert(inbox.shortcut.pending)
 f:send(me, session.last:sub(5))
-assert(not inbox.shortcut.pending and not me.economy.pocket.water)
+assert(not inbox.shortcut.pending and Kit.count(me.economy.pocket, "water") == 0)
 f:advance(1)
 local sent = #f.sent
 for _ = 1, 200 do step() end
@@ -119,10 +120,56 @@ assert(count == 9 and #f.sent == sent)
 
 -- Zero asks for the next weapon and shows the key the server chose.
 session.hold = false
-me.economy.pocket.knife, me.economy.order.pocket = 1, nil
+me.economy.pocket = Kit.fill("pocket", {knife = 1})
 f:action(me, "bind 5 knife", "bound")
 step({key = 48})
 assert(session.last:match(" draw$") and inbox.shortcut.status == "drawn" and inbox.shortcut.index == 5)
 step({key = 48})
 assert(inbox.shortcut.status == "holstered" and inbox.shortcut.index == 0 and not me.state.weapon)
+
+-- F picks up the bag in front and E looks into it. A bag behind the back keeps both keys free.
+local Bags = require("games.linden.economy.bags")
+local Service = require("games.linden.service")
+local shadow = session.players[1]
+shadow.x, shadow.z, shadow.yaw = 20, 20, 0
+me.x, me.z, me.yaw = 20, 20, 0
+local world, store = f.sim.world, f.sim.service.ground
+local bag = Bags.new("sports")
+assert(not store:book(me, me.economy, bag.key, {x = 20, z = 19, yaw = 0, floor = 0}, bag))
+f.sim.service:look()
+assert(inbox.ground[bag.key])
+local function open()
+    return Service.at(world, shadow, {managed = true, players = {shadow}, inbox = inbox})
+end
+local action, subject = open()
+assert(action == "pockets" and subject == bag.key)
+step({key = string.byte("E")})
+assert(client.editor.inventory.request == "view " .. bag.key)
+client.editor:finish()
+shadow.yaw = math.pi
+assert(not open())
+shadow.yaw = 0
+function session:action(data) f:send(me, data:sub(5)) end
+step({key = string.byte("F")})
+assert(Kit.worn(me.economy, "left").id == "sports" and not inbox.ground[bag.key] and not open())
+
+-- Without a free hand F gets into the car behind the bag. Without a car it tells why nothing happens.
+local blocking = Bags.new("suitcase")
+assert(not store:book(me, me.economy, blocking.key, {x = 20, z = 19, yaw = 0, floor = 0}, blocking))
+f.sim.service:look()
+local dispatched
+function session:action(data) dispatched = data end
+local fleet = f.sim.world.vehicles
+local near = fleet.nearest
+local function press(gear, car)
+    shadow.state.gear, dispatched = gear, nil
+    fleet.nearest = function() return car end
+    step({key = string.byte("F")})
+    return dispatched
+end
+local full, car = {left = "sports", right = "coffee"}, {id = 1}
+local lift = "app econ lift " .. blocking.key
+assert(press(nil, car) == lift and press({left = "sports"}, car) == lift)
+assert(press(full, car) == "ride" and press(full, nil) == lift)
+fleet.nearest, shadow.state.gear = near, nil
 input, window.focused = before, focused

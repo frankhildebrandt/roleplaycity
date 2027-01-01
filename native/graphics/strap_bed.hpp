@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <numbers>
 #include <unordered_map>
 #include <utility>
@@ -16,7 +17,7 @@
 namespace rpc {
 // Collects the finished clothes of one figure and lays straps, corsets and their fittings on top of them.
 // All coordinates are metres in the bind pose.
-class StrapBed {
+class StrapBed : public std::enable_shared_from_this<StrapBed> {
     static constexpr float cell = .03f, inward = .025f, outward = .075f, clearance = .0022f, flat = .004f;
     using Face = std::array<Offset, 3>;
     using Cells = std::unordered_map<long, std::vector<int>>;
@@ -86,6 +87,15 @@ class StrapBed {
                 for (int y = index(ay, cell); y <= index(by, cell); ++y)
                     for (int z = index(az, cell); z <= index(bz, cell); ++z) cells[key(x, y, z)].push_back(id);
         }
+    }
+
+    // How far the clothes stand out level along (x, z) between two heights, within a strip around that direction.
+    float reach(float x, float z, float low, float high, float half) const {
+        float most = 0;
+        for (const auto& face : faces)
+            for (const auto& p : face)
+                if (p.y >= low && p.y <= high && std::abs(p.z * x - p.x * z) <= half) most = std::max(most, p.x * x + p.z * z);
+        return most;
     }
 
     // Lift every point by the same smooth distance as its surroundings, as taut leather bridges small folds.

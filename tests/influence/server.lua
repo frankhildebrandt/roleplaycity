@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local Catalog = require("games.linden.influence.catalog")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
@@ -17,7 +18,7 @@ local function seen()
 end
 
 local function take(id, count)
-    p.economy.pocket, p.economy.hunger, p.economy.thirst = {[id] = count}, 0, 0
+    p.economy.pocket, p.economy.hunger, p.economy.thirst = Kit.fill("pocket", {[id] = count}), 0, 0
     return p.economy.revision
 end
 
@@ -27,10 +28,10 @@ for _, good in ipairs(Goods) do
     if good.seconds then
         local id, plain = good.id, Game.state.encode(p.state)
         local revision = take(id, 3)
-        f:action(p, "use pocket " .. id, "used")
-        f:action(p, "use pocket " .. id, "changed", revision)
-        f:action(p, "use pocket " .. id, "active")
-        assert(p.economy.pocket[id] == 2 and p.economy.remaining == good.seconds)
+        f:action(p, "use pocket 1", "used")
+        f:action(p, "use pocket 1", "changed", revision)
+        f:action(p, "use " .. Kit.at(p.economy.pocket, id), "active")
+        assert(Kit.count(p.economy.pocket, id) == 2 and p.economy.remaining == good.seconds)
         f:advance(1)
         assert(Catalog[seen()].id == id and #Game.state.encode(p.state) <= Protocol.stateLimit)
         local packet = Game.state.encode(p.state)
@@ -45,8 +46,8 @@ end
 
 -- Leaving pauses the effect, coming back shows it again. Another dose changes the look, then the figure collapses.
 take("beer", 1)
-p.economy.pocket.tide = 1
-f:action(p, "use pocket beer", "used")
+p.economy.pocket = Kit.fill("pocket", {beer = 1, tide = 1})
+f:action(p, "use pocket 1", "used")
 f:advance(30)
 f.sim:leave(p.id)
 f:advance(200)
@@ -54,7 +55,7 @@ p = f:join(1, "Nora")
 p.x, p.z = 0, 5
 f:advance(1)
 assert(Catalog[seen()].id == "beer" and p.economy.remaining == 89)
-f:action(p, "risk pocket tide", "danger")
+f:action(p, "risk pocket 2", "danger")
 f:advance(1)
 assert(Catalog[seen()].id == "tide")
 f:advance(Needs.delay)
