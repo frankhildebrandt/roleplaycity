@@ -4,7 +4,7 @@ Die Dateien unter [games/linden/gear](../games/linden/gear) zeichnen getragene, 
 
 ## Aufruf
 
-[gear/init.lua](../games/linden/gear/init.lua) trägt in `state.gear = {back = id, hip = id, left = id, right = id}` ein, was eine Figur an den vier Plätzen trägt. Leere Plätze fehlen. Die Maße und Preise der Taschen stehen in [luggage.lua](../games/linden/economy/luggage.lua), ihre Modelle und Griffe in [bags.lua](../games/linden/gear/bags.lua).
+[gear/init.lua](../games/linden/gear/init.lua) trägt in `state.gear = {back = id, hip = id, left = id, right = id}` ein, was eine Figur an den vier Plätzen trägt. Leere Plätze fehlen. Steckt im getragenen Holster eine Pistole, die gerade niemand in der Hand hält, steht in `state.holstered` `"pistol"`. Andere Spieler erfahren damit nur, was sie sehen können. Der übrige Inhalt von Holster und Taschen bleibt beim Server. Die Maße und Preise der Taschen stehen in [luggage.lua](../games/linden/economy/luggage.lua), ihre Modelle und Griffe in [bags.lua](../games/linden/gear/bags.lua).
 
 [appearance.lua](../games/linden/gear/appearance.lua) hat zwei Funktionen:
 
@@ -13,7 +13,7 @@ Appearance.wear(renderer, pose, motion, look, state, distance)
 Appearance.lying(renderer, spot, height, distance)
 ```
 
-- `wear` läuft in `Avatar:draw`. Nennt `state.holstered` die Pistole, steckt sie im Holster. Der Server überträgt dieses Feld noch nicht, das Holster ist deshalb im Spiel leer.
+- `wear` läuft in `Avatar:draw`. Nennt `state.holstered` die Pistole, steckt sie im Holster.
 - `lying` ruft [belongings.lua](../games/linden/ground/belongings.lua) für jede Tasche am Boden auf. `spot` ist `{id, x, z, yaw, floor}` und bleibt dieselbe Tabelle, solange die Tasche liegt, denn an ihr hängt die berechnete Lage. `height(x, z)` liefert den gezeichneten Boden derselben Etage.
 
 ## Was wann zu sehen ist

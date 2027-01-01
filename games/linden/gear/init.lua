@@ -6,14 +6,24 @@ local symbols = require("games.linden.symbols")
 -- What everybody sees of the things a person wears and holds: one article for each of the four places.
 local Gear = {}
 local size = 2 * #Luggage.places
+-- Follows the places when a pistol looks out of the holster.
+local pistol = "P"
 
--- Read the worn places once after every booking. The state only names kinds, never content.
+-- A holster leaves the grip of a pistol in sight. Whatever else is in there stays as unknown as in any other bag.
+local function holstered(bag)
+    for _, thing in pairs(bag and bag.slots or {}) do
+        if thing.id == "pistol" then return thing.id end
+    end
+end
+
+-- Read the worn places once after every booking. The state only names what everybody can see.
 function Gear.update(player)
     if player.dressed == player.economy then return end
     player.dressed = player.economy
     local gear = {}
     for slot, thing in pairs(player.economy.worn.slots) do gear[Luggage.places[slot]] = thing.id end
     player.state.gear = next(gear) and gear or nil
+    player.state.holstered = holstered(player.economy.worn.slots[Luggage.places.hip])
 end
 
 -- Whoever holds something can neither carry furniture nor climb. Say so instead of dropping anything.
@@ -43,6 +53,8 @@ function Gear.encode(state)
         empty = empty and index == 0
         codes[slot] = symbols[math.floor(index / 64)] .. symbols[index % 64]
     end
+    local drawn = Weapons[state.weapon]
+    if state.holstered and not (drawn and drawn.id == state.holstered) then codes[#codes + 1] = pistol end
     return empty and "" or "::" .. table.concat(codes)
 end
 
@@ -50,7 +62,8 @@ end
 function Gear.read(state, data)
     local rest, codes = data:match("^(.*)::([%w_%-]+)$")
     if not rest then return data end
-    if #codes ~= size then return end
+    local armed = #codes == size + 1 and codes:sub(-1) == pistol
+    if #codes ~= size and not armed then return end
     local gear = {}
     for slot, place in ipairs(Luggage.places) do
         local index = symbols.index[codes:byte(2*slot - 1)] * 64 + symbols.index[codes:byte(2*slot)]
@@ -59,8 +72,8 @@ function Gear.read(state, data)
             gear[place] = Goods[index].id
         end
     end
-    if not next(gear) then return end
-    state.gear = gear
+    if not next(gear) or armed and gear.hip ~= "holster" then return end
+    state.gear, state.holstered = gear, armed and "pistol" or nil
     return rest
 end
 

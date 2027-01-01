@@ -28,15 +28,16 @@ local function dress(player, body, fields)
     player.state.look = Look.encode(look)
 end
 
--- Show only what survives the way through the network.
+-- Show only what survives the way through the network. A pistol waits in every holster.
 local function wear(player, gear)
     player.economy.worn.slots = {}
     for place, id in pairs(gear) do
-        Kit.wear(player.economy, place, Goods[id].rank and Bags.new(id) or Bags.article(id))
+        Kit.wear(player.economy, place, Goods[id].rank and Kit.fill(id, id == "holster" and {pistol = 1} or {}) or Bags.article(id))
     end
     player.dressed = nil
     Gear.update(player)
-    player.state.gear = assert(State.decode(State.encode(player.state))).gear
+    local state = assert(State.decode(State.encode(player.state)))
+    player.state.gear, player.state.holstered = state.gear, state.holstered
 end
 
 -- Walk along the row and put down one bag after the other, as the inventory does it.

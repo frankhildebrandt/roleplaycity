@@ -2,12 +2,17 @@ local Bags = require("games.linden.gear.bags")
 local Catalogue = require("games.linden.economy.goods")
 local Climbing = require("games.linden.climbing")
 local Figure = require("tests.animation_figure")
+local Gear = require("games.linden.gear")
 local Goods = require("games.linden.gear.goods")
 local Ground = require("games.linden.gear.ground")
+local Kit = require("tests.luggage")
+local Look = require("games.linden.character.look")
 local Pendulum = require("games.linden.gear.pendulum")
 local Rotation = require("games.linden.character.animation.rotation")
 local Slots = require("games.linden.gear.slots")
+local State = require("games.linden.state")
 local Straps = require("games.linden.gear.straps")
+local Weapons = require("games.linden.combat.weapons")
 local kinds = {"pack", "suitcase", "briefcase", "sports", "shopping", "holster", "food"}
 
 local function exists(path)
@@ -50,6 +55,27 @@ for _, hidden in ipairs({{car = 1}, {climb = {}}, {bed = 1}, {ragdoll = {}}, {de
 end
 assert(Slots.worn({}) == nil and Slots.held({}, "left") == nil)
 assert((Straps.needed(nil) or "") == "" and Straps.needed({back = "pack"}) ~= Straps.needed({hip = "holster"}))
+
+-- Everybody sees a holstered pistol. What else a holster or a bag holds never leaves the server.
+local player = {id = 1, state = {look = Look.encode(Look.neutral()), mode = 2, wave = 0}}
+local function seen(holster, pack, weapon)
+    player.economy = {worn = Kit.fill("worn", {})}
+    Kit.wear(player.economy, "back", Kit.fill("pack", pack))
+    if holster then Kit.wear(player.economy, "hip", Kit.fill("holster", holster)) end
+    player.state.weapon = weapon and Weapons[weapon].index or nil
+    Gear.update(player)
+    local state = State.decode(State.encode(player.state))
+    assert(state.gear.back == "pack" and state.gear.hip == (holster and "holster" or nil))
+    return state.holstered
+end
+assert(seen({pistol = 1}, {}) == "pistol" and seen({pistol = 1, knife = 1}, {}, "knife") == "pistol")
+assert(not seen({}, {pistol = 1}) and not seen({knife = 1}, {}) and not seen(nil, {pistol = 1}))
+assert(not seen({pistol = 1}, {}, "pistol"), "A drawn pistol leaves its holster")
+seen({pistol = 1}, {})
+local code = State.encode(player.state)
+assert(State.decode(code) and not State.decode(code .. "P") and not State.decode(code:sub(1, -2) .. "Q"))
+player.state.gear.hip = nil
+assert(not State.decode(State.encode(player.state)), "No pistol without a holster")
 
 -- The swing stays bounded at any frame rate, comes to rest and forgets a teleport.
 for _, rate in ipairs({20, 60, 144}) do
