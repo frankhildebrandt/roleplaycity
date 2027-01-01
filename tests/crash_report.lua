@@ -25,7 +25,7 @@ local function crash(disk, fail, hidden)
             return true
         end),
     }
-    local ok, err = pcall(Client.run, {name = "U_private", host = "127.0.0.1", hidden = hidden})
+    local ok, err = pcall(Client.run, {name = "U_private", host = "127.0.0.1", port = 9, hidden = hidden})
     for _, undo in ipairs(restore) do undo() end
     assert(not ok)
     return err
