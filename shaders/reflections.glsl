@@ -48,10 +48,11 @@ vec3 reflectionAt(vec2 uv) {
 // The mirror image is only valid on its own level. Everything else reflects the plain sky.
 vec3 mirror(vec3 ray, vec2 shift, float blur, float dist) {
     vec3 sky = skyMirror(ray, reflectionPlane.y > 0.0 ? 0.0 : 0.6);
-    if (reflectionPlane.y <= 0.0) return withEcho(sky, ray, 0.02);
+    float rough = 0.02 + 0.10 * max(blur - 0.5, 0.0);
+    if (reflectionPlane.y <= 0.0) return withEcho(sky, ray, rough);
     float level = 1.0 - smoothstep(0.06, 0.30, abs(position.y - reflectionPlane.x));
     float range = 1.0 - smoothstep(45.0, 80.0, dist);
-    if (level * range <= 0.0) return withEcho(sky, ray, 0.02);
+    if (level * range <= 0.0) return withEcho(sky, ray, rough);
     // Only nearby reflective surfaces need the projected coordinates.
     vec3 screen = (viewProjection * vec4(offset, 1.0)).xyw;
     vec2 st = screen.xy / screen.z * vec2(0.5, -0.5) + 0.5 + shift;
