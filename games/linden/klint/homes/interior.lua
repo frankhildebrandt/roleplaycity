@@ -8,6 +8,7 @@ local Kinds = require("games.linden.klint.homes.kinds")
 local Level = require("games.linden.klint.homes.level")
 local Models = require("games.linden.klint.homes.models")
 local Plan = require("games.linden.klint.homes.plan")
+local Plates = require("games.linden.klint.homes.plates")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
 local Interior = {near=13,open=85,far=170}
@@ -189,11 +190,12 @@ function Interior:labels(fonts)
         if room.level then
             local b = room.b
             Cabin.label(fonts.bold,room.level)
-            for _,d in ipairs(b.plans[room.n].doors) do
-                local u,v,out = Level.Doors.plate(d)
+            local plan = b.plans[room.n]
+            for _,d in ipairs(plan.doors) do
+                local u,v,out = Plates.place(plan,d)
                 if u then
                     local x,z = b:point(u,v+out*0.012)
-                    fonts.bold:sign(d.unit.label,x,b.y+b.heights[room.n]+1.56,z,0.075,b.yaw+(out<0 and math.pi or 0),0xe6cf95,0.006)
+                    fonts.bold:sign(d.unit.label,x,b.y+b.heights[room.n]+Plates.above,z,0.075,b.yaw+(out<0 and math.pi or 0),0xe6cf95,0.006)
                 end
             end
         end
