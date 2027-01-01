@@ -260,6 +260,12 @@ function Scene:fov()
     return math.min(100, (self.graphics and self.graphics.fov or self.style.fov) + (self.widen or 0))
 end
 
+-- Tell the camera how much room the picture needs in front of a wall.
+function Scene:fit(camera)
+    local width, height = window.size()
+    camera:fit(self:fov(), width / math.max(height, 1))
+end
+
 -- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
 function Scene:mirror(player, actors, camera, time, climate, widest)
     if not self.mirrors or not self.renderer.beginGlass or camera.overview or camera.centerX then return false end
