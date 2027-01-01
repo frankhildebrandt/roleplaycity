@@ -34,4 +34,14 @@ end
 park("truck",131.2,12979.6,90,0x5b1f2a)
 park("truck",131.2,12989,90,0xd8cdb6)
 
+-- The machines on the boards of Highside Cycles, front wheels towards the counter.
+for _,p in ipairs(Sites) do
+    if p.kind=="cycles" then
+        for _,bike in ipairs({{"motorbike",7.3,0xd9a21f},{"motorbike",9.7,0x1d2328},{"moped",12.1,0xb33e29}}) do
+            local x,z = Sites.point(p,bike[2],-15.7)
+            park(bike[1],x,z,p.turn+24,bike[3])
+        end
+    end
+end
+
 return list

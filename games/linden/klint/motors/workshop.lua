@@ -42,21 +42,6 @@ function Workshop.rack(b,x,z)
     b:solid(x,1.23,z,4.14,2.46,0.936)
 end
 
--- Three boards of helmets, visors towards the shop floor.
-function Workshop.helmets(k,x,z)
-    if k.detail>1 then return end
-    local shells = {0xe9e3d2,0xb8321f,0x1d2328,0xd9a21f,0x2f5d73}
-    for row=0,2 do
-        k:box(x,0.55+row*0.62,z,3.2,0.05,0.5,iron)
-        for i=-3,3 do
-            local u,y = x+i*0.44,0.72+row*0.62
-            k:oval(u,y,z,0.14,0.15,0.165,10,shells[(i+row*2)%#shells+1])
-            k:box(u,y+0.015,z+0.115,0.2,0.09,0.1,0x14191d)
-        end
-    end
-    for s=-1,1,2 do k:box(x+s*1.6,1.1,z,0.06,2.2,0.5,iron) end
-end
-
 local function rollers(k,x,z)
     if k.detail>1 then return end
     for s=-1,1,2 do

@@ -46,6 +46,7 @@ end
 local function roof(b,p)
     local z = p.front-10.5
     b:wall(0,6.59,z,49.12,0.38,22.26,M.roof+0x464e50)
+    b:box(0,6.385,z,48,0.03,21,M.iron+0x3c4447)
     for _,x in ipairs({-17,-8,0,8,17}) do
         b:box(x,6.16,z,0.25,0.48,21,iron,2)
         for _,v in ipairs({z-4.5,z+5.88}) do

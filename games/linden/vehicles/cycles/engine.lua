@@ -39,7 +39,7 @@ local function exhaust(g)
     g:tube(-0.216,0.463,0.867, -0.217,0.466,0.873, 0.036,0.036,10,0x141d20)
 end
 
-return function(g, level, accent)
+return function(g, level, accent, bare)
     g:tube(-0.162,0.362,-0.015, 0.162,0.362,-0.015, 0.152,0.152,level == 0 and 16 or 8,black)
     if level ~= 0 then
         g:box(0, 0.537, -0.143, 0.296, 0.277, 0.2, steel, 0, -0.37)
@@ -50,5 +50,5 @@ return function(g, level, accent)
     end
     cylinders(g)
     covers(g, accent)
-    exhaust(g)
+    if not bare then exhaust(g) end
 end

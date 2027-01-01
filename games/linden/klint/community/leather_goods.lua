@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local loft = require("games.linden.scenery.city.loft")
 local black,copper,tin = 0x1b1a20,0xc9764a,0xcfd6dd
 local silver = M.lacquer+0x9aa1a9
 local cloths = {
@@ -51,29 +52,9 @@ function Goods.neon(k,x,y,z,size)
     k:rod(upper[1],upper[2],z+0.04,lower[1],lower[2],z+0.04,0.02,0x01ff8a4c,4)
 end
 
-local function facet(k,low,high,a,b,color)
-    local function point(ring,angle)
-        return ring[2]*math.cos(angle),ring[1],ring[3]*math.sin(angle)
-    end
-    local x,y,z = point(low,b)
-    local u,v,w = point(high,a)
-    local p,q,r = point(low,a)
-    k:tri(x,y,z,p,q,r,u,v,w,color)
-    p,q,r = point(high,b)
-    k:tri(x,y,z,u,v,w,p,q,r,color)
-end
-
-local function turned(k,rings,color)
-    local start = k.g.smooth and k.g:triangles()
-    for j=1,#rings-1 do
-        for n=1,12 do facet(k,rings[j],rings[j+1],(n-1)*math.pi/6,n*math.pi/6,color) end
-    end
-    if start then k.g:smooth(50,start) end
-end
-
 -- An empty corset with a closed lining, a busk with four clasps and a bound top edge.
 function Goods.corset(k,i)
-    turned(k,cut,Goods.cloth(i))
+    loft(k,cut,Goods.cloth(i))
     k:oval(0,0.352,0,0.15,0.012,0.104,12,black)
     k:oval(0,0.008,0,0.142,0.012,0.09,12,black)
     if k.detail>0 then return end
@@ -89,7 +70,7 @@ function Goods.bust(k,height,i)
     k:post(0,0,0,0.13,0.016,tin,0.13,20)
     k:post(0,0,0,0.013,height,tin,0.013,8)
     local form = k:at(0,height,0)
-    turned(form,torso,silver)
+    loft(form,torso,silver)
     k:oval(0,height-0.06,0,0.148,0.012,0.096,12,silver)
     k:oval(0,height+0.68,0,0.05,0.016,0.05,12,copper)
     Goods.corset(form,i)
