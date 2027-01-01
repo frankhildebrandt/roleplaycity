@@ -43,7 +43,7 @@ dort vier Sekunden lang.
 
 ## Fünf Tauchorte
 
-Öffne **Tab → Unterhaltung**, wähle eines der letzten fünf Ziele
+Öffne **M → Unterhaltung**, wähle eines der letzten fünf Ziele
 und bestätige mit **Eingabe**. Du startest am Ufer nahe dem Verleih.
 
 Die [Ortsliste](../games/linden/places/dives.lua) enthält die trockenen
