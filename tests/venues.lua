@@ -62,12 +62,12 @@ end
 local fixedSites = {
     {"deichhaus", 13}, {"kuestenvilla", 23}, {"moewenhof", 33},
     {"lotsenreihe", 31}, {"zwillingshaus", 45}, {"gaengeviertel", 29},
-    {"pizzeria", 28}, {"zweitfaden", 3},
+    {"pizzeria", 28}, {"zweitfaden", 3}, {"lindwurm", 3},
 }
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 28)
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 29)
 local sites = {}
 for i, target in ipairs(Atlas.venues) do sites[target.id] = objects.venues[i] end
-for i, id in ipairs({"waescherei", "pizzeria", "zweitfaden"}) do
+for i, id in ipairs({"waescherei", "pizzeria", "zweitfaden", "lindwurm"}) do
     assert(Atlas.venues[25 + i] == Atlas.targets[id], id)
 end
 for _, entry in ipairs(fixedSites) do

@@ -52,10 +52,13 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **M** und **→**. 
 | 26 | [Wäscherei Wattfein](waescherei.md) | Osttor | 5 |
 | 27 | [Pizzeria Glutmöwe](pizzeria.md) | Färbergasse | 28 |
 | 28 | [Zweitfaden](zweitfaden.md) | Innenstadt, Kanalweg | 3 |
+| 29 | [Lindwurm-Apotheke](lindwurm.md) | Nordwall, Ecke Marktgasse | 3 |
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 
 Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **E** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **E** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
+
+In der **Lindwurm-Apotheke** am Nordwall gibt es [Verband und Wundsalbe](waffen.md#verletzungen-versorgen). Durch die Scheibe neben der Theke siehst du in die Rezeptur.
 
 Die sechs Wohnziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
 
@@ -81,7 +84,7 @@ In Lindenstadt liegen hinter dem Nordwall Backsteinspeicher und Kontorhäuser. A
 
 Die [132 Häuserzeilen](../games/linden/island/rows) ergänzen 511 Häuser, davon 122 mit Ladenfront und einer Leuchte am Eingang. Ihre Höfe, Ladeflächen und Zugänge teilen sich den Platz mit Gärten. Je nach Lage und Pflegezustand zeigen sich helle Ablagerungen in den Klinkerfugen, ausgeblichenes Holz, abgeplatzter Putz und Rost an den Hallentoren. Feuchtigkeit sammelt sich besonders an Sockeln und unter Fallrohren. Die [Oberflächen](../shaders/facade.glsl) bleiben beim Wechsel der Sichtweite am Gebäude verankert.
 
-An den bisherigen 19 Straßen stehen außerdem 115 Ladenfassaden und 113 Wohnhäuser. Durch die [Fenster](fenster.md) sieht man in eingerichtete Räume. Die Fassaden bleiben geschlossen. Die begehbaren Ziele findest du in der Tabelle oben. Die [Straßen](strassen.md) haben unter anderem abgesenkte Bordsteine, Inseln für Fußgänger und [Baumreihen](alleen.md). Marktstände, Fahrräder und Vorgärten gehören zum [Inventar der Straßen](inselgut.md).
+An den bisherigen 19 Straßen stehen außerdem 114 Ladenfassaden und 112 Wohnhäuser. Durch die [Fenster](fenster.md) sieht man in eingerichtete Räume. Die Fassaden bleiben geschlossen. Die begehbaren Ziele findest du in der Tabelle oben. Die [Straßen](strassen.md) haben unter anderem abgesenkte Bordsteine, Inseln für Fußgänger und [Baumreihen](alleen.md). Marktstände, Fahrräder und Vorgärten gehören zum [Inventar der Straßen](inselgut.md).
 
 Bei den [Häuserzeilen](inselarchitektur.md) haben wir uns unter anderem die niedrigen Zäune und den Blumenschmuck in [Nieblum](https://budgettraveller.org/things-to-do-in-fohr/), die Ladeneingänge und Fahrräder auf [Norderney](https://www.nomo-norderney.de/fussgaengerzone-ist-erst-einmal-vom-tisch/) sowie die auskragenden Ladenschilder auf [Nantucket](https://www.touropia.com/most-beautiful-main-streets-across-america/) angesehen. Die Geometrie, Schilder und Läden sind eigene Entwürfe für Lindenholm.
 

@@ -5,7 +5,7 @@ local Places = {}
 -- Targets are the actual registers, counters and reception desk, in metres from the venue threshold.
 local function counter(id, x, z, label, stock)
     local site = targets[id]
-    local origin = site and site.origin or {x = 0, z = 0, yaw = 0}
+    local origin = site and (site.house or site.origin) or {x = 0, z = 0, yaw = 0}
     local c, s = math.cos(math.rad(origin.yaw)), math.sin(math.rad(origin.yaw))
     local place = {
         id = id, name = site and site.name or "Café Linde", label = label, stock = stock,
@@ -18,6 +18,7 @@ counter("cafe", .88, -7.52, "Kasse am Lindenkai", {"pastry", "coffee", "water"})
 counter("shop", 3.94, -1.886, "Kasse rechts · Bankservice", {"water", "apple", "bread", "pack"})
 counter("restaurant", -2.52, -2.04, "Empfang links", {"stew", "water", "coffee"})
 counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer"})
+counter("lindwurm", -4.35, -4.35, "Theke vor der Schubladenwand", {"bandage", "salve", "water"})
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})

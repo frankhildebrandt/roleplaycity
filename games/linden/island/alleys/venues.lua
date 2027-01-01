@@ -11,6 +11,13 @@ return function(plan)
     walk(-63.25, 51.5, -44.75, 55.2)
     walk(-55.45, 55.2, -52.55, 55.6)
 
+    -- The corner of Nordwall and Marktgasse in front of the pharmacy, and its yard door onto the rear lane.
+    walk(4, -180.95, 24, -176.7)
+    walk(20.8, -180.95, 27.6, -174.8)
+    walk(22.7, -177, 27.6, -173.4)
+    walk(24, -173.5, 27.6, -166.3)
+    walk(5.94, -166.4, 7.54, -165.4)
+
     -- Clinic wing, service door and lake house.
     walk(-126, -126.05, -124.5, -124.19)
     walk(-3564, -722.2, -3556.95, -720.88)

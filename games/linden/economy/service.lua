@@ -1,3 +1,4 @@
+local Care = require("games.linden.combat.care")
 local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
 local Conditions = require("games.linden.economy.conditions")
@@ -124,8 +125,11 @@ local function request(exchange, player, here, data)
     if drawn then return drawn end
     if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end
     local status = Actions.apply(draft, here, action)
+    local remedy = status == "used" and Care.remedy(player, action)
+    local refusal = remedy and Care.refuse(player)
+    if refusal then return refusal end
     if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
-    return status
+    return remedy and Care.begin(player, remedy) or status
 end
 
 -- "draw" stands for the key of the next weapon on the quick bar. Behind the last one it stays and empties the hand.

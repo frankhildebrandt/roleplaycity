@@ -44,6 +44,16 @@ for _, meal in ipairs({
     Goods[#Goods+1] = meal
 end
 
+-- Care speeds up the natural healing for a while. It never closes a wound at once.
+for _, remedy in ipairs({
+    {id = "bandage", name = "Verband", price = 690, grams = 60,
+     care = {times = 4, seconds = 30, verb = "Anlegen"}},
+    {id = "salve", name = "Wundsalbe", price = 1150, grams = 80,
+     care = {times = 2, seconds = 120, verb = "Auftragen"}},
+}) do
+    Goods[#Goods+1] = remedy
+end
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good

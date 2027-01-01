@@ -31,7 +31,6 @@ end
 local function north(p)
     p:front(-87.5, -172, 8.09, "wall", "hedge")
     p:front(-70, -172, 8.01, "wall", "fence", -4.7)
-    p:front(47, -172, 8.21, "wall", "wall")
     p:front(64.5, -172, 8.05, "fence", "wall", 6.7)
     p:border("bed", 86.31, -179.53, 4.5)
     p:front(150, -172, 8.05, "wall", "fence", 8.2)

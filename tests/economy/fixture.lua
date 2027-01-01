@@ -71,6 +71,8 @@ function Fixture:visit(p, id)
     local site = Places[id]
     if id == "pizzeria" then
         p.x, p.z = site.x - 1.52, site.z
+    elseif id == "lindwurm" then
+        p.x, p.z = site.x, site.z - 1.1
     else
         p.x, p.z = site.x, site.z + ((id == "shop" or id == "klintvane") and 1 or 1.52)
     end

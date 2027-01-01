@@ -44,7 +44,7 @@ for _, area in ipairs({"neighbours", "rows"}) do
         end
     end
 end
-assert(names == 237 and marks == 42)
+assert(names == 236 and marks == 42)
 
 local fixtures = require("games.linden.scenery.city.fixtures")
 require("games.linden.scenery.city.plan")(function(kind, x, z, degrees, name)

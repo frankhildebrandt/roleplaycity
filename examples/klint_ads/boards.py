@@ -98,3 +98,34 @@ def thornvane():
     type_at(d, (303, 327), "Bei jedem Wetter.", 43, cream, ITALIC)
     type_at(d, (303, 418), "17   C H A I N   S T R E E T", 21, "#dcc58d")
     return image
+
+
+def tansy():
+    """An ice cream soda with the house capsule leaning in the glass like a straw."""
+    plum, yellow, cream, rose, syrup = "#472443", "#f5cb45", "#f3e9d8", "#e39a93", "#a8382c"
+    image, d = stock(plum, wide=True)
+    d.circle((868, 262), 218, "#5d3458")
+    # Two thick strokes with round ends form the capsule. The glass covers its lower half.
+    for a, b, colour in (((905, 246), (976, 134), cream), ((976, 134), (1026, 56), yellow)):
+        d.line((*a, *b), colour, 78)
+    d.circle((1026, 56), 39, yellow)
+    d.line((984, 100, 1014, 53), "#fae39a", 11)
+    d.polygon([(738, 208), (984, 208), (922, 424), (800, 424)], rose)
+    d.polygon([(746, 236), (976, 236), (968, 264), (754, 264)], "#eeb6ac")
+    for x, y, r in ((792, 196, 52), (930, 194, 50), (862, 176, 60)):
+        d.circle((x, y), r, cream)
+    d.polygon([(806, 156), (918, 156), (934, 192), (906, 184), (888, 212), (866, 186), (838, 206), (820, 182),
+               (796, 194)], syrup)
+    d.circle((846, 118), 25, "#c8202d")
+    d.line([(848, 95), (838, 66), (812, 50)], "#8fb56a", 6)
+    for x, y, r in ((812, 318, 9), (868, 294, 7), (902, 346, 10), (846, 376, 7), (884, 398, 5)):
+        d.circle((x, y), r, outline="#f8dcd2", width=3)
+    d.line((766, 226, 816, 408), "#f8dcd2", 7)
+    d.rectangle((846, 424, 876, 458), cream)
+    d.rounded_rectangle((790, 456, 932, 472), 8, cream)
+    type_at(d, (316, 148), "Tansy Drugs", 92, yellow)
+    d.line((70, 222, 562, 222), yellow, 4)
+    type_at(d, (316, 284), "Erste Hilfe.", 56, cream)
+    type_at(d, (316, 352), "Zweite Kugel.", 56, cream)
+    type_at(d, (316, 436), "23   C I V I C   A V E N U E", 22, yellow)
+    return image
