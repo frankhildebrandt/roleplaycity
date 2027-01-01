@@ -1,0 +1,4 @@
+interface:
+  display_name: "RoleplayCity · Bauordner auf NVMII"
+  short_description: "Bauordner auf die externe Platte legen"
+  default_prompt: "Lege mit $roleplaycity-buildstore den Bauordner dieser Arbeitskopie auf die Platte NVMII."
