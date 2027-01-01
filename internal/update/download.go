@@ -2,11 +2,12 @@ package update
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/frankhildebrandt/roleplaycity/internal/fault"
 )
 
 type source struct {
@@ -15,18 +16,17 @@ type source struct {
 	progress    func(int64, int64)
 	mu          sync.Mutex
 	done, total int64
+	stall       time.Duration
 }
 
 func newSource(o Options) *source {
-	s := &source{base: o.BaseURL + "/update/", token: o.Token, progress: o.Progress}
+	s := &source{base: o.BaseURL + "/update/", token: o.Token, progress: o.Progress, stall: time.Minute}
 	if o.Client != nil {
 		s.client = *o.Client
 	}
 	s.client.Jar = nil
 	s.client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	if s.client.Timeout <= 0 || s.client.Timeout > 5*time.Minute {
-		s.client.Timeout = 5 * time.Minute
-	}
+	s.client.Timeout = 0
 	return s
 }
 
@@ -37,7 +37,7 @@ func (s *source) get(ctx context.Context, path string) (*http.Response, error) {
 	}
 	req.Header.Set("Authorization", "Bearer "+s.token)
 	req.Header.Set("Accept-Encoding", "identity")
-	resp, err := s.client.Do(req)
+	resp, err := s.send(req)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (s *source) get(ctx context.Context, path string) (*http.Response, error) {
 		return nil, ErrUnauthorized
 	default:
 		resp.Body.Close()
-		return nil, errors.New("Update nicht verfügbar")
+		return nil, fault.Status(resp.StatusCode)
 	}
 }
 

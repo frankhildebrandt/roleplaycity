@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/netip"
@@ -9,6 +10,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+
+	"github.com/frankhildebrandt/roleplaycity/internal/fault"
 )
 
 var loopback = netip.MustParseAddr("127.0.0.1")
@@ -23,7 +26,7 @@ var (
 )
 
 // Play runs the local game while the session is alive. The caller must stop the
-// game when the callback context is canceled.
+// game when the callback context is canceled. ErrInterrupted reports a connection lost during the game.
 func (s Session) Play(ctx context.Context, baseURL string, run func(context.Context, int) error) error {
 	return s.play(ctx, baseURL, run, httpClient())
 }
@@ -34,7 +37,7 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 	}
 	udp, err := net.ListenUDP("udp4", &net.UDPAddr{IP: loopback.AsSlice()})
 	if err != nil {
-		return errConnection
+		return err
 	}
 	defer udp.Close()
 	header := http.Header{"Authorization": {"Bearer " + s.Token}}
@@ -44,9 +47,9 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 			return parent.Err()
 		}
 		if resp != nil {
-			return statusError(resp.StatusCode)
+			return errors.Join(statusError(resp.StatusCode), fault.Status(resp.StatusCode))
 		}
-		return errConnection
+		return err
 	}
 	defer ws.CloseNow()
 	ctx, cancel := context.WithCancel(parent)
@@ -65,7 +68,7 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 		return parent.Err()
 	}
 	if interrupted {
-		return errConnection
+		return ErrInterrupted
 	}
 	return err
 }

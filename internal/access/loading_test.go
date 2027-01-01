@@ -71,7 +71,7 @@ func TestLoadingKeepsTunnelOpen(t *testing.T) {
 		<-live.Done()
 		return live.Err()
 	}, x.api)
-	if !errors.Is(err, errConnection) || time.Since(stopped) > 3*time.Second {
+	if !errors.Is(err, ErrInterrupted) || time.Since(stopped) > 3*time.Second {
 		t.Fatalf("silent connection: %v after %v", err, time.Since(stopped))
 	}
 }
