@@ -29,7 +29,7 @@ local function bin(k) if k.detail<3 then Street.bin(k,{seed=5}) end end
 
 -- The night buses of Ironhook leave from a gap between the warehouses. The stop itself stays clear in front.
 return function(site)
-    local x,z = -131.6,12709.4
+    local x,z = -131.6,12706.4
     site.part(platform,x,z,0)
     site.part(bench,x-0.5,z-0.2,180).y = 0.07
     site.solid(x-0.5,z-0.2,2.65,0.84,0.95)
