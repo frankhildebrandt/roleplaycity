@@ -151,6 +151,18 @@ local function windscreen(body)
     Glass.screen(body.g, at(foot[1]-s.windscreen.margins[2], low[2]), at(head[1]-s.windscreen.margins[2], high[#high][2]))
 end
 
+-- Plain metal instead of a window.
+local function blind(body, loops)
+    local middle, n = {}, #loops[1]
+    for i = 1, n do middle[i] = {0, 0} end
+    for _, p in ipairs(loops[#loops]) do
+        for i = 1, n do middle[i] = {middle[i][1] + p[1]/n, middle[i][2] + p[2]/n} end
+    end
+    loops[#loops+1] = middle
+    body:ring("house", loops, body.paint)
+    body:ring("house", {body.sink(middle, 0.034), body.sink(loops[1], 0.034)}, lining)
+end
+
 -- The small window behind the doors.
 local function quarter(body)
     local s, hull = body.shape, body.hull
@@ -159,6 +171,7 @@ local function quarter(body)
     local shape = {{q[1],s.belt}, {q[4],s.belt}, {q[3],hull.eaves(q[3])}, {q[2]-0.005,hull.eaves(q[2])}}
     local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
+    if q.blind then return blind(body, loops) end
     window(body, loops,
         smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
 end

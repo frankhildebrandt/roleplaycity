@@ -14,13 +14,19 @@ local function skirting(hull, z, step, floor)
     return across > 0 and hull.hub + math.sqrt(across) or floor + 0.026
 end
 
--- The shelf behind the bench reaches back to the foot of the rear window.
+-- The wall behind the seats.
+local function bulkhead(s)
+    return s.seats.bench and s.seats.bench[3] + 0.315 or s.boot.heel
+end
+
+-- The shelf behind the bench reaches back to the foot of the rear window and closes the slit
+-- below it.
 local function shelf(body)
     local s, rows = body.shape, {}
-    local y, z, count = s.belt - 0.03, s.seats.bench[3] + 0.29, body:steps(8, 3)
+    local y, z, count = s.belt - 0.03, bulkhead(s) - 0.025, body:steps(8, 3)
     for i = 0, count do
         local p = body.hull:at("house", 3 + 2*i/count, 0, 0.02)
-        rows[i+1] = {{p[1], y, p[3]}, {p[1], y, z}}
+        rows[i+1] = {{p[1], p[2] + 0.015, p[3]}, {p[1], y, p[3]}, {p[1], y, z}}
     end
     body:grid(rows, dark)
 end
@@ -68,7 +74,8 @@ function Inside.build(body)
     if body.near then pillar(body) end
     local low = floor + 0.026
     local high = s.boot and s.belt - 0.03 or low + 0.62
-    g:box(0, (low+high)/2, s.seats.bench[3] + 0.315, 2*s.arch.rear - 0.03, high-low, 0.02, dark)
+    local wide = s.bed and s.lining or s.arch.rear
+    g:box(0, (low+high)/2, bulkhead(s), 2*wide - 0.03, high-low, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
     g:box(0, floor + 0.021, 0, 0.94, 0.11, -2*s.front - 0.28, dark)
     g:box(0, floor, 0, 2*s.width - 0.17, 0.05, sill, dark)

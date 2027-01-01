@@ -63,7 +63,7 @@ return function(body)
         local _, corner = hull:rim(hull:across(sign, hull.flat))
         local _, side = hull:rim(sign < 0 and hull.fore or hull.aft)
         local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
-        body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
+        body:grid({{middle, foot}, {corner, post}, {side, door}}, sign > 0 and s.bed and dark or body.paint, sign > 0)
     end
     body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
     local lamp = s.headlamp

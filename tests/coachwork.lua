@@ -96,11 +96,11 @@ local function skin(mesh, slack, car)
             end
             closed(mesh, slack, 3, 1, x, y, hull:wall(hull:across(1, x), y)[3])
         end
-        local function above(from, to, step, surface)
-            for z = from, to, step do closed(mesh, slack, 2, 1, z, x, hull[surface](hull, x, z)[2]) end
+        local function above(from, to, step, surface, deep)
+            for z = from, to, step do closed(mesh, slack + (deep or 0), 2, 1, z, x, hull[surface](hull, x, z)[2]) end
         end
         above(shape.front + shape.corner + 0.0617, shape.bonnet.rear - 0.04, 0.0611, "deck")
-        if shape.boot and x < shape.boot.window[1] then above(shape.boot.window[2] + 0.01, shape.rear - 0.15, 0.0311, "deck") end
+        if shape.boot and x < shape.boot.window[1] then above(shape.boot.window[2] + 0.01, shape.rear - 0.15, 0.0311, "deck", shape.bed and 0.49) end
         if x < shape.cabin.width - 0.12 then
             above(shape.cabin.front + 0.1237, shape.cabin.rear - 0.12, 0.0971, "roof")
         end
@@ -176,7 +176,7 @@ local function fittings(mesh, car, mount)
 end
 
 -- The driver sees the road ahead and aside, and the dashboard meets the instruments. The cockpit of the coachwork
--- leaves room for the legs.
+-- leaves room for the legs, as far as the front wheel lets it.
 local function cabin(mesh, car)
     local x, y, z = car.seatX, car.seatY, car.seatZ
     for _, height in ipairs({1.176, 1.28}) do
@@ -190,8 +190,10 @@ local function cabin(mesh, car)
         assert(dash and dash <= z-0.612 and dash > z-0.79, "The instruments hang in the air or behind the dashboard")
     end
     if not car.coach.trim then return end
-    local wall = first(mesh.faces, 3, 1, x-0.196, y+0.262, z-0.55)
-    assert(wall and z - wall > 1.04, ("The left leg has only %.3f m"):format(z - (wall or z)))
+    local function room(side) return z - first(mesh.faces, 3, 1, x + side*0.196, y+0.262, z-0.4) end
+    local wheel = z + car.axle - car.coach.arch.radius - 0.02
+    assert(room(-1) > math.min(1.04, wheel), ("The left leg has only %.3f m"):format(room(-1)))
+    assert(room(1) > math.min(1.04, z - car.coach.cabin.cowl - 0.04), ("The right leg has only %.3f m"):format(room(1)))
 end
 
 for kind, car in ipairs(models) do

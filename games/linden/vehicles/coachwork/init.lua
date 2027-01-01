@@ -6,6 +6,7 @@ local Deck = require("games.linden.vehicles.coachwork.deck")
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Fittings = require("games.linden.vehicles.coachwork.fittings")
 local Flank = require("games.linden.vehicles.coachwork.flank")
+local Gear = require("games.linden.vehicles.coachwork.gear")
 local House = require("games.linden.vehicles.coachwork.house")
 local Inside = require("games.linden.vehicles.coachwork.inside")
 local Lamps = require("games.linden.vehicles.coachwork.lamps")
@@ -44,6 +45,7 @@ local function shape(spec, level)
     Bumper.build(body)
     Fittings.build(body, flank)
     if spec.coach.cladding then cladding(body) end
+    if spec.coach.gear then Gear.build(body) end
     if spec.coach.rails then rails(body) end
     if spec.coach.visor then Visor.build(body) end
     Inside.build(body)

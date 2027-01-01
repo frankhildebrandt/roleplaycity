@@ -116,6 +116,11 @@ function Ends.gate(body)
     return line, pieces
 end
 
+-- The metal above the lamps, from the joint at this distance from the middle to the flank. It may go around the corner.
+function Ends.pieces(body, from)
+    return body:steps(math.max(2, math.ceil((body.hull.reach-from) / 0.07)), 2)
+end
+
 function Ends.tail(body)
     local s, hull = body.shape.gate, body.hull
     local line, joint = Ends.gate(body)
@@ -137,7 +142,11 @@ function Ends.tail(body)
     plate(body, 1, xs, ys)
     local outside = joint[#joint][1]
     local above = spread(s.lamps, top, body:steps(8, 3))
-    plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + reach)/2 end, sink = 0}, reach}, above)
+    local corner, pieces = {}, Ends.pieces(body, line(top))
+    for i = 0, pieces do
+        corner[i+1] = {function(y) return outside(y) + (reach-outside(y))*i/pieces end, sink = 0}
+    end
+    plate(body, 1, corner, above)
     return box(line(s.low) + gap, s.low - gap, reach, s.lamps)
 end
 

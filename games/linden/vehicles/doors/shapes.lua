@@ -64,18 +64,6 @@ local function touring(s)
     return list
 end
 
--- The seams of the taller cars stand upright up to the panel and lean above it.
-local function utility(s, seams, belt, inner, panes, slide)
-    local list = {}
-    for i = 2, #seams do
-        local front, rear, glass = seams[i-1], seams[i], panes[i-1]
-        list[i-1] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, s.sill + 0.1, belt, inner),
-            pane({glass[1], glass[2]}, {glass[4], glass[3]}, belt, glass[5], inner, glass[6]))
-    end
-    if slide then list[2].way, list[2].turn = "slide", 1.02 end
-    return list
-end
-
 -- Without a roof the panel ends in the open, above the edge of the body.
 local function open(s, inner)
     local front, rear = s.stripeZ - s.stripeLength/2 - 0.021, s.stripeZ + s.stripeLength/2 + 0.021
@@ -121,11 +109,7 @@ end
 
 local builders = {
     coach, coach, coach, touring, coach,
-    function(s)
-        return utility(s, {{-0.972,-1.052}, {0.244,0.256}}, {1.212, 1.212}, 0.855,
-            {{-1.02, -0.68, 0.05, 0.08, 1.79, 0.77}})
-    end,
-    coach,
+    coach, coach,
     lorry, bus,
     function(s) return open(s, 0.708) end,
     function(s) return open(s, 0.708) end,

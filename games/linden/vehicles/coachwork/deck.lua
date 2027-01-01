@@ -1,7 +1,10 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
+local Bed = require("games.linden.vehicles.coachwork.bed")
+local Ends = require("games.linden.vehicles.coachwork.ends")
 local boot = require("games.linden.vehicles.coachwork.boot")
 local lid = require("games.linden.vehicles.coachwork.lid")
--- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the boot.
+-- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the
+-- boot or the bed.
 local Deck = {}
 
 -- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
@@ -39,8 +42,9 @@ local function tail(body)
     local gate = body.shape.gate
     local columns = middle(body, 1, gate.side[#gate.side][2], body:steps(5, 2))
     local from = columns[#columns].x
-    for i = 1, 2 do
-        local x = from + (body.hull.reach-from)*i/2
+    local pieces = Ends.pieces(body, gate.side[#gate.side][2])
+    for i = 1, pieces do
+        local x = from + (body.hull.reach-from)*i/pieces
         local u = body.hull:across(1, x)
         columns[#columns+1] = {high = u, edge = u, sink = 0, x = x}
     end
@@ -86,7 +90,8 @@ function Deck.build(body, flank)
     local rear, s = tail(body), body.shape.bonnet
     edge(body, rear)
     lid(body, front, s.front, s.side, s.rear)
-    if body.shape.boot then boot(body, flank, rear) end
+    if body.shape.bed then Bed.build(body, flank, rear)
+    elseif body.shape.boot then boot(body, flank, rear) end
     wing(body, flank, body:steps(Joint.edge, 0))
     cowl(body, body:steps(Joint.edge, 0))
 end

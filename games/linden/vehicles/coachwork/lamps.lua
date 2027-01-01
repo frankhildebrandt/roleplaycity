@@ -82,14 +82,14 @@ local function band(body, field)
         Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, chrome)
         fill(inset(s.corners, 0.01), 0.004, black)
         for _, u in ipairs(s.units) do fill(Ends.box(u[1]-0.8*u[3], u[2]-0.8*u[3], u[1]+0.8*u[3], u[2]+0.8*u[3]), 0.001, tints.white) end
-        return fill(s.amber, 0.001, tints.clear)
+        return fill(s.amber, 0.001, s.orange and tints.amber or tints.clear)
     end
     Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, chrome)
     Ends.ring(body, -1, {at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
     for _, unit in ipairs(s.units) do bowl(body, unit, floor) end
-    fill(s.line, 0.008, 0x3df4f6f8)
-    fill(s.amber, 0.011, tints.clear)
+    if s.line then fill(s.line, 0.008, 0x3df4f6f8) end
+    fill(s.amber, 0.011, s.orange and tints.amber or tints.clear)
     fill(inset(s.corners, 0.006), 0.001, Glass.clear)
 end
 

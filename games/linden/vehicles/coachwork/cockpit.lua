@@ -87,12 +87,18 @@ local function mirror(body)
     body.g:box(0, p[2]+0.04, p[3]+0.05, 0.022, 0.05, 0.03, dark)
 end
 
--- The wall before the feet, which meets the lining of the doors at both ends.
+-- The wall before the feet, which meets the lining of the doors at both ends. Where the seats stand between the wheels
+-- it steps forward in the middle and leaves low housings for them below the dashboard.
 local function footwell(body)
     local spec, s = body.spec, body.shape
-    local x, z, low, high = s.lining, 0.051 - spec.axle + spec.radius, spec.seatY + 0.2, s.belt - 0.03
+    local x, z, low, high = s.lining, 0.03 - spec.axle + spec.radius, spec.seatY + 0.2, s.belt - 0.03
     local back = math.max(z, s.cabin.cowl + s.cabin.post)
-    body:grid({{{0,low,z}, {0,high,z}}, {{x,low,z}, {x,high,z}}, {{x,low,back}, {x,high,back}}}, dark, true)
+    local ahead, rows = math.min(z, math.max(s.cabin.cowl + 0.03, spec.seatZ - 1.05)), {}
+    local top = z > spec.seatZ - 0.73 and spec.seatY + 0.7 or high
+    for i, p in ipairs({{0,ahead,high}, {s.arch.front,ahead,high}, {s.arch.front,z,top}, {x,z,top}, {x,back,top}}) do
+        rows[i] = {{p[1],low,p[2]}, {p[1],top,p[2]}, {p[1],p[3],ahead}}
+    end
+    body:grid(rows, dark, true)
 end
 
 function Cockpit.build(body)

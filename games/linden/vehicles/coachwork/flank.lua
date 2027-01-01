@@ -49,6 +49,13 @@ local function snap(list, z)
     best.high, best.edge = z, z
 end
 
+-- The bed of a pick-up stands apart from the cab. Returns where its own wall begins.
+local function gap(list, s, near, from)
+    for _, z in ipairs({from, s.boot.heel}) do list[#list+1] = seam(s, {z, z}, 0, 0) end
+    Joint.insert(list, s.boot.front, near, function(z, sink) return seam(s, {z, z}, 0, sink) end)
+    return s.boot.front + 0.03
+end
+
 function Flank.columns(body)
     local hull, s, near, list = body.hull, body.shape, body.near, {}
     Joint.insert(list, hull:across(-1, s.bonnet.front), near, function(u, sink) return upright(s, u, sink) end)
@@ -73,8 +80,10 @@ function Flank.columns(body)
     for _, column in ipairs(list) do
         column.door = not column.wheel and column.low[1] > s.doors[1].front[1] - 0.004
     end
-    arch(list, hull, 1, s.doors[#s.doors].rear[2] + 0.03, hull.aft - 0.1, body:steps(15, 8))
-    if s.boot then
+    local from = s.doors[#s.doors].rear[2] + 0.03
+    if s.bed then from = gap(list, s, near, from) end
+    arch(list, hull, 1, from, hull.aft - 0.1, body:steps(15, 8))
+    if s.boot and not s.bed then
         snap(list, s.boot.heel)
         snap(list, s.boot.front - body:steps(Joint.edge, 0))
     end
@@ -126,6 +135,7 @@ function Flank.lines(body)
         upright(door.rear, {p[3], p[4]})
         Joint.ribbon(body, "wall", {{door.front[1], s.sill}, {door.rear[1], s.sill}}, {0, half})
     end
+    if s.bed then Joint.ribbon(body, "wall", {{s.boot.front, s.low}, {s.boot.front, s.belt - 0.02}}, {-half, 0}) end
 end
 
 -- Fold the lower edge in: down below the sill, towards the hub at a wheel arch.
