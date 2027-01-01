@@ -81,7 +81,7 @@ local function lamp(level,objects)
     for _,l in ipairs(level.lamps) do
         local class = l.space.unit and l.space.unit.category or level.building.category
         local id = l.space.kind=="living" and pick(Pieces.lamps[class],level.building.seed) or "eigenheim_deckenlicht"
-        Furnish.put(level,objects,id,l.x,l.z,0,level.clear,nil,l.space)
+        if not l.bracket then Furnish.put(level,objects,id,l.x,l.z,0,level.clear,nil,l.space) end
     end
 end
 
