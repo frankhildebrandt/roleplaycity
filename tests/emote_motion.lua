@@ -81,7 +81,9 @@ end
 
 for body = 1, 2 do
     for _, size in ipairs({1, 5, 9}) do
-        for id in ipairs(Emotes) do stroke(actor(body, size, size), id) end
+        for id, emote in ipairs(Emotes) do
+            if not emote.pole then stroke(actor(body, size, size), id) end
+        end
     end
     for height = 1, 9, 4 do
         for size = 5, 9 do

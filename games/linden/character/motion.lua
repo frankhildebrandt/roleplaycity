@@ -15,6 +15,7 @@ local Crossing = require("games.linden.character.animation.crossing")
 local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
+local Pole = require("games.linden.character.animation.pole")
 local Root = require("games.linden.character.animation.root")
 local Tempo = require("games.linden.character.animation.tempo")
 local Torso = require("games.linden.character.animation.torso")
@@ -54,7 +55,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
         arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
-        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
+        pole = Pole.new(gait, gait.hem), stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
         belly = look and Figure.belly(look) or 0,
@@ -169,6 +170,7 @@ function Motion:apply(player, time, actors, world)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
+    self.pole:apply(self, player, dt)
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end
 

@@ -10,10 +10,18 @@ local Last = require("games.linden.character.animation.soles")
 local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
 local dt = 1 / 60
 
+-- The dances at the pole have a suite of their own.
+local ground = {}
+for _, style in ipairs(Styles) do
+    for _, dance in ipairs(style) do
+        if not dance.pole then ground[#ground + 1] = dance end
+    end
+end
+
 -- Nine styles with at least three dances each. The gesture IDs follow one another without a gap.
 local function catalogue()
     local names, seen, count = {}, {}, 0
-    assert(#Styles >= 8 and #Styles <= 9)
+    assert(#Styles == 9)
     for _, style in ipairs(Styles) do
         assert(#style >= 3 and #style <= 7 and style.tempo >= 60 and style.tempo <= 180)
         for _, dance in ipairs(style) do
@@ -97,12 +105,12 @@ end
 local function change(body, cut)
     local f, before, last = dancer(body, 5, cut), {}, nil
     local home = f:distance("foot_l", "foot_r")
-    for id = Dance.first, #Emotes do
-        start(f, id, 0.37 * id % Emotes[id].period)
+    for _, dance in ipairs(ground) do
+        start(f, dance.id, 0.37 * dance.id % dance.period)
         for _ = 1, 70 do
             f:step(dt)
-            steps(f, "Change to " .. Emotes[id].label, before)
-            last = Body.smooth(f, last, dt, "Change to " .. Emotes[id].label)
+            steps(f, "Change to " .. dance.label, before)
+            last = Body.smooth(f, last, dt, "Change to " .. dance.label)
         end
     end
     f.player.state.wave = 0
@@ -146,8 +154,8 @@ end
 -- The server starts every dance on the beat of the world and replaces it without a pause.
 local function serve()
     local player = {state = {look = Look.encode(Look.neutral()), mode = 1}}
-    for id = Dance.first, #Emotes do
-        local clock = 12.3 + id
+    for _, dance in ipairs(ground) do
+        local id, clock = dance.id, 12.3 + dance.id
         assert(Acts.play(player, "emote:" .. id, clock) and Dance.current(player.state) == id)
         assert(abs(player.state.wave - 2 + 2 * (clock / Emotes[id].period % 1)) < 1e-6, "Started off the beat")
         assert(not Acts.play(player, "emote:" .. id, clock))
@@ -159,16 +167,14 @@ catalogue()
 serve()
 for body = 1, 2 do
     change(body)
-    for _, style in ipairs(Styles) do
-        for _, dance in ipairs(style) do
-            perform(body, 5, nil, dance)
-            perform(body, 9, 19, dance)
-            perform(body, 1, 29, dance)
-            together(body, dance)
-            edge(body, dance, -0.01, 0)
-            edge(body, dance, 0.05, math.rad(270))
-            leave(body, dance)
-        end
+    for _, dance in ipairs(ground) do
+        perform(body, 5, nil, dance)
+        perform(body, 9, 19, dance)
+        perform(body, 1, 29, dance)
+        together(body, dance)
+        edge(body, dance, -0.01, 0)
+        edge(body, dance, 0.05, math.rad(270))
+        leave(body, dance)
     end
 end
 change(2, 19)

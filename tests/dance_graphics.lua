@@ -1,6 +1,7 @@
 local Avatar = require("games.linden.avatar")
 local Figure = require("games.linden.character.figure")
 local Look = require("games.linden.character.look")
+local Poles = require("games.linden.poles")
 local Stature = require("games.linden.character.stature")
 local Styles = require("games.linden.character.animation.dances")
 local Studio = require("tests.studio")
@@ -16,6 +17,10 @@ window.limit(0)
 assert(os.ensureDirectory("build/dances"))
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local fonts = require("engine.client.fonts").new()
+local pole = Geometry.new()
+pole:box(0, 1.65, 0, 0.045, 3.3, 0.045, 0xc9c4c6)
+pole:upload()
+Poles[#Poles + 1] = {x = 0, z = 0}
 
 local function dancer(view)
     local look = Look.neutral()
@@ -23,10 +28,13 @@ local function dancer(view)
     look.outfit, look.trousers, look.shoes = 4, view.body == 1 and 1 or 5, 2
     if view.heels then look.skirt, look.skirtColor, look.shoeCut, look.shoeColor = 9, 9, 19, 1 end
     for _, field in ipairs(Figure.fields) do look[field] = view.size or 5 end
-    return {id = 1, speed = 0, distance = 0, x = 0, z = 0, yaw = view.yaw, state = {wave = 0, look = Look.encode(look)}}
+    local player = {id = 1, speed = 0, distance = 0, x = 0, z = 0, yaw = view.yaw, state = {wave = 0, look = Look.encode(look)}}
+    if view.pole then player.x, player.z = 0.5 * math.sin(view.yaw), 0.5 * math.cos(view.yaw) end
+    return player
 end
 
-local function draw(avatar, player, x, y, width, height, label)
+-- A dance at the pole needs room for the climb.
+local function draw(avatar, player, x, y, width, height, label, room)
     local look = avatar.look
     local scale = Stature.scale(look.body, look.height) * (look.body == 1 and 1 or 0.935)
     renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, 2.6, 0.95, 2)
@@ -34,7 +42,8 @@ local function draw(avatar, player, x, y, width, height, label)
     renderer:endShadow()
     overlay.clip(math.floor(x), math.floor(y), math.ceil(width), math.ceil(height))
     local _, rows = window.size()
-    renderer:studio(4.9 * scale * rows / height, 1.10 * scale, 26, x + width / 2, y + height / 2, true)
+    renderer:studio(4.9 * room * scale * rows / height, 1.10 * room * scale, 26, x + width / 2, y + height / 2, true)
+    if room > 1 then renderer:draw(pole, 0, 0, 0, 0, 0, 0) end
     avatar:draw(renderer, player, 0)
     renderer:finish()
     fonts.bold:draw(label, x + 7, y + 5, 12, 0xfff9ee, 0)
@@ -48,6 +57,7 @@ local function sheet(dance)
     overlay.clear(0x446268)
     local frames = math.floor(dance.period * 60 + 0.5)
     for row, view in ipairs(views) do
+        view.pole = dance.pole
         local avatar, player = Avatar.new(), dancer(view)
         player.state.emote = dance.id
         for frame = -frames, frames - 1 do
@@ -56,7 +66,7 @@ local function sheet(dance)
             local column = frame * columns / frames
             if column >= 0 and math.floor(column) > math.floor((frame - 1) * columns / frames) then
                 draw(avatar, player, math.floor(column) * tile, (row - 1) * tall, tile, tall,
-                     ("%.1f"):format(frame / 60 * dance.rate))
+                     ("%.1f"):format(frame / 60 * dance.rate), dance.pole and 1.35 or 1)
             end
         end
     end

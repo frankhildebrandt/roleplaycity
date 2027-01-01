@@ -27,13 +27,14 @@ function Rhythm.rock(beat, beats, late)
     return math.tanh(1.65 * Rhythm.sway(beat, beats, late)) / 0.929
 end
 
--- A smooth loop through pairs of beat and value, for a part that follows neither the beat nor a plain swing.
-function Rhythm.curve(beats, points)
+-- A smooth loop through pairs of beat and value, for a part that follows neither the beat nor a plain swing. With a
+-- gain the value goes on by this much in every round.
+function Rhythm.curve(beats, points, gain)
     local count = #points / 2
     local function point(i)
         local round = math.floor((i - 1) / count)
         local k = 2 * (i - 1 - round * count) + 1
-        return points[k] + round * beats, points[k + 1]
+        return points[k] + round * beats, points[k + 1] + round * (gain or 0)
     end
     return function(beat)
         beat = (beat - points[1]) % beats + points[1]

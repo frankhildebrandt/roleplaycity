@@ -3,6 +3,7 @@ local State = require("games.linden.state")
 local Look = require("games.linden.character.look")
 local Emotes = require("games.linden.character.animation.emotes")
 local Performance = require("games.linden.character.animation.performance")
+local Poles = require("games.linden.poles")
 
 -- Seconds a figure dances on over a whole countdown of the state.
 local function period(id)
@@ -12,7 +13,7 @@ end
 -- The first gesture travels as the legacy wave without an extra posture field. Hold each network
 -- snapshot for several display frames, including one missing packet during the descent.
 local function snapshots(id, rate)
-    local player = {state = {look = Look.encode(Look.neutral()), mode = 1}}
+    local player = {x = Poles[1].x + 0.5, z = Poles[1].z, state = {look = Look.encode(Look.neutral()), mode = 1}}
     assert(Acts.play(player, id == 1 and "wave" or "emote:" .. id))
     local act, state = Performance.new()
     local frames, scale = math.floor(rate * period(id) + 0.5), 2 / period(id)
