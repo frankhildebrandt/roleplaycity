@@ -124,11 +124,11 @@ end
 assert(world:blocked(244.35,12516.85,radius),"Foundry mast base")
 assert(world:blocked(-236.2,12381.9,radius),"South Channel mast base")
 
--- The rocky south shore remains open to swimmers in both directions.
-local beach = approach(920,13020,0,1,6)
-assert(beach.state.depth and beach.z>13028)
-for _=1,math.ceil(7/dt) do Game.step(world,beach,{x=0,z=-1,run=true},dt) end
-assert(not beach.wading and beach.z<13024)
+-- The rocky west shore of The Breakers remains open to swimmers in both directions.
+local beach = approach(612,12830,-1,0,6)
+assert(beach.state.depth and beach.x<600)
+for _=1,math.ceil(7/dt) do Game.step(world,beach,{x=1,z=0,run=true},dt) end
+assert(not beach.wading and beach.x>606)
 
 -- Both circular basins in Ravenmere Park have a continuous rim and an open path around it.
 local function basin(z,r)

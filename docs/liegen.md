@@ -6,6 +6,9 @@ Stell dich seitlich oder ans Fußende und drück **E**. Das hintere Einzelbett e
 vom Gang zwischen den Betten aus. Deine Figur stützt sich ab, schwingt die Beine auf
 die Matratze und legt den Kopf ab. Die Kleidung bleibt unverändert.
 
+Draußen geht das auch: An den [South Sands](klint-orte.md#am-wasser-und-in-den-vierteln)
+in The Breakers stehen zwölf Strandliegen mit Blick aufs Meer.
+
 Am Doppelbett bestimmt die Seite, von der du kommst, das Kopfkissen. Das ganze Bett
 ist für eine Person reserviert. Eine Wand oder ein Sichtschutz zwischen dir und dem
 Bett verhindert die Benutzung. Leg vorher getragene Gegenstände ab und steck das
@@ -23,8 +26,8 @@ der Nähe nach einem freien Punkt.
 
 Die Betten erhalten ihre IDs in der Reihenfolge der Möbel im Bauplan. Die [Auflagepunkte](../games/linden/rest/beds.lua)
 geben die Höhe über dem Modellursprung und den Abstand von der Bettmitte bis zur
-Kopfauflage an. Die Untersuchungsliege trägt den Oberkörper auf ihrer geneigten
-Lehne. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
+Kopfauflage an. Die Untersuchungsliege und die [Strandliege](../examples/klint_strand/README.md)
+tragen den Oberkörper auf ihrer geneigten Lehne. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
 Fersen. Die [Gelenkbewegungen](../games/linden/rest/posture.lua) überlagern die
 normale Atmung und Mimik beider Skelette.
 
