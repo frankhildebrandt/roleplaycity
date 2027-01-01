@@ -16,6 +16,7 @@ local Parts = require("games.linden.vehicles.articulation")
 local Aero = require("games.linden.vehicles.custom.aero")
 local Custom = require("games.linden.vehicles.custom")
 local Flames = require("games.linden.vehicles.custom.flames")
+local Makers = require("games.linden.vehicles.makers")
 local Crush = require("games.linden.vehicles.damage.crush")
 local Debris = require("games.linden.vehicles.doors.debris")
 local Doors = require("games.linden.vehicles.doors.draw")
@@ -59,6 +60,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     else
         spec.build(g, level, paint, accent, car.display)
     end
+    if level == 0 then Makers.fit(g, car.kind, spec) end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
     if level ~= 0 and not separate then Wheels.fixed(g, car, level, trim) end
@@ -235,7 +237,7 @@ end
 local function detail(meshes, car, camera, distance2)
     if camera.reflected then return distance2 > 53^2 and 2 or 1 end
     local previous = not camera.overview and meshes.levels[car.id]
-    local close = previous == 0 and 28 or 25
+    local close = previous == 0 and 18 or 16
     local middle = previous and previous <= 1 and 58 or 53
     local level = distance2 > middle^2 and 2 or distance2 > close^2 and 1 or 0
     if not camera.overview then meshes.levels[car.id] = level end

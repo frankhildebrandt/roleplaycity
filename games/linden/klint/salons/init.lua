@@ -9,6 +9,8 @@ local rooms = require("games.linden.klint.salons.rooms")
 local details = require("games.linden.klint.salons.details")
 local furnish = require("games.linden.klint.salons.furnishings")
 local frontage = require("games.linden.klint.salons.frontage")
+local Drypoint = require("games.linden.klint.salons.drypoint")
+local Flash = require("games.linden.klint.salons.flash")
 local Salons = {height=Cellar.height,bed=Cellar.bed,sites=sites}
 local horizon,plans = {x=0,z=0},{}
 
@@ -48,6 +50,12 @@ function Salons.install(objects)
     for i=first,#objects.all do objects.all[i].fixed = true end
 end
 
+-- The pier behind the chairs carries the flash sheets of the two street studios.
+local function studio(k,s)
+    if s.floor>0 then Drypoint.draw(k)
+    elseif s.number then Flash.wall(k:at(0,1.05,-8.42),4,4,s.number) end
+end
+
 function Salons.draw(g,cell,detail)
     local b = cell.salon
     if not b then return end
@@ -57,6 +65,7 @@ function Salons.draw(g,cell,detail)
     if detail>1 then return end
     for _,part in ipairs(b.parts) do k[part.kind or "box"](k,unpack(part)) end
     if b.site.floor>0 then Stairs.draw(k) end
+    if detail==0 then studio(k,b.site) end
 end
 
 function Salons.label(fonts,cell)

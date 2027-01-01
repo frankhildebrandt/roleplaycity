@@ -13,6 +13,7 @@ local truck = {
     paint = 0xde542e, accent = 0xf3ebd2,
     roofY = 2.65, roofZ = -2.835,
     stripeX = 1.12, stripeY = 1.36, stripeZ = 1.08, stripeLength = 4.28, deflector = true,
+    signs = {{0, 1.325, -3.503, 0.16}, {0.663, 2.606, 3.478, 0.24}},
 }
 
 function truck.build(g, level, paint, accent)

@@ -4,7 +4,9 @@ Der **Sielbrand** ist ein tiefer Sportroadster mit schmalen Lichtkanten,
 Haubenschlitzen, Schalensitzen und zwei Überrollbügeln. Beim **Strandhafer**
 ziehen sich die hellen Zierleisten über die gewölbten Kotflügel. Ovale
 Leuchten, umlaufende Chromstoßfänger und ein Radio mit Senderskala prägen
-das Küstencabrio. Beide Modelle entstehen vollständig aus Lua-Geometrie.
+das Küstencabrio. Der Sielbrand trägt das Zeichen von Sielwerk, der Strandhafer das
+der Reetwerft, siehe [Autohersteller](reklame.md#autohersteller). Beide Modelle
+entstehen vollständig aus Lua-Geometrie.
 
 ## Das Verdeck
 
@@ -46,8 +48,8 @@ bei `±track, radius, ±axle`. `seatY` verschiebt die ganze Figur.
 
 | Dreiecke für Karosserie und Dach | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
-| Sielbrand | 5 334 | 1 282 | 236 |
-| Strandhafer | 5 992 | 1 414 | 236 |
+| Sielbrand | 5 274 | 1 282 | 236 |
+| Strandhafer | 5 932 | 1 414 | 236 |
 
 ## Prüfen
 

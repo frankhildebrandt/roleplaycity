@@ -1,5 +1,6 @@
 -- Brings what somebody eats, drinks or smokes from the hand to the mouth and back again, on top of the ordinary grip.
 local Frame = require("games.linden.character.animation.settled.frame")
+local Goods = require("games.linden.gear.goods")
 local Limb = require("games.linden.character.animation.limb")
 local Poses = require("games.linden.consume.poses")
 local Rotation = require("games.linden.character.animation.rotation")
@@ -42,6 +43,7 @@ local function follow(self, state, dt)
     if state.consume ~= self.id or (state.consumeLeft == true) ~= (self.sign == -1) or math.abs(known + 0.5 - self.age) > lag then
         self.id, self.sign, self.age = state.consume, state.consumeLeft and -1 or 1, known
         self.meal, self.serving = kinds(self.id), Servings.of(self.id)
+        self.good = Goods(self.serving.hand)
         self.style = Poses[self.meal.kind.name]
         return
     end
@@ -92,7 +94,7 @@ end
 
 -- Turn the arm so that the thing touches a point of the displayed figure. "frame" carries the directions of the style.
 local function touch(self, x, y, z, frame, tilt, style)
-    local sign, chest, serving, good = self.sign, self.chest, self.serving, self.gear[self.sign == 1 and "right" or "left"].good
+    local sign, chest, serving, good = self.sign, self.chest, self.serving, self.good
     local function inwards(dx, dy, dz)
         dx, dy, dz = chest:back(frame:turn(sign * dx, dy, dz))
         return Limb.unit(sign * dx, dy, dz)

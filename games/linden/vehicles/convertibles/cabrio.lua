@@ -13,6 +13,7 @@ local spec = {
     tailX = 0.624, tailY = 0.688, tailZ = 2.213, third = {0.808,2.203,0.304,0.027},
     indicators = {{0.557,0.489,-2.2,0.14,0.045}, {0.624,0.629,2.219,0.112,0.034}},
     stripeX = 0.879, stripeY = 0.516, stripeZ = -0.18, stripeLength = 1.22,
+    signs = {{0, 0.612, -2.2, 0.08}, {0, 0.69, 2.194, 0.075}},
     paint = 0x47b5ac, accent = 0xffe6b1,
 }
 
@@ -73,7 +74,7 @@ local function spine(g)
     end
 end
 
-local function nose(g, level, accent)
+local function nose(g, level)
     local n = level == 0 and 24 or 10
     oval(g, spec.lightX, spec.lightY, spec.lightZ, 0.13, 0.091, n, glass, level == 0 and 0.034)
     face(g, -2.193, {0,0.512, 0.264,0.512, 0.377,0.644, 0.336,0.688, 0,0.699}, grille)
@@ -83,7 +84,6 @@ local function nose(g, level, accent)
         local y = 0.538+i*0.041
         face(g, -2.2, {0,y, 0.281+i*0.023,y, 0.289+i*0.023,y+0.013, 0,y+0.015}, nickel)
     end
-    face(g, -2.203, {0,0.53, 0.053,0.615, 0,0.707}, accent)
     face(g, -2.22, {0.477,0.708, 0.623,0.723, 0.553,0.744, 0.504,0.732}, 0xffffff)
     oval(g, spec.lightX, 0.489, -2.197, 0.086, 0.032, 14, 0xe58931)
 end
@@ -95,12 +95,11 @@ local function stern(g, level)
     oval(g, spec.tailX, 0.629, 2.216, 0.066, 0.022, 14, glass)
     face(g, 2.216, {0.558,0.744, 0.69,0.747, 0.651,0.78, 0.602,0.78}, 0xfa7055)
     face(g, 2.194, {0,0.675, 0.467,0.668, 0.462,0.691, 0,0.715}, nickel)
-    face(g, 2.197, {0,0.644, 0.064,0.705, 0,0.743}, grille)
     g:box(0,0.808,2.184, 0.304,0.027,0.033,red)
 end
 
 function model.trim(g, level, accent)
-    nose(g, level, accent)
+    nose(g, level)
     stern(g, level)
     for sign = -1, 1, 2 do
         bumper(g, level, sign, false, nickel, grille)

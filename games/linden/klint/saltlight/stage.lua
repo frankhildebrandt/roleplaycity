@@ -3,7 +3,7 @@ local Brand = require("games.linden.klint.saltlight.brand")
 local F = require("games.linden.klint.saltlight.finish")
 local M = require("games.linden.scenery.materials")
 local mixer = require("games.linden.klint.clubs.mixer")
-local speaker = require("games.linden.klint.clubs.speaker")
+local Rig = require("games.linden.klint.clubs.aftercut.rig")
 -- The stage looks north over the dance floor to the pool. Its rear wall keeps the sound away from the neighbours.
 local Stage = {booth={u=25,v=30.9},stacks={19.6,30.4}}
 local s,deck,y = Site.stage,Site.levels.deck,Site.levels.stage
@@ -96,7 +96,7 @@ function Stage.build(b)
     b:solid(Stage.booth.u-1.77,Stage.booth.u+1.77,Stage.booth.v-0.49,Stage.booth.v+0.49,y,y+1.02)
     b:draw(25,24,3,dancefloor)
     for _,u in ipairs(Stage.stacks) do
-        b:draw(u,29.4,2,function(k) speaker(k:at(u,y,29.4,180),amber) end)
+        b:draw(u,29.4,2,function(k) Rig.stack(k:at(u,y,29.4,180),amber) end)
         b:solid(u-0.46,u+0.46,29,29.82,y,y+2.36)
     end
     b:draw(25,36,2,function(k) Brand.signet(k:at(25,y+2.75,s.v2-0.37,180),0,0,0,2.9,amber) end)

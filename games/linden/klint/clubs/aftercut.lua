@@ -5,15 +5,17 @@ local Paint = require("games.linden.scenery.traces.paint")
 local mixer = require("games.linden.klint.clubs.mixer")
 local sleeves = require("games.linden.klint.clubs.sleeves")
 local plinth = require("games.linden.klint.clubs.plinth")
-local speaker = require("games.linden.klint.clubs.speaker")
 local Trim = require("games.linden.klint.clubs.trim")
+local Rig = require("games.linden.klint.clubs.aftercut.rig")
+local parts = {require("games.linden.klint.clubs.aftercut.loft"),Rig,
+    require("games.linden.klint.clubs.aftercut.walls"),require("games.linden.klint.clubs.aftercut.cloakroom"),
+    require("games.linden.klint.clubs.aftercut.door")}
 local Aftercut = {}
 local steel,black = M.iron+0x666878,M.iron+0x191922
 local violet = 0x9656ff
 -- Meter level, tape colour and angle. The boots and replacement fader caps match the tape.
 local rust,teal = 0xad594d,0x589289
 local strips = {cue=1,{3,rust,6},{1},{4},{0},{2,teal,-3}}
-local stacks = {-7.3,-12.7}
 local benches = {{-6.39,-10.48,90},{-6.39,-12.58,90},{-4.25,-17.4,0},{4.25,-17.4,0}}
 -- The rollers on the flight case stop just above its origin.
 local caseY = 0.01-0.00274
@@ -36,8 +38,16 @@ local function bar(site)
     end
 end
 
+-- Pass the same arguments to every part of the hall that takes part.
+local function each(task,...)
+    for _,part in ipairs(parts) do
+        if part[task] then part[task](...) end
+    end
+end
+
 function Aftercut.furnish(site)
     bar(site)
+    each("furnish",site)
     site:row("polizei_schliessfach",{x=6.57,z=-1.52,count=5,dz=-0.61,lift=0.01,yaw=-90})
     site:place("speicher_case",{x=4.5,z=-2.8,lift=caseY,yaw=-90})
     site:place("speicher_laptop",{x=4.58,z=-2.56,lift=lid,yaw=90})
@@ -60,7 +70,7 @@ end
 
 function Aftercut.solids(solid)
     solid(4.8,-10,0.98,3.54,1.01,0.01)
-    for _,z in ipairs(stacks) do solid(4.2,z,0.82,0.92,2.36,0.01) end
+    each("solids",solid)
 end
 
 -- Each half of the split record is a flush inlay. The grooves share their edges.
@@ -125,10 +135,10 @@ end
 
 function Aftercut.draw(k,p)
     local glow = 0x01000000+p.brand.ink
-    Trim.power(k,stacks)
+    Trim.power(k,Rig.stacks)
+    each("draw",k,glow,0x01000000+violet)
     for _,seat in ipairs(benches) do plinth(k,unpack(seat)) end
     booth(k:at(4.8,0,-10,-90),p.brand,glow)
-    for _,z in ipairs(stacks) do speaker(k:at(4.2,0.01,z,-90),glow) end
     for s=-1,1,2 do
         record(k:at(s*0.27,0.015,-10+s*0.45,s<0 and 180 or 0),s<0 and glow or 0x01000000+violet)
         k:box(s*4.25,2.85,-17.94,2.62,0.047,0.12,0x01000000+violet)
@@ -149,6 +159,7 @@ function Aftercut.lights(lamp)
     lamp(-0.7135,2.619792,-12.302084,8.1,0x89dbf5,0.41)
     lamp(2.1405,2.64698,-7.68524,6.65,0xff7855,2.43)
     lamp(4.25,2.67,-16.96,5.2,violet,1.24)
+    each("lights",lamp)
 end
 
 return Aftercut

@@ -2,6 +2,7 @@ local Houses = require("games.linden.klint.houses")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Threshold = require("games.linden.klint.clubs.threshold")
+local Backrooms = require("games.linden.klint.clubs.backrooms")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Seats = require("games.linden.seats")
@@ -48,6 +49,7 @@ function Shell.fit(cell,b,design)
         if p.id=="rubyrooms" then solid(s*3.23,0.32,3.19,0.38,2.76) end
     end
     Rooms.fit(function(x,z,...) solid(x,z-p.extra,...) end)
+    Backrooms.solids(solid,Shell.seam(p))
     design.solids(solid)
     if design.seats then
         design.seats(function(x,z,yaw) Seats.add(cell,p.origin.x-cell.x+x,p.origin.z-cell.z+z,math.rad(yaw)) end)

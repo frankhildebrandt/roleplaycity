@@ -10,6 +10,8 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 
 ## Am Wasser und in den Vierteln
 
+Helle Putzbögen mit Gartenmauern teilen The Breakers in vier Ortsteile: **Beacon Point**, **South Reach**, **Net Loft** und den **Crown Walk** auf der Klippe. Zwei niedrige Namenssteine am Belmont Drive tragen den Namen des Viertels. Vor den Villen wachsen geschnittene Hecken, hinter vielen liegt eine Terrasse mit Sonnenschirm. In South Reach, am Beacon Point und an der Net Loft Road stehen vorn Gartenmauern in der Farbe des Bogens. Tore und Farben stehen in [`breakers/gates.lua`](../games/linden/klint/breakers/gates.lua), der gemeinsame Mauerstil in [`breakers/masonry.lua`](../games/linden/klint/breakers/masonry.lua).
+
 In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnungen. Von der Treppe geht es bis auf die Dachterrasse mit Blick über die Brücken. An der Crown Street liegen die Hotelbar Blue Hour in Haus 5 und Cutler Coffee in Haus 13.
 
 Um den ganzen Süden und Osten von The Breakers zieht sich ein knapp 900 m langer Sandstrand, vom Kap unterhalb des Belmont Drive bis zu den Felsen an der Net Loft Road. In der Mitte liegt der Badestrand **South Sands**. Auf der Karte steht er unter Unterhaltung. Zu Fuß führt der Holzsteg zwischen 16 und 18 South Reach vom Gehweg über die Düne auf das Sonnendeck. Dort stehen zwei Umkleiden und die Strandbar **Sandglass** mit Wasser, Kaffee, Cola, Bier und Gebäck. Am Ende der Rampe beginnt der Sand mit zwölf Liegen und der Doppeldusche. Auf die Liegen kannst du dich [mit **E** legen](liegen.md). Der Strand fällt überall flach ins Meer ab, du kannst an jeder Stelle hinein und wieder heraus. Abseits der Bucht bleibt er naturbelassen mit Dünengras und einzelnen Felsen.

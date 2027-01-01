@@ -4,13 +4,6 @@ local bar, face = Panels.bar, Panels.face
 local rubber, slate, silver = 0x162632, 0x465864, 0xb8c7c5
 local lens, amber, red = 0xe7f5f8, 0xf19c39, 0xd3343c
 
--- Two low crests mark the island coachbuilder on the bonnet and the cargo door.
-local function wave(g, z, y, color)
-    face(g,1,z, color, -0.085,y, -0.031,y+0.021, -0.031,y+0.045, -0.085,y+0.024)
-    face(g,1,z, color, -0.031,y+0.021, 0.031,y-0.005, 0.031,y+0.019, -0.031,y+0.045)
-    face(g,1,z, color, 0.031,y-0.005, 0.085,y+0.02, 0.085,y+0.044, 0.031,y+0.019)
-end
-
 local function nose(g, car, s)
     local f = car.lightZ
     face(g,s,f+0.008, slate, 0,0.56, 0.36,0.579, 0.374,0.599, 0,0.578)
@@ -35,7 +28,7 @@ local function tail(g, car, s)
     bar(g,s,car.bodyZ+0.003, rubber, 0.538,0.523, 0.549,0.771)
 end
 
-return function(g, car, level, accent)
+return function(g, car, level)
     local f, z = car.lightZ, car.tailZ
     for s = -1, 1, 2 do
         local x,y = car.lightX,car.lightY
@@ -60,9 +53,6 @@ return function(g, car, level, accent)
         end
     end
     if level ~= 0 then return end
-    wave(g, f, 0.696, accent)
-    wave(g, f, 0.744, silver)
-    wave(g, z, 0.694, accent)
     g:box(0,0.864,2.388, 0.397,0.037,0.046, rubber)
     g:box(0,1.663,2.14, 0.492,0.035,0.035, red)
 end

@@ -1,4 +1,4 @@
-"""Build the whole shop or selected shop_ IDs, with a private Greenware workspace."""
+"""Build the whole shop or selected IDs, with a private Greenware workspace."""
 
 import argparse
 import json

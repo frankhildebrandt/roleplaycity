@@ -186,6 +186,7 @@ if arg[2] == "convertibles" then return require("tests.convertibles_graphics") e
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end
 if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
+if arg[2] == "marken" then return require("tests.makers_graphics") end
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
 if arg[2] == "tuning" then return require("tests.tuning_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end
@@ -261,6 +262,7 @@ if arg[2] == "taschenorte" then return require("tests.gear_places")(client, Game
 if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "konsum-welt" then return require("tests.consume_scene")(client, Game) end
+if arg[2] == "konsum-kosten" then return require("tests.consume_cost")(client, Game) end
 if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

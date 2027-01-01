@@ -2,7 +2,7 @@ local path = require("games.linden.klint.breakers.grade").path
 local Paving = require("games.linden.klint.breakers.paving")
 local M = require("games.linden.scenery.materials")
 local Walk = {}
-local iron,stone = M.iron+0x353d40,M.concrete+0xb7ad9e
+local iron,stone,lamp = M.iron+0x353d40,M.concrete+0xb7ad9e,0x18ffd9a0
 
 -- The collision surface and paving share each section, including the mitres on the climb.
 local function strip(k,p,l,r,color)
@@ -56,6 +56,7 @@ function Walk.draw(k,p)
         local f = i/n
         k:box(x+(u-x)*f,0.63+a.y+(b.y-a.y)*f,z+(v-z)*f,0.067,1.04,0.067,iron)
     end
+    k:box(x+0.075*a.nx,a.y+0.86,z+0.075*a.nz,0.1,0.2,0.1,lamp)
     k:rod(x,a.y+1.16,z,u,b.y+1.16,v,0.052,M.iron+0x846d4b,8)
     if k.detail<2 then
         for i=1,3 do k:rod(x,a.y+0.15+i*0.24,z,u,b.y+0.15+i*0.24,v,0.015,iron) end

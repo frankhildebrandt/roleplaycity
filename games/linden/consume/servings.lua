@@ -10,6 +10,8 @@ local pinch = {0.92, 1.05, 1.20, 1.30, -0.04, 0.10, 0.10, 0.16, 0.62}
 
 -- "left" goods lose a piece with every bite, "once" disappears in the mouth and comes back with the next one.
 local goods = {
+    Water = {grip = "upright", model = "assets/objects/konsum_wasser/model.glb", scale = 0.72, at = {0, 0.110, 0}, round = 0.035},
+    Carton = {grip = "tray", model = "assets/objects/pizzeria_karton_offen/model.glb", at = {0, 0, -0.10}},
     Beer = {grip = "upright", form = "openBottle", color = 0xe3a63a, at = {0, 0.085, 0}, round = 0.033},
     Spirit = {grip = "upright", form = "openBottle", color = 0xa4322c, at = {0, 0.085, 0}, round = 0.033},
     Apple = {grip = "upright", form = "appleBitten", at = {0, 0, 0}, round = 0.036, left = true},
@@ -29,7 +31,7 @@ local goods = {
 
 local pill = {hand = "Pill", reach = 0.042, rim = 0}
 local Servings = {
-    water = {hand = "water", reach = 0.107, rim = 0},
+    water = {hand = "Water", reach = 0.093, rim = 0},
     beer = {hand = "Beer", reach = 0.133, rim = 0}, spirit = {hand = "Spirit", reach = 0.133, rim = 0},
     coffee = {hand = "coffee", reach = 0.062, rim = 0.038},
     cola = {hand = "cola", reach = 0.134, rim = 0, aside = 0.020},
@@ -42,7 +44,7 @@ local Servings = {
     haze = {hand = "Joint", reach = 0.030, rim = 0},
 }
 for _, id in ipairs({"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer"}) do
-    Servings[id] = {hand = "Slice", other = id, reach = 0.140, rest = 0.014, rim = 0, above = 0.090, dip = 1.45}
+    Servings[id] = {hand = "Slice", other = "Carton", reach = 0.140, rest = 0.014, rim = 0, above = 0.090, dip = 1.45}
 end
 for _, pack in ipairs(smokes) do Servings[pack.id] = {hand = "Cigarette", reach = 0.030, rim = 0} end
 

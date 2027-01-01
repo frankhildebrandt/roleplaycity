@@ -12,7 +12,6 @@ local function grille(g, car, s, accent)
         face(g,s,f+0.006, iron, x,0.708, x+0.041,0.708, x+0.008,0.961, x-0.033,0.961)
     end
     bar(g,s,f, rubber, 0,0.754, 0.117,0.927)
-    face(g,s,f-0.003, chrome, 0,0.776, 0.062,0.776, 0.104,0.815, 0,0.815)
     g:box(s*0.434,0.516,car.frontZ-0.001, 0.091,0.14,0.031, accent)
     g:box(s*0.434,0.516,car.frontZ-0.012, 0.048,0.087,0.022, rubber)
     bar(g,s,car.frontZ-0.002, rubber, 0.596,0.468, 0.856,0.591)
@@ -53,8 +52,6 @@ return function(g, car, level, accent)
         end
     end
     if level ~= 0 then return end
-    face(g,1,f-0.003, chrome, -0.07,0.83, 0.012,0.83, 0.012,0.908, -0.013,0.89)
-    face(g,1,f-0.003, chrome, 0.029,0.83, 0.085,0.83, 0.047,0.867, 0.029,0.88)
     g:box(0,0.938,car.bodyZ+0.012, 0.43,0.089,0.038, rubber)
     g:box(0,0.957,car.bodyZ+0.035, 0.292,0.022,0.026, chrome)
     g:box(0,0.398,car.frontZ+0.023, 1.198,0.103,0.07, iron, 0,-0.36)

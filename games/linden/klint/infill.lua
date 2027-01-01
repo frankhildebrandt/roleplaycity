@@ -4,6 +4,7 @@ local Buckets = require("engine.world.buckets")
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local Old = require("games.linden.klint.oldtown")
 local Plan = require("games.linden.klint.plan")
+local Gates = require("games.linden.klint.breakers.gates")
 local Infill = {houses = {}, plots = Parcels.index()}
 local bins = Buckets.new(48)
 
@@ -11,6 +12,11 @@ local bins = Buckets.new(48)
 local function forecourt(b)
     local off = b.d/2+1.5
     Parcels.reserve(Infill.plots,Parcels.box(b.x+off*b.sin,b.z+off*b.cos,b.w,3,b.cos,b.sin))
+end
+
+-- Level ground continues on all sides of a gate, so no slope buries its walls.
+local function level(box)
+    Parcels.reserve(Infill.plots,Parcels.box(box.x,box.z,box.w+6,box.d+6,box.cos,box.sin))
 end
 
 for _, b in ipairs(Old.houses) do
@@ -21,6 +27,12 @@ for _, b in ipairs(Old.houses) do
         Parcels.reserve(Infill.plots,b.path)
     end
     if b.garden then Parcels.reserve(Infill.plots,b.garden) end
+    for _, box in ipairs(b.yard or {}) do Parcels.reserve(Infill.plots,box) end
+end
+for _, list in ipairs({Gates.list,Gates.signs}) do
+    for _, p in ipairs(list) do
+        for _, box in ipairs(p.parts) do level(box) end
+    end
 end
 
 local function register(b)
