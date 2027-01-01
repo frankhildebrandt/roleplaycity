@@ -70,7 +70,8 @@ local function states()
         {{weapon = 63}, "weapon"}, {{influence = 31}, "influence"}, {{duty = 1, vest = 9}, "duty"},
         {{ragdoll = true, impact = nan}, "impact", "not a number"}, {{air = nan}, "air", "not a number"},
         {{tank = 3}, "tank"}, {{depth = 40, walk = 1}, "depth"}, {{gear = {back = "nothing"}}, "gear"},
-        {{cuffs = 9}, "cuffs"}, {{look = "broken"}, "look"},
+        {{consume = "nothing", consumeAge = 1}, "consume"}, {{consume = "water", consumeAge = 90}, "consume"},
+        {{consume = "water", consumeAge = nan}, "consumeAge", "not a number"}, {{cuffs = 9}, "cuffs"}, {{look = "broken"}, "look"},
     }) do
         local _, culprit, look = scene()
         local fields, key, reason = unpack(case)

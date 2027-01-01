@@ -140,6 +140,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
 | F, Q | Gegenstand oder Tasche aufheben, Gegenstand abstellen, beim Tragen drehen |
 | F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |
+| X beim Essen oder Trinken | [Essen, Trinken oder Rauchen](docs/konsum.md) abbrechen, der Artikel bleibt |
 | E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
 | G, U | Winken, auf die Uhr schauen |

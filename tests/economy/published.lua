@@ -3,6 +3,7 @@ local Carried = require("games.linden.economy.carried")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Kit = require("tests.luggage")
 local Measures = require("games.linden.aid.measures")
 local Record = require("games.linden.economy.record")
@@ -71,7 +72,13 @@ p.wounds, p.injury = 50, {bleeding = 60}
 f:action(p, "quick 1", "bandaging")
 for _ = 1, 60 * Measures.bandage.seconds + 10 do f.sim:step() end
 assert(p.injury.dressed and Carried.count(p.economy, "bandage") == 15)
+-- Salve takes a free hand now, so put the plastic bag out of it for a moment.
+local left = Luggage.places.left
+local carried = p.economy.worn.slots[left]
+f:action(p, "quick 2", "hands")
+p.economy.worn.slots[left] = nil
 f:action(p, "quick 2", "tended")
+p.economy.worn.slots[left] = carried
 assert(p.remedy and Carried.count(p.economy, "salve") == 8)
 e = p.economy
 local slots = {}

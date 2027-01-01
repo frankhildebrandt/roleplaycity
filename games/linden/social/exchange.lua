@@ -5,6 +5,7 @@ local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
 local Whitelist = require("games.linden.klint.airport.whitelist")
 local Aid = require("games.linden.aid")
+local Consume = require("games.linden.consume")
 local Combat = require("games.linden.combat")
 local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
@@ -107,6 +108,7 @@ end
 
 function Exchange:interrupt(player)
     Aid.stop(self, player, "moved")
+    Consume.stop(self, player)
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end

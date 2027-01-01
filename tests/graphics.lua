@@ -7,6 +7,7 @@ if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "taschen" then return require("tests.gear_graphics") end
+if arg[2] == "konsum" then return require("tests.consume_graphics") end
 if arg[2] == "taschensitz" then return require("tests.gear_fit") end
 if arg[2] == "taschenkosten" then return require("tests.gear_cost") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
@@ -258,6 +259,7 @@ if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Ga
 if arg[2] == "taschenorte" then return require("tests.gear_places")(client, Game) end
 if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
+if arg[2] == "konsum-welt" then return require("tests.consume_scene")(client, Game) end
 if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

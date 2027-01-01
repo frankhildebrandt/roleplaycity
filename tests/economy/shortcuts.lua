@@ -60,7 +60,8 @@ for i = 1, 8 do
     local revision = me.economy.revision
     step({key = 48+i})
     assert(session.last == "app econ " .. revision .. " quick " .. i)
-    assert(inbox.shortcut.status == "used" and inbox.shortcut.index == i and Kit.count(me.economy.pocket, "water") == 1)
+    assert(inbox.shortcut.status == "started" and inbox.shortcut.index == i)
+    assert(f:finish(me).status == "used" and Kit.count(me.economy.pocket, "water") == 1)
     for _ = 1, 10 do step({held = 48+i}) end
     assert(count == i and inbox.keyRevision == me.economy.revision)
 end
@@ -112,6 +113,7 @@ f:action(me, "view", "ready")
 inbox:receive("econ key 7 busy")
 assert(inbox.shortcut.pending)
 f:send(me, session.last:sub(5))
+f:finish(me)
 assert(not inbox.shortcut.pending and Kit.count(me.economy.pocket, "water") == 0)
 f:advance(1)
 local sent = #f.sent

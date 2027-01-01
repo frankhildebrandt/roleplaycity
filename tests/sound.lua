@@ -254,7 +254,7 @@ client.editor.active, client.editor.inventory = true, {}
 step(0.1)
 last("bag")
 assert(not next(mixer.levels))
-for _, pair in ipairs({{"bought", "coins"}, {"used", "cap"}, {"moved", "bag"}}) do
+for _, pair in ipairs({{"bought", "coins"}, {"started", "cap"}, {"moved", "bag"}}) do
     inbox.economy = {status=pair[1]}
     step(0.1)
     last(pair[2])

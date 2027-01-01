@@ -64,14 +64,16 @@ for _, dish in ipairs({"burger", "fries", "cola"}) do
     Forms[dish] = dish == "cola" and Meal.cup or Meal[dish]
 end
 
+for name, draw in pairs(require("games.linden.consume.forms")) do Forms[name] = draw end
+
 local built = {}
 
--- Build each shape once per colour and share it between all hands.
-function Forms.mesh(name, color)
-    local key = name .. (color or "")
+-- Build each shape once per colour and share of it that is left, and use it for all hands.
+function Forms.mesh(name, color, left)
+    local key = name .. (color or "") .. (left and (":%.2f"):format(left) or "")
     if not built[key] then
         local g = Geometry.new()
-        Forms[name](Frame.new(g, {x = 0, z = 0}, {x = 0, y = 0, z = 0, yaw = 0}, 0), color)
+        Forms[name](Frame.new(g, {x = 0, z = 0}, {x = 0, y = 0, z = 0, yaw = 0}, 0), color, left)
         g:upload()
         built[key] = g
     end
