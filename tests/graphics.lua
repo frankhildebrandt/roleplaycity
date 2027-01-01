@@ -51,6 +51,9 @@ if arg[2] == "figure" then return require("tests.figure_graphics") end
 if arg[2] == "torso" then return require("tests.torso_graphics") end
 if arg[2] == "combinations" then return require("tests.combinations_graphics") end
 if arg[2] == "armwear" then return require("tests.armwear_graphics") end
+if arg[2] == "rettungswagen" then return require("tests.ambulance_graphics")() end
+if arg[2] == "trage" then return require("tests.litter_graphics")() end
+if arg[2] == "verband" then return require("tests.bandage_graphics")() end
 if arg[2] == "jewellery" then return require("tests.jewellery_graphics") end
 if arg[2] == "belts" then return require("tests.belts_graphics") end
 if arg[2] == "headwear" then return require("tests.headwear_graphics") end

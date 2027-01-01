@@ -11,6 +11,15 @@ function Reach.free(player)
         and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device or s.lift)
 end
 
+-- From a seat in the ambulance one reaches the stretcher beside it, and nobody else.
+function Reach.attends(world, me, other)
+    return world.litters ~= nil and me.created ~= false and world.litters:attends(me, other)
+end
+
+function Reach.ready(world, me, other)
+    return Reach.free(me) or Reach.attends(world, me, other)
+end
+
 -- Somebody in a car or in the water has to come out first.
 local function accessible(player)
     local s = player.state
@@ -24,12 +33,14 @@ function Reach.needs(me, other)
 end
 
 local function height(state)
-    return state.ragdoll and 0.5 or (state.bed or state.sitting) and 1.05 or 1.2
+    return (state.bed or state.sitting) and 1.05 or state.ragdoll and 0.5 or 1.2
 end
 
 -- The distance to somebody on the same floor without a wall in between, or nothing.
 function Reach.to(world, me, other, limit)
-    if me == other or not accessible(other) or not Levels.same(me, other) then return end
+    if me == other or not accessible(other) then return end
+    if world.litters and world.litters:inside(other) then return Reach.attends(world, me, other) and 1 or nil end
+    if not Levels.same(me, other) then return end
     local dx, dz = other.x - me.x, other.z - me.z
     local distance = math.sqrt(dx*dx + dz*dz)
     if distance > (limit or Reach.distance) then return end
@@ -41,7 +52,12 @@ end
 
 -- The nearest person in front who needs help.
 function Reach.find(world, me, players)
-    if not Reach.free(me) then return end
+    if not Reach.free(me) then
+        for _, other in pairs(me.state.car and players or {}) do
+            if other.state and Reach.attends(world, me, other) and Reach.needs(me, other) then return other end
+        end
+        return
+    end
     local found, nearest
     for _, other in pairs(players) do
         if other ~= me and other.id ~= me.id and other.state and Reach.needs(me, other) then

@@ -22,6 +22,8 @@ local Hair = require("games.linden.character.hair_motion")
 local Stagger = require("games.linden.influence.stagger")
 local climb = require("games.linden.walkways.pose")
 local standOnTreads = require("games.linden.walkways.treads")
+local Litter = require("games.linden.aid.litter.numbers")
+local bar = require("games.linden.aid.litter.mesh").handle
 local Motion = {eyeHeight = Stature.eyeHeight, hair = Hair.step}
 Motion.__index = Motion
 
@@ -111,6 +113,7 @@ end
 
 -- Measure a carried object across the chest, as an ellipse so that a turned corner does not push the hands apart.
 local function breadth(player, world, scale)
+    if Litter.pushing(player.state) then return 2 * bar.x / scale end
     local body = player.state.carry and world and world.dynamic and world.dynamic.list[player.state.carry]
     if not body then return end
     local turn = 2 * math.atan2(body.qy, body.qw) - player.yaw

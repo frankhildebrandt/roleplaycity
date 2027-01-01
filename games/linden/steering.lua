@@ -1,8 +1,12 @@
 -- Turn and change pace at the fixed simulation rate. The view and the requested heading stay independent.
 local Combat = require("games.linden.combat")
 local Needs = require("games.linden.economy.needs")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Steering = {}
 local abs, min, max, pi, sqrt = math.abs, math.min, math.max, math.pi, math.sqrt
+
+-- Metres per second with a load in both arms and behind a stretcher, and how fast that one swings around.
+local laden, rolling, swing = 1.55, 3.25, 2.1
 
 local function wrap(yaw)
     return (yaw + pi) % (2 * pi) - pi
@@ -37,7 +41,8 @@ end
 local function heading(player, move, desired, dt)
     if player.facing then return player.yaw, player.yaw, 0, 0 end
     local target = math.atan2(-move.x, -move.z)
-    return target, rotate(player.yaw, target, player.turnRate or 0, 4.25 + 0.22 * desired, dt)
+    local most = Numbers.pushing(player.state) and swing or 4.25 + 0.22 * desired
+    return target, rotate(player.yaw, target, player.turnRate or 0, most, dt)
 end
 
 local function requested(move)
@@ -59,7 +64,7 @@ function Steering.step(player, move, props, dt, pace)
     local limit = player.economy and Needs.speed(player.economy) or 7.6
     limit = min(limit, Combat.pace(player))
     if pace then limit = min(limit, pace) end
-    if player.state.carry then limit = min(limit, 1.55) end
+    if player.state.carry then limit = min(limit, Numbers.pushing(player.state) and rolling or laden) end
     local size = sqrt(move.x^2 + move.z^2)
     if size == 0 then player.turnRate = nil return 0, 0, 0 end
     local desired = min(pace or requested(move), limit)

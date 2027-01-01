@@ -7,6 +7,7 @@ local Passage = require("games.linden.vehicles.passage")
 local Pilot = require("games.linden.replication.pilot")
 local Swing = require("games.linden.vehicles.doors.swing")
 local Timeline = require("games.linden.replication.timeline")
+local Stretchers = require("games.linden.replication.stretchers")
 local temporary = require("games.linden.admin.replication")
 local Receiver = {}
 Receiver.__index = Receiver
@@ -27,6 +28,7 @@ function Receiver.new(world)
         end
     end
     Garage.reset(cars)
+    if world.litters then world.litters.list = {} end
     world.vehicles.passages, world.vehicles.seen, world.vehicles.debris = nil, nil, nil
     world.replicationOrigins = {}
     return setmetatable({
@@ -73,6 +75,7 @@ end
 function Receiver:receive(data)
     local kind = type(data) == "string" and data:sub(1, 5)
     if kind == "obj G" then return Garage.receive(self, data) end
+    if kind == "obj L" then return Stretchers.receive(self.world.litters, data) end
     if kind == "obj O" then return self.pilot:correct(data) end
     local tick, changes, initial = Packet.decode(data, self)
     if not tick then return false end

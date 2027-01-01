@@ -111,6 +111,8 @@ function Pose:apply(player, time, motion, layer)
     self.recline, self.settle = self:blend(0.37, 0.92), self:blend(0.55, 1)
     posture(self, motion)
     self:place(motion, bed and self or motion)
+    -- A stretcher leans with the road, its feet point the other way.
+    if self.bed.pitch then motion.pose:turn("pelvis", -self.bed.pitch * motion.lying, 0, 0) end
     eyes(motion)
 end
 

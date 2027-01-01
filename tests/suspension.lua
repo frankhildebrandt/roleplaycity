@@ -5,7 +5,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local models = require("games.linden.vehicles.catalog")
 local abs, max = math.abs, math.max
 local flat = {height = function() return 7 end}
-local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420}
+local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420, 5150}
 
 local function vehicle(kind)
     return {x = 0, y = 7, z = 0, yaw = 0, kind = kind, spec = models[kind], speed = 8, steer = 0, wheel = 0}

@@ -94,6 +94,7 @@ local function check(spec, budgets)
 end
 
 check(transit.truck, {5500, 1950, 350})
+check(transit.ambulance, {5500, 1950, 350})
 check(transit.bus, {8000, 2350, 350})
 -- Every destination must fit the bus at all viewing distances, including the longer return route.
 local checked = {}

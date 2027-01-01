@@ -111,7 +111,7 @@ function Scene:update(player, actors, time, warmup, defer)
         self.still.time = self.still.time or time
         time = self.still.time
     end
-    if self.style.scenery.update then self.style.scenery.update(self.world, time) end
+    if self.style.scenery.update then self.style.scenery.update(self.world, time, actors) end
     if self.interior then self.interior:update(self.world, player) end
     local range, detail = self.range or 2, self.detail or 2
     self.tiles:setQuality(range, detail, self.lod)
@@ -200,6 +200,7 @@ function Scene:movers(player, actors, camera, time, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod, self.graphics and self.graphics.grime) end
     -- No snow stays on what somebody carries.
     renderer:weathered(-1, 0, 0)
+    if self.world.litters then self.world.litters:draw(renderer, camera, self.lod) end
     for id, avatar in pairs(self.avatars) do
         if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside)
             and (not self.interior or self.interior:visible(actors[id])) then

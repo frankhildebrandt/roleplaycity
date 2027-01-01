@@ -13,7 +13,7 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | **LT** | Joggen, im Wasser abtauchen, mit Waffe in der Hand heben | Bremse, im Stand rückwärts |
 | **A** | Springen, klettern | Handbremse |
 | **B** | Einsteigen, mitfahren, aufheben, abstellen | Aussteigen |
-| **X** | Tür, Sitz, Laden, Schalter | Tanken, laden, reparieren, Pannenhilfe |
+| **X** | Tür, Sitz, Laden, Schalter, Trage | Tanken, laden, reparieren, Pannenhilfe |
 | **Y** | Perspektive | Perspektive |
 | **LB** halten | Sprechen | Sprechen |
 | **RB** | Gesten | Lachgas |
@@ -23,7 +23,7 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | **Steuerkreuz hoch** | Smartphone | Smartphone |
 | **Steuerkreuz runter** | Tablet | [Umbau](autos.md#umbauten-durch-die-werkstatt) |
 | **Steuerkreuz links** | Taschen und Geld | Tablet |
-| **Steuerkreuz rechts** | Nächste Waffe, an der Haltestelle Buslinien | Cabriodach |
+| **Steuerkreuz rechts** | Nächste Waffe, an der Haltestelle Buslinien | Cabriodach, Blaulicht und Martinshorn |
 | **Zurück** | Karte | Karte |
 | **Start** | Einstellungen | Einstellungen |
 

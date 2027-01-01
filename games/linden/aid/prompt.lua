@@ -2,6 +2,7 @@
 local Gamepad = require("games.linden.gamepad")
 local Panel = require("games.linden.ui.panel")
 local Reach = require("games.linden.aid.reach")
+local stretcher = require("games.linden.aid.litter.prompt")
 local Prompt = {}
 
 local function box(fonts, text, color, share)
@@ -27,8 +28,12 @@ function Prompt.draw(view, fonts)
     if note and note.untilTime > now then return box(fonts, note.text, 0xffdc92) end
     inbox.aidNote = nil
     if view.world and view.players and Reach.find(view.world, me, view.players) then
-        return box(fonts, (Gamepad.used() and "B" or "F") .. "   ·   Erste Hilfe", 0xffc16a)
+        local seated = me.state.car ~= nil
+        local button = Gamepad.used() and (seated and "X" or "B") or seated and "E" or "F"
+        return box(fonts, button .. "   ·   Erste Hilfe", 0xffc16a)
     end
+    local litter = stretcher(view)
+    if litter then return box(fonts, (Gamepad.used() and "X" or "E") .. "   ·   " .. litter, 0xffc16a) end
 end
 
 local function minutes(seconds)

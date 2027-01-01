@@ -82,8 +82,25 @@ local function clatter(bus, world)
     end)
 end
 
+local hornSlot = 49       -- of the mixer, behind the tyres of all engines
+
+-- The horns of the closest ambulance carry much farther than its engine.
+local function horns(bus, vehicles)
+    local loudest, side = 0, 0
+    for _, car in pairs(vehicles.list) do
+        if car.horn == 2 then
+            local gain, pan = bus:locate(car, 190)
+            if bus.listener.state.car == car.id then gain, pan = 0.5, 0
+            elseif not bus.outside then gain = gain * 0.4 end
+            if gain > loudest then loudest, side = gain, pan end
+        end
+    end
+    bus.bank:loop(hornSlot, "cars", "horn", loudest * 0.6, side)
+end
+
 return function(bus, vehicles)
     relay(bus, vehicles)
+    horns(bus, vehicles)
     clatter(bus, vehicles.world)
     -- Keep eleven three-loop voices, even when every demonstration bay is occupied.
     local audible = {}

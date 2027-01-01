@@ -5,11 +5,13 @@ local reasons = {
     moved = "Hilfe abgebrochen", gone = "Die Person ist zu weit weg", far = "Die Person ist zu weit weg",
     fine = "Hier ist das gerade nicht nötig", taken = "Jemand hilft bereits", busy = "Gerade nicht möglich",
     item = "Dir fehlt das Material", ward = "Das geht nur in der Klinik", changed = "Hilfe nicht abgeschlossen",
+    locked = "Der Wagen ist abgeschlossen", room = "Hier ist kein Platz für die Trage",
     left = "Die Hilfe wurde unterbrochen",
 }
 local results = {
     stanch = "Blutung gestillt", bandage = "Verband angelegt", defi = "Die Person ist wieder bei Bewusstsein",
     detox = "Überdosis behandelt", treat = "Wunden versorgt",
+    litter = "Die Person liegt auf der Trage",
 }
 local causes = {wound = true, overdose = true, hunger = true, unknown = true, danger = true, effect = true}
 local states = {ok = true, item = true, ward = true}

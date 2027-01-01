@@ -4,7 +4,7 @@ local abs, min, sqrt, cos, sin = math.abs, math.min, math.sqrt, math.cos, math.s
 local Air = {}
 
 -- Effective drag areas in square metres, indexed by the stable chassis IDs.
-local area = {0.66, 0.63, 0.55, 0.69, 0.83, 1.02, 0.91, 4.65, 5.15, 0.59, 0.70, 0.48, 0.58, 0.55, 0.53, 0.62}
+local area = {0.66, 0.63, 0.55, 0.69, 0.83, 1.02, 0.91, 4.65, 5.15, 0.59, 0.70, 0.48, 0.58, 0.55, 0.53, 0.62, 3.05}
 
 -- An open roof catches the wind.
 function Air.area(car)

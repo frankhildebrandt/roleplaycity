@@ -93,8 +93,21 @@ local function faceNeighbor(world, player, players)
     end
 end
 
+-- What the key for the surroundings does at a stretcher. In front of a closed door it still opens the door.
+function Game.litter(world, player)
+    if not world.litters or player.state.ragdoll then return end
+    local verb, target = world.litters:offer(player)
+    if verb == "park" then
+        local door = Levels.view(world, player.state.floor):nearDoor(player, Game.reach + 0.8)
+        if door and not world.open[door.id] then return "open", door end
+    end
+    return verb, target
+end
+
 function Game.interaction(world, player, players)
     local state = player.state
+    local deed, litter = Game.litter(world, player)
+    if deed then return deed, litter end
     if state.depth then
         local partner = Breath.partner(world, player, players)
         if partner then return "air", partner end
@@ -213,6 +226,11 @@ function Game.action(world, player, players, action)
             return true
         end
         if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
+        if world.litters and world.litters.deeds and world.litters.deeds[verb] then
+            local done, reason = world.litters:act(player, verb, target)
+            if reason and world.exchange then world.exchange.send(player.id, "aid stop " .. reason) end
+            return done
+        end
         if verb == "rest" then return Rest.use(world, player, players) end
         if verb == "sit" then
             Seats.sit(player, target)
@@ -220,7 +238,7 @@ function Game.action(world, player, players, action)
             return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
         else
             if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
-            Acts.door(player, target)
+            if not state.carry then Acts.door(player, target) end
         end
         return true
     elseif action == "voice" and Game.voice then

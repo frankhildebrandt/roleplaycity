@@ -13,6 +13,7 @@ local rows = {
     {"E im Stand", "Tanken, laden, Pannenhilfe"},
     {"Z / L", "Zündung / Auto auf- und zuschließen"},
     {"K im Stand", "Umbau (nur Werkstatt)"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
+    {"N im Rettungswagen", "Blaulicht und Martinshorn"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},
 
     {"Tab / P", "Taschen und Geld / Kleidung"}, {"1 bis 8 / 0", "Schnelltaste / Nächste Waffe"},
@@ -39,6 +40,7 @@ local buttons = {
     {"RT / LT im Auto", "Gas / Bremse, rückwärts"}, {"A im Auto", "Handbremse"},
     {"RB im Auto", "NOS öffnen"}, {"X im Stand", "Tanken, laden, Pannenhilfe"},
     {"Kreuz unten im Stand", "Fahrzeug umbauen"}, {"Kreuz rechts im Cabrio", "Verdeck im Stand bewegen"},
+    {"Kreuz rechts im Rettungswagen", "Blaulicht und Martinshorn"},
     {"Sticks drücken im Auto", "Blinker / beide: Warnblinker"},
     {"Kreuz oben / unten", "Telefon / Tablet (im Auto links)"}, {"Kreuz links", "Taschen und Geld"},
     {"Zurück-Taste", "Inselkarte und Reise"}, {"Start-Taste", "Einstellungen"},

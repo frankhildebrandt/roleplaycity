@@ -128,6 +128,16 @@ def alarm():
     return tone * np.clip(np.minimum(inside / 0.006, (0.207 - inside) / 0.012), 0, 1)
 
 
+def horn():
+    """Two turns of the horns on an ambulance, a fourth apart. Both pitches end on a full wave, so the loop is seamless."""
+    moments = np.arange(round(1.6 * RATE)) / RATE
+    beat, inside = np.divmod(moments, 0.8)
+    pitch = np.where(beat == 0, 440.0, 585.0)
+    tone = sum(np.sin(2 * np.pi * n * pitch * inside + 0.4 * n) * np.exp(-((n - 3.5) / 5) ** 2) for n in range(1, 13))
+    beating = 1 + 0.12 * np.sin(2 * np.pi * 6.25 * inside)
+    return tone * beating * np.minimum(np.minimum(inside / 0.03, (0.8 - inside) / 0.03), 1)
+
+
 def melody(seconds, notes, partials, ring, swell=0.004):
     """Strike small bells or bars one after the other. Each note names its start, its pitch in hertz and its strength.
 
@@ -284,6 +294,7 @@ def shot():
 # Effects that need no recording.
 CALCULATED = {
     "alarm": alarm,
+    "horn": horn,
     "electric": electric,
     "crack": lambda: thunder(4.5, 0.9, 1800, 7),
     "thunder": lambda: thunder(8.0, 3.4, 420, 11),

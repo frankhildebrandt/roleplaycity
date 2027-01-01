@@ -77,7 +77,7 @@ local function depart(fleet, car, player, ramp)
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
-    if car.display then
+    if car.display or car.base then
         local x, z = car.x, car.z
         local length = car.spec.halfLength * 2
         while (car.x-x)^2 + (car.z-z)^2 < length^2 do drive(0, true) end
@@ -103,6 +103,10 @@ local function step(world, car)
     local door = Seating.door(car, 1)
     p.x, p.z = Chassis.point(car, door.x + 0.47*door.side, door.z)
     assert(not world:blocked(p.x, p.z, Game.radius) and not world.vehicles:blocked(p.x, p.z, Game.radius))
+    if car.base then
+        assert(world.vehicles:nearest(p) ~= car, "Anybody takes the ambulance")
+        p.rank = {job = {base = car.base}, may = function(_, right) return right == "cars" end}
+    end
     assert(world.vehicles:nearest(p) == car, "Door of car " .. car.id)
     return p
 end
@@ -112,7 +116,7 @@ return function(world)
     local original = #stops + 14
     local fixed = original + #klint
     local buses = fixed + 15
-    assert(#replica.list == buses + 1 + #parked)
+    assert(#replica.list == buses + 1 + #parked + 2)
     for id = 1, #replica.list do
         local ramp = klint[id-original]
         local target = stops[id] or ramp or "autohaus"

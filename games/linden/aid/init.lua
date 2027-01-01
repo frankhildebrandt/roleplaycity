@@ -41,9 +41,14 @@ end
 
 function useful.treat(patient) return patient.wounds ~= nil or patient.injury ~= nil and unconscious(patient) end
 
+-- Only somebody on the ground has to be lifted.
+function useful.litter(patient, world)
+    return patient.state.ragdoll == true and not patient.state.bed and world.litters:beside(patient) ~= nil
+end
+
 -- "ok", or what is missing: the article or the clinic around the patient. Nothing for somebody without the training.
-local function state(helper, patient, measure)
-    if measure.medic and not Medics.is(helper) or not useful[measure.id](patient) then return end
+local function state(world, helper, patient, measure)
+    if measure.medic and not Medics.is(helper) or not useful[measure.id](patient, world) then return end
     if measure.ward and Stations.at(patient.x, patient.z) ~= 2 then return "ward" end
     return measure.item and not carried(helper.economy, measure.item) and "item" or "ok"
 end
@@ -61,7 +66,7 @@ end
 local function report(exchange, helper, patient, asked)
     local medic, injury, offers = Medics.is(helper), patient.injury or {}, {}
     for _, measure in ipairs(Measures) do
-        local now = measure.id ~= "look" and state(helper, patient, measure)
+        local now = measure.id ~= "look" and state(exchange.sim.world, helper, patient, measure)
         if now then offers[#offers+1] = measure.id .. ":" .. now end
     end
     if #offers == 0 and not asked then return end
@@ -115,11 +120,12 @@ end
 
 -- Return the reason if the measure cannot start.
 local function start(exchange, player, patient, measure)
-    if player.care or not Reach.free(player) or player.state.activity then return "busy" end
+    local able = Reach.free(player) or patient and Reach.attends(exchange.sim.world, player, patient)
+    if player.care or not able or player.state.activity then return "busy" end
     if not patient or not Reach.to(exchange.sim.world, player, patient) then return "far" end
     if measure.id == "look" and not Reach.needs(player, patient) then return "fine" end
     if occupied(exchange.sim, player, patient) then return "taken" end
-    local now = state(player, patient, measure)
+    local now = state(exchange.sim.world, player, patient, measure)
     if now ~= "ok" then return now or "fine" end
     begin(exchange, player, patient, measure)
 end
@@ -167,6 +173,13 @@ function effects.treat(exchange, patient)
     Wounds.cure(patient)
 end
 
+-- The time has been enough for somebody else to take the stretcher.
+function effects.litter(exchange, patient)
+    local litters = exchange.sim.world.litters
+    local litter = litters:beside(patient)
+    if litter then litters:lay(litter, patient) end
+end
+
 -- Take the article out of the bag first. If the profile cannot be written, nothing has happened.
 local function spend(exchange, player, measure)
     if not measure.spent then return true end
@@ -181,7 +194,7 @@ end
 
 local function complete(exchange, player, care)
     local measure, patient = care.measure, care.patient
-    if state(player, patient, measure) ~= "ok" or not spend(exchange, player, measure) then
+    if state(exchange.sim.world, player, patient, measure) ~= "ok" or not spend(exchange, player, measure) then
         return Aid.stop(exchange, player, "changed")
     end
     finish(player)
@@ -198,10 +211,12 @@ end
 
 -- Any step, blow or phone ends the work, and so does a patient who leaves.
 function Aid.step(exchange, player, move, dt)
+    player.state.dressed = player.injury and player.injury.dressed or nil
     local care = player.care
     if not care then return end
     local patient = care.patient
-    if move and (move.x ~= 0 or move.z ~= 0) or player.state.activity or not Reach.free(player) then
+    if move and (move.x ~= 0 or move.z ~= 0) or player.state.activity
+        or not (patient == player and Reach.free(player) or Reach.ready(exchange.sim.world, player, patient)) then
         return Aid.stop(exchange, player, "moved")
     end
     if patient ~= player and (exchange.sim.players[patient.id] ~= patient

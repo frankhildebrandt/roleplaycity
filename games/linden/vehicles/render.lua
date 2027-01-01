@@ -179,7 +179,9 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     end
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
     if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, palette[fit.accent]) end
+    if spec.fittings then spec.fittings.draw(renderer, lod, car, pitch, roll, level, paint, accent) end
     dry(renderer, look)
+    if spec.fittings and not shadow then spec.fittings.beacons(renderer, lod, car, pitch, roll, fleet.steady) end
     local flame, flicker = Flames.lit(car, clock.now())
     if flame and level < 2 and not shadow then
         parts.flames = parts.flames or {}

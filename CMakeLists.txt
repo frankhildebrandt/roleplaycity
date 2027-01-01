@@ -222,6 +222,7 @@ add_executable(roleplaycity
     native/graphics/body_lod.cpp
     native/graphics/outfit_lod.cpp
     native/graphics/body_hair.cpp
+    native/graphics/girth.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")

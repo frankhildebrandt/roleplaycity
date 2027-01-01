@@ -12,6 +12,8 @@ local Measures = {
      felt = "Deine Überdosis wird behandelt"},
     {id = "treat", name = "Wunden versorgen", seconds = 15, medic = true, ward = true, doing = "Du versorgst die Wunden",
      felt = "Deine Wunden werden versorgt"},
+    {id = "litter", name = "Auf die Trage legen", seconds = 4, medic = true, doing = "Du hebst die Person auf die Trage",
+     felt = "Du wirst auf eine Trage gehoben"},
 }
 
 for index, measure in ipairs(Measures) do

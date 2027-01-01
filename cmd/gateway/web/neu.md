@@ -10,7 +10,8 @@
 
 **Erste Hilfe**
 • Mit **F** untersuchst du Verletzte und Bewusstlose, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben, Überdosen behandeln und Wunden versorgen.
-• Verband und Defibrillator gibt es am Empfang beider Krankenhäuser.
+• Verband und Defibrillator gibt es am Empfang beider Krankenhäuser. Ein angelegter Verband ist am Arm zu sehen.
+• An beiden Krankenhäusern steht ein Rettungswagen mit Blaulicht, Martinshorn und Trage. Fahren darf ihn die Klinik im Dienst, **E** am Heck holt die Trage heraus.
 • Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
 
 **Klettern**

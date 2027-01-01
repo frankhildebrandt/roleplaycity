@@ -5,6 +5,7 @@ local Medics = require("games.linden.aid.medics")
 local Needs = require("games.linden.economy.needs")
 local Shore = require("games.linden.diving.shore")
 local Levels = require("games.linden.levels")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Rest = require("games.linden.rest")
 local Seats = require("games.linden.seats")
 local place = require("games.linden.character.position")
@@ -27,6 +28,8 @@ local function release(sim, player)
     local world, state = sim.world, player.state
     if player.flight then require("games.linden.admin.flight").land(sim, player, true) end
     if world.props then world.props:leave(player) end
+    -- Nobody falls off a stretcher.
+    if Numbers.lying(state) then return end
     if state.depth or player.wading then
         Shore.rescue(world, player, sim.game.radius)
     elseif state.car then
@@ -83,7 +86,7 @@ end
 
 function Recovery.awake(exchange, player)
     player.state.ragdoll, player.move = nil, nil
-    clearSpot(exchange.sim, player, player, player.state.floor)
+    if not Numbers.lying(player.state) then clearSpot(exchange.sim, player, player, player.state.floor) end
     if exchange.sim.profiles then exchange.sim.profiles:save(player) end
     exchange.send(player.id, "econ wake")
 end
