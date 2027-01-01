@@ -92,7 +92,7 @@ local function pedestrian(world,p)
         end
     end
     local count = 0
-    for _,door in ipairs(world.objects.kcpdDoors) do
+    for _,door in ipairs(world.objects.klintDoors) do
         if door.id>=16160000 and door.id<16170000 and math.abs(door.x-p.x)<17 then
             local view = Levels.view(world,door.floor)
             assert(view:blocked(door.x,door.z,0.32))

@@ -152,7 +152,7 @@ function Levels.view(world, level)
     world = world.base or world
     world.views = world.views or {}
     if world.views[level] then return world.views[level] end
-    local station = world.objects.polizeiFloors and world.objects.polizeiFloors[level]
+    local station = world.objects.floorLayers and world.objects.floorLayers[level]
     local upper = level == 1 and world.objects.upperFloor
     local layer = station or upper
     local view = setmetatable({base = world, level = level}, {__index = world})

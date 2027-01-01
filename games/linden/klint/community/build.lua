@@ -72,7 +72,7 @@ function Build:install(objects)
         objects:place(p.id,{x=p.x,z=p.z,yaw=p.yaw,lift=lift}).fixed = true
     end
     for _,d in ipairs(self.doors) do
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
+        objects.klintDoors[#objects.klintDoors+1] = d
         local x,z,r = d.x+24,d.z+24,d.w+1
         objects.doors:add(d,x,z,x,z)
         for _,leaf in ipairs(d.leaves) do objects.solids:add(leaf.box,x-r,z-r,x+r,z+r) end

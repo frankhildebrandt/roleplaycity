@@ -50,10 +50,10 @@ end
 -- The animated leaves and their collision poses are private to each world.
 function Build:install(objects)
     local n,half = self.floor,objects.size/2
-    local layer = n==0 and objects or objects.polizeiFloors[n]
+    local layer = n==0 and objects or objects.floorLayers[n]
     if not layer then
         layer = setmetatable({floor=n,seats=Buckets.new(objects.size)},{__index=objects})
-        objects.polizeiFloors[n] = layer
+        objects.floorLayers[n] = layer
     end
     local base = setmetatable({height=function() return self.y end},{__index=layer})
     local group = base:group(Site)
@@ -67,7 +67,7 @@ function Build:install(objects)
             id=16100000+n*100+i,yaw=p.yaw,cos=math.cos(p.yaw),sin=math.sin(p.yaw),
             style=p.style,automatic=p.style=="clinic",swing=0,depth=0,leaves={},reachable=reachable}
         local x,z,r = d.x+half,d.z+half,d.w+0.25
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
+        objects.klintDoors[#objects.klintDoors+1] = d
         objects.doors:add(d,x,z,x,z)
         for side=-1,1,2 do
             local box = Leaf.add(d,side)

@@ -6,7 +6,7 @@ local Sites = require("games.linden.klint.civic.sites")
 
 local function checkDoors(world)
     local seen = {}
-    for _,d in ipairs(world.objects.kcpdDoors) do
+    for _,d in ipairs(world.objects.klintDoors) do
         if d.id>=16110000 and d.id<16120000 then
             assert(not seen[d.id])
             seen[d.id] = true

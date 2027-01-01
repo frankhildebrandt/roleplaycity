@@ -75,7 +75,7 @@ function Build:install(objects)
             yaw=p.yaw,cos=p.c,sin=p.s,style=a.style,swing=0,depth=0,
             automatic=true,leaves={},reachable=reachable}
         local x,z,r = a.x+half,a.z+half,a.w+0.25
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
+        objects.klintDoors[#objects.klintDoors+1] = d
         objects.doors:add(d,x,z,x,z)
         for side=-1,1,2 do
             local leaf = Leaf.add(d,side)

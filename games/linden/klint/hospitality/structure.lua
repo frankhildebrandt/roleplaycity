@@ -32,7 +32,7 @@ function Structure.entrance(objects,p,depth,base,tint)
     local d = {id=p.door,x=x,y=base or 0.018,z=z,w=2.2,h=2.65,d=0.14,floor=0,
         yaw=p.yaw,cos=p.c,sin=p.s,swing=0,depth=0,style="entry",automatic=true,tint=tint,
         leaves={},reachable=Doors.reachable}
-    objects.kcpdDoors[#objects.kcpdDoors+1] = d
+    objects.klintDoors[#objects.klintDoors+1] = d
     x,z = x+objects.size/2,z+objects.size/2
     objects.doors:add(d,x,z,x,z)
     for side=-1,1,2 do

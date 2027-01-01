@@ -6,19 +6,19 @@ function Floors.add(site)
     local objects = site.world
     objects.polizeiSites = objects.polizeiSites or {}
     table.insert(objects.polizeiSites, site)
-    objects.polizeiFloors = objects.polizeiFloors or {}
+    objects.floorLayers = objects.floorLayers or {}
     for number = 1, 2 do
-        if not objects.polizeiFloors[number] then
+        if not objects.floorLayers[number] then
             local lift = Floors.pitch * number
             local layer = {floor = number, seats = Buckets.new(objects.size)}
             function layer.height(x, z) return objects.height(x, z) + lift end
-            objects.polizeiFloors[number] = setmetatable(layer, {__index = objects})
+            objects.floorLayers[number] = setmetatable(layer, {__index = objects})
         end
     end
 end
 
 function Floors.group(site, number)
-    local layer = site.world.polizeiFloors[number]
+    local layer = site.world.floorLayers[number]
     return layer:group({x = site.x, z = site.z, yaw = math.deg(site.yaw)})
 end
 

@@ -79,7 +79,7 @@ for i, def in ipairs(defs) do
     if Levels.supports(objects, def.floor, item.x, item.z) then
         layer = objects.upperFloor
     elseif def.floor > 0 then
-        layer = assert(objects.polizeiFloors[def.floor])
+        layer = assert(objects.floorLayers[def.floor])
     end
     assert(math.abs(layer.height(item.x, item.z) - item.y) <= 0.04, id)
     if seats[id] then checkSeat(item, layer, seats[id]) else assert(not shape.seats, id) end

@@ -219,7 +219,7 @@ end
 function Doors.step(world, players, dt, radius)
     local objects = world.objects
     world.opening = world.opening or {}
-    for _, door in ipairs(objects.kcpdDoors or {}) do
+    for _, door in ipairs(objects.klintDoors or {}) do
         if door.style=="gate" and not world.open[door.lockId] and driven(world,door,7) then
             world.open[door.id] = true
             Motion.state(world,door).remaining = delay

@@ -11,7 +11,7 @@ local function lockable(door)
 end
 
 local function each(objects, visit)
-    for _, name in ipairs({"kcpdDoors", "slidingDoors", "polizeiDoors", "motelDoors"}) do
+    for _, name in ipairs({"klintDoors", "slidingDoors", "polizeiDoors", "motelDoors"}) do
         for _, door in ipairs(objects[name] or {}) do visit(door) end
     end
     for _, door in pairs(objects.entrances or {}) do visit(door) end

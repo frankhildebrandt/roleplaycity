@@ -38,14 +38,14 @@ for _,n in ipairs(Site.order) do
 end
 
 function KCPD.install(objects)
-    objects.kcpdDoors = {}
+    objects.klintDoors = {}
     objects.kcpdRooms = floors[0].rooms
     objects.worldMirrors = floors[0].mirrors
     for _,n in ipairs(Site.order) do
         if n>=5 then
             local layer = {floor=n, seats=require("engine.world.buckets").new(objects.size)}
             function layer.height() return Site.heights[n] end
-            objects.polizeiFloors[n] = setmetatable(layer,{__index=objects})
+            objects.floorLayers[n] = setmetatable(layer,{__index=objects})
         end
         floors[n]:install(objects)
     end

@@ -25,7 +25,7 @@ local function door(objects,s,spec,n,id)
         Leaf.pose(d.leaves[#d.leaves],0,box)
         index(objects.solids,box,d.w+1,d.w+1)
     end
-    objects.kcpdDoors[#objects.kcpdDoors+1]=d
+    objects.klintDoors[#objects.klintDoors+1]=d
     index(objects.doors,d,0,0)
 end
 
@@ -40,10 +40,10 @@ end
 
 -- Keep only one furniture list for rendering. Each deck needs its own physical contact heights.
 local function furniture(objects,s,items,n)
-    local layer = objects.polizeiFloors[n]
+    local layer = objects.floorLayers[n]
     if not layer then
         layer = setmetatable({floor=n,seats=Buckets.new(objects.size)},{__index=objects})
-        objects.polizeiFloors[n]=layer
+        objects.floorLayers[n]=layer
     end
     local placements = {}
     for i,p in ipairs(items) do

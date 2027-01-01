@@ -67,14 +67,14 @@ local function index(bucket,b,rx,rz)
 end
 
 function Build:install(objects)
-    local target = objects.polizeiFloors and objects.polizeiFloors[self.floor] or objects
+    local target = objects.floorLayers and objects.floorLayers[self.floor] or objects
     for _,p in ipairs(self.props) do
         local lift = p.y-target.height(p.x,p.z)
         target:place(p.id,{x=p.x,z=p.z,yaw=p.yaw,lift=lift}).fixed = true
     end
     for _,box in ipairs(self.solids) do index(objects.solids,box,box.w/2,box.d/2) end
     for _,d in ipairs(self.doors) do
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
+        objects.klintDoors[#objects.klintDoors+1] = d
         index(objects.doors,d,0,0)
         for _,leaf in ipairs(d.leaves) do
             objects.solids:add(leaf.box,d.x+23-d.w,d.z+23-d.w,d.x+25+d.w,d.z+25+d.w)

@@ -108,7 +108,7 @@ return function(objects,s)
     local work = street
     if s.floor>0 then
         gallery(street)
-        work = group(objects.polizeiFloors[s.floor],s,s.offset,C.base)
+        work = group(objects.floorLayers[s.floor],s,s.offset,C.base)
     elseif s.number then
         lounge(street)
         street:place("tattoo_motive_stich",{x=-6.99,z=-2.09,lift=1.13,yaw=90,scale=0.74})
