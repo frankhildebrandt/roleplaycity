@@ -2,7 +2,8 @@ local Motion = require("games.linden.character.motion")
 local sole = require("games.linden.character.animation.soles")
 local Look = require("games.linden.character.look")
 local Postures = require("games.linden.postures")
-local joints = {"pelvis", "head", "hand_l", "hand_r", "foot_l", "foot_r", "calf_l", "calf_r"}
+local Measure = require("tests.postures_measure")
+local places, furthest, smooth, soles = Measure.places, Measure.furthest, Measure.smooth, Measure.soles
 local step = 1 / 60
 
 -- Somebody on a wide sofa without a world around it. "cut" names a skirt, and the second one is short.
@@ -18,57 +19,6 @@ local function pass(one, seconds, watch)
         one.time = one.time + step
         one.motion:apply(one.player, one.time)
         if watch then watch(one) end
-    end
-end
-
--- Where the joints are on display, above the floor and in front of the seat.
-local function places(one)
-    local pose, motion, result = one.motion.pose, one.motion, {}
-    for _, joint in ipairs(joints) do
-        local x, y, z = pose:point(joint, pose:pivot(joint))
-        result[joint] = {x, y + motion.offset / motion.scale, z}
-    end
-    return result
-end
-
-local function distance(a, b)
-    return math.sqrt((a[1] - b[1])^2 + (a[2] - b[2])^2 + (a[3] - b[3])^2)
-end
-
-local function furthest(a, b)
-    local most, which = 0, nil
-    for joint, place in pairs(a) do
-        local way = distance(place, b[joint])
-        if way > most then most, which = way, joint end
-    end
-    return most, which
-end
-
--- The lowest point of both soles above the floor.
-local function soles(one)
-    local pose, motion, lowest = one.motion.pose, one.motion, math.huge
-    for side, joint in ipairs({"foot_l", "foot_r"}) do
-        local x, _, z = pose:pivot(joint)
-        for _, way in ipairs({0.04, -motion.gait.feet[side].front}) do
-            local _, y = pose:point(joint, x, 0, z + way)
-            lowest = math.min(lowest, y + motion.offset / motion.scale)
-        end
-    end
-    return lowest
-end
-
--- A change is never faster than a calm reach, and no foot sinks into the floor on the way.
-local function smooth(label)
-    local past
-    return function(one)
-        local now = places(one)
-        if past then
-            local way, joint = furthest(now, past)
-            assert(way < 0.055, ("%s: %s jumps %.3f m"):format(label, joint or "", way))
-        end
-        local sole = soles(one)
-        assert(sole > -0.005, ("%s: a foot sinks %.3f m"):format(label, sole))
-        past = now
     end
 end
 

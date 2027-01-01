@@ -3,6 +3,7 @@
 --   support   what carries the pose, "seat" or "bed"
 --   needs     what the furniture has to offer, see support.lua
 --   instead   the pose to take where that is missing, or nil for the plain one
+--   clash     the devices by number that the hands cannot hold in this pose, which shows the other one meanwhile
 local Catalog = {
     [4] = {label = "Zurückgelehnt", note = "Beine ausgestreckt", support = "seat", needs = {"back", "far"}, instead = 7},
     [5] = {label = "Vorgebeugt", note = "Unterarme auf den Knien", support = "seat", needs = {"front"}, instead = 13},
@@ -18,9 +19,12 @@ local Catalog = {
     [33] = {label = "Hände hinter dem Kopf", note = "Auf dem Rücken", support = "bed", needs = {}},
     [34] = {label = "Auf der linken Seite", note = "Braucht eine flache Matratze", support = "bed", needs = {"flat"}},
     [35] = {label = "Auf der rechten Seite", note = "Braucht eine flache Matratze", support = "bed", needs = {"flat"}},
-    [36] = {label = "Auf dem Bauch", note = "Arme um das Kissen", support = "bed", needs = {"flat"}},
-    [37] = {label = "Eingerollt", note = "Braucht ein breites Bett", support = "bed", needs = {"flat", "broad"}, instead = 34},
-    [38] = {label = "Auf den Ellbogen", note = "Auf der Seite, Kopf oben", support = "bed", needs = {"flat"}, instead = 34},
+    [36] = {label = "Auf dem Bauch", note = "Arme um das Kissen", support = "bed", needs = {"flat", "trousers"}, instead = 34,
+            clash = {true, true, true}},
+    [37] = {label = "Eingerollt", note = "Braucht ein breites Bett", support = "bed", needs = {"flat", "broad", "trousers"}, instead = 34,
+            clash = {true, true, true}},
+    [38] = {label = "Auf den Ellbogen", note = "Auf der Seite, Kopf oben", support = "bed", needs = {"flat"}, instead = 34,
+            clash = {[2] = true}},
     [39] = {label = "Am Kopfende", note = "Aufrecht angelehnt", support = "bed", needs = {"board"}, instead = 33},
     [40] = {label = "Ein Bein angestellt", note = "Auf dem Rücken", support = "bed", needs = {"trousers"}, instead = 33},
 }

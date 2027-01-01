@@ -7,6 +7,8 @@ local abs, cos, min, max, pi, sin, sqrt = math.abs, math.cos, math.min, math.max
 
 -- Height of the axis a body rolls over on, in metres above the mattress.
 local axis = 0.13
+-- Height of an ankle that rests on its side.
+local rest = 0.06
 
 local function ease(t)
     t = min(1, max(0, t))
@@ -87,7 +89,10 @@ function Leg:move(origin, turned, t, toes)
     if turned ~= 0 then roll(goal, -turned, axis) end
     travel(from, goal, now, t)
     for i = 4, 12 do now[i] = from[i] + (goal[i] - from[i]) * weight end
-    if origin.roll ~= 0 then roll(now, origin.roll, axis) end
+    if origin.roll ~= 0 then
+        roll(now, origin.roll, axis)
+        now[2] = max(now[2], rest)
+    end
     shift(now, origin, -1)
 end
 

@@ -8,7 +8,7 @@ local function body(motion, base)
     local pose, leg, foot = motion.pose, motion.gait.legs[1], motion.gait.feet[1]
     local x, y, z = pose:pivot("thigh_r")
     return {
-        covered = motion.covered, scale = motion.scale, size = motion.gait.scale, upper = leg.upper, lower = leg.lower, foot = foot,
+        covered = motion.covered, skirted = motion.skirt, scale = motion.scale, size = motion.gait.scale, upper = leg.upper, lower = leg.lower, foot = foot,
         hip = {x = x, y = y + base, z = z}, belly = motion.belly,
         thigh = (motion.body == 1 and 0.132 or 0.118) + 1.5 * motion.track,
     }
@@ -22,6 +22,22 @@ function Fit.seat(motion, support)
     fit.top, fit.leans, fit.far = size.top and size.top / scale, has.back, has.far
     fit.arm, fit.side = size.arm and size.arm / scale, size.side and size.side / scale
     fit.flip = has.rail and support.left < 0.5
+    return setmetatable(fit, Fit)
+end
+
+-- Describe a mattress for somebody on the back, with the head to the rear. "hip" is the middle between both hips, "head"
+-- and "shoulder" are the ways from there, "board" is the way to the headboard and "cushion" the height below the head.
+function Fit.bed(motion, support)
+    local pose, back = motion.pose, motion.body == 1 and 0.115 or 0.125
+    local _, hip, depth = pose:pivot("pelvis")
+    local fit, scale = body(motion, back - hip), motion.scale
+    local out, y, z = pose:pivot("thigh_r")
+    local _, head = pose:pivot("head")
+    local span, shoulder = pose:pivot("upperarm_r")
+    fit.out, fit.span, fit.hip = out, span, {x = 0, y = back + depth - z, z = depth + y - hip}
+    fit.head, fit.shoulder = head - y, shoulder - y
+    fit.cushion = (support.bed.surface.cushion or 0) / scale
+    fit.board = support.has.board and (support.along + support.bed.surface.rest * support.bed.item.scale) / scale
     return setmetatable(fit, Fit)
 end
 

@@ -1,5 +1,9 @@
 local Rest = require("games.linden.rest")
 local posture = require("games.linden.rest.posture")
+local Fit = require("games.linden.character.animation.settled.fit")
+local Postures = require("games.linden.postures")
+local Settled = require("games.linden.character.animation.settled")
+local lying = require("games.linden.character.animation.settled.beds")
 local Pose = {}
 Pose.__index = Pose
 local pi = math.pi
@@ -13,7 +17,7 @@ local function turn(a, b, t)
 end
 
 function Pose.new()
-    return setmetatable({phase = 0}, Pose)
+    return setmetatable({phase = 0, perch = {}}, Pose)
 end
 
 function Pose:blend(first, last)
@@ -28,16 +32,21 @@ function Pose:actor(player)
     return setmetatable({speed = speed}, {__index = player})
 end
 
--- Slide tall bodies slightly towards the headboard to clear the footboard.
+-- Way of the root from the middle of the bed to its foot, for a head "span" behind it. Slide tall bodies slightly
+-- towards the headboard to clear the footboard.
+local function setback(bed, motion, span, hip)
+    return span * motion.scale - bed.head - math.max(0, hip * motion.scale - 0.98) * 0.77
+end
+
+-- Keep the head on the pillow and the back on the cover.
 function Pose:alignment(motion)
     local pose, scale = motion.pose, motion.scale
     local _, hip, base = pose:pivot("pelvis")
     local x, y, z = pose:pivot("head")
     local _, _, head = pose:point("head", x, y, z)
     local span = mix(y - hip + base, head, self:blend(0.68, 0.92))
-    local along = span * scale - self.bed.head - math.max(0, hip * scale - 0.98) * 0.77
     local back = motion.body == 1 and 0.115 or 0.125
-    return along, self.bed.y + (back - hip) * scale
+    return setback(self.bed, motion, span, hip), self.bed.y + (back - hip) * scale
 end
 
 -- Keep the pivot edge fixed even if the player starts walking during the exit.
@@ -64,6 +73,7 @@ end
 -- Snap across teleports or missed updates; never slide from a previous location to the bed.
 function Pose:advance(player, motion, time, bed)
     local dt = self.time and time - self.time or 1
+    self.dt = dt
     self.time = time
     if not self.x or (not bed and (self.active or not self.bed)) then
         self.x, self.z, self.yaw, self.ground = motion.x, motion.z, motion.yaw, motion.ground
@@ -85,6 +95,19 @@ function Pose:advance(player, motion, time, bed)
     end
 end
 
+-- Head for the chosen way of lying once the body is down, and back before it gets up.
+function Pose:choose(player, motion, layer)
+    local id = self.phase == 1 and Postures.choose(self.perch, layer, player, motion.skirt) or nil
+    if not id and not self.settled then return end
+    self.settled = self.settled or Settled.new(motion, lying, Fit.bed, 1.85, 0.6, true)
+    if id then
+        local _, hip, base = motion.pose:pivot("pelvis")
+        local _, head = motion.pose:pivot("head")
+        self.perch.support.along = setback(self.bed, motion, head - hip + base, hip)
+    end
+    return self.settled:update(id, self.dt, motion, self.perch.support, self.phase == 1)
+end
+
 -- Animate only the visible skeleton. A late observer sees an already settled occupant.
 function Pose:apply(player, time, motion, layer)
     local bed = player.state.bed and Rest.get(layer, player.state.bed)
@@ -97,8 +120,10 @@ function Pose:apply(player, time, motion, layer)
     self.sit, self.lift = self:blend(0.08, 0.38), self:blend(0.34, 0.68)
     self.brace = self:blend(0.07, 0.27) * (1 - self.lift)
     self.recline, self.settle = self:blend(0.37, 0.92), self:blend(0.55, 1)
-    posture(self, motion)
+    local changed = self:choose(player, motion, layer)
+    posture(self, motion, changed and 1 - self.settled.trunk[19] or 1)
     self:place(motion, bed and self or motion)
+    if changed then motion:shift(self.settled:lie(motion)) end
     motion:look(motion.lying)
 end
 

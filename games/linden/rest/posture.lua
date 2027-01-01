@@ -41,17 +41,18 @@ local function arms(rest, motion, bend, lumbar)
     pose:turn("hand_r", wrist, -0.12 * settle, -0.07 * settle)
 end
 
--- Keep the breathing and finger motion from the normal animation underneath this layer.
-return function(rest, motion)
+-- Keep the breathing and finger motion from the normal animation underneath this layer. "incline" is the share of the
+-- raised headrest the back follows.
+return function(rest, motion, incline)
     local pose, face = motion.pose, motion.face
     local recline, settle = rest.recline, rest.settle
     local surface = rest.bed.surface
-    local bend, lumbar = surface.back / motion.scale, surface.lumbar / motion.scale
+    local bend, lumbar = incline * surface.back / motion.scale, incline * surface.lumbar / motion.scale
     pose:rotate("pelvis", rightAngle * recline, 0, 0)
     legs(rest, motion)
     pose:turn("spine_01", motion.torso.tilt - 0.32 * rest.brace - lumbar * recline, 0, 0)
     pose:turn("spine_03", (lumbar - bend) * recline, -0.12 * face.yaw * settle, 0)
-    pose:turn("neck_01", -surface.neck * recline - 0.23 * (recline - settle), -0.20 * face.yaw * settle, 0)
+    pose:turn("neck_01", -incline * surface.neck * recline - 0.23 * (recline - settle), -0.20 * face.yaw * settle, 0)
     pose:turn("head", (-0.08 - face.pitch) * settle, (0.22 - 0.52 * face.yaw) * settle, 0)
     arms(rest, motion, bend, lumbar)
 end

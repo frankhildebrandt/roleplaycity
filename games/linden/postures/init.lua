@@ -57,7 +57,8 @@ function Postures.choose(memo, world, player, skirted)
         memo.id, memo.x, memo.z, memo.support = id, player.x, player.z, Postures.support(world, player)
         memo.shown = Postures.resolve(id, memo.support, skirted)
     end
-    return id and memo.shown
+    local clash = id and memo.shown and Catalog[memo.shown].clash
+    return id and (clash and clash[player.state.device] and Catalog[memo.shown].instead or memo.shown)
 end
 
 -- Change the pose on the server, which knows the furniture but not the cut of a skirt. Zero is the plain one.

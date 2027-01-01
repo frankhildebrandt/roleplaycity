@@ -11,6 +11,8 @@ local joints = {"pelvis", "spine_01", "spine_03", "neck_01", "head"}
 -- Share of a change at which each part starts and ends. Hands leave first and arrive last, feet follow one another.
 local hips, trunk, feet, hands =
     {0.05, 0.72}, {0, 0.78}, {{0.06, 0.66}, {0.24, 0.86}}, {l = {0, 0.88}, r = {0.10, 1}}
+-- A body that rolls over takes its arms along and lays them down last.
+local lastly = {l = {0.34, 0.95}, r = {0.40, 1}}
 
 local function ease(t, window)
     t = min(1, max(0, (t - window[1]) / (window[2] - window[1])))
@@ -28,11 +30,13 @@ local function zeros()
 end
 
 -- Carry every pose of a seat or a bed on the skeleton of a motion. "poses" builds a pose from the description that "fit"
--- gives of the furniture, see seats.lua, beds.lua and fit.lua. A change takes "pace" seconds, getting up "leave".
-function Settled.new(motion, poses, fit, pace, leave)
+-- gives of the furniture, see seats.lua, beds.lua and fit.lua. A change takes "pace" seconds, getting up "leave". The
+-- arms of a body that rolls over come "late".
+function Settled.new(motion, poses, fit, pace, leave, late)
     local pose, feet, arm = motion.pose, motion.gait.feet, motion.arms.keys.arm
     return setmetatable({
-        pose = pose, poses = poses, fit = fit, pace = pace, leave = leave, time = 1, weight = 0, held = 0, active = false,
+        pose = pose, poses = poses, fit = fit, pace = pace, leave = leave, windows = late and lastly or hands,
+        time = 1, weight = 0, held = 0, active = false,
         trunk = zeros(), from = zeros(), goal = zeros(), nothing = zeros(),
         legs = {Leg.new(pose, "l", -1, feet[1]), Leg.new(pose, "r", 1, feet[2])},
         hands = {l = Hand.new(pose, arm, "l", -1), r = Hand.new(pose, arm, "r", 1)},
@@ -134,8 +138,22 @@ end
 -- Lay a hand where the pose wants it. "shown" is the arm of the ordinary animation and takes the result.
 function Settled:reach(name, shown)
     local goal = self.plan and self.plan.hands[name]
-    self.hands[name]:reach(shown, goal, self.fresh and self.time < 1, ease(self.time, hands[name]),
+    self.hands[name]:reach(shown, goal, self.fresh and self.time < 1, ease(self.time, self.windows[name]),
                            self.origin, self.chest, self.frame)
+end
+
+-- Pose a lying body, whose ordinary arms are already on the skeleton. A hand that holds something keeps it.
+function Settled:lie(motion)
+    local pose, hold = self.pose, motion.hold
+    local _, hip = pose:pivot("pelvis")
+    local x, y, z = self:apply((motion.body == 1 and 0.115 or 0.125) - hip)
+    for side, name in ipairs({"l", "r"}) do
+        local hand, arm = self.hands[name], motion.arms[side == 1 and "left" or "right"].shown
+        local shown = hand:read(arm)
+        self:reach(name, shown)
+        hand:write(shown, arm.shape, 1 - (side == 2 and hold.amount or hold.tablet))
+    end
+    return x, y, z
 end
 
 return Settled

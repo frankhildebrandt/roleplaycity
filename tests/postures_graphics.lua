@@ -77,7 +77,9 @@ local function show(avatar, time, view, name)
     local m, y = avatar.motion, item.y
     local turn, tilt, distance = view[1] + (options.turn or 0), view[2], view[3]
     local yaw = player.yaw + turn
-    local tx, ty, tz = player.x - 0.18 * math.sin(player.yaw), y + (player.state.bed and 0.75 or 0.62), player.z - 0.18 * math.cos(player.yaw)
+    local ahead = options.ahead or 0.18
+    local tx, ty, tz = player.x - ahead * math.sin(player.yaw), y + (options.up or player.state.bed and 0.75 or 0.62),
+                       player.z - ahead * math.cos(player.yaw)
     local function draw()
         renderer:objects(furniture, 0, {item.x, item.y, item.z, item.yaw, item.scale})
         renderer:submit()

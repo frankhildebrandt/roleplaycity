@@ -1,6 +1,6 @@
-// Tell how far the right thigh is raised onto the left knee.
+// Tell how far the right thigh is raised onto the left knee. Somebody lying on one side only has one leg above the other.
 float skirtCrossing() {
-    return smoothstep(0.08, 0.28, joints[10][1].y - joints[18][1].y);
+    return smoothstep(0.08, 0.28, joints[10][1].y - joints[18][1].y) * smoothstep(0.3, 0.7, joints[0][1].y);
 }
 
 // Both thighs point forward on a seat. A crossing leg points inwards as well.
