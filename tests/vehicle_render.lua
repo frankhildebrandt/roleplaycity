@@ -43,6 +43,40 @@ function renderer:draw(g, x, y, z, yaw, pitch, roll)
     slots[#slots+1] = {mesh = g, x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = roll}
 end
 
+-- Turn a direction of the mesh into the world with the Y-X-Z angles of the renderer.
+local function turned(slot, x, y, z)
+    local c, s = math.cos(slot.roll), math.sin(slot.roll)
+    x, y = c*x - s*y, s*x + c*y
+    c, s = math.cos(slot.pitch), math.sin(slot.pitch)
+    y, z = c*y - s*z, s*y + c*z
+    c, s = math.cos(slot.yaw), math.sin(slot.yaw)
+    return c*x + s*z, y, c*z - s*x
+end
+
+-- The angle between the axles of the front and the rear wheel on one side.
+local function steered(front, rear)
+    local x, _, z = turned(front, 1, 0, 0)
+    local u, _, w = turned(rear, 1, 0, 0)
+    return math.asin(z*u - x*w)
+end
+
+-- Outer faces point away from the car and treads roll forwards, while the calipers keep still.
+local function rolling(car, draw)
+    car.wheel = 0
+    draw(14)
+    local before = slots
+    car.wheel = -0.5
+    draw(14)
+    for i = 2, 8, 2 do
+        local wheel, caliper, rest = slots[i], slots[i+1], before[i+1]
+        local _, _, ahead = turned(wheel, 0, 1, 0)
+        local _, _, start = turned(before[i], 0, 1, 0)
+        assert(turned(wheel, 1, 0, 0)*(wheel.x - car.x) > 0, "A wheel shows its inner side")
+        assert(ahead < start - 0.4, "A wheel rolls backwards")
+        assert(caliper.yaw == rest.yaw and caliper.pitch == rest.pitch and caliper.roll == rest.roll, "A caliper rolls")
+    end
+end
+
 local function run()
     local samples = 0
     local function hill(_, x, z)
@@ -63,16 +97,17 @@ local function run()
         return faces
     end
     assert(draw(95) == 0 and draw(-12) == 0 and uploads == 0)
-    local near = draw(16)
-    assert(#slots == 6 and uploads == 3)
+    local near = draw(14)
+    assert(#slots == 10 and uploads == 4, "A body, four wheels with calipers and a steering wheel")
     assert(slots[1].pitch > 0 and slots[1].roll > 0)
-    assert(slots[2].mesh == slots[5].mesh and slots[2].roll == -1.1 and slots[4].roll == 1.1)
-    local left, right = slots[3].yaw - slots[2].yaw, slots[5].yaw - slots[4].yaw
+    assert(slots[2].mesh == slots[8].mesh and slots[3].mesh == slots[9].mesh)
+    local left, right = steered(slots[2], slots[4]), steered(slots[6], slots[8])
     assert(left > 0 and right > left, "Inside wheel must steer more")
     local count = samples
-    car.wheel, car.steer = 1.8, 0
-    assert(draw(16) == near and uploads == 3 and samples == count)
-    assert(slots[2].roll == -1.8 and slots[2].yaw == slots[3].yaw)
+    car.steer = 0
+    rolling(car, draw)
+    assert(draw(14) == near and uploads == 4 and samples == count)
+    assert(math.abs(steered(slots[2], slots[4])) < 1e-6)
     local medium = draw(30)
     assert(#slots == 1 and medium < near/2 and draw(6, true) == medium)
     assert(renderer.contacts == 4 and not renderer.lights)
@@ -82,20 +117,20 @@ local function run()
     local far = draw(70)
     assert(#slots == 1 and far < medium/2 and draw(70, true) == 0)
     assert(draw(50) == medium and draw(55) == medium and draw(59) == far)
-    assert(draw(24) == near and draw(26) == near and draw(29) == medium)
-    assert(draw(40, nil, 2) == near and draw(40, nil, 0.75) == medium)
+    assert(draw(15) == near and draw(17) == near and draw(19) == medium)
+    assert(draw(30, nil, 2) == near and draw(30, nil, 0.75) == medium)
     assert(draw(85, nil, 2) == 0, "LOD distance must not extend vehicle visibility")
     second.model, second.x, second.y, second.z, second.yaw = car.model, 704, 0.2, 0, 1
     fleet.list[2] = second
-    assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")
-    assert(draw(6) > near*2 and uploads == 8, "Missing individual plates or wipers")
+    assert(draw(14) == near*2 and uploads == 6, "Duplicated paint or wheel meshes")
+    assert(draw(6) > near*2 and uploads == 9, "Missing individual plates or wipers")
     fleet.world.environment = {lamps = 1, stamp = 3600, seconds = 700.1}
-    assert(draw(2) > near*2 and uploads == 10, "Missing instruments")
+    assert(draw(2) > near*2 and uploads == 11, "Missing instruments")
     local speedometer = slots[5].roll
     assert(math.abs(slots[6].roll - slots[7].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
     car.speed = 20
     draw(2)
-    assert(math.abs(speedometer - slots[5].roll - 72/280 * 4*math.pi/3) < 1e-5 and uploads == 10, "Speedometer does not show 72 km/h")
+    assert(math.abs(speedometer - slots[5].roll - 72/280 * 4*math.pi/3) < 1e-5 and uploads == 11, "Speedometer does not show 72 km/h")
     car.driver, second.driver = 1, 2
     function fleet.world:trace() return 1 end
     draw(6, true)
@@ -125,20 +160,20 @@ local function run()
     fleet:lights(renderer)
     assert(renderer.glowTwin == 0 and renderer.glowX < centre - 0.5, "The dented tail lamp still shines")
     car.dents, car.braking = 0, false
-    local plain = draw(16)
+    local plain = draw(14)
     car.signal = 1
-    assert(draw(16) == plain + 24, "The left indicators stay dark")
+    assert(draw(14) == plain + 24, "The left indicators stay dark")
     car.signal = 3
-    assert(draw(16) == plain + 48, "The hazard lights miss a corner")
+    assert(draw(14) == plain + 48, "The hazard lights miss a corner")
     fleet.world.environment.seconds = 700.5
     fleet:lights(renderer)
-    assert(draw(16) == plain, "The indicators do not flash")
+    assert(draw(14) == plain, "The indicators do not flash")
     fleet:lights(renderer, true)
-    assert(draw(16) == plain + 48, "Without flashing light the indicators must stay on")
+    assert(draw(14) == plain + 48, "Without flashing light the indicators must stay on")
     car.signal = 0
-    local active = draw(16)
+    local active = draw(14)
     car.speed = -1
-    assert(active > near*2 and draw(16) > active, "Missing reversing lights")
+    assert(active > near*2 and draw(14) > active, "Missing reversing lights")
     print(("Vehicle triangles per LOD %d / %d / %d"):format(near, medium, far))
 end
 

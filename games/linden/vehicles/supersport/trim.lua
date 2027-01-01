@@ -19,11 +19,10 @@ local function nose(g, s, level, accent)
         face(g, z-0.01, {0.4,y, 0.76,y+0.012, 0.76,y+0.02, 0.4,y+0.008}, satin)
     end
     g:box(0,0.094,z-0.07, 1.62,0.008,0.012,accent)
-    face(g, z-0.012, {0,0.455, 0.052,0.492, 0.03,0.492, 0,0.47}, satin)
 end
 
 -- One light bar spans the tail above the plate, the tailpipes and a finned diffuser.
-local function stern(g, s, level, accent)
+local function stern(g, s, level)
     local z = s.rearZ-0.007
     face(g, z+0.006, {0,0.69, 0.86,0.7, 0.875,0.82, 0,0.838}, carbon)
     face(g, s.tailZ-0.004, {0,0.756, 0.52,0.756, 0.7,0.73, 0.84,0.735, 0.845,0.79, 0.7,0.798, 0,0.774}, red)
@@ -37,7 +36,6 @@ local function stern(g, s, level, accent)
         for i = 1, 3 do g:box(side*(0.16+i*0.17),0.15,z-0.02, 0.012,0.13,0.17,satin) end
         g:box(side*0.72,0.2,z+0.006, 0.05,0.02,0.012,red)
     end
-    face(g, z+0.012, {0,0.6, 0.052,0.637, 0.03,0.637, 0,0.615}, satin)
 end
 
 -- The duct behind the door feeds the engine. A blade in the accent colour splits it.
@@ -70,6 +68,6 @@ return function(g, model, level, paint, accent)
     apron(g, model, level, 1, 3)
     apron(g, model, level, 10, 12)
     nose(g, s, level, accent)
-    stern(g, s, level, accent)
+    stern(g, s, level)
     flank(g, s, level, paint, accent)
 end

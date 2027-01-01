@@ -14,6 +14,7 @@ local function model(s)
         {(s.lightX+s.width)/2+0.02, s.lightY-0.009, s.lightZ-0.003, s.width-s.lightX-0.176, 0.034},
         {(s.tailX+s.width)/2-0.0485, s.tailY-0.052, s.tailZ+0.003, s.width-s.tailX-0.185, 0.028},
     }
+    s.signs = {{0, s.lightY, s.frontZ-0.013, 0.085}, {0, s.tailY, s.rearZ+0.012, 0.085}}
     s.third = s.estate and {s.roofY-0.107, s.hatch+0.063, 0.41, 0.022}
         or s.sport and {s.roofY-0.113, s.hatch+0.163, 0.417, 0.025}
         or {s.waist+0.042, s.screen-0.078, 0.41, 0.022}

@@ -1,0 +1,47 @@
+local Body = require("games.linden.vehicles.coachwork.body")
+local Bumper = require("games.linden.vehicles.coachwork.bumper")
+local Tailpipe = require("games.linden.vehicles.custom.tailpipe")
+-- The sheet metal height at which the skin of a kit closes, above the lower edge of the body.
+local close = 0.045
+-- How far tailpipes look out behind the bumper.
+local beyond = 0.02
+
+-- The rear edge of the roof on the crest of its curve, from the middle to the right corner.
+local function edge(hull)
+    local points = {}
+    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, 0.5) end
+    return points
+end
+
+-- The lower edge of the body from the middle of the nose to the middle of the tail. It keeps the width of the metal
+-- just above, so nothing shows between a kit and the body.
+local function skirt(hull)
+    local s, points = hull.shape, {}
+    local function add(u, gap)
+        local p = hull:wall(u, s.low + close)
+        points[#points+1] = {p[1], s.low, p[3], gap = gap}
+    end
+    local function corner(sign, t) return (sign < 0 and hull.fore or hull.aft) + sign*hull.bend*t end
+    local front, rear = s.arch.radius - hull.axle, hull.axle - s.arch.radius
+    for _, x in ipairs({0, 0.4, 0.6}) do add(hull:across(-1, x)) end
+    for _, t in ipairs({1, 0.67, 0.33, 0}) do add(corner(-1, t)) end
+    add(-hull.axle - s.arch.radius, true)
+    for _, t in ipairs({0, 0.1, 0.5, 0.9}) do add(front + (rear-front)*t) end
+    add(rear, true)
+    add(hull.axle + s.arch.radius)
+    for _, t in ipairs({0, 0.33, 0.67, 1}) do add(corner(1, t)) end
+    for _, x in ipairs({0.6, 0.4, 0}) do add(hull:across(1, x)) end
+    return points
+end
+
+-- Where the parts of the workshop meet a body with "coach" curves, in the form of custom/mounts.lua.
+return function(spec)
+    local hull, s = Body.hull(spec), spec.coach
+    local bumper = (s.bumper.low + s.bumper.high) / 2
+    local face = Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
+    local function arch(sign) return hull:wall(sign*hull.axle, hull.hub + s.arch.radius)[1] end
+    return {
+        edge = edge(hull), skirt = skirt(hull), arch = {arch(-1), arch(1)},
+        ends = face + beyond - Tailpipe.reach, pipe = s.pipe,
+    }
+end

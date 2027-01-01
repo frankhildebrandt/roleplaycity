@@ -7,8 +7,10 @@ local function panel(front, rear, bottom, belt, inner)
     return {low = inner, high = inner, {front[1], bottom, 1}, {front[2], belt[1], 0}, {rear[2], belt[2], 1}, {rear[1], bottom, 1}}
 end
 
-local function pane(front, rear, belt, top, low, high)
-    return {low = low, high = high, {front[1], belt[1], 0}, {front[2], top, 0}, {rear[2], top, 0}, {rear[1], belt[2], 0}}
+-- "rim" closes the edge of a painted frame around the glass.
+local function pane(front, rear, belt, top, low, high, rim)
+    rim = rim and 1 or 0
+    return {low = low, high = high, {front[1], belt[1], rim}, {front[2], top, rim}, {rear[2], top, rim}, {rear[1], belt[2], 0}}
 end
 
 -- The way a door opens: "hinge" around its front edge, "slide" along the side, "wing" upwards, "leaf" into the bus.
@@ -20,14 +22,18 @@ local function hinged(front, rear, x, panel, pane)
     return door("hinge", rad(64), front[1], rear[1], x, {panel, pane})
 end
 
-local function city()
-    local belt = {0.945, 0.945}
-    return {
-        hinged({-0.81}, {0.197}, 0.85, panel({-0.81,-0.81}, {0.197,0.197}, 0.27, belt, 0.765),
-            pane({-0.8,-0.37}, {0.18,0.18}, belt, 1.49, 0.74, 0.655)),
-        hinged({0.203}, {0.81}, 0.85, panel({0.203,0.203}, {0.81,0.81}, 0.27, belt, 0.765),
-            pane({0.27,0.27}, {0.98,0.9}, belt, 1.49, 0.74, 0.655)),
-    }
+-- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors.
+local function coach(s)
+    local c, list = s.coach, {}
+    local belt = {c.belt, c.belt}
+    for i, d in ipairs(c.doors) do
+        local p = d.pane
+        local from, to = i > 1 and 0.003 or 0, i < #c.doors and -0.003 or 0
+        local front, rear = {d.front[1] + from, d.front[2] + from}, {d.rear[1] + to, d.rear[2] + to}
+        list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
+            pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.lintel, c.inner[2], c.inner[3], true))
+    end
+    return list
 end
 
 local function touring(s)
@@ -104,7 +110,7 @@ local function bus()
 end
 
 local builders = {
-    city, touring, touring, touring,
+    coach, touring, touring, touring,
     function(s)
         return utility(s, {{-0.855,-0.898}, {0.135,0.174}, {0.861,1.036}}, {1.11, 1.11}, 0.815,
             {{-0.87, -0.46, 0.15, 0.08, 1.66, 0.74}, {0.19, 0.275, 1.075, 0.99, 1.66, 0.74}})

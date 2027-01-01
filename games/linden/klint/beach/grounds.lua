@@ -30,10 +30,11 @@ local function profile(x,z,d,dune)
     return 0.016*(d-20)+dune*(0.95+0.3*sin(x/6.3+z/9))*smooth((d-30)/8)
 end
 
--- Bed the boards into the slope with room for their joists.
+-- Bed the boards into the slope with room for their joists. In places the wind has piled the sand up to the boards.
 local function bedded(x,z,y)
     local gap,top = Path.nearest(x,z)
-    return y+(top-0.15-y)*smooth((4.4-gap)/3.6),gap
+    local drift = 0.09*max(0,sin(x/1.9+z/2.7)*sin(z/4.1-x/3.3))
+    return y+(top-0.15+drift-y)*smooth((4.4-gap)/3.6),gap
 end
 
 local function beside(x,z)

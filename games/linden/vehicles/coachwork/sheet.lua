@@ -1,0 +1,57 @@
+-- Draws the right half of a car and its reflection. Places are {x, y, z}.
+local Sheet = {}
+Sheet.__index = Sheet
+
+function Sheet.new(g)
+    return setmetatable({g = g}, Sheet)
+end
+
+local function same(a, b)
+    return (a[1]-b[1])^2 + (a[2]-b[2])^2 + (a[3]-b[3])^2 < 1e-12
+end
+
+-- One colour, or one for each corner where the colours run into each other.
+local function blend(a, b, c)
+    return a == b and b == c and a or {a, b, c}
+end
+
+-- A place may have a "tint" of its own. "only" limits a part to the right side.
+function Sheet:triangle(a, b, c, color, only)
+    if same(a, b) or same(b, c) or same(c, a) then return end
+    local u, v, w = a.tint or color, b.tint or color, c.tint or color
+    self.g:triangle(a[1],a[2],a[3], b[1],b[2],b[3], c[1],c[2],c[3], blend(u, v, w))
+    if only then return end
+    self.g:triangle(-a[1],a[2],a[3], -c[1],c[2],c[3], -b[1],b[2],b[3], blend(u, w, v))
+end
+
+function Sheet:quad(a, b, c, d, color, only)
+    self:triangle(a, b, c, color, only)
+    self:triangle(a, c, d, color, only)
+end
+
+-- Skin over rows of places. Rows follow each other from the nose to the tail or along a loop, the places within a row
+-- lead upwards or inwards. A function may choose the colour of each field, nothing leaves it open. "back" shows the
+-- skin from the other side.
+function Sheet:grid(rows, color, back, only)
+    for i = 1, #rows-1 do
+        local a, b = rows[i], rows[i+1]
+        for k = 1, #a-1 do
+            local tint = type(color) == "function" and color(i, k) or type(color) ~= "function" and color
+            if tint and back then self:quad(a[k], b[k], b[k+1], a[k+1], tint, only)
+            elseif tint then self:quad(a[k], a[k+1], b[k+1], b[k], tint, only) end
+        end
+    end
+end
+
+-- Close the inner end of a grid with a fan around its middle.
+function Sheet:fill(loop, color, back, only)
+    local x, y, z = 0, 0, 0
+    for _, p in ipairs(loop) do x, y, z = x+p[1], y+p[2], z+p[3] end
+    local middle = {x/#loop, y/#loop, z/#loop}
+    for i = 1, #loop-1 do
+        if back then self:triangle(loop[i], loop[i+1], middle, color, only)
+        else self:triangle(loop[i+1], loop[i], middle, color, only) end
+    end
+end
+
+return Sheet

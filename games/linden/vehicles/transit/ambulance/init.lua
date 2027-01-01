@@ -17,6 +17,7 @@ local ambulance = {
     paint = 0xf1efe6, accent = 0x0d7f78,
     roofY = 2.65, roofZ = -2.835,
     stripeX = 1.12, stripeY = 1.36, stripeZ = 1.08, stripeLength = 4.28,
+    signs = {{0, 1.325, -3.503, 0.16}, {0.663, 1.385, 3.464, 0.115}},
     -- The sick bay: the floor, the middle of the stretcher, the height of its roof and the edge above the rear doors.
     emergency = true, floorY = 1.06, litter = {x = 0.33, z = 1.72}, gate = {x = 1.06, z = 3.44, low = 1.07, high = 2.83},
 }

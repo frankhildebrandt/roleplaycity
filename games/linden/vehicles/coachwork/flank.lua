@@ -1,0 +1,158 @@
+local Joint = require("games.linden.vehicles.coachwork.joint")
+local liner = 0x12181b
+-- The side of the car from the corner of the nose to the corner of the tail. It is one skin of columns that rise from
+-- the sill or the wheel arch to the belt. A column knows its lower end {u, y}, its upper end "high" and the depth of
+-- the joint it lies in.
+local Flank = {}
+
+local function upright(shape, u, sink)
+    return {low = {u, shape.low}, high = u, edge = u, sink = sink or 0}
+end
+
+-- A joint beside a door runs straight from the sill to the belt and may lean.
+local function seam(shape, line, offset, sink)
+    local lean = (line[2]-line[1]) / (shape.belt-shape.sill)
+    local function at(y) return line[1] + lean*(y-shape.sill) + offset end
+    return {low = {at(shape.low), shape.low}, high = at(shape.belt - 0.02), edge = at(shape.belt), sink = sink}
+end
+
+-- The rim of a wheel arch is round above the hub. Below it drops straight down, or away from the wheel where the
+-- column above leans over it.
+-- A column halfway between a corner and the nearest arch follows the swelling of the wing.
+local function halfway(hull, sign, corner)
+    local s = hull.shape
+    return {low = {(corner + sign*(hull.axle + s.arch.radius)) / 2, s.low}, high = corner - sign*0.045, edge = corner - sign*0.045, sink = 0}
+end
+
+local function arch(list, hull, sign, from, to, pieces)
+    local s = hull.shape
+    local dip = math.asin((hull.hub - s.low) / s.arch.radius)
+    for i = 0, pieces do
+        local t = i/pieces
+        local a = -dip + t*(math.pi + 2*dip)
+        local z, share = -math.cos(math.max(0, math.min(math.pi, a))), (t + (1 - math.cos(math.pi*t))/2) / 2
+        local high = from + (to-from)*share
+        local foot, y = sign*hull.axle + s.arch.radius*z, hull.hub + s.arch.radius*math.sin(a)
+        local side = z < 0 and -1 or 1
+        local over = math.max(0, side*(foot-high)) * math.max(0, hull.hub-y)/(s.belt-y)
+        list[#list+1] = {low = {foot + side*over, y},
+                         high = high, edge = high, sink = 0, wheel = sign*hull.axle}
+    end
+end
+
+-- Move the nearest column of a wing to a place where another panel begins.
+local function snap(list, z)
+    local best
+    for _, column in ipairs(list) do
+        if column.wheel and (not best or math.abs(column.high-z) < math.abs(best.high-z)) then best = column end
+    end
+    best.high, best.edge = z, z
+end
+
+function Flank.columns(body)
+    local hull, s, near, list = body.hull, body.shape, body.near, {}
+    Joint.insert(list, hull:across(-1, s.bonnet.front), near, function(u, sink) return upright(s, u, sink) end)
+    local first, pieces = list[#list].high, body:steps(5, 2)
+    for i = 1, pieces do list[#list+1] = upright(s, first + (hull.fore-first)*i/pieces) end
+    list[#list+1] = halfway(hull, -1, hull.fore)
+    arch(list, hull, -1, hull.fore + 0.09, s.doors[1].front[2] - 0.03, body:steps(15, 8))
+    snap(list, s.bonnet.rear)
+    snap(list, s.cabin.cowl + s.cabin.post)
+    for i, door in ipairs(s.doors) do
+        if i == 1 then
+            Joint.insert(list, 0, near, function(x, sink) return seam(s, door.front, x, sink) end)
+        end
+        local count = body:steps(4, 2)
+        for k = 1, count-1 do
+            local t = k/count
+            list[#list+1] = seam(s, {door.front[1] + (door.rear[1]-door.front[1])*t,
+                                     door.front[2] + (door.rear[2]-door.front[2])*t}, 0, 0)
+        end
+        Joint.insert(list, 0, near, function(x, sink) return seam(s, door.rear, x, sink) end)
+    end
+    for _, column in ipairs(list) do
+        column.door = not column.wheel and column.low[1] > s.doors[1].front[1] - 0.004
+    end
+    arch(list, hull, 1, s.doors[#s.doors].rear[2] + 0.03, hull.aft - 0.1, body:steps(15, 8))
+    list[#list+1] = halfway(hull, 1, hull.aft)
+    local last = hull:across(1, hull.flat)
+    for i = 0, pieces do list[#list+1] = upright(s, hull.aft + (last-hull.aft)*i/pieces) end
+    return list
+end
+
+-- The heights at which a column crosses the joint below the doors, the crease and the top. Neighbours keep the same
+-- heights as long as they can, those above a wheel move closer together.
+local function heights(body, column)
+    local hull, s, near = body.hull, body.shape, body.near
+    local z = select(2, hull:plan(column.high))
+    local low, high, fold = column.low[2], hull.top(z), hull.crease(z)
+    local rows = {{low}}
+    local function add(share, sink)
+        rows[#rows+1] = {math.max(s.low + share*(fold-s.low), low + 0.5*share*(fold-low)), sink}
+    end
+    local from = (s.sill-s.low) / (fold-s.low)
+    if near then
+        for _, step in ipairs(Joint.full) do
+            add(from + step[1]/(fold-s.low), column.door and step[2] or 0)
+        end
+    end
+    local count, last = body:steps(3, 1), 1 - 0.006/(fold-s.low)
+    for i = 1, count do add(from + (last-from)*i/count) end
+    if near then rows[#rows+1] = {fold + 0.006} end
+    from, count = rows[#rows][1], body:steps(2, 1)
+    for i = 1, count do rows[#rows+1] = {from + (high-from)*i/count} end
+    return rows, high
+end
+
+-- Fold the lower edge in: down below the sill, towards the hub at a wheel arch.
+local function hem(body, column)
+    local z, y = column.low[1], column.low[2]
+    local u, v = 0, -1
+    if column.wheel then
+        u, v = (column.wheel-z) / body.shape.arch.radius, (body.hull.hub-y) / body.shape.arch.radius
+    end
+    local inner, outer = {z - 0.014*u, y - 0.014*v, sink = 0.03}, {z + 0.005*u, y + 0.005*v, sink = 0.004}
+    if not body.near then return {inner, outer} end
+    return {inner, {outer[1], outer[2], sink = 0.01}, outer}
+end
+
+-- Columns above a wheel leave its rim upright and lean later, so they never cross.
+function Flank.build(body, columns)
+    local rows = {}
+    for i, column in ipairs(columns) do
+        local row = hem(body, column)
+        local list, high = heights(body, column)
+        for _, step in ipairs(list) do
+            local t = (step[1]-column.low[2]) / (high-column.low[2])
+            local way = column.wheel and (t + t*t)/2 or t
+            row[#row+1] = {column.low[1] + (column.high-column.low[1])*way, step[1],
+                           sink = math.max(column.sink, step[2] or 0)}
+        end
+        rows[i] = row
+    end
+    body:skin("wall", rows, body.paint)
+end
+
+-- The wells behind the arches keep daylight and mud out. They begin at the folded rim, and one sees them from the
+-- seats as well.
+function Flank.wells(body, columns)
+    local hull, s = body.hull, body.shape
+    for sign = -1, 1, 2 do
+        local depth = sign < 0 and s.arch.front or s.arch.rear
+        local rows, rim = {}, {}
+        for _, column in ipairs(columns) do
+            if column.wheel == sign*hull.axle then
+                local edge = hem(body, column)[1]
+                local from = hull:at("wall", edge[1], edge[2], edge.sink)
+                rim[#rim+1] = {depth, from[2], from[3]}
+                rows[#rows+1] = {from, rim[#rim]}
+            end
+        end
+        for _, back in ipairs(body.near and {true, false} or {true}) do
+            body:grid(rows, liner, back)
+            body:fill(rim, liner, back)
+        end
+    end
+end
+
+return Flank

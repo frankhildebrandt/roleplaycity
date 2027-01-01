@@ -54,6 +54,7 @@ if arg[2] == "summer" then return require("tests.summer_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
 if arg[2] == "rundgang" then return require("tests.arrivals_tour") end
 if arg[2] == "wagenschau" then return require("tests.car_show") end
+if arg[2] == "wagenkosten" then return require("tests.car_cost") end
 if arg[2] == "microdetails" then return require("tests.microdetails_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end
@@ -184,6 +185,7 @@ if arg[2] == "convertibles" then return require("tests.convertibles_graphics") e
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end
 if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
+if arg[2] == "marken" then return require("tests.makers_graphics") end
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
 if arg[2] == "tuning" then return require("tests.tuning_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end

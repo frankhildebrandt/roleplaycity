@@ -17,9 +17,14 @@ local function mount(renderer, car, shape, pitch, roll, u, v, w, steer, spin)
     renderer:draw(shape, x, y, z, Chassis.swing(car.yaw - steer, pitch, roll, spin))
 end
 
-function Parts.wheels(renderer, cache, car, pitch, roll, level, metal)
-    cache.rim = cache.rim or mesh(Custom.wheel, car.spec.radius, level, car.fit.rim+1, metal)
-    Wheels.draw(renderer, cache.rim, car, pitch, roll, true)
+-- Only the near stage has open rims that show the brakes behind them.
+function Parts.wheels(renderer, cache, car, pitch, roll, level, tint)
+    local rim, radius = Custom.rim(car.kind, car.fit.rim+1), car.spec.radius
+    cache.rim = cache.rim or mesh(Custom.wheel, rim, radius, level, tint)
+    if level == 0 and not rim.solid then
+        cache.caliper = cache.caliper or mesh(Custom.caliper, radius, rim.bore, rim.caliper)
+    end
+    Wheels.draw(renderer, cache.rim, cache.caliper, car, pitch, roll)
 end
 
 -- The headlight and the indicators that turn with the handlebars.

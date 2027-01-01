@@ -19,6 +19,7 @@ local car = {
     indicators = {{0.6915,0.765,-2.619,0.245,0.052}, {0.7685,0.9635,2.619,0.193,0.045}},
     roofY = 1.951, roofZ = -0.166,
     stripeX = 1.007, stripeY = 0.712, stripeZ = 0, stripeLength = 2.09,
+    signs = {{0, 0.84, -2.617, 0.105}, {0, 0.79, 2.584, 0.088}},
     bodyZ = 2.58, sill = 0.327, belt = 1.018, bevel = 0.105, flare = 0.065, lip = 0.14,
     corners = 3, archSteps = 18, shoulderSteps = 2, smooth = 26,
 }

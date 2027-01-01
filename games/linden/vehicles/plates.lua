@@ -40,7 +40,7 @@ return function(g, text, spec)
         local y, z = 0.356, side*2.027
         if spec and spec.plateY then
             local panel = side < 0 and spec.frontZ or spec.rearZ
-            y, z = spec.plateY, panel + side*0.005
+            y, z = side > 0 and spec.plateRear or spec.plateY, panel + side*0.005
             g:box(0,y,panel + side*0.002, 0.52,0.116,0.004,0xfff8de)
         end
         for i = 1, #text do

@@ -8,7 +8,7 @@ Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die 
 | Sielwerk Vesper | Stufenhecklimousine | Gewölbter Dachbogen, flache Heckscheibe, eigener Kofferraumdeckel und durchgehendes Leuchtenband |
 | Sielwerk Förde | Großer Kombi | Durchgezogene Schulterkante, hoher Dachabschluss mit Reling, drittes Seitenfenster und Leuchten an den hinteren Dachsäulen |
 
-Der Luv S trägt ein geteiltes Segel. Bei den beiden Sielwerk-Modellen sitzt eine doppelte Schwinge am Kühlergrill und am Heck.
+Der Luv S trägt die Reetgarbe der Reetwerft, Vesper und Förde das Deichsiel von Sielwerk. Alle Zeichen stehen unter [Autohersteller](reklame.md#autohersteller).
 
 ## Maße und Montage
 
@@ -27,6 +27,7 @@ Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersit
 | Bauteil | Auflage |
 | --- | --- |
 | Kennzeichen | Mittig auf Höhe `plateY` bei `frontZ` und `rearZ` |
+| Herstellerzeichen | An den Stellen in `signs`, vorn auf Höhe der Scheinwerfer, hinten auf Höhe der Rückleuchten |
 | Leuchten | Vorn bei `(±lightX, lightY, lightZ)`, hinten bei `(±tailX, tailY, tailZ)` |
 | Dachaufbau | Mittig bei `(0, roofY, roofZ)`, beim Förde zwischen den Relingholmen |
 | Seitenfolie | Bis 12 cm hoch und `stripeLength` lang, 5 mm vor der Türfläche bei `(±stripeX, stripeY, stripeZ)` |
@@ -49,9 +50,9 @@ Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radl�
 
 | Modell | Glättung | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: | ---: |
-| Luv S | 34° | 4.548 | 1.136 | 144 |
-| Vesper | 38° | 4.512 | 1.096 | 132 |
-| Förde | 26° | 3.668 | 1.176 | 140 |
+| Luv S | 34° | 4.748 | 1.148 | 144 |
+| Vesper | 38° | 4.648 | 1.108 | 132 |
+| Förde | 26° | 4.260 | 1.188 | 140 |
 
 ## Prüfung
 

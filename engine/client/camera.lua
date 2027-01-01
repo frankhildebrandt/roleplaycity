@@ -107,7 +107,7 @@ function Camera:place(world, player)
     local ground = player.ground or world:height(player.x, player.z)
     self.floor = ground
     self.glide, self.slip = self.glide or Glide.new(), self.slip or Slip.new()
-    self.glide:advance(clock.now(), player.x, player.z, ground, direct)
+    self.glide:advance(clock.now(), player.x, player.z, ground, direct, self.flying)
     ground = self.glide.height
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
     if self.side and not self.first then self:aside(world, target, margin) end

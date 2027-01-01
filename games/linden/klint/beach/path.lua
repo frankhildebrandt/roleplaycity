@@ -7,8 +7,8 @@ local deck = Path.deck
 -- Height of the boards by metres from the pavement. The first board tucks in below the edge stone.
 local profile = {{0,0.16},{4,0.16},{34,deck.y}}
 
--- The walk leaves South Reach between numbers 16 and 18. A ramp leads on from the sun deck to the sand.
-Path.walk = curve({862,12948, 862,12960, 863,12973, 876,12979, 882,12984, 882,12987},false,2)
+-- The walk leaves South Reach between numbers 16 and 18, square to the pavement and half a metre below it. A ramp leads on from the sun deck to the sand.
+Path.walk = curve({862.15,12947.15, 861.7,12948.55, 862,12952.5, 862,12960, 863,12973, 876,12979, 882,12984, 882,12987},false,2)
 Path.ramp = {{x=882,z=deck.z+deck.d/2-0.5},{x=882,z=13002.5}}
 
 Path.length = Boardwalk.climb(Path.walk,profile)

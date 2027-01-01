@@ -27,23 +27,9 @@ local function bumper(p, sign)
     end
 end
 
-local function badge(p, z, y)
-    if p.spec.sport then
-        p:band(z,silver, {{0.004,y-0.039,y+0.049}, {0.037,y-0.023,y+0.002}, {0.061,y-0.009,y-0.005}})
-        p:band(z,silver, {{0,y-0.058,y-0.048}, {0.073,y-0.025,y-0.022}})
-    else
-        p:band(z,silver, {{0,y-0.03,y-0.006}, {0.05,y+0.006,y+0.025}, {0.086,y+0.024,y+0.027}})
-        p:band(z,silver, {{0,y+0.005,y+0.023}, {0.039,y+0.033,y+0.036}})
-    end
-end
-
 return function(p)
-    local s = p.spec
     bumper(p,-1)
     bumper(p,1)
     front(p)
     rear(p)
-    if not p.near then return end
-    badge(p,s.frontZ-0.023,s.lightY)
-    badge(p,s.rearZ+0.023,s.tailY)
 end

@@ -5,17 +5,16 @@ local Freight = {}
 local iron, metal, navy = 0x243138, 0xb5c2c2, 0x113c50
 local face, quad = Body.face, Surfaces.quad
 
--- Use the same freighter silhouette on the flanks and the smaller rear stamp.
-local function freighter(g, s, x, y, z, scale, paint, near)
+-- The freighter in front of the sun, one metre wide.
+local function freighter(g, s, x, y, z, paint, near)
     local function point(u, v, depth)
-        if s then return {x+s*depth, y+v*scale, z-s*u*scale} end
-        return {x+u*scale, y+v*scale, z+depth}
+        return {x+s*depth, y+v, z-s*u}
     end
     local function cargo(u, v, w, h, color)
         local p = point(u,v,0.006)
-        face(g, p[1],p[2],p[3], w*scale,h*scale,color,s)
+        face(g, p[1],p[2],p[3], w,h,color,s)
     end
-    Body.disc(g, s, x,y,z, 0.536*scale, near and 32 or 14, 0xf3b24a)
+    Body.disc(g, s, x,y,z, 0.536, near and 32 or 14, 0xf3b24a)
     quad(g, point(-0.4,-0.314,0.01), point(0.37,-0.314,0.01),
             point(0.63,-0.101,0.01), point(-0.576,-0.138,0.01), navy)
     cargo(-0.317,-0.032, 0.195,0.235,navy)
@@ -23,7 +22,7 @@ local function freighter(g, s, x, y, z, scale, paint, near)
     cargo(0.223,-0.022, 0.252,0.199,navy)
     if near then
         local p = point(-0.317,0.026,0.011)
-        face(g, p[1],p[2],p[3], 0.126*scale,0.05*scale,0xffefc6,s)
+        face(g, p[1],p[2],p[3], 0.126,0.05,0xffefc6,s)
         cargo(-0.064,0.144, 0.24,0.11,navy)
     end
 end
@@ -32,7 +31,7 @@ local function livery(g, s, paint, level)
     local function point(u, y)
         return {s*1.128,y,1.08-s*u}
     end
-    freighter(g, s, s*1.128,2.429,1.08+1.51*s, 1,paint,level == 0)
+    freighter(g, s, s*1.128,2.429,1.08+1.51*s, paint,level == 0)
     sign(g, "BODDENGUT", s*1.13,2.36,1.08-s*0.634, 0.365,navy,s)
     local a, b, c
     local steps = level == 0 and 20 or 8
@@ -73,7 +72,6 @@ function Freight.box(g, paint, accent, level)
         {3.26,1.06,-1.187,3.396,0.072,accent},
     }, iron)
     if level == 0 then
-        freighter(g, nil, 0.663,2.606,3.482, 0.416,paint,true)
         sign(g, "BODDENGUT", 0.663,2.308,3.483, 0.074,navy)
         face(g, 0,2.139,3.454, 0.021,2.074,iron)
     end

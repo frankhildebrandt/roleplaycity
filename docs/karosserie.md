@@ -1,0 +1,67 @@
+# Karosseriebau
+
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua) ist das erste Modell.
+
+## Wie die Form entsteht
+
+[hull.lua](../games/linden/vehicles/coachwork/hull.lua) rechnet aus den Kurven eine rechte Wagenhälfte, [sheet.lua](../games/linden/vehicles/coachwork/sheet.lua) zeichnet sie gespiegelt dazu. Alle Teile fragen dieselbe Fläche nach ihren Punkten. Darum liegen Griffe, Lampen und Zierleisten immer auf dem Blech, auch wenn sich eine Kurve ändert.
+
+| Fläche | Ort | Gehört zu |
+| --- | --- | --- |
+| `wall` | Weg um den Grundriss, Höhe | Flanken, Front, Heck |
+| `crown` | Weg um den Grundriss, 0 bis 1 | runde Kante über der Wand |
+| `deck` | X, Z | Motorhaube, Windlauf |
+| `house` | Weg um die Kabine, 0 bis 1 nach oben | Säulen und Scheiben |
+| `brow` | Weg um die Kabine, 0 bis 1 | runde Dachkante |
+| `roof` | X, Z | Dach |
+
+`hull:at(Fläche, a, b, Tiefe)` liefert einen Punkt, die Tiefe führt ins Blech hinein. Eine [Fuge](../games/linden/vehicles/coachwork/joint.lua) ist eine flache Mulde im selben Netz, deren Lack zur Mitte hin dunkel ausläuft. Eine tiefe, schmale Nut zerfällt auf Abstand in Punkte, weil ihre eigene Kante den Grund verdeckt und sie dünner als ein Bildpunkt wird. Die Mitte ist lackiert, weil nur Lack beim Schneiden einer Tür eine geschlossene Kante bekommt. Wo zwei Bleche ohne gemeinsames Netz aneinanderstoßen, brauchen beide dieselben Stützpunkte oder einen Streifen dahinter aus [seams.lua](../games/linden/vehicles/coachwork/seams.lua), sonst blitzt Tageslicht durch.
+
+## Ein neues Modell
+
+1. Kopiere `models/lindenkai.lua` und setze zuerst die Außenmaße: `width`, `front`, `rear`, `corner`, `low`. Radstand, Spur und Radgröße stehen weiter im Fahrzeug selbst (`axle`, `track`, `radius`).
+2. Zeichne die Seitenansicht: `top` ist die Oberkante der Wand, `hood` die Haube, `crease` der Falz, `eaves` die Dachkante, `camber` die Dachwölbung. Jede Kurve ist eine Liste `{Z, Wert}` und schwingt nie über ihre Punkte hinaus.
+3. Zeichne die Querschnitte: `flank`, `nose` und `tail` geben zu jeder Höhe an, wie weit das Blech hinter der breitesten Stelle bleibt. `taper` zieht die Flanken zu den Enden hin ein, `bow` wölbt Front und Heck.
+4. Setze Kabine und Türen: `cabin` mit Fußpunkt und Neigung der Frontscheibe, `doors` mit den Fugen an Schweller und Gürtellinie und den Fensterrändern, dazu `quarter` und `hatch`.
+5. Setze Lampen, Grill, Stoßstangen, Spiegel, Griffe, Tankklappe, Auspuff und Sitze. Das Armaturenbrett baut das Fahrzeug selbst, siehe [interior.lua](../games/linden/vehicles/interior.lua).
+6. Trage die Datei im Fahrzeug als `coach` ein. Gleiche `lightX` bis `lightZ`, `tailX` bis `tailZ`, `indicators`, `third`, `plateY`, `plateRear`, `frontZ` und `rearZ` an.
+7. Nenne unter `signs` die Stellen für das [Herstellerzeichen](reklame.md#autohersteller) an Bug und Heck. Der Renderer setzt die Plaketten in der Nahstufe auf das Blech.
+8. Ersetze den Eintrag in [mounts.lua](../games/linden/vehicles/custom/mounts.lua) durch `coachwork(spec)`. Spoilerkante, Unterkante, Radläufe, Stoßstangen und Auspuff kommen dann aus der Karosserie. Lass in [shapes.lua](../games/linden/vehicles/doors/shapes.lua) den Bauer `coach` die Türen schneiden.
+9. Starte `test coachwork` und die [Wagenschau](autos.md#wagenschau). Vergleiche jede Runde mit echten Fotos.
+
+Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittleren Stufe und 260 in der Ferne. [cast.lua](../games/linden/vehicles/coachwork/cast.lua) behält die fertige Form je Stufe, ein neuer Lack tauscht nur die Farben.
+
+## Maße in der Modelldatei
+
+| Feld | Bedeutung |
+| --- | --- |
+| `arch` | Radius des Radausschnitts, Höhe und Breite der Ausstellung, Abstand der inneren Radhauswand vorn und hinten |
+| `shoulder` | Wie stark das Blech über dem Falz zur Scheibe hin einzieht |
+| `ledge` | Breite der runden Kante zwischen Wand und Haube |
+| `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung |
+| `cabin.heel` | Wie weit der Bogen unter der hinteren Säule auf die Flanke und auf das Heck reicht |
+| `inner` | Ebene, bis zu der Türen ausgeschnitten werden: unter dem Gürtel, am Gürtel, am Dach |
+| `lining` | Abstand der Innenverkleidung von der Mitte, knapp außerhalb von `inner` |
+| `sill`, `belt`, `lintel` | Höhe der Fuge am Schweller, der Gürtellinie und der Türoberkante |
+| `glass`, `round` | Breite des Fensterrahmens je Kante und Radius der Ecken |
+| `gate`, `hatch` | Fuge der Heckklappe neben den Leuchten und um die Scheibe |
+| `nosepiece` | Unterkante der Frontmaske, Grenze zwischen Grill und Lampe, Ausschnitt des Grills |
+
+## Andere Bauformen
+
+Geprüft ist bisher nur das viertürige Fließheck.
+
+- **Lange Limousine:** Proportion, ruhige Flanke, Schulterlinie und enge Fugen sind reine Kurven. Es fehlen ein Kofferraumdeckel und ein Fußpunkt der Heckscheibe vor dem Heck.
+- **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. Die Ausstellung ist vorn und hinten noch gleich stark und reicht nicht über die Haube. Grill und Lampen müssen abwählbar werden.
+- **Runde Kotflügel und fallendes Dach:** `eaves` und `camber` tragen eine fallende Linie. Es fehlen Lampen, die oben im Kotflügel sitzen, eine Scheibe, die ins Heck ausläuft, und eine Motorklappe hinten.
+
+### Vorbilder für die nächsten Modelle
+
+Geplant sind Wagen mit eigener erfundener Marke und eigenem Logo, angelehnt an diese Autos. Übernommen wird nur die Formensprache, keine fremde Marke und kein fremdes Logo.
+
+| Gruppe | Vorbilder | Was dem Karosseriebau dafür noch fehlt |
+| --- | --- | --- |
+| Limousine | Audi A8 | siehe lange Limousine |
+| Frontmotor, langes Coupé | BMW M4, ältere Corvette | zwei Türen, Kofferraumdeckel, abwählbarer Grill |
+| Heck- und Mittelmotor | Porsche 911, Porsche Cayman GTS | siehe runde Kotflügel und fallendes Dach |
+| Supersportwagen | McLaren F1, McLaren Senna, Ferrari 488 Pista, Noble M600, Bugatti Chiron, Koenigsegg Agera RS, Pagani Huayra Roadster, neue Corvette | Kabine weit vorn, Lufteinlässe in der Flanke, getrennte Kotflügel, offenes Heck mit Diffusor |

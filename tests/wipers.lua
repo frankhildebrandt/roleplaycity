@@ -71,7 +71,7 @@ for kind, spec in ipairs(models) do
         fitted = fitted + 1
     end
     if kind == 1 then
-        require("games.linden.vehicles.body")(g, 1, 0, 1, 2, true)
+        require("games.linden.vehicles.body")(g, 1, 0, 1, 2)
     else
         spec.build(g, 0, 1, 2)
     end

@@ -7,6 +7,7 @@ local Path = require("games.linden.klint.beach.path")
 local Site = require("games.linden.klint.beach.site")
 local Bar = require("games.linden.klint.beach.bar")
 local Tides = require("games.linden.klint.tides.plan")
+local Pavement = require("games.linden.klint.lanes.height")
 local dt = require("engine.simulation").dt
 local world = require("engine.world").new(Game.layout)
 local radius = Game.radius
@@ -32,6 +33,19 @@ local function slope()
     assert(faces>17000 and steepest<20,steepest)
     return steepest,faces
 end
+
+-- Both corners of the first board lie under the pavement, so no sand shows between the two.
+local function threshold(points,half)
+    local a,b = points[1],points[2]
+    local dx,dz = b.x-a.x,b.z-a.z
+    local size = math.sqrt(dx*dx+dz*dz)
+    for side=-half,half,2*half do
+        local x,z = a.x-side*dz/size,a.z+side*dx/size
+        assert(Pavement.lift(x,z)>0,("The boards end before the pavement at %.2f / %.2f"):format(x,z))
+    end
+end
+threshold(Path.walk,Path.half)
+threshold(Tides.walk,Tides.half)
 
 -- Both edges of the boards are free and join the pavement and the sand without a step or a gap.
 local function boards()
