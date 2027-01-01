@@ -106,7 +106,7 @@ await(function() return a.inbox.admin.status == "parked" and temporary() end)
 assert(temporary().kind == 10 and not b.inbox.admin)
 local nextAction = a.tick + 9
 await(function() return a.tick >= nextAction end)
-a:action("use")
+a:action("ride")
 await(function() return temporary().driver == a.id and b.players[a.id].state.car == temporary().id end)
 a:close()
 b:close()
