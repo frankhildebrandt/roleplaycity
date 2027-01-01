@@ -1,4 +1,3 @@
-local Chassis = require("games.linden.vehicles.chassis")
 local Materials = require("games.linden.scenery.materials")
 local Zones = require("games.linden.vehicles.damage.zones")
 local Lenses = {}
@@ -22,28 +21,32 @@ function Lenses.turn(g, lens, signal, sides)
     end
 end
 
+-- Fill one field of a lamp cluster, given by its left, lower, right and upper edge.
+local function field(g, side, b, z, color)
+    g:box(side*(b[1]+b[3])/2, (b[2]+b[4])/2, z, b[3]-b[1], b[4]-b[2], 0.008, color)
+end
+
 local function headlamp(g, spec, side)
-    if spec == Chassis then
-        local x = side*0.612
-        g:tube(x,0.636,-1.993, x,0.636,-1.998, 0.102,0.099,12,0x18fff0cd)
-        g:box(x, 0.673, -2.0, 0.17, 0.012, 0.006, 0x01fffdf0)
+    local x, y, z = side*spec.lightX, spec.lightY, spec.lightZ - 0.002
+    if spec.coach then
+        local r = spec.coach.headlamp.radius
+        g:tube(x,y,z, x,y,z-0.004, 0.84*r,0.8*r,18,0x18fff0cd)
+        g:tube(x,y,z-0.004, x,y,z-0.006, 0.42*r,0.3*r,14,0x01fffdf0)
         return
     end
-    local x, y, z = side*spec.lightX, spec.lightY, spec.lightZ - 0.002
     g:box(x,y,z, 0.18,0.052,0.004,0x18fff2d6)
     g:box(x,y+0.014,z-0.003, 0.156,0.009,0.003,0x01fffdf0)
 end
 
-local function island(g, side, state)
-    g:box(side*0.671, 0.702, 1.995, 0.222, 0.112, 0.009, state.braking and stop or 0x18781913)
-    if not state.braking then g:box(side*0.671, 0.705, 2.003, 0.159, 0.024, 0.01, 0x18a83c28) end
-    if state.reverse then g:box(side*0.614, 0.606, 1.995, 0.1, 0.055, 0.01, white) end
-end
-
 local function tail(g, spec, side, state)
-    if spec == Chassis then return island(g, side, state) end
     local x, y, z = side*spec.tailX, spec.tailY, spec.tailZ + 0.002
-    g:box(x,y,z, 0.16,0.06,0.004, state.braking and stop or 0x18781913)
+    local color = state.braking and stop or 0x18781913
+    if spec.coach then
+        field(g, side, spec.coach.taillamp.red, z, color)
+        if state.reverse then field(g, side, spec.coach.taillamp.white, z, white) end
+        return
+    end
+    g:box(x,y,z, 0.16,0.06,0.004, color)
     if state.reverse then g:box(x,y-0.017,z+0.003, 0.13,0.021,0.004, white) end
 end
 

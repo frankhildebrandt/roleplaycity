@@ -1,0 +1,48 @@
+-- Panels that meet without a joint share a line but not every corner on it. A narrow strip of the same paint just
+-- below the metal keeps daylight out of the hairlines between them. The lining of the cabin has strips of its own.
+local depth, behind, lining = 0.002, 0.031, 0x3c4549
+
+return function(body)
+    local s, hull = body.shape, body.hull
+    local function strip(surface, count, place, color, back, sink)
+        local rows = {}
+        for i = 0, count do
+            rows[i+1] = {}
+            for k = 1, 3 do
+                local a, b = place(i/count, k-2)
+                rows[i+1][k] = {a, b, sink = sink or depth}
+            end
+        end
+        body:skin(surface, rows, color, back)
+    end
+    local top = hull.top(s.rear)
+    strip("wall", body:steps(9, 3), function(t, side)
+        return hull:across(1, hull.flat) - 0.014*side, s.low + 0.02 + (top-s.low-0.02)*t
+    end, body.paint)
+    strip("wall", 3, function(t, side)
+        return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.flat-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
+    end, body.paint, true)
+    local from, to = s.quarter[4] - 0.05, hull:across(1, s.hatch.foot + 0.008)
+    local rows, count = {}, body:steps(9, 4)
+    for i = 0, count do
+        local u = from + (to-from)*i/count
+        local v = u < hull.aft and hull:locate(u, s.belt)
+            or u < hull.aft + hull.bend and 3 + (u-hull.aft)/hull.bend or 4 + (u-hull.aft-hull.bend)/hull.flat
+        rows[i+1] = {hull:at("crown", u, 0.8, depth), hull:at("house", v, 0, depth), hull:at("house", v, 0.03, depth)}
+    end
+    body:grid(rows, body.paint)
+    if not body.near then return end
+    local function pillar(low, high, top)
+        strip("house", 3, function(t, side)
+            return hull:locate(low + (high-low)*t + 0.008*side, s.belt + (top-s.belt)*t)
+        end, lining, false, behind)
+    end
+    for _, door in ipairs(s.doors) do pillar(door.pane[1], door.pane[2], s.lintel) end
+    local q, last = s.quarter, s.doors[#s.doors].pane
+    pillar(last[3], last[4], s.lintel)
+    pillar(q[4], q[3], hull.eaves(q[3]))
+    local first = s.doors[1].pane[2]
+    strip("house", 12, function(t, side)
+        return hull:locate(first + (last[4]-first)*t, s.lintel + 0.008*side)
+    end, lining, true, behind)
+end

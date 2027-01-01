@@ -1,0 +1,53 @@
+local Outline = require("games.linden.vehicles.coachwork.outline")
+-- Upholstered cushions with rounded edges: a shell of leather around a raised panel of cloth.
+local Seats = {}
+
+-- A cushion between two ends. Each end names its middle, its half width and half thickness; the thickness points along
+-- "up" {y, z}. The last colour covers the panel in the middle of the upper side.
+local function cushion(body, from, to, up, leather, cloth)
+    local rows, pieces = {}, body:steps(3, 1)
+    local stations = body.near and {{0,0.6}, {0.05,0.92}, {0.13,1}, {0.87,1}, {0.95,0.92}, {1,0.6}} or {{0,1}, {1,1}}
+    local caps = {{}, {}}
+    for k, station in ipairs(stations) do
+        local t, size = station[1], station[2]
+        local function at(i) return from[i] + (to[i]-from[i])*t end
+        local w, h = at(4) - (1-size)*at(5)*1.2, at(5)*size
+        local loop = Outline.round({{-w,-h}, {w,-h}, {w,h}, {-w,h}}, 0, 0.72*h, body:steps(2, 1), {1, 1, pieces, 1})
+        for i, p in ipairs(loop) do
+            rows[i] = rows[i] or {}
+            local inside = math.abs(p[1]) < 0.7*w and p[2] > 0
+            local lift = p[2] - (inside and body.near and k > 2 and k < #stations-1 and 0.012 or 0)
+            rows[i][k] = {at(1) + p[1], at(2) + up[1]*lift, at(3) + up[2]*lift, inside = inside}
+            if k == 1 then caps[1][i] = rows[i][k] elseif k == #stations then caps[2][i] = rows[i][k] end
+        end
+    end
+    local function color(i, k)
+        return rows[i][k].inside and rows[i+1][k].inside and k > 1 and k < #stations-1 and cloth or leather
+    end
+    body:grid(rows, color)
+    body:fill(caps[2], leather)
+    body:fill(caps[1], leather, true)
+end
+
+-- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
+-- backrests downwards.
+function Seats.build(body)
+    local spec, s = body.spec, body.shape.seats
+    local x, z = -spec.seatX, spec.seatZ
+    local leather, cloth = s.leather, s.cloth
+    cushion(body, {x,0.372,z+0.17, 0.262,0.096}, {x,0.386,z-0.345, 0.262,0.088}, {1,0}, leather, cloth)
+    cushion(body, {x,1.095,z+0.212, 0.228,0.06}, {x,0.45,z+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
+    cushion(body, {x,1.31,z+0.23, 0.15,0.045}, {x,1.14,z+0.214, 0.17,0.058}, {0.08,-1}, leather, cloth)
+    if body.near then
+        for side = -1, 1, 2 do
+            for pin = -1, 1, 2 do
+                body.g:tube(side*x+pin*0.06,1.06,z+0.212, side*x+pin*0.06,1.17,z+0.216, 0.007,0.007,6,0xb4bbb5)
+            end
+        end
+    end
+    local half = s.bench/2
+    cushion(body, {half+0.003,0.405,1.07, half,0.086}, {half+0.003,0.418,0.61, half,0.076}, {1,0}, leather, cloth)
+    cushion(body, {half+0.003,1.09,1.115, half-0.01,0.055}, {half+0.003,0.47,1.03, half,0.07}, {0.14,-0.99}, leather, cloth)
+end
+
+return Seats

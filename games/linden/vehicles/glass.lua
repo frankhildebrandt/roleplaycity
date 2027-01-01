@@ -11,9 +11,12 @@ function Glass.side(g, sign, a, b, c, d, color)
     quad(g, place(a), place(b), place(c), place(d), color or Glass.clear)
 end
 
+-- Name the corners of a windscreen with rounded edges, which a body draws itself.
+function Glass.screen(g, low, high) fronts[g] = {low, high} end
+
 -- Span the whole width between two corners on the right, at the nose or the tail. The front one carries the wipers.
 function Glass.across(g, front, low, high, color)
-    if front then fronts[g] = {low, high} end
+    if front then Glass.screen(g, low, high) end
     local a, b = {-low[1], low[2], low[3]}, {-high[1], high[2], high[3]}
     if front then low, high, a, b = a, b, low, high end
     quad(g, a, low, high, b, color or Glass.clear)
