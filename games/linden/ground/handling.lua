@@ -16,10 +16,10 @@ local function text(entry)
     return entry and entry.revision .. "." .. Codec.encode(entry.bag) or "-"
 end
 
--- Everybody nearby sees at once what has changed, and whoever has the bag open gets its content.
-local function tell(exchange, player, key)
+-- Whoever has the bag open gets its new content. With a spot, everybody nearby sees it appear or vanish there.
+local function tell(exchange, player, key, spot)
     for _, other in pairs(exchange.sim.players) do
-        Stream.update(exchange, other)
+        if spot then Stream.tell(exchange, other, key, spot) end
         if other ~= player and other.opened == key then
             exchange.send(other.id, "econ ground " .. text(Handling.opened(exchange, other)))
         end
@@ -78,7 +78,7 @@ local function lay(exchange, player, draft, here, key, slot)
     Bags.take(bag, slot)
     local spot = place(exchange.sim.world, player, exchange.ground:spots(player.x, player.z))
     local failure = exchange.ground:book(player, draft, thing.key, spot, thing)
-    if not failure then tell(exchange, player, thing.key) end
+    if not failure then tell(exchange, player, thing.key, spot) end
     return failure or "laid"
 end
 
@@ -93,7 +93,7 @@ function Handling.lift(exchange, player, draft, here, key, to, slot)
     status = Moves.lift(draft, Bags.copy(entry.bag), target, slot)
     if status ~= "lifted" then return status end
     local failure = exchange.ground:book(player, draft, key, entry.spot)
-    if not failure then tell(exchange, player, key) end
+    if not failure then tell(exchange, player, key, entry.spot) end
     return failure or status
 end
 

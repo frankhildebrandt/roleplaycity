@@ -394,9 +394,11 @@ function Exchange:public(player)
     return Calls.public(player)
 end
 
--- Bags appear and disappear as people walk past them.
-function Exchange:look()
-    for _, player in pairs(self.sim.players) do Stream.update(self, player) end
+-- Bags appear and disappear as people walk past them. With a turn from 0 to 29 only its share of the players looks.
+function Exchange:look(turn)
+    for id, player in pairs(self.sim.players) do
+        if not turn or id % 30 == turn then Stream.update(self, player) end
+    end
 end
 
 function Exchange:update()
@@ -406,8 +408,8 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
-        if self.ground then self:look() end
     end
+    if self.ground then self:look(self.sim.tick % 30) end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
