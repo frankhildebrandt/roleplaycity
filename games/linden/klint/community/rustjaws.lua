@@ -2,7 +2,9 @@ local M = require("games.linden.scenery.materials")
 local Clubhouse = require("games.linden.klint.community.clubhouse")
 local Paint = require("games.linden.scenery.traces.paint")
 local Tools = require("games.linden.klint.community.wall_tools")
-local projectBike = require("games.linden.klint.community.project_bike")
+local Bike = require("games.linden.klint.community.project_bike")
+local Floor = require("games.linden.klint.community.club_zones")
+local engineBench = require("games.linden.klint.community.engine_bench")
 local black,rust,bone,steel = 0x191616,0xc4562b,0xeadfc8,0xaeb6b8
 
 -- The badge shows an open shark's jaw that has bitten into a spanner.
@@ -31,8 +33,9 @@ end
 local Rustjaws = {
     shop=true, curtained=true, name="RUSTJAWS MC", trim=black, ink=rust, glow=0xff7a3a,
     skin=M.exterior(M.brick)+0x6b3f30, floor=M.concrete+0x5f5a55, cloth=0x7a2b22,
-    wall=M.brick+0x7d4634, badge=badge, darts=-5.55, photos=-10.8,
+    wall=M.brick+0x7d4634, badge=badge, darts=-5.55, photos=-10.8, rug=0x3a2522,
 }
+Rustjaws.zones = Floor.layout(Rustjaws,{{2.5,-2.4}},{{2.5,-2.4,2.05},{-2.45,-4,2.1},{-2.45,-5,2.1}},{{-2.45,-4.5,0.84,1.8,0.88}})
 
 function Rustjaws.fit(b)
     Clubhouse.fit(b)
@@ -72,8 +75,10 @@ end
 
 function Rustjaws.draw(k,b)
     Clubhouse.draw(k,b)
+    local x,z,depth,length,height = unpack(Rustjaws.zones.islands[1])
+    engineBench(k:at(x,0,z,90),length,depth,height)
     if k.detail>0 then return end
-    projectBike(k:at(-4.6,0,-2.6,180),rust)
+    Bike.draw(k:at(-4.6,0,-2.6,180),rust)
     shadowBoard(k:at(-7.35,2.25,-8.6,90))
     floorTraces(k)
 end
