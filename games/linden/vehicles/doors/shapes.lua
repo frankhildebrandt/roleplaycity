@@ -46,7 +46,6 @@ local function touring(s)
         panel(front, rear, bottom, {belt(front[2]), belt(rear[2])}, inner),
         pane({s.cowl + 0.135, s.header + 0.13}, {s.pillar - 0.05, s.pillar - 0.004}, {belt(s.cowl + 0.135), belt(s.pillar)},
             top, inner - 0.004, high))}
-    if s.sport then return list end
     local tail = {span - 0.063, span - 0.016}
     local corner = s.estate and {1.205, 1.15} or {s.quarter - 0.04, s.hatch - 0.33}
     list[2] = hinged(rear, tail, s.width - 0.04, panel(rear, tail, bottom, {belt(rear[2]), belt(tail[2])}, inner),
@@ -110,7 +109,7 @@ local function bus()
 end
 
 local builders = {
-    coach, touring, touring, touring, coach,
+    coach, coach, touring, touring, coach,
     function(s)
         return utility(s, {{-0.972,-1.052}, {0.244,0.256}}, {1.212, 1.212}, 0.855,
             {{-1.02, -0.68, 0.05, 0.08, 1.79, 0.77}})
