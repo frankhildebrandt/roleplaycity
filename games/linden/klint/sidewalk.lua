@@ -111,7 +111,7 @@ end
 
 local function surface(u,v,sections,apron)
     if sections==ramp and v>=road and v<=12 and math.abs(u-Lane.ramp)<Width.mouth then
-        return feeds.apron(v)
+        return feeds.apron(v),M.road
     end
     if v<road or v>wall or not sections then return 0 end
     for _,segment in ipairs(sections) do
@@ -125,27 +125,35 @@ local function surface(u,v,sections,apron)
     return 0
 end
 
-function Walk.lift(x,z)
+function Walk.surface(x,z)
     local cx,cz = 48*math.floor(x/48+0.5),48*math.floor(z/48+0.5)
     local edges = lanes[cx+cz*2048]
     if not edges then return 0 end
     local sx,sz = Plan.quadrant(cx,cz)
     local u,v = 24+(cx-x)*sx,24+(cz-z)*sz
-    if (u<road and edges.column) or (v<road and edges.row) or (u<road and v<road) then return Walk.road end
+    if (u<road and edges.column) or (v<road and edges.row) or (u<road and v<road) then return Walk.road,M.road end
     local cell = Walk.at(cx,cz)
     if not cell then return 0 end
-    if cell.fuel and Forecourt.paved(u,v) then return Walk.road end
+    if cell.fuel and Forecourt.paved(u,v) then return Walk.road,M.road end
     if cell.gate and (cell.column and v<=corner or cell.row and u<=corner) then
         if cell.column then u,v=v,u end
         if v<=slab then return 0.15+0.031*math.max(0,1-(v-road)/0.32) end
         if v<=wall and u<=cell.gate.width then return 0.15+(cell.gate.top-0.15)*(v-slab)/(wall-slab) end
         return 0
     end
-    if cx==672 and cz==12000 and v<=wall and (u>19 and u<28 or u>37 and u<45) then return Walk.road end
+    if cx==672 and cz==12000 and v<=wall and (u>19 and u<28 or u>37 and u<45) then return Walk.road,M.road end
     if u<=corner and v<=corner then
-        return (corner-u)^2+(corner-v)^2<=(corner-road)^2 and 0.15 or Walk.road
+        if (corner-u)^2+(corner-v)^2<=(corner-road)^2 then return 0.15 end
+        return Walk.road,M.road
     end
-    return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
+    local row,a = surface(u,v,cell.row,cell.apron)
+    local column,b = surface(v,u,cell.column,cell.apron)
+    if row>column then return row,a end
+    return column,b
+end
+
+function Walk.lift(x,z)
+    return (Walk.surface(x,z))
 end
 
 -- Sweep the same section along a straight, a corner or the dropped crossing.

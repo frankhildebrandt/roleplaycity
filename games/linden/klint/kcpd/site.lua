@@ -34,6 +34,16 @@ function Site.inside(x,z)
     return z>=11987 and z<=12037 and x>=611 and x<=647
 end
 
+-- The two concrete walks cross on a raised plinth in the lawn.
+function Site.memorial(x,z)
+    local u,v,g = x-Site.x,z-Site.z,Site.garden
+    if u<g.left or u>g.right or v<g.front or v>g.back then return end
+    if u*u+(v-62)^2<3.72^2 then return 0.089,"paving" end
+    if math.abs(u)<1.48 then return 0.0465,"paving" end
+    if math.abs(v-62)<1.39 then return 0.04,"paving" end
+    return 0.029,"grass"
+end
+
 function Site.ground(x,z)
     local u,v = x-Site.x,z-Site.z
     if math.abs(u)<=Steps.front.width/2 and v<Steps.door then return Steps.height(Steps.front,v) end
@@ -41,12 +51,8 @@ function Site.ground(x,z)
     if u>18 and math.abs(v-30)<=Steps.side.width/2 and 18-u>=Steps.side.start then
         return Steps.height(Steps.side,18-u)
     end
-    local g = Site.garden
-    if u>=g.left and u<=g.right and v>=g.front and v<=g.back then
-        if u*u+(v-62)^2<3.72^2 then return 0.089 end
-        if math.abs(u)<1.48 then return 0.0465 end
-        return math.abs(v-62)<1.39 and 0.04 or 0.029
-    end
+    local garden = Site.memorial(x,z)
+    if garden then return garden end
     if u>18 and u<=34 and v>=0 and v<=40 then return 0.03 end
 end
 

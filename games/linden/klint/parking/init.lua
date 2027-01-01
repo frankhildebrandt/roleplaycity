@@ -69,10 +69,10 @@ function Parking.ground(x,z)
         if math.abs(x-p.x)<23 and math.abs(z-p.z)<25 then
             local u,v = Sites.localPoint(p,x,z)
             if math.abs(u)<=p.w/2 and math.abs(v)<=p.d/2 then
-                return p.floors and Decks.height(0,x,z) or p.y
+                return p.floors and Decks.height(0,x,z) or p.y,p.floors and "paving" or "asphalt"
             end
             if math.abs(u)<3.5 and v>=p.d/2 and v<=p.road-(p.lane and 3.5 or avenue) then
-                return p.lane and math.max(p.y,Lanes.lift(x,z)) or p.y
+                return p.lane and math.max(p.y,Lanes.lift(x,z)) or p.y,"asphalt"
             end
         end
     end

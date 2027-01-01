@@ -48,7 +48,7 @@ local function batch(height,own)
             own({x=x,y=0,z=z,yaw=0,faces=faces})
         end
         local h,k,l = level(a,y),level(b,y),level(c,y)
-        height:tri(a.x,h,a.z,b.x,k,b.z,c.x,l,c.z)
+        height:tri(a.x,h,a.z,b.x,k,b.z,c.x,l,c.z,color)
         faces[#faces+1] = {a.x-x,h,a.z-z,b.x-x,k,b.z-z,c.x-x,l,c.z-z,color}
     end
 end
