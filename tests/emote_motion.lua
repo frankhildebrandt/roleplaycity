@@ -47,8 +47,10 @@ local function stroke(f, id)
         if frame == 108 then release = now end
         before = now
     end
-    assert(apart(rest, lift) > 0.012 * scale and apart(release, before) > 0.004 * scale, name .. " fehlt ein Anlauf oder Ausklang")
-    assert(apart(lift, release) > 0.018 * scale, name .. " kehrt auf demselben Weg um")
+    -- Arms that keep hanging during a quiet dance have neither a lift nor a return.
+    local hanging = Emotes[id].feet and not Emotes[id].arm
+    assert(hanging or apart(rest, lift) > 0.012 * scale and apart(release, before) > 0.004 * scale, name .. " fehlt ein Anlauf oder Ausklang")
+    assert(hanging or apart(lift, release) > 0.018 * scale, name .. " kehrt auf demselben Weg um")
     assert(travel > 0.01 * scale and high - low > 0.05, name .. " friert ein")
     assert(f.motion.act.weight < 1e-6 and f.motion.act.fade == 0, name .. " endet zu spät")
 end
@@ -79,7 +81,9 @@ end
 
 for body = 1, 2 do
     for _, size in ipairs({1, 5, 9}) do
-        for id in ipairs(Emotes) do stroke(actor(body, size, size), id) end
+        for id, emote in ipairs(Emotes) do
+            if not emote.pole then stroke(actor(body, size, size), id) end
+        end
     end
     for height = 1, 9, 4 do
         for size = 5, 9 do

@@ -89,6 +89,10 @@ for _, size in ipairs({{1240, 780}, {560, 420}}) do
     me.state.emote, me.state.wave = 13, 1
     menu:open(me)
     capture("tanzmenue-" .. w)
+    for group, style in ipairs(menu.area.page.groups) do
+        if style.pole then menu.area.group, menu.area.item = group, 1 end
+    end
+    capture("poledance-" .. w)
     me.state.emote, me.state.wave = nil, 0
     poses(w)
     menu:close()

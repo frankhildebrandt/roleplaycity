@@ -225,7 +225,7 @@ function Game.action(world, player, players, action)
         player.state.mode = player.state.mode % #Game.voice.modes + 1
         return true
     end
-    if not Acts.play(player, action, world.time) then return false end
+    if not Acts.play(player, action, world.time, players) then return false end
     if (action == "wave" or action == "emote:1") and not state.sitting then
         faceNeighbor(Levels.view(world, state.floor), player, players)
     end

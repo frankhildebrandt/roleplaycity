@@ -1,8 +1,8 @@
 local advance = require("games.linden.character.animation.stride")
 local Foot = require("games.linden.character.animation.foot")
+local Footwork = require("games.linden.character.animation.footwork")
 local Leg = require("games.linden.character.animation.leg")
 local Rotation = require("games.linden.character.animation.rotation")
-local StepTouch = require("games.linden.character.animation.step_touch")
 local Gait = {}
 Gait.__index = Gait
 local sin, cos, pi, sqrt, atan, abs = math.sin, math.cos, math.pi, math.sqrt, math.atan2, math.abs
@@ -19,7 +19,7 @@ function Gait.new(pose, sole)
     return setmetatable({
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
         gain = sole and sole.gain or 0, arch = sole and sole.pitch or 0,
-        phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
+        phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, ahead = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, course = 1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
         stagger = 0, sway = 0, crossed = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
@@ -92,9 +92,8 @@ local function yield(self, dt)
     local need = 0
     for i, foot in ipairs(self.feet) do
         local leg, ankle = self.legs[i], foot.ankle
-        -- On a ledge the lower leg must stay within reach even during a short tap.
-        local support = foot.planted or self.dancing and self.dancing.edge
-        local weight = support and 1 or smooth((foot.swing - 0.55) / 0.45)
+        -- A dancing foot about to touch down must be within reach, on a ledge even during a short tap.
+        local weight = foot.planted and 1 or self.dancing and foot.close or smooth((foot.swing - 0.55) / 0.45)
         if weight > 0 then
             local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
             local x, z = ankle.x - hx, ankle.z - hz - leg.depth
@@ -183,9 +182,11 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act)
     self.now, self.root, self.terrain = now, root, terrain
     self.move = min(1, speed / 2.4) * body
     self.run = smooth((speed - 3.25) / 2.55) * body
-    self.dip = act.dip
+    -- A stiff high heel leaves less room to rise onto the balls or to jump.
+    self.dip = max(act.dip, -0.11 * self.feet[1].flexion)
     self.sway = self.sway + 0.136 * self.scale * act.transfer * body
-    if (act.emote == StepTouch or self.dancing) and StepTouch.update(self, act, dt, seated) then return end
+    self.ahead = act.push * self.scale * body
+    if (act.emote.feet or self.dancing) and Footwork.update(self, act, dt, seated) then return end
     if seated > 0 then return end
     -- Remote speed decays towards zero. Use the same threshold as idle.
     if terrain and speed < 0.05 then
@@ -207,10 +208,12 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act)
     end
 end
 
--- Carry the hips over the standing foot, which stays where it is.
+-- Carry the hips over the standing foot, or ahead of both, while the feet stay where they are.
 local function shift(self, now, air)
     self.side = self.scale * now.side * cos(2 * pi * (self.phase - 0.73)) * (1 - air) + self.sway
-    for _, foot in ipairs(self.feet) do foot.ankle.x = foot.ankle.x - self.side end
+    for _, foot in ipairs(self.feet) do
+        foot.ankle.x, foot.ankle.z = foot.ankle.x - self.side, foot.ankle.z + self.ahead
+    end
 end
 
 -- Pose the legs below the turned pelvis and return the height of the hips against standing. Their way to the side is

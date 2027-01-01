@@ -3,6 +3,7 @@ local Emotes = require("games.linden.character.animation.emotes")
 local Walks = require("games.linden.character.animation.walks")
 local Dance = require("games.linden.gestures.dance")
 local Interactions = require("games.linden.character.interactions")
+local Poles = require("games.linden.poles")
 local Acts = {}
 
 function Acts.begin(player, id)
@@ -40,7 +41,7 @@ function Acts.tick(player, dt, move, clock)
     if not Dance.is(state.emote) then
         state.wave = math.max(0, state.wave - dt)
     elseif continues(player, move) then
-        player.dance.time = clock or player.dance.time + dt
+        player.dance.time = clock and clock - player.dance.from or player.dance.time + dt
         state.wave = countdown(state.emote, player.dance.time)
     else
         state.wave = 0
@@ -63,20 +64,29 @@ function Acts.cancel(player)
     return true
 end
 
+-- All loops run from the start of the world. At a pole the loop begins with the nearest beat, as nobody can join a
+-- climb halfway up.
+local function origin(emote, clock)
+    return emote.pole and math.floor(clock * emote.rate + 0.5) / emote.rate or 0
+end
+
 -- Start in step with the others. A repeated start must neither reset the beat nor replace a newer gesture,
--- but a dancer can change to another dance.
-local function dance(player, id, clock)
-    local state = player.state
+-- but a dancer can change to another dance. Each pole holds one person.
+local function dance(player, id, clock, players)
+    local state, emote = player.state, Emotes[id]
     local busy = (state.wave or 0) > 0 and not Dance.current(state)
-    if busy or Dance.current(state) == id or not Dance.available(player) then return false end
-    local time = clock or 0
-    player.dance = {x = player.x, z = player.z, floor = state.floor, trade = player.tradeTick, time = time}
+    if busy or Dance.current(state) == id or not emote.available(player) then return false end
+    if emote.pole and Poles.taken(player, players) then return false end
+    local from = origin(emote, clock or 0)
+    local time = (clock or 0) - from
+    player.dance = {x = player.x, z = player.z, floor = state.floor, trade = player.tradeTick,
+                    time = time, from = from}
     state.wave, state.emote = countdown(id, time), id
     return true
 end
 
 -- Use a separate gesture ID while preserving the original two-second wave clock.
-function Acts.play(player, action, clock)
+function Acts.play(player, action, clock, players)
     local state = player.state
     if action == "dance:stop" then
         return Dance.is(state.emote) and Acts.cancel(player)
@@ -99,7 +109,7 @@ function Acts.play(player, action, clock)
     end
     id = action == "wave" and 1 or tonumber(action:match("^emote:(%d%d?)$"))
     if not Emotes[id] then return false end
-    if Dance.is(id) then return dance(player, id, clock) end
+    if Dance.is(id) then return dance(player, id, clock, players) end
     state.activity, state.remaining = nil, nil
     state.wave, state.emote = 2, id
     return true

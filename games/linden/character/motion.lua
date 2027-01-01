@@ -15,6 +15,7 @@ local Crossing = require("games.linden.character.animation.crossing")
 local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
+local Pole = require("games.linden.character.animation.pole")
 local Root = require("games.linden.character.animation.root")
 local Settled = require("games.linden.character.animation.settled")
 local Fit = require("games.linden.character.animation.settled.fit")
@@ -50,7 +51,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
     local runRoom, hemRoom = Coats.runRoom(look)
     local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
     local arms = Gesture.new(pose, body, look)
-    arms.armed = Armed.new(pose, body)
+    arms.armed, gait.hem = Armed.new(pose, body), skirt and true
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
@@ -58,7 +59,8 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
         arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
-        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt), covered = shortSkirt, perch = {},
+        pole = Pole.new(gait, gait.hem), stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
+        covered = shortSkirt, perch = {},
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
         belly = look and Figure.belly(look) or 0,
@@ -197,13 +199,14 @@ function Motion:apply(player, time, actors, world)
     torso:hips(now, frame, gait, act)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
-    self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
+    self:shift(gait.side, 0, -gait.ahead)
     torso:apply(now, frame, face, act, ease)
     self.eyeX, self.eyeZ, frame.settled = nil, nil, self:settle(player, world, dt)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
     if frame.settled then self:look(frame.settled.weight) end
+    self.pole:apply(self, player, dt)
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end
 

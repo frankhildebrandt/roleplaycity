@@ -1,5 +1,6 @@
 local Hands = require("games.linden.character.animation.hands")
 local Rotation = require("games.linden.character.animation.rotation")
+local Track = require("games.linden.character.animation.dances.track")
 local Path = {}
 local min, max = math.min, math.max
 
@@ -17,8 +18,21 @@ local function key(arm, goal)
     return result
 end
 
+-- Dances share many of their goals, so solve each one only once.
+local function shared(arm, goal)
+    arm.solved = arm.solved or {}
+    arm.solved[goal] = arm.solved[goal] or key(arm, goal)
+    return arm.solved[goal]
+end
+
 function Path.solve(arm, goals)
-    return {key(arm, goals[1]), key(arm, goals[2]), up = key(arm, goals.up), down = key(arm, goals.down)}
+    local guides = {up = shared(arm, goals.up), down = shared(arm, goals.down), track = goals.track, flow = goals.flow}
+    if not goals.track then
+        guides[1], guides[2] = key(arm, goals[1]), key(arm, goals[2])
+        return guides
+    end
+    for _, stop in ipairs(goals.track) do guides[stop.goal] = shared(arm, stop.goal) end
+    return guides
 end
 
 local function ease(t, from, to)
@@ -40,8 +54,52 @@ local function fitted(turn, key, i, depth)
     return turn
 end
 
+local third, fourth = Rotation.new(), Rotation.new()
+
+-- Pass through the keys without stopping, as far as the dance flows. The tangent at each key follows its neighbours.
+local function glide(turn, path, stop, i, depth, way)
+    local last, following = stop.previous, stop.following
+    local a = fitted(first, path[last.previous.goal], i, depth)
+    local b = fitted(second, path[last.goal], i, depth)
+    local c = fitted(third, path[stop.goal], i, depth)
+    local d = fitted(fourth, path[following.goal], i, depth)
+    local before, after = path.flow * stop.span / (last.span + stop.span), path.flow * stop.span / (stop.span + following.span)
+    local function near(q) return q[1]*b[1] + q[2]*b[2] + q[3]*b[3] + q[4]*b[4] < 0 and -1 or 1 end
+    local sa, sc, sd = near(a), near(c), near(d)
+    local u, v = way * way, way * way * way
+    local h2, h1, t1, t2 = 3*u - 2*v, 1 - 3*u + 2*v, v - 2*u + way, v - u
+    local length = 0
+    for k = 1, 4 do
+        local pa, pb, pc, pd = a[k] * sa, b[k], c[k] * sc, d[k] * sd
+        turn[k] = h1 * pb + h2 * pc + t1 * before * (pc - pa) + t2 * after * (pd - pb)
+        length = length + turn[k]^2
+    end
+    length = 1 / math.sqrt(length)
+    for k = 1, 4 do turn[k] = turn[k] * length end
+end
+
+-- Follow the keys of a dance. The wrist can trail the forearm.
+local function follow(path, emote, t, depth)
+    local stop, share, way = Track.find(path.track, t * emote.rate)
+    for i = 1, 3 do
+        if i == 3 and emote.trail then stop, share, way = Track.find(path.track, (t - emote.trail) * emote.rate) end
+        if path.flow > 0 and share < 1 then
+            glide(goal[i], path, stop, i, depth, way)
+        else
+            fitted(goal[i], path[stop.previous.goal], i, depth)
+            Rotation.mix(goal[i], fitted(second, path[stop.goal], i, depth), share)
+        end
+        if i == 1 then
+            local a, b = path[stop.previous.goal], path[stop.goal]
+            goal.forward, goal.raise = a.forward + (b.forward - a.forward) * share, a.raise + (b.raise - a.raise) * share
+        end
+    end
+    return goal
+end
+
 -- Keep the beat while the hand approaches or leaves. The wrist can trail the sweep of the elbow.
 local function target(path, emote, t, depth, sign)
+    if path.track then return follow(path, emote, t, depth) end
     local a, b = path[1], path[2]
     local beat = emote.beat(t, sign)
     local late = emote.trail and emote.beat(t - emote.trail, sign) or beat
@@ -82,9 +140,9 @@ local function available(arm, emote, act)
     return 1
 end
 
--- Curl the fingers independently of the arm. For a thumbs-up, close the fist before extending the thumb.
-local function shape(shown, emote, progress, amount)
-    local hand = Hands[emote.shape]
+-- Curl the fingers independently of the arm. Each hand can have a shape of its own. For a thumbs-up, close the fist before extending the thumb.
+local function shape(shown, emote, side, progress, amount)
+    local hand = Hands[type(emote.shape) == "table" and emote.shape[side] or emote.shape]
     local fingers = ease(progress, 0.08, emote.curl or 0.93)
     local thumb = emote.thumb and ease(progress, emote.thumb, 1) or fingers
     for i = 1, 9 do
@@ -106,7 +164,7 @@ function Path.begin(arm, act)
     if act.fresh then arm.shown, arm.past = arm.past, arm.shown end
 end
 
-local function follow(arm, coast)
+local function carryOn(arm, coast)
     if coast == 0 then return arm.past end
     for i = 1, 3 do Rotation.mix(copy(goal[i], arm.past[i]), arm.start[i], -coast) end
     goal.forward, goal.raise = arm.past.forward, arm.past.raise
@@ -123,7 +181,7 @@ function Path.apply(keys, arm, act, frame, free)
     if free == 0 then return end
     if act.fade > 0 and arm.last then
         local reach = act.reach * min(1, arm.past.free / free)
-        arc(shown, arm.last.down, follow(arm, act.coast), act.past, depth, arm.height, reach)
+        arc(shown, arm.last.down, carryOn(arm, act.coast), act.past, depth, arm.height, reach)
         Hands.mix(shown.shape, arm.past.shape, act.fade * reach)
         arm.path, arm.amount = arm.last, arm.height * act.fade * reach
     end
@@ -140,7 +198,7 @@ function Path.apply(keys, arm, act, frame, free)
     local path = keys[emote][arm.name]
     local guide = act.lowering and path.down or path.up
     arc(shown, guide, target(path, emote, t, depth, arm.sign), progress, depth, 1, weight)
-    shape(shown.shape, emote, progress, weight)
+    shape(shown.shape, emote, arm.name, progress, weight)
     arm.path, arm.amount = path, max(arm.amount, ease(progress, 0, 1) * weight)
 end
 

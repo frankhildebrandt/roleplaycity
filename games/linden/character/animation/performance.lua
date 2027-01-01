@@ -4,7 +4,10 @@ local Performance = {}
 Performance.__index = Performance
 local min, max = math.min, math.max
 local none = {}
-local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still", "shrug", "transfer", "dip"}
+-- A dance also moves the hips: "transfer" to the side, "push" ahead, "dip" down, then the turns "twist", "sway" and
+-- "tilt" of the pelvis. "lean" bends the waist to the side.
+local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still", "shrug", "transfer", "dip",
+                "push", "twist", "sway", "tilt", "lean"}
 local goal = {}
 
 local function smooth(t)
