@@ -167,6 +167,7 @@ jobs:
           python -B scripts/shaders/check.py
           python -B -m unittest discover -s scripts/objects
           python -B -m unittest discover -s scripts/package
+          python -B -m unittest discover -s deploy
       - name: Verify wraparound ink, pigment strength and existing tattoos on both rigs
         if: matrix.part == 'graphics'
         run: sh tests/ink_wrap.sh

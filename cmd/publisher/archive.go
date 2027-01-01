@@ -34,28 +34,36 @@ func allowedFile(name string) bool {
 	}
 }
 
-// Extract regular files into a newly created, private staging directory.
-func unpack(archive *os.File, dir, publicKey string) error {
+// Extract regular files into a newly created, private staging directory. Return the files left out of the archive.
+func unpack(archive *os.File, dir, publicKey string) (reused, error) {
 	stat, err := archive.Stat()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	reader, err := zip.NewReader(archive, stat.Size())
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if reader.Comment != publicKey {
-		return errors.New("launcher and signing key disagree")
+		return nil, errors.New("launcher and signing key disagree")
 	}
-	if err := checkEntries(reader.File); err != nil {
-		return err
+	entries := reader.File
+	var kept reused
+	if len(entries) > 0 && entries[0].Name == reusedName {
+		if kept, err = readReused(entries[0]); err != nil {
+			return nil, err
+		}
+		entries = entries[1:]
 	}
-	for _, file := range reader.File {
+	if err := checkEntries(entries); err != nil {
+		return nil, err
+	}
+	for _, file := range entries {
 		if err := extract(file, dir); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	return kept, nil
 }
 
 // Validate the entire table of contents before creating any files in staging.

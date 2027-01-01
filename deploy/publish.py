@@ -1,4 +1,4 @@
-"""Combine the three tested archives and obtain a GitHub identity for their exact digest."""
+"""Send the three tested archives without the files the server already has, signed off by a GitHub identity."""
 import hashlib
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ORIGIN = "https://roleplaycity.hildebrandt.io"
+WORLD = "world/"
 TARGETS = ("darwin-arm64", "windows-amd64", "linux-amd64")
 
 
@@ -18,9 +19,36 @@ class Direct(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def combine(folder: Path, output: Path) -> None:
+def online(http) -> dict:
+    """Checksums of the world files on the server. An empty server or an older receiver needs all files."""
+    try:
+        with http.open(f"{ORIGIN}/deploy", timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 405):
+            return {}
+        raise
+
+
+def unchanged(folder: Path, live: dict) -> dict:
+    """World files of this release that the server already has with the same content."""
+    same = {}
+    for platform in TARGETS:
+        with ZipFile(folder / f"{platform}.zip") as data:
+            for name in data.namelist():
+                if name.startswith(WORLD) and name in live:
+                    with data.open(name) as file:
+                        if hashlib.file_digest(file, "sha256").hexdigest() == live[name]:
+                            same[name] = live[name]
+    return same
+
+
+def combine(folder: Path, output: Path, reused: dict) -> None:
+    """Write the upload. The list of reused files has to come first."""
     seen = set()
     with ZipFile(output, "x") as archive:
+        if reused:
+            archive.writestr("reused.json", json.dumps(reused), compress_type=ZIP_DEFLATED)
         archive.comment = Path("deploy/update.pub").read_bytes().strip()
         for platform in TARGETS:
             with ZipFile(folder / f"{platform}.zip") as data:
@@ -29,6 +57,8 @@ def combine(folder: Path, output: Path) -> None:
                     if name in seen or entry.file_size > 512 << 20 or entry.is_dir():
                         raise ValueError(f"Unexpected package entry {name}")
                     seen.add(name)
+                    if name in reused:
+                        continue
                     method = ZIP_STORED if name.endswith(".zip") else ZIP_DEFLATED
                     archive.writestr(name, data.read(entry), compress_type=method, compresslevel=3)
 
@@ -48,10 +78,12 @@ def identity(http, digest: str) -> str:
 
 def publish(folder: Path) -> None:
     output = folder.parent / "release.zip"
-    combine(folder, output)
+    http = urllib.request.build_opener(Direct)
+    reused = unchanged(folder, online(http))
+    combine(folder, output, reused)
+    print(f"Uploading {output.stat().st_size / 2**20:.1f} MiB, reusing {len(reused)} files on the server", flush=True)
     with output.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
-    http = urllib.request.build_opener(Direct)
     with output.open("rb") as file:
         request = urllib.request.Request(f"{ORIGIN}/deploy", file, method="POST")
         request.add_header("X-Release-SHA256", digest)
