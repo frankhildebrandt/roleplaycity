@@ -198,3 +198,4 @@ end
 sounds()
 print(("Klint beach · %d faces up to %.1f degrees, %d free spots on the boards, 7 swims, %d loungers"):format(
     faces,steepest,steps,loungers))
+require("tests.klint_beach_life")
