@@ -94,10 +94,11 @@ end
 
 local function shortcut(self, typing)
     if input.pressed(key.escape) then return "close" end
+    local screen = Apps.screens[self.app]
     local function pressed(letter) return not typing and input.pressed(string.byte(letter)) end
     if input.pressed(key.f2) or pressed("I") then return self.device == "phone" and "close" or "phone" end
     if input.pressed(key.f4) or pressed("T") then return self.device == "tablet" and "close" or "tablet" end
-    if input.pressed(key.tab) and typing and Apps.screens[self.app].next then return "next" end
+    if input.pressed(key.tab) and typing and screen and screen.next then return "next" end
     if pressed("M") and self.app ~= "map" then return "map" end
     if pressed("H") or input.pressed(key.f1) then return self.app == "help" and "close" or "help" end
     if input.clicked(0) and self.frame then return self.frame:hit() end
