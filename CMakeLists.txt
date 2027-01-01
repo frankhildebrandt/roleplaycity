@@ -251,7 +251,7 @@ foreach(suite world seating streaming island klint klint_beach klint_tides klint
               mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces vertex_paint inselgut moewenhof eigenheim lotsenreihe gaengeviertel
-              lichtflut speicher waescherei pizzeria zweitfaden
+              lichtflut speicher waescherei pizzeria zweitfaden lindwurm
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh

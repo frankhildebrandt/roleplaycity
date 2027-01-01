@@ -10,7 +10,7 @@ local kinds = {
     tile = [[
         asphalt_remise asphalt_trafohaus autohaus_halle baudi_haus_halle baudi_haus_lager fishery_batterie fishery_halle
         fishery_wache friseur_haus ganghof_blechwerk krankenhaus_haus krankenhaus_ostfluegel marsch_glashaus
-        marsch_pumpenhaus marsch_stall mode_haus_fundstueck mode_haus_havn mode_haus_seide pizzeria_ausbau
+        lindwurm_haus marsch_pumpenhaus marsch_stall mode_haus_fundstueck mode_haus_havn mode_haus_seide pizzeria_ausbau
         polizei_miniposten polizei_stadtwache polizei_zellentrakt restaurant_seitenfluegel shop_anbau shop_laden
         speicher_ausbau story_annahme story_faerberei story_waage story_waschhaus tattoo_haus_mohn waescherei_ausbau
         wald_halle

@@ -22,6 +22,7 @@ local homes = require("games.linden.placements.eigenheim")
 local row = require("games.linden.placements.lotsenreihe")
 local builders = {
     zweitfaden = require("games.linden.placements.zweitfaden"),
+    lindwurm = require("games.linden.placements.lindwurm"),
     deichhaus = homes.deichhaus, kuestenvilla = homes.kuestenvilla,
     lotsenreihe = row.lotsenreihe, zwillingshaus = row.zwillingshaus,
     moewenhof = require("games.linden.placements.moewenhof"),

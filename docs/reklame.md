@@ -14,7 +14,7 @@ einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
   ein Zeichen, zwei Hausfarben und eine Schrift. Halte die Gestaltung über
   Fassade, Verpackung, Fahrzeug und Plakat hinweg erkennbar. Trage die Firma
   hier ein und ergänze den [Katalog](../games/linden/brands/stores.lua).
-- An den 237 benannten Fassaden der [Nachbarn](../games/linden/island/neighbours.lua)
+- An den 236 benannten Fassaden der [Nachbarn](../games/linden/island/neighbours.lua)
   und [Häuserzeilen](../games/linden/island/rows) steht der Name jeweils einmal.
   21 Häuser haben zusätzlich ein beidseitiges Bildzeichen ohne wiederholten Namen.
   Fünf Verkaufsstände tragen ein kleines Zeichen direkt neben dem Namen.
@@ -49,6 +49,12 @@ und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
 | 14 | Anker & Lot | Anker | #1c3e55 | #bf7f29 | Antiqua |
 | 15 | Blumen Voss | Blüte | #592a47 | #d9555e | Antiqua |
 | 16 | Flimmerkorn | Kinostand | #832839 | #df972b | Grotesk |
+
+## Begehbare Läden mit eigener Gestaltung
+
+| Betrieb | Zeichen | Hausfarben | Schrift | Verwendung |
+| --- | --- | --- | --- | --- |
+| [Lindwurm-Apotheke](lindwurm.md), Nordwall Ecke Marktgasse | Seladongrüner Lindwurm, der sich um einen Mörser windet | Braunglas #5b3413, Seladon #a8cfc0, Messing | Antiqua | Name einmal über der Ecktür, Zeichen ohne Namen am Ausleger, beides auf Verbandschachteln und Salbendosen |
 
 ## Kleidermarken ohne eigene Fassade
 
@@ -310,9 +316,9 @@ Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert.
 | Hopper's | Burger mit Hasenohren | #b92d28 | #f6b73c | Grotesk |
 | Bulkhead Freight | Zwei Schottwände mit Pfeil | #5b1f2a | #d8a032 | Grotesk |
 
-Die [15 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
+Die [16 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
 In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
-Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike und Thornvane nutzen Querformate auf beleuchteten
+Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike, Thornvane und Tansy Drugs nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
 
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)
@@ -412,4 +418,5 @@ Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
 | Klangbeton | 35 Civic Avenue | Lautsprecher im Betonblock | #24232b, #8340ff und #39e3fc | Grotesk |
 | Thimble & Tweed | 29 Civic Avenue | Fingerhut | #2d3b2f und #e8c98b | Antiqua |
 | Three Tides Pawn | 45 East Cut Avenue | Drei Kugeln in Gezeitenhöhe | #4f2019 und #ffcf5c | Grotesk |
+| Tansy Drugs | 23 Civic Avenue | Schräge Kapsel in zwei Farben | #472443 und #f5cb45 | Grotesk |
 | East Cut Medical Center | 41 East Cut Avenue | Helles Kreuz mit korallroter Linie | #125359 und #d95643 | Grotesk |

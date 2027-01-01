@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from examples.finish import Finish
-from examples.klint_ads.boards import cutler, mercer, thornvane
+from examples.klint_ads.boards import cutler, mercer, tansy, thornvane
 from examples.klint_ads.labels import LABELS, poster
 from examples.klint_ads.posters import langford, morrow, signal, vega
 from examples.klint_ads.press import weather
@@ -17,7 +17,7 @@ from examples.restaurant.export import source
 from examples.restaurant.model import Model
 from objects.import_asset import import_asset
 
-PRINTS = {draw.__name__: draw for draw in (signal, morrow, langford, vega, mercer, cutler, thornvane)}
+PRINTS = {draw.__name__: draw for draw in (signal, morrow, langford, vega, mercer, cutler, thornvane, tansy)}
 PRINTS |= {key: partial(poster, key) for key in LABELS}
 FRAME, BOLT, BACK = "#444a4b", "#949897", "#25292d"
 

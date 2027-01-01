@@ -20,6 +20,7 @@ local sites = {
     Build.new(12,"45 East Cut Avenue",952,11869,7.5,16,require("games.linden.klint.community.pawnshop")),
     Build.new(13,"5 Blackwater Boulevard",-136,12061,7.5,22,require("games.linden.klint.community.rustjaws")),
     Build.new(14,"19 Blackwater Boulevard",952,12061,7.5,22,require("games.linden.klint.community.herons")),
+    Build.new(15,"23 Civic Avenue",533,11965,7.5,16,require("games.linden.klint.community.drugstore")),
 }
 local byAddress = {}
 local stores = {}

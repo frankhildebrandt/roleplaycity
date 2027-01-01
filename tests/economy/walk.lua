@@ -38,6 +38,7 @@ visit("cafe", "buy pastry cash", {0, 1}, {0, -6.25})
 visit("shop", "buy pack bank", {0, -1}, {3.94, -1})
 f:action(p, "deposit 165", "paid")
 visit("restaurant", "buy stew cash", {0, -1}, {-1.25, -1})
+visit("lindwurm", "buy bandage cash", {0, -1.3}, {1.7, -4.03})
 visit("kneipe", "buy beer bank", {0, -4.15}, {-.75, -5.14})
 visit("gaengeviertel", "buy haze cash", {0, 2}, {0, -8.67}, {-5.42, -8.67}, {-5.42, -18.52},
     {-14.5, -18.52}, {-14.5, -19.75}, {-14.5, -23.76})

@@ -83,4 +83,9 @@ function thrift.workshop.covers(x, z)
 end
 venues[#venues + 1] = thrift
 
+-- The corner door opens diagonally onto the crossing. The house behind it stays square to Nordwall.
+local pharmacy = venue("lindwurm", "Lindwurm-Apotheke", "Nordwall · Ecke Marktgasse", 22.4, -175.15, 4.3, 135, 0, -0.1)
+pharmacy.fixed, pharmacy.house = true, {x = 14, z = -176.75, yaw = 180}
+venues[#venues + 1] = pharmacy
+
 return venues

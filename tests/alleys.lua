@@ -42,8 +42,8 @@ local counts = {crane = 0, lookout = 0, depot = 3, hall = 5, captain = 2, fronta
 for _, b in ipairs(require("games.linden.island.buildings")) do
     assert((seen[b] or 0) == (counts[b.kind] or 1), b.kind .. " entrance count")
 end
--- The former block on Kanalweg now has an interactive shop entrance.
-assert(front >= 880 and rear >= 739)
+-- The former blocks on Kanalweg and at the corner of Marktgasse now have interactive shop entrances.
+assert(front >= 878 and rear >= 737)
 
 -- Load both rows of quay shops before enumerating the actual entrance registry.
 for _, x in ipairs({-48, 0, 48}) do world.grid:at(x,0) end

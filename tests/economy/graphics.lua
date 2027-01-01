@@ -83,6 +83,10 @@ return function(client, game)
         view()
         ui.cart = {sturmflut = 1, moewenrot = 1}
         draw("pizzeria")
+        f:visit(me, "lindwurm")
+        view()
+        ui.cart = {bandage = 2, salve = 1}
+        draw("pharmacy")
         f:visit(me, "klintvane")
         view()
         ui.cart = {knife = 1, bat = 1, crowbar = 1, pistol = 1}

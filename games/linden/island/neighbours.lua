@@ -1,25 +1,33 @@
 -- Place shop names, cottage widths and open passages (negative metres) along a street.
-local plots = {}
+local plots, lot = {}, 0
+
+-- A table {metres, former plots} leaves room for a walk-in house and keeps the seeds of the rest of the island.
+local function joined(entry)
+    return type(entry) == "string" or type(entry) == "table"
+end
 
 local function row(street, axis, fixed, facing, start, lots)
     local rotated = axis == "x"
     local right = rotated and -facing or facing
     local offset, previous = start, nil
-    for i, lot in ipairs(lots) do
-        local shop = type(lot) == "string"
-        local width = shop and 10 or lot
-        if width > 0 then
-            local seed = 13483 + #plots * 379
+    for i, entry in ipairs(lots) do
+        local shop, taken = type(entry) == "string", type(entry) == "table"
+        local width = shop and 10 or taken and entry[1] or entry
+        if taken then
+            lot, previous = lot + entry[2], nil
+        elseif width > 0 then
+            local seed = 13483 + lot * 379
+            lot = lot + 1
             local center = offset + width / 2
             local depth = shop and 9.5 or 9.6
             local building = {
                 street = street, seed = seed, facing = facing, yaw = rotated and 90 or 0,
                 x = rotated and fixed or center, z = rotated and center or fixed,
                 w = rotated and depth or width, d = rotated and width or depth,
-                kind = shop and "frontage" or "captain", name = shop and lot or nil,
+                kind = shop and "frontage" or "captain", name = shop and entry or nil,
                 h = shop and 10 + (seed % 11) * 0.4 or 7.6 + (seed % 7) * 0.33,
-                joinLeft = shop and type(lots[i - right]) == "string",
-                joinRight = shop and type(lots[i + right]) == "string",
+                joinLeft = shop and joined(lots[i - right]),
+                joinRight = shop and joined(lots[i + right]),
             }
             if previous and shop then building.adjoins = previous end
             plots[#plots + 1] = building
@@ -34,8 +42,9 @@ end
 -- Lindenstadt. Leave passages to the old workshop courtyards between groups of shops.
 row("Nordwall", "z", -172,-1, -184, {"Wollstube Tilly", "Lindenlicht", "Feinwerk", -4, "Ton & Tasse", "Möwenpost", "Zum Raben"})
 row("Nordwall", "z", -172,-1, -94, {13,-4,14})
-row("Nordwall", "z", -172,-1, -41, {"Backstube Mahn", "Käseecke", -5, "Lesezeichen", "Bock & Sohn", "Stadtapotheke", "Optik Lenz"})
-row("Nordwall", "z", -172,-1, 41, {12,-5,13,-4,14})
+-- The Lindwurm pharmacy stands on the corner of Marktgasse. Optik Lenz moved across the street.
+row("Nordwall", "z", -172,-1, -41, {"Backstube Mahn", "Käseecke", -5, "Lesezeichen", "Bock & Sohn", {20, 2}})
+row("Nordwall", "z", -172,-1, 41, {"Optik Lenz",-7,13,-4,14})
 row("Nordwall", "z", -172,-1, 117, {"Dielen & Co", "Altes Kino", -6, 14,-4,13,-5,12})
 row("Am Markt", "z", -125,1, -183, {"Posthorn", "Knopfloch"})
 row("Am Markt", "z", -125,1, -92, {"Stadtbote", "Frischemarkt", "Krämer"})
