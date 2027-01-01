@@ -1,3 +1,4 @@
+local Joint = require("games.linden.vehicles.coachwork.joint")
 local curve = require("games.linden.vehicles.coachwork.curve")
 -- Panels that meet without a joint share a line but not every corner on it. A narrow strip of the same paint just
 -- below the metal keeps daylight out of the hairlines between them. The lining of the cabin has strips of its own, and
@@ -10,9 +11,9 @@ return function(body)
         local rows = {}
         for i = 0, count do
             rows[i+1] = {}
-            for k = 1, 3 do
-                local a, b = place(i/count, k-2)
-                rows[i+1][k] = {a, b, sink = sink or depth}
+            for side = -1, 1, body:steps(1, 2) do
+                local a, b = place(i/count, side)
+                table.insert(rows[i+1], {a, b, sink = sink or depth})
             end
         end
         body:skin(surface, rows, color, back)
@@ -28,8 +29,8 @@ return function(body)
     local rows, count = {}, body:steps(9, 4)
     for i = 0, count do
         local u = from + (to-from)*i/count
-        local v = u < hull.aft and hull:locate(u, s.belt)
-            or u < hull.aft + hull.bend and 3 + (u-hull.aft)/hull.bend or 4 + (u-hull.aft-hull.bend)/hull.flat
+        local v = u < hull.heel and hull:locate(u, s.belt)
+            or u < hull.toe and 3 + (u-hull.heel)/(hull.toe-hull.heel) or 4 + (u-hull.toe)/(hull:across(1, 0)-hull.toe)
         rows[i+1] = {hull:at("crown", u, 0.8, depth), hull:at("house", v, 0, depth), hull:at("house", v, 0.03, depth)}
     end
     body:grid(rows, body.paint)
@@ -44,6 +45,9 @@ return function(body)
         end
         return
     end
+    strip("wall", 8, function(t, side)
+        return hull:across(-1, s.bonnet.front - Joint.edge) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
+    end, body.paint)
     local function pillar(low, high, top)
         strip("house", 3, function(t, side)
             return hull:locate(low + (high-low)*t + 0.008*side, s.belt + (top-s.belt)*t)

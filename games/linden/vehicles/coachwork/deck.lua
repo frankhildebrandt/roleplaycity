@@ -24,7 +24,7 @@ local function edge(body, columns, front)
             rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
         end
         if front and near then
-            for k, step in ipairs({{0,Joint.floor}, {0.05,Joint.floor}, {0.07,0.001}}) do
+            for k, step in ipairs({{0,Joint.floor}, {0.05,Joint.floor}, {0.18,0}}) do
                 table.insert(rows[i], k+1, {column.high, step[1], sink = step[2]})
             end
         end

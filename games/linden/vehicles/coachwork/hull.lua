@@ -21,6 +21,7 @@ function Hull.new(spec)
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
+    hull.heel, hull.toe = hull.aft - shape.cabin.heel[1], hull.aft + hull.bend + shape.cabin.heel[2]
     return hull
 end
 
@@ -93,12 +94,23 @@ function Hull:wall(u, y)
     return {x - nx*inset, y, z - nz*inset}
 end
 
--- The upper edge of the wall, and the edge of the bonnet or the cabin that the rounded edge leads to.
+local function ledge(hull, u)
+    local _, z, nx, nz = hull:plan(u)
+    local low, reach = hull:wall(u, hull.top(z)), hull.ledge(z)
+    return low, low[1] - nx*reach, low[3] - nz*reach, nx, nz
+end
+
+-- The upper edge of the wall, and the edge of the bonnet or the cabin that the rounded edge leads to. Under the rear
+-- pillar it runs in a wider bend than the corner of the wall.
 function Hull:rim(u)
-    local _, z, nx, nz = self:plan(u)
-    local low, reach = self:wall(u, self.top(z)), self.ledge(z)
-    local x, far = low[1] - nx*reach, low[3] - nz*reach
-    return low, {x, self:deck(x, far)[2], far}, nx, nz
+    local low, x, z, nx, nz = ledge(self, u)
+    if u > self.heel and u < self.toe then
+        local a = (u-self.heel) / (self.toe-self.heel) * pi/2
+        local _, side, from = ledge(self, self.heel)
+        local _, rear, to = ledge(self, self.toe)
+        x, z = lerp(rear, side, cos(a)), lerp(from, to, sin(a))
+    end
+    return low, {x, self:deck(x, z)[2], z}, nx, nz
 end
 
 -- Leave the lower edge in its own direction and arrive level from outside.
@@ -134,9 +146,9 @@ function Hull:foot(v)
         return {x + s.post*sin(a), lerp(s.base, side[2], v-1), s.cowl + s.post*(1 - cos(a))}
     end
     local u
-    if v <= 3 then u = lerp(s.cowl + s.post, self.aft, v-2)
-    elseif v <= 4 then u = self.aft + (v-3)*self.bend
-    else u = self.aft + self.bend + (v-4)*self.flat end
+    if v <= 3 then u = lerp(s.cowl + s.post, self.heel, v-2)
+    elseif v <= 4 then u = lerp(self.heel, self.toe, v-3)
+    else u = lerp(self.toe, self:across(1, 0), v-4) end
     local _, edge = self:rim(u)
     return edge
 end
@@ -171,7 +183,7 @@ end
 -- Where a place on the side of the cabin, given by Z and the height, lies on its way around.
 function Hull:locate(z, y)
     local s, v = self.shape.cabin, 2.5
-    local from, to = s.cowl + s.post, self.aft
+    local from, to = s.cowl + s.post, self.heel
     local first, last = s.front + s.bend, s.rear - s.bend
     local t
     for _ = 1, 8 do

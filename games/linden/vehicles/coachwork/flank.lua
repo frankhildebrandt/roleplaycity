@@ -92,8 +92,8 @@ local function heights(body, column)
     end
     local from = (s.sill-s.low) / (fold-s.low)
     if near then
-        for _, step in ipairs({{-0.005,0}, {-0.004,1}, {0.004,1}, {0.005,0}}) do
-            add(from + step[1]/(fold-s.low), column.door and step[2]*Joint.floor or 0)
+        for _, step in ipairs(Joint.full) do
+            add(from + step[1]/(fold-s.low), column.door and step[2] or 0)
         end
     end
     local count, last = body:steps(3, 1), 1 - 0.006/(fold-s.low)
@@ -111,8 +111,9 @@ local function hem(body, column)
     if column.wheel then
         u, v = (column.wheel-z) / body.shape.arch.radius, (body.hull.hub-y) / body.shape.arch.radius
     end
-    return {{z - 0.014*u, y - 0.014*v, sink = 0.03}, {z + 0.005*u, y + 0.005*v, sink = 0.01},
-            {z + 0.005*u, y + 0.005*v, sink = 0.004}}
+    local inner, outer = {z - 0.014*u, y - 0.014*v, sink = 0.03}, {z + 0.005*u, y + 0.005*v, sink = 0.004}
+    if not body.near then return {inner, outer} end
+    return {inner, {outer[1], outer[2], sink = 0.01}, outer}
 end
 
 -- Columns above a wheel leave its rim upright and lean later, so they never cross.
@@ -147,7 +148,7 @@ function Flank.wells(body, columns)
                 rows[#rows+1] = {from, rim[#rim]}
             end
         end
-        for _, back in ipairs({true, false}) do
+        for _, back in ipairs(body.near and {true, false} or {true}) do
             body:grid(rows, liner, back)
             body:fill(rim, liner, back)
         end

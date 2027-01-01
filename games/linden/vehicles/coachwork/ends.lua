@@ -9,7 +9,7 @@ function Ends.onto(body, sign, rows)
     local result = {}
     for i, row in ipairs(rows) do
         result[i] = {}
-        for k, p in ipairs(row) do result[i][k] = {body.hull:across(sign, p[1]), p[2], sink = p.sink} end
+        for k, p in ipairs(row) do result[i][k] = {body.hull:across(sign, p[1]), p[2], sink = p.sink, tint = p.tint} end
     end
     return result
 end
@@ -43,7 +43,7 @@ end
 -- A field of the nose or the tail with an opening in it. Both follow the same corners, so the metal runs evenly from
 -- one to the other. Returns the loops of the opening for the part that fills it.
 function Ends.opening(body, sign, field, hole, open)
-    local pieces = body.near and {4,3,4,3} or {1,1,1,1}
+    local pieces = body.near and {4,5,4,5} or {1,1,1,1}
     local steps = body:steps(hole.steps or 3, hole.steps and 2 or 1)
     local function loop(corners, margin, radius) return Outline.round(corners, margin, radius, steps, pieces, open) end
     local outer, inner = loop(field, 0, 0), loop(hole.corners, 0, hole.radius)
@@ -100,12 +100,15 @@ function Ends.tail(body)
     end
     for _, column in ipairs(joint) do xs[#xs+1] = column end
     Joint.insert(ys, s.low, body.near, function(y, sink) return {y, sink = sink} end)
-    for _, y in ipairs(spread(s.low + gap, top, body:steps(10, 4))) do
-        if y > s.low + gap then ys[#ys+1] = {y, sink = 0} end
+    for i, y in ipairs(spread(s.low + gap, s.lamps, body:steps(3, 1))) do
+        if i > 1 then ys[#ys+1] = {y, sink = 0} end
+    end
+    for i, y in ipairs(spread(s.lamps, top, body:steps(8, 3))) do
+        if i > 1 then ys[#ys+1] = {y, sink = 0} end
     end
     plate(body, 1, xs, ys)
     local outside = joint[#joint][1]
-    local above = spread(s.lamps, top, body:steps(5, 2))
+    local above = spread(s.lamps, top, body:steps(8, 3))
     plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + flat)/2 end, sink = 0}, flat}, above)
     return box(line(s.low) + gap, s.low - gap, flat, s.lamps)
 end

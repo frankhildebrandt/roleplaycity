@@ -6,17 +6,17 @@ local Seats = {}
 -- "up" {y, z}. The last colour covers the panel in the middle of the upper side.
 local function cushion(body, from, to, up, leather, cloth)
     local rows, pieces = {}, body:steps(3, 1)
-    local stations = body.near and {{0,0.6}, {0.05,0.92}, {0.13,1}, {0.87,1}, {0.95,0.92}, {1,0.6}} or {{0,1}, {1,1}}
+    local stations = body.near and {{0,0.66}, {0.07,1}, {0.93,1}, {1,0.66}} or {{0,1}, {1,1}}
     local caps = {{}, {}}
     for k, station in ipairs(stations) do
         local t, size = station[1], station[2]
         local function at(i) return from[i] + (to[i]-from[i])*t end
         local w, h = at(4) - (1-size)*at(5)*1.2, at(5)*size
-        local loop = Outline.round({{-w,-h}, {w,-h}, {w,h}, {-w,h}}, 0, 0.72*h, body:steps(2, 1), {1, 1, pieces, 1})
+        local loop = Outline.round({{-w,-h}, {w,-h}, {w,h}, {-w,h}}, 0, body:steps(0.72*h, 0), body:steps(2, 1), {1, 1, pieces, 1})
         for i, p in ipairs(loop) do
             rows[i] = rows[i] or {}
             local inside = math.abs(p[1]) < 0.7*w and p[2] > 0
-            local lift = p[2] - (inside and body.near and k > 2 and k < #stations-1 and 0.012 or 0)
+            local lift = p[2] - (inside and body.near and k > 1 and k < #stations and 0.012 or 0)
             rows[i][k] = {at(1) + p[1], at(2) + up[1]*lift, at(3) + up[2]*lift, inside = inside}
             if k == 1 then caps[1][i] = rows[i][k] elseif k == #stations then caps[2][i] = rows[i][k] end
         end

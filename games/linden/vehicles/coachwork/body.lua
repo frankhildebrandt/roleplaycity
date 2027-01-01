@@ -27,17 +27,17 @@ function Body:steps(near, far)
     return self.near and near or far
 end
 
--- Draw a surface over rows of places {a, b, sink}. Joints turn dark by themselves.
+-- Draw a surface over rows of places {a, b, sink, tint}. Joints turn dark by themselves.
 function Body:skin(surface, rows, color, back)
     local places = {}
     for i, row in ipairs(rows) do
         places[i] = {}
-        for k, p in ipairs(row) do places[i][k] = self.hull:at(surface, p[1], p[2], p.sink) end
+        for k, p in ipairs(row) do
+            places[i][k] = self.hull:at(surface, p[1], p[2], p.sink)
+            places[i][k].tint = p.tint or Joint.tint(p)
+        end
     end
-    self:grid(places, function(i, k)
-        if Joint.deep(rows[i][k], rows[i][k+1], rows[i+1][k], rows[i+1][k+1]) then return Joint.color end
-        return color
-    end, back)
+    self:grid(places, color, back)
     return places
 end
 
@@ -64,8 +64,10 @@ function Body.blend(from, to, pieces)
     return loops
 end
 
--- A small part with a rounded outline that stands up from the metal. "carry" turns its places into those of the surface.
+-- A small part with a rounded outline that stands up from the metal, square from afar. "carry"
+-- turns its places into those of the surface.
 function Body:block(surface, corners, radius, height, color, carry, back, only)
+    radius = self:steps(radius, 0)
     local function loop(margin, depth)
         local places = Outline.round(corners, margin, math.max(0, radius-margin), self:steps(2, 1), {1,1,1,1})
         return Body.sink(carry and carry(places) or places, depth)

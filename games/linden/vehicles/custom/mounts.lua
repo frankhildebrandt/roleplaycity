@@ -8,7 +8,7 @@ local coachwork = require("games.linden.vehicles.coachwork.mounts")
 --        marks the last point before a wheel opening
 -- bed    depth of an open load bed below the edge, where a wing stands instead of on a lid
 -- arch   distance of the wings from the middle above the front and rear wheels
--- ends   distance of both bumpers from the middle
+-- ends   distance of the rear bumper from the middle, or a little less where the tailpipes stay short
 -- pipe   distance of the tailpipes from the middle and their height
 --
 -- A body from the coachwork works all of this out from its own curves.

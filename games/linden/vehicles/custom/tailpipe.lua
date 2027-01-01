@@ -1,9 +1,10 @@
 local satin, burnt, soot = 0x3db4bcc0, 0x3d6a7fc4, 0x0c1013
-local Tailpipe = {}
+-- "reach" is how far the mouth lies behind the "ends" of a mount.
+local Tailpipe = {reach = 0.092}
 
 -- A tube with a rolled lip and a dark mouth. It reaches through the skin of a kit.
 local function pipe(g, x, y, z, radius, tint)
-    local rows = {{-0.16,radius*0.94}, {0.07,radius*0.96,tint}, {0.084,radius,tint}, {0.092,radius*0.96,tint},
+    local rows = {{-0.16,radius*0.94}, {0.07,radius*0.96,tint}, {0.084,radius,tint}, {Tailpipe.reach,radius*0.96,tint},
                   {0.090,radius*0.86,tint}, {0.075,radius*0.82,tint}, {0.054,radius*0.80,soot}, {0.054,0,soot}}
     local last
     for i = 0, 20 do
