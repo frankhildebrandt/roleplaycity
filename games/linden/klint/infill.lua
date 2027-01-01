@@ -79,6 +79,9 @@ frontage(19,13035,22,16,14,"estate")
 frontage(146,13037,22,14,10,"quay")
 frontage(211,13037,24,14,9,"mill")
 
+-- The landing at Mist Wharf is paved from wall to wall. Reserve it after the houses, so none of them moves.
+Parcels.reserve(Infill.plots,Parcels.box(408,11536,42,29,1,0))
+
 function Infill.populate(cell)
     local list = bins:at(cell.x, cell.z)
     if not list then return end

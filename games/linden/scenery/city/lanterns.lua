@@ -7,10 +7,12 @@ local brass, copper = 0xcda265, 0xb86c43
 local market = {3.94, 0, 6.15, 0xffbf79, 1.55}
 local harbour = {3.69, 0.94, 8.4, 0xffdfb8, 1.05}
 local street = {3.69, 0.72, 7.35, 0xffd49a, 1.13}
+Lanterns.market = market
 Lanterns.garden = {3.8, 0.72, 8.4, 0xffbc73, 1}
 
--- Use world coordinates so neighbouring tiles share a style at every level of detail.
+-- Use world coordinates so neighbouring tiles share a style at every level of detail. An item may bring its own.
 function Lanterns.forItem(item)
+    if item.bulb then return item.bulb end
     local x, z = item.x, item.z
     if (math.abs(x + 3560) < 82 and math.abs(z + 700) < 90)
         or (math.abs(x - 434) < 160 and math.abs(z - 3466) < 138) then return harbour end
