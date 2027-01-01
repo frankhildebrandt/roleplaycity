@@ -2,8 +2,8 @@ local smokes = require("games.linden.economy.cigarettes")
 -- What the hands hold while somebody uses an article up. "hand" and "other" name goods of gear/goods.lua, the ones below
 -- exist only here. From the held point "reach" leads along the thumb to the place that touches the mouth, "rim" from the
 -- middle to the edge on that side and "aside" towards the palm, all in metres. A bitten piece reaches less and less far,
--- down to "rest". "above" is the height at which the working
--- hand dips into the other one, and "dip" how far it turns the thing down there.
+-- down to "rest". "above" is the height at which the working hand dips into the other one, and "dip" how far it turns the
+-- thing down there.
 local finger = {0.16, 0.20, 0.95, 1.05, -0.02, 0.05, 0.08, 0.10, 0.45}
 local wide = {0.42, 0.44, 0.46, 0.48, -0.04, 0.10, 0.10, 0.16, -0.10}
 local pinch = {0.92, 1.05, 1.20, 1.30, -0.04, 0.10, 0.10, 0.16, 0.62}
