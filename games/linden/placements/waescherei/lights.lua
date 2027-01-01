@@ -3,12 +3,7 @@ local Lamps = require("games.linden.placements.lamps")
 -- Warm pendants at the counter, neutral work lights above the sorting and folding stations.
 return function(put)
     local lamps = {}
-    local function light(item, dy, reach, radius, colour, power, open)
-        lamps[#lamps + 1] = {
-            x = item.x + reach * item.s, z = item.z + reach * item.c, y = item.y + dy,
-            radius = radius, color = colour, power = power, open = open,
-        }
-    end
+    local function light(...) Lamps.hang(lamps, ...) end
     for _, x in ipairs({-1.62, 1.62}) do
         light(put("shop_wandlampe", x, .269, 0, 1.89), .233, .48, 4.5, 0xffc475, .91, true)
     end

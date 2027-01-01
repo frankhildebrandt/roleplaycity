@@ -13,12 +13,7 @@ return function(objects, origin)
     local function place(id, x, z, yaw, lift, scale)
         return site:place(id, {x = x, z = z, yaw = yaw, lift = floor+(lift or 0), scale = scale})
     end
-    local function light(item, dy, dz, range, colour, power, open)
-        lamps[#lamps+1] = {
-            x = item.x+item.s*dz, y = item.y+dy, z = item.z+item.c*dz,
-            radius = range, color = colour, power = power, open = open,
-        }
-    end
+    local function light(...) Lamps.hang(lamps, ...) end
     seating(objects, {"polizei_wc", "polizei_drehstuhl", "motel_sessel", "restaurant_stuhl", "bugholzstuhl",
                       "lichtflut_sofa", "moewenhof_sofa", "bank", "motel_bank"})
     site:place("moewenhof_haus", {lift = base})

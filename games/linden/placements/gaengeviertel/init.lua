@@ -15,12 +15,7 @@ return function(objects, origin)
     local site, lamps = objects:group(origin), {}
     local base = origin.lift or 0
     local floor = base+.024
-    local function light(item, dy, forward, radius, colour, power, open)
-        lamps[#lamps+1] = {
-            x = item.x+item.s*forward, y = item.y+dy, z = item.z+item.c*forward,
-            radius = radius, color = colour, power = power, open = open,
-        }
-    end
+    local function light(...) Lamps.hang(lamps, ...) end
     local function house(name, x, z, yaw)
         local shell = site:place("ganghof_" .. name, {x = x, z = z, yaw = yaw, lift = base})
         local room = objects:group({x = shell.x, z = shell.z, yaw = math.deg(shell.yaw)})
