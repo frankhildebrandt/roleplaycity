@@ -2,6 +2,7 @@ local Fine = require("games.linden.klint.fine")
 local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.salons.plan")
 local sites = require("games.linden.klint.salons.sites")
+local Sides = require("games.linden.klint.community.sides")
 local Cellar = require("games.linden.klint.salons.cellar")
 local Stairs = require("games.linden.klint.salons.stairs")
 local Shell = require("games.linden.klint.salons.shell")
@@ -51,7 +52,7 @@ end
 function Salons.draw(g,cell,detail)
     local b = cell.salon
     if not b then return end
-    Shell.draw(g,cell,Fine(cell,cell.salonHouse),detail)
+    Shell.draw(g,cell,Fine(cell,cell.salonHouse),b.site,detail)
     local k = Frame.new(g,detail==3 and horizon or cell,b.site.origin,detail)
     frontage(k,b.site)
     if detail>1 then return end
@@ -65,9 +66,10 @@ function Salons.label(fonts,cell)
     fonts[s.font]:sign(s.name,s.origin.x,3.43,s.origin.z+0.28,0.65,0,s.ink,0.053)
 end
 
-function Salons.lights(renderer,cell)
+function Salons.lights(renderer,cell,power)
     if not cell.salon then return end
     for _,light in ipairs(cell.salon.lights) do renderer:light(unpack(light)) end
+    if power>0 then Sides.lights(renderer,cell,cell.salonHouse,power) end
 end
 
 local function inside(x,z)

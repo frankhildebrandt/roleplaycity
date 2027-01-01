@@ -1,6 +1,7 @@
 -- No converted ground floor shows a blind wall to the street, from the doorstep to the skyline.
 local Game = require("games.linden")
 local Community = require("games.linden.klint.community")
+local Salons = require("games.linden.klint.salons")
 local M = require("games.linden.scenery.materials")
 local bounds = require("games.linden.klint.plan").bounds
 local world = require("engine.world").new(Game.layout)
@@ -15,16 +16,23 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
     if M.isPane(color) then self.area = self.area+math.abs((v-y)*(c-z)-(w-z)*(b-y))/2 end
 end
 
-local houses,planters = 0,0
-world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
-    local b = cell.communityBlock
-    if not b then return end
-    houses = houses+1
+local function glazed(cell,house,draw)
     for detail=0,3 do
-        mesh.area,mesh.wall = 0,b.x+cell.sx*b.w/2-(detail==3 and 0 or cell.x)
-        Community.draw(mesh,cell,detail)
-        assert(mesh.area>b.d*0.9,("%s shows %.1f m2 of glass at LOD %d"):format(b.address,mesh.area,detail))
+        mesh.area,mesh.wall = 0,house.x+cell.sx*house.w/2-(detail==3 and 0 or cell.x)
+        draw(mesh,cell,detail)
+        assert(mesh.area>house.d*0.9,("%s shows %.1f m2 of glass at LOD %d"):format(house.address,mesh.area,detail))
     end
+end
+
+local houses,salons,planters = 0,0,0
+world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+    if cell.salonHouse then
+        salons = salons+1
+        glazed(cell,cell.salonHouse,Salons.draw)
+    end
+    if not cell.communityBlock then return end
+    houses = houses+1
+    glazed(cell,cell.communityBlock,Community.draw)
     for _,item in ipairs(cell.furniture or {}) do
         planters = planters+1
         -- A person passes between the planter and the kerb.
@@ -32,5 +40,5 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         assert(not world:blocked(x,item.z,Game.radius),("Planter blocks the walk at %.1f / %.1f"):format(item.x,item.z))
     end
 end)
-print(("Klint · windows along %d side streets, %d planters"):format(houses,planters))
-assert(houses==15 and planters>=15)
+print(("Klint · windows along %d side streets, %d planters"):format(houses+salons,planters))
+assert(houses==15 and salons==6 and planters>=15)

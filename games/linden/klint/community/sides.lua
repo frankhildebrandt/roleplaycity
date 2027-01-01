@@ -18,7 +18,7 @@ local function bays(b)
 end
 
 -- Four bars stand proud of the glass and cover its outer 7 cm, where the curtains behind it fray.
-local function window(face,x,storey,w,tint,colors)
+function Sides.window(face,x,storey,w,tint,colors)
     local y,h = unpack(storey)
     face:panel(x,y,0.025,w+0.14,h+0.14,tint)
     if face.detail>1 then return end
@@ -86,7 +86,7 @@ function Sides.draw(k,cell,b,site)
             local x = (i-0.5)*gap-b.d/2
             for n,storey in ipairs(design.shop and shop or hall) do
                 local tint = b.pictures and b.pictures(s,true,0,x) or Rooms.tint(plan,b.seed+37*i+n*s)
-                if i~=door or n>1 then window(face,x,storey,gap*0.56,tint,colors)
+                if i~=door or n>1 then Sides.window(face,x,storey,gap*0.56,tint,colors)
                 elseif k.detail<2 then entrance(face,x,gap,colors) end
             end
         end
