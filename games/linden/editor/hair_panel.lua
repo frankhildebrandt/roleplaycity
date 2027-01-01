@@ -1,5 +1,6 @@
 local Layout = require("games.linden.editor.layout")
 local UI = require("games.linden.ui.panel")
+local arrow = require("games.linden.editor.arrow")
 local Panel = {}
 local rect, label = Layout.rect, UI.label
 local paper, soft, mint = 0xfff9ee, 0xb2c5c6, 0x8ce3c2
@@ -61,14 +62,6 @@ local function filter(font, title, keyName, areas, names, value, size)
         overlay.rect(area.x, area.y, area.w, area.h, 7, color)
         if selected then overlay.rect(area.cx - 10, area.y + area.h - 3, 20, 2, 1, mint) end
         label(font, names[i - 1] or "Alle", area.cx, area.cy, size, selected and mint or soft, area.w - 8, "center")
-    end
-end
-
-local function arrow(area, by, enabled)
-    local color = enabled and UI.hit(area, input.position()) and border or track
-    overlay.rect(area.x, area.y, area.w, area.h, 7, color)
-    for _, dy in ipairs({-5, 5}) do
-        overlay.line(area.cx - by * 3, area.cy + dy, area.cx + by * 2, area.cy, 2, enabled and mint or 0x647880)
     end
 end
 

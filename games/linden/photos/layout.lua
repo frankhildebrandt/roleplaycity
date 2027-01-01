@@ -1,9 +1,7 @@
 local Panel = require("games.linden.ui.panel")
 local Layout = {}
 
-local function rect(x,y,w,h)
-    return {x=x, y=y, w=w, h=h, cx=x+w/2, cy=y+h/2}
-end
+local rect = Panel.rect
 
 local function fit(w, h, top)
     local wide = math.min(w, h*16/9)

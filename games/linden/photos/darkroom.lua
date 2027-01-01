@@ -1,6 +1,7 @@
 local Filters = require("games.linden.photos.filters")
 local Tray = require("games.linden.photos.tray")
 local Panel = require("games.linden.ui.panel")
+local typed = require("games.linden.ui.typed")
 local Darkroom = {}
 Darkroom.__index = Darkroom
 local sliders = {"brightness", "contrast", "warmth", "saturation"}
@@ -112,12 +113,8 @@ local function pick(self, tray, x, y)
     return self.holding
 end
 
-local function struck(code)
-    return input.pressed(code) or input.repeated(code)
-end
-
 local function step(code, back)
-    return (struck(code) and 1 or 0) - (struck(back) and 1 or 0)
+    return (typed(code) and 1 or 0) - (typed(back) and 1 or 0)
 end
 
 -- Returns true while the mouse works on the photo, so the same click cannot press a button below.

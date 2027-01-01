@@ -13,6 +13,7 @@ local Pieces = require("games.linden.character.separates")
 local Slots = require("games.linden.editor.slots")
 local Style = require("games.linden.editor.style")
 local Panel = require("games.linden.editor.wardrobe_panel")
+local typed = require("games.linden.ui.typed")
 local Picker = {layout = Panel.layout, draw = Panel.draw, wardrobe = true}
 Picker.__index = Picker
 
@@ -189,25 +190,21 @@ function Picker:click(l, x, y)
     end
 end
 
-local function pressed(k)
-    return input.pressed(k) or input.repeated(k)
-end
-
 function Picker:control(l, x)
-    if #self.arrangements > 0 and pressed(string.byte("M")) then
+    if #self.arrangements > 0 and typed(string.byte("M")) then
         for n, kind in ipairs(self.arrangements) do
             if kind.key == self.arrangement then return self:arrange(self.arrangements[n % #self.arrangements + 1].key) end
         end
     end
     if input.pressed(string.byte("R")) then return self:reset() end
-    if self.related and pressed(key.tab) then return self.related[self.current % #self.related+1].select() end
-    local step = pressed(string.byte("E")) and 1 or pressed(string.byte("Q")) and -1 or 0
+    if self.related and typed(key.tab) then return self.related[self.current % #self.related+1].select() end
+    local step = typed(string.byte("E")) and 1 or typed(string.byte("Q")) and -1 or 0
     if step ~= 0 then
         if #self.groups == 1 then return self:scroll(step) end
         return self:filter((self.group - 1 + step) % #self.groups + 1)
     end
-    local by = pressed(key.right) and 1 or pressed(key.left) and -1 or
-               pressed(key.down) and self.columns or pressed(key.up) and -self.columns or 0
+    local by = typed(key.right) and 1 or typed(key.left) and -1 or
+               typed(key.down) and self.columns or typed(key.up) and -self.columns or 0
     if by ~= 0 then
         if not self.index or self.index < self.first or self.index >= self.first + self.capacity then
             return self:choose(self.first)

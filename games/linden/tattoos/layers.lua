@@ -11,9 +11,7 @@ local function first(studio)
     return math.max(0, math.min(count-Layers.rows, studio.scroll or 0))
 end
 
-local function area(x, y, w, h)
-    return {x=x, y=y, w=w, h=h, cx=x+w/2, cy=y+h/2}
-end
+local area = UI.rect
 
 function Layers.layout(l, studio, row)
     local top = row(148, 36)

@@ -2,6 +2,7 @@ local Dressing = require("games.linden.editor.dressing")
 local History = require("games.linden.editor.history")
 local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.hair_panel")
+local typed = require("games.linden.ui.typed")
 local Picker = {layout = Panel.layout, draw = Panel.draw}
 Picker.__index = Picker
 
@@ -77,18 +78,14 @@ function Picker:click(l, x, y)
     end
 end
 
-local function pressed(k)
-    return input.pressed(k) or input.repeated(k)
-end
-
 function Picker:control(l, x)
     local step = input.down(key.shift) and -1 or 1
     if input.pressed(string.byte("Q")) then return self:filter((self.length + step) % #l.lengths, self.style) end
     if input.pressed(string.byte("E")) then return self:filter(self.length, (self.style + step) % #l.styles) end
     if input.pressed(string.byte("R")) then return self:filter(0, 0) end
-    if pressed(key.left) then return self:scroll(-self.capacity) end
-    if pressed(key.right) then return self:scroll(self.capacity) end
-    local by = pressed(key.down) and 1 or pressed(key.up) and -1 or 0
+    if typed(key.left) then return self:scroll(-self.capacity) end
+    if typed(key.right) then return self:scroll(self.capacity) end
+    local by = typed(key.down) and 1 or typed(key.up) and -1 or 0
     if by ~= 0 and #self.ids > 0 then
         if not self:selectionVisible() then return self:choose(by > 0 and self.first or self.first + #l.rows - 1) end
         return self:choose((self.index + by - 1) % #self.ids + 1)

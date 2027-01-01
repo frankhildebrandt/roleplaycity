@@ -2,12 +2,11 @@ local Catalog = require("games.linden.tattoos.catalog")
 local Camera = require("games.linden.tattoos.camera")
 local Layer = require("games.linden.tattoos.layer")
 local Rack = require("games.linden.tattoos.rack")
+local Panel = require("games.linden.ui.panel")
 local Layout = {tabs = {"Kopf", "Rumpf", "Arme", "Hände", "Beine", "Füße"}, starts = {1, 11, 25, 33, 37, 45}}
 Layout.styleColumns = 4
 
-local function rect(x, y, w, h)
-    return {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2}
-end
+local rect = Panel.rect
 
 -- Grid positions are shared by hit testing and rendering. Scale vertically to compact laptop screens.
 function Layout.new(studio)
