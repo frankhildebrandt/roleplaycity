@@ -60,9 +60,10 @@ local function mix(work,hand,from,to,turn,t)
 end
 
 -- Nod to the record, follow the busy hand and check the dance floor or the show now and then.
-function DJs.perform(set,time)
+function DJs.perform(set,time,_,distance)
     local a,v,deck,t = set.actor,set.avatar,set.deck,time+set.phase
-    v:animate(a,time)
+    v:animate(a,time,nil,nil,nil,distance)
+    if v.hidden then return end
     v.motion.ground = 0.01
     set.work = set.work or Worktop.new(v.motion,a)
     local work,beat = set.work,sin(8*t)

@@ -16,7 +16,7 @@ local function bed(body, covered)
     return result
 end
 
-local env = setmetatable({Rig = {new = rig}, StrapBed = {new = bed}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(rig), StrapBed = {new = bed}}, {__index = _G})
 local Harness = setfenv(assert(loadfile("games/linden/character/harness.lua")), env)()
 
 -- Every cut has a name of its own, a price and a colour that exists.

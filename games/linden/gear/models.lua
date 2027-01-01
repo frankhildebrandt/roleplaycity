@@ -11,6 +11,14 @@ local function load(path)
     return model
 end
 
+-- Read the given models while the loading screen is up, so the first bag in sight does not hold up a frame.
+function Models.warm(paths)
+    for _, path in ipairs(paths) do
+        local model = load(path)
+        for detail = 0, #steps do model.ready[detail] = model.asset:prepare(detail, false) end
+    end
+end
+
 local function level(distance)
     return (distance or 0) < steps[1] and 0 or distance < steps[2] and 1 or 2
 end

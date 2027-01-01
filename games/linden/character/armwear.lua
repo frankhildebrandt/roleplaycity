@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Costumes = require("games.linden.character.costumes")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
@@ -96,7 +97,7 @@ function Armwear.covered(look, sign)
 end
 
 local function library(pack)
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/armwear-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/armwear-" .. pack .. ".glb")
     return rigs[pack]
 end
 

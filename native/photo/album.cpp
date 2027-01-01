@@ -1,7 +1,6 @@
-#include "photo.hpp"
+#include "darkroom.hpp"
 #include "samples.hpp"
 
-#include <raylib.h>
 #include <sol/sol.hpp>
 
 #include <chrono>
@@ -16,7 +15,7 @@ namespace {
 std::future<Print> work;
 std::optional<Samples> series;
 Print last;
-bool ready{};
+bool shareable{};
 
 bool save(int width) {
     if (series || work.valid() || (width != 0 && width != 1920 && width != 3840 && width != 7680))
@@ -25,7 +24,8 @@ bool save(int width) {
         auto frame = read();
         if (frame.width < 1 || frame.height < 1 || frame.width > 16384 || frame.height > 16384 ||
             size_t(frame.width) * frame.height > 40'000'000 ||
-            frame.pixels.size() != size_t(frame.width) * frame.height * 4) return false;
+            frame.pixels.size() != size_t(frame.width) * frame.height * 4)
+            return false;
         work = std::async(std::launch::async, encode, std::move(frame), width);
         return true;
     } catch (const std::exception&) {
@@ -65,30 +65,17 @@ bool sample() {
 std::tuple<std::string, int, int, bool> result() {
     if (work.valid()) {
         if (work.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return {"", 0, 0, false};
-        ready = false;
-        clear();
+        darkroom::empty();
+        shareable = false;
         try {
             last = work.get();
+            shareable = !last.proof.jpeg.empty();
+            darkroom::load(last.path, std::move(last.small), std::move(last.proof));
         } catch (const std::exception&) {
             last = {};
         }
     }
-    return {last.path, last.width, last.height, !last.jpeg.empty()};
-}
-
-// The reviewed JPEG stays in memory. The upload never reopens a user-editable file.
-bool review(float x, float y, float w, float h) {
-    if (series || work.valid() || last.jpeg.empty()) return false;
-    if (!ready) {
-        auto image = LoadImageFromMemory(".jpg", reinterpret_cast<const unsigned char*>(last.jpeg.data()),
-                                         static_cast<int>(last.jpeg.size()));
-        if (!IsImageValid(image)) return false;
-        ImageFormat(&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
-        ready = prepare(static_cast<const unsigned char*>(image.data), image.width, image.height);
-        UnloadImage(image);
-    }
-    if (ready) draw(x, y, w, h);
-    return ready;
+    return {last.path, last.width, last.height, shareable};
 }
 } // namespace
 
@@ -99,18 +86,21 @@ void bind(sol::state& lua) {
     archive.set_function("shift", [] { return series ? series->shift() : std::pair{0.0f, 0.0f}; });
     archive.set_function("sample", &sample);
     archive.set_function("cancel", [] { series.reset(); });
-    archive.set_function("busy", [] { return series.has_value() || work.valid(); });
     archive.set_function("result", &result);
-    archive.set_function("review", &review);
-    archive.set_function("attachment",
-                         [] { return !series && !work.valid() && ready ? last.jpeg : std::string{}; });
+    // A capture that is under way hides the previous photo.
+    const auto busy = [] { return series.has_value() || work.valid(); };
+    archive.set_function("busy", busy);
+    archive.set_function("review", [busy](float x, float y, float w, float h, sol::optional<bool> original) {
+        return !busy() && darkroom::review(x, y, w, h, original.value_or(false));
+    });
+    archive.set_function("attachment", [busy] { return busy() ? std::string{} : darkroom::attachment(); });
+    darkroom::bind(archive);
 }
 
 void close() {
     series.reset();
     if (work.valid()) work = {};
     last = {};
-    ready = false;
-    clear();
+    darkroom::empty();
 }
 } // namespace rpc::photo

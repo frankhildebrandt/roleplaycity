@@ -30,9 +30,9 @@ function Staff:draw(renderer,camera,time,avatars)
         local a = set.actor
         local distance = reach(a,camera)
         if distance and renderer:visible(a.x,0.9,a.z,room) then
-            if time~=set.time then self.perform(set,time,avatars) end
+            if time~=set.time then self.perform(set,time,avatars,distance) end
             set.avatar:draw(renderer,a,time,distance)
-            if self.furnish then self.furnish(renderer,set,distance) end
+            if self.furnish and not set.avatar.hidden then self.furnish(renderer,set,distance) end
         end
     end
 end

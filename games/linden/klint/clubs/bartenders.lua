@@ -69,10 +69,11 @@ local function gaze(set,dt,yaw,pitch)
 end
 
 -- Decide who is there before the hands move. After a break out of sight they must not finish an old offer.
-function Bartenders.perform(set,time,avatars)
+function Bartenders.perform(set,time,avatars,distance)
     local a,v,post = set.actor,set.avatar,set.post
     local dt = set.time and math.max(0,time-set.time) or 1
-    v:animate(a,time)
+    v:animate(a,time,nil,nil,nil,distance)
+    if v.hidden then return end
     v.motion.ground = 0.01
     if not set.work then
         set.work = Worktop.new(v.motion,a)

@@ -26,7 +26,7 @@ local function loadRig(path)
     return path
 end
 
-local env = setmetatable({Rig = {new = loadRig}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(loadRig)}, {__index = _G})
 local Eyewear = setfenv(assert(loadfile("games/linden/character/accessories/eyewear.lua")), env)()
 
 local function fitted(look)

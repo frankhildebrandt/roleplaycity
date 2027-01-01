@@ -28,6 +28,7 @@ function Layout.new()
                redo=rect(x,footer,compact and 126 or 162,size),
                share=rect(mid+width/2-(compact and 160 or 216),footer,compact and 160 or 216,size),
                back=rect(mid+width/2-(compact and 126 or 162),footer,compact and 126 or 162,size),
+               save=rect(x+(compact and 132 or 176),footer,compact and width-298 or 314,size),
                post=rect(x,footer,compact and 205 or 250,size)}
     l.review.x, l.review.cx = l.review.x+pad, mid
     local span = (width/2-2*gap-41)
@@ -54,7 +55,7 @@ function Layout.click(mode, x, y)
     local l = Layout.new()
     local actions = mode=="finder" and {1,2,3,"shutter","ultra","hide","last","close","factor","reset"}
                  or mode=="confirm" and {"back","post","close"}
-                 or {"redo","share","close"}
+                 or {"redo","save","share","close"}
     for _, action in ipairs(actions) do if Panel.hit(l[action],x,y) then return action end end
 end
 

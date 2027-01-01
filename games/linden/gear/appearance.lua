@@ -18,6 +18,14 @@ local small, tiny = 45, 90
 local back, down = {0, 0, 1}, {0, 1, 0}
 local stance = {knife = 0.95, bat = 1.05, crowbar = 1.05, pistol = 0}
 
+function Appearance.warm()
+    local paths = {}
+    for _, bag in pairs(Bags) do
+        paths[#paths + 1], paths[#paths + 2] = bag.model, bag.slack
+    end
+    Models.warm(paths)
+end
+
 -- Carry a point of the posed figure into the world.
 local function world(motion, x, y, z)
     local c, s, scale = cos(motion.yaw), sin(motion.yaw), motion.scale

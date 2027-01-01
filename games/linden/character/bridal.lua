@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Bridal = {}
 local rigs = {}
 
@@ -32,7 +33,7 @@ end
 -- Only the gown and the exposed upper skin belong to this library.
 function Bridal.rig(body, cut)
     if not Bridal.names[cut] then return end
-    rigs[body] = rigs[body] or Rig.new("assets/characters/bridal-" .. body .. ".glb")
+    rigs[body] = rigs[body] or Backstage.open("assets/characters/bridal-" .. body .. ".glb")
     return rigs[body]
 end
 

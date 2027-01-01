@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Bottoms = require("games.linden.character.bottoms")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
@@ -80,7 +81,7 @@ function Belts.fit(look, add, parts, targets, animated)
     local pack = cut >= 33 and "klint-" or cut >= 31 and "kaizeug-" or cut >= 29 and "hakenort-" or cut >= 27 and "vintage-"
         or cut >= 22 and "quarter-" or ""
     pack = pack .. body
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/belts-" .. pack .. ".glb")
     local layer = cover(look, key)
     local shape = look.build .. look.fitness .. (key or "") .. (layer or "")
         .. (Tops.snug(look) and "snug" or "")

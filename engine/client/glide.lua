@@ -5,7 +5,7 @@ local pause, leap, storey = 0.25, 2, 1
 
 -- Carry the camera over single steps and past door frames without a jerk.
 function Glide.new()
-    return setmetatable({height = 0, speed = 0, free = 1, cut = true}, Glide)
+    return setmetatable({height = 0, speed = 0, cut = true}, Glide)
 end
 
 -- Follow the ground like a critically damped spring. A jump to another place or a direct ride takes effect at once.
@@ -24,11 +24,12 @@ function Glide:advance(now, x, z, ground, direct)
     self.speed = (self.speed - stiffness * push * dt) * decay
 end
 
--- Move in front of an obstacle at once, but return to the full distance slowly.
-function Glide:reach(free)
-    if self.cut or free < self.free then self.free = free
-    else self.free = self.free + (free - self.free) * (1 - math.exp(-release * self.dt)) end
-    return self.free
+-- Give way to an obstacle at once, but return to the full share of a distance slowly.
+function Glide:reach(name, free)
+    local last = self[name]
+    if not self.cut and last and free > last then free = last + (free - last) * (1 - math.exp(-release * self.dt)) end
+    self[name] = free
+    return free
 end
 
 return Glide

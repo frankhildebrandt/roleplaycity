@@ -10,6 +10,7 @@ local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
 local Stairs = require("games.linden.klint.homes.stairs")
+local Understair = require("games.linden.klint.homes.understair")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
 Level.__index = Level
@@ -87,7 +88,7 @@ local function wall(self,e)
     local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
-        local framed = Frames.around(o.door)
+        local framed = Frames.around(self,o)
         local edge = framed and Frames.lining or 0
         masonry(self,e,at,o.from-edge,self.y,top,true)
         masonry(self,e,o.from-edge,o.to+edge,o.high+edge,top)
@@ -158,6 +159,7 @@ local function stairs(self)
         self:part(x,y,z,w,h,d,color)
         self:solid(x,y-h/2,z,w,h,d)
     end,b,plan)
+    Understair.build(self)
 end
 
 local function lamps(self)

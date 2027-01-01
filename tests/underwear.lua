@@ -22,7 +22,7 @@ local function rig(path)
     return {part = part, has = sewn}
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(rig)}, {__index = _G})
 local Underwear = setfenv(assert(loadfile("games/linden/character/underwear.lua")), env)()
 
 local function catalogue(names, count)

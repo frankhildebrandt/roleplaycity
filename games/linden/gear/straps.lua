@@ -1,4 +1,5 @@
 -- Lays the straps of worn bags over the finished clothes and finds out where the bags come to rest.
+local Backstage = require("games.linden.character.backstage")
 local Fabrics = require("games.linden.character.fabrics")
 local Straps = {}
 local bodies, rigs = {"male", "female"}, {}
@@ -9,7 +10,7 @@ local low, top = 0.455, 0.46
 local sink, hollow = 0.018, 0.016
 
 local function library(body)
-    rigs[body] = rigs[body] or Rig.new("assets/characters/gear-" .. bodies[body] .. ".glb")
+    rigs[body] = rigs[body] or Backstage.open("assets/characters/gear-" .. bodies[body] .. ".glb")
     return rigs[body]
 end
 

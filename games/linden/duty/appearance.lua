@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Clothing = require("games.linden.character.clothing")
 local Appearance = {}
 local rigs, vests = {}, {}
@@ -20,7 +21,7 @@ end
 
 -- Each rank shares the fitted garment mesh with the other ranks using the same cut.
 function Appearance.fit(look, add, shape, body)
-    rigs[body] = rigs[body] or Rig.new("assets/characters/duty-" .. body .. ".glb")
+    rigs[body] = rigs[body] or Backstage.open("assets/characters/duty-" .. body .. ".glb")
     local vest = look.kcpd and look.kcpd > 0
     local suffix = vest and look.duty >= 4 and "-field.jpg" or ".jpg"
     local top = (look.kcpd and "duty-kcpd-" or "duty-") .. look.duty .. suffix
@@ -28,7 +29,7 @@ function Appearance.fit(look, add, shape, body)
     add("duty" .. look.outfit, top, 4, nil, shape, rigs[body])
     add("dutyTrousers", trousers, 4, nil, shape, rigs[body])
     if vest then
-        vests[body] = vests[body] or Rig.new("assets/characters/kcpd-" .. body .. ".glb")
+        vests[body] = vests[body] or Backstage.open("assets/characters/kcpd-" .. body .. ".glb")
         local mesh = look.kcpd == 1 and "kcpdSafety" or "kcpdArmor"
         add(mesh, "duty-kcpd-vest-" .. look.kcpd .. ".jpg", 4, nil, shape, vests[body])
     end

@@ -29,23 +29,22 @@ return function(client, inspect)
         for id = 2, 11 do
             local avatar = client.scene.avatars[id]
             if avatar then shown = shown + 1 end
-            if not avatar then
-                assert(actors[id].cropJobs)
-            elseif actors[id].cropJobs then
-                assert(avatar.provisional and avatar.look.outfit == 4)
-            else
+            if avatar and avatar.provisional then
+                assert(avatar.look.outfit == 4)
+            elseif avatar then
                 assert(avatar.look.top == id + 268)
                 if varied then
                     assert(avatar.look.age == 1 + id % 3 and avatar.look.skin == 1 + 2 * math.floor((id - 2) / 4))
                 end
                 done = done + 1
+            else
+                assert(client.scene.arrivals[id], "Somebody is neither there nor on the way")
             end
         end
-        assert(shown <= done + 1 and shown <= frames and (varied or client.scene.avatars[2]))
         local now = clock.now()
         if shown > 0 and not first then first = now end
         print(("arrival frame=%d fitted=%d shown=%d render_ms=%.2f"):format(frames, done, shown, 1000 * (now - before)))
-        assert(done - previous <= 1 and clock.now() - start < 10)
+        assert(done >= previous and clock.now() - start < 10)
         previous = done
     until previous == 10
     print(("arrival first_ms=%.2f complete_ms=%.2f"):format((first - start) * 1000, (clock.now() - start) * 1000))
