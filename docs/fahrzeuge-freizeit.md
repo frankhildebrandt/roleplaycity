@@ -44,4 +44,4 @@ Die Tabelle zählt die Dreiecke der Karosserie mit Rohren und Kästen, ohne die 
 | --- | ---: | ---: | ---: |
 | Skar | 19.084 | 2.342 | 228 |
 | Kapp | 18.762 | 2.606 | 236 |
-| Tide | 20.666 | 2.374 | 204 |
+| Tide | 20.674 | 2.382 | 204 |
