@@ -50,7 +50,7 @@ function Leaves.one(objects,club,name,text,width)
 end
 
 function Leaves.of(objects,club)
-    return {office=Leaves.one(objects,club,"buerotuer","BURO"),washroom=Leaves.one(objects,club,"wctuer","WC")}
+    return {office=Leaves.one(objects,club,"buerotuer","OFFICE"),washroom=Leaves.one(objects,club,"wctuer","WC")}
 end
 
 return Leaves
