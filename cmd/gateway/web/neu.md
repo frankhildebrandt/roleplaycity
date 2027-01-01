@@ -1,33 +1,20 @@
-# Neue Tasten, Klettern und ein Hotel am Flughafen
+# Strand, Hochzeitsort und eine Villa für The Breakers
 
-**Viele Tasten sind neu belegt**
-• **E** bedient alles vor dir: Tür, Sitz, Kasse, Friseur, Tattoostudio und Umkleide.
-• **Tab** öffnet Taschen, Geld und Schlüssel, **P** deinen Kleiderschrank.
-• **M** öffnet die Karte, **I** das Telefon.
-• **F** steigt ins Auto ein und aus. Am Steuer schaltet **Z** die Zündung. **L** schließt den Wagen ab oder auf, den Schlüssel hat, wer zuletzt gefahren ist.
-• **X** bricht Gesten und Tänze ab und lässt dich aufstehen.
-• **F8** schaltet andere Stimmen stumm, **F7** fängt die Maus ein.
+**Neu in The Breakers**
+• Im Süden und Osten liegt jetzt ein durchgehender **Sandstrand** mit Steg, Bar und Liegen.
+• Heiraten am Meer: **Tidebound** am Westkap hat ein Trauungsdeck über der Brandung und ein Festdeck mit langer Tafel, Theke und Tanzfläche.
+• **15 Net Loft Road**, die größte Villa im Viertel, steht offen. Dort findest du Dachterrasse, Pool, Whirlpool, Sauna und eine Fanlounge im Garten. Jeder Sitz und jedes Bett lässt sich benutzen.
 
-**Klettern**
-Mit der Sprungtaste ziehst du dich an Mauern, Kisten und Dachkanten bis 2,25 Meter hoch. Du kannst oben stehen, weiterspringen und auch herunterfallen. Auf Autos und in den oberen Stockwerken von Lindenholm geht das nicht.
+**Zwei Apotheken**
+Die **Lindwurm-Apotheke** am Nordwall in Lindenholm und **Tansy Drugs** in der Civic Avenue in Klint haben geöffnet. Verband und Wundsalbe lassen Wunden eine Zeit lang schneller heilen.
 
-**Neu am Flughafen von Klint**
-Gegenüber vom Terminal liegen an der Approach Road drei neue Häuser:
-• **The Layover**, ein Hotel mit 33 Suiten, Aufzug und Dachterrasse
-• **Hopper's** mit Burgern, Pommes und Cola
-• **Bulkhead Freight**, eine Spedition mit zwei Lkw, die du fahren kannst
+**Highside Cycles**
+Der Motorradladen am Ravenmere Drive in Klint hat jetzt eine richtige Werkstatt mit Werkbank und Prüfstand, dazu Helme, Jacken und eine Sitzecke. Die beiden Hebebühnen hebst und senkst du mit **E** am Bedienpult. Drei Maschinen im Laden kannst du fahren.
 
-**Wohnen und Fahren**
-• 2 Mason Street hat größere, neu geschnittene Wohnungen. In den Apartmenthäusern von The Breakers gibt es jetzt eine Residenz pro Etage.
-• Die Altstadt von Klint hat einen neuen Straßenplan, einige Häuser stehen an anderer Stelle.
-• Auf Klints Parkplätzen, bei den Händlern und am Baumarkt stehen jetzt Autos zum Fahren statt Kulissen.
+**Hänge und Ufer**
+Steile Hänge und Klippen läufst du nicht mehr einfach hoch, du rutschst ab. Aus dem Wasser helfen in Klint neue Ufertreppen.
 
-**Besser anzusehen**
-• Die Kamera bleibt in Räumen und auf Treppen ruhiger. Figuren steigen Treppen gleichmäßiger und bleiben seltener an Türen hängen.
-• Offene Haare liegen am Kopf an, Locken sind runder. Am Hosenbund und unter offener Kleidung sitzt alles sauberer.
-• Menschen und Autos werfen jetzt auch unter Laternen und in Räumen Schatten. Neonröhren und leuchtende Schriftzüge färben Wand, Gehweg und alle, die davorstehen. Beides schaltest du mit **O** unter **Licht** um.
-• Nasse Straßen spiegeln ruhiger, auch die Schrift der Neonschilder. Räume sind am Tag dunkler als die Straße.
-• Der Ring um die Tanzfläche im Aftercut ist wieder glatt.
-
-**Bekannt**
-Auf dem gesperrten Vorfeld am Flughafen stehen 13 Spezialfahrzeuge, die du nicht fahren kannst.
+**Besser anzusehen und anzuhören**
+• Hinter den Fenstern der Wohnhäuser auf Klint siehst du jetzt die Art von Zimmer, die wirklich dahinter liegt.
+• Schritte klingen passend zum Boden, auf dem du läufst. Absätze unterscheiden Asphalt, Beton und Gras.
+• Der Bund von Slips bleibt unter Oberteilen, Röcken und Korsetts ganz.
