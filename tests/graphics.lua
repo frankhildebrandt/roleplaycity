@@ -3,6 +3,7 @@ if arg[2] == "clipping" then return require("tests.clipping_graphics") end
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "underboob" then return require("tests.underboob_graphics") end
+if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
