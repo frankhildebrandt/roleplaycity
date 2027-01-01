@@ -1,6 +1,7 @@
 local Buckets = require("engine.world.buckets")
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local Terrain = require("games.linden.island.terrain")
+local Chimney = require("games.linden.klint.breakers.chimney")
 local Yard = require("games.linden.klint.breakers.yard")
 local Gardens = {}
 local solids = Buckets.new(48)
@@ -53,13 +54,15 @@ local function place(b,u,v,w,d,y,h)
     reserve(box)
 end
 
--- Hedges, walls, shrubs and garden furniture collide where they are drawn.
+-- Hedges, walls, shrubs, chimneys and garden furniture collide where they are drawn.
 local function yard(b)
     for _,list in ipairs({b.lot.hedges,b.lot.borders}) do
         for _,run in ipairs(list) do
             reserve(setmetatable({y=-0.2,h=run.h+0.2,volume=true},{__index=run}))
         end
     end
+    local c = Chimney.of(b)
+    if c then place(b,c.u,c.v,c.w,c.d,-0.4,c.h+0.4) end
     if not b.lot.terrace then return end
     for _,p in ipairs(Yard.furniture(b)) do place(b,p[1],-b.d/2-p[2],p[3],p[4],b.lot.terrace.top,p[5]) end
 end
