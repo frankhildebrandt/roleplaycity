@@ -3,10 +3,10 @@ int roomStyle() {
     ivec3 rgb = ivec3(round(tint.rgb * 255.0));
     int style = rgb.b - rgb.r - 24;
     if (rgb.r < 40 || rgb.r > 72 || (rgb.r & 7) != 0 || rgb.g != rgb.r + 16) return -1;
-    return style >= 0 && style <= 11 ? style : -1;
+    return style >= 0 && style <= 12 ? style : -1;
 }
 
-const int bedroom = 4, boardroom = 5, workshop = 6, warehouse = 7, reading = 8, suite = 9, club = 10, stairwell = 11;
+const int bedroom = 4, boardroom = 5, workshop = 6, warehouse = 7, reading = 8, suite = 9, club = 10, stairwell = 11, bare = 12;
 
 // Most rooms have warm bulbs, a quarter of them cold ones. The number of the room decides. Bedrooms have reading lamps,
 // work rooms tubes and clubs coloured light.

@@ -1,4 +1,4 @@
--- The masses of the four villa types in the frame of the house. Facade and floor plan share these measures.
+-- The masses of the villa types in the frame of the house. Facade and floor plan share these measures.
 local Form = {pitch=3.35,entry=3.44}
 
 local function box(x,z,w,d)
@@ -46,7 +46,19 @@ function variants.frame(form,_,w,d,front,p)
     form.pergola = true
 end
 
-local names = {"tower","gable","pier","frame"}
+-- The estate turns its back to the street. Both upper storeys stand in line with the stair and leave sun decks towards the sea.
+function variants.estate(form,_,w,d)
+    form[1] = box(2.3,0.5,17.8,10.2)
+    form[2] = box(2.4,1.9,7.8,7.4)
+    form.decks[1] = box(0,-d/2+1.9,w-0.98,3)
+    form.decks[2] = box(2.3,0.5,17.6,10)
+    form.stair = {u1=-1.5,u2=0.8,z=1.2,side=-1}
+    form.wing = {x=-8.48,w=6.2}
+    form.screens[1] = {level=1,x=-4.05,z=5.9,w=4.7,h=3.01}
+    form.screens[2] = {level=1,x=9.55,z=5.9,w=3.1,h=3.01}
+end
+
+local names = {"tower","gable","pier","frame","estate"}
 
 -- The seed decides which side the garage, the tower and the screens take.
 function Form.of(b)
@@ -54,6 +66,7 @@ function Form.of(b)
     local w,d = b.w,b.d
     local form = {name=names[b.variant],side=b.seed%2==1 and 1 or -1,blocks={},screens={},decks={},
         [0]=box(0,0,w-0.64,d-0.71)}
+    form.wing = {x=-form.side*(w+3.58)/4,w=(w-3.58)/2}
     form.decks[1] = deck(0,d/2-0.07,w-0.98,b.variant==2 and 0.68 or 2.45)
     variants[form.name](form,form.side,w,d,d/2,b.palette)
     b.form = form

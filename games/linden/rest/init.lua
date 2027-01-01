@@ -1,14 +1,16 @@
 local Beds = require("games.linden.rest.beds")
 local Levels = require("games.linden.levels")
 local Hotels = require("games.linden.klint.hotels.sites")
+local HomeBeds = require("games.linden.klint.homes.beds")
 local Projects = require("games.linden.klint.projects")
 local Rest = {}
 local radius, reach = 0.32, 0.85
 
 function Rest.get(world, id)
     if type(id) ~= "number" then return end
-    local guest = world and world.objects and world.objects.hotelBeds
-    return guest and guest[id] or Beds.list(world)[id]
+    local objects = world and world.objects
+    local guest = objects and objects.hotelBeds
+    return guest and guest[id] or objects and HomeBeds.get(objects,id) or Beds.list(world)[id]
 end
 
 -- Trace just above the bedding, including closed doors and privacy screens.
@@ -28,9 +30,10 @@ function Rest.nearest(world, player, players)
     local site,n = Hotels.guest(player)
     local hotel = site and world.objects.hotels and world.objects.hotels[site]
     if not hotel and (state.floor or 0)>2 and not Projects.height(state.floor,player.x,player.z) then return end
+    local beds = hotel and hotel[n] or world.objects and HomeBeds.near(world.objects, player) or Beds.list(world)
     world = Levels.view(world, state.floor)
     local nearest, best = nil, reach^2
-    for _, bed in ipairs(hotel and hotel[n] or Beds.list(world)) do
+    for _, bed in ipairs(beds) do
         local u, v = bed:localPoint(player)
         local dx = math.max(0, math.abs(u) - bed.halfWidth)
         local dz = math.max(0, math.abs(v) - bed.halfLength)

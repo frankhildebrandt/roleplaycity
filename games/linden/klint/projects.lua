@@ -29,7 +29,7 @@ function Projects.load()
     if Projects.loaded then return end
     Projects.loaded = true
     for _,name in ipairs({
-        "homes","hospital","civic","community","salons","hospitality","hotels","motors","parking","clubs","gateway","beach",
+        "homes","hospital","civic","community","salons","hospitality","hotels","motors","parking","clubs","gateway","beach","breakers.estate.garden",
     }) do
         buildings[#buildings+1] = require("games.linden.klint."..name)
     end

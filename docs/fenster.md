@@ -22,6 +22,15 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
   Berechnung. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
   Sampler, Lichtquellen oder Raumgeometrie. Am Kai ersetzt ein Dreieckspaar den früheren Glaskasten.
 
+## Begehbare Häuser
+
+Zufällige Zimmer gibt es nur hinter Häusern, die niemand betreten kann. Bei Wohnungen in Klint nennt
+[`homes/pictures.lua`](../games/linden/klint/homes/pictures.lua) die Art des Raums, der wirklich hinter der
+Scheibe liegt: Wohnzimmer, Küche, Schlafzimmer, Arbeitszimmer, Bibliothek oder Treppenhaus. Alle übrigen Räume,
+etwa Bad und Flur, bekommen das leere Zimmer (Motiv 12) ohne Möbel und Bilder. Villen und Lobbys mit
+Glasfronten zeichnen ihre echten Räume ab 85 Metern. Weiter entfernt tragen sie schlichtes, abends
+beleuchtetes Glas. `klint_homes.pictures` vergleicht jede gemalte Scheibe mit dem Grundriss.
+
 ## Rahmen, Sprossen und Gardinen
 
 `Kit:window` und `Kit:framed` zeichnen ein Fenster aus zwei Dreiecken. Rahmen und Sprossen malt

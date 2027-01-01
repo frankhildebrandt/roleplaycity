@@ -13,6 +13,8 @@ vec3 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, in
     if (t == depth) {
         if (shop) {
             wall = showroom(q, wall, wood, shopStock());
+        } else if (style == bare) {
+            wall = linen * 0.9;
         } else if (style == stairwell) {
             wall *= mix(0.57, 1.0, step(1.43, q.y));
         } else if (style == bedroom || style == suite) {
@@ -38,13 +40,13 @@ vec3 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, in
         wall *= (0.54 + 0.19 * t) * (0.56 + 0.44 * smoothstep(0.0, 0.34, depth - t));
         wall = mix(wood * 0.4, wall, smoothstep(0.84, 0.88, q.y));
         if (style == warehouse || style == workshop) wall = cartons(vec2(t, q.y), wall, seed);
-        else if (style != 0 && style != club && style != stairwell) wall = printFrame(vec2(t - 0.87, q.y - 1.63), wall);
+        else if (style != 0 && style != club && style != stairwell && style != bare) wall = printFrame(vec2(t - 0.87, q.y - 1.63), wall);
     } else if (ray.y > 0.0) {
         wall = linen * (0.50 + 0.20 * smoothstep(0.0, 0.6, depth - t));
     } else {
         wall = oak * (0.49 + 0.18 * fract(q.x * 4.6)) * (0.48 + 0.52 * smoothstep(0.0, 0.17, abs(t - 0.94)));
     }
-    if (t > 0.94) {
+    if (t > 0.94 && style != bare) {
         vec2 near = p + ray * 0.94;
         if (shop || style == club) wall = counter(near, wall, wood);
         else if (style == stairwell) wall = stairs(near, wall);

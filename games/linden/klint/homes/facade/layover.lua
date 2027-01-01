@@ -3,7 +3,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
 local Openings = require("games.linden.klint.homes.openings")
-local Rooms = require("games.linden.klint.window_rooms")
+local Pictures = require("games.linden.klint.homes.pictures")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
 local lounges = require("games.linden.klint.homes.hotel.terrace").lounges
@@ -13,7 +13,6 @@ local stone,shade = M.plaster+0xd8cdb9,M.plaster+0xa79a86
 local bronze,dark = M.lacquer+0x5e4c3b,M.lacquer+0x23282b
 local joint = M.lacquer+0x6f695f
 local petrol,coral,warm = M.lacquer+0x17474e,0xea7a5c,0x01ffdcae
-local guests = Rooms.plan({frontage={kind="hotel"}})
 local pier,mark = 0.36,1.05
 
 -- A frame at one outer wall. X runs along the wall, Z points to the street.
@@ -33,10 +32,10 @@ local function casement(f,x,low,width,high)
 end
 
 -- Glass, then a slim dark frame. Lobby panes belong to the rooms behind and only appear here from afar.
-local function pane(k,b,f,along,face,o,seed,level)
+local function pane(k,b,f,along,face,o,level)
     local width = o.to-o.from
     if level>0 or k.detail>1 then
-        Skin.panel(k,face,o.from,o.to,o.low,o.high,Rooms.tint(level>0 and guests or Rooms.plan({frontage={kind="hotel"}},true),seed))
+        Skin.panel(k,face,o.from,o.to,o.low,o.high,Pictures.tint(b,level,o.space))
     end
     if k.detail<2 then casement(f,along((o.from+o.to)/2),o.low,width,o.high) end
 end
@@ -44,12 +43,12 @@ end
 local function band(k,b,level,face,low,high,wall)
     local f,along = side(k,face)
     local at = -face.span/2
-    for i,o in ipairs(Skin.holes(b,level,face)) do
+    for _,o in ipairs(Skin.holes(b,level,face)) do
         Skin.panel(k,face,at,o.from,low,high,wall)
         Skin.panel(k,face,o.from,o.to,low,o.low,wall)
         Skin.panel(k,face,o.from,o.to,o.high,high,wall)
         if o.door and k.detail>1 then Skin.panel(k,face,o.from,o.to,o.low,o.high,M.glass+0x34464c)
-        elseif not o.door then pane(k,b,f,along,face,o,b.seed+level*13+i*29+math.floor(face.at*3),level) end
+        elseif not o.door then pane(k,b,f,along,face,o,level) end
         at = o.to
     end
     Skin.panel(k,face,at,face.span/2,low,high,wall)
