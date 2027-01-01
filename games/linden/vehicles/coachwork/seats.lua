@@ -30,24 +30,25 @@ local function cushion(body, from, to, up, leather, cloth)
 end
 
 -- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
--- backrests downwards.
+-- backrests downwards. "row" is the place of the people on the bench, whose cushion ends behind the front seats.
 function Seats.build(body)
     local spec, s = body.spec, body.shape.seats
-    local x, z = -spec.seatX, spec.seatZ
+    local x, y, z = -spec.seatX, spec.seatY, spec.seatZ
     local leather, cloth = s.leather, s.cloth
-    cushion(body, {x,0.372,z+0.17, 0.262,0.096}, {x,0.386,z-0.345, 0.262,0.088}, {1,0}, leather, cloth)
-    cushion(body, {x,1.095,z+0.212, 0.228,0.06}, {x,0.45,z+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
-    cushion(body, {x,1.31,z+0.23, 0.15,0.045}, {x,1.14,z+0.214, 0.17,0.058}, {0.08,-1}, leather, cloth)
+    cushion(body, {x,y+0.372,z+0.17, 0.262,0.096}, {x,y+0.386,z-0.345, 0.262,0.088}, {1,0}, leather, cloth)
+    cushion(body, {x,y+1.095,z+0.212, 0.228,0.06}, {x,y+0.45,z+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
+    cushion(body, {x,y+1.31,z+0.23, 0.15,0.045}, {x,y+1.14,z+0.214, 0.17,0.058}, {0.08,-1}, leather, cloth)
     if body.near then
         for side = -1, 1, 2 do
             for pin = -1, 1, 2 do
-                body.g:tube(side*x+pin*0.06,1.06,z+0.212, side*x+pin*0.06,1.17,z+0.216, 0.007,0.007,6,0xb4bbb5)
+                body.g:tube(side*x+pin*0.06,y+1.06,z+0.212, side*x+pin*0.06,y+1.17,z+0.216, 0.007,0.007,6,0xb4bbb5)
             end
         end
     end
-    local half = s.bench/2
-    cushion(body, {half+0.003,0.405,1.07, half,0.086}, {half+0.003,0.418,0.61, half,0.076}, {1,0}, leather, cloth)
-    cushion(body, {half+0.003,1.09,1.115, half-0.01,0.055}, {half+0.003,0.47,1.03, half,0.07}, {0.14,-0.99}, leather, cloth)
+    local half, row = s.bench/2, s.row
+    local front = math.max(row-0.25, z+0.245)
+    cushion(body, {half+0.003,y+0.405,row+0.21, half,0.086}, {half+0.003,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
+    cushion(body, {half+0.003,y+1.09,row+0.255, half-0.01,0.055}, {half+0.003,y+0.47,row+0.17, half,0.07}, {0.14,-0.99}, leather, cloth)
 end
 
 return Seats

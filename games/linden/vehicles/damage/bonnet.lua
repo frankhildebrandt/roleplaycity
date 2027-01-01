@@ -5,6 +5,10 @@ local roadster = require("games.linden.vehicles.convertibles").roadster
 
 -- Locate the leading edge and the usable run up to the cowl on each body family.
 local function deck(s)
+    if s.coach then
+        local c = s.coach
+        return c.front + 0.05, c.top[1][2] + 0.055, c.bonnet.rear - c.front - 0.045, c.belt
+    end
     if s.ridge then
         local z = s.frontZ+0.086
         return z, s.ridge+(s.estate and 0.047 or 0.012), s.cowl-z, s.sill
@@ -16,7 +20,6 @@ local function deck(s)
     if s.roof then
         return s.frontZ, s.lightY+(s == roadster and 0.056 or 0.114), 1.12, s.seatY+0.935
     end
-    if s.coach then return s.coach.front + 0.05, 0.83, 0.85, 0.985 end
     return -1.935, 0.792, 0.95, 0.942
 end
 

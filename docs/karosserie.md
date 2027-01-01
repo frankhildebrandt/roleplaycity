@@ -1,6 +1,6 @@
 # Karosseriebau
 
-Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua) ist das erste Modell.
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen.
 
 ## Wie die Form entsteht
 
@@ -41,15 +41,34 @@ Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittl
 | `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung |
 | `cabin.heel` | Wie weit der Bogen unter der hinteren Säule auf die Flanke und auf das Heck reicht |
 | `inner` | Ebene, bis zu der Türen ausgeschnitten werden: unter dem Gürtel, am Gürtel, am Dach |
+| `cabin.bend`, `roof.rim` | Eckradius der Kabine und Breite der runden Dachkante. Beide müssen gleich sein, sonst klafft innen ein Spalt am Dachhimmel |
 | `lining` | Abstand der Innenverkleidung von der Mitte, knapp außerhalb von `inner` |
 | `sill`, `belt`, `lintel` | Höhe der Fuge am Schweller, der Gürtellinie und der Türoberkante |
 | `glass`, `round` | Breite des Fensterrahmens je Kante und Radius der Ecken |
+| `seats` | Farben, Breite der Rückbank und mit `row` der Platz der Mitfahrenden darauf wie in [seating.lua](../games/linden/vehicles/seating.lua) |
 | `gate`, `hatch` | Fuge der Heckklappe neben den Leuchten und um die Scheibe |
 | `nosepiece` | Unterkante der Frontmaske, Grenze zwischen Grill und Lampe, Ausschnitt des Grills |
 
+## Bausteine zur Auswahl
+
+Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
+
+| Feld | Baustein |
+| --- | --- |
+| `mask` | Versenkte dunkle [Maske](../games/linden/vehicles/coachwork/mask.lua) über die ganze Front statt Grill und einzelner Lampe: Unterkante, Oberkante, Seite, Tiefe, Rippen und mit `lamps` weitere Lampen innen neben `headlamp`, mit `glass` auch in einer anderen Glasfarbe |
+| `headlamp.width` | Halbe Breite einer eckigen Lampe mit Projektor. Ohne dieses Feld ist die Lampe rund |
+| `bumper.face` | Eigener Querschnitt der Stoßstange: Höhe, Abstand hinter der Vorderkante und Farbe bis zur nächsten Zeile. Zeilen mit `far` bleiben in der mittleren Stufe, `skid` gibt dem Mittelstück eine andere Farbe, etwa für einen Unterfahrschutz oder einen Lufteinlass. Reicht sie bis zur Unterkante, sagt `tuck`, wie weit sie dort zurückweicht, damit Anbausätze davor ansetzen |
+| `bumper.fog` | Nebelleuchten in der Stoßstange |
+| `cladding` | [Kunststoff](../games/linden/vehicles/coachwork/cladding.lua) um Radläufe und Schweller, dazu ein Band über die Türen von Radlauf zu Radlauf |
+| `rails`, `visor` | [Dachreling](../games/linden/vehicles/coachwork/rails.lua) und [Blende](../games/linden/vehicles/coachwork/visor.lua) über der Heckscheibe |
+| `frames`, `roof.color` | Eigene Farbe für Türrahmen und Dach, die Akzentfarbe bleibt dann für die Reling |
+| `plain`, `electric`, `twin` | Keine Zierleiste, kein Auspuff, ein Endrohr auf jeder Seite. Der dritte Wert von `pipe` ist das Ende der Rohre, wenn sie unter der Stoßstange hervorschauen |
+
+In der mittleren Stufe zeichnet [lines.lua](../games/linden/vehicles/coachwork/lines.lua) die Türfugen als dunkle Striche auf das Blech.
+
 ## Andere Bauformen
 
-Geprüft ist bisher nur das viertürige Fließheck.
+Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck und der kurze Zweitürer.
 
 - **Lange Limousine:** Proportion, ruhige Flanke, Schulterlinie und enge Fugen sind reine Kurven. Es fehlen ein Kofferraumdeckel und ein Fußpunkt der Heckscheibe vor dem Heck.
 - **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. Die Ausstellung ist vorn und hinten noch gleich stark und reicht nicht über die Haube. Grill und Lampen müssen abwählbar werden.
@@ -62,6 +81,6 @@ Geplant sind Wagen mit eigener erfundener Marke und eigenem Logo, angelehnt an d
 | Gruppe | Vorbilder | Was dem Karosseriebau dafür noch fehlt |
 | --- | --- | --- |
 | Limousine | Audi A8 | siehe lange Limousine |
-| Frontmotor, langes Coupé | BMW M4, ältere Corvette | zwei Türen, Kofferraumdeckel, abwählbarer Grill |
+| Frontmotor, langes Coupé | BMW M4, ältere Corvette | Kofferraumdeckel, abwählbarer Grill |
 | Heck- und Mittelmotor | Porsche 911, Porsche Cayman GTS | siehe runde Kotflügel und fallendes Dach |
 | Supersportwagen | McLaren F1, McLaren Senna, Ferrari 488 Pista, Noble M600, Bugatti Chiron, Koenigsegg Agera RS, Pagani Huayra Roadster, neue Corvette | Kabine weit vorn, Lufteinlässe in der Flanke, getrennte Kotflügel, offenes Heck mit Diffusor |
