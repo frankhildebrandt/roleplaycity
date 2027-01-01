@@ -5,6 +5,7 @@ local Footing = require("games.linden.footing")
 local Levels = require("games.linden.levels")
 local Ladder = require("games.linden.walkways.ladder")
 local Gravity = require("games.linden.gravity")
+local Slide = require("games.linden.slide")
 local Steering = require("games.linden.steering")
 local Dive = require("games.linden.diving")
 local Shore = require("games.linden.diving.shore")
@@ -30,14 +31,15 @@ return function(world, player, move, dt, radius)
     if not walking then player.speed, player.turnRate = 0, nil end
     if state.climb then return Ladder.step(world, player, move, dt, radius) end
     if state.car then return world.vehicles:step(player, move, dt) end
+    local slid = not (state.sitting or state.bed) and Slide.step(world, player, dt, radius)
     if state.ragdoll then return Gravity.recover(world, player, dt) end
-    if fixed or not walking and not state.lift then return end
-    local x, z = player.x, player.z
+    if fixed or not (walking or slid or state.lift) then return end
     local layer = Levels.view(world, state.floor)
-    local floor = layer:height(x, z)
+    local floor = layer:height(player.x, player.z)
     if layer == world and Dive.enter(world, player, floor) then return Dive.swim(world, player, move, dt, radius) end
     if airborne(player, floor) then walking, player.speed = false, 0 end
     if walking then
+        local x, z = player.x, player.z
         if state.activity == 5 then state.activity, state.remaining = nil, nil end
         if layer == world then layer = Shore.layer(world, player, floor) end
         local pace = player.wading and floor < world.terrain.level(x, z) and 1.55

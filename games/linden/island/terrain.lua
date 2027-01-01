@@ -1,6 +1,7 @@
 local Projects = require("games.linden.klint.projects")
 local Grounds = require("games.linden.klint.grounds")
 local Quays = require("games.linden.klint.quays")
+local Stairs = require("games.linden.klint.waterfront.stairs")
 local Walk = require("games.linden.klint.sidewalk")
 local Backstreets = require("games.linden.klint.lanes")
 local Atlas = require("games.linden.island.atlas")
@@ -225,17 +226,19 @@ function Terrain.sample(x, z)
     return y + Asphalt.excavation(x, z), biome(x, z, y, distance), distance
 end
 
--- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.
-function Terrain.interpolate(x, z, sample)
+-- The corner of the rendered triangle below a point, the rise along both legs per metre and the way from the corner.
+local function triangle(x, z, sample)
     local step = Terrain.step
     local a, b = math.floor(x / step) * step, math.floor(z / step) * step
-    local u, v = (x - a) / step, (z - b) / step
-    if u + v > 1 then
-        a, b, step = a + step, b + step, -step
-        u, v = 1 - u, 1 - v
-    end
+    if x - a + z - b > step then a, b, step = a + step, b + step, -step end
     local h = sample(a, b)
-    return h + (sample(a + step, b) - h) * u + (sample(a, b + step) - h) * v
+    return h, (sample(a + step, b) - h) / step, (sample(a, b + step) - h) / step, x - a, z - b
+end
+
+-- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.
+function Terrain.interpolate(x, z, sample)
+    local h, gx, gz, u, v = triangle(x, z, sample)
+    return h + gx * u + gz * v
 end
 
 -- The chassis and its four corners repeatedly hit the same immutable grid vertices.
@@ -259,19 +262,46 @@ end
 -- Klint paving stores absolute elevations, including Crown Walk on the bluff.
 local Crown = require("games.linden.klint.breakers.crown.site")
 local Station = require("games.linden.klint.kcpd.site")
+
+-- The ground floor of a building in Klint, including the flights that start on it.
+function Terrain.floor(x,z)
+    return z>10000 and (Crown.height(0,x,z) or Station.ground(x,z) or Projects.ground(x,z)) or nil
+end
+
 local function surface(x,z,y)
     if z>10000 then
-        local ground = Crown.height(0,x,z) or Station.ground(x,z) or Projects.ground(x,z)
+        local ground = Terrain.floor(x,z)
         if ground then return ground end
         y = Quays.height(x,z,y)
         local paving = max(Walk.lift(x,z),Backstreets.lift(x,z))
-        return paving>0 and max(y,paving) or y
+        y = paving>0 and max(y,paving) or y
+        local stair = Stairs.height(x,z)
+        return stair and max(y,stair) or y
     end
     return y + Surface.lift(x, z) + Asphalt.rise(x, z)
 end
 
+-- A single step asks for the height of the same point several times.
+local recent = {}
 function Terrain.height(x, z)
-    return surface(x,z,Terrain.interpolate(x,z,contact))
+    if recent.x ~= x or recent.z ~= z then
+        recent.x, recent.z, recent.y = x, z, surface(x,z,Terrain.interpolate(x,z,contact))
+    end
+    return recent.y
+end
+
+-- The way uphill on open ground that is too steep to stand on. The steepest natural hillside has 51 degrees and every path
+-- less than 39. Above the limit lie only rock cuts beside roads and the cliffs by the sea, which begin at 59. Paving and
+-- floors have no grade of their own.
+local steepest = math.tan(math.rad(52))^2
+function Terrain.incline(x, z)
+    local h, gx, gz, u, v = triangle(x, z, contact)
+    local grade = gx * gx + gz * gz
+    if grade <= steepest then return end
+    h = h + gx * u + gz * v
+    if surface(x, z, h) ~= h then return end
+    grade = math.sqrt(grade)
+    return gx / grade, gz / grade
 end
 
 -- A dense local query such as rain only needs to evaluate each shared vertex once.
@@ -295,7 +325,7 @@ function Terrain.blocked(x, z)
     local y = Terrain.interpolate(x, z, contact)
     if z>10000 and y<0 then
         if Backstreets.lift(x,z)>0 then return false end
-        y = Projects.ground(x,z) or Quays.height(x,z,y)
+        y = Projects.ground(x,z) or max(Quays.height(x,z,y),Stairs.height(x,z) or y)
     end
     return y < Water.level(x, z) + 0.18
 end

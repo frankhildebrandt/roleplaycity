@@ -47,7 +47,7 @@ function Walk:neighbours(n,key)
     return list
 end
 
--- Follow every step that a visitor can take from this point, over stairs as well.
+-- Take every step that a visitor can take from this point, over stairs as well.
 function Walk:from(x,z)
     local queue,head = {},1
     local function visit(n,key)
@@ -63,11 +63,13 @@ function Walk:from(x,z)
         head = head+1
         local px,pz = self:point(key)
         for _,to in ipairs(self:neighbours(n,key)) do
-            local p = {state={floor=n}}
-            p.x,p.z = self:point(to)
+            local p = {x=px,z=pz,state={floor=n}}
+            local x,z = self:point(to)
+            self.views[n]:move(p,x-px,z-pz,Game.radius)
             Levels.advance(self.world,p,pz,px)
             local m = p.state.floor or 0
-            if self.views[m] and math.abs(self.views[m]:height(p.x,p.z)-self.views[n]:height(px,pz))<0.62 then visit(m,to) end
+            local arrived = math.abs(p.x-x)+math.abs(p.z-z)<1e-6
+            if arrived and self.views[m] and math.abs(self.views[m]:height(p.x,p.z)-self.views[n]:height(px,pz))<0.62 then visit(m,to) end
         end
     end
     return self

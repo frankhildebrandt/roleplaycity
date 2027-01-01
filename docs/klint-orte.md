@@ -16,6 +16,8 @@ Um den ganzen Süden und Osten von The Breakers zieht sich ein knapp 900 m lange
 
 Am Westkap liegt **Tidebound**, ein Ort zum Heiraten. Auf der Karte steht er unter Unterhaltung. Zu Fuß biegst du an der Breaker Street beim flachen Namensstein auf den Holzsteg ab, er führt über die Wiese zum Festdeck. Dort stehen die lange Tafel, eine Theke mit Getränken und Gebäck, die Torte und eine Tanzfläche unter Lichterketten. Eine Rampe führt weiter auf das Trauungsdeck über der Brandung. 36 Stühle stehen dort im Bogen um das Paar, dahinter geht abends die Sonne unter. Hingesetzt wird sich wie überall mit **E**. Brautmode gibt es bei [Vellum Bridal](#geschäfte-und-werkstätten).
 
+Die Kaimauern und Klippen sind zu steil zum Hochgehen. Wer schwimmt, kommt über die [Ufertreppen](tauchen.md#zurück-an-land) an Land.
+
 | Viertel | Orientierung |
 | --- | --- |
 | Little China | Pier Road in Mist Wharf, nahe Pier Coffee |

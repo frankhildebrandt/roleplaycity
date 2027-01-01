@@ -33,6 +33,20 @@ bestimmt, was eine Figur trägt. Die Haltung ist ohne eigene Videoreferenz
 entstanden. `./build/roleplaycity check3d climbing` legt eine Bildfolge unter
 `build/climbing` ab.
 
+## Steile Hänge und Klippen
+
+Bis 52 Grad Steigung trägt der Boden. Steilere Hänge führen nicht hinauf, egal
+wie langsam oder schräg jemand geht. Wer darauf gerät, rutscht mit 3 m/s ab und
+kann dort nicht abspringen. Eine Last bleibt liegen. Alle Straßen und Wege
+bleiben unter 39 Grad, die steilsten bewachsenen Berghänge enden bei 51 Grad.
+Darüber liegen Felseinschnitte an Straßen und die Klippen am Meer, die bei 59
+Grad beginnen. Treppen, Kais und Böden gelten nicht als Hang. Stufen ohne
+eigenes Hindernis nimmt eine Figur im Freien bis 0,5 m Höhe, darüber hilft nur
+Klettern.
+[Terrain](../games/linden/island/terrain.lua) kennt die Neigung,
+[World](../engine/world/init.lua) hält die Schritte auf und
+[Slide](../games/linden/slide.lua) lässt die Figur abrutschen.
+
 ## Beobachtungen aus den Aufnahmen
 
 - **Türgriff.** Bei [Erik Mclean](https://www.pexels.com/video/person-opening-a-door-9161794/)

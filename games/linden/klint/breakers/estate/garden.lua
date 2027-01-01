@@ -67,4 +67,11 @@ function Garden.ground(x,z)
     return Pool.height(u,v) or Paving.height(u,v)
 end
 
+-- Every step down into the pool lies under water.
+function Garden.surface(x,z)
+    local u,v = Site.locate(x,z)
+    if not inside(u,v) then return end
+    return Pool.height(u,v) and "wet" or Paving.surface(u,v)
+end
+
 return Garden
