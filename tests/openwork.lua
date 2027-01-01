@@ -92,6 +92,31 @@ return function(wardrobe)
     local _, tucked = wardrobe.fit(open)
     assert(not tucked.worn.briefs)
 
+    -- The bare waist of every short top steps behind briefs, with and without a skirt and through closed or open cloth.
+    for body, seam in ipairs({0x8f0000, 0x830000}) do
+        for _, top in ipairs({2, 8, 224, 225, 227, 228}) do
+            for cloth = 1, 15, 14 do
+                for _, skirt in ipairs({1, 34}) do
+                    open.body, open.top, open.topCloth, open.skirt = body, top, cloth, skirt
+                    local _, short = wardrobe.fit(open)
+                    assert(short.worn.briefs and short.trim.accent == seam, top)
+                    assert(short.trim.key == nil and (skirt > 1 or short.hips.rolled == (top == 2 or nil)), top)
+                end
+            end
+        end
+    end
+
+    -- Hidden briefs are gathered below a corset and lie in the bed that carries its leather.
+    open.body, open.top, open.topCloth, open.skirt, open.harness = 2, 8, 1, 34, 12
+    local _, laced = wardrobe.fit(open)
+    local briefs, leather
+    for i, piece in ipairs(laced) do
+        if piece == laced.worn.briefs then briefs = i end
+        if piece.mesh.name == "harness12" then leather = i end
+    end
+    assert(briefs < leather and laced[briefs].key:find("harness12", 1, true))
+    assert(laced[leather].key:find(laced[briefs].key, 1, true))
+
     local function neckline(key) return key:match("^[^:]*:[^:]*:[^:]*:[^:]*:([^:]*)") end
     assert(restored and neckline(restored.key) == "1" and neckline(layers.worn.bra.key) == "1")
 

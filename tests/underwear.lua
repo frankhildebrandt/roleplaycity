@@ -16,7 +16,7 @@ local function rig(path)
         assert(animated[1] == "blink1")
         return {
             path = path, name = name, build = targets.build, fitness = targets.fitness,
-            tuck = targets.underShirt, back = targets.backEase, point = targets.underPoint,
+            tuck = targets.underShirt, back = targets.backEase, rolled = targets.rolledWaist,
         }
     end
     return {part = part, has = sewn}
@@ -34,6 +34,9 @@ local function catalogue(names, count)
     end
 end
 
+-- Height of the hem above the pelvis for each top in use. The first two reach the elastic of high briefs.
+local hems = {[2] = 0.07, [4] = 0.05, [20] = -0.1, [50] = 0.13}
+
 -- Keep the caches live across switches between a matching set and one separate.
 local clothes = {}
 local function check(look, hidden)
@@ -47,6 +50,9 @@ local function check(look, hidden)
     local tone, texture, mask = 0xe9c5af, {}, {}
     local masks, skins = 0, 0
     local parts = {{kind = 1, color = tone}, worn = {}}
+    if hems[look.top] then
+        parts.worn.top = {mesh = {hem = function() return hems[look.top] end}}
+    end
     local targets = {build = look.build, fitness = look.fitness}
     local animated, path = {"blink1"}, "assets/characters/underwear-" .. bodies[look.body] .. ".glb"
     local function add(name, file, kind, color, shape, library)
@@ -69,7 +75,7 @@ local function check(look, hidden)
     local legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     assert(masks == (mannequin and 1 or 0))
     assert(skins == ((bottom or top and not mannequin) and 1 or 0))
-    assert(targets.underShirt == nil and targets.backEase == nil and targets.underPoint == nil)
+    assert(targets.underShirt == nil and targets.backEase == nil and targets.rolledWaist == nil)
     assert(bottom and legs == parts[#parts] or not bottom and legs == nil)
     local worn = {}
     for i = 2, #parts do
@@ -131,11 +137,12 @@ local function check(look, hidden)
         assert(legs.kind == 1 and legs == worn["legs" .. lower])
         local tucked = not top and (not separate or look.vest == 2 or look.top == 20)
         local back = separate and not tucked and look.top ~= 50 and 1 or 0
-        local tuck = tucked and 1 or separate and not onePiece and lower >= 22 and (({[4] = 0.6, [50] = 0.25})[look.top] or 0.4) or 0
-        local point = not onePiece and look.top == 4 and lower >= 22 and 1 or nil
+        local tuck = tucked and 1 or 0
+        local rolled = separate and not onePiece and lower >= 22 and (look.top == 2 or look.top == 4) or nil
         for _, name in ipairs({"briefs", "waist", "legs"}) do
             local mesh = worn[name .. lower].mesh
-            assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
+            assert(mesh.tuck == tuck and mesh.back == back and mesh.rolled == rolled)
+            assert(parts.hips.underShirt == tuck and parts.hips.backEase == back and parts.hips.rolled == rolled)
         end
     end
     local upper = bare and 2 or top and 3 or under and 1 or 0
