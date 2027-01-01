@@ -19,6 +19,7 @@ from envelope import shell
 from interior import partitions, slider
 from food import basil, dough, pizza, tray
 from linens import aprons
+from opened import carton_open
 from oven import oven, peel
 from palette import FINISHES
 from storage import cooler, lockers, shelves
@@ -31,6 +32,7 @@ RECIPES = {
     "schild": sign,
     "tafel": board,
     "karton": carton,
+    "karton_offen": carton_open,
     **PLATES,
     "ausbau": partitions,
     "tuer": slider,

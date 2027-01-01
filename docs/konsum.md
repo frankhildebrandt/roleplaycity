@@ -28,6 +28,10 @@ Der Artikel ist erst am Ende verbraucht und wirkt erst dann. Wer vorher abbricht
 
 Ein neuer Artikel gilt ohne Eintrag als Tablette. Bekommt er eine andere Art, braucht er dort eine Anzahl und in [`servings.lua`](../games/linden/consume/servings.lua) die Form in der Hand. Haltung und Neigung stehen in [`poses.lua`](../games/linden/consume/poses.lua), zusammen mit den Aufnahmen, nach denen sie entstanden sind.
 
+Was man öffnet, ist beim Verbrauch offen. Bier und Likör verlieren den Korken, die Wasserflasche ihren Deckel, und der Pizzakarton steht auf und zeigt die Lücke des Stücks in der Hand. Kaffee trinkt man durch den Deckel. Die offene Flasche `konsum_wasser` entsteht im [Rezept des Ladens](../examples/shop/recipes.py), der Karton `pizzeria_karton_offen` in dem der [Pizzeria](../examples/pizzeria/opened.py). Burger, Brot und Croissant näht [`food.lua`](../games/linden/consume/food.lua) aus wenigen Umrissen zusammen.
+
 ## Prüfen
 
 `roleplaycity test consume` prüft Regeln, Übertragung und dass jede Art bei beiden Körpern die Lippen trifft. Einen Bildbogen erzeugt `roleplaycity check3d konsum NAME 3 1.5 "1 water;2 stew" "0.5 4.9" "0.5 1.5"`, eine Szene mit Balken und Rauch `check3d konsum-welt smokecrown 6`.
+
+`check3d konsum-kosten 3` vergleicht im Wechsel 30 Menschen mit leeren Händen, mit dem Artikel in der Hand und beim Verbrauch. Drei Läufe auf einem Mac mit 1.600 × 1.000 Pixeln und Grafikstufe 4: Am Server bleibt der Schritt bei 0,11 bis 0,15 ms, es ändert sich eine Zeile je Bild mehr, und je Person gehen 9,2 statt 2,7 Byte je Bild hinaus. Am Client dauert ein Bild 17,3 bis 18,3 ms statt 16,3 bis 18,3 ms, gegenüber dem bloßen Tragen rund 0,6 bis 0,7 ms länger.

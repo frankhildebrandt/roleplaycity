@@ -124,16 +124,17 @@ def board(m):
     m.disc(BRASS, (0, 0, 1.408), .047, .946, "+x", 12)
 
 
-def carton(m):
-    def box_art():
-        image = Image.new("RGB", (320, 320), CREAM)
-        d = ImageDraw.Draw(image)
-        d.rectangle((6, 6, 313, 313), outline=RED, width=7)
-        d.ellipse((57, 27, 263, 233), PINE)
-        bird(d, 160, 137, 97)
-        text(d, 160, 267, "GLUTMÖWE", 38, WINE, width=271)
-        return image
+def box_art():
+    image = Image.new("RGB", (320, 320), CREAM)
+    d = ImageDraw.Draw(image)
+    d.rectangle((6, 6, 313, 313), outline=RED, width=7)
+    d.ellipse((57, 27, 263, 233), PINE)
+    bird(d, 160, 137, 97)
+    text(d, 160, 267, "GLUTMÖWE", 38, WINE, width=271)
+    return image
 
+
+def carton(m):
     m.box(HONEY, (0, 0, .022), (.405, .405, .044), .003)
     lid = m.box(CREAM, (0, 0, .051), (.417, .417, .014), .003)
     if m.near:
