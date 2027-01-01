@@ -58,6 +58,7 @@ function Runtime.depart(world, player)
 end
 
 function Runtime.beforeStep(world, players, tick, dt, environment)
+    world.time = tick * dt
     if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
     if tick % 60 == 0 then Dirt.rinse(world, 60 * dt) end

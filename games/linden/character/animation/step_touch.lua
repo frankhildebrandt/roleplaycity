@@ -3,7 +3,8 @@ local Poses = require("games.linden.character.animation.emote_poses")
 local sin, cos, pi = math.sin, math.cos, math.pi
 local min, max, abs = math.min, math.max, math.abs
 local StepTouch = {
-    label = "Tanzen", side = "both", loop = true, sustain = true, span = 0.46, release = 0.44,
+    id = 13, label = "Wechselschritt", note = "Seitschritt, antippen, zurück. Die Arme schwingen mit.",
+    side = "both", loop = true, sustain = true, period = 2, span = 0.46, release = 0.44,
     available = Dance.available, arm = Poses.dance, shape = "soft", trail = 0.053,
 }
 

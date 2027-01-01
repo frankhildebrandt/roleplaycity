@@ -62,6 +62,10 @@ for _, size in ipairs({{1240, 780}, {560, 420}}) do
         menu.index = 12
         capture("gesten-" .. w .. "-2x", true)
     end
+    me.state.emote, me.state.wave = 13, 1
+    menu:open(me)
+    capture("tanzmenue-" .. w)
+    me.state.emote, me.state.wave = nil, 0
     menu:close()
 end
 print("PASS gestures at both resolutions")

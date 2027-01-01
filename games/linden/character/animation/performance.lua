@@ -1,3 +1,4 @@
+local Dance = require("games.linden.gestures.dance")
 local Emotes = require("games.linden.character.animation.emotes")
 local Performance = {}
 Performance.__index = Performance
@@ -39,25 +40,28 @@ end
 
 -- Run between snapshots. A late join samples the stroke at its actual age. If an existing actor
 -- first receives a short remainder, use the return arc throughout the overlapping lift and descent.
--- Extending a wave or applause moves only the end of the clip and preserves the beat.
+-- Extending a wave or applause moves only the end of the clip and preserves the beat. A dance stretches the
+-- countdown of two seconds over one pass of its loop.
 local function perform(self, state, dt, player)
     local left = state.wave or 0
-    local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[1]) or none
+    local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[Dance.first]) or none
+    local period = chosen.period or 2
+    left = left * period / 2
     if chosen.available and player and not chosen.available(player) then chosen, left = none, 0 end
     local again, snap = left > self.left + 0.10, dt >= 0.25
     self.fresh = false
     if snap or chosen ~= self.emote or again and not chosen.loop then
         if snap then self.past = 0 else interrupt(self, dt) end
-        self.emote, self.time, self.remaining = chosen, 2 - left, left
+        self.emote, self.time, self.remaining = chosen, period - left, left
         self.rise = 0
         self.lowering = not snap and chosen ~= none and not chosen.sustain and left < chosen.span + chosen.release
         -- Newly visible dancers are already in the loop, even at the exact start of a bar.
-        if snap and chosen.sustain then self.time = self.time + 2 end
+        if snap and chosen.sustain then self.time = self.time + period end
     elseif chosen.sustain then
-        -- Follow the four-beat clock across lost packets without replaying the lift at each wrap.
+        -- Follow the clock of the loop across lost packets without replaying the lift at each wrap.
         local step = dt
         if left ~= self.left then
-            local drift = (2 - left - self.time - dt + 1) % 2 - 1
+            local drift = (1.5 * period - left - self.time - dt) % period - period / 2
             step = step + max(-0.2 * dt, min(0.2 * dt, drift))
         end
         self.time, self.remaining = self.time + step, left

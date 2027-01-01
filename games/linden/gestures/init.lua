@@ -1,5 +1,6 @@
+local Area = require("games.linden.gestures.area")
+local Gamepad = require("games.linden.gamepad")
 local Catalog = require("games.linden.gestures.catalog")
-local Dance = require("games.linden.gestures.dance")
 local Layout = require("games.linden.gestures.layout")
 local UI = require("games.linden.ui.panel")
 local draw = require("games.linden.gestures.draw")
@@ -10,31 +11,47 @@ function Gestures.new(fonts, dispatch)
     return setmetatable({active = false, fonts = fonts, dispatch = dispatch}, Gestures)
 end
 
-function Gestures:open(me)
+function Gestures:open(me, players)
     local state = me.state or {}
+    self.me, self.players = me, players or {}
     self.walk = Catalog.walk[state.walk] and state.walk or 1
     self.seat = Catalog.seat[state.legPose] and state.legPose or 1
-    self.dancing = state.emote == Dance.id and (state.wave or 0) > 0
-    self.active, self.index, self.column = true, self.dancing and Dance.id or 1, nil
+    self.active, self.index, self.column = true, 1, nil
     self.mx, self.my = nil, nil
+    self.area = Area.resume(self, Catalog.areas)
 end
 
 function Gestures:close()
-    self.active = false
+    self.active, self.area, self.me, self.players = false, nil, nil, nil
+end
+
+-- Return from a page to its button.
+function Gestures:back()
+    for i, page in ipairs(Catalog.areas) do
+        if page == self.area.page then self.index, self.column = Catalog.before("area") + i, nil end
+    end
+    self.area = nil
+end
+
+-- Every choice closes the palette and sends one request.
+function Gestures:choose(action)
+    self:close()
+    self.dispatch(action)
 end
 
 local function choose(self, index)
-    self:close()
-    -- Preserve the intent shown when the menu opened, even if a newer snapshot has arrived.
-    if index == Dance.id and self.dancing then return self.dispatch("dance:stop") end
     local kind, id = Catalog.find(index)
-    self.dispatch(kind .. ":" .. id)
+    if kind == "area" then
+        self.area = Area.open(self, Catalog.areas[id])
+    else
+        self:choose(kind .. ":" .. id)
+    end
 end
 
 -- Jump to the first gesture, the current way of walking and the current way of sitting in turn.
 local function nextGroup(self)
     local kind = Catalog.find(self.index)
-    if kind == "emote" then return Catalog.before("walk") + self.walk end
+    if kind == "emote" or kind == "area" then return Catalog.before("walk") + self.walk end
     if kind == "walk" then return Catalog.before("seat") + self.seat end
     return 1
 end
@@ -43,12 +60,17 @@ local function navigate(code)
     return input.pressed(code) or input.repeated(code)
 end
 
--- Ignore the cursor warp on release and keep keyboard focus until the mouse actually moves.
-local function pointer(self)
+-- Ignore the cursor warp on release. Returns the position, a click and whether the mouse moved.
+function Gestures:pointer()
     local x, y = input.position()
-    local click = input.clicked(0)
     local moved = self.mx and (x ~= self.mx or y ~= self.my)
     self.mx, self.my = x, y
+    return x, y, input.clicked(0), moved
+end
+
+-- Keep keyboard focus until the mouse actually moves.
+local function pointer(self)
+    local x, y, click, moved = self:pointer()
     if not click and not moved then return end
     local layout = Layout.new()
     local index = Layout.itemAt(layout, x, y)
@@ -59,13 +81,20 @@ local function pointer(self)
     if index then self.index, self.column = index, nil end
 end
 
+-- The key that opens the palette also closes it from every page. In a menu RB stands for E.
+local function opener(pressed)
+    return pressed(string.byte("J")) or Gamepad.used() and pressed(string.byte("E"))
+end
+
 function Gestures:input()
     if not self.active or not window.focused() then return end
     local pressed = input.pressed
-    if pressed(key.escape) or pressed(string.byte("J")) or input.clicked(1) then return self:close() end
+    if opener(pressed) then return self:close() end
+    if self.area then return self.area:input(navigate) end
+    if pressed(key.escape) or input.clicked(1) then return self:close() end
     if pressed(string.byte("G")) then return choose(self, 1) end
     pointer(self)
-    if not self.active then return end
+    if not self.active or self.area then return end
     if pressed(key.enter) or pressed(key.space) then return choose(self, self.index) end
     if pressed(key.tab) then
         self.index, self.column = nextGroup(self), nil
@@ -82,7 +111,9 @@ function Gestures:input()
 end
 
 function Gestures:render()
-    if self.active then draw(self, Layout.new()) end
+    if not self.active then return end
+    if self.area then return self.area:render() end
+    draw(self, Layout.new())
 end
 
 return Gestures

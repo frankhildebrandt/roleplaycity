@@ -32,12 +32,12 @@ local function click(area, expected)
 end
 
 local function command(i)
-    if i <= 13 then return "emote:" .. i end
+    if i < 13 then return "emote:" .. i end
     return i <= 19 and "walk:" .. (i - 13) or "seat:" .. (i - 19)
 end
 
-assert(#Catalog.emote == 13 and #Catalog.walk == 6)
-assert(Catalog.emote[13] == "Tanzen" and #require("games.linden.gestures.icons") == 13)
+assert(#Catalog.emote == 12 and #Catalog.walk == 6)
+assert(Catalog.area[1] == "Tanzen" and #require("games.linden.gestures.icons") == 12 + #Catalog.area)
 assert(Catalog.emote[1] == "Winken" and Catalog.emote[12] == "Herz")
 assert(#Catalog.seat == 3 and Catalog.seat[1] == "Automatisch" and Catalog.seat[3] == "Übereinander")
 assert(Catalog.walk[1] == "Natürlich" and Catalog.walk[6] == "Wuchtig")
@@ -61,7 +61,8 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
         assert(not Layout.itemAt(l, area.x + area.w, area.cy))
         menu:open(player)
         assert(menu.active and menu.walk == 1 and menu.index == 1)
-        click(area, command(i))
+        click(area, i ~= 13 and command(i) or nil)
+        assert((menu.area ~= nil) == (i == 13))
         assert(player.state.walk == nil)
     end
     menu:open(player)
@@ -74,11 +75,13 @@ for i = 1, Layout.count do
     local slot = i <= 13 and i or i + 2
     for row = 1, math.floor((slot - 1) / 3) do step({key = key.down}) end
     for column = 1, (slot - 1) % 3 do step({key = key.right}) end
-    step({key = key.enter}, command(i))
+    step({key = key.enter}, i ~= 13 and command(i) or nil)
+    assert((menu.area ~= nil) == (i == 13))
+    menu:close()
     menu:render()
 end
 
--- Cross the wide button from each column, then reopen mid-dance to stop with one confirmation.
+-- Cross the wide button from each column.
 for column = 1, 3 do
     menu:open(player)
     for _ = 2, column do step({key = key.right}) end
@@ -94,22 +97,29 @@ local buttons = require("games.linden.gamepad.layouts")
 assert(buttons.foot.rightshoulder == string.byte("J"))
 menu:open(player)
 for _ = 1, 4 do step({key = buttons.menu.dpdown}) end
-step({key = buttons.menu.a}, "emote:13")
+step({key = buttons.menu.a})
+assert(menu.area and menu.index == 13)
+step({key = buttons.menu.b})
+assert(menu.active and not menu.area and menu.index == 13, "The way back must lead to the button")
+menu:close()
+
+require("tests.gestures_area")(menu, step, click, function(w, h) width, height = w, h end)
+width, height = 560, 420
 
 -- A newer snapshot can replace the dance while the old stop button still has focus.
 local Game = require("games.linden")
 local dancer = Game.spawn(1, "Mila")
 local function send(name) return Game.action({}, dancer, {dancer}, name) end
-assert(send(action))
+assert(send("emote:13"))
 menu:open({state = Game.state.decode(Game.state.encode(dancer.state))})
-assert(menu.index == 13 and menu.dancing)
+assert(menu.area and menu.area:runs(menu.area.item))
 assert(send("wave"))
 step({key = buttons.menu.a}, "dance:stop")
 assert(not send(action) and dancer.state.emote == 1, "Late stop replaced a newer wave")
 menu:open({state = {emote = 13, wave = 0.8}})
 step({key = key.enter}, "dance:stop")
 menu:open({state = {emote = 13, wave = 0.8}})
-click(Layout.new().items[13], "dance:stop")
+click(menu.area:layout().items[menu.area.item], "dance:stop")
 
 -- Tab jumps to the server's saved style. Selection never writes to the player snapshot.
 for id in ipairs(Catalog.walk) do

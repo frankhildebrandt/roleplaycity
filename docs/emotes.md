@@ -2,7 +2,7 @@
 
 Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
 
-Für **Tanzen** bleibst du mit freien Händen stehen. Wähle die breite Zeile unter den anderen Gesten mit der Maus oder drücke viermal nach unten und bestätige mit **Enter** oder **A**. Die Figur tanzt auf der Stelle, bis du losgehst, eine andere Aktion beginnst oder im selben Menü **Tanz beenden** bestätigst. Das geht auf jeder Tanzfläche und auch außerhalb der Clubs.
+**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Bleib zum Tanzen mit freien Händen stehen. Die Figur tanzt auf der Stelle, bis du losgehst, **X** drückst oder eine andere Aktion beginnst. Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn ab.
 
 | ID | Geste | Ablauf |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Für **Tanzen** bleibst du mit freien Händen stehen. Wähle die breite Zeile un
 | 10 | Hände hoch | Die Finger spreizen sich. Die Arme steigen leicht versetzt über den Kopf, federn nach und sinken seitlich ab. |
 | 11 | Augen abschirmen | Die flache Hand steigt zur Stirn. Die Figur kneift die Augen zusammen, sucht den Horizont ab und senkt die Hand. |
 | 12 | Herz | Die Figur blickt kurz auf die Hände. Zeigefinger und Daumen bilden ein Herz, das sich nach vorn bewegt und dann öffnet. |
-| 13 | Tanzen | Ein Schritt nach rechts, links antippen, ein Schritt nach links, rechts antippen. Die Knie federn bei jedem Aufsetzen, die Arme schwingen abwechselnd hoch. |
+| 13 | Wechselschritt | Ein Schritt nach rechts, links antippen, ein Schritt nach links, rechts antippen. Die Knie federn bei jedem Aufsetzen, die Arme schwingen abwechselnd hoch. |
 
 ## Beine im Sitzen
 
@@ -32,13 +32,19 @@ Unter **Sitzen** gibt es im selben Menü drei Haltungen. Die Wahl gilt sofort un
 
 Die Regel gilt für beide Körpertypen gleich. Im Auto, bei Tätigkeiten und ohne freien Platz vor dem Stuhl, etwa dicht am Tisch, sitzt die Figur aufrecht. [Crossing](../games/linden/character/animation/crossing.lua) entscheidet das und führt den Übergang. [Gait](../games/linden/character/gait.lua) stellt die Beine, [LapFit](../native/graphics/lap_fit.hpp) legt den [Rock](kleider.md) darüber.
 
+## Bereiche im Menü
+
+Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt bis zu neun Gruppen mit je sieben Einträgen. Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht.
+
 ## Zusammenspiel
 
 Ein Handy belegt die rechte Hand. Einhändige Gesten wechseln nach links. Beim Schulterzucken und bei „Hände hoch“ bewegt sich nur der freie Arm. Für Herz und Klatschen müssen beide Hände frei sein. Beim Tablet oder beim Tragen bleiben Kopf und Mimik aktiv. Im Sitzen und beim Gehen fällt die Verbeugung kleiner aus.
 
 Die [Gesten](../games/linden/character/animation/emotes.lua) verwenden die Restzeit in `state.wave`. Die [lokale Uhr](../games/linden/character/animation/performance.lua) läuft zwischen den Nachrichten weiter. Ein neu sichtbarer Spieler zeigt sofort die aktuelle Phase. Trifft eine kurze Geste bei einer bereits sichtbaren Figur spät ein, überlappen sich Anheben und Absenken.
 
-Der [Step-Touch](../games/linden/character/animation/step_touch.lua) wiederholt vier Schläge in zwei Sekunden, also 120 BPM. Ein Fuß bleibt immer am Boden. Beim Beenden im Stand kehren die Füße nacheinander an ihre Ausgangspunkte zurück. Die [Übertragung](../games/linden/posture.lua) verwendet eine bisher ungenutzte Kombination von Geste und Handzeit. Ältere Clients zeigen Klatschen. Die IDs 1 bis 12 bleiben unverändert. Der Tanz wird beim Ausloggen nicht gespeichert.
+Der [Step-Touch](../games/linden/character/animation/step_touch.lua) wiederholt vier Schläge in zwei Sekunden, also 120 BPM. Ein Fuß bleibt immer am Boden. Beim Beenden im Stand kehren die Füße nacheinander an ihre Ausgangspunkte zurück. Die IDs 1 bis 12 gehören den kurzen Gesten, 13 bis 96 den Tänzen. Die [Übertragung](../games/linden/posture.lua) nutzt dafür Handzeiten, die während einer Geste nie vorkommen. Ältere Clients lesen sie als kurze Geste. Der Tanz wird beim Ausloggen nicht gespeichert.
+
+Alle Tänze folgen der Uhr der Welt. `state.wave` zählt bei ihnen nicht die Restzeit einer Geste, sondern von 2 bis 0 einen Durchlauf der Schleife. Wer denselben Tanz später beginnt, steigt im selben Takt ein.
 
 Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation/emote_poses.lua) für Anlauf, Hauptbewegung und Rückweg. Der [Armverlauf](../games/linden/character/animation/emote_path.lua) berücksichtigt die Handlänge und den zusätzlichen Bauchüberstand `frame.belly` in Metern. Die Ziele werden für beide Skelette vorberechnet. Die Anpassung an die Figur ersetzt keine Kollisionserkennung für einzelne Kleidungsstücke.
 

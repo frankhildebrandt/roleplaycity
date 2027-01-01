@@ -183,9 +183,9 @@ local function dance(id)
 end
 
 local checks = {wave, nod, shake, thumb, point, shrug, bow, salute, clap, surrender, shade, heart, dance}
-assert(#checks == #Emotes and #Emotes == #Catalog.emote and #Walks == #Catalog.walk)
+assert(#checks == #Catalog.emote + 1 and #Walks == #Catalog.walk)
 for id, check in ipairs(checks) do
-    assert(Emotes[id].label == Catalog.emote[id])
+    assert(id > #Catalog.emote or Emotes[id].label == Catalog.emote[id])
     check(id)
 end
 for id, walk in ipairs(Walks) do assert(walk.label == Catalog.walk[id]) end
