@@ -59,6 +59,16 @@ assert(store:write("Nora", (old:gsub(":10100000000:", ":00100000000:", 1))))
 _, player = join()
 assert(player and content(path) == old)
 
+-- What a power cut leaves of a copy is replaced: nothing, zeros, half a line or only some of the lines.
+for _, rest in ipairs({"", ("\0"):rep(#old), old:sub(1, 40), old:match("^[^\n]*\n"), old:sub(1, -2)}) do
+    assert(store:write("Nora", old))
+    local file = assert(io.open(path, "wb"))
+    file:write(rest)
+    file:close()
+    _, player = join()
+    assert(player and content(path) == old, #rest)
+end
+
 -- A damaged square is read once, reported once and tried again after a while. Repaired, it opens by itself.
 local name, now, reads, real = "@0:0", 100, 0, clock.now
 assert(store:write(name, "ground1\nbroken\n"))

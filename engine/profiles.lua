@@ -70,14 +70,21 @@ function Profiles.temporary(capacity)
     return store
 end
 
--- Put a record aside under a label before its format changes. The first copy of a label stays forever.
+-- A power cut can leave a copy empty or cut off. Every record ends with a line break.
+local function torn(copy, data)
+    return copy:sub(-1) ~= "\n" or #copy < #data and data:sub(1, #copy) == copy
+end
+
+-- Put a record aside under a label before its format changes. The first complete copy of a label stays forever.
 function Profiles:keep(name, label, data)
     local path = self:path(name)
     if not path or not valid(data) then return false end
     path = path .. "." .. label
     local file, _, code = io.open(path, "rb")
-    if file then return file:close() == true end
-    return code == 2 and publish(path, data)
+    if not file then return code == 2 and publish(path, data) end
+    local copy, err = file:read("*a")
+    if not file:close() or err or not copy then return false end
+    return not torn(copy, data) or publish(path, data)
 end
 
 function Profiles:write(name, data)
