@@ -23,6 +23,7 @@ return {
     mirror = {1.005, 1.14, -1.1, width = 0.16, height = 0.13}, flap = {2.03, 0.76, 0.06},
     seats = {leather = 0x334950, cloth = 0xa8977c, pair = 0.32, bench = {0.305, 0.13, 1.268}, rests = {0.44, 0}},
     trim = {leather = 0x334950, wood = 0xcfc3a2}, shelf = true,
+    frames = 0x3d1a2427,
     sill = 0.325, belt = 1.056, lintel = 1.682,
     doors = {{front = {-1.06,-1.24}, rear = {-0.169,-0.169}, pane = {-1.24,-0.755,-0.169,-0.169},
               glass = {0.014,0.04,0.034,0.04}, round = 0.035},
