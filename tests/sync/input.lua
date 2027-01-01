@@ -1,5 +1,6 @@
 local Protocol = require("engine.protocol")
 local Session = require("engine.client.session")
+local Traffic = require("engine.client.traffic")
 
 -- Cross both byte boundaries, both modifier bits and the receipt wrap without losing an axis step.
 for i = -1000, 1000 do
@@ -34,7 +35,7 @@ local function drive()
         sent = sent + 1
     end
     function host:poll() return "" end
-    local session = setmetatable({host = host, id = 1, tick = 65539, deadline = 10}, Session)
+    local session = setmetatable({host = host, traffic = Traffic.new(host), id = 1, tick = 65539, deadline = 10}, Session)
     for i = 0, 239 do
         now = i / 240
         session:move(math.sin(now), math.cos(now), false, false)

@@ -11,6 +11,7 @@ return function(client)
     local admin = session.inbox and session.inbox.admin
     return {
         me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
+        online = session.count, traffic = session.traffic,
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = editor and editor.failure,
         canShop = editor and editor.economy and editor.profile and editor.profile.created and not editor.active,
