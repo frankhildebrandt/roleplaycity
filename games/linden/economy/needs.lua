@@ -14,6 +14,7 @@ function Needs.speed(e)
     return limit
 end
 
+-- Use up one unit. Returns the result, and the article as well once it is used.
 function Needs.consume(e, bag, slot, confirmed)
     local thing = bag.slots[slot]
     if not thing then return "missing" end
@@ -31,7 +32,7 @@ function Needs.consume(e, bag, slot, confirmed)
         e.hunger, e.thirst = hunger, thirst
     end
     Bags.take(bag, slot, true)
-    return confirmed and "danger" or "used"
+    return confirmed and "danger" or "used", good
 end
 
 -- Only threshold crossings deserve a private event. No changing counters enter the public pose.

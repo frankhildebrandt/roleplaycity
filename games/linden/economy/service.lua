@@ -1,3 +1,4 @@
+local Care = require("games.linden.combat.care")
 local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
 local Carried = require("games.linden.economy.carried")
@@ -108,13 +109,21 @@ local function weapon(player, action)
     return thing and Combat.toggle(player, thing.id)
 end
 
--- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground.
+-- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. A remedy only
+-- counts once the article is booked as used.
 local function handle(exchange, player, draft, here, action, revision)
     local entry = Handling.attach(exchange, player, draft)
     local status = Handling.request(exchange, player, draft, here, action)
     if status then return status end
-    status = Actions.apply(draft, here, action)
-    if changed[status] then return Handling.settle(exchange, player, draft, entry, revision, commit) or status end
+    local used
+    status, used = Actions.apply(draft, here, action)
+    local remedy = used and used.care
+    local refusal = remedy and Care.refuse(player)
+    if refusal then return refusal end
+    if changed[status] then
+        local failure = Handling.settle(exchange, player, draft, entry, revision, commit)
+        return failure or remedy and Care.begin(player, remedy) or status
+    end
     return Handling.stale(entry, revision) and "changed" or status
 end
 

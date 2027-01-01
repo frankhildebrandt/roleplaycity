@@ -1,4 +1,5 @@
 local Acts = require("games.linden.activities")
+local Care = require("games.linden.combat.care")
 local Hurt = require("games.linden.influence.catalog").hurt
 local Needs = require("games.linden.economy.needs")
 local Recovery = require("games.linden.economy.recovery")
@@ -24,9 +25,10 @@ end
 
 -- Wounds live as long as the connection. Only the unconsciousness itself is part of the profile.
 function Wounds.heal(player)
-    if player.wounds then
-        player.wounds = player.wounds > Wounds.healing and player.wounds - Wounds.healing or nil
-    end
+    if not player.wounds then return end
+    local step = Wounds.healing * Care.times(player)
+    player.wounds = player.wounds > step and player.wounds - step or nil
+    if not player.wounds then player.care = nil end
 end
 
 local function collapse(exchange, victim)
@@ -43,7 +45,9 @@ local function flinch(victim)
     Acts.begin(victim, Wounds.flinch)
 end
 
+-- A new injury undoes the treatment, so that a bandage never decides a fight.
 function Wounds.inflict(exchange, victim, damage)
+    victim.care = nil
     victim.wounds = min(Wounds.limit, max(0, victim.wounds or 0) + damage)
     if victim.wounds >= Wounds.limit then return collapse(exchange, victim) end
     victim.state.influence = Wounds.visible(victim) or victim.state.influence

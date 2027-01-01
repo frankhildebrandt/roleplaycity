@@ -24,10 +24,12 @@
 | Korn & Koje | Nach dem Eingang rechts an die Kasse | Wasser, Apfel, Käsebrot, Rucksack, Einkaufstüte und Bankservice |
 | Kutter & Klee | Links am Empfang | Küsteneintopf, Wasser und Cappuccino |
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen und Lebensmitteltüte |
+| [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand | Verband, Wundsalbe und Wasser |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole, Rucksack und Waffenholster |
 | Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola, Wasser und Lebensmitteltüte |
+| Tansy Drugs, 23 Civic Avenue auf Klint | Geradeaus, dann rechts an die Rezepttheke | Verband, Wundsalbe, Cola und Wasser |
 | Ninth St. Diner am Airport auf Klint | Kasse im Terminal | Pizza, Wasser und Lebensmitteltüte |
 | Rook Market neben Morrow's an der Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Lebensmittel, Getränke, Rucksack und Einkaufstüte |
 | Rook Market in Mist Wharf auf Klint | Nach dem Eingang rechts an die Kasse | Reiseproviant, Rucksack, Sporttasche und Koffer |
@@ -63,7 +65,7 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 
 | Größe | Artikel |
 | --- | --- |
-| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola |
+| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola, Verband, Wundsalbe |
 | 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
 | 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole |
 | 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut |

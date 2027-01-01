@@ -34,6 +34,8 @@ local Goods = {
     cola = {grip = "upright", form = "cola", at = {0, 0.056, 0}, round = 0.036},
     burger = {grip = "palm", form = "burger", at = {0, 0, -0.01}},
     fries = {grip = "upright", form = "fries", at = {0, 0.040, 0}, round = 0.028},
+    bandage = {grip = "upright", form = "roll", at = {0, 0.035, 0}, round = 0.030},
+    salve = {grip = "palm", form = "tin", at = {0, 0, -0.01}},
     beer = bottle(0xe3a63a), spirit = bottle(0xa4322c),
     haze = pouch(0x6f8f5a), spark = pouch(0xd6b24a), tide = pouch(0x5a7f9c),
     moewenrot = pizza(), sturmflut = pizza(), deichgruen = pizza(), leuchtfeuer = pizza(),

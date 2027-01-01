@@ -33,6 +33,19 @@ Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht
 
 Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
 
+## Verletzungen versorgen
+
+Die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint verkaufen zwei Mittel. Du benutzt sie im Inventar oder über die Schnellleiste. Sie schließen keine Wunde sofort, sondern beschleunigen für eine Weile die Heilung.
+
+| Mittel | Preis | Wirkung | Zusätzlich geheilt |
+| --- | ---: | --- | ---: |
+| Verband | 6,90 € | 30 Sekunden lang viermal so schnell | 45 Punkte |
+| Wundsalbe | 11,50 € | 2 Minuten lang doppelt so schnell | 60 Punkte |
+
+Ein neuer Treffer beendet die Behandlung. Solange sie wirkt, lässt sich keine zweite beginnen. Ohne Verletzung oder während einer laufenden Behandlung behältst du den Artikel. Beim Verlassen des Servers endet die Wirkung zusammen mit der Verletzung. Die Werte stehen in [goods.lua](../games/linden/economy/goods.lua), der Ablauf in [care.lua](../games/linden/combat/care.lua).
+
+## Regeln
+
 Treffer wirken überall und ohne vorherige Zustimmung. Es gibt keine Schutzzonen. Verstöße gegen die Spielregeln klärt die [Spielleitung](admin.md).
 
 Munition, aufgebrochene Türen, beschädigte Fahrzeuge, Durchsuchen und Entwaffnen sind nicht umgesetzt. Schläge und Schüsse treffen nur Figuren auf derselben Etage.

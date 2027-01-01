@@ -20,6 +20,11 @@ local pawn = site("threetides","Three Tides Pawn","Pfandleihe · 45 East Cut Ave
 pawn.pawn, pawn.till = true, -3
 pawn.stock = {"bat","crowbar","pack","briefcase"}
 
+-- The till stands at the prescription counter in the right rear corner.
+local drugs = site("tansy","Tansy Drugs","Drugstore mit Getränketresen · 23 Civic Avenue",533,11965)
+drugs.till, drugs.counter, drugs.label = 4, -8.3, "Rezepttheke hinten rechts"
+drugs.stock = {"bandage","salve","cola","water"}
+
 return {
     serving("shop", site("corvane","Corvane","Wäsche, Nachtmode und Lingerie · 25 Chain Street",629,11773), 10.9,20.4),
     serving("shop", site("thornbuckle","Thornbuckle","Korsagen, Harnesse und Ledermode · 15 Chain Street",245,11773), 6.9,12.5),
@@ -30,4 +35,5 @@ return {
     pawn,
     site("rustjaws","Rustjaws MC","Klubhaus · 5 Blackwater Boulevard",-136,12061),
     site("nightherons","Night Herons MC","Klubhaus · 19 Blackwater Boulevard",952,12061),
+    drugs,
 }

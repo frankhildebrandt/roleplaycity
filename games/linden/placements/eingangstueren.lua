@@ -1,6 +1,8 @@
 -- Thresholds in the shell's local frame. A positive swing opens towards local +Z, zero slides.
 local entrances = {
     pizzeria_haus = {w = 2.36, h = 2.634, style = "oak", swing = -1},
+    lindwurm_haus = {x = -8.294, z = -1.706, yaw = -45, w = 2.4, h = 2.66, style = "oak", swing = -1,
+        rear = {x = 7.26, z = -10.25, yaw = 180, w = 1.2, h = 2.36, style = "oak", swing = -1, single = true, manual = true}},
     zweitfaden_haus = {z = -0.51, w = 2.4, h = 2.66, style = "quay", swing = 0},
     marsch_stall = {x = -1.88, z = -11.2, yaw = 90, w = 1.57, h = 2.424, style = "oak", swing = -1, manual = true},
     marsch_kelterei = {x = 5.3, z = -.15, w = 1.87, h = 2.514, style = "oak", swing = -1},

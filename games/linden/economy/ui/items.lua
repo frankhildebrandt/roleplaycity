@@ -15,6 +15,7 @@ function Items.describe(good)
         return ("%s · %d s · bis %s m/s"):format(good.kind, good.seconds, speed)
     end
     if good.kind then return good.kind end
+    if good.care then return ("Heilt %d s lang %d-mal so schnell"):format(good.care.seconds, good.care.times) end
     local text = {}
     if good.food then text[#text+1] = "Hunger -" .. good.food .. " %" end
     if good.drink then text[#text+1] = "Durst -" .. good.drink .. " %" end

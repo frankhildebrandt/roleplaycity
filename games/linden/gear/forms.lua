@@ -24,6 +24,20 @@ function Forms.packet(k, color)
     k:box(0, 0.073, 0, 0.0574, 0.004, 0.0244, paper)
 end
 
+-- A rolled bandage with its paper band.
+function Forms.roll(k)
+    k:post(0, 0, 0, 0.030, 0.070, 0xfffaf0, 0.030, 16)
+    k:post(0, 0.024, 0, 0.0306, 0.022, 0x6a3b1d, 0.0306, 16)
+    k:post(0, 0.0695, 0, 0.011, 0.001, 0xc9c2ae, 0.011, 10)
+end
+
+-- A flat tin whose lid carries a wide ring.
+function Forms.tin(k)
+    k:post(0, 0, 0, 0.040, 0.016, 0xd3a24a, 0.040, 20)
+    k:post(0, 0.016, 0, 0.041, 0.010, 0xa8cfc0, 0.041, 20)
+    k:post(0, 0.026, 0, 0.030, 0.0006, 0xfffaf0, 0.030, 20)
+end
+
 -- Two slices with their filling in a paper wrap.
 function Forms.bread(k)
     k:bevel(0, 0.012, 0, 0.130, 0.024, 0.085, crust, 0.016, 0.005)

@@ -60,6 +60,7 @@ local function handle(e, here, method, key, slot)
     return Needs.consume(e, bag, slot, method == "risk")
 end
 
+-- Carry out one request on a draft. Returns the result, and the article as well if one was used up.
 function Actions.apply(e, here, data)
     local counter, payment, quote, counts = data:match("^cart (%a+) (%a+) (%d+) (%d+)$")
     if counter then return Cart.checkout(e, here, counter, payment, quote, counts) end
