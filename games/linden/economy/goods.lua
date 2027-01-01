@@ -44,6 +44,15 @@ for _, meal in ipairs({
     Goods[#Goods+1] = meal
 end
 
+for _, article in ipairs({
+    {id = "bandage", name = "Verband", price = 1200, grams = 60, stack = true, kind = "Erste Hilfe",
+     use = "Sich selbst verbinden"},
+    {id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
+     use = "An Bewusstlosen mit F"},
+}) do
+    Goods[#Goods+1] = article
+end
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good

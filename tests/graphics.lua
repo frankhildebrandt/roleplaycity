@@ -227,6 +227,7 @@ if arg[2] == "timing" then return require("tests.render_timing")(client, Game) e
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
+if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end

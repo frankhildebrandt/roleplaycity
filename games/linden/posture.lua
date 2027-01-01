@@ -17,6 +17,9 @@ assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
 -- two-second stamp with applause so older clients can still read the entire snapshot.
 local dance = (100 * activities + 5) * 12 + 8
 
+-- Numbers below the beds tell how a standing person leans over somebody hurt: 1 kneeling, 2 bent over a bed.
+local leans = 2
+
 -- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
 local row = 128
 assert(Posture.maxCar < row)
@@ -25,6 +28,7 @@ local function slot(state)
     if state.car then return state.car + row * ((state.seat or 1) - 1) end
     if state.bed then return state.bed + 63 end
     if state.carry then return state.carry + 2047 end
+    if state.tend then return state.tend end
     return 0
 end
 
@@ -100,7 +104,10 @@ function Posture.read(state, data)
         state.car, state.seat = car, seat > 1 and seat or nil
     elseif object > 2047 then state.carry = object - 2047
     elseif object > 63 then state.bed = object - 63
-    elseif object > 0 then return end
+    elseif object > 0 then
+        if object > leans then return end
+        state.tend = object
+    end
     local lift = n[6] * 64 + n[7]
     if state.climb then
         local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
@@ -113,7 +120,7 @@ function Posture.read(state, data)
         if n[8] > 1 then state.impact = (n[8] - 1) / 4 end
     end
     if state.sitting and (state.carry or state.bed)
-        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed) then return end
+        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed or state.tend) then return end
     return state
 end
 

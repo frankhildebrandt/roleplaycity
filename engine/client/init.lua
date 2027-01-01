@@ -230,6 +230,7 @@ function Client:control(dt)
     if paused then
         if self.hud and self.hud.device then self.hud:dismiss(true) end
         if self.gestures and self.gestures.active then self.gestures:close() end
+        if self.hud and self.hud.revive and window.focused() then self.hud:revive(self.session.inbox) end
         if input.pressed(key.escape) and window.focused() then self.quit = true end
     elseif settings and settings.active then
         settings:control()

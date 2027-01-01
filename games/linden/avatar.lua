@@ -13,6 +13,7 @@ local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
 local prop = require("games.linden.devices.prop")
 local Interactions = require("games.linden.character.interactions")
+local Tend = require("games.linden.aid.tend")
 local Ragdoll = require("games.linden.character.ragdoll")
 local Rest = require("games.linden.rest.pose")
 local Influence = require("games.linden.influence")
@@ -87,7 +88,7 @@ local function dress(self, player, look)
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
     self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
-    self.interactions = Interactions.new(self.pose, look)
+    self.interactions, self.tend = Interactions.new(self.pose, look), Tend.new(self.pose)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
 end
 
@@ -181,6 +182,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
     if self.hem then self.hem:update(self.batch, motion, player.speed) end
     motion.ground = motion.root.ground + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
+    self.tend:apply(player, time, motion)
     self.rest:apply(player, time, motion, layer)
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil

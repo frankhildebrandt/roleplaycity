@@ -21,8 +21,13 @@ counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
+counter("krankenhaus", 0, -2.89, "Empfang · Sanitätsbedarf", {"bandage", "defi"})
 counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
 counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
+-- The desk in the lobby of the hospital in Klint, seen from the waiting area.
+local clinic = {id = "klinthospital", name = "East Cut Medical Center", label = "Empfang · Sanitätsbedarf",
+                x = 667, z = 11851.86, stock = {"bandage", "defi"}}
+Places[#Places+1], Places[clinic.id] = clinic, clinic
 for _, file in ipairs({"stores", "community.stores", "gateway.stores"}) do
     for _, site in ipairs(require("games.linden.klint." .. file)) do
         if site.stock then

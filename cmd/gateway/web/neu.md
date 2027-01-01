@@ -8,6 +8,11 @@
 • **X** bricht Gesten und Tänze ab und lässt dich aufstehen.
 • **F8** schaltet andere Stimmen stumm, **F7** fängt die Maus ein.
 
+**Erste Hilfe**
+• Mit **F** untersuchst du Verletzte und Bewusstlose, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben, Überdosen behandeln und Wunden versorgen.
+• Verband und Defibrillator gibt es am Empfang beider Krankenhäuser.
+• Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
+
 **Klettern**
 Mit der Sprungtaste ziehst du dich an Mauern, Kisten und Dachkanten bis 2,25 Meter hoch. Du kannst oben stehen, weiterspringen und auch herunterfallen. Auf Autos und in den oberen Stockwerken von Lindenholm geht das nicht.
 

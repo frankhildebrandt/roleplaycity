@@ -2,7 +2,8 @@ local Acts = require("games.linden.activities")
 local Hurt = require("games.linden.influence.catalog").hurt
 local Needs = require("games.linden.economy.needs")
 local Recovery = require("games.linden.economy.recovery")
-local Wounds = {flinch = 7, limit = 100, hurt = 30, severe = 60, healing = 0.5}
+-- "healing" counts points per second, "bleeding" and "lasting" seconds.
+local Wounds = {flinch = 7, limit = 100, hurt = 30, severe = 60, healing = 0.5, bleeding = 120, lasting = 900}
 local min, max = math.min, math.max
 
 -- Whoever lies unconscious, drives, dives or flies is out of reach. So is an immortal administrator.
@@ -22,18 +23,46 @@ function Wounds.visible(player)
     return (player.wounds or 0) >= Wounds.hurt and Hurt.index or nil
 end
 
--- Wounds live as long as the connection. Only the unconsciousness itself is part of the profile.
+function Wounds.cure(player)
+    player.wounds, player.injury = nil, nil
+end
+
+-- Wounds live as long as the connection. Only the unconsciousness itself is part of the profile. Nothing heals while it
+-- bleeds, a bandage doubles the pace, and after a collapse the last part waits for the clinic for a while.
 function Wounds.heal(player)
-    if player.wounds then
-        player.wounds = player.wounds > Wounds.healing and player.wounds - Wounds.healing or nil
+    local wounds, injury = player.wounds, player.injury
+    if not wounds then return end
+    local floor, pace = 0, Wounds.healing
+    if injury then
+        if injury.bleeding then
+            injury.bleeding = injury.bleeding > 1 and injury.bleeding - 1 or nil
+            return
+        end
+        if injury.lasting then
+            floor = min(wounds, Wounds.hurt)
+            injury.lasting = injury.lasting > 1 and injury.lasting - 1 or nil
+        end
+        if injury.dressed then pace = 2 * pace end
     end
+    player.wounds = max(floor, wounds - pace)
+    if player.wounds <= 0 then Wounds.cure(player) end
+end
+
+-- Whoever was knocked out while the clinic was on duty gets up badly hurt.
+function Wounds.wake(player)
+    local faint = player.faint
+    player.faint = nil
+    if not (faint and faint.served and faint.cause == "wound") then return Wounds.cure(player) end
+    player.injury = player.injury or {}
+    player.wounds, player.injury.lasting = Wounds.severe, Wounds.lasting
+    player.state.influence = Wounds.visible(player)
 end
 
 local function collapse(exchange, victim)
     local e = victim.economy
     e.effect, e.remaining, e.risk, e.rest = nil, 0, 0, Needs.recovery
     victim.wounds, victim.state.influence = nil, nil
-    Recovery.asleep(exchange, victim)
+    Recovery.asleep(exchange, victim, "wound")
 end
 
 -- A startle ends any gesture, but never lets go of a load or a ladder.
@@ -43,7 +72,17 @@ local function flinch(victim)
     Acts.begin(victim, Wounds.flinch)
 end
 
-function Wounds.inflict(exchange, victim, damage)
+-- Count the wounds by kind for a later examination. Shots and stabs bleed, also through an older bandage.
+local function mark(victim, kind)
+    local injury = victim.wounds and victim.injury or {}
+    victim.injury = injury
+    if not kind then return end
+    injury[kind] = min(9, (injury[kind] or 0) + 1)
+    if kind ~= "blow" then injury.bleeding, injury.dressed = Wounds.bleeding, nil end
+end
+
+function Wounds.inflict(exchange, victim, damage, kind)
+    mark(victim, kind)
     victim.wounds = min(Wounds.limit, max(0, victim.wounds or 0) + damage)
     if victim.wounds >= Wounds.limit then return collapse(exchange, victim) end
     victim.state.influence = Wounds.visible(victim) or victim.state.influence

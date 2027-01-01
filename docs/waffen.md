@@ -21,13 +21,13 @@ Für eine Waffe brauchst du beide Hände und festen Stand. Beim Tragen, Sitzen, 
 
 ## Was ein Treffer bewirkt
 
-Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht getroffen hat. Der Schaden zählt zusammen und heilt mit einem halben Punkt pro Sekunde.
+Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht getroffen hat. Der Schaden zählt zusammen und heilt mit einem halben Punkt pro Sekunde. Stiche und Schüsse bluten bis zu zwei Minuten lang. Solange heilt nichts, es sei denn, jemand leistet [Erste Hilfe](erste-hilfe.md).
 
 | Schaden | Folge |
 | ---: | --- |
 | ab 30 | Angeschlagen. Die Figur hält sich krumm und kommt höchstens auf 3,25 m/s. |
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
-| 100 | Bewusstlos für **zwei Minuten Onlinezeit**, wie bei [Hunger und Durst](wirtschaft.md#bedürfnisse-und-wirkung). |
+| 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
 Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
 

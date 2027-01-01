@@ -28,6 +28,7 @@
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole und Rucksack |
 | Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola und Wasser |
+| Krankenhaus in Lindenholm und East Cut Medical Center auf Klint | Am Empfang | [Verband und Defibrillator](erste-hilfe.md) |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
 ## Packen und Tauschen
@@ -92,7 +93,7 @@ Oben rechts erscheinen nur aktive Hinweise. Hunger und Durst bekommen ab 75 % ei
 
 Kaigold und Roter Priel sind alkoholische Getränke. Hafennebel, Leuchtstaub und Mondflut sind frei erfundene RP-Artikel. Die [Artikelliste](../games/linden/economy/goods.lua) legt Preise, Platzbedarf, Zeit und die jeweilige Geschwindigkeitsgrenze fest. Gewicht zählt nur für den Transport. Ein Rausch dauert je nach Artikel zwei bis dreieinhalb Minuten Spielzeit. **Wirkung** zeigt die Restzeit. Ein weiterer Konsum erfordert eine zusätzliche Bestätigung mit vorausgewähltem **Abbrechen**. Wer trotzdem fortfährt, erhält eine Warnung und wird nach zehn Sekunden bewusstlos. [Gang und Sicht](rausch.md) verändern sich je nach Artikel. Den Gang sehen auch andere.
 
-Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fällt sichtbar zu Boden. Ein Auto hält an, der Sitz wird frei, getragene Gegenstände werden losgelassen und ein Telefonat endet. Während der Erholung kannst du dich weder bewegen noch handeln oder sprechen. Nach **zwei Minuten Onlinezeit** wachst du automatisch auf. Die Wirkung endet und beide Bedürfnisse liegen bei höchstens 65 %. Bei einer Unterbrechung pausieren der Rausch, eine laufende Warnfrist und die Erholung. Meldest du dich nach einer Minute ab, zeigt der Countdown beim Wiederbeitritt noch **1:00 min**.
+Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fällt sichtbar zu Boden. Ein Auto hält an, der Sitz wird frei, getragene Gegenstände werden losgelassen und ein Telefonat endet. Während der Erholung kannst du dich weder bewegen noch handeln oder sprechen. Nach **zwei Minuten Onlinezeit** wachst du automatisch auf. Ist die Klinik im Dienst, bleibt ihr [bis zu zehn Minuten](erste-hilfe.md#bewusstlos) Zeit zu helfen, und nach zwei Minuten stehst du mit **E** selbst auf. Die Wirkung endet und beide Bedürfnisse liegen bei höchstens 65 %. Bei einer Unterbrechung pausieren der Rausch, eine laufende Warnfrist und die Erholung. Meldest du dich nach einer Minute ab, zeigt der Countdown beim Wiederbeitritt noch **1:00 min**.
 
 ## Server und Spielstände
 

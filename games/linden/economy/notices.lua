@@ -15,5 +15,6 @@ return {
     paid = "Zahlung bestätigt.", moved = "Gegenstand umgepackt.", used = "Ein Stück verbraucht.",
     drawn = "Du hältst die Waffe in der Hand.", holstered = "Waffe weggesteckt.",
     bought = "Gekauft und verstaut.", sold = "Verkauft. Das Geld steckt in der Geldbörse.",
+    bandaging = "Du verbindest dich. Bleib stehen.", others = "Geh zu einer bewusstlosen Person und drücke F.",
     danger = "Du wirst gleich bewusstlos. Halte an!",
 }

@@ -7,6 +7,8 @@ Mit **E** wechselst du in der Umkleide deines [Jobs](jobs.md) zwischen Uniform u
 - In **Ironhook Field** führt der Eingang **Staff Only** am Polizeischalter zum **Locker Room**. Figuren mit Polizeizuweisung und [Whitelist](teamrechte.md#whitelist-und-einreise) können dort auch in Zivil hinein. Der Zugang zur Waffenkammer setzt zusätzlich den aktiven Dienst oder allein die Teamrolle voraus. Die Schränke sind Kulisse.
 - Im **Krankenhaus** biegst du vor dem Empfang rechts in den Ostflügel ab. Links hinter dem Pflanzkübel liegt Raum **05 Umkleide** mit drei Spinden und Spiegel.
 
+Im Dienst kann die Klinik Bewusstlose wiederbeleben, Überdosen behandeln und Wunden versorgen. Wie das geht, steht unter [Erste Hilfe](erste-hilfe.md).
+
 ## KCPD auf Klint
 
 Mit **E** trittst du in einer der beiden Klinter Umkleiden den Polizeidienst an. **Umschalt+K** wechselt dort nacheinander zur gelben Warnweste, zur dunklen Kugelschutzweste, zur Kugelschutzweste mit Warnbezug und zurück zur Uniform ohne Weste. Mit **P** kannst du deine Figur drehen und die Ausrüstung ansehen. **E** beendet den Dienst und legt auch die Weste ab.

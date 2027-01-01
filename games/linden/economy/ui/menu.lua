@@ -23,6 +23,7 @@ local function bind(ui, id, add)
 end
 
 local function usage(good)
+    if good.use then return good.use end
     if Weapons[good.id] then return "In die Hand nehmen oder wegstecken" end
     if good.kind == "Zigaretten" then return "1 Packung verbrauchen" end
     local use = good.food and "Essen" or (good.drink or good.kind == "Alkohol") and "Trinken" or "Konsumieren"

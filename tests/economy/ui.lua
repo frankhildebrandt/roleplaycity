@@ -299,7 +299,7 @@ assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
 -- Subtracting these fractional timestamps leaves the one-minute boundary just above 60.
 local realTime, now = clock.now, 0.001
 clock.now = function() return now end
-inbox:receive("econ sleep 121")
+inbox:receive("econ sleep 601")
 assert(not inbox.paused)
 f:advance(Needs.delay)
 editor:sync(session)

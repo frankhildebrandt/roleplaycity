@@ -138,6 +138,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F am Auto | Ein- und aussteigen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten |
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
+| F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |

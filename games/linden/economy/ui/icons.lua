@@ -124,6 +124,29 @@ function art.cola()
     overlay.circle(0, 3, 3, lemon)
 end
 
+function art.bandage()
+    overlay.rect(-19, -2, 38, 13, 3, 0xd8ccb4)
+    overlay.rect(-19, -4, 38, 12, 3, milk)
+    overlay.circle(-8, -2, 14, 0xd8ccb4)
+    overlay.circle(-8, -4, 14, 0xfffaf0)
+    for _, r in ipairs({11, 8, 5}) do overlay.arc(-8, -4, r, 1.2, 0, 360, 0xcdbfa4) end
+    overlay.circle(-8, -4, 2.4, 0xcdbfa4)
+    overlay.rect(10, -4, 4, 12, 1, 0x62b3a7)
+end
+
+function art.defi()
+    overlay.rect(-11, -19, 22, 9, 4, 0x8c3a28)
+    overlay.rect(-7, -15, 14, 7, 2, 0x17303a)
+    overlay.rect(-21, -12, 42, 31, 6, 0x9c3f2a)
+    overlay.rect(-21, -13, 42, 29, 6, 0xe8714f)
+    overlay.rect(-16, -8, 32, 19, 3, 0x17303a)
+    local x, y = -13, 2
+    for _, step in ipairs({{-6, 2}, {-3, -5}, {1, 8}, {4, 2}, {13, 2}}) do
+        overlay.line(x, y, step[1], step[2], 2.2, 0x91e2c6)
+        x, y = step[1], step[2]
+    end
+end
+
 function art.stew()
     overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
     overlay.rect(-22, -4, 44, 6, 3, amber)
