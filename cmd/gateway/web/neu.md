@@ -1,4 +1,4 @@
-# Inventar, eigene Autos, Polizeiarbeit, Erste Hilfe und 28 Tänze
+# Inventar, eigene Autos, Polizeiarbeit, Erste Hilfe und 65 Tänze
 
 **Inventar**
 • **Tab** zeigt alles, was du bei dir hast: Hosentaschen, Rücken, Hüfte und beide Hände. Überall passt viel mehr hinein.
@@ -24,7 +24,7 @@
 • Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
 
 **Tanzen, Sitzen, Liegen**
-• **J** und dann **Tanzen** öffnet 28 Tänze von Techno bis Walzer. In den Ruby Rooms in Klint stehen zwei Stangen für Poledance.
+• **J** und dann **Tanzen** öffnet 65 Tänze von Techno bis Walzer. Neu sind Showtänze für Bühne und Laufsteg und unter **Kabine** sieben enge Tänze, auch allein zum Üben.
 • Setz dich mit **E** und drück die **Leertaste** für die nächste Haltung. Elf gibt es im Sitzen, acht im Liegen.
 
 **Neue Orte**

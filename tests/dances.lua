@@ -18,10 +18,10 @@ for _, style in ipairs(Styles) do
     end
 end
 
--- Nine styles with at least three dances each. The gesture IDs follow one another without a gap.
+-- Fifteen styles with at least three dances each. The gesture IDs follow one another without a gap.
 local function catalogue()
     local names, seen, count = {}, {}, 0
-    assert(#Styles == 9)
+    assert(#Styles == 15)
     for _, style in ipairs(Styles) do
         assert(#style >= 3 and #style <= 7 and style.tempo >= 60 and style.tempo <= 180)
         for _, dance in ipairs(style) do

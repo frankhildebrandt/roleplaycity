@@ -49,12 +49,14 @@ end
 -- Turn the description of a dance into a gesture that loops. The left side repeats the right one "shift" beats later
 -- unless it has steps or keys of its own. Without keys the arms hang as they do in a standing figure. "move" sets the
 -- body at a beat within the loop. Lifting the arms takes "span" seconds and lowering them "release" seconds.
+-- "form" (open, low, high or hold) and "cue" (beats until a successor may take over) wait for the choreography layer.
 function Routine.new(data)
     local beats, shift, arms = data.beats, data.shift or data.beats / 2, data.arms
     local routine = {
         id = data.id, label = data.label, note = data.note, beats = beats,
         side = "both", loop = true, sustain = true, available = Dance.available,
         span = data.span or 0.46, release = data.release or 0.44, shape = data.shape or "soft", trail = data.trail,
+        form = data.form or "open", cue = data.cue or 4,
         arm = data.arm or arms and hand(arms, 0, beats, data.flow), beat = data.beat,
     }
     if arms then routine.left = hand(arms.left or arms, arms.left and 0 or arms.shift or shift, beats, data.flow) end

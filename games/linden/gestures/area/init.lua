@@ -5,7 +5,7 @@ local draw = require("games.linden.gestures.area.draw")
 
 -- A page behind one button of the palette, for anything with more entries than the palette has room for. It reads
 --   label, note                    title and the line shown while nothing runs
---   groups[i].label                up to nine groups, each a list of up to seven entries
+--   groups[i].label                up to fifteen groups, each a list of up to seven entries
 --   groups[i][k]                   {label, note, action} with the request to the server
 --   current(me)                    group and entry in effect, if any
 --   stop, leave                    optional request and words for ending the entry in effect

@@ -36,8 +36,8 @@ return function(menu, step, click, resize)
                 click(area:layout().groups[i])
                 assert(menu.area == area and area.group == i and not area.entries)
                 local l, r = area:layout(), area:layout().items[k]
-                assert(r.h >= 28 and r.x > l.groups[i].x + l.groups[i].w and r.x + r.w <= l.panel.x + l.panel.w - l.pad)
-                assert(l.card.h >= 50 and l.card.y + l.card.h <= l.footer)
+                assert(r.h >= 20 and r.x > l.groups[i].x + l.groups[i].w and r.x + r.w <= l.panel.x + l.panel.w - l.pad)
+                assert(l.card.h >= 42 and l.card.y + l.card.h <= l.footer)
                 click(r, item.action)
             end
         end

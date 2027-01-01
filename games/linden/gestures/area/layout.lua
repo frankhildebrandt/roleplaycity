@@ -1,6 +1,6 @@
 local UI = require("games.linden.ui.panel")
 local rect = UI.rect
-local Layout = {rows = 9}
+local Layout = {rows = 15}
 
 -- Groups on the left, their entries on the right with a description below. The page covers exactly the palette it
 -- came from, so neither the panel nor the way out moves.
