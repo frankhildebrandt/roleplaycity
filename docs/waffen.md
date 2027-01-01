@@ -33,7 +33,7 @@ Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer b
 
 ## Verletzungen versorgen
 
-Die [Lindwurm-Apotheke](lindwurm.md) am Nordwall verkauft zwei Mittel. Du benutzt sie im Inventar oder über die Schnellleiste. Sie schließen keine Wunde sofort, sondern beschleunigen für eine Weile die Heilung.
+Die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint verkaufen zwei Mittel. Du benutzt sie im Inventar oder über die Schnellleiste. Sie schließen keine Wunde sofort, sondern beschleunigen für eine Weile die Heilung.
 
 | Mittel | Preis | Wirkung | Zusätzlich geheilt |
 | --- | ---: | --- | ---: |

@@ -301,9 +301,9 @@ Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert.
 | Hopper's | Burger mit Hasenohren | #b92d28 | #f6b73c | Grotesk |
 | Bulkhead Freight | Zwei Schottwände mit Pfeil | #5b1f2a | #d8a032 | Grotesk |
 
-Die [15 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
+Die [16 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
 In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
-Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike und Thornvane nutzen Querformate auf beleuchteten
+Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike, Thornvane und Tansy Drugs nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
 
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)
@@ -395,4 +395,5 @@ Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
 | Klangbeton | 35 Civic Avenue | Lautsprecher im Betonblock | #24232b, #8340ff und #39e3fc | Grotesk |
 | Thimble & Tweed | 29 Civic Avenue | Fingerhut | #2d3b2f und #e8c98b | Antiqua |
 | Three Tides Pawn | 45 East Cut Avenue | Drei Kugeln in Gezeitenhöhe | #4f2019 und #ffcf5c | Grotesk |
+| Tansy Drugs | 23 Civic Avenue | Schräge Kapsel in zwei Farben | #472443 und #f5cb45 | Grotesk |
 | East Cut Medical Center | 41 East Cut Avenue | Helles Kreuz mit korallroter Linie | #125359 und #d95643 | Grotesk |

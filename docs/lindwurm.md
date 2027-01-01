@@ -7,7 +7,8 @@ liegt zwischen zwei Zitrusbäumen unter dem Erker mit der Kupferhaube.
 Mit **E** öffnest du die Türen und setzt dich auf die Bank, den Hocker oder den
 Bürostuhl. An der Theke vor der Schubladenwand öffnet **E** den
 [Einkauf](wirtschaft.md): Verband, Wundsalbe und Wasser. Beide Mittel
-[beschleunigen die Heilung](waffen.md#verletzungen-versorgen).
+[beschleunigen die Heilung](waffen.md#verletzungen-versorgen). Auf Klint verkauft
+sie [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten).
 
 | Raum | Nutzung |
 | --- | --- |

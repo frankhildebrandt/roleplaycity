@@ -7,6 +7,7 @@ local bandage, salve = Goods.bandage.care, Goods.salve.care
 
 f:visit(p, "lindwurm")
 for _ = 1, 3 do f:action(p, "buy bandage bank", "bought") end
+f:visit(p, "tansy")
 f:action(p, "buy salve bank", "bought")
 
 -- Nothing is used up without a wound, and a second treatment waits for the first one.

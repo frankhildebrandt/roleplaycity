@@ -20,6 +20,7 @@ local sites = {
     {"45 East Cut Avenue",952,11869,2.1,-13.3,-13.3},
     {"5 Blackwater Boulevard",-136,12061,2.1,-19.3,-19.3},
     {"19 Blackwater Boulevard",952,12061,2.1,-19.3,-19.3},
+    {"23 Civic Avenue",533,11965,2.1,-13.3,-13.3},
 }
 
 -- Exercise the full facade, near interior and distant meshes without a graphics context.
@@ -110,6 +111,27 @@ local function visit(world,site)
     if address=="15 Chain Street" then visitRooms(3.9,-11.1) end
     if address=="25 Chain Street" then
         for _,v in ipairs({-14.9,-18.7}) do visitRooms(7.6,v) end
+    end
+    if address=="23 Civic Avenue" then
+        walk(0,-6.4)
+        walk(4,-6.4)
+        assert(require("games.linden.economy.places").at(world,p)=="tansy")
+        walk(0,-6.4)
+        walk(-3.2,-6.4)
+        walk(-3.2,-5.99)
+        sit("kneipe_barhocker")
+        -- Staff reach the soda fountain and the shelves behind the prescription counter.
+        walk(0,-5.99)
+        walk(0,-9.1)
+        walk(-5.9,-9.1)
+        walk(-5.9,-3.4)
+        walk(-5.9,-9.1)
+        walk(0,-9.1)
+        walk(2.05,-9.1)
+        walk(2.05,-9.4)
+        walk(7,-9.4)
+        walk(2.05,-9.4)
+        walk(0,-9.4)
     end
     if address=="35 East Cut Avenue" or address=="15 Blackwater Boulevard" then
         local v = address=="35 East Cut Avenue" and -9.16 or -8.37
