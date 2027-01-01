@@ -128,7 +128,8 @@ assert(p.state.wave == 0 and p.state.activity == 5 and not command(p))
 assert(not command(p, stop) and p.state.activity == 5)
 
 -- Two people who start at different moments share the beat of the server, and so does a change of dance.
-local timed = {grid = world.grid, blocked = world.blocked, openDoorsNear = world.openDoorsNear, time = 7.3}
+local timed = {grid = world.grid, blocked = world.blocked, incline = world.incline, openDoorsNear = world.openDoorsNear,
+               time = 7.3}
 local first, second = Game.spawn(1, "Mila"), Game.spawn(2, "Jo")
 assert(Game.action(timed, first, {first}, play))
 for tick = 1, 50 do
