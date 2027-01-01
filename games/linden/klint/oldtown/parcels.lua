@@ -39,12 +39,12 @@ end
 -- Lorries from the slip road swing wide into Old Furnace Road.
 local turn = {x=-76,z=12186,w=16,d=14}
 
--- Mobile homes and cottages stand on lots of their own, with a path around them.
+-- Mobile homes and cottages stand on lots of their own, with a path around them and room to walk up to the door.
 local function homes(index)
     for _, name in ipairs({"ashbank","edges"}) do
         for _, p in ipairs(require("games.linden.klint.homes.sites."..name)) do
             if p.layout == "trailer" or p.layout == "cottage" then
-                Parcels.reserve(index,Parcels.box(p.x,p.front-p.facing*p.d/2,p.w,p.d+3,1,0))
+                Parcels.reserve(index,Parcels.box(p.x,p.front-p.facing*(p.d-3)/2,p.w,p.d+6,1,0))
             end
         end
     end

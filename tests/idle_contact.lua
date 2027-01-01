@@ -17,7 +17,7 @@ local function ledge(body, x, yaw, speed, terrain)
     local crossed = false
     for _ = 1, 96 do
         f:apply(1 / 30)
-        crossed = crossed or f.ground ~= f.motion.root.ground
+        crossed = crossed or f.terrain:height(f.motion.x, f.motion.z) ~= f.motion.root.tread
         local _, y = f:at("pelvis")
         assert(math.abs(y - previous) < 0.01, "Idle sway changed the height of the whole body")
         previous = y

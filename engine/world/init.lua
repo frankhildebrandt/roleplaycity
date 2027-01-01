@@ -2,11 +2,13 @@ local Collision = require("engine.world.collision")
 local Grid = require("engine.world.grid")
 local World = {}
 World.__index = World
+-- Metres of stair above a line before it passes below, and how thick the surface of the storey above counts.
+local cover, slab = 0.5, 0.2
 
 function World.new(layout)
     return setmetatable({
         grid = Grid.new(layout.size, layout.extent, layout.generate), open = {}, terrain = layout.terrain,
-        objects = layout.objects, clearance = layout.clearance or 2,
+        objects = layout.objects, above = layout.above, clearance = layout.clearance or 2,
     }, World)
 end
 
@@ -67,6 +69,36 @@ function World:move(player, dx, dz, radius)
     end
 end
 
+-- Whether a point of a line lies in the ground or in the floor of the storey above, which only exists in its own view.
+-- Upper storeys have no solid ground: a surface far above the line belongs to the next flight of stairs and leaves room
+-- to pass below.
+local function buried(world, x, y, z, padding)
+    local surface = world:height(x, z)
+    if world.terrain.bed then surface = world.terrain.bed(x, z, surface) end
+    if y < surface + padding and not (world.level and surface - y > cover) then return true end
+    local above = world.above and world.above((world.level or 0) + 1, x, z)
+    return above ~= nil and math.abs(y - above + slab / 2) < slab / 2 + padding
+end
+
+-- Follow a line in steps of half a metre and narrow down the place where it runs into a surface.
+local function submerge(world, from, to, padding, first)
+    local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
+    local function hit(t) return buried(world, from.x + t * dx, from.y + t * dy, from.z + t * dz, padding) end
+    local steps = math.ceil(math.sqrt(dx*dx + dy*dy + dz*dz) * 2)
+    for i = 1, math.floor(steps * first) do
+        if hit(i / steps) then
+            local low, high = (i - 1) / steps, i / steps
+            for _ = 1, 6 do
+                local middle = (low + high) / 2
+                if hit(middle) then high = middle else low = middle end
+            end
+            return low
+        end
+    end
+    return first
+end
+
+-- Return the free share of a line between two points.
 function World:trace(from, to, padding, ignore)
     padding = padding or 0
     local first = 1
@@ -76,20 +108,7 @@ function World:trace(from, to, padding, ignore)
             first = math.min(first, Collision.trace(box, from, to, padding))
         end
     end)
-    if self.terrain then
-        local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
-        local steps = math.ceil(math.sqrt(dx*dx + dz*dz) * 2)
-        for i = 1, math.floor(steps * first) do
-            local t = i / steps
-            local x, z = from.x + t * dx, from.z + t * dz
-            local height = self:height(x, z)
-            if self.terrain.bed then height = self.terrain.bed(x, z, height) end
-            if from.y + t * dy < height + padding then
-                return (i - 1) / steps
-            end
-        end
-    end
-    return first
+    return self.terrain and submerge(self, from, to, padding, first) or first
 end
 
 function World:nearDoor(player, radius)

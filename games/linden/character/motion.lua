@@ -132,7 +132,7 @@ function Motion:apply(player, time, actors, world)
     local walking = speed > 0 and self.leap.height < 0.03
     local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
     self.time, self.distance = time, distance
-    self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
+    self.root:follow(self.x, self.z, self.yaw, travel, world, dt, self.leap.air)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     stagger:sway(self.idle, gait, time, player.id)
     local busy = state.carry or (state.remaining or 0) > 0
@@ -151,13 +151,6 @@ function Motion:apply(player, time, actors, world)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
-    -- Keep the pelvis on the root's level when sway crosses the edge of a step.
-    local dancing = act.transfer ~= 0 or gait.dancing and gait.dancing.edge
-    local step = gait.ledge or gait.feet[1].onStep or gait.feet[2].onStep
-    if world and (dancing or step and gait.side ~= 0 and seated < 1) then
-        local delta = self.root.ground - world:height(self.x, self.z)
-        if dancing or math.abs(delta) >= 0.10 then self.offset = self.offset + delta end
-    end
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)

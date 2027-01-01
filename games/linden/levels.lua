@@ -76,6 +76,11 @@ local function klintHeight(level,x,z)
     if level>0 then return Crown.height(level,x,z) or Station.height(level,x,z) or Projects.height(level,x,z) or Levels.road(level,x,z) end
 end
 
+-- The walking surface of one storey in Klint, for lines of sight from the storey below.
+function Levels.surface(level, x, z)
+    if z > 10000 then return klintHeight(level, x, z) end
+end
+
 -- Validate props and saved positions against the same rotated layout.
 function Levels.supports(objects, level, x, z)
     if z > 10000 then return klintHeight(level,x,z) ~= nil end
