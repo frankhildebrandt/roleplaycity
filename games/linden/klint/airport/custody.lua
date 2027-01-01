@@ -26,6 +26,7 @@ function Custody.detain(exchange, player)
     for id,other in pairs(sim.players) do
         if other ~= player then others[id] = other end
     end
+    sim.world.litters:discharge(player)
     Recovery.collapse(exchange, player)
     if player.economy.rest <= 0 then player.down = 2.4 end
     for _,room in ipairs(rooms(sim.players,player)) do

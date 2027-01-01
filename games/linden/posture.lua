@@ -6,6 +6,7 @@ local Crossing = require("games.linden.character.animation.crossing")
 local Postures = require("games.linden.postures.catalog")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Posture = {maxCar = 127}
 local floor, min = math.floor, math.min
 
@@ -31,6 +32,9 @@ local function unpackDance(activity, ticks, gesture)
     return Dance.first + ((100 - ticks) * 12 + gesture - applause) % room
 end
 
+-- Numbers below the beds tell how a standing person leans over somebody hurt: 1 kneeling, 2 bent over a bed.
+local leans = 2
+
 -- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
 local row = 128
 assert(Posture.maxCar < row)
@@ -39,6 +43,7 @@ local function slot(state)
     if state.car then return state.car + row * ((state.seat or 1) - 1) end
     if state.bed then return state.bed + 63 end
     if state.carry then return state.carry + 2047 end
+    if state.tend then return state.tend end
     return 0
 end
 
@@ -46,9 +51,9 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- The pose somebody has changed to on a seat or a bed takes the place of the preference for sitting down.
+-- The pose somebody has changed to on a seat or a bed, but not on a stretcher, takes the place of the preference for sitting down.
 local function carried(state)
-    return state.sitting and not state.car and "seat" or state.bed and "bed" or nil
+    return state.sitting and not state.car and "seat" or state.bed and not Numbers.lying(state) and "bed" or nil
 end
 
 local function chosen(state)
@@ -56,14 +61,19 @@ local function chosen(state)
     return pose and pose.support == carried(state) and state.pose or state.legPose or 1
 end
 
+-- A bandage shares the symbol of the effect, whose list stays below this number.
+local bandage = 32
+assert(#Influence < bandage)
+
 -- Keep the optional effect and weapon offsets stable. A sitting preference occupies the last
 -- symbol even on foot, so entering a vehicle never changes the seat number or the preference.
 local function tail(state)
     local id = chosen(state)
     local pose = id > 1 and symbols[id]
-    if not (state.influence or state.weapon or pose) then return "" end
+    local effect = (state.influence or 0) + (state.dressed and bandage or 0)
+    if not (effect > 0 or state.weapon or pose) then return "" end
     local arms = state.weapon and Arms.encode(state) or pose and "00" or ""
-    return symbols[state.influence or 0] .. arms .. (pose or "")
+    return symbols[effect] .. arms .. (pose or "")
 end
 
 function Posture.encode(state)
@@ -98,8 +108,9 @@ function Posture.read(state, data)
     local unarmed = n[13] and n[11] == 0 and n[12] == 0
     if n[11] and not unarmed and not Arms.read(state, n[11], n[12]) then return end
     if n[10] and not (n[11] and n[10] == 0) then
-        if not Influence[n[10]] then return end
-        state.influence = n[10]
+        local effect = n[10] % bandage
+        if n[10] == 0 or effect > 0 and not Influence[effect] then return end
+        state.influence, state.dressed = effect > 0 and effect or nil, n[10] >= bandage or nil
     end
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]
     if gesture >= stride then
@@ -126,7 +137,10 @@ function Posture.read(state, data)
         state.car, state.seat = car, seat > 1 and seat or nil
     elseif object > 2047 then state.carry = object - 2047
     elseif object > 63 then state.bed = object - 63
-    elseif object > 0 then return end
+    elseif object > 0 then
+        if object > leans then return end
+        state.tend = object
+    end
     local lift = n[6] * 64 + n[7]
     if state.climb then
         local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
@@ -138,8 +152,11 @@ function Posture.read(state, data)
         state.ragdoll = true
         if n[8] > 1 then state.impact = (n[8] - 1) / 4 end
     end
+    -- Somebody unconscious can lie on a stretcher, but in no other bed.
+    local down = state.ragdoll and not Numbers.lying(state)
     if state.sitting and (state.carry or state.bed)
-        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed)
+        or (lift > 0 or down) and (state.sitting or state.bed or state.tend)
+        or lift > 0 and state.ragdoll and state.bed
         or state.pose and chosen(state) ~= state.pose then return end
     return state
 end

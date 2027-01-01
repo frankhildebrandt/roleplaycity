@@ -6,6 +6,7 @@
 #include "figure_shape.hpp"
 #include "body_shape.hpp"
 #include "clipping.hpp"
+#include "girth.hpp"
 #include "glb.hpp"
 #include "head_field.hpp"
 #include "gpu/mesh_image.hpp"
@@ -505,6 +506,13 @@ void bindRig(sol::state& lua) {
     cloth::bind(lua);
     lua.set_function("growHair", growHair);
     lua.set_function("findClipping", findClipping);
+    lua.set_function("girth", [](const Pose& pose, const sol::table& worn, const std::string& from, const std::string& to,
+                                 float start, float stop, int rows, int sides) {
+        std::vector<const SkinMesh*> meshes;
+        for (std::size_t i = 1; i <= worn.size(); ++i)
+            meshes.push_back(worn.get<SkinMesh*>(i));
+        return sol::as_table(girth(pose, meshes, from, to, start, stop, rows, sides));
+    });
     lua.set_function("outfitLodLoad", outfitLodLoad);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel, "load", &InkLoader::load);

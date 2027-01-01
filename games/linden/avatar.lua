@@ -13,6 +13,7 @@ local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
 local prop = require("games.linden.devices.prop")
 local Interactions = require("games.linden.character.interactions")
+local Tend = require("games.linden.aid.tend")
 local Ragdoll = require("games.linden.character.ragdoll")
 local Rest = require("games.linden.rest.pose")
 local Influence = require("games.linden.influence")
@@ -22,6 +23,8 @@ local Gear = require("games.linden.diving.gear")
 local Appearance = require("games.linden.gear.appearance")
 local Slots = require("games.linden.gear.slots")
 local Straps = require("games.linden.gear.straps")
+local push = require("games.linden.aid.litter.grip")
+local Bandage = require("games.linden.aid.bandage")
 local pilot = require("games.linden.character.tops").procedural
 local Fitting = require("games.linden.character.fitting")
 local Outfit = require("games.linden.character.outfit")
@@ -32,7 +35,7 @@ local packed = 0.3 -- share of its swing that long hair keeps between the back a
 
 -- Keep the same transition distances across outfits, cameras and shadow passes.
 function Avatar.new(id)
-    return setmetatable({lodId = id, want = {}}, Avatar)
+    return setmetatable({lodId = id, want = {dressed = false}}, Avatar)
 end
 
 -- A fastening changes neither the fitted meshes nor the current step, grip or seat.
@@ -79,7 +82,7 @@ local function embody(self, look, pose, loose, width)
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
     self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
-    self.interactions = Interactions.new(pose, look)
+    self.interactions, self.tend = Interactions.new(pose, look), Tend.new(pose)
     self.ragdoll, self.rest = Ragdoll.new(pose, look), Rest.new()
 end
 
@@ -92,6 +95,7 @@ local function dress(self, fitting, bagged)
     end
     Photos.release(self.parts)
     self.parts, self.batch = parts, SkinBatch.new()
+    self.bandage = look.dressed and Bandage.wrap(fitting.pose, parts) or nil
     self.shaved = bagged and self.shaved or not BodyHair.any(look)
     local loose, width = nil, 0
     for i in ipairs(parts) do
@@ -172,7 +176,7 @@ local function ready(jobs)
 end
 
 -- Everything besides the bags that decides about the clothes of a figure.
-local reasons = {"code", "duty", "kit", "gear", "ink", "studio"}
+local reasons = {"code", "duty", "kit", "gear", "ink", "studio", "dressed"}
 
 local function same(want, worn, except)
     for _, key in ipairs(reasons) do
@@ -195,7 +199,7 @@ local function resolve(player, want, straps, covered)
     end
     if want.duty then look = require("games.linden.duty.appearance").dress(look, want.duty, want.kit) end
     if want.gear then Gear.fit(look) end
-    look.straps, look.studio, look.picking = straps, want.studio, player.region ~= nil
+    look.straps, look.studio, look.picking, look.dressed = straps, want.studio, player.region ~= nil, want.dressed
     return look
 end
 
@@ -235,6 +239,8 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit, patien
     local want, straps = self.want, Straps.needed(player.state.gear)
     want.code, want.duty, want.kit = player.state.look, Ranks.uniform(player.state.duty), player.kcpd or KCPD.kit(player)
     want.gear, want.ink, want.studio = player.state.tank ~= nil, player.ink, player.studio
+    -- A swimmer's state has no room for the bandage, so it stays as it was on the way in.
+    if not player.state.depth then want.dressed = player.state.dressed == true end
     local jobs = player.cropCode == want.code and player.cropJobs
     local waiting = jobs and not immediate and (deferFit or not ready(jobs)
         or player.cropSkin and not Wardrobe.available(player.cropSkin, player.ink, true))
@@ -263,6 +269,8 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit, patien
     if self.hem then self.hem:update(self.batch, motion, player.speed) end
     motion.ground = motion.root.ground + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
+    self.tend:apply(player, time, motion)
+    push(motion, player, world)
     self.rest:apply(player, time, motion, layer)
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil
@@ -297,6 +305,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
                   player.wetness and player.wetness.amount or 0, owner)
     self.batch:draw(renderer, not distance or distance < 7, pilot and distance or nil, self.lodId, self.referenceLod)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
+    if self.bandage and not self.studio then Bandage.draw(renderer, self.pose, self.bandage) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)

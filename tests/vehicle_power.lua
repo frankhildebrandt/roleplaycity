@@ -3,9 +3,9 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 local Power = require("games.linden.vehicles.power")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
-local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420}
+local masses = {1190, 1120, 1860, 1710, 2290, 2240, 1850, 6480, 8920, 1260, 1480, 90, 97, 178, 272, 1420, 5150}
 local kinds = {"petrol", "petrol", "electric", "diesel", "electric", "diesel", "petrol",
-               "diesel", "diesel", "petrol", "petrol", "pedal", "electric", "petrol", "petrol", "petrol"}
+               "diesel", "diesel", "petrol", "petrol", "pedal", "electric", "petrol", "petrol", "petrol", "diesel"}
 
 -- Cars drive in vehicles/dynamics. Here they run along a line with a fixed grip to compare all engines alike.
 local function new(kind, speed, gear)

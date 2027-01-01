@@ -85,7 +85,7 @@ interpoliert. Die Dämpfung des frei beweglichen Rades wird implizit gelöst.
 
 ## Prüfen
 
-`luajit tests/suspension.lua` prüft alle 16 Modelle, die Summe der Radlasten,
+`luajit tests/suspension.lua` prüft alle 17 Modelle, die Summe der Radlasten,
 Masseänderung, Lastwechsel, eine einseitige 115-mm-Kante, Kontaktverlust,
 Anschläge und das Ausschwingen. Auf derselben welligen Strecke vergleicht der
 Test 30, 60, 120 und 144 Hz mit 240 Hz. Die größte zulässige Abweichung bei

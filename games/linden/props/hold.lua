@@ -26,6 +26,8 @@ local function overlap(body, x, z, yaw, box)
        and 2*abs(dx*v+dz*u) < body.d + b*box.w + a*box.d
 end
 
+Hold.overlap = overlap
+
 function Hold.new(body, player, world)
     local ignore = {[body.item] = true}
     for _, child in ipairs(body.children) do ignore[child] = true end

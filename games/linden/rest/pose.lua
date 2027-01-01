@@ -123,6 +123,8 @@ function Pose:apply(player, time, motion, layer)
     local changed = self:choose(player, motion, layer)
     posture(self, motion, changed and 1 - self.settled.trunk[19] or 1)
     self:place(motion, bed and self or motion)
+    -- A stretcher leans with the road, its feet point the other way.
+    if self.bed.pitch then motion.pose:turn("pelvis", -self.bed.pitch * motion.lying, 0, 0) end
     if changed then motion:shift(self.settled:lie(motion)) end
     motion:look(motion.lying)
 end

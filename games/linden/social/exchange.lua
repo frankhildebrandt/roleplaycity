@@ -4,6 +4,7 @@ local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
 local Whitelist = require("games.linden.klint.airport.whitelist")
+local Aid = require("games.linden.aid")
 local Combat = require("games.linden.combat")
 local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
@@ -96,6 +97,7 @@ local function withdraw(self, sender, recipient, reason)
 end
 
 function Exchange:interrupt(player)
+    Aid.stop(self, player, "moved")
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end
@@ -368,6 +370,8 @@ local function linden(self, player, data)
         Economy.receive(self, player, data:sub(6))
     elseif data:sub(1, 4) == "arm " then
         Combat.receive(self, player, data:sub(5))
+    elseif data:sub(1, 4) == "aid " then
+        Aid.receive(self, player, data:sub(5))
     elseif data == "roof" then
         require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     else
@@ -381,7 +385,7 @@ end
 function Exchange:receive(player, data)
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
-    if player.economy and player.economy.rest > 0 then return end
+    if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
     if player.phone then phone(self, player, data) end
 end

@@ -16,7 +16,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
 | **Z** | Zündung aus- und einschalten, auf einer US-Tastatur **Y**. Beim Einsteigen läuft der Motor von selbst an. |
 | **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
-| **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
+| **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. Im [Rettungswagen](erste-hilfe.md#rettungswagen) Blaulicht und Martinshorn. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).
 
@@ -51,10 +51,12 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
 | LH-45 bis LH-64 | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
 | LH-65 und LH-66 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
+| LH-67 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
+| LH-68 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
-Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
+Bis auf die Rettungswagen stehen die Wagen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
 
 ## Mitfahren
 
@@ -65,7 +67,7 @@ sobald diese Person am Steuer sitzt.
 
 | Modell | Plätze |
 | --- | ---: |
-| Lindenkai 4, Reetwerft Luv S, Sielwerk Vesper, Sielwerk Förde | 4 |
+| Lindenkai 4, Reetwerft Luv S, Sielwerk Vesper, Sielwerk Förde, Boddengut 72 R | 4 |
 | Kliffwerk Skar | 5 |
 | Sielwerk Tide | 7 |
 | Dünensprung 86, der Linienbus | 19 |

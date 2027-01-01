@@ -18,7 +18,7 @@ p.economy.hunger, p.economy.thirst = Needs.hunger-1, Needs.thirst-1
 f:advance(1)
 assert(Needs.recovery == 120 and p.economy.rest == 120 and inbox.paused and not other.paused)
 local profile = assert(Game.profile.encode(p))
-local bad, changes = profile:gsub("%-:0:0:120:", "-:0:0:121:", 1)
+local bad, changes = profile:gsub("%-:0:0:120:", "-:0:0:601:", 1)
 assert(changes == 1 and not Game.profile.restore(sim.world, Game.spawn(3, p.name), {}, bad, Game.radius))
 assert(not inbox.line and not other.line and not p.state.device)
 assert(not p.call and not peer.call and Game.voice.gain(sim.world, p, peer) == 0)

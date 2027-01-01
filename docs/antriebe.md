@@ -30,6 +30,7 @@ und 1.600 kg Ladung angesetzt. Füllstand und Umbauten ändern die Masse im Spie
 | 14 | Fährliebe 50 | 178 | Benzin | 5,5 l | 3 | 8,92 |
 | 15 | Wattfalke 72 | 272 | Benzin | 16 l | 6 | 5,32 |
 | 16 | Kliffwerk Orkan | 1.420 | Benzin | 72 l | 6 | 3,44 |
+| 17 | Boddengut 72 R | 5.150 | Diesel | 120 l | 6 | 3,91 |
 
 Bei den Zweirädern fasst die letzte Spalte die festen Antriebsstufen zusammen. Beim
 Fahrrad dreht sich das Rad pro Kurbelumdrehung 2,5-mal. Der E-Scooter hat einen Radnabenmotor.

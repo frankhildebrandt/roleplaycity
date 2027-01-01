@@ -50,7 +50,8 @@ Dreher.
 | Kliffwerk Orkan | 2,6 s | 280 km/h, gedrosselt | 21 m | 1,24 g |
 
 Gemessen auf ebener, trockener Straße in der Werksausstattung. Lkw und Bus enden bei 95 km/h und stehen aus 90 km/h
-nach gut 26 m. Bei Regen kommen je nach Modell drei bis fünf Meter dazu. Die Bremswege sind bewusst kürzer als bei
+nach gut 26 m. Der Rettungswagen braucht 13 Sekunden auf 100 km/h, fährt 135 km/h und steht aus 100 km/h nach 28 m.
+Bei Regen kommen je nach Modell drei bis fünf Meter dazu. Die Bremswege sind bewusst kürzer als bei
 einem echten Auto, damit du im Stadtverkehr noch vor der Kreuzung zum Stehen kommst.
 
 ## Drosselung bei 280 km/h

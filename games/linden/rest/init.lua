@@ -3,11 +3,13 @@ local Levels = require("games.linden.levels")
 local Hotels = require("games.linden.klint.hotels.sites")
 local HomeBeds = require("games.linden.klint.homes.beds")
 local Projects = require("games.linden.klint.projects")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Rest = {}
 local radius, reach = 0.32, 0.85
 
 function Rest.get(world, id)
     if type(id) ~= "number" then return end
+    if id > Numbers.beds then return world and world.litters and world.litters:bed(id) end
     local objects = world and world.objects
     local guest = objects and objects.hotelBeds
     return guest and guest[id] or objects and HomeBeds.get(objects,id) or Beds.list(world)[id]
@@ -33,7 +35,7 @@ function Rest.nearest(world, player, players)
     local beds = hotel and hotel[n] or world.objects and HomeBeds.near(world.objects, player) or Beds.list(world)
     world = Levels.view(world, state.floor)
     local nearest, best = nil, reach^2
-    for _, bed in ipairs(beds) do
+    local function consider(bed)
         local u, v = bed:localPoint(player)
         local dx = math.max(0, math.abs(u) - bed.halfWidth)
         local dz = math.max(0, math.abs(v) - bed.halfLength)
@@ -41,6 +43,10 @@ function Rest.nearest(world, player, players)
         if distance < best and reachable(world, bed, player.x, player.z) then
             nearest, best = bed, distance
         end
+    end
+    for _, bed in ipairs(beds) do consider(bed) end
+    for _, bed in ipairs(world.litters and world.litters:beds() or {}) do
+        if bed.litter.floor == (state.floor or 0) then consider(bed) end
     end
     if not nearest then return end
     for _, other in pairs(players) do
@@ -96,6 +102,7 @@ end
 -- Only change ownership after both the furniture and the destination are valid.
 function Rest.use(world, player, players)
     local state = player.state
+    if Numbers.lying(state) then return world.litters:rise(player) end
     if state.bed then
         local bed = Rest.get(world, state.bed)
         local spot = bed and exit(Levels.view(world, state.floor), bed, player, players)
@@ -105,6 +112,7 @@ function Rest.use(world, player, players)
     else
         local bed = Rest.nearest(world, player, players)
         if not bed then return false end
+        if bed.litter then return world.litters:lay(bed.litter, player) end
         player.standing = {x = player.x, z = player.z, yaw = player.yaw}
         player.x, player.z = bed:point(bed:lane(player), 0)
         state.bed, player.yaw = bed.id, bed.yaw

@@ -71,6 +71,15 @@ for index in ipairs(Catalog) do
     assert(copy.influence == index and copy.duty == 3 and copy.car == 5 and copy.walk == 4 and copy.emote == 7)
 end
 assert(Posture.encode({influence = 2}) == ":0000000002" and Posture.encode({}) == "")
+-- A bandage shares that symbol, so it shows with and without an effect, in a seat and with a way of sitting.
+for _, effect in ipairs({0, 1, #Catalog}) do
+    for _, seat in ipairs({1, 3}) do
+        local state = {floor = 0, mode = 2, wave = 0, sitting = true, look = p.state.look, car = 68, dressed = true,
+                       influence = effect > 0 and effect or nil, legPose = seat}
+        local copy = assert(Game.state.decode(Game.state.encode(state)))
+        assert(copy.dressed and copy.influence == state.influence and copy.car == 68 and (copy.legPose or 1) == seat)
+    end
+end
 -- A chosen way of sitting follows in a symbol of its own, with or without an effect.
 for _, seat in ipairs({2, 3}) do
     for _, effect in ipairs({0, 2}) do

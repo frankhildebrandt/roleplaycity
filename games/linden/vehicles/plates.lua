@@ -30,7 +30,10 @@ return function(g, id, spec)
         glyph(g, side, -0.137, "456", y, z)
         glyph(g, side, -0.062, "23567", y, z)
         glyph(g, side, 0.023, "7", y, z)
-        glyph(g, side, 0.104, digits[math.floor(id/10)], y, z)
-        glyph(g, side, 0.183, digits[id%10], y, z)
+        -- Cars beyond the first hundred need a third digit, which moves the others closer together.
+        local step = id > 99 and 0.064 or 0.079
+        for place = id > 99 and 2 or 1, 0, -1 do
+            glyph(g, side, (id > 99 and 0.215 or 0.183) - place*step, digits[math.floor(id/10^place)%10], y, z)
+        end
     end
 end

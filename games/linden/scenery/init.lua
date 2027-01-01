@@ -32,6 +32,7 @@ local Dockyards = require("games.linden.places.docks.scenery")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
 local Homes = require("games.linden.klint.homes.access")
+require("games.linden.aid.litter.draw")
 local owns = require("games.linden.scenery.owns")
 local Scenery = {
     fixedLights = true,
@@ -61,7 +62,8 @@ function Scenery.beacon(renderer, player, climate)
     Scanner.light(renderer)
 end
 
-function Scenery.update(world, time)
+function Scenery.update(world, time, actors)
+    if world.litters and actors then world.litters:follow(actors, time) end
     if world.objects then
         local previous = world.doorTime
         Motion.display(world, time)

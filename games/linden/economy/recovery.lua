@@ -1,8 +1,11 @@
 local Atlas = require("games.linden.island.atlas")
 local Airfield = require("games.linden.klint.airport.airfield")
 local Ladder = require("games.linden.walkways.ladder")
+local Medics = require("games.linden.aid.medics")
+local Needs = require("games.linden.economy.needs")
 local Shore = require("games.linden.diving.shore")
 local Levels = require("games.linden.levels")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Rest = require("games.linden.rest")
 local Seats = require("games.linden.seats")
 local place = require("games.linden.character.position")
@@ -25,6 +28,8 @@ local function release(sim, player)
     local world, state = sim.world, player.state
     if player.flight then require("games.linden.admin.flight").land(sim, player, true) end
     if world.props then world.props:leave(player) end
+    -- Nobody falls off a stretcher.
+    if Numbers.lying(state) then return end
     if state.depth or player.wading then
         Shore.rescue(world, player, sim.game.radius)
     elseif state.car then
@@ -53,18 +58,35 @@ function Recovery.collapse(exchange, player)
     state.lift, player.vertical, player.down, state.impact, state.ragdoll = nil, nil, nil, nil, true
 end
 
--- Replicate only the existing prone pose. The countdown and its cause belong to the owner.
-function Recovery.asleep(exchange, player)
+-- The countdown for the owner. With the clinic on duty a second number tells when getting up alone is possible.
+function Recovery.countdown(player)
+    local rest, faint = player.economy.rest, player.faint
+    if not (faint and faint.served) then return "econ sleep " .. rest end
+    return ("econ sleep %d %d"):format(rest, math.max(0, Needs.recovery - faint.lying))
+end
+
+-- Somebody who left while unconscious comes back to the same countdown. What caused it is forgotten.
+function Recovery.resume(player)
+    local rest = player.economy.rest
+    local served = rest > Needs.recovery
+    player.faint = player.faint or {served = served, lying = served and Needs.rescue - rest or 0}
+end
+
+-- Replicate only the existing prone pose. The countdown and its cause belong to the owner. It leaves the clinic time
+-- to arrive if somebody there is on duty.
+function Recovery.asleep(exchange, player, cause)
     local sim = exchange.sim
+    player.faint = {cause = cause, served = Medics.ready(sim, player), lying = 0}
+    if player.faint.served then player.economy.rest = Needs.rescue end
     Recovery.collapse(exchange, player)
     player.economy.revision = Record.next(player.economy)
     if sim.profiles then sim.profiles:save(player) end
-    exchange.send(player.id, "econ sleep " .. player.economy.rest)
+    exchange.send(player.id, Recovery.countdown(player))
 end
 
 function Recovery.awake(exchange, player)
     player.state.ragdoll, player.move = nil, nil
-    clearSpot(exchange.sim, player, player, player.state.floor)
+    if not Numbers.lying(player.state) then clearSpot(exchange.sim, player, player, player.state.floor) end
     if exchange.sim.profiles then exchange.sim.profiles:save(player) end
     exchange.send(player.id, "econ wake")
 end

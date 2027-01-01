@@ -1,6 +1,7 @@
 local Beds = require("games.linden.rest")
 local Catalog = require("games.linden.postures.catalog")
 local Levels = require("games.linden.levels")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Slots = require("games.linden.gear.slots")
 local Support = require("games.linden.postures.support")
 local Postures = {catalog = Catalog, seat = {}, bed = {}}
@@ -10,9 +11,10 @@ for id = 1, 63 do
     if pose then table.insert(Postures[pose.support], id) end
 end
 
--- The kind of furniture that carries somebody, or nothing for people on their feet and in vehicles.
+-- The kind of furniture that carries somebody, or nothing for people on their feet, in vehicles and on stretchers, which
+-- leave no choice.
 function Postures.kind(state)
-    return state.bed and "bed" or state.sitting and not state.car and "seat" or nil
+    return state.bed and not Numbers.lying(state) and "bed" or state.sitting and not state.car and "seat" or nil
 end
 
 -- The pose somebody has changed to, as long as it belongs to what carries them now.

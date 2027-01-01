@@ -2,6 +2,7 @@ local Gear = require("games.linden.gear")
 local Hold = require("games.linden.props.hold")
 local Solver = require("games.linden.props.solver")
 local Acts = require("games.linden.activities")
+local Litters = require("games.linden.aid.litter")
 local Levels = require("games.linden.levels")
 local Props = {}
 Props.__index = Props
@@ -19,6 +20,7 @@ end
 
 -- A player can back away if a tipping object lands against their shoes.
 function Props:contact(player, box, x, z)
+    if box.litter then return Litters.passes(player, box.litter, x, z) end
     local d = self.world.dynamic
     local body = d.list[d.ids[box.object]]
     if not body then return false end
@@ -58,6 +60,11 @@ function Props:use(player)
     if state.sitting or state.bed or state.device or state.ragdoll or state.activity or state.lift
         or state.floor > 2 then return false end
     local hold = self.holds[player]
+    if hold and hold.litter then
+        if hold.litter.stage ~= "push" then return false end
+        hold:release()
+        return true
+    end
     if hold then
         if not hold:clear(player.x, player.z, player.yaw, hold.turn) then return false end
         Acts.begin(player, 4)
@@ -88,7 +95,7 @@ end
 
 function Props:rotate(player)
     local hold = self.holds[player]
-    if not hold or player.state.activity then return false end
+    if not hold or hold.litter or player.state.activity then return false end
     local angle = hold.turn + math.pi/4
     if not hold:arc(player.yaw, angle) then return false end
     hold.turn = angle % (math.pi*2)
@@ -100,6 +107,7 @@ end
 function Props:leave(player)
     local hold = self.holds[player]
     if not hold then return end
+    if hold.litter then return hold:release() end
     player.state.carry, self.holds[player] = nil, nil
     hold.body.held = nil
     self.solver:wake(hold.body)
@@ -116,7 +124,8 @@ function Props:step(dt)
     for player, hold in pairs(self.holds) do
         local state, body = player.state, hold.body
         local elapsed = 1.5 - (state.remaining or 0)
-        if hold.lowering then
+        if hold.litter then -- The crew moves it, see aid/litter/crew.lua.
+        elseif hold.lowering then
             hold:place(1.05 + (body.h/2 + 0.07 - 1.05) * smooth(elapsed/0.75))
             if elapsed >= 0.83 then self:leave(player) end
         elseif elapsed >= 0.64 then

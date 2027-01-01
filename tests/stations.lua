@@ -106,7 +106,7 @@ for _, target in pairs(Atlas.targets) do
 end
 for _, car in ipairs(fleet.list) do
     assert(not Forecourts.paved(car.x, car.z, car.spec.extent))
-    assert(not Stations.nearest(car) and not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw))
+    assert(not Stations.nearest(car) and not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw), "Car " .. car.id)
 end
 require("tests.stations_drive")(world)
 require("tests.stations_models")

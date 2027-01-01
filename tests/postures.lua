@@ -1,8 +1,10 @@
 local Beds = require("games.linden.rest.beds")
 local Furniture = require("games.linden.postures.furniture")
 local Game = require("games.linden")
+local Influence = require("games.linden.influence.catalog")
 local Levels = require("games.linden.levels")
 local Look = require("games.linden.character.look")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Posture = require("games.linden.posture")
 local Postures = require("games.linden.postures")
 local Support = require("games.linden.postures.support")
@@ -35,6 +37,37 @@ local function trip(extra)
     return Game.state.decode(Game.state.encode(state(extra)))
 end
 
+-- The bandage on the arm shares a symbol with the effect and has to get along with every pose and weapon.
+local function bandaged()
+    local places = {{}, {bed = Numbers.beds + 1}, {bed = Numbers.beds + 1, ragdoll = true}, {carry = Numbers.loads + 1}, {tend = 2}}
+    for legs = 1, 3 do places[#places+1] = {sitting = true, car = 3, legPose = legs} end
+    for _, kind in ipairs({"seat", "bed"}) do
+        for _, id in ipairs(Postures[kind]) do
+            places[#places+1] = {sitting = kind == "seat", bed = kind == "bed" and 7 or nil, pose = id}
+        end
+    end
+    for _, place in ipairs(places) do
+        for influence = 0, #Influence do
+            for weapon = 0, 1 do
+                local from = state(place)
+                from.dressed, from.influence = true, influence > 0 and influence or nil
+                from.weapon = weapon > 0 and weapon or nil
+                local code = Posture.encode(from)
+                assert(#code <= 14, "The bandage takes the symbol of the shackles")
+                local copy = assert(Game.state.decode(Game.state.encode(from)))
+                assert(copy.dressed and copy.influence == from.influence and copy.weapon == from.weapon)
+                for _, name in ipairs({"pose", "bed", "carry", "tend", "car", "legPose", "ragdoll"}) do
+                    local sent = from[name]
+                    if name == "legPose" and sent == 1 then sent = nil end
+                    assert(copy[name] == sent, name)
+                end
+                from.dressed = nil
+                assert(not Game.state.decode(Game.state.encode(from)).dressed)
+            end
+        end
+    end
+end
+
 local function codec()
     for _, id in ipairs(Postures.seat) do
         local copy = assert(trip({sitting = true, pose = id, legPose = 3, device = 1, influence = 2}))
@@ -48,9 +81,10 @@ local function codec()
         assert(not trip({sitting = true, pose = id}).pose)
     end
     for pose = 2, 3 do assert(trip({sitting = true, legPose = pose}).legPose == pose) end
+    bandaged()
     local symbols = require("games.linden.symbols")
     for id = 4, 63 do
-        for _, place in ipairs({{sitting = true}, {bed = 7}, {}, {sitting = true, car = 2}}) do
+        for _, place in ipairs({{sitting = true}, {bed = 7}, {bed = Numbers.beds + 1}, {}, {sitting = true, car = 2}}) do
             local code = Posture.encode({sitting = place.sitting, bed = place.bed, car = place.car, legPose = 2}):sub(2, -2)
             local pose = Postures.catalog[id]
             local right = pose and pose.support == Postures.kind(place)

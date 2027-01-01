@@ -44,13 +44,13 @@ local function read(fields, code, start, width, fit)
     return n == 0
 end
 
--- Tell whether a model takes a part. Cycles only wear paint, electric cars have nothing to burn, and lorries and buses
--- carry neither wings nor skirts.
+-- Tell whether a model takes a part. Cycles only wear paint, electric cars have nothing to burn, and lorries, buses
+-- and ambulances carry neither wings nor skirts.
 function Tuning.takes(spec, key)
     local kind = kinds[spec]
     if spec.cycle then return key == "paint" or key == "accent" end
     if Parts.combustion[key] then return profiles[kind].idle > 0 end
-    if key == "spoiler" or key == "kit" then return kind ~= 8 and kind ~= 9 end
+    if key == "spoiler" or key == "kit" then return kind ~= 8 and kind ~= 9 and kind ~= 17 end
     return true
 end
 

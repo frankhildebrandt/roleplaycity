@@ -10,7 +10,7 @@ local Actions = {}
 
 function Actions.busy(player)
     local s = player.state
-    return s.car or s.carry or s.bed or s.ragdoll or s.activity or s.climb or s.lift
+    return s.car or s.carry or s.bed or s.ragdoll or s.activity or s.climb or s.lift or s.tend
 end
 
 function Actions.handsBusy(player)

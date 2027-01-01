@@ -96,7 +96,8 @@ end
 -- Step into the bus and go along the aisle to the seat.
 local function board(self, t)
     local place, entry = self.last, self.entry
-    local points = {{self.door.x, self.door.z}, {aisle, entry.z}, {aisle, place.z}, {place.x, place.z}}
+    local way = place.aisle or aisle
+    local points = {{self.door.x, self.door.z}, {way, entry.z}, {way, place.z}, {place.x, place.z}}
     local total, lengths = 0, {}
     for i = 2, #points do
         lengths[i] = math.sqrt((points[i][1] - points[i-1][1])^2 + (points[i][2] - points[i-1][2])^2)

@@ -1,0 +1,83 @@
+# Erste Hilfe
+
+Wer bewusstlos am Boden liegt oder verletzt humpelt, braucht Hilfe. Geh nah heran, schau die Person an und drücke **F**. Deine Figur kniet sich hin und untersucht sie zwei Sekunden lang. Danach siehst du, was ihr fehlt und was du tun kannst.
+
+![Untersuchung mit den möglichen Maßnahmen](erste-hilfe/untersuchung.png)
+
+## Was du tun kannst
+
+| Maßnahme | Wer | Dauer | Material | Wirkung |
+| --- | --- | ---: | --- | --- |
+| Blutung stillen | Alle | 4 s | Keins | Die Wunde hört auf zu bluten und kann heilen |
+| Verband anlegen | Alle | 6 s | Ein Verband | Stoppt die Blutung, die Wunden heilen doppelt so schnell |
+| Wiederbeleben | Klinik im Dienst | 8 s | Defibrillator, bleibt erhalten | Die Person kommt sofort zu sich |
+| Überdosis behandeln | Klinik im Dienst | 8 s | Keins | Beendet den Rausch und die Bewusstlosigkeit |
+| Auf die Trage legen | Klinik im Dienst | 4 s | Eine freie [Trage](#trage) direkt daneben | Hebt eine bewusstlose Person auf die Trage |
+| Wunden versorgen | Klinik im Dienst | 15 s | Nur in einer der beiden Kliniken | Heilt alle Verletzungen |
+
+Ein Schritt, ein Treffer, das Telefon oder ein zweiter Druck auf **F** bricht die Hilfe ab. Ein Verband ist erst verbraucht, wenn er sitzt. Pro Person hilft immer nur eine andere.
+
+Der Verband ist danach für alle als weiße Binde am linken Unterarm zu sehen, auch über dem Ärmel. Er verschwindet, sobald die Wunden verheilt sind.
+
+Dich selbst verbindest du über **Tab** oder eine Taste der [Schnellleiste](wirtschaft.md#schnellleiste). Bleib dabei stehen.
+
+**Verband** (12 €) und **Defibrillator** (390 €) gibt es am Empfang des Krankenhauses in Lindenholm und des East Cut Medical Center auf Klint. Denselben Verband verkaufen auch die [Lindwurm-Apotheke](lindwurm.md) und [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten). Dort gibt es außerdem [Wundsalbe](waffen.md#verletzungen-versorgen), die zusätzlich zum Verband wirkt.
+
+## Was die Untersuchung zeigt
+
+Alle erkennen, wie schwer jemand verletzt ist, ob die Wunde blutet und ob ein Verband sitzt. Wer für die [Klinik im Dienst](dienst.md) ist, sieht zusätzlich die Zahl der Schusswunden, Stichwunden und Prellungen sowie die Ursache einer Bewusstlosigkeit: Verletzungen, Überdosis oder Erschöpfung. Die Klinik erkennt auch Berauschte am Gang und kann sie untersuchen. Den Namen der Person nennt die Untersuchung nicht.
+
+## Bewusstlos
+
+Ist niemand von der Klinik im Dienst und bei Bewusstsein, wachst du wie bisher nach **zwei Minuten** auf.
+
+Ist jemand im Dienst, bleibst du bis zu **zehn Minuten** liegen, damit Hilfe kommen kann. Nach zwei Minuten kannst du mit **E** selbst aufstehen. Es zählt die Zeit, die du online bist. Auf dem Bildschirm steht, was gerade möglich ist.
+
+Warst du durch Verletzungen bewusstlos, bist du danach noch **schwer verletzt** und kannst nur gehen. Ein Teil der Verletzung bleibt, bis die Klinik dich versorgt, längstens 15 Minuten. Nach einer Überdosis oder Erschöpfung bleibt nichts zurück.
+
+Hilfe holt ihr im Spiel selbst: Wer jemanden findet, ruft die [Hotline](jobs.md#hotline) an. Eine automatische Meldung an die Klinik gibt es bewusst nicht.
+
+## Trage
+
+![Die Trage mit einer verbundenen Person](erste-hilfe/trage.jpg)
+
+In jedem Rettungswagen liegt eine Trage. Die Klinik im Dienst bedient sie mit **E**, am Gamepad mit **X**.
+
+1. Geh ans Heck des stehenden Wagens und drücke **E**. Die Türen gehen auf, die Trage rollt heraus und du schiebst sie vor dir her.
+2. Stell sie mit **E** oder **F** neben der Person ab.
+3. Bewusstlose untersuchst du mit **F** und wählst **Auf die Trage legen**. Alle anderen legen sich selbst mit **E** darauf.
+4. Mit **E** am Griff schiebst du wieder los. Am Heck des Wagens lädt **E** die Trage samt Person ein.
+
+Beim Schieben gehst du langsamer und drehst dich träger. Türen öffnest du mit **E**, ohne loszulassen. Wer wach auf der Trage liegt, steht mit **E** auf, im Wagen nur im Stand. Wer bewusstlos darauf liegt, wacht nach den [üblichen Fristen](#bewusstlos) dort auf und bleibt liegen.
+
+Eine vergessene Trage steht nach zehn Minuten wieder in ihrem Wagen.
+
+## Rettungswagen
+
+![Rettungswagen vor der Klinik Lindenholm](erste-hilfe/rettungswagen.jpg)
+
+**LH-68** steht neben der Klinik Lindenholm, **LH-67** vor dem East Cut Medical Center auf Klint. Ans Steuer darf nur die Klinik im Dienst. Andere fahren mit, sobald jemand am Steuer sitzt.
+
+Neben dem Beifahrersitz gibt es zwei Plätze im Krankenraum hinter der Schiebetür rechts. Wer dort sitzt, behandelt die Person auf der Trage auch während der Fahrt. **E** untersucht sie, **F** bricht ab. Zum Versorgen der Wunden müsst ihr in die Klinik.
+
+**N** schaltet das Blaulicht ein, beim zweiten Druck das Martinshorn dazu und beim dritten beides aus. Steigt die Person am Steuer aus, verstummt das Horn und das Blaulicht bleibt an. Mit **O → Effekte → Blitzlicht: Gedämpft** leuchtet es ruhig.
+
+## Noch nicht umgesetzt
+
+Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Klinik bezahlt ihr Material bisher aus der eigenen Tasche.
+
+## Regeln und Übertragung
+
+- [measures.lua](../games/linden/aid/measures.lua) enthält Dauer, Material und Berechtigung jeder Maßnahme.
+- [Der Server](../games/linden/aid/init.lua) prüft bei Beginn und am Ende, ob die Maßnahme möglich ist, und währenddessen Abstand, Etage und Sichtlinie. Die Ursache und die Art der Wunden schickt er nur an die Klinik. Der [Hinweis auf dem Bildschirm](../games/linden/aid/prompt.lua) nutzt dieselbe [Reichweitenprüfung](../games/linden/aid/reach.lua).
+- Blutung, Verband und bleibende Verletzung stehen in [wounds.lua](../games/linden/combat/wounds.lua). Sie gelten wie der [Schaden](waffen.md#was-ein-treffer-bewirkt) bis zum Verlassen des Servers.
+- Die Haltung beim Helfen nutzt im [Figurenzustand](../games/linden/posture.lua) zwei bisher freie Werte des Felds für Betten und Lasten. Ein Verband teilt sich dort das Zeichen mit dem [Rausch](rausch.md).
+- Die [Trage](../games/linden/aid/litter/init.lua) ist ein Bett auf Rädern. Liegen und Schieben belegen eigene [Nummern](../games/linden/aid/litter/numbers.lua) der vorhandenen Felder für Betten und Lasten, deshalb gelten alle Regeln dafür weiter. Ein [Datensatz](../games/linden/replication/stretchers.lua) geht nur bei Änderungen an die Clients. Wo die Trage gerade rollt, [berechnet](../games/linden/aid/litter/track.lua) jeder selbst.
+- Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Fahrgestell und Fahrerhaus teilt sich der Wagen mit dem [Boddengut 72](fahrzeuge-gewerbe.md).
+- Alles zusammen setzt [Protokoll 47](../engine/protocol.lua) voraus.
+
+## Prüfung
+
+`roleplaycity-server test aid` prüft Reichweite, Material, Abbruch, Heilung, beide Fristen und eine Wiederbelebung zwischen zwei Clients über eine lokale Netzwerkverbindung. `roleplaycity test aid` ergänzt Menü, Hinweise und Tasten. `roleplaycity check3d erste-hilfe` legt Bilder der Haltungen und Anzeigen in `build/erste-hilfe` ab.
+
+`roleplaycity-server test litter` spielt einen ganzen Transport durch, erst auf dem Server und dann mit zwei Clients, einem Nachzügler und Martinshorn. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.

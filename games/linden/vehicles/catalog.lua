@@ -11,7 +11,7 @@ local models = {
     Chassis, touring.compact, touring.sedan, touring.wagon, utility.suv, utility.pickup,
     utility.minivan, transit.truck, transit.bus, softtops.roadster, softtops.cabrio,
     cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike,
-    supersport,
+    supersport, transit.ambulance,
 }
 
 -- Brakes in m/s². A limit in m/s is the speed the maker or the law allows. Cycles also name their launch in m/s².
@@ -36,5 +36,6 @@ handling(cycles.scooter, 5.7, 5.55, 2.8)
 handling(cycles.moped, 7.4, 12.5, 3.7)
 handling(cycles.motorbike, 10.5, 60, 7.4)
 handling(supersport, 11.6)
+handling(transit.ambulance, 8.6, 38)
 
 return models

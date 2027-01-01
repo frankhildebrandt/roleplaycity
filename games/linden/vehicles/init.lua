@@ -27,7 +27,7 @@ function Fleet:add(id, kind, pose, yaw)
     local car = {
         id = id, kind = kind, model = pose.model or 1, spec = models[kind],
         x = pose.x, z = pose.z, y = pose.y or self.world:height(pose.x, pose.z),
-        display = pose.display,
+        display = pose.display, base = pose.base,
         yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
         energy = 1, damage = 0, dents = 0, doors = 0, dirt = 0, gear = 0, rpm = 0, boost = 0, nitro = 1,
         braking = false, signal = 0, off = false, locked = false,
@@ -169,6 +169,7 @@ local function park(fleet, car)
     car.gear, car.rpm, car.slip, car.suspension = 0, 0, 0, nil
     car.braking, car.signal, car.off = false, 0, false
     car.burning, car.clock = false, nil
+    if car.horn == 2 then car.horn = 1 end
     if car.tumbling then fleet.loose[car] = true
     else car.speed, car.vx, car.turn = 0, nil, nil end
 end
@@ -278,12 +279,15 @@ end
 -- Submit the lamps of all running cars and the light below them once per frame, before any pass is drawn. Whoever avoids
 -- flashing light sees indicators that stay on.
 function Fleet:lights(renderer, steady)
+    self.steady = steady
     self.lit = steady or Blinkers.lit(self.world.environment)
     local Lights = require("games.linden.vehicles.lights")
     local Underglow = require("games.linden.vehicles.custom.underglow")
     local lamps = self.world.environment and self.world.environment.lamps or 0
     for _, car in pairs(self.list) do
         if car.driver and not car.off then Lights.road(renderer, self.world, car) end
+        local fittings = car.spec.fittings
+        if fittings then fittings.glow(renderer, car, steady, 1.5 + 4 * lamps) end
         if car.burning then Lights.flame(renderer, car) end
         if lamps > 0 and Underglow.lit(car) then Underglow.light(renderer, car, clock.now(), 9 * lamps) end
     end

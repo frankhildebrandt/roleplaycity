@@ -34,6 +34,7 @@
 | Rook Market neben Morrow's an der Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Lebensmittel, Getränke, Rucksack und Einkaufstüte |
 | Rook Market in Mist Wharf auf Klint | Nach dem Eingang rechts an die Kasse | Reiseproviant, Rucksack, Sporttasche und Koffer |
 | [Three Tides Pawn](#beim-pfandleiher) auf Klint | Nach dem Eingang links an die Kasse | Baseballschläger, Brechstange, Rucksack und Aktentasche |
+| Krankenhaus in Lindenholm und East Cut Medical Center auf Klint | Am Empfang | [Verband und Defibrillator](erste-hilfe.md) |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
 ## Taschen und Hände
@@ -65,10 +66,10 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 
 | Größe | Artikel |
 | --- | --- |
-| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola, Verband, Wundsalbe |
+| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola |
 | 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
-| 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole |
-| 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut |
+| 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole, Defibrillator |
+| 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut, Verband, Wundsalbe |
 
 Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder oder auf einen anderen Artikel zum Tauschen. Grün zeigt ein passendes Ziel, Rot eine blockierte Fläche. Bei einem Tausch müssen beide Artikel an ihren neuen Platz passen. Beim Ziehen eines Stapels wandert der ganze Stapel. Auf einer Zeile links oder auf einer Tasche im Raster legst du einen Artikel hinein. Hältst du ihn kurz über einer Zeile, öffnet sie sich und du kannst das Feld wählen. Gleichartige Stapel lassen sich durch Ablegen aufeinander zusammenfassen. **Rechtsklick → Umpacken** nennt alle Ziele, an denen gerade Platz ist. Dort kannst du auch ein einzelnes Stück aus einem Stapel nehmen. Dasselbe geht mit Pfeiltasten und **Eingabe** oder mit Steuerkreuz und **A**. **Esc**, Rechtsklick während des Ziehens und Loslassen außerhalb eines gültigen Ziels brechen ab.
 
@@ -115,7 +116,7 @@ Oben rechts erscheinen nur aktive Hinweise. Hunger und Durst bekommen ab 75 % ei
 
 Kaigold und Roter Priel sind alkoholische Getränke. Hafennebel, Leuchtstaub und Mondflut sind frei erfundene RP-Artikel. Die [Artikelliste](../games/linden/economy/goods.lua) legt Preise, Platzbedarf, Zeit und die jeweilige Geschwindigkeitsgrenze fest. Gewicht zählt nur für den Transport. Ein Rausch dauert je nach Artikel zwei bis dreieinhalb Minuten Spielzeit. **Wirkung** zeigt die Restzeit. Ein weiterer Konsum erfordert eine zusätzliche Bestätigung mit vorausgewähltem **Abbrechen**. Wer trotzdem fortfährt, erhält eine Warnung und wird nach zehn Sekunden bewusstlos. [Gang und Sicht](rausch.md) verändern sich je nach Artikel. Den Gang sehen auch andere.
 
-Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fällt sichtbar zu Boden. Ein Auto hält an, der Sitz wird frei, ein getragenes Möbelstück wird losgelassen und ein Telefonat endet. Während der Erholung kannst du dich weder bewegen noch handeln oder sprechen. Nach **zwei Minuten Onlinezeit** wachst du automatisch auf. Die Wirkung endet und beide Bedürfnisse liegen bei höchstens 65 %. Bei einer Unterbrechung pausieren der Rausch, eine laufende Warnfrist und die Erholung. Meldest du dich nach einer Minute ab, zeigt der Countdown beim Wiederbeitritt noch **1:00 min**.
+Bei 100 % Hunger oder Durst tritt ebenfalls Bewusstlosigkeit ein. Die Figur fällt sichtbar zu Boden. Ein Auto hält an, der Sitz wird frei, ein getragenes Möbelstück wird losgelassen und ein Telefonat endet. Während der Erholung kannst du dich weder bewegen noch handeln oder sprechen. Nach **zwei Minuten Onlinezeit** wachst du automatisch auf. Ist die Klinik im Dienst, bleibt ihr [bis zu zehn Minuten](erste-hilfe.md#bewusstlos) Zeit zu helfen, und nach zwei Minuten stehst du mit **E** selbst auf. Die Wirkung endet und beide Bedürfnisse liegen bei höchstens 65 %. Bei einer Unterbrechung pausieren der Rausch, eine laufende Warnfrist und die Erholung. Meldest du dich nach einer Minute ab, zeigt der Countdown beim Wiederbeitritt noch **1:00 min**.
 
 ## Server und Spielstände
 

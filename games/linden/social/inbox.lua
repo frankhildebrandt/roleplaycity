@@ -13,6 +13,7 @@ local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
 local Jobs = require("games.linden.jobs.inbox")
 local Nearby = require("games.linden.ground.inbox")
+local Aid = require("games.linden.aid.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -162,6 +163,7 @@ function Inbox:receive(data, environment)
     end
     if data:sub(1, 6) == "marks " then return Marks.receive(self, data:sub(7)) end
     if data:sub(1, 6) == "admin " then return require("games.linden.admin.inbox")(self, data:sub(7)) end
+    if data:sub(1, 4) == "aid " then return Aid.receive(self, data:sub(5)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if data:sub(1, 7) == "closet " then return Closet.receive(self, data:sub(8)) end
     if Ink.receive(self, data) then return end

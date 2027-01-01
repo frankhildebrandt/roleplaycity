@@ -1,10 +1,12 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Doors = require("games.linden.vehicles.doors")
 local models = require("games.linden.vehicles.catalog")
+local Ward = require("games.linden.vehicles.transit.ambulance.ward")
 local Seating = {}
 
 -- Every seat names the floor point below the hips, like seatX, seatY and seatZ of a model, and how the legs lie:
 -- "stretched" in front of the dashboard, "bent" on a rear bench, "upright" on a chair. The first seat drives.
+-- A seat behind a door of the other side names that side, and the aisle on the way to it.
 local function seat(x, y, z, legs)
     return {x = x, y = y, z = z, legs = legs}
 end
@@ -50,13 +52,23 @@ local rows = {
         return bench(seats, spec.seatY + 0.017, 1.268, {0.455, -0.455, 0})
     end,
     [9] = saloon,
+    -- The attendants of an ambulance sit beside the stretcher and use the sliding door on the right.
+    [17] = function(spec)
+        local seats = front(spec)
+        for _, z in ipairs(Ward.seats) do
+            local place = seat(Ward.seatX, spec.floorY - 0.015, z + 0.035, "upright")
+            place.side, place.aisle = 1, -0.3
+            seats[#seats+1] = place
+        end
+        return seats
+    end,
 }
 local seats, entries, neighbours = {}, {}, {}
 
 -- Everybody uses the door beside the seat. The bus has doors on the right only, so its people take the nearer one.
 -- Behind a wide door or on a cycle one stands next to the seat.
 local function entry(spec, place, shared)
-    local side = (shared or place.x > 0) and 1 or -1
+    local side = place.side or (shared or place.x > 0) and 1 or -1
     local id = Doors.beside(spec, side, place.z)
     local door, z = Doors.of(spec)[id], place.z
     if shared then z = id > 2 and 0.89 or -3.3

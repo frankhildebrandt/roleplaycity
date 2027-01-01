@@ -56,15 +56,20 @@ return function(inbox, data)
         if matches then pending.pending, pending.status = nil, "busy" end
         return
     end
-    local seconds = tonumber(data:match("^sleep (%d+)$"))
-    if seconds and seconds > 0 and seconds <= Needs.recovery then
+    -- With the clinic on duty a second number tells when getting up alone becomes possible.
+    local seconds, patience = data:match("^sleep (%d+) ?(%d*)$")
+    seconds, patience = tonumber(seconds), tonumber(patience)
+    if seconds and seconds > 0 and seconds <= Needs.rescue and (patience or 0) <= Needs.recovery then
         if inbox.admin then inbox.admin.mode = "off" end
         inbox.paused, inbox.warning = clock.now() + seconds, nil
+        inbox.rise = patience and clock.now() + patience
+        -- Somebody who already helps goes on, the own work is over.
+        if inbox.aid and not inbox.aid.patient then inbox.aid = nil end
         inbox.economy, inbox.conditions, inbox.keyRevision, inbox.shortcut = nil, nil, nil, nil
         return
     end
     if data == "wake" then
-        inbox.paused, inbox.conditions = nil, nil
+        inbox.paused, inbox.conditions, inbox.rise = nil, nil, nil
         inbox.warning = {text = "Du bist wieder bei Bewusstsein.", untilTime = clock.now() + 4}
         return
     end

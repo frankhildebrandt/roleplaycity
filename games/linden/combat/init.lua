@@ -21,7 +21,7 @@ end
 local function ready(player)
     local s = player.state
     return player.created and player.economy.rest == 0 and not player.flight and not player.call
-        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device)
+        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device or s.tend)
 end
 
 local function lower(player)
@@ -106,7 +106,7 @@ local function land(exchange, player, now)
     local victim
     if weapon.range then victim = Target.shot(exchange.sim, player, weapon.range, now.sight)
     else victim = Target.melee(exchange.sim, player, weapon.reach) end
-    if victim then Wounds.inflict(exchange, victim, weapon.damage) end
+    if victim then Wounds.inflict(exchange, victim, weapon.damage, weapon.wound) end
 end
 
 -- A blow to the attacker stops an attack that has not landed yet.

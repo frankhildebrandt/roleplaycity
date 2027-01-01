@@ -1,6 +1,7 @@
 local Display = require("games.linden.character.ragdoll.display")
 local Skeleton = require("games.linden.character.ragdoll.skeleton")
 local Solver = require("games.linden.character.ragdoll.solver")
+local Litter = require("games.linden.aid.litter.numbers")
 local Ragdoll = {}
 Ragdoll.__index = Ragdoll
 
@@ -44,7 +45,10 @@ end
 
 -- Called after Motion has authored the frame, including the interpolated ground height.
 function Ragdoll:apply(player, time, motion, layer)
-    if player.state.ragdoll then
+    if Litter.lying(player.state) then
+        -- Somebody lifted this person onto a stretcher.
+        self.rig, self.recovery = nil, nil
+    elseif player.state.ragdoll then
         if not self.rig or self.recovery then return self:fall(player, time, motion, layer) end
         Solver.advance(self.rig, time - self.time, layer)
         self.time = time

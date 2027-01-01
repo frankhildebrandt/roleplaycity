@@ -38,6 +38,19 @@ function Forms.tin(k)
     k:post(0, 0.026, 0, 0.030, 0.0006, 0xfffaf0, 0.030, 20)
 end
 
+-- A defibrillator in its case, with a handle on the far side and the heartbeat on its screen.
+function Forms.defi(k)
+    k:bevel(0, 0.032, 0, 0.210, 0.064, 0.160, 0xe8714f, 0.022, 0.008)
+    k:box(0, 0.030, 0, 0.214, 0.006, 0.164, 0x9c3f2a)
+    k:box(0, 0.032, -0.100, 0.090, 0.018, 0.012, 0x8c3a28)
+    for side = -1, 1, 2 do k:box(side * 0.045, 0.032, -0.088, 0.012, 0.018, 0.030, 0x8c3a28) end
+    k:box(0, 0.0645, -0.018, 0.130, 0.003, 0.074, 0x17303a)
+    k:box(-0.037, 0.0665, -0.018, 0.036, 0.001, 0.005, 0x91e2c6)
+    k:box(-0.014, 0.0665, -0.018, 0.006, 0.001, 0.046, 0x91e2c6)
+    k:box(0.022, 0.0665, -0.018, 0.062, 0.001, 0.005, 0x91e2c6)
+    k:box(0, 0.0645, 0.050, 0.060, 0.003, 0.018, paper)
+end
+
 -- Two slices with their filling in a paper wrap.
 function Forms.bread(k)
     k:bevel(0, 0.012, 0, 0.130, 0.024, 0.085, crust, 0.016, 0.005)

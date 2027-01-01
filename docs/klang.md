@@ -35,7 +35,7 @@ Sekunde. Das Verdeck und jede Wand einzeln werden akustisch nicht simuliert.
 
 Der [Mischer](../native/audio/mixer.hpp) spielt über SDL3 mit 48 kHz in Stereo.
 Er verarbeitet bis zu 24 einzelne Geräusche gleichzeitig und hält für Wind,
-Wellen, Regen, Fahrzeuge und den Klingelton 50 Plätze für Schleifen frei. Die 264 Effekte
+Wellen, Regen, Fahrzeuge und den Klingelton 50 Plätze für Schleifen frei. Die 265 Effekte
 liegen als Mono-WAV mit 24 kHz und 16 Bit im Spiel. Der Client lädt sie vor
 dem Start der Wiedergabe. Fehlende Dateien betreffen nur das jeweilige Geräusch.
 Bei fehlender Audioausgabe bleibt das Spiel bedienbar.
@@ -49,7 +49,8 @@ die im Stand verstummt. Das Fahrrad hat kein Motorgeräusch.
 quietschen, sobald sie auf festem Boden rutschen, bei Nässe leiser. Turbo und
 NOS sind im eigenen Wagen zu hören, NOS auch bei anderen. Der Lader bläst ab, wenn das Gas
 weggeht. Laute Auspuffanlagen knallen beim Hochschalten, ein Aufprall scheppert.
-Diese sechs Geräusche berechnet der Zuschnitt ohne Aufnahme.
+Diese sechs Geräusche berechnet der Zuschnitt ohne Aufnahme, ebenso das Martinshorn des
+[Rettungswagens](erste-hilfe.md#rettungswagen).
 
 Das Telefon klingelt mit einem von vier Tönen, bis jemand abnimmt oder auflegt. Zur Wahl stehen
 Fordham 68 (altes Telefon), Crown Chimes (Glockenspiel), Side B (Disko) und Mist Wharf (Möwe).

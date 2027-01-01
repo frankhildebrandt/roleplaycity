@@ -148,8 +148,8 @@ function Torso.bind(targets, look)
         chosen[#chosen + 1] = ("b%.2f,%.2f,%.2f,%.2f"):format(lift, push, gather, cleavage)
     end
     targets.body, targets.fitKey = look.body, table.concat(chosen, ",")
-    -- Hair needs the triangles of skin and cloth. Meshes that keep them are cached separately.
-    targets.hairy = BodyHair.any(look)
+    -- Hair and bandages need the triangles of skin and cloth. Meshes that keep them are cached separately.
+    targets.hairy = BodyHair.any(look) or look.dressed == true
     if targets.hairy then targets.fitKey = targets.fitKey .. ":hairy" end
 end
 

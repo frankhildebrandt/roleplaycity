@@ -1,4 +1,5 @@
 local Choice = require("games.linden.postures.choice")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Postures = require("games.linden.postures")
 
 -- The page with all ways of sitting or lying. It shows the ones for whatever carries the own figure.
@@ -35,6 +36,7 @@ local function page(kind, groups)
     end
 
     function result.refuse(me, group, _, item, world)
+        if Numbers.lying(me.state) then return "Auf der Trage liegst du auf dem Rücken" end
         if Postures.kind(me.state) ~= kind then return first[kind] end
         local id = result.groups[group][item].id
         return id > 0 and reasons[Postures.missing(id, Postures.support(world, me), Choice.skirt(me))] or nil
@@ -53,7 +55,7 @@ local beds = page("bed", {
 })
 
 function Poses.view(me)
-    return Postures.kind(me.state) == "bed" and beds or seats
+    return me.state.bed and beds or seats
 end
 
 return Poses

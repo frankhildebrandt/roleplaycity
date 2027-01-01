@@ -190,9 +190,10 @@ function Hud:present(view, time)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
-    local bag = require("games.linden.ground.prompt")(view, self.fonts)
-    local vehicle = not bag and require("games.linden.vehicles.prompt")(view, self.fonts)
-    if view.canShop and not (self.peekBox or shortcut or rental or vehicle or bag) then
+    local assistance = require("games.linden.aid.prompt").draw(view, self.fonts)
+    local bag = not assistance and require("games.linden.ground.prompt")(view, self.fonts)
+    local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
+    if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag) then
         require("games.linden.economy.prompt")(view, self.fonts)
     end
     if view.active and (view.automatic or view.radio) then
@@ -203,14 +204,18 @@ function Hud:present(view, time)
     end
 end
 
+-- Keys for somebody unconscious, who can use nothing else.
+function Hud:revive(inbox)
+    require("games.linden.aid.prompt").revive(inbox, self.dispatch)
+end
+
 -- Critical gameplay messages stay readable over menus even when phone banners are disabled.
 function Hud:notice(inbox, editor, player)
     if player and not (inbox and inbox.paused) then Diving.warning(self.fonts, player) end
     if not inbox or not inbox.paused and not inbox.warning then return end
     local now, message = clock.now()
     if inbox.paused then
-        local seconds = math.max(0, math.ceil(inbox.paused - now - 1e-6))
-        message = ("Bewusstlos · Du wachst automatisch auf · %d:%02d min"):format(math.floor(seconds/60), seconds%60)
+        message = require("games.linden.aid.prompt").asleep(inbox, now)
     elseif inbox.warning.untilTime > now then
         if editor and editor.inventory then return end
         message = inbox.warning.text
