@@ -43,14 +43,17 @@ Hand liegt die Figur auf der Seite, statt sich auf den Bauch zu drehen oder einz
 Der [Katalog](../games/linden/postures/catalog.lua) und die [Ziele](../games/linden/character/animation/settled/beds.lua)
 sind Daten, die Überblendung teilen sie mit den [Haltungen im Sitzen](emotes.md#haltungen-im-sitzen).
 Ein neues Bett braucht in den Auflagepunkten `rest` für den Abstand zum Kopfende und
-`cushion` für die Höhe des Kopfes. Ohne `rest` ist „Am Kopfende“ gesperrt.
+`cushion` für die Höhe des Kissens über der Decke, auch wenn das Kissen ein eigenes Möbel
+ist. Alle Betten eines Modells brauchen deshalb dieselbe Anordnung der Kissen. Ohne `rest`
+ist „Am Kopfende“ gesperrt. `postures_lying` prüft mit kleinen und großen Figuren, dass der
+Kopf in jeder Haltung auf dem Kissen liegt.
 
 ## Wie die Bewegung entsteht
 
 Die Betten erhalten ihre IDs in der Reihenfolge der Möbel im Bauplan. Die [Auflagepunkte](../games/linden/rest/beds.lua)
 geben die Höhe über dem Modellursprung und den Abstand von der Bettmitte bis zur
 Kopfauflage an. Die Untersuchungsliege trägt den Oberkörper auf ihrer geneigten
-Lehne. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
+Lehne. Wer einen längeren Rumpf hat, lehnt flacher an. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
 Fersen. Die [Gelenkbewegungen](../games/linden/rest/posture.lua) überlagern die
 normale Atmung und Mimik beider Skelette.
 

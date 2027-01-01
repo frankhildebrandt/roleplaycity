@@ -64,8 +64,22 @@ local function place()
     return player, item
 end
 
+-- The piece itself and whatever lies on it, such as the pillows of a bed.
+local function arrangement(item, bed)
+    local list = {item}
+    for _, other in ipairs(bed and world.objects.all or {}) do
+        local u, v = bed:localPoint(other)
+        if other ~= item and math.abs(u) < bed.halfWidth and math.abs(v) < bed.halfLength
+            and other.y > item.y + 0.3 and other.y < bed.y + 0.3 then list[#list + 1] = other end
+    end
+    for i, one in ipairs(list) do
+        list[i] = {model = StaticModel.new(one.shape.file, one.shape.cloth), place = {one.x, one.y, one.z, one.yaw, one.scale}}
+    end
+    return list
+end
+
 local player, item = place()
-local furniture = StaticModel.new(item.shape.file, item.shape.cloth)
+local furniture = arrangement(item, player.state.bed and Beds.list(world)[player.state.bed])
 local floor = Geometry.new()
 floor:box(0, -0.01, 0, 6, 0.02, 6, 0x8d8a80)
 floor:upload()
@@ -81,7 +95,7 @@ local function show(avatar, time, view, name)
     local tx, ty, tz = player.x - ahead * math.sin(player.yaw), y + (options.up or player.state.bed and 0.75 or 0.62),
                        player.z - ahead * math.cos(player.yaw)
     local function draw()
-        renderer:objects(furniture, 0, {item.x, item.y, item.z, item.yaw, item.scale})
+        for _, one in ipairs(furniture) do renderer:objects(one.model, 0, one.place) end
         renderer:submit()
         avatar:draw(renderer, player, time)
     end

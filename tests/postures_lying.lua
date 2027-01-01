@@ -18,13 +18,13 @@ local function find(model)
     error("No bed " .. model)
 end
 
-local function person(body, bed)
+local function person(body, bed, height)
     local look, rig = Look.neutral(), Rig.new("assets/characters/" .. (body == 1 and "male" or "female") .. ".glb")
     look.body = body
     local x, z = bed:point(-bed.pillow, 0)
     local player = {id = 3, x = x, z = z, yaw = bed.yaw, speed = 0,
                     state = {look = Look.encode(look), walk = 1, wave = 0, floor = 0, bed = bed.id}}
-    return {player = player, motion = Motion.new(rig:pose(), body, 5, nil, sole(body), look), rest = Pose.new(), time = 10, base = bed.y}
+    return {player = player, motion = Motion.new(rig:pose(), body, height or 5, nil, sole(body), look), rest = Pose.new(), time = 10, base = bed.y}
 end
 
 local function pass(one, seconds, watch)
@@ -76,6 +76,31 @@ local function rested(body, bed)
     end
 end
 
+-- Back of the head, temples and cheeks, in metres from the joint of the head.
+local skull = {{0, 0.046, 0.09}, {-0.088, 0.03, 0.007}, {0.088, 0.03, 0.007}, {-0.046, -0.055, -0.068}, {0.046, -0.055, -0.068}}
+
+-- How far a point of a joint is above the pillow, in metres.
+local function above(one, bed, joint, offset)
+    local motion = one.motion
+    local x, y, z = motion.pose:pivot(joint)
+    local _, height = motion.pose:point(joint, x + offset[1], y + offset[2], z + offset[3])
+    return motion.ground + motion.offset + height * motion.scale - bed.y - bed.surface.cushion * bed.item.scale
+end
+
+-- Short or tall, the head lies on the pillow, or the elbow does below a propped head.
+local function pillowed(body, bed)
+    for height = 1, 9, 4 do
+        for _, id in ipairs({0, 34, 35, 36, 37, 38, 40}) do
+            local one, lowest = person(body, bed, height), math.huge
+            one.player.state.pose = id > 0 and id or nil
+            pass(one, step)
+            for _, offset in ipairs(skull) do lowest = math.min(lowest, above(one, bed, "head", offset)) end
+            if id == 38 then lowest = above(one, bed, "lowerarm_l", {0, 0, 0}) - 0.045 end
+            assert(lowest > -0.065 and lowest < 0.035, ("%s: pose %d is %.3f m above the pillow"):format(bed.item.shape.id, id, lowest))
+        end
+    end
+end
+
 -- Get up from every pose without a jump and stand beside the bed.
 local function rising(body, bed)
     for _, id in ipairs(Postures.bed) do
@@ -94,4 +119,6 @@ for body = 1, 2 do
     rested(body, find("motel_doppelbett"))
     rested(body, find("eigenheim_polsterbett"))
     rising(body, find("krankenhaus_bett"))
+    for _, model in ipairs({"krankenhaus_bett", "motel_einzelbett", "motel_doppelbett", "eigenheim_kojenbett",
+                            "eigenheim_sprossenbett", "eigenheim_polsterbett"}) do pillowed(body, find(model)) end
 end

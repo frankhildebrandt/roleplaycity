@@ -1,4 +1,6 @@
 local rightAngle = math.pi / 2
+-- Way from the hips to the head, in metres, of somebody who fits the headrests as measured in beds.lua.
+local trunk = 0.645
 
 -- Settle the back of a relaxed shoe on the cover. The fit follows the rear edge of each unscaled rig.
 local function support(motion)
@@ -6,6 +8,13 @@ local function support(motion)
     if sole.thickness == 0 then return 0 end
     local inset = motion.body == 1 and 0.008 or 0.002
     return 0.2 * (sole.heel + sole.thickness) - 0.030 * sole.pitch - inset
+end
+
+-- A longer trunk leans on the same headrest at a flatter angle.
+local function flatness(motion)
+    local _, hip = motion.pose:pivot("pelvis")
+    local _, head = motion.pose:pivot("head")
+    return (trunk / ((head - hip) * motion.scale))^2
 end
 
 -- Lift bent knees before turning the feet onto the cover. Relax each ankle outwards.
@@ -47,7 +56,8 @@ return function(rest, motion, incline)
     local pose, face = motion.pose, motion.face
     local recline, settle = rest.recline, rest.settle
     local surface = rest.bed.surface
-    local bend, lumbar = incline * surface.back / motion.scale, incline * surface.lumbar / motion.scale
+    local slope = incline * flatness(motion)
+    local bend, lumbar = slope * surface.back, slope * surface.lumbar
     pose:rotate("pelvis", rightAngle * recline, 0, 0)
     legs(rest, motion)
     pose:turn("spine_01", motion.torso.tilt - 0.32 * rest.brace - lumbar * recline, 0, 0)

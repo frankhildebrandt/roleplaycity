@@ -1,5 +1,5 @@
 local Fit = require("games.linden.character.animation.settled.fit")
-local asin, cos, max, min, pi, sin = math.asin, math.cos, math.max, math.min, math.pi, math.sin
+local asin, cos, pi, sin = math.asin, math.cos, math.pi, math.sin
 
 -- Every way of lying by its number in postures/catalog.lua, written like the poses in seats.lua. Heights count from the
 -- mattress. The body starts on its back, "roll" turns it over, and "level" flattens the incline of the bed.
@@ -33,9 +33,9 @@ Beds[33] = function(fit)
     }
 end
 
--- Lie on the left side with bent knees, one hand below the cheek and the other in front of the chest.
+-- Lie on the left side with bent knees and the head on the pillow, one hand below the cheek and the other in front of the chest.
 local function side(fit, hips, flex, bend)
-    local shoulder, tilt = fit.hip.z + hips[3] + fit.shoulder, 0.6 * max(0, 0.13 - fit.cushion)
+    local shoulder, tilt = fit.hip.z + hips[3] + fit.shoulder, (0.125 - fit.cushion) / 0.37
     return {
         level = 1, hips = hips, pelvis = {0, 0, pi / 2}, neck_01 = {-0.10, 0, tilt}, head = {-0.06, 0, tilt}, legs = {
             leg(fit, -1, hips, pi / 2, flex, bend, 0.7, 0.055), leg(fit, 1, hips, pi / 2, flex + 0.16, bend + 0.10, 0.7, 0.145),
@@ -59,15 +59,16 @@ Beds[35] = function(fit)
     return Fit.mirror(Beds[34](fit))
 end
 
--- Lie on the front with the head turned to the left and the arms around the pillow.
+-- Lie on the front with the head turned to the left and the arms around the pillow. The back arches up to its height.
 Beds[36] = function(fit)
-    local hips, head, lift = {0, 0, 0}, fit.hip.z + fit.head, 0.6 * fit.cushion
+    local hips, head, lift = {0, 0, 0}, fit.hip.z + fit.head, 0.55 * fit.cushion
     local function hand(x, z)
-        return {x = x, y = 0.06 + min(0, fit.cushion), z = head + z, aim = {0.55, 0, 1}, face = {0, -1, 0}, bend = {-1, 0.05, -0.3},
+        return {x = x, y = 0.06, z = head + z, aim = {0.55, 0, 1}, face = {0, -1, 0}, bend = {-1, 0.05, -0.3},
                 raise = 0.12, shape = "soft"}
     end
     return {
-        level = 1, hips = hips, pelvis = {0, 0, pi}, neck_01 = {lift, 0.55, 0}, head = {lift, 0.55, 0}, legs = {
+        level = 1, hips = hips, pelvis = {0, 0, pi}, spine_01 = {lift, 0, 0}, spine_03 = {lift, 0, 0},
+        neck_01 = {lift, 0.55, 0}, head = {lift, 0.55, 0}, legs = {
             leg(fit, -1, hips, pi, 0, 0.10, 1.05, 0.115, 0.04), leg(fit, 1, hips, pi, 0, 0.16, 1.05, 0.125, 0.07),
         },
         -- The body has turned over, so its right arm lies on the left.
@@ -77,18 +78,19 @@ end
 
 -- Draw the knees up and round the back.
 Beds[37] = function(fit)
-    local plan = side(fit, {0.24, 0.075, -0.06}, 1.35, 2.0)
+    local plan = side(fit, {0.24, 0.075, 0.04}, 1.35, 2.0)
     plan.spine_01, plan.spine_03 = {-0.32, 0, 0}, {-0.30, 0, 0}
     plan.neck_01[1], plan.head[1] = -0.22, -0.16
     return plan
 end
 
--- Prop the trunk on the left elbow with the cheek in the hand.
+-- Prop the trunk on the left elbow with the cheek in the hand. The elbow rests on the pillow, which lifts the trunk.
 Beds[38] = function(fit)
     local plan = fit.skirted and side(fit, {0.06, 0.075, 0}, 0.20, 0.45) or side(fit, {0.08, 0.075, 0}, 0.40, 0.75)
-    plan.spine_01, plan.spine_03, plan.neck_01, plan.head = {-0.06, 0, -0.42}, {-0.05, 0, -0.38}, {0, 0, 0.20}, {0, 0, 0.20}
+    local lean = 0.115 + fit.cushion
+    plan.spine_01, plan.spine_03, plan.neck_01, plan.head = {-0.06, 0, -lean}, {-0.05, 0, -lean}, {0, 0, 0}, {0, 0, 0.10}
     plan.hands.l = {joint = "head", mirror = "head", x = 0.085, y = -0.01, z = -0.015, aim = {-0.1, 1, 0.25}, face = {-1, 0, 0},
-                    bend = {0.35, -1, 0}, raise = 0.15, shape = "soft"}
+                    bend = {0, -0.6, 1}, raise = 0.15, shape = "soft"}
     plan.hands.r = {x = -0.24, y = 0.06, z = fit.hip.z + 0.22, aim = {-0.6, -0.05, 0.8}, face = {0.1, -1, 0}, bend = {0.4, 0.6, -0.5},
                     shape = "soft"}
     return plan
@@ -96,8 +98,8 @@ end
 
 -- Sit up against the headboard with stretched legs. A thick pillow fills the gap behind a back that leans further.
 Beds[39] = function(fit)
-    local gap = fit.cushion > 0 and 0.42 or 0.20
-    local hips, lean = {0, min(0, fit.cushion), fit.board - gap}, asin((gap - 0.09) / fit.shoulder)
+    local gap = 0.42
+    local hips, lean = {0, 0, fit.board - gap}, asin((gap - 0.09) / fit.shoulder)
     return {
         level = 1, hips = hips, pelvis = {lean - pi / 2, 0, 0}, spine_01 = {-0.08, 0, 0}, spine_03 = {-0.06, 0, 0},
         neck_01 = {-0.3 * lean, 0, 0}, head = {-0.05 - 0.3 * lean, 0, 0},
