@@ -15,11 +15,19 @@ function Paths.lamp(side, cz)
     return trail(side,z)+side*2.7,z
 end
 
+-- A second lamp stands halfway between two tiles, except where another path crosses.
+function Paths.between(side, z)
+    local middle = 48*math.floor(z/48+0.5)
+    if middle%96 == 48 and abs(middle) < 150 then return Paths.lamp(side,middle-0.5) end
+end
+
 function Paths.clear(x, z, r)
     if abs(x)+r > 85 or abs(z)+r > 181 then return false end
     local side = x < 0 and -1 or 1
     local u,v = Paths.lamp(side,z-z%48+24)
     if abs(x-u) < r+1 and abs(z-v) < r+1 then return false end
+    u,v = Paths.between(side,z)
+    if u and abs(x-u) < r+1 and abs(z-v) < r+1 then return false end
     if abs(abs(x)-10) < r+2 and abs(abs(z)-168) < r+2 then return false end
     if abs(x) < 9+r or abs(z) < 4+r or abs(abs(z)-96) < 3+r then return false end
     if x*x + (z+96)^2 < (44+r)^2 or x*x + z*z < (18+r)^2 then return false end

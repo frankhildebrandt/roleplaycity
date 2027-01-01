@@ -4,7 +4,7 @@ local Court = {width = 20, depth = 34, top = 0.022}
 local iron, rust = M.iron+0x343e3b, M.iron+0x823822
 local chalk, key = M.chalk+0xe2dabc, M.asphalt+0x864939
 local rubber = M.wear+0x383735
-local sin, cos, pi = math.sin, math.cos, math.pi
+local sin, cos, pi, abs = math.sin, math.cos, math.pi, math.abs
 
 function Court.populate(cell, x, z)
     for side = -1, 1, 2 do
@@ -72,10 +72,24 @@ local function backstop(k)
     end
 end
 
+-- Runs have rubbed the paint in front of both hoops. A forgotten ball and a bottle lie at the fence.
+local function worn(k)
+    for side = -1, 1, 2 do
+        for i = 1, 7 do
+            local x, z = ((i*5)%7-3)*0.62, side*(8.9+(i*3)%7*0.52)
+            Paint.spot(k,x,0.036,z, 0.42+i%3*0.13,0.3+i%2*0.14,M.asphalt+(abs(x) < 2.3 and 0x7e4a3d or 0x47635f),
+                {1,0.86,1.08,0.94,0.79,0.9,1.04,0.83,0.96,0.88,1.05})
+        end
+    end
+    k:ball(-7.9,0.145,15.9,0.12,0xb8622b)
+    k:post(8.6,0.022,15.7, 0.033,0.19,0x6f9db0,0.03,8)
+end
+
 function Court.draw(k)
     k:box(0,0,0, Court.width,2*Court.top,Court.depth,M.asphalt+0x425754)
     k:box(0,0.017,0, 15,0.016,28,M.asphalt+0x416363)
     if k.detail == 3 then return end
+    if k.detail == 0 then worn(k) end
     marking(k,0,0.03,0, 15,0.008,0.08,chalk)
     arc(k,0,1.76,pi)
     for i = 0, 1 do
