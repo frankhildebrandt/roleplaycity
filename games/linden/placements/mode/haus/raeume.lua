@@ -1,14 +1,7 @@
 local Doors = require("games.linden.placements.schiebetueren")
 local cabins = require("games.linden.placements.mode.haus.kabinen")
+local seating = require("games.linden.placements.seating")
 local floor = 0.012
-
-local function seats(objects)
-    for id, z in pairs({polizei_wc = 0.116, polizei_drehstuhl = 0.0725, autohaus_sessel = 0.0725,
-                       mode_haus_bank = 0.04}) do
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or {{z = z}}
-    end
-end
 
 local function office(site)
     local top = floor + 0.761
@@ -52,7 +45,7 @@ end
 
 -- The office and staff doors slide left. The other four slide right into the wall.
 return function(site, style, lamp)
-    seats(site.world)
+    seating(site.world, {"polizei_wc", "polizei_drehstuhl", "autohaus_sessel", "mode_haus_bank"})
     local function room(x, sign)
         local panel = {x = x, z = -12.64, lift = floor, yaw = x < 2 and 0 or 180}
         Doors.place(site, "mode_haus_tuer_" .. style, panel, 1.24)

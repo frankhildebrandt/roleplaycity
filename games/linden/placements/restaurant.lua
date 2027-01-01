@@ -1,18 +1,8 @@
 -- Kutter & Klee. The origin is the centre of the street entrance, facing +Z.
 local Lamps = require("games.linden.placements.lamps")
 local rooms = require("games.linden.placements.restaurant.raeume")
+local seating = require("games.linden.placements.seating")
 local tableTop = 0.771
-
-local function furniture(objects)
-    local function register(id, seats)
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or seats
-    end
-    register("restaurant_stuhl", {{z = 0.035}})
-    register("restaurant_bank", {{x = -0.46, z = 0.0725}, {x = 0.46, z = 0.0725}})
-    register("polizei_drehstuhl", {{z = 0.0725}})
-    register("polizei_wc", {{z = 0.116}})
-end
 
 local function frame(site, item)
     return site.world:group({x = item.x, z = item.z, yaw = math.deg(item.yaw)})
@@ -175,7 +165,7 @@ end
 
 -- With no origin, install the seat definitions for standalone furniture only.
 return function(objects, origin)
-    furniture(objects)
+    seating(objects, {"restaurant_stuhl", "restaurant_bank", "polizei_drehstuhl", "polizei_wc"})
     if not origin then return end
     local site = objects:group(origin)
     site:place("restaurant_haus", {})

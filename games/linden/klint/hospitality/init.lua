@@ -7,6 +7,7 @@ local Interior = require("games.linden.klint.hospitality.interior")
 local Front = require("games.linden.klint.hospitality.front")
 local block = require("games.linden.klint.hospitality.block")
 local furnish = require("games.linden.klint.hospitality.furnish")
+local seating = require("games.linden.placements.seating")
 local Hospitality = {sites=Sites}
 local horizon = {x=0,z=0}
 
@@ -40,7 +41,7 @@ function Hospitality.populate(cell)
 end
 
 function Hospitality.install(objects)
-    require("games.linden.placements.kneipe_sitze")(objects)
+    seating(objects, {"kneipe_barhocker", "kneipe_polsterbank"})
     for _,p in ipairs(Sites) do
         Structure.entrance(objects,p)
         furnish(objects,p)

@@ -1,6 +1,6 @@
 -- Anchor the complete pub at the middle of the front threshold. All dimensions are metres.
 local Lamps = require("games.linden.placements.lamps")
-local seating = require("games.linden.placements.kneipe_sitze")
+local seating = require("games.linden.placements.seating")
 local annex = require("games.linden.placements.kneipe_anbau")
 local tableTop, barTop, guestTop = 0.776, 1.056, 0.81
 
@@ -127,7 +127,7 @@ local function lighting(site, wing)
 end
 
 return function(objects, origin)
-    seating(objects)
+    seating(objects, {"kneipe_barhocker", "kneipe_polsterbank"})
     local site = objects:group(origin)
     building(site)
     tables(site)

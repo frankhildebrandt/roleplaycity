@@ -1,6 +1,7 @@
 local garden = require("games.linden.placements.baudi.hof.garten")
 local parking = require("games.linden.placements.baudi.hof.parkplatz")
 local Lamps = require("games.linden.placements.lamps")
+local seating = require("games.linden.placements.seating")
 local paving = 0.009
 
 local function flowers(site, x, z, yaw)
@@ -39,8 +40,7 @@ end
 
 -- The origin is the centre of the main threshold. Roadside adverts are placed separately.
 return function(objects, origin)
-    local bank = objects.library.bank or objects:define("bank", {})
-    bank.seats = bank.seats or {{x = -0.56, z = 0.0725}, {x = 0.56, z = 0.0725}}
+    seating(objects, {"bank"})
     local first = #objects.all + 1
     local site = objects:group(origin)
     parking(site, paving, flowers, citrus)

@@ -1,5 +1,5 @@
 local Site = require("games.linden.klint.breakers.estate.site")
-local seats = require("games.linden.klint.breakers.estate.seats")
+local seating = require("games.linden.placements.seating")
 local Lounge = require("games.linden.klint.breakers.estate.lounge")
 
 -- Six wicker chairs at the long table in front of the kitchen.
@@ -69,7 +69,9 @@ end
 
 -- Place everything that stands around the villa.
 return function(objects)
-    seats(objects)
+    seating(objects, {"fanlounge_rattansessel", "fanlounge_rattansessel_braun", "fanlounge_klappsessel",
+                      "fanlounge_polsterstuhl", "fanlounge_gartensessel", "fanlounge_bierbank", "suedkap_whirlpool",
+                      "suedkap_sauna"})
     local x,z = Site.point(0,0)
     local group = objects:group({x=x,z=z,yaw=0})
     local function place(id,u,v,yaw,lift,scale) group:place(id,{x=u,z=v,yaw=yaw or 0,lift=lift,scale=scale}) end

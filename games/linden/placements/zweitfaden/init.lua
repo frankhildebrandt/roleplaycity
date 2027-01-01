@@ -2,13 +2,7 @@ local Lamps = require("games.linden.placements.lamps")
 local Sliding = require("games.linden.placements.schiebetueren")
 local sales = require("games.linden.placements.zweitfaden.sales")
 local rooms = require("games.linden.placements.zweitfaden.rooms")
-
-local function seats(objects)
-    for id, z in pairs({polizei_wc = .116, polizei_drehstuhl = .0725, mode_haus_bank = .04}) do
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or {{z = z}}
-    end
-end
+local seating = require("games.linden.placements.seating")
 
 local function doors(site, floor)
     for _, x in ipairs({-7.1, -3.1, 1.07}) do
@@ -41,7 +35,7 @@ local function lighting(place)
 end
 
 return function(objects, origin)
-    seats(objects)
+    seating(objects, {"polizei_wc", "polizei_drehstuhl", "mode_haus_bank"})
     local site = objects:group(origin)
     local base = origin.lift or 0
     local floor = base + .012

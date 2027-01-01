@@ -4,28 +4,14 @@ local Row = require("games.linden.placements.lotsenreihe.row")
 local Twins = require("games.linden.placements.lotsenreihe.twins")
 local Gardens = require("games.linden.placements.lotsenreihe.gardens")
 local Lamps = require("games.linden.placements.lamps")
-
-local function seats(objects)
-    local function register(id, points)
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or points
-    end
-    register("lotsen_dreier", {{x = -.81, z = .133}, {z = .133}, {x = .81, z = .133}})
-    register("lotsen_deckstuhl", {{z = .043}})
-    register("lichtflut_sofa", {{x = -.42, z = .097}, {x = .42, z = .097}})
-    register("motel_sessel", {{z = .045}})
-    register("motel_bank", {{x = -.44, z = .055}, {x = .44, z = .055}})
-    register("kneipe_barhocker", {{z = .052}})
-    register("restaurant_stuhl", {{z = .035}})
-    register("polizei_drehstuhl", {{z = .0725}})
-    register("polizei_wc", {{z = .116}})
-end
+local seating = require("games.linden.placements.seating")
 
 -- Shell coordinates are measured from the centre of each front wall.
 local function assemble(objects, origin, post, furnish, homes)
     local base = origin.lift or 0
     local street, lights = objects:group(origin), {}
-    seats(objects)
+    seating(objects, {"lotsen_dreier", "lotsen_deckstuhl", "lichtflut_sofa", "motel_sessel", "motel_bank",
+                      "kneipe_barhocker", "restaurant_stuhl", "polizei_drehstuhl", "polizei_wc"})
     street:place(post, {lift = base})
     for _, home in ipairs(homes) do
         local name, x, lamp = unpack(home)

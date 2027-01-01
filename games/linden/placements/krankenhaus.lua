@@ -1,6 +1,6 @@
 -- Local origin at the main threshold. +Z points out, +X towards the side entrance.
 local Lamps = require("games.linden.placements.lamps")
-local seating = require("games.linden.placements.krankenhaus_sitze")
+local seating = require("games.linden.placements.seating")
 local eastWing = require("games.linden.placements.krankenhaus_ostfluegel")
 local hall, room, paving = 0.012, 0.017, 0.008
 
@@ -129,7 +129,7 @@ local function lighting(site, wing)
 end
 
 return function(objects, origin)
-    seating(objects, true)
+    seating(objects, {"krankenhaus_wartestuhl", "krankenhaus_hocker", "bank"})
     exterior(objects)
     local site = objects:group(origin or {x = 0, z = 0})
     building(site)

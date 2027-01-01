@@ -1,4 +1,5 @@
 local rooms = require("games.linden.placements.autohaus.raeume")
+local seating = require("games.linden.placements.seating")
 local floor, paving = 0.012, 0.009
 
 local function planter(site, x, z, lift)
@@ -73,10 +74,7 @@ end
 
 -- The origin is the centre of the entrance. Leave terrain height and yaw to the object group.
 return function(objects, origin)
-    for id, offset in pairs({autohaus_sessel = 0.0725, polizei_drehstuhl = 0.0725, polizei_wc = 0.116}) do
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or {{z = offset}}
-    end
+    seating(objects, {"autohaus_sessel", "polizei_drehstuhl", "polizei_wc"})
     local site = objects:group(origin)
     site:place("autohaus_halle", {})
     forecourt(site)
