@@ -221,6 +221,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 
 - Von vorn bedeckt das Spiegelbild gut drei Prozent, bei flachem Blick bis zu 60. Draußen zeigt es Himmel und Straße, drinnen den beleuchteten Raum. Weiß ist klares Glas. Je dunkler die Farbe, desto weniger Licht kommt durch. Den Farbton selbst zeigt das Glas nicht.
 - Die Scheibe wirft keinen Schatten und hält weder Licht noch Regen auf. Ein Glasdach braucht deshalb eigene Sprossen oder ein zweites, deckendes Bauteil.
+- Lampen spiegeln sich nur mit wenigen Prozent in klarem Glas. Ihre Schatten prüft die Scheibe deshalb mit einem einzigen Vergleich je Lampe, ohne weiche Ränder, Kontaktschatten und Figuren. Neben vielen Lampen bleibt großes Glas trotzdem teuer, siehe [Glaswand im Motorradladen](bildzeit.md#glaswand-im-motorradladen).
 - Der Renderer zeichnet alle Scheiben nach der Umgebung und den Figuren, die fernste zuerst. Er sortiert ganze Meshes. Stehen in einem Mesh mehrere Scheiben hintereinander, zählt die Reihenfolge der Aufrufe, der Unterschied ist kaum zu sehen.
 - Begehbar wird ein Durchgang dadurch nicht. Kollision kommt wie bei jeder Wand aus dem Weltmodell.
 - An Gegenständen in der Hand und in GLB-Modellen gibt es das Material nicht. Die OpenGL-Referenz lässt Scheiben weg.
