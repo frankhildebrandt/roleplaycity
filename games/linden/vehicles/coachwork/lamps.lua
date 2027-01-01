@@ -20,7 +20,7 @@ end
 function Lamps.head(body, field)
     local s = body.shape.headlamp
     local x, y, r = s.x, s.y, s.radius
-    local at = Ends.opening(body, -1, field, {corners = Ends.box(x-r, y-r, x+r, y+r), radius = r, steps = 5})
+    local at = Ends.opening(body, -1, field, {corners = Ends.box(x-r, y-r, x+r, y+r), radius = r, steps = 6})
     local function rings(steps, color)
         local loops = {}
         for i, step in ipairs(steps) do

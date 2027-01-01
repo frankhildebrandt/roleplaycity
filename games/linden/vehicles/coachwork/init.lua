@@ -25,6 +25,7 @@ local function shape(spec, level)
     local flank = Flank.columns(body)
     Flank.build(body, flank)
     Flank.wells(body, flank)
+    if not body.near then Flank.lines(body) end
     Deck.build(body, flank)
     local opening, left = Ends.nose(body)
     grille(body, opening)

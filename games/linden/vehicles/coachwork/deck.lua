@@ -77,7 +77,8 @@ local function wing(body, columns, gap)
             local _, first = hull:rim(hull:across(-1, s.front))
             local t = math.max(0, (rim[3]-first[3]) / (s.rear-first[3]))
             local inner = s.front + (s.side-s.front)*t + gap
-            rows[#rows+1] = {{math.min(rim[1], inner), rim[3]}, {(rim[1]+inner)/2, rim[3]}, {rim[1], rim[3]}}
+            rows[#rows+1] = {{math.min(rim[1], inner), rim[3]}, {rim[1], rim[3]}}
+            if body.near then table.insert(rows[#rows], 2, {(rim[1]+inner)/2, rim[3]}) end
         end
     end
     body:skin("deck", rows, body.paint, true)
@@ -92,7 +93,7 @@ local function cowl(body, gap)
         local foot = hull:foot(2*i/count)
         local x = rim[1] * foot[1]/hull:foot(2)[1]
         local start = hull:deck(x, s.rear + gap)
-        rows[i+1] = {start, {(start[1]+foot[1])/2, (start[2]+foot[2])/2, (start[3]+foot[3])/2}, foot}
+        rows[i+1] = {start, foot}
     end
     body:grid(rows, body.paint)
 end

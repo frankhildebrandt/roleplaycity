@@ -15,7 +15,7 @@ Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest bau
 | `brow` | Weg um die Kabine, 0 bis 1 | runde Dachkante |
 | `roof` | X, Z | Dach |
 
-`hull:at(Fläche, a, b, Tiefe)` liefert einen Punkt, die Tiefe führt ins Blech hinein. Eine [Fuge](../games/linden/vehicles/coachwork/joint.lua) ist eine flache Mulde im selben Netz, deren Lack zur Mitte hin dunkel ausläuft. Eine tiefe, schmale Nut zerfällt auf Abstand in Punkte, weil ihre eigene Kante den Grund verdeckt und sie dünner als ein Bildpunkt wird. Die Mitte ist lackiert, weil nur Lack beim Schneiden einer Tür eine geschlossene Kante bekommt. Wo zwei Bleche ohne gemeinsames Netz aneinanderstoßen, brauchen beide dieselben Stützpunkte oder einen Streifen dahinter aus [seams.lua](../games/linden/vehicles/coachwork/seams.lua), sonst blitzt Tageslicht durch.
+`hull:at(Fläche, a, b, Tiefe)` liefert einen Punkt, die Tiefe führt ins Blech hinein. Eine [Fuge](../games/linden/vehicles/coachwork/joint.lua) ist eine flache Mulde im selben Netz, deren Lack zur Mitte hin dunkel ausläuft. Eine tiefe, schmale Nut zerfällt auf Abstand in Punkte, weil ihre eigene Kante den Grund verdeckt und sie dünner als ein Bildpunkt wird. Die Mitte ist lackiert, weil nur Lack beim Schneiden einer Tür eine geschlossene Kante bekommt. Wo zwei Bleche ohne gemeinsames Netz aneinanderstoßen, brauchen beide dieselben Stützpunkte oder einen Streifen dahinter aus [seams.lua](../games/linden/vehicles/coachwork/seams.lua), sonst blitzt Tageslicht durch. In der mittleren Stufe ersetzt `Joint.ribbon` die Mulde durch ein dunkles Band auf dem Blech.
 
 ## Ein neues Modell
 

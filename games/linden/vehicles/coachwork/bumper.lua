@@ -32,7 +32,10 @@ end
 local function section(body)
     local s = body.shape.bumper
     local low, high, middle = s.low, s.high, (s.low+s.high)/2
-    if not body.near then return {{low,0.12,rubber}, {low,0.01,rubber}, {high,0.01,rubber}, {high,0.12}} end
+    if not body.near then
+        return {{low,0.12,rubber}, {low,0.01,rubber}, {middle-0.014,0.004,chrome}, {middle+0.014,0.004,rubber},
+                {high,0.01,rubber}, {high,0.12}}
+    end
     return {{low,0.12,rubber}, {low,0.022,rubber}, {low+0.006,0.007,rubber}, {low+0.02,0,rubber}, {middle-0.012,0,chrome},
             {middle-0.01,-0.004,chrome}, {middle+0.01,-0.004,chrome}, {middle+0.012,0,rubber}, {high-0.02,0,rubber},
             {high-0.006,0.007,rubber}, {high,0.022,rubber}, {high,0.12}}

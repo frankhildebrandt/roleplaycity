@@ -20,4 +20,13 @@ function Joint.tint(place)
     return place.sink == Joint.floor and Joint.color or nil
 end
 
+-- From afar a dark ribbon on the metal stands for a joint. It follows a path of places with the offset {a, b} to both sides.
+function Joint.ribbon(body, surface, path, half)
+    local rows = {}
+    for i, p in ipairs(path) do
+        rows[i] = {{p[1] - half[1], p[2] - half[2], sink = -0.004}, {p[1] + half[1], p[2] + half[2], sink = -0.004}}
+    end
+    body:skin(surface, rows, Joint.color)
+end
+
 return Joint

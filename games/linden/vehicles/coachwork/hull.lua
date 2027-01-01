@@ -113,11 +113,13 @@ function Hull:rim(u)
     return low, {x, self:deck(x, z)[2], z}, nx, nz
 end
 
--- Leave the lower edge in its own direction and arrive level from outside.
+-- Leave the lower edge in its own direction and arrive level from outside, without swelling over a narrow ledge.
 local function roll(from, to, ux, uy, uz, nx, nz, t)
-    local reach = 0.55 * sqrt((to[1]-from[1])^2 + (to[2]-from[2])^2 + (to[3]-from[3])^2)
+    local across, rise = (to[1]-from[1])^2 + (to[3]-from[3])^2, to[2]-from[2]
+    local reach = 0.55 * sqrt(across + rise*rise)
+    local level = math.min(reach, 0.7*sqrt(across))
     local b = {from[1] + ux*reach, from[2] + uy*reach, from[3] + uz*reach}
-    local c = {to[1] + nx*reach, to[2], to[3] + nz*reach}
+    local c = {to[1] + nx*level, to[2], to[3] + nz*level}
     local p, q = between(from, b, t), between(b, c, t)
     return between(between(p, q, t), between(q, between(c, to, t), t), t)
 end

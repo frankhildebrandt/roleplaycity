@@ -104,6 +104,26 @@ local function heights(body, column)
     return rows, high
 end
 
+-- The joints of the doors as one sees them from afar, from the sill over the crease and the belt to the roof.
+function Flank.lines(body)
+    local s, hull, half = body.shape, body.hull, 0.008
+    local function upright(z, x)
+        local path = {}
+        for i, y in ipairs({s.sill, hull.crease(z[2]), s.belt - 0.02}) do
+            path[i] = {z[1] + (z[2]-z[1])*(y-s.sill)/(s.belt-s.sill), y}
+        end
+        Joint.ribbon(body, "wall", path, {-half, 0})
+        local foot, head = hull:locate(x[1], s.belt), hull:locate(x[2], s.lintel)
+        Joint.ribbon(body, "house", {{foot, 0}, {head, 1}}, {-half/(hull.heel-s.cabin.cowl-s.cabin.post), 0})
+    end
+    for i, door in ipairs(s.doors) do
+        local p = door.pane
+        if i == 1 then upright(door.front, p) end
+        upright(door.rear, {p[3], p[4]})
+        Joint.ribbon(body, "wall", {{door.front[1], s.sill}, {door.rear[1], s.sill}}, {0, half})
+    end
+end
+
 -- Fold the lower edge in: down below the sill, towards the hub at a wheel arch.
 local function hem(body, column)
     local z, y = column.low[1], column.low[2]

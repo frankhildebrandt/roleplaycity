@@ -43,8 +43,22 @@ function Sheet:grid(rows, color, back, only)
     end
 end
 
--- Close the inner end of a grid with a fan around its middle.
+local function corners(loop)
+    local result = {}
+    for i = 1, #loop-1 do
+        if not same(loop[i], loop[i+1]) then result[#result+1] = loop[i] end
+    end
+    return result
+end
+
+-- Close the inner end of a grid with a fan around its middle. Four corners need no middle.
 function Sheet:fill(loop, color, back, only)
+    local plain = corners(loop)
+    if #plain == 4 then
+        local a, b, c, d = unpack(plain)
+        if not back then b, d = d, b end
+        return self:quad(a, b, c, d, color, only)
+    end
     local x, y, z = 0, 0, 0
     for _, p in ipairs(loop) do x, y, z = x+p[1], y+p[2], z+p[3] end
     local middle = {x/#loop, y/#loop, z/#loop}

@@ -8,6 +8,7 @@ local Chassis = {
     tailX = 0.638, tailY = 0.7085, tailZ = 1.896, third = {1.452,1.372,0.34,0.024},
     plateY = 0.272, plateRear = 0.672, frontZ = -1.93, rearZ = 1.904,
     indicators = {{0.6375,0.4,-1.97,0.105,0.038}, {0.683,0.619,1.898,0.09,0.06}},
+    signs = {{0, 0.619, -1.908, 0.075}, {0, 0.845, 1.88, 0.075, 0.16}},
     steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
     coach = require("games.linden.vehicles.coachwork.models.lindenkai"),
     paints = {0x168083, 0xcc5032, 0xeaa53d, 0x415b9a},

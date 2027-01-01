@@ -27,7 +27,7 @@ end
 
 -- The level part has square corners, so plain rows across the car meet the rounded edge everywhere.
 local function lid(body)
-    local across, along, hull = body:steps(5, 1), body:steps(9, 3), body.hull
+    local across, along, hull = body:steps(4, 1), body:steps(8, 3), body.hull
     local rows, inner = {}, {}
     for i = 0, across do
         rows[i+1], inner[i+1] = {}, {}
