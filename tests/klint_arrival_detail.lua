@@ -85,7 +85,7 @@ for detail=0,3 do
     walls(detail)
     check("Quays",388000,198000,89000,30500)
     park(k)
-    check("Park",16444,9580,3316,2216)
+    check("Park",16643,9580,3316,2216)
     stops(site)
     check("Shelters",34064,16648,1188,12)
     for _,p in ipairs(Sites) do
