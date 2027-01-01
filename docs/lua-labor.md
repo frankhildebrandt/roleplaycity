@@ -34,7 +34,7 @@ python3 tools/lindenmcp/call.py linden_map_reload
 
 * **Spielbild**. Der MCP liefert das nächste fertig gezeichnete Spielbild mit HUD direkt als PNG. Der Python-Client legt es unter `build/labor/mcp-*.png` ab und gibt den Dateipfad aus. Mit **F6** öffnest du den Fotosucher für eine Aufnahme ohne HUD. Der Starter speichert diese Fotos in `build/labor/photos`. Im Solo-Labor gibt es keine Freigabe.
 * **Karte**. Ändere zum Beispiel [das Schild](../games/linden/klint/airport/terminal/welcome.lua) oder [die Markierung](../games/linden/klint/airport/airfield/walkway.lua). Bleib auf freiem Boden stehen, schließe Fotosucher und Adminmenü und rufe `linden_map_reload` auf. Die lokale Simulation startet mit frischer Geometrie, Kollisionen und Modellcache. Standort, Blickrichtung und die aktive Laborprobe bleiben erhalten. Bewegliche Objekte, Türzustände und Adminoptionen werden neu initialisiert. Scheitert der Import oder wäre dein Standort blockiert, bleibt die bisherige Karte aktiv. Fehler auf später besuchten Kartenteilen können erst beim Laden dieser Bereiche auftreten.
-* **Rücknahme**. Verwirf eine Kartenänderung in der betreffenden Quelldatei und lade die Karte erneut. `linden_reset` entfernt nur die aktive Probe und ihre Modellkopien. Es ändert keine Projektdateien. **R** kehrt zum Einstieg der Probe zurück. **Esc** schließt das Fenster.
+* **Rücknahme**. Verwirf eine Kartenänderung in der betreffenden Quelldatei und lade die Karte erneut. `linden_reset` entfernt nur die aktive Probe und ihre Modellkopien. Es ändert keine Projektdateien. **R** kehrt zum Einstieg der Probe zurück. **Esc** öffnet das [Pausenmenü](pausenmenue.md), dort schließt **Spiel beenden** das Fenster.
 
 ## Skripte und Modelle testen
 

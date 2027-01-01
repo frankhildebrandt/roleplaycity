@@ -151,7 +151,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K und 400 % öffnen. WASD bewegt die Kamera, Q und E rollen sie, R setzt sie zurück |
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
-| Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
+| Esc | Dialog schließen, sonst das [Pausenmenü](docs/pausenmenue.md) mit Einstellungen, Karte und **Spiel beenden** öffnen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
 
 Ein [Gamepad](docs/gamepad.md) funktioniert zu Fuß, am Steuer und in Menüs.

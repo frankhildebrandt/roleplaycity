@@ -2,6 +2,8 @@
 
 #include <sol/forward.hpp>
 
+#include <string_view>
+
 namespace rpc {
 void bindProcess(sol::state& lua);
 void bindStorage(sol::state& lua);
@@ -14,6 +16,7 @@ void bindAudio(sol::state& lua);
 void bindEffects(sol::state& lua);
 void bindWindow(sol::state& lua);
 void closeWindow();
+void bindLinks(sol::state& lua, std::string_view mode);
 void bindOverlay(sol::state& lua);
 void bindGeometry(sol::state& lua);
 void bindRig(sol::state& lua);
