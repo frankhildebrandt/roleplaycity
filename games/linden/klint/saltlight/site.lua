@@ -13,7 +13,7 @@ Site.levels = {lawn=0,deck=0.72,quiet=1.32,stage=1.32,roof=4.7}
 Site.court = {u1=-18,u2=0,v=17,low=0.15,flat=-7}
 Site.drives = {{v1=-15,v2=-9.5},{v1=9.5,v2=15}}
 Site.reach = -27.5
-Site.portal = {u1=-1.4,u2=0.4,v=5,h=6.9,half=2.4,spring=3.42}
+Site.portal = {u1=-1.4,u2=0.4,v=5,h=7.5,half=2.4,spring=3.42}
 
 Site.hall = {u1=0,u2=12,v1=-21,v2=21,passage=3.5,wall=0.3,ceiling=4.35}
 Site.stairs = {u1=4.04,u2=11,top=2.4,v1=-22.8,v2=-21.3,count=24}
@@ -29,12 +29,12 @@ Site.beach = {u=35,v1=-27,v2=40,y=0.06}
 -- Every pool starts with a wide shallow shelf and five steps at its western end.
 Site.pools = {
     {u1=16.5,u2=33.5,v1=-6,v2=6,deck=Site.levels.deck,water=0.62,floor=-0.73,shelf=2},
-    {u1=13.5,u2=22.5,v1=-34.5,v2=-29.5,deck=Site.levels.quiet,water=1.22,floor=-0.13,shelf=1.2},
+    {u1=13,u2=21,v1=-34.5,v2=-29.5,deck=Site.levels.quiet,water=1.22,floor=-0.13,shelf=1.2},
 }
 
 -- The car park on the plot of number 7. Its local +Z points to the road, ten bays stand on each side of one aisle.
 local yaw = math.rad(-38.5)
-Site.parking = {x=1173.94,y=0.045,z=12692.02,w=24,d=35,road=21,pairs=10,yaw=yaw,c=math.cos(yaw),s=math.sin(yaw)}
+Site.parking = {x=1173.94,y=0.045,z=12692.02,w=24,d=35,road=19.95,pairs=10,yaw=yaw,c=math.cos(yaw),s=math.sin(yaw)}
 
 -- Where the drives cross the pavement: middle, width and the heading out to the road.
 Site.gates = {

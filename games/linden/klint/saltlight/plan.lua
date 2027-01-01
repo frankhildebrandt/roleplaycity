@@ -55,7 +55,7 @@ end
 
 -- Behind the far edge of the large pool the deck leaves a gap, so its water seems to end in the sea.
 local function boards(u,v)
-    if not within(deck,u,v) or v>22 and u<12 then return end
+    if not within(deck,u,v) or u<house.u2 and v>house.v2 or u<stairs.top-0.14 and v<house.v1 then return end
     local p = Site.pools[1]
     if u>p.u2 and abs(v)<p.v2+0.4 then return end
     return within(stage,u,v) and levels.stage or within(stage.steps,u,v) and stage.steps.y or levels.deck
@@ -88,8 +88,8 @@ end
 
 -- The roof terrace covers the northern wing and begins at the landing of its stairs.
 function Plan.roof(u,v)
-    local north = u>=house.u1 and u<=house.u2 and v>=stairs.v2 and v<=-house.passage
-    local landing = u>=stairs.top and u<=stairs.u1 and v>=stairs.v1 and v<=stairs.v2
+    local north = u>=house.u1 and u<=house.u2 and v>=house.v1 and v<=-house.passage
+    local landing = u>=stairs.top and u<=stairs.u1 and v>=stairs.v1 and v<house.v1
     return (north or landing) and levels.roof or nil
 end
 

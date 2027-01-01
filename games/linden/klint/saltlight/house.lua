@@ -1,7 +1,7 @@
 local Site = require("games.linden.klint.saltlight.site")
 local F = require("games.linden.klint.saltlight.finish")
 local M = require("games.linden.scenery.materials")
-local Velvet = require("games.linden.klint.clubs.velvet")
+local Brand = require("games.linden.klint.saltlight.brand")
 local House = {}
 local h,floor = Site.hall,Site.levels.deck
 local t,top,mid = h.wall,h.ceiling,h.passage
@@ -57,12 +57,8 @@ local function cubicles(b,u1,u2)
     local back = h.v2-t
     local middle = (u1+u2)/2
     for _,u in ipairs({u1+1.3,u1+2.6}) do b:wall(u-0.04,u+0.04,back-1.55,back,floor,floor+2.15,F.night) end
-    b:draw(middle,back-1.6,1,function(k)
-        for i=0,1 do
-            Velvet(k:at(u1+0.24+i*1.3,floor+0.08,back-1.58),0,0,0,0.34,2,0.05,3,0x22384c)
-        end
-        k:rod(u1,floor+2.12,back-1.58,u1+2.6,floor+2.12,back-1.58,0.015,F.brass,6)
-    end)
+    for i=0,1 do b:wall(u1+i*1.3+0.04,u1+i*1.3+0.42,back-1.55,back-1.49,floor,floor+2.15,F.night) end
+    b:box(u1,u1+2.6,back-1.57,back-1.47,floor+2.15,floor+2.19,F.brass,1)
     b:box(u1,u2,back-0.02,back,floor,floor+1.3,F.tile,1)
     b:light(middle,3.3,back-2.6,4.8,0xffe3bd,0.9,true)
 end
@@ -79,6 +75,7 @@ local function washrooms(b)
         b:wall(u,u+0.2,v+0.2,13.5,floor,top,F.lime)
         b:wall(u,u+0.2,14.9,h.v2-t,floor,top,F.lime)
     end
+    b:solid(4.7,7.4,15.4,h.v2-t,floor,top)
     b:light(6,3.3,14.2,3.6,F.warm,0.7,true)
     cubicles(b,h.u1+t,4.5)
     cubicles(b,7.6,h.u2-t)
@@ -94,7 +91,18 @@ local function ceiling(b)
     end
 end
 
+-- Guests check in at a low desk beside the axis. The signet hangs on its front.
+local function reception(b)
+    local u1,u2,v1,v2 = 2.4,4.9,-2.95,-2.3
+    b:wall(u1,u2,v1,v2,floor,floor+1,F.timber)
+    b:box(u1-0.06,u2+0.06,v1-0.06,v2+0.06,floor+1,floor+1.06,F.stone)
+    b:box(u1,u2,v2-0.01,v2+0.012,floor+0.06,floor+0.1,F.glow,1)
+    b:draw((u1+u2)/2,v2,1,function(k) Brand.signet(k:at((u1+u2)/2,floor+0.52,v2+0.02),0,0,0,0.62,F.brass) end)
+    b:light(3.6,floor+2.3,-2,4,F.warm,0.9,true)
+end
+
 function House.build(b)
+    reception(b)
     shell(b)
     passage(b)
     front(b)

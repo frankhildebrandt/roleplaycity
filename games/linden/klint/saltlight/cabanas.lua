@@ -6,7 +6,7 @@ local Cabanas = {list={}}
 local half,top = 1.65,2.5
 for i=0,2 do
     Cabanas.list[i+1] = {u=19.4+i*4.9,y=Site.levels.deck,v=-19.2,turn=0}
-    Cabanas.list[i+4] = {u=8.5,y=Site.levels.quiet,v=-34.1+i*4.1,turn=90}
+    Cabanas.list[i+4] = {u=8.5,y=Site.levels.quiet,v=-33.9+i*4.2,turn=90}
 end
 
 local function frame(k)

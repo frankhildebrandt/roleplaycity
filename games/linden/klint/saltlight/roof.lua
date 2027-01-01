@@ -3,10 +3,10 @@ local Planting = require("games.linden.klint.planting")
 local Seats = require("games.linden.seats")
 local F = require("games.linden.klint.saltlight.finish")
 local M = require("games.linden.scenery.materials")
+local Sedum = require("games.linden.klint.saltlight.meadow")
 local Roof = {}
 local h,y,stairs = Site.hall,Site.levels.roof,Site.stairs
 local mid = h.passage
-local sedum = {M.grass+0x7f8f52,M.grass+0x98955a,M.grass+0x6d7f4f,M.grass+0x8d7d55}
 
 local function slabs(b)
     for s=-1,1,2 do
@@ -84,11 +84,11 @@ local function meadow(b)
         b:box(r[1],r[2],r[3],r[4],y,y+0.4,F.coping)
     end
     b:draw(6,12,3,function(k)
-        for i=0,3 do
-            for j=0,4 do k:box(2.35+i*2.55,y+0.06,5.9+j*3.15,2.5,0.1,3.1,sedum[(i*3+j*j)%4+1]) end
-        end
+        Sedum(k,1,11.3,4.4,20.2,y+0.02)
         if k.detail>1 then return end
-        for i=0,5 do Planting.border(k:at(1.9+i*1.55,y+0.1,12.3,90),14,31+i*3,true) end
+        for _,p in ipairs({{2.2,6.5,35},{5.6,13.4,-20},{9.3,14.8,50},{9,18.6,10},{2.6,12,80}}) do
+            Planting.border(k:at(p[1],y+0.06,p[2],p[3]),2.4,math.floor(p[2]*3),true)
+        end
     end)
     for _,v in ipairs({6.4,10}) do
         b:box(7.2,9.4,v-0.8,v+0.8,y,y+0.42,F.coping,2)
@@ -103,8 +103,8 @@ end
 -- The lower canopy in front of both wings keeps the sun off the bar.
 local function canopy(b)
     local u1,u2,top = h.u2,h.u2+3.4,3.62
-    for i=0,6 do
-        local v = -20.6+i*41.2/6
+    for i=0,7 do
+        local v = -20.6+i*41.2/7
         b:wall(u2-0.3,u2-0.12,v-0.09,v+0.09,Site.levels.deck,top,F.dark)
         b:box(u1,u2,v-0.06,v+0.06,top,top+0.16,F.dark,2)
     end

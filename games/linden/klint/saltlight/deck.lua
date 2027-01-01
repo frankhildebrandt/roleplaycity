@@ -8,9 +8,9 @@ local pool,far = Site.pools[1],Site.deck.u2
 -- Highest step onto a slab in metres. Whoever stands in a pool has to use its steps.
 local riser = 0.35
 
--- The slabs leave out the pool and the gap behind its far edge.
+-- The slabs leave out the pool and the gap behind its far edge. West of the sea front they end at the house.
 local slabs = {
-    {0,pool.u1,-23,22},{pool.u1,pool.u2,-23,pool.v1},{pool.u1,pool.u2,pool.v2,22},
+    {0,stairs.top-0.14,house.v1,house.v2},{stairs.top-0.14,house.u2,-23,house.v2},{house.u2,pool.u1,-23,22},{pool.u1,pool.u2,-23,pool.v1},{pool.u1,pool.u2,pool.v2,22},
     {pool.u2,far,-23,pool.v1-0.4},{pool.u2,far,pool.v2+0.4,22},
     {12,17,22,36.5},{17,33,22,28},{33,far,22,36.5},
 }
@@ -75,7 +75,7 @@ local function descents(b)
     end
 end
 
--- The closed flight leans against the northern gable. Every solid covers two risers.
+-- The closed flight leans against the northern gable.
 local function flight(b)
     local s,roof = stairs,Site.levels.roof
     local tread,rise = (s.u2-s.u1)/s.count,(roof-y)/s.count
@@ -83,10 +83,8 @@ local function flight(b)
         local u,top = s.u2-i*tread,y+i*rise
         b:box(u,u+tread,s.v1,s.v2,top-rise-0.02,top,F.coping,2)
         b:box(u,u+tread,s.v1-0.14,s.v1,y-0.1,top+0.95,F.lime)
-        if i%2==0 then
-            b:solid(u,u+2*tread,s.v1,s.v2,y,top,riser)
-            b:solid(u,u+2*tread,s.v1-0.14,s.v1,y,top+0.95)
-        end
+        b:solid(u,u+tread,s.v1,s.v2,y,top,riser)
+        b:solid(u,u+tread,s.v1-0.14,s.v1,y,top+0.95)
     end
     b:wall(s.top-0.14,s.u1,s.v1-0.14,s.v1,y-0.1,roof+1,F.lime)
     b:wall(s.top-0.14,s.top,s.v1,house.v1,y-0.1,roof+1,F.lime)
@@ -103,6 +101,7 @@ end
 
 function Deck.build(b)
     for _,s in ipairs(slabs) do slab(b,s[1],s[2],s[3],s[4],y) end
+    b:solid(pool.u2,far,pool.v1-0.4,pool.v2+0.4,-1,pool.water)
     terrace(b)
     edges(b)
     descents(b)

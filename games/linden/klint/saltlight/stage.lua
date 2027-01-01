@@ -2,6 +2,7 @@ local Site = require("games.linden.klint.saltlight.site")
 local Brand = require("games.linden.klint.saltlight.brand")
 local F = require("games.linden.klint.saltlight.finish")
 local M = require("games.linden.scenery.materials")
+local Sedum = require("games.linden.klint.saltlight.meadow")
 local mixer = require("games.linden.klint.clubs.mixer")
 local Rig = require("games.linden.klint.clubs.aftercut.rig")
 -- The stage looks north over the dance floor to the pool. Its rear wall keeps the sound away from the neighbours.
@@ -30,11 +31,7 @@ local function shelter(b)
     b:wall(s.u1-0.7,s.u2+0.7,s.v1-1,s.v2+0.4,s.roof,s.roof+0.34,F.lime)
     b:box(s.u1-0.6,s.u2+0.6,s.v1-0.9,s.v2+0.3,s.roof-0.04,s.roof,F.wood)
     b:box(s.u1-0.4,s.u2+0.4,s.v1-0.7,s.v2+0.1,s.roof+0.34,s.roof+0.37,F.gravel)
-    b:draw(25,32.4,3,function(k)
-        for i=0,4 do
-            k:box(18.5+i*3.25,s.roof+0.41,32,3.2,0.1,7.2,M.grass+(i%2==0 and 0x7f8f52 or 0x98955a))
-        end
-    end)
+    b:draw(25,32.4,3,function(k) Sedum(k,s.u1+0.1,s.u2-0.1,s.v1-0.2,s.v2-0.4,s.roof+0.36) end)
 end
 
 -- The booth follows the working heights of Aftercut: decks and mixer stand 1.02 m above the floor.
@@ -89,7 +86,22 @@ local function lights(b)
     b:light(25,2.4,35.2,6,0x4f8fe0,0.9)
 end
 
+-- Guests put down their glasses at tall tables of stone and brass beside the floor.
+local function tables(b)
+    for _,p in ipairs({{21.6,15.4},{28.4,15.4},{32.2,18.6},{15.2,24.6}}) do
+        b:draw(p[1],p[2],2,function(k)
+            k:post(p[1],deck,p[2],0.27,0.03,F.brass,0.27,16)
+            k:post(p[1],deck+0.03,p[2],0.035,1.03,F.brass,nil,8)
+            k:post(p[1],deck+1.06,p[2],0.34,0.04,F.stone,0.34,k.detail==0 and 24 or 10)
+            if k.detail==0 then k:post(p[1],deck+1.1,p[2],0.04,0.09,F.glow,0.04,8) end
+        end)
+        b:solid(p[1]-0.24,p[1]+0.24,p[2]-0.24,p[2]+0.24,deck,deck+1.1)
+        b:light(p[1],deck+1.5,p[2],3.2,F.warm,0.45)
+    end
+end
+
 function Stage.build(b)
+    tables(b)
     platform(b)
     shelter(b)
     b:draw(Stage.booth.u,Stage.booth.v,2,booth)

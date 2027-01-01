@@ -8,11 +8,11 @@ local deck,quiet,beach = Site.levels.deck,Site.levels.quiet,Site.beach.y
 Loungers.pool = {
     {u=20,v=-8.3,y=deck,turn=0},{u=24.6,v=-8.3,y=deck,turn=0},{u=29.2,v=-8.3,y=deck,turn=0},
     {u=20,v=8.3,y=deck,turn=180},{u=24.6,v=8.3,y=deck,turn=180},{u=29.2,v=8.3,y=deck,turn=180},
-    {u=24.4,v=-34.3,y=quiet,turn=90},{u=24.4,v=-30.4,y=quiet,turn=90},{u=24.4,v=-26.5,y=quiet,turn=90},
+    {u=23.5,v=-34.3,y=quiet,turn=90},{u=23.5,v=-30.4,y=quiet,turn=90},{u=23.5,v=-26.5,y=quiet,turn=90},
 }
 Loungers.beach = {}
-for _,v in ipairs({-19.5,-5.4,0,5.4,19.5,24.9,30.3}) do
-    table.insert(Loungers.beach,{u=40.2,v=v,y=beach,turn=90})
+for _,v in ipairs({-5.4,0,5.4,19.5,24.9,30.3,35.7}) do
+    table.insert(Loungers.beach,{u=39.6,v=v,y=beach,turn=90})
 end
 
 -- A flat canvas pyramid with a deep hem. From above it shows one seam along every ridge.

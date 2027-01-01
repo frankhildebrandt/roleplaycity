@@ -24,9 +24,8 @@ local function salon(place)
     place("klint_wohn_couchtisch",3.7,8.2,90)
     for s=-1,1,2 do place("klint_wohn_sessel",9,7.2+s*1.35,s<0 and 0 or 180) end
     place("klint_wohn_beistelltisch",9,7.2)
-    place("klint_bild_gezeiten",0.34,5.2,90,1.7)
-    place("klint_bild_horizont",0.34,11.3,90,1.7)
-    place("motel_empfang",3.4,-2.55,0)
+    place("klint_bild_gezeiten",2.6,12.86,180,1.7)
+    for _,p in ipairs({{0.9,5},{0.9,11.6},{11.2,11.9}}) do place("krankenhaus_gruenpflanze",p[1],p[2]) end
 end
 
 local function washrooms(place)
@@ -40,9 +39,11 @@ local function washrooms(place)
     for _,u in ipairs({0.95,2.25,8.25,9.55}) do place("motel_wc",u,20.2,180) end
 end
 
+-- Two loungers of a kind with one small table between their heads.
 local function pairsOf(place,id,list)
     for _,p in ipairs(list) do
         local a = rad(p.turn)
+        place("klint_wohn_beistelltisch",p.u-0.75*sin(a),p.v-0.75*cos(a))
         for s=-1,1,2 do
             place(id,p.u+s*Loungers.spread*cos(a),p.v-s*Loungers.spread*sin(a),p.turn)
         end
@@ -62,14 +63,9 @@ end
 local function deck(place)
     pairsOf(place,"suedkap_sonnenliege",Loungers.pool)
     pairsOf(place,"strand_liege",Loungers.beach)
-    for _,p in ipairs(Loungers.pool) do place("klint_wohn_beistelltisch",p.u,p.v) end
-    for _,p in ipairs(Cabanas.list) do
-        pairsOf(place,"suedkap_sonnenliege",{p})
-        place("klint_wohn_beistelltisch",p.u,p.v)
-    end
+    pairsOf(place,"suedkap_sonnenliege",Cabanas.list)
     fire(place,31,-13.6,5,36)
     fire(place,16.6,17,5,0)
-    for _,u in ipairs({21.5,28.5}) do place("kneipe_fasstisch",u,15.2) end
 end
 
 local function show(place)
@@ -79,17 +75,18 @@ local function show(place)
         place("speicher_traverse",p.u+s*3.6,29.4,0,3.9)
     end
     place("speicher_laptop",p.u-1.23,p.v+0.08,15,1.02)
-    place("ton_rack",p.u+3.4,35.2,180)
-    place("speicher_case",p.u-3.6,35.2,0)
+    place("ton_rack",p.u+3.4,35.75,180)
+    place("speicher_case",p.u-3.6,35.75,0)
 end
 
 local function planting(place)
     for _,p in ipairs({{-15.8,-5.2,1},{-15.6,0.2,1.15},{-15.9,5.4,0.95},{-4.2,-20.2,1.1},{2.5,-27.5,1.2},{-3.5,20.6,1.1},
-        {8,25.5,1.25},{5.5,32,1.05},{14.4,38.6,1.2},{20.5,39.2,1.05},{27,38.7,1.25},{33.2,39,1.1},{38.5,35.5,0.95}}) do
+        {8,25.5,1.25},{5.5,32,1.05},{13.4,41.6,1.2},{20,42.4,1.05},{27.4,41.8,1.25},{34.4,42.2,1.1},{39.5,39.9,0.95}}) do
         local low = p[1]<-13 and 0.9 or 0
         place("eigenheim_strandkiefer",p[1],p[2],p[1]*37%360,low,p[3])
     end
     for _,p in ipairs({{13.3,-3.9},{13.3,3.9},{13.3,-20},{13.3,20.6},{-2.4,-4.2},{-2.4,4.2}}) do place("zitrusbaum",p[1],p[2]) end
+    for _,p in ipairs({{1,-4.5},{11.2,-20.1},{11.2,-4.6}}) do place("krankenhaus_gruenpflanze",p[1],p[2]) end
 end
 
 local function trail(objects)

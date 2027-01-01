@@ -1,5 +1,4 @@
 local Site = require("games.linden.klint.saltlight.site")
-local F = require("games.linden.klint.saltlight.finish")
 -- The signet is half a sun on the horizon. Three lines below it are its light on the water, each shorter than the last.
 local Brand = {stele={u=-18.75,v=0,w=3.4,h=0.95}}
 local sin,cos,pi = math.sin,math.cos,math.pi
@@ -20,7 +19,7 @@ function Brand.label(fonts,inside)
     local s = Brand.stele
     local x,z = Site.point(s.u-0.17,s.v)
     if inside(x,z) then
-        fonts.serif:sign(Site.name,x,Site.court.low+0.46,z,0.46,-pi/2,F.brass,0.02)
+        fonts.serif:sign(Site.name,x,Site.court.low+0.46,z,0.46,-pi/2,0x16283a,0.02)
     end
 end
 

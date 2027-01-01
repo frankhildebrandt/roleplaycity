@@ -25,4 +25,14 @@ function Pools.level(x,z)
     end
 end
 
+-- Somebody who left the game here wakes up beside the steps of the pool instead of in the water.
+function Pools.ashore(x,z)
+    if not Site.near(x,z) then return x,z end
+    local u,v = Site.locate(x,z)
+    for _,p in ipairs(Site.pools) do
+        if inside(p,u,v,0) then return Site.point(p.u1-0.9,v) end
+    end
+    return x,z
+end
+
 return Pools

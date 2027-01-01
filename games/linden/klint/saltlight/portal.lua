@@ -4,7 +4,6 @@ local F = require("games.linden.klint.saltlight.finish")
 local Portal = {}
 local p,floor = Site.portal,Site.levels.deck
 local sin,cos,pi = math.sin,math.cos,math.pi
-local width = p.u2-p.u1
 
 -- One wall with a round arch on the axis. Its two faces, the reveal and the crown share the same curve.
 local function arch(k)
@@ -53,7 +52,7 @@ function Portal.build(b)
     b:draw((p.u1+p.u2)/2,0,3,arch)
     piers(b)
     b:box(p.u1-0.08,p.u2+0.08,-p.v-0.08,p.v+0.08,p.h,p.h+0.12,F.coping)
-    b:draw(p.u1,0.1,1,function(k) Brand.signet(k:at(p.u1-0.03,6.37,0,-90),0,0,0,0.62,F.brass) end)
+    b:draw(p.u1,0.1,1,function(k) Brand.signet(k:at(p.u1-0.03,6.6,0,-90),0,0,0,1.15,F.brass) end)
     lanterns(b)
     b:light(0.2,4.6,0,5.5,F.warm,0.8)
 end
