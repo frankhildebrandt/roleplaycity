@@ -50,12 +50,14 @@ float wallMoisture(float shade) {
     return mix(retained, weather.w, rainfall()) * (1.0 - cold());
 }
 
-// Shelter keeps fresh rain off the old streaks without erasing them.
+// Shelter keeps fresh rain off the old streaks without erasing them. Across town a wall is one even colour, where the
+// clouds of its tile would look like blotches as large as a storey.
 void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     bool salt = tag == 0x3c;
     int layer = salt ? BRICK : tag - 0x30;
     Grain surface = material(layer, face, vec2(0.0));
+    surface.tone = mix(surface.tone, vec3(1.0), 0.85 * smoothstep(80.0, 240.0, dist));
     vec4 stain = noiseOn(face, 0.053);
     bool wall = face.up.y >= 0.94 && hasWallUV();
     float shade = clamp(0.48 - dot(finish.normal, vec3(0.16, 0.0, wall ? 0.37 : -0.37)), 0.0, 1.0);

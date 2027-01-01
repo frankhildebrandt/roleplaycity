@@ -364,7 +364,7 @@ void main() {
             if (amount > 0.0) inside = mix(inside, interior(room, pane, 0.42 * light, bulb), amount);
             rgb = dressed(room, pane, inside, 0.8 * light + 0.52 * amount * bulb + glowing);
             glowing = vec3(0.0);
-            askew = 0.05 * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
+            askew = 0.05 * (1.0 - 0.9 * smoothstep(60.0, 240.0, dist)) * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
         }
         rgb = paneColor(rgb, n, askew, v, open, visible) + glowing;
         rgb = mix(wood, rgb, glass);
