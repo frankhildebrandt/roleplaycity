@@ -3,15 +3,16 @@ local Site = require("games.linden.klint.hospital.site")
 local Cabin = {}
 local steel,bright,mirror = M.lacquer+0x8f9898,M.lacquer+0xb9c0bf,M.lacquer+0x27343a
 local dark,rubber,bumper = 0x22292c,0x4a5150,0xa97c4d
+local brushed = 0xaab1b0
 local amber,key,glow = 0x01ffb44d,0xd9dcd6,0x01fff0d8
 
--- Steel frame, floor display and call plate. Local +Z faces the hall.
+-- Brushed steel frame, floor display and call plate. Ceiling lamps leave no glare on it. Local +Z faces the hall.
 function Cabin.landing(k)
-    for s=-1,1,2 do k:box(s*0.9,1.25,0.01,0.2,2.5,0.07,bright) end
-    k:box(0,2.79,0.01,2.06,0.58,0.07,bright)
+    for s=-1,1,2 do k:box(s*0.9,1.25,0.01,0.2,2.5,0.07,brushed) end
+    k:box(0,2.79,0.01,2.06,0.58,0.07,brushed)
     k:box(0,2.79,0.05,0.62,0.34,0.014,0x10171b)
-    k:box(0,0.006,-0.14,1.6,0.012,0.34,bright)
-    k:box(1.28,1.08,0.01,0.14,0.36,0.024,bright)
+    k:box(0,0.006,-0.14,1.6,0.012,0.34,brushed)
+    k:box(1.28,1.08,0.01,0.14,0.36,0.024,brushed)
     if k.detail>0 then return end
     for s=-1,1,2 do
         k:box(0,0.013,-0.14+s*0.04,1.6,0.004,0.016,dark)
