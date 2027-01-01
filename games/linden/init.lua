@@ -215,7 +215,7 @@ function Game.action(world, player, players, action)
             if granted ~= nil then return granted end
         end
         verb, target = Game.interaction(world, player, players)
-        if verb and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
+        if verb and state.cuffs and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
         if verb == "ferry" then destination = Atlas.targets[target] end
     end
     if destination then
