@@ -43,7 +43,7 @@ end
 
 function City.lights(renderer, cell, power)
     Projects.lights(renderer,cell,power)
-    KCPD.lights(renderer,cell)
+    KCPD.lights(renderer,cell,power)
     for _,b in ipairs(cell.oldtown or {}) do
         if b.interior then b.interior.lights(renderer) end
     end

@@ -2,7 +2,7 @@ local Site = require("games.linden.klint.kcpd.site")
 local M = require("games.linden.scenery.materials")
 local grass,stone = M.grass+0x69814a,M.concrete+0xb3aa94
 local basalt,brass = M.concrete+0x414647,M.lacquer+0xb09059
-local lamp = 0x01ffe0ab
+local lamp = 0x18ffe0ab
 
 local function pedestal(b)
     b:post(0,0.036,62,7.44,0.031,stone,nil,64)
@@ -26,7 +26,7 @@ local function pedestal(b)
             local x,z = s*1.77,62+t*1.81
             b:post(x,0.08,z,0.31,0.085,basalt,nil,16)
             b:post(x,0.165,z,0.23,0.025,lamp,nil,16)
-            b:light(x,0.54,z,5.75,0xffe6c1,1.23)
+            b:lamp(x,0.54,z,5.75,0xffe6c1,1.23)
         end
     end
 end
@@ -43,7 +43,7 @@ local function bollard(b,x,z)
     b:post(x,0.76,z,0.212,0.108,lamp,nil,16)
     b:post(x,0.868,z,0.232,0.052,brass,nil,16)
     b:solid(x,0.47,z,0.24,0.92,0.24)
-    b:light(x,0.94,z,4.85,0xffdeae,0.89)
+    b:lamp(x,0.94,z,4.85,0xffdeae,0.89)
 end
 
 -- Keep the transverse paths flush across the roof of the parking deck.
