@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Hall = require("games.linden.klint.community.hall")
+local Fittings = require("games.linden.klint.community.church_fittings")
 local oak,brass,linen = M.planks+0x663827,0xc59c52,0xf5ebd7
 local Church = {skin=M.exterior(M.brick)+0x854639,trim=oak,floor=M.planks+0xb98d64}
 local ruby = M.wear+0x802936
@@ -19,14 +20,16 @@ function Church.fit(b)
         b:box(s*3.25,1.02,-24.58,1.12,0.095,0.095,brass)
         b:prop("krankenhaus_gruenpflanze",s*4.62,-23.9)
     end
-    b:wall(0,0.47,-21.75,3.4,0.94,1.26,oak)
-    b:box(0,0.99,-21.75,3.65,0.12,1.48,linen)
-    b:box(0,0.65,-21.05,0.94,0.78,0.08,ruby)
-    b:box(0,0.64,-21,0.065,0.47,0.028,brass)
-    b:box(0,0.72,-21,0.28,0.057,0.028,brass)
-    b:wall(-4.84,0.57,-20.56,0.76,1.14,0.68,oak)
-    b:box(-4.84,1.19,-20.56,0.98,0.12,0.79,oak)
-    b:box(-4.84,1.27,-20.56,0.52,0.046,0.36,linen)
+    Fittings.wainscot(b)
+    b:solid(0,0.52,-21.75,3.5,1.04,1.38)
+    b:solid(-4.84,0.57,-20.56,0.82,1.14,0.7)
+    b:solid(9.3,0.57,-5.72,2,1.14,0.36)
+    b:solid(-9.3,0.5,-5.9,1.4,1,0.5)
+    for s=-1,1,2 do
+        b:prop("blumenvase",s*0.72,-21.9,0,1.026)
+        b:prop("tulpen",s*0.72,-21.9,s*40,1.11)
+    end
+    for i,number in ipairs({"214","87","330","12"}) do b:sign(number,6.9,3.34-i*0.27,-24.79,0.2,0,0xf5ebd7,true) end
     b:solid(4.87,0.5,-20.56,1.36,1,1.36)
     b:light(0,3.41,-22.63,6,0xffce88,1.28)
 end
@@ -46,6 +49,17 @@ end
 
 function Church.draw(k,b)
     Hall.drawPews(k,b)
+    Fittings.niche(k)
+    Fittings.organ(k:at(0,0,-0.15,180))
+    Fittings.altar(k:at(0,0,-21.75))
+    Fittings.ambo(k:at(-4.84,0,-20.56))
+    k:box(6.9,2.68,-24.84,0.74,1.3,0.06,oak)
+    if k.detail==0 then
+        Fittings.stations(k)
+        Fittings.hymnals(k:at(9.3,0,-5.72,180))
+        Fittings.leftBooks(k)
+        Fittings.votives(k:at(-9.3,0,-5.9,180))
+    end
     cross(k,5.29,0.4,3.15,brass)
     cross(k,4.19,-24.58,4.68,oak)
     for s=-1,1,2 do
@@ -63,7 +77,7 @@ function Church.draw(k,b)
         for i=-1,1 do
             local x = s*(1.17+i*0.2)
             k:post(x,1.058,-21.92,0.061,0.37,linen)
-            k:ball(x,1.48,-21.92,0.039,0x01ffcb61,0.089)
+            k:oval(x,1.48,-21.92,0.022,0.055,0.022,8,0x01ffcb61)
         end
     end
     for _,z in ipairs({-8,-14,-20}) do Hall.pendant(k,0,z,4.53,1.27) end
