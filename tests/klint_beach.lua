@@ -33,6 +33,21 @@ local function slope()
     return steepest,faces
 end
 
+-- No sand shows between the pavement and the first boards, across the whole width of both walks.
+local function threshold(points)
+    local a,b = points[1],points[2]
+    local dx,dz = b.x-a.x,b.z-a.z
+    local size = math.sqrt(dx*dx+dz*dz)
+    for side=-1.1,1.1,0.2 do
+        for along=0,2,0.05 do
+            local x,z = a.x+(along*dx-side*dz)/size,a.z+(along*dz+side*dx)/size
+            assert(world:height(x,z)>0.14,("Gap before the boards at %.2f / %.2f"):format(x,z))
+        end
+    end
+end
+threshold(Path.walk)
+threshold(Tides.walk)
+
 -- Both edges of the boards are free and join the pavement and the sand without a step or a gap.
 local function boards()
     local previous = world:height(862,12946)

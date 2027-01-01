@@ -1,5 +1,5 @@
 local M = require("games.linden.scenery.materials")
-local Planks = {pitch=0.16,gap=0.011,thick=0.045,lift=0.003,shade=0.62,joist=M.wear+0x6b5439}
+local Planks = {pitch=0.16,gap=0.011,thick=0.045,lift=0.003,overhang=0.07,bearer=0.2,shade=0.62,joist=M.wear+0x6b5439}
 Planks.teak = {M.wear+0xa98a64,M.wear+0xa08159,M.wear+0xb0926c,M.wear+0x9a7c57}
 local thick,lift,shade = Planks.thick,Planks.lift,Planks.shade
 
@@ -36,14 +36,32 @@ local function plank(k,a,b,half,color)
     k:tri(cx,b.y-thick,cz,cx,b.y,cz,bx,a.y,bz,color)
 end
 
+-- Two bearers carry the boards. They stand a hand's width behind the ends and reach down into the sand.
+local function bearers(k,a,b,half)
+    for side=-1,1,2 do
+        local p,q = a,b
+        if side<0 then p,q = b,a end
+        local w = side*(half-Planks.overhang)
+        local x,z,u,v = p.x+w*p.u,p.z+w*p.v,q.x+w*q.u,q.z+w*q.v
+        local top,low = p.y-thick,q.y-thick
+        k:tri(x,top,z,u,low,v,u,low-Planks.bearer,v,Planks.joist)
+        k:tri(x,top,z,u,low-Planks.bearer,v,x,top-Planks.bearer,z,Planks.joist)
+    end
+end
+
 -- Distant boards merge into longer panels of the same height. "k" is a frame at the origin of the world and "inside"
--- tells which boards belong to the tile.
+-- tells which boards belong to the tile. Up close no two boards end at the same length.
 function Planks.line(k,list,half,inside)
     local step = ({[0]=1,2,8,16})[k.detail]
+    if k.detail<2 then
+        for i=1,#list-1,8 do
+            if inside(list[i].x,list[i].z) then bearers(k,list[i],list[math.min(#list,i+8)],half) end
+        end
+    end
     for i=1,#list-1,step do
         local a,b = list[i],list[math.min(#list,i+step)]
         if inside(a.x,a.z) then
-            plank(k,a,b,half,Planks.teak[i*7%#Planks.teak+1])
+            plank(k,a,b,half-(k.detail==0 and i*5%4*0.008 or 0),Planks.teak[i*7%#Planks.teak+1])
             if k.detail<2 then
                 k:at(a.x,a.y+lift,a.z,math.deg(math.atan2(-a.v,a.u))):joint(0,0,0,2*half,Planks.gap,shade)
             end
