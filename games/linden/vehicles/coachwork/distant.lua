@@ -1,3 +1,4 @@
+local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local glass, dark = 0x1550707c, 0x12181b
 
@@ -19,6 +20,17 @@ local function open(body)
     local z, from, to = spec.seatZ + 0.2, -spec.seatX - 0.24, -spec.seatX + 0.24
     for _, back in ipairs({false, true}) do
         body:grid({{{from,y,z}, {from,y+0.34,z}}, {{to,y,z}, {to,y+0.34,z}}}, s.seats.leather, back)
+    end
+end
+
+-- A bar at each end, which stays inside the rounded corners.
+local function bumpers(body)
+    local s, hull = body.shape, body.hull
+    local b = s.bumper
+    local y, wide = (b.low+b.high)/2, 2*(hull.flat + s.corner*math.sqrt(1 - (1 - 0.05/s.corner)^2)) - 0.06
+    for sign = -1, 1, 2 do
+        local face = Bumper.at(hull, hull:across(sign, 0), y, 0)[3]
+        body.g:box(0, y, face - sign*0.07, wide, b.high-b.low, 0.14, b.painted and body.paint or 0x1d2427)
     end
 end
 
@@ -50,14 +62,11 @@ return function(body)
         local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
         body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
     end
-    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
+    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - math.max(0.3, 2*s.corner), dark)
     local lamp = s.headlamp
     local r = lamp.radius and 0.85*lamp.radius
     local w = lamp.width and 0.85*lamp.width or r
     Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
-    local bumper = s.bumper
-    for sign = -1, 1, 2 do
-        body.g:box(0, (bumper.low+bumper.high)/2, sign*(s.rear+bumper.out-0.085), 2*s.width-0.1, bumper.high-bumper.low, 0.14, bumper.painted and body.paint or 0x1d2427)
-    end
+    bumpers(body)
 end
