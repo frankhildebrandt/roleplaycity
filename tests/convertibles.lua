@@ -1,99 +1,117 @@
 package.path = "./?.lua;./?/init.lua;" .. package.path
-
-local models = require("games.linden.vehicles.convertibles")
+local Body = require("games.linden.vehicles.coachwork.body")
 local Chassis = require("games.linden.vehicles.chassis")
-local Mesh = require("tests.convertibles_geometry")
-local curves = require("tests.convertibles_curves")
+local Fold = require("games.linden.vehicles.coachwork.open.fold")
+local Soft = require("games.linden.vehicles.coachwork.open.soft")
+local models = require("games.linden.vehicles.convertibles")
 local original, builds = Geometry, 0
-local function close(a, b)
-    assert(math.abs(a-b) < 1e-7, ("Hinge separated by %.6f m"):format(math.abs(a-b)))
+local paint, fabric = 0x224466, 0x88aaee
+local still = {x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0}
+
+local function mesh()
+    local g = {points = {}, faces = 0, colors = {}}
+    function g:triangle(ax, ay, az, bx, by, bz, cx, cy, cz, color)
+        assert(not self.ready)
+        self.faces, self.colors[color] = self.faces + 1, true
+        for _, p in ipairs({{ax,ay,az}, {bx,by,bz}, {cx,cy,cz}}) do self.points[#self.points+1] = p end
+    end
+    function g:smooth() end
+    function g:upload() self.ready = self.faces > 0 end
+    return g
 end
 
-local function draw(self, mesh, x, y, z, yaw, pitch, roll)
-    assert(mesh.ready and not self[mesh])
-    self[mesh] = {x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = roll}
-    self.faces = self.faces+mesh.faces
+-- One picture of the top: where each part stands. Parts keep their meshes from the first picture on.
+local function frame(spec, cache, car, t, level)
+    local parts = {}
+    local renderer = {draw = function(_, part, x, y, z, yaw, pitch, roll)
+        assert(part.ready and not parts[part])
+        parts[part] = {x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = roll}
+    end}
+    spec.roof(renderer, cache, car, car.pitch, car.roll, level or 0, t, paint, fabric)
+    local result = {}
+    for name, part in pairs(cache) do result[name] = parts[part] end
+    return result
 end
 
-local function point(frame, x, y, z)
-    return Chassis.mount(frame, frame.pitch, frame.roll, x, y, z)
+local function corners(part, at, check)
+    for _, p in ipairs(part.points) do check(Chassis.mount(at, at.pitch, at.roll, p[1], p[2], p[3])) end
 end
 
--- Derive the hinge in a parked car, then measure both ends throughout a three-second cycle.
-local function movement(spec, level)
-    local car = {x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0}
-    local cache = {}
-    local function frame(t)
-        local renderer = {draw = draw, faces = 0}
-        spec.roof(renderer, cache, car, car.pitch, car.roll, level, t, 0x224466, 0x88aaee)
-        return renderer
+local function closed(spec, cache)
+    local low, high = math.huge, 0
+    for name, at in pairs(frame(spec, cache, still, 0)) do
+        corners(cache[name], at, function(x, y, z)
+            low, high = math.min(low, y), math.max(high, y)
+            assert(math.abs(x) < spec.halfWidth and math.abs(z) < spec.halfLength)
+        end)
     end
-    local start = builds
-    local closed = frame(0)
-    local panel, bow = closed[cache.canopy], closed[cache.bow]
-    for _, mesh in pairs(cache) do
-        for _, box in ipairs(mesh.bounds) do
-            assert(closed[mesh].y+box[5] <= spec.height, "Closed roof exceeds collision height")
-            assert(box[1] >= -spec.halfWidth and box[4] <= spec.halfWidth)
+    assert(high <= spec.height and high > spec.height - 0.07, ("The closed top is %.3f m high"):format(high))
+    assert(cache.front.colors[fabric] and cache.rear.colors[fabric] and cache.cover.colors[paint])
+end
+
+-- The folded top fits under its lid, and only the lid remains to be drawn.
+local function stowed(spec, cache)
+    local hull, parts = Body.hull(spec), frame(spec, cache, still, 0.999)
+    for _, name in ipairs({"front", "middle", "rear"}) do
+        corners(cache[name], parts[name], function(x, y, z)
+            assert(y < hull:deck(math.abs(x), z)[2], name .. " sticks out of its box")
+        end)
+    end
+    local open = frame(spec, cache, still, 1)
+    assert(open.cover and not (open.front or open.middle or open.rear or open.left or open.right))
+end
+
+-- Both hinges stay together while the car stands on a slope, and nothing jumps in the three seconds of a movement.
+local function movement(spec, cache)
+    local at = Fold.hinges(spec, Body.hull(Soft.spec(spec)))
+    local car = {x = 381.25, y = 4.1, z = -712.8, yaw = 1.81, pitch = -0.137, roll = 0.091}
+    local previous, uploaded = nil, builds
+    local function joined(parts, name, hinge, other, from)
+        local p, q = parts[name], parts[other]
+        local x, y, z = Chassis.mount(p, p.pitch, p.roll, 0, hinge[1]-from[1], hinge[2]-from[2])
+        assert(math.abs(x-q.x) + math.abs(y-q.y) + math.abs(z-q.z) < 1e-6, name .. " leaves " .. other)
+    end
+    for step = 0, 179 do
+        local parts = frame(spec, cache, car, step/180)
+        joined(parts, "rear", at.middle, "middle", at.rear)
+        joined(parts, "middle", at.front, "front", at.middle)
+        for _, name in ipairs({"front", "middle", "rear", "cover"}) do
+            local p, q = parts[name], previous and previous[name]
+            assert(not q or (p.x-q.x)^2 + (p.y-q.y)^2 + (p.z-q.z)^2 < 0.03^2, name .. " jumps")
         end
+        previous = parts
     end
-    assert(cache.canopy.colors[0x88aaee] and cache.bow.colors[0x88aaee])
-    assert(builds-start == (level == 2 and 2 or 3))
-    local h, d = panel.y-bow.y, panel.z-bow.z
-    assert(panel.y > spec.seatY+1.48 and panel.z > spec.seatZ+0.29)
-    local open = frame(1)[cache.canopy]
-    assert(open.y < spec.seatY+1.05 and open.z > panel.z+0.9)
-    if cache.tray then
-        assert(cache.tray.colors[0x224466])
-        assert(frame(1)[cache.tray].y < closed[cache.tray].y-0.14)
-    end
-    local uploaded = builds
-    car.x, car.y, car.z, car.yaw = 381.25, 4.1, -712.8, 1.81
-    car.pitch, car.roll = -0.137, 0.091
-    local previous
-    for step = 0, 360 do
-        local t = 1-math.abs(step-180)/180
-        local current = frame(t)
-        local a, b = current[cache.canopy], current[cache.bow]
-        assert(current.faces == closed.faces and builds == uploaded, "Roof geometry rebuilt")
-        for side = -1, 1, 2 do
-            local x, y, z = point(b, side*0.68, h, d)
-            local u, v, w = point(a, side*0.68, 0, 0)
-            close(x, u)
-            close(y, v)
-            close(z, w)
-        end
-        if previous then
-            assert((a.x-previous.x)^2+(a.y-previous.y)^2+(a.z-previous.z)^2 < 0.025^2, "Roof jumped")
-        end
-        previous = a
-    end
-    local x, y, z = point(car, panel.x, panel.y, panel.z)
-    close(x, previous.x)
-    close(y, previous.y)
-    close(z, previous.z)
-    return closed.faces
+    assert(builds == uploaded, "The top was built again")
+end
+
+-- A window slides away before its own door opens and before the top moves.
+local function windows(spec, cache)
+    local car = setmetatable({swing = {{time = 0.3, room = 1}}}, {__index = still})
+    local parts = frame(spec, cache, car, 0)
+    assert(not parts.left and parts.right)
+    parts = frame(spec, cache, still, 0.12)
+    assert(not parts.left and not parts.right)
+    local half = frame(spec, cache, still, 0.06)
+    assert(half.left.y < -0.1 and half.left.y == half.right.y and half.left.x == -half.right.x)
 end
 
 local function run()
     for _, spec in ipairs({models.roadster, models.cabrio}) do
-        assert(spec.seatX < 0 and spec.track+0.33*spec.radius < spec.halfWidth)
-        local cost = {}
-        for level = 0, 2 do
-            local g = Mesh.new()
-            spec.build(g, level, 0x224466, 0x88aaee)
-            assert(g.colors[0x224466] and not g.angle)
-            g:check(spec, level)
-            curves(g, spec, level, 0x224466)
-            cost[level] = g.faces+movement(spec, level)
+        local cache = {}
+        closed(spec, cache)
+        stowed(spec, cache)
+        movement(spec, cache)
+        windows(spec, cache)
+        for level, count in pairs({6, 3}) do
+            local before, far = builds, {}
+            frame(spec, far, still, 0, level)
+            assert(builds - before == count, "Stage " .. level .. " needs other parts")
         end
-        assert(cost[0] <= 6000 and cost[1] <= 1500 and cost[2] <= 240)
-        print(("%s body + roof triangles %d / %d / %d"):format(spec.name, cost[0], cost[1], cost[2]))
     end
 end
 
-Geometry = {new = function() builds = builds+1 return Mesh.new() end}
+Geometry = {new = function() builds = builds + 1 return mesh() end}
 local ok, failure = pcall(run)
 Geometry = original
 assert(ok, failure)
-print("PASS convertible mounts, hinged roofs and LOD caches")
+print("PASS convertibles | closed and folded top, hinges, windows and stages")

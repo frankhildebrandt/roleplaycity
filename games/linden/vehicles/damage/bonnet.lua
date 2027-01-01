@@ -2,7 +2,6 @@ local Body = require("games.linden.vehicles.coachwork.body")
 local quad = require("games.linden.vehicles.surfaces").quad
 local mid = require("games.linden.vehicles.custom.colour").mid
 local minivan = require("games.linden.vehicles.utility").minivan
-local roadster = require("games.linden.vehicles.convertibles").roadster
 
 -- Locate the leading edge and the usable run up to the cowl on each body family.
 local function deck(s)
@@ -14,9 +13,6 @@ local function deck(s)
     if s.bodyZ then
         local run = s == minivan and 0.53 or 1.07
         return -s.bodyZ, s.belt+0.021, run, s.belt+0.199
-    end
-    if s.roof then
-        return s.frontZ, s.lightY+(s == roadster and 0.056 or 0.114), 1.12, s.seatY+0.935
     end
     return -1.935, 0.792, 0.95, 0.942
 end

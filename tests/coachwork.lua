@@ -10,8 +10,25 @@ local models = require("games.linden.vehicles.catalog")
 local abs, cos, sin = math.abs, math.cos, math.sin
 local budget = {[0] = 20000, 2500, 260}
 
+-- Add the closed soft top, whose parts count from their hinges.
+local function top(mesh, car, level)
+    local original = Geometry
+    Geometry = {new = function()
+        local part = {}
+        function part:triangle(...) self[#self+1] = {...} end
+        function part:upload() end
+        return part
+    end}
+    car.roof({draw = function(_, part, x, y, z)
+        for _, f in ipairs(part) do
+            mesh:triangle(f[1]+x,f[2]+y,f[3]+z, f[4]+x,f[5]+y,f[6]+z, f[7]+x,f[8]+y,f[9]+z, f[10])
+        end
+    end}, {}, {x = 0, y = 0, z = 0, yaw = 0}, 0, 0, level, 0, 1, 2)
+    Geometry = original
+end
+
 -- Record a body as plain triangles. Boxes become their twelve faces, round parts only their place. "build"
--- draws the whole car with its dashboard.
+-- draws the whole car with its dashboard. An open car closes its soft top.
 local function record(car, level, build)
     local mesh = {faces = {}, spots = {}, solid = {}}
     function mesh:triangle(...)
@@ -34,6 +51,7 @@ local function record(car, level, build)
         end
     end
     if build then build(mesh, level, 1, 2) else coachwork(mesh, car, level, 1, 2) end
+    if car.roof then top(mesh, car, level) end
     return mesh
 end
 
@@ -68,7 +86,7 @@ local function sunk(shape, x, y)
     if lamp.radius then
         if (x-lamp.x)^2 + (y-lamp.y)^2 < (lamp.radius+0.01)^2 then return true end
     elseif x > lamp.corners[1][1]-0.03 and y > lamp.corners[1][2]-0.01 and y < lamp.corners[3][2]+0.01 then return true end
-    return x < math.max(grille.half, grille.foot)+0.01 and y > grille.low-0.01 and y < grille.high+0.01
+    return grille and x < math.max(grille.half, grille.foot)+0.01 and y > grille.low-0.01 and y < grille.high+0.01
 end
 
 -- Uneven steps keep the rays off the corners of the mesh.
@@ -170,7 +188,7 @@ local function fittings(mesh, car, mount)
 end
 
 -- The driver sees the road ahead and aside, and the dashboard meets the instruments. The cockpit of the coachwork
--- leaves room for the legs.
+-- leaves room for the legs, as far as the front wheel does.
 local function cabin(mesh, car)
     local x, y, z = car.seatX, car.seatY, car.seatZ
     for _, height in ipairs({1.176, 1.28}) do
@@ -185,7 +203,8 @@ local function cabin(mesh, car)
     end
     if not car.coach.trim then return end
     local wall = first(mesh.faces, 3, 1, x-0.196, y+0.262, z-0.55)
-    assert(wall and z - wall > 1.04, ("The left leg has only %.3f m"):format(z - (wall or z)))
+    local well = z + car.axle - car.coach.arch.radius - 0.02
+    assert(wall and z - wall > math.min(1.04, well), ("The left leg has only %.3f m"):format(z - (wall or z)))
 end
 
 for kind, car in ipairs(models) do

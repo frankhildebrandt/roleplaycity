@@ -8,6 +8,7 @@ local Fittings = require("games.linden.vehicles.coachwork.fittings")
 local Flank = require("games.linden.vehicles.coachwork.flank")
 local House = require("games.linden.vehicles.coachwork.house")
 local Inside = require("games.linden.vehicles.coachwork.inside")
+local Open = require("games.linden.vehicles.coachwork.open")
 local Lamps = require("games.linden.vehicles.coachwork.lamps")
 local Seats = require("games.linden.vehicles.coachwork.seats")
 local Top = require("games.linden.vehicles.coachwork.top")
@@ -35,18 +36,21 @@ local function shape(spec, level)
     if spec.coach.mask then mask(body)
     else
         local opening, left = Ends.nose(body)
-        grille(body, opening)
+        if opening then grille(body, opening) end
         Lamps.head(body, left)
     end
     Lamps.tail(body, Ends.tail(body))
-    House.build(body)
-    Top.build(body)
+    if spec.coach.soft then Open.build(body)
+    else
+        House.build(body)
+        Top.build(body)
+        Inside.build(body)
+    end
     Bumper.build(body)
     Fittings.build(body, flank)
     if spec.coach.cladding then cladding(body) end
     if spec.coach.rails then rails(body) end
     if spec.coach.visor then Visor.build(body) end
-    Inside.build(body)
     Seats.build(body)
     if spec.coach.trim then Cockpit.build(body) end
     seams(body)

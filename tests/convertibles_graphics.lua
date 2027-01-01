@@ -27,11 +27,7 @@ local function views(name, kind, spec)
     local shell = make(function(g)
         spec.build(g, level)
         if g.smooth then g:smooth(spec.smooth or 32) end
-        if arg[4] then spec.decal(g, level, 0xffdc83) end
         if level == 0 and Interior.dials then Interior.dials(g, spec) end
-        for _, z in ipairs({spec.frontZ-0.002, spec.rearZ+0.002}) do
-            g:box(0,spec.plateY,z, 0.52,0.116,0.004,0xf5ebd7)
-        end
     end)
 
     local function draw(t)
