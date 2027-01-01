@@ -92,7 +92,7 @@ local function stage(editor, layout, over)
     local wardrobe = editor.page == 5
     local history = (editor.picker or editor).history
     if layout.pockets then
-        local label = layout.pockets.w > 140 and "B   Taschen & Geld" or layout.pockets.w > 65 and "Taschen" or "B"
+        local label = layout.pockets.w > 140 and "Tab   Taschen & Geld" or layout.pockets.w > 65 and "Taschen" or "Tab"
         UI.button(fonts.bold, layout.pockets, label, false, small)
     end
     historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))

@@ -39,6 +39,8 @@ constexpr Key special[] = {
     {"f4", KEY_F4, SDL_SCANCODE_F4},
     {"f5", KEY_F5, SDL_SCANCODE_F5},
     {"f6", KEY_F6, SDL_SCANCODE_F6},
+    {"f7", KEY_F7, SDL_SCANCODE_F7},
+    {"f8", KEY_F8, SDL_SCANCODE_F8},
     {"f12", KEY_F12, SDL_SCANCODE_F12},
 };
 

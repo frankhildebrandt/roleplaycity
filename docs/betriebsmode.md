@@ -1,7 +1,7 @@
 # Rollenmode 02 · Fundstücke
 
 Drei Betriebe, drei Schichten pro Betrieb. Alle neun Looks näht der
-[Schneider](kleidung.md#beim-schneider) im Zweitfaden. Öffne dort mit **K**
+[Schneider](kleidung.md#beim-schneider) im Zweitfaden. Öffne dort mit **E**
 das Zeichenbrett. Mit **Umschalt+T** kommst du vom eigenen Entwurf direkt zum
 letzten neuen Look. **T** blättert vorwärts. Du kannst jedes Teil tauschen,
 mit **Z** zurückgehen und den fertigen Look nähen lassen.

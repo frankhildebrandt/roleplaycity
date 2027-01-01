@@ -13,6 +13,10 @@ local shader = require("engine.client.shader")
 local Solo = {}
 Solo.__index = Solo
 
+-- What the figure may do without an account.
+local deeds = {lock = true, listen = true, talk = true, use = true, jump = true, wave = true, ride = true, ignition = true,
+    latch = true, cancel = true, fall = true}
+
 -- A map reload rebuilds the renderer, but the running binary still writes the original GPU buffers.
 local function graphicsLayout()
     return shader("frame.glsl") .. shader("lamp_block.glsl")
@@ -48,7 +52,7 @@ function Solo.new(id, hidden)
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked
-        elseif action == "lock" or action == "listen" or action == "talk" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
+        elseif deeds[action] then self.sim:action(self.me, action) end
     end
     if loading then loading:show("Lua-Labor einrichten") end
     self:reload(true)
@@ -86,7 +90,7 @@ function Solo:control(dt)
     end
     if focused and input.pressed(self.admin and string.byte("U") or key.f5) then self:reload(false) end
     if focused and not self.me.flight and input.pressed(string.byte("R")) then self:reload(true) end
-    if focused and input.pressed(string.byte("M")) then
+    if focused and input.pressed(key.f2) then
         if self.packs.bridge then
             Bridge.disable(self.packs)
             self.packs.labor = Lab.new()
@@ -97,7 +101,7 @@ function Solo:control(dt)
     self.camera:capture(focused)
     local view = self.admin and self.admin:view()
     local x, z, run, _, control = self.scene.style.controls(self.camera, dt, self.dispatch, self.me, self.session.inbox, view)
-    return {x=x, z=z, run=run, control=control}, focused and input.pressed(string.byte("Y"))
+    return {x=x, z=z, run=run, control=control}, focused and not self.me.state.car and input.pressed(string.byte("Y"))
 end
 
 function Solo:update(dt, move, use)
@@ -163,8 +167,8 @@ function Solo:badge(lab)
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)
     end
     local w, h = window.size()
-    local keys = self.admin and "Tab   Karte      I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
-    local note = self.note or (keys.."      K   Figur & Kleidung      O   Einstellungen      R   Zum Start      M   MCP " ..
+    local keys = self.admin and "M   Karte      Tab   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
+    local note = self.note or (keys.."      K   Figur & Kleidung      O   Einstellungen      R   Zum Start      F2   MCP " ..
         (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Ende")
     overlay.rect(w/2-math.min(512,w/2-12), h-56, math.min(1024,w-24), 34, 12, 0xdf11232a)
     Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(992,w-48), "center")

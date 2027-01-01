@@ -4,7 +4,7 @@
 
 ## Auf Lindenholm
 
-Öffne im normalen Spiel mit **Tab** die Karte. Unter **Gebäude** wähle **Stadtwache** und bestätige mit **Eingabe**. Vom Gehweg siehst du alle drei Geschosse. Gehe mit **W** zum Empfang. Die Kamera senkt sich beim Gehen zum Eingang, bis du selbst die Blickrichtung veränderst. Die Treppe liegt links. Landwache und Hafenposten haben eigene Ziele bei Mühlgrund und am Südhafen. Alle acht Bauflächen bleiben frei.
+Öffne im normalen Spiel mit **M** die Karte. Unter **Gebäude** wähle **Stadtwache** und bestätige mit **Eingabe**. Vom Gehweg siehst du alle drei Geschosse. Gehe mit **W** zum Empfang. Die Kamera senkt sich beim Gehen zum Eingang, bis du selbst die Blickrichtung veränderst. Die Treppe liegt links. Landwache und Hafenposten haben eigene Ziele bei Mühlgrund und am Südhafen. Alle acht Bauflächen bleiben frei.
 
 ![Blick vom Kopfende des Besprechungstisches auf Lindenholm bei Regen](polizei/insel-konferenz.png)
 
@@ -18,7 +18,7 @@ Nach dem [Projekt-Build](../README.md#aus-dem-quellcode-starten) auf dem Mac [Po
 
 Die [Demo](../games/polizei/init.lua) startet einen lokalen Server mit zwei Fenstern auf **B05 · Stadttor**. Geradeaus steht die [Stadtwache Am Lotsentor](polizei/stadt.png), links die [Landwache Deichwinkel](polizei/land_innen.png), rechts der [Hafenposten Möwenpier](polizei/posten_innen.png). Die feste Inselbelegung bleibt unverändert.
 
-**WASD** bewegt die Figur. Mit rechter Maustaste oder Pfeiltasten umsehen, mit **C** die Kamera wechseln. **E** bedient Türen und Sitze. Zum Sprechen **V** halten, mit **R** die Reichweite wählen. Über **Tab** und **B05** zurück zum Platz.
+**WASD** bewegt die Figur. Mit rechter Maustaste oder Pfeiltasten umsehen, mit **C** die Kamera wechseln. **E** bedient Türen und Sitze. Zum Sprechen **V** halten, mit **R** die Reichweite wählen. Über **M** und **B05** zurück zum Platz.
 
 ## Rundgang durch die Stadtwache
 
@@ -34,7 +34,7 @@ Die [Treppe mit Etagenplan](polizei/treppe.png) liegt links neben dem Eingang. R
 
 Die Stadtwache hat **42 nutzbare Sitzplätze**, die Landwache fünf und der Mini-Posten drei. Bei voller Serverbelegung saßen **15 Spieler am [Besprechungstisch](polizei/konferenzblick.png)** und der sechzehnte im [Leitungsbüro](polizei/leitungsbuero.png).
 
-Zum Umziehen mit **I** die [Garderobe](../README.md#deine-figur-gestalten) öffnen, eigene Stücke wählen und mit **Eingabe** speichern. Spinde und Waffenausgabe sind Kulisse.
+Zum Umziehen mit **P** die [Garderobe](../README.md#deine-figur-gestalten) öffnen, eigene Stücke wählen und mit **Eingabe** speichern. Spinde und Waffenausgabe sind Kulisse.
 
 Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert. Mit **E** setzt du dich auf eines der beiden WCs und stehst wieder auf. Dabei bleiben der Sprachchat und die eingestellte Reichweite unverändert. Telefonate bleiben davon unabhängig.
 

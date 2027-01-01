@@ -53,7 +53,7 @@ return function(ui, run)
     assert(me.economy.bank < bank)
 
     me.x, me.z = x, z
-    press(string.byte("K"), true)
+    press(string.byte("P"))
     assert(editor.mode == "sheet" and #editor.closet == #me.closet)
     run(1, "lab-closet")
     press(key.escape)
@@ -63,7 +63,7 @@ return function(ui, run)
     assert(not editor.mode and editor.page == 5, "The free editor must stay available outside the shops")
     editor:set("hat", editor.draft.hat == 1 and 2 or 1)
     press(key.enter)
-    press(string.byte("K"), true)
+    press(string.byte("P"))
     press(key.escape)
     for _, piece in ipairs(Closet.from(me.state.look)) do assert(Closet.owns(me.closet, piece.content)) end
     -- Leave the next purchase a fresh request budget.

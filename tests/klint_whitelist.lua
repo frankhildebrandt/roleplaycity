@@ -166,7 +166,7 @@ assert(cell(guest) == 1 and desk.marks[1])
 local car = world.vehicles.list[1]
 position(listed, car.x + 2.2, car.z)
 for _ = 1, 8 do
-    if sim:action(listed, "use") and listed.state.car then break end
+    if sim:action(listed, "ride") and listed.state.car then break end
     ticks(9)
 end
 assert(listed.state.car)

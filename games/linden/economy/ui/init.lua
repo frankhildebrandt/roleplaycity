@@ -32,10 +32,7 @@ function Inventory:open(kind, value)
 end
 
 function Inventory:back()
-    if not self.page.parent then
-        self.editor.inventory = nil
-        return
-    end
+    if not self.page.parent then return self.editor:cancel() end
     self.page, self.note = self.page.parent, nil
 end
 
@@ -94,8 +91,8 @@ end
 function Inventory:control()
     local pressed, click = input.pressed, input.clicked(0)
     local x, y = input.position()
-    if pressed(string.byte("I")) then return self.editor:cancel() end
-    if pressed(string.byte("B")) then self.editor.inventory = nil return end
+    if pressed(key.tab) then return self.editor:cancel() end
+    if pressed(string.byte("P")) then self.editor.inventory = nil return end
     if not self.pending and not self.request and self.page.kind == "amount" then Bank.type(self) end
     local l = self:layout()
     if self.menu then return Menu.control(self, l, x, y) end
@@ -108,7 +105,7 @@ function Inventory:control()
         return self:back()
     end
     if self.state then
-        if pressed(key.tab) or pressed(string.byte("E")) then return self:select(self.tab+1) end
+        if pressed(string.byte("E")) then return self:select(self.tab+1) end
         if pressed(string.byte("Q")) then return self:select(self.tab-1) end
         if click then
             for i, area in ipairs(l.tabs) do if Panel.hit(area, x, y) then return self:select(i) end end
@@ -116,7 +113,7 @@ function Inventory:control()
     end
     if l.jacket and l.jacket.label and (pressed(string.byte("V")) or click and Panel.hit(l.jacket, x, y)) then
         Closure.toggle(self.editor)
-        self.note = "Jacke geändert · B zur Garderobe, Eingabe zum Anziehen"
+        self.note = "Jacke geändert · P zur Garderobe, Eingabe zum Anziehen"
         return
     end
     if #l.cells == 0 then return list(self, l, x, y) end

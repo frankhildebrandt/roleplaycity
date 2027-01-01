@@ -4,12 +4,13 @@ local Zones = require("games.linden.vehicles.damage.zones")
 local Lenses = {}
 local stop, amber, white = Materials.signal + 0xff2414, Materials.signal + 0xff8412, 0x01fffbde
 
--- What the lenses of an occupied vehicle show at this moment. The key names the mesh that they share.
+-- What the lenses of an occupied vehicle show at this moment. The ignition takes the headlights with it. The key names the mesh that they share.
 function Lenses.read(car, lit)
     local sides = car.spec.cycle and {-1, 1} or Zones.lamps(car.dents or 0, Zones.rear)
     local signal = lit and car.signal or 0
     local key = (car.speed < 0 and 1 or 0) + (car.braking and 2 or 0) + 4 * signal + (#sides == 2 and 0 or 16)
-    return {reverse = car.speed < 0, braking = car.braking, signal = signal, rear = sides, key = key}
+        + (car.off and 32 or 0)
+    return {reverse = car.speed < 0, off = car.off, braking = car.braking, signal = signal, rear = sides, key = key}
 end
 
 -- The indicators of the chosen sides at one place of the vehicle. Place and size follow the lens underneath.
@@ -51,7 +52,7 @@ function Lenses.build(g, spec, state)
     if spec.cycle then
         spec.lights(g, state.braking and stop)
     else
-        for side = -1, 1, 2 do headlamp(g, spec, side) end
+        if not state.off then for side = -1, 1, 2 do headlamp(g, spec, side) end end
         for _, side in ipairs(state.rear) do tail(g, spec, side, state) end
     end
     if state.braking and spec.third then

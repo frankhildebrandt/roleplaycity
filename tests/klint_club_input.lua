@@ -33,22 +33,6 @@ function Input:press(client, code)
     self.code = nil
 end
 
--- Travel from the centre of the wardrobe to the actual pocket button with the left stick.
-function Input:pockets(client)
-    local r = client.editor:layout().pockets
-    assert(r.x+r.w < self.w/2 and r.y+r.h < self.h/2)
-    self.x, self.y = self.w/2, self.h/2
-    for _ = 1, 120 do
-        self.axes.leftx = self.x > r.cx and -1 or 0
-        self.axes.lefty = self.y > r.cy and -1 or 0
-        client.style.handheld(client, 1/60)
-        if self.x <= r.cx and self.y <= r.cy then break end
-    end
-    self.axes = {}
-    assert(self.keys.b == key.escape and self.keys.a == pad.click)
-    self:press(client, self.keys.a)
-end
-
 function Input:close()
     local Gamepad = require("games.linden.gamepad")
     Gamepad.layout, Gamepad.pointing = self.layout, self.pointer

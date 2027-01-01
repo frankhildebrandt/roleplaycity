@@ -28,11 +28,11 @@ In [config.lua](games/linden/environment/config.lua) wählst du den Tageszyklus,
 
 ## Ein Treffen verabreden
 
-Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hunger und Durst melden sich ab 75 %, ab 95 % wird die Warnung rot. Ein aktiver Rausch zeigt seine Restzeit. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
+Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hunger und Durst melden sich ab 75 %, ab 95 % wird die Warnung rot. Ein aktiver Rausch zeigt seine Restzeit. **I** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
 
 1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **P → Kontakte → Nummer anbieten** und die passende Richtung. Die andere Person nimmt mit **P → Annehmen** an.
 2. Klicke beim Kontakt auf die Sprechblase und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
-3. Der grüne Hörer startet einen direkten Anruf. Nach der Annahme **V** zum Sprechen halten. Mit **Esc** steckst du das Telefon ein und kannst weiterlaufen. **P** bringt dich zum roten Hörer zurück.
+3. Der grüne Hörer startet einen direkten Anruf. Nach der Annahme **V** zum Sprechen halten. Mit **Esc** steckst du das Telefon ein und kannst weiterlaufen. **I** bringt dich zum roten Hörer zurück.
 
 ![Nachrichten und geteilter Standort am Lindenkai](docs/chat.png)
 
@@ -40,7 +40,7 @@ Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hung
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [die begehbaren Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
+Mit **M** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [die begehbaren Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
 Unter **Sehenswürdigkeiten** und **Unterhaltung** findet ihr 45 [Ausflugsziele](docs/ausflugsziele.md). **← →** wechselt den Reiter, **↑ ↓** das Ziel. Die Schnellreise bleibt auf deiner Insel. Nach Klint und zurück bringt euch die Fähre am Südhafen. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
 
@@ -48,9 +48,9 @@ In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand e
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
+Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **F** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **E** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **E** ruft ihr dann die Pannenhilfe.
 
-Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit einem passenden [Job](docs/jobs.md). Jobs, Ränge und Rechte verwaltet die Serverleitung auf dem Tablet.
+Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **E** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit einem passenden [Job](docs/jobs.md). Jobs, Ränge und Rechte verwaltet die Serverleitung auf dem Tablet.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
@@ -86,9 +86,9 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
-Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Kaufe bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** [fertige Markenstücke](docs/kleidung.md). Im Nähzimmer des Zweitfadens näht **Nadelöhr** eigene Entwürfe. **G** öffnet am Zeichenbrett die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Beauftragen** bezahlt deine Auswahl.
+Später öffnet **E** bei **Küstenschnitt** den Friseureditor. Kaufe bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** [fertige Markenstücke](docs/kleidung.md). Im Nähzimmer des Zweitfadens näht **Nadelöhr** eigene Entwürfe. **G** öffnet am Zeichenbrett die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Beauftragen** bezahlt deine Auswahl.
 
-**I** öffnet die eigene [Kleiderschrank mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts eines deiner Stücke. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+**P** öffnet die eigene [Kleiderschrank mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts eines deiner Stücke. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
 Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen und abheben. Überweisungen an deine Kontakte gehen von überall. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
@@ -117,30 +117,34 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | --- | --- |
 | W A S D | Gehen, im Auto Gas geben, lenken und bremsen |
 | Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto öffnet die Umschalttaste das Lachgas. |
-| Leertaste, X | Springen, fallen lassen oder wieder aufstehen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
+| Leertaste | Springen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
+| X | Gesten und Tänze abbrechen, aufstehen. Mit der Umschalttaste lässt du dich fallen. |
 | E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | Rechte Maustaste halten, linke Maustaste | Gezogene [Waffe](docs/waffen.md) heben, damit zuschlagen oder schießen |
 | C, Mausrad | Perspektive wechseln, zoomen |
-| P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
-| Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
+| I oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
+| M, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
 | Strg, Leertaste im Wasser | Abtauchen, auftauchen |
-| I, dann B | Taschen, Geld und Schlüssel öffnen |
+| Tab | Taschen, Geld und Schlüssel öffnen |
 | 1 bis 8 | Belegten Schnellplatz benutzen, Waffe ziehen oder wegstecken |
 | 0 | Nächste Waffe der Schnellleiste ziehen, nach der letzten wegstecken |
 | 1, 2, 3 im Auto | Links blinken, rechts blinken, Warnblinker |
-| I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
+| P | Eigene Garderobe |
 | O oder F3 | Grafik, Effekte, Licht, Steuerung, Sprache und [Ton](docs/klang.md) |
-| L | Maus für freie Sicht einfangen oder freigeben |
+| F7 | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
-| E | Tür, Sitz, Bett oder Auto benutzen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
+| E | Tür, Sitz oder Bett benutzen, am Tresen und im Laden einkaufen, beim Friseur, im Studio und in der Umkleide bedienen lassen |
+| F am Auto | Ein- und aussteigen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
+| Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten |
+| L | Auto mit eigenem Schlüssel auf- oder zuschließen |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
-| F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
+| E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
-| M | Wiedergabe anderer Stimmen an- oder ausschalten |
+| F8 | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K und 400 % öffnen. WASD bewegt die Kamera, Q und E rollen sie, R setzt sie zurück |
 | F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |

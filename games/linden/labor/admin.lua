@@ -1,6 +1,7 @@
 local Menu = require("games.linden.admin.menu")
 local Service = require("games.linden.admin.service")
 local Overlay = require("games.linden.admin.overlay")
+local Counter = require("games.linden.labor.counter")
 local Admin = {}
 Admin.__index = Admin
 
@@ -82,11 +83,11 @@ function Admin:control()
         return true
     end
     local car = self.ui.world.vehicles.list[self.ui.me.state.car]
-    if car and car.speed==0 and input.pressed(string.byte("F")) then
+    if car and car.speed==0 and car.driver==self.ui.me.id and input.pressed(string.byte("E")) then
         self.menu = require("games.linden.vehicles.counter").open(self:cashier(),self.ui.session.inbox,car)
         return true
     end
-    if input.pressed(key.tab) then
+    if input.pressed(string.byte("M")) then
         self.menu = require("games.linden.labor.travel").new(self.ui)
         return true
     end
@@ -94,7 +95,7 @@ function Admin:control()
         local stop = require("games.linden.klint.transit.routes").near(self.ui.me)
         if stop then self:bus(stop) return true end
     end
-    if input.pressed(string.byte("I")) then
+    if input.pressed(key.tab) or input.pressed(string.byte("E")) and Counter.at(self.ui) == "pockets" then
         self.menu = require("games.linden.labor.inventory").new(self.ui)
         return true
     end

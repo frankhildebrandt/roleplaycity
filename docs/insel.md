@@ -1,10 +1,10 @@
 # Lindenholm erkunden und erweitern
 
-**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Gebäude**, **Bauflächen**, **[Sehenswürdigkeiten](ausflugsziele.md)** und **Unterhaltung** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
+**M** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Gebäude**, **Bauflächen**, **[Sehenswürdigkeiten](ausflugsziele.md)** und **Unterhaltung** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **M** schließt die Karte. Zum Reisen zuerst aufstehen.
 
 Jede Insel hat ihre eigene Karte. **Q** zeigt Lindenholm, **E** zeigt Klint. Die Schnellreise bleibt auf der Insel, auf der du stehst. Auf die andere kommst du nur mit der [Fähre](#weitere-inseln).
 
-Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Auf derselben Insel bringt dich die Schnellreise zum nächstgelegenen Ankunftspunkt. Öffne mit **Tab** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
+Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Auf derselben Insel bringt dich die Schnellreise zum nächstgelegenen Ankunftspunkt. Öffne mit **M** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
 
 ![Inselkarte mit den zwölf Ankunftsorten und der Nord-Süd-Strecke](inselkarte.png)
 
@@ -18,7 +18,7 @@ Schmale, eingefasste Wege führen von den Bürgersteigen an die Haustüren. Bei 
 
 ## Gebäude auf Lindenholm
 
-Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **→**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
+Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **M** und **→**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
 
 ![Die sechs Wohnziele auf der Tablet-Karte mit dem Gängeviertel als Ziel 25](gebaeude.png)
 
@@ -55,7 +55,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **→**
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 
-Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **K** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
+Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **E** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
 
 Die sechs Wohnziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
 
@@ -149,7 +149,7 @@ An 18 Trennstellen schützen gelb-schwarze [Anpralldämpfer](../games/linden/kli
 
 Die Auffahrten liegen neben den [vier Fahrzeugen](../games/linden/vehicles/parking.lua). Unter der neun Meter hohen Fahrbahn bleiben die Querstraßen und die Ladengassen zugänglich. Der [Rundgang durch Klint](klint-orte.md) führt zu begehbaren Geschäften, Hotels, öffentlichen Gebäuden und den Dachterrassen am Wasser. Die 947 begehbaren Wohnungen beschreibt [Wohnen auf Klint](klint-wohnen.md). Weitere [Ladenfronten](reklame.md) und die sechs Baustellen dienen als Kulisse.
 
-Auf der südlichen Aufschüttung von Ironhook liegt [Ironhook Field](../games/linden/klint/airport/airfield.lua) mit einer 540 m langen Startbahn, Rollwegen, Hangar und Vorfeld. Das Flugzeug und die Gepäckwagen sind Kulissen. Der öffentliche Kartenpunkt **Ironhook Field** endet vor dem [Terminal](../games/linden/klint/airport/terminal.lua). Neue Figuren starten am Flugzeug. Die grüne Markierung führt zur automatischen Vorfeldtür unter dem Vordach. Nach einem Reset beginnt die Figur wie bisher in der Ankunftshalle. Am Gepäckband liegen Duty Free, Geldautomat und Toiletten. Hinter der Glaswand führt der gelbe Weg zu zwei Einzelbüros und zur Gruppenabfertigung. Am Schalter Clearance prüft und vergibt das Team die [Whitelist](teamrechte.md#whitelist-und-einreise). Ohne sie schlägt der Sicherheitsscanner an und die Schleuse bleibt zu. Die Schleuse neben Interview 01 führt in die öffentliche Wartehalle mit Information, Gastronomie und Toiletten. Die Boutique Cutler & Pike liegt im Duty Free. Bei der Inselbank, den Telefonen in der Wartehalle und dem Taxistand stehen Zigarettenautomaten. Direkt davor öffnet **I**, dann **B** die sechs Sorten. Eine 20er-Packung kostet 8,00 EUR und lässt sich bar oder mit Karte bezahlen.
+Auf der südlichen Aufschüttung von Ironhook liegt [Ironhook Field](../games/linden/klint/airport/airfield.lua) mit einer 540 m langen Startbahn, Rollwegen, Hangar und Vorfeld. Das Flugzeug und die Gepäckwagen sind Kulissen. Der öffentliche Kartenpunkt **Ironhook Field** endet vor dem [Terminal](../games/linden/klint/airport/terminal.lua). Neue Figuren starten am Flugzeug. Die grüne Markierung führt zur automatischen Vorfeldtür unter dem Vordach. Nach einem Reset beginnt die Figur wie bisher in der Ankunftshalle. Am Gepäckband liegen Duty Free, Geldautomat und Toiletten. Hinter der Glaswand führt der gelbe Weg zu zwei Einzelbüros und zur Gruppenabfertigung. Am Schalter Clearance prüft und vergibt das Team die [Whitelist](teamrechte.md#whitelist-und-einreise). Ohne sie schlägt der Sicherheitsscanner an und die Schleuse bleibt zu. Die Schleuse neben Interview 01 führt in die öffentliche Wartehalle mit Information, Gastronomie und Toiletten. Die Boutique Cutler & Pike liegt im Duty Free. Bei der Inselbank, den Telefonen in der Wartehalle und dem Taxistand stehen Zigarettenautomaten. Direkt davor öffnet **E** die sechs Sorten. Eine 20er-Packung kostet 8,00 EUR und lässt sich bar oder mit Karte bezahlen.
 
 Rechts vom Hauptausgang liegen der Schalter von Airport Police und der Dienstflur mit Büro, Umkleide, Waffenkammer und Verhörzimmer. Das Verhörzimmer hat einen eigenen Zugang aus dem Zellentrakt. Der markierte Weg führt von der Aufnahme an den Schließfächern vorbei zu den fünf Zellen. In der Abfertigung trennt eine Schranke mit eigenem Tresen die Polizeizugänge vom Wartebereich.
 

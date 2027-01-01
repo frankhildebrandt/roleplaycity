@@ -95,7 +95,7 @@ end
 
 function Map:control(dt, player, dispatch)
     if not self.active or not window.focused() then self.drag = nil return end
-    if input.pressed(key.escape) or input.pressed(key.tab) then return self:cancel() end
+    if input.pressed(key.escape) or input.pressed(string.byte("M")) then return self:cancel() end
     if input.pressed(key.enter) then return travel(self, player, dispatch) end
     if input.pressed(key.space) or input.clicked(1) then return overview(self) end
     local layout = Layout.new(self, player)

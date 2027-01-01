@@ -10,7 +10,7 @@ local verbs = {
 }
 
 function Bank.locations(ui)
-    ui.title, ui.hint = "Bankservice", "Tab öffnet die Karte nach dem Schließen des Inventars."
+    ui.title, ui.hint = "Bankservice", "M öffnet die Karte nach dem Schließen des Inventars."
     for _, site in ipairs(Places) do
         if site.bank then
             ui:add(site.name, site.label, "Info", function() ui:open("guide", site.id) end)

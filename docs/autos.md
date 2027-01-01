@@ -4,7 +4,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 
 | Taste | Im Auto |
 | --- | --- |
-| **E** | In der Nähe einsteigen oder mitfahren. Zum Aussteigen auf unter 1 m/s abbremsen und erneut drücken. Einen umgekippten Wagen stellt E wieder auf die Räder. |
+| **F** | In der Nähe einsteigen oder mitfahren. Zum Aussteigen auf unter 1 m/s abbremsen und erneut drücken. Einen umgekippten Wagen stellt F wieder auf die Räder. |
 | **W** | Vorwärts fahren. |
 | **S** | Bremsen und für den Rückwärtsgang kurz weiter gedrückt halten. |
 | **A / D** | Nach links oder rechts lenken. Loslassen stellt die Räder wieder gerade. |
@@ -12,8 +12,10 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **Shift** | [Lachgas](fahrphysik.md#teile) öffnen, sofern eingebaut. |
 | **1 / 2 / 3** | Links blinken, rechts blinken, Warnblinker. Dieselbe Taste schaltet wieder aus. |
 | **C** | Zwischen Außenansicht und Cockpit wechseln. |
-| **F** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
+| **E** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
+| **Z** | Zündung aus- und einschalten, auf einer US-Tastatur **Y**. Beim Einsteigen läuft der Motor von selbst an. |
+| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).
@@ -30,7 +32,7 @@ Auf Klint vermietet [Conway Car Rental](fahrzeuge-touren.md#conway-car-rental-au
 
 ## Wo stehen die Autos?
 
-Die Karte bringt dich mit **Tab** an die folgenden Orte. Die [Startplätze](../games/linden/vehicles/parking.lua) gelten für eine frische Spielwelt. Nach der Fahrt bleibt der Wagen dort, wo du ihn abstellst. Bei einem Verbindungsabbruch hält er sofort an und der Sitz wird frei.
+Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../games/linden/vehicles/parking.lua) gelten für eine frische Spielwelt. Nach der Fahrt bleibt der Wagen dort, wo du ihn abstellst. Bei einem Verbindungsabbruch hält er sofort an und der Sitz wird frei.
 
 | Kennzeichen | Ziel auf der Karte | Stellplatz |
 | --- | --- | --- |
@@ -48,13 +50,13 @@ Die Karte bringt dich mit **Tab** an die folgenden Orte. Die [Startplätze](../g
 | LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
 | LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
 
-Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **E** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
+Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
 Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Die Ausstellungsstücke im Autohaus und die Kulissenfahrzeuge auf dem Baudi-Gelände bleiben stehen.
 
 ## Mitfahren
 
-Ist das Steuer frei, setzt **E** dich ans Steuer. Fährt schon jemand, kommst du auf den freien Sitz an der nächsten Tür.
+Ist das Steuer frei, setzt **F** dich ans Steuer. Fährt schon jemand, kommst du auf den freien Sitz an der nächsten Tür.
 Wer vorn sitzen will, geht also zur Beifahrertür. Alle dürfen jederzeit im Stand aussteigen. Verlässt die Person am
 Steuer den Wagen, bleiben die übrigen sitzen. Einen Mietwagen fährt nur, wer ihn gemietet hat. Andere können mitfahren,
 sobald diese Person am Steuer sitzt.

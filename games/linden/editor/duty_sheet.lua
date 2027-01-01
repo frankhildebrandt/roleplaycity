@@ -22,11 +22,11 @@ end
 function Duty.control(editor)
     local pressed, l, x, y = input.pressed, Duty.layout(editor), input.position()
     local function click(r) return r and input.clicked(0) and UI.hit(r, x, y) end
-    if editor.economy and (pressed(string.byte("B")) or click(l.pockets)) then
+    if editor.economy and (pressed(key.tab) or click(l.pockets)) then
         editor.inventory = Inventory.new(editor)
         return
     end
-    if pressed(key.escape) or pressed(key.enter) or pressed(string.byte("I")) or click(l.close) then
+    if pressed(key.escape) or pressed(key.enter) or pressed(string.byte("P")) or click(l.close) then
         return editor:cancel()
     end
     if x < l.stage and input.mouse(0) then
@@ -40,7 +40,7 @@ function Duty.draw(editor, l)
     local rank = kcpd and "KCPD · " .. require("games.linden.duty.kcpd").ranks[duty]
         or require("games.linden.duty.ranks")[duty]
     UI.draw(l, fonts, editor.profile.name, rank)
-    if l.pockets then UI.button(fonts.bold, l.pockets, "B   Taschen & Geld", true, l.small) end
+    if l.pockets then UI.button(fonts.bold, l.pockets, "Tab   Taschen & Geld", true, l.small) end
     for i, area in ipairs(l.rows) do
         local piece = l.worn[i]
         if piece then
@@ -49,7 +49,7 @@ function Duty.draw(editor, l)
             UI.label(fonts.body, piece.title, area.x + area.w - 14, area.cy, size, 0x91e2c6, area.w * 0.6 - 24, "right")
         end
     end
-    local hint = kcpd and "Umkleide   ·   K   Zivil   ·   Umschalt+K   Weste" or "Zivilkleidung   ·   Wechsel mit K in der Umkleide"
+    local hint = kcpd and "Umkleide   ·   E   Zivil   ·   Umschalt+K   Weste" or "Zivilkleidung   ·   Wechsel mit E in der Umkleide"
     UI.label(fonts.bold, hint, l.x, l.note, size - 1, 0xb8c9cd, l.size)
     UI.button(fonts.bold, l.close, "Schließen", true, l.small)
 end

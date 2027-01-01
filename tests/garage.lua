@@ -17,8 +17,8 @@ local p, inbox = f:join(1, "Nora")
 local function mount(car, driver)
     driver.x, driver.z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
     assert(not world:blocked(driver.x,driver.z,Game.radius) and not fleet:blocked(driver.x,driver.z,Game.radius))
-    assert(Game.interaction(world,driver,f.sim.players) == "car", car.spec.name)
-    assert(Game.action(world,driver,f.sim.players,"use") and driver.state.car == car.id)
+    assert(world.vehicles:nearest(driver) == car, car.spec.name)
+    assert(Game.action(world,driver,f.sim.players,"ride") and driver.state.car == car.id)
 end
 
 -- Existing profiles need no migration. Even a full garage fits in the private record.

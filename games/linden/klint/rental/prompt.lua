@@ -18,18 +18,19 @@ local function guidance(view)
             if d<dist then closest,dist=s,d end
         end
         if Locations.parked(car,closest) then
-            return closest==Locations.desk and "E   Aussteigen   ·   Rückgabe bei Avery"
-                or "E   Aussteigen   ·   F am Rückgabeautomaten"
+            return closest==Locations.desk and "F   Aussteigen   ·   Rückgabe bei Avery"
+                or "F   Aussteigen   ·   E am Rückgabeautomaten"
         end
         if dist<12^2 then return "Conway   ·   In der goldenen Markierung parken" end
         local name = closest==Locations.desk and "Ironhook Field" or closest.name
-        return ("Conway   ·   Rückgabe %s   ·   %d m Luftlinie   ·   F Tankkarte"):format(name,math.sqrt(dist))
+        return ("Conway   ·   Rückgabe %s   ·   %d m Luftlinie   ·   E Tankkarte"):format(name,math.sqrt(dist))
     end
     local station = Locations.terminal(p)
     if station==Locations.desk then return "E   ·   Avery Cole   /   Conway Car Rental" end
-    if station then return "F   ·   Conway   /   Rückgabe "..station.name end
+    if station then return "E   ·   Conway   /   Rückgabe "..station.name end
     if car and (p.x-car.x)^2+(p.z-car.z)^2<24^2 then
-        if view.world.vehicles:nearest(p)==car then return "E   ·   Einsteigen   /   "..car.spec.name end
+        local nearest,seat = view.world.vehicles:nearest(p)
+        if nearest==car and seat then return "F   ·   Einsteigen   /   "..car.spec.name end
         if inbox.pickup then return ("Conway   ·   Bay 0%d   /   %s"):format(inbox.pickup,car.spec.name) end
     end
 end

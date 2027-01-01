@@ -12,17 +12,17 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | **RT** | Rennen, mit gehobener Waffe angreifen | Gas, stufenlos |
 | **LT** | Joggen, im Wasser abtauchen, mit Waffe in der Hand heben | Bremse, im Stand rückwärts |
 | **A** | Springen | Handbremse |
-| **B** | Aufheben, abstellen | Tanken, laden, reparieren, Pannenhilfe |
-| **X** | Tür, Sitz, einsteigen, mitfahren | Aussteigen |
+| **B** | Einsteigen, mitfahren, aufheben, abstellen | Aussteigen |
+| **X** | Tür, Sitz, Laden, Schalter | Tanken, laden, reparieren, Pannenhilfe |
 | **Y** | Perspektive | Perspektive |
 | **LB** halten | Sprechen | Sprechen |
 | **RB** | Gesten | Lachgas |
 | **Linken Stick drücken** | Joggen | Blinker links |
-| **Rechten Stick drücken** | Fallen lassen, aufstehen | Blinker rechts |
+| **Rechten Stick drücken** | Gesten abbrechen, aufstehen | Blinker rechts |
 | **Beide Sticks drücken** | | Warnblinker |
 | **Steuerkreuz hoch** | Smartphone | Smartphone |
 | **Steuerkreuz runter** | Tablet | [Umbau](autos.md#umbauten-durch-die-werkstatt) |
-| **Steuerkreuz links** | Kleidung | Tablet |
+| **Steuerkreuz links** | Taschen und Geld | Tablet |
 | **Steuerkreuz rechts** | Nächste Waffe, an der Haltestelle Buslinien | Cabriodach |
 | **Zurück** | Karte | Karte |
 | **Start** | Einstellungen | Einstellungen |
@@ -35,7 +35,7 @@ In Menüs wandert die Auswahl mit dem Steuerkreuz, **A** bestätigt und **B** sc
 Mauszeiger, dann klickt **A**. Der rechte Stick blättert.
 
 Das Gamepad vibriert bei Stößen, rutschenden Reifen und Lachgas. **O → Steuerung → Gamepad-Vibration** schaltet das ab.
-Texte brauchen weiterhin eine Tastatur.
+Texte, Zündung und Türschloss brauchen weiterhin eine Tastatur.
 
 ## Aufbau
 

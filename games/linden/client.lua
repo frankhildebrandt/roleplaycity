@@ -4,7 +4,6 @@ local Seating = require("games.linden.vehicles.seating")
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
-local Game = require("games.linden")
 local Gamepad = require("games.linden.gamepad")
 local Levels = require("games.linden.levels")
 local Combat = require("games.linden.combat.control")
@@ -171,12 +170,7 @@ return {
     -- The physical key left of X, labelled Y on German keyboards and Z on American ones.
     pushToRadio = function() return input.down(string.byte("Z")) end,
     editor = require("games.linden.editor"),
-    editorAt = function(world, me, session)
-        local studios = require("games.linden.tattoos.studios")
-        if studios.clinic(me) and studios.ready(me) then return true end
-        return (studios.at(me) or session.managed and venue(me))
-            and not Game.interaction(world, me, session.players)
-    end,
+    service = require("games.linden.service").at,
     settings = require("games.linden.settings"),
     photos = require("games.linden.photos"),
     sound = require("games.linden.sound"),

@@ -44,7 +44,7 @@ Der Commit und die Freigabe sind unabhängig. Für einen Rückbau holst du den g
 3. Klicke **Freigeben**. Bestätige getrennt in der Zeile **Für alle aktivieren** oder **Für alle entfernen**. Alternativ funktionieren Eingabe und danach Strg + Eingabe. Ein Doppelklick auf den ersten Knopf bestätigt nichts. Der MCP bietet keinen Freigabebefehl.
 4. Der Server prüft die Rolle, die Basisrevision und alle Einträge. Nach erfolgreichem Speichern erhalten die verbundenen Spieler die Änderung sofort. Neuankömmlinge erhalten denselben Stand. Eine fremde Freigabe in der Zwischenzeit erfordert eine neue Vorschau.
 
-Im Spiel öffnet **E** die Karte vor Ort, sofern keine normale Interaktion Vorrang hat. Unter **P** findest du die App auf einer weiteren Handyseite. **Eingabe** öffnet die Suche, sobald ein Paket einen Befehl registriert hat. Zum Beispiel öffnet `/kaffee` mit Eingabe die Karte. Eine Angebotszeile wechselt im Takt der Inseluhr. Sie wird nur während der Öffnungszeit hervorgehoben.
+Im Spiel öffnet **E** die Karte vor Ort, sofern keine normale Interaktion Vorrang hat. Unter **I** findest du die App auf einer weiteren Handyseite. **Eingabe** öffnet die Suche, sobald ein Paket einen Befehl registriert hat. Zum Beispiel öffnet `/kaffee` mit Eingabe die Karte. Eine Angebotszeile wechselt im Takt der Inseluhr. Sie wird nur während der Öffnungszeit hervorgehoben.
 
 ## Paket schreiben
 

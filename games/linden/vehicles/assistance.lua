@@ -45,7 +45,7 @@ function Assistance.offer(car, rental)
     if not site then
         local nearest, distance = Stations.closest(car.x, car.z)
         return {title = "Fahrzeugservice", desc = "Nächste Station · " .. nearest.name,
-                detail = ("%d m Luftlinie · Tab öffnet die Karte"):format(math.floor(distance + 0.5))}
+                detail = ("%d m Luftlinie · M öffnet die Karte"):format(math.floor(distance + 0.5))}
     end
     if bay == "service" then
         if damage == 0 then return {title = site.name, desc = "Kein Schaden am Fahrzeug"} end
@@ -68,7 +68,7 @@ function Assistance.prompt(car)
     if not car or car.speed ~= 0 then return end
     if (car.damage or 0) < 1 and car.energy ~= 0 and not Stations.nearest(car) then return end
     local offer = Assistance.offer(car)
-    return "F   " .. (offer.action and offer.title or offer.desc)
+    return "E   " .. (offer.action and offer.title or offer.desc)
 end
 
 -- The client confirms an exact amount. Change the shared vehicle only after the debit is durable.

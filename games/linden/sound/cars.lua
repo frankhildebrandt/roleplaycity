@@ -13,7 +13,7 @@ local function engine(bank, id, car, gain, pan)
     local rpm = max(0, ((car.rpm or 0) - p.idle) / (p.redline - p.idle))
     local slot, parts = 3 * id, Chase.parts(car)
     local power = gain * (1 + (parts and parts.loud or 0))
-    if p.kind == "pedal" or car.energy == 0 or car.damage == 1 then power = 0 end
+    if p.kind == "pedal" or Power.silent(car) or car.damage == 1 then power = 0 end
     if p.kind == "electric" then
         bank:loop(slot + 1, "cars", "idle", 0, pan)
         bank:loop(slot + 2, "cars", "electric", power * min(1, speed / 3) * 0.17, pan, 0.59 + rpm * 1.34)
@@ -41,12 +41,17 @@ end
 
 local function change(bus, car, track, gain, pan, speed, quiet)
     local now = bus.now
-    if track.driver ~= car.driver then
-        if car.driver and not quiet then
+    local running = car.driver ~= nil and not car.off
+    if track.running ~= running then
+        if running and not quiet then
             bus.bank:play("cars", "start", gain * 0.58, pan, 0.94 + 0.025 * car.model)
             track.start = now
         end
-        track.driver = car.driver
+        track.running = running
+    end
+    if (track.locked or false) ~= (car.locked or false) then
+        bus.bank:play("cars", "tap", gain * 0.7, pan, car.locked and 0.8 or 1.05)
+        track.locked = car.locked
     end
     local dt = now - track.time
     if dt >= 0.12 then
@@ -90,10 +95,10 @@ return function(bus, vehicles)
             if bus.listener.state.car == id then gain, pan = 0.82, 0
             elseif not bus.outside then gain = gain * 0.26 end
             if not track then
-                track = {driver = car.driver, speed = speed, start = bus.now - 2, cooldown = bus.now, time = bus.now}
+                track = {running = car.driver ~= nil and not car.off, locked = car.locked, speed = speed, start = bus.now - 2, cooldown = bus.now, time = bus.now}
                 bus.cars[id] = track
             end
-            local quiet = Power.spec(car).idle == 0 or car.energy == 0 or car.damage == 1
+            local quiet = Power.spec(car).idle == 0 or Power.silent(car) or car.damage == 1
             change(bus, car, track, gain, pan, speed, quiet)
             doors(bus, car, track, gain, pan)
             if car.driver then

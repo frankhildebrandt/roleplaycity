@@ -1,7 +1,7 @@
 # Fundstücke · Rollenmode 02
 
 **Was ist von deiner ersten Schicht geblieben?** In [Stich & Sturm und Mohn & Tinte](tattoo-studios.md)
-öffnest du im Stehen mit **K** das Studio und mit **F** die Stilübersicht.
+öffnest du im Stehen mit **E** das Studio und mit **F** die Stilübersicht.
 Die Seiten 33 bis 35 zeigen je vier Fundstücke. Die Tabelle liest sich wie die Auswahl im Spiel,
 oben links beginnend. Die Zonen sind auf beiden erwachsenen Körpermodellen erprobt.
 Du kannst jedes Motiv auch an einer anderen Stelle setzen.

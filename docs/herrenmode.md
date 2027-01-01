@@ -1,6 +1,6 @@
 # Rollenmode 04 · Von der Werft zum Maskenball
 
-Öffne beim [Schneider](kleidung.md#beim-schneider) mit **K** das Zeichenbrett und mit **G** die Rollenlooks.
+Öffne beim [Schneider](kleidung.md#beim-schneider) mit **E** das Zeichenbrett und mit **G** die Rollenlooks.
 Mit **Q/E** kommst du zur Gruppe **Herren**. Dort kannst du zwölf Outfits an
 deiner Figur ausprobieren. **R** stellt deinen vorherigen Entwurf wieder her.
 **Auswählen** bringt dich zum Kombinieren ans Zeichenbrett zurück. Erst mit

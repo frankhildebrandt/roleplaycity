@@ -1,6 +1,6 @@
 # Dienstkleidung
 
-Mit **K** wechselst du in der Umkleide deines [Jobs](jobs.md) zwischen Uniform und deinem letzten privaten Outfit. Der Spielserver prüft Position, Etage, Job und Rang. Der Wechsel ist nur im Stehen und mit freien Händen möglich. Die Geschäfte führen keine Uniformen. Während des Diensts zeigt **I** das private Outfit als Liste, die Vorschau zeigt die Uniform.
+Mit **E** wechselst du in der Umkleide deines [Jobs](jobs.md) zwischen Uniform und deinem letzten privaten Outfit. Der Spielserver prüft Position, Etage, Job und Rang. Der Wechsel ist nur im Stehen und mit freien Händen möglich. Die Geschäfte führen keine Uniformen. Während des Diensts zeigt **P** das private Outfit als Liste, die Vorschau zeigt die Uniform.
 
 - In der **Stadtwache** geht es am Haupteingang links über den Treppenabsatz in den ersten Stock zur Umkleide mit 15 Spinden und zwei Bänken.
 - Auf **Klint** liegt der **Locker Room** im ersten Obergeschoss des KCPD-Hauptquartiers gegenüber der **Armory**.
@@ -9,7 +9,7 @@ Mit **K** wechselst du in der Umkleide deines [Jobs](jobs.md) zwischen Uniform u
 
 ## KCPD auf Klint
 
-Mit **K** trittst du in einer der beiden Klinter Umkleiden den Polizeidienst an. **Umschalt+K** wechselt dort nacheinander zur gelben Warnweste, zur dunklen Kugelschutzweste, zur Kugelschutzweste mit Warnbezug und zurück zur Uniform ohne Weste. Mit **I** kannst du deine Figur drehen und die Ausrüstung ansehen. **K** beendet den Dienst und legt auch die Weste ab.
+Mit **E** trittst du in einer der beiden Klinter Umkleiden den Polizeidienst an. **Umschalt+K** wechselt dort nacheinander zur gelben Warnweste, zur dunklen Kugelschutzweste, zur Kugelschutzweste mit Warnbezug und zurück zur Uniform ohne Weste. Mit **P** kannst du deine Figur drehen und die Ausrüstung ansehen. **E** beendet den Dienst und legt auch die Weste ab.
 
 Jeder Rang der Polizei trägt eine von fünf Uniformen. Unter den Westen tragen die beiden Führungsränge ein Diensthemd anstelle der offenen Jacke. Die Schutzwesten tragen Funkgerät, Körperkamera und Taschen. Aus dem Gerät an der Weste hörst du den [Funk](#funk). Die übrige Ausstattung dient dem Rollenspiel. Sie zeichnet nichts auf und ändert keinen Schaden.
 
@@ -64,7 +64,7 @@ Akten überdauern einen Neustart nur mit einer [Datenbank](betrieb.md#datenbank)
 
 ## Werkstatt
 
-Die Mechaniker von **Tiefgang 12** arbeiten in der 23 Pilot Avenue auf Klint. Den Dienst beginnen und beenden sie mit **K** im Büro hinter der Halle. Sie behalten ihre eigene Kleidung. Im Dienst erscheint auf dem Tablet die App [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), und in Autos öffnet **K** den Umbau. Am Rechner im Büro öffnet **F** die App. Alles endet mit dem Dienst.
+Die Mechaniker von **Tiefgang 12** arbeiten in der 23 Pilot Avenue auf Klint. Den Dienst beginnen und beenden sie mit **E** im Büro hinter der Halle. Sie behalten ihre eigene Kleidung. Im Dienst erscheint auf dem Tablet die App [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), und in Autos öffnet **K** den Umbau. Am Rechner im Büro öffnet **F** die App. Alles endet mit dem Dienst.
 
 Zum Start liest die Werkstatt ab Stufe 4 das ganze [Protokoll](autos.md#protokoll). Alles andere darf jede Stufe. Auch die Werkstatt hat einen eigenen Funkkanal. Dienstakten führt sie nicht.
 

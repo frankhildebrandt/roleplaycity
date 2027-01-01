@@ -1,8 +1,8 @@
 # Geld und Inventar in Lindenholm
 
-Öffne mit **I** die Garderobe und wähle **B · Taschen & Geld**. Im Spiel schaltest du mit **B** das Mikrofon um und hältst **V** zum Sprechen gedrückt. Der Wechsel zurück zur Garderobe erhält deine Anprobe. Mit **I** schließt du die Ansicht. Abgeschlossene Käufe und Zahlungen bleiben dabei bestehen.
+Öffne mit **Tab** dein Inventar. An der Kasse, am Automaten und am Tresen öffnet auch **E** die Ansicht. **P** wechselt zur Garderobe. Im Spiel schaltest du mit **B** das Mikrofon um und hältst **V** zum Sprechen gedrückt. Der Wechsel zurück zur Garderobe erhält deine Anprobe. Mit **Tab** oder **Esc** schließt du die Ansicht. Abgeschlossene Käufe und Zahlungen bleiben dabei bestehen.
 
-**Q** und **E** wechseln die Reiter, **Tab** geht einen Reiter weiter. Du kannst klicken oder mit Pfeilen und Mausrad auswählen. **Eingabe** und **Leertaste** öffnen die Aktionen zum Artikel oder führen die Auswahl aus. **Esc** bricht zuerst eine laufende Aktion ab und führt sonst eine Ebene zurück.
+**Q** und **E** wechseln die Reiter. Du kannst klicken oder mit Pfeilen und Mausrad auswählen. **Eingabe** und **Leertaste** öffnen die Aktionen zum Artikel oder führen die Auswahl aus. **Esc** bricht zuerst eine laufende Aktion ab und führt sonst eine Ebene zurück.
 
 ## Erste Runde
 
@@ -52,13 +52,13 @@ Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder o
 
 Bei einer Jacke mit Verschluss erscheint im Taschenreiter über den Statuswerten
 **V · Jacke öffnen** oder **V · Jacke schließen**. Klick oder **V** ändern
-die Vorschau. Mit **B** kommst du zur Garderobe und mit **Eingabe** übernimmst du
+die Vorschau. Mit **P** kommst du zur Garderobe und mit **Eingabe** übernimmst du
 den Entwurf. Außerhalb des Inventars bleibt **V** die Sprechtaste.
 
 ## Beim Pfandleiher
 
 **Three Tides Pawn** in 45 East Cut Avenue auf Klint kauft einzelne Gegenstände aus Hosentaschen und Rucksack. Stell dich
-an die Kasse, öffne mit **I** das Inventar und wähle per Rechtsklick **Verkaufen**. Der Preis steht im Menü und beträgt
+an die Kasse, öffne mit **Tab** das Inventar und wähle per Rechtsklick **Verkaufen**. Der Preis steht im Menü und beträgt
 rund 40 Prozent des Ladenpreises. Das Geld kommt bar in die Geldbörse. Zurückkaufen lässt sich nur, was ohnehin im
 Laden liegt: Baseballschläger, Brechstange und Rucksack.
 
@@ -81,7 +81,7 @@ Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 �
 
 ### Geldautomaten der Inselbank
 
-Wähle das Ziel auf der Inselkarte mit **Tab**. Wenn du auf den Eingang schaust, steht der Automat am **Café Linde** am Lindenkai und bei **Baudi** links. Beim **Kuttermond** und bei **Fundstück** steht er rechts. Im **Motel Strandläufer** findest du ihn im Hof rechts vor der Rezeption, neben der ersten Außentreppe. Du erkennst ihn am türkisfarbenen Gehäuse mit dem Leuchtturm. Der Spielserver prüft für jede Buchung, ob du vor dem Automaten stehst und ihn ohne Hindernisse erreichst.
+Wähle das Ziel auf der Inselkarte mit **M**. Wenn du auf den Eingang schaust, steht der Automat am **Café Linde** am Lindenkai und bei **Baudi** links. Beim **Kuttermond** und bei **Fundstück** steht er rechts. Im **Motel Strandläufer** findest du ihn im Hof rechts vor der Rezeption, neben der ersten Außentreppe. Du erkennst ihn am türkisfarbenen Gehäuse mit dem Leuchtturm. Der Spielserver prüft für jede Buchung, ob du vor dem Automaten stehst und ihn ohne Hindernisse erreichst.
 
 ## Bedürfnisse und Wirkung
 

@@ -11,7 +11,7 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 ## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 380 Motive in 44 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md), je zwölf aus den Kollektionen [Fundstücke](betriebsmode-tinte.md) und [Revierwechsel](reviermode-tinte.md) und 60 feine Kupferstiche aus [Kupferstille](tattoo-kupferstille.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
+Stell dich im Verkaufsraum hin und drücke **E**. Beide Studios bieten 380 Motive in 44 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md), je zwölf aus den Kollektionen [Fundstücke](betriebsmode-tinte.md) und [Revierwechsel](reviermode-tinte.md) und 60 feine Kupferstiche aus [Kupferstille](tattoo-kupferstille.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
 - Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt es. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
@@ -40,7 +40,7 @@ Du kannst bis zu 24 Schablonen auflegen, verschieben und aufeinander abstimmen, 
 
 ## Alle Tattoos entfernen
 
-Wähle **Krankenhaus** auf der Inselkarte. Geh geradeaus durch den Eingang bis zum Empfang im Erdgeschoss (X −140, Z −124). Dort erscheint der Hinweis zur Tattooentfernung. Drücke **E** oder **K**, wähle **Entfernung prüfen** und bestätige mit **Ja, alle entfernen**. Bis dahin kannst du abbrechen.
+Wähle **Krankenhaus** auf der Inselkarte. Geh geradeaus durch den Eingang bis zum Empfang im Erdgeschoss (X −140, Z −124). Dort erscheint der Hinweis zur Tattooentfernung. Drücke **E**, wähle **Entfernung prüfen** und bestätige mit **Ja, alle entfernen**. Bis dahin kannst du abbrechen.
 
 Die Entfernung betrifft alle Tätowierungen dieser Figur einschließlich früherer Motive. Einzelne Schichten lassen sich nach dem Stechen nicht mehr ändern oder entfernen. Ein freigegebener vollständiger Charakterreset löscht ebenfalls alle Motive. Für Studio und Empfang musst du stehen und außer Dienst sein.
 

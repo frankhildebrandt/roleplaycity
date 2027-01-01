@@ -1,6 +1,6 @@
 # Am Südhafen
 
-Fünf [Ausflugsziele](ausflugsziele.md#südhafen) liegen entlang der Deichstraße und der Hafenbecken. Öffne mit **Tab** die Karte. **Kolben & Kanne** und **Sauna Glutkaje** stehen unter **Unterhaltung**, die anderen drei unter **Sehenswürdigkeiten**. Mit **Eingabe** reist du zum gewählten Punkt. Die Karte setzt dich zu Fuß am Zugang ab.
+Fünf [Ausflugsziele](ausflugsziele.md#südhafen) liegen entlang der Deichstraße und der Hafenbecken. Öffne mit **M** die Karte. **Kolben & Kanne** und **Sauna Glutkaje** stehen unter **Unterhaltung**, die anderen drei unter **Sehenswürdigkeiten**. Mit **Eingabe** reist du zum gewählten Punkt. Die Karte setzt dich zu Fuß am Zugang ab.
 
 ## Eine Ladung zu viel
 

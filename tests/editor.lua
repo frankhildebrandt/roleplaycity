@@ -524,7 +524,7 @@ local function fitting()
     look.costume, look.socks, look.shoeCut, look.shoes = 17, 2, 17, 4
     local saved = Look.encode(look)
     editor.profile, editor.closet = {code = saved}, Closet.from(saved)
-    press(string.byte("I"))
+    press(string.byte("P"))
     local rack, preview = editor.rack, editor.preview
     assert(rack and preview.zoom == 0)
     local gear = editor:layout().gear
@@ -548,25 +548,25 @@ local function fitting()
     assert(preview.zoom == 0 and preview:selection(editor.draft, false) == saved)
     click(layout.zoom, 0.25)
     assert(preview.zoom == 1 and Look.encode(editor.draft) == saved)
-    press(string.byte("I"))
+    press(string.byte("P"))
     assert(not editor.active and #sent == 0 and me.state.look == original)
     local jacket = Look.neutral()
     jacket.coat, jacket.top, jacket.outfit = 79, 23, 8
     editor.profile.code = Look.encode(jacket)
     editor.closet = Closet.from(editor.profile.code)
-    press(string.byte("I"))
+    press(string.byte("P"))
     assert(editor.rack and editor:layout().closure.label == "Jacke schließen")
     press(string.byte("V"))
     assert(editor.draft.coatClosure == 2 and editor.draft.top == 23)
     click(editor:layout().closure)
     assert(Look.encode(editor.draft) == editor.profile.code)
-    press(string.byte("I"))
+    press(string.byte("P"))
     me.state.duty = 1
-    press(string.byte("I"))
+    press(string.byte("P"))
     assert(editor.sheet and not editor.rack and not editor:layout().gear and not editor:layout().closure)
     press(string.byte("F"))
     assert(not editor.picker)
-    press(string.byte("I"))
+    press(string.byte("P"))
     me.state.duty = nil
     editor.profile = nil
 end

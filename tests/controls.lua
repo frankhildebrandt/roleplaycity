@@ -29,8 +29,8 @@ window.focused = function() return true end
 down = {[string.byte("W")] = true, [string.byte("D")] = true}
 x, z = read()
 assert(x > 0 and z < 0 and math.abs(x*x + z*z - 1) < 0.00001)
-for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C = "camera", H = "help",
-    K = "editor", P = "phone", T = "tablet"}) do
+for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "map", C = "camera", H = "help",
+    K = "editor", I = "phone", P = "sheet", T = "tablet", F = "take", L = "latch", X = "cancel"}) do
     down = {[string.byte(letter)] = true}
     read()
     assert(table.remove(actions) == action)
@@ -49,9 +49,25 @@ for _, driving in ipairs({true, false}) do
     _, ahead, hand, _, boost = controls(camera, 1 / 60, dispatch, {x = 0, z = 0, state = {car = driving and 1 or nil}})
     assert(ahead == -1 and hand == not driving and (boost or false) == driving and #actions == 0)
 end
+down = {[string.byte("X")] = true, [key.shift] = true}
+read()
+assert(table.remove(actions) == "fall")
+-- At the wheel E serves the car, F leaves it and the Z of a German keyboard turns the ignition. Beside a car F gets in.
+local driver = {id = 1, x = 0, z = 0, state = {car = 1}}
+local parked = {vehicles = {list = {{driver = 1}}, nearest = function() return true end}}
+for letter, action in pairs({E = "service", F = "ride", Y = "ignition"}) do
+    down = {[string.byte(letter)] = true}
+    controls(camera, 1 / 60, dispatch, driver, nil, {world = parked, me = driver})
+    assert(table.remove(actions) == action, letter)
+end
+down, driver.state = {[string.byte("F")] = true}, {}
+for _, fleet in ipairs({parked.vehicles, {list = {}, nearest = function() end}}) do
+    controls(camera, 1 / 60, dispatch, driver, nil, {world = {vehicles = fleet, grid = World.new(Game.layout).grid}, me = driver})
+    assert(table.remove(actions) == (fleet == parked.vehicles and "ride" or "take"))
+end
 down = {[key.tab] = true, [string.byte("V")] = true, [string.byte("W")] = true}
 x, z, run, talk = read()
-assert(table.remove(actions) == "map" and x == 0 and z == 0 and not run and not talk)
+assert(table.remove(actions) == "pockets" and x == 0 and z == 0 and not run and not talk)
 window.focused, input = focus, original
 
 local me, neighbor = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

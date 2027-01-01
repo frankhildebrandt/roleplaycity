@@ -1,5 +1,6 @@
 local Editor = require("games.linden.editor")
 local Settings = require("games.linden.settings")
+local Counter = require("games.linden.labor.counter")
 local Wardrobe = require("games.linden.labor.wardrobe")
 local Panels = {}
 
@@ -15,9 +16,9 @@ function Panels.attach(ui)
     ui.editor = Editor.new({name=ui.me.name, hidden=true}, ui.fonts)
 end
 
--- K serves the shop, salon or tailor around the figure, Shift+K the closet. Elsewhere it edits the figure freely.
-local function dress(ui)
-    local editor, sheet = ui.editor, input.down(key.shift)
+-- The closet as a "sheet", or the shop, salon or tailor around the figure. Elsewhere the figure is edited freely.
+local function dress(ui, sheet)
+    local editor = ui.editor
     if Wardrobe.available(ui, sheet) then
         ui.wardrobe = Wardrobe.open(ui, sheet)
         return
@@ -56,8 +57,9 @@ function Panels.control(ui, dt)
     elseif input.pressed(key.f3) or input.pressed(string.byte("O")) then
         settings:open()
         owner.menu = settings
-    elseif input.pressed(string.byte("K")) then
-        dress(ui)
+    elseif input.pressed(string.byte("K")) or input.pressed(string.byte("P"))
+        or ui.admin and input.pressed(string.byte("E")) and Counter.at(ui) == "editor" then
+        dress(ui, input.pressed(string.byte("P")))
         owner.menu = editor
     else
         return false

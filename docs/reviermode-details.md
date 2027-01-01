@@ -1,6 +1,6 @@
 # Revierwechsel · Kopf, Hände und Gürtel
 
-Beim [Schneider](kleidung.md#beim-schneider) öffnet **K** das Zeichenbrett. Die Gruppe **Revier** findest du unter
+Beim [Schneider](kleidung.md#beim-schneider) öffnet **E** das Zeichenbrett. Die Gruppe **Revier** findest du unter
 **Hüte & Caps**, **Maske**, **Stulpen** und **Gürtel**. Jedes der zwölf
 Modelle passt beiden erwachsenen Figuren. **Beauftragen** bestellt die Auswahl
 für deinen Kleiderschrank.

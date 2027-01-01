@@ -2,7 +2,7 @@
 
 Auf dem Mac startet der Codex-Skill [`$roleplaycity-lab`](../.agents/skills/roleplaycity-lab/SKILL.md) die lokale Spielprobe und prüft die MCP-Verbindung. Er verwendet ein bereits geöffnetes Labor weiter. Der direkte Aufruf aus dem Projektordner ist `python3 .agents/skills/roleplaycity-lab/scripts/start.py`. Für den ersten Build brauchst du die [Build-Werkzeuge](../README.md), Python 3 und Go.
 
-Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder gespeichertes Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **M** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
+Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder gespeichertes Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **F2** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
 
 Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil. Das hält sie von der [Lua-Werkstatt](lua-pakete.md) des normalen Spiels getrennt. Der Client startet das MCP über stdio. Die Spielverbindung bekommt für jede Anfrage eine eigene Kennung und tauscht nur vorübergehend Dateien im lokalen Profil aus.
 
@@ -12,13 +12,13 @@ Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil
 
 Über der Auswahl sortierst du dieselben Teile nach **Schnitten**, **Anlässen** oder **Marken**. **M** wechselt die Sortierung, **Q** und **E** die Gruppe darunter. **Tab** zeigt die übrigen Arten am selben Platz, etwa Sakkos neben Jacken. **R** legt das Teil ab. **Eingabe** zieht es an, **Esc** führt ohne Änderung zurück. Bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten und gilt bis zum Ende der Labor-Sitzung.
 
-In Ironhook Field arbeitet **K** in Modeläden, Salons und beim Schneider wie im Spiel, mit Kleiderstange, Sets und Kasse. **Umschalt+K** öffnet überall den Kleiderschrank. Was du im freien Charaktereditor anziehst, hängt danach auch dort. Käufe gelten nur in dieser Labor-Sitzung und verfallen beim Neuladen der Karte, nur das Angezogene bleibt. Spielgeld gibt es im Adminmenü mit **F5**.
+In Ironhook Field arbeitet **K** in Modeläden, Salons und beim Schneider wie im Spiel, ebenso **E**, mit Kleiderstange, Sets und Kasse. **P** öffnet überall den Kleiderschrank. Was du im freien Charaktereditor anziehst, hängt danach auch dort. Käufe gelten nur in dieser Labor-Sitzung und verfallen beim Neuladen der Karte, nur das Angezogene bleibt. Spielgeld gibt es im Adminmenü mit **F5**.
 
 **O** oder **F3** öffnet die Einstellungen für Grafik, Licht, Effekte und Maus. Die Vorschau reagiert direkt auf Änderungen. Das Labor speichert seine Einstellungen getrennt vom Spiel. Schließe offene Menüs vor einem Kartenwechsel.
 
 ## Am Flughafen arbeiten
 
-In Ironhook Field öffnet und schließt **F5** das Adminmenü. **U** lädt das Lua-Skript der Probe neu. **I** öffnet das lokale Inventar und an Verkaufsstellen direkt die Kasse. **N** öffnet an einer Haltestelle das Linienmenü. Die Probe behält Einkäufe nur bis zum Kartenwechsel oder zum Schließen des Labors. Die lokale Figur hat Teamrechte und kann den Adminflug im Terminal nutzen. Diese Rechte gelten nur in der lokalen Simulation. Die Einreise mit mehreren Personen und Profilen lässt sich im Servertest prüfen.
+In Ironhook Field öffnet und schließt **F5** das Adminmenü. **U** lädt das Lua-Skript der Probe neu. **Tab** öffnet das lokale Inventar und an Verkaufsstellen direkt die Kasse. **N** öffnet an einer Haltestelle das Linienmenü. Die Probe behält Einkäufe nur bis zum Kartenwechsel oder zum Schließen des Labors. Die lokale Figur hat Teamrechte und kann den Adminflug im Terminal nutzen. Diese Rechte gelten nur in der lokalen Simulation. Die Einreise mit mehreren Personen und Profilen lässt sich im Servertest prüfen.
 
 Alle Befehle laufen im Stammordner der Labor-Kopie.
 

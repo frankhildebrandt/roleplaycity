@@ -1,6 +1,6 @@
 # Unterwegs auf Klint
 
-Im [lokalen Labor](lua-labor.md) öffnet **Tab** die Karte. Von der Ankunftshalle in Ironhook Field führt die gelbe Linie zur Einreise. Auf der öffentlichen Seite liegen KCPD, die Haltestellen und die Mietwagen.
+Im [lokalen Labor](lua-labor.md) öffnet **M** die Karte. Von der Ankunftshalle in Ironhook Field führt die gelbe Linie zur Einreise. Auf der öffentlichen Seite liegen KCPD, die Haltestellen und die Mietwagen.
 
 ## Am Wasser und in den Vierteln
 

@@ -5,8 +5,8 @@ local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
 local Record = require("games.linden.economy.record")
 local notes = {
-    hunger = {"Du hast Hunger", "I, dann B · Etwas essen"},
-    thirst = {"Du hast Durst", "I, dann B · Etwas trinken"},
+    hunger = {"Du hast Hunger", "Tab · Etwas essen"},
+    thirst = {"Du hast Durst", "Tab · Etwas trinken"},
     sober = {"Wirkung abgeklungen", "Der Rausch ist vorbei."},
     limit = {"Grundgehalt ausstehend", "Schaffe Platz auf dem Bankkonto."},
 }

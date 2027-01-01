@@ -22,11 +22,11 @@ Lkw hast du hier Platz zum Aussteigen.
 
 ## Bezahlen und Pannenhilfe
 
-Drücke **F** auf dem Fahrersitz im Stand. Links wählst du Bargeld, rechts dein
+Drücke **E** auf dem Fahrersitz im Stand. Links wählst du Bargeld, rechts dein
 Konto. Mit einem Klick auf **Bezahlen** oder mit **Eingabe** bestätigst du
-den angezeigten Spielgeldbetrag. **F** oder **Esc** schließt die Kasse.
+den angezeigten Spielgeldbetrag. **E** oder **Esc** schließt die Kasse.
 Außerhalb einer Station zeigt F bei einem fahrbereiten Fahrzeug die nächste
-Station mit Luftlinie an. **Tab** öffnet die Karte.
+Station mit Luftlinie an. **M** öffnet die Karte.
 
 Die passende Spur füllt Tank oder Akku auf. Abgerechnet wird auf Grundlage
 des Füllstands in Tausendsteln der Kapazität, auf Cent gerundet. Ein Promille
@@ -34,7 +34,7 @@ Toleranz vermeidet eine neue Rechnung für die ersten Sekunden im Leerlauf.
 Für die Reparatur gelten 12,50 EUR Grundpreis plus 0,12 EUR je Kilogramm
 Fahrzeugmasse multipliziert mit dem Schadensanteil.
 
-Bei einem schweren Unfall steht das Fahrzeug bis zur Pannenhilfe. **F**
+Bei einem schweren Unfall steht das Fahrzeug bis zur Pannenhilfe. **E**
 bietet vor Ort die Reparatur für den angezeigten Preis zuzüglich 85 EUR
 Anfahrt an. Bei leerem Tank oder Akku bringt die Pannenhilfe 15 % der
 Kapazität zum regulären Preis mit. Teilbeschädigungen bleiben bei reiner
@@ -140,7 +140,7 @@ separatem Büro und WC.
 | Crown Point | 3 Crown Street | 283, 12338 |
 | Ashbank | 37 Civic Avenue | 1051, 11954 |
 
-Für den [Conway-Mietwagen](fahrzeuge-touren.md#conway-car-rental-auf-klint) gilt die Tankkarte automatisch an allen passenden Säulen. Stelle den Wagen in die Spur, halte an und drücke **F**. Prüfe den Preis von 0,00 € und bestätige mit **Enter**. Der Luv S tankt Benzin, der Förde Diesel und der Vesper lädt Strom. Reparaturen und Pannenhilfe kosten den regulären Preis.
+Für den [Conway-Mietwagen](fahrzeuge-touren.md#conway-car-rental-auf-klint) gilt die Tankkarte automatisch an allen passenden Säulen. Stelle den Wagen in die Spur, halte an und drücke **E**. Prüfe den Preis von 0,00 € und bestätige mit **Enter**. Der Luv S tankt Benzin, der Förde Diesel und der Vesper lädt Strom. Reparaturen und Pannenhilfe kosten den regulären Preis.
 
 `./build/roleplaycity test klint` prüft die [Zufahrten und Betriebsräume](../tests/klint_fuel.lua).
 `./build/roleplaycity test maintenance` prüft die [Abrechnung mit Tankkarte](../tests/rental_fuel.lua).

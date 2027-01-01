@@ -39,7 +39,7 @@ function Drivetrain.demand(car, setup, input, u, road, dt)
     local p, parts = Power.spec(car), setup.parts
     local rolling = abs(u) > 0.4
     local opposite = rolling and u * input.gas < 0
-    local dead = car.energy == 0 or car.damage >= 1
+    local dead = Power.silent(car) or car.damage >= 1
     local gas = (input.brake or opposite or dead) and 0 or input.gas
     local speed = rolling and u or 0
     local push, drag, rpm = Power.engine(car, p, car.spec.radius, speed, car.spin, gas, dt, road, setup.mass,
@@ -56,16 +56,17 @@ function Drivetrain.demand(car, setup, input, u, road, dt)
 end
 
 function Drivetrain.consume(car, demand, distance, setup, dt)
+    if car.off then return end
     local p = demand.engine
     car.energy = Power.consume(p, car.energy, car.rpm, dt, abs(distance), abs(demand.drive) / p.mass, demand.brake / p.mass)
 end
 
--- Standing still, the engine only keeps itself running.
+-- Standing still, a running engine only keeps itself going.
 function Drivetrain.idle(car, setup, dt)
     local p = Power.spec(car)
-    car.gear, car.shift, car.boost, car.rpm = 0, nil, 0, (car.energy == 0 or car.damage >= 1) and 0 or p.idle
+    car.gear, car.shift, car.boost, car.rpm = 0, nil, 0, (Power.silent(car) or car.damage >= 1) and 0 or p.idle
     nitro(car, setup.parts, false, 0, dt)
-    car.energy = Power.consume(p, car.energy, car.rpm, dt, 0, 0, 0)
+    if not car.off then car.energy = Power.consume(p, car.energy, car.rpm, dt, 0, 0, 0) end
 end
 
 return Drivetrain

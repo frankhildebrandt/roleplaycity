@@ -2,13 +2,13 @@ if not ... then package.path = "./?.lua;./?/init.lua;" .. package.path end
 
 local events = require("tests.klint_club_input").new()
 local Panel = require("games.linden.ui.panel")
-local labels, panel
+local labels, panel, target
 local function noop() end
 local function no() return false end
 local font = {}
 function font:width(text, px) return #text * px * .52 end
 function font:draw(text, left, top, size)
-    if text:lower():find("bestellen") then
+    if text == target then
         local w, h = window.size()
         assert(panel.cx == w/2 and panel.x >= 48 and panel.h == 38)
         assert(h - (panel.y + panel.h) == 16)
@@ -33,7 +33,7 @@ local editor = Style.editor.new(config, fonts)
 local session = {game = Game, id = 1, managed = true, inbox = inbox, host = {flush = noop}, move = noop}
 session.profile = Game.characters.parse(Game.characters.packet(p, "ready"))
 function session:action(data)
-    if data == "use" then return assert(f.sim:action(p, data)) end
+    if data == "use" or data == "cancel" then return assert(f.sim:action(p, data)) end
     if data == "app econ view" then return f:action(p, "view", "ready") end
     assert(data == "app device 1" or data == "app device 0", data)
 end
@@ -46,15 +46,18 @@ client.dispatch = function(action) client:action(action) end
 local hud = Style.hud.new(fonts, client.dispatch, config)
 client.hud = hud
 
-local keyboard = "I, dann B   ·   Vor Ort bestellen"
-local gamepad = "Bestellen   ·   Kreuz links, linker Stick nach oben links, A"
+local hints = {"^E   ·", "^Tab   ·", "^X   ·", "^Kreuz links   ·"}
+local function hint(id, usePad, seated)
+    return (usePad and (seated and "Kreuz links" or "X") or seated and "Tab" or "E") .. "   ·   " .. Places[id].name
+end
 local function frame(expected)
-    labels, panel = {}, nil
+    labels, panel, target = {}, nil, expected
     local sent = #f.sent
     hud:present(Style.view(client), 0)
     local text = table.concat(labels, "|")
     assert(#f.sent == sent)
-    if expected then assert(text == expected, text) else assert(not text:lower():find("bestellen"), text) end
+    if expected then assert(text == expected, text) end
+    for _, pattern in ipairs(hints) do assert(expected or not text:find(pattern), text) end
     return text
 end
 
@@ -92,15 +95,13 @@ local function placement(expected)
     events.w, events.h = w, h
 end
 
--- Each route should open the shop directly, with no second hint in either menu.
-local function open(id, usePad)
+-- One key opens the order directly. A stool within reach keeps E for sitting down, so the pockets open it there.
+local function open(id, usePad, beside)
     events.controller = usePad
-    placement(usePad and gamepad or keyboard)
+    placement(hint(id, usePad, beside))
     Style.handheld(client, 1/60)
-    events:press(client, usePad and assert(events.keys.dpleft) or string.byte("I"))
-    assert(editor.sheet and not editor.inventory)
-    frame()
-    if usePad then events:pockets(client) else events:press(client, string.byte("B")) end
+    local button = beside and "dpleft" or "x"
+    events:press(client, usePad and assert(events.keys[button]) or beside and key.tab or string.byte("E"))
     local ui = assert(editor.inventory)
     assert(ui.here == id and ui.tabs[ui.tab] == "Vor Ort" and Shop.active(ui))
     frame()
@@ -121,13 +122,13 @@ for _, site in ipairs(require("games.linden.klint.clubs.sites")) do
             stand(seat.x + dx, seat.z + dz)
             local action, chair = Game.interaction(world, p, f.sim.players)
             assert(action == "sit" and chair == seat)
+            open(site.id, false, true)
+            open(site.id, true, true)
+            events.controller = false
+            assert(f.sim:action(p, "use") and snapshot().state.sitting)
             open(site.id, false)
             open(site.id, true)
-            events:press(client, string.byte("E"))
-            assert(snapshot().state.sitting)
-            open(site.id, false)
-            open(site.id, true)
-            events:press(client, string.byte("E"))
+            events:press(client, string.byte("X"))
             assert(not snapshot().state.sitting)
             count = count + 1
         end
@@ -143,6 +144,7 @@ for _, site in ipairs(require("games.linden.klint.clubs.sites")) do
     -- The lobby wall stands closer to the bar of Ruby Rooms than an order reaches.
     local reach = site.id == "rubyrooms" and 1.65 or 2.39
     local me = stand(till.x+dx*reach, till.z+dz*reach)
+    local keyboard = hint(site.id, false, Game.interaction(world, p, f.sim.players) == "sit")
     frame(keyboard)
     local walls = world.grid:at(me.x, me.z).solids
     walls[#walls+1] = {x = (me.x+till.x)/2, z = (me.z+till.z)/2, w = .2, d = .2, h = 3}
@@ -161,6 +163,7 @@ end
 
 -- Higher-priority actions and notices take the space until they clear.
 local me = session.players[1]
+local keyboard = hint(Places.at(world, me), false, Game.interaction(world, me, session.players) == "sit")
 for _, field in ipairs({"activity", "carry", "device", "aim"}) do
     me.state[field] = true
     frame()
@@ -194,14 +197,14 @@ editor.economy = false
 frame()
 editor.economy = true
 
--- Ordinary tills get no club hint. The airport vending machine keeps its own.
-for _, id in ipairs({"kneipe", "klintmorrow"}) do
+-- Ordinary tills, cash machines and vending machines name themselves too.
+for _, id in ipairs({"kneipe", "klintmorrow", "atmkai"}) do
     f:visit(p, id)
     snapshot()
-    frame()
+    frame(hint(id, false, Game.interaction(world, p, f.sim.players) == "sit"))
 end
 p.x, p.z = Places.smokehall.x, Places.smokehall.z - 1
 snapshot()
-assert(frame():find("Zigarettenautomat"))
+frame("E   ·   Zigarettenautomat")
 events:close()
 print("Klint club prompts: 10 stools, keyboard and controller, register visibility and HUD priority")
