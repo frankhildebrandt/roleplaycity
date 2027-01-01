@@ -5,14 +5,21 @@ local F = {
     chalk = M.plaster + 0xd5cfbe, steel = M.iron + 0x415159, light = 0x01ffebcc,
 }
 local height = 4.25
+local standard = {wall = F.chalk, trim = F.brass, panel = 0x455b62, base = F.navy}
 
--- Stack the skirting, crash rail and plaster over one continuous collider.
+-- Skirting, panel, crash rail and plaster in the colours of the building.
+function F.cover(b, x, z, w, d)
+    local c = b.finish or standard
+    b:box(x, (height + 0.99) / 2, z, w, height - 0.99, d, c.wall)
+    b:box(x, 0.975, z, w + 0.032, 0.03, d + 0.032, c.trim)
+    b:box(x, 0.555, z, w + 0.024, 0.81, d + 0.024, c.panel)
+    b:box(x, 0.075, z, w + 0.038, 0.15, d + 0.038, c.base)
+end
+
+-- Cover both faces of one continuous collider.
 function F.wall(b, x, z, w, d)
     b:solid(x, height / 2, z, w, height, d)
-    b:box(x, (height + 0.99) / 2, z, w, height - 0.99, d, F.chalk)
-    b:box(x, 0.975, z, w + 0.032, 0.03, d + 0.032, F.brass)
-    b:box(x, 0.555, z, w + 0.024, 0.81, d + 0.024, 0x455b62)
-    b:box(x, 0.075, z, w + 0.038, 0.15, d + 0.038, F.navy)
+    F.cover(b, x, z, w, d)
 end
 
 -- Apertures face the front lobby or the spine between the two wings.
@@ -29,7 +36,7 @@ function F.partition(b, side, axis, from, to, at, width, style, text)
     end
     segment(from, at - width / 2)
     segment(at + width / 2, to)
-    b:wall(x, 3.35, z, w, 1.8, d, F.chalk)
+    b:wall(x, 3.35, z, w, 1.8, d, (b.finish or standard).wall)
     local door = b:door(x, z, width, yaw, style)
     if not text then return door end
     b:box(x, 2.91, z, 2.45, 0.55, 0.26, F.navy, yaw)

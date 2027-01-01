@@ -1,4 +1,5 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local counter = require("games.linden.klint.civic.counter")
 local Rooms = {}
 
 function Rooms.rug(b,x,z,w,d)
@@ -36,9 +37,10 @@ function Rooms.lounge(b,x,z)
 end
 
 function Rooms.counter(b,x,z)
+    b:part(counter,x,0,z,0,{panel=b.finish.panel,trim=b.site.trim})
+    b:solid(x,0.52,z,4.08,1.04,0.87)
     for side=-1,1,2 do
         local u = x+side*1.02
-        b:prop("kcpd_counter",u,z)
         b:prop("polizei_drehstuhl",u,z-1.12)
         b:prop("kcpd_laptop",u,z,180,1.04)
         b:prop(side==1 and "kcpd_files" or "restaurant_klingel",u+side*0.67,z+0.09,0,1.04)
@@ -57,6 +59,16 @@ function Rooms.wash(b,x,z,side)
     b:prop("krankenhaus_spender",x+side*2.08,z+2.28,yaw,1.27)
     b:prop("autohaus_treteimer",x+side*1.76,z+1.49)
     F.lamp(b,x,z+2.7)
+end
+
+-- Painted plaster above a panel of boards and battens that lines one wall. Dir points into the room.
+function Rooms.panelling(b,x,from,to,dir)
+    local c,length = b.finish,to-from
+    b:box(x+dir*0.02,1.25,(from+to)/2,0.04,2.5,length,c.panel)
+    b:box(x+dir*0.045,2.53,(from+to)/2,0.09,0.08,length,c.trim)
+    b:box(x+dir*0.045,0.09,(from+to)/2,0.05,0.18,length,c.base)
+    for i=0,math.floor(length/1.2) do b:box(x+dir*0.05,1.3,from+i*1.2+0.06,0.03,2.3,0.1,c.panel) end
+    b:box(x+dir*0.05,1.02,(from+to)/2,0.03,0.07,length,c.panel)
 end
 
 function Rooms.audience(b,x,z,rows,columns)

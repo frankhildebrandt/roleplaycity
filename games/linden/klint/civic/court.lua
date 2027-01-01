@@ -1,5 +1,9 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
 local R = require("games.linden.klint.civic.rooms")
+local O = require("games.linden.klint.civic.ornament")
+local Boards = require("games.linden.klint.fitout.boards")
+local directory = require("games.linden.klint.civic.directory")
+local security = require("games.linden.klint.civic.security")
 
 -- The yard door opens into a separate receiving wing. Only the east stair reaches the dock.
 local function custody(b)
@@ -35,13 +39,15 @@ local function lobby(b)
     b:across(8,12.8,17.2)
     b:along(12.8,8,15.3,11,"WC","privacy")
     R.wash(b,15,8,1)
-    for sign=-1,1,2 do
-        b:wall(sign*1.58,1.27,10,0.26,2.54,0.89,F.steel)
-        b:box(sign*1.58,2.5,10.45,0.19,0.07,0.031,0x016affbb)
-    end
-    b:wall(0,2.63,10,3.42,0.25,0.89,F.navy)
-    b:wall(3.83,0.41,10,3.94,0.82,1.07,F.steel)
-    for i=-6,6 do b:box(3.83+i*0.29,0.85,10,0.24,0.06,0.93,0x858d90) end
+    security(b,0,10)
+    b:part(O.queue,-1.6,0,11.5,0,{posts=3,gap=1.1,color=F.navy})
+    b:solid(-1.6,0.49,12.6,0.3,0.98,2.5)
+    directory(b,5,-2.07,0,{{"2","Courtroom 2  /  Library"},{"1","Courtroom 1  /  Jury"},{"0","Clerk  /  Counsel"}})
+    b:part(Boards.status,10.2,0,-2.07,0,{w=2.4,h=1.3,color=F.navy,seed=7})
+    b:prop("polizei_wanduhr",7.7,-2.05,0,2.3)
+    b:prop("klint_bild_fassade",-8.87,-1.5,90,1.3)
+    b:prop("klint_bild_viadukt",-17.14,10,90,1.5)
+    b:prop("klint_bild_horizont",17.14,3,-90,1.5)
     b:prop("polizei_stuhl",4,8.85)
     b:prop("kcpd_radio",4,10,180,0.885)
     for _,z in ipairs({1,6,12}) do F.lamp(b,0,z) end
@@ -84,6 +90,12 @@ local function chamber(b)
         b:box(1+sign*4.76,1,4,6.61,0.09,0.21,F.brass)
         for _,z in ipairs({0,7,12}) do F.lamp(b,1+sign*5,z) end
     end
+    for sign=-1,1,2 do b:part(O.flag,1+sign*5.3,0,-13.9,0,{0x2c4f7c,F.brass}) end
+    b:prop("polizei_wanduhr",7.37,-9,-90,2.6)
+    R.panelling(b,17.17,-2,15.1,-1)
+    R.panelling(b,-17.17,5.2,15.1,1)
+    b:prop("klint_bild_horizont",-17.1,10,90,2.75)
+    b:prop("klint_bild_gezeiten",17.1,10,-90,2.75)
     b:wall(5.43,0.48,-4.86,2.06,0.96,0.16,F.oak)
     b:wall(4.44,0.48,-3.99,0.13,0.96,1.84,F.oak)
     b:prop("polizei_stuhl",5.38,-3.77,180)
@@ -115,6 +127,9 @@ local function hearing(b)
         for _,z in ipairs({5,11}) do F.lamp(b,x+sign*4.4,z) end
     end
     R.audience(b,x,9.1,3,4)
+    for sign=-1,1,2 do b:part(O.flag,x+sign*4.6,0,-1.6,0,{0x2c4f7c,F.brass}) end
+    R.panelling(b,17.17,-2,15.1,-1)
+    b:prop("polizei_wanduhr",17.1,6,-90,2.7)
     b:wall(13.5,0.48,0.5,0.13,0.96,2.6,F.oak)
     b:wall(16.1,0.48,1.8,2.4,0.96,0.13,F.oak)
     b:prop("polizei_stuhl",16.5,0.9,-90)
@@ -150,6 +165,9 @@ local function upper(b)
     b:across(-4,-17.2,-9)
     R.office(b,-13,-10)
     library(b)
+    b:prop("klint_bild_nacht",-8.87,-1.5,90,1.3)
+    b:prop("klint_bild_reede",-17.14,10,90,1.5)
+    b:part(Boards.cork,1.38,0,8.4,-90,{w=2,seed=4})
     cells(b)
     hearing(b)
     R.lounge(b,-12,10)

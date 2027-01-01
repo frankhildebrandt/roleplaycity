@@ -1,5 +1,6 @@
 local Sites = require("games.linden.klint.civic.sites")
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local Boards = require("games.linden.klint.fitout.boards")
 local Stairs = {}
 local half,run,length,count = 1.7,4.5,6.6,15
 local pitch,slab,ceiling = Sites.pitch,Sites.slab,Sites.ceiling
@@ -35,17 +36,9 @@ function Stairs.advance(p,previousZ)
     return true
 end
 
--- Cut each opening from the slab and its collider in one pass, from west to east.
-function Stairs.slab(b)
-    local s = b.site
+-- Visit the floor around every opening in one pass, from west to east.
+function Stairs.bays(s,fill)
     local left,back,front = -s.w/2,-s.d/2,s.d/2
-    local function fill(x1,x2,z1,z2)
-        b:wall((x1+x2)/2,-slab/2,(z1+z2)/2,x2-x1,slab,z2-z1,s.stone)
-    end
-    if b.floor==0 then
-        b:box(0,-slab/2,0,s.w,slab,s.d,s.stone)
-        return
-    end
     for _,a in ipairs(s.stairs) do
         fill(left,a.x-half,back,front)
         fill(a.x-half,a.x+half,back,a.z-length)
@@ -55,21 +48,32 @@ function Stairs.slab(b)
     fill(left,s.w/2,back,front)
 end
 
+-- Cut the slab and its collider. The ground floor has no openings.
+function Stairs.slab(b)
+    local s = b.site
+    if b.floor==0 then return b:box(0,-slab/2,0,s.w,slab,s.d,s.stone) end
+    Stairs.bays(s,function(x1,x2,z1,z2)
+        b:wall((x1+x2)/2,-slab/2,(z1+z2)/2,x2-x1,slab,z2-z1,s.stone)
+    end)
+end
+
 function Stairs.build(b)
     for _,a in ipairs(b.site.stairs) do
         local x,z = a.x,a.z
         for sign=-1,1,2 do
             local side = x+sign*(half+0.07)
             b:solid(side,pitch/2,z-length/2,0.14,pitch,length)
-            b:box(side,(ceiling+0.94)/2,z-length/2,0.14,ceiling-0.94,length,F.chalk)
-            b:box(side,0.47,z-length/2,0.17,0.94,length,b.site.trim)
+            F.cover(b,side,z-length/2,0.14,length)
         end
         b:solid(x,pitch/2,z-length,2*half+0.28,pitch,0.15)
-        b:box(x,ceiling/2,z-length,2*half+0.28,ceiling,0.15,F.chalk)
+        F.cover(b,x,z-length,2*half+0.28,0.15)
         b:solid(x,pitch/2,z-run/2,0.12,pitch,run)
         local h = b.floor==b.site.top and ceiling or pitch
         b:box(x,h/2,z-run/2,0.12,h,run,F.steel)
-        if b.floor==0 then b:wall(x-half/2,1.08,z+0.55,half,2.16,0.12,b.site.trim) end
+        if b.floor==0 then
+            b:wall(x-half/2,1.08,z+0.55,half,2.16,0.12,b.finish.panel)
+            b:part(Boards.cork,x-half/2,0,z+0.62,0,{w=1.3,h=0.8,seed=math.floor(b.site.w)})
+        end
         if b.floor==b.site.top then
             b:solid(x+half/2,pitch/2,z,half,pitch,0.12)
             b:box(x+half/2,ceiling/2,z,half,ceiling,0.12,b.site.trim)

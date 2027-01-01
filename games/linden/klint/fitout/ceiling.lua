@@ -1,13 +1,14 @@
 local Ceiling = {}
 local tile,bar,metal = 0xe3e1d8,0xbfc0b9,0xcdcfca
 
--- Hang two by four foot lay-in panels in one run of T-bars. Partitions that reach the slab divide the grid.
+-- Hang two by four foot lay-in panels in one run of T-bars. Neighbouring fields share the same lines, and partitions that
+-- reach the slab divide them.
 function Ceiling.grid(b,left,back,right,front,y,color)
     local w,d = right-left,front-back
     local x,z = (left+right)/2,(back+front)/2
     b:box(x,y+0.01,z,w,0.02,d,color or tile)
-    for i=1,math.ceil(d/0.61)-1 do b:box(x,y-0.004,back+i*0.61,w,0.008,0.024,bar) end
-    for i=1,math.ceil(w/1.22)-1 do b:box(left+i*1.22,y-0.005,z,0.024,0.01,d,bar) end
+    for i=math.ceil(back/0.61),math.floor(front/0.61) do b:box(x,y-0.004,i*0.61,w,0.008,0.024,bar) end
+    for i=math.ceil(left/1.22),math.floor(right/1.22) do b:box(i*1.22,y-0.005,z,0.024,0.01,d,bar) end
 end
 
 -- Three sunken rings of a supply register.
