@@ -75,6 +75,7 @@ local function swing(self, arm, now, frame)
     local phase, body, seated, breath = frame.phase, frame.body, frame.seated, frame.breath
     local first, second = rest[self.body], lap[self.body]
     local wave = -arm.sign * cos(phase - 2 * pi * now.swung) * frame.course * body
+    arm.wave = wave
     local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped) * frame.course
     local function base(i, k)
         local target = second[i][k]
@@ -147,6 +148,7 @@ local function pose(self, arm, now, frame, act, hold)
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)
+    if self.gear then self.gear:reach(arm, mix, now, frame, free * (1 - act.load)) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)
     for i = 1, 3 do

@@ -427,6 +427,14 @@ std::tuple<float, float, float> Pose::point(const std::string& name, float x, fl
     return {p.x, p.y, p.z};
 }
 
+std::tuple<float, float, float, float, float, float, float> Pose::frame(const std::string& name, float x, float y,
+                                                                         float z) {
+    const auto transform = matrix(name);
+    const auto p = Vector3Transform({x, y, z}, transform);
+    const auto q = QuaternionFromMatrix(transform);
+    return {p.x, p.y, p.z, q.x, q.y, q.z, q.w};
+}
+
 std::vector<Vector3> Pose::carry(const std::vector<float>& positions, const std::vector<float>& bones,
                                  const std::vector<float>& weights) {
     update();
@@ -511,16 +519,17 @@ void bindRig(sol::state& lua) {
                                    map.add(layer.silhouette(), color, cloth, front, shape ? shape->c_str() : nullptr);
                                });
     lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
-                               [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); });
+                               [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); }, "reach",
+                               &StrapBed::reach);
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
                                "locate", &SkinMesh::locate,
 #ifdef RPC_GPU
                                "distantTriangles", &SkinMesh::distantTriangles, "triangles", &SkinMesh::triangles, "lodReady", &SkinMesh::lodReady,
 #endif
-                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened);
+                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened, "flare", &SkinMesh::flare);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
-                           "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);
+                           "point", &Pose::point, "frame", &Pose::frame, "orientation", &Pose::orientation, "blend", &Pose::blend);
     lua.new_usertype<HeadField>("HeadField", sol::no_constructor, "at",
                                 [](const HeadField& field, float x, float y, float z) {
                                     const auto move = field.at({x, y, z});

@@ -19,10 +19,14 @@ local Influence = require("games.linden.influence")
 local Wetness = require("games.linden.character.wetness")
 local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
+local Appearance = require("games.linden.gear.appearance")
+local Slots = require("games.linden.gear.slots")
+local Straps = require("games.linden.gear.straps")
 local pilot = require("games.linden.character.tops").procedural
 local Avatar = {}
 Avatar.__index = Avatar
 local hairRange = 14 -- metres, where the shader has faded the last body hair
+local packed = 0.3 -- share of its swing that long hair keeps between the back and a pack
 
 -- Keep the same transition distances across outfits, cameras and shadow passes.
 function Avatar.new(id)
@@ -83,7 +87,10 @@ local function dress(self, player, look)
     local skirt = self.parts[self.parts.skirt]
     self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
                              skirt and skirt.mesh:short())
-    self.motion.flex = Hair.flex(look)
+    self.motion.arms.gear.skirt = skirt and skirt.mesh:flare() or 0
+    self.motion.flex = Hair.flex(look) * (self.parts.seats and self.parts.seats.back and packed or 1)
+    self.straps = {}
+    for i, part in ipairs(self.parts) do self.straps[part.gear or ""] = i end
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
     self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
@@ -130,6 +137,15 @@ if pilot then
     end
 end
 
+-- Show the straps only together with their bag and let hanging bags follow the finished pose.
+local function fasten(self, state, time)
+    local back, hip = Slots.worn(state)
+    if self.straps.strapsPack then self.batch:show(self.straps.strapsPack, back ~= nil) end
+    if self.straps.strapsBelt then self.batch:show(self.straps.strapsBelt, hip ~= nil) end
+    self.motion.arms.gear:follow(self.motion, time - (self.fastened or time))
+    self.fastened = time
+end
+
 local function ready(jobs)
     for _, job in pairs(jobs) do
         if not job:ready() then return false end
@@ -139,8 +155,8 @@ end
 
 function Avatar:animate(player, time, actors, world, immediate, deferFit)
     local code, duty, gear = player.state.look, Ranks.uniform(player.state.duty), player.state.tank ~= nil
-    local kit = player.kcpd or KCPD.kit(player)
-    local replace = self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
+    local kit, straps = player.kcpd or KCPD.kit(player), Straps.needed(player.state.gear)
+    local replace = self.strapped ~= straps or self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
     local jobs = player.cropCode == code and player.cropJobs
     local waiting = jobs and not immediate and (deferFit or not ready(jobs)
         or player.cropSkin and not Wardrobe.available(player.cropSkin, player.ink, true))
@@ -156,11 +172,12 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
         end
         if duty then look = require("games.linden.duty.appearance").dress(look, duty, kit) end
         if gear then Gear.fit(look) end
+        look.straps = straps
         if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
         look.cropJobs = nil
         self.provisional = waiting
         self.coat = Coat.new(self.parts, look, self.coat, time)
-        self.look, self.code, self.duty, self.gear, self.kit = look, code, duty, gear, kit
+        self.look, self.code, self.duty, self.gear, self.kit, self.strapped = look, code, duty, gear, kit, straps
     end
     if applied then player.cropJobs, player.cropSkin = nil, nil end
     Influence.advance(player, time)
@@ -186,6 +203,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
     motion.vehicle = nil
     if fleet and (player.state.car or motion.passage) then fleet:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
+    fasten(self, player.state, time)
     if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
 end
@@ -217,6 +235,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
+    Appearance.worn(renderer, self, player.state, distance, player.state.holstered)
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.

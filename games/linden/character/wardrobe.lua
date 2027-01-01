@@ -25,6 +25,7 @@ local Stockings = require("games.linden.character.stockings")
 local Tailoring = require("games.linden.character.tailoring")
 local folds = require("games.linden.character.folds")
 local Zoning = require("games.linden.character.zoning")
+local Straps = require("games.linden.gear.straps")
 local Wardrobe = {}
 local Tops = require("games.linden.character.tops")
 local bodyLod = Tops.procedural and os.getenv("RPC_BODY_LOD") ~= "0"
@@ -236,7 +237,7 @@ function Wardrobe.fit(look, ink)
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
     local photoOwner = Tops.procedural and parts
-    targets.bodyLod = bodyLod
+    targets.bodyLod, targets.silhouette = bodyLod, (look.straps or "") ~= ""
     Face.rigs[look.body] = rig
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
@@ -303,6 +304,7 @@ function Wardrobe.fit(look, ink)
     local suit, animal = Costumes.mascot(look), Costumes.head(look)
     if suit and animal then
         Costumes.fitMascot(look, add)
+        Straps.fit(look, add, parts, targets)
         return rig:pose(), parts
     end
     local cut, dyes, finer = haircut(look), Dyes.of(look), Face.key(look)
@@ -328,6 +330,7 @@ function Wardrobe.fit(look, ink)
         if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
         Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)
+        Straps.fit(look, add, parts, targets)
         if (look.stockingsPrint or 1) > 16 then
             for _, part in ipairs(parts) do
                 if part.kind == 16 then part.texture:patterns(surface(Fabrics.texture)) end

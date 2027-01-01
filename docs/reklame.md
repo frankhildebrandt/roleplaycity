@@ -60,6 +60,22 @@ Ein Schild am Haus oder ein Plakat gibt es für sie nicht.
 | Nadelöhr, Schneider im Nähzimmer des Zweitfadens | Nadelöhr, durch das ein Goldfaden läuft | #23323b | #c9a14a | Antiqua, kursiv |
 | Grundton, Grundausstattung neuer Figuren | Ausgefüllter Kreis über einer Linie | #4b5a5e | #e9e2d3 | Grotesk |
 
+## Taschen
+
+Die [tragbaren Taschen](taschen.md) tragen die Zeichen vorhandener Betriebe, immer ohne Schriftzug. Sporttasche und
+Tüten zeigen ihr Zeichen auf beiden Seiten, weil man sie links wie rechts trägt.
+
+| Tasche | Betrieb | Zeichen an der Tasche |
+| --- | --- | --- |
+| Rucksack | Wind und Wetter | Sonne über drei Wellen auf einem kleinen Etikett an der Vortasche |
+| Aktentasche | Fleetleder | Geflügeltes F, klein in Altgold auf der Klappe |
+| Sporttasche | Ironhook Athletic | Laufbahn |
+| Einkaufstüte | Rook Market | Schachturm |
+| Lebensmitteltüte | Hopper's | Burger mit Hasenohren |
+| Waffenholster | Thornvane | Zwei schmale Streifen in Ocker und Creme |
+
+Der Koffer ist das namenlose Stück aus dem Marsh Motel.
+
 ## Dienste auf dem Telefon
 
 Die Technik kommt aus Klint. Telefon und Tablet baut **Fordham**, bekannt vom Radiogeschäft unter dem

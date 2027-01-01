@@ -4,6 +4,7 @@ if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
+if arg[2] == "taschen" then return require("tests.gear_graphics") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
 if arg[2] == "sheer" then return require("tests.sheer_graphics") end
@@ -226,6 +227,7 @@ if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
+if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end

@@ -88,6 +88,15 @@ class StrapBed {
         }
     }
 
+    // How far the clothes stand out level along (x, z) between two heights, within a strip around that direction.
+    float reach(float x, float z, float low, float high, float half) const {
+        float most = 0;
+        for (const auto& face : faces)
+            for (const auto& p : face)
+                if (p.y >= low && p.y <= high && std::abs(p.z * x - p.x * z) <= half) most = std::max(most, p.x * x + p.z * z);
+        return most;
+    }
+
     // Lift every point by the same smooth distance as its surroundings, as taut leather bridges small folds.
     // Crossing straps and seams keep their order. Metal fittings return to the shape of the neutral cut.
     void settle(std::vector<float>& positions, std::vector<float>& normals, const std::vector<float>& neutral,

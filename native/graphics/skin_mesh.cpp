@@ -71,6 +71,16 @@ bool endsAtKnee(const std::vector<float>& positions, const std::vector<float>& u
     return true;
 }
 
+// Half the width of a skirt where a bag hangs beside it, from the lowered hand down to below the knee.
+float besideThigh(const std::vector<float>& positions, float hip) {
+    float width = 0;
+    for (size_t i = 0; i < positions.size(); i += 3) {
+        const float drop = hip - positions[i + 1];
+        if (drop > 0.14f && drop < 0.46f && std::abs(positions[i + 2]) < 0.16f) width = std::max(width, std::abs(positions[i]));
+    }
+    return width;
+}
+
 // The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh. The next two
 // hold the same cloth around crossed legs, once for each leg, and the last one the share of the right leg.
 void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const std::vector<float>& positions,
@@ -236,6 +246,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
             if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
                                                           indices);
             aboveKnee = endsAtKnee(positions, uv);
+            skirtWidth = besideThigh(positions, hip);
             layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
         }
     }

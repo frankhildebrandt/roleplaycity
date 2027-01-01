@@ -157,6 +157,7 @@ function Torso.key(body, name, shape, targets)
     local key = table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or "", targets.headKey or ""}, ":")
     -- Skin and cloth below a harness are gathered to its shape.
     if targets.gathered then key = key .. ":harness" .. targets.gathered end
+    if targets.silhouette then key = key .. ":bed" end
     return targets.picking and "studio:" .. key or key
 end
 
