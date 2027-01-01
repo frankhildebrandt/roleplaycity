@@ -69,10 +69,8 @@ local function advance(fleet, car, id, timer, dt)
         timer.wait = timer.wait - dt
         return true
     end
-    if state == Doors.shut then
-        Doors.write(car, id, Doors.open)
-        timer.room = Hinges.room(fleet, car, id)
-    end
+    if state == Doors.shut then Doors.write(car, id, Doors.open) end
+    timer.room = timer.room or Hinges.room(fleet, car, id)
     local door = Doors.of(car.spec)[id]
     if door.way == "hinge" then
         local hit, speed = reach(fleet, car, door, timer.room)

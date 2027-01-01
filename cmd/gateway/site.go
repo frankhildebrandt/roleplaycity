@@ -43,7 +43,7 @@ func website(mux *http.ServeMux, c *release.Catalog) {
 			w.Header().Set("Content-Type", "application/zip")
 			w.Header().Set("Content-Disposition", "attachment; filename="+filename)
 			w.Header().Set("Cache-Control", "no-cache")
-			http.ServeFile(w, r, filepath.Join(c.Root, "downloads", target+".zip"))
+			http.ServeFile(patient(w), r, filepath.Join(c.Root, "downloads", target+".zip"))
 		})
 		mux.HandleFunc("GET /downloads/"+filename+".sha256", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")

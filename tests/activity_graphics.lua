@@ -5,7 +5,8 @@ assert(os.ensureDirectory(folder))
 local open = window.open
 window.open = function(w, h, title) open(w, h, title, true) end
 net.connect = function()
-    return {poll = function() return "" end, disconnect = function() end, flush = function() end}
+    local function idle() end
+    return {poll = function() return "" end, disconnect = idle, flush = idle, service = idle}
 end
 local client = Client.new(nil, {game = "linden", slot = 0, name = "Lotse", host = "127.0.0.1", port = 21703})
 window.limit(60)

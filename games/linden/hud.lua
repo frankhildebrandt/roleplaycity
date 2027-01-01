@@ -144,7 +144,7 @@ function Hud:launch(action, view)
         local alert = self:current()
         if inbox.call then app = "call"
         elseif inbox.invite then app = "contacts"
-        elseif alert then app, number = alert.app, alert.number end
+        elseif alert then app, number = alert.app or app, alert.number end
     elseif action ~= "tablet" then
         app = action
     end

@@ -1,3 +1,4 @@
+#include "beacon.hpp"
 #include "modules.hpp"
 #include "sync/audience.hpp"
 
@@ -17,6 +18,9 @@ constexpr int channels = 3;
 constexpr enet_uint32 retryMinimumMs = 8000;
 constexpr enet_uint32 retryMaximumMs = 12000;
 constexpr size_t maxPacketBytes = 64 * 1024;
+// A client collects everything that arrives while it builds its first picture, a server must limit every stranger.
+constexpr size_t clientBacklog = 8 * 1024 * 1024;
+constexpr size_t serverBacklog = 256 * 1024;
 using Event = std::tuple<std::string, int, int, std::string>;
 // Bytes and datagrams sent, the same received, then round trip and its mean deviation in milliseconds.
 using Traffic = std::tuple<uint32_t, uint32_t, uint32_t, uint32_t, std::optional<uint32_t>, std::optional<uint32_t>>;
@@ -24,7 +28,6 @@ using Traffic = std::tuple<uint32_t, uint32_t, uint32_t, uint32_t, std::optional
 class Transport {
   public:
     Transport(const std::string& ip, uint16_t port, size_t capacity, bool listen) {
-        ENetAddress address{};
         address.port = port;
         if (enet_address_set_host_ip(&address, ip.c_str()) != 0) {
             throw std::invalid_argument("Expected an IPv4 address");
@@ -34,10 +37,26 @@ class Transport {
             throw std::runtime_error("Cannot open UDP endpoint on " + ip + ":" + std::to_string(port));
         }
         host->maximumPacketSize = maxPacketBytes;
-        host->maximumWaitingData = 256 * 1024;
-        if (!listen && !enet_host_connect(host.get(), &address, channels, 0)) {
+        host->maximumWaitingData = listen ? serverBacklog : clientBacklog;
+    }
+
+    // A client joins again from the same port, the launcher forwards nothing from another one.
+    void connect() {
+        beacon.reset();
+        enet_peer_reset(host->peers);
+        if (!enet_host_connect(host.get(), &address, channels, 0)) {
             throw std::runtime_error("ENet connection failed");
         }
+    }
+
+    // Keep the way to the server open without a session, until the client connects.
+    void hold() {
+        if (!beacon) beacon = std::make_unique<rpc::Beacon>(host->socket, address);
+    }
+
+    // Answer the server and leave all events to the next poll.
+    void service() {
+        if (enet_host_service(host.get(), nullptr, 0) < 0) throw std::runtime_error("ENet service failed");
     }
 
     Event poll(uint32_t timeout) {
@@ -116,7 +135,9 @@ class Transport {
         auto* peer = &host->peers[id - 1];
         return peer->state == ENET_PEER_STATE_CONNECTED ? peer : nullptr;
     }
+    ENetAddress address{};
     std::unique_ptr<ENetHost, decltype(&enet_host_destroy)> host{nullptr, enet_host_destroy};
+    std::unique_ptr<rpc::Beacon> beacon;
 };
 } // namespace
 
@@ -127,11 +148,19 @@ void rpc::bindTransport(sol::state& lua) {
     net.new_usertype<Transport>("Host", sol::no_constructor, "send", &Transport::send, "poll",
                                 &Transport::poll, "flush", &Transport::flush, "disconnect",
                                 &Transport::disconnect, "port", &Transport::port, "loopbackPort",
-                                &Transport::loopbackPort, "traffic", &Transport::traffic);
+                                &Transport::loopbackPort, "traffic", &Transport::traffic, "connect",
+                                &Transport::connect, "hold", &Transport::hold, "service", &Transport::service);
     net.set_function("listen", [](const std::string& ip, uint16_t port, int capacity) {
         return std::make_unique<Transport>(ip, port, capacity, true);
     });
     net.set_function("connect", [](const std::string& ip, uint16_t port) {
-        return std::make_unique<Transport>(ip, port, 1, false);
+        auto host = std::make_unique<Transport>(ip, port, 1, false);
+        host->connect();
+        return host;
+    });
+    net.set_function("reserve", [](const std::string& ip, uint16_t port) {
+        auto host = std::make_unique<Transport>(ip, port, 1, false);
+        host->hold();
+        return host;
     });
 }

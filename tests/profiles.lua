@@ -257,3 +257,5 @@ positions()
 streets()
 checkpoints()
 malformed()
+
+require("tests.save_faults")

@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/netip"
@@ -9,6 +10,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+
+	"github.com/frankhildebrandt/roleplaycity/internal/fault"
 )
 
 var loopback = netip.MustParseAddr("127.0.0.1")
@@ -16,8 +19,14 @@ var loopback = netip.MustParseAddr("127.0.0.1")
 // ENet fragments larger messages before they enter the UDP socket.
 const datagramSize = 4096
 
+// Both ends give up on a silent connection, a little later before its first datagram.
+var (
+	firstSilence = 45 * time.Second
+	silence      = 20 * time.Second
+)
+
 // Play runs the local game while the session is alive. The caller must stop the
-// game when the callback context is canceled.
+// game when the callback context is canceled. ErrInterrupted reports a connection lost during the game.
 func (s Session) Play(ctx context.Context, baseURL string, run func(context.Context, int) error) error {
 	return s.play(ctx, baseURL, run, httpClient())
 }
@@ -28,7 +37,7 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 	}
 	udp, err := net.ListenUDP("udp4", &net.UDPAddr{IP: loopback.AsSlice()})
 	if err != nil {
-		return errConnection
+		return err
 	}
 	defer udp.Close()
 	header := http.Header{"Authorization": {"Bearer " + s.Token}}
@@ -38,9 +47,9 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 			return parent.Err()
 		}
 		if resp != nil {
-			return statusError(resp.StatusCode)
+			return errors.Join(statusError(resp.StatusCode), fault.Status(resp.StatusCode))
 		}
-		return errConnection
+		return err
 	}
 	defer ws.CloseNow()
 	ctx, cancel := context.WithCancel(parent)
@@ -59,13 +68,14 @@ func (s Session) play(parent context.Context, baseURL string, run func(context.C
 		return parent.Err()
 	}
 	if interrupted {
-		return errConnection
+		return ErrInterrupted
 	}
 	return err
 }
 
 // One binary message is one datagram. The launcher pins its first loopback peer;
-// the gateway uses a connected UDP socket with a fixed game address.
+// the gateway uses a connected UDP socket with a fixed game address. It returns a single
+// byte to the client, which proves the way in both directions while the game is loading.
 func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
@@ -103,7 +113,7 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 	})
 	wg.Go(func() {
 		defer cancel()
-		idle := time.AfterFunc(45*time.Second, cancel)
+		idle := time.AfterFunc(firstSilence, cancel)
 		defer idle.Stop()
 		var budget traffic
 		for {
@@ -111,12 +121,16 @@ func relay(parent context.Context, ws *websocket.Conn, udp *net.UDPConn) {
 			if err != nil || kind != websocket.MessageBinary || len(data) == 0 {
 				return
 			}
-			idle.Reset(20 * time.Second)
+			idle.Reset(silence)
 			if gateway {
 				if !budget.allow(len(data)) {
 					return
 				}
-				_, err = udp.Write(data)
+				if len(data) == 1 {
+					err = ws.Write(ctx, websocket.MessageBinary, data)
+				} else {
+					_, err = udp.Write(data)
+				}
 			} else {
 				mu.Lock()
 				target := peer

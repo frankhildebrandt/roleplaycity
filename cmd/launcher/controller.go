@@ -65,7 +65,7 @@ func (app controller) run(parent context.Context, open func() (*panel, error)) e
 			ui.show("login", 0, notice(err, ""))
 		case err != nil:
 			next = "retry"
-			ui.show("error", 0, notice(err, "Lindenholm ist gerade nicht erreichbar. Bitte prüfe deine Verbindung."))
+			ui.show("error", 0, notice(err, outage(err)))
 		default:
 			joining = false
 			next = "play"

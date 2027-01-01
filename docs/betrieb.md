@@ -176,6 +176,25 @@ build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/pre
 ./build/roleplaycity check --port 27244
 ```
 
+### Fehlercodes im Launcher
+
+| Code | Bedeutung |
+| --- | --- |
+| S1 | Die Verbindung ist abgerissen, nachdem das Spiel gestartet war |
+| H und Zahl | Der Server hat mit diesem HTTP-Status geantwortet, etwa H503 |
+| N1 | Kein Netz, keine Namensauflösung oder die Verbindung wurde abgelehnt |
+| N2 | Zeitüberschreitung |
+| N3 | Eine Anfrage oder ein Download ist mittendrin abgebrochen |
+| N4 | Das Zertifikat passt nicht, oft durch eine falsche Uhrzeit, einen Virenscanner oder Proxy |
+
+Der Launcher schreibt kein Protokoll auf die Platte. Ältere Launcher zeigen für all diese Fälle „Lindenholm ist gerade nicht erreichbar“.
+
+### Lebenszeichen beim Laden
+
+Launcher und Gateway beenden eine Verbindung, wenn 45 Sekunden lang kein erstes und danach 20 Sekunden lang kein weiteres Datagramm ankommt. Der Launcher zählt dabei nur Datagramme vom Server. Mit leerem Shader-Cache lädt ein PC länger. Der Client reserviert deshalb seinen Port vor dem Laden und schickt alle fünf Sekunden ein einzelnes Byte. Das Gateway schickt es zurück und gibt es nicht an den Spielserver weiter. Das wirkt auch mit älteren Launchern. Ein Client mit Lebenszeichen an einem älteren Gateway verhält sich wie zuvor, denn ENet verwirft so kurze Datagramme.
+
+Der Client behält diesen Port für jede weitere Sitzung, weil der Launcher nur den ersten weiterleitet. Ein Download darf beliebig lange dauern, solange das Gateway alle zwei Minuten ein Stück loswird. Der Launcher gibt auf, wenn eine Minute lang nichts ankommt. Ältere Launcher brechen eine einzelne Datei nach fünf Minuten ab.
+
 ## Team und Support auf Discord
 
 `lindenbote support` verwendet dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Der Befehl aktualisiert gezielt die Kategorie Support, den gemeinsamen Teambereich und die darin enthaltenen Supportkanäle. Die Hilfe und die Fehlerberichte behalten ihre Kanal-IDs. Diese Einrichtung vergibt keine Rollen an Mitglieder. Im Betrieb vergibt der Bot nur die [Whitelist](teamrechte.md#whitelist-und-einreise), wenn ein Teammitglied sie am Flughafen erteilt. Die [Rollenzuordnung](../cmd/lindenbote/layout.go) ist unabhängig von den Fraktionen im Spiel.

@@ -49,7 +49,7 @@ set(suite_timeout 60)
 set(long_suite_timeout 600)
 # These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
-set(realtime_suites network economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
+set(realtime_suites network link economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
 foreach(suite protocol database network capacity profiles economy records combat aid litter police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
@@ -247,7 +247,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
               klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
-              protocol controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network database contacts boards records loudspeaker phone capacity
+              protocol controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair

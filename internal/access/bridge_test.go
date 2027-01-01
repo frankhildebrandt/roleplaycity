@@ -41,7 +41,7 @@ func TestTunnelAndMembershipRemoval(t *testing.T) {
 			t.Fatal("duplicate connection")
 			return nil
 		}, x.api)
-		if denied != ErrConnected {
+		if !errors.Is(denied, ErrConnected) {
 			t.Fatalf("concurrent session: %v", denied)
 		}
 
@@ -93,7 +93,7 @@ func TestTunnelAndMembershipRemoval(t *testing.T) {
 		<-live.Done()
 		return live.Err()
 	}, x.api)
-	if !errors.Is(err, errConnection) {
+	if !errors.Is(err, ErrInterrupted) {
 		t.Fatalf("membership removal: %v", err)
 	}
 	x.checkCleanup()

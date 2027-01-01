@@ -38,7 +38,7 @@ var (
 	ErrConnected    = errors.New("Du bist bereits mit Lindenholm verbunden.")
 	errDeclined     = errors.New("Die Discord-Anmeldung wurde abgebrochen.")
 	errUnavailable  = errors.New("Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es erneut.")
-	errConnection   = errors.New("Verbindung zu Lindenholm unterbrochen. Bitte versuche es erneut.")
+	ErrInterrupted  = errors.New("Verbindung zu Lindenholm unterbrochen. Bitte versuche es erneut.")
 )
 
 const (

@@ -47,6 +47,13 @@ local opened = wait(fleet, 2, function() return Doors.read(car, 1) == Doors.open
 local shut = wait(fleet, 3, function() return Doors.read(car, 1) == Doors.shut end)
 assert(opened and opened < 0.6 and shut and shut > 0.9 and not next(fleet.ajar) and car.doors == 0)
 
+-- Whoever changes their mind while the door is still open keeps it open, and it shuts after the last of them.
+Hinges.swing(fleet, car, 1, 0, 1)
+wait(fleet, 0.5)
+Hinges.swing(fleet, car, 1, 0.3, 1)
+assert(Doors.read(car, 1) == Doors.open and wait(fleet, 3, function() return Doors.read(car, 1) == Doors.shut end) > 0.9)
+assert(not next(fleet.ajar))
+
 -- A bent door stays shut. The driver slides over and leaves on the other side.
 local function hurt(target, zone, amount, z)
     target.dents = amount * zone

@@ -1,4 +1,11 @@
-# Inventar, eigene Autos, Polizeiarbeit, Erste Hilfe und 28 Tänze
+# Stabiler spielen · Inventar, eigene Autos, Polizei und Erste Hilfe
+
+**Korrekturen**
+• Der Server läuft stabiler.
+• Auf manchen Bänken und Hotelmöbeln in Klint brach die Verbindung ab. Jetzt sitzt du dort sicher, und dein Spielstand wird auch im Sitzen gespeichert.
+• Im Laden und im Schrank stürzt das Spiel bei der Unterwäsche nicht mehr ab, und auch nicht, wenn du das Handy während eines Hinweises öffnest.
+• Lädt das Spiel auf deinem PC länger, bricht die Verbindung nicht mehr ab. Auch langsame Downloads laufen bis zum Ende durch.
+• Mit einem neu heruntergeladenen Launcher siehst du bei Problemen den Grund und einen kurzen Fehlercode.
 
 **Inventar**
 • **Tab** zeigt alles, was du bei dir hast: Hosentaschen, Rücken, Hüfte und beide Hände. Überall passt viel mehr hinein.

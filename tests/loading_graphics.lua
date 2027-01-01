@@ -49,7 +49,8 @@ local function snapshot(name, elapsed, w, h)
 end
 
 net.connect = function()
-    return {poll = function() return "" end, disconnect = function() end, flush = function() end}
+    local function idle() end
+    return {poll = function() return "" end, disconnect = idle, flush = idle, service = idle}
 end
 client:connect()
 client:render(clock.now())

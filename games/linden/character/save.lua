@@ -7,70 +7,53 @@ local Registration = require("games.linden.character.registration")
 local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
 local Ink = require("games.linden.tattoos.journal")
-local Ladder = require("games.linden.walkways.ladder")
 local Economy = require("games.linden.economy.record")
 local limit = require("engine.profiles").limit
-local Litter = require("games.linden.aid.litter.numbers")
+local Whereabouts = require("games.linden.character.whereabouts")
 local Save = {attach = Ink.load}
 
-local function validPose(point)
-    return point and type(point.x) == "number" and math.abs(point.x) < math.huge
-        and type(point.z) == "number" and math.abs(point.z) < math.huge
-        and type(point.yaw) == "number" and math.abs(point.yaw) <= math.pi
+-- The first lasting field that no record can hold. Nothing is wrong in the usual case.
+local function fault(player)
+    local state = player.state
+    local walk, rank = state.walk or 1, state.duty or 0
+    if not Look.valid(state.look) then return "look" end
+    if not Voice.modes[state.mode] then return "voice" end
+    if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return "walk" end
+    if state.legPose and not Crossing.styles[state.legPose] then return "sitting style" end
+    if player.created ~= nil and type(player.created) ~= "boolean" then return "registration" end
+    if player.resetUsed ~= nil and type(player.resetUsed) ~= "boolean" then return "reset" end
+    if player.created and not Registration.valid(player.characterName, player.characterAge) then return "registration" end
+    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 15 then return "duty" end
+    if state.vest and not (KCPD.uniformed(rank) and KCPD.vests[state.vest]) then return "vest" end
+    if not Ink.valid(player.ink or "") then return "tattoos" end
 end
 
--- Round-trip doubles exactly, including positions touching a wall or stair rail.
-local function pose(point)
-    return ("%.17g %.17g %.17g"):format(point.x, point.z, point.yaw)
-end
-
-local function readPose(line)
-    local x, z, yaw = line:match("^(%S+) (%S+) (%S+)$")
-    local point = {x = tonumber(x), z = tonumber(z), yaw = tonumber(yaw)}
-    if validPose(point) then return point end
-end
-
--- Persist only durable character fields. A dash on the last line means creation is still available.
-function Save.encode(player)
-    local state, standing = player.state, player.standing
-    if not Look.valid(state.look) or not Voice.modes[state.mode] then return end
-    local floor = state.floor
-    if (state.car or Litter.lying(state)) and standing and standing.floor then floor = standing.floor end
-    if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 6 then return end
-    if not validPose(player) or (state.sitting and not validPose(standing)) then return end
-    local walk = state.walk or 1
-    if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
-    if state.legPose and not Crossing.styles[state.legPose] then return end
-    local closet = Closet.encode(player.closet or Closet.from(state.look))
-    local registration = "-"
-    if player.created ~= nil and type(player.created) ~= "boolean" then return end
-    if player.resetUsed ~= nil and type(player.resetUsed) ~= "boolean" then return end
-    if player.created then
-        if not Registration.valid(player.characterName, player.characterAge) then return end
-        registration = player.characterAge .. " " .. player.characterName
+-- Persist only durable character fields. A dash on the last line means creation is still available. What cannot be saved
+-- returns nothing and the field at fault. A place that cannot be saved must not hold back money, things and clothes: with
+-- the previous record the figure stays at its place from there, and the field at fault follows as the second value.
+function Save.encode(player, previous)
+    local state, wrong = player.state, fault(player)
+    if wrong then return nil, wrong end
+    local economy, reason = Economy.encode(player.economy)
+    if not economy then return nil, reason end
+    if player.economy.rest > 0 and not player.created then return nil, "registration" end
+    local floor, place, exit = Whereabouts.describe(player)
+    if not floor then
+        reason = place
+        if previous then floor, place, exit = Whereabouts.last(previous) end
+        if not floor then return nil, reason end
     end
-    local rank = state.duty or 0
-    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 15 then return end
-    if state.vest and not (KCPD.uniformed(rank) and KCPD.vests[state.vest]) then return end
-    local economy = Economy.encode(player.economy)
-    local ink = player.ink or ""
-    if not economy or not Ink.valid(ink) then return end
-    if player.economy.rest > 0 and (not player.created or not state.ragdoll
-        or state.sitting or state.climb or state.bed and not Litter.lying(state)) then return end
+    local registration = player.created and player.characterAge .. " " .. player.characterName or "-"
     -- Mode 1 was the former counter stamp. Only a confirmed Discord role is stored now.
     local whitelist = player.created and player.whitelisted and 2 or 0
     -- Older servers only understand the ten uniforms. The roster keeps shifts in plain clothes.
-    local uniform = Ranks.uniform(rank) and KCPD.pack(state) or 0
-    local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", walk, uniform)
+    local uniform = Ranks.uniform(state.duty or 0) and KCPD.pack(state) or 0
+    local ink = player.ink or ""
+    local header = ("linden7 %d %s %s %d %d"):format(whitelist, economy, ink ~= "" and ink or "-", state.walk or 1, uniform)
     if (state.legPose or 1) > 1 then header = ("linden8 %d "):format(state.legPose) .. header end
-    local temporary = state.car or state.bed or state.climb or player.flight or player.shore
-    if player.flight then standing, floor = player.flight, player.flight.floor end
-    if player.shore then standing, floor = player.shore, 0 end
-    if state.climb then standing, floor = Ladder.exit(state) end
-    if temporary and not validPose(standing) then return end
     return ("%s %d %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
-        state.look, state.mode, floor, pose(temporary and standing or player),
-        state.sitting and not temporary and pose(standing) or "-", registration) .. closet
+        state.look, state.mode, floor, place, exit, registration)
+        .. Closet.encode(player.closet or Closet.from(state.look)), reason
 end
 
 -- Records up to version 6 end with the registration and name single cuts and colours the player had unlocked.
@@ -128,7 +111,7 @@ function Save.restore(world, player, players, data, radius)
         record:match("^linden2 ([01]) (%S+) (%d) ([0-6])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
     mode, floor = tonumber(mode), tonumber(floor)
     if not Look.valid(look) or not Voice.modes[mode] then return false end
-    local point, standing = readPose(position), readPose(exit)
+    local point, standing = Whereabouts.read(position), Whereabouts.read(exit)
     if not point or (exit ~= "-" and not standing) then return false end
     local age, name = registration:match("^(%d+) (.+)$")
     age = tonumber(age)

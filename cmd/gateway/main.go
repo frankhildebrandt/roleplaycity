@@ -111,7 +111,7 @@ func updates(c *release.Catalog) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
-		http.ServeFile(w, r, name)
+		http.ServeFile(patient(w), r, name)
 	})
 	return mux
 }

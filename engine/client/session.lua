@@ -4,11 +4,13 @@ local Traffic = require("engine.client.traffic")
 local Session = {}
 Session.__index = Session
 
+-- A reserved link keeps its port for every session of this client.
 function Session.new(game, config)
-    local join = Protocol.join(game, config.name)
-    local host = net.connect(config.host, config.port)
+    local join, link = Protocol.join(game, config.name), config.link
+    if link then link:connect() end
+    local host = link or net.connect(config.host, config.port)
     return setmetatable({
-        host = host, traffic = Traffic.new(host), game = game, join = join, nextMove = 0,
+        host = host, link = link, traffic = Traffic.new(host), game = game, join = join, nextMove = 0,
         inbox = game.inbox and game.inbox.new(),
         photos = game.admin and require("engine.photos.client").new(),
         packages = game.packages and require("engine.packages.client").new(game.packages),
@@ -19,6 +21,7 @@ end
 function Session:close(reason)
     if self.packages then self.packages:disconnect() end
     self.host:disconnect(1)
+    if self.link then self.link:hold() end
     self.id, self.closed, self.status = nil, true, reason
     if self.photos then self.photos:update(self, clock.now()) end
 end
