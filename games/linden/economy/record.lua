@@ -147,4 +147,9 @@ function Record.decode(data)
     if expected and Record.encode(e) == expected then return e end
 end
 
+-- A separate record to try a change on. What could not be saved cannot be copied either.
+function Record.copy(e)
+    return assert(Record.decode(Record.encode(e)), "Invalid economy record")
+end
+
 return Record

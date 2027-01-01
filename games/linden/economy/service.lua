@@ -93,7 +93,7 @@ local function transfer(exchange, player, draft, verb, number, amount)
     if not peer then return "contact" end
     if verb == "give" and (Actions.busy(peer) or not nearby(sim.world, player, peer)) then return "near" end
     local source = verb == "give" and "cash" or "bank"
-    local credit = Record.decode(Record.encode(peer.economy))
+    local credit = Record.copy(peer.economy)
     local status = Money.move(draft, source, credit, source, Money.read(amount))
     if status ~= "paid" then return status end
     if not commit(sim, player, draft, peer, credit) then return "error" end
@@ -158,7 +158,7 @@ local function request(exchange, player, here, data)
     local fashion = revision and Purchase.handles(action)
     if not revision or #data > (fashion and Service.order or 96) then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
-    local draft = Record.decode(Record.encode(player.economy))
+    local draft = Record.copy(player.economy)
     if fashion then return Purchase.request(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
@@ -189,7 +189,7 @@ end
 local function lift(exchange, player, here, key)
     local status = "busy"
     if not Actions.handsBusy(player) then
-        local draft = Record.decode(Record.encode(player.economy))
+        local draft = Record.copy(player.economy)
         status = Handling.lift(exchange, player, draft, here, key, "worn", 0)
     end
     exchange.send(player.id, "econ lift " .. status)
@@ -239,7 +239,7 @@ local function salary(exchange, player)
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
-    local draft = Record.decode(Record.encode(e))
+    local draft = Record.copy(e)
     draft.online, draft.bank = e.online - Money.interval, e.bank + pay
     if commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))

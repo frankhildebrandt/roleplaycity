@@ -142,10 +142,14 @@ local one = Record.new()
 local pack, holster = Kit.pack(one, {apple = 2}), Kit.fill("holster", {pistol = 1})
 assert(not Bags.stow(pack, holster))
 Kit.wear(one, "right", Bags.article("coffee"))
-local copy = assert(Record.decode(Record.encode(one)))
+local copy = Record.copy(one)
 local inner = Kit.worn(copy, "back").slots[3]
 assert(Kit.worn(copy, "back").key == pack.key and inner.key == holster.key and inner.slots[1].id == "pistol")
 assert(Kit.worn(copy, "right").id == "coffee" and Record.encode(copy) == Record.encode(one))
+copy.cash = copy.cash + 1
+assert(one.cash ~= copy.cash)
+copy.cash = -1
+assert(not pcall(Record.copy, copy))
 
 -- Bags saved before the larger grid: the counts of every release, with and without positions.
 local head, tail = "7:345:11200:600:430:-:0:0:0:808:15:", ":G" .. code:match(":G([^:]+)")

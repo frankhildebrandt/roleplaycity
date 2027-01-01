@@ -185,7 +185,7 @@ end
 -- Take the article from wherever it is by now. If the profile cannot be written, nothing has happened.
 local function spend(exchange, player, measure)
     if not measure.spent then return true end
-    local draft = Record.decode(Record.encode(player.economy))
+    local draft = Record.copy(player.economy)
     local place = Carried.find(draft, measure.item)
     if not place then return false end
     Bags.take(place.bag, place.slot, true)
