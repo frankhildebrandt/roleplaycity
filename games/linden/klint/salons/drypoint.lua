@@ -1,12 +1,23 @@
 local M = require("games.linden.scenery.materials")
 local C = require("games.linden.klint.salons.cellar")
+local Paint = require("games.linden.scenery.traces.paint")
 local Flash = require("games.linden.klint.salons.flash")
 local Printshop = require("games.linden.klint.salons.printshop")
+local Exhibition = require("games.linden.klint.salons.exhibition")
+local Ceiling = require("games.linden.klint.ceiling_parts")
+local Zones = require("games.linden.klint.room_zones")
 local black,oak,brass = 0x26211f,M.planks+0x6d4a33,0xc79a52
 local Drypoint = {}
+local display,case = {-2.4,-6.1,0.12,3,2.1},{2.45,-4.85,1.9,0.8,0.98}
+local zones = {
+    ceiling=3.5, wood=oak, panel=M.planks+0x4a3130, iron=M.iron+0x2c3134, ink=brass, shade=0x3b2238,
+    pendants={{2,-4.85,2.1},{2.9,-4.85,2.1}}, screens={{1.95,-6.85,2.7,0.14,1}}, islands={display,case},
+}
 
 -- The print shop stands at the rear of the gallery. The way from the door to the stairs stays clear.
 function Drypoint.build(b,s)
+    for _,o in ipairs(Zones.solids(zones)) do b:solid(o[1],0,o[2],o[3],o[5],o[4]) end
+    for i=0,3 do b:box(0,3.62,-1.6-i*2.85,14,0.25,0.17,M.iron+0x343034) end
     b:solid(0.95,0,-8.4,1.3,1.3,1.9)
     b:solid(-1.4,0,-11.58,1.88,0.9,0.82)
     b:solid(3,0,-11.6,1.9,0.9,0.74)
@@ -25,7 +36,21 @@ function Drypoint.build(b,s)
     b:box(0,top-0.05,-12.39,12,0.1,0.06,s.paint)
 end
 
+-- Prints and machines fill the middle of the gallery. Spotlights point at the walls.
+local function exhibition(k)
+    Zones.draw(k,zones)
+    Paint.sheet(k,display[1],0.016,display[2],2.1,3.9,M.wear+0x2f3b37)
+    Paint.sheet(k,case[1],0.016,case[2],2.9,1.9,M.wear+0x46232c)
+    Exhibition.wall(k:at(display[1],0.012,display[2],90),display[4],display[5],display[3])
+    Exhibition.case(k:at(case[1],0.012,case[2]),case[3],case[4],case[5])
+    Ceiling.track(k:at(-0.9,3.3,-6.1,-90),3.4,4,0.2)
+    Ceiling.track(k:at(-3.7,3.3,-6.1,90),3.4,4,0.2)
+    Ceiling.track(k:at(0.2,3.3,-9.35,180),8.4,7,0.2)
+    Ceiling.duct(k:at(5.75,3.2,-6,90),10.6,0.17,0.3)
+end
+
 local function upstairs(k)
+    exhibition(k)
     Printshop.press(k:at(0.95,0.012,-8.4,180))
     Printshop.planChest(k:at(-1.4,0.012,-11.58))
     Printshop.inkBench(k:at(3,0.012,-11.6))
