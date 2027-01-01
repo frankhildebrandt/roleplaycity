@@ -4,11 +4,11 @@ local glaze = require("games.linden.scenery.glazing")
 local M = require("games.linden.scenery.materials")
 local ivory, tile = M.plaster+0xe1d7bc, M.concrete+0xb3b6af
 
--- Retail.lights supplies the street entrance and both rows of public ceiling lights.
-local function lamp(b,x,y,z,color,retail)
+-- Every ceiling lamp lights the floor below it.
+local function lamp(b,x,y,z,color)
     b:box(x,y-0.045,z,1.27,0.09,0.32,0x35312c)
     b:box(x,y-0.096,z,1.21,0.02,0.27,0x01000000+color)
-    if not retail then b:light(x,y-0.27,z,5.25,color,0.96) end
+    b:light(x,y-0.27,z,6.2,color,1.25)
 end
 
 -- The two doors open independently from the public aisle. Their leaves slide into the partitions.
@@ -44,8 +44,8 @@ local function main(b,s,y,h)
         b:box(side*(w-0.025),y+0.87,-6-d,0.05,0.036,12,s.ink)
         room(b,s,y,h,side)
         local x = side<0 and d>0 and -2.35 or side*3.45
-        lamp(b,x,y+h,-2.6-d,s.light,d==0)
-        lamp(b,x,y+h,-6.12-d,0xfff5e1,d==0)
+        lamp(b,x,y+h,-2.6-d,s.light)
+        lamp(b,x,y+h,-6.12-d,0xfff5e1)
     end
     lamp(b,0,y+h,-10-d,0xffedc9)
     if s.number then
@@ -76,8 +76,8 @@ return function(b)
     b:wall(0,1.875,-12.1,14.4,3.75,0.2,M.brick+0x80483b)
     for side=-1,1,2 do
         b:wall(side*7.1,1.875,-6,0.2,3.75,12,ivory)
-        lamp(b,side*3.45,3.75,-2.6,0xffe8c1,true)
-        lamp(b,side*3.45,3.75,-8.7,0xffd5a5,true)
+        lamp(b,side*3.45,3.75,-2.6,0xffe8c1)
+        lamp(b,side*3.45,3.75,-8.7,0xffd5a5)
     end
     b:box(0,C.base-0.065,-10,12.3,0.13,12.3,floor)
     local h = C.top-0.18-C.base

@@ -41,6 +41,13 @@ function Seating.barrel(site,x,z)
     end
 end
 
+-- Drinks on a standing table. Its foot and top belong to the room design.
+function Seating.drinks(site,x,z)
+    site:place("kneipe_windlicht",{x=x,z=z-0.1,lift=1.12})
+    site:place("kneipe_kaigold",{x=x+0.2,z=z+0.08,lift=1.12})
+    site:place("kneipe_wasserglas_benutzt",{x=x-0.18,z=z+0.1,lift=1.12})
+end
+
 function Seating.dining(site,x,z)
     site:place("restaurant_rundtisch",{x=x,z=z,lift=0.01})
     for s=-1,1,2 do

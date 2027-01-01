@@ -1,6 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Clubhouse = require("games.linden.klint.community.clubhouse")
 local Paint = require("games.linden.scenery.traces.paint")
+local Floor = require("games.linden.klint.community.club_zones")
 local Live = require("games.linden.scenery.traces.models.live")
 local night,moon,silver,black = 0x16233d,0xf2b84b,0xcfd8e0,0x1b1c1e
 
@@ -29,8 +30,10 @@ end
 local Herons = {
     shop=true, curtained=true, name="NIGHT HERONS MC", trim=night, ink=moon, glow=0x5fa0ff,
     skin=M.exterior(M.concrete)+0x59626d, floor=M.planks+0x4f4238, cloth=0x1f4a6e,
-    wall=M.plaster+0x3c4a63, badge=badge, darts=-8.6, photos=-5.3,
+    wall=M.plaster+0x3c4a63, badge=badge, darts=-8.6, photos=-5.3, rug=0x1f2c47,
 }
+local tables = {{2.5,-2.4},{-2.1,-6.3},{-4.9,-6}}
+Herons.zones = Floor.layout(Herons,tables,{{2.5,-2.4,2.05},{-2.1,-6.3,2.05},{-4.9,-6,2.05}})
 
 function Herons.fit(b)
     Clubhouse.fit(b)
@@ -44,6 +47,11 @@ function Herons.fit(b)
     b:prop("kneipe_fasstisch",-3.4,-7.4)
     b:prop("kneipe_wasserglas_benutzt",-3.6,-7.3,0,0.78)
     b:prop("kneipe_roter_priel",-3.2,-7.55,0,0.78)
+    for i,t in ipairs(tables) do
+        b:prop("kneipe_windlicht",t[1],t[2]-0.08,0,1.12)
+        b:prop(i%2==0 and "kneipe_roter_priel" or "kneipe_kaigold",t[1]+0.19,t[2]+0.1,i*70,1.12)
+        b:prop("kneipe_wasserglas_benutzt",t[1]-0.17,t[2]+0.12,i*50,1.12)
+    end
     b:prop("ganghof_seekarte",7.34,-12.2,-90,1.45)
     b:prop("lotsen_buecher",-7.18,-11.4,90)
 end

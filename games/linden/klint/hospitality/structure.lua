@@ -2,6 +2,7 @@ local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Sites = require("games.linden.klint.hospitality.sites")
 local Sliding = require("games.linden.klint.sliding")
 local Doors = require("games.linden.placements.haustueren")
+local Zones = require("games.linden.klint.room_zones")
 local designs = require("games.linden.klint.hospitality.rooms")
 local Structure = {}
 
@@ -25,7 +26,7 @@ function Structure.walls(p,b)
     solid(0,0,2.2,0.24,1.08,2.67)
     Rooms.fit(solid)
     local design = designs[p.id]
-    for _,box in ipairs(design and design.solids or {}) do solid(unpack(box)) end
+    for _,box in ipairs(design and Zones.solids(design.zones) or {}) do solid(unpack(box)) end
     return boxes
 end
 

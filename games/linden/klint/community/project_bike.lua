@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Bike = {}
 local coal,steel,frame = M.wear+0x1b1c1e,M.iron+0xa9b0b3,M.iron+0x24272a
 
 -- The axle of an upright wheel points along local Z.
@@ -22,7 +23,8 @@ local function flatWheel(k,x,y)
     end
 end
 
-local function engine(k)
+-- The V-twin points along local X. Its crankcase sits at 0.41 m.
+function Bike.engine(k)
     k:bevel(0,0.41,0,0.36,0.24,0.26,steel,0.03)
     k:rod(-0.02,0.4,0.13,-0.02,0.4,0.17,0.1,frame,14)
     for s=-1,1,2 do
@@ -33,12 +35,12 @@ local function engine(k)
             k:rod(x-s*0.006,y-0.008,0,x+s*0.006,y+0.008,0,0.1,steel,12)
         end
     end
-    for s=-1,1,2 do
-        k:cord(0.027,steel,{0.14*s,0.68,0.08, 0.22+0.1*s,0.5,0.17, 0.12,0.27,0.19, -0.9,0.3,0.19})
-    end
 end
 
 local function chassis(k,paint)
+    for s=-1,1,2 do
+        k:cord(0.027,steel,{0.14*s,0.68,0.08, 0.22+0.1*s,0.5,0.17, 0.12,0.27,0.19, -0.9,0.3,0.19})
+    end
     local function bar(x,y,u,v,z) k:rod(x,y,z or 0,u,v,z or 0,0.019,frame,6) end
     bar(0.44,0.84,-0.25,0.73) bar(0.44,0.84,0.27,0.27) bar(-0.22,0.27,-0.25,0.73)
     for s=-1,1,2 do
@@ -56,7 +58,7 @@ local function chassis(k,paint)
 end
 
 -- A bike without its front wheel stands on the lift. Local +X is its front, Y starts at the floor.
-return function(k,paint)
+function Bike.draw(k,paint)
     k:box(0,0.37,0,2.3,0.06,0.72,M.iron+0x8a3226)
     k:box(0,0.03,0,1.7,0.06,0.6,frame)
     for s=-1,1,2 do
@@ -66,6 +68,8 @@ return function(k,paint)
     wheel(top,-0.72,0.335)
     flatWheel(top,0.8,0.05)
     top:box(0.02,0.13,0,0.34,0.26,0.3,M.planks+0x6d4a33)
-    engine(top)
+    Bike.engine(top)
     chassis(top,paint)
 end
+
+return Bike
