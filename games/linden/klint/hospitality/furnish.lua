@@ -75,9 +75,20 @@ function layouts.moon(site)
     Seats.barrel(site,-3.72,-2.23)
     Seats.booth(site,-3.92,-9.35)
     site:place("kneipe_dartscheibe",{x=-6.94,z=-5.78,lift=1.74,yaw=90})
-    site:place("kneipe_tafel",{x=-6.94,z=-4.92,lift=1.73,yaw=90})
     site:place("kneipe_wurflinie",{x=-4.44,z=-5.78,lift=0.023,yaw=90})
-    site:place("kneipe_rettungsring",{x=-3.88,z=-11.97,lift=1.91})
+    for i=0,2 do site:place("kneipe_dartpfeil",{x=-6.83,z=-5.69-i*0.07,lift=1.8-i%2*0.11,yaw=90+i*7}) end
+    site:place("kneipe_rettungsring",{x=-4.45,z=-11.97,lift=1.91})
+    site:place("kneipe_getraenkekarte",{x=-2.35,z=-11.99,lift=1.86})
+    site:place("eigenheim_oelzeug",{x=-6.9,z=-9.4,lift=0.01,yaw=90})
+    site:place("kneipe_kuestenbild",{x=-6.97,z=-2.4,lift=1.93,yaw=90})
+    site:place("ganghof_seekarte",{x=6.97,z=-5.35,lift=1.3,yaw=-90})
+    site:place("ganghof_knotenbrett",{x=6.97,z=-2.6,lift=1.3,yaw=-90})
+    for _,z in ipairs({-3.95,-7.75}) do
+        for s=-1,1,2 do site:place("kneipe_wandlaterne",{x=s*6.97,z=z,lift=2.05,yaw=-s*90}) end
+    end
+    site:row("kneipe_bierdeckel",{x=3.5,z=-7.72,lift=0.82,count=3,dx=0.17})
+    site:place("kneipe_wasserglas_benutzt",{x=3.52,z=-7.72,lift=0.822})
+    site:place("kneipe_bon",{x=4.9,z=-8.1,lift=1.066,yaw=24})
     for s=-1,1,2 do
         site:place("kneipe_wetterdach",{x=s*4.08,z=0.2,lift=2.97})
         site:place("kneipe_wimpelkette",{x=s*2.5,z=-4.36,lift=3.68})

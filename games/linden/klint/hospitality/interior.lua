@@ -3,6 +3,7 @@ local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Sites = require("games.linden.klint.hospitality.sites")
 local Live = require("games.linden.scenery.traces.models.live")
 local Interior = {}
+local designs = require("games.linden.klint.hospitality.rooms")
 local walls = {
     pier=M.brick+0xa5755f, lowell=M.plaster+0x622a32, sideb=M.brick+0x543b50,
     ninth=M.plaster+0xe5cf9f, cutler=M.plaster+0xe5d9bb, blue=M.plaster+0x203953, moon=M.brick+0x7b5541,
@@ -28,6 +29,7 @@ local function details(k,p)
             end
         end
     end
+    if designs[p.id] then designs[p.id].draw(k) end
 end
 
 function Interior.draw(k,p)
@@ -44,6 +46,7 @@ function Interior.draw(k,p)
         k:box(side*3.98,1.1,-11.966,5.94,0.047,0.068,p.brand.ink)
     end
     for i=1,4 do k:box(0,3.67,1-i*3,14,0.16,0.15,M.planks+p.brand.color) end
+    if p.id=="moon" then designs.moon.build(k) end
     if k.detail==0 then details(k,p) end
 end
 
