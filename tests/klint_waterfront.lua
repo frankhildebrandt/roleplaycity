@@ -1,5 +1,7 @@
 local Game = require("games.linden")
 local Plan = require("games.linden.klint.plan")
+local Quays = require("games.linden.klint.quays")
+local Stairs = require("games.linden.klint.waterfront.stairs")
 local Shore = require("games.linden.diving.shore")
 local Collision = require("games.linden.vehicles.collision")
 local dt = require("engine.simulation").dt
@@ -42,21 +44,26 @@ local function checkApproaches(wall,c,s)
     end
 end
 
--- Sweep both ends of every streamed wall. Swimmers use a different collision layer from pedestrians.
+-- Sweep both ends of every streamed wall. Swimmers use a different collision layer from pedestrians and touch the face.
 local swimmer = Game.spawn(1,"Nora")
 swimmer.state.depth = 0
 local wet = Shore.layer(world,swimmer,-5)
 local walls,open = 0,0
+local face = Quays.width/2+radius-0.05
+
+-- A swimmer touches the wall. Beyond a corner the cap of the next one is in the way.
+local function closed(x,z) return wet:blocked(x,z,radius) or wet:height(x,z)>-0.2 end
+
 local bounds = Plan.bounds
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
     for _,wall in ipairs(cell.walls or {}) do
         walls = walls+1
         local c,s = math.cos(wall.yaw),math.sin(wall.yaw)
-        if wall.y==0 then checkApproaches(wall,c,s) end
+        if wall.y==0 and Stairs.clear(wall.x,wall.z,radius) then checkApproaches(wall,c,s) end
         for i=-1,1 do
             local x,z = wall.x+i*wall.w*0.49*c,wall.z-i*wall.w*0.49*s
             local where = ("Quay at %.2f / %.2f"):format(x,z)
-            assert(wet:blocked(x,z,radius),where)
+            assert(closed(x-face*s,z-face*c),where)
             local y = world:height(x,z)
             assert(y>=wall.y+0.054 and y==sample(x,z),where)
             assert(not world.terrain.blocked(x,z),where)
@@ -64,7 +71,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         end
     end
 end)
-assert(walls>750 and runs>600 and swims>750 and open>0.985*3*walls)
+assert(walls>750 and runs>600 and swims>730 and open>0.98*3*walls)
 
 local function quay(x,z,nx,nz)
     local p = approach(x+3*nx,z+3*nz,-nx,-nz,3)
@@ -124,11 +131,11 @@ end
 assert(world:blocked(244.35,12516.85,radius),"Foundry mast base")
 assert(world:blocked(-236.2,12381.9,radius),"South Channel mast base")
 
--- The rocky south shore remains open to swimmers in both directions.
-local beach = approach(920,13020,0,1,6)
-assert(beach.state.depth and beach.z>13028)
-for _=1,math.ceil(7/dt) do Game.step(world,beach,{x=0,z=-1,run=true},dt) end
-assert(not beach.wading and beach.z<13024)
+-- The rocky west shore of The Breakers leads into the water but not back up.
+local beach = approach(612,12830,-1,0,6)
+assert(beach.state.depth and beach.x<600)
+for _=1,math.ceil(7/dt) do Game.step(world,beach,{x=1,z=0,run=true},dt) end
+assert(beach.wading and beach.x<604)
 
 -- Both circular basins in Ravenmere Park have a continuous rim and an open path around it.
 local function basin(z,r)

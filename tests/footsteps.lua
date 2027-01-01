@@ -89,6 +89,9 @@ for _, spot in ipairs({
     {"metal", 405.8, 3512, level = 3, up = 2}, {"wood", -3596.4, -665, level = 3, up = 2},
     {"asphalt", 408, 11784}, {"paving", 341, 11776}, {"tile", 341, 11768, roof = true}, {"tile", 640, 11830, roof = true},
     {"wood", -226, 11861, roof = true}, {"wood", 571, 12290, roof = true, level = 3}, {"asphalt", -336, 12096, up = 9, level = 1},
+    -- Terrace, gravel, pool and lawn of the estate, the sand below it and both parts of a shore stair.
+    {"paving", 1145, 12812}, {"paving", 1152, 12812}, {"paving", 1160, 12815}, {"gravel", 1158.5, 12822}, {"wet", 1146, 12820},
+    {"grass", 1152, 12832}, {"sand", 1152, 12845}, {"paving", 719.6, 12569.7}, {"wet", 183 + 7 * 0.8988, 11547.4 - 7 * 0.4384},
 }) do
     local kind, x, z = unpack(spot)
     if spot.trail then

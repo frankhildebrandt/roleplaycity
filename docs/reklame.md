@@ -273,6 +273,21 @@ Crown Point ein Café, Ashbank Obst und Küsteneintopf und Spindle Yard
 ein Getränkesortiment. Jede Filiale hat hinter dem Verkaufsraum ein Büro
 und ein WC.
 
+Am Strand South Sands in The Breakers steht die Bar [Sandglass](../games/linden/klint/beach/bar.lua).
+Der Name steht einmal auf der Blende über der Theke, daneben das Zeichen. Zum
+Steg hin zeigt die Seitenwand nur das große Stundenglas. Pappbecher und
+Sonnenschirme haben den Sandton des Hauses.
+
+| Betrieb | Zeichen | Grundton | Akzent | Schrift |
+| --- | --- | --- | --- | --- |
+| Sandglass | Stundenglas aus zwei Dreiecken | #1f4a4f | #e7d3ae | Antiqua |
+| Tidebound | Zwei verschränkte Ringe | #1f3b45 | #b8925a | Antiqua |
+
+Der Hochzeitsort [Tidebound](../games/linden/klint/tides/stele.lua) am Westkap trägt seinen
+Namen nur einmal, auf dem Stein an der Breaker Street. Die verschränkten Ringe liegen
+als Messingband in der Tanzfläche und kehren im Grundriss der beiden Decks wieder.
+Servietten und Gästebuch haben das Blau des Hauses.
+
 Am Airport stehen zwei Straßenbetriebe an der öffentlichen Vorfahrt. Klint Transit
 verwendet dunkelblaue Haltestellenschilder mit einer ockerfarbenen Linie und
 denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.

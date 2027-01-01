@@ -2,7 +2,10 @@ local Plan = require("games.linden.klint.plan")
 local Quays = require("games.linden.klint.quays")
 local Grounds = require("games.linden.klint.grounds")
 local Grade = require("games.linden.klint.breakers.grade")
+local taken = require("games.linden.klint.beach.clearing")
 local pilings = require("games.linden.klint.waterfront.pilings")
+local Stairs = require("games.linden.klint.waterfront.stairs")
+local flight = require("games.linden.klint.waterfront.stairs.draw")
 local Nature = require("games.linden.scenery.nature")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
@@ -30,11 +33,13 @@ for _,coast in ipairs(Plan.coasts) do
 end
 
 local function clear(x,z,r)
-    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r)
+    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r) and Stairs.clear(x,z,r)
+        and not taken(x,z,r)
 end
 
 function Waterfront.populate(cell)
     Quays.populate(cell)
+    Stairs.populate(cell)
     if Plan.shore(cell.x,cell.z) < -35 then return end
     cell.i,cell.j = cell.x/48,cell.z/48
     Nature.populate(cell,Grounds,clear)
@@ -95,6 +100,7 @@ function Waterfront.draw(g,cell,detail)
     for _, p in ipairs(cell.walls or {}) do
         edge(Frame.new(g,detail == 3 and horizon or cell,p,detail),p)
     end
+    for _, p in ipairs(cell.stairs or {}) do flight(Frame.new(g,detail == 3 and horizon or cell,p,detail)) end
     if not cell.nature then return end
     if detail < 3 then return Nature.draw(g,cell,detail) end
     Waterfront.canopy(g,cell.nature)

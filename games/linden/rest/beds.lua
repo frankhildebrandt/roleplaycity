@@ -8,6 +8,7 @@ end
 -- Cover and head support in model metres. Split the incline between lumbar spine and shoulders.
 local surfaces = {
     krankenhaus_liege = {top = 0.869, head = 0.778, lumbar = 0.09, back = 0.44, neck = 0.14},
+    strand_liege = {top = 0.42, head = 0.778, lumbar = 0.09, back = 0.44, neck = 0.14},
     krankenhaus_bett = {top = 0.825, head = 0.740, lumbar = 0.04, back = 0.06, neck = 0.14, board = 0.169},
     motel_einzelbett = mattress(0.648, 0),
     motel_doppelbett = mattress(0.648, 0.43),

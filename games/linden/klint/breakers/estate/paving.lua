@@ -20,10 +20,21 @@ local fields = {
 -- The model of the yard brings its own blocks.
 local colors = {slab=stone,gravel=M.gravel+0xd8c6a2}
 
-function Paving.height(u,v)
+local function at(u,v)
     for _,f in ipairs(fields) do
-        if u>=f[1] and u<=f[2] and v>=f[3] and v<=f[4] then return f[5] end
+        if u>=f[1] and u<=f[2] and v>=f[3] and v<=f[4] then return f end
     end
+end
+
+function Paving.height(u,v)
+    local field = at(u,v)
+    return field and field[5]
+end
+
+-- What the steps of a visitor sound like here.
+function Paving.surface(u,v)
+    local field = at(u,v)
+    return field and (field[6]=="gravel" and "gravel" or "paving")
 end
 
 -- Open joints divide the sheets into squares of 1.2 metres.
