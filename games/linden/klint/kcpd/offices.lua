@@ -1,8 +1,10 @@
 local Operations = require("games.linden.klint.kcpd.operations")
 local Patrol = require("games.linden.klint.kcpd.patrol")
 local Command = require("games.linden.klint.kcpd.command")
+local Finish = require("games.linden.klint.kcpd.finish")
+local Safety = require("games.linden.klint.fitout.safety")
 local M = require("games.linden.scenery.materials")
-local stone, navy, steel = M.plaster+0xd6d2c4, 0x203646, 0x333e42
+local stone, navy, steel = 0xdbd6c9, 0x203646, 0x333e42
 local oak, brass = M.planks+0x77523c, 0xb18a54
 local height = 4.25
 
@@ -30,6 +32,7 @@ local function bay(b,x,a,c,private)
         b:solid(x,height/2,z,0.16,height,length)
         b:box(x,(height+1.04)/2,z,0.16,height-1.04,length,stone)
         b:box(x,0.52,z,0.185,1.04,length,navy)
+        b:box(x,1.055,z,0.2,0.03,length,brass)
         return
     end
     b:wall(x,0.43,z,0.16,0.86,length,navy)
@@ -60,7 +63,7 @@ end
 
 local function washroom(b,z,depth)
     local rear = z+depth/2-0.09
-    b:wall(8.5,height/2,z,0.16,height,depth,M.plaster+0x88a4a1)
+    b:wall(8.5,height/2,z,0.16,height,depth,0x9db5b1)
     b:prop("polizei_wc",7.94,z,-90)
     b:prop("polizei_papierhalter",8.41,z+0.55,-90,0.65)
     b:prop("krankenhaus_haltegriff",8.41,z,-90,1.14)
@@ -72,6 +75,17 @@ local function washroom(b,z,depth)
     b:light(6.5,3.67,z,4.3,0xfff3db,0.83)
 end
 
+-- Offices get carpet, laboratories and stores pale sheet flooring. Sport floors bring their own.
+local function surfaces(b,side,r,a,finish,width)
+    local near,far,name = 4.6,(r[5] or width)-0.24,r[3]
+    if name:find("Fitness") or name:find("Boxing") then return end
+    local back,front = math.max(a+0.1,width==18 and 0.24 or 4.24),math.min(finish-0.1,width==18 and 49.76 or 45.76)
+    local left,right = math.min(side*near,side*far),math.max(side*near,side*far)
+    local sheet = r[4] or name:find("Lab") or name:find("Kitchen")
+    Finish.ceiling(b,left,back,right,front)
+    Finish.floor(b,left,back,right,front,sheet and 0x8e948d or 0x69716e,sheet and 0x6e7876 or 0x444e50)
+end
+
 -- The two small washrooms share a wet wall. The bay behind them is part of the adjoining room.
 local function wing(b,rows,side,level)
     local width = level==1 and 18 or 14
@@ -79,12 +93,15 @@ local function wing(b,rows,side,level)
         local a = r[1]
         local finish = rows[i+1] and rows[i+1][1] or level==1 and 50 or 46
         doorway(b,side,r,finish)
+        surfaces(b,side,r,a,finish,width)
         if i>1 then
             local endpoint = r[3]=="WC" and 8.5 or rows[i-1][5] or width
             local x,w = side*(4.5+endpoint)/2,endpoint-4.5
             b:solid(x,height/2,a,w,height,0.16)
             b:box(x,(height+0.176)/2,a,w,height-0.176,0.16,stone)
             b:box(x,0.088,a,w,0.176,0.189,steel)
+            b:box(x,0.61,a,w,0.87,0.178,0x455b62)
+            b:box(x,1.055,a,w,0.03,0.192,brass)
         end
         if r[3]=="WC" then
             washroom(b,r[2],finish-a)
@@ -112,6 +129,8 @@ return function(b,level)
         b:prop("krankenhaus_gruenpflanze",side*3.65,start+1.28,0)
         b:prop("krankenhaus_gruenpflanze",side*3.65,48.72-start,0)
     end
+    Finish.gallery(b,start+2.5,30)
+    Safety.exit(b,0,2.86,31.86,180)
     for _,z in ipairs({10,17,28,39}) do b:light(0,3.7,z,7.8,0xfff1de,0.85) end
     if level==1 then Patrol(b) elseif level==2 then Command(b) else Operations(b) end
 end

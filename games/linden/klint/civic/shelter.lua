@@ -1,5 +1,6 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
 local R = require("games.linden.klint.civic.rooms")
+local Boards = require("games.linden.klint.fitout.boards")
 
 local function washroom(b)
     b:across(-6,1.8,8.7)
@@ -35,7 +36,12 @@ local function reception(b)
     R.office(b,5.3,11.3)
     R.counter(b,-4.76,10.8)
     R.lounge(b,5.25,3.6)
-    b:prop("kcpd_notices",-8.63,9.3,90,1.35)
+    b:part(Boards.cork,-8.63,0,9.3,90,{w=2,seed=3})
+    b:prop("mode_haus_haken",-8.6,12.4,90,1.55)
+    b:prop("zweitfaden_sortierregal",-8.35,2.6,90)
+    b:prop("zweitfaden_spenden",-8.2,0.6,90)
+    b:prop("klint_bild_gezeiten",8.63,3.6,-90,1.5)
+    b:part(Boards.cork,5.2,0,7.38,180,{w=2.2,seed=8})
     b:prop("krankenhaus_gruenpflanze",-7.66,14.43)
     b:prop("krankenhaus_wasserspender",-8.22,5.8,90)
     b:prop("motel_fussmatte",0,15)
@@ -88,7 +94,8 @@ return function(b)
         b:along(1.8,0,6,3,"Night desk")
         R.desk(b,5.18,2.73)
         F.lamp(b,5,3)
-        b:prop("kcpd_clock",5.1,0.14,0,2.16)
+        b:prop("polizei_wanduhr",5.1,0.14,0,2.16)
     end
     for _,z in ipairs({-11,-3,4,12}) do F.lamp(b,0,z) end
+    if b.floor>0 then b:part(Boards.cork,-8.63,0,3,90,{w=2,seed=6}) end
 end

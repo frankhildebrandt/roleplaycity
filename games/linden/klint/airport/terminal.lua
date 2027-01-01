@@ -77,6 +77,7 @@ require("games.linden.klint.airport.terminal.welcome")(site)
 require("games.linden.klint.airport.terminal.hall")(site)
 require("games.linden.klint.airport.terminal.rooms")(site)
 require("games.linden.klint.airport.terminal.processing")(site)
+require("games.linden.klint.airport.terminal.inspection").install(site)
 require("games.linden.klint.airport.terminal.baggage").install(site)
 require("games.linden.klint.airport.terminal.washrooms")(site)
 

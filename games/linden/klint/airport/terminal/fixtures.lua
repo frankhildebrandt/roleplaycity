@@ -74,6 +74,8 @@ local function placard(k,w,y,support)
     k:bevel(0,y,0,w,0.87,0.17,iron,0.037,0.031)
     k:box(0,y,0.084,w-0.058,0.799,0.022,navy)
     k:box(0,y-0.344,0.095,w-0.071,0.046,0.012,amber)
+    k:box(0,y,-0.084,w-0.058,0.799,0.022,navy)
+    k:box(0,y-0.344,-0.095,w-0.071,0.046,0.012,amber)
     for s = -1,1,2 do
         local x = s*w*0.42
         k:rod(x,y+0.415,0,x,support,0,0.021,iron,8)

@@ -1,6 +1,14 @@
 local M = require("games.linden.scenery.materials")
-local C = {}
-local ceramic,teal,steel = 0xe6e9df,0x125359,M.iron+0x707b7e
+local Boards = require("games.linden.klint.fitout.boards")
+local Safety = require("games.linden.klint.fitout.safety")
+local Equipment = require("games.linden.klint.hospital.equipment")
+local Scanner = require("games.linden.klint.hospital.scanner")
+local Theatre = require("games.linden.klint.hospital.theatre")
+local Therapy = require("games.linden.klint.hospital.therapy")
+local Furnish = require("games.linden.klint.hospital.furnish")
+local Bench = require("games.linden.klint.hospital.bench")
+local C = {therapy=Therapy,lab=Bench}
+local teal = 0x125359
 
 local function cart(b,x,z,model)
     b:prop("krankenhaus_rollwagen",x,z)
@@ -12,6 +20,15 @@ local function basin(b,x,z)
     b:prop("krankenhaus_spender",x-2.85,z-4.81,0,1.3)
     b:prop("krankenhaus_schrank",x+3.68,z-4.49)
     b:prop("krankenhaus_schrank",x+3.68,z-2.36)
+    b:prop("autohaus_treteimer",x-2.82,z-4.5)
+end
+
+-- What every treatment room keeps within reach of the couch.
+local function supplies(b,wall)
+    wall:part(Safety.gloves,-1.05)
+    wall:part(Boards.status,0.55,{w=1.7,h=1,color=b.color,seed=b.floor*3+#b.props})
+    wall:prop("krankenhaus_uhr",0.55,2.45)
+    wall:part(Boards.chart,2.15,{color=b.color,seed=b.floor+#b.props})
 end
 
 local function patient(b,x,z,intensive)
@@ -23,25 +40,32 @@ local function patient(b,x,z,intensive)
     b:prop("krankenhaus_wartestuhl",x+1.26,z+3.46,-90)
     b:prop("krankenhaus_versorgung",x,z-1.6,0,1.42)
     b:wall(x,1.12,z-1.72,2.2,2.24,0.24,teal)
+    b:part(Furnish.lockers,x,0,z-1.84,180)
+    b:box(x,2.25,z-1.72,2.26,0.03,0.3,0xb38a5a)
+    b:box(x,1.96,z-1.58,1.5,0.05,0.06,0x01ffe7bd)
     if intensive then cart(b,x-1.35,z+0.86,"schale") end
 end
 
-function C.ward(b,x,z)
+function C.ward(b,x,z,wall)
     for s=-1,1,2 do patient(b,x+s*2.35,z-1.6,x<22 or z<35) end
     b:prop("krankenhaus_trennwand",x,z-1.62,90)
     b:prop("krankenhaus_tisch",x-3.35,z+3.49)
     b:prop("krankenhaus_zeitschrift",x-3.35,z+3.49,13,0.537)
     b:prop("krankenhaus_gruenpflanze",x+3.43,z+3.69)
+    wall:part(Safety.gloves,-1.3)
+    wall:part(Equipment.screen,0.9,b.color+0x01000000,0,1.95)
+    wall:part(Boards.cork,0.9,{w=1.2,h=0.62,seed=b.floor*5+#b.props},0,-0.42)
+    wall:prop("krankenhaus_bild",2.8,1.25)
 end
 
-function C.isolation(b,x,z)
+function C.isolation(b,x,z,wall)
     patient(b,x,z-1.16,true)
     basin(b,x,z)
     b:prop("krankenhaus_trennwand",x+2.55,z+1,90)
-    b:prop("autohaus_treteimer",x-3.6,z-3.52)
+    supplies(b,wall)
 end
 
-function C.exam(b,x,z)
+function C.exam(b,x,z,wall)
     basin(b,x,z)
     b:prop("krankenhaus_liege",x,z-0.94)
     b:prop("krankenhaus_untersuchungslicht",x-1.72,z-1.81,-90)
@@ -50,72 +74,39 @@ function C.exam(b,x,z)
     cart(b,x+1.52,z+0.08,"monitor")
     b:prop("krankenhaus_trennwand",x+2.84,z+1.26,90)
     b:prop("krankenhaus_wartestuhl",x-3.65,z+2.13,90)
+    supplies(b,wall)
 end
 
-function C.radiology(b,x,z)
-    C.exam(b,x,z)
-    b:box(x,3.54,z-0.95,6.6,0.14,0.24,steel)
-    b:box(x,2.94,z-0.95,0.33,1.24,0.33,teal)
-    b:box(x,2.39,z-0.95,0.9,0.52,0.67,ceramic)
-    b:box(x,2.08,z-0.95,0.46,0.13,0.41,teal)
-    b:wall(x-2,1.05,z+2.63,2.65,2.1,0.17,teal)
-    b:box(x-2,1.59,z+2.63,1.94,0.65,0.19,0x354c56)
+function C.radiology(b,x,z,wall)
+    C.exam(b,x,z,wall)
+    b:part(Scanner.tube,x-0.2,0,z-0.95)
+    Scanner.booth(b,x-2,z+2.63)
+    b:part(Scanner.bucky,x+1.9,0,z-4.72)
+    b:solid(x+1.9,1.3,z-4.62,0.5,2.6,0.3)
 end
 
-function C.theatre(b,x,z)
-    C.exam(b,x,z)
+function C.theatre(b,x,z,wall)
+    C.exam(b,x,z,wall)
     cart(b,x-2.22,z+0.84,"schale")
-    b:box(x,0.006,z-0.8,5.75,0.012,5.7,M.lacquer+0x709a95)
-    b:rod(x,3.43,z,x,3.96,z,0.12,steel)
-    for s=-1,1,2 do
-        b:rod(x,3.53,z,x+s*0.99,2.91,z-0.78,0.07,steel)
-        b:rod(x+s*0.99,2.92,z-0.78,x+s*0.99,2.77,z-0.78,0.51,ceramic,20)
-        for i=0,5 do
-            local a = i*math.pi/3
-            local u,v = x+s*0.99+0.29*math.cos(a),z-0.78+0.29*math.sin(a)
-            b:rod(u,2.77,v,u,2.72,v,0.11,0x01eeffff,10)
-        end
-    end
-    b:light(x,2.61,z-0.78,4,0xf2ffff,1.22)
+    Theatre(b,x,z)
 end
 
--- A segmented gantry leaves the bore open above the sliding examination table.
-function C.scan(b,x,z)
+function C.scan(b,x,z,wall)
     basin(b,x,z)
-    b:wall(x,0.26,z-2.2,3.3,0.52,1.36,teal)
     b:solid(x,1.55,z-2.2,3.24,2.68,1.28)
-    for i=0,23 do
-        local a,c = math.pi*i/12,math.pi*(i+1)/12
-        local u,v = x+1.2*math.cos(a),1.58+1.2*math.sin(a)
-        local l,m = x+1.2*math.cos(c),1.58+1.2*math.sin(c)
-        b:rod(u,v,z-2.2,l,m,z-2.2,0.52,ceramic)
-        b:rod(u,v,z-1.69,l,m,z-1.69,0.052,0x014bd3dc)
-    end
-    b:wall(x,0.42,z+0.15,0.77,0.84,3.34,teal)
-    b:wall(x,0.92,z+0.15,0.96,0.16,4.14,ceramic)
-    b:prop("krankenhaus_kissen",x,z-1.13,0,1)
+    b:part(Scanner.gantry,x,0,z-2.2)
+    b:wall(x,0.42,z+0.15,0.62,0.84,3.34,0xd9dcd3)
+    b:box(x,0.06,z+0.15,0.7,0.12,3.4,teal)
+    b:wall(x,0.9,z+0.15,0.68,0.12,4.14,0xe9e9e1)
+    b:box(x,0.98,z+0.15,0.52,0.05,4.1,0x2f6a72)
+    for s=-1,1,2 do b:box(x+s*0.35,0.9,z+0.15,0.02,0.03,4.1,0x8f9896) end
+    b:prop("krankenhaus_kissen",x,z-1.3,0,1)
+    b:box(x,1.02,z+0.5,0.6,0.02,0.16,0x3d4547)
     cart(b,x+2.47,z+0.64,"monitor")
+    supplies(b,wall)
 end
 
-function C.lab(b,x,z)
-    for i=-2,2 do
-        b:prop("polizei_kuechenblock",x+i*1.22,z-2.36)
-        b:prop(i%2==0 and "krankenhaus_schale" or "krankenhaus_monitor",x+i*1.22,z-2.36,0,0.92)
-    end
-    b:wall(x,0.47,z,4.54,0.94,1.24,teal)
-    b:box(x,0.96,z,4.62,0.075,1.32,ceramic)
-    for i=-1,1 do
-        b:prop("krankenhaus_hocker",x+i*1.54,z+1.24)
-        b:prop("krankenhaus_klemmbrett",x+i*1.54,z+0.32,9,1)
-        for j=-2,2 do
-            local u = x+i*1.54+j*0.13
-            b:rod(u,1,z-0.21,u,1.22,z-0.21,0.046,0x94bbbd)
-            b:rod(u,1.22,z-0.21,u,1.26,z-0.21,0.05,0xc55840)
-        end
-    end
-end
-
-function C.infusion(b,x,z)
+function C.infusion(b,x,z,wall)
     basin(b,x,z)
     for s=-1,1,2 do
         local u = x+s*2.5
@@ -127,17 +118,9 @@ function C.infusion(b,x,z)
         end
     end
     b:prop("krankenhaus_trennwand",x,z,90)
-end
-
-function C.therapy(b,x,z)
-    for s=-1,1,2 do
-        local u = x+s*0.55
-        b:rod(u,1,z-2.65,u,1,z+2.65,0.051,steel)
-        b:solid(u,0.5,z,0.1,1,5.3)
-        for i=-1,1 do b:rod(u,0,z+i*2.46,u,1,z+i*2.46,0.054,teal) end
-        b:box(x+s*2.4,0.013,z,1.6,0.026,4.8,0x588f94)
-        b:prop("polizei_umkleidebank",x+s*3.93,z,90)
-    end
+    wall:part(Equipment.screen,0.2,b.color+0x01000000,0,1.95)
+    wall:part(Boards.cork,2.6,{w=1.4,seed=b.floor+3})
+    wall:part(Safety.gloves,-1.3)
 end
 
 return C

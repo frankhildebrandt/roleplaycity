@@ -2,9 +2,16 @@ local M = require("games.linden.scenery.materials")
 local Sites = require("games.linden.klint.civic.sites")
 local Flanks = require("games.linden.klint.civic.flanks")
 local Stairs = require("games.linden.klint.civic.stairs")
+local F = require("games.linden.klint.kcpd.lobby.fittings")
 local Shell = {}
 local glass,brass = M.pane+0xd0e1e2,0xd4af70
 local pitch,ceiling = Sites.pitch,Sites.ceiling
+
+-- Masonry towards the street and painted board towards the room.
+local function face(b,x,y,z,w,h)
+    b:box(x,y,z,w,h,0.27,b.site.face)
+    b:box(x,y,z-(z>0 and 0.145 or -0.145),w,h,0.02,b.finish.wall)
+end
 
 -- Sills and transoms occupy the same wall plane. High courtyard lights protect private rooms.
 local function windows(b,z,left,right,high)
@@ -15,13 +22,14 @@ local function windows(b,z,left,right,high)
     local w = bay*0.62
     local mid,width = (left+right)/2,right-left
     b:solid(mid,pitch/2,z,width,pitch,0.28)
-    b:box(mid,sill/2,z,width,sill,0.27,s.face)
-    b:box(mid,(3.5+ceiling)/2,z,width,ceiling-3.5,0.27,s.face)
+    face(b,mid,sill/2,z,width,sill)
+    face(b,mid,(3.5+ceiling)/2,z,width,ceiling-3.5)
+    b:box(mid,0.075,z-(z>0 and 0.16 or -0.16),width,0.15,0.03,b.finish.base)
     for i=1,n do
         local x = left+(i-0.5)*bay
         local h,y = 3.5-sill,(sill+3.5)/2
         for sign=-1,1,2 do
-            b:box(x+sign*(w+bay)/4,y,z,(bay-w)/2,h,0.27,s.face)
+            face(b,x+sign*(w+bay)/4,y,z,(bay-w)/2,h)
             b:box(x+sign*w/2,y,z,0.083,h,0.24,s.trim)
         end
         b:box(x,y,z,w,h,0.03,glass)
@@ -41,14 +49,14 @@ local function endWall(b,side)
         if front and s.rooms=="shelter" then
             local x,w = sign*(s.w+gap)/4,(s.w-gap)/2
             b:solid(x,pitch/2,z,w,pitch,0.27)
-            b:box(x,ceiling/2,z,w,ceiling,0.27,s.face)
+            face(b,x,ceiling/2,z,w,ceiling)
         else
             local inner,outer = sign*gap/2,sign*s.w/2
             windows(b,z,math.min(inner,outer),math.max(inner,outer),not front)
         end
     end
     b:solid(0,3.49,z,gap,2.02,0.27)
-    b:box(0,(2.48+ceiling)/2,z,gap,ceiling-2.48,0.27,s.face)
+    face(b,0,(2.48+ceiling)/2,z,gap,ceiling-2.48)
     local yaw = side==1 and 0 or 180
     local door = b:door(0,side*s.d/2,gap,yaw,front and "entry" or "steel")
     if not front and s.rooms=="court" then b:secure(door) end
@@ -72,6 +80,7 @@ function Shell.build(b)
         b:solid(x+side*proud/2,pitch/2,0,0.28+proud,pitch,s.d-0.54)
         b:box(x,(0.68+ceiling)/2,0,0.28,ceiling-0.68,s.d-0.54,s.stone)
         b:box(x,0.34,0,0.31,0.68,s.d-0.54,s.trim)
+        F.cover(b,side*(s.w/2-0.3),0,0.04,s.d-0.56)
     end
     if b.floor==s.top then b:wall(0,pitch-Sites.slab/2,0,s.w,Sites.slab,s.d,s.stone) end
 end

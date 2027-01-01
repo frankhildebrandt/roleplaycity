@@ -9,6 +9,11 @@ function Plan:box(x,y,z,w,h,d,color,angle)
     self.parts[#self.parts+1] = {x,y,z,w,h,d,color,angle}
 end
 
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Plan:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y,z,yaw,data,draw=draw}
+end
+
 function Plan:solid(x,y,z,w,h,d)
     self.solids[#self.solids+1] = {x=x,y=y-h/2,z=z,w=w,h=h,d=d}
 end
@@ -40,7 +45,9 @@ function Plan:opening(x,z,span,width,style,color,side)
 end
 
 function Plan:draw(k)
-    for _,p in ipairs(self.parts) do k:box(unpack(p)) end
+    for _,p in ipairs(self.parts) do
+        if p.draw then p.draw(k:at(unpack(p,1,4)),p[5]) else k:box(unpack(p)) end
+    end
 end
 
 function Plan:illuminate(renderer,y)

@@ -16,6 +16,11 @@ function Build:rod(x,y,z,u,v,t,r,color,sides)
     self.parts[#self.parts+1] = {x,self.y+y,z,u,self.y+v,t,r,color,sides,rod=true,detail=self.detail}
 end
 
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Build:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,self.y+y,z,yaw,data,draw=draw,detail=self.detail}
+end
+
 function Build:solid(x,y,z,w,h,d)
     self.solids[#self.solids+1] = {x=Site.x+x,y=self.y+y-h/2,z=Site.z+z,w=w,h=h,d=d,volume=true}
 end
@@ -58,7 +63,8 @@ function Build:install(objects)
     end
     for i,p in ipairs(self.doors) do
         Sliding.install(objects,Sliding.new({x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,floor=n,
-            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style=="clinic"}))
+            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style~="privacy",
+            access=p.style=="staff" and "clinic" or nil}))
     end
 end
 

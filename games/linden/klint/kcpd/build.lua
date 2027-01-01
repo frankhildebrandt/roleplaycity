@@ -13,6 +13,11 @@ function Build:box(x,y,z,w,h,d,color,yaw)
     self.parts[#self.parts+1] = {x,y+self.y,z,w,h,d,color,yaw}
 end
 
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Build:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y+self.y,z,yaw,data,draw=draw}
+end
+
 function Build:post(x,y,z,d,h,color,top,sides)
     self.parts[#self.parts+1] = {x,y+self.y,z,d/2,h,color,(top or d)/2,sides,kind="post"}
 end
