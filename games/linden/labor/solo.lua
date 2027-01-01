@@ -5,6 +5,7 @@ local Bridge = require("games.linden.packages.bridge")
 local Simulation = require("engine.simulation")
 local Actors = require("engine.client.actors")
 local Camera = require("engine.client.camera")
+local Figure = require("games.linden.labor.figure")
 local Scene = require("engine.client.scene")
 local Fonts = require("engine.client.fonts")
 local Panels = require("games.linden.labor.panels")
@@ -22,7 +23,8 @@ local function graphicsLayout()
     return shader("frame.glsl") .. shader("lamp_block.glsl")
 end
 
--- One in-process simulation. No sockets, account, persistent profiles, microphones or publish endpoint.
+-- One in-process simulation. No sockets, account, game profile, microphones or publish endpoint.
+-- Only the graphics settings and the look of the figure outlive the window.
 function Solo.new(id, hidden)
     assert(require("engine.packages.recipe").identifier(id), "Paketkennung prüfen")
     window.open(1280, 800, "RoleplayCity  ·  Lokales Lua-Labor", hidden or false)
@@ -40,6 +42,7 @@ function Solo.new(id, hidden)
         scene=Scene.new(sim.world, Style, fonts, loading), packs=packs, camera=camera, fonts=fonts, time=0, lag=0,
         session={players=sim.players, id=1, inbox={}}, hidden=hidden, photos=Style.photos.new(fonts),
     }, Solo)
+    Figure.restore(self)
     Panels.attach(self)
     local layout = graphicsLayout()
     packs.reloadMap = function()

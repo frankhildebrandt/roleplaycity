@@ -2,7 +2,7 @@
 
 Auf dem Mac startet der Codex-Skill [`$roleplaycity-lab`](../.agents/skills/roleplaycity-lab/SKILL.md) die lokale Spielprobe und prüft die MCP-Verbindung. Er verwendet ein bereits geöffnetes Labor weiter. Der direkte Aufruf aus dem Projektordner ist `python3 .agents/skills/roleplaycity-lab/scripts/start.py`. Für den ersten Build brauchst du die [Build-Werkzeuge](../README.md), Python 3 und Go.
 
-Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder gespeichertes Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **F2** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
+Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **F2** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
 
 Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil. Das hält sie von der [Lua-Werkstatt](lua-pakete.md) des normalen Spiels getrennt. Der Client startet das MCP über stdio. Die Spielverbindung bekommt für jede Anfrage eine eigene Kennung und tauscht nur vorübergehend Dateien im lokalen Profil aus.
 
@@ -10,11 +10,13 @@ Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil
 
 **K** öffnet den Charaktereditor auf der Seite **Stil**. Klicke neben der Figur auf **Oberteil** und drücke **F** für die Kleiderauswahl. Unter **Schnitte → Korsagen** stehen alle 35 Korsagen und Mieder zusammen.
 
-Über der Auswahl sortierst du dieselben Teile nach **Schnitten**, **Anlässen** oder **Marken**. **M** wechselt die Sortierung, **Q** und **E** die Gruppe darunter. **Tab** zeigt die übrigen Arten am selben Platz, etwa Sakkos neben Jacken. **R** legt das Teil ab. **Eingabe** zieht es an, **Esc** führt ohne Änderung zurück. Bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten und gilt bis zum Ende der Labor-Sitzung.
+Über der Auswahl sortierst du dieselben Teile nach **Schnitten**, **Anlässen** oder **Marken**. **M** wechselt die Sortierung, **Q** und **E** die Gruppe darunter. **Tab** zeigt die übrigen Arten am selben Platz, etwa Sakkos neben Jacken. **R** legt das Teil ab. **Eingabe** zieht es an, **Esc** führt ohne Änderung zurück. Bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten. Das Labor speichert es bei jeder Bestätigung und stellt es beim nächsten Start wieder her.
 
 In Ironhook Field arbeitet **K** in Modeläden, Salons und beim Schneider wie im Spiel, ebenso **E**, mit Kleiderstange, Sets und Kasse. **P** öffnet überall den Kleiderschrank. Was du im freien Charaktereditor anziehst, hängt danach auch dort. Käufe gelten nur in dieser Labor-Sitzung und verfallen beim Neuladen der Karte, nur das Angezogene bleibt. Spielgeld gibt es im Adminmenü mit **F5**.
 
 **O** oder **F3** öffnet die Einstellungen für Grafik, Licht, Effekte und Maus. Die Vorschau reagiert direkt auf Änderungen. Das Labor speichert seine Einstellungen getrennt vom Spiel. Schließe offene Menüs vor einem Kartenwechsel.
+
+Einstellungen und Figur liegen im SDL-Benutzerverzeichnis, auf dem Mac unter `~/Library/Application Support/RoleplayCity/`. `LOCALAPPDATA` verschiebt nur die Lua-Werkstatt, nicht diese Dateien. Die Figur steht in `profile-linden-lab-figure-v1.txt`, eine einzelne Zeile mit dem Code aus [`Look.encode`](../games/linden/character/look.lua). Ist die Datei beschädigt oder veraltet, startet das Labor mit der Standardfigur. Zum Zurücksetzen die Datei löschen.
 
 ## Am Flughafen arbeiten
 

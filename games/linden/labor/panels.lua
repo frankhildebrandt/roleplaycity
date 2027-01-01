@@ -1,10 +1,11 @@
 local Editor = require("games.linden.editor")
 local Settings = require("games.linden.settings")
 local Counter = require("games.linden.labor.counter")
+local Figure = require("games.linden.labor.figure")
 local Wardrobe = require("games.linden.labor.wardrobe")
 local Panels = {}
 
--- The lab has its own graphics preferences and a session-only character, never a game account.
+-- The lab has its own graphics preferences and a figure of its own, never a game account.
 function Panels.attach(ui)
     local config = {name=ui.me.name, lab=true, hidden=ui.hidden}
     if ui.settings then
@@ -28,12 +29,16 @@ local function dress(ui, sheet)
     editor:select(5)
 end
 
+-- Only a confirmed look is kept. Leaving with Escape changes neither the figure nor its file.
 local function leave(ui)
-    if ui.wardrobe then
-        ui.wardrobe:close()
+    local wardrobe, look = ui.wardrobe, ui.editor.desired
+    if wardrobe then
+        wardrobe:close()
         ui.wardrobe = nil
-    elseif ui.editor.desired then
-        ui.me.state.look = ui.editor.desired
+        if wardrobe.profile.status == "saved" then Figure.save(ui) end
+    elseif look then
+        ui.me.state.look = look
+        Figure.save(ui)
     end
 end
 

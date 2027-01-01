@@ -23,12 +23,18 @@ return function(ui, run)
         error(editor.error or editor.form and editor.form.note or "The till never answered")
     end
     local function pay()
+        local kept
+        local write = storage.write
+        storage.write = function(_, look) kept = look return true end
+        ui.hidden = false
         press(key.enter)
         assert(editor.form, "No till for the new pieces")
         for _ = 1, 5 do ui:control(1/60) end
         run(1, "lab-till")
         press(key.enter)
         settle()
+        storage.write, ui.hidden = write, true
+        assert(kept == me.state.look, "The paid outfit must outlive the lab")
         assert(not ui.admin.menu and not ui.wardrobe and not editor.profile)
     end
 

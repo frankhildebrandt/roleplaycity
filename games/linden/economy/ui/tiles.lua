@@ -1,7 +1,6 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Hotbar = require("games.linden.economy.ui.hotbar")
-local Money = require("games.linden.economy.money")
 local Space = require("games.linden.economy.space")
 local label = require("games.linden.ui.panel").label
 local icon = require("games.linden.economy.ui.icons")
@@ -15,27 +14,12 @@ local function caption(ui, l, group)
     local px = l.small and 14 or 19
     local step = math.min(px*1.52, group.height/4.2)
     label(fonts.bold, limit.name, x, y-step*1.46, px+1, paper, w)
-    if not bag then
-        label(fonts.body, "6 × 2 Felder", x, y-step*.23, px, soft, w)
-        label(fonts.body, "Bis zu 6 kg", x, y+step*.79, px, soft, w)
-        return
-    end
     local grams, types = Bags.load(bag)
     local fields = Space.area(bag)
     local info = group.legacy and "Altbestand" or ("%d / %d Felder"):format(fields, 2*limit.columns)
     label(fonts.bold, info, x, y-step*.39, px, group.legacy and amber or mint, w)
     label(fonts.body, ("%d / %d Sorten"):format(types, limit.columns), x, y+step*.6, px-1, soft, w)
     label(fonts.body, ("%d / %d g"):format(grams, limit.grams), x, y+step*1.57, px-1, soft, w)
-end
-
-local function offer(fonts, l, r, selected)
-    local size = math.min(r.h*.68, r.w*.32, 96)
-    local x, space = r.x + size + 2*l.gap, r.w - size - 4*l.gap
-    local px = l.small and 14 or 19
-    overlay.rect(r.x, r.y, r.w, r.h, 10, selected and 0x30524f or 0x1a363d)
-    icon("pack", r.x+size/2+l.gap, r.cy, size)
-    label(fonts.bold, "Bei Korn & Koje", x, r.cy-px*.62, px, paper, space)
-    label(fonts.bold, Money.format(Bags.pack.price), x, r.cy+px*.68, px, mint, space)
 end
 
 local function tile(fonts, l, r, selected, source)
@@ -72,7 +56,6 @@ return function(ui, l, focus, target)
     local size = l.small and 14 or 19
     for _, group in ipairs(l.groups) do
         caption(ui, l, group)
-        if not ui.state[group.kind] then offer(fonts, l, l.pack, l.pack == focus) end
         for _, r in ipairs(group.cells) do
             local source = ui.drag and ui.drag.moved and ui.drag.source.index == r.index
             tile(fonts, l, r, r == focus, source)

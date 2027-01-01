@@ -108,7 +108,26 @@ editor.sheet.duty, state.duty = nil, nil
 editor.draft, editor.closet = draft, closet
 press("P")
 assert(editor.rack == sheet and sheet.slot == Slots.of(3) and not editor.inventory and editor.draft == draft)
+-- Without a pack the bags show the pockets and the quick keys, nothing to buy and no price.
 press(key.tab)
+assert(not me.economy.pack and not layout().pack and not labels["Rucksack"])
+for _, size in ipairs({{1280, 800}, {560, 420}}) do
+    width, height = size[1], size[2]
+    for i, cell in ipairs(layout().cells) do
+        assert(cell.kind == "pocket" or cell.kind == "quick")
+        editor.inventory.page.row = i
+        step()
+        for text in pairs(labels) do assert(not text:find("Korn & Koje") and text ~= "25,00 EUR", text) end
+    end
+end
+press(key.right)
+press(key.enter)
+assert(editor.inventory.page.kind == "bags")
+editor.inventory.menu = nil
+tab(3)
+assert(labels["Keine Schlüssel"] and not labels["15,00 EUR"])
+row(1)
+assert(editor.inventory.page.kind == "keys")
 -- The wallet gives directions away from a bank. A terminal offers no merchandise.
 tab(2)
 row(2)
@@ -215,8 +234,6 @@ assert(not session.sent)
 press(key.tab)
 f:visit(me, "motel")
 enter()
-tab(3)
-row(1)
 click(layout().stock[1])
 click(layout().review)
 click(layout().cash)
