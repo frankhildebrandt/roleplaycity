@@ -22,6 +22,12 @@ Linie, mit **↑ ↓** das Ziel. Bestätige mit **Enter**.
   Kaigold, Roten Priel und Mineralwasser. Rechts neben der Bühne führt ein Gang
   zu vier Kabinen mit Eckcouch, zur Umkleide und zum WC.
 
+  Gleich rechts hinter dem Eingang führt eine Treppe auf die Galerie. Von den
+  Bänken am Geländer siehst du Laufsteg und Bühne von oben. Hinter der Kordel
+  liegt der VIP-Bereich mit Blick auf die Show durch eine Glasfront. Hinter
+  die Bar und ans DJ-Pult kommt das Personal nur durch die Türen mit der
+  Aufschrift **Personal** oder über den Tresen.
+
 ## Getränke an der Theke
 
 Stell dich auf die Gastseite der Theke oder setz dich auf einen Hocker direkt

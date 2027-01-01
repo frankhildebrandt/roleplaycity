@@ -112,8 +112,10 @@ function Stage.draw(k,p)
     if k.detail==0 then spots(f) end
 end
 
+-- One lamp in front of the valance lights the faces, the other one the backdrop.
 function Stage.lights(lamp)
-    lamp(a.x,2.6,-15.1,4,0xf12539,1.05)
+    lamp(a.x,2.85,-13.3,5.6,0xff7a60,2.3)
+    lamp(a.x,2.6,-16.3,4.8,0xff4a4a,1.5)
 end
 
 return Stage

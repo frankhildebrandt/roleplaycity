@@ -4,6 +4,7 @@ local Shell = require("games.linden.klint.clubs.shell")
 local Front = require("games.linden.klint.clubs.front")
 local Threshold = require("games.linden.klint.clubs.threshold")
 local Backrooms = require("games.linden.klint.clubs.backrooms")
+local Leaves = require("games.linden.klint.clubs.leaves")
 local Frame = require("games.linden.scenery.city.frame")
 local Structure = require("games.linden.klint.hospitality.structure")
 local Interior = require("games.linden.klint.hospitality.interior")
@@ -33,8 +34,9 @@ function Clubs.install(objects)
         local site = objects:group(p.origin)
         designs[p.id].furnish(site)
         require("games.linden.klint.clubs.crew").stand(objects,p)
-        rooms(site,nil,Shell.seam(p),true,true)
+        rooms(site,nil,Shell.seam(p),true,Leaves.of(objects,p.id))
     end
+    designs.rubyrooms.doors(objects:group(Sites["7 East Cut Avenue"].origin))
 end
 
 -- All three buildings fit inside their own tile. Ruby shares its tile with Lowell.
@@ -48,7 +50,25 @@ function Clubs.populate(cell)
 end
 
 local ruby = Sites["7 East Cut Avenue"].origin
+local loft = designs.rubyrooms.loft
 function Clubs.ground(x,z) return designs.rubyrooms.ground(x-ruby.x,z-ruby.z) end
+
+-- Only Ruby Rooms has an upper floor.
+function Clubs.height(n,x,z)
+    return n==1 and loft.height(x-ruby.x,z-ruby.z) or nil
+end
+
+function Clubs.advance(p,_,previousX)
+    local x,z = p.x-ruby.x,p.z-ruby.z
+    if math.abs(x)>7 or z>0 or z<loft.back then return end
+    p.state.floor = loft.advance(p.state.floor or 0,x,z,(previousX or p.x)-ruby.x)
+    if p.state.floor==1 then return true end
+end
+
+function Clubs.storey(cell,n)
+    if n~=1 or math.abs(ruby.x-cell.x)>24 or math.abs(ruby.z-cell.z)>24 then return end
+    designs.rubyrooms.storey(Shell.solid(cell,ruby),Shell.seat(cell,ruby))
+end
 
 function Clubs.draw(g,cell,detail)
     local b = cell.clubHouse
@@ -57,7 +77,7 @@ function Clubs.draw(g,cell,detail)
     if detail>1 then return end
     local p = b.club
     local k = Frame.new(g,cell,p.origin,detail)
-    Shell.room(k,p)
+    Shell.room(k,p,designs[p.id].loft)
     Front.draw(k,p)
     designs[p.id].draw(k,p)
     Backrooms.draw(k,p,Shell.seam(p))

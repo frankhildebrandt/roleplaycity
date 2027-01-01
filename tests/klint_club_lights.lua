@@ -100,26 +100,26 @@ local function lens(lamps,color,x,z,direction)
     error("Missing Aftercut filter")
 end
 
--- Ruby Rooms stays dark between small islands of light. Each spot gives its place, the side a face turns to, the least
--- light without and with the shadow atlas and the most light allowed.
+-- Ruby Rooms stays dim and red, but faces and the edges of the furniture stay readable. Each spot gives its place, the
+-- side a face turns to, the least light without and with the shadow atlas and the most light allowed.
 local spots = {
-    {"Guest at the bar",{-3.16,1.27,-3.2,-1,0},0.18,0.19,0.29},
-    {"Bartender",{-5.3,1.55,-3.2,1,0},0.23,0.24,0.36},
-    {"Jo",{6.05,1.58,-5,0,-1},0.03,0.05,0.09},
-    {"Jo's record",{3.43,0.996,-5.4},0.02,0.07,0.13},
-    {"Ruby second deck",{6.27,0.996,-5.4},0.018,0.058,0.11},
-    {"Seat at the runway",{-2.17,1.27,-11.75,1,0},0.1,0.24,0.37},
-    {"Seat at the tip",{0.08,1.27,-6.75,0,-1},0.006,0.14,0.23},
-    {"West bench",{-6.46,1.27,-9.07,1,0},0.024,0.032,0.06},
-    {"East bench",{6.46,1.27,-12.37,-1,0},0.008,0.032,0.06},
-    {"Cabin",{6.5,1.27,-15.3,-1,0},0.05,0.11,0.2},
-    {"Make-up mirror",{-1,1.27,-22.05,0,-1},0.43,0.53,0.85},
-    {"Stage",{-0.7,0.47,-15.2},0.14,0.2,0.32},
-    {"Runway",{-0.7,0.47,-11},0.095,0.27,0.42},
-    {"Stage steps",{-3,0.32,-13.8},0.02,0.1,0.17},
-    {"Lobby",{-0.9,0.02,-2},0.01,0.085,0.15},
-    {"Main aisle",{1.85,0.02,-9},0,0.03,0.06},
-    {"Cabin corridor",{3.6,0.02,-18},0.014,0.105,0.18},
+    {"Guest at the bar",{-3.16,1.27,-3.2,-1,0},0.434,0.505,0.821},
+    {"Bartender",{-5.3,1.55,-3.2,1,0},0.57,0.663,1.078},
+    {"Jo",{6.05,1.58,-5,0,-1},0.2,0.405,0.658},
+    {"Jo's record",{3.43,0.996,-5.4},0.267,0.655,1.064},
+    {"Ruby second deck",{6.27,0.996,-5.4},0.179,0.474,0.771},
+    {"Seat at the runway",{-2.17,1.27,-11.75,1,0},0.715,1.033,1.678},
+    {"Seat at the tip",{0.08,1.27,-6.75,0,-1},0.126,0.593,0.964},
+    {"West bench",{-6.46,1.27,-9.07,1,0},0.42,0.543,0.882},
+    {"East bench",{6.46,1.27,-12.37,-1,0},0.239,0.486,0.79},
+    {"Cabin",{6.5,1.27,-15.3,-1,0},0.414,0.711,1.155},
+    {"Make-up mirror",{-1,1.27,-22.05,0,-1},0.409,0.526,0.854},
+    {"Stage",{-0.7,0.47,-15.2},0.605,0.846,1.374},
+    {"Runway",{-0.7,0.47,-11},0.624,1.09,1.771},
+    {"Stage steps",{-3,0.32,-13.8},0.323,0.598,0.971},
+    {"Lobby",{-0.9,0.02,-2},0.094,0.423,0.688},
+    {"Main aisle",{1.85,0.02,-9},0.083,0.485,0.788},
+    {"Cabin corridor",{3.6,0.02,-18},0.091,0.636,1.033},
 }
 local function redLight(lamps,reach)
     for _,spot in ipairs(spots) do
@@ -127,7 +127,6 @@ local function redLight(lamps,reach)
         local level = sample(lamps,reach,unpack(at))
         assert(level>=(reach==1 and low or shaded) and level<high,("%s is lit at %.3f"):format(name,level))
     end
-    -- The old hall had a mean of 0.328 without and 0.500 with the atlas.
     local o,sum = lamps.origin,0
     for i=-13,13 do
         for j=9,27 do
@@ -136,14 +135,13 @@ local function redLight(lamps,reach)
         end
     end
     local mean = sum/(27*19)
-    assert(mean>(reach==1 and 0.012 or 0.065) and mean<(reach==1 and 0.02 or 0.10),"Ruby hall "..mean)
-    -- The runway and the bar draw the eye, the rest of the hall stays behind them.
-    assert(sample(lamps,reach,-0.7,0.47,-11)>3*mean,"The runway is lost in the hall")
-    assert(sample(lamps,reach,-3.16,1.27,-3.2,-1,0)>2.5*mean,"The bar is lost in the hall")
+    assert(mean>(reach==1 and 0.23 or 0.55) and mean<(reach==1 and 0.35 or 0.83),"Ruby hall "..mean)
+    -- The runway draws the eye, the rest of the hall stays behind it.
+    assert(sample(lamps,reach,-0.7,0.47,-11)>1.6*mean,"The runway is lost in the hall")
 end
 
 for power=0,1 do
-    local ruby = room("7 East Cut Avenue",power,22)
+    local ruby = room("7 East Cut Avenue",power,28)
     local cut = room("21 Civic Avenue",power,10)
     lens(cut,0x89dbf5,-0.7135,-12.45,1)
     lens(cut,0xff7855,2.1405,-7.55,-1)

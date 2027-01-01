@@ -8,8 +8,8 @@ local o = site.origin
 -- Lanes a guest or performer takes. A disc of 1.2 metres has to pass, or the clear width of a doorway.
 local lanes = {
     {"lobby",0.6,{{0,-1.45},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.3}}},
-    {"bar",0.6,{{1.6,-5.3},{-2.31,-5.3},{-2.31,-1.4}}},
-    {"west side",0.6,{{1.6,-5.3},{1.6,-5.7},{-3.9,-5.7},{-3.9,-13.4}}},
+    {"bar",0.6,{{1.6,-5.3},{-2.31,-5.3},{-2.31,-2.13}}},
+    {"west side",0.6,{{1.6,-5.3},{1.6,-5.7},{-2.6,-5.7},{-2.6,-6.15},{-3.9,-6.15},{-3.9,-13.4}}},
     {"stage",0.6,{{-3.9,-13.4},{-3.4,-13.55},{-2.9,-13.9},{-2.9,-17}}},
     {"wing",0.6,{{-2.9,-17},{-2.9,-17.7},{-4.98,-17.7},{-4.98,-15.1},{-6.35,-15.1},{-6.35,-19.2},{-6,-20.6},{1.9,-20.6}}},
     {"runway",0.45,{{-0.7,-15},{-0.7,-9.2}}},
@@ -43,7 +43,7 @@ local function backstage(world)
     local guest = Game.spawn(1,"Nora")
     guest.x,guest.z = o.x+3.6,o.z-20.6
     local action,item = Game.interaction(world,guest,{guest})
-    assert(action=="open" and item.object.shape.id=="shop_buerotuer","No door to the dressing room")
+    assert(action=="open" and item.object.shape.id=="rubyrooms_buerotuer","No door to the dressing room")
     assert(Game.action(world,guest,{guest},"use"))
     Game.updateDoors(world,{guest},1,Game.radius)
     world:move(guest,-2.2,0,Game.radius)

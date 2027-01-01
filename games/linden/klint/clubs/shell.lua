@@ -9,7 +9,7 @@ local Seats = require("games.linden.seats")
 local ends = require("games.linden.klint.houses.ends")
 local Shell = {}
 local finishes = {
-    rubyrooms={M.wear+0x4a1a27,M.planks+0x553532,0x140b10},
+    rubyrooms={M.wear+0x682434,M.planks+0x6e4842,0x24131a},
     aftercut={M.brick+0x393341,M.concrete+0x343542,0x181a24},
     velvetfinch={M.plaster+0x1b423c,M.planks+0x533627,0x273b35},
 }
@@ -18,15 +18,24 @@ local finishes = {
 function Shell.seam(p) return Rooms.seam+p.extra end
 function Shell.back(p) return Rooms.back+p.extra end
 
--- Extend the public room and move the entire service wing with it. A turn in radians applies to free-standing pieces.
-function Shell.fit(cell,b,design)
-    local p,back = b.club,Shell.back(b.club)
-    local center = b.x-p.origin.x
-    local function solid(x,z,w,d,h,y,yaw)
-        local box = {x=p.origin.x+x,y=y or 0,z=p.origin.z+z,w=w,d=d,h=h,volume=true}
+-- Collect boxes and seats in metres from the entrance. A turn in radians applies to free-standing pieces.
+function Shell.solid(cell,origin)
+    return function(x,z,w,d,h,y,yaw)
+        local box = {x=origin.x+x,y=y or 0,z=origin.z+z,w=w,d=d,h=h,volume=true}
         if yaw then box.cos,box.sin = math.cos(yaw),math.sin(yaw) end
         cell.solids[#cell.solids+1] = box
     end
+end
+
+function Shell.seat(cell,origin)
+    return function(x,z,yaw) Seats.add(cell,origin.x-cell.x+x,origin.z-cell.z+z,math.rad(yaw)) end
+end
+
+-- Extend the public room and move the entire service wing with it.
+function Shell.fit(cell,b,design)
+    local p,back = b.club,Shell.back(b.club)
+    local center = b.x-p.origin.x
+    local solid = Shell.solid(cell,p.origin)
     local function trim(x,y,z,w,h,d,part)
         if part=="back" then
             -- Two overlapping sections keep the lining continuous and below the acoustic wall cutoff.
@@ -37,7 +46,10 @@ function Shell.fit(cell,b,design)
         end
     end
     solid(center,-(b.d+back)/2,b.w,b.d-back,b.h)
-    solid(0,-back/2,14,back,b.h-3.75,3.75)
+    local loft = design.loft
+    if loft then solid(0,loft.back/2,14,-loft.back,b.h-loft.top,loft.top) end
+    local open = loft and -loft.back or 0
+    solid(0,-(back+open)/2,14,back-open,b.h-3.75,3.75)
     solid(0,0,2.2,0.24,1.08,2.67)
     for s=-1,1,2 do
         local wing = b.w/2-7+s*center
@@ -52,7 +64,7 @@ function Shell.fit(cell,b,design)
     Backrooms.solids(solid,Shell.seam(p))
     design.solids(solid)
     if design.seats then
-        design.seats(function(x,z,yaw) Seats.add(cell,p.origin.x-cell.x+x,p.origin.z-cell.z+z,math.rad(yaw)) end)
+        design.seats(Shell.seat(cell,p.origin))
     end
     solid(p.dj.x,p.dj.z,0.42,0.42,1.73)
     cell.venues = cell.venues or {}
@@ -92,11 +104,13 @@ function Shell.block(g,cell,b,detail)
     return first
 end
 
-function Shell.room(k,p)
+-- A loft leaves the ceiling of the front hall to its own design.
+function Shell.room(k,p,loft)
     local length = Shell.seam(p)-0.2
     local wall,floor,ceiling = unpack(finishes[p.id])
     k:box(0,-0.05,-length/2,14,0.12,length,floor)
-    k:box(0,3.82,-length/2,14,0.14,length,ceiling)
+    local open = loft and -loft.back or 0
+    k:box(0,3.82,-(length+open)/2,14,0.14,length-open,ceiling)
     Rooms.draw(k,-p.extra,wall,floor)
     for s=-1,1,2 do
         k:box(s*7.04,1.87,-length/2,0.08,3.76,length,wall)

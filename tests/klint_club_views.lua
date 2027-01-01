@@ -4,7 +4,6 @@ local Motion = require("games.linden.doors.motion")
 local day = {hour=15.4,weather={0.29,0,0.045,0}}
 local night = {hour=22.25,weather={0.38,0,0.06,0}}
 local rain = {hour=22.3,weather={0.96,0.71,0.26,1}}
-local office,wc = "shop_buerotuer","shop_wctuer"
 
 -- Use the walker's culling and mirror pass. Measure the eye above the actual pavement.
 local function prepare(scene,camera,open)
@@ -26,15 +25,15 @@ local function prepare(scene,camera,open)
     end
 end
 
--- Offsets are measured from each entrance, with negative Z towards the dance floor.
+-- Offsets are measured from each entrance, with negative Z towards the dance floor. Eyes upstairs add their floor.
 local function club(view,address,seconds)
     local o = Sites[address].origin
-    return function(name,x,z,tx,ty,tz,fov,sky,door)
+    return function(name,x,z,tx,ty,tz,fov,sky,door,floor)
         local function setup(scene,camera)
             return prepare(scene,camera,door=="entry" and o.door or door)
         end
         sky = sky or night
-        view(name,o.x+x,1.62,o.z+z,o.x+tx,ty,o.z+tz,fov,sky.hour,nil,sky.weather,seconds,setup)
+        view(name,o.x+x,1.62+(floor or 0),o.z+z,o.x+tx,ty,o.z+tz,fov,sky.hour,nil,sky.weather,seconds,setup)
     end
 end
 
@@ -60,7 +59,7 @@ return function(view)
     ruby("rubydressing",1.9,-19.5,-4,1.15,-22.6,70)
     ruby("rubylockers",1.6,-21.4,-6.2,1.0,-20.2,72)
     ruby("rubywings",-5.2,-18.2,-1.6,1.4,-15.4,72)
-    ruby("rubyoffice",-0.74,-26.75,-3.64,1.16,-28.5,67,nil,office)
+    ruby("rubyoffice",-0.74,-26.75,-3.64,1.16,-28.5,67,nil,"rubyrooms_buerotuer")
     ruby("rubyrear",3.16,-36.32,0,1.84,-30.79,54)
     ruby("rubyqueue",5.6,2.3,0.2,1.5,0.4,68)
     ruby("rubyback",-4.2,-12.9,0.9,1.5,-4.1,74)
@@ -70,6 +69,20 @@ return function(view)
     ruby("rubyfly",-4.9,-16.5,-5.7,1.7,-14.1,76)
     ruby("rubypegs",0.6,-21.6,1,1.25,-18.9,70)
     ruby("rubypassage",3.6,-23.6,0,1.45,-26.4,72)
+    ruby("rubystairs",1.7,-0.75,6,2.2,-1.3,76)
+    ruby("rubylanding",1.9,-1.2,4.2,5,-5.6,76,nil,nil,3.9)
+    ruby("rubygallery",4.6,-5.2,1.9,4.2,-13,74,nil,nil,3.9)
+    ruby("rubygalleryback",5,-13.4,4.2,5,-5,76,nil,nil,3.9)
+    ruby("rubyshow",3.4,-9.2,-2.2,1.2,-14.2,72,nil,nil,3.9)
+    ruby("rubyvip",-0.2,-1.3,-4.6,4.6,-4.6,78,nil,nil,3.9)
+    ruby("rubyvipshow",-2.1,-4.5,-1,2.6,-13,70,nil,nil,3.9)
+    ruby("rubyvipnoon",-2.1,-4.5,-1,2.6,-13,70,day,nil,3.9)
+    ruby("rubyvipdoor",2.3,-4.9,0.7,5.2,-3.4,74,nil,nil,3.9)
+    ruby("rubyhall",-5.8,-13,1.6,3.4,-6.6,80)
+    ruby("rubybarview",-3.1,-2.1,-1,1.7,-14,66)
+    ruby("rubystaffbar",-3.1,-8.2,-5,1.3,-5.3,60)
+    ruby("rubystaffbooth",-0.5,-3.3,2.3,1.4,-3.45,62)
+    ruby("rubybooth",1.4,-6.3,5,1.3,-4.4,66)
 
     local cut = club(view,"21 Civic Avenue",17.04)
     cut("aftercutday",6.15,19.15,0.1,3.62,0.3,35,day)
@@ -87,8 +100,8 @@ return function(view)
     cut("aftercutstack",1.6,-13.4,5.6,1.5,-13.6,66)
     cut("aftercutwest",1.2,-11.3,-7,1.45,-11.6,74)
     cut("aftercutpass",0.3,-15.6,0.1,1.45,-20.4,66)
-    cut("aftercutoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,office)
-    cut("aftercutwc",0.6,-19.77,4.65,1.31,-20.95,68,nil,wc)
+    cut("aftercutoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,"aftercut_buerotuer")
+    cut("aftercutwc",0.6,-19.77,4.65,1.31,-20.95,68,nil,"aftercut_wctuer")
 
     local finch = club(view,"9 Crown Street",14.34)
     finch("finchday",6.72,3.08,-0.18,2.04,0.5,67,day)
@@ -105,7 +118,7 @@ return function(view)
     finch("finchwest",1.4,-8.2,-7,1.4,-10.2,74)
     finch("finchcloak",-1.3,-3.4,-5.4,1.2,-0.9,64)
     finch("finchpass",0.3,-15.4,0.1,1.45,-20.4,66)
-    finch("finchoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,office)
-    finch("finchwc",2.04,-19.64,3.89,1.22,-21.14,68,nil,wc)
+    finch("finchoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,"velvetfinch_buerotuer")
+    finch("finchwc",2.04,-19.64,3.89,1.22,-21.14,68,nil,"velvetfinch_wctuer")
     finch("finchstop",8.92,12.4,6.6,1.9,1.45,60,day)
 end

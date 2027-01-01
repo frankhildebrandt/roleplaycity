@@ -44,7 +44,7 @@ local function check(club,glasses)
         if id=="kneipe_regal" then shelves[#shelves+1] = p end
         if id=="kneipe_tresen" then tops[#tops+1] = p end
         if id=="kneipe_zapfanlage" then tap = p end
-        if radii[id] and p.x<0 and p.z> -8 then drinks[#drinks+1] = p end
+        if radii[id] and p.x<0 and p.z> -8 and p.y<3 then drinks[#drinks+1] = p end
     end
     assert(#drinks==40+glasses and #shelves==2 and tap,club.." bar inventory")
     local cost,served,water,priel = {},0,0,0
