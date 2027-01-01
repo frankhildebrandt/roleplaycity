@@ -77,6 +77,8 @@ local function lay(exchange, player, draft, here, key, slot)
     if not thing.slots then return "loose" end
     Bags.take(bag, slot)
     local spot = place(exchange.sim.world, player, exchange.ground:spots(player.x, player.z))
+    if not spot then return "tight" end
+    exchange.ground:distinguish(thing, spot, Stream.radius)
     local failure = exchange.ground:book(player, draft, thing.key, spot, thing)
     if not failure then tell(exchange, player, thing.key, spot) end
     return failure or "laid"
