@@ -17,6 +17,15 @@ namespace {
 Uint32 scaled(Uint32 pixels, float scale) {
     return std::max(1u, Uint32(std::lround(float(pixels) * scale)));
 }
+
+void blit(SDL_GPUTexture* picture, Extent size, SDL_GPUTexture* output) {
+    SDL_GPUBlitInfo copy{};
+    copy.source = {picture, 0, 0, 0, 0, size.w, size.h};
+    copy.destination = {output, 0, 0, 0, 0, width(), height()};
+    copy.load_op = SDL_GPU_LOADOP_DONT_CARE;
+    copy.filter = SDL_GPU_FILTER_LINEAR;
+    SDL_BlitGPUTexture(commands(), &copy);
+}
 } // namespace
 
 // Lua still supplies GLSL. SDL loads the matching offline pair through the asset loader.
@@ -79,6 +88,9 @@ bool PostProcess::resize(Extent wanted, bool blurred) {
 bool PostProcess::begin(float motion, float blur, float focus, int quality, float seconds) {
     active = hasCamera = false;
     scenery = {};
+    radius = std::exchange(opened, 0.0f);
+    order = std::exchange(ordered, {});
+    if (!order) darkroom.close();
     const Extent wanted{scaled(width(), scale), scaled(height(), scale)};
     if (!program.lens || !device() || !commands() || !canvas() || !width() || !height()) {
         resetHistory();
@@ -145,10 +157,37 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const 
     return (draw.still() ? program.still : program.lens).draw(output, inputs, uniforms);
 }
 
-SDL_GPUTexture* PostProcess::focused(const Surfaces& seen) const {
+SDL_GPUTexture* PostProcess::focused(const Surfaces& seen) {
     if (!hasCamera || draw.lens.y <= 0) return color.get();
     return bokeh.draw(color.get(), seen,
-                      {ViewRays(*current).depth, std::max(draw.lens.z, 0.1f), draw.lens.y, edges == Antialias::taa});
+                      {ViewRays(*current).depth, std::max(draw.lens.z, 0.1f), draw.lens.y, edges == Antialias::taa, radius});
+}
+
+SDL_GPUTexture* PostProcess::sheet() {
+    if (!order) return canvas();
+    try {
+        return darkroom.open({width(), height()});
+    } catch (const std::runtime_error& error) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "Darkroom: %s", error.what());
+        order.reset();
+        return canvas();
+    }
+}
+
+// Nothing may stay black if the darkroom fails, so the plain frame takes its place.
+void PostProcess::show(SDL_GPUTexture* written, const Surfaces& seen) {
+    if (!order) return;
+    constexpr float sharp = 0.000625f;
+    const auto scale = hasCamera ? ViewRays(*current).depth : Vector2{};
+    auto proof = order->proof;
+    if (!seen.depth || !hasCamera || radius <= 0) proof.peaking = 0;
+    try {
+        if (darkroom.develop(canvas(), order->plate, proof,
+                             {seen.depth, scale, std::max(draw.lens.z, 0.1f), radius / sharp, draw.glowing})) return;
+    } catch (const std::runtime_error& error) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "Darkroom: %s", error.what());
+    }
+    blit(written, {width(), height()}, canvas());
 }
 
 SDL_GPUTexture* PostProcess::smoothed(SDL_GPUTexture* picture, const Surfaces& seen) {
@@ -173,26 +212,23 @@ void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skylin
     active = false;
     const auto seen = std::exchange(scenery, {});
     auto* command = commands();
-    auto* output = canvas();
-    if (!command || !output) {
+    if (!command || !canvas()) {
         resetHistory();
         return;
     }
     warm(frame);
     if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
+    if (hasCamera) rangefinder.measure(seen.depth, ViewRays(*current).depth);
     auto* sharp = focused(seen);
     auto* picture = smoothed(sharp, seen);
+    auto* output = sheet();
     if (hasCamera && seen.depth && render(output, picture, seen)) {
         highRange().mark(draw.glowing);
+        show(output, seen);
         return;
     }
     resetHistory();
-    SDL_GPUBlitInfo copy{};
-    const auto [w, h] = picture == sharp ? size : Extent{width(), height()};
-    copy.source = {picture, 0, 0, 0, 0, w, h};
-    copy.destination = {output, 0, 0, 0, 0, width(), height()};
-    copy.load_op = SDL_GPU_LOADOP_DONT_CARE;
-    copy.filter = SDL_GPU_FILTER_LINEAR;
-    SDL_BlitGPUTexture(command, &copy);
+    blit(picture, picture == sharp ? size : Extent{width(), height()}, output);
+    show(output, {});
 }
 } // namespace rpc::gpu

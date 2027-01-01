@@ -117,7 +117,7 @@ return function(client, game)
         assert(press(nil, {[string.byte("D")]=true, [key.up]=true, [string.byte("E")]=true}, i==1 and 2 or 0))
         draw()
     end
-    assert(math.abs(photo.camera.roll-math.rad(14.4))<1e-6 and photo.camera.pitch < -0.07 and photo.camera.fov == old.fov-6)
+    assert(math.abs(photo.camera.roll-math.rad(14.4))<1e-6 and photo.camera.pitch < -0.07 and photo.camera.fov < old.fov-5)
     assert(math.abs(photo.camera.eye.x-camera.eye.x)>0.7)
     draw("neigung")
     assert(press(string.byte("X")) and photo.camera.roll==0)

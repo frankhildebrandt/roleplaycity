@@ -8,6 +8,9 @@ uniform sampler2D texture0;
 uniform sampler2D depthMap;
 uniform mat4 cameraProjection;
 uniform mat4 previousClip;
+#ifndef RPC_GPU
+uniform float aperture; // of a real lens, see confusion.glsl
+#endif
 uniform vec3 lens; // shutter fraction, defocus strength, focal distance in metres
 uniform vec3 lightDirection;
 uniform int rayCount;

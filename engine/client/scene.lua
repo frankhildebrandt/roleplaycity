@@ -103,7 +103,7 @@ end
 function Scene:update(player, actors, time, warmup, defer)
     local point = self.photoCamera and self.photoCamera.eye or player
     if self.still then
-        if self.still.ready then return end
+        if self.still.ready and not self.still.step then return end
         self.still.time = self.still.time or time
         time = self.still.time
     end
@@ -124,7 +124,7 @@ function Scene:update(player, actors, time, warmup, defer)
     if self.machines then self.machines:update(self.world, point, time, self.lod or 1) end
     if not defer then self:stream(point, warmup) end
     if self.still then
-        self.still.ready = #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
+        self.still.ready = self.still.ready or #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
     end
     local loading = self.loading
     if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
@@ -356,7 +356,11 @@ function Scene:render(player, actors, camera, time, guides)
         renderer:sight(distance)
         self.appliedSight = distance
     end
-    if climate and style.look then renderer:grade(style.look(climate, point.x, point.z, camera)) end
+    if climate and style.look then
+        local look = style.look(climate, point.x, point.z, camera)
+        look.exposure = (1 + look.exposure) * (camera.gain or 1) - 1
+        renderer:grade(look)
+    end
     if self.moorings then self.moorings:update(climate, camera.eye, 48 * (self.tiles.radius or 0), self.lod or 1) end
     self:lights(climate)
     if self.interior then self.interior:lights(renderer) end

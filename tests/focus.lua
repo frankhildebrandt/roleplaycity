@@ -11,7 +11,7 @@ local renderer = Renderer.new(512, require("engine.client.shader"))
 local lens = assert(Lens.new(renderer))
 local world = {trace = function() return 1 end}
 local camera = {eye = {x = 0, y = 1, z = 1}, target = {x = 0, y = 1, z = 0}, free = true}
-local scene = {avatars = {}, style = {}, renderer = renderer, world = world, scenery = function() end,
+local scene = {avatars = {}, style = {}, renderer = renderer, world = world, scenery = function() end, movers = Scene.movers,
                graphics = {motion = 0.1, rays = 0}}
 local actors = {}
 for id, x in ipairs({-0.58, 0.58}) do

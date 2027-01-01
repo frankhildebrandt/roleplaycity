@@ -138,15 +138,18 @@ function Client:poll(dt)
             self.voice:receive(speaker, listener, self.camera, math.min(gain, audible), packet, sequence, rise, muffle, source)
         end
     end)
-    -- Keep receiving snapshots and sound. Only presentation is held while a photograph accumulates.
+    -- Keep receiving snapshots and sound. While a photograph accumulates, presentation rests or follows its exposure.
+    local view, now = session, clock.now()
     if still and not session.closed and session.players[session.id] and not session.inbox.paused then
-        return self.actors.visible[session.id]
+        if not (still.ready and still.step) then return self.actors.visible[session.id] end
+        dt = still:step()
+        view, now = still.tape or session, still.time
     end
-    self.world.open = session.open
+    self.world.open = view.open
     self.world.belongings = session.inbox and session.inbox.ground
-    self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
-    if session.replication then session.replication:update(dt, session.players) end
-    self.actors:update(session.players, dt, session.tick, self.ground)
+    self.world.environment = session.environment and session.environment:at(now, view.players[session.id])
+    if session.replication then session.replication:update(dt, view.players) end
+    self.actors:update(view.players, dt, view.tick, self.ground)
     if self.style.avatar and self.style.avatar.prepare then
         local visible = self.actors.visible
         if visible[session.id] then self.style.avatar.prepare(visible[session.id], true) end
@@ -323,7 +326,7 @@ function Client:render(time, capture)
         self.scene:fit(self.camera)
         self.camera:place(storey and storey(self.world, player) or self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
-        if self.photos then self.photos:expose() end
+        if self.photos then self.photos:expose(self) end
         local packs = self.session.packages
         if packs and packs.preview and not (self.photos and self.photos.mode) and not self.hud.device and not paused and not self.session.closed then
             local a = (packs.preview.target or packs.preview.removed).anchor

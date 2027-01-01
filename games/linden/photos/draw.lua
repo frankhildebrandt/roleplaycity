@@ -1,3 +1,4 @@
+local Bar = require("games.linden.photos.bar")
 local Layout = require("games.linden.photos.layout")
 local Tray = require("games.linden.photos.tray")
 local drawTray = require("games.linden.photos.tray_draw")
@@ -58,6 +59,7 @@ end
 function Draw.finder(photo)
     local l, fonts = Layout.new(), photo.fonts
     shade(l)
+    if photo.print then Bar.guides(photo, l) end
     title(fonts, l, "Fotomodus")
     if window.photoTarget then
         local scale = ("B   %d %%"):format(photo.factor*100)
@@ -81,11 +83,18 @@ function Draw.finder(photo)
     circle(x,y,20,Panel.hit(l.shutter,input.position()) and mint or paper)
     button(fonts.bold,l.ultra,photo.ultra and "Ultra" or "Spielgrafik",photo.ultra,night)
     button(fonts.bold,l.hide,photo.hide and "Ohne Figur" or "Mit Figur",false,night)
+    if photo.print then Bar.draw(photo, l, (Bar.at(l, input.position()))) end
     local width = math.min(l.w-2*l.pad, 720)
-    local y = l.finder.y-34
+    local y = Bar.layout(l).y-(l.small and 23 or 34)
+    if l.small then
+        rect(l.w/2-width/2,y-11,width,26,8,glass)
+        label(fonts.bold,photo.toast or "Klick   Fokus     F   Feld     T / G   Wert     V   Auto     O   Zurück     Enter   Foto",
+              l.w/2,y+2,12,paper,width-18,"center")
+        return
+    end
     rect(l.w/2-width/2,y-26,width,52,10,glass)
-    local keys = "WASD   Flug      Leertaste / Strg   Höhe      Shift   Schnell      C   Fein"
-    local lensKeys = "Rechts ziehen   Blick      Mausrad   Zoom      Q / E   Rollen      X   Gerade      Enter   Foto"
+    local keys = "WASD   Flug      Rechts ziehen   Blick      Leertaste / Strg   Höhe      Shift   Schnell      C   Fein      Q / E   Rollen      X   Gerade"
+    local lensKeys = "Klick   Fokus      Mausrad   Zoom      F   Feld      T / G   Wert      V   Auto      O   Zurücksetzen      Enter   Foto"
     label(fonts.bold, photo.toast or keys, l.w/2,y-10,l.small and 12 or 14,paper,width-18,"center")
     label(fonts.body, lensKeys,l.w/2,y+10,l.small and 12 or 14,mint,width-18,"center")
 end

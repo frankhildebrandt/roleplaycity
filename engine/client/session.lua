@@ -26,7 +26,7 @@ end
 function Session:receive(channel, data, onVoice)
     if self.replication and (channel == Protocol.events or channel == Protocol.movement)
         and data:sub(1, 4) == "obj " then
-        self.replication:receive(data)
+        if self.tape then self.tape:object(data) else self.replication:receive(data) end
         return
     end
     local initial = channel == Protocol.events and data:sub(1, 2) == "F "
@@ -36,6 +36,7 @@ function Session:receive(channel, data, onVoice)
         if not snap then return end
         self.players, self.open = snap.players, snap.open
         self.tick, self.count = snap.tick, snap.count
+        if self.tape then self.tape:snapshot(snap) end
         self.traffic.snapshots = self.traffic.snapshots + 1
         self.deadline = clock.now() + 5
         if initial then self:acknowledge(true) end

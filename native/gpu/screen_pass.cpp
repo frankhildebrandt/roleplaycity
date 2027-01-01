@@ -18,11 +18,12 @@ template <class T> T checked(T value, const char* operation) {
 SDL_GPUColorTargetBlendState blending(Blend blend) {
     SDL_GPUColorTargetBlendState state{};
     if (blend == Blend::replace) return state;
-    const bool veil = blend == Blend::veil;
+    const bool covers = blend != Blend::add;
     state.enable_blend = true;
     state.src_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
-    state.dst_color_blendfactor = veil ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
-    state.src_alpha_blendfactor = veil ? SDL_GPU_BLENDFACTOR_ZERO : SDL_GPU_BLENDFACTOR_ONE;
+    if (blend == Blend::mix) state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    state.dst_color_blendfactor = covers ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+    state.src_alpha_blendfactor = covers ? SDL_GPU_BLENDFACTOR_ZERO : SDL_GPU_BLENDFACTOR_ONE;
     state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return state;
 }

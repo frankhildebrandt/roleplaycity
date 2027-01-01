@@ -12,7 +12,12 @@
 | Rechte Maustaste ziehen oder Pfeiltasten | Blick drehen und neigen |
 | Q, E | Kamera um die Blickachse rollen |
 | X, R | Horizont begradigen oder zur Figur zurückkehren |
-| Mausrad | Bildwinkel zwischen 10° und 100° ändern |
+| Mausrad im Bild | Stufenlos zwischen 10 und 200 mm zoomen, mit C fein |
+| Klick ins Bild | Auf diesen Punkt scharf stellen |
+| Mausrad über einem Feld oder T, G | Wert erhöhen oder senken |
+| F, Umschalt + F | Nächstes oder voriges Feld wählen |
+| Klick auf ein Feld oder V | Zwischen Auto und fest wechseln, sonst auf den üblichen Wert zurück |
+| O | Alle Werte zurücksetzen |
 | B | Für Ultra zwischen 100 %, 200 % und 400 % Renderauflösung wechseln |
 | 1, 2, 3 | Full HD, 4K oder 8K im Seitenverhältnis 16∶9 |
 | H | Die eigene Figur samt Schatten für das Foto ein- oder ausblenden |
@@ -27,11 +32,37 @@ Im Sucher ruht die Steuerung der eigenen Figur. Auf dem Server läuft das Spiel 
 
 ## Bild und Ausschnitt
 
-Die Ecken markieren den 16∶9-Ausschnitt. Ultra wählt volle Sichtweite, hohe Detaildistanz, feine Texturen, Schatten, Wolken und Materialeffekte. Die Vorschau verwendet TAA. Beim Auslösen hält der Client die Szene fest und tastet jedes Pixel an mehreren Positionen ab. Die Bewegungsunschärfe bleibt dabei aus. Nach der Aufnahme oder beim Schließen gelten wieder deine Grafikeinstellungen.
+Die Ecken markieren den 16∶9-Ausschnitt. Ultra wählt volle Sichtweite, hohe Detaildistanz, feine Texturen, Schatten, Wolken und Materialeffekte. Die Vorschau verwendet TAA. Beim Auslösen hält der Client die Szene fest und tastet jedes Pixel an mehreren Positionen ab. Bewegungsunschärfe gibt es nur mit einer eigenen Belichtungszeit. Nach der Aufnahme oder beim Schließen gelten wieder deine Grafikeinstellungen.
 
 Auf Metal und Vulkan startet der Fotomodus mit **8K und 400 %**. Die Prozentzahl gilt pro Achse. Bei 200 % kommen vier und bei 400 % sechzehn Lichtproben auf jeden Ausgabepixel. Für 8K setzt der Client vier versetzte 4K-Raster zu **7680 × 4320** Pixeln zusammen. Bei 400 % braucht das 64 Durchgänge. Ein Balken zeigt den Fortschritt. Helligkeiten werden in linearem Licht gemittelt, anschließend speichert der Client das PNG im Hintergrund.
 
 Für eine schnellere Aufnahme wähle mit **B** eine niedrigere Stufe oder mit **1** eine kleinere Ausgabe. Bei Spielgrafik und im OpenGL-Referenzmodus verwendet der Client den mittigen Ausschnitt des aktuellen Fensters und skaliert ihn auf die gewählte Größe.
+
+## Blende, Zeit und ISO
+
+Die Leiste über dem Auslöser stellt die Kamera ein. Solange dort nichts verändert ist, sieht das Foto aus wie im Spiel. Sobald Blende, Zeit, ISO oder Fokus fest stehen, gelten die Gesetze einer Vollformatkamera, auch für die Werte mit einem **A** davor. Diese wählt die Automatik.
+
+| Feld | Bereich | Wirkung |
+| --- | --- | --- |
+| Brennweite | 10 bis 200 mm | Bezogen auf eine Bildhöhe von 24 mm |
+| Blende | f/1,4 bis f/16 | Je kleiner die Zahl, desto schmaler der scharfe Bereich |
+| Zeit | 1/4000 bis 8 s | Ab Zeiten über 1/250 s verwischt, was sich bewegt |
+| ISO | 50 bis 25600 | Empfindlichkeit, damit auch das Korn |
+| Korrektur | ±3 Stufen | Heller oder dunkler, solange ein Wert auf Auto steht |
+| Fokus | 0,3 bis 300 m | Auto folgt dem eigenen Gesicht, dann der Person in der Bildmitte |
+| Weiß | 2500 bis 10000 K | Ein niedriger Wert nimmt Lampenlicht das Gelb |
+| Körnung | Aus bis 100 % | Auto folgt dem ISO-Wert |
+| Vignette, Raster | Aus bis 100 %, Drittel | Das Raster und alle anderen Hilfen fehlen im Foto |
+| Schärfehilfe | An, Aus | Färbt Kanten im scharfen Bereich |
+
+Der Belichtungsmesser zeigt drei Stufen in beide Richtungen. Stehen Blende, Zeit und ISO fest, hellt nichts mehr auf: Das Bild wird so hell oder dunkel, wie du es einstellst. Die Automatik hält die Helligkeit des Spiels für richtig. Volle Sonne zählt als Lichtwert 15, die Straße bei Nacht als 3. Innenräume haben keinen eigenen Wert.
+
+Mit Ultra sammelt der Client viele Bilder durch verschiedene Punkte der Blende und über die ganze Belichtungszeit. Daraus entstehen Unschärfe, Lichtspuren und glattes Wasser. Die Vorschau rechnet dieselben Werte in einem einzigen Bild. Nur die Bewegung fehlt dort.
+
+- Bei einer langen Belichtung läuft die Szene verlangsamt weiter. Acht Sekunden in 4K dauern je nach Karte etwa eine Minute. **Esc** bricht ab.
+- Die Bilder folgen mit 240 pro Sekunde aufeinander. Sehr schnelle Lichter direkt vor der Kamera können trotzdem Stufen zeigen.
+- Mit der Spielgrafik bleibt die Unschärfe aus der Vorschau, Bewegtes steht. Der OpenGL-Referenzmodus kann Unschärfe nur andeuten. Der Sucher weist darauf hin.
+- F12 im Spiel nutzt diese Einstellungen nicht.
 
 ## Filter und Lichtstimmungen nach der Aufnahme
 
@@ -65,18 +96,19 @@ Der Spielserver prüft die Rolle vor und nach der Übertragung. Der Lindenbote p
 ## Lokale Prüfung
 
 ```sh
-ctest --test-dir build-gpu -R 'photos|photo_filters|photo-develop|photo-samples|projection|permissions|admissions' --output-on-failure
+ctest --test-dir build-gpu -R 'photos|photo_optics|photo_controls|photo_filters|photo-develop|photo-samples|projection|permissions|admissions' --output-on-failure
 RPC_PHOTO_DIRECTORY=build-gpu/fototest build-gpu/roleplaycity check3d photos
 python3 tests/photo_framing.py build-gpu/fototest
 RPC_PHOTO_DIRECTORY=build-gpu/fotopixel build-gpu/roleplaycity check3d photo_pixels
 python3 tests/photo_pixels.py build-gpu/fotopixel
+RPC_PHOTO_DIRECTORY=build-gpu/objektiv build-gpu/roleplaycity check3d objektiv portraet
 RPC_PHOTO_DIRECTORY=build-gpu/fotofilter build-gpu/roleplaycity check3d photo_filters portrait
 python3 tests/photo_filters.py build-gpu/fotofilter
 python3 tests/photo_pipe.py build-gpu/roleplaycity-server
 go test -race -count=1 ./cmd/lindenbote
 ```
 
-Der Grafiktest speichert das 8K-Original und die bestätigte Full-HD-Kopie `bildkopie.jpg` im Prüfverzeichnis. Der Bildvergleich prüft den Ausschnitt im Sucher, in der Vorschau und im JPEG gegen das Original. Anschließend nimmt der Test ein anderes Motiv auf und prüft, dass die zweite Freigabe die neue Kopie verwendet. Der Filtertest speichert jede Fassung, vergleicht sie mit der Vorschau und baut eine Übersicht. Statt `portrait` gibt es `strasse`, `nacht`, `ansicht` für die Bedienung und `messung` für Zeiten bei 8K. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
+Der Grafiktest speichert das 8K-Original und die bestätigte Full-HD-Kopie `bildkopie.jpg` im Prüfverzeichnis. Der Bildvergleich prüft den Ausschnitt im Sucher, in der Vorschau und im JPEG gegen das Original. Anschließend nimmt der Test ein anderes Motiv auf und prüft, dass die zweite Freigabe die neue Kopie verwendet. Der Filtertest speichert jede Fassung, vergleicht sie mit der Vorschau und baut eine Übersicht. Statt `portrait` gibt es `strasse`, `nacht`, `ansicht` für die Bedienung und `messung` für Zeiten bei 8K. `objektiv` nimmt Beispielbilder mit eigenen Werten auf. Statt `portraet` gibt es `standard`, `nachtportraet`, `weitwinkel`, `iso`, `langzeit`, `wasser`, `gross`, `sucher` und `abbruch`. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
 
 ## Betrieb
 

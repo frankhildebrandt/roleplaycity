@@ -3,8 +3,10 @@
 #include <raylib.h>
 
 #include "gpu/bokeh.hpp"
+#include "gpu/darkroom.hpp"
 #include "gpu/display.hpp"
 #include "gpu/film.hpp"
+#include "gpu/rangefinder.hpp"
 #include "gpu/smaa.hpp"
 #include "gpu/targets.hpp"
 #include "gpu/temporal.hpp"
@@ -39,6 +41,12 @@ class PostProcess {
     // The picture of the last frame for smooth surfaces, or nothing after a cut.
     SDL_GPUTexture* echo() { return active ? film.echo().recall() : nullptr; }
     void trance(const Trance& seen) { altered = seen; }
+    // The radius of a real lens for the next frame, see Bokeh::Lens.
+    void aperture(float radius) { opened = radius; }
+    // Measures the next frame.
+    Rangefinder& range() { return rangefinder; }
+    // Develop the next frame as a photograph, or as a part of one.
+    void develop(const Plate& plate, const Proof& proof) { ordered = {plate, proof}; }
     // Columns of hot air for the next frame. The air above the ground comes with the frame.
     void heat(std::vector<HotAir> columns) { rising = std::move(columns); }
     bool begin(float motion, float blur, float focus, int quality, float seconds);
@@ -70,6 +78,11 @@ class PostProcess {
   private:
     // What the lens itself does to edges. The other filters run before it.
     enum class Edges : Uint32 { keep, filter, sharpen };
+
+    struct Order {
+        Plate plate;
+        Proof proof;
+    };
 
     struct Program {
         ScreenPass lens, still;
@@ -103,7 +116,10 @@ class PostProcess {
     void print(SDL_GPUTextureFormat format);
     bool resize(Extent wanted, bool blurred);
     // Blur what is out of focus. The edges follow, so they also smooth the rim of a sharp figure.
-    SDL_GPUTexture* focused(const Surfaces& seen) const;
+    SDL_GPUTexture* focused(const Surfaces& seen);
+    // The sheet that the darkroom develops, or the canvas itself.
+    SDL_GPUTexture* sheet();
+    void show(SDL_GPUTexture* written, const Surfaces& seen);
     // Return the finished picture without jagged edges.
     SDL_GPUTexture* smoothed(SDL_GPUTexture* picture, const Surfaces& seen);
     void develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen);
@@ -114,6 +130,8 @@ class PostProcess {
     Program program;
     Film film;
     Bokeh bokeh;
+    Darkroom darkroom;
+    Rangefinder rangefinder;
     Smaa smaa;
     Temporal temporal;
     Antialias edges = Antialias::fxaa;
@@ -126,6 +144,8 @@ class PostProcess {
     Draw draw{};
     Contacts contacts;
     std::optional<Trance> altered;
+    std::optional<Order> ordered, order;
+    float opened{}, radius{};
     std::vector<HotAir> rising;
     float dt{};
     bool active{}, hasCamera{};
