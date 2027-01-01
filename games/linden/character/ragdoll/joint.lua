@@ -1,4 +1,5 @@
 local Rotation = require("games.linden.character.ragdoll.rotation")
+local Cuffs = require("games.linden.character.ragdoll.cuffs")
 local Joint = {}
 local min, max, sqrt, sin = math.min, math.max, math.sqrt, math.sin
 
@@ -23,23 +24,32 @@ function Joint.elbow(upper, lower)
     return Joint.hinge(0.06 - flex, 2.45 - flex, x/length, y/length, z/length)
 end
 
--- Distribute a joint stop over both bodies according to their inverse moments of inertia.
-function Joint.limit(b, final)
-    local a, j = b.parent, b.limit
-    local x, y, z, w = Rotation.relative(a, b)
-    if w < 0 then x, y, z, w = -x, -y, -z, -w end
+-- The nearest turn that a joint allows, as the vector of a unit quaternion.
+local function stop(j, x, y, z)
     if j.x then
         local u = min(j.high, max(j.low, x*j.x + y*j.y + z*j.z))
-        x, y, z = u*j.x, u*j.y, u*j.z
-    else
-        if x >= j.low and x <= j.high and y >= -j.twist and y <= j.twist and z >= j.left and z <= j.right then
-            return
-        end
-        x, y, z = min(j.high, max(j.low, x)), min(j.twist, max(-j.twist, y)), min(j.right, max(j.left, z))
+        return u*j.x, u*j.y, u*j.z
     end
+    return min(j.high, max(j.low, x)), min(j.twist, max(-j.twist, y)), min(j.right, max(j.left, z))
+end
+
+-- Distribute a joint stop over both bodies according to their inverse moments of inertia.
+function Joint.limit(b, final)
+    local a = b.parent
+    local x, y, z, w = Rotation.relative(a, b)
+    if w < 0 then x, y, z, w = -x, -y, -z, -w end
+    local u, v, t = x, y, z
+    if b.turn then
+        x, y, z = Cuffs.ease(b.slack, x, y, z, w, b.turn.x, b.turn.y, b.turn.z, b.turn.w)
+    else
+        x, y, z = stop(b.limit, x, y, z)
+        if b.slack then x, y, z = Cuffs.ease(b.slack, u, v, t, w, x, y, z, sqrt(max(0, 1 - x*x - y*y - z*z))) end
+    end
+    if x == u and y == v and z == t then return end
     w = sqrt(max(0, 1 - x*x - y*y - z*z))
     if not final then
-        local u, v, t, s = Rotation.compose(b, -x, -y, -z, w)
+        local s
+        u, v, t, s = Rotation.compose(b, -x, -y, -z, w)
         local k = a.invInertia / (a.invInertia + b.invInertia)
         if u*a.qx + v*a.qy + t*a.qz + s*a.qw < 0 then k = -k end
         local m = 1 - math.abs(k)

@@ -3,19 +3,20 @@ local Joint = require("games.linden.character.ragdoll.joint")
 local Contacts = require("games.linden.character.ragdoll.contacts")
 local Solver = {}
 local min, max, sqrt = math.min, math.max, math.sqrt
-local dt = 1/120
+local dt, lean, falling = 1/120, 8, 360 -- seconds, metres per second squared and steps
 
--- GMDCSA24, subject 3, falls 01/03/04: reach forward or brace to one side as the hips drop first.
+-- GMDCSA24, subject 3, falls 01/03/04: reach forward or brace to one side as the hips drop first. Cuffed arms cannot.
 local function impulse(b, height, side, tilt, impact)
-    local x = side*height*0.22 + (b.side or 0)*0.63
+    local arm = not b.turn and b.side
+    local x = side*height*0.22 + (arm or 0)*0.63
     local z = tilt*(height - 0.39)*1.47
     if impact == 0 and tilt > 0 then
         z = min(z, 0.72) - 0.86*max(0, height-1)
-        if b.side then
-            x = x + (b.side == side and -0.17 or 0.98)*b.side
-            z = b.side == side and 1.08 or -0.91
+        if arm then
+            x = x + (arm == side and -0.17 or 0.98)*arm
+            z = arm == side and 1.08 or -0.91
         end
-    elseif impact == 0 and b.side then
+    elseif impact == 0 and arm then
         z = z - 1.1
     end
     return x, -impact, z - (b.kick or 0)
@@ -26,7 +27,7 @@ function Solver.start(rig, player, layer, ground)
     local impact = min(14, math.abs(player.state.impact or 0))
     local side = player.id % 2 == 0 and -1 or 1
     local tilt = player.id % 3 == 0 and -1 or 1
-    rig.impact = impact
+    rig.impact, rig.side = impact, side
     rig.floor = Contacts.floor(layer, ground, rig.x, rig.z)
     Contacts.nearby(rig, layer)
     rig.steps, rig.quiet, rig.accumulator = 0, 0, 0
@@ -59,9 +60,21 @@ local function velocity(b)
     return speed + 0.09*spin
 end
 
+-- Hands locked together could prop the body up like a stool. An unconscious one cannot balance, so it tips to the side.
+local function topple(rig)
+    local hip, chest = rig[1], rig[3]
+    if rig.steps > falling or chest.y - hip.y < 0.1*rig.scale then return end
+    local x, _, z = Rotation.vector(chest, rig.side, 0, 0)
+    local k = lean*dt*dt / sqrt(x*x + z*z + 1e-6)
+    for _, b in ipairs(rig) do
+        if b.y > hip.y then b.vx, b.vz = b.vx + k*x, b.vz + k*z end
+    end
+end
+
 -- Alternate the traversal so reactions reach the pelvis as well as the extremities.
 local function step(rig, layer)
     if rig.steps % 15 == 14 then Contacts.nearby(rig, layer) end
+    if rig.cuffs then topple(rig) end
     for _, b in ipairs(rig) do predict(b, rig.boxes) end
     local passes = rig.impact > 5 and rig.steps < 18 and 16 or 6
     for pass = 1, passes do

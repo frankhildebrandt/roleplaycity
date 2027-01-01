@@ -5,6 +5,7 @@ local Look = require("games.linden.character.look")
 local Motion = require("games.linden.character.motion")
 local Pose = require("games.linden.rest.pose")
 local Postures = require("games.linden.postures")
+local Ragdoll = require("games.linden.character.ragdoll")
 local sole = require("games.linden.character.animation.soles")
 local world = require("engine.world").new(require("games.linden").layout)
 local bare = require("games.linden.gear.slots").held
@@ -67,6 +68,53 @@ for body = 1, 2 do
     for _, id in ipairs(Postures.seat) do check("seat " .. id, body, {sitting = true, pose = id}) end
     check("lying", body, {}, nil, bed)
     for _, id in ipairs(Postures.bed) do check("bed " .. id, body, {pose = id}, nil, bed) end
+end
+
+-- How far the hands are in front of the spine, along the way the chest faces.
+local function ahead(pose)
+    local x, y, z = pose:pivot("spine_03")
+    local ox, oy, oz = pose:point("spine_03", x, y, z)
+    local fx, fy, fz = pose:point("spine_03", x, y, z - 1)
+    local hx, hy, hz = pose:point("hand_r", pose:pivot("hand_r"))
+    return (hx - ox) * (fx - ox) + (hy - oy) * (fy - oy) + (hz - oz) * (fz - oz)
+end
+
+-- Somebody who faints keeps the hands together on their side of the body until they stand again, and comes to rest. The
+-- cuffs also close around somebody who already lies still, at the second "closed". The id decides the way of falling.
+local function faint(body, id, cuffs, closed)
+    local one = person(body, {cuffs = closed == 0 and cuffs or nil})
+    one.player.id = id
+    pass(one, 1)
+    local state, motion, far = one.player.state, one.motion, 0
+    local ragdoll = Ragdoll.new(motion.pose, Look.decode(state.look))
+    for i = 0, 12 / step do
+        local now = i * step
+        if now >= closed then state.cuffs = cuffs end
+        state.ragdoll = now < 10.5 or nil
+        pass(one, step)
+        motion.arms.shackled:bind(motion.arms)
+        motion.ground = 0
+        ragdoll:apply(one.player, one.time, motion, nil)
+        if closed == 0 or now > closed + 1.2 then
+            far = math.max(far, gap(one))
+            assert((ahead(motion.pose) > 0) == (cuffs == 1), "The hands changed the side of the body")
+        end
+        if i == 10 / step then
+            assert(ragdoll.rig.sleeping, "Somebody in cuffs never comes to rest")
+            assert(ragdoll.rig[3].y < 0.31, "Somebody in cuffs sits instead of lying")
+        end
+    end
+    worst = math.max(worst, far)
+    assert(far < 0.13, ("fallen: the hands of body %d in cuffs %d, closed at %d s, are %.3f m apart"):format(body, cuffs, closed, far))
+end
+
+for body = 1, 2 do
+    for _, id in ipairs({1, 2, 3, 6}) do
+        for cuffs = 1, 2 do
+            faint(body, id, cuffs, 0)
+            faint(body, id, cuffs, 3)
+        end
+    end
 end
 
 -- What stays locked in cuffed hands does not show between them.

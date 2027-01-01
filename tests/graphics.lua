@@ -18,6 +18,7 @@ if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
+if arg[2] == "ohnmacht" then return require("tests.police.fallen_graphics") end
 if arg[2] == "polizeimenue" then return require("tests.police.menu_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
