@@ -93,6 +93,7 @@ ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
 | Schiebetüren für kleine Bäder | [`pocket.lua`](../games/linden/klint/homes/pocket.lua) |
 | Küche und Bad, immer vollständig | [`outfit.lua`](../games/linden/klint/homes/outfit.lua) |
 | Möbel nach Raum und Kategorie | [`furnish.lua`](../games/linden/klint/homes/furnish.lua), [`pieces.lua`](../games/linden/klint/homes/pieces.lua), [`ensembles.lua`](../games/linden/klint/homes/ensembles.lua) |
+| Bilder an freier Wand | [`hanging.lua`](../games/linden/klint/homes/hanging.lua) |
 | Platz zum Gehen | [`placing.lua`](../games/linden/klint/homes/placing.lua), [`room.lua`](../games/linden/klint/homes/room.lua), [`walkable.lua`](../games/linden/klint/homes/walkable.lua) |
 | Fassade, Eingang, Dach | [`facade`](../games/linden/klint/homes/facade) |
 | Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua), Kabine und Portal in [`cabin.lua`](../games/linden/klint/homes/cabin.lua) |
@@ -130,6 +131,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
 | `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
+| `./build/roleplaycity test klint_homes.hangings` | jedes Bild hängt vollständig an einer Wand, mit Platz für Türrahmen und ohne Fenster oder hohe Möbel davor, und jede Tür außer den Schiebetüren kleiner Bäder ist frei von Möbeln |
 | `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |
 | `./build/roleplaycity test klint_homes.walk_slate` und `walk_ashbank`, `walk_mills`, `walk_uptown` | geht mit dem Körper der Spielfigur vom Gehweg in jeden Raum jedes Hauses, dort neben jedes Bett und vor Schränke, Küche und Bad |
 | `./build/roleplaycity test klint_collision` | Türen, Hauswände und Läden der ganzen Stadt |

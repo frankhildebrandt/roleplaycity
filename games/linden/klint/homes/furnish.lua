@@ -1,19 +1,25 @@
 local Ensembles = require("games.linden.klint.homes.ensembles")
+local Hanging = require("games.linden.klint.homes.hanging")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Layouts = require("games.linden.klint.homes.layouts")
 local Pieces = require("games.linden.klint.homes.pieces")
 local Placing = require("games.linden.klint.homes.placing")
 local Room = require("games.linden.klint.homes.room")
-local Walls = require("games.linden.klint.homes.walls")
 local outfit = require("games.linden.klint.homes.outfit")
 local pick,shape = Pieces.pick,Placing.shape
-local Furnish = {put=Placing.put}
+local Furnish = {}
 
--- Hang something on the wall behind it. Both ends need the same face, a step in the wall would leave one in the air.
+-- Pictures are only noted here. They find their place once all furniture stands.
+function Furnish.put(level,objects,id,x,z,yaw,lift,scale,room)
+    if not Hanging.art(id) then return Placing.put(level,objects,id,x,z,yaw,lift,scale,room) end
+    level.pictures[#level.pictures+1] = {id=id,x=x,z=z,yaw=yaw,lift=lift,scale=scale,space=room}
+end
+
+-- Hang something on the wall behind it.
 local function hang(ctx,id,side,middle,half,lift)
-    local plan,space,bounds = ctx.level.plan,ctx.room.space,shape(ctx.objects,id).bounds
-    local deep = Walls.depth(plan,space,side.upright or false,side.at,middle-half,middle-half)
-    if deep==0 or deep~=Walls.depth(plan,space,side.upright or false,side.at,middle+half,middle+half) then return false end
+    local space,bounds = ctx.room.space,shape(ctx.objects,id).bounds
+    local deep = Hanging.depth(ctx.level,space,side,middle-half,middle+half)
+    if not deep then return false end
     local on = side.at+(side.nx+side.nz)*(deep+0.005-bounds.z+bounds.d/2)
     Furnish.put(ctx.level,ctx.objects,id,side.upright and on or middle,side.upright and middle or on,side.yaw,lift,nil,space)
     return true
@@ -81,6 +87,7 @@ end
 
 -- A stored arrangement replaces the loose furniture of its flat. Kitchen and bathroom always stay.
 function Furnish.level(level,objects)
+    level.pictures = {}
     lamp(level,objects)
     local rooms = {}
     for index,space in ipairs(level.plan.spaces) do
@@ -101,7 +108,8 @@ function Furnish.level(level,objects)
             end
         end
     end
-    Layouts.apply(level,objects,Furnish.put)
+    Layouts.apply(level,objects,Placing.put)
+    Hanging.level(level,objects,rooms)
 end
 
 return Furnish
