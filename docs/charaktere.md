@@ -134,7 +134,7 @@ Die [Haarbewegung](../games/linden/character/hair_motion.lua) verbindet Kopfwend
 
 - [Grip](../games/linden/character/grip.lua) blendet Arme, Handgelenke und Finger beider Grundkörper zwischen freier Bewegung, Smartphone, Tablet und Telefonat über. [Das Gerät](../games/linden/devices/prop.lua) folgt dem rechten Handgelenk. Nur die Haltung wird synchronisiert. Die Bildschirme in der 3D-Welt zeigen keine Nachrichten.
 - [Gait](../games/linden/character/gait.lua) steuert die Schritte über die zurückgelegte Strecke. Aus Beinlänge und Fußposition berechnet es Hüft- und Kniewinkel. Die Sohle rollt von der Ferse zum Ballen ab.
-- [Gesture](../games/linden/character/gesture.lua) steuert den Armschwung, die Handhaltung auf den Oberschenkeln und die Armbewegungen der [dreizehn Gesten](emotes.md). Beim [Tanzen](../games/linden/character/animation/step_touch.lua) folgen die Schritte demselben Takt wie die Arme.
+- [Gesture](../games/linden/character/gesture.lua) steuert den Armschwung, die Handhaltung auf den Oberschenkeln und die Armbewegungen der [Gesten und Tänze](emotes.md). Beim [Tanzen](../games/linden/character/animation/footwork.lua) folgen die Schritte demselben Takt wie die Arme.
 - [Expression](../games/linden/character/expression.lua) richtet Augen und Kopf zu sichtbaren Gesprächspartnern aus. Der Mund folgt dem Pegel der eigenen Aufnahme oder empfangener Opus-Daten. Die Bewegung unterscheidet keine einzelnen Sprachlaute.
 
 Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Gesichtsformen für Blinzeln, Mundöffnung, Lächeln und Brauen. Er passt dabei auch die Oberflächennormalen an. Diese Animationen benötigen keine zusätzlichen Netzwerkdaten.

@@ -163,7 +163,8 @@ function Motion:apply(player, time, actors, world)
     torso:hips(now, frame, gait, act)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
-    self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
+    local c, s, side, ahead = cos(self.yaw) * scale, sin(self.yaw) * scale, gait.side, gait.ahead
+    self.x, self.z = self.x + c * side - s * ahead, self.z - s * side - c * ahead
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
