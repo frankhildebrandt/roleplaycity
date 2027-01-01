@@ -9,7 +9,9 @@ local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
+local Plan = require("games.linden.klint.homes.plan")
 local Plates = require("games.linden.klint.homes.plates")
+local Stairs = require("games.linden.klint.homes.stairs")
 local Understair = require("games.linden.klint.homes.understair")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
@@ -166,10 +168,22 @@ local function stairs(self)
     Understair.build(self)
 end
 
+-- Nothing hangs in the middle of a stair, the wall between both lanes stands there. Its end carries the lamp instead.
+local function landings(self)
+    local b = self.building
+    for _,f in ipairs(self.plan.flights) do
+        if not b.exterior[f] then
+            self.lamps[#self.lamps+1] = {x=f.x,z=f.z-f.side*(Stairs.run+Flight.bracket),y=(self.y+b.heights[f.upper])/2+Flight.lamp,
+                space=Plan.at(self.plan,f.x,f.z-f.side*0.25),range=6,bracket=true}
+        end
+    end
+end
+
 local function lamps(self)
     for _,s in ipairs(self.plan.spaces) do
         local kind = Kinds[s.kind]
-        if not kind.closed and not kind.outdoor and s.kind~="lift" then
+        if s.kind=="stair" and #self.plan.flights>0 then landings(self)
+        elseif not kind.closed and not kind.outdoor and s.kind~="lift" then
             local long = math.max(s.x2-s.x1,s.z2-s.z1)
             local count = math.max(1,math.floor(long/7+0.5))
             for i=1,count do
@@ -186,7 +200,7 @@ end
 local function construct(b,number,parts)
     local plan = b.plans[number]
     local self = setmetatable({building=b,plan=plan,number=number,y=b.heights[number],clear=b:ceiling(number),
-        parts=parts,coats={},solids={},doors={},lamps={},seats={},items={}},Level)
+        parts=parts,coats={},faces={},solids={},doors={},lamps={},seats={},items={}},Level)
     for _,f in ipairs(plan.flights) do self.rising = b.heights[f.upper] end
     for _,space in ipairs(plan.spaces) do decks(self,space) end
     for _,e in ipairs(plan.walls) do
@@ -198,7 +212,8 @@ local function construct(b,number,parts)
     return self
 end
 
--- The visible boxes of one storey and the coats of its outer panes. Only a client that comes close asks for them.
+-- The visible boxes of one storey, the coats of its outer panes and the faces of its walls. Only a client that comes close
+-- asks for them.
 function Level.shape(b,number)
     local self = construct(b,number,{})
     for _,d in ipairs(self.plan.doors) do
@@ -206,7 +221,7 @@ function Level.shape(b,number)
         if x then self:part(x,self.y+Plates.above,z,Plates.width,Plates.height,0.018,enamel) end
     end
     inset(self.parts,self.plan.walls)
-    return self.parts,self.coats
+    return self.parts,self.coats,self.faces
 end
 
 -- Colliders, doors, lamps and furniture of one storey, all from its rectangles.
