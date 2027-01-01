@@ -14,6 +14,8 @@ In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnunge
 
 Um den ganzen Süden und Osten von The Breakers zieht sich ein knapp 900 m langer Sandstrand, vom Kap unterhalb des Belmont Drive bis zu den Felsen an der Net Loft Road. In der Mitte liegt der Badestrand **South Sands**. Auf der Karte steht er unter Unterhaltung. Zu Fuß führt der Holzsteg zwischen 16 und 18 South Reach vom Gehweg über die Düne auf das Sonnendeck. Dort stehen zwei Umkleiden und die Strandbar **Sandglass** mit Wasser, Kaffee, Cola, Bier und Gebäck. Am Ende der Rampe beginnt der Sand mit zwölf Liegen und der Doppeldusche. Auf die Liegen kannst du dich [mit **E** legen](liegen.md). Der Strand fällt überall flach ins Meer ab, du kannst an jeder Stelle hinein und wieder heraus. Abseits der Bucht bleibt er naturbelassen mit Dünengras und einzelnen Felsen.
 
+Am Westkap liegt **Tidebound**, ein Ort zum Heiraten. Auf der Karte steht er unter Unterhaltung. Zu Fuß biegst du an der Breaker Street beim flachen Namensstein auf den Holzsteg ab, er führt über die Wiese zum Festdeck. Dort stehen die lange Tafel, eine Theke mit Getränken und Gebäck, die Torte und eine Tanzfläche unter Lichterketten. Eine Rampe führt weiter auf das Trauungsdeck über der Brandung. 36 Stühle stehen dort im Bogen um das Paar, dahinter geht abends die Sonne unter. Hingesetzt wird sich wie überall mit **E**. Brautmode gibt es bei [Vellum Bridal](#geschäfte-und-werkstätten).
+
 | Viertel | Orientierung |
 | --- | --- |
 | Little China | Pier Road in Mist Wharf, nahe Pier Coffee |

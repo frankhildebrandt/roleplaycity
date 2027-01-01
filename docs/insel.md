@@ -161,6 +161,14 @@ Der Sand und der Meeresboden davor bleiben unter 20° Gefälle. Ab der Wasserlin
 
 Der [Verlauf des Stegs](../games/linden/klint/beach/path.lua) bestimmt zugleich die begehbare Höhe, das Gelände darunter und die [gezeichneten Dielen](../games/linden/klint/beach/boards.lua). Plätze für Liegen, Umkleiden, Lampen und Bar stehen in [site.lua](../games/linden/klint/beach/site.lua). `test klint_beach` misst das Gefälle und läuft vom Gehweg bis zum Schwimmen und zurück, gerade und schräg, und einmal den ganzen Strand entlang. `check3d klint_beach` speichert Bilder unter `build/klint_beach`.
 
+#### Tidebound am Westkap
+
+Zwei runde Decks greifen wie ein Ringpaar ineinander. [site.lua](../games/linden/klint/tides/site.lua) legt Mitte, Radius und Höhe beider Decks fest, gerechnet in U entlang des Ufers und V zur See. Aus [plan.lua](../games/linden/klint/tides/plan.lua) kommen die begehbare Höhe und der Steg, den [grounds.lua](../games/linden/klint/tides/grounds.lua) in Wiese und Sand bettet. Steg und Dielen nutzen dieselben Bausteine wie South Sands, [boardwalk.lua](../games/linden/klint/beach/boardwalk.lua) und [planks.lua](../games/linden/klint/beach/planks.lua).
+
+Das Trauungsdeck steht auf Pfählen im Wasser. Darunter ist es für Figuren geschlossen, damit niemand durch die Dielen auftaucht. Die Stühle stehen in [seats.lua](../games/linden/klint/tides/seats.lua). Ändert sich dort die Tafel, muss auch die Lage der Teller im [Modell](../examples/gezeiten/README.md) mit.
+
+`test klint_tides` geht von der Breaker Street bis zum Traubogen, setzt sich auf jeden Stuhl und schwimmt um das Deck. `check3d klint_tides` speichert Bilder unter `build/klint_tides`.
+
 Mit `./build/roleplaycity test klint` Straßen, Brücken, Hochstraßen und Gebäude prüfen. `test klint_ferry` prüft die Hin- und Rückfahrt mit zwei lokalen Clients. `test klint_airport` prüft die Ankunft bei Vollbelegung, die Einzäunung, die Läden, den Geldautomaten, die Dienstwege, den Sicherheitsscanner und den Entzug der Whitelist. `check3d klint_security` speichert die Kontrolle mit Alarm und Markierung unter `build/security-*.png`. `test doors` prüft die Durchgänge in beiden Richtungen. `check3d klint` und `check3d klint_map` speichern Spielansichten und Karte unter `build/klint`.
 
 Für eine eigenständige, zoombare Planungskarte aus den aktuellen Daten im Projektordner `luajit scripts/island/export.lua build/Inselkarte.html` ausführen. Die HTML-Datei läuft offline. Sie ist eine Planungshilfe, Änderungen an der Welt erfolgen in Lua oder in der Bauansicht.

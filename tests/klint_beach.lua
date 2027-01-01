@@ -6,6 +6,7 @@ local Plan = require("games.linden.klint.plan")
 local Path = require("games.linden.klint.beach.path")
 local Site = require("games.linden.klint.beach.site")
 local Bar = require("games.linden.klint.beach.bar")
+local Tides = require("games.linden.klint.tides.plan")
 local dt = require("engine.simulation").dt
 local world = require("engine.world").new(Game.layout)
 local radius = Game.radius
@@ -104,10 +105,10 @@ swim("running",{{882,13062}},{{882,13008}},true)
 swim("diagonal west",{{880,13012},{852,13056}},{{905,13012}},true)
 swim("diagonal east",{{884,13012},{912,13056}},{{860,13014}},false)
 
--- Follow the dry sand from Belmont Drive around the south and the east, then swim from both far ends.
+-- Follow the dry sand from the west behind Tidebound and around the south and the east, then swim from both far ends.
 local shoreline = {
-    {640,12962},{690,12972},{744,12942},{790,12992},{830,13016},{882,13012},{940,13022},{984,13012},{1008,12980},
-    {1040,12918},{1106,12868},{1190,12872},{1244,12836},{1268,12772},{1246,12736},
+    {612,12956},{636,12945},{668,12956},{690,12972},{744,12942},{790,12992},{830,13016},{882,13012},
+    {940,13022},{984,13012},{1008,12980},{1040,12918},{1106,12868},{1190,12872},{1244,12836},{1268,12772},{1246,12736},
 }
 local wanderer = guest(unpack(shoreline[1]))
 for i,point in ipairs(shoreline) do
@@ -184,7 +185,7 @@ local function sounds()
         for z=12670,13060,3 do
             local _,cover = Terrain.sample(x,z)
             local boarded = Path.near(x,z) and Path.nearest(x,z)<=0
-            if boarded or cover=="sand" and not Path.near(x,z) then
+            if boarded or cover=="sand" and not Path.near(x,z) and not Tides.height(x,z) then
                 local kind = ground(world,x,z,world:height(x,z),0,true,dry)
                 assert(kind==(boarded and "wood" or "sand") or kind=="wet" and Terrain.height(x,z)<Terrain.sea+0.22,
                        ("%d / %d sounds like %s"):format(x,z,kind))

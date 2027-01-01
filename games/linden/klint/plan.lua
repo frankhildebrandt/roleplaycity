@@ -63,6 +63,7 @@ stop(Plan.leisure, "klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -2
 
 local beach = require("games.linden.klint.beach.site")
 add(Plan.leisure, beach)
+add(Plan.leisure, require("games.linden.klint.tides.site"))
 
 stop(Plan.districts, "klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 

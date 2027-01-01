@@ -1,4 +1,5 @@
 local Path = require("games.linden.klint.beach.path")
+local Tides = require("games.linden.klint.tides.grounds")
 local Harbour = require("games.linden.klint.harbour")
 local min,max,abs,sin = math.min,math.max,math.abs,math.sin
 local Grounds = {left=540,right=1330,top=12660,bottom=13140,x=882,sea=-3}
@@ -58,6 +59,7 @@ function Grounds.sample(x,z,d,edge,gap,y,cover)
     local w = max(dune,band)
     y = y+(profile(x,z,d,dune)-y)*w
     if w>(d<9 and 0.95 or 0.5) then cover = "sand" end
+    if Tides.near(x,z) then return Tides.bed(x,z,y,cover) end
     if not Path.near(x,z) then return y,cover end
     y,gap = bedded(x,z,y)
     return y,gap<1.1 and "sand" or cover
