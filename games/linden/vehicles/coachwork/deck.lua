@@ -18,6 +18,7 @@ end
 
 local function edge(body, columns, front)
     local rows, pieces, near = {}, body:steps(3, 1), body.near
+    local narrow = math.min(1, 0.06 / body.hull.ledge(body.shape.front))
     for i, column in ipairs(columns) do
         if front and near and i > #columns - #Joint.full + 1 then break end
         rows[i] = {}
@@ -26,7 +27,7 @@ local function edge(body, columns, front)
             rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
         end
         if front and near then
-            for k, step in ipairs({{0,Joint.floor}, {0.05,Joint.floor}, {0.18,0}}) do
+            for k, step in ipairs({{0,Joint.floor}, {0.05*narrow,Joint.floor}, {0.18*narrow,0}}) do
                 table.insert(rows[i], k+1, {column.high, step[1], sink = step[2]})
             end
         end

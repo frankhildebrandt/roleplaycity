@@ -117,13 +117,14 @@ function Flank.lines(body)
             path[i] = {z[1] + (z[2]-z[1])*(y-s.sill)/(s.belt-s.sill), y}
         end
         Joint.ribbon(body, "wall", path, {-half, 0})
+        if s.soft then return end
         local foot, head = hull:locate(x[1], s.belt), hull:locate(x[2], s.lintel)
         Joint.ribbon(body, "house", {{foot, 0}, {head, 1}}, {-half/(hull.heel-s.cabin.cowl-s.cabin.post), 0})
     end
     for i, door in ipairs(s.doors) do
         local p = door.pane
         if i == 1 then upright(door.front, p) end
-        upright(door.rear, {p[3], p[4]})
+        upright(door.rear, p and {p[3], p[4]})
         Joint.ribbon(body, "wall", {{door.front[1], s.sill}, {door.rear[1], s.sill}}, {0, half})
     end
 end

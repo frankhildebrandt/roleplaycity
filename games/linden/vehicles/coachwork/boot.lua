@@ -36,7 +36,8 @@ local function border(body, rims, side)
     return places, corner
 end
 
--- The boot: its lid, the metal on both sides and the shelf in front of the rear window.
+-- The boot: its lid, the metal on both sides and the shelf in front of the rear window. An open car has the lid of its
+-- soft top in place of the shelf, see open/cover.lua.
 return function(body, flank, tail)
     local s, hull, gate = body.shape.boot, body.hull, body.shape.gate.side
     local outer, gap = gate[#gate][2], body:steps(Joint.edge, 0)
@@ -53,6 +54,7 @@ return function(body, flank, tail)
         if body.near then table.insert(rows[i], 2, mix(a, rows[i][2], 0.5)) end
     end
     body:skin("deck", rows, body.paint, true)
+    if body.shape.soft then return end
     local count = body:steps(8, 2)
     for i = 0, count do
         local share = 1 - i/count

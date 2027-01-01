@@ -30,13 +30,16 @@ local function cushion(body, from, to, up, leather, cloth)
 end
 
 -- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
--- backrests downwards. The model names half the width of the bench and its floor point. Its
+-- backrests downwards. A roadster has "sport" seats in one piece and no bench. Other models name half the width of the bench and its floor point. Its
 -- cushion ends behind the front seats.
 function Seats.build(body)
     local spec, s = body.spec, body.shape.seats
     local x, y, z = -spec.seatX, spec.seatY, spec.seatZ
     local leather, cloth = s.leather, s.cloth
     cushion(body, {x,y+0.372,z+0.17, 0.262,0.096}, {x,y+0.386,z-0.345, 0.262,0.088}, {1,0}, leather, cloth)
+    if s.sport then
+        return cushion(body, {x,y+1.3,z+0.235, 0.15,0.05}, {x,y+0.45,z+0.14, 0.268,0.08}, {0.11,-0.99}, leather, cloth)
+    end
     cushion(body, {x,y+1.095,z+0.212, 0.228,0.06}, {x,y+0.45,z+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
     cushion(body, {x,y+1.31,z+0.23, 0.15,0.045}, {x,y+1.14,z+0.214, 0.17,0.058}, {0.08,-1}, leather, cloth)
     if body.near then

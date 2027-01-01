@@ -15,15 +15,23 @@ local function section(body)
             {-0.66,0.872, metal}, {-0.663,0.865, leather}, {-0.672,0.79, dark}, {-0.73,0.69, dark}, {-0.85,0.62}}
 end
 
+-- How far the dashboard reaches to the side. Above the belt the pillars of the windscreen lean in.
+local function reach(body, y, z)
+    local s, hull = body.shape, body.hull
+    if y <= s.belt then return s.lining end
+    local v, t = hull:locate(z, y)
+    return math.min(s.lining, hull:at("house", v, t, 0.036)[1])
+end
+
 -- The middle of the dashboard comes a little closer than its ends.
 local function dashboard(body)
     local spec, profile, rows, count = body.spec, section(body), {}, body:steps(6, 1)
     for i = 0, count do
-        local x = body.shape.lining * i/count
         rows[i+1] = {}
         for k, p in ipairs(profile) do
             local bow = k > 1 and 0.035*(1 - math.cos(math.pi/2 * i/count)) or 0
-            rows[i+1][k] = {x, spec.seatY + p[2], spec.seatZ + p[1] - bow}
+            local y, z = spec.seatY + p[2], spec.seatZ + p[1]
+            rows[i+1][k] = {reach(body, y, z) * i/count, y, z - bow}
         end
     end
     body:grid(rows, function(_, k) return profile[k][3] end)
@@ -79,11 +87,12 @@ local function mirror(body)
     body.g:box(0, p[2]+0.04, p[3]+0.05, 0.022, 0.05, 0.03, dark)
 end
 
--- The wall before the feet, which meets the lining of the doors at both ends.
+-- The wall before the feet, which meets the lining of the doors at both ends. It gives way to a wheel at full lock.
 local function footwell(body)
     local spec, s = body.spec, body.shape
     local x, z, low, high = s.lining, 0.051 - spec.axle + spec.radius, spec.seatY + 0.2, s.belt - 0.03
-    body:grid({{{0,low,z}, {0,high,z}}, {{x,low,z}, {x,high,z}}, {{x,low,s.cabin.cowl+s.cabin.post}, {x,high,s.cabin.cowl+s.cabin.post}}}, dark, true)
+    local inner, deep = spec.track - 0.18, z - 0.065
+    body:grid({{{0,low,deep}, {0,high,deep}}, {{inner,low,deep}, {inner,high,deep}}, {{x,low,z}, {x,high,z}}, {{x,low,s.cabin.cowl+s.cabin.post}, {x,high,s.cabin.cowl+s.cabin.post}}}, dark, true)
 end
 
 function Cockpit.build(body)
