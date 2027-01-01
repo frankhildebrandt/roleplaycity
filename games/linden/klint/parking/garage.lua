@@ -137,20 +137,4 @@ function Garage.rampTracks(k)
     end
 end
 
--- Recess the office tower behind the limestone rim of the Pilot Avenue podium.
-function Garage.tower(k)
-    local base = 4*pitch
-    k:box(0,35.2,0,29,45.6,27,M.glass+0x31434b)
-    for i=0,12 do
-        k:box(0,base+3.8*i,0,29.4,0.61,27.4,concrete)
-    end
-    for s=-1,1,2 do
-        for i=-5,5 do
-            k:box(i*2.83,35.2,s*13.56,0.32,45.6,0.46,steel)
-            k:box(s*14.56,35.2,i*2.6,0.46,45.6,0.32,steel)
-        end
-    end
-    k:box(0,59.25,0,19,2.48,13,steel)
-end
-
 return Garage

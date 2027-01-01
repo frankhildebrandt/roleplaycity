@@ -46,13 +46,12 @@ function Civic.draw(g,cell,detail)
     local k = Frame.new(g,origin,s,detail)
     Shell.draw(k,s)
     Skyline[s.rooms](k,s)
-    if detail>1 then return end
-    for _,b in ipairs(s.floors) do
+    for _,b in ipairs(detail<2 and s.floors or {}) do
         local floor = k:at(0,b.y-s.y,0)
         for _,part in ipairs(b.parts) do floor:box(unpack(part)) end
         Stairs.draw(floor,b)
     end
-    g:wallUV(first,s.x-origin.x,s.y,s.z-origin.z,s.w,s.d)
+    if detail<3 then g:wallUV(first,s.x-origin.x,s.y,s.z-origin.z,s.w,s.d) end
 end
 
 function Civic.label(fonts,cell)

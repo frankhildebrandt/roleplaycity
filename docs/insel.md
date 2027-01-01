@@ -136,7 +136,7 @@ Die [Testszene](../tests/bench_objects.lua) stellt zehn Seehäuser und 100 bzw. 
 
 ## Weitere Inseln
 
-Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/klint/ferry.lua) nach Mist Wharf. Am landseitigen Rand der Schranke mit **E** übersetzen. Die Aktion versetzt die Figur serverseitig direkt an den gegenüberliegenden Anleger. Fahrzeuge bleiben zurück. Einen anderen Reiseweg zwischen den Inseln gibt es nicht. Für Sandö ist westlich von Lindenholm weiterhin ein Gebiet um X −11.520 / Z −700 [reserviert](../games/linden/island/atlas.lua).
+Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/klint/ferry.lua) nach Mist Wharf. Am landseitigen Rand der Schranke mit **E** übersetzen. Die Aktion versetzt die Figur serverseitig direkt an den gegenüberliegenden Anleger. Fahrzeuge bleiben zurück. Einen anderen Reiseweg zwischen den Inseln gibt es nicht. In Mist Wharf warten die Fahrgäste auf dem gepflasterten [Anleger](../games/linden/klint/wharf/init.lua) unter einem offenen Dach oder auf den Bänken am Kai. Für Sandö ist westlich von Lindenholm weiterhin ein Gebiet um X −11.520 / Z −700 [reserviert](../games/linden/island/atlas.lua).
 
 ### Klint
 

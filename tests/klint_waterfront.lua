@@ -84,12 +84,14 @@ local function quay(x,z,nx,nz)
     assert(world.terrain.blocked(x-nx,z-nz),where)
 end
 
-quay(420,11520,0,1) -- Mist Wharf
+-- The railing at Mist Wharf stops passengers before the coping ends. The other quays stay open.
+local guest = approach(422,11523,0,-1,3)
+assert(guest.z>11520.5 and guest.z<11521 and not guest.wading,guest.z)
 quay(-375,12000,1,0) -- Cinder Works
 quay(1154,11718.6,-11/math.sqrt(1021),30/math.sqrt(1021)) -- Ashbank
 quay(-450.4375,12749.59375,1,0) -- Ironhook
-assert(not Collision.blocked(fleet,{},420,0,11522,0))
-assert(Collision.blocked(fleet,{},420,0,11521,0))
+assert(not Collision.blocked(fleet,{},-373,0,12000,math.pi/2))
+assert(Collision.blocked(fleet,{},-374,0,12000,math.pi/2))
 
 -- Keep the ferry queue, freight gantry lane and both sides of the slip accessible.
 walk(408,11555,408,11523)

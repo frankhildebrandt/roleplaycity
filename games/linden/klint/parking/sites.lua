@@ -1,7 +1,7 @@
 -- Local +Z points towards the public road. The two garages both face south.
 local Sites = {
     {address="17 Civic Avenue",x=245,z=11949,w=34,d=32,road=27,floors=3,tint=0x187577},
-    {address="11 Pilot Avenue",x=437,z=12237,w=34,d=32,road=27,floors=4,tint=0x35578b},
+    {address="11 Pilot Avenue",x=437,z=12237,w=34,d=32,road=27,floors=4,tint=0x35578b,seed=61647},
     {address="4 Beacon Drive",x=341,z=11619,w=34,d=32,road=27,yaw=math.pi,pairs=8},
     {address="2 East Cut Avenue",x=-235,z=11907.5,w=35,d=33,road=27.5,yaw=math.pi,pairs=8},
     {address="30 East Cut Avenue",x=1051,z=11907.5,w=36,d=33,road=27.5,yaw=math.pi,pairs=7},

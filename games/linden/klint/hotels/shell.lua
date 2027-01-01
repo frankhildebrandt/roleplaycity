@@ -1,6 +1,8 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
 local Crowns = require("games.linden.klint.towers.crowns")
+local Designs = require("games.linden.klint.towers.designs")
+local District = require("games.linden.klint.towers.district")
 local Facade = require("games.linden.klint.towers.facade")
 local Plan = require("games.linden.klint.towers.plan")
 local steel = M.iron+0x303436
@@ -9,33 +11,35 @@ local steel = M.iron+0x303436
 local skin = 0.46
 local core = 4.62
 
--- The colour of the house, deeper than on its canopy because it covers whole floors.
-local function deep(color)
-    local function half(shift) return math.floor(math.floor(color/shift)%256*0.55)*shift end
-    return half(65536)+half(256)+half(1)
+-- The design of the lot in the colours of the hotel. Other measures belong to this part of the facade.
+local function dressed(s,more)
+    for key,value in pairs(s.coat) do more[key] = value end
+    more.rise,more.plant = s.pitch,false
+    return Designs.dressed(District.design(s),more)
 end
 
-local function dressed(s,order,more)
-    local dark = deep(s.tint)
-    return setmetatable(more,{__index={order=order,wall=M.exterior(M.plaster)+s.face,spandrel=dark,bars=dark,
-trim=M.exterior(M.plaster)+s.face,rise=s.pitch,deep=0.3,plant=false}})
+-- One bay per guest room. A curtain wall puts two panes between its ribs.
+local function front(s)
+    local bay = (s.width-core)/s.rooms
+    local style = dressed(s,{corner=0,pier=0.6,head=0.5,pitch=bay})
+    if style.order=="curtain" then style.pitch,style.group,style.every = bay/2,2,2 end
+    return style
 end
 
 local function corner(k,x,z,low,high,color)
     k:box(x,(low+high)/2,z,0.7,high-low,0.7,color)
 end
 
--- Guest rooms lie behind a frame with one pier per window. The lift and the closed ends carry slim windows between piers.
+-- Guest rooms lie behind the front and the rear. The lift and the closed ends follow the plain measures of the design.
 local function tower(k,s,roof)
     local w,d,low = s.width,s.depth,s.podium
-    local rooms = dressed(s,"grid",{sill=0.4,pier=0.45,pitch=(w-core)/s.rooms})
-    local ends = dressed(s,"piers",{sill=0.4,pier=0.9,pitch=3,corner=1.2,head=0.9})
+    local ends = dressed(s,{})
     local painted = k.detail<2 and low+(s.rows-6)*s.pitch or low+s.rows*s.pitch
     local u,v,left = w/2+skin,d/2+skin,core-w/2-0.22
     Facade.plan(k,{
         {a={left-0.23,d/2+0.23},b={w/2,d/2+0.23},first=0,last=0},
         {a={w/2,-d/2-0.23},b={left-0.23,-d/2-0.23},first=0,last=0},
-    },low,painted,rooms)
+    },low,painted,front(s))
     Facade.plan(k,{
         {a={-u,v},b={left,v},first=0,last=0},{a={left,-v},b={-u,-v},first=0,last=0},
         {a={u,v},b={u,-v},first=0,last=0},{a={-u,-v},b={-u,v},first=0,last=0},
@@ -50,19 +54,20 @@ end
 local function crown(k,s,roof)
     local w,d,low = s.width,s.depth,s.heights[1]
     local h,count = roof-low,s.rooms/2
-    local span,face = (w-core)/count,M.exterior(M.plaster)+s.face
+    local span,style = (w-core)/count,front(s)
+    local post = style.order=="piers" and style.wall or style.bars
     for side=-1,1,2 do
         local z = side*d/2
         k:box(side*(w/2+0.07),low+h/2,0,0.15,h,d,s.face)
         k:box(2.09-w/2,low+h/2,z,core,h,0.28,s.face)
         for i=0,count do
             local x = 4.4-w/2+i*span
-            k:box(x,low+h/2,z,0.45,h,0.45,face)
-            if i<count then k:box(x+span/2,low+h/2,z+side*0.1,0.45,h,0.25,face) end
+            k:box(x,low+h/2,z,0.45,h,0.45,post)
+            if i<count then k:box(x+span/2,low+h/2,z+side*0.1,0.45,h,0.25,post) end
         end
         for _,y in ipairs(s.heights) do
-            k:box(0,y+0.36,z,w,0.9,0.33,face)
-            k:box(0,y+2.99,z,w,0.42,0.34,face)
+            k:box(0,y+0.36,z,w,0.9,0.33,style.spandrel)
+            k:box(0,y+2.99,z,w,0.42,0.34,style.spandrel)
             k:box(2.09,y+1.82,z,w-core,1.98,0.02,M.pane+0xbcced2)
         end
     end
@@ -85,8 +90,8 @@ return function(g,cell,s,detail,fine)
     if detail>=2 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
     if s.podium>5 then
         Facade.plan(k,Plan.edges(Plan.rect(s.w,s.d)),4.12,s.podium-0.31,
-            dressed(s,"piers",{sill=0.38,pier=0.9,pitch=3,corner=1.2,head=0.6}))
-        Crowns.parapet(k,Plan.rect(s.w,s.d),s.podium,M.exterior(M.plaster)+s.face)
+            dressed(s,{head=0.6}))
+        Crowns.parapet(k,Plan.rect(s.w,s.d),s.podium,s.coat.trim)
     end
     local roof = s.h-0.39
     tower(k,s,roof)

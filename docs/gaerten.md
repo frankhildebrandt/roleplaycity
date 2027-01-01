@@ -65,7 +65,7 @@ Der [Abstandstest](../tests/gardens/clearance.lua) prüft Wege einschließlich
 ihrer Einfassungen, Straßen, Fahrzeugplätze, Sitzplätze, Türen und Objekte.
 Um jeden der sieben Tankstellenmittelpunkte bleiben mindestens 25 m bis zum
 nächsten neuen Grundstück einschließlich seiner Zufahrt frei. Der
-[Zugangstest](../tests/gardens/access.lua) prüft 1 620 Türvorbereiche, drei
+[Zugangstest](../tests/gardens/access.lua) prüft 1 653 Türvorbereiche, drei
 Gehlinien pro Tor, vier Landmarkenzugänge und die Motelzufahrt. An 84
 [Kreuzungen und Einmündungen](../tests/gardens/junctions.lua) werden Sichtlinien
 zwischen den je zehn Meter entfernten Zufahrten geprüft.

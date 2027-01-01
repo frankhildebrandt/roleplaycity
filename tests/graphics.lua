@@ -44,6 +44,7 @@ if arg[2] == "vertex_paint" then return require("tests.vertex_paint_graphics") e
 if arg[2] == "photo_pixels" then return require("tests.photo_pixels") end
 if arg[2] == "readback" then return require("tests.readback") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
+if arg[2] == "wohnblock" then return require("tests.blocks_graphics") end
 if arg[2] == "lod" then return require("tests.lod_graphics") end
 if arg[2] == "alleys" then return require("tests.alleys_graphics") end
 if arg[2] == "gardens" then return require("tests.gardens_graphics") end

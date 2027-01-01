@@ -2,7 +2,7 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local Materials = require("games.linden.scenery.materials")
 local facade = require("games.linden.scenery.facade")
 local function ignore() end
-local mesh = {tube = ignore, oval = ignore, rooms = 0, framed = 0, plain = 0}
+local mesh = {tube = ignore, oval = ignore, plant = ignore, still = ignore, rooms = 0, framed = 0, plain = 0}
 
 function mesh:box(_, _, _, _, _, _, color)
     assert(not Materials.isPane(color), "Facade glass must use a single outward face")

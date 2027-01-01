@@ -1,9 +1,10 @@
+local Eaves = require("games.linden.klint.houses.eaves")
 local M = require("games.linden.scenery.materials")
 local iron, zinc = M.iron+0x343b3c, M.iron+0x6a6e69
 local brick, timber = M.exterior(M.brick)+0x69382e, M.exterior(M.planks)+0x634637
 
-local function cistern(k, b)
-    local x, y, z = -b.w*0.24, b.h, b.d*0.18
+local function cistern(k, b, y)
+    local x, z = -b.w*0.24, b.d*0.18
     local sides = k.detail == 0 and 28 or k.detail == 1 and 16 or 8
     k:tube(x,y+2,z, x,y+5.9,z, 1.77,1.77,sides,timber)
     k:tube(x,y+5.9,z, x,y+7.13,z, 1.93,0,sides,zinc)
@@ -41,7 +42,7 @@ local function chimney(k, b)
 end
 
 return function(k, b, color)
-    local w, d, y = b.w, b.d, b.h
+    local w, d, y = b.w, b.d, Eaves.draw(k, b, color)
     if b.style == "mill" then
         if b.seed%3 ~= 0 then chimney(k, b) end
         for i = -1, 1 do
@@ -49,7 +50,7 @@ return function(k, b, color)
         end
         return
     end
-    if b.style ~= "estate" and b.seed%4 == 1 then cistern(k, b) end
+    if b.style ~= "estate" and b.seed%4 == 1 then cistern(k, b, y) end
     local x, z = w*0.16, -d*0.19
     k:box(x,y+1.25,z, 4.2,2.5,5, color)
     if k.detail > 1 then return end

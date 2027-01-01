@@ -1,29 +1,12 @@
 local Materials = require("games.linden.scenery.materials")
 local patina = require("games.linden.scenery.buildings.patina")
 local Wall = require("games.linden.scenery.buildings.wall")
+local balcony = require("games.linden.scenery.buildings.balcony")
 local Homes = {}
-local walls = Materials.palette(Materials.plaster, {0xdba77e, 0xdec89e, 0xe9d9c0, 0xd0985c, 0xa2b4a1})
-table.insert(walls, 3, Materials.brick + 0xbc7360)
+local walls = require("games.linden.scenery.buildings.render")
 local timber = Materials.palette(Materials.planks, {0x92563d, 0xad7047, 0x7d4d39})
 local shutters = Materials.palette(Materials.planks, {0x38695b, 0x975040, 0x466278})
 local clay = Materials.roof + 0x9f5441
-local panes = Materials.palette(Materials.glass, {0x587787, 0x446174, 0x668894, 0x496471})
-
-local function balcony(k, x, y, z, width, depth, color)
-    k:box(x, y, z + depth / 2, width, 0.19, depth, color)
-    if k.detail > 0 then
-        k:panel(x, y + 0.48, z + depth, width, 0.9, color)
-        return
-    end
-    k:box(x, y + 0.89, z + depth, width, 0.15, 0.13, color)
-    for s = -1, 1, 2 do
-        k:box(x + s * (width / 2 - 0.06), y + 0.89, z + depth / 2, 0.12, 0.13, depth, color)
-    end
-    local count = math.ceil(width / 0.48)
-    for i = 0, count do
-        k:box(x + (i / count - 0.5) * (width - 0.14), y + 0.47, z + depth, 0.1, 0.87, 0.1, color)
-    end
-end
 
 -- Each elevation keeps its windows, so none of them vanishes while the player walks away.
 local function distantCottage(k, width, depth, eave, color)
@@ -95,76 +78,6 @@ function Homes.cottage(k, b)
         k:box(s * (cabin and width * 0.38 or 1.38), post / 2, z + 0.73, 0.18, post, 0.18, wood)
         for i = -1, 1, 2 do
             k:box(s * width * 0.28 + i * 1.17, 1.68, z + 0.07, 0.42, 1.79, 0.1, wood)
-        end
-    end
-end
-
-local function distantBlock(k, w, d, eave, color, floors)
-    local step = (eave - 3.8) / floors
-    for s = -1, 1, 2 do
-        local z = s * d / 2
-        local front = Wall.new(k, w, z, color)
-        local side = Wall.new(k, d, s * w / 2, color, true)
-        front:row(1.85, 3.7, 1, 0, w - 0.5, k.iron)
-        for i = 1, floors do
-            local y = 3.8 + (i - 0.5) * step
-            front:framed(y, 1.68, 5, w * 0.189, 1.92, function(x, column)
-                local pane = panes[(i + k.b.seed + column) % #panes + 1]
-                return k:windowColor(x, y, z, pane)
-            end)
-            side:framed(y, 1.68, 3, d * 0.28, 1.78, k.glass)
-        end
-        front:fill(eave)
-        side:fill(eave)
-    end
-end
-
-function Homes.block(k, b)
-    local w, d = b.w * 0.92, b.d * 0.87
-    local flat = b.seed % 3 == 0
-    local eave = b.h - (flat and 1.6 or 3.2)
-    local wall, tiles = patina(b, walls[b.seed % #walls + 1], b.seed % 4 == 1 and clay or k.slate)
-    if flat then
-        k:box(0, eave, 0, w + 0.5, 0.55, d + 0.5, Materials.asphalt + 0x425665)
-        k:box(-w * 0.15, eave + 0.8, 0, w * 0.51, 1.6, d * 0.74, Materials.concrete + 0x877b72)
-    else
-        local alongX = b.seed % 3 == 2
-        k:gable(0, 0, w + 0.5, d + 0.5, eave, b.h, wall, tiles, alongX)
-        if not alongX and k.detail <= 1 then
-            k:window(0, eave + 1.2, d / 2 + 0.25, 1.57, 1.48, k.glass)
-        end
-    end
-    local floors = math.floor((eave - 3.8) / 3 + 0.5)
-    if k.detail >= 2 then return distantBlock(k, w, d, eave, wall, floors) end
-    k:body(w, d, eave, wall)
-    local step = (eave - 3.8) / floors
-    for s = -1, 1, 2 do
-        local z = s * d / 2
-        k:panel(0, 1.85, z + s * 0.03, w - 0.5, 3.7, k.iron)
-        for i = 1, floors do
-            local y = 3.8 + (i - 0.5) * step
-            for j = -2, 2 do
-                local pane = panes[(i + b.seed + j) % #panes + 1]
-                local x = j * w * 0.189
-                k:window(x, y, z, 1.92, 1.68, pane)
-                if s == 1 and math.abs(j) == b.seed % 2 + 1 then
-                    balcony(k, x, y - 1.05, z, 2.86, d * 0.064, k.iron)
-                end
-            end
-            for j = -1, 1 do
-                k:framed(s * (w / 2 + 0.06), y, j * d * 0.28, 1.78, 1.68, k.glass, true)
-            end
-        end
-    end
-    k:box(0, 3.7, 0, w + 0.42, 0.33, d + 0.54, k.trim)
-    k:door(0, d / 2, 2.15, 2.9, Materials.planks + 0x71463d)
-    for s = -1, 1, 2 do
-        k:box(w * 0.48 * s, eave / 2, d / 2, 0.48, eave, 0.28, k.trim)
-        k:panel(w * 0.275 * s, 1.99, d / 2 + 0.064, w * 0.344, 2.47, k.glass)
-        k:panel(w * 0.275 * s, 1.99, -d / 2 - 0.064, w * 0.344, 2.47, k.glass)
-        k:panel(w * 0.5 * s + s * 0.052, 1.99, 0, d * 0.82, 2.47, k.glass, true)
-        if k.detail == 0 then
-            for j = 1, 2 do k:box((0.125 + 0.1 * j) * w * s, 1.97, d / 2 + 0.1, 0.11, 2.63, 0.11, k.iron) end
         end
     end
 end

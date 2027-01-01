@@ -52,7 +52,9 @@ Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen
 
 - `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest.
 - `district.lua` verteilt sie in Crown Point auf die Grundstücke: Nachbarn unterscheiden sich in Bauart und Farbton, und am Wasser stehen
-  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses.
+  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses. Hotels tragen die Bauart
+  ihres Grundstücks in eigenen Farben (`coat` in [sites.lua](../games/linden/klint/hotels/sites.lua)). Auch der Büroturm über
+  dem Parkhaus 11 Pilot Avenue folgt seinem Grundstück.
 - `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
 - `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
 - `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
@@ -63,6 +65,21 @@ Sprossen gehören in den Shader, nicht in die Geometrie. Auf 300 bis 500 Metern 
 breit, und schmalere Teile flimmern. Der Shader geht deshalb in der Ferne zum mittleren Glasanteil der Scheibe über.
 Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in seinen Mittelwert über.
 `klint_skyline` prüft Fenster, Umriss, Nachbarschaft und die Zahl der Dreiecke.
+
+### Niedrigere Häuser
+
+Die Häuser der übrigen Viertel teilen sich drei Mittel:
+
+- `field` in [masonry.lua](../games/linden/klint/houses/masonry.lua) setzt Brüstungsfelder zwischen die Fenster
+  zweier Geschosse. Zusammen stehen sie in hohen Schlitzen zwischen breiten Lisenen in der Hausfarbe. Das kostet kaum
+  Dreiecke, weil die Wand dazwischen ein durchgehender Streifen ist.
+- `belt` legt alle paar Geschosse ein Gesims um Häuser ohne Lisenen.
+- [eaves.lua](../games/linden/klint/houses/eaves.lua) schließt das Dach mit Attika, Kranzgesims oder erhöhtem
+  Mittelfeld ab. Hohe Wohnhäuser enden in ein oder zwei zurückgesetzten Geschossen. Die Dachkante ist auf jeder
+  Detailstufe gleich.
+
+Der Wohnturm 24 Ravenmere Drive trägt auch auf den geschlossenen Etagen Balkone
+([stacks.lua](../games/linden/klint/houses/stacks.lua)). `klint_eaves` prüft Dachkanten und Balkone.
 
 ## Rahmen, Sprossen und Gardinen
 

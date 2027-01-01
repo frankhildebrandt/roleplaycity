@@ -1,4 +1,5 @@
 local Port = require("games.linden.klint.ferry_port")
+local rubbish = require("games.linden.island.quay_rubbish")
 local Terminal = require("games.linden.klint.airport.terminal")
 local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
@@ -47,6 +48,8 @@ local function shop(cell, index, x, business, placements)
         title = business[1], sign = business[2], plaque = business[3], fitted = business.fitted,
     }
     cell.shops[index] = room
+    local east, size = rubbish(cell.seed + index)
+    solid(cell, x + east, -11.59, size.w, size.d, size.h)
     if room.fitted then return end
     solid(cell, x, -11, 12.8, 0.28, 16)
     for _, side in ipairs({-1, 1}) do

@@ -2,6 +2,8 @@ local Frame = require("games.linden.scenery.city.frame")
 local glaze = require("games.linden.scenery.glazing")
 local Build = require("games.linden.klint.community.build")
 local Shell = require("games.linden.klint.community.shell")
+local Planters = require("games.linden.klint.community.planters")
+local Sides = require("games.linden.klint.community.sides")
 local rooms = require("games.linden.klint.community.rooms")
 local Community = {}
 local horizon = {x=0,z=0}
@@ -58,6 +60,7 @@ function Community.populate(cell)
             Shell.envelope(cell,b,site)
             for _,box in ipairs(site.solids) do table.insert(cell.solids,box) end
             for _,seat in ipairs(site.seats) do table.insert(cell.seats,seat) end
+            Planters.populate(cell,b)
             if site.store then
                 cell.venues = cell.venues or {}
                 table.insert(cell.venues,{target=site.store,x=site.x,z=site.z-site.depth/2,rx=site.half,rz=site.depth/2})
@@ -72,12 +75,13 @@ function Community.draw(g,cell,detail)
     local origin = detail==3 and horizon or cell
     local k = Frame.new(g,origin,site,detail)
     local b,first = cell.communityBlock,g:vertexCount()
-    Shell.draw(k,b,site)
-    if detail>1 then return end
-    for _,box in ipairs(site.boxes) do k:box(unpack(box)) end
-    for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
-    site.design.draw(k,site)
-    g:wallUV(first,k.x,k.y,k.z-b.d/2,b.w,b.d)
+    Shell.draw(k,cell,b,site)
+    if detail<2 then
+        for _,box in ipairs(site.boxes) do k:box(unpack(box)) end
+        for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
+        site.design.draw(k,site)
+    end
+    if detail<3 then g:wallUV(first,k.x,k.y,k.z-b.d/2,b.w,b.d) end
 end
 
 function Community.label(fonts,cell)
@@ -92,6 +96,7 @@ end
 function Community.lights(renderer,cell,power)
     if not cell.community or power<=0 and not cell.community.design.curtained then return end
     for _,l in ipairs(cell.community.lights) do renderer:light(unpack(l)) end
+    if power>0 then Sides.lights(renderer,cell,cell.communityBlock,power) end
 end
 
 function Community.ground(x,z)

@@ -7,6 +7,7 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local Fine = require("games.linden.klint.fine")
 local Plan = require("games.linden.klint.towers.plan")
 local apartments = require("games.linden.klint.breakers.apartments")
+local Hotels = require("games.linden.klint.hotels")
 local origin = {x=0,z=0}
 
 local function ignore() end
@@ -71,17 +72,18 @@ local square = Plan.inset(Plan.rect(10,6),1)
 assert(Plan.size(square)==8 and select(2,Plan.size(square))==4)
 for _,side in ipairs(Plan.edges(Plan.notch(10,10,2))) do assert(math.abs(math.abs(side.first)-1)<1e-9) end
 
--- Neighbours downtown differ in design and tone, and some dark or glazed shafts stand between the stone along the water.
-local towers,front = {},{}
+-- Neighbours downtown differ in design and tone, hotels included, and some dark or glazed shafts stand between the stone along the water.
+local towers,front,hotels = {},{},0
 local world = require("engine.world").new(require("games.linden").layout)
 world.grid:visit(140,12170,690,12500,function(cell)
     for _,b in ipairs(cell.houses or {}) do
-        if b.style=="finance" and not b.levels and not (b.frontage and b.frontage.kind=="hotel") then
+        if b.style=="finance" and not b.levels then
             assert(b.look,("No look for %s at %.0f %.0f, %.0f wide"):format(b.seed,b.x,b.z,b.w))
             local near = Designs.of(setmetatable({x=b.x-cell.x,z=b.z-cell.z},{__index=b})).style
             assert(near==Designs.of(b).style,"tower "..b.seed.." changes on the way there")
             local column = math.floor(b.x/48+0.5)
             towers[b] = near
+            if Hotels.replace(b) then hotels = hotels+1 end
             if not front[column] or front[column].z<b.z then front[column] = b end
         end
     end
@@ -100,6 +102,7 @@ for column=7,12 do
     local tone = towers[front[column]].tone
     if tone=="dark" or tone=="blue" then glazed = glazed+1 end
 end
+assert(hotels==3,hotels.." hotels follow their neighbours")
 assert(lots>40 and glazed>=2 and glazed<=4,glazed.." glazed towers along the water")
 
 local checked = 0

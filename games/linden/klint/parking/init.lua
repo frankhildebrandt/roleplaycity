@@ -6,6 +6,7 @@ local Rooms = require("games.linden.klint.parking.rooms")
 local Lift = require("games.linden.klint.parking.lift")
 local Lot = require("games.linden.klint.parking.lot")
 local Lanes = require("games.linden.klint.lanes.height")
+local offices = require("games.linden.klint.parking.offices")
 local Markings = require("games.linden.klint.parking.markings")
 local front = require("games.linden.klint.parking.front")
 local Frame = require("games.linden.scenery.city.frame")
@@ -81,13 +82,14 @@ end
 function Parking.draw(g,cell,detail)
     local p = Sites.tile(cell.x,cell.z)
     if not p then return end
-    local k = Frame.new(g,detail==3 and horizon or cell,p,detail)
+    local origin = detail==3 and setmetatable({fine=cell.fine},{__index=horizon}) or cell
+    local k = Frame.new(g,origin,p,detail)
     for _,part in ipairs(layouts[p].parts) do k:box(unpack(part)) end
     if detail<2 then Markings.entry(k,p.d/2) end
     if p.floors then
         front(k,p)
         Markings.garage(k,p)
-        if p.floors==4 then Garage.tower(k) end
+        if p.seed then offices(g,origin,p,detail,p.floors*Decks.pitch) end
     elseif detail<3 then
         if detail<2 then Markings.lot(k,p) end
         Lot.plant(k,layouts[p])
