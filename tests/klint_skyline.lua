@@ -71,6 +71,37 @@ local square = Plan.inset(Plan.rect(10,6),1)
 assert(Plan.size(square)==8 and select(2,Plan.size(square))==4)
 for _,side in ipairs(Plan.edges(Plan.notch(10,10,2))) do assert(math.abs(math.abs(side.first)-1)<1e-9) end
 
+-- Neighbours downtown differ in design and tone, and some dark or glazed shafts stand between the stone along the water.
+local towers,front = {},{}
+local world = require("engine.world").new(require("games.linden").layout)
+world.grid:visit(140,12170,690,12500,function(cell)
+    for _,b in ipairs(cell.houses or {}) do
+        if b.style=="finance" and not b.levels and not (b.frontage and b.frontage.kind=="hotel") then
+            assert(b.look,("No look for %s at %.0f %.0f, %.0f wide"):format(b.seed,b.x,b.z,b.w))
+            local near = Designs.of(setmetatable({x=b.x-cell.x,z=b.z-cell.z},{__index=b})).style
+            assert(near==Designs.of(b).style,"tower "..b.seed.." changes on the way there")
+            local column = math.floor(b.x/48+0.5)
+            towers[b] = near
+            if not front[column] or front[column].z<b.z then front[column] = b end
+        end
+    end
+end)
+local lots,glazed = 0,0
+for a,first in pairs(towers) do
+    lots = lots+1
+    for b,second in pairs(towers) do
+        if a~=b and (a.x-b.x)^2+(a.z-b.z)^2<75^2 then
+            assert(first.name~=second.name and first.tone~=second.tone,
+                ("%s and %s look alike: %s, %s"):format(a.address or a.seed,b.address or b.seed,first.name,second.name))
+        end
+    end
+end
+for column=7,12 do
+    local tone = towers[front[column]].tone
+    if tone=="dark" or tone=="blue" then glazed = glazed+1 end
+end
+assert(lots>40 and glazed>=2 and glazed<=4,glazed.." glazed towers along the water")
+
 local checked = 0
 for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if b.home=="apartments" and not b.residents then

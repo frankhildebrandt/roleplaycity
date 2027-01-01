@@ -50,14 +50,19 @@ Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen
 [klint/towers](../games/linden/klint/towers). Er gilt für jede Entfernung, damit sich der Umriss beim Näherkommen nicht
 ändert.
 
-- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest. Der Startwert des Hauses wählt eine davon.
+- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest.
+- `district.lua` verteilt sie in Crown Point auf die Grundstücke: Nachbarn unterscheiden sich in Bauart und Farbton, und am Wasser stehen
+  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses.
 - `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
 - `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
 - `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
+- `lights.lua` verteilt das Licht nach Einbruch der Dunkelheit: ganze Etagen und Gruppen von vier Achsen, dazwischen
+  dunkle Geschosse. Einzelne hohe Kronen sind angestrahlt.
 
 Sprossen gehören in den Shader, nicht in die Geometrie. Auf 300 bis 500 Metern ist ein Bildpunkt etwa 30 Zentimeter
-breit, und schmalere Teile flimmern. Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in
-seinen Mittelwert über. `klint_skyline` prüft Fenster, Umriss und die Zahl der Dreiecke.
+breit, und schmalere Teile flimmern. Der Shader geht deshalb in der Ferne zum mittleren Glasanteil der Scheibe über.
+Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in seinen Mittelwert über.
+`klint_skyline` prüft Fenster, Umriss, Nachbarschaft und die Zahl der Dreiecke.
 
 ## Rahmen, Sprossen und Gardinen
 
