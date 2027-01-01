@@ -42,6 +42,7 @@ end
 function Glow.tail(g, spec, side, red, white)
     local lamp = spec.coach.taillamp
     lens(g, spec, 1, side, lamp.red, red)
+    if lamp.lid then lens(g, spec, 1, side, lamp.lid, red) end
     if white then lens(g, spec, 1, side, lamp.white, white) end
 end
 

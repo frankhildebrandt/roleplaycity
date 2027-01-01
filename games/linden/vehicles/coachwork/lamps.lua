@@ -2,7 +2,7 @@ local Ends = require("games.linden.vehicles.coachwork.ends")
 local Glass = require("games.linden.vehicles.glass")
 local Outline = require("games.linden.vehicles.coachwork.outline")
 local chrome, mirror, rubber, black = 0x3dd9dedd, 0x3deef2f4, 0x14191c, 0x0c1013
-local tints = {red = 0xa81f19, amber = 0xe58420, white = 0xdcdad2}
+local tints = {red = 0xa81f19, amber = 0xe58420, white = 0xdcdad2, smoke = 0x4a1512, clear = 0x9a8f80}
 local Lamps = {}
 
 -- What a mirrored bowl shows: the sky in its lower half, the road in its upper half and a dark ground around the bulb.
@@ -71,14 +71,14 @@ local function band(body, field)
         Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, chrome)
         fill(inset(s.corners, 0.01), 0.004, black)
         for _, u in ipairs(s.units) do fill(Ends.box(u[1]-0.8*u[3], u[2]-0.8*u[3], u[1]+0.8*u[3], u[2]+0.8*u[3]), 0.001, tints.white) end
-        return fill(s.amber, 0.001, tints.amber)
+        return fill(s.amber, 0.001, tints.clear)
     end
     Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, chrome)
     Ends.ring(body, -1, {at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
     for _, unit in ipairs(s.units) do bowl(body, unit, floor) end
-    fill(s.line, 0.012, tints.white)
-    fill(s.amber, 0.012, tints.amber)
+    fill(s.line, 0.008, 0x3df4f6f8)
+    fill(s.amber, 0.011, tints.clear)
     fill(inset(s.corners, 0.006), 0.001, Glass.clear)
 end
 
@@ -86,7 +86,7 @@ function Lamps.head(body, field)
     return (body.shape.headlamp.radius and round or band)(body, field)
 end
 
--- The lamps at the tail lie in a rubber frame. Ribs divide the red part.
+-- The lamps at the tail lie in a rubber frame. Ribs divide the red part, which may go on in a dark panel across the lid of the boot.
 function Lamps.tail(body, field)
     local s = body.shape.taillamp
     local frame = Ends.corners(s.frame)
@@ -102,8 +102,12 @@ function Lamps.tail(body, field)
         local low, high = i/ribs, (i+0.95)/ribs
         lens({side(r[1],r[4],low), side(r[2],r[3],low), side(r[2],r[3],high), side(r[1],r[4],high)}, tints.red)
     end
-    lens(Ends.corners(s.amber), tints.amber)
+    lens(Ends.corners(s.amber), s.smoked and tints.smoke or tints.amber)
     lens(Ends.corners(s.white), tints.white)
+    if s.lid then
+        Ends.lens(body, 1, Ends.corners(s.panel), 0.003, rubber)
+        lens(s.lid, tints.red)
+    end
 end
 
 return Lamps

@@ -1,6 +1,7 @@
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Cast = require("games.linden.vehicles.coachwork.cast")
+local Cockpit = require("games.linden.vehicles.coachwork.cockpit")
 local Deck = require("games.linden.vehicles.coachwork.deck")
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Fittings = require("games.linden.vehicles.coachwork.fittings")
@@ -37,6 +38,7 @@ local function shape(spec, level)
     Fittings.build(body, flank)
     Inside.build(body)
     Seats.build(body)
+    if body.shape.trim then Cockpit.build(body) end
     seams(body)
     return cast
 end

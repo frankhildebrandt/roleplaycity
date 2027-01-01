@@ -66,7 +66,8 @@ local function belt(body)
     for i = 0, count do
         local z = from + (to-from)*i/count
         local v = hull:locate(z, s.belt)
-        local lower, upper = hull:at("crown", z, 0.72, -0.004), hull:at("house", v, 0.02, -0.004)
+        local lift = body:steps(-0.004, -0.008)
+        local lower, upper = hull:at("crown", z, 0.72, lift), hull:at("house", v, 0.02, lift)
         rows[i+1] = body.near and {hull:at("crown", z, 0.62, 0.001), lower, upper, hull:at("house", v, 0.028, 0.001)}
             or {lower, upper}
     end
@@ -107,6 +108,13 @@ local function plates(body)
     g:box(0, s.plateRear, s.rearZ-0.001, 0.52, 0.116, 0.004, 0xfff8de)
 end
 
+local function exhaust(body)
+    local x, y = unpack(body.shape.pipe)
+    local z = body.shape.rear
+    body.g:tube(x,y,z-0.6, x,y,z, 0.023,0.023,10,steel)
+    body.g:tube(x,y,z-0.001, x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+end
+
 function Fittings.build(body, flank)
     stripe(body, flank)
     plates(body)
@@ -120,10 +128,7 @@ function Fittings.build(body, flank)
     handles(body)
     flap(body)
     vents(body)
-    local x, y = unpack(body.shape.pipe)
-    local z = body.shape.rear
-    body.g:tube(x,y,z-0.6, x,y,z, 0.023,0.023,10,steel)
-    body.g:tube(x,y,z-0.001, x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    if not body.shape.electric then exhaust(body) end
 end
 
 return Fittings

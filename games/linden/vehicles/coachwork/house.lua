@@ -1,7 +1,7 @@
 local Glass = require("games.linden.vehicles.glass")
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
-local rubber, lining = 0x171d20, 0x3c4549
+local rubber, lining, chrome, gloss = 0x171d20, 0x3c4549, 0x3dd9dedd, 0x3d0d1113
 -- The cabin: every window lies in a frame that runs over into the pillars and the roof. Places on the side count Z and
 -- the height, on the windscreen X and the height. At the tail X counts to the left, so that every window runs
 -- counterclockwise. All end up on the same surface.
@@ -36,24 +36,35 @@ local function glaze(body, loop, flat)
     body:ring("house", loops, Glass.clear)
 end
 
+-- The colour of a field along a loop. The edge named "post" takes another one from corner to corner.
+local function along(loop, post, color, other)
+    return function(i)
+        local a, b = loop[i], loop[i+1]
+        local function on(p) return p.edge == post or p.corner == post or p.corner == post % 4 + 1 end
+        return post and on(a) and on(b) and not (a.corner and a.corner == b.corner) and other or color
+    end
+end
+
 -- A window: its frame, the seal, the glass and the lining towards the cabin. "flat" is the middle line of a pane that
--- spans the whole width.
-local function window(body, outer, glass, place, flat)
+-- spans the whole width. "trim" makes the frame of a side window bright, and the post at one of its edges black.
+local function window(body, outer, glass, place, flat, trim)
     local function at(margin) return place(glass(margin)) end
     local loops, edge = {unpack(outer)}, at(0)
     local rim = loops[#loops]
     for _, loop in ipairs(body.blend(rim, edge, flat == 0 and body:steps(6, 3) or body:steps(2, 1))) do loops[#loops+1] = loop end
     loops[#loops+1] = edge
-    body:ring("house", loops, body.paint)
+    local post = trim and trim.post
+    body:ring("house", loops, along(edge, post, body.paint, gloss))
     local rings = {}
     for i, step in ipairs(seal) do
-        if body.near or i == 1 or i == #seal then rings[#rings+1] = body.sink(at(step[1]), step[2]) end
+        local margin = trim and i == 2 and 0.009 or step[1]
+        if body.near or i == 1 or i == #seal then rings[#rings+1] = body.sink(at(margin), step[2]) end
     end
-    body:ring("house", rings, rubber)
+    local frame = along(edge, post, trim and chrome or rubber, gloss)
+    body:ring("house", rings, function(i, k) return k == 1 and frame(i) or rubber end)
     local inner = at(pane[1])
     glaze(body, inner, flat)
-    local frame = {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}
-    body:ring("house", frame, lining)
+    body:ring("house", {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}, lining)
 end
 
 -- Loops of a joint around the shape of a door. Only the named edges have one. Without edges there is a single loop.
@@ -100,12 +111,13 @@ end
 local function doors(body)
     local s = body.shape
     local place = locator(body)
-    for _, door in ipairs(s.doors) do
+    for i, door in ipairs(s.doors) do
         local p = door.pane
+        local trim = s.bright and {post = i < #s.doors and 2 or i > 1 and 4}
         local shape = {{p[1],s.belt}, {p[3],s.belt}, {p[4],s.lintel}, {p[2],s.lintel}}
         local pieces = body.near and {4,3,4,3} or {1,1,2,1}
         window(body, jointed(body, shape, {false,true,true,true}, pieces, place),
-            smaller(body, shape, door.glass, door.round, pieces), place)
+            smaller(body, shape, door.glass, door.round, pieces), place, nil, trim)
     end
 end
 
@@ -147,7 +159,7 @@ local function quarter(body)
     local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
     window(body, loops,
-        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place)
+        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, s.bright and {})
 end
 
 -- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly

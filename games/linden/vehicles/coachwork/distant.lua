@@ -38,6 +38,6 @@ return function(body)
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
     local bumper = s.bumper
     for sign = -1, 1, 2 do
-        body.g:box(0, (bumper.low+bumper.high)/2, sign*(s.rear+0.03), 2*s.width-0.1, bumper.high-bumper.low, 0.14, bumper.painted and body.paint or 0x1d2427)
+        body.g:box(0, (bumper.low+bumper.high)/2, sign*(s.rear+bumper.out-0.085), 2*s.width-0.1, bumper.high-bumper.low, 0.14, bumper.painted and body.paint or 0x1d2427)
     end
 end

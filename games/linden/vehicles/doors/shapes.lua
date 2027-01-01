@@ -119,7 +119,7 @@ local function bus()
 end
 
 local builders = {
-    coach, touring, touring, touring,
+    coach, touring, coach, touring,
     function(s)
         return utility(s, {{-0.855,-0.898}, {0.135,0.174}, {0.861,1.036}}, {1.11, 1.11}, 0.815,
             {{-0.87, -0.46, 0.15, 0.08, 1.66, 0.74}, {0.19, 0.275, 1.075, 0.99, 1.66, 0.74}})

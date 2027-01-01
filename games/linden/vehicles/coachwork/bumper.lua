@@ -30,16 +30,18 @@ local function stations(body, sign)
 end
 
 -- The cross section from the lower to the upper edge: height, distance behind the face and the colour up to the next.
--- "round" is the radius of its edges, "strip" the lower and the upper edge of the bright strip.
+-- "round" is the radius of its edges, "strip" the lower and the upper edge of a bright strip.
 local function section(body)
     local s = body.shape.bumper
     local low, high, r, shell = s.low, s.high, s.round, s.painted and body.paint or rubber
-    local from, to = unpack(s.strip)
+    local strip = s.strip and chrome or shell
+    local from, to = unpack(s.strip or {(low+high)/2 - 0.02, (low+high)/2 + 0.02})
+    local lift = s.strip and -0.004 or 0
     if not body.near then
-        return {{low,0.12,shell}, {low,0.01,shell}, {from-0.002,0.004,chrome}, {to+0.002,0.004,shell}, {high,0.01,shell}, {high,0.12}}
+        return {{low,0.12,shell}, {low,0.01,shell}, {from-0.002,0.004,strip}, {to+0.002,0.004,shell}, {high,0.01,shell}, {high,0.12}}
     end
-    return {{low,0.12,shell}, {low,1.1*r,shell}, {low+0.3*r,0.35*r,shell}, {low+r,0,shell}, {from,0,chrome},
-            {from+0.002,-0.004,chrome}, {to-0.002,-0.004,chrome}, {to,0,shell}, {high-r,0,shell},
+    return {{low,0.12,shell}, {low,1.1*r,shell}, {low+0.3*r,0.35*r,shell}, {low+r,0,shell}, {from,0,strip},
+            {from+0.002,lift,strip}, {to-0.002,lift,strip}, {to,0,shell}, {high-r,0,shell},
             {high-0.3*r,0.35*r,shell}, {high,1.1*r,shell}, {high,0.12}}
 end
 

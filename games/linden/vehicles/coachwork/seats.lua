@@ -49,6 +49,9 @@ function Seats.build(body)
     x, y, z = half + 0.003, s.bench[2], s.bench[3]
     cushion(body, {x,y+0.405,z+0.21, half,0.086}, {x,y+0.418,z-0.25, half,0.076}, {1,0}, leather, cloth)
     cushion(body, {x,y+1.09,z+0.255, half-0.01,0.055}, {x,y+0.47,z+0.17, half,0.07}, {0.14,-0.99}, leather, cloth)
+    if s.headrests then
+        cushion(body, {x,y+1.245,z+0.275, 0.13,0.038}, {x,y+1.12,z+0.262, 0.145,0.048}, {0.1,-0.99}, leather, cloth)
+    end
 end
 
 return Seats

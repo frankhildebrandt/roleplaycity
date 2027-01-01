@@ -1,4 +1,6 @@
 local cloth, dark = 0x39454b, 0x12181b
+-- Shares of the height at which a lined door changes from cloth to leather, to wood and back.
+local bands = {0.5, 0.78, 0.86}
 -- The side of the sheet metal that one sees from the seats, and the floor. Everything that belongs to a door lies
 -- outside of its inner plane, see doors/shapes.lua.
 local Inside = {}
@@ -9,17 +11,34 @@ local function skirting(hull, z, step)
     return across > 0 and hull.hub + math.sqrt(across) or 0.24
 end
 
+-- The shelf behind the bench reaches back to the foot of the rear window.
+local function shelf(body)
+    local s, rows = body.shape, {}
+    local y, z, count = s.belt - 0.03, s.seats.bench[3] + 0.29, body:steps(8, 3)
+    for i = 0, count do
+        local p = body.hull:at("house", 3 + 2*i/count, 0, 0.02)
+        rows[i+1] = {{p[1], y, p[3]}, {p[1], y, z}}
+    end
+    body:grid(rows, dark)
+end
+
 local function walls(body)
     local s, hull = body.shape, body.hull
     local x, rows, count = s.lining, {}, body:steps(24, 8)
+    local trim = s.trim or {}
+    local colors = {cloth, trim.leather or cloth, trim.wood or cloth, cloth, cloth}
     local from, to = s.cabin.cowl + s.cabin.post, s.boot and hull.heel or hull.aft - 0.05
     for i = 0, count do
         local z = from + (to-from)*i/count
         local v = 2 + i/count * (s.boot and 1 or (to-from)/(hull.aft-from))
-        rows[i+1] = {{x,skirting(hull, z, (to-from)/count),z}, {x,s.belt-0.03,z}, hull:at("house", v, 0, 0.034)}
+        local low, high = skirting(hull, z, (to-from)/count), s.belt - 0.03
+        rows[i+1] = {{x,low,z}, {x,high,z}, hull:at("house", v, 0, 0.034)}
+        for k, share in ipairs(s.trim and body.near and bands or {}) do
+            table.insert(rows[i+1], k+1, {x, math.max(low, s.sill + (high-s.sill)*share), z})
+        end
     end
-    body:grid(rows, cloth, true)
-    if s.boot then return end
+    body:grid(rows, function(_, k) return colors[k] end, true)
+    if s.boot then return shelf(body) end
     local edge = {}
     for i = 0, 4 do
         local v = 5 - i/4*1.4
@@ -43,7 +62,8 @@ function Inside.build(body)
     local s, g = body.shape, body.g
     walls(body)
     if body.near then pillar(body) end
-    g:box(0, 0.55, s.seats.bench[3] + 0.315, 2*s.arch.rear - 0.03, 0.62, 0.02, dark)
+    local high = s.boot and s.belt - 0.03 or 0.86
+    g:box(0, (0.24+high)/2, s.seats.bench[3] + 0.315, 2*s.arch.rear - 0.03, high-0.24, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
     g:box(0, s.low, 0, 0.94, 0.11, -2*s.front - 0.28, dark)
     g:box(0, s.low - 0.021, 0, 2*s.width - 0.17, 0.05, sill, dark)
