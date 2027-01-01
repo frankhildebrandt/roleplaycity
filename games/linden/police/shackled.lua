@@ -1,6 +1,7 @@
 -- How a figure wears cuffs and an ankle monitor: both hands close together in front of the belly or behind the back, a ring
 -- around every wrist and a short chain in between. The monitor is a strap with a flat case above the right ankle.
 local Arm = require("games.linden.character.animation.arm")
+local Hand = require("games.linden.character.animation.settled.hand")
 local Materials = require("games.linden.scenery.materials")
 local Shackled = {}
 Shackled.__index = Shackled
@@ -23,7 +24,8 @@ local function solve(pose, body)
 end
 
 function Shackled.new(pose, body)
-    return setmetatable({pose = pose, keys = solve(pose, body), amount = 0}, Shackled)
+    local hands = {left = Hand.new(pose, nil, "l", -1), right = Hand.new(pose, nil, "r", 1)}
+    return setmetatable({pose = pose, keys = solve(pose, body), hands = hands, amount = 0}, Shackled)
 end
 
 function Shackled:update(state, dt)
@@ -34,10 +36,20 @@ function Shackled:update(state, dt)
     self.cuffs, self.monitor = state.cuffs, state.monitor
 end
 
--- Called last, because no gesture gets the hands apart.
+-- Called after all gestures, because none of them gets the hands apart.
 function Shackled:reach(arm, mix, free)
     local weight = self.amount * free
     if weight > 0 then mix(arm.shown, self.keys[self.kind], hand, weight * weight * (3 - 2 * weight)) end
+end
+
+-- A bed or a seat in a car turns the arms once more after the gestures. Bring both hands back together on the skeleton.
+function Shackled:bind(arms)
+    if self.amount == 0 then return end
+    for side, one in pairs(self.hands) do
+        one:read(arms[side].shown)
+        self:reach(one, arms.mix, 1)
+        one:write(one.shown, hand, 1)
+    end
 end
 
 local function ring()

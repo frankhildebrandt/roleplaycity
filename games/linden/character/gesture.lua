@@ -110,6 +110,8 @@ local function mix(shown, key, shape, weight)
     Hands.mix(shown.shape, shape, weight)
 end
 
+Gesture.mix = mix
+
 local between = {Rotation.new(), Rotation.new(), Rotation.new()}
 
 -- Find the pose of one arm between two goals. The wrist may trail behind the forearm.

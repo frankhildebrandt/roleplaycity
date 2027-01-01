@@ -267,6 +267,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit, patien
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil
     if fleet and (player.state.car or motion.passage) then fleet:pose(player, motion) end
+    motion.arms.shackled:bind(motion.arms)
     self.ragdoll:apply(player, time, motion, layer)
     fasten(self, player.state, time)
     if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
