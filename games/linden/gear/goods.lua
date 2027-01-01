@@ -1,5 +1,6 @@
--- How a single hand holds each good. "upright" closes the fingers around it, "tray" carries it on the palm and "club"
--- lets a weapon hang from the lowered fist. "at" is the held point of the model, "round" the radius at that height.
+-- How a single hand holds each good. "upright" closes the fingers around it, "palm" carries it on the open hand, "tray"
+-- further in front of the body, and "club" lets a weapon hang from the lowered fist. "at" is the held point of the model,
+-- "round" the radius at that height.
 local Cigarettes = require("games.linden.economy.cigarettes")
 
 local function object(name, rest)
@@ -27,11 +28,11 @@ local Goods = {
     water = object("shop_wasser", {grip = "upright", scale = 0.72, at = {0, 0.110, 0}, round = 0.035}),
     apple = object("shop_apfel", {grip = "upright", scale = 0.66, at = {0, 0.050, 0}, round = 0.034}),
     pastry = object("croissant", {grip = "upright", scale = 0.78, at = {0, 0.040, 0}, round = 0.028, across = true}),
-    bread = {grip = "tray", form = "bread", at = {0, 0, -0.02}},
+    bread = {grip = "palm", form = "bread", at = {0, 0, -0.02}},
     coffee = {grip = "upright", form = "cup", color = 0x8a5a34, at = {0, 0.056, 0}, round = 0.036},
     stew = {grip = "upright", form = "cup", color = 0xb4532f, at = {0, 0.056, 0}, round = 0.036},
     cola = {grip = "upright", form = "cola", at = {0, 0.056, 0}, round = 0.036},
-    burger = {grip = "tray", form = "burger", at = {0, 0, -0.01}},
+    burger = {grip = "palm", form = "burger", at = {0, 0, -0.01}},
     fries = {grip = "upright", form = "fries", at = {0, 0.040, 0}, round = 0.028},
     beer = bottle(0xe3a63a), spirit = bottle(0xa4322c),
     haze = pouch(0x6f8f5a), spark = pouch(0xd6b24a), tide = pouch(0x5a7f9c),

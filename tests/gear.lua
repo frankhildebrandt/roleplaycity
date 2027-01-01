@@ -230,6 +230,14 @@ for body = 1, 2 do
     f:run(1)
     assert(f.motion.arms.gear.left.shown and not f.motion.arms.gear.right.shown)
 
+    -- A cup stays in front of the belly, and two goods keep clear of each other.
+    f = figure(body, {right = "coffee"}):run(1)
+    local single, _, ahead = f:near("hand_r")
+    assert(ahead < 0.27, "A cup stays close to the body")
+    f = figure(body, {left = "water", right = "burger"}):run(1)
+    local right, left = f:near("hand_r"), f:near("hand_l")
+    assert(math.abs(right - left) > 0.20, "Two goods do not touch")
+
     -- A phone takes the right hand and leaves the left one its bag.
     f = figure(body, {left = "shopping", right = "coffee"}, {device = 1}):run(1)
     assert(not f.motion.arms.gear.right.shown and bend(f, "l") < 20 and bend(f, "r") > 60)

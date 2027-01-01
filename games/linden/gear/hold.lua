@@ -17,13 +17,26 @@ local share = {heavy = 0.42, light = 0.62}
 -- On stairs the arm bends to this length and a stiff handle tilts with the flight, both to keep a load off the treads.
 -- Both reach their full measure at the gradient of a steep house stair.
 local bent, steep, tilt = 0.34, 0.55, 0.65
+-- How far the forearm follows the stride and opens beside a second good, in radians.
+local sway, apart = 0.10, 0.32
 local shapes = {
     hang = {1.18, 1.24, 1.28, 1.32, -0.03, 0.10, 0.12, 0.36, 0.95},
     tray = {0.10, 0.12, 0.14, 0.16, -0.16, 0.08, -0.16, 0.10, 0.10},
+    palm = {0.10, 0.12, 0.14, 0.16, -0.16, 0.08, -0.16, 0.10, 0.10},
     club = {1.12, 1.18, 1.22, 1.26, -0.03, 0.10, 0.12, 0.36, 0.95},
 }
-local upright = {"upperarm_r", -0.010, -0.250, 0.300, fingers = {-0.30, 0.04, 1}, palm = {-1, 0, -0.30},
-                 elbow = {0.40, -1, -0.45}}
+-- Standing people keep the upper arm at their side and a glass or a cup in front of the belly, about a hand's breadth
+-- away. The forearm crosses towards the middle. "belly" moves the hand in front of a round one, in metres.
+local function upright(belly)
+    return {"upperarm_r", -0.055, -0.275, 0.205 + belly, fingers = {-0.62, 0.10, 0.75}, palm = {-0.75, 0, -0.62},
+            elbow = {0.40, -1, -0.40}}
+end
+local function palm(belly)
+    return {"upperarm_r", -0.040, -0.285, 0.190 + belly, fingers = {-0.55, 0.06, 0.80}, palm = {0, 1, 0},
+            elbow = {0.45, -1, -0.40}}
+end
+-- A pizza box needs more room between itself and the body.
+local round = 0.18
 local tray = {"upperarm_r", 0.040, -0.255, 0.285, fingers = {-0.22, 0.04, 1}, palm = {0, 1, 0},
               elbow = {0.45, -1, -0.45}}
 local cache = {}
@@ -39,8 +52,9 @@ local function keys(pose, body)
     if not cache[body] then
         local arm = Arm.new(pose)
         cache[body] = {hang = {arm:reach(hang(-swing, chord)), arm:reach(hang(swing, chord))},
-                       raised = arm:reach(hang(0, bent)), upright = arm:reach(upright),
-                       tray = arm:reach(tray), hand = Grasp.measure(pose, arm)}
+                       raised = arm:reach(hang(0, bent)), upright = {arm:reach(upright(0)), arm:reach(upright(round))},
+                       palm = {arm:reach(palm(0)), arm:reach(palm(round))},
+                       tray = {arm:reach(tray), arm:reach(tray)}, hand = Grasp.measure(pose, arm)}
     end
     return cache[body]
 end
@@ -57,10 +71,11 @@ local function side()
             key = {Rotation.new(), Rotation.new(), Rotation.new()}}
 end
 
-function Hold.new(pose, body)
+-- "belly" is the extra reach of a round belly in metres.
+function Hold.new(pose, body, belly)
     local shoulder = pose:pivot("upperarm_r")
     return setmetatable({pose = pose, keys = keys(pose, body), left = side(), right = side(), turn = Rotation.new(),
-                         skirt = 0, x = 0, z = 0, side = shoulder + chord * sin(outwards)}, Hold)
+                         skirt = 0, belly = (belly or 0) / round, x = 0, z = 0, side = shoulder + chord * sin(outwards)}, Hold)
 end
 
 local function take(hand, id)
@@ -130,6 +145,17 @@ local function hanging(self, hand, arm, now, frame)
     return key
 end
 
+-- Hold a good in front of the body. The forearm gives way a little with every step and opens for a second good.
+local function carrying(self, hand, arm, now)
+    local key, pair = copy(hand.key, self.keys[hand.grip][1]), self.keys[hand.grip]
+    for i = 1, 3 do Rotation.mix(key[i], pair[2][i], self.belly) end
+    local other = self[arm.sign == 1 and "left" or "right"]
+    local open = other.good and hand.grip ~= "tray" and other.amount * apart or 0
+    Rotation.multiply(key[1], Rotation.around(self.turn, 0, 1, 0, -open), key[1])
+    Rotation.multiply(key[1], Rotation.around(self.turn, 1, 0, 0, sway * arm.wave * now.swing), key[1])
+    return key
+end
+
 -- Hold on through walking and through the gestures of the other arm. "free" fades out below a device.
 function Hold:reach(arm, mix, now, frame, free)
     local hand = self[arm.sign == 1 and "right" or "left"]
@@ -138,7 +164,7 @@ function Hold:reach(arm, mix, now, frame, free)
     if weight == 0 then return end
     local key = arm.shown
     if hand.grip == "hang" then key = hanging(self, hand, arm, now, frame)
-    elseif hand.grip ~= "club" then key = self.keys[hand.grip] end
+    elseif hand.grip ~= "club" then key = carrying(self, hand, arm, now) end
     mix(arm.shown, key, hand.shape, weight)
 end
 

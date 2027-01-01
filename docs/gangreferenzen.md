@@ -74,8 +74,12 @@ Die Aufnahmen laufen mit 0,73 bis 0,92 m/s, also langsamer als unser normales Ge
 | [Schwere Säcke](https://mixkit.co/free-stock-video/homeless-man-walking-with-bags-6458/) | Der Müllsack hängt am gestreckten Arm und pendelt kaum. | langsame Schritte mit Bücken, zwei Beutel in einer Hand |
 | [Stoffbeutel auf dem Markt](https://mixkit.co/free-stock-video/market-shoppers-992/) | Beutel hängen am gestreckten Arm neben dem Oberschenkel bis zum Knie. | nur Hüfte bis Fuß, kaum ganze Schritte |
 | [Frau mit Rucksack](https://mixkit.co/free-stock-video/woman-with-backpack-walking-past-graffiti-975/) | Langes Haar fällt über den oberen Rand des Rucksacks, die Gurte liegen auf den Schultern. | nur der Oberkörper von hinten |
+| [Weinrunde auf dem Balkon](https://mixkit.co/free-stock-video/group-of-friends-drinking-wine-on-a-balcony-42716/) | Der Oberarm hängt an der Seite, der Unterarm kreuzt vor dem Bauch. Das Glas steht zwischen Nabel und unteren Rippen, etwa eine Handbreit vor dem Körper. | von unten hinter einem Geländer, Weingläser statt Becher |
+| [Kaffee vom Lieferdienst](https://mixkit.co/free-stock-video/delivery-driver-carrying-coffee-28954/) | Zwei Becher bleiben beim Gehen auf Nabelhöhe dicht am Bauch. Die Oberarme liegen am Rumpf, die Becher bewegen sich kaum. | beide Hände an einer Pappe, nur der Oberkörper |
 
 Für Sporttasche, Waffenholster und das Laufen mit Last fand sich keine brauchbare Aufnahme. Diese Bewegungen leiten sich aus den Werten für Koffer und Tüte ab.
+
+Auch eine Flasche, ein Becher oder ein Burger in nur einer Hand war im Stehen nirgends zu sehen. Diese Haltung folgt den beiden letzten Clips. Dass sich die Unterarme öffnen, wenn beide Hände etwas halten, ist eine eigene Annahme.
 
 ## Absätze
 

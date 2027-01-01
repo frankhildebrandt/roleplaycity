@@ -77,13 +77,14 @@ local up, front = {0, 0, 0}, {0, 0, 0}
 -- Turn a good in the bind pose so that it stands in the closed fist or lies on the palm.
 local function seat(hold, good, sign)
     local hand = hold.keys.hand
-    local axis = good.grip == "tray" and hand.palm or hand.thumb
+    local flat = good.grip ~= "upright"
+    local axis = flat and hand.palm or hand.thumb
     for i = 1, 3 do up[i], front[i] = axis[i], hand.knuckles[i] end
     up[1], front[1] = sign * up[1], sign * front[1]
     Turns.axes(local_, up, front)
     if good.across then Rotation.multiply(local_, local_, Rotation.euler(lean, 0, 0, pi / 2)) end
     local x, y, z = hold:hand(sign)
-    local away = good.grip == "tray" and -0.016 or good.round + 0.012 - 0.030
+    local away = flat and -0.016 or good.round + 0.012 - 0.030
     local n = hand.palm
     return x + sign * n[1] * away, y + n[2] * away, z + n[3] * away
 end
