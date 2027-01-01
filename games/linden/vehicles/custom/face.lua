@@ -2,19 +2,24 @@ local cos, sin, tau = math.cos, math.sin, 2*math.pi
 local Face = {}
 Face.__index = Face
 
-function Face.new(g, radius)
-    return setmetatable({g = g, radius = radius}, Face)
+-- Local +X is the axle and points out of the car. The wheel on the left is the one from the right, turned round.
+function Face.new(g, radius, side, x, y, z)
+    return setmetatable({g = g, radius = radius, side = side or 1, x = x or 0, y = y or 0, z = z or 0}, Face)
 end
 
 function Face.point(x, r, a)
     return {x, r*cos(a), r*sin(a)}
 end
 
--- Design in tyre radii. Reflect the winding too, so both faces catch the light.
+-- A point beside the ray at angle "a", so a spoke keeps its width in length and not in degrees.
+function Face.beside(x, r, a, offset)
+    return {x, r*cos(a) - offset*sin(a), r*sin(a) + offset*cos(a)}
+end
+
+-- All shapes are designed in tyre radii.
 function Face:triangle(a, b, c, colour)
-    local r, g = self.radius, self.g
-    g:triangle(r*a[1],r*a[2],r*a[3], r*b[1],r*b[2],r*b[3], r*c[1],r*c[2],r*c[3], colour)
-    g:triangle(-r*a[1],r*a[2],r*a[3], -r*c[1],r*c[2],r*c[3], -r*b[1],r*b[2],r*b[3], colour)
+    local r, s, x, y, z = self.radius, self.radius*self.side, self.x, self.y, self.z
+    self.g:triangle(x+s*a[1],y+r*a[2],z+s*a[3], x+s*b[1],y+r*b[2],z+s*b[3], x+s*c[1],y+r*c[2],z+s*c[3], colour)
 end
 
 function Face:quad(a, b, c, d, colour)
@@ -22,16 +27,17 @@ function Face:quad(a, b, c, d, colour)
     self:triangle(a, c, d, colour)
 end
 
--- Revolve a section from the tread towards the axle. Rows give depth, radius and finish.
-function Face:turn(steps, section)
+-- Revolve a section that runs from the inner side over the tread to the axle. Rows give depth, radius and the colour
+-- of the strip that ends there. Without an arc it goes all the way round.
+function Face:turn(steps, section, from, to)
+    from, to = from or 0, to or tau
     local last
     for i = 0, steps do
-        local a = i%steps*tau/steps
-        local y, z, row = cos(a), sin(a), {}
+        local a, row = from + (to-from)*i/steps, {}
         for j, p in ipairs(section) do
-            row[j] = {p[1], p[2]*y, p[2]*z}
-            if last and j > 1 then
-                self:triangle(last[j-1], row[j-1], row[j], p[3])
+            row[j] = Face.point(p[1], p[2], a)
+            if last and j > 1 and p[3] then
+                if section[j-1][2] > 0 then self:triangle(last[j-1], row[j-1], row[j], p[3]) end
                 if p[2] > 0 then self:triangle(last[j-1], row[j], last[j], p[3]) end
             end
         end
@@ -39,41 +45,18 @@ function Face:turn(steps, section)
     end
 end
 
--- Flat hex heads sit on a constant-depth seat.
-function Face:bolts(count, x, r, size, colour)
+-- Hexagonal heads of wheel nuts with a flat top.
+function Face:nuts(count, x, height, r, size, colour)
     for i = 1, count do
-        local a = (i-0.5)*tau/count
-        local y, z, corners = r*cos(a), r*sin(a), {}
-        for j = 1, 6 do
-            local b = a + j*tau/6
-            corners[j] = {x, y+size*cos(b), z+size*sin(b)}
+        local middle, base, top = Face.point(x, r, (i-0.5)*tau/count), {}, {}
+        for j = 1, 7 do
+            local b = j*tau/6
+            base[j] = {x, middle[2]+size*cos(b), middle[3]+size*sin(b)}
+            top[j] = {x+height, middle[2]+0.86*size*cos(b), middle[3]+0.86*size*sin(b)}
         end
-        self:quad(corners[1], corners[2], corners[3], corners[4], colour)
-        self:quad(corners[1], corners[4], corners[5], corners[6], colour)
-    end
-end
-
--- A spoke section gives radius, angular half-width, sweep and optional dish depth.
-local function edge(a, section)
-    local r, w = section[1], section[2]
-    local angle, x = a + (section[3] or 0), section[4] or 0.26
-    local left, right = angle-w, angle+w
-    return {
-        left = Face.point(x, r, left), right = Face.point(x, r, right),
-        backLeft = Face.point(x-0.055, r, left), backRight = Face.point(x-0.055, r, right),
-        crest = Face.point(x+0.014, r, angle),
-    }
-end
-
-function Face:spoke(a, root, tip, colour, cut)
-    local hub, lip = edge(a, root), edge(a, tip)
-    self:quad(hub.backLeft, lip.backLeft, lip.left, hub.left, 0x424e56)
-    self:quad(hub.right, lip.right, lip.backRight, hub.backRight, 0x36434a)
-    if cut then
-        self:quad(hub.left, lip.left, lip.crest, hub.crest, colour)
-        self:quad(hub.crest, lip.crest, lip.right, hub.right, cut)
-    else
-        self:quad(hub.left, lip.left, lip.right, hub.right, colour)
+        for j = 1, 6 do self:quad(base[j], base[j+1], top[j+1], top[j], colour) end
+        self:quad(top[1], top[2], top[3], top[4], colour)
+        self:quad(top[1], top[4], top[5], top[6], colour)
     end
 end
 

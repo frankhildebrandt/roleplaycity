@@ -61,7 +61,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
-    if level ~= 0 and not separate then Wheels.fixed(g, level == 2, spec, trim) end
+    if level ~= 0 and not separate then Wheels.fixed(g, car, level, trim) end
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     if level == 0 then Wipers.fit(g) end
     Aero.build(g, spec, car.kind, level, fit, paint or lacquer(Chassis.paints[car.model]))
@@ -206,7 +206,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     if spec.cycle then
         Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent, lamps and lamps.signal)
     elseif separate then
-        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
+        Parts.wheels(renderer, lod, car, pitch, roll, level, trim)
     end
     dry(renderer, look)
     if spec.cycle or separate then return end
@@ -224,12 +224,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
         Interior.gauges(renderer, cache, car, pitch, roll, climate and climate.stamp or 0)
     end
     weather(renderer, look, true)
-    if spec == Chassis and fit.rim == 0 and fit.trim == 0 then
-        cache.wheel = cache.wheel or build(Wheels.build)
-        Wheels.draw(renderer, cache.wheel, car, pitch, roll)
-    else
-        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
-    end
+    Parts.wheels(renderer, lod, car, pitch, roll, level, trim)
     dry(renderer, look)
     cache.steering = cache.steering or build(Interior.steering)
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45)
