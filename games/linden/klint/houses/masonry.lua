@@ -48,6 +48,24 @@ function Masonry.scheme(b)
     return list[math.floor(b.seed/23)%#list+1]
 end
 
+-- A stone on the wall. From the third level of detail on it only keeps what shows from the street: its face and either
+-- the two flanks of a pier or the underside of a course.
+local function course(k, x, y, z, w, h, d, color, pier)
+    if k.detail~=2 then return k:box(x,y,z,w,h,d,color) end
+    k:panel(x,y,z+(z>0 and 1 or -1)*d/2,w,h,color)
+    local left,right,low,high,back,front = x-w/2,x+w/2,y-h/2,y+h/2,z-d/2,z+d/2
+    if pier then
+        for s=-1,1,2 do
+            local u,near,far = x+s*w/2,z+s*d/2,z-s*d/2
+            k:tri(u,low,near,u,low,far,u,high,far,color)
+            k:tri(u,low,near,u,high,far,u,high,near,color)
+        end
+    else
+        k:tri(left,low,back,right,low,back,right,low,front,color)
+        k:tri(left,low,back,right,low,front,left,low,front,color)
+    end
+end
+
 -- The front and rear cover both corners. Butt the shorter returns against
 -- their inside edges. Paired plots have just 34 cm between wall planes.
 function Masonry.band(face, side, y, height, inset, projection, slim, color)
@@ -55,7 +73,7 @@ function Masonry.band(face, side, y, height, inset, projection, slim, color)
     local flank = k.b.w < 18 and slim or projection
     local width = 2*(face.half+(side and -inset or flank))
     local out = side and flank or projection
-    k:box(0,y,z+(z>0 and 1 or -1)*(out-inset)/2,width,height,out+inset,color)
+    course(k,0,y,z+(z>0 and 1 or -1)*(out-inset)/2,width,height,out+inset,color)
 end
 
 -- Pronounced shadow lines and piers wrap all four elevations, including the alley.
@@ -72,8 +90,8 @@ function Masonry.relief(face, top, bays, scheme, side)
             local endBay = i==0 or i==count
             if endBay or i%scheme.piers==0 then
                 local x = endBay and (i==0 and -1 or 1)*corner or (i-count/2)*gap
-                k:box(x,4.12+rise/2,z+s*0.06,endBay and 0.49 or width,rise,shallow and 0.14 or 0.37,pier)
-                k:box(x,top-0.51,z+s*(shallow and 0.06 or 0.14),math.max(0.62,width),0.46,shallow and 0.18 or 0.42,scheme.trim)
+                course(k,x,4.12+rise/2,z+s*0.06,endBay and 0.49 or width,rise,shallow and 0.14 or 0.37,pier,true)
+                course(k,x,top-0.51,z+s*(shallow and 0.06 or 0.14),math.max(0.62,width),0.46,shallow and 0.18 or 0.42,scheme.trim)
             end
         end
     end
