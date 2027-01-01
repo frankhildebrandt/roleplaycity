@@ -1,3 +1,4 @@
+local Cladding = require("games.linden.klint.breakers.cladding")
 local M = require("games.linden.scenery.materials")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
@@ -98,7 +99,12 @@ local function blocks(k,form,home)
             low = 3.35
         end
         if m.hollow then k:box(m.x,m.high-0.17,m.z,m.w,0.34,m.d,m.color)
-        else k:box(m.x,(low+m.high)/2,m.z,m.w,m.high-low,m.d,m.color) end
+        else
+            k:box(m.x,(low+m.high)/2,m.z,m.w,m.high-low,m.d,m.color)
+            if m.color==home.host.palette.stone then
+                Cladding.formwork(k,{x=m.x,z=m.z,w=m.w,d=m.d,low=low,high=m.high})
+            end
+        end
         if form.name=="pier" then
             for s=-1,1,2 do
                 local z = s>0 and form[1].z2 or form[1].z1

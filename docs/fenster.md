@@ -18,8 +18,8 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
   Über `secondary` laufen die Nummer und das Gewicht der gemeinsamen unteren Ecke. Ihr Verhältnis
   ergibt eine stabile Zimmerwahl. Die Fenstermaße folgen aus den Bildschirmableitungen der Position
   und von `uv`. Das setzt achsenparallele, nicht indizierte Dreiecke voraus.
-- Zwischen 13 und 34 Metern blendet das Zimmer zur einfachen Glasfarbe über. Danach entfällt seine
-  Berechnung. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
+- Zwischen 13 und 34 Metern blendet das Zimmer in `roomFromAfar` über: helle Decke, ein Möbelstück, Boden. Das ist
+  eine Handvoll Rechenschritte statt des ganzen Zimmers und hält die Scheibe auch auf 60 Metern räumlich. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
   Sampler, Lichtquellen oder Raumgeometrie. Am Kai ersetzt ein Dreieckspaar den früheren Glaskasten.
 
 ## Begehbare Häuser
@@ -30,6 +30,14 @@ Scheibe liegt: Wohnzimmer, Küche, Schlafzimmer, Arbeitszimmer, Bibliothek oder 
 etwa Bad und Flur, bekommen das leere Zimmer (Motiv 12) ohne Möbel und Bilder. Villen und Lobbys mit
 Glasfronten zeichnen ihre echten Räume ab 85 Metern. Weiter entfernt tragen sie schlichtes, abends
 beleuchtetes Glas. `klint_homes.pictures` vergleicht jede gemalte Scheibe mit dem Grundriss.
+
+## Glasfronten
+
+Scheiben ab 2,30 Metern Höhe bekommen schlanke Metallrahmen, ab 2,60 Metern Breite zusätzlich einen Mittelstoß wie
+bei einer Schiebetür (`slimShare` in [sashes.glsl](../shaders/sashes.glsl)). Bei Tag ist der Raum dahinter deutlich
+dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten zeigt
+das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
+zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
 
 ## Rahmen, Sprossen und Gardinen
 

@@ -34,7 +34,7 @@ Sample concrete(vec2 uv) {
     float exposed = max(spall, 1.0 - smoothstep(0.26, 0.41, cloud + 0.16 * sand));
     float stone = exposed * smoothstep(0.15, 0.37, abs(grit)) * (1.0 - hole);
     float recess = 0.27 * spall + 0.42 * hole;
-    float tone = 0.62 + 0.42 * (cloud - 0.5) + 0.23 * sand + (0.07 + 0.40 * stone) * grit - 0.64 * recess;
+    float tone = 0.62 + 0.24 * (cloud - 0.5) + 0.23 * sand + (0.07 + 0.40 * stone) * grit - 0.64 * recess;
     float height = 0.60 + 0.27 * sand + 0.08 * grit + 0.10 * stone - recess;
     float rough = mix(0.84 + 0.14 * (0.5 - cloud) - 0.08 * sand, 0.96, spall + hole);
     return Sample(mix(vec3(0.36, 0.35, 0.33), vec3(0.88, 0.87, 0.84), clamp(tone, 0.0, 1.0)),
