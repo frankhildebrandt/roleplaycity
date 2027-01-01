@@ -25,6 +25,7 @@ else()
         native/gpu/bloom.cpp
         native/gpu/bokeh.cpp
         native/gpu/bounce.cpp
+        native/gpu/darkroom.cpp
         native/gpu/echo.cpp
         native/gpu/film.cpp
         native/gpu/iris.cpp
@@ -65,6 +66,7 @@ else()
         native/gpu/targets.cpp
         native/gpu/recorder.cpp
         native/gpu/repertoire.cpp
+        native/gpu/rangefinder.cpp
         native/gpu/screen_pass.cpp
         native/gpu/smaa.cpp
         native/gpu/temporal.cpp

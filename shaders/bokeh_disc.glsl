@@ -4,13 +4,14 @@ in vec2 fragTexCoord;
 out vec4 finalColor;        // light times cover, cover
 uniform sampler2D layer;    // from bokeh_split.fs
 uniform float reach;        // largest radius of a disc in pixels of the layer
+uniform float squeeze;      // how much the rim narrows the discs in the corners, zero for a photograph
 
 const float ownFigure = 1.5; // any larger confusion marks the camera owner
 
 // The rim of a lens cuts into light from the side, so discs get narrower towards the corners of the picture.
 vec2 ovalStep(vec2 size) {
     vec2 aside = (2.0 * fragTexCoord - 1.0) * size / length(size);
-    return aside * sqrt(0.38);
+    return squeeze * aside * sqrt(0.38);
 }
 
 // A point of the disc with six more on every ring. The rim of the disc has the length one.

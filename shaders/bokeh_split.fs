@@ -13,13 +13,15 @@ uniform sampler2D subjectMap;   // see motion.glsl
 uniform vec2 depthScale;
 uniform float focus;
 uniform bool tracked;           // the mask shares its texture with the motion
+uniform float reach;
+uniform float aperture;         // of a real lens, which blurs the camera owner like everybody else
 
 const float lampGain = 7.0;     // display values hide how much brighter than white a lamp is
 
 float confusionAt(vec2 uv) {
     vec4 mask = textureLod(subjectMap, uv, 0.0);
-    if ((tracked ? mask.b : mask.r) > 0.5) return 2.0;
-    return confusion(viewDepth(textureLod(depthMap, uv, 0.0).r, depthScale.x, depthScale.y), focus);
+    if (aperture == 0.0 && (tracked ? mask.b : mask.r) > 0.5) return 2.0;
+    return confusion(viewDepth(textureLod(depthMap, uv, 0.0).r, depthScale.x, depthScale.y), focus, aperture);
 }
 
 // Shrink the picture to half its size. A pixel on an edge shows only its most blurred surface, so the colours of
