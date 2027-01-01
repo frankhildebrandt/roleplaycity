@@ -269,7 +269,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
-              touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
+              utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
               vehicle_power suspension vehicle_damage instruments stations
               maintenance
               drivetrain

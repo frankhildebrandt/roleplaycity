@@ -116,6 +116,15 @@ function Ends.gate(body)
     return line, pieces
 end
 
+-- Columns from the joint beside the tailgate around the corner to the flank, as many as the field of a lamp has.
+function Ends.corner(body, outside)
+    local list, count, reach = {}, body:steps(4, 2), body.hull.reach
+    for i = 0, count do
+        list[i+1] = {function(y) return outside(y) + (reach-outside(y))*i/count end, sink = 0}
+    end
+    return list
+end
+
 function Ends.tail(body)
     local s, hull = body.shape.gate, body.hull
     local line, joint = Ends.gate(body)
@@ -136,8 +145,7 @@ function Ends.tail(body)
     end
     plate(body, 1, xs, ys)
     local outside = joint[#joint][1]
-    local above = spread(s.lamps, top, body:steps(8, 3))
-    plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + reach)/2 end, sink = 0}, reach}, above)
+    plate(body, 1, Ends.corner(body, outside), spread(s.lamps, top, body:steps(8, 3)))
     return box(line(s.low) + gap, s.low - gap, reach, s.lamps)
 end
 

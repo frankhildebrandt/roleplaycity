@@ -11,10 +11,6 @@ local function deck(s)
         local z = s.coach.front + 0.05
         return z, hull:deck(0, z)[2] - 0.015, lid.rear - z, hull:deck(0, lid.rear + 0.01)[2] + 0.013
     end
-    if s.ridge then
-        local z = s.frontZ+0.086
-        return z, s.ridge+(s.estate and 0.047 or 0.012), s.cowl-z, s.sill
-    end
     if s.bodyZ then
         local run = s == minivan and 0.53 or 1.07
         return -s.bodyZ, s.belt+0.021, run, s.belt+0.199
