@@ -1,4 +1,5 @@
 local Inventory = require("games.linden.economy.ui")
+local Ground = require("games.linden.ground")
 local Service = require("games.linden.economy.service")
 local Menu = {}
 Menu.__index = Menu
@@ -8,8 +9,10 @@ function Menu.new(ui)
     assert(ui.sim.soloLab and not ui.sim.profiles)
     local self = setmetatable({
         fonts = ui.fonts, me = ui.me, sim = ui.sim, inbox = ui.sim.game.inbox.new(),
-        profile = {name = ui.me.name},
+        profile = {name = ui.me.name}, ground = ui.sim.ground or Ground.new(),
     }, Menu)
+    ui.sim.ground, ui.me.spotted = self.ground, nil
+    ui.sim.world.belongings = self.inbox.ground
     self.send = function(_, message) self.inbox:receive(message) end
     self.inventory = Inventory.new(self)
     self.inventory:sync(self)

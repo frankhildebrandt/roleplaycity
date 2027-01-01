@@ -1,143 +1,111 @@
 local Goods = require("games.linden.economy.goods")
+local Keys = require("games.linden.economy.keys")
+local Luggage = require("games.linden.economy.luggage")
 local Space = require("games.linden.economy.space")
-local Bags = {
-    pocket = {name = "Hosentaschen", columns = 4, grams = 2000},
-    pack = {name = "Rucksack", columns = 6, grams = 6000, price = 2500},
-    locker = {name = "Schließfach", columns = 8, grams = 12000, price = 1500},
-    stack = 8,
-}
+-- A container is {id = kind, key = name, slots = {[slot] = thing}}. A thing is either {id = article, count = units} or
+-- another container. Pockets, worn places and the locker carry their kind as their name.
+local Bags = {}
+
+function Bags.new(id)
+    return {id = id, key = Goods[id] and Keys.next() or id, slots = {}}
+end
+
+function Bags.article(id, count)
+    return {id = id, count = count or 1}
+end
+
+function Bags.copy(thing)
+    if not thing.slots then return {id = thing.id, count = thing.count} end
+    local copy = {id = thing.id, key = thing.key, slots = {}}
+    for slot, inner in pairs(thing.slots) do copy.slots[slot] = Bags.copy(inner) end
+    return copy
+end
+
+-- The weight of everything in a bag counts for whatever holds the bag.
+function Bags.weight(thing)
+    local good = Goods[thing.id]
+    if not thing.slots then return good.grams * thing.count end
+    return (good and good.grams or 0) + Bags.load(thing)
+end
 
 function Bags.load(bag)
-    local grams, types = 0, 0
-    for id, count in pairs(bag) do
-        grams, types = grams + Goods[id].grams * count, types + 1
-    end
-    return grams, types
+    local grams = 0
+    for _, thing in pairs(bag.slots) do grams = grams + Bags.weight(thing) end
+    return grams
 end
 
--- Keep the original weight, variety and count bounds even for old, oversized bags.
-function Bags.valid(bag, kind)
-    if type(bag) ~= "table" then return false end
-    for id, count in pairs(bag) do
-        if type(id) ~= "string" or not Goods[id] or type(count) ~= "number"
-            or count % 1 ~= 0 or count < 1 or count > Bags.stack then return false end
-    end
-    local grams, types = Bags.load(bag)
-    return grams <= Bags[kind].grams and types <= Bags[kind].columns
+-- Only the back carries a backpack and only the hip a holster. A hand holds anything.
+local function wearable(id, slot)
+    local place = Luggage.places[slot]
+    return place == "left" or place == "right" or Goods[id].place == place
 end
 
-function Bags.row(e, kind)
-    if e.order[kind] then return e.order[kind], false end
-    return Space.initial(Bags[kind].columns, e[kind])
+function Bags.accepts(bag, id, slot)
+    local kind, good = Luggage[bag.id], Goods[id]
+    if good.rank and good.rank >= kind.rank or kind.takes and not good[kind.takes] then return false end
+    return bag.id ~= "worn" or not slot or wearable(id, slot)
 end
 
-function Bags.arrange(e, kind, row)
-    local columns = Bags[kind].columns
-    local initial = Space.initial(columns, e[kind])
-    for i = 1, 2*columns do
-        if initial[i] ~= row[i] then
-            e.order[kind] = row
-            return
+-- Explain what is wrong with a container or anything inside it. Nothing is wrong in the usual case.
+function Bags.fault(bag)
+    if not Space.map(bag) then return "full" end
+    for slot, thing in pairs(bag.slots) do
+        if not Bags.accepts(bag, thing.id, slot) then return "unfit" end
+        if not thing.slots then
+            if thing.count < 1 or thing.count > (Goods[thing.id].stack and Luggage.stack or 1) then return "full" end
+        else
+            local fault = Bags.fault(thing)
+            if fault then return fault end
         end
     end
-    e.order[kind] = nil
+    if Bags.load(bag) > Luggage[bag.id].load then return "heavy" end
 end
 
-function Bags.room(bag, kind, id)
-    if not bag then return 0 end
-    local grams, types = Bags.load(bag)
-    local limits = Bags[kind]
-    if not bag[id] and types >= limits.columns then return 0 end
-    return math.min(Bags.stack - (bag[id] or 0), math.floor((limits.grams - grams) / Goods[id].grams))
-end
-
--- The old bag can lose units while oversized, but can never receive more.
-function Bags.fit(e, kind, bag)
-    local row = {}
-    if e[kind] then
-        local current, legacy = Bags.row(e, kind)
-        if legacy then return end
-        row = current
-    end
-    return Space.fill(Bags[kind].columns, row, bag)
-end
-
-function Bags.take(e, kind, id, slot)
-    local bag = e[kind]
-    local row, legacy = Bags.row(e, kind)
-    if slot and row[slot] ~= id then return false end
-    bag[id] = bag[id] > 1 and bag[id]-1 or nil
-    if legacy or Goods[id].stack and bag[id] then return true end
-    if not slot then
-        for i = 2*Bags[kind].columns, 1, -1 do
-            if row[i] == id then slot = i break end
+-- Complete the stacks of an article. Returns the units left over.
+local function gather(bag, id, count)
+    if not Goods[id].stack then return count end
+    for slot = 1, Space.count(bag) do
+        local thing = bag.slots[slot]
+        if thing and thing.id == id then
+            local added = math.min(count, Luggage.stack - thing.count)
+            thing.count, count = thing.count + added, count - added
         end
     end
-    row[slot] = nil
-    Bags.arrange(e, kind, row)
-    return true
+    return count
 end
 
-function Bags.copy(t)
-    if not t then return end
-    local result = {}
-    for key, value in pairs(t) do result[key] = value end
-    return result
-end
-
-function Bags.move(e, from, to, id, slot)
-    if from == to or type(Bags[from]) ~= "table" or type(Bags[to]) ~= "table" then return "invalid" end
-    if not e[from] or not e[to] or not e[from][id] then return "missing" end
-    if Bags.room(e[to], to, id) == 0 then return "full" end
-    local target = Bags.copy(e[to])
-    target[id] = (target[id] or 0)+1
-    local row = Bags.fit(e, to, target)
-    if not row then return "full" end
-    if not Bags.take(e, from, id, slot) then return "missing" end
-    e[to] = target
-    Bags.arrange(e, to, row)
-    return "moved"
-end
-
-local function transfer(source, target, id)
-    local amount = Goods[id].stack and source[id] or 1
-    source[id] = source[id] > amount and source[id]-amount or nil
-    target[id] = (target[id] or 0)+amount
-end
-
-local function stacked(bag, id)
-    return id and Goods[id].stack and bag[id]
-end
-
--- A preview and a committed drop check exactly the same two footprints, weight and stack limits.
-function Bags.drop(e, from, a, to, b, preview)
-    if type(Bags[from]) ~= "table" or type(Bags[to]) ~= "table" or a < 1 or b < 1
-        or a > 2*Bags[from].columns or b > 2*Bags[to].columns or from == to and a == b then return "invalid" end
-    if not e[from] or not e[to] then return "missing" end
-    local left, oldSource = Bags.row(e, from)
-    local right, oldTarget = Bags.row(e, to)
-    local id, other = left[a], right[b]
-    if not id then return "missing" end
-    if oldSource or oldTarget then return "legacy" end
-    if id == other and not Goods[id].stack then return "invalid" end
-    local source, target = Bags.copy(e[from]), Bags.copy(e[to])
-    left = Bags.copy(left)
-    right = from == to and left or Bags.copy(right)
-    left[a], right[b] = id ~= other and other or nil, id
-    if from ~= to then
-        if id ~= other and (stacked(target, id) or stacked(source, other)) then return "duplicate" end
-        transfer(source, target, id)
-        if other and other ~= id then transfer(target, source, other) end
+-- Put a thing where there is room. On failure the bag may hold a part of it, so only work on a draft.
+function Bags.stow(bag, thing)
+    if not Bags.accepts(bag, thing.id) then return "unfit" end
+    if thing.count then
+        thing.count = gather(bag, thing.id, thing.count)
+        if thing.count == 0 then return end
     end
-    if not Bags.valid(source, from) or not Bags.valid(target, to)
-        or not Space.matches(Bags[from].columns, left, source)
-        or not Space.matches(Bags[to].columns, right, target) then return "full" end
-    if not preview then
-        e[from], e[to] = source, target
-        Bags.arrange(e, from, left)
-        if from ~= to then Bags.arrange(e, to, right) end
+    local slot = Space.find(bag, thing.id, function(slot) return Bags.accepts(bag, thing.id, slot) end)
+    if not slot then return "full" end
+    bag.slots[slot] = thing
+end
+
+-- Take one unit or the whole thing out of a slot.
+function Bags.take(bag, slot, one)
+    local thing = bag.slots[slot]
+    if one and thing.count and thing.count > 1 then
+        thing.count = thing.count - 1
+        return Bags.article(thing.id)
     end
-    return "moved"
+    bag.slots[slot] = nil
+    return thing
+end
+
+-- Visit the things of a bag in the order of their slots, each bag before its own content. The first result ends the walk.
+function Bags.each(bag, visit)
+    for slot = 1, Space.count(bag) do
+        local thing = bag.slots[slot]
+        if thing then
+            local found = visit(thing, bag, slot) or thing.slots and Bags.each(thing, visit)
+            if found then return found end
+        end
+    end
 end
 
 return Bags

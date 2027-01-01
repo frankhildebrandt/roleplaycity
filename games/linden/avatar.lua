@@ -19,6 +19,7 @@ local Influence = require("games.linden.influence")
 local Wetness = require("games.linden.character.wetness")
 local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
+local Appearance = require("games.linden.gear.appearance")
 local pilot = require("games.linden.character.tops").procedural
 local Avatar = {}
 Avatar.__index = Avatar
@@ -215,6 +216,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     self.batch:draw(renderer, not distance or distance < 7, pilot and distance or nil, self.lodId, self.referenceLod)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
+    if player.state.gear then Appearance.wear(renderer, self.pose, motion, self.look, player.state, distance) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
 end

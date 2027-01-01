@@ -1,0 +1,108 @@
+local Actions = require("games.linden.economy.actions")
+local Bags = require("games.linden.economy.bags")
+local Codec = require("games.linden.economy.codec")
+local Moves = require("games.linden.economy.moves")
+local Stream = require("games.linden.ground.stream")
+local place = require("games.linden.ground.spot")
+-- Opening, filling, laying down and picking up bags that lie in the world.
+local Handling = {}
+
+-- Nobody puts anything down in the water or from the air.
+local function grounded(player)
+    return not player.state.depth and not player.wading and not player.flight
+end
+
+local function text(entry)
+    return entry and entry.revision .. "." .. Codec.encode(entry.bag) or "-"
+end
+
+-- Everybody nearby sees at once what has changed, and whoever has the bag open gets its content.
+local function tell(exchange, player, key)
+    for _, other in pairs(exchange.sim.players) do
+        Stream.update(exchange, other)
+        if other ~= player and other.opened == key then
+            exchange.send(other.id, "econ ground " .. text(Handling.opened(exchange, other)))
+        end
+    end
+end
+
+-- The open bag of a player. It closes by itself once it is out of reach.
+function Handling.opened(exchange, player)
+    local entry = player.opened and exchange.ground:reach(exchange.sim.world, player, player.opened)
+    if not entry then player.opened = nil end
+    return entry
+end
+
+function Handling.describe(exchange, player)
+    return text(Handling.opened(exchange, player))
+end
+
+-- Show what a person wants to look into, or only the own things without a name.
+function Handling.open(exchange, player, key)
+    player.opened = key
+    return (not key or Handling.opened(exchange, player)) and "ready" or "gone"
+end
+
+-- Let a draft reach into the open bag.
+function Handling.attach(exchange, player, draft)
+    local entry = Handling.opened(exchange, player)
+    if entry then draft.ground = Bags.copy(entry.bag) end
+    return entry
+end
+
+-- Whether a request rests on an older view of the open bag.
+function Handling.stale(entry, revision)
+    return entry and revision ~= "" and revision ~= tostring(entry.revision)
+end
+
+-- Book a draft that may have changed the open bag. Two people with the same bag open cannot take the same thing.
+function Handling.settle(exchange, player, draft, entry, revision, commit)
+    local bag = draft.ground
+    draft.ground = nil
+    if not bag or Codec.encode(bag) == Codec.encode(entry.bag) then
+        return not commit(exchange.sim, player, draft) and "error" or nil
+    end
+    if revision ~= tostring(entry.revision) then return "changed" end
+    local failure = exchange.ground:book(player, draft, bag.key, entry.spot, bag)
+    if not failure then tell(exchange, player, bag.key) end
+    return failure
+end
+
+local function lay(exchange, player, draft, here, key, slot)
+    local bag, root = Actions.container(draft, here, key)
+    if not bag then return root end
+    if root == "ground" then return "carry" end
+    local thing = bag.slots[slot]
+    if not thing then return "missing" end
+    if not thing.slots then return "loose" end
+    Bags.take(bag, slot)
+    local spot = place(exchange.sim.world, player, exchange.ground:spots(player.x, player.z))
+    local failure = exchange.ground:book(player, draft, thing.key, spot, thing)
+    if not failure then tell(exchange, player, thing.key) end
+    return failure or "laid"
+end
+
+-- Without a target the bag goes where it is worn, or into a free hand.
+function Handling.lift(exchange, player, draft, here, key, to, slot)
+    if not grounded(player) then return "busy" end
+    local entry = exchange.ground:reach(exchange.sim.world, player, key)
+    if not entry then return "gone" end
+    draft.ground = nil
+    local target, status = Actions.container(draft, here, to)
+    if not target then return status end
+    status = Moves.lift(draft, Bags.copy(entry.bag), target, slot)
+    if status ~= "lifted" then return status end
+    local failure = exchange.ground:book(player, draft, key, entry.spot)
+    if not failure then tell(exchange, player, key) end
+    return failure or status
+end
+
+-- Answer the two actions that move a whole bag between a person and the world. Nothing for any other action.
+function Handling.request(exchange, player, draft, here, action)
+    local key, slot = action:match("^lay ([%w_%-]+) ([1-9]%d?%d?)$")
+    if key then return grounded(player) and lay(exchange, player, draft, here, key, tonumber(slot)) or "busy" end
+    local name, to, field = action:match("^lift ([%w_%-]+) ([%w_%-]+) (%d%d?%d?)$")
+    if name then return Handling.lift(exchange, player, draft, here, name, to, tonumber(field)) end
+end
+
+return Handling

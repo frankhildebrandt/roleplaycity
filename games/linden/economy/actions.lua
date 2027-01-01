@@ -1,6 +1,7 @@
-local Bags = require("games.linden.economy.bags")
+local Carried = require("games.linden.economy.carried")
 local Cart = require("games.linden.economy.cart")
 local Money = require("games.linden.economy.money")
+local Moves = require("games.linden.economy.moves")
 local Needs = require("games.linden.economy.needs")
 local Pawn = require("games.linden.economy.pawn")
 local Places = require("games.linden.economy.places")
@@ -17,22 +18,46 @@ function Actions.handsBusy(player)
     return Actions.busy(player) or s.device or player.call or (s.wave or 0) > 0
 end
 
+-- The locker opens at the motel only.
+function Actions.container(e, here, key)
+    local bag, root = Carried.container(e, key)
+    if not bag then return nil, "missing" end
+    if root == "locker" and here ~= "motel" then return nil, "far" end
+    return bag, root
+end
+
+-- Using up and selling need the article on the person, not in the locker or a bag on the ground.
+local function own(e, here, key)
+    local bag, root = Actions.container(e, here, key)
+    if not bag then return nil, root end
+    if root == "locker" or root == "ground" then return nil, "carry" end
+    return bag
+end
+
 local function arrange(e, here, data)
-    local from, a, to, b = data:match("^drop (%a+) ([1-9]%d?) (%a+) ([1-9]%d?)$")
-    local item, slot
-    if not from then from, to, item, slot = data:match("^move (%a+) (%a+) (%a+) ([1-9]%d?)$") end
-    if not from then from, to, item = data:match("^move (%a+) (%a+) (%a+)$") end
-    if not from then return "invalid" end
-    if (from == "locker" or to == "locker") and here ~= "motel" then return "far" end
-    if item then return Bags.move(e, from, to, item, tonumber(slot)) end
-    return Bags.drop(e, from, tonumber(a), to, tonumber(b))
+    local from, a, to, b, one = data:match("^drop ([%w_%-]+) ([1-9]%d?%d?) ([%w_%-]+) (%d%d?%d?)( ?o?n?e?)$")
+    if not from or one ~= "" and one ~= " one" then return "invalid" end
+    for _, key in ipairs({from, to}) do
+        local bag, status = Actions.container(e, here, key)
+        if not bag then return status end
+    end
+    return Moves.drop(e, from, tonumber(a), to, tonumber(b), one ~= "")
 end
 
 -- A shortcut can consume one carried item. Only the explicit risk action can confirm a second effect.
 local function quick(e, key)
     local id = e.quick[tonumber(key)]
     if not id then return "empty" end
-    return Needs.consume(e, e.pocket[id] and "pocket" or "pack", id)
+    local place = Carried.find(e, id)
+    if not place then return "missing" end
+    return Needs.consume(e, place.bag, place.slot)
+end
+
+local function handle(e, here, method, key, slot)
+    local bag, status = own(e, here, key)
+    if not bag then return status end
+    if method == "pawn" then return Pawn.sell(e, here, bag, slot) end
+    return Needs.consume(e, bag, slot, method == "risk")
 end
 
 function Actions.apply(e, here, data)
@@ -44,13 +69,10 @@ function Actions.apply(e, here, data)
     if a then return Slots.swap(e, tonumber(a), tonumber(b)) end
     local index = data:match("^quick ([1-8])$")
     if index then return quick(e, index) end
-    local method, bag, item, slot = data:match("^(%a+) (%a+) (%a+) ([1-9]%d?)$")
-    if not method then method, bag, item = data:match("^(%a+) (%a+) (%a+)$") end
-    if method == "buy" and not slot then return Cart.buy(e, here, bag, item) end
-    if method == "pawn" then return Pawn.sell(e, here, bag, item, tonumber(slot)) end
-    if method == "use" or method == "risk" then
-        return Needs.consume(e, bag, item, method == "risk", tonumber(slot))
-    end
+    local method, bag, slot = data:match("^(%a+) ([%w_%-]+) ([1-9]%d?%d?)$")
+    if method == "use" or method == "risk" or method == "pawn" then return handle(e, here, method, bag, tonumber(slot)) end
+    local good, source = data:match("^buy (%a+) (%a+)$")
+    if good then return Cart.buy(e, here, good, source) end
     local verb, amount = data:match("^(%a+) (%d+)$")
     if verb == "deposit" or verb == "withdraw" then
         if not Places.bank(here) then return "far" end

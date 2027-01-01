@@ -1,4 +1,5 @@
 local Collision = require("engine.world.collision")
+local Gear = require("games.linden.gear")
 local Plan = require("games.linden.walkways.plan")
 local Ladder = {}
 local abs, min, max, pi = math.abs, math.min, math.max, math.pi
@@ -86,7 +87,7 @@ function Ladder.use(world, player, players, site, radius)
         end
         local lift = state.floor == Plan.level and site.height or 0
         local x, z = Plan.point(site, 0, Plan.anchor)
-        if not clear(world, player, x, z, lift, radius) then return false end
+        if not clear(world, player, x, z, lift, radius) or Gear.hinders(world, player) then return false end
         player.transfer = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor, enter = true}
         state.floor, state.climb, state.lift, state.grip = 0, site.id, lift, 0
     end

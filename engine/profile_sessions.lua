@@ -31,6 +31,15 @@ function Sessions:savePair(a, b)
     return true
 end
 
+-- Something moved between a character and the world. Both sides reach the disk together or not at all.
+function Sessions:saveWith(player, name, data)
+    local record = self.codec.encode(player)
+    if not record or not self.saved[player.name] or not self.store.writePair
+        or not self.store:writePair(player.name, record, name, data) then return false end
+    self.saved[player.name] = record
+    return true
+end
+
 -- Reserve one session per exact pseudonym, including on an explicitly enabled local server.
 function Sessions:join(sim, player)
     local name = player.name

@@ -140,6 +140,7 @@ function Client:poll(dt)
         return self.actors.visible[session.id]
     end
     self.world.open = session.open
+    self.world.belongings = session.inbox and session.inbox.ground
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
     self.actors:update(session.players, dt, session.tick, self.ground)

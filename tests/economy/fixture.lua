@@ -57,7 +57,7 @@ function Fixture:advance(seconds)
 end
 
 function Fixture:action(p, action, expected, revision)
-    if action ~= "view" then action = (revision or p.economy.revision) .. " " .. action end
+    if not action:find("^view") then action = (revision or p.economy.revision) .. " " .. action end
     local inbox = self.inbox[p.id]
     inbox.economy = nil
     self:send(p, "econ " .. action)

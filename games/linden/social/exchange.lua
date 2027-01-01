@@ -15,6 +15,8 @@ local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
 local Duty = require("games.linden.duty")
+local Ground = require("games.linden.ground")
+local Stream = require("games.linden.ground.stream")
 -- Only the files send more than a short line.
 local Exchange = {short = 416}
 Exchange.__index = Exchange
@@ -35,7 +37,9 @@ function Exchange.new(sim, send, database)
         jobs = Jobs.new(sim, send, directory),
         directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send),
     }, Exchange)
-    if sim.game.id == "linden" then sim.world.exchange = self end
+    if sim.game.id == "linden" then
+        sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
+    end
     if database then sim.world.roster:adopt() end
     return self
 end
@@ -390,6 +394,11 @@ function Exchange:public(player)
     return Calls.public(player)
 end
 
+-- Bags appear and disappear as people walk past them.
+function Exchange:look()
+    for _, player in pairs(self.sim.players) do Stream.update(self, player) end
+end
+
 function Exchange:update()
     if self.sim.game.id == "linden" then Whitelist.update(self) end
     if self.sim.tick % 30 == 0 then
@@ -397,6 +406,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
+        if self.ground then self:look() end
     end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)

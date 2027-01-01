@@ -3,6 +3,9 @@ local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Look = require("games.linden.character.look")
 local Holdings = require("tests.holdings")
+local Kit = require("tests.luggage")
+local Bags = require("games.linden.economy.bags")
+local Luggage = require("games.linden.economy.luggage")
 local Ink = require("games.linden.tattoos.codec")
 local Record = require("games.linden.economy.record")
 local Goods = require("games.linden.economy.goods")
@@ -27,11 +30,11 @@ for i, header in ipairs({"linden1 ", "linden2 1 ", "linden3 3 0 1 ", "linden4 " 
     assert(p.resetUsed == (i > 1) and p.state.walk == (i >= 3 and 3 or 1))
     assert(p.ink == (i == 4 and tattoo or nil) and Holdings.same(p.closet, closet))
     assert(p.economy.cash == Money.cash and p.economy.bank == Money.bank)
-    p.economy.cash, p.economy.bank, p.economy.pocket = 0, 0, {}
+    p.economy.cash, p.economy.bank, p.economy.pocket = 0, 0, Bags.new("pocket")
     local data = assert(Game.profile.encode(p))
     assert(data:match("^linden7 "))
     local back = assert(restore(data))
-    assert(back.economy.cash == 0 and back.economy.bank == 0 and not next(back.economy.pocket))
+    assert(back.economy.cash == 0 and back.economy.bank == 0 and not next(back.economy.pocket.slots))
 end
 
 -- Use all the long legacy fields and all containers, including the exit pose of a seated visitor.
@@ -50,9 +53,9 @@ e.cash, e.bank, e.revision = Money.limit, Money.limit, 99999999999
 e.effect, e.remaining, e.risk = "spark", 210, Needs.delay
 e.online, e.ticks = 2147483647, 59
 e.hunger, e.thirst = Needs.hunger, Needs.thirst
-e.pocket = {apple = 1, bread = 1, pastry = 1, haze = 8}
-e.pack = {water = 2, apple = 3, beer = 1, pastry = 8, haze = 8, spark = 8}
-e.locker = {apple = 8, bread = 8, beer = 5, spirit = 2, coffee = 4, tide = 8, haze = 8, spark = 8}
+e.pocket = Kit.fill("pocket", {apple = 1, bread = 1, pastry = 1, haze = 8})
+Kit.pack(e, {water = 2, apple = 3, beer = 1, pastry = 8, haze = 8, spark = 8})
+e.locker = Kit.fill("locker", {apple = 8, bread = 8, beer = 5, spirit = 2, coffee = 4, tide = 8, haze = 8, spark = 8})
 local full = assert(Game.profile.encode(player))
 assert(#full <= Profiles.limit)
 local back = assert(restore(full))
@@ -68,13 +71,17 @@ for _, invalid in ipairs({
     sample:gsub("2147483647", "2147483648"), sample:gsub(":210:10:", ":210:11:"),
     sample:gsub(":210:", ":0:"), sample:gsub("99999999:", "999999999:"),
     sample:gsub("99999999:", "-100:"), sample:gsub("99999999:", "1.5:"),
-    (sample:gsub(":%d+$", ":99999999999")),
+    sample:gsub(":B", ":C"), sample:gsub(":B", ":B."), sample:gsub(",", ""), sample:gsub("%)", "))"),
+    sample:gsub("098", "099"), sample:gsub(":B....", ":B0000"), (sample:gsub("%.%+", ".")),
 }) do
-    assert(not Record.decode(invalid) and not restore("linden5 " .. invalid .. " - 1 0 0 " .. appearance))
+    assert(not Record.decode(invalid) and not restore("linden5 " .. invalid .. " - 1 0 0 " .. appearance), invalid)
 end
-for _, bad in ipairs({{water = 4}, {water = 0}, {haze = 9}, {apple = -1}, {water = 1.1},
-                    {fake = 1}, {water = 1, apple = 1, pastry = 1, bread = 1, coffee = 1}}) do
-    e.pocket = bad
+for _, bad in ipairs({
+    {[1] = {id = "apple", count = 0}}, {[1] = {id = "apple", count = 2}}, {[1] = {id = "haze", count = 9}},
+    {[32] = {id = "bread", count = 1}}, {[33] = {id = "apple", count = 1}},
+    {[1] = {id = "bread", count = 1}, [2] = {id = "apple", count = 1}}, {[1] = Bags.new("food")},
+}) do
+    e.pocket.slots = bad
     assert(not Game.profile.encode(player))
 end
 
@@ -96,38 +103,93 @@ assert(journal.commit(profiles, again, nil))
 assert(Record.encode(again.economy) == sample and not again.ink)
 print(("Full profile including 1,000 additional tattoos: %d / %d bytes"):format(#complete, Profiles.limit))
 
--- Save the same character with all positions, eight shortcuts and one fit per vehicle.
-local Bags = require("games.linden.economy.bags")
+-- Fill every field of a figure and its locker with the bags that gain the most room, each down to the last field.
+local smoke = {"smokeslate", "smokeruby", "smokemist", "smokecrown", "smokecut", "smokespindle"}
+local turn = 0
+local function add(bag, thing)
+    return Bags.load(bag) + Bags.weight(thing) <= Luggage[bag.id].load and not Bags.stow(bag, thing)
+end
+local function stuff(id)
+    local bag = Bags.new(id)
+    for _, inner in ipairs({"briefcase", "shopping", "food"}) do
+        while Bags.accepts(bag, inner) and add(bag, stuff(inner)) do end
+    end
+    local function small()
+        turn = turn + 1
+        return Bags.article(id == "food" and "pastry" or smoke[turn % #smoke + 1])
+    end
+    while add(bag, small()) do end
+    return bag
+end
 local data = back.economy
 data.revision, data.garage = 999999999999, {}
 for kind in ipairs(require("games.linden.vehicles.catalog")) do data.garage[kind] = "100000" end
-local garage = assert(Record.encode(data)):match("(:G.+)$")
-for _, kind in ipairs({"pocket", "pack", "locker"}) do
-    data[kind] = {water = 1, bread = 1, apple = 3, haze = 8}
-    local row = Bags.row(data, kind)
-    for i, id in pairs(row) do
-        if id == "haze" then row[4], row[i] = id, row[4] break end
-    end
-    Bags.arrange(data, kind, row)
-end
+data.pocket, data.locker = stuff("pocket"), stuff("locker")
+Kit.wear(data, "back", stuff("pack"))
+Kit.wear(data, "left", stuff("suitcase"))
+Kit.wear(data, "right", stuff("suitcase"))
 data.quick = {"beer", "water", "apple", "haze", "pastry", "bread", "spark", "tide"}
-local packed = assert(Game.profile.encode(back))
 local code = assert(Record.encode(data))
-assert(#packed <= Profiles.limit and code:sub(-#garage) == garage)
-assert(Record.encode(assert(restore(packed)).economy) == code)
-assert(not restore((packed:gsub(":S.", ":SZ"))))
-print(("With ordered stacks, eight bindings and garage: %d / %d bytes"):format(#packed, Profiles.limit))
+assert(#code < Record.limit / 2, #code)
+local started = clock.now()
+for _ = 1, 20 do assert(Record.decode(code)) end
+print(("Every field of a person and a locker: %d / %d bytes, %.1f ms to read"):format(#code, Record.limit,
+    (clock.now() - started) * 50))
+local packed = assert(Game.profile.encode(back))
+assert(#packed <= Profiles.limit and Record.encode(assert(restore(packed)).economy) == code)
 
-local plain = assert(Record.encode(Record.new()))
+-- Articles and bags keep their place, name and content.
+local one = Record.new()
+local pack, holster = Kit.pack(one, {apple = 2}), Kit.fill("holster", {pistol = 1})
+assert(not Bags.stow(pack, holster))
+Kit.wear(one, "right", Bags.article("coffee"))
+local copy = assert(Record.decode(Record.encode(one)))
+local inner = Kit.worn(copy, "back").slots[3]
+assert(Kit.worn(copy, "back").key == pack.key and inner.key == holster.key and inner.slots[1].id == "pistol")
+assert(Kit.worn(copy, "right").id == "coffee" and Record.encode(copy) == Record.encode(one))
+
+-- Bags saved before the larger grid: the counts of every release, with and without positions.
+local head, tail = "7:345:11200:600:430:-:0:0:0:808:15:", ":G" .. code:match(":G([^:]+)")
+local function legacy(pocket, back, locker, rest)
+    return Record.decode(head .. pocket .. ":" .. (back or "-") .. ":" .. (locker or "-") .. (rest or ""))
+end
+local starter = "10100000000"
 local positions = "C00A" .. ("0"):rep(32) .. "A000000C"
-assert(Record.decode(plain .. ":S" .. positions))
+local placed = assert(legacy(starter, nil, nil, ":S" .. positions .. tail))
+assert(placed.pocket.slots[1].id == "bread" and placed.pocket.slots[4].id == "water" and not Kit.worn(placed, "back"))
+assert(placed.quick[1] == "water" and placed.quick[8] == "bread" and placed.garage)
 for _, bad in ipairs({positions:sub(1, -2), positions .. "A", "A" .. positions:sub(2),
     "CA00" .. positions:sub(5), "A00C" .. positions:sub(5), "C000A000" .. positions:sub(9),
     "0" .. positions:sub(2), positions:sub(1, 4) .. "B" .. positions:sub(6), positions:sub(1, -2) .. "A",
-    positions:sub(1, -2) .. string.char(65 + #Goods), positions .. ":S" .. positions, ("0"):rep(44)}) do
-    assert(not Record.decode(plain .. ":S" .. bad), bad)
+    positions:sub(1, -2) .. "j", positions .. ":S" .. positions, ("0"):rep(44)}) do
+    assert(not legacy(starter, nil, nil, ":S" .. bad), bad)
 end
-for _, bad in ipairs({{[0] = "bread"}, {[9] = "apple"}, {"water", "water"}, {"pack"}, {false}, {3}}) do
+for _, bad in ipairs({"1010000000", "90000000000", "40000000000", "101000000000", "1x100000000", "-",
+    "11111000000", "1" .. ("0"):rep(33) .. "1"}) do
+    assert(not legacy(bad), bad)
+end
+
+-- An oversized bag from before the grid loses nothing, and the largest old pack still fits.
+for _, case in ipairs({{"08020000000"}, {starter, "08888880000"}, {starter, "00080000" .. "888"},
+    {starter, nil, "08080000000" .. ("0"):rep(4) .. "888888"}}) do
+    local old = legacy(unpack(case, 1, 3))
+    if case[2] ~= "08888880000" then
+        assert(old and Record.encode(old))
+        local wanted = {}
+        for i = 1, 3 do
+            for digit in (case[i] or ""):gmatch("%d") do wanted[#wanted+1] = tonumber(digit) end
+        end
+        local sum, found = 0, 0
+        for _, count in ipairs(wanted) do sum = sum + count end
+        for _, bag in pairs({old.pocket, Kit.worn(old, "back"), old.locker}) do
+            for _, thing in pairs(bag.slots) do found = found + thing.count end
+        end
+        assert(sum == found)
+    else
+        assert(not old)
+    end
+end
+for _, bad in ipairs({{[0] = "bread"}, {[9] = "apple"}, {"water", "water"}, {"pack"}, {"unknown"}}) do
     local record = Record.new()
     record.quick = bad
     assert(not Record.encode(record))
