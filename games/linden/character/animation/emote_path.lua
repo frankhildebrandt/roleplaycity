@@ -140,9 +140,9 @@ local function available(arm, emote, act)
     return 1
 end
 
--- Curl the fingers independently of the arm. For a thumbs-up, close the fist before extending the thumb.
-local function shape(shown, emote, progress, amount)
-    local hand = Hands[emote.shape]
+-- Curl the fingers independently of the arm. Each hand can have a shape of its own. For a thumbs-up, close the fist before extending the thumb.
+local function shape(shown, emote, side, progress, amount)
+    local hand = Hands[type(emote.shape) == "table" and emote.shape[side] or emote.shape]
     local fingers = ease(progress, 0.08, emote.curl or 0.93)
     local thumb = emote.thumb and ease(progress, emote.thumb, 1) or fingers
     for i = 1, 9 do
@@ -198,7 +198,7 @@ function Path.apply(keys, arm, act, frame, free)
     local path = keys[emote][arm.name]
     local guide = act.lowering and path.down or path.up
     arc(shown, guide, target(path, emote, t, depth, arm.sign), progress, depth, 1, weight)
-    shape(shown.shape, emote, progress, weight)
+    shape(shown.shape, emote, arm.name, progress, weight)
     arm.path, arm.amount = path, max(arm.amount, ease(progress, 0, 1) * weight)
 end
 

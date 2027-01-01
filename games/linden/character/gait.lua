@@ -92,9 +92,8 @@ local function yield(self, dt)
     local need = 0
     for i, foot in ipairs(self.feet) do
         local leg, ankle = self.legs[i], foot.ankle
-        -- On a ledge the lower leg must stay within reach even during a short tap.
-        local support = foot.planted or self.dancing and self.dancing.edge
-        local weight = support and 1 or smooth((foot.swing - 0.55) / 0.45)
+        -- A dancing foot about to touch down must be within reach, on a ledge even during a short tap.
+        local weight = foot.planted and 1 or self.dancing and foot.close or smooth((foot.swing - 0.55) / 0.45)
         if weight > 0 then
             local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
             local x, z = ankle.x - hx, ankle.z - hz - leg.depth
@@ -183,7 +182,8 @@ function Gait:walk(now, speed, root, terrain, seated, dt, act)
     self.now, self.root, self.terrain = now, root, terrain
     self.move = min(1, speed / 2.4) * body
     self.run = smooth((speed - 3.25) / 2.55) * body
-    self.dip = act.dip
+    -- A stiff high heel leaves less room to rise onto the balls or to jump.
+    self.dip = max(act.dip, -0.11 * self.feet[1].flexion)
     self.sway = self.sway + 0.136 * self.scale * act.transfer * body
     self.ahead = act.push * self.scale * body
     if (act.emote.feet or self.dancing) and Footwork.update(self, act, dt, seated) then return end

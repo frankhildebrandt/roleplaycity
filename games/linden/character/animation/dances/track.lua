@@ -16,7 +16,7 @@ function Track.new(keys, beats)
     for i, key in ipairs(track) do
         local following = track[i + 1]
         local room = (following and following.start or track[1].start + beats) - key.start
-        assert(#track == 1 or key.span <= room + 1e-6, "A key sets off before the last one has arrived")
+        assert(#track == 1 or key.span <= room + 1e-6, "The key after beat " .. key.at .. " sets off too early")
         key.previous = track[i > 1 and i - 1 or #track]
         key.following = following or track[1]
     end

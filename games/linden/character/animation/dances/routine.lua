@@ -18,7 +18,7 @@ local function feet(steps, shift, beats)
             at = step[1] + shift, span = step.span or 0.5, out = step[2], ahead = step[3],
             turn = step.turn or 0.12, heel = step.heel or 0, up = up, lift = step.lift or moved and 0.04 or 0,
         }
-        assert(keys[i].lift > 0 or step[2] == last[2] and step[3] == last[3], "A planted sole would slide")
+        assert(keys[i].lift + up + (last.up or 0) > 0 or not moved, "A planted sole would slide")
     end
     return Track.new(keys, beats)
 end
@@ -47,14 +47,15 @@ local function hand(keys, shift, beats, flow)
 end
 
 -- Turn the description of a dance into a gesture that loops. The left side repeats the right one "shift" beats later
--- unless it has steps or keys of its own. "move" sets the body at a beat within the loop.
+-- unless it has steps or keys of its own. Without keys the arms hang as they do in a standing figure. "move" sets the
+-- body at a beat within the loop. Lifting the arms takes "span" seconds and lowering them "release" seconds.
 function Routine.new(data)
     local beats, shift, arms = data.beats, data.shift or data.beats / 2, data.arms
     local routine = {
         id = data.id, label = data.label, note = data.note, beats = beats,
-        side = "both", loop = true, sustain = true, span = 0.46, release = 0.44, available = Dance.available,
-        shape = data.shape or "soft", trail = data.trail,
-        arm = data.arm or hand(arms, 0, beats, data.flow), beat = data.beat,
+        side = "both", loop = true, sustain = true, available = Dance.available,
+        span = data.span or 0.46, release = data.release or 0.44, shape = data.shape or "soft", trail = data.trail,
+        arm = data.arm or arms and hand(arms, 0, beats, data.flow), beat = data.beat,
     }
     if arms then routine.left = hand(arms.left or arms, arms.left and 0 or arms.shift or shift, beats, data.flow) end
     local steps = data.steps

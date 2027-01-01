@@ -1,0 +1,77 @@
+local Avatar = require("games.linden.avatar")
+local Figure = require("games.linden.character.figure")
+local Look = require("games.linden.character.look")
+local Stature = require("games.linden.character.stature")
+local Styles = require("games.linden.character.animation.dances")
+local Studio = require("tests.studio")
+
+-- check3d dances [id or style] draws one loop of each dance from the front and the side, on flat shoes and heels.
+local columns, tile, tall = 12, 150, 232
+local views = {
+    {body = 1, yaw = 0.16}, {body = 1, yaw = -1.35}, {body = 2, yaw = 0.16, heels = true}, {body = 2, yaw = 1.2},
+}
+window.open(1200, 900, "Tänze", true)
+assert(not window.visible())
+window.limit(0)
+assert(os.ensureDirectory("build/dances"))
+local renderer = Renderer.new(1024, require("engine.client.shader"))
+local fonts = require("engine.client.fonts").new()
+
+local function dancer(view)
+    local look = Look.neutral()
+    look.body, look.hair = view.body, view.body == 1 and 3 or 6
+    look.outfit, look.trousers, look.shoes = 4, view.body == 1 and 1 or 5, 2
+    if view.heels then look.skirt, look.skirtColor, look.shoeCut, look.shoeColor = 9, 9, 19, 1 end
+    for _, field in ipairs(Figure.fields) do look[field] = view.size or 5 end
+    return {id = 1, speed = 0, distance = 0, x = 0, z = 0, yaw = view.yaw, state = {wave = 0, look = Look.encode(look)}}
+end
+
+local function draw(avatar, player, x, y, width, height, label)
+    local look = avatar.look
+    local scale = Stature.scale(look.body, look.height) * (look.body == 1 and 1 or 0.935)
+    renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, 2.6, 0.95, 2)
+    avatar:draw(renderer, player, 0)
+    renderer:endShadow()
+    overlay.clip(math.floor(x), math.floor(y), math.ceil(width), math.ceil(height))
+    local _, rows = window.size()
+    renderer:studio(4.9 * scale * rows / height, 1.10 * scale, 26, x + width / 2, y + height / 2, true)
+    avatar:draw(renderer, player, 0)
+    renderer:finish()
+    fonts.bold:draw(label, x + 7, y + 5, 12, 0xfff9ee, 0)
+    overlay.unclip()
+end
+
+-- Dance a whole loop before the first picture, so every row shows the settled dance.
+local function sheet(dance)
+    Studio.resize(tile * columns, tall * #views)
+    window.begin()
+    overlay.clear(0x446268)
+    local frames = math.floor(dance.period * 60 + 0.5)
+    for row, view in ipairs(views) do
+        local avatar, player = Avatar.new(), dancer(view)
+        player.state.emote = dance.id
+        for frame = -frames, frames - 1 do
+            player.state.wave = 2 - 2 * (frame % frames) / frames
+            avatar:animate(player, frame / 60 + 20)
+            local column = frame * columns / frames
+            if column >= 0 and math.floor(column) > math.floor((frame - 1) * columns / frames) then
+                draw(avatar, player, math.floor(column) * tile, (row - 1) * tall, tile, tall,
+                     ("%.1f"):format(frame / 60 * dance.rate))
+            end
+        end
+    end
+    assert(window.screenshot(("build/dances/%02d.png"):format(dance.id)))
+    window.finish()
+end
+
+local wanted, found = arg[3], false
+for _, style in ipairs(Styles) do
+    for _, dance in ipairs(style) do
+        if not wanted or tonumber(wanted) == dance.id or wanted:lower() == style.label:lower() then
+            found = true
+            sheet(dance)
+            print(("PASS %d %s"):format(dance.id, dance.label))
+        end
+    end
+end
+assert(found, "Erwartet wird eine Tanznummer oder ein Stil")

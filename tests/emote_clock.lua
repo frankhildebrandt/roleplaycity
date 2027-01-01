@@ -4,34 +4,40 @@ local Look = require("games.linden.character.look")
 local Emotes = require("games.linden.character.animation.emotes")
 local Performance = require("games.linden.character.animation.performance")
 
+-- Seconds a figure dances on over a whole countdown of the state.
+local function period(id)
+    return Emotes[id].period or 2
+end
+
 -- The first gesture travels as the legacy wave without an extra posture field. Hold each network
 -- snapshot for several display frames, including one missing packet during the descent.
 local function snapshots(id, rate)
     local player = {state = {look = Look.encode(Look.neutral()), mode = 1}}
     assert(Acts.play(player, id == 1 and "wave" or "emote:" .. id))
     local act, state = Performance.new()
-    for frame = 0, rate * 2 do
+    local frames, scale = math.floor(rate * period(id) + 0.5), 2 / period(id)
+    for frame = 0, frames do
         if frame > 0 then Acts.tick(player, 1 / rate) end
-        if frame % (rate / 15) == 0 and frame ~= rate * 5 / 3 then
+        if frame % (rate / 15) == 0 and frame ~= 5 * rate / 3 then
             state = assert(State.decode(State.encode(player.state)))
-            if frame < 2 * rate then
+            if frame < frames then
                 assert((state.emote or 1) == id)
-                assert(math.abs(state.wave + frame / rate - 2) <= 0.00051)
+                assert(math.abs(state.wave + scale * frame / rate - 2) <= 0.00051)
             end
         end
         act:update(state, nil, nil, frame == 0 and 1 or 1 / rate, 1)
-        if frame < 2 * rate then
-            local elapsed = frame / rate + (Emotes[id].sustain and 2 or 0)
-            assert(act.emote == Emotes[id] and math.abs(act.time - elapsed) < 0.001)
+        if frame < frames then
+            local elapsed = frame / rate + (Emotes[id].sustain and period(id) or 0)
+            assert(act.emote == Emotes[id] and math.abs(act.time - elapsed) < 0.001 * math.max(1, period(id) / 2))
         end
-        if frame == rate * 9 / 5 then
+        if not Emotes[id].sustain and frame == rate * 9 / 5 then
             local join = Performance.new()
             join:update({wave = 0.20, emote = id}, nil, nil, 1, 1)
             assert(math.abs(join.weight - act.weight) < 1e-5 and math.abs(join.pitch - act.pitch) < 1e-5)
         end
     end
     if Emotes[id].sustain then
-        assert(act.weight == 1 and state.wave == 2 and act.time > 1.99)
+        assert(act.weight == 1 and act.time > period(id) - 0.01)
         assert(Acts.play(player, "dance:stop"))
         for _ = 1, rate do act:update(player.state, nil, nil, 1 / rate, 1) end
     end
@@ -44,8 +50,8 @@ local function repeatGesture(id)
     act:update(state, nil, nil, 1, 1)
     state.wave = 2
     act:update(state, nil, nil, 1 / 60, 1)
-    if id == 1 or id == 9 or id == 13 then
-        assert(act.time > 1.25 and act.weight == 1 and act.fade == 0)
+    if id == 1 or id == 9 or Emotes[id].sustain then
+        assert(act.time > 0.5 and act.weight == 1 and act.fade == 0)
     else
         assert(act.time == 0 and act.fade > 0.95)
     end

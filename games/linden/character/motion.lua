@@ -46,7 +46,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
     local runRoom, hemRoom = Coats.runRoom(look)
     local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
     local arms = Gesture.new(pose, body, look)
-    arms.armed = Armed.new(pose, body)
+    arms.armed, gait.hem = Armed.new(pose, body), skirt and true
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},

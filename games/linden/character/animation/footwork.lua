@@ -84,7 +84,8 @@ end
 
 local now = {out = 0, ahead = 0, turn = 0, heel = 0, up = 0}
 
--- Sample one foot of the dance. "up" counts the arc of a step and the height of a foot held in the air.
+-- Sample one foot of the dance. "up" counts the arc of a step and the height of a foot held in the air. In a skirt the
+-- knee stays below the hem, so the lower leg swings up behind it instead.
 local function sample(gait, i, time)
     local routine = gait.dancing.routine
     local key, t = Track.find(routine.feet[i], time * routine.rate)
@@ -93,6 +94,7 @@ local function sample(gait, i, time)
         now[name] = last[name] + (key[name] - last[name]) * t
     end
     now.up = now.up + 4 * t * (1 - t) * key.lift
+    if gait.hem then now.ahead = now.ahead - (now.ahead + 0.14) * min(1, now.up / 0.2) end
     return now
 end
 
@@ -178,9 +180,10 @@ end
 local function step(gait, i, time)
     local foot, way = gait.feet[i], gait.dancing.enter[i]
     local at, from, share = foot.at, foot.from, ease((time - way.start) / way.span)
-    foot.swing = 0
+    foot.swing, foot.close = 0, 0
     if time < way.start then return end
     aim(gait, i, time, goal)
+    foot.close = share * (1 - min(1, goal.lift / (0.03 * gait.scale)))
     if share == 1 then
         foot.planted, foot.pitch = goal.planted, goal.pitch
         copy(at, goal)
@@ -208,7 +211,8 @@ local function tap(gait, time, dt)
         end
         at.x, at.z, at.yaw = from.x - from.inset * from.close, from.z, from.yaw
         at.y, at.tilt = from.y + drop + 0.028 * lift * gait.scale, from.tilt
-        foot.planted, foot.pitch, foot.swing = lift == 0 and drop == 0, from.pitch * remain, 0
+        foot.planted, foot.pitch = lift == 0 and drop == 0, from.pitch * remain
+        foot.swing, foot.close = 0, 1
     end
 end
 
@@ -224,7 +228,7 @@ local function settle(gait, dt)
             local arc = 4 * weight * (1 - weight) * min(0.029 * gait.scale, way.span == 0 and 0 or away(start, home))
             for _, name in ipairs({"x", "y", "z", "yaw", "tilt"}) do at[name] = start[name] + (home[name] - start[name]) * weight end
             at.y, foot.pitch = at.y + arc, start.pitch + (home.pitch - start.pitch) * weight
-            foot.planted = weight == 1
+            foot.planted, foot.close = weight == 1, dancing.edge and 1 or weight
         end
         done = done and weight == 1
     end
@@ -255,6 +259,11 @@ local function walk(gait, first)
     moving.planted, standing.planted, moving.afterTap = true, true, true
 end
 
+-- The lower foot on a step leaves no reach for rising onto the balls or for a long way ahead.
+local function restrain(gait)
+    gait.dip, gait.ahead = max(0, gait.dip), 0.3 * gait.ahead
+end
+
 -- Returns whether the feet belong to a dance. Gives the ordinary gait control again once the stance has settled or
 -- the player moves.
 function Footwork.update(gait, act, dt, seated)
@@ -267,6 +276,7 @@ function Footwork.update(gait, act, dt, seated)
             begin(gait, routine, act.time, snap)
         end
         if gait.dancing.edge then
+            restrain(gait)
             tap(gait, act.time, dt)
         else
             step(gait, 1, act.time)
@@ -280,6 +290,7 @@ function Footwork.update(gait, act, dt, seated)
         walk(gait, first)
         return false
     end
+    if dancing.edge then restrain(gait) end
     if not dancing.settling then last(gait, first) end
     settle(gait, dt)
     return true
