@@ -22,6 +22,16 @@ local function passage(world,p)
     end
 end
 
+-- No lamp post or trunk stands in front of an arch, its walls or a name stone.
+local function view(world,p)
+    local half = p.kind and p.kind.half+p.kind.pier or p.w/2
+    world:solids(p.x-20,p.z-20,p.x+20,p.z+20,function(box)
+        if box.w>0.8 or box.d>0.8 or box.h<4 or (box.y or 0)>1 then return end
+        local u,v = (box.x-p.x)*p.cos-(box.z-p.z)*p.sin,(box.x-p.x)*p.sin+(box.z-p.z)*p.cos
+        assert(math.abs(u)>half or v<1 or v>10,p.name.." hidden by a post")
+    end)
+end
+
 -- Hedges and walls stop people where they are drawn, on level ground and clear of the drive.
 local function garden(world,b)
     local lawn = world.terrain.sampler(true)
@@ -47,7 +57,11 @@ return function(world)
             lots,terraces = lots+1,terraces+(b.lot.terrace and 1 or 0)
         end
     end
-    for _,p in ipairs(Gates.list) do passage(world,p) end
+    for _,p in ipairs(Gates.list) do
+        passage(world,p)
+        view(world,p)
+    end
+    for _,p in ipairs(Gates.signs) do view(world,p) end
     assert(lots>60 and terraces>40 and #Gates.list==7 and #Gates.signs==2)
     print(("The Breakers · %d gardens, %d terraces, %d gates"):format(lots,terraces,#Gates.list))
 end
