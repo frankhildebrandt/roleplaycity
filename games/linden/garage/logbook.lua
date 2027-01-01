@@ -1,5 +1,6 @@
 -- Who changed which car, from what to what.
 local Wire = require("games.linden.records.wire")
+local Registration = require("games.linden.vehicles.registration")
 local Logbook = require("games.linden.records.chronicle").extend({
     table = "car_log", most = 10000, size = 50, numbers = {car = true, kind = true},
     columns = {"name", "account", "role", "car", "kind", "driver", "action", "before", "after"},
@@ -13,7 +14,7 @@ end
 function Logbook:search(text, before)
     text = Wire.fold(text)
     return self:page(before, function(entry)
-        local words = table.concat({entry.name, entry.account, entry.driver, ("LH-%02d"):format(entry.car)}, "\n")
+        local words = table.concat({entry.name, entry.account, entry.driver, Registration.of(entry.car)}, "\n")
         return Wire.fold(words):find(text, 1, true) ~= nil
     end)
 end

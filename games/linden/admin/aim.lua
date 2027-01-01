@@ -1,5 +1,6 @@
 local Collision = require("engine.world.collision")
 local buildings = require("games.linden.island.buildings")
+local Registration = require("games.linden.vehicles.registration")
 local range = 96
 local names = {
     clock = "Uhrturm", lighthouse = "Leuchtturm", mill = "Mühle", barn = "Scheune",
@@ -15,7 +16,7 @@ local function reference(list, item)
 end
 
 local function describe(world, hit)
-    if hit.car then return ("LH-%02d · %s"):format(hit.car.id, hit.car.spec.name) end
+    if hit.car then return Registration.of(hit.car.id) .. " · " .. hit.car.spec.name end
     if hit.id then return "Tür #" .. hit.id end
     if hit.object and hit.object.shape then
         local item = hit.object

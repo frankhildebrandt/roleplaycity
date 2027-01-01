@@ -1,6 +1,6 @@
 # Mit dem Auto, Bus und Zweirad über Lindenholm
 
-Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** am Kanalgeländer. Auf der anderen Straßenseite steht **LH-02** vor dem Buchladen. Die zweifarbigen Kleinwagen haben runde Scheinwerfer und ein eigenes Kennzeichen. Du kannst direkt einsteigen.
+Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **HR 471** am Kanalgeländer. Auf der anderen Straßenseite steht **UG 842** vor dem Buchladen. Die zweifarbigen Kleinwagen haben runde Scheinwerfer und ein eigenes Kennzeichen. Du kannst direkt einsteigen.
 
 | Taste | Im Auto |
 | --- | --- |
@@ -36,23 +36,23 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 
 | Kennzeichen | Ziel auf der Karte | Stellplatz |
 | --- | --- | --- |
-| LH-01 | Lindenkai | Am Kanalgeländer gegenüber von Küstenschnitt |
-| LH-02 | Lindenkai | Vor dem Buchladen |
-| LH-03 | Alter Markt | Am Straßenrand beim Markt |
-| LH-04 | Autohaus | Auf dem Vorplatz am Osttor |
-| LH-05 und LH-06 | Baudi | Plätze 09 und 16 |
-| LH-07 | Klinik Lindenholm | Am Rand des Vorplatzes |
-| LH-08 | Motel Strandläufer | Vor den Zimmern am Oststrand |
-| LH-09 | Kuttermond | Vor der Hafenkneipe am Westhafen |
-| LH-10 | Hafenposten | Am Fährkai im Südhafen |
-| LH-11 bis LH-16 | Autohaus | Bus, Lkw, SUV, Pick-up, Minivan, Kleinwagen |
-| Plätze 17 bis 20 | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
-| LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
-| LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
-| LH-45 bis LH-64 | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
-| LH-65 und LH-66 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
+| HR 471 | Lindenkai | Am Kanalgeländer gegenüber von Küstenschnitt |
+| UG 842 | Lindenkai | Vor dem Buchladen |
+| DA 313 | Alter Markt | Am Straßenrand beim Markt |
+| MR 684 | Autohaus | Auf dem Vorplatz am Osttor |
+| XH 155 und GA 526 | Baudi | Plätze 09 und 16 |
+| RR 897 | Klinik Lindenholm | Am Rand des Vorplatzes |
+| BH 368 | Motel Strandläufer | Vor den Zimmern am Oststrand |
+| LA 739 | Kuttermond | Vor der Hafenkneipe am Westhafen |
+| VT 210 | Hafenposten | Am Fährkai im Südhafen |
+| EH 581, PA 952, YT 423, HH 794, UB 265, CT 636 | Autohaus | Bus, Lkw, SUV, Pick-up, Minivan, Kleinwagen |
+| Ohne Kennzeichen | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
+| BB 691, KU 162, VK 533, EB 904 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
+| WM 224 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
+| 20 Wagen | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
+| XN 815 und GF 286 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
 
-Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
+Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
 Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
 
@@ -132,7 +132,7 @@ werden an vier Seiten sichtbar und verringern den Vortrieb.
 
 ## Simulation und Darstellung
 
-Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
+Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Hinter den Startplätzen folgen die Nummern für Miete, Fuhrpark und Adminmenü bis `maxCar` in [posture.lua](../games/linden/posture.lua), reihum für jedes Modell. Aus der Nummer berechnet [registration.lua](../games/linden/vehicles/registration.lua) das Kennzeichen. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts `move.run` zieht die Handbremse und `move.control` öffnet das Lachgas. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 

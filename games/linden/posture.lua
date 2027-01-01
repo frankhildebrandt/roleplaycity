@@ -5,7 +5,8 @@ local Influence = require("games.linden.influence.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
-local Posture = {maxCar = 127}
+-- Enough for more than fifty cars of each model beside the parked ones. Poses and packets have room up to 4095.
+local Posture = {maxCar = 999}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
@@ -17,15 +18,21 @@ assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
 -- two-second stamp with applause so older clients can still read the entire snapshot.
 local dance = (100 * activities + 5) * 12 + 8
 
--- A seated person needs neither the numbers of the beds nor of the loads. They tell the seat in the car, up to 32.
-local row = 128
-assert(Posture.maxCar < row)
+-- A seated person needs neither the numbers of the beds nor of the loads.
+local numbers, seats = 4096, 32
+assert(Posture.maxCar < numbers)
 
 local function slot(state)
-    if state.car then return state.car + row * ((state.seat or 1) - 1) end
+    if state.car then return state.car end
     if state.bed then return state.bed + 63 end
     if state.carry then return state.carry + 2047 end
     return 0
+end
+
+-- Nobody rises from the ground in a car, so the height tells the seat behind the wheel there.
+local function height(state)
+    if state.car then return (state.seat or 1) - 1 end
+    return min(numbers - 1, floor((state.lift or 0) * 100 + 0.5))
 end
 
 local function pair(x)
@@ -49,7 +56,7 @@ function Posture.encode(state)
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
     end
     local object = slot(state)
-    local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
+    local lift = height(state)
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
     local extra = tail(state)
     if gesture + object + lift + fall == 0 and not state.duty and extra == "" then return "" end
@@ -92,16 +99,14 @@ function Posture.read(state, data)
     elseif activity > 0 then
         state.activity, state.remaining = activity, ticks / 50
     end
-    local object = n[4] * 64 + n[5]
+    local object, lift = n[4] * 64 + n[5], n[6] * 64 + n[7]
     -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
     if state.sitting and object > 0 then
-        local car, seat = object % row, floor(object / row) + 1
-        if car == 0 or car > Posture.maxCar then return end
-        state.car, state.seat = car, seat > 1 and seat or nil
+        if object > Posture.maxCar or lift >= seats then return end
+        state.car, state.seat, lift = object, lift > 0 and lift + 1 or nil, 0
     elseif object > 2047 then state.carry = object - 2047
     elseif object > 63 then state.bed = object - 63
     elseif object > 0 then return end
-    local lift = n[6] * 64 + n[7]
     if state.climb then
         local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
         if object > 0 or n[8] > 0 or state.floor ~= 0 or state.sitting or (state.wave or 0) > 0 then return end

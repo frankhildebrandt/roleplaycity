@@ -6,10 +6,10 @@ local Power = require("games.linden.vehicles.power")
 local models = require("games.linden.vehicles.catalog")
 local Icons = require("games.linden.devices.icons")
 local Widgets = require("games.linden.devices.widgets")
-local Rows = {actions = {fit = "Umbau", fuel = "Tankstand", repair = "Reparatur"}}
+local Registration = require("games.linden.vehicles.registration")
+local Rows = {plate = Registration.of, actions = {fit = "Umbau", fuel = "Tankstand", repair = "Reparatur"}}
 local roles = {admin = "Serverleitung", tuner = "Werkstatt", ["local"] = "Lokales Spiel"}
 
-function Rows.plate(id) return ("LH-%02d"):format(id) end
 function Rows.role(entry) return roles[entry.role] or entry.role end
 function Rows.date(at) return os.date("%d.%m.%Y, %H:%M", at) .. " Uhr" end
 function Rows.model(entry) return models[entry.kind] and models[entry.kind].name or "Unbekanntes Modell" end

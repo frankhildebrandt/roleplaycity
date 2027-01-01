@@ -44,7 +44,7 @@ Bis 40 Meter um einen Stellplatz kannst du einen Wagen holen oder zurückgeben. 
 
 Wer das Fahrrecht verliert, muss den Fahrersitz freigeben. Ein geliehener Wagen bleibt bei dem Mitglied, das ihn geholt hat. Verlässt dieses Mitglied den Job oder das Spiel oder verliert es das Fuhrparkrecht, kann die Person am Steuer den Wagen übernehmen. Dafür braucht sie das Fahrrecht und darf selbst keinen Wagen ausgeliehen haben. Andernfalls geht der Wagen an den Fuhrpark zurück.
 
-Pro Modell gibt es derzeit nur zwei zusätzliche Wagen auf der ganzen Insel. Fuhrpark, Adminmenü und Conway teilen sie sich.
+Pro Modell können 58 zusätzliche Wagen gleichzeitig unterwegs sein. Fuhrpark, Adminmenü und Conway teilen sie sich.
 
 ## Hotline
 

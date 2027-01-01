@@ -73,7 +73,7 @@ click("@add people")
 settle()
 click("@person " .. me.number)
 click("@plate")
-type("lh-07")
+type("rr 897")
 click("@tag 1")
 click("@tag 8")
 step(nil, "akten-entwurf")
@@ -87,7 +87,7 @@ click("@draft")
 click("@save")
 settle("akten-bericht")
 local report = records.store.records[2]
-assert(report.subject == guest.number and report.plate == "LH-07" and report.tags == "Diebstahl,Flucht" and not inbox.files.draft)
+assert(report.subject == guest.number and report.plate == "RR 897" and report.tags == "Diebstahl,Flucht" and not inbox.files.draft)
 assert(#report.values == 3 and report.values[3] == "Eine rote Handtasche" and inbox.files.pages[2].id == 2)
 
 -- Somebody else saves first. The own text only replaces it after another tap.

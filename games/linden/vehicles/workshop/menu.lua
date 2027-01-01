@@ -5,6 +5,7 @@ local Setting = require("games.linden.vehicles.tuning.setting")
 local Money = require("games.linden.economy.money")
 local Names = require("games.linden.vehicles.workshop.names")
 local Tabs = require("games.linden.vehicles.workshop.tabs")
+local Registration = require("games.linden.vehicles.registration")
 local Menu = {}
 local paper, mint, soft, ink = 0xfff9ee, 0x91e2c6, 0xaac0c2, 0x11232a
 
@@ -185,7 +186,7 @@ function Menu.draw(self, fonts)
         button(l, fonts, split(stage,1,n), "undo", "Entwurf zurücksetzen")
         if car.spec.roof then button(l, fonts, split(stage,2,n), "roof", "Verdeck testen") end
     end
-    Panel.label(fonts.bold, ("TIEFGANG 12   /   LH-%02d"):format(self.source.id), 18, l.titleY, size, paper, l.stage-36)
+    Panel.label(fonts.bold, "TIEFGANG 12   /   " .. Registration.of(self.source.id), 18, l.titleY, size, paper, l.stage-36)
     Panel.label(fonts.body, "Ziehen dreht   ·   Mausrad zoomt", l.stage/2, l.note, size, paper, l.stage-14, "center")
 end
 
