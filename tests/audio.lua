@@ -75,7 +75,8 @@ local Voice = require("engine.voice")
 -- A voice packet can overtake the separate snapshot that opens the door. It must match the door on screen.
 local function checkDoorOrder()
     local devices = require("tests.devices").new(55)
-    local session = setmetatable({game = Game, id = b.id, tick = -1}, require("engine.client.session"))
+    local session = setmetatable({game = Game, id = b.id, tick = -1, traffic = require("engine.client.traffic").new({})},
+        require("engine.client.session"))
     local client = setmetatable({
         game = Game, world = require("engine.world").new(Game.layout), camera = {yaw = 0},
         session = session, actors = require("engine.client.actors").new(), voice = Voice.new(devices), style = {},
