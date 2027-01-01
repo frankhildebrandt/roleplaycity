@@ -45,10 +45,16 @@ local function face(k,q,z,low1,low2,high1,high2,color)
     k:tri(q.u1,low1,z,q.u2,high2,z,q.u1,high1,z,color)
 end
 
+-- A small lamp below the coping washes down over the name.
+local function picture(k,size)
+    k:box(0,-0.1,0.24,size*0.9,0.05,0.07,Masonry.lamp)
+    if k.detail<2 then k:box(0,-0.05,0.22,size,0.06,0.16,iron) end
+end
+
 -- The curved opening between both piers. A raised ring follows the edge of the arch.
 function Masonry.arch(k,kind,color)
     local p = setmetatable({color=color},{__index=kind})
-    local wall,half,ring = M.plaster+color,p.depth/2,p.text*0.7
+    local wall,half,ring = M.plaster+color,p.depth/2,p.ring
     for s=-1,1,2 do pier(k:at(s*(p.half+p.pier/2),0,0),p) end
     for _,q in ipairs(Masonry.steps(p)) do
         for s=0,1 do
@@ -64,6 +70,7 @@ function Masonry.arch(k,kind,color)
     k:box(0,p.top+0.06,0,w+0.2,0.16,p.pier+0.24,Masonry.coping)
     k:box(0,p.top+0.24,0,w-0.3,0.2,p.depth,wall)
     k:box(0,p.top+0.37,0,w-0.16,0.08,p.depth+0.16,Masonry.coping)
+    for s=-1,1 do picture(k:at(s*p.text*2.4,p.top,half),p.text) end
 end
 
 return Masonry
