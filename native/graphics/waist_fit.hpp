@@ -47,4 +47,23 @@ struct SnugWaist {
         return {-p.x * pull, 0, -z * pull};
     }
 };
+
+// Draw the whole skin and the underwear into the recessed waistband of a skirt or trousers, in metres. The upper edge
+// follows rolled() in scripts/characters/underwear/finish.py and meets the trunk. The hips below keep their width.
+struct RolledWaist {
+    float hip{};
+
+    explicit RolledWaist(int body) : hip(body == 2 ? .892f : .984f) {}
+
+    static float ease(float t) {
+        t = std::clamp(t, 0.f, 1.f);
+        return t * t * (3 - 2 * t);
+    }
+
+    Offset at(const Offset& p) const {
+        const float height = p.y - hip;
+        const float pull = .095f * ease((.135f - height) / .097f) * ease((height + .080f) / .060f);
+        return {-p.x * pull, 0, -(p.z + .005f) * pull};
+    }
+};
 } // namespace rpc

@@ -123,8 +123,13 @@ und Futterformen als Bildbogen.
 ## Netz und offene Maschen
 
 Bei offenem Stoff zeichnet die Engine zuerst die Haut mit Tattoos und Cover,
-dann die durchsichtige Wäsche und zuletzt das äußere Netz. Die Innenseite
-eines ausgestellten Saums kommt vor der Außenseite. Kragen, Knöpfe und
+dann die Wäsche mit ihren Nähten und Bündchen und zuletzt das äußere Netz.
+Unter Rock und Hose mit separatem Oberteil ziehen sich Haut und Wäsche gemeinsam
+in den Bund ein (`RolledWaist` in
+[`waist_fit.hpp`](../native/graphics/waist_fit.hpp)). Das gilt auch
+unter geschlossenem Stoff: Reicht ein Slip bei freiem Bauch über den Bund von
+Rock, Hose oder Shorts, bleibt er dort sichtbar. Die Innenseite eines
+ausgestellten Saums kommt vor der Außenseite. Kragen, Knöpfe und
 Bündchen bleiben blickdicht. Die Fäden decken jeden Bildpunkt anteilig ab.
 Sobald einzelne feine Maschen zu klein werden, zählt ihre mittlere Fläche.
 

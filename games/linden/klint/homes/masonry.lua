@@ -1,7 +1,8 @@
 local Corners = require("games.linden.klint.homes.corners")
 local Finish = require("games.linden.klint.homes.finish")
 local Walls = require("games.linden.klint.homes.walls")
-local Masonry = {}
+-- The last tread lies level with the top of the wall beside it. The collider stands out so that nobody steps into the wall.
+local Masonry = {sill=0.1}
 
 -- Place one box along a wall, either as a visible part or as a collider.
 function Masonry.onto(self,e,from,to,low,high,near,far,method,color)
@@ -54,7 +55,7 @@ local function corner(self,c,low,high)
     local ahead,aside = Corners.beside(c.flat,c.sz),Corners.beside(c.upright,c.sx)
     local _,wall = Finish.of(self.building,ahead)
     onto(self,c.flat,left,right,low,high,back-c.z,front-c.z,"part",wall)
-    onto(self,c.flat,left,right,low,high,back-c.z,front-c.z,"solid")
+    onto(self,c.flat,left,right,low,high+Masonry.sill,back-c.z,front-c.z,"solid")
     trims(self,ahead,c.flat,left,right,c.sz,c.d,low,high,c.sx<0,c.sx>0)
     trims(self,aside,c.upright,back,front,c.sx,c.w,low,high)
 end

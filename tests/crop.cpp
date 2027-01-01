@@ -145,6 +145,14 @@ void persistence(Pattern key) {
         job = worker.request(key, name, true);
         compare(changed->mesh, job->mesh());
         check(job->ready(), "finished job");
+        // The worker reports its cache just after it has delivered the last job.
+        const auto deadline = Clock::now() + std::chrono::seconds(10);
+        auto [running, waiting, pieces, bytes] = worker.load();
+        while ((running || waiting) && Clock::now() < deadline) {
+            std::this_thread::yield();
+            std::tie(running, waiting, pieces, bytes) = worker.load();
+        }
+        check(!running && !waiting && pieces > 0 && bytes > 0, "workload of an idle workshop");
     }
     compare(changed->mesh, job->mesh());
 }

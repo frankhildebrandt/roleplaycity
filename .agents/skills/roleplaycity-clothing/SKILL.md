@@ -1,6 +1,6 @@
 ---
 name: roleplaycity-clothing
-description: Bearbeite die Clothing Engine von RoleplayCity. Für neue Schnitte und Kollektionen, Passform, durchstoßende Haut und Gürtel, geschlossene Ärmel oder Hosenbeine, zu steifen Stoff, Falten, Säume und deren Bewegung im Stand, beim Laufen oder Sitzen.
+description: Bearbeite die Clothing Engine von RoleplayCity. Für neue Schnitte und Kollektionen, Passform, durchstoßende Haut und Gürtel, geschlossene Ärmel oder Hosenbeine, zu steifen Stoff, Falten, Säume und deren Bewegung im Stand, beim Laufen oder Sitzen. Auch für transparente Stoffe, sichtbare Wäsche am Bund und abstehendes Haar.
 ---
 
 # Kleidung in RoleplayCity
@@ -28,6 +28,23 @@ Für Bewegung nutze Filmstreifen. `build/roleplaycity check3d cloth reel coat=31
 - **Steifer oder schwebender Stoff**. Prüfe zuerst Schnittweite, Höhe und Falten im Stand. `scripts/characters/layers_drape.py` leitet den Spielraum aus dem Abstand zum Körper ab. Hänge Besatz und Futter über `shell.bindings` an den gleichen Rand. Prüfe `scripts/characters/gltf.py`, `native/graphics/skin_mesh.cpp`, `shaders/person.vs` und `shaders/drape.glsl`, wenn Daten fehlen.
 - **Durchstoßen in einer Pose**. Vergleiche Grundstoff, Haut, Besatz und Bund einzeln. Prüfe den Übergang der Hüftgewichte an der Taille und die Handfreiheit in `games/linden/character/motion.lua`. Für Röcke, Schöße und Kleider prüfe `shaders/skirt.glsl`. Freie Ärmel dürfen am selben Kleid hängen. Jeder Punkt soll genau einen Bewegungsweg haben. Der Verschluss einer Jacke hat eigene Daten in `detail.xyz`, der Nachlauf liegt in `fabricMotion`. Eine geschlossene Jacke schwingt an Ärmeln und Saum also weiter. Haut und Stoff einer Öffnung brauchen dieselben Gewichte, am Armloch wie am Hosenbund. Kopple zweiteilige Kostümschöße über `Costumes.tails`, damit beide Farben auf dieselbe Pose und Absatzhöhe reagieren.
 - **Nachschwingen**. Prüfe `games/linden/avatar.lua` und `games/linden/character/skirt_motion.lua`. Verwende dieselbe Pose für Schatten und Hauptbild. Enge Röcke und Kleider bekommen dort einen `flex`-Wert unter 1. Bei allen anderen Schnitten steckt das Gewicht des Stoffs schon als Dicke im gebackenen `_DRAPE`. Vergleiche bei Laufzeitänderungen `build/roleplaycity check3d cloth 16 60 crowd` mit identischen Eingaben vor und nach der Änderung.
+- **Transparenter oder offener Stoff**. Die Haut darunter muss demselben Ausschnitt und derselben Form folgen wie der Stoff. Prüfe `games/linden/character/sheer.lua` und `games/linden/character/openwork.lua`.
+- **Fehlende Wäsche oder Kante an der Hüfte**. Bund, Haut und Wäsche brauchen dieselbe Form, siehe `native/graphics/waist_fit.hpp`. Der Slip bleibt über dem Bund sichtbar, auch bei blickdichtem Stoff.
+- **Lose Striche auf dem Stoff**. Suche im Generator nach Zierteilen, die keine Naht und keinen Verschluss bilden. Prüfe auch den Rücken.
+
+## Lagen zusammen prüfen
+
+Ein Fehler an einem Teil betrifft oft alle Schnitte mit derselben Hilfsfunktion. Prüfe beide Körper von vorn, von der Seite und von hinten mit:
+
+- Rock, Hose und Shorts
+- langem und bauchfreiem Oberteil
+- blickdichtem und transparentem Stoff, mit und ohne Wäsche
+
+`build/roleplaycity check3d clipping check` vergleicht 300 feste Outfits mit den bekannten Stellen. Neue Stellen meldet es nur als Hinweis, der Lauf bleibt grün. Lies deshalb die Ausgabe. `check3d sheer`, `check3d lining` und `check3d underwear` zeigen Stoffe, Futter und Wäsche. `test outfit_layers` prüft die Lagen ohne Grafik.
+
+## Haar
+
+Offenes Haar liegt am Kopf an, glatt etwa 5 bis 12 mm über der Haut, Locken bis 20 mm. Hebt der Generator es weiter an, wirkt es wie eine Haube. Locken brauchen genug Stützpunkte pro Windung, sonst werden sie eckig. Die Generatoren liegen in `scripts/characters/salon`. Prüfe nach einer Änderung alle Frisuren auf beiden Körpern mit `build/roleplaycity test hair_rest` und `build/roleplaycity check3d styles`.
 
 ## Gezielt bauen
 

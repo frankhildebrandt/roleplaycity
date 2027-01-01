@@ -35,6 +35,15 @@ for _, weapon in ipairs({
     Goods[#Goods+1] = weapon
 end
 
+-- Saved bags name a good by its place in this list. New ones only ever follow at the end.
+for _, meal in ipairs({
+    {id = "burger", name = "Hopper Classic", price = 690, grams = 260, w = 2, food = 44},
+    {id = "fries", name = "Pommes", price = 320, grams = 150, food = 22},
+    {id = "cola", name = "Cola", price = 290, grams = 420, drink = 32},
+}) do
+    Goods[#Goods+1] = meal
+end
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good

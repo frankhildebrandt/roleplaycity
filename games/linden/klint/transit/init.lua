@@ -58,6 +58,8 @@ require("games.linden.klint.transit.stops")(site)
 require("games.linden.klint.transit.central")(site)
 require("games.linden.klint.rental.returns")(site)
 require("games.linden.klint.transit.fuel")(site)
+require("games.linden.klint.gateway.bulkhead")(site)
+require("games.linden.klint.gateway.forecourt")(site)
 
 function Transit.lot(cell)
     local lot = Plan.transitLot(cell.x,cell.z)

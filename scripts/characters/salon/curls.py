@@ -8,7 +8,7 @@ from .crests import block
 from .cuts import CUTS
 from .drape import drape
 from .geometry import PI, Y, heading, lengths, ramp, strands
-from .loose import foundation
+from .loose import foundation, sprout
 from .mesh import COMB, WAVER, Sheet
 from .sections import gather, pair
 from .tails import outward, tie
@@ -74,13 +74,13 @@ def crowned(g):
 
 
 def ribbon(g, line, out, normal, wide, anchor, *, light=1., chest=0., tip=34.):
-    """Lay a strip of thin bundles along a winding line. Its face points away from the axis of the curl."""
+    """Lay a rounded strip of thin bundles along a winding line. Its face points away from the axis of the curl."""
     s = lengths(line)
     t = s / s[-1]
-    x = np.array([-1., 1.])
+    x = np.array([-1., 0., 1.])
     across = unit(np.cross(np.gradient(line, axis=0), out))
     half = .5 * wide * ramp(-12, 14, s) * (1 - .5 * ramp(.72, 1, t))
-    points = line[:, None] + across[:, None] * (x[:, None] * half[:, None, None])
+    points = line[:, None] + across[:, None] * (x[:, None] * half[:, None, None]) + out[:, None] * (.34 * (1 - x[:, None] ** 2) * half[:, None, None])
     v = np.interp(t, [0, min(.2, 7 / s[-1]), 1 - min(.4, tip / s[-1]), 1], [.02, .2, TIPS, .99])
     tex = np.stack(np.broadcast_arrays(CURL[0] + (CURL[1] - CURL[0]) * (.5 + .5 * g.rng.choice((-1, 1)) * x), v[:, None]), axis=-1)
     strand = np.stack(np.broadcast_arrays(g.rng.random() + x * wide * .5 / COMB, s[:, None] / WAVER), axis=-1)
@@ -89,17 +89,21 @@ def ribbon(g, line, out, normal, wide, anchor, *, light=1., chest=0., tip=34.):
 
 
 def ringlet(g, sheet, u, span, radius, pitch, wide, *, chest=0.):
-    """Lead a loose lock along a spiral around the strand of a cut. Its turns drift, so that no two run in step."""
+    """Lead a loose lock along a spiral around the strand of a cut. Its turns drift, so that no two run in step.
+
+    Close to the scalp the spiral is narrow and lies flat. It opens over the length of the forehead."""
     length = lengths(sheet.at(np.linspace(*span, 40), np.full(40, u))[0])[-1]
     turns = length / pitch
-    t = np.linspace(0, 1, int(turns * 7) + 4)
+    t = np.linspace(0, 1, int(turns * 16) + 4)
     p, n, anchor = sheet.at(span[0] + (span[1] - span[0]) * t, np.full(len(t), u))
     side = unit(np.cross(n, np.gradient(p, axis=0))) * g.rng.choice((-1, 1))
     drift = lambda size, slow, fast: size * np.sin(t * g.rng.uniform(slow, fast) + 6 * g.rng.random())
     spin = 2 * PI * turns * (t + drift(.07, 3, 8)) + g.rng.uniform(-PI, PI)
-    size = radius * ramp(-12, 26, t * length) * (1 - .30 * ramp(.7, 1, t)) * (1 + drift(.25, 4, 9))
+    begin = lengths(sheet.at(np.linspace(0, max(span[0], .01), 10), np.full(10, u))[0])[-1]
+    grown = .5 + .5 * ramp(0, 95, begin + t * length)
+    size = grown * radius * ramp(-12, 26, t * length) * (1 - .30 * ramp(.7, 1, t)) * (1 + drift(.25, 4, 9))
     out = n * np.cos(spin)[:, None] + side * np.sin(spin)[:, None]
-    line = p + n * radius * .6 + out * size[:, None] + side * (drift(9., 2, 6) * ramp(0, .4, t))[:, None]
+    line = p + n * (radius * (1.4 * grown - .8))[:, None] + out * size[:, None] + side * (drift(9., 2, 6) * ramp(0, .4, t))[:, None]
     ribbon(g, line, out, n, wide, anchor, light=g.rng.uniform(.84, 1.) * (.52 + .48 * ramp(-.9, .6, np.cos(spin))), chest=chest)
 
 
@@ -114,6 +118,8 @@ def ringlets(g, name, count, radius, pitch):
             below = drape(g.skull, cut, side, g.rng, lift=-7., span=(a + .05, b), forward=forward)
             g.cover(below, 14 + int(cut.back / 20), round(8 + 18 * share), panels=3, light=.62, chest=chest, tip=50, ragged=.14, strength=.34,
                     relief=2., root=1.4)
+            if a == 0:
+                sprout(g, below)
             number = max(4, round(count * share))
             for k in range(number):
                 u = np.clip((k + .5 + g.rng.uniform(-.7, .7)) / number, 0, 1)
@@ -162,7 +168,7 @@ def curl(g, root, normal, back, size=1.):
     lean = unit(normal + .55 * unit(g.rng.normal(size=3)) + [0, 0, -.5 * ramp(.35, 0, back)])
     across = unit(np.cross(lean, g.rng.normal(size=3)))
     turns = g.rng.uniform(1.1, 1.8)
-    t = np.linspace(0, 1, int(turns * 9) + 2)
+    t = np.linspace(0, 1, int(turns * 12) + 2)
     spin = 2 * PI * turns * t * g.rng.choice((-1, 1)) + g.rng.uniform(-PI, PI)
     out = np.cos(spin)[:, None] * across + np.sin(spin)[:, None] * np.cross(lean, across)
     line = root + lean * (t * g.rng.uniform(12, 24))[:, None] + out * (size * g.rng.uniform(6., 10.) * ramp(-.2, .3, t))[:, None]

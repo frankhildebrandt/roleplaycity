@@ -42,13 +42,21 @@ function Acts.tick(player, dt, move)
     end
 end
 
+-- End a gesture, a dance or a look at the watch. Hands that reach for a door or a load finish their way.
+function Acts.cancel(player)
+    local state = player.state
+    local watching, moving = state.activity == 5, (state.wave or 0) > 0
+    if not watching and not moving then return false end
+    if watching then state.activity, state.remaining = nil, nil end
+    state.wave, state.emote, player.dance = 0, nil, nil
+    return true
+end
+
 -- Use a separate gesture ID while preserving the original two-second wave clock.
 function Acts.play(player, action)
     local state = player.state
     if action == "dance:stop" then
-        if state.emote ~= Dance.id or (state.wave or 0) <= 0 then return false end
-        state.wave, state.emote, player.dance = 0, nil, nil
-        return true
+        return state.emote == Dance.id and Acts.cancel(player)
     end
     local id = tonumber(action:match("^walk:(%d)$"))
     if Gestures.walk[id] then

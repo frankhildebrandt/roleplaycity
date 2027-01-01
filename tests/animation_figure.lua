@@ -20,7 +20,7 @@ end
 function Figure:apply(dt)
     self.time = self.time + dt
     self.motion:apply(self.player, self.time, nil, self.terrain)
-    self.ground = (self.terrain and self.terrain:height(self.motion.x, self.motion.z) or 0) + (self.player.lift or 0)
+    self.ground = self.motion.root.ground + (self.player.lift or 0)
 end
 
 -- Walk along the heading at the current speed. The countdown of a gesture runs as on the server.

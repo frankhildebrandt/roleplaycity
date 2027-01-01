@@ -62,7 +62,7 @@ local function check(b,cell,near,medium,home)
             clear(b,cell,near,p,0)
         end
     end
-    if b.style=="finance" then assert(not outlet and clamps==0,name) return end
+    if b.style=="finance" or b.site and b.site.facade=="layover" then assert(not outlet and clamps==0,name) return end
     local tall = b.community and b.community.height>5
     assert(outlet and clamps==(tall and 3 or 2) and upper==bends and upper<=1,name)
     assert(outlet.low-b.y>=0.1 and outlet.low-b.y<0.18,name)
@@ -118,7 +118,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
 end)
 assert(pressLane and gaps.pane and gaps.post and gaps.shutter and gaps.planter)
 assert(gaps.canopy and gaps["window frame"] and gaps["door frame"])
-assert(streets+clubs==188 and homes==26 and rebuilt-clubs==24 and high==3 and mid+clubs==150)
+assert(streets+clubs==200 and homes==26 and rebuilt-clubs==24 and high==3 and mid+clubs==162)
 assert(exposed>0 and exposed<streets+homes)
 print(("Klint · %d downpipes (%d street, %d residential, %d rebuilt, including %d high halls)")
     :format(streets+homes+rebuilt,streets,homes,rebuilt,high))

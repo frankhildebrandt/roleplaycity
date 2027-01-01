@@ -7,6 +7,7 @@ local Gait = {}
 Gait.__index = Gait
 local sin, cos, pi, sqrt, atan, abs = math.sin, math.cos, math.pi, math.sqrt, math.atan2, math.abs
 local min, max, exp = math.min, math.max, math.exp
+local climb = 0.8     -- metres one step can gain in height
 
 local function smooth(t)
     t = min(1, max(0, t))
@@ -36,27 +37,28 @@ end
 -- network corrections. A ramp changes height gradually along each diagonal.
 local function nearLedge(self, root, terrain)
     if self.standX and abs(root.x - self.standX) <= 0.04 and abs(root.z - self.standZ) <= 0.04
-            and abs(root.ground - self.standY) < 0.10 then return self.ledge end
-    self.standX, self.standY, self.standZ = root.x, root.ground, root.z
+            and abs(root.tread - self.standY) < 0.10 then return self.ledge end
+    self.standX, self.standY, self.standZ = root.x, root.tread, root.z
     local span = 0.36 * root.scale * self.scale
     local function step(x, z)
-        local rise = terrain:height(root.x + x, root.z + z) - root.ground
+        local rise = terrain:height(root.x + x, root.z + z) - root.tread
         if abs(rise) < 0.10 then return false end
-        local half = terrain:height(root.x + x / 2, root.z + z / 2) - root.ground
+        local half = terrain:height(root.x + x / 2, root.z + z / 2) - root.tread
         return abs(rise - 2 * half) >= 0.10
     end
     return step(-span, -span) or step(span, -span) or step(-span, span) or step(span, span)
 end
 
--- Read the ground below a spot near the root. Stairs keep the foot level on their treads.
+-- Read the ground below a spot near the root. Stairs keep the foot level on their treads. A surface out of a step's reach
+-- is the next flight above the head, where a storey begins.
 function Gait:ground(x, z, yaw, foot)
     local terrain = self.terrain
     if not terrain then return 0, 0 end
     local root = self.root
     local c, s = root.cos, root.sin
     local function height(px, pz)
-        return (terrain:height(root.x + (px * c + pz * s) * root.scale, root.z + (pz * c - px * s) * root.scale)
-                - root.ground) / root.scale
+        local y = terrain:height(root.x + (px * c + pz * s) * root.scale, root.z + (pz * c - px * s) * root.scale)
+        return ((y - root.tread > climb and root.tread or y) - root.ground) / root.scale
     end
     local ahead, heel = foot.front, foot.sole.heel
     local sy, cy = sin(yaw), cos(yaw)

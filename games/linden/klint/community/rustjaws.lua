@@ -28,7 +28,7 @@ end
 local Rustjaws = {
     shop=true, curtained=true, name="RUSTJAWS MC", trim=black, ink=rust, glow=0xff7a3a,
     skin=M.exterior(M.brick)+0x6b3f30, floor=M.concrete+0x5f5a55, cloth=0x7a2b22,
-    wall=M.brick+0x7d4634, paints={0x1b1a1c,0xa83f1e,0x4a4a4a}, badge=badge,
+    wall=M.brick+0x7d4634, badge=badge,
 }
 
 function Rustjaws.fit(b)

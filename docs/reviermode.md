@@ -10,7 +10,7 @@ bestellt die Auswahl für deinen Schrank.
 
 ## Zwölf Anfänge für eine Szene
 
-Die Treffpunkte stehen in der [Ortsliste](ausflugsziele.md). Öffne im Spiel mit **Tab**
+Die Treffpunkte stehen in der [Ortsliste](ausflugsziele.md). Öffne im Spiel mit **M**
 die Karte und wähle **Sehenswürdigkeiten** oder **Unterhaltung**. Die letzte Spalte
 schlägt ein Motiv aus dem Tattoostudio vor. Die Anprobe lässt deine Tätowierungen unverändert.
 

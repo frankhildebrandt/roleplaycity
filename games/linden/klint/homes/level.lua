@@ -1,7 +1,9 @@
+local Cabin = require("games.linden.klint.homes.cabin")
 local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
 local Furnish = require("games.linden.klint.homes.furnish")
+local glaze = require("games.linden.scenery.glazing")
 local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
@@ -27,10 +29,19 @@ function Level:solid(x,y,z,w,h,d)
         rx=(c*w+s*d)/2,rz=(s*w+c*d)/2}
 end
 
+-- Remember the street side of a pane in an outer wall. A partition has none.
+local function coat(self,e,o,middle)
+    if not self.parts or e.near<0 and e.far>0 then return end
+    local across,along = middle,(o.from+o.to)/2
+    self.coats[#self.coats+1] = {x=e.upright and e.at+across or along,y=(o.low+o.high)/2,z=e.upright and along or e.at+across,
+        w=o.to-o.from,h=o.high-o.low,yaw=(e.upright and math.pi/2 or 0)+(e.near<0 and 0 or math.pi)}
+end
+
 local function pane(self,e,o)
     local middle = e.near<0 and e.near+0.1 or e.far-0.1
     if e.near<0 and e.far>0 then middle = 0 end
     onto(self,e,o.from,o.to,o.low,o.high,middle-0.01,middle+0.01,"part",glass)
+    coat(self,e,o,middle)
     local sash = self.building.sash
     local frame = sash or frame
     for i,edge in ipairs({{o.from,o.from+0.05},{o.to-0.05,o.to},{(o.from+o.to)/2-0.02,(o.from+o.to)/2+0.02}}) do
@@ -72,13 +83,14 @@ end
 
 local function wall(self,e)
     local top = summit(self,e)
+    local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
         masonry(self,e,at,o.from,self.y,top,true)
         masonry(self,e,o.from,o.to,o.high,top)
         if o.door then
-            onto(self,e,barrier,o.from,self.y,top,e.near,e.far,"solid")
-            onto(self,e,o.from,o.to,o.high,top,e.near,e.far,"solid")
+            onto(self,e,barrier,o.from,self.y,barred,e.near,e.far,"solid")
+            onto(self,e,o.from,o.to,o.high,barred,e.near,e.far,"solid")
             barrier = o.to
             local side = ((o.door.wide or 0)-o.door.width)/2
             if side>0.05 then
@@ -94,7 +106,7 @@ local function wall(self,e)
         at = o.to
     end
     masonry(self,e,at,e.to,self.y,top,true)
-    onto(self,e,barrier,e.to,self.y,top,e.near,e.far,"solid")
+    onto(self,e,barrier,e.to,self.y,barred,e.near,e.far,"solid")
 end
 
 -- A railing reaches the knee of whoever climbs beside it, so outer stairs need it over the full flight.
@@ -164,18 +176,19 @@ end
 local function construct(b,number,parts)
     local plan = b.plans[number]
     local self = setmetatable({building=b,plan=plan,number=number,y=b.heights[number],clear=b:ceiling(number),
-        parts=parts,solids={},doors={},lamps={},seats={},items={}},Level)
+        parts=parts,coats={},solids={},doors={},lamps={},seats={},items={}},Level)
     for _,f in ipairs(plan.flights) do self.rising = b.heights[f.upper] end
     for _,space in ipairs(plan.spaces) do decks(self,space) end
     for _,e in ipairs(plan.walls) do
         if e.kind=="wall" then wall(self,e) else rail(self,e) end
     end
     Masonry.join(self,plan.walls,summit)
+    Cabin.build(self)
     stairs(self)
     return self
 end
 
--- The visible boxes of one storey. Only a client that comes close asks for them.
+-- The visible boxes of one storey and the coats of its outer panes. Only a client that comes close asks for them.
 function Level.shape(b,number)
     local self = construct(b,number,{})
     for _,d in ipairs(self.plan.doors) do
@@ -183,7 +196,7 @@ function Level.shape(b,number)
         if x then self:part(x,self.y+1.56,z,0.2,0.13,0.018,enamel) end
     end
     inset(self.parts,self.plan.walls)
-    return self.parts
+    return self.parts,self.coats
 end
 
 -- Colliders, doors, lamps and furniture of one storey, all from its rectangles.
@@ -195,6 +208,7 @@ function Level.new(b,number,objects)
         self.doors[i].home = self
     end
     Furnish.level(self,objects)
+    Cabin.light(self)
     return self
 end
 

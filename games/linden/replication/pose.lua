@@ -10,6 +10,7 @@ function Pose.copy(p, into)
     if p.yaw then
         copy.gear, copy.rpm, copy.burning = p.gear or 0, p.rpm or 0, p.burning or false
         copy.braking, copy.signal = p.braking or false, p.signal or 0
+        copy.off, copy.locked = p.off or false, p.locked or false
         copy.yaw, copy.speed, copy.steer, copy.wheel, copy.driver = p.yaw, p.speed, p.steer, p.wheel, p.driver
         copy.tumbling, copy.pitch, copy.roll = p.tumbling, p.pitch, p.roll
     else
@@ -34,6 +35,7 @@ function Pose.same(p, last)
             and p.tumbling == last.tumbling and p.pitch == last.pitch and p.roll == last.roll
             and (p.gear or 0) == last.gear and (p.burning or false) == last.burning and (p.rpm or 0) == last.rpm
             and (p.braking or false) == last.braking and (p.signal or 0) == last.signal
+            and (p.off or false) == last.off and (p.locked or false) == last.locked
     end
     return p.asleep == last.asleep and p.held == last.held and p.qx == last.qx
         and p.qy == last.qy and p.qz == last.qz and p.qw == last.qw
@@ -82,7 +84,7 @@ local function tilt(p, target, t)
     p.x, p.y, p.z = mix(p.x, target.x, t), mix(p.y, target.y, t), mix(p.z, target.z, t)
     p.speed, p.steer, p.driver = target.speed, target.steer, target.driver
     p.wheel, p.burning, p.gear, p.rpm = target.wheel or p.wheel, false, 0, target.rpm or 0
-    p.braking, p.signal = target.braking, target.signal
+    p.braking, p.signal, p.off, p.locked = target.braking, target.signal, target.off, target.locked
     return true
 end
 
@@ -107,7 +109,7 @@ function Pose.apply(world, p, target, t)
         end
         p.burning, p.gear, p.rpm = target.burning, target.gear or 0, mix(p.rpm or 0, target.rpm or 0, t)
         p.x, p.y, p.z, p.driver = x, y, z, target.driver
-        p.braking, p.signal = target.braking, target.signal
+        p.braking, p.signal, p.off, p.locked = target.braking, target.signal, target.off, target.locked
     else
         local a, b, c, d = target.qx, target.qy, target.qz, target.qw
         if t < 1 then a, b, c, d = rotation(p, target, t) end

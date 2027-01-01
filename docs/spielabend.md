@@ -32,7 +32,7 @@ bleiben unverändert.
    und dort den Busplan neu öffnen. Ab **02** geht es nach **Crown Point**
    (**1× ↓**) zum **Velvet Finch** (9 Crown Street), ab **03** nach **Slate Row**
    (**2× ↓**) zu **Ruby Rooms** (7 East Cut Avenue).
-5. An der Kasse oder an der [Clubtheke](klint-clubs.md) **I** und dann **B**
+5. An der Kasse oder an der [Clubtheke](klint-clubs.md) **Tab**
    drücken. Am Controller **Kreuz links** drücken, den **linken Stick nach
    oben links** bewegen und mit **A** die Taschen öffnen. **Vor Ort** öffnet sich
    direkt, auch auf den Hockern am Tresen.

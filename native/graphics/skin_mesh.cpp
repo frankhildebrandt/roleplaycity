@@ -183,6 +183,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
     if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
     if (fit.snug) fitField(positions, normals, SnugWaist(shape.body));
+    if (fit.rolled) fitField(positions, normals, RolledWaist(shape.body));
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
     if (fit.head) fitField(positions, normals, *fit.head);

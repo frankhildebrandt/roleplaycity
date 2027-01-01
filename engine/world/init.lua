@@ -2,11 +2,13 @@ local Collision = require("engine.world.collision")
 local Grid = require("engine.world.grid")
 local World = {}
 World.__index = World
+-- Metres of stair above a line before it passes below, and how thick the surface of the storey above counts.
+local cover, slab = 0.5, 0.2
 
 function World.new(layout)
     return setmetatable({
         grid = Grid.new(layout.size, layout.extent, layout.generate), open = {}, terrain = layout.terrain,
-        objects = layout.objects, clearance = layout.clearance or 2,
+        objects = layout.objects, above = layout.above, clearance = layout.clearance or 2,
     }, World)
 end
 
@@ -36,6 +38,7 @@ function World:solids(left, back, right, front, visit)
     return false
 end
 
+-- A player in the air passes over what lies below the feet, "raised", and under what hangs above the head, "crown".
 function World:blocked(x, z, radius, player)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
     if self.terrain and self.terrain.blocked(x, z, radius) then return true end
@@ -44,7 +47,9 @@ function World:blocked(x, z, radius, player)
         if not Collision.overlaps(box, x, z, radius) then return end
         if not box.volume then return true end
         floor = floor or self:height(x, z)
-        if box.y >= floor + self.clearance or box.y + box.h <= floor + (box.step or 0.04) then return end
+        local feet, head = floor, floor + self.clearance
+        if player and player.raised then feet, head = math.max(feet, player.raised), math.max(head, player.crown) end
+        if box.y >= head or box.y + box.h <= feet + (box.step or 0.04) then return end
         if player and self.props and self.props:contact(player, box, x, z) then return end
         return true
     end)
@@ -67,6 +72,36 @@ function World:move(player, dx, dz, radius)
     end
 end
 
+-- Whether a point of a line lies in the ground or in the floor of the storey above, which only exists in its own view.
+-- Upper storeys have no solid ground: a surface far above the line belongs to the next flight of stairs and leaves room
+-- to pass below.
+local function buried(world, x, y, z, padding)
+    local surface = world:height(x, z)
+    if world.terrain.bed then surface = world.terrain.bed(x, z, surface) end
+    if y < surface + padding and not (world.level and surface - y > cover) then return true end
+    local above = world.above and world.above((world.level or 0) + 1, x, z)
+    return above ~= nil and math.abs(y - above + slab / 2) < slab / 2 + padding
+end
+
+-- Follow a line in steps of half a metre and narrow down the place where it runs into a surface.
+local function submerge(world, from, to, padding, first)
+    local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
+    local function hit(t) return buried(world, from.x + t * dx, from.y + t * dy, from.z + t * dz, padding) end
+    local steps = math.ceil(math.sqrt(dx*dx + dy*dy + dz*dz) * 2)
+    for i = 1, math.floor(steps * first) do
+        if hit(i / steps) then
+            local low, high = (i - 1) / steps, i / steps
+            for _ = 1, 6 do
+                local middle = (low + high) / 2
+                if hit(middle) then high = middle else low = middle end
+            end
+            return low
+        end
+    end
+    return first
+end
+
+-- Return the free share of a line between two points.
 function World:trace(from, to, padding, ignore)
     padding = padding or 0
     local first = 1
@@ -76,20 +111,7 @@ function World:trace(from, to, padding, ignore)
             first = math.min(first, Collision.trace(box, from, to, padding))
         end
     end)
-    if self.terrain then
-        local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
-        local steps = math.ceil(math.sqrt(dx*dx + dz*dz) * 2)
-        for i = 1, math.floor(steps * first) do
-            local t = i / steps
-            local x, z = from.x + t * dx, from.z + t * dz
-            local height = self:height(x, z)
-            if self.terrain.bed then height = self.terrain.bed(x, z, height) end
-            if from.y + t * dy < height + padding then
-                return (i - 1) / steps
-            end
-        end
-    end
-    return first
+    return self.terrain and submerge(self, from, to, padding, first) or first
 end
 
 function World:nearDoor(player, radius)

@@ -39,7 +39,7 @@ end
 -- A startle ends any gesture, but never lets go of a load or a ladder.
 local function flinch(victim)
     local state = victim.state
-    if state.carry or state.climb or state.activity == 3 or state.activity == 4 then return end
+    if state.carry or state.climb or victim.climbing or state.activity == 3 or state.activity == 4 then return end
     Acts.begin(victim, Wounds.flinch)
 end
 

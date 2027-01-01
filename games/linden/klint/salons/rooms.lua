@@ -1,5 +1,6 @@
 local C = require("games.linden.klint.salons.cellar")
 local Stairs = require("games.linden.klint.salons.stairs")
+local glaze = require("games.linden.scenery.glazing")
 local M = require("games.linden.scenery.materials")
 local ivory, tile = M.plaster+0xe1d7bc, M.concrete+0xb3b6af
 
@@ -61,6 +62,7 @@ return function(b)
     b:door(0,C.top,0,2.4,2.45,"entry")
     for side=-1,1,2 do
         b:wall(side*4.1,1.64,0.083,5.8,2.52,0.012,M.pane+0xf9fcfc)
+        glaze(b,side*4.1,1.64,0.083,5.8,2.52)
     end
     if s.floor==0 then
         b:box(0,C.top-0.06,-6,14,0.12,12,floor)

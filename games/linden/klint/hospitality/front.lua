@@ -1,3 +1,4 @@
+local glaze = require("games.linden.scenery.glazing")
 local M = require("games.linden.scenery.materials")
 local Sites = require("games.linden.klint.hospitality.sites")
 local Front = {}
@@ -83,7 +84,8 @@ function Front.draw(k,p)
         k:box(s*4.05,0.253,0,5.9,0.506,0.24,color)
         k:box(s*4.05,0.53,0,5.9,0.07,0.35,iron)
         k:box(s*4.05,2.8,0,5.9,0.3,0.23,color)
-        if M.pane then k:box(s*4.05,1.61,0,5.9,2.12,0.011,M.pane+0xffffff) end
+        k:box(s*4.05,1.61,0,5.9,2.12,0.011,M.pane+0xffffff)
+        glaze(k,s*4.05,1.61,0,5.9,2.12)
         for i=0,3 do k:box(s*(1.15+i*1.93),1.6,0,i==0 and 0.1 or 0.073,2.11,0.151,iron) end
     end
     k:box(0,3,0.311,13.93,0.039,0.047,p.brand.ink)

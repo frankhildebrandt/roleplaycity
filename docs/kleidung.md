@@ -6,7 +6,7 @@ oder geschlossen trägst oder die Ärmel hochkrempelst.
 
 ## Einkaufen
 
-**K** öffnet im Laden die Ständer. Wähle neben deiner Figur einen Platz und klicke
+**E** öffnet im Laden die Ständer. Wähle neben deiner Figur einen Platz und klicke
 ein Teil an, um es anzuprobieren. An der Kasse siehst du Preis, Kontostand und
 Bargeld. **Eingabe** bezahlt den ganzen Korb auf einmal.
 
@@ -42,7 +42,7 @@ auch danach in deinem Schrank.
 ## Beim Schneider
 
 Im Nähzimmer hinter dem Zweitfaden arbeitet **Nadelöhr**, auf Klint schneidert
-**Thimble & Tweed** in 29 Civic Avenue zu denselben Preisen. **K** öffnet das
+**Thimble & Tweed** in 29 Civic Avenue zu denselben Preisen. **E** öffnet das
 Zeichenbrett. Dort entsteht immer ein neues Stück. Vorhandene Kleidung ändert der
 Schneider nicht.
 
@@ -65,7 +65,7 @@ und mit den drei Änderungen am Hauptstoff insgesamt 102 €.
 
 ## Kleiderschrank
 
-**I** öffnet überall deinen Kleiderschrank. Er zeigt Bild, Name und Marke der
+**P** öffnet überall deinen Kleiderschrank. Er zeigt Bild, Name und Marke der
 Stücke, die dir gehören. Neue Figuren suchen sich zu Beginn eine schlichte
 Ausstattung von **Grundton** aus.
 

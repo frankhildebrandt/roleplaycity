@@ -42,7 +42,6 @@ return {
     ["52 Ballast Street"] = {"warehouse", "charcoal", 3.0, "duct", 1},
     ["53 Ballast Street"] = {"walkup", "smoke", 2.5, "planters", -1},
     ["54 Ballast Street"] = {"loft", "smoke", 3.8, "shades", -1},
-    ["54 Ballast Street Rear"] = {"loft", "ochre", 3.8, "shades", 1},
     ["56 Ballast Street"] = {"walkup", "ochre", 2.5, "planters", 1},
     ["56 Ballast Street Rear"] = {"walkup", "clay", 3.0, "lattice", -1},
     ["57 Ballast Street"] = {"warehouse", "port", 3.3, "hoarding", -1},
@@ -66,4 +65,6 @@ return {
     ["70 Ballast Street Rear"] = {"foundry", "zinc", 4.3, "hoarding", 1},
     ["8 Ballast Street"] = {"warehouse", "port", 2.9, "duct", -1},
     ["8 Ballast Street Rear"] = {"warehouse", "smoke", 3.0, "duct", 1},
+    ["8 Derrick Street Rear"] = {"loft", "charcoal", 3.9, "planters", -1},
+    ["9 Dry Dock Lane Rear"] = {"warehouse", "charcoal", 3.2, "shades", 1},
 }

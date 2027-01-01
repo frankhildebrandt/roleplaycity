@@ -62,7 +62,7 @@ end
 local function welcome(job)
     local parts = {job.title}
     if job.pay > 0 then parts[2] = Money.format(job.pay) .. " Zuschlag" end
-    if job.rights.duty then parts[#parts + 1] = job.base > 0 and "Dienst mit K in der Umkleide" or "Dienst über die App Jobs" end
+    if job.rights.duty then parts[#parts + 1] = job.base > 0 and "Dienst mit E in der Umkleide" or "Dienst über die App Jobs" end
     return table.concat(parts, "  ·  ")
 end
 

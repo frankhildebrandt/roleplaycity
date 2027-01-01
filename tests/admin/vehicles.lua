@@ -1,6 +1,7 @@
 local Fixture = require("tests.admin.fixture")
 local Game = require("games.linden")
 local World = require("engine.world")
+local Posture = require("games.linden.posture")
 local Parking = require("games.linden.vehicles.parking")
 local Collision = require("games.linden.vehicles.collision")
 local Catalog = require("games.linden.vehicles.catalog")
@@ -37,7 +38,7 @@ local old
 for kind, spec in ipairs(Catalog) do
     f:admin(p, "vehicle " .. kind, "parked")
     local car = p.admin.car
-    assert(car.id > #Parking and car.id <= 63 and car.spec == spec and fleet:nearest(p) == car)
+    assert(car.id > #Parking and car.id <= Posture.maxCar and car.spec == spec and fleet:nearest(p) == car)
     assert(not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw))
     assert(not fleet:blocked(p.x, p.z, Game.radius))
     sync()
@@ -113,11 +114,17 @@ for index, name in ipairs({"Beta", "Gamma", "Delta"}) do
     keepers[index] = owner
 end
 local first, second, waiting = unpack(keepers)
+local Extra = require("games.linden.admin.fleet")
+local stored = {}
+for id = #Parking + 10 + 2*#Catalog, Posture.maxCar, #Catalog do
+    stored[#stored+1] = Extra.add(fleet, id, {x = 0, y = 0, z = 5000+id, yaw = 0})
+end
 f:admin(first, "vehicle 10", "parked")
 f:admin(second, "vehicle 10", "parked")
 local one, two = first.admin.car, second.admin.car
 assert(one.id ~= two.id and fleet:nearest(first) == one and fleet:nearest(second) == two)
 f:admin(waiting, "vehicle 10", "unavailable")
+for _, car in ipairs(stored) do Extra.remove(fleet, car) end
 f:roles(first, {})
 assert(not fleet.list[one.id] and fleet.list[two.id] == two)
 f:admin(waiting, "vehicle 10", "parked")

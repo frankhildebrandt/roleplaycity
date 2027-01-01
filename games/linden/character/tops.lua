@@ -173,6 +173,12 @@ function Tops.prepare(look, priority)
     return jobs
 end
 
+-- Jobs at work and waiting, then the pieces and bytes in the cache of the workshop.
+function Tops.sewing()
+    if not workshop then return 0, 0, 0, 0 end
+    return workshop:load()
+end
+
 -- Keep the workshop closure out of Tops.fit so LuaJIT can trace the regular fitting loop.
 local function sewnRig(look, pattern, base)
     return {part = function(_, name, weights, channels)
@@ -225,9 +231,10 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base)
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
     targets.underShirt, targets.outerSleeve, targets.backEase = previous, outer, back
-    parts[#parts + 1] = {
+    parts.trim = {
         mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,
     }
+    parts[#parts + 1] = parts.trim
 end
 
 return Tops

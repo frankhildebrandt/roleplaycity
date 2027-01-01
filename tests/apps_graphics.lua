@@ -5,7 +5,7 @@ local Weather = require("games.linden.devices.weather")
 local test = require("tests.device_client")
 local client, me, guest, peer = test.client, test.me, test.guest, test.peer
 local hud, inbox, step, click = client.hud, client.session.inbox, test.step, test.button
-local p, t = string.byte("P"), string.byte("T")
+local p, t = string.byte("I"), string.byte("T")
 local function press(code, capture) step({key = code}, capture) end
 local function type(text) step({chars = {text:byte(1, -1)}}) end
 local function app(name, capture)

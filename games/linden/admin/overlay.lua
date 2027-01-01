@@ -1,3 +1,4 @@
+local Activity = require("games.linden.admin.activity")
 local Diagnostics = require("games.linden.admin.diagnostics")
 local Panel = require("games.linden.ui.panel")
 local paper, mint = 0xfff9ee, 0x91e2c6
@@ -25,6 +26,8 @@ return function(hud, view, time)
     local width = math.min(math.floor(w*0.44), small and 316 or 436)
     local key = small and 79 or 112
     local rows, fonts = Diagnostics.read(view), hud.fonts
+    hud.activity = hud.activity or Activity.new()
+    for _, row in ipairs(hud.activity:rows(view, clock.now())) do rows[#rows+1] = row end
     local admin = view.inbox.admin
     local mode = admin.mode == "noclip" and "Noclip" or admin.mode == "fly" and "Flug" or "Lindenholm"
     if admin.immortal then mode = mode .. " · Schutz" end

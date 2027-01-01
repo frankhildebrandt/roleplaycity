@@ -3,7 +3,7 @@ local test = require("tests.device_client")
 local Money = require("games.linden.economy.record")
 local client, me, guest, peer = test.client, test.me, test.guest, test.peer
 local hud, inbox, step, click = client.hud, client.session.inbox, test.step, test.button
-local p, t = string.byte("P"), string.byte("T")
+local p, t = string.byte("I"), string.byte("T")
 local records = client.world.exchange.records
 local function press(code, capture) step({key = code}, capture) end
 -- Type letters of Latin-1, given as UTF-8.

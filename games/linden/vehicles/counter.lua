@@ -50,8 +50,8 @@ function Counter:control(view)
     if me.state.car ~= self.car.id or me.id ~= self.car.driver or self.car.speed ~= 0 then return self.hud:dismiss() end
     self:sync(view.inbox)
     if not window.focused() then return end
-    if input.pressed(key.escape) or input.pressed(string.byte("F")) then return self.hud:dismiss() end
-    if input.pressed(key.tab) then
+    if input.pressed(key.escape) or input.pressed(string.byte("E")) then return self.hud:dismiss() end
+    if input.pressed(string.byte("M")) then
         self.hud:dismiss()
         return self.hud:launch("map", view)
     end

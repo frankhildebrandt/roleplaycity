@@ -61,10 +61,10 @@ local function loading(k, b, p, color)
     for s=-1,1,2 do
         local x = s*3.06
         k:box(x,1.82,z+0.08, 0.34,3.64,0.52, style==0 and concrete or color)
+        k:box(s*1.86,3.64,z+depth*0.61, 0.84,0.082,0.14, 0x01ffce8d)
         if k.detail==0 then
             k:box(x,0.535,z+0.15, 0.42,1.09,0.57, iron)
             k:box(x,3.51,z+0.21, 0.47,0.29,0.66, zinc)
-            k:box(s*1.86,3.64,z+depth*0.61, 0.84,0.082,0.14, 0x01ffce8d)
             if depth>1 then
                 k:tube(x,2.89,z+0.26, x,3.71,z+depth-0.16, 0.066,0.066,4,iron)
             end

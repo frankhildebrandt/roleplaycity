@@ -132,11 +132,16 @@ local function rows(editor, layout, x, y)
     end
 end
 
--- Move between the places on the figure. Tab only stays with the pages while creating a character.
+-- Move between the places on the figure. Tab only stays with the pages while creating a character, and opens the pockets
+-- from the own clothes.
 local function garments(editor, layout)
     local function pressed(name) return input.pressed(string.byte(name)) end
     local sheet = editor.sheet
     local by = direction(string.byte("E"), string.byte("Q"))
+    if sheet and editor.economy and input.pressed(key.tab) then
+        editor.inventory = Inventory.new(editor)
+        return true
+    end
     if input.pressed(key.tab) and #layout.tabs == 0 then by = input.down(key.shift) and -1 or 1 end
     if by ~= 0 then
         editor.keyboard = true
@@ -155,8 +160,6 @@ local function garments(editor, layout)
         end
     elseif pressed("F") then
         editor:browse(editor.row)
-    elseif sheet and editor.economy and pressed("B") then
-        editor.inventory = Inventory.new(editor)
     elseif sheet and editor.profile.reset and pressed("N") then
         editor:confirmReset()
     else
@@ -166,7 +169,7 @@ local function garments(editor, layout)
 end
 
 return function(editor, dt)
-    if input.pressed(key.escape) or editor.sheet and input.pressed(string.byte("I")) then return editor:cancel() end
+    if input.pressed(key.escape) or editor.sheet and input.pressed(string.byte("P")) then return editor:cancel() end
     if input.pressed(key.enter) then return editor:save() end
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end

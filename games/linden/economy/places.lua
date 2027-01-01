@@ -23,11 +23,11 @@ counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "sp
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
 counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
 counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
-for _, file in ipairs({"stores", "community.stores"}) do
+for _, file in ipairs({"stores", "community.stores", "gateway.stores"}) do
     for _, site in ipairs(require("games.linden.klint." .. file)) do
         if site.stock then
             local till = site.till or 3
-            counter(site.id, till, -3, till<0 and "Kasse links" or "Kasse rechts", site.stock)
+            counter(site.id, till, site.counter or -3, site.label or till<0 and "Kasse links" or "Kasse rechts", site.stock)
             Places[site.id].pawn = site.pawn
         end
     end

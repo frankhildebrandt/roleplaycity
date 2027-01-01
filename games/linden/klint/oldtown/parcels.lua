@@ -36,14 +36,33 @@ function Parcels.reserve(index,box)
     index:add(box,box.x-u,box.z-v,box.x+u,box.z+v)
 end
 
+-- Lorries from the slip road swing wide into Old Furnace Road.
+local turn = {x=-76,z=12186,w=16,d=14}
+
+-- Mobile homes and cottages stand on lots of their own, with a path around them and room to walk up to the door.
+local function homes(index)
+    for _, name in ipairs({"ashbank","edges"}) do
+        for _, p in ipairs(require("games.linden.klint.homes.sites."..name)) do
+            if p.layout == "trailer" or p.layout == "cottage" then
+                Parcels.reserve(index,Parcels.box(p.x,p.front-p.facing*(p.d-3)/2,p.w,p.d+6,1,0))
+            end
+        end
+    end
+end
+
 function Parcels.index()
     local index = Buckets.new(48)
+    for _, p in pairs(require("games.linden.klint.gateway.plots")) do
+        Parcels.reserve(index,Parcels.box(p.x,p.z,p.w,p.d,1,0))
+    end
     local star = require("games.linden.klint.lanes.points")
     Parcels.reserve(index,Parcels.box(star.x,star.z,25,25,1,0))
     Parcels.reserve(index,Parcels.box(-70,13189,654,350,1,0))
     for _, p in ipairs(require("games.linden.klint.shipyard").lots) do
         Parcels.reserve(index,Parcels.box(p.x,p.z,p.w,p.d,1,0))
     end
+    homes(index)
+    Parcels.reserve(index,Parcels.box(turn.x,turn.z,turn.w,turn.d,1,0))
     for _, b in ipairs(Plan.blocks) do
         Parcels.reserve(index,Parcels.box((b.left+b.right)/2,(b.top+b.bottom)/2,
             b.right-b.left+24,b.bottom-b.top+24,1,0))

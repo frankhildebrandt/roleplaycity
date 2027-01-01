@@ -27,12 +27,6 @@ local function container(ui, l, kind, top, height)
     local group = {kind = kind, columns = columns, gap = gap, dx = dx, dy = dy, x = x,
         y = top + (height+gap)/2-dy, cy = top + height/2, height = height, cells = {}}
     l.grids[kind], l.groups[#l.groups+1] = group, group
-    if not bag then
-        local r = Layout.box(x, top, m.x+m.w-x, height)
-        r.kind, r.id = "offer", "pack"
-        l.pack = l:add(r)
-        return
-    end
     local row, legacy = Bags.row(ui.state, kind)
     local map = legacy and {} or Space.map(columns, row)
     group.legacy = legacy
@@ -50,6 +44,14 @@ local function container(ui, l, kind, top, height)
     end
 end
 
+-- Only what the person carries takes up room, plus the locker at the motel.
+local function carried(ui)
+    local kinds = {"pocket"}
+    if ui.state.pack then kinds[#kinds+1] = "pack" end
+    if ui.here == "motel" and ui.state.locker then kinds[#kinds+1] = "locker" end
+    return kinds
+end
+
 function Grid.layout(ui, l)
     ui.title, ui.hint = "Inventar", Pawn.open(ui.here) and "Verkaufen per Rechtsklick oder Eingabe auf den Gegenstand"
         or "Artikel ziehen · Rechtsklick oder Eingabe für Aktionen"
@@ -59,14 +61,12 @@ function Grid.layout(ui, l)
         l.jacket.label = Closure.label(ui.editor.draft)
     end
     l.groups, l.grids = {}, {}
-    local locker = ui.here == "motel" and ui.state.locker
+    local kinds = carried(ui)
     local h = math.min(l.small and 60 or 86, (m.w-7*gap)/8, m.h*.16)
     local y = m.y + m.h - h
     l.quickY = y - (l.small and 13 or 22)
-    local step = (l.quickY - m.y - (l.small and 12 or 19)) / (locker and 3 or 2)
-    container(ui, l, "pocket", m.y, step-gap)
-    container(ui, l, "pack", m.y + step, step-gap)
-    if locker then container(ui, l, "locker", m.y + 2*step, step-gap) end
+    local step = (l.quickY - m.y - (l.small and 12 or 19)) / #kinds
+    for i, kind in ipairs(kinds) do container(ui, l, kind, m.y + (i-1)*step, step-gap) end
     l.quick = Hotbar.row(ui.state, m.x, y, m.w, h, gap)
     for _, cell in ipairs(l.quick) do l:add(cell) end
 end

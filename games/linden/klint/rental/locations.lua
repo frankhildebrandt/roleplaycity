@@ -36,7 +36,7 @@ end
 
 function Locations.pressed(p)
     local s = Locations.terminal(p)
-    if s and input.pressed(string.byte(s==Locations.desk and "E" or "F")) then return s end
+    if s and input.pressed(string.byte("E")) then return s end
 end
 
 return Locations

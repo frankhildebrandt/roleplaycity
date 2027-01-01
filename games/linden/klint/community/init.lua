@@ -1,4 +1,5 @@
 local Frame = require("games.linden.scenery.city.frame")
+local glaze = require("games.linden.scenery.glazing")
 local Build = require("games.linden.klint.community.build")
 local Shell = require("games.linden.klint.community.shell")
 local rooms = require("games.linden.klint.community.rooms")
@@ -72,6 +73,7 @@ function Community.draw(g,cell,detail)
     Shell.draw(k,cell.communityBlock,site)
     if detail>1 then return end
     for _,box in ipairs(site.boxes) do k:box(unpack(box)) end
+    for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
     site.design.draw(k,site)
 end
 

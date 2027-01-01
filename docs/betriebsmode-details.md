@@ -1,6 +1,6 @@
 # Rollenmode 02 · Kopf, Hände und Gürtelschmuck
 
-Beim [Schneider](kleidung.md#beim-schneider) öffnet **K** das Zeichenbrett. Wähle **Betriebe** bei **Hüte & Caps**,
+Beim [Schneider](kleidung.md#beim-schneider) öffnet **E** das Zeichenbrett. Wähle **Betriebe** bei **Hüte & Caps**,
 **Maske**, **Stulpen** oder **Gürtel**. Die vier Fassungen liegen unter
 **Brillen** bei **Klarglas** und **Sonnenbrillen**. Alle zwölf Modelle passen
 beiden erwachsenen Figuren. Erst **Beauftragen** bestellt die Auswahl

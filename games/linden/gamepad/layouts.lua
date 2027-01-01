@@ -5,7 +5,7 @@ end
 -- Which key each button stands for, so everything the keyboard can do has one place. The names are those of SDL, "a"
 -- is always the lowest of the four buttons on the right.
 local common = {
-    x = letter("E"), y = letter("C"), back = key.tab, start = letter("O"), leftshoulder = letter("V"), dpup = letter("P"),
+    x = letter("E"), y = letter("C"), back = letter("M"), start = letter("O"), leftshoulder = letter("V"), dpup = letter("I"),
 }
 
 local function with(base, buttons)
@@ -23,7 +23,7 @@ local menu = {
 
 local foot = with(common, {
     a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
-    leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = letter("I"), dpright = letter("0"),
+    leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = key.tab, dpright = letter("0"),
 })
 
 -- A drawn weapon is raised with the left trigger. Only then does the right one attack instead of running.

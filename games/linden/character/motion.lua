@@ -1,3 +1,5 @@
+local Climbing = require("games.linden.climbing")
+local Footing = require("games.linden.footing")
 local Bridal = require("games.linden.character.bridal")
 local Coats = require("games.linden.character.coats")
 local Dresses = require("games.linden.character.dresses")
@@ -115,6 +117,17 @@ local function breadth(player, world, scale)
     return math.sqrt((body.w * cos(turn))^2 + (body.d * sin(turn))^2) / scale
 end
 
+-- How high the soles are above whatever carries them. Nobody flies on a ladder or while climbing.
+local function airborne(player, world)
+    local state = player.state
+    local lift = player.lift or state.lift or 0
+    if lift == 0 or state.climb or state.activity == Climbing.activity then return 0 end
+    if not world then return lift end
+    local floor = world:height(player.x, player.z)
+    local top = Footing.top(world, player.x, player.z, 0.32, floor + lift + 0.05)
+    return max(0, lift - max(0, (top or floor) - floor))
+end
+
 -- Update once before rendering. Snaps between seats do not add walking distance, and a body that is moved without
 -- speed of its own takes its feet along. Loads and interactions are fitted to the neutral posture, so they suspend
 -- the style.
@@ -128,11 +141,11 @@ function Motion:apply(player, time, actors, world)
     stagger:update(player, dt)
     self.strayX, self.strayZ = stagger.x, stagger.z
     self.x, self.z = self.x + stagger.x, self.z + stagger.z
-    self.leap:update(state.climb and 0 or player.lift or state.lift or 0, dt)
+    self.leap:update(airborne(player, world), dt)
     local walking = speed > 0 and self.leap.height < 0.03
     local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
     self.time, self.distance = time, distance
-    self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
+    self.root:follow(self.x, self.z, self.yaw, travel, world, dt, self.leap.air)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     stagger:sway(self.idle, gait, time, player.id)
     local busy = state.carry or (state.remaining or 0) > 0
@@ -151,13 +164,6 @@ function Motion:apply(player, time, actors, world)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
-    -- Keep the pelvis on the root's level when sway crosses the edge of a step.
-    local dancing = act.transfer ~= 0 or gait.dancing and gait.dancing.edge
-    local step = gait.ledge or gait.feet[1].onStep or gait.feet[2].onStep
-    if world and (dancing or step and gait.side ~= 0 and seated < 1) then
-        local delta = self.root.ground - world:height(self.x, self.z)
-        if dancing or math.abs(delta) >= 0.10 then self.offset = self.offset + delta end
-    end
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)

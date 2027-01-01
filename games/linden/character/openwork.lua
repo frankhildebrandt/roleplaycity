@@ -36,7 +36,7 @@ local function inner(look, outer, chest)
     end
 end
 
--- Keep the physical stitches of open underwear when an outer cut normally hides that mesh.
+-- Keep the physical stitches of underwear when an outer cut normally hides that mesh.
 local function stitches(look, slot, chest, add, worn)
     local cut = look[slot]
     local dye = Fabrics.palette[look[slot .. "Color"]]
@@ -67,16 +67,23 @@ local function stitches(look, slot, chest, add, worn)
     end
 end
 
--- Only an actual foundation piece can override the minimum for this half of the body.
+-- Only an actual foundation piece can override the minimum for this half of the body. Closed underwear needs no patch.
 function Openwork.cover(look, outer, chest, worn, add)
     local slot = inner(look, outer, chest)
-    if slot and Materials.stage(look, slot) == 1 then return end
     if slot and (not worn[slot] or slot == "bra" and Underwear.body(look)) then
         stitches(look, slot, chest, add, worn)
     end
+    if slot and Materials.stage(look, slot) == 1 then return end
     local key = chest and "ChestCover" or "HipCover"
     local choice = slot and look[slot .. key] or Materials.minimum[key]
     return choice, worn[slot or outer].color
+end
+
+-- Closed trousers and skirts hide the underwear up to their waistband. Above it a higher cut still shows.
+-- A one-piece already carries its own cloth across the waist, and the plain trunks of the figure stay hidden.
+function Openwork.peek(look, worn, add)
+    local slot = (look.swimBottom or 1) > 1 and "swimBottom" or (look.briefs or 1) > 1 and "briefs"
+    if slot and not worn[slot] and not Underwear.body(look) then stitches(look, slot, false, add, worn) end
 end
 
 -- Blend over the finished skin, starting with the innermost open garment. Keep motion on the same meshes.

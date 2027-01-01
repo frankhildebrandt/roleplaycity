@@ -14,9 +14,9 @@ function Exhaust.chill(climate)
     return max(0, min(1, max(12 * (climate.snow or 0), (0.30 - height) * 3, (weather[3] - 0.2) * 1.6, weather[2] * 0.7)))
 end
 
--- A combustion engine with a driver, fuel and no total damage.
+-- A combustion engine with a driver, fuel, the ignition on and no total damage.
 function Exhaust.running(car)
-    return Kinds[Power.spec(car).kind] and car.driver and car.energy ~= 0 and car.damage ~= 1
+    return Kinds[Power.spec(car).kind] and car.driver and not Power.silent(car) and car.damage ~= 1
 end
 
 -- Where the left pipe ends.

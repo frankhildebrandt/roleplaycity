@@ -2,10 +2,11 @@ local Bays = require("games.linden.klint.houses.bays")
 local Building = require("games.linden.klint.homes.building")
 local decor = require("games.linden.klint.homes.villa.decor")
 local salon = require("games.linden.klint.homes.residence.decor")
+local lobby = require("games.linden.klint.homes.hotel.lobby")
 local Buckets = require("engine.world.buckets")
 local Villa = require("games.linden.klint.homes.villa")
 local Stock = {level=0.02}
-local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas"}
+local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas","gateway"}
 local shell,cap = 0.12,0.39
 -- Wide window bays give rooms in which the camera stays behind the figure. Halls and corridors grow with them.
 local slim,wide = {corridor=1.7,strip=1.3},{corridor=2.2,strip=1.6,rhythm=4.2}
@@ -40,6 +41,14 @@ local function storeys(p)
     return list
 end
 
+-- A modern front has panes of its own size. The same panes run through to the lobby on the ground floor.
+local function glaze(p,b)
+    b.glazed,b.near,b.decor = p.glazed,26,lobby
+    b.hallway = p.base or 4.12
+    for _,bays in ipairs({b.bays,b.sides}) do bays.width,bays.height = bays.gap*p.glazed[1],p.glazed[2] end
+    b.pavement = {floor=0,low=0.24,high=3.3}
+end
+
 -- A block shares its window rhythm with the street wall of its style.
 local function block(p,b)
     local base,step = p.base or 4.12,b.style=="loft" and 4 or 3.2
@@ -49,13 +58,14 @@ local function block(p,b)
     local wall = {style=b.style,seed=b.seed,h=b.h,rhythm=b.rhythm}
     b.bays = Bays(wall,b.w,count*step)
     b.sides = Bays(wall,b.d,count*step)
+    if p.glazed then glaze(p,b) end
     b.gap = b.bays.gap
     b.heights = {[0]=p.raised or 0}
     for n=1,p.floors do b.heights[n] = base+((p.served and p.served[n] or n)-1)*step end
     if p.roof then b.heights[p.floors+1] = base+count*step+cap end
     if p.cellar then b.heights[p.floors+1] = p.raised-2.72 end
     function b.window(n)
-        if n==0 then return end
+        if n==0 then return b.pavement end
         local low = b.heights[n]
         if low<0 then return {floor=-1,low=0.14,high=0.62} end
         if n>p.floors then return false end

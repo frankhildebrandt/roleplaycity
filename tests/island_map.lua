@@ -159,7 +159,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     step({key = key.down})
     step({key = key.enter})
     assert(not map.active and #sent == 2 and sent[2] == "travel:" .. Atlas.stops[2].id)
-    for _, code in ipairs({key.tab, key.escape}) do
+    for _, code in ipairs({string.byte("M"), key.escape}) do
         map:open(player)
         step({key = code})
         assert(not map.active and #sent == 2)

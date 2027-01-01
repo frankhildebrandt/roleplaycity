@@ -1,6 +1,6 @@
 # Schuhe
 
-Mit **K** öffnest du im Modeladen die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
+Mit **E** öffnest du im Modeladen die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
 stehen für beide erwachsenen Grundkörper 196 Möglichkeiten zur Wahl. Den Anfang machen
 „Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Die weiteren Paare sind nach
 Schnitten wie **Sneaker**, **Stiefel**, **High Heels** und **Sandalen** geordnet.

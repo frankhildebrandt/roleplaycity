@@ -1,6 +1,6 @@
 # Schichtwechsel · Rollenmode 01
 
-In **Stich & Sturm** und **Mohn & Tinte** öffnest du mit **K** das [Studio](tattoo-studios.md) und mit **F** die Stilübersicht. Auf den Seiten 29 bis 32 stehen oben und unten jeweils vier Motive für eine Rolle. Alle 32 Zeichnungen sind für beide erwachsenen Körpermodelle frei platzierbar. Die Tabelle nennt die im Spiel geprüften Stellen. Die Startgröße ist die Seitenlänge des Motivquadrats samt transparentem Rand.
+In **Stich & Sturm** und **Mohn & Tinte** öffnest du mit **E** das [Studio](tattoo-studios.md) und mit **F** die Stilübersicht. Auf den Seiten 29 bis 32 stehen oben und unten jeweils vier Motive für eine Rolle. Alle 32 Zeichnungen sind für beide erwachsenen Körpermodelle frei platzierbar. Die Tabelle nennt die im Spiel geprüften Stellen. Die Startgröße ist die Seitenlänge des Motivquadrats samt transparentem Rand.
 
 ## Seite 29 · Werft & Werk
 

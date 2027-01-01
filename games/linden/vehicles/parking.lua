@@ -35,4 +35,5 @@ for _, bus in ipairs(require("games.linden.klint.transit.bus")) do
 end
 -- New bays go to the end, so all others keep their network IDs.
 parking[#parking+1] = {x = 279.9, z = 2, yaw = 180, kind = 16}
+for _, car in ipairs(require("games.linden.klint.parked")) do parking[#parking+1] = car end
 return parking

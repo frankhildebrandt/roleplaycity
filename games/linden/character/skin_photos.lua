@@ -58,4 +58,11 @@ function Photos.trim(time)
     replacements = 0
 end
 
+-- Photographs on the graphics card, including those of people who have just left.
+function Photos.count()
+    local count = 0
+    for _ in pairs(users) do count = count + 1 end
+    return count
+end
+
 return Photos

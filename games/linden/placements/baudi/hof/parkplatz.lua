@@ -12,8 +12,6 @@ return function(site, paving, flowers, citrus)
     site:place("baudi_hof_parkplatz", {z = 15.5})
     site:place("baudi_hof_einfahrt", {x = 19.32, z = 27.66, lift = paving})
     site:place("baudi_hof_ausfahrt", {x = -19.32, z = 27.66, lift = paving})
-    site:place("autohaus_kuestenwagen", {x = -13.875, z = 6.75, lift = paving})
-    site:place("baudi_hof_kastenwagen", {x = 16.625, z = 19.25, yaw = 180, lift = paving})
     for _, s in ipairs({-1, 1}) do
         shelter(site, s, paving)
         for _, z in ipairs({3.46, 9.02, 17.04, 21.64}) do

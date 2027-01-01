@@ -4,11 +4,12 @@ local above = require("games.linden.klint.homes.facade.above")
 local Block = require("games.linden.klint.homes.facade.block")
 local house = require("games.linden.klint.homes.facade.house")
 local Facade = {}
+local Layover = require("games.linden.klint.homes.facade.layover")
 local horizon = {x=0,z=0}
 
 function Facade.draw(g,cell,detail)
     for _,b in ipairs(cell.homes or {}) do
-        local draw = b.above and above or b.layout=="block" and Block.draw or house
+        local draw = b.above and above or b.site.facade=="layover" and Layover.draw or b.layout=="block" and Block.draw or house
         if not b.host then draw(g,detail==3 and horizon or cell,b,detail) end
     end
 end
@@ -20,7 +21,7 @@ end
 -- The number of the street address, small beside the front door.
 function Facade.label(fonts,cell)
     for _,b in ipairs(cell.homes or {}) do
-        Block.label(fonts,b)
+        if b.site.facade=="layover" then Layover.label(fonts,b) else Block.label(fonts,b) end
         if b.name then Lodge.label(fonts,b,b.heights[b.top]+b.pitch) end
         for i,d in ipairs(b.plans[0].doors) do
             if d.street and d.z>0 then

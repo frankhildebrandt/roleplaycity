@@ -23,12 +23,18 @@ return function(ui, run)
         error(editor.error or editor.form and editor.form.note or "The till never answered")
     end
     local function pay()
+        local kept
+        local write = storage.write
+        storage.write = function(_, look) kept = look return true end
+        ui.hidden = false
         press(key.enter)
         assert(editor.form, "No till for the new pieces")
         for _ = 1, 5 do ui:control(1/60) end
         run(1, "lab-till")
         press(key.enter)
         settle()
+        storage.write, ui.hidden = write, true
+        assert(kept == me.state.look, "The paid outfit must outlive the lab")
         assert(not ui.admin.menu and not ui.wardrobe and not editor.profile)
     end
 
@@ -53,7 +59,7 @@ return function(ui, run)
     assert(me.economy.bank < bank)
 
     me.x, me.z = x, z
-    press(string.byte("K"), true)
+    press(string.byte("P"))
     assert(editor.mode == "sheet" and #editor.closet == #me.closet)
     run(1, "lab-closet")
     press(key.escape)
@@ -63,7 +69,7 @@ return function(ui, run)
     assert(not editor.mode and editor.page == 5, "The free editor must stay available outside the shops")
     editor:set("hat", editor.draft.hat == 1 and 2 or 1)
     press(key.enter)
-    press(string.byte("K"), true)
+    press(string.byte("P"))
     press(key.escape)
     for _, piece in ipairs(Closet.from(me.state.look)) do assert(Closet.owns(me.closet, piece.content)) end
     -- Leave the next purchase a fresh request budget.

@@ -284,7 +284,7 @@ void main() {
             street(dist, base, finish);
             paving = 1.0;
         }
-    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
+    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, around.x, base, finish);
     else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, rainExposure, base, finish);
     if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
     bool ground = road || pavingStone || tagged(0x1f);

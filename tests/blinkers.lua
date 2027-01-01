@@ -87,7 +87,7 @@ local function switch()
     local fleet, p = f.sim.world.vehicles, f:join(1, "Nora")
     local function take(car)
         p.x, p.z = Chassis.point(car, -car.spec.halfWidth - 0.47, car.spec.seatZ)
-        assert(Game.action(f.sim.world, p, f.sim.players, "use") and p.state.car == car.id)
+        assert(Game.action(f.sim.world, p, f.sim.players, "ride") and p.state.car == car.id)
     end
     f:send(p, "signal 1")
     local car = fleet.list[21]

@@ -18,7 +18,7 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 
 | Recht | Wirkung |
 | --- | --- |
-| Dienst beginnen | Polizei, Klinik und Werkstatt wechseln mit **K** [in ihrer Umkleide](dienst.md). Alle anderen beginnen überall über **Mein Job**, in eigener Kleidung. |
+| Dienst beginnen | Polizei, Klinik und Werkstatt wechseln mit **E** [in ihrer Umkleide](dienst.md). Alle anderen beginnen überall über **Mein Job**, in eigener Kleidung. |
 | Türen auf- und abschließen | **F** an einer Tür des Jobs, auch außerhalb des Diensts |
 | Fuhrpark nutzen | Wagen an einem Stellplatz holen, fahren und zurückgeben |
 | An der Hotline anmelden | Im Dienst Anrufe und Nachrichten annehmen |

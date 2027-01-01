@@ -42,6 +42,12 @@ function Cache:forget(cell)
     end
 end
 
+function Cache:count()
+    local count = 0
+    for _ in pairs(self.entries) do count = count + 1 end
+    return count
+end
+
 function Cache:clear()
     while self.first do self:take(self.first):release() end
 end

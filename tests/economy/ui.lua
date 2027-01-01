@@ -57,6 +57,8 @@ local function step(keys)
     if editor.inventory then editor.inventory:draw() end
 end
 local function press(k) step({key = type(k) == "string" and string.byte(k) or k}) end
+-- Coming from the street, the answer with the own things arrives a frame after the key.
+local function enter() press(key.tab) step() end
 local function click(area) step({x = area.cx, y = area.cy}) end
 local function right(area) step({x = area.cx, y = area.cy, button = 1}) end
 local function layout() return editor.inventory:layout() end
@@ -75,7 +77,7 @@ local function tab(index) click(editor.inventory:layout().tabs[index]) end
 local function typeAmount(text) step({text = {text:byte(1, -1)}}) end
 
 -- Opening the original wardrobe must not fetch finances or lose a draft when switching back.
-press("I")
+press("P")
 local Slots = require("games.linden.editor.slots")
 local sheet = editor.rack
 assert(sheet and not editor.inventory and not session.sent)
@@ -92,9 +94,9 @@ assert(editor.inventory and labels["Hosentaschen"] and labels[Money.format(me.ec
 assert(layout().jacket.label == "Jacke schließen")
 press("V")
 assert(editor.draft.coatClosure == 2 and layout().jacket.label == "Jacke öffnen" and editor.draft.top == 23)
-press("B")
+press("P")
 assert(editor.rack == sheet and editor.draft.coatClosure == 2)
-press("B")
+press(key.tab)
 click(layout().jacket)
 assert(editor.draft.coatClosure == 1 and editor.draft.coat == 79)
 local state = session.players[session.id].state
@@ -104,26 +106,43 @@ press("V")
 assert(editor.draft.coatClosure == 1)
 editor.sheet.duty, state.duty = nil, nil
 editor.draft, editor.closet = draft, closet
-press("B")
+press("P")
 assert(editor.rack == sheet and sheet.slot == Slots.of(3) and not editor.inventory and editor.draft == draft)
-press("B")
+-- Without a pack the bags show the pockets and the quick keys, nothing to buy and no price.
+press(key.tab)
+assert(not me.economy.pack and not layout().pack and not labels["Rucksack"])
+for _, size in ipairs({{1280, 800}, {560, 420}}) do
+    width, height = size[1], size[2]
+    for i, cell in ipairs(layout().cells) do
+        assert(cell.kind == "pocket" or cell.kind == "quick")
+        editor.inventory.page.row = i
+        step()
+        for text in pairs(labels) do assert(not text:find("Korn & Koje") and text ~= "25,00 EUR", text) end
+    end
+end
+press(key.right)
+press(key.enter)
+assert(editor.inventory.page.kind == "bags")
+editor.inventory.menu = nil
+tab(3)
+assert(labels["Keine Schlüssel"] and not labels["15,00 EUR"])
+row(1)
+assert(editor.inventory.page.kind == "keys")
 -- The wallet gives directions away from a bank. A terminal offers no merchandise.
 tab(2)
 row(2)
 assert(editor.inventory.page.kind == "locations" and #editor.inventory.rows == 7)
 row(2)
 assert(labels["Orte · Lindenkai"])
-press("I")
+press(key.tab)
 f:visit(me, "atmkai")
-press("I")
-press("B")
+enter()
 assert(editor.inventory.here == "atmkai" and labels["Bankservice"] and #editor.inventory.rows == 1)
 row(1)
 assert(labels["Geldbörse"] and editor.inventory.tab == 2)
-press("I")
+press(key.tab)
 me.x, me.z = 0, 5
-press("I")
-press("B")
+enter()
 press("E")
 assert(labels["Bargeld geben"])
 row(1)
@@ -141,13 +160,12 @@ press(key.enter)
 click(editor.inventory:layout().next)
 assert(me.economy.cash == balance - 250 and peer.economy.cash == balance + 250)
 assert(labels["Zahlung bestätigt."])
-press("I")
+press(key.tab)
 assert(not editor.active and not editor.inventory)
 
 width, height = 1280, 800
 f:visit(me, "shop")
-press("I")
-press("B")
+enter()
 assert(labels["Bankservice"] and labels["Einkaufskorb"])
 require("tests.economy.drag")(editor.inventory, session, me, step)
 drag(layout().stock[4], layout().basket)
@@ -213,12 +231,9 @@ step()
 assert(not labels["Bestätigen"])
 press(key.enter)
 assert(not session.sent)
-press("I")
+press(key.tab)
 f:visit(me, "motel")
-press("I")
-press("B")
-tab(3)
-row(1)
+enter()
 click(layout().stock[1])
 click(layout().review)
 click(layout().cash)
@@ -230,16 +245,15 @@ assert(me.economy.locker.bread == 1)
 session.sent = nil
 drag(layout().locker[15], layout().quick[2])
 assert(not session.sent and layout().quick[1].count == 0)
-press("B")
+press("P")
 assert(not editor.inventory and editor.rack)
-press("I")
+press("P")
 assert(not editor.active)
 
 -- All six choices and the receipt must fit a small window, even with a full basket.
 width, height = 560, 420
 me.x, me.z = 67.22, 13064.6
-press("I")
-press("B")
+enter()
 assert(editor.inventory.here == "smokehall" and #layout().stock == 6)
 for i = 1, 6 do click(layout().stock[i]) end
 local receipt = layout()
@@ -251,13 +265,12 @@ click(layout().review)
 click(layout().cash)
 assert(me.economy.cash == cash - 800 and me.economy.pocket.smokespindle == 1)
 f:action(me, "use pocket smokespindle", "used")
-press("I")
+press(key.tab)
 
 -- A second intoxicant warns and defaults to cancelling. After recovery the wardrobe draft still exists.
 width, height = 560, 420
 f:visit(me, "kneipe")
-press("I")
-press("B")
+enter()
 click(layout().stock[1])
 click(layout().stock[1])
 click(layout().review)
@@ -293,8 +306,8 @@ editor:sync(session)
 assert(inbox.paused and not editor.inventory)
 hud.device, client.hud = "phone", hud
 session.sent = nil
-press("B")
-press("I")
+press(key.tab)
+press("P")
 assert(editor.active and not editor.inventory and not session.sent and not hud.device)
 local function notice(expected)
     labels = {}
@@ -313,6 +326,6 @@ assert(inbox.paused)
 f:advance(60)
 notice("Du bist wieder bei Bewusstsein.")
 client.hud, clock.now = nil, realTime
-press("I")
+press("P")
 assert(not editor.active)
 input, overlay, window.size, window.focused = inputBefore, graphics, size, focus

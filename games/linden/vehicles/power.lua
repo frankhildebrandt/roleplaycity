@@ -9,6 +9,11 @@ function Power.spec(car)
     return profiles[car.kind or 1]
 end
 
+-- Nothing turns without energy or with the ignition off.
+function Power.silent(car)
+    return car.energy == 0 or car.off or false
+end
+
 -- Rolling resistance on a road as a share of the weight.
 function Power.rolling(p)
     return p.kind == "pedal" and 0.006 or 0.012
@@ -36,7 +41,7 @@ end
 -- can stop the vehicle, but only the driver can select the opposite direction.
 local function advance(car, p, model, mass, v, gas, brake, limit, dt, external)
     local opposite = v * gas < 0
-    local request = (brake or opposite or car.energy == 0) and 0 or gas
+    local request = (brake or opposite or Power.silent(car)) and 0 or gas
     local sign = (v < 0 or (v == 0 and gas < 0)) and -1 or 1
     local speed = abs(v)
     local rolling = 9.81 * Power.rolling(p)
@@ -60,12 +65,12 @@ local function advance(car, p, model, mass, v, gas, brake, limit, dt, external)
     local distance = (speed + nextSpeed) * dt / 2
     local braking = max(0, (free - nextSpeed) / dt)
     local remaining, fraction = energy(p, car.energy, rpm, dt, distance, drive, braking)
-    car.energy = remaining
+    if not car.off then car.energy = remaining end
     if fraction then nextSpeed = max(0, nextSpeed - drive * (1 - fraction) * dt) end
     if nextSpeed == 0 then
         car.gear, car.shift = 0, opposite and 0.18 or car.shift
     end
-    car.rpm = car.energy > 0 and Gearbox.rpm(p, car.gear, nextSpeed, shaft) or 0
+    car.rpm = not Power.silent(car) and Gearbox.rpm(p, car.gear, nextSpeed, shaft) or 0
     return sign * nextSpeed
 end
 

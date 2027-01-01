@@ -18,7 +18,7 @@ return function(client, me)
     if lab then
         local ready = not (hud.device or hud.admin or inbox.paused or client.settings and client.settings.active
             or client.gestures and client.gestures.active or client.photos and client.photos.mode)
-        lab:advance(client.world, me, clock.now(), ready and window.focused() and input.pressed(string.byte("Y")))
+        lab:advance(client.world, me, clock.now(), ready and window.focused() and not me.state.car and input.pressed(string.byte("Y")))
     end
     if objects.probe then objects:probe(lab and lab.frame) end
     if objects.scope == packs.active then return end

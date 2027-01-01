@@ -140,6 +140,9 @@ Pieces.loose = {
         return {{sofas[class],"wall",group="lounge"},{sofas[class],"wall"},{{"eigenheim_buecherwand"},"wall"},{dining[class],"free",group="dining"},
             {plants,"corner"},{pictures,"picture"}}
     end,
+    lobby=function()
+        return {{plants,"corner"},{plants,"corner"}}
+    end,
     entrance=function()
         return {{{"moewenhof_post"},"mailbox"},{plants,"corner"}}
     end,

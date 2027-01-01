@@ -119,7 +119,7 @@ function Hud:launch(action, view)
     if action == "service" then
         local car = view.world.vehicles.list[view.me.state.car]
         if not car or car.driver ~= view.me.id then return end
-        if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals F.") end
+        if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals E.") end
         self.device, self.app = "service", "service"
         self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
         return
@@ -176,8 +176,9 @@ function Hud:present(view, time)
     if view.me and view.me.state and view.me.state.car then
         local cars = view.world and view.world.vehicles
         local car = cars and cars.list[view.me.state.car]
-        view.vehicleService = view.vehicleService or car and require("games.linden.vehicles.assistance").prompt(car)
-            or car and require("games.linden.vehicles.instruments.hint")(car)
+        local hint = require("games.linden.vehicles.instruments.hint")
+        view.vehicleService = car and car.off and hint(car) or view.vehicleService
+            or car and require("games.linden.vehicles.assistance").prompt(car) or car and hint(car)
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
         if shortcut or admin and admin.debug then edge = 0 end
@@ -191,7 +192,7 @@ function Hud:present(view, time)
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
     local vehicle = require("games.linden.vehicles.prompt")(view, self.fonts)
     if view.canShop and not (self.peekBox or shortcut or rental or vehicle) then
-        require("games.linden.klint.clubs.prompt")(view, self.fonts)
+        require("games.linden.economy.prompt")(view, self.fonts)
     end
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()

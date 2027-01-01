@@ -8,6 +8,7 @@
 #include <mutex>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 
 namespace rpc {
 // The worker owns the pixels until take() returns them to the render thread.
@@ -18,6 +19,8 @@ class InkLoader {
     void append(int id, std::string page);
     void cancel(int id);
     std::unique_ptr<InkCanvas> take(int id);
+    // Pages being painted and pages still waiting, without those of cancelled figures.
+    std::pair<int, int> load();
 
   private:
     struct Job {
@@ -34,7 +37,7 @@ class InkLoader {
     std::deque<Batch> queue;
     std::mutex mutex;
     std::condition_variable signal;
-    bool stopping{};
+    bool stopping{}, busy{};
     std::thread worker;
 
     void run();

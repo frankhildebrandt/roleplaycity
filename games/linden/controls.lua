@@ -23,26 +23,38 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
--- At the loudspeaker F listens, with shift it talks. Without anything to operate it reaches for a thing nearby.
-local function handle(view)
+-- At the loudspeaker F listens, with shift it talks. Without anything to operate it gets into a car within reach or out
+-- of the own one, and otherwise picks up or puts down a thing.
+local function handle(me, view)
+    local state = me and me.state
+    if state and state.car then return "ride" end
     local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
-    return deed or "take"
+    if deed then return deed end
+    local fleet = state and view and view.world and view.world.vehicles
+    return fleet and fleet:nearest(me) and "ride" or "take"
+end
+
+-- E takes the lift and opens the service of the own car at a standstill. Anywhere else it uses what is there.
+local function serve(me, view)
+    if require("games.linden.klint.kcpd.lift").inside(me) then return "elevator" end
+    local car = me and me.state and me.state.car and view and view.world.vehicles.list[me.state.car]
+    return car and car.driver == me.id and "service"
 end
 
 local function read(camera, dt, dispatch, me, inbox, view)
     if not window.focused() then return 0, 0, false, false end
     local screen
-    if input.pressed(key.f2) or pressed("P") then screen = "phone"
+    if input.pressed(key.f2) or pressed("I") then screen = "phone"
     elseif input.pressed(key.f4) or pressed("T") then screen = "tablet"
-    elseif input.pressed(key.tab) then screen = "map"
+    elseif pressed("M") then screen = "map"
     elseif input.pressed(key.f1) or pressed("H") then screen = "help"
     elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
-    elseif pressed("F") and me and me.state and me.state.car then screen = "service"
-    elseif pressed("E") and require("games.linden.klint.kcpd.lift").inside(me) then screen = "elevator"
+    elseif pressed("E") and serve(me, view) then screen = serve(me, view)
     elseif pressed("N") and require("games.linden.klint.transit.routes").near(me) then screen = "bus"
     elseif pressed("J") then screen = "gestures"
-    elseif pressed("I") then screen = "sheet"
+    elseif pressed("P") then screen = "sheet"
+    elseif input.pressed(key.tab) then screen = "pockets"
     elseif pressed("K") then
         if me and me.state and me.state.car then screen = "garage"
         elseif me and me.state and KCPD.kit(me) and input.down(key.shift) then screen = "vest"
@@ -56,25 +68,28 @@ local function read(camera, dt, dispatch, me, inbox, view)
     Gamepad.look(camera, dt, me and me.state and me.state.car)
 
     if pressed("E") and not (me and me.boarding) then dispatch("use") end
-    if pressed("F") then dispatch(handle(view)) end
+    if pressed("F") and not (me and me.boarding) then dispatch(handle(me, view)) end
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
-    if pressed("X") then dispatch("fall") end
+    if pressed("X") then dispatch(input.down(key.shift) and "fall" or "cancel") end
+    if pressed("L") then dispatch("latch") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
     local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
     if not flying and not swimming and not driving and input.pressed(key.space) then dispatch("jump") end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
-    if pressed("M") then dispatch("mute") end
+    if input.pressed(key.f8) then dispatch("mute") end
     if pressed("B") then dispatch("microphone") end
-    if pressed("L") then dispatch("capture") end
+    if input.pressed(key.f7) then dispatch("capture") end
     if pressed("C") then dispatch("camera") end
 
     if me and me.boarding then return 0, 0, false, input.down(string.byte("V")) end
     local right, forward = direction(driving)
     if me and me.state and me.state.climb then return 0, -forward, false, input.down(string.byte("V")) end
-    -- At the wheel, the space bar pulls the handbrake and shift opens the nitrous oxide.
+    -- At the wheel, the space bar pulls the handbrake and shift opens the nitrous oxide. The codes follow a US keyboard,
+    -- whose Y is the Z of a German one.
     if driving then
+        if pressed("Y") then dispatch("ignition") end
         if pressed("N") then dispatch("app roof") end
         for choice = 1, 3 do
             if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end

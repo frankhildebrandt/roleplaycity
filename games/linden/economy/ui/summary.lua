@@ -16,7 +16,6 @@ local function inspect(fonts, l, r, top)
     local detail = good and Items.describe(good) or "Artikel hier ablegen"
     local weight = good and ("%d × %d · %d g"):format(good.w, good.h, r.count*good.grams) or ""
     if good and r.count > 1 then weight = r.count .. " Stück · " .. weight end
-    if r.kind == "offer" then title, detail, weight = "Rucksack", "Bei Korn & Koje", "6 × 2 Felder · 6 kg" end
     if r.count == 0 then weight = "Nicht dabei" end
     local art = math.min(94, h - 4.3*size)
     local cy = top + (h + math.max(0, art))*.5

@@ -110,10 +110,10 @@ def halfbun(g):
     """Knot the upper hair and leave the lengths open."""
     loose(g, "halfbun")
     pole = unit(np.array([0, .80, .60]))
-    rise = lambda rays: 2.2 + 13.5 * ramp(-.80, -.30, rays[:, 2])
-    sheet = section(g.skull, Border(g.skull, trim=.42, sideburn=0.), pole, lift=(rise, 21.))
+    rise = lambda rays: 2.2 + 7.5 * ramp(-.80, -.30, rays[:, 2])
+    sheet = section(g.skull, Border(g.skull, trim=.42, sideburn=0.), pole, lift=(rise, 13.))
     sleek(g, sheet, tip=22., locks=24, columns=61)
-    bun(g, g.skull.surface(pole, 18.), pole, 30., 34., locks=16)
+    bun(g, g.skull.surface(pole, 10.), pole, 28., 32., locks=16)
 
 
 def fold(g, side, bulge, over, low=3.2):

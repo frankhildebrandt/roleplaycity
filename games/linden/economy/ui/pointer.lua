@@ -12,7 +12,7 @@ local function target(ui, l, r, x, y)
         return
     end
     local dst = l:hit(x, y)
-    if not dst or dst.kind == "offer" then return end
+    if not dst then return end
     if dst.kind == "quick" then
         if r.kind == "locker" or r.index == dst.index then return end
         if r.kind == "quick" then return dst, dst.id and "Tauschen" or "Verschieben" end
@@ -35,10 +35,6 @@ end
 
 function Pointer.choose(ui, l, r)
     if l.market then return Shop.press(ui, r) end
-    if r.kind == "offer" then
-        if ui.here == "shop" then return ui:select(4) end
-        return ui:open("guide", "shop")
-    end
     Menu.open(ui, r, r.cx, r.cy)
 end
 
@@ -49,10 +45,10 @@ function Pointer.press(ui, l, x, y)
     if input.clicked(1) then
         if r.kind == "line" then return Shop.remove(ui, r.id, true) end
         if r.kind == "stock" then return Shop.remove(ui, r.id) end
-        if not l.market and r.kind ~= "offer" then Menu.open(ui, r, x, y) end
+        if not l.market then Menu.open(ui, r, x, y) end
         return
     end
-    if r.kind == "offer" or l.market and r.kind ~= "stock" then return Pointer.choose(ui, l, r) end
+    if l.market and r.kind ~= "stock" then return Pointer.choose(ui, l, r) end
     if not r.id or r.owned then return end
     if input.mouse(0) then
         ui.drag = {source = r, x = x, y = y, w = l.w, h = l.h}

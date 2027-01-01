@@ -96,8 +96,8 @@ parkOn(deck, 9)
 local below, above = approach(street), approach(deck, 2)
 local pair = {below, above}
 above.state.floor = 3
-assert(Game.action(world, above, pair, "use") and above.state.car == deck.id)
-assert(Game.action(world, below, pair, "use") and below.state.car == street.id)
+assert(Game.action(world, above, pair, "ride") and above.state.car == deck.id)
+assert(Game.action(world, below, pair, "ride") and below.state.car == street.id)
 for _ = 1, 240 do
     for _, driver in ipairs(pair) do assert(fleet:step(driver, forward, 1/60)) end
 end
@@ -119,14 +119,14 @@ local function cloverleaf()
         p.state.floor = level
         local view = Levels.view(world, level)
         assert(view:height(p.x, p.z) == car.y and not view:blocked(p.x, p.z, Game.radius))
-        assert(Game.action(world, p, drivers, "use") and p.state.car == car.id)
+        assert(Game.action(world, p, drivers, "ride") and p.state.car == car.id)
         assert(p.state.floor == level)
         local restored = Game.spawn(p.id, "Gast")
         assert(Game.profile.restore(world, restored, {}, Game.profile.encode(p), Game.radius))
         assert(restored.state.floor == level and cars:nearest(restored) == nil)
         assert(close(restored.x, p.standing.x) and close(restored.z, p.standing.z))
-        assert(Game.action(world, p, drivers, "use") and cars:nearest(p) == car)
-        assert(Game.action(world, p, drivers, "use"))
+        assert(Game.action(world, p, drivers, "ride") and cars:nearest(p) == car)
+        assert(Game.action(world, p, drivers, "ride"))
     end
     for _ = 1, 150 do
         for _, p in ipairs(drivers) do assert(cars:step(p, forward, 1/60)) end

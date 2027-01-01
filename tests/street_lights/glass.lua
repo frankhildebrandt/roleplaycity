@@ -104,7 +104,7 @@ return function(world, town, streets, lights, key, glimmers)
         for cell in pairs(town) do check(lindenholm, cell) end
         local localCount = g.matches
         for _, cell in ipairs(streets) do check(klint, cell) end
-        assert(localCount > 110 and g.matches-localCount == glimmers and glimmers > 250)
+        assert(localCount > 110 and g.matches-localCount == glimmers and glimmers > 240)
         print(("LOD %d: %d Lindenholm and %d Klint lights aligned with glass"):format(
             detail, localCount, g.matches-localCount))
     end

@@ -20,6 +20,8 @@ Materials.wool, Materials.velvet = 0x12000000, 0x13000000
 Materials.lacquer = 0x3d000000
 -- Clear glass for thin boxes with a faint mirror image. White lets all light through, a darker grey tints the pane.
 Materials.pane = 0x3e000000
+-- The green-grey street side of building glass, see shaders/panes.glsl. Lay it over a clear pane with scenery/glazing.lua.
+Materials.glazing = Materials.pane + 0xb6c9bf
 -- Brake lamps and indicators, bright in sunlight and brighter than a tail light at night.
 Materials.signal = 0x02000000
 -- Dials and keys with a small lamp behind them. They stay readable at night without lighting the room.

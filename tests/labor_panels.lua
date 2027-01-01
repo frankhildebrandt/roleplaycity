@@ -1,5 +1,8 @@
 -- Real keyboard paths, including the Escape that otherwise closes the laboratory.
 return function(ui, run)
+    local written = {}
+    local write = storage.write
+    storage.write = function(name, value) written[#written+1] = {name, value} return true end
     local pressed, focused = input.pressed, window.focused
     local function press(code)
         window.focused = function() return true end
@@ -71,13 +74,21 @@ return function(ui, run)
     press(string.byte("K"))
     local draft = ui.editor.draft
     ui.editor:set("hat", draft.hat == 1 and 2 or 1)
+    assert(#written == 0)
+    ui.hidden = false
     press(key.enter)
     local changed = ui.me.state.look
     assert(not owner.menu and changed ~= original)
+    assert(#written == 1 and written[1][1] == "linden-lab-figure-v1" and written[1][2] == changed)
+    press(string.byte("K"))
+    press(key.escape)
+    assert(#written == 1, "Only a confirmed look may be kept")
+    ui.hidden = true
     run(2, "lab-dressed")
     assert(ui.packs.reloadMap() and ui.me.state.look == changed)
     press(string.byte("K"))
     assert(require("games.linden.character.look").encode(ui.editor.draft) == changed)
     press(key.escape)
+    storage.write = write
     print("PASS local settings, editor, wardrobe and map reload")
 end

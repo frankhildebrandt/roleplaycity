@@ -46,7 +46,7 @@ end
 assert(Game.state.encode(p.state):sub(-10) == ":017000000")
 Acts.tick(p, 2)
 assert(not command(p, "emote:14") and command(p))
-assert(Game.state.encode(p.state):sub(-10) == ":EAT000000")
+assert(Game.state.encode(p.state):sub(-10) == ":Fwz000000")
 Acts.tick(p, 0.5)
 local start = p.dance
 assert(not command(p) and p.dance == start and peer(p).wave == 1.5, "Duplicate start changed the beat")

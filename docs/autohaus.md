@@ -1,6 +1,8 @@
 # Autohaus Lindenholm
 
-![Schauraum mit zwei Spielern am Beratungstisch, Podest links und Übergabe rechts](autohaus/ensemble.png)
+![Schauraum mit zwei Spielern am Beratungstisch](autohaus/ensemble.png)
+
+Im Schauraum stehen keine Autos mehr. Die Bilder zeigen noch den früheren Ausstellungswagen links und den Wagen auf dem Übergabefeld rechts.
 
 ## Lokal besuchen
 
@@ -22,7 +24,7 @@ Hinter dem Empfang geht es links ins **Büro** und rechts ins **WC**. Stell dich
 | --- | --- |
 | ![Gespräch am Schreibtisch](autohaus/buero.png) | ![WC mit blickdichtem Oberlicht](autohaus/wc.png) |
 
-Die zehn Sitzpunkte verteilen sich auf die beiden Beratungsgruppen mit je drei Sesseln, den Empfang, den Bürodrehstuhl, den Besuchersessel und das WC. Der [Übergabeplan](autohaus/plan.png) zeigt eine Beispielwoche. Die beiden Hafenuhren laufen mit der [Spielzeit](wetter.md).
+Die dreizehn Sitzpunkte verteilen sich auf die drei Beratungsgruppen mit je drei Sesseln, den Empfang, den Bürodrehstuhl, den Besuchersessel und das WC. Der [Übergabeplan](autohaus/plan.png) zeigt eine Beispielwoche. Die beiden Hafenuhren laufen mit der [Spielzeit](wetter.md).
 
 [Außenansicht](autohaus/aussen.png) · [Küstenwagen und Preistafel](autohaus/angebot.png) · [Empfang](autohaus/empfang.png) · [Felgen und Lacke](autohaus/felgen.png) · [Schnittansicht aus Blender](autohaus/grundriss.png)
 

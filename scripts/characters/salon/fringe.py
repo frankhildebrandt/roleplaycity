@@ -6,7 +6,7 @@ from .geometry import heading, strands
 from .mesh import Sheet
 
 
-def fringe(skull, height, half, sweep=0., *, lift=11., back=.34, drop=14., root=.55, columns=30, rows=24):
+def fringe(skull, height, half, sweep=0., *, lift=8., back=.34, drop=14., root=.55, columns=30, rows=24):
     """Return a sheet that ends at the given height above the skull centre and grows longer at the temples.
 
     Without a lift at the root it rises out of combed hair."""

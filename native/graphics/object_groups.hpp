@@ -6,9 +6,11 @@
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -80,6 +82,21 @@ class ObjectGroups {
 
     int previous(std::size_t index) const { return items[active.at(index - 1)].previous; }
     int shape(std::size_t index) const { return groups[used.at(index - 1)].shape; }
+
+    // What the last pass collected: batches, objects at each level and objects that are changing their level.
+    // The finer mesh of a change carries the negative mask, so the object still counts as the coarser one.
+    std::tuple<int, int, int, int, int> tally() const {
+        std::array<int, 3> levels{};
+        int changing = 0;
+        for (auto i : used) {
+            const auto& batch = groups[i];
+            const auto finer = static_cast<int>(
+                std::ranges::count_if(batch.masks, [](float mask) { return mask < 0; }));
+            levels[batch.level] += static_cast<int>(batch.placements.size()) - finer;
+            changing += finer;
+        }
+        return {static_cast<int>(used.size()), levels[0], levels[1], levels[2], changing};
+    }
 
     void bind(int id, sol::object model) {
         auto* asset = model.as<sol::optional<StaticModel*>>().value_or(nullptr);

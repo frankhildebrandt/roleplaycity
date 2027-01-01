@@ -14,7 +14,7 @@ Terminal.register(objects)
 local Layout = {
     size = objects.size, extent = require("games.linden.island.atlas").extent,
     terrain = require("games.linden.island.terrain"),
-    objects = objects, clearance = 2.08,
+    objects = objects, clearance = 2.08, above = require("games.linden.levels").surface,
 }
 
 local function solid(cell, x, z, w, d, h)
