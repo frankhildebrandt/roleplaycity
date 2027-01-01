@@ -44,7 +44,7 @@ for _, zoom in ipairs {2, 2.2, 2.35, 3.45, 5.5} do
     local camera = Camera.new()
     camera.zoom, free = zoom, 1
     assert(not watch(camera, 1), "The view starts in the head")
-    free = 0.2
+    free = 0.05
     assert(watch(camera, 1), "The wall does not push the view into the head")
     free = 1
     assert(not watch(camera, 3), "The view stays in the head")

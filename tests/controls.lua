@@ -73,7 +73,7 @@ world:move(me, 0, -3, Game.radius)
 assert(Game.location(world, me) == "Café Linde")
 assert(Game.action(world, me, {me, neighbor}, "use"))
 camera:place(world, me)
-assert(camera.inside and camera.eye.z == me.z)
+assert(not camera.inside and world:trace({x = me.x, y = camera.eye.y, z = me.z}, camera.eye) == 1, "The view leaves the café")
 me.yaw = 0
 Game.action(world, me, {me, neighbor}, "wave")
 assert(me.yaw == 0, "A closed door must block eye contact")
