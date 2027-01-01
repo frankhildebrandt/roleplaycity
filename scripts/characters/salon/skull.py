@@ -60,6 +60,7 @@ class Skull:
         points = (model.read(part["attributes"]["POSITION"]) - self.origin) * 1000
         targets = dict(zip(mesh["extras"]["targetNames"], part["targets"]))
         shapes = [displacement(model, targets[key]["POSITION"]) for key in SHAPES]
+        self.ears = self.breadth(points)
         scalp, pull = self.scalp(points, model.read(part["attributes"]["NORMAL"]))
         data = np.concatenate([np.linalg.norm(points, axis=1)[:, None], *shapes], axis=1)[scalp]
         self.tabulate(unit(points[scalp]), data, pull[scalp])
@@ -74,6 +75,12 @@ class Skull:
             joints[node["name"]] = (parents.get(index), pivot)
             parents.update({child: node["name"] for child in node.get("children", [])})
         return joints
+
+    @staticmethod
+    def breadth(points):
+        """Measure how far the ears stand off the middle of the head."""
+        x, y, z = abs(points[:, 0]), points[:, 1], points[:, 2]
+        return x[(x > 60) & (y < 15) & (y > -60) & (z > -30) & (z < 40)].max()
 
     @staticmethod
     def scalp(points, normals):
