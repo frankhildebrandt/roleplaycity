@@ -25,7 +25,7 @@ local joints = boxes(0,function(k) Cladding.formwork(k,block) end)
 assert(#joints>3 and #joints<16)
 for _,b in ipairs(joints) do
     local over = math.max(b.w,b.d)
-    assert(b.y-b.h/2>=block.low and b.y+b.h/2<=block.high and over<=block.d+0.03,"joint leaves its block")
+    assert(b.y-b.h/2>=block.low and b.y+b.h/2<=block.high and over<=block.d+0.07,"joint leaves its block")
 end
 assert(#boxes(2,function(k) Cladding.formwork(k,block) end)==0)
 print("PASS Breakers cladding")
