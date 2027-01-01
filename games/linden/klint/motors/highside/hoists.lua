@@ -39,7 +39,8 @@ end
 -- The lift whose control is within reach of somebody with free hands.
 function Hoists.near(player)
     local s = player.state
-    if not s or (s.floor or 0)~=0 or player.flight or s.car or s.carry or s.lift or s.ragdoll or s.bed or s.sitting then return end
+    if not s or (s.floor or 0)~=0 or player.flight or s.car or s.ragdoll or s.bed or s.sitting then return end
+    if s.carry or s.lift or s.cuffs then return end
     for _,p in ipairs(Hoists) do
         if (player.x-p.switch.x)^2+(player.z-p.switch.z)^2<reach^2 then return p end
     end

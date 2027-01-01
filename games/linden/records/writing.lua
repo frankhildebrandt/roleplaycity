@@ -4,6 +4,7 @@ local Wire = require("games.linden.records.wire")
 local Text = require("games.linden.social.text")
 local Desk = require("games.linden.records.desk")
 local Lookup = require("games.linden.records.lookup")
+local Registration = require("games.linden.vehicles.registration")
 local Writing = {}
 
 local function known(self)
@@ -31,7 +32,7 @@ local function parse(self, player, data)
         lines[i] = Text.trim(value) or ""
     end
     if subject ~= "" and not self.directory.numbers[subject] or subject == "" and Kinds[form.kind].subject then return end
-    if plate ~= "" and not plate:match("^LH%-%d%d%d?$") then return end
+    if plate ~= "" and not Registration.valid(plate) then return end
     tags = Wire.list(tags, Kinds.tags, one_of(Kinds.words[department]))
     people = Wire.list(people, Kinds.people, known(self))
     links = Wire.list(links, Kinds.links, function(link)

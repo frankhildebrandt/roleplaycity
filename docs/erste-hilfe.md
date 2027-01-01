@@ -17,6 +17,8 @@ Wer bewusstlos am Boden liegt oder verletzt humpelt, braucht Hilfe. Geh nah hera
 
 Ein Schritt, ein Treffer, das Telefon oder ein zweiter Druck auf **F** bricht die Hilfe ab. Ein Verband ist erst verbraucht, wenn er sitzt. Er und der Defibrillator zählen überall, wo du sie bei dir trägst: in der Hand, in den Hosentaschen und in Taschen, auch wenn diese in einer anderen Tasche stecken. Hältst du etwas in der Hand, ist es während der Hilfe nicht zu sehen. Pro Person hilft immer nur eine andere.
 
+In [Handschellen](polizeiarbeit.md#festnehmen) kannst du weder helfen noch eine Trage schieben. Gefesselte lassen sich aber versorgen und auf die Trage legen. Im Rettungswagen stehen sie nicht von selbst auf, solange die Polizei in der Nähe ist.
+
 Der Verband ist danach für alle als weiße Binde am linken Unterarm zu sehen, auch über dem Ärmel. Er verschwindet, sobald die Wunden verheilt sind.
 
 Dich selbst verbindest du über **Tab** oder eine Taste der [Schnellleiste](wirtschaft.md#schnellleiste). Bleib dabei stehen.
@@ -56,7 +58,7 @@ Eine vergessene Trage steht nach zehn Minuten wieder in ihrem Wagen.
 
 ![Rettungswagen vor der Klinik Lindenholm](erste-hilfe/rettungswagen.jpg)
 
-**LH-68** steht neben der Klinik Lindenholm, **LH-67** vor dem East Cut Medical Center auf Klint. Ans Steuer darf nur die Klinik im Dienst. Andere fahren mit, sobald jemand am Steuer sitzt.
+**BP 128** steht neben der Klinik Lindenholm, **RX 657** vor dem East Cut Medical Center auf Klint. Ans Steuer darf nur die Klinik im Dienst. [Abschleppen](polizeiarbeit.md#abschleppen-und-absperren) kann ihn die Polizei nur, wenn die Trage leer im Wagen liegt. Andere fahren mit, sobald jemand am Steuer sitzt.
 
 Neben dem Beifahrersitz gibt es zwei Plätze im Krankenraum hinter der Schiebetür rechts. Wer dort sitzt, behandelt die Person auf der Trage auch während der Fahrt. **E** untersucht sie, **F** bricht ab. Zum Versorgen der Wunden müsst ihr in die Klinik.
 
@@ -80,4 +82,4 @@ Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Kli
 
 `roleplaycity-server test aid` prüft Reichweite, Material, Abbruch, Heilung, beide Fristen und eine Wiederbelebung zwischen zwei Clients über eine lokale Netzwerkverbindung. `roleplaycity test aid` ergänzt Menü, Hinweise und Tasten. `roleplaycity check3d erste-hilfe` legt Bilder der Haltungen und Anzeigen in `build/erste-hilfe` ab.
 
-`roleplaycity-server test litter` spielt einen ganzen Transport durch, erst auf dem Server und dann mit zwei Clients, einem Nachzügler und Martinshorn. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.
+`roleplaycity-server test litter` spielt einen ganzen Transport durch, erst auf dem Server und dann mit zwei Clients, einem Nachzügler und Martinshorn. Dazu kommen Handschellen, Durchsuchen und Abschleppen. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.

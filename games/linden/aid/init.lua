@@ -91,7 +91,12 @@ function Aid.stop(exchange, player, reason)
     return true
 end
 
-local function occupied(sim, helper, patient)
+-- Nobody does two things at once, first aid or the work of the police.
+local function occupied(exchange, player)
+    return player.care ~= nil or exchange.police:working(player)
+end
+
+local function treated(sim, helper, patient)
     for _, other in pairs(sim.players) do
         if other ~= helper and other.care and other.care.patient == patient then return true end
     end
@@ -118,10 +123,10 @@ end
 -- Return the reason if the measure cannot start.
 local function start(exchange, player, patient, measure)
     local able = Reach.free(player) or patient and Reach.attends(exchange.sim.world, player, patient)
-    if player.care or not able or player.state.activity then return "busy" end
+    if occupied(exchange, player) or not able or player.state.activity then return "busy" end
     if not patient or not Reach.to(exchange.sim.world, player, patient) then return "far" end
     if measure.id == "look" and not Reach.needs(player, patient) then return "fine" end
-    if occupied(exchange.sim, player, patient) then return "taken" end
+    if treated(exchange.sim, player, patient) then return "taken" end
     local now = state(exchange.sim.world, player, patient, measure)
     if now ~= "ok" then return now or "fine" end
     begin(exchange, player, patient, measure)
@@ -132,7 +137,7 @@ function Aid.use(exchange, player, id)
     if id == "defi" then return Carried.find(player.economy, id) and "others" or "missing" end
     if id ~= "bandage" then return end
     if not Carried.find(player.economy, id) then return "missing" end
-    if player.care or not Reach.free(player) then return "busy" end
+    if occupied(exchange, player) or not Reach.free(player) then return "busy" end
     if not useful.bandage(player) then return "satisfied" end
     begin(exchange, player, player, Measures.bandage)
     return "bandaging"

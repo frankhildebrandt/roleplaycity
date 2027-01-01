@@ -1,10 +1,14 @@
 local Database = require("engine.database")
 local Schema = require("games.linden.social.schema")
+local Arrest = require("tests.database_arrest")
 local Directory = require("games.linden.social.directory")
 local Board = require("games.linden.social.board")
 local Files = require("tests.database_records")
 local Garage = require("tests.database_garage")
 local Jobs = require("tests.database_jobs")
+local Police = require("tests.database_police")
+local Cars = require("tests.database_cars")
+local Towing = require("tests.database_towing")
 local History = require("games.linden.social.history")
 local Consent = require("games.linden.character.consent")
 
@@ -121,7 +125,9 @@ assert(count("phones") == 2 and again.numbers[fresh.number].name == "Emil" and c
 
 Files(last)
 Garage(last)
+Cars(last)
 Jobs(last)
+Police.keep(last)
 
 -- A step that fails leaves no trace, and an older server still works with a newer database.
 local steps = {unpack(Schema)}
@@ -131,7 +137,7 @@ last = connect()
 assert(last:read("SELECT to_regclass('half') IS NULL")[1][1] == "t" and count("schema_steps") == #Schema)
 last:read("INSERT INTO schema_steps VALUES (99)")
 last:migrate(Schema)
-assert(count("phones") == 3)
+assert(count("phones") == 4)
 
 -- An idle connection that the database closed comes back without losing the change.
 local victim = connect()
@@ -142,5 +148,13 @@ io.stderr = {write = function() end}
 assert(victim:flush(5))
 io.stderr = stderr
 assert(count("phones WHERE figure = 'Nora:0'") == 1)
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Police.migrate(connect())
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Police.restart(connect)
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Arrest(connect)
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Towing(connect)
 last:read("DROP SCHEMA roleplaycity_test CASCADE")
-print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, reset, migration and lost connection passed")
+print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, police, reset, migration and lost connection passed")

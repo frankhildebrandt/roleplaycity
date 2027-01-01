@@ -12,7 +12,7 @@ end
 function Fleet.available(fleet, player, kind)
     for id = #parking + kind, limit, #models do
         local car = fleet.list[id]
-        if not car or player and player.admin and player.admin.car == car then return id end
+        if not car or player and player.admin and player.admin.car == car and not car.impound then return id end
     end
 end
 

@@ -4,9 +4,8 @@ local Shortcuts = require("games.linden.economy.shortcuts")
 local Combat = require("games.linden.combat.control")
 local Postures = require("games.linden.postures")
 local Choice = require("games.linden.postures.choice")
-local front = require("games.linden.ground.front")
-local Numbers = require("games.linden.aid.litter.numbers")
 local Reach = require("games.linden.aid.reach")
+local Handle = require("games.linden.handle")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -24,30 +23,23 @@ local function direction(driving)
     return within(right + x), within(forward + y)
 end
 
+-- What the keys open for two free hands.
+local hands = {gestures = true, sheet = true, pockets = true, editor = true, vest = true}
+
 local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
--- F ends first aid that is under way. At the loudspeaker it listens, with shift it talks. A stretcher in the hands is put
--- down. Then it helps somebody hurt. Without any of that it picks up the bag in front, gets into a car within reach or
--- out of the own one, and otherwise picks up or puts down a thing. Without a free hand the car comes before the bag.
+-- The request behind F. At the loudspeaker it listens, with shift it talks.
 local function handle(me, view)
-    local state = me and me.state
-    local aid = view and view.inbox and view.inbox.aid
-    if aid and not aid.patient then return "cancel" end
-    if state and state.car then return "ride" end
-    local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
+    local deed, thing = Handle.at({
+        me = me, world = view and view.world, inbox = view and view.inbox, players = view and view.players,
+    })
+    if deed == "stop" then return "app police stop" end
+    if deed == "aid" then return "app aid look " .. thing.id end
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
-    if deed then return deed end
-    if state and Numbers.pushing(state) then return "take" end
-    local patient = state and view and view.world and view.players and Reach.find(view.world, me, view.players)
-    if patient then return "app aid look " .. patient.id end
-    local bag, room
-    if state and view then bag, room = front(view.world, me, view.inbox) end
-    local lift = bag and "app econ lift " .. bag.key
-    if room then return lift end
-    local fleet = state and view and view.world and view.world.vehicles
-    return fleet and fleet:nearest(me) and "ride" or lift or "take"
+    if deed == "lift" then return "app econ lift " .. thing.key end
+    return deed
 end
 
 -- E takes the lift and opens the service of the own car at a standstill. Anywhere else it uses what is there.
@@ -88,6 +80,10 @@ local function read(camera, dt, dispatch, me, inbox, view)
         elseif me and me.state and KCPD.kit(me) and input.down(key.shift) then screen = "vest"
         else screen = "editor" end
     end
+    if screen and inbox and me and me.state and me.state.cuffs and hands[screen] then
+        inbox.police:say("Mit Handschellen geht das nicht.")
+        return 0, 0, false, false
+    end
     if screen then
         dispatch(screen)
         return 0, 0, false, false
@@ -125,6 +121,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
         if Gamepad.signal then dispatch("app signal " .. Gamepad.signal) end
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
+    if pressed("Y") then dispatch("police") end
     Shortcuts.control(me, inbox, dispatch)
     Combat.update(camera, me, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))

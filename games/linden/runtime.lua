@@ -1,3 +1,4 @@
+local Barriers = require("games.linden.police.barriers")
 local Brittle = require("games.linden.brittle")
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
@@ -6,6 +7,7 @@ local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
 local Crew = require("games.linden.aid.litter.crew")
 local Litters = require("games.linden.aid.litter")
+local Deeds = require("games.linden.ownership.register")
 local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
 local Postures = require("games.linden.postures")
@@ -18,6 +20,7 @@ local Runtime = {}
 function Runtime.prepare(world, players, radius)
     world.dynamic = Dynamics.new(world, Catalog)
     world.vehicles = Fleet.new(world)
+    world.barriers = Barriers.new(world)
     Locks.prepare(world)
     world.litters = (players and Crew or Litters).new(world)
     if not players then return end
@@ -29,6 +32,7 @@ function Runtime.prepare(world, players, radius)
     end
     world.occupants:begin(players, world.groundHeight)
     Duty.prepare(world)
+    world.deeds = Deeds.new()
     if Physics then world.props = require("games.linden.props").new(world, players) end
 end
 

@@ -176,7 +176,7 @@ apps.screens.test = {
 for _, device in ipairs({"phone", "tablet"}) do
     table.insert(apps[device], "test")
     press(device == "phone" and p or t)
-    click("page 2")
+    click("page " .. hud.pages)
     click("test")
     assert(hud.app == "test")
     me.state.wave = 0

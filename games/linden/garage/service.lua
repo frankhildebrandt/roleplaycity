@@ -6,6 +6,7 @@ local Power = require("games.linden.vehicles.power")
 local Tuning = require("games.linden.vehicles.tuning")
 local Logbook = require("games.linden.garage.logbook")
 local Reach = require("games.linden.garage.reach")
+local Registration = require("games.linden.vehicles.registration")
 local Shelf = require("games.linden.garage.shelf")
 local Wire = require("games.linden.records.wire")
 local Text = require("games.linden.social.text")
@@ -48,7 +49,7 @@ local function note(self, player, car, action, before, after)
     self.logbook:add({
         name = player.characterName or player.name, account = player.name, role = self:role(player), car = car.id,
         kind = car.kind, driver = driver and (driver.characterName or driver.name) or "", action = action,
-        before = tostring(before), after = tostring(after),
+        before = tostring(before), after = tostring(after), plate = Registration.read(car),
     })
 end
 

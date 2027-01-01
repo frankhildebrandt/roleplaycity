@@ -86,6 +86,18 @@ check("a stretcher", {litter = "free"}, "take", "push", "E   ·   Trage schieben
 check("a stretcher with full hands", {litter = "free", gear = full}, "take", "push", "Trage schieben   ·   Hände voll")
 check("the bag closer than the stretcher", {litter = "free", far = 1.9, bag = 0.5}, lift, "open koffer", "E Öffnen   ·   F Aufheben")
 
+-- Work under way comes before everything else, and cuffed hands help nobody.
+inbox.aid = {measure = {doing = "Du hilfst", seconds = 4}, from = clock.now()}
+check("first aid under way", {patient = true, bag = 1, car = true}, "cancel", nil, "F   ·   Abbrechen")
+inbox.aid = nil
+inbox.police = require("games.linden.police.inbox").new()
+inbox.police.task = {title = "aid", seconds = 8, at = clock.now()}
+check("the police at work", {patient = true, bag = 1, car = true}, "app police stop", nil, "F   Abbrechen")
+inbox.police.task = nil
+me.state.cuffs = 1
+check("somebody hurt in front of cuffed hands", {patient = true}, "take")
+me.state.cuffs, inbox.police = nil, nil
+
 -- Beside the stretcher in the ambulance E examines, because F opens the door.
 check("the attendant", {}, "take")
 litter.stage, litter.taken, other.state.bed, other.state.influence = "car", true, Numbers.beds + 1, Hurt.index

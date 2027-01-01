@@ -2,6 +2,7 @@
 local Combat = require("games.linden.combat")
 local Needs = require("games.linden.economy.needs")
 local Numbers = require("games.linden.aid.litter.numbers")
+local Restraint = require("games.linden.police.restraint")
 local Steering = {}
 local abs, min, max, pi, sqrt = math.abs, math.min, math.max, math.pi, math.sqrt
 
@@ -62,7 +63,7 @@ end
 -- Keep the direction of travel under direct control. A new restriction always takes effect on the first tick.
 function Steering.step(player, move, props, dt, pace)
     local limit = player.economy and Needs.speed(player.economy) or 7.6
-    limit = min(limit, Combat.pace(player))
+    limit = min(limit, Combat.pace(player), Restraint.speed(player.state))
     if pace then limit = min(limit, pace) end
     if player.state.carry then limit = min(limit, Numbers.pushing(player.state) and rolling or laden) end
     local size = sqrt(move.x^2 + move.z^2)

@@ -1,5 +1,5 @@
 -- The fourth step of the database: jobs with their ranks, people, doors and cars, and every change to that. Pay is in
--- cents. The three jobs of the start come along.
+-- cents. The three jobs of the start come along, with the rights that existed back then.
 local Defaults = require("games.linden.jobs.defaults")
 local Rights = require("games.linden.jobs.rights")
 local jobs, ranks = {}, {}
@@ -7,7 +7,7 @@ for i, job in ipairs(Defaults()) do
     jobs[i] = ("(%d, '%s', %d)"):format(job.id, job.name, job.base)
     for place, rank in ipairs(job.ranks) do
         ranks[#ranks + 1] = ("(%d, %d, %d, '%s', %d, %d, '%s')"):format(rank.id, job.id, place, rank.title, rank.pay,
-            rank.grade, Rights.write(rank.rights))
+            rank.grade, (Rights.columns(rank.rights)))
     end
 end
 

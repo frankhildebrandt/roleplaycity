@@ -4,6 +4,10 @@ local Levels = require("games.linden.levels")
 local abs, max, cos, sin, sqrt = math.abs, math.max, math.cos, math.sin, math.sqrt
 local Collision = {}
 
+-- Half the diagonal of the longest model.
+local longest = 0
+for _, spec in ipairs(require("games.linden.vehicles.catalog")) do longest = max(longest, spec.extent) end
+
 -- The velocity of a car over the ground. Cycles and parked cars only keep the speed along their heading.
 function Collision.motion(car)
     if car.vx then return car.vx, car.vz end
@@ -56,19 +60,24 @@ local function span(car, spec, y, fit)
     return y, y + clearance(car, spec, fit)
 end
 
+-- Whether somebody on foot would touch this car.
+local function touches(car, dx, dz, reach, feet)
+    local spec = car.spec or Chassis
+    local range = spec.extent + reach
+    if abs(dx) >= range or abs(dz) >= range then return false end
+    local low, high = span(car, spec, car.y, car.fit)
+    if feet and (feet + 1.8 <= low or feet >= high) then return false end
+    local c, s = cos(car.yaw), sin(car.yaw)
+    local u = max(0, abs(dx*c - dz*s) - spec.halfWidth)
+    local v = max(0, abs(dx*s + dz*c) - spec.halfLength)
+    return u*u + v*v < reach*reach
+end
+
+-- Everybody on foot asks for this several times per tick, so nearly all cars have to drop out at the first comparison.
 function Collision.pedestrian(cars, x, z, reach, feet)
     for _, car in pairs(cars) do
-        local dx, dz = x - car.x, z - car.z
-        local spec = car.spec or Chassis
-        local width, depth, radius = spec.halfWidth, spec.halfLength, spec.extent
-        local low, high = span(car, spec, car.y, car.fit)
-        if abs(dx) < radius + reach and abs(dz) < radius + reach
-            and (not feet or feet + 1.8 > low and feet < high) then
-            local c, s = cos(car.yaw), sin(car.yaw)
-            local u = max(0, abs(dx*c - dz*s) - width)
-            local v = max(0, abs(dx*s + dz*c) - depth)
-            if u*u + v*v < reach*reach then return true end
-        end
+        local dx = x - car.x
+        if dx < longest + reach and dx > -longest - reach and touches(car, dx, z - car.z, reach, feet) then return true end
     end
     return false
 end

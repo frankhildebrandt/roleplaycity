@@ -96,12 +96,13 @@ world.roster.list["Tara:0"] = world.jobs.ranks[14]
 world.roster:check(mechanic)
 shop:update()
 assert(inbox.garage.reads)
+local plate = require("games.linden.vehicles.registration").of
 local function search(text)
     local place = "all 999999999" .. text
     send(mechanic, "garage " .. place)
     return #inbox.garage.answers[place].rows
 end
-assert(search("") == 3 and search(" emil") == 3 and search(" lh-21") == 3 and search(" lh-22") == 0 and search(" TARA") == 3)
+assert(search("") == 3 and search(" emil") == 3 and search(" " .. plate(21):lower()) == 3 and search(" " .. plate(22)) == 0 and search(" TARA") == 3)
 
 -- What the tablet writes about an entry.
 local Rows = require("games.linden.devices.tuning.rows")

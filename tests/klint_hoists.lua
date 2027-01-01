@@ -27,6 +27,9 @@ return function(world)
         player.state.floor = 1
         assert(not Hoists.near(player))
         player.state.floor = 0
+        player.state.cuffs = 1
+        assert(not Hoists.near(player))
+        player.state.cuffs = nil
     end
     assert(not visible(world,{x=first.at.x+Game.visibility+20,z=first.at.z})[first.id])
 

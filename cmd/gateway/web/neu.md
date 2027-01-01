@@ -8,13 +8,6 @@
 • Vorsicht: Eine abgelegte Tasche kann jeder öffnen und mitnehmen. Sie bleibt liegen, auch wenn du dich abmeldest.
 • Deine Sachen, dein Geld und die Tasten **1** bis **8** bleiben, wie sie waren.
 
-**Erste Hilfe**
-• Mit **F** untersuchst du Verletzte und Bewusstlose, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben, Überdosen behandeln und Wunden versorgen.
-• Verband und Defibrillator gibt es am Empfang beider Krankenhäuser. Verbände und Wundsalbe verkaufen auch zwei neue Apotheken: die Lindwurm-Apotheke am Nordwall in Lindenholm und Tansy Drugs in der Civic Avenue in Klint.
-• Die Salbe lässt Wunden schneller heilen, sobald sie nicht mehr bluten. Ein angelegter Verband ist am Arm zu sehen.
-• An beiden Krankenhäusern steht ein Rettungswagen mit Blaulicht, Martinshorn und Trage. Fahren darf ihn die Klinik im Dienst, **E** am Heck holt die Trage heraus.
-• Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
-
 **28 Tänze**
 • **J** und dann **Tanzen** öffnet die neue Auswahl, von Techno über Schlager und Walzer bis zum Papa-Tanz. Am Controller ist es **RB**.
 • Wer denselben Tanz macht, tanzt im selben Takt. **X** oder Losgehen beendet ihn.

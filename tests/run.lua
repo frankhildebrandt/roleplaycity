@@ -18,7 +18,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
                 "wipers",
-                "blinkers", "car_keys",
+                "blinkers", "car_keys", "ownership", "berth", "transfer", "impound",
                 "roles",
                 "kaje",
                 "revier_details",
@@ -41,10 +41,10 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "stege", "swimwear", "diving",
                 "outfit_layers", "separates", "wardrobe_fit", "skin_photos", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
-                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "litter", "summer",
+                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "litter", "police", "summer",
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures"}
-if dedicated then suites = {"protocol", "database", "network", "capacity", "profiles", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "litter", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "database", "network", "capacity", "profiles", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "litter", "police", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

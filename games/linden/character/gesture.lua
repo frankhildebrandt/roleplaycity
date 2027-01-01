@@ -110,6 +110,8 @@ local function mix(shown, key, shape, weight)
     Hands.mix(shown.shape, shape, weight)
 end
 
+Gesture.mix = mix
+
 local between = {Rotation.new(), Rotation.new(), Rotation.new()}
 
 -- Find the pose of one arm between two goals. The wrist may trail behind the forearm.
@@ -150,6 +152,7 @@ local function pose(self, arm, now, frame, act, hold)
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)
     if self.gear then self.gear:reach(arm, mix, now, frame, free * (1 - act.load)) end
+    if self.shackled then self.shackled:reach(arm, mix, 1) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)
     for i = 1, 3 do

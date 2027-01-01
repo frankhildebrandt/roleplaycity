@@ -5,6 +5,7 @@ local Home = require("games.linden.devices.home")
 local Apps = require("games.linden.devices.apps")
 local Thread = require("games.linden.devices.thread")
 local Call = require("games.linden.devices.call")
+local Crew = require("games.linden.police.chart")
 local Theme = require("games.linden.devices.theme")
 
 local function header(ui, hud, view)
@@ -46,6 +47,7 @@ local function tabletMap(ui, map, view, time)
     end
     ui:text(label, ui.w/2, 17, 17, ui.theme.ink, ui.w-380, "center", "bold")
     overlay.push(0, map.top, 1)
+    map.crew = Crew.collect(view)
     map:render(view.me, time)
     overlay.pop()
 end

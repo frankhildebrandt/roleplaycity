@@ -75,7 +75,7 @@ end
 
 -- Pull the stretcher out, with whoever lies on it. Return the reason if that is not possible.
 local function unload(self, player, car)
-    if car.locked and not Locks.holds(car, player) then return "locked" end
+    if car.impound or car.locked and not Locks.holds(car, player) then return "locked" end
     local litter = self:of(car)
     local id = not litter and unused(self)
     if not litter and not id then return "busy" end
@@ -176,10 +176,12 @@ local function stand(self, litter, player, x, z, yaw, floor)
     if litter.stage == "car" then forget(self, litter) end
 end
 
--- Get up. Nobody does that while the stretcher moves or without room beside it.
+-- Get up. Nobody does that while the stretcher moves or without room beside it. Somebody in cuffs stays in the ambulance
+-- as they would on a seat, as long as the police is around.
 function Crew:rise(player)
     local litter = self.list[Numbers.lying(player.state)]
     if not litter or litter.stage == "in" or litter.stage == "out" then return false end
+    if litter.stage == "car" and self.world.vehicles:guarded(player) then return false end
     local x, z, yaw, floor = exit(self, litter, player)
     if not x then return false end
     stand(self, litter, player, x, z, yaw, floor)

@@ -4,16 +4,17 @@ local Levels = require("games.linden.levels")
 local Medics = require("games.linden.aid.medics")
 local Reach = {distance = 2.2, slack = 0.4}
 
--- Helping takes both hands and firm ground.
+-- Helping takes both hands without cuffs and firm ground.
 function Reach.free(player)
     local s = player.state
     return player.created ~= false and not player.flight
-        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device or s.lift)
+        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device or s.lift
+            or s.cuffs)
 end
 
 -- From a seat in the ambulance one reaches the stretcher beside it, and nobody else.
 function Reach.attends(world, me, other)
-    return world.litters ~= nil and me.created ~= false and world.litters:attends(me, other)
+    return world.litters ~= nil and me.created ~= false and not me.state.cuffs and world.litters:attends(me, other)
 end
 
 function Reach.ready(world, me, other)

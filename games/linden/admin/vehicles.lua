@@ -5,16 +5,18 @@ local Collision = require("games.linden.vehicles.collision")
 local models = require("games.linden.vehicles.catalog")
 local Fleet = require("games.linden.admin.fleet")
 local Garage = require("games.linden.vehicles")
+local Impound = require("games.linden.police.impound")
 local Seating = require("games.linden.vehicles.seating")
 local Vehicles = {}
 
 function Vehicles.release(world, player)
     local car = player.admin and player.admin.car
     if not car then return end
+    player.admin.car = nil
+    if Impound.detach(car) then return end
     world.vehicles:clear(car)
     Fleet.remove(world.vehicles, car)
     world.vehicles.changed = true
-    player.admin.car = nil
 end
 
 -- A door's interaction range can be smaller than its swing or lie on the opposite side.

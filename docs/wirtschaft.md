@@ -102,6 +102,9 @@ Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 �
 - Für eine Zahlung an eine andere Figur tauscht ihr zuerst über **P → Kontakte** eure Telefonnummern aus. Für **Bargeld geben** braucht ihr Sichtkontakt auf derselben Ebene und höchstens 3,25 Meter Abstand. **Überweisen** geht von überall, im Inventar oder in der App **Langford Pay** auf dem [Telefon](geraete.md). Der Empfänger muss in deinem Kontaktbuch stehen und online sein.
 - Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Die App wiederholt eine Zahlung ohne Antwort nicht von selbst.
 - Ein **Bußgeld** der [Polizei](dienst.md#dienstakten-auf-dem-tablet) steht in **Langford Pay** über den Bewegungen. **Bezahlen** und danach **Sicher?** bucht den Betrag vom Konto ab. Bargeld nimmt die Polizei dafür nicht an, und bezahlte Bescheide kommen nicht zurück.
+- Ein [eigenes Auto](autos.md#eigenes-auto) bezahlst du beim Händler vom Bankkonto. Das Geld wird erst abgebucht, wenn ein Übergabeplatz frei ist.
+- Eine [Überführung](autos.md#überführung) durch Berth kostet je nach Strecke 20 € bis 145 € vom Bankkonto.
+- Einen [abgeschleppten Wagen](autos.md#abschlepphof) löst du bei Hookline Recovery für 60 € bis 250 € vom Bankkonto aus.
 - Jede Geldbörse und jedes Konto kann bis zu 999.999,99 € enthalten. Passt das Gehalt nicht vollständig aufs Konto, bleibt es fällig. Schaffe Platz, zum Beispiel durch eine Abhebung. Der Server holt die Gutschrift automatisch nach.
 
 ### Geldautomaten der Inselbank

@@ -73,6 +73,18 @@ local function commit(sim, player, draft, peer, credit)
     return false
 end
 
+-- The state as its owner's client reads it: the result, the counter they stand at, all their things and the open bag.
+local function report(exchange, player, status, here)
+    return ("state %s %s %s %s"):format(status, here or "-", Record.encode(player.economy), Handling.describe(exchange, player))
+end
+
+-- Save what somebody else changed about a person and show it to them.
+function Service.book(exchange, player, draft)
+    if not commit(exchange.sim, player, draft) then return false end
+    exchange.send(player.id, "econ " .. report(exchange, player, "ready", Places.at(exchange.sim.world, player)))
+    return true
+end
+
 -- Pay only a figure from the own contact book. Never resolve a payment by a reusable network slot. A transfer works
 -- from any place through the phone, cash changes hands in person.
 local function transfer(exchange, player, draft, verb, number, amount)
@@ -140,6 +152,7 @@ end
 
 local function request(exchange, player, here, data)
     if data == "conway" then return "ready" end
+    if player.state.cuffs and not data:match("^%d+ fine ") then return "busy" end
     if data == "view" or data:match("^view [%w_%-]+$") then return Handling.open(exchange, player, data:match(" (.+)$")) end
     local revision, ground, action = data:match("^(%d+)%.?(%d*) (.+)$")
     local fashion = revision and Purchase.handles(action)
@@ -152,9 +165,18 @@ local function request(exchange, player, here, data)
     if verb == "wire" then return transfer(exchange, player, draft, verb, number, amount) end
     local bill = action:match("^fine (%d+)$")
     if bill then return fine(exchange, player, draft, bill) end
+    if action:sub(1, 5) == "haul " then
+        return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
+    end
     if Actions.busy(player) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
+    end
+    if action:sub(1, 4) == "car " then
+        return require("games.linden.ownership.service").buy(exchange, player, action, draft, commit)
+    end
+    if action:sub(1, 7) == "redeem " then
+        return require("games.linden.ownership.service").redeem(exchange, player, action, draft, commit)
     end
     if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
     local handled = equipment(exchange, player, action)
@@ -205,8 +227,7 @@ function Service.receive(exchange, player, data)
     if data == "conway" or data:match("^%d+ rent ") then
         exchange.send(player.id, ("conway %d %d"):format(player.rental and player.rental.id or 0, clock.unix()))
     end
-    exchange.send(player.id, prefix .. ("state %s %s %s %s"):format(status, here or "-",
-        Record.encode(player.economy), Handling.describe(exchange, player)))
+    exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
 -- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the

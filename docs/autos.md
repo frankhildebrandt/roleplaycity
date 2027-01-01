@@ -1,6 +1,6 @@
 # Mit dem Auto, Bus und Zweirad über Lindenholm
 
-Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** am Kanalgeländer. Auf der anderen Straßenseite steht **LH-02** vor dem Buchladen. Die zweifarbigen Kleinwagen haben runde Scheinwerfer und ein eigenes Kennzeichen. Du kannst direkt einsteigen.
+Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **HR 471** am Kanalgeländer. Auf der anderen Straßenseite steht **UG 842** vor dem Buchladen. Die zweifarbigen Kleinwagen haben runde Scheinwerfer und ein eigenes Kennzeichen. Du kannst direkt einsteigen.
 
 | Taste | Im Auto |
 | --- | --- |
@@ -15,7 +15,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **E** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
 | **Z** | Zündung aus- und einschalten, auf einer US-Tastatur **Y**. Beim Einsteigen läuft der Motor von selbst an. |
-| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
+| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht, beim [eigenen Auto](#eigenes-auto) wer es gekauft oder einen Schlüssel bekommen hat. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. Ein [abgeschlepptes](polizeiarbeit.md#abschleppen-und-absperren) Auto bleibt verschlossen. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. Im [Rettungswagen](erste-hilfe.md#rettungswagen) Blaulicht und Martinshorn. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).
@@ -36,27 +36,116 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 
 | Kennzeichen | Ziel auf der Karte | Stellplatz |
 | --- | --- | --- |
-| LH-01 | Lindenkai | Am Kanalgeländer gegenüber von Küstenschnitt |
-| LH-02 | Lindenkai | Vor dem Buchladen |
-| LH-03 | Alter Markt | Am Straßenrand beim Markt |
-| LH-04 | Autohaus | Auf dem Vorplatz am Osttor |
-| LH-05 und LH-06 | Baudi | Plätze 09 und 16 |
-| LH-07 | Klinik Lindenholm | Am Rand des Vorplatzes |
-| LH-08 | Motel Strandläufer | Vor den Zimmern am Oststrand |
-| LH-09 | Kuttermond | Vor der Hafenkneipe am Westhafen |
-| LH-10 | Hafenposten | Am Fährkai im Südhafen |
-| LH-11 bis LH-16 | Autohaus | Bus, Lkw, SUV, Pick-up, Minivan, Kleinwagen |
-| Plätze 17 bis 20 | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
-| LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
-| LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
-| LH-45 bis LH-64 | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
-| LH-65 und LH-66 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
-| LH-67 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
-| LH-68 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
+| HR 471 | Lindenkai | Am Kanalgeländer gegenüber von Küstenschnitt |
+| UG 842 | Lindenkai | Vor dem Buchladen |
+| DA 313 | Alter Markt | Am Straßenrand beim Markt |
+| MR 684 | Autohaus | Auf dem Vorplatz am Osttor |
+| XH 155 und GA 526 | Baudi | Plätze 09 und 16 |
+| RR 897 | Klinik Lindenholm | Am Rand des Vorplatzes |
+| BH 368 | Motel Strandläufer | Vor den Zimmern am Oststrand |
+| LA 739 | Kuttermond | Vor der Hafenkneipe am Westhafen |
+| VT 210 | Hafenposten | Am Fährkai im Südhafen |
+| EH 581, PA 952, YT 423, HH 794, UB 265, CT 636 | Autohaus | Bus, Lkw, SUV, Pick-up, Minivan, Kleinwagen |
+| Ohne Kennzeichen | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
+| BB 691, KU 162, VK 533, EB 904 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
+| WM 224 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
+| 20 Wagen | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
+| XN 815 und GF 286 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
+| RX 657 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
+| BP 128 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
 
-Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
+Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
-Bis auf die Rettungswagen stehen die Wagen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
+Bis auf die Rettungswagen stehen diese Wagen allen zur Verfügung. Ein Fahrzeuggepäck gibt es nicht. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
+
+## Eigenes Auto
+
+Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E**. Unter **Modelle** steht das Angebot, unter **Lack** die Farbe. **Kaufen** zeigt den Preis und den Rest auf dem Konto, **Jetzt kaufen** bucht ab. Bargeld nimmt der Händler nicht.
+
+![Lack aussuchen im Autohaus](autohaus/kauf.png)
+
+| Händler | Adresse | Angebot |
+| --- | --- | --- |
+| Autohaus Lindenholm | Osttor und 20 Blackwater Boulevard | Sechs Alltagswagen von 2.400 € bis 7.900 € |
+| Chain Street Motors | 11 Chain Street | Gebrauchte für 60 Prozent des Neupreises, mit Viertel Tank und kleinen Schäden |
+| Highside Cycles | 5 Ravenmere Drive | Fahrrad, E-Scooter, Roller und Motorrad von 150 € bis 3.400 € |
+| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio und Supersportwagen von 7.400 € bis 24.900 € |
+
+Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
+
+- **Kennzeichen:** Jedes eigene Auto behält seins für immer.
+- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
+- **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
+- **Abholen:** Ein Wagen wartet beim Händler, bis du ihn zum ersten Mal einparkst. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
+- **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
+
+Preise, Tresen und Übergabeplätze stehen in [dealers.lua](../games/linden/ownership/dealers.lua).
+
+### Parken bei Berth
+
+Stell deinen Wagen gerade in eine gemalte Bucht, halte an und drücke **E**. Alle steigen aus, und der Wagen verschwindet in der Garage. Parken ist kostenlos. Braucht der Wagen gerade Strom, Sprit oder eine Reparatur und steht an der passenden Stelle, geht das mit **E** vor.
+
+![Einparken am Südhafen](autohaus/einparken.png)
+
+Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** stellt einen, der hier wartet, in eine freie Bucht auf Straßenhöhe. Der Hinweis unten führt dich hin. Steht dein Wagen woanders, lässt du ihn mit **Bestellen** [herbringen](#überführung). Geliehene Autos kannst du genauso parken und holen.
+
+| Insel | Parkplatz | Buchten |
+| --- | --- | ---: |
+| Lindenholm | Baudi | 24 |
+| Lindenholm | Südhafen, Westhafen und Nordkap | je 4 |
+| Klint | 17 Civic Avenue und 11 Pilot Avenue, auf allen Decks | 40 und 54 |
+| Klint | 4 Beacon Drive und 2 East Cut Avenue | je 16 |
+| Klint | 30 East Cut Avenue und 28 Blackwater Boulevard | je 14 |
+| Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
+
+- **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.
+- **Neustart:** Autos, die auf der Straße standen, warten danach in der zuletzt benutzten Garage.
+- **Verlassene Wagen:** Sind alle Buchten auf Straßenhöhe belegt, kommen eigene Autos in die Garage dieses Platzes, wenn niemand mit Schlüssel in der Nähe ist. Das gilt auch für die Übergabeplätze der Händler.
+
+Plätze und Automaten stehen in [lots.lua](../games/linden/berth/lots.lua), die Buchten auf Klint in [bays.lua](../games/linden/klint/parking/bays.lua).
+
+### Überführung
+
+Berth bringt einen geparkten Wagen auf einen anderen Parkplatz, auch auf die andere Insel. Bestell ihn am Automaten zu dir oder schick ihn in der App **Berth** über **Überführen** an einen beliebigen Platz. Vor dem Bezahlen siehst du Preis, Dauer und den Rest auf dem Konto.
+
+| Strecke | Kosten | Dauer |
+| --- | ---: | ---: |
+| Grundpreis | 15 € | 2 min |
+| Je Kilometer Luftlinie | 5 € | 30 s |
+| Fähre zwischen Lindenholm und Klint | 30 € | 3 min |
+
+Der Preis wird auf volle 5 € aufgerundet, die Dauer auf volle Minuten. Vom Südhafen zum Nordkap sind es 70 € und 8 Minuten, vom Südhafen zur Civic Avenue 90 € und 10 Minuten.
+
+- **Unterwegs:** Bis zur Ankunft kann niemand den Wagen holen oder umleiten. App und Automat zeigen die Restzeit.
+- **Ankunft:** Alle mit Schlüssel bekommen eine Nachricht. Die Zeit läuft auch weiter, wenn niemand online ist oder der Server neu startet.
+- **Nicht möglich:** Ein Wagen auf der Straße muss zuerst in eine Garage.
+- **Geliehene Autos:** Auch mit einem geliehenen Schlüssel kannst du überführen. Du bezahlst dann selbst.
+
+Die Preise stehen in [transfer.lua](../games/linden/berth/transfer.lua).
+
+### Abschlepphof
+
+Die Polizei kann eigene Autos auf der Straße [abschleppen lassen](polizeiarbeit.md#abschleppen-und-absperren). Der Wagen kommt auf den Hof von **Hookline Recovery**, 1 Blackwater Boulevard auf Klint. Alle mit Schlüssel bekommen eine Nachricht, und die App **Berth** zeigt Grund, Gebühr und den Weg dorthin.
+
+![Abgeschleppte Autos am Tresen von Hookline Recovery](autohaus/abschlepphof.png)
+
+Am Tresen in der Halle öffnet **E** die Liste. **Auslösen** zeigt Gebühr und den Rest auf dem Konto, **Jetzt auslösen** bucht ab. Der Wagen steht danach am Zaun rechts neben der Halle.
+
+| Grund | Gebühr |
+| --- | ---: |
+| Verlassen abgestellt | 60 € |
+| Falsch geparkt | 80 € |
+| Unfallwagen, Beweismittel | je 100 € |
+| Verkehr behindert | 120 € |
+| Fluchtfahrzeug | 250 € |
+
+- **Gesperrt:** Die Polizei kann einen Wagen behalten. Auslösen geht dann erst nach ihrer Freigabe, die Gebühr bleibt fällig.
+- **Geliehene Autos:** Ein geliehener Schlüssel reicht zum Auslösen. Du bezahlst dann selbst.
+- **Kein Platz:** Sind alle vier Plätze am Zaun belegt, kostet der Versuch nichts.
+- **Nicht möglich:** Abgeschleppte Autos lassen sich weder überführen noch am Automaten holen.
+- **Neustart:** Grund und Sperre bleiben gespeichert.
+
+Gründe, Gebühren und Plätze stehen in [impound.lua](../games/linden/ownership/impound.lua).
 
 ## Mitfahren
 
@@ -134,7 +223,7 @@ werden an vier Seiten sichtbar und verringern den Vortrieb.
 
 ## Simulation und Darstellung
 
-Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
+Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Hinter den Startplätzen folgen die Nummern für Miete, Fuhrpark und Adminmenü bis `maxCar` in [posture.lua](../games/linden/posture.lua), reihum für jedes Modell. Aus der Nummer berechnet [registration.lua](../games/linden/vehicles/registration.lua) das Kennzeichen. Ein eigenes Auto bekommt auf der Straße eine dieser freien Nummern und trägt sein festes Kennzeichen in `car.plate`. Wem es gehört und wo es steht, hält [register.lua](../games/linden/ownership/register.lua) in `world.deeds` fest. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen und Sitz innerhalb von 2,5 Metern aus. `player.state.car`, `player.state.seat` und `car.riders` verbinden Figur und Platz, Platz 1 ist `car.driver`. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts `move.run` zieht die Handbremse und `move.control` öffnet das Lachgas. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 
@@ -144,9 +233,13 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 
 ## Prüfen
 
+- `./roleplaycity test ownership` prüft Kauf, Fehlerfälle, Schlüssel, Abholen, Neuanfang und die Übertragung der Kennzeichen. `./roleplaycity check3d ownership` bedient Händler und App und schreibt `build/autokauf-*.png` und weitere `build/berth-*.png`.
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
+- `./roleplaycity test berth` prüft alle Parkplätze, Ein- und Ausfahrt, Einparken, Abholen und das Räumen voller Plätze. `./roleplaycity check3d berth` bedient Automat und App und schreibt `build/berth-*.png`.
+- `./roleplaycity test transfer` prüft Preise, Fehlerfälle, Wartezeit und Ankunft der Überführung.
+- `./roleplaycity test impound` prüft Abschleppen, Sperre, Freigabe, Auslösen und die Ausfahrt aus jedem Platz bei Hookline. `./roleplaycity check3d impound` bedient Tresen, Automat und App und schreibt `build/hookline-*.png`.
 - `./roleplaycity test garage` prüft Speicherformate, die Zeichnung samt gleichzeitigem Umbau und Dachbewegungen. `./roleplaycity test tuning_shop` prüft Rechte, Abstand, Tank, Reparatur, Verlauf, Suche und die Grenzen des Protokolls, `./roleplaycity test tuning_setting` die Regler.
 - `./roleplaycity check3d garage` überprüft die Vorschauen und die Klickbereiche bei zwei Fenstergrößen, `./roleplaycity check3d tiefgang` die App auf dem Tablet. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 

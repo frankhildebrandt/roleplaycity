@@ -275,6 +275,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit, patien
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil
     if fleet and (player.state.car or motion.passage) then fleet:pose(player, motion) end
+    motion.arms.shackled:bind(motion.arms)
     self.ragdoll:apply(player, time, motion, layer)
     fasten(self, player.state, time)
     if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
@@ -310,6 +311,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
     if player.state.gear then Appearance.wear(renderer, self.pose, motion, self.look, player.state, distance) end
+    motion.arms.shackled:draw(renderer, motion, distance, time)
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.

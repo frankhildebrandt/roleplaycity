@@ -3,6 +3,7 @@ local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Garage = require("games.linden.replication.garage")
 local Helm = require("games.linden.replication.helm")
+local Plates = require("games.linden.replication.plates")
 local Receiver = require("games.linden.replication.receiver")
 local Stretchers = require("games.linden.replication.stretchers")
 local temporary = require("games.linden.admin.replication")
@@ -22,7 +23,7 @@ function Replication.sender(world)
         end
     end
     return setmetatable({records = records, joined = {}, frame = -1, fleet = world.vehicles, litters = world.litters,
-                         garage = {}}, Sender)
+                         garage = {}, plates = {}}, Sender)
 end
 
 function Sender:leave(id)
@@ -115,17 +116,20 @@ function Sender:step(tick, players, send)
     end
     local changes, fittings = Garage.diff(self, tick, joining)
     local moves, stretchers = Stretchers.diff(self.litters, joining)
+    local fresh, plates = Plates.diff(self, joining)
     for id, player in pairs(players) do
         if not self.joined[id] then
             initial = initial or differences(self.records)
             emit(id, tick, initial, send, true, true)
             sendAll(id, fittings, send)
             sendAll(id, stretchers, send)
+            sendAll(id, plates, send)
             self.joined[id] = true
         else
             emit(id, tick, events, send, true)
             sendAll(id, changes, send)
             sendAll(id, moves, send)
+            sendAll(id, fresh, send)
             emit(id, tick, distant and motion or nearby:at(player.x, player.z), send, false)
             helm(self, id, player, tick, send)
         end

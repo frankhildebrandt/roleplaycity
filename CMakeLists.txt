@@ -51,7 +51,7 @@ set(long_suite_timeout 600)
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
 set(realtime_suites network economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol database network capacity profiles economy records combat aid litter rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol database network capacity profiles economy records combat aid litter police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -246,7 +246,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures dances pole_dance
-              avenue_crowns sea swell gardens alleys influence combat aid litter summer
+              avenue_crowns sea swell gardens alleys influence combat aid litter police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit skin_photos workwear
               stege swimwear diving
@@ -270,6 +270,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               grime
               wipers
               blinkers
+              ownership berth transfer impound
               roles
               kaje
               revier_details

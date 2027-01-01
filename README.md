@@ -136,7 +136,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz oder Bett benutzen, am Tresen und im Laden einkaufen, beim Friseur, im Studio und in der Umkleide bedienen lassen |
 | F am Auto | Ein- und aussteigen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
-| Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten |
+| Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten, zu Fuß im Polizeidienst das Menü für die [Polizeiarbeit](docs/polizeiarbeit.md) |
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
 | F, Q | Gegenstand oder Tasche aufheben, Gegenstand abstellen, beim Tragen drehen |
 | F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |

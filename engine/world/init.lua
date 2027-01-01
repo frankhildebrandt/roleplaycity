@@ -38,6 +38,7 @@ function World:solids(left, back, right, front, visit)
     if self.labor and self.labor:visit(left, back, right, front, visit) then return true end
     if self.dynamic and self.dynamic:visit(left, back, right, front, visit) then return true end
     if self.litters and self.litters:visit(left, back, right, front, visit) then return true end
+    if self.barriers and self.barriers:visit(left, back, right, front, visit) then return true end
     return false
 end
 
@@ -172,7 +173,7 @@ local function switched(world, list, point, radius, visit)
     end
 end
 
--- A door may carry a lock and a switch in its room as further replicated bits. Fallen street furniture and the
+-- A door may carry a lock, damage and a switch in its room as further replicated bits. Fallen street furniture and the
 -- switches of a cell, such as those of machines, are one more each.
 -- The base grid lacks the doors of upper storeys in houses, so the game lists the active ones.
 function World:openDoorsNear(point, radius, visit)
@@ -187,10 +188,12 @@ function World:openDoorsNear(point, radius, visit)
         switched(self, cell.brittle, point, radius, visit)
         switched(self, cell.switches, point, radius, visit)
         for _, door in ipairs(cell.doors) do
-            if (self.open[door.id] or self.open[door.lockId] or self.open[door.switchId] or self.open[door.alarmId])
+            if (self.open[door.id] or self.open[door.lockId] or self.open[door.brokenId] or self.open[door.switchId]
+                or self.open[door.alarmId])
                 and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then
                 if self.open[door.id] then visit(door.id) end
                 if self.open[door.lockId] then visit(door.lockId) end
+                if self.open[door.brokenId] then visit(door.brokenId) end
                 if self.open[door.switchId] then visit(door.switchId) end
                 if self.open[door.alarmId] then visit(door.alarmId) end
             end

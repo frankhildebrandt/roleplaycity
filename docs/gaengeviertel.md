@@ -9,7 +9,7 @@ Vom Torbogen führen zwei Gassen um das Fachwerkhaus mit dem Wegweiser. Links ge
 | Hof 2, Nr. 8 | Blechwerk mit Spindelpresse, Walze, Werkbank, WC und Nietenzimmer mit Seekarte und Geschäftsbuch |
 | Hof 2, Nr. 7 | Saniertes Wohnhaus am Hofbaum mit Wohnzimmer, Essplatz, Küche, Schlafzimmer und Duschbad |
 
-Die vier Außentüren öffnen sich beim Herantreten. Mit **E** bedienst du die acht Schiebetüren, setzt dich, legst dich hin oder stehst wieder auf. Es gibt 29 Plätze einschließlich vier Plätzen auf den Hofbänken und vier WC-Sitzen. Beide Treffpunkte sind frei zugänglich. Karten, Werkstatt und Requisiten dienen dem Rollenspiel. Sie starten keine Aufgaben oder Delikte. Alle spielbaren Flächen liegen im Erdgeschoss. Kontore, Nachbarhäuser, Remisen und Dachgeschosse sind Kulisse.
+Die vier Außentüren öffnen sich beim Herantreten. Mit **E** bedienst du die acht Schiebetüren, setzt dich, legst dich hin oder stehst wieder auf. Es gibt 29 Plätze einschließlich vier Plätzen auf den Hofbänken und vier WC-Sitzen. Beide Treffpunkte sind frei zugänglich. Karten, Werkstatt und Requisiten dienen dem Rollenspiel. Sie starten keine Aufgaben oder Delikte. Im Zinkhof steht Hinnerk Blech und [knackt Handschellen](polizeiarbeit.md#festnehmen). Alle spielbaren Flächen liegen im Erdgeschoss. Kontore, Nachbarhäuser, Remisen und Dachgeschosse sind Kulisse.
 
 ## Einbau
 

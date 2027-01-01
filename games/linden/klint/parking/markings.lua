@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Bays = require("games.linden.klint.parking.bays")
 local Decks = require("games.linden.klint.parking.decks")
 local Garage = require("games.linden.klint.parking.garage")
 local wheelstop = require("games.linden.klint.parking.wheelstop")
@@ -31,12 +32,16 @@ local function bay(k,x,z,width,accessible,distance)
 end
 
 -- The spaces nearest the entrance or lift see the most arrivals.
-local function row(k,centre,z,n,width,nearest,hasAccessibleBay)
-    for i=1,n do
-        local x = centre+(i-(n+1)/2)*width
-        bay(k,x,z,width,hasAccessibleBay and i==nearest,math.abs(i-nearest))
+function Markings.row(k,r)
+    for i=1,r.count do
+        local x = r.centre+(i-(r.count+1)/2)*r.width
+        bay(k,x,r.z,r.width,r.accessible and i==r.nearest,math.abs(i-r.nearest))
     end
-    Paint.sheet(k,centre+n*width/2,0.016,z,0.12,5.2,ivory)
+    Paint.sheet(k,r.centre+r.count*r.width/2,0.016,r.z,0.12,5.2,ivory)
+end
+
+local function rows(k,p)
+    for _,r in ipairs(Bays.rows(p)) do Markings.row(k:at(0,r.level*Decks.pitch,0,r.turn),r) end
 end
 
 local function arrow(k,x,z)
@@ -51,11 +56,8 @@ function Markings.entry(k,d)
 end
 
 function Markings.lot(k,p)
-    for s=-1,1,2 do
-        local side = k:at(0,0,0,s*90)
-        row(side,0,6.16,p.pairs,3.04,s==1 and 1 or p.pairs,true)
-        Paint.sheet(side,0,0.008,10,3.04*p.pairs,1.9,M.chalk+0x75786f)
-    end
+    rows(k,p)
+    for s=-1,1,2 do Paint.sheet(k:at(0,0,0,s*90),0,0.008,10,3.04*p.pairs,1.9,M.chalk+0x75786f) end
 end
 
 -- Sweep the same eased profile as the tyres. The reverse face is the soffit.
@@ -94,18 +96,11 @@ local function ramp(k)
 end
 
 function Markings.garage(k,p)
+    if k.detail<2 then rows(k,p) end
     for n=0,p.floors-1 do
         local level = k:at(0,n*Decks.pitch,0)
         if n<p.floors-1 then ramp(level) end
         if k.detail<2 then
-            local back = level:at(0,0,0,180)
-            if n==0 then
-                row(back,0,5.87,8,2.65,4.5)
-                for s=-1,1,2 do row(level,6.92*s,5.87,2,3.32,s==1 and 1 or 2,true) end
-            else
-                row(back,0,5.87,7,2.83,1)
-                row(level,0,5.87,7,2.83,7)
-            end
             Paint.sheet(level,0,0.008,9.58,31,1.92,M.chalk+0x778679)
             for i=-4,4 do Paint.sheet(level,i*0.81,0.012,9.58,0.36,1.74,ivory) end
             if n<p.floors-1 then arrow(level,-13.35,-4.82) end

@@ -8,6 +8,7 @@ local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
 local Terminal = require("games.linden.scenery.terminal")
 local Stations = require("games.linden.scenery.stations")
+local Berth = require("games.linden.berth")
 local store = require("games.linden.scenery.shop")
 local park = require("games.linden.scenery.park")
 local Nature = require("games.linden.scenery.nature")
@@ -46,6 +47,7 @@ local Scenery = {
     wake = require("games.linden.scenery.wake"),
     toppled = require("games.linden.scenery.toppled"),
     belongings = require("games.linden.ground.belongings"),
+    street = require("games.linden.police.street_models"),
     trodden = require("games.linden.scenery.trodden"),
     wakes = require("games.linden.scenery.wakes"),
     heat = require("games.linden.scenery.heat"),
@@ -106,6 +108,7 @@ function Scenery.tile(cell, detail)
     Port.draw(g, cell, detail)
     if cell.terminal then Terminal.draw(g, cell, detail) end
     if cell.station then Stations.draw(g, cell, cell.station, detail) end
+    Berth.draw(g, cell, detail)
     if cell.klint then
         Klint.draw(g, cell, detail)
     elseif cell.quay then
@@ -153,6 +156,7 @@ local function outsideLights(renderer, cell, power)
     end
     Lamps.light(renderer, cell, power)
     if cell.station then Stations.lights(renderer, cell.station, power) end
+    Berth.lights(renderer, cell, power)
     if cell.rack then Dives.lights(renderer, cell, power) end
     City.glow(renderer, cell, power)
     Corners.lights(renderer, cell, power)

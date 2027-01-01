@@ -31,7 +31,7 @@ Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
 | 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
-Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
+Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
 
 ## Verletzungen versorgen
 
@@ -54,7 +54,7 @@ Verband und Wundsalbe verkaufen die [Lindwurm-Apotheke](lindwurm.md) am Nordwall
 
 Treffer wirken überall und ohne vorherige Zustimmung. Es gibt keine Schutzzonen. Verstöße gegen die Spielregeln klärt die [Spielleitung](admin.md).
 
-Munition, aufgebrochene Türen, beschädigte Fahrzeuge, Durchsuchen und Entwaffnen sind nicht umgesetzt. Schläge und Schüsse treffen nur Figuren auf derselben Etage.
+Die Polizei kann gefesselte und bewusstlose Figuren [durchsuchen und ihnen Waffen abnehmen](polizeiarbeit.md#festnehmen). Mit der Brechstange lassen sich [abgeschlossene Türen aufbrechen](polizeiarbeit.md#aufgebrochene-türen). Munition und beschädigte Fahrzeuge sind nicht umgesetzt. Schläge und Schüsse treffen nur Figuren auf derselben Etage.
 
 ## Regeln und Übertragung
 

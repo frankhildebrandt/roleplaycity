@@ -23,6 +23,7 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 | Fuhrpark nutzen | Wagen an einem Stellplatz holen, fahren und zurückgeben |
 | An der Hotline anmelden | Im Dienst Anrufe und Nachrichten annehmen |
 | Dienst-Apps und Dienstcomputer | [Rookfold Files](dienst.md#dienstakten-auf-dem-tablet) oder [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), auf dem Tablet und mit **F** an den Rechnern im eigenen Gebäude |
+| Fesseln und durchsuchen, abschleppen und absperren, Erlaubnisse erteilen und entziehen | Nur Polizei, siehe [Polizeiarbeit](polizeiarbeit.md) |
 | Bußgeld, Entlassung, Bescheide zurücknehmen, Anruflisten | Nur Polizei |
 | Aushänge, fremde Einträge ändern oder löschen, Vertrauliches | Polizei und Klinik |
 | Protokoll lesen | Protokoll der Akten oder der Werkstatt |
@@ -34,7 +35,7 @@ Wechselst du in derselben Dienststelle den Rang, läuft dein Dienst weiter, sola
 
 Polizei, Klinik und Werkstatt schließen alle Türen im eigenen Gebäude. Weitere Türen ordnet die Serverleitung zu: davor stellen, im Job **Türen** öffnen, **Tür vor mir zuordnen**. Ein Tipp auf **Alle Ränge mit dem Recht** stellt den niedrigsten Rang ein, der sie noch schließen darf. Eine Tür gehört immer nur einem Job.
 
-Verschlossene Türen gehen von selbst wieder auf, sobald niemand mehr online ist, der sie öffnen darf. Kontrollstellen und Schleusen am Flughafen folgen weiter ihren eigenen Regeln. Türen in den Klinter Wohnhäusern lassen sich keinem Job zuordnen.
+Verschlossene Türen gehen von selbst wieder auf, sobald niemand mehr online ist, der sie öffnen darf. Türen der Polizei bleiben zu, auch nach einem Neustart. Mit einer Brechstange lassen sich alle diese Türen [aufbrechen](polizeiarbeit.md#aufgebrochene-türen). **F** repariert eine aufgebrochene Tür des eigenen Jobs in acht Sekunden. Kontrollstellen und Schleusen am Flughafen folgen weiter ihren eigenen Regeln. Türen in den Klinter Wohnhäusern lassen sich keinem Job zuordnen.
 
 ## Fuhrpark
 
@@ -44,7 +45,7 @@ Bis 40 Meter um einen Stellplatz kannst du einen Wagen holen oder zurückgeben. 
 
 Wer das Fahrrecht verliert, muss den Fahrersitz freigeben. Ein geliehener Wagen bleibt bei dem Mitglied, das ihn geholt hat. Verlässt dieses Mitglied den Job oder das Spiel oder verliert es das Fuhrparkrecht, kann die Person am Steuer den Wagen übernehmen. Dafür braucht sie das Fahrrecht und darf selbst keinen Wagen ausgeliehen haben. Andernfalls geht der Wagen an den Fuhrpark zurück.
 
-Pro Modell gibt es derzeit nur zwei zusätzliche Wagen auf der ganzen Insel. Fuhrpark, Adminmenü und Conway teilen sie sich.
+Pro Modell können 58 zusätzliche Wagen gleichzeitig unterwegs sein. Fuhrpark, Adminmenü und Conway teilen sie sich.
 
 ## Hotline
 

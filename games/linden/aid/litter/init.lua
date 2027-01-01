@@ -78,7 +78,7 @@ end
 local function free(player)
     local s = player.state
     return player.created ~= false and not player.flight and not (s.car or s.bed or s.sitting or s.ragdoll or s.climb
-        or s.depth or s.device or s.lift or s.activity or s.tend)
+        or s.depth or s.device or s.lift or s.activity or s.tend or s.cuffs)
 end
 
 -- Metres from somebody to the edge of a stretcher.
