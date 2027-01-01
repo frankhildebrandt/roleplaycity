@@ -323,7 +323,7 @@ local function canopyPanels(detail)
     local g = setmetatable({},{__index=function() return function() end end})
     function g:box(x,y,z,w,h,d,color)
         z = z+origin.z-Site.z
-        if color==0x01ffe3b9 and math.abs(y-Site.heights[0]-3.39)<0.03 and z>-2.11 and z<0.09 then
+        if color==0x18ffe3b9 and math.abs(y-Site.heights[0]-3.39)<0.03 and z>-2.11 and z<0.09 then
             panels[#panels+1] = {x=x+origin.x-Site.x,z=z,w=w,d=d,bottom=y-h/2-Site.heights[0]}
         end
     end
@@ -334,7 +334,13 @@ local canopyLights = {}
 KCPD.lights({light=function(_,x,y,z,_,tint,power)
     x,y,z = x-Site.x,y-Site.heights[0],z-Site.z
     if tint==0xffdfac then canopyLights[#canopyLights+1] = {x=x,y=y,z=z,power=power} end
-end},{x=624,z=12000})
+end},{x=624,z=12000},1)
+-- By day only the rooms and the garage keep their light. Lamps on the street front, in the garden and on the decks rest.
+for _,cell in ipairs({{x=624,z=12000},{x=624,z=12048},{x=672,z=12000},{x=672,z=12048}}) do
+    KCPD.lights({light=function(_,x,y,z)
+        assert(y<0 or Site.inside(x,z),("Lamp by day at %.2f / %.2f / %.2f"):format(x,y,z))
+    end},cell,0)
+end
 for detail=0,3 do
     local panels = canopyPanels(detail)
     assert(#panels==#canopyLights and #panels==3)

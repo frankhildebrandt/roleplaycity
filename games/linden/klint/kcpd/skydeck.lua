@@ -1,6 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local teak, iron, brass = M.planks+0x906242, M.lacquer+0x1f303a, M.lacquer+0xb79254
-local glow, slate = 0x01ffdda1, M.concrete+0x56595a
+local glow, slate = 0x18ffdda1, M.concrete+0x56595a
 
 local function planter(b,x,z)
     b:wall(x,0.32,z,1.08,0.64,1.14,slate)
@@ -23,7 +23,7 @@ local function seating(b,s)
     b:box(x,0.632,43,0.96,0.092,1.81,teak)
     b:prop("polizei_becher",x+0.25,42.42,0,0.678)
     b:prop("krankenhaus_blumen",x,43,0,0.678)
-    b:light(x,1.69,43,4.2,0xffdbad,0.78)
+    b:lamp(x,1.69,43,4.2,0xffdbad,0.78)
 end
 
 -- A continuous passage connects both suites without crossing the helipad.
@@ -37,7 +37,7 @@ return function(b,edge)
         seating(b,s)
         b:box(7*s,2.65,40.44,2.9,0.131,0.93,iron)
         b:box(7*s,2.581,40.62,2.64,0.018,0.14,glow)
-        b:light(7*s,2.44,40.74,5.87,0xffe6c6,0.98)
+        b:lamp(7*s,2.44,40.74,5.87,0xffe6c6,0.98)
         b:wall(2.07*s,0.25,45.21,3.48,0.5,0.69,iron)
         b:box(2.07*s,0.519,45.21,3.55,0.07,0.73,teak)
         b:box(2.07*s,0.41,44.856,3.38,0.038,0.025,glow)

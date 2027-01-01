@@ -111,6 +111,12 @@ function Walk.slope(v)
     return 0.15-0.138*(v-slab)/(wall-slab)
 end
 
+-- The top of the kerb stone slopes up towards its front edge.
+local function crown(depth)
+    return 0.031*math.max(0,1-depth/0.32)
+end
+
+-- Both flares of a dropped kerb fold along the same diagonals as the drawn strip.
 local function surface(u,v,sections,apron)
     if sections==ramp and v>=road and v<=12 and math.abs(u-Lane.ramp)<Width.mouth then
         return feeds.apron(v),M.road
@@ -120,8 +126,7 @@ local function surface(u,v,sections,apron)
         if u>=segment[1] and u<=segment[2] then
             if v>slab then return apron and Walk.slope(v) or 0 end
             local dip = math.max(0,math.min(1,(1.5-math.abs(u-crossing))/0.66))
-            local height = 0.15-0.119*dip*math.max(0,math.min(1,(corner-v)/0.88))
-            return height+0.031*math.max(0,1-(v-road)/0.32)
+            return 0.15-0.119*math.min(dip,math.max(0,(corner-v)/0.88))+crown(v-road)
         end
     end
     return 0
@@ -155,13 +160,14 @@ function Walk.surface(x,z)
     if cell.fuel and Forecourt.paved(u,v) then return Walk.road,M.road end
     if cell.gate and (cell.column and v<=corner or cell.row and u<=corner) then
         if cell.column then u,v=v,u end
-        if v<=slab then return 0.15+0.031*math.max(0,1-(v-road)/0.32) end
+        if v<=slab then return 0.15+crown(v-road) end
         if v<=wall and u<=cell.gate.width then return 0.15+(cell.gate.top-0.15)*(v-slab)/(wall-slab) end
         return 0
     end
     if cx==672 and cz==12000 and v<=wall and (u>19 and u<28 or u>37 and u<45) then return Walk.road,M.road end
     if u<=corner and v<=corner then
-        if (corner-u)^2+(corner-v)^2<=(corner-road)^2 then return 0.15 end
+        local depth = corner-road-math.sqrt((corner-u)^2+(corner-v)^2)
+        if depth>=0 then return 0.15+crown(depth) end
         return Walk.road,M.road
     end
     local row,a = surface(u,v,cell.row,cell.apron)
@@ -174,7 +180,8 @@ function Walk.lift(x,z)
     return (Walk.surface(x,z))
 end
 
--- Sweep the same section along a straight, a corner or the dropped crossing.
+-- Sweep the same section along a straight, a corner or the dropped crossing. Fold both flares of a crossing from the
+-- lowest point of the kerb to the back, whichever way the strip runs.
 local function strip(k,a,b,s,t,u,y,v,h,color)
     if s~=t then a,b=b,a end
     local x,z = s*(a.x+a.dx*u),t*(a.z+a.dz*u)
@@ -184,6 +191,11 @@ local function strip(k,a,b,s,t,u,y,v,h,color)
     local ay,by = y-a.drop,y-b.drop
     local ah,bh = h-a.drop,h-b.drop
     if v>=1.2 then ah,bh=h,h end
+    if b.drop>a.drop and v>=1.2 then
+        k:tri(x,ay,z,l,ah,m,r,by,w,color)
+        k:tri(l,ah,m,p,bh,q,r,by,w,color)
+        return
+    end
     if math.abs(l-p)+math.abs(m-q)>0.00001 then k:tri(x,ay,z,l,ah,m,p,bh,q,color) end
     k:tri(x,ay,z,p,bh,q,r,by,w,color)
 end
