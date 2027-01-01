@@ -33,6 +33,11 @@ return function(height)
     slab(1006,12149,16,10,0.034)
     slab(84,13080,72,48,0.026)
     slab(84,13050.76,72,10.6,0.043)
+    for _,hotel in ipairs(require("games.linden.klint.hotels.sites")) do
+        for _,rug in ipairs(hotel.rugs) do slab(hotel.x+rug.x,hotel.z+rug.z,rug.w,rug.d,rug.top) end
+    end
+    require("games.linden.klint.park.ground")(height)
+    require("games.linden.klint.homes.aprons").install(height,require("games.linden.klint.homes.stock").all())
     for _,shop in ipairs(require("games.linden.klint.airport.concessions")) do
         local x,z = shop.point(0,-2.46)
         slab(x,z+13056,4.92,shop.w,0.0445)

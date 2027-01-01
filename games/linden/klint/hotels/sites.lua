@@ -25,6 +25,7 @@ for i,s in ipairs(Sites) do
     s.lift = -s.width/2+2.1
     s.heights = {[0]=0}
     s.order,s.names = {6,5,4,3,2,1,0},{[0]="G     Lobby"}
+    s.rugs = {{x=-9.52,z=-8.49,w=5.91,d=5.3,top=0.0455},{x=9.52,z=-8.49,w=5.91,d=5.3,top=0.0455}}
     for n=1,6 do
         local number = s.first+n-1
         s.heights[n] = s.podium+(s.rows-7+n)*s.pitch
