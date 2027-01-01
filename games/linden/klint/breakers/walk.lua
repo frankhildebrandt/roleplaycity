@@ -22,7 +22,7 @@ function Walk.install(height,own,solid,edges)
         if i==1 or i==#path then Paving.landing(edges,b,i==1 and 1 or -1) end
         if i>1 then
             local p = {x=0,y=0,z=0,yaw=0,a=a,b=b,walk=true,rail=b.y>2 and a.y>2}
-            strip(height,p,-1.7,1.7)
+            strip(height,p,-1.7,1.7,M.flags)
             p.x,p.z = (a.x+b.x)/2,(a.z+b.z)/2
             if p.rail then
                 local x,z = a.x-1.6*a.nx,a.z-1.6*a.nz
