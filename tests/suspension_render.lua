@@ -66,7 +66,7 @@ local function passes(car, mass)
     end
     assert(draw(true) == #s.wheels and draw(false, true) == #s.wheels and draw(false) == 0)
     assert(hooks == 3 and samples == 8 and s.y == y and s.vertical == speed and s.pitch == pitch and s.roll == roll)
-    camera.eye.y, camera.eye.z = y, 25
+    camera.eye.y, camera.eye.z = y, 17
     assert(draw(true) == 0 and draw(false, true) == 0 and draw(false) == 0)
     camera.eye.z = 7
     bump = -0.25
