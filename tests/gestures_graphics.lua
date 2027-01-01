@@ -2,8 +2,11 @@ if arg[3] == "emotes" then return require("tests.emote_graphics") end
 
 local Game = require("games.linden")
 local Style = require("games.linden.client")
+local Area = require("games.linden.gestures.area")
+local Beds = require("games.linden.rest.beds")
 local Gestures = require("games.linden.gestures")
 local Layout = require("games.linden.gestures.layout")
+local Poses = require("games.linden.gestures.poses")
 local Templates = require("games.linden.editor.templates")
 
 -- Render the palette over the real scene without a client session or persistent profile.
@@ -39,6 +42,27 @@ local function capture(name, retina)
     window.finish()
 end
 
+-- Show the page with the poses on foot, on a bench and in bed.
+local function poses(width)
+    local x, z, yaw = me.x, me.z, me.yaw
+    local bench, bed
+    for _, item in ipairs(world.objects.all) do
+        if not bench and item.shape.id == "bank" then bench = world.grid:at(item.x, item.z).seats[1] end
+    end
+    for _, one in ipairs(Beds.list(world)) do
+        if not bed and one.item.shape.id == "krankenhaus_liege" then bed = one end
+    end
+    for name, place in pairs({stehend = {spot = {x = x, z = z, yaw = yaw}}, sitzend = {spot = bench, sitting = true, pose = 10},
+                              liegend = {spot = bed, bed = bed.id}}) do
+        me.x, me.z, me.yaw = place.spot.x, place.spot.z, place.spot.yaw
+        me.state.sitting, me.state.bed, me.state.pose = place.sitting or false, place.bed, place.pose
+        menu:open(me, actors, world)
+        menu.area = Area.open(menu, Poses)
+        capture(("haltungsmenue-%s-%d"):format(name, width))
+    end
+    me.x, me.z, me.yaw, me.state.sitting, me.state.bed, me.state.pose = x, z, yaw, false, nil, nil
+end
+
 for _, size in ipairs({{1240, 780}, {560, 420}}) do
     window.resize(unpack(size))
     window.begin()
@@ -66,6 +90,7 @@ for _, size in ipairs({{1240, 780}, {560, 420}}) do
     menu:open(me)
     capture("tanzmenue-" .. w)
     me.state.emote, me.state.wave = nil, 0
+    poses(w)
     menu:close()
 end
 print("PASS gestures at both resolutions")

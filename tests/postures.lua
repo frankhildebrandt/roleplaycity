@@ -183,6 +183,27 @@ local function cycle()
     end
 end
 
+-- Others bump into stretched legs, walk past crossed ones and aim at the head where it is.
+local function outline()
+    local Occupants = require("engine.world.occupants")
+    local function blocked(pose, ahead)
+        local sitter = {x = 0, z = 0, yaw = 0, state = {sitting = true, pose = pose}}
+        local walker = {x = -2, z = -ahead, yaw = 0, state = {}}
+        local crowd = Occupants.new(0.32, Postures.feet)
+        crowd:begin({sitter, walker}, function() return 0 end)
+        return crowd:occupied(walker, 0, -ahead, 0)
+    end
+    local plain, far = 0, 0
+    for ahead = 0, 2, 0.01 do
+        plain, far = blocked(nil, ahead) and ahead or plain, blocked(4, ahead) and ahead or far
+        assert(blocked(7, ahead) == blocked(nil, ahead))
+    end
+    assert(far > plain + 0.05 and not blocked(11, plain) and not blocked(12, plain))
+    assert(Postures.measure({sitting = true, pose = 5}, "height") < 1.4)
+    assert(Postures.measure({bed = 1, pose = 39}, "height") > 0.9)
+    assert(not Postures.measure({sitting = true, car = 1, pose = 5}, "height") and not Postures.feet({}))
+end
+
 -- Nothing of a changed pose reaches the saved record.
 local function saved()
     local player = Game.spawn(1, "Nora")
@@ -198,4 +219,5 @@ rules()
 seated()
 abed()
 cycle()
+outline()
 saved()

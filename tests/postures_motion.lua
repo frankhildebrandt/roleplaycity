@@ -72,6 +72,21 @@ local function rising(body)
     end
 end
 
+-- In first person the eyes lead: forward and down when leaning on the knees, back against the rest, and home again.
+local function view(body)
+    local one = person(body)
+    pass(one, 2)
+    local motion, height = one.motion, one.motion.eyeY
+    for id, ahead in pairs({[4] = -1, [5] = 1}) do
+        one.player.state.pose = id
+        pass(one, 2)
+        assert((motion.z - motion.eyeZ) * ahead > 0.02 and motion.eyeY < height - 0.02, "Wrong eyes in pose " .. id)
+    end
+    one.player.state.pose = nil
+    pass(one, 2)
+    assert(math.abs(motion.eyeY - height) < 0.01)
+end
+
 -- A short skirt keeps the knees together in whatever pose it allows.
 local function skirted(body)
     local one = person(body, 2)
@@ -84,6 +99,7 @@ local function skirted(body)
 end
 
 for body = 1, 2 do
+    view(body)
     changes(body)
     late(body)
     rising(body)

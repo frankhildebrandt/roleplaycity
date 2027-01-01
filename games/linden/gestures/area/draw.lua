@@ -18,7 +18,8 @@ local function group(self, l, r, i)
     line(x, r.cy, x - 4, r.cy + 4, 1.8, color)
 end
 
-local function entry(self, l, r, i, refused)
+local function entry(self, l, r, i)
+    local refused = self:refused(i)
     local running, focused = self:runs(i), self.entries and self.item == i
     local bg = focused and (refused and not running and Parts.border or mint) or running and Parts.current or tile
     rect(r.x, r.y, r.w, r.h, l.radius, bg)
@@ -59,9 +60,9 @@ return function(self, l)
     Parts.frame(fonts, l, self.page.label, pad and "RB" or "J")
     Parts.back(l, l.back)
     for i, r in ipairs(l.groups) do group(self, l, r, i) end
-    for i, r in ipairs(l.items) do entry(self, l, r, i, refused) end
+    for i, r in ipairs(l.items) do entry(self, l, r, i) end
     card(self, l, refused)
-    local verb = not self.entries and "Öffnen" or self:runs(self.item) and self.page.leave or "Starten"
+    local verb = not self.entries and "Öffnen" or self:runs(self.item) and self.page.leave or self.page.start or "Starten"
     local third, x = (l.panel.w - 2 * l.pad) / 3, l.panel.x + l.pad
     Parts.hint(fonts, l, x + third * 0.5, third, pad and "B" or "Esc", "Zurück")
     Parts.hint(fonts, l, x + third * 1.5, third, pad and "Kreuz" or "Pfeile", "Auswählen")

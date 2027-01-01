@@ -9,13 +9,16 @@ local draw = require("games.linden.gestures.area.draw")
 --   groups[i][k]                   {label, note, action} with the request to the server
 --   current(me)                    group and entry in effect, if any
 --   stop, leave                    optional request and words for ending the entry in effect
---   refuse(me, group, players)     optional reason why nothing in the group is possible here
+--   start                          optional word for choosing an entry
+--   refuse(me, group, players, entry, world)
+--                                  optional reason why an entry of the group is not possible here
+--   view(me)                       optional page to show instead, if the choice depends on the figure
 local Area = {}
 Area.__index = Area
 
 function Area.open(menu, page)
-    local self = setmetatable({menu = menu, page = page}, Area)
-    self.running, self.entry = page.current(menu.me)
+    local self = setmetatable({menu = menu, button = page, page = page.view and page.view(menu.me) or page}, Area)
+    self.running, self.entry = self.page.current(menu.me)
     self.group, self.item = self.running or 1, self.entry or 1
     self.entries = self.running ~= nil
     return self
@@ -32,9 +35,10 @@ function Area:layout()
     return Layout.new(Palette.new(), self.page, self.group)
 end
 
-function Area:refused()
-    local page = self.page
-    return page.refuse and page.refuse(self.menu.me, self.group, self.menu.players)
+-- Why an entry is not possible, by default the one in focus.
+function Area:refused(item)
+    local page, menu = self.page, self.menu
+    return page.refuse and page.refuse(menu.me, self.group, menu.players, item or self.item, menu.world)
 end
 
 function Area:runs(item)

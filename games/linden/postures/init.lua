@@ -20,6 +20,17 @@ function Postures.active(state)
     return pose and pose.support == Postures.kind(state) and state.pose or nil
 end
 
+-- What the chosen pose says about one of its measures, or nothing where it does not differ from the plain one.
+function Postures.measure(state, name)
+    local id = Postures.active(state)
+    return id and Catalog[id][name]
+end
+
+-- How far the feet of somebody stand in front of the seat, for the obstacles.
+function Postures.feet(state)
+    return Postures.measure(state, "feet")
+end
+
 -- Describe what carries somebody. Without a world it is a wide, free sofa.
 function Postures.support(world, player)
     local state = player.state
@@ -30,17 +41,17 @@ function Postures.support(world, player)
 end
 
 -- A skirt covers the legs and keeps its shape only while they stay side by side.
-function Postures.fits(id, support, skirted)
+-- Returns the first thing a pose needs and does not get here.
+function Postures.missing(id, support, skirted)
     local pose = Catalog[id]
-    if not pose or not support or pose.support ~= support.kind then return false end
+    if not pose or not support or pose.support ~= support.kind then return "support" end
     for _, need in ipairs(pose.needs) do
-        if need == "trousers" then
-            if skirted then return false end
-        elseif not support.has[need] then
-            return false
-        end
+        if need == "trousers" and skirted or need ~= "trousers" and not support.has[need] then return need end
     end
-    return true
+end
+
+function Postures.fits(id, support, skirted)
+    return not Postures.missing(id, support, skirted)
 end
 
 -- The pose itself, the next one that fits, or nothing for the plain way of sitting or lying.

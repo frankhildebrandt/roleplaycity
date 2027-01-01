@@ -138,6 +138,7 @@ local function viewpoint(camera, player, avatar)
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
     if motion.swimming then return WaterView.anchor(camera, motion, player) end
+    if camera.first and motion.eyeX then return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ} end
     return steady(motion)
 end
 

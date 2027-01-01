@@ -6,6 +6,7 @@ local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
 local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
+local Postures = require("games.linden.postures")
 local Levels = require("games.linden.levels")
 local Shore = require("games.linden.diving.shore")
 local place = require("games.linden.character.position")
@@ -18,7 +19,7 @@ function Runtime.prepare(world, players, radius)
     Locks.prepare(world)
     if not players then return end
     world.players = players
-    world.occupants = Occupants.new(radius)
+    world.occupants = Occupants.new(radius, Postures.feet)
     world.groundHeight = function(player, x, z)
         if player.state.depth then return Shore.base(player, x, z) end
         return Levels.view(world, player.state.floor):height(x, z) + (player.state.lift or 0)

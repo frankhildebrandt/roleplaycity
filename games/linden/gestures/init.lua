@@ -11,9 +11,9 @@ function Gestures.new(fonts, dispatch)
     return setmetatable({active = false, fonts = fonts, dispatch = dispatch}, Gestures)
 end
 
-function Gestures:open(me, players)
+function Gestures:open(me, players, world)
     local state = me.state or {}
-    self.me, self.players = me, players or {}
+    self.me, self.players, self.world = me, players or {}, world
     self.walk = Catalog.walk[state.walk] and state.walk or 1
     self.seat = Catalog.seat[state.legPose] and state.legPose or 1
     self.active, self.index, self.column = true, 1, nil
@@ -22,13 +22,13 @@ function Gestures:open(me, players)
 end
 
 function Gestures:close()
-    self.active, self.area, self.me, self.players = false, nil, nil, nil
+    self.active, self.area, self.me, self.players, self.world = false, nil, nil, nil, nil
 end
 
 -- Return from a page to its button.
 function Gestures:back()
     for i, page in ipairs(Catalog.areas) do
-        if page == self.area.page then self.index, self.column = Catalog.before("area") + i, nil end
+        if page == self.area.button then self.index, self.column = Catalog.before("area") + i, nil end
     end
     self.area = nil
 end

@@ -2,6 +2,8 @@ local KCPD = require("games.linden.duty.kcpd")
 local Gamepad = require("games.linden.gamepad")
 local Shortcuts = require("games.linden.economy.shortcuts")
 local Combat = require("games.linden.combat.control")
+local Postures = require("games.linden.postures")
+local Choice = require("games.linden.postures.choice")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -42,6 +44,12 @@ local function serve(me, view)
     return car and car.driver == me.id and "service"
 end
 
+-- Jump on foot. Whoever sits or lies changes to the next pose, with shift to the one before.
+local function leap(me, view)
+    if not (me and me.state and view and view.world and Postures.kind(me.state)) then return "jump" end
+    return Choice.step(view.world, me, input.down(key.shift) and -1 or 1)
+end
+
 local function read(camera, dt, dispatch, me, inbox, view)
     if not window.focused() then return 0, 0, false, false end
     local screen
@@ -75,7 +83,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
     if pressed("L") then dispatch("latch") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
     local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
-    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch("jump") end
+    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch(leap(me, view)) end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if input.pressed(key.f8) then dispatch("mute") end

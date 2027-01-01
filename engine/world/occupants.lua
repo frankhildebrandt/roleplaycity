@@ -10,8 +10,9 @@ local function present(player)
         and not (player.flight and player.flight.mode == "noclip")
 end
 
-function Occupants.new(radius)
-    return setmetatable({radius = radius, reach = radius, bins = {}, members = {}, bases = {}}, Occupants)
+-- "feet" tells how far somebody has put the feet forward on a seat, or nothing for the usual way.
+function Occupants.new(radius, feet)
+    return setmetatable({feet = feet or function() end, radius = radius, reach = radius, bins = {}, members = {}, bases = {}}, Occupants)
 end
 
 function Occupants:remove(player)
@@ -27,7 +28,7 @@ function Occupants:update(player)
     if state.bed or state.ragdoll then
         reach = 0.90
     elseif state.sitting then
-        reach = max(reach, shinOffset + shinRadius)
+        reach = max(reach, (self.feet(state) or shinOffset) + shinRadius)
     end
     self.reach = max(self.reach, reach)
     local key = floor(player.x / cellSize) + 65536 * floor(player.z / cellSize)
@@ -85,8 +86,9 @@ local function touches(self, other, radius, x, y, z, dx, dy, dz)
         return false
     end
     if state.sitting then
-        local feetX = x + shinOffset*math.sin(other.yaw or 0)
-        local feetZ = z + shinOffset*math.cos(other.yaw or 0)
+        local offset = self.feet(state) or shinOffset
+        local feetX = x + offset*math.sin(other.yaw or 0)
+        local feetZ = z + offset*math.cos(other.yaw or 0)
         return hits(x, y, z, dx, dy, dz, 0.38 + body + bottom, 1.40 - body + top, radius + body)
             or hits(feetX, y, feetZ, dx, dy, dz, shinRadius + bottom, 0.43 + top, radius + shinRadius)
     end
