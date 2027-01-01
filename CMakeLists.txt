@@ -270,7 +270,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               duty
               movable duty_rooms duty_looks permissions admin.ui
               touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
-              vehicle_power suspension vehicle_damage instruments stations
+              vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
               grime
@@ -292,7 +292,7 @@ add_test(NAME textile_lua COMMAND roleplaycity test textile)
 set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
+                     klint klint_skyline klint_downpipes doors coastline traces stege inselgut gardens alleys motel
                      headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
