@@ -173,6 +173,12 @@ function Tops.prepare(look, priority)
     return jobs
 end
 
+-- Jobs at work and waiting, then the pieces and bytes in the cache of the workshop.
+function Tops.sewing()
+    if not workshop then return 0, 0, 0, 0 end
+    return workshop:load()
+end
+
 -- Keep the workshop closure out of Tops.fit so LuaJIT can trace the regular fitting loop.
 local function sewnRig(look, pattern, base)
     return {part = function(_, name, weights, channels)

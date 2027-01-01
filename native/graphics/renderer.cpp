@@ -100,6 +100,8 @@ class Renderer {
     }
 
     void bakeSky() { sky.advance(); }
+    // Sky slices still to bake, lamps without a depth cube and no count of uploads in the reference.
+    std::tuple<int, int, double> workload() { return {sky.remaining(), lamps.shadows().waiting(), 0}; }
 
     bool beginReflection(float height, int width) { return reflection.begin(height, width); }
     // The reference keeps the painted surface of mirrors.

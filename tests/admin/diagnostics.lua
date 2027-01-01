@@ -33,4 +33,5 @@ assert(values.Ort:find("Altstadt") and values.Karte:find("#" .. world.grid:at(0,
 assert(values.Blick:find("O  90.0°") and values.Blick:find("+15.0°", 1, true))
 assert(values.Boden:find("Asphalt") and values["Höhe"]:find("8.50 m"))
 assert(values.Spielzeit == "08:30:00" and values.Welt:find("02:24:32"))
+require("tests.admin.activity")(view)
 assert(values.Version:find("Protokoll") and Diagnostics.copy(view):find("Kamera yaw 1.570796"))

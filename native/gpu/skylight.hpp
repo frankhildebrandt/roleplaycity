@@ -27,6 +27,7 @@ class Skylight {
     // Height above origin() and what covers each place. See shaders/cover.fs.
     SDL_GPUTexture* fromAbove() const { return cover.get(); }
     SDL_GPUTexture* texture() const { return volumes[current()].get(); }
+    int remaining() const { return grid.remaining(); }
     int current() const { return grid.current(); }
     SDL_GPUTextureFormat depthFormat() const { return SDL_GPU_TEXTUREFORMAT_D16_UNORM; }
 

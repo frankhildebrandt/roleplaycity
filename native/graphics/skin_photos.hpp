@@ -52,6 +52,13 @@ class SkinPhotos {
         return pending.size();
     }
 
+    // Photographs being decoded and decoded ones that no outfit has taken yet.
+    std::pair<int, int> load() const {
+        const auto decoded = static_cast<int>(std::ranges::count_if(
+            pending, [](const auto& job) { return job.second.ready(); }));
+        return {static_cast<int>(pending.size()) - decoded, decoded};
+    }
+
     Image take(const std::string& path) {
         auto job = pending.extract(path);
         if (job.empty()) return LoadImage(path.c_str());

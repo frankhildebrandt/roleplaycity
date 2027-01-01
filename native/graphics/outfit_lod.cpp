@@ -18,7 +18,7 @@ class Queue {
     std::condition_variable signal;
     std::deque<Entry> jobs;
     size_t pending{};
-    bool done{};
+    bool done{}, busy{};
     std::thread worker{[this] {
         std::unique_lock lock(mutex);
         for (;;) {
@@ -27,9 +27,11 @@ class Queue {
             auto job = std::move(jobs.front());
             jobs.pop_front();
             pending -= job.bytes;
+            busy = true;
             lock.unlock();
             job.task();
             lock.lock();
+            busy = false;
         }
     }};
 
@@ -51,13 +53,21 @@ class Queue {
         signal.notify_one();
         return future;
     }
+    std::pair<int, int> load() {
+        std::lock_guard lock(mutex);
+        return {busy, static_cast<int>(jobs.size())};
+    }
 };
+
+Queue& shared() {
+    static Queue queue;
+    return queue;
+}
 } // namespace
 
 rpc::BodyLod rpc::outfitLod(std::vector<float> positions, std::vector<float> normals,
                             std::vector<unsigned short> indices, std::vector<float> secondary,
                             std::vector<float> drape, std::vector<float> joints, std::vector<float> weights) {
-    static Queue queue;
     auto bytes = indices.capacity() * sizeof(unsigned short) +
                  sizeof(float) * (positions.capacity() + normals.capacity() + secondary.capacity() +
                                   drape.capacity() + joints.capacity() + weights.capacity());
@@ -81,11 +91,15 @@ rpc::BodyLod rpc::outfitLod(std::vector<float> positions, std::vector<float> nor
     };
     Input input{std::move(positions), std::move(normals), std::move(indices), std::move(secondary),
                 std::move(drape),     std::move(joints),  std::move(weights)};
-    return queue.submit(Task([data = std::move(input)]() mutable {
+    return shared().submit(Task([data = std::move(input)]() mutable {
                             // Release input arrays even on implementations that keep the callable alive with
                             // its future.
                             auto work = std::move(data);
                             return work.simplify();
                         }),
                         bytes);
+}
+
+std::pair<int, int> rpc::outfitLodLoad() {
+    return shared().load();
 }

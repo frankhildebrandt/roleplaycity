@@ -120,6 +120,17 @@ function Tiles:request(point)
     self.queue, self.x, self.z, self.dirty, self.changed = queue, point.x, point.z, false, false
 end
 
+-- How many cells the view needs, how many have no mesh yet and how many still show a coarser one.
+function Tiles:progress()
+    local target, missing, coarse = self.pending or self.loaded, 0, 0
+    for _, request in ipairs(self.queue) do
+        local tile = target[request.cell.id]
+        if not tile then missing = missing + 1
+        elseif tile.detail > request.detail then coarse = coarse + 1 end
+    end
+    return self.cells and #self.cells or 0, missing, coarse
+end
+
 -- Include cell generation in the budget shared with the horizon and upcoming object materials.
 function Tiles:update(point, budget, warmup, loading)
     self.now = clock.now()

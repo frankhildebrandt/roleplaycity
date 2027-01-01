@@ -28,6 +28,7 @@ struct Batch {
         capacity = used = 0;
     }
 } batch;
+uint64_t uploaded = 0;
 
 template <typename T> T checked(T result, const char* operation) {
     if (!result) throw std::runtime_error(std::string("GPU upload: ") + operation + ": " + SDL_GetError());
@@ -99,6 +100,7 @@ MeshTransfer::MeshTransfer(uint32_t bytes) {
     offset = batch.used;
     mapped = static_cast<std::byte*>(base) + offset;
     batch.used += bytes;
+    uploaded += bytes;
 }
 
 void MeshTransfer::unmap() {
@@ -141,6 +143,10 @@ SDL_GPUTexture* uploadTexture(Image image, bool srgb) {
     MeshTransfer upload(bytes);
     pixels(image, upload.data(), bytes);
     return upload.texture(info);
+}
+
+uint64_t uploadedBytes() {
+    return uploaded;
 }
 
 void flushUploads() {

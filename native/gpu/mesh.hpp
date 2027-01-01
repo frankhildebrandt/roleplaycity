@@ -44,6 +44,9 @@ class MeshBuffer {
 // The caller owns both the original image and the returned texture.
 SDL_GPUTexture* uploadTexture(Image image, bool srgb);
 
+// All bytes of meshes and textures staged since the start.
+uint64_t uploadedBytes();
+
 // Submit before rendering newly loaded assets, including those created while batching.
 void flushUploads();
 // Call while the device is still valid, even if no frame has been rendered.

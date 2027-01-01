@@ -47,6 +47,8 @@ class LampShadows {
     std::optional<int> find(Vector3 lamp) const;
     const Place& place(int index) const { return places[index]; }
     void advance();
+    // Lamps whose cube has not been drawn yet.
+    int waiting() const;
 
     // The first place without a cube, otherwise the oldest one.
     std::optional<int> stale(double now) const;

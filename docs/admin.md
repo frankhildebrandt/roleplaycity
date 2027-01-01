@@ -40,6 +40,23 @@ Aktiviere **Debuganzeige** und schließe das Menü. Links oben stehen Ort und St
 
 **Ziel** folgt der Bildmitte bis 96 m ab Kamera. Es zeigt den ersten Treffer auf Kollisionsflächen, zum Beispiel die Tür-, Haus- oder Fahrzeugkennung, und die Entfernung. Dekoration ohne Kollision wird übersprungen. Die Bodenart stammt aus Gelände- und Straßendaten.
 
+Darunter steht viermal pro Sekunde neu, was im Hintergrund läuft und was für die Umgebung schon bereitliegt. Ohne Arbeit steht dort *ruht*.
+
+| Zeile | Bedeutung |
+| --- | --- |
+| Hintergrund | Summe der begonnenen und der wartenden Arbeiten aus den folgenden vier Zeilen, ohne Upload |
+| Aufbau | Offene Geländekacheln und Landschaftsstücke, dazu das Gras der Kachel in Arbeit |
+| Laden | Modelle, die für die Laufrichtung noch geladen werden, alte Modelle vor der Freigabe und der Datenstrom von Netzen und Texturen zur Grafikkarte |
+| Figuren | Aufträge der Näherei, Hautfotos, vereinfachte Kleidung für die Ferne und Seiten mit Tattoos |
+| Licht | Offene Schichten des Himmelslichts und Lampen ohne ersten Schattenwurf |
+| Kacheln | Fertige Kacheln von allen im Umkreis der Figur. *Offen* fehlt ganz, *gröber* zeigt noch eine einfachere Stufe. Eine feinere als nötig zählt als bereit |
+| Landschaft | Fertige Stücke der fernen Landschaft |
+| Objekte | Gruppen gleicher Objekte vor der Kamera und ihre Anzahl in naher, mittlerer und ferner Stufe. Türen und bewegliche Möbel zählen nicht mit |
+| Cache | Abgelegte Netze von Gelände und Landschaft für die Rückkehr, belegter und erlaubter Speicher. Jedes Netz zählt mit mindestens 32 KB |
+| Geladen | Modelle, Hautfotos und genähte Schnitte im Speicher |
+
+Objekte im Bild lädt der Client sofort vollständig, deshalb gibt es dort keine offenen. Bilder der Anzeige beim Laden und in Ruhe erzeugt `./build/roleplaycity check3d activity` in `build/activity`.
+
 **Position & Kamera → Kopieren** schreibt nach Serverbestätigung die Daten samt Kameraziel und Winkeln in die lokale Zwischenablage. Dafür kann die Debuganzeige ausgeschaltet bleiben.
 
 ## Freigabe im Betrieb

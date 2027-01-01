@@ -488,8 +488,9 @@ void bindRig(sol::state& lua) {
     cloth::bind(lua);
     lua.set_function("growHair", growHair);
     lua.set_function("findClipping", findClipping);
+    lua.set_function("outfitLodLoad", outfitLodLoad);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
-                                "take", &InkLoader::take, "cancel", &InkLoader::cancel);
+                                "take", &InkLoader::take, "cancel", &InkLoader::cancel, "load", &InkLoader::load);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
                                 "stack", &InkCanvas::stack, "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
@@ -501,6 +502,7 @@ void bindRig(sol::state& lua) {
                               "lined", lined,
                               "prepare", [](const std::string& path) { return photos.prepare(path); },
                               "trim", [] { return photos.trim(); },
+                              "load", [] { return photos.load(); },
                               "release", &Surface::release,
                               "patterns", &Surface::patterns, "forget", &Surface::forget);
     lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",

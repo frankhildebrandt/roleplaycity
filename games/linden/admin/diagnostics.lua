@@ -1,3 +1,4 @@
+local Activity = require("games.linden.admin.activity")
 local Protocol = require("engine.protocol")
 local Levels = require("games.linden.levels")
 local Lanes = require("games.linden.island.lanes")
@@ -63,6 +64,7 @@ end
 function Diagnostics.copy(view)
     local lines = {"Lindenholm"}
     for _, row in ipairs(Diagnostics.read(view)) do lines[#lines+1] = row[1] .. "  " .. row[2] end
+    for _, row in ipairs(Activity.new():rows(view, clock.now())) do lines[#lines+1] = row[1] .. "  " .. row[2] end
     local camera = view.camera
     lines[#lines+1] = "Kameraziel XYZ  " .. xyz(camera.target)
     lines[#lines+1] = ("Kamera yaw %.6f  pitch %.6f  zoom %.2f  Figur yaw %.6f"):format(

@@ -169,6 +169,13 @@ function Horizon:update(player, warmup, tiles, deadline, objects, loading)
     if tiles then tiles:publish() end
 end
 
+-- How many patches the cover needs and how many of them have no mesh yet.
+function Horizon:progress()
+    local count = 0
+    for _ in pairs(self.required or self.patches) do count = count + 1 end
+    return count, self.required and #self.queue or 0
+end
+
 -- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches.
 function Horizon:draw(renderer, camera, shadow)
     local dx, dz = math.sin(camera.yaw), -math.cos(camera.yaw)

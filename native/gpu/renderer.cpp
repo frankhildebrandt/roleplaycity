@@ -141,6 +141,10 @@ class Renderer {
     void bakeSky() {
         scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice, scene().sky.fromAbove()); });
     }
+    // Sky slices still to bake, lamps without a depth cube and bytes uploaded since the start.
+    std::tuple<int, int, double> workload() {
+        return {scene().sky.remaining(), scene().lamps.shadows().waiting(), static_cast<double>(uploadedBytes())};
+    }
     // The mirror image of the world in level water. It keeps the proportions of the canvas.
     bool beginReflection(float height, int widest) {
         const auto w = std::min(width(), Uint32(widest));
