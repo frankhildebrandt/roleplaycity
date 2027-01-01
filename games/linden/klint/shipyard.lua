@@ -76,6 +76,15 @@ function Shipyard.populate(cell)
     end
 end
 
+function Shipyard.lights(renderer,cell,power)
+    for _,p in ipairs(cell.shipyard or {}) do
+        if p.kind == "cranes" then
+            Crane.lights(renderer,p.x,p.z-19.5,32,power)
+            Crane.lights(renderer,p.x,p.z+19.5,27,power)
+        end
+    end
+end
+
 function Shipyard.draw(g,cell,detail)
     if not cell.shipyard then return end
     for _,p in ipairs(cell.shipyard) do

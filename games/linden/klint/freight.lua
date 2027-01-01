@@ -4,6 +4,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Quay = require("games.linden.scenery.coast.quay")
 local Crane = require("games.linden.klint.freight.crane")
 local Refinery = require("games.linden.klint.freight.refinery")
+local Mast = require("games.linden.klint.freight.mast")
 local Salvage = require("games.linden.klint.freight.salvage")
 local yard = require("games.linden.klint.wear.yard")
 local Loads = require("games.linden.klint.wear.loads")
@@ -40,6 +41,10 @@ function Freight.populate(cell)
         site.height = row == 2 and 17 or 13
         site.plant.populate(cell,site.x,site.z,site.height)
     end
+    if not site.crane then
+        site.mast = cell.x == -336 and {x=-14.1,z=0,side=1} or {x=13.7,z=17.4,side=-1}
+        Mast.populate(cell,site.x+site.mast.x,site.z+site.mast.z)
+    end
 end
 
 local function concrete(k,x)
@@ -75,12 +80,20 @@ local function cargo(k, stacks)
     end
 end
 
+function Freight.lights(renderer,cell,power)
+    local site = cell.freight
+    if not site then return end
+    if site.crane then return Crane.lights(renderer,site.x,site.z,site.crane,power) end
+    Mast.light(renderer,site.x+site.mast.x,site.z+site.mast.z,site.mast.side,power)
+end
+
 function Freight.draw(g,cell,detail)
     local site = cell.freight
     local k = Frame.new(g,detail == 3 and horizon or cell,site,detail)
     concrete(k,cell.x == -336 and 4.5 or -4.5)
     if detail==0 then yard(k,site) end
-    if site.crane then Crane.draw(k,site.crane) end
+    if site.crane then Crane.draw(k,site.crane,site.crane == 32 and colors[4]) end
+    if site.mast then Mast.draw(k,site.mast.x,site.mast.z,site.mast.side) end
     if site.plant then site.plant.draw(k,site.height) end
     cargo(k,site.stacks)
 end

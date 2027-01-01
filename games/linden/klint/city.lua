@@ -48,6 +48,8 @@ function City.lights(renderer, cell, power)
         if b.interior then b.interior.lights(renderer) end
     end
     Transit.lights(renderer,cell,power)
+    Freight.lights(renderer,cell,power)
+    Shipyard.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
