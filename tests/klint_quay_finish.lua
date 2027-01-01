@@ -5,6 +5,7 @@ local Terrain = require("games.linden.island.terrain")
 local M = require("games.linden.scenery.materials")
 local abs, floor = math.abs, math.floor
 local seams, sections, shared = {}, 0, 0
+local slabs = 0
 local gaps, widest, where = 0, 0, ""
 local low, high = math.huge, -math.huge
 
@@ -43,6 +44,12 @@ local function seam(p,c,s,edge)
     low, high = math.min(low,y), math.max(high,y)
 end
 
+-- The slab behind the coping lies flat just above the land and faces the sky.
+local function slab(a,b,c,up)
+    assert(up>0 and math.min(a,b,c)>0.015 and math.max(a,b,c)<0.03,"Slab is not flat")
+    slabs = slabs+1
+end
+
 local function check(p,cell)
     local c,s = math.cos(p.yaw), math.sin(p.yaw)
     local dx,dz = p.x-cell.x,p.z-cell.z
@@ -70,6 +77,7 @@ local function check(p,cell)
         x,y,z = point(x,y,z,material)
         u,v,w = point(u,v,w,material)
         a,b,d = point(a,b,d,material)
+        if p.paved and math.min(z,w,d)>0.7 then return slab(y+p.y,v+p.y,b+p.y,(w-z)*(a-x)-(u-x)*(d-z)) end
         local nx = (v-y)*(d-z)-(w-z)*(b-y)
         local ny = (w-z)*(a-x)-(u-x)*(d-z)
         local nz = (u-x)*(b-y)-(v-y)*(a-x)
@@ -99,7 +107,7 @@ local function check(p,cell)
             wear = wear+1
         end
     end
-    Waterfront.draw(g,{x=cell.x,z=cell.z,walls={p}},0)
+    Waterfront.draw(g,{x=cell.x,z=cell.z,walls={setmetatable({moorage=false},{__index=p})}},0)
     local ends = 0
     for _,edge in pairs(edges) do
         seam(p,c,s,edge)
@@ -119,5 +127,6 @@ for x=floor(bounds.left/48)*48,bounds.right+24,48 do
     end
 end
 assert(sections==800 and shared==795 and high-low>0.1)
+assert(slabs>6000,slabs)
 assert(gaps==0,("%d open tide seams, widest %.6f m at %s"):format(gaps,widest,where))
 print(("Klint · %d beveled pilings, %d matching tide seams"):format(3*sections,shared))
