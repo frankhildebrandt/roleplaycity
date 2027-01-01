@@ -152,4 +152,24 @@ shadow.yaw = 0
 function session:action(data) f:send(me, data:sub(5)) end
 step({key = string.byte("F")})
 assert(Kit.worn(me.economy, "left").id == "sports" and not inbox.ground[bag.key] and not open())
+
+-- Without a free hand F gets into the car behind the bag. Without a car it tells why nothing happens.
+local blocking = Bags.new("suitcase")
+assert(not store:book(me, me.economy, blocking.key, {x = 20, z = 19, yaw = 0, floor = 0}, blocking))
+f.sim.service:look()
+local dispatched
+function session:action(data) dispatched = data end
+local fleet = f.sim.world.vehicles
+local near = fleet.nearest
+local function press(gear, car)
+    shadow.state.gear, dispatched = gear, nil
+    fleet.nearest = function() return car end
+    step({key = string.byte("F")})
+    return dispatched
+end
+local full, car = {left = "sports", right = "coffee"}, {id = 1}
+local lift = "app econ lift " .. blocking.key
+assert(press(nil, car) == lift and press({left = "sports"}, car) == lift)
+assert(press(full, car) == "ride" and press(full, nil) == lift)
+fleet.nearest, shadow.state.gear = near, nil
 input, window.focused = before, focused
