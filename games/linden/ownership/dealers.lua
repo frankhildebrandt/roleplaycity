@@ -1,9 +1,8 @@
 -- Who sells which cars, where the customer stands and where the car is handed over. Prices are in cents.
 local Sites = require("games.linden.klint.motors.sites")
 local targets = require("games.linden.island.atlas").targets
-local Actions = require("games.linden.economy.actions")
 local Condition = require("games.linden.replication.condition")
-local Dealers = {reach = 1.7}
+local Dealers = {}
 
 local prices = {
     240000, 290000, 520000, 420000, 790000, 560000, 460000, nil, nil, 890000, 740000, 15000, 29000, 95000, 340000, 2490000,
@@ -49,15 +48,6 @@ end
 
 function Dealers.condition(dealer)
     return dealer.used and dealer.used.condition or Condition.new
-end
-
--- The dealer at whose counter somebody stands.
-function Dealers.at(player)
-    local state = player.state
-    if player.flight or Actions.busy(player) or state.sitting or state.depth or (state.floor or 0) ~= 0 then return end
-    for _, dealer in ipairs(Dealers) do
-        if (player.x - dealer.x)^2 + (player.z - dealer.z)^2 <= Dealers.reach^2 then return dealer end
-    end
 end
 
 return Dealers

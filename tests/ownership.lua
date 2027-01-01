@@ -1,6 +1,7 @@
 -- Buying, fetching and lending private cars, from the counter of a dealer to the lock of the car.
 local Fixture = require("tests.economy.fixture")
 local Dealers = require("games.linden.ownership.dealers")
+local Garages = require("games.linden.ownership.garages")
 local Registration = require("games.linden.vehicles.registration")
 local Locks = require("games.linden.vehicles.locks")
 local Roster = require("games.linden.jobs.roster")
@@ -34,7 +35,7 @@ local Fleet = require("games.linden.admin.fleet")
 for _, place in ipairs(Dealers) do
     assert(not world:blocked(place.x, place.z, sim.game.radius), place.id)
     stand(anna, place)
-    assert(Dealers.at(anna) == place, place.id)
+    assert(Garages.at(anna) == place, place.id)
     for _, kind in ipairs(place.stock) do
         assert(Dealers.price(place, kind) > 0)
         for i, bay in ipairs(place.bays) do assert(Fleet.clear(world, kind, bay), place.id .. " " .. i .. " " .. models[kind].name) end

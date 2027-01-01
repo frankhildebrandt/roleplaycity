@@ -1,6 +1,7 @@
 -- The counter of a dealer: choose a model and its paint on the stage, pay from the account, or have an own car brought
 -- to the door.
 local Dealers = require("games.linden.ownership.dealers")
+local Garages = require("games.linden.ownership.garages")
 local Menu = require("games.linden.ownership.menu")
 local Ledger = require("games.linden.economy.ledger")
 local Stage = require("games.linden.vehicles.workshop.stage")
@@ -93,7 +94,7 @@ function Showroom:press(action)
 end
 
 function Showroom:control(view, dt)
-    if Dealers.at(view.me) ~= self.dealer then return self.hud:dismiss() end
+    if Garages.at(view.me) ~= self.dealer then return self.hud:dismiss() end
     self:sync()
     if not window.focused() then return end
     if input.pressed(key.escape) then return self:press("back") end

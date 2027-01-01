@@ -74,10 +74,33 @@ Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und 
 - **Kennzeichen:** Jedes eigene Auto behält seins für immer.
 - **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
 - **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
-- **Abholen:** Nach einem Neustart warten alle eigenen Autos beim Händler, bei dem sie gekauft wurden. Dorthin kommt auch ein Wagen, der verlassen auf einem Übergabeplatz steht, sobald jemand anders den Platz braucht. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
+- **Abholen:** Ein Wagen wartet beim Händler, bis du ihn zum ersten Mal einparkst. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
 - **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
 
 Preise, Tresen und Übergabeplätze stehen in [dealers.lua](../games/linden/ownership/dealers.lua).
+
+### Parken bei Berth
+
+Stell deinen Wagen gerade in eine gemalte Bucht, halte an und drücke **E**. Alle steigen aus, und der Wagen verschwindet in der Garage. Parken ist kostenlos. Braucht der Wagen gerade Strom, Sprit oder eine Reparatur und steht an der passenden Stelle, geht das mit **E** vor.
+
+![Einparken am Südhafen](autohaus/einparken.png)
+
+Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** stellt einen, der hier wartet, in eine freie Bucht auf Straßenhöhe. Der Hinweis unten führt dich hin. Geliehene Autos kannst du genauso parken und holen.
+
+| Insel | Parkplatz | Buchten |
+| --- | --- | ---: |
+| Lindenholm | Baudi | 24 |
+| Lindenholm | Südhafen, Westhafen und Nordkap | je 4 |
+| Klint | 17 Civic Avenue und 11 Pilot Avenue, auf allen Decks | 40 und 54 |
+| Klint | 4 Beacon Drive und 2 East Cut Avenue | je 16 |
+| Klint | 30 East Cut Avenue und 28 Blackwater Boulevard | je 14 |
+| Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
+
+- **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.
+- **Neustart:** Autos, die auf der Straße standen, warten danach in der zuletzt benutzten Garage.
+- **Verlassene Wagen:** Sind alle Buchten auf Straßenhöhe belegt, kommen eigene Autos in die Garage dieses Platzes, wenn niemand mit Schlüssel in der Nähe ist. Das gilt auch für die Übergabeplätze der Händler.
+
+Plätze und Automaten stehen in [lots.lua](../games/linden/berth/lots.lua), die Buchten auf Klint in [bays.lua](../games/linden/klint/parking/bays.lua).
 
 ## Mitfahren
 
@@ -165,10 +188,11 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 
 ## Prüfen
 
-- `./roleplaycity test ownership` prüft Kauf, Fehlerfälle, Schlüssel, Abholen, Neuanfang und die Übertragung der Kennzeichen. `./roleplaycity check3d ownership` bedient Händler und App und schreibt `build/autokauf-*.png` und `build/berth-*.png`.
+- `./roleplaycity test ownership` prüft Kauf, Fehlerfälle, Schlüssel, Abholen, Neuanfang und die Übertragung der Kennzeichen. `./roleplaycity check3d ownership` bedient Händler und App und schreibt `build/autokauf-*.png` und weitere `build/berth-*.png`.
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
+- `./roleplaycity test berth` prüft alle Parkplätze, Ein- und Ausfahrt, Einparken, Abholen und das Räumen voller Plätze. `./roleplaycity check3d berth` bedient Automat und App und schreibt `build/berth-*.png`.
 - `./roleplaycity test garage` prüft Speicherformate, die Zeichnung samt gleichzeitigem Umbau und Dachbewegungen. `./roleplaycity test tuning_shop` prüft Rechte, Abstand, Tank, Reparatur, Verlauf, Suche und die Grenzen des Protokolls, `./roleplaycity test tuning_setting` die Regler.
 - `./roleplaycity check3d garage` überprüft die Vorschauen und die Klickbereiche bei zwei Fenstergrößen, `./roleplaycity check3d tiefgang` die App auf dem Tablet. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 

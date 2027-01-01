@@ -54,4 +54,4 @@ Der Aufzug verbindet jede Lobby mit sechs begehbaren Gästeetagen. Der Client ze
 | The Ravel | 18 Ravenmere Drive | 29 bis 34 | 10 |
 | Hotel Vesper | 10 Pilot Avenue | 36 bis 41 | 8 |
 
-In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Die Krankenhausplätze kommen hinzu.
+In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.

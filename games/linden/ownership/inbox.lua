@@ -1,15 +1,17 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
 -- car that was just brought to the door.
+local Garages = require("games.linden.ownership.garages")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
 local Cars = {actions = {}}
 Cars.__index = Cars
 
 Cars.reasons = {
-    far = "Dafür musst du am Schalter stehen.", out = "Der Wagen ist schon unterwegs.",
+    far = "Dafür musst du vor Ort sein.", out = "Der Wagen ist schon unterwegs.",
     sold = "Gerade ist kein Kennzeichen dieser Bauart frei.", full = "Alle Übergabeplätze sind belegt.",
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
+    stand = "Dafür musst du am Steuer sitzen und anhalten.", bay = "Stell den Wagen gerade in eine Bucht.",
     wait = "Bitte kurz warten.", invalid = "Das geht gerade nicht.",
 }
 
@@ -65,8 +67,16 @@ function actions.done(cars, verb)
     cars.reply = {done = verb, at = clock.now()}
 end
 
-function actions.refused(cars, reason)
+-- Parking has no screen of its own, so its refusal comes as a message.
+function actions.refused(cars, reason, inbox)
     cars.reply = {reason = Cars.reasons[reason] or Cars.reasons.invalid, at = clock.now()}
+    if cars.parking then inbox:notify("Berth", cars.reply.reason, "cars") end
+    cars.parking = nil
+end
+
+function actions.parked(cars, plate, inbox)
+    cars.parking = nil
+    inbox:notify("Eingeparkt", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
 end
 
 function actions.given(_, plate, inbox)

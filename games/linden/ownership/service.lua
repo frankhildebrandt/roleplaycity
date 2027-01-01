@@ -1,5 +1,6 @@
 -- Buying a car, fetching it and passing keys on. The server decides everything, the phone and the dealer only ask.
 local Dealers = require("games.linden.ownership.dealers")
+local Garages = require("games.linden.ownership.garages")
 local Register = require("games.linden.ownership.register")
 local Road = require("games.linden.ownership.road")
 local Roster = require("games.linden.jobs.roster")
@@ -40,8 +41,8 @@ local function share(exchange, deed)
     end
 end
 
-local function room(exchange, dealer, kind)
-    local found, reason, stored = Road.room(exchange.sim.world, dealer.bays, kind)
+local function room(exchange, place, kind)
+    local found, reason, stored = Road.room(exchange.sim.world, place, kind)
     for _, deed in ipairs(stored) do share(exchange, deed) end
     return found, reason
 end
@@ -61,7 +62,7 @@ end
 -- Take no money before a bay and a number are free, and hand over nothing before the payment is safe.
 function Ownership.buy(exchange, player, action, draft, commit)
     local id, kind, paint, quote = action:match("^car (%l+) (%d%d?) (%d%d?%d?) (%d+)$")
-    local dealer, world = Dealers.at(player), exchange.sim.world
+    local dealer, world = Garages.at(player), exchange.sim.world
     kind, paint = tonumber(kind), tonumber(paint)
     if not dealer or dealer.id ~= id then return "far" end
     local price = Dealers.price(dealer, kind)
@@ -82,12 +83,24 @@ end
 local verbs = {}
 
 function verbs.fetch(exchange, player, deed)
-    local dealer = Dealers.at(player)
-    if not dealer or dealer.id ~= deed.garage then return "far" end
+    local place = Garages.at(player)
+    if not place or place.id ~= deed.garage then return "far" end
     if deed.car then return "out" end
-    local found, reason = room(exchange, dealer, deed.kind)
+    local found, reason = room(exchange, place, deed.kind)
     if not found then return reason end
     deliver(exchange, player, deed, found)
+end
+
+-- Everybody gets out before the car leaves the street.
+function verbs.park(exchange, player, deed)
+    local world, car = exchange.sim.world, deed.car
+    if not car or car.driver ~= player.id or car.speed ~= 0 or car.tumbling then return "stand" end
+    local lot, fits = Garages.bay(car)
+    if not fits then return "bay" end
+    world.vehicles:clear(car)
+    Road.store(world, deed, lot.id)
+    share(exchange, deed)
+    exchange.send(player.id, "cars parked " .. deed.plate)
 end
 
 -- A key changes hands in person, like cash.
@@ -108,13 +121,13 @@ function verbs.recall(exchange, player, deed, number)
     if exchange.online[number] then Ownership.tell(exchange, exchange.online[number]) end
 end
 
--- Everybody with a key may fetch the car, only the owner decides about the keys.
+-- Everybody with a key may fetch and park the car, only the owner decides about the keys.
 function Ownership.receive(exchange, player, data)
     local verb, number, plate = data:match("^(%l+) (%d*) ?(.+)$")
     local deed = plate and exchange.sim.world.deeds.plates[plate]
     if not verbs[verb] or not deed then return "invalid" end
     local figure = Roster.figure(player)
-    if not Register.opens(deed, figure) or verb ~= "fetch" and deed.owner ~= figure then return "rights" end
+    if not Register.opens(deed, figure) or (verb == "lend" or verb == "recall") and deed.owner ~= figure then return "rights" end
     local reason = verbs[verb](exchange, player, deed, number)
     if not reason then exchange.send(player.id, "cars done " .. verb) end
     return reason

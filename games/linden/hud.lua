@@ -6,6 +6,7 @@ local Icons = require("games.linden.devices.icons")
 local Apps = require("games.linden.devices.apps")
 local Own = require("games.linden.jobs.own")
 local Memory = require("games.linden.devices.memory")
+local Parking = require("games.linden.ownership.parking")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
 Hud.__index = Hud
@@ -120,6 +121,7 @@ function Hud:launch(action, view)
         local car = view.world.vehicles.list[view.me.state.car]
         if not car or car.driver ~= view.me.id then return end
         if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals E.") end
+        if Parking.press(self, view, car) then return end
         self.device, self.app = "service", "service"
         self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
         return
@@ -178,7 +180,7 @@ function Hud:present(view, time)
         local car = cars and cars.list[view.me.state.car]
         local hint = require("games.linden.vehicles.instruments.hint")
         view.vehicleService = car and car.off and hint(car) or view.vehicleService
-            or car and require("games.linden.vehicles.assistance").prompt(car) or car and hint(car)
+            or car and (require("games.linden.vehicles.assistance").prompt(car) or Parking.prompt(view.me, car) or hint(car))
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
         if shortcut or admin and admin.debug then edge = 0 end
