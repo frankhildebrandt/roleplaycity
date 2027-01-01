@@ -1,9 +1,13 @@
+local Article = require("games.linden.closet.article")
 local Basics = require("games.linden.closet.basics")
 local Closet = require("games.linden.closet")
 local Editor = require("games.linden.editor")
+local Layout = require("games.linden.editor.layout")
 local Look = require("games.linden.character.look")
 local Piece = require("games.linden.closet.piece")
+local Shops = require("games.linden.closet.catalog")
 local Slots = require("games.linden.editor.slots")
+local Tiles = require("games.linden.editor.wardrobe_tiles")
 local hitboxes = require("tests.hitboxes")
 
 local previous, size, focused = input, window.size, window.focused
@@ -173,6 +177,38 @@ local function fitting(body)
     assert(Look.encode(look) == Look.encode(editor.draft))
 end
 
+-- Every kind of piece gets its picture. Rails name a piece by its content, catalogues by the number of its cut.
+local function pictures()
+    local framing, drawn, pen = require("games.linden.editor.framing"), {}, overlay
+    local tile, avatar = framing.tile, require("games.linden.avatar")
+    local animate = avatar.animate
+    avatar.animate = function() end
+    framing.tile = function(preview) drawn[#drawn + 1] = preview.view end
+    overlay = setmetatable({}, {__index = function() return function() end end})
+    local look, goods = basics(2), {}
+    for _, kind in ipairs(require("games.linden.closet.kinds")) do
+        for _, article in pairs(Shops.articles) do
+            if article.kind == kind then goods[#goods + 1] = article break end
+        end
+    end
+    goods[#goods + 1] = Article.list("nadeloehr", "Schnürung", {briefs = 14, briefsColor = 3}, 20)[1]
+    open(look, goods)
+    local count, area = 0, Layout.rect(0, 0, 90, 120)
+    for _, slot in ipairs(Slots) do
+        editor:visit(slot)
+        for _, item in ipairs(editor.rack.items) do
+            Tiles.draw(editor.rack:photo(item), nil, area, item.content, {})
+            count = count + 1
+        end
+    end
+    framing.tile, avatar.animate, overlay = tile, animate, pen
+    assert(count == #goods and #drawn == count)
+    for _, view in ipairs(drawn) do
+        if view == "briefsBack" then return end
+    end
+    error("The open backs are shown from the front")
+end
+
 local shop
 for _, site in ipairs(require("games.linden.island.venues")) do
     if site.id == "zweitfaden" then shop = site end
@@ -191,6 +227,7 @@ for _, dimensions in ipairs({{560, 420}, {800, 600}, {1280, 720}, {1920, 1080}})
         assert(tour(0) == 0)
     end
 end
+pictures()
 buy(shop)
 for _, site in ipairs(require("games.linden.klint.stores")) do
     if site.service == "shop" then suit(site) end
