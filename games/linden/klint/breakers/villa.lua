@@ -4,6 +4,7 @@ local M = require("games.linden.scenery.materials")
 local Form = require("games.linden.klint.breakers.form")
 local elevation = require("games.linden.klint.breakers.elevation")
 local dwelling = require("games.linden.klint.breakers.dwelling")
+local Cladding = require("games.linden.klint.breakers.cladding")
 local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
 
 -- A continuous reveal and slim vertical frames link the windows around both corners. A wooden field starts a new row of rooms.
@@ -18,6 +19,7 @@ local function windows(k,b,w,z,seed)
         if id==8 then rooms = {} end
         local color = id==8 and p.wood or Rooms.tint(Rooms.plan(b),seed+i,rooms)
         k:panel(x,1.56,z,span,2.95,color)
+        if id==8 then Cladding.battens(k,x,1.56,z,span,2.95,color) end
         k:box(x-span/2,1.56,z,0.082,2.96,0.125,p.metal)
     end
 end
@@ -83,7 +85,10 @@ local function masses(k,b,form)
         local m = form[n]
         pavilion(k:at(m.x,n*Form.pitch,m.z),b,m.w,m.d,b.seed+seeds[n])
     end
-    for _,m in ipairs(form.blocks) do k:box(m.x,(m.low+m.high)/2,m.z,m.w,m.high-m.low,m.d,m.color) end
+    for _,m in ipairs(form.blocks) do
+        k:box(m.x,(m.low+m.high)/2,m.z,m.w,m.high-m.low,m.d,m.color)
+        if m.color==b.palette.stone then Cladding.formwork(k,m) end
+    end
     for n,m in pairs(form.decks) do terrace(k:at(m.x,n*Form.pitch,m.z2),b.palette,m.w,m.d) end
 end
 

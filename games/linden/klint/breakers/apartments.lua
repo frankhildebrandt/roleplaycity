@@ -1,6 +1,7 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
+local Cladding = require("games.linden.klint.breakers.cladding")
 local Balcony = require("games.linden.scenery.traces.models.balcony")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
 local Crate = require("games.linden.scenery.planter.crate")
@@ -27,6 +28,7 @@ local function elevation(k,b,width,z,height,seed,open)
         if id==8 or open and open[i] then rooms = {}
         elseif k.detail<2 then color = Rooms.tint(Rooms.plan(b),seed+i,rooms) end
         if not (open and open[i]) then k:panel(x-frame/2,height/2,z,step-frame,height,color) end
+        if id==8 then Cladding.battens(k,x-frame/2,height/2,z,step-frame,height,color) end
         k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
     end
 end

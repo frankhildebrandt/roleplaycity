@@ -14,11 +14,24 @@ vec3 paneMirror(vec3 image, vec3 ray) {
     return mix(image, found.rgb, found.a * (1.0 - smoothstep(28.0, 60.0, length(offset))));
 }
 
+// Trees and houses across the garden or the street end in a ragged line. Upper storeys look over them into the sky.
+vec3 outlook(vec3 ray) {
+    float crest = 0.20 * textureLod(noiseMap, ray.xz * 1.9 + 0.5, 2.0).r - 0.05;
+    float town = 0.85 * (1.0 - smoothstep(25.0, 90.0, position.y));
+    vec3 walls = (0.19 * domeLight + 0.07 * sunLight) * vec3(0.85, 1.0, 0.80);
+    return mix(skyColor(ray), walls, town * (1.0 - smoothstep(crest - 0.03, crest + 0.03, ray.y)));
+}
+
+// Two sheets of insulating glass mirror about a fifth even from straight ahead.
+float paneShine(float facing) {
+    return 0.20 + 0.80 * fresnel(facing);
+}
+
 // Outside light hardly returns from the room behind a pane, so the glass shows mostly what it mirrors.
 vec3 paneColor(vec3 room, vec3 n, vec2 askew, vec3 v, float open, float visible) {
     n = paneNormal(n, askew);
     vec3 ray = reflect(-v, n);
-    vec3 image = paneMirror(opposite(skyColor(ray), ray, 0.8) * mix(0.2, 1.0, open), ray);
+    vec3 image = paneMirror(outlook(ray) * mix(0.2, 1.0, open), ray);
     image += sunLight * visible * highlight(n, v, sun, 0.86) * 0.5;
-    return mix(0.62 * room, image, 0.09 + 0.91 * fresnel(max(dot(n, v), 0.0)));
+    return mix(0.62 * room, image, paneShine(max(dot(n, v), 0.0)));
 }

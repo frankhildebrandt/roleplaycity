@@ -349,25 +349,27 @@ void main() {
     if (tagged(0x15) || tagged(0x16) || furnished) {
         bool lit = tagged(0x16) || tagged(0x1a) || tagged(0x0b);
         float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y), glass = 1.0;
-        vec3 wood = rgb * linear(joinery) / base, glowing = lit ? roomLight() * night * (1.0 - amount) : vec3(0.0);
+        vec3 rail = framed ? linear(joinery) : metalSash;
+        vec3 wood = rgb * rail / base, glowing = lit ? roomLight() * night * (1.0 - amount) : vec3(0.0);
         vec2 askew = vec2(0.0);
         if (furnished) {
             Pane pane = paneHere(panePixel);
             if (framed) {
                 pane = glazing(pane);
                 glass = glassShare(pane);
-            }
+            } else if (tall(pane)) glass = slimShare(pane);
             Room room = roomBehind(pane, n, v);
             vec3 light = roomDaylight(n, open, visible), bulb = roomBulb(room, lit, night);
-            vec3 inside = amount > 0.0 ? mix(rgb, interior(room, pane, light, bulb), amount) : rgb;
-            rgb = dressed(room, pane, inside + 1.6 * glowing, light + 0.52 * amount * bulb + glowing);
+            vec3 inside = roomFromAfar(room, pane, 0.30 * light, 5.0 * glowing);
+            if (amount > 0.0) inside = mix(inside, interior(room, pane, 0.42 * light, bulb), amount);
+            rgb = dressed(room, pane, inside, 0.8 * light + 0.52 * amount * bulb + glowing);
             glowing = vec3(0.0);
             askew = 0.05 * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
         }
         rgb = paneColor(rgb, n, askew, v, open, visible) + glowing;
         rgb = mix(wood, rgb, glass);
-        soft = mix(soft * linear(joinery) / base, soft, glass);
-        diffuse = mix(linear(joinery), diffuse * (1.0 - amount), glass);
+        soft = mix(soft * rail / base, soft, glass);
+        diffuse = mix(rail, diffuse * (1.0 - amount), glass);
     }
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
     if (tagged(0x02)) rgb = linear(tint.rgb) * 9.0;
