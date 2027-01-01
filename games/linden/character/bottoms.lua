@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Tailoring = require("games.linden.character.tailoring")
@@ -103,7 +104,7 @@ local function library(look, body, slot)
     elseif slot == "shorts" or cut >= 61 then name = "yard-" .. body
     elseif cut >= 51 then name = "night-" .. body
     elseif cut >= 25 then name = "extra-" .. body end
-    if not rigs[name] then rigs[name] = Rig.new("assets/characters/bottoms-" .. name .. ".glb") end
+    if not rigs[name] then rigs[name] = Backstage.open("assets/characters/bottoms-" .. name .. ".glb") end
     return rigs[name], slot == "shorts" and "overShorts" or slot, cut
 end
 

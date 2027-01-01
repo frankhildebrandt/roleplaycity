@@ -19,7 +19,7 @@ function Scene.new(world, style, fonts, loading)
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
-        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
+        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {}, arrivals = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         trodden = style.scenery.trodden and style.scenery.trodden.new(),
         wakes = style.scenery.wakes and style.scenery.wakes.new(),
@@ -82,26 +82,20 @@ function Scene:stream(player, warmup)
     self.tiles:view()
 end
 
--- Prepare the two closest arrivals. Only the nearest can use this frame's fitting slot.
-local function prepareArrivals(style, actors, player)
-    local nearest, second, best, nextBest = nil, nil, math.huge, math.huge
-    for id, actor in pairs(actors) do
-        if id ~= player.id and style.pending(actor) then
-            local distance = (actor.x - player.x)^2 + (actor.z - player.z)^2
-            if distance < best then
-                second, nextBest = nearest, best
-                nearest, best = id, distance
-            elseif distance < nextBest then
-                second, nextBest = id, distance
-            end
+-- Let go of everybody who has left.
+local function dismiss(avatars, actors, time)
+    for id, avatar in pairs(avatars) do
+        if not actors[id] then
+            if avatar.release then avatar:release(time) end
+            avatars[id] = nil
         end
     end
-    if nearest and style.canShow then
-        local ready = style.canShow(actors[nearest])
-        if second then style.canShow(actors[second]) end
-        if not ready then return nil end
-    end
-    return nearest
+end
+
+-- Show an avatar once it has its clothes. Nothing else in the scene needs to know about the arrivals before that.
+function Scene:admit(id, avatar)
+    self.arrivals[id] = avatar.hidden and avatar or nil
+    self.avatars[id] = not avatar.hidden and avatar or nil
 end
 
 -- Stream ordinary movement after submission. Jumps need the new scenery before we cache its shadows.
@@ -135,29 +129,18 @@ function Scene:update(player, actors, time, warmup, defer)
     local loading = self.loading
     if loading and next(actors) then loading:show("Figuren und Kleidung laden") end
     if loading and self.style.avatar and self.style.avatar.warm then self.style.avatar.warm(loading) end
-    for id, avatar in pairs(self.avatars) do
-        if not actors[id] then
-            if avatar.release then avatar:release(time) end
-            self.avatars[id] = nil
-        end
-    end
-    local pending = not loading and not warmup and self.style.avatar.pending
-    local arrival = pending and prepareArrivals(self.style.avatar, actors, player)
+    dismiss(self.avatars, actors, time)
+    dismiss(self.arrivals, actors, time)
     for id, actor in pairs(actors) do
-        local immediate = loading or warmup or id == player.id
-        local avatar = self.avatars[id]
-        local deferFit = pending and id ~= arrival and not immediate and pending(actor)
-        if avatar or not deferFit then
-            avatar = avatar or self.style.avatar.new(id)
-            self.avatars[id] = avatar
-            if avatar.animate then
-                avatar:animate(actor, time, actors, self.world, immediate, deferFit, not loading and not warmup)
-            end
+        local avatar = self.avatars[id] or self.arrivals[id] or self.style.avatar.new(id)
+        if avatar.animate then
+            local immediate = loading or warmup or id == player.id
+            local afar = not loading and not warmup and math.sqrt((actor.x - player.x)^2 + (actor.z - player.z)^2) or nil
+            avatar:animate(actor, time, actors, self.world, immediate, afar)
         end
+        self:admit(id, avatar)
         if loading then loading:pulse() end
     end
-    -- Refill the freed decoder slots while the renderer still has the scene to draw.
-    if arrival and not pending(actors[arrival]) then prepareArrivals(self.style.avatar, actors, player) end
     if self.style.avatar and self.style.avatar.trim then self.style.avatar.trim(time) end
     if loading then
         loading:show("Erstes Bild zeichnen")

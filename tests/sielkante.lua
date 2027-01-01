@@ -69,9 +69,9 @@ end
 
 -- The below-knee jorts cover cycling shorts completely. Leggings still need their own mesh.
 local function layers(body)
-    local env = setmetatable({Rig = {new = function(path)
+    local env = setmetatable({require = require("tests.rig_double")(function(path)
         return {path = path, part = function(_, name) return name end}
-    end}}, {__index = _G})
+    end)}, {__index = _G})
     local bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
     for cut = 10, 15 do
         for inner = 5, 7 do

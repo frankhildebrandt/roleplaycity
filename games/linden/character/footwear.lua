@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Fabrics = require("games.linden.character.fabrics")
 local Torso = require("games.linden.character.torso")
 local sole = require("games.linden.character.animation.soles")
@@ -48,7 +49,7 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local shape = look.build .. look.fitness .. (covered and 1 or 0)
     local series = packs[cut] or cut >= 32 and "extra"
     local pack = series and series .. "-" .. body or body
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/footwear-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/footwear-" .. pack .. ".glb")
     local rig, previous = rigs[pack], targets.tucked
     targets.tucked = covered and 1 or 0
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)

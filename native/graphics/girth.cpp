@@ -57,7 +57,7 @@ std::vector<float> girth(const Pose& pose, const std::vector<const SkinMesh*>& w
         cell = std::max(cell, distance);
     };
     for (const auto* mesh : worn) {
-        const auto* shape = mesh->shape();
+        const auto& shape = mesh->shape();
         if (!shape) throw std::invalid_argument("The mesh did not keep its shape");
         for (std::size_t i = 0; i + 2 < shape->indices.size(); i += 3) {
             const auto* t = &shape->indices[i];

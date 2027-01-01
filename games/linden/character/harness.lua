@@ -1,4 +1,5 @@
 -- Thornbuckle cuts harnesses, waist corsets and laced pieces that are worn over other clothes.
+local Backstage = require("games.linden.character.backstage")
 local Fabrics = require("games.linden.character.fabrics")
 local Harness = {}
 local bodies, rigs = {"male", "female"}, {}
@@ -28,7 +29,7 @@ end
 
 local function library(look)
     local pack = series[math.floor((look.harness - 2) / 10) + 1] .. "-" .. bodies[look.body]
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/harness-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/harness-" .. pack .. ".glb")
     return rigs[pack]
 end
 

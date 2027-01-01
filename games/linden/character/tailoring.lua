@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = {}
@@ -21,7 +22,7 @@ end
 -- Cache by library and body so a shirt and undershirt can share the same bind pose.
 function Tailoring.rig(body, library)
     local name = (library or "separates") .. (body == 1 and "-male" or "-female")
-    rigs[name] = rigs[name] or Rig.new("assets/characters/" .. name .. ".glb")
+    rigs[name] = rigs[name] or Backstage.open("assets/characters/" .. name .. ".glb")
     return rigs[name]
 end
 

@@ -28,9 +28,8 @@ Vector3 blend(const std::vector<float>& data, const unsigned short* t, Vector3 k
 // Sort the triangles of all garments into cells once. A ray then only tests its close surroundings.
 class Cloth {
   public:
-    explicit Cloth(const std::vector<const SkinMesh*>& meshes) {
-        for (const auto* mesh : meshes) {
-            const auto* shape = mesh->shape();
+    explicit Cloth(const std::vector<std::shared_ptr<const BodyShape>>& shapes) {
+        for (const auto& shape : shapes) {
             if (!shape) continue;
             for (std::size_t i = 0; i + 2 < shape->indices.size(); i += 3) {
                 const auto* t = &shape->indices[i];
@@ -177,7 +176,7 @@ float crowding(float length) {
 }
 
 void sprout(const Skin& skin, const Cloth& cloth, const Body& body, const Growth& growth, std::vector<Tuft>& tufts) {
-    const auto* shape = skin.mesh->shape();
+    const auto& shape = skin.shape;
     if (!shape || growth.form < 2 || growth.length <= 0) return;
     const bool trimmed = Body::trimmed(growth.area, growth.form);
     for (std::size_t i = 0; i + 2 < shape->indices.size(); i += 3) {
@@ -293,12 +292,12 @@ std::unique_ptr<SkinMesh> weave(const std::vector<Tuft>& tufts, std::size_t firs
                 indices.push_back(static_cast<unsigned short>(k + corner));
         }
     }
-    return std::make_unique<SkinMesh>(out, indices);
+    return std::make_unique<SkinMesh>(std::move(out), std::move(indices));
 }
 } // namespace
 
 std::vector<std::unique_ptr<SkinMesh>> grow(const Pose& pose, const std::vector<Skin>& skins,
-                                            const std::vector<const SkinMesh*>& cloth,
+                                            const std::vector<std::shared_ptr<const BodyShape>>& cloth,
                                             const std::vector<Growth>& growth) {
     const Body body(pose);
     const Cloth above(cloth);

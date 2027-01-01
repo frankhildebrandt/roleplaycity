@@ -13,7 +13,7 @@ local function rig(path)
     end
     return {path = path, part = part}
 end
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(rig)}, {__index = _G})
 local Costumes = setfenv(assert(loadfile("games/linden/character/costumes.lua")), env)()
 local names = {}
 assert(#Costumes.names == 36 and Costumes.names[1] == "Kein Kostüm")

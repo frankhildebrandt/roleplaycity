@@ -29,12 +29,13 @@ function Rig.new(path)
     return rig
 end
 
-local env = setmetatable({Rig = Rig}, {__index = _G})
+local library = require("tests.rig_double")(Rig.new)
+local env = setmetatable({require = library}, {__index = _G})
 local function load(name)
     return setfenv(assert(loadfile("games/linden/character/" .. name .. ".lua")), env)()
 end
 local series = {bridal = load("bridal"), nightlife = load("nightlife")}
-function env.require(name) return series[name:match("([^.]+)$")] or require(name) end
+function env.require(name) return series[name:match("([^.]+)$")] or library(name) end
 local Dresses = load("dresses")
 for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = #Dresses.names + 1}}) do
     assert(Dresses.fit(look) == nil)

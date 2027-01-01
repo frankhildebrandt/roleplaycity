@@ -23,7 +23,7 @@ struct Growth {
 };
 
 struct Skin {
-    const SkinMesh* mesh;
+    std::shared_ptr<const BodyShape> shape;
     float knit = -1.0f; // height in metres up to which a stocking hides the hair
 };
 
@@ -35,8 +35,9 @@ struct Tufts {
 };
 
 // Let hair grow on all skin that no cloth covers. Each result stays below the limit of 16-bit indices.
-// The last mesh stands in for all others at a distance, with fewer but wider tufts.
+// The last mesh stands in for all others at a distance, with fewer but wider tufts. Any thread may call this, the render
+// thread finishes the meshes.
 std::vector<std::unique_ptr<SkinMesh>> grow(const Pose& pose, const std::vector<Skin>& skins,
-                                            const std::vector<const SkinMesh*>& cloth,
+                                            const std::vector<std::shared_ptr<const BodyShape>>& cloth,
                                             const std::vector<Growth>& growth);
 } // namespace rpc::hair

@@ -56,33 +56,44 @@ class SkinMesh {
         Vector3 place(int vertex, const Matrix* matrices) const;
     };
     std::unique_ptr<Picking> pickData;
-    std::unique_ptr<JacketPanel> panel;
-    std::unique_ptr<HipRoom> outline;
-    std::unique_ptr<ArmRoom> shoulder;
-    std::unique_ptr<LapFit> seat;
-    std::unique_ptr<Cinch> grip;
+    std::shared_ptr<JacketPanel> panel;
+    std::shared_ptr<HipRoom> outline;
+    std::shared_ptr<ArmRoom> shoulder;
+    std::shared_ptr<LapFit> seat;
+    std::shared_ptr<Cinch> grip;
     std::optional<float> looseWidth;
     bool aboveKnee{};
     float skirtWidth{};
     float lowest{};
     Silhouette outer;
-    std::unique_ptr<BodyShape> source;
-    void upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
-                const std::array<std::vector<float>, 2 * morphCount>& deltas);
+    std::shared_ptr<const BodyShape> source;
+    // Fitted geometry on its way to the GPU.
+    struct Draft {
+        std::vector<float> positions, normals, uv, secondary, drape, joints, weights;
+        std::vector<Color> colors;
+        std::vector<unsigned short> indices;
+        std::array<std::vector<float>, 2 * morphCount> deltas;
+        bool simplify{};
+    };
+    std::unique_ptr<Draft> draft;
+    void upload(Mesh& data, Draft& from);
 
   public:
+    // Both constructors only compute and may run on any thread. The render thread calls finish() before the first use.
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
              const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
              const Appliques& appliques = {}, bool keepShape = false, BodyLod* lod = nullptr, bool simplify = false);
-    SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices);
+    SkinMesh(hair::Tufts tufts, std::vector<unsigned short> indices);
+    // Hand the geometry to the GPU and let it go.
+    void finish();
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     std::tuple<bool, float, float, float, float, float, float> locate(Pose& pose, int face, int u, int v) const;
-    const JacketPanel* front() const { return panel.get(); }
-    const HipRoom* hips() const { return outline.get(); }
-    const ArmRoom* shoulders() const { return shoulder.get(); }
-    const LapFit* lap() const { return seat.get(); }
-    const Cinch* cinch() const { return grip.get(); }
+    std::shared_ptr<const JacketPanel> front() const { return panel; }
+    std::shared_ptr<const HipRoom> hips() const { return outline; }
+    std::shared_ptr<const ArmRoom> shoulders() const { return shoulder; }
+    std::shared_ptr<const LapFit> lap() const { return seat; }
+    std::shared_ptr<const Cinch> cinch() const { return grip; }
     bool hangs() const { return seat != nullptr; }
     bool shortened() const { return aboveKnee; }
     // Half the width of a hanging skirt at the height of a bag in the hand, in metres.
@@ -91,7 +102,7 @@ class SkinMesh {
     float hem() const { return lowest; }
     const Silhouette& silhouette() const { return outer; }
     // Only parts of a figure with body hair keep their triangles in memory.
-    const BodyShape* shape() const { return source.get(); }
+    const std::shared_ptr<const BodyShape>& shape() const { return source; }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();
@@ -134,7 +145,7 @@ class Surface {
     explicit Surface(const std::string& path);
     Surface(int body, const std::string& ink);
     // The same cloth, with the layers below it on the sampler for patterns.
-    Surface(const Surface& cloth, SheerMap& below);
+    Surface(const Surface& cloth, Image below);
     Surface(const std::string& path, int body, const std::string& code);
     Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
             const InkCanvas& draft, bool pending);

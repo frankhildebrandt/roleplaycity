@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <span>
 
 namespace rpc {
@@ -14,35 +15,34 @@ class HipRoom;
 class JacketPanel;
 class LapFit;
 class StrapBed;
-class StrapJob;
+// The shapes of other layers are shared, so a fitting beside the frames keeps them alive.
 struct ShirtFit {
     float sleeve{};
     bool dress{};
     bool shirt{};
     bool jacket{};
     bool fitted{};
-    const JacketPanel* under{};
+    std::shared_ptr<const JacketPanel> under{};
     float allowance{};
     bool armwear{};
     bool covered{};
     bool trousers{};
-    const HipRoom* over{};
-    const ArmRoom* shoulders{};
+    std::shared_ptr<const HipRoom> over{};
+    std::shared_ptr<const ArmRoom> shoulders{};
     bool skin{};
     bool cropped{};
     float build{};
-    const LapFit* lap{};
+    std::shared_ptr<const LapFit> lap{};
     float underlay{};
     bool silhouette{};
-    const StrapBed* bed{};
+    std::shared_ptr<const StrapBed> bed{};
     std::uint64_t arms{};
-    const Cinch* cinch{};
+    std::shared_ptr<const Cinch> cinch{};
     bool harness{};
     bool snug{};
-    const HeadField* head{};
+    std::shared_ptr<const HeadField> head{};
     bool projectionOnly{};
     bool rolled{};
-    StrapJob* straps{};
 };
 
 namespace shirt {
@@ -154,7 +154,7 @@ inline float gather(const Offset& p, float radius, const Arm& arm) {
 // Ease a loose sleeve towards the two arm bones in the neutral bind pose. The jacket and
 // the shirt then receive the same body morphs and skeletal pose, including at the elbow.
 // On a separate cuff, anchor only the portion covered by the sleeve.
-inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit, std::span<float> fall = {}) {
+inline void tuckShirt(std::vector<float>& positions, int body, const ShirtFit& fit, std::span<float> fall = {}) {
     const float sleeve = fit.sleeve;
     // Swim tops and bras share a cut edge with exposed skin. Moving that edge opens a hole.
     if (sleeve == 0 || fit.fitted) return;

@@ -20,7 +20,7 @@ local function frame(avatar, player, patient, urgent)
     now = now + 1 / 60
     player.distance = player.distance + player.speed / 60
     local start = clock.now()
-    avatar:animate(player, now, nil, nil, urgent, false, patient)
+    avatar:animate(player, now, nil, nil, urgent, patient and 5 or nil)
     return (clock.now() - start) * 1000
 end
 
@@ -30,10 +30,10 @@ local function settle(avatar, player, urgent)
     repeat
         local pose, motion = avatar.pose, avatar.motion
         most, count = math.max(most, frame(avatar, player, true, urgent)), count + 1
-        assert(count == 1 or avatar.pose == pose and avatar.motion == motion, "Bags keep the stride")
+        assert(not motion or avatar.pose == pose and avatar.motion == motion, "Bags keep the stride")
         assert(count < 600, "The bags never arrive")
         clock.sleep(4)
-    until avatar.motion.arms.gear.seats.back and avatar.motion.arms.gear.seats.hip
+    until avatar.motion and avatar.motion.arms.gear.seats.back and avatar.motion.arms.gear.seats.hip
     return most, count
 end
 
@@ -73,7 +73,7 @@ local function check(player, avatar)
 end
 for i = 41, 44 do
     local player, avatar, before = person(i), Avatar.new(i), nil
-    frame(avatar, player, true)
+    repeat frame(avatar, player, true) until not avatar.fitting
     check(player, avatar)
     player.state.gear, before = bags, avatar.parts
     frame(avatar, player, true)

@@ -44,7 +44,8 @@ function Clerk:draw(renderer,eye,time,avatars)
         local dt = self.time and math.max(0,time-self.time) or 1
         self.time = time
         actor.yaw = actor.yaw+(facing(actor,avatars)-actor.yaw)*(1-math.exp(-5*dt))
-        self.avatar:animate(actor,time)
+        self.avatar:animate(actor,time,nil,nil,nil,math.sqrt(distance))
+        if self.avatar.hidden then return end
         self.avatar.motion.ground = 0.07
     end
     self.avatar:draw(renderer,actor,time,math.sqrt(distance))

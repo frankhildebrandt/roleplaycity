@@ -254,7 +254,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               hair_motion wetness prop_catalog gestures dances pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid litter police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
-              outfit_layers separates wardrobe_fit skin_photos workwear
+              outfit_layers separates wardrobe_fit arrivals skin_photos workwear
               stege swimwear diving
               mascots skirts crossing postures postures_motion postures_lying postures_dance belts harness gear gear_poses armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure

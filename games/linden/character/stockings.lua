@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Tailoring = require("games.linden.character.tailoring")
@@ -120,7 +121,7 @@ local function relief(look, lower, add, cut, cuff, dye)
     if cuff ~= 1 and cut ~= 28 and cut ~= 35 then return end
     if not room(look, lower, cut) then return end
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/stockings-backbord-" .. body .. ".glb")
+    rigs[body] = rigs[body] or Backstage.open("assets/characters/stockings-backbord-" .. body .. ".glb")
     add("stockingBand" .. cut, Fabrics.texture, 15, dye, look.build .. look.fitness, rigs[body]).variant = 1
 end
 

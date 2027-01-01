@@ -8,7 +8,7 @@ local function rig(path)
     return rigs[path]
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(rig)}, {__index = _G})
 local Belts = setfenv(assert(loadfile("games/linden/character/belts.lua")), env)()
 assert(Belts.names[1] == "Ohne Gürtel" and #Belts.names == 56)
 assert(Look.limits.belt == #Belts.names)

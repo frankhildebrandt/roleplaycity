@@ -14,7 +14,7 @@ function Rig.new(path)
 end
 
 local loadTailoring = assert(loadfile("games/linden/character/tailoring.lua"))
-setfenv(loadTailoring, setmetatable({Rig = Rig}, {__index = _G}))
+setfenv(loadTailoring, setmetatable({require = require("tests.rig_double")(Rig.new)}, {__index = _G}))
 local tailoring = loadTailoring()
 local function dependencies(name)
     if name == "games.linden.character.tailoring" then return tailoring end

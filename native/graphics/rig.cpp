@@ -4,6 +4,7 @@
 #include "cloth/workshop.hpp"
 #include "body_hair.hpp"
 #include "figure_shape.hpp"
+#include "fit_job.hpp"
 #include "body_shape.hpp"
 #include "clipping.hpp"
 #include "girth.hpp"
@@ -12,7 +13,7 @@
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
 #include "shirt_fit.hpp"
-#include "strap_job.hpp"
+#include "strap_bed.hpp"
 #include "tattoos.hpp"
 #include "ink_mesh.hpp"
 #include "ink_canvas.hpp"
@@ -63,7 +64,21 @@ rpc::Appliques readAppliques(const sol::optional<sol::table>& places) {
     return result;
 }
 
-class Rig {
+// The value in a table that keeps its owner alive, or nothing.
+template <class T> std::shared_ptr<T> shared(const sol::table& values, const char* key) {
+    return values.get<sol::optional<std::shared_ptr<T>>>(key).value_or(nullptr);
+}
+
+using Mesh = std::shared_ptr<rpc::SkinMesh>;
+using MeshJob = rpc::FitJob<rpc::SkinMesh>;
+
+Mesh finished(Mesh mesh) {
+    mesh->finish();
+    return mesh;
+}
+
+// Reading the weights takes Lua, the fitting itself does not. Parts therefore come as work that any thread can do.
+class Rig : public std::enable_shared_from_this<Rig> {
   public:
     explicit Rig(const std::string& path) : data(rpc::loadRig(path)) {
         if (data->skins_count != 1)
@@ -77,38 +92,32 @@ class Rig {
 
     rpc::Pose pose() const { return rpc::Pose(data->skins[0]); }
 
-    std::unique_ptr<rpc::SkinMesh> part(const std::string& name, const sol::table& weights,
-                                        const sol::table& animated) const {
-        return fit(named(name), name, weights, animated);
+    Mesh part(const std::string& name, const sol::table& weights, const sol::table& animated) const {
+        return finished(cut(named(name), name, weights, animated)());
     }
 
-    // Start laying straps in the background. part() takes the result once the weights name it as "straps".
-    std::unique_ptr<rpc::StrapJob> lay(const std::string& name, const sol::table& weights,
-                                       const sol::table& animated) const {
-        auto job = std::make_unique<rpc::StrapJob>();
-        fit(named(name), name, weights, animated, false, job.get());
-        return job;
+    // Fit the part beside the frames.
+    MeshJob start(const std::string& name, const sol::table& weights, const sol::table& animated) const {
+        return MeshJob(cut(named(name), name, weights, animated));
     }
 
-    // Fit one lining layer, rasterize it and free its geometry before fitting the next.
-    void project(rpc::SheerMap& map, const sol::table& layer, const sol::table& weights,
-                 const sol::table& animated) const {
-        const auto name = layer.get<std::string>("name");
-        const auto shape = layer.get<sol::optional<std::string>>("shape");
-        const auto mesh = fit(named(name), name, weights, animated, true);
-        map.add(mesh->silhouette(), layer.get<unsigned>("dye"), layer.get<bool>("cloth"),
-                layer.get_or("front", false), shape ? shape->c_str() : nullptr);
+    // One lining layer. It only keeps the silhouette.
+    MeshJob::Work layer(const std::string& name, const sol::table& weights, const sol::table& animated) const {
+        return cut(named(name), name, weights, animated, true);
     }
 
-    std::unique_ptr<rpc::SkinMesh> sew(const std::string& name, const sol::table& weights,
-                                       const sol::table& animated, const rpc::cloth::Job& job) {
-        const auto& mesh=job.mesh();
-        if(name!=mesh.name)throw std::invalid_argument("Wrong garment part");
-        return fit(mesh,name,weights,animated);
+    Mesh sew(const std::string& name, const sol::table& weights, const sol::table& animated,
+             std::shared_ptr<rpc::cloth::Job> job) const {
+        return finished(cut(sewn(name, std::move(job)), name, weights, animated)());
+    }
+
+    MeshJob startSewing(const std::string& name, const sol::table& weights, const sol::table& animated,
+                        std::shared_ptr<rpc::cloth::Job> job) const {
+        return MeshJob(cut(sewn(name, std::move(job)), name, weights, animated));
     }
 
     // Sum the given facial targets of the skin into a movement for everything worn on this head.
-    std::unique_ptr<rpc::HeadField> field(const sol::table& weights) const {
+    std::shared_ptr<rpc::HeadField> field(const sol::table& weights) const {
         const cgltf_mesh *begin = data->meshes, *end = begin + data->meshes_count;
         const auto* mesh = std::find_if(begin, end, [](const cgltf_mesh& m) {
             return m.name && std::string_view(m.name) == "skin";
@@ -129,21 +138,30 @@ class Rig {
         std::size_t asked = 0;
         weights.for_each([&asked](const sol::object&, const sol::object&) { ++asked; });
         if (found != asked) throw std::runtime_error("Unknown facial target");
-        return std::make_unique<rpc::HeadField>(points, moves);
+        return std::make_shared<rpc::HeadField>(points, moves);
     }
 
   private:
-    const cgltf_mesh& named(const std::string& name) const {
+    using Pattern = std::shared_ptr<const cgltf_mesh>;
+
+    Pattern named(const std::string& name) const {
         for (size_t i = 0; i < data->meshes_count; ++i) {
             const auto& mesh = data->meshes[i];
-            if (mesh.name && name == mesh.name && mesh.primitives_count == 1) return mesh;
+            if (mesh.name && name == mesh.name && mesh.primitives_count == 1) return {shared_from_this(), &mesh};
         }
         throw std::runtime_error("Missing mesh " + name);
     }
 
-    std::unique_ptr<rpc::SkinMesh> fit(const cgltf_mesh& mesh, const std::string& name,
-                                       const sol::table& weights, const sol::table& animated,
-                                       bool projectionOnly = false, rpc::StrapJob* laying = nullptr) const {
+    // Cloth from the workshop.
+    static Pattern sewn(const std::string& name, std::shared_ptr<rpc::cloth::Job> job) {
+        const auto& mesh = job->mesh();
+        if (name != mesh.name) throw std::invalid_argument("Wrong garment part");
+        return {std::move(job), &mesh};
+    }
+
+    MeshJob::Work cut(const Pattern& pattern, const std::string& name, const sol::table& weights,
+                      const sol::table& animated, bool projectionOnly = false) const {
+        const auto& mesh = *pattern;
         const auto& primitive = mesh.primitives[0];
         if (mesh.target_names_count != primitive.targets_count)
             throw std::runtime_error("Expected named morph targets for " + name);
@@ -176,9 +194,6 @@ class Rig {
         const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
         const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
         const sol::optional<rpc::SkinMesh*> cinch = weights["cinch"];
-        const sol::optional<rpc::StrapBed*> bed = weights["strapBed"];
-        const sol::optional<rpc::StrapJob*> laid = weights["straps"];
-        const sol::optional<rpc::HeadField*> head = weights["headField"];
         const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                 name.starts_with("upper") || name.starts_with("top"),
                                 name.starts_with("openCoat") || name.starts_with("jacket"),
@@ -194,19 +209,23 @@ class Rig {
                                 skirt && *skirt ? (*skirt)->lap() : nullptr,
                                 name.starts_with("costume") ? .020f : 0,
                                 weights.get_or("silhouette", false) || cinch,
-                                bed && *bed ? *bed : nullptr, arms(),
+                                shared<rpc::StrapBed>(weights, "strapBed"), arms(),
                                 cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness"),
-                                weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly,
-                                weights.get_or("rolledWaist", false), laying ? laying : laid.value_or(nullptr)};
+                                weights.get_or("snugWaist", false), shared<rpc::HeadField>(weights, "headField"),
+                                projectionOnly,
+                                weights.get_or("rolledWaist", false)};
         const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
         rpc::BodyLod* lod = nullptr;
 #ifdef RPC_GPU
         if ((name == "skin" || name == "skinHead" || name == "skinHands") && weights.get_or("bodyLod", false))
             lod = &topologies[name];
 #endif
-        return std::make_unique<rpc::SkinMesh>(
-            mesh, std::move(targets), data->skins[0].joints_count, channels, shape, fit, figure, pick,
-            readAppliques(weights["appliques"]), weights.get_or("hairy", false), lod, weights.get_or("outfitLod", false));
+        return [rig = shared_from_this(), pattern, targets = std::move(targets), channels, shape, fit, figure, pick,
+                appliques = readAppliques(weights["appliques"]), hairy = weights.get_or("hairy", false), lod,
+                simplify = weights.get_or("outfitLod", false)] {
+            return std::make_shared<rpc::SkinMesh>(*pattern, targets, rig->data->skins[0].joints_count, channels, shape, fit,
+                                                   figure, pick, appliques, hairy, lod, simplify);
+        };
     }
     mutable std::unordered_map<std::string, rpc::BodyLod> topologies;
     rpc::Glb data;
@@ -224,28 +243,44 @@ class Rig {
     }
 };
 
-// Only the resulting surface survives the call. The projection buffers never enter the Lua heap.
-std::unique_ptr<rpc::Surface> lined(const rpc::Surface& texture, const sol::table& layers,
-                                    const sol::table& weights, const sol::table& animated) {
-    rpc::SheerMap map;
-    for (size_t i = 1, count = layers.size(); i <= count; ++i) {
+using LiningJob = rpc::FitJob<rpc::MeshImage>;
+
+// Fit the lining layers one after the other and rasterize each before the next.
+LiningJob::Work lining(const sol::table& layers, const sol::table& weights, const sol::table& animated) {
+    struct Layer {
+        MeshJob::Work fit;
+        unsigned dye;
+        bool cloth, front;
+        sol::optional<std::string> shape;
+    };
+    std::vector<Layer> list;
+    for (std::size_t i = 1, count = layers.size(); i <= count; ++i) {
         const sol::table layer = layers[i];
-        layer.get<Rig&>("rig").project(map, layer, weights, animated);
+        list.push_back({layer.get<Rig&>("rig").layer(layer.get<std::string>("name"), weights, animated),
+                        layer.get<unsigned>("dye"), layer.get<bool>("cloth"), layer.get_or("front", false),
+                        layer.get<sol::optional<std::string>>("shape")});
     }
-    return std::make_unique<rpc::Surface>(texture, map);
+    return [list = std::move(list)] {
+        rpc::SheerMap map;
+        for (const auto& [fit, dye, cloth, front, shape] : list)
+            map.add(fit()->silhouette(), dye, cloth, front, shape ? shape->c_str() : nullptr);
+        return std::make_shared<rpc::MeshImage>(map.image());
+    };
 }
 
+using Hair = std::vector<std::unique_ptr<rpc::SkinMesh>>;
+using HairJob = rpc::FitJob<Hair>;
+
 // One call covers a whole figure: skins as {mesh, knit}, the meshes above them, and one row per hairy area.
-sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::table& skins, const sol::table& cloth,
-                    const sol::table& growth) {
+HairJob::Work growth(const rpc::Pose& pose, const sol::table& skins, const sol::table& cloth, const sol::table& growth) {
     std::vector<rpc::hair::Skin> roots;
     for (std::size_t i = 1; i <= skins.size(); ++i) {
         const sol::table skin = skins[i];
-        roots.push_back({skin.get<rpc::SkinMesh*>(1), skin.get_or(2, -1.0f)});
+        roots.push_back({skin.get<rpc::SkinMesh*>(1)->shape(), skin.get_or(2, -1.0f)});
     }
-    std::vector<const rpc::SkinMesh*> covers;
+    std::vector<std::shared_ptr<const rpc::BodyShape>> covers;
     for (std::size_t i = 1; i <= cloth.size(); ++i)
-        covers.push_back(cloth.get<rpc::SkinMesh*>(i));
+        covers.push_back(cloth.get<rpc::SkinMesh*>(i)->shape());
     std::vector<rpc::hair::Growth> rows;
     for (std::size_t i = 1; i <= growth.size(); ++i) {
         const sol::table row = growth[i];
@@ -256,9 +291,16 @@ sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::tab
                         std::clamp(row.get<float>("lift"), 0.0f, 10.0f), std::clamp(row.get<float>("mess"), 0.0f, 1.0f),
                         row.get<std::uint32_t>("color")});
     }
+    return [pose, roots = std::move(roots), covers = std::move(covers), rows = std::move(rows)] {
+        return std::make_shared<Hair>(rpc::hair::grow(pose, roots, covers, rows));
+    };
+}
+
+sol::table combed(sol::this_state state, const HairJob::Work& work) {
     sol::table result(state, sol::create);
-    for (auto& mesh : rpc::hair::grow(pose, roots, covers, rows))
-        result.add(std::move(mesh));
+    const auto hair = work();
+    for (auto& mesh : *hair)
+        result.add(finished(std::move(mesh)));
     return result;
 }
 
@@ -278,7 +320,7 @@ sol::table findClipping(sol::this_state state, rpc::Pose& pose, const sol::table
     std::vector<rpc::WornLayer> layers;
     for (std::size_t i = 1; i <= worn.size(); ++i) {
         const sol::table layer = worn[i];
-        const auto* shape = layer.get<rpc::SkinMesh*>(1)->shape();
+        const auto& shape = layer.get<rpc::SkinMesh*>(1)->shape();
         if (!shape) throw std::invalid_argument("The mesh did not keep its shape");
         layers.push_back({layer.get<int>(2), pose.carry(shape->positions, shape->joints, shape->weights),
                           mainBones(*shape), shape->loose, shape->indices});
@@ -306,12 +348,11 @@ Surface::Surface(int body, const std::string& ink) {
     upload(mask.image, body, ink);
 }
 
-Surface::Surface(const Surface& cloth, SheerMap& below) : map(cloth.map), sheet(std::make_shared<Map>()) {
-    MeshImage pixels(below.image());
+Surface::Surface(const Surface& cloth, Image below) : map(cloth.map), sheet(std::make_shared<Map>()) {
 #ifdef RPC_GPU
-    *sheet = gpu::MeshTexture(gpu::uploadTexture(pixels.image, false));
+    *sheet = gpu::MeshTexture(gpu::uploadTexture(below, false));
 #else
-    sheet->texture = LoadTextureFromImage(pixels.image);
+    sheet->texture = LoadTextureFromImage(below);
     if (!IsTextureValid(sheet->texture)) throw std::runtime_error("Could not upload sheer map");
     GenTextureMipmaps(&sheet->texture);
     SetTextureFilter(sheet->texture, TEXTURE_FILTER_TRILINEAR);
@@ -504,7 +545,24 @@ void Pose::upload(int location) {
 
 void bindRig(sol::state& lua) {
     cloth::bind(lua);
-    lua.set_function("growHair", growHair);
+    lua.set_function("growHair", [](sol::this_state state, const Pose& pose, const sol::table& skins, const sol::table& cloth,
+                                    const sol::table& rows) { return combed(state, growth(pose, skins, cloth, rows)); });
+    lua.new_usertype<HairJob>("HairJob", "new", sol::factories([](const Pose& pose, const sol::table& skins,
+                                                                  const sol::table& cloth, const sol::table& rows) {
+                                  return HairJob(growth(pose, skins, cloth, rows));
+                              }),
+                              "ready", &HairJob::ready, "take", [](const HairJob& job, sol::this_state state) {
+                                  return combed(state, [&job] { return job.get(); });
+                              });
+    lua.new_usertype<MeshJob>("MeshJob", sol::no_constructor, "ready", &MeshJob::ready, "take",
+                              [](const MeshJob& job) { return finished(job.get()); });
+    lua.new_usertype<LiningJob>("LiningJob", "new", sol::factories([](const sol::table& layers, const sol::table& weights,
+                                                                      const sol::table& animated) {
+                                    return LiningJob(lining(layers, weights, animated));
+                                }),
+                                "ready", &LiningJob::ready, "take", [](const LiningJob& job, const Surface& texture) {
+                                    return std::make_unique<Surface>(texture, job.get()->image);
+                                });
     lua.set_function("findClipping", findClipping);
     lua.set_function("girth", [](const Pose& pose, const sol::table& worn, const std::string& from, const std::string& to,
                                  float start, float stop, int rows, int sides) {
@@ -520,22 +578,17 @@ void bindRig(sol::state& lua) {
                                 "stack", &InkCanvas::stack, "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&), Surface(int, const std::string&),
-                                                Surface(const Surface&, SheerMap&),
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&, bool)>(),
-                              "lined", lined,
+                              "lined", [](const Surface& texture, const sol::table& layers, const sol::table& weights, const sol::table& animated) {
+                                  return std::make_unique<Surface>(texture, lining(layers, weights, animated)()->image);
+                              },
                               "prepare", [](const std::string& path) { return photos.prepare(path); },
                               "trim", [] { return photos.trim(); },
                               "load", [] { return photos.load(); },
                               "release", &Surface::release,
                               "patterns", &Surface::patterns, "forget", &Surface::forget);
-    lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
-                               [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front,
-                                  sol::optional<std::string> shape) {
-                                   map.add(layer.silhouette(), color, cloth, front, shape ? shape->c_str() : nullptr);
-                               });
-    lua.new_usertype<StrapJob>("StrapJob", sol::no_constructor, "ready", &StrapJob::ready);
     lua.new_usertype<StrapBed>("StrapBed", sol::factories([](int body, bool covered) {
                                    return std::make_shared<StrapBed>(body, covered);
                                }), "add",
@@ -556,7 +609,13 @@ void bindRig(sol::state& lua) {
                                     const auto move = field.at({x, y, z});
                                     return std::make_tuple(move.x, move.y, move.z);
                                 });
-    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has,
-                          "part", &Rig::part, "lay", &Rig::lay, "sew", &Rig::sew, "pose", &Rig::pose, "field", &Rig::field);
+    using RigJob = FitJob<Rig>;
+    lua.new_usertype<RigJob>("RigJob", "new", sol::factories([](const std::string& path) {
+                                 return RigJob([path] { return std::make_shared<Rig>(path); });
+                             }),
+                             "ready", &RigJob::ready, "take", &RigJob::get);
+    lua.new_usertype<Rig>("Rig", "new", sol::factories([](const std::string& path) { return std::make_shared<Rig>(path); }),
+                          "has", &Rig::has, "part", &Rig::part, "start", &Rig::start, "sew", &Rig::sew, "startSewing",
+                          &Rig::startSewing, "pose", &Rig::pose, "field", &Rig::field);
 }
 } // namespace rpc
