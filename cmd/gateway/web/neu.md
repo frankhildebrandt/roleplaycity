@@ -1,24 +1,33 @@
-# Klint im Detail · Neue Schritte, volles Gras und der Laufsteg
+# Neue Tasten, Klettern und ein Hotel am Flughafen
 
-**Klint aus der Nähe**
-• Hinter allen Erdgeschossfenstern der Altstadt siehst du jetzt eingerichtete Räume. Rolltore haben echte Lamellen, lackiertes Metall zeigt Pinselspuren.
-• Innenwände scheinen nicht mehr durch die Fassaden der Wohnhäuser. In den Wohnungen schließen Wandecken und Fußleisten sauber ab.
-• An Klints Satteldächern hängen jetzt Dachrinnen mit Fallrohren. Bei den Küstenvillen auf Breakers bleiben die Fenster auch aus der Ferne gefüllt.
-• Die **East Cut Bridge** steht auf neuen Endstreben. Enge Kurven in Klint sind samt Bordstein und Markierung rund.
+**Viele Tasten sind neu belegt**
+• **E** bedient alles vor dir: Tür, Sitz, Kasse, Friseur, Tattoostudio und Umkleide.
+• **Tab** öffnet Taschen, Geld und Schlüssel, **P** deinen Kleiderschrank.
+• **M** öffnet die Karte, **I** das Telefon.
+• **F** steigt ins Auto ein und aus. Am Steuer schaltet **Z** die Zündung. **L** schließt den Wagen ab oder auf, den Schlüssel hat, wer zuletzt gefahren ist.
+• **X** bricht Gesten und Tänze ab und lässt dich aufstehen.
+• **F8** schaltet andere Stimmen stumm, **F7** fängt die Maus ein.
 
-**Ruby Rooms ist umgebaut**
-In der 7 East Cut Avenue ist jetzt ein Stripclub. Von der Lobby mit Garderobe gehst du links am Samtvorhang vorbei in die dunkle Halle mit Laufsteg. Drinks gibt es links vorn an der Bar, neben der Bühne liegen vier Kabinen. Ab Klint Central bringt dich die Linie **03** nach Slate Row.
+**Klettern**
+Mit der Sprungtaste ziehst du dich an Mauern, Kisten und Dachkanten bis 2,25 Meter hoch. Du kannst oben stehen, weiterspringen und auch herunterfallen. Auf Autos und in den oberen Stockwerken von Lindenholm geht das nicht.
 
-**Du hörst, was du trägst**
-• Stiletto, Blockabsatz, Lederschuh, Stiefel, Sneaker, Sandale und nackte Füße klingen jetzt verschieden. Auch der Boden zählt, von Asphalt über Holz bis Gras, Sand und Schnee.
-• Figuren gehen mit gestreckteren Beinen. Mit hohen Absätzen werden die Schritte kürzer und schmaler.
+**Neu am Flughafen von Klint**
+Gegenüber vom Terminal liegen an der Approach Road drei neue Häuser:
+• **The Layover**, ein Hotel mit 33 Suiten, Aufzug und Dachterrasse
+• **Hopper's** mit Burgern, Pommes und Cola
+• **Bulkhead Freight**, eine Spedition mit zwei Lkw, die du fahren kannst
 
-**Unterwegs**
-• Die Kamera folgt dir auf Treppen ruhiger und bleibt unter der Decke deiner Etage. In engen Treppenhäusern wechselt sie öfter in die Ich-Sicht.
-• Türen schwingen sichtbar auf, und deine Figur macht beim Öffnen Platz.
-• Das Gras wächst dichter und reicht gleichmäßig bis 95 Meter weit. Auf Wiesen kostet das etwas Bildrate. Wird es zu langsam, stell die Grafik in den Einstellungen eine Stufe niedriger.
-• Die Schatten von Lampen haben weichere Kanten. Mit Tiefenschärfe bleibt deine eigene Figur scharf.
+**Wohnen und Fahren**
+• 2 Mason Street hat größere, neu geschnittene Wohnungen. In den Apartmenthäusern von The Breakers gibt es jetzt eine Residenz pro Etage.
+• Die Altstadt von Klint hat einen neuen Straßenplan, einige Häuser stehen an anderer Stelle.
+• Auf Klints Parkplätzen, bei den Händlern und am Baumarkt stehen jetzt Autos zum Fahren statt Kulissen.
+
+**Besser anzusehen**
+• Die Kamera bleibt in Räumen und auf Treppen ruhiger. Figuren steigen Treppen gleichmäßiger und bleiben seltener an Türen hängen.
+• Offene Haare liegen am Kopf an, Locken sind runder. Am Hosenbund und unter offener Kleidung sitzt alles sauberer.
+• Menschen und Autos werfen jetzt auch unter Laternen und in Räumen Schatten. Neonröhren und leuchtende Schriftzüge färben Wand, Gehweg und alle, die davorstehen. Beides schaltest du mit **O** unter **Licht** um.
+• Nasse Straßen spiegeln ruhiger, auch die Schrift der Neonschilder. Räume sind am Tag dunkler als die Straße.
+• Der Ring um die Tanzfläche im Aftercut ist wieder glatt.
 
 **Bekannt**
-• Im Aftercut zeigt der Ring um die Tanzfläche Rostflecken, die dort nicht hingehören.
-• Gras kann in der Ferne leicht flimmern. Am ruhigsten wird es mit der Kantenglättung **TAA**.
+Auf dem gesperrten Vorfeld am Flughafen stehen 13 Spezialfahrzeuge, die du nicht fahren kannst.
