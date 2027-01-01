@@ -18,7 +18,7 @@ Am **Güterbahnhof Nachlauf** führt der Weg über die Stückgutrampe in den alt
 
 ## Was ihr im Spiel benutzen könnt
 
-Die Wege, die Einfahrt, die Untersuchungshalle, die Rampen und die 38 Sitzplätze sind benutzbar. Der Tankwagen ist fest aufgestellt. Die Ladung, die Zollpapiere, Werftarbeiten, der Aufguss und die Kartenrunde sind Spielideen. Für den Zoll gibt es keine besonderen Befugnisse.
+Die Wege, die Einfahrt, die Untersuchungshalle, die Rampen und die 38 Sitzplätze sind benutzbar. Die vier Lkw-Buchten sind frei. Die Ladung, die Zollpapiere, Werftarbeiten, der Aufguss und die Kartenrunde sind Spielideen. Für den Zoll gibt es keine besonderen Befugnisse.
 
 ## Ortsprüfung
 

@@ -3,7 +3,6 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local Fixtures = require("games.linden.klint.furniture.fixtures")
 local Surface = require("games.linden.klint.lanes.surface")
-local car = require("games.linden.vehicles.body")
 local iron,stone = M.iron+0x353838,M.concrete+0x706d65
 local zinc = M.iron+0x9b9c9b
 local cream,red = M.chalk+0xbdb6a4,M.iron+0x803b2f
@@ -50,33 +49,16 @@ local function barrier(site,x,z,angle,w)
     site.solid(x,z,w,0.41,0.96,0,angle)
 end
 
-local function bay(k,color,last)
+local function bay(k,last)
     if k.detail==3 then return end
     Paint.sheet(k,-1.34,0.032,0,0.084,5.45,cream)
     if last then Paint.sheet(k,1.34,0.032,0,0.084,5.45,cream) end
     k:box(0,0.097,2.38,1.74,0.16,0.23,stone)
-    if color then
-        k.triangle = k.tri
-        car(k,1,k.detail==0 and 1 or 2,color,color)
-        if k.detail==0 then
-            for i=-1,1 do k:box(0,0.59+i*0.069,-1.967,0.83,0.021,0.02,zinc) end
-            for s=-1,1,2 do
-                k:box(s*0.76,1.23,0.24,0.083,0.58,0.13,iron)
-                k:box(s*0.88,1.01,-0.73,0.24,0.12,0.17,color)
-            end
-            k:box(0,0.49,-1.948,0.51,0.14,0.02,0xc0bcac)
-        end
-    end
 end
 
-local coats = {0x39464d,0x867c6d,false,0x543935,0x939793}
+-- Five marked bays. The few cars in them can be driven, see klint/parked.lua.
 local function parking(site,x,z,angle)
-    for i=-2,2 do
-        local u = x+i*2.7
-        local color = coats[(i+math.floor(x))%5+1]
-        site.part(bay,u,z,angle or 0,color,i==(angle==180 and -2 or 2))
-        if color then site.solid(u,z,1.84,3.94,1.62) end
-    end
+    for i=-2,2 do site.part(bay,x+i*2.7,z,angle or 0,i==(angle==180 and -2 or 2)) end
 end
 
 local function motel(k)

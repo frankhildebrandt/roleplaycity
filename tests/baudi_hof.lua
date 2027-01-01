@@ -57,7 +57,7 @@ local function routes(world, site)
     for _, x in ipairs({-42.45, -37.5, -32.25}) do travel(x, 31, x, -32, 1.5) end
     for _, z in ipairs({-43.9, -41, -38.1}) do travel(-43.8, z, -28, z) end
     for _, p in ipairs({{44.77, -12}, {36.46, -1.3}, {32.55, -4.92}, {40.45, -16.72},
-                        {-13.875, 6.75}, {16.625, 19.25}, {3.12, 9.02}, {-29.28, 28.5}}) do
+                        {3.12, 9.02}, {-29.28, 28.5}}) do
         local hit = point(site, p[1], p[2])
         assert(world:blocked(hit.x, hit.z, 0.32), "Missing solid at " .. table.concat(p, ", "))
     end

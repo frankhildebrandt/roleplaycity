@@ -1,4 +1,3 @@
-local Vehicles = require("games.linden.klint.motors.vehicles")
 local M = require("games.linden.scenery.materials")
 local iron,steel = M.iron+0x252b30,M.iron+0xb6b8b8
 local Workshop = {}
@@ -81,10 +80,8 @@ function Workshop.fit(b,p)
         b:prop("ganghof_werkbank",s*8.46,p.front-19.98)
     end
     b:part(hoist,-8.8,z,p.ink)
-    Vehicles.park(b,-8.8,z,180,4,tuner and 0x2a9597 or 0x486074,1.36)
     if tuner then
         b:part(rollers,8.52,z)
-        Vehicles.park(b,8.52,z,180,3,0xba295a,0.22,true)
         b:prop("asphalt_farbtisch",8.6,p.front-2.16,180)
         b:prop("asphalt_spraydosen",8.72,p.front-2.24,180,0.882)
         for s=-1,1,2 do

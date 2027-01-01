@@ -54,22 +54,18 @@ local function reception(site)
 end
 
 local function showroom(site)
-    site:place("autohaus_fahrzeugpodest", {x = -6.66, z = -4.68, yaw = 34, lift = floor})
-    site:place("autohaus_kuestenwagen", {x = -6.66, z = -4.68, yaw = 34, lift = floor + 0.184})
-    site:place("autohaus_preisaufsteller", {x = -3.51, z = -2.8, yaw = 45, lift = floor})
     site:place("autohaus_felgendisplay", {x = -9.83, z = -15.25, lift = floor})
     site:place("autohaus_lackwand", {x = -7.16, z = -15.25, lift = floor})
     planter(site, -10.73, -13.91, floor)
     planter(site, -10.89, -6.7, floor)
     planter(site, 10.83, -1.17, floor)
     advice(site, 6.65, -4.13)
+    advice(site, -6.65, -4.13)
     advice(site, -6.65, -10.54)
 end
 
 local function handover(site)
     site:place("autohaus_uebergabefeld", {x = 7.24, z = -11.5, yaw = 90, lift = floor})
-    site:place("autohaus_kuestenwagen", {x = 7.24, z = -11.5, yaw = 90, lift = floor + 0.009})
-    site:place("autohaus_schleife", {x = 6.77, z = -11.5, yaw = 44, lift = floor + 0.009 + 1.495})
     site:place("autohaus_uebergabeschild", {x = 12.06, z = -11.5, yaw = 90, lift = 3.444})
     site:place("autohaus_uebergabeschild", {x = 8.19, z = -15.819, lift = 2.21})
     planter(site, 10.63, -8, floor)

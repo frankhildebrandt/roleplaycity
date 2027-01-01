@@ -32,13 +32,13 @@ local function visit(world, site)
 
     samples(world, point)
 
-    -- Approach either side of the door, circle the podium and leave through the delivery bay.
+    -- Approach either side of the door, circle the second table and leave through the delivery bay.
     for _, x in ipairs({-1.17, 0, 1.17}) do walk({{x, 6}, {x, -10.66}, {x, 4}}) end
     walk({{0, 4}, {0, -1}, {-9.92, -1}, {-9.92, -8.36}, {0, -8.36}, {0, 4}})
     walk({{0, 4}, {0, -9.65}, {10.64, -9.65}, {10.64, -11.5}, {16, -11.5}})
     walk({{15, -13.27}, {10.52, -13.27}, {3, -13.27}, {3, -9.76}, {0, -9.76}, {0, 4}})
     for _, xy in ipairs({{1.85, 0}, {-7, 0}, {8, 0}, {11.83, -5}, {0, -16}, {-11.84, -8},
-                         {-6.66, -4.68}, {0, -11.85}, {7.24, -11.5}, {6.65, -4.13}, {-8.52, -15.25}}) do
+                         {-6.65, -4.13}, {0, -11.85}, {6.65, -4.13}, {-8.52, -15.25}}) do
         local p = point(unpack(xy))
         assert(world:blocked(p.x, p.z, Game.radius), "Missing collision at " .. table.concat(xy, ", "))
     end
@@ -73,7 +73,7 @@ local function visit(world, site)
         assert(a.x == p.x and a.z == p.z and not world:blocked(a.x, a.z, Game.radius))
     end
 
-    for _, t in ipairs({{6.65, -4.13}, {-6.65, -10.54}}) do
+    for _, t in ipairs({{6.65, -4.13}, {-6.65, -4.13}, {-6.65, -10.54}}) do
         local x, z = unpack(t)
         for _, s in ipairs({-1, 1}) do
             sit(x + s, z, -90 * s, {{0, 4}, {0, z + 1}, {x + s, z + 1}})

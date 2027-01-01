@@ -5,7 +5,7 @@ local Influence = require("games.linden.influence.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
-local Posture = {maxCar = 78}
+local Posture = {maxCar = 127}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse

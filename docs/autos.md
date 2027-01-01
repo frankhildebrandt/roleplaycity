@@ -49,10 +49,11 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | Plätze 17 bis 20 | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
 | LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
 | LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
+| LH-45 bis LH-64 | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
-Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Die Ausstellungsstücke im Autohaus und die Kulissenfahrzeuge auf dem Baudi-Gelände bleiben stehen.
+Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Jedes Auto auf Parkplätzen und bei Händlern ist fahrbar. Die Wagen auf Klint stehen in [parked.lua](../games/linden/klint/parked.lua). Nur ausgeschlachtete Karosserien ohne Räder auf dem Schrottplatz bleiben liegen.
 
 ## Mitfahren
 

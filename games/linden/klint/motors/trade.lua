@@ -19,12 +19,10 @@ local function consultation(b,x,z)
     for s=-1,1,2 do b:prop("autohaus_sessel",x+s,z,-90*s,0.015) end
 end
 
+-- Marked bays along the yard. The cars on offer are real ones, see klint/parked.lua.
 local function stock(b,side,count)
     for i=1,count do
-        local x,z = side*30,0.6-i*4.12
-        b:box(x,0.011,z-1.88,6.42,0.007,0.093,M.chalk+0xe3dbc6,1)
-        local color = palette[(i+side+count)%#palette+1]
-        Vehicles.park(b,x,z,side*76,2+i%4,color)
+        b:box(side*30,0.011,0.6-i*4.12-1.88,6.42,0.007,0.093,M.chalk+0xe3dbc6,1)
     end
 end
 
@@ -32,9 +30,6 @@ function Trade.new(b,p)
     local z = p.front-5.3
     stock(b,1,5)
     b:prop("autohaus_stele",-5.2,-2.5,-11)
-    b:prop("autohaus_fahrzeugpodest",-7.16,z,32)
-    b:prop("autohaus_kuestenwagen",-7.16,z,32,0.192)
-    b:prop("autohaus_preisaufsteller",-4.23,z+1.87,18)
     b:prop("autohaus_felgendisplay",-8.23,p.front-20.4)
     b:prop("autohaus_lackwand",-10.8,p.front-20.4)
     b:prop("autohaus_prospektstaender",3.42,z+1.42)
@@ -46,10 +41,9 @@ function Trade.new(b,p)
         b:prop("autohaus_kuebel",s*3.17,p.front+1.42)
         b:prop("autohaus_strandhafer",s*3.17,p.front+1.42,0,0.7145)
     end
-    consultation(b,7.15,z)
+    for s=-1,1,2 do consultation(b,s*7.15,z) end
     consultation(b,-7.15,z-8.12)
     reception(b,7.64,z-7.17)
-    Vehicles.park(b,-30,-7,154,3,0x7d969c)
 end
 
 local cordHeight = 7.72
@@ -76,15 +70,10 @@ function Trade.used(b,p)
             b:wall(s*u,cordHeight/2,-2.3,0.13,cordHeight,0.13,iron)
         end
         b:part(pennants,s*19.2,-2.3)
-        for i=1,3 do
-            local x = s*(2.45+i*3.36)
-            Vehicles.park(b,x,-6.34,180+s*9,i+1,palette[i+3+s])
-            b:prop("autohaus_preisaufsteller",x,-3.39)
-        end
     end
+    for _,x in ipairs({-9.17,5.81,12.53}) do b:prop("autohaus_preisaufsteller",x,-3.39) end
     reception(b,-7,p.front-7)
     consultation(b,7,p.front-7.8)
-    Vehicles.park(b,-9.41,p.front-15,44,5,0xa9a89a)
     b:prop("autohaus_felgendisplay",8,p.front-20.4)
 end
 
@@ -110,14 +99,10 @@ function Trade.salvage(b,p)
     reception(b,-7.62,p.front-7)
     b:prop("ganghof_werkbank",8.8,p.front-19.96)
     Workshop.rack(b,8.4,p.front-5.3)
-    Vehicles.park(b,9,p.front-12,166,6,0xb0783b)
 end
 
 function Trade.recovery(b,p)
     stock(b,-1,7)
-    Vehicles.tow(b,29,-9,p.ink)
-    Vehicles.tow(b,29,-22,0xeeeecc)
-    Vehicles.tow(b,8.4,p.front-9,p.ink)
     reception(b,-7.21,p.front-6.57)
     b:prop("ganghof_werkbank",8.32,p.front-19.95)
     b:prop("asphalt_werkzeugwagen",11.87,p.front-12.31,26)
@@ -134,37 +119,23 @@ function Trade.tires(b,p)
     for i=1,4 do b:prop("story_reifen",-29,-i*3.04) end
     Workshop.rack(b,-8.32,-10.96)
     b:prop("autohaus_felgendisplay",-4.82,-10.96)
-    Vehicles.park(b,8.52,-6.8,151,5,0xb25b32)
     reception(b,-6.8,p.front-4.1)
 end
 
 function Trade.tuner(b,p)
     Workshop.fit(b,p)
     b:prop("asphalt_fotowand",-33.12,-12,90)
-    Vehicles.park(b,-29,-12,154,3,0x258693,nil,true)
-    Vehicles.park(b,8.74,-6.58,213,3,0xf28330,nil,true)
     b:prop("asphalt_reifensitz",-29,-7)
     b:prop("asphalt_reifensitz",-30,-6.5)
     reception(b,-6.85,p.front-4.1)
 end
 
-local moped,motorbike = 14,15
-
--- Machines lean in two rows towards the aisle. One of them stands on the lift beside the tool bench.
+-- A workshop with helmets and tyres. The machines on offer stand in front of the door.
 function Trade.cycles(b,p)
     local z = p.front
     for s=-1,1,2 do
-        for i=0,3 do
-            Vehicles.park(b,s*(3.6+i*2.5),z-4.2,180-s*18,i==3 and moped or motorbike,palette[(i+3*s)%#palette+1],0.16)
-            b:wall(s*(3.6+i*2.5),0.08,z-4.2,1.7,0.16,2.7,p.paint)
-        end
-        for i=1,4 do
-            Vehicles.park(b,s*(4+i*1.75),z+2.3,180+s*24,i%3==0 and moped or motorbike,palette[(i*2+s)%#palette+1])
-        end
         b:prop("ganghof_werkbank",s*8.4,z-19.96)
     end
-    b:wall(-7.4,0.4,z-13.4,0.9,0.8,2.6,p.ink)
-    Vehicles.park(b,-7.4,z-13.4,180,motorbike,0xd7d1b4,0.8)
     b:prop("asphalt_werkzeugwagen",-10.2,z-12.6,26)
     b:prop("story_reifen",-11.2,z-17.6)
     b:prop("asphalt_plakate",0,z-20.6,0,3.9)
@@ -175,25 +146,15 @@ function Trade.cycles(b,p)
     stock(b,1,3)
 end
 
-local roadster,cabrio,supersport = 10,11,16
-
--- Few cars, much room: two on low turntables, one beside the office, the rest in the yard.
+-- Much room for talks. The few cars wait in the yard.
 function Trade.classic(b,p)
     local z = p.front-6.2
-    for i,car in ipairs({{-8.4,cabrio,0xd7d1b4,28},{8.4,roadster,0x8f1f2b,-28}}) do
-        b:prop("autohaus_fahrzeugpodest",car[1],z,car[4])
-        Vehicles.park(b,car[1],z,car[4],car[2],car[3],0.2)
-        b:prop("autohaus_preisaufsteller",car[1]+(i==1 and 3.1 or -3.1),z+2.6,0)
-    end
-    Vehicles.park(b,-8.2,p.front-14.8,90,supersport,0x24506b)
+    for s=-1,1,2 do consultation(b,s*8.4,z) end
     reception(b,7.4,p.front-13.2)
     consultation(b,8.4,p.front-17.4)
     for s=-1,1,2 do
         b:prop("krankenhaus_gruenpflanze",s*2.1,p.front-1.2)
         b:prop("klint_bild_viadukt",s*8.4,p.front-20.75,0,2.1)
-        for i=0,2 do
-            Vehicles.park(b,s*30,-5-i*7,s*76,({roadster,cabrio,supersport})[(i+s)%3+1],palette[(i*3+s+2)%#palette+1])
-        end
     end
 end
 
