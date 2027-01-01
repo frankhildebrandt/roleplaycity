@@ -1,9 +1,10 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local drape = require("games.linden.klint.clubs.velvet")
+local speaker = require("games.linden.klint.clubs.speaker")
 local Walls = {}
 local gold,plaster = M.lacquer+0xc59b5d,M.plaster+0x2f5c52
-local black,mesh = M.lacquer+0x221f23,0x141619
+local black = M.lacquer+0x221f23
 local silver,facet,shade = M.glass+0x4b6158,M.glass+0xa9b8a6,M.glass+0x2b3d37
 local bulb = 0x01ffd9a0
 -- Pilasters stand between the shells, the pictures and the mirrors of each side wall.
@@ -51,18 +52,6 @@ local function moulding(k,w)
     end
 end
 
--- Compact cabinets in lacquer and brass hang on the pilasters and turn towards the dance floor.
-local function speaker(k,turn)
-    k:box(0,2.72,0.13,0.05,0.05,0.14,black)
-    local f = k:at(0,2.72,0.32,turn)
-    f:bevel(0,0,0,0.3,0.52,0.28,black,0.03,0.02,true)
-    f:box(0,0,0.141,0.25,0.46,0.006,mesh)
-    for i,p in ipairs({{-0.09,0.095},{0.13,0.05}}) do
-        f:loop(0,p[1],0.147,p[2],p[2],0.008,gold,true,i==1 and 20 or 14)
-        f:rod(0,p[1],0.143,0,p[1],0.15,p[2]*0.4,gold,10)
-    end
-end
-
 -- Velvet swept to the sides softens both shop windows.
 local function windows(k)
     local plan = {x=2.06,z=0,outer=2.3,leading=1.05,grip=0.11,hem=0.21,top=2.84,tie=1.25,floor=0.03,cloth=2.3}
@@ -99,7 +88,7 @@ function Walls.draw(k)
     for _,m in ipairs(mirrors) do mirror(k:at(m[1]*6.998,0,m[2],-m[1]*90)) end
     if k.detail>0 then return end
     for _,p in ipairs(speakers) do
-        speaker(k:at(p[1]*6.9,0,p[2],-p[1]*90),p[1]*(p[2]> -9 and 1 or -1)*32)
+        speaker(k:at(p[1]*6.9,0,p[2],-p[1]*90),2.72,p[1]*(p[2]> -9 and 1 or -1)*32,black,gold)
     end
     for s=-1,1,2 do
         k:box(s*6.985,3.45,-9,0.03,0.03,17.9,gold)

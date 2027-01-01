@@ -67,6 +67,8 @@ return function(view)
     ruby("rubywest",1.9,-9.8,-6.9,1.5,-10.2,74)
     ruby("rubyceiling",2.1,-12.6,-1.4,3.5,-7.6,80)
     ruby("rubystep",1.6,-3.4,1.5,1.5,-9,74)
+    ruby("rubyfly",-4.9,-16.5,-5.7,1.7,-14.1,76)
+    ruby("rubypegs",0.6,-21.6,1,1.25,-18.9,70)
     ruby("rubypassage",3.6,-23.6,0,1.45,-26.4,72)
 
     local cut = club(view,"21 Civic Avenue",17.04)
