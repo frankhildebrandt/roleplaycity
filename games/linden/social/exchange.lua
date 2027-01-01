@@ -423,6 +423,11 @@ function Exchange:look(turn)
     end
 end
 
+-- The last look at the private cars on the road before the server ends.
+function Exchange:flush()
+    if self.sim.world.deeds then Road.watch(self.sim.world) end
+end
+
 function Exchange:update()
     if self.sim.game.id == "linden" then Whitelist.update(self) end
     if self.sim.tick % 30 == 0 then

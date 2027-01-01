@@ -10,7 +10,7 @@ Was jemand darf, hängt vom [Rang](jobs.md#rechte) ab. Zum Start fesselt und dur
 
 | Aktion | Wirkung |
 | --- | --- |
-| Handschellen | Hände vorne oder auf dem Rücken. Die Person geht höchstens mit 3,25 m/s. Waffe, Telefon, Tablet, Taschen, Kleidung, Gesten, Tänze und das Steuer sind gesperrt. Ein Bußgeld kann sie noch bezahlen. Türen öffnet sie nur mit den Händen vorne. |
+| Handschellen | Hände vorne oder auf dem Rücken. Die Person geht höchstens mit 3,25 m/s. Waffe, Telefon, Tablet, Taschen, Kleidung, Gesten, Tänze und das Steuer sind gesperrt. Ein Bußgeld kann sie noch bezahlen. Türen öffnet sie mit den Händen vorne. Auf dem Rücken geht das nur, wenn niemand von der Polizei im Umkreis von 15 Metern im Dienst ist. |
 | Elektronische Fußfessel | Überwacht einen Umkreis, siehe [Fußfessel](#fußfessel). Die Person bewegt sich damit wie sonst. |
 | Ausweis prüfen | Name, Nummer, Alter, Führerschein, Waffenschein und offene Fahndung. Danach führt das Menü direkt zur Akte und zum Bescheid. |
 | Durchsuchen | Zeigt Bargeld, Hosentaschen, beide Hände, Holster und jede Tasche samt Inhalt, auch verschachtelte. Das Schließfach gehört nicht dazu. Die Person trägt dafür Handschellen oder ist bewusstlos. |

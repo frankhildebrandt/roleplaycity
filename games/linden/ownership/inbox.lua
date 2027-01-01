@@ -79,6 +79,12 @@ function actions.done(cars, verb)
     cars.reply = {done = verb, at = clock.now()}
 end
 
+-- A very long list leaves out its last cars, so the name of a garage can be missing.
+local function spot(cars, plate)
+    local entry = cars:find(plate)
+    return entry and plate .. " · " .. Garages[entry.garage].name or plate
+end
+
 -- Parking has no screen of its own, so its refusal comes as a message.
 function actions.refused(cars, reason, inbox)
     cars.reply = {reason = Cars.reasons[reason] or Cars.reasons.invalid, at = clock.now()}
@@ -88,11 +94,11 @@ end
 
 function actions.parked(cars, plate, inbox)
     cars.parking = nil
-    inbox:notify("Eingeparkt", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
+    inbox:notify("Eingeparkt", spot(cars, plate), "cars")
 end
 
 function actions.arrived(cars, plate, inbox)
-    inbox:notify("Wagen angekommen", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
+    inbox:notify("Wagen angekommen", spot(cars, plate), "cars")
 end
 
 function actions.towed(_, plate, inbox)

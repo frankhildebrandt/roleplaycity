@@ -44,7 +44,10 @@ function Garage:update()
     end
 end
 
+-- Write down what was done, and what a private car is like from now on.
 local function note(self, player, car, action, before, after)
+    local deeds = self.sim.world.deeds
+    if deeds and deeds.road[car] then deeds:note(deeds.road[car]) end
     local driver = car.driver and car.driver ~= player.id and self.sim.players[car.driver]
     self.logbook:add({
         name = player.characterName or player.name, account = player.name, role = self:role(player), car = car.id,

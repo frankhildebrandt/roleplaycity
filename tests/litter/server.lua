@@ -214,6 +214,12 @@ patient.x, patient.z = litter.x + 0.8, litter.z
 world.occupants:update(patient)
 assert(Game.interaction(world, patient, sim.players) == "rest")
 assert(use(patient) and litter.patient == patient)
+-- Somebody awake who had let themselves fall gets up from it with the same key.
+assert(use(patient) and not patient.state.bed)
+patient.state.ragdoll = true
+assert(litters:lay(litter, patient) and not patient.state.ragdoll)
+assert(use(patient) and not patient.state.bed and not patient.state.ragdoll)
+assert(litters:lay(litter, patient))
 world.vehicles.list[car.id] = nil
 litter.stage = "car"
 run(0.1)

@@ -1,4 +1,6 @@
 -- Cuffs together with the ways of sitting, lying and dancing, as the server sees them.
+local Game = require("games.linden")
+local Doors = require("games.linden.doors")
 local Dance = require("games.linden.gestures.dance")
 local Poles = require("games.linden.poles")
 local Postures = require("games.linden.postures")
@@ -34,4 +36,21 @@ for kind, list in pairs({seat = Postures.seat, bed = Postures.bed}) do
     s.police.bonds:cuff(ben)
 end
 Postures.support, ben.state.sitting, ben.state.bed = support, false, nil
+
+-- Hands behind the back open a door only without the police around, so nobody is locked in for good.
+local Restraint = require("games.linden.police.restraint")
+local interaction, toggle = Game.interaction, Doors.toggle
+local opened
+Game.interaction = function() return "open", {id = 1, x = ben.x, z = ben.z} end
+Doors.toggle = function() opened = true return true end
+for _, case in ipairs({{1, 3, true}, {2, 3, false}, {1, 40, true}, {2, 40, true}}) do
+    s.police.bonds:cuff(ben, case[1])
+    for i, officer in ipairs({s.chief, s.officer}) do s:put(officer, ben.x + case[2] + i, ben.z) end
+    opened = false
+    act("use")
+    assert(opened == case[3], ("cuffs %d, police %d m away"):format(case[1], case[2]))
+    s.police.bonds:cuff(ben)
+end
+Game.interaction, Doors.toggle = interaction, toggle
+assert(not Restraint.reaches({cuffs = 2}, "hoist", false))
 s:close()

@@ -39,6 +39,11 @@ local function write(self, ...)
     if self.database then self.database:write(...) end
 end
 
+-- Nobody pays for a change that a restart would forget.
+function Register:offline()
+    return self.database ~= nil and self.database.failed == true
+end
+
 -- The numbers of the fleet already stand for the plates of all other cars.
 local function free(self)
     local plate

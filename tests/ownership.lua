@@ -58,6 +58,10 @@ rich(anna, price * 20)
 game.store.failed = true
 game:action(anna, order, "error")
 game.store.failed = nil
+-- A restart would forget a car that the database has never heard of.
+world.deeds.database = {failed = true, write = function() end}
+game:action(anna, order, "error")
+world.deeds.database = nil
 assert(anna.economy.bank == price * 20 and not next(world.deeds.plates) and not next(world.deeds.road))
 
 game:action(anna, "view", "ready")
@@ -102,6 +106,15 @@ refused(anna, "cars recall " .. number .. " " .. car.plate)
 assert(not Locks.holds(car, ben) and #bens.cars.list == 0 and #annas.cars.list[1].holders == 0)
 refused(anna, "cars recall " .. number .. " " .. car.plate, "gone")
 refused(anna, "cars lend " .. number .. " " .. car.plate)
+
+-- The end of the server writes down what a car on the road is like.
+local energetic, held = car.energy, world.deeds.road[car]
+car.energy = car.energy * 0.9
+local stale = held.condition
+sim.service:flush()
+assert(held.condition ~= stale)
+car.energy = energetic
+sim.service:flush()
 
 -- A car that nobody looks after makes room for the next customer and keeps its state.
 local Tuning = require("games.linden.vehicles.tuning")

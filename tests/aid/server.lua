@@ -88,6 +88,13 @@ local function broken(cause, reason)
 end
 broken(function() sim:input(p, {x = 0, z = 1}) end, "moved")
 broken(function() Wounds.inflict(exchange, p, 10, "blow") end, "moved")
+-- Whoever is knocked over lies there at once, as every client can read it.
+broken(function()
+    assert(require("games.linden.gravity").strike(sim.world, p, 0, 9))
+    assert(Game.state.decode(Game.state.encode(p.state)).ragdoll)
+end, "moved")
+p.state.ragdoll, p.state.impact, p.down = nil, nil, nil
+s:place(1)
 broken(function() p.state.device = 1 end, "moved")
 broken(function() assert(Game.action(sim.world, p, sim.players, "cancel")) end, "moved")
 broken(function() s:at(q, Scene.x, Scene.z - 4) end, "gone")

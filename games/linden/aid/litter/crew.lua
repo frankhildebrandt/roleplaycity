@@ -120,13 +120,14 @@ function Crew:act(player, deed, target)
     return reason == nil, reason
 end
 
--- Put somebody on a stretcher. They keep a place to get up at, which moves along.
+-- Put somebody on a stretcher. They keep a place to get up at, which moves along. Whoever is awake lies there as in a bed.
 function Crew:lay(litter, player)
     if litter.patient or litter.stage ~= "free" then return false end
     local state = player.state
     player.standing, player.aboard = pose(player), true
     state.bed, state.lift, player.vertical, player.down, state.impact = litter.bed.id, nil, nil, nil, nil
     state.activity, state.remaining, state.emote, state.wave = nil, nil, nil, 0
+    if player.economy.rest == 0 then state.ragdoll = nil end
     litter.patient, player.speed, player.move = player, 0, nil
     self:carry(litter)
     report(self, litter)

@@ -9,7 +9,7 @@ local acceleration, launch, hard = 9.81, 3.8, 6.5
 local function fall(player, impact)
     local state = player.state
     player.speed, player.move, player.down = 0, nil, impact and 3.0 or nil
-    state.activity, state.remaining, state.wave, state.emote = nil, nil, 0, nil
+    state.activity, state.remaining, state.wave, state.emote, state.tend = nil, nil, 0, nil, nil
     state.ragdoll, state.impact = true, impact
     return true
 end

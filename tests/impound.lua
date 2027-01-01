@@ -129,6 +129,11 @@ refused(chief, "free XX 1", "gone")
 
 -- Each mistake at the counter leaves money and car alone.
 game:action(anna, "redeem 100 " .. deed.plate, "changed")
+world.deeds.database = {failed = true, write = function() end}
+local before = anna.economy.bank
+game:action(anna, order, "error")
+world.deeds.database = nil
+assert(anna.economy.bank == before and deed.impound)
 game:action(anna, "redeem 25000 XX 1", "invalid")
 approach(chief, Impound)
 game:action(chief, order, "rights")

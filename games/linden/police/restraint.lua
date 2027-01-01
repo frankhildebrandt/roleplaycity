@@ -37,10 +37,11 @@ function Restraint.allows(state, action)
     return cuffed[action] or changes[action:match("^(%l+):")] or false
 end
 
--- The same for what the key does in this very place. Hands in front still push a door handle.
-function Restraint.reaches(state, verb)
+-- The same for what the key does in this very place. Hands in front still push a door handle. Behind the back that takes
+-- a while, so it only works without the police around. Otherwise a closed door would hold somebody for good.
+function Restraint.reaches(state, verb, guarded)
     if not state.cuffs then return true end
-    return seated[verb] or moving[verb] and state.cuffs == 1 or false
+    return seated[verb] or moving[verb] and (state.cuffs == 1 or not guarded) or false
 end
 
 return Restraint

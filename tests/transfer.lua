@@ -33,6 +33,11 @@ anna.economy.bank = cents * 3
 
 -- Nothing is paid unless the driver really sets off.
 game:action(anna, "haul civic 100 " .. deed.plate, "changed")
+deeds.database = {failed = true, write = function() end}
+local before = anna.economy.bank
+game:action(anna, order, "error")
+deeds.database = nil
+assert(anna.economy.bank == before and deed.garage ~= "civic")
 game:action(anna, ("haul osttor %d %s"):format(cents, deed.plate), "invalid")
 game:action(anna, ("haul paved %d %s"):format(cents, deed.plate), "invalid")
 game:action(anna, ("haul civic %d XX 1"):format(cents), "invalid")
