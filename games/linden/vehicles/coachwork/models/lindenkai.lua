@@ -1,5 +1,6 @@
 -- The island hatchback. Every curve is a list of {place, value}: places along the car count in Z from the nose to the
--- tail, places on a profile in height. A profile tells how far the metal stays behind the widest place.
+-- tail, places on a profile in height. A profile tells how far the metal stays behind the widest place. Lamps are given
+-- by their left, lower, right and upper edge. docs/karosserie.md explains every field.
 return {
     width = 0.888, front = -1.905, rear = 1.9, corner = 0.13, low = 0.235,
     bow = {front = 0.034, rear = 0.024},
@@ -18,10 +19,8 @@ return {
     eaves = {{-0.455,1.51}, {-0.1,1.53}, {0.4,1.538}, {1,1.528}, {1.34,1.505}},
     roof = {height = 1.613, crown = 0.026, rim = 0.085},
     camber = {{-0.38,0.032}, {-0.05,0.008}, {0.35,0}, {0.85,0.008}, {1.27,0.042}},
-    -- The plane inside the doors below the belt, at the belt and below the roof. The lining lies just outside.
-    inner = {0.765, 0.74, 0.655}, lining = 0.775,
+    inner = {0.765, 0.762, 0.664}, lining = 0.775,
     mirror = {0.955, 1.062, -0.612, width = 0.148, height = 0.094}, flap = {1.5, 0.875, 0.056},
-    -- Joints and windows of the doors: Z at the sill and at the belt, Z at the belt and below the roof.
     seats = {leather = 0x704338, cloth = 0xb7784d, bench = 0.595},
     sill = 0.27, belt = 0.985, lintel = 1.5,
     doors = {{front = {-0.81,-0.81}, rear = {0.2,0.2}, pane = {-0.81,-0.362,0.2,0.2},
@@ -29,9 +28,9 @@ return {
              {front = {0.2,0.2}, rear = {0.81,0.985}, pane = {0.2,0.2,0.985,0.902},
               glass = {0.012,0.042,0.03,0.036}, round = 0.028}},
     nosepiece = {low = 0.465, split = 0.487, grille = {0.52, 0.718, 0.452}},
+    pipe = {0.52, 0.205},
     gate = {low = 0.52, lamps = 0.795, side = {{0.52,0.505}, {0.8,0.507}, {0.85,0.535}, {0.95,0.712}}},
     headlamp = {x = 0.612, y = 0.622, radius = 0.112},
-    -- Left, lower, right and upper edge of the lamps at the tail and of the indicators in the front bumper.
     taillamp = {frame = {0.533,0.575,0.742,0.775}, red = {0.546,0.655,0.729,0.762},
                 white = {0.546,0.588,0.632,0.65}, amber = {0.637,0.588,0.729,0.65}},
     bumper = {low = 0.335, high = 0.465, out = 0.115, side = 0.04, front = -1.655, rear = 1.665,

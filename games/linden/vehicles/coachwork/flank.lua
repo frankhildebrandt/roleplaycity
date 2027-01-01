@@ -16,7 +16,8 @@ local function seam(shape, line, offset, sink)
     return {low = {at(shape.low), shape.low}, high = at(shape.belt - 0.02), edge = at(shape.belt), sink = sink}
 end
 
--- The rim of a wheel arch is round above the hub and drops straight down below it.
+-- The rim of a wheel arch is round above the hub. Below it drops straight down, or away from the wheel where the
+-- column above leans over it.
 -- A column halfway between a corner and the nearest arch follows the swelling of the wing.
 local function halfway(hull, sign, corner)
     local s = hull.shape
@@ -31,7 +32,10 @@ local function arch(list, hull, sign, from, to, pieces)
         local a = -dip + t*(math.pi + 2*dip)
         local z, share = -math.cos(math.max(0, math.min(math.pi, a))), (t + (1 - math.cos(math.pi*t))/2) / 2
         local high = from + (to-from)*share
-        list[#list+1] = {low = {sign*hull.axle + s.arch.radius*z, hull.hub + s.arch.radius*math.sin(a)},
+        local foot, y = sign*hull.axle + s.arch.radius*z, hull.hub + s.arch.radius*math.sin(a)
+        local side = z < 0 and -1 or 1
+        local over = math.max(0, side*(foot-high)) * math.max(0, hull.hub-y)/(s.belt-y)
+        list[#list+1] = {low = {foot + side*over, y},
                          high = high, edge = high, sink = 0, wheel = sign*hull.axle}
     end
 end
@@ -51,7 +55,7 @@ function Flank.columns(body)
     local first, pieces = list[#list].high, body:steps(5, 2)
     for i = 1, pieces do list[#list+1] = upright(s, first + (hull.fore-first)*i/pieces) end
     list[#list+1] = halfway(hull, -1, hull.fore)
-    arch(list, hull, -1, hull.fore + 0.09, s.doors[1].front[2] - 0.03, body:steps(15, 6))
+    arch(list, hull, -1, hull.fore + 0.09, s.doors[1].front[2] - 0.03, body:steps(15, 8))
     snap(list, s.bonnet.rear)
     snap(list, s.cabin.cowl + s.cabin.post)
     for i, door in ipairs(s.doors) do
@@ -69,7 +73,7 @@ function Flank.columns(body)
     for _, column in ipairs(list) do
         column.door = not column.wheel and column.low[1] > s.doors[1].front[1] - 0.004
     end
-    arch(list, hull, 1, s.doors[#s.doors].rear[2] + 0.03, hull.aft - 0.1, body:steps(15, 6))
+    arch(list, hull, 1, s.doors[#s.doors].rear[2] + 0.03, hull.aft - 0.1, body:steps(15, 8))
     list[#list+1] = halfway(hull, 1, hull.aft)
     local last = hull:across(1, hull.flat)
     for i = 0, pieces do list[#list+1] = upright(s, hull.aft + (last-hull.aft)*i/pieces) end
@@ -111,6 +115,7 @@ local function hem(body, column)
             {z + 0.005*u, y + 0.005*v, sink = 0.004}}
 end
 
+-- Columns above a wheel leave its rim upright and lean later, so they never cross.
 function Flank.build(body, columns)
     local rows = {}
     for i, column in ipairs(columns) do
@@ -118,7 +123,8 @@ function Flank.build(body, columns)
         local list, high = heights(body, column)
         for _, step in ipairs(list) do
             local t = (step[1]-column.low[2]) / (high-column.low[2])
-            row[#row+1] = {column.low[1] + (column.high-column.low[1])*t, step[1],
+            local way = column.wheel and (t + t*t)/2 or t
+            row[#row+1] = {column.low[1] + (column.high-column.low[1])*way, step[1],
                            sink = math.max(column.sink, step[2] or 0)}
         end
         rows[i] = row

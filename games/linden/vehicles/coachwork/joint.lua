@@ -1,9 +1,9 @@
 -- The cross section of a joint between two panels: the distance from its middle and the depth below the metal. The
--- edges are bevelled, so they catch the light.
+-- edges are bevelled, so they catch the light. The floor is lacquered, because only lacquer gets a rim where a door is cut.
 local Joint = {
     full = {{-0.0065,0}, {-0.004,0.002}, {-0.004,0.009}, {0.004,0.009}, {0.004,0.002}, {0.0065,0}},
     half = {{0,0.009}, {0.004,0.009}, {0.004,0.002}, {0.0065,0}},
-    edge = 0.0065, floor = 0.009, color = 0x151b1f,
+    edge = 0.0065, floor = 0.009, color = 0x3d151b1f,
 }
 
 -- Insert a joint into a rising list of places, or a single place for a simple body.

@@ -7,8 +7,10 @@ local function panel(front, rear, bottom, belt, inner)
     return {low = inner, high = inner, {front[1], bottom, 1}, {front[2], belt[1], 0}, {rear[2], belt[2], 1}, {rear[1], bottom, 1}}
 end
 
-local function pane(front, rear, belt, top, low, high)
-    return {low = low, high = high, {front[1], belt[1], 0}, {front[2], top, 0}, {rear[2], top, 0}, {rear[1], belt[2], 0}}
+-- "rim" closes the edge of a painted frame around the glass.
+local function pane(front, rear, belt, top, low, high, rim)
+    rim = rim and 1 or 0
+    return {low = low, high = high, {front[1], belt[1], rim}, {front[2], top, rim}, {rear[2], top, rim}, {rear[1], belt[2], 0}}
 end
 
 -- The way a door opens: "hinge" around its front edge, "slide" along the side, "wing" upwards, "leaf" into the bus.
@@ -29,7 +31,7 @@ local function coach(s)
         local from, to = i > 1 and 0.003 or 0, i < #c.doors and -0.003 or 0
         local front, rear = {d.front[1] + from, d.front[2] + from}, {d.rear[1] + to, d.rear[2] + to}
         list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
-            pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.lintel, c.inner[2], c.inner[3]))
+            pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.lintel, c.inner[2], c.inner[3], true))
     end
     return list
 end

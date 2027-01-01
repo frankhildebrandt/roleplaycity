@@ -16,7 +16,8 @@ local function deck(s)
     if s.roof then
         return s.frontZ, s.lightY+(s == roadster and 0.056 or 0.114), 1.12, s.seatY+0.935
     end
-    return s.coach.front + 0.05, 0.83, 0.85, 0.985
+    if s.coach then return s.coach.front + 0.05, 0.83, 0.85, 0.985 end
+    return -1.935, 0.792, 0.95, 0.942
 end
 
 -- Crumple the leading lip first. The main buckle runs diagonally back towards the driver's side.

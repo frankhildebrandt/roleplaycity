@@ -1,5 +1,7 @@
+local curve = require("games.linden.vehicles.coachwork.curve")
 -- Panels that meet without a joint share a line but not every corner on it. A narrow strip of the same paint just
--- below the metal keeps daylight out of the hairlines between them. The lining of the cabin has strips of its own.
+-- below the metal keeps daylight out of the hairlines between them. The lining of the cabin has strips of its own, and
+-- a body with few corners needs wider ones beside the bonnet and the tailgate.
 local depth, behind, lining = 0.002, 0.031, 0x3c4549
 
 return function(body)
@@ -17,8 +19,8 @@ return function(body)
     end
     local top = hull.top(s.rear)
     strip("wall", body:steps(9, 3), function(t, side)
-        return hull:across(1, hull.flat) - 0.014*side, s.low + 0.02 + (top-s.low-0.02)*t
-    end, body.paint)
+        return hull:across(1, hull.flat) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
+    end, body.paint, false, body.near and depth or 0.012)
     strip("wall", 3, function(t, side)
         return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.flat-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
     end, body.paint, true)
@@ -31,7 +33,17 @@ return function(body)
         rows[i+1] = {hull:at("crown", u, 0.8, depth), hull:at("house", v, 0, depth), hull:at("house", v, 0.03, depth)}
     end
     body:grid(rows, body.paint)
-    if not body.near then return end
+    if not body.near then
+        local side = curve(s.gate.side)
+        for sign = -1, 1, 2 do
+            local low, high = sign < 0 and s.low or s.gate.low, hull.top(sign < 0 and s.front or s.rear)
+            strip("wall", 6, function(t, step)
+                local y = low + (high-low)*t
+                return hull:across(sign, sign < 0 and s.bonnet.front or side(y)) - 0.04*step, y
+            end, body.paint, false, 0.012)
+        end
+        return
+    end
     local function pillar(low, high, top)
         strip("house", 3, function(t, side)
             return hull:locate(low + (high-low)*t + 0.008*side, s.belt + (top-s.belt)*t)

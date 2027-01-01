@@ -1,3 +1,4 @@
+local coachwork = require("games.linden.vehicles.coachwork.mounts")
 -- Where the parts of the workshop meet each body, in garage order without the cycles. All sizes are in metres, +X is
 -- the right side and -Z the nose.
 --
@@ -9,15 +10,10 @@
 -- arch   distance of the wings from the middle above the front and rear wheels
 -- ends   distance of both bumpers from the middle
 -- pipe   distance of the tailpipes from the middle and their height
+--
+-- A body from the coachwork works all of this out from its own curves.
 return {
-    [1] = {
-        edge = {{0, 1.585, 1.37}, {0.4, 1.585, 1.37}, {0.62, 1.577, 1.365}, {0.72, 1.556, 1.345}},
-        skirt = {{0, 0.266, -2.001}, {0.55, 0.266, -2.001}, {0.8, 0.26, -1.985}, {0.872, 0.25, -1.9},
-            {0.888, 0.244, -1.8}, {0.888, 0.244, -1.655, gap = true}, {0.897, 0.198, -0.815}, {0.897, 0.198, 0},
-            {0.897, 0.198, 0.815, gap = true}, {0.888, 0.244, 1.655}, {0.888, 0.244, 1.8}, {0.872, 0.25, 1.9},
-            {0.8, 0.26, 1.985}, {0.55, 0.266, 2.001}, {0, 0.266, 2.001}},
-        arch = {0.895, 0.895}, ends = 2.022, pipe = {0.52, 0.25},
-    },
+    [1] = coachwork(require("games.linden.vehicles.chassis")),
     [2] = {
         edge = {{0, 1.484, 1.36}, {0.4, 1.484, 1.36}, {0.62, 1.482, 1.355}, {0.69, 1.474, 1.34}},
         skirt = {{0, 0.156, -1.933}, {0.55, 0.15, -1.933}, {0.7, 0.158, -1.928}, {0.793, 0.164, -1.914},

@@ -1,5 +1,4 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
-local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
 local black, chrome, mirror, steel = 0x1a2023, 0xc9ced0, 0x93a9ae, 0x6f7679
 -- Everything that is screwed on: mirrors, handles, strips, the tank flap, the vents and the exhaust.
@@ -52,7 +51,7 @@ local function stripe(body, flank)
             local u = column.low[1] + (column.edge-column.low[1])*0.72
             local y = hull.crease(select(2, hull:plan(u))) - 0.032
             local function at(h, depth) return hull:at("wall", u, y+h, depth) end
-            rows[#rows+1] = {at(-0.0085,0.001), at(-0.0065,-0.0035), at(0.0065,-0.0035), at(0.0085,0.001)}
+            rows[#rows+1] = {at(-0.0085,0.003), at(-0.0065,-0.006), at(0.0065,-0.006), at(0.0085,0.003)}
         end
     end
     flush()
@@ -79,7 +78,7 @@ local function flap(body)
         for i, p in ipairs(Outline.circle(z, y, radius, 18)) do points[i] = body.hull:at("wall", p[1], p[2], depth) end
         body:fill(points, color, false, true)
     end
-    disc(r, -0.0008, Joint.color)
+    disc(r, -0.0008, black)
     disc(r-0.004, -0.0018, body.paint)
 end
 
@@ -93,13 +92,12 @@ local function vents(body)
     end
 end
 
--- Plates hang on brackets, so they stay in place when a lamp or a letter is too far away to be drawn.
+-- Plates hang on brackets, and stay light when the letters are too far away to be drawn.
 local function plates(body)
     local s, g = body.spec, body.g
     g:box(0, s.plateY, s.frontZ+0.012, 0.53, 0.122, 0.02, black)
     g:box(0, s.plateRear, s.rearZ-0.008, 0.53, 0.122, 0.014, black)
     g:box(0, s.plateRear+0.08, s.rearZ+0.006, 0.3, 0.02, 0.03, chrome)
-    if body.near then return end
     g:box(0, s.plateY, s.frontZ+0.002, 0.52, 0.116, 0.004, 0xfff8de)
     g:box(0, s.plateRear, s.rearZ-0.001, 0.52, 0.116, 0.004, 0xfff8de)
 end
@@ -117,8 +115,10 @@ function Fittings.build(body, flank)
     handles(body)
     flap(body)
     vents(body)
-    body.g:tube(0.52,0.205,1.3, 0.52,0.205,1.9, 0.023,0.023,10,steel)
-    body.g:tube(0.52,0.205,1.899, 0.52,0.205,1.901, 0.019,0.019,10,0x0c1013)
+    local x, y = unpack(body.shape.pipe)
+    local z = body.shape.rear
+    body.g:tube(x,y,1.3, x,y,z, 0.023,0.023,10,steel)
+    body.g:tube(x,y,z-0.001, x,y,z+0.001, 0.019,0.019,10,0x0c1013)
 end
 
 return Fittings
