@@ -15,9 +15,15 @@ local function percent(n, bottle)
     return math.max(1, value)
 end
 
--- The way of walking and the effect share one symbol.
+-- The way of walking and the effect share one symbol. An unknown one must not pass for another pair.
 local walks = 6
 assert(walks*(#Influence + 1) <= 64)
+
+local function pose(state)
+    local walk, effect = state.walk or 1, state.influence or 0
+    assert(walk >= 1 and walk <= walks and effect <= #Influence, "Unknown pose")
+    return symbols[walk - 1 + walks*effect]
+end
 
 -- Two percentage gauges, a missing bottle and three vertical stroke states fit in three symbols.
 -- A swimmer replaces the ordinary pose. Dry gear and recovering breath can accompany any pose.
@@ -28,8 +34,7 @@ function Codec.encode(state)
     local value = ((state.stroke or 0) + 1)*128*128 + tank*128 + air
     local meters = ":" .. symbols[floor(value/4096)] .. pair(value%4096)
     if not state.depth then return meters end
-    local pose = (state.walk or 1) - 1 + walks*(state.influence or 0)
-    return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[pose] .. symbols[KCPD.pack(state)]
+    return meters .. pair(floor(state.depth*100 + 0.5)) .. pose(state) .. symbols[KCPD.pack(state)]
 end
 
 -- Consume a water suffix before decoding the optional land posture.
