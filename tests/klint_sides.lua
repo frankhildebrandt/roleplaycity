@@ -1,6 +1,8 @@
--- No converted ground floor shows a blind wall to the street, from the doorstep to the skyline.
+-- No converted ground floor, hotel or public building shows a blind wall to the street, from the doorstep to the skyline.
 local Game = require("games.linden")
+local Civic = require("games.linden.klint.civic")
 local Community = require("games.linden.klint.community")
+local Hotels = require("games.linden.klint.hotels")
 local Salons = require("games.linden.klint.salons")
 local M = require("games.linden.scenery.materials")
 local bounds = require("games.linden.klint.plan").bounds
@@ -24,8 +26,19 @@ local function glazed(cell,house,draw)
     end
 end
 
-local houses,salons,planters = 0,0,0
+-- Casa del Sol stands 34 cm beside its neighbour and keeps its closed walls.
+local civic = {}
+for _,s in ipairs(require("games.linden.klint.civic.sites")) do
+    if s.rooms~="shelter" then civic[world.grid:at(s.x,s.z)] = s end
+end
+
+local houses,salons,halls,planters = 0,0,0,0
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+    local hall = cell.hotel or civic[cell]
+    if hall then
+        halls = halls+1
+        glazed(cell,hall,cell.hotel and Hotels.draw or Civic.draw)
+    end
     if cell.salonHouse then
         salons = salons+1
         glazed(cell,cell.salonHouse,Salons.draw)
@@ -40,5 +53,5 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         assert(not world:blocked(x,item.z,Game.radius),("Planter blocks the walk at %.1f / %.1f"):format(item.x,item.z))
     end
 end)
-print(("Klint · windows along %d side streets, %d planters"):format(houses+salons,planters))
-assert(houses==15 and salons==6 and planters>=15)
+print(("Klint · windows along %d side streets, %d planters"):format(houses+salons+halls,planters))
+assert(houses==15 and salons==6 and halls==5 and planters>=15)

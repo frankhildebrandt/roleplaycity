@@ -1,5 +1,7 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
+local Frame = require("games.linden.scenery.city.frame")
+local base = require("games.linden.klint.hotels.base")
 local Crowns = require("games.linden.klint.towers.crowns")
 local Designs = require("games.linden.klint.towers.designs")
 local District = require("games.linden.klint.towers.district")
@@ -96,6 +98,7 @@ return function(g,cell,s,detail,fine)
     local roof = s.h-0.39
     tower(k,s,roof)
     if detail<2 then crown(k,s,roof) end
+    base(Frame.new(g,cell,s,detail),s)
     if detail>=2 then return end
     local z = -s.d/2
     k:box(0,3.4,z-0.93,9.82,0.85,2.09,s.tint)

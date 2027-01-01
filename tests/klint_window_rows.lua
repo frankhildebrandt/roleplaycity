@@ -150,10 +150,12 @@ for _,b in ipairs(oldHouses) do
 end
 assert(breakers.villa==85 and breakers.apartments==20)
 
--- Most windows of a hotel still show a guest room.
+-- Most windows above the lobby of a hotel still show a guest room.
 for _,s in ipairs(Sites) do
     local guests,all = 0,0
     local _,panes = check(function(detail) shell(mesh,{x=0,z=0},s,detail) end,3)
-    for _,color in pairs(panes) do all,guests = all+1,guests+(motif(color)==9 and 1 or 0) end
-    assert(guests>all*0.6,s.name)
+    for spot,color in pairs(panes) do
+        if not spot:find(":1.98:",1,true) then all,guests = all+1,guests+(motif(color)==9 and 1 or 0) end
+    end
+    assert(guests>all*0.6,("%s · %d of %d"):format(s.name,guests,all))
 end
