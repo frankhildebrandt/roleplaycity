@@ -67,7 +67,7 @@ local function skin(mesh, slack)
         for y = 0.2513, 0.77, 0.0531 do
             local lamp = (x-shape.headlamp.x)^2 + (y-shape.headlamp.y)^2 < (shape.headlamp.radius+0.01)^2
             local grille = shape.nosepiece.grille
-            local opening = x < grille[3]+0.01 and y > grille[1]-0.01 and y < grille[2]+0.01
+            local opening = x < grille.half+0.01 and y > grille.low-0.01 and y < grille.high+0.01
             if not lamp and not opening then
                 closed(mesh, slack, 3, -1, x, y, -hull:wall(hull:across(-1, x), y)[3])
             end

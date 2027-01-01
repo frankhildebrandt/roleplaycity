@@ -5,8 +5,8 @@ local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
 --
 -- wall    along the plan from the middle of the nose around the side to the middle of the tail, and the height
 -- crown   the same way along the plan, and 0 to 1 from the top of the wall over its rounded edge
--- deck    X and Z on the bonnet
--- house   around the cabin from 0 at the windscreen over 2 to 3 at the side to 5 at the tailgate, and 0 to 1 upwards
+-- deck    X and Z on the bonnet and the boot
+-- house   around the cabin from 0 at the windscreen over 2 to 3 at the side to 5 at the rear window, and 0 to 1 upwards
 -- brow    the same way around the cabin, and 0 to 1 over the rounded edge of the roof
 -- roof    X and Z
 local Hull = {}
@@ -21,7 +21,9 @@ function Hull.new(spec)
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
-    hull.heel, hull.toe = hull.aft - shape.cabin.heel[1], hull.aft + hull.bend + shape.cabin.heel[2]
+    hull.reach = shape.gate.reach or hull.flat      -- where the flank takes over from the tail
+    if shape.boot then hull.heel = shape.boot.heel
+    else hull.heel, hull.toe = hull.aft - shape.cabin.heel[1], hull.aft + hull.bend + shape.cabin.heel[2] end
     return hull
 end
 
@@ -100,11 +102,11 @@ local function ledge(hull, u)
     return low, low[1] - nx*reach, low[3] - nz*reach, nx, nz
 end
 
--- The upper edge of the wall, and the edge of the bonnet or the cabin that the rounded edge leads to. Under the rear
--- pillar it runs in a wider bend than the corner of the wall.
+-- The upper edge of the wall, and the edge of the bonnet, the boot or the cabin that the rounded edge leads to. Under
+-- the rear pillar of a hatchback it runs in a wider bend than the corner of the wall.
 function Hull:rim(u)
     local low, x, z, nx, nz = ledge(self, u)
-    if u > self.heel and u < self.toe then
+    if not self.shape.boot and u > self.heel and u < self.toe then
         local a = (u-self.heel) / (self.toe-self.heel) * pi/2
         local _, side, from = ledge(self, self.heel)
         local _, rear, to = ledge(self, self.toe)
@@ -132,9 +134,22 @@ function Hull:crown(u, t)
 end
 
 function Hull:deck(x, z)
-    local s = self.shape.bonnet
-    local rise = z < s.rear and s.crown * (1 - (x/s.half)^2) or 0
+    local front, rear = self.shape.bonnet, self.shape.boot
+    local lid = z < front.rear and front or rear and z > rear.front and rear
+    local rise = lid and lid.crown * math.max(0, 1 - (x/lid.half)^2) or 0
     return {x, self.hood(z) + rise, z}
+end
+
+-- The foot of the rear pillar and the rear window in front of a boot. The pillar leaves the edge of the wall in a bend.
+local function notch(self, v)
+    local foot = self.shape.boot.window
+    local x, z = (5-v)*foot[1], foot[2]
+    if v < 4 then
+        local _, side = self:rim(self.heel)
+        local a = (v-3) * pi/2
+        x, z = lerp(foot[1], side[1], cos(a)), lerp(self.heel, z, sin(a))
+    end
+    return self:deck(x, z)
 end
 
 -- The foot of the cabin. The windscreen stands on a straight line, the rest on the edge of the wall.
@@ -147,6 +162,7 @@ function Hull:foot(v)
         local a = (v-1) * pi/2
         return {x + s.post*sin(a), lerp(s.base, side[2], v-1), s.cowl + s.post*(1 - cos(a))}
     end
+    if v > 3 and self.shape.boot then return notch(self, v) end
     local u
     if v <= 3 then u = lerp(s.cowl + s.post, self.heel, v-2)
     elseif v <= 4 then u = lerp(self.heel, self.toe, v-3)
@@ -182,9 +198,24 @@ function Hull:house(v, t)
     return {p[1] + bulge*share*nx, p[2], p[3] + bulge*share*nz}
 end
 
+-- The upper edge of the doors. With a "rail" it keeps this distance below the edge of the roof.
+function Hull:lintel(z)
+    local s = self.shape
+    return s.rail and self.eaves(z) - s.rail or s.lintel
+end
+
+-- Bend a height above the belt with the upper edge of the doors.
+local function bent(self, z, y)
+    local s, top, edge = self.shape, self:lintel(z), self.eaves(z)
+    if y <= s.belt or top == s.lintel then return y end
+    if y <= s.lintel then return lerp(s.belt, top, (y-s.belt) / (s.lintel-s.belt)) end
+    return lerp(top, edge, (y-s.lintel) / (edge-s.lintel))
+end
+
 -- Where a place on the side of the cabin, given by Z and the height, lies on its way around.
 function Hull:locate(z, y)
     local s, v = self.shape.cabin, 2.5
+    y = bent(self, z, y)
     local from, to = s.cowl + s.post, self.heel
     local first, last = s.front + s.bend, s.rear - s.bend
     local t
@@ -196,7 +227,7 @@ function Hull:locate(z, y)
     return v, t
 end
 
--- The same for a place on the windscreen (-1) or the tailgate (1), given by X and the height.
+-- The same for a place on the windscreen (-1) or the rear window (1), given by X and the height.
 function Hull:pane(sign, x, y)
     local v = sign < 0 and 1 or 4
     local low, high = self:foot(v), self:head(v)

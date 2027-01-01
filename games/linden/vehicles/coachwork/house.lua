@@ -56,9 +56,9 @@ local function window(body, outer, glass, place, flat)
     body:ring("house", frame, lining)
 end
 
--- Loops of a joint around the shape of a door. Only the named edges have one.
+-- Loops of a joint around the shape of a door. Only the named edges have one. Without edges there is a single loop.
 local function jointed(body, shape, edges, pieces, place, open, outward)
-    if not body.near then return {place(Outline.round(shape, 0, 0, body.bends, pieces, open))} end
+    if not (body.near and edges) then return {place(Outline.round(shape, 0, 0, body.bends, pieces, open))} end
     local loops = {}
     for k, step in ipairs(Joint.half) do
         local margins = {}
@@ -166,13 +166,15 @@ local function around(from, to, pieces)
     return loops
 end
 
--- The rear pillar reaches around the corner to the tailgate, which carries the window.
+-- The rear pillar reaches around the corner to the rear window. The tailgate of a hatchback carries this window and has
+-- a joint around it.
 local function tail(body)
     local s, hull = body.shape, body.hull
-    local q, g = s.quarter, s.hatch
+    local q, g, foot = s.quarter, s.hatch, hull:foot(4)[2]
+    local edges = not s.boot and {true,true,false}
     local side, rear = locator(body), locator(body, 1)
     local pieces = body.near and {5,3,5} or {2,1,2}
-    local shape = {{0,g.top}, {-g.head,g.top}, {-g.foot,s.belt-0.001}, {0,s.belt-0.001}}
+    local shape = {{0,g.top}, {-g.head,g.top}, {-g.foot,foot}, {0,foot}}
     local function two(loop)
         local part = {}
         for _, p in ipairs(loop) do
@@ -180,8 +182,8 @@ local function tail(body)
         end
         return part
     end
-    local joint = jointed(body, shape, {true,true,false}, pieces, rear, true)
-    local outside = jointed(body, shape, {true,true,false}, pieces, rear, true, true)
+    local joint = jointed(body, shape, edges, pieces, rear, true)
+    local outside = jointed(body, shape, edges, pieces, rear, true, true)
     local outer = {}
     local height = hull.eaves(q[3])
     local top = side({{q[3],height}})[1][1]

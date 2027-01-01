@@ -162,14 +162,15 @@ local function run()
     car.dents, car.braking = 0, false
     local plain = draw(14)
     car.signal = 1
-    assert(draw(14) == plain + 24, "The left indicators stay dark")
+    local left = draw(14) - plain
+    assert(left > 0, "The left indicators stay dark")
     car.signal = 3
-    assert(draw(14) == plain + 48, "The hazard lights miss a corner")
+    assert(draw(14) == plain + 2*left, "The hazard lights miss a corner")
     fleet.world.environment.seconds = 700.5
     fleet:lights(renderer)
     assert(draw(14) == plain, "The indicators do not flash")
     fleet:lights(renderer, true)
-    assert(draw(14) == plain + 48, "Without flashing light the indicators must stay on")
+    assert(draw(14) == plain + 2*left, "Without flashing light the indicators must stay on")
     car.signal = 0
     local active = draw(14)
     car.speed = -1

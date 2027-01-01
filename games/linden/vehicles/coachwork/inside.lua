@@ -12,13 +12,14 @@ end
 local function walls(body)
     local s, hull = body.shape, body.hull
     local x, rows, count = s.lining, {}, body:steps(24, 8)
-    local from, to = s.cabin.cowl + s.cabin.post, hull.aft - 0.05
+    local from, to = s.cabin.cowl + s.cabin.post, s.boot and hull.heel or hull.aft - 0.05
     for i = 0, count do
         local z = from + (to-from)*i/count
-        local v = 2 + i/count * (to-from)/(hull.aft-from)
+        local v = 2 + i/count * (s.boot and 1 or (to-from)/(hull.aft-from))
         rows[i+1] = {{x,skirting(hull, z, (to-from)/count),z}, {x,s.belt-0.03,z}, hull:at("house", v, 0, 0.034)}
     end
     body:grid(rows, cloth, true)
+    if s.boot then return end
     local edge = {}
     for i = 0, 4 do
         local v = 5 - i/4*1.4
@@ -42,10 +43,10 @@ function Inside.build(body)
     local s, g = body.shape, body.g
     walls(body)
     if body.near then pillar(body) end
-    g:box(0, 0.55, 1.175, 2*s.arch.rear - 0.03, 0.62, 0.02, dark)
+    g:box(0, 0.55, s.seats.bench[3] + 0.315, 2*s.arch.rear - 0.03, 0.62, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
-    g:box(0, 0.235, 0, 0.94, 0.11, -2*s.front - 0.28, dark)
-    g:box(0, 0.214, 0, 2*s.width - 0.17, 0.05, sill, dark)
+    g:box(0, s.low, 0, 0.94, 0.11, -2*s.front - 0.28, dark)
+    g:box(0, s.low - 0.021, 0, 2*s.width - 0.17, 0.05, sill, dark)
 end
 
 return Inside

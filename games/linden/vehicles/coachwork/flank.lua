@@ -74,8 +74,12 @@ function Flank.columns(body)
         column.door = not column.wheel and column.low[1] > s.doors[1].front[1] - 0.004
     end
     arch(list, hull, 1, s.doors[#s.doors].rear[2] + 0.03, hull.aft - 0.1, body:steps(15, 8))
+    if s.boot then
+        snap(list, s.boot.heel)
+        snap(list, s.boot.front - body:steps(Joint.edge, 0))
+    end
     list[#list+1] = halfway(hull, 1, hull.aft)
-    local last = hull:across(1, hull.flat)
+    local last = hull:across(1, hull.reach)
     for i = 0, pieces do list[#list+1] = upright(s, hull.aft + (last-hull.aft)*i/pieces) end
     return list
 end
