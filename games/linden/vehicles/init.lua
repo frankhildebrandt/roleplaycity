@@ -17,6 +17,7 @@ local Access = require("games.linden.vehicles.access")
 local Boarding = require("games.linden.vehicles.boarding")
 local Hinges = require("games.linden.vehicles.doors.hinges")
 local Shift = require("games.linden.jobs.shift")
+local Locks = require("games.linden.vehicles.locks")
 local Fleet = {drawDamage = require("games.linden.vehicles.damage").draw}
 Fleet.__index = Fleet
 local radius, reach = 0.32, 2.5
@@ -29,7 +30,7 @@ function Fleet:add(id, kind, pose, yaw)
         display = pose.display,
         yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
         energy = 1, damage = 0, dents = 0, doors = 0, dirt = 0, gear = 0, rpm = 0, boost = 0, nitro = 1,
-        braking = false, signal = 0,
+        braking = false, signal = 0, off = false, locked = false,
     }
     Tuning.apply(car, Tuning.stock)
     self.list[id] = car
@@ -80,9 +81,10 @@ local function entitled(car, player)
 end
 
 -- Which seat a player next to the car gets: the wheel if it is free, otherwise the next door. Nobody boards a car that
--- lies on its side. Without a seat, tell whether a door jams.
+-- lies on its side. Without a seat, tell whether the car is "locked" or a door jams.
 local function vacancy(car, player)
     if car.tumbling then return end
+    if car.locked then return nil, "locked" end
     local own, jams = entitled(car, player), false
     if not car.driver and own and door(car, player) < math.huge then
         local entry
@@ -105,7 +107,7 @@ local function approach(car, player)
     return math.min(door(car, player), side)
 end
 
--- Return the closest car, the seat it offers, whether its door jams, and the entrance. An overturned car offers no seat,
+-- Return the closest car, the seat it offers, why its door stays shut, and the entrance. An overturned car offers no seat,
 -- but anybody can set it up again. Never redirect an interaction with a full car to a different car beside it.
 function Fleet:nearest(player)
     local state = player.state
@@ -165,7 +167,7 @@ end
 local function park(fleet, car)
     car.steer, car.shift = 0, nil
     car.gear, car.rpm, car.slip, car.suspension = 0, 0, 0, nil
-    car.braking, car.signal = false, 0
+    car.braking, car.signal, car.off = false, 0, false
     car.burning, car.clock = false, nil
     if car.tumbling then fleet.loose[car] = true
     else car.speed, car.vx, car.turn = 0, nil, nil end
@@ -207,6 +209,7 @@ function Fleet:use(player, players)
     player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor or 0}, nil
     Access.enter(self, car, player, entry)
     Riders.board(car, player, place)
+    if place == 1 then Locks.take(car, player) end
     seat(car, player)
     return true
 end
@@ -272,7 +275,7 @@ function Fleet:draw(renderer, camera, shadow, lod, grime)
     require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod, grime)
 end
 
--- Submit the lamps of all occupied cars and the light below them once per frame, before any pass is drawn. Whoever avoids
+-- Submit the lamps of all running cars and the light below them once per frame, before any pass is drawn. Whoever avoids
 -- flashing light sees indicators that stay on.
 function Fleet:lights(renderer, steady)
     self.lit = steady or Blinkers.lit(self.world.environment)
@@ -280,7 +283,7 @@ function Fleet:lights(renderer, steady)
     local Underglow = require("games.linden.vehicles.custom.underglow")
     local lamps = self.world.environment and self.world.environment.lamps or 0
     for _, car in pairs(self.list) do
-        if car.driver then Lights.road(renderer, self.world, car) end
+        if car.driver and not car.off then Lights.road(renderer, self.world, car) end
         if car.burning then Lights.flame(renderer, car) end
         if lamps > 0 and Underglow.lit(car) then Underglow.light(renderer, car, clock.now(), 9 * lamps) end
     end

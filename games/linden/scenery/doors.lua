@@ -87,7 +87,7 @@ local function panel(door, leaf)
         g:upload()
         return g
     end
-    glazing(g, w, bottom, h, rail, opaque and paint or door.tint or clear)
+    glazing(g, w, bottom, h, rail, opaque and paint or door.tint or door.style == "entry" and Materials.glazing or clear)
     if door.style == "clinic" then
         band(g, w - 0.18, 1.266, 0.2, 0.024, metal)
         for _, y in ipairs({1.101, 1.426}) do band(g, w - 0.18, y, 0.024, 0.024, 0xf3e7d2) end

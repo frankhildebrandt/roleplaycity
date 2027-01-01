@@ -1,7 +1,7 @@
 local Figure = require("tests.animation_figure")
 local Game = require("games.linden.client")
 local moment = require("tests.idle_moment")
-local flat = {height = function() return 0 end}
+local flat = {height = function() return 0 end, solids = function() return false end}
 local joints = {"head", "pelvis", "upperarm_l", "lowerarm_l", "hand_l", "middle_03_l", "upperarm_r", "lowerarm_r", "hand_r",
                 "middle_03_r", "calf_l", "foot_l", "calf_r", "foot_r"}
 

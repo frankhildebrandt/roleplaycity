@@ -8,9 +8,9 @@
 > fürs Handgelenk und einen grünen Tropfen für den ersten Tanz.
 
 Molenbruch ist die fiktive Schmuckwerkstatt dieser Runde. Die Brillen kommen
-aus den vier [Lindenholmer Optikwerkstätten](brillen.md). Mit **K** öffnest
+aus den vier [Lindenholmer Optikwerkstätten](brillen.md). Mit **E** öffnest
 du im [Laden](kleidung.md#einkaufen) die Ständer. Nach dem Bezahlen findest du
-die Stücke über **I** in deinem Kleiderschrank.
+die Stücke über **P** in deinem Kleiderschrank.
 
 ## Was passt zu meiner Rolle?
 

@@ -12,8 +12,8 @@ local function header(ui, l, fonts)
     overlay.clear(0x0d2028)
     overlay.glow(l.w*.17, l.h*.08, l.w*.82, l.h*.87, 0x48217772)
     overlay.glow(l.w*.94, l.h*.94, l.w*.52, l.h*.71, 0x30245061)
-    Panel.button(fonts.bold, l.switch, "B   Garderobe", false, l.small)
-    Panel.button(fonts.bold, l.close, "I   Schließen", false, l.small)
+    Panel.button(fonts.bold, l.switch, "P   Kleidung", false, l.small)
+    Panel.button(fonts.bold, l.close, "Tab   Schließen", false, l.small)
     for i, area in ipairs(l.tabs) do
         local selected, hot = i == ui.tab, Panel.hit(area, input.position())
         if hot then overlay.rect(area.x, area.y, area.w, area.h, 6, 0x28484f) end

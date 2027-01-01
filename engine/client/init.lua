@@ -48,6 +48,7 @@ function Client.new(game, config, devices)
     }, Client)
     if loading then loading:pulse() end
     self.dispatch = function(action) self:action(action) end
+    self.ground = style.storey and function(player, x, z) return style.storey(world, player):height(x, z) end
     self.hud = style.hud.new(fonts, self.dispatch, config)
     if style.sound and not config.hidden then self.sound = style.sound.new() end
     if style.settings then
@@ -77,13 +78,13 @@ end
 
 function Client:action(action)
     local me = self.session.players[self.session.id]
-    if action == "use" and me and self.style.editorAt and self.style.editorAt(self.world, me, self.session) then
-        action = "editor"
+    if action == "use" and me and self.style.service then
+        action = self.style.service(self.world, me, self.session) or action
     end
     if action == "editor" and me and self.style.locker and self.style.locker(me) then
         self.session:action("duty")
     elseif action == "editor" and me and me.state and me.state.duty then
-        if self.session.inbox then self.session.inbox:notify("Im Dienst", "K in deiner Umkleide für Zivilkleidung") end
+        if self.session.inbox then self.session.inbox:notify("Im Dienst", "E in deiner Umkleide für Zivilkleidung") end
     elseif action == "gestures" and self.gestures and me then
         self.gestures:open(me)
     elseif action == "settings" and self.settings then
@@ -101,11 +102,11 @@ function Client:action(action)
         self.camera.first = not self.camera.first
     elseif self.hud and self.hud.screens and self.hud.screens[action] then
         if self.session.players[self.session.id] then self.hud:launch(action, self.style.view(self)) end
-    elseif (action == "editor" or action == "sheet") and self.editor then
-        if me then
+    elseif (action == "editor" or action == "sheet" or action == "pockets") and self.editor then
+        if me and (action ~= "pockets" or self.editor.economy) then
             if self.hud and self.hud.dismiss then self.hud:dismiss() end
             local ink = self.session.inbox and self.session.inbox.ink
-            self.editor:open(me, action == "sheet", ink and ink[me.id])
+            self.editor:open(me, action ~= "editor", ink and ink[me.id], action == "pockets")
         end
     else
         self.session:action(action)
@@ -141,7 +142,7 @@ function Client:poll(dt)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
-    self.actors:update(session.players, dt, session.tick)
+    self.actors:update(session.players, dt, session.tick, self.ground)
     if self.style.avatar and self.style.avatar.prepare then
         local visible = self.actors.visible
         if visible[session.id] then self.style.avatar.prepare(visible[session.id], true) end

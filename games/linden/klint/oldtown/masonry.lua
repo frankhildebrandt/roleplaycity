@@ -17,6 +17,12 @@ function Masonry.pier(k,x,y,z,w,h,depth,color)
     end
 end
 
+-- Place and width of a pier at the end of an elevation. It reaches as far past the wall as the pier around the corner
+-- stands out, so no notch is left between the two.
+function Masonry.corner(span,w,depth)
+    return (span-w+depth)/2, w+depth
+end
+
 -- A continuous ledge casts a shadow below an entire row without hidden end faces.
 function Masonry.ledge(k,x,y,z,w,h,depth,color)
     local a,b = x-w/2,x+w/2

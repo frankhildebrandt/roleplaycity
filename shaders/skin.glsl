@@ -97,7 +97,6 @@ float pores() {
 vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     float nl = dot(n, l);
     vec3 diffuse = received(n, l);
-    if (skinDepth == 0.0) diffuse += vec3(0.55, 0.12, 0.08) * tint.b * max(0.0, -nl) * (1.0 - max(0.0, dot(n, v)));
     float nh = max(0.0, dot(n, normalize(v + l)));
     float wet = secondary.y * (1.0 - matte) + gleam;
     float oil = secondary.x * (1.0 - matte) + gleam;

@@ -1,20 +1,21 @@
 local Panel = require("games.linden.ui.panel")
 
--- What E does at a car or in one. The driver of an upright car reads the instruments instead.
+-- What F does at a car or in one. The driver of an upright car reads the instruments instead.
 local function guidance(view)
     local me, fleet = view.me, view.world and view.world.vehicles
     if not me or not me.state or not fleet then return end
     local car = me.state.car and fleet.list[me.state.car]
     if car then
         local idle = car.speed == 0 and (car.driver ~= me.id or car.tumbling)
-        return idle and "E   ·   Aussteigen"
+        return idle and "F   ·   Aussteigen"
     end
     local seat, jams
     car, seat, jams = fleet:nearest(me)
     if not car or view.inbox and view.inbox.rental == car.id and seat then return end
+    if jams == "locked" then return "Abgeschlossen   ·   Mit Schlüssel L" end
     if jams then return "Die Tür klemmt" end
-    if not seat then return "E   ·   Wieder auf die Räder stellen" end
-    return (seat == 1 and "E   ·   Einsteigen   /   " or "E   ·   Mitfahren   /   ") .. car.spec.name
+    if not seat then return "F   ·   Wieder auf die Räder stellen" end
+    return (seat == 1 and "F   ·   Einsteigen   /   " or "F   ·   Mitfahren   /   ") .. car.spec.name
 end
 
 return function(view, fonts)

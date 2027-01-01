@@ -5,12 +5,12 @@ local Influence = require("games.linden.influence.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
-local Posture = {maxCar = 78}
+local Posture = {maxCar = 127}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
 -- the hand timer for grip strength. Unmounted poses retain their original encoding.
-local stride, activities = 65536, 8
+local stride, activities = 65536, 9
 assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
 
 -- A watch lasts only 1.85 seconds and is never active during a gesture. Use its unreachable

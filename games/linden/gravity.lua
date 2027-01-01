@@ -1,5 +1,8 @@
+local Climbing = require("games.linden.climbing")
+local Footing = require("games.linden.footing")
 local Levels = require("games.linden.levels")
 local Gravity = {}
+local max = math.max
 local acceleration, launch, hard = 9.81, 3.8, 6.5
 
 local function fall(player, impact)
@@ -14,7 +17,7 @@ end
 -- stays where they are.
 function Gravity.strike(world, player, vx, vz)
     local state = player.state
-    if vx*vx + vz*vz < 9 or state.ragdoll or state.sitting or state.bed or state.climb or player.flight
+    if vx*vx + vz*vz < 9 or state.ragdoll or state.sitting or state.bed or state.climb or player.climbing or player.flight
         or player.admin and player.admin.immortal then return false end
     if state.carry and world.props then world.props:leave(player) end
     local speed = math.sqrt(vx*vx + vz*vz)
@@ -33,13 +36,16 @@ local function stand(world, player)
     return true
 end
 
-function Gravity.action(world, player, action)
+-- The same key climbs what stands in front and jumps in the open, also from the top of an obstacle.
+function Gravity.action(world, player, action, radius)
     local state = player.state
     if state.ragdoll then return action == "fall" and not player.down and stand(world, player) end
-    if state.sitting or state.bed or state.device or state.carry or state.lift or state.activity then return false end
+    if state.sitting or state.bed or state.device or state.carry or state.activity then return false end
+    if action == "jump" and Climbing.start(world, player, radius) then return true end
+    if state.lift and not player.perched then return false end
     if action == "fall" then return fall(player) end
     if action == "jump" then
-        player.vertical, state.lift = launch, 0
+        player.vertical, state.lift, player.perched = launch, state.lift or 0, nil
         return true
     end
     return false
@@ -51,8 +57,9 @@ function Gravity.recover(world, player, dt)
     if player.down <= 0 then stand(world, player) end
 end
 
--- Track height over the walking surface, excluding the height of stairs from the initial velocity.
-function Gravity.step(world, player, lastY, dt)
+-- Track height over the walking surface, excluding the height of stairs from the initial velocity. The top of an
+-- obstacle carries as well.
+function Gravity.step(world, player, lastY, dt, radius)
     local state = player.state
     local layer = Levels.view(world, state.floor)
     local floor = layer:height(player.x, player.z)
@@ -60,8 +67,19 @@ function Gravity.step(world, player, lastY, dt)
     if not state.lift and delta < 0.29 then return end
     local speed = (player.vertical or 0) - acceleration * dt
     local height = (state.lift or 0) + delta + (speed + 0.5 * acceleration * dt) * dt
-    if height <= 0 then
+    local top, box
+    if speed <= 0 and Footing.open(player) then
+        top, box = Footing.top(layer, player.x, player.z, radius, lastY + (state.lift or 0) + 0.05)
+    end
+    local rest = top and max(0, top - floor) or 0
+    player.perched = nil
+    if height <= rest then
         state.lift, player.vertical = nil, nil
+        if rest > 0 then
+            state.lift, player.perched = rest, true
+            Footing.raise(player, floor + rest, true)
+            Footing.settle(layer, player, box, dt, radius)
+        end
         if speed <= -hard and not (player.admin and player.admin.immortal) then
             if state.carry then world.props:leave(player) end
             fall(player, -speed)

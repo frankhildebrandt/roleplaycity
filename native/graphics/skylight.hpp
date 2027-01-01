@@ -36,6 +36,7 @@ class SkylightGrid {
     Vector3 origin() const { return pending; }
     void restart() { next = 0; }
     bool baking() const { return next < height; }
+    int remaining() const { return height - next; }
     int current() const { return active; }
     void publish(Frame& frame) const { frame.skylight = corner; }
 
@@ -70,6 +71,7 @@ class Skylight {
     Matrix begin(Vector3 focus);
     void finish();
     Vector3 origin() const { return grid.origin(); }
+    int remaining() const { return grid.remaining(); }
 
     void advance();
     void publish(Frame& frame) const;

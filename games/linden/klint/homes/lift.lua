@@ -1,9 +1,13 @@
 local Stock = require("games.linden.klint.homes.stock")
 local Lift = {}
 
+function Lift.storey(b,n)
+    return b.names and b.names[n] or tostring(n+1)
+end
+
 local function name(b,n)
     if n==0 then return "1     Eingang" end
-    local storey = b.names and b.names[n] or tostring(n+1)
+    local storey = Lift.storey(b,n)
     return ("%s     Wohnungen %sA – %s%s"):format(storey,storey,storey,string.char(64+(b.count[n] or 1)))
 end
 

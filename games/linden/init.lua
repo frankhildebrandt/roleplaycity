@@ -103,12 +103,11 @@ function Game.interaction(world, player, players)
     local site = Ladder.near(player)
     if site then return "ladder", site end
     if state.ragdoll or state.lift or state.carry or state.activity == 4 then return end
-    if state.car then return "car" end
+    if state.car then return end
     if state.bed then return "rest" end
     if state.sitting then return "stand" end
     local destination = Ferry.destination(player)
     if destination then return "ferry", destination end
-    if world.vehicles and world.vehicles:nearest(player) then return "car" end
     if (player.state.floor or 0) > 2 and not Crown.inside(player.x,player.z)
         and not Projects.height(player.state.floor,player.x,player.z)
         and not require("games.linden.klint.kcpd.site").inside(player.x,player.z) then return end
@@ -121,6 +120,24 @@ function Game.interaction(world, player, players)
         return "rest", bed
     end
     if seat then return "sit", seat end
+end
+
+-- What the keys for a vehicle do: get in or out, turn the key of the ignition, lock or unlock the doors.
+local vehicles = {
+    ride = function(world, player, players) return world.vehicles:use(player, players) end,
+    ignition = require("games.linden.vehicles.ignition").toggle,
+    latch = require("games.linden.vehicles.locks").toggle,
+}
+
+-- Get up from the ground, a bed or a seat, or end a gesture. Somebody in a car stays there.
+local function cancel(world, player, players)
+    local state = player.state
+    if state.ragdoll then return Gravity.action(world, player, "fall") end
+    if state.bed then return Rest.use(world, player, players) end
+    if state.sitting and not state.car then
+        return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
+    end
+    return Acts.cancel(player)
 end
 
 function Game.action(world, player, players, action)
@@ -139,9 +156,12 @@ function Game.action(world, player, players, action)
             return false
         end
     end
+    if player.climbing and action ~= "voice" and not destination then return false end
     if state.climb and action ~= "use" and action ~= "voice" and not destination then return false end
-    if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
+    if action == "fall" or action == "jump" then return Gravity.action(world, player, action, Game.radius) end
+    if action == "cancel" then return cancel(world, player, players) end
     if state.ragdoll then return false end
+    if vehicles[action] then return world.vehicles ~= nil and vehicles[action](world, player, players) end
     if action == "lock" then return Doors.lock(world,player,Levels.peers(player,players),Game.radius) end
     if action == "listen" or action == "talk" then
         return require("games.linden.klint.kcpd.lobby.loudspeaker").toggle(world, player, action)
@@ -188,7 +208,6 @@ function Game.action(world, player, players, action)
             return true
         end
         if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
-        if verb == "car" then return world.vehicles:use(player, players) end
         if verb == "rest" then return Rest.use(world, player, players) end
         if verb == "sit" then
             Seats.sit(player, target)

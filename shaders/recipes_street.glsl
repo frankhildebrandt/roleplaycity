@@ -1,17 +1,25 @@
-// Chips stand proud of a rough binder. A few have come loose, leaving dark, recessed pits.
-// Bake both scales once so distance filtering also averages the slopes and the roughness.
+// Broken chips of three sizes lie scattered in a rough binder, which shows between them. Chips that touched all around
+// would look like paving. A few small hollows are left where one came loose.
+// Bake all scales once so distance filtering also averages the slopes and the roughness.
 Sample asphalt(vec2 uv) {
-    float fines = fbm(uv, 17, 3, 4, 0.63), grit = noise(uv, 230, 5);
-    Cell chip = cells(warp(uv, 173, 47, 0.0026), ivec2(108), 1);
-    float face = smoothstep(0.01, 0.26, chip.boundary);
-    float pit = face * (1.0 - smoothstep(0.025, 0.085, chip.id));
-    float stone = face * smoothstep(0.045, 0.19, chip.id);
-    float tone = 0.30 + stone * (0.08 + 0.27 * chip.id * chip.id) - 0.17 * pit;
-    tone += 0.38 * (fines - 0.5) + 0.15 * (grit - 0.5);
-    float height = 0.18 + 0.32 * fines + stone * (0.22 + 0.19 * chip.id) + 0.13 * grit - 0.27 * pit;
-    float rough = 0.956 - 0.085 * stone * chip.id + 0.055 * (0.5 - fines);
+    float fines = fbm(uv, 17, 3, 4, 0.63), grit = noise(uv, 230, 5), sand = noise(uv, 410, 21);
+    float binder = 0.18 + 0.32 * fines + 0.16 * grit + 0.06 * sand;
+    float height = binder, stone = 0.0, shade = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        Cell chip = cells(warp(uv + 0.37 * float(i), 149, 47 + 7 * i, 0.0052), ivec2(176 - 37 * i), 1 + 9 * i);
+        float size = mix(0.24, 0.60, fract(chip.id * 13.7));
+        float body = step(0.34, chip.id) * smoothstep(0.0, 0.42, 1.0 - chip.radius / size);
+        float pale = fract(chip.id * 7.3);
+        height = mix(height, binder + 0.16 + 0.22 * pale, body);
+        shade = mix(shade, pale, body);
+        stone = max(stone, body);
+    }
+    float pit = smoothstep(0.77, 0.90, noise(uv, 97, 33)) * (1.0 - stone);
+    float tone = 0.30 + stone * (0.04 + 0.30 * shade * shade) - 0.15 * pit;
+    tone += 0.38 * (fines - 0.5) + 0.17 * (grit - 0.5) + 0.10 * (sand - 0.5);
+    float rough = 0.956 - 0.085 * stone * shade + 0.055 * (0.5 - fines);
     vec3 color = mix(vec3(0.16, 0.16, 0.17), vec3(0.87, 0.86, 0.83), clamp(tone, 0.0, 1.0));
-    return Sample(color, height, rough, 0.78 + 0.22 * stone - 0.30 * pit, 0.0039);
+    return Sample(color, height - 0.22 * pit, rough, 0.84 + 0.16 * stone - 0.30 * pit, 0.0039);
 }
 
 // Air pockets and occasional spalls share one set of cells. Where the cement skin wears thin,
@@ -55,7 +63,7 @@ Sample damage(vec2 uv) {
 // which rust spreads. Only the relief comes straight from here, the colours mix where the scene knows the paint.
 Sample steel(vec2 uv) {
     vec2 bent = warp(uv, 9, 811, 0.02);
-    float peel = fbm(uv, 64, 823, 3, 0.62);
+    float peel = fbm(uv, 64, 823, 5, 0.78), dust = noise(uv, 610, 887) - 0.5;
     float brush = 0.6 * field(bent, ivec2(150, 3), 829) + 0.4 * field(bent, ivec2(330, 7), 839);
     Cell flake = cells(warp(uv, 67, 853, 0.014), ivec2(34, 29), 857);
     float loose = step(0.80, flake.id) * (flake.id - 0.80) / 0.20;
@@ -66,7 +74,7 @@ Sample steel(vec2 uv) {
     Mark scrape = marks(uv, 11, 863, vec2(1.9, 0.030), 0.3, 0.35);
     float scratch = scrape.cover * step(0.70, scrape.id);
     float edge = fbm(warp(uv, 31, 877, 0.03), 13, 881, 6, 0.74);
-    float tone = 0.62 + 0.30 * (peel - 0.5) + 0.11 * (brush - 0.5) + 0.05 * blister + 0.12 * scratch;
+    float tone = 0.62 + 0.30 * (peel - 0.5) + 0.11 * (brush - 0.5) + 0.05 * blister + 0.12 * scratch + 0.07 * dust;
     float height = 0.62 + 0.17 * (peel - 0.5) + 0.05 * (brush - 0.5) + 0.12 * blister - 0.34 * chip - 0.12 * scratch;
     float rough = 0.62 + 0.12 * (brush - 0.5) + 0.26 * chip + 0.12 * scratch;
     return Sample(vec3(tone, chip, edge), height, rough, 1.0 - 0.30 * chip, 0.0030);

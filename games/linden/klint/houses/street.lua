@@ -45,6 +45,7 @@ local function residential(k, z, rough)
     k:panel(0, 1.33, z+0.13, 1.63, 2.66, iron)
     k:panel(0, 1.76, z+0.15, 1.4, 1.44, glass)
     k:box(0, 3.04, z+0.27, 2.65, 0.21, 1.16, rough and iron or stone)
+    k:box(0, 2.92, z+0.32, 0.51, 0.085, 0.14, 0x01ffca83)
     if k.detail > 0 then return end
     k:box(0.65, 1.05, z+0.21, 0.052, 0.37, 0.07, bronze)
     k:box(1.37, 1.32, z, 0.36, 0.57, 0.16, iron)
@@ -52,7 +53,6 @@ local function residential(k, z, rough)
         k:panel(1.34, 1.32+i*0.092, z+0.09, 0.2, 0.044, 0xafa38c)
         k:panel(i*0.24, 1.76, z+0.18, 0.036, 1.44, iron)
     end
-    k:box(0, 2.92, z+0.32, 0.51, 0.085, 0.14, 0x01ffca83)
 end
 
 local function streetBay(k, x, z, w, rough, tint)

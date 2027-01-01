@@ -36,11 +36,11 @@ return function(self)
     if self.bay then
         text("Bay 0"..self.bay.."   ·   Schlüssel bereit",91,25)
         text(models[self.kind].name,134,22,gold)
-        text("Neben dem Schalter einsteigen mit E.",169,16)
+        text("Neben dem Schalter einsteigen mit F.",169,16)
         text("F an der Säule   ·   Tanken und Laden inklusive",197,15,mint)
         text("Rückgabe an allen Conway-Stationen",251,18)
         text("Im goldenen Feld parken, aussteigen und am",279,15,soft)
-        text("Automaten mit F oder bei Avery mit E abschließen.",301,15,soft)
+        text("Automaten oder bei Avery mit E abschließen.",301,15,soft)
     elseif self.selecting then
         text("Mietwagen wählen",91,26)
         for i=2,4 do button(i,models[i].category,22+125*(i-2),119,118,self.kind==i) end

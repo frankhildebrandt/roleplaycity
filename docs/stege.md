@@ -1,6 +1,6 @@
 # Hafenstege auf Lindenholm
 
-Öffne mit **Tab** die [Inselkarte](insel.md) und wähle unter **Orte** einen der beiden Häfen.
+Öffne mit **M** die [Inselkarte](insel.md) und wähle unter **Orte** einen der beiden Häfen.
 Du kannst jeden Steg in beiden Richtungen begehen. Auf der Treppe und dem 1,80 m tiefen
 Zwischenpodest gelten die normalen Gehtasten. Am anderen Ende führt eine Leiter in den Hof.
 

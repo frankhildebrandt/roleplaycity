@@ -6,7 +6,7 @@ local inbox, step, click = session.inbox, test.step, test.button
 local config = require("games.linden.devices.config")
 assert(hud.notifications == config.notifications)
 hud.notifications = true
-local v, p, t = string.byte("V"), string.byte("P"), string.byte("T")
+local v, p, t = string.byte("V"), string.byte("I"), string.byte("T")
 local function press(code, capture) step({key = code}, capture) end
 
 step()
@@ -69,11 +69,11 @@ local go = Layout.new(hud.map, me).go
 local frame = hud.frame
 step({x = frame.x + frame.scale * go.cx, y = frame.y + frame.scale * (hud.map.top + go.cy)})
 assert(session.last == "app device 0" and not hud.device and me.z < -2300 and me.z ~= guest.z)
-press(key.tab, "ankunft")
+press(string.byte("M"), "ankunft")
 assert(hud.map.pin and hud.map.zoom == 24)
 click("clear")
 assert(not hud.map.pin and not hud.meeting)
-press(key.tab)
+press(string.byte("M"))
 assert(not hud.device)
 press(t, "tablet")
 click("help", "handbuch")

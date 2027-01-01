@@ -2,18 +2,21 @@
 
 import numpy as np
 
+from groom import unit
 from .comb import fan
 from .cuts import CUTS
 from .drape import drape
 from .fringe import fringe
-from .geometry import ramp
+from .geometry import lengths, ramp, strands
 from .mesh import Sheet
 
 
-def foundation(g, light=.75, inset=.10):
-    """Hide the scalp below open hair. The visible hairline belongs to the hair above."""
+def foundation(g, light=.75, inset=.10, combed=False):
+    """Hide the scalp below open hair. The visible hairline belongs to the hair above.
+
+    Combed roots show their strands where the hair above is tied back from the temples."""
     rays = fan(g.skull, np.linspace(-1, 1, 57), np.linspace(.02, 1 - inset, 9)[:, None], sideburn=.2)
-    g.crop(Sheet(g.skull.surface(rays, 1.2)), 9, 57, light=light)
+    g.crop(Sheet(g.skull.surface(rays, .8)), 9, 57, light=light, combed=combed)
 
 
 def taper(g, lift=5., light=.95):
@@ -29,6 +32,31 @@ def strew(g, sheet, share, cut, *, chest=0., locks=13, wisps=26):
     g.locks(sheet, max(2, round(locks * share)), columns=4, tip=cut.tip * 1.4, chest=chest,
             drift=5 * slack, reach=(.93 - cut.ragged, 1.01))
     g.wisps(sheet, round(wisps * share), chest=chest, drift=8 * slack)
+
+
+def sprout(g, sheet, count=44):
+    """Grow fine hair out of the forehead into the front edge of a cover, so that no hard line separates skin and hair.
+
+    It ends at the temple, or earlier where the edge leaves the skin and falls free. It takes the light like the cover,
+    or it would shine as a seam."""
+    size = lengths(sheet.paths[:, 0])[-1]
+
+    def over(along, u, lift):
+        points, normals, _ = sheet.at(along / size, np.full(len(along), u))
+        return points + normals * lift
+
+    probe = np.linspace(.5, 105., 80)
+    free = g.skull.clearance(over(probe, 0., 0.)) > 7.5
+    along = np.linspace(.5, probe[np.argmax(free)] if free.any() else probe[-1], 40)
+    edge = over(along, 0., 0.)
+    skin = g.skull.surface(unit(edge - 5. * unit(over(along, .04, 0.) - edge)), .2)
+    knots = [skin, over(along + 7, .025, .5), over(along + 17, .045, .3), over(along + 30, .06, -2.)]
+    paths = strands(np.stack(knots), 14)
+    shade = sheet.at(along / size, np.full(len(along), .06))[1]
+    fine = Sheet(paths, normals=np.broadcast_to(shade, paths.shape))
+    options = dict(start=(.0, .15), drift=1.)
+    g.locks(fine, count, 6, columns=3, size=(4., 9.), depth=.2, lift=(0., .6), reach=(.75, 1.), tip=20, span=.6, **options)
+    g.wisps(fine, count, 6, size=(2., 5.), lift=(.1, .8), reach=(.6, 1.), **options)
 
 
 def bangs(g, cut, side):
@@ -54,7 +82,10 @@ def tendrils(g, cut, side):
 def loose(g, name):
     """Build an open cut. Its lining never turns outwards, so its tips stay below the cover."""
     cut = CUTS[name]
-    taper(g) if cut.cropped else foundation(g)
+    if cut.cropped:
+        taper(g)
+    else:
+        foundation(g, light=.95 if cut.tied else .75, combed=bool(cut.tied))
     rows = 15 + int(cut.back / 30) + (6 if cut.wave else 0)
     for side in (-1, 1):
         half = cut.half(side)
@@ -68,6 +99,8 @@ def loose(g, name):
             g.cover(sheet, rows, round(8 + 30 * share), panels=max(2, round(6 * share)), chest=chest,
                     tip=cut.tip, ragged=cut.ragged)
             strew(g, sheet, share, cut, chest=chest)
+            if a == 0 and not cut.fringe:
+                sprout(g, sheet)
             for length, lift, curl in cut.layers:
                 layer = drape(g.skull, half, side, np.random.default_rng(step), lift=lift, share=length, curl=curl, span=(a, b), **options)
                 g.locks(layer.follow(sheet), round(18 * share), columns=4, size=(20, 38), lift=(0, 2), tip=30, reach=(.72, 1.04),

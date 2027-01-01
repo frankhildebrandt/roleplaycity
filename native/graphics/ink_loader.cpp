@@ -1,5 +1,6 @@
 #include "ink_loader.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -42,6 +43,12 @@ std::unique_ptr<InkCanvas> InkLoader::take(int id) {
     return std::move(job->canvas);
 }
 
+std::pair<int, int> InkLoader::load() {
+    std::lock_guard lock(mutex);
+    const auto waiting = std::ranges::count_if(queue, [](const Batch& batch) { return !batch.owner.expired(); });
+    return {busy, static_cast<int>(waiting)};
+}
+
 // Only CPU images and the immutable bind mesh are used here. GPU uploads stay on the main thread.
 void InkLoader::run() {
     std::unique_lock lock(mutex);
@@ -52,6 +59,7 @@ void InkLoader::run() {
         queue.pop_front();
         auto job = batch.owner.lock();
         if (!job) continue;
+        busy = true;
         lock.unlock();
         try {
             if (!job->canvas) job->canvas = std::make_unique<InkCanvas>();
@@ -61,6 +69,7 @@ void InkLoader::run() {
             job->failure = std::current_exception();
         }
         lock.lock();
+        busy = false;
         --job->pending;
     }
 }

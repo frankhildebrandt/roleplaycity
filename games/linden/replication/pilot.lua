@@ -15,7 +15,7 @@ function Pilot.new(world)
     return setmetatable({world = world, stamp = 0, time = 0}, Pilot)
 end
 
-local static = {"id", "kind", "model", "spec", "code", "fit", "energy", "damage", "dents", "roof", "load"}
+local static = {"id", "kind", "model", "spec", "code", "fit", "energy", "damage", "dents", "roof", "load", "off"}
 
 local function board(self, car)
     self.car, self.ghost, self.tick, self.inputs = car, nil, nil, {}
@@ -113,11 +113,12 @@ function Pilot:steer(me, actor, dt, x, z, run, control)
     return self.stamp
 end
 
--- Hold back the common motion of the own car for as long as the forecast shows it. Only the server knows the indicators.
+-- Hold back the common motion of the own car for as long as the forecast shows it. Only the server knows the
+-- indicators, the ignition and the lock.
 function Pilot:claims(car, target)
     if self.car ~= car or not self.ghost then return false end
     if target.driver == car.driver then
-        car.signal = target.signal
+        car.signal, car.off, car.locked = target.signal, target.off, target.locked
         return true
     end
     release(self)

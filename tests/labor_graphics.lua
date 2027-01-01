@@ -173,11 +173,11 @@ local function press(code)
     assert(ui.admin:control())
     input.pressed,window.focused = pressed,focused
 end
-press(key.tab)
+press(string.byte("M"))
 assert(ui.admin.menu.map.active)
-press(key.tab)
+press(string.byte("M"))
 assert(not ui.admin.menu)
-press(key.tab)
+press(string.byte("M"))
 press(key.down)
 local map = ui.admin.menu.map
 local target = map:target()
@@ -206,7 +206,7 @@ press(key.enter)
 assert(not ui.admin.menu)
 ui.me.x,ui.me.z = rental.x-1.49,rental.z
 run(12,"conway-car")
-assert(ui.sim:action(ui.me,"use"))
+assert(ui.sim:action(ui.me,"ride"))
 rental.speed = 3
 assert(not ui.packs.reloadMap() and ui.me.rental==rental)
 rental.speed = 0
@@ -221,21 +221,21 @@ rental.x,rental.z,rental.yaw,rental.energy = pump.x,pump.z,pump.yaw,0.6
 rental.y = ui.world:height(pump.x,pump.z)
 ui.camera.yaw = -pump.yaw
 run(12)
-press(string.byte("F"))
+press(string.byte("E"))
 press(0)
 run(2,"conway-card")
 assert(ui.admin.menu.offer.card and ui.admin.menu.offer.price==0)
 press(key.enter)
 assert(rental.energy==1 and ui.me.economy.bank==bank-12500)
 press(key.enter)
-assert(not ui.admin.menu and ui.sim:action(ui.me,"use"))
+assert(not ui.admin.menu and ui.sim:action(ui.me,"ride"))
 local s = locations.stations[1]
 rental.x,rental.z,rental.yaw,rental.y = s.x,s.z,s.yaw,ui.world:height(s.x,s.z)
 ui.me.economy.lease.meters = 12840
 ui.me.x,ui.me.z,ui.me.yaw = s.terminalX+1.3,s.terminalZ,math.pi/2
 ui.camera.yaw,ui.camera.pitch = -math.pi/2,0.17
 run(12)
-press(string.byte("F"))
+press(string.byte("E"))
 run(2,"conway-bill")
 press(key.enter)
 assert(not ui.me.rental and not ui.session.inbox.rental and ui.me.economy.bank==bank-2885)

@@ -13,6 +13,15 @@ void slabs(vec2 grid, float near, float pixel, inout vec3 color, inout Finish fi
     color *= 1.0 + near * (0.15 * tone.x - 0.34 * joint);
 }
 
+// Water levels the grain of a road. Dry chips stand out, and the pits between them swallow most of the shine.
+Grain dryGrain(Grain grain) {
+    float dry = 1.0 - smoothstep(0.0, 0.30, reliefWater);
+    grain.slope *= 1.0 + 1.3 * dry;
+    grain.tone = pow(grain.tone, vec3(1.0 + 0.5 * dry));
+    grain.gloss *= 1.0 - 0.5 * dry;
+    return grain;
+}
+
 // Old and new patches, polished where the wheels run.
 void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
     vec4 patches = noiseOn(level, 0.023);
@@ -20,7 +29,7 @@ void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
     color = mix(color, vec3(dot(color, vec3(0.333))), 0.5) * vec3(0.96, 0.95, 0.93);
     color *= 1.0 + 0.35 * (patches.a - 0.5) + near * 0.24 * mottling + 0.045 * wheel;
     repair(near, color);
-    apply(material(ASPHALT, level, vec2(0.0)), level, color, finish);
+    apply(dryGrain(material(ASPHALT, level, vec2(0.0))), level, color, finish);
     finish.gloss += 0.027 * wheel + 0.04 * (patches.r - 0.5);
 }
 

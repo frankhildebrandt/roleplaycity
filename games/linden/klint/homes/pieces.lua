@@ -107,8 +107,8 @@ Pieces.loose = {
         end
         return list
     end,
-    bed=function(class,_,area)
-        return {{area>10 and double[class] or single[class],"corner",group="bed",use="bed",fallback="motel_einzelbett"},{wardrobes[class],"wall",use="front"},
+    bed=function(class,_,area,alcove)
+        return {{(area>10 or alcove) and double[class] or single[class],"corner",group="bed",use="bed",fallback="motel_einzelbett"},{wardrobes[class],"wall",use="front"},
             {{"eigenheim_schreibtisch","-","moewenhof_kommode"},"wall",group="desk"},{plants,"corner"},{pictures,"picture"}}
     end,
     kitchen=function(class)
@@ -139,6 +139,9 @@ Pieces.loose = {
     lounge=function(class)
         return {{sofas[class],"wall",group="lounge"},{sofas[class],"wall"},{{"eigenheim_buecherwand"},"wall"},{dining[class],"free",group="dining"},
             {plants,"corner"},{pictures,"picture"}}
+    end,
+    lobby=function()
+        return {{plants,"corner"},{plants,"corner"}}
     end,
     entrance=function()
         return {{{"moewenhof_post"},"mailbox"},{plants,"corner"}}

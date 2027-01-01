@@ -1,7 +1,8 @@
 local Leaf = require("games.linden.doors.leaf")
 local Leaves = require("games.linden.klint.homes.leaves")
 local Doors = {height=2.12,first=20000000}
-local automatic = {lift=true}
+local automatic = {lift=true,lobby=true}
+local paired = {lift=true,lobby=true}
 
 local function reachable(d,p)
     local x,z = p.x-d.x,p.z-d.z
@@ -30,10 +31,10 @@ function Doors.new(level,spec,index)
     local v = spec.z+(spec.upright and 0 or shift)
     local x,z = b:point(u,v)
     local yaw = b.yaw+(spec.upright and math.pi/2 or 0)
-    local sliding = spec.style=="terrace" or spec.style=="lift" or spec.swing==0
+    local sliding = spec.style=="terrace" or paired[spec.style] or spec.swing==0
     local id = Doors.id(b,level.number,index)
     local d = {id=id,floor=level.number,x=x,y=b.y+level.y+0.012,z=z,w=spec.width,h=(spec.height or Doors.height)-0.02,
-        d=0.07,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=spec.style,single=spec.style~="lift",
+        d=0.07,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=spec.style,single=not paired[spec.style],
         swing=sliding and 0 or spec.swing,depth=sliding and 0 or spec.width,leaves={},framed=true,
         reachable=reachable,automatic=automatic[spec.style],building=b,unit=spec.unit,street=spec.street,outer=spec.outer,
         closer=spec.style=="flat" or spec.style=="street" or spec.style=="house" or spec.style=="service"}

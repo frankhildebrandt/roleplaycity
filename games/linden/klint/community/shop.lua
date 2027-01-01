@@ -15,7 +15,7 @@ function Shop.front(b,name,ink,serif)
     for s=-1,1,2 do
         local x = s*(half+1.3)/2
         b:box(x,0.19,0,width,0.38,0.31,trim)
-        b:box(x,1.73,0,width,2.7,0.047,glass)
+        b:pane(x,1.73,0,width,2.7,0.047,glass)
         b:box(x,0.39,0,width,0.084,0.39,ink)
         for i=-1,1 do
             b:box(x+i*width/3,1.74,0,0.065,2.72,0.13,trim)

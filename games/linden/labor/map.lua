@@ -2,11 +2,13 @@ local Simulation = require("engine.simulation")
 local Local = require("engine.packages.local_source")
 local Program = require("games.linden.labor.program")
 
+local client = {["engine.client.scene"]=true, ["engine.client.camera"]=true, ["engine.client.glide"]=true}
+
 -- Only trusted map sources from the running checkout participate in a solo reload.
 local function unload()
     local saved = {}
     for key, value in pairs(package.loaded) do
-        if key == "engine.client.scene" or key == "games.linden"
+        if client[key] or key == "games.linden"
             or key:match("^games%.linden%.") or key:match("^assets%.objects%.") then
             saved[key] = value
         end
@@ -91,6 +93,7 @@ return function(ui)
     ui.sim, ui.scene, ui.me = nextMap.sim, nextMap.scene, nextMap.me
     ui.world, ui.session.players = ui.sim.world, ui.sim.players
     setmetatable(ui,nextMap.solo)
+    setmetatable(ui.camera,require("engine.client.camera"))
     if ui.id == "ironhook" then ui.admin = require("games.linden.labor.admin").new(ui) end
     require("games.linden.labor.panels").attach(ui)
     ui.actors.snap = ui.scene.style.snap

@@ -284,7 +284,7 @@ void main() {
             street(dist, base, finish);
             paving = 1.0;
         }
-    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, base, finish);
+    } else if (tagged(0x3b)) iron(bent, dist, rainExposure, around.x, base, finish);
     else if (coated && tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, rainExposure, base, finish);
     if (vehicles && (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0))) driven(tagged(0x3d), base, finish, metal);
     bool ground = road || pavingStone || tagged(0x1f);
@@ -333,7 +333,7 @@ void main() {
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
-        vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
+        vec3 image = mirror(ray, n.xz * vec2(0.40, 0.90), 1.4 - film, dist) * mix(0.35, 1.0, open);
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);

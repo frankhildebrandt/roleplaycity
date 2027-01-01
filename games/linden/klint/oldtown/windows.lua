@@ -3,6 +3,7 @@ local Rooms = require("games.linden.klint.window_rooms")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
+local relief = 0.232
 local iron,shade = M.iron+0x2d3230,M.iron+0x353639
 local panes = {0x334447,0x405257,0x4e5757,0x293639,0x354549,0x41494b}
 
@@ -69,11 +70,11 @@ return function(k,b,color,p,span,z,front)
     wall:fill(b.h)
     if not near or p.sash=="double" then return end
     local h = b.h-4
+    local corner,wide = Masonry.corner(span,0.36,relief)
     for j=0,n do
-        local edge = j==0 or j==n
-        local width = edge and 0.36 or math.min(0.52,step*(1-p.width)-0.17)
-        local x = (j-n/2)*(span-width*(edge and 1 or 0))/n
-        Masonry.pier(k,x,4+h/2,z,width,h,0.232,p.pier)
+        local x,width = (j-n/2)*step,math.min(0.52,step*(1-p.width)-0.17)
+        if j==0 or j==n then x,width = j==0 and -corner or corner,wide end
+        Masonry.pier(k,x,4+h/2,z,width,h,relief,p.pier)
         if k.detail==0 or front then
             Paint.face(k,x,4.27,z+0.238,width,0.35,p.trim)
             Paint.face(k,x,b.h-0.44,z+0.238,width,0.29,p.trim)

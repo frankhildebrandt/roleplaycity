@@ -17,7 +17,7 @@ end
 function Market.guide(ui, id)
     local site = Places[id]
     ui.title = site.name
-    ui.hint = "Inventar schließen · Tab für die Inselkarte"
+    ui.hint = "Inventar schließen · M für die Inselkarte"
     local target = targets[site.destination] or site
     local stop = id == "cafe" or target.id == "kai"
     local category = site.bar and "Unterhaltung" or "Gebäude"

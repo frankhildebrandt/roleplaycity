@@ -11,7 +11,7 @@ from .geometry import lengths, ramp, slerp, strands, vector
 from .loose import foundation
 from .mesh import Sheet
 
-LONG = Cut(back=430, side=455, volume=15, front=.72, flare=14, face=(71, -3, -60), arch=(9, 5, 3),
+LONG = Cut(back=430, side=455, volume=10, front=.72, flare=11, face=(71, -3, -60), arch=(9, 5, 3),
            wave=(6.5, 175, .16), tip=70, ragged=.10)
 # Spans of each side from the face to the back, and whether they fall in front of the shoulder.
 SPANS = ((0., .52, True), (.47, 1., False))
@@ -28,7 +28,7 @@ class Tier:
     begin: float    # share of the way at which the layer comes out below the next one
 
 
-TIERS = (Tier(345, 250, 5., 26., 130., .38), Tier(270, 176, 10., 34., 130., .34), Tier(195, 108, 14., 48., 108., 0.))
+TIERS = (Tier(345, 250, 3., 22., 130., .38), Tier(270, 176, 6., 28., 130., .34), Tier(195, 108, 8., 38., 108., 0.))
 
 
 def below(sheet, begin):

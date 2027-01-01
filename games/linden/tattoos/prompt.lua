@@ -9,7 +9,7 @@ return function(view, fonts)
     if not (studio or clinic or close) then return end
     local message = "Tattooentfernung · Zum Empfang gehen"
     if studio or clinic then
-        message = clinic and "E / K   Alle Tattoos entfernen" or "K   Tattoo entwerfen"
+        message = clinic and "E   Alle Tattoos entfernen" or "E   Tattoo entwerfen"
         if not Studios.ready(me) then message = "Nur im Stehen und außer Dienst"
         elseif not view.inbox or not view.inbox.ink[me.id] then message = "Tattoos werden geladen …" end
     end

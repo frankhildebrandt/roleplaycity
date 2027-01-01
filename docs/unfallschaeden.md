@@ -51,7 +51,7 @@ Der Server führt je Tür zwei Bit in `car.doors`: zu, offen, verklemmt oder weg
 
 ## Überschlag
 
-Beim [Überschlag](fahrphysik.md#unfälle) zählt jede Berührung mit dem Boden für sich. Karosserie nimmt ab 1,6 m/s Schaden, ein Rad ab 6,5 m/s. Die Zone folgt der Stelle, die aufschlägt. So bekommt auch das Dach Beulen. Ein Wagen auf der Seite oder dem Dach braucht jemanden, der ihn mit **E** aufrichtet. Repariert ist er damit nicht.
+Beim [Überschlag](fahrphysik.md#unfälle) zählt jede Berührung mit dem Boden für sich. Karosserie nimmt ab 1,6 m/s Schaden, ein Rad ab 6,5 m/s. Die Zone folgt der Stelle, die aufschlägt. So bekommt auch das Dach Beulen. Ein Wagen auf der Seite oder dem Dach braucht jemanden, der ihn mit **F** aufrichtet. Repariert ist er damit nicht.
 
 ## Schmutz und Nässe
 

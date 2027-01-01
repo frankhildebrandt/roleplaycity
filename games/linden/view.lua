@@ -15,7 +15,7 @@ return function(client)
         profileError = editor and editor.failure,
         canShop = editor and editor.economy and editor.profile and editor.profile.created and not editor.active,
         location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
-        renderer = client.scene and client.scene.renderer, avatars = client.scene and client.scene.avatars,
+        scene = client.scene, renderer = client.scene and client.scene.renderer, avatars = client.scene and client.scene.avatars,
         yaw = client.camera.yaw, camera = client.camera,
         mode = game.voice and game.voice.modes[me.state.mode],
         muted = voice.muted, issue = voice.issue, active = voice:transmitting(),

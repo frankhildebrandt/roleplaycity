@@ -76,6 +76,21 @@ local function klintHeight(level,x,z)
     if level>0 then return Crown.height(level,x,z) or Station.height(level,x,z) or Projects.height(level,x,z) or Levels.road(level,x,z) end
 end
 
+-- The storey in Klint whose floor lies next below this height, or the ground.
+function Levels.below(x, z, y)
+    local found, level = -math.huge, 0
+    for n = 1, 6 do
+        local floor = klintHeight(n, x, z)
+        if floor and floor <= y + 0.05 and floor > found then found, level = floor, n end
+    end
+    return level
+end
+
+-- The walking surface of one storey in Klint, for lines of sight from the storey below.
+function Levels.surface(level, x, z)
+    if z > 10000 then return klintHeight(level, x, z) end
+end
+
 -- Validate props and saved positions against the same rotated layout.
 function Levels.supports(objects, level, x, z)
     if z > 10000 then return klintHeight(level,x,z) ~= nil end

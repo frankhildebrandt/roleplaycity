@@ -1,8 +1,8 @@
 local Glide = require("engine.client.glide")
 local Camera = {}
 Camera.__index = Camera
--- Below the first distance the view moves into the head. It leaves again only with some room to spare.
-local near, clear = 1.92, 2.3
+-- Below the first distance the view moves into the head. Close behind a person it rises by up to "over" to see past the hair.
+local near, clear, over = 0.42, 0.65, 0.42
 
 function Camera.new()
     return setmetatable({yaw = 0, pitch = 0.115, zoom = 3.45, first = false, height = 1.64}, Camera)
@@ -51,6 +51,12 @@ local function aside(world, target, x, z)
     target.x, target.z = target.x + x * free, target.z + z * free
 end
 
+-- Lift the view up to the next ceiling without tilting it.
+local function raise(world, eye, target, height)
+    local lift = height * world:trace(eye, {x = eye.x, y = eye.y + height, z = eye.z}, 0.19)
+    eye.y, target.y = eye.y + lift, target.y + lift
+end
+
 -- Return the share of a climb or descent that stays between both heights.
 local function within(rise, low, high)
     if rise < low then return low / rise end
@@ -62,6 +68,13 @@ local function toward(eye, target, share)
     eye.x = target.x + (eye.x - target.x) * share
     eye.y = target.y + (eye.y - target.y) * share
     eye.z = target.z + (eye.z - target.z) * share
+end
+
+-- Return the distance below which the view stays in the head. Leaving takes some room to spare,
+-- but never more than the chosen zoom allows.
+function Camera:threshold(full)
+    if not self.inside or self.glide.cut then return near end
+    return math.min(clear, (near + math.max(near, full)) / 2)
 end
 
 function Camera:place(world, player)
@@ -81,12 +94,13 @@ function Camera:place(world, player)
     local reach = within(eye.y - target.y, -1.12, self.rise or 1.95)
     toward(eye, target, reach)
     local free = self.glide:reach(world:trace(target, eye, 0.19))
-    self.inside = self.first or free * reach * zoom < (self.inside and not self.glide.cut and clear or near)
+    self.inside = self.first or free * reach * zoom < self:threshold(reach * zoom)
     if self.inside then
         eye = {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}
     else
         toward(eye, target, free)
+        if free < 1 and not self.car and not player.orbit then raise(world, eye, target, over * (1 - free)) end
     end
     self.eye, self.target = eye, target
 end

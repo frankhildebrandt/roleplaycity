@@ -19,7 +19,7 @@ for n,x in ipairs({267,283,251,261,277,245}) do
     point("central","Klint Central",x,n<=3 and 12028 or 12020,n<=3 and 90 or -90,"island",n)
 end
 
-point("hook","Ironhook",-136,12707,90,"pole")
+point("hook","Ironhook",-131,12713,0,"pole")
 point("pier","Mist Wharf",401,11548.9,0,"pole")
 point("slate","Slate Row",-198,11792.75,180)
 point("works","Cinder Works",-197,12063.25,0)

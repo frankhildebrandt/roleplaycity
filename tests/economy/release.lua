@@ -23,7 +23,7 @@ end
 
 local car = world.vehicles.list[1]
 p.x, p.z = Chassis.point(car, -1.48, 0)
-assert(Game.action(world, p, sim.players, "use") and car.driver == p.id)
+assert(Game.action(world, p, sim.players, "ride") and car.driver == p.id)
 car.speed = 6
 fall()
 assert(not car.driver and car.speed == 0 and car.steer == 0)

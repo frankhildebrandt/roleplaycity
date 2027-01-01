@@ -25,8 +25,9 @@ local function flat(b,unit)
     assert(Categories[unit.category],unit.id)
 end
 
--- Windows and glazed doors of a room lie in its outer wall.
+-- Windows and glazed doors of a room lie in its outer wall. An open sleeping area shares the light of the living room.
 local function lit(plan,s)
+    if s.open then return true end
     for _,o in ipairs(plan.openings) do if o.space==s then return true end end
     for _,d in ipairs(plan.doors) do
         if (d.style=="terrace" or d.style=="house") and (near(d.z,s.z1) or near(d.z,s.z2)) and d.x>s.x1 and d.x<s.x2 then return true end
@@ -101,16 +102,24 @@ end
 assert(total>=500,"Only "..total.." flats")
 
 -- The mix follows the plan. The middle class is by far the largest group, the extremes stay small.
-local count = Inventory.count(list,function(unit) return unit.category end)
+-- The suites of the airport hotel come on top of the flats.
+local flats,homes = {},0
+for _,b in ipairs(list) do
+    if b.id~="layover-hotel" then flats[#flats+1],homes = b,homes+#b.units end
+end
+local count = Inventory.count(flats,function(unit) return unit.category end)
 for _,name in ipairs(Categories.order) do
-    assert(math.abs(count[name]/total-Categories[name].share)<0.02,name.." is "..count[name].." of "..total)
+    assert(math.abs(count[name]/homes-Categories[name].share)<0.02,name.." is "..count[name].." of "..homes)
 end
 assert(count.mittel>2*count.gehoben and count.reich<count.gehoben and count.slum<count.reich)
 
--- The rich island gains flats only inside the houses it already had.
+-- The rich island gains flats only inside the houses it already had. A storey there is one large residence.
 for _,b in ipairs(list) do
     if b.district=="The Breakers" then
         assert(b.host and b.host.address==b.address and b.w<=b.host.w and b.d<=b.host.d,b.id.." is a new house on the rich island")
+        for _,unit in ipairs(b.type=="villa" and b.units or {}) do
+            assert(unit.level>0 and unit.area>=180 and b.count[unit.level]==1,unit.id.." is too small for The Breakers")
+        end
     end
 end
 

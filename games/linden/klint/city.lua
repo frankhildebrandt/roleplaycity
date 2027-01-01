@@ -26,6 +26,8 @@ local Airfield = require("games.linden.klint.airport.airfield")
 local Transit = require("games.linden.klint.transit")
 local KCPD = require("games.linden.klint.kcpd")
 local quarters = require("games.linden.klint.quarters")
+local HouseLamps = require("games.linden.klint.houses.lamps")
+local OldLamps = require("games.linden.klint.oldtown.lamps")
 local City = {}
 Projects.load()
 
@@ -50,6 +52,8 @@ function City.lights(renderer, cell, power)
     Arcade.lights(renderer,cell,power)
     Street.lights(renderer,cell,power)
     Lanes.lights(renderer,cell,power)
+    HouseLamps.lights(renderer,cell,power)
+    OldLamps.lights(renderer,cell,power)
 end
 local heights = {
     quay = {17, 16}, loft = {18, 19}, tenement = {21, 17}, mill = {9, 15},

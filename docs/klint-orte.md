@@ -1,6 +1,12 @@
 # Unterwegs auf Klint
 
-Im [lokalen Labor](lua-labor.md) öffnet **Tab** die Karte. Von der Ankunftshalle in Ironhook Field führt die gelbe Linie zur Einreise. Auf der öffentlichen Seite liegen KCPD, die Haltestellen und die Mietwagen.
+Im [lokalen Labor](lua-labor.md) öffnet **M** die Karte. Von der Ankunftshalle in Ironhook Field führt die gelbe Linie zur Einreise. Auf der öffentlichen Seite liegen KCPD, die Haltestellen und die Mietwagen.
+
+Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
+
+- **Hopper's** hat Burger, Pommes und Cola. Drinnen gibt es Sitznischen an den Fenstern und ein WC, die Küche ist begehbar.
+- **The Layover** in Haus 5 ist ein Hotel mit [Suiten zum Wohnen](klint-wohnen.md) auf fünf Etagen und einer Dachterrasse.
+- **Bulkhead Freight** ist eine Spedition mit offenem Hof. An den Toren stehen zwei fahrbare Lkw. Die Halle selbst ist Kulisse.
 
 ## Am Wasser und in den Vierteln
 
@@ -19,7 +25,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 94 Häusern sind 947 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 95 Häusern sind 927 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 
@@ -28,7 +34,7 @@ In 94 Häusern sind 947 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 - An der **Civic Avenue** näht Thimble & Tweed in Haus 29 nach Maß. Pechdraht in Haus 3 führt Leder, Nieten und Stiefel, Klangbeton in Haus 35 Sneaker und Clubmode.
 - **Three Tides Pawn** in 45 East Cut Avenue kauft Gegenstände aus deinen Taschen [gegen Bargeld](wirtschaft.md#beim-pfandleiher).
 - **31 East Cut Avenue** führt über die Treppe hinunter ins Tattoo-Studio Drypoint. Ironmark liegt in 5 Civic Avenue und Threadline in 23 Blackwater Boulevard.
-- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive stehen Motorräder bei Highside Cycles in Haus 5 und Klassiker bei Halcyon Motors in Haus 17. Die Fahrzeuge dort sind Ausstellungsstücke.
+- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive stehen Motorräder bei Highside Cycles in Haus 5 und Klassiker bei Halcyon Motors in Haus 17. Die Fahrzeuge auf den Höfen sind fahrbar.
 - Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
 

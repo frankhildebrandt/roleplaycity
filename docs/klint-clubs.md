@@ -23,13 +23,13 @@ Linie, mit **↑ ↓** das Ziel. Bestätige mit **Enter**.
 
 Stell dich auf die Gastseite der Theke oder setz dich auf einen Hocker direkt
 am Tresen. Die Mitte der vorderen Thekenkante muss frei sichtbar und höchstens
-2,4 Meter entfernt sein. Drück **I**, dann **B**. Im
+2,4 Meter entfernt sein. Drück **E**, am Barhocker **Tab**. Im
 [Inventar](wirtschaft.md#einkaufen) öffnet sich **Vor Ort**. Leg dein
 Getränk in den Korb und bezahl unter **Zur Kasse** bar oder mit Karte.
 
 ## Tanzen
 
-Schließ das Inventar. Wenn du sitzt, steh mit **E** auf. Bleib mit freien
+Schließ das Inventar. Wenn du sitzt, steh mit **X** auf. Bleib mit freien
 Händen stehen und öffne die [Gesten](emotes.md) mit **J** auf der Tastatur
 oder **RB** am Controller. Drück viermal **↓** und bestätige **Tanzen** mit
 **Enter** oder **A**. Der Tanz endet, sobald du losgehst oder im selben

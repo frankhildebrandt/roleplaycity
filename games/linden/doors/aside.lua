@@ -38,12 +38,17 @@ local function able(player)
 end
 
 -- Look for the closest place outside of the swinging leaf, on the same side of the door if there is one.
--- "side" tells on which side of the door a point lies, "swept" whether the leaf would touch somebody there.
-function Aside.plan(world, player, radius, side, swept)
+-- "side" tells on which side of the door a point lies, "swept" whether the leaf would touch somebody there and
+-- "behind" whether the open leaf would shut them in against the wall. That place is the last resort.
+function Aside.plan(world, player, radius, side, swept, behind)
     if not able(player) then return end
     local own = side(player.x, player.z)
-    local x, z = nearest(world, player, radius, function(x, z) return side(x, z) == own and not swept(x, z) end)
-    if not x then x, z = nearest(world, player, radius, function(x, z) return not swept(x, z) end) end
+    local function seek(accept)
+        return nearest(world, player, radius, function(x, z) return not swept(x, z) and accept(x, z) end)
+    end
+    local x, z = seek(function(x, z) return side(x, z) == own and not behind(x, z) end)
+    if not x then x, z = seek(function(x, z) return not behind(x, z) end) end
+    if not x then x, z = seek(function() return true end) end
     return x and {player = player, x = x, z = z, remaining = patience}
 end
 

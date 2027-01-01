@@ -1,10 +1,8 @@
-local Vehicles = require("games.linden.klint.motors.vehicles")
 local M = require("games.linden.scenery.materials")
 local Clubhouse = {}
 local iron,steel,oak = M.iron+0x2b3033,M.iron+0x8f979a,M.planks+0x5a3d2b
-local motorbike = 15
 
--- A closed street front: brick piers, a roller gate for the machines and one narrow window at the bar.
+-- A closed street front: brick piers, a closed roller gate and one narrow window at the bar.
 local function front(b)
     local half,club = b.half,b.design
     local width = half-1.3
@@ -49,11 +47,6 @@ local function chapel(b)
 end
 
 local function garage(b)
-    for i,paint in ipairs(b.design.paints) do
-        local z = -1.4-i*1.35
-        b:solid(-5.7,0.62,z,2.1,1.24,0.8)
-        b.bikes[i] = {z=z,paint=paint}
-    end
     b:prop("ganghof_werkbank",-6.8,-8.6,90)
     b:prop("asphalt_werkzeugwagen",-4.3,-7.7,14)
     b:prop("story_reifen",-6.3,-11.5)
@@ -63,7 +56,6 @@ local function garage(b)
 end
 
 function Clubhouse.fit(b)
-    b.bikes = {}
     front(b)
     bar(b)
     chapel(b)
@@ -105,7 +97,6 @@ function Clubhouse.draw(k,b)
     club.badge(k:at(-(b.half+1.3)/2,1.5,0.15),1.05)
     club.badge(k:at(4.9,3.38,-7.76),0.46)
     club.badge(k:at(0,2.35,0.12-b.depth),1.1)
-    for i,bike in ipairs(b.bikes) do Vehicles.show(k,-5.7,bike.z,78+i*4,motorbike,bike.paint) end
     billiards(k:at(-4.5,0,-13.4),club.cloth)
     council(k:at(4.9,0,-12.2),club)
     for s=-1,1,2 do

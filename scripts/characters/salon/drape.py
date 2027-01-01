@@ -8,6 +8,10 @@ from .mesh import Sheet
 
 # Space that the outer strands of a cut keep to the clothes below them.
 REST = 13.
+# Outer strands leave the scalp this close at the parting. Around the whorl the hair below already lifts them.
+ROOT = 3.2
+# Hair over the ears keeps this distance to them.
+EAR = 3.5
 # Share of the way along the hairline at which open hair leaves the temple.
 TEMPLE = .26
 
@@ -55,10 +59,10 @@ def hang(skull, cut, turn, release, tips, forward, rest):
     return knots
 
 
-def settle(paths, lift):
+def settle(paths, need):
     """Pass over the ears and hang straight from there instead of following the jaw."""
     y, z = paths[..., 1], paths[..., 2]
-    need = 95 + lift - 26 * (((z - 4) / 40) ** 2 + ((y + 30) / 46) ** 2)
+    need = need - 26 * (((z - 4) / 40) ** 2 + ((y + 30) / 46) ** 2)
     x = np.where(need > 40, farther(paths[..., 0], need, 5.), paths[..., 0])
     for i in range(1, len(x)):
         x[i] = np.where(y[i] < -5, np.maximum(x[i], x[i - 1] + .14 * (y[i] - y[i - 1])), x[i])
@@ -108,15 +112,16 @@ def drape(skull, cut, side, rng, *, lift=0., share=1., curl=None, columns=40, ro
     start = roots(skull, cut.part * side, u)
     over = heading(turn, cut.bow + (.62 - cut.bow) * (1 - near))
     volume = cut.volume * (1 - (1 - cut.front) * near) + lift
-    base = np.maximum(volume - 6, .55 * volume)
+    root = ROOT + .3 * lift + (.6 * volume - ROOT) * ramp(.3, .62, u)
 
     def rise(height, f):
-        """Let hair leave a high front hairline close to the skin, where all layers meet."""
+        """Let hair grow out of the scalp instead of starting above it. A high front hairline holds it down for longer."""
+        height = root + (height - root) * ramp(-.06, .42, f)
         return height + (cut.arch[2] + 7 * f + .12 * lift - height) * ramp(.34, 0, u) if cut.arch else height
 
     if cut.arch:
-        start, base = slerp(start, crest(skull, cut.arch, np.zeros(columns)), near), .4 * base
-    knots = [skull.surface(start, rise(base, 0.))]
+        start = slerp(start, crest(skull, cut.arch, np.zeros(columns)), near)
+    knots = [skull.surface(start, rise(volume, 0.))]
     for f, grow in ((.12, .86), (.3, 1.), (.5, 1.05), (.75, 1.02)):
         way = unit((1 - f) ** 2 * start + 2 * f * (1 - f) * over + f * f * away)
         if cut.arch:
@@ -128,7 +133,7 @@ def drape(skull, cut, side, rng, *, lift=0., share=1., curl=None, columns=40, ro
     tips = release[:, 1] + (full - release[:, 1]) * share
     knots = np.stack(knots + hang(skull, cut, turn, release, tips, forward, REST + lift))
     paths = strands(knots, rows)
-    settle(paths, lift)
+    settle(paths, skull.ears + EAR + lift)
     anchors = paths.copy()
     for i in range(columns):
         below = np.where((paths[:, i, 1] < release[i, 1] - 12) & (np.arange(rows) > rows // 4))[0]

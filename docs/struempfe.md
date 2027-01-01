@@ -3,7 +3,7 @@
 Wähle in der Anprobe den Platz für Strümpfe. Du kannst Höhe, Abschluss, Farbe,
 Muster und Gewebe getrennt einstellen und darüber Socken anziehen. Die
 Einstellungen gelten für beide Beine und beide Körperformen. In der Garderobe
-unter **I** kannst du deine erworbenen Teile neu kombinieren.
+unter **P** kannst du deine erworbenen Teile neu kombinieren.
 
 | Einstellung | Auswahl |
 | --- | --- |

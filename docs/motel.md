@@ -1,6 +1,6 @@
 # Motel Strandläufer
 
-Das Motel an der Seestraße am Oststrand hat **20 begehbare Zimmer auf zwei Etagen**. Auf der Inselkarte mit **Tab** unter **Gebäude** das Motel wählen und mit **Eingabe** anreisen. Vom Vorplatz geht es geradeaus zur Rezeption mit [Schließfachservice](wirtschaft.md). Der Geldautomat steht rechts davor. Zwei Außentreppen führen zum überdachten Laubengang.
+Das Motel an der Seestraße am Oststrand hat **20 begehbare Zimmer auf zwei Etagen**. Auf der Inselkarte mit **M** unter **Gebäude** das Motel wählen und mit **Eingabe** anreisen. Vom Vorplatz geht es geradeaus zur Rezeption mit [Schließfachservice](wirtschaft.md). Der Geldautomat steht rechts davor. Zwei Außentreppen führen zum überdachten Laubengang.
 
 Mit **E** öffnest und schließt du die Zimmertür von beiden Seiten. Im Zimmer etwa zwei Meter von der Tür zurücktreten, damit das Türblatt Platz hat. **E** bedient auch die 62 Sitzplätze und die [28 Betten](liegen.md). Das hintere Einzelbett erreichst du von der Seite.
 

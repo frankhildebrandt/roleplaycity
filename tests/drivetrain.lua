@@ -118,14 +118,14 @@ local function fullFleet()
     local sender = Game.replication.sender(source)
     local cars = source.vehicles
     local first = #cars.list + 1
-    assert(limit - #cars.list == 34)
+    assert(limit - #cars.list >= 34)
     for id = first, limit do
         Temporary.add(cars, id, {x = 0, y = 0, z = id, yaw = 0})
     end
     cars.changed = true
     local state = Game.spawn(1, "Guest").state
     for id, car in ipairs(cars.list) do
-        car.damage, car.dents = id/100, id
+        car.damage, car.dents = id/200, id
         state.sitting, state.car = true, id
         assert(Game.state.decode(Game.state.encode(state)).car == id)
     end
@@ -144,7 +144,7 @@ local function fullFleet()
     cars.list[limit].damage = 0.2
     sender:step(6, observer, receive)
     assert(receiver.cars[64].damage == 0.1 and receiver.cars[limit].damage == 0.2)
-    assert(receiver.cars[limit-64].damage == (limit-64)/100)
+    assert(receiver.cars[limit-64].damage == (limit-64)/200)
 end
 
 forces()

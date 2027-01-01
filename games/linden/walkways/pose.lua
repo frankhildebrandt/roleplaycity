@@ -1,6 +1,5 @@
 local Plan = require("games.linden.walkways.plan")
-local Hands = require("games.linden.character.animation.hands")
-local Rotation = require("games.linden.character.animation.rotation")
+local grab = require("games.linden.character.animation.grab")
 local ease = require("games.linden.character.interactions.pose").ease
 local sin, cos, pi, min, max = math.sin, math.cos, math.pi, math.min, math.max
 local close = {1.10, 1.18, 1.26, 1.33, -0.035, -0.1, 0.26, -0.38, 0.95}
@@ -38,18 +37,9 @@ local function foot(motion, site, i, start, t, lift, weight, v)
     gait.legs[i]:solve(a, gait.pelvis, gait.inverse, motion.offset/scale)
 end
 
-local function orient(pose, joint, sign, target, weight)
-    local x, y, z, w = pose:orientation(joint)
-    local q = Rotation.mix({w, x, y*sign, z*sign}, target, weight)
-    local pitch, yaw, roll = Rotation.angles(q)
-    pose:rotate(joint, pitch, yaw*sign, roll*sign)
-end
-
--- Above the last rung, slide each hand up its extended stile. Undo the torso lean before solving
--- the wrist in the rig's neutral shoulder frame, so tall and short climbers grip the same metal.
+-- Above the last rung, slide each hand up its extended stile.
 local function hand(motion, site, side, sign, start, t, lift, lean, weight, v)
-    local arm, pose, scale = motion.arms.keys.arm, motion.pose, motion.scale
-    local shoulder = arm.shoulder
+    local shoulder, scale = motion.arms.keys.arm.shoulder, motion.scale
     local skip = math.floor((shoulder[2]*scale - 0.10)/Plan.pitch + 0.35)
     local first, last = start + skip, start + skip + 2
     local handle = mix(first > site.rungs and 1 or 0, last > site.rungs and 1 or 0, t)
@@ -64,28 +54,16 @@ local function hand(motion, site, side, sign, start, t, lift, lean, weight, v)
     local swing = a == b and 0 or sin(pi*t)
     local rail = v and 1 - ease(v, 0.12, Plan.anchor) or 0
     local front = v and v - mix(-0.31, Plan.ladder, ease(v, -0.28, Plan.anchor)) or reach
-    local _, py, pz = pose:pivot("spine_01")
-    local dy = (y + 0.031 + 0.022*swing + 0.019*rail - lift - motion.offset)/scale - py
-    local dz = -(front - 0.086*swing)/scale - pz
-    local s, c, size = sin(lean), cos(lean), 0.53/(arm.upper + arm.lower)
-    local x = mix(0.235, Plan.grip - 0.031*(1-rail), handle)/scale
+    local x = mix(0.235, Plan.grip - 0.031*(1-rail), handle)
     local angle = lean + min(0.88, max(0.07, 0.53 + 1.65*(y - lift - motion.offset - shoulder[2]*scale)))
     local fy, fz, across = sin(angle), cos(angle), rail*1.35
     local inward = handle*(1-rail)
-    local goal = arm:reach({
-        "upperarm_r", (x - shoulder[1])*size, (py + c*dy - s*dz - shoulder[2])*size,
-        (shoulder[3] - pz - s*dy - c*dz)*size, along = 0.52, forward = 0.2 + 0.18*handle,
-        fingers = {sin(across), fy*cos(across), fz*cos(across)},
+    grab(motion, side, sign, {
+        x = x, y = y + 0.031 + 0.022*swing + 0.019*rail - lift, front = front - 0.086*swing,
+        along = 0.52, forward = 0.2 + 0.18*handle, fingers = {sin(across), fy*cos(across), fz*cos(across)},
         palm = {inward, (inward-1)*fz, (1-inward)*fy}, elbow = {0.43, -1, -0.19},
-    })
-    pose:rotate("clavicle_" .. side, 0, sign*goal.forward*weight, 0)
-    orient(pose, "upperarm_" .. side, sign, goal[1], weight)
-    orient(pose, "lowerarm_" .. side, sign, goal[2], weight)
-    orient(pose, "hand_" .. side, sign, goal[3], weight)
-    local shape = {}
-    Hands.relax(shape, 0.22, -0.08)
-    Hands.mix(shape, close, weight*(1 - 0.83*swing))
-    Hands.apply(pose, side, sign, shape)
+        shape = close, grip = weight*(1 - 0.83*swing),
+    }, lean, weight)
 end
 
 -- Derive the entire cycle from smoothed height. Pausing, reversing and joining mid-climb need no clock.

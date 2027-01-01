@@ -27,3 +27,26 @@ assert(glide:reach(0.4) == 0.4)
 glide:advance(9.04, 30, 0, 0.5)
 local free = glide:reach(1)
 assert(free > 0.4 and free < 0.5)
+
+-- A view that is zoomed in close leaves the head again once the wall behind it is gone.
+local Camera = require("engine.client.camera")
+local realClock, now, free = clock, 0, 1
+clock = {now = function() return now end}
+local world = {height = function() return 0 end, trace = function() return free end}
+local function watch(camera, seconds)
+    for _ = 1, seconds * 60 do
+        now = now + 1 / 60
+        camera:place(world, {x = 0, z = 0})
+    end
+    return camera.inside
+end
+for _, zoom in ipairs {2, 2.2, 2.35, 3.45, 5.5} do
+    local camera = Camera.new()
+    camera.zoom, free = zoom, 1
+    assert(not watch(camera, 1), "The view starts in the head")
+    free = 0.05
+    assert(watch(camera, 1), "The wall does not push the view into the head")
+    free = 1
+    assert(not watch(camera, 3), "The view stays in the head")
+end
+clock = realClock

@@ -1,5 +1,6 @@
 local Morrow = require("games.linden.klint.houses.morrow")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
+local glaze = require("games.linden.scenery.glazing")
 local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
@@ -129,7 +130,8 @@ function Retail.draw(k,b)
         k:box(s*4.04,0.19,z,5.68,0.38,0.24,site.color)
         k:box(s*4.04,0.405,z,5.68,0.05,0.29,iron)
         k:box(s*4.1,2.5,z,5.8,0.066,0.12,iron)
-        if M.pane then k:box(s*4.1,1.69,z,5.7,2.56,0.012,M.pane+0xffffff) end
+        k:box(s*4.1,1.69,z,5.7,2.56,0.012,M.pane+0xffffff)
+        glaze(k,s*4.1,1.69,z,5.7,2.56)
         for i = 0,2 do
             k:box(s*(1.25+i*1.9),1.71,z,i==0 and 0.1 or 0.063,2.58,0.13,iron)
         end

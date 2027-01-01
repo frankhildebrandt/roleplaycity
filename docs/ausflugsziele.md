@@ -1,6 +1,6 @@
 # Ausflugsziele auf Lindenholm
 
-Öffne mit **Tab** die [Inselkarte](insel.md) und wähle **Sehenswürdigkeiten** oder **Unterhaltung**. Unter Sehenswürdigkeiten findest du 25 Schauplätze, unter Unterhaltung 20 Ziele für Sport, Bühne, Geselligkeit und Tauchgänge. Klicke einen Eintrag oder eine Nummer auf der Karte an. **↑ ↓** wechselt das Ziel. Mit **Eingabe** reist du zum Zugang. Falls du sitzt, steh vorher auf. Die Tabellen nennen Reiter und Nummer.
+Öffne mit **M** die [Inselkarte](insel.md) und wähle **Sehenswürdigkeiten** oder **Unterhaltung**. Unter Sehenswürdigkeiten findest du 25 Schauplätze, unter Unterhaltung 20 Ziele für Sport, Bühne, Geselligkeit und Tauchgänge. Klicke einen Eintrag oder eine Nummer auf der Karte an. **↑ ↓** wechselt das Ziel. Mit **Eingabe** reist du zum Zugang. Falls du sitzt, steh vorher auf. Die Tabellen nennen Reiter und Nummer.
 
 Die folgenden Ideen sind Gesprächseinstiege. Ihr verteilt die Rollen und bestimmt, wie die Szene weitergeht.
 

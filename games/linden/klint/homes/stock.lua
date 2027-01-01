@@ -1,11 +1,15 @@
 local Bays = require("games.linden.klint.houses.bays")
 local Building = require("games.linden.klint.homes.building")
 local decor = require("games.linden.klint.homes.villa.decor")
+local salon = require("games.linden.klint.homes.residence.decor")
+local lobby = require("games.linden.klint.homes.hotel.lobby")
 local Buckets = require("engine.world.buckets")
 local Villa = require("games.linden.klint.homes.villa")
 local Stock = {level=0.02}
-local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas"}
+local sites = {"slate","cinder","ashbank","lofts","uptown","edges","breakers","villas","gateway"}
 local shell,cap = 0.12,0.39
+-- Wide window bays give rooms in which the camera stays behind the figure. Halls and corridors grow with them.
+local slim,wide = {corridor=1.7,strip=1.3},{corridor=2.2,strip=1.6,rhythm=4.2}
 local lists,near = {},Buckets.new(48)
 
 -- The top floor keeps its stair and its shafts. Everything else becomes open deck.
@@ -24,7 +28,7 @@ local function storeys(p)
     for n=1,p.floors do
         local rows = p.upper and p.upper[(n-1)%#p.upper+1] or {}
         if n==p.floors and p.penthouse then rows = p.penthouse end
-        list[n] = {front=rows[1],rear=rows[2]}
+        list[n] = {front=rows[1],rear=rows[2],layout=p.suite and "residence"}
     end
     if p.roof then list[p.floors+1] = deck({list[p.floors].front,list[p.floors].rear}) end
     if not p.served then
@@ -37,21 +41,31 @@ local function storeys(p)
     return list
 end
 
+-- A modern front has panes of its own size. The same panes run through to the lobby on the ground floor.
+local function glaze(p,b)
+    b.glazed,b.near,b.decor = p.glazed,26,lobby
+    b.hallway = p.base or 4.12
+    for _,bays in ipairs({b.bays,b.sides}) do bays.width,bays.height = bays.gap*p.glazed[1],p.glazed[2] end
+    b.pavement = {floor=0,low=0.24,high=3.3}
+end
+
 -- A block shares its window rhythm with the street wall of its style.
 local function block(p,b)
     local base,step = p.base or 4.12,b.style=="loft" and 4 or 3.2
     local count = p.storeys or p.floors
     b.h = base+count*step+cap
-    b.front,b.pitch = (b.d-1.7)/2,step
-    b.bays = Bays(b,b.w,count*step)
-    b.sides = Bays(b,b.d,count*step)
+    b.front,b.pitch = (b.d-b.corridor)/2,step
+    local wall = {style=b.style,seed=b.seed,h=b.h,rhythm=b.rhythm}
+    b.bays = Bays(wall,b.w,count*step)
+    b.sides = Bays(wall,b.d,count*step)
+    if p.glazed then glaze(p,b) end
     b.gap = b.bays.gap
     b.heights = {[0]=p.raised or 0}
     for n=1,p.floors do b.heights[n] = base+((p.served and p.served[n] or n)-1)*step end
     if p.roof then b.heights[p.floors+1] = base+count*step+cap end
     if p.cellar then b.heights[p.floors+1] = p.raised-2.72 end
     function b.window(n)
-        if n==0 then return end
+        if n==0 then return b.pavement end
         local low = b.heights[n]
         if low<0 then return {floor=-1,low=0.14,high=0.62} end
         if n>p.floors then return false end
@@ -83,6 +97,7 @@ local function owner(address)
 end
 
 -- An existing apartment house of The Breakers gives its glass line, its floors and its terraces.
+-- The rooms behind the lift keep their depth. A deeper house gives the rest to the living room.
 local function resident(p,b)
     local host = owner(p.address)
     b.host,host.residents = host,b
@@ -98,7 +113,8 @@ local function resident(p,b)
         local wing,side = b.w*0.41,(n+1+host.seed)%2==0 and 1 or -1
         return -side*wing/2-(span-wing)/2,-side*wing/2+(span-wing)/2
     end
-    b.front,b.pitch,b.style = math.max(7.1,(b.d-1.7)/2),step,"villa"
+    b.front,b.pitch,b.style = b.d-b.corridor-6.95,step,"villa"
+    b.decor = salon
     p.floors = host.floors-2
     local count = math.floor(b.w/2.25)
     local gap = b.w/count
@@ -114,7 +130,8 @@ local function describe(p)
     local b = {id=p.id,number=p.number,address=p.address,name=p.name,district=p.district,type=p.kind,category=p.class,seed=p.seed,
         style=p.style,skin=p.skin,shop=p.shop,layout=p.layout or "block",shared=p.shared,yard=p.yard,raised=p.raised,above=p.above,
         served=p.served,floors=p.floors,site=p,residents=true,
-        spec={balconies=p.balconies,loft=p.loft,stairs=p.stairs,halves=p.halves,garden=p.garden,flip=p.flip,form=p.form}}
+        spec={balconies=p.balconies,loft=p.loft,stairs=p.stairs,halves=p.halves,garden=p.garden,flip=p.flip,form=p.form,suite=p.suite}}
+    for name,value in pairs(p.spacious and wide or slim) do b[name] = value end
     if b.layout=="villa" then
         Villa.measure(b,owner(p.address))
         p.floors,b.decor = #b.form,decor

@@ -10,6 +10,7 @@ local storeys = {
     gallery = require("games.linden.klint.homes.gallery").storey,
     cottage = require("games.linden.klint.homes.cottage").storey,
     villa = require("games.linden.klint.homes.villa").storey,
+    residence = require("games.linden.klint.homes.residence"),
     trailer = require("games.linden.klint.homes.cottage").trailer,
 }
 
@@ -24,7 +25,7 @@ end
 
 -- Clear height below the next slab. Storeys served only by the lift keep the usual pitch.
 function Building:ceiling(level)
-    local y,clear = self.heights[level],self.pitch
+    local y,clear = self.heights[level],level==0 and self.hallway or self.pitch
     for other=0,self.top do
         local gap = self.heights[other]-y
         if gap>0.5 then clear = math.min(clear,gap) end

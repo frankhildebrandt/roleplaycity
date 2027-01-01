@@ -4,6 +4,7 @@ local Face = require("games.linden.character.face")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
+local Inventory = require("games.linden.economy.ui")
 local History = require("games.linden.editor.history")
 local HairPicker = require("games.linden.editor.hair_picker")
 local WardrobePicker = require("games.linden.editor.wardrobe_picker")
@@ -55,7 +56,8 @@ function Editor.new(config, fonts)
     }, Editor)
 end
 
-function Editor:open(player, sheet, ink)
+-- The own clothes open as a "sheet", on request with the pockets on top.
+function Editor:open(player, sheet, ink, pockets)
     local profile = self.profile
     self:prepare(profile and profile.code or self.desired or player.state.look)
     self.preview.player.ink = ink
@@ -78,6 +80,7 @@ function Editor:open(player, sheet, ink)
     end
     self:hang()
     self:select(self.mode == "salon" and 4 or 5)
+    if pockets then self.inventory = Inventory.new(self) end
 end
 
 -- The closet, a shop and the first outfit offer finished pieces. Only the tailor opens the drawing board.

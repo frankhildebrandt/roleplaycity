@@ -52,31 +52,31 @@ def crop(g):
     """A textured top falls into a short straight fringe above faded sides."""
     low = crown(2.2, 8.)
     cap(g, low, sides(-22, 44))
-    layered(g, low, ((.60, 12.), (.46, 15.)), combed=False, front=.26, ragged=.07, tip=11, locks=34, size=(9., 19.), drift=4., slant=5.)
+    layered(g, low, ((.60, 9.5), (.46, 12.)), combed=False, front=.26, ragged=.07, tip=11, locks=34, size=(9., 19.), drift=4., slant=5.)
 
 
 def caesar(g):
     low = crown(4.2, 5.)
     cap(g, low, sides(-88, -50), combed=True)
-    layered(g, low, ((.80, 8.), (.62, 11.)), front=.22, ragged=.05, tip=9, locks=30, size=(9., 18.))
+    layered(g, low, ((.80, 7.), (.62, 9.5)), front=.22, ragged=.05, tip=9, locks=30, size=(9., 18.))
 
 
 def messy(g):
-    low = crown(5., 7., 20, 70)
+    low = crown(4., 5.5, 20, 70)
     cap(g, low, sides(-90, -55), combed=True)
-    layered(g, low, ((.86, 12.), (.68, 17.), (.48, 22.)), front=.42, ragged=.16, tip=22, locks=30, size=(12., 24.), drift=8., slant=9.)
+    layered(g, low, ((.86, 9.), (.68, 12.5), (.48, 16.)), front=.42, ragged=.16, tip=22, locks=30, size=(12., 24.), drift=8., slant=9.)
 
 
 def short(g):
     """Layer an everyday cut that ends just below the front hairline."""
-    low = crown(4.6, 6., 10, 66)
+    low = crown(3.4, 4.5, 10, 66)
     cap(g, low, sides(-90, -58), combed=True)
-    layered(g, low, ((.88, 8.), (.70, 12.), (.50, 15.)), front=.14, ragged=.12, tip=14, locks=34, size=(9., 18.), drift=5., slant=6.)
+    layered(g, low, ((.88, 6.), (.70, 9.), (.50, 11.5)), front=.14, ragged=.12, tip=14, locks=34, size=(9., 18.), drift=5., slant=6.)
 
 
 def ivy(g):
     cap(g, crown(3.4, 8.), sides(-62, 4))
-    sheet = across(g.skull, profile((0, 2.5), (.25, 13), (.7, 14), (1, 5), edge=0., tail=.6), end=.95)
+    sheet = across(g.skull, profile((0, 2.5), (.25, 10), (.7, 11), (1, 5), edge=0., tail=.6), end=.95)
     g.cover(sheet, 13, 34, panels=6, tip=14, ragged=.06)
     g.locks(sheet, 15, size=(12, 24), tip=16, drift=3)
     g.wisps(sheet, 26, drift=4)
@@ -158,42 +158,42 @@ def swept(g, height, sweep, lift, *, rough=1., drop=10.):
 
 def pixie(g):
     """Sweep a long fringe to one side over closely layered sides."""
-    low = crown(6., 7., 0, 60)
+    low = crown(3.6, 5., 0, 60)
     cap(g, low, sides(-92, -62, .94), combed=True)
-    layered(g, low, ((.86, 10.), (.66, 13.)), ragged=.10, tip=16)
-    swept(g, 16, .34, 17.)
+    layered(g, low, ((.86, 7.), (.66, 9.5)), ragged=.10, tip=16)
+    swept(g, 16, .34, 12.5)
 
 
 def bixie(g):
     """Choppy layers reach the ears and the nape, longer than a pixie and shorter than a bob."""
-    low = crown(6., 8., 0, 60)
+    low = crown(4., 5.5, 0, 60)
     cap(g, low, sides(-94, -66, .94), combed=True)
-    layered(g, low, ((1.04, 12.), (.84, 16.), (.62, 18.)), over=.40, ragged=.16, tip=22, locks=30, size=(13., 26.), drift=6.)
-    swept(g, 4, .42, 21., rough=1.3, drop=22.)
+    layered(g, low, ((1.04, 8.), (.84, 11.), (.62, 13.)), over=.40, ragged=.16, tip=22, locks=30, size=(13., 26.), drift=6.)
+    swept(g, 4, .42, 15., rough=1.3, drop=22.)
 
 
 def garcon(g):
     """Keep every edge clean: sleek sides, a closed nape and a polished side parting."""
-    low = crown(5., 6., 0, 60)
+    low = crown(3.6, 4.6, 0, 60)
     cap(g, low, sides(-90, -66, .95), combed=True)
-    layered(g, low, ((.94, 9.), (.72, 11.)), ragged=.03, tip=7, locks=18, drift=1.5)
-    swept(g, 22, .26, 15., rough=.45, drop=16.)
+    layered(g, low, ((.94, 6.5), (.72, 8.5)), ragged=.03, tip=7, locks=18, drift=1.5)
+    swept(g, 22, .26, 11.5, rough=.45, drop=16.)
 
 
 def parted(g):
     """Comb a longer top over from a side parting and keep the forehead free."""
-    low = crown(5., 7., 0, 60)
+    low = crown(3.6, 5., 0, 60)
     cap(g, low, sides(-92, -66, .95), combed=True)
-    layered(g, low, ((.96, 9.), (.78, 11.)), ragged=.06, tip=10, locks=22, drift=2.5)
-    swept(g, 50, .30, 20., rough=.7, drop=6.)
+    layered(g, low, ((.96, 6.5), (.78, 8.5)), ragged=.06, tip=10, locks=22, drift=2.5)
+    swept(g, 50, .30, 14., rough=.7, drop=6.)
 
 
 def sweep(g):
     """Let a heavy fringe fall from a side parting over one brow, above short sides."""
-    low = crown(5., 6., 0, 60)
+    low = crown(3.6, 4.6, 0, 60)
     cap(g, low, sides(-92, -68, .95), combed=True)
-    layered(g, low, ((.96, 10.), (.74, 12.)), ragged=.05, tip=10, locks=20, drift=2.5)
-    swept(g, 8, .50, 19., rough=.8, drop=24.)
+    layered(g, low, ((.96, 7.), (.74, 9.)), ragged=.05, tip=10, locks=20, drift=2.5)
+    swept(g, 8, .50, 13.5, rough=.8, drop=24.)
     g.mirror()
 
 

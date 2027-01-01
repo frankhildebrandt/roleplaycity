@@ -14,12 +14,13 @@ void feelSkin(vec3 n) {
     softness = drift * bend;
 }
 
-// The part of a light that a surface takes up. Without scattering, skin spreads it equally far everywhere.
+// The part of a light that a surface takes up. Without scattering, skin gets an equally soft edge everywhere.
+// Red hardly reaches farther there, or a dim lamp would leave red blotches on the cheeks.
 vec3 received(vec3 n, vec3 l) {
     float facing = dot(n, l);
     if (!skinSurface()) return vec3(max(facing, 0.0));
     if (skinDepth == 0.0) {
-        vec3 wrap = vec3(0.56, 0.33, 0.26);
+        vec3 wrap = vec3(0.36, 0.32, 0.30);
         return max((facing + wrap) / (1.0 + wrap), 0.0);
     }
     float soft = (facing + 0.2) / 1.2;

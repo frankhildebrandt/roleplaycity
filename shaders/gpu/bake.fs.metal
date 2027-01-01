@@ -88,8 +88,8 @@ struct Draw
     float side;
 };
 
-constant spvUnsafeArray<float, 16> _3020 = spvUnsafeArray<float, 16>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875, 0.800000011920928955078125 });
-constant spvUnsafeArray<float, 16> _3022 = spvUnsafeArray<float, 16>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
+constant spvUnsafeArray<float, 16> _3097 = spvUnsafeArray<float, 16>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875, 0.800000011920928955078125 });
+constant spvUnsafeArray<float, 16> _3098 = spvUnsafeArray<float, 16>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
 
 struct rpc_main_out
 {
@@ -492,22 +492,39 @@ Sample asphalt(thread const float2& uv)
     int param_7 = 5;
     float grit = _noise(param_5, param_6, param_7);
     float2 param_8 = uv;
-    int param_9 = 173;
-    int param_10 = 47;
-    float param_11 = 0.00260000000707805156707763671875;
-    float2 param_12 = warp(param_8, param_9, param_10, param_11);
-    int2 param_13 = int2(108);
-    int param_14 = 1;
-    Cell chip = cells(param_12, param_13, param_14);
-    float face = smoothstep(0.00999999977648258209228515625, 0.2599999904632568359375, chip.boundary);
-    float pit = face * (1.0 - smoothstep(0.02500000037252902984619140625, 0.085000000894069671630859375, chip.id));
-    float stone = face * smoothstep(0.04500000178813934326171875, 0.189999997615814208984375, chip.id);
-    float tone = (0.300000011920928955078125 + (stone * (0.07999999821186065673828125 + ((0.2700000107288360595703125 * chip.id) * chip.id)))) - (0.17000000178813934326171875 * pit);
-    tone += ((0.37999999523162841796875 * (fines - 0.5)) + (0.1500000059604644775390625 * (grit - 0.5)));
-    float height = (((0.180000007152557373046875 + (0.319999992847442626953125 * fines)) + (stone * (0.2199999988079071044921875 + (0.189999997615814208984375 * chip.id)))) + (0.12999999523162841796875 * grit)) - (0.2700000107288360595703125 * pit);
-    float rough = (0.95599997043609619140625 - ((0.085000000894069671630859375 * stone) * chip.id)) + (0.054999999701976776123046875 * (0.5 - fines));
+    int param_9 = 410;
+    int param_10 = 21;
+    float sand_1 = _noise(param_8, param_9, param_10);
+    float binder = ((0.180000007152557373046875 + (0.319999992847442626953125 * fines)) + (0.1599999964237213134765625 * grit)) + (0.0599999986588954925537109375 * sand_1);
+    float height = binder;
+    float stone = 0.0;
+    float shade = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float2 param_11 = uv + float2(0.37000000476837158203125 * float(i));
+        int param_12 = 149;
+        int param_13 = 47 + (7 * i);
+        float param_14 = 0.0052000000141561031341552734375;
+        float2 param_15 = warp(param_11, param_12, param_13, param_14);
+        int2 param_16 = int2(176 - (37 * i));
+        int param_17 = 1 + (9 * i);
+        Cell chip = cells(param_15, param_16, param_17);
+        float size = mix(0.23999999463558197021484375, 0.60000002384185791015625, fract(chip.id * 13.69999980926513671875));
+        float body = step(0.3400000035762786865234375, chip.id) * smoothstep(0.0, 0.4199999868869781494140625, 1.0 - (chip.radius / size));
+        float pale = fract(chip.id * 7.30000019073486328125);
+        height = mix(height, (binder + 0.1599999964237213134765625) + (0.2199999988079071044921875 * pale), body);
+        shade = mix(shade, pale, body);
+        stone = fast::max(stone, body);
+    }
+    float2 param_18 = uv;
+    int param_19 = 97;
+    int param_20 = 33;
+    float pit = smoothstep(0.769999980926513671875, 0.89999997615814208984375, _noise(param_18, param_19, param_20)) * (1.0 - stone);
+    float tone = (0.300000011920928955078125 + (stone * (0.039999999105930328369140625 + ((0.300000011920928955078125 * shade) * shade)))) - (0.1500000059604644775390625 * pit);
+    tone += (((0.37999999523162841796875 * (fines - 0.5)) + (0.17000000178813934326171875 * (grit - 0.5))) + (0.100000001490116119384765625 * (sand_1 - 0.5)));
+    float rough = (0.95599997043609619140625 - ((0.085000000894069671630859375 * stone) * shade)) + (0.054999999701976776123046875 * (0.5 - fines));
     float3 color = mix(float3(0.1599999964237213134765625, 0.1599999964237213134765625, 0.17000000178813934326171875), float3(0.87000000476837158203125, 0.86000001430511474609375, 0.829999983310699462890625), float3(fast::clamp(tone, 0.0, 1.0)));
-    return Sample{ color, height, rough, (0.7799999713897705078125 + (0.2199999988079071044921875 * stone)) - (0.300000011920928955078125 * pit), 0.003899999894201755523681640625 };
+    return Sample{ color, height - (0.2199999988079071044921875 * pit), rough, (0.839999973773956298828125 + (0.1599999964237213134765625 * stone)) - (0.300000011920928955078125 * pit), 0.003899999894201755523681640625 };
 }
 
 static inline __attribute__((always_inline))
@@ -565,51 +582,55 @@ Sample steel(thread const float2& uv)
     float2 param_4 = uv;
     int param_5 = 64;
     int param_6 = 823;
-    int param_7 = 3;
-    float param_8 = 0.62000000476837158203125;
+    int param_7 = 5;
+    float param_8 = 0.7799999713897705078125;
     float peel = fbm(param_4, param_5, param_6, param_7, param_8);
-    float2 param_9 = bent;
-    int2 param_10 = int2(150, 3);
-    int param_11 = 829;
+    float2 param_9 = uv;
+    int param_10 = 610;
+    int param_11 = 887;
+    float dust = _noise(param_9, param_10, param_11) - 0.5;
     float2 param_12 = bent;
-    int2 param_13 = int2(330, 7);
-    int param_14 = 839;
-    float brush = (0.60000002384185791015625 * field(param_9, param_10, param_11)) + (0.4000000059604644775390625 * field(param_12, param_13, param_14));
-    float2 param_15 = uv;
-    int param_16 = 67;
-    int param_17 = 853;
-    float param_18 = 0.01400000043213367462158203125;
-    float2 param_19 = warp(param_15, param_16, param_17, param_18);
-    int2 param_20 = int2(34, 29);
-    int param_21 = 857;
-    Cell flake = cells(param_19, param_20, param_21);
+    int2 param_13 = int2(150, 3);
+    int param_14 = 829;
+    float2 param_15 = bent;
+    int2 param_16 = int2(330, 7);
+    int param_17 = 839;
+    float brush = (0.60000002384185791015625 * field(param_12, param_13, param_14)) + (0.4000000059604644775390625 * field(param_15, param_16, param_17));
+    float2 param_18 = uv;
+    int param_19 = 67;
+    int param_20 = 853;
+    float param_21 = 0.01400000043213367462158203125;
+    float2 param_22 = warp(param_18, param_19, param_20, param_21);
+    int2 param_23 = int2(34, 29);
+    int param_24 = 857;
+    Cell flake = cells(param_22, param_23, param_24);
     float loose = (step(0.800000011920928955078125, flake.id) * (flake.id - 0.800000011920928955078125)) / 0.20000000298023223876953125;
     float chip = loose * (1.0 - smoothstep(0.100000001490116119384765625, 0.1599999964237213134765625, (flake.radius - (0.300000011920928955078125 * loose)) + (0.2199999988079071044921875 * (peel - 0.5))));
     chip = smoothstep(0.0199999995529651641845703125, 0.100000001490116119384765625, chip);
-    float2 param_22 = uv;
-    int2 param_23 = int2(43);
-    int param_24 = 859;
-    Cell bubble = cells(param_22, param_23, param_24);
-    float blister = step(0.949999988079071044921875, bubble.id) * (1.0 - smoothstep(0.100000001490116119384765625, 0.4199999868869781494140625, bubble.radius));
     float2 param_25 = uv;
-    int param_26 = 11;
-    int param_27 = 863;
-    float2 param_28 = float2(1.89999997615814208984375, 0.02999999932944774627685546875);
-    float param_29 = 0.300000011920928955078125;
-    float param_30 = 0.3499999940395355224609375;
-    Mark scrape = marks(param_25, param_26, param_27, param_28, param_29, param_30);
+    int2 param_26 = int2(43);
+    int param_27 = 859;
+    Cell bubble = cells(param_25, param_26, param_27);
+    float blister = step(0.949999988079071044921875, bubble.id) * (1.0 - smoothstep(0.100000001490116119384765625, 0.4199999868869781494140625, bubble.radius));
+    float2 param_28 = uv;
+    int param_29 = 11;
+    int param_30 = 863;
+    float2 param_31 = float2(1.89999997615814208984375, 0.02999999932944774627685546875);
+    float param_32 = 0.300000011920928955078125;
+    float param_33 = 0.3499999940395355224609375;
+    Mark scrape = marks(param_28, param_29, param_30, param_31, param_32, param_33);
     float scratch = scrape.cover * step(0.699999988079071044921875, scrape.id);
-    float2 param_31 = uv;
-    int param_32 = 31;
-    int param_33 = 877;
-    float param_34 = 0.02999999932944774627685546875;
-    float2 param_35 = warp(param_31, param_32, param_33, param_34);
-    int param_36 = 13;
-    int param_37 = 881;
-    int param_38 = 6;
-    float param_39 = 0.7400000095367431640625;
-    float edge = fbm(param_35, param_36, param_37, param_38, param_39);
-    float tone = (((0.62000000476837158203125 + (0.300000011920928955078125 * (peel - 0.5))) + (0.10999999940395355224609375 * (brush - 0.5))) + (0.0500000007450580596923828125 * blister)) + (0.119999997317790985107421875 * scratch);
+    float2 param_34 = uv;
+    int param_35 = 31;
+    int param_36 = 877;
+    float param_37 = 0.02999999932944774627685546875;
+    float2 param_38 = warp(param_34, param_35, param_36, param_37);
+    int param_39 = 13;
+    int param_40 = 881;
+    int param_41 = 6;
+    float param_42 = 0.7400000095367431640625;
+    float edge = fbm(param_38, param_39, param_40, param_41, param_42);
+    float tone = ((((0.62000000476837158203125 + (0.300000011920928955078125 * (peel - 0.5))) + (0.10999999940395355224609375 * (brush - 0.5))) + (0.0500000007450580596923828125 * blister)) + (0.119999997317790985107421875 * scratch)) + (0.070000000298023223876953125 * dust);
     float height = ((((0.62000000476837158203125 + (0.17000000178813934326171875 * (peel - 0.5))) + (0.0500000007450580596923828125 * (brush - 0.5))) + (0.119999997317790985107421875 * blister)) - (0.3400000035762786865234375 * chip)) - (0.119999997317790985107421875 * scratch);
     float rough = ((0.62000000476837158203125 + (0.119999997317790985107421875 * (brush - 0.5))) + (0.2599999904632568359375 * chip)) + (0.119999997317790985107421875 * scratch);
     return Sample{ float3(tone, chip, edge), height, rough, 1.0 - (0.300000011920928955078125 * chip), 0.0030000000260770320892333984375 };
@@ -761,9 +782,9 @@ Sample planks(thread const float2& uv)
     float2 param_3 = uv + float2(id, 0.0);
     int param_4 = 7;
     float param_5;
-    float _2460 = grainOf(param_3, param_4, param_5);
+    float _2535 = grainOf(param_3, param_4, param_5);
     float split = param_5;
-    float sap = _2460;
+    float sap = _2535;
     float radius = length(edge - float2(0.2199999988079071044921875, 0.449999988079071044921875));
     float dent = 1.0 - smoothstep(0.0350000001490116119384765625, 0.07999999821186065673828125, radius);
     float nail = 1.0 - smoothstep(0.02500000037252902984619140625, 0.04500000178813934326171875, radius);
@@ -896,9 +917,9 @@ Sample plaster(thread const float2& uv)
 }
 
 static inline __attribute__((always_inline))
-Sample recipe(thread const float2& uv, constant Draw& _2822)
+Sample recipe(thread const float2& uv, constant Draw& _2899)
 {
-    switch (_2822.layer)
+    switch (_2899.layer)
     {
         case 0:
         {
@@ -981,11 +1002,11 @@ Sample recipe(thread const float2& uv, constant Draw& _2822)
 }
 
 static inline __attribute__((always_inline))
-float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2822)
+float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2899)
 {
     float2 param = uv - texel;
     float2 param_1 = uv + texel;
-    return recipe(param, _2822).height - recipe(param_1, _2822).height;
+    return recipe(param, _2899).height - recipe(param_1, _2899).height;
 }
 
 static inline __attribute__((always_inline))
@@ -994,17 +1015,17 @@ float3 bakeColor(thread const float3& color)
     return select(powr((color + float3(0.054999999701976776123046875)) / float3(1.05499994754791259765625), float3(2.400000095367431640625)), color / float3(12.9200000762939453125), color <= float3(0.040449999272823333740234375));
 }
 
-fragment rpc_main_out rpc_main(constant Draw& _2822 [[buffer(0)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(constant Draw& _2899 [[buffer(0)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
-    float2 uv = gl_FragCoord.xy / float2(_2822.side);
+    float2 uv = gl_FragCoord.xy / float2(_2899.side);
     float2 param = uv;
-    Sample here = recipe(param, _2822);
+    Sample here = recipe(param, _2899);
     float2 param_1 = uv;
-    float2 param_2 = float2(1.0 / _2822.side, 0.0);
+    float2 param_2 = float2(1.0 / _2899.side, 0.0);
     float2 param_3 = uv;
-    float2 param_4 = float2(0.0, 1.0 / _2822.side);
-    float2 slope = ((float2(fall(param_1, param_2, _2822), fall(param_3, param_4, _2822)) * here.depth) * _2822.side) * 0.5;
+    float2 param_4 = float2(0.0, 1.0 / _2899.side);
+    float2 slope = ((float2(fall(param_1, param_2, _2899), fall(param_3, param_4, _2899)) * here.depth) * _2899.side) * 0.5;
     float3 param_5 = fast::clamp(here.color, float3(0.0), float3(1.0));
     out.colorMap = float4(bakeColor(param_5), fast::clamp(here.height, 0.0, 1.0));
     out.reliefMap = fast::clamp(float4(float2(0.5) + (slope * 0.5), here.roughness, here.open), float4(0.0), float4(1.0));

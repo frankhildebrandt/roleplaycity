@@ -7,10 +7,10 @@ Die lokale Bauansicht arbeitet auf demselben Gelände wie das Spiel. Du kannst e
 ## In zwei Minuten zum ersten Objekt
 
 1. Im entpackten Paket **Bauansicht.command** auf dem Mac oder **Bauansicht.cmd** unter Windows starten. Aus dem Quellcode geht es mit `./build/roleplaycity workshop` oder `.\build\Release\roleplaycity.exe workshop`.
-2. **Tab** drücken, **Bauflächen** wählen, **B04 · Am Mühlbach** anklicken und die Reise bestätigen. Das Grundstück ist eben. Der Ankunftspunkt in der Mitte bleibt frei.
+2. **M** drücken, **Bauflächen** wählen, **B04 · Am Mühlbach** anklicken und die Reise bestätigen. Das Grundstück ist eben. Der Ankunftspunkt in der Mitte bleibt frei.
 3. Im Katalog **Pavillon** wählen. Über dem Feld erscheint ein Entwurf mit vier Pfosten und Dach. Mit dem Mausrad heranzoomen, mit **Q/E** drehen, per Linksklick setzen. Den Cursor danach zur Seite bewegen, um die nächste Vorschau vom gesetzten Objekt zu unterscheiden.
 4. Zum Ausprobieren in Blender [pavillon.blend](../examples/blender/pavillon.blend) öffnen. Mit dem unten beschriebenen Export als `pavillon` ausgeben. Zurück in die Bauansicht wechseln und **F5** drücken. Das Modell übernimmt die Position und Drehung des Entwurfs. Auf dem Mac können für Funktionstasten zusätzlich **fn** oder die Globustaste nötig sein.
-5. Mit **F3** die Kollisionen prüfen und **Lua speichern** anklicken. Das Spiel anschließend neu starten und über **Tab** zur selben Fläche reisen. Zum Testen kannst du auch schon vor dem Blender-Export speichern.
+5. Mit **F3** die Kollisionen prüfen und **Lua speichern** anklicken. Das Spiel anschließend neu starten und über **M** zur selben Fläche reisen. Zum Testen kannst du auch schon vor dem Blender-Export speichern.
 
 ![Das exportierte Pavillon-Modell mit fünf Kollisionskörpern](pavillon.png)
 

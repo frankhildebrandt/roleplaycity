@@ -334,9 +334,9 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
+    Sheer.skin(look, parts, add, lowerSkin, tone[2], targets, animated, photoOwner)
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
-    Sheer.skin(look, parts.worn, add, lowerSkin, tone[2], targets, animated, photoOwner)
     targets.outfitLod = nil
     Materials.dress(look, parts.worn, function(slot)
         return Sheer.fit(slot, parts.worn, look, targets, animated)

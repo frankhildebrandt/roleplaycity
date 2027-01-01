@@ -11,6 +11,7 @@ if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
 if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
+if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
@@ -133,6 +134,7 @@ if arg[2] == "billows" then return require("tests.billows") end
 if arg[2] == "folds" then return require("tests.folds") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
+if arg[2] == "climbing" then return require("tests.climbing_graphics") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end
 if arg[2] == "docks" then return require("tests.docks_graphics") end
 if arg[2] == "lichtflut" then return require("tests.lichtflut_graphics") end

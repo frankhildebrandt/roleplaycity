@@ -21,6 +21,7 @@ void bind(sol::state& lua) {
         sol::factories([] { return std::make_unique<Workshop>(directory()); }), "request",
         [](Workshop& workshop, const sol::table& row, int body, const std::string& name, bool priority) {
             return workshop.request(readPattern(row, body), name, priority);
-        });
+        },
+        "load", &Workshop::load);
 }
 } // namespace rpc::cloth

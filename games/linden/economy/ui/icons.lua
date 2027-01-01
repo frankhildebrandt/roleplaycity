@@ -98,6 +98,32 @@ art.sturmflut = pizza(0xbe3828, 0xa82d26, 0x473b30)
 art.deichgruen = pizza(0x57883b, 0x76ad41, 0x287547)
 art.leuchtfeuer = pizza(0xf55c33, 0xc36a2d, 0xeb3126)
 
+function art.burger()
+    overlay.rect(-18, 8, 36, 9, 4, 0xc07a2e)
+    overlay.rect(-20, 3, 40, 7, 3, 0x6b2f1d)
+    quad(-19, 1, 19, 1, 12, 7, -10, 7, lemon)
+    overlay.rect(-20, -3, 40, 5, 2, 0x7bb547)
+    overlay.rect(-18, -15, 36, 13, 6, 0xd98f3a)
+    overlay.rect(-15, -15, 27, 6, 3, 0xf2b45c)
+    for i = -2, 2 do overlay.rect(i*6-1, -12+math.abs(i), 3, 2, 1, milk) end
+end
+
+function art.fries()
+    for i = 0, 6 do overlay.rect(-13 + i*4, -19 + (i*5 % 4)*2, 3, 22, 1, i % 2 == 0 and lemon or 0xf0b93f) end
+    quad(-15, -3, 15, -3, 11, 20, -11, 20, 0xa92520)
+    quad(-15, -3, 9, -3, 7, 18, -11, 18, 0xd4382f)
+    overlay.circle(-1, 8, 5, lemon)
+end
+
+function art.cola()
+    overlay.line(2, -12, 7, -22, 3, 0xd4382f)
+    overlay.rect(-12, -14, 24, 5, 2, 0xe4e9ea)
+    quad(-10, -9, 10, -9, 7, 20, -7, 20, 0xd9c9ab)
+    quad(-10, -9, 6, -9, 4, 20, -7, 20, milk)
+    quad(-9, -2, 9, -2, 8, 9, -8, 9, 0xc62f2a)
+    overlay.circle(0, 3, 3, lemon)
+end
+
 function art.stew()
     overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
     overlay.rect(-22, -4, 44, 6, 3, amber)

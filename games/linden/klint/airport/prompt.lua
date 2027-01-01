@@ -1,6 +1,5 @@
 local Clearance = require("games.linden.klint.airport.clearance")
 local Own = require("games.linden.jobs.own")
-local Places = require("games.linden.economy.places")
 local Panel = require("games.linden.ui.panel")
 
 -- Only the team receives the list of missing whitelists. Officers check the guest on the footprints against it.
@@ -24,11 +23,8 @@ return function(view, fonts)
     if not reply and (p.state.sitting and not Clearance.operator(p) or p.state.lift or p.state.ragdoll) then return end
     local door = view.world:nearDoor(p, 2.5)
     local text
-    local site = Places[Places.at(view.world, p)]
     if reply then
         text = reply
-    elseif site and site.cabinet then
-        text = "I  ·  dann B   ·   Zigarettenautomat"
     elseif Clearance.operator(p) then
         text = team and verdict(view)
             or "E   ·   "..(p.state.sitting and "Aufstehen" or "Setzen")

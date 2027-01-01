@@ -1,6 +1,5 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
-local Money = require("games.linden.economy.money")
 local Space = require("games.linden.economy.space")
 local Items = {}
 
@@ -25,11 +24,7 @@ end
 function Items.keys(ui)
     ui.title = "Schlüsselbund"
     if not ui.state.locker then
-        ui:add("Fachschlüssel", "Motel Strandläufer · Rezeption", Money.format(Bags.locker.price), function()
-            if ui.here == "motel" then return ui:select(4) end
-            ui:open("guide", "motel")
-        end, "locker")
-        ui.hint = "Am Motel bekommst du dein eigenes Schließfach."
+        ui:add("Keine Schlüssel", "Dein Schlüsselbund ist leer.")
     elseif ui.here == "motel" then
         ui:add("Fachschlüssel", Items.capacity("locker", ui.state.locker), "Aufschließen", function()
             ui:select(1)

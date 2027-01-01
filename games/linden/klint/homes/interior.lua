@@ -1,6 +1,9 @@
 local Ahead = require("games.linden.klint.homes.ahead")
+local Cabin = require("games.linden.klint.homes.cabin")
 local Covers = require("games.linden.klint.homes.covers")
 local Doors = require("games.linden.scenery.doors")
+local Frame = require("games.linden.scenery.coast.frame")
+local glaze = require("games.linden.scenery.glazing")
 local Kinds = require("games.linden.klint.homes.kinds")
 local Level = require("games.linden.klint.homes.level")
 local Models = require("games.linden.klint.homes.models")
@@ -53,7 +56,7 @@ local function select(self,player)
             local gap = distance(b,player.x,player.z)
             if b.open and gap<Interior.open then
                 for level=0,b.top do want(b,level) end
-            elseif gap<Interior.near then want(b,0) end
+            elseif gap<(b.near or Interior.near) then want(b,0) end
             local n = player.state and player.state.floor or 0
             if gap==0 and n<=b.top then
                 local u,v = b:locate(player.x,player.z)
@@ -74,10 +77,12 @@ local function build(self,room)
         local level = Storeys.get(self.world.objects,room.b,room.n)
         coroutine.yield()
         local mesh = Geometry.new()
-        for i,p in ipairs(Level.shape(room.b,room.n)) do
+        local parts,coats = Level.shape(room.b,room.n)
+        for i,p in ipairs(parts) do
             mesh:box(p[1],p[2],p[3],p[4],p[5],p[6],p[7])
             if i%400==0 then coroutine.yield() end
         end
+        for _,c in ipairs(coats) do glaze(Frame.new(mesh,{x=0,z=0},c),0,0,0,c.w,c.h,0.02) end
         mesh:upload()
         room.batches = {}
         self.models:fill(room.batches,level.items,coroutine.yield)
@@ -93,7 +98,7 @@ end
 
 -- Glass houses show all their rooms from the street, others only the ground floor.
 local function margin(room)
-    return room.b.open and Interior.open+9 or room.n==0 and 22 or 3
+    return room.b.open and Interior.open+9 or room.n==0 and (room.b.near or Interior.near)+9 or 3
 end
 
 function Interior:update(world,player)
@@ -172,7 +177,7 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,0.78,true)
+                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,0.48,true)
             end
         end
     end
@@ -183,6 +188,7 @@ function Interior:labels(fonts)
     for _,room in pairs(self.rooms) do
         if room.level then
             local b = room.b
+            Cabin.label(fonts.bold,room.level)
             for _,d in ipairs(b.plans[room.n].doors) do
                 local u,v,out = Level.Doors.plate(d)
                 if u then

@@ -10,19 +10,56 @@ permissions:
   contents: read
 
 jobs:
+  # A commit that passed on checks/lindenholm goes online with the archives tested there. Any other push to main is built
+  # and tested first. Only pushes count, so a pull request from a fork cannot supply an archive.
+  checked:
+    name: Look for a tested build of this commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - id: find
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs" \
+            -f head_sha="$GITHUB_SHA" -f branch=checks/lindenholm -f event=push -f status=success \
+            --jq '.workflow_runs[0].id // empty')
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "Tested run: ${run:-none, build this commit now}"
+
   build:
-    name: Build and test ${{ matrix.target }}
-    timeout-minutes: 55
+    name: ${{ matrix.target }} ${{ matrix.part }} ${{ matrix.shard }}
+    needs: checked
+    if: needs.checked.outputs.run == ''
+    timeout-minutes: 30
+    # Every part builds the programs itself, mostly from the compiler cache. "package" makes and checks what goes online,
+    # "tests" runs the suites and "graphics" what needs the Metal device of the Mac.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            target: darwin-arm64
-          - os: windows-2022
-            target: windows-amd64
-          - os: ubuntu-24.04
-            target: linux-amd64
+          - {os: macos-15, target: darwin-arm64, part: package}
+          - {os: macos-15, target: darwin-arm64, part: tests, shard: 1, shards: 1}
+          - {os: macos-15, target: darwin-arm64, part: graphics}
+          - {os: windows-2022, target: windows-amd64, part: package}
+          - {os: windows-2022, target: windows-amd64, part: tests, shard: 1, shards: 1}
+          - {os: ubuntu-24.04, target: linux-amd64, part: package}
+          - {os: ubuntu-24.04, target: linux-amd64, part: tests, shard: 1, shards: 4}
+          - {os: ubuntu-24.04, target: linux-amd64, part: tests, shard: 2, shards: 4}
+          - {os: ubuntu-24.04, target: linux-amd64, part: tests, shard: 3, shards: 4}
+          - {os: ubuntu-24.04, target: linux-amd64, part: tests, shard: 4, shards: 4}
+    env:
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CMAKE_OBJCXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 500M
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,48 +73,75 @@ jobs:
           python-version: '3.12'
       - run: go mod download
       - run: go mod verify
-      - run: go vet ./...
-      - name: Check the local Lindenholm MCP authoring tool
-        working-directory: tools/lindenmcp
+      - name: Check the Go code and the local Lindenholm MCP authoring tool
+        if: matrix.shard == 1
+        shell: bash
         run: |
+          go vet ./...
+          cd tools/lindenmcp
           go mod download
           go mod verify
           go vet ./...
           go test -count=1 ./...
+      - name: Restore compiled objects
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.target }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.target }}-
       - name: Configure Apple Silicon client, launcher UI and server
         if: runner.os == 'macOS'
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           test "$(uname -m)" = arm64
-          brew install ninja luajit sdl3 opus
+          brew install ccache ninja luajit sdl3 opus
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Cache static Windows dependencies
         if: runner.os == 'Windows'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/AppData/Local/vcpkg/archives
-          key: vcpkg-windows-2022-x64-static-${{ hashFiles('vcpkg.json') }}
-      - name: Configure Windows client, launcher UI and server
+          key: vcpkg-windows-2022-x64-static-ninja-${{ hashFiles('vcpkg.json') }}
+      # Visual Studio's own generator ignores the compiler cache. Ninja needs the environment of its command prompt.
+      - name: Build Windows client, launcher UI and server
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          choco install ccache ninja --no-progress -y
+          $studio = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -version '[17,18)' -property installationPath
+          cmd /c "`"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            $name, $value = $_ -split '=', 2
+            Set-Item "env:$name" $value
+          }
           $vcpkg = $env:VCPKG_INSTALLATION_ROOT
           if (-not $vcpkg) { $vcpkg = "C:/vcpkg" }
-          cmake -B build -G "Visual Studio 17 2022" -A x64 -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DCMAKE_TOOLCHAIN_FILE=$vcpkg/scripts/buildsystems/vcpkg.cmake"
+          cmake -B build -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DCMAKE_TOOLCHAIN_FILE=$vcpkg/scripts/buildsystems/vcpkg.cmake"
+          cmake --build build --config Release --parallel 4
       - name: Configure portable Linux client, launcher UI and server
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends luajit libluajit-5.1-dev libopus-dev ninja-build pkg-config libgtk-3-dev \
+          sudo apt-get install -y --no-install-recommends ccache luajit libluajit-5.1-dev libopus-dev ninja-build pkg-config libgtk-3-dev \
             libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
             libxinerama-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRPC_PORTABLE=ON
-      - run: cmake --build build --config Release --parallel 3
+      - name: Build client, launcher UI and server
+        if: runner.os != 'Windows'
+        run: cmake --build build --config Release --parallel 3
+      - run: ccache --show-stats --verbose --verbose
+      - name: Keep compiled objects for the next run
+        if: matrix.part == 'package'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.target }}-${{ github.sha }}
       # The runner image brings PostgreSQL along. The suite server-database uses it as soon as the address is set.
       - name: Start PostgreSQL for the server tests
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.part == 'tests'
         run: |
           sudo systemctl start postgresql
           sudo -u postgres createuser "$USER"
@@ -86,31 +150,37 @@ jobs:
       # Every push, and so every release, has to pass the full suite on Linux. The label native marks the compiled checks
       # that depend on the compiler and processor. Mac, Windows and pull requests run them together with the core.
       # The Mac runner has three cores, the others four. Suites that race the clock still run alone, see CMakeLists.txt.
-      - run: ctest --test-dir build -C Release --parallel 3 --output-on-failure ${{ (github.event_name == 'pull_request' || runner.os != 'Linux') && '-L "core|native"' || '' }}
+      # Linux deals the suites out to its shards by their number.
+      - name: Run the suites
+        if: matrix.part == 'tests'
+        run: ctest --test-dir build -C Release --parallel 3 --output-on-failure -I "${{ matrix.shard }},,${{ matrix.shards }}" ${{ (github.event_name == 'pull_request' || runner.os != 'Linux') && '-L "core|native"' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.shard == 1
         run: RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...
       - name: Test Windows launcher and updater
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.shard == 1
         run: go test -count=1 ./...
       - name: Test content tools and packaging
+        if: matrix.shard == 1
         shell: bash
         run: |
           python -B scripts/shaders/check.py
           python -B -m unittest discover -s scripts/objects
           python -B -m unittest discover -s scripts/package
       - name: Verify wraparound ink, pigment strength and existing tattoos on both rigs
-        if: runner.os == 'macOS'
+        if: matrix.part == 'graphics'
         run: sh tests/ink_wrap.sh
       - name: Stage native programs and notices
+        if: matrix.part == 'package'
         shell: bash
         run: |
           python scripts/package/native.py build build/stage
           python scripts/package/release.py notices build/stage
       - name: Package native launcher
+        if: matrix.part == 'package'
         run: python scripts/package/launcher.py build/stage build/dist/launcher.zip
       - name: Verify the unpacked Windows launcher and artwork
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.part == 'package'
         shell: pwsh
         run: |
           Expand-Archive build/dist/launcher.zip build/app
@@ -122,7 +192,7 @@ jobs:
             throw "Expected six different Windows launcher previews (exit code $($app.ExitCode))"
           }
       - name: Verify the unpacked Mac application, signature and artwork
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && matrix.part == 'package'
         run: |
           ditto -x -k build/dist/launcher.zip build/app
           codesign --verify --deep --strict build/app/RoleplayCity.app
@@ -130,7 +200,7 @@ jobs:
           build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
           test "$(shasum -a 256 build/preview-*.png | cut -d' ' -f1 | sort -u | wc -l)" -eq 6
       - name: Verify the unpacked Linux launcher and artwork
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.part == 'package'
         run: |
           unzip -q build/dist/launcher.zip -d build/app
           build/app/RoleplayCity/RoleplayCity --check
@@ -138,7 +208,7 @@ jobs:
           test "$(sha256sum build/preview-*.png | cut -d' ' -f1 | sort -u | wc -l)" -eq 6
       - name: Look for a Metal device
         id: metal
-        if: runner.os == 'macOS'
+        if: matrix.part == 'graphics'
         run: |
           if xcrun swift -e 'import Metal; import Darwin; exit(MTLCreateSystemDefaultDevice() == nil ? 77 : 0)'; then
             echo "found=true" >> "$GITHUB_OUTPUT"
@@ -165,32 +235,35 @@ jobs:
           path: build/clipping-new.png
           if-no-files-found: ignore
       - name: Build the Linux gateway and validate the publisher
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.part == 'package'
         env:
           CGO_ENABLED: '0'
         run: |
           go build -mod=readonly -trimpath -ldflags "-s -w -X main.publicKey=$(cat deploy/update.pub)" -o build/stage/roleplaycity-gate ./cmd/gateway
           go build -mod=readonly -trimpath -o build/publisher ./cmd/publisher
       - name: Package the server, native client and world
+        if: matrix.part == 'package'
         run: python scripts/package/release.py pack build/stage build/dist
       - name: Test the standalone Windows server with its own world
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.part == 'package'
         shell: pwsh
         run: |
           Expand-Archive build/dist/server-windows-amd64.zip build/standalone
           Set-Location build/standalone
           ./roleplaycity-server.exe --help
       - name: Test the standalone server with its own world and two clients
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.part == 'package'
         run: |
           unzip -q "build/dist/server-${{ matrix.target }}.zip" -d build/standalone
           RPC_TEST_SERVER="$PWD/build/standalone/roleplaycity-server" go test -count=1 -v -run '^TestNative$' ./internal/access
       - name: Exercise packaged native client with a signed incremental update
+        if: matrix.part == 'package'
         shell: bash
         run: |
           cp -R engine games shaders assets build/stage/client/
           RPC_TEST_CLIENT_ROOT="../../build/stage/client" go test -v -count=1 -run TestPackagedClient ./internal/update
       - name: Keep the standalone server
+        if: matrix.part == 'package'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: server-${{ matrix.target }}
@@ -199,6 +272,7 @@ jobs:
           if-no-files-found: error
           retention-days: 10
       - name: Keep the desktop launcher
+        if: matrix.part == 'package'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: launcher-${{ matrix.target }}
@@ -207,6 +281,7 @@ jobs:
           if-no-files-found: error
           retention-days: 10
       - name: Stage verified build for publication
+        if: matrix.part == 'package'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.target }}
@@ -216,11 +291,15 @@ jobs:
           retention-days: 3
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1513194925'
-    needs: build
+    needs: [checked, build]
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1513194925'
+      && needs.checked.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped' && needs.checked.outputs.run != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
+      actions: read
       contents: read
       id-token: write
     concurrency:
@@ -230,8 +309,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: deploy
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          run-id: ${{ needs.checked.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
           pattern: release-*
           path: build/incoming
           merge-multiple: true

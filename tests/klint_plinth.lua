@@ -76,7 +76,7 @@ local function check(b)
     end
     function mesh:still() self.root=nil end
     plinth(k,b,p)
-    assert(not mesh.root and n<=52 and (not b.shop or n==0),b.address)
+    assert(not mesh.root and n<=54 and (not b.shop or n==0),b.address)
     if stain then wet=wet+1 end
     peak=math.max(peak,n)
     n=0

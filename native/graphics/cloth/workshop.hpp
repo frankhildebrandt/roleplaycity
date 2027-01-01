@@ -4,6 +4,7 @@
 #include <deque>
 #include <future>
 #include <thread>
+#include <tuple>
 
 namespace rpc::cloth {
 class Job {
@@ -27,13 +28,17 @@ class Workshop {
     std::mutex mutex;
     std::condition_variable signal;
     std::deque<Request> queue;
-    bool stopping = false;
+    bool stopping = false, busy = true;
+    size_t pieces = 0, bytes = 0;
     std::thread worker;
     void run();
+    void rest();
 
   public:
     explicit Workshop(std::filesystem::path root) : cache(std::move(root)), worker(&Workshop::run, this) {}
     ~Workshop();
     std::shared_ptr<Job> request(const Pattern&, const std::string& name, bool priority);
+    // Jobs at work and waiting, then the pieces and bytes the cache held after the last one.
+    std::tuple<int, int, size_t, size_t> load();
 };
 } // namespace rpc::cloth

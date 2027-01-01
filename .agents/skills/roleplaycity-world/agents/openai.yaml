@@ -1,0 +1,4 @@
+interface:
+  display_name: "RoleplayCity · Weltbau"
+  short_description: "Gebäude, Innenräume, Straßen und Licht bauen und prüfen"
+  default_prompt: "Baue mit $roleplaycity-world ein Gebäude oder einen Raum und prüfe Flächen, Wege, Kamera und Licht."

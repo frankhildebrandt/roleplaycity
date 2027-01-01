@@ -3,7 +3,7 @@
 Alle elf Schnitte gibt es für beide erwachsenen Körper. In der [Anprobe](schichten.md)
 kannst du die Gruppe unter **Stil** wählen, mit **Ganzkörper** den vollständigen
 Look prüfen und mit **Esc** zurückgehen. Der [Schneider](kleidung.md#beim-schneider) näht alle
-elf Schnitte. Fertige Stücke liegen unter **I** im Kleiderschrank.
+elf Schnitte. Fertige Stücke liegen unter **P** im Kleiderschrank.
 
 ## Gassenlot · Hosen → Kiez
 

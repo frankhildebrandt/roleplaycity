@@ -96,6 +96,11 @@ void LampShadows::advance() {
         if (place.drawn >= 0) place.strength = std::min(1.0f, place.strength + fade);
 }
 
+int LampShadows::waiting() const {
+    return static_cast<int>(
+        std::ranges::count_if(places, [](const Place& place) { return place.taken && place.drawn < 0; }));
+}
+
 std::optional<int> LampShadows::stale(double now) const {
     std::optional<int> oldest;
     for (size_t i = 0; i < places.size(); ++i) {

@@ -62,5 +62,6 @@ return function(world)
             assert(not b.rebuilt or b.homes or address=="1 Chain Street",address)
         end
     end
-    assert(grid+#require("games.linden.klint.stores")==337 and rows==875)
+    grid = grid+#require("games.linden.klint.stores")
+    assert(grid==324 and rows==894,("%d grid houses, %d old-town houses"):format(grid,rows))
 end

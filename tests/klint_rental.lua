@@ -20,7 +20,7 @@ end
 local function enter(car)
     p.x,p.z = car.x-car.spec.halfWidth-0.45,car.z+car.spec.seatZ
     assert(not world:blocked(p.x,p.z,0.32))
-    assert(sim.game.action(world,p,sim.players,"use") and car.driver==p.id)
+    assert(sim.game.action(world,p,sim.players,"ride") and car.driver==p.id)
 end
 
 local copy = require("engine.world").new(sim.game.layout)

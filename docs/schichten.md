@@ -1,6 +1,6 @@
 # Kleidung in Schichten
 
-Im Editor findest du die Kleidung unter **Stil**, im Laden in der Anprobe. Mit **I**
+Im Editor findest du die Kleidung unter **Stil**, im Laden in der Anprobe. Mit **P**
 öffnest du deine eigenen Sachen. Die 20 Plätze neben deiner Figur sind überall gleich.
 Klicke einen Platz an, um rechts seinen Schnitt, die Farbe und das Muster zu sehen.
 Ein Plus markiert einen freien Platz und öffnet direkt die Auswahl. Das Kreuz oder ein
@@ -19,7 +19,7 @@ Rechtsklick legt alles an diesem Platz ab, zum Beispiel sämtliche Ringe.
   **Z/Y** macht Schritte rückgängig oder wiederholt sie, auch zu Hause.
 - Erst **Outfit mitnehmen** im Laden oder **Outfit speichern** zu Hause ändert deine Figur.
   Die Zeile darüber nennt neue Teile, die dabei in deinen Schrank kommen.
-- Zu Hause legt die **Leertaste** ein Teil ab und wieder an. **B** wechselt zu den Taschen.
+- Zu Hause legt die **Leertaste** ein Teil ab und wieder an. **Tab** wechselt zu den Taschen.
 
 Unter **Einteiler → Kleider → Abendmode** stehen die 20 Brautkleider. Alle
 lassen sich einfärben. **Kopf → Tierköpfe → Automatisch** kombiniert Bär, Giraffe

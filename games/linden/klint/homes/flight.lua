@@ -1,6 +1,7 @@
 local Stairs = require("games.linden.klint.homes.stairs")
 local M = require("games.linden.scenery.materials")
 local Flight = {}
+local spine = 0.09
 local stone,steel,wood = M.concrete+0x99958a,M.iron+0x3b4243,M.planks+0x6e4d35
 
 local function frame(f)
@@ -27,15 +28,15 @@ function Flight.draw(put,b,f,outside)
     end
     local x,z = at(0,(run+f.length)/2)
     put(x,low+count*rise-0.1,z,2*f.half,0.2,f.length-run,color)
-    local spine = outside and steel or f.unit and M.plaster+0xd9d0bd or M.plaster+0xb9b29c
+    local wall = outside and steel or f.unit and M.plaster+0xd9d0bd or M.plaster+0xb9b29c
     if outside then
         for i=0,6 do
             local px,pz = at(0,i*run/6)
-            put(px,low+count*rise+0.5,pz,0.05,2*count*rise+1,0.05,spine)
+            put(px,low+count*rise+0.5,pz,0.05,2*count*rise+1,0.05,wall)
         end
     else
         x,z = at(0,run/2)
-        put(x,low+count*rise+0.45,z,0.09,2*count*rise+0.9,run,spine)
+        put(x,low+count*rise+0.45,z,spine,2*count*rise+0.9,run,wall)
     end
 end
 
@@ -43,12 +44,13 @@ end
 function Flight.solids(put,b,f)
     local at,low,high = frame(f),b.heights[f.lower],b.heights[f.upper]
     local x,z = at(0,Stairs.run/2)
-    put(x,low,z,0.09,high-low+1,Stairs.run)
+    put(x,low,z,spine,high-low+1,Stairs.run)
 end
 
+-- A gate across one lane ends at the face of the spine. Inside it both would share their front.
 local function lane(f,side,put,y,h,color)
-    local x,z = frame(f)(side*f.half/2,0.04)
-    put(x,y+h/2,z,f.half,h,0.08,color)
+    local x,z = frame(f)(side*(f.half+spine/2)/2,0.04)
+    put(x,y+h/2,z,f.half-spine/2,h,0.08,color)
 end
 
 -- Close the lane that leads nowhere on the first and on the last storey.

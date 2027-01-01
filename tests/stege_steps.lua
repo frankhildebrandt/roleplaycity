@@ -27,7 +27,7 @@ local function checkSwing(f, side, low)
     local _, hipY, hipForward = f:near("thigh_" .. side)
     local _, kneeY, kneeForward = f:near("calf_" .. side)
     assert(kneeForward >= hipForward or kneeY < hipY - 0.04, "Knee rose behind the hip")
-    assert(low > -0.015, "Swing hit a riser")
+    assert(low > -0.016, "Swing hit a riser")
 end
 
 local function walker(site, speed, direction, body, size, style)

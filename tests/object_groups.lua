@@ -94,10 +94,20 @@ local function transitions()
     local function draw(z, time, duration)
         return b:collect(0, z, 0, -1, -1, false, time, duration or 0.32)
     end
-    assert(draw(12, 1) == 1 and draw(19, 1.05) == 2)
+    local function tally(...)
+        local expected, seen = {...}, {b:tally()}
+        for i, value in ipairs(expected) do assert(seen[i] == value) end
+    end
+    assert(draw(12, 1) == 1)
+    tally(1, 1, 0, 0, 0)
+    assert(draw(19, 1.05) == 2)
+    tally(2, 0, 1, 0, 1)
     assert(b:collect(0, 19, 0, -1, 40, false, 1.10, 0.32) == 1)
     assert(b:collect(0, 19, 0, -1, -1, true, 1.10, 0.32) == 1)
-    assert(draw(15, 1.15) == 2 and draw(15, 1.26) == 1)
+    assert(draw(15, 1.15) == 2)
+    tally(2, 0, 1, 0, 1)
+    assert(draw(15, 1.26) == 1)
+    tally(1, 1, 0, 0, 0)
     assert(draw(60, 2) == 2 and draw(60, 2.33) == 1)
     assert(draw(12, 3, 0) == 1 and draw(12, 3.1) == 1)
     assert(draw(110, 4) == 0 and draw(15, 4.1) == 1)

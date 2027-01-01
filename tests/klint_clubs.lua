@@ -12,7 +12,7 @@ local Ruby = require("games.linden.klint.clubs.ruby.plan")
 
 -- The entrance and service paths join the main aisle of each club. The lobby of Ruby Rooms turns twice.
 local clubs = {
-    rubyrooms={aisle=1.85,seats=43,lamps=22,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
+    rubyrooms={aisle=2,seats=43,lamps=22,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
         service={{1.85,-13.5},{3.6,-13.5},{3.6,-24.4},{0,-24.4}}},
     aftercut={aisle=0,seats=12,lamps=8,entrance={},service={}},
     velvetfinch={aisle=0,seats=17,lamps=8,entrance={},service={}},

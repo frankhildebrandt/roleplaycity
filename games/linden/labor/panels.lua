@@ -1,9 +1,11 @@
 local Editor = require("games.linden.editor")
 local Settings = require("games.linden.settings")
+local Counter = require("games.linden.labor.counter")
+local Figure = require("games.linden.labor.figure")
 local Wardrobe = require("games.linden.labor.wardrobe")
 local Panels = {}
 
--- The lab has its own graphics preferences and a session-only character, never a game account.
+-- The lab has its own graphics preferences and a figure of its own, never a game account.
 function Panels.attach(ui)
     local config = {name=ui.me.name, lab=true, hidden=ui.hidden}
     if ui.settings then
@@ -15,9 +17,9 @@ function Panels.attach(ui)
     ui.editor = Editor.new({name=ui.me.name, hidden=true}, ui.fonts)
 end
 
--- K serves the shop, salon or tailor around the figure, Shift+K the closet. Elsewhere it edits the figure freely.
-local function dress(ui)
-    local editor, sheet = ui.editor, input.down(key.shift)
+-- The closet as a "sheet", or the shop, salon or tailor around the figure. Elsewhere the figure is edited freely.
+local function dress(ui, sheet)
+    local editor = ui.editor
     if Wardrobe.available(ui, sheet) then
         ui.wardrobe = Wardrobe.open(ui, sheet)
         return
@@ -27,12 +29,16 @@ local function dress(ui)
     editor:select(5)
 end
 
+-- Only a confirmed look is kept. Leaving with Escape changes neither the figure nor its file.
 local function leave(ui)
-    if ui.wardrobe then
-        ui.wardrobe:close()
+    local wardrobe, look = ui.wardrobe, ui.editor.desired
+    if wardrobe then
+        wardrobe:close()
         ui.wardrobe = nil
-    elseif ui.editor.desired then
-        ui.me.state.look = ui.editor.desired
+        if wardrobe.profile.status == "saved" then Figure.save(ui) end
+    elseif look then
+        ui.me.state.look = look
+        Figure.save(ui)
     end
 end
 
@@ -56,8 +62,9 @@ function Panels.control(ui, dt)
     elseif input.pressed(key.f3) or input.pressed(string.byte("O")) then
         settings:open()
         owner.menu = settings
-    elseif input.pressed(string.byte("K")) then
-        dress(ui)
+    elseif input.pressed(string.byte("K")) or input.pressed(string.byte("P"))
+        or ui.admin and input.pressed(string.byte("E")) and Counter.at(ui) == "editor" then
+        dress(ui, input.pressed(string.byte("P")))
         owner.menu = editor
     else
         return false

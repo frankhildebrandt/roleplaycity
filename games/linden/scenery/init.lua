@@ -69,17 +69,23 @@ function Scenery.update(world, time)
     Scanner.update(world)
 end
 
+-- The level of the roadway around a place, or nothing on a hill. Kerbs and islands only rise above it, and whatever
+-- lies beyond the edge of a quay is left out.
+local function roadway(world, x, z)
+    local here = world:height(x, z)
+    local low, high = here, here
+    for _, offset in ipairs({{-12, 0}, {12, 0}, {0, -12}, {0, 12}}) do
+        local height = world:height(x + offset[1], z + offset[2])
+        if height > here - 2 then low, high = math.min(low, height), math.max(high, height) end
+    end
+    return high - low <= 0.30 and low or nil
+end
+
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
 function Scenery.reflection(world, player, climate)
     if not climate or climate.weather[4] <= 0.14 then return end
     if player.state and ((player.state.floor or 0) > 0 or player.state.depth) then return end
-    local x, z = player.x, player.z
-    local y = world:height(x, z)
-    for _, step in ipairs({-12, 12}) do
-        if math.abs(world:height(x + step, z) - y) > 0.12 then return end
-        if math.abs(world:height(x, z + step) - y) > 0.12 then return end
-    end
-    return y
+    return roadway(world, player.x, player.z)
 end
 
 -- Streets and squares of the quay and of Klint have no ground of their own to grow grass on.

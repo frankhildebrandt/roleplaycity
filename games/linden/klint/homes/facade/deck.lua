@@ -39,8 +39,23 @@ local function balustrade(k,e,y,style)
     end
 end
 
+-- Where two parapets meet, the one along the street fills the whole corner and the other one ends at its face.
+local function corner(plan,e,at)
+    for _,o in ipairs(plan.walls) do
+        if o.kind=="rail" and o.upright~=e.upright and math.abs(o.at-at)<0.01
+            and (math.abs(o.from-e.at)<0.01 or math.abs(o.to-e.at)<0.01) then return e.upright and -1 or 1 end
+    end
+    return 0
+end
+
+local function parapet(k,plan,e,y,wall,cap)
+    local from,to = corner(plan,e,e.from),corner(plan,e,e.to)
+    along(k,e,e.from-0.1*from,e.to+0.1*to,y,1.02,0.2,wall)
+    along(k,e,e.from-0.15*from,e.to+0.15*to,y+1.02,0.09,0.3,cap)
+end
+
 -- Solid parapets surround the roof, open railings everything else.
-local function edge(k,b,plan,e,style,roof)
+local function edge(k,b,plan,e,style,roof,cap)
     local a,c = e.a,e.b
     for _,s in ipairs({a or c,c or a}) do
         if s.kind=="solid" or s.kind=="garden" or s.kind=="landing" then return end
@@ -48,8 +63,7 @@ local function edge(k,b,plan,e,style,roof)
     for _,d in ipairs(plan.doors) do if holds(e,d) then return end end
     local y = b.heights[plan.level]
     if roof then
-        along(k,e,e.from,e.to,y,1.02,0.2,roof)
-        along(k,e,e.from-0.02,e.to+0.02,y+1.02,0.09,0.3,slab)
+        parapet(k,plan,e,y,roof,cap or slab)
     else
         balustrade(k,e,y,style)
         if k.detail==0 and plan.level==1 and not e.upright and not c and a.kind=="balcony" and e.at>0 then
@@ -62,8 +76,9 @@ function Deck.style(b)
     return styles[b.skin=="motel" and "motel" or b.layout=="gallery" and "gallery" or b.style] or styles.estate
 end
 
--- Balconies, walkways and outer stairs exactly where the floor plan has them.
-function Deck.draw(k,b,level,roof)
+-- Balconies, walkways and outer stairs exactly where the floor plan has them. The parapet of a roof takes the colour of
+-- its wall and, where the house has one, of its coping.
+function Deck.draw(k,b,level,roof,cap)
     local plan,style = b.plans[level],Deck.style(b)
     local y = b.heights[level]
     for _,s in ipairs(plan.spaces) do
@@ -74,7 +89,7 @@ function Deck.draw(k,b,level,roof)
     if k.detail>1 then return end
     if level>0 then
         for _,e in ipairs(plan.walls) do
-            if e.kind=="rail" then edge(k,b,plan,e,style,roof) end
+            if e.kind=="rail" then edge(k,b,plan,e,style,roof,cap) end
         end
     end
     for _,f in ipairs(plan.flights) do

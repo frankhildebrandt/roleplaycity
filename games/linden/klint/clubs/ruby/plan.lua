@@ -48,16 +48,17 @@ for i=1,pieces do
         2*(radius+0.15)*math.tan(open/pieces),math.deg(a)}
 end
 
--- Stools stand along both sides and around the tip, all facing the show.
+-- Stools stand along both sides and around the tip, all facing the show. Hands on the lap stay clear of the rail.
 Plan.stools = {}
+local seat = reach+0.66
 for s=-1,1,2 do
     for _,z in ipairs({-12.95,-11.75,-10.55}) do
-        Plan.stools[#Plan.stools+1] = {runway.x+s*1.47,z,-s*90}
+        Plan.stools[#Plan.stools+1] = {runway.x+s*(runway.half+seat),z,-s*90}
     end
 end
-for _,degrees in ipairs({-72,-24,24,72}) do
+for _,degrees in ipairs({-66,-22,22,66}) do
     local a = math.rad(degrees)
-    Plan.stools[#Plan.stools+1] = {runway.x+1.92*math.sin(a),runway.z+1.92*math.cos(a),degrees+180}
+    Plan.stools[#Plan.stools+1] = {runway.x+(runway.tip+seat)*math.sin(a),runway.z+(runway.tip+seat)*math.cos(a),degrees+180}
 end
 
 -- Stage and runway share one level. Two treads lead up from the hall and from the wing.

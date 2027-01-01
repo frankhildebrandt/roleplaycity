@@ -1,6 +1,6 @@
 # Rollenmode im Viertel · Zubehör
 
-Im Laden öffnet **K** die Anprobe. In den Galerien für Schuhe, Gürtel und
+Im Laden öffnet **E** die Anprobe. In den Galerien für Schuhe, Gürtel und
 Armstulpen führt **Viertel** zu den drei fiktiven Lindenholmer Marken.
 Die Nummern unten sind die gespeicherten Schnitt-IDs. Beide erwachsenen
 Figuren können alle Modelle tragen. Die verlinkten Fotos dienten als

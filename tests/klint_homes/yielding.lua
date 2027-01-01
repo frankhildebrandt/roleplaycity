@@ -9,27 +9,37 @@ local World = require("engine.world")
 local sim = Simulation.new(Game)
 local world, user, other = sim.world, sim:join(1, "Nora"), sim:join(2, "Tom")
 local styles, used, tight = {street=true, house=true, flat=true, room=true, service=true}, 0, 0
+local trapped = 0
 
 local function ticks(n)
     for _ = 1, n do sim:step() end
 end
 
-local function stand(player, door, v)
+local function stand(player, door, v, u)
+    u = u or 0
     player.state.floor, player.nextAction = door.floor, nil
-    player.x, player.z = door.x+v*door.sin, door.z+v*door.cos
+    player.x, player.z = door.x+u*door.cos+v*door.sin, door.z-u*door.sin+v*door.cos
 end
 
 local function clear(door)
     return not Levels.view(world, door.floor):blocked(user.x, user.z, Game.radius)
 end
 
-local function try(door)
-    stand(user, door, door.swing*0.6)
+-- The open leaf shuts in whoever stands between it and the wall beside its hinge.
+local function behind(door)
+    local dx, dz = user.x-door.x, user.z-door.z
+    local u, v = dx*door.cos-dz*door.sin, (dx*door.sin+dz*door.cos)*door.swing
+    return u*door.leaves[1].side>0 and v>0 and v<door.depth
+end
+
+local function try(door, u)
+    stand(user, door, door.swing*0.6, u*door.leaves[1].side)
     if not clear(door) then return end
     if not sim:action(user, "use") then tight = tight+1 return end
     ticks(60)
     assert(world.open[door.id] and world.doorState[door.id].phase==1, "Stuck half open "..door.id)
     assert(clear(door), "The leaf caught its user "..door.id)
+    if behind(door) then trapped = trapped+1 end
     stand(user, door, 0)
     if clear(door) and sim:action(user, "use") then
         ticks(90)
@@ -48,12 +58,15 @@ for _, id in ipairs({"ashbank-chain-32", "ashbank-semi-4", "ashbank-row-3", "sla
     for _, b in ipairs(Stock.all()) do if b.id==id then house = b end end
     for level = 0, math.min(1, house.top) do
         for _, door in ipairs(Storeys.get(world.objects, house, level).doors) do
-            if styles[door.style] and door.swing~=0 then try(door) end
+            if styles[door.style] and door.swing~=0 then
+                for u = 0, 0.4, 0.4 do try(door, u) end
+            end
         end
     end
 end
 print(("Klint housing · %d doors make their user step aside, %d without room for it"):format(used, tight))
-assert(used>30 and tight*10<used)
+print(("Klint housing · %d users ended up behind the leaf"):format(trapped))
+assert(used>30 and tight*10<used and trapped*10<used)
 
 -- Only the user yields. Nobody may push others around with a door.
 local door

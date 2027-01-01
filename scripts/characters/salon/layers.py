@@ -5,7 +5,7 @@ from scipy.ndimage import map_coordinates
 
 from groom import unit
 from .comb import fan, settled
-from .drape import settle
+from .drape import EAR, settle
 from .geometry import farther, ramp
 from .mesh import Sheet, shade
 
@@ -46,7 +46,7 @@ class Layers:
         if over:
             for side in (1, -1):
                 hung = paths * [side, 1, 1]
-                settle(hung, 4.)
+                settle(hung, self.skull.ears + EAR + 2.)
                 paths += (hung * [side, 1, 1] - paths) * (ears * (self.turn * side > 0))[:, None]
         grown = ramp(0, .2, t)[..., None]
         return Sheet(paths, normals=unit(shade(paths, closed=True) * grown + self.skull.normal(rays) * (1.02 - grown))), share

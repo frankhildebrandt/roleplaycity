@@ -1,9 +1,12 @@
+local Climb = require("games.linden.character.interactions.climb")
+local Climbing = require("games.linden.climbing")
 local Door = require("games.linden.character.interactions.door")
 local Lift = require("games.linden.character.interactions.lift")
 local watch = require("games.linden.character.interactions.watch")
 local flinch = require("games.linden.combat.flinch")
 -- Number six is an attack, whose length depends on the weapon.
-local Interactions = {duration = {0.90, 0.90, 1.50, 1.50, 1.85, [7] = 0.45}, handle = Door.handle}
+local Interactions = {duration = {0.90, 0.90, 1.50, 1.50, 1.85, [7] = 0.45,
+                                 [Climbing.activity] = Climbing.duration}, handle = Door.handle}
 Interactions.__index = Interactions
 local tick = 1 / 50
 local watches = {[2] = true, [7] = true, [9] = true, [13] = true}
@@ -39,7 +42,7 @@ function Interactions:prepare(player, time, motion)
     self.prepared, self.phase = time, nil
     if self.id == 3 or self.id == 4 then motion.carry = nil end
     if not length or not left or left <= 0 or left >= length + tick or state.sitting or state.device
-        or state.bed or state.car or state.ragdoll or (state.wave or 0) > 0 or (state.lift or 0) > 0
+        or state.bed or state.car or state.ragdoll or (state.wave or 0) > 0 or id ~= Climbing.activity and (state.lift or 0) > 0
         or (id ~= 3 and id ~= 4 and state.carry) then
         self.id, self.arm = nil, nil
         return
@@ -63,6 +66,9 @@ function Interactions:apply(player, time, motion, layer)
         Lift.apply(self.pose, motion, id == 3, t)
     elseif id == 5 then
         watch(self.pose, motion, self.wrist, t)
+    elseif id == Climbing.activity then
+        self.arm = self.arm or Climb.begin(layer, player, motion)
+        Climb.apply(self.pose, motion, t, self.arm)
     else
         flinch(self.pose, t)
     end

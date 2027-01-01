@@ -130,7 +130,7 @@ gegen einen Bordstein rutscht oder hart in die Seite getroffen wird, kann sich �
 94 Grad auf die Seite, der Kleinwagen blieb auf dem Dach liegen. Jeder harte Bodenkontakt drückt das Blech an dieser
 Stelle ein.
 
-Liegt der Wagen still, stellt **E** ihn in 1,2 Sekunden wieder auf die Räder. Das geht von innen und von außen. Der
+Liegt der Wagen still, stellt **F** ihn in 1,2 Sekunden wieder auf die Räder. Das geht von innen und von außen. Der
 Schaden bleibt. Zweiräder überschlagen sich nicht.
 
 Ein Stoß überträgt Impuls an der Berührungsstelle. Wer schräg trifft, dreht sich. Geparkte Autos lassen sich

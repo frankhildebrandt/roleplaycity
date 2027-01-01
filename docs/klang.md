@@ -15,7 +15,7 @@ vorige Einstellung zurück. Die Seite **Sprache** regelt das Mikrofon getrennt.
 | Telefon und Funk | Stimmen aus dem Telefon und dem Funkgerät | 100 % |
 
 Die beiden [Sprachregler](sprache.md) wirken unabhängig voneinander und von den
-Spielgeräuschen. Mit **M** schaltest du beide zusammen stumm und wieder ein.
+Spielgeräuschen. Mit **F8** schaltest du beide zusammen stumm und wieder ein.
 Die gewählten Lautstärken bleiben dabei erhalten.
 
 Am Strand kommen die Wellen aus Richtung Wasser. Innenräume dämpfen Wetter und

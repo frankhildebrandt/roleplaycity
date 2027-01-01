@@ -103,25 +103,28 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
 }
 
 // The baked coat of paint: its shade around one, bare spots and the threshold of rust around zero. A world that is newer
-// than its client lacks the layer and keeps the plain coat.
-vec3 paintedSteel(Face face, inout Finish finish) {
+// than its client lacks the layer and keeps the plain coat. The relief fades with the given share.
+vec3 paintedSteel(Face face, float share, inout Finish finish) {
     if (textureSize(materialMap, 0).z <= STEEL) return vec3(1.0, 0.0, 0.0);
     float scale = tilesPerMetre[STEEL];
     vec3 at = vec3(pattern(face, scale), STEEL);
     vec2 dx = scale * along(face, stepX), dy = scale * along(face, stepY);
     vec3 coat = sqrt(textureGrad(materialMap, at, dx, dy).rgb);
     vec4 shape = textureGrad(reliefMap, at, dx, dy);
-    finish = Finish(tilt(finish.normal, face, shape.xy * 2.0 - 1.004), 1.0 - shape.z, shape.w);
+    finish = Finish(tilt(finish.normal, face, share * (shape.xy * 2.0 - 1.004)), mix(finish.gloss, 1.0 - shape.z, share), mix(1.0, shape.w, share));
     return vec3(coat.r / 0.62, coat.g, coat.b - 0.5);
 }
 
 // Steel takes road spray but does not wick water. Only exposed paint shines in rain.
-void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
-    float near = 1.0 - smoothstep(9.0, 62.0, dist);
+// Paint chips and rusts where rain gets to it. Under a canopy the coat keeps its brush marks and scratches,
+// but indoors, where no sky is seen, it stays smooth.
+void iron(bool bent, float dist, float rainExposure, float sky, inout vec3 color, inout Finish finish) {
+    float close = 1.0 - smoothstep(9.0, 62.0, dist), exposed = smoothstep(0.15, 0.65, rainExposure);
     Face face = faceOf(finish.normal, bent);
     finish.gloss = 0.32;
-    if (near <= 0.0) return;
-    vec3 coat = paintedSteel(face, finish);
+    if (close <= 0.0) return;
+    float painted = close * max(exposed, 0.75 * smoothstep(0.06, 0.24, sky)), near = close * exposed;
+    vec3 coat = paintedSteel(face, painted, finish);
     vec4 group = noiseOn(face, 0.164);
     vec4 chip = noiseOn(face, 1.58);
     vec4 flow = noiseOn(Face(face.side, 0.105 * face.up), 0.43);
@@ -131,7 +134,7 @@ void iron(bool bent, float dist, float rainExposure, inout vec3 color, inout Fin
     float rust = smoothstep(0.690, 0.722, flaking);
     float bare = coat.g * smoothstep(0.54, 0.66, 0.7 * group.a + 0.3 * chip.a) * (1.0 - rust);
     float trail = smoothstep(0.51, 0.73, flow.r) * smoothstep(0.43, 0.70, group.a);
-    color *= mix(1.0, coat.r, near) * (1.0 + near * (group.a - 0.5) * 0.31);
+    color *= mix(1.0, coat.r, painted) * (1.0 + painted * (group.a - 0.5) * 0.31);
     color *= 1.0 - near * (trail * vec3(0.12, 0.35, 0.47) + 0.22 * splash);
     vec3 oxide = mix(vec3(0.20, 0.09, 0.045), vec3(0.66, 0.33, 0.12), clamp(0.5 + 2.2 * coat.b + 0.7 * (chip.g - 0.5), 0.0, 1.0));
     float lip = smoothstep(0.655, 0.690, flaking) * (1.0 - rust);

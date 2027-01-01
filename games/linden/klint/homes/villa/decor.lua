@@ -1,5 +1,5 @@
 local Furnish = require("games.linden.klint.homes.furnish")
-local Rooms = require("games.linden.placements.eigenheim.rooms")
+local dining = require("games.linden.klint.homes.dining")
 local arrangements = {}
 local wall = 0.26
 local rugs = {"klint_teppich_crown","klint_teppich_flint"}
@@ -21,19 +21,6 @@ local function fireside(place,b,r)
     if r.u2-r.u1>5 then place("klint_wohn_sessel",r.u2-1.35,z-2.1,-30) end
 end
 
-local function table(place,u,z,along)
-    place("eigenheim_tafel",u,z,along and 90 or 0)
-    for i=-1,1 do
-        for side=-1,1,2 do
-            local a,c = 0.84*i,side*0.99
-            local x,y,yaw = u+a,z+c,side==1 and 180 or 0
-            if along then x,y,yaw = u+c,z+a,side==1 and -90 or 90 end
-            place("restaurant_stuhl",x,y,yaw)
-        end
-    end
-    Rooms.flowers(place,u,z,0.766)
-end
-
 -- A second place to sit with a telescope, where a long room leaves space between the table and the fire.
 local function lookout(place,r,z)
     local u = r.u2-1.25
@@ -48,7 +35,7 @@ function arrangements.living(place,b,r)
     if b.plans[0]~=r.plan then return false end
     fireside(place,b,r)
     local long,wide = r.z2-r.z1,r.u2-r.u1
-    if long>8.5 then table(place,(r.u1+r.u2)/2+0.2,r.z1+(wide<5.6 and 2.1 or 1.7),wide<5.6) end
+    if long>8.5 then dining(place,(r.u1+r.u2)/2+0.2,r.z1+(wide<5.6 and 2.1 or 1.7),wide<5.6) end
     if long>13 then lookout(place,r,r.z1+5.6) end
     return true
 end

@@ -27,7 +27,7 @@ end
 local Herons = {
     shop=true, curtained=true, name="NIGHT HERONS MC", trim=night, ink=moon, glow=0x5fa0ff,
     skin=M.exterior(M.concrete)+0x59626d, floor=M.planks+0x4f4238, cloth=0x1f4a6e,
-    wall=M.plaster+0x3c4a63, paints={0x16233d,0xd8dde2,0x8a6a24}, badge=badge,
+    wall=M.plaster+0x3c4a63, badge=badge,
 }
 
 function Herons.fit(b)

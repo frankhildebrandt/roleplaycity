@@ -179,7 +179,7 @@ function Avatar:animate(player, time, actors, world, immediate, deferFit)
         end
     end
     if self.hem then self.hem:update(self.batch, motion, player.speed) end
-    motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
+    motion.ground = motion.root.ground + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
     self.rest:apply(player, time, motion, layer)
     Swim.apply(motion, player, time, world)

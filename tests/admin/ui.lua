@@ -24,6 +24,11 @@ ui:key(key.escape)
 assert(not ui.menu and ui.labels["Kamera XYZ"] and ui.labels["Figur XYZ"])
 ui:step()
 assert(ui.labels["60 FPS   16.7 ms"])
+-- All rows fit below each other in the smallest window.
+ui.view.scene = require("tests.admin.activity_scene")()
+ui:step()
+assert(ui.labels["Hintergrund"] and ui.labels["Geladen"] and ui.labels["Version"])
+ui.view.scene = nil
 ui.event = {down = {[key.space]=true, [string.byte("W")]=true}, key=key.space}
 local x, z, up, _, down = controls(ui.view.camera, 1/60, error, me, inbox)
 assert(x == 0 and z == -0.4 and up and not down)

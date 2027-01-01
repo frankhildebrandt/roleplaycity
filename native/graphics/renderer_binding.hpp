@@ -100,7 +100,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                      "select", &ObjectGroups::select, "add", &ObjectGroups::add,
                                      "history", &ObjectGroups::history,
                                      "previous", &ObjectGroups::previous, "shape", &ObjectGroups::shape,
-                                     "bind", &ObjectGroups::bind, "collect", &ObjectGroups::collect);
+                                     "bind", &ObjectGroups::bind, "tally", &ObjectGroups::tally, "collect", &ObjectGroups::collect);
     lua.new_usertype<TerrainBatch>("TerrainBatch", sol::constructors<TerrainBatch()>(),
                                     "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>,
                                     "tile", &TerrainBatch::tile, "fade", &TerrainBatch::fade,
@@ -120,6 +120,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("beginCover", &Renderer::beginCover);
     renderer.set_function("endCover", &Renderer::endCover);
     renderer.set_function("bakeSky", &Renderer::bakeSky);
+    renderer.set_function("workload", &Renderer::workload);
     renderer.set_function("effects", &Renderer::effects);
     renderer.set_function("film", [](Renderer& renderer, sol::table values, LoadingFrame draw) {
         renderer.film(readFilm(values), draw);
