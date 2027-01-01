@@ -2,15 +2,17 @@ local Locations = require("games.linden.klint.rental.locations")
 local Fleet = require("games.linden.admin.fleet")
 local Money = require("games.linden.economy.money")
 local Tariff = require("games.linden.klint.rental.tariff")
+local Impound = require("games.linden.police.impound")
 local Rental = {}
 
 function Rental.release(world,p)
     local car = p.rental
     if not car then return end
+    p.rental = nil
+    if Impound.detach(car) then return end
     world.vehicles:clear(car)
     Fleet.remove(world.vehicles,car)
     world.vehicles.changed = true
-    p.rental = nil
 end
 
 local bays = {"first","second","third"}

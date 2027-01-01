@@ -100,7 +100,9 @@ function Rescue.entry(ui)
             case.helper and ui.theme.accent or ui.theme.danger, w - 22, nil, "bold")
         local width = (w - 40) / 3
         ui:button("@map " .. case.id, "Karte", x + 10, y + 89, width, 30, ui.theme.quiet, ui.theme.ink)
-        ui:button("@call " .. case.id, "Anrufen", x + 20 + width, y + 89, width, 30, ui.theme.quiet, ui.theme.ink)
+        if case.number ~= "0" then
+            ui:button("@call " .. case.id, "Anrufen", x + 20 + width, y + 89, width, 30, ui.theme.quiet, ui.theme.ink)
+        end
         if case.helper then ui:button("@solve " .. case.id, "Erledigt", x + 30 + 2 * width, y + 89, width, 30)
         else ui:button("@take " .. case.id, "Übernehmen", x + 30 + 2 * width, y + 89, width, 30) end
     end

@@ -85,7 +85,7 @@ end
 local function vacancy(car, player)
     if car.tumbling then return end
     if car.locked then return nil, "locked" end
-    local own, jams = entitled(car, player), false
+    local own, jams = entitled(car, player) and not player.state.cuffs, false
     if not car.driver and own and door(car, player) < math.huge then
         local entry
         entry, jams = Access.wheel(car, player)
@@ -189,12 +189,29 @@ local function seat(car, player)
     player.state.floor = Route.layer(car.x, car.tumbling and car.base or car.y, car.z)
 end
 
+-- Whoever wears cuffs waits for the officer beside the car.
+function Fleet:guarded(player)
+    local exchange = self.world.exchange
+    return player.state.cuffs ~= nil and exchange ~= nil and exchange.police.bonds:guarded(player)
+end
+
+-- Somebody on duty puts a cuffed person on the closest free seat, but never at the wheel.
+function Fleet:load(car, player)
+    local place = Access.nearest(car, player)
+    if not place or car.tumbling or not slow(car) then return false end
+    player.standing, player.move = {x = player.x, z = player.z, yaw = player.yaw, floor = player.state.floor or 0}, nil
+    Access.enter(self, car, player, Seating.door(car, place))
+    Riders.board(car, player, place)
+    seat(car, player)
+    return true
+end
+
 -- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat.
 function Fleet:use(player, players)
     local state = player.state
     if state.car then
         local car = self.list[state.car]
-        if not Riders.aboard(car, player) or not slow(car) then return false end
+        if not Riders.aboard(car, player) or not slow(car) or self:guarded(player) then return false end
         local x, z, way = exit(self, car, player, players)
         if not x then return false end
         if way then Access.unlock(self, car, state.seat or 1, way) end

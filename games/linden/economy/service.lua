@@ -108,6 +108,7 @@ local function request(exchange, player, here, data)
     local fashion = revision and Purchase.handles(action)
     if not revision or #data > (fashion and Service.order or 96) then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
+    if player.state.cuffs and not action:match("^fine ") then return "busy" end
     local draft = Record.decode(Record.encode(player.economy))
     if fashion then return Purchase.request(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end

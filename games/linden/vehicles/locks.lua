@@ -12,7 +12,7 @@ end
 -- Open the car a player leaves behind for good, so that nobody can keep several from the others.
 function Locks.drop(player)
     local car = player.keyed
-    if car and car.holder == player then car.holder, car.locked = nil, false end
+    if car and car.holder == player then car.holder, car.locked = nil, car.impound ~= nil end
     player.keyed = nil
 end
 
@@ -40,7 +40,7 @@ end
 -- A locked car lets its people out but nobody in.
 function Locks.toggle(world, player)
     local car = world.vehicles and choose(world.vehicles, player)
-    if not car then return false end
+    if not car or car.impound then return false end
     car.locked = not car.locked
     return true
 end

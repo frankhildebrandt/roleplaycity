@@ -14,14 +14,14 @@ end
 local function ready(player)
     local s = player.state
     return player.created and player.economy.rest == 0 and not player.flight and not player.call
-        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device)
+        and not (s.car or s.carry or s.bed or s.sitting or s.ragdoll or s.climb or s.depth or s.device or s.cuffs)
 end
 
 local function lower(player)
     player.state.aim, player.facing, player.aimed = nil, nil, nil
 end
 
-local function holster(player)
+function Combat.holster(player)
     lower(player)
     player.state.weapon, player.attack = nil, nil
 end
@@ -33,7 +33,7 @@ function Combat.toggle(player, id)
     if not carried(player.economy, id) then return "missing" end
     if not ready(player) then return "busy" end
     local drawn = player.state.weapon ~= weapon.index
-    holster(player)
+    Combat.holster(player)
     if drawn then player.state.weapon = weapon.index end
     return drawn and "drawn" or "holstered"
 end
@@ -96,9 +96,16 @@ local function land(exchange, player, now)
     local weapon = now.weapon
     now.landed = true
     local victim
-    if weapon.range then victim = Target.shot(exchange.sim, player, weapon.range, now.sight)
-    else victim = Target.melee(exchange.sim, player, weapon.reach) end
-    if victim then Wounds.inflict(exchange, victim, weapon.damage) end
+    if weapon.range then
+        exchange.police:shot(player, weapon)
+        victim = Target.shot(exchange.sim, player, weapon.range, now.sight)
+    else
+        victim = Target.melee(exchange.sim, player, weapon.reach)
+    end
+    if victim then
+        exchange.police.traces:blood(victim)
+        Wounds.inflict(exchange, victim, weapon.damage)
+    end
 end
 
 -- A blow to the attacker stops an attack that has not landed yet.
@@ -123,7 +130,7 @@ end
 function Combat.step(exchange, player, dt)
     local weapon = Weapons[player.state.weapon]
     if not weapon then return end
-    if not ready(player) or not carried(player.economy, weapon.id) then return holster(player) end
+    if not ready(player) or not carried(player.economy, weapon.id) then return Combat.holster(player) end
     if player.aimed and exchange.sim.tick - player.aimed > 60 * Combat.patience then lower(player) end
     if player.attack then advance(exchange, player, dt) end
     if player.facing then face(player, dt) end

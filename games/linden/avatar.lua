@@ -217,6 +217,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
+    motion.arms.shackled:draw(renderer, motion, distance, time)
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.

@@ -15,7 +15,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **E** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand den [Umbau](#umbauten-durch-die-werkstatt) öffnen, nur für Mechaniker im Dienst und die Serverleitung. Zu Fuß bleibt K beim Charaktereditor. |
 | **Z** | Zündung aus- und einschalten, auf einer US-Tastatur **Y**. Beim Einsteigen läuft der Motor von selbst an. |
-| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. |
+| **L** | Auto ab- oder aufschließen, am Steuer oder bis 5 m daneben. Den Schlüssel hat, wer zuletzt gefahren ist, beim Mietwagen die Mieterin oder der Mieter, beim Dienstwagen die ganze Schicht. Wer in ein anderes Auto einsteigt, gibt den alten Schlüssel ab. Ein [abgeschlepptes](polizeiarbeit.md#abschleppen-und-absperren) Auto öffnet nur die Polizei. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
 Alle Aktionen liegen auch auf dem [Gamepad](gamepad.md).

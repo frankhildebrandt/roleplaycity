@@ -8,6 +8,7 @@ local Desk = require("games.linden.records.desk")
 local Lookup = require("games.linden.records.lookup")
 local Writing = require("games.linden.records.writing")
 local Police = require("games.linden.records.police")
+local Archive = require("games.linden.police.archive")
 local Text = require("games.linden.social.text")
 local Records = {limit = 8192, chat = 64}
 Records.__index = Records
@@ -66,7 +67,8 @@ end
 function Records:receive(player, data)
     if not player.unit then return end
     local verb, detail = data:match("^(%l+) ?(.*)$")
-    local action = own[verb] or Lookup[verb] or Writing[verb] or player.unit.department == 1 and Police[verb]
+    local action = own[verb] or Lookup[verb] or Writing[verb]
+        or player.unit.department == 1 and (Police[verb] or Archive[verb])
     local reason = action and action(self, player, detail)
     if reason then Desk.answer(self, player, "refused", reason) end
 end

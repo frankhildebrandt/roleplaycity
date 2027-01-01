@@ -4,6 +4,7 @@ local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
 local Brittle = require("games.linden.brittle")
+local Locksmith = require("games.linden.police.locksmith")
 local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local Streets = require("games.linden.island.streets")
@@ -11,6 +12,7 @@ local Terminals = require("games.linden.island.terminals")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 Doors.register(objects)
 Terminal.register(objects)
+Locksmith.stand(objects)
 local Layout = {
     size = objects.size, extent = require("games.linden.island.atlas").extent,
     terrain = require("games.linden.island.terrain"),
@@ -106,6 +108,7 @@ end
 function Layout.withObjects(placements)
     Doors.register(placements)
     Terminal.register(placements)
+    Locksmith.stand(placements)
     return {
         size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
         objects = placements, generate = function(cell)

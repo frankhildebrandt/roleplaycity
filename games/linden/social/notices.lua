@@ -8,7 +8,8 @@ Notices.reasons = {
     duty = "Dafür musst du im Dienst sein", nobody = "Gerade sitzt niemand an der Hotline",
     engaged = "Alle Leitungen sind besetzt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
-    blocked = "Du hast die Nummer blockiert", full = "Kontaktbuch ist voll", ads = "Du hast schon fünf Anzeigen",
+    blocked = "Du hast die Nummer blockiert", full = "Kontaktbuch ist voll",
+    cuffed = "Mit Handschellen geht das nicht", ads = "Du hast schon fünf Anzeigen",
 }
 
 function Notices.time(inbox)

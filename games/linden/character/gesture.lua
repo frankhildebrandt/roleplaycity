@@ -147,6 +147,7 @@ local function pose(self, arm, now, frame, act, hold)
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)
+    if self.shackled then self.shackled:reach(arm, mix, 1) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)
     for i = 1, 3 do

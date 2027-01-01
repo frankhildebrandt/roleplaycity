@@ -1,3 +1,4 @@
+local Barriers = require("games.linden.police.barriers")
 local Brittle = require("games.linden.brittle")
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
@@ -15,6 +16,7 @@ local Runtime = {}
 function Runtime.prepare(world, players, radius)
     world.dynamic = Dynamics.new(world, Catalog)
     world.vehicles = Fleet.new(world)
+    world.barriers = Barriers.new(world)
     Locks.prepare(world)
     if not players then return end
     world.players = players

@@ -12,6 +12,7 @@ local Log = require("games.linden.social.log")
 local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
 local Jobs = require("games.linden.jobs.inbox")
+local Police = require("games.linden.police.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -19,12 +20,18 @@ Inbox.flush = require("games.linden.tattoos.painting").flush
 function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
                          boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
-                         bills = {}, ink = {}, streams = {}}, Inbox)
+                         police = Police.new(), bills = {}, ink = {}, streams = {}}, Inbox)
+end
+
+-- A new connection starts without the barriers of the last one.
+function Inbox:enter(world)
+    self.world = world
+    if world.barriers then world.barriers:clear() end
 end
 
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
 function Inbox:inherit(previous)
-    self.number, self.closet, self.calls = previous.number, previous.closet, previous.calls
+    self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
 end
 
@@ -142,7 +149,7 @@ end
 actions.post = message
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs}) do
+for _, part in ipairs({Phonebook, Log, Files, Garage, Jobs, Police}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

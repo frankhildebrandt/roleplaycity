@@ -10,7 +10,8 @@ local Screen = {title = "Rookfold Files", label = "Rookfold", kind = "Dienstakte
                 ink = 0xe39c54, device = "tablet"}
 
 local pages = {}
-for _, name in ipairs({"overview", "calls", "people", "person", "note", "phone", "list", "record", "edit", "ticket", "jail", "chat", "log"}) do
+for _, name in ipairs({"overview", "calls", "people", "person", "note", "phone", "list", "record", "edit", "ticket", "jail", "register", "exhibits",
+                         "exhibit", "chat", "log"}) do
     pages[name] = require("games.linden.devices.files." .. name)
 end
 
@@ -22,6 +23,8 @@ local sections = {
     {name = "list", kind = "warrant"},
     {name = "jail", title = "Haft", icon = "lock", department = 1},
     {name = "ticket", title = "Bußgeld", icon = "coin", department = 1},
+    {name = "register", title = "Register", icon = "ledger", department = 1},
+    {name = "exhibits", title = "Asservate", icon = "bag", department = 1},
     {name = "chat", title = "Dienstchat", icon = "messages"},
     {name = "log", title = "Protokoll", icon = "list", right = "log"},
 }
@@ -130,17 +133,19 @@ end
 
 local function sidebar(ui, c)
     local x, y, w = 14, 96, 158
-    local first = c.files.pages[1]
+    local first, count = c.files.pages[1], 0
+    for _, section in ipairs(sections) do if shown(c, section) then count = count + 1 end end
+    local step = math.min(37, (ui.h - 36 - y - (c.files.draft and 38 or 0)) / count)
     for i, section in ipairs(sections) do
         if shown(c, section) then
             local kind = Kinds[section.kind]
             local active = first.name == section.name and first.kind == section.kind
-            local hot = ui:area("@go " .. i, x, y, w, 34)
-            if active or hot then overlay.rect(x, y, w, 34, 10, active and Screen.color or ui.theme.hover) end
-            Icons.draw(kind and kind.icon or section.icon, x + 20, y + 17, 18, active and Screen.ink or ui.theme.soft)
-            ui:text(kind and kind.name or section.title, x + 38, y + 17, 16, active and 0xffffff or ui.theme.ink, w - 46, nil, "bold")
-            if section.name == "chat" then Icons.badge(ui, c.files.unread or 0, x + w - 16, y + 17) end
-            y = y + 37
+            local hot, middle = ui:area("@go " .. i, x, y, w, step - 3), y + (step - 3) / 2
+            if active or hot then overlay.rect(x, y, w, step - 3, 10, active and Screen.color or ui.theme.hover) end
+            Icons.draw(kind and kind.icon or section.icon, x + 20, middle, 18, active and Screen.ink or ui.theme.soft)
+            ui:text(kind and kind.name or section.title, x + 38, middle, 16, active and 0xffffff or ui.theme.ink, w - 46, nil, "bold")
+            if section.name == "chat" then Icons.badge(ui, c.files.unread or 0, x + w - 16, middle) end
+            y = y + step
         end
     end
     if c.files.draft and c.page ~= c.files.draft then ui:button("@draft", "Zum Entwurf", x, y + 4, w, 32, Screen.color, Screen.ink) end

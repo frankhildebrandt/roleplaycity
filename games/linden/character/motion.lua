@@ -19,6 +19,7 @@ local Root = require("games.linden.character.animation.root")
 local Tempo = require("games.linden.character.animation.tempo")
 local Torso = require("games.linden.character.animation.torso")
 local Hair = require("games.linden.character.hair_motion")
+local Shackled = require("games.linden.police.shackled")
 local Stagger = require("games.linden.influence.stagger")
 local climb = require("games.linden.walkways.pose")
 local standOnTreads = require("games.linden.walkways.treads")
@@ -46,7 +47,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
     local runRoom, hemRoom = Coats.runRoom(look)
     local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
     local arms = Gesture.new(pose, body, look)
-    arms.armed = Armed.new(pose, body)
+    arms.armed, arms.shackled = Armed.new(pose, body), Shackled.new(pose, body)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
@@ -153,6 +154,7 @@ function Motion:apply(player, time, actors, world)
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)), player)
     self.arms.armed:update(state, dt)
+    self.arms.shackled:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)

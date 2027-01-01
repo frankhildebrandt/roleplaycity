@@ -191,6 +191,7 @@ function Scene:scenery(player, camera, reach)
     if self.interior then self.interior:draw(renderer, self.tiles) end
     if self.moorings then self.moorings:draw(renderer) end
     if self.toppled then self.toppled:draw(renderer) end
+    if self.style.scenery.street then self.style.scenery.street(renderer, self.world, camera.eye) end
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 

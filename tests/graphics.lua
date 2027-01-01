@@ -13,6 +13,7 @@ if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
+if arg[2] == "polizeimenue" then return require("tests.police.menu_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
@@ -227,6 +228,7 @@ if arg[2] == "timing" then return require("tests.render_timing")(client, Game) e
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
+if arg[2] == "polizeiarbeit" then return require("tests.police.graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
