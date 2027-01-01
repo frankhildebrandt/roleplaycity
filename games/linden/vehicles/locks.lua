@@ -5,7 +5,7 @@ local reach = 5
 
 -- A rented car has one key, a car of a pool opens for the whole shift. Any other belongs to whoever drove it last.
 function Locks.holds(car, player)
-    if car.job then return Shift.drives(car, player) end
+    if car.job or car.base then return Shift.drives(car, player) end
     return (car.keeper or car.holder) == player
 end
 

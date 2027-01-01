@@ -145,7 +145,7 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     end
     for _, player in pairs(world.players or {}) do
         local state = player.state
-        if not state.car and not state.impact and (not player.managed or player.created) then
+        if not state.car and not player.aboard and not state.impact and (not player.managed or player.created) then
             local dx, dz = player.x - x, player.z - z
             if abs(dx) <= rx + 1 and abs(dz) <= rz + 1 then
                 local r = state.ragdoll and 0.85 or 0.32

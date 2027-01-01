@@ -51,6 +51,9 @@ if arg[2] == "figure" then return require("tests.figure_graphics") end
 if arg[2] == "torso" then return require("tests.torso_graphics") end
 if arg[2] == "combinations" then return require("tests.combinations_graphics") end
 if arg[2] == "armwear" then return require("tests.armwear_graphics") end
+if arg[2] == "rettungswagen" then return require("tests.ambulance_graphics")() end
+if arg[2] == "trage" then return require("tests.litter_graphics")() end
+if arg[2] == "verband" then return require("tests.bandage_graphics")() end
 if arg[2] == "jewellery" then return require("tests.jewellery_graphics") end
 if arg[2] == "belts" then return require("tests.belts_graphics") end
 if arg[2] == "headwear" then return require("tests.headwear_graphics") end
@@ -228,6 +231,7 @@ if arg[2] == "timing" then return require("tests.render_timing")(client, Game) e
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
+if arg[2] == "erste-hilfe" then return require("tests.aid_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end

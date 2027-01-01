@@ -166,7 +166,7 @@ end
 local me = session.players[1]
 local keyboard = hint(Places.at(world, me), false, Game.interaction(world, me, session.players) == "sit")
 for _, field in ipairs({"activity", "carry", "device", "aim"}) do
-    me.state[field] = true
+    me.state[field] = 1
     frame()
     me.state[field] = nil
 end

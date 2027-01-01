@@ -44,14 +44,17 @@ for _, meal in ipairs({
     Goods[#Goods+1] = meal
 end
 
--- Care speeds up the natural healing for a while. It never closes a wound at once.
-for _, remedy in ipairs({
-    {id = "bandage", name = "Verband", price = 690, grams = 60,
-     care = {times = 4, seconds = 30, verb = "Anlegen"}},
-    {id = "salve", name = "Wundsalbe", price = 1150, grams = 80,
-     care = {times = 2, seconds = 120, verb = "Auftragen"}},
+-- First aid. Anybody can put on a bandage, salve speeds up the natural healing for a while, and the defibrillator belongs
+-- to the clinic.
+for _, article in ipairs({
+    {id = "bandage", name = "Verband", price = 1200, grams = 60, stack = true, kind = "Erste Hilfe",
+     use = "Sich selbst verbinden"},
+    {id = "salve", name = "Wundsalbe", price = 1150, grams = 80, stack = true, use = "Auf die Wunde auftragen",
+     care = {times = 2, seconds = 120}},
+    {id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
+     use = "An Bewusstlosen mit F"},
 }) do
-    Goods[#Goods+1] = remedy
+    Goods[#Goods+1] = article
 end
 
 for index, good in ipairs(Goods) do

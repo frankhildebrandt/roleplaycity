@@ -48,7 +48,7 @@ In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand e
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **F** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **E** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **E** ruft ihr dann die Pannenhilfe.
+Am **Autohaus** könnt ihr 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **F** steigt ihr ein und aus. Im Stand bewegt **N** das Cabrioverdeck. [Umbauten](docs/autos.md#umbauten-durch-die-werkstatt) von der Lackierung bis zur Fahrphysik macht die Werkstatt **Tiefgang 12** auf Klint, jede Änderung steht mit Namen im Protokoll. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **E** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **E** ruft ihr dann die Pannenhilfe.
 
 Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **E** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit einem passenden [Job](docs/jobs.md). Jobs, Ränge und Rechte verwaltet die Serverleitung auf dem Tablet.
 
@@ -138,6 +138,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F am Auto | Ein- und aussteigen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten |
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
+| F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |

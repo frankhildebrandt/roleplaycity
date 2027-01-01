@@ -2,6 +2,7 @@ local KCPD = require("games.linden.duty.kcpd")
 local Gamepad = require("games.linden.gamepad")
 local Shortcuts = require("games.linden.economy.shortcuts")
 local Combat = require("games.linden.combat.control")
+local Reach = require("games.linden.aid.reach")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -23,14 +24,18 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
--- At the loudspeaker F listens, with shift it talks. Without anything to operate it gets into a car within reach or out
--- of the own one, and otherwise picks up or puts down a thing.
+-- F ends first aid that is under way. At the loudspeaker it listens, with shift it talks. Then it helps somebody hurt.
+-- Without any of that it gets into a car within reach or out of the own one, and otherwise picks up or puts down a thing.
 local function handle(me, view)
     local state = me and me.state
+    local aid = view and view.inbox and view.inbox.aid
+    if aid and not aid.patient then return "cancel" end
     if state and state.car then return "ride" end
     local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed then return deed end
+    local patient = state and view and view.world and view.players and Reach.find(view.world, me, view.players)
+    if patient then return "app aid look " .. patient.id end
     local fleet = state and view and view.world and view.world.vehicles
     return fleet and fleet:nearest(me) and "ride" or "take"
 end
@@ -40,6 +45,13 @@ local function serve(me, view)
     if require("games.linden.klint.kcpd.lift").inside(me) then return "elevator" end
     local car = me and me.state and me.state.car and view and view.world.vehicles.list[me.state.car]
     return car and car.driver == me.id and "service"
+end
+
+-- Beside the stretcher in the ambulance F is taken by the door, so E examines who lies there.
+local function attend(me, view)
+    if not (me and me.state and me.state.car and view and view.world and view.players) then return end
+    local patient = not (view.inbox and view.inbox.aid) and Reach.find(view.world, me, view.players)
+    return patient and "app aid look " .. patient.id
 end
 
 local function read(camera, dt, dispatch, me, inbox, view)
@@ -67,7 +79,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
     camera:orbit(dt)
     Gamepad.look(camera, dt, me and me.state and me.state.car)
 
-    if pressed("E") and not (me and me.boarding) then dispatch("use") end
+    if pressed("E") and not (me and me.boarding) then dispatch(attend(me, view) or "use") end
     if pressed("F") and not (me and me.boarding) then dispatch(handle(me, view)) end
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end

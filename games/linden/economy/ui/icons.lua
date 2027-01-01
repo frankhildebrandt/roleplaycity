@@ -125,15 +125,13 @@ function art.cola()
 end
 
 function art.bandage()
-    quad(-2, 8, 20, 10, 21, 18, -4, 18, 0xd8d2c0)
-    quad(-2, 8, 20, 9, 20, 15, -4, 16, 0xfffaf0)
-    for x = 4, 16, 6 do overlay.line(x, 9, x+1, 15, 1, 0xd8d2c0) end
-    overlay.circle(-4, 0, 18, 0xc9c2ae)
-    overlay.circle(-5, -1, 17, 0xfffaf0)
-    overlay.circle(-5, -1, 12, 0xddd6c4)
-    overlay.circle(-5, -1, 10.5, 0xfffaf0)
-    overlay.circle(-5, -1, 5, 0xc9c2ae)
-    overlay.circle(-4.5, -.5, 4, 0xa39b86)
+    overlay.rect(-19, -2, 38, 13, 3, 0xd8ccb4)
+    overlay.rect(-19, -4, 38, 12, 3, milk)
+    overlay.circle(-8, -2, 14, 0xd8ccb4)
+    overlay.circle(-8, -4, 14, 0xfffaf0)
+    for _, r in ipairs({11, 8, 5}) do overlay.arc(-8, -4, r, 1.2, 0, 360, 0xcdbfa4) end
+    overlay.circle(-8, -4, 2.4, 0xcdbfa4)
+    overlay.rect(10, -4, 4, 12, 1, 0x62b3a7)
 end
 
 function art.salve()
@@ -146,6 +144,19 @@ function art.salve()
     overlay.rect(-21, 4, 34, 5, 1, 0xa8cfc0)
     overlay.rect(-19, -6, 30, 9, 4, 0xf3d08a)
     overlay.rect(-17, -5, 26, 6, 3, milk)
+end
+
+function art.defi()
+    overlay.rect(-11, -19, 22, 9, 4, 0x8c3a28)
+    overlay.rect(-7, -15, 14, 7, 2, 0x17303a)
+    overlay.rect(-21, -12, 42, 31, 6, 0x9c3f2a)
+    overlay.rect(-21, -13, 42, 29, 6, 0xe8714f)
+    overlay.rect(-16, -8, 32, 19, 3, 0x17303a)
+    local x, y = -13, 2
+    for _, step in ipairs({{-6, 2}, {-3, -5}, {1, 8}, {4, 2}, {13, 2}}) do
+        overlay.line(x, y, step[1], step[2], 2.2, 0x91e2c6)
+        x, y = step[1], step[2]
+    end
 end
 
 function art.stew()

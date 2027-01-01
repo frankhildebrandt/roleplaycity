@@ -26,7 +26,7 @@ end
 
 local p = walker()
 for _, mode in ipairs({1, 2, 3, 4, 3, 2, 1, 4}) do accelerate(p, mode) end
-p.state.carry = true
+p.state.carry = 1
 local _, _, limited = Steering.step(p, control(0, 4), {canTurn = function() return true end}, dt)
 assert(limited == 1.55)
 p.state.carry = nil
@@ -67,7 +67,7 @@ end
 
 -- A carried object may forbid a turn on one side of the player or prevent it altogether.
 local carrier = walker()
-carrier.state.carry = true
+carrier.state.carry = 1
 local barrier = {canTurn = function(_, _, angle) return angle > 0 end}
 assert(Steering.step(carrier, control(pi, 1), barrier, dt) and carrier.yaw > 0 and carrier.turnRate > 0)
 local before = carrier.yaw

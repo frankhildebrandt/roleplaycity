@@ -21,26 +21,32 @@ Für eine Waffe brauchst du beide Hände und festen Stand. Beim Tragen, Sitzen, 
 
 ## Was ein Treffer bewirkt
 
-Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht getroffen hat. Der Schaden zählt zusammen und heilt mit einem halben Punkt pro Sekunde.
+Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht getroffen hat. Der Schaden zählt zusammen und heilt mit einem halben Punkt pro Sekunde. Stiche und Schüsse bluten bis zu zwei Minuten lang. Solange heilt nichts, es sei denn, jemand leistet [Erste Hilfe](erste-hilfe.md).
 
 | Schaden | Folge |
 | ---: | --- |
 | ab 30 | Angeschlagen. Die Figur hält sich krumm und kommt höchstens auf 3,25 m/s. |
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
-| 100 | Bewusstlos für **zwei Minuten Onlinezeit**, wie bei [Hunger und Durst](wirtschaft.md#bedürfnisse-und-wirkung). |
+| 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
 Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
 
 ## Verletzungen versorgen
 
-Die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint verkaufen zwei Mittel. Du benutzt sie im Inventar oder über die Schnellleiste. Sie schließen keine Wunde sofort, sondern beschleunigen für eine Weile die Heilung.
+Den **Verband** (12 €) legst du dir selbst oder anderen an. Er stoppt die Blutung, danach heilen die Wunden doppelt so schnell. Es ist überall derselbe Artikel, ob aus dem Krankenhaus oder aus der Apotheke. Alles Weitere steht unter [Erste Hilfe](erste-hilfe.md).
 
-| Mittel | Preis | Wirkung | Zusätzlich geheilt |
-| --- | ---: | --- | ---: |
-| Verband | 6,90 € | 30 Sekunden lang viermal so schnell | 45 Punkte |
-| Wundsalbe | 11,50 € | 2 Minuten lang doppelt so schnell | 60 Punkte |
+Die **Wundsalbe** (11,50 €) benutzt du im Inventar oder über die Schnellleiste. Sie verdoppelt zwei Minuten lang die natürliche Heilung. Auf einer verbundenen Wunde zählt beides zusammen.
 
-Ein neuer Treffer beendet die Behandlung. Solange sie wirkt, lässt sich keine zweite beginnen. Ohne Verletzung oder während einer laufenden Behandlung behältst du den Artikel. Beim Verlassen des Servers endet die Wirkung zusammen mit der Verletzung. Die Werte stehen in [goods.lua](../games/linden/economy/goods.lua), der Ablauf in [care.lua](../games/linden/combat/care.lua).
+| Versorgung | Heilung pro Sekunde |
+| --- | ---: |
+| Blutende Wunde | 0 Punkte |
+| Ohne Mittel | 0,5 Punkte |
+| Verband oder Wundsalbe | 1 Punkt |
+| Verband und Wundsalbe | 1,5 Punkte |
+
+Auf eine blutende Wunde kannst du keine Salbe auftragen. Jeder neue Treffer beendet ihre Wirkung, Stiche und Schüsse öffnen auch den Verband. Solange eine Salbe wirkt, lässt sich keine zweite auftragen. Den Teil einer Verletzung, den nur die Klinik heilen kann, heilt auch die Salbe nicht. Kann sie nicht wirken, behältst du sie. Beim Verlassen des Servers endet die Wirkung zusammen mit der Verletzung.
+
+Verband und Wundsalbe verkaufen die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint. Preis und Dauer der Salbe stehen in [goods.lua](../games/linden/economy/goods.lua), ihr Ablauf in [care.lua](../games/linden/combat/care.lua) und das Zusammenspiel in [wounds.lua](../games/linden/combat/wounds.lua).
 
 ## Regeln
 

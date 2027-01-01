@@ -8,6 +8,13 @@
 • **X** bricht Gesten und Tänze ab und lässt dich aufstehen.
 • **F8** schaltet andere Stimmen stumm, **F7** fängt die Maus ein.
 
+**Erste Hilfe**
+• Mit **F** untersuchst du Verletzte und Bewusstlose, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben, Überdosen behandeln und Wunden versorgen.
+• Verband und Defibrillator gibt es am Empfang beider Krankenhäuser. Verbände und Wundsalbe verkaufen auch zwei neue Apotheken: die Lindwurm-Apotheke am Nordwall in Lindenholm und Tansy Drugs in der Civic Avenue in Klint.
+• Die Salbe lässt Wunden schneller heilen, sobald sie nicht mehr bluten. Ein angelegter Verband ist am Arm zu sehen.
+• An beiden Krankenhäusern steht ein Rettungswagen mit Blaulicht, Martinshorn und Trage. Fahren darf ihn die Klinik im Dienst, **E** am Heck holt die Trage heraus.
+• Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
+
 **Klettern**
 Mit der Sprungtaste ziehst du dich an Mauern, Kisten und Dachkanten bis 2,25 Meter hoch. Du kannst oben stehen, weiterspringen und auch herunterfallen. Auf Autos und in den oberen Stockwerken von Lindenholm geht das nicht.
 

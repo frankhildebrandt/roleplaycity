@@ -4,6 +4,8 @@ local Dynamics = require("engine.world.dynamics")
 local Fleet = require("games.linden.vehicles")
 local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
+local Crew = require("games.linden.aid.litter.crew")
+local Litters = require("games.linden.aid.litter")
 local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
 local Levels = require("games.linden.levels")
@@ -16,6 +18,7 @@ function Runtime.prepare(world, players, radius)
     world.dynamic = Dynamics.new(world, Catalog)
     world.vehicles = Fleet.new(world)
     Locks.prepare(world)
+    world.litters = (players and Crew or Litters).new(world)
     if not players then return end
     world.players = players
     world.occupants = Occupants.new(radius)
@@ -48,12 +51,13 @@ function Runtime.arrive(world, player, players, previous)
 end
 
 function Runtime.depart(world, player)
+    if world.props then world.props:leave(player) end
+    if world.litters.discharge then world.litters:discharge(player) end
     if world.vehicles then world.vehicles:leave(player) end
     require("games.linden.vehicles.locks").drop(player)
     if world.pool then world.pool:leave(player) end
     if player.rental then require("games.linden.klint.rental.service").release(world,player) end
     if player.admin then require("games.linden.admin.vehicles").release(world, player) end
-    if world.props then world.props:leave(player) end
     if world.occupants then world.occupants:remove(player) end
 end
 
@@ -66,6 +70,7 @@ end
 function Runtime.afterStep(world, players, dt)
     if world.props then world.props:step(dt) end
     world.vehicles:settle(dt)
+    world.litters:step(dt)
     Brittle.step(world, players, dt)
     require("games.linden.klint.kcpd.lobby.loudspeaker").step(world, players)
 end

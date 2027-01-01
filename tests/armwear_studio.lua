@@ -18,7 +18,8 @@ end
 -- Keep all comparison tiles in one repeatable pose. Gesture tiles use the in-game arm solver.
 local function prepare(look, view)
     local player = {id = 1, speed = view.frames and 5.8 or 0, x = 0, z = 0, yaw = 0, ink = view.ink,
-                    state = {look = Look.encode(look), wave = view.emote and 1.1 or 0, emote = view.emote}}
+                    state = {look = Look.encode(look), wave = view.emote and 1.1 or 0, emote = view.emote,
+                             dressed = view.dressed, duty = view.duty}}
     local avatar = Avatar.new()
     local frames = view.frames or 0
     for frame = 0, frames do
@@ -27,7 +28,7 @@ local function prepare(look, view)
         avatar:animate(player, 1 + (frame - frames) / 60)
     end
     for _, key in ipairs({"armwear", "armSide", "armEnd", "armColor", "armPrint"}) do
-        assert(avatar.look[key] == look[key], key)
+        assert(view.duty or avatar.look[key] == look[key], key)
     end
     local pose, side = avatar.pose, view.left and "l" or "r"
     local sign = view.left and -1 or 1

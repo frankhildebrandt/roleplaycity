@@ -91,6 +91,12 @@ local profiles = {
         down = 2600, up = 7300, shiftTime = 0.07,
         curve = {950, 330, 2500, 470, 5000, 560, 7000, 540, 8200, 500, 8900, 0},
     },
+    [17] = {
+        kind = "diesel", mass = 5150, capacity = 120, idleFuel = 1.35,
+        ratios = {5.14, 2.94, 1.86, 1.28, 1.00, 0.78}, reverse = 4.71, final = 3.91,
+        down = 1000, up = 2650, shiftTime = 0.24,
+        curve = {700, 480, 1150, 790, 1600, 900, 2100, 850, 2650, 690, 3050, 0},
+    },
 }
 
 -- A proxy also rejects writes to keys that already exist in the source table.

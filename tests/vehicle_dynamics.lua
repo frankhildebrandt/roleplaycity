@@ -132,5 +132,5 @@ for i = 1, 600 do
     Range.run(road, b, move, 1 / 60)
 end
 assert(a.x == b.x and a.z == b.z and a.yaw == b.yaw)
-assert(#models == 16)
+assert(#models == 17)
 print("PASS vehicle_dynamics | launch, limiter, brakes, bends, parts, handbrake, rain, hills and damage")

@@ -4,7 +4,7 @@ local Settings = {}
 local rows = {
     {"W A S D", "Gehen / Auto steuern"}, {"Strg / Shift", "Joggen / Rennen"},
     {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen, klettern / Abbrechen, aufstehen"},
-    {"E", "Tür, Sitz, Bett, Laden, Schalter"}, {"F / Q", "Einsteigen, heben, ablegen / Drehen"},
+    {"E", "Tür, Sitz, Bett, Laden, Schalter"}, {"F / Q", "Einsteigen, heben, helfen / Drehen"},
     {"J", "Gesten, Tanzen, Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"Maus rechts + links", "Waffe heben + einsetzen"}, {"F7", "Maus einfangen"},
@@ -13,6 +13,7 @@ local rows = {
     {"E im Stand", "Tanken, laden, Pannenhilfe"},
     {"Z / L", "Zündung / Auto auf- und zuschließen"},
     {"K im Stand", "Umbau (nur Werkstatt)"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
+    {"N im Rettungswagen", "Blaulicht und Martinshorn"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},
 
     {"Tab / P", "Taschen und Geld / Kleidung"}, {"1 bis 8 / 0", "Schnelltaste / Nächste Waffe"},
@@ -31,7 +32,7 @@ local rows = {
 local buttons = {
     {"Linker Stick", "Gehen / Lenken / Zeiger im Menü"}, {"Rechter Stick", "Umsehen / Blättern"},
     {"RT / LT", "Rennen / Joggen, abtauchen"}, {"A", "Springen, klettern, auftauchen / Bestätigen"},
-    {"X", "Tür, Sitz, Bett, Laden, Schalter"}, {"B", "Einsteigen, heben, ablegen / Zurück"},
+    {"X", "Tür, Sitz, Bett, Laden, Schalter"}, {"B", "Einsteigen, heben, helfen / Zurück"},
     {"Y", "Ansicht wechseln"}, {"LB halten", "Sprechen"},
     {"RB", "Gesten, Tanzen, Gehstil"}, {"Rechten Stick drücken", "Abbrechen, aufstehen"},
     {"Kreuz rechts", "Nächste Waffe / Buslinien"}, {"LT / RT mit Waffe", "Heben / Angreifen"},
@@ -39,6 +40,7 @@ local buttons = {
     {"RT / LT im Auto", "Gas / Bremse, rückwärts"}, {"A im Auto", "Handbremse"},
     {"RB im Auto", "NOS öffnen"}, {"X im Stand", "Tanken, laden, Pannenhilfe"},
     {"Kreuz unten im Stand", "Fahrzeug umbauen"}, {"Kreuz rechts im Cabrio", "Verdeck im Stand bewegen"},
+    {"Kreuz rechts im Rettungswagen", "Blaulicht und Martinshorn"},
     {"Sticks drücken im Auto", "Blinker / beide: Warnblinker"},
     {"Kreuz oben / unten", "Telefon / Tablet (im Auto links)"}, {"Kreuz links", "Taschen und Geld"},
     {"Zurück-Taste", "Inselkarte und Reise"}, {"Start-Taste", "Einstellungen"},

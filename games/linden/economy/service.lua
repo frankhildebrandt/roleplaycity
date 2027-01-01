@@ -1,3 +1,4 @@
+local Aid = require("games.linden.aid")
 local Care = require("games.linden.combat.care")
 local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
@@ -40,7 +41,10 @@ function Service.join(exchange, player)
     if not player.created then return end
     if player.closet then hang(exchange, player) end
     local e = player.economy
-    if e.rest > 0 then return exchange.send(player.id, "econ sleep " .. e.rest) end
+    if e.rest > 0 then
+        Recovery.resume(player)
+        return exchange.send(player.id, Recovery.countdown(player))
+    end
     Conditions.resume(exchange, player)
     keys(exchange, player)
     if e.risk > 0 then return exchange.send(player.id, "econ note danger") end
@@ -95,12 +99,13 @@ local function fine(exchange, player, draft, id)
     return "paid"
 end
 
--- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same.
-local function weapon(player, action)
+-- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same. A bandage takes time and
+-- is used up at the end.
+local function equipment(exchange, player, action)
     if action == "draw" then return Combat.sheathe(player) end
     local key = action:match("^quick ([1-8])$")
     local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
-    return id and Combat.toggle(player, id)
+    return id and (Combat.toggle(player, id) or Aid.use(exchange, player, id))
 end
 
 local function request(exchange, player, here, data)
@@ -121,12 +126,12 @@ local function request(exchange, player, here, data)
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
     if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
-    local drawn = weapon(player, action)
-    if drawn then return drawn end
+    local handled = equipment(exchange, player, action)
+    if handled then return handled end
     if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end
     local status = Actions.apply(draft, here, action)
     local remedy = status == "used" and Care.remedy(player, action)
-    local refusal = remedy and Care.refuse(player)
+    local refusal = remedy and Care.refuse(player, Wounds.hurt)
     if refusal then return refusal end
     if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
     return remedy and Care.begin(player, remedy) or status
@@ -187,19 +192,23 @@ function Service.step(exchange, player)
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)
-    local transition
+    local transition, cause
     if not (player.admin and player.admin.immortal) then
-        transition = Needs.second(e, function(note)
+        if player.faint then player.faint.lying = player.faint.lying + 1 end
+        transition, cause = Needs.second(e, function(note)
             exchange.send(player.id, "econ note " .. note)
         end)
     end
-    if transition then Recovery[transition](exchange, player) end
-    if transition == "awake" then keys(exchange, player) end
+    if transition then Recovery[transition](exchange, player, cause) end
+    if transition == "awake" then
+        Wounds.wake(player)
+        keys(exchange, player)
+    end
     Wounds.heal(player)
     player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.online >= Money.interval then salary(exchange, player) end
     return transition
 end
 
-Service.commit = commit
+Service.commit, Service.keys = commit, keys
 return Service

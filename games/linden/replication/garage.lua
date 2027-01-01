@@ -8,9 +8,14 @@ local head = Tuning.width + 2                        -- the slot, the code and t
 local tail = Condition.width + 2                      -- the condition and two symbols for up to six doors
 local most = math.floor((1024 - 24) / (head + tail))
 
--- Only a stopped driver can operate the roof. Both ends animate from a single reliable event.
+-- The same key switches an ambulance from nothing to its blue lights, to the horns as well and off again. Only a stopped
+-- driver can operate the roof. Both ends animate from a single reliable event.
 function Garage.toggle(world, player, tick)
     local car = world.vehicles and world.vehicles.list[player.state.car]
+    if car and car.driver == player.id and car.spec.emergency then
+        car.horn = ((car.horn or 0) + 1) % 3
+        return
+    end
     if not car or car.driver ~= player.id or not car.spec.roof or car.speed ~= 0 then return end
     if car.changedAt and tick - car.changedAt < 60 * travel then return end
     car.open, car.changedAt = not car.open, tick
@@ -18,7 +23,8 @@ end
 
 local function row(car, tick)
     local phase = car.changedAt and math.min(1, (tick - car.changedAt) / (60*travel)) or 1
-    local roof = car.open and 32 + math.floor(phase * 31 + 0.5) or math.floor((1 - phase) * 31 + 0.5)
+    local roof = car.spec.emergency and (car.horn or 0) or car.open and 32 + math.floor(phase * 31 + 0.5)
+        or math.floor((1 - phase) * 31 + 0.5)
     return symbols[car.id % 64] .. Tuning.pad(car.code) .. symbols[roof]
 end
 
@@ -63,18 +69,20 @@ function Garage.diff(sender, tick, joining)
             local prior = sender.garage[car]
             local condition = Condition.sample(car)
             local dirty = prior and (prior.code ~= car.code or prior.open ~= car.open or prior.condition ~= condition
-                or prior.doors ~= (car.doors or 0))
+                or prior.doors ~= (car.doors or 0) or prior.horn ~= (car.horn or 0))
                 or not prior and car.temporary
             if not prior then
                 prior = {}
                 sender.garage[car] = prior
             end
             prior.code, prior.open, prior.condition, prior.doors = car.code, car.open, condition, car.doors or 0
+            prior.horn = car.horn or 0
             if dirty then
                 changes = changes or {}
                 add(changes, car)
             end
             if joining and (condition ~= Condition.new or prior.doors > 0 or car.code ~= Tuning.stock or car.open
+                or prior.horn > 0
                 or car.changedAt and tick - car.changedAt < 60*travel) then
                 initial = initial or {}
                 add(initial, car)
@@ -91,7 +99,7 @@ function Garage.reset(cars)
             Condition.apply(car, Condition.new)
             car.doors, car.swing, car.shown = 0, nil, nil
             car.rpm, car.gear, car.suspension, car.previousSpeed = 0, 0, nil, nil
-            car.roof, car.open, car.crank, car.preview = 0, nil, 0, nil
+            car.roof, car.open, car.crank, car.preview, car.horn = 0, nil, 0, nil, nil
         end
     end
 end
@@ -107,7 +115,7 @@ function Garage.receive(receiver, data)
         local car = receiver.cars[offset + symbols.index[rows:byte(i)]]
         local code, roof = Tuning.trim(rows:sub(i+1, i+Tuning.width)), symbols.index[rows:byte(i+head-1)]
         if not car or updates[car] or not Tuning.decode(car.spec, code)
-            or not roof or roof > 0 and not car.spec.roof then return false end
+            or not roof or roof > (car.spec.emergency and 2 or car.spec.roof and 63 or 0) then return false end
         local condition, doors = Condition.new, 0
         if tag == "!" then
             condition = Condition.read(rows, i+head)
@@ -125,7 +133,8 @@ function Garage.receive(receiver, data)
             if car.code ~= state.code then Tuning.apply(car, state.code) end
             Condition.apply(car, state.condition)
             car.doors = state.doors
-            car.open, car.roof = state.roof >= 32, (state.roof % 32) / 31
+            if car.spec.emergency then car.horn = state.roof
+            else car.open, car.roof = state.roof >= 32, (state.roof % 32) / 31 end
             if car.spec.roof then receiver.roofs[car] = true end
         end
     end

@@ -10,6 +10,7 @@ local Ink = require("games.linden.tattoos.journal")
 local Ladder = require("games.linden.walkways.ladder")
 local Economy = require("games.linden.economy.record")
 local limit = require("engine.profiles").limit
+local Litter = require("games.linden.aid.litter.numbers")
 local Save = {attach = Ink.load}
 
 local function validPose(point)
@@ -34,7 +35,7 @@ function Save.encode(player)
     local state, standing = player.state, player.standing
     if not Look.valid(state.look) or not Voice.modes[state.mode] then return end
     local floor = state.floor
-    if state.car and standing and standing.floor then floor = standing.floor end
+    if (state.car or Litter.lying(state)) and standing and standing.floor then floor = standing.floor end
     if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 6 then return end
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1
@@ -55,7 +56,7 @@ function Save.encode(player)
     local ink = player.ink or ""
     if not economy or not Ink.valid(ink) then return end
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
-        or state.sitting or state.climb or state.bed) then return end
+        or state.sitting or state.climb or state.bed and not Litter.lying(state)) then return end
     -- Mode 1 was the former counter stamp. Only a confirmed Discord role is stored now.
     local whitelist = player.created and player.whitelisted and 2 or 0
     -- Older servers only understand the ten uniforms. The roster keeps shifts in plain clothes.

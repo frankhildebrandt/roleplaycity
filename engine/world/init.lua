@@ -35,6 +35,7 @@ function World:solids(left, back, right, front, visit)
     if hit then return true end
     if self.labor and self.labor:visit(left, back, right, front, visit) then return true end
     if self.dynamic and self.dynamic:visit(left, back, right, front, visit) then return true end
+    if self.litters and self.litters:visit(left, back, right, front, visit) then return true end
     return false
 end
 

@@ -82,6 +82,14 @@ local function lorry()
         pane({-3.2, -3.03}, {-1.83, -1.83}, belt, 2.47, 0.93, 0.87))}
 end
 
+-- The cab of the truck and the sliding door to the sick bay on the right.
+local function ambulance()
+    local list = lorry()
+    list[2] = door("slide", 1.02, -1.0, -0.06, 1.05, {panel({-1.0, -1.0}, {-0.06, -0.06}, 1.075, {2.78, 2.78}, 1.03)})
+    list[2].only = 1
+    return list
+end
+
 -- Two leaves per entrance, each turning around its own post.
 local function bus()
     local list = {}
@@ -112,7 +120,7 @@ local builders = {
     lorry, bus,
     function(s) return open(s, 0.708) end,
     function(s) return open(s, 0.708) end,
-    [16] = wing,
+    [16] = wing, [17] = ambulance,
 }
 
 -- The doors of every model: those on the left from front to rear, then the same ones on the right. The bus has only
@@ -122,8 +130,10 @@ for kind, spec in ipairs(models) do
     local list = {}
     for side = kind == 9 and 1 or -1, 1, 2 do
         for _, d in ipairs(builders[kind] and builders[kind](spec) or {}) do
-            d.side, d.id = side, #list + 1
-            list[#list+1] = d
+            if (d.only or side) == side then
+                d.side, d.id = side, #list + 1
+                list[#list+1] = d
+            end
         end
     end
     shapes[spec] = list

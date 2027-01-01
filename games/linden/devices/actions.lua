@@ -130,6 +130,11 @@ function Actions:control(view, dt)
             self.counter = require("games.linden.klint.rental.menu").open(self,view,station)
             return true
         end
+        if view.inbox.findings then
+            self.device, self.app = "aid", "aid"
+            self.counter, view.inbox.findings = require("games.linden.aid.panel").open(self, view.inbox.findings), nil
+            return true
+        end
         if Package.open(self, view) then return true end
         if not self:clicked() then return false end
         self:launch("phone", view)

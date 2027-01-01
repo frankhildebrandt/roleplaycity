@@ -3,6 +3,7 @@ local Boost = require("games.linden.vehicles.instruments.boost")
 local dial = require("games.linden.vehicles.instruments.dial")
 local icons = require("games.linden.vehicles.instruments.icons")
 local label = require("games.linden.ui.panel").label
+local Gamepad = require("games.linden.gamepad")
 local paper, mint, amber, red = 0xfff9ee, 0x91e2c6, 0xffcf8f, 0xff8177
 local names = {petrol = "Benzin", diesel = "Diesel", electric = "Elektro"}
 local reserve, critical, damaged = 0.15, 0.05, 0.25
@@ -24,6 +25,8 @@ local function warning(energy, health, electric)
     if fuel then return (health == 0 and "Panne" or "Schaden") .. " · " .. fuel end
     return health == 0 and "Panne" or "Stark beschädigt"
 end
+
+local horns = {"Blaulicht an", "Martinshorn dazu", "Blaulicht aus"}   -- what the key does next
 
 local function row(font, y, icon, name, value, color)
     overlay.push(11, y, 1)
@@ -105,6 +108,9 @@ return function(view, fonts, peek)
     end
     local service = view.vehicleService
     if service == true then service = "Service verfügbar" end
-    if service and service ~= "" then banner(fonts.bold, top, service, mint) end
+    if service and service ~= "" then top = banner(fonts.bold, top, service, mint) end
+    if car.spec.emergency then
+        banner(fonts.bold, top, (Gamepad.used() and "Kreuz rechts" or "N") .. "   ·   " .. horns[(car.horn or 0) + 1], mint)
+    end
     overlay.pop()
 end
