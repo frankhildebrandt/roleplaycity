@@ -69,7 +69,7 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `bright` | Helle Fensterrahmen und schwarze Türsäulen |
 | `stripe` | Zierleiste auf der Flanke: `below` folgt dem Falz, `height` und `color` legen sie gerade an den Schweller |
 | `mirror.painted` | Spiegelgehäuse in Wagenfarbe |
-| `headlamp.corners` | Breite Lampe zwischen vier Ecken, die um die Ecke des Wagens reichen darf: Spiegelschalen `units`, helle Linie `line` und Blinker `amber`, mit `orange` aus gefärbtem Glas |
+| `headlamp.corners` | Breite Lampe zwischen vier Ecken, die um die Ecke des Wagens reichen darf: Spiegelschalen `units`, helle Linie `line` und Blinker `amber` hinter hellem Glas |
 | `taillamp.lid` | Setzt das rote Band über den Deckel fort, `panel` ist der dunkle Grund. `smoked` tönt den Blinker |
 | `bumper.painted` | Stoßfänger in Wagenfarbe mit Kantenradius `round`, auf Wunsch mit heller Leiste `strip` und aufgesetzten Feldern `fields` für Lufteinlässe und Rückstrahler |
 | `mask` | Versenkte dunkle [Maske](../games/linden/vehicles/coachwork/mask.lua) über die ganze Front statt Grill und einzelner Lampe: Unterkante, Oberkante, Seite, Tiefe, Rippen mit eigener Farbe als drittem Wert und mit `lamps` weitere Lampen innen neben `headlamp`, mit `glass` auch in einer anderen Glasfarbe |
