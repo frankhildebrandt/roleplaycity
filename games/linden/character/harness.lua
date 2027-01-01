@@ -35,8 +35,9 @@ end
 -- Measure the harness on the bare figure. Loose clothes are gathered below it.
 function Harness.outline(look, targets)
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.harness}, ":")
-    outlines[key] = outlines[key] or library(look):part("harness" .. look.harness, targets, {})
-    return outlines[key]
+    local outline = outlines[key] or library(look):part("harness" .. look.harness, targets, {})
+    outlines[key] = outline
+    return outline
 end
 
 -- Harnesses belong over clothes. Without any upper garment the figure wears none.

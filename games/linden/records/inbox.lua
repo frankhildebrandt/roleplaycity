@@ -13,6 +13,9 @@ Files.reasons = {
     rights = "Dafür reicht dein Dienstgrad nicht.", changed = "Jemand hat den Eintrag inzwischen geändert.",
     gone = "Diesen Eintrag gibt es nicht mehr.", invalid = "Prüfe deine Eingaben.", paid = "Der Bescheid ist schon bezahlt.",
     self = "Dir selbst kannst du nichts ausstellen.", wait = "Bitte kurz warten.",
+    owner = "Die Person muss vor dir stehen.", full = "In den Taschen ist kein Platz.",
+    error = "Speichern fehlgeschlagen. Nichts geändert.",
+    away = "Der Wagen steht nicht mehr in deiner Nähe.", occupied = "Erst müssen alle aussteigen.",
 }
 
 local function since(age)
@@ -102,18 +105,75 @@ function actions.people(files, lines)
     end)})
 end
 
+-- The page of a person mixes papers, weapons, tickets and records.
+local sorts = {}
+
+function sorts.ticket(rest) return {ticket = ticket(rest)} end
+function sorts.record(rest) return {record = record(rest)} end
+
+function sorts.licence(rest)
+    local key, valid, age, officer = unpack(Wire.split(rest, "\t"))
+    return {licence = {key = key, valid = valid == "1", at = age ~= "" and since(age) or nil, officer = officer}}
+end
+
+function sorts.monitor(rest)
+    local radius, state, age, officer, place = unpack(Wire.split(rest, "\t"))
+    return {monitor = {radius = tonumber(radius), state = tonumber(state), at = since(age), officer = officer, place = place}}
+end
+
+function sorts.arm(rest)
+    local serial, name = unpack(Wire.split(rest, "\t"))
+    return {arm = {serial = serial, name = name}}
+end
+
 function actions.person(files, lines)
     local number, wanted, marks, name = unpack(Wire.split(table.remove(lines, 1), "\t"))
     local notes = table.remove(lines, 1)
     answer(files, "person", "person " .. number, {number = number, wanted = wanted == "1", marks = marks, name = name, notes = notes,
         rows = rows(lines, function(line)
             local sort, rest = line:match("^(%l+)\t(.*)$")
-            return sort == "ticket" and {ticket = ticket(rest)} or {record = record(rest)}
+            return sorts[sort](rest)
         end)})
 end
 
+-- The registers and the evidence room answer with the total and the words of the search in front of their rows.
+local function register(name, read)
+    actions[name] = function(files, lines)
+        local total, query = unpack(Wire.split(table.remove(lines, 1), "\t"))
+        answer(files, name, name .. " " .. query, {total = tonumber(total), rows = rows(lines, function(line)
+            return read(unpack(Wire.split(line, "\t")))
+        end)})
+    end
+end
+
+register("cars", function(plate, wanted, number, role, yard, model, name)
+    return {plate = plate, wanted = wanted == "1", number = number, role = role, yard = yard ~= "" and yard or nil, model = model,
+            name = name}
+end)
+
+register("arms", function(serial, owner, state, age, licensed, model, name)
+    return {serial = serial, owner = owner, state = tonumber(state), at = since(age), licensed = licensed == "1", model = model,
+            name = name}
+end)
+
+register("exhibits", function(id, kind, age, person, serial, title, name, origin, officer, label)
+    return {id = tonumber(id), kind = kind, at = since(age), person = person ~= "" and person or nil, serial = serial,
+            title = title, name = name, origin = origin, officer = officer, label = label}
+end)
+
 function actions.jail(files, lines)
     answer(files, "jail", "jail", {rows = rows(lines, ticket)})
+end
+
+function actions.yard(files, lines)
+    local data = {near = {}, held = {}, at = clock.now()}
+    for _, line in ipairs(lines) do
+        local plate, kind, meters, reason, locked, number, owner = unpack(Wire.split(line, "\t"))
+        local car = {plate = plate, kind = tonumber(kind), meters = meters, reason = reason, locked = locked == "1",
+                     number = number, owner = owner}
+        table.insert(reason == "" and data.near or data.held, car)
+    end
+    answer(files, "yard", "yard", data)
 end
 
 function actions.calls(files, lines)
@@ -142,6 +202,7 @@ end
 -- These answers move the tablet to another page. The app picks them up when it draws.
 function actions.saved(files, lines) files.outcome = {saved = tonumber(lines[1])} end
 function actions.deleted(files, lines) files.outcome = {deleted = tonumber(lines[1])} end
+function actions.towed(files, lines) files.outcome = {towed = lines[1]} end
 function actions.issued(files, lines) files.outcome = {issued = lines[1]} end
 
 function actions.refused(files, lines)

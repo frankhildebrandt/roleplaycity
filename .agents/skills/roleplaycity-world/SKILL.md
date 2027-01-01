@@ -28,6 +28,13 @@ Die Liste nennt Fehler, die beim Bauen immer wieder aufgetreten sind. Geh sie vo
 - Geh jede Treppe hinauf und hinunter. Figur und Kamera steigen gleichmäßig, der nächste Lauf darüber zählt nicht als Boden.
 - Öffne jede Tür von beiden Seiten, auch wenn die Figur im Schwenkbereich steht. Vor und hinter der Tür bleibt der Weg frei.
 - Möbel stehen auf dem Boden und schneiden weder Wand noch Nachbarn. Setz dich auf jede Art von Sitz und prüfe Knie, Hände und Rücken.
+- Alles ist begehbar: jeder Raum, jede Terrasse, jeder Gang zwischen den Möbeln, auch Sauna, Carport und Pool. Zwischen zwei Möbeln bleiben mindestens 75 cm.
+- Jeder Sitzplatz ist nutzbar, auch der mittlere auf dem Sofa, der im Whirlpool und auf dem WC. Neue Sitzmöbel brauchen Sitzpunkte (`shape.seats`).
+- Jeder Bettplatz und jede Liege ist nutzbar, ein Doppelbett von beiden Seiten. Neue Liegemöbel brauchen einen Eintrag in `games/linden/rest/beds.lua`. In Wohnhäusern vergibt `rest=true` am Haus die Bettnummern, derzeit nur für eines. Reichen sie nicht, sag das, statt Betten zur Kulisse zu machen.
+- Eine Tür in Reichweite hat beim Drücken von E Vorrang. Stell Sitze und Betten so, dass ein freier Standplatz neben ihnen außerhalb ihres Bereichs liegt.
+- Prüfe das mit `tests/usable`: Der Test geht den Ort ab, setzt sich überall hin, legt sich überall hin und steht wieder auf. Leg für jeden neuen Ort eine Suite an, Vorlage ist `tests/klint_homes/estate.lua`.
+- Ein begehbares Haus zeigt hinter seinen Fenstern nie Zufallsräume. Glashäuser zeichnen ihre echten Räume ab 85 m (`homes/interior.lua`), weiter weg leuchtet nur schlichtes Glas. Gemalte Scheiben fragen `homes/pictures.lua` und zeigen die Zimmerart, die wirklich dahinter liegt. Zufällige Räume (`window_rooms.lua`) bleiben Häusern vorbehalten, die niemand betreten kann.
+- Der Wechsel zwischen Nah- und Fernansicht darf nicht auffallen. Vergleiche Bilder kurz vor und kurz nach der Grenze, bei Tag und bei Nacht.
 - Eine Änderung an Grundriss oder Maßstab verschiebt alles darin. Prüfe danach Möbel, Stützen, Lampen, Türen und Kollision neu.
 
 ## Straßen und Grundstücke
@@ -71,6 +78,8 @@ Die Liste nennt Fehler, die beim Bauen immer wieder aufgetreten sind. Geh sie vo
 | Wände an Treppen, Gang und Kamera auf Stufen | `klint_homes.flanks`, `stairs_walk`, `glide` |
 | Türen | `doors`, `klint_homes.yielding`, `klint_homes.living` |
 | Einrichtung und Wege in Wohnungen | `klint_homes.fitted`, `klint_homes.walk_slate`, `klint_homes.walk_ashbank`, `klint_homes.walk_mills`, `klint_homes.walk_uptown` |
+| Jeder Weg, Sitz und Bettplatz eines Orts | eigene Suite mit `tests/usable`, Beispiel `klint_homes.estate` |
+| Zimmerart hinter gemalten Fenstern | `klint_homes.pictures`, `klint_windows` |
 | Dachrinnen und Fallrohre | `klint_homes.gutters`, `klint_downpipes` |
 | Straßenabstand, Adressen, Clubs, Hotels, Kollision | `klint` |
 | Bestand und Dreiecke | `klint_homes.stock`, `klint_detail_budget` |

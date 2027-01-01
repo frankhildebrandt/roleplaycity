@@ -2,9 +2,12 @@ local Aid = require("games.linden.aid")
 local Care = require("games.linden.combat.care")
 local Combat = require("games.linden.combat")
 local Closet = require("games.linden.closet")
+local Carried = require("games.linden.economy.carried")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
+local Gear = require("games.linden.gear")
+local Handling = require("games.linden.ground.handling")
 local Influence = require("games.linden.influence")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
@@ -70,6 +73,18 @@ local function commit(sim, player, draft, peer, credit)
     return false
 end
 
+-- The state as its owner's client reads it: the result, the counter they stand at, all their things and the open bag.
+local function report(exchange, player, status, here)
+    return ("state %s %s %s %s"):format(status, here or "-", Record.encode(player.economy), Handling.describe(exchange, player))
+end
+
+-- Save what somebody else changed about a person and show it to them.
+function Service.book(exchange, player, draft)
+    if not commit(exchange.sim, player, draft) then return false end
+    exchange.send(player.id, "econ " .. report(exchange, player, "ready", Places.at(exchange.sim.world, player)))
+    return true
+end
+
 -- Pay only a figure from the own contact book. Never resolve a payment by a reusable network slot. A transfer works
 -- from any place through the phone, cash changes hands in person.
 local function transfer(exchange, player, draft, verb, number, amount)
@@ -99,18 +114,47 @@ local function fine(exchange, player, draft, id)
     return "paid"
 end
 
+-- The article in the field that a request names. Nothing in the locker or on the ground can be used from there.
+local function named(player, action)
+    local name, slot = action:match("^use ([%w_%-]+) ([1-9]%d?%d?)$")
+    local bag, root = Carried.container(player.economy, name)
+    local thing = bag and root ~= "locker" and bag.slots[tonumber(slot)]
+    return thing and thing.id
+end
+
 -- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same. A bandage takes time and
 -- is used up at the end.
 local function equipment(exchange, player, action)
     if action == "draw" then return Combat.sheathe(player) end
     local key = action:match("^quick ([1-8])$")
-    local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
+    local id
+    if key then id = player.economy.quick[tonumber(key)] else id = named(player, action) end
     return id and (Combat.toggle(player, id) or Aid.use(exchange, player, id))
 end
 
+-- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. A remedy only
+-- counts once the article is booked as used.
+local function handle(exchange, player, draft, here, action, revision)
+    local entry = Handling.attach(exchange, player, draft)
+    local status = Handling.request(exchange, player, draft, here, action)
+    if status then return status end
+    local used
+    status, used = Actions.apply(draft, here, action)
+    local remedy = used and used.care
+    local refusal = remedy and Care.refuse(player, remedy, Wounds.hurt)
+    if refusal then return refusal end
+    if changed[status] then
+        local failure = Handling.settle(exchange, player, draft, entry, revision, commit)
+        return failure or remedy and status == "used" and Care.begin(player, remedy) or status
+    end
+    return Handling.stale(entry, revision) and "changed" or status
+end
+
 local function request(exchange, player, here, data)
-    if data == "view" or data == "conway" then return "ready" end
-    local revision, action = data:match("^(%d+) (.+)$")
+    if data == "conway" then return "ready" end
+    if player.state.cuffs and not data:match("^%d+ fine ") then return "busy" end
+    if data == "view" or data:match("^view [%w_%-]+$") then return Handling.open(exchange, player, data:match(" (.+)$")) end
+    local revision, ground, action = data:match("^(%d+)%.?(%d*) (.+)$")
     local fashion = revision and Purchase.handles(action)
     if not revision or #data > (fashion and Service.order or 96) then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
@@ -121,20 +165,35 @@ local function request(exchange, player, here, data)
     if verb == "wire" then return transfer(exchange, player, draft, verb, number, amount) end
     local bill = action:match("^fine (%d+)$")
     if bill then return fine(exchange, player, draft, bill) end
+    if action:sub(1, 5) == "haul " then
+        return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
+    end
     if Actions.busy(player) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
+    end
+    if action:sub(1, 4) == "car " then
+        return require("games.linden.ownership.service").buy(exchange, player, action, draft, commit)
+    end
+    if action:sub(1, 7) == "redeem " then
+        return require("games.linden.ownership.service").redeem(exchange, player, action, draft, commit)
     end
     if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
     local handled = equipment(exchange, player, action)
     if handled then return handled end
     if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end
-    local status = Actions.apply(draft, here, action)
-    local remedy = status == "used" and Care.remedy(player, action)
-    local refusal = remedy and Care.refuse(player, remedy, Wounds.hurt)
-    if refusal then return refusal end
-    if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
-    return remedy and Care.begin(player, remedy) or status
+    return handle(exchange, player, draft, here, action, ground)
+end
+
+-- F picks up the bag in front without a look into the inventory. Its name alone says what to do.
+local function lift(exchange, player, here, key)
+    local status = "busy"
+    if not Actions.handsBusy(player) then
+        local draft = Record.decode(Record.encode(player.economy))
+        status = Handling.lift(exchange, player, draft, here, key, "worn", 0)
+    end
+    exchange.send(player.id, "econ lift " .. status)
+    keys(exchange, player)
 end
 
 -- "draw" stands for the key of the next weapon on the quick bar. Behind the last one it stays and empties the hand.
@@ -161,12 +220,14 @@ function Service.receive(exchange, player, data)
     end
     player.tradeCredits, player.tradeTick = credits - 1, sim.tick
     local here = Places.at(sim.world, player)
+    local bag = data:match("^lift ([%w_%-]+)$")
+    if bag then return lift(exchange, player, here, bag) end
     local status = request(exchange, player, here, data)
     if status == "dressed" then hang(exchange, player) end
     if data == "conway" or data:match("^%d+ rent ") then
         exchange.send(player.id, ("conway %d %d"):format(player.rental and player.rental.id or 0, clock.unix()))
     end
-    exchange.send(player.id, prefix .. ("state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
+    exchange.send(player.id, prefix .. report(exchange, player, status, here))
 end
 
 -- Everybody gets the basic pay, a job adds that of the rank. Keep the full credit due if the balance is capped or the
@@ -189,6 +250,7 @@ end
 -- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin.
 function Service.step(exchange, player)
     local e = player.economy
+    Gear.update(player)
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)

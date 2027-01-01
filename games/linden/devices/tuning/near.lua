@@ -12,7 +12,7 @@ function Near.draw(ui, a, c)
     Widgets.list(ui, c.hud, cars, a.y, a.y + a.h, 66, function(car, x, y, w)
         Widgets.row(ui, "@car " .. car.id, x, y, w, 66)
         Icons.draw("tuning", x + 26, y + 32, 26, ui.theme.accent)
-        ui:text(Rows.plate(car.id) .. "  ·  " .. car.spec.name, x + 54, y + 22, 18, ui.theme.ink, w - 70, nil, "bold")
+        ui:text(Rows.plate(car) .. "  ·  " .. car.spec.name, x + 54, y + 22, 18, ui.theme.ink, w - 70, nil, "bold")
         ui:text(Rows.condition(car, c.view), x + 54, y + 45, 15, ui.theme.soft, w - 70)
     end, a.x, a.w)
 end

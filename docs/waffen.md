@@ -1,6 +1,6 @@
 # Waffen und Verletzungen
 
-Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballschläger, Brechstange und Pistole. Reise über **M → Klint** hin und geh rechts an die Kasse. Der Einkauf läuft wie in jedem anderen Laden über [Taschen & Geld](wirtschaft.md#einkaufen).
+Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballschläger, Brechstange, Pistole und ein Waffenholster. Reise über **M → Klint** hin und geh rechts an die Kasse. Der Einkauf läuft wie in jedem anderen Laden über [Taschen & Geld](wirtschaft.md#einkaufen).
 
 ## Ziehen, heben, zuschlagen
 
@@ -10,7 +10,9 @@ Bei **Thornvane** in 17 Chain Street auf Klint gibt es Arbeitsmesser, Baseballsc
 
 **0** zieht die nächste Waffe auf der Schnellleiste und steckt die letzte wieder weg. Mit dem [Gamepad](gamepad.md) ziehst du mit **Steuerkreuz rechts**, hebst mit **LT** und greifst mit **RT** an.
 
-Für eine Waffe brauchst du beide Hände und festen Stand. Beim Tragen, Sitzen, Klettern, Schwimmen, Fahren, Telefonieren und bei Bewusstlosigkeit steckt die Figur sie weg. Dasselbe passiert, sobald die Waffe nicht mehr in deinen Hosentaschen oder im Rucksack liegt.
+Für eine Waffe brauchst du beide Hände und festen Stand. Halten deine Hände etwas anderes, erscheint ein Hinweis und die Waffe bleibt stecken. Eine Waffe, die du schon in der Hand trägst, zählt dabei nicht als Hindernis. Beim Tragen, Sitzen, Klettern, Schwimmen, Fahren, Telefonieren und bei Bewusstlosigkeit steckt die Figur sie weg. Dasselbe passiert, sobald du die Waffe nicht mehr bei dir hast. Sie darf in den Hosentaschen, in einer Hand und in jeder getragenen Tasche liegen.
+
+Das **Waffenholster** von Thornvane kommt an die Hüfte und nimmt Pistole und Arbeitsmesser auf. Schläger und Brechstange sind zu lang. Die Taste der Schnellleiste zieht die Waffe auch aus dem Holster. Die Werte stehen in der [Taschentabelle](wirtschaft.md#taschen-und-hände).
 
 | Waffe | Preis | Schaden | Reichweite | Zeit bis zum Treffer | Nächster Angriff nach | Tempo beim Zielen |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -29,7 +31,7 @@ Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
 | 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
-Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
+Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
 
 ## Verletzungen versorgen
 
@@ -71,7 +73,7 @@ Alle Mittel verkaufen die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy
 
 Treffer wirken überall und ohne vorherige Zustimmung. Es gibt keine Schutzzonen. Verstöße gegen die Spielregeln klärt die [Spielleitung](admin.md).
 
-Munition, aufgebrochene Türen, beschädigte Fahrzeuge, Durchsuchen und Entwaffnen sind nicht umgesetzt. Schläge und Schüsse treffen nur Figuren auf derselben Etage.
+Die Polizei kann gefesselte und bewusstlose Figuren [durchsuchen und ihnen Waffen abnehmen](polizeiarbeit.md#festnehmen). Mit der Brechstange lassen sich [abgeschlossene Türen aufbrechen](polizeiarbeit.md#aufgebrochene-türen). Munition und beschädigte Fahrzeuge sind nicht umgesetzt. Schläge und Schüsse treffen nur Figuren auf derselben Etage.
 
 ## Regeln und Übertragung
 

@@ -1,5 +1,6 @@
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
+local Kit = require("tests.luggage")
 local Needs = require("games.linden.economy.needs")
 local Protocol = require("engine.protocol")
 local Record = require("games.linden.economy.record")
@@ -32,7 +33,7 @@ end
 p.resetGranted = true
 assert(Game.characters.request(sim, p, "reset 22 " .. p.state.look .. " Ida West") == "busy")
 assert(Game.characters.request(sim, p, "ch:" .. p.state.look) == "busy")
-for _, message in ipairs({"device 2", "call " .. peer.number, "econ " .. p.economy.revision .. " use pocket water",
+for _, message in ipairs({"device 2", "call " .. peer.number, "econ " .. p.economy.revision .. " use pocket 1",
     "ink clear", "text " .. peer.number .. " Nachricht"}) do f:send(p, message) end
 f:send(peer, "call " .. p.number)
 assert(not p.call and not p.state.device and Record.encode(p.economy) == before)
@@ -65,14 +66,14 @@ assert(Needs.percent(p.economy, "hunger") < Needs.warning and Needs.percent(p.ec
 assert(Game.action(sim.world, p, sim.players, "wave"))
 
 -- A second intoxicant requires explicit confirmation. Both the warning and recovery survive a logout.
-p.economy.pocket = {beer = 2, haze = 1}
-f:action(p, "risk pocket beer", "changed")
-f:action(p, "use pocket beer", "used")
-f:action(p, "use pocket haze", "active")
-f:action(p, "risk pocket haze", "danger")
-assert(inbox.warning and p.economy.risk == Needs.delay and not p.economy.pocket.haze)
-f:action(p, "risk pocket beer", "active")
-assert(p.economy.pocket.beer == 1)
+p.economy.pocket = Kit.fill("pocket", {beer = 2, haze = 1})
+f:action(p, "risk pocket 1", "changed")
+f:action(p, "use pocket 1", "used")
+f:action(p, "use " .. Kit.at(p.economy.pocket, "haze"), "active")
+f:action(p, "risk " .. Kit.at(p.economy.pocket, "haze"), "danger")
+assert(inbox.warning and p.economy.risk == Needs.delay and Kit.count(p.economy.pocket, "haze") == 0)
+f:action(p, "risk " .. Kit.at(p.economy.pocket, "beer"), "active")
+assert(Kit.count(p.economy.pocket, "beer") == 1)
 f:advance(Needs.delay-1)
 sim:leave(p.id)
 p, inbox = f:join(1, "Nora")

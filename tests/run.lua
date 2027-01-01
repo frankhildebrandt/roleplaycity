@@ -1,6 +1,6 @@
 local found = false
-local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos",
-                "klint_apron", "klint_truss", "klint_detail_budget", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.gutters", "klint_homes.corners", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "klint_homes.landings", "glide", "climbing", "street_lights", "klint_entrances", "klint_gateway",
+local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach", "klint_tides", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos",
+                "klint_apron", "klint_truss", "klint_detail_budget", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.gutters", "klint_homes.corners", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "klint_homes.landings", "glide", "climbing", "slopes", "street_lights", "klint_entrances", "klint_gateway",
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "kneipe_tresen", "kneipe_pils",
                 "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
@@ -11,14 +11,14 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "doors", "profiles", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "baudi_fracht", "baudi_loescher",
                 "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
-                "hair_motion", "wetness", "prop_catalog", "gestures",
+                "hair_motion", "wetness", "prop_catalog", "gestures", "dances", "pole_dance",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs",
                 "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
                 "wipers",
-                "blinkers", "car_keys",
+                "blinkers", "car_keys", "ownership", "berth", "transfer", "impound",
                 "roles",
                 "kaje",
                 "revier_details",
@@ -35,16 +35,16 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "lichtflut", "speicher", "waescherei", "pizzeria", "zweitfaden", "lindwurm",
                 "stories", "fishery", "marsh", "asphalt", "woodland", "docks",
                 "windows", "coastline", "traces", "vertex_paint", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
-                "mascots", "skirts", "crossing", "belts", "harness", "armwear", "headwear", "masks", "eyewear", "nightlife", "tops_night", "bottoms_night",
+                "mascots", "skirts", "crossing", "postures", "postures_motion", "postures_lying", "postures_dance", "belts", "harness", "gear", "gear_poses", "armwear", "headwear", "masks", "eyewear", "nightlife", "tops_night", "bottoms_night",
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "coat_closure",
                 "stege", "swimwear", "diving",
                 "outfit_layers", "separates", "wardrobe_fit", "skin_photos", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
-                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "litter", "night_hatch", "summer",
+                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "litter", "night_hatch", "police", "summer",
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
-                "klint_homes.walk_mills", "klint_homes.walk_uptown"}
-if dedicated then suites = {"protocol", "database", "network", "capacity", "profiles", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "litter", "night_hatch", "diving", "packages", "photos", "closet", "closet_shops"} end
+                "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures"}
+if dedicated then suites = {"protocol", "database", "network", "capacity", "profiles", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "litter", "night_hatch", "police", "diving", "packages", "photos", "closet", "closet_shops"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

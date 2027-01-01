@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local Catalog = require("games.linden.influence.catalog")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
@@ -21,10 +22,10 @@ local function run(seconds)
 end
 
 local function arm(id)
-    p.economy.pocket = {[id] = 1}
+    p.economy.pocket = Kit.fill("pocket", {[id] = 1})
     p.state.weapon = nil
-    f:action(p, "use pocket " .. id, "drawn")
-    assert(Weapons[p.state.weapon].id == id and p.economy.pocket[id] == 1)
+    f:action(p, "use pocket 1", "drawn")
+    assert(Weapons[p.state.weapon].id == id and Kit.count(p.economy.pocket, id) == 1)
 end
 
 local function send(message) sim.service:receive(p, "arm " .. message) end
@@ -45,21 +46,34 @@ end
 -- Drawing uses nothing up, changes no revision and works from a key. Both hands have to be free.
 arm("knife")
 local revision = p.economy.revision
-f:action(p, "use pocket knife", "holstered")
+f:action(p, "use pocket 1", "holstered")
 f:action(p, "bind 3 knife", "bound")
 f:action(p, "quick 3", "drawn")
-assert(p.economy.revision == revision + 1 and p.economy.pocket.knife == 1)
-f:action(p, "risk pocket knife", "changed")
+assert(p.economy.revision == revision + 1 and Kit.count(p.economy.pocket, "knife") == 1)
+f:action(p, "risk pocket 1", "changed")
 p.device, p.state.device = 1, 1
 run(0.05)
 assert(not p.state.weapon)
 f:action(p, "quick 3", "busy")
 p.device, p.state.device = nil, nil
 f:action(p, "quick 3", "drawn")
-p.economy.pocket = {}
+f:action(p, "drop pocket 1 worn 4", "moved")
 run(0.05)
-assert(not p.state.weapon)
-f:action(p, "quick 3", "missing")
+assert(Weapons[p.state.weapon].id == "knife" and p.state.gear.right == "knife")
+assert(not Game.state.decode(Game.state.encode(p.state)).gear, "A drawn weapon is not in the hand twice")
+
+-- Taking something else in a hand puts the weapon away. It needs both hands again afterwards.
+Kit.wear(p.economy, "left", Kit.fill("suitcase", {}))
+f:action(p, "bind 5 knife", "bound")
+run(0.05)
+assert(not p.state.weapon and p.state.gear.left == "suitcase")
+f:action(p, "quick 5", "hands")
+f:action(p, "use worn 4", "hands")
+assert(Kit.worn(p.economy, "left").id == "suitcase" and Kit.worn(p.economy, "right").id == "knife")
+p.economy.worn.slots = {}
+f:action(p, "bind 3 knife", "missing")
+f:action(p, "quick 5", "missing")
+p.economy.quick = {}
 
 -- Zero walks along the weapons on the bar, skips what is not in the bags and ends with empty hands.
 local function draw(status, key)
@@ -68,16 +82,16 @@ local function draw(status, key)
     assert(answer.status == status and answer.key == key, answer.status)
 end
 draw("unarmed", 0)
-p.economy.pocket = {knife = 1, pistol = 1, water = 1}
+p.economy.pocket = Kit.fill("pocket", {knife = 1, pistol = 1, water = 1})
 for key, id in ipairs({"water", "bat", "knife", "pistol"}) do p.economy.quick[key] = id end
 draw("drawn", 3)
 assert(Weapons[p.state.weapon].id == "knife")
 draw("drawn", 4)
 assert(Weapons[p.state.weapon].id == "pistol")
 draw("holstered", 0)
-assert(not p.state.weapon and p.economy.pocket.water == 1)
+assert(not p.state.weapon and Kit.count(p.economy.pocket, "water") == 1)
 p.economy.quick = {}
-f:action(p, "use pocket knife", "drawn")
+f:action(p, "use " .. Kit.at(p.economy.pocket, "knife"), "drawn")
 draw("holstered", 0)
 
 -- A blow lands at its moment, only within reach and in front, and costs the victim the same everywhere.
@@ -196,12 +210,12 @@ f:advance(80)
 assert(q.wounds == 25 and not q.state.ragdoll and Catalog[q.state.influence] == nil and Wounds.speed(q) == 7.6)
 f:advance(60)
 assert(not q.wounds)
-local cash, pocket = q.economy.cash, q.economy.pocket.water
+local cash, pocket = q.economy.cash, Kit.count(q.economy.pocket, "water")
 Wounds.inflict(sim.service, q, 50)
 Wounds.inflict(sim.service, q, 50)
 assert(q.state.ragdoll and q.economy.rest == Needs.recovery and not q.wounds and not q.state.influence)
 assert(f.inbox[q.id].paused and not Wounds.vulnerable(q))
-assert(q.economy.cash == cash and q.economy.pocket.water == pocket)
+assert(q.economy.cash == cash and Kit.count(q.economy.pocket, "water") == pocket)
 sim:leave(q.id)
 q = f:join(2, "Emil")
 assert(q.state.ragdoll and q.economy.rest > 0, "Reconnecting must not wake anybody up")

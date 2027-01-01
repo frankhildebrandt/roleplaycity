@@ -7,6 +7,7 @@ local quarters = require("games.linden.klint.quarters")
 local Mexico = require("games.linden.klint.quarters.mexico")
 local Frame = require("games.linden.scenery.city.frame")
 local world = require("engine.world").new(Game.layout)
+local Motors = require("games.linden.klint.motors")
 local mesh = {}
 
 -- Count the triangles emitted by native Geometry, including caps and the poles of each oval.
@@ -78,3 +79,4 @@ budget("streets",Street.draw,3500,{565000,355000,94000,45000})
 budget("quarters",frontages,5000,{47100,15600,0,0})
 budget("freight",freight,40500,{121400,47500,7900,6300})
 budget("shipyard",Shipyard.draw,18000,{70000,38000,9300,6100})
+budget("motors",Motors.draw,80000,{180000,60000,15000,9500})

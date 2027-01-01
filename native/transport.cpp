@@ -16,8 +16,10 @@ constexpr int channels = 3;
 // Movement expires independently after 15 simulation ticks.
 constexpr enet_uint32 retryMinimumMs = 8000;
 constexpr enet_uint32 retryMaximumMs = 12000;
-constexpr size_t maxPacketBytes = 16 * 1024;
+constexpr size_t maxPacketBytes = 64 * 1024;
 using Event = std::tuple<std::string, int, int, std::string>;
+// Bytes and datagrams sent, the same received, then round trip and its mean deviation in milliseconds.
+using Traffic = std::tuple<uint32_t, uint32_t, uint32_t, uint32_t, std::optional<uint32_t>, std::optional<uint32_t>>;
 
 class Transport {
   public:
@@ -96,6 +98,18 @@ class Transport {
         return peer->address.port;
     }
 
+    // The totals cover the whole host and wrap at 32 bits. The round trip is missing until the first acknowledgement.
+    Traffic traffic(int id) const {
+        const auto* peer = connected(id);
+        const bool measured = peer && peer->lastReceiveTime != 0;
+        return {host->totalSentData,
+                host->totalSentPackets,
+                host->totalReceivedData,
+                host->totalReceivedPackets,
+                measured ? std::optional(peer->roundTripTime) : std::nullopt,
+                measured ? std::optional(peer->roundTripTimeVariance) : std::nullopt};
+    }
+
   private:
     ENetPeer* connected(int id) const {
         if (id < 1 || static_cast<size_t>(id) > host->peerCount) return nullptr;
@@ -113,7 +127,7 @@ void rpc::bindTransport(sol::state& lua) {
     net.new_usertype<Transport>("Host", sol::no_constructor, "send", &Transport::send, "poll",
                                 &Transport::poll, "flush", &Transport::flush, "disconnect",
                                 &Transport::disconnect, "port", &Transport::port, "loopbackPort",
-                                &Transport::loopbackPort);
+                                &Transport::loopbackPort, "traffic", &Transport::traffic);
     net.set_function("listen", [](const std::string& ip, uint16_t port, int capacity) {
         return std::make_unique<Transport>(ip, port, capacity, true);
     });

@@ -1,5 +1,6 @@
 local Collision = require("engine.world.collision")
 local Footing = require("games.linden.footing")
+local Gear = require("games.linden.gear")
 local Levels = require("games.linden.levels")
 -- Number eight among the activities. Its time has to match the interactions of the character.
 local Climbing = {activity = 8, duration = 1.2}
@@ -77,7 +78,7 @@ function Climbing.start(world, player, radius)
     local top, distance = Climbing.edge(layer, player.x, player.z, player.yaw, foot)
     if not top then return false end
     local x, z = landing(layer, player, top, distance, radius)
-    if not x or not open(world, player, foot, top, x, z) then return false end
+    if not x or not open(world, player, foot, top, x, z) or Gear.hinders(world, player) then return false end
     local near = max(0, distance - close)
     player.climbing = {
         time = 0, x = player.x, z = player.z, nearX = -sin(player.yaw) * near, nearZ = -cos(player.yaw) * near,

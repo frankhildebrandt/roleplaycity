@@ -3,6 +3,7 @@ local Fleet = require("games.linden.vehicles")
 local Collision = require("games.linden.vehicles.collision")
 local Motors = require("games.linden.klint.motors")
 local Sites = require("games.linden.klint.motors.sites")
+local highside = require("tests.klint_highside")
 
 -- Pillars of the elevated road stand in the middle of Ravenmere Drive, so this yard is entered by turning in.
 local turning = {classic=true}
@@ -108,6 +109,7 @@ return function(world)
         assert(count==#p.lots,p.name)
         for side=-1,1,2 do bay(world,p,side) end
         enter(world,p)
+        if p.kind=="cycles" then highside(world,p) end
     end
     world.vehicles=previous
     print("PASS Klint automotive yards, truck gates, offices and washrooms")

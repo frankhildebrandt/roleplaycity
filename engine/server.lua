@@ -187,7 +187,8 @@ function Server:serve(running)
         self:poll(wait)
         self:update()
     end
-    local saved = self.sim:flush()
+    local saved, service = self.sim:flush(), self.sim.service
+    if service and service.flush then service:flush() end
     assert(not self.database or self.database:flush(5), "Could not write all changes to the database during shutdown")
     assert(saved, "Could not save all character profiles during shutdown")
 end

@@ -1,15 +1,18 @@
+local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
+local Grid = require("games.linden.economy.ui.grid")
 local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
+local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
 local Panel = require("games.linden.ui.panel")
 local Pawn = require("games.linden.economy.pawn")
+local Places = require("games.linden.economy.ui.places")
 local Slots = require("games.linden.economy.slots")
 local Weapons = require("games.linden.combat.weapons")
 local icon = require("games.linden.economy.ui.icons")
 local Menu = {}
 local label = Panel.label
-local move = {pocket = "1 Stück in die Hosentaschen", pack = "1 Stück in den Rucksack", locker = "1 Stück einlagern"}
 
 local function bind(ui, id, add)
     local free
@@ -24,39 +27,91 @@ end
 
 local function usage(good)
     if good.use then return good.use end
-    if Weapons[good.id] then return "In die Hand nehmen oder wegstecken" end
+    if Weapons[good.id] then return "Ziehen oder wegstecken" end
     if good.kind == "Zigaretten" then return "1 Packung verbrauchen" end
     local use = good.food and "Essen" or (good.drink or good.kind == "Alkohol") and "Trinken" or "Konsumieren"
     return use .. " · 1 Stück"
 end
 
-local function actions(ui, r, add)
-    local id, kind = r.id, r.kind
-    if kind == "quick" then kind = ui.state.pocket[id] and "pocket" or "pack" end
-    if kind ~= "locker" and r.count > 0 then
-        add(usage(Goods[id]), function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
+-- Everywhere this thing could go: free places on the body and every container within reach.
+local function destinations(ui, r)
+    local e, list = ui.state, {}
+    local function offer(name, to, slot)
+        local status = Grid.try(ui, r, to, slot)
+        if status == "moved" or status == "lifted" then list[#list+1] = {name = name, to = to, slot = slot} end
     end
-    if r.kind ~= "quick" then
-        if kind ~= "locker" and Pawn.open(ui.here) and Pawn.price(id) > 0 then
-            add("Verkaufen · " .. Money.format(Pawn.price(id)), function()
-                ui:send("pawn " .. kind .. " " .. id .. " " .. r.slot)
-            end)
-        end
-        for _, target in ipairs({"pocket", "pack", "locker"}) do
-            if target ~= kind and ui.state[target] and (target ~= "locker" or ui.here == "motel") then
-                add(move[target], function()
-                    ui:send("move " .. kind .. " " .. target .. " " .. id .. " " .. r.slot)
-                end)
-            end
+    local function container(bag, name)
+        if bag and bag.key ~= r.kind and bag.key ~= r.key then offer(name or Goods[bag.id].name, bag.key, 0) end
+    end
+    container(e.pocket, Luggage.pocket.name)
+    for slot, place in ipairs(Luggage.places) do
+        local thing = e.worn.slots[slot]
+        if not thing and r.kind ~= "worn" then offer(Places.names[place], "worn", slot) end
+        if thing and thing.slots then container(thing, Goods[thing.id].name .. " · " .. Places.names[place]) end
+    end
+    if r.kind == "worn" then
+        for _, hand in ipairs({"left", "right", "back", "hip"}) do
+            local slot = Luggage.places[hand]
+            if not e.worn.slots[slot] then offer(Places.names[hand], "worn", slot) end
         end
     end
-    if kind ~= "locker" then bind(ui, id, add) end
+    if ui.here == "motel" then container(e.locker, Luggage.locker.name) end
+    container(e.ground, e.ground and Goods[e.ground.id].name .. " am Boden")
+    return list
+end
+
+local function request(r, place, one)
+    if r.kind == "ground" then return ("lift %s %s %d"):format(r.key, place.to, place.slot) end
+    return ("drop %s %d %s %d%s"):format(r.kind, r.slot, place.to, place.slot, one and " one" or "")
+end
+
+-- A second menu with the destinations replaces the first one.
+local function repack(ui, r, one)
+    local places = destinations(ui, r)
+    if #places == 0 then ui.note = "Dafür ist gerade nirgends Platz." return end
+    local choices = {}
+    for i, place in ipairs(places) do
+        choices[i] = {name = place.name, action = function() ui:send(request(r, place, one)) end}
+    end
+    ui.menu = {
+        id = r.id, row = 1, x = ui.menuX, y = ui.menuY, choices = choices,
+        caption = one and "1 Stück umpacken nach" or "Umpacken nach",
+    }
+end
+
+local function stowed(ui, r, add)
+    if r.key then add("Öffnen", function() ui:look(r) end) end
+    if r.kind == "ground" then add("Aufheben", function() ui:send("lift " .. r.key .. " worn 0") end) end
+    local own = r.kind ~= "ground" and not ui:foreign(r)
+    if own and not r.key then
+        add(usage(Goods[r.id]), function() Items.use(ui, r.kind, r.slot, r.id) end)
+    end
+    add("Umpacken ...", function() repack(ui, r) end)
+    if r.count > 1 then add("1 Stück umpacken ...", function() repack(ui, r, true) end) end
+    if r.key and r.kind ~= "ground" and ui:root(r) ~= "ground" then
+        add("Auf den Boden legen", function() ui:send(("lay %s %d"):format(r.kind, r.slot)) end)
+    end
+    if own and Pawn.open(ui.here) and Pawn.price(r.id) > 0 then
+        add("Verkaufen · " .. Money.format(Pawn.price(r.id)), function()
+            ui:send(("pawn %s %d"):format(r.kind, r.slot))
+        end)
+    end
+    if own and not r.key then bind(ui, r.id, add) end
+end
+
+-- A key uses the first article of its kind, wherever it is stowed.
+local function shortcut(ui, r, add)
+    local place = Carried.find(ui.state, r.id)
+    if place then add(usage(Goods[r.id]), function() Items.use(ui, place.bag.key, place.slot, r.id) end) end
+    bind(ui, r.id, add)
 end
 
 function Menu.open(ui, r, x, y)
     if not r.id then return end
     local choices = {}
-    actions(ui, r, function(name, action) choices[#choices+1] = {name = name, action = action} end)
+    local build = r.kind == "quick" and shortcut or stowed
+    build(ui, r, function(name, action) choices[#choices+1] = {name = name, action = action} end)
+    ui.menuX, ui.menuY = x, y
     ui.menu = {id = r.id, row = 1, x = x, y = y, choices = choices}
 end
 
@@ -103,7 +158,7 @@ function Menu.draw(ui, l)
     overlay.rect(x+1, y+1, w-2, h-2, 11, 0x10232b)
     icon(m.id, x+head/2, y+head/2, head*.73)
     label(fonts.bold, good.name, x+head, y+head*.34, size, 0xfff9ee, w-head-8)
-    label(fonts.body, Items.describe(good), x+head, y+head*.68, size-1, 0xb8c9cd, w-head-8)
+    label(fonts.body, m.caption or Items.describe(good), x+head, y+head*.68, size-1, 0xb8c9cd, w-head-8)
     for i, r in ipairs(box.rows) do
         local hover = Panel.row(r, i == m.row)
         label(fonts.bold, m.choices[i].name, r.x+12, r.cy, size, hover and 0x91e2c6 or 0xfff9ee, r.w-20)

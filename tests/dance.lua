@@ -2,11 +2,13 @@ if not ... then package.path = "./?/init.lua;" .. package.path end
 local Game = require("games.linden")
 local Acts = require("games.linden.activities")
 local Catalog = require("games.linden.gestures.catalog")
+local Dance = require("games.linden.gestures.dance")
 local Protocol = require("engine.protocol")
 local Legacy = require("tests.legacy")
 local hurt = require("games.linden.influence.catalog").hurt.index
 local play, stop, dt = "emote:13", "dance:stop", 1 / 60
-local world = {grid = {edge = 25000}, blocked = function() return false end, openDoorsNear = function() end}
+local world = {grid = {edge = 25000}, blocked = function() return false end, incline = function() end,
+               openDoorsNear = function() end}
 
 -- Send a view to a second player. The native audience uses deltas, plain LuaJIT sends full rows.
 local viewer = Game.spawn(2, "Jo")
@@ -45,7 +47,7 @@ for id, name in ipairs(names) do
 end
 assert(Game.state.encode(p.state):sub(-10) == ":017000000")
 Acts.tick(p, 2)
-assert(not command(p, "emote:14") and command(p))
+assert(not command(p, "emote:96") and not command(p, "emote:97") and command(p))
 assert(Game.state.encode(p.state):sub(-10) == ":Fwz000000")
 Acts.tick(p, 0.5)
 local start = p.dance
@@ -58,6 +60,19 @@ local old = Game.spawn(1, "Mila").state
 old.emote, old.activity, old.remaining = 9, 5, 2
 local idle = assert(Game.state.decode(Game.state.encode(old)))
 assert(idle.emote == 9 and idle.activity == 5 and idle.remaining == 2)
+
+-- Every dance up to the last ID reaches the others on every floor. Older clients read the same bytes as a gesture.
+for id = Dance.first, Dance.last do
+    for floor = 0, 6 do
+        local s = Game.spawn(1, "Mila").state
+        s.emote, s.wave, s.floor, s.walk, s.legPose = id, 1.25, floor, 4, 3
+        local back = assert(Game.state.decode(Game.state.encode(s)))
+        assert(back.emote == id and back.wave == 1.25 and back.walk == 4 and back.legPose == 3 and not back.activity)
+        s.wave = 0
+        back = assert(Game.state.decode(Game.state.encode(s)))
+        assert(not Dance.is(back.emote), "An ended dance still shows")
+    end
+end
 
 -- Cross four-beat boundaries at each floor's clock resolution. The gesture never moves the player.
 for floor = 0, 6 do
@@ -111,6 +126,19 @@ Acts.tick(p, dt)
 assert(p.state.wave == 0 and command(p) and command(p, "watch"))
 assert(p.state.wave == 0 and p.state.activity == 5 and not command(p))
 assert(not command(p, stop) and p.state.activity == 5)
+
+-- Two people who start at different moments share the beat of the server, and so does a change of dance.
+local timed = {grid = world.grid, blocked = world.blocked, incline = world.incline, openDoorsNear = world.openDoorsNear,
+               time = 7.3}
+local first, second = Game.spawn(1, "Mila"), Game.spawn(2, "Jo")
+assert(Game.action(timed, first, {first}, play))
+for tick = 1, 50 do
+    timed.time = 7.3 + tick * dt
+    Game.step(timed, first, nil, dt)
+end
+assert(Game.action(timed, second, {second}, play))
+assert(math.abs(first.state.wave - second.state.wave) < 1e-9)
+assert(math.abs(first.state.wave - (2 - timed.time % 2)) < 1e-9)
 
 -- All generations of the character record remain readable. The clock and the transient pose stay out.
 local q = Game.spawn(1, "Mila")

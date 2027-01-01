@@ -10,6 +10,11 @@ function Wind.speed(x, z, t, weather)
     return gust * (0.32 + 0.25*weather[1] + 0.43*weather[2] + 0.55*(weather[5] or 0))
 end
 
+-- Tell whether nothing covers somebody of this height.
+function Wind.open(world, x, z, height)
+    return Rain.surface(world, x, z) < world:height(x, z) + height
+end
+
 -- Tell whether wind and rain reach a figure. Cache shelter between steps. Walking through a doorway must
 -- update it promptly.
 function Wind.reaches(motion, world, player, time)
@@ -17,8 +22,7 @@ function Wind.reaches(motion, world, player, time)
     local x, z = player.x, player.z
     if not motion.check or time < motion.check or time - motion.check > 0.4
         or (x - motion.checkX)^2 + (z - motion.checkZ)^2 > 0.6^2 then
-        local ground = world:height(x, z)
-        motion.openAir = Rain.surface(world, x, z) < ground + motion.height
+        motion.openAir = Wind.open(world, x, z, motion.height)
         motion.check, motion.checkX, motion.checkZ = time, x, z
     end
     return motion.openAir

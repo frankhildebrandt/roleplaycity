@@ -14,7 +14,8 @@ Linie, mit **↑ ↓** das Ziel. Bestätige mit **Enter**.
   bekommst du Cappuccino, Roten Priel und Mineralwasser.
 - **Ruby Rooms**, 7 East Cut Avenue, Ruby Alley (**03 → Slate Row**).
   Der Stripclub ist von außen abgedunkelt. Durch die Lobby mit Garderobe
-  gehst du links am Samtvorhang vorbei in die Halle. Rund um den Laufsteg stehen
+  gehst du links am Samtvorhang vorbei in die Halle. An den beiden Stangen auf der Bühne
+  kannst du über **J → Tanzen → Poledance** tanzen, an jeder eine Person. Rund um den Laufsteg stehen
   Hocker, an den Wänden Samtbänke in Nischen. Links vorn an der Bar gibt es
   Kaigold, Roten Priel und Mineralwasser. Rechts neben der Bühne führt ein Gang
   zu vier Kabinen mit Eckcouch, zur Umkleide und zum WC.

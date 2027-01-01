@@ -1,3 +1,4 @@
+local Carried = require("games.linden.economy.carried")
 local Closure = require("games.linden.editor.coat_closure")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
@@ -14,8 +15,10 @@ Inventory.draw = require("games.linden.economy.ui.draw")
 Inventory.tabs = {"Taschen", "Geld", "Schlüssel", "Vor Ort"}
 local pages = {"bags", "wallet", "keys", "locality"}
 
-function Inventory.new(editor)
-    local self = setmetatable({editor = editor, request = "view", cart = {}}, Inventory)
+function Inventory.new(editor, bag)
+    local self = setmetatable({
+        editor = editor, request = bag and "view " .. bag or "view", wanted = bag, cart = {}, near = {}, container = "pocket",
+    }, Inventory)
     self:select(1)
     return self
 end
@@ -31,6 +34,27 @@ function Inventory:open(kind, value)
     self.page, self.note = {kind = kind, value = value, parent = self.page, row = 1}, nil
 end
 
+-- Show what is inside a row or a bag. One on the ground has to be asked for.
+function Inventory:look(r)
+    if not r.key then return end
+    if r.kind == "ground" and not (self.state.ground and self.state.ground.key == r.key) then
+        self.request, self.wanted = "view " .. r.key, r.key
+        return
+    end
+    self.container = r.key
+end
+
+-- Where a thing of the list or the grid belongs: to the person, the locker or the ground.
+function Inventory:root(r)
+    local _, root = Carried.container(self.state, r.kind)
+    return root
+end
+
+function Inventory:foreign(r)
+    local root = self:root(r)
+    return root == "locker" or root == "ground" or r.kind == "ground"
+end
+
 function Inventory:back()
     if not self.page.parent then return self.editor:cancel() end
     self.page, self.note = self.page.parent, nil
@@ -44,7 +68,7 @@ end
 function Inventory:layout()
     local page = self.page
     self.rows, self.confirm, self.primary, self.hint = {}, nil, nil, nil
-    local l = Layout.new(#self.tabs, self.state and Shop.active(self))
+    local l = Layout.new(#self.tabs, self.state and Shop.active(self), page.kind == "bags")
     if self.state then
         self.elapsed = math.max(0, math.floor(clock.now() - self.at))
         if l.market then

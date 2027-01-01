@@ -49,6 +49,18 @@ for _, driving in ipairs({true, false}) do
     _, ahead, hand, _, boost = controls(camera, 1 / 60, dispatch, {x = 0, z = 0, state = {car = driving and 1 or nil}})
     assert(ahead == -1 and hand == not driving and (boost or false) == driving and #actions == 0)
 end
+-- Whoever sits or lies has no use for a jump. The bar steps through the poses there, with shift backwards.
+local Postures = require("games.linden.postures")
+local sofa = {kind = "seat", has = {front = true, far = true, back = true, deep = true, wide = true}}
+local support, seated = Postures.support, Game.spawn(1, "Nora")
+seated.state.sitting = true
+Postures.support = function() return sofa end
+for _, sample in ipairs({{nil, false, "pose:4"}, {4, false, "pose:5"}, {5, true, "pose:4"}, {4, true, "pose:0"}}) do
+    down, seated.state.pose = {[key.space] = true, [key.shift] = sample[2]}, sample[1]
+    controls(camera, 1 / 60, dispatch, seated, nil, {world = world, me = seated})
+    assert(table.remove(actions) == sample[3] and #actions == 0)
+end
+Postures.support = support
 down = {[string.byte("X")] = true, [key.shift] = true}
 read()
 assert(table.remove(actions) == "fall")

@@ -42,7 +42,7 @@ local halls = {
 -- Guests of the airport hotel walk on pale stone past petrol panels with a slim bronze rail.
 local hotel = {floor=0xcdc4b3,wall=0xe8dfcf,trim=M.lacquer+0x8c6a48,dado={M.plaster+0x1d4f56}}
 local Service = {bins=true,cellar=true,laundry=true}
-local wet = {bath=true,kitchen=true,laundry=true}
+local wet = {bath=true,kitchen=true,laundry=true,spa=true}
 local third = {living=1,hall=1,kitchen=1,bed=2,store=3}
 
 -- The apartment houses of The Breakers have a finish of their own.
@@ -52,7 +52,9 @@ local function common(b,space)
     return space.kind=="lounge" and Residence.salon or Residence.hall
 end
 
-local function residential(b) return b.spec.suite or b.site.facade=="layover" end
+local function estate(b) return b.form and b.form.name=="estate" end
+
+local function residential(b) return b.spec.suite or b.site.facade=="layover" or estate(b) end
 
 function Finish.ceiling(b) return residential(b) and Residence.ceiling or ceiling end
 
@@ -64,7 +66,7 @@ function Finish.of(b,space)
         local painted = space.kind~="lift" and not Service[space.kind]
         return hall.floor,hall.wall,hall.trim,painted and hall.dado[b.number%#hall.dado+1]
     end
-    local list = residential(b) and Residence.looks or looks[unit.category]
+    local list = estate(b) and Residence.estate or residential(b) and Residence.looks or looks[unit.category]
     local look = list[unit.seed%#list+1]
     local tiled = wet[space.kind]
     return tiled and look.tile or look.floor,space.kind=="bath" and look.splash or look.wall[third[space.kind] or 2],look.trim

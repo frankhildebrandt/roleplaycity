@@ -3,7 +3,9 @@ local Terminal = require("games.linden.klint.airport.terminal")
 local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
+local Berth = require("games.linden.berth")
 local Brittle = require("games.linden.brittle")
+local Locksmith = require("games.linden.police.locksmith")
 local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local Streets = require("games.linden.island.streets")
@@ -11,6 +13,7 @@ local Terminals = require("games.linden.island.terminals")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 Doors.register(objects)
 Terminal.register(objects)
+Locksmith.stand(objects)
 local Layout = {
     size = objects.size, extent = require("games.linden.island.atlas").extent,
     terrain = require("games.linden.island.terrain"),
@@ -26,14 +29,14 @@ end
 local function bench(cell, x, z)
     cell.benches[#cell.benches + 1] = {x = x, z = z}
     solid(cell, x, z, 2.65, 0.84, 0.95)
-    for _, side in ipairs({-1, 1}) do Seats.add(cell, x + side * 0.56, z - 0.05, 0) end
+    for _, side in ipairs({-1, 1}) do Seats.add(cell, x + side * 0.56, z - 0.05, 0, "quay") end
 end
 
 local function cafeTable(cell, room, x, z)
     room.tables[#room.tables + 1] = {x = x, z = z}
     solid(cell, x, z, 2.4, 1.4, 1.05)
     for _, side in ipairs({-1, 1}) do
-        Seats.add(cell, x + side * Seats.chairOffset, z, side * math.pi / 2)
+        Seats.add(cell, x + side * Seats.chairOffset, z, side * math.pi / 2, "folding")
     end
 end
 
@@ -80,6 +83,7 @@ local function generate(cell, placements)
     cell.shops, cell.benches, cell.seats = {}, {}, {}
     placements:populate(cell)
     Port.populate(cell)
+    Berth.populate(cell)
     if cell.z > 10000 then return Klint.populate(cell) end
     Streets.populate(cell)
     Terminals.populate(cell)
@@ -106,6 +110,7 @@ end
 function Layout.withObjects(placements)
     Doors.register(placements)
     Terminal.register(placements)
+    Locksmith.stand(placements)
     return {
         size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
         objects = placements, generate = function(cell)

@@ -1,5 +1,8 @@
 local Projects = require("games.linden.klint.projects")
 local Clearance = require("games.linden.klint.airport.clearance")
+local Breach = require("games.linden.doors.breach")
+local Locksmith = require("games.linden.police.locksmith")
+local Restraint = require("games.linden.police.restraint")
 local Layout = require("games.linden.layout")
 local Atlas = require("games.linden.island.atlas")
 local Island = require("games.linden.island")
@@ -22,12 +25,14 @@ local Runtime = require("games.linden.runtime")
 local Gravity = require("games.linden.gravity")
 local Duty = require("games.linden.duty")
 local Rest = require("games.linden.rest")
+local Postures = require("games.linden.postures")
 local locomotion = require("games.linden.locomotion")
 local Stations = require("games.linden.diving.stations")
 local Breath = require("games.linden.diving.breath")
 local Shore = require("games.linden.diving.shore")
 local Belt = require("games.linden.klint.expressway.belt")
 local Ferry = require("games.linden.klint.ferry")
+local Hoists = require("games.linden.klint.motors.highside.hoists")
 
 local Game = {
     prepare = Runtime.prepare, arrive = Runtime.arrive, depart = Runtime.depart,
@@ -66,6 +71,7 @@ end
 function Game.step(world, player, move, dt)
     if world.exchange and player.created then
         local transition = Service.step(world.exchange, player)
+        Aid.show(player)
         if player.economy.rest > 0 or transition then
             player.move, player.speed = nil, 0
             return
@@ -121,6 +127,9 @@ function Game.interaction(world, player, players)
     if state.car then return end
     if state.bed then return "rest" end
     if state.sitting then return "stand" end
+    local smith = state.cuffs and Locksmith.near(player)
+    if smith then return "pick", smith end
+    if Breach.at(world, player) then return "pry", Breach.at(world, player) end
     local destination = Ferry.destination(player)
     if destination then return "ferry", destination end
     if (player.state.floor or 0) > 2 and not Crown.inside(player.x,player.z)
@@ -129,6 +138,8 @@ function Game.interaction(world, player, players)
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
+    local hoist = Hoists.near(player)
+    if hoist then return "hoist", hoist end
     local seat = Seats.nearest(world, player, Levels.peers(player, players))
     local bed = Rest.nearest(world, player, players)
     if bed and (not seat or (bed.x-player.x)^2 + (bed.z-player.z)^2 < (seat.x-player.x)^2 + (seat.z-player.z)^2) then
@@ -166,6 +177,7 @@ function Game.action(world, player, players, action)
     local destination = id and Island.destination(player, id)
     if id and not destination then return false end
     local state = player.state
+    if not Restraint.allows(state, action) then return false end
     if state.depth and action ~= "voice" and action ~= "use" and not (destination and state.depth == 0) then return false end
     if player.wading and not state.depth then
         if not world.terrain.blocked(player.x, player.z) then
@@ -203,6 +215,7 @@ function Game.action(world, player, players, action)
             if granted ~= nil then return granted end
         end
         verb, target = Game.interaction(world, player, players)
+        if verb and state.cuffs and not Restraint.reaches(state, verb, world.vehicles:guarded(player)) then return false end
         if verb == "ferry" then destination = Atlas.targets[target] end
     end
     if destination then
@@ -212,6 +225,8 @@ function Game.action(world, player, players, action)
         Shore.clear(player)
         return true
     end
+    local pose = action:match("^pose:(%d%d?)$")
+    if pose then return Postures.take(world, player, tonumber(pose)) end
     local look = action:match("^ch:([%w_~%-]+)$")
     if Look.valid(look) then
         if require("games.linden.duty.ranks").uniform(state.duty) then return false end
@@ -220,6 +235,9 @@ function Game.action(world, player, players, action)
         return true
     elseif action == "use" then
         if not verb then return false end
+        if verb == "pry" or verb == "pick" then
+            return world.exchange ~= nil and world.exchange.police:try(player, verb)
+        end
         if verb == "air" then return Breath.share(player, target) end
         if verb == "divekit" then
             state.tank = not state.tank and 1 or nil
@@ -236,6 +254,9 @@ function Game.action(world, player, players, action)
             Seats.sit(player, target)
         elseif verb == "stand" then
             return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
+        elseif verb == "hoist" then
+            Hoists.toggle(world, target)
+            Acts.door(player, target.switch)
         else
             if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
             if not state.carry then Acts.door(player, target) end
@@ -245,7 +266,7 @@ function Game.action(world, player, players, action)
         player.state.mode = player.state.mode % #Game.voice.modes + 1
         return true
     end
-    if not Acts.play(player, action) then return false end
+    if not Acts.play(player, action, world.time, players) then return false end
     if (action == "wave" or action == "emote:1") and not state.sitting then
         faceNeighbor(Levels.view(world, state.floor), player, players)
     end

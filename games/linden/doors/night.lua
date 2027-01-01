@@ -1,6 +1,7 @@
 -- Both pharmacies lock their doors for the night and sell through a hatch in the facade instead. Whoever is inside can
 -- always leave. The replicated lock of the front door tells both ends whether the hatch is open, so staff who unlock the
 -- door at night open the shop as well.
+local Breach = require("games.linden.doors.breach")
 local targets = require("games.linden.island.atlas").targets
 local Night = {from = 22, till = 6}
 
@@ -58,9 +59,10 @@ local function side(door, point)
     return door.sin * (point.x - door.x) + door.cos * (point.z - door.z)
 end
 
--- A door that the night has locked. The exit on its inner side keeps working.
+-- A door that the night has locked. The exit on its inner side keeps working, unless the police sealed the door.
 function Night.keeps(world, door)
     return world.nightly ~= nil and world.nightly[door.id] ~= nil and world.open[door.lockId] == true
+        and not Breach.broken(world, door)
 end
 
 function Night.leaves(world, door, player)
@@ -69,6 +71,7 @@ function Night.leaves(world, door, player)
 end
 
 -- Lock or unlock once at the turn of the hour. "shut" closes an open door and refuses while somebody stands in it.
+-- A broken door has no lock until somebody repairs it, and a seal outlasts the night.
 function Night.step(world, shut)
     if not world.environment then return end
     local night = Night.is(world.environment.stamp)
@@ -76,9 +79,10 @@ function Night.step(world, shut)
     for _, shop in ipairs(Night) do
         for _, door in ipairs(doors(world, shop)) do
             if night and not world.nightly[door.id] then
-                if shut(door) then world.nightly[door.id], world.open[door.lockId] = shop, true end
+                if not Breach.broken(world, door) and shut(door) then world.nightly[door.id], world.open[door.lockId] = shop, true end
             elseif not night and world.nightly[door.id] then
-                world.nightly[door.id], world.open[door.lockId] = nil, nil
+                world.nightly[door.id] = nil
+                if not Breach.broken(world, door) then world.open[door.lockId] = nil end
             end
         end
     end

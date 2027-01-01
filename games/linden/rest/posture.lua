@@ -1,4 +1,8 @@
+local Rotation = require("games.linden.character.animation.rotation")
 local rightAngle = math.pi / 2
+-- Way from the hips to the head, in metres, of somebody who fits the headrests as measured in beds.lua.
+local trunk = 0.645
+local stance = {}
 
 -- Settle the back of a relaxed shoe on the cover. The fit follows the rear edge of each unscaled rig.
 local function support(motion)
@@ -6,6 +10,21 @@ local function support(motion)
     if sole.thickness == 0 then return 0 end
     local inset = motion.body == 1 and 0.008 or 0.002
     return 0.2 * (sole.heel + sole.thickness) - 0.030 * sole.pitch - inset
+end
+
+-- A longer trunk leans on the same headrest at a flatter angle.
+local function flatness(motion)
+    local _, hip = motion.pose:pivot("pelvis")
+    local _, head = motion.pose:pivot("head")
+    return (trunk / ((head - hip) * motion.scale))^2
+end
+
+-- Lay the pelvis on its back and fade out how a stance or a dance turns it, until the body sits.
+local function hips(rest, pose)
+    stance[2], stance[3], stance[4], stance[1] = pose:orientation("pelvis")
+    local pitch, yaw, roll = Rotation.angles(stance)
+    local share = 1 - rest.sit
+    pose:rotate("pelvis", pitch * share + rightAngle * rest.recline, yaw * share, roll * share)
 end
 
 -- Lift bent knees before turning the feet onto the cover. Relax each ankle outwards.
@@ -41,17 +60,19 @@ local function arms(rest, motion, bend, lumbar)
     pose:turn("hand_r", wrist, -0.12 * settle, -0.07 * settle)
 end
 
--- Keep the breathing and finger motion from the normal animation underneath this layer.
-return function(rest, motion)
+-- Keep the breathing and finger motion from the normal animation underneath this layer. "incline" is the share of the
+-- raised headrest the back follows.
+return function(rest, motion, incline)
     local pose, face = motion.pose, motion.face
     local recline, settle = rest.recline, rest.settle
     local surface = rest.bed.surface
-    local bend, lumbar = surface.back / motion.scale, surface.lumbar / motion.scale
-    pose:rotate("pelvis", rightAngle * recline, 0, 0)
+    local slope = incline * flatness(motion)
+    local bend, lumbar = slope * surface.back, slope * surface.lumbar
+    hips(rest, pose)
     legs(rest, motion)
     pose:turn("spine_01", motion.torso.tilt - 0.32 * rest.brace - lumbar * recline, 0, 0)
     pose:turn("spine_03", (lumbar - bend) * recline, -0.12 * face.yaw * settle, 0)
-    pose:turn("neck_01", -surface.neck * recline - 0.23 * (recline - settle), -0.20 * face.yaw * settle, 0)
+    pose:turn("neck_01", -incline * surface.neck * recline - 0.23 * (recline - settle), -0.20 * face.yaw * settle, 0)
     pose:turn("head", (-0.08 - face.pitch) * settle, (0.22 - 0.52 * face.yaw) * settle, 0)
     arms(rest, motion, bend, lumbar)
 end

@@ -5,6 +5,7 @@ local Garage = require("games.linden.replication.garage")
 local Riders = require("games.linden.vehicles.riders")
 local Passage = require("games.linden.vehicles.passage")
 local Pilot = require("games.linden.replication.pilot")
+local Plates = require("games.linden.replication.plates")
 local Swing = require("games.linden.vehicles.doors.swing")
 local Timeline = require("games.linden.replication.timeline")
 local Stretchers = require("games.linden.replication.stretchers")
@@ -76,6 +77,7 @@ function Receiver:receive(data)
     local kind = type(data) == "string" and data:sub(1, 5)
     if kind == "obj G" then return Garage.receive(self, data) end
     if kind == "obj L" then return Stretchers.receive(self.world.litters, data) end
+    if kind == "obj P" then return Plates.receive(self, data) end
     if kind == "obj O" then return self.pilot:correct(data) end
     local tick, changes, initial = Packet.decode(data, self)
     if not tick then return false end

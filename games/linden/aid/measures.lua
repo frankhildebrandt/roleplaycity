@@ -4,7 +4,7 @@ local function prescribe(id, name, grants, note)
             doing = "Du schreibst ein Rezept", felt = "Du bekommst ein Rezept"}
 end
 
--- What one person can do for another. "seconds" counts how long both stay in place, "item" has to be in the bag and is
+-- What one person can do for another. "seconds" counts how long both stay in place, "item" has to be on the person and is
 -- only used up with "spent". "grants" is the article the other person gets. "medic" belongs to the clinic on duty and "ward" to its buildings.
 local Measures = {
     {id = "look", name = "Untersuchen", seconds = 2, doing = "Du untersuchst die Person", felt = "Du wirst untersucht"},

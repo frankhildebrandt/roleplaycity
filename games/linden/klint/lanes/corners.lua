@@ -39,6 +39,7 @@ local function join(a,b,start,finish,emit)
 end
 
 -- Different named streets can form one continuous outside turn, including at a bridge landing.
+-- A kerb that is dropped for a drive stays low around the turn.
 local function bend(a,b,emit)
     local cross,dot = a.nx*b.nz-a.nz*b.nx,a.nx*b.nx+a.nz*b.nz
     local stop = a.quay and b.quay and dot < -0.999
@@ -49,7 +50,7 @@ local function bend(a,b,emit)
     for i=1,steps do
         local c,s = math.cos(arc*i/steps),math.sin(arc*i/steps)
         local nx,nz = c*a.nx-s*a.nz,s*a.nx+c*a.nz
-        local p = {x=x+3.5*nx,z=z+3.5*nz,nx=nx,nz=nz,h=1}
+        local p = {x=x+3.5*nx,z=z+3.5*nz,nx=nx,nz=nz,h=a.h+(b.h-a.h)*i/steps}
         emit(last,p)
         last=p
     end
@@ -76,11 +77,11 @@ return function(edges,emit)
         return ("%.3f:%.3f"):format(p.x-3.5*p.nx,p.z-3.5*p.nz)
     end
     for _,p in ipairs(edges) do
-        if not p.skip and p.a.h==1 and not finish[key(p.a)] then turns[origin(p.a)]=p.a end
+        if not p.skip and p.a.h>0 and not finish[key(p.a)] then turns[origin(p.a)]=p.a end
     end
     for _,p in ipairs(edges) do
         if not p.skip then
-            local q = p.b.h==1 and not start[key(p.b)] and turns[origin(p.b)]
+            local q = p.b.h>0 and not start[key(p.b)] and turns[origin(p.b)]
             if q then bend(p.b,q,emit) end
             emit(p.a,p.b)
         end

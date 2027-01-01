@@ -3,12 +3,15 @@ local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
+local Opened = require("games.linden.ground.opened")
 local Record = require("games.linden.economy.record")
+local texts = require("games.linden.economy.notices")
 local notes = {
     hunger = {"Du hast Hunger", "Tab · Etwas essen"},
     thirst = {"Du hast Durst", "Tab · Etwas trinken"},
     sober = {"Wirkung abgeklungen", "Du bist wieder klar."},
     script = {"Rezept erhalten", "In einer Apotheke einlösen"},
+    hands = {"Deine Hände sind voll", "Tab · Erst etwas ablegen oder einstecken"},
     limit = {"Grundgehalt ausstehend", "Schaffe Platz auf dem Bankkonto."},
 }
 local warnings = {
@@ -29,10 +32,14 @@ return function(inbox, data)
     index = tonumber(index)
     local pending = inbox.shortcut
     local matches = index and pending and pending.pending and (pending.index == index or pending.index == 0)
-    local status, site, code = (reply or data):match("^state (%a+) ([%a%-]+) (%S+)$")
+    local lifted = data:match("^lift (%a+)$")
+    if lifted then return lifted ~= "lifted" and inbox:notify("Tasche", texts[lifted] or texts.busy, "home") end
+    local opened = data:match("^ground (%S+)$")
+    if opened then return Opened.receive(inbox, opened) end
+    local status, site, code, ground = (reply or data):match("^state (%a+) ([%a%-]+) (%S+) (%S+)$")
     if status then
         local state = Record.decode(code)
-        if not state or site ~= "-" and type(Places[site]) ~= "table" then return end
+        if not state or not Opened.read(state, ground) or site ~= "-" and type(Places[site]) ~= "table" then return end
         Conditions.sync(inbox, state)
         Ledger.sync(inbox, state)
         inbox.economy = {status = status, here = site, state = state, at = clock.now(), key = index}

@@ -18,7 +18,7 @@ end
 
 function Sound:reset()
     self.bank:clear()
-    self.people, self.fighters, self.cars, self.doors = {}, {}, {}, {}
+    self.people, self.fighters, self.cars, self.doors, self.hoists = {}, {}, {}, {}, {}
     self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
     self.inventory, self.receipt, self.credit, self.alert, self.scanner = nil, nil, nil, nil, nil
 end
@@ -62,7 +62,7 @@ local function phone(self, hud, inbox)
     self.bank:loop(phoneSlot, "action", "ring" .. hud.memory:get("ring"), ringing and 0.75 or 0)
     if self.now and hud.tone ~= self.tone and hud.tone then self.bank:play("action", hud.tone.name, 0.75) end
     local alert = inbox.alert
-    if self.now and hud.notifications and alert and alert ~= self.alert and alert.number and alert.app ~= "call" then
+    if self.now and hud.notifications and alert and alert ~= self.alert and (alert.alarm or alert.number and alert.app ~= "call") then
         self.bank:play("action", "ping", 0.6)
     end
     self.tone, self.alert = hud.tone, alert
@@ -94,7 +94,7 @@ function Sound:update(client, player, time)
         (player.x-self.x)^2 + (player.z-self.z)^2 > 12^2) then self:reset() end
     if self.suspended ~= suspended then
         self.bank:clear()
-        self.people, self.fighters, self.cars, self.doors, self.nextScene = {}, {}, {}, {}, nil
+        self.people, self.fighters, self.cars, self.doors, self.hoists, self.nextScene = {}, {}, {}, {}, {}, nil
         self.suspended = suspended
     end
     notices(self, editor and editor.inventory, client.session.inbox)
@@ -109,7 +109,7 @@ function Sound:update(client, player, time)
     self.weather = world.environment and world.environment.weather or clear
     self.snow = world.environment and world.environment.snow or 0
     footsteps(self, client.actors.visible, avatars, world)
-    combat(self, client.actors.visible)
+    combat(self, client.actors.visible, world)
     if not self.nextScene or self.nextScene <= time then
         self.nextScene = time + 0.05
         ambience(self, world)

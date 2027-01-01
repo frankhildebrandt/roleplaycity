@@ -66,6 +66,22 @@ Ein Schild am Haus oder ein Plakat gibt es für sie nicht.
 | Nadelöhr, Schneider im Nähzimmer des Zweitfadens | Nadelöhr, durch das ein Goldfaden läuft | #23323b | #c9a14a | Antiqua, kursiv |
 | Grundton, Grundausstattung neuer Figuren | Ausgefüllter Kreis über einer Linie | #4b5a5e | #e9e2d3 | Grotesk |
 
+## Taschen
+
+Die [tragbaren Taschen](taschen.md) tragen die Zeichen vorhandener Betriebe, immer ohne Schriftzug. Sporttasche und
+Tüten zeigen ihr Zeichen auf beiden Seiten, weil man sie links wie rechts trägt.
+
+| Tasche | Betrieb | Zeichen an der Tasche |
+| --- | --- | --- |
+| Rucksack | Wind und Wetter | Sonne über drei Wellen auf einem kleinen Etikett an der Vortasche |
+| Aktentasche | Fleetleder | Geflügeltes F, klein in Altgold auf der Klappe |
+| Sporttasche | Ironhook Athletic | Laufbahn |
+| Einkaufstüte | Rook Market | Schachturm |
+| Lebensmitteltüte | Hopper's | Burger mit Hasenohren |
+| Waffenholster | Thornvane | Zwei schmale Streifen in Ocker und Creme |
+
+Der Koffer ist das namenlose Stück aus dem Marsh Motel.
+
 ## Dienste auf dem Telefon
 
 Die Technik kommt aus Klint. Telefon und Tablet baut **Fordham**, bekannt vom Radiogeschäft unter dem
@@ -80,6 +96,7 @@ Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder
 | Dienst | Zeichen | Grundton | Zeichenfarbe | Schrift |
 | --- | --- | --- | --- | --- |
 | Langford Pay, Zahlungsdienst von Langford Trust für das Konto bei der Inselbank | Stufengiebel | #18272b | #d7b67f | Grotesk |
+| Berth, Parkplätze und Schlüssel für eigene Autos | Wagen in einer Parkbucht | #1f4b57 | #f3c969 | Grotesk |
 | Nash Lens, Kamera von Nash Opticians | Kamera mit runder Linse | #263e40 | #d6c6ab | Grotesk |
 | Novak Time, Uhr von Novak Watch | Zifferblatt | #d9c38b | #213a39 | Grotesk |
 | Marlow Notes, Notizen von Marlow Books | Buchrücken | #e8c5a1 | #493436 | Grotesk |
@@ -89,8 +106,11 @@ Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder
 | Rooftalk, Neuigkeiten aus der Stadt und von der Insel | Wassertank auf dem Dach | #3d2c5e | #ffb454 | Grotesk |
 | Mistcast, Wetter aus Mist Wharf | Wolke über zwei Nebelstreifen | #4c6c8c | #eef3f6 | Grotesk |
 
-Rooftalk und Mistcast gibt es nur auf den Geräten. Die übrigen Firmen haben ein Geschäft in
-[Klint](#klint). Novak Time und Marlow Notes tauschen Grundton und Zeichenfarbe, damit sich die
+Rooftalk und Mistcast gibt es nur auf den Geräten. Berth betreibt außerdem die
+[Parkplätze](autos.md#parken-bei-berth) auf beiden Inseln. Dort steht je ein
+[Automat](../games/linden/berth/machine.lua) in Petrol mit goldener Kante. Oben leuchtet das
+[Signet](../games/linden/berth/signet.lua), der Name erscheint erst auf dem Bildschirm. Die übrigen
+Firmen haben ein Geschäft in [Klint](#klint). Novak Time und Marlow Notes tauschen Grundton und Zeichenfarbe, damit sich die
 Kacheln auf dem Startbildschirm unterscheiden.
 
 ## Aushang
@@ -274,10 +294,25 @@ die durchgehende Öffnung des Ladens.
 
 Sechs weitere Rook Markets tragen denselben Schachturm und das orange
 24/7-Zeichen. In Slate Row stehen Brot und Frühstück im Mittelpunkt,
-in Mist Wharf Reiseproviant und Rucksäcke. Press Lane hat eine Pizzatheke,
+in Mist Wharf Reiseproviant, Rucksäcke, Sporttaschen und Koffer. Press Lane hat eine Pizzatheke,
 Crown Point ein Café, Ashbank Obst und Küsteneintopf und Spindle Yard
 ein Getränkesortiment. Jede Filiale hat hinter dem Verkaufsraum ein Büro
 und ein WC.
+
+Am Strand South Sands in The Breakers steht die Bar [Sandglass](../games/linden/klint/beach/bar.lua).
+Der Name steht einmal auf der Blende über der Theke, daneben das Zeichen. Zum
+Steg hin zeigt die Seitenwand nur das große Stundenglas. Pappbecher und
+Sonnenschirme haben den Sandton des Hauses.
+
+| Betrieb | Zeichen | Grundton | Akzent | Schrift |
+| --- | --- | --- | --- | --- |
+| Sandglass | Stundenglas aus zwei Dreiecken | #1f4a4f | #e7d3ae | Antiqua |
+| Tidebound | Zwei verschränkte Ringe | #1f3b45 | #b8925a | Antiqua |
+
+Der Hochzeitsort [Tidebound](../games/linden/klint/tides/stele.lua) am Westkap trägt seinen
+Namen nur einmal, auf dem Stein an der Breaker Street. Die verschränkten Ringe liegen
+als Messingband in der Tanzfläche und kehren im Grundriss der beiden Decks wieder.
+Servietten und Gästebuch haben das Blau des Hauses.
 
 Am Airport stehen zwei Straßenbetriebe an der öffentlichen Vorfahrt. Klint Transit
 verwendet dunkelblaue Haltestellenschilder mit einer ockerfarbenen Linie und
@@ -343,6 +378,14 @@ taucht das Reifenprofil der Plakate am Gebäude auf. Tiefgang 12 verwendet
 die drei Schrägstreifen der Fotowand auch an den Werkstatttoren. Bei Highside
 Cycles stehen die Motorräder unter einem Stahldach vor dem Schaufenster,
 Halcyon Motors trägt sein Vordach auf schlanken Säulen.
+
+[Highside Cycles](../games/linden/klint/motors/highside/init.lua) zeigt innen,
+was der Betrieb tut. Links wird geschraubt, rechts verkauft. Das Signet sitzt
+am Tresen und groß an der Wand über den Reifen, der Firmenname steht nur an der
+Fassade. Ein Motorrad hängt auf dem Hinterrad unter der Decke. Die Tafel über
+dem Sofa sammelt, was nach einem Highsider nach Hause kommt: Tank, verbogene
+Hebel, Kniepads, Helm und Bremsscheibe. Orange sind Kanten, Gestelle und
+Schubladen, Wandsockel und Möbel bleiben dunkel.
 
 | Betrieb | Haupteingang | Signet | Farben | Schrift |
 | --- | --- | --- | --- | --- |

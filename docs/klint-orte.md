@@ -12,6 +12,12 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 
 In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnungen. Von der Treppe geht es bis auf die Dachterrasse mit Blick über die Brücken. An der Crown Street liegen die Hotelbar Blue Hour in Haus 5 und Cutler Coffee in Haus 13.
 
+Um den ganzen Süden und Osten von The Breakers zieht sich ein knapp 900 m langer Sandstrand, vom Kap unterhalb des Belmont Drive bis zu den Felsen an der Net Loft Road. In der Mitte liegt der Badestrand **South Sands**. Auf der Karte steht er unter Unterhaltung. Zu Fuß führt der Holzsteg zwischen 16 und 18 South Reach vom Gehweg über die Düne auf das Sonnendeck. Dort stehen zwei Umkleiden und die Strandbar **Sandglass** mit Wasser, Kaffee, Cola, Bier und Gebäck. Am Ende der Rampe beginnt der Sand mit zwölf Liegen und der Doppeldusche. Auf die Liegen kannst du dich [mit **E** legen](liegen.md). Der Strand fällt überall flach ins Meer ab, du kannst an jeder Stelle hinein und wieder heraus. Abseits der Bucht bleibt er naturbelassen mit Dünengras und einzelnen Felsen.
+
+Am Westkap liegt **Tidebound**, ein Ort zum Heiraten. Auf der Karte steht er unter Unterhaltung. Zu Fuß biegst du an der Breaker Street beim flachen Namensstein auf den Holzsteg ab, er führt über die Wiese zum Festdeck. Dort stehen die lange Tafel, eine Theke mit Getränken und Gebäck, die Torte und eine Tanzfläche unter Lichterketten. Eine Rampe führt weiter auf das Trauungsdeck über der Brandung. 36 Stühle stehen dort im Bogen um das Paar, dahinter geht abends die Sonne unter. Hingesetzt wird sich wie überall mit **E**. Brautmode gibt es bei [Vellum Bridal](#geschäfte-und-werkstätten).
+
+Die Kaimauern und Klippen sind zu steil zum Hochgehen. Wer schwimmt, kommt über die [Ufertreppen](tauchen.md#zurück-an-land) an Land.
+
 | Viertel | Orientierung |
 | --- | --- |
 | Little China | Pier Road in Mist Wharf, nahe Pier Coffee |
@@ -25,7 +31,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 95 Häusern sind 927 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 
@@ -35,7 +41,7 @@ In 95 Häusern sind 927 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 - **Tansy Drugs** in 23 Civic Avenue liegt am Ostrand des Ravenmere Park. An der Rezepttheke hinten rechts gibt es [Verband, Salbe und Mittel auf Rezept](waffen.md#verletzungen-versorgen), links stehen vier Hocker am Getränketresen. Büro und WC liegen am Ende des Gangs. Von 22 bis 6 Uhr verkauft der Laden nur durch die [Nachtklappe](lindwurm.md#nachtklappe) links im Schaufenster.
 - **Three Tides Pawn** in 45 East Cut Avenue kauft Gegenstände aus deinen Taschen [gegen Bargeld](wirtschaft.md#beim-pfandleiher).
 - **31 East Cut Avenue** führt über die Treppe hinunter ins Tattoo-Studio Drypoint. Ironmark liegt in 5 Civic Avenue und Threadline in 23 Blackwater Boulevard.
-- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive stehen Motorräder bei Highside Cycles in Haus 5 und Klassiker bei Halcyon Motors in Haus 17. Die Fahrzeuge auf den Höfen sind fahrbar.
+- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive liegt Highside Cycles in Haus 5 mit Werkbank, Prüfstand, Helmwand und Sitzecke. Die beiden Hebebühnen hebst und senkst du mit **E** am Bedienpult daneben. In Haus 17 stehen Klassiker bei Halcyon Motors. Die Fahrzeuge auf den Höfen sind fahrbar.
 - Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
 
@@ -55,4 +61,4 @@ Der Aufzug verbindet jede Lobby mit sechs begehbaren Gästeetagen. Der Client ze
 | The Ravel | 18 Ravenmere Drive | 29 bis 34 | 10 |
 | Hotel Vesper | 10 Pilot Avenue | 36 bis 41 | 8 |
 
-In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Die Krankenhausplätze kommen hinzu.
+In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.

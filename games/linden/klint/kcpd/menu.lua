@@ -1,5 +1,5 @@
 local Lift = require("games.linden.klint.kcpd.lift")
-local Hands = require("games.linden.jobs.hands")
+local Handle = require("games.linden.handle")
 local Panel = require("games.linden.ui.panel")
 local Menu = {}
 Menu.__index = Menu
@@ -17,10 +17,9 @@ function hints.speaker(world,desk)
         .."          Umschalt+F    ·    Sprechen "..(world.open[desk.talk.id] and "aus" or "an")
 end
 
-function Menu.prompt(p,fonts,world,inbox)
-    local deed,thing
-    if world and p then deed,thing = Hands.at(world,p,inbox) end
-    local text = deed and hints[deed](world,thing) or Lift.inside(p) and "E    ·    Etage wählen"
+function Menu.prompt(view,fonts)
+    local deed,thing = Handle.at(view)
+    local text = hints[deed] and hints[deed](view.world,thing) or Lift.inside(view.me) and "E    ·    Etage wählen"
     if not text then return end
     local w,h = window.size()
     local width = math.max(250,fonts.bold:width(text,16,0)+36)

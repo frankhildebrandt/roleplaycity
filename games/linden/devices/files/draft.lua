@@ -3,11 +3,12 @@ local Kinds = require("games.linden.records.kinds")
 local Field = require("games.linden.devices.field")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
+local Registration = require("games.linden.vehicles.registration")
 local Draft = {}
 
 function Draft.new(form)
     local draft = {name = "edit", id = 0, revision = 0, form = form, title = Field.new(Kinds.title), values = {},
-                   plate = Field.new(6, {only = "[%dLHlh%-]"}), tags = {}, people = {}, links = {}}
+                   plate = Field.new(Registration.longest, {only = "[%w %-]"}), tags = {}, people = {}, links = {}}
     for i = 1, 3 do draft.values[i] = Field.new(Kinds.field) end
     return draft
 end
@@ -37,7 +38,9 @@ end
 function Draft.issue(draft)
     if not Text.valid(draft.title.value, Kinds.title) then return "Gib dem Eintrag einen Titel." end
     if Kinds[Kinds.forms[draft.form].kind].subject and not draft.subject then return "Wähle die Person aus." end
-    if plate(draft) ~= "" and not plate(draft):match("^LH%-%d%d%d?$") then return "Kennzeichen sehen so aus: LH-07." end
+    if plate(draft) ~= "" and not Registration.valid(plate(draft)) then
+        return "Kennzeichen sehen so aus: " .. Registration.of(7) .. "."
+    end
 end
 
 local function ids(list)

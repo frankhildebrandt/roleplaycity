@@ -13,7 +13,7 @@ function mesh:triangle(x,y,z,_,_,_,_,_,_,color)
     local r,g = math.floor(color/65536)%256,math.floor(color/256)%256
     if r<40 or r>72 or r%8~=0 or g~=r+16 then return end
     local style = color%256-r-24
-    assert(style>=0 and style<=11)
+    assert(style>=0 and style<=12)
     assert(not (self.b.store and y<4))
     if y<4 then assert(style~=9,"Guest bed in the hotel lobby") end
     self.seen[style] = true

@@ -1,12 +1,14 @@
 local Protocol = require("engine.protocol")
 local Snapshots = require("engine.snapshots")
+local Traffic = require("engine.client.traffic")
 local Session = {}
 Session.__index = Session
 
 function Session.new(game, config)
     local join = Protocol.join(game, config.name)
+    local host = net.connect(config.host, config.port)
     return setmetatable({
-        host = net.connect(config.host, config.port), game = game, join = join, nextMove = 0,
+        host = host, traffic = Traffic.new(host), game = game, join = join, nextMove = 0,
         inbox = game.inbox and game.inbox.new(),
         photos = game.admin and require("engine.photos.client").new(),
         packages = game.packages and require("engine.packages.client").new(game.packages),
@@ -34,6 +36,7 @@ function Session:receive(channel, data, onVoice)
         if not snap then return end
         self.players, self.open = snap.players, snap.open
         self.tick, self.count = snap.tick, snap.count
+        self.traffic.snapshots = self.traffic.snapshots + 1
         self.deadline = clock.now() + 5
         if initial then self:acknowledge(true) end
     elseif channel == Protocol.events then
@@ -107,6 +110,7 @@ function Session:poll(onVoice)
         end
     end
     local now = clock.now()
+    self.traffic:update(now)
     if self.inbox and self.inbox.flush then self.inbox:flush() end
     if self.photos then self.photos:update(self, now) end
     if self.id and self.tick > previous then

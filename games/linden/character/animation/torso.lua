@@ -28,11 +28,11 @@ end
 function Torso:hips(now, frame, gait, act)
     local phase, body, idle = frame.phase, frame.body, frame.idle
     local shift = idle.shift * (1 - gait.move) * body
-    self.tilt = -0.085 * gait.arch * body * (1 - frame.air)
+    self.tilt = -0.085 * gait.arch * body * (1 - frame.air) + act.tilt
     self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * act.bow + self.tilt
     local swivel = now.turn * cos(phase - tau * now.turned) * frame.course
-    self.yaw = swivel * body + 0.030 * shift + idle.twist + 0.074 * act.transfer
-    self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body + idle.tilt + 0.042 * act.transfer
+    self.yaw = swivel * body + 0.030 * shift + idle.twist + 0.074 * act.transfer + act.twist
+    self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body + idle.tilt + 0.042 * act.transfer + act.sway
     gait:turn(self.pitch, self.yaw, self.roll)
 end
 
@@ -50,7 +50,7 @@ function Torso:apply(now, frame, face, act, ease)
     local loose = body * (1 - 0.75 * act.load)
     local counter = now.twist * cos(phase - tau * now.twisted) * frame.course
     local yaw = counter * loose - 0.018 * self.shift + act.chest + 0.31 * frame.lead
-    local lie = 0.012 * self.shift + 0.8 * self.bank * body + idle.lie - 0.055 * act.transfer
+    local lie = 0.012 * self.shift + 0.8 * self.bank * body + idle.lie - 0.055 * act.transfer + act.lean
     local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
     local turn = yaw - self.yaw

@@ -87,6 +87,12 @@ local function split(data)
     return "linden6 " .. head, Closet.decode(closet) or false
 end
 
+-- The last version that could read a record from before bags became objects of their own. Nothing for current ones.
+function Save.former(data)
+    local economy = data:gsub("^linden8 %d ", ""):match("^linden7 %d (%S+)")
+    return not (economy and economy:find(":B", 1, true)) and "2027.01.2" or nil
+end
+
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end

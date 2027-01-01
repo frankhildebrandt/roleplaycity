@@ -1,8 +1,19 @@
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
+local Surface = require("games.linden.island.streets.surface")
+local Forecourts = require("games.linden.island.forecourts")
 local Underfoot = require("games.linden.island.underfoot")
 local Walkways = require("games.linden.walkways.plan")
 local Walk = require("games.linden.klint.sidewalk")
+local Backstreets = require("games.linden.klint.lanes.height")
+local Airfield = require("games.linden.klint.airport.airfield")
+local Park = require("games.linden.klint.park")
+local Station = require("games.linden.klint.kcpd.site")
+local Parking = require("games.linden.klint.parking")
+local Beach = require("games.linden.klint.beach")
+local Tides = require("games.linden.klint.tides")
+local Estate = require("games.linden.klint.breakers.estate.garden")
+local Stairs = require("games.linden.klint.waterfront.stairs")
 local Finish = require("games.linden.klint.homes.finish")
 local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
@@ -12,7 +23,6 @@ local M = require("games.linden.scenery.materials")
 local floors = require("games.linden.sound.floors")
 local abs, floor = math.abs, math.floor
 local planks = M.planks / 0x1000000
-local outside = {landing = "metal", garden = "grass"}
 
 -- Rooms name their own finish. Stairs, halls and tiled rooms are of stone.
 local function home(x, z, level)
@@ -20,7 +30,11 @@ local function home(x, z, level)
     local plan = house and house.plans[level]
     local space = plan and Plan.at(plan, u, v)
     if not space then return end
-    if outside[space.kind] then return outside[space.kind] end
+    if space.kind == "landing" then return "metal" end
+    if space.kind == "garden" then
+        local cx, cz, w, d = Plan.terrace(space)
+        return abs(u-cx) <= w/2 and abs(v-cz) <= d/2 and "paving" or "grass"
+    end
     return floor(Finish.of(house, space) / 0x1000000) == planks and "wood" or "tile"
 end
 
@@ -32,30 +46,49 @@ local function boarded(x, z, level)
     end
 end
 
--- Streets in Klint are asphalt between raised pavements. Decks and bridges carry the same asphalt.
-local function klint(x, z, y, level, open)
+-- A rendered road or path can cover grass, even where it barely rises above the terrain.
+local function streets(x, z)
+    if Stairs.height(x, z) then return "paving" end
+    local _, parking = Parking.ground(x, z)
+    if parking then return parking end
+    local _, garden = Station.memorial(x, z)
+    if garden then return garden end
+    local lift, material = Walk.surface(x, z)
+    local height, lane = Backstreets:surface(x, z)
+    if lane and height > lift then lift, material = height, lane end
+    if lift > 0 then return (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
+    return Park.surface(x, z) or Airfield.surface(x, z) or Beach.surface(x, z) or Estate.surface(x, z)
+        or Tides.surface(x, z)
+end
+
+local function klint(x, z, level, open)
     local room = home(x, z, level) or boarded(x, z, level) and "wood"
     if room then return room end
-    local _, biome = Terrain.sample(x, z)
-    local lift = level == 0 and Walk.lift(x, z) or 0
-    if lift > Walk.road then return "paving" end
-    if lift > 0 or level > 0 and open then return "asphalt" end
+    if level > 0 then
+        if Parking.height(level, x, z) then return "paving" end
+        return open and "asphalt" or "tile"
+    end
+    local street = streets(x, z)
+    if street then return street end
     if not open then return "tile" end
-    if biome == "grass" or biome == "forest" then return y - Terrain.height(x, z) > 0.06 and "asphalt" or "grass" end
+    local _, biome = Terrain.sample(x, z)
+    if biome == "grass" or biome == "forest" then return "grass" end
+    if biome == "sand" then return "sand" end
     return biome == "rock" and "gravel" or biome == "sea" and "asphalt" or "paving"
 end
 
-local function island(objects, x, z, y, open)
+local function island(objects, x, z, y, level, open)
     local site, u, v = Walkways.locate(x, z)
     if site and Walkways.supports(site, u, v) then return site.timber and "wood" or "metal" end
     local kind = floors(objects, x, z, y)
     if kind == "deck" then return "wood" end
     if kind and not open then return kind end
-    if y - Terrain.height(x, z) > 0.06 then return "wood" end
+    if level > 0 then return "wood" end
+    if Surface.lift(x, z) > Surface.channel then return "paving" end
     local _, biome = Terrain.sample(x, z)
     local gap, lane = Lanes.nearest(x, z)
     if gap <= 0 then return lane.road.kind == "trail" and "gravel" or "asphalt" end
-    if biome == "town" then return "paving" end
+    if biome == "town" then return (Forecourts.verge(x, z) or 1) <= 0 and "asphalt" or "paving" end
     if gap < 1 or biome == "rock" then return "gravel" end
     return biome == "sand" and "sand" or "grass"
 end
@@ -65,7 +98,7 @@ return function(world, x, z, y, level, open, climate)
     if y < Terrain.level(x, z) + 0.22 then return "wet" end
     if open and climate.snow > 0.25 and Underfoot.snowy(x, z, y) then return "snow" end
     local kind
-    if z > 10000 then kind = klint(x, z, y, level, open)
-    else kind = island(world.objects, x, z, y, open) end
+    if z > 10000 then kind = klint(x, z, level, open)
+    else kind = island(world.objects, x, z, y, level, open) end
     return kind, open and climate.moisture > 0.66 and kind ~= "grass" and kind ~= "sand"
 end

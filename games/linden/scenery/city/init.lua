@@ -40,7 +40,7 @@ local function fixture(item, model)
     for side = -1, 1, 2 do
         local x, z = item.x + side*model.seat*c, item.z - side*model.seat*s
         local yaw = item.yaw + (model.table and side*math.pi/2 or 0)
-        seats:add({x = x, z = z, yaw = yaw}, x+24, z+24, x+24, z+24)
+        seats:add({x = x, z = z, yaw = yaw, form = model.form}, x+24, z+24, x+24, z+24)
     end
 end
 
@@ -72,7 +72,7 @@ function City.populate(cell)
     if positions then
         cell.seats = cell.seats or {}
         for _, seat in ipairs(positions) do
-            Seats.add(cell, seat.x - cell.x, seat.z - cell.z, seat.yaw)
+            Seats.add(cell, seat.x - cell.x, seat.z - cell.z, seat.yaw, seat.form)
         end
     end
     cell.city = displays:at(cell.x, cell.z)

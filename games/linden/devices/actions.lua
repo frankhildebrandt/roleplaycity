@@ -3,6 +3,7 @@ local Text = require("games.linden.social.text")
 local Thread = require("games.linden.devices.thread")
 local Apps = require("games.linden.devices.apps")
 local Field = require("games.linden.devices.field")
+local Garages = require("games.linden.ownership.garages")
 local Package = require("games.linden.packages.menu")
 local Actions = require("games.linden.devices.alerts")
 
@@ -104,6 +105,9 @@ end
 
 function Actions:control(view, dt)
     if not view.me or not view.inbox then return false end
+    if self.device and not self.counter and not self.admin and view.me.state.cuffs and self.app ~= "map" and self.app ~= "help" then
+        self:dismiss(true)
+    end
     if self.counter then
         self.counter:control(view)
         return true
@@ -133,6 +137,13 @@ function Actions:control(view, dt)
         if view.inbox.findings then
             self.device, self.app = "aid", "aid"
             self.counter, view.inbox.findings = require("games.linden.aid.panel").open(self, view.inbox.findings), nil
+            return true
+        end
+        local place = input.pressed(string.byte("E")) and Garages.at(view.me)
+        if place then
+            self.device, self.app = "garage", "garage"
+            if place.stock then self.preview = require("games.linden.ownership.showroom").open(self, view, place)
+            else self.counter = require("games.linden.ownership.kiosk").open(self, view, place) end
             return true
         end
         if Package.open(self, view) then return true end

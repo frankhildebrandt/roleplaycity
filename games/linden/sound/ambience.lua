@@ -4,6 +4,7 @@ local Wind = require("games.linden.environment.wind")
 local Winter = require("games.linden.environment.winter")
 local Lightning = require("games.linden.environment.lightning")
 local Scanner = require("games.linden.klint.airport.scanner")
+local hoists = require("games.linden.sound.hoists")
 local max, min, sqrt = math.max, math.min, math.sqrt
 
 -- The coast is a diffuse source, louder under cloud and rain and quiet at lakes and harbours. Its local gradient points inland, so pan toward the opposite side.
@@ -90,4 +91,5 @@ return function(bus, world)
     coast(bus, x, z, cover)
     doors(bus, world, player)
     scanner(bus, world)
+    hoists(bus, world)
 end

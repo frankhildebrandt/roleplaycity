@@ -51,7 +51,7 @@ set(long_suite_timeout 600)
 set(realtime_server_suites network economy combat aid litter sync.resume admin diving photos)
 set(realtime_suites network economy combat aid litter diving phone radio intercom audio sound klint_ferry klint_homes.together)
 # With RPC_TEST_DATABASE the suite database also talks to a real PostgreSQL.
-foreach(suite protocol database network capacity profiles economy records combat aid litter night_hatch rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
+foreach(suite protocol database network capacity profiles economy records combat aid litter night_hatch police rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -237,26 +237,27 @@ endif()
 
 include(cmake/launcher.cmake)
 
-foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
-              klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.spacious klint_homes.skin klint_homes.yielding glide street_lights
+foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
+              world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
+              klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.spacious klint_homes.skin klint_homes.yielding glide slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
               protocol controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures
-              avenue_crowns sea swell gardens alleys influence combat aid litter night_hatch summer
+              hair_motion wetness prop_catalog gestures dances pole_dance
+              avenue_crowns sea swell gardens alleys influence combat aid litter night_hatch police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit skin_photos workwear
               stege swimwear diving
-              mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
+              mascots skirts crossing postures postures_motion postures_lying postures_dance belts harness gear gear_poses armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces vertex_paint inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden lindwurm
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
@@ -269,6 +270,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               grime
               wipers
               blinkers
+              ownership berth transfer impound
               roles
               kaje
               revier_details
@@ -285,7 +287,7 @@ set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIR
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
-                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.

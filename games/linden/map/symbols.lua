@@ -1,5 +1,6 @@
 local Style = require("games.linden.map.style")
 local Atlas = require("games.linden.island.atlas")
+local Crew = require("games.linden.police.chart")
 local Symbols = {}
 local mint, gold, paper, ink = Style.mint, Style.gold, Style.paper, Style.ink
 
@@ -204,6 +205,7 @@ function Symbols.draw(map, layout, player, time)
     else
         pumps(map.fonts.bold, layout)
     end
+    Crew.draw(map, layout, time)
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then

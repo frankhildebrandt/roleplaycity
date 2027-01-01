@@ -11,7 +11,7 @@ local fields = {
     {"wx", 1000}, {"wz", 1000},
 }
 local flags = {"burning", "unleashed", "vx", "tumbling"}
-local size = 3 + 4 * #places + 2 * #fields
+local size = 4 + 4 * #places + 2 * #fields
 
 local function word(n)
     return string.char(floor(n / 256) % 256, n % 256)
@@ -24,7 +24,7 @@ end
 function Helm.write(car, tick)
     local mask = 0
     for i, key in ipairs(flags) do if car[key] then mask = mask + 2^(i-1) end end
-    local rows = {string.char(car.id, car.clock, mask)}
+    local rows = {word(car.id) .. string.char(car.clock, mask)}
     for _, key in ipairs(places) do
         local mm = floor(car[key] * 1000 + 0.5)
         rows[#rows+1] = word(floor(mm / 65536) + 32768) .. word(mm % 65536)
@@ -42,8 +42,8 @@ end
 function Helm.read(data)
     local tick, start = data:match("^obj O(%d+)\n()")
     if not tick or #tick > 12 or #data ~= start - 1 + size then return end
-    local state, mask = {id = data:byte(start), clock = data:byte(start + 1)}, data:byte(start + 2)
-    local i = start + 3
+    local state, mask = {id = number(data, start), clock = data:byte(start + 2)}, data:byte(start + 3)
+    local i = start + 4
     for _, key in ipairs(places) do
         state[key] = ((number(data, i) - 32768) * 65536 + number(data, i + 2)) / 1000
         i = i + 4

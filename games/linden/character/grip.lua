@@ -53,7 +53,7 @@ function Grip:shape(sign, shape, breath)
 end
 
 function Grip.new(body)
-    return setmetatable({body = body, phone = 0, tablet = 0, ear = 0, amount = 0, mount = {}}, Grip)
+    return setmetatable({body = body, phone = 0, tablet = 0, ear = 0, amount = 0, rise = 0, mount = {}}, Grip)
 end
 
 -- A handset uses the right hand. Only the tablet needs both palms.
@@ -88,6 +88,7 @@ function Grip:update(device, dt)
     end
 end
 
+-- Turn one joint of an arm towards the device. "rise" lifts the upper arm of somebody bent far forward off the knees.
 function Grip:arm(sign, index, pitch, yaw, roll)
     if self.amount == 0 then return pitch, yaw, roll end
     local pose = poses[self.body]
@@ -97,7 +98,8 @@ function Grip:arm(sign, index, pitch, yaw, roll)
         if sign < 0 then return normal * (1 - self.tablet) + pose[2][i] * self.tablet * direction end
         return normal * (1 - self.amount) + pose[1][i] * self.phone + pose[2][i] * self.tablet + pose[3][i] * self.ear
     end
-    return angle(1, pitch, 1), angle(2, yaw, sign), angle(3, roll, sign)
+    local rise = index == 1 and self.rise * (sign < 0 and self.tablet or self.phone + self.tablet) or 0
+    return angle(1, pitch, 1) + rise, angle(2, yaw, sign), angle(3, roll, sign)
 end
 
 return Grip

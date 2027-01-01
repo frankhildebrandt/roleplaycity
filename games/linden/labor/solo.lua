@@ -164,7 +164,7 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
-    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts,self.world,self.session.inbox) then return end
+    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.rental.prompt")(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)

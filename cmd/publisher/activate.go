@@ -34,7 +34,8 @@ func (p *publisher) install(archive *os.File, build release.Build, old *release.
 	}
 	defer os.RemoveAll(stage)
 	pub := hex.EncodeToString(p.key.Public().(ed25519.PublicKey))
-	if err = unpack(archive, stage, pub); err != nil {
+	kept, err := unpack(archive, stage, pub)
+	if err != nil {
 		return err
 	}
 	previous := ""
@@ -43,6 +44,9 @@ func (p *publisher) install(archive *os.File, build release.Build, old *release.
 		if err != nil || filepath.Dir(previous) != releases {
 			return errors.New("invalid current target")
 		}
+	}
+	if err = kept.link(previous, stage); err != nil {
+		return err
 	}
 	if err = release.Prepare(stage, previous, build, p.key); err != nil {
 		return err

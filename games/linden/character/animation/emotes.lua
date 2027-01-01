@@ -1,5 +1,5 @@
 local Poses = require("games.linden.character.animation.emote_poses")
-local StepTouch = require("games.linden.character.animation.step_touch")
+local Dances = require("games.linden.character.animation.dances")
 local sin, cos, tau = math.sin, math.cos, 2 * math.pi
 local min, max = math.min, math.max
 
@@ -29,7 +29,7 @@ end
 
 -- The order is the wire ID. Each two-second clip has its own lift (span) and return (release), in seconds.
 -- Beat drives the two central arm goals. The face, head and trunk follow their own cues in move.
-return {
+local Emotes = {
     {
         label = "Winken", side = "left", loop = true, span = 0.39, release = 0.47,
         arm = Poses.wave, shape = "open", trail = 0.095,
@@ -155,5 +155,10 @@ return {
             p.smile, p.brow, p.squint = 0.41 + 0.43 * offer, 0.44 - 0.23 * offer, 0.14 * offer
         end,
     },
-    StepTouch,
 }
+
+for _, style in ipairs(Dances) do
+    for _, dance in ipairs(style) do Emotes[dance.id] = dance end
+end
+
+return Emotes

@@ -75,6 +75,7 @@ local function swing(self, arm, now, frame)
     local phase, body, seated, breath = frame.phase, frame.body, frame.seated, frame.breath
     local first, second = rest[self.body], lap[self.body]
     local wave = -arm.sign * cos(phase - 2 * pi * now.swung) * frame.course * body
+    arm.wave = wave
     local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped) * frame.course
     local function base(i, k)
         local target = second[i][k]
@@ -109,6 +110,8 @@ local function mix(shown, key, shape, weight)
     Hands.mix(shown.shape, shape, weight)
 end
 
+Gesture.mix = mix
+
 local between = {Rotation.new(), Rotation.new(), Rotation.new()}
 
 -- Find the pose of one arm between two goals. The wrist may trail behind the forearm.
@@ -138,6 +141,7 @@ local function pose(self, arm, now, frame, act, hold)
     arm.padded = arm.fist and act.load < 0.16 and not hold:occupied(sign)
     swing(self, arm, now, frame)
     frame.idle:reach(arm, mix)
+    if frame.settled then frame.settled:reach(arm.name, shown) end
     local coat = self.fastening
     if coat then
         local goal = middle(coat.goals[arm.name], coat.amount, coat.amount)
@@ -147,6 +151,8 @@ local function pose(self, arm, now, frame, act, hold)
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)
+    if self.gear then self.gear:reach(arm, mix, now, frame, free * (1 - act.load)) end
+    if self.shackled then self.shackled:reach(arm, mix, 1) end
     local raise = base + (shown.raise - base) * free
     rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)
     for i = 1, 3 do

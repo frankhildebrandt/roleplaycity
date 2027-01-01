@@ -59,6 +59,26 @@ func ReadInfo(dir string) (Info, error) {
 	return info, err
 }
 
+// ReadWorld lists the shared world of a signed release with the checksum of every file.
+func ReadWorld(dir string, key ed25519.PublicKey) (map[string]string, error) {
+	target := Targets[0]
+	raw, err := os.ReadFile(filepath.Join(dir, target+".json"))
+	if err != nil {
+		return nil, err
+	}
+	m, err := update.Verify(raw, key, target)
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string]string)
+	for _, f := range m.Files {
+		if shared(f.Path) {
+			files[f.Path] = f.SHA256
+		}
+	}
+	return files, nil
+}
+
 func (c *Catalog) index(platform string, key ed25519.PublicKey) error {
 	raw, err := os.ReadFile(filepath.Join(c.Root, platform+".json"))
 	if err != nil {
@@ -115,12 +135,20 @@ func Open(root string, key ed25519.PublicKey) (*Catalog, error) {
 	return c, nil
 }
 
-func filePath(root, target, name string) string {
+// shared reports whether a file belongs to the world that all platforms use, rather than to one client.
+func shared(name string) bool {
 	prefix, _, _ := strings.Cut(name, "/")
 	switch prefix {
 	case "engine", "games", "shaders", "assets", "LICENSE", "NOTICE.md":
-		return filepath.Join(root, "world", name)
+		return true
 	default:
-		return filepath.Join(root, "client", target, name)
+		return false
 	}
+}
+
+func filePath(root, target, name string) string {
+	if shared(name) {
+		return filepath.Join(root, "world", name)
+	}
+	return filepath.Join(root, "client", target, name)
 }

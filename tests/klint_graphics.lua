@@ -39,6 +39,10 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather,seconds,prepare
 end
 
 view("giltlimes",508,1.76,11876,511,3.8,11847,66,16.3)
+-- Painted panes follow the floor plan of 2 Mason Street and of the flats above Seradine.
+view("homewindows",-240,4.6,11690,-245,5.4,11699,64,11)
+view("homewindows_night",-240,4.6,11690,-245,5.4,11699,64,21.5)
+view("homewindows_shop",672,9,11786,665,8.5,11773,64,11)
 view("klintgrime",1019.4,1.66,11884.1,1022,0.42,11887,65,16)
 view("presslane",157.4,1.8,12064.7,159.51,1.1,12062,68,16)
 view("coffeesign",364,1.8,11600,369.15,3.5,11601.76,59,21)
@@ -462,7 +466,7 @@ for _,desk in ipairs(require("games.linden.klint.kcpd.lobby.loudspeaker").desks)
 end
 view("klistenon",615.4,2.75,12016.2,612.6,2.72,12012.1,60,15,function(fonts)
     local me = {x=616.5,z=12014,state={floor=0}}
-    assert(require("games.linden.klint.kcpd.menu").prompt(me,fonts,world))
+    assert(require("games.linden.klint.kcpd.menu").prompt({me=me,world=world},fonts))
 end)
 view("kintercom",614.5,2.75,12006.8,612.9,2.72,12011.6,66,15)
 world.open = {}

@@ -1,4 +1,5 @@
 local Collision = require("engine.world.collision")
+local Breach = require("games.linden.doors.breach")
 local Leaf = require("games.linden.doors.leaf")
 local Motion = {opening = 0.32, closing = 0.68}
 
@@ -20,24 +21,28 @@ local function occupied(door, pose, players, radius)
     end
 end
 
--- Check both panels before moving either one. A blocked closer can reverse from its current angle.
+-- Check both panels before moving either one. A blocked closer can reverse from its current angle. The leaf of a broken
+-- door waits for the way to be free.
 function Motion.advance(world, door, dt, players, radius)
     local state = Motion.state(world, door)
     local opening = world.open[door.id]
-    local phase = opening and 1 or 0
+    local phase = opening and 1 or Breach.gap(world, door)
     world.poses = world.poses or {}
     local previous = world.poses[door.leaves[1].box]
-    if players and not previous and not opening and (door.quay or door.travel) then return true end
+    if players and not previous and not opening and phase == 0 and (door.quay or door.travel) then return true end
     if dt and (players or previous) then
         if opening then phase = math.min(1, state.phase + dt / Motion.opening)
-        else phase = math.max(0, state.phase - dt / Motion.closing) end
+        elseif phase > state.phase then phase = math.min(phase, state.phase + dt / Motion.opening)
+        else phase = math.max(phase, state.phase - dt / Motion.closing) end
     end
     if phase ~= state.phase or not previous then
         local amount = phase * phase * (3 - 2 * phase)
         for i, leaf in ipairs(door.leaves) do
             local check = state[i] or setmetatable({}, {__index = leaf.box})
             state[i] = Leaf.pose(leaf, amount, check)
-            if players and phase ~= state.phase and occupied(door, check, players, radius) then return false end
+            if players and phase ~= state.phase and occupied(door, check, players, radius) then
+                return not opening and phase > state.phase
+            end
         end
         for i, leaf in ipairs(door.leaves) do
             state[i], world.poses[leaf.box] = world.poses[leaf.box], state[i]

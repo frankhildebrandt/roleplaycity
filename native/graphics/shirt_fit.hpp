@@ -14,6 +14,7 @@ class HipRoom;
 class JacketPanel;
 class LapFit;
 class StrapBed;
+class StrapJob;
 struct ShirtFit {
     float sleeve{};
     bool dress{};
@@ -41,6 +42,7 @@ struct ShirtFit {
     const HeadField* head{};
     bool projectionOnly{};
     bool rolled{};
+    StrapJob* straps{};
 };
 
 namespace shirt {
@@ -64,6 +66,14 @@ inline float hemWidth(const std::vector<float>& points, std::span<const float> d
             width = std::max(width, x);
     }
     return width;
+}
+
+// Height of the lowest edge on the trunk above the pelvis in the neutral cut. Sleeves hang further out.
+inline float hemRise(const std::vector<float>& points, int body) {
+    float lowest = 1;
+    for (std::size_t i = 0; i < points.size(); i += 3)
+        if (std::abs(points[i]) < .2f) lowest = std::min(lowest, points[i + 1] - (body == 2 ? female : male).hip);
+    return lowest;
 }
 
 inline float fade(float a, float b, float v) { return std::clamp((v - a) / (b - a), 0.f, 1.f); }

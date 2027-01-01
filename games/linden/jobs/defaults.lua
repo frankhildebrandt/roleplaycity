@@ -3,7 +3,8 @@
 local Ranks = require("games.linden.duty.ranks")
 local Rights = require("games.linden.jobs.rights")
 
-local grades = {"duty,doors,cars,hotline,apps", "ticket,release", "notice,edit,calls", "delete,void,private,log", "lead"}
+local grades = {"duty,doors,cars,hotline,apps,arrest", "ticket,release,tow", "notice,edit,calls,licence",
+                "delete,void,private,log", "lead"}
 
 local function build()
     local jobs = {}

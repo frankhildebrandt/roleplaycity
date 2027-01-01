@@ -1,3 +1,4 @@
+local Barriers = require("games.linden.police.barriers")
 local Brittle = require("games.linden.brittle")
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
@@ -7,8 +8,10 @@ local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
 local Crew = require("games.linden.aid.litter.crew")
 local Litters = require("games.linden.aid.litter")
+local Deeds = require("games.linden.ownership.register")
 local Locks = require("games.linden.jobs.locks")
 local Occupants = require("engine.world.occupants")
+local Postures = require("games.linden.postures")
 local Levels = require("games.linden.levels")
 local Shore = require("games.linden.diving.shore")
 local place = require("games.linden.character.position")
@@ -18,17 +21,19 @@ local Runtime = {}
 function Runtime.prepare(world, players, radius)
     world.dynamic = Dynamics.new(world, Catalog)
     world.vehicles = Fleet.new(world)
+    world.barriers = Barriers.new(world)
     Locks.prepare(world)
     world.litters = (players and Crew or Litters).new(world)
     if not players then return end
     world.players = players
-    world.occupants = Occupants.new(radius)
+    world.occupants = Occupants.new(radius, Postures.feet)
     world.groundHeight = function(player, x, z)
         if player.state.depth then return Shore.base(player, x, z) end
         return Levels.view(world, player.state.floor):height(x, z) + (player.state.lift or 0)
     end
     world.occupants:begin(players, world.groundHeight)
     Duty.prepare(world)
+    world.deeds = Deeds.new()
     if Physics then world.props = require("games.linden.props").new(world, players) end
 end
 
@@ -63,6 +68,7 @@ function Runtime.depart(world, player)
 end
 
 function Runtime.beforeStep(world, players, tick, dt, environment)
+    world.time = tick * dt
     if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
     if tick % 60 == 2 then Doors.hours(world, players, world.occupants.radius) end

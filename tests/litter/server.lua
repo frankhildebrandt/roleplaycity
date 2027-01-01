@@ -3,6 +3,7 @@ local Game = require("games.linden")
 local Aid = require("games.linden.aid")
 local Chassis = require("games.linden.vehicles.chassis")
 local Exchange = require("games.linden.social.exchange")
+local Kit = require("tests.luggage")
 local Levels = require("games.linden.levels")
 local Needs = require("games.linden.economy.needs")
 local Numbers = require("games.linden.aid.litter.numbers")
@@ -58,6 +59,11 @@ assert(Game.interaction(world, guest, sim.players) ~= "unload", "Only the clinic
 guest.x, guest.z = Chassis.point(car, 4, back + 9)
 world.occupants:update(guest)
 
+-- Full hands move neither the stretcher out nor one on the ground.
+Kit.wear(medic.economy, "left", Kit.fill("suitcase", {}))
+assert(not use(medic) and not litters:of(car) and said(1, "econ note hands"))
+medic.economy.worn = Kit.fill("worn", {})
+
 -- Out of the car. The pusher walks back in front of it and nobody can steer meanwhile.
 assert(use(medic), "The stretcher stays in the car: " .. tostring(sent[#sent] and sent[#sent].text))
 local litter = litters:of(car)
@@ -70,6 +76,15 @@ assert(litter.stage == "push")
 local function apart(a, b) return math.sqrt((a.x - b.x)^2 + (a.z - b.z)^2) end
 assert(math.abs(apart(litter, medic) - Track.lead) < 0.01)
 assert(math.abs(litter.y - world:height(litter.x, litter.z)) < 0.15)
+
+-- Nothing gets into the hands on the way, and nobody lies down in another way than on the back.
+medic.economy.pocket = Kit.fill("pocket", {knife = 1, apple = 1})
+for _, action in ipairs({"use " .. Kit.at(medic.economy.pocket, "knife"), "drop pocket 1 worn 3"}) do
+    sim.tick = sim.tick + 60
+    sim.service:receive(medic, "econ " .. medic.economy.revision .. " " .. action)
+    assert(sent[#sent].text:match("^econ state busy "), action .. ": " .. sent[#sent].text)
+    assert(not medic.state.weapon and not next(medic.economy.worn.slots))
+end
 
 -- It follows its pusher, at a walk and never through the car in front.
 run(1.2, {[medic] = {x = math.sin(car.yaw), z = -math.cos(car.yaw), run = true}})
@@ -144,7 +159,7 @@ require("games.linden.vehicles.riders").board(car, medic, 4)
 medic.standing = {x = medic.x, z = medic.z, yaw = 0, floor = 0}
 run(0.1)
 assert(Reach.find(world, medic, sim.players) == patient)
-medic.economy.pocket.defi = 1
+medic.economy.pocket = Kit.fill("pocket", {defi = 1})
 Aid.receive(sim.service, medic, "do defi 2")
 assert(medic.care, "Cannot help in the ambulance: " .. sent[#sent].text)
 run(8.2)
@@ -199,6 +214,12 @@ patient.x, patient.z = litter.x + 0.8, litter.z
 world.occupants:update(patient)
 assert(Game.interaction(world, patient, sim.players) == "rest")
 assert(use(patient) and litter.patient == patient)
+-- Somebody awake who had let themselves fall gets up from it with the same key.
+assert(use(patient) and not patient.state.bed)
+patient.state.ragdoll = true
+assert(litters:lay(litter, patient) and not patient.state.ragdoll)
+assert(use(patient) and not patient.state.bed and not patient.state.ragdoll)
+assert(litters:lay(litter, patient))
 world.vehicles.list[car.id] = nil
 litter.stage = "car"
 run(0.1)

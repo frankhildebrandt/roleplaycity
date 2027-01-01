@@ -33,6 +33,10 @@ function Plan:flight(x,z,side,half,length,upper,unit)
     return f
 end
 
+function Plan.terrace(s)
+    return (s.x1+s.x2)/2,s.z2-0.8,s.x2-s.x1-0.3,1.5
+end
+
 function Plan.at(plan,x,z)
     for _,s in ipairs(plan.spaces) do
         if x>=s.x1 and x<=s.x2 and z>=s.z1 and z<=s.z2 then return s end

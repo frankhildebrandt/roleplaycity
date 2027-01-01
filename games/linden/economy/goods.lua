@@ -1,4 +1,5 @@
--- Append only. Existing indices identify bag contents, grid positions and shortcuts in saved profiles.
+-- Append only, at the very end of this file. Saved profiles name every article and every bag by its place in this list, so
+-- nothing may ever move to another one.
 local Goods = {
     {id = "water", name = "Mineralwasser", price = 125, grams = 520, h = 2, drink = 42},
     {id = "apple", name = "Apfel", price = 85, grams = 160, food = 12, drink = 5},
@@ -27,15 +28,14 @@ for _, pack in ipairs(require("games.linden.economy.cigarettes")) do
 end
 
 for _, weapon in ipairs({
-    {id = "knife", name = "Arbeitsmesser", price = 4900, grams = 240, w = 2, kind = "Waffe · Stich"},
+    {id = "knife", name = "Arbeitsmesser", price = 4900, grams = 240, w = 2, kind = "Waffe · Stich", sidearm = true},
     {id = "bat", name = "Baseballschläger", price = 6900, grams = 900, h = 2, kind = "Waffe · Schlag"},
     {id = "crowbar", name = "Brechstange", price = 3900, grams = 1700, h = 2, kind = "Waffe · Schlag"},
-    {id = "pistol", name = "Pistole", price = 89000, grams = 820, w = 2, kind = "Schusswaffe"},
+    {id = "pistol", name = "Pistole", price = 89000, grams = 820, w = 2, kind = "Schusswaffe", sidearm = true},
 }) do
     Goods[#Goods+1] = weapon
 end
 
--- Saved bags name a good by its place in this list. New ones only ever follow at the end.
 for _, meal in ipairs({
     {id = "burger", name = "Hopper Classic", price = 690, grams = 260, w = 2, food = 44},
     {id = "fries", name = "Pommes", price = 320, grams = 150, food = 22},
@@ -44,15 +44,30 @@ for _, meal in ipairs({
     Goods[#Goods+1] = meal
 end
 
--- First aid. Anybody can put on a bandage, salve speeds up the natural healing for a while, and the defibrillator belongs
--- to the clinic.
+-- Anybody can put on a bandage, and salve speeds up the natural healing for a while.
 for _, article in ipairs({
     {id = "bandage", name = "Verband", price = 1200, grams = 60, stack = true, kind = "Erste Hilfe",
      use = "Sich selbst verbinden"},
     {id = "salve", name = "Wundsalbe", price = 1150, grams = 80, stack = true, use = "Auf die Wunde auftragen",
      care = {times = 2, seconds = 120}},
-    {id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
-     use = "An Bewusstlosen mit F"},
+}) do
+    Goods[#Goods+1] = article
+end
+
+-- These seven bags hold their places. A later one from luggage.lua follows behind everything else.
+local luggage = require("games.linden.economy.luggage")
+for index = 1, 7 do
+    Goods[#Goods+1] = luggage[index]
+end
+
+-- The defibrillator belongs to the clinic.
+Goods[#Goods+1] = {
+    id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
+    use = "An Bewusstlosen mit F",
+}
+
+-- Medicine from the pharmacies. New articles follow behind everything else.
+for _, article in ipairs({
     -- "script" names the prescription that a pharmacy takes in for each package. The paper itself is worth nothing.
     {id = "tablets", name = "Schmerztabletten", price = 850, grams = 20, stack = true, use = "Einnehmen · 1 Packung",
      kind = "Leichtes Schmerzmittel", script = "painscript", care = {relief = 300, levels = 1}},
@@ -84,6 +99,7 @@ end
 
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
+    good.meal = (good.food or good.drink or good.kind == "Alkohol") and true
     Goods[good.id] = good
 end
 

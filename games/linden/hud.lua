@@ -6,11 +6,15 @@ local Icons = require("games.linden.devices.icons")
 local Apps = require("games.linden.devices.apps")
 local Own = require("games.linden.jobs.own")
 local Memory = require("games.linden.devices.memory")
+local Parking = require("games.linden.ownership.parking")
 local Phonebook = require("games.linden.social.phonebook")
 local Diving = require("games.linden.diving.hud")
+local Surroundings = require("games.linden.police.surroundings")
 Hud.__index = Hud
 Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, computer = true,
-               map = true, help = true}
+               map = true, help = true, police = true}
+-- What nobody opens with their hands in cuffs.
+local hands = {garage = true, service = true, phone = true, tablet = true, computer = true}
 
 function Hud.new(fonts, dispatch, config)
     return setmetatable({
@@ -99,6 +103,14 @@ end
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
+    if view.me.state.cuffs and hands[action] then return inbox.police:say("Mit Handschellen geht das nicht.") end
+    if action == "police" then
+        if not Surroundings.ready(view) then return end
+        local menu = require("games.linden.police.menu").open(self, view)
+        if #menu.list == 0 then return inbox.police:say("Hier ist gerade nichts zu tun.") end
+        self.device, self.app, self.counter = action, action, menu
+        return
+    end
     if action == "elevator" then
         self.device, self.app = action, action
         self.counter = require("games.linden.klint.kcpd.menu").open(self, view.me)
@@ -120,6 +132,7 @@ function Hud:launch(action, view)
         local car = view.world.vehicles.list[view.me.state.car]
         if not car or car.driver ~= view.me.id then return end
         if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals E.") end
+        if Parking.press(self, view, car) then return end
         self.device, self.app = "service", "service"
         self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
         return
@@ -159,6 +172,7 @@ function Hud:present(view, time)
     if self.counter then return self.counter:draw() end
     self:sync(view)
     require("games.linden.klint.airport.marks").draw(view)
+    require("games.linden.police.marks").draw(view)
     if self.device then return display(self, view, time) end
     local admin = view.inbox and view.inbox.admin
     if admin and view.packages and view.packages.labor then
@@ -178,25 +192,29 @@ function Hud:present(view, time)
         local car = cars and cars.list[view.me.state.car]
         local hint = require("games.linden.vehicles.instruments.hint")
         view.vehicleService = car and car.off and hint(car) or view.vehicleService
-            or car and require("games.linden.vehicles.assistance").prompt(car) or car and hint(car)
+            or car and (require("games.linden.vehicles.assistance").prompt(car) or Parking.prompt(view.me, car) or hint(car))
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
         if shortcut or admin and admin.debug then edge = 0 end
         Diving.draw(self.fonts, view, edge)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
-        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts, view.world, view.inbox)
+        require("games.linden.klint.kcpd.menu").prompt(view, self.fonts)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
+        require("games.linden.klint.motors.highside.hoist_prompt")(view, self.fonts)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
-    local vehicle = require("games.linden.aid.prompt").draw(view, self.fonts)
-        or require("games.linden.vehicles.prompt")(view, self.fonts)
-    if view.canShop and not (self.peekBox or shortcut or rental or vehicle) then
+        or require("games.linden.ownership.prompt")(view, self.fonts)
+    local assistance = not rental and require("games.linden.aid.prompt").draw(view, self.fonts)
+    local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
+    local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
+    if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag) then
         if not require("games.linden.economy.prompt")(view, self.fonts) then
             require("games.linden.doors.prompt")(view, self.fonts)
         end
     end
+    require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

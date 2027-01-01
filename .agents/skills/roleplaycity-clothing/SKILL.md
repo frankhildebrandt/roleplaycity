@@ -40,7 +40,7 @@ Ein Fehler an einem Teil betrifft oft alle Schnitte mit derselben Hilfsfunktion.
 - langem und bauchfreiem Oberteil
 - blickdichtem und transparentem Stoff, mit und ohne Wäsche
 
-`build/roleplaycity check3d clipping check` vergleicht 300 feste Outfits mit den bekannten Stellen. Neue Stellen meldet es nur als Hinweis, der Lauf bleibt grün. Lies deshalb die Ausgabe. `check3d sheer`, `check3d lining` und `check3d underwear` zeigen Stoffe, Futter und Wäsche. `test outfit_layers` prüft die Lagen ohne Grafik.
+`build/roleplaycity check3d clipping check` vergleicht 300 feste Outfits mit den bekannten Stellen. Neue Stellen meldet es nur als Hinweis, der Lauf bleibt grün. Lies deshalb die Ausgabe. `check3d sheer`, `check3d lining` und `check3d underwear` zeigen Stoffe, Futter und Wäsche. `check3d waist_layers check` prüft Slips unter Oberteil, Rock und Korsage. `test outfit_layers` prüft die Lagen ohne Grafik.
 
 ## Haar
 

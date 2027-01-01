@@ -1,5 +1,5 @@
 local targets = require("games.linden.island.atlas").targets
-local Bags = require("games.linden.economy.bags")
+local Luggage = require("games.linden.economy.luggage")
 local Goods = require("games.linden.economy.goods")
 local Items = require("games.linden.economy.ui.items")
 local Money = require("games.linden.economy.money")
@@ -9,9 +9,8 @@ local Market = {}
 function Market.offer(id)
     local good = Goods[id]
     if good then return good.name, Items.describe(good), good.price end
-    local bag = Bags[id]
-    local size = ("%d × 2 Felder · %d kg"):format(bag.columns, bag.grams / 1000)
-    return id == "pack" and bag.name or "Fachschlüssel", size, bag.price
+    local locker = Luggage[id]
+    return "Fachschlüssel", ("%d Felder · %d kg"):format(locker.columns * locker.rows, locker.load / 1000), locker.price
 end
 
 function Market.guide(ui, id)
@@ -39,7 +38,10 @@ function Market.locality(ui)
     end
     ui.title, ui.hint = site.name, site.label
     if ui.here == "motel" and ui.state.locker then
-        ui:add("Mein Schließfach", "Schlüssel am Bund", "Öffnen", function() ui:select(1) end, "locker")
+        ui:add("Mein Schließfach", "Schlüssel am Bund", "Öffnen", function()
+            ui:select(1)
+            ui.container = "locker"
+        end, "locker")
     elseif site.bank then
         ui:add("Bankservice", "Einzahlen, abheben, überweisen", "Geld", function() ui:select(2) end)
     end

@@ -1,4 +1,5 @@
 -- The businesses opposite the airport terminal: a meal at Hopper's, a suite at The Layover and the yard of Bulkhead Freight.
+local Kit = require("tests.luggage")
 local Fixture = require("tests.economy.fixture")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
@@ -57,10 +58,10 @@ local function diner()
     assert(world:blocked(origin.x,origin.z,Game.radius) and not Places.at(world,guest))
     walk("Hopper's",point,{0,1.2},{0,-4},{-1.5,-7.8})
     assert(Game.location(world,guest)=="Hopper's" and Places.at(world,guest)==site.id)
-    guest.economy.pocket = {}
+    guest.economy.pocket = Kit.fill("pocket",{})
     for _,meal in ipairs({"burger","fries","cola"}) do
         f:action(guest,"buy "..meal.." cash","bought")
-        assert(guest.economy.pocket[meal]==1,meal)
+        assert(Kit.count(guest.economy.pocket,meal)==1,meal)
     end
     walk("Kitchen",point,{-7,-7.8},{-7,-10.8},{0,-10.8},{-7,-10.8},{-7,-13.8},{0,-13.8},{-7,-13.8},{-7,-7.8})
     for side=-1,1,2 do

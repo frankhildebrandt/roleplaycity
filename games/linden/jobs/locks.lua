@@ -1,5 +1,6 @@
 -- Which job may lock which door. Every station owns the doors of its building, the server team hands out others. A door
 -- may ask for a lowest rank. Its own owner replaces the one it gets from the building.
+local Breach = require("games.linden.doors.breach")
 local Night = require("games.linden.doors.night")
 local Stations = require("games.linden.jobs.stations")
 local Locks = {offset = 100000000, most = 2000}
@@ -17,10 +18,14 @@ local function each(objects, visit)
     for _, door in pairs(objects.entrances or {}) do visit(door) end
 end
 
--- A lock is a second replicated number of its door, far above all others. Both ends prepare the same doors.
+-- A lock is a second replicated number of its door, far above all others, and the damage after a break-in a third. Both
+-- ends prepare the same doors.
 function Locks.prepare(world)
+    world.breakable = {}
     each(world.objects, function(door)
-        if lockable(door) then door.lockId = door.id + Locks.offset end
+        if not lockable(door) then return end
+        door.lockId, door.brokenId = door.id + Locks.offset, door.id + Breach.offset
+        world.breakable[door.brokenId] = door
     end)
 end
 
@@ -30,9 +35,12 @@ function Locks.key(door)
 end
 
 function Locks.new(world, jobs)
-    local self = setmetatable({world = world, jobs = jobs, entries = {}, doors = {}}, Locks)
+    local self = setmetatable({world = world, jobs = jobs, entries = {}, doors = {}, byDoor = {}}, Locks)
     each(world.objects, function(door)
-        if door.lockId then self.doors[#self.doors + 1] = {door = door, key = Locks.key(door), base = Stations.at(door.x, door.z)} end
+        if door.lockId then
+            local item = {door = door, key = Locks.key(door), base = Stations.at(door.x, door.z)}
+            self.doors[#self.doors + 1], self.byDoor[door] = item, item
+        end
     end)
     return self
 end
@@ -40,6 +48,17 @@ end
 function Locks:load(database)
     for _, row in ipairs(database:read("SELECT door, job, lowest, name FROM job_doors")) do
         self.entries[row[1]] = {key = row[1], job = tonumber(row[2]), lowest = tonumber(row[3]), name = row[4]}
+    end
+    local states = {}
+    for _, row in ipairs(database:read("SELECT door, locked, broken FROM door_states")) do
+        states[row[1]] = {locked = row[2] == "t", broken = row[3] == "t"}
+    end
+    for _, item in ipairs(self.doors) do
+        local state = states[item.key]
+        if state then
+            item.locked, item.broken = state.locked, state.broken
+            self.world.open[item.door.lockId], self.world.open[item.door.brokenId] = state.locked or nil, state.broken or nil
+        end
     end
 end
 
@@ -105,14 +124,39 @@ function Locks:purge(job)
     for key, entry in pairs(self.entries) do if entry.job == job.id then self.entries[key] = nil end end
 end
 
--- Except for the doors that are shut for the night, nobody stays locked in or out when the last one who could open the door has left.
+-- The police locks for good. Its doors and its seals stay closed without anybody around and after a restart.
+local function lasting(self, item)
+    local entry = self.entries[item.key]
+    if Breach.sealed(self.world, item.door) then return true end
+    if not entry then return item.base == 1 end
+    local job = self.jobs.list[entry.job]
+    return job ~= nil and job.base == 1
+end
+
+local function save(self, item)
+    local open = self.world.open
+    local locked, broken = open[item.door.lockId] == true and lasting(self, item), open[item.door.brokenId] == true
+    if locked == (item.locked or false) and broken == (item.broken or false) then return end
+    item.locked, item.broken = locked, broken
+    if not locked and not broken then return self.jobs:write("DELETE FROM door_states WHERE door = $1", item.key) end
+    self.jobs:write([[INSERT INTO door_states (door, locked, broken) VALUES ($1, $2, $3)
+        ON CONFLICT (door) DO UPDATE SET locked = excluded.locked, broken = excluded.broken]],
+        item.key, locked and "t" or "f", broken and "t" or "f")
+end
+
+function Locks:keepState(door)
+    save(self, self.byDoor[door])
+end
+
+-- Nobody stays locked out of the other jobs when the last one who could open the door has left. The night keeps its doors.
 function Locks:release(players)
     for _, item in ipairs(self.doors) do
-        if self.world.open[item.door.lockId] and not Night.keeps(self.world, item.door) then
+        if self.world.open[item.door.lockId] and not lasting(self, item) and not Night.keeps(self.world, item.door) then
             local keeper = false
             for _, player in pairs(players) do keeper = keeper or self:may(player, item.door) end
             if not keeper then self.world.open[item.door.lockId] = nil end
         end
+        save(self, item)
     end
 end
 

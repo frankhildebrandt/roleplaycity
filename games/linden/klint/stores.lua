@@ -30,8 +30,8 @@ end
 
 branch("rookslate", "Slate Row", "Brot und Frühstück", -101,11773, -3,
     {"bread","pastry","coffee","water"})
-branch("rookmist", "Mist Wharf", "Reiseproviant und Rucksäcke", 571,11677, 3,
-    {"apple","water","bread","pack"})
+branch("rookmist", "Mist Wharf", "Reiseproviant, Rucksäcke und Koffer", 571,11677, 3,
+    {"apple","water","bread","pack","sports","suitcase"})
 branch("rookpress", "Press Lane", "Pizza zum Mitnehmen", 187,12061, -3,
     {"moewenrot","deichgruen","beer","water"})
 branch("rookcrown", "Crown Point", "Kaffee, Gebäck und Obst", 475,12349, 3,
@@ -43,7 +43,7 @@ branch("rookspindle", "Spindle Yard", "Getränke und Abendbrot", 1013,12253, 3,
 
 local outfitter = store("klintvane", "Thornvane", "Ausrüster · Werkzeug, Sport und Waffen", 283,11773,
     0x5f4a1e, 0xf1e2b8, "vane", 0xffe2b4)
-outfitter.stock = {"knife","bat","crowbar","pistol","pack"}
+outfitter.stock = {"knife","bat","crowbar","pistol","pack","holster"}
 stores[#stores+1] = outfitter
 
 -- The fascia carries the word mark in its own spelling and a plain face.

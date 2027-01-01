@@ -34,9 +34,17 @@ Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.serv
 
 Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilverzeichnis zusammen sichern. Zu einer Figur kann eine gleichnamige Datei mit dem Zusatz `.ink` gehören. Darin liegen die neuen [Tattoo-Schichten](tattoo-studios.md). Im Profil stehen Länge und Prüfsumme. Beim Wiederherstellen müssen beide Dateien aus demselben Stand stammen. Der Server lehnt die Anmeldung bei fehlenden oder beschädigten Schichten ab. Ältere Builds, die den Profilverweis noch nicht lesen können, benötigen eine passende Sicherung.
 
+Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
+
+- `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
+- `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
+- `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
+
+2027.01.2 und ältere Versionen können die neuen Stände nicht lesen. Ein Rollback des Builds reicht deshalb nicht. Der [Rückweg auf 2027.01.2](wirtschaft.md#server-und-spielstände) steht Schritt für Schritt beim Inventar. Er kostet jede Figur alles seit ihrer ersten Anmeldung mit der neuen Version.
+
 ### Datenbank
 
-Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars` und ihre verliehenen Schlüssel in `car_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -61,10 +69,12 @@ sudo -u postgres pg_dump -h /run/postgresql -p "$pgport" --format=custom rolepla
 pg_restore --list roleplaycity.dump
 ```
 
-Beim Löschen eines Spielstands auch die Jobzuordnung und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos, die geliehenen Schlüssel und die Nummer entfernen. Daran hängen Kontaktbuch, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure IN ('PSEUDONYM:0', 'PSEUDONYM:1')"
 ```
 
@@ -86,7 +96,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "UPD
 Ohne das Spiel lässt es sich so auslesen, die neuesten 50 Einträge zuerst:
 
 ```sh
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT at, name, account, role, car, plate, action, before, after FROM car_log ORDER BY id DESC LIMIT 50"
 ```
 
 Im Protokoll, als Verfasser und in freien Texten kann der Rollenspielname weiter vorkommen. Verlangt jemand die vollständige Löschung, auch danach suchen:
@@ -106,6 +116,8 @@ Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domai
 ## Veröffentlichen und Fehler eingrenzen
 
 Der [Upload](../deploy/publish.py) bindet das GitHub-OIDC-Token an die Prüfsumme des Pakets. Der [Empfänger](../cmd/publisher/oidc.go) prüft unter anderem Repository, Besitzer-ID, Workflow, Ereignis, Branch und Commit. Es liegt kein SSH-Schlüssel für den Server in GitHub Actions. Wer auf `main` schreiben darf, kann ausführbaren Code verteilen. Schütze diesen Zugriff entsprechend.
+
+Die Spielwelt geht nur mit ihren Änderungen zum Server. `GET /deploy` nennt die Weltdateien des laufenden Stands mit ihren Prüfsummen. Der Upload lässt gleiche Dateien weg und führt sie in `reused.json` auf. Der [Empfänger](../cmd/publisher/reuse.go) verlinkt sie aus dem laufenden Stand und prüft vorher jede Prüfsumme. Weicht eine ab, bricht er ab und der laufende Stand bleibt aktiv. Programme und Launcher sind immer vollständig dabei. Kennt ein älterer Empfänger die Abfrage nicht oder gibt es noch keinen Stand, schickt das Skript alles.
 
 Das gemeinsame Paket der Spielwelt, aller Clients, aller Launcher und des Servers darf komprimiert 2048 MiB und entpackt 4096 MiB umfassen. Pro Datei gelten weiterhin 512 MiB. Der Upload wird direkt auf die Festplatte geschrieben. Der Empfänger prüft vor dem Entpacken die Größen und Pfade aller Einträge. Bei Änderungen der Paketgrenzen oder einer neuen Plattform muss der Empfänger vor dem ersten passenden Upload separat aktualisiert werden. Ein älterer Empfänger lehnt das Paket ab, der laufende Stand bleibt dabei aktiv.
 

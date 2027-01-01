@@ -6,7 +6,7 @@ local Places = require("games.linden.economy.places")
 local Fixture = {}
 Fixture.__index = Fixture
 
-function Fixture.new(store)
+function Fixture.new(store, database)
     if not store then
         store = Profiles.temporary(Game.capacity)
         local write = store.write
@@ -19,7 +19,7 @@ function Fixture.new(store)
     sim.service = Game.service.new(sim, function(id, message)
         self.sent[#self.sent+1] = {id, message}
         self.inbox[id]:receive(message)
-    end)
+    end, database)
     return self
 end
 
@@ -57,7 +57,7 @@ function Fixture:advance(seconds)
 end
 
 function Fixture:action(p, action, expected, revision)
-    if action ~= "view" then action = (revision or p.economy.revision) .. " " .. action end
+    if not action:find("^view") then action = (revision or p.economy.revision) .. " " .. action end
     local inbox = self.inbox[p.id]
     inbox.economy = nil
     self:send(p, "econ " .. action)

@@ -5,7 +5,6 @@ local stage,runway = Plan.stage,Plan.runway
 local chrome,brass = M.lacquer+0xc9c4c6,M.lacquer+0xb98a4a
 local gloss,skirt = M.lacquer+0x5a1a30,M.velvet+0x5c1024
 local glow = 0x01ff4a7d
-local poles = {{runway.x,runway.z},{stage.x,-15.6}}
 local top = 0.76
 
 function Runway.furnish(site)
@@ -23,7 +22,7 @@ end
 
 function Runway.solids(solid)
     for _,rail in ipairs(Plan.rail) do solid(rail[1],rail[2],rail[3],0.3,top,0,math.rad(rail[4])) end
-    for _,pole in ipairs(poles) do solid(pole[1],pole[2],0.1,0.1,3.75-stage.y,stage.y) end
+    for _,pole in ipairs(Plan.poles) do solid(pole[1],pole[2],0.1,0.1,3.75-stage.y,stage.y) end
 end
 
 -- A polished pole in a floor plate and a ceiling collar.
@@ -71,7 +70,7 @@ end
 function Runway.draw(k)
     deck(k)
     ledge(k)
-    for _,p in ipairs(poles) do pole(k,p[1],p[2]) end
+    for _,p in ipairs(Plan.poles) do pole(k,p[1],p[2]) end
 end
 
 function Runway.lights(lamp)

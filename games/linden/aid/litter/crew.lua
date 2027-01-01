@@ -1,5 +1,6 @@
 -- What happens to the stretchers on the server: out of the car and back, push, put down, lie on one and get up again.
 local Chassis = require("games.linden.vehicles.chassis")
+local Gear = require("games.linden.gear")
 local Hold = require("games.linden.aid.litter.hold")
 local Levels = require("games.linden.levels")
 local Litters = require("games.linden.aid.litter")
@@ -74,7 +75,7 @@ end
 
 -- Pull the stretcher out, with whoever lies on it. Return the reason if that is not possible.
 local function unload(self, player, car)
-    if car.locked and not Locks.holds(car, player) then return "locked" end
+    if car.impound or car.locked and not Locks.holds(car, player) then return "locked" end
     local litter = self:of(car)
     local id = not litter and unused(self)
     if not litter and not id then return "busy" end
@@ -112,19 +113,21 @@ local function wait() return "busy" end
 
 Crew.deeds = {unload = unload, load = load, park = park, push = push, wait = wait}
 
--- Return whether it worked, and otherwise the reason.
+-- Return whether it worked, and otherwise the reason. Without free hands the notice of every other load is the reason.
 function Crew:act(player, deed, target)
+    if (deed == "unload" or deed == "push") and Gear.hinders(self.world, player) then return false end
     local reason = Crew.deeds[deed](self, player, target)
     return reason == nil, reason
 end
 
--- Put somebody on a stretcher. They keep a place to get up at, which moves along.
+-- Put somebody on a stretcher. They keep a place to get up at, which moves along. Whoever is awake lies there as in a bed.
 function Crew:lay(litter, player)
     if litter.patient or litter.stage ~= "free" then return false end
     local state = player.state
     player.standing, player.aboard = pose(player), true
     state.bed, state.lift, player.vertical, player.down, state.impact = litter.bed.id, nil, nil, nil, nil
     state.activity, state.remaining, state.emote, state.wave = nil, nil, nil, 0
+    if player.economy.rest == 0 then state.ragdoll = nil end
     litter.patient, player.speed, player.move = player, 0, nil
     self:carry(litter)
     report(self, litter)
@@ -174,10 +177,12 @@ local function stand(self, litter, player, x, z, yaw, floor)
     if litter.stage == "car" then forget(self, litter) end
 end
 
--- Get up. Nobody does that while the stretcher moves or without room beside it.
+-- Get up. Nobody does that while the stretcher moves or without room beside it. Somebody in cuffs stays in the ambulance
+-- as they would on a seat, as long as the police is around.
 function Crew:rise(player)
     local litter = self.list[Numbers.lying(player.state)]
     if not litter or litter.stage == "in" or litter.stage == "out" then return false end
+    if litter.stage == "car" and self.world.vehicles:guarded(player) then return false end
     local x, z, yaw, floor = exit(self, litter, player)
     if not x then return false end
     stand(self, litter, player, x, z, yaw, floor)

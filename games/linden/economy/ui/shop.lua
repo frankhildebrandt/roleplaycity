@@ -1,7 +1,7 @@
-local Bags = require("games.linden.economy.bags")
 local Cart = require("games.linden.economy.cart")
 local Goods = require("games.linden.economy.goods")
 local Layout = require("games.linden.economy.ui.layout")
+local Luggage = require("games.linden.economy.luggage")
 local Market = require("games.linden.economy.ui.market")
 local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
@@ -16,9 +16,9 @@ function Shop.active(ui)
 end
 
 function Shop.add(ui, id)
-    if ui.state[id] then ui.note = "Gehört dir bereits." return end
+    if id == "locker" and ui.state.locker then ui.note = "Gehört dir bereits." return end
     local count = ui.cart[id] or 0
-    if count >= (Goods[id] and Bags.stack or 1) then ui.note = "Höchstmenge im Korb erreicht." return end
+    if count >= (Goods[id] and Luggage.stack or 1) then ui.note = "Höchstmenge im Korb erreicht." return end
     if Goods[id] and Goods[id].script and count >= Cart.scripts(ui.state, id) then
         ui.note = count == 0 and "Dafür brauchst du ein Rezept der Klinik." or "Dafür reichen deine Rezepte nicht."
         return
@@ -62,7 +62,7 @@ local function stock(ui, l, site)
         local y = m.y + header + math.floor((i-1)/columns)*height
         local width = i == n and n%2 == 1 and m.w or step-g
         local r = Layout.box(x, y, width, height-g)
-        r.kind, r.id, r.count, r.owned = "stock", id, 1, ui.state[id] ~= nil
+        r.kind, r.id, r.count, r.owned = "stock", id, 1, id == "locker" and ui.state.locker ~= nil
         r.name, r.description, r.price = Market.offer(id)
         l.stock[i] = l:add(r)
     end

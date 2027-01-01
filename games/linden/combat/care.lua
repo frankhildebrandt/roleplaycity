@@ -1,15 +1,6 @@
-local Goods = require("games.linden.economy.goods")
 -- Salve, painkillers and antibiotics from the pharmacy. Bandages belong to first aid. Like the wounds themselves, every
 -- effect ends with the connection.
 local Care = {}
-
--- The remedy an inventory action would use up, or nil for every other article.
-function Care.remedy(player, action)
-    local key = action:match("^quick ([1-8])$")
-    local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
-    local good = id and Goods[id]
-    return good and good.care
-end
 
 -- Nobody wastes a remedy where it cannot work: on healthy skin, on top of another one, as salve in an open wound or where
 -- only the clinic can heal the rest, which is as severe as "floor". A drug works on everybody.

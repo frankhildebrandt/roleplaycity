@@ -95,6 +95,21 @@ for _, shop in ipairs(Night) do
     hour(6)
     for _, door in ipairs(list) do assert(not world.open[door.lockId] and not world.nightly[door.id]) end
     assert(approach(p, front, -inside) and settle(front))
+
+    -- A broken door has no lock for the night until it is repaired. The seal of the police holds inside, outside and by day.
+    world.open[front.brokenId] = true
+    hour(22)
+    assert(not Night.closed(world, shop) and not Places.at(world, p))
+    world.open[front.brokenId] = nil
+    hour(22.1)
+    assert(Night.closed(world, shop))
+    world.open[front.brokenId] = true
+    assert(not approach(q, front, inside))
+    hour(6)
+    assert(Night.closed(world, shop) and not approach(p, front, -inside))
+    world.open[front.lockId], world.open[front.brokenId] = nil, nil
+    hour(7)
+    assert(approach(p, front, -inside) and settle(front))
 end
 
 -- The clock of the running server starts both changes.

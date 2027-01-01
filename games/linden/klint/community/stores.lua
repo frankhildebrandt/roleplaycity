@@ -18,7 +18,7 @@ tailor.maker = "thimble"
 
 local pawn = site("threetides","Three Tides Pawn","Pfandleihe · 45 East Cut Avenue",952,11869)
 pawn.pawn, pawn.till = true, -3
-pawn.stock = {"bat","crowbar","pack"}
+pawn.stock = {"bat","crowbar","pack","briefcase"}
 
 -- The till stands at the prescription counter in the right rear corner.
 local drugs = site("tansy","Tansy Drugs","Drugstore mit Getränketresen · 23 Civic Avenue",533,11965)

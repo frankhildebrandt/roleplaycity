@@ -33,7 +33,7 @@ function Clearance.allowed(world,player,door)
             or Clearance.listed(player) and player.rank~=nil and player.rank.job.base==1 and player.rank:may("doors")
     end
     if door.access=="staff" then return Clearance.staff(player) end
-    if door.access=="apron" and player.z>door.z then return true end
+    if door.access=="apron" then return true end
     return Clearance.listed(player) or Clearance.staff(player)
 end
 

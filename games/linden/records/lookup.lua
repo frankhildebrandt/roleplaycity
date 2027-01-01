@@ -2,6 +2,7 @@
 local Kinds = require("games.linden.records.kinds")
 local Wire = require("games.linden.records.wire")
 local Desk = require("games.linden.records.desk")
+local papers = require("games.linden.police.papers")
 local Lookup = {}
 local limits = {rows = 60, tickets = 20, back = 20}
 
@@ -46,21 +47,10 @@ function Lookup.read(self, player, id)
         table.concat(back, "\t"), unpack(record.values))
 end
 
--- Open warrants by person, so that lists can warn without searching every time.
-local function wanted(self, player)
-    local people = {}
-    for _, record in ipairs(self.store.list) do
-        if record.kind == "warrant" and record.state == 1 and record.subject and Desk.readable(player, record) then
-            people[record.subject] = true
-        end
-    end
-    return people
-end
-
 function Lookup.people(self, player, query)
     if not Wire.optional(query, Kinds.title) then return "invalid" end
     local department, words = player.unit.department, Wire.fold(query)
-    local search, list = wanted(self, player), {}
+    local search, list = Desk.wanted(self, player), {}
     for number, entry in pairs(self.directory.numbers) do
         local person = self.store:person(department, number)
         if entry.name ~= "" and matches(Wire.fold(entry.name .. " " .. number .. " " .. person.marks), words) then
@@ -87,9 +77,10 @@ function Lookup.person(self, player, number)
     local department, found = player.unit.department, {}
     local person = self.store:person(department, number)
     if department == 1 then
+        found = papers(self, number)
         for i, other in ipairs(self.tickets:of(number)) do
             if i > limits.tickets then break end
-            found[i] = "ticket\t" .. Desk.ticket(self, other)
+            found[#found + 1] = "ticket\t" .. Desk.ticket(self, other)
         end
     end
     for i = #self.store.list, 1, -1 do
@@ -97,7 +88,7 @@ function Lookup.person(self, player, number)
         if #found >= limits.rows then break end
         if Desk.readable(player, record) and concerns(record, number) then found[#found + 1] = "record\t" .. Desk.summary(self, record) end
     end
-    local head = Wire.row(number, wanted(self, player)[number] and 1 or 0, person.marks, entry.name)
+    local head = Wire.row(number, Desk.wanted(self, player)[number] and 1 or 0, person.marks, entry.name)
     Desk.rows(self, player, "person", head .. "\n" .. person.notes, found)
 end
 

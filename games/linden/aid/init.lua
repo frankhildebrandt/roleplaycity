@@ -1,5 +1,6 @@
 -- First aid. The server checks every step, counts the time and only tells the clinic what caused an unconsciousness.
 local Bags = require("games.linden.economy.bags")
+local Carried = require("games.linden.economy.carried")
 local Cart = require("games.linden.economy.cart")
 local Measures = require("games.linden.aid.measures")
 local Medics = require("games.linden.aid.medics")
@@ -14,10 +15,6 @@ local Aid = {}
 -- The economy asks this module about bandages, so it can only be loaded later.
 local function service()
     return require("games.linden.economy.service")
-end
-
-local function carried(e, id)
-    return e.pocket[id] and "pocket" or e.pack and e.pack[id] and "pack" or nil
 end
 
 local function unconscious(player) return player.economy.rest > 0 end
@@ -42,16 +39,16 @@ end
 
 function useful.treat(patient) return patient.wounds ~= nil or patient.injury ~= nil and unconscious(patient) end
 
--- Nobody gets a second prescription of a kind as long as the first one is in the bag.
+-- Nobody gets a second prescription of a kind as long as the first one is on the person.
 for _, id in ipairs({"relief", "seeruh", "windstille", "tiefblau"}) do
     useful[id] = function(patient)
-        return not unconscious(patient) and (patient.wounds or 0) >= Wounds.hurt and not carried(patient.economy, Measures[id].grants)
+        return not unconscious(patient) and (patient.wounds or 0) >= Wounds.hurt and not Carried.find(patient.economy, Measures[id].grants)
     end
 end
 
 function useful.germs(patient)
     return not unconscious(patient) and patient.wounds ~= nil and patient.injury ~= nil and patient.injury.lasting ~= nil
-        and not carried(patient.economy, "germscript")
+        and not Carried.find(patient.economy, "germscript")
 end
 
 -- Only somebody on the ground has to be lifted.
@@ -63,7 +60,7 @@ end
 local function state(world, helper, patient, measure)
     if measure.medic and not Medics.is(helper) or not useful[measure.id](patient, world) then return end
     if measure.ward and Stations.at(patient.x, patient.z) ~= 2 then return "ward" end
-    return measure.item and not carried(helper.economy, measure.item) and "item" or "ok"
+    return measure.item and not Carried.find(helper.economy, measure.item) and "item" or "ok"
 end
 
 local function bit(value) return value and 1 or 0 end
@@ -107,7 +104,12 @@ function Aid.stop(exchange, player, reason)
     return true
 end
 
-local function occupied(sim, helper, patient)
+-- Nobody does two things at once, first aid or the work of the police.
+local function occupied(exchange, player)
+    return player.care ~= nil or exchange.police:working(player)
+end
+
+local function treated(sim, helper, patient)
     for _, other in pairs(sim.players) do
         if other ~= helper and other.care and other.care.patient == patient then return true end
     end
@@ -134,21 +136,21 @@ end
 -- Return the reason if the measure cannot start.
 local function start(exchange, player, patient, measure)
     local able = Reach.free(player) or patient and Reach.attends(exchange.sim.world, player, patient)
-    if player.care or not able or player.state.activity then return "busy" end
+    if occupied(exchange, player) or not able or player.state.activity then return "busy" end
     if not patient or not Reach.to(exchange.sim.world, player, patient) then return "far" end
     if measure.id == "look" and not Reach.needs(player, patient) then return "fine" end
-    if occupied(exchange.sim, player, patient) then return "taken" end
+    if treated(exchange.sim, player, patient) then return "taken" end
     local now = state(exchange.sim.world, player, patient, measure)
     if now ~= "ok" then return now or "fine" end
     begin(exchange, player, patient, measure)
 end
 
--- A bandage from the own bag. Nobody can use a defibrillator on themselves.
+-- A bandage for the own wounds. Nobody can use a defibrillator on themselves.
 function Aid.use(exchange, player, id)
-    if id == "defi" then return carried(player.economy, id) and "others" or "missing" end
+    if id == "defi" then return Carried.find(player.economy, id) and "others" or "missing" end
     if id ~= "bandage" then return end
-    if not carried(player.economy, id) then return "missing" end
-    if player.care or not Reach.free(player) then return "busy" end
+    if not Carried.find(player.economy, id) then return "missing" end
+    if occupied(exchange, player) or not Reach.free(player) then return "busy" end
     if not useful.bandage(player) then return "satisfied" end
     begin(exchange, player, player, Measures.bandage)
     return "bandaging"
@@ -193,13 +195,13 @@ function effects.litter(exchange, patient)
     if litter then litters:lay(litter, patient) end
 end
 
--- Take the article out of the bag first. If the profile cannot be written, nothing has happened.
+-- Take the article from wherever it is by now. If the profile cannot be written, nothing has happened.
 local function spend(exchange, player, measure)
     if not measure.spent then return true end
     local draft = Record.decode(Record.encode(player.economy))
-    local bag = carried(draft, measure.item)
-    if not bag then return false end
-    Bags.take(draft, bag, measure.item)
+    local place = Carried.find(draft, measure.item)
+    if not place then return false end
+    Bags.take(place.bag, place.slot, true)
     if not service().commit(exchange.sim, player, draft) then return false end
     exchange.send(player.id, "econ keys " .. player.economy.revision)
     return true
@@ -234,9 +236,13 @@ local function complete(exchange, player, care)
     report(exchange, player, patient, measure.id == "look")
 end
 
+-- Everybody sees the bandage, also on somebody unconscious.
+function Aid.show(player)
+    player.state.dressed = player.injury and player.injury.dressed or nil
+end
+
 -- Any step, blow or phone ends the work, and so does a patient who leaves.
 function Aid.step(exchange, player, move, dt)
-    player.state.dressed = player.injury and player.injury.dressed or nil
     local care = player.care
     if not care then return end
     local patient = care.patient

@@ -16,6 +16,10 @@ Die [Demo](../games/autohaus/init.lua) öffnet zwei lokale Fenster. Auf **B06 Os
 
 Im normalen Spiel steht das Autohaus am **Osttor**. Du erreichst es über **M → Gebäude → Autohaus**. B06 bleibt frei. Die Demo ergänzt elf Kiefern. Beide Standorte nutzen [warmes Licht](../games/linden/placements/lamps.lua) an acht Ringleuchten.
 
+## Auto kaufen
+
+Am Empfang öffnet **E** das Angebot. [Kauf, Schlüssel und Abholung](autos.md#eigenes-auto) funktionieren wie bei den Händlern auf Klint. Die drei Übergabeplätze liegen rechts auf dem Vorplatz.
+
 ## Büro und WC
 
 Hinter dem Empfang geht es links ins **Büro** und rechts ins **WC**. Stell dich direkt vor die Schiebetür, öffne sie mit **E**, geh über die Schwelle und schließe sie mit **E** von innen. Solange jemand in der Öffnung steht, bleibt die Tür offen. Beide Spieler sehen denselben Türzustand.

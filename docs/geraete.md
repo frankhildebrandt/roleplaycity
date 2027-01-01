@@ -55,6 +55,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | App | Das kannst du damit tun |
 | --- | --- |
 | Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
+| Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. |
 | Nash Lens | Kamera. Steckt das Telefon ein und öffnet den Fotomodus wie **F6**. |
 | Novak Time | Wecker nach der Inselzeit, Timer und Stoppuhr. Alle drei laufen weiter, wenn das Telefon in der Tasche steckt. |
 | Mistcast | Himmel über zehn Orten jetzt und bei dir in fünf Minuten. Grundlage sind dieselben Wolkenzellen wie [draußen](wetter.md). Ein Schauer, der erst noch entsteht, fehlt in der Aussicht. |

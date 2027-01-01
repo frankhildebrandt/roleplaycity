@@ -1,8 +1,9 @@
 local Seats = {chairOffset = 0.86}
 local reach, upright = 1.5, math.cos(math.rad(5))
 
-function Seats.add(cell, x, z, yaw)
-    cell.seats[#cell.seats + 1] = {x = cell.x + x, z = cell.z + z, yaw = yaw}
+-- The form names the measures of a seat without a model, see postures/furniture.lua.
+function Seats.add(cell, x, z, yaw, form)
+    cell.seats[#cell.seats + 1] = {x = cell.x + x, z = cell.z + z, yaw = yaw, form = form}
 end
 
 local function occupied(seat, players, body)
@@ -56,7 +57,7 @@ end
 
 function Seats.sit(player, seat)
     player.standing = {x = player.x, z = player.z, yaw = player.yaw}
-    player.state.sitting, player.seatObject = true, seat.object
+    player.state.sitting, player.state.pose, player.seatObject = true, nil, seat.object
     player.x, player.z, player.yaw, player.speed = seat.x, seat.z, seat.yaw, 0
 end
 
@@ -98,7 +99,8 @@ function Seats.stand(player, world, players, radius)
     if world and spot then spot = exit(world, player, players or {}, radius or 0.32) end
     if not spot then return false end
     player.x, player.z, player.yaw = spot.x, spot.z, spot.yaw
-    player.state.sitting, player.standing, player.seatObject = false, nil, nil
+    player.state.sitting, player.state.pose = false, nil
+    player.standing, player.seatObject = nil, nil
     return true
 end
 

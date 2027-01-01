@@ -42,6 +42,7 @@ func main() {
 	}
 	p := publisher{root: "/srv/roleplaycity", key: ed25519.NewKeyFromSeed(seed), auth: github(provider, "https://roleplaycity.hildebrandt.io"), ready: ready}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /deploy", p.offer)
 	mux.HandleFunc("POST /deploy", p.receive)
 	server := &http.Server{Addr: "127.0.0.1:27781", Handler: mux, MaxHeaderBytes: 32768, ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 4 * time.Minute, WriteTimeout: 6 * time.Minute, IdleTimeout: 30 * time.Second}
 	log.Fatal(server.ListenAndServe())

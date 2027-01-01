@@ -51,7 +51,7 @@ void aimed(int i, vec3 n, inout float energy, inout vec3 twin) {
 }
 
 // Share one shadow filter between the two lights. Keep the paired falloff and the order of the colour sums.
-// An odd tail reuses a valid lamp with zero energy.
+// An odd tail reuses a valid lamp with zero energy. People and vehicles cast no shadow on clear glass.
 void lampPair(int a, int b, vec3 n, LampView view, out LampRay first, out LampRay second) {
     bool paired = b != 255;
     if (!paired) b = a;
@@ -68,7 +68,9 @@ void lampPair(int a, int b, vec3 n, LampView view, out LampRay first, out LampRa
         if (!valid[j]) continue;
         int i = j == 0 ? a : b;
         if (shade[j] > 0.0) open[j] = mix(1.0, lampOpen(i, n, d2[j], view), shade[j]);
+#ifndef RPC_PANE
         if (lamp[i].mover >= 0.0 && open[j] > 0.0) open[j] *= moverOpen(i, n, energy[j], view);
+#endif
     }
     vec2 inverseLength = inversesqrt(max(d2, vec2(0.0001)));
     u *= inverseLength.x;

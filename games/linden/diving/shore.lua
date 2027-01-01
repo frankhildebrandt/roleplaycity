@@ -14,14 +14,22 @@ function Shore.base(player, x, z)
     return Water.level(x, z) - player.state.depth - Shore.clearance
 end
 
--- Reuse the normal movement sweep, grid and moving obstacles. Only a swimmer's collision height
--- changes. Vehicles, loads, construction, profile restoration and travel still require dry land.
+-- Reuse the normal movement sweep, grid and moving obstacles. A swimmer moves at a level height until the ground
+-- rises above it, so a cliff stops them like everybody else. Vehicles, loads, construction, profile restoration and
+-- travel still require dry land.
 local function height(view, x, z)
-    if view.swimmer.state.depth then return Shore.base(view.swimmer, x, z) end
-    return Terrain.height(x, z)
+    local ground = Terrain.height(x, z)
+    return view.swimmer.state.depth and math.max(ground, Shore.base(view.swimmer, x, z)) or ground
 end
 
-local water = {blocked = boundary}
+local water = {blocked = boundary, incline = Terrain.incline}
+
+-- Whether the water is shallow enough to stand up, on ground that carries.
+function Shore.footing(world, player)
+    local x, z = player.x, player.z
+    return Water.level(x, z) - world:height(x, z) < Shore.leave and not world:incline(x, z)
+end
+
 function Shore.layer(world, player, floor)
     if floor > Water.lake + 0.9 or world.terrain ~= Terrain or player.state.carry then return world end
     local level = Water.level(player.x, player.z)
@@ -29,7 +37,8 @@ function Shore.layer(world, player, floor)
     if not player.wading then
         player.wading = setmetatable({terrain = water, swimmer = player, height = height}, {__index = world})
     end
-    if floor >= level + 0.5 or (not player.shore and floor > level and not Terrain.blocked(player.x, player.z)) then
+    if (floor >= level + 0.5 or not player.shore and floor > level and not Terrain.blocked(player.x, player.z))
+        and not Terrain.incline(player.x, player.z) then
         local spot = player.shore or {}
         spot.x, spot.z, spot.yaw = player.x, player.z, player.yaw
         player.shore = spot

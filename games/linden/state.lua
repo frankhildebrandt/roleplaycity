@@ -3,6 +3,7 @@ local Look = require("games.linden.character.look")
 local symbols = require("games.linden.symbols")
 local Posture = require("games.linden.posture")
 local Diving = require("games.linden.diving.codec")
+local Gear = require("games.linden.gear")
 local State = {}
 
 -- Preserve every legacy code. Two extra levels use the unused range with a 5 ms wave tick.
@@ -17,7 +18,7 @@ function State.encode(state)
     local stamp = level < floors and ms * floors + level or extra + math.floor((ms+2)/5)*2 + level-floors
     local value = (stamp * modes + state.mode - 1) * 8 + flags
     return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
-        .. symbols[value % 64] .. state.look .. (state.depth and "" or Posture.encode(state)) .. Diving.encode(state)
+        .. symbols[value % 64] .. state.look .. (state.depth and "" or Posture.encode(state)) .. Diving.encode(state) .. Gear.encode(state)
 end
 
 function State.decode(data)
@@ -36,7 +37,8 @@ function State.decode(data)
     if ms > 2000 then return end
     local state = {floor = level, mode = mode, wave = ms / 1000, sitting = sitting,
                    device = device > 0 and device or nil}
-    local look = Diving.read(state, data:sub(4))
+    local body = Gear.read(state, data:sub(4))
+    local look = body and Diving.read(state, body)
     if not look then return end
     local extra
     local mark = look:find(":", 1, true)

@@ -13,7 +13,7 @@ local function draw(b,detail)
     local mesh = {boxes={},count=0}
     local function material(color)
         local layer = color-color%0x1000000
-        assert(layer~=M.pane and layer~=0x18000000 and (not M.isPane(color) or layer==M.glass),b.address)
+        assert(layer~=M.pane and layer~=0x18000000 and (not M.isPane(color) or layer==M.glass or layer==M.lit),b.address)
     end
     function mesh:box(x,y,z,w,h,d,color)
         material(color)
@@ -96,14 +96,21 @@ local function check(b,mesh)
             for _,o in ipairs(home.plans[n].openings) do
                 if o.face==f.name then
                     local height = home.y-b.y+(o.low+o.high)/2
-                    assert(at(side,f.at,o.at,height,f.out)==p.glass,b.address.." window")
+                    assert(at(side,f.at,o.at,height,f.out)==p.lit,b.address.." window")
                     if f.space.kind=="bath" then
                         assert(at(side,f.at,o.at,y+1,f.out)==p.stone,b.address.." bath sill")
                     end
                 end
             end
         end
-        if n>0 then
+        if n>0 and home.form.name=="estate" then
+            for _,e in ipairs(home.plans[n].walls) do
+                if e.kind=="rail" then
+                    local found = at(e.upright or false,e.at,(e.from+e.to)/2,y+home.y-b.y+1.07,e.a and 1 or -1)
+                    assert(found==p.metal,b.address.." railing")
+                end
+            end
+        elseif n>0 then
             local front = home.form.decks[n].z2-0.02
             assert(at(false,front,0,y+home.y-b.y+1.07,1)==p.metal,b.address.." railing")
         end
@@ -121,7 +128,7 @@ local function check(b,mesh)
             assert(at(false,d.z,d.x+d.width/2+0.24,1.3,1)==p.wood,b.address.." door surround")
         end
     end
-    local wing = -home.form.side*(b.w+3.58)/4
+    local wing = home.form.wing.x
     local front = b.d/2-(b.garage and 0 or 0.18)
     assert(at(false,front,wing,1.3,1)==(b.garage and p.metal or p.wood),b.address.." wing")
 end

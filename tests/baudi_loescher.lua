@@ -53,7 +53,7 @@ for _, item in ipairs(world.objects.all) do
         count = count+1
     end
 end
-assert(count == 10)
+assert(count == 11)
 local doors = 0
 for door in pairs(nearby) do
     cross(door)

@@ -1,7 +1,7 @@
 local Panel = require("games.linden.ui.panel")
 local Goods = require("games.linden.economy.goods")
-local Bags = require("games.linden.economy.bags")
 local Items = require("games.linden.economy.ui.items")
+local Luggage = require("games.linden.economy.luggage")
 local Money = require("games.linden.economy.money")
 local icon = require("games.linden.economy.ui.icons")
 local label = Panel.label
@@ -111,12 +111,19 @@ local function payment(ui, l, r, focus, name)
     label(ui.editor.fonts.bold, Money.format(l.total), x+width, r.cy-size*.7, size, mint, width*.39, "right")
 end
 
-local function capacity(fonts, m, size, kind, bag, top)
-    local limit = Bags[kind]
-    local _, types = Bags.load(bag)
-    local title = ("%s · %d/%d Sorten"):format(limit.name, types, limit.columns)
-    label(fonts.bold, title, m.x, m.y+size*top, size, paper, m.w)
-    label(fonts.body, Items.capacity(kind, bag), m.x, m.y+size*(top+1.4), size, soft, m.w)
+-- The pockets and every worn bag, each with what is left of its fields and its weight.
+local function capacity(ui, m, size)
+    local fonts, e, top = ui.editor.fonts, ui.state, 5.2
+    local function line(bag)
+        label(fonts.bold, Luggage[bag.id].name, m.x, m.y+size*top, size, paper, m.w)
+        label(fonts.body, Items.capacity(bag), m.x, m.y+size*(top+1.4), size, soft, m.w)
+        top = top + 3.4
+    end
+    line(e.pocket)
+    for slot = 1, #Luggage.places do
+        local bag = e.worn.slots[slot]
+        if bag and bag.slots then line(bag) end
+    end
 end
 
 return function(ui, l, focus, target)
@@ -131,10 +138,8 @@ return function(ui, l, focus, target)
     balance("Bankkonto", ui.state.bank, size*.62)
     if ui.page.full then
         label(fonts.bold, "Der Einkauf passt nicht.", m.x, m.y+size, size+2, amber, m.w)
-        label(fonts.body, "Prüfe freie Felder, Gewicht und Sorten.", m.x, m.y+size*2.8, size, paper, m.w)
-        capacity(fonts, m, size, "pocket", ui.state.pocket, 5.2)
-        local pack = ui.state.pack or ui.cart.pack and {}
-        if pack then capacity(fonts, m, size, "pack", pack, 8.6) end
+        label(fonts.body, "Prüfe freie Felder, Gewicht und freie Hände.", m.x, m.y+size*2.8, size, paper, m.w)
+        capacity(ui, m, size)
     elseif l.reviewing then
         local title = l.bank and "Wie möchtest du bezahlen?" or "Hier ist nur Barzahlung möglich."
         label(fonts.bold, title, m.x, m.y+size, size+1, paper, m.w)

@@ -2,6 +2,7 @@
 local Needs = require("games.linden.economy.needs")
 local Scene = require("tests.aid.scene")
 local Wounds = require("games.linden.combat.wounds")
+local Kit = require("tests.luggage")
 local s = Scene.new()
 local p, q, f, sim = s.helper, s.patient, s.f, s.sim
 local inbox = f.inbox[q.id]
@@ -67,7 +68,7 @@ assert(q.economy.rest == 0 and q.wounds == Wounds.severe)
 -- The defibrillator wakes at once. It stays in the bag, needs training and somebody unconscious.
 shoot()
 s:place(1)
-p.economy.pocket, p.state.duty = {defi = 1}, nil
+p.economy.pocket, p.state.duty = Kit.fill("pocket", {defi = 1}), nil
 s:send(p, "do defi 2")
 assert(not p.care and s:last(p) == "stop fine")
 s:treat("look")
@@ -76,11 +77,18 @@ p.state.duty = 8
 s:treat("look")
 assert(s:last(p) == "patient 2 0 3 1 0 0 wound 2 0 0 stanch:ok,bandage:item,defi:ok,treat:ward", s:last(p))
 s:treat("stanch")
+-- Everybody sees a bandage on somebody unconscious, too.
+q.injury.dressed = true
+s:run(0.1)
+assert(q.economy.rest > 0 and q.state.dressed)
+q.injury.dressed = nil
+s:run(0.1)
+assert(not q.state.dressed)
 s:send(p, "do defi 2")
 assert(p.state.tend == 1)
 s:run(8.1)
 assert(q.economy.rest == 0 and not q.state.ragdoll and q.wounds == Wounds.severe and not q.injury.bleeding)
-assert(p.economy.pocket.defi == 1 and not inbox.paused and not p.state.tend)
+assert(Kit.count(p.economy.pocket, "defi") == 1 and not inbox.paused and not p.state.tend)
 q.wounds, q.injury, q.state.influence = nil, nil, nil
 s:run(1.5)
 

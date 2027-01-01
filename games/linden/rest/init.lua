@@ -1,6 +1,7 @@
 local Beds = require("games.linden.rest.beds")
 local Levels = require("games.linden.levels")
 local Hotels = require("games.linden.klint.hotels.sites")
+local HomeBeds = require("games.linden.klint.homes.beds")
 local Projects = require("games.linden.klint.projects")
 local Numbers = require("games.linden.aid.litter.numbers")
 local Rest = {}
@@ -9,8 +10,9 @@ local radius, reach = 0.32, 0.85
 function Rest.get(world, id)
     if type(id) ~= "number" then return end
     if id > Numbers.beds then return world and world.litters and world.litters:bed(id) end
-    local guest = world and world.objects and world.objects.hotelBeds
-    return guest and guest[id] or Beds.list(world)[id]
+    local objects = world and world.objects
+    local guest = objects and objects.hotelBeds
+    return guest and guest[id] or objects and HomeBeds.get(objects,id) or Beds.list(world)[id]
 end
 
 -- Trace just above the bedding, including closed doors and privacy screens.
@@ -30,6 +32,7 @@ function Rest.nearest(world, player, players)
     local site,n = Hotels.guest(player)
     local hotel = site and world.objects.hotels and world.objects.hotels[site]
     if not hotel and (state.floor or 0)>2 and not Projects.height(state.floor,player.x,player.z) then return end
+    local beds = hotel and hotel[n] or world.objects and HomeBeds.near(world.objects, player) or Beds.list(world)
     world = Levels.view(world, state.floor)
     local nearest, best = nil, reach^2
     local function consider(bed)
@@ -41,7 +44,7 @@ function Rest.nearest(world, player, players)
             nearest, best = bed, distance
         end
     end
-    for _, bed in ipairs(hotel and hotel[n] or Beds.list(world)) do consider(bed) end
+    for _, bed in ipairs(beds) do consider(bed) end
     for _, bed in ipairs(world.litters and world.litters:beds() or {}) do
         if bed.litter.floor == (state.floor or 0) then consider(bed) end
     end
@@ -114,7 +117,7 @@ function Rest.use(world, player, players)
         player.x, player.z = bed:point(bed:lane(player), 0)
         state.bed, player.yaw = bed.id, bed.yaw
     end
-    player.speed, player.move = 0, nil
+    player.speed, player.move, state.pose = 0, nil, nil
     return true
 end
 

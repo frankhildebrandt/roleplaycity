@@ -33,7 +33,9 @@ Schaufenster, die Zeiten sind dieselben.
 Wer beim Abschließen noch im Laden ist, kommt jederzeit hinaus. Steht jemand in
 der Tür, wird erst danach abgeschlossen. Ein Job mit
 [Recht an der Tür](jobs.md#türen) kann auch nachts aufschließen. Ist die
-Eingangstür offen, bleibt die Klappe bis zum nächsten Abend zu.
+Eingangstür offen, bleibt die Klappe bis zum nächsten Abend zu. Eine
+[aufgebrochene Tür](polizeiarbeit.md#aufgebrochene-türen) bleibt offen, bis sie
+jemand repariert oder die Polizei sie versiegelt.
 
 ## Einbau und Quellen
 

@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local controls = require("games.linden.controls")
 local Input = require("tests.admin.input")
 require("tests.packages.panel")(Input.new())
@@ -26,8 +27,13 @@ ui:step()
 assert(ui.labels["60 FPS   16.7 ms"])
 -- All rows fit below each other in the smallest window.
 ui.view.scene = require("tests.admin.activity_scene")()
+ui.view.players, ui.view.online = {me}, 128
+ui.view.traffic = {host = {traffic = true}, ping = 1234, jitter = 567,
+    rates = {up = 123456, down = 1234567, packetsUp = 300, packetsDown = 1200, snapshots = 30}}
 ui:step()
 assert(ui.labels["Hintergrund"] and ui.labels["Geladen"] and ui.labels["Version"])
+assert(ui.labels["Up 120.6 · Down 1205.6 KB/s · 300 / 1200 Pakete/s"])
+assert(ui.labels["1234 ms · Schwankung 567 ms"] and ui.labels["0 andere · 128 online · 30 Snapshots/s"])
 ui.view.scene = nil
 ui.event = {down = {[key.space]=true, [string.byte("W")]=true}, key=key.space}
 local x, z, up, _, down = controls(ui.view.camera, 1/60, error, me, inbox)
@@ -39,6 +45,7 @@ ui:key(key.f5)
 ui:row(3)
 assert(not me.flight)
 ui:row(5)
+assert(ui.copied:find("Netzwerk  Up 120.6") and ui.copied:find("Ping  1234 ms") and ui.copied:find("Spieler  0 andere"))
 assert(ui.copied:find("Kameraziel XYZ") and ui.copied:find("08:30:00") and ui.copied:find("02:24:32"))
 ui:key(key.tab)
 assert(ui.labels["Mineralwasser"])
@@ -47,14 +54,15 @@ assert(ui.menu.index == 6)
 ui:click(ui.layout.previous)
 ui:step({wheel=-1})
 ui:click(ui.layout.next)
-assert(me.economy.pocket.apple == 1 and inbox.admin.status == "added")
+assert(Kit.count(me.economy.pocket, "apple") == 1 and inbox.admin.status == "added")
 ui:click(ui.layout.previous)
 assert(ui.layout.page == ui.layout.pages and ui.labels["Fachschlüssel"])
-local backpack = #ui.menu.list - 1
+local backpack = require("games.linden.economy.goods").pack.index
 assert(ui.menu.list[backpack].id == "pack")
+while ui.menu.index > backpack do ui:click(ui.layout.previous) end
 ui:row(backpack - ui.menu.index + 1)
 ui:key(key.enter)
-assert(me.economy.pack)
+assert(Kit.worn(me.economy, "back").id == "pack")
 ui:tab(3)
 local balance, sent = me.economy.cash, ui.sent
 ui:type("10000,01")

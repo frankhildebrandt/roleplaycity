@@ -1,3 +1,4 @@
+local Gear = require("games.linden.gear")
 local Hold = require("games.linden.props.hold")
 local Solver = require("games.linden.props.solver")
 local Acts = require("games.linden.activities")
@@ -71,7 +72,7 @@ function Props:use(player)
         hold.lowering = true
     else
         hold = pickup(self, player)
-        if not hold then return false end
+        if not hold or Gear.hinders(self.world, player) then return false end
         self.holds[player] = hold
         local body = hold.body
         self.solver:detach(body.id)

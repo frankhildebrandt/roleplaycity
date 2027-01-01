@@ -127,7 +127,7 @@ local function replication()
     local users, sent = {{x=0,z=0}}, {}
     local function send(id, data, reliable)
         assert(reliable and data:sub(1,5) == "obj G" and #data <= 1024)
-        assert((#data - #("obj G" .. data:match("^obj G(%d+ %+?)"))) % (Tuning.width+2) == 0)
+        assert((#data - #("obj G" .. data:match("^obj G(%d+ )"))) % (Tuning.width+3) == 0)
         sent[#sent+1] = data
     end
     sender:step(0,users,error)

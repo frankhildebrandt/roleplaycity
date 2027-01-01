@@ -1,5 +1,6 @@
 -- The hint at somebody who needs help, the progress of a measure and its result.
 local Gamepad = require("games.linden.gamepad")
+local Handle = require("games.linden.handle")
 local Panel = require("games.linden.ui.panel")
 local Reach = require("games.linden.aid.reach")
 local stretcher = require("games.linden.aid.litter.prompt")
@@ -27,12 +28,13 @@ function Prompt.draw(view, fonts)
     end
     if note and note.untilTime > now then return box(fonts, note.text, 0xffdc92) end
     inbox.aidNote = nil
-    if view.world and view.players and Reach.find(view.world, me, view.players) then
-        local seated = me.state.car ~= nil
+    local seated = me.state.car ~= nil
+    if seated and view.world and Reach.find(view.world, me, view.players or {}) or Handle.at(view) == "aid" then
         local button = Gamepad.used() and (seated and "X" or "B") or seated and "E" or "F"
         return box(fonts, button .. "   ·   Erste Hilfe", 0xffc16a)
     end
-    local litter = stretcher(view)
+    local litter, full = stretcher(view)
+    if full then return box(fonts, litter .. "   ·   Hände voll", 0xffc16a) end
     if litter then return box(fonts, (Gamepad.used() and "X" or "E") .. "   ·   " .. litter, 0xffc16a) end
 end
 

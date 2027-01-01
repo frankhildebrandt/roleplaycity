@@ -4,6 +4,7 @@ local Holdings = require("tests.holdings")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Wounds = require("games.linden.combat.wounds")
+local Kit = require("tests.luggage")
 local address = "127.0.0.1"
 local server = Server.new(Game, {host = address, port = 0})
 local function connect(name) return Session.new(Game, {host = address, port = server.host:port(), name = name}) end
@@ -36,7 +37,7 @@ end
 
 await(function() return a.count == 2 and b.count == 2 end, "both clients see each other")
 local medic, patient = admit(a, "Nora", 80), admit(b, "Emil", 79)
-medic.economy.pocket, medic.state.duty = {defi = 1}, 8
+medic.economy.pocket, medic.state.duty = Kit.fill("pocket", {defi = 1}), 8
 for _ = 1, 2 do Wounds.inflict(server.sim.service, patient, 50, "shot") end
 await(function() return b.inbox.paused and b.inbox.rise and a.players[b.id].state.ragdoll end, "the collapse")
 a:action("app aid look " .. b.id)
@@ -47,6 +48,6 @@ a:action("app aid do defi " .. b.id)
 await(function() return b.inbox.aid and b.inbox.aid.patient end, "the message to the patient")
 await(function() return not b.inbox.paused and not a.players[b.id].state.ragdoll end, "the revival", 11)
 await(function() return not a.inbox.aid and not b.players[a.id].state.tend end, "the end of the measure")
-assert(patient.economy.rest == 0 and patient.wounds == Wounds.severe and medic.economy.pocket.defi == 1)
+assert(patient.economy.rest == 0 and patient.wounds == Wounds.severe and Kit.count(medic.economy.pocket, "defi") == 1)
 b:close("Test complete")
 a:close("Test complete")
