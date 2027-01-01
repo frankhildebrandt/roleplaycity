@@ -62,6 +62,23 @@ Die mittlere Bildzeit stieg im Forst um 0,18 ms und bei 64 Rollenlooks um
 1,04 ms. Die langsamsten 1 % der Bilder wurden in beiden Szenen schneller.
 Der Vergleich entstand vor der Anpassung der offenen Jacken.
 
+## Glaswand im Motorradladen
+
+Highside Cycles brauchte nach der Einrichtung deutlich länger als die baugleiche, fast leere Halle von Halcyon. Teuer war vor allem die Glaswand zur Werkstatt: Jede Scheibe rechnete für alle Lampen im Umkreis die weichen Ränder, Kontaktschatten und Schatten der Figuren, obwohl davon nur eine blasse Spiegelung bleibt. Seit sie je Lampe einmal vergleicht, sinkt die Zeit beim Umschauen.
+
+Gemessen auf dem M5 Pro mit Metal bei 2.560 × 1.600 Pixeln und Grafikstufe 3. Die Werte in Millisekunden sind Mediane aus vier Runden in der Reihenfolge alt, neu, neu, alt.
+
+| Ort und Blick | Alt | Neu |
+| --- | ---: | ---: |
+| Highside, Halle, Tag, Stand | 16,9 | 16,8 |
+| Highside, Halle, Tag, Drehung | 22,6 | 20,7 |
+| Highside, Halle, Nacht, Stand | 17,3 | 17,5 |
+| Highside, Halle, Nacht, Drehung | 23,5 | 21,7 |
+| Halcyon, Halle, Tag, Drehung | 16,2 | 15,6 |
+| Halcyon, Halle, Nacht, Drehung | 17,9 | 17,1 |
+
+In acht Blickrichtungen wichen höchstens 0,006 % der Bildpunkte um mehr als 2 von 255 Stufen ab. Von der übrigen Zeit entfallen rund 2 ms auf die 18 kleinen Lampen der Einrichtung. Die Dreiecke der Möbel fallen kaum ins Gewicht.
+
 ## Nachmessen
 
 Die [Fahrt](../tests/stream_drive.lua) folgt festen Punkten in Stadt und Forst, jeweils beim ersten Besuch und auf der Wiederholung. Für jede Fahrt setzt sie Auto, Gang, Federung und seitliche Drift zurück und vergleicht in jedem Schritt die Strecke und die Kameraposition. Die [Figurenprobe](../tests/crowd_drive.lua) bewegt die Kamera bei Baudi 08 um lokal simulierte Personen auf acht Ringen. Sie öffnet keine Netzwerkverbindungen. Mit `roles` tragen die Gäste abwechselnd die komplette Rollengalerie auf beiden Körpermodellen. Die Bildfolge mit `capture` dient der Sichtprüfung und geht nie in die Zeitmessung ein. Der [Ortsvergleich](../tests/render_timing.lua) deckt auch Regen am Kai, die Straße bei Nacht und die Halle ab. Für einen direkten Vergleich die gleichen Messskripte in beiden Ständen verwenden und Hintergrundlast niedrig halten.

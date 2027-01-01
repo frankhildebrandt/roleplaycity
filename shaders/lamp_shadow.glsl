@@ -103,6 +103,7 @@ float lampCube(vec3 ray, vec2 tile, float texel, bool fine, float tent) {
 
 // Keep the ray camera-relative in large towns. Fade results, never comparison depths, as the eye moves.
 // A tilted receiver needs the span of a texel along both transverse axes, including both faces at a seam.
+// Clear glass returns only a few per cent of a lamp, so a pane makes do with the plain comparison.
 float lampOpen(int i, vec3 n, float d2, LampView view) {
     vec3 ray = (origin - lamp[i].position) + offset;
     vec3 size = abs(ray);
@@ -110,6 +111,10 @@ float lampOpen(int i, vec3 n, float d2, LampView view) {
     if (depth <= 0.5 || lamp[i].place < 0.0) return 1.0;
     vec2 tile = vec2(mod(lamp[i].place, lampTiles), floor(lamp[i].place / lampTiles));
     float span = 2.0 * depth * view.texel;
+#ifdef RPC_PANE
+    float lift = max(0.03 + 0.02 * depth, view.reduced ? 1.55 * span : 0.0);
+    return lampCube(ray + n * lift, tile, view.texel, false, 0.0);
+#else
     float range2 = max(view.eye2, d2);
     float fine = 0.0;
     const float limit = 3.5 * 3.5;
@@ -127,4 +132,5 @@ float lampOpen(int i, vec3 n, float d2, LampView view) {
     vec3 across = 1.0 - smoothstep(0.0, 4.0 * span, size - max(size.yzx, size.zxy));
     float bias = 0.001 + span * (0.3 + dot(across, abs(n)));
     return mix(open, lampCube(ray + n * bias, tile, view.texel, true, 0.0), fine);
+#endif
 }
