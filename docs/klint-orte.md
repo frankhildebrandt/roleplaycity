@@ -47,7 +47,9 @@ In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 
 ## Öffentliche Gebäude
 
-Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notaufnahme, OP, Intensivstation, Pflege und Verwaltung. Am Haus liegen 24 Stellplätze. Das dreigeschossige Rathaus liegt in 14 Civic Avenue und das dreigeschossige Gericht mit seinem Säulenportal in Haus 27. Im ersten Stock liegt der große Saal, im zweiten Courtroom 2 mit Bibliothek und Richterzimmer. Aus dem Zellentrakt führt eine eigene Treppe bis an beide Anklagebänke, die Türen dort öffnet nur die Polizei im Dienst. In 1 Chain Street hat die Unterkunft Casa del Sol 16 Betten.
+Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notaufnahme, OP, Intensivstation, Pflege und Personaletage. Ein Bettenaufzug verbindet alle Ebenen. Am Haus liegen 24 Stellplätze. Das dreigeschossige Rathaus liegt in 14 Civic Avenue und das dreigeschossige Gericht mit seinem Säulenportal in Haus 27. Im ersten Stock liegt der große Saal, im zweiten Courtroom 2 mit Bibliothek und Richterzimmer. Aus dem Zellentrakt führt eine eigene Treppe bis an beide Anklagebänke, die Türen dort öffnet nur die Polizei im Dienst. In 1 Chain Street hat die Unterkunft Casa del Sol 16 Betten.
+
+Die oberste Ebene des Krankenhauses gehört dem Personal: Medikamentenlager, Labor, Besprechung, Büros, Umkleide, Pausenraum und Bereitschaftszimmer mit vier Betten. Treppen und Aufzug enden dort in Vorräumen. Die roten Türen dahinter öffnen in beide Richtungen nur Leute aus einem Klinikberuf mit dem Recht `doors`, auch außer Dienst, und das Serverteam. Wer mitgenommen wird, geht durch die offene Tür, danach fällt sie zu. Ist niemand online, der öffnen darf, lassen sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/hospital/clearance.lua).
 
 St. Ansgar steht in 35 East Cut Avenue, die Ashbank Mosque in 31 Civic Avenue und die Blackwater Synagogue in 15 Blackwater Boulevard.
 

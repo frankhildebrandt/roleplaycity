@@ -4,5 +4,5 @@ return {
     {"Critical Care",0x366184},
     {"Surgical Aftercare",0x52724e},
     {"Internal Medicine",0x896445},
-    {"Administration",0x725376},
+    {"Staff  /  Administration",0x725376},
 }

@@ -34,6 +34,7 @@ end
 local function doors(world)
     local count,seen = 0,{}
     local p = Game.spawn(1,"Jules")
+    p.teamRoles = {team=true}
     for _,d in ipairs(world.objects.klintDoors) do
         if d.id>=16100000 and d.id<16110000 then
             assert(not seen[d.id])
@@ -53,7 +54,7 @@ local function doors(world)
             Game.updateDoors(world,{},1,Game.radius)
         end
     end
-    assert(count==104,count)
+    assert(count==107,count)
 end
 
 -- Ride to every storey and leave the car on the last one.

@@ -63,7 +63,8 @@ function Build:install(objects)
     end
     for i,p in ipairs(self.doors) do
         Sliding.install(objects,Sliding.new({x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,floor=n,
-            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style~="privacy"}))
+            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style~="privacy",
+            access=p.style=="staff" and "clinic" or nil}))
     end
 end
 

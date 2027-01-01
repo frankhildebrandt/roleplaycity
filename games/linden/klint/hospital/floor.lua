@@ -1,3 +1,4 @@
+local Site = require("games.linden.klint.hospital.site")
 local C = require("games.linden.klint.hospital.clinical")
 local S = require("games.linden.klint.hospital.support")
 local Mount = require("games.linden.klint.hospital.mount")
@@ -5,10 +6,11 @@ local Storeys = require("games.linden.klint.hospital.storeys")
 local Lift = require("games.linden.klint.hospital.lift")
 local OnCall = require("games.linden.klint.hospital.oncall")
 local wall = require("games.linden.klint.hospital.partition")
+local Medication = require("games.linden.klint.hospital.medication")
 local station = require("games.linden.klint.hospital.station")
 local Furnish = require("games.linden.klint.hospital.furnish")
-local Rail = require("games.linden.klint.fitout.rail")
-local white,steel = 0xe9e6da,0xa9b0ae
+local doorway = require("games.linden.klint.hospital.doorway")
+local Lock = require("games.linden.klint.hospital.lock")
 local rooms = {
     [0]={{"CT",C.scan},{"Trauma 1",C.theatre},{"Trauma 2",C.exam},{"X-Ray",C.radiology},
         {"Triage",C.exam},{"Exam",C.exam}},
@@ -20,36 +22,9 @@ local rooms = {
         {"Rehab",C.therapy},{"Discharge",S.meeting}},
     {{"Dialysis",C.infusion},{"Infusion",C.infusion},{"Blood lab",C.lab},{"Imaging",C.scan},
         {"Physio",C.therapy},{"Rehab",C.therapy}},
-    {{"Planning",S.meeting},{"Conference",S.meeting},{"Training",S.meeting},{"Board",S.meeting},
+    {{"Medication",Medication},{"Laboratory",C.lab},{"Training",S.meeting},{"Board",S.meeting},
         {"Staff room",S.pantry},{"On call",OnCall.furnish}},
 }
-
--- The name faces the corridor above a steel frame. Cap rails run from the frame to the next corner.
-local function doorway(b,x,z,length,yaw,name,private)
-    local side = math.abs(yaw)==90
-    local width = private and 1.52 or 2.12
-    local segment = (length-width)/2
-    local u,v = math.sin(math.rad(yaw)),math.cos(math.rad(yaw))
-    local dir = side and u or v
-    local line,at = side and x or z,side and z or x
-    for s=-1,1,2 do
-        local middle = at+s*(segment+width)/2
-        if side then wall(b,x,middle,0.18,segment) else wall(b,middle,z,segment,0.18) end
-        if segment>1 then
-            Rail(b,side,line+dir*0.09,middle-segment/2+0.14,middle+segment/2-0.14,dir,b.color)
-        end
-        b:box(x+(side and 0 or s*width/2),1.24,z+(side and s*width/2 or 0),0.07,2.48,0.25,steel,yaw)
-    end
-    if not private then
-        local w = at+dir*(width/2+0.5)
-        b:prop("krankenhaus_spender",side and line+dir*0.1 or w,side and w or line+dir*0.1,yaw,1.27)
-    end
-    b:door(x,z,width,yaw,private and "privacy" or "clinic")
-    b:wall(x,3.21,z,side and 0.18 or width,1.5,side and width or 0.18,white)
-    b:box(x,2.5,z,width+0.07,0.07,0.25,steel,yaw)
-    b:box(x+u*0.11,2.76,z+v*0.11,width+0.07,0.36,0.05,b.color,yaw)
-    b:sign(name,x+u*0.139,2.76,z+v*0.139,math.min(0.19,1.75*width/#name),yaw)
-end
 
 -- A pair of troffers sits flush in the ceiling grid.
 local function lamp(b,x,z,power)
@@ -65,7 +40,7 @@ local function ends(b,plan)
         local south = i>4
         local z = south and 40 or 5
         local room = plan[i]
-        doorway(b,x,south and 35 or 10,r[2]-r[1],south and 180 or 0,room[1])
+        doorway(b,x,south and 35 or 10,r[2]-r[1],south and 180 or 0,room[1],"clinic")
         if r[2]<48 and r[2]~=20 then wall(b,r[2],z,0.18,10) end
         lamp(b,x,z)
         local side = i%2==1 and 1 or -1
@@ -73,8 +48,8 @@ local function ends(b,plan)
     end
     lamp(b,23,5)
     if b.floor==0 then
-        doorway(b,20,5,10,90,"Trauma 1")
-        doorway(b,26,5,10,-90,"Trauma 2")
+        doorway(b,20,5,10,90,"Trauma 1","clinic")
+        doorway(b,26,5,10,-90,"Trauma 2","clinic")
         for s=-1,1,2 do b:prop("krankenhaus_spender",23+2.89*s,7.6,-s*90,1.27) end
     else
         for _,x in ipairs({20,26}) do wall(b,x,5,0.18,10) end
@@ -86,7 +61,7 @@ end
 local function wings(b)
     local west = {{"Office",S.office},{"Consult",S.meeting},{"Lockers",S.locker}}
     local east = {{"Family",S.lounge},{"Laboratory",C.lab},{"Break room",S.pantry}}
-    if b.floor==5 then
+    if b.floor==Site.top then
         west[1][1] = "Director"
         east = {{"Finance",S.office},{"Records",S.office},{"Personnel",S.office}}
     end
@@ -94,7 +69,7 @@ local function wings(b)
         local z = (r[1]+r[2])/2
         for _,x in ipairs({5,43}) do
             local room = x==5 and west[i] or east[i]
-            doorway(b,x==5 and 10 or 38,z,r[2]-r[1],x==5 and 90 or -90,room[1],room[2]~=C.lab)
+            doorway(b,x==5 and 10 or 38,z,r[2]-r[1],x==5 and 90 or -90,room[1],room[2]==C.lab and "clinic" or "privacy")
             if i==1 then wall(b,x,r[1],10,0.18) end
             wall(b,x,r[2],10,0.18)
             lamp(b,x,z)
@@ -112,7 +87,7 @@ return function(b)
     wall(b,24,21,12,0.18)
     for i,name in ipairs({"WC","WC  /  Accessible","Staff WC"}) do
         local x = 16+i*4
-        doorway(b,x,16,4,180,name,true)
+        doorway(b,x,16,4,180,name,"privacy")
         S.washroom(b,x)
     end
     b:box(24,2.45,21.13,9.3,1.26,0.15,b.color)
@@ -137,7 +112,7 @@ return function(b)
         -- Keep the inpatient rooms on the storeys supported by the rest interaction.
         wall(b,35,40,0.18,10)
         for i,x in ipairs({28.5,41.5}) do
-            doorway(b,x,35,13,180,(b.floor==1 and "Surgical " or "Medical ")..i)
+            doorway(b,x,35,13,180,(b.floor==1 and "Surgical " or "Medical ")..i,"clinic")
             C.ward(b,x,40,Mount.new(b,i==1 and 34.9 or 35.1,40,i==1 and -90 or 90))
         end
     else
@@ -147,4 +122,5 @@ return function(b)
     end
     Furnish.waiting(b)
     Lift.build(b)
+    if b.floor==Site.top then Lock.build(b) end
 end

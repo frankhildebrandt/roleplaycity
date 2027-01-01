@@ -1,7 +1,7 @@
 local Site = {
     x=633,z=11814, pitch=4.2, top=5,
     cores={14,34}, start=16, turn=21, back=23.5, width=2, steps=14,
-    lift={x=34,z=25.6},
+    lift={x=34,z=25.6}, lock={stairs=13.6,lift=30.6,half=1.62},
 }
 
 function Site.lot(x,z)
@@ -51,6 +51,16 @@ function Site.ground(x,z)
     if x>=606 and x<=690 and (math.abs(z-11805)<4 or x<611 and math.abs(z-11842)<4) then
         return 0.03
     end
+end
+
+-- The top storey belongs to the staff. Visitors only reach the lobbies in front of its stairs and its lift.
+function Site.internal(level,x,z)
+    if level~=Site.top or not Site.inside(x,z) then return false end
+    local u,v = x-Site.x,z-Site.z
+    for _,axis in ipairs(Site.cores) do
+        if math.abs(u-axis)<=Site.width and v>=Site.lock.stairs and v<=Site.back then return false end
+    end
+    return math.abs(u-Site.lift.x)>Site.lock.half or v<Site.back or v>Site.lock.lift
 end
 
 function Site.advance(player,previousZ)

@@ -6,6 +6,7 @@ local houses = require("games.linden.island.neighbours")
 local Walkways = require("games.linden.walkways.plan")
 local Seats = require("games.linden.seats")
 local Arrivals = require("games.linden.klint.airport.arrivals")
+local Clinic = require("games.linden.klint.hospital.site")
 
 -- From the middle floor both the ascending and descending stair lanes are active.
 local function onStairs(view, x, z)
@@ -66,8 +67,9 @@ local function place(world, player, players, point, floor, radius)
     player.state.floor = floor
     local peers = Levels.peers(player, players)
     local zone = Arrivals.zone(point.x, point.z)
+    local internal = Clinic.internal(floor, point.x, point.z)
     local function stand(x, z)
-        if Arrivals.zone(x, z) ~= zone then return end
+        if Arrivals.zone(x, z) ~= zone or Clinic.internal(floor, x, z) ~= internal then return end
         if floor == 0 and view.vehicles and view.vehicles:blocked(x, z, radius) then return end
         if view.occupants and view.occupants:occupied(player, x, z, view:height(x, z), radius) then return end
         if view:blocked(x, z, radius) or not supported(view, x, z) or not vacant(peers, x, z, radius) then return end
