@@ -7,6 +7,8 @@ local Files = require("tests.database_records")
 local Garage = require("tests.database_garage")
 local Jobs = require("tests.database_jobs")
 local Police = require("tests.database_police")
+local Cars = require("tests.database_cars")
+local Towing = require("tests.database_towing")
 local History = require("games.linden.social.history")
 local Consent = require("games.linden.character.consent")
 
@@ -123,6 +125,7 @@ assert(count("phones") == 2 and again.numbers[fresh.number].name == "Emil" and c
 
 Files(last)
 Garage(last)
+Cars(last)
 Jobs(last)
 Police.keep(last)
 
@@ -151,5 +154,7 @@ last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_tes
 Police.restart(connect)
 last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
 Arrest(connect)
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Towing(connect)
 last:read("DROP SCHEMA roleplaycity_test CASCADE")
 print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, police, reset, migration and lost connection passed")

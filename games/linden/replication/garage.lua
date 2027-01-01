@@ -4,7 +4,7 @@ local Condition = require("games.linden.replication.condition")
 local Doors = require("games.linden.vehicles.doors")
 local Garage = {}
 local travel = 3
-local head = Tuning.width + 2                        -- the slot, the code and the roof
+local head = Tuning.width + 3                        -- the number, the code and the roof
 local tail = Condition.width + 2                      -- the condition and two symbols for up to six doors
 local most = math.floor((1024 - 24) / (head + tail))
 
@@ -19,11 +19,11 @@ end
 local function row(car, tick)
     local phase = car.changedAt and math.min(1, (tick - car.changedAt) / (60*travel)) or 1
     local roof = car.open and 32 + math.floor(phase * 31 + 0.5) or math.floor((1 - phase) * 31 + 0.5)
-    return symbols[car.id % 64] .. Tuning.pad(car.code) .. symbols[roof]
+    return symbols[math.floor(car.id / 64)] .. symbols[car.id % 64] .. Tuning.pad(car.code) .. symbols[roof]
 end
 
 -- Keep the common motion packet untouched. Only a joining observer needs intermediate roof positions.
-local function packet(tick, cars, page)
+local function packet(tick, cars)
     local rows, extended = {}, false
     for _, car in ipairs(cars) do
         if Condition.sample(car) ~= Condition.new or (car.doors or 0) > 0 then extended = true break end
@@ -35,24 +35,23 @@ local function packet(tick, cars, page)
             rows[i] = rows[i] .. Condition.write(Condition.sample(car)) .. symbols[math.floor(doors / 64)] .. symbols[doors % 64]
         end
     end
-    return "obj G" .. tick .. (page == 1 and " +" or " ") .. (extended and "!" or "") .. table.concat(rows)
+    return "obj G" .. tick .. " " .. (extended and "!" or "") .. table.concat(rows)
 end
 
--- Keep both the six-bit vehicle slot and the 1024-byte datagram limit even at full occupancy.
+-- Keep the 1024-byte datagram limit even at full occupancy.
 local function add(pages, car)
-    local page = math.floor(car.id / 64)
     local last = pages[#pages]
-    if not last or last.page ~= page or #last.cars == most then
-        last = {page = page, cars = {}}
+    if not last or #last == most then
+        last = {}
         pages[#pages+1] = last
     end
-    table.insert(last.cars, car)
+    last[#last+1] = car
 end
 
 local function packets(tick, pages)
     if not pages then return end
     local result = {}
-    for _, part in ipairs(pages) do result[#result+1] = packet(tick, part.cars, part.page) end
+    for _, cars in ipairs(pages) do result[#result+1] = packet(tick, cars) end
     return result
 end
 
@@ -98,14 +97,13 @@ end
 
 function Garage.receive(receiver, data)
     if #data > 1024 then return false end
-    local tick, page, tag, rows = data:match("^obj G(%d+) (%+?)(!?)([%w_%-]+)$")
-    local offset = page == "+" and 64 or 0
+    local tick, tag, rows = data:match("^obj G(%d+) (!?)([%w_%-]+)$")
     local width = head + (tag == "!" and tail or 0)
     if not tick or #tick > 12 or #rows % width ~= 0 then return false end
     local updates = {}
     for i = 1, #rows, width do
-        local car = receiver.cars[offset + symbols.index[rows:byte(i)]]
-        local code, roof = Tuning.trim(rows:sub(i+1, i+Tuning.width)), symbols.index[rows:byte(i+head-1)]
+        local car = receiver.cars[64 * symbols.index[rows:byte(i)] + symbols.index[rows:byte(i+1)]]
+        local code, roof = Tuning.trim(rows:sub(i+2, i+Tuning.width+1)), symbols.index[rows:byte(i+head-1)]
         if not car or updates[car] or not Tuning.decode(car.spec, code)
             or not roof or roof > 0 and not car.spec.roof then return false end
         local condition, doors = Condition.new, 0

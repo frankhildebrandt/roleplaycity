@@ -75,9 +75,10 @@ local function slow(car)
     return math.abs(car.speed) < 1 and not Fleet.sliding(car)
 end
 
--- Nobody but its keeper drives a rented car, and nobody outside of the job drives one of its pool.
+-- Nobody but its keeper drives a rented car, nobody outside of the job drives one of its pool, and nobody drives a private
+-- car without its key.
 local function entitled(car, player)
-    return (not car.keeper or car.keeper == player) and Shift.drives(car, player)
+    return (not car.keeper or car.keeper == player) and Shift.drives(car, player) and (not car.plate or Locks.holds(car, player))
 end
 
 -- Which seat a player next to the car gets: the wheel if it is free, otherwise the next door. Nobody boards a car that

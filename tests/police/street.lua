@@ -3,6 +3,7 @@ local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Impound = require("games.linden.police.impound")
 local Fleet = require("games.linden.admin.fleet")
+local Registration = require("games.linden.vehicles.registration")
 local s = Scene.new()
 local sim, f, chief, officer, ben, ida = s.sim, s.f, s.chief, s.officer, s.ben, s.ida
 local police, world = s.police, sim.world
@@ -70,7 +71,7 @@ s:accepted(chief, "tow")
 assert(s:answer(chief, "task")[1] == "task tow 6")
 f.sent = {}
 s:run(6.2)
-assert(s:answer(chief, "towed")[1] == "towed LH-01 Hof am Autohaus" and s:answer(chief, "done"))
+assert(s:answer(chief, "towed")[1] == "towed " .. Registration.of(1) .. "\tHof am Autohaus" and s:answer(chief, "done"))
 assert(car.impound and car.locked and (car.x - 277.6)^2 + (car.z + 18.4)^2 < 0.01)
 s:put(chief, car.x, car.z - 2)
 car.holder, chief.keyed = chief, car

@@ -163,6 +163,9 @@ if arg[2] == "dances" then return require("tests.dance_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
+if arg[2] == "ownership" then return require("tests.ownership_graphics") end
+if arg[2] == "berth" then return require("tests.berth_graphics") end
+if arg[2] == "impound" then return require("tests.impound_graphics") end
 if arg[2] == "files" then return require("tests.files_graphics") end
 if arg[2] == "tiefgang" then return require("tests.tiefgang_graphics") end
 if arg[2] == "jobs" then return require("tests.jobs_graphics") end

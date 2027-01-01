@@ -224,7 +224,7 @@ test.shift(guest)
 client.world.exchange.hotline:update()
 press(key.escape)
 
-inbox:receive("econ state ready - " .. require("games.linden.economy.record").encode(require("games.linden.economy.record").new()))
+inbox:receive("econ state ready - " .. require("games.linden.economy.record").encode(require("games.linden.economy.record").new()) .. " -")
 press(p)
 app("bank", "app-bank")
 click("@choose")

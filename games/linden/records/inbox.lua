@@ -15,6 +15,7 @@ Files.reasons = {
     self = "Dir selbst kannst du nichts ausstellen.", wait = "Bitte kurz warten.",
     owner = "Die Person muss vor dir stehen.", full = "In den Taschen ist kein Platz.",
     error = "Speichern fehlgeschlagen. Nichts geändert.",
+    away = "Der Wagen steht nicht mehr in deiner Nähe.", occupied = "Erst müssen alle aussteigen.",
 }
 
 local function since(age)
@@ -164,6 +165,17 @@ function actions.jail(files, lines)
     answer(files, "jail", "jail", {rows = rows(lines, ticket)})
 end
 
+function actions.yard(files, lines)
+    local data = {near = {}, held = {}, at = clock.now()}
+    for _, line in ipairs(lines) do
+        local plate, kind, meters, reason, locked, number, owner = unpack(Wire.split(line, "\t"))
+        local car = {plate = plate, kind = tonumber(kind), meters = meters, reason = reason, locked = locked == "1",
+                     number = number, owner = owner}
+        table.insert(reason == "" and data.near or data.held, car)
+    end
+    answer(files, "yard", "yard", data)
+end
+
 function actions.calls(files, lines)
     local number = table.remove(lines, 1)
     answer(files, "calls", "calls " .. number, {rows = rows(lines, function(line)
@@ -190,6 +202,7 @@ end
 -- These answers move the tablet to another page. The app picks them up when it draws.
 function actions.saved(files, lines) files.outcome = {saved = tonumber(lines[1])} end
 function actions.deleted(files, lines) files.outcome = {deleted = tonumber(lines[1])} end
+function actions.towed(files, lines) files.outcome = {towed = lines[1]} end
 function actions.issued(files, lines) files.outcome = {issued = lines[1]} end
 
 function actions.refused(files, lines)

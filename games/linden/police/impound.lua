@@ -1,5 +1,6 @@
 -- Towed cars stand locked in a yard until the police releases them: in Klint behind the fence of Hookline Recovery, in
--- Lindenholm on the strip beside the dealer. They wait there without an officer and after a restart.
+-- Lindenholm on the strip beside the dealer. They wait there without an officer and after a restart. Private cars never come
+-- here, they have a yard and a fee of their own in games.linden.ownership.impound.
 local Fleet = require("games.linden.admin.fleet")
 local Reach = require("games.linden.garage.reach")
 local Shift = require("games.linden.jobs.shift")
@@ -11,12 +12,10 @@ Impound.__index = Impound
 local function klint()
     local site = Sites[2]
     local yard = {name = site.name, bays = {}}
-    for side = -1, 1, 2 do
-        -- Old tyres take the last place on the far side.
-        for i = 0, side < 0 and 5 or 4 do
-            local x, z = Sites.point(site, 31 * side, -10.9 - 3.95 * i)
-            yard.bays[#yard.bays + 1] = {x = x, z = z, yaw = site.yaw - side * math.pi / 2}
-        end
+    -- The fence on the other side belongs to the private cars.
+    for i = 0, 5 do
+        local x, z = Sites.point(site, -31, -10.9 - 3.95 * i)
+        yard.bays[i + 1] = {x = x, z = z, yaw = site.yaw + math.pi / 2}
     end
     return yard
 end
@@ -33,13 +32,9 @@ function Impound.yard(z)
     return Impound.yards[z > 10000 and 2 or 1]
 end
 
-function Impound.plate(car)
-    return ("LH-%02d"):format(car.id)
-end
-
 -- Whether a car stands in a bay. A client sees no more of a towed car than that and its lock.
 function Impound.parked(car)
-    if not car.locked then return false end
+    if not car.locked or car.plate then return false end
     for _, bay in ipairs(Impound.yard(car.z).bays) do
         if (car.x - bay.x)^2 + (car.z - bay.z)^2 < 1 then return true end
     end

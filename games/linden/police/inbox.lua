@@ -133,7 +133,7 @@ function actions.done(inbox) inbox.police.task = nil end
 function actions.packed(inbox, lines) inbox.police:say("Gesichert: " .. lines[1]) end
 
 function actions.towed(inbox, lines)
-    local plate, yard = (lines[1] or ""):match("^(%S+) (.+)$")
+    local plate, yard = (lines[1] or ""):match("^([^\t]+)\t(.+)$")
     if plate then inbox.police:say(plate .. " steht jetzt hier: " .. yard) end
 end
 

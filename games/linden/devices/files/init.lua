@@ -10,8 +10,8 @@ local Screen = {title = "Rookfold Files", label = "Rookfold", kind = "Dienstakte
                 ink = 0xe39c54, device = "tablet"}
 
 local pages = {}
-for _, name in ipairs({"overview", "calls", "people", "person", "note", "phone", "list", "record", "edit", "ticket", "jail", "register", "exhibits",
-                         "exhibit", "chat", "log"}) do
+for _, name in ipairs({"overview", "calls", "people", "person", "note", "phone", "list", "record", "edit", "ticket", "jail",
+                        "register", "exhibits", "exhibit", "yard", "tow", "chat", "log"}) do
     pages[name] = require("games.linden.devices.files." .. name)
 end
 
@@ -25,6 +25,7 @@ local sections = {
     {name = "ticket", title = "Bußgeld", icon = "coin", department = 1},
     {name = "register", title = "Register", icon = "ledger", department = 1},
     {name = "exhibits", title = "Asservate", icon = "bag", department = 1},
+    {name = "yard", title = "Abschleppen", icon = "berth", department = 1},
     {name = "chat", title = "Dienstchat", icon = "messages"},
     {name = "log", title = "Protokoll", icon = "list", right = "log"},
 }
@@ -113,6 +114,10 @@ function outcomes.issued(c, number)
     if c.page.name ~= "ticket" then return end
     c.page.counts, c.page.discount = {}, 0
     if #c.files.pages > 1 then c:back() else c:go({name = "person", number = number}) end
+end
+
+function outcomes.towed(c)
+    if c.page.name == "tow" then c:back() end
 end
 
 function outcomes.refused(c, reason)

@@ -47,4 +47,4 @@ CREATE TABLE consents (
 ]], require("games.linden.records.schema"), require("games.linden.garage.schema"),
 require("games.linden.jobs.schema"), [[
 ALTER TABLE job_members ADD COLUMN shift_desk integer NOT NULL DEFAULT 0
-]], require("games.linden.police.schema")}
+]], require("games.linden.police.schema"), require("games.linden.ownership.schema")}

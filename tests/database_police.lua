@@ -49,9 +49,9 @@ function Police.keep(database)
     assert(Exhibits.new(database).list[1].person == nil)
 end
 
--- `database` works in an empty schema and stops before the newest step at first.
+-- `database` works in an empty schema and stops before the step of the police at first.
 function Police.migrate(database)
-    database:migrate({unpack(Schema, 1, #Schema - 1)})
+    database:migrate({unpack(Schema, 1, 5)})
     database:read([[INSERT INTO jobs (id, name, base) VALUES (101, 'Wache', 1), (102, 'Haus', 2);
         INSERT INTO job_ranks (id, job, place, title, pay, grade, rights) VALUES (201, 101, 1, 'A', 0, 1, 'duty,apps'),
         (202, 101, 2, 'B', 0, 2, 'duty,apps,ticket,edit'), (203, 102, 1, 'C', 0, 1, 'duty,apps,edit'),

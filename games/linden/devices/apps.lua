@@ -16,10 +16,10 @@ local Settings = require("games.linden.devices.settings")
 -- Services carry the name and the colours of their company, `kind` says below it what they do.
 local Apps = {
     dock = {phone = 4, tablet = 6},
-    phone = {"calls", "messages", "contacts", "map", "bank", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
+    phone = {"calls", "messages", "contacts", "map", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
              "calculator", "audio", "look"},
     tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "audio", "help",
-              "bank", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
+              "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
     screens = {
         calls = require("games.linden.devices.calls"),
         contacts = {title = "Kontakte", color = 0x6d5788, draw = People.draw,
@@ -28,6 +28,7 @@ local Apps = {
                     badge = function(inbox) return inbox:unread() end},
         map = {title = "Karte", color = 0xb5622e, device = "tablet"},
         bank = Bank,
+        cars = require("games.linden.devices.cars"),
         camera = require("games.linden.devices.camera"),
         clock = require("games.linden.devices.clock"),
         weather = require("games.linden.devices.weather"),

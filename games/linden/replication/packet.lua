@@ -6,8 +6,8 @@ local angle = 32767 / math.pi
 local pace, burning = 300, 32768     -- up to 109 m/s in either direction. The top bit of the gear marks nitrous oxide.
 local width, limit = 24, 1024
 local ground = 2^20     -- millimetres below zero that fit into a car's elevation
--- A dead engine writes the kind of a car in lower case. The top bit marks a locked one.
-local silent, shut = 32, 128
+-- The first byte of a car: the top bit, three bits for its state and the upper four of its number.
+local vehicle, tumbles, silent, shut, upper = 128, 1, 2, 4, 8
 local perPacket = floor((limit - #"obj 999999999999 U99\n") / width)
 
 -- Use network byte order without relying on string.pack, which LuaJIT lacks.
@@ -35,14 +35,15 @@ end
 -- steer and sends its tilt instead.
 function Packet.row(p)
     if p.yaw then
-        -- A car ID fits in a byte, elevation in 21 bits. Three bits above it hold the brake lamps and the indicators.
+        -- Elevation takes 21 bits. Three bits above it hold the brake lamps and the indicators.
         local engine = (p.burning and burning or 0) + (1 + (p.gear or 0)) * 4096 + floor((p.rpm or 0) / 5 + 0.5)
         local lamps = (p.braking and 1 or 0) + 2 * (p.signal or 0)
         local y = floor(p.y * 1000 + 0.5) + ground + lamps * 2 * ground
-        local kind, a, b = "C", scaled(p.steer, 10000), scaled(p.wheel, angle)
-        if p.tumbling then kind, a, b = "T", scaled(p.pitch, angle), scaled(p.roll, angle) end
-        kind = char(kind:byte() + (p.off and silent or 0) + (p.locked and shut or 0))
-        return kind .. char(floor(engine/256), p.id, p.driver or 0) .. position(p.x)
+        local a, b = scaled(p.steer, 10000), scaled(p.wheel, angle)
+        if p.tumbling then a, b = scaled(p.pitch, angle), scaled(p.roll, angle) end
+        local head = vehicle + (p.tumbling and tumbles or 0) + (p.off and silent or 0) + (p.locked and shut or 0)
+            + upper * floor(p.id / 256)
+        return char(head, floor(engine/256), p.id % 256, p.driver or 0) .. position(p.x)
             .. char(floor(y/65536)) .. word(y % 65536) .. char(engine % 256) .. position(p.z)
             .. scaled(p.yaw, angle) .. scaled(p.speed, pace)
             .. a .. b
@@ -75,16 +76,12 @@ function Packet.remove(id)
     return "D" .. word(id) .. string.rep("\0", width-3)
 end
 
--- Split the first byte of a car into its kind, the ignition and the lock.
-local function state(code)
-    local locked = code >= shut
-    code = code % shut
-    local off = code >= silent + 65
-    return char(off and code - silent or code), off, locked
+local function flag(head, bit)
+    return floor(head / bit) % 2 == 1
 end
 
 local function read(data, i, receiver)
-    local kind, off, locked = state(data:byte(i))
+    local head, kind = data:byte(i), data:sub(i, i)
     local id, owner = number(data, i + 1), data:byte(i + 3)
     if kind == "D" then
         if Fleet.extra(id) and data:sub(i, i+width-1) == Packet.remove(id) then
@@ -92,21 +89,20 @@ local function read(data, i, receiver)
         end
         return
     end
-    if owner > 128 or (kind ~= "C" and kind ~= "T" and kind ~= "A" and kind ~= "S") then return end
-    local vehicle = kind == "C" or kind == "T"
-    if not vehicle and (off or locked) then return end
-    if vehicle then id = data:byte(i + 2) end
-    local object = (vehicle and receiver.cars or receiver.bodies)[id]
-    if vehicle and Fleet.extra(id) then object = id end
+    local car = head >= vehicle
+    if owner > 128 or not (car or kind == "A" or kind == "S") then return end
+    if car then id = floor(head % vehicle / upper) * 256 + data:byte(i + 2) end
+    local object = (car and receiver.cars or receiver.bodies)[id]
+    if car and Fleet.extra(id) then object = id end
     if not object then return end
     local x, z = metres(data, i + 4), metres(data, i + 12)
-    local y = vehicle and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
+    local y = car and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
     if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
     local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
     local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
     if owner == 0 then owner = nil end
-    if vehicle then
-        local tumbling = kind == "T"
+    if car then
+        local tumbling = flag(head, tumbles)
         local speed, steer = b / pace, tumbling and 0 or c / 10000
         if abs(a) > 32767 or abs(d) > 32767 or abs(speed) > 105 or abs(steer) > 0.62 then return end
         local engine = data:byte(i+1) * 256 + data:byte(i+11)
@@ -118,7 +114,7 @@ local function read(data, i, receiver)
         if gear > spec.gears or rpm > spec.redline + 2.5 then return end
         local lamps = floor(data:byte(i+8) / 32)
         return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
-            braking = lamps % 2 == 1, signal = floor(lamps / 2), off = off, locked = locked,
+            braking = lamps % 2 == 1, signal = floor(lamps / 2), off = flag(head, silent), locked = flag(head, shut),
             burning = boosted, yaw = a / angle, speed = speed, steer = steer, wheel = not tumbling and d / angle or nil,
             tumbling = tumbling or nil, pitch = tumbling and c / angle or nil, roll = tumbling and d / angle or nil}
     end

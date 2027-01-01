@@ -96,6 +96,7 @@ Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder
 | Dienst | Zeichen | Grundton | Zeichenfarbe | Schrift |
 | --- | --- | --- | --- | --- |
 | Langford Pay, Zahlungsdienst von Langford Trust für das Konto bei der Inselbank | Stufengiebel | #18272b | #d7b67f | Grotesk |
+| Berth, Parkplätze und Schlüssel für eigene Autos | Wagen in einer Parkbucht | #1f4b57 | #f3c969 | Grotesk |
 | Nash Lens, Kamera von Nash Opticians | Kamera mit runder Linse | #263e40 | #d6c6ab | Grotesk |
 | Novak Time, Uhr von Novak Watch | Zifferblatt | #d9c38b | #213a39 | Grotesk |
 | Marlow Notes, Notizen von Marlow Books | Buchrücken | #e8c5a1 | #493436 | Grotesk |
@@ -105,8 +106,11 @@ Kontakte, Karte oder Rechner. Auch der Notruf bleibt ohne Marke, damit ihn jeder
 | Rooftalk, Neuigkeiten aus der Stadt und von der Insel | Wassertank auf dem Dach | #3d2c5e | #ffb454 | Grotesk |
 | Mistcast, Wetter aus Mist Wharf | Wolke über zwei Nebelstreifen | #4c6c8c | #eef3f6 | Grotesk |
 
-Rooftalk und Mistcast gibt es nur auf den Geräten. Die übrigen Firmen haben ein Geschäft in
-[Klint](#klint). Novak Time und Marlow Notes tauschen Grundton und Zeichenfarbe, damit sich die
+Rooftalk und Mistcast gibt es nur auf den Geräten. Berth betreibt außerdem die
+[Parkplätze](autos.md#parken-bei-berth) auf beiden Inseln. Dort steht je ein
+[Automat](../games/linden/berth/machine.lua) in Petrol mit goldener Kante. Oben leuchtet das
+[Signet](../games/linden/berth/signet.lua), der Name erscheint erst auf dem Bildschirm. Die übrigen
+Firmen haben ein Geschäft in [Klint](#klint). Novak Time und Marlow Notes tauschen Grundton und Zeichenfarbe, damit sich die
 Kacheln auf dem Startbildschirm unterscheiden.
 
 ## Aushang

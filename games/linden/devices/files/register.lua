@@ -25,7 +25,7 @@ local function line(ui, x, y, w, title, about, chips, person)
     ui:text(about, x + 10, y + 37, 14, ui.theme.soft, room - 10)
 end
 
-local keepers = {job = "Fuhrpark %s", rent = "Gemietet von %s", key = "Schlüssel bei %s"}
+local keepers = {job = "Fuhrpark %s", rent = "Gemietet von %s", key = "Schlüssel bei %s", owner = "Halter %s"}
 local draw = {}
 
 function draw.cars(ui, car, x, y, w)

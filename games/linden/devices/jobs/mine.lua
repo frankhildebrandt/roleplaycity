@@ -6,6 +6,7 @@ local Parts = require("games.linden.devices.files.parts")
 local Rows = require("games.linden.devices.jobs.rows")
 local Stack = require("games.linden.devices.stack")
 local Widgets = require("games.linden.devices.widgets")
+local Registration = require("games.linden.vehicles.registration")
 local Mine = {}
 
 local function duty(ui, c, x, y, w)
@@ -50,7 +51,7 @@ local function pool(ui, c, a)
     local own, bay = tonumber(answer.head[2]), answer.head[4]
     if own > 0 then
         local car = c.view.world.vehicles.list[own]
-        local name = ("LH-%02d"):format(own) .. (car and "  ·  " .. car.spec.name or "")
+        local name = Registration.of(own) .. (car and "  ·  " .. car.spec.name or "")
         ui:text(name, list.x, list.y + 16, 18, ui.theme.ink, list.w, nil, "bold")
         ui:text("Alle mit diesem Recht aus deinem Job dürfen ihn fahren.", list.x, list.y + 40, 15, ui.theme.soft, list.w)
         return ui:button("@back", "Am Stellplatz zurückgeben", list.x, list.y + 58, list.w, 42)

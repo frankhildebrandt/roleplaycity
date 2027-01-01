@@ -3,6 +3,7 @@ local Text = require("games.linden.social.text")
 local Thread = require("games.linden.devices.thread")
 local Apps = require("games.linden.devices.apps")
 local Field = require("games.linden.devices.field")
+local Garages = require("games.linden.ownership.garages")
 local Package = require("games.linden.packages.menu")
 local Actions = require("games.linden.devices.alerts")
 
@@ -131,6 +132,13 @@ function Actions:control(view, dt)
         if station then
             self.device,self.app = "conway","conway"
             self.counter = require("games.linden.klint.rental.menu").open(self,view,station)
+            return true
+        end
+        local place = input.pressed(string.byte("E")) and Garages.at(view.me)
+        if place then
+            self.device, self.app = "garage", "garage"
+            if place.stock then self.preview = require("games.linden.ownership.showroom").open(self, view, place)
+            else self.counter = require("games.linden.ownership.kiosk").open(self, view, place) end
             return true
         end
         if Package.open(self, view) then return true end

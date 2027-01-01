@@ -1,10 +1,12 @@
--- The rows of the police menu. Each one has a text and either a message for the server, a page to open or a name of a
--- file to show. Rows without any of them are captions.
+-- The rows of the police menu. Each one has a text and either a message for the server, a page to open, a name of a file to
+-- show or a choice of the menu to switch. Rows without any of them are captions.
 local Barriers = require("games.linden.police.barriers")
 local Goods = require("games.linden.economy.goods")
+local Hookline = require("games.linden.ownership.impound")
 local Impound = require("games.linden.police.impound")
 local Money = require("games.linden.economy.money")
 local Own = require("games.linden.jobs.own")
+local Registration = require("games.linden.vehicles.registration")
 local Restraint = require("games.linden.police.restraint")
 local Surroundings = require("games.linden.police.surroundings")
 local Choices = {}
@@ -60,9 +62,9 @@ function Choices.main(view, person)
     if not Own.may(view, "tow") then return list end
     local car = Surroundings.car(view)
     if car then
-        list[#list + 1] = {text = car.spec.name .. "  ·  " .. Impound.plate(car), caption = true}
+        list[#list + 1] = {text = car.spec.name .. "  ·  " .. Registration.read(car), caption = true}
         list[#list + 1] = Impound.parked(car) and {text = "Aus dem Hof freigeben", send = "free"}
-            or {text = "Abschleppen lassen", send = "tow"}
+            or {text = "Abschleppen lassen", send = not car.plate and "tow" or nil, page = car.plate and "tow" or nil}
     end
     list[#list + 1] = {text = "Absperrung", caption = true}
     for kind, form in ipairs(Barriers) do list[#list + 1] = {text = form.name .. " aufstellen", send = "barrier " .. kind} end
@@ -95,6 +97,22 @@ function Choices.bags(view, person)
         end
         for i = 1, #bags.rows do list[#list + 1] = found(bags.rows, i, person.id) end
         if #list == 1 then list[2] = {text = "Nichts dabei", caption = true} end
+    end
+    list[#list + 1] = {text = "Zurück", page = "main"}
+    return list
+end
+
+-- The reason to have a private car towed sets the fee. The police may also keep the car until it agrees.
+function Choices.tow(view, _, menu)
+    local car = Surroundings.car(view)
+    local private = car and car.plate
+    local list = {{text = private and car.plate .. "  ·  Grund wählen" or "Hier steht kein Privatwagen", caption = true}}
+    if private then
+        list[2] = {text = "Bis zur Freigabe sperren", note = menu.keep and "Ja" or "Nein", switch = "keep"}
+        for _, reason in ipairs(Hookline.reasons) do
+            list[#list + 1] = {text = reason.name, note = Money.format(reason.fee), page = "main",
+                               send = ("tow %s %d %s"):format(reason.id, menu.keep and 1 or 0, private)}
+        end
     end
     list[#list + 1] = {text = "Zurück", page = "main"}
     return list

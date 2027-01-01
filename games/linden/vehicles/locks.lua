@@ -3,8 +3,10 @@ local Shift = require("games.linden.jobs.shift")
 local Locks = {}
 local reach = 5
 
--- A rented car has one key, a car of a pool opens for the whole shift. Any other belongs to whoever drove it last.
+-- A private car opens with its own key, which `player.keys` lists by the plate. A rented car has one key, a car of a pool
+-- opens for the whole shift. Any other belongs to whoever drove it last.
 function Locks.holds(car, player)
+    if car.plate then return player.keys ~= nil and player.keys[car.plate] == true end
     if car.job then return Shift.drives(car, player) end
     return (car.keeper or car.holder) == player
 end
@@ -16,9 +18,10 @@ function Locks.drop(player)
     player.keyed = nil
 end
 
--- Taking the wheel passes the key on.
+-- Taking the wheel passes the key on, except that of a private car.
 function Locks.take(car, player)
     if player.keyed ~= car then Locks.drop(player) end
+    if car.plate then return end
     car.holder, player.keyed = player, car
 end
 

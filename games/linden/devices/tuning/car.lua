@@ -34,7 +34,7 @@ function Car.draw(ui, a, c, fetch)
         return Parts.empty(ui, a, "Zu weit weg", "Stell dich wieder neben den Wagen.")
     end
     local w = 300
-    ui:text(Rows.plate(car.id) .. "  ·  " .. car.spec.name, a.x, a.y + 14, 22, ui.theme.ink, a.w, nil, "bold")
+    ui:text(Rows.plate(car) .. "  ·  " .. car.spec.name, a.x, a.y + 14, 22, ui.theme.ink, a.w, nil, "bold")
     ui:text(Rows.driver(car, c.view), a.x, a.y + 40, 16, ui.theme.soft, w)
     local y = a.y + 66
     if Reach.still(car) then

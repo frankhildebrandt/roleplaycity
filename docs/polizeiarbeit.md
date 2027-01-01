@@ -47,13 +47,22 @@ Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verle
 
 ## Register und Erlaubnisse
 
-Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Jede Pistole bekommt ihre Nummer, sobald jemand sie bei sich oder im Schließfach hat. Legt die Person eine Tasche mit einer Pistole ab oder gibt sie anders weiter, steht die Nummer auf **Abgegeben**. Wer die Pistole danach nimmt, bekommt für sie eine neue Nummer.
+Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wem das [eigene Auto](autos.md#eigenes-auto) gehört, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Eigene Autos stehen auch dort, wenn sie geparkt oder abgeschleppt sind. Jede Pistole bekommt ihre Nummer, sobald jemand sie bei sich oder im Schließfach hat. Legt die Person eine Tasche mit einer Pistole ab oder gibt sie anders weiter, steht die Nummer auf **Abgegeben**. Wer die Pistole danach nimmt, bekommt für sie eine neue Nummer.
 
 Jede Figur hat zu Beginn einen Führerschein und keinen Waffenschein. Beides ändert die Polizei in der Personenakte. Kein Auto und kein Laden fragt danach. Was ein fehlender Schein bedeutet, spielt ihr aus.
 
 ## Abschleppen und Absperren
 
-Ein leeres, stehendes Auto ist nach sechs Sekunden im Hof: in Lindenholm am Autohaus, auf Klint bei Hookline Recovery. Dort bleibt es verschlossen, bis die Polizei es freigibt, auch wenn niemand im Dienst ist. Ein Miet- oder Dienstwagen wartet dort ebenfalls. Wird er freigegeben, während niemand online ist, dem er gehört, verschwindet er vom Hof.
+Ein leeres, stehendes Auto ist nach sechs Sekunden im Hof. Was danach gilt, hängt davon ab, wem es gehört:
+
+| Auto | Hof | Zurück |
+| --- | --- | --- |
+| [Eigenes Auto](autos.md#eigenes-auto) einer Figur | Immer Hookline Recovery auf Klint | Alle mit Schlüssel lösen es am Tresen [gegen Gebühr](autos.md#abschlepphof) aus. |
+| Alle anderen | In Lindenholm am Autohaus, auf Klint links neben Hookline | Die Polizei gibt es am Wagen kostenlos frei. |
+
+Bei einem eigenen Auto fragt das Menü nach dem Grund, der die Gebühr bestimmt. Mit **Bis zur Freigabe sperren** bleibt der Wagen dort, bis die Polizei ihn in den Akten unter **Abschleppen** freigibt. Von dort lässt sich ein eigenes Auto im Umkreis von 30 Metern auch direkt abschleppen.
+
+Andere Autos bleiben verschlossen, bis die Polizei sie freigibt, auch wenn niemand im Dienst ist. Ein Miet- oder Dienstwagen wartet dort ebenfalls. Wird er freigegeben, während niemand online ist, dem er gehört, verschwindet er vom Hof.
 
 Pylon, Absperrgitter und Sperrschranke stehen auf ebenem Boden im Freien, zusammen höchstens 60. Gitter und Schranke halten Figuren und Autos auf, einen Pylon fährt ein Auto um. Sie bleiben stehen, bis die Polizei sie abbaut.
 
@@ -67,6 +76,8 @@ Alles liegt in der [Datenbank](betrieb.md#datenbank) und übersteht einen Neusta
 
 ## Aufbau und Prüfung
 
-Die Regeln liegen in [games/linden/police](../games/linden/police). [service.lua](../games/linden/police/service.lua) nimmt die Bitten an, [people.lua](../games/linden/police/people.lua) prüft Abstand, Zustand und Recht, [seizure.lua](../games/linden/police/seizure.lua) bewegt Sachen und ganze Taschen, [hands.lua](../games/linden/police/hands.lua) enthält die Regel für volle Hände beim Fesseln, [burglary.lua](../games/linden/police/burglary.lua) Türen und Schlossknacker. Was **F** an einer Stelle tut, entscheidet [handle.lua](../games/linden/handle.lua) für Taste und Hinweis. Die Fesseln gehen als ein Zeichen mit dem [Figurenzustand](../games/linden/posture.lua) über das Netz und setzen [Protokoll 47](../engine/protocol.lua) voraus.
+Die Regeln liegen in [games/linden/police](../games/linden/police). [service.lua](../games/linden/police/service.lua) nimmt die Bitten an, [people.lua](../games/linden/police/people.lua) prüft Abstand, Zustand und Recht, [seizure.lua](../games/linden/police/seizure.lua) bewegt Sachen und ganze Taschen, [hands.lua](../games/linden/police/hands.lua) enthält die Regel für volle Hände beim Fesseln, [burglary.lua](../games/linden/police/burglary.lua) Türen und Schlossknacker. Was **F** an einer Stelle tut, entscheidet [handle.lua](../games/linden/handle.lua) für Taste und Hinweis. Die Fesseln gehen als ein Zeichen mit dem [Figurenzustand](../games/linden/posture.lua) über das Netz und setzen [Protokoll 49](../engine/protocol.lua) voraus.
+
+Abgeschleppte eigene Autos gehören zu [ownership/impound.lua](../games/linden/ownership/impound.lua), alle anderen zu [police/impound.lua](../games/linden/police/impound.lua).
 
 `build/roleplaycity-server test police` prüft die Regeln auf dem Server, `build/roleplaycity test police` zusätzlich das Menü. Den Neustart prüft `build/roleplaycity-server test database`, wenn `RPC_TEST_DATABASE` auf ein leeres PostgreSQL zeigt. `build/roleplaycity check3d polizeimenue` bedient das Menü im Client, `build/roleplaycity check3d polizeiarbeit` rendert Handschellen, Fußfessel und Absperrungen. Beide legen Bilder in `build/polizeiarbeit` ab.

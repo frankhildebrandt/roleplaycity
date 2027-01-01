@@ -5,10 +5,13 @@ local Burglary = require("games.linden.police.burglary")
 local Cordon = require("games.linden.police.cordon")
 local Exhibits = require("games.linden.police.exhibits")
 local Firearms = require("games.linden.police.firearms")
+local Hookline = require("games.linden.ownership.impound")
 local Impound = require("games.linden.police.impound")
 local Licences = require("games.linden.police.licences")
 local People = require("games.linden.police.people")
+local Registration = require("games.linden.vehicles.registration")
 local Shift = require("games.linden.jobs.shift")
+local Towing = require("games.linden.records.towing")
 local Traces = require("games.linden.police.traces")
 local Wire = require("games.linden.records.wire")
 local Police = {crew = 120, watch = 60, slip = 0.6}
@@ -114,19 +117,34 @@ function verbs.collect(self, player)
     self.send(player.id, "police packed " .. Exhibits.title(entry))
 end
 
-function verbs.tow(self, player)
+-- Bring a car to its yard and return the name of that yard, or nothing if it is full.
+local function tow(self, player, car, order)
+    if order then
+        Towing.carry(self.records, player, order)
+        return Hookline.name
+    end
+    local yard = self.impound:tow(car, self:called(player))
+    if not yard then return end
+    self:note(player, "abgeschleppt", Registration.read(car) .. " · " .. yard.name)
+    self:refresh()
+    return yard.name
+end
+
+-- A private car needs an order with the reason, since its owner has to pay for it.
+function verbs.tow(self, player, detail)
     local car, reason = self.impound:choose(player)
     if not car then return reason end
     if car.impound then return "impounded" end
+    local order = car.plate and Towing.read(self.sim.world, detail)
+    if car.plate and not (order and order.deed.car == car) then return "invalid" end
+    local plate = Registration.read(car)
     return self:begin(player, "tow", 6, function()
         local now, why = self.impound:choose(player)
         return now ~= car and (why or "far") or nil
     end, function()
-        local yard = self.impound:tow(car, self:called(player))
+        local yard = tow(self, player, car, order)
         if not yard then return "yard" end
-        self:note(player, "abgeschleppt", Impound.plate(car) .. " · " .. yard.name)
-        self:refresh()
-        self.send(player.id, "police towed " .. Impound.plate(car) .. " " .. yard.name)
+        self.send(player.id, "police towed " .. plate .. "\t" .. yard)
     end)
 end
 
@@ -135,7 +153,7 @@ function verbs.free(self, player)
     if not car then return reason end
     if not car.impound then return "free" end
     self.impound:free(car)
-    self:note(player, "freigegeben", Impound.plate(car))
+    self:note(player, "freigegeben", Registration.read(car))
     self:refresh()
     self:tell(player, "freed")
 end

@@ -1,6 +1,10 @@
 -- check3d polizeimenue. An officer works through the menu on a street. The pictures go to build/polizeiarbeit.
 os.ensureDirectory("build/polizeiarbeit")
 local Kit = require("tests.luggage")
+local Condition = require("games.linden.replication.condition")
+local Fleet = require("games.linden.admin.fleet")
+local Road = require("games.linden.ownership.road")
+local Tuning = require("games.linden.vehicles.tuning")
 local test = require("tests.device_client")
 local client, me, guest, sim = test.client, test.me, test.guest, test.sim
 local hud, inbox = client.hud, client.session.inbox
@@ -70,6 +74,21 @@ assert(not hud.device)
 inbox.police.task = {title = "tow", at = now - 2, seconds = 6}
 step(nil, "menue-abschleppen")
 inbox.police.task = nil
+
+-- A private car asks for the reason, which sets the fee, and whether the police keeps it.
+local world = sim.world
+local deed = world.deeds:issue(require("games.linden.jobs.roster").figure(guest), 2, Tuning.stock, Condition.new, "osttor")
+local id = Fleet.available(world.vehicles, nil, 2)
+Road.bring(world, deed, {id = id, pose = {x = me.x + 2.4, y = me.y or 0, z = me.z, yaw = me.yaw}})
+guest.x = guest.x - 1
+step({key = string.byte("Y")})
+choose("Abschleppen lassen", "menue-grund")
+choose("Bis zur Freigabe sperren", "menue-grund-gesperrt")
+choose("Fluchtfahrzeug", "menue-hookline-unterwegs")
+for _ = 1, 70 do police:update() end
+step(nil, "menue-hookline")
+assert(deed.impound and deed.impound.locked and deed.impound.reason == "flucht" and not deed.car)
+step({key = key.escape})
 
 -- The smallest window still reaches every row.
 window.resize(560, 420)

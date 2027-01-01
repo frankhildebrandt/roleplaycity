@@ -3,7 +3,6 @@ local Desk = require("games.linden.records.desk")
 local Economy = require("games.linden.economy.service")
 local Exhibits = require("games.linden.police.exhibits")
 local Firearms = require("games.linden.police.firearms")
-local Impound = require("games.linden.police.impound")
 local Kinds = require("games.linden.records.kinds")
 local Licences = require("games.linden.police.licences")
 local Record = require("games.linden.economy.record")
@@ -12,6 +11,7 @@ local Seizure = require("games.linden.police.seizure")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
+local vehicles = require("games.linden.police.vehicles")
 local Archive = {}
 local most = 60
 
@@ -87,34 +87,17 @@ function Archive.destroy(self, player, id)
     self.police:refresh()
 end
 
--- Who uses a car: whoever rents it, the job it belongs to, or whoever has its key.
-local function keeper(self, car)
-    local person = car.keeper or car.holder
-    local job = car.job and self.sim.world.jobs.list[car.job]
-    if job then return "", job.name, "job" end
-    if not person then return "", "", "" end
-    return person.number or "", person.characterName or person.name, car.keeper and "rent" or "key"
-end
-
 function Archive.cars(self, player, query)
-    local list, wanted = {}, {}
-    for _, car in pairs(self.sim.world.vehicles.list) do list[#list + 1] = car end
-    table.sort(list, function(a, b)
-        if (a.impound ~= nil) ~= (b.impound ~= nil) then return a.impound ~= nil end
-        return a.id < b.id
-    end)
+    local wanted = {}
     for _, record in ipairs(self.store.list) do
         if record.kind == "warrant" and record.state == 1 and record.plate ~= "" and Desk.readable(player, record) then
             wanted[record.plate] = true
         end
     end
-    return search(self, player, "cars", query, list, function(car)
-        local _, name = keeper(self, car)
-        return Impound.plate(car) .. " " .. car.spec.name .. " " .. name .. " " .. (car.impound and car.impound.yard or "")
+    return search(self, player, "cars", query, vehicles(self.sim.world, self.directory), function(car)
+        return table.concat({car.plate, car.model, car.name, car.yard}, " ")
     end, function(car)
-        local number, name, role = keeper(self, car)
-        return Wire.row(Impound.plate(car), wanted[Impound.plate(car)] and 1 or 0, number, role,
-            car.impound and car.impound.yard or "", car.spec.name, name)
+        return Wire.row(car.plate, wanted[car.plate] and 1 or 0, car.number, car.role, car.yard, car.model, car.name)
     end)
 end
 

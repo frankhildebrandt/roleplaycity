@@ -23,9 +23,10 @@ function Menu:look(view)
     local person
     for _, other in ipairs(self.people) do if other.id == self.id then person = other end end
     person = person or self.people[1]
-    if not person or person.id ~= self.id then self.page = "main" end
-    self.person, self.id = person, person and person.id
-    self.rows = Choices[self.page](view, person)
+    local id = person and person.id
+    if id ~= self.id then self.page = "main" end
+    self.person, self.id = person, id
+    self.rows = Choices[self.page](view, person, self)
     local list = {}
     for _, row in ipairs(self.rows) do if not row.caption then list[#list + 1] = row end end
     self.list = list
@@ -41,6 +42,7 @@ function Menu:choose(row)
         self.hud.device = "tablet"
         return self.hud:show("files", self.view)
     end
+    if row.switch then self[row.switch] = not self[row.switch] end
     if row.send then
         self.view.inbox.police.note = nil
         self.hud:send("police " .. row.send)

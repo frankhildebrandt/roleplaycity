@@ -11,6 +11,7 @@ local parking = require("games.linden.vehicles.parking")
 local plates = require("games.linden.vehicles.plates")
 local slope = require("games.linden.vehicles.slope")
 
+local Registration = require("games.linden.vehicles.registration")
 local Parts = require("games.linden.vehicles.articulation")
 local Aero = require("games.linden.vehicles.custom.aero")
 local Custom = require("games.linden.vehicles.custom")
@@ -210,7 +211,8 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     if level ~= 0 then return end
     if distance2 < 14^2 then
         cache.plates = cache.plates or {}
-        renderer:draw(bodywork(cache, cache.plates, car, "plate" .. car.id, plates, car.id, spec), car.x, height, car.z, car.yaw, pitch, roll)
+        local text = Registration.read(car)
+        renderer:draw(bodywork(cache, cache.plates, car, "plate" .. text, plates, text, spec), car.x, height, car.z, car.yaw, pitch, roll)
         Wipers.draw(renderer, parts, lod.hull, car, pitch, roll, look and look.wipers or Wipers.longest)
     end
     if distance2 < 5^2 then

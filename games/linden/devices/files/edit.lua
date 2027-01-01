@@ -5,6 +5,7 @@ local Text = require("games.linden.social.text")
 local Widgets = require("games.linden.devices.widgets")
 local Draft = require("games.linden.devices.files.draft")
 local Parts = require("games.linden.devices.files.parts")
+local Registration = require("games.linden.vehicles.registration")
 local Edit = {}
 
 -- After a conflict the present revision is needed before the own text may replace it.
@@ -59,7 +60,7 @@ local function belongings(ui, c, x, y, w)
     y = attached(ui, "Gehört zu", "links", draft.links, Kinds.links, x, y, w)
     if c.department == 1 then
         Parts.title(ui, "Kennzeichen", x, y + 8, w)
-        y = Parts.field(ui, c, "plate", draft.plate, x, y + 20, w, 1, "LH-07") + 10
+        y = Parts.field(ui, c, "plate", draft.plate, x, y + 20, w, 1, Registration.of(7)) + 10
     end
     Parts.title(ui, "Stichworte", x, y + 8, w)
     return Parts.chips(ui, Draft.toggles(Kinds.words[c.department], draft.tags, "tag"), x, y + 20, w)

@@ -211,6 +211,14 @@ function shapes.steps(c)
 end
 
 -- The book spines of Marlow Books.
+-- A bay with a car in it, seen from above.
+function shapes.berth(c)
+    line(-12, -12, -12, 12, 3.2, c)
+    line(12, -12, 12, 12, 3.2, c)
+    line(-12, -12, 12, -12, 3.2, c)
+    rect(-6, -6, 12, 18, 4, c)
+end
+
 function shapes.spines(c)
     rect(-13, -10, 5.4, 22, 1, c)
     rect(-6.4, -13, 5.4, 25, 1, c)

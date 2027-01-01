@@ -1,3 +1,4 @@
+local Helm = require("games.linden.replication.helm")
 local Game = require("games.linden")
 local World = require("engine.world")
 local Fleet = require("games.linden.vehicles")
@@ -110,7 +111,7 @@ local function readings()
     assert(copy.energy == 1 and copy.damage == 0 and copy.dents == 0 and not copy.suspension)
 end
 
--- Fill all public and temporary slots. Slots 64+ must not change the first page or look like beds.
+-- Fill all public and temporary slots. A high number must neither look like a bed nor reach another car.
 local function fullFleet()
     local Temporary = require("games.linden.admin.fleet")
     local limit = require("games.linden.posture").maxCar
@@ -118,16 +119,21 @@ local function fullFleet()
     local sender = Game.replication.sender(source)
     local cars = source.vehicles
     local first = #cars.list + 1
-    assert(limit - #cars.list >= 34)
+    assert(limit - #cars.list >= 50 * #require("games.linden.vehicles.catalog"), "Too few cars of one model")
     for id = first, limit do
         Temporary.add(cars, id, {x = 0, y = 0, z = id, yaw = 0})
     end
     cars.changed = true
     local state = Game.spawn(1, "Guest").state
     for id, car in ipairs(cars.list) do
-        car.damage, car.dents = id/200, id
+        car.damage, car.dents = id%200/200, id
+        car.off, car.locked, car.driver = id%2 == 0, id%3 == 0, id%128 + 1
+        if id%5 == 0 then car.tumbling, car.pitch, car.roll = true, 0.5, -1 end
         state.sitting, state.car = true, id
         assert(Game.state.decode(Game.state.encode(state)).car == id)
+        car.clock = id%256
+        local _, own = Helm.read(Helm.write(car, 3))
+        assert(own.id == id and own.clock == car.clock)
     end
     state.sitting, state.car, state.bed = false, nil, 1
     assert(Game.state.decode(Game.state.encode(state)).bed == 1)
@@ -139,12 +145,14 @@ local function fullFleet()
     for id, car in ipairs(cars.list) do
         local copy = receiver.cars[id]
         assert(copy.kind == car.kind and copy.damage == car.damage and copy.dents == id)
+        assert(copy.off == car.off and copy.locked == car.locked and copy.driver == car.driver)
+        assert(copy.tumbling == car.tumbling and math.abs(copy.z - car.z) < 0.001)
     end
     cars.list[64].damage = 0.1
     cars.list[limit].damage = 0.2
     sender:step(6, observer, receive)
     assert(receiver.cars[64].damage == 0.1 and receiver.cars[limit].damage == 0.2)
-    assert(receiver.cars[limit-64].damage == (limit-64)/200)
+    assert(receiver.cars[limit-64].damage == (limit-64)%200/200)
 end
 
 forces()
