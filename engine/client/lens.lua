@@ -36,6 +36,7 @@ function Lens.focus(world, camera, avatars, id)
     return math.max(0.4, math.sqrt(x*x + y*y + z*z))
 end
 
+-- A camera with "optics" has a real lens: the distance it is set to and the disc of a point at infinity.
 -- A jump of the camera is a cut and does not blur. At 130 metres per second it is still a drive.
 function Lens:begin(scene, camera, id, now)
     local graphics, eye = scene.graphics, camera.eye
@@ -43,6 +44,12 @@ function Lens:begin(scene, camera, id, now)
     local cut = not self.eye or dt <= 0 or dt > 0.15 or self.inside ~= camera.inside
         or (eye.x-self.eye.x)^2 + (eye.y-self.eye.y)^2 + (eye.z-self.eye.z)^2 > math.max(2, 130 * dt)^2
     self.last, self.eye, self.inside = now, eye, camera.inside
+    local optics = camera.optics
+    if optics then
+        self.focus = optics.focus
+        self.renderer:aperture(optics.disc)
+        return self.renderer:beginEffects(0, 1, optics.focus, graphics.rays, cut and 0 or dt)
+    end
     local desired = graphics.focus > 0 and Lens.focus(scene.world, camera, scene.avatars, id) or 8
     if cut or not self.focus then self.focus = desired end
     self.focus = self.focus + (desired - self.focus) * (1 - math.exp(-dt * 9))

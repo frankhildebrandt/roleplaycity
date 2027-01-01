@@ -108,7 +108,11 @@ function Solo:control(dt)
 end
 
 function Solo:update(dt, move, use)
-    if self.scene.still then return end
+    local still = self.scene.still
+    if still then
+        if not (still.ready and still.step) then return end
+        dt, move = still:step(), {x = 0, z = 0}
+    end
     self.time = self.time+dt
     Bridge.poll(self.packs, self.world, self.me, self.camera)
     local lab, world, player = self.packs.labor, self.world, self.me
@@ -136,7 +140,7 @@ function Solo:renderWorld(capture)
     local anchor = style.viewpoint(self.camera, self.me, self.scene.avatars[1])
     self.camera:place(style.storey(self.world, self.me), anchor or player)
     self.scene:render(player, actors, self.camera, self.time)
-    self.photos:expose()
+    self.photos:expose(self)
     if self.photos.mode then
         self.photos:render(self.session)
     elseif self.settings.active then
