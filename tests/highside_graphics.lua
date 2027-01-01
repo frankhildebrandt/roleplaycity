@@ -1,6 +1,7 @@
 -- Views of Highside Cycles at 5 Ravenmere Drive: check3d highside [output] [names]
 local Game = require("games.linden")
 local Scene = require("engine.client.scene")
+local Hoists = require("games.linden.klint.motors.highside.hoists")
 local Sites = require("games.linden.klint.motors.sites")
 local world = require("engine.world").new(Game.layout)
 world.vehicles = require("games.linden.vehicles").new(world)
@@ -16,6 +17,12 @@ local time = 0
 local site
 for _, p in ipairs(Sites) do
     if p.kind == "cycles" then site = p end
+end
+
+-- Show both lifts at a share of their way down.
+local function lower(phase)
+    world.hoists = {}
+    for _, p in ipairs(Hoists) do world.open[p.id], world.hoists[p.id] = phase == 1 or nil, phase end
 end
 
 -- Places are given in the frame of the yard: x along the street, negative z into the hall.
@@ -67,3 +74,8 @@ view("close_counter", 6, 1.6, -23.1, 6.6, 0.75, -25.2, 74, 14)
 view("close_relics", 21.9, 1.68, -18.6, 23.8, 1.8, -18, 78, 14)
 view("close_table", 21, 1.5, -16.4, 22.1, 0.4, -18, 62, 14)
 view("wheelie", 8.6, 1.7, -14.6, 5.4, 4, -18.9, 62, 14)
+
+view("control", -11.6, 1.6, -20.4, -10.1, 0.8, -18.3, 62, 14)
+lower(1)
+view("lowered", -5.3, 1.6, -18.2, -8.6, 0.75, -20.2, 62, 14)
+view("close_lowered", -8.6, 1.5, -16.2, -10.4, 0.4, -18, 62, 14)

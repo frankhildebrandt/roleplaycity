@@ -28,6 +28,7 @@ local KCPD = require("games.linden.klint.kcpd")
 local quarters = require("games.linden.klint.quarters")
 local HouseLamps = require("games.linden.klint.houses.lamps")
 local OldLamps = require("games.linden.klint.oldtown.lamps")
+local Hoists = require("games.linden.klint.motors.highside.hoists")
 local City = {}
 Projects.load()
 
@@ -198,6 +199,7 @@ function City.populate(cell)
     Arcade.populate(cell)
     Highway.populate(cell)
     Guide.populate(cell)
+    Hoists.populate(cell)
     -- Check crowns against the club walls in place of the old solid block.
     if not cell.rebuilt and not cell.clubHouse then Trees.populate(cell) end
     Projects.populate(cell)
