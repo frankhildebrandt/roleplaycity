@@ -25,17 +25,20 @@ local function pressed(letter)
 end
 
 -- At the loudspeaker F listens, with shift it talks. Without anything to operate it picks up the bag in front, gets
--- into a car within reach or out of the own one, and otherwise picks up or puts down a thing.
+-- into a car within reach or out of the own one, and otherwise picks up or puts down a thing. Without a free hand the
+-- car comes before the bag.
 local function handle(me, view)
     local state = me and me.state
     if state and state.car then return "ride" end
     local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed then return deed end
-    local bag = state and view and front(view.world, me, view.inbox)
-    if bag then return "app econ lift " .. bag.key end
+    local bag, room
+    if state and view then bag, room = front(view.world, me, view.inbox) end
+    local lift = bag and "app econ lift " .. bag.key
+    if room then return lift end
     local fleet = state and view and view.world and view.world.vehicles
-    return fleet and fleet:nearest(me) and "ride" or "take"
+    return fleet and fleet:nearest(me) and "ride" or lift or "take"
 end
 
 -- E takes the lift and opens the service of the own car at a standstill. Anywhere else it uses what is there.

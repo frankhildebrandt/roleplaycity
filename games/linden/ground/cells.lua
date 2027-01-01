@@ -1,11 +1,19 @@
 local Codec = require("games.linden.economy.codec")
 local limit = require("engine.profiles").limit
 -- The bags of a square of the island in one record next to the profiles: a line with place and content for each.
-local Cells = {size = 50}
+-- "most" keeps the reading of a square full of stuffed bags within half a simulation tick.
+local Cells = {size = 50, most = 250}
 local header, floor = "ground1\n", math.floor
 
 function Cells.index(x, z)
     return floor(x / Cells.size), floor(z / Cells.size)
+end
+
+-- From a point to the closest edge of a square, zero inside.
+function Cells.distance(i, j, x, z)
+    local dx = math.max(i*Cells.size - x, 0, x - (i+1)*Cells.size)
+    local dz = math.max(j*Cells.size - z, 0, z - (j+1)*Cells.size)
+    return math.sqrt(dx*dx + dz*dz)
 end
 
 function Cells.name(i, j)
@@ -16,7 +24,14 @@ function Cells.line(spot, bag)
     return ("%.2f %.2f %.2f %d %s\n"):format(spot.x, spot.z, spot.yaw, spot.floor, Codec.encode(bag))
 end
 
--- The record with one entry replaced, added or, without a line, removed. Nothing if the square is full.
+-- Whether a square takes no further bag. Those that lie there can still be used and picked up.
+function Cells.full(entries)
+    local count = 0
+    for _ in pairs(entries) do count = count + 1 end
+    return count >= Cells.most
+end
+
+-- The record with one entry replaced, added or, without a line, removed. Nothing if it became too long.
 function Cells.encode(entries, key, line)
     local lines = {header}
     for other, entry in pairs(entries) do

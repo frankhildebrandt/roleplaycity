@@ -10,7 +10,7 @@ return {
     unfit = "Das passt dort nicht hinein.", hands = "Deine Hände sind voll.",
     filled = "Räume die Tasche zuerst aus.", loose = "Ablegen kannst du nur Taschen.",
     carry = "Nimm es zuerst an dich.", gone = "Die Tasche liegt nicht mehr in Reichweite.",
-    crowded = "Hier liegt schon zu viel herum.",
+    crowded = "Hier liegen schon zu viele Taschen. Such dir einen anderen Platz.",
     laid = "Tasche abgelegt.", lifted = "Tasche aufgehoben.",
     bound = "Schnellleiste gespeichert.", price = "Preis geändert. Bitte Einkauf neu prüfen.",
     active = "Warte, bis die Wirkung nachlässt.", satisfied = "Gerade kein Bedarf. Du behältst den Artikel.",

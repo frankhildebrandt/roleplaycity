@@ -70,6 +70,16 @@ function Profiles.temporary(capacity)
     return store
 end
 
+-- Put a record aside under a label before its format changes. The first copy of a label stays forever.
+function Profiles:keep(name, label, data)
+    local path = self:path(name)
+    if not path or not valid(data) then return false end
+    path = path .. "." .. label
+    local file, _, code = io.open(path, "rb")
+    if file then return file:close() == true end
+    return code == 2 and publish(path, data)
+end
+
 function Profiles:write(name, data)
     local path = self:path(name)
     return path ~= nil and valid(data) and self:recover() and publish(path, data)
