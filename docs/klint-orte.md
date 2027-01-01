@@ -12,6 +12,8 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 
 In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnungen. Von der Treppe geht es bis auf die Dachterrasse mit Blick über die Brücken. An der Crown Street liegen die Hotelbar Blue Hour in Haus 5 und Cutler Coffee in Haus 13.
 
+An der Südspitze von The Breakers liegt der Badestrand **South Sands**. Auf der Karte steht er unter Unterhaltung. Zu Fuß führt der Holzsteg zwischen 16 und 18 South Reach vom Gehweg über die Düne auf das Sonnendeck. Dort stehen zwei Umkleiden und die Strandbar **Sandglass** mit Wasser, Kaffee, Cola, Bier und Gebäck. Am Ende der Rampe beginnt der Sand mit zwölf Liegen und der Doppeldusche. Auf die Liegen kannst du dich [mit **E** legen](liegen.md). Der Strand fällt flach ins Meer ab, Schwimmen geht an jeder Stelle der Bucht.
+
 | Viertel | Orientierung |
 | --- | --- |
 | Little China | Pier Road in Mist Wharf, nahe Pier Coffee |

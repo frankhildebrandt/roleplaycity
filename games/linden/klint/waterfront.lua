@@ -2,6 +2,7 @@ local Plan = require("games.linden.klint.plan")
 local Quays = require("games.linden.klint.quays")
 local Grounds = require("games.linden.klint.grounds")
 local Grade = require("games.linden.klint.breakers.grade")
+local taken = require("games.linden.klint.beach.clearing")
 local pilings = require("games.linden.klint.waterfront.pilings")
 local Nature = require("games.linden.scenery.nature")
 local Frame = require("games.linden.scenery.city.frame")
@@ -30,7 +31,7 @@ for _,coast in ipairs(Plan.coasts) do
 end
 
 local function clear(x,z,r)
-    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r)
+    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r) and not taken(x,z,r)
 end
 
 function Waterfront.populate(cell)
