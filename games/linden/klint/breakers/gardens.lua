@@ -1,8 +1,13 @@
 local Buckets = require("engine.world.buckets")
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local Terrain = require("games.linden.island.terrain")
+local Yard = require("games.linden.klint.breakers.yard")
 local Gardens = {}
 local solids = Buckets.new(48)
+
+local function reserve(box)
+    solids:add(box,box.x+24-box.rx,box.z+24-box.rz,box.x+24+box.rx,box.z+24+box.rz)
+end
 
 -- Follow both long edges of the rotated footing on the same triangles as the lawn.
 local function footing(b,u,v,w,d,top,sample)
@@ -21,7 +26,7 @@ local function footing(b,u,v,w,d,top,sample)
     end
     box.y,box.volume = base-0.12,true
     box.h = b.y+top-box.y
-    solids:add(box,x+24-box.rx,z+24-box.rz,x+24+box.rx,z+24+box.rz)
+    reserve(box)
     return box.y-b.y
 end
 
@@ -42,10 +47,28 @@ local function layout(b,sample)
     end
 end
 
+local function place(b,u,v,w,d,y,h)
+    local box = Parcels.box(b.x+u*b.cos+v*b.sin,b.z-u*b.sin+v*b.cos,w,d,b.cos,b.sin)
+    box.y,box.h,box.volume = y,h,true
+    reserve(box)
+end
+
+-- Hedges, walls, shrubs and garden furniture collide where they are drawn.
+local function yard(b)
+    for _,list in ipairs({b.lot.hedges,b.lot.borders}) do
+        for _,run in ipairs(list) do
+            reserve(setmetatable({y=-0.2,h=run.h+0.2,volume=true},{__index=run}))
+        end
+    end
+    if not b.lot.terrace then return end
+    for _,p in ipairs(Yard.furniture(b)) do place(b,p[1],-b.d/2-p[2],p[3],p[4],b.lot.terrace.top,p[5]) end
+end
+
 -- Survey after the house and path footprints have shaped the hillside.
 local sample = Terrain.sampler(true)
 for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
     if b.home then layout(b,sample) end
+    if b.lot then yard(b) end
 end
 
 function Gardens.populate(cell)
