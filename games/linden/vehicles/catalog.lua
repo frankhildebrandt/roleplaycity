@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Luv = require("games.linden.vehicles.luv")
 local sielwerk = require("games.linden.vehicles.sielwerk")
 local touring = require("games.linden.vehicles.touring")
 local utility = require("games.linden.vehicles.utility")
@@ -9,7 +10,7 @@ local supersport = require("games.linden.vehicles.supersport")
 
 -- Stable garage IDs. The original four liveries share the same chassis and upgrades.
 local models = {
-    Chassis, touring.compact, sielwerk.vesper, touring.wagon, utility.suv, utility.pickup,
+    Chassis, Luv, sielwerk.vesper, touring.wagon, utility.suv, utility.pickup,
     utility.minivan, transit.truck, transit.bus, softtops.roadster, softtops.cabrio,
     cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike,
     supersport, transit.ambulance,
@@ -22,7 +23,7 @@ local function handling(spec, brake, limit, acceleration)
 end
 
 handling(Chassis, 10)
-handling(touring.compact, 10)
+handling(Luv, 10)
 handling(sielwerk.vesper, 10.4)
 handling(touring.wagon, 10)
 handling(utility.suv, 9.3)

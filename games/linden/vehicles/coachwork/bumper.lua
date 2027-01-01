@@ -1,6 +1,6 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local patch = require("games.linden.vehicles.coachwork.patch")
-local rubber, chrome, amber, dark = 0x1d2427, 0x3dd9dedd, 0xe58420, 0x0e1214
+local rubber, chrome, steel, amber, clear, dark = 0x1d2427, 0x3dd9dedd, 0x8f9a9d, 0xe58420, 0x3dd6e0e2, 0x0e1214
 -- Bumpers follow the plan around the corners and taper off towards the wheels.
 local Bumper = {}
 
@@ -14,6 +14,7 @@ function Bumper.at(hull, u, y, behind)
     return {base[1] + nx*out, y, base[3] + nz*out}
 end
 
+-- Places along the bumper, and how many pieces of it belong to the "skid" in the middle of the car.
 local function stations(body, sign)
     local hull, list = body.hull, {}
     local s = hull.shape.bumper
@@ -22,17 +23,30 @@ local function stations(body, sign)
     end
     local flat, start = hull:across(sign, hull.flat), sign < 0 and hull.fore or hull.aft
     local finish = sign < 0 and s.front or s.rear
-    add(hull:across(sign, 0), flat, body:steps(4, 1))
+    local middle = s.skid and hull:across(sign, s.skid)
+    if middle then add(hull:across(sign, 0), middle, body:steps(2, 1)) end
+    add(middle or hull:across(sign, 0), flat, body:steps(middle and 3 or 4, 1))
     add(flat, start, body:steps(5, 2))
     add(start, finish, body:steps(3, 1))
     list[#list+1] = finish
-    return list
+    return list, middle and body:steps(2, 1) or 0
+end
+
+-- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance, "skid"
+-- names another colour for the middle of the car.
+local function shaped(body, face)
+    local rows, colors = {}, {paint = body.paint, rubber = rubber, steel = steel}
+    for _, p in ipairs(face) do
+        if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = colors[p.skid]} end
+    end
+    return rows
 end
 
 -- The cross section from the lower to the upper edge: height, distance behind the face and the colour up to the next.
 -- "round" is the radius of its edges, "strip" the lower and the upper edge of a bright strip.
 local function section(body)
     local s = body.shape.bumper
+    if s.face then return shaped(body, s.face) end
     local low, high, r, shell = s.low, s.high, s.round, s.painted and body.paint or rubber
     local strip = s.strip and chrome or shell
     local from, to = unpack(s.strip or {(low+high)/2 - 0.02, (low+high)/2 + 0.02})
@@ -48,23 +62,28 @@ end
 function Bumper.build(body)
     local profile, hull = section(body), body.hull
     for sign = -1, 1, 2 do
-        local rows, list = {}, stations(body, sign)
+        local rows, list, skid = {}, stations(body, sign)
         for i, u in ipairs(list) do
             rows[i] = {}
             for k, p in ipairs(profile) do
                 rows[i][k] = Bumper.at(hull, u, p[1], i == #list and math.max(p[2], 0.012) or p[2])
             end
         end
-        body:grid(rows, function(_, k) return profile[k][3] end, sign > 0)
-        body:fill(rows[#rows], body.shape.bumper.painted and body.paint or rubber, sign < 0)
+        body:grid(rows, function(i, k) return i <= skid and profile[k].skid or profile[k][3] end, sign > 0)
+        body:fill(rows[#rows], profile[1][3], sign < 0)
     end
-    for _, f in ipairs(body.shape.bumper.fields or {}) do Bumper.field(body, f.sign, f, f.height or 0.002, f.color or dark) end
-    local lamp = body.shape.bumper.indicator
-    if lamp and body.near then
-        local a, b, c, d = unpack(lamp)
-        Bumper.field(body, -1, {a-0.007, b-0.007, c+0.007, d+0.007}, 0.006, rubber)
-        Bumper.field(body, -1, lamp, 0.01, amber)
-    end
+    local s = body.shape.bumper
+    for _, f in ipairs(s.fields or {}) do Bumper.field(body, f.sign, f, f.height or 0.002, f.color or dark) end
+    if not body.near then return end
+    if s.indicator then Bumper.lamp(body, s.indicator, amber) end
+    if s.fog then Bumper.lamp(body, s.fog, clear) end
+end
+
+-- The front indicators and fog lamps lie in a rubber frame.
+function Bumper.lamp(body, lens, color)
+    local a, b, c, d = unpack(lens)
+    Bumper.field(body, -1, {a-0.007, b-0.007, c+0.007, d+0.007}, 0.006, rubber)
+    Bumper.field(body, -1, lens, 0.01, color)
 end
 
 -- A field that stands out a little from the face, like a lamp or the dark mouth of an air intake.

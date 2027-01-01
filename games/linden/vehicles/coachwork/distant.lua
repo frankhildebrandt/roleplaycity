@@ -31,10 +31,11 @@ return function(body)
         local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
         body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
     end
-    body.g:box(0, s.low + 0.185, 0, 1.5, 0.36, -2*s.front - 0.3, dark)
+    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
     local lamp = s.headlamp
-    local r = lamp.radius
-    Ends.patch(body, -1, r and Ends.box(lamp.x-0.85*r, lamp.y-0.85*r, lamp.x+0.85*r, lamp.y+0.85*r) or lamp.corners, -0.004, 0xdde8e7)
+    local r = lamp.radius and 0.85*lamp.radius
+    local w = lamp.width and 0.85*lamp.width or r
+    Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
     local bumper = s.bumper
     for sign = -1, 1, 2 do

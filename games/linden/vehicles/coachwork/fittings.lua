@@ -108,15 +108,19 @@ local function plates(body)
     g:box(0, s.plateRear, s.rearZ-0.001, 0.52, 0.116, 0.004, 0xfff8de)
 end
 
+-- One tailpipe, or a second one on the other side.
 local function exhaust(body)
-    local x, y = unpack(body.shape.pipe)
-    local z = body.shape.rear
-    body.g:tube(x,y,z-0.6, x,y,z, 0.023,0.023,10,steel)
-    body.g:tube(x,y,z-0.001, x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    local s = body.shape
+    local x, y = unpack(s.pipe)
+    local z = s.pipe[3] or s.rear
+    for side = s.twin and -1 or 1, 1, 2 do
+        body.g:tube(side*x,y,z-0.6, side*x,y,z, 0.023,0.023,10,steel)
+        body.g:tube(side*x,y,z-0.001, side*x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    end
 end
 
 function Fittings.build(body, flank)
-    stripe(body, flank)
+    if body.shape.stripe then stripe(body, flank) end
     plates(body)
     belt(body)
     if not body.near then

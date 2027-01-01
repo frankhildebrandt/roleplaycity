@@ -29,8 +29,9 @@ end
 -- A round lamp shines as a whole, a wide one with its bowls and the line below them.
 function Glow.head(g, spec, side)
     local lamp, hull = spec.coach.headlamp, Body.hull(spec)
+    local sunk = spec.coach.mask and spec.coach.mask.depth or 0
     for _, unit in ipairs(lamp.units or {{lamp.x, lamp.y, lamp.radius}}) do
-        local p, r = hull:at("wall", hull:across(-1, unit[1]), unit[2], lamp.units and -0.002 or -0.015), unit[3]
+        local p, r = hull:at("wall", hull:across(-1, unit[1]), unit[2], lamp.units and -0.002 or sunk-0.015), unit[3]
         local x, y, z = side*p[1], p[2], p[3]
         g:tube(x,y,z, x,y,z-0.004, 0.84*r,0.8*r,18,beam)
         g:tube(x,y,z-0.004, x,y,z-0.006, 0.42*r,0.3*r,14,core)

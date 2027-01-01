@@ -10,8 +10,9 @@ local models = require("games.linden.vehicles.catalog")
 local abs, cos, sin = math.abs, math.cos, math.sin
 local budget = {[0] = 20000, 2500, 260}
 
--- Record a body as plain triangles. Boxes become their twelve faces, round parts only their place.
-local function record(car, level)
+-- Record a body as plain triangles. Boxes become their twelve faces, round parts only their place. "build"
+-- draws the whole car with its dashboard.
+local function record(car, level, build)
     local mesh = {faces = {}, spots = {}, solid = {}}
     function mesh:triangle(...)
         local face = {...}
@@ -32,7 +33,7 @@ local function record(car, level)
             end
         end
     end
-    coachwork(mesh, car, level, 1, 2)
+    if build then build(mesh, level, 1, 2) else coachwork(mesh, car, level, 1, 2) end
     return mesh
 end
 
@@ -61,6 +62,8 @@ end
 
 -- The lamps and the grille lie behind the metal around them.
 local function sunk(shape, x, y)
+    local m = shape.mask
+    if m then return x < m.side+0.01 and y > m.low-0.01 and y < m.high+0.01 end
     local lamp, grille = shape.headlamp, shape.nosepiece.grille
     if lamp.radius then
         if (x-lamp.x)^2 + (y-lamp.y)^2 < (lamp.radius+0.01)^2 then return true end
@@ -72,7 +75,7 @@ end
 local function skin(mesh, slack, car)
     local hull, shape = Body.hull(car), car.coach
     for z = shape.front + shape.corner + 0.042, shape.rear - shape.corner - 0.02, 0.0717 do
-        for y = shape.low + 0.0163, 0.93, 0.0531 do
+        for y = shape.low + 0.0163, shape.crease[1][2] + 0.19, 0.0531 do
             local wheel = math.sqrt((abs(z)-car.axle)^2 + math.max(0, y-car.radius)^2)
             if wheel > shape.arch.radius + 0.01 and y < hull.top(z) - 0.01 then
                 closed(mesh, slack, 1, 1, y, z, hull:wall(z, y)[1])
@@ -113,7 +116,7 @@ end
 
 -- A wheel at full lock with a compressed spring touches neither the body nor the cabin.
 local function wheels(mesh, car)
-    local radius, half, lift = car.radius, 0.107, 0.03
+    local radius, half, lift = car.radius, 0.33*car.radius, 0.03
     for _, steer in ipairs({-Chassis.lock(0), 0, Chassis.lock(0)}) do
         for axle = -1, steer == 0 and 1 or -1, 2 do
             local function touch(x, y, z)
@@ -166,8 +169,8 @@ local function fittings(mesh, car, mount)
     assert(gaps == 2 and #mount.skirt > 10)
 end
 
--- The driver sees the road ahead and aside, and the dashboard meets the instruments and leaves room for the legs. The
--- pedals of the island hatchback lie closer.
+-- The driver sees the road ahead and aside, and the dashboard meets the instruments. The cockpit of the coachwork
+-- leaves room for the legs.
 local function cabin(mesh, car)
     local x, y, z = car.seatX, car.seatY, car.seatZ
     for _, height in ipairs({1.176, 1.28}) do
@@ -180,9 +183,9 @@ local function cabin(mesh, car)
         local dash = first(mesh.faces, 3, 1, x + side*0.087, y+0.927, z-0.3)
         assert(dash and dash <= z-0.612 and dash > z-0.79, "The instruments hang in the air or behind the dashboard")
     end
-    if car == Chassis then return end
+    if not car.coach.trim then return end
     local wall = first(mesh.faces, 3, 1, x-0.196, y+0.262, z-0.55)
-    assert(wall and z - wall > 1.04, "No room for the left leg")
+    assert(wall and z - wall > 1.04, ("The left leg has only %.3f m"):format(z - (wall or z)))
 end
 
 for kind, car in ipairs(models) do
@@ -193,7 +196,7 @@ for kind, car in ipairs(models) do
         skin(record(car, 1), 0.05, car)
         fittings(near, car, mounts[kind])
         if car == Chassis then Interior.build(near, true) end
-        cabin(near, car)
+        cabin(car.build and record(car, 0, car.build) or near, car)
         wheels(near, car)
         print(("%s: %d triangles"):format(car.name, #near.faces))
     end

@@ -1,28 +1,33 @@
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
+local Visor = require("games.linden.vehicles.coachwork.visor")
 local Tailpipe = require("games.linden.vehicles.custom.tailpipe")
 -- The sheet metal height at which the skin of a kit closes, above the lower edge of the body.
 local close = 0.045
 -- How far tailpipes look out behind the bumper.
 local beyond = 0.02
 
--- The rear edge of the boot or of the roof on the crest of its curve, from the middle to the right corner.
+-- The rear edge of the boot or of the roof from the middle to the right corner, on the crest of its curve or where a
+-- visor starts.
 local function edge(hull)
     local points = {}
     if hull.shape.boot then
         for i, way in ipairs({0, 0.6, 1, 1.15, 1.3}) do points[i] = hull:crown(hull:across(1, way*hull.flat), 0.6) end
         return points
     end
-    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, 0.5) end
+    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, hull.shape.visor and Visor.root or 0.5) end
     return points
 end
 
 -- The lower edge of the body from the middle of the nose to the middle of the tail. It keeps the width of the metal
--- just above, so nothing shows between a kit and the body.
+-- just above, so nothing shows between a kit and the body. Deep bumpers and cladding stand in front of it.
 local function skirt(hull)
     local s, points = hull.shape, {}
     local function add(u, gap)
-        local p = hull:wall(u, s.low + close)
+        local b, y = s.bumper, s.low + close
+        local deep = b.face and b.low <= y and (u < b.front or u > b.rear)
+        local plastic = s.cladding and math.abs(u) < hull.axle - s.arch.radius + 1e-6 and -s.cladding.out
+        local p = deep and Bumper.at(hull, u, y, b.tuck) or hull:at("wall", u, y, plastic)
         points[#points+1] = {p[1], s.low, p[3], gap = gap}
     end
     local function corner(sign, t) return (sign < 0 and hull.fore or hull.aft) + sign*hull.bend*t end
@@ -30,7 +35,7 @@ local function skirt(hull)
     for _, x in ipairs({0, 0.4, 0.6}) do add(hull:across(-1, x)) end
     for _, t in ipairs({1, 0.67, 0.33, 0}) do add(corner(-1, t)) end
     add(-hull.axle - s.arch.radius, true)
-    for _, t in ipairs({0, 0.1, 0.5, 0.9}) do add(front + (rear-front)*t) end
+    for _, z in ipairs({front, s.doors[1].front[1], 0, s.doors[#s.doors].rear[1]}) do add(z) end
     add(rear, true)
     add(hull.axle + s.arch.radius)
     for _, t in ipairs({0, 0.33, 0.67, 1}) do add(corner(1, t)) end
