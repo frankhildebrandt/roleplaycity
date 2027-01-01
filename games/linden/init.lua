@@ -21,6 +21,7 @@ local Runtime = require("games.linden.runtime")
 local Gravity = require("games.linden.gravity")
 local Duty = require("games.linden.duty")
 local Rest = require("games.linden.rest")
+local Postures = require("games.linden.postures")
 local locomotion = require("games.linden.locomotion")
 local Stations = require("games.linden.diving.stations")
 local Breath = require("games.linden.diving.breath")
@@ -194,6 +195,8 @@ function Game.action(world, player, players, action)
         Shore.clear(player)
         return true
     end
+    local pose = action:match("^pose:(%d%d?)$")
+    if pose then return Postures.take(world, player, tonumber(pose)) end
     local look = action:match("^ch:([%w_~%-]+)$")
     if Look.valid(look) then
         if require("games.linden.duty.ranks").uniform(state.duty) then return false end

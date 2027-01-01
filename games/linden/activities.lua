@@ -88,7 +88,7 @@ function Acts.play(player, action, clock)
     end
     id = tonumber(action:match("^seat:(%d)$"))
     if Crossing.styles[id] then
-        state.legPose = id > 1 and id or nil
+        state.legPose, state.pose = id > 1 and id or nil, nil
         return true
     end
     if state.bed or state.ragdoll or state.car or state.carry or state.activity == 4

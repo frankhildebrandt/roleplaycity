@@ -16,9 +16,9 @@ local kiosk = {3.71, 2.48, 3.48, draw = require("games.linden.scenery.city.kiosk
 -- carries its mass in kilograms.
 local fixtures = {
     loaves = farmshop, honey = farmshop, pottery = farmshop, orchard = farmshop,
-    bench = {2.65, 0.84, 0.95, draw = Terrace.bench, seat = 0.56},
-    cafe = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true},
-    shade = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true},
+    bench = {2.65, 0.84, 0.95, draw = Terrace.bench, seat = 0.56, form = "bench"},
+    cafe = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true, form = "folding"},
+    shade = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true, form = "folding"},
     chess = {2.25, 0.84, 0.84, draw = Neighbours.chess, seat = 0.882, table = true},
     books = {1.38, 0.61, 2.28, brittle = 60, draw = Neighbours.books},
     pump = {2.06, 0.95, 1.88, draw = Neighbours.pump},
@@ -42,7 +42,7 @@ local fixtures = {
     fountain = {4.89, 4.89, 2.71, draw = Fountain.draw, water = Fountain.water,
         light = {1.36, 1.08, 4}},
     anchor = {3.68, 1.92, 3.78, draw = Harbour.anchor},
-    shelter = {draw = Harbour.shelter, seat = 0.56,
+    shelter = {draw = Harbour.shelter, seat = 0.56, form = "bench",
         parts = {{3.47, 0.814, 1.05, z = -0.05}, {3.47, 0.148, 2.84, z = 0.431}},
         sign = {2.454, -0.212, 0.263}, light = {2.563, -0.746, 4.7, 0xffdda4, 0.72}},
     fish = {3.78, 1.04, 1.23, draw = require("games.linden.scenery.city.fish")},

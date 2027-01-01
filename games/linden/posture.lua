@@ -3,6 +3,7 @@ local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
 local Crossing = require("games.linden.character.animation.crossing")
+local Postures = require("games.linden.postures.catalog")
 local Arms = require("games.linden.combat.codec")
 local Dance = require("games.linden.gestures.dance")
 local Posture = {maxCar = 127}
@@ -45,10 +46,21 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
+-- The pose somebody has changed to on a seat or a bed takes the place of the preference for sitting down.
+local function carried(state)
+    return state.sitting and not state.car and "seat" or state.bed and "bed" or nil
+end
+
+local function chosen(state)
+    local pose = Postures[state.pose]
+    return pose and pose.support == carried(state) and state.pose or state.legPose or 1
+end
+
 -- Keep the optional effect and weapon offsets stable. A sitting preference occupies the last
 -- symbol even on foot, so entering a vehicle never changes the seat number or the preference.
 local function tail(state)
-    local pose = (state.legPose or 1) > 1 and symbols[state.legPose]
+    local id = chosen(state)
+    local pose = id > 1 and symbols[id]
     if not (state.influence or state.weapon or pose) then return "" end
     local arms = state.weapon and Arms.encode(state) or pose and "00" or ""
     return symbols[state.influence or 0] .. arms .. (pose or "")
@@ -80,8 +92,8 @@ function Posture.read(state, data)
     end
     if not KCPD.read(state, n[9]) then return end
     if n[13] then
-        if n[13] < 2 or not Crossing.styles[n[13]] then return end
-        state.legPose = n[13]
+        if n[13] < 2 then return end
+        if Crossing.styles[n[13]] then state.legPose = n[13] else state.pose = n[13] end
     end
     local unarmed = n[13] and n[11] == 0 and n[12] == 0
     if n[11] and not unarmed and not Arms.read(state, n[11], n[12]) then return end
@@ -127,7 +139,8 @@ function Posture.read(state, data)
         if n[8] > 1 then state.impact = (n[8] - 1) / 4 end
     end
     if state.sitting and (state.carry or state.bed)
-        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed) then return end
+        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed)
+        or state.pose and chosen(state) ~= state.pose then return end
     return state
 end
 

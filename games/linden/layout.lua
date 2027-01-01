@@ -26,14 +26,14 @@ end
 local function bench(cell, x, z)
     cell.benches[#cell.benches + 1] = {x = x, z = z}
     solid(cell, x, z, 2.65, 0.84, 0.95)
-    for _, side in ipairs({-1, 1}) do Seats.add(cell, x + side * 0.56, z - 0.05, 0) end
+    for _, side in ipairs({-1, 1}) do Seats.add(cell, x + side * 0.56, z - 0.05, 0, "quay") end
 end
 
 local function cafeTable(cell, room, x, z)
     room.tables[#room.tables + 1] = {x = x, z = z}
     solid(cell, x, z, 2.4, 1.4, 1.05)
     for _, side in ipairs({-1, 1}) do
-        Seats.add(cell, x + side * Seats.chairOffset, z, side * math.pi / 2)
+        Seats.add(cell, x + side * Seats.chairOffset, z, side * math.pi / 2, "folding")
     end
 end
 

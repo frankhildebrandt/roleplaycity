@@ -1,19 +1,20 @@
 local Beds = {}
 Beds.__index = Beds
 
-local function mattress(top, pillow)
-    return {top = top, head = 0.642, lumbar = 0.17, back = 0.17, neck = 0.05, runner = 0.023, pillow = pillow}
+local function mattress(top, pillow, rest)
+    return {top = top, head = 0.642, lumbar = 0.17, back = 0.17, neck = 0.05, runner = 0.023, pillow = pillow, rest = rest}
 end
 
--- Cover and head support in model metres. Split the incline between lumbar spine and shoulders.
+-- Cover and head support in model metres. Split the incline between lumbar spine and shoulders. A headboard one can
+-- lean against stands at "rest" metres from the middle.
 local surfaces = {
     krankenhaus_liege = {top = 0.869, head = 0.778, lumbar = 0.09, back = 0.44, neck = 0.14},
-    krankenhaus_bett = {top = 0.825, head = 0.740, lumbar = 0.04, back = 0.06, neck = 0.14, board = 0.169},
-    motel_einzelbett = mattress(0.648, 0),
-    motel_doppelbett = mattress(0.648, 0.43),
-    eigenheim_kojenbett = mattress(0.55, 0),
-    eigenheim_sprossenbett = mattress(0.55, 0.43),
-    eigenheim_polsterbett = mattress(0.55, 0.43),
+    krankenhaus_bett = {top = 0.825, head = 0.740, lumbar = 0.04, back = 0.06, neck = 0.14, board = 0.169, rest = 1.08},
+    motel_einzelbett = mattress(0.648, 0, 0.97),
+    motel_doppelbett = mattress(0.648, 0.43, 0.97),
+    eigenheim_kojenbett = mattress(0.55, 0, 1.04),
+    eigenheim_sprossenbett = mattress(0.55, 0.43, 1.04),
+    eigenheim_polsterbett = mattress(0.55, 0.43, 0.96),
 }
 
 -- Repeated floors reserve independent occupancy IDs without duplicating render instances.

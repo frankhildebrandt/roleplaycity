@@ -58,7 +58,7 @@ local function fixture(cell, kind, x, z, turn)
     if not model.seat then return end
     for side = -1, 1, 2 do
         local dx, dz = side*model.seat*math.cos(yaw), -side*model.seat*math.sin(yaw)
-        Seats.add(cell,item.x-cell.x+dx,item.z-cell.z+dz,yaw+(model.table and side*math.pi/2 or 0))
+        Seats.add(cell,item.x-cell.x+dx,item.z-cell.z+dz,yaw+(model.table and side*math.pi/2 or 0),model.form)
     end
 end
 

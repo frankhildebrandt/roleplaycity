@@ -106,7 +106,7 @@ function Rest.use(world, player, players)
         player.x, player.z = bed:point(bed:lane(player), 0)
         state.bed, player.yaw = bed.id, bed.yaw
     end
-    player.speed, player.move = 0, nil
+    player.speed, player.move, state.pose = 0, nil, nil
     return true
 end
 
