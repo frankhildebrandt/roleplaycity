@@ -128,9 +128,23 @@ Unter Rock und Hose mit separatem Oberteil ziehen sich Haut und Wäsche gemeinsa
 in den Bund ein (`RolledWaist` in
 [`waist_fit.hpp`](../native/graphics/waist_fit.hpp)). Das gilt auch
 unter geschlossenem Stoff: Reicht ein Slip bei freiem Bauch über den Bund von
-Rock, Hose oder Shorts, bleibt er dort sichtbar. Die Innenseite eines
-ausgestellten Saums kommt vor der Außenseite. Kragen, Knöpfe und
-Bündchen bleiben blickdicht. Die Fäden decken jeden Bildpunkt anteilig ab.
+Rock, Hose oder Shorts, bleibt er dort sichtbar.
+
+Ohne Rock und Hose behält ein Slip unter einem kurzen Oberteil die Form, die er
+ohne Oberteil hat. Reicht der Saum bis an ein hohes Bündchen oder ist ein langes
+Oberteil offen, ziehen sich Slip und Haut gemeinsam ein (`Underwear.rolls` in
+[`underwear.lua`](../games/linden/character/underwear.lua)). Die Haut des
+Oberkörpers tritt überall hinter den sichtbaren Slip zurück. Ein Harness oder
+eine Korsage legt sich erst zum Schluss über alle Lagen darunter, auch über
+Wäsche, die nur am Bund hervorschaut.
+
+`build/roleplaycity check3d waist_layers check` vergleicht Slips und eine Badehose
+unter kurzen, langen und offenen Oberteilen mit denselben Stücken ohne Oberteil,
+auch mit Rock, Hose, Shorts und Korsage. `check3d waist_layers melde`, `stoff` und
+`haltung` zeichnen die Tafeln `build/waist-*.png`.
+
+Die Innenseite eines ausgestellten Saums kommt vor der Außenseite. Kragen,
+Knöpfe und Bündchen bleiben blickdicht. Die Fäden decken jeden Bildpunkt anteilig ab.
 Sobald einzelne feine Maschen zu klein werden, zählt ihre mittlere Fläche.
 
 Mit `build/roleplaycity check3d sheer ink 2` und derselben Probe für Körper 1

@@ -26,6 +26,13 @@ void hemWidth() {
     check(rpc::shirt::hemWidth(points, {}, 1) == .22f);
 }
 
+// The hem ends at the lowest point of the trunk. A hanging sleeve never counts.
+void hemRise() {
+    const std::vector<float> points{0, 1.2f, .1f, .15f, 1.05f, 0, -.35f, .8f, 0};
+    check(std::abs(rpc::shirt::hemRise(points, 1) - .066f) < 1e-5f);
+    check(std::abs(rpc::shirt::hemRise(points, 2) - .158f) < 1e-5f);
+}
+
 // A forearm ruffle stays free below a three-quarter sleeve. The top sits still under its cuff.
 void armwear(int body, const rpc::shirt::Arm& arm) {
     std::vector<float> points, fall;
@@ -378,6 +385,7 @@ int main() {
     lap(1, rpc::shirt::male.hip);
     lap(2, rpc::shirt::female.hip);
     hemWidth();
+    hemRise();
     armwear(1, rpc::shirt::male);
     armwear(2, rpc::shirt::female);
     fit(1, .363f, 1.259f, .984f);

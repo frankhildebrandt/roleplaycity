@@ -90,7 +90,7 @@ end
 
 function Pieces.cropped(cut)
     return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117)
-        or (cut >= 250 and cut <= 269) or Corvane.midriff(cut)
+        or cut == 224 or cut == 225 or cut == 227 or cut == 228 or (cut >= 250 and cut <= 269) or Corvane.midriff(cut)
 end
 
 function Pieces.midriff(cut)

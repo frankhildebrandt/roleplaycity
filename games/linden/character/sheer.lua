@@ -46,7 +46,7 @@ local function lower(look)
 end
 
 local function lined(texture, layers, targets, animated)
-    local fit = setmetatable({underShirt = 0, backEase = 0, opening = false}, {__index = targets})
+    local fit = setmetatable({underShirt = 0, backEase = 0, opening = false, cinch = false}, {__index = targets})
     return Surface.lined(texture, layers, fit, animated)
 end
 
@@ -175,15 +175,32 @@ local function lining(look, outer, chest, worn, add)
     return piece
 end
 
--- A separate skirt or trousers recess the waist, so skin and underwear are rolled in with them and keep the back of the
--- top. Under every other garment the underwear takes the plain tuck, which the shader repeats for the skin.
--- An accent lets the shader hold it behind the outer cloth.
+-- Without trousers or a skirt the skin takes the fit of the underwear. A separate skirt or trousers recess the waist, so
+-- skin and underwear are rolled in with them and keep the back of the top. Under every other garment the underwear takes
+-- the plain tuck, which the shader repeats for the skin. An accent lets the shader hold it behind the outer cloth.
+-- Return whether the meshes already share one shape.
 local function hang(look, parts, targets)
-    local worn = parts.worn
+    local worn, hips = parts.worn, parts.hips
+    if hips then
+        targets.backEase, targets.underShirt, targets.rolledWaist = hips.backEase, hips.underShirt, hips.rolled
+        return true
+    end
     local separate = parts.waist or worn.skirt or worn.bottom or worn.shorts or worn.trousers
     local ease = separate and Bottoms.backEase(look) or 0
     targets.backEase, targets.rolledWaist, targets.underShirt = ease, ease > 0, ease > 0 and 0 or 1
     return targets.rolledWaist
+end
+
+-- Underwear that brings its own legs leaves the painted skin a hair's breadth inside them. The shader insets it below a
+-- plain tuck.
+local function recess(targets, hips, fitted)
+    if hips then return targets.underShirt + 0.1 end
+    return fitted and 0 or nil
+end
+
+-- Later garments take their own fit again.
+local function release(targets)
+    targets.backEase, targets.rolledWaist, targets.underShirt = nil, nil, nil
 end
 
 -- Height of the seam between the upper body and the waist as a share of two metres, in the first colour channel.
@@ -193,35 +210,36 @@ local seams = {0x8f0000, 0x830000}
 -- Garments normally replace the skin they hide. Restore the tattoo rig and put both covers on it.
 -- The skin takes the neckline of the cloth above it. A plain front would bulge through its middle.
 -- Below a separate top it replaces the waist that ends behind a closed waistband.
--- Without open cloth only the underwear is added where a bare waist can show it, and the skin there steps behind it.
+-- Without open cloth only the underwear is added where a bare waist can show it. Wherever it shows, the skin of the
+-- upper body steps behind it.
 function Sheer.skin(look, parts, add, lowerSkin, tone, targets, animated, photoOwner)
     local worn, waist = parts.worn, parts.waist
     local chest, hips = Openwork.exposed(look, worn)
-    local peeks = not hips and (worn.skirt or worn.bottom or worn.shorts)
-        and (waist or Pieces.midriff(look.top or 1) and (look.vest or 1) == 1)
+    local belly = Underwear.bellyShows(look) and (waist or parts.trim)
+    local peeks = belly and not hips and (worn.skirt or worn.bottom or worn.shorts)
+    if belly and (peeks or parts.hips) then belly.accent = seams[look.body] end
     if not chest and not hips and not peeks then return end
-    local rolled = hang(look, parts, targets)
+    local fitted = hang(look, parts, targets)
     local function sew(name, file, kind, color, shape, library)
-        local part = add(name, file, kind, color, shape .. targets.backEase .. (targets.underShirt or ""), library)
-        if kind == 15 and not rolled then part.accent = 0xff0000 end
+        local fit = shape .. targets.backEase .. (targets.underShirt or "") .. (targets.rolledWaist and "rolled" or "")
+        local part = add(name, file, kind, color, fit, library)
+        if kind == 15 and not fitted then part.accent = 0xff0000 end
         return part
     end
-    local bare = not chest and (waist or peeks and parts.trim)
-    if bare then bare.accent = seams[look.body] end
     if peeks then Openwork.peek(look, worn, sew) end
     if not chest and not hips then
-        targets.backEase, targets.rolledWaist, targets.underShirt = nil, nil, nil
+        release(targets)
         return
     end
     local upper = lining(look, chest, true, worn, sew)
     local under = lining(look, hips, false, worn, sew)
-    targets.underShirt = nil
+    targets.underShirt = recess(targets, parts.hips, fitted)
     local texture = layered(lowerSkin(), look, targets, animated, upper, under, photoOwner)
     local rig, shape = Underwear.library(look.body), look.build .. look.fitness
     -- Negative multiples of 64 mark skin below cloth without enabling freckles or facial hair. The shader insets the first.
     local function skin(name)
         local part = sew(name, texture, 1, tone, shape, rig)
-        part.variant = rolled and -128 or -64
+        part.variant = fitted and -128 or -64
         return part
     end
     if chest then
@@ -240,7 +258,7 @@ function Sheer.skin(look, parts, add, lowerSkin, tone, targets, animated, photoO
         skin("inkLining")
         skin("legs5")
     end
-    targets.backEase, targets.rolledWaist = nil, nil
+    release(targets)
 end
 
 return Sheer

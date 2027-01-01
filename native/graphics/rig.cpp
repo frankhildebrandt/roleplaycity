@@ -526,7 +526,8 @@ void bindRig(sol::state& lua) {
 #ifdef RPC_GPU
                                "distantTriangles", &SkinMesh::distantTriangles, "triangles", &SkinMesh::triangles, "lodReady", &SkinMesh::lodReady,
 #endif
-                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened, "flare", &SkinMesh::flare);
+                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened, "flare", &SkinMesh::flare,
+                               "hem", &SkinMesh::hem);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
                            "point", &Pose::point, "frame", &Pose::frame, "orientation", &Pose::orientation, "blend", &Pose::blend);

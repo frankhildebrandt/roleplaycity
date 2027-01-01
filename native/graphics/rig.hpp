@@ -64,6 +64,7 @@ class SkinMesh {
     std::optional<float> looseWidth;
     bool aboveKnee{};
     float skirtWidth{};
+    float lowest{};
     Silhouette outer;
     std::unique_ptr<BodyShape> source;
     void upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
@@ -86,6 +87,8 @@ class SkinMesh {
     bool shortened() const { return aboveKnee; }
     // Half the width of a hanging skirt at the height of a bag in the hand, in metres.
     float flare() const { return skirtWidth; }
+    // Only shirts know how far their hem ends above the pelvis, in metres.
+    float hem() const { return lowest; }
     const Silhouette& silhouette() const { return outer; }
     // Only parts of a figure with body hair keep their triangles in memory.
     const BodyShape* shape() const { return source.get(); }

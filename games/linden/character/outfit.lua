@@ -130,7 +130,7 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask, 
         if upper == "coat" or not upper and (look.vest or 1) > 1 then
             look = setmetatable({top = 1, bra = 1, swimTop = 1, vest = 1}, {__index = look})
         elseif upper == "top" then
-            Tops.fit(look, add, parts, targets, animated, lowerSkin, rig)
+            Tops.fit(look, add, parts, targets, animated, lowerSkin, rig, lower == "briefs")
         end
         if selected(look.vest, Pieces.vests) then
             Tailoring.vest(look, add, parts, targets, upper == "vest" and lowerSkin(), parts[1].color)
