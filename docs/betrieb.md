@@ -129,6 +129,8 @@ systemctl is-active roleplaycity-publish roleplaycity-activate.path roleplaycity
 journalctl -u roleplaycity-publish -u roleplaycity-activate -u roleplaycity-game -u roleplaycity-gate --since '15 minutes ago'
 ```
 
+**Lua error** im Journal des Spielservers nennt Datei und Zeile, aber keine Namen und keine Inhalte. Kam der Fehler aus einer Nachricht, trennt der Server nur diese Verbindung und behält den zuletzt gespeicherten Stand der Figur. Beim zweiten Fehler derselben Person wartet sie 30 Sekunden auf die nächste Anmeldung, danach doppelt so lange bis höchstens zehn Minuten. Ein Fehler in der Simulation beendet den Server mit einem Fehlercode. Vorher speichert er alle Figuren, die Autos auf der Straße und die offenen Änderungen an der Datenbank. Danach startet systemd ihn neu.
+
 Vergleiche `revision` mit dem Commit des grünen Builds. Bei einem Fehler in der Spielwelt veröffentliche die Korrektur oder den Revert als **neuen Commit**. Bereits aktualisierte Launcher lehnen eine ältere Versionsnummer ab. Eine serverseitige Rückkehr zum Vorgänger stellt verlorene Spielsitzungen nicht wieder her.
 
 ## Installation und Schlüssel

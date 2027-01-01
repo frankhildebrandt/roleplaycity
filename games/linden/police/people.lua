@@ -99,6 +99,7 @@ function People.search(self, officer, person)
 end
 
 -- Cash, a whole bag or everything of one sort in one container goes into the evidence room, never to the officer.
+-- Nothing that can fail may happen between the person and the room.
 function People.seize(self, officer, person, data)
     local key, good = data:match("^([%w_%-]+) ?([%a%-]*)$")
     local reason = searchable(self, officer, person)
@@ -108,10 +109,13 @@ function People.seize(self, officer, person, data)
     local draft = Record.decode(Record.encode(person.economy))
     local entries = key and Seizure.take(draft, self.firearms:serials(person, draft), key, good)
     if not entries then return "gone" end
-    if not Economy.book(self.exchange, person, draft) then return "error" end
     for _, entry in ipairs(entries) do
         entry.person, entry.origin, entry.officer = person.number, self:called(person), self:called(officer)
-        self.exhibits:add(entry)
+    end
+    if not Economy.commit(self.sim, person, draft) then return "error" end
+    for _, entry in ipairs(entries) do self.exhibits:add(entry) end
+    Economy.show(self.exchange, person)
+    for _, entry in ipairs(entries) do
         self.firearms:mark(entry, Firearms.seized)
         self:note(officer, "sichergestellt", Exhibits.title(entry) .. " · " .. entry.origin)
     end

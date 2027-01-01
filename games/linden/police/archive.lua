@@ -68,8 +68,9 @@ function Archive.giveback(self, player, id)
     if not owner or owner.economy.rest > 0 or owner == player or not nearby(self.sim.world, player, owner) then return "owner" end
     local draft = Record.decode(Record.encode(owner.economy))
     if not Seizure.restore(draft, entry) then return "full" end
-    if self.police.exhibits:offline() or not Economy.book(self.police.exchange, owner, draft) then return "error" end
+    if self.police.exhibits:offline() or not Economy.commit(self.sim, owner, draft) then return "error" end
     self.police.exhibits:remove(entry)
+    Economy.show(self.police.exchange, owner)
     self.police.firearms:mark(entry, Firearms.held)
     self.police.firearms:follow(owner)
     self.police:tell(owner, "giveback")

@@ -2,6 +2,7 @@ local Simulation = require("engine.simulation")
 local Protocol = require("engine.protocol")
 local Snapshots = require("engine.snapshots")
 local Admissions = require("engine.admissions")
+local Faults = require("engine.faults")
 local Server = {}
 Server.__index = Server
 
@@ -25,7 +26,7 @@ function Server.new(game, config)
     return setmetatable({
         host = host, sim = sim, database = config.database, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
-        admin = admin, packages = packages, grants = grants,
+        admin = admin, packages = packages, grants = grants, faults = Faults.new(),
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
 end
@@ -59,6 +60,11 @@ function Server:receive(id, channel, data)
         if channel ~= Protocol.events or not self.pending[id] then return end
         local name = Protocol.readJoin(sim.game, data)
         if self.admissions and (not name or not self.admissions:allows(self, id, name)) then
+            self.pending[id] = nil
+            self.host:disconnect(id)
+            return
+        end
+        if name and self.faults:barred(name, clock.now()) then
             self.pending[id] = nil
             self.host:disconnect(id)
             return
@@ -120,23 +126,39 @@ function Server:receive(id, channel, data)
     end
 end
 
+function Server:handle(event, id, channel, data)
+    if event == "connect" then
+        local name = self.admissions and self.admissions:name(self.host, id)
+        if self.admissions and not name then
+            self.host:disconnect(id)
+        else
+            self.pending[id] = {deadline = self.sim.tick + 300, name = name}
+        end
+    elseif event == "disconnect" then
+        self.pending[id] = nil
+        self.sim:leave(id)
+    elseif event == "data" then
+        self:receive(id, channel, data)
+    end
+end
+
+-- A Lua error while handling a message only ends the connection it came from.
+function Server:expel(id, trace, data)
+    local now, player = clock.now(), self.sim.players[id]
+    local name = player and player.name or self.pending[id] and data and Protocol.readJoin(self.sim.game, data)
+    self.faults:report(trace, now)
+    if name then self.faults:blame(name, now) end
+    self.pending[id] = nil
+    self.sim:expel(id, name)
+    self.host:disconnect(id)
+end
+
 function Server:poll(timeout)
     for i = 1, 512 do
         local event, id, channel, data = self.host:poll(i == 1 and timeout or 0)
         if event == "" then break end
-        if event == "connect" then
-            local name = self.admissions and self.admissions:name(self.host, id)
-            if self.admissions and not name then
-                self.host:disconnect(id)
-            else
-                self.pending[id] = {deadline = self.sim.tick + 300, name = name}
-            end
-        elseif event == "disconnect" then
-            self.pending[id] = nil
-            self.sim:leave(id)
-        elseif event == "data" then
-            self:receive(id, channel, data)
-        end
+        local ok, trace = xpcall(self.handle, Faults.trace, self, event, id, channel, data)
+        if not ok then self:expel(id, trace, data) end
     end
 end
 
@@ -181,15 +203,30 @@ function Server:update()
     self.host:flush()
 end
 
+function Server:turn()
+    local wait = math.max(0, math.min(16, math.ceil((self.nextTick - clock.now()) * 1000)))
+    self:poll(wait)
+    self:update()
+end
+
+-- Call a method and log a Lua error instead of passing it on. Returns whether it got through, and its result.
+function Server:attempt(part, method, ...)
+    local ok, result = xpcall(part[method], Faults.trace, part, ...)
+    if not ok then Faults.write(result) end
+    return ok, ok and result
+end
+
+-- An error in the simulation has no single culprit and ends the server. Like every other end it first writes everything
+-- that lasts, and no part that fails keeps the next one from being written.
 function Server:serve(running)
-    while not running or running() do
-        local wait = math.max(0, math.min(16, math.ceil((self.nextTick - clock.now()) * 1000)))
-        self:poll(wait)
-        self:update()
-    end
-    local saved, service = self.sim:flush(), self.sim.service
-    if service and service.flush then service:flush() end
-    assert(not self.database or self.database:flush(5), "Could not write all changes to the database during shutdown")
+    local sound = true
+    while sound and (not running or running()) do sound = self:attempt(self, "turn") end
+    local service, database = self.sim.service, self.database
+    local _, saved = self:attempt(self.sim, "flush")
+    local observed = not (service and service.flush) or self:attempt(service, "flush")
+    local written = not database or select(2, self:attempt(database, "flush", 5))
+    assert(sound and observed, "The server ended after a Lua error")
+    assert(written, "Could not write all changes to the database during shutdown")
     assert(saved, "Could not save all character profiles during shutdown")
 end
 
