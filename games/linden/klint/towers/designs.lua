@@ -53,6 +53,11 @@ function Designs.of(b)
     return {style=entry[1],mass=mass,crown=crown,flood=b.h>110 and (crown=="lantern" or crown=="pyramid")}
 end
 
+-- The design of this name in the colours and measures of one house.
+function Designs.dressed(name,more)
+    return setmetatable(more,{__index=entries[name][1]})
+end
+
 -- The street-facing part below the first setback.
 function Designs.podium(b)
     return 9+b.seed%10

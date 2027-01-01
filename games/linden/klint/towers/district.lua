@@ -1,12 +1,12 @@
 -- Which design stands on which lot of Crown Point. Neighbours differ in design and in tone, and dark or glazed shafts
 -- stand between the pale stone along the water. One column covers 48 metres from west to east, one row 48 metres from
--- north to south. Hotels bring their own look and appear as a dot.
+-- north to south. Hotels wear their own colours on the design of their lot. A dot marks a building site or an open lot.
 local District = {west=3,north=254}
 local names = {l="limestone",b="buff",g="glazed",r="russet",s="slate",p="bands",a="aluminium",z="bronze",u="blue",f="frame"}
 local lots = {
-    "urzubzsr.bzs",
+    "urzubzsrubzs",
     "lsbfargzpsfr",
-    "..r.busb....",
+    "..rzbusb.r..",
     "..parlzrgu..",
     "....sbau....",
     "....grzl....",

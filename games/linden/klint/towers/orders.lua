@@ -60,7 +60,7 @@ function Orders.curtain(e,low,top,s,pane)
     for floor=1,floors do
         local y = low+(floor-1)*rise
         e:pane(0,e.length,y,y+sill,0,s.spandrel)
-        for i=1,count do e:pane((i-1)*gap,i*gap,y+sill,y+rise,0,pane(floor,math.floor(i/s.group))) end
+        for i=1,count do e:pane((i-1)*gap,i*gap,y+sill,y+rise,0,pane(floor,math.floor((i-1)/s.group))) end
     end
     for i=0,count,s.every do
         local u,v = i*gap-s.rib/2,i*gap+s.rib/2

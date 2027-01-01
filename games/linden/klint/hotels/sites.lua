@@ -1,10 +1,16 @@
+local M = require("games.linden.scenery.materials")
+local render,metal = M.exterior(M.plaster),M.iron
+-- The coat holds the colours of the facade above the canopy and may raise its sills.
 local Sites = {
     {name="Porter Inn", address="20 Pilot Avenue", x=571,z=12290,w=36,d=30,h=90,
-        rooms=12, podium=18, rows=22, first=21, tint=0x9b412e, trim=0xffce84, face=0xb9a18a, wood=0x976646},
+        rooms=12, podium=18, rows=22, first=21, tint=0x9b412e, trim=0xffce84, face=0xb9a18a, wood=0x976646,
+        coat={wall=render+0x834f3f,spandrel=0x3a2620,bars=0x5a3a2e,trim=render+0xc9b193}},
     {name="The Ravel", address="18 Ravenmere Drive", x=533,z=12194,w=34,d=30,h=115,
-        rooms=10, podium=11, rows=32, first=29, tint=0x185155, trim=0xbce7db, face=0x638184, wood=0x805740},
+        rooms=10, podium=11, rows=32, first=29, tint=0x185155, trim=0xbce7db, face=0x638184, wood=0x805740,
+        coat={wall=metal+0x3c6a6c,spandrel=M.glass+0x1f4c50,bars=0x7ba3a1,trim=metal+0x638184}},
     {name="Hotel Vesper", address="10 Pilot Avenue", x=283,z=12291,w=35,d=32,h=137,
-        rooms=8, podium=4.12, rows=41, first=36, tint=0x38243c, trim=0xf5cc81, face=0x474351, wood=0x543529, serif=true},
+        rooms=8, podium=4.12, rows=41, first=36, tint=0x38243c, trim=0xf5cc81, face=0x474351, wood=0x543529, serif=true,
+        coat={wall=metal+0x3d3040,spandrel=0x33253a,bars=0x8d7246,trim=metal+0x51434f,sill=0.42}},
 }
 
 -- Six guest floors under the crown use the original tower's window spacing and setbacks.

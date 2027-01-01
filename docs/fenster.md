@@ -52,7 +52,8 @@ Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen
 
 - `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest.
 - `district.lua` verteilt sie in Crown Point auf die Grundstücke: Nachbarn unterscheiden sich in Bauart und Farbton, und am Wasser stehen
-  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses.
+  dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses. Hotels tragen die Bauart
+  ihres Grundstücks in eigenen Farben (`coat` in [sites.lua](../games/linden/klint/hotels/sites.lua)).
 - `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
 - `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
 - `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
