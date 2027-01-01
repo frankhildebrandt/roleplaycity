@@ -1,4 +1,5 @@
 -- One entry in full: who, when, on whose car and every single value before and after.
+local Logbook = require("games.linden.garage.logbook")
 local Parts = require("games.linden.devices.files.parts")
 local Rows = require("games.linden.devices.tuning.rows")
 local Widgets = require("games.linden.devices.widgets")
@@ -7,7 +8,7 @@ local Entry = {}
 function Entry.draw(ui, a, c)
     local entry = c.page.entry
     entry.changes = entry.changes or Rows.changes(entry)
-    ui:text(("%s  ·  %s %s"):format(Rows.actions[entry.action], Rows.plate(entry.car), Rows.model(entry)), a.x, a.y + 14, 22,
+    ui:text(("%s  ·  %s %s"):format(Rows.actions[entry.action], Logbook.plate(entry), Rows.model(entry)), a.x, a.y + 14, 22,
         ui.theme.ink, a.w, nil, "bold")
     local lines = {
         ("%s  ·  %s  ·  Konto %s"):format(entry.name, Rows.role(entry), entry.account),
