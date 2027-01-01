@@ -2,6 +2,7 @@
 
 **Korrekturen**
 • Der Server läuft stabiler.
+• Auf manchen Bänken und Hotelmöbeln in Klint brach die Verbindung ab. Jetzt sitzt du dort sicher, und dein Spielstand wird auch im Sitzen gespeichert.
 • Im Laden und im Schrank stürzt das Spiel bei der Unterwäsche nicht mehr ab.
 • Lädt das Spiel auf deinem PC länger, bricht die Verbindung nicht mehr ab. Auch langsame Downloads laufen bis zum Ende durch.
 • Mit einem neu heruntergeladenen Launcher siehst du bei Problemen den Grund und einen kurzen Fehlercode.
