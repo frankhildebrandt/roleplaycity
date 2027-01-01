@@ -123,6 +123,10 @@ s:run(0.2)
 assert(s:answer(ben, "refused")[1] == "refused watched" and ben.state.cuffs == 2 and ben.economy.cash == 20000)
 assert(not use(ben))
 s:put(officer, Scene.field.x, Scene.field.z)
+local database = police.exhibits.database
+police.exhibits.database = {failed = true}
+assert(not use(ben) and ben.state.cuffs == 2 and ben.economy.cash == 20000, "Nobody pays for what a restart forgets")
+police.exhibits.database = database
 assert(use(ben))
 s:run(15.2)
 assert(not ben.state.cuffs and ben.economy.cash == 20000 - Locksmith.price and s:answer(ben, "told")[1] == "told picked")
