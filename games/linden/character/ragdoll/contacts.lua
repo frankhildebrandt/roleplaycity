@@ -3,7 +3,7 @@ local Joint = require("games.linden.character.ragdoll.joint")
 local Collision = require("engine.world.collision")
 local Levels = require("games.linden.levels")
 local Contacts = {}
-local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
+local abs, min, sqrt = math.abs, math.min, math.sqrt
 
 -- Give a thin wall a solid back on the side opposite the actor. A sprinting foot can
 -- already straddle its centre when the fall starts, and the nearest face would pull it through.

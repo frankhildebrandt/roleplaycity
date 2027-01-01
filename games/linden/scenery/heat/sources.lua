@@ -1,5 +1,4 @@
 local Buildings = require("games.linden.scenery.buildings")
-local Chassis = require("games.linden.vehicles.chassis")
 local Exhaust = require("games.linden.scenery.wake.exhaust")
 local slope = require("games.linden.vehicles.slope")
 local Sources = {limit = 8, chimney = 55, pipe = 30}

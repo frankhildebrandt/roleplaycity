@@ -43,6 +43,22 @@ function Simulation:leave(id)
     self.count = self.count - 1
 end
 
+-- Remove a player after a Lua error in one of their messages, or free the name of somebody whose join failed. The state in
+-- memory may be half changed, so the last saved one stays. Every completed deal is already part of it.
+function Simulation:expel(id, name)
+    local player = self.players[id]
+    if not player then
+        for _, other in pairs(self.players) do if other.name == name then return end end
+        return self.profiles and name and self.profiles:release(name)
+    end
+    player.discarded = true
+    if pcall(self.leave, self, id) then return end
+    if self.profiles then pcall(self.profiles.leave, self.profiles, player) end
+    if self.service then pcall(self.service.leave, self.service, player) end
+    pcall(self.interest.remove, self.interest, player)
+    self.players[id], self.count = nil, self.count - 1
+end
+
 function Simulation:flush()
     return not self.profiles or self.profiles:flush(self.players)
 end

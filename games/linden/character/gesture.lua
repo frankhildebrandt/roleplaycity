@@ -6,7 +6,7 @@ local Hands = require("games.linden.character.animation.hands")
 local Rotation = require("games.linden.character.animation.rotation")
 local Gesture = {}
 Gesture.__index = Gesture
-local sin, cos, pi, min, max = math.sin, math.cos, math.pi, math.min, math.max
+local cos, pi, min, max = math.cos, math.pi, math.min, math.max
 
 -- Left arm in local space, with the palm facing the thigh. Mirror yaw and roll on the right.
 local rest = {

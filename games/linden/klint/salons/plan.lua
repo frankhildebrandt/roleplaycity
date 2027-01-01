@@ -56,7 +56,7 @@ function Plan:install(objects)
     end
     for _,d in ipairs(self.doors) do
         local x,z = d.x+half,d.z+half
-        objects.kcpdDoors[#objects.kcpdDoors+1] = d
+        objects.klintDoors[#objects.klintDoors+1] = d
         objects.doors:add(d,x,z,x,z)
         for _,leaf in ipairs(d.leaves) do
             objects.solids:add(leaf.box,x-d.w-0.1,z-0.1,x+d.w+0.1,z+0.1)

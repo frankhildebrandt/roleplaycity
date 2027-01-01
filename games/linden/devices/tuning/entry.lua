@@ -1,6 +1,5 @@
 -- One entry in full: who, when, on whose car and every single value before and after.
 local Logbook = require("games.linden.garage.logbook")
-local Parts = require("games.linden.devices.files.parts")
 local Rows = require("games.linden.devices.tuning.rows")
 local Widgets = require("games.linden.devices.widgets")
 local Entry = {}

@@ -1,4 +1,3 @@
-local M = require("games.linden.scenery.materials")
 local Shop = require("games.linden.klint.community.shop")
 local Boutique = {}
 

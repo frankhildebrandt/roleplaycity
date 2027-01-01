@@ -1,7 +1,6 @@
 -- All stretchers that are out of their ambulance or carry somebody. An empty one in its rail needs no record. The server
 -- and every client keep the same list.
 local Beds = require("games.linden.rest.beds")
-local Chassis = require("games.linden.vehicles.chassis")
 local Medics = require("games.linden.aid.medics")
 local Mesh = require("games.linden.aid.litter.mesh")
 local Numbers = require("games.linden.aid.litter.numbers")

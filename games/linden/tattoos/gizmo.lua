@@ -1,5 +1,4 @@
 local Layer = require("games.linden.tattoos.layer")
-local Camera = require("games.linden.tattoos.camera")
 local Pick = require("games.linden.tattoos.pick")
 local Gizmo = {}
 local red, green, gold, dark, paper = 0xff7a6b, 0x7fe08a, 0xffce5c, 0x10232b, 0xfff9eb
@@ -118,7 +117,7 @@ end
 
 -- Bring a stencil chosen from the list into view.
 function Gizmo.show(view, design)
-    local at, w, h = project(view, design), window.size()
+    local at, _, h = project(view, design), window.size()
     if not at then return end
     local stage = require("games.linden.tattoos.layout").new().stage
     local inside = at.x > 70 and at.x < stage-70 and at.y > 70 and at.y < h-120

@@ -3,7 +3,6 @@ local Goods = require("games.linden.economy.goods")
 local Layout = require("games.linden.economy.ui.layout")
 local Luggage = require("games.linden.economy.luggage")
 local Market = require("games.linden.economy.ui.market")
-local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
 local Shop = {}
 Shop.draw = require("games.linden.economy.ui.receipt")

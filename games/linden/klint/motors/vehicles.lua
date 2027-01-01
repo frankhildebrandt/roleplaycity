@@ -1,6 +1,6 @@
 local Models = require("games.linden.vehicles.catalog")
 local M = require("games.linden.scenery.materials")
-local iron,steel = M.iron+0x293133,M.iron+0xb8bec0
+local iron = M.iron+0x293133
 local Vehicles = {}
 
 -- Vehicle meshes supply radians and may tilt the part around either horizontal axis.

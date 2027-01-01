@@ -2,7 +2,7 @@ local Levels = require("games.linden.levels")
 local Postures = require("games.linden.postures")
 local Wounds = require("games.linden.combat.wounds")
 local Target = {arc = 0.9, body = 0.34}
-local abs, atan, cos, max, min, pi, sin, sqrt = math.abs, math.atan2, math.cos, math.max, math.min, math.pi, math.sin, math.sqrt
+local abs, atan, cos, max, pi, sin, sqrt = math.abs, math.atan2, math.cos, math.max, math.pi, math.sin, math.sqrt
 
 local function height(state)
     return Postures.measure(state, "height") or state.bed and 0.9 or state.sitting and 1.4 or 1.85

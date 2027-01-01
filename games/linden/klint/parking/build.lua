@@ -52,7 +52,7 @@ function Build:door(objects,u,v,id,level)
         Leaf.pose(door.leaves[#door.leaves],0,box)
         objects.solids:add(box,x-2,z-1,x+2,z+1)
     end
-    objects.kcpdDoors[#objects.kcpdDoors+1] = door
+    objects.klintDoors[#objects.klintDoors+1] = door
     objects.doors:add(door,x,z,x,z)
 end
 

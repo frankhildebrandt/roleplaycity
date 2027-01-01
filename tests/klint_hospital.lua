@@ -34,7 +34,7 @@ end
 local function doors(world)
     local count,seen = 0,{}
     local p = Game.spawn(1,"Jules")
-    for _,d in ipairs(world.objects.kcpdDoors) do
+    for _,d in ipairs(world.objects.klintDoors) do
         if d.id>=16100000 and d.id<16110000 then
             assert(not seen[d.id])
             seen[d.id],count = true,count+1

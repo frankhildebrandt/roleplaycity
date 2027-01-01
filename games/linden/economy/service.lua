@@ -6,6 +6,7 @@ local Carried = require("games.linden.economy.carried")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
+local book = require("games.linden.economy.booking")
 local Gear = require("games.linden.gear")
 local Handling = require("games.linden.ground.handling")
 local Influence = require("games.linden.influence")
@@ -58,19 +59,13 @@ end
 
 -- Both characters stay on the old revision if the store cannot commit the proposed balances.
 local function commit(sim, player, draft, peer, credit)
-    local old, other = player.economy, peer and peer.economy
-    draft.revision, player.economy = Record.next(draft), draft
-    if peer then credit.revision, peer.economy = Record.next(credit), credit end
-    local profiles = sim.profiles
-    if not profiles then return true end
-    if peer then
-        if profiles:savePair(player, peer) then return true end
-        peer.economy = other
-    elseif profiles:save(player) then
-        return true
-    end
-    player.economy = old
-    return false
+    local drafts, profiles = {[player] = draft}, sim.profiles
+    if peer then drafts[peer] = credit end
+    return book(drafts, function()
+        if not profiles then return true end
+        if peer then return profiles:savePair(player, peer) end
+        return profiles:save(player)
+    end)
 end
 
 -- The state as its owner's client reads it: the result, the counter they stand at, all their things and the open bag.
@@ -78,10 +73,15 @@ local function report(exchange, player, status, here)
     return ("state %s %s %s %s"):format(status, here or "-", Record.encode(player.economy), Handling.describe(exchange, player))
 end
 
+-- Show a person what somebody else has changed about them.
+function Service.show(exchange, player)
+    exchange.send(player.id, "econ " .. report(exchange, player, "ready", Places.at(exchange.sim.world, player)))
+end
+
 -- Save what somebody else changed about a person and show it to them.
 function Service.book(exchange, player, draft)
     if not commit(exchange.sim, player, draft) then return false end
-    exchange.send(player.id, "econ " .. report(exchange, player, "ready", Places.at(exchange.sim.world, player)))
+    Service.show(exchange, player)
     return true
 end
 
@@ -93,7 +93,7 @@ local function transfer(exchange, player, draft, verb, number, amount)
     if not peer then return "contact" end
     if verb == "give" and (Actions.busy(peer) or not nearby(sim.world, player, peer)) then return "near" end
     local source = verb == "give" and "cash" or "bank"
-    local credit = Record.decode(Record.encode(peer.economy))
+    local credit = Record.copy(peer.economy)
     local status = Money.move(draft, source, credit, source, Money.read(amount))
     if status ~= "paid" then return status end
     if not commit(sim, player, draft, peer, credit) then return "error" end
@@ -158,7 +158,7 @@ local function request(exchange, player, here, data)
     local fashion = revision and Purchase.handles(action)
     if not revision or #data > (fashion and Service.order or 96) then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
-    local draft = Record.decode(Record.encode(player.economy))
+    local draft = Record.copy(player.economy)
     if fashion then return Purchase.request(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
@@ -189,7 +189,7 @@ end
 local function lift(exchange, player, here, key)
     local status = "busy"
     if not Actions.handsBusy(player) then
-        local draft = Record.decode(Record.encode(player.economy))
+        local draft = Record.copy(player.economy)
         status = Handling.lift(exchange, player, draft, here, key, "worn", 0)
     end
     exchange.send(player.id, "econ lift " .. status)
@@ -239,7 +239,7 @@ local function salary(exchange, player)
         if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
         return
     end
-    local draft = Record.decode(Record.encode(e))
+    local draft = Record.copy(e)
     draft.online, draft.bank = e.online - Money.interval, e.bank + pay
     if commit(exchange.sim, player, draft) then
         exchange.send(player.id, ("econ salary %d %d"):format(Money.salary, wage))

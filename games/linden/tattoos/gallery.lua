@@ -2,7 +2,7 @@ local Catalog = require("games.linden.tattoos.catalog")
 local Ink = require("games.linden.tattoos.codec")
 local UI = require("games.linden.ui.panel")
 local label, rect, circle = UI.label, overlay.rect, overlay.circle
-local dark, paper, soft, tile, border = 0x10232b, 0xfff9eb, 0xaac6c8, 0x1e363e, 0x395158
+local dark, paper, soft, border = 0x10232b, 0xfff9eb, 0xaac6c8, 0x395158
 local Gallery = {}
 
 local function swatch(self, id, dye, x, y, size)

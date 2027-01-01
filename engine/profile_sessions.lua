@@ -15,7 +15,9 @@ local function report(text, reason)
 end
 
 -- The record of a player. The codec falls back on parts of the last one, so a fault in one field loses nothing else.
+-- Nothing is written any more for somebody who leaves after a Lua error, see Simulation:expel.
 function Sessions:record(player)
+    if player.discarded then return end
     local data, reason = self.codec.encode(player, self.saved[player.name])
     if reason then
         report(data and "Kept a part of the last character profile" or "Could not save character profile", reason)
@@ -96,10 +98,22 @@ function Sessions:leave(player)
     self.pending[player.name], self.saved[player.name] = unsaved, nil
 end
 
+-- A join that ended in a Lua error must not keep the name taken.
+function Sessions:release(name)
+    self.saved[name] = nil
+end
+
 function Sessions:retry(name)
     if not self.store:write(name, self.pending[name]) then return false end
     self.pending[name] = nil
     return true
+end
+
+-- Somebody who cannot even be encoded must not cost the others their last state.
+local function attempt(self, player)
+    local ok, saved = pcall(self.save, self, player)
+    if not ok then report("Could not save character profile", "error") end
+    return ok and saved
 end
 
 -- Spread checkpoints across network slots, including when a whole crowd joined at once.
@@ -122,7 +136,7 @@ end
 function Sessions:flush(players)
     local ok = not self.store.recover or self.store:recover()
     for _, player in pairs(players) do
-        if not self:save(player) then ok = false end
+        if not attempt(self, player) then ok = false end
     end
     for name in pairs(self.pending) do
         if not self:retry(name) then ok = false end

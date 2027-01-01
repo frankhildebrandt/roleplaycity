@@ -39,7 +39,7 @@ end
 
 function Tyres.pile(k,count)
     for i=0,count-1 do
-        local r,w = 0.318,0.085
+        local r = 0.318
         for _,ring in ipairs({{r*0.99,0.02},{r,0.075},{r*0.97,0.13}}) do
             k:post(i%2*0.02,i*0.172+ring[2],0,ring[1],0.045,P.rubber,ring[1]*0.995,20)
         end

@@ -69,10 +69,10 @@ function Crown.install(objects)
     local first = #objects.all+1
     local groups = {}
     for n=0,3 do
-        local layer = n==0 and objects or objects.polizeiFloors[n]
+        local layer = n==0 and objects or objects.floorLayers[n]
         if not layer then
             layer = setmetatable({floor=n,seats=Buckets.new(objects.size)},{__index=objects})
-            objects.polizeiFloors[n] = layer
+            objects.floorLayers[n] = layer
         end
         local base = setmetatable({height=function() return Site.floor(n) end},{__index=layer})
         groups[n] = base:group({x=Site.x,z=Site.z,yaw=math.deg(Site.yaw)})

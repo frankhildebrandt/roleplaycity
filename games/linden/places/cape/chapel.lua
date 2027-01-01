@@ -1,5 +1,4 @@
 local M = require("games.linden.scenery.materials")
-local Fixtures = require("games.linden.places.cape.fixtures")
 local Yard = require("games.linden.places.cape.churchyard")
 local belfry = require("games.linden.places.cape.belfry")
 local plaster, oak, trim = M.plaster+0xe2d2ad, M.planks+0x604536, M.planks+0x965934

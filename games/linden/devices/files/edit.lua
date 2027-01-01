@@ -1,8 +1,6 @@
 -- Write a record: the text on the left, what belongs to it on the right.
 local Kinds = require("games.linden.records.kinds")
-local Field = require("games.linden.devices.field")
 local Text = require("games.linden.social.text")
-local Widgets = require("games.linden.devices.widgets")
 local Draft = require("games.linden.devices.files.draft")
 local Parts = require("games.linden.devices.files.parts")
 local Registration = require("games.linden.vehicles.registration")

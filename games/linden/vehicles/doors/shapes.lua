@@ -77,7 +77,7 @@ local function wing(s)
 end
 
 local function lorry()
-    local front, rear, belt = {-2.58, -3.06}, {-1.762, -1.762}, {1.6, 1.6}
+    local rear, belt = {-1.762, -1.762}, {1.6, 1.6}
     return {hinged({-3.06}, rear, 1.03, panel({-3.06, -3.06}, rear, 1.022, belt, 0.965),
         pane({-3.2, -3.03}, {-1.83, -1.83}, belt, 2.47, 0.93, 0.87))}
 end
