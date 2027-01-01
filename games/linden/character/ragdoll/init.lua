@@ -43,11 +43,16 @@ function Ragdoll:rise(time, motion)
     if rise >= 1 then self.rig, self.recovery = nil, nil end
 end
 
+-- Hand every joint back at once, because somebody lifted this person onto a stretcher.
+function Ragdoll:release(motion)
+    if self.rig then Display.apply(self.rig, motion, 1) end
+    self.rig, self.recovery = nil, nil
+end
+
 -- Called after Motion has authored the frame, including the interpolated ground height.
 function Ragdoll:apply(player, time, motion, layer)
     if Litter.lying(player.state) then
-        -- Somebody lifted this person onto a stretcher.
-        self.rig, self.recovery = nil, nil
+        self:release(motion)
     elseif player.state.ragdoll then
         if not self.rig or self.recovery then return self:fall(player, time, motion, layer) end
         Solver.advance(self.rig, time - self.time, layer)
