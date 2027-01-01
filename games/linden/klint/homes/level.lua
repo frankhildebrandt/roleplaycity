@@ -124,7 +124,7 @@ local function decks(self,space)
     end
     if self.plan.level>0 and not arriving and space.kind~="landing" then self:solid(x,self.y-0.25,z,w,0.25,d) end
     if kind.outdoor or space.kind=="stair" and self.rising then return end
-    self:part(x,self.y+self.clear+0.03,z,w,0.06,d,Finish.ceiling)
+    self:part(x,self.y+self.clear+0.03,z,w,0.06,d,Finish.ceiling(self.building))
     self:solid(x,self.y+self.clear,z,w,0.26,d)
 end
 

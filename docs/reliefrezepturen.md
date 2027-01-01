@@ -18,7 +18,8 @@ vorbehalten.
 Lackierter Stahl liegt in der Schicht `STEEL`. Alles mit dem Material `iron`
 liest daraus Lackton, Abplatzer und die feine Kante des Rosts. Wo Rost und
 Schäden auftreten, bestimmt erst die Szene ([facade.glsl](../shaders/facade.glsl)).
-Clients ohne diese Schicht zeigen den Lack ohne Korn.
+Korn, Abplatzer und Rost gibt es nur, wo Regen hinkommt. Unter einem Dach bleibt
+der Lack glatt, auch in Hallen und unter Brücken. Clients ohne diese Schicht zeigen den Lack ohne Korn.
 
 ## Vergleich nach dem gemeinsamen Shader-Build
 

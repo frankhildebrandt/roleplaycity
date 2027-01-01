@@ -172,7 +172,7 @@ function Interior:lights(renderer)
             local b = room.b
             for _,l in ipairs(room.level.lamps) do
                 local x,z = b:point(l.x,l.z)
-                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,0.78,true)
+                renderer:light(x,b.y+l.y,z,l.range,0xffdfb4,0.48,true)
             end
         end
     end

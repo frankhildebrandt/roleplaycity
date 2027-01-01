@@ -12,11 +12,12 @@ function Openings.faces(b,level)
     }
 end
 
+-- A window keeps clear of doors. A sliding door fills exactly one bay, so the next pane may follow at once.
 local function blocked(plan,face,at,width)
     for _,d in ipairs(plan.doors) do
         local on,along = d.upright and d.x or d.z,d.upright and d.z or d.x
         if d.upright==(face.upright or false) and math.abs(on-face.at)<0.01
-            and math.abs(along-at)<(width+(d.wide or d.width))/2+0.1 then return true end
+            and math.abs(along-at)<(width+(d.wide or d.width+0.2))/2 then return true end
     end
 end
 
@@ -67,6 +68,7 @@ local function cut(b,plan,d,floor,bays,high)
     list[floor][math.floor(d.x/bays.gap+(bays.count+1)/2+0.5)] = true
 end
 
+-- A room may be blind on one face where cupboards cover the glass.
 function Openings.fit(b,plan)
     plan.openings = {}
     if b.glazing then return b.glazing(b,plan) end
@@ -79,7 +81,7 @@ function Openings.fit(b,plan)
     for _,face in ipairs(Openings.faces(b,plan.level)) do
         if not (b.shared and b.shared[face.name]) then
             for _,space in ipairs(plan.spaces) do
-                if Kinds[space.kind].glazed and math.abs(space[face.key]-face.at)<0.01 then
+                if Kinds[space.kind].glazed and space.blind~=face.name and math.abs(space[face.key]-face.at)<0.01 then
                     if window then
                         regular(b,plan,face,space,face.upright and b.sides or b.bays,window.low,window.high)
                     elseif window==nil then individual(b,plan,face,space,y) end

@@ -1,12 +1,12 @@
 -- Slate Row: brick walk-ups from 1890 to 1930, five flights, shops below and roofs people actually use.
 local function tenement(p)
-    p.district,p.kind,p.style,p.w,p.d = "Slate Row","tenement","tenement",p.w or 17.9,18.24
+    p.district,p.kind,p.style,p.w,p.d = "Slate Row","tenement","tenement",p.w or 17.9,p.d or 18.24
     return p
 end
 
 return {
-    tenement{number=1,id="slate-mason-2",address="2 Mason Street",x=-244,front=11699,facing=-1,seed=138,class="arm",
-        ground={"F2 H1 F3","F2 S1 H1 F2"},upper={{"F3 F3","F2 S1 F3"},{"F2 F4","F2 S1 F1 F2"}},floors=5,roof=true},
+    tenement{number=1,id="slate-mason-2",address="2 Mason Street",x=-244,front=11699,facing=-1,d=24.24,spacious=true,seed=138,class="arm",
+        ground={"F1 H1 F2","F1 S1 H1 F1"},upper={{"F2 F2","F1 S1 F2"},{"F1 F3","F1 S1 F2"}},floors=5,roof=true},
     tenement{number=2,id="slate-mason-6",address="6 Mason Street",x=-206,front=11699,facing=-1,seed=305,class="mittel",
         ground={"R3 H1 R2","W1 S1 H1 F3"},upper={{"F3 F3","F1 S1 F4"},{"F4 F2","F1 S1 F4"}},floors=5,roof=true},
     tenement{number=3,id="slate-chain-3",address="3 Chain Street",x=-226,front=11773,facing=1,seed=167,class="mittel",

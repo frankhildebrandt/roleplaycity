@@ -196,7 +196,7 @@ Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es besc
 
 ## Glanz und Materialkarten
 
-Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Asphalt glänzt im flachen Gegenlicht, Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
+Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Trockener Asphalt zeigt ein kräftiges Korn und glänzt nur schwach im flachen Gegenlicht ([landscape.glsl](../shaders/landscape.glsl), `dryGrain`), Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
 
 Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. Mit **O → Licht → Oberflächenglanz** zeigen polierte Metalle den Glanz der Umgebung. Mit HDR und **Glas und Lack spiegeln** können auch Gegenstände im sichtbaren Bild erscheinen. Außerhalb des Bilds nähert der Shader die Umgebung anhand von Licht und Blickrichtung an. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
 
@@ -493,7 +493,7 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 
 ### Pfützen
 
-Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
+Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Was das letzte Bild zeigt, auch Leuchtschrift, spiegelt der Boden daraus. Den Rest ergänzt ein zweites Bild von unterhalb der Fahrbahn. Bordsteine und Kaimauern in der Nähe schalten dieses nicht ab, nur Hänge und Rampen (`roadway` in [scenery/init.lua](../games/linden/scenery/init.lua)). Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
 
 ### Ablaufender Regen
 
@@ -550,7 +550,7 @@ Mit **O → Welt → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, H
 
 Mit **O → Licht → Belichtung anpassen** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
 
-Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um gut eine halbe Blende heller werden. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
+Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um eine Fünftelblende heller werden, damit ein Zimmer dunkler bleibt als die Straße davor. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
 
 ### Wolken mit Volumen
 

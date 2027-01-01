@@ -1,7 +1,7 @@
 local Flats = require("games.linden.klint.homes.flats")
 local Slot = require("games.linden.klint.homes.slot")
 local Units = require("games.linden.klint.homes.units")
-local Block = {corridor=1.7}
+local Block = {}
 local shaft = 4.6
 local common = {W="laundry",B="bins",C="cellar",G="lounge"}
 
@@ -46,12 +46,13 @@ local function flat(b,plan,s,item,seed)
         plan:flight(s:x(s.stair.u),s:z(s.stair.v),s.side,s.stair.half,s.stair.v,plan.level+1,s.unit)
     else
         local living,beds = mix(item.bays,s.gap,seed)
+        if b.rhythm and item.bays==3 then living,beds = 1,2 end
         if living==0 then
             s.unit.form = b.spec.loft and "Loft" or "Studio"
             Flats.studio(s)
         else
             s.unit.form = b.spec.loft and "Loft" or "Wohnung"
-            Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed)
+            Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed,b.rhythm and beds==1 and seed%2==0)
         end
     end
     local d = s:across(s.entry,s.depth,-1,"flat",0.94)
@@ -60,7 +61,7 @@ end
 
 -- The return stair climbs towards the facade. A common lobby fills the rest of its slot.
 -- On the roof only a stair head remains, with a door to the deck.
-local function stairwell(b,plan,s,upper,open)
+function Block.stairwell(b,plan,s,upper,open)
     local length = math.min(shaft,s.depth)
     local lobby = open and math.min(s.depth,length+1.5) or s.depth
     plan:space("stair",s.x1,s.x2,s.facade,s:z(length),nil,"hall")
@@ -70,7 +71,7 @@ local function stairwell(b,plan,s,upper,open)
     if upper then plan:flight((s.x1+s.x2)/2,s:z(length),s.side,s.width/2-0.15,length,upper) end
 end
 
-local function cabin(b,plan,s)
+function Block.cabin(b,plan,s)
     local inner = s.depth-2.3
     plan:space("lift",s.x1,s.x2,s:z(inner),s:z(s.depth))
     plan:space("solid",s.x1,s.x2,s.facade,s:z(inner))
@@ -100,33 +101,18 @@ local function balcony(b,plan,s,item,seed)
     plan:door(s:x(s.gap/2),s.facade,false,s.side,"terrace",0.9).unit = s.unit
 end
 
--- The villas already have deep terraces. One of the outer bays opens onto the free part of each.
-local function terrace(b,plan,s)
-    if not b.terrace or s.side==1 or plan.level==0 or not s.unit then return end
-    local x1,x2 = b.terraces(plan.level)
-    plan:space("balcony",x1,x2,s.facade,s.facade+b.terrace,s.unit)
-    for _,u in ipairs({s.gap/2,s.width-s.gap/2}) do
-        local x = s:x(u)
-        if x-s.gap/2>x1-0.3 and x+s.gap/2<x2+0.3 then
-            plan:door(x,s.facade,false,s.side,"terrace",0.9).unit = s.unit
-            return
-        end
-    end
-end
-
 function Block.row(b,plan,text,facade,inner,upper,open)
     local x,seed = -b.w/2,b.seed+plan.level*31+(facade<0 and 17 or 0)
     local previous
     for i,item in ipairs(read(text)) do
         local width = item.bays*b.gap
         local s = Slot.new(plan,x,x+width,facade,inner,previous=="F" and i%2==0)
-        s.gap = b.gap
+        s.gap,s.strip = b.gap,b.strip
         if item.kind=="F" or item.kind=="M" or item.kind=="U" then
             flat(b,plan,s,item,seed+i*7)
             balcony(b,plan,s,item,seed+i*7)
-            terrace(b,plan,s)
-        elseif item.kind=="S" then stairwell(b,plan,s,upper,open)
-        elseif item.kind=="E" then cabin(b,plan,s)
+        elseif item.kind=="S" then Block.stairwell(b,plan,s,upper,open)
+        elseif item.kind=="E" then Block.cabin(b,plan,s)
         elseif item.kind=="H" then entrance(b,plan,s)
         elseif item.kind=="V" then plan:space("void",x,x+width,facade,inner)
         elseif item.kind=="T" then plan:space("terrace",x,x+width,facade,inner,nil,"roof")
@@ -151,7 +137,7 @@ end
 
 function Block.storey(b,plan,spec,upper)
     local front = b.d/2-b.front
-    local rear = front-Block.corridor
+    local rear = front-b.corridor
     corridor(b,plan,spec,front,rear)
     Block.row(b,plan,spec.front,b.d/2+(plan.level==0 and b.porch or 0),front,upper,spec.open)
     Block.row(b,plan,spec.rear,-b.d/2,rear,upper,spec.open)

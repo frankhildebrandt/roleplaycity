@@ -45,13 +45,12 @@ vec3 reflectionAt(vec2 uv) {
     return texture(reflectionMap, renderUV(uv)).rgb;
 }
 
-// The mirror image is only valid on its own level. Everything else reflects the plain sky.
+// The mirrored camera only sees what lies above its own level. It fills in whatever the last frame does not show.
 vec3 mirror(vec3 ray, vec2 shift, float blur, float dist) {
     vec3 sky = skyMirror(ray, reflectionPlane.y > 0.0 ? 0.0 : 0.6);
-    if (reflectionPlane.y <= 0.0) return withEcho(sky, ray, 0.02);
-    float level = 1.0 - smoothstep(0.06, 0.30, abs(position.y - reflectionPlane.x));
-    float range = 1.0 - smoothstep(45.0, 80.0, dist);
-    if (level * range <= 0.0) return withEcho(sky, ray, 0.02);
+    float share = reflectionPlane.y <= 0.0 ? 0.0 : (1.0 - smoothstep(0.06, 0.30, abs(position.y - reflectionPlane.x)))
+                                                 * (1.0 - smoothstep(45.0, 80.0, dist));
+    if (share <= 0.0) return withEcho(sky, ray, 0.02);
     // Only nearby reflective surfaces need the projected coordinates.
     vec3 screen = (viewProjection * vec4(offset, 1.0)).xyw;
     vec2 st = screen.xy / screen.z * vec2(0.5, -0.5) + 0.5 + shift;
@@ -59,5 +58,5 @@ vec3 mirror(vec3 ray, vec2 shift, float blur, float dist) {
     vec3 image = 0.4 * reflectionAt(st);
     image += 0.2 * (reflectionAt(st - spread) + reflectionAt(st + spread));
     image += 0.1 * (reflectionAt(st - 2.2 * spread) + reflectionAt(st + 2.2 * spread));
-    return mix(sky, storedLight(image, reflectionPlane.y > 1.5), level * range);
+    return withEcho(mix(sky, storedLight(image, reflectionPlane.y > 1.5), share), ray, 0.02);
 }

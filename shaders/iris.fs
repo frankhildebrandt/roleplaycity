@@ -36,7 +36,7 @@ void main() {
         float known = texelFetch(before, ivec2(0), 0).r;
         now = mix(known, now, 1.0 - exp(-seconds * (now > known ? 1.4 : 0.75)));
     }
-    float most = fogDistance < 0.0 ? 0.0 : 0.55 * daylight();
+    float most = fogDistance < 0.0 ? 0.0 : 0.2 * daylight();
     float shift = clamp(0.35 * (outdoors() - now), -0.28, most);
     finalColor = vec4(now, exp2(shift), 0.0, 1.0);
 }

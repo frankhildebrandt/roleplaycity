@@ -5,6 +5,7 @@ local Kinds = {
     kitchen = {name="Küche", glazed=true},
     bath = {name="Bad", glazed=true},
     hall = {name="Diele"},
+    dressing = {name="Ankleide"},
     store = {name="Abstellraum"},
     study = {name="Arbeitszimmer", glazed=true},
     garage = {name="Garage"},

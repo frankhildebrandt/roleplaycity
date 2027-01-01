@@ -199,7 +199,7 @@ fragment rpc_main_out rpc_main(constant Frame& _66 [[buffer(0)]], constant Draw&
     }
     else
     {
-        _474 = 0.550000011920928955078125 * daylight(_66);
+        _474 = 0.20000000298023223876953125 * daylight(_66);
     }
     float most = _474;
     float shift = fast::clamp(0.3499999940395355224609375 * (outdoors(weather, _66, thunder) - now), -0.2800000011920928955078125, most);
