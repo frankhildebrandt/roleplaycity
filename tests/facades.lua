@@ -3,6 +3,7 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local design = require("games.linden.scenery.buildings.block.design")
 local plans = require("games.linden.island.buildings")
 local facade = require("games.linden.scenery.facade")
+local yardside = require("games.linden.scenery.yardside")
 local store = require("games.linden.scenery.shop")
 local layout = require("games.linden.layout")
 local world = require("engine.world").new(layout)
@@ -107,6 +108,7 @@ local function quay(cell, detail)
             store(g, shop, detail)
             assert(not g.foliage)
         end
+        yardside(g, shop, cell.seed + shop.index, detail)
     end
     local pane, flat = 1.36 * 1.93, 1.6 * 2.18
     local expected = ({[0] = 2 * pane, pane + flat, flat})[detail]

@@ -3,6 +3,7 @@ local Sea = require("games.linden.scenery.sea")
 local Water = require("games.linden.island.water")
 local Atlas = require("games.linden.island.atlas")
 local facade = require("games.linden.scenery.facade")
+local yardside = require("games.linden.scenery.yardside")
 local release = require("engine.client.release_meshes")
 local Horizon = {}
 Horizon.__index = Horizon
@@ -47,6 +48,7 @@ local function shops()
     for i = 1, 3 do
         local x = (i - 2) * 12.8
         facade(g, {x = x, index = i}, row, 2)
+        yardside(g, {x = x}, row.seed + i, 2)
         g:box(x, 2, -5.5, 12.76, 4.12, 10.6, 0x45646b)
     end
     g:upload()
