@@ -86,7 +86,6 @@ function Deck.draw(k,b,level,roof,cap)
             k:box((s.x1+s.x2)/2,y-0.1,(s.z1+s.z2)/2,s.x2-s.x1,0.2,s.z2-s.z1,style.slab)
         end
     end
-    if k.detail>1 then return end
     if level>0 then
         for _,e in ipairs(plan.walls) do
             if e.kind=="rail" then edge(k,b,plan,e,style,roof,cap) end

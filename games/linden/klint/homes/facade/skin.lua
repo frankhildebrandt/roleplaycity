@@ -60,12 +60,23 @@ local function trim(k,face,o,color)
     bar(o.from-0.12,o.to+0.12,o.low-Sills.height,o.low,Sills.depth)
 end
 
+-- From afar lintel and sill are flat.
+local function flat(k,face,o,color)
+    put(k,face,o.from-0.1,o.to+0.1,o.high,o.high+0.14,color,0.05)
+    if not o.door then put(k,face,o.from-0.12,o.to+0.12,o.low-Sills.height,o.low,color,0.05) end
+end
+
+local function frame(k,face,o,color)
+    if k.detail<2 then trim(k,face,o,color) elseif k.detail==2 then flat(k,face,o,color) end
+end
+
 local function pane(k,b,level,face,o,index)
     put(k,face,o.from,o.to,o.low,o.high,o.display and Rooms.tint(shops,b.seed+index*7+math.floor(face.at*3))
         or Pictures.tint(b,level,o.space))
-    if k.detail>1 then return end
+    if k.detail>2 then return end
     local middle = (o.from+o.to)/2
     put(k,face,middle-0.03,middle+0.03,o.low,o.high,iron,0.02)
+    if k.detail>1 then return end
     put(k,face,o.from,o.to,o.high-0.62,o.high-0.57,iron,0.02)
 end
 
@@ -80,7 +91,7 @@ function Skin.face(k,b,level,face,low,high,colors,shop)
         put(k,face,o.from,o.to,o.high,high,wall)
         if not o.door then pane(k,b,level,face,o,level*13+i)
         elseif k.detail>1 then put(k,face,o.from,o.to,math.max(low,o.low),o.high,o.door.style=="terrace" and M.glass+0x3a474c or iron) end
-        if k.detail<2 then trim(k,face,o,colors.trim) end
+        frame(k,face,o,colors.trim)
         at = o.to
     end
     put(k,face,at,half,low,high,wall)

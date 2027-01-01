@@ -107,12 +107,12 @@ return function(g,origin,b,detail)
         flat(k,b,top,colors)
         if b.name then Lodge.draw(k,b,top) end
     else pitched(k,b,top,colors) end
-    if detail<2 then
+    if detail<3 then
         for _,d in ipairs(b.plans[0].doors) do
             if d.style=="house" then Portal.draw(k,b,d,b.d/2,colors.trim) end
         end
         if b.layout=="cottage" then fence(k,b,boards+0x7d6a50) end
         Portal.steps(k,b)
+        g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
     end
-    if detail<3 then g:wallUV(first,h.x,h.y,h.z,h.w,h.d) end
 end

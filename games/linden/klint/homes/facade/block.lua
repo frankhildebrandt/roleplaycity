@@ -39,7 +39,7 @@ local function ground(k,b,h,scheme)
     else Skin.storey(k,b,0,-0.5,4.12,colors,h.shop) end
     if h.shop then shopfront(k,b) end
     for _,d in ipairs(b.plans[0].doors) do
-        if d.street and k.detail<2 then Portal.draw(k,b,d,b.d/2,scheme.trim) end
+        if d.street then Portal.draw(k,b,d,b.d/2,scheme.trim) end
     end
 end
 
@@ -75,12 +75,10 @@ function Block.draw(g,origin,b,detail)
     if detail<3 then
         for n=1,b.top do Deck.draw(k,b,n,n==deck and scheme.base) end
         if deck then Deck.heads(k,b,deck,color) end
-    end
-    if detail<2 then
         Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
         Portal.steps(k,b)
+        g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
     end
-    if detail<3 then g:wallUV(first,h.x,h.y,h.z,h.w,h.d) end
 end
 
 return Block
