@@ -157,7 +157,22 @@ local function replication()
     assert(not car.open and car.roof == 0 and car.code == Tuning.stock)
 end
 
+-- The page of one log entry names the car by its plate, also in entries from before cars had one of their own.
+local function entry()
+    local Entry = require("games.linden.devices.tuning.entry")
+    local Registration = require("games.linden.vehicles.registration")
+    for given, shown in pairs({["KX 417"] = "KX 417", [""] = Registration.of(7)}) do
+        local words = {}
+        local ui = {theme = {}, text = function(_, text) words[#words + 1] = text end}
+        local row = {id = 1, at = 0, name = "Nora West", account = "nora", role = "tuner", car = 7, kind = 1, driver = "",
+                     action = "fuel", before = "20", after = "100", plate = given, changes = {}}
+        Entry.draw(ui, {x = 0, y = 0, w = 700, h = 400}, {page = {entry = row}, hud = {scroll = 0}})
+        assert(words[1]:find(shown, 1, true), words[1])
+    end
+end
+
 formats()
 board()
+entry()
 replication()
 print("PASS garage | saved formats, drawing board, conflict, replication and roof events")
