@@ -32,6 +32,11 @@ function layouts.sideb(site)
     site:place("restaurant_notebook",{x=3.26,z=-8.02,lift=1.09,yaw=180})
     site:place("ton_mikro",{x=3.28,z=-6.22,lift=0.01})
     site:place("ton_gitarre",{x=5.31,z=-6.45,lift=0.01,yaw=-19})
+    site:place("ton_drums",{x=5.52,z=-5.02,lift=0.018,yaw=-38})
+    site:place("ton_amp",{x=6.5,z=-6.6,lift=0.01,yaw=-72})
+    site:place("asphalt_plakate",{x=6.97,z=-5,lift=2.08,yaw=-90})
+    site:place("kneipe_wasserglas_benutzt",{x=-4.64,z=-7.78,lift=0.82})
+    site:place("kneipe_roter_priel",{x=-4.3,z=-7.7,lift=0.82})
 end
 
 function layouts.ninth(site)

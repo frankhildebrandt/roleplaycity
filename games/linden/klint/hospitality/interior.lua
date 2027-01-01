@@ -1,7 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Rooms = require("games.linden.klint.houses.rook_rooms")
 local Sites = require("games.linden.klint.hospitality.sites")
-local Live = require("games.linden.scenery.traces.models.live")
 local Interior = {}
 local designs = require("games.linden.klint.hospitality.rooms")
 local walls = {
@@ -13,13 +12,6 @@ local function details(k,p)
     if p.id=="ninth" then
         for i=0,13 do
             for j=0,5 do k:box(i-6.5,0.012,-0.5-i%2-j*2,0.996,0.004,0.996,0x353639) end
-        end
-    elseif p.id=="sideb" then
-        Live.plattenkiste(k:at(5.15,1.09,-7.94))
-        Live.verstaerker(k:at(5.92,0.01,-8.19))
-        for i=-4,4 do
-            k:box(3.88+i*0.56,2,-11.963,0.39,1+(i*i+2)%6*0.24,0.058,
-                i%2==0 and 0x18f48c5e or 0x18b969c7)
         end
     elseif p.id=="blue" or p.id=="lowell" then
         for side=-1,1,2 do
