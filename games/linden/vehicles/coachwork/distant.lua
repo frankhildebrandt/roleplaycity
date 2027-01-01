@@ -2,6 +2,27 @@ local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local glass, dark = 0x1550707c, 0x12181b
 
+local function house(body)
+    local hull, cabin = body.hull, {}
+    for i, v in ipairs({0, 1, 2, 3, 4, 5}) do cabin[i] = {hull:foot(v), (hull:head(v)), hull:lid(v)} end
+    body:grid(cabin, function(i, k) return k == 2 and body.top or i == 2 and (body.shape.canopy or body.paint) or i == 4 and body.paint or glass end)
+    body:quad(hull:lid(1), {0, hull:lid(0)[2], hull:lid(0)[3]}, {0, hull:lid(5)[2], hull:lid(5)[3]}, hull:lid(4), body.top)
+end
+
+-- The windscreen, and the backrests in a dark opening.
+local function open(body)
+    local s, hull, spec = body.shape, body.hull, body.spec
+    local screen, y = {}, s.belt - 0.06
+    for i, v in ipairs({0, 1, 2}) do screen[i] = {hull:foot(v), (hull:head(v))} end
+    body:grid(screen, function(i) return i == 1 and glass or s.screen or body.paint end)
+    local front, side, rear = hull:foot(1), hull:foot(3), hull:foot(4)
+    body:grid({{{0,y,front[3]}, {0,y,rear[3]}}, {{front[1],y,front[3]}, {rear[1],y,rear[3]}}, {{side[1],y,front[3]}, {side[1],y,side[3]}}}, dark)
+    local z, from, to = spec.seatZ + 0.2, -spec.seatX - 0.24, -spec.seatX + 0.24
+    for _, back in ipairs({false, true}) do
+        body:grid({{{from,y,z}, {from,y+0.34,z}}, {{to,y,z}, {to,y+0.34,z}}}, s.seats.leather, back)
+    end
+end
+
 -- Both bumpers as plain strips around the corners. A painted one with a face of its own keeps the dark band along
 -- its upper edge.
 local function bumpers(body)
@@ -64,12 +85,7 @@ return function(body)
         rows[i] = {hull:wall(p[1], p[2] or s.low), low, high}
     end
     body:grid(rows, body.paint)
-    local cabin = {}
-    for i, v in ipairs({0, 1, 2, 3, 4, 5}) do cabin[i] = {hull:foot(v), (hull:head(v)), hull:lid(v)} end
-    body:grid(cabin, function(i, k)
-        return k == 2 and body.top or i == 2 and (s.canopy or body.paint) or i == 4 and body.paint or glass
-    end)
-    body:quad(hull:lid(1), {0, hull:lid(0)[2], hull:lid(0)[3]}, {0, hull:lid(5)[2], hull:lid(5)[3]}, hull:lid(4), body.top)
+    if s.soft then open(body) else house(body) end
     for sign = -1, s.boot and 1 or -1, 2 do
         local v = sign < 0 and 0 or 5
         local _, middle = hull:rim(hull:across(sign, 0))

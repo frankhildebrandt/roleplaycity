@@ -66,16 +66,25 @@ local function section(body)
             {high-0.3*r,0.35*r,shell}, {high,1.1*r,shell}, {high,0.12}}
 end
 
+-- The end of a plain bumper sinks into the wing, so no edge shows before the wheel arch. One with a "face" of its own
+-- only draws in a little beside the plastic there.
+local function ending(hull, u, profile)
+    local row, faced = {}, hull.shape.bumper.face
+    for k, p in ipairs(profile) do
+        row[k] = faced and Bumper.at(hull, u, p[1], math.max(p[2], 0.012)) or hull:at("wall", u, p[1], math.max(p[2], 0.004))
+    end
+    return row
+end
+
 function Bumper.build(body)
     local profile, hull = section(body), body.hull
     for sign = -1, body.shape.stern and -1 or 1, 2 do
         local rows, list, skid = {}, stations(body, sign)
         for i, u in ipairs(list) do
             rows[i] = {}
-            for k, p in ipairs(profile) do
-                rows[i][k] = Bumper.at(hull, u, p[1], i == #list and math.max(p[2], 0.012) or p[2])
-            end
+            for k, p in ipairs(profile) do rows[i][k] = Bumper.at(hull, u, p[1], p[2]) end
         end
+        rows[#rows] = ending(hull, list[#list], profile)
         body:grid(rows, function(i, k) return i <= skid and profile[k].skid or profile[k][3] end, sign > 0)
         body:fill(rows[#rows], profile[1][3], sign < 0)
     end

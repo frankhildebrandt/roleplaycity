@@ -74,6 +74,18 @@ local function belt(body)
     body:grid(rows, s.bright and chrome or black)
 end
 
+-- An air intake in the side between four places {Z, height}, with a painted blade along its rear edge.
+local function gills(body)
+    local a, b, c, d = unpack(body.shape.gills)
+    body:block("wall", {a, b, c, d}, 0.02, 0.008, black)
+    for i = 1, 3 do
+        local t = i/4
+        local x, y, u, v = a[1]+(d[1]-a[1])*t, a[2]+(d[2]-a[2])*t, b[1]+(c[1]-b[1])*t, b[2]+(c[2]-b[2])*t
+        body:block("wall", {{x+0.02,y}, {u-0.01,v}, {u-0.01,v+0.012}, {x+0.02,y+0.012}}, 0.002, 0.013, 0x3d3a464d)
+    end
+    body:block("wall", {{b[1]-0.006,b[2]}, {b[1]+0.016,b[2]}, {c[1]+0.016,c[2]}, {c[1]-0.006,c[2]}}, 0.008, 0.02, body.paint)
+end
+
 -- A round flap on the right rear wing.
 local function flap(body)
     local z, y, r = unpack(body.shape.flap)
@@ -134,7 +146,7 @@ end
 function Fittings.build(body, flank)
     if body.shape.stripe then stripe(body, flank) end
     plates(body)
-    belt(body)
+    if not body.shape.soft then belt(body) end
     if body.shape.track then track(body) end
     if not body.near then
         local m = body.shape.mirror
@@ -144,6 +156,7 @@ function Fittings.build(body, flank)
     looking(body)
     handles(body)
     flap(body)
+    if body.shape.gills then gills(body) end
     vents(body)
     if not (body.shape.electric or body.shape.stern) then exhaust(body) end
 end

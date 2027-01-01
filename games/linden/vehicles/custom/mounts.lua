@@ -1,4 +1,5 @@
 local sielwerk = require("games.linden.vehicles.sielwerk")
+local softtops = require("games.linden.vehicles.convertibles")
 local coachwork = require("games.linden.vehicles.coachwork.mounts")
 -- Where the parts of the workshop meet each body, in garage order without the cycles. All sizes are in metres, +X is
 -- the right side and -Z the nose.
@@ -21,23 +22,7 @@ return {
     [5] = coachwork(require("games.linden.vehicles.utility").suv),
     [6] = coachwork(require("games.linden.vehicles.utility").pickup),
     [7] = coachwork(require("games.linden.vehicles.utility").minivan),
-    [10] = {
-        edge = {{0, 0.806, 2.015}, {0.5, 0.804, 2.015}, {0.7, 0.802, 2.012}, {0.78, 0.806, 2}, {0.84, 0.812, 1.96}},
-        skirt = {{0, 0.106, -2.048}, {0.55, 0.106, -2.046}, {0.7, 0.106, -2.035}, {0.789, 0.11, -2.005},
-            {0.83, 0.14, -1.92}, {0.845, 0.156, -1.845}, {0.882, 0.152, -1.66, gap = true}, {0.917, 0.11, -0.82},
-            {0.917, 0.11, 0}, {0.917, 0.11, 0.82, gap = true}, {0.886, 0.152, 1.66}, {0.848, 0.156, 1.848},
-            {0.83, 0.14, 1.92}, {0.779, 0.11, 1.995}, {0.7, 0.106, 2.022}, {0.55, 0.106, 2.03}, {0, 0.106, 2.03}},
-        arch = {0.94, 0.955}, ends = 2.031, pipe = {0.574, 0.217},
-    },
-    [11] = {
-        edge = {{0, 0.845, 2.165}, {0.5, 0.845, 2.165}, {0.68, 0.842, 2.16}, {0.76, 0.845, 2.125},
-            {0.82, 0.86, 2.03}},
-        skirt = {{0, 0.246, -2.23}, {0.55, 0.246, -2.23}, {0.7, 0.246, -2.222}, {0.797, 0.246, -2.19},
-            {0.845, 0.246, -2.12}, {0.861, 0.24, -2.045}, {0.858, 0.212, -1.866}, {0.866, 0.204, -1.745, gap = true},
-            {0.894, 0.222, -0.935}, {0.894, 0.222, 0}, {0.894, 0.222, 0.935, gap = true}, {0.862, 0.206, 1.745},
-            {0.855, 0.212, 1.866}, {0.861, 0.24, 2.045}, {0.845, 0.246, 2.12}, {0.797, 0.246, 2.19},
-            {0.7, 0.246, 2.222}, {0.55, 0.246, 2.23}, {0, 0.246, 2.23}},
-        arch = {0.907, 0.913}, ends = 2.232, pipe = {0.54, 0.22},
-    },
+    [10] = coachwork(softtops.roadster),
+    [11] = coachwork(softtops.cabrio),
     [16] = coachwork(require("games.linden.vehicles.supersport")),
 }

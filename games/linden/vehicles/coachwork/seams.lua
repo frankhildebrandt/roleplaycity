@@ -33,8 +33,10 @@ return function(body)
             return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.reach-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
         end, body.paint, true)
     end
-    local from, to = hull:locate(s.quarter[4] - 0.05, s.belt), hull:pane(1, s.hatch.foot + 0.008, hull:foot(4)[2])
-    strip("house", body:steps(9, 4), function(t, side) return from + (to-from)*t, 0.04*side - 0.01 end, body.paint)
+    if not s.soft then
+        local from, to = hull:locate(s.quarter[4] - 0.05, s.belt), hull:pane(1, s.hatch.foot + 0.008, hull:foot(4)[2])
+        strip("house", body:steps(9, 4), function(t, side) return from + (to-from)*t, 0.04*side - 0.01 end, body.paint)
+    end
     if not body.near then
         local function level(sign, y, to)
             strip("wall", 2, function(t, side) return hull:across(sign, to*t), y + 0.02*side end, body.paint, sign > 0, 0.014)
@@ -54,6 +56,7 @@ return function(body)
     strip("wall", 8, function(t, side)
         return hull:across(-1, s.bonnet.front - (s.bonnet.plain and 0 or Joint.edge)) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
     end, body.paint, false, s.bonnet.plain and 0.005)
+    if s.soft then return end
     local function pillar(low, high, top)
         strip("house", 3, function(t, side)
             return hull:locate(low + (high-low)*t + 0.008*side, s.belt + (top-s.belt)*t)

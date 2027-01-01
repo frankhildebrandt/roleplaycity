@@ -102,16 +102,21 @@ function Ends.corners(field)
     return type(field[1]) == "table" and field or box(unpack(field))
 end
 
--- The skin of the nose leaves out the grille and the lamps.
+-- The skin of the nose leaves out the lamps and the grille, if there is one.
 function Ends.nose(body)
     local s, hull = body.shape.nosepiece, body.hull
     local side = body.shape.bonnet.front - body:steps(Joint.edge, 0)
     plate(body, -1, spread(0, side, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low})
     local top = hull.top(body.shape.front)
     local g = s.grille
+    local lamps = box(s.split, s.low, side, top)
+    if not g then
+        plate(body, -1, spread(0, s.split, body:steps(3, 1)), spread(s.low, top, body:steps(5, 1)))
+        return nil, lamps
+    end
     local corners = {{0,g.low}, {g.foot,g.low}, {g.half,g.high}, {0,g.high}}
     local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = corners, radius = 0.022}, true)
-    return grille, box(s.split, s.low, side, top)
+    return grille, lamps
 end
 
 -- The joint beside the tailgate runs up between the lamps and leans out towards the window.

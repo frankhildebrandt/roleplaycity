@@ -2,6 +2,7 @@ local models = require("games.linden.vehicles.convertibles")
 local Interior = require("games.linden.vehicles.interior")
 local Custom = require("games.linden.vehicles.custom")
 local Environment = require("games.linden.environment")
+local Materials = require("games.linden.scenery.materials")
 window.open(1050, 670, "Lindenholm · Cabrios", true)
 require("tests.render_scenes").resize(1050, 670)
 assert(not window.visible())
@@ -23,21 +24,18 @@ local steering = make(Interior.steering)
 local function views(name, kind, spec)
     local wheel = make(Custom.wheel, Custom.rim(kind, 1), spec.radius, 0)
     local climate = Environment.preview(13)
+    local paint, accent = Materials.lacquer + spec.paint, Materials.lacquer + spec.accent
     local cache, level = {}, tonumber(arg[3]) or 0
     local shell = make(function(g)
-        spec.build(g, level)
+        spec.build(g, level, paint, accent)
         if g.smooth then g:smooth(spec.smooth or 32) end
-        if arg[4] then spec.decal(g, level, 0xffdc83) end
         if level == 0 and Interior.dials then Interior.dials(g, spec) end
-        for _, z in ipairs({spec.frontZ-0.002, spec.rearZ+0.002}) do
-            g:box(0,spec.plateY,z, 0.52,0.116,0.004,0xf5ebd7)
-        end
     end)
 
     local function draw(t)
         renderer:draw(ground, 0, 0, 0, 0, 0, 0)
         renderer:draw(shell, 0, 0, 0, 0, 0, 0)
-        spec.roof(renderer, cache, car, 0, 0, level, t)
+        spec.roof(renderer, cache, car, 0, 0, level, t, paint, accent)
         renderer:draw(steering, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45, 0, -0.35, 0)
         for side = -1, 1, 2 do
             for axle = -1, 1, 2 do

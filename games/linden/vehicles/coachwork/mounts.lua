@@ -30,9 +30,9 @@ local function skirt(hull)
     local s, points = hull.shape, {}
     local function add(u, gap)
         local b, y = s.bumper, s.low + close
-        local deep = b.face and b.low <= y and y <= b.high and (u < b.front or u > b.rear)
+        local deep = b.low <= y and y <= b.high and (u < b.front or u > b.rear)
         local plastic = s.cladding and math.abs(u) < hull.axle - s.arch.radius + 1e-6 and -s.cladding.out
-        local p = deep and Bumper.at(hull, u, y, b.tuck) or hull:at("wall", u, y, plastic)
+        local p = deep and Bumper.at(hull, u, y, b.tuck or 0) or hull:at("wall", u, y, plastic)
         points[#points+1] = {p[1], s.low, p[3], gap = gap}
     end
     local function corner(sign, t) return (sign < 0 and hull.fore or hull.aft) + sign*hull.bend*t end

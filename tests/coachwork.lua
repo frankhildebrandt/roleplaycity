@@ -10,8 +10,25 @@ local models = require("games.linden.vehicles.catalog")
 local abs, cos, sin = math.abs, math.cos, math.sin
 local budget = {[0] = 20000, 2500, 260}
 
+-- Add the closed soft top, whose parts count from their hinges.
+local function top(mesh, car, level, paint, accent)
+    local original = Geometry
+    Geometry = {new = function()
+        local part = {}
+        function part:triangle(...) self[#self+1] = {...} end
+        function part:upload() end
+        return part
+    end}
+    car.roof({draw = function(_, part, x, y, z)
+        for _, f in ipairs(part) do
+            mesh:triangle(f[1]+x,f[2]+y,f[3]+z, f[4]+x,f[5]+y,f[6]+z, f[7]+x,f[8]+y,f[9]+z, f[10])
+        end
+    end}, {}, {x = 0, y = 0, z = 0, yaw = 0}, 0, 0, level, 0, paint, accent)
+    Geometry = original
+end
+
 -- Record a body as plain triangles. Boxes become their twelve faces, round parts only their place. "build"
--- draws the whole car with its dashboard.
+-- draws the whole car with its dashboard. An open car closes its soft top.
 local function record(car, level, build)
     local mesh = {faces = {}, spots = {}, solid = {}}
     function mesh:triangle(...)
@@ -40,6 +57,7 @@ local function record(car, level, build)
     end
     local paint, roof = 0x3d000001, 0x3d000002
     if build then build(mesh, level, paint, roof) else coachwork(mesh, car, level, paint, roof) end
+    if car.roof then top(mesh, car, level, paint, roof) end
     return mesh
 end
 

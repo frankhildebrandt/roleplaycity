@@ -22,6 +22,7 @@ end
 -- A "plain" bonnet reaches to the nose as one shell. Only a joint before the cabin ends it.
 local function edge(body, columns, front, far)
     local rows, pieces, near = {}, body:fine(3, far or 1), body.near and not (front and body.shape.bonnet.plain)
+    local narrow = math.min(1, 0.06 / body.hull.ledge(body.shape.front))
     for i, column in ipairs(columns) do
         if front and near and i > #columns - #Joint.full + 1 then break end
         rows[i] = {}
@@ -30,7 +31,7 @@ local function edge(body, columns, front, far)
             rows[i][k+1] = {column.high + (column.edge-column.high)*t, t, sink = column.sink}
         end
         if front and near then
-            for k, step in ipairs({{0,Joint.floor}, {0.05,Joint.floor}, {0.18,0}}) do
+            for k, step in ipairs({{0,Joint.floor}, {0.05*narrow,Joint.floor}, {0.18*narrow,0}}) do
                 table.insert(rows[i], k+1, {column.high, step[1], sink = step[2]})
             end
         end

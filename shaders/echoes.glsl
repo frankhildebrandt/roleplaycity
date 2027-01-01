@@ -29,19 +29,23 @@ float meeting(vec3 start, vec3 end, float before, float after) {
     return point.z - distanceSeen(point.xy) < 0.25 + 0.04 * point.z ? after : -1.0;
 }
 
-// The share of the ray's way until it meets a surface of the picture, or below zero.
+// The share of the ray's way until it meets a surface of the picture, or below zero. A ray that was in front of the
+// picture a stride ago may end up far behind a flat road, whose distance changes faster than its own.
 float firstMeeting(vec3 start, vec3 end) {
     float before = 0.0, last = 1.0 / start.z;
+    bool front = true;
     for (int i = 1; i <= strides; ++i) {
         float share = float(i) / float(strides);
         vec3 point = waypoint(start, end, share);
         float behind = point.z - distanceSeen(point.xy);
-        if (behind > 0.02 + 0.005 * point.z && behind < 0.3 + 1.5 * abs(point.z - last)) {
+        bool passed = behind > 0.02 + 0.005 * point.z;
+        if (passed && (front || behind < 0.3 + 1.5 * abs(point.z - last))) {
             float met = meeting(start, end, before, share);
             if (met > 0.0) return met;
         }
         before = share;
         last = point.z;
+        front = !passed;
     }
     return -1.0;
 }

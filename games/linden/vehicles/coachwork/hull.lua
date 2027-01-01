@@ -18,6 +18,8 @@ function Hull.new(spec)
     local shape = spec.coach
     local hull = setmetatable({shape = shape, axle = spec.axle, hub = spec.radius}, Hull)
     for _, name in ipairs(curves) do hull[name] = curve(shape[name]) end
+    hull.domes = {}
+    for _, lid in ipairs({shape.bonnet, shape.boot}) do hull.domes[lid] = lid.dome and curve(lid.dome) end
     hull.flat = shape.width - shape.corner          -- where the corners begin on the nose and the tail
     hull.fore, hull.aft = shape.front + shape.corner, shape.rear - shape.corner
     hull.bend = shape.corner * pi/2
@@ -154,11 +156,13 @@ function Hull:crown(u, t)
     return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and self)
 end
 
+-- The bonnet and the boot are crowned across the car. A "dome" says how much of the crown each place along the car gets.
 function Hull:deck(x, z)
     local front, rear = self.shape.bonnet, self.shape.boot
-    local lid = z < front.rear and front or rear and z > rear.front and rear
-    local rise = lid and lid.crown * math.max(0, 1 - (x/lid.half)^2) or 0
-    return {x, self.hood(z) + rise, z}
+    local lid = z < front.rear and front or rear and (rear.dome or z > rear.front) and rear or nil
+    if not lid then return {x, self.hood(z), z} end
+    local dome = self.domes[lid]
+    return {x, self.hood(z) + lid.crown * math.max(0, 1 - (x/lid.half)^2) * (dome and dome(z) or 1), z}
 end
 
 -- The foot of the rear pillar and the rear window in front of a boot. The pillar leaves the edge of the wall in a bend.

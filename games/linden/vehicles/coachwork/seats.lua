@@ -41,19 +41,24 @@ local function headrest(body, x, y, z, leather, cloth)
 end
 
 -- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
--- backrests downwards. The model names half the width of the bench and its floor point, whose cushion ends behind the
--- seats before it. "pair" puts two more single seats in the middle of the car, "rests" lists the headrests of the
--- bench. What lies below the windows is left out at a distance.
+-- backrests downwards. "sport" seats are made in one piece. The model names half the width of the bench and its floor
+-- point, whose cushion ends behind the seats before it. "pair" puts two more single seats in the middle of the car,
+-- "rests" lists the headrests of the bench. What lies below the windows of a closed car is left out at a distance.
 function Seats.build(body)
     local spec, s = body.spec, body.shape.seats
     local x, y, z = -spec.seatX, spec.seatY, spec.seatZ
     local leather, cloth = s.leather, s.cloth
+    local seen = body.near or body.shape.soft
     for _, place in ipairs({z, s.pair}) do
-        if body.near then
+        if seen then
             cushion(body, {x,y+0.372,place+0.17, 0.262,0.096}, {x,y+0.386,place-0.345, 0.262,0.088}, {1,0}, leather, cloth)
         end
-        cushion(body, {x,y+1.095,place+0.212, 0.228,0.06}, {x,y+0.45,place+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
-        headrest(body, x, y, place, leather, cloth)
+        if s.sport then
+            cushion(body, {x,y+1.3,place+0.235, 0.15,0.05}, {x,y+0.45,place+0.14, 0.268,0.08}, {0.11,-0.99}, leather, cloth)
+        else
+            cushion(body, {x,y+1.095,place+0.212, 0.228,0.06}, {x,y+0.45,place+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
+            headrest(body, x, y, place, leather, cloth)
+        end
     end
     if not s.bench then return end
     local half = s.bench[1]
@@ -63,7 +68,7 @@ function Seats.build(body)
     if s.headrests then
         cushion(body, {x,y+1.245,z+0.275, 0.13,0.038}, {x,y+1.12,z+0.262, 0.145,0.048}, {0.1,-0.99}, leather, cloth)
     end
-    if not body.near then return end
+    if not seen then return end
     cushion(body, {x,y+0.405,z+0.21, half,0.086}, {x,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
     for _, place in ipairs(s.rests or {}) do headrest(body, place, y, z+0.04, leather, cloth) end
 end

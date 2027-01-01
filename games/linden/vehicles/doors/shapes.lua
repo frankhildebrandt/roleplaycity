@@ -27,10 +27,17 @@ local function hinged(front, rear, x, panel, pane)
 end
 
 -- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors. A
--- door with "slide" moves this far back, one with "wing" turns upwards by this angle.
+-- door with "slide" moves this far back, one with "wing" turns upwards by this angle. The windows of a soft top do not
+-- belong to the door, so its panel ends in the open above the edge of the body.
 local function coach(s)
     local c, hull, list = s.coach, Body.hull(s), {}
     local belt = {c.belt, c.belt}
+    if c.soft then
+        local d = c.doors[1]
+        local cut = panel(d.front, d.rear, c.sill, {c.belt + 0.06, c.belt + 0.06}, c.inner[1])
+        cut.top = c.belt - 0.02
+        return {hinged(d.front, d.rear, s.stripeX - 0.05, cut)}
+    end
     for i, d in ipairs(c.doors) do
         local p = d.pane
         local from, to = i > 1 and 0.003 or 0, i < #c.doors and -0.003 or 0
@@ -46,14 +53,6 @@ local function coach(s)
         if d.wing then list[i].way, list[i].turn = "wing", d.wing end
     end
     return list
-end
-
--- Without a roof the panel ends in the open, above the edge of the body.
-local function open(s, inner)
-    local front, rear = s.stripeZ - s.stripeLength/2 - 0.021, s.stripeZ + s.stripeLength/2 + 0.021
-    local cut = panel({front, front}, {rear, rear}, 0.318, {1.06, 1.06}, inner)
-    cut.top = s.stripeY + 0.33
-    return {hinged({front}, {rear}, s.stripeX - 0.05, cut)}
 end
 
 local function lorry()
@@ -86,8 +85,7 @@ end
 local builders = {
     coach, coach, coach, coach, coach, coach, coach,
     lorry, bus,
-    function(s) return open(s, 0.708) end,
-    function(s) return open(s, 0.708) end,
+    coach, coach,
     [16] = coach, [17] = ambulance,
 }
 
