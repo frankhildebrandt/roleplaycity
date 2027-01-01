@@ -31,6 +31,11 @@ local function bank(x,z,d)
     return rise*rise*(3-2*rise)*(2.5+1.9*math.sin(x/35+z/19))
 end
 
+-- Ironhook keeps its yard free of turf between the slip and the cranes.
+local function yard(x,z)
+    return x > -460 and x < -345 and z > 12590 and z < 12830
+end
+
 local function coastal(x,z,d)
     if d < 0 then return max(-12,-3.4+d*0.32),"sea" end
     if x < 300 and z >= 13056 then return 0,"grass" end
@@ -43,7 +48,7 @@ local function coastal(x,z,d)
     end
     if Plan.block(x,z) or not Grounds.clear(x,z,0.6) then return 0,"town" end
     if d < 6 then return 0,"rock" end
-    if d < 11 or Grounds.clear(x,z,4) then return 0,"grass" end
+    if not yard(x,z) and (d < 11 or Grounds.clear(x,z,4)) then return 0,"grass" end
     return 0,"town"
 end
 
