@@ -1,4 +1,5 @@
 local Curb = {}
+local min = math.min
 local Grime = require("games.linden.klint.grime")
 local M = require("games.linden.scenery.materials")
 local face, bevel = M.concrete+0x9a9587, M.concrete+0xd7d0bc
@@ -22,7 +23,8 @@ local function strip(k,a,b,l,h,r,t,color)
 end
 
 local function along(a,b,t)
-    return {x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,
+    local depth = a.depth or 1.5
+    return {depth=depth+((b.depth or 1.5)-depth)*t,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,
         nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t,h=a.h+(b.h-a.h)*t}
 end
 
@@ -38,6 +40,8 @@ local function stones(k,a,b)
             local edge = along(a,b,(i-1)/n+0.021/length)
             strip(k,start,edge,-0.005,0.01,-0.005,0.13,joint)
             strip(k,start,edge,0,0.154,i%2==1 and 1.49 or 0.32,i%2==1 and 0.138 or 0.153,joint)
+            local deep = min(start.depth or 1.5,edge.depth or 1.5)
+            if i%2==1 and deep>1.6 then strip(k,start,edge,1.49,0.138,deep-0.01,0.138,joint) end
         end
         start = finish
     end

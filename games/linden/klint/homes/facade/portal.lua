@@ -52,6 +52,7 @@ function Portal.draw(k,b,d,z,color)
     for side=-1,1,2 do k:box(d.x+side*(w/2+0.15),y+1.16,out*(z+0.06),0.3,2.32,0.26,color) end
     k:box(d.x,y+2.3,out*(z+0.08),w+0.72,0.34,0.32,color)
     k:box(d.x,y+2.55,out*(z+0.52),w+1.1,0.11,1.16,iron)
+    k:box(d.x,y+2.46,out*(z+0.5),0.46,0.05,0.15,warm)
     if k.detail>0 then return end
     if out>0 then
         k:box(d.x+w/2+0.15,y+1.72,z+0.195,0.26,0.2,0.012,enamel)
@@ -60,7 +61,6 @@ function Portal.draw(k,b,d,z,color)
             if b.style=="loft" then guards(k,d,y+0.086,z+0.19,b.seed) end
         end
     end
-    k:box(d.x,y+2.46,out*(z+0.5),0.46,0.05,0.15,warm)
     for side=-1,1,2 do k:box(d.x+side*(w/2+0.42),y+2.68,out*(z+0.3),0.03,0.4,0.03,iron,0,side*0.5) end
 end
 

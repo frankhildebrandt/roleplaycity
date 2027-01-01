@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Lamps = require("games.linden.klint.oldtown.lamps")
 local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
@@ -72,11 +73,11 @@ local function entrance(k,z,p)
     Paint.face(k,0,1.62,z+0.213,1.46,1.41,glass)
     Paint.face(k,0,1.56,z+0.224,0.091,2.98,p.frame)
     k:box(0,3.33,z+0.34,2.91,0.23,1.01,p.trim)
+    for s=-1,1,2 do k:box(s*1.04,2.54,z+0.26,0.16,0.47,0.23,0x18f8c587) end
     if k.detail>0 then return end
     for s=-1,1,2 do
         k:box(s*0.14,1.14,z+0.263,0.051,0.41,0.11,0xab8b59)
         Paint.face(k,s*0.39,0.51,z+0.21,0.62,0.55,M.iron+0x444340)
-        k:box(s*1.04,2.54,z+0.26,0.16,0.47,0.23,0x18f8c587)
     end
 end
 
@@ -127,7 +128,7 @@ local function street(k,b,p,w,z,seed)
     if p.entrance=="workshop" then
         workshop(k,w,z,p)
     elseif p.entrance=="side" then
-        entrance(k:at(side*(w/2-2.04),0,0),z,p)
+        entrance(k:at(Lamps.door(b,p),0,0),z,p)
         landing(k,z,w-4.48,seed,p,-side*1.52)
     else
         local freight = p.entrance=="freight"
@@ -167,5 +168,6 @@ return function(k,b,p,w,z,turn)
             landing(k,z,w-1.41,seed,p)
         end
     end
-    for s=-1,1,2 do Masonry.pier(k,s*(w/2-0.21),1.96,z,0.42,3.92,0.19,p.pier) end
+    local x,width = Masonry.corner(w,0.42,0.19)
+    for s=-1,1,2 do Masonry.pier(k,s*x,1.96,z,width,3.92,0.19,p.pier) end
 end
