@@ -7,12 +7,18 @@ function Build.new(id,address,x,z,half,depth,design)
     return setmetatable({
         id=id,address=address,x=x,y=0.02,z=z,yaw=0,half=half,depth=depth,
         design=design, height=design.shop and 4 or 7.6,
-        boxes={},solids={},seats={},doors={},props={},lights={},labels={},
+        boxes={},panes={},solids={},seats={},doors={},props={},lights={},labels={},
     },Build)
 end
 
 function Build:box(...)
     self.boxes[#self.boxes+1] = {...}
+end
+
+-- A clear pane whose coated side faces the street.
+function Build:pane(x,y,z,w,h,d,color)
+    self:box(x,y,z,w,h,d,color)
+    self.panes[#self.panes+1] = {x,y,z,w,h,d}
 end
 
 function Build:solid(x,y,z,w,h,d)

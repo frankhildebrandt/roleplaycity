@@ -63,5 +63,5 @@ return function(world)
         end
     end
     grid = grid+#require("games.linden.klint.stores")
-    assert(grid==324 and rows==904,("%d grid houses, %d old-town houses"):format(grid,rows))
+    assert(grid==324 and rows==894,("%d grid houses, %d old-town houses"):format(grid,rows))
 end

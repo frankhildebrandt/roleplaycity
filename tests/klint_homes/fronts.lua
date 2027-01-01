@@ -114,12 +114,13 @@ local function draw(b,detail,furniture)
     function g:tube(_,_,_,_,_,_,r,tip,n)
         count = count+n*((r>0 and 2 or 0)+(tip>0 and 2 or 0))
     end
+    function g:oval(_,_,_,_,_,_,n) count = count+2*n*(n-1) end
     function g:vertexCount() return 3*count end
     Facade.draw(g,{x=b.x,z=b.z,homes={b},furniture=furniture},detail)
     if detail==0 and not b.host then
         local doors = 0
         for _,d in ipairs(b.plans[0].doors) do
-            if d.street and d.z>0 then doors = doors+1 end
+            if d.street and d.z>0 and not b.glazed then doors = doors+1 end
         end
         assert(buttons==doors and boxes<=(b.layout=="gallery" and 2 or 1) and towels<=1,b.id)
     end
@@ -141,7 +142,8 @@ for _,b in ipairs(Stock.all()) do
     for detail=1,3 do draw(b,detail) end
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
--- The original meshes had 380052 faces. Allow 6500 for the fittings, 2500 for the round drains and 10000 for the gutters.
-assert(nearFaces<399052 and plants>25 and switches>60 and linen>0)
+-- The original meshes had 380052 faces. Allow 6500 for the fittings, 2500 for the round drains, 10000 for the gutters
+-- and 13000 for the fins, louvres and planters of the airport hotel.
+assert(nearFaces<412052 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))

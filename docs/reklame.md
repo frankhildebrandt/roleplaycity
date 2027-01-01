@@ -283,6 +283,18 @@ denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.
 | Conway Car Rental | Schlüssel | #9d672f | #ffedcb | Grotesk |
 | Klint Transit | Ockerstreifen | #193342 | #ffbb4e | Grotesk |
 
+Gegenüber vom Terminal liegen drei Betriebe an der [Approach Road](../games/linden/klint/gateway).
+Bei **The Layover** steht die Heckflosse neben dem Namen auf der Dachkante, das Petrol kehrt in den
+Fluren wieder. Der Burger von **Hopper's** leuchtet auf einem Mast neben der Terrasse. Tabletts, Becher
+und Pommestüten greifen das Rot auf. Das Zeichen von **Bulkhead Freight** steht ohne Namen auf der
+Stele an der Hofeinfahrt, einer der beiden Lkw ist weinrot lackiert.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| The Layover | Heckflosse in einer Mondsichel | #17474e | #ea7a5c | Antiqua |
+| Hopper's | Burger mit Hasenohren | #b92d28 | #f6b73c | Grotesk |
+| Bulkhead Freight | Zwei Schottwände mit Pfeil | #5b1f2a | #d8a032 | Grotesk |
+
 Die [15 Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
 In den Wartehallen und am ZOB wechseln sich Hochformate von Signal, Morrow’s,
 Langford, Vega und den acht Modemarken ab. Mercer Marine, Cutler & Pike und Thornvane nutzen Querformate auf beleuchteten

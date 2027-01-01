@@ -1,6 +1,6 @@
 # Wohnen auf Klint
 
-Klint hat **894 abgeschlossene Wohnungen in 94 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
+Klint hat **927 abgeschlossene Wohnungen in 95 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
 
 Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenlesbar in [klint-wohnungen.json](klint-wohnungen.json).
 
@@ -17,21 +17,21 @@ Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenl
 | Spindle Yard | 3 | 60 | umgebaute Fabriken |
 | Cinder Works | 2 | 38 | Laubenganghäuser |
 | Crown Point | 1 | 26 | Wohnturm |
-| Ironhook | 17 | 17 | sieben Reihenhäuser und zehn Mobilheime |
+| Ironhook | 18 | 50 | das Hotel The Layover am Flughafen, sieben Reihenhäuser und zehn Mobilheime |
 
 | Kategorie | Plan | Bestand | Anteil |
 | --- | ---: | ---: | ---: |
-| Reich | 6 % | 46 | 5,1 % |
-| Gehobener Mittelstand | 19 % | 173 | 19,4 % |
-| Mittelstand | 50 % | 448 | 50,1 % |
-| Arm | 21 % | 191 | 21,4 % |
-| Slum | 4 % | 36 | 4,0 % |
+| Reich | 6 % | 46 | 5,0 % |
+| Gehobener Mittelstand | 19 % | 206 | 22,2 % |
+| Mittelstand | 50 % | 448 | 48,3 % |
+| Arm | 21 % | 191 | 20,6 % |
+| Slum | 4 % | 36 | 3,9 % |
 
-Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der fünf Kategorien, teils im selben Treppenhaus.
+Der Plan gilt für die Stadt ohne The Layover, dessen 33 Suiten alle zum gehobenen Mittelstand zählen. Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der fünf Kategorien, teils im selben Treppenhaus.
 
 | Wohn- und Schlafräume | 1 | 2 | 3 | 4 | 5 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Wohnungen | 199 | 491 | 152 | 39 | 4 | 7 | 2 |
+| Wohnungen | 199 | 520 | 156 | 39 | 4 | 7 | 2 |
 
 | Gebäudetyp | Häuser | Wohnungen |
 | --- | ---: | ---: |
@@ -39,7 +39,7 @@ Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der 
 | Tenement (`tenement`) | 10 | 211 |
 | Loft (`loft`) | 6 | 119 |
 | Haus in The Breakers (`villa`) | 7 | 23 |
-| Apartmenthotel (`hotel`) | 1 | 70 |
+| Apartmenthotel (`hotel`) | 2 | 103 |
 | Laubengang (`gallery`) | 2 | 38 |
 | Motel (`motel`) | 1 | 38 |
 | Wohnturm (`tower`) | 1 | 26 |
@@ -49,13 +49,15 @@ Die Kategorie gehört zur Wohnung, nicht zum Haus. In Slate Row wohnen vier der 
 | Mobilheim (`trailer`) | 10 | 10 |
 | Freistehendes Haus (`detached`) | 6 | 6 |
 
-19 Häuser haben einen fahrenden Aufzug, 23 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 16 Waschküchen, 23 Räume für Müll und Fahrräder und 24 Gemeinschaftsräume. 781 Wohnungen sind möbliert, 113 stehen bis auf Küche und Bad leer.
+20 Häuser haben einen fahrenden Aufzug, 24 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 17 Waschküchen, 24 Räume für Müll und Fahrräder und 26 Gemeinschaftsräume. 810 Wohnungen sind möbliert, 117 stehen bis auf Küche und Bad leer.
 
 **The Breakers** ist nicht dichter geworden. In den sieben Apartmenthäusern, die dort schon standen, gehört jede Etage einer einzigen Residenz mit 190 bis 246 m². Gärten, Grundstücke und Abstände sind unverändert.
 
 Jede Residenz hat einen offenen Wohnraum mit Kamin, Tafel und Kücheninsel hinter der Terrasse, eine Eigentümersuite mit Ankleide und Bad sowie einen eigenen Bereich für Gäste. In den vier tiefen Häusern kommt ein Eckzimmer dazu, abwechselnd Arbeits- und Gästezimmer. Aufzug und Treppe enden vor einer einzigen Wohnungstür. Im Erdgeschoss wohnt niemand, dort liegen Lobby, Salons und Nebenräume. Der Grundriss steht in [`residence`](../games/linden/klint/homes/residence), `suite` im Bauplan zählt die Fensterachsen links vom Treppenhaus.
 
 **Die Villen am Crown Walk** in erster und zweiter Reihe zum Wasser gehören je einer Familie: 4, 8, 10 und 12 Crown Walk, alle sieben Häuser am Beacon Point und die ungeraden Nummern 1 bis 9 am Belmont Drive. Garage, Eingangshalle und Kamin liegen unten, oben öffnen sich die Zimmer auf die Sonnendecks. Form und Glasfronten der Häuser sind geblieben. 2 und 6 Crown Walk waren schon vorher begehbar und zählen hier nicht mit.
+
+**The Layover** in 5 Approach Road liegt gegenüber vom Terminal. Über der Lobby mit Rezeption, Sitzgruppen und Frühstücksräumen folgen fünf Etagen mit zusammen 33 Suiten von 74 bis 111 m², darüber eine Dachterrasse. Der Aufzug hält auf allen Ebenen. Im [Bauplan](../games/linden/klint/homes/sites/gateway.lua) setzt `glazed` die Breite und Höhe der Scheiben und verglast auch das Erdgeschoss, `form` nennt die Wohnungen Suite.
 
 **Über Läden** wohnt man in 27 Chain Street über Seradine und in 29 Civic Avenue über Thimble & Tweed. Beide Geschäfte behalten ihre Räume und ihren eigenen Eingang. Die Ladenfronten in 4 und 14 Chain Street sowie 6 East Cut Lane sind ebenfalls geblieben, das Treppenhaus hat dort eine eigene Haustür.
 
@@ -90,7 +92,7 @@ ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
 | Möbel nach Raum und Kategorie | [`furnish.lua`](../games/linden/klint/homes/furnish.lua), [`pieces.lua`](../games/linden/klint/homes/pieces.lua), [`ensembles.lua`](../games/linden/klint/homes/ensembles.lua) |
 | Platz zum Gehen | [`placing.lua`](../games/linden/klint/homes/placing.lua), [`room.lua`](../games/linden/klint/homes/room.lua), [`walkable.lua`](../games/linden/klint/homes/walkable.lua) |
 | Fassade, Eingang, Dach | [`facade`](../games/linden/klint/homes/facade) |
-| Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua) |
+| Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua), Kabine und Portal in [`cabin.lua`](../games/linden/klint/homes/cabin.lua) |
 
 Mit `spacious=true` bekommt ein Haus breite Fensterachsen von gut vier Metern, einen 2,2 m breiten Hausflur und größere Dielen. Wohn- und Schlafräume sind dann mindestens 4,2 m breit. Kleine Wohnungen haben einen offenen Schlafbereich am Wohnzimmer, in Einzimmerwohnungen liegt er 2,5 m breit neben der Küche. `d` gibt die Tiefe des Hauses an, die Straßenfront bleibt stehen. Musterhaus ist 2 Mason Street mit 24 statt 18 m Tiefe.
 
@@ -119,6 +121,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | --- | --- |
 | `./build/roleplaycity test klint_homes.stock` | Anzahl, Kennungen, Küche und Bad, Überlappungen, Fenster, Treppen, Aufzugschächte, Verteilung, The Breakers, eingecheckte Liste |
 | `./build/roleplaycity test klint_homes.spacious` | Mindestbreiten und offene Schlafbereiche in den breiten Häusern |
+| `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
 | `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |
 | `./build/roleplaycity test klint_homes.together` | Server und zwei Clients: offene Wohnungstür, Etage und Aufzugfahrt kommen bei beiden an |

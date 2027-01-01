@@ -1,6 +1,7 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local Leaves = require("games.linden.klint.homes.leaves")
 local M = require("games.linden.scenery.materials")
+local Openings = require("games.linden.klint.homes.openings")
 local Rooms = require("games.linden.klint.window_rooms")
 local Covers = {}
 Covers.__index = Covers
@@ -40,10 +41,10 @@ local function door(mesh,b,n,d)
     panel(mesh,wall,at,line,y,w,0.16,0.07,Leaves.tint(b,d))
 end
 
--- Behind the glass of a villa a picture of a room waits until the real one stands.
+-- Behind the glass of a villa or a lobby a picture of a room waits until the real one stands.
 local function panes(mesh,b,n)
     local out = {}
-    for _,f in ipairs(b.outline(n)) do out[f.name] = f.out end
+    for _,f in ipairs(Openings.faces(b,n)) do out[f.name] = f.out or (f.at<0 and -1 or 1) end
     for i,o in ipairs(b.plans[n].openings) do
         picture(mesh,{upright=o.upright,out=out[o.face]},o.at,o.line,o.low,o.width,o.high-o.low,
             Rooms.tint(plan,b.seed+n*7+i))
@@ -55,7 +56,7 @@ local function build(b,n)
     for _,d in ipairs(b.plans[n].doors) do
         if outside(b,d) then door(mesh,b,n,d) end
     end
-    if b.outline then panes(mesh,b,n) end
+    if b.outline or b.glazed and n==0 then panes(mesh,b,n) end
     if mesh:vertexCount()==0 then return false end
     mesh:upload()
     return mesh

@@ -2,6 +2,12 @@
 
 Im [lokalen Labor](lua-labor.md) öffnet **M** die Karte. Von der Ankunftshalle in Ironhook Field führt die gelbe Linie zur Einreise. Auf der öffentlichen Seite liegen KCPD, die Haltestellen und die Mietwagen.
 
+Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
+
+- **Hopper's** hat Burger, Pommes und Cola. Drinnen gibt es Sitznischen an den Fenstern und ein WC, die Küche ist begehbar.
+- **The Layover** in Haus 5 ist ein Hotel mit [Suiten zum Wohnen](klint-wohnen.md) auf fünf Etagen und einer Dachterrasse.
+- **Bulkhead Freight** ist eine Spedition mit offenem Hof. An den Toren stehen zwei fahrbare Lkw. Die Halle selbst ist Kulisse.
+
 ## Am Wasser und in den Vierteln
 
 In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnungen. Von der Treppe geht es bis auf die Dachterrasse mit Blick über die Brücken. An der Crown Street liegen die Hotelbar Blue Hour in Haus 5 und Cutler Coffee in Haus 13.
@@ -19,7 +25,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 94 Häusern sind 894 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 95 Häusern sind 927 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 

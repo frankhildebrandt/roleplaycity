@@ -27,6 +27,7 @@
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole und Rucksack |
+| Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola und Wasser |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
 ## Packen und Tauschen
@@ -41,9 +42,9 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 
 | Größe | Artikel |
 | --- | --- |
-| 1 × 1 | Apfel, Croissant, Cappuccino |
+| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola |
 | 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
-| 2 × 1 | Käsebrot, Küsteneintopf, Arbeitsmesser, Pistole |
+| 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole |
 | 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut |
 
 Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder oder auf einen anderen Artikel zum Tauschen. Grün zeigt ein passendes Ziel, Rot eine blockierte Fläche. Bei einem Tausch müssen beide Artikel an ihren neuen Platz passen. Beim Ziehen eines Stapels wandert der ganze Stapel. Gleichartige Stapel aus zwei Behältern lassen sich durch Ablegen aufeinander zusammenfassen. Über **Rechtsklick** kannst du ein einzelnes Stück umpacken. **Esc**, Rechtsklick während des Ziehens und Loslassen außerhalb eines gültigen Ziels brechen ab.

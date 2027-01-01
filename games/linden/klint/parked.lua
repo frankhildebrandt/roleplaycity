@@ -1,6 +1,6 @@
 -- Every car on the island can be driven. Lots and dealers show a few real ones, all other bays stay free.
 local Sites = require("games.linden.klint.motors.sites")
-local kinds = {compact=2,sedan=3,wagon=4,suv=5,pickup=6,minivan=7,roadster=10,cabrio=11,moped=14,motorbike=15,supersport=16}
+local kinds = {compact=2,sedan=3,wagon=4,suv=5,pickup=6,minivan=7,truck=8,roadster=10,cabrio=11,moped=14,motorbike=15,supersport=16}
 local list = {}
 
 local function park(kind,x,z,yaw,paint)
@@ -29,5 +29,9 @@ for _,p in ipairs(Sites) do
         park(car[1],x,z,p.turn+car[4],car[5])
     end
 end
+
+-- Two trucks wait at the docks of Bulkhead Freight. They follow at the end, so the cars above keep their network IDs.
+park("truck",131.2,12979.6,90,0x5b1f2a)
+park("truck",131.2,12989,90,0xd8cdb6)
 
 return list

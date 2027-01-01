@@ -48,10 +48,10 @@ local function flat(b,plan,s,item,seed)
         local living,beds = mix(item.bays,s.gap,seed)
         if b.rhythm and item.bays==3 then living,beds = 1,2 end
         if living==0 then
-            s.unit.form = b.spec.loft and "Loft" or "Studio"
+            s.unit.form = b.spec.form or b.spec.loft and "Loft" or "Studio"
             Flats.studio(s)
         else
-            s.unit.form = b.spec.loft and "Loft" or "Wohnung"
+            s.unit.form = b.spec.form or b.spec.loft and "Loft" or "Wohnung"
             Flats.rooms(s,living,sleeping(beds,item.bays-living,s.gap,seed),seed,b.rhythm and beds==1 and seed%2==0)
         end
     end
@@ -73,11 +73,11 @@ end
 
 function Block.cabin(b,plan,s)
     local inner = s.depth-2.3
-    plan:space("lift",s.x1,s.x2,s:z(inner),s:z(s.depth))
+    local space = plan:space("lift",s.x1,s.x2,s:z(inner),s:z(s.depth))
     plan:space("solid",s.x1,s.x2,s.facade,s:z(inner))
     local d = plan:door((s.x1+s.x2)/2,s:z(s.depth),false,0,"lift",1.3)
     d.automatic = true
-    plan.lift = {x=(s.x1+s.x2)/2,z=s:z(inner+1.15),w=s.width-0.3,d=2}
+    plan.lift = {x=(s.x1+s.x2)/2,z=s:z(inner+1.15),w=s.width-0.3,d=2,space=space,door=d}
 end
 
 local function shared(plan,s,kind)
@@ -87,8 +87,9 @@ end
 
 local function entrance(b,plan,s)
     plan:space("entrance",s.x1,s.x2,s.facade,s:z(s.depth),nil,"hall")
-    local d = plan:door((s.x1+s.x2)/2,s.facade,false,s.side,"street",1.1)
+    local d = plan:door((s.x1+s.x2)/2,s.facade,false,s.side,b.glazed and "lobby" or "street",b.glazed and 2.2 or 1.1)
     d.street = true
+    if b.glazed then d.wide,d.height = b.bays.width,2.6 end
 end
 
 local function balcony(b,plan,s,item,seed)
@@ -114,6 +115,7 @@ function Block.row(b,plan,text,facade,inner,upper,open)
         elseif item.kind=="S" then Block.stairwell(b,plan,s,upper,open)
         elseif item.kind=="E" then Block.cabin(b,plan,s)
         elseif item.kind=="H" then entrance(b,plan,s)
+        elseif item.kind=="L" then plan:space("lobby",x,x+width,facade,inner,nil,"hall")
         elseif item.kind=="V" then plan:space("void",x,x+width,facade,inner)
         elseif item.kind=="T" then plan:space("terrace",x,x+width,facade,inner,nil,"roof")
         elseif common[item.kind] then shared(plan,s,common[item.kind])

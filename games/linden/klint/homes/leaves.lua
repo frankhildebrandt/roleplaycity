@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Leaves = {}
 local steel,brass,dark = M.iron+0x4c5554,M.lacquer+0xb8965c,M.iron+0x2b3032
-local clear = M.pane+0xe4eef0
+local clear = M.glazing
 local rooms = {reich=0xf0eadc,gehoben=0xe9e2d2,mittel=0xe2dac6,arm=0xcbbfa4,slum=0xa79b80}
 local flats = {
     reich={0x33271f,0x2c3a38},gehoben={0x5c3a28,0x2f4640,0x3a3f4b},mittel={0x7a4a30,0x3f5a56,0x6b3b33,0x51606b},
@@ -19,6 +19,7 @@ function Leaves.tint(b,spec)
     elseif style=="flat" then return M.planks+pick(flats[class],unit.seed)
     elseif style=="house" then return M.lacquer+pick(fronts,unit.seed*3+b.number)
     elseif style=="street" then return M.lacquer+pick(fronts,b.seed)
+    elseif style=="lobby" then return dark
     elseif style=="service" then return M.iron+0x5c6560
     elseif style=="terrace" then return M.lacquer+(class=="arm" and 0xd9d6cb or 0x3a4244) end
 end
@@ -53,7 +54,8 @@ end
 -- The latch sits opposite the hinge. Both faces are finished.
 function Leaves.draw(g,style,w,h,color,hinge)
     local latch = -hinge*(w/2-0.09)
-    if style=="terrace" then
+    if style=="lobby" then return glazed(g,w,h,color,0.12)
+    elseif style=="terrace" then
         glazed(g,w,h,color,0.16)
         for side=-1,1,2 do g:box(latch,1.05,side*0.05,0.03,0.34,0.03,dark) end
         return

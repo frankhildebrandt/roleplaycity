@@ -62,7 +62,7 @@ local function check(b,cell,near,medium,home)
             clear(b,cell,near,p,0)
         end
     end
-    if b.style=="finance" then assert(not outlet and clamps==0,name) return end
+    if b.style=="finance" or b.site and b.site.facade=="layover" then assert(not outlet and clamps==0,name) return end
     local tall = b.community and b.community.height>5
     assert(outlet and clamps==(tall and 3 or 2) and upper==bends and upper<=1,name)
     assert(outlet.low-b.y>=0.1 and outlet.low-b.y<0.18,name)

@@ -1,4 +1,5 @@
 -- Inspect the placed models in every room and the wall behind each letter box.
+local Cabin = require("games.linden.klint.homes.cabin")
 local Collision = require("engine.world.collision")
 local Objects = require("engine.world.objects")
 local Game = require("games.linden")
@@ -85,12 +86,43 @@ local function mounted(b,n,level,item)
     end
 end
 
-local flats,boxes = 0,0
+-- Every part of the car and its portal, as it would look with the same button lit.
+local function car(level)
+    local list = {}
+    local copy = {plan=level.plan,building=level.building,number=0,y=0,solid=function() end}
+    function copy:part(...) list[#list+1] = table.concat({...}," ") end
+    Cabin.build(copy)
+    return table.concat(list,"|")
+end
+
+-- From the landing to the back of the car nothing below the ceiling narrows the way through the lift door.
+local function enter(b,n,level)
+    local lift = level.plan.lift
+    local door = lift.door
+    for side=-1,1 do
+        for _,v in ipairs({lift.z,door.z,door.z+(door.z>lift.z and 0.6 or -0.6)}) do
+            local x,z = b:point(door.x+side*(door.width/2-Game.radius-0.01),v)
+            for _,box in ipairs(level.solids) do
+                assert(box.y>=b.y+level.y+2.1 or box.y+box.h<=b.y+level.y+0.01 or not Collision.overlaps(box,x,z,Game.radius),
+                    b.id.." level "..n..": blocked lift")
+            end
+        end
+    end
+end
+
+local flats,boxes,lifts = 0,0,0
 for _,b in ipairs(Stock.all()) do
     flats = flats+#b.units
+    local same
     for n=0,b.top do
         local level = Storeys.get(objects,b,n)
         complete(b,n,level)
+        if level.plan.lift then
+            same = same or car(level)
+            assert(car(level)==same,b.id.." level "..n..": another lift car")
+            enter(b,n,level)
+            lifts = lifts+1
+        end
         for _,item in ipairs(level.items) do
             if item.shape.file:find("moewenhof_post",1,true) then
                 mounted(b,n,level,item)
@@ -100,5 +132,5 @@ for _,b in ipairs(Stock.all()) do
         end
     end
 end
-assert(flats>0 and boxes>0,"No Klint flats or letter boxes to check")
-print(("Klint homes · %d flats with kitchen and complete bathroom, %d letter boxes"):format(flats,boxes))
+assert(flats>0 and boxes>0 and lifts>0,"No Klint flats, letter boxes or lifts to check")
+print(("Klint homes · %d flats with kitchen and complete bathroom, %d letter boxes, %d lift stops"):format(flats,boxes,lifts))

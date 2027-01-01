@@ -11,6 +11,7 @@ local Kinds = {
     garage = {name="Garage"},
     corridor = {name="Flur", common=true, glazed=true},
     entrance = {name="Hauseingang", common=true},
+    lobby = {name="Lobby", common=true, glazed=true},
     stair = {name="Treppenhaus", common=true, glazed=true},
     lift = {name="Aufzug", common=true},
     laundry = {name="Waschküche", common=true, glazed=true},

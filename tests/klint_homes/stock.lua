@@ -102,9 +102,14 @@ end
 assert(total>=500,"Only "..total.." flats")
 
 -- The mix follows the plan. The middle class is by far the largest group, the extremes stay small.
-local count = Inventory.count(list,function(unit) return unit.category end)
+-- The suites of the airport hotel come on top of the flats.
+local flats,homes = {},0
+for _,b in ipairs(list) do
+    if b.id~="layover-hotel" then flats[#flats+1],homes = b,homes+#b.units end
+end
+local count = Inventory.count(flats,function(unit) return unit.category end)
 for _,name in ipairs(Categories.order) do
-    assert(math.abs(count[name]/total-Categories[name].share)<0.02,name.." is "..count[name].." of "..total)
+    assert(math.abs(count[name]/homes-Categories[name].share)<0.02,name.." is "..count[name].." of "..homes)
 end
 assert(count.mittel>2*count.gehoben and count.reich<count.gehoben and count.slum<count.reich)
 

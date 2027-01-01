@@ -50,6 +50,7 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
 | LH-44 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
 | LH-45 bis LH-64 | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
+| LH-65 und LH-66 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 

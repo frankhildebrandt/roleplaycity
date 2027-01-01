@@ -10,6 +10,10 @@ function Plan:box(...)
     self.parts[#self.parts+1] = {...}
 end
 
+function Plan:tri(...)
+    self.parts[#self.parts+1] = {kind="tri",...}
+end
+
 function Plan:joint(x,y,z,w,d,darkness)
     self.parts[#self.parts+1] = {x,y,z,w,d,darkness,kind="joint"}
 end
