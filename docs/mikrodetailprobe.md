@@ -79,3 +79,17 @@ Für kleine Änderungen denselben Grafiktreiber und dieselbe Auswahl verwenden.
 Auch Wiederholungen können einzelne abweichende Pixel zeigen. Ob die
 Oberflächen überzeugender wirken, lässt sich an den PNGs im direkten
 Vergleich beurteilen.
+
+## Rundgang über beide Inseln
+
+`check3d rundgang` fotografiert alle 139 Ankunftsorte der Inselkarten auf Augenhöhe in vier Richtungen, mit der
+Grafikstufe Ultra. So zeigt sich, was Spieler nach jeder Schnellreise und vor jedem Laden sehen.
+
+```sh
+./build/roleplaycity check3d rundgang build/rundgang
+./build/roleplaycity check3d rundgang build/rundgang-nacht klint 14,22 rain klintc
+python3 tests/arrivals_sheet.py build/rundgang build/rundgang/bogen
+```
+
+Nach dem Ordner folgen Insel (`lindenholm`, `klint`, `all`), Uhrzeiten, Wetter (`sun`, `clouds`, `rain`) und ein Teil
+der Ortskennung. Ein voller Durchgang mit einer Uhrzeit dauert etwa sieben Minuten.

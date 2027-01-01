@@ -34,6 +34,7 @@ function geometry:hem() end
 function geometry:sheet() end
 function geometry:flag() end
 function geometry:vertexCount() return 0 end
+function geometry:wallUV() end
 
 local function visit(world,site)
     local address,x,z,side,rooms,aisle = unpack(site)

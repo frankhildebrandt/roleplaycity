@@ -1,18 +1,16 @@
+local Clearance = require("games.linden.klint.homes.clearance")
 local Finish = require("games.linden.klint.homes.finish")
 local Leaves = require("games.linden.klint.homes.leaves")
 local onto = require("games.linden.klint.homes.masonry").onto
 -- The lining takes its place from the wall, so the way through keeps its width. An open leaf turns into the lining
 -- and stays clear of the casing. Nothing reaches further than the floor that rooms keep free beside a door.
-local Frames = {lining=0.04,reach=0.08}
+local Frames = {lining=0.04,reach=Clearance.reach}
 local reveal,proud = 0.036,0.018
 local stop,leaf,rebate = 0.014,0.036,0.066
 
--- Lifts have a portal of steel. Panes beside a leaf bring their own profiles, and glass that fills the whole storey
--- leaves no room for a casing.
-function Frames.around(level,o)
-    local door = o.door
-    return door~=nil and door.style~="lift" and (door.wide or door.width)-door.width<=0.1
-        and o.high+Frames.reach<level.y+level.clear
+-- Panes beside a leaf and glass that fills the whole storey leave no room for a casing.
+function Frames.fits(level,o)
+    return o.to-o.from-o.door.width<=0.1 and o.high+Frames.reach<level.y+level.clear
 end
 
 -- Strips along both edges and above an opening. They start this far from it and end that far from it.
