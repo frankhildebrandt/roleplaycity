@@ -1,23 +1,10 @@
+local seating = require("games.linden.placements.seating")
 local Furniture = {upperLamp = 3.68 - .64}
 local counterTop, deskTop = 1.04, 0.761
-local seats = {
-    polizei_stuhl = {{z = 0.0725}},
-    polizei_drehstuhl = {{z = 0.0725}},
-    polizei_pritsche = {{z = 0.195}},
-    polizei_wc = {{z = .116}},
-    polizei_umkleidebank = {{x = -.478, z = .08}, {x = .478, z = .08}},
-    polizei_wartebank = {{x = -0.466, z = 0.0725}, {x = 0.466, z = 0.0725}},
-}
 
--- The workshop may have discovered a GLB before the first full station is assembled.
 function Furniture.register(objects)
-    for id, points in pairs(seats) do
-        if objects.library[id] then
-            objects.library[id].seats = points
-        else
-            objects:define(id, {seats = points})
-        end
-    end
+    seating(objects, {"polizei_stuhl", "polizei_drehstuhl", "polizei_pritsche", "polizei_wc", "polizei_umkleidebank",
+                      "polizei_wartebank"})
 end
 
 -- Keep loose items in the same frame as the table or cabinet that carries them.

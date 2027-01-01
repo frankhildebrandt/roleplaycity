@@ -2,6 +2,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Panels = require("games.linden.vehicles.convertibles.panels")
 local Glass = require("games.linden.vehicles.glass")
 local canopy = require("games.linden.vehicles.convertibles.canopy")
+local ease = require("games.linden.ease")
 local sin, cos, atan2 = math.sin, math.cos, math.atan2
 local seal = 0x222c34
 
@@ -54,11 +55,6 @@ local function mesh(build, ...)
     if g.smooth then g:smooth(38) end
     g:upload()
     return g
-end
-
-local function ease(t)
-    t = math.max(0, math.min(1, t))
-    return t*t*(3-2*t)
 end
 
 return function(model)

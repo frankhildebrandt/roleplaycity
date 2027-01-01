@@ -1,18 +1,6 @@
 local Doors = require("games.linden.placements.schiebetueren")
 local office = require("games.linden.placements.baudi.haus.buero")
-
--- Reuse workshop definitions and register seats before indexing any room furniture.
-local function seating(objects)
-    local function register(id, seats)
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or seats
-    end
-    register("polizei_wc", {{z = 0.116}})
-    register("polizei_stuhl", {{z = 0.0725}})
-    register("polizei_drehstuhl", {{z = 0.0725}})
-    register("polizei_wartebank", {{x = -0.466, z = 0.0725}, {x = 0.466, z = 0.0725}})
-    register("polizei_umkleidebank", {{x = -0.478, z = 0.08}, {x = 0.478, z = 0.08}})
-end
+local seating = require("games.linden.placements.seating")
 
 local function washroom(site, back, floor)
     site:place("polizei_wc", {x = 9.012, z = back + 0.415, lift = floor})
@@ -33,7 +21,8 @@ local function doorway(site, x, z, side, sign)
 end
 
 return function(site, floor)
-    seating(site.world)
+    seating(site.world, {"polizei_wc", "polizei_stuhl", "polizei_drehstuhl", "polizei_wartebank",
+                         "polizei_umkleidebank"})
     site:place("baudi_haus_nebenraum", {x = 15, z = -33})
     doorway(site, 13.5, -35.7, 1, "kunden_wc")
     doorway(site, 13.5, -41.1, 1, "team_wc")

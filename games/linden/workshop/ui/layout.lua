@@ -1,13 +1,10 @@
+local Panel = require("games.linden.ui.panel")
 local Layout = {}
 Layout.__index = Layout
 
-local function rect(x, y, w, h)
-    return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
-end
+local rect = Panel.rect
 
-function Layout.contains(r, x, y)
-    return x >= r.x and y >= r.y and x < r.x + r.w and y < r.y + r.h
-end
+Layout.contains = Panel.hit
 
 function Layout:hit(x, y)
     for _, area in ipairs(self.buttons) do

@@ -4,6 +4,7 @@ local Solver = require("games.linden.props.solver")
 local Acts = require("games.linden.activities")
 local Litters = require("games.linden.aid.litter")
 local Levels = require("games.linden.levels")
+local smooth = require("games.linden.ease")
 local Props = {}
 Props.__index = Props
 
@@ -111,11 +112,6 @@ function Props:leave(player)
     player.state.carry, self.holds[player] = nil, nil
     hold.body.held = nil
     self.solver:wake(hold.body)
-end
-
-local function smooth(t)
-    t = math.max(0, math.min(1, t))
-    return t*t*(3-2*t)
 end
 
 -- Match the animation's contact window before the rigid solver takes over.

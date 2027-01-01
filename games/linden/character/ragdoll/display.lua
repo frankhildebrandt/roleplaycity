@@ -1,16 +1,11 @@
 local Rotation = require("games.linden.character.ragdoll.rotation")
 local Contacts = require("games.linden.character.ragdoll.contacts")
+local smooth = require("games.linden.ease")
 local Display = {}
-local min, max, cos, sin, pi = math.min, math.max, math.cos, math.sin, math.pi
+local max, cos, sin, pi = math.max, math.cos, math.sin, math.pi
 local fixed, collar = {"spine_02", "head"}, {"clavicle_l", "clavicle_r"}
 local crouch = {spine_01 = -0.40, spine_03 = -0.21, neck_01 = 0.38, thigh_l = 1.29, thigh_r = 1.29,
                 calf_l = -1.74, calf_r = -1.74, foot_l = 0.45, foot_r = 0.45}
-
--- Use a cubic ease with zero speed at both ends of a transition.
-local function smooth(t)
-    t = max(0, min(1, t))
-    return t*t*(3-2*t)
-end
 
 -- Fold the legs beneath the torso before handing them back to the running gait. Cuffs keep the collarbones forward.
 local function joints(rig, motion, rise)

@@ -1,5 +1,7 @@
+local Aid = require("games.linden.aid")
 local Cells = require("games.linden.ground.cells")
 local Condition = require("games.linden.replication.condition")
+local Damage = require("games.linden.vehicles.damage")
 local Dealers = require("games.linden.ownership.dealers")
 local Exhibits = require("games.linden.police.exhibits")
 local Fleet = require("games.linden.admin.fleet")
@@ -11,10 +13,12 @@ local Lots = require("games.linden.berth.lots")
 local Protocol = require("engine.protocol")
 local Records = require("games.linden.records.service")
 local Register = require("games.linden.ownership.register")
+local Rental = require("games.linden.klint.rental.service")
 local Scene = require("tests.police.scene")
 local Tickets = require("games.linden.records.tickets")
 local Transfer = require("games.linden.berth.transfer")
 local Tuning = require("games.linden.vehicles.tuning")
+local Wounds = require("games.linden.combat.wounds")
 local Wealth = require("tests.faults.wealth")
 -- Break every kind of deal off with a Lua error at many points of its course. What is saved afterwards must be the state
 -- before the deal or the one after it, for everybody involved.
@@ -26,7 +30,7 @@ local field = Scene.field
 -- These only change fields and queue one statement each. A deal that got this far is through. A loop cannot fail either.
 local solid = {
     [Register.issue] = true, [Register.move] = true, [Register.impound] = true,
-    [Exhibits.add] = true, [Exhibits.remove] = true, [Tickets.pay] = true,
+    [Damage.repair] = true, [Aid.effects.bandage] = true, [Exhibits.add] = true, [Exhibits.remove] = true, [Tickets.pay] = true,
 }
 
 local loops = {[pairs] = true, [ipairs] = true, [next] = true, [ipairs({})] = true}
@@ -41,19 +45,18 @@ local function bookkeeping()
     end
 end
 
-local calls, written = 0, 0
+local calls, writes = 0, {}
 for _, method in ipairs({"write", "writePair"}) do
     local write = f.store[method]
     f.store[method] = function(...)
-        written = calls
+        writes[#writes + 1] = calls
         return write(...)
     end
 end
 
--- Raise an error at the call with this number, or only count the calls up to the last time something is saved and to the
--- end.
+-- Raise an error at the call with this number, or only count the calls up to each time something is saved and to the end.
 local function interrupted(number, action)
-    calls, written = 0, 0
+    calls, writes = 0, {}
     debug.sethook(function()
         calls = calls + 1
         if number and calls >= number and not bookkeeping() then
@@ -65,17 +68,25 @@ local function interrupted(number, action)
     debug.sethook()
 end
 
+local closets = {}
+for id, player in pairs(sim.players) do closets[id] = player.closet end
+
 -- Everybody back at their place with the same things, whether they stayed or lost their connection.
 local function reset()
     for id, name in ipairs({"Mira", "Emil", "Ben", "Ida", "Nora"}) do
         local player = sim.players[id] or f:join(id, name)
-        player.state.cuffs, player.opened = nil, nil
+        player.state.cuffs, player.opened, player.care, player.closet = nil, nil, nil, closets[id]
+        Wounds.cure(player)
+        player.state.activity, player.state.influence = nil, nil
+        if player.state.car then world.vehicles:leave(player) end
+        Rental.release(world, player)
         s:put(player, field.x, field.z + 8 * id)
         s:change(player, function(e)
-            e.cash, e.bank, e.locker = 50000, 90000000, nil
+            e.cash, e.bank, e.locker, e.lease = 50000, 90000000, nil, nil
             e.pocket, e.worn = Kit.fill("pocket", {water = 2, pistol = 1}), require("games.linden.economy.bags").new("worn")
         end)
     end
+    s.car = nil
     s.chief, s.officer, s.ben, s.ida = sim.players[1], sim.players[2], sim.players[3], sim.players[4]
     for name in pairs(sim.service.ground.cells) do f.store:write(name, "ground1\n") end
     sim.service.ground.cells = {}
@@ -172,6 +183,16 @@ function deals.giveback()
     return s.officer, "file giveback " .. entry.id
 end
 
+require("tests.faults.services")(deals, s, trade)
+
+-- Nobody can use or remove a rented car whose tenant is gone. It would keep its bay.
+local function manned(deal)
+    for _, car in pairs(world.vehicles.list) do
+        local tenant = car.keeper
+        assert(not car.temporary or car.plate or tenant and sim.players[tenant.id] == tenant and tenant.rental == car, ("%s: car %d is left behind at "..tostring(NUM)):format(deal, car.id))
+    end
+end
+
 -- The next change to a square writes all of it from memory, so that must match what is saved.
 local function grounded()
     for name, cell in pairs(sim.service.ground.cells) do
@@ -180,30 +201,40 @@ local function grounded()
     end
 end
 
--- Send the request of a deal over the connection and read what the server would know after a restart.
-local function play(deal, number)
-    reset()
-    local player, message = deal()
+-- Send the request of a deal over the connection and read what the server would know after a restart. A deal that
+-- the simulation closes brings its step instead. An error in there ends the server after everything is saved.
+local function play(name, number)
+    reset() NUM=number
+    local player, message, step = deals[name]()
     for _, other in pairs(sim.players) do assert(sim.profiles:save(other)) end
     sim.tick = sim.tick + 60
-    local before = Wealth.saved(f, field)
-    host:push("data", player.id, Protocol.events, "app " .. message)
-    local log = Host.logged(function() interrupted(number, function() server:poll(0) end) end)
+    local before = Wealth.saved(f, field, s.car)
+    if message then host:push("data", player.id, Protocol.events, "app " .. message) end
+    local log = Host.logged(function()
+        interrupted(number, function()
+            if message then server:poll(0) else server:attempt({step = step}, "step") end
+        end)
+    end)
     debug.sethook()
     assert(not log:find("private"), log)
-    assert((sim.players[player.id] == nil) == (host.closed[player.id] == 1) and (log ~= "") == (sim.players[player.id] == nil))
-    local total, moment = calls, written
+    local gone = sim.players[player.id] == nil
+    assert(gone == (host.closed[player.id] == 1) and gone == (message ~= nil and log ~= ""))
+    local total, moments = calls, writes
+    writes = {}
     sim:flush()
     grounded()
+    manned(name)
     if not sim.players[player.id] then f:join(player.id, player.name) end
-    return Wealth.saved(f, field), before, total, moment
+    return Wealth.saved(f, field, s.car), before, total, moments
 end
 
--- Every call around the moment of saving and a sample of all others.
-local function points(total, moment)
+-- Every call around each moment of saving and a sample of all others.
+local function points(total, moments)
     local list = {}
     for number = 1, total, math.ceil(total / 60) do list[#list + 1] = number end
-    for number = math.max(1, moment - 60), math.min(total, moment + 60) do list[#list + 1] = number end
+    for _, moment in ipairs(moments) do
+        for number = math.max(1, moment - 60), math.min(total, moment + 60) do list[#list + 1] = number end
+    end
     return list
 end
 
@@ -213,11 +244,11 @@ local names = {}
 for name in pairs(deals) do names[#names + 1] = name end
 table.sort(names)
 for _, name in ipairs(names) do
-    local after, before, total, moment = play(deals[name])
+    local after, before, total, moments = play(name)
     assert(after ~= before, name .. " did nothing")
     local seen = {[before] = 0, [after] = 0}
-    for _, number in ipairs(points(total, moment)) do
-        local saved = play(deals[name], number)
+    for _, number in ipairs(points(total, moments)) do
+        local saved = play(name, number)
         assert(seen[saved], ("%s broke off at call %d of %d and left\n%s\ninstead of\n%s\nor\n%s"):format(
             name, number, total, saved, before, after))
         seen[saved] = seen[saved] + 1

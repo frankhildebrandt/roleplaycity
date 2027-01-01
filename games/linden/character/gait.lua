@@ -3,16 +3,12 @@ local Foot = require("games.linden.character.animation.foot")
 local Footwork = require("games.linden.character.animation.footwork")
 local Leg = require("games.linden.character.animation.leg")
 local Rotation = require("games.linden.character.animation.rotation")
+local smooth = require("games.linden.ease")
 local Gait = {}
 Gait.__index = Gait
 local sin, cos, pi, sqrt, atan, abs = math.sin, math.cos, math.pi, math.sqrt, math.atan2, math.abs
 local min, max, exp = math.min, math.max, math.exp
 local climb = 0.8     -- metres one step can gain in height
-
-local function smooth(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 function Gait.new(pose, sole)
     local left, right = Leg.new(pose, "l", -1), Leg.new(pose, "r", 1)

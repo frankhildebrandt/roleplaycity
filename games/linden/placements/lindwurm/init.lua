@@ -4,14 +4,8 @@ local Sliding = require("games.linden.placements.schiebetueren")
 local sales = require("games.linden.placements.lindwurm.sales")
 local rooms = require("games.linden.placements.lindwurm.rooms")
 local plan = require("games.linden.island.atlas").targets.lindwurm
+local seating = require("games.linden.placements.seating")
 local floor = 0.012
-
-local function seats(objects)
-    for id, z in pairs({polizei_drehstuhl = .0725, mode_haus_bank = .04, krankenhaus_hocker = 0}) do
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or {{z = z}}
-    end
-end
 
 local function entrance(corner, light)
     corner:place("lindwurm_schriftzug", {z = .06, lift = 2.83})
@@ -24,7 +18,7 @@ local function entrance(corner, light)
 end
 
 return function(objects, origin)
-    seats(objects)
+    seating(objects, {"polizei_drehstuhl", "mode_haus_bank", "krankenhaus_hocker"})
     local lights = {}
     local function light(item, dy, radius, power, open)
         lights[#lights + 1] = {

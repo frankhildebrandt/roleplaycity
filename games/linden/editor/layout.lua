@@ -7,6 +7,7 @@ local Kinds = require("games.linden.closet.kinds")
 local Slots = require("games.linden.editor.slots")
 local Garment = require("games.linden.editor.garment_panel")
 local ZoneRows = require("games.linden.editor.zone_rows")
+local Panel = require("games.linden.ui.panel")
 local Layout = {tabs = Catalog.tabs}
 
 local function clamp(value, lo, hi)
@@ -17,9 +18,7 @@ function Layout.contains(r, x, y)
     return x >= r.x and y >= (r.top or r.y) and x < r.x + r.w and y < r.y + r.h
 end
 
-function Layout.rect(x, y, w, h)
-    return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
-end
+Layout.rect = Panel.rect
 
 local rect = Layout.rect
 

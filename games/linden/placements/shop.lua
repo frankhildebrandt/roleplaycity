@@ -1,5 +1,6 @@
 local stock = require("games.linden.placements.shop_stock")
 local rooms = require("games.linden.placements.shop_rooms")
+local seating = require("games.linden.placements.seating")
 
 local function front(site)
     site:place("shop_schriftzug", {z = 0.30, lift = 2.891})
@@ -67,8 +68,7 @@ end
 -- Local origin at the front threshold. All positions are in metres, all input yaws in degrees.
 return function(objects, origin)
     local site = objects:group(origin)
-    local stool = objects.library.shop_hocker or objects:define("shop_hocker", {})
-    stool.seats = stool.seats or {{z = 0}}
+    seating(objects, {"shop_hocker"})
     site:place("shop_laden", {})
     front(site)
     site:place("shop_bild_hafen", {x = 5.587, z = -3.32, lift = 1.617, yaw = -90})

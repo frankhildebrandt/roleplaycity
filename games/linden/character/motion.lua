@@ -31,16 +31,12 @@ local climb = require("games.linden.walkways.pose")
 local standOnTreads = require("games.linden.walkways.treads")
 local Litter = require("games.linden.aid.litter.numbers")
 local bar = require("games.linden.aid.litter.mesh").handle
+local ease = require("games.linden.ease")
 local Motion = {eyeHeight = Stature.eyeHeight, hair = Hair.step}
 Motion.__index = Motion
 
 local sin, cos, pi = math.sin, math.cos, math.pi
 local min, max = math.min, math.max
-
-local function ease(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 -- Turn the shoulders just enough for the inner edge of the swinging hand to clear a loose shirt.
 local function shirtRoom(body, halfWidth)

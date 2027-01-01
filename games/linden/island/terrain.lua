@@ -17,13 +17,9 @@ local buildings = require("games.linden.island.buildings")
 local Forecourts = require("games.linden.island.forecourts")
 
 local Summer = require("games.linden.places.summer.grounds")
+local fade = require("games.linden.ease")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
 local Terrain = {step = 2, sea = Water.sea, level = Water.level, bed = require("games.linden.island.cellar").bed}
-
-local function fade(t)
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-end
 
 local function hill(x, z, width, depth)
     local u, v = x / width, z / depth

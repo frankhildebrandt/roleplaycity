@@ -1,22 +1,7 @@
 local Studios = require("games.linden.tattoos.studios")
 local Rooms = require("games.linden.placements.tattoo.rooms")
 local work = require("games.linden.placements.tattoo.work")
-
--- Define seats before placing a single instance, including in an independent workshop library.
-local function seats(objects, design)
-    local function add(id, points)
-        local model = objects.library[id] or objects:define(id, {})
-        model.seats = model.seats or points
-    end
-    add("tattoo_stuhl_" .. design.id, {{z = .06}})
-    add("polizei_wc", {{z = .116}})
-    add("krankenhaus_hocker", {{}})
-    if design.id == "stich" then
-        add("kneipe_polsterbank", {{x = -.47, z = .073}, {x = .47, z = .073}})
-    else
-        add("motel_sessel", {{z = .045}})
-    end
-end
+local seating = require("games.linden.placements.seating")
 
 local function frontage(site, design, base, lamp)
     local dock, w = design.id == "stich", design.halfWidth
@@ -63,7 +48,8 @@ local function studio(design)
         local function lamp(item, dy, dz, range, colour, power)
             lights[#lights + 1] = {item.x + item.s*dz, item.y + dy, item.z + item.c*dz, range, colour, power}
         end
-        seats(objects, design)
+        seating(objects, {"tattoo_stuhl_" .. design.id, "polizei_wc", "krankenhaus_hocker",
+                          design.id == "stich" and "kneipe_polsterbank" or "motel_sessel"})
         frontage(site, design, base, lamp)
         Rooms.reception(site, design, floor)
         Rooms.waiting(site, design, floor)

@@ -2,17 +2,13 @@
 local courtyard = require("games.linden.placements.motel.courtyard")
 local Rooms = require("games.linden.placements.motel.rooms")
 local lighting = require("games.linden.placements.motel.lights")
+local seating = require("games.linden.placements.seating")
 
 local function prepare(objects)
-    local function register(id, seats)
-        local model = objects.library[id] or objects:define(id, {})
-        model.seats = model.seats or seats
-    end
     for _, id in ipairs({"motel_strandrose", "motel_wandleuchte"}) do
         if not objects.library[id] then objects:define(id, {range = 90}) end
     end
-    register("motel_sessel", {{z = .045}})
-    register("motel_bank", {{x = -.44, z = .055}, {x = .44, z = .055}})
+    seating(objects, {"motel_sessel", "motel_bank"})
 end
 
 local function endWall(site, x, side)

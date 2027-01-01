@@ -4,6 +4,7 @@ local Catalog = require("games.linden.gestures.catalog")
 local Layout = require("games.linden.gestures.layout")
 local UI = require("games.linden.ui.panel")
 local draw = require("games.linden.gestures.draw")
+local typed = require("games.linden.ui.typed")
 local Gestures = {}
 Gestures.__index = Gestures
 
@@ -56,10 +57,6 @@ local function nextGroup(self)
     return 1
 end
 
-local function navigate(code)
-    return input.pressed(code) or input.repeated(code)
-end
-
 -- Ignore the cursor warp on release. Returns the position, a click and whether the mouse moved.
 function Gestures:pointer()
     local x, y = input.position()
@@ -90,7 +87,7 @@ function Gestures:input()
     if not self.active or not window.focused() then return end
     local pressed = input.pressed
     if opener(pressed) then return self:close() end
-    if self.area then return self.area:input(navigate) end
+    if self.area then return self.area:input() end
     if pressed(key.escape) or input.clicked(1) then return self:close() end
     if pressed(string.byte("G")) then return choose(self, 1) end
     pointer(self)
@@ -100,12 +97,12 @@ function Gestures:input()
         self.index, self.column = nextGroup(self), nil
         return
     end
-    local direction = navigate(key.up) and -1 or navigate(key.down) and 1
+    local direction = typed(key.up) and -1 or typed(key.down) and 1
     if direction then
         self.index, self.column = Layout.vertical(self.index, direction, self.column)
-    elseif navigate(key.left) then
+    elseif typed(key.left) then
         self.index, self.column = (self.index - 2) % Layout.count + 1, nil
-    elseif navigate(key.right) then
+    elseif typed(key.right) then
         self.index, self.column = self.index % Layout.count + 1, nil
     end
 end

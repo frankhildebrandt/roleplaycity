@@ -210,9 +210,8 @@ end
 
 -- A loose stool and bench work without ever instantiating the pub.
 local furniture = Objects.new(48, ground.height)
-local register = require("games.linden.placements.kneipe_sitze")
-register(furniture)
-register(furniture)
+local register = require("games.linden.placements.seating")
+for _ = 1, 2 do register(furniture, {"kneipe_barhocker", "kneipe_polsterbank"}) end
 furniture:place("kneipe_barhocker", {x = 0, z = 0, yaw = 90})
 furniture:place("kneipe_polsterbank", {x = 0, z = 4})
 local workshop = room(furniture)

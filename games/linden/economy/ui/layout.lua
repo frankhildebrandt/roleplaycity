@@ -2,9 +2,7 @@ local Panel = require("games.linden.ui.panel")
 local Layout = {}
 Layout.__index = Layout
 
-function Layout.box(x, y, w, h)
-    return {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2}
-end
+Layout.box = Panel.rect
 
 -- The toolbar and all hit targets share logical window coordinates on both renderers.
 function Layout.new(tabs, market, wide)

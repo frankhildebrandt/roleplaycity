@@ -2,6 +2,7 @@ local Layout = require("games.linden.gestures.area.layout")
 local Palette = require("games.linden.gestures.layout")
 local UI = require("games.linden.ui.panel")
 local draw = require("games.linden.gestures.area.draw")
+local typed = require("games.linden.ui.typed")
 
 -- A page behind one button of the palette, for anything with more entries than the palette has room for. It reads
 --   label, note                    title and the line shown while nothing runs
@@ -83,7 +84,7 @@ local function move(self, direction)
     end
 end
 
-function Area:input(navigate)
+function Area:input()
     local pressed = input.pressed
     if pressed(key.escape) or input.clicked(1) then return self.menu:back() end
     pointer(self)
@@ -93,13 +94,13 @@ function Area:input(navigate)
         self.entries = true
     elseif pressed(key.tab) then
         show(self, self.group % #self.page.groups + 1, self.entries)
-    elseif navigate(key.up) then
+    elseif typed(key.up) then
         move(self, -1)
-    elseif navigate(key.down) then
+    elseif typed(key.down) then
         move(self, 1)
-    elseif navigate(key.left) then
+    elseif typed(key.left) then
         self.entries = false
-    elseif navigate(key.right) then
+    elseif typed(key.right) then
         self.entries = true
     end
 end

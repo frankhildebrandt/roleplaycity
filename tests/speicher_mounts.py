@@ -21,7 +21,7 @@ package.path = "./?/init.lua;" .. package.path
 local Objects = require("engine.world.objects")
 local world = Objects.new(48, function() return 0 end)
 require("games.linden.placements.speicher")(world, {x=0, z=0})
-require("games.linden.placements.kneipe_sitze")(world)
+require("games.linden.placements.seating")(world, {"kneipe_barhocker", "kneipe_polsterbank"})
 local club = require("games.linden.klint.clubs.aftercut")
 local origin = require("games.linden.klint.clubs.sites")["21 Civic Avenue"].origin
 club.furnish(world:group(origin))

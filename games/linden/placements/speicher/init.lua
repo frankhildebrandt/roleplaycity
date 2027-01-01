@@ -2,19 +2,7 @@ local Doors = require("games.linden.placements.speicher.doors")
 local public = require("games.linden.placements.speicher.public")
 local production = require("games.linden.placements.speicher.production")
 local lighting = require("games.linden.placements.speicher.lights")
-
--- Register the same seat offsets in a standalone library and on an already furnished island.
-local function seats(objects)
-    local function register(id, points)
-        local shape = objects.library[id] or objects:define(id, {})
-        shape.seats = shape.seats or points
-    end
-    register("polizei_drehstuhl", {{z = .0725}})
-    register("polizei_stuhl", {{z = .0725}})
-    register("polizei_wc", {{z = .116}})
-    register("krankenhaus_hocker", {{}})
-    register("kneipe_polsterbank", {{x = -.47, z = .073}, {x = .47, z = .073}})
-end
+local seating = require("games.linden.placements.seating")
 
 return function(objects, origin)
     local site = objects:group(origin)
@@ -23,7 +11,7 @@ return function(objects, origin)
     local function put(id, x, z, yaw, lift, scale)
         return site:place(id, {x = x, z = z, yaw = yaw, lift = floor + (lift or 0), scale = scale})
     end
-    seats(objects)
+    seating(objects, {"polizei_drehstuhl", "polizei_stuhl", "polizei_wc", "krankenhaus_hocker", "kneipe_polsterbank"})
     site:place("speicher_haus", {lift = base})
     site:place("speicher_ausbau", {lift = base})
     site:place("speicher_schilder", {lift = base})

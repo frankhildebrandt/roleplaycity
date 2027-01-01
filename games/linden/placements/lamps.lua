@@ -40,6 +40,14 @@ function Lamps.all(lamps, color)
     end
 end
 
+-- Add a light to the list, so many metres above a placed fixture and in front of it.
+function Lamps.hang(lamps, item, up, forward, radius, color, power, open)
+    lamps[#lamps + 1] = {
+        x = item.x + item.s*forward, y = item.y + up, z = item.z + item.c*forward,
+        radius = radius, color = color, power = power, open = open,
+    }
+end
+
 -- Hang one light below each fixture of a kind.
 local function below(fixtures, drop, radius, color, power, lamps)
     lamps = lamps or {}
