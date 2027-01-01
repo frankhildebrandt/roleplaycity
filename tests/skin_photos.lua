@@ -8,7 +8,7 @@ local function use(key, outfit)
             self.released = true
         end}
     end
-    return Photos.use(cache, key, outfit)
+    return Photos.use(cache, key, cache[key], outfit)
 end
 
 local defaults, first, second = {}, {}, {}

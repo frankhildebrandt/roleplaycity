@@ -176,26 +176,31 @@ local function surface(file, body, ink, group, owner, preparing)
         local name = file or "canvas"
         local key = body .. ":" .. name
         if preparing then return ink.textures[key] ~= nil or Surface.prepare(directory .. file) end
-        if not ink.textures[key] then
-            ink.textures[key] = Surface.new(file and directory .. file or "", body, ink.base,
-                                            layered, ink.draft or layered, ink.draft ~= nil)
+        local texture = ink.textures[key]
+        if not texture then
+            texture = Surface.new(file and directory .. file or "", body, ink.base, layered, ink.draft or layered,
+                                  ink.draft ~= nil)
+            ink.textures[key] = texture
         end
-        return Photos.use(ink.textures, key, owner)
+        return Photos.use(ink.textures, key, texture, owner)
     end
     if not file then
         local code = ink or ""
         local key = "canvas:" .. body .. ":" .. code
-        if not surfaces[key] then surfaces[key] = Surface.new(body, code) end
-        return surfaces[key]
+        local texture = surfaces[key] or Surface.new(body, code)
+        surfaces[key] = texture
+        return texture
     end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
     if preparing then return surfaces[key] ~= nil or Surface.prepare(directory .. file) end
-    if not surfaces[key] then
+    local texture = surfaces[key]
+    if not texture then
         local path = directory .. file
-        surfaces[key] = key == file and Surface.new(path) or Surface.new(path, body, ink)
+        texture = key == file and Surface.new(path) or Surface.new(path, body, ink)
+        surfaces[key] = texture
     end
-    return Photos.use(surfaces, key, owner)
+    return Photos.use(surfaces, key, texture, owner)
 end
 
 local function skinFile(look)

@@ -1,7 +1,8 @@
 local P = "games.linden.klint.motors.highside."
 local Bench,Ceiling,Counter,Floor = require(P.."bench"),require(P.."ceiling"),require(P.."counter"),require(P.."floor")
 local Gear,Lounge,Machine,Parts = require(P.."gear"),require(P.."lounge"),require(P.."machine"),require(P.."parts")
-local Dyno,Tyres,Walls,lift,screen = require(P.."dyno"),require(P.."tyres"),require(P.."walls"),require(P.."lift"),require(P.."screen")
+local Dyno,Tyres,Walls,Lift,screen = require(P.."dyno"),require(P.."tyres"),require(P.."walls"),require(P.."lift"),require(P.."screen")
+local Hoists = require(P.."hoists")
 local Garage = require("games.linden.scenery.traces.models.garage")
 local side = 23.8
 
@@ -18,23 +19,26 @@ local function hang(b,x,y,z,turn,draw,...)
     b:part(stand,x,z,turn,y,draw,...)
 end
 
--- A machine on a lift with its mat, work light and exhaust hose.
-local function job(b,x,z,turn,h,paint,accent,off)
-    set(b,x,z,turn,function(k)
+-- The place of a lift with its mat, work light and hose reel. What moves is drawn by hoist_view.lua.
+-- Its solid is as high as a raised machine, so nobody climbs onto it at any height.
+local function job(b,p)
+    local control = Hoists.control
+    set(b,p.x,p.z,p.turn,function(k)
         Floor.mat(k:at(-1.1,0,0),0.9,1.9)
-        lift(k,h)
-        Machine.draw(k,h,0,paint,accent,off)
+        Lift.base(k,control.x,control.z)
         Ceiling.tube(k:at(0.75,0,0,90),3.3,1.9)
-        Ceiling.hose(k,-0.216,h+0.54,0.94)
+        Ceiling.reel(k)
     end)
-    b:solid(x,1,z,0.86,2,2.4,turn)
-    b:light(x,3,z,5,0xfff1dc,1.1)
+    local x,z = Hoists.point(p,0,0.175)
+    b:solid(x,1.3,z,0.86,2.6,2.75,p.turn)
+    x,z = Hoists.point(p,control.x,control.z)
+    b:solid(x,0.58,z,0.2,1.16,0.2,p.turn)
+    b:light(p.x,3,p.z,5,0xfff1dc,1.1)
 end
 
 local function workshop(b,rear)
     set(b,-7.85,-20.9,0,Floor.workshop,11.4,14.6)
-    job(b,-10.3,-17.9,78,0.86,0x2f5d73,0xe9e0cc,{tank=true,front=true})
-    job(b,-6.5,-22.7,98,0.7,0xe9e0cc,0xd9561f)
+    for _,p in ipairs(Hoists) do job(b,p) end
     set(b,-11.9,-16.9,40,Machine.wheel,0,0.345,0,0,true)
     set(b,-10.5,-19.3,10,Garage.auffangwanne)
     set(b,-12.2,-20.2,-35,Garage.oelkanister)

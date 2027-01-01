@@ -46,8 +46,20 @@ local function wardrobe()
         end
         return loaded[name]
     end
-    return env.require("games.linden.character.wardrobe")
+    return env.require("games.linden.character.wardrobe"), env.require("games.linden.character.skin_photos")
 end
+
+-- The caches hold photographs weakly. A collection right before the claim must not lose a new one.
+local function checkCollection()
+    local fresh, photos = wardrobe()
+    local claim = photos.use
+    function photos.use(...)
+        collectgarbage()
+        return assert(claim(...), "A new skin photograph was collected before its outfit claimed it")
+    end
+    fresh.fit(Look.neutral())
+end
+checkCollection()
 
 local Wardrobe = wardrobe()
 local frames = {"frame", "reader", "round"}

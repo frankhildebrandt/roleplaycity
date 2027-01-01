@@ -18,7 +18,7 @@ end
 
 function Sound:reset()
     self.bank:clear()
-    self.people, self.fighters, self.cars, self.doors = {}, {}, {}, {}
+    self.people, self.fighters, self.cars, self.doors, self.hoists = {}, {}, {}, {}, {}
     self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
     self.inventory, self.receipt, self.credit, self.alert, self.scanner = nil, nil, nil, nil, nil
 end
@@ -94,7 +94,7 @@ function Sound:update(client, player, time)
         (player.x-self.x)^2 + (player.z-self.z)^2 > 12^2) then self:reset() end
     if self.suspended ~= suspended then
         self.bank:clear()
-        self.people, self.fighters, self.cars, self.doors, self.nextScene = {}, {}, {}, {}, nil
+        self.people, self.fighters, self.cars, self.doors, self.hoists, self.nextScene = {}, {}, {}, {}, {}, nil
         self.suspended = suspended
     end
     notices(self, editor and editor.inventory, client.session.inbox)

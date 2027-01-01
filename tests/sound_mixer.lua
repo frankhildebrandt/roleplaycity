@@ -28,7 +28,7 @@ assert(mixer:load("assets/sounds/not-a-clip.wav") == 0)
 assert(mixer:render(-1) == "" and mixer:render(48001) == "")
 assert(not mixer:play(0, 1, 0, 1) and not mixer:play(step, 0, 0, 1))
 assert(not mixer:play(step, 1, 0/0, 1) and not mixer:play(road, 1/0, 0, 1))
-assert(not mixer:loop(0, road, 1, 0, 1) and not mixer:loop(51, road, 1, 0, 1))
+assert(not mixer:loop(0, road, 1, 0, 1) and not mixer:loop(52, road, 1, 0, 1))
 assert(silence(mixer:render(240)))
 for _, pan in ipairs({-1, 0, 1}) do
     assert(mixer:play(step, 0.75, pan, 1))
