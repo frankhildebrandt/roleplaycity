@@ -44,6 +44,17 @@ walk(432, 3606)
 board(Ferry[1])
 board(Ferry[2])
 
+-- Dolphins and rubbing timbers stand on the quay side. The seaward half of the berth stays open water.
+local port = Ferry[2]
+for _, x in ipairs({-19.2, -10.9, -6, 6, 10.9, 19.2}) do
+    assert(world:blocked(port.x+x, port.z-(math.abs(x) > 11 and 20.4 or math.abs(x) > 7 and 18.75 or 19.5), 0.1))
+end
+for x = -40, 40, 2 do
+    for z = 30, 60, 2 do
+        assert(not world:blocked(port.x+x, port.z-z, 0.9), "The ferry needs open water")
+    end
+end
+
 -- Exercise the ordinary use packet and the large position jump in both directions.
 if not net then return end
 local server, join, listen = require("tests.loopback")()
