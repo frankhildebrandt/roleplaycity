@@ -18,6 +18,11 @@ local Crew = {
         look={body=1,skin=6,age=3,height=6,hair=13,color=7,beard=4,beardColor=8,brows=3,eyes=1,shape=5,jaw=4,
             top=81,topColor=2,coat=30,coatColor=2,coatClosure=2,bottom=71,bottomColor=3,shoeCut=11,shoeColor=3,
             glasses=1}},
+    -- Linen in the house colours for the long bar at the sea, whose floor lies 0.72 m above the lawn.
+    klintsaltlight={name="Marlo Quint",x=3.45,z=-13.35,yaw=-math.pi/2,top=1.786,floor=0.72,work="wipe",walk=3,lean=0.15,talk=3,
+        cloth=0xefe7d8,stripe=0x16283a,
+        look={body=1,skin=4,age=1,height=6,hair=17,color=2,brows=3,eyes=1,shape=4,jaw=4,
+            top=80,topColor=2,bottom=67,bottomColor=3,shoeCut=10,shoeColor=3,belt=1,wristR=3}},
 }
 local girth,height = 0.38,1.73
 

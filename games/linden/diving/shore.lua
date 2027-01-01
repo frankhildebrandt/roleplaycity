@@ -11,7 +11,7 @@ local function boundary(x, z, radius)
 end
 
 function Shore.base(player, x, z)
-    return Water.level(x, z) - player.state.depth - Shore.clearance
+    return Water.surface(x, z) - player.state.depth - Shore.clearance
 end
 
 -- Reuse the normal movement sweep, grid and moving obstacles. A swimmer moves at a level height until the ground
@@ -27,12 +27,12 @@ local water = {blocked = boundary, incline = Terrain.incline}
 -- Whether the water is shallow enough to stand up, on ground that carries.
 function Shore.footing(world, player)
     local x, z = player.x, player.z
-    return Water.level(x, z) - world:height(x, z) < Shore.leave and not world:incline(x, z)
+    return Water.surface(x, z) - world:height(x, z) < Shore.leave and not world:incline(x, z)
 end
 
 function Shore.layer(world, player, floor)
-    if floor > Water.lake + 0.9 or world.terrain ~= Terrain or player.state.carry then return world end
-    local level = Water.level(player.x, player.z)
+    if world.terrain ~= Terrain or player.state.carry then return world end
+    local level = Water.surface(player.x, player.z)
     if floor > level + 0.9 then return world end
     if not player.wading then
         player.wading = setmetatable({terrain = water, swimmer = player, height = height}, {__index = world})
@@ -56,7 +56,7 @@ function Shore.limit(world, player, radius)
             bed = box.y + box.h
         end
     end)
-    return math.max(0, Water.level(x, z) - bed - Shore.clearance)
+    return math.max(0, Water.surface(x, z) - bed - Shore.clearance)
 end
 
 function Shore.clear(player)

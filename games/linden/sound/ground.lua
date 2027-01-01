@@ -12,6 +12,7 @@ local Station = require("games.linden.klint.kcpd.site")
 local Parking = require("games.linden.klint.parking")
 local Beach = require("games.linden.klint.beach")
 local Tides = require("games.linden.klint.tides")
+local Saltlight = require("games.linden.klint.saltlight")
 local Estate = require("games.linden.klint.breakers.estate.garden")
 local Quays = require("games.linden.klint.quays")
 local Stairs = require("games.linden.klint.waterfront.stairs")
@@ -59,7 +60,7 @@ local function streets(x, z)
     if lane and height > lift then lift, material = height, lane end
     if lift > 0 then return (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
     return Park.surface(x, z) or Airfield.surface(x, z) or Beach.surface(x, z) or Estate.surface(x, z)
-        or Tides.surface(x, z)
+        or Tides.surface(x, z) or Saltlight.surface(x, z)
 end
 
 -- Roads and bridges cross some quays above the concrete, so only its own height counts.
@@ -72,7 +73,7 @@ local function klint(x, z, y, level, open)
     local room = home(x, z, level) or boarded(x, z, level) and "wood"
     if room then return room end
     if level > 0 then
-        if Parking.height(level, x, z) then return "paving" end
+        if Parking.height(level, x, z) or Saltlight.height(level, x, z) then return "paving" end
         return open and "asphalt" or "tile"
     end
     if open and quay(x, z, y) then return "paving" end

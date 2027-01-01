@@ -15,7 +15,7 @@ end
 local function surface(world, actor, x, z)
     local state = actor.state
     if state.car or state.bed or (state.floor or 0) ~= 0 then return end
-    local still = Water.level(x, z)
+    local still = Water.surface(x, z)
     if Terrain.height(x, z) > still + 0.4 then return end
     return still + waves(x, z, world.environment)
 end

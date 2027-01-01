@@ -1,6 +1,11 @@
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local Collision = require("engine.world.collision")
+local gates = require("games.linden.klint.saltlight.site").gates
 local Entries = {}
+
+for _,g in ipairs(gates) do
+    Entries[#Entries+1] = Parcels.box(g.x,g.z,g.w,g.d,math.cos(g.yaw),math.sin(g.yaw))
+end
 
 -- The garage, paving and dropped kerb share the same centre line. A lot may bring the measures of its own drive.
 function Entries.layout(b,depth)

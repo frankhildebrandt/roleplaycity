@@ -13,10 +13,6 @@ local court = 3.8
 -- Passengers wait here, so no garden may close the front of the bus stop.
 local shelter = {x=834,z=12744.2}
 
--- The beach club plans these plots itself.
-local club = {["7 Net Loft Road"]=true,["9 Net Loft Road"]=true,["11 Net Loft Road"]=true,
-    ["13 Net Loft Road"]=true}
-
 local lanes = {}
 for _,lane in ipairs(Plan.lanes) do
     if lane.style=="residential" then
@@ -130,7 +126,7 @@ function Lots.assign(index,houses)
     local homes = {}
     for _,b in ipairs(houses) do
         if b.path then Parcels.reserve(index,b.path) end
-        if b.setback and not club[b.address] then homes[#homes+1] = b end
+        if b.setback then homes[#homes+1] = b end
     end
     Gates.assign(index)
     Parcels.reserve(index,Parcels.box(shelter.x,shelter.z,11,7,1,0))

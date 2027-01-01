@@ -7,7 +7,7 @@ local min, max = math.min, math.max
 -- Limit the orbit before the usual obstruction test. A low camera stays above breaking water,
 -- a submerged one stays between the bed and the underside of the surface.
 local function orbit(anchor, world, target, eye)
-    local level = Water.level(eye.x, eye.z)
+    local level = Water.surface(eye.x, eye.z)
     local y = anchor.ground + anchor.height
     if anchor.submerged then
         target.y = min(y + 0.19, level - 0.16)
@@ -22,7 +22,7 @@ end
 
 function View.anchor(camera, motion, player)
     local depth = motion.depth
-    local level = Water.level(motion.x, motion.z)
+    local level = Water.surface(motion.x, motion.z)
     local anchor = {x = motion.x, z = motion.z, ground = motion.ground, height = motion.eyeY,
         waterY = motion.waterY, orbit = orbit}
     if depth >= 0.26 then
@@ -42,7 +42,7 @@ end
 function View.lamp(renderer, player, climate)
     local state = player.state
     if not state.tank then return end
-    local y = Water.level(player.x, player.z) - state.depth
+    local y = Water.surface(player.x, player.z) - state.depth
     local dx, dz = -math.sin(player.yaw), -math.cos(player.yaw)
     local power = 0.28 + 1.65*climate.lamps + 0.06*state.depth
     renderer:beam(player.x, y, player.z, dx, -0.19, dz, 13, 0.88, 0xcaffed, 0.68*power, 0.015)

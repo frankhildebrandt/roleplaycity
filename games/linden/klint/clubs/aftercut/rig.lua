@@ -60,7 +60,7 @@ local function horn(k,glow)
 end
 
 -- Two bass cabinets and a horn on worn corners. Years of loading have scraped the edges grey.
-local function stack(k,glow)
+function Rig.stack(k,glow)
     for i=0,1 do bass(k,0.45+i*0.9) end
     horn(k,glow)
     if k.detail>0 then return end
@@ -124,7 +124,7 @@ local function fog(k)
 end
 
 function Rig.draw(k,glow,violet)
-    for _,z in ipairs(Rig.stacks) do stack(k:at(4.2,0.01,z,-90),glow) end
+    for _,z in ipairs(Rig.stacks) do Rig.stack(k:at(4.2,0.01,z,-90),glow) end
     if k.detail>0 then return end
     for i,x in ipairs(heads) do head(k,x,i%2==0 and glow or violet) end
     local f = k:at(0,0,-10,-5)

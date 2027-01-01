@@ -1,5 +1,6 @@
 local Path = require("games.linden.klint.beach.path")
 local Tides = require("games.linden.klint.tides.grounds")
+local Saltlight = require("games.linden.klint.saltlight.grounds")
 local Harbour = require("games.linden.klint.harbour")
 local smooth = require("games.linden.ease")
 local max,abs,sin = math.max,math.abs,math.sin
@@ -11,9 +12,9 @@ Grounds.bluff = require("games.linden.island.outline")({Harbour.bluff})
 -- House and garden of 15 Net Loft Road keep their surveyed ground. The sand starts right behind the lawn.
 local plot = {x=1152,z=12815.5,w=40,d=47}
 
--- Sand runs from Belmont Drive around the south and the east up to the rocks below Net Loft Road.
+-- Sand runs from Belmont Drive around the south and the east up to the rocks north of Saltlight.
 local function along(x,z)
-    if x>900 then return smooth((z-12694)/40) end
+    if x>900 then return smooth((z-12694+14*smooth((x-1150)/30))/40) end
     return smooth((x-572)/36)*smooth((z-12872)/34)
 end
 
@@ -57,6 +58,7 @@ function Grounds.sample(x,z,d,edge,gap,y,cover)
     y = y+(profile(x,z,d,dune)-y)*w
     if w>(d<9 and 0.95 or 0.5) then cover = "sand" end
     if Tides.near(x,z) then return Tides.bed(x,z,y,cover) end
+    if Saltlight.near(x,z) then return Saltlight.bed(x,z,y,cover,profile(x,z,d,0)) end
     if not Path.near(x,z) then return y,cover end
     y,gap = bedded(x,z,y)
     return y,gap<1.1 and "sand" or cover
