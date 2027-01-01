@@ -10,12 +10,12 @@ return function(face, b, low, top, side)
     local k, width = face.kit, face.half*2
     local tower = b.style == "finance"
     local scheme = Masonry.scheme(b)
-    local bays = Bays(b, width, top-low, k.detail >= 2)
+    local bays = Bays(b, width, top-low, k.detail >= 2 and not b.fine)
     local floors, step, count, gap, w, h = bays.floors, bays.step, bays.count, bays.gap, bays.width, bays.height
     local cuts = k.detail < 2 and b.cuts and b.cuts[side and "side" or face.offset > 0 and "front" or "rear"]
     if not tower and k.detail<2 then Masonry.relief(face,top,count,gap,scheme,side) end
     local skin = face.color
-    local plan = k.detail < 2 and Rooms.plan(b)
+    local plan = (k.detail < 2 or b.fine) and Rooms.plan(b)
     local seed = b.seed+math.floor(face.offset*19)+math.floor(low)
     for floor = 1, floors do
         local y = low+(floor-0.5)*step

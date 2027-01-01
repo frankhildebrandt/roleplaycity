@@ -133,7 +133,7 @@ struct Draw
     float3 rayForward;
 };
 
-constant spvUnsafeArray<float2, 12> _720 = spvUnsafeArray<float2, 12>({ float2(0.1599999964237213134765625, 0.100000001490116119384765625), float2(-0.20999999344348907470703125, 0.25), float2(-0.119999997317790985107421875, -0.37000000476837158203125), float2(0.4600000083446502685546875, -0.119999997317790985107421875), float2(0.2700000107288360595703125, 0.5299999713897705078125), float2(-0.589999973773956298828125, -0.119999997317790985107421875), float2(-0.449999988079071044921875, 0.60000002384185791015625), float2(0.36000001430511474609375, -0.660000026226043701171875), float2(0.800000011920928955078125, 0.20999999344348907470703125), float2(-0.5099999904632568359375, -0.689999997615814208984375), float2(0.0500000007450580596923828125, 0.930000007152557373046875), float2(0.7799999713897705078125, -0.569999992847442626953125) });
+constant spvUnsafeArray<float2, 12> _732 = spvUnsafeArray<float2, 12>({ float2(0.1599999964237213134765625, 0.100000001490116119384765625), float2(-0.20999999344348907470703125, 0.25), float2(-0.119999997317790985107421875, -0.37000000476837158203125), float2(0.4600000083446502685546875, -0.119999997317790985107421875), float2(0.2700000107288360595703125, 0.5299999713897705078125), float2(-0.589999973773956298828125, -0.119999997317790985107421875), float2(-0.449999988079071044921875, 0.60000002384185791015625), float2(0.36000001430511474609375, -0.660000026226043701171875), float2(0.800000011920928955078125, 0.20999999344348907470703125), float2(-0.5099999904632568359375, -0.689999997615814208984375), float2(0.0500000007450580596923828125, 0.930000007152557373046875), float2(0.7799999713897705078125, -0.569999992847442626953125) });
 
 struct rpc_main_out
 {
@@ -183,7 +183,8 @@ float airDensity(thread const float4& sky, constant Frame& _92)
         _318 = 3140.0;
     }
     float reach = _318;
-    return (((0.0003600000054575502872467041015625 * (3140.0 / reach)) * (1.0 + (0.699999988079071044921875 * _92.duskGlow.w))) + (curtainDensity(_92) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
+    float damp = 1.9999999494757503271102905273438e-05 + ((0.00018000000272877514362335205078125 * sky.x) * sky.x);
+    return ((((0.0003600000054575502872467041015625 * (3140.0 / reach)) + damp) * (1.0 + (0.699999988079071044921875 * _92.duskGlow.w))) + (curtainDensity(_92) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
 }
 
 static inline __attribute__((always_inline))
@@ -292,9 +293,9 @@ float sunAfter(thread const float& way, constant Frame& _92, thread spvUnsafeArr
         if (fast::max(border.x, border.y) < 0.4900000095367431640625)
         {
             float2 param = q.xy;
-            float2 _480 = renderUV(param);
-            float4 _487 = float4(_480, float(i), q.z);
-            return spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _487.xy, uint(rint(_487.z)), _487.w);
+            float2 _492 = renderUV(param);
+            float4 _499 = float4(_492, float(i), q.z);
+            return spvDepthCast(shadowMap).sample_compare(shadowMapSmplr, _499.xy, uint(rint(_499.z)), _499.w);
         }
     }
     return 1.0;
@@ -306,7 +307,7 @@ float onwards(thread const float& toward)
     return (0.02999999932944774627685546875 + (0.3499999940395355224609375 * powr(toward, 5.0))) + (1.2999999523162841796875 * powr(toward, 14.0));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _92 [[buffer(0)]], constant Draw& _528 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d<float> noiseMap [[texture(3)]], sampler depthMapSmplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _92 [[buffer(0)]], constant Draw& _540 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d_array<float> shadowMap [[texture(1)]], texture2d<float> noiseMap [[texture(3)]], sampler depthMapSmplr [[sampler(0)]], sampler shadowMapSmplr [[sampler(1)]], sampler noiseMapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float4 weather = _92.weatherHere;
@@ -314,13 +315,13 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _92 
     float veil = 0.0;
     float3 veilLight = float3(0.0);
     float2 param = in.fragTexCoord;
-    float2 _524 = renderUV(param);
-    float param_1 = depthMap.sample(depthMapSmplr, _524, level(0.0)).x;
-    float param_2 = _528.depthNear;
-    float param_3 = _528.depthShift;
+    float2 _536 = renderUV(param);
+    float param_1 = depthMap.sample(depthMapSmplr, _536, level(0.0)).x;
+    float param_2 = _540.depthNear;
+    float param_3 = _540.depthShift;
     float depth = viewDepth(param_1, param_2, param_3);
     float2 screen = (in.fragTexCoord * 2.0) - float2(1.0);
-    float3 ray = (_528.rayForward + (float3(_528.rayRight) * screen.x)) + (float3(_528.rayUp) * screen.y);
+    float3 ray = (_540.rayForward + (float3(_540.rayRight) * screen.x)) + (float3(_540.rayUp) * screen.y);
     float scale = length(ray);
     ray /= float3(scale);
     float4 param_4 = weather;
@@ -328,11 +329,11 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _92 
     float seen = 1.0 - exp((-density) * fast::min(depth * scale, 260.0));
     float3 param_5 = float3(_92.eye);
     float3 position;
-    float _586 = sunBelowClouds(param_5, weather, _92, noiseMap, noiseMapSmplr, position);
-    float near = _586;
+    float _598 = sunBelowClouds(param_5, weather, _92, noiseMap, noiseMapSmplr, position);
+    float near = _598;
     float3 param_6 = float3(_92.eye) + (ray * fast::min(depth * scale, 260.0));
-    float _598 = sunBelowClouds(param_6, weather, _92, noiseMap, noiseMapSmplr, position);
-    float far = _598;
+    float _610 = sunBelowClouds(param_6, weather, _92, noiseMap, noiseMapSmplr, position);
+    float far = _610;
     float shift = stagger(gl_FragCoord);
     float lit = 0.0;
     float3 param_7 = ray;

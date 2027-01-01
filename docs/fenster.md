@@ -39,6 +39,14 @@ dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel,
 das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
 zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
 
+## Skyline
+
+Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,
+breitere Achsen und schlichtes Glas. Auf **Ultra** behalten sie die Achsen und die Zimmer der nahen Häuser: `Fine` in
+[fine.lua](../games/linden/klint/fine.lua) gibt dem Haus dafür das Kennzeichen `fine`. Alle anderen Stufen zeichnen die
+Ferne wie bisher. Hochhäuser unter 150 Metern haben einen von sechs Fensterrhythmen, den
+[bays.lua](../games/linden/klint/houses/bays.lua) aus dem Startwert des Hauses wählt. `klint_skyline` prüft beides.
+
 ## Rahmen, Sprossen und Gardinen
 
 `Kit:window` und `Kit:framed` zeichnen ein Fenster aus zwei Dreiecken. Rahmen und Sprossen malt

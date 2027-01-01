@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Projects = require("games.linden.klint.projects")
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
@@ -29,8 +30,9 @@ end
 
 function Old.draw(g,cell,detail)
     if not cell.oldtown then return end
-    for _, b in ipairs(cell.oldtown) do
-        if not b.rebuilt then
+    for _, house in ipairs(cell.oldtown) do
+        if not house.rebuilt then
+            local b = Fine(cell,house)
             local k = Frame.new(g,detail == 3 and horizon or cell,b,detail)
             k.b, k.panel = b, Kit.panel
             local first = g:vertexCount()

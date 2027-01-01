@@ -65,7 +65,7 @@ end
 
 -- A slow step to the side, as somebody walking past would see it.
 local function ride(view)
-    for i = 0, 89 do frame(view, i*0.05, ("%s/%s-%03d.png"):format(folder,view.name,i)) end
+    for i = 0, 44 do frame(view, i*0.05, ("%s/%s-%03d.png"):format(folder,view.name,i)) end
 end
 
 local function timing(view)

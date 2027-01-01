@@ -155,7 +155,8 @@ float airDensity(thread const float4& sky, constant Frame& _109)
         _785 = 3140.0;
     }
     float reach = _785;
-    return (((0.0003600000054575502872467041015625 * (3140.0 / reach)) * (1.0 + (0.699999988079071044921875 * _109.duskGlow.w))) + (curtainDensity(_109) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
+    float damp = 1.9999999494757503271102905273438e-05 + ((0.00018000000272877514362335205078125 * sky.x) * sky.x);
+    return ((((0.0003600000054575502872467041015625 * (3140.0 / reach)) + damp) * (1.0 + (0.699999988079071044921875 * _109.duskGlow.w))) + (curtainDensity(_109) * sky.y)) + (((0.02099999971687793731689453125 * sky.z) * sky.z) * sky.z);
 }
 
 static inline __attribute__((always_inline))
@@ -275,16 +276,16 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _109, thread fl
         return float3(1.0) - (transmission * (1.0 - smoothstep(0.37999999523162841796875, 1.0, d)));
     }
     float fog = _109.baseWeather.z;
-    float _931;
+    float _943;
     if (_109.fogDistance > 0.0)
     {
-        _931 = _109.fogDistance;
+        _943 = _109.fogDistance;
     }
     else
     {
-        _931 = 3140.0;
+        _943 = 3140.0;
     }
-    float reach = _931;
+    float reach = _943;
     float4 param = _109.baseWeather;
     float density = airDensity(param, _109);
     float2 ends = fast::max(float2(position.y, _109.eye[1u]), float2(0.0));
@@ -295,8 +296,8 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _109, thread fl
     float way = fast::max(0.0, distanceToEye - 3.0);
     float3 param_1 = fast::normalize(position - float3(_109.eye));
     float param_2 = way;
-    float _1005 = veilAlong(param_1, param_2, _109, veil, veilLight);
-    float curtain = _1005;
+    float _1017 = veilAlong(param_1, param_2, _109, veil, veilLight);
+    float curtain = _1017;
     veil = fast::max(veil, curtain / ((curtain + (way * density)) + 9.9999997473787516355514526367188e-05));
     float3 fade = float3(1.0) - exp((scatter * ((-way) * density)) - float3(curtain));
     return mix(fade, float3(1.0), float3(smoothstep(0.4600000083446502685546875 * reach, reach, distanceToEye)));
@@ -421,7 +422,7 @@ float mirrorDistance(thread const float3& point, constant Frame& _109)
     return ((point.y + _109.origin[1u]) - 0.02500000037252902984619140625) - _109.reflectionPlane.x;
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device Lamps& _1116 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device Lamps& _1128 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
     float4 weather = _109.weatherHere;
@@ -431,14 +432,14 @@ vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device La
     out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
     out.gl_ClipDistance[0] = 1.0;
     Lamp source;
-    source.position = float3(_1116.lamp[int(gl_InstanceIndex)].position);
-    source.core = _1116.lamp[int(gl_InstanceIndex)].core;
-    source.light = float3(_1116.lamp[int(gl_InstanceIndex)].light);
-    source.edge = _1116.lamp[int(gl_InstanceIndex)].edge;
-    source.place = _1116.lamp[int(gl_InstanceIndex)].place;
-    source.shade = _1116.lamp[int(gl_InstanceIndex)].shade;
-    source.halo = _1116.lamp[int(gl_InstanceIndex)].halo;
-    source.mover = _1116.lamp[int(gl_InstanceIndex)].mover;
+    source.position = float3(_1128.lamp[int(gl_InstanceIndex)].position);
+    source.core = _1128.lamp[int(gl_InstanceIndex)].core;
+    source.light = float3(_1128.lamp[int(gl_InstanceIndex)].light);
+    source.edge = _1128.lamp[int(gl_InstanceIndex)].edge;
+    source.place = _1128.lamp[int(gl_InstanceIndex)].place;
+    source.shade = _1128.lamp[int(gl_InstanceIndex)].shade;
+    source.halo = _1128.lamp[int(gl_InstanceIndex)].halo;
+    source.mover = _1128.lamp[int(gl_InstanceIndex)].mover;
     float3 position = source.position;
     float3 ray = position - float3(_109.eye);
     float dist = length(ray);
@@ -461,11 +462,11 @@ vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device La
     }
     float power = (mix(1.0, _109.skySun.w, fast::max(source.halo - 1.0, 0.0)) * fast::min(1.0, 1100.0 / dist)) * (1.0 - _109.haloFade);
     float param = dist;
-    float3 _1217 = hazeAt(param, _109, veil, veilLight, position);
-    out.glow = (source.light * (power * visibility)) * (float3(1.0) - _1217);
+    float3 _1229 = hazeAt(param, _109, veil, veilLight, position);
+    out.glow = (source.light * (power * visibility)) * (float3(1.0) - _1229);
     float param_1 = dist;
-    float _1224 = shapeHalo(param_1, weather, _109, thunder, position, out.core, out.halo);
-    float size = _1224;
+    float _1236 = shapeHalo(param_1, weather, _109, thunder, position, out.core, out.halo);
+    float size = _1236;
     out.corner = (float2(float(int(gl_VertexIndex) & 1), float(int(gl_VertexIndex) >> 1)) * 2.0) - float2(1.0);
     float2 focal = float2(length(float3(_109.viewProjection[0].x, _109.viewProjection[1].x, _109.viewProjection[2].x)), length(float3(_109.viewProjection[0].y, _109.viewProjection[1].y, _109.viewProjection[2].y)));
     out.gl_Position = center + float4((out.corner * size) * focal, 0.0, 0.0);
