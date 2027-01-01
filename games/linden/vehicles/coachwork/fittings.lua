@@ -19,8 +19,9 @@ local function looking(body)
             if k == 1 then face[i] = rows[i][1] end
         end
     end
-    body:grid(rows, black, true)
-    body:fill(face, black)
+    local shell = m.painted and body.paint or black
+    body:grid(rows, shell, true)
+    body:fill(face, shell)
     local glass = {}
     for i, row in ipairs(rows) do glass[i] = row[#row] end
     body:fill(glass, mirror, true)
@@ -38,19 +39,18 @@ local function handles(body)
     end
 end
 
--- A strip below the crease in the colour of the roof. It stops at every joint.
+-- A strip along the side that stops at every joint: below the crease in the colour of the roof, or bright along the sill.
 local function stripe(body, flank)
-    if body.shape.plain then return end
-    local rows, hull = {}, body.hull
+    local rows, hull, s = {}, body.hull, body.shape.stripe
     local function flush()
-        if #rows > 1 then body:grid(rows, body.top) end
+        if #rows > 1 then body:grid(rows, s.color or body.top) end
         rows = {}
     end
     for _, column in ipairs(flank) do
-        if column.sink > 0 then flush()
+        if column.sink > 0 or s.height and not column.door then flush()
         else
-            local u = column.low[1] + (column.edge-column.low[1])*0.72
-            local y = hull.crease(select(2, hull:plan(u))) - 0.032
+            local u = column.low[1] + (column.edge-column.low[1]) * (s.height and 0.1 or 0.72)
+            local y = s.height or hull.crease(select(2, hull:plan(u))) - s.below
             local function at(h, depth) return hull:at("wall", u, y+h, depth) end
             rows[#rows+1] = body.near and {at(-0.0085,0.003), at(-0.0065,-0.006), at(0.0065,-0.006), at(0.0085,0.003)}
                 or {at(-0.0085,-0.008), at(0.0085,-0.008)}
@@ -59,18 +59,19 @@ local function stripe(body, flank)
     flush()
 end
 
--- The rubber that wipes the windows at the belt.
+-- The rubber that wipes the windows at the belt, or a bright strip.
 local function belt(body)
     local s, hull, rows, count = body.shape, body.hull, {}, body:steps(12, 4)
     local from, to = s.doors[1].front[2] + 0.004, s.quarter[4] - s.rearlight.margins[2]
     for i = 0, count do
         local z = from + (to-from)*i/count
         local v = hull:locate(z, s.belt)
-        local lower, upper = hull:at("crown", z, 0.72, -0.004), hull:at("house", v, 0.02, -0.004)
+        local lift = body:steps(-0.004, -0.008)
+        local lower, upper = hull:at("crown", z, 0.72, lift), hull:at("house", v, 0.02, lift)
         rows[i+1] = body.near and {hull:at("crown", z, 0.62, 0.001), lower, upper, hull:at("house", v, 0.028, 0.001)}
             or {lower, upper}
     end
-    body:grid(rows, black)
+    body:grid(rows, s.bright and chrome or black)
 end
 
 -- A round flap on the right rear wing.
@@ -119,27 +120,32 @@ local function track(body)
     body:grid(rows, black)
 end
 
+-- One tailpipe, or a second one on the other side.
+local function exhaust(body)
+    local s = body.shape
+    local x, y = unpack(s.pipe)
+    local z = s.pipe[3] or s.rear
+    for side = s.twin and -1 or 1, 1, 2 do
+        body.g:tube(side*x,y,z-0.6, side*x,y,z, 0.023,0.023,10,steel)
+        body.g:tube(side*x,y,z-0.001, side*x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    end
+end
+
 function Fittings.build(body, flank)
-    stripe(body, flank)
+    if body.shape.stripe then stripe(body, flank) end
     plates(body)
     belt(body)
     if body.shape.track then track(body) end
     if not body.near then
         local m = body.shape.mirror
-        for side = -1, 1, 2 do body.g:box(side*m[1], m[2], m[3]-0.05, m.width, m.height, 0.09, black) end
+        for side = -1, 1, 2 do body.g:box(side*m[1], m[2], m[3]-0.05, m.width, m.height, 0.09, m.painted and body.paint or black) end
         return
     end
     looking(body)
     handles(body)
     flap(body)
     vents(body)
-    if body.shape.electric then return end
-    local x, y = unpack(body.shape.pipe)
-    local z = body.shape.pipe[3] or body.shape.rear
-    for side = body.shape.twin and -1 or 1, 1, 2 do
-        body.g:tube(side*x,y,z-0.6, side*x,y,z, 0.023,0.023,10,steel)
-        body.g:tube(side*x,y,z-0.001, side*x,y,z+0.001, 0.019,0.019,10,0x0c1013)
-    end
+    if not body.shape.electric then exhaust(body) end
 end
 
 return Fittings

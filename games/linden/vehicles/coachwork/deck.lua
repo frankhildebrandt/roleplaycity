@@ -1,5 +1,7 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
--- Everything that lies on top: the rounded edge all around, the bonnet with both wings and the cowl.
+local boot = require("games.linden.vehicles.coachwork.boot")
+local lid = require("games.linden.vehicles.coachwork.lid")
+-- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the boot.
 local Deck = {}
 
 -- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
@@ -32,40 +34,19 @@ local function edge(body, columns, front)
     body:skin("crown", rows, body.paint)
 end
 
--- The tailgate goes on over the edge, so its joint does too.
+-- The tailgate or the lid of the boot goes on over the edge, so its joint does too. The list leads on from the flank.
 local function tail(body)
     local gate = body.shape.gate
     local columns = middle(body, 1, gate.side[#gate.side][2], body:steps(5, 2))
     local from = columns[#columns].x
     for i = 1, 2 do
-        local u = body.hull:across(1, from + (body.hull.flat-from)*i/2)
-        columns[#columns+1] = {high = u, edge = u, sink = 0, x = 1}
+        local x = from + (body.hull.reach-from)*i/2
+        local u = body.hull:across(1, x)
+        columns[#columns+1] = {high = u, edge = u, sink = 0, x = x}
     end
     local result = {}
     for i = #columns, 1, -1 do result[#result+1] = columns[i] end
     return result
-end
-
-local function bonnet(body, columns)
-    local s, hull, rows = body.shape.bonnet, body.hull, {}
-    for i, column in ipairs(columns) do
-        local _, start = hull:rim(column.edge)
-        local finish = {column.x * s.side/s.front, s.rear}
-        local row, pieces = {}, body:steps(6, 2)
-        for k = 0, pieces do
-            local t = k/pieces
-            row[k+1] = {start[1] + (finish[1]-start[1])*t, start[3] + (finish[2]-start[3])*t, sink = column.sink}
-        end
-        if body.near then
-            local x = finish[1]
-            row[#row] = {x, s.rear - Joint.edge, sink = column.sink}
-            for _, step in ipairs(Joint.full) do
-                row[#row+1] = {x, s.rear + step[1], sink = math.max(step[2], column.sink)}
-            end
-        end
-        rows[i] = row
-    end
-    body:skin("deck", rows, body.paint)
 end
 
 -- The wing keeps the columns of the flank up to the joint of the bonnet.
@@ -76,8 +57,9 @@ local function wing(body, columns, gap)
             local _, rim = hull:rim(column.edge)
             local _, first = hull:rim(hull:across(-1, s.front))
             local t = math.max(0, (rim[3]-first[3]) / (s.rear-first[3]))
-            local inner = s.front + (s.side-s.front)*t + gap
-            rows[#rows+1] = {{math.min(rim[1], inner), rim[3]}, {(rim[1]+inner)/2, rim[3]}, {rim[1], rim[3]}}
+            local inner = first[1] + (s.side-first[1])*t + gap
+            rows[#rows+1] = {{math.min(rim[1], inner), rim[3]}, {rim[1], rim[3]}}
+            if body.near then table.insert(rows[#rows], 2, {(rim[1]+inner)/2, rim[3]}) end
         end
     end
     body:skin("deck", rows, body.paint, true)
@@ -92,7 +74,7 @@ local function cowl(body, gap)
         local foot = hull:foot(2*i/count)
         local x = rim[1] * foot[1]/hull:foot(2)[1]
         local start = hull:deck(x, s.rear + gap)
-        rows[i+1] = {start, {(start[1]+foot[1])/2, (start[2]+foot[2])/2, (start[3]+foot[3])/2}, foot}
+        rows[i+1] = {start, foot}
     end
     body:grid(rows, body.paint)
 end
@@ -101,8 +83,10 @@ function Deck.build(body, flank)
     local front = middle(body, -1, body.shape.bonnet.front, body:steps(6, 2))
     edge(body, front, true)
     edge(body, flank)
-    edge(body, tail(body))
-    bonnet(body, front)
+    local rear, s = tail(body), body.shape.bonnet
+    edge(body, rear)
+    lid(body, front, s.front, s.side, s.rear)
+    if body.shape.boot then boot(body, flank, rear) end
     wing(body, flank, body:steps(Joint.edge, 0))
     cowl(body, body:steps(Joint.edge, 0))
 end

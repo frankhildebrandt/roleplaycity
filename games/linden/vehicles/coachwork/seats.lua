@@ -41,9 +41,9 @@ local function headrest(body, x, y, z, leather, cloth)
 end
 
 -- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
--- backrests downwards. "row" is the place of the people on the bench, whose cushion ends behind the seats before it.
--- "pair" puts two more single seats in the middle of the car, "rests" lists the headrests of the bench. What
--- lies below the windows is left out at a distance.
+-- backrests downwards. The model names half the width of the bench and its floor point, whose cushion ends behind the
+-- seats before it. "pair" puts two more single seats in the middle of the car, "rests" lists the headrests of the
+-- bench. What lies below the windows is left out at a distance.
 function Seats.build(body)
     local spec, s = body.spec, body.shape.seats
     local x, y, z = -spec.seatX, spec.seatY, spec.seatZ
@@ -56,12 +56,16 @@ function Seats.build(body)
         headrest(body, x, y, place, leather, cloth)
     end
     if not s.bench then return end
-    local half, row = s.bench/2, s.row
-    local front = math.max(row-0.25, (s.pair or z)+0.245)
-    cushion(body, {half+0.003,y+1.09,row+0.255, half-0.01,0.055}, {half+0.003,y+0.47,row+0.17, half,0.07}, {0.14,-0.99}, leather, cloth)
+    local half = s.bench[1]
+    local front = math.max(s.bench[3]-0.25, (s.pair or z)+0.245)
+    x, y, z = half + 0.003, s.bench[2], s.bench[3]
+    cushion(body, {x,y+1.09,z+0.255, half-0.01,0.055}, {x,y+0.47,z+0.17, half,0.07}, {0.14,-0.99}, leather, cloth)
+    if s.headrests then
+        cushion(body, {x,y+1.245,z+0.275, 0.13,0.038}, {x,y+1.12,z+0.262, 0.145,0.048}, {0.1,-0.99}, leather, cloth)
+    end
     if not body.near then return end
-    cushion(body, {half+0.003,y+0.405,row+0.21, half,0.086}, {half+0.003,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
-    for _, place in ipairs(s.rests or {}) do headrest(body, place, y, row+0.04, leather, cloth) end
+    cushion(body, {x,y+0.405,z+0.21, half,0.086}, {x,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
+    for _, place in ipairs(s.rests or {}) do headrest(body, place, y, z+0.04, leather, cloth) end
 end
 
 return Seats

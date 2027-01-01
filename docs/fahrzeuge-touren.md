@@ -1,11 +1,11 @@
 # Luv S, Vesper und Förde auf Lindenholm
 
-Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Der Luv S entsteht im [Karosseriebau](karosserie.md) aus seiner eigenen [Modelldatei](../games/linden/vehicles/coachwork/models/luv.lua). Die Angaben zu Radläufen, Innenraum, Lack und Detailstufen weiter unten gelten für Vesper und Förde.
+Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Luv S und Vesper entstehen im [Karosseriebau](karosserie.md) aus ihren Modelldateien [luv.lua](../games/linden/vehicles/coachwork/models/luv.lua) und [vesper.lua](../games/linden/vehicles/coachwork/models/vesper.lua). Die Angaben zu Radläufen, Innenraum, Lack und Detailstufen weiter unten gelten für den Förde.
 
 | Modell | Bauform | Erkennungsmerkmale |
 | --- | --- | --- |
 | Reetwerft Luv S | Sportlicher Kleinwagen | Zwei lange Türen, vier runde Lampen in schwarzer Maske, umlaufendes schwarzes Band, Kontrastdach mit Blende über der schrägen Heckscheibe und zwei Endrohre |
-| Sielwerk Vesper | Stufenhecklimousine | Gewölbter Dachbogen, flache Heckscheibe, eigener Kofferraumdeckel und durchgehendes Leuchtenband |
+| Sielwerk Vesper | Lange Limousine | Durchgehende Schulterlinie von den schmalen Breitbandlampen bis zum roten Leuchtenband, flacher Dachbogen, helle Fensterrahmen, Innenraum mit Leder und Holz. Sie fährt elektrisch und hat keinen Auspuff |
 | Sielwerk Förde | Großer Kombi | Durchgezogene Schulterkante, hoher Dachabschluss mit Reling, drittes Seitenfenster und Leuchten an den hinteren Dachsäulen |
 
 Der Luv S trägt die Reetgarbe der Reetwerft, Vesper und Förde das Deichsiel von Sielwerk. Alle Zeichen stehen unter [Autohersteller](reklame.md#autohersteller).
@@ -20,7 +20,7 @@ Alle Maße stehen in Metern. Die Länge und Breite sind die vollen Kollisionsma�
 | Vesper | 4,78 × 2,16 × 1,54 | 2,87 | 1,606 | 0,347 |
 | Förde | 4,98 × 2,20 × 1,70 | 2,96 | 1,648 | 0,360 |
 
-Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Bei beiden Modellen bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
+Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Im Förde bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
 
 Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersitze, Rückbank, Mittelkonsole, Armaturenbrett und Lenksäule. Die Fahrerposition liegt links vorn. `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
 
@@ -37,20 +37,19 @@ Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersit
 Für einen einzelnen Aufbau lassen sich Hauptlack und Akzentfarbe überschreiben. Ohne Farbangaben gelten `paint` und `accent` des jeweiligen Modells. Die optionalen Zierstreifen am Schweller lassen die Fläche für die Türbeschriftung frei.
 
 ```lua
-local car = require("games.linden.vehicles.touring").sedan
+local car = require("games.linden.vehicles.touring").wagon
 local g = Geometry.new()
 car.build(g, 0, 0xeda839, 0x243037)
 g:smooth(car.smooth)
 car.decal(g, 0, 0x343b46)
 ```
 
-Die [Karosserieprofile](../games/linden/vehicles/touring/body.lua) führen die Rundungen von den Kotflügeln über die Front und das Heck. Die Fugen der Motorhaube und des Vesper-Kofferraumdeckels sind in die Fläche eingelassen. Die Glättung folgt direkt auf den Aufbau der Karosserie. Die kleinere Winkelgrenze beim Förde erhält die ausgeprägte Schulterkante.
+Die [Karosserieprofile](../games/linden/vehicles/touring/body.lua) führen die Rundungen von den Kotflügeln über die Front und das Heck. Die Fuge der Motorhaube ist in die Fläche eingelassen. Die Glättung folgt direkt auf den Aufbau der Karosserie. Die kleine Winkelgrenze erhält die ausgeprägte Schulterkante.
 
 Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radläufe aus 24 Bogenabschnitten. Die mittlere Stufe nutzt neun und dient auch dem Schattenwurf. Beide lassen die Fenster offen. In der Ferne bilden getönte Flächen die Fenster nach. Die schmale untere Hülle lässt die Radaußenseiten bis zur Reifenoberkante sichtbar.
 
 | Modell | Glättung | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: | ---: |
-| Vesper | 38° | 4.648 | 1.108 | 132 |
 | Förde | 26° | 4.260 | 1.188 | 140 |
 
 ## Prüfung

@@ -20,20 +20,13 @@ return function(body)
     end
     local top = hull.top(s.rear)
     strip("wall", body:steps(9, 3), function(t, side)
-        return hull:across(1, hull.flat) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
+        return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
     end, body.paint, false, body.near and depth or 0.012)
     strip("wall", 3, function(t, side)
-        return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.flat-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
+        return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.reach-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
     end, body.paint, true)
-    local from, to = s.quarter[4] - 0.05, hull:across(1, s.hatch.foot + 0.008)
-    local rows, count = {}, body:steps(9, 4)
-    for i = 0, count do
-        local u = from + (to-from)*i/count
-        local v = u < hull.heel and hull:locate(u, s.belt)
-            or u < hull.toe and 3 + (u-hull.heel)/(hull.toe-hull.heel) or 4 + (u-hull.toe)/(hull:across(1, 0)-hull.toe)
-        rows[i+1] = {hull:at("crown", u, 0.8, depth), hull:at("house", v, 0, depth), hull:at("house", v, 0.03, depth)}
-    end
-    body:grid(rows, body.paint)
+    local from, to = hull:locate(s.quarter[4] - 0.05, s.belt), hull:pane(1, s.hatch.foot + 0.008, hull:foot(4)[2])
+    strip("house", body:steps(9, 4), function(t, side) return from + (to-from)*t, 0.04*side - 0.01 end, body.paint)
     if not body.near then
         local side = curve(s.gate.side)
         for sign = -1, 1, 2 do

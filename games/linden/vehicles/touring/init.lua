@@ -43,16 +43,6 @@ local function model(s)
 end
 
 return {
-    sedan = model({
-        name = "Sielwerk Vesper", category = "Limousine", smooth = 38,
-        paint = 0x36538c, accent = 0xd6c6a9, upholstery = 0xa56646,
-        halfWidth = 1.08, halfLength = 2.39, height = 1.54, width = 0.923,
-        axle = 1.435, track = 0.803, radius = 0.347,
-        seatX = -0.425, seatY = -0.035, seatZ = 0.015,
-        plateY = 0.445, lightX = 0.631, lightY = 0.657, tailX = 0.614, tailY = 0.757,
-        screen = 1.762, waist = 0.991, pillar = 0.288, quarter = 1.32,
-        roofY = 1.528, roofZ = 0.262, header = -0.365, hatch = 1.028,
-    }),
     wagon = model({
         name = "Sielwerk Förde", category = "Kombi", estate = true, smooth = 26,
         paint = 0x35867a, accent = 0xd8d4c0, upholstery = 0x847664,

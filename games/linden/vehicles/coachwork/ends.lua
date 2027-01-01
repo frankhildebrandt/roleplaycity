@@ -1,5 +1,6 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
+local patch = require("games.linden.vehicles.coachwork.patch")
 local curve = require("games.linden.vehicles.coachwork.curve")
 -- The nose between the wings and the tail between the corners. Places count X from the middle and the height.
 local Ends = {}
@@ -64,10 +65,31 @@ function Ends.ring(body, sign, loops, tint)
     return body:ring("wall", Ends.onto(body, sign, loops), tint, sign > 0)
 end
 
+-- A field between four corners that follows the wall at some depth.
+function Ends.patch(body, sign, corners, depth, color)
+    local hull = body.hull
+    local function place(x, y) return hull:at("wall", hull:across(sign, x), y, depth) end
+    local wide = math.abs(corners[2][1]-corners[1][1])
+    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), 1, place), color, sign > 0)
+end
+
+-- A raised glass: the field and its four edges.
+function Ends.lens(body, sign, corners, height, color)
+    Ends.patch(body, sign, corners, -height, color)
+    if not body.near then return end
+    local edge = Outline.round(corners, 0, 0, 1, {1,1,1,1})
+    Ends.ring(body, sign, {body.sink(edge, 0.004), body.sink(edge, -height)}, color)
+end
+
 local function box(x1, y1, x2, y2)
     return {{x1,y1}, {x2,y1}, {x2,y2}, {x1,y2}}
 end
 Ends.box = box
+
+-- A model names a field by its left, lower, right and upper edge, or by its four corners.
+function Ends.corners(field)
+    return type(field[1]) == "table" and field or box(unpack(field))
+end
 
 -- The skin of the nose leaves out the grille and the lamps.
 function Ends.nose(body)
@@ -75,7 +97,9 @@ function Ends.nose(body)
     local side = body.shape.bonnet.front - body:steps(Joint.edge, 0)
     plate(body, -1, spread(0, side, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low})
     local top = hull.top(body.shape.front)
-    local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = box(0, s.grille[1], s.grille[3], s.grille[2]), radius = 0.022}, true)
+    local g = s.grille
+    local corners = {{0,g.low}, {g.foot,g.low}, {g.half,g.high}, {0,g.high}}
+    local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = corners, radius = 0.022}, true)
     return grille, box(s.split, s.low, side, top)
 end
 
@@ -95,9 +119,9 @@ end
 function Ends.tail(body)
     local s, hull = body.shape.gate, body.hull
     local line, joint = Ends.gate(body)
-    local top, flat = hull.top(body.shape.rear), hull.flat
+    local top, reach = hull.top(body.shape.rear), hull.reach
     local gap = body:steps(Joint.edge, 0)
-    plate(body, 1, spread(0, flat, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low - gap})
+    plate(body, 1, spread(0, reach, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low - gap})
     local xs, ys, count = {}, {}, body:steps(5, 2)
     for i = 0, count-1 do
         xs[i+1] = {function(y) return joint[1][1](y)*i/count end, sink = 0}
@@ -113,8 +137,8 @@ function Ends.tail(body)
     plate(body, 1, xs, ys)
     local outside = joint[#joint][1]
     local above = spread(s.lamps, top, body:steps(8, 3))
-    plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + flat)/2 end, sink = 0}, flat}, above)
-    return box(line(s.low) + gap, s.low - gap, flat, s.lamps)
+    plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + reach)/2 end, sink = 0}, reach}, above)
+    return box(line(s.low) + gap, s.low - gap, reach, s.lamps)
 end
 
 return Ends

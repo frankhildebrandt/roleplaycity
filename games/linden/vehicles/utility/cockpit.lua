@@ -32,14 +32,14 @@ local function mirror(g, y, z)
 end
 
 -- The shared cluster ends at z - 0.612. Keep the dash, trim and column behind its two faces. The dash fills the whole
--- width of the cabin.
+-- width of the cabin and the wall before the feet the space between the wheels.
 return function(g, car, level, accent, cowl, roof, header)
     local x,y,z = car.seatX,car.seatY,car.seatZ
     local w = car.coach and 2*car.coach.lining or 1.683
     g:box(0,y+0.789,z-0.796, w,0.257,0.235, slate)
     g:box(0,y+0.882,(cowl+z-0.81)/2, w-0.021,0.122,z-0.79-cowl, dark)
     if level ~= 0 then return end
-    g:box(0,y+0.468,z-0.872, 0.828,0.531,0.091, dark)
+    g:box(0,y+0.468,z-0.872, car.coach and 2*car.coach.arch.front or 0.828,0.531,0.091, dark)
     g:box(0,y+0.835,z-0.668, w-0.075,0.063,0.038, accent)
     g:box(0,y+0.883,z-0.673, w-0.101,0.008,0.035, metal)
     g:box(x,y+0.943,z-0.756, 0.412,0.155,0.15, dark)

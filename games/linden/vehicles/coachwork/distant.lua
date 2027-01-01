@@ -1,20 +1,12 @@
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
+local Ends = require("games.linden.vehicles.coachwork.ends")
 local glass, dark = 0x1550707c, 0x12181b
 
--- A flat patch on the nose (-1) or the tail (1).
-local function patch(body, sign, x1, y1, x2, y2, color)
-    local rows = {}
-    for i, x in ipairs({x1, x2}) do
-        local u = body.hull:across(sign, x)
-        rows[i] = {body.hull:at("wall", u, y1, -0.006), body.hull:at("wall", u, y2, -0.006)}
-    end
-    body:grid(rows, color, sign > 0)
-end
-
--- Both bumpers as plain strips around the corners. A painted one keeps the dark band along its upper edge.
+-- Both bumpers as plain strips around the corners. A painted one with a face of its own keeps the dark band along
+-- its upper edge.
 local function bumpers(body)
     local b, hull, tone = body.shape.bumper, body.hull, Bumper.color(body.shape, body.paint)
-    local band = tone == body.paint and b.low + 0.67*(b.high-b.low) or b.high
+    local band = b.face and tone == body.paint and b.low + 0.67*(b.high-b.low) or b.high
     for sign = -1, 1, 2 do
         local rows = {}
         for i, u in ipairs({hull:across(sign, 0), hull:across(sign, hull.flat), sign < 0 and b.front or b.rear}) do
@@ -65,18 +57,20 @@ return function(body)
     for i, v in ipairs({0, 1, 2, 3, 4, 5}) do cabin[i] = {hull:foot(v), (hull:head(v)), hull:lid(v)} end
     body:grid(cabin, function(i, k) return k == 2 and body.top or (i == 2 or i == 4) and body.paint or glass end)
     body:quad(hull:lid(1), {0, hull:lid(0)[2], hull:lid(0)[3]}, {0, hull:lid(5)[2], hull:lid(5)[3]}, hull:lid(4), body.top)
-    local nose = hull:across(-1,hull.flat)
-    local _, front = hull:rim(hull:across(-1,0))
-    local _, corner = hull:rim(nose)
-    local _, side = hull:rim(hull.fore)
-    body:quad(front, hull:foot(0), hull:foot(1), corner, body.paint, false)
-    body:triangle(corner, hull:foot(1), side, body.paint)
-    body:triangle(side, hull:foot(1), hull:foot(2), body.paint)
+    for sign = -1, s.boot and 1 or -1, 2 do
+        local v = sign < 0 and 0 or 5
+        local _, middle = hull:rim(hull:across(sign, 0))
+        local _, corner = hull:rim(hull:across(sign, hull.flat))
+        local _, side = hull:rim(sign < 0 and hull.fore or hull.aft)
+        local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
+        body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
+    end
     body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
-    local lamp, t = s.headlamp, s.taillamp.red
-    local w, r = 0.85*(lamp.width or lamp.radius), 0.85*lamp.radius
-    patch(body, -1, lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r, 0xdde8e7)
-    patch(body, 1, t[1], t[2], t[3], t[4], 0xa81f19)
+    local lamp = s.headlamp
+    local r = lamp.radius and 0.85*lamp.radius
+    local w = lamp.width and 0.85*lamp.width or r
+    Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
+    Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
     bumpers(body)
     arches(body)
 end

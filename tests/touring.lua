@@ -2,7 +2,7 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local Touring = require("games.linden.vehicles.touring")
 local Mesh = require("tests.touring_mesh")
-local categories = {sedan = "Limousine", wagon = "Kombi"}
+local categories = {wagon = "Kombi"}
 
 local function close(a, b)
     assert(math.abs(a-b) < 1e-5, ("Surface %.5f, expected %.5f"):format(a,b))
@@ -97,7 +97,7 @@ local function curves(mesh, side)
     curved(roof(0.003),roof(0.023),roof(0.043),"Flat roof edge")
 end
 
-for _, id in ipairs({"sedan","wagon"}) do
+for _, id in ipairs({"wagon"}) do
     local s = Touring[id]
     assert(s.name and s.name ~= "" and s.category == categories[id])
     assert(s.smooth > 180/24 and s.smooth < 90, "Invalid smoothing angle")

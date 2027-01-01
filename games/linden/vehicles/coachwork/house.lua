@@ -1,7 +1,7 @@
 local Glass = require("games.linden.vehicles.glass")
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
-local rubber, lining = 0x171d20, 0x3c4549
+local rubber, lining, chrome, gloss = 0x171d20, 0x3c4549, 0x3dd9dedd, 0x3d0d1113
 -- The cabin: every window lies in a frame that runs over into the pillars and the roof. Places on the side count Z and
 -- the height, on the windscreen X and the height. At the tail X counts to the left, so that every window runs
 -- counterclockwise. All end up on the same surface.
@@ -36,29 +36,41 @@ local function glaze(body, loop, flat)
     body:ring("house", loops, Glass.clear)
 end
 
+-- The colour of a field along a loop. The edge named "post" takes another one from corner to corner.
+local function along(loop, post, color, other)
+    return function(i)
+        local a, b = loop[i], loop[i+1]
+        local function on(p) return p.edge == post or p.corner == post or p.corner == post % 4 + 1 end
+        return post and on(a) and on(b) and not (a.corner and a.corner == b.corner) and other or color
+    end
+end
+
 -- A window: its frame, the seal, the glass and the lining towards the cabin. "flat" is the middle line of a pane that
--- spans the whole width.
-local function window(body, outer, glass, place, flat, color)
+-- spans the whole width. "look" may give the metal around it a colour, make its frame bright and the post at one of its
+-- edges black.
+local function window(body, outer, glass, place, flat, look)
     local function at(margin) return place(glass(margin)) end
     local loops, edge = {unpack(outer)}, at(0)
     local rim = loops[#loops]
     for _, loop in ipairs(body.blend(rim, edge, flat == 0 and body:steps(6, 3) or body:steps(2, 1))) do loops[#loops+1] = loop end
     loops[#loops+1] = edge
-    body:ring("house", loops, color or body.paint)
+    look = look or {}
+    body:ring("house", loops, along(edge, look.post, look.color or body.paint, gloss))
     local rings = {}
     for i, step in ipairs(seal) do
-        if body.near or i == 1 or i == #seal then rings[#rings+1] = body.sink(at(step[1]), step[2]) end
+        local margin = look.bright and i == 2 and 0.009 or step[1]
+        if body.near or i == 1 or i == #seal then rings[#rings+1] = body.sink(at(margin), step[2]) end
     end
-    body:ring("house", rings, rubber)
+    local frame = along(edge, look.post, look.bright and chrome or rubber, gloss)
+    body:ring("house", rings, function(i, k) return k == 1 and frame(i) or rubber end)
     local inner = at(pane[1])
     glaze(body, inner, flat)
-    local frame = {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}
-    body:ring("house", frame, lining)
+    body:ring("house", {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}, lining)
 end
 
--- Loops of a joint around the shape of a door. Only the named edges have one.
+-- Loops of a joint around the shape of a door. Only the named edges have one. Without edges there is a single loop.
 local function jointed(body, shape, edges, pieces, place, open, outward)
-    if not body.near then return {place(Outline.round(shape, 0, 0, body.bends, pieces, open))} end
+    if not (body.near and edges) then return {place(Outline.round(shape, 0, 0, body.bends, pieces, open))} end
     local loops = {}
     for k, step in ipairs(Joint.half) do
         local margins = {}
@@ -100,12 +112,13 @@ end
 local function doors(body)
     local s = body.shape
     local place = locator(body)
-    for _, door in ipairs(s.doors) do
+    for i, door in ipairs(s.doors) do
         local p = door.pane
+        local post = s.bright and (i < #s.doors and 2 or i > 1 and 4)
         local shape = {{p[1],s.belt}, {p[3],s.belt}, {p[4],s.lintel}, {p[2],s.lintel}}
         local pieces = body.near and {4,3,4,3} or {1,1,2,1}
         window(body, jointed(body, shape, {false,true,true,true}, pieces, place),
-            smaller(body, shape, door.glass, door.round, pieces), place, nil, s.frames)
+            smaller(body, shape, door.glass, door.round, pieces), place, nil, {color = s.frames, bright = s.bright, post = post})
     end
 end
 
@@ -147,7 +160,7 @@ local function quarter(body)
     local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
     window(body, loops,
-        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place)
+        smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
 end
 
 -- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly
@@ -166,13 +179,15 @@ local function around(from, to, pieces)
     return loops
 end
 
--- The rear pillar reaches around the corner to the tailgate, which carries the window.
+-- The rear pillar reaches around the corner to the rear window. The tailgate of a hatchback carries this window and has
+-- a joint around it.
 local function tail(body)
     local s, hull = body.shape, body.hull
-    local q, g = s.quarter, s.hatch
+    local q, g, foot = s.quarter, s.hatch, hull:foot(4)[2]
+    local edges = not s.boot and {true,true,false}
     local side, rear = locator(body), locator(body, 1)
     local pieces = body.near and {5,3,5} or {2,1,2}
-    local shape = {{0,g.top}, {-g.head,g.top}, {-g.foot,s.belt-0.001}, {0,s.belt-0.001}}
+    local shape = {{0,g.top}, {-g.head,g.top}, {-g.foot,foot}, {0,foot}}
     local function two(loop)
         local part = {}
         for _, p in ipairs(loop) do
@@ -180,8 +195,8 @@ local function tail(body)
         end
         return part
     end
-    local joint = jointed(body, shape, {true,true,false}, pieces, rear, true)
-    local outside = jointed(body, shape, {true,true,false}, pieces, rear, true, true)
+    local joint = jointed(body, shape, edges, pieces, rear, true)
+    local outside = jointed(body, shape, edges, pieces, rear, true, true)
     local outer = {}
     local height = hull.eaves(q[3])
     local top = side({{q[3],height}})[1][1]

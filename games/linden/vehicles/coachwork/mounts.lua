@@ -7,10 +7,15 @@ local close = 0.045
 -- How far tailpipes look out behind the bumper.
 local beyond = 0.02
 
--- The rear edge of the roof from the middle to the right corner, on the crest of its curve or where a visor starts.
+-- The rear edge of the boot or of the roof from the middle to the right corner, on the crest of its curve or where a
+-- visor starts.
 local function edge(hull)
-    local points, crest = {}, hull.shape.visor and Visor.root or 0.5
-    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, crest) end
+    local points = {}
+    if hull.shape.boot then
+        for i, way in ipairs({0, 0.6, 1, 1.15, 1.3}) do points[i] = hull:crown(hull:across(1, way*hull.flat), 0.6) end
+        return points
+    end
+    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, hull.shape.visor and Visor.root or 0.5) end
     return points
 end
 
