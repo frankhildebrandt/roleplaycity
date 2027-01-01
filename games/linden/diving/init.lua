@@ -3,6 +3,7 @@ local Breath = require("games.linden.diving.breath")
 local Water = require("games.linden.island.water")
 local Terrain = require("games.linden.island.terrain")
 local Steering = require("games.linden.steering")
+local Footing = require("games.linden.footing")
 local Dive = {}
 local min, max = math.min, math.max
 
@@ -51,7 +52,7 @@ function Dive.swim(world, player, move, dt, radius)
         player.turnRate = nil
     end
     player.speed = math.sqrt((player.x-x)^2 + (player.z-z)^2)/dt
-    if Water.level(player.x, player.z) - world:height(player.x, player.z) < Shore.leave then
+    if Shore.footing(world, player) then
         state.depth, state.stroke, player.blackout, player.releaseDive = nil, nil, nil, nil
         return
     end
@@ -72,6 +73,7 @@ function Dive.enter(world, player, floor)
     state.depth, state.air = 0, state.air or 1
     state.activity, state.remaining, state.wave, state.emote = nil, nil, 0, nil
     state.lift, player.vertical, player.speed = nil, nil, min(2.1, player.speed)
+    Footing.raise(player)
     return true
 end
 

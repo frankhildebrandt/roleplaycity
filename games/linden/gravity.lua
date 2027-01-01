@@ -1,6 +1,7 @@
 local Climbing = require("games.linden.climbing")
 local Footing = require("games.linden.footing")
 local Levels = require("games.linden.levels")
+local Slide = require("games.linden.slide")
 local Gravity = {}
 local max = math.max
 local acceleration, launch, hard = 9.81, 3.8, 6.5
@@ -36,7 +37,8 @@ local function stand(world, player)
     return true
 end
 
--- The same key climbs what stands in front and jumps in the open, also from the top of an obstacle.
+-- The same key climbs what stands in front and jumps in the open, also from the top of an obstacle. A steep slope gives
+-- no foothold for a jump.
 function Gravity.action(world, player, action, radius)
     local state = player.state
     if state.ragdoll then return action == "fall" and not player.down and stand(world, player) end
@@ -44,7 +46,7 @@ function Gravity.action(world, player, action, radius)
     if action == "jump" and Climbing.start(world, player, radius) then return true end
     if state.lift and not player.perched then return false end
     if action == "fall" then return fall(player) end
-    if action == "jump" then
+    if action == "jump" and not Slide.slope(world, player) then
         player.vertical, state.lift, player.perched = launch, state.lift or 0, nil
         return true
     end

@@ -12,6 +12,8 @@ Gegenüber vom Terminal liegen an der Approach Road drei Betriebe:
 
 In The Breakers öffnen sich **2 und 6 Crown Walk** zu mehrgeschossigen Wohnungen. Von der Treppe geht es bis auf die Dachterrasse mit Blick über die Brücken. An der Crown Street liegen die Hotelbar Blue Hour in Haus 5 und Cutler Coffee in Haus 13.
 
+Die Kaimauern und Klippen sind zu steil zum Hochgehen. Wer schwimmt, kommt über die [Ufertreppen](tauchen.md#zurück-an-land) an Land.
+
 | Viertel | Orientierung |
 | --- | --- |
 | Little China | Pier Road in Mist Wharf, nahe Pier Coffee |

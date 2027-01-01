@@ -19,6 +19,16 @@ Lass die Höhentasten los, um zu schweben. Die letzten 42 cm bis zur
 Oberfläche legt die Figur selbst zurück. Die Anzeige nennt Richtung und
 Entfernung zur nächsten Boje. Unten findest du Hinweise zur Geschichte des Orts.
 
+## Zurück an Land
+
+Auf Lindenholm führt fast jedes Ufer flach aus dem Wasser. Die Küste von Klint
+besteht aus Kaimauern und Klippen, an denen niemand hochkommt. Dort stehen 88
+Ufertreppen mit Geländer, höchstens 165 m auseinander. Die unterste Stufe liegt
+so tief, dass du hinaufschwimmen kannst. Am Süd- und Ostufer von The Breakers
+stehen keine Treppen, dort ist der Strand der Ausstieg. Die Standorte
+stehen in der [Treppenliste](../games/linden/klint/waterfront/stairs/sites.lua).
+Der [Hangtest](../tests/slopes.lua) schwimmt jede Treppe hinauf und hinunter.
+
 ## Das Sielwerk-Set
 
 Die Maske vergrößert die Sichtweite von etwa 7–10 auf 20–23 m. Eine Lampe
