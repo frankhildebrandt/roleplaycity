@@ -125,8 +125,9 @@ function Solo:renderWorld(capture)
     local player = actors[1]
     local warmup = self.photos:prepare(self, player)
     local after = self.scene:update(player, actors, self.time, warmup or capture, window.backend ~= nil)
-    local anchor = self.scene.style.viewpoint(self.camera, self.me, self.scene.avatars[1])
-    self.camera:place(self.world, anchor or player)
+    local style = self.scene.style
+    local anchor = style.viewpoint(self.camera, self.me, self.scene.avatars[1])
+    self.camera:place(style.storey(self.world, self.me), anchor or player)
     self.scene:render(player, actors, self.camera, self.time)
     self.photos:expose()
     if self.photos.mode then
