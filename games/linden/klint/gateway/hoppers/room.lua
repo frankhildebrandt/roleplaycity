@@ -49,8 +49,8 @@ end
 
 local function counter(b)
     b:solid(0,0.54,-9,9.2,1.08,0.9)
-    b:prop("kasse",-1.5,-9.05,0,1.1)
-    b:prop("kasse",1.5,-9.05,0,1.1)
+    b:prop("klint_kasse",-1.5,-9.05,0,1.1)
+    b:prop("klint_kasse",1.5,-9.05,0,1.1)
     for s=-1,1,2 do
         b:prop("mode_salon_kartenleser",s*1.5+0.48,-8.82,0,1.1)
         b:solid(s*3.9,0.95,-6.9,0.62,1.9,0.34)
