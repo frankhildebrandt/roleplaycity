@@ -107,6 +107,7 @@ return function(site)
     require("games.linden.klint.transit.depot.workshop")(site)
     require("games.linden.klint.transit.depot.apron")(site)
     require("games.linden.klint.transit.depot.fuel")(site)
+    require("games.linden.klint.transit.depot.tracks")(site)
     perimeter(site)
     site.part(throat,1032,12082,0)
     for s = -1,1,2 do
@@ -121,6 +122,9 @@ return function(site)
     site.part(mast,1068,12137.6,0)
     site.solid(1068,12137.6,0.84,0.84,10.7)
     site.light(1066.91,9.96,12137.6,22,0xffc181,2.4)
+    site.part(mast,1047,12084.2,90)
+    site.solid(1047,12084.2,0.84,0.84,10.7)
+    site.light(1047,9.96,12085.3,22,0xffc181,2.4)
     site.solid(1059,12105.4,15.3,23.5,0.58,4.74)
     for i = -1,1 do
         local z = 12103.05+9.4*i

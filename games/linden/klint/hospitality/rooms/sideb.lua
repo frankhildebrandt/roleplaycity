@@ -1,9 +1,18 @@
 local M = require("games.linden.scenery.materials")
 local Live = require("games.linden.scenery.traces.models.live")
+local Ceiling = require("games.linden.klint.ceiling_parts")
+local Zones = require("games.linden.klint.room_zones")
 local Paint = require("games.linden.scenery.traces.paint")
 local walnut,coal,cream = M.planks+0x4a3130,0x1d1a22,0xe9dcc4
--- Monitor wedge and guitar case, each with place, width, depth and height.
-local SideB = {solids={{3.4,-4.72,0.56,0.36,0.3},{6.78,-3.4,0.2,0.44,1.16}}}
+local bins = {-3.2,-5.15,1.9,0.84,0.95}
+-- The islands are the record bins, a monitor wedge and a guitar case.
+local SideB = {zones={
+    ceiling=3.75, wood=walnut, panel=M.planks+0x35222b, iron=coal, ink=0xb8764f, shade=0x4a2a5c,
+    tables={{1.75,-3.95},{1.85,-6.05}},
+    pendants={{1.75,-3.95,2.05},{1.85,-6.05,2.05},{-3.65,-5.15,2},{-2.75,-5.15,2}},
+    screens={{-1.9,-2.3,0.14,2.1,1.2}},
+    islands={bins,{3.4,-4.72,0.56,0.36,0.3},{6.78,-3.4,0.2,0.44,1.16}},
+}}
 local covers = {
     {0xd9743f,0x2a2033}, {0x2c6f73,0xf0c265}, {0xe8dcc0,0xa8323a}, {0x3b2a58,0xe79772},
     {0x8f2f45,0xe8dcc0}, {0xefb85a,0x274b5c}, {0x23262f,0x8c6fc4}, {0x5d8a62,0xf0e2b8},
@@ -51,7 +60,34 @@ local function stage(k)
     Live.gitarrenkoffer(k:at(6.72,0.02,-3.4,-90))
 end
 
+-- Visitors flip through the records from both sides of the bins.
+local function browser(k,length,depth,height)
+    k:box(0,0.06,0,length-0.16,0.12,depth-0.16,coal)
+    k:box(0,height/2,0,length,height-0.34,depth,M.planks+0x4a3130)
+    for s=-1,1,2 do
+        k:box(0,height-0.02,s*(depth/2-0.015),length,0.26,0.03,walnut)
+        k:box(s*(length/2-0.015),height-0.02,0,0.03,0.26,depth,walnut)
+    end
+    k:box(0,height-0.02,0,length,0.3,0.03,walnut)
+    for i=-1,1 do k:box(i*length/4,height-0.03,0,0.02,0.24,depth-0.04,walnut) end
+    for s=-1,1,2 do
+        for bin=0,3 do
+            local x = (bin-1.5)*length/4
+            for i=0,8 do
+                local paper,ink = unpack(covers[(i*3+bin*5+s)%#covers+1])
+                local front = k:at(x+(i%3-1)*0.008,height-0.16+i%2*0.012,s*(0.06+i*0.034),s>0 and 0 or 180)
+                front:box(0,0.155,0,0.31,0.31,0.012,paper)
+                if i==8 then Paint.face(front,0,0.2,0.0065,0.18,0.14,ink,bin*20) end
+            end
+        end
+    end
+end
+
 function SideB.draw(k)
+    Zones.draw(k,SideB.zones)
+    browser(k:at(bins[1],0,bins[2]),bins[3],bins[4],bins[5])
+    Paint.sheet(k,bins[1],0.014,bins[2],3.1,2,M.wear+0x3a2545)
+    Ceiling.track(k:at(4.72,3.3,-3.95,180),3.2,4,0.45)
     Live.plattenkiste(k:at(5.15,1.09,-7.94))
     Live.verstaerker(k:at(5.92,0.01,-8.19))
     for i=-4,4 do

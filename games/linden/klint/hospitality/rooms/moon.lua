@@ -1,8 +1,16 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Zones = require("games.linden.klint.room_zones")
 local oak,slate,chalk,brass = M.planks+0x5b3e2b,M.wear+0x1f2a2b,0xd9ddd2,0xc79a52
--- Width across the room, depth and height of the beer crates at the right wall.
-local Moon = {solids={{6.55,-7.25,0.32,0.44,0.9}}}
+-- The beer crates at the right wall are the only island. A plank screen keeps darts away from the booth.
+local Moon = {zones={
+    ceiling=3.6, wood=oak, panel=M.planks+0x1f4251, iron=M.iron+0x2b3033, ink=brass, shade=0x1d4d57,
+    tables={{-2.35,-6.2},{2.5,-4.95},{5,-5.1}},
+    pendants={{-2.35,-6.2,2.05},{2.5,-4.95,2.05},{5,-5.1,2.05}},
+    posts={{-1.4,-5},{1.4,-5},{-1.4,-8},{1.4,-8}},
+    screens={{-5.2,-7.35,3.4,0.14,1.35}},
+    islands={{6.55,-7.25,0.32,0.44,0.9}},
+}}
 
 -- The pavement of Anchor Street runs 83 cm into the house. Planks carry it to one step down into the bar.
 function Moon.build(k)
@@ -50,7 +58,20 @@ local function crates(k)
     for i=0,11 do k:post(i%4*0.095-0.14,0.84,math.floor(i/4)*0.09-0.09,0.031,0.06,0x3c2a1a,0.016,6) end
 end
 
+-- Glass floats in rope nets hang on a post at the entrance.
+local function floats(k)
+    for i=0,2 do
+        local y,r = 2.55-i*0.22,0.095-i*0.01
+        k:oval(0,y,0.03+i*0.01,r,r,r,12,({0x35635d,0x56754a,0x3d637a})[i+1])
+        k:loop(0,y,0.03+i*0.01,r+0.006,r+0.006,0.006,0xbfa274,true,14)
+        k:loop(0,y,0.03+i*0.01,r+0.006,r+0.006,0.006,0xbfa274,false,14)
+    end
+    k:rod(0,1.95,0.05,0,2.9,0.02,0.008,0xbfa274,4)
+end
+
 function Moon.draw(k)
+    Zones.draw(k,Moon.zones)
+    floats(k:at(-1.4,0,-4.86))
     darts(k:at(-6.97,1.74,-5.54,90))
     crates(k:at(6.55,0.01,-7.25,90))
 end

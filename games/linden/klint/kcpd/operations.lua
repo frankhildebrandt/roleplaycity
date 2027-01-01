@@ -1,3 +1,5 @@
+local E = require("games.linden.klint.kcpd.equipment")
+local Boards = require("games.linden.klint.fitout.boards")
 local navy, steel = 0x203646,0x535f64
 
 local function briefing(b)
@@ -21,7 +23,7 @@ end
 -- Officers can work around the city map in the smaller planning room after roll call.
 local function planning(b)
     b:prop("kcpd_map",9.25,33.09,0,1.32)
-    b:prop("kcpd_notices",12.08,33.09,0,1.4)
+    b:part(Boards.status,12.3,0,33.09,0,{w=1.7,h=1.1,color=navy,seed=4})
     for i=-1,1 do
         b:prop("polizei_besprechungstisch",9.25,39.14+i*2.12,0)
         b:prop("kcpd_files",9.25,39.14+i*2.12,90*i,0.765)
@@ -66,7 +68,9 @@ local function evidence(b)
     b:prop("kcpd_laptop",-7.52,38.96,-90,1.04)
     b:prop("kcpd_report",-7.52,40.46,90,1.04)
     b:prop("polizei_transportkoffer",-7.52,41.38,86,1.04)
-    b:prop("kcpd_notices",-7.25,35.09,0,1.39)
+    for i=0,1 do b:part(Boards.chart,-7.5+i*0.8,0,35.09,0,{color=navy,seed=i+1}) end
+    b:part(E.tray,-7.52,1.04,39.7,90)
+    E.filesSolid(b,-9.2,45.5,180,{count=4,color=0x6c7a80})
 end
 
 return function(b)

@@ -15,13 +15,13 @@ local Record = require("games.linden.economy.record")
 local Shell = require("games.linden.klint.clubs.shell")
 local Sites = require("games.linden.klint.clubs.sites")
 
--- Approach each stool from the aisle. Leave the centre behind each bar free for the bartender.
+-- Approach each stool from the aisle. Leave the centre behind each bar free for the bartender. Ruby Rooms has staff doors.
 local routes = {
     rubyrooms = {
         drink = "spirit", unavailable = "coffee", stock = "beer spirit water",
         stools = {{-2.2,-1.94}, {-2.2,-3.2}, {-2.2,-4.46}},
-        bar = {{-2.2,-5.5}, {-2.2,-1.4}, {-3,-0.95}, {-5.06,-0.95}, {-5.06,-2.36}},
-        decks = {{2.2,-5.5}, {2.2,-4.5}, {5.4,-4.5}}, edge = {{-2.2,-5.5}, {-2.2,-1.4}, {-2.95,-1.05}},
+        bar = {{-2.2,-5.5}, {-2.2,-6.1}, {-5.5,-6.1,"use"}, {-5.5,-3.9}, {-5.5,-2.6}},
+        decks = {{1.6,-5.5}, {1.6,-3.42,"use"}, {3.45,-3.42}, {3.45,-4.55}, {5.4,-4.55}}, edge = {{-2.2,-5.5}},
         aisle = 2, entrance = {{0,-1.5}, {-0.92,-1.9}, {-0.92,-3.42}, {1.6,-3.42}, {1.6,-5.5}, {-2.2,-5.5}},
         service = {{1.85,-13.5}, {3.6,-13.5}, {3.6,-24.4}, {0,-24.4}},
     },
@@ -66,7 +66,13 @@ local function visit(site, route)
     end
     local aisle = route.aisle or 0
     local function follow(path)
-        for _, point in ipairs(path) do walk(unpack(point)) end
+        for _, point in ipairs(path) do
+            walk(point[1], point[2])
+            if point[3] then
+                assert(sim:action(p, point[3]), site.name .. " staff door")
+                for _ = 1, 60 do sim:step() end
+            end
+        end
     end
     local function reject(order, status)
         local before, stored = Record.encode(p.economy), f.store:read(p.name)
@@ -156,7 +162,7 @@ local function visit(site, route)
         follow(path)
         if path == route.bar then assert((p.x-till.x)^2+(p.z-till.z)^2 < 2.4^2) end
         away()
-        for i = #path-1, 1, -1 do walk(unpack(path[i])) end
+        for i = #path-1, 1, -1 do walk(path[i][1], path[i][2]) end
         walk(aisle, path[1][2])
     end
     if route.service then follow(route.service) end
@@ -164,7 +170,7 @@ local function visit(site, route)
     walk(0, wc)
     walk(0.67, wc)
     local action, door = Game.interaction(world, p, sim.players)
-    assert(action == "open" and door.object.shape.id == "shop_wctuer" and sim:action(p, "use"))
+    assert(action == "open" and door.object.shape.id == site.id.."_wctuer" and sim:action(p, "use"))
     for _ = 1, 60 do sim:step() end
     walk(2.2, wc)
     assert(sim:action(p, "use") and not world.open[door.id])

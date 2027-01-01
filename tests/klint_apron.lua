@@ -6,6 +6,7 @@ local Terrain = require("games.linden.island.terrain")
 local Sound = require("games.linden.sound.ground")
 local world = require("engine.world").new(require("games.linden").layout)
 local bounds = require("games.linden.klint.plan").bounds
+local road,corner = Profile.road,Profile.corner
 local slab,wall,past = Profile.slab,Profile.wall,Profile.past
 local function ignore() end
 local mesh = {tube=ignore,joint=ignore,oval=ignore}
@@ -41,6 +42,24 @@ function mesh:top(x,z)
     return top
 end
 
+-- Clear of the lamp post, the rounded kerb and both flares of the dropped crossing carry a foot exactly where they are drawn.
+local function kerb(cell,walk,detail)
+    for u=road+0.05,past-0.05,0.17 do
+        for v=road+0.05,slab-0.05,0.17 do
+            local post = abs(u-Profile.lamp)<0.5 and abs(v-Profile.lamp)<0.5
+            if not post and (u>corner or (corner-u)^2+(corner-v)^2<(corner-road-0.05)^2) then
+                for _,p in ipairs({walk.row and {u,v},walk.column and {v,u}}) do
+                    local x,z = (24-p[1])*cell.sx,(24-p[2])*cell.sz
+                    local lift = Walk.lift(cell.x+x,cell.z+z)
+                    local top = mesh:top(x,z)
+                    assert(top and abs(top-lift)<0.012,("Kerb off by %.3f m, LOD %d at %.2f, %.2f")
+                        :format((top or 0)-lift,detail,cell.x+x,cell.z+z))
+                end
+            end
+        end
+    end
+end
+
 local corners,strips,set = 0,0,0
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
     local walk = Walk.at(cell.x,cell.z)
@@ -65,6 +84,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
             end
             return lift
         end
+        if detail<2 then kerb(cell,walk,detail) end
         -- The L between both walks and the house corner belongs to one continuous slope.
         for i=0,20 do
             local d = slab+0.05+(past-slab)*i/20

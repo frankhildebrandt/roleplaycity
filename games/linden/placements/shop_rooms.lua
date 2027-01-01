@@ -12,8 +12,8 @@ local function workstation(site)
     desk:place("polizei_schreibtischlampe", {x = -0.708, z = -0.23, yaw = 38, lift = top})
 end
 
-local function office(site)
-    Doors.place(site, "shop_buerotuer", {x = -1.275, z = -1.84, yaw = 90}, 1.41)
+local function office(site, door)
+    Doors.place(site, door or "shop_buerotuer", {x = -1.275, z = -1.84, yaw = 90}, 1.41)
     workstation(site)
     local files = Furniture.mount(site, "polizei_regal", -4.3, -0.356, 180, 0.01)
     for i, count in ipairs({10, 5, 8, 4}) do
@@ -23,8 +23,8 @@ local function office(site)
     site:place("polizei_wanduhr", {x = -5.19, z = -1.277, lift = 1.628, yaw = 90})
 end
 
-local function washroom(site)
-    Doors.place(site, "shop_wctuer", {x = 1.275, z = -1.84, yaw = -90}, -1.41)
+local function washroom(site, door)
+    Doors.place(site, door or "shop_wctuer", {x = 1.275, z = -1.84, yaw = -90}, -1.41)
     site:place("polizei_wc", {x = 2.37, z = -4.078, lift = 0.01})
     site:place("polizei_papierhalter", {x = 1.594, z = -3.771, yaw = 90, lift = 0.66})
     site:place("polizei_waschbecken", {x = 4.903, z = -2.75, yaw = -90, lift = 0.01})
@@ -46,9 +46,9 @@ local function homely(site)
     site:place("krankenhaus_gruenpflanze", {x = 4.667, z = -0.655, lift = 0.01, yaw = 125, scale = 0.82})
 end
 
--- The original stand-alone shop opens into the yard. Embedded wings can end at a party wall. A bare wing
--- leaves the walls to its tenant.
-return function(shop, lights, depth, enclosed, bare)
+-- The original stand-alone shop opens into the yard. Embedded wings can end at a party wall. A tenant
+-- names its own door leaves and decorates the walls itself.
+return function(shop, lights, depth, enclosed, tenant)
     Furniture.register(shop.world)
     local shell = shop:place("shop_anbau", {z = -(depth or 10.12)})
     shell.enclosed = enclosed
@@ -62,7 +62,7 @@ return function(shop, lights, depth, enclosed, bare)
         local lamp = wing:place("polizei_deckenlicht", {x = 3.08 * side, z = -2.44, lift = 2.4})
         if lights then lights[#lights + 1] = {x = lamp.x, y = lamp.y, z = lamp.z} end
     end
-    office(wing)
-    washroom(wing)
-    if not bare then homely(wing) end
+    office(wing, tenant and tenant.office)
+    washroom(wing, tenant and tenant.washroom)
+    if not tenant then homely(wing) end
 end

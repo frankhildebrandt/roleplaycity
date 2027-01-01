@@ -22,15 +22,15 @@ end
 
 function Runway.solids(solid)
     for _,rail in ipairs(Plan.rail) do solid(rail[1],rail[2],rail[3],0.3,top,0,math.rad(rail[4])) end
-    for _,pole in ipairs(Plan.poles) do solid(pole[1],pole[2],0.1,0.1,3.75-stage.y,stage.y) end
+    for _,p in ipairs(Plan.poles) do solid(p[1],p[2],0.1,0.1,p[3]-stage.y,stage.y) end
 end
 
 -- A polished pole in a floor plate and a ceiling collar.
-local function pole(k,x,z)
+local function pole(k,x,z,top)
     local sides = k.detail==0 and 16 or 8
-    k:post(x,stage.y,z,0.026,3.75-stage.y,chrome,nil,sides)
+    k:post(x,stage.y,z,0.026,top-stage.y,chrome,nil,sides)
     k:post(x,stage.y,z,0.13,0.018,chrome,0.12,sides)
-    k:post(x,3.69,z,0.1,0.06,chrome,0.13,sides)
+    k:post(x,top-0.06,z,0.1,0.06,chrome,0.13,sides)
 end
 
 -- The deck and the neon strip along its edge follow one outline around the round tip.
@@ -70,12 +70,12 @@ end
 function Runway.draw(k)
     deck(k)
     ledge(k)
-    for _,p in ipairs(Plan.poles) do pole(k,p[1],p[2]) end
+    for _,p in ipairs(Plan.poles) do pole(k,unpack(p)) end
 end
 
 function Runway.lights(lamp)
-    lamp(runway.x,2.1,-8.6,2.3,0xff2f6e,2.3)
-    lamp(runway.x,2.1,-11.6,2.3,0xff2f5c,2)
+    lamp(runway.x,2.1,-8.6,2.8,0xff4a78,3.2)
+    lamp(runway.x,2.1,-11.6,2.8,0xff4a6c,3)
 end
 
 return Runway

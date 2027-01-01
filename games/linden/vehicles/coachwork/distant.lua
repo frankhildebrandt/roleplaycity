@@ -1,3 +1,4 @@
+local Ends = require("games.linden.vehicles.coachwork.ends")
 local glass, dark = 0x1550707c, 0x12181b
 -- The outline of the car for the far distance: the same hull with few corners and tinted windows.
 return function(body)
@@ -22,20 +23,22 @@ return function(body)
     for i, v in ipairs({0, 1, 2, 3, 4, 5}) do cabin[i] = {hull:foot(v), (hull:head(v)), hull:lid(v)} end
     body:grid(cabin, function(i, k) return k == 2 and body.top or (i == 2 or i == 4) and body.paint or glass end)
     body:quad(hull:lid(1), {0, hull:lid(0)[2], hull:lid(0)[3]}, {0, hull:lid(5)[2], hull:lid(5)[3]}, hull:lid(4), body.top)
-    local nose = hull:across(-1,hull.flat)
-    local _, front = hull:rim(hull:across(-1,0))
-    local _, corner = hull:rim(nose)
-    local _, side = hull:rim(hull.fore)
-    body:quad(front, hull:foot(0), hull:foot(1), corner, body.paint, false)
-    body:triangle(corner, hull:foot(1), side, body.paint)
-    body:triangle(side, hull:foot(1), hull:foot(2), body.paint)
-    body.g:box(0, 0.42, 0, 1.5, 0.36, -2*s.front - 0.3, dark)
-    local h, t = s.headlamp, s.taillamp.red
-    for side = -1, 1, 2 do
-        body.g:box(side*h.x, h.y, s.front+0.012, 1.7*h.radius, 1.7*h.radius, 0.02, 0xdde8e7)
-        body.g:box(side*(t[1]+t[3])/2, (t[2]+t[4])/2, s.rear-0.012, t[3]-t[1], t[4]-t[2], 0.02, 0xa81f19)
+    for sign = -1, s.boot and 1 or -1, 2 do
+        local v = sign < 0 and 0 or 5
+        local _, middle = hull:rim(hull:across(sign, 0))
+        local _, corner = hull:rim(hull:across(sign, hull.flat))
+        local _, side = hull:rim(sign < 0 and hull.fore or hull.aft)
+        local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
+        body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
     end
+    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
+    local lamp = s.headlamp
+    local r = lamp.radius and 0.85*lamp.radius
+    local w = lamp.width and 0.85*lamp.width or r
+    Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
+    Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
+    local bumper = s.bumper
     for sign = -1, 1, 2 do
-        body.g:box(0, 0.4, sign*(s.rear+0.03), 2*s.width-0.1, 0.13, 0.14, 0x1d2427)
+        body.g:box(0, (bumper.low+bumper.high)/2, sign*(s.rear+bumper.out-0.085), 2*s.width-0.1, bumper.high-bumper.low, 0.14, bumper.painted and body.paint or 0x1d2427)
     end
 end

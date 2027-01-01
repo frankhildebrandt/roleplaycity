@@ -1,5 +1,6 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
+local patch = require("games.linden.vehicles.coachwork.patch")
 local curve = require("games.linden.vehicles.coachwork.curve")
 -- The nose between the wings and the tail between the corners. Places count X from the middle and the height.
 local Ends = {}
@@ -21,7 +22,7 @@ local function read(place, height)
     return type(value) == "function" and value(height) or value, place.sink
 end
 
-local function plate(body, sign, xs, ys)
+function Ends.plate(body, sign, xs, ys, color)
     local rows = {}
     for i, column in ipairs(xs) do
         rows[i] = {}
@@ -31,18 +32,21 @@ local function plate(body, sign, xs, ys)
             rows[i][k] = {x, y, sink = math.max(deep, sink)}
         end
     end
-    body:skin("wall", Ends.onto(body, sign, rows), body.paint, sign > 0)
+    body:skin("wall", Ends.onto(body, sign, rows), color or body.paint, sign > 0)
 end
+local plate = Ends.plate
 
-local function spread(from, to, pieces)
+function Ends.spread(from, to, pieces)
     local list = {}
     for i = 0, pieces do list[i+1] = from + (to-from)*i/pieces end
     return list
 end
+local spread = Ends.spread
 
 -- A field of the nose or the tail with an opening in it. Both follow the same corners, so the metal runs evenly from
--- one to the other. Returns the loops of the opening for the part that fills it.
-function Ends.opening(body, sign, field, hole, open)
+-- one to the other. Returns the loops of the opening for the part that fills it. The field may lie at another depth and
+-- have a colour of its own.
+function Ends.opening(body, sign, field, hole, open, depth, color)
     local pieces = body.near and {4,5,4,5} or {1,1,1,1}
     local steps = body:steps(hole.steps or 3, hole.steps and 2 or 1)
     local function loop(corners, margin, radius) return Outline.round(corners, margin, radius, steps, pieces, open) end
@@ -50,9 +54,10 @@ function Ends.opening(body, sign, field, hole, open)
     local loops = {outer}
     for _, l in ipairs(body.blend(outer, inner, body:steps(3, 1))) do loops[#loops+1] = l end
     loops[#loops+1] = inner
-    Ends.ring(body, sign, loops, body.paint)
-    return function(margin, depth)
-        return body.sink(loop(hole.corners, margin, math.max(0, hole.radius - margin)), depth)
+    if depth then for i, l in ipairs(loops) do loops[i] = body.sink(l, depth) end end
+    Ends.ring(body, sign, loops, color or body.paint)
+    return function(margin, sink)
+        return body.sink(loop(hole.corners, margin, math.max(0, hole.radius - margin)), (depth or 0) + sink)
     end
 end
 
@@ -60,18 +65,41 @@ function Ends.ring(body, sign, loops, tint)
     return body:ring("wall", Ends.onto(body, sign, loops), tint, sign > 0)
 end
 
+-- A field between four corners that follows the wall at some depth.
+function Ends.patch(body, sign, corners, depth, color)
+    local hull = body.hull
+    local function place(x, y) return hull:at("wall", hull:across(sign, x), y, depth) end
+    local wide = math.abs(corners[2][1]-corners[1][1])
+    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/0.05)), 1), 1, place), color, sign > 0)
+end
+
+-- A raised glass: the field and its four edges.
+function Ends.lens(body, sign, corners, height, color)
+    Ends.patch(body, sign, corners, -height, color)
+    if not body.near then return end
+    local edge = Outline.round(corners, 0, 0, 1, {1,1,1,1})
+    Ends.ring(body, sign, {body.sink(edge, 0.004), body.sink(edge, -height)}, color)
+end
+
 local function box(x1, y1, x2, y2)
     return {{x1,y1}, {x2,y1}, {x2,y2}, {x1,y2}}
 end
 Ends.box = box
 
+-- A model names a field by its left, lower, right and upper edge, or by its four corners.
+function Ends.corners(field)
+    return type(field[1]) == "table" and field or box(unpack(field))
+end
+
 -- The skin of the nose leaves out the grille and the lamps.
 function Ends.nose(body)
     local s, hull = body.shape.nosepiece, body.hull
     local side = body.shape.bonnet.front - body:steps(Joint.edge, 0)
-    plate(body, -1, spread(0, side, body:steps(6, 2)), {body.shape.low, 0.33, s.low})
+    plate(body, -1, spread(0, side, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low})
     local top = hull.top(body.shape.front)
-    local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = box(0, s.grille[1], s.grille[3], s.grille[2]), radius = 0.022}, true)
+    local g = s.grille
+    local corners = {{0,g.low}, {g.foot,g.low}, {g.half,g.high}, {0,g.high}}
+    local grille = Ends.opening(body, -1, box(0, s.low, s.split, top), {corners = corners, radius = 0.022}, true)
     return grille, box(s.split, s.low, side, top)
 end
 
@@ -88,12 +116,21 @@ function Ends.gate(body)
     return line, pieces
 end
 
+-- Columns from the joint beside the tailgate around the corner to the flank, as many as the field of a lamp has.
+function Ends.corner(body, outside)
+    local list, count, reach = {}, body:steps(4, 2), body.hull.reach
+    for i = 0, count do
+        list[i+1] = {function(y) return outside(y) + (reach-outside(y))*i/count end, sink = 0}
+    end
+    return list
+end
+
 function Ends.tail(body)
     local s, hull = body.shape.gate, body.hull
     local line, joint = Ends.gate(body)
-    local top, flat = hull.top(body.shape.rear), hull.flat
+    local top, reach = hull.top(body.shape.rear), hull.reach
     local gap = body:steps(Joint.edge, 0)
-    plate(body, 1, spread(0, flat, body:steps(6, 2)), {body.shape.low, 0.33, s.low - gap})
+    plate(body, 1, spread(0, reach, body:steps(6, 2)), {body.shape.low, body.shape.low + 0.095, s.low - gap})
     local xs, ys, count = {}, {}, body:steps(5, 2)
     for i = 0, count-1 do
         xs[i+1] = {function(y) return joint[1][1](y)*i/count end, sink = 0}
@@ -108,9 +145,8 @@ function Ends.tail(body)
     end
     plate(body, 1, xs, ys)
     local outside = joint[#joint][1]
-    local above = spread(s.lamps, top, body:steps(8, 3))
-    plate(body, 1, {{outside, sink = 0}, {function(y) return (outside(y) + flat)/2 end, sink = 0}, flat}, above)
-    return box(line(s.low) + gap, s.low - gap, flat, s.lamps)
+    plate(body, 1, Ends.corner(body, outside), spread(s.lamps, top, body:steps(8, 3)))
+    return box(line(s.low) + gap, s.low - gap, reach, s.lamps)
 end
 
 return Ends

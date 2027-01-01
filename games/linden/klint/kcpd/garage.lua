@@ -61,7 +61,7 @@ local function services(k)
         for _,x in ipairs({0,10,20,30,39}) do
             if x<39 or z==52 then
                 k:box(x,-0.67,z,3.27,0.14,0.43,steel)
-                k:box(x,-0.753,z,3.12,0.039,0.31,0x18e3f3ff)
+                k:box(x,-0.753,z,3.12,0.039,0.31,0x01e3f3ff)
                 for s=-1,1,2 do k:box(x+s*1.26,-0.45,z,0.055,0.37,0.055,steel) end
             end
         end

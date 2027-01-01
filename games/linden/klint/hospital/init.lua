@@ -4,6 +4,7 @@ local Site = require("games.linden.klint.hospital.site")
 local Grounds = require("games.linden.klint.hospital.grounds")
 local shell = require("games.linden.klint.hospital.shell")
 local floor = require("games.linden.klint.hospital.floor")
+local finish = require("games.linden.klint.hospital.finish")
 local slabs = require("games.linden.klint.hospital.slabs")
 local Hospital = {replace=Site.replace,ground=Site.ground,height=Site.height,advance=Site.advance}
 local origin = {x=Site.x,y=0,z=Site.z,yaw=0}
@@ -22,6 +23,7 @@ for n=0,Site.top do
     floors[n] = b
     if n==0 then Grounds.build(b) end
     shell(b)
+    finish(b)
     floor(b)
     for _,p in ipairs(b.parts) do table.insert(tile(Site.x+p[1],Site.z+p[3]).parts,p) end
     for _,l in ipairs(b.lights) do table.insert(tile(l[1],l[3]).lights,l) end
@@ -38,7 +40,8 @@ function Hospital.draw(g,cell,detail)
     local first = g:vertexCount()
     for _,p in ipairs(tile(cell.x,cell.z).parts) do
         if detail<=p.detail then
-            if p.rod then k:rod(unpack(p)) else k:box(unpack(p)) end
+            if p.draw then p.draw(k:at(p[1],p[2],p[3],p[4]),p[5])
+            elseif p.rod then k:rod(unpack(p)) else k:box(unpack(p)) end
         end
     end
     if detail<3 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end

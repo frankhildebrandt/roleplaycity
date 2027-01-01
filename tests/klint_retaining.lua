@@ -173,7 +173,7 @@ local function corner(detail)
     end
     Expressway.draw(g,{x=1008,z=11856},detail)
     assert((g.marks>0)==(detail==0))
-    assert(g.count<=({9639,5087,2587,1294})[detail+1])
+    assert(g.count<=({9711,5159,2611,1294})[detail+1])
 end
 
 -- Peak and totals before the retaining work, measured on the unmodified feeders.

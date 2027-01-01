@@ -27,6 +27,7 @@ local function path(points)
 end
 
 local Homes = require("games.linden.klint.breakers.homes")
+local cleared = require("games.linden.klint.saltlight.site").cleared
 local Lots = require("games.linden.klint.breakers.lots")
 
 -- Keep the loading door on the street and extend the seaward end of the shed.
@@ -74,8 +75,9 @@ local function frontage(index,lane,sign,houses)
         local span = math.sqrt(dx*dx+dz*dz)
         if span >= w*0.93 then
             local b = parcel(index,lane,seed,(x+u)/2,(z+v)/2,w,sign*dx/span,-sign*dz/span)
-            if b then
-                b.address = number.." "..lane.name
+            local address = number.." "..lane.name
+            if b and not cleared[address] then
+                b.address = address
                 if b.setback then Homes.assign(b,number) end
                 houses[#houses+1] = b
             end

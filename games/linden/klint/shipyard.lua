@@ -27,6 +27,7 @@ lot("tanks",-262,12781,38,28,17)
 
 local Slip = require("games.linden.klint.shipyard.slip")
 local works = require("games.linden.klint.shipyard.works")
+local Work = require("games.linden.klint.shipyard.work")
 local Quay = require("games.linden.scenery.coast.quay")
 local crates = M.palette(M.iron,{0x783c30,0x995839,0x3f5154,0x636b5e})
 
@@ -58,6 +59,7 @@ function Shipyard.populate(cell)
     cell.shipyard = {}
     for _,p in ipairs(list) do
         local x,z = p.x,p.z
+        Work.populate(cell,p)
         if p.kind == "cranes" then
             Crane.populate(cell,x,z-19.5)
             Crane.populate(cell,x,z+19.5)
@@ -76,11 +78,23 @@ function Shipyard.populate(cell)
     end
 end
 
+function Shipyard.lights(renderer,cell,power)
+    for _,p in ipairs(cell.shipyard or {}) do
+        if p.kind == "cranes" then
+            Crane.lights(renderer,p.x,p.z-19.5,32,power)
+            Crane.lights(renderer,p.x,p.z+19.5,27,power)
+        end
+        if p.kind == "slip" then Slip.lights(renderer,p.x,p.z,power) end
+        Work.lights(renderer,p,power)
+    end
+end
+
 function Shipyard.draw(g,cell,detail)
     if not cell.shipyard then return end
     for _,p in ipairs(cell.shipyard) do
         local k = Frame.new(g,detail == 3 and horizon or cell,p,detail)
         Paint.sheet(k,0,0.022,0,p.w,p.d,M.concrete+0x625e56)
+        Work.draw(k,p)
         if p.kind == "slip" then Slip.draw(k)
         elseif p.kind == "works" then works(k,p)
         elseif p.kind == "cranes" then

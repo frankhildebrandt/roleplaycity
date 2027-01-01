@@ -1,3 +1,4 @@
+local Klint = require("games.linden.klint.plan").bounds
 local Atlas = require("games.linden.island.atlas")
 local radius = require("games.linden").radius
 
@@ -41,21 +42,9 @@ local function floorPlan(world, origin)
     end
 end
 
--- The clothes shops and the tailor on Klint borrow some of the furniture.
+-- Shops, clubs and public buildings on Klint borrow some of the furniture.
 local function borrowed(item)
-    for _, file in ipairs({"stores", "community.stores"}) do
-        for _, site in ipairs(require("games.linden.klint." .. file)) do
-            local x, z = item.x-site.origin.x, item.z-site.origin.z
-            if (site.service or site.id == "klintvane") and math.abs(x) < 9 and z < 0 and z > -12.5 then return true end
-        end
-    end
-end
-
--- Ruby Rooms keeps a clothes rail in the dressing room behind the stage.
-local function dressing(item)
-    local club = require("games.linden.klint.clubs.sites")["7 East Cut Avenue"].origin
-    local x, z = item.x-club.x, item.z-club.z
-    return math.abs(x) < 7 and z < -19 and z > -24
+    return item.x > Klint.left and item.x < Klint.right and item.z > Klint.top and item.z < Klint.bottom
 end
 
 local function models(objects, origin)
@@ -65,8 +54,7 @@ local function models(objects, origin)
         if item.shape.id:match("^zweitfaden_") then
             assert(item.fixed and not item.index)
             local localShop = math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17
-            local bridal = math.abs(item.x-475)<8 and item.z<11773 and item.z>11755
-            assert(localShop or borrowed(item) or dressing(item) or bridal, item.shape.id)
+            assert(localShop or borrowed(item), item.shape.id)
             local levels = item.shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0)

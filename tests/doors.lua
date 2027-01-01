@@ -22,7 +22,7 @@ end
 
 -- Cross the actual geometry in both directions. A sprint may briefly wait for an oncoming leaf.
 local function cross(door, side)
-    walker.teamRoles = (door.teamOnly or door.access=="staff" or door.access=="station") and {team=true}
+    walker.teamRoles = (door.teamOnly or door.access=="staff" or door.access=="station" or door.access=="clinic") and {team=true}
         or door.access and {whitelist=true} or nil
     local range = door.travel and 0.73 or 1.65
     if door.automatic then range = math.max(2, door.depth + Game.radius + door.d / 2 + 0.1) end

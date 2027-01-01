@@ -1,6 +1,7 @@
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Cast = require("games.linden.vehicles.coachwork.cast")
+local Cockpit = require("games.linden.vehicles.coachwork.cockpit")
 local Deck = require("games.linden.vehicles.coachwork.deck")
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Fittings = require("games.linden.vehicles.coachwork.fittings")
@@ -10,6 +11,10 @@ local Inside = require("games.linden.vehicles.coachwork.inside")
 local Lamps = require("games.linden.vehicles.coachwork.lamps")
 local Seats = require("games.linden.vehicles.coachwork.seats")
 local Top = require("games.linden.vehicles.coachwork.top")
+local cladding = require("games.linden.vehicles.coachwork.cladding")
+local mask = require("games.linden.vehicles.coachwork.mask")
+local rails = require("games.linden.vehicles.coachwork.rails")
+local Visor = require("games.linden.vehicles.coachwork.visor")
 local seams = require("games.linden.vehicles.coachwork.seams")
 local distant = require("games.linden.vehicles.coachwork.distant")
 local grille = require("games.linden.vehicles.coachwork.grille")
@@ -25,17 +30,25 @@ local function shape(spec, level)
     local flank = Flank.columns(body)
     Flank.build(body, flank)
     Flank.wells(body, flank)
+    if not body.near then Flank.lines(body) end
     Deck.build(body, flank)
-    local opening, left = Ends.nose(body)
-    grille(body, opening)
-    Lamps.head(body, left)
+    if spec.coach.mask then mask(body)
+    else
+        local opening, left = Ends.nose(body)
+        grille(body, opening)
+        Lamps.head(body, left)
+    end
     Lamps.tail(body, Ends.tail(body))
     House.build(body)
     Top.build(body)
     Bumper.build(body)
     Fittings.build(body, flank)
+    if spec.coach.cladding then cladding(body) end
+    if spec.coach.rails then rails(body) end
+    if spec.coach.visor then Visor.build(body) end
     Inside.build(body)
     Seats.build(body)
+    if spec.coach.trim then Cockpit.build(body) end
     seams(body)
     return cast
 end

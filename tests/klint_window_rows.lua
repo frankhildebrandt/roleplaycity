@@ -148,7 +148,7 @@ for _,b in ipairs(oldHouses) do
         breakers[b.home] = breakers[b.home]+1
     end
 end
-assert(breakers.villa==85 and breakers.apartments==20)
+assert(breakers.villa==82 and breakers.apartments==20)
 
 -- Most windows above the lobby of a hotel still show a guest room.
 for _,s in ipairs(Sites) do

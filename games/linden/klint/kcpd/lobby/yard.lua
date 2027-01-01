@@ -1,6 +1,7 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
 local M = require("games.linden.scenery.materials")
 local iron, concrete, yellow = M.iron + 0x263435, M.concrete + 0x908e82, M.chalk + 0xd9a544
+local lamp = 0x18ffe3b9
 local ground = -0.12
 
 -- The continuous collision strip also covers the gaps between the pickets.
@@ -26,7 +27,7 @@ local function entrance(b)
     for _, x in ipairs({21.94, 30.06}) do
         b:wall(x, 1.61, 2, 0.48, 3.46, 0.52, concrete)
         b:box(x, 3.36, 2, 0.56, 0.1, 0.57, iron)
-        b:box(x, 3.04, 1.72, 0.31, 0.28, 0.085, F.light)
+        b:box(x, 3.04, 1.72, 0.31, 0.28, 0.085, lamp)
         b:box(x, 1.01, 1.68, 0.26, 0.52, 0.16, iron)
         b:box(x, 1.14, 1.593, 0.18, 0.04, 0.02, 0x0199cfbf)
         b:box(x, 0.95, 1.593, 0.11, 0.12, 0.02, 0x738281)
@@ -34,7 +35,7 @@ local function entrance(b)
     b:box(26, 3.6, 2, 8.62, 0.57, 0.42, F.navy)
     b:box(26, 3.38, 1.78, 8.62, 0.037, 0.042, F.brass)
     b:sign("CUSTODY  /  AUTHORIZED VEHICLES", 26, 3.64, 1.777, 0.248, 180, 0xffebc3)
-    b:light(26, 3.22, 1.62, 6, 0xffe6c6, 0.8)
+    b:lamp(26, 3.22, 1.62, 6, 0xffe6c6, 0.8)
 end
 
 local function transfer(b)
@@ -47,8 +48,8 @@ local function transfer(b)
         b:box(22.9, 3.72, z, 9.8, 0.23, 0.29, iron)
     end
     for _, z in ipairs({27.2, 32.8}) do
-        b:box(22.9, 3.8, z, 5, 0.09, 0.29, F.light)
-        b:light(22.9, 3.52, z, 7, 0xffedd7, 1.18)
+        b:box(22.9, 3.8, z, 5, 0.09, 0.29, lamp)
+        b:lamp(22.9, 3.52, z, 7, 0xffedd7, 1.18)
         b:post(20.7, ground, z, 0.21, 1.13, iron, nil, 12)
         b:post(20.7, 0.69, z, 0.216, 0.14, yellow, nil, 12)
         b:solid(20.7, 0.45, z, 0.21, 1.13, 0.21)

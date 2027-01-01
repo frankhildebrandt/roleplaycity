@@ -6,11 +6,16 @@ Build.mirror = require("games.linden.klint.kcpd.glass").add
 
 -- Record one floor at a time. Detail meshes are divided at the same boundaries as the street tiles.
 function Build.new(level)
-    return setmetatable({floor=level,y=Site.heights[level],parts={},solids={},props={},doors={},labels={},lights={}},Build)
+    return setmetatable({floor=level,y=Site.heights[level],parts={},solids={},props={},doors={},labels={},lights={},lamps={}},Build)
 end
 
 function Build:box(x,y,z,w,h,d,color,yaw)
     self.parts[#self.parts+1] = {x,y+self.y,z,w,h,d,color,yaw}
+end
+
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Build:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y+self.y,z,yaw,data,draw=draw}
 end
 
 function Build:post(x,y,z,d,h,color,top,sides)
@@ -40,6 +45,11 @@ end
 
 function Build:light(x,y,z,range,tint,power)
     self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power,true}
+end
+
+-- Lamps in the open burn together with the street lighting.
+function Build:lamp(x,y,z,range,tint,power)
+    self.lamps[#self.lamps+1] = {Site.x+x,self.y+y,Site.z+z,range,tint,power}
 end
 
 function Build:door(x,z,width,degrees,style)

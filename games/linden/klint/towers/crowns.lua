@@ -31,8 +31,8 @@ local function block(k,plan,low,high,color,lid)
 end
 
 -- The flat roof lies behind a parapet with a coping, so the top edge has depth from every height.
-function Crowns.parapet(k,plan,y,color)
-    peak(k,plan,y,y,felt)
+function Crowns.parapet(k,plan,y,color,lid)
+    peak(k,plan,y,y,lid or felt)
     for _,side in ipairs(Plan.edges(plan)) do
         local e = Edge.new(k,side)
         local u,v = e:span(-0.45)

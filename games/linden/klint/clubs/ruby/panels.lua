@@ -1,24 +1,30 @@
 local M = require("games.linden.scenery.materials")
 local Plan = require("games.linden.klint.clubs.ruby.plan")
+local Loft = require("games.linden.klint.clubs.ruby.loft")
 local Panels = {}
 local wood,brass = M.planks+0x5c2a30,M.lacquer+0xb98a4a
 local velvet,paper,stripe = M.velvet+0x7a1c30,M.wear+0x5e1c2b,M.wear+0x702536
 local opal,red = 0x01ffb070,0x01d84a38
 local runner = M.wear+0x4a141f
 
--- Each run gives the middle of a wall face, the direction it looks in degrees and its width.
+-- Each run gives the middle of a wall face, the direction it looks in degrees, its width and its floor.
+local up = Loft.y
 local channels = {
-    {4.65,-4.16,180,4.66},{-0.3,-4.16,180,2.5},{6.99,-4.98,-90,1.6},
-    {5.65,-14,0,2.66},{-5.6,-14,0,2.66},{-1.66,-2.42,-90,3.3},
+    {2.625,-4.16,180,0.62},{5.475,-4.16,180,3},{-0.3,-4.16,180,2.5},{6.99,-4.98,-90,1.6},
+    {5.65,-14,0,2.66},{-5.6,-14,0,2.66},{-1.66,-2.8,-90,2.5},{-2.68,-1.52,180,2},
+    {6.97,-10.1,-90,7.7,up},{-3.15,-0.29,180,7.5,up},{-6.97,-3.2,90,5.8,up},
 }
 local framed = {
-    {-1.54,-2.42,90,3.2},{-0.33,-4.04,0,2.4},{1,-2.81,180,2.5},{6.99,-2.1,-90,3.7},{4.65,-4.04,0,4.6},
+    {-1.54,-2.42,90,3.2},{-0.33,-4.04,0,2.4},{1,-2.81,180,2.5},{4.65,-2.74,180,4.6},{5.475,-4.04,0,3},
+    {0.88,-1.68,90,2.8,up},{0.88,-5.25,90,1.85,up},{0.76,-1.68,-90,2.8,up},{0.76,-5.25,-90,1.85,up},{6.97,-4.4,-90,3.3,up},
     {2.97,-17,90,5.9},{2.97,-22.35,90,2.2},{0.9,-23.62,180,4},{4.35,-24.95,0,5},
 }
 -- Sconces carry the eye from the entrance to the hall and along the cabins to the service door.
 local sconces = {
-    {-1.54,-1.9,90},{-0.3,-4.04,0},{5.7,-4.04,0},{2.97,-14.9,90},{2.97,-17.26,90},{2.97,-19.5,90},
+    {-1.54,-1.9,90},{-0.3,-4.04,0},{6.3,-4.04,0},{5.5,-2.74,180},{2.97,-14.9,90},{2.97,-17.26,90},{2.97,-19.5,90},
     {2.97,-22.35,90},{0.9,-23.62,180},{4.35,-24.95,0},{6.99,-5,-90},
+    {6.97,-6.6,-90,up},{6.97,-10.2,-90,up},{6.97,-13.2,-90,up},{-6.97,-4.1,90,up},{-5.3,-0.29,180,up},{-1.6,-0.29,180,up},
+    {0.88,-2.4,90,up},{6.97,-2.9,-90,up},
 }
 
 -- Every wall shares one panelled base with a brass rail.
@@ -66,7 +72,7 @@ end
 
 -- Tubes of different lengths behind the decks follow the swing of a record level.
 local function organ(k)
-    for i=-9,9 do
+    for i=-8,8 do
         local h = 0.34+0.62*math.abs(math.sin(i*0.9))*(1-math.abs(i)/14)
         k:box(i*0.17,1.96,0.085,0.05,h+0.06,0.02,brass)
         k:box(i*0.17,1.96,0.099,0.02,h,0.012,i%3==0 and opal or 0x01b03a30)
@@ -98,10 +104,10 @@ end
 
 function Panels.draw(k)
     if k.detail>0 then return end
-    for _,r in ipairs(channels) do channelled(k:at(r[1],0,r[2],r[3]),r[4]) end
-    for _,r in ipairs(framed) do papered(k:at(r[1],0,r[2],r[3]),r[4]) end
-    for _,r in ipairs(sconces) do sconce(k:at(r[1],0,r[2],r[3])) end
-    organ(k:at(4.85,0,-4.16,180))
+    for _,r in ipairs(channels) do channelled(k:at(r[1],r[5] or 0,r[2],r[3]),r[4]) end
+    for _,r in ipairs(framed) do papered(k:at(r[1],r[5] or 0,r[2],r[3]),r[4]) end
+    for _,r in ipairs(sconces) do sconce(k:at(r[1],r[4] or 0,r[2],r[3])) end
+    organ(k:at(5.45,0,-4.16,180))
     path(k)
     cabins(k)
 end

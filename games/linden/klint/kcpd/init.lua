@@ -12,7 +12,7 @@ local Stairs = require("games.linden.klint.kcpd.stairs")
 local horizon = {x=0,z=0}
 local function tile(x,z)
     local key = math.floor((x+24)/48)+65536*math.floor((z+24)/48)
-    if not tiles[key] then tiles[key]={parts={},labels={},lights={}} end
+    if not tiles[key] then tiles[key]={parts={},labels={},lights={},lamps={}} end
     return tiles[key]
 end
 
@@ -34,6 +34,7 @@ for _,n in ipairs(Site.order) do
     if n~=4 then Shell.build(b,n) end
     for _,p in ipairs(b.parts) do add(tile(Site.x+p[1],Site.z+p[3]).parts,p) end
     for _,l in ipairs(b.lights) do add(tile(l[1],l[3]).lights,l) end
+    for _,l in ipairs(b.lamps) do add(tile(l[1],l[3]).lamps,l) end
     for _,s in ipairs(b.labels) do add(tile(s[2],s[4]).labels,s) end
 end
 
@@ -66,7 +67,8 @@ function KCPD.draw(g,cell,detail)
     end
     if detail>1 then return end
     for _,part in ipairs(tile(cell.x,cell.z).parts) do
-        k[part.kind or "box"](k,unpack(part))
+        if part.draw then part.draw(k:at(unpack(part,1,4)),part[5])
+        else k[part.kind or "box"](k,unpack(part)) end
     end
 end
 
@@ -82,10 +84,13 @@ function KCPD.slabs(renderer,cell)
     for _,s in ipairs(slabs) do renderer:slab(unpack(s)) end
 end
 
-function KCPD.lights(renderer,cell)
+function KCPD.lights(renderer,cell,power)
     if not Site.lot(cell.x,cell.z) then return end
     if cell.x==624 and cell.z==12000 then Garage.lights(renderer) end
-    for _,l in ipairs(tile(cell.x,cell.z).lights) do renderer:light(unpack(l)) end
+    local here = tile(cell.x,cell.z)
+    for _,l in ipairs(here.lights) do renderer:light(unpack(l)) end
+    if power<=0 then return end
+    for _,l in ipairs(here.lamps) do renderer:light(l[1],l[2],l[3],l[4],l[5],l[6]*power,true) end
 end
 
 return KCPD

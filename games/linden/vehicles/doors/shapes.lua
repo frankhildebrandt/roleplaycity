@@ -1,4 +1,5 @@
 local models = require("games.linden.vehicles.catalog")
+local Body = require("games.linden.vehicles.coachwork.body")
 local rad = math.rad
 
 -- A door follows the joints that are drawn on the body. Its panel reaches from the sill to the belt, its pane from
@@ -7,10 +8,13 @@ local function panel(front, rear, bottom, belt, inner)
     return {low = inner, high = inner, {front[1], bottom, 1}, {front[2], belt[1], 0}, {rear[2], belt[2], 1}, {rear[1], bottom, 1}}
 end
 
--- "rim" closes the edge of a painted frame around the glass.
+-- "rim" closes the edge of a painted frame around the glass. A curved upper edge lists its places from front to rear.
 local function pane(front, rear, belt, top, low, high, rim)
     rim = rim and 1 or 0
-    return {low = low, high = high, {front[1], belt[1], rim}, {front[2], top, rim}, {rear[2], top, rim}, {rear[1], belt[2], 0}}
+    local cut = {low = low, high = high, {front[1], belt[1], rim}}
+    for i, p in ipairs(type(top) == "table" and top or {{front[2], top}, {rear[2], top}}) do cut[i+1] = {p[1], p[2], rim} end
+    cut[#cut+1] = {rear[1], belt[2], 0}
+    return cut
 end
 
 -- The way a door opens: "hinge" around its front edge, "slide" along the side, "wing" upwards, "leaf" into the bus.
@@ -24,33 +28,20 @@ end
 
 -- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors.
 local function coach(s)
-    local c, list = s.coach, {}
+    local c, hull, list = s.coach, Body.hull(s), {}
     local belt = {c.belt, c.belt}
     for i, d in ipairs(c.doors) do
         local p = d.pane
         local from, to = i > 1 and 0.003 or 0, i < #c.doors and -0.003 or 0
+        local top = {}
+        for k = 0, 4 do
+            local z = p[2] + from + (p[4]+to - p[2]-from)*k/4
+            top[k+1] = {z, hull:lintel(z)}
+        end
         local front, rear = {d.front[1] + from, d.front[2] + from}, {d.rear[1] + to, d.rear[2] + to}
         list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
-            pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.lintel, c.inner[2], c.inner[3], true))
+            pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.rail and top or c.lintel, c.inner[2], c.inner[3], true))
     end
-    return list
-end
-
-local function touring(s)
-    local span, bottom, top = s.axle - s.arch, s.radius + 0.004, s.roofY - 0.095
-    local inner, high = s.width - 0.148, s.width - (s.estate and 0.151 or 0.186) - 0.075
-    local function belt(z) return s.sill + (s.waist - s.sill) * (z - s.cowl) / (s.screen - s.cowl) + 0.003 end
-    local front = {-span + 0.031, math.max(-span + 0.024, s.cowl + 0.012)}
-    local rear = {s.pillar - 0.034, s.pillar}
-    local list = {hinged(front, rear, s.width - 0.04,
-        panel(front, rear, bottom, {belt(front[2]), belt(rear[2])}, inner),
-        pane({s.cowl + 0.135, s.header + 0.13}, {s.pillar - 0.05, s.pillar - 0.004}, {belt(s.cowl + 0.135), belt(s.pillar)},
-            top, inner - 0.004, high))}
-    if s.sport then return list end
-    local tail = {span - 0.063, span - 0.016}
-    local corner = s.estate and {1.205, 1.15} or {s.quarter - 0.04, s.hatch - 0.33}
-    list[2] = hinged(rear, tail, s.width - 0.04, panel(rear, tail, bottom, {belt(rear[2]), belt(tail[2])}, inner),
-        pane({s.pillar + 0.056, s.pillar + 0.1}, corner, {belt(s.pillar), belt(corner[1])}, top, inner - 0.004, high))
     return list
 end
 
@@ -110,11 +101,7 @@ local function bus()
 end
 
 local builders = {
-    coach, touring, touring, touring,
-    function(s)
-        return utility(s, {{-0.855,-0.898}, {0.135,0.174}, {0.861,1.036}}, {1.11, 1.11}, 0.815,
-            {{-0.87, -0.46, 0.15, 0.08, 1.66, 0.74}, {0.19, 0.275, 1.075, 0.99, 1.66, 0.74}})
-    end,
+    coach, coach, coach, coach, coach,
     function(s)
         return utility(s, {{-0.972,-1.052}, {0.244,0.256}}, {1.212, 1.212}, 0.855,
             {{-1.02, -0.68, 0.05, 0.08, 1.79, 0.77}})

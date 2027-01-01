@@ -2,21 +2,35 @@ local Plan = require("games.linden.klint.plan")
 local Grounds = require("games.linden.klint.grounds")
 local Buckets = require("engine.world.buckets")
 local Collision = require("engine.world.collision")
-local Quays = {width=1.65, top=0.055}
+local Quays = {width=1.65, top=0.055, apron=5.1, sections={}}
 local abs = math.abs
 local margin = 3
+local sunk = Grounds.sea-0.45
 local faces = Buckets.new(48)
 local walls = Buckets.new(48)
 
+-- A slab behind the coping needs flat land. The bluffs of The Breakers keep their rock.
+local function level(p,c,s)
+    for i=-1,1 do
+        for _,v in ipairs({1.2,3,Quays.apron}) do
+            local u = i*p.w*0.45
+            if abs(Grounds.height(p.x+u*c+v*s,p.z+v*c-u*s))>0.01 then return false end
+        end
+    end
+    return true
+end
+
 -- The cap is a small step from land, but a full retaining wall from the water.
 local function add(p,c,s)
+    p.paved = level(p,c,s)
     local w,d = p.w+0.05,Quays.width
     local rx,rz = (w*abs(c)+d*abs(s))/2,(w*abs(s)+d*abs(c))/2
     local box = {x=p.x,y=p.y-4.75,z=p.z,w=w,d=d,h=4.75+Quays.top,cos=c,sin=s,
-                 rx=rx,rz=rz,volume=true,step=0.18}
+                 rx=rx,rz=rz,volume=true,step=0.18,paved=p.paved}
     local x,z = p.x+24,p.z+24
     walls:add(p,x,z,x,z)
-    faces:add(box,x-rx-margin,z-rz-margin,x+rx+margin,z+rz+margin)
+    Quays.sections[#Quays.sections+1] = p
+    faces:add(box,x-rx-Quays.apron,z-rz-Quays.apron,x+rx+Quays.apron,z+rz+Quays.apron)
 end
 
 -- The exposed side of each quay faces out to sea. Leave the southern headlands rocky.
@@ -61,6 +75,33 @@ function Quays.clear(x,z,radius)
         if Collision.overlaps(box,x,z,radius) then return false end
     end
     return true
+end
+
+local function beside(box,x,z,reach)
+    local dx,dz = x-box.x,z-box.z
+    return abs(dx*box.cos-dz*box.sin)<box.w/2+reach and abs(dx*box.sin+dz*box.cos)<box.d/2+reach
+end
+
+-- Lower the drawn land right behind the wall. Its slope then stays below the slab instead of breaking through the face.
+function Quays.bed(x,z,y)
+    local list = y==0 and faces:at(x+24,z+24)
+    if not list or Plan.shore(x,z)>2.1 then return end
+    local covered = false
+    for _,box in ipairs(list) do
+        if beside(box,x,z,margin) then
+            if not box.paved then return end
+            covered = true
+        end
+    end
+    return covered and sunk or nil
+end
+
+-- Nothing grows or lies about on the slab.
+function Quays.paved(x,z,radius)
+    for _,box in ipairs(faces:at(x+24,z+24) or {}) do
+        if box.paved and beside(box,x,z,Quays.apron-Quays.width/2+radius) then return true end
+    end
+    return false
 end
 
 -- The top of the concrete at this point, or nothing beside it.

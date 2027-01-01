@@ -268,7 +268,7 @@ end
 local function toneArm(a,record)
     local box = {left=9e9,right=-9e9,back=9e9,front=-9e9,low=9e9,high=-9e9}
     for _,t in ipairs(props(Surface.new(a.x,a.z,1.1),a,0).all) do
-        if t.low>record+0.001 then
+        if t.low>record+0.001 and t.low<record+1 then
             box.left,box.right = math.min(box.left,t.left),math.max(box.right,t.right)
             box.back,box.front = math.min(box.back,t.back),math.max(box.front,t.front)
             box.low,box.high = math.min(box.low,t.low),math.max(box.high,t.high)
@@ -533,7 +533,7 @@ local function hospitality(post)
 end
 
 local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
-assert(#bartenders==3 and #Fixtures.new().bartenders==3)
+assert(#bartenders==4 and #Fixtures.new().bartenders==4)
 for i,site in ipairs(Sites) do
     local set = bartenders[i]
     local code = set.actor.state.look

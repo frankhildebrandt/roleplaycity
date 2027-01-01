@@ -1,4 +1,5 @@
 local Clearance = require("games.linden.klint.airport.clearance")
+local Clinic = require("games.linden.klint.hospital.clearance")
 local Aside = require("games.linden.doors.aside")
 local Breach = require("games.linden.doors.breach")
 local Motion = require("games.linden.doors.motion")
@@ -219,6 +220,7 @@ end
 function Doors.step(world, players, dt, radius)
     local objects = world.objects
     world.opening = world.opening or {}
+    Clinic.watch(world, players)
     for _, door in ipairs(objects.klintDoors or {}) do
         if door.style=="gate" and not world.open[door.lockId] and driven(world,door,7) then
             world.open[door.id] = true

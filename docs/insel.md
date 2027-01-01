@@ -158,7 +158,7 @@ Rechts vom Hauptausgang liegen der Schalter von Airport Police und der Dienstflu
 
 #### Strand in The Breakers
 
-Der Sand beginnt im Westen bei X 602 / Z 12975 und endet im Osten bei X 1257 / Z 12727. Die Wasserlinie steht im [Hafenumriss](../games/linden/klint/harbour.lua). Dahinter bleibt als `Harbour.bluff` die frühere Steilküste erhalten: Häuser, Gärten und Hügel richten ihre Höhe weiter nach ihr. Das [Strandgelände](../games/linden/klint/beach/grounds.lua) füllt den Streifen davor und läuft sanft in die Böschung aus. An Grundstücken endet der Sand. Haus und Garten von 15 Net Loft Road sind eigens ausgespart.
+Der Sand beginnt im Westen bei X 602 / Z 12975 und endet im Osten bei X 1257 / Z 12727. Die Wasserlinie steht im [Hafenumriss](../games/linden/klint/harbour.lua). Dahinter bleibt als `Harbour.bluff` die frühere Steilküste erhalten: Häuser, Gärten und Hügel richten ihre Höhe weiter nach ihr. Das [Strandgelände](../games/linden/klint/beach/grounds.lua) füllt den Streifen davor und läuft sanft in die Böschung aus. An Grundstücken endet der Sand. Haus und Garten von 15 Net Loft Road sind eigens ausgespart. Vor dem Saltlight reicht der Sand bis an die Terrasse.
 
 Der Sand und der Meeresboden davor bleiben unter 20° Gefälle. Ab der Wasserlinie fällt der Boden 7 cm pro Meter. Brandung und nasser Sand kommen aus denselben Shadern wie auf Lindenholm und brauchen dieses flache Ufer. Die Bucht von South Sands um X 882 / Z 13024 reicht weiter ins Land und hat als einzige eine Düne.
 
@@ -171,6 +171,14 @@ Zwei runde Decks greifen wie ein Ringpaar ineinander. [site.lua](../games/linden
 Das Trauungsdeck steht auf Pfählen im Wasser. Darunter ist es für Figuren geschlossen, damit niemand durch die Dielen auftaucht. Die Stühle stehen in [seats.lua](../games/linden/klint/tides/seats.lua). Ändert sich dort die Tafel, muss auch die Lage der Teller im [Modell](../examples/gezeiten/README.md) mit.
 
 `test klint_tides` geht von der Breaker Street bis zum Traubogen, setzt sich auf jeden Stuhl und schwimmt um das Deck. `check3d klint_tides` speichert Bilder unter `build/klint_tides`.
+
+#### Saltlight an der Net Loft Road
+
+Der Beach Club steht auf den Grundstücken 7, 9 und 11. Die Häuser fehlen in der Zeile, ihre Parzellen bleiben reserviert, damit kein anderes Haus und keine Türnummer wandert. [site.lua](../games/linden/klint/saltlight/site.lua) legt alle Maße fest, gerechnet in U von der Vorfahrt zur See und V am Ufer entlang nach Süden. Aus [plan.lua](../games/linden/klint/saltlight/plan.lua) kommen die begehbare Höhe und der Trittschall. [build.lua](../games/linden/klint/saltlight/build.lua) sammelt Zeichnung, Kollision und Lampen aus denselben Angaben.
+
+Die Becken stehen in [pools.lua](../games/linden/klint/saltlight/pools.lua). `Water.surface` nennt ihren Wasserspiegel oder den des Meeres, `Water.level` bleibt der des offenen Wassers. Bei 1,35 m Wassertiefe schwimmt man, zum Tauchen ist es zu flach. Wer sich im Becken abmeldet, steht beim nächsten Mal daneben.
+
+`test klint_saltlight` geht vom Parkplatz an die Bar, schwimmt durch beide Becken und im Meer, steigt aufs Dach und auf die Bühne. `test klint_saltlight_rest` nutzt jeden Sitz und jede Liege und belegt alle Stellplätze. `test klint_saltlight_login` meldet Figuren auf dem ganzen Gelände neu an. `check3d klint_saltlight` speichert Bilder unter `build/klint_saltlight`.
 
 Mit `./build/roleplaycity test klint` Straßen, Brücken, Hochstraßen und Gebäude prüfen. `test klint_ferry` prüft die Hin- und Rückfahrt mit zwei lokalen Clients. `test klint_airport` prüft die Ankunft bei Vollbelegung, die Einzäunung, die Läden, den Geldautomaten, die Dienstwege, den Sicherheitsscanner und den Entzug der Whitelist. `check3d klint_security` speichert die Kontrolle mit Alarm und Markierung unter `build/security-*.png`. `test doors` prüft die Durchgänge in beiden Richtungen. `check3d klint` und `check3d klint_map` speichern Spielansichten und Karte unter `build/klint`.
 

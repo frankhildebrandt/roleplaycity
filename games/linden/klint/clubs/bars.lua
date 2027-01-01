@@ -14,4 +14,6 @@ return {
         label = "Tresen links vor der Tanzfläche", stock = {"water", "beer"}},
     {id = "velvetfinch", x = -4.05, z = -14.8 + 0.42, serves = back,
         label = "Tresen hinten links", stock = {"coffee", "spirit", "water"}},
+    {id = "klintsaltlight", x = 4.2 + 0.4, z = -13, serves = left(9),
+        label = "Lange Bar im Nordflügel", stock = {"water", "coffee", "cola", "beer", "spirit", "pastry"}},
 }

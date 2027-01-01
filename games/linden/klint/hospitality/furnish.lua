@@ -1,6 +1,7 @@
 local Seats = require("games.linden.klint.hospitality.seating")
 local Counters = require("games.linden.klint.hospitality.counters")
 local rooms = require("games.linden.placements.shop_rooms")
+local designs = require("games.linden.klint.hospitality.rooms")
 local seam = require("games.linden.klint.houses.rook_rooms").seam
 local layouts = {}
 
@@ -103,6 +104,7 @@ end
 return function(objects,p)
     local site = objects:group(p.origin)
     layouts[p.id](site)
+    for _,t in ipairs(designs[p.id] and designs[p.id].zones.tables or {}) do Seats.drinks(site,unpack(t)) end
     for _,z in ipairs({-2,-8}) do
         site:row("kneipe_haengelampe",{x=-3.76,z=z,lift=3.598,count=2,dx=7.52})
     end

@@ -6,12 +6,17 @@ Floor.__index = Floor
 
 -- Keep world coordinates for the shared object index and local coordinates for the street mesh.
 function Floor.new(site,n)
-    return setmetatable({site=site,floor=n,y=site.y+n*Sites.pitch,
+    return setmetatable({site=site,floor=n,y=site.y+n*Sites.pitch,finish=site.finish,
         parts={},solids={},doors={},props={},labels={},lights={}},Floor)
 end
 
 function Floor:box(...)
     self.parts[#self.parts+1] = {...}
+end
+
+-- A drawing function of its own receives a frame at this place, with local +Z turned by yaw.
+function Floor:part(draw,x,y,z,yaw,data)
+    self.parts[#self.parts+1] = {x,y,z,yaw,data,draw=draw}
 end
 
 function Floor:solid(x,y,z,w,h,d)

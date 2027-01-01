@@ -64,6 +64,16 @@ function Houses.color(b)
     return palette[finish%#palette+1]
 end
 
+-- A course closes the ground floor. In a club it only runs around the walls, so a hall can reach through it.
+local function course(k, b)
+    local trim = Masonry.scheme(b).trim
+    if not b.club then return k:box(0, 4.02, 0, b.w, 0.26, b.d, trim) end
+    for s = -1, 1, 2 do
+        k:box(0, 4.02, s*(b.d/2-0.1), b.w, 0.26, 0.2, trim)
+        k:box(s*(b.w/2-0.1), 4.02, 0, 0.2, 0.26, b.d-0.4, trim)
+    end
+end
+
 function Houses.draw(g, b, detail)
     local k = Kit.new(g, b, detail)
     local first = g:vertexCount()
@@ -75,7 +85,7 @@ function Houses.draw(g, b, detail)
         roof(k, b, color)
     end
     if detail < 2 then
-        k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
+        course(k, b)
         if not b.club then street(k, b) end
         if b.frontage then Addresses.draw(k,b) end
     end

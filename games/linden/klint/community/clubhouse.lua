@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Keepsakes = require("games.linden.klint.community.club_keepsakes")
+local Floor = require("games.linden.klint.community.club_zones")
 local Clubhouse = {}
 local iron,steel,oak = M.iron+0x2b3033,M.iron+0x8f979a,M.planks+0x5a3d2b
 
@@ -74,6 +75,7 @@ function Clubhouse.fit(b)
     bar(b)
     chapel(b)
     lounge(b)
+    Floor.fit(b)
     local glow = b.design.glow
     for _,p in ipairs({{-4.6,-3.8},{4.8,-3.2},{-4.6,-9.8},{4.9,-12.2},{-4.6,-13.6},{0,-8}}) do
         b:box(p[1],3.9,p[2],1.5,0.08,0.24,0x01ffe2b8)
@@ -180,6 +182,7 @@ function Clubhouse.draw(k,b)
     end
     for i=1,5 do k:box(0,3.86,-i*2.9,2*b.half-0.2,0.2,0.18,oak) end
     partition(k,club)
+    Floor.draw(k,club)
     tableLamp(k:at(-4.5,0,-13.4),club)
     if k.detail==0 then keepsakes(k,b) end
 end

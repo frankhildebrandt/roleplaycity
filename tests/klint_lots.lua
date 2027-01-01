@@ -1,6 +1,6 @@
 local Game = require("games.linden")
 local Gates = require("games.linden.klint.breakers.gates")
-local club = {["7 Net Loft Road"]=true,["9 Net Loft Road"]=true,["11 Net Loft Road"]=true,["13 Net Loft Road"]=true}
+local cleared = require("games.linden.klint.saltlight.site").cleared
 
 -- A point in the frame of a house or gate.
 local function at(p,u,v)
@@ -51,7 +51,7 @@ end
 return function(world)
     local lots,terraces = 0,0
     for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
-        assert(not (b.lot and club[b.address]),b.address)
+        assert(not cleared[b.address],b.address)
         if b.lot then
             garden(world,b)
             lots,terraces = lots+1,terraces+(b.lot.terrace and 1 or 0)
