@@ -5,7 +5,7 @@ local smokes = require("games.linden.economy.cigarettes")
 -- down to "rest". "above" is the height at which the working
 -- hand dips into the other one, and "dip" how far it turns the thing down there.
 local finger = {0.16, 0.20, 0.95, 1.05, -0.02, 0.05, 0.08, 0.10, 0.45}
-local wide = {0.60, 0.62, 0.64, 0.66, -0.04, 0.10, 0.10, 0.16, 0.02}
+local wide = {0.42, 0.44, 0.46, 0.48, -0.04, 0.10, 0.10, 0.16, -0.10}
 local pinch = {0.92, 1.05, 1.20, 1.30, -0.04, 0.10, 0.10, 0.16, 0.62}
 
 -- "left" goods lose a piece with every bite, "once" disappears in the mouth and comes back with the next one.
