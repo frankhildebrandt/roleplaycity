@@ -1,7 +1,7 @@
 local Glide = require("engine.client.glide")
 local Camera = {}
 Camera.__index = Camera
--- Below the first distance the view moves into the head. It leaves again only with some room to spare.
+-- Below the first distance the view moves into the head.
 local near, clear = 1.92, 2.3
 
 function Camera.new()
@@ -64,6 +64,13 @@ local function toward(eye, target, share)
     eye.z = target.z + (eye.z - target.z) * share
 end
 
+-- Return the distance below which the view stays in the head. Leaving takes some room to spare,
+-- but never more than the chosen zoom allows.
+function Camera:threshold(full)
+    if not self.inside or self.glide.cut then return near end
+    return math.min(clear, (near + math.max(near, full)) / 2)
+end
+
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
     local ground = player.ground or world:height(player.x, player.z)
@@ -81,7 +88,7 @@ function Camera:place(world, player)
     local reach = within(eye.y - target.y, -1.12, self.rise or 1.95)
     toward(eye, target, reach)
     local free = self.glide:reach(world:trace(target, eye, 0.19))
-    self.inside = self.first or free * reach * zoom < (self.inside and not self.glide.cut and clear or near)
+    self.inside = self.first or free * reach * zoom < self:threshold(reach * zoom)
     if self.inside then
         eye = {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}
