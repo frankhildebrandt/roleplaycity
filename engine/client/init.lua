@@ -7,6 +7,7 @@ local Session = require("engine.client.session")
 local Protocol = require("engine.protocol")
 local Fonts = require("engine.client.fonts")
 local Loading = require("engine.client.loading")
+local CrashReport = require("engine.client.crash_report")
 local Client = {}
 Client.__index = Client
 
@@ -368,11 +369,12 @@ function Client:close()
 end
 
 -- Loading can take minutes on a cold shader cache. Reserve the way to the server before it starts.
-function Client.run(config)
-    math.randomseed(os.time() + math.floor(clock.now() * 1e6))
+local function play(run)
+    local config = run.config
     config.link = net.reserve(config.host, config.port)
     local client = Client.new(nil, config)
     if not client or window.closing() then return end
+    run.client = client
     client:connect()
     local last = clock.now()
     local announced = false
@@ -391,6 +393,11 @@ function Client.run(config)
         end
     end
     client:close()
+end
+
+function Client.run(config)
+    math.randomseed(os.time() + math.floor(clock.now() * 1e6))
+    CrashReport.watch({config = config}, play)
 end
 
 return Client

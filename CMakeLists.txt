@@ -250,7 +250,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
-              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
+              baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures dances pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid litter police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
