@@ -38,6 +38,27 @@ function Forms.tin(k)
     k:post(0, 0.026, 0, 0.030, 0.0006, 0xfffaf0, 0.030, 20)
 end
 
+-- A flat medicine box with the colour of its maker.
+function Forms.carton(k, color)
+    k:box(0, 0.042, 0, 0.056, 0.084, 0.026, 0xfffaf0)
+    k:box(0, 0.070, 0, 0.0564, 0.016, 0.0264, color)
+    for side = -1, 1, 2 do k:box(0, 0.054, side * 0.0131, 0.036, 0.004, 0.0006, 0x9fb1b7) end
+end
+
+-- A small medicine bottle with a white label and cap.
+function Forms.jar(k, color)
+    k:post(0, 0, 0, 0.024, 0.066, color, 0.024, 16)
+    k:post(0, 0.014, 0, 0.0245, 0.036, 0xfffaf0, 0.0245, 16)
+    k:post(0, 0.066, 0, 0.018, 0.018, 0xd3dfe2, 0.018, 14)
+end
+
+-- A prescription. The band tells the kinds apart.
+function Forms.sheet(k, color)
+    k:box(0, 0.074, 0, 0.105, 0.148, 0.0012, 0xfffaf0)
+    k:box(0, 0.136, 0, 0.1052, 0.016, 0.0016, color)
+    for line = 0, 3 do k:box(-0.006, 0.108 - line * 0.016, 0, 0.074, 0.003, 0.0016, 0x9fb1b7) end
+end
+
 -- A defibrillator in its case, with a handle on the far side and the heartbeat on its screen.
 function Forms.defi(k)
     k:bevel(0, 0.032, 0, 0.210, 0.064, 0.160, 0xe8714f, 0.022, 0.008)

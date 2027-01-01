@@ -58,7 +58,7 @@ In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke W
 
 Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **E** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **E** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
 
-In der **Lindwurm-Apotheke** am Nordwall gibt es [Verband und Wundsalbe](waffen.md#verletzungen-versorgen). Durch die Scheibe neben der Theke siehst du in die Rezeptur.
+In der **Lindwurm-Apotheke** am Nordwall gibt es [Verband, Wundsalbe und Mittel auf Rezept](waffen.md#verletzungen-versorgen), nachts an der [Klappe](lindwurm.md#nachtklappe) in der Marktgasse. Durch die Scheibe neben der Theke siehst du in die Rezeptur.
 
 Die sechs Wohnziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
 

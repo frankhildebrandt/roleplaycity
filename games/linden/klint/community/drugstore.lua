@@ -11,6 +11,7 @@ local till = {x=5,z=-8.3,w=4.8,h=1.02,d=0.7}
 -- The prescription counter closes off the right rear corner. Staff walk round its open end.
 function Drugstore.fit(b)
     Shop.front(b,"Tansy Drugs",tansy,false)
+    b:light(-6.9,2.35,0.75,3.2,0xffe2b0,0.7)
     for _,p in ipairs({bar,back,till}) do b:wall(p.x,p.h/2,p.z,p.w,p.h,p.d,p==till and plum or cream) end
     for _,x in ipairs(gondolas) do b:wall(x,0.73,-4,0.12,1.46,3.4,cream) b:solid(x,0.73,-4,0.84,1.46,3.4) end
     b:solid(7.16,1.1,-3.7,0.5,2.2,3.8)

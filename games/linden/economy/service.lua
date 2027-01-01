@@ -132,20 +132,27 @@ local function equipment(exchange, player, action)
     return id and (Combat.toggle(player, id) or Aid.use(exchange, player, id))
 end
 
--- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. A remedy only
--- counts once the article is booked as used.
+-- Book an article as used up. It never comes from a bag on the ground, so that one stays as it is. A remedy works right
+-- after the payment, before anything else that could fail. An overdose relieves nothing.
+local function consume(exchange, player, draft, good, status)
+    local remedy = good.care
+    local refusal = remedy and Care.refuse(player, remedy, Wounds.hurt)
+    if refusal then return refusal end
+    draft.ground = nil
+    if not commit(exchange.sim, player, draft) then return "error" end
+    return remedy and status == "used" and Care.begin(player, remedy) or status
+end
+
+-- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground.
 local function handle(exchange, player, draft, here, action, revision)
     local entry, arms = Handling.attach(exchange, player, draft)
     local status = Handling.request(exchange, player, draft, here, action)
     if status then return status end
     local used
     status, used = Actions.apply(draft, here, action)
-    local remedy = used and used.care
-    local refusal = remedy and Care.refuse(player, Wounds.hurt)
-    if refusal then return refusal end
+    if used then return consume(exchange, player, draft, used, status) end
     if changed[status] then
-        local failure = Handling.settle(exchange, player, draft, entry, revision, commit, arms)
-        return failure or remedy and Care.begin(player, remedy) or status
+        return Handling.settle(exchange, player, draft, entry, revision, commit, arms) or status
     end
     return Handling.stale(entry, revision) and "changed" or status
 end

@@ -2,7 +2,7 @@ local Bounds = require("engine.bounds")
 local Delta = require("engine.delta")
 local Outgoing = require("engine.outgoing")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 49, interval = 2, radio = "radio", phone = "phone"}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 50, interval = 2, radio = "radio", phone = "phone"}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
 Protocol.stateLimit, Protocol.requestLimit, Protocol.serviceLimit = Bounds.state, 1024, 8196

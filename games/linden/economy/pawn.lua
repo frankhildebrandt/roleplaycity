@@ -21,6 +21,7 @@ function Pawn.sell(e, here, bag, slot)
     if not thing then return "missing" end
     if thing.slots and next(thing.slots) then return "filled" end
     local price = Pawn.price(thing.id)
+    if price == 0 then return "invalid" end
     if e.cash + price > Money.limit then return "limit" end
     Bags.take(bag, slot, true)
     e.cash = e.cash + price

@@ -35,6 +35,8 @@ return function(objects, origin)
     Sliding.place(house, "lindwurm_tuer", {x = 1.5, z = -6.85, lift = floor}, -1.38)
     Sliding.place(house, "lindwurm_tuer", {x = 2.6, z = -5.5, yaw = -90, lift = floor}, 1.38)
     Sliding.place(house, "lindwurm_tuer", {x = -3.05, z = -7.85, yaw = -90, lift = floor}, -1.38)
+    -- A small lamp marks the night hatch towards Marktgasse.
+    light(house:place("restaurant_laterne", {x = -10.05, z = -7.72, yaw = -90, lift = 1.78}), .29, 3.4, .5, .5)
     sales(place, light)
     rooms(place, light)
     return Lamps.all(lights, 0xffe0ac)

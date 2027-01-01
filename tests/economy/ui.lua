@@ -340,12 +340,12 @@ command("Trinken")
 row(2)
 assert(me.economy.risk == Needs.delay and not field("beer"))
 local hud = require("games.linden.hud").new(editor.fonts, noop)
-assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
+assert(labels["Überdosis. Du wirst gleich bewusstlos!"])
 labels = {}
 hud:notice(inbox, editor)
 assert(not next(labels))
 hud:notice(inbox)
-assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
+assert(labels["Überdosis. Du wirst gleich bewusstlos!"])
 -- Subtracting these fractional timestamps leaves the one-minute boundary just above 60.
 local realTime, now = clock.now, 0.001
 clock.now = function() return now end

@@ -1,6 +1,6 @@
 # Gang und Sicht unter Rausch
 
-Alle fünf Rauschmittel sind erfunden. Du kaufst und benutzt sie wie andere Artikel über das [Inventar](wirtschaft.md#bedürfnisse-und-wirkung). Dauer, Tempogrenze und Bewusstlosigkeit bei einer zweiten Dosis gelten unverändert. Neu ist, dass alle in der Nähe den Rausch am Gang erkennen und du selbst anders siehst.
+Alle acht Rauschmittel sind erfunden. Du kaufst und benutzt sie wie andere Artikel über das [Inventar](wirtschaft.md#bedürfnisse-und-wirkung). Seeruh, Windstille und Tiefblau sind [Schmerzmittel](waffen.md#mittel-auf-rezept), die Apotheken nur auf [Rezept](erste-hilfe.md#rezepte) verkaufen. Dauer, Tempogrenze und Bewusstlosigkeit bei einer zweiten Dosis gelten unverändert. Neu ist, dass alle in der Nähe den Rausch am Gang erkennen und du selbst anders siehst.
 
 | Artikel | Dauer | Gang | Eigene Sicht |
 | --- | ---: | --- | --- |
@@ -9,10 +9,15 @@ Alle fünf Rauschmittel sind erfunden. Du kaufst und benutzt sie wie andere Arti
 | Hafennebel | 2:30 min | flache, schleppende Schritte, Kopf im Nacken | blasser Dunst, langsame Bewegung |
 | Leuchtstaub | 3:30 min | aufrecht, kurze Schritte, angewinkelte Arme | grelle Farben, Farbsäume, enger Rand |
 | Mondflut | 3:00 min | lange, hohe Schritte wie im Wasser | bläuliches Bild in sanften Wellen |
+| Seeruh | 3:00 min | weiche Knie, lockerer Nacken | leichter goldener Dunst |
+| Windstille | 4:00 min | schleppende Füße, gesenkter Oberkörper, nickender Kopf | matte Farben, enger dunkler Rand |
+| Tiefblau | 5:00 min | breite, unsichere Schritte, weites Schwanken | tiefblaues Bild, doppelt und in Wellen |
 
 ![Sicht am Lindenkai, oben nüchtern, Kaigold und Roter Priel, unten Hafennebel, Leuchtstaub und Mondflut](rausch-sicht.jpg)
 
 ![Gang von vorn, Zeilen von oben: nüchtern, Kaigold, Roter Priel, Hafennebel, Leuchtstaub, Mondflut](rausch-gang.jpg)
+
+![Sicht unter Seeruh, Windstille und Tiefblau](rausch-schmerzmittel.jpg)
 
 ## Verlauf
 
@@ -26,7 +31,7 @@ Zu Fuß schwankt der Körper bis zu zehn Zentimeter um seinen Weg. Position, Kol
 
 ## Aufbau
 
-- [catalog.lua](../games/linden/influence/catalog.lua) enthält alle Werte für Gang, Körper und Sicht. Der letzte Eintrag beschreibt den Gang bei [Verletzungen](waffen.md#was-ein-treffer-bewirkt). Die Reihenfolge der Einträge geht über das Netz. Neue Einträge gehören deshalb ans Ende.
+- [catalog.lua](../games/linden/influence/catalog.lua) enthält alle Werte für Gang, Körper und Sicht. Der sechste Eintrag beschreibt den Gang bei [Verletzungen](waffen.md#was-ein-treffer-bewirkt). Die Reihenfolge der Einträge geht über das Netz. Neue Einträge gehören deshalb ans Ende. Mehr als neun passen nicht in das Zeichen, das sich Rausch und Gangstil beim [Tauchen](tauchen.md) teilen.
 - [init.lua](../games/linden/influence/init.lua) entscheidet auf dem Server, ob ein Rausch sichtbar ist, und blendet ihn auf dem Client ein und aus.
 - [stagger.lua](../games/linden/influence/stagger.lua) lässt den Körper schwanken. Die Schrittwerte mischt [tempo.lua](../games/linden/character/animation/tempo.lua) in den gewählten Gangstil.
 - [vision.lua](../games/linden/influence/vision.lua) übergibt die Sicht der eigenen Figur für ein Bild an `renderer:trance`. [post_trance.glsl](../shaders/post_trance.glsl) rechnet sie im vorhandenen Nachbearbeitungsschritt mit. Nüchtern entfällt der Aufruf.

@@ -16,12 +16,14 @@ local notes = {
     drawn = "In der Hand · Rechte Maustaste heben, linke angreifen", holstered = "Weggesteckt",
     unhurt = "Keine Verletzung · Artikel behalten", tending = "Behandlung wirkt noch · Artikel behalten",
     tended = "Versorgt · Heilt jetzt schneller", bleeding = "Blutet noch · Erst verbinden",
+    eased = "Die Schmerzen lassen nach", cleared = "Heilt jetzt auch ohne Klinik aus",
+    needless = "Hilft hier nicht · Artikel behalten", redeem = "In einer Apotheke einlösen",
     clinic = "Das muss die Klinik versorgen",
     unarmed = "Keine Waffe auf der Schnellleiste",
     bandaging = "Bleib stehen", others = "An einer bewusstlosen Person mit F",
 }
 local raise = "In der Hand · LT heben, RT angreifen"
-local settled = {used = true, tended = true, drawn = true, holstered = true, bandaging = true}
+local settled = {used = true, tended = true, eased = true, cleared = true, drawn = true, holstered = true, bandaging = true}
 
 function Hotbar.row(state, x, y, width, height, gap)
     local step = (width + gap) / Slots.keys

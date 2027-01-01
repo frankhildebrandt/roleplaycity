@@ -210,7 +210,9 @@ function Hud:present(view, time)
     local bag = not (rental or assistance) and require("games.linden.ground.prompt")(view, self.fonts)
     local vehicle = not (assistance or bag) and require("games.linden.vehicles.prompt")(view, self.fonts)
     if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag) then
-        require("games.linden.economy.prompt")(view, self.fonts)
+        if not require("games.linden.economy.prompt")(view, self.fonts) then
+            require("games.linden.doors.prompt")(view, self.fonts)
+        end
     end
     require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then

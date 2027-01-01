@@ -28,6 +28,7 @@
 • Mit **F** untersuchst du Verletzte, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben.
 • Verband und Wundsalbe gibt es in zwei neuen Apotheken: **Lindwurm** am Nordwall in Lindenholm und **Tansy Drugs** in der Civic Avenue in Klint.
 • An beiden Krankenhäusern steht ein Rettungswagen mit Martinshorn und Trage.
+• Die Klinik stellt Rezepte für Antibiotikum und vier Schmerzmittel aus, beide Apotheken lösen sie ein. Nachts von 22 bis 6 Uhr verkaufen sie durch eine Klappe an der Fassade.
 • Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
 
 **Tanzen, Sitzen, Liegen**

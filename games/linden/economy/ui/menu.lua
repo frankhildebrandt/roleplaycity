@@ -91,7 +91,7 @@ local function stowed(ui, r, add)
     if r.key and r.kind ~= "ground" and ui:root(r) ~= "ground" then
         add("Auf den Boden legen", function() ui:send(("lay %s %d"):format(r.kind, r.slot)) end)
     end
-    if own and Pawn.open(ui.here) then
+    if own and Pawn.open(ui.here) and Pawn.price(r.id) > 0 then
         add("Verkaufen · " .. Money.format(Pawn.price(r.id)), function()
             ui:send(("pawn %s %d"):format(r.kind, r.slot))
         end)

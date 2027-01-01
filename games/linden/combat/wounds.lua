@@ -14,18 +14,23 @@ function Wounds.vulnerable(player)
         and not state.ragdoll and not state.car and not state.depth
 end
 
+-- Painkillers hide one or two levels of an injury. The wound below them stays.
+local function pain(player)
+    return (player.wounds or 0) - (player.relief and player.relief.levels * (Wounds.severe - Wounds.hurt) or 0)
+end
+
 function Wounds.speed(player)
-    local wounds = player.wounds or 0
+    local wounds = pain(player)
     return wounds >= Wounds.severe and 1.55 or wounds >= Wounds.hurt and 3.25 or 7.6
 end
 
 -- An injury hides an intoxication, which goes on below it.
 function Wounds.visible(player)
-    return (player.wounds or 0) >= Wounds.hurt and Hurt.index or nil
+    return pain(player) >= Wounds.hurt and Hurt.index or nil
 end
 
 function Wounds.cure(player)
-    player.wounds, player.injury, player.remedy = nil, nil, nil
+    player.wounds, player.injury, player.remedy, player.relief = nil, nil, nil, nil
 end
 
 -- Wounds live as long as the connection. Only the unconsciousness itself is part of the profile. Nothing heals while it
@@ -33,6 +38,7 @@ end
 function Wounds.heal(player)
     local wounds, injury = player.wounds, player.injury
     if not wounds then return end
+    Care.ease(player)
     local floor, times = 0, 1
     if injury then
         if injury.bleeding then
@@ -83,9 +89,9 @@ local function mark(victim, kind)
     if kind ~= "blow" then injury.bleeding, injury.dressed = Wounds.bleeding, nil end
 end
 
--- Every new injury wipes off the salve.
+-- Every new injury wipes off the salve and is stronger than any painkiller.
 function Wounds.inflict(exchange, victim, damage, kind)
-    victim.remedy = nil
+    victim.remedy, victim.relief = nil, nil
     mark(victim, kind)
     victim.wounds = min(Wounds.limit, max(0, victim.wounds or 0) + damage)
     if victim.wounds >= Wounds.limit then return collapse(exchange, victim) end
