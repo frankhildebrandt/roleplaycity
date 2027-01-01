@@ -1,10 +1,10 @@
 # Luv S, Vesper und Förde auf Lindenholm
 
-Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen aus Lua-Geometrie.
+Die drei Modelle stammen von zwei fiktiven Inselherstellern. Für alle gilt die [gemeinsame Fahrzeugsteuerung](autos.md). Der Luv S entsteht im [Karosseriebau](karosserie.md) aus seiner eigenen [Modelldatei](../games/linden/vehicles/coachwork/models/luv.lua). Die Angaben zu Radläufen, Innenraum, Lack und Detailstufen weiter unten gelten für Vesper und Förde.
 
 | Modell | Bauform | Erkennungsmerkmale |
 | --- | --- | --- |
-| Reetwerft Luv S | Sportlicher Kleinwagen | Zwei lange Türen, ansteigende Scheinwerfer, kurzes Kontrastdach mit Spoiler und zwei Endrohre |
+| Reetwerft Luv S | Sportlicher Kleinwagen | Zwei lange Türen, vier runde Lampen in schwarzer Maske, umlaufendes schwarzes Band, Kontrastdach mit Blende über der schrägen Heckscheibe und zwei Endrohre |
 | Sielwerk Vesper | Stufenhecklimousine | Gewölbter Dachbogen, flache Heckscheibe, eigener Kofferraumdeckel und durchgehendes Leuchtenband |
 | Sielwerk Förde | Großer Kombi | Durchgezogene Schulterkante, hoher Dachabschluss mit Reling, drittes Seitenfenster und Leuchten an den hinteren Dachsäulen |
 
@@ -14,13 +14,13 @@ Der Luv S trägt die Reetgarbe der Reetwerft, Vesper und Förde das Deichsiel vo
 
 Alle Maße stehen in Metern. Die Länge und Breite sind die vollen Kollisionsmaße einschließlich der Außenspiegel. Der Ursprung liegt auf der Fahrbahn zwischen den Achsen. Die Fahrzeugfront zeigt nach −Z.
 
-| Eintrag | Länge × Breite × Höhe | Radstand | Spurweite | Reifenradius |
+| Modell | Länge × Breite × Höhe | Radstand | Spurweite | Reifenradius |
 | --- | --- | --- | --- | --- |
-| `compact` | 3,92 × 2,04 × 1,55 | 2,48 | 1,508 | 0,320 |
-| `sedan` | 4,78 × 2,16 × 1,54 | 2,87 | 1,606 | 0,347 |
-| `wagon` | 4,98 × 2,20 × 1,70 | 2,96 | 1,648 | 0,360 |
+| Luv S | 3,92 × 2,04 × 1,55 | 2,48 | 1,508 | 0,320 |
+| Vesper | 4,78 × 2,16 × 1,54 | 2,87 | 1,606 | 0,347 |
+| Förde | 4,98 × 2,20 × 1,70 | 2,96 | 1,648 | 0,360 |
 
-Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Bei allen drei Modellen bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
+Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Bei beiden Modellen bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
 
 Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersitze, Rückbank, Mittelkonsole, Armaturenbrett und Lenksäule. Die Fahrerposition liegt links vorn. `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
 
@@ -37,7 +37,7 @@ Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersit
 Für einen einzelnen Aufbau lassen sich Hauptlack und Akzentfarbe überschreiben. Ohne Farbangaben gelten `paint` und `accent` des jeweiligen Modells. Die optionalen Zierstreifen am Schweller lassen die Fläche für die Türbeschriftung frei.
 
 ```lua
-local car = require("games.linden.vehicles.touring").compact
+local car = require("games.linden.vehicles.touring").sedan
 local g = Geometry.new()
 car.build(g, 0, 0xeda839, 0x243037)
 g:smooth(car.smooth)
@@ -50,7 +50,6 @@ Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radl�
 
 | Modell | Glättung | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: | ---: |
-| Luv S | 34° | 4.748 | 1.148 | 144 |
 | Vesper | 38° | 4.648 | 1.108 | 132 |
 | Förde | 26° | 4.260 | 1.188 | 140 |
 

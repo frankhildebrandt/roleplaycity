@@ -3,6 +3,7 @@ local Path = require("games.linden.klint.beach.path")
 local Site = require("games.linden.klint.beach.site")
 local Boards = require("games.linden.klint.beach.boards")
 local Props = require("games.linden.klint.beach.props")
+local Life = require("games.linden.klint.beach.life")
 local Bar = require("games.linden.klint.beach.bar")
 local Pavement = require("games.linden.klint.lanes.height")
 local Frame = require("games.linden.scenery.city.frame")
@@ -46,6 +47,7 @@ end
 
 function Beach.populate(cell)
     for _,box in ipairs(solids:at(cell.x+tile/2,cell.z+tile/2) or {}) do cell.solids[#cell.solids+1] = box end
+    Life.populate(cell)
     if not near(cell) then return end
     cell.venues = cell.venues or {}
     local a = Site.area
@@ -68,6 +70,7 @@ function Beach.surface(x,z)
 end
 
 function Beach.draw(g,cell,detail)
+    Life.draw(g,cell,detail)
     if not near(cell) then return end
     local function inside(x,z) return within(cell,x,z) end
     local base = detail==3 and horizon or cell

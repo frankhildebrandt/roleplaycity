@@ -2,14 +2,18 @@ local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
 local Planting = require("games.linden.klint.planting")
 local curb = require("games.linden.klint.furniture.curb")
+local avenue = require("games.linden.klint.furniture.avenue")
 local doorstep = require("games.linden.klint.homes.doorstep")
 local City = require("games.linden.scenery.city.fixtures")
 local Local = require("games.linden.klint.furniture.fixtures")
 local Scenes = require("games.linden.klint.furniture.scenes")
+local Refuse = require("games.linden.klint.furniture.refuse")
+local Yard = require("games.linden.klint.furniture.yard")
+local alley = require("games.linden.klint.wear.alley")
 local Walk = require("games.linden.klint.sidewalk")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
-local Furniture = {}
+local Furniture = {lights=Yard.lights}
 local Profile = require("games.linden.klint.lanes.profile")
 local abs = math.abs
 local aisle = Profile.wall-Profile.slab+0.05
@@ -48,7 +52,7 @@ end
 
 -- Set each piece against the facade, on the sloping apron, and keep group arrival points clear.
 local function add(cell, b, kind, u, rear)
-    local model = Local[kind] or City[kind] or Scenes[kind]
+    local model = Local[kind] or City[kind] or Scenes[kind] or Refuse[kind] or Yard.models[kind]
     local w,d,h = unpack(model)
     if not rear and Furniture.acrossShutter(b,u,w) then return end
     local sign = rear and -b.facing or b.facing
@@ -76,6 +80,7 @@ local function add(cell, b, kind, u, rear)
     if kind=="trough" then item.style=b.style end
     cell.furniture[#cell.furniture+1] = item
     cell.solids[#cell.solids+1] = item
+    return item
 end
 
 -- Keep the aisle free between each new display and the back of a bus shelter.
@@ -135,11 +140,13 @@ function Furniture.populate(cell)
             add(cell,b,b.seed%2 == 0 and "cycles" or "freight",-side,true)
             add(cell,b,style == "mill" and "scrap" or "dumpster",side,true)
         end
+        Yard.populate(cell,b,sign,add)
         if b.w > 24 then
             add(cell,b,b.seed%3 == 0 and "hydrant" or "bike",-sign*6.65)
         end
         curb(cell,b,Furniture.acrossShutter)
     end
+    avenue(cell)
 end
 
 local function wear(k,cell)
@@ -164,6 +171,7 @@ function Furniture.draw(g,cell,detail)
             if detail==0 and item.y==0 then Planting.yard(k,item) end
         end
     end
+    alley(g,cell,detail)
     if detail == 0 then
         wear(Frame.new(g,cell,{x=cell.x,y=0,z=cell.z,yaw=0},detail),cell)
     end

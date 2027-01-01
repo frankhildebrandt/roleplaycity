@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.motors.marks")
+local flanks = require("games.linden.klint.motors.flanks")
 local fronts = require("games.linden.klint.motors.fronts")
 local iron,steel = M.iron+0x282f32,M.iron+0x707a7b
 local panel,glass = M.plaster+0xd8d7cb,M.pane+0xa0c7d1
@@ -99,6 +100,7 @@ return function(b,p)
         b:wall(s*22.1,height/2,z,3.8,height,0.32,color)
     end
     reveal(b,0,z,2.4,2.65,color,"entry")
+    flanks(b,p,color)
     fascia(b,p)
     roof(b,p)
     office(b,p)

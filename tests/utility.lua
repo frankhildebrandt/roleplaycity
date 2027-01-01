@@ -57,7 +57,7 @@ local function cabin(g, car)
     end
 end
 
-for _, id in ipairs({"suv", "pickup", "minivan"}) do
+for _, id in ipairs({"pickup", "minivan"}) do
     local car = assert(cars[id])
     local counts = {}
     for level = 0, 2 do

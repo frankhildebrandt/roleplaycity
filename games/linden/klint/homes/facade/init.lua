@@ -18,6 +18,13 @@ function Facade.lights(renderer,cell,power)
     for _,b in ipairs(cell.homes or {}) do Portal.lights(renderer,b,power) end
 end
 
+-- The number lies close on the plate of its portal. The glass lobby of the hotel has none, so there it stands on the
+-- wall beside the panes.
+local function place(b,d)
+    if b.site.facade=="layover" then return d.x+d.wide/2+0.25,d.z+0.015 end
+    return d.x+d.width/2+0.15,d.z+(b.layout=="villa" and 0.175 or 0.21)
+end
+
 -- The number of the street address, small beside the front door.
 function Facade.label(fonts,cell)
     for _,b in ipairs(cell.homes or {}) do
@@ -25,8 +32,7 @@ function Facade.label(fonts,cell)
         if b.name then Lodge.label(fonts,b,b.heights[b.top]+b.pitch) end
         for i,d in ipairs(b.plans[0].doors) do
             if d.street and d.z>0 then
-                local u = d.x+(d.width/2+0.15)
-                local x,z = b:point(u,d.z+(b.porch and 0.31 or 0.21))
+                local x,z = b:point(place(b,d))
                 local number = b.address:match("^%d+")..(b.type=="semi" and string.char(96+(d.unit and d.unit.label:byte()-64 or i)) or "")
                 fonts.bold:sign(number,x,b.y+b.heights[0]+1.72,z,0.15,b.yaw,0xe9dcc0,0.02)
             end

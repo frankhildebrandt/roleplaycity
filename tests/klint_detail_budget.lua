@@ -75,8 +75,8 @@ local function budget(name,draw,peak,limits)
     print(("Klint · %s · LOD 0–3 · %s triangles"):format(name,table.concat(total,", ")))
 end
 
-budget("streets",Street.draw,3500,{565000,355000,94000,45000})
+budget("streets",Street.draw,3600,{565000,370000,94000,45000})
 budget("quarters",frontages,5000,{47100,15600,0,0})
-budget("freight",freight,40500,{121400,47500,7900,6300})
-budget("shipyard",Shipyard.draw,18000,{70000,38000,9300,6100})
-budget("motors",Motors.draw,80000,{180000,60000,15000,9500})
+budget("freight",freight,40500,{140000,54000,12600,10400})
+budget("shipyard",Shipyard.draw,18000,{92000,49000,13500,10000})
+budget("motors",Motors.draw,80000,{182000,61000,15500,9500})

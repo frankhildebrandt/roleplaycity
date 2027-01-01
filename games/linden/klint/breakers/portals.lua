@@ -5,7 +5,7 @@ local Masonry = require("games.linden.klint.breakers.masonry")
 local Portals = {}
 local horizon = {x=0,z=0}
 local owners,solids = Buckets.new(48),Buckets.new(48)
-local ink = 0x3a3128
+local ink,flank = 0x241d16,0xa08c69
 
 local function solid(b,y,h)
     local box = {x=b.x,y=y,z=b.z,w=b.w,h=h,d=b.d,cos=b.cos,sin=b.sin,volume=true}
@@ -47,7 +47,7 @@ local function stone(k,p)
     Masonry.wall(k,p.w,p.h,p.d,0xe5d8be)
     if k.detail>1 then return end
     k:box(0,0.3,p.d/2+0.012,p.w-0.5,0.03,0.024,Masonry.brass)
-    for s=-1,1,2 do k:box(s*1.1,0.06,p.d/2+0.4,0.24,0.12,0.14,Masonry.lamp) end
+    for s=-1,1,2 do k:box(s*1.6,0.06,p.d/2+0.4,0.24,0.12,0.14,Masonry.lamp) end
 end
 
 function Portals.draw(g,cell,detail)
@@ -57,13 +57,21 @@ function Portals.draw(g,cell,detail)
     end
 end
 
+-- Cast letters stand out from the wall. Their flanks catch the light, the face stays dark.
+local function raised(fonts,p,y,out,size)
+    for i,color in ipairs({flank,flank,ink}) do
+        local v = out+0.016+(i-1)*size*0.022
+        fonts.serif:sign(p.name,p.x+v*p.sin,y,p.z+v*p.cos,size,p.yaw,color,0.02)
+    end
+end
+
 -- The name stands once, towards the visitors who arrive.
 function Portals.label(fonts,cell)
     for _,p in ipairs(cell.portals or {}) do
         local kind = p.kind
-        local y = kind and (kind.top+kind.spring+kind.rise+kind.text*0.7)/2-kind.text*0.32 or 0.56
-        local out = (kind and kind.depth or p.d)/2+0.016
-        fonts.serif:sign(p.name,p.x+out*p.sin,y,p.z+out*p.cos,kind and kind.text or 0.44,p.yaw,ink,0.02)
+        if kind then
+            raised(fonts,p,(kind.top+kind.spring+kind.rise+kind.ring)/2-kind.text*0.32,kind.depth/2,kind.text)
+        else raised(fonts,p,0.66,p.d/2,0.7) end
     end
 end
 

@@ -12,7 +12,7 @@ local louvres = M.iron+0x2c3134
 -- Lower levels draw one wide window where the others have several narrow ones.
 local plain = setmetatable({},{__mode="k"})
 local function measures(k,style)
-    if k.detail<2 or k.b.fine then return style end
+    if k.detail<3 or k.b.fine then return style end
     if not plain[style] then plain[style] = setmetatable({pitch=style.pitch*(style.group and 3 or 1.5),group=style.group and 1,every=1,
         bar=0},{__index=style}) end
     return plain[style]
@@ -24,7 +24,7 @@ local function picker(k,side,low,height,style)
     local b,known,rows = k.b,{},{}
     local seed,base = b.seed+side*43+math.floor(low),math.floor(low/style.rise+0.5)
     local guests = b.frontage and b.frontage.kind=="hotel"
-    local plan = (k.detail<2 or b.fine) and Rooms.plan(b)
+    local plan = (k.detail<3 or b.fine) and Rooms.plan(b)
     local plant = style.plant~=false and height>55 and math.floor(height/style.rise*0.62)
     return function(floor,bay)
         if floor==plant then return louvres end

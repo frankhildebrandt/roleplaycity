@@ -245,7 +245,7 @@ include(cmake/launcher.cmake)
 
 foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
               world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
-              klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
+              klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
               protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
@@ -270,7 +270,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               duty
               movable duty_rooms duty_looks permissions admin.ui
               touring utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
-              vehicle_power suspension vehicle_damage instruments stations
+              vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
               grime
@@ -292,7 +292,7 @@ add_test(NAME textile_lua COMMAND roleplaycity test textile)
 set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
+                     klint klint_skyline klint_downpipes doors coastline traces stege inselgut gardens alleys motel
                      headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)

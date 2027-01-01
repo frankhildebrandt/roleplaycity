@@ -5,7 +5,7 @@ local Facade = require("games.linden.klint.kcpd.facade")
 local Shell = {}
 local Stairs = require("games.linden.klint.kcpd.stairs")
 local stone,navy,gold = M.concrete+0xb6aea0,0x182d3e,0xb59961
-local window,iron,light = M.pane+0xe1ecf0,M.iron+0x293740,0x01ffe3b9
+local window,iron,light = M.pane+0xe1ecf0,M.iron+0x293740,0x18ffe3b9
 local smoked, mist = require("games.linden.klint.kcpd.lobby.fittings").smoked, M.pane+0xbccbd1
 local obsidian = M.glass+0x101920
 local cut = Site.setback
@@ -39,7 +39,7 @@ local function terrace(b)
         end
         for _,z in ipairs({1,49}) do
             b:box(s*7,0.245,z-0.296,3.36,0.052,0.028,light)
-            b:light(s*7,0.78,z,5.2,0xffdbaf,0.86)
+            b:lamp(s*7,0.78,z,5.2,0xffdbaf,0.86)
             b:wall(s*7,0.22,z,3.8,0.44,0.57,iron)
             for i=-2,2 do b:box(s*7,0.46,z+i*0.123,3.88,0.078,0.111,M.planks+0x865638) end
         end
@@ -84,17 +84,17 @@ function Shell.build(b,n)
             for i=0,2 do
                 local x = side*(6+i*5.82)
                 if i>0 then b:box(x,2.1,0,0.5,4.2,0.48,stone) end
-                b:light(x,2.2,-0.94,5.5,0xffe6bd,0.98)
+                b:lamp(x,2.2,-0.94,5.5,0xffe6bd,0.98)
                 if i<2 then
                     b:box(x+side*2.91,0.24,0.86,5.23,0.12,1.37,M.soil+0x423e32)
                     for j=1,3 do b:prop("krankenhaus_gruenpflanze",x+side*(1.44*j),0.86,0,0.29) end
                 end
             end
         end
-        b:light(0,6.65,-2.14,5.5,0xffdb9c,1.7)
+        b:lamp(0,6.65,-2.14,5.5,0xffdb9c,1.7)
         b:light(0,2.95,6.23,7,0xffedda,0.95)
         b:sign("KLINT CITY POLICE DEPARTMENT",0,3.81,-2.14,0.337,180,0xffe6bc)
-        for _,p in ipairs(canopy) do b:light(p[1],3.12,-1.02,4,0xffdfac,0.73*p[2]) end
+        for _,p in ipairs(canopy) do b:lamp(p[1],3.12,-1.02,4,0xffdfac,0.73*p[2]) end
     elseif n==2 then terrace(b)
     elseif n==6 then require("games.linden.klint.kcpd.skydeck")(b,edge)
     elseif n==3 then
@@ -108,10 +108,10 @@ function Shell.build(b,n)
                 b:post(x,0.89,z,0.21,0.13,light)
                 b:post(x,1.02,z,0.26,0.055,navy)
                 b:solid(x,0.54,z,0.22,1.08,0.22)
-                b:light(x,1.36,z,7.8,0xffe6bf,1.38)
+                b:lamp(x,1.36,z,7.8,0xffe6bf,1.38)
             end
         end
-        for _,z in ipairs({11,37}) do b:light(0,2.8,z,10,0xc3e6ee,0.96) end
+        for _,z in ipairs({11,37}) do b:lamp(0,2.8,z,10,0xc3e6ee,0.96) end
         b:sign("K C P D",0,-0.6,2.79,0.84,180,0xffe6bc)
         b:sign("ROOF   /   KCPD",0,2.38,24.09,0.219,0)
     end
@@ -241,7 +241,7 @@ function Shell.draw(k)
         local angle = j*360/64
         local p = roof:at(0,0,0,angle)
         p:box(0,0.044,6.37,0.646,0.018,0.32,0xf2bc59)
-        if j%4==0 then p:post(0,0.035,7.05,0.11,0.075,0x018affe1) end
+        if j%4==0 then p:post(0,0.035,7.05,0.11,0.075,0x188affe1) end
     end
     for s=-1,1,2 do roof:box(2*s,0.05,0,0.95,0.026,7.34,0xeeeee5) end
     roof:box(0,0.05,0,3.1,0.026,1.05,0xeeeee5)

@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Sites = require("games.linden.klint.civic.sites")
+local Flanks = require("games.linden.klint.civic.flanks")
 local Stairs = require("games.linden.klint.civic.stairs")
 local Shell = {}
 local glass,brass = M.pane+0xd0e1e2,0xd4af70
@@ -67,7 +68,8 @@ function Shell.build(b)
     for side=-1,1,2 do
         endWall(b,side)
         local x = side*(s.w/2-0.14)
-        b:solid(x,pitch/2,0,0.28,pitch,s.d-0.54)
+        local proud = s.rooms=="shelter" and 0 or Flanks.proud
+        b:solid(x+side*proud/2,pitch/2,0,0.28+proud,pitch,s.d-0.54)
         b:box(x,(0.68+ceiling)/2,0,0.28,ceiling-0.68,s.d-0.54,s.stone)
         b:box(x,0.34,0,0.31,0.68,s.d-0.54,s.trim)
     end
@@ -97,6 +99,7 @@ function Shell.draw(k,s)
             end
         end
     end
+    if s.rooms~="shelter" then Flanks.draw(k,s) end
     local front = k:at(0,0,s.front*s.d/2,s.front==1 and 0 or 180)
     local span = s.rooms=="shelter" and 4.65 or 8
     front:box(0,3.37,0.74,span,0.79,1.84,s.trim)

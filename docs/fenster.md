@@ -39,6 +39,13 @@ dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel,
 das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
 zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
 
+## Mittlere Entfernung
+
+Die dritte Detailstufe behält die Achsen, Zimmer, Pfeiler, Gurte und Fensterbänke der nahen Häuser, damit sich beim
+Wechsel keine Fenster verschieben. Jeder Stein verliert dort nur die Flächen, die man von der Straße nicht sieht: Ein
+Pfeiler behält Stirn und Flanken, ein Gurt Stirn und Unterseite. Das spart gegenüber einem Quader mindestens die Hälfte
+der Dreiecke, und die dunkle Unterseite hält die Wand auch unter Wolken plastisch.
+
 ## Skyline
 
 Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,

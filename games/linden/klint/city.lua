@@ -43,11 +43,13 @@ end
 
 function City.lights(renderer, cell, power)
     Projects.lights(renderer,cell,power)
-    KCPD.lights(renderer,cell)
+    KCPD.lights(renderer,cell,power)
     for _,b in ipairs(cell.oldtown or {}) do
         if b.interior then b.interior.lights(renderer) end
     end
     Transit.lights(renderer,cell,power)
+    Freight.lights(renderer,cell,power)
+    Shipyard.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
@@ -55,6 +57,8 @@ function City.lights(renderer, cell, power)
     Highway.lights(renderer,cell,power)
     Arcade.lights(renderer,cell,power)
     Street.lights(renderer,cell,power)
+    Furniture.lights(renderer,cell,power)
+    Construction.lights(renderer,cell,power)
     Lanes.lights(renderer,cell,power)
     HouseLamps.lights(renderer,cell,power)
     OldLamps.lights(renderer,cell,power)
@@ -232,6 +236,7 @@ function City.draw(g, cell, detail)
     Bridges.draw(g,cell,detail)
     Trees.draw(g,cell,detail)
     Street.draw(g,cell,detail)
+    Construction.shed(g,cell,detail)
     if cell.freight then return Freight.draw(g,cell,detail) end
     if cell.style == "park" then return Park.draw(g,cell,detail) end
     if cell.furniture and detail < 3 then Furniture.draw(g,cell,detail) end

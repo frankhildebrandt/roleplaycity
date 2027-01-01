@@ -1,5 +1,5 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
-local rubber, chrome, amber = 0x1d2427, 0x3dd9dedd, 0xe58420
+local rubber, chrome, steel, amber, clear = 0x1d2427, 0x3dd9dedd, 0x8f9a9d, 0xe58420, 0x3dd6e0e2
 -- Bumpers follow the plan around the corners and taper off towards the wheels.
 local Bumper = {}
 
@@ -21,16 +21,29 @@ local function stations(body, sign)
     end
     local flat, start = hull:across(sign, hull.flat), sign < 0 and hull.fore or hull.aft
     local finish = sign < 0 and s.front or s.rear
-    add(hull:across(sign, 0), flat, body:steps(4, 1))
+    local middle = s.skid and hull:across(sign, s.skid)
+    if middle then add(hull:across(sign, 0), middle, body:steps(2, 1)) end
+    add(middle or hull:across(sign, 0), flat, body:steps(middle and 3 or 4, 1))
     add(flat, start, body:steps(5, 2))
     add(start, finish, body:steps(3, 1))
     list[#list+1] = finish
-    return list
+    return list, body:steps(2, 1)
+end
+
+-- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance, "skid"
+-- names another colour for the middle of the car.
+local function shaped(body, face)
+    local rows, colors = {}, {paint = body.paint, rubber = rubber, steel = steel}
+    for _, p in ipairs(face) do
+        if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = colors[p.skid]} end
+    end
+    return rows
 end
 
 -- The cross section from the lower to the upper edge: height, distance behind the face and the colour up to the next.
 local function section(body)
     local s = body.shape.bumper
+    if s.face then return shaped(body, s.face) end
     local low, high, middle = s.low, s.high, (s.low+s.high)/2
     if not body.near then return {{low,0.12,rubber}, {low,0.01,rubber}, {high,0.01,rubber}, {high,0.12}} end
     return {{low,0.12,rubber}, {low,0.022,rubber}, {low+0.006,0.007,rubber}, {low+0.02,0,rubber}, {middle-0.012,0,chrome},
@@ -41,22 +54,25 @@ end
 function Bumper.build(body)
     local profile, hull = section(body), body.hull
     for sign = -1, 1, 2 do
-        local rows, list = {}, stations(body, sign)
+        local rows, list, skid = {}, stations(body, sign)
         for i, u in ipairs(list) do
             rows[i] = {}
             for k, p in ipairs(profile) do
                 rows[i][k] = Bumper.at(hull, u, p[1], i == #list and math.max(p[2], 0.012) or p[2])
             end
         end
-        body:grid(rows, function(_, k) return profile[k][3] end, sign > 0)
-        body:fill(rows[#rows], rubber, sign < 0)
+        body:grid(rows, function(i, k) return i <= skid and profile[k].skid or profile[k][3] end, sign > 0)
+        body:fill(rows[#rows], profile[1][3], sign < 0)
     end
-    if body.near then Bumper.indicator(body) end
+    if not body.near then return end
+    local s = body.shape.bumper
+    Bumper.lamp(body, s.indicator, amber)
+    if s.fog then Bumper.lamp(body, s.fog, clear) end
 end
 
--- The front indicators lie in the face of the bumper.
-function Bumper.indicator(body)
-    local b, hull = body.shape.bumper.indicator, body.hull
+-- The front indicators and fog lamps lie in the face of the bumper.
+function Bumper.lamp(body, b, lens)
+    local hull = body.hull
     local function frame(margin, behind, color, inner, depth)
         local outer, face = Ends.box(b[1]-margin, b[2]-margin, b[3]+margin, b[4]+margin), {}
         local rows = {}
@@ -71,7 +87,7 @@ function Bumper.indicator(body)
         body:fill(face, color)
     end
     frame(0.007, 0, rubber, 0.02, -0.006)
-    frame(0, -0.005, amber, 0.04, -0.01)
+    frame(0, -0.005, lens, 0.04, -0.01)
 end
 
 return Bumper

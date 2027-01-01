@@ -99,10 +99,16 @@ local function gantry(k)
             for i = -6,6 do k:box(i*2.28,26,8+2.38*s,0.14,2.8,0.24,iron) end
         end
     end
+    for t = -1,1,2 do k:box(-11.3,10,8+t*4,0.14,0.5,0.7,0x18ffe2b0) end
     k:box(3,28.17,8,5.24,1.43,6.51,iron)
     k:box(3,14,8,1.18,0.76,3.17,ochre)
     k:box(-7,23.36,8,2.54,3.45,3.21,ochre)
     k:box(-7,23.47,8,2.62,1.74,3.27,M.glass+0x344c53)
+end
+
+-- Work lamps on the seaward legs of the gantry light the hull side and the path along the quay.
+function Slip.lights(renderer,x,z,power)
+    renderer:light(x-13.6,8.4,z+8,23,0xffdcae,power*1.5,true)
 end
 
 function Slip.draw(k)

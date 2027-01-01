@@ -14,9 +14,9 @@ local function forecourt(b)
     Parcels.reserve(Infill.plots,Parcels.box(b.x+off*b.sin,b.z+off*b.cos,b.w,3,b.cos,b.sin))
 end
 
--- Level ground continues on all sides of a gate, so no slope buries its walls.
-local function level(box)
-    Parcels.reserve(Infill.plots,Parcels.box(box.x,box.z,box.w+6,box.d+6,box.cos,box.sin))
+-- Level ground continues on all sides of a gate, so no slope buries its walls and no tree hides them.
+local function level(box,sight)
+    Parcels.reserve(Infill.plots,Parcels.box(box.x,box.z,box.w+6,box.d+2*sight,box.cos,box.sin))
 end
 
 for _, b in ipairs(Old.houses) do
@@ -31,7 +31,7 @@ for _, b in ipairs(Old.houses) do
 end
 for _, list in ipairs({Gates.list,Gates.signs}) do
     for _, p in ipairs(list) do
-        for _, box in ipairs(p.parts) do level(box) end
+        for _, box in ipairs(p.parts) do level(box,p.kind and p.kind.sight or 3) end
     end
 end
 

@@ -43,16 +43,6 @@ local function model(s)
 end
 
 return {
-    compact = model({
-        name = "Reetwerft Luv S", category = "Kleinwagen", sport = true, smooth = 34,
-        paint = 0xff5d29, accent = 0x222e39, upholstery = 0x4e5e68,
-        halfWidth = 1.02, halfLength = 1.96, height = 1.55, width = 0.87,
-        axle = 1.24, track = 0.754, radius = 0.32,
-        seatX = -0.39, seatY = -0.025, seatZ = 0.185,
-        plateY = 0.426, lightX = 0.566, lightY = 0.612, tailX = 0.578, tailY = 0.748,
-        screen = 1.676, waist = 1.035, pillar = 0.492, quarter = 1.254,
-        roofY = 1.536, roofZ = 0.438, header = -0.251, hatch = 1.237,
-    }),
     sedan = model({
         name = "Sielwerk Vesper", category = "Limousine", smooth = 38,
         paint = 0x36538c, accent = 0xd6c6a9, upholstery = 0xa56646,
