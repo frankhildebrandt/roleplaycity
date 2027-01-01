@@ -93,6 +93,13 @@ function Doors.lock(world, player, players, radius)
     return true
 end
 
+-- The pocket between the open leaf and the wall beside its hinge.
+local function behindLeaf(door, x, z)
+    if not door.single or door.swing == 0 then return false end
+    local u, v = localPoint(door, x, z)
+    return u * door.leaves[1].side > 0 and v * door.swing > 0 and v * door.swing < door.depth + 0.3
+end
+
 -- Whoever uses a door steps out of its way. Everybody else keeps it from moving.
 local function makeRoom(world, player, players, door, radius)
     if not door.leaves or not occupied(door, players, radius) then return true, players end
@@ -103,7 +110,8 @@ local function makeRoom(world, player, players, door, radius)
     if occupied(door, others, radius) then return false end
     local plan = Aside.plan(world, player, radius,
         function(x, z) return select(2, localPoint(door, x, z)) > 0 end,
-        function(x, z) return inSweep(door, x, z, radius) end)
+        function(x, z) return inSweep(door, x, z, radius) end,
+        function(x, z) return behindLeaf(door, x, z) end)
     return plan ~= nil, others, plan
 end
 
