@@ -1,6 +1,6 @@
 local found = false
 local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach", "klint_tides", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos", "photo_optics", "photo_controls", "photo_filters",
-                "klint_apron", "klint_truss", "klint_detail_budget", "klint_cladding", "klint_skyline", "klint_eaves", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.plates", "klint_homes.gutters", "klint_homes.corners", "klint_homes.frames", "klint_collision", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "klint_homes.landings", "glide", "camera_room", "climbing", "slopes", "street_lights", "klint_entrances", "klint_gateway",
+                "klint_apron", "klint_truss", "klint_detail_budget", "klint_cladding", "klint_skyline", "klint_eaves", "klint_roofs", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.plates", "klint_homes.gutters", "klint_homes.corners", "klint_homes.frames", "klint_collision", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "klint_homes.landings", "glide", "camera_room", "climbing", "slopes", "street_lights", "klint_entrances", "klint_gateway",
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "kneipe_tresen", "kneipe_pils",
                 "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
@@ -26,7 +26,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "spatial", "muffling", "radio", "intercom",
                 "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "labor",
-                "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",
+                "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "pause", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
                 "tattoos",

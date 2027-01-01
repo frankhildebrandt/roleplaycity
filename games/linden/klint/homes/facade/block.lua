@@ -9,6 +9,7 @@ local Portal = require("games.linden.klint.homes.facade.portal")
 local Shops = require("games.linden.klint.houses.shops")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
+local Terrace = require("games.linden.klint.rooftops.terrace")
 local Wall = require("games.linden.scenery.buildings.wall")
 local frontage = require("games.linden.klint.homes.frontage")
 local roof = require("games.linden.klint.houses.roofs")
@@ -71,7 +72,7 @@ function Block.draw(g,origin,b,detail)
     local deck = b.storeys[b.top].open and b.top
     if deck then Slab.draw(k,b,deck,0,top+0.18,0,w+0.46,0.39,d+0.46,slate)
     else k:box(0,top+0.195,0,w+0.46,0.39,d+0.46,slate) end
-    if not deck then roof(k,h,color) end
+    if deck then Terrace.draw(k,b,color) else roof(k,h,color) end
     if detail<3 then
         for n=1,b.top do Deck.draw(k,b,n,n==deck and scheme.base) end
         if deck then Deck.heads(k,b,deck,color) end

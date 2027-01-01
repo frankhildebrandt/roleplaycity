@@ -4,7 +4,7 @@ local bounds = require("games.linden.klint.plan").bounds
 local world = require("engine.world").new(require("games.linden").layout)
 local abs,max = math.abs,math.max
 local function ignore() end
-local house = {triangle=ignore,wallUV=ignore,oval=ignore,hem=ignore,flag=ignore,sheet=ignore,joint=ignore}
+local house = {triangle=ignore,wallUV=ignore,oval=ignore,hem=ignore,flag=ignore,sheet=ignore,joint=ignore,plant=ignore,still=ignore}
 local front = {triangle=ignore,oval=ignore}
 local pipes,posts,roofs,site
 local gap,count = math.huge,0

@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local finishes = require("games.linden.klint.airport.terminal.finishes")
+local works = require("games.linden.klint.rooftops.works")
 local concrete,iron = M.exterior(M.concrete)+0xa29d90, M.iron+0x3e4544
 local buff,slate = M.concrete+0xb7b29f, M.concrete+0x53595a
 local ochre,navy = 0xc98b38, 0x182b35
@@ -172,6 +173,7 @@ return function(site)
         for _, x in ipairs({60,84,108}) do
             site.part(roof,x,z,0,24,24)
             site.solid(x,z,24,24,0.7,6.25)
+            site.part(works,x,z,0,23.6,23.6,6.95,x+z,x~=84 and {{x=(x-84)/6,z=0,w=7.4,d=4.8}})
         end
     end
     for _, x in ipairs({56,112}) do

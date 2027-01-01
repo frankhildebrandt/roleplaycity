@@ -32,6 +32,7 @@ local quarters = require("games.linden.klint.quarters")
 local HouseLamps = require("games.linden.klint.houses.lamps")
 local OldLamps = require("games.linden.klint.oldtown.lamps")
 local Hoists = require("games.linden.klint.motors.highside.hoists")
+local board = require("games.linden.klint.rooftops.boards")
 local City = {}
 Projects.load()
 
@@ -197,6 +198,7 @@ function City.populate(cell)
     district(cell)
     for _,b in ipairs(cell.houses) do
         if b.style == "finance" then b.look = District.design(b) end
+        b.board = board(b)
     end
     Blades.populate(cell)
     Transit.populate(cell)

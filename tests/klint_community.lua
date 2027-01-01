@@ -30,6 +30,8 @@ function geometry:triangle() end
 function geometry:tube(x,y,z,u,v,w,r,tip) assert(r>0 and tip>=0) end
 function geometry:oval(x,y,z,rx,ry,rz) assert(rx>0 and ry>0 and rz>0) end
 function geometry:joint() end
+function geometry:plant() end
+function geometry:still() end
 function geometry:hem() end
 function geometry:sheet() end
 function geometry:flag() end
