@@ -332,11 +332,9 @@ void main() {
     if (thick >= 0.0 && !tagged(BLADE)) rgb += diffuse * sunLight * backlight(v, thick);
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
-        // The grain below a thin film blurs the image. Followed point by point it would glitter with single lit windows.
-        float damp = 1.0 - smoothstep(0.50, 0.92, film);
-        vec3 calm = normalize(mix(n, facet, 0.88 * damp));
-        vec3 image = mirror(reflect(-v, calm), calm.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
-        rgb = mix(rgb, image, film * wetFresnel(dot(calm, v)));
+        vec3 ray = reflect(-v, n);
+        vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
+        rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, highlightPower(gloss)) * 0.04;
