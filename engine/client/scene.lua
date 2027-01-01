@@ -27,6 +27,7 @@ function Scene.new(world, style, fonts, loading)
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
         toppled = style.scenery.toppled and style.scenery.toppled.new(),
+        machines = style.scenery.machines and style.scenery.machines.new(),
         belongings = style.scenery.belongings and style.scenery.belongings.new(),
         shadows = Shadows.new(style.shadowSize),
         lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
@@ -126,6 +127,7 @@ function Scene:update(player, actors, time, warmup, defer)
         self.objects:update(point, not warmup)
     end
     if self.toppled then self.toppled:update(self.world, self.tiles, player, time) end
+    if self.machines then self.machines:update(self.world, point, time, self.lod or 1) end
     if not defer then self:stream(point, warmup) end
     if self.still then
         self.still.ready = #self.tiles.queue == 0 and not (self.horizon and self.horizon.required)
@@ -197,10 +199,11 @@ function Scene:scenery(player, camera, reach)
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 
--- Vehicles, people, what they carry and what they have laid down.
+-- Vehicles, machines at work, people, what they carry and what they have laid down.
 function Scene:movers(player, actors, camera, time, shadow)
     local renderer = self.renderer
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod, self.graphics and self.graphics.grime) end
+    if self.machines then self.machines:draw(renderer) end
     -- No snow stays on what somebody carries or has just laid down.
     renderer:weathered(-1, 0, 0)
     if self.belongings then self.belongings:draw(renderer, self.world, camera, self.interior) end

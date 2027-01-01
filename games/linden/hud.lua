@@ -188,6 +188,7 @@ function Hud:present(view, time)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
+        require("games.linden.klint.motors.highside.hoist_prompt")(view, self.fonts)
     end
     local rental = require("games.linden.klint.rental.prompt")(view, self.fonts)
     local assistance = require("games.linden.aid.prompt").draw(view, self.fonts)

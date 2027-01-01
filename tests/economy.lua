@@ -1,6 +1,7 @@
 require("tests.economy.journal")
 require("tests.economy.money")
 require("tests.economy.record")
+require("tests.economy.published")
 require("tests.economy.actions")
 require("tests.economy.slots")
 require("tests.economy.space")

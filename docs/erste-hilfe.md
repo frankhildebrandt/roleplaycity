@@ -15,7 +15,7 @@ Wer bewusstlos am Boden liegt oder verletzt humpelt, braucht Hilfe. Geh nah hera
 | Auf die Trage legen | Klinik im Dienst | 4 s | Eine freie [Trage](#trage) direkt daneben | Hebt eine bewusstlose Person auf die Trage |
 | Wunden versorgen | Klinik im Dienst | 15 s | Nur in einer der beiden Kliniken | Heilt alle Verletzungen |
 
-Ein Schritt, ein Treffer, das Telefon oder ein zweiter Druck auf **F** bricht die Hilfe ab. Ein Verband ist erst verbraucht, wenn er sitzt. Pro Person hilft immer nur eine andere.
+Ein Schritt, ein Treffer, das Telefon oder ein zweiter Druck auf **F** bricht die Hilfe ab. Ein Verband ist erst verbraucht, wenn er sitzt. Er und der Defibrillator zählen überall, wo du sie bei dir trägst: in der Hand, in den Hosentaschen und in Taschen, auch wenn diese in einer anderen Tasche stecken. Hältst du etwas in der Hand, ist es während der Hilfe nicht zu sehen. Pro Person hilft immer nur eine andere.
 
 Der Verband ist danach für alle als weiße Binde am linken Unterarm zu sehen, auch über dem Ärmel. Er verschwindet, sobald die Wunden verheilt sind.
 
@@ -48,7 +48,7 @@ In jedem Rettungswagen liegt eine Trage. Die Klinik im Dienst bedient sie mit **
 3. Bewusstlose untersuchst du mit **F** und wählst **Auf die Trage legen**. Alle anderen legen sich selbst mit **E** darauf.
 4. Mit **E** am Griff schiebst du wieder los. Am Heck des Wagens lädt **E** die Trage samt Person ein.
 
-Beim Schieben gehst du langsamer und drehst dich träger. Türen öffnest du mit **E**, ohne loszulassen. Wer wach auf der Trage liegt, steht mit **E** auf, im Wagen nur im Stand. Wer bewusstlos darauf liegt, wacht nach den [üblichen Fristen](#bewusstlos) dort auf und bleibt liegen.
+Beim Schieben gehst du langsamer und drehst dich träger. Türen öffnest du mit **E**, ohne loszulassen. Zum Ausladen und Schieben brauchst du [beide Hände frei](wirtschaft.md#taschen-und-hände), und unterwegs kannst du nichts in die Hand nehmen. Auf der Trage gibt es nur die Rückenlage. Wer wach auf der Trage liegt, steht mit **E** auf, im Wagen nur im Stand. Wer bewusstlos darauf liegt, wacht nach den [üblichen Fristen](#bewusstlos) dort auf und bleibt liegen.
 
 Eine vergessene Trage steht nach zehn Minuten wieder in ihrem Wagen.
 
@@ -74,7 +74,7 @@ Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Kli
 - Die Haltung beim Helfen nutzt im [Figurenzustand](../games/linden/posture.lua) zwei bisher freie Werte des Felds für Betten und Lasten. Ein Verband teilt sich dort das Zeichen mit dem [Rausch](rausch.md).
 - Die [Trage](../games/linden/aid/litter/init.lua) ist ein Bett auf Rädern. Liegen und Schieben belegen eigene [Nummern](../games/linden/aid/litter/numbers.lua) der vorhandenen Felder für Betten und Lasten, deshalb gelten alle Regeln dafür weiter. Ein [Datensatz](../games/linden/replication/stretchers.lua) geht nur bei Änderungen an die Clients. Wo die Trage gerade rollt, [berechnet](../games/linden/aid/litter/track.lua) jeder selbst.
 - Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Fahrgestell und Fahrerhaus teilt sich der Wagen mit dem [Boddengut 72](fahrzeuge-gewerbe.md).
-- Alles zusammen setzt [Protokoll 47](../engine/protocol.lua) voraus.
+- Alles zusammen setzt [Protokoll 49](../engine/protocol.lua) voraus.
 
 ## Prüfung
 

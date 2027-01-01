@@ -29,6 +29,7 @@ der Nähe nach einem freien Punkt.
 Die **Leertaste** oder **A** am Controller nimmt die nächste Haltung, mit der **Umschalttaste**
 oder **RT** die vorige. Unter **J** und **Haltung** stehen alle zur Auswahl. Was das Bett
 nicht trägt, ist blass und nennt den Grund. **E** und **X** helfen aus jeder Haltung auf.
+Auf einer [Trage](erste-hilfe.md#trage) gibt es nur die Rückenlage.
 
 | ID | Haltung | Braucht | Sonst |
 | --- | --- | --- | --- |

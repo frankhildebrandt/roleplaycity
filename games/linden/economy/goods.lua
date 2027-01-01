@@ -1,4 +1,5 @@
--- Append only. Existing indices identify bag contents, grid positions and shortcuts in saved profiles.
+-- Append only, at the very end of this file. Saved profiles name every article and every bag by its place in this list, so
+-- nothing may ever move to another one.
 local Goods = {
     {id = "water", name = "Mineralwasser", price = 125, grams = 520, h = 2, drink = 42},
     {id = "apple", name = "Apfel", price = 85, grams = 160, food = 12, drink = 5},
@@ -35,7 +36,6 @@ for _, weapon in ipairs({
     Goods[#Goods+1] = weapon
 end
 
--- Saved bags name a good by its place in this list. New ones only ever follow at the end.
 for _, meal in ipairs({
     {id = "burger", name = "Hopper Classic", price = 690, grams = 260, w = 2, food = 44},
     {id = "fries", name = "Pommes", price = 320, grams = 150, food = 22},
@@ -44,22 +44,27 @@ for _, meal in ipairs({
     Goods[#Goods+1] = meal
 end
 
--- First aid. Anybody can put on a bandage, salve speeds up the natural healing for a while, and the defibrillator belongs
--- to the clinic.
+-- Anybody can put on a bandage, and salve speeds up the natural healing for a while.
 for _, article in ipairs({
     {id = "bandage", name = "Verband", price = 1200, grams = 60, stack = true, kind = "Erste Hilfe",
      use = "Sich selbst verbinden"},
     {id = "salve", name = "Wundsalbe", price = 1150, grams = 80, stack = true, use = "Auf die Wunde auftragen",
      care = {times = 2, seconds = 120}},
-    {id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
-     use = "An Bewusstlosen mit F"},
 }) do
     Goods[#Goods+1] = article
 end
 
-for _, bag in ipairs(require("games.linden.economy.luggage")) do
-    Goods[#Goods+1] = bag
+-- These seven bags hold their places. A later one from luggage.lua follows behind everything else.
+local luggage = require("games.linden.economy.luggage")
+for index = 1, 7 do
+    Goods[#Goods+1] = luggage[index]
 end
+
+-- The defibrillator belongs to the clinic.
+Goods[#Goods+1] = {
+    id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
+    use = "An Bewusstlosen mit F",
+}
 
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1

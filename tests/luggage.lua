@@ -30,13 +30,15 @@ function Kit.pack(e, goods)
     return Kit.wear(e, "back", Kit.fill("pack", goods or {}))
 end
 
--- The units of an article in a container without those in the bags inside.
+-- The units of every article in a container without those in the bags inside.
+function Kit.tally(bag)
+    local counts = {}
+    for _, thing in pairs(bag.slots) do counts[thing.id] = (counts[thing.id] or 0) + (thing.count or 1) end
+    return counts
+end
+
 function Kit.count(bag, id)
-    local count = 0
-    for _, thing in pairs(bag.slots) do
-        if thing.id == id then count = count + (thing.count or 1) end
-    end
-    return count
+    return Kit.tally(bag)[id] or 0
 end
 
 -- The name of a container and the first slot with this article, as a request writes them.

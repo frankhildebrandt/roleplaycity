@@ -135,10 +135,12 @@ local function layered(texture, look, targets, animated, upper, under, photoOwne
         cache = setmetatable({}, {__mode = "v"})
         painted[texture] = cache
     end
-    if not cache[key] then
-        cache[key] = lined(texture, silhouette(look, upper, under), targets, animated)
+    local photo = cache[key]
+    if not photo then
+        photo = lined(texture, silhouette(look, upper, under), targets, animated)
+        cache[key] = photo
     end
-    return Photos.use(cache, key, photoOwner)
+    return Photos.use(cache, key, photo, photoOwner)
 end
 
 -- Closed thin fabrics show a softened projection of the layer beneath them.
@@ -146,10 +148,12 @@ function Sheer.fit(slot, worn, look, targets, animated)
     local texture = worn[slot].texture
     if slot == "bra" and Materials.studioCover(look) then
         local key = table.concat({"cover", look.body, look.build, look.fitness, targets.fitKey, look.braChestCover}, ":")
-        if not maps[key] then
-            maps[key] = lined(texture, coverLayers(look), targets, animated)
+        local map = maps[key]
+        if not map then
+            map = lined(texture, coverLayers(look), targets, animated)
+            maps[key] = map
         end
-        return maps[key]
+        return map
     end
     local first = foundation[slot]
     local upper = first and bare(look, 2) or half(look, "bra", "swimTop", 2)

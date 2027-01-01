@@ -50,6 +50,7 @@ local Scenery = {
     wakes = require("games.linden.scenery.wakes"),
     heat = require("games.linden.scenery.heat"),
     moorings = require("games.linden.scenery.coast.moorings"),
+    machines = require("games.linden.klint.motors.highside.hoist_view"),
     precipitation = require("games.linden.scenery.particles"),
     mirrors = require("games.linden.scenery.mirrors"),
     portraits = require("games.linden.scenery.nature.portraits").all,

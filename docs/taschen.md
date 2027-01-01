@@ -6,6 +6,8 @@ Die Dateien unter [games/linden/gear](../games/linden/gear) zeichnen getragene, 
 
 [gear/init.lua](../games/linden/gear/init.lua) trägt in `state.gear = {back = id, hip = id, left = id, right = id}` ein, was eine Figur an den vier Plätzen trägt. Leere Plätze fehlen. Steckt im getragenen Holster eine Pistole, die gerade niemand in der Hand hält, steht in `state.holstered` `"pistol"`. Andere Spieler erfahren damit nur, was sie sehen können. Der übrige Inhalt von Holster und Taschen bleibt beim Server. Die Maße und Preise der Taschen stehen in [luggage.lua](../games/linden/economy/luggage.lua), ihre Modelle und Griffe in [bags.lua](../games/linden/gear/bags.lua).
 
+Gespeicherte Profile nennen jeden Artikel und jede Tasche nach ihrem Platz in [goods.lua](../games/linden/economy/goods.lua). Neue Artikel und neue Taschen kommen deshalb immer ganz ans Ende dieser Datei. [published.lua](../tests/economy/published.lua) hält die vergebenen Plätze fest.
+
 [appearance.lua](../games/linden/gear/appearance.lua) hat zwei Funktionen:
 
 ```lua

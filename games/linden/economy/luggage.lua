@@ -2,8 +2,8 @@
 -- a container of a higher "rank", so bags can neither contain themselves nor nest deeper than the ranks go.
 --
 -- The bags are articles as well: "grams", "w" and "h" are their own weight and the room they take in another container,
--- "place" is where they are worn instead of in a hand and "takes" limits the content to one sort of article. Append
--- new bags at the end, their position is part of the saved profiles.
+-- "place" is where they are worn instead of in a hand and "takes" limits the content to one sort of article. A new
+-- bag goes to the end of this list and to the end of goods.lua, whose order is part of the saved profiles.
 local Luggage = {
     {id = "pack", name = "Rucksack", price = 2500, grams = 900, w = 6, h = 6,
      columns = 12, rows = 8, load = 48000, rank = 4, place = "back"},
