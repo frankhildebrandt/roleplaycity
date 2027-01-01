@@ -46,13 +46,13 @@ def bag(m, key, width, depth, height):
         m.box(LABELS[key][2], (side * width / 2, 0, height / 2), (.003, .008, height - .01), "fine")
 
 
-def container(m, key, colour, profile, low, high, cap=None):
-    """Use one continuous printed surface, including the shoulder, seal and cap."""
-    radius, height = max(r for r, _ in profile), profile[-1][1]
-    outline = [(0, 0), *profile, (0, height)]
+def container(m, key, colour, profile, low, high, cap=None, neck=False):
+    """Use one continuous printed surface, including the shoulder, seal and cap. "neck" keeps the shoulder without one."""
+    radius, height = max(r for r, _ in profile), max(h for _, h in profile)
+    outline = [(0, 0), *profile, (0, profile[-1][1])]
     m.paint("wrap", wrap(key, outline, colour, low, high, cap))
     m.lathe("wrap", (0, 0, 0), outline, "fine", sides=16)
-    if cap:
+    if cap or neck:
         middle = [(0, 0), (radius, 0), (radius, .176), (.022, height), (0, height)]
         m.lathe(colour, (0, 0, 0), [(radius, 0), (radius, .179), (0, height)], "far", sides=5)
     else:
@@ -61,10 +61,18 @@ def container(m, key, colour, profile, low, high, cap=None):
     m.lathe("wrap", (0, 0, 0), middle, "mid", sides=6)
 
 
+BODY = [(.039, 0), (.047, .007), (.049, .016), (.049, .168), (.046, .182), (.026, .207), (.019, .219)]
+
+
 def bottle(m, key, glass, cap):
-    profile = [(.039, 0), (.047, .007), (.049, .016), (.049, .168), (.046, .182),
-               (.026, .207), (.019, .219), (.019, .232), (.022, .234), (.022, .256), (.019, .259)]
+    profile = [*BODY, (.019, .232), (.022, .234), (.022, .256), (.019, .259)]
     container(m, key, glass, profile, .031, .162, cap)
+
+
+def open_bottle(m, key, glass):
+    """The same bottle without its cap, with the thread around the neck and a mouth one can look into."""
+    profile = [*BODY, (.022, .221), (.022, .224), (.018, .226), (.018, .239), (.014, .239), (.014, .212)]
+    container(m, key, glass, profile, .031, .162, neck=True)
 
 
 def jar(m):

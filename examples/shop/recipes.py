@@ -78,6 +78,7 @@ RECIPES = {
     "shop_salz": products.salt,
     "shop_milch": products.milk,
     "shop_wasser": partial(products.bottle, key="wasser", glass="#53B9CC", cap=BLUE),
+    "konsum_wasser": partial(products.open_bottle, key="wasser", glass="#53B9CC"),
     "shop_apfelsaft": partial(products.bottle, key="apfelsaft", glass="#BB6123", cap=GOLD),
     "shop_joghurt": partial(products.yoghurt, key="joghurt"),
     "shop_beerenjoghurt": partial(products.yoghurt, key="beerenjoghurt"),

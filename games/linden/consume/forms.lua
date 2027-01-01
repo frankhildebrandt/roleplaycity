@@ -1,50 +1,11 @@
 -- Food that gets smaller with every bite, and what belongs to it. The food stands along the thumb, +X is its side at the
 -- palm and +Z points along the knuckles. "left" runs from 1 for a whole piece down to 0. Lengths are in metres.
-local Forms = {}
+local Food = require("games.linden.consume.food")
+local Forms = {
+    burgerBitten = Food.burgerBitten, sandwichBitten = Food.sandwichBitten, croissantBitten = Food.croissantBitten,
+}
 local crust, crumb, paper, wood, ash = 0xc99052, 0xf3dfb0, 0xf0e9da, 0xc89b62, 0xb9b6b0
 local sqrt, max, ceil = math.sqrt, math.max, math.ceil
-
--- Stack thin slices from the bottom up to the bite. "width" gives the size of a slice along the knuckles, and each layer
--- has its middle and its thickness towards the palm, its colour and the share of the width it fills.
-local function slices(k, low, high, left, width, layers)
-    local step = 0.006
-    local top = low + (high - low) * left
-    for i = 1, ceil((top - low) / step) do
-        local y = low + (i - 0.5) * step
-        local wide = width(y)
-        for _, layer in ipairs(wide > 0.004 and layers or {}) do
-            k:box(layer[1], y, 0, layer[2], step, wide * (layer[4] or 1), layer[3])
-        end
-    end
-end
-
-local bun = {{-0.018, 0.016, 0xe2ab63, 0.96}, {-0.008, 0.005, 0x7ea63d, 1.04}, {0, 0.011, 0x5a2c1d},
-             {0.007, 0.004, 0xf3b637, 1.02}, {0.017, 0.016, 0xe2ab63}}
-
--- A burger on its edge, its lower half in paper.
-function Forms.burgerBitten(k, _, left)
-    local radius = 0.050
-    slices(k, -radius, radius, 0.42 + 0.58 * left, function(y) return 2 * sqrt(max(0, radius^2 - y^2)) end, bun)
-    k:bevel(0, -0.029, 0, 0.060, 0.044, 0.096, paper, 0.018, 0.004)
-end
-
-function Forms.sandwichBitten(k, _, left)
-    slices(k, -0.065, 0.065, 0.35 + 0.65 * left, function() return 0.066 end,
-           {{-0.014, 0.014, 0xe6c48c}, {-0.004, 0.005, 0xf0c04a, 1.04}, {0.001, 0.004, 0x7ca348, 1.06}, {0.011, 0.016, 0xe6c48c}})
-    k:bevel(0, -0.040, 0, 0.052, 0.056, 0.076, paper, 0.012, 0.004)
-end
-
--- The thick middle sits in the hand, both horns are thin and bend towards the fingers.
-function Forms.croissantBitten(k, _, left)
-    local low, high, step = -0.064, 0.064, 0.008
-    for i = 0, ceil((high - low) * (0.34 + 0.66 * left) / step) - 1 do
-        local y = low + i * step
-        local function girth(at) return 0.007 + 0.018 * sqrt(max(0, 1 - (at / 0.068)^2)) end
-        local fold = i % 2 == 0
-        k:post(0, y, 5 * y * y, girth(y) + (fold and 0.0012 or 0), step + 0.001, fold and 0xbd7d3b or 0xcb8d48,
-               girth(y + step) + (fold and 0 or 0.0012), 14)
-    end
-end
 
 -- The waist of the apple shrinks to the core.
 function Forms.appleBitten(k, _, left)

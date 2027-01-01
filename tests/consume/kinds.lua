@@ -27,6 +27,15 @@ for _, good in ipairs(Goods) do
 end
 assert(kinds("nothing of this name").kind.name == "pill")
 
+-- Nobody drinks through a cap or takes a slice out of a closed box.
+for _, id in ipairs({"water", "beer", "spirit"}) do assert(Servings.of(id).hand ~= id, id .. " stays closed") end
+for _, id in ipairs({"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer"}) do
+    assert(Servings.of(id).other ~= id, id .. " stays closed")
+end
+for name, good in pairs(Servings.goods) do
+    assert(good.form or good.model and io.open(good.model, "rb") or name == "Salve", name .. " cannot be drawn")
+end
+
 -- The meal stands at the end of the state, next to everything else that can go on at the same time.
 local look = Look.encode(Look.neutral())
 for _, fields in ipairs({{}, {sitting = true, pose = 4}, {influence = 2, gear = {left = "suitcase", back = "pack"}},
