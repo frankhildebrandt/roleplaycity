@@ -18,7 +18,7 @@ end
 -- A painted skin that leaves the body at a flat angle, rounds its lower edge and ends in a thin blade.
 local function skin(frame, size, colour, reach, rise)
     local out, tip, top, low = size.out, size.out + size.blade*reach, band(frame.y, size)
-    top, low = top - frame.y, low - frame.y
+    top, low = top - frame.y + rise, low - frame.y
     return {{-0.014,top+0.008}, {0.010,top,colour}, {out*0.8,top-0.028,colour}, {out,low+0.036,colour},
             {out-0.004,low+0.016,colour}, {tip-0.006,low+0.014+rise,satin}, {tip,low+0.008+rise,satin},
             {tip-0.006,low+rise,satin}, {-0.05,low,satin}}
@@ -35,14 +35,25 @@ local function runs(skirt)
     return list
 end
 
+-- A racing blade ends in an upright plate in front of the wheel, which turns the air round the tyre.
+local function winglet(g, p, size)
+    local top, low = band(p[2], size)
+    local x = p[1] + size.out + 0.012
+    Loft.plate(g, x, 0.01, {
+        {{low+0.05,p[3]-0.19}, {low+0.01,p[3]-0.20}}, {{top+0.02,p[3]-0.10}, {low,p[3]-0.10}},
+        {{top+0.05,p[3]-0.015}, {low,p[3]-0.015}},
+    }, carbon)
+end
+
 -- The blade is longest in the middle of the nose and sweeps back to the wheels.
-local function nose(g, run, size, colour, level)
+local function nose(g, run, size, colour, level, raced)
     Loft.sweep(g, Loft.frames(run, 1), 1, function(frame)
         return Loft.thin(skin(frame, size, colour, 1.35 - 0.75*frame.share, 0), level, coarse)
     end)
+    if raced and level == 0 then winglet(g, run[#run], size) end
 end
 
--- In front of the rear wheel the blade turns up into a small fin.
+-- In front of the rear wheel the skin sweeps up and the blade turns into a small fin.
 local function sill(g, run, size, colour, level)
     Loft.sweep(g, Loft.frames(run, 1), 1, function(frame)
         local kick = math.max(0, 1 - frame.rest/0.22)^2
@@ -59,19 +70,20 @@ local function ramp(frame, size)
             {-0.20,low-0.008,satin}}
 end
 
-local function fins(g, frame, size, width)
+-- Fins that stand out by "reach" behind the tail.
+local function fins(g, frame, size, width, reach)
     local top, low = band(frame.y, size)
     local z = frame.z
     for i = 0, 2 do
         Loft.plate(g, (i+0.5)*width/3, 0.011, {
-            {{top-0.026,z-0.02}, {top-0.030,z+0.036}}, {{low+0.045,z-0.04}, {low+0.05,z+0.050}},
-            {{low-0.006,z-0.09}, {low-0.008,z+0.044}}, {{low-0.014,z-0.20}, {low-0.016,z+0.022}},
+            {{top-0.026,z-0.02}, {top-0.030,z+0.036+0.3*reach}}, {{low+0.045,z-0.04}, {low+0.05,z+0.050+0.8*reach}},
+            {{low-0.006,z-0.09}, {low-0.008,z+0.044+reach}}, {{low-0.014,z-0.20}, {low-0.016-0.2*reach,z+0.022+0.9*reach}},
         }, carbon)
     end
 end
 
 -- The corners of the tail belong to the skin, the middle to the diffuser, which frames the pipes.
-local function tail(g, run, size, colour, width, lamp, level)
+local function tail(g, run, size, colour, width, choice, level)
     local corner, middle = {}, {}
     for _, p in ipairs(run) do
         local list = p[1] > width and corner or middle
@@ -88,8 +100,8 @@ local function tail(g, run, size, colour, width, lamp, level)
     local frames = Loft.frames(middle, 1)
     Loft.sweep(g, frames, 1, function(frame) return Loft.thin(ramp(frame, size), level, coarse) end)
     if level > 0 then return end
-    fins(g, frames[#frames], size, width)
-    if lamp then
+    fins(g, frames[#frames], size, width, choice > 1 and 0.055 or 0)
+    if choice == 3 then
         local last = frames[#frames]
         local _, low = band(last.y, size)
         g:box(0, low+0.05, last.z+0.012, 0.07, 0.036, 0.03, red)
@@ -99,9 +111,9 @@ end
 function Kit.build(g, mount, choice, level, tint)
     local size, colour = sizes[choice], choice == 3 and carbon or tint
     local front, side, rear = unpack(runs(mount.skirt))
-    nose(g, front, size, colour, level)
+    nose(g, front, size, colour, level, choice == 3)
     sill(g, side, size, colour, level)
-    tail(g, rear, size, colour, math.max(0.68, mount.pipe[1]+0.06), choice == 3, level)
+    tail(g, rear, size, colour, math.max(0.68, mount.pipe[1]+0.06), choice, level)
 end
 
 return Kit

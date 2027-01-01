@@ -1,12 +1,12 @@
 local Loft = require("games.linden.vehicles.custom.loft")
-local carbon = 0x3d171e24
+local carbon, rubber = 0x3d171e24, 0x1b1f22
 local Spoiler = {}
 
 -- Sections run from the metal in front of the edge over the top and back below it, as shares backwards and upwards.
--- They start under the metal, so the part grows out of it on any deck.
+-- They start under the metal, so the part grows out of it on any deck. Strips marked true are rubber.
 local lip = {{-0.07,-0.03}, {-0.035,0.004}, {0,0.030}, {0.012,0.034}, {0.014,0.029}, {0.004,0}, {-0.012,-0.03}}
-local duck = {{-0.24,-0.05}, {-0.15,-0.004}, {-0.08,0.032}, {-0.02,0.074}, {0.034,0.118}, {0.044,0.114}, {0.03,0.066},
-              {0.014,0.01}, {-0.012,-0.04}}
+local duck = {{-0.24,-0.05}, {-0.15,-0.004}, {-0.08,0.032}, {-0.02,0.074}, {0.016,0.098}, {0.034,0.118,true},
+              {0.047,0.114,true}, {0.040,0.088,true}, {0.03,0.066}, {0.014,0.01}, {-0.012,-0.04}}
 local roof = {{-0.16,-0.03}, {-0.07,0.006}, {0.04,0.014}, {0.13,0.008}, {0.20,0.006}, {0.232,0.016}, {0.236,0.006},
               {0.19,-0.020}, {0.09,-0.042}, {0.012,-0.07}, {-0.03,-0.07}}
 
@@ -20,7 +20,7 @@ end
 local function grown(g, mount, level, section, scale, fade, tint)
     Loft.sweep(g, curve(mount, level), -1, function(frame)
         local size, rows = scale*(1 - fade*frame.share^4), {}
-        for i, p in ipairs(section) do rows[i] = {size*p[1], p[2] > 0 and size*p[2] or p[2], tint} end
+        for i, p in ipairs(section) do rows[i] = {size*p[1], p[2] > 0 and size*p[2] or p[2], p[3] and rubber or tint} end
         return rows
     end)
 end
@@ -43,7 +43,7 @@ function Spoiler.lip(g, mount, level)
     grown(g, mount, level, lip, 1, 0.45, carbon)
 end
 
--- It kicks up less at the end of a roof than on a boot.
+-- It kicks up less at the end of a roof than on a boot. A strip of rubber guards its edge.
 function Spoiler.duck(g, mount, level, tint, hatch)
     grown(g, mount, level, duck, hatch and 0.7 or 1, 0.55, tint)
 end
