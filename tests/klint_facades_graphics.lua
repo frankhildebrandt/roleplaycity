@@ -17,6 +17,13 @@ local views = {
     {name="skyline", x=735,y=12.5,z=12584, yaw=306,pitch=3, hour=6.36, sky=overcast, timed=true},
     {name="skyline-mittag", x=735,y=12.5,z=12584, yaw=306,pitch=3, hour=12, sky=sunny},
     {name="skyline-nacht", x=735,y=12.5,z=12584, yaw=306,pitch=3, hour=22, sky=sunny},
+    {name="von-breakers", x=900,y=9,z=12640, yaw=302,pitch=5, hour=12, sky=sunny},
+    {name="von-bruecke", x=792,y=8,z=12330, yaw=272,pitch=9, hour=12, sky=sunny},
+    {name="vom-flughafen", x=150,y=8,z=13100, yaw=19,pitch=5, hour=12, sky=sunny},
+    {name="von-norden", x=408,y=30,z=11900, yaw=185,pitch=5, hour=12, sky=sunny},
+    {name="von-lindenholm", x=420,y=6,z=3700, yaw=180,pitch=2, hour=12, sky=sunny},
+    {name="aus-der-luft", x=640,y=210,z=12520, yaw=306,pitch=-22, hour=12, sky=sunny},
+    {name="strasse-turm", x=456,y=2.2,z=12262, yaw=250,pitch=22, hour=12, sky=sunny},
     {name="strasse-nachtregen", x=409,y=2.2,z=12305, yaw=180,pitch=6, hour=22, sky=rain, timed=true},
 }
 
