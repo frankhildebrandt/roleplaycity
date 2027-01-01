@@ -5,6 +5,7 @@ local Slab = require("games.linden.klint.homes.facade.slab")
 local Drain = require("games.linden.klint.houses.drain")
 local windows = require("games.linden.klint.houses.windows")
 local roof = require("games.linden.klint.houses.roofs")
+local Sides = require("games.linden.klint.community.sides")
 local M = require("games.linden.scenery.materials")
 local Shell = {}
 local plaster,stone,brass = M.plaster+0xefe3cc,M.concrete+0xbba88d,0xc3a36a
@@ -72,7 +73,7 @@ local function flats(k,b,rise,color)
     end
 end
 
-function Shell.draw(k,b,site)
+function Shell.draw(k,cell,b,site)
     local h,half = site.height,site.half
     local skin,trim = site.design.skin,site.design.trim
     local stone = site.design.stone or stone
@@ -82,7 +83,7 @@ function Shell.draw(k,b,site)
     if k.detail>1 then
         k:box(0,h/2-0.2,-b.d/2,b.w,h+0.4,b.d,skin)
         k:box(0,h*0.43,0.08,half*1.88,h*0.8,0.21,trim)
-        return
+        return Sides.draw(k,cell,b,site)
     end
     local wing = b.w/2-half
     local left = b.homes and -b.homes.above or -b.w/2
@@ -104,6 +105,7 @@ function Shell.draw(k,b,site)
         else k:box(x+1.24,1.35,0.082,0.25,0.46,0.176,trim) end
         k:box(s*half,h/2,0.1,0.36,h,0.45,stone)
     end
+    Sides.draw(k,cell,b,site)
 end
 
 return Shell

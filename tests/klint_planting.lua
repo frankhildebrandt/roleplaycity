@@ -67,7 +67,8 @@ return function(world)
     local styles,count,pots,weeds = {},0,0,0
     world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
         for _,item in ipairs(cell.furniture or {}) do
-            if item.kind=="trough" then
+            -- Troughs along a side street belong to tests/klint_sides.lua.
+            if item.kind=="trough" and not item.cos then
                 check(world,cell,item)
                 styles[cell.style] = true
                 count = count+1
