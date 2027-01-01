@@ -8,11 +8,14 @@ local function partition(b,s,z)
     local trim = b.design.trim
     local endZ = z+(b.design.shop and 2.7 or -2.7)
     b:wall(u,1.62,endZ,5.4,3.24,0.18,paint)
+    local skirt = b.design.shop and 0.1 or -0.1
+    b:box(u,0.11,endZ+skirt,5.4,0.22,0.03,trim)
     b:box(u,3.28,z,5.52,0.16,5.58,trim)
     b:box(u,3.16,z,1.48,0.09,0.43,0x01fff2d6)
     b:light(u,2.8,z,5,0xfff0d7,0.97)
     for t=-1,1,2 do
         b:wall(x,1.62,z+t*1.75,0.18,3.24,1.9,paint)
+        b:box(x-s*0.1,0.11,z+t*1.79,0.03,0.22,1.82,trim)
         b:box(x,1.23,z+t*0.85,0.27,2.46,0.1,trim)
     end
     b:wall(x,2.845,z,0.18,0.79,1.6,paint)
