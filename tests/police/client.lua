@@ -130,10 +130,19 @@ press(string.byte("Y"))
 assert(not hud.counter and not hud.device)
 
 -- A notice without an app of its own leads to the home screen of the phone.
-local reader = setmetatable({dispatch = function() end, map = hud.map, notifications = true}, Hud)
+local reader = setmetatable({dispatch = function() end, map = hud.map, notifications = true, sheets = {}}, Hud)
 reader.alert = {title = "Werkstatt", body = "Halte zuerst an.", at = clock.now()}
 reader:launch("phone", look(officer))
 assert(reader.device == "phone" and reader.app == "home")
+
+-- The tab key has nowhere to go while somebody writes a message.
+local pen = look(officer)
+pen.inbox.contacts["100001"] = {number = "100001", name = "Ben West", history = {}, unread = 0}
+reader:show("thread", pen, "100001")
+pressed = key.tab
+reader:control(pen, 1 / 60)
+pressed = nil
+assert(reader.app == "thread" and reader.number == "100001")
 reader:dismiss(true)
 
 -- Every sentence of the server has an answer on the screen.
