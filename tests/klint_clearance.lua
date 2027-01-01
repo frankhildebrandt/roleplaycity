@@ -115,9 +115,12 @@ assert(guest.z>13056.35 and guest.z<13056.7)
 position(guest,59.85,13069)
 walk(100,1)
 assert(guest.z<13073 and guest.z>13072.3)
+
+-- The way back to the aircraft stays free. The fence around the field still holds.
 position(guest,84,13102)
-walk(80,1)
-assert(guest.z<13103.65 and guest.z>13103.3)
+approach(84,13110)
+assert(not Clearance.listed(guest))
+approach(84,13102)
 
 -- Police on duty and on the whitelist use the counter entrance and both staff corridors without a team role.
 agent.teamRoles=nil
