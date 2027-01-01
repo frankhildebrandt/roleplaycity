@@ -25,7 +25,9 @@ local function side(face,s,length,number)
         local y,base = floor*Sites.pitch,floor==0 and 0.68 or 0
         Paint.face(face,0,y+(base+Sites.pitch-0.35)/2,0.02,length,Sites.pitch-0.35-base,s.face)
         for i=1,bays do
-            window(face,(i-(bays+1)/2)*gap,y,gap*0.5,s,glass[(i*5+floor*7+number)%#glass+1])
+            local key = i*5+floor*7+number
+            local tint = glass[key%#glass+1]
+            window(face,(i-(bays+1)/2)*gap,y,gap*0.5,s,key%9==0 and tint-M.glass+M.lit or tint)
         end
     end
     local top = (s.top+1)*Sites.pitch-0.35

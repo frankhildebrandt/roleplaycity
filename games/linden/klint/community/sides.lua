@@ -56,6 +56,14 @@ local function entrance(face,x,gap,colors)
     end
 end
 
+-- From afar the strips and the plinth are flat.
+local function flat(face,length,h,count,gap,colors)
+    for i=0,count do
+        face:panel(i*gap-length/2+(i==0 and 0.19 or i==count and -0.19 or 0),h/2,0.04,0.38,h,colors.stone)
+    end
+    face:panel(0,plinth/2,0.05,length,plinth,colors.stone)
+end
+
 -- Stone strips stand between the bays. Their ends and the plinth close the corner with the front.
 local function masonry(face,length,h,count,gap,door,colors)
     for i=0,count do
@@ -77,7 +85,8 @@ function Sides.wall(face,b,length,site,s,entered)
     local colors = {trim=design.trim,stone=design.stone or M.concrete+0xbba88d}
     local count,gap,middle = bays(length)
     local plan,door,rooms = Rooms.plan(b,true),entered and middle,{{},{}}
-    if face.detail<2 then masonry(face,length,site.height,count,gap,door,colors) end
+    if face.detail<2 then masonry(face,length,site.height,count,gap,door,colors)
+    elseif face.detail==2 then flat(face,length,site.height,count,gap,colors) end
     for i=1,count do
         local x = (i-0.5)*gap-length/2
         for n,storey in ipairs(design.shop and shop or hall) do
