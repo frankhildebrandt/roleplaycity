@@ -114,7 +114,7 @@ function Terminal.draw(g,cell,detail)
     for _, part in ipairs(cell.airportHall.parts) do
         part.draw(Frame.new(g,detail==3 and horizon or cell,part,detail),unpack(part.args))
     end
-    if detail<2 then g:wallUV(first,84-cell.x,0,base+24-cell.z,72,48) end
+    if detail<3 then g:wallUV(first,84-cell.x,0,base+24-cell.z,72,48) end
 end
 
 function Terminal.label(fonts,cell)

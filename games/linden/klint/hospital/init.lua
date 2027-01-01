@@ -41,7 +41,7 @@ function Hospital.draw(g,cell,detail)
             if p.rod then k:rod(unpack(p)) else k:box(unpack(p)) end
         end
     end
-    if detail<2 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end
+    if detail<3 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end
 end
 
 -- Tell the renderer which lamps the floors hide from a crowded cell.
