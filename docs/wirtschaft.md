@@ -24,6 +24,7 @@
 | Korn & Koje | Nach dem Eingang rechts an die Kasse | Wasser, Apfel, Käsebrot, Rucksack und Bankservice |
 | Kutter & Klee | Links am Empfang | Küsteneintopf, Wasser und Cappuccino |
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen |
+| [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand | Verband, Wundsalbe und Wasser |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole und Rucksack |
@@ -42,7 +43,7 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 
 | Größe | Artikel |
 | --- | --- |
-| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola |
+| 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola, Verband, Wundsalbe |
 | 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
 | 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole |
 | 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut |

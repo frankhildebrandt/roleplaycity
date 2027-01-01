@@ -117,6 +117,6 @@ for _, object in ipairs(Game.layout.objects.all) do
         end
     end
 end
-assert(bikes >= 112)
-assert(#houses >= 228 and stores >= 115 and streetCount >= 19 and props >= 550 and seats >= 130)
+assert(bikes >= 111)
+assert(#houses >= 226 and stores >= 114 and streetCount >= 19 and props >= 550 and seats >= 130)
 print(("Frontages %d, shops %d, streets %d, props %d, seats %d"):format(#houses, stores, streetCount, props, seats))

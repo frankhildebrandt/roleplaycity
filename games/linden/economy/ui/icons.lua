@@ -124,6 +124,30 @@ function art.cola()
     overlay.circle(0, 3, 3, lemon)
 end
 
+function art.bandage()
+    quad(-2, 8, 20, 10, 21, 18, -4, 18, 0xd8d2c0)
+    quad(-2, 8, 20, 9, 20, 15, -4, 16, 0xfffaf0)
+    for x = 4, 16, 6 do overlay.line(x, 9, x+1, 15, 1, 0xd8d2c0) end
+    overlay.circle(-4, 0, 18, 0xc9c2ae)
+    overlay.circle(-5, -1, 17, 0xfffaf0)
+    overlay.circle(-5, -1, 12, 0xddd6c4)
+    overlay.circle(-5, -1, 10.5, 0xfffaf0)
+    overlay.circle(-5, -1, 5, 0xc9c2ae)
+    overlay.circle(-4.5, -.5, 4, 0xa39b86)
+end
+
+function art.salve()
+    -- An open tin in front of its leaning lid.
+    overlay.circle(8, -6, 14, 0x9b7130)
+    overlay.circle(8, -7, 13, 0xa8cfc0)
+    overlay.circle(8, -7, 9, 0xfffaf0)
+    overlay.rect(-21, 0, 34, 17, 6, 0x9b7130)
+    overlay.rect(-21, -3, 34, 17, 6, 0xd3a24a)
+    overlay.rect(-21, 4, 34, 5, 1, 0xa8cfc0)
+    overlay.rect(-19, -6, 30, 9, 4, 0xf3d08a)
+    overlay.rect(-17, -5, 26, 6, 3, milk)
+end
+
 function art.stew()
     overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
     overlay.rect(-22, -4, 44, 6, 3, amber)

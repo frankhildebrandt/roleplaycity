@@ -14,7 +14,7 @@ einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
   ein Zeichen, zwei Hausfarben und eine Schrift. Halte die Gestaltung über
   Fassade, Verpackung, Fahrzeug und Plakat hinweg erkennbar. Trage die Firma
   hier ein und ergänze den [Katalog](../games/linden/brands/stores.lua).
-- An den 237 benannten Fassaden der [Nachbarn](../games/linden/island/neighbours.lua)
+- An den 236 benannten Fassaden der [Nachbarn](../games/linden/island/neighbours.lua)
   und [Häuserzeilen](../games/linden/island/rows) steht der Name jeweils einmal.
   21 Häuser haben zusätzlich ein beidseitiges Bildzeichen ohne wiederholten Namen.
   Fünf Verkaufsstände tragen ein kleines Zeichen direkt neben dem Namen.
@@ -49,6 +49,12 @@ und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
 | 14 | Anker & Lot | Anker | #1c3e55 | #bf7f29 | Antiqua |
 | 15 | Blumen Voss | Blüte | #592a47 | #d9555e | Antiqua |
 | 16 | Flimmerkorn | Kinostand | #832839 | #df972b | Grotesk |
+
+## Begehbare Läden mit eigener Gestaltung
+
+| Betrieb | Zeichen | Hausfarben | Schrift | Verwendung |
+| --- | --- | --- | --- | --- |
+| [Lindwurm-Apotheke](lindwurm.md), Nordwall Ecke Marktgasse | Seladongrüner Lindwurm, der sich um einen Mörser windet | Braunglas #5b3413, Seladon #a8cfc0, Messing | Antiqua | Name einmal über der Ecktür, Zeichen ohne Namen am Ausleger, beides auf Verbandschachteln und Salbendosen |
 
 ## Kleidermarken ohne eigene Fassade
 
