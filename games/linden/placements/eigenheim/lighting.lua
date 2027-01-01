@@ -16,6 +16,7 @@ local fixtures = {
     polizei_schreibtischlampe = {.24, .27, 2.35, 0xffe4be, .41},
 }
 
+fixtures.gezeiten_windlicht = fixtures.kneipe_windlicht
 fixtures.klint_kamin_flint = fixtures.eigenheim_kaminwand
 fixtures.klint_kamin_crown = fixtures.eigenheim_kaminwand
 fixtures.klint_wohn_korbleuchte = fixtures.eigenheim_korbleuchte

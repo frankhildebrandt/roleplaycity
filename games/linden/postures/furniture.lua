@@ -46,6 +46,8 @@ return {
     friseur_stuhl = dresser,
     friseur_waschplatz = armchair(0.24, 0.18, 0.90, 0.74, 0.27),
     friseur_wartebank = chair(0.29, 0.16, 1.08),
+    gezeiten_stuhl = chair(0.20, 0.21, 1.00),
+    gezeiten_stuhl_strauss = chair(0.20, 0.21, 1.00),
     inselgut_bank = chair(0.24, 0.26, 0.92),
     inselgut_bank_weiss = chair(0.24, 0.26, 0.94),
     ironhook_armchair_blue = ironhook,

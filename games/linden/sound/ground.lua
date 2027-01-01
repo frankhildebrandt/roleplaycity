@@ -10,6 +10,10 @@ local Airfield = require("games.linden.klint.airport.airfield")
 local Park = require("games.linden.klint.park")
 local Station = require("games.linden.klint.kcpd.site")
 local Parking = require("games.linden.klint.parking")
+local Beach = require("games.linden.klint.beach")
+local Tides = require("games.linden.klint.tides")
+local Estate = require("games.linden.klint.breakers.estate.garden")
+local Stairs = require("games.linden.klint.waterfront.stairs")
 local Finish = require("games.linden.klint.homes.finish")
 local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
@@ -44,6 +48,7 @@ end
 
 -- A rendered road or path can cover grass, even where it barely rises above the terrain.
 local function streets(x, z)
+    if Stairs.height(x, z) then return "paving" end
     local _, parking = Parking.ground(x, z)
     if parking then return parking end
     local _, garden = Station.memorial(x, z)
@@ -52,7 +57,8 @@ local function streets(x, z)
     local height, lane = Backstreets:surface(x, z)
     if lane and height > lift then lift, material = height, lane end
     if lift > 0 then return (material == M.road or material == M.asphalt) and "asphalt" or "paving" end
-    return Park.surface(x, z) or Airfield.surface(x, z)
+    return Park.surface(x, z) or Airfield.surface(x, z) or Beach.surface(x, z) or Estate.surface(x, z)
+        or Tides.surface(x, z)
 end
 
 local function klint(x, z, level, open)
@@ -67,6 +73,7 @@ local function klint(x, z, level, open)
     if not open then return "tile" end
     local _, biome = Terrain.sample(x, z)
     if biome == "grass" or biome == "forest" then return "grass" end
+    if biome == "sand" then return "sand" end
     return biome == "rock" and "gravel" or biome == "sea" and "asphalt" or "paving"
 end
 

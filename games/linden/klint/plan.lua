@@ -61,6 +61,10 @@ stop(Plan.districts, "klintbreakers", "The Breakers", "Villen und Apartments am 
 stop(Plan.sights, "klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12584.3, 0.98)
 stop(Plan.leisure, "klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
+local beach = require("games.linden.klint.beach.site")
+add(Plan.leisure, beach)
+add(Plan.leisure, require("games.linden.klint.tides.site"))
+
 stop(Plan.districts, "klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 
 stop(Plan.districts, "klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)

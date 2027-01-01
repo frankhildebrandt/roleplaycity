@@ -26,6 +26,8 @@ if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "estate" then return require("tests.estate_graphics") end
+if arg[2] == "klint_beach" then return require("tests.klint_beach_graphics") end
+if arg[2] == "klint_tides" then return require("tests.klint_tides_graphics") end
 if arg[2] == "driver" then
     print("SDL3 GPU driver: " .. window.compiledBackend())
     return

@@ -7,7 +7,8 @@ local Protocol = require("engine.protocol")
 local Legacy = require("tests.legacy")
 local hurt = require("games.linden.influence.catalog").hurt.index
 local play, stop, dt = "emote:13", "dance:stop", 1 / 60
-local world = {grid = {edge = 25000}, blocked = function() return false end, openDoorsNear = function() end}
+local world = {grid = {edge = 25000}, blocked = function() return false end, incline = function() end,
+               openDoorsNear = function() end}
 
 -- Send a view to a second player. The native audience uses deltas, plain LuaJIT sends full rows.
 local viewer = Game.spawn(2, "Jo")

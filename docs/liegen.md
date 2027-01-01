@@ -6,6 +6,9 @@ Stell dich seitlich oder ans Fußende und drück **E**. Das hintere Einzelbett e
 vom Gang zwischen den Betten aus. Deine Figur stützt sich ab, schwingt die Beine auf
 die Matratze und legt den Kopf ab. Die Kleidung bleibt unverändert.
 
+Draußen geht das auch: An den [South Sands](klint-orte.md#am-wasser-und-in-den-vierteln)
+in The Breakers stehen zwölf Strandliegen mit Blick aufs Meer.
+
 Am Doppelbett bestimmt die Seite, von der du kommst, das Kopfkissen. Das ganze Bett
 ist für eine Person reserviert. Eine Wand oder ein Sichtschutz zwischen dir und dem
 Bett verhindert die Benutzung. Leg vorher getragene Gegenstände ab und steck das
@@ -37,7 +40,7 @@ nicht trägt, ist blass und nennt den Grund. **E** und **X** helfen aus jeder Ha
 | 39 | Am Kopfende angelehnt | Kopfende | 33 |
 | 40 | Ein Bein angestellt | Hose | 33 |
 
-Auf der Untersuchungsliege bleiben damit nur 33 und 40. Mit Telefon oder Tablet in der
+Auf der Untersuchungsliege, der Strandliege und der Sonnenliege bleiben damit nur 33 und 40. Mit Telefon oder Tablet in der
 Hand liegt die Figur auf der Seite, statt sich auf den Bauch zu drehen oder einzurollen.
 
 Der [Katalog](../games/linden/postures/catalog.lua) und die [Ziele](../games/linden/character/animation/settled/beds.lua)
@@ -52,8 +55,8 @@ Kopf in jeder Haltung auf dem Kissen liegt.
 
 Die Betten erhalten ihre IDs in der Reihenfolge der Möbel im Bauplan. Die [Auflagepunkte](../games/linden/rest/beds.lua)
 geben die Höhe über dem Modellursprung und den Abstand von der Bettmitte bis zur
-Kopfauflage an. Die Untersuchungsliege trägt den Oberkörper auf ihrer geneigten
-Lehne. Wer einen längeren Rumpf hat, lehnt flacher an. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
+Kopfauflage an. Die Untersuchungsliege und die [Strandliege](../examples/klint_strand/README.md)
+tragen den Oberkörper auf ihrer geneigten Lehne. Wer einen längeren Rumpf hat, lehnt flacher an. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die
 Fersen. Die [Gelenkbewegungen](../games/linden/rest/posture.lua) überlagern die
 normale Atmung und Mimik beider Skelette.
 

@@ -44,6 +44,8 @@ Scenes.list = {
      car = {x = -110.9, z = 31, yaw = 0}},
     {name = "laterne-menge", x = -114.6, z = 42, yaw = 0, pitch = 0.12, hour = 22, sky = "sun", guests = 127, crowd = true},
     {name = "klint-gaeste", x = 405, z = 11779.5, yaw = 4.7, pitch = 0.12, hour = 22, sky = "sun", guests = 6},
+    {name = "klint-strand", x = 884, z = 12984, yaw = math.pi, pitch = 0.06, hour = 13, sky = "sun"},
+    {name = "klint-strand-nacht", x = 890, z = 13014, yaw = -0.25, pitch = 0.02, hour = 22, sky = "sun"},
     {name = "neon-klub", x = -226, z = 11879, yaw = 0, pitch = 0.02, hour = 22, sky = "sun", guests = 2},
     {name = "neon-revue", x = -203, z = 11879, yaw = 0, pitch = 0.02, hour = 22, sky = "sun"},
     {name = "neon-regen", x = -186, z = 11873, yaw = 4.75, pitch = 0.05, hour = 22, sky = "rain"},

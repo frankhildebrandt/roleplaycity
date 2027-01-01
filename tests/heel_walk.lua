@@ -46,6 +46,17 @@ local places = {
     {"Flugfeldweg Anfang", 84, 13110, "paving"},
     {"Flugfeldweg Mitte", 93.5, 13123.5, "paving"},
     {"Flugfeldweg Ende", 103, 13132, "paving"},
+    {"South Sands", 870, 13008, "sand"},
+    {"Strand West", 690, 12990, "sand"},
+    {"Strand Ost", 1186, 12872, "sand"},
+    {"Strand Nordost", 1262, 12780, "sand"},
+    {"Strandsteg", 862, 12965, "wood"},
+    {"Strandrampe", 882, 12998, "wood"},
+    {"Sonnendeck", 876, 12992, "wood"},
+    {"Strandbar", 876.4, 12990.2, "wood"},
+    {"Stranddusche", 890.2, 12999.6, "paving"},
+    {"South Reach", 861.5, 12946, "paving"},
+    {"Dünengras", 845, 12962, "grass"},
 }
 local labels = {asphalt = "Asphalt", paving = "Pflaster/Beton", tile = "Fliesen", wood = "Holz", metal = "Metall",
     grass = "Gras", sand = "Sand", gravel = "Kies"}

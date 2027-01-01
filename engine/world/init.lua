@@ -4,6 +4,8 @@ local World = {}
 World.__index = World
 -- Metres of stair above a line before it passes below, and how thick the surface of the storey above counts.
 local cover, slab = 0.5, 0.2
+-- Metres a body gains in one step without climbing.
+local ledge = 0.5
 
 function World.new(layout)
     return setmetatable({
@@ -62,13 +64,49 @@ local function clear(world, player, x, z, radius)
     return not world:blocked(x, z, radius, player)
 end
 
--- Resolve axes separately so a player can slide along a wall or door frame.
+-- The way uphill where the ground is too steep to stand on.
+function World:incline(x, z)
+    if self.level or not self.terrain or not self.terrain.incline then return end
+    return self.terrain.incline(x, z)
+end
+
+-- Inside a building the surface changes by a whole storey at the seam between two flights.
+local function indoors(world, x, z, u, v)
+    local floor = world.terrain and world.terrain.floor
+    return floor and floor(x, z) and floor(u, v)
+end
+
+-- Resolve axes separately so a player can slide along a wall or door frame. Take the step back if it gains height on
+-- steep ground or over a ledge. Only the two ends count, so neither pace nor angle make a difference. Returns whether
+-- that happened and the way uphill. Upper storeys have neither.
+local function step(world, player, dx, dz, radius)
+    local x, z = player.x, player.z
+    local feet = not world.level and (player.raised or world:height(x, z))
+    if dx ~= 0 and clear(world, player, x + dx, z, radius) then player.x = x + dx end
+    if dz ~= 0 and clear(world, player, player.x, z + dz, radius) then player.z = z + dz end
+    if not feet then return false end
+    local rise = world:height(player.x, player.z) - feet
+    if rise < 1e-6 then return false end
+    local nx, nz = world:incline(player.x, player.z)
+    if not nx then nx, nz = world:incline(x, z) end
+    if not nx and (rise <= ledge or indoors(world, x, z, player.x, player.z)) then return false end
+    player.x, player.z = x, z
+    return true, nx, nz
+end
+
+-- The foot of a steep slope or of a ledge leads along it like a wall.
 function World:move(player, dx, dz, radius)
     local steps = math.max(1, math.ceil(math.max(math.abs(dx), math.abs(dz)) / (radius * 0.5)))
+    dx, dz = dx / steps, dz / steps
     for _ = 1, steps do
-        local x, z = player.x + dx / steps, player.z + dz / steps
-        if dx ~= 0 and clear(self, player, x, player.z, radius) then player.x = x end
-        if dz ~= 0 and clear(self, player, player.x, z, radius) then player.z = z end
+        local refused, nx, nz = step(self, player, dx, dz, radius)
+        if nx then
+            local uphill = dx * nx + dz * nz
+            step(self, player, dx - uphill * nx, dz - uphill * nz, radius)
+        elseif refused then
+            step(self, player, dx, 0, radius)
+            step(self, player, 0, dz, radius)
+        end
     end
 end
 

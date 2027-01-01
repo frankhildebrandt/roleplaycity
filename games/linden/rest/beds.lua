@@ -9,6 +9,7 @@ end
 -- lean against stands at "rest" metres from the middle. The pillow carries the head "cushion" metres above the cover.
 local surfaces = {
     krankenhaus_liege = {top = 0.869, head = 0.778, lumbar = 0.09, back = 0.44, neck = 0.08},
+    strand_liege = {top = 0.42, head = 0.778, lumbar = 0.06, back = 0.32, neck = 0.10},
     krankenhaus_bett = {top = 0.825, head = 0.740, lumbar = 0.04, back = 0.06, neck = 0.11, board = 0.169, rest = 1.08, cushion = 0.11},
     motel_einzelbett = mattress(0.648, 0, 0.97, 0.165),
     motel_doppelbett = mattress(0.648, 0.43, 0.97, 0.165),
