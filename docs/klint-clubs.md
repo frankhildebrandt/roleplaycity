@@ -1,6 +1,8 @@
 # Clubs in Klint
 
-Auf der Karte von Klint findest du alle drei Clubs unter **Unterhaltung**.
+Auf der Karte von Klint findest du alle Clubs unter **Unterhaltung**. Der
+[Beach Club Saltlight](klint-orte.md#am-wasser-und-in-den-vierteln) liegt am
+Strand von The Breakers, die drei Nachtclubs in der Stadt.
 Vom Fähranleger in **Mist Wharf** fährt die Linie **05** über **Ravenmere Park**
 nach **Klint Central**. Für die **02** oder **03** wechselst du dort den Steig.
 Am Halteschild öffnest du mit **N** den Busplan. Mit **← →** wählst du die

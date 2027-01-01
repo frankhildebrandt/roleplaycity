@@ -55,6 +55,7 @@ und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
 | Betrieb | Zeichen | Hausfarben | Schrift | Verwendung |
 | --- | --- | --- | --- | --- |
 | [Lindwurm-Apotheke](lindwurm.md), Nordwall Ecke Marktgasse | Seladongrüner Lindwurm, der sich um einen Mörser windet | Braunglas #5b3413, Seladon #a8cfc0, Messing | Antiqua | Name einmal über der Ecktür, Zeichen ohne Namen am Ausleger, beides auf Verbandschachteln und Salbendosen |
+| [Saltlight](klint-orte.md#am-wasser-und-in-den-vierteln), Beach Club am Net Loft Road in Klint | Halbe Sonne über drei kürzer werdenden Linien, ihrem Licht auf dem Wasser | Kalkweiß #f0e7d6, Nachtblau #16283a, Messing #9a7a45 | Antiqua | Name einmal am niedrigen Stein vor der Vorfahrt. Zeichen ohne Namen über dem Torbogen, am Empfang, am DJ-Pult und leuchtend an der Bühnenwand. Blaue Säume an Schirmen und Cabanas |
 
 ## Kleidermarken ohne eigene Fassade
 

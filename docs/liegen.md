@@ -7,7 +7,8 @@ vom Gang zwischen den Betten aus. Deine Figur stützt sich ab, schwingt die Bein
 die Matratze und legt den Kopf ab. Die Kleidung bleibt unverändert.
 
 Draußen geht das auch: An den [South Sands](klint-orte.md#am-wasser-und-in-den-vierteln)
-in The Breakers stehen zwölf Strandliegen mit Blick aufs Meer.
+in The Breakers stehen zwölf Strandliegen mit Blick aufs Meer. Im [Saltlight](klint-orte.md#am-wasser-und-in-den-vierteln)
+liegst du an den Becken, in den Cabanas und am Strand.
 
 Am Doppelbett bestimmt die Seite, von der du kommst, das Kopfkissen. Das ganze Bett
 ist für eine Person reserviert. Eine Wand oder ein Sichtschutz zwischen dir und dem
