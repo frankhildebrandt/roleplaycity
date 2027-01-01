@@ -53,7 +53,20 @@ local function doors(world)
             Game.updateDoors(world,{},1,Game.radius)
         end
     end
-    assert(count==98,count)
+    assert(count==104,count)
+end
+
+-- Ride to every storey and leave the car on the last one.
+local function lift(world)
+    local p = Game.spawn(1,"Robin")
+    p.x,p.z,p.state.floor = Site.x+Site.lift.x,Site.z+Site.lift.z,0
+    for n=Site.top,0,-1 do
+        assert(Game.action(world,p,{p},"lift:"..n),n)
+        assert(p.state.floor==n and not Levels.view(world,n):blocked(p.x,p.z,Game.radius))
+    end
+    assert(not Game.action(world,p,{p},"lift:"..Site.top+1))
+    p.z = p.z+4
+    assert(not Game.action(world,p,{p},"lift:2"))
 end
 
 local function beds(world)
@@ -76,7 +89,7 @@ local function beds(world)
             count = count+1
         end
     end
-    assert(count==31,count)
+    assert(count==35,count)
 end
 
 return function(world)
@@ -108,5 +121,6 @@ return function(world)
     end
     for _,axis in ipairs(Site.cores) do climb(world,axis) end
     doors(world)
+    lift(world)
     beds(world)
 end

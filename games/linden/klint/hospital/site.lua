@@ -1,6 +1,7 @@
 local Site = {
     x=633,z=11814, pitch=4.2, top=5,
     cores={14,34}, start=16, turn=21, back=23.5, width=2, steps=14,
+    lift={x=34,z=25.6},
 }
 
 function Site.lot(x,z)

@@ -16,6 +16,7 @@ function Lift.at(p)
     if math.abs(p.x-Site.x)<1.36 and math.abs(p.z-Site.z-22)<1.57 then return Lift end
     return Hotels.cabin(p) or require("games.linden.klint.parking.lift").cabin(p)
         or require("games.linden.klint.homes.lift").cabin(p)
+        or require("games.linden.klint.hospital.lift").cabin(p)
 end
 
 function Lift.inside(p)
