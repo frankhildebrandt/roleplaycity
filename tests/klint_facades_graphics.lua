@@ -1,4 +1,4 @@
--- check3d klint_facades <folder> [stills|ride|timing] [graphics level] [part of a name]
+-- check3d klint_facades <folder> [stills|ride|timing] [graphics level] [part of a name] [antialiasing]
 -- Fixed views of glass fronts and the skyline in Klint, without a player and always with a complete graphics preset.
 local Game = require("games.linden")
 local Options = require("games.linden.settings.options")
@@ -41,7 +41,7 @@ local scene = Scene.new(world, setmetatable({}, {__index=require("games.linden.c
 local values = Options.read()
 Presets.apply(values, level)
 local graphics = Options.graphics(values)
-graphics.antialias = 2
+graphics.antialias = tonumber(arg[7] or 2)
 scene:configure(graphics)
 
 local time = 0

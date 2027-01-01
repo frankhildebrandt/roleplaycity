@@ -30,6 +30,13 @@ bool tall(Pane pane) {
     return pane.size.y > 2.30;
 }
 
+// Bars thinner than a pixel would jump from one to the next while the camera moves. From there on the whole pane takes
+// its average share of glass. Bright wood mixed into a pixel outshines the dark glass, so it counts for less there.
+float settled(vec2 share, vec2 average, vec2 pixel) {
+    float calm = 1.0 - 0.62 * (1.0 - average.x * average.y);
+    return mix(share.x * share.y, calm, smoothstep(0.10, 0.24, max(pixel.x, pixel.y)));
+}
+
 // The share of glass in this pixel between the slim sashes of a storey-high pane.
 float slimShare(Pane pane) {
     vec2 low = pane.at - 0.5 * pane.pixel, high = pane.at + 0.5 * pane.pixel;
@@ -39,7 +46,7 @@ float slimShare(Pane pane) {
         open.x -= max(min(high.x, stile.y) - max(low.x, stile.x), 0.0);
     }
     vec2 share = clamp(open / max(pane.pixel, vec2(0.00001)), 0.0, 1.0);
-    return share.x * share.y;
+    return settled(share, 1.0 - vec2(pane.size.x > 2.6 ? 3.2 : 2.0, 2.0) * slim / pane.size, pane.pixel);
 }
 
 // Metres of glass on the way to a place along each axis. The upright bar stands in the middle, the other one higher.
@@ -53,5 +60,5 @@ float glassShare(Pane glass) {
     vec2 low = clamp(glass.at - 0.5 * glass.pixel, vec2(-casing), glass.size + casing);
     vec2 high = clamp(glass.at + 0.5 * glass.pixel, vec2(-casing), glass.size + casing);
     vec2 share = (glassUpTo(high, glass.size) - glassUpTo(low, glass.size)) / max(high - low, vec2(0.00001));
-    return share.x * share.y;
+    return settled(share, (glass.size - bar) / (glass.size + 2.0 * casing), glass.pixel);
 }

@@ -96,7 +96,7 @@ local function check(draw,alike,reach)
     local panes,rows = collect(draw,0,reach)
     for _,styles in pairs(rows) do varied(styles,alike) end
     same(panes,(collect(draw,1)),whole)
-    Rooms.tint = function(plan,key) return tint(plan,key) end
+    Rooms.tint = function(plan,key,_,lit) return tint(plan,key,nil,lit) end
     local plain = collect(draw,0)
     Rooms.tint = tint
     same(panes,plain,light)

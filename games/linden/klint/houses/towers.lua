@@ -2,6 +2,7 @@
 local Crowns = require("games.linden.klint.towers.crowns")
 local Designs = require("games.linden.klint.towers.designs")
 local Facade = require("games.linden.klint.towers.facade")
+local Lights = require("games.linden.klint.towers.lights")
 local Masses = require("games.linden.klint.towers.masses")
 local Plan = require("games.linden.klint.towers.plan")
 
@@ -23,5 +24,5 @@ return function(k,b,_,tier)
     end
     local top = highest(tiers)
     top.w,top.d = Plan.size(top.plan)
-    Crowns[design.crown](k,top,style)
+    Crowns[design.crown](k,top,design.flood and Lights.crown(style) or style)
 end

@@ -7,6 +7,7 @@ local Freight = require("games.linden.klint.freight")
 local Lanes = require("games.linden.klint.lanes")
 local Old = require("games.linden.klint.oldtown")
 local Gardens = require("games.linden.klint.breakers.gardens")
+local District = require("games.linden.klint.towers.district")
 local Infill = require("games.linden.klint.infill")
 local Waterfront = require("games.linden.klint.waterfront")
 local Plan = require("games.linden.klint.plan")
@@ -190,6 +191,9 @@ end
 
 function City.populate(cell)
     district(cell)
+    for _,b in ipairs(cell.houses) do
+        if b.style == "finance" then b.look = District.design(b) end
+    end
     Blades.populate(cell)
     Transit.populate(cell)
     Terminal.populate(cell)
