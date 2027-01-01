@@ -8,6 +8,8 @@ local pi = math.pi
 -- woman-drinks-from-water-bottle-592 and a-man-drinks-water-from-a-bottle-in-the-woods-14639, cups from
 -- woman-drinking-coffee-in-a-cafe-223, bites from man-eating-a-burger-sandwich-enthusiastically-47978, slices from
 -- portrait-of-a-woman-eating-pizza-at-lunch-44000, spoons from pensive-woman-eating-a-dessert-in-a-cafeteria-41235,
+-- straws from woman-drinking-a-soda-in-the-60s-41358 and a-woman-drinking-coconut-water-with-a-straw-979,
+-- salve from beautician-applying-lotion-during-a-spa-session-6285,
 -- tablets from elderly-man-takes-pills-to-control-his-illnesses-46792, cigarettes from man-smoking-a-cigarette-41329.
 return {
     bottle = {tilt = {1.62, 2.20}, aside = 0.16, lead = {-0.50, 0.80, -0.35}, elbow = {1, -0.55, -0.20}, back = {0.14, 0.30}, open = 0.14},

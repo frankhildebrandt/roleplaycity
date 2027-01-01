@@ -19,7 +19,7 @@ return function(view, fonts)
     if not state or not inbox or inbox.paused then return end
     if not state.consume then inbox.meal = nil return end
     local meal = kinds(state.consume)
-    local text = ("Du %s %s          %s   ·   Abbrechen"):format(meal.kind.verb, Goods[state.consume].name,
+    local text = ("Du %s %s          %s   ·   Abbrechen"):format(meal.kind.verb, Goods[state.consume].name:match("^[^·]*[^· ]"),
                                                                Gamepad.used() and "R3" or "X")
     return Aid.box(fonts, text, 0xf3f2eb, math.min(1, elapsed(inbox, state, clock.now()) / meal.seconds))
 end
