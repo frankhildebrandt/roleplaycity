@@ -89,6 +89,7 @@ ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
 | Grundriss je Etage | [`block.lua`](../games/linden/klint/homes/block.lua), [`gallery.lua`](../games/linden/klint/homes/gallery.lua), [`cottage.lua`](../games/linden/klint/homes/cottage.lua), [`villa`](../games/linden/klint/homes/villa), [`flats.lua`](../games/linden/klint/homes/flats.lua) |
 | Fenster passend zur Fassade | [`openings.lua`](../games/linden/klint/homes/openings.lua) |
 | Wände, Decken, Treppen, Kollision | [`level.lua`](../games/linden/klint/homes/level.lua), [`walls.lua`](../games/linden/klint/homes/walls.lua), [`stairs.lua`](../games/linden/klint/homes/stairs.lua) |
+| Türrahmen der Innentüren | [`frames.lua`](../games/linden/klint/homes/frames.lua) |
 | Schiebetüren für kleine Bäder | [`pocket.lua`](../games/linden/klint/homes/pocket.lua) |
 | Küche und Bad, immer vollständig | [`outfit.lua`](../games/linden/klint/homes/outfit.lua) |
 | Möbel nach Raum und Kategorie | [`furnish.lua`](../games/linden/klint/homes/furnish.lua), [`pieces.lua`](../games/linden/klint/homes/pieces.lua), [`ensembles.lua`](../games/linden/klint/homes/ensembles.lua) |
@@ -125,6 +126,7 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 | `./build/roleplaycity test klint_homes.estate` | geht 15 Net Loft Road samt Garten ab, setzt sich auf jeden Platz, legt sich auf jede Liege und steht wieder auf |
 | `./build/roleplaycity test klint_homes.pictures` | jedes gemalte Fenster zeigt die Art des Zimmers dahinter |
 | `./build/roleplaycity test klint_homes.spacious` | Mindestbreiten und offene Schlafbereiche in den breiten Häusern |
+| `./build/roleplaycity test klint_homes.frames` | jede Innentür hat Futter und Bekleidung auf beiden Seiten, der Durchgang bleibt frei und kein Türblatt schlägt an einen Rahmen |
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
 | `./build/roleplaycity test klint_homes.fitted` | Spüle und Herd, WC, Waschbecken, Dusche oder Wanne in jeder Wohnung, Betten in möblierten Wohnungen, Briefkästen an einer Wand mit freiem Platz davor |

@@ -47,7 +47,7 @@ end
 local function panel(door, leaf)
     local g = Geometry.new()
     if door.home and door.style ~= "lift" then
-        Leaves.draw(g, door.style, leaf.box.w, leaf.box.h, door.tint, leaf.side)
+        Leaves.draw(g, door.style, leaf.box.w, leaf.box.h, door.tint, leaf.side, door.swing == 0)
         g:upload()
         return g
     end
@@ -165,7 +165,7 @@ end
 function Doors.draw(renderer, meshes, door, world, interior)
     if (door.hotel or door.home and not door.outer) and not (interior and interior:shows(door)) then return end
     if door.panel then return slidingPanels(renderer, meshes, door, world) end
-    local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear) .. (door.home and door.leaves[1].side or "")
+    local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear) .. (door.home and door.leaves[1].side .. (door.swing == 0 and "s" or "") or "")
     local pair = meshes[key] or {}
     meshes[key] = pair
     for i, leaf in ipairs(door.leaves) do

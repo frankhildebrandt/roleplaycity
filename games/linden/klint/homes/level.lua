@@ -2,6 +2,7 @@ local Cabin = require("games.linden.klint.homes.cabin")
 local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
+local Frames = require("games.linden.klint.homes.frames")
 local Furnish = require("games.linden.klint.homes.furnish")
 local glaze = require("games.linden.scenery.glazing")
 local inset = require("games.linden.klint.homes.inset")
@@ -86,8 +87,11 @@ local function wall(self,e)
     local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
-        masonry(self,e,at,o.from,self.y,top,true)
-        masonry(self,e,o.from,o.to,o.high,top)
+        local framed = Frames.around(o.door)
+        local edge = framed and Frames.lining or 0
+        masonry(self,e,at,o.from-edge,self.y,top,true)
+        masonry(self,e,o.from-edge,o.to+edge,o.high+edge,top)
+        if framed then Frames.draw(self,e,o) end
         if o.door then
             onto(self,e,barrier,o.from,self.y,barred,e.near,e.far,"solid")
             onto(self,e,o.from,o.to,o.high,barred,e.near,e.far,"solid")
@@ -103,7 +107,7 @@ local function wall(self,e)
             masonry(self,e,o.from,o.to,self.y,o.low,true)
             pane(self,e,o)
         end
-        at = o.to
+        at = o.to+edge
     end
     masonry(self,e,at,e.to,self.y,top,true)
     onto(self,e,barrier,e.to,self.y,barred,e.near,e.far,"solid")
