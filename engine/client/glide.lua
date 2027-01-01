@@ -9,12 +9,13 @@ function Glide.new()
 end
 
 -- Follow the ground like a critically damped spring. A jump to another place or a direct ride takes effect at once.
-function Glide:advance(now, x, z, ground, direct)
+-- A flying figure keeps its exact height, because the spring would fall behind by more than a storey and cut again and again.
+function Glide:advance(now, x, z, ground, direct, flying)
     local dt = self.time and now - self.time or 0
     self.cut = direct or dt <= 0 or dt > pause or math.abs(ground - self.height) > storey
         or (x - self.x)^2 + (z - self.z)^2 > leap^2
     self.time, self.x, self.z, self.dt = now, x, z, dt
-    if self.cut then
+    if self.cut or flying then
         self.height, self.speed = ground, 0
         return
     end

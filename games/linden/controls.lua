@@ -106,6 +106,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
     if pressed("X") then dispatch(input.down(key.shift) and "fall" or "cancel") end
     if pressed("L") then dispatch("latch") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
+    camera.flying = flying
     local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
     if not flying and not swimming and not driving and input.pressed(key.space) then dispatch(leap(me, view)) end
     if pressed("G") then dispatch("wave") end
