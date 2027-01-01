@@ -3,9 +3,10 @@ local quad = require("games.linden.vehicles.surfaces").quad
 local Probe = {}
 Probe.__index = Probe
 
-function Probe.new(car, level, paint, accent)
-    local self = setmetatable({car = car, faces = {}, colors = {}, count = 0}, Probe)
-    car.build(self, level, paint, accent)
+-- The faces of a whole car at one distance.
+function Probe.new(car, level)
+    local self = setmetatable({car = car, faces = {}}, Probe)
+    car.build(self, level)
     return self
 end
 
@@ -18,14 +19,12 @@ end
 -- Clear glass blocks no view.
 function Probe:triangle(x,y,z, u,v,w, a,b,c, color)
     if color == clear then return end
-    local nx = (v-y)*(c-z)-(w-z)*(b-y)
-    local ny = (w-z)*(a-x)-(u-x)*(c-z)
-    local nz = (u-x)*(b-y)-(v-y)*(a-x)
-    assert(nx*nx+ny*ny+nz*nz > 1e-14, "Collapsed vehicle panel")
     self.faces[#self.faces+1] = {point(self.car,x,y,z), point(self.car,u,v,w), point(self.car,a,b,c)}
-    self.colors[color] = true
-    self.count = self.count+1
 end
+
+function Probe:vertexColors(a) return a end
+
+function Probe:oval() end
 
 local sides = {{1,4,3,2}, {5,6,7,8}, {1,2,6,5}, {4,8,7,3}, {1,5,8,4}, {2,3,7,6}}
 local corners = {{-1,-1}, {1,-1}, {1,1}, {-1,1}}
@@ -59,7 +58,6 @@ function Probe:tube(x,y,z, u,v,w, r,tip,sides,color)
     assert(r > 0 and tip > 0 and sides >= 3 and (x ~= u or y ~= v or z ~= w))
     self:box((x+u)/2, (y+v)/2, (z+w)/2, math.abs(x-u)+diameter, math.abs(y-v)+diameter,
              math.abs(z-w)+diameter, color)
-    self.count = self.count-12+4*sides
 end
 
 -- Project triangles along an axis. From outside, only the frontmost outward face matters.

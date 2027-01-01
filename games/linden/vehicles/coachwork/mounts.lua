@@ -1,3 +1,4 @@
+local Bed = require("games.linden.vehicles.coachwork.bed")
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Visor = require("games.linden.vehicles.coachwork.visor")
@@ -7,12 +8,16 @@ local close = 0.045
 -- How far tailpipes look out behind the bumper.
 local beyond = 0.02
 
--- The rear edge of the boot or of the roof from the middle to the right corner, on the crest of its curve or where a
+-- The rear edge of the boot, the bed or the roof from the middle to the right corner, on the crest of its curve or where a
 -- visor starts.
 local function edge(hull)
     local points = {}
     if hull.shape.boot then
-        for i, way in ipairs({0, 0.6, 1, 1.15, 1.3}) do points[i] = hull:crown(hull:across(1, way*hull.flat), 0.6) end
+        local share, lift = 0.6, 0
+        if hull.shape.bed then share, lift = 1, Bed.lift end
+        for i, way in ipairs({0, 0.6*hull.flat, hull.flat, hull.flat + 0.27*hull.bend, hull.flat + 0.54*hull.bend}) do
+            points[i] = hull:at("crown", hull:across(1, way), share, -lift)
+        end
         return points
     end
     for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, hull.shape.visor and Visor.root or 0.5) end
@@ -25,7 +30,7 @@ local function skirt(hull)
     local s, points = hull.shape, {}
     local function add(u, gap)
         local b, y = s.bumper, s.low + close
-        local deep = b.face and b.low <= y and (u < b.front or u > b.rear)
+        local deep = b.face and b.low <= y and y <= b.high and (u < b.front or u > b.rear)
         local plastic = s.cladding and math.abs(u) < hull.axle - s.arch.radius + 1e-6 and -s.cladding.out
         local p = deep and Bumper.at(hull, u, y, b.tuck) or hull:at("wall", u, y, plastic)
         points[#points+1] = {p[1], s.low, p[3], gap = gap}
@@ -47,10 +52,11 @@ end
 return function(spec)
     local hull, s = Body.hull(spec), spec.coach
     local bumper = (s.bumper.low + s.bumper.high) / 2
-    local face = Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
+    local face = s.stern and hull:wall(hull:across(1, s.pipe[1]), s.pipe[2])[3] or Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
     local function arch(sign) return hull:wall(sign*hull.axle, hull.hub + s.arch.radius)[1] end
     return {
         edge = edge(hull), skirt = skirt(hull), arch = {arch(-1), arch(1)},
-        ends = face + beyond - Tailpipe.reach, pipe = s.pipe,
+        bed = s.bed and hull:deck(0, s.bed.rear)[2] - s.bed.floor, ends = face + beyond - Tailpipe.reach, pipe = s.pipe,
+        diffuser = s.stern and hull:wall(hull:across(1, s.stern.diffuser.half), s.low)[1],
     }
 end

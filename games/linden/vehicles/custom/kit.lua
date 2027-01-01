@@ -82,8 +82,9 @@ local function fins(g, frame, size, width, reach)
     end
 end
 
--- The corners of the tail belong to the skin, the middle to the diffuser, which frames the pipes.
-local function tail(g, run, size, colour, width, choice, level)
+-- The corners of the tail belong to the skin, the middle to the diffuser, which frames the pipes. A car with an "open"
+-- tail keeps its own one.
+local function tail(g, run, size, colour, width, choice, level, open)
     local corner, middle = {}, {}
     for _, p in ipairs(run) do
         local list = p[1] > width and corner or middle
@@ -97,6 +98,7 @@ local function tail(g, run, size, colour, width, choice, level)
     Loft.sweep(g, Loft.frames(corner, 1), 1, function(frame)
         return Loft.thin(skin(frame, size, colour, 0.5, 0), level, coarse)
     end)
+    if open then return end
     local frames = Loft.frames(middle, 1)
     Loft.sweep(g, frames, 1, function(frame) return Loft.thin(ramp(frame, size), level, coarse) end)
     if level > 0 then return end
@@ -113,7 +115,7 @@ function Kit.build(g, mount, choice, level, tint)
     local front, side, rear = unpack(runs(mount.skirt))
     nose(g, front, size, colour, level, choice == 3)
     sill(g, side, size, colour, level)
-    tail(g, rear, size, colour, math.max(0.68, mount.pipe[1]+0.06), choice, level)
+    tail(g, rear, size, colour, mount.diffuser or math.max(0.68, mount.pipe[1]+0.06), choice, level, mount.diffuser)
 end
 
 return Kit

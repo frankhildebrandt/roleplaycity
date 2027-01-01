@@ -8,21 +8,27 @@ local Inside = {}
 -- The middle of the floor panel below the feet.
 local function ground(spec) return spec.seatY + 0.214 end
 
--- The lower edge of the lining goes around the well of the rear wheel, one step ahead of it.
+-- The lower edge of the lining goes around the wheel wells, one step ahead of them.
 local function skirting(hull, z, step, floor)
-    local across = (hull.shape.arch.radius - 0.008)^2 - math.max(0, math.abs(z-hull.axle) - step)^2
+    local across = (hull.shape.arch.radius - 0.008)^2 - math.max(0, math.abs(math.abs(z)-hull.axle) - step)^2
     return across > 0 and hull.hub + math.sqrt(across) or floor + 0.026
 end
 
--- The shelf behind the bench or the cover of a load bay reaches back to the foot of the rear window.
+-- The wall behind the seats.
+local function bulkhead(s)
+    return s.seats.bench and s.seats.bench[3] + 0.315 or s.boot.heel
+end
+
+-- The shelf behind the bench or the cover of a load bay reaches back to the foot of the rear
+-- window and closes the slit below it. Under an engine it lies deeper.
 local function shelf(body)
     local s, hull, rows = body.shape, body.hull, {}
-    local y, z, count = s.belt - 0.03, s.seats.bench[3] + 0.29, body:steps(8, 3)
+    local y, z, count = s.engine and s.engine.floor or s.belt - 0.03, bulkhead(s) - 0.025, body:steps(8, 3)
     local from = s.cabin.cowl + s.cabin.post
     local start = 2 + (z-from) / (hull.heel-from)
     for i = 0, count do
         local p = hull:at("house", start + (5-start)*i/count, 0, 0.02)
-        rows[i+1] = {{p[1], y, p[3]}, {p[1], y, z}}
+        rows[i+1] = {{p[1], p[2] + 0.015, p[3]}, {p[1], y, p[3]}, {p[1], y, z}}
     end
     body:grid(rows, dark)
 end
@@ -70,9 +76,11 @@ function Inside.build(body)
     if body.near then pillar(body) end
     local low = floor + 0.026
     local high = s.trim and s.belt - 0.03 or low + 0.62
-    g:box(0, (low+high)/2, s.seats.bench[3] + 0.315, 2*s.arch.rear - 0.03, high-low, 0.02, dark)
+    local back, tail = bulkhead(s), s.stern and s.stern.diffuser.from or -s.front - 0.14
+    local wide = back < body.spec.axle - s.arch.radius and s.lining or s.arch.rear
+    g:box(0, (low+high)/2, back, 2*wide - 0.03, high-low, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
-    g:box(0, floor + 0.021, 0, 0.94, 0.11, -2*s.front - 0.28, dark)
+    g:box(0, floor + 0.021, (s.front + 0.14 + tail)/2, 0.94, 0.11, tail - s.front - 0.14, dark)
     g:box(0, floor, 0, 2*s.width - 0.17, 0.05, sill, dark)
 end
 

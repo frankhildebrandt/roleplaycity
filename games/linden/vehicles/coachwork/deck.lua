@@ -1,14 +1,17 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
+local Bed = require("games.linden.vehicles.coachwork.bed")
 local boot = require("games.linden.vehicles.coachwork.boot")
 local lid = require("games.linden.vehicles.coachwork.lid")
--- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the boot.
+-- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the
+-- boot or the bed.
 local Deck = {}
 
 -- Columns of the nose or the tail from the middle out to a joint, like those of the flank.
 local function middle(body, sign, x, pieces)
-    local list, columns = {}, {}
-    for i = 0, pieces-1 do list[i+1] = {(x - Joint.edge)*i/pieces, sink = 0} end
-    Joint.insert(list, x, body.near, function(at, sink) return {at, sink = sink} end)
+    local list, columns, plain = {}, {}, sign < 0 and body.shape.bonnet.plain
+    local last = plain and x or x - Joint.edge
+    for i = 0, pieces-1 do list[i+1] = {last*i/pieces, sink = 0} end
+    Joint.insert(list, x, body.near and not plain, function(at, sink) return {at, sink = sink} end)
     for i, p in ipairs(list) do
         local u = body.hull:across(sign, p[1])
         columns[i] = {high = u, edge = u, sink = p.sink, x = p[1]}
@@ -16,8 +19,9 @@ local function middle(body, sign, x, pieces)
     return columns
 end
 
-local function edge(body, columns, front)
-    local rows, pieces, near = {}, body:steps(3, 1), body.near
+-- A "plain" bonnet reaches to the nose as one shell. Only a joint before the cabin ends it.
+local function edge(body, columns, front, far)
+    local rows, pieces, near = {}, body:fine(3, far or 1), body.near and not (front and body.shape.bonnet.plain)
     for i, column in ipairs(columns) do
         if front and near and i > #columns - #Joint.full + 1 then break end
         rows[i] = {}
@@ -76,18 +80,19 @@ local function cowl(body, gap)
         local start = hull:deck(x, s.rear + gap)
         rows[i+1] = {start, foot}
     end
-    body:grid(rows, body.paint)
+    body:grid(rows, body.shape.canopy or body.paint)
 end
 
 function Deck.build(body, flank)
-    local front = middle(body, -1, body.shape.bonnet.front, body:steps(6, 2))
+    local front = middle(body, -1, body.shape.bonnet.front, body.shape.bonnet.plain and body:steps(10, 3) or body:steps(6, 2))
     edge(body, front, true)
-    edge(body, flank)
+    edge(body, flank, false, body.shape.dense and 2)
     local rear, s = tail(body), body.shape.bonnet
     edge(body, rear)
     lid(body, front, s.front, s.side, s.rear)
-    if body.shape.boot then boot(body, flank, rear) end
-    wing(body, flank, body:steps(Joint.edge, 0))
+    if body.shape.bed then Bed.build(body, flank, rear)
+    elseif body.shape.boot then boot(body, flank, rear) end
+    wing(body, flank, s.plain and 0 or body:steps(Joint.edge, 0))
     cowl(body, body:steps(Joint.edge, 0))
 end
 

@@ -15,15 +15,23 @@ local function section(body)
             {-0.66,0.872, metal}, {-0.663,0.865, leather}, {-0.672,0.79, dark}, {-0.73,0.69, dark}, {-0.85,0.62}}
 end
 
+-- Half the width of the cabin. Above the belt or a low cowl the pillars of the windscreen lean in.
+local function room(body, y, z)
+    local s, hull = body.shape, body.hull
+    if y < math.min(s.belt, s.cabin.base) then return s.lining end
+    local v, t = hull:locate(z, y)
+    return math.min(s.lining, hull:at("house", v, t, 0.04)[1])
+end
+
 -- The middle of the dashboard comes a little closer than its ends.
 local function dashboard(body)
     local spec, profile, rows, count = body.spec, section(body), {}, body:steps(6, 1)
     for i = 0, count do
-        local x = body.shape.lining * i/count
         rows[i+1] = {}
         for k, p in ipairs(profile) do
             local bow = k > 1 and 0.035*(1 - math.cos(math.pi/2 * i/count)) or 0
-            rows[i+1][k] = {x, spec.seatY + p[2], spec.seatZ + p[1] - bow}
+            local y, z = spec.seatY + p[2], spec.seatZ + p[1] - bow
+            rows[i+1][k] = {room(body, y, z) * i/count, y, z}
         end
     end
     body:grid(rows, function(_, k) return profile[k][3] end)
@@ -79,11 +87,18 @@ local function mirror(body)
     body.g:box(0, p[2]+0.04, p[3]+0.05, 0.022, 0.05, 0.03, dark)
 end
 
--- The wall before the feet, which meets the lining of the doors at both ends.
+-- The wall before the feet, which meets the lining of the doors at both ends. Where the seats stand between the wheels
+-- it steps forward in the middle and leaves low housings for them below the dashboard.
 local function footwell(body)
     local spec, s = body.spec, body.shape
-    local x, z, low, high = s.lining, 0.051 - spec.axle + spec.radius, spec.seatY + 0.2, s.belt - 0.03
-    body:grid({{{0,low,z}, {0,high,z}}, {{x,low,z}, {x,high,z}}, {{x,low,s.cabin.cowl+s.cabin.post}, {x,high,s.cabin.cowl+s.cabin.post}}}, dark, true)
+    local x, z, low, high = s.lining, 0.03 - spec.axle + spec.radius, spec.seatY + 0.2, math.min(s.belt, s.cabin.base) - 0.03
+    local back = math.max(z, s.cabin.cowl + s.cabin.post)
+    local ahead, rows = math.min(z, math.max(s.cabin.cowl + 0.03, spec.seatZ - 1.05)), {}
+    local top = z > spec.seatZ - 0.73 and spec.seatY + 0.7 or high
+    for i, p in ipairs({{0,ahead,high}, {s.arch.front,ahead,high}, {s.arch.front,z,top}, {x,z,top}, {x,back,top}}) do
+        rows[i] = {{p[1],low,p[2]}, {p[1],top,p[2]}, {p[1],p[3],ahead}}
+    end
+    body:grid(rows, dark, true)
 end
 
 function Cockpit.build(body)

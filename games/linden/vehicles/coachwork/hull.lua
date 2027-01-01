@@ -72,12 +72,12 @@ function Hull:across(sign, x)
     return sign < 0 and self.fore - way or self.aft + way
 end
 
--- The wings swell around the wheels and run out within a hand's breadth.
+-- The wings swell around the wheels and run out within a hand's breadth. "haunch" swells the rear ones by another amount.
 function Hull:swell(z, y)
     local s = self.shape.arch
     local away = sqrt((z - (z < 0 and -self.axle or self.axle))^2 + (y - self.hub)^2) - s.radius
     local left = 1 - math.max(0, away) / s.reach
-    return left > 0 and s.flare * left * left * (3 - 2*left) or 0
+    return left > 0 and (z > 0 and s.haunch or s.flare) * left * left * (3 - 2*left) or 0
 end
 
 -- The crease in the side catches the light. Above it the metal turns in towards the windows.
@@ -87,11 +87,30 @@ function Hull:side(z, y)
     return self.flank(math.min(y, fold)) + s.lean*above + s.bend*above*above
 end
 
+-- The lower and the upper edge of the channel in the side, and the share of its length. It widens towards its mouth.
+function Hull:banks(z)
+    local s = self.shape.scoop
+    local t = math.max(0, math.min(1, (z-s.from) / (s.mouth-s.from)))
+    return lerp(s.start[1], s.low, t), lerp(s.start[2], s.high, t), t
+end
+
+-- This channel leads the air to the mouth behind the door. It deepens up to there and ends at once. Its bed rises
+-- slowly and ends below a sharp upper edge.
+function Hull:channel(z, y)
+    local s = self.shape.scoop
+    if not s or z <= s.from or z > s.mouth then return 0 end
+    local low, high, t = self:banks(z)
+    local v = (y-low) / (high-low)
+    if v <= 0 or v >= 1 then return 0 end
+    local edge = math.min(1, v/s.bed, (1-v)/s.lip)
+    return s.depth * t * edge*(2 - edge)
+end
+
 function Hull:wall(u, y)
     local x, z, nx, nz = self:plan(u)
     local s, along = self.shape, nx*nx
     local bow = (u < 0 and s.bow.front or s.bow.rear) * (math.min(x, self.flat) / s.width)^2
-    local inset = along * (self:side(z, y) + self.taper(z) - self:swell(z, y))
+    local inset = along * (self:side(z, y) + self.taper(z) - self:swell(z, y) + self:channel(z, y))
         + (1-along) * ((u < 0 and self.nose or self.tail)(y) + bow)
     return {x - nx*inset, y, z - nz*inset}
 end
@@ -115,13 +134,15 @@ function Hull:rim(u)
     return low, {x, self:deck(x, z)[2], z}, nx, nz
 end
 
--- Leave the lower edge in its own direction and arrive level from outside, without swelling over a narrow ledge.
-local function roll(from, to, ux, uy, uz, nx, nz, t)
+-- Leave the lower edge in its own direction and arrive level from outside, without swelling over a narrow ledge. A
+-- "deck" gives the height to arrive from instead.
+local function roll(from, to, ux, uy, uz, nx, nz, t, deck)
     local across, rise = (to[1]-from[1])^2 + (to[3]-from[3])^2, to[2]-from[2]
     local reach = 0.55 * sqrt(across + rise*rise)
     local level = math.min(reach, 0.7*sqrt(across))
     local b = {from[1] + ux*reach, from[2] + uy*reach, from[3] + uz*reach}
     local c = {to[1] + nx*level, to[2], to[3] + nz*level}
+    if deck then c[2] = deck:deck(c[1], c[3])[2] end
     local p, q = between(from, b, t), between(b, c, t)
     return between(between(p, q, t), between(q, between(c, to, t), t), t)
 end
@@ -130,7 +151,7 @@ function Hull:crown(u, t)
     local low, high, nx, nz = self:rim(u)
     local below = self:wall(u, low[2] - 0.004)
     local x, y, z = unit(low[1]-below[1], low[2]-below[2], low[3]-below[3])
-    return roll(low, high, x, y, z, nx, nz, t)
+    return roll(low, high, x, y, z, nx, nz, t, self.shape.dense and self)
 end
 
 function Hull:deck(x, z)

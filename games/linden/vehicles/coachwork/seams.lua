@@ -22,14 +22,27 @@ return function(body)
     strip("wall", body:steps(9, 3), function(t, side)
         return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
     end, body.paint, false, body.near and depth or 0.012)
-    strip("wall", 3, function(t, side)
-        return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.reach-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
-    end, body.paint, true)
+    if s.stern then
+        local joint = body:steps(Joint.edge, 0)
+        strip("deck", body:steps(8, 1), function(t, side)
+            local x = s.boot.side + (s.gate.side[#s.gate.side][2]-s.boot.side)*t + joint
+            return x - 0.006*side, s.boot.front + (s.rear-hull.ledge(s.rear)-s.boot.front)*t
+        end, body.paint, false, 0.004)
+    else
+        strip("wall", 3, function(t, side)
+            return hull:across(1, s.gate.side[1][2] + 0.01 + (hull.reach-s.gate.side[1][2]-0.01)*t), s.gate.lamps + 0.008*side
+        end, body.paint, true)
+    end
     local from, to = hull:locate(s.quarter[4] - 0.05, s.belt), hull:pane(1, s.hatch.foot + 0.008, hull:foot(4)[2])
     strip("house", body:steps(9, 4), function(t, side) return from + (to-from)*t, 0.04*side - 0.01 end, body.paint)
     if not body.near then
+        local function level(sign, y, to)
+            strip("wall", 2, function(t, side) return hull:across(sign, to*t), y + 0.02*side end, body.paint, sign > 0, 0.014)
+        end
+        if s.snout then level(-1, s.snout.cut, s.bonnet.front) end
+        if s.stern then level(1, s.stern.bar, hull.reach) end
         local side = curve(s.gate.side)
-        for sign = -1, 1, 2 do
+        for sign = -1, s.stern and -1 or 1, 2 do
             local low, high = sign < 0 and s.low or s.gate.low, hull.top(sign < 0 and s.front or s.rear)
             strip("wall", 6, function(t, step)
                 local y = low + (high-low)*t
@@ -39,8 +52,8 @@ return function(body)
         return
     end
     strip("wall", 8, function(t, side)
-        return hull:across(-1, s.bonnet.front - Joint.edge) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
-    end, body.paint)
+        return hull:across(-1, s.bonnet.front - (s.bonnet.plain and 0 or Joint.edge)) - 0.006*side, s.low + (hull.top(s.front)-s.low)*t
+    end, body.paint, false, s.bonnet.plain and 0.005)
     local function pillar(low, high, top)
         strip("house", 3, function(t, side)
             return hull:locate(low + (high-low)*t + 0.008*side, s.belt + (top-s.belt)*t)

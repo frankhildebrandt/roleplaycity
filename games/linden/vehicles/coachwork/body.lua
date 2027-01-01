@@ -18,7 +18,7 @@ function Body.new(g, spec, level, paint, roof)
     local body = setmetatable(Sheet.new(g), Body)
     body.spec, body.shape, body.hull = spec, spec.coach, Body.hull(spec)
     body.paint, body.top, body.near = paint, spec.coach.roof.color or roof, level == 0
-    body.accent = roof
+    body.accent, body.plastic = roof, spec.coach.plastic or 0x22292d
     body.bends = body:steps(3, 1)
     return body
 end
@@ -26,6 +26,12 @@ end
 -- The number of pieces for a close and for a distant body.
 function Body:steps(near, far)
     return self.near and near or far
+end
+
+-- The same for a place where a body with "dense" curves needs more pieces.
+function Body:fine(near, far)
+    if not self.shape.dense then return self:steps(near, far) end
+    return self:steps(math.ceil(1.5*near), far)
 end
 
 -- Draw a surface over rows of places {a, b, sink, tint}. Joints turn dark by themselves.

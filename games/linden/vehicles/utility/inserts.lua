@@ -49,9 +49,4 @@ function Inserts.plate(g, side, color, x,y,z, w,h, radius, front)
     Inserts.cap(g, side, ring, color, front)
 end
 
-function Inserts.lens(g, side, level, color, x,y,z, w,h, radius)
-    if level ~= 0 then return Panels.bar(g, side, z, color, x-w/2,y-h/2, x+w/2,y+h/2) end
-    Inserts.plate(g, side, color, x,y,z, w,h, radius, z < 0)
-end
-
 return Inserts
