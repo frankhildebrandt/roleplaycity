@@ -20,13 +20,15 @@ function Studio.portrait(p, look, rows)
     return 0.1 + rows * 1.04 * scale, Motion.eyeHeight(look.body, false, look.height) - 0.052 * scale
 end
 
--- Build a natural step from consecutive samples ending at the centre of the tile.
+-- Build a natural step from consecutive samples ending at the centre of the tile. "live" changes the state on the way and
+-- gets the seconds that are left.
 function Studio.approach(avatar, p, time)
     local x, z = p.x, p.z
     for frame = p.lead, 1, -1 do
         local remaining = frame * p.speed / 60
         p.x, p.z = x + math.sin(p.yaw) * remaining, z + math.cos(p.yaw) * remaining
         p.distance = (p.lead - frame) * p.speed / 60
+        if p.live then p:live(frame / 60) end
         avatar:animate(p, time - frame / 60, p.actors, p.world)
     end
     p.x, p.z, p.distance = x, z, p.lead * p.speed / 60

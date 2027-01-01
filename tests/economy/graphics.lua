@@ -172,7 +172,7 @@ return function(client, game)
         press = string.byte("3")
         Shortcuts.control(me, inbox, client.dispatch)
         press = nil
-        assert(inbox.shortcut.status == "used")
+        assert(inbox.shortcut.status == "started")
         draw("shortcut")
         me.economy.thirst = Needs.thirst - 1
         f:advance(1)

@@ -18,6 +18,7 @@ local Identity = require("games.linden.character.identity")
 local Economy = require("games.linden.economy.record")
 local Service = require("games.linden.economy.service")
 local Aid = require("games.linden.aid")
+local Consume = require("games.linden.consume")
 local Combat = require("games.linden.combat")
 
 local Acts = require("games.linden.activities")
@@ -78,6 +79,7 @@ function Game.step(world, player, move, dt)
         end
         Combat.step(world.exchange, player, dt)
         Aid.step(world.exchange, player, move, dt)
+        Consume.step(world.exchange, player, dt)
     end
     if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)
@@ -218,6 +220,7 @@ function Game.action(world, player, players, action)
     if player.care and action ~= "voice" then
         return action == "cancel" and Aid.stop(world.exchange, player, "moved")
     end
+    if action == "cancel" and Consume.stop(world.exchange, player) then return true end
     local id = action:match("^travel:(%w+)$")
     local destination = id and Island.destination(player, id)
     if id and not destination then return false end

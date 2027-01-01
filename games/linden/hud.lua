@@ -212,6 +212,9 @@ function Hud:present(view, time)
     if view.canShop and not (self.peekBox or shortcut or rental or assistance or vehicle or bag) then
         require("games.linden.economy.prompt")(view, self.fonts)
     end
+    if not (shortcut or rental or assistance or vehicle or bag) then
+        require("games.linden.consume.prompt")(view, self.fonts)
+    end
     require("games.linden.police.prompt")(view, self.fonts)
     if view.active and (view.automatic or view.radio) then
         local w, h = window.size()

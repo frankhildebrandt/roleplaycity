@@ -60,6 +60,8 @@ end
 local function press(k) step({key = type(k) == "string" and string.byte(k) or k}) end
 -- Coming from the street, the answer with the own things arrives a frame after the key.
 local function enter() press(key.tab) step() end
+-- Wait for the end of a meal while the inventory stays open.
+local function finish() f:finish(me) step() end
 local function click(area) step({x = area.cx, y = area.cy}) end
 local function right(area) step({x = area.cx, y = area.cy, button = 1}) end
 local function layout() return editor.inventory:layout() end
@@ -329,6 +331,8 @@ assert(Kit.count(me.economy.pocket, "beer") == 2)
 tab(1)
 right(field("beer"))
 command("Trinken")
+assert(labels[require("games.linden.economy.notices").started] and not me.economy.effect)
+finish()
 assert(me.economy.effect == "beer" and Kit.count(me.economy.pocket, "beer") == 1)
 right(field("beer"))
 command("Trinken")
@@ -338,6 +342,7 @@ assert(Kit.count(me.economy.pocket, "beer") == 1 and not labels["Aktiver Rausch"
 right(field("beer"))
 command("Trinken")
 row(2)
+finish()
 assert(me.economy.risk == Needs.delay and not field("beer"))
 local hud = require("games.linden.hud").new(editor.fonts, noop)
 assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])

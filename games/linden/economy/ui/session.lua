@@ -3,6 +3,8 @@ local Ledger = require("games.linden.economy.ledger")
 local Opened = require("games.linden.ground.opened")
 local Reach = require("games.linden.ground.reach")
 local Session = {}
+-- The end of a meal arrives without a request and never answers one.
+local finished = {used = true, danger = true, tended = true}
 
 function Session:send(action)
     if self.pending or self.request then return end
@@ -55,6 +57,7 @@ end
 -- A lost answer may trigger a fresh read, never another payment. Only one request can be pending.
 function Session:sync(session)
     local inbox = session.inbox
+    if not self.inbox then self.reply = inbox.economy end
     self.inbox = inbox
     if session.world then surroundings(self, session) end
     if self.request then
@@ -64,11 +67,15 @@ function Session:sync(session)
         session:action("app econ " .. self.request)
         self.request = nil
     end
+    if finished[inbox.economy and inbox.economy.status] and inbox.economy ~= self.reply then
+        self.reply = inbox.economy
+        apply(self, inbox.economy)
+    end
     if self.pending then
         if inbox.economy and inbox.economy ~= self.reply and not inbox.economy.key
             and (not self.reading or inbox.economy.status == "ready"
             or inbox.economy.status == "busy" or inbox.economy.status == "gone") then
-            self.pending = nil
+            self.pending, self.reply = nil, inbox.economy
             apply(self, inbox.economy)
         elseif clock.now() - self.pending > 3 then
             self.pending, self.state, self.cart = nil, nil, {}
