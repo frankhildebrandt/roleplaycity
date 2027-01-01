@@ -10,6 +10,10 @@ local Torso = require("games.linden.character.torso")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Tiles = {}
 
+-- Strings, lacing and open backs are sold by the view from behind.
+local backs = {[14] = true, [15] = true}
+for cut = 22, 29 do backs[cut] = true end
+
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
@@ -44,7 +48,7 @@ local function fitting(picker, id)
     preview:frame(cat.view, look)
     preview.zoom = 1
     preview.player.state.look = preview:selection(look)
-    if cat.field == "briefs" and (id == 14 or id == 15 or id >= 22 and id <= 29) then
+    if cat.field == "briefs" and backs[look.briefs] then
         preview.view, preview.player.yaw = "briefsBack", math.pi
     elseif (cat.field == "armwear" or cat.field == "armEnd") and Armwear.gloves[look.armwear] then
         local left = look.armSide == 2
