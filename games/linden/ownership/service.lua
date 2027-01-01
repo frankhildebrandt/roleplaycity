@@ -3,6 +3,7 @@ local Lots = require("games.linden.berth.lots")
 local Transfer = require("games.linden.berth.transfer")
 local Dealers = require("games.linden.ownership.dealers")
 local Garages = require("games.linden.ownership.garages")
+local Impound = require("games.linden.ownership.impound")
 local Register = require("games.linden.ownership.register")
 local Road = require("games.linden.ownership.road")
 local Roster = require("games.linden.jobs.roster")
@@ -31,7 +32,9 @@ function Ownership.tell(exchange, player)
         local mine = deed.owner == figure
         player.keys[deed.plate] = true
         rows[i] = Wire.row(deed.plate, deed.kind, mine and 1 or 0, deed.car and deed.car.id or 0, deed.garage,
-            deed.arrives and math.max(1, math.ceil(deed.arrives - now)) or 0, unpack(mine and holders(exchange, deed) or {}))
+            deed.arrives and math.max(1, math.ceil(deed.arrives - now)) or 0,
+            deed.impound and deed.impound.reason or "", deed.impound and deed.impound.locked and 1 or 0,
+            unpack(mine and holders(exchange, deed) or {}))
     end
     exchange.send(player.id, "cars list\n" .. table.concat(Wire.fit(rows), "\n"))
 end
@@ -97,6 +100,7 @@ function Ownership.haul(exchange, player, action, draft, commit)
     if not deed or not lot or deed.garage == id and not deed.car then return "invalid" end
     if not Register.opens(deed, Roster.figure(player)) then return "rights" end
     if deed.car then return "out" end
+    if deed.impound then return "held" end
     if deed.arrives then return "transit" end
     local cents, minutes = Transfer.quote(Garages[deed.garage], lot)
     if quote ~= tostring(cents) then return "changed" end
@@ -105,6 +109,41 @@ function Ownership.haul(exchange, player, action, draft, commit)
     if not commit(exchange.sim, player, draft) then return "error" end
     deeds:move(deed, id, math.floor(clock.unix()) + minutes * 60)
     share(exchange, deed)
+    return "paid"
+end
+
+-- The police has a car towed. Everybody with a key hears about it.
+function Ownership.tow(exchange, deed, reason, locked)
+    local world = exchange.sim.world
+    Road.store(world, deed, Impound.id)
+    world.deeds:impound(deed, reason, locked)
+    share(exchange, deed, "towed")
+end
+
+-- The police no longer needs a car. Its fee stays due.
+function Ownership.free(exchange, deed)
+    exchange.sim.world.deeds:impound(deed, deed.impound.reason, false)
+    share(exchange, deed, "freed")
+end
+
+-- Pay at the counter of Hookline Recovery and get the car right away. Like a sale, it needs a free bay first.
+function Ownership.redeem(exchange, player, action, draft, commit)
+    local quote, plate = action:match("^redeem (%d+) (.+)$")
+    local deeds = exchange.sim.world.deeds
+    local deed = deeds.plates[plate]
+    if not deed or not deed.impound then return "invalid" end
+    if not Register.opens(deed, Roster.figure(player)) then return "rights" end
+    if Garages.at(player) ~= Impound then return "far" end
+    if deed.impound.locked then return "locked" end
+    local cents = Impound.reasons[deed.impound.reason].fee
+    if quote ~= tostring(cents) then return "changed" end
+    if draft.bank < cents then return "funds" end
+    local found, reason = room(exchange, Impound, deed.kind)
+    if not found then return reason end
+    draft.bank = draft.bank - cents
+    if not commit(exchange.sim, player, draft) then return "error" end
+    deeds:impound(deed)
+    deliver(exchange, player, deed, found)
     return "paid"
 end
 
@@ -119,6 +158,7 @@ function verbs.fetch(exchange, player, deed)
     local place = Garages.at(player)
     if not place or place.id ~= deed.garage then return "far" end
     if deed.car then return "out" end
+    if deed.impound then return "held" end
     if deed.arrives then return "transit" end
     local found, reason = room(exchange, place, deed.kind)
     if not found then return reason end

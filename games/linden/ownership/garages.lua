@@ -1,11 +1,14 @@
--- Every place that keeps private cars: the dealers hand over what they sold, the car parks of Berth also take cars in.
+-- Every place that keeps private cars: the dealers hand over what they sold, the car parks of Berth also take
+-- cars in. Towed cars wait at Hookline Recovery.
 local Actions = require("games.linden.economy.actions")
 local Dealers = require("games.linden.ownership.dealers")
 local Lots = require("games.linden.berth.lots")
+local Impound = require("games.linden.ownership.impound")
 local Decks = require("games.linden.klint.parking.decks")
 local Garages = {reach = 1.7}
+local lists = {Dealers, Lots, {Impound}}
 
-for _, list in ipairs({Dealers, Lots}) do
+for _, list in ipairs(lists) do
     for _, place in ipairs(list) do
         assert(not Garages[place.id], place.id)
         Garages[place.id] = place
@@ -16,7 +19,7 @@ end
 function Garages.at(player)
     local state = player.state
     if player.flight or Actions.busy(player) or state.sitting or state.depth or (state.floor or 0) ~= 0 then return end
-    for _, list in ipairs({Dealers, Lots}) do
+    for _, list in ipairs(lists) do
         for _, place in ipairs(list) do
             if (player.x - place.x)^2 + (player.z - place.z)^2 <= Garages.reach^2 then return place end
         end

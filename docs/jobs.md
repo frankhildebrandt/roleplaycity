@@ -23,7 +23,9 @@ Jeder Rang bekommt sie einzeln. Die Dienststelle bestimmt, welche es gibt.
 | Fuhrpark nutzen | Wagen an einem Stellplatz holen, fahren und zurückgeben |
 | An der Hotline anmelden | Im Dienst Anrufe und Nachrichten annehmen |
 | Dienst-Apps und Dienstcomputer | [Rookfold Files](dienst.md#dienstakten-auf-dem-tablet) oder [Tiefgang 12](autos.md#umbauten-durch-die-werkstatt), auf dem Tablet und mit **F** an den Rechnern im eigenen Gebäude |
-| Bußgeld, Entlassung, Bescheide zurücknehmen, Anruflisten | Nur Polizei |
+| Bußgeld und Haft verhängen, abschleppen | Nur Polizei |
+| Aus der Haft entlassen, Autos freigeben | Nur Polizei |
+| Bescheide zurücknehmen, Anruflisten | Nur Polizei |
 | Aushänge, fremde Einträge ändern oder löschen, Vertrauliches | Polizei und Klinik |
 | Protokoll lesen | Protokoll der Akten oder der Werkstatt |
 | Leute einstellen und befördern | Siehe oben |

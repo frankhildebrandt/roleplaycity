@@ -1,6 +1,8 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
--- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time.
+-- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time,
+-- and `impound` tells why a car was towed.
 local Garages = require("games.linden.ownership.garages")
+local Impound = require("games.linden.ownership.impound")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
 local Cars = {actions = {}}
@@ -9,6 +11,7 @@ Cars.__index = Cars
 Cars.reasons = {
     far = "Dafür musst du vor Ort sein.", out = "Der Wagen ist schon unterwegs.",
     transit = "Der Wagen ist noch auf dem Weg hierher.",
+    held = "Der Wagen muss erst ausgelöst werden.",
     sold = "Gerade ist kein Kennzeichen dieser Bauart frei.", full = "Alle Übergabeplätze sind belegt.",
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
@@ -49,7 +52,9 @@ local function read(line)
     entry.spec = models[entry.kind]
     if entry.car == 0 then entry.car = nil end
     if parts[6] ~= "0" then entry.arrives = clock.now() + tonumber(parts[6]) end
-    for i = 7, #parts do
+    local reason = Impound.reasons[parts[7]]
+    if reason then entry.impound = {name = reason.name, fee = reason.fee, locked = parts[8] == "1"} end
+    for i = 9, #parts do
         local number, name = parts[i]:match("^(%d+) (.+)$")
         entry.holders[#entry.holders + 1] = {number = number, name = name}
     end
@@ -88,6 +93,14 @@ end
 
 function actions.arrived(cars, plate, inbox)
     inbox:notify("Wagen angekommen", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
+end
+
+function actions.towed(_, plate, inbox)
+    inbox:notify("Abgeschleppt", plate .. " · " .. Impound.name, "cars")
+end
+
+function actions.freed(_, plate, inbox)
+    inbox:notify("Von der Polizei freigegeben", plate .. " · " .. Impound.name, "cars")
 end
 
 function actions.given(_, plate, inbox)

@@ -37,19 +37,22 @@ Im Dienst liegt auf dem Tablet zusätzlich **Rookfold Files**. Mit der Uniform v
 | Berichte, Fälle, Fahndungen, Behandlungen | Einträge nach Vorlage mit Beteiligten, Stichworten, Kennzeichen und Verweisen aufeinander. Die Suche liest den ganzen Text. |
 | Haft | Wer noch wie lange einsitzt. Die Zeit läuft nach der Uhr weiter, auch wenn die Figur abgemeldet ist. |
 | Bußgeld | Der Katalog mit 24 Verstößen. Nachlass senkt nur den Betrag. |
+| Abschleppen | [Eigene Autos](autos.md#eigenes-auto) im Umkreis von 30 Metern mit Halter und alle Autos auf dem [Abschlepphof](autos.md#abschlepphof) |
 | Dienstchat | Die letzten 64 Zeilen der Abteilung, bis der Server neu startet |
-| Protokoll | Wer wann was angelegt, geändert oder gelöscht und wessen Anrufliste gelesen hat |
+| Protokoll | Wer wann was angelegt, geändert oder gelöscht und wessen Anrufliste gelesen hat, welcher Wagen abgeschleppt oder freigegeben wurde |
 
-Fälle, Fahndungen, Haft und Bußgeld gibt es nur bei der Polizei, Behandlungen nur in der Klinik.
+Fälle, Fahndungen, Haft, Bußgeld und Abschleppen gibt es nur bei der Polizei, Behandlungen nur in der Klinik.
 
 Ein Bescheid erscheint auf dem Telefon der Person in **Langford Pay**. Sie [bezahlt ihn dort](wirtschaft.md#geld-und-zahlungen), abgebucht wird nichts von selbst. Offene Beträge stehen in der Akte. Auch die Haft ist eine Absprache: Das Tablet zeigt die Restzeit, Einsperren und Freilassen spielt ihr aus.
+
+Zum **Abschleppen** wählst du einen Grund, der die Gebühr bestimmt, und bei Bedarf **Bis zur Freigabe sperren**. Der Wagen muss stehen und leer sein. **Hookline beauftragen** bringt ihn sofort auf den Hof. Einen gesperrten Wagen gibt die Polizei dort mit **Freigeben** wieder heraus. Beides steht mit Name im Protokoll. Frei fahrbare Stadtwagen, Mietwagen und Dienstwagen lassen sich nicht abschleppen.
 
 Was jemand darf, hängt vom [Rang im Job](jobs.md#rechte) ab. Zum Start gilt:
 
 | Ab Stufe | Zusätzliche Rechte |
 | ---: | --- |
 | 1 | Alles lesen und schreiben, eigene Einträge ändern, Hotline |
-| 2 | Bescheide ausstellen, vorzeitig entlassen |
+| 2 | Bescheide ausstellen, vorzeitig entlassen, Autos abschleppen und freigeben |
 | 3 | Fremde Einträge ändern, Aushänge schreiben, bei der Polizei Anruflisten lesen |
 | 4 | Löschen, fremde Bescheide zurücknehmen, vertrauliche Einträge und das Protokoll lesen |
 | 5 | Leute einstellen und befördern |

@@ -268,6 +268,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               grime
               wipers
               blinkers
+              ownership berth transfer impound
               roles
               kaje
               revier_details

@@ -125,6 +125,9 @@ local function request(exchange, player, here, data)
     if action:sub(1, 4) == "car " then
         return require("games.linden.ownership.service").buy(exchange, player, action, draft, commit)
     end
+    if action:sub(1, 7) == "redeem " then
+        return require("games.linden.ownership.service").redeem(exchange, player, action, draft, commit)
+    end
     if (action == "draw" or action:match("^quick ")) and Actions.handsBusy(player) then return "busy" end
     local drawn = weapon(player, action)
     if drawn then return drawn end

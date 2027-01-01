@@ -1,5 +1,7 @@
 -- The sixth step of the database: the cars people bought, with their state and the garage they come back to, and who
--- else has a key. `arrives` is the Unix time at which an ordered car reaches that garage, otherwise 0. The log of the workshop names the plate from now on, since a private car gets a new number each time.
+-- else has a key. `arrives` is the Unix time at which an ordered car reaches that garage, otherwise 0.
+-- `impound` names the reason if the police had the car towed, and `locked` tells that it keeps the car.
+-- The log of the workshop names the plate from now on, since a private car gets a new number each time.
 return [[
 CREATE TABLE cars (
     plate text PRIMARY KEY,
@@ -10,6 +12,8 @@ CREATE TABLE cars (
     doors integer NOT NULL,
     garage text NOT NULL,
     arrives bigint NOT NULL DEFAULT 0,
+    impound text NOT NULL DEFAULT '',
+    locked boolean NOT NULL DEFAULT false,
     bought_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX cars_owner ON cars (owner);

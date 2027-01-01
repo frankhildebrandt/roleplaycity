@@ -1,4 +1,5 @@
--- An order on the screen that brings a car to another car park: its price, its time and what became of the payment.
+-- A paid order for a car on the screen: what it costs, the lines to check and what became of the payment. Berth brings a
+-- car to another car park, Hookline Recovery hands a towed one back.
 local Garages = require("games.linden.ownership.garages")
 local Ledger = require("games.linden.economy.ledger")
 local Money = require("games.linden.economy.money")
@@ -10,13 +11,27 @@ local notes = {
     funds = "Das Guthaben auf dem Konto reicht nicht.", error = "Speichern fehlgeschlagen. Nichts bezahlt.",
     changed = "Preis oder Guthaben geändert. Bitte erneut prüfen.", rights = "Dir fehlt der Schlüssel.",
     out = "Der Wagen ist gerade auf der Straße.", transit = "Der Wagen wird schon überführt.",
+    held = "Der Wagen muss erst ausgelöst werden.", locked = "Die Polizei hat den Wagen noch nicht freigegeben.",
+    full = "Alle Übergabeplätze sind belegt.", sold = "Gerade ist kein Kennzeichen dieser Bauart frei.",
+    far = "Dafür musst du vor Ort sein.",
 }
 
-function Order.new(hud, inbox, entry, lot)
-    local self = setmetatable({hud = hud, inbox = inbox, entry = entry, lot = lot, from = Garages[entry.garage]}, Order)
-    self.fee, self.minutes = Transfer.quote(self.from, lot)
+local function new(hud, inbox, entry, fee, request, rows)
+    local self = setmetatable({hud = hud, inbox = inbox, entry = entry, fee = fee, request = request, rows = rows}, Order)
     self:send("view")
     return self
+end
+
+function Order.haul(hud, inbox, entry, lot)
+    local from = Garages[entry.garage]
+    local fee, minutes = Transfer.quote(from, lot)
+    return new(hud, inbox, entry, fee, ("haul %s %d %s"):format(lot.id, fee, entry.plate),
+        {{"Von", from.name}, {"Nach", lot.name}, {"Dauer", minutes .. " min"}})
+end
+
+function Order.redeem(hud, inbox, entry)
+    local impound = entry.impound
+    return new(hud, inbox, entry, impound.fee, ("redeem %d %s"):format(impound.fee, entry.plate), {{"Grund", impound.name}})
 end
 
 function Order:send(action)
@@ -33,10 +48,10 @@ end
 function Order:lines()
     local money = self:account()
     local rest = money and (money.bank < self.fee and "reicht nicht" or Money.format(money.bank - self.fee)) or "..."
-    return {
-        {"Von", self.from.name}, {"Nach", self.lot.name}, {"Dauer", self.minutes .. " min"},
-        {"Kosten", Money.format(self.fee)}, {"Konto danach", rest},
-    }
+    local lines = {unpack(self.rows)}
+    lines[#lines + 1] = {"Kosten", Money.format(self.fee)}
+    lines[#lines + 1] = {"Konto danach", rest}
+    return lines
 end
 
 -- A lost answer only triggers a fresh look at the balance, never a second payment.
@@ -60,7 +75,7 @@ function Order:pay()
     if self.waiting or self.done or not money then return end
     if money.bank < self.fee then self.note = notes.funds return end
     self.note = nil
-    self:send(("%d haul %s %d %s"):format(money.revision, self.lot.id, self.fee, self.entry.plate))
+    self:send(money.revision .. " " .. self.request)
 end
 
 return Order

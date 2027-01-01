@@ -1,6 +1,10 @@
 -- check3d files. Two people on duty work with the tablet, a third one pays the fine.
 local test = require("tests.device_client")
 local Money = require("games.linden.economy.record")
+local Condition = require("games.linden.replication.condition")
+local Fleet = require("games.linden.admin.fleet")
+local Road = require("games.linden.ownership.road")
+local Tuning = require("games.linden.vehicles.tuning")
 local client, me, guest, peer = test.client, test.me, test.guest, test.peer
 local hud, inbox, step, click = client.hud, client.session.inbox, test.step, test.button
 local p, t = string.byte("I"), string.byte("T")
@@ -160,15 +164,48 @@ click("@release 1")
 settle()
 assert(bill.released)
 
+-- A car close by goes to the yard of Hookline, and the police gives it free again.
+local world = test.sim.world
+local function issue(kind, dx, dz)
+    local deed = world.deeds:issue(require("games.linden.jobs.roster").figure(guest), kind, Tuning.stock, Condition.new, "osttor")
+    Road.bring(world, deed, {id = Fleet.available(world.vehicles, nil, kind), pose = {x = me.x + dx, z = me.z + dz, yaw = 0}})
+    return deed
+end
+local taken, other = issue(2, 6, 4), issue(5, -7, 9)
+click("@go 10")
+settle("akten-hof-leer")
+assert(#inbox.files.answers.yard.near == 2)
+click("@tow " .. taken.plate)
+settle("akten-auftrag-leer")
+click("@order")
+assert(taken.car)
+click("@reason verkehr")
+click("@lock")
+step(nil, "akten-auftrag")
+click("@order")
+settle("akten-hof")
+assert(taken.impound.locked and inbox.files.pages[#inbox.files.pages].name == "yard" and peer.alert.title == "Abgeschleppt")
+click("@free " .. taken.plate)
+assert(taken.impound.locked)
+click("@free " .. taken.plate)
+settle("akten-hof-frei")
+assert(not taken.impound.locked)
+click("@tow " .. other.plate)
+settle()
+click("@reason parken")
+click("@order")
+settle()
+assert(other.impound and not other.impound.locked)
+
 test.remote("file chat Bin gleich am Kai, braucht ihr noch jemanden?")
 assert(inbox.files.unread == 1)
-click("@go 10")
+click("@go 11")
 settle()
 type("Ja, komm zur Brücke.")
 press(key.enter)
 settle("akten-chat")
 assert(#inbox.files.answers.chat == 2 and not inbox.files.unread)
-click("@go 11")
+click("@go 12")
 settle("akten-protokoll")
 test.remote("alarm 1 Prügelei vor dem Anker")
 click("@go 2")
@@ -251,11 +288,11 @@ records.units:update()
 window.resize(560, 420)
 press(t)
 click("files")
-for i = 1, 11 do
+for i = 1, 12 do
     if has("@go " .. i) then
         click("@go " .. i)
         settle("akten-klein-" .. i)
     end
 end
 clock.now = real
-print("PASS files | notices, reports, conflict, cases, warrants, people, fines, custody, chat, log, clinic, small screen")
+print("PASS files | notices, reports, conflict, cases, warrants, people, fines, custody, towing, chat, log, clinic, small screen")

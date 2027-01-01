@@ -1,8 +1,9 @@
 -- Which figure owns which car and who else has a key. The plate names a car for good. While it is on the road, `car` is
 -- its place in the fleet, otherwise it waits in its garage. `arrives` is the Unix time at which a driver of Berth brings it
--- there, and `hauls` holds these cars.
+-- there, and `hauls` holds these cars. A towed car has the reason and the lock of the police in `impound`.
 local Dealers = require("games.linden.ownership.dealers")
 local Garages = require("games.linden.ownership.garages")
+local Impound = require("games.linden.ownership.impound")
 local Registration = require("games.linden.vehicles.registration")
 local Tuning = require("games.linden.vehicles.tuning")
 local Condition = require("games.linden.replication.condition")
@@ -19,14 +20,16 @@ end
 -- first dealer.
 function Register:load(database)
     self.database = database
-    for _, row in ipairs(database:read("SELECT plate, owner, kind, code, condition, doors, garage, arrives FROM cars")) do
-        local plate, owner, kind, code, condition, doors, garage, arrives = unpack(row)
+    for _, row in ipairs(database:read([[SELECT plate, owner, kind, code, condition, doors, garage, arrives, impound,
+            locked FROM cars]])) do
+        local plate, owner, kind, code, condition, doors, garage, arrives, impound, locked = unpack(row)
         kind, garage = tonumber(kind), (Garages[garage] or Dealers[1]).id
         local deed = {
             plate = plate, owner = owner, kind = kind, condition = condition, doors = tonumber(doors), garage = garage,
             code = Tuning.decode(models[kind], code) and code or Tuning.stock, keys = {},
         }
         self.plates[plate] = deed
+        if Impound.reasons[impound] then deed.impound = {reason = impound, locked = locked == "t"} end
         if tonumber(arrives) > 0 then deed.arrives, self.hauls[deed] = tonumber(arrives), true end
     end
     for _, row in ipairs(database:read("SELECT plate, figure FROM car_keys")) do self.plates[row[1]].keys[row[2]] = true end
@@ -66,6 +69,12 @@ function Register:move(deed, garage, arrives)
     if deed.garage == garage and deed.arrives == arrives then return end
     deed.garage, deed.arrives, self.hauls[deed] = garage, arrives, arrives and true
     write(self, "UPDATE cars SET garage = $2, arrives = $3 WHERE plate = $1", deed.plate, garage, arrives or 0)
+end
+
+-- Keep a car for a reason and maybe until the police agrees, or end that without a reason.
+function Register:impound(deed, reason, locked)
+    deed.impound = reason and {reason = reason, locked = locked}
+    write(self, "UPDATE cars SET impound = $2, locked = $3 WHERE plate = $1", deed.plate, reason or "", locked and "t" or "f")
 end
 
 -- The ordered cars that have reached their garage by now.

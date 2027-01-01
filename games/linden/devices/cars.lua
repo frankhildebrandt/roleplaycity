@@ -3,6 +3,7 @@
 local Cars = require("games.linden.ownership.inbox")
 local Garages = require("games.linden.ownership.garages")
 local Haul = require("games.linden.devices.haul")
+local Money = require("games.linden.economy.money")
 local Order = require("games.linden.ownership.order")
 local Transfer = require("games.linden.berth.transfer")
 local People = require("games.linden.devices.people")
@@ -33,6 +34,7 @@ end
 local function place(entry, view)
     if not entry.car then
         local garage = Garages[entry.garage]
+        if entry.impound then return "Abgeschleppt  ·  " .. garage.name end
         if entry.arrives then return ("Kommt nach %s  ·  %d min"):format(garage.name, Cars.minutes(entry)) end
         return garage.name .. "  ·  " .. garage.place
     end
@@ -40,6 +42,11 @@ local function place(entry, view)
     if not car then return "Unterwegs" end
     if view.me.state.car == car.id then return "Du sitzt darin" end
     return "Unterwegs  ·  " .. distance(car, view.me) .. " entfernt"
+end
+
+-- Why the police had a car towed and what gets it back.
+local function towed(impound)
+    return ("Abgeschleppt  ·  %s  ·  %s"):format(impound.name, impound.locked and "gesperrt" or Money.format(impound.fee))
 end
 
 local function plate(ui, text, x, y, w, h)
@@ -100,10 +107,11 @@ local function detail(ui, view, hud, entry, state)
     local x, w = Widgets.column(ui, 420)
     plate(ui, entry.plate, ui.w / 2 - 92, 104, 184, 52)
     ui:text(entry.spec.name, ui.w / 2, 180, 22, ui.theme.ink, w, "center", "bold")
-    ui:text(place(entry, view), ui.w / 2, 205, 16, ui.theme.soft, w, "center")
-    local parked = not entry.car and not entry.arrives
+    ui:text(entry.impound and towed(entry.impound) or place(entry, view), ui.w / 2, 205, 16, ui.theme.soft, w, "center")
+    local parked = not entry.car and not entry.arrives and not entry.impound
     local half = (w - 10) / 2
-    ui:button("@map", parked and "Karte" or "Auf der Karte zeigen", x, 226, parked and half or w, 42)
+    local map = parked and "Karte" or entry.impound and "Weg zu " .. Garages[entry.garage].name or "Auf der Karte zeigen"
+    ui:button("@map", map, x, 226, parked and half or w, 42)
     if parked then ui:button("@haul", "Überführen", x + half + 10, 226, half, 42) end
     if not entry.mine then
         return ui:text("Dir wurde ein Schlüssel geliehen.", ui.w / 2, 292, 16, ui.theme.soft, w, "center")
@@ -174,7 +182,7 @@ function Berth.press(action, view, hud)
         return locate(view, hud, Cars.located(entry, view.world.vehicles) or Garages[entry.garage], entry.plate)
     end
     if verb == "lend" or verb == "haul" then state.mode, hud.scroll = verb, 0
-    elseif verb == "bring" then state.order = Order.new(hud, view.inbox, entry, Garages[rest])
+    elseif verb == "bring" then state.order = Order.haul(hud, view.inbox, entry, Garages[rest])
     elseif verb == "pay" and state.order then state.order:pay()
     elseif verb == "to" then
         state.mode, hud.scroll = nil, 0

@@ -49,6 +49,17 @@ return function(database)
     assert(kept.garage == "civic" and kept.arrives == 2000 and #again:land(1999) == 0)
     assert(again:land(2000)[1] == kept and not kept.arrives and #again:land(3000) == 0)
     assert(not restart().plates[deed.plate].arrives)
+
+    -- The police keeps a towed car over a restart, and a reason that no longer exists sets it free.
+    for _, locked in ipairs({true, false}) do
+        world.deeds:impound(world.deeds.plates[deed.plate], "flucht", locked)
+        local held = restart().plates[deed.plate].impound
+        assert(held.reason == "flucht" and held.locked == locked)
+    end
+    database:read("UPDATE cars SET impound = 'vergessen' WHERE plate = '" .. deed.plate .. "'")
+    assert(not restart().plates[deed.plate].impound)
+    world.deeds:impound(world.deeds.plates[deed.plate])
+    assert(not restart().plates[deed.plate].impound)
     again = world.deeds
 
     -- A new figure keeps the cars. An update can withdraw a part or close a garage.

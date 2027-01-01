@@ -121,6 +121,30 @@ Der Preis wird auf volle 5 € aufgerundet, die Dauer auf volle Minuten. Vom Sü
 
 Die Preise stehen in [transfer.lua](../games/linden/berth/transfer.lua).
 
+### Abschlepphof
+
+Die Polizei kann eigene Autos [abschleppen lassen](dienst.md#dienstakten-auf-dem-tablet). Der Wagen kommt auf den Hof von **Hookline Recovery**, 1 Blackwater Boulevard auf Klint. Alle mit Schlüssel bekommen eine Nachricht, und die App **Berth** zeigt Grund, Gebühr und den Weg dorthin.
+
+![Abgeschleppte Autos am Tresen von Hookline Recovery](autohaus/abschlepphof.png)
+
+Am Tresen in der Halle öffnet **E** die Liste. **Auslösen** zeigt Gebühr und den Rest auf dem Konto, **Jetzt auslösen** bucht ab. Der Wagen steht danach am Zaun rechts neben der Halle.
+
+| Grund | Gebühr |
+| --- | ---: |
+| Verlassen abgestellt | 60 € |
+| Falsch geparkt | 80 € |
+| Unfallwagen, Beweismittel | je 100 € |
+| Verkehr behindert | 120 € |
+| Fluchtfahrzeug | 250 € |
+
+- **Gesperrt:** Die Polizei kann einen Wagen behalten. Auslösen geht dann erst nach ihrer Freigabe, die Gebühr bleibt fällig.
+- **Geliehene Autos:** Ein geliehener Schlüssel reicht zum Auslösen. Du bezahlst dann selbst.
+- **Kein Platz:** Sind alle vier Plätze am Zaun belegt, kostet der Versuch nichts.
+- **Nicht möglich:** Abgeschleppte Autos lassen sich weder überführen noch am Automaten holen.
+- **Neustart:** Grund und Sperre bleiben gespeichert.
+
+Gründe, Gebühren und Plätze stehen in [impound.lua](../games/linden/ownership/impound.lua).
+
 ## Mitfahren
 
 Ist das Steuer frei, setzt **F** dich ans Steuer. Fährt schon jemand, kommst du auf den freien Sitz an der nächsten Tür.
@@ -213,6 +237,7 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
 - `./roleplaycity test berth` prüft alle Parkplätze, Ein- und Ausfahrt, Einparken, Abholen und das Räumen voller Plätze. `./roleplaycity check3d berth` bedient Automat und App und schreibt `build/berth-*.png`.
 - `./roleplaycity test transfer` prüft Preise, Fehlerfälle, Wartezeit und Ankunft der Überführung.
+- `./roleplaycity test impound` prüft Abschleppen, Sperre, Freigabe, Auslösen und die Ausfahrt aus jedem Platz bei Hookline. `./roleplaycity check3d impound` bedient Tresen, Automat und App und schreibt `build/hookline-*.png`.
 - `./roleplaycity test garage` prüft Speicherformate, die Zeichnung samt gleichzeitigem Umbau und Dachbewegungen. `./roleplaycity test tuning_shop` prüft Rechte, Abstand, Tank, Reparatur, Verlauf, Suche und die Grenzen des Protokolls, `./roleplaycity test tuning_setting` die Regler.
 - `./roleplaycity check3d garage` überprüft die Vorschauen und die Klickbereiche bei zwei Fenstergrößen, `./roleplaycity check3d tiefgang` die App auf dem Tablet. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 

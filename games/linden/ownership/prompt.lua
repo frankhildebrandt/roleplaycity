@@ -1,6 +1,7 @@
 -- After a handover: the plate of the car and how far away it stands. At the counter of a dealer or the machine of a car
 -- park: the key that opens it.
 local Garages = require("games.linden.ownership.garages")
+local Lots = require("games.linden.berth.lots")
 local hint = require("games.linden.ui.hint")
 
 local function route(me, car)
@@ -14,7 +15,7 @@ local function guidance(view)
     local car = cars:awaited(world and world.vehicles)
     if car then return route(me, car) end
     local place = Garages.at(me)
-    return place and "E   ·   " .. (place.stock and "" or "Berth   /   ") .. place.name
+    return place and "E   ·   " .. (Lots[place.id] and "Berth   /   " or "") .. place.name
 end
 
 return function(view, fonts)
