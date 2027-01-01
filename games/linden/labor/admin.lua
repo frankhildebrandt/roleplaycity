@@ -38,7 +38,7 @@ end
 
 function Admin:view()
     local ui = self.ui
-    return {me=ui.me, camera=ui.camera, world=ui.world, inbox=ui.session.inbox}
+    return {me=ui.me, players=ui.sim.players, camera=ui.camera, world=ui.world, inbox=ui.session.inbox}
 end
 
 function Admin:bus(stop)

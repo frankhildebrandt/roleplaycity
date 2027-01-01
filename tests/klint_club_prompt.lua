@@ -102,6 +102,7 @@ local function open(id, usePad, beside)
     Style.handheld(client, 1/60)
     local button = beside and "dpleft" or "x"
     events:press(client, usePad and assert(events.keys[button]) or beside and key.tab or string.byte("E"))
+    client:control(1/60)
     local ui = assert(editor.inventory)
     assert(ui.here == id and ui.tabs[ui.tab] == "Vor Ort" and Shop.active(ui))
     frame()
