@@ -29,13 +29,13 @@ return function(body)
     body:quad(front, hull:foot(0), hull:foot(1), corner, body.paint, false)
     body:triangle(corner, hull:foot(1), side, body.paint)
     body:triangle(side, hull:foot(1), hull:foot(2), body.paint)
-    body.g:box(0, 0.42, 0, 1.5, 0.36, -2*s.front - 0.3, dark)
-    local h, t = s.headlamp, s.taillamp.red
+    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - 0.3, dark)
+    local h, t, b = s.headlamp, s.taillamp.red, s.bumper
     for side = -1, 1, 2 do
-        body.g:box(side*h.x, h.y, s.front+0.012, 1.7*h.radius, 1.7*h.radius, 0.02, 0xdde8e7)
+        body.g:box(side*h.x, h.y, s.front+0.012, 1.7*(h.width or h.radius), 1.7*h.radius, 0.02, 0xdde8e7)
         body.g:box(side*(t[1]+t[3])/2, (t[2]+t[4])/2, s.rear-0.012, t[3]-t[1], t[4]-t[2], 0.02, 0xa81f19)
     end
     for sign = -1, 1, 2 do
-        body.g:box(0, 0.4, sign*(s.rear+0.03), 2*s.width-0.1, 0.13, 0.14, 0x1d2427)
+        body.g:box(0, (b.low+b.high)/2, sign*(s.rear+0.03), 2*s.width-0.1, b.high-b.low, 0.14, 0x1d2427)
     end
 end

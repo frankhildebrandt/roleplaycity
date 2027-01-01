@@ -38,13 +38,13 @@ end
 
 -- A window: its frame, the seal, the glass and the lining towards the cabin. "flat" is the middle line of a pane that
 -- spans the whole width.
-local function window(body, outer, glass, place, flat)
+local function window(body, outer, glass, place, flat, color)
     local function at(margin) return place(glass(margin)) end
     local loops, edge = {unpack(outer)}, at(0)
     local rim = loops[#loops]
     for _, loop in ipairs(body.blend(rim, edge, flat == 0 and body:steps(6, 3) or body:steps(2, 1))) do loops[#loops+1] = loop end
     loops[#loops+1] = edge
-    body:ring("house", loops, body.paint)
+    body:ring("house", loops, color or body.paint)
     local rings = {}
     for i, step in ipairs(seal) do
         if body.near or i == 1 or i == #seal then rings[#rings+1] = body.sink(at(step[1]), step[2]) end
@@ -96,7 +96,7 @@ local function smaller(body, shape, margins, radius, pieces, open)
     end
 end
 
--- The doors hang between the belt and the edge of the roof.
+-- The doors hang between the belt and the edge of the roof. A model may give their frames a colour.
 local function doors(body)
     local s = body.shape
     local place = locator(body)
@@ -105,7 +105,7 @@ local function doors(body)
         local shape = {{p[1],s.belt}, {p[3],s.belt}, {p[4],s.lintel}, {p[2],s.lintel}}
         local pieces = body.near and {4,3,4,3} or {1,1,2,1}
         window(body, jointed(body, shape, {false,true,true,true}, pieces, place),
-            smaller(body, shape, door.glass, door.round, pieces), place)
+            smaller(body, shape, door.glass, door.round, pieces), place, nil, s.frames)
     end
 end
 

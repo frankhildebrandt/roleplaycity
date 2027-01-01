@@ -29,7 +29,12 @@ end
 local function headlamp(g, spec, side)
     local x, y, z = side*spec.lightX, spec.lightY, spec.lightZ - 0.002
     if spec.coach then
-        local r = spec.coach.headlamp.radius
+        local r, w = spec.coach.headlamp.radius, spec.coach.headlamp.width
+        if w then
+            g:box(x,y,z, 1.7*w,1.55*r,0.004,0x18fff0cd)
+            g:box(x,y,z-0.003, 1.1*w,0.5*r,0.004,0x01fffdf0)
+            return
+        end
         g:tube(x,y,z, x,y,z-0.004, 0.84*r,0.8*r,18,0x18fff0cd)
         g:tube(x,y,z-0.004, x,y,z-0.006, 0.42*r,0.3*r,14,0x01fffdf0)
         return
