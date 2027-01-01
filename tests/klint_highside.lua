@@ -1,5 +1,6 @@
 local Game = require("games.linden")
 local Sites = require("games.linden.klint.motors.sites")
+local hoists = require("tests.klint_hoists")
 
 -- Routes through Highside Cycles in the frame of the yard, past every station with the full width of a person.
 local routes = {
@@ -38,4 +39,5 @@ return function(world,p)
         local x,w = Sites.point(p,-2.05,z)
         assert(world:blocked(x,w,Game.radius),p.name.." has a gap in its screen")
     end
+    hoists(world)
 end

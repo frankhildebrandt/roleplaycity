@@ -15,7 +15,7 @@ function mixer:play(name, gain, pan, pitch)
     self.events[#self.events+1] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 function mixer:loop(slot, name, gain, pan, pitch)
-    assert(slot > 0 and slot <= 50 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
+    assert(slot > 0 and slot <= 51 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
     self.levels[slot] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 
@@ -229,6 +229,25 @@ for _, near in ipairs({false, true}) do
     assert(not Scanner.active(world))
     step(0.1)
 end
+-- A bike lift clicks once and hums until it has arrived.
+local Hoists = require("games.linden.klint.motors.highside.hoists")
+local hoist = Hoists[1]
+local function hum() return mixer.levels[51] and mixer.levels[51].gain or 0 end
+me.x, me.z = hoist.switch.x + 1, hoist.switch.z
+step(0.1)
+Hoists.advance(world, 0)
+step(0.1)
+local clicks = #mixer.events
+assert(hum() == 0)
+Hoists.toggle(world, hoist)
+Hoists.advance(world, 1)
+step(0.1)
+assert(hum() > 0 and mixer.levels[51].name == "electric" and mixer.events[clicks + 1].name == "tap")
+Hoists.advance(world, 1 + Hoists.travel)
+step(0.1)
+assert(hum() == 0 and #mixer.events == clicks + 1)
+Hoists.toggle(world, hoist)
+world.hoists = nil
 me.x, me.z = homeX, homeZ
 step(0.1)
 client.editor.active, client.editor.inventory = true, {}

@@ -165,7 +165,14 @@ function World:nearDoor(player, radius)
     return result
 end
 
--- A door may carry a lock and a switch in its room as further replicated bits. Fallen street furniture is one more.
+local function switched(world, list, point, radius, visit)
+    for _, item in ipairs(list or {}) do
+        if world.open[item.id] and (item.x - point.x)^2 + (item.z - point.z)^2 < radius^2 then visit(item.id) end
+    end
+end
+
+-- A door may carry a lock and a switch in its room as further replicated bits. Fallen street furniture and the
+-- switches of a cell, such as those of machines, are one more each.
 -- The base grid lacks the doors of upper storeys in houses, so the game lists the active ones.
 function World:openDoorsNear(point, radius, visit)
     if not next(self.open) then return end
@@ -176,9 +183,8 @@ function World:openDoorsNear(point, radius, visit)
         end
     end
     self.grid:visit(point.x - radius, point.z - radius, point.x + radius, point.z + radius, function(cell)
-        for _, box in ipairs(cell.brittle or {}) do
-            if self.open[box.id] and (box.x - point.x)^2 + (box.z - point.z)^2 < radius^2 then visit(box.id) end
-        end
+        switched(self, cell.brittle, point, radius, visit)
+        switched(self, cell.switches, point, radius, visit)
         for _, door in ipairs(cell.doors) do
             if (self.open[door.id] or self.open[door.lockId] or self.open[door.switchId] or self.open[door.alarmId])
                 and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then

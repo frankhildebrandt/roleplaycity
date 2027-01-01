@@ -29,13 +29,16 @@ function Ceiling.tube(k,y,length)
     for s=-1,1,2 do k:rod(s*(length/2-0.2),y+0.06,0,s*(length/2-0.2),6.38,0,0.005,P.black,4) end
 end
 
--- The exhaust hose winds off a drum and ends in a rubber funnel at the silencer.
-function Ceiling.hose(k,x,y,z)
+function Ceiling.reel(k)
     k:rod(-0.17,5.5,0,0.17,5.5,0,0.3,P.ink,18)
     for s=-1,1,2 do
         k:rod(s*0.17,5.5,0,s*0.2,5.5,0,0.4,P.iron,20)
         k:box(s*0.24,5.94,0,0.04,0.88,0.1,P.iron)
     end
+end
+
+-- The exhaust hose winds off the reel and ends in a rubber funnel at the silencer.
+function Ceiling.hose(k,x,y,z)
     local last
     for i=0,12 do
         local t = i/12

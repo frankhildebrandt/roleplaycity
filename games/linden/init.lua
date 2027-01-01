@@ -27,6 +27,7 @@ local Breath = require("games.linden.diving.breath")
 local Shore = require("games.linden.diving.shore")
 local Belt = require("games.linden.klint.expressway.belt")
 local Ferry = require("games.linden.klint.ferry")
+local Hoists = require("games.linden.klint.motors.highside.hoists")
 
 local Game = {
     prepare = Runtime.prepare, arrive = Runtime.arrive, depart = Runtime.depart,
@@ -114,6 +115,8 @@ function Game.interaction(world, player, players)
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
+    local hoist = Hoists.near(player)
+    if hoist then return "hoist", hoist end
     local seat = Seats.nearest(world, player, Levels.peers(player, players))
     local bed = Rest.nearest(world, player, players)
     if bed and (not seat or (bed.x-player.x)^2 + (bed.z-player.z)^2 < (seat.x-player.x)^2 + (seat.z-player.z)^2) then
@@ -213,6 +216,9 @@ function Game.action(world, player, players, action)
             Seats.sit(player, target)
         elseif verb == "stand" then
             return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
+        elseif verb == "hoist" then
+            Hoists.toggle(world, target)
+            Acts.door(player, target.switch)
         else
             if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
             Acts.door(player, target)
