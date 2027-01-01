@@ -31,6 +31,8 @@ In keinem der untersuchten CI-Protokolle ist ein Programm abgestürzt. Es gab dr
 | macOS | `core` und `native`, dazu Metal, Tattoos, Paket und Signatur | `core` und `native`, dazu Metal ohne die Suche nach durchstechender Kleidung, Tattoos, Paket und Signatur |
 | Windows | `core` und `native`, dazu Launcher und Paket | wie beim Push |
 
+Jedes System baut in mehreren Teilen gleichzeitig. `package` erzeugt und prüft die Pakete, `tests` führt die Suiten aus, `graphics` braucht das Metal-Gerät des Mac. Linux verteilt die Suiten nach ihrer Nummer auf vier Runner. Jeder Teil übersetzt das Programm selbst. Dank `ccache` bleiben dabei nur geänderte Dateien übrig, auf Windows baut dafür Ninja statt Visual Studio.
+
 `native` umfasst die C++-Tests außerhalb des Kerns. Sie hängen von Compiler und Prozessor ab. Der Test `lamp_shadow_edges` braucht Clang und läuft deshalb nur auf dem Mac. Die drei Klint-Club-Tests fehlten auf Linux bisher, weil dort das Programm `luajit` nicht installiert war. Die CI installiert es nun.
 
 Ein Fehler, der nur auf macOS oder Windows und nur außerhalb von `core` und `native` auftritt, bleibt in der CI unbemerkt. Einen nächtlichen Volltest auf allen Systemen gibt es bewusst nicht.
