@@ -152,6 +152,7 @@ local function wake(exchange, patient)
 end
 
 local effects = {}
+Aid.effects = effects
 
 function effects.stanch(_, patient) patient.injury.bleeding = nil end
 
@@ -189,19 +190,20 @@ local function spend(exchange, player, measure)
     local place = Carried.find(draft, measure.item)
     if not place then return false end
     Bags.take(place.bag, place.slot, true)
-    if not service().commit(exchange.sim, player, draft) then return false end
-    exchange.send(player.id, "econ keys " .. player.economy.revision)
-    return true
+    return service().commit(exchange.sim, player, draft)
 end
 
+-- The article is gone as soon as it is spent, so its effect comes before anything else that could fail.
 local function complete(exchange, player, care)
     local measure, patient = care.measure, care.patient
     if state(exchange.sim.world, player, patient, measure) ~= "ok" or not spend(exchange, player, measure) then
         return Aid.stop(exchange, player, "changed")
     end
+    local effect = effects[measure.id]
+    if effect then effect(exchange, patient) end
     finish(player)
-    if effects[measure.id] then
-        effects[measure.id](exchange, patient)
+    if measure.spent then exchange.send(player.id, "econ keys " .. player.economy.revision) end
+    if effect then
         local Influence = require("games.linden.influence")
         patient.state.influence = Wounds.visible(patient) or Influence.visible(patient.economy)
     end
