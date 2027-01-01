@@ -37,8 +37,8 @@ return function(s)
         s.roofY = hull:roof(0, s.roofZ)[2]
     end
     s.arch = s.radius + 0.086
-    s.stripeX, s.stripeY, s.stripeZ = c.width, s.radius + 0.206, 0
-    s.stripeLength = 2*math.min(-first.front[1], last.rear[1]) - 0.06
+    s.stripeX, s.stripeY, s.stripeZ = c.width, s.radius + 0.206, s.stripeZ or 0
+    s.stripeLength = s.stripeLength or 2*math.min(-first.front[1], last.rear[1]) - 0.06
     function s.build(g, level, paint, accent)
         paint = paint or s.paint
         coachwork(g, s, level, paint, accent or s.accent or paint)

@@ -1,3 +1,4 @@
+local cornice = require("games.linden.klint.oldtown.cornice")
 local dressing = require("games.linden.klint.oldtown.dressing")
 local planting = require("games.linden.klint.oldtown.planting")
 local residence = require("games.linden.klint.breakers.residence")
@@ -19,18 +20,20 @@ return function(k,b)
         local face = i==0 and k or k:at(0,0,0,i*90)
         face.b,face.panel = b,k.panel
         windows(face,b,color,p,w,z,i==0)
-        if k.detail<2 then portals(face,b,p,w,z,i) end
+        if k.detail<3 then portals(face,b,p,w,z,i) end
     end
     Details.roof(k,b,color,p)
+    if p.cornice and p.roof=="flat" then cornice(k,b,p) end
+    if k.detail<3 then k:box(0,3.91,0,b.w+0.54,0.26,b.d+0.54,p.trim) end
     if b.wharf then Details.berth(k,b) end
-    if k.detail > 1 then return end
-    planting(k,b,p)
-    if p.accent and k.detail==0 then dressing(k,b,p) end
+    if k.detail > 2 then return end
     if p.fixture=="balcony" then Details.balcony(k,b)
     elseif p.fixture=="stairs" then Details.escape(k,b,b.d/2)
     elseif p.fixture=="hoist" and not b.shop then Details.hoist(k,b)
     elseif p.fixture=="bay" then Details.bay(k,b,p) end
-    k:box(0,3.91,0,b.w+0.54,0.26,b.d+0.54,p.trim)
+    if k.detail > 1 then return end
+    planting(k,b,p)
+    if p.accent and k.detail==0 then dressing(k,b,p) end
     k:box(0,0.15,0,b.w+0.13,0.58,b.d+0.13,M.concrete+0x60594f)
     plinth(k,b,p)
 end

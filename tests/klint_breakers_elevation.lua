@@ -5,6 +5,7 @@ local M = require("games.linden.scenery.materials")
 local City = require("games.linden.klint.city")
 local Leaves = require("games.linden.klint.homes.leaves")
 local residence = require("games.linden.klint.breakers.residence")
+local Garage = require("games.linden.klint.breakers.garage")
 local origin = {x=0,y=0,z=0,yaw=0}
 local min,max,abs = math.min,math.max,math.abs
 
@@ -130,7 +131,7 @@ local function check(b,mesh)
     end
     local wing = home.form.wing.x
     local front = b.d/2-(b.garage and 0 or 0.18)
-    assert(at(false,front,wing,1.3,1)==(b.garage and p.metal or p.wood),b.address.." wing")
+    assert(at(false,front,wing,1.3,1)==(b.garage and Garage.color(b) or p.wood),b.address.." wing")
 end
 
 -- Crossing the room radius must not expose the trees behind an unfurnished villa.

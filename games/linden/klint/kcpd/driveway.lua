@@ -44,9 +44,9 @@ local function sign(k)
     k:post(38.26,0,0.47,0.07,3.54,iron)
     k:box(38.26,2.95,0.43,1.04,1.22,0.16,iron)
     k:box(38.26,2.95,0.341,0.97,1.15,0.028,M.backlit+0x134176)
-    k:box(38.52,2.95,0.32,0.13,0.82,0.027,0x01ffefd3)
-    for _,y in ipairs({2.95,3.295}) do k:box(38.316,y,0.32,0.4,0.13,0.027,0x01ffefd3) end
-    k:box(38.08,3.12,0.32,0.13,0.46,0.027,0x01ffefd3)
+    k:box(38.52,2.95,0.32,0.13,0.82,0.027,M.backlit+0xffefd3)
+    for _,y in ipairs({2.95,3.295}) do k:box(38.316,y,0.32,0.4,0.13,0.027,M.backlit+0xffefd3) end
+    k:box(38.08,3.12,0.32,0.13,0.46,0.027,M.backlit+0xffefd3)
 end
 
 function Driveway.draw(k)

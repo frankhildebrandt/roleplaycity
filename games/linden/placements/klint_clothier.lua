@@ -1,19 +1,19 @@
 -- Klint clothes shops share one plan. Measurements run from the centre of the glazed entrance.
--- Each shop sets the dolls in its windows, a prop beside them, the racks along both walls and the till.
+-- Each shop sets the dolls in its windows, a prop beside them and the racks along both walls.
 local seide, havn, wind, fund = "mode_salon_seide_", "mode_salon_havn_", "mode_salon_wind_", "mode_salon_fundstueck_"
 local designs = {
     klintcutler = {
-        dolls = {wind, havn}, props = {"motel_koffer", havn .. "bueste"}, till = havn .. "kasse", house = {havn, havn},
+        dolls = {wind, havn}, props = {"motel_koffer", havn .. "bueste"}, house = {havn, havn},
         west = {seide .. "staender_kleider", seide .. "staender_blazer"},
         east = {havn .. "staender_anzug", havn .. "staender_mantel"}, bust = true,
     },
     klintstoop = {
-        dolls = {fund, fund}, props = {"motel_koffer", "zweitfaden_stapel"}, till = fund .. "kasse", house = {fund, fund},
+        dolls = {fund, fund}, props = {"motel_koffer", "zweitfaden_stapel"}, house = {fund, fund},
         west = {fund .. "staender_denim", "zweitfaden_jeans"},
         east = {fund .. "staender_shirts", "zweitfaden_kleider"},
     },
     klintoffgrain = {
-        dolls = {havn, wind}, props = {havn .. "bueste", "motel_koffer"}, till = wind .. "kasse", house = {havn, wind},
+        dolls = {havn, wind}, props = {havn .. "bueste", "motel_koffer"}, house = {havn, wind},
         west = {havn .. "staender_mantel", seide .. "staender_kleider"},
         east = {wind .. "staender_parka", wind .. "staender_fleece"}, bust = true,
     },
@@ -29,9 +29,9 @@ local function window(place, side, line, prop)
     place(prop, x + side*1.72, -0.9, -side*8, 0.881)
 end
 
-local function checkout(place, till)
+local function checkout(place)
     local top = 1.032
-    place(till, 3, -3)
+    place("klint_ladentheke", 3, -3)
     place("autohaus_terminal", 2.45, -2.97, 0, top)
     place("mode_salon_kartenleser", 3, -2.76, -9, top)
     place("restaurant_klingel", 1.9, -2.93, 0, top)
@@ -60,7 +60,7 @@ return function(objects, site)
     end
 
     for i, side in ipairs({-1, 1}) do window(place, side, design.dolls[i], design.props[i]) end
-    checkout(place, design.till)
+    checkout(place)
 
     local left, right = unpack(design.house)
     place(design.west[1], -6.33, -3.71, 90)

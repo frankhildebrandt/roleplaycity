@@ -1,10 +1,12 @@
 local Site = require("games.linden.klint.hospital.site")
 local M = require("games.linden.scenery.materials")
+local Boards = require("games.linden.klint.fitout.boards")
+local Safety = require("games.linden.klint.fitout.safety")
 local stairs = {}
 local start,turn,back = Site.start,Site.turn,Site.back
 local width,pitch = Site.width,Site.pitch
-local stone,teal,oak = M.concrete+0xc6cabe,0x125359,M.planks+0xb28152
-local pane = M.pane+0xbcdbdd
+local stone,teal,oak = M.concrete+0xc6cabe,0x125359,0xa97c4d
+local pane,board = M.pane+0xbcdbdd,0xe9e6da
 
 -- Leave the exact same openings in the rendered floor and in its trace volumes.
 function stairs.slab(b)
@@ -35,6 +37,20 @@ local function flight(b,x,s)
     end
 end
 
+local function lined(b,x,z,w,d)
+    b:wall(x,1.35,z,w,2.7,d,board)
+    b:box(x,0.07,z,w+0.03,0.14,d+0.03,teal)
+    b:box(x,0.94,z,w+0.03,0.05,d+0.03,teal)
+    b:box(x,2.71,z,w+0.04,0.05,d+0.04,oak)
+end
+
+-- Board up the lane without a flight before the height query sees the return flight. The panel carries notices.
+local function closure(b,x,z,d)
+    lined(b,x,z,width,d)
+    b:part(Boards.cork,x+0.28,0,z-d/2,180,{w=1.1,h=0.9,seed=b.floor+math.floor(x)})
+    b:part(Safety.cabinet,x-0.62,0,z-d/2,180)
+end
+
 function stairs.build(b)
     for _,x in ipairs(Site.cores) do
         for s=-1,1,2 do
@@ -53,11 +69,10 @@ function stairs.build(b)
             b:light(x,4.38,back-0.48,5.3,0xffefd8,0.92)
         end
         if b.floor==0 then
-            -- Close the unused descending lane before the height query sees the return flight.
-            b:wall(x-width/2,1.35,start-0.6,width,2.7,0.12,teal)
-            for _,u in ipairs({x-width,x}) do b:wall(u,1.35,start-0.3,0.12,2.7,0.6,teal) end
+            closure(b,x-width/2,start-0.6,0.12)
+            for _,u in ipairs({x-width,x}) do lined(b,u,start-0.3,0.12,0.6) end
         elseif b.floor==Site.top then
-            b:wall(x+width/2,1.35,start,width,2.7,0.15,teal)
+            closure(b,x+width/2,start,0.15)
         end
     end
 end

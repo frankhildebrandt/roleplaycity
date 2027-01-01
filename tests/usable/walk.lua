@@ -7,9 +7,10 @@ local step,stride = 0.1,4096
 local Walk = {step=step,stride=stride}
 Walk.__index = Walk
 
--- The area spans x1 to x2 and z1 to z2. A home adds its upper storeys, its doors stand open.
+-- The area spans x1 to x2 and z1 to z2. A home adds its upper storeys, its doors stand open. Other places name their
+-- highest storey as "top" and tell with "floor" what belongs to each one.
 function Walk.new(world,place)
-    local self = setmetatable({world=world,place=place,home=place.home,top=place.home and place.home.top or 0,
+    local self = setmetatable({world=world,place=place,home=place.home,top=place.home and place.home.top or place.top or 0,
         nx=math.floor((place.x2-place.x1)/step),nz=math.floor((place.z2-place.z1)/step),
         views={},free={},seen={}},Walk)
     for n=0,self.top do
@@ -77,6 +78,7 @@ end
 
 -- Upstairs only the rooms and decks count. The well of a stair stays open.
 function Walk:floor(n,key)
+    if self.place.floor then return self.place.floor(n,self:point(key)) end
     if n==0 then return true end
     local u,v = self.home:locate(self:point(key))
     for _,s in ipairs(self.home.plans[n].spaces) do

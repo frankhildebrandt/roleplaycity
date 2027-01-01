@@ -25,6 +25,7 @@ function Screen:install()
     overlay = setmetatable({Tiles = {new = function() return canvas end}}, {__index = canvas})
     window.size = function() return self.width, self.height end
     window.focused = function() return true end
+    links = {visit = function() return "opened" end}
     for _, name in ipairs({"begin", "finish", "limit", "copy", "resize"}) do window[name] = nothing end
     input.pressed = function(code) return code == self.event.key end
     input.down = function(code) return code == self.event.hold or code == self.walking end
@@ -54,6 +55,7 @@ function Screen.new(crowd)
     client.settings = style.settings.new(config, fonts)
     client.gestures = style.gestures.new(fonts, client.dispatch)
     client.editor = style.editor.new(config, fonts)
+    client.pause = style.pause.new(fonts, client.dispatch)
     client.session = {
         id = 1, count = #crowd.players, managed = true, game = Game, world = world, players = crowd.players, inbox = crowd.inboxes[1],
         host = {flush = nothing}, voice = nothing, action = function(_, action) crowd:ask(1, action) end,
@@ -74,7 +76,7 @@ function Screen:open()
     if client.settings.active then return "settings" end
     if client.gestures.active then return "gestures" end
     if editor.active then return editor.inventory and "pockets" or editor.sheet and "sheet" or "editor" end
-    return hud.admin and "admin" or hud.app
+    return hud.admin and "admin" or hud.app or client.pause.page
 end
 
 -- One frame with this input.

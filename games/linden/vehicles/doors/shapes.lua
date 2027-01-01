@@ -26,8 +26,9 @@ local function hinged(front, rear, x, panel, pane)
     return door("hinge", rad(64), front[1], rear[1], x, {panel, pane})
 end
 
--- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors. The
--- windows of a soft top do not belong to the door, so its panel ends in the open above the edge of the body.
+-- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors. A
+-- door with "slide" moves this far back, one with "wing" turns upwards by this angle. The windows of a soft top do not
+-- belong to the door, so its panel ends in the open above the edge of the body.
 local function coach(s)
     local c, hull, list = s.coach, Body.hull(s), {}
     local belt = {c.belt, c.belt}
@@ -48,27 +49,9 @@ local function coach(s)
         local front, rear = {d.front[1] + from, d.front[2] + from}, {d.rear[1] + to, d.rear[2] + to}
         list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
             pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.rail and top or c.lintel, c.inner[2], c.inner[3], true))
+        if d.slide then list[i].way, list[i].turn = "slide", d.slide end
+        if d.wing then list[i].way, list[i].turn = "wing", d.wing end
     end
-    return list
-end
-
--- The seams of the taller cars stand upright up to the panel and lean above it.
-local function utility(s, seams, belt, inner, panes, slide)
-    local list = {}
-    for i = 2, #seams do
-        local front, rear, glass = seams[i-1], seams[i], panes[i-1]
-        list[i-1] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, s.sill + 0.1, belt, inner),
-            pane({glass[1], glass[2]}, {glass[4], glass[3]}, belt, glass[5], inner, glass[6]))
-    end
-    if slide then list[2].way, list[2].turn = "slide", 1.02 end
-    return list
-end
-
-local function wing(s)
-    local front, rear, belt = {-0.74, -0.74}, {0.39, 0.39}, {0.806, 0.886}
-    local list = {hinged(front, rear, s.stripeX - 0.05, panel(front, rear, 0.19, belt, 0.72),
-        pane({-0.74, -0.15}, {0.35, 0.35}, belt, 1.25, 0.715, 0.64))}
-    list[1].way, list[1].turn = "wing", rad(58)
     return list
 end
 
@@ -100,18 +83,10 @@ local function bus()
 end
 
 local builders = {
-    coach, coach, coach, coach, coach,
-    function(s)
-        return utility(s, {{-0.972,-1.052}, {0.244,0.256}}, {1.212, 1.212}, 0.855,
-            {{-1.02, -0.68, 0.05, 0.08, 1.79, 0.77}})
-    end,
-    function(s)
-        return utility(s, {{-1.032,-1.099}, {-0.169,-0.169}, {1.02,1.033}}, {1.025, 1.025}, 0.811,
-            {{-1.06, -0.9, -0.27, -0.295, 1.69, 0.77}, {-0.165, -0.145, 0.935, 0.92, 1.69, 0.77}}, true)
-    end,
+    coach, coach, coach, coach, coach, coach, coach,
     lorry, bus,
     coach, coach,
-    [16] = wing, [17] = ambulance,
+    [16] = coach, [17] = ambulance,
 }
 
 -- The doors of every model: those on the left from front to rear, then the same ones on the right. The bus has only

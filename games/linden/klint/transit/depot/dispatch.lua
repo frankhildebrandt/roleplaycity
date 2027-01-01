@@ -10,11 +10,9 @@ local function windows(k,n,north)
             if not (north and floor == 1 and math.abs(x)<4) then
                 local y = 2.07+3.4*floor
                 k:box(x,y,0.07,1.93,2.1,0.16,(i+floor*3)%5==0 and lit or glass)
-                if k.detail < 2 then
-                    k:box(x,y-1.08,0.16,2.21,0.16,0.34,stone)
-                    k:box(x,y,0.17,0.085,2.1,0.07,iron)
-                    k:box(x,y+0.38,0.17,1.99,0.08,0.07,iron)
-                end
+                k:box(x,y-1.08,0.16,2.21,0.16,0.34,stone)
+                k:box(x,y,0.17,0.085,2.1,0.07,iron)
+                k:box(x,y+0.38,0.17,1.99,0.08,0.07,iron)
             end
         end
     end

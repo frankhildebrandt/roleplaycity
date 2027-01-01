@@ -2,7 +2,7 @@ local F = require("games.linden.klint.airport.terminal.fixtures")
 local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
 local navy, gold, iron = 0x192f44,0xe9bd6c,M.iron+0x303a42
-local enamel, stone = 0x405869,M.plaster+0xc1bdac
+local enamel, stone = 0x405869,0xc9c5b6
 
 local function shield(k)
     for i=0,1 do

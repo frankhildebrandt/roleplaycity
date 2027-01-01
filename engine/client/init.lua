@@ -58,6 +58,7 @@ function Client.new(game, config, devices)
     end
     if style.photos then self.photos = style.photos.new(fonts) end
     if style.gestures then self.gestures = style.gestures.new(fonts, self.dispatch) end
+    if style.pause then self.pause = style.pause.new(fonts, self.dispatch) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
@@ -82,6 +83,7 @@ end
 
 function Client:action(action)
     local me, subject = self.session.players[self.session.id], nil
+    if self.pause then self.pause:heed(action) end
     if action == "use" and me and self.style.service then
         local service, key = self.style.service(self.world, me, self.session)
         action, subject = service or action, key
@@ -221,11 +223,17 @@ function Client:transmit(talk, permitted)
     self.voice:capture(microphone and active, function(frame, sequence) session:voice(frame, sequence, line) end, auto, line)
 end
 
+-- Nobody leaves by accident, so the game asks first.
+function Client:leave()
+    if self.pause then self.pause:ask() else self.quit = true end
+end
+
 function Client:control(dt)
     local editing = self.editor and self.editor.active
     local settings = self.settings
     if self.style.handheld then self.style.handheld(self, dt) end
     if self.photos then self.photos:update(self) end
+    if self.pause then self.pause:update(self, dt) end
     if self.session.closed then
         if settings and settings.active then settings:cancel() settings:apply(self) end
         if self.camera then self.camera:capture(false) end
@@ -236,11 +244,13 @@ function Client:control(dt)
     local x, z, run, talk, control = 0, 0, false, false, false
     local automatic = false
     local paused = self.session.inbox and self.session.inbox.paused
-    if paused then
+    if self.pause and self.pause.asked then
+        self.pause:control(self)
+    elseif paused then
         if self.hud and self.hud.device then self.hud:dismiss(true) end
         if self.gestures and self.gestures.active then self.gestures:close() end
         if self.hud and self.hud.revive and window.focused() then self.hud:revive(self.session.inbox) end
-        if input.pressed(key.escape) and window.focused() then self.quit = true end
+        if input.pressed(key.escape) and window.focused() then self:leave() end
     elseif settings and settings.active then
         settings:control()
         settings:apply(self)
@@ -248,26 +258,32 @@ function Client:control(dt)
         self.gestures:input()
     elseif editing then
         self.editor:control(dt)
-        if self.editor.leave then self.quit = true end
+        if self.editor.leave then
+            self.editor.leave = nil
+            self:leave()
+        end
         self.editor:sync(self.session)
     elseif self.photos and self.photos:control(self, dt) then
         automatic = false
     else
         local consumed
-        if self.hud and self.hud.control then
+        local resting = self.pause and self.pause.page and not (self.hud and self.hud.device)
+        if resting then
+            self.pause:control(self)
+            consumed = true
+        elseif self.hud and self.hud.control then
             consumed, talk = self.hud:control(self.style.view(self), dt)
         end
         if not consumed then
+            local me = self.session.players[self.session.id]
             if input.pressed(key.escape) and window.focused() then
-                if self.camera and self.camera.locked then self.camera.locked = false
-                else self.quit = true end
+                if self.pause and me and me.state then self.pause:open(self) else self.quit = true end
             else
-                local me = self.session.players[self.session.id]
                 local inbox = self.session.profile and self.session.profile.created and self.session.inbox
                 x, z, run, talk, control = self.style.controls(self.camera, dt, self.dispatch, me, inbox, self.hud and self.style.view(self))
                 automatic = true
             end
-        elseif self.hud.app == "call" and self.session.inbox.line then
+        elseif self.hud and self.hud.app == "call" and self.session.inbox.line then
             automatic = true
         end
     end
@@ -279,6 +295,7 @@ function Client:control(dt)
     self.session:move(x, z, run, control, stamp)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
     modal = modal or (self.gestures and self.gestures.active) or (self.photos and self.photos.mode)
+    modal = modal or (self.pause and self.pause.page)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
     if self.camera then self.camera:capture(ready and not device and not paused) end
@@ -327,7 +344,11 @@ function Client:render(time, capture)
         local storey = self.style.storey
         self.scene:fit(self.camera)
         self.camera:place(storey and storey(self.world, player) or self.world, anchor or player)
-        self.scene:render(player, self.actors.visible, self.camera, time)
+        if self.pause and self.pause:films() then
+            self.pause.film:render(self, player, time)
+        else
+            self.scene:render(player, self.actors.visible, self.camera, time)
+        end
         if self.photos then self.photos:expose(self) end
         local packs = self.session.packages
         if packs and packs.preview and not (self.photos and self.photos.mode) and not self.hud.device and not paused and not self.session.closed then
@@ -349,9 +370,10 @@ function Client:render(time, capture)
         self.settings:render(self.scene.lens ~= nil)
     elseif not paused and self.gestures and self.gestures.active and player then
         self.gestures:render()
-    elseif not paused and not editing then
+    elseif not paused and not editing and not (self.pause and self.pause:covers(self.hud)) then
         self.hud:present(self.style.view(self), time)
     end
+    if self.pause and (player or self.pause.asked) then self.pause:render(self) end
     if player and not photo and self.hud and self.hud.notice then
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end

@@ -5,7 +5,7 @@ local glass, dark = 0x1550707c, 0x12181b
 local function house(body)
     local hull, cabin = body.hull, {}
     for i, v in ipairs({0, 1, 2, 3, 4, 5}) do cabin[i] = {hull:foot(v), (hull:head(v)), hull:lid(v)} end
-    body:grid(cabin, function(i, k) return k == 2 and body.top or (i == 2 or i == 4) and body.paint or glass end)
+    body:grid(cabin, function(i, k) return k == 2 and body.top or i == 2 and (body.shape.canopy or body.paint) or i == 4 and body.paint or glass end)
     body:quad(hull:lid(1), {0, hull:lid(0)[2], hull:lid(0)[3]}, {0, hull:lid(5)[2], hull:lid(5)[3]}, hull:lid(4), body.top)
 end
 
@@ -23,15 +23,47 @@ local function open(body)
     end
 end
 
--- A bar at each end, which stays inside the rounded corners.
+-- Both bumpers as plain strips around the corners. A painted one with a face of its own keeps the dark band along
+-- its upper edge.
 local function bumpers(body)
-    local s, hull = body.shape, body.hull
-    local b = s.bumper
-    local y, wide = (b.low+b.high)/2, 2*(hull.flat + s.corner*math.sqrt(1 - (1 - 0.05/s.corner)^2)) - 0.06
+    local b, hull, tone = body.shape.bumper, body.hull, Bumper.color(body.shape, body.paint)
+    local band = b.face and tone == body.paint and b.low + 0.67*(b.high-b.low) or b.high
     for sign = -1, 1, 2 do
-        local face = Bumper.at(hull, hull:across(sign, 0), y, 0)[3]
-        body.g:box(0, y, face - sign*0.07, wide, b.high-b.low, 0.14, b.painted and body.paint or 0x1d2427)
+        local rows = {}
+        for i, u in ipairs({hull:across(sign, 0), hull:across(sign, hull.flat), sign < 0 and b.front or b.rear}) do
+            rows[i] = {Bumper.at(hull, u, b.low, 0), Bumper.at(hull, u, band, 0), Bumper.at(hull, u, b.high, 0),
+                       Bumper.at(hull, u, b.high, i < 3 and b.out or b.side)}
+        end
+        body:grid(rows, function(_, k) return k == 1 and tone or body.plastic end, sign > 0)
     end
+end
+
+-- Wide cladding as a dark edge around the wheels.
+local function arches(body)
+    local s, hull = body.shape, body.hull
+    if not s.cladding or s.cladding.square == 0 then return end
+    local r, lip = s.arch.radius, s.arch.radius + s.cladding.lip + s.cladding.square/2
+    for sign = -1, 1, 2 do
+        local rows = {}
+        for i, p in ipairs({{-1,0}, {-0.7,0.75}, {0.7,0.75}, {1,0}}) do
+            local function at(reach)
+                return hull:at("wall", sign*hull.axle + p[1]*reach, p[2] > 0 and hull.hub + p[2]*reach or s.low, -0.02)
+            end
+            rows[i] = {at(r), at(lip)}
+        end
+        body:grid(rows, body.plastic)
+    end
+end
+
+-- The dark places of a sports car: its open tail and the mouth behind the door.
+local function openings(body)
+    local s, hull = body.shape, body.hull
+    local m, half = s.scoop, s.stern.diffuser.half
+    Ends.patch(body, 1, s.stern.recess.corners, -0.003, dark)
+    Ends.patch(body, 1, s.stern.panel.corners, -0.003, dark)
+    Ends.patch(body, 1, Ends.box(0, s.low, half, s.stern.low), -0.003, dark)
+    local function at(z, y) return hull:at("wall", z, y, -0.02) end
+    body:quad(at(m.mouth - 0.1, m.low), at(m.mouth - 0.06, m.high), at(m.mouth, m.high), at(m.mouth, m.low), dark)
 end
 
 -- The outline of the car for the far distance: the same hull with few corners and tinted windows.
@@ -60,13 +92,16 @@ return function(body)
         local _, corner = hull:rim(hull:across(sign, hull.flat))
         local _, side = hull:rim(sign < 0 and hull.fore or hull.aft)
         local foot, post, door = hull:foot(v), hull:foot(v - sign), hull:foot(v - 2*sign)
-        body:grid({{middle, foot}, {corner, post}, {side, door}}, body.paint, sign > 0)
+        body:grid({{middle, foot}, {corner, post}, {side, door}}, sign > 0 and s.bed and dark or body.paint, sign > 0)
     end
-    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, -2*s.front - math.max(0.3, 2*s.corner), dark)
+    body.g:box(0, s.low + 0.185, 0, 2*s.width - 0.276, 0.36, 2*math.min(-s.front - 0.15, hull.axle + s.arch.radius), dark)
     local lamp = s.headlamp
     local r = lamp.radius and 0.85*lamp.radius
     local w = lamp.width and 0.85*lamp.width or r
     Ends.patch(body, -1, r and Ends.box(lamp.x-w, lamp.y-r, lamp.x+w, lamp.y+r) or lamp.corners, -0.004, 0xdde8e7)
     Ends.patch(body, 1, Ends.corners(s.taillamp.red), -0.004, 0xa81f19)
+    if s.snout then Ends.patch(body, -1, s.snout.mouth.corners, -0.004, dark) end
+    if s.stern then openings(body) end
     bumpers(body)
+    arches(body)
 end

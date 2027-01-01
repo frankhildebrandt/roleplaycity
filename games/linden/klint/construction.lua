@@ -1,7 +1,8 @@
 local M = require("games.linden.scenery.materials")
 local Frame = require("games.linden.scenery.city.frame")
 local crane = require("games.linden.klint.construction.crane")
-local Site = {}
+local Shed = require("games.linden.klint.construction.shed")
+local Site = {shed=Shed.draw,lights=Shed.lights}
 local iron, stone, plywood = M.iron+0x453e39,M.concrete+0x837e72,M.planks+0x9f754a
 local safety, zinc = M.iron+0xa94b25,M.iron+0x656962
 local floors = {[12240]={[336]=26}, [11808]={[960]=13}, [11904]={[144]=3}, [11760]={[-144]=4},
@@ -12,6 +13,7 @@ function Site.assign(cell,b)
     if not row or not row[cell.x] or #cell.houses > 0 or b.shop then return end
     b.levels = row[cell.x]
     b.h = b.levels*3.65+3.1
+    Shed.populate(cell,b)
 end
 
 local function scaffold(k,w,levels)

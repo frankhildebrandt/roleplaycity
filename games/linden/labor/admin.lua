@@ -66,6 +66,10 @@ function Admin:cashier()
     }
 end
 
+function Admin:map()
+    self.menu = require("games.linden.labor.travel").new(self.ui)
+end
+
 function Admin:control()
     if self.menu then
         if self.menu:control(self:view()) then self.menu=nil end
@@ -89,7 +93,7 @@ function Admin:control()
         return true
     end
     if input.pressed(string.byte("M")) then
-        self.menu = require("games.linden.labor.travel").new(self.ui)
+        self:map()
         return true
     end
     if input.pressed(string.byte("N")) then

@@ -3,7 +3,7 @@ local Plan = require("games.linden.klint.clubs.ruby.plan")
 local bench = require("games.linden.klint.clubs.ruby.bench")
 local Trim = require("games.linden.klint.clubs.trim")
 local Lounge = {}
-local velvet,brass,amber = M.velvet+0x5c1626,M.lacquer+0xb98a4a,0x015c2c16
+local velvet,brass,amber = M.velvet+0x5c1626,M.lacquer+0xb98a4a,0x01ffa45c
 local tables = {-8.4,-11.6}
 local screens = {-6.9,-10.2,-13.5}
 
@@ -44,7 +44,7 @@ end
 -- One fitting on the wall above each bench.
 local function sconce(k,s,z)
     local f = k:at(s*6.895,2.18,z,-s*90)
-    f:bevel(0,0,0,0.48,1.21,0.21,brass,0.044,0.06,true)
+    f:bevel(0,0,0,0.48,1.21,0.21,M.lacquer+0x2a0f18,0.044,0.06,true)
     for i=-1,1 do
         local h = 1.06-math.abs(i)*0.33
         f:post(i*0.122,-h/2,0.125,0.03,h,amber,nil,10)
@@ -66,7 +66,7 @@ function Lounge.draw(k)
 end
 
 function Lounge.lights(lamp)
-    for s=-1,1,2 do lamp(s*5.6,2.05,-10.2,4,0xff6a3c,0.14) end
+    for s=-1,1,2 do lamp(s*5.25,2.15,-10.2,6.2,0xff9a62,1.15) end
 end
 
 return Lounge

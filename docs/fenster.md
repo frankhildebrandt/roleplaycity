@@ -39,6 +39,18 @@ dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel,
 das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
 zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
 
+## Mittlere Entfernung
+
+Die dritte Detailstufe behält die Achsen, Zimmer, Pfeiler, Gurte und Fensterbänke der nahen Häuser, damit sich beim
+Wechsel keine Fenster verschieben. Jeder Stein verliert dort nur die Flächen, die man von der Straße nicht sieht: Ein
+Pfeiler behält Stirn und Flanken, ein Gurt Stirn und Unterseite. Das spart gegenüber einem Quader mindestens die Hälfte
+der Dreiecke, und die dunkle Unterseite hält die Wand auch unter Wolken plastisch.
+
+Feuertreppen, Balkone, Erker, Tore, Ladenfronten und Fensterrahmen stehen auf dieser Stufe schon da, nur ohne Stützen,
+Streben und feine Teile. Innenräume der Läden und Hallen ersetzt eine dunkle Wand hinter den Scheiben. So springt beim
+Näherkommen nichts aus der Fassade. Podest und Lauf kommen auf allen Stufen aus
+[landings.lua](../games/linden/klint/houses/landings.lua).
+
 ## Skyline
 
 Jenseits der Kacheln zeichnet Klint seine Häuser in großen Feldern auf der gröbsten Stufe. Dort bekommen sie weniger,

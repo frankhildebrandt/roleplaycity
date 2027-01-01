@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Hall = require("games.linden.klint.community.hall")
+local Fittings = require("games.linden.klint.community.mosque_fittings")
 local jade,gold,cedar = 0x166666,0xd7b16e,M.planks+0x905738
 local lime = M.exterior(M.plaster)+0xe9d8b8
 local Mosque = {skin=lime,trim=jade,floor=M.concrete+0xdacdb6}
@@ -7,10 +8,7 @@ local Mosque = {skin=lime,trim=jade,floor=M.concrete+0xdacdb6}
 -- Shoe racks face the vestibule. The washing places are screened from the carpet on both sides.
 local function ablution(b,s)
     local x = s*5.15
-    b:wall(x,0.79,-5.1,3.54,1.58,0.55,cedar)
-    for i=-2,2 do
-        for j=0,2 do b:box(x+i*0.68,0.3+j*0.48,-4.81,0.59,0.39,0.046,0x42322c) end
-    end
+    b:solid(x,0.81,-5.1,3.62,1.62,0.6)
     b:solid(x,0.234,-3.93,2.88,0.468,0.48)
     for i=-1,1 do b:seat(x+i*0.88,-3.93,math.pi) end
     b:wall(s*8.9,1.13,-8.66,0.15,2.26,2.24,0xb7ccb9)
@@ -40,10 +38,12 @@ function Mosque.fit(b)
     end
     b:box(0,1.75,-24.76,3.22,3.5,0.21,jade)
     b:box(0,1.75,-24.59,2.28,3.5,0.14,0x154247)
-    for i=1,4 do
-        b:wall(4.29,i*0.14,-21.45-i*0.47,1.22,i*0.28,0.47,cedar)
-    end
-    b:wall(4.29,1.23,-23.79,1.38,2.46,0.31,cedar)
+    for i=1,4 do b:solid(4.29,i*0.14,-21.45-i*0.47,1.22,i*0.28,0.47) end
+    b:solid(4.29,1.55,-23.72,1.38,3.1,0.44)
+    for s=-1,1,2 do b:solid(4.29+s*0.64,1.55,-21.59,0.13,3.1,0.13) end
+    b:solid(-12.68,0.9,-14.6,0.34,1.8,2.42)
+    for i=0,2 do b:solid(-11.5,0.14,-12.9-i*1.5,0.32,0.28,0.34) end
+    Fittings.dado(b)
     b:light(0,3,-22,5.6,0xffdb94,1.14)
 end
 
@@ -58,13 +58,38 @@ local function rosette(k,x,y,z,r)
     k:cord(0.048*r,gold,points)
 end
 
-function Mosque.draw(k)
+-- What the street shows of the mosque. From afar the screens are too fine to draw.
+function Mosque.relief(k)
     rosette(k,0,5.29,0.31,1.62)
+    for s=-1,1,2 do
+        for i=0,2 do
+            local x = s*(7.36+i*2.08)
+            Hall.arch(k,x,4.38,0.22,1,1.73,0.129,jade)
+            for t=-1,1,2 do k:post(x+t,0,0.22,0.13,4.38,jade) end
+            for j=0,k.detail<2 and 4 or -1 do rosette(k,s*(3.46+i*0.94),1.46+j*1.12,0.13,0.54) end
+        end
+    end
+end
+
+function Mosque.draw(k)
+    Mosque.relief(k)
     Hall.arch(k,0,3.42,-24.13,1.72,2.45,0.18,jade)
     Hall.arch(k,0,3.42,-24.05,1.49,2.13,0.07,gold)
     rosette(k,0,4.14,-24.3,0.87)
+    Fittings.minbar(k:at(4.29,0,-21.54))
+    k:rod(0,5.3,-23.6,0,2.75,-23.6,0.008,gold,4)
+    k:post(0,2.5,-23.6,0.09,0.26,0x01ffdca0,0.12,10)
+    k:loop(0,2.76,-23.6,0.125,0.125,0.014,gold,false,12)
+    if k.detail==0 then
+        Fittings.mosaic(k)
+        Fittings.niches(k)
+        Fittings.bookcase(k:at(-12.84,0,-14.6,90))
+        for i=0,2 do Fittings.stand(k:at(-11.5,0.01,-12.9-i*1.5,90)) end
+    end
     for s=-1,1,2 do
         local seat = s*5.15
+        Fittings.shoeRack(k:at(seat,0,-5.1),s)
+        if k.detail==0 then Fittings.washing(k,s) end
         k:box(seat,0.363,-3.93,2.74,0.099,0.072,0x905738)
         for i=-1,1 do
             k:bevel(seat,0.44,-3.93+i*0.162,2.88,0.056,0.148,0xa86d49,0.009)
@@ -77,16 +102,8 @@ function Mosque.draw(k)
             k:cord(0.037,0xb1bab9,{x,0.86,-9.71,x,0.86,-9.39,x,0.76,-9.39})
             k:post(x,0.86,-9.59,0.051,0.1,gold)
         end
-        for i=0,2 do
-            for j=0,4 do rosette(k,s*(3.46+i*0.94),1.46+j*1.12,0.13,0.54) end
-        end
-        for i=0,2 do
-            local x = s*(7.36+i*2.08)
-            Hall.arch(k,x,4.38,0.22,1,1.73,0.129,jade)
-            for t=-1,1,2 do k:post(x+t,0,0.22,0.13,4.38,jade) end
-        end
-        k:rod(4.29+s*0.61,1.13,-21.7,4.29+s*0.61,2.25,-23.74,0.067,gold)
-        for i=1,4 do k:post(4.29+s*0.61,i*0.28,-21.45-i*0.47,0.043,0.98,cedar) end
+        k:rod(4.29+s*0.61,1.13,-21.7,4.29+s*0.61,2.25,-23.5,0.045,gold,8)
+        for i=1,4 do k:post(4.29+s*0.61,i*0.28,-21.45-i*0.47,0.03,0.96,cedar) end
         for i=0,2 do Hall.pendant(k,s*5.5,-8.6-i*5.8,4.27,0.72) end
     end
     k:oval(0,7.53,-14.4,5.8,1.32,5.8,16,0x276968)

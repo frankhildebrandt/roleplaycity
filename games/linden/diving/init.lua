@@ -33,7 +33,7 @@ local function buoyancy(world, player, move, dt, radius)
         depth = limit < 0.42 and 0 or min(limit, depth)
     end
     if world.occupants and depth ~= previous then
-        local y = Water.level(player.x, player.z) - depth - Shore.clearance
+        local y = Water.surface(player.x, player.z) - depth - Shore.clearance
         if world.occupants:occupied(player, player.x, player.z, y) then depth = previous end
     end
     state.depth = depth
@@ -65,9 +65,9 @@ end
 -- Check the actual height of jumping feet. A wave never toggles the underlying movement mode.
 function Dive.enter(world, player, floor)
     local state = player.state
-    if not player.wading and floor > Water.lake then return end
+    if not player.wading and floor > Water.surface(player.x, player.z) then return end
     if (state.floor or 0) ~= 0 or state.carry or world.terrain ~= Terrain then return end
-    local level = Water.level(player.x, player.z)
+    local level = Water.surface(player.x, player.z)
     if floor > level + 0.9 and player.wading then Shore.clear(player) end
     if level - floor - (state.lift or 0) < Shore.enter then return end
     state.depth, state.air = 0, state.air or 1

@@ -142,13 +142,25 @@ function House.windscreen(body)
     local foot, head = hull:foot(1), hull:head(1)
     local shape = {{0,foot[2]}, {foot[1],foot[2]}, {head[1],head[2]}, {0,head[2]}}
     local glass = smaller(body, shape, s.windscreen.margins, s.windscreen.round, pieces, true)
-    window(body, loops, glass, locator(body, -1), 0, {color = s.screen})
+    window(body, loops, glass, locator(body, -1), 0, {color = s.screen or s.canopy})
     local low, high = glass(pane[1]+0.02)[1], glass(pane[1]+0.02)
     local function at(x, y)
         local v, t = hull:pane(-1, x, y)
         return hull:at("house", v, t, pane[2])
     end
     Glass.screen(body.g, at(foot[1]-s.windscreen.margins[2], low[2]), at(head[1]-s.windscreen.margins[2], high[#high][2]))
+end
+
+-- Plain metal instead of a window. Below a dark canopy it belongs to the glass.
+local function blind(body, loops)
+    local middle, n = {}, #loops[1]
+    for i = 1, n do middle[i] = {0, 0} end
+    for _, p in ipairs(loops[#loops]) do
+        for i = 1, n do middle[i] = {middle[i][1] + p[1]/n, middle[i][2] + p[2]/n} end
+    end
+    loops[#loops+1] = middle
+    body:ring("house", loops, body.shape.canopy or body.paint)
+    body:ring("house", {body.sink(middle, 0.034), body.sink(loops[1], 0.034)}, lining)
 end
 
 -- The small window behind the doors.
@@ -159,6 +171,7 @@ local function quarter(body)
     local shape = {{q[1],s.belt}, {q[4],s.belt}, {q[3],hull.eaves(q[3])}, {q[2]-0.005,hull.eaves(q[2])}}
     local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
     for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
+    if q.blind then return blind(body, loops) end
     window(body, loops,
         smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place, nil, {bright = s.bright})
 end
@@ -232,7 +245,7 @@ function House.cantrail(body)
         rows[i+1] = row
         inner[i+1] = {{row[1][1], row[1][2], sink = 0.034}, {row[#row][1], 1, sink = 0.034}}
     end
-    body:skin("house", rows, body.paint)
+    body:skin("house", rows, s.canopy or body.paint)
     body:skin("house", inner, lining, true)
 end
 

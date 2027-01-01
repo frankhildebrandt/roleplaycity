@@ -82,6 +82,25 @@ local function plinth(k,face,low)
     if k.detail<2 and face.at<0 then f:box(0,0.1,0.06,face.span,0.28,0.12,shade) end
 end
 
+local function glazed(holes,from,to)
+    for _,o in ipairs(holes) do if o.from<to and o.to>from then return true end end
+end
+
+-- Bronze slats screen the ground floor where kitchen and stores lie behind it, in the rhythm of the panes above.
+local function screens(k,b,face)
+    local f,along = side(k,face)
+    local bays,holes = face.upright and b.sides or b.bays,Skin.holes(b,0,face)
+    local count = k.detail<2 and 9 or 4
+    for i=1,bays.count do
+        local at,width = (i-(bays.count+1)/2)*bays.gap,bays.gap-0.5
+        if not glazed(holes,at-width/2,at+width/2) then
+            f:box(along(at),1.78,0.03,width,2.84,0.06,petrol)
+            for j=0,count do f:box(along(at)+(j/count-0.5)*(width-0.06),1.78,0.08,0.06,2.84,0.1,bronze) end
+            for _,y in ipairs({0.38,3.18}) do f:box(along(at),y,0.07,width,0.06,0.12,bronze) end
+        end
+    end
+end
+
 -- The canopy hangs from four slim rods. Its edge is rolled and carries a coral line.
 local function canopy(k,b)
     local z = b.d/2
@@ -143,6 +162,7 @@ function Layover.draw(g,origin,b,detail)
         band(k,b,0,face,-0.5,low,dark)
         for n=1,b.site.floors do band(k,b,n,face,n==1 and low or b.heights[n],b.heights[n+1] or top,shade) end
         plinth(k,face,low)
+        if detail<3 then screens(k,b,face) end
         relief(k,b,face,low,top)
     end
     Slab.draw(k,b,deck,0,top+0.18,0,b.w,0.39,b.d,M.concrete+0xbdb4a4)

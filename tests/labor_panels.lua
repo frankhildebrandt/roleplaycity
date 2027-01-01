@@ -1,4 +1,4 @@
--- Real keyboard paths, including the Escape that otherwise closes the laboratory.
+-- Real keyboard paths, including the Escape that otherwise opens the pause menu.
 return function(ui, run)
     local written = {}
     local write = storage.write
@@ -85,6 +85,27 @@ return function(ui, run)
     assert(#written == 1, "Only a confirmed look may be kept")
     ui.hidden = true
     run(2, "lab-dressed")
+    assert(not ui.pause.page and not ui.quit)
+    press(key.escape)
+    assert(ui.pause.page == "menu" and not ui.quit)
+    for _ = 1, 100 do press(-1) end
+    run(1, "lab-pause")
+    press(key.down)
+    press(key.enter)
+    assert(owner.menu == ui.settings and ui.pause.page)
+    press(key.escape)
+    assert(not owner.menu and ui.pause.page == "menu" and not ui.quit)
+    press(key.escape)
+    assert(not ui.pause.page and not ui.quit)
+    press(key.escape)
+    for _ = 1, 3 do press(key.up) end
+    press(key.enter)
+    press(key.down)
+    press(key.enter)
+    assert(ui.quit)
+    ui.quit = nil
+    ui.pause:close()
+    for _ = 1, 100 do press(-1) end
     assert(ui.packs.reloadMap() and ui.me.state.look == changed)
     press(string.byte("K"))
     assert(require("games.linden.character.look").encode(ui.editor.draft) == changed)

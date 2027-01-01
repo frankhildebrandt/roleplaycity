@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Drypoint = require("games.linden.klint.salons.drypoint")
 
 -- Ribbed privacy screens stop direct sight lines from the pavement but leave a central aisle.
 local function screens(b,s)
@@ -67,6 +68,8 @@ end
 return function(b)
     local s = b.site
     if not s.number then salon(b,s)
-    elseif s.floor>0 then prints(b,s)
+    elseif s.floor>0 then
+        prints(b,s)
+        Drypoint.build(b,s)
     else screens(b,s) end
 end

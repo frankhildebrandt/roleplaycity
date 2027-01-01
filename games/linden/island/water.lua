@@ -1,5 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 local sites = require("games.linden.places.dives")
+local Pools = require("games.linden.klint.saltlight.pools")
 local Water = {sea = -3, lake = -2.55}
 local min, max = math.min, math.max
 
@@ -16,6 +17,11 @@ end
 
 function Water.level(x, z)
     return Water.inland(x, z) and Water.lake or Water.sea
+end
+
+-- The still water a swimmer is in: a pool, the basin or the sea.
+function Water.surface(x, z)
+    return Pools.level(x, z) or Water.level(x, z)
 end
 
 -- Blend the five mooring shelves into the existing seabed. Preserve the entire surf zone.

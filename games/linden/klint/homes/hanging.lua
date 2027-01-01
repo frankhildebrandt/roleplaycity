@@ -20,7 +20,7 @@ function Hanging.depth(level,space,side,low,high)
 end
 
 -- What an object covers in the frame of the house, with its height above the floor.
-local function extent(level,item)
+function Hanging.extent(level,item)
     local b,box = level.building,Objects.volume(item,item.shape.bounds)
     local x,z = b:locate(box.x,box.z)
     local c,s = math.abs(math.cos(item.yaw-b.yaw)),math.abs(math.sin(item.yaw-b.yaw))
@@ -79,11 +79,11 @@ end
 -- Pictures wait until all furniture of the storey stands. Where none fits, the wall stays empty.
 function Hanging.level(level,objects,rooms)
     local extents = {}
-    for i,item in ipairs(level.items) do extents[i] = extent(level,item) end
+    for i,item in ipairs(level.items) do extents[i] = Hanging.extent(level,item) end
     for _,piece in ipairs(level.pictures) do
         local ctx = {level=level,objects=objects,room=rooms[piece.space]}
         local item = settle(ctx,extents,piece)
-        if item then extents[#extents+1] = extent(level,item) end
+        if item then extents[#extents+1] = Hanging.extent(level,item) end
     end
 end
 

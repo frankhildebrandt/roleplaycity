@@ -67,7 +67,7 @@ Jede Residenz hat einen offenen Wohnraum mit Kamin, Tafel und Kücheninsel hinte
 
 Eine Wohnung heißt intern `<Haus>/<Wohnung>`, zum Beispiel `slate-chain-8/3d`. Die Hauskennung steht fest im Bauplan unter [`homes/sites`](../games/linden/klint/homes/sites). Die Wohnung ergibt sich aus Etage und Platz auf dem Flur. Reihenfolge beim Laden und Neustarts haben keinen Einfluss.
 
-Hausnummern hängen klein am Eingang, passende Schilder neben jeder Wohnungstür. Sie dürfen sich ändern, die Kennung nicht.
+Hausnummern hängen klein am Eingang, passende Schilder neben jeder Wohnungstür. Sie dürfen sich ändern, die Kennung nicht. Reicht die Wand neben der Klinke nicht, wechselt das Schild auf die Seite der Bänder. `klint_homes.plates` prüft, dass jede Nummer frei auf einer Wand liegt.
 
 Wer eine Wohnung **vor** einer anderen auf demselben Flur einfügt, verschiebt die Buchstaben dahinter. Der Test `klint_homes.stock` vergleicht deshalb den Bauplan mit der eingecheckten Liste. Weicht er ab, liegt die neue Fassung unter `build/klint-wohnungen.json`. Erst vergleichen, dann bewusst übernehmen.
 
@@ -96,13 +96,17 @@ ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
 | Küche und Bad, immer vollständig | [`outfit.lua`](../games/linden/klint/homes/outfit.lua) |
 | Möbel nach Raum und Kategorie | [`furnish.lua`](../games/linden/klint/homes/furnish.lua), [`pieces.lua`](../games/linden/klint/homes/pieces.lua), [`ensembles.lua`](../games/linden/klint/homes/ensembles.lua) |
 | Bilder an freier Wand | [`hanging.lua`](../games/linden/klint/homes/hanging.lua) |
+| Wandflächen, Decken, Vorhänge, Teppiche und Spuren der Bewohner | [`dressing`](../games/linden/klint/homes/dressing) |
 | Platz zum Gehen | [`placing.lua`](../games/linden/klint/homes/placing.lua), [`room.lua`](../games/linden/klint/homes/room.lua), [`walkable.lua`](../games/linden/klint/homes/walkable.lua) |
 | Fassade, Eingang, Dach | [`facade`](../games/linden/klint/homes/facade) |
+| Aufbauten und Möbel auf den Dächern | [Dächer](klint-daecher.md) |
 | Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua), Kabine und Portal in [`cabin.lua`](../games/linden/klint/homes/cabin.lua) |
 
 Mit `spacious=true` bekommt ein Haus breite Fensterachsen von gut vier Metern, einen 2,2 m breiten Hausflur und größere Dielen. Wohn- und Schlafräume sind dann mindestens 4,2 m breit. Kleine Wohnungen haben einen offenen Schlafbereich am Wohnzimmer, in Einzimmerwohnungen liegt er 2,5 m breit neben der Küche. `d` gibt die Tiefe des Hauses an, die Straßenfront bleibt stehen. Musterhaus ist 2 Mason Street mit 24 statt 18 m Tiefe.
 
 Ein Möbel bleibt nur stehen, wenn danach noch jede Tür des Raums und jedes andere benutzte Stück erreichbar ist: eine Bettseite, die Front von Schrank, Küche, WC, Waschbecken, Dusche und Wanne. Offene Türblätter zählen dabei als Hindernis. Passt die gewünschte Küche oder das gewünschte Bad nicht, kommt die nächstkleinere Ausstattung. Passt auch die kleinste nicht, bricht der Aufbau mit einer Fehlermeldung ab.
+
+Die Ausstattung in `dressing` entsteht nur im Client und hat keine Kollision. Kennung, Kategorie und Raum bestimmen Muster, Farben und Gegenstände, deshalb sehen alle Spieler dieselbe Wohnung. Wer selbst eingerichtet hat oder leer gemietet hat, behält Wände, Decken und Vorhänge, bekommt aber keine fremden Sachen. `klint_homes.dressing` prüft alle Etagen auf freie Türen und gleiche Ergebnisse.
 
 Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe, in Häusern mit Glasfronten ab 85 m. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
 

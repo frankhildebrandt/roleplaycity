@@ -192,6 +192,7 @@ add_test(NAME photo-develop COMMAND photo-develop-test)
 
 add_executable(roleplaycity
     native/main.cpp
+    native/links.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
@@ -243,9 +244,9 @@ endif()
 
 include(cmake/launcher.cmake)
 
-foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
-              world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
-              klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
+foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
+              world seating streaming island klint klint_beach klint_tides klint_saltlight klint_saltlight_rest klint_saltlight_login klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
+              klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_roofs klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
               protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
@@ -263,14 +264,14 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair klint_homes.dressing
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
               duty
               movable duty_rooms duty_looks permissions admin.ui
               utility transit convertibles cycles rider rider_transition custom_wheels garage tuning_setting tuning_shop jobs
-              vehicle_power suspension vehicle_damage instruments stations
+              vehicle_power suspension coachwork makers blocks vehicle_damage instruments stations
               maintenance
               drivetrain
               grime
@@ -284,7 +285,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad pause tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -292,7 +293,7 @@ add_test(NAME textile_lua COMMAND roleplaycity test textile)
 set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
-                     klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
+                     klint klint_skyline klint_downpipes doors coastline traces stege inselgut gardens alleys motel
                      headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)

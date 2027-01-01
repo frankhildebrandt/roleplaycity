@@ -40,7 +40,7 @@ function Boutique.fit(b)
         b:prop(furniture[i].."tisch",s*(b.half-4.1),-5.3,90,0.008)
         b:prop("zweitfaden_stapel",s*(b.half-4.1),-4.9,s*12,0.83)
     end
-    b:prop(furniture[2].."kasse",b.half-2.9,-8.5)
+    b:prop("klint_ladentheke",b.half-2.9,-8.5)
     b:prop("mode_salon_kartenleser",b.half-2.4,-8.26,-9,1.032)
     b:prop("autohaus_terminal",b.half-3.4,-8.47,0,1.032)
 end

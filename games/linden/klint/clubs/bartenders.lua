@@ -1,5 +1,5 @@
 local Staff = require("games.linden.klint.clubs.staff")
-local Sites = require("games.linden.klint.clubs.sites")
+local Venues = require("games.linden.klint.clubs.venues")
 local Crew = require("games.linden.klint.clubs.crew")
 local Worktop = require("games.linden.klint.clubs.worktop")
 local Service = require("games.linden.klint.clubs.service")
@@ -14,7 +14,7 @@ local abs,atan,exp,sin,sqrt = math.abs,math.atan2,math.exp,math.sin,math.sqrt
 
 function Bartenders.new()
     local set = setmetatable({},Bartenders)
-    for i,site in ipairs(Sites) do
+    for i,site in ipairs(Venues) do
         local post,look = Crew[site.id],Look.neutral()
         for field,value in pairs(post.look) do look[field] = value end
         local actor = {id=i,name=post.name,x=site.origin.x+post.x,z=site.origin.z+post.z,yaw=post.yaw,speed=0,
@@ -74,7 +74,7 @@ function Bartenders.perform(set,time,avatars,distance)
     local dt = set.time and math.max(0,time-set.time) or 1
     v:animate(a,time,nil,nil,nil,distance)
     if v.hidden then return end
-    v.motion.ground = 0.01
+    v.motion.ground = post.floor or 0.01
     if not set.work then
         set.work = Worktop.new(v.motion,a)
         set.work.fold = post.cloth and {height=linen.thickness}

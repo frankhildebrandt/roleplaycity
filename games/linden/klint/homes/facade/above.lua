@@ -3,6 +3,7 @@ local Kit = require("games.linden.scenery.buildings.kit")
 local Openings = require("games.linden.klint.homes.openings")
 local Portal = require("games.linden.klint.homes.facade.portal")
 local Skin = require("games.linden.klint.homes.facade.skin")
+local Terrace = require("games.linden.klint.rooftops.terrace")
 local M = require("games.linden.scenery.materials")
 local colors = {wall=M.concrete+0xb7a98f,trim=M.concrete+0xd9cdb4}
 
@@ -18,6 +19,7 @@ return function(g,origin,b,detail)
     end
     for n=1,b.top do Deck.draw(k,b,n,n==b.top and colors.wall) end
     Deck.heads(k,b,b.top,colors.wall)
+    Terrace.draw(k,b,colors.wall)
     if detail>1 then return end
     for _,d in ipairs(b.plans[0].doors) do
         if d.street then Portal.draw(k,b,d,b.d/2,colors.trim) end

@@ -1,6 +1,7 @@
 local Stairs = require("games.linden.klint.homes.stairs")
 local M = require("games.linden.scenery.materials")
-local Flight = {}
+-- The lamp of a half landing: its distance from the end of the spine and its height above the steps.
+local Flight = {bracket=0.2,lamp=1.95}
 local spine = 0.09
 local stone,steel,wood = M.concrete+0x99958a,M.iron+0x3b4243,M.planks+0x6e4d35
 
@@ -28,7 +29,7 @@ function Flight.draw(put,b,f,outside)
     end
     local x,z = at(0,(run+f.length)/2)
     put(x,low+count*rise-0.1,z,2*f.half,0.2,f.length-run,color)
-    local wall = outside and steel or f.unit and M.plaster+0xd9d0bd or M.plaster+0xb9b29c
+    local wall = outside and steel or f.unit and 0xd9d0bd or 0xb9b29c
     if outside then
         for i=0,6 do
             local px,pz = at(0,i*run/6)

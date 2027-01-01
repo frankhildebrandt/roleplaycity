@@ -11,7 +11,7 @@ local abs, cos, sin = math.abs, math.cos, math.sin
 local budget = {[0] = 20000, 2500, 260}
 
 -- Add the closed soft top, whose parts count from their hinges.
-local function top(mesh, car, level)
+local function top(mesh, car, level, paint, accent)
     local original = Geometry
     Geometry = {new = function()
         local part = {}
@@ -23,7 +23,7 @@ local function top(mesh, car, level)
         for _, f in ipairs(part) do
             mesh:triangle(f[1]+x,f[2]+y,f[3]+z, f[4]+x,f[5]+y,f[6]+z, f[7]+x,f[8]+y,f[9]+z, f[10])
         end
-    end}, {}, {x = 0, y = 0, z = 0, yaw = 0}, 0, 0, level, 0, 1, 2)
+    end}, {}, {x = 0, y = 0, z = 0, yaw = 0}, 0, 0, level, 0, paint, accent)
     Geometry = original
 end
 
@@ -37,6 +37,11 @@ local function record(car, level, build)
         if face[10] ~= Glass.clear then self.solid[#self.solid+1] = face end
     end
     function mesh:tube(x, y, z, a, b, c) self.spots[#self.spots+1] = {{x,y,z}, {a,b,c}} end
+    function mesh:vertexColors(a, b, c)
+        local material = math.floor(a/2^24)
+        assert(math.floor(b/2^24) == material and math.floor(c/2^24) == material, "Triangle corners must share one material")
+        return a
+    end
     function mesh:oval(x, y, z) self.spots[#self.spots+1] = {{x,y,z}, {x,y,z}} end
     function mesh:box(x, y, z, w, h, d, color)
         local p = {}
@@ -50,8 +55,9 @@ local function record(car, level, build)
             end
         end
     end
-    if build then build(mesh, level, 1, 2) else coachwork(mesh, car, level, 1, 2) end
-    if car.roof then top(mesh, car, level) end
+    local paint, roof = 0x3d000001, 0x3d000002
+    if build then build(mesh, level, paint, roof) else coachwork(mesh, car, level, paint, roof) end
+    if car.roof then top(mesh, car, level, paint, roof) end
     return mesh
 end
 
@@ -78,6 +84,17 @@ local function closed(mesh, slack, axis, sign, u, v, place)
     assert(out > place - slack, ("The skin is %.3f m too deep at axis %d, %.3f %.3f"):format(place-out, axis, u, v))
 end
 
+local function within(field, x, y)
+    local a, b, c, d = unpack(field.corners)
+    return x < math.max(b[1], c[1]) + 0.01 and y > math.min(a[2], b[2]) - 0.01 and y < math.max(c[2], d[2]) + 0.01
+end
+
+-- The dark fields of an open tail and the diffuser below them.
+local function open(shape, x, y)
+    local s = shape.stern
+    return s and (x < s.diffuser.half + 0.01 and y < s.low + 0.01 or within(s.recess, x, y) or within(s.panel, x, y))
+end
+
 -- The lamps and the grille lie behind the metal around them.
 local function sunk(shape, x, y)
     local m = shape.mask
@@ -85,6 +102,7 @@ local function sunk(shape, x, y)
     local lamp, grille = shape.headlamp, shape.nosepiece.grille
     if lamp.radius then
         if (x-lamp.x)^2 + (y-lamp.y)^2 < (lamp.radius+0.01)^2 then return true end
+    elseif shape.snout and within(shape.snout.mouth, x, y) then return true
     elseif x > lamp.corners[1][1]-0.03 and y > lamp.corners[1][2]-0.01 and y < lamp.corners[3][2]+0.01 then return true end
     return grille and x < math.max(grille.half, grille.foot)+0.01 and y > grille.low-0.01 and y < grille.high+0.01
 end
@@ -106,13 +124,13 @@ local function skin(mesh, slack, car)
             if y < hull.top(shape.front) and not sunk(shape, x, y) then
                 closed(mesh, slack, 3, -1, x, y, -hull:wall(hull:across(-1, x), y)[3])
             end
-            closed(mesh, slack, 3, 1, x, y, hull:wall(hull:across(1, x), y)[3])
+            if not open(shape, x, y) then closed(mesh, slack, 3, 1, x, y, hull:wall(hull:across(1, x), y)[3]) end
         end
-        local function above(from, to, step, surface)
-            for z = from, to, step do closed(mesh, slack, 2, 1, z, x, hull[surface](hull, x, z)[2]) end
+        local function above(from, to, step, surface, deep)
+            for z = from, to, step do closed(mesh, slack + (deep or 0), 2, 1, z, x, hull[surface](hull, x, z)[2]) end
         end
         above(shape.front + shape.corner + 0.0617, shape.bonnet.rear - 0.04, 0.0611, "deck")
-        if shape.boot and x < shape.boot.window[1] then above(shape.boot.window[2] + 0.01, shape.rear - 0.15, 0.0311, "deck") end
+        if shape.boot and x < shape.boot.window[1] then above(shape.boot.window[2] + 0.01, shape.rear - 0.15, 0.0311, "deck", shape.bed and 0.49) end
         if x < shape.cabin.width - 0.12 then
             above(shape.cabin.front + 0.1237, shape.cabin.rear - 0.12, 0.0971, "roof")
         end
@@ -180,7 +198,7 @@ local function fittings(mesh, car, mount)
         assert(p[2] == shape.low)
         if abs(p[3]) < car.axle - shape.arch.radius - 0.01 then
             near(1, 1, p[2] + 0.045, p[3], p[1], 0.01, "skirt")
-        elseif p[1] > 0.3 and p[1] < hull.flat - 0.05 then
+        elseif p[1] > 0.3 and p[1] < hull.flat - 0.05 and not (mount.diffuser and p[3] > 0) then
             near(3, p[3] < 0 and -1 or 1, p[1] + 0.001, p[2] + 0.045, p[3], 0.01, "skirt")
         end
     end
@@ -188,7 +206,7 @@ local function fittings(mesh, car, mount)
 end
 
 -- The driver sees the road ahead and aside, and the dashboard meets the instruments. The cockpit of the coachwork
--- leaves room for the legs, as far as the front wheel does.
+-- leaves room for the legs, as far as the front wheel lets it.
 local function cabin(mesh, car)
     local x, y, z = car.seatX, car.seatY, car.seatZ
     for _, height in ipairs({1.176, 1.28}) do
@@ -202,9 +220,10 @@ local function cabin(mesh, car)
         assert(dash and dash <= z-0.612 and dash > z-0.79, "The instruments hang in the air or behind the dashboard")
     end
     if not car.coach.trim then return end
-    local wall = first(mesh.faces, 3, 1, x-0.196, y+0.262, z-0.55)
-    local well = z + car.axle - car.coach.arch.radius - 0.02
-    assert(wall and z - wall > math.min(1.04, well), ("The left leg has only %.3f m"):format(z - (wall or z)))
+    local function room(side) return z - first(mesh.faces, 3, 1, x + side*0.196, y+0.262, z-0.4) end
+    local wheel = z + car.axle - car.coach.arch.radius - 0.02
+    assert(room(-1) > math.min(1.04, wheel), ("The left leg has only %.3f m"):format(room(-1)))
+    assert(room(1) > math.min(1.04, z - car.coach.cabin.cowl - 0.04), ("The right leg has only %.3f m"):format(room(1)))
 end
 
 for kind, car in ipairs(models) do

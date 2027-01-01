@@ -1,10 +1,14 @@
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
+local Frame = require("games.linden.scenery.city.frame")
+local base = require("games.linden.klint.hotels.base")
 local Crowns = require("games.linden.klint.towers.crowns")
 local Designs = require("games.linden.klint.towers.designs")
 local District = require("games.linden.klint.towers.district")
 local Facade = require("games.linden.klint.towers.facade")
 local Plan = require("games.linden.klint.towers.plan")
+local Programmes = require("games.linden.klint.rooftops.programmes")
+local Tiers = require("games.linden.klint.rooftops.tiers")
 local steel = M.iron+0x303436
 
 -- The facade stands this far in front of the walls of the guest rooms.
@@ -87,16 +91,17 @@ end
 return function(g,cell,s,detail,fine)
     local k = Kit.new(g,{x=s.x-cell.x,y=0,z=s.z-cell.z,facing=1,kind="block",seed=s.x,style="finance",
         frontage={kind="hotel"},fine=fine},detail)
-    if detail>=2 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
+    if detail==3 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
     if s.podium>5 then
         Facade.plan(k,Plan.edges(Plan.rect(s.w,s.d)),4.12,s.podium-0.31,
             dressed(s,{head=0.6}))
-        Crowns.parapet(k,Plan.rect(s.w,s.d),s.podium,s.coat.trim)
+        Tiers.draw(k,Plan.rect(s.w,s.d),s.podium,{Plan.rect(s.width+1,s.depth+1)},Programmes.setback,s.index*29,dressed(s,{trim=s.coat.trim}))
     end
     local roof = s.h-0.39
     tower(k,s,roof)
     if detail<2 then crown(k,s,roof) end
-    if detail>=2 then return end
+    base(Frame.new(g,cell,s,detail),s)
+    if detail==3 then return end
     local z = -s.d/2
     k:box(0,3.4,z-0.93,9.82,0.85,2.09,s.tint)
     k:box(0,3.01,z-0.95,9.93,0.063,2.16,s.trim)

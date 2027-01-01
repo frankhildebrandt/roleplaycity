@@ -29,11 +29,14 @@ if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics")
 if arg[2] == "highside" then return require("tests.highside_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
+if arg[2] == "klint_roofs_cost" then return require("tests.klint_roofs_cost") end
+if arg[2] == "klint_roofs" then return require("tests.klint_roofs_graphics") end
 if arg[2] == "klint_facades" then return require("tests.klint_facades_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "estate" then return require("tests.estate_graphics") end
 if arg[2] == "klint_beach" then return require("tests.klint_beach_graphics") end
 if arg[2] == "klint_tides" then return require("tests.klint_tides_graphics") end
+if arg[2] == "klint_saltlight" then return require("tests.klint_saltlight_graphics") end
 if arg[2] == "driver" then
     print("SDL3 GPU driver: " .. window.compiledBackend())
     return
@@ -217,6 +220,7 @@ local Templates = require("games.linden.editor.templates")
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "photos" then return require("tests.photo_graphics")(client, Game) end
 if arg[2] == "objektiv" then return require("tests.photo_lens_graphics")(client, Game) end
+if arg[2] == "pause" then return require("tests.pause_graphics")(client, Game) end
 if arg[2] == "photo_filters" then return require("tests.photo_filters_graphics")(client, Game) end
 if arg[2] == "packages" then return require("tests.packages.graphics")(client, Game) end
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end

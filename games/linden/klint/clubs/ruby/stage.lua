@@ -77,8 +77,9 @@ local function spots(k)
     for s=-1,1,2 do
         local x = s*1.95
         k:post(x,3.36,2.09,0.022,0.39,brass)
-        k:tube(x,3.41,2.12,x*0.86,3.12,1.94,0.12,0.16,10,M.iron+0x251920)
-        k:rod(x*0.86,3.12,1.94,x*0.85,3.1,1.93,0.128,s<0 and 0x01ff4f9a or 0x01fb5057,10)
+        k:tube(x,3.41,2.12,x*0.86,3.12,1.94,0.12,0.16,20,M.iron+0x251920)
+        k:rod(x*0.863,3.126,1.944,x*0.857,3.114,1.936,0.172,brass,20)
+        k:rod(x*0.86,3.12,1.94,x*0.85,3.1,1.93,0.128,s<0 and 0x01ff4f9a or 0x01fb5057,20)
     end
 end
 
@@ -111,8 +112,10 @@ function Stage.draw(k,p)
     if k.detail==0 then spots(f) end
 end
 
+-- One lamp in front of the valance lights the faces, the other one the backdrop.
 function Stage.lights(lamp)
-    lamp(a.x,2.6,-15.1,4,0xf12539,1.05)
+    lamp(a.x,2.85,-13.3,5.6,0xff7a60,2.3)
+    lamp(a.x,2.6,-16.3,4.8,0xff4a4a,1.5)
 end
 
 return Stage

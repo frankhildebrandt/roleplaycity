@@ -24,15 +24,15 @@ local finishes = {
 local Masonry = require("games.linden.klint.houses.masonry")
 local slate = M.iron+0x303638
 
--- Windows and shutters remain in the wall at distance, without overlapping trim.
-local function ground(face, b)
+-- Only the horizon replaces the street front by a row of windows. The side keeps its small barred ones.
+local function ground(face, b, side)
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
-    if face.kit.detail >= 2 then
+    if face.kit.detail > 2 then
         local w = face.half*2
-        local count = math.max(3, math.floor(w/5))
+        local count = side and math.floor(b.d/3.2) or math.max(3, math.floor(w/5))
         local glass = b.shop and M.lit+0x3e4e53 or M.glass+0x354047
-        face:row(1.97, 2.26, count, w/count, w/count*0.72, glass)
+        face:row(1.97, side and 1.65 or 2.26, count, w/count, w/count*(side and 0.64 or 0.72), glass)
     end
     face:fill(4.12)
     face.color = upper
@@ -47,10 +47,10 @@ local function tier(k, b, scale, low, high, color)
         local side = Wall.new(Frame.turn(k), d, s*w/2, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
-            if b.club and s == 1 and k.detail < 2 then front.bottom = 4.12
-            elseif b.store and s == 1 and k.detail < 2 then Retail.opening(front)
+            if b.club and s == 1 and k.detail < 3 then front.bottom = 4.12
+            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front)
             else ground(front, b) end
-            ground(side, b)
+            ground(side, b, true)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
         windows(side, b, low == 0 and 4.12 or low, high-cap, true)
@@ -64,6 +64,16 @@ function Houses.color(b)
     return palette[finish%#palette+1]
 end
 
+-- A course closes the ground floor. In a club it only runs around the walls, so a hall can reach through it.
+local function course(k, b)
+    local trim = Masonry.scheme(b).trim
+    if not b.club then return k:box(0, 4.02, 0, b.w, 0.26, b.d, trim) end
+    for s = -1, 1, 2 do
+        k:box(0, 4.02, s*(b.d/2-0.1), b.w, 0.26, 0.2, trim)
+        k:box(s*(b.w/2-0.1), 4.02, 0, 0.2, 0.26, b.d-0.4, trim)
+    end
+end
+
 function Houses.draw(g, b, detail)
     local k = Kit.new(g, b, detail)
     local first = g:vertexCount()
@@ -74,12 +84,12 @@ function Houses.draw(g, b, detail)
         tier(k, b, 1, 0, b.h, color)
         roof(k, b, color)
     end
-    if detail < 2 then
-        k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
+    if detail < 3 then
+        course(k, b)
         if not b.club then street(k, b) end
         if b.frontage then Addresses.draw(k,b) end
+        g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end
-    if detail < 3 then g:wallUV(first, b.x, b.y, b.z, b.w, b.d) end
 end
 
 return Houses

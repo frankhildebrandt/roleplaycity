@@ -3,6 +3,9 @@ local Live = require("games.linden.scenery.traces.models.live")
 local mixer = require("games.linden.klint.clubs.mixer")
 local cocktails = require("games.linden.klint.clubs.cocktails")
 local Trim = require("games.linden.klint.clubs.trim")
+local Foyer = require("games.linden.klint.clubs.finch.foyer")
+local Walls = require("games.linden.klint.clubs.finch.walls")
+local Ceiling = require("games.linden.klint.clubs.finch.ceiling")
 local Finch = {}
 local gold,opal = M.lacquer+0xc59b5d,0x01ffdda3
 local green,ebony = M.lacquer+0x15413e,M.lacquer+0x221f23
@@ -40,18 +43,19 @@ local lounges = {{-1,-3.2},{1,-3.2},{1,-14.8},{-1,-9,true}}
 
 -- The sofa by the dance floor has an uninterrupted view across the parquet.
 local function lounge(site,s,z,open)
-    site:place("eigenheim_samtsofa",{x=s*5.84,z=z,yaw=-s*90,lift=0.01})
+    site:place("lichtflut_sofa",{x=s*5.84,z=z,yaw=-s*90,lift=0.01})
     site:place("klint_wohn_beistelltisch",{x=s*4.55,z=z,lift=0.01})
     site:place("kneipe_windlicht",{x=s*4.66,z=z,lift=0.567})
     for t=-1,1,2 do
         site:place("restaurant_glas",{x=s*4.44,z=z+t*0.15,lift=0.567})
         if not open then
-            site:place("klint_wohn_sessel",{x=s*3.35,z=z+t*0.9,yaw=s*(90+t*33),lift=0.01})
+            site:place("ironhook_armchair_chestnut",{x=s*3.35,z=z+t*0.9,yaw=s*(t*33-90),lift=0.01})
         end
     end
 end
 
 function Finch.furnish(site)
+    Foyer.furnish(site)
     for _,pair in ipairs(lounges) do lounge(site,unpack(pair)) end
     site:place("klint_bild_nacht",{x=6.9585,z=-8.18,lift=1.27,yaw=-90})
     site:place("klint_bild_regen",{x=6.9585,z=-9.82,lift=1.27,yaw=-90})
@@ -66,6 +70,7 @@ function Finch.furnish(site)
 end
 
 function Finch.solids(solid)
+    Foyer.solids(solid)
     solid(bar,-14.8,barWidth,0.84,1.02)
     solid(bar,-17.63,barWidth,0.62,2.7)
     solid(deck,-9,0.84,deckWidth,1.02)
@@ -153,6 +158,9 @@ end
 
 function Finch.draw(k,p)
     Trim.salon(k,green)
+    Ceiling.draw(k)
+    Walls.draw(k)
+    Foyer.draw(k)
     for _,pair in ipairs(lounges) do shell(k:at(pair[1]*6.99,1.32,pair[2],-90*pair[1])) end
     ballroom(k:at(0,0,-9),p.brand)
     booth(k:at(deck,0,-9,-90))

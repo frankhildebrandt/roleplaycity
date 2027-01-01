@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Steps = {}
 local stone, iron, gold = M.concrete+0xb7b09d,0x263841,0xc0a878
-local glow = 0x01ffe6bc
+local glow = 0x18ffe6bc
 local function flight(count,depth,base,rise,width,start)
     return {count=count,depth=depth,base=base,rise=rise,width=width,start=start}
 end
@@ -58,8 +58,8 @@ function Steps.build(b)
     for s=-1,1,2 do
         b:solid(s*5.77,0,-0.3,0.16,2.04,4.1)
         b:solid(19.38,0,30+s*1.5,2.76,2.04,0.16)
-        b:light(s*4.77,0.53,-1.47,3.8,0xffdbab,0.78)
-        b:light(s*2.7,3.05,0.92,5.8,0xffefd7,1.25)
+        b:lamp(s*4.77,0.53,-1.47,3.8,0xffdbab,0.78)
+        b:lamp(s*2.7,3.05,0.92,5.8,0xffefd7,1.25)
         b:box(s*2.7,3.37,0.9,3.71,0.07,0.27,glow)
     end
 end
