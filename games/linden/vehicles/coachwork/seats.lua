@@ -42,22 +42,26 @@ end
 
 -- Each pair of seats stands behind its floor points, see seating.lua. Cushions run from the back to the front and
 -- backrests downwards. "row" is the place of the people on the bench, whose cushion ends behind the seats before it.
--- "pair" puts two more single seats in the middle of the car, "rests" lists the headrests of the bench.
+-- "pair" puts two more single seats in the middle of the car, "rests" lists the headrests of the bench. What
+-- lies below the windows is left out at a distance.
 function Seats.build(body)
     local spec, s = body.spec, body.shape.seats
     local x, y, z = -spec.seatX, spec.seatY, spec.seatZ
     local leather, cloth = s.leather, s.cloth
     for _, place in ipairs({z, s.pair}) do
-        cushion(body, {x,y+0.372,place+0.17, 0.262,0.096}, {x,y+0.386,place-0.345, 0.262,0.088}, {1,0}, leather, cloth)
+        if body.near then
+            cushion(body, {x,y+0.372,place+0.17, 0.262,0.096}, {x,y+0.386,place-0.345, 0.262,0.088}, {1,0}, leather, cloth)
+        end
         cushion(body, {x,y+1.095,place+0.212, 0.228,0.06}, {x,y+0.45,place+0.14, 0.262,0.072}, {0.12,-0.99}, leather, cloth)
         headrest(body, x, y, place, leather, cloth)
     end
     if not s.bench then return end
     local half, row = s.bench/2, s.row
     local front = math.max(row-0.25, (s.pair or z)+0.245)
-    cushion(body, {half+0.003,y+0.405,row+0.21, half,0.086}, {half+0.003,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
     cushion(body, {half+0.003,y+1.09,row+0.255, half-0.01,0.055}, {half+0.003,y+0.47,row+0.17, half,0.07}, {0.14,-0.99}, leather, cloth)
-    for _, place in ipairs(body.near and s.rests or {}) do headrest(body, place, y, row+0.04, leather, cloth) end
+    if not body.near then return end
+    cushion(body, {half+0.003,y+0.405,row+0.21, half,0.086}, {half+0.003,y+0.418,front, half,0.076}, {1,0}, leather, cloth)
+    for _, place in ipairs(s.rests or {}) do headrest(body, place, y, row+0.04, leather, cloth) end
 end
 
 return Seats

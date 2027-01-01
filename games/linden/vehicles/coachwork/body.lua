@@ -18,7 +18,7 @@ function Body.new(g, spec, level, paint, roof)
     local body = setmetatable(Sheet.new(g), Body)
     body.spec, body.shape, body.hull = spec, spec.coach, Body.hull(spec)
     body.paint, body.top, body.near = paint, spec.coach.roof.color or roof, level == 0
-    body.accent = roof
+    body.accent, body.plastic = roof, spec.coach.plastic or 0x22292d
     body.bends = body:steps(3, 1)
     return body
 end

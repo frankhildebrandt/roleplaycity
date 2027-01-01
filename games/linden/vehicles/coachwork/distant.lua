@@ -1,5 +1,5 @@
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
-local glass, dark, plastic = 0x1550707c, 0x12181b, 0x22292d
+local glass, dark = 0x1550707c, 0x12181b
 
 -- A flat patch on the nose (-1) or the tail (1).
 local function patch(body, sign, x1, y1, x2, y2, color)
@@ -21,7 +21,7 @@ local function bumpers(body)
             rows[i] = {Bumper.at(hull, u, b.low, 0), Bumper.at(hull, u, band, 0), Bumper.at(hull, u, b.high, 0),
                        Bumper.at(hull, u, b.high, i < 3 and b.out or b.side)}
         end
-        body:grid(rows, function(_, k) return k == 1 and tone or plastic end, sign > 0)
+        body:grid(rows, function(_, k) return k == 1 and tone or body.plastic end, sign > 0)
     end
 end
 
@@ -38,7 +38,7 @@ local function arches(body)
             end
             rows[i] = {at(r), at(lip)}
         end
-        body:grid(rows, plastic)
+        body:grid(rows, body.plastic)
     end
 end
 

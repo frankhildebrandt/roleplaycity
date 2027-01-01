@@ -1,5 +1,4 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
-local rubber = 0x22292d
 
 -- The band follows the rim of the opening and ends at the lower edge of the body.
 local function arch(body, axle, s)
@@ -15,7 +14,7 @@ local function arch(body, axle, s)
         rows[i+1] = body.near and {at(-0.011,0.018), at(-0.006,-0.7*s.out), at(0.004,-s.out), at(lip-0.012,-s.out), at(lip,-0.003)}
             or {at(-0.002,-0.5*s.out), at(lip,-0.5*s.out)}
     end
-    body:grid(rows, rubber)
+    body:grid(rows, body.plastic)
 end
 
 -- A level strip between two places along the side, in as many pieces as the metal below it.
@@ -26,7 +25,7 @@ local function strip(body, from, to, band, pieces)
         rows[i+1] = body.near and {at(low,0.002), at(low+0.004,-out), at(high-0.008,-out), at(high,0.002)}
             or {at(low,-out), at(high,-out)}
     end
-    body:grid(rows, rubber)
+    body:grid(rows, body.plastic)
 end
 
 -- Tough plastic around the wheel arches, along the sill and across the foot of the doors, as on a car for bad roads.

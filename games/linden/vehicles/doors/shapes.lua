@@ -22,7 +22,8 @@ local function hinged(front, rear, x, panel, pane)
     return door("hinge", rad(64), front[1], rear[1], x, {panel, pane})
 end
 
--- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors.
+-- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors. A
+-- door with "slide" moves this far back.
 local function coach(s)
     local c, list = s.coach, {}
     local belt = {c.belt, c.belt}
@@ -32,6 +33,7 @@ local function coach(s)
         local front, rear = {d.front[1] + from, d.front[2] + from}, {d.rear[1] + to, d.rear[2] + to}
         list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
             pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.lintel, c.inner[2], c.inner[3], true))
+        if d.slide then list[i].way, list[i].turn = "slide", d.slide end
     end
     return list
 end
@@ -114,10 +116,7 @@ local builders = {
         return utility(s, {{-0.972,-1.052}, {0.244,0.256}}, {1.212, 1.212}, 0.855,
             {{-1.02, -0.68, 0.05, 0.08, 1.79, 0.77}})
     end,
-    function(s)
-        return utility(s, {{-1.032,-1.099}, {-0.169,-0.169}, {1.02,1.033}}, {1.025, 1.025}, 0.811,
-            {{-1.06, -0.9, -0.27, -0.295, 1.69, 0.77}, {-0.165, -0.145, 0.935, 0.92, 1.69, 0.77}}, true)
-    end,
+    coach,
     lorry, bus,
     function(s) return open(s, 0.708) end,
     function(s) return open(s, 0.708) end,

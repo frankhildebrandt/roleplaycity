@@ -6,7 +6,7 @@ local Bumper = {}
 -- The colour that most of a bumper shows, for its loose pieces and from far away.
 function Bumper.color(shape, paint)
     local face = shape.bumper.face
-    return face and face[1][3] == "paint" and paint or rubber
+    return face and face[1][3] == "paint" and paint or shape.plastic or rubber
 end
 
 -- A place on the face of a bumper: the way around the plan, the height and the distance behind its face.
@@ -39,7 +39,7 @@ end
 -- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance, "skid"
 -- names another colour for the middle of the car.
 local function shaped(body, face)
-    local rows, colors = {}, {paint = body.paint, rubber = rubber, steel = steel}
+    local rows, colors = {}, {paint = body.paint, rubber = body.shape.plastic or rubber, steel = steel}
     for _, p in ipairs(face) do
         if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = colors[p.skid]} end
     end

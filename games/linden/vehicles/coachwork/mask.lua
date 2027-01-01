@@ -33,7 +33,7 @@ local function ground(body, m, inner)
 end
 
 -- A nose whose grille and headlamps share one dark recess across the whole width. "ribs" lists the bars between the
--- lamps: their height and half their thickness. From afar they blur into one grey.
+-- lamps: their height, half their thickness and maybe a colour. From afar they blur into one grey.
 return function(body)
     local s, m = body.shape, body.shape.mask
     local side = s.bonnet.front - body:steps(0.0105, 0)
@@ -43,5 +43,5 @@ return function(body)
         {corners = Ends.box(0, m.low, m.side, m.high), radius = m.round}, true)
     local to = ground(body, m, inner)
     if not body.near then return end
-    for _, r in ipairs(m.ribs) do bar(body, to - 0.012, r[1], r[2], m.depth, rib) end
+    for _, r in ipairs(m.ribs) do bar(body, to - 0.012, r[1], r[2], m.depth, r[3] or rib) end
 end

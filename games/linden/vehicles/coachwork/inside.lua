@@ -6,9 +6,9 @@ local Inside = {}
 -- The middle of the floor panel below the feet.
 local function ground(spec) return spec.seatY + 0.214 end
 
--- The lower edge of the lining goes around the well of the rear wheel, one step ahead of it.
+-- The lower edge of the lining goes around the wheel wells, one step ahead of them.
 local function skirting(hull, z, step, floor)
-    local across = (hull.shape.arch.radius - 0.008)^2 - math.max(0, math.abs(z-hull.axle) - step)^2
+    local across = (hull.shape.arch.radius - 0.008)^2 - math.max(0, math.abs(math.abs(z)-hull.axle) - step)^2
     return across > 0 and hull.hub + math.sqrt(across) or floor + 0.026
 end
 
