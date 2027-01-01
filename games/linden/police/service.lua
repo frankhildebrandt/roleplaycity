@@ -13,7 +13,6 @@ local Registration = require("games.linden.vehicles.registration")
 local Shift = require("games.linden.jobs.shift")
 local Towing = require("games.linden.records.towing")
 local Traces = require("games.linden.police.traces")
-local Wire = require("games.linden.records.wire")
 local Police = {crew = 120, watch = 60, slip = 0.6}
 Police.__index = Police
 

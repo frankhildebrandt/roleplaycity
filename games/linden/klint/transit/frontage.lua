@@ -4,7 +4,6 @@ local Spills = require("games.linden.scenery.traces.models.spills")
 local Fixtures = require("games.linden.klint.furniture.fixtures")
 local Surface = require("games.linden.klint.lanes.surface")
 local iron,stone = M.iron+0x353838,M.concrete+0x706d65
-local zinc = M.iron+0x9b9c9b
 local cream,red = M.chalk+0xbdb6a4,M.iron+0x803b2f
 
 -- Taper the service road inland where the original shoreline meets the reclaimed land.

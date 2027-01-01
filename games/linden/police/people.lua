@@ -1,7 +1,6 @@
 -- What an officer does with a person in front of them: cuffs, monitor, papers, bags, the way into a car and first aid.
 -- Every function gets the service, the officer and the person, and returns the reason if it is refused.
 local Acts = require("games.linden.activities")
-local Bonds = require("games.linden.police.bonds")
 local Desk = require("games.linden.records.desk")
 local Economy = require("games.linden.economy.service")
 local Exhibits = require("games.linden.police.exhibits")

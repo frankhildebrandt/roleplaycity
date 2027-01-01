@@ -1,7 +1,6 @@
 -- The order to tow one car: the reason, which sets the fee, and whether the police keeps the car.
 local Impound = require("games.linden.ownership.impound")
 local Money = require("games.linden.economy.money")
-local Parts = require("games.linden.devices.files.parts")
 local Widgets = require("games.linden.devices.widgets")
 local Tow = {}
 

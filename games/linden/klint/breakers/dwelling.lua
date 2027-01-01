@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
-local brass,rail,warm = M.iron+0xb1905d,M.pane+0x9db8bc,0x18ffdda4
+local rail,warm = M.pane+0x9db8bc,0x18ffdda4
 local skin = 0.05
 
 -- One thin slab of facade on the outer side of a wall.

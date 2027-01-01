@@ -3,12 +3,10 @@ local Doors = require("games.linden.klint.homes.doors")
 local Finish = require("games.linden.klint.homes.finish")
 local Flight = require("games.linden.klint.homes.flight")
 local Furnish = require("games.linden.klint.homes.furnish")
-local glaze = require("games.linden.scenery.glazing")
 local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
-local Stairs = require("games.linden.klint.homes.stairs")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
 Level.__index = Level

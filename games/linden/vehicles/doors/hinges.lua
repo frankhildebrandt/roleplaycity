@@ -3,7 +3,6 @@ local Collision = require("games.linden.vehicles.collision")
 local Doors = require("games.linden.vehicles.doors")
 local Zones = require("games.linden.vehicles.damage.zones")
 local Hinges = {}
-local max, min = math.max, math.min
 
 -- Dents of a side, out of 15, that jam the door they hit or take it off.
 local jam, off = 4, 9

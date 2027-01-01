@@ -71,7 +71,7 @@ local function ramp(k)
     local r = Site.ramp
     local n = ({[0]=math.floor((r.v2-r.v1)/Planks.pitch),30,6,1})[k.detail]
     local step = (r.v2-r.v1)/n
-    local w,thick = r.half,Planks.thick
+    local w = r.half
     for i=1,n do
         local a,b = r.v1+step*(i-1),r.v1+step*i
         local y,h = Plan.slope(a),Plan.slope(b)
