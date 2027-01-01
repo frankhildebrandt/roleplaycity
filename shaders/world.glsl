@@ -333,7 +333,7 @@ void main() {
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
-        vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
+        vec3 image = mirror(ray, n.xz * vec2(0.40, 0.90), 1.4 - film, dist) * mix(0.35, 1.0, open);
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72) rgb = shimmered(rgb, facet, v, paving);

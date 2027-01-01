@@ -8966,7 +8966,7 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _161
     {
         float3 ray = reflect(-v, n);
         float3 param_170 = ray;
-        float2 param_171 = n.xz * float2(0.100000001490116119384765625, 0.2199999988079071044921875);
+        float2 param_171 = n.xz * float2(0.4000000059604644775390625, 0.89999997615814208984375);
         float param_172 = 1.39999997615814208984375 - film;
         float param_173 = dist;
         float3 image = mirror(param_170, param_171, param_172, param_173, weather, _1612, veil, veilLight, in.offset, sunLight, domeLight, zenithLight, airLight, emberLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr) * mix(0.3499999940395355224609375, 1.0, open);

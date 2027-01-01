@@ -493,7 +493,7 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 
 ### Pfützen
 
-Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
+Nach einem Schauer ziehen sich die Spiegelungen in die Senken zurück. Auf Pflaster versickert das Wasser schneller als auf Asphalt. Reifenspuren, Gefälle und Überdachung begrenzen die Pfützen. Nur auf stehendem Wasser schlagen Tropfen Ringe. [Boden und Gischt](bodenmischung.md#nässe-und-schnee) verwenden dieselbe Wasserlinie. Das Spiegelbild der Häuser liegt auf Höhe der Fahrbahn. Bordsteine und Kaimauern in der Nähe schalten es nicht ab, nur Hänge und Rampen (`roadway` in [scenery/init.lua](../games/linden/scenery/init.lua)). Der [Bildtest](../tests/wet_ground.lua) vergleicht Beläge, Gefälle und Restnässe.
 
 ### Ablaufender Regen
 
