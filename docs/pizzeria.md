@@ -66,7 +66,7 @@ Die Tische und Stühle sowie ein Teil der Küchenausstattung kommen aus
 | Haus und Fensterfront | `pizzeria_haus`, `pizzeria_ausbau`, `pizzeria_tuer`, `pizzeria_markise` |
 | Hausmarke und Karten | `pizzeria_moewe`, `pizzeria_schild`, `pizzeria_tafel`, `pizzeria_karte` |
 | Wegweiser | `pizzeria_schild_wc`, `pizzeria_schild_keller`, `pizzeria_schild_kueche`, `pizzeria_schild_kuehlraum`, `pizzeria_schild_umkleide`, `pizzeria_schild_buero` |
-| Service | `pizzeria_theke`, `pizzeria_laeufer`, `pizzeria_kerze`, `pizzeria_rotwein`, `pizzeria_moewenrot`, `pizzeria_karton` |
+| Service | `pizzeria_theke`, `pizzeria_laeufer`, `pizzeria_kerze`, `pizzeria_rotwein`, `pizzeria_moewenrot`, `pizzeria_karton`, `pizzeria_karton_offen` |
 | Küche und Personal | `pizzeria_ofen`, `pizzeria_schieber`, `pizzeria_zutaten`, `pizzeria_teiglinge`, `pizzeria_basilikum`, `pizzeria_kuehlregal`, `pizzeria_aggregat`, `pizzeria_spinde`, `pizzeria_schuerzen` |
 | Weinkeller | `pizzeria_treppe`, `pizzeria_keller`, `pizzeria_weinregal`, `pizzeria_fass`, `pizzeria_fassprobe` |
 

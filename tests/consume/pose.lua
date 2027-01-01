@@ -62,6 +62,16 @@ local first, last = mouthful(Figure.new(1), "water", 1), mouthful(Figure.new(1),
 assert(select(2, last:near("hand_r")) > select(2, first:near("hand_r")) + 0.03)
 assert(select(2, last:near("lowerarm_r")) > select(2, first:near("lowerarm_r")))
 
+-- The hand still moves down when it already holds the next burger or something quite different.
+for _, carried in ipairs({"burger", "moewenrot", "cigarettes", "knife"}) do
+    local f = Figure.new(1)
+    f.player.state.gear = {right = carried}
+    mouthful(f, "burger", 1)
+    f.player.state.consume, f.player.state.consumeAge = nil, nil
+    f:run(0.5)
+    assert(f.motion.arms.meal.amount == 0)
+end
+
 -- Movements stay smooth from the start to the end, and the arm of the free hand keeps swinging.
 local f, plain = Figure.new(1), Figure.new(1)
 f.player.speed, plain.player.speed = 1.55, 1.55
