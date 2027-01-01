@@ -138,6 +138,7 @@ local function pose(self, arm, now, frame, act, hold)
     arm.padded = arm.fist and act.load < 0.16 and not hold:occupied(sign)
     swing(self, arm, now, frame)
     frame.idle:reach(arm, mix)
+    if frame.settled then frame.settled:reach(arm.name, shown) end
     local coat = self.fastening
     if coat then
         local goal = middle(coat.goals[arm.name], coat.amount, coat.amount)

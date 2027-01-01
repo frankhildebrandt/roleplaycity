@@ -29,13 +29,13 @@ function Postures.support(world, player)
     return bed and Support.bed(bed) or nil
 end
 
--- A short skirt covers the legs only while they stay together.
-function Postures.fits(id, support, covered)
+-- A skirt covers the legs and keeps its shape only while they stay side by side.
+function Postures.fits(id, support, skirted)
     local pose = Catalog[id]
     if not pose or not support or pose.support ~= support.kind then return false end
     for _, need in ipairs(pose.needs) do
-        if need == "bare" then
-            if covered then return false end
+        if need == "trousers" then
+            if skirted then return false end
         elseif not support.has[need] then
             return false
         end
@@ -44,9 +44,20 @@ function Postures.fits(id, support, covered)
 end
 
 -- The pose itself, the next one that fits, or nothing for the plain way of sitting or lying.
-function Postures.resolve(id, support, covered)
-    while id and not Postures.fits(id, support, covered) do id = Catalog[id] and Catalog[id].instead end
+function Postures.resolve(id, support, skirted)
+    while id and not Postures.fits(id, support, skirted) do id = Catalog[id] and Catalog[id].instead end
     return id
+end
+
+-- The pose to show, or nothing for the plain one. Look at the furniture once per place and choice, and keep the result
+-- and the support in "memo".
+function Postures.choose(memo, world, player, skirted)
+    local id = Postures.active(player.state)
+    if id and (memo.id ~= id or memo.x ~= player.x or memo.z ~= player.z) then
+        memo.id, memo.x, memo.z, memo.support = id, player.x, player.z, Postures.support(world, player)
+        memo.shown = Postures.resolve(id, memo.support, skirted)
+    end
+    return id and memo.shown
 end
 
 -- Change the pose on the server, which knows the furniture but not the cut of a skirt. Zero is the plain one.
@@ -59,7 +70,7 @@ function Postures.take(world, player, id)
 end
 
 -- Step to the next pose that fits. The plain one comes after the last.
-function Postures.next(state, support, covered, direction)
+function Postures.next(state, support, skirted, direction)
     local list, place = Postures[Postures.kind(state)], 0
     local active = Postures.active(state)
     for i, id in ipairs(list) do
@@ -67,7 +78,7 @@ function Postures.next(state, support, covered, direction)
     end
     for _ = 1, #list do
         place = (place + direction) % (#list + 1)
-        if place == 0 or Postures.fits(list[place], support, covered) then break end
+        if place == 0 or Postures.fits(list[place], support, skirted) then break end
     end
     return list[place]
 end

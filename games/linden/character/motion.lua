@@ -16,6 +16,10 @@ local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
 local Root = require("games.linden.character.animation.root")
+local Settled = require("games.linden.character.animation.settled")
+local Fit = require("games.linden.character.animation.settled.fit")
+local sitting = require("games.linden.character.animation.settled.seats")
+local Postures = require("games.linden.postures")
 local Tempo = require("games.linden.character.animation.tempo")
 local Torso = require("games.linden.character.animation.torso")
 local Hair = require("games.linden.character.hair_motion")
@@ -54,7 +58,7 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSki
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
         arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
-        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
+        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt), covered = shortSkirt, perch = {},
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
         belly = look and Figure.belly(look) or 0,
@@ -128,6 +132,36 @@ local function airborne(player, world)
     return max(0, lift - max(0, (top or floor) - floor))
 end
 
+-- Move the root with the hips, in metres of an unscaled body to the right, up and back.
+function Motion:shift(x, y, z)
+    local scale, c, s = self.scale, cos(self.yaw), sin(self.yaw)
+    self.x, self.z = self.x + (x * c + z * s) * scale, self.z + (z * c - x * s) * scale
+    self.offset = self.offset + y * scale
+end
+
+-- Change the way of sitting on top of the ordinary one. Without a choice this costs nothing.
+function Motion:settle(player, world, dt)
+    local id = self.seated == 1 and Postures.choose(self.perch, world, player, self.skirt) or nil
+    if not id and not self.settled then return end
+    self.settled = self.settled or Settled.new(self, sitting, Fit.seat, 1.35, 0.45)
+    if not self.settled:update(id, dt, self, self.perch.support, self.seated == 1) then return end
+    self:shift(self.settled:apply(self.offset / self.scale))
+    self.hold.rise = self.settled:bend()
+    return self.settled
+end
+
+-- Look out of the displayed eyes in first person while the root stays at the hips. The weight tells how far the head has
+-- left its usual place above them.
+function Motion:look(weight)
+    local pose, scale = self.pose, self.scale
+    local ax, ay, az = pose:point("eye_l", pose:pivot("eye_l"))
+    local bx, by, bz = pose:point("eye_r", pose:pivot("eye_r"))
+    local c, s = cos(self.yaw), sin(self.yaw)
+    local x, z = (ax + bx) * scale / 2, (az + bz) * scale / 2
+    self.eyeX, self.eyeZ = self.x + (x*c + z*s) * weight, self.z + (z*c - x*s) * weight
+    self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
+end
+
 -- Update once before rendering. Snaps between seats do not add walking distance, and a body that is moved without
 -- speed of its own takes its feet along. Loads and interactions are fitted to the neutral posture, so they suspend
 -- the style.
@@ -165,9 +199,11 @@ function Motion:apply(player, time, actors, world)
     self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
+    self.eyeX, self.eyeZ, frame.settled = nil, nil, self:settle(player, world, dt)
     self.arms:apply(now, frame, act, self.hold)
     self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
+    if frame.settled then self:look(frame.settled.weight) end
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end
 

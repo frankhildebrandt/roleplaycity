@@ -78,7 +78,7 @@ local function offers(has)
 end
 
 local function rules()
-    local everything = offers({back = true, front = true, far = true, deep = true, wide = true, rail = true})
+    local everything = offers({back = true, front = true, far = true, deep = true, long = true, wide = true, rail = true})
     for _, id in ipairs(Postures.seat) do assert(Postures.resolve(id, everything) == id) end
     local stool = offers({front = true, far = true})
     assert(Postures.resolve(4, stool) == 7 and Postures.resolve(11, stool) == 7 and Postures.resolve(12, stool) == 7)

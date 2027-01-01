@@ -3,7 +3,7 @@ local Support = {}
 local abs, cos, sin, min, max = math.abs, math.cos, math.sin, math.min, math.max
 -- An unknown seat carries a person and offers nothing else. The studio has an open sofa without walls.
 local plain, studio = {front = 0.21, back = 0.21, half = 0.24}, {front = 0.39, back = 0.29, top = 0.92, half = 1}
-local pelvis, toe = 0.13, 0.13
+local toe = 0.13
 
 -- Find the record of the seat a person sits on, also on furniture somebody has moved.
 local function locate(world, x, z)
@@ -59,7 +59,7 @@ function Support.seat(world, x, z, yaw)
     return {
         kind = "seat", size = size, left = left, right = right, has = {
             back = size.top ~= nil, front = front, far = front and clear(world, x, z, yaw, 0.92),
-            deep = size.front + size.back >= pelvis + 0.35, wide = inner >= 0.38,
+            deep = size.front + size.back >= 0.48, long = size.front + size.back >= 0.58, wide = inner >= 0.38,
             rail = size.top ~= nil and size.top > 0.72 and size.top < 1.02 and max(left, right) >= 0.5,
         },
     }
