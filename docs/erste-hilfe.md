@@ -80,4 +80,4 @@ Rollstuhl, Rezepte, Blutproben und entnommene Kugeln gibt es noch nicht. Die Kli
 
 `roleplaycity-server test aid` prüft Reichweite, Material, Abbruch, Heilung, beide Fristen und eine Wiederbelebung zwischen zwei Clients über eine lokale Netzwerkverbindung. `roleplaycity test aid` ergänzt Menü, Hinweise und Tasten. `roleplaycity check3d erste-hilfe` legt Bilder der Haltungen und Anzeigen in `build/erste-hilfe` ab.
 
-`roleplaycity-server test litter` spielt einen ganzen Transport durch, erst auf dem Server und dann mit zwei Clients, einem Nachzügler und Martinshorn. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.
+`roleplaycity-server test litter` prüft die Trage erst in der Simulation und dann mit zwei Clients über eine lokale Netzwerkverbindung: ausladen, abstellen, hinlegen, schieben und einladen, leer und mit Person. Dazu kommen das Martinshorn und ein Client, der erst später beitritt. Die Fahrt mit Person auf der Trage läuft dabei nicht über das Netz. `roleplaycity check3d` zeichnet mit `trage`, `rettungswagen` und `verband` die Modelle in Ruhe und in Bewegung.

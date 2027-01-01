@@ -1,4 +1,5 @@
--- Two clients over a real connection: the stretcher comes out, somebody lies down on it, and the horns sound.
+-- Two clients over a real connection: the stretcher goes out and back in, empty and with somebody on it, and the horns
+-- sound.
 local Actors = require("engine.client.actors")
 local Chassis = require("games.linden.vehicles.chassis")
 local Game = require("games.linden")
@@ -78,14 +79,38 @@ local function apart(litter, truth) return math.sqrt((litter.x - truth.x)^2 + (l
 local truth = server.sim.world.litters.list[1]
 await(function() return apart(b.world.litters.list[1], truth) < 0.05 end, "the same place on both ends")
 assert(math.abs(b.world.litters.list[1].y - truth.y) < 0.05)
-await(function()
-    local me = a.session.players[a.session.id]
-    return Game.interaction(a.world, me, a.session.players) == "load"
-end, "the hint to load it")
+
+-- Press the key as soon as the client offers the deed and the server accepts another one.
+local function use(client, want)
+    await(function()
+        local player = server.sim.players[client.session.id]
+        local verb = Game.interaction(client.world, client.session.players[client.session.id], client.session.players)
+        return verb == want and server.sim.tick >= (player.nextAction or 0)
+    end, "the hint to " .. want)
+    client.session:action("use")
+end
+
+local function both(check, label)
+    await(function() return check(a.world.litters.list[1]) and check(b.world.litters.list[1]) end, label, 8)
+end
+
+local function place(x, z)
+    medic.x, medic.z, medic.yaw = x, z, car.yaw
+    server.sim.interest:update(medic)
+    server.sim.world.occupants:update(medic)
+end
+
+local gate = {medic.x, medic.z}
+use(a, "load")
+both(function(litter) return not litter end, "the empty stretcher back in the car")
+use(a, "unload")
+both(function(litter) return litter and litter.stage == "push" end, "the stretcher on the road again")
 
 -- Away from the doors the key puts it down, and the other person lies down on it.
-server.sim.world.litters:release(truth)
-await(function() return b.world.litters.list[1].stage == "free" end, "the parked stretcher")
+place(Chassis.point(car, 0.3, back + 7))
+use(a, "park")
+both(function(litter) return litter.stage == "free" end, "the parked stretcher")
+truth = server.sim.world.litters.list[1]
 patient.x, patient.z = truth.bed:point(0.75, 0)
 server.sim.interest:update(patient)
 server.sim.world.occupants:update(patient)
@@ -100,6 +125,21 @@ await(function()
     return other.state.bed == Numbers.beds + 1 and a.world.litters.list[1].taken
 end, "somebody on the stretcher")
 assert(#a.world.litters:beds() == 1 and a.world.litters:occupied(a.world.litters.list[1]))
+
+-- It rolls into the car with the patient and out again.
+use(a, "push")
+both(function(litter) return litter.stage == "push" and litter.taken end, "the patient on the move")
+place(unpack(gate))
+use(a, "load")
+both(function(litter) return litter.stage == "car" and litter.taken end, "the patient in the car")
+for _, client in ipairs({a, b}) do
+    assert(client.world.litters:inside(client.session.players[b.session.id]) == client.world.vehicles.list[car.id])
+end
+use(a, "unload")
+both(function(litter) return litter.stage == "push" and litter.taken and apart(litter, truth) < 0.05 end, "the patient outside")
+place(Chassis.point(car, 0.3, back + 7))
+use(a, "park")
+both(function(litter) return litter.stage == "free" and litter.taken end, "the patient on the parked stretcher")
 
 -- The driver switches the blue lights, then the horns. They travel with the other rare states of a car.
 require("games.linden.vehicles.riders").board(car, medic, 1)
