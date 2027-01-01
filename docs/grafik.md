@@ -110,7 +110,7 @@ Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argumen
 
 Mit **O → Licht → Menschen im Lampenlicht** werfen Personen, ihre Kleidung und alles in ihren Händen sowie Fahrzeuge unter Laternen und in Räumen einen Schatten. Er beginnt an den Schuhen und wird mit der Höhe weicher. Ab Mittel ist das an, auf Niedrig aus. Wie die übrigen Lampenschatten braucht es Detailstufe 2.
 
-Die Tiefenwürfel der Lampen entstehen nur alle paar Sekunden und zeigen deshalb nur feste Dinge. Für alles Bewegte wählt [mover_lamps.cpp](../native/graphics/mover_lamps.cpp) in jedem Bild bis zu vier Lampen aus, deren Licht in der Nähe auf jemanden trifft. Jede behält ihren Platz, bis eine andere deutlich wichtiger ist, und blendet dann in 24 Bildern aus. `Shadows:movers` sammelt dafür einmal pro Bild alle Figuren und Fahrzeuge im Umkreis von 30 m. `renderer:castMovers()` zeichnet sie danach ohne weiteren Aufruf aus Lua um jede gewählte Lampe. Die Würfel liegen in einer eigenen Lage des vorhandenen Tiefenbilds und brauchen 9 MB, ab Detailstufe 3 36 MB. Ein Raster aus 16 × 16 Feldern je Würfelseite hält fest, wo etwas steht. An allen übrigen Stellen entfällt der Zugriff auf die Textur.
+Die Tiefenwürfel der Lampen entstehen nur alle paar Sekunden und zeigen deshalb nur feste Dinge. Für alles Bewegte wählt [mover_lamps.cpp](../native/graphics/mover_lamps.cpp) in jedem Bild bis zu vier Lampen aus, deren Licht in der Nähe auf jemanden trifft. Jede behält ihren Platz, bis eine andere deutlich wichtiger ist, und blendet dann in 24 Bildern aus. `Shadows:movers` sammelt dafür einmal pro Bild alle Figuren und Fahrzeuge im Umkreis von 30 m. `renderer:castMovers()` zeichnet sie danach ohne weiteren Aufruf aus Lua um jede gewählte Lampe. Die Würfel liegen in einer eigenen Lage des vorhandenen Tiefenbilds und brauchen 5 MB, ab Detailstufe 3 19 MB. Ein Raster aus 16 × 16 Feldern je Würfelseite hält fest, wo etwas steht. An allen übrigen Stellen entfällt der Zugriff auf die Textur.
 
 Am teuersten ist das Zeichnen der Figuren. Deshalb nehmen sie dafür ihre grobe Form, und in dichten Gruppen werfen nur die 32 nächsten einen Schatten. Alle Werte stammen aus `laterne-menge` auf Mittel mit 1280 × 800 Pixeln, Metal und einem M5 Pro, auf dem nebenher andere Arbeit lief:
 
@@ -132,11 +132,28 @@ RPC_OFF=casts ./build/roleplaycity check3d scenes laterne-gaeste 2
 
 ### Licht aus Fenstern
 
-Mit **O → Licht → Licht aus Fenstern** leuchten erhellte Fenster ab der Dämmerung auf Gehweg, Autos und Personen davor. Der Fleck ist so breit wie das Fenster, hat die Farbe der Lampe im Zimmer und endet nach 7,5 m. Obere Stockwerke werfen einen schwachen Schimmer an Bäume und die Wand gegenüber. In Pfützen steht das Fenster zusätzlich als Spiegelbild.
+Mit **O → Licht → Licht von Fenster und Neon** leuchten erhellte Fenster ab der Dämmerung auf Gehweg, Autos und Personen davor. Der Fleck ist so breit wie das Fenster, hat die Farbe der Lampe im Zimmer und endet nach 7,5 m. Obere Stockwerke werfen einen schwachen Schimmer an Bäume und die Wand gegenüber. In Pfützen steht das Fenster zusätzlich als Spiegelbild.
 
-Eine Lampe je Fenster passt nicht in die Grenze von 223 Lampen. Der Renderer sammelt die Fenster deshalb beim Abtasten des sichtbaren Himmels ein, siehe [lit_windows.cpp](../native/graphics/lit_windows.cpp). [windows.fs](../shaders/windows.fs) schreibt ihr Licht in ein Volumen mit 0,5 m Raster und 144 m Kantenlänge, das der Figur in Schritten von 12 m folgt. In der Szene kostet das einen Zugriff je Bildpunkt, am Tag nur mit [Tageslicht in Räumen](#tageslicht-in-räumen). In `wache-nacht` und `strasse-nachtregen` lag der Unterschied unter der Messgenauigkeit von etwa 0,5 ms bei gedrosselter GPU. Das Volumen belegt 26 MB.
+Eine Lampe je Fenster passt nicht in die Grenze von 223 Lampen. Der Renderer sammelt die Fenster deshalb beim Abtasten des sichtbaren Himmels ein, siehe [lit_windows.cpp](../native/graphics/lit_windows.cpp). [windows.fs](../shaders/windows.fs) schreibt ihr Licht in ein Volumen mit 0,5 m Raster und 144 m Kantenlänge, das der Figur in Schritten von 12 m folgt. In der Szene kostet das einen Zugriff je Bildpunkt, am Tag nur mit [Tageslicht in Räumen](#tageslicht-in-räumen). In `wache-nacht` und `strasse-nachtregen` lag der Unterschied unter der Messgenauigkeit von etwa 0,5 ms bei gedrosselter GPU. Zusammen mit dem Licht der [Leuchtreklame](#licht-von-leuchtreklame) belegt das Volumen 58 MB.
 
 Ein Haus braucht dafür nur Scheiben mit `Materials.lit` oder `Materials.window`, die mindestens 0,5 m² groß sind. Das Licht geht durch Wände, die näher als 7,5 m vor dem Fenster stehen. Begehbare Läden mit klarem Glas melden weiter echte Lampen an. Farbiges Licht aus Klubs wird aus einem warmen und einem kalten Anteil gemischt und wirkt daher blasser als das Fenster.
+
+### Licht von Leuchtreklame
+
+Neonröhren und leuchtende Flächen mit `0x18…` sowie Schriftzüge mit [`glow`](#leuchtende-schriftzüge) geben ab der Dämmerung von selbst Licht in ihrer Farbe an die Wand, den Gehweg und die Menschen davor. Der Schalter ist derselbe wie beim Licht aus Fenstern. Ein neuer Laden braucht dafür keinen Eintrag.
+
+Beim Hochladen eines Netzes zerlegt [neon.cpp](../native/graphics/neon.cpp) alles Leuchtende in Stücke von höchstens 75 cm. Eine lange Röhre leuchtet dadurch als Streifen. Für jedes Stück suchen je neun Strahlen in sechs Richtungen die nächste Wand im selben Netz. Dort endet das Licht. Was schmaler ist als etwa 1,4 m, zählt nicht als Wand, damit ein Ausleger seine eigene Rückseite nicht abdunkelt. Die Suche dauert in großen Häuserblöcken bis zu 15 ms und läuft deshalb in einem eigenen Thread.
+
+[neon.fs](../shaders/neon.fs) backt die Stücke in voller Farbe in 24 eigene Lagen über dem Fensterlicht, mit 0,5 m Raster und 75 cm Höhe je Lage. Sie reichen von Straßenhöhe bis mindestens 10 m darüber. Abgefragt wird 60 cm vor der Oberfläche. Eine Wand bekommt ihr Licht so von ihrer eigenen Seite, und der abgewandte Rücken einer Person bleibt dunkler. Glanzlichter entstehen dabei nicht, auf nasser Straße spiegelt sich die Röhre selbst.
+
+Steht bis 1 m neben einer Röhre eine feste [Lampe](#lampen) ähnlicher Farbe, gibt die Röhre kein eigenes Licht. Bis 3 m Abstand blendet es ein. Laternen und Läden mit eigener Lampe werden also nicht doppelt hell. Eine Lampe nur für ein Neonzeichen ist überflüssig.
+
+In `neon-klub` und `neon-kaffee` dauerte ein Bild mit Fenster- und Neonlicht 6,84 und 6,18 ms, ohne beides 6,83 und 6,15 ms (Mittel, 1280 × 800 Pixel, Metal auf einem M5 Pro). [`neon`](../tests/neon.lua) prüft Farbe, Streifenform, Wand, Tag, doppelte Lampen und Schriftzüge.
+
+```sh
+./build/roleplaycity check3d neon
+./build/roleplaycity check3d scenes neon- 2
+```
 
 ### Tageslicht in Räumen
 
@@ -214,7 +231,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 
 ### Leuchtende Schriftzüge
 
-`font:sign(text, x, y, z, size, yaw, rgb, tracking, glow)` schreibt einen Schriftzug in die Welt. Mit `glow` leuchten die Buchstaben, sobald die Laternen angehen: 2 bis 4 passt zu Neonröhren und Leuchtbuchstaben, ohne Angabe bleibt die Schrift angemalt. Den Hof darum erzeugt der [Lichtschein](#schein-stimmung-und-lichtkegel). Ohne HDR ändert sich nichts. Die Wand darunter beleuchtet die Schrift nicht, dafür gehört eine schwache [Lampe](#lampen) davor.
+`font:sign(text, x, y, z, size, yaw, rgb, tracking, glow)` schreibt einen Schriftzug in die Welt. Mit `glow` leuchten die Buchstaben, sobald die Laternen angehen: 2 bis 4 passt zu Neonröhren und Leuchtbuchstaben, ohne Angabe bleibt die Schrift angemalt. Den Hof darum erzeugt der [Lichtschein](#schein-stimmung-und-lichtkegel). Ohne HDR ändert sich nichts. Die Schrift beleuchtet auch ihre Wand und den Gehweg, siehe [Licht von Leuchtreklame](#licht-von-leuchtreklame).
 
 Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es beschreibt Farbe, Höhe, Rauheit und Verschattung eines Punkts mit den [Grundmustern](../shaders/patterns.glsl). Die Kanten müssen sich nahtlos wiederholen. Trage es in [bake.fs](../shaders/bake.fs) und am Ende der beiden oben verlinkten Listen ein und erhöhe die Anzahl der Lagen in [materials.cpp](../native/graphics/materials.cpp). `test materials` vergleicht die Listen, `check3d materials` zeigt jedes Material auf Boden, Wand, Pfeiler und Kugel.
 
@@ -240,7 +257,7 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Umgebungsschatten | Weniger Umgebungslicht in Ecken, Falten und Nischen | +0,7 bis +1,0 ms |
 | Wolkenschatten | Die Wolken am Himmel ziehen als Schatten über die Insel | etwa +0,1 ms |
 | Weiche Sonnenschatten | Schattenränder werden mit dem Abstand breiter | 7 bis 14 % der Bildzeit, siehe [unten](#schatten-und-himmelslicht) |
-| Licht aus Fenstern | Warme Flecken vor beleuchteten Fenstern | im Messrauschen |
+| Licht von Fenster und Neon | Warme Flecken vor beleuchteten Fenstern, farbiges Licht um Leuchtreklame | im Messrauschen |
 | Falten in Kleidung | Stoff staucht sich an gebeugten Gelenken | im Messrauschen |
 | Hautlicht | Licht streut in der Haut, Ohren leuchten im Gegenlicht | im Messrauschen |
 | Farbiges Abpralllicht | Farbige Flächen färben ihre Umgebung | +0,6 bis +1,0 ms |

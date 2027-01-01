@@ -54,6 +54,7 @@ struct Frame {
     float windowDay = 0;
     alignas(sizeof(Vector2)) Vector2 heat{};
     alignas(sizeof(Vector4)) float folds{};
+    float neon{};
     alignas(sizeof(Vector4)) std::array<Vector4, 2> trodden{};
     Vector4 wakes{};
 

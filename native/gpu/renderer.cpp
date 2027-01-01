@@ -134,7 +134,7 @@ class Renderer {
                                Program::cover, scene().frame);
     }
     void endCover() {
-        scene().windows.gather(list, scene().sky.origin());
+        scene().windows.gather(list, scene().sky.origin(), scene().lamps);
         submit();
         scene().sky.finish();
     }

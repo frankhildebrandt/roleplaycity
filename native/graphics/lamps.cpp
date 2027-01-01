@@ -1,6 +1,7 @@
 #include "lamps.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 // Rooms fade out where their walls have long hidden the light. Street lamps stay visible for miles.
@@ -11,6 +12,9 @@ constexpr float closed = 1.0f, furnished = 1.9f, outside = 2.7f, core = 0.35f, t
 
 // The visible cone below a street lamp ends about where it meets the pavement.
 constexpr float coneReach = 0.5f, coneEdge = 0.77f;
+
+// A lamp up to one metre from a tube of about the same colour is its light, one beyond three metres is not.
+constexpr float besides = 1, farAway = 9, alike = 0.93f;
 
 // Walls and ceilings throw the light of a room back at it.
 constexpr float bounce = 1.6f;
@@ -110,6 +114,17 @@ void Lamps::castBeams(Beams& beams) const {
         beams.add({lamp.position, coneReach * lamp.radius, {0, -1, 0}, coneEdge, lamp.light, 0});
         --left;
     }
+}
+
+float Lamps::stands(Vector3 place, Vector3 light) const {
+    const auto tone = Vector3Normalize(light);
+    float nearest = farAway;
+    for (const auto& lamp : known) {
+        const float distance = Vector3DistanceSqr(lamp.position, place);
+        if (distance >= nearest || lamp.mount == Mount::moving) continue;
+        if (Vector3DotProduct(Vector3Normalize(vivid(lamp.light)), tone) > alike) nearest = distance;
+    }
+    return 1 - smoothstep(besides, std::sqrt(farAway), std::sqrt(nearest));
 }
 
 float Lamps::reach(int place) const {

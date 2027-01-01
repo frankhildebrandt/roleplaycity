@@ -136,7 +136,7 @@ vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     uvec4 nearby = lampsNearby();
     LampRay daylight = daylightRay();
     vec3 windows = windowLight(windowRay(), 0.05, base, n, v, sheen, film, sharp)
-                 + windowLight(daylight, 0.45, base, n, v, sheen, film, sharp);
+                 + windowLight(daylight, 0.45, base, n, v, sheen, film, sharp) + base * neonLight(n);
     if (lampAt(nearby, 0) == 255) return windows;
     LampView view = lampView();
     vec3 sum = vec3(0.0);

@@ -287,6 +287,7 @@ void main() {
     }
     addLamp(windowRay(), base, n, v, pore, total, rgb);
     addLamp(daylight, base, n, v, pore, total, rgb);
+    addLamp(LampRay(n, neonLight(n), vec3(0.0)), base, n, v, pore, total, rgb);
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);

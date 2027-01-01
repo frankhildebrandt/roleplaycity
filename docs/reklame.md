@@ -294,7 +294,8 @@ Fordham Radio und Vega Cycle Repair neben Grant Tire.
 
 Sieben [beidseitige Ausleger](../games/linden/klint/houses/blades.lua) zeigen
 das Ladenzeichen entlang des Gehwegs. Bei Pier Coffee, Signal Records,
-Ninth St. Diner und Nash Opticians leuchten die Röhren ab der Dämmerung.
+Ninth St. Diner und Nash Opticians leuchten die Röhren ab der Dämmerung und
+färben die Wand daneben.
 Vega Cycle Repair, Kent Foundry und Sterling Florist tragen lackierte Zeichen.
 
 In der Ladenpassage von Ironhook Field zeigen die [runden Litfaßsäulen](../examples/klint_ads/README.md#runde-litfaßsäulen) je drei Motive. Das Neon-M des Marsh Motel und die Liniengrafik von Klint Transit führen die Marken der Vorfahrt in die Halle.

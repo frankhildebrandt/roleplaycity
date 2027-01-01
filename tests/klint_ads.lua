@@ -1,4 +1,3 @@
-local Blades = require("games.linden.klint.houses.blades")
 local frontage = require("games.linden.klint.homes.frontage")
 local bounds = require("games.linden.klint.plan").bounds
 
@@ -31,8 +30,7 @@ end
 
 return function(world)
     local sites,shops = {},{}
-    local blades,lights,posters,ends = 0,0,0,0
-    local renderer = {light=function() lights=lights+1 end}
+    local blades,posters,ends = 0,0,0
     world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
         for _,b in ipairs(cell.houses) do
             if b.levels then sites[#sites+1]=b end
@@ -47,10 +45,6 @@ return function(world)
             shops[p.shop] = nil
             blades = blades+1
         end
-        local before = lights
-        Blades.lights(renderer,cell,0)
-        assert(lights==before)
-        Blades.lights(renderer,cell,1)
     end)
     for _,p in ipairs(world.objects.all) do
         if p.shape.id:match("^klint_ad_") then
@@ -67,5 +61,5 @@ return function(world)
             end
         end
     end
-    assert(blades==7 and lights==4 and posters==8 and ends==2,table.concat({blades,lights,posters,ends},","))
+    assert(blades==7 and posters==8 and ends==2,table.concat({blades,posters,ends},","))
 end

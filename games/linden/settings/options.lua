@@ -43,7 +43,7 @@ Options.pages = {
         {"mirrors", "Glas und Lack spiegeln", switch, 2, "Spiegelt die sichtbare Umgebung auf glatten Flächen. Braucht HDR."},
         {"skyline", "Lichter in der Ferne", switch, 2, "Zeigt nachts den Lichtschein ferner Orte. Braucht HDR."},
         {"penumbra", "Weiche Sonnenschatten", switch, 2, "Schatten werden mit dem Abstand zu Baum, Mast und Dach weicher"},
-        {"windows", "Licht aus Fenstern", switch, 2, "Beleuchtete Fenster werfen abends Licht auf Gehweg, Autos und Personen"},
+        {"windows", "Licht von Fenster und Neon", switch, 2, "Beleuchtete Fenster und Leuchtreklame werfen abends Licht auf Gehweg, Autos und Personen"},
         {"daylight", "Tageslicht in Räumen", switch, 2, "Fenster erhellen den Raum mit Himmel und Sonne, Lampen treten dabei zurück"},
         {"casts", "Menschen im Lampenlicht", switch, 2, "Personen und Autos werfen auch unter Laternen und in Räumen Schatten"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},

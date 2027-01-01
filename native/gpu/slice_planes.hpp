@@ -22,6 +22,9 @@ class SlicePlanes {
     std::array<TextureHandle, count> planes;
 };
 
+// A pipeline whose lights, a strip of four corners each, add up in all planes of a pass.
+PipelineHandle addingPipeline(const char* vertex, const char* fragment, SDL_GPUTextureFormat format);
+
 // A texture with one or more slices, each of them a square.
 TextureHandle squareTexture(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, Uint32 side,
                             Uint32 slices = 1);

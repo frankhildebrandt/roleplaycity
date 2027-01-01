@@ -155,6 +155,7 @@ struct Frame
     float windowDay;
     float2 heat;
     float clothFolds;
+    float neon;
     float4 trodden[2];
     float4 wakes;
 };

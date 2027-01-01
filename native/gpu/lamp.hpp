@@ -19,6 +19,8 @@ class StorageBuffer {
     explicit StorageBuffer(Uint32 size);
     void stage(std::span<const std::byte> bytes) const;
     void copy(SDL_GPUCopyPass* pass, Uint32 size) const;
+    // Stage and copy in a pass of its own.
+    void fill(std::span<const std::byte> bytes) const;
     SDL_GPUBuffer* get() const { return buffer.get(); }
 
   private:

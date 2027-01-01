@@ -1,6 +1,7 @@
 #pragma once
 
 #include "canvas.hpp"
+#include "neon_light.hpp"
 
 #include <optional>
 #include <vector>
@@ -16,6 +17,7 @@ class Painter {
     void beginSigns(float x, float y, float z, std::optional<float> lamps) {
         signEye = Vector3{x, y, z};
         dusk = lamps.value_or(0);
+        NeonLight::letters().clear();
     }
     void endSigns() { signEye.reset(); }
     void line3d(float x, float y, float z, float bx, float by, float bz, uint32_t rgb) const;
@@ -41,6 +43,7 @@ class Painter {
     bool testDepth = true;
     std::vector<Ink> shape;
 
+    void shine(std::span<const Ink> vertices, Vector3 center, float scale, float yaw, float glow) const;
     void quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color tint);
     void sector(Vector2 center, Vector2 radii, float from, float to, int segments, Color inner, Color outer);
 };

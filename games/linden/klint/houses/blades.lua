@@ -106,12 +106,4 @@ function Blades.draw(g,cell,detail)
     for _,p in ipairs(cell.blades) do blade(Frame.new(g,cell,p,detail),p.shop) end
 end
 
-function Blades.lights(renderer,cell,power)
-    if not cell.blades or power<=0 then return end
-    for _,p in ipairs(cell.blades) do
-        local color = neon[p.shop.mark]
-        if color then renderer:light(p.x,p.y-0.38,p.z,3.8,color,0.82*power,true) end
-    end
-end
-
 return Blades

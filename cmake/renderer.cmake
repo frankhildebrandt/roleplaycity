@@ -55,8 +55,10 @@ else()
         native/gpu/skylight.cpp
         native/gpu/slice_planes.cpp
         native/gpu/window_light.cpp
+        native/gpu/neon_light.cpp
         native/graphics/layers.cpp
         native/graphics/lit_windows.cpp
+        native/graphics/neon.cpp
         native/gpu/high_range.cpp
         native/gpu/swapchain.cpp
         native/gpu/typeface.cpp

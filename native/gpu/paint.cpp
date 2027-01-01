@@ -40,11 +40,22 @@ void Painter::screen(std::span<Ink> vertices, Atlas atlas) const {
     paint(vertices, atlas, false, false);
 }
 
+// Lit letters throw light on the wall and the street.
+void Painter::shine(std::span<const Ink> vertices, Vector3 center, float scale, float yaw, float glow) const {
+    BoundingBox box{vertices.front().position, vertices.front().position};
+    for (const auto& vertex : vertices)
+        box = {Vector3Min(box.min, vertex.position), Vector3Max(box.max, vertex.position)};
+    const auto size = (box.max - box.min) * scale;
+    for (const auto& neon : neonLetters(center, size.x, size.y, yaw, vertices.front().color, glow))
+        NeonLight::letters().push_back(neon);
+}
+
 // Subtract the eye before adding glyph offsets. All letters share a single physical sign plane.
 // Glow is the light that lit letters add after dusk, as a multiple of their colour.
 void Painter::sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float scale, float yaw,
                    float glow) const {
     if (vertices.empty()) return;
+    if (glow > 0 && signEye) shine(vertices, center, scale, yaw, glow);
     const auto origin = center - (signEye ? *signEye : eye());
     const float dx = scale * std::cos(yaw), dz = -scale * std::sin(yaw);
     for (auto& vertex : vertices) {

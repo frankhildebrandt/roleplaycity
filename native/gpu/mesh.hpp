@@ -3,6 +3,7 @@
 #include "layers.hpp"
 #include "mesh_handle.hpp"
 #include "graphics/lit_windows.hpp"
+#include "graphics/neon.hpp"
 
 #include <raylib.h>
 #include <span>
@@ -22,6 +23,7 @@ class MeshBuffer {
     void divide(const LayerSizes& sizes);
     bool has(Layer layer) const { return start(layer) < end(layer); }
     std::vector<LitWindow> windows; // painted windows that throw light on what stands in front of them
+    NeonSearch neons;               // tubes and panels that light everything around them
     uint32_t bytes() const { return storage; }
     bool valid() const { return (sharedVertices ? sharedVertices : &vertices)->get() != nullptr; }
     explicit operator bool() const { return valid(); }

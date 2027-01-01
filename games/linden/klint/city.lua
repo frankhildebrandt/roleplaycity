@@ -43,7 +43,6 @@ function City.lights(renderer, cell, power)
     end
     Transit.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
-    Blades.lights(renderer,cell,power)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
     Nightlife.lights(renderer,cell,power)

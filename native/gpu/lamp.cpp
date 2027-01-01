@@ -76,6 +76,15 @@ void StorageBuffer::copy(SDL_GPUCopyPass* pass, Uint32 size) const {
     SDL_UploadToGPUBuffer(pass, &source, &target, true);
 }
 
+void StorageBuffer::fill(std::span<const std::byte> bytes) const {
+    if (bytes.empty()) return;
+    stage(bytes);
+    auto* pass = SDL_BeginGPUCopyPass(commands());
+    if (!pass) return;
+    copy(pass, Uint32(bytes.size()));
+    SDL_EndGPUCopyPass(pass);
+}
+
 LampBuffers::LampBuffers(Bytes block, Bytes lists)
     : lights(Uint32(block.size())), grid(Uint32(lists.size())) {
     upload(nullptr, block, lists);

@@ -66,6 +66,8 @@ class Lamps {
     // Street lamps shine down through moist air.
     void castBeams(Beams& beams) const;
     int count() const { return static_cast<int>(order.size()); }
+    // How far a lamp of this colour already stands for something that glows at this place, from zero to one.
+    float stands(Vector3 place, Vector3 light) const;
 
     // The next lamp whose surroundings have to be drawn.
 #ifdef RPC_GPU

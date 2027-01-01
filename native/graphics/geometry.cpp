@@ -534,6 +534,9 @@ void Geometry::upload() {
     gpu.texcoords = gpu.texcoords2 = nullptr;
 #endif
     sway = 0;
+#ifdef RPC_GPU
+    buffer.neons = neonLights(std::move(vertices), std::move(colors));
+#endif
     std::vector<Vector3>().swap(vertices);
     std::vector<Vector3>().swap(normals);
     std::vector<Color>().swap(colors);
