@@ -2,8 +2,9 @@ local Cells = require("games.linden.ground.cells")
 local Reach = require("games.linden.ground.reach")
 local Record = require("games.linden.economy.record")
 -- Bags that lie in the world with everything in them. They stay until somebody picks them up. Each square of the
--- island is read from disk once somebody comes near it.
-local Ground = {}
+-- island is read from disk once somebody comes near it. A damaged one stays closed and is tried again after "patience"
+-- seconds.
+local Ground = {patience = 60}
 Ground.__index = Ground
 
 function Ground.new(sessions)
@@ -16,12 +17,12 @@ local function load(self, name)
     local entries = not err and (data and Cells.decode(data) or not data and {})
     if entries then return entries end
     if not self.unreadable[name] then io.stderr:write("Could not load the bags of a square\n") end
-    self.unreadable[name] = true
+    self.unreadable[name] = clock.now() + Ground.patience
 end
 
 function Ground:cell(i, j)
     local name = Cells.name(i, j)
-    self.cells[name] = self.cells[name] or load(self, name)
+    if not self.cells[name] and clock.now() >= (self.unreadable[name] or 0) then self.cells[name] = load(self, name) end
     return self.cells[name], name
 end
 
