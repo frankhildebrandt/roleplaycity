@@ -28,9 +28,10 @@ Rechner jeweils den ersten und einen weiteren Start messen. Mit
 `check3d loading visible` lässt sich der erste sichtbare Fensterinhalt prüfen.
 Alle Varianten laufen ohne Spielkonto.
 
-Shader übersetzt der Client hinter dem Hafenbild, bevor er sich verbindet. Danach
-antwortet er dem Server erst nach dem ersten Spielbild wieder, und der Server trennt
-nach 8 bis 12 Sekunden Stille. Das [Repertoire](../native/gpu/repertoire.cpp) nennt
+Shader übersetzt der Client hinter dem Hafenbild, bevor er sich verbindet. Solange
+hält ein [Lebenszeichen](../native/beacon.hpp) den [Weg durch Launcher und Gateway](betrieb.md#lebenszeichen-beim-laden)
+offen. Nach dem Verbinden antwortet der Client dem Server mit jedem Ladebild. Dauert ein einzelner
+Schritt länger als 8 bis 12 Sekunden, trennt der Server. Das [Repertoire](../native/gpu/repertoire.cpp) nennt
 deshalb alle Programme für die Szene und für ihr Spiegelbild. Kommt ein Programm oder
 ein Bildziel dazu, gehört es dort hinein. `check3d join` meldet sich mit
 verstecktem Fenster an einem lokalen Server an und schlägt fehl, wenn der Client ihn

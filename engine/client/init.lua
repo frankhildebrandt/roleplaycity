@@ -73,6 +73,7 @@ function Client:connect()
     if self.gestures then self.gestures:close() end
     self.session = Session.new(self.game, self.config)
     self.session.world = self.world
+    if self.loading then self.loading.host = self.session.host end
     if self.session.inbox and self.session.inbox.enter then self.session.inbox:enter(self.world) end
     if self.game.replication then self.session.replication = self.game.replication.receiver(self.world) end
     self.actors = Actors.new(self.style.snap)
@@ -362,8 +363,10 @@ function Client:close()
     self.session:close("Beendet")
 end
 
+-- Loading can take minutes on a cold shader cache. Reserve the way to the server before it starts.
 function Client.run(config)
     math.randomseed(os.time() + math.floor(clock.now() * 1e6))
+    config.link = net.reserve(config.host, config.port)
     local client = Client.new(nil, config)
     if not client or window.closing() then return end
     client:connect()

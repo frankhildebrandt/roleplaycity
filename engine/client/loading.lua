@@ -52,7 +52,9 @@ function Loading:draw(message, elapsed, retry)
     end
 end
 
+-- Every picture also answers the server once a session is open.
 function Loading:show(message)
+    if self.host then self.host:service() end
     if window.closing() then return end
     local now = clock.now()
     self.message, self.nextFrame = message, now+1/30
