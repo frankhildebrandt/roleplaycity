@@ -34,7 +34,7 @@ In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 - An der **Civic Avenue** näht Thimble & Tweed in Haus 29 nach Maß. Pechdraht in Haus 3 führt Leder, Nieten und Stiefel, Klangbeton in Haus 35 Sneaker und Clubmode.
 - **Three Tides Pawn** in 45 East Cut Avenue kauft Gegenstände aus deinen Taschen [gegen Bargeld](wirtschaft.md#beim-pfandleiher).
 - **31 East Cut Avenue** führt über die Treppe hinunter ins Tattoo-Studio Drypoint. Ironmark liegt in 5 Civic Avenue und Threadline in 23 Blackwater Boulevard.
-- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive stehen Motorräder bei Highside Cycles in Haus 5 und Klassiker bei Halcyon Motors in Haus 17. Die Fahrzeuge auf den Höfen sind fahrbar.
+- Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt. Am Ravenmere Drive liegt Highside Cycles in Haus 5 mit Motorrädern auf Hebebühnen, Werkbank, Prüfstand, Helmwand und Sitzecke. In Haus 17 stehen Klassiker bei Halcyon Motors. Die Fahrzeuge auf den Höfen sind fahrbar.
 - Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
 

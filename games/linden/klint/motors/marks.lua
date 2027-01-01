@@ -1,4 +1,5 @@
 local Paint = require("games.linden.scenery.traces.paint")
+local signet = require("games.linden.klint.motors.highside.signet")
 local marks = {}
 
 function marks.tires(k,ink)
@@ -28,11 +29,8 @@ function marks.tuner(k,ink)
     for i=-1,1 do Paint.face(k,i*0.47,0,0,0.224,1.19,i==1 and 0xff5478 or ink,-24) end
 end
 
--- A front wheel in the air: tyre, fork and handlebar.
 function marks.cycles(k,ink)
-    k:loop(-0.2,-0.12,0,0.46,0.46,0.11,ink,true,18)
-    k:rod(-0.2,-0.12,0.05,0.3,0.56,0.05,0.075,0xf1e6d2)
-    k:rod(0.08,0.62,0.05,0.62,0.42,0.05,0.07,0xf1e6d2)
+    signet(k,1,ink,0xf1e6d2)
 end
 
 -- The sun stands over a road that narrows towards the horizon.

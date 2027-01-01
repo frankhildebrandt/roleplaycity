@@ -17,6 +17,7 @@ if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
+if arg[2] == "highside" then return require("tests.highside_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end

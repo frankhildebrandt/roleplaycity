@@ -338,6 +338,14 @@ die drei Schrägstreifen der Fotowand auch an den Werkstatttoren. Bei Highside
 Cycles stehen die Motorräder unter einem Stahldach vor dem Schaufenster,
 Halcyon Motors trägt sein Vordach auf schlanken Säulen.
 
+[Highside Cycles](../games/linden/klint/motors/highside/init.lua) zeigt innen,
+was der Betrieb tut. Links wird geschraubt, rechts verkauft. Das Signet sitzt
+am Tresen und groß an der Wand über den Reifen, der Firmenname steht nur an der
+Fassade. Ein Motorrad hängt auf dem Hinterrad unter der Decke. Die Tafel über
+dem Sofa sammelt, was nach einem Highsider nach Hause kommt: Tank, verbogene
+Hebel, Kniepads, Helm und Bremsscheibe. Orange sind Kanten, Gestelle und
+Schubladen, Wandsockel und Möbel bleiben dunkel.
+
 | Betrieb | Haupteingang | Signet | Farben | Schrift |
 | --- | --- | --- | --- | --- |
 | Cinder Salvage | 2 Blackwater Boulevard | Hufeisenmagnet | #523832 und #f4a647 | Grotesk |

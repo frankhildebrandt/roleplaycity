@@ -119,6 +119,9 @@ function motorbike.build(g, level, paint, accent)
     seat(g, level, paint, accent)
 end
 
+-- A workshop can show the machine taken apart, see klint/motors/highside/machine.lua.
+motorbike.parts = {engine = engine, chassis = chassis, tank = tank, seat = seat}
+
 -- Both inverted fork legs and their calipers turn about the same vertical line as the tyre.
 function motorbike.handlebar(g, level, paint, accent)
     local n = level == 0 and 10 or 5
