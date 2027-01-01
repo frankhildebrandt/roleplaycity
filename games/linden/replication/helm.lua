@@ -17,11 +17,15 @@ local function word(n)
     return string.char(floor(n / 256) % 256, n % 256)
 end
 
+-- Something that is not a number goes out as zero.
 local function scaled(value, scale)
+    if value ~= value then value = 0 end
     return word(math.max(0, math.min(65535, floor((value or 0) * scale + 0.5) + 32768)))
 end
 
+-- Nothing for a car without a real place. Its driver then goes on with the forecast.
 function Helm.write(car, tick)
+    for _, key in ipairs(places) do if car[key] - car[key] ~= 0 then return end end
     local mask = 0
     for i, key in ipairs(flags) do if car[key] then mask = mask + 2^(i-1) end end
     local rows = {word(car.id) .. string.char(car.clock, mask)}

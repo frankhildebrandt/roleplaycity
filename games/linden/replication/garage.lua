@@ -1,3 +1,4 @@
+local Faults = require("engine.faults")
 local symbols = require("games.linden.symbols")
 local Tuning = require("games.linden.vehicles.tuning")
 local Condition = require("games.linden.replication.condition")
@@ -21,11 +22,25 @@ function Garage.toggle(world, player, tick)
     car.open, car.changedAt = not car.open, tick
 end
 
+-- The highest number of the roof or the horn, and how many states the doors of a model have together.
+local function positions(spec)
+    return spec.emergency and 2 or spec.roof and 63 or 0, 4^#Doors.of(spec)
+end
+
+-- Use the value only if the receivers accept it, since one refused car takes its whole packet along.
+local function checked(car, field, value, valid, otherwise)
+    if valid then return value end
+    Faults.tell(car, "car " .. car.id, field, value)
+    return otherwise
+end
+
 local function row(car, tick)
-    local phase = car.changedAt and math.min(1, (tick - car.changedAt) / (60*travel)) or 1
+    local phase = car.changedAt and math.max(0, math.min(1, (tick - car.changedAt) / (60*travel))) or 1
     local roof = car.spec.emergency and (car.horn or 0) or car.open and 32 + math.floor(phase * 31 + 0.5)
         or math.floor((1 - phase) * 31 + 0.5)
-    return symbols[math.floor(car.id / 64)] .. symbols[car.id % 64] .. Tuning.pad(car.code) .. symbols[roof]
+    roof = checked(car, "roof", roof, roof >= 0 and roof <= positions(car.spec), 0)
+    local code = checked(car, "tuning", car.code, Tuning.decode(car.spec, car.code), Tuning.stock)
+    return symbols[math.floor(car.id / 64)] .. symbols[car.id % 64] .. Tuning.pad(code) .. symbols[roof]
 end
 
 -- Keep the common motion packet untouched. Only a joining observer needs intermediate roof positions.
@@ -37,7 +52,8 @@ local function packet(tick, cars)
     for i, car in ipairs(cars) do
         rows[i] = row(car, tick)
         if extended then
-            local doors = car.doors or 0
+            local doors, _, states = car.doors or 0, positions(car.spec)
+            doors = checked(car, "doors", doors, doors >= 0 and doors < states and doors % 1 == 0, 0)
             rows[i] = rows[i] .. Condition.write(Condition.sample(car)) .. symbols[math.floor(doors / 64)] .. symbols[doors % 64]
         end
     end
@@ -112,15 +128,16 @@ function Garage.receive(receiver, data)
     for i = 1, #rows, width do
         local car = receiver.cars[64 * symbols.index[rows:byte(i)] + symbols.index[rows:byte(i+1)]]
         local code, roof = Tuning.trim(rows:sub(i+2, i+Tuning.width+1)), symbols.index[rows:byte(i+head-1)]
-        if not car or updates[car] or not Tuning.decode(car.spec, code)
-            or not roof or roof > (car.spec.emergency and 2 or car.spec.roof and 63 or 0) then return false end
+        if not car or updates[car] or not Tuning.decode(car.spec, code) then return false end
+        local highest, states = positions(car.spec)
+        if not roof or roof > highest then return false end
         local condition, doors = Condition.new, 0
         if tag == "!" then
             condition = Condition.read(rows, i+head)
             local place = i + head + Condition.width
             doors = symbols.index[rows:byte(place)] * 64 + symbols.index[rows:byte(place+1)]
         end
-        if not condition or doors >= 4^#Doors.of(car.spec) then return false end
+        if not condition or doors >= states then return false end
         updates[car] = {code = code, roof = roof, condition = condition, doors = doors}
     end
     local applied = false
