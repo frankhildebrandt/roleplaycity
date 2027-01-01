@@ -38,16 +38,19 @@ local function within(n, maximum)
     return type(n) == "number" and n % 1 == 0 and n >= 0 and n <= maximum
 end
 
-local function valid(e)
-    if type(e) ~= "table" or not Money.valid(e.cash) or not Money.valid(e.bank) then return false end
-    if not within(e.revision, 999999999999) or not within(e.hunger, Needs.hunger)
-        or not within(e.thirst, Needs.thirst) then return false end
-    if not within(e.ticks, 59) or not within(e.online, 2147483647)
-        or not within(e.rest, Needs.rescue) or not within(e.risk, Needs.delay) then return false end
-    if e.effect == nil then return e.remaining == 0 and e.risk == 0 end
+-- The first field of the balances and needs that no record can hold.
+local function fault(e)
+    if type(e) ~= "table" then return "missing" end
+    if not Money.valid(e.cash) then return "cash" end
+    if not Money.valid(e.bank) then return "bank" end
+    for _, field in ipairs({{"revision", 999999999999}, {"hunger", Needs.hunger}, {"thirst", Needs.thirst}, {"ticks", 59},
+                            {"online", 2147483647}, {"rest", Needs.rescue}, {"risk", Needs.delay}}) do
+        if not within(e[field[1]], field[2]) then return field[1] end
+    end
+    if e.effect == nil then return (e.remaining ~= 0 or e.risk ~= 0) and "remaining" or nil end
     local good = type(e.effect) == "string" and Goods[e.effect]
-    return good and good.seconds and within(e.remaining, good.seconds) and e.remaining > 0
-        and e.risk <= e.remaining and e.rest == 0
+    if not good or not good.seconds or e.rest ~= 0 then return "effect" end
+    if not within(e.remaining, good.seconds) or e.remaining == 0 or e.risk > e.remaining then return "remaining" end
 end
 
 local function shortcuts(quick)
@@ -59,18 +62,27 @@ local function shortcuts(quick)
     return table.concat(codes)
 end
 
--- Pockets, worn places, locker and quick bar, separated by dots.
+-- Pockets, worn places, locker and quick bar, separated by dots, or nothing and the container at fault.
 local function belongings(e)
-    if not e.pocket or Bags.fault(e.pocket) or Bags.fault(e.worn) or e.locker and Bags.fault(e.locker)
-        or not Slots.valid(e.quick) then return end
+    if not e.pocket then return nil, "pocket" end
+    for _, root in ipairs({"pocket", "worn", "locker"}) do
+        local wrong = e[root] and Bags.fault(e[root])
+        if wrong then return nil, root .. " " .. wrong end
+    end
+    if not Slots.valid(e.quick) then return nil, "quick" end
     return table.concat({Codec.content(e.pocket), Codec.content(e.worn),
         e.locker and "+" .. Codec.content(e.locker) or "", shortcuts(e.quick)}, ".")
 end
 
+-- What cannot be saved returns nothing and the field at fault, without its content.
 function Record.encode(e)
-    if not valid(e) then return end
-    local bags, garage, lease = belongings(e), Tuning.save(e.garage), Tariff.save(e.lease)
-    if not bags or not garage or not lease then return end
+    local wrong = fault(e)
+    if wrong then return nil, "economy " .. wrong end
+    local bags, reason = belongings(e)
+    if not bags then return nil, "economy " .. reason end
+    local garage, lease = Tuning.save(e.garage), Tariff.save(e.lease)
+    if not garage then return nil, "economy garage" end
+    if not lease then return nil, "economy lease" end
     return ("%d:%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:B%s"):format(e.revision, e.cash, e.bank,
         e.hunger, e.thirst, e.effect or "-", e.remaining, e.risk, e.rest, e.online, e.ticks, bags) .. garage .. lease
 end

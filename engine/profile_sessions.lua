@@ -9,14 +9,29 @@ function Sessions.new(game, store, dt)
     }, Sessions)
 end
 
--- A failed write must remain dirty. Never put a name, path or record in the log.
+-- Name the kind of fault for the operator. Never put a name, path or record in the log.
+local function report(text, reason)
+    io.stderr:write(("%s: %s\n"):format(text, reason))
+end
+
+-- The record of a player. The codec falls back on parts of the last one, so a fault in one field loses nothing else.
+function Sessions:record(player)
+    local data, reason = self.codec.encode(player, self.saved[player.name])
+    if reason then
+        report(data and "Kept a part of the last character profile" or "Could not save character profile", reason)
+    end
+    return data
+end
+
+-- A failed write must remain dirty.
 function Sessions:save(player)
-    local name, data = player.name, self.codec.encode(player)
-    if data and (self.saved[name] == data or self.store:write(name, data)) then
+    local name, data = player.name, self:record(player)
+    if not data then return false end
+    if self.saved[name] == data or self.store:write(name, data) then
         self.saved[name] = data
         return true
     end
-    io.stderr:write("Could not save character profile\n")
+    report("Could not save character profile", "storage")
     return false, data
 end
 
@@ -25,17 +40,25 @@ function Sessions:savePair(a, b)
     if a.name == b.name or not self.saved[a.name] or not self.saved[b.name] or not self.store.writePair then
         return false
     end
-    local first, second = self.codec.encode(a), self.codec.encode(b)
-    if not first or not second or not self.store:writePair(a.name, first, b.name, second) then return false end
+    local first, second = self:record(a), self:record(b)
+    if not first or not second then return false end
+    if not self.store:writePair(a.name, first, b.name, second) then
+        report("Could not save two character profiles", "storage")
+        return false
+    end
     self.saved[a.name], self.saved[b.name] = first, second
     return true
 end
 
 -- Something moved between a character and the world. Both sides reach the disk together or not at all.
 function Sessions:saveWith(player, name, data)
-    local record = self.codec.encode(player)
-    if not record or not self.saved[player.name] or not self.store.writePair
-        or not self.store:writePair(player.name, record, name, data) then return false end
+    if not self.saved[player.name] or not self.store.writePair then return false end
+    local record = self:record(player)
+    if not record then return false end
+    if not self.store:writePair(player.name, record, name, data) then
+        report("Could not save character profile and bags", "storage")
+        return false
+    end
     self.saved[player.name] = record
     return true
 end
