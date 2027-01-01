@@ -550,7 +550,7 @@ Mit **O → Welt → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, H
 
 Mit **O → Licht → Belichtung anpassen** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
 
-Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um gut eine halbe Blende heller werden. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
+Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um eine Fünftelblende heller werden, damit ein Zimmer dunkler bleibt als die Straße davor. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
 
 ### Wolken mit Volumen
 

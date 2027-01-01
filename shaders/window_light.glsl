@@ -4,7 +4,7 @@ uniform sampler3D windowVolume;
 
 #include "window_reach.glsl"
 const float GLOW = 2.2;     // the patch in front of a window compared with the look of the room behind it
-const float VIEW = 4.2;     // light through a clear pane compared with the plain sky, with all that the street sends back
+const float VIEW = 1.3;     // light through a clear pane compared with the plain sky, with all that the street sends back
 
 // What the volume holds here. It ends softly at the border of the block of air around the player.
 vec4 throughWindows() {
@@ -48,9 +48,9 @@ LampRay daylightRay() {
     return ray;
 }
 
-// Lamps look weak beside a bright window.
+// Lamps look weak beside a bright window. Walls and ceiling throw the light of a lamp back, so indoors it needs less.
 float lampsBeside(LampRay daylight) {
-    return 1.0 - 0.85 * smoothstep(0.0, 0.55, luma(daylight.energy));
+    return (1.0 - 0.60 * sheltered) * (1.0 - 0.85 * smoothstep(0.0, 0.55, luma(daylight.energy)));
 }
 #else
 LampRay windowRay() {
