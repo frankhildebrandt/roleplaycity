@@ -35,6 +35,10 @@ for _,points in ipairs({Path.walk,Path.ramp}) do
     end
 end
 
+function Path.near(x,z)
+    return x>840 and x<910 and z>12940 and z<13012
+end
+
 -- Distance from the edge of the boards, negative on them, and the height of the closest board.
 function Path.nearest(x,z)
     local gap = max(abs(x-deck.x)-deck.w/2,abs(z-deck.z)-deck.d/2)

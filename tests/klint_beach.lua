@@ -10,23 +10,25 @@ local dt = require("engine.simulation").dt
 local world = require("engine.world").new(Game.layout)
 local radius = Game.radius
 
--- Every face between four terrain vertices that carries sand or lies in the bathing area stays below 20 degrees.
+-- Every face between four terrain vertices that carries sand stays below 20 degrees, and so does the sea bed beside it.
 local function slope()
     local steepest,faces = 0,0
     local function height(x,z) return (Terrain.sample(x,z)) end
-    for x=806,962,2 do
-        for z=12946,13062,2 do
+    for x=560,1310,2 do
+        for z=12670,13090,2 do
             local _,cover = Terrain.sample(x+1,z+1)
-            if cover=="sand" or (math.abs(x-882)<30 and z>12996) then
-                local a,b,c,d = height(x,z),height(x+2,z),height(x,z+2),height(x+2,z+2)
-                for _,g in ipairs({{b-a,c-a},{d-c,d-b}}) do
+            local d = Plan.shore(x+1,z+1)
+            local bed = d<0 and d>-30 and (x>900 and z>12740 or x>620 and z>12940)
+            if cover=="sand" or bed then
+                local a,b,c,e = height(x,z),height(x+2,z),height(x,z+2),height(x+2,z+2)
+                for _,g in ipairs({{b-a,c-a},{e-c,e-b}}) do
                     steepest = math.max(steepest,math.deg(math.atan(math.sqrt(g[1]^2+g[2]^2)/2)))
                 end
                 faces = faces+1
             end
         end
     end
-    assert(faces>1200 and steepest<20,steepest)
+    assert(faces>17000 and steepest<20,steepest)
     return steepest,faces
 end
 
@@ -102,6 +104,30 @@ swim("running",{{882,13062}},{{882,13008}},true)
 swim("diagonal west",{{880,13012},{852,13056}},{{905,13012}},true)
 swim("diagonal east",{{884,13012},{912,13056}},{{860,13014}},false)
 
+-- Follow the dry sand from Belmont Drive around the south and the east, then swim from both far ends.
+local shoreline = {
+    {640,12962},{690,12972},{744,12942},{790,12992},{830,13016},{882,13012},{940,13022},{984,13012},{1008,12980},
+    {1040,12918},{1106,12868},{1190,12872},{1244,12836},{1268,12772},{1246,12736},
+}
+local wanderer = guest(unpack(shoreline[1]))
+for i,point in ipairs(shoreline) do
+    assert(select(2,Terrain.sample(point[1],point[2]))=="sand",("No sand at point %d"):format(i))
+    travel(wanderer,{point},true)
+    assert(not wanderer.state.depth and not wanderer.wading)
+end
+for _,leg in ipairs({{1268,12772,1304,12776},{1106,12868,1122,12910},{690,12972,692,13030}}) do
+    local p = guest(leg[1],leg[2])
+    travel(p,{{leg[3],leg[4]}},true)
+    assert(p.state.depth)
+    travel(p,{{leg[1],leg[2]}},true)
+    assert(not p.wading and not p.state.depth)
+end
+
+-- The beach stops short of the garden of 15 Net Loft Road.
+for x=1132,1172,4 do
+    for z=12792,12838,2 do assert(select(2,Terrain.sample(x,z))~="sand",("Sand on the plot at %d / %d"):format(x,z)) end
+end
+
 -- Cabins, shower and bar can be reached from the boards and every foot of a lounger stands in the sand.
 local p = guest(882,12992)
 for _,cabin in ipairs(Site.cabins) do
@@ -134,6 +160,13 @@ local stop = assert(arrivals[Site.id])
 assert(not world:blocked(stop.x,stop.z,radius) and world:height(stop.x,stop.z)==Path.deck.y)
 assert(Game.location(world,{x=882,z=13010,state={}})==Site.name)
 
+for x=552,1320,24 do
+    for z=12600,13080,24 do
+        local name = Game.location(world,{x=x,z=z,state={}})
+        assert(name~=Site.name or math.abs(x-882)<=45 and math.abs(z-13004)<=35,("Wrong name at %d / %d"):format(x,z))
+    end
+end
+
 -- Footprints belong to the sand and not to boards, deck or shower tray.
 assert(Underfoot.soft(870,13010,Terrain.height(870,13010))=="sand")
 local bend = Path.walk[math.floor(#Path.walk/2)]
@@ -141,5 +174,5 @@ for _,point in ipairs({{882,12990},{882,12999},{bend.x,bend.z},{Site.shower.x,Si
     local x,z = unpack(point)
     assert(not Underfoot.soft(x,z,Terrain.height(x,z)),("Print on wood at %.1f / %.1f"):format(x,z))
 end
-print(("Klint beach · %d faces up to %.1f degrees, %d free spots on the boards, 4 swims, %d loungers"):format(
+print(("Klint beach · %d faces up to %.1f degrees, %d free spots on the boards, 7 swims, %d loungers"):format(
     faces,steepest,steps,loungers))

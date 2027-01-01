@@ -3,7 +3,7 @@ local Site = {id="klintstrand",name="South Sands",description="Badestrand vor Th
 local deck = Path.deck
 
 -- Guests arrive on the sun deck and look over the loungers to the sea.
-Site.arrival = {x=882,z=12990.5,yaw=math.pi}
+Site.x,Site.z,Site.yaw = 882,12990.5,math.pi
 Site.area = {x=882,z=13004,rx=42,rz=32}
 
 -- The parasol stands behind the heads of its two loungers. Feet point to the sea.

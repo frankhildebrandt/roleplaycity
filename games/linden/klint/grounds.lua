@@ -17,14 +17,17 @@ function Grounds.clear(x,z,radius)
     return true
 end
 
-local function bank(x,z,d)
-    local gap = min(d,16)
+-- Metres to the nearest lot, up to the given limit.
+local function margin(x,z,limit)
     for _, b in ipairs(plots:at(x,z) or {}) do
         local u,v = x-b.x,z-b.z
-        gap = min(gap,max(abs(u*b.cos-v*b.sin)-b.w/2,abs(u*b.sin+v*b.cos)-b.d/2))
-        if gap <= 3 then return 0 end
+        limit = min(limit,max(abs(u*b.cos-v*b.sin)-b.w/2,abs(u*b.sin+v*b.cos)-b.d/2))
     end
-    local rise = max(0,(gap-3)/13)
+    return limit
+end
+
+local function bank(x,z,d)
+    local rise = max(0,(margin(x,z,min(d,16))-3)/13)
     return rise*rise*(3-2*rise)*(2.5+1.9*math.sin(x/35+z/19))
 end
 
@@ -44,11 +47,16 @@ local function coastal(x,z,d)
     return 0,"town"
 end
 
--- Height, ground cover and the signed distance to the shore, negative at sea.
+-- Height, ground cover and the signed distance to the shore, negative at sea. The beach lies in front of the old cliff.
 function Grounds.sample(x,z)
     local d = Plan.shore(x,z)
-    local y,cover = coastal(x,z,d)
-    if Beach.near(x,z) then y,cover = Beach.sample(x,z,d,y,cover) end
+    if not Beach.near(x,z) then
+        local y,cover = coastal(x,z,d)
+        return y,cover,d
+    end
+    local edge = Beach.bluff(x,z)
+    local y,cover = coastal(x,z,d<0 and d or max(0,edge))
+    y,cover = Beach.sample(x,z,d,edge,margin(x,z,12),y,cover)
     return y,cover,d
 end
 

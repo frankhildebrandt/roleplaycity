@@ -62,7 +62,7 @@ stop(Plan.sights, "klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund",
 stop(Plan.leisure, "klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 local beach = require("games.linden.klint.beach.site")
-stop(Plan.leisure, beach.id, beach.name, beach.description, beach.arrival.x, beach.arrival.z, beach.arrival.yaw)
+add(Plan.leisure, beach)
 
 stop(Plan.districts, "klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 

@@ -4,7 +4,6 @@ local Site = require("games.linden.klint.beach.site")
 local Boards = require("games.linden.klint.beach.boards")
 local Props = require("games.linden.klint.beach.props")
 local Bar = require("games.linden.klint.beach.bar")
-local Grounds = require("games.linden.klint.beach.grounds")
 local Pavement = require("games.linden.klint.lanes.height")
 local Frame = require("games.linden.scenery.city.frame")
 local Beach = {}
@@ -15,8 +14,10 @@ local function within(cell,x,z)
     return x>=cell.x-tile/2 and x<cell.x+tile/2 and z>=cell.z-tile/2 and z<cell.z+tile/2
 end
 
+-- Only tiles that touch the boards or the furnished cove have something to show.
 local function near(cell)
-    return Grounds.near(cell.x,cell.z) or Grounds.near(cell.x,cell.z+tile/2-1)
+    local a = Site.area
+    return math.abs(cell.x-a.x)<a.rx+tile/2 and math.abs(cell.z-a.z)<a.rz+tile/2
 end
 
 -- Loungers, tables, pines and low lights are regular objects, so guests can lie down and sit.
@@ -53,7 +54,7 @@ end
 
 -- The boards cover the sand and the pavement keeps its own edge on top of them.
 function Beach.ground(x,z)
-    if not Grounds.near(x,z) then return end
+    if not Path.near(x,z) then return end
     local gap,y = Path.nearest(x,z)
     if gap<=0 then return math.max(y,Pavement.lift(x,z)) end
     return Props.ground(x,z)
