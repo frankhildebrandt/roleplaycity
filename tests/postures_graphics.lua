@@ -11,7 +11,7 @@ local world = require("engine.world").new(require("games.linden").layout)
 --   roleplaycity check3d postures <model> <poses> [frames] [key=value ...]
 -- Poses are numbers joined by commas and change on the same figure from left to right. With frames every row shows
 -- that many moments of the change instead of the finished pose. The keys set the look, such as body=2 or shoes=46, and
--- what the person wears and holds, such as back=pack left=suitcase right=coffee.
+-- what the person wears and holds, such as back=pack left=suitcase right=coffee or cuffs=2.
 local model, poses, frames = arg[3], arg[4], tonumber(arg[5]) or 0
 local options = {}
 for i = 5, #arg do
@@ -116,7 +116,7 @@ end
 
 local avatar, time, row = Avatar.new(), 10, 0
 local layer = Levels.view(world, player.state.floor)
-player.state.device = options.device
+player.state.device, player.state.cuffs = options.device, options.cuffs
 avatar:animate(player, time, nil, layer)
 for id in poses:gmatch("%d+") do
     id, row = tonumber(id), row + 1

@@ -56,6 +56,12 @@ assert(guest.state.monitor == 1)
 choose("Akte öffnen")
 for _ = 1, 4 do step() end
 step(nil, "akte-fussfessel")
+inbox.files.pages = {{name = "overview"}, {name = "exhibits"}}
+for _ = 1, 4 do step() end
+step(nil, "asservate")
+inbox.files.pages[3] = {name = "exhibit", id = police.exhibits.list[1].id}
+for _ = 1, 4 do step() end
+step(nil, "asservat-koffer")
 while hud.device do step({key = key.escape}) end
 step({key = string.byte("Y")})
 choose("Absperrgitter aufstellen", "menue-absperrung")

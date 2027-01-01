@@ -10,14 +10,18 @@ Was jemand darf, hängt vom [Rang](jobs.md#rechte) ab. Zum Start fesselt und dur
 
 | Aktion | Wirkung |
 | --- | --- |
-| Handschellen | Hände vorne oder auf dem Rücken. Die Person geht höchstens mit 3,25 m/s. Waffe, Telefon, Tablet, Taschen, Kleidung, Gesten und das Steuer sind gesperrt. Ein Bußgeld kann sie noch bezahlen. Türen öffnet sie nur mit den Händen vorne. |
+| Handschellen | Hände vorne oder auf dem Rücken. Die Person geht höchstens mit 3,25 m/s. Waffe, Telefon, Tablet, Taschen, Kleidung, Gesten, Tänze und das Steuer sind gesperrt. Ein Bußgeld kann sie noch bezahlen. Türen öffnet sie nur mit den Händen vorne. |
 | Elektronische Fußfessel | Überwacht einen Umkreis, siehe [Fußfessel](#fußfessel). Die Person bewegt sich damit wie sonst. |
 | Ausweis prüfen | Name, Nummer, Alter, Führerschein, Waffenschein und offene Fahndung. Danach führt das Menü direkt zur Akte und zum Bescheid. |
-| Durchsuchen | Zeigt Bargeld, Tasche und Rucksack. Die Person trägt dafür Handschellen oder ist bewusstlos. |
-| Sicherstellen | Nimmt alles von einer Sorte ab und legt es zu den Asservaten, nie in die eigene Tasche |
+| Durchsuchen | Zeigt Bargeld, Hosentaschen, beide Hände, Holster und jede Tasche samt Inhalt, auch verschachtelte. Das Schließfach gehört nicht dazu. Die Person trägt dafür Handschellen oder ist bewusstlos. |
+| Sicherstellen | Nimmt alles von einer Sorte aus einer Tasche oder eine ganze Tasche mit Inhalt und legt es zu den Asservaten, nie in die eigene Tasche |
 | Ins Auto setzen | Auf einen freien Platz im nächsten offenen Auto, nie ans Steuer. Solange jemand von der Polizei in der Nähe ist, steigt die Person nicht selbst aus. |
 
 Wer rennt, fährt, klettert oder eine Waffe in der Hand hält, lässt sich nicht fesseln. Handschellen und Fußfessel bleiben dran, auch nach dem Abmelden, nach einem Neustart und wenn niemand von der Polizei online ist.
+
+Was die Person beim Fesseln in den Händen hält, wandert in die Hosentaschen, den Rucksack oder das Holster. Ist dort kein Platz, bleibt es in der Hand gespeichert. Man sieht es dann nicht, und niemand kann es benutzen oder ablegen, bis die Handschellen ab sind. Eine Durchsuchung findet es trotzdem. Auf den Boden fällt nichts.
+
+Sitzen, Liegen und die Haltungen dabei gehen auch in Handschellen. Die Hände bleiben zusammen.
 
 Handschellen nimmt die Polizei ab, oder jemand knackt sie. Auf jeder Insel steht dafür eine Person hinter den Häusern: Hinnerk Blech im Zinkhof des [Gängeviertels](gaengeviertel.md), Odile Marsh auf Klint hinter 20 East Cut Avenue, erreichbar über Press Lane. Stell dich in Handschellen davor und drück **E**. Nach 15 Sekunden sind sie auf. Das kostet 80 € bar. Wer weniger dabeihat, gibt alles, was da ist. Steht jemand von der Polizei im Dienst näher als 15 Meter, passiert nichts. Eine Fußfessel rühren beide nicht an.
 
@@ -29,21 +33,21 @@ Verlässt die Person den Bereich, blinkt die Lampe am Knöchel rot, und alle mit
 
 ## Aufgebrochene Türen
 
-Mit einer [Brechstange](waffen.md) in beiden Händen bricht **E** eine abgeschlossene Tür auf. Das dauert zwölf Sekunden, ist in der Umgebung zu hören und endet, sobald sich die Person bewegt. Es geht bei allen Türen, die sich einem [Job](jobs.md#türen) zuordnen lassen, auch bei den Zellen. Danach steht die Tür einen Spalt offen, hat Hebelspuren und geht für alle auf.
+Mit einer [Brechstange](waffen.md) in beiden Händen bricht **E** eine abgeschlossene Tür auf. Das dauert zwölf Sekunden, ist in der Umgebung zu hören und endet, sobald sich die Person bewegt oder **F** drückt. **E** bricht die Tür auch dann auf, wenn eine Tasche davor liegt. Es geht bei allen Türen, die sich einem [Job](jobs.md#türen) zuordnen lassen, auch bei den Zellen. Danach steht die Tür einen Spalt offen, hat Hebelspuren und geht für alle auf.
 
 Die Polizei bekommt eine Meldung mit dem Ort, die Hotline zusätzlich eine offene Nachricht. Vor der Tür bietet das Menü **Abschließen und versiegeln** an. Nach acht Sekunden ist sie zu und trägt ein Siegel, das jede Person mit dem Recht zu fesseln wieder entfernen kann. Ganz repariert wird die Tür von dem Job, dem sie gehört, mit **F**.
 
 ## Erste Hilfe
 
-Bewusstlose weckt die Klinik in acht Sekunden. Die Polizei darf das nur, solange niemand von der Klinik im Dienst ist. Wer sich dabei bewegt, bricht ab.
+Bewusstlose weckt die Klinik in acht Sekunden. Die Polizei darf das nur, solange niemand von der Klinik im Dienst ist. Wer sich dabei bewegt oder **F** drückt, bricht ab.
 
 ## Spuren und Asservate
 
-Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verletzung Blut. Nur die Polizei sieht die Marken, und nur bis 25 Meter. Nach 30 Minuten verschwinden sie. Die Zeit läuft nur, solange jemand von der Polizei im Dienst ist. Gesichertes liegt in Rookfold Files unter **Asservate** mit Nummer, Fundort, Zeit und Name. Dort lässt es sich beschriften und der Person zurückgeben, wenn sie vor dir steht. Vernichten darf, wer fremde Einträge löschen darf.
+Ein Schuss lässt eine Hülse mit der Seriennummer der Waffe zurück, eine Verletzung Blut. Nur die Polizei sieht die Marken, und nur bis 25 Meter. Nach 30 Minuten verschwinden sie. Die Zeit läuft nur, solange jemand von der Polizei im Dienst ist. Gesichertes liegt in Rookfold Files unter **Asservate** mit Nummer, Fundort, Zeit und Name. Dort lässt es sich beschriften und der Person zurückgeben, wenn sie vor dir steht. Eine ganze Tasche kommt mit unverändertem Inhalt zurück. Hat die Person keinen Platz für alles, bleibt das Asservat liegen. Vernichten darf, wer fremde Einträge löschen darf.
 
 ## Register und Erlaubnisse
 
-Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Jede Pistole bekommt ihre Nummer, sobald sie in einer Tasche liegt.
+Unter **Register** stehen alle Fahrzeuge mit Kennzeichen und Halter und alle Waffen mit Seriennummer und Besitz. Halter ist, wer das Auto gemietet hat, wem es dienstlich gehört oder wer den Schlüssel hat. Jede Pistole bekommt ihre Nummer, sobald jemand sie bei sich oder im Schließfach hat. Legt die Person eine Tasche mit einer Pistole ab oder gibt sie anders weiter, steht die Nummer auf **Abgegeben**. Wer die Pistole danach nimmt, bekommt für sie eine neue Nummer.
 
 Jede Figur hat zu Beginn einen Führerschein und keinen Waffenschein. Beides ändert die Polizei in der Personenakte. Kein Auto und kein Laden fragt danach. Was ein fehlender Schein bedeutet, spielt ihr aus.
 
@@ -59,10 +63,10 @@ Polizei und Klinik sehen auf der Inselkarte die eigene Abteilung als Schild mit 
 
 ## Was gespeichert wird
 
-Alles liegt in der [Datenbank](betrieb.md#datenbank) und übersteht einen Neustart: Asservate, Waffennummern, Erlaubnisse, Handschellen, Fußfesseln mit Ort und Umkreis, Spuren, abgeschleppte Autos, Absperrungen, aufgebrochene und versiegelte Türen und die Schlösser der Polizei. Ohne Datenbank gilt das nur bis zum Neustart. Sicherstellungen, Fußfesseln, Siegel, Spuren, Asservate, Erlaubnisse, Abschleppen und Erste Hilfe stehen mit Namen im Protokoll der Akten.
+Alles liegt in der [Datenbank](betrieb.md#datenbank) und übersteht einen Neustart: Asservate, Waffennummern, Erlaubnisse, Handschellen, Fußfesseln mit Ort und Umkreis, Spuren, abgeschleppte Autos, Absperrungen, aufgebrochene und versiegelte Türen und die Schlösser der Polizei. Ohne Datenbank gilt das nur bis zum Neustart. Solange die Datenbank nicht antwortet, lässt sich nichts sicherstellen oder zurückgeben. Sicherstellungen, Fußfesseln, Siegel, Spuren, Asservate, Erlaubnisse, Abschleppen und Erste Hilfe stehen mit Namen im Protokoll der Akten.
 
 ## Aufbau und Prüfung
 
-Die Regeln liegen in [games/linden/police](../games/linden/police). [service.lua](../games/linden/police/service.lua) nimmt die Bitten an, [people.lua](../games/linden/police/people.lua) prüft Abstand, Zustand und Recht, [burglary.lua](../games/linden/police/burglary.lua) enthält Türen und Schlossknacker. Die Fesseln gehen als ein Zeichen mit dem [Figurenzustand](../games/linden/posture.lua) über das Netz und setzen [Protokoll 47](../engine/protocol.lua) voraus.
+Die Regeln liegen in [games/linden/police](../games/linden/police). [service.lua](../games/linden/police/service.lua) nimmt die Bitten an, [people.lua](../games/linden/police/people.lua) prüft Abstand, Zustand und Recht, [seizure.lua](../games/linden/police/seizure.lua) bewegt Sachen und ganze Taschen, [hands.lua](../games/linden/police/hands.lua) enthält die Regel für volle Hände beim Fesseln, [burglary.lua](../games/linden/police/burglary.lua) Türen und Schlossknacker. Was **F** an einer Stelle tut, entscheidet [handle.lua](../games/linden/handle.lua) für Taste und Hinweis. Die Fesseln gehen als ein Zeichen mit dem [Figurenzustand](../games/linden/posture.lua) über das Netz und setzen [Protokoll 47](../engine/protocol.lua) voraus.
 
 `build/roleplaycity-server test police` prüft die Regeln auf dem Server, `build/roleplaycity test police` zusätzlich das Menü. Den Neustart prüft `build/roleplaycity-server test database`, wenn `RPC_TEST_DATABASE` auf ein leeres PostgreSQL zeigt. `build/roleplaycity check3d polizeimenue` bedient das Menü im Client, `build/roleplaycity check3d polizeiarbeit` rendert Handschellen, Fußfessel und Absperrungen. Beide legen Bilder in `build/polizeiarbeit` ab.
