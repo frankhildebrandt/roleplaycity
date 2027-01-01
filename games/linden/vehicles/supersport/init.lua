@@ -17,6 +17,7 @@ local spec = {
     tailX = 0.62, tailY = 0.765, tailZ = 2.231,
     indicators = {{0.764,0.35,-2.23,0.018,0.1}, {0.765,0.75,2.234,0.13,0.022}},
     stripeX = 0.976, stripeY = 0.47, stripeZ = -0.18, stripeLength = 1.12,
+    signs = {{0, 0.515, -2.222, 0.075}, {0, 0.6, 2.222, 0.08}},
     roofY = 1.352, roofZ = 0.16,
     paint = 0xffcf1a, accent = 0x1d252c,
 }

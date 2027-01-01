@@ -1,6 +1,6 @@
 # Freizeitfahrzeuge auf Lindenholm
 
-Alle drei Wagen verwenden die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen direkt aus Lua-Geometrie. Hersteller und Modelle sind für Lindenholm entworfen.
+Alle drei Wagen verwenden die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karosserien entstehen direkt aus Lua-Geometrie. Hersteller und Modelle sind für Lindenholm entworfen, ihre [Zeichen](reklame.md#autohersteller) sitzen an Bug, Heck und Serienfelge.
 
 | Modell | Bauform | Erkennbar an |
 | --- | --- | --- |
@@ -45,6 +45,6 @@ Die Tabelle zeigt die Dreiecke aus `car.build` ohne die zentral montierten Teile
 
 | Modell | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: |
-| Skar | 4.560 | 1.278 | 238 |
-| Kapp | 3.878 | 1.282 | 238 |
-| Tide | 5.586 | 1.342 | 258 |
+| Skar | 4.536 | 1.274 | 238 |
+| Kapp | 3.862 | 1.278 | 238 |
+| Tide | 5.552 | 1.338 | 258 |

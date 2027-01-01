@@ -2,6 +2,7 @@ local Brake = require("games.linden.vehicles.custom.brake")
 local Colour = require("games.linden.vehicles.custom.colour")
 local Face = require("games.linden.vehicles.custom.face")
 local Hub = require("games.linden.vehicles.custom.hub")
+local Makers = require("games.linden.vehicles.makers")
 local Tyre = require("games.linden.vehicles.custom.tyre")
 local factory = require("games.linden.vehicles.custom.factory")
 local rims = require("games.linden.vehicles.custom.rims")
@@ -39,6 +40,7 @@ local function near(w, rim)
     if rim.hub then Hub.pad(w, rim.hub[1], rim.hub[2], rim.hub[3], w.paint, lacquer+0x2a3136) end
     if rim.lock then Hub.lock(w, rim.lock[1], rim.lock[2], w.paint, bright) end
     for i = 1, rim.count do rim.draw(w, i*tau/rim.count, i, rim.count) end
+    if rim.cap then Makers.cap(w, rim.kind, rim.cap[1], rim.cap[2]) end
 end
 
 -- The middle stage keeps a bright rim with dark openings, the far one just its tone.

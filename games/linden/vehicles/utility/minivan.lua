@@ -18,6 +18,7 @@ local car = {
     indicators = {{0.7625,0.693,-2.427,0.065,0.042}, {0.7745,0.661,2.427,0.041,0.058}},
     roofY = 1.846, roofZ = 0.27,
     stripeX = 0.938, stripeY = 0.577, stripeZ = 0, stripeLength = 2.07,
+    signs = {{0, 0.735, -2.42, 0.09}, {0, 0.66, 2.42, 0.085}},
     bodyZ = 2.4, sill = 0.192, belt = 0.845, bevel = 0.112, flare = 0.027, lip = 0.099,
     corners = 7, archSteps = 24, shoulderSteps = 5, smooth = 42,
 }
@@ -65,7 +66,7 @@ function car.build(g, level, paint, accent)
     })
     Trim.bumpers(g, car, level, paint)
     Trim.mirrors(g, car, level, accent, -1.236)
-    lights(g, car, level, accent)
+    lights(g, car, level)
     if level == 2 then return end
     Seats.lining(g, car, level, -1.87,2.273,0.817,1.047, 0xb48e6c)
     Seats.pair(g, car, level, car.seatZ, slate,0xc0ad90)
