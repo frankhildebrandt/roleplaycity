@@ -143,8 +143,9 @@ for _,b in ipairs(Stock.all()) do
     nearFaces,plants,switches,linen = nearFaces+faces,plants+p,switches+s,linen+t
 end
 -- The original meshes had 380052 faces. Allow 6500 for the fittings, 2500 for the round drains, 10000 for the gutters,
--- 13000 for the fins, louvres and planters of the airport hotel, 1000 for the paving of its terrace and 3000 for the
--- lintels, sills and eaves shared with the other houses of Klint.
-assert(nearFaces<416052 and plants>25 and switches>60 and linen>0)
+-- 13000 for the fins, louvres and planters of the airport hotel, 1000 for the paving of its terrace, 1500 for the slats
+-- before its stores, 5000 for the walled-up windows of the blocks and 3000 for the lintels, sills and eaves shared with
+-- the other houses of Klint.
+assert(nearFaces<422552 and plants>25 and switches>60 and linen>0)
 print(("Klint housing · %d triangles, %d planted sills, %d bells and intercoms, %d towels")
     :format(nearFaces,plants,switches,linen))
