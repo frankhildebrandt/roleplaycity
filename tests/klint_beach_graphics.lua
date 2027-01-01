@@ -33,7 +33,7 @@ local guests = {
     bather(4,885,12990.7,8,"sit"),bather(5,877.6,12990.3,11),bather(6,886,13020,2),
 }
 
--- Eyes and targets are in world metres. Further pictures follow the same view for the given seconds.
+-- Eyes and targets are in world metres. Further pictures show the same view and sea after the given seconds.
 local function view(name,eye,aim,fov,hour,sky,times)
     if arg[4] and not (","..arg[4]..","):find(","..name..",",1,true) then return end
     local x,y,z = unpack(eye)
@@ -48,10 +48,11 @@ local function view(name,eye,aim,fov,hour,sky,times)
         scene:render(focus,guests,camera,time)
         window.finish()
     end
+    local start = world.environment.seconds
     for i,step in ipairs(times or {0}) do
         for frame=1,6 do
             local now = time+step+frame/60
-            world.environment.seconds = (world.environment.seconds or 0)+1/60
+            world.environment.seconds = start+step+frame/60
             scene:render(focus,guests,camera,now)
             if frame==6 then assert(window.screenshot(("%s/%s%s.png"):format(output,name,times and "-"..i or ""))) end
             window.finish()
@@ -76,6 +77,7 @@ view("west",{790,2.4,12984},{690,-1,12980},66,16)
 view("westende",{640,2.4,12950},{580,-0.8,12950},68,15)
 view("luft",{960,190,13230},{930,0,12890},58,13)
 view("luft-ost",{1400,110,12960},{1180,0,12800},56,11)
+view("brandung",{1400,110,12960},{1180,0,12800},56,11,"sun",{0,1.5,3,4.5,6})
 view("bar",{880.6,2.45,12991.8},{874.5,1.9,12990},66,15)
 view("kabinen",{882.2,2.5,12992.5},{885.6,1.9,12987.5},66,15)
 view("dusche",{882.4,1.9,12999.5},{885.6,1.1,12996.5},66,15)
@@ -85,5 +87,6 @@ view("flanke",{850,1.4,13022},{838,-1,13036},70,15)
 view("duene",{897,2.2,12994},{908,1.2,12982},70,15)
 view("oben",{882,48,13062},{880,0,12990},60,13)
 view("steg",{876,2.6,12978.5},{866,0.4,12973},66,16)
+view("ufer",{1186,0.05,12878},{1214,-2.6,12882},68,14,"sun",{0,1.5,3,4.5,6})
 view("saum",{868,-0.9,13019},{884,-3,13028},64,14,"sun",{0,1.5,3,4.5})
 view("saum-flach",{861,-1.6,13021},{890,-2.9,13026},60,18.2,"sun",{0,0.1,0.2,0.3})

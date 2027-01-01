@@ -119,14 +119,14 @@ end
 local walkway = require("games.linden.klint.airport.airfield.walkway")
 
 return function(site)
-    for i=1,18 do site.part(runway,-355+30*i,13255,0,i) end
+    for i=1,18 do site.pavement(runway,-355+30*i,13255,0,i) end
     site.part(threshold,-340,13255,0,0,9)
     site.part(threshold,200,13255,180,2,7)
-    for i=1,11 do site.part(taxi,-334+44*i,13185,0,i) end
-    site.part(throat,-305,13185,0,1)
-    site.part(throat,165,13185,0,-1)
+    for i=1,11 do site.pavement(taxi,-334+44*i,13185,0,i) end
+    site.pavement(throat,-305,13185,0,1)
+    site.pavement(throat,165,13185,0,-1)
     for i=0,7 do
-        for j=0,1 do site.part(apron,-89+i*38,13122.5+37*j,0,i*2+j) end
+        for j=0,1 do site.pavement(apron,-89+i*38,13122.5+37*j,0,i*2+j) end
     end
     for _,x in ipairs({-47,5,54,103,158}) do site.part(stand,x,13139,0) end
     site.part(walkway,84,13104,0)

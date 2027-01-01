@@ -174,5 +174,26 @@ for _,point in ipairs({{882,12990},{882,12999},{bend.x,bend.z},{Site.shower.x,Si
     local x,z = unpack(point)
     assert(not Underfoot.soft(x,z,Terrain.height(x,z)),("Print on wood at %.1f / %.1f"):format(x,z))
 end
+
+-- Steps sound like the visible ground. Only the swash zone splashes.
+local function sounds()
+    local ground = require("games.linden.sound.ground")
+    local dry = {snow=0,moisture=0}
+    local heard = {}
+    for x=560,1310,3 do
+        for z=12670,13060,3 do
+            local _,cover = Terrain.sample(x,z)
+            local boarded = Path.near(x,z) and Path.nearest(x,z)<=0
+            if boarded or cover=="sand" and not Path.near(x,z) then
+                local kind = ground(world,x,z,world:height(x,z),0,true,dry)
+                assert(kind==(boarded and "wood" or "sand") or kind=="wet" and Terrain.height(x,z)<Terrain.sea+0.22,
+                       ("%d / %d sounds like %s"):format(x,z,kind))
+                heard[kind] = (heard[kind] or 0)+1
+            end
+        end
+    end
+    assert(heard.sand>4000 and heard.wood>20)
+end
+sounds()
 print(("Klint beach · %d faces up to %.1f degrees, %d free spots on the boards, 7 swims, %d loungers"):format(
     faces,steepest,steps,loungers))
