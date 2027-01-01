@@ -31,10 +31,10 @@ function Terrace.furnish(place,space)
     if space.x2-space.x1<20 then return end
     for side=-1,1,2 do lounge(place,side) end
     for i=-1,1 do meal(place,i*4.2,4.6) end
-    for i=-3,3 do place("autohaus_kuebel",i*2.3,9.1) end
+    for i=-3,3,2 do place("zitrusbaum",i*2.3,8.9) end
     for i=0,2 do chairs(place,4+i*4.6) end
     chairs(place,-12.8)
-    for _,x in ipairs({-7.9,-4.85}) do place("motel_kuebel",x,-3.25) end
+    for _,x in ipairs({-7.9,-4.85}) do place("krankenhaus_gruenpflanze",x,-3.2) end
     for i=-3,3 do place("eigenheim_wegleuchte",i*2.3+1.15,2.5) end
 end
 

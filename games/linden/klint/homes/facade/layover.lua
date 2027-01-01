@@ -115,11 +115,11 @@ local function skyline(k,b,top)
     if k.detail<3 then signet(c,-9.3,1.35,0,2.1,0x18000000+coral) end
 end
 
--- Large pale slabs with narrow joints cover the terrace. Timber decks carry the two lounges.
+-- Large pale slabs with narrow joints cover the terrace around the stair. Timber decks carry the two lounges.
 local function terrace(k,b,y)
     if k.detail==0 then
-        for i=-math.floor(b.w/2.4),math.floor(b.w/2.4) do k:box(i*1.2,y+0.002,0,0.012,0.004,b.d,joint) end
-        for i=-math.floor(b.d/2.4),math.floor(b.d/2.4) do k:box(0,y+0.002,i*1.2,b.w,0.004,0.012,joint) end
+        for i=-math.floor(b.w/2.4),math.floor(b.w/2.4) do Slab.draw(k,b,b.top,i*1.2,y+0.002,0,0.012,0.004,b.d,joint) end
+        for i=-math.floor(b.d/2.4),math.floor(b.d/2.4) do Slab.draw(k,b,b.top,0,y+0.002,i*1.2,b.w,0.004,0.012,joint) end
     end
     for _,x in ipairs({-lounges.x,lounges.x}) do
         k:box(x,y+0.01,lounges.z,lounges.w,0.02,lounges.d,M.planks+0x8a6a4a)

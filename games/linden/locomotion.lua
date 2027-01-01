@@ -14,7 +14,7 @@ local deep = 2.5
 -- Feet in the air pass over low obstacles. A long fall leaves no way to steer.
 local function airborne(player, floor)
     local lift = player.state.lift
-    player.raised = lift and Footing.open(player) and floor + lift or nil
+    Footing.raise(player, lift and Footing.open(player) and floor + lift or nil, player.perched)
     return player.vertical and lift and lift > deep
 end
 
@@ -47,11 +47,12 @@ return function(world, player, move, dt, radius)
             layer:move(player, dx, dz, radius)
             player.pushSpeed = nil
         end
+        if player.x == x and player.z == z and layer:blocked(x, z, radius, player) then Footing.release(layer, player, radius) end
         player.speed = math.sqrt((player.x - x)^2 + (player.z - z)^2) / dt
         if player.speed > 0 then Levels.advance(world, player, z, x) end
     end
     if player.wading and Dive.enter(world, player, world:height(player.x, player.z)) then return end
     if state.lift then Footing.descend(world, player, floor + state.lift) end
     Gravity.step(world, player, floor, dt, radius)
-    player.raised = nil
+    Footing.raise(player)
 end

@@ -55,6 +55,18 @@ local function landing(world, player, top, distance, radius)
     end
 end
 
+-- The storey above only exists in its own view. Neither its walls nor its floor may cross the way up and over.
+local function open(world, player, foot, top, x, z)
+    local level = player.state.floor or 0
+    local low = {x = player.x, y = foot + 0.9, z = player.z}
+    local high, over = {x = player.x, y = top + 1, z = player.z}, {x = x, y = top + 1, z = z}
+    for n = level, min(6, level + 1) do
+        local view = Levels.view(world, n)
+        if view:trace(low, high, 0.1) < 1 or view:trace(high, over, 0.1) < 1 then return false end
+    end
+    return true
+end
+
 -- Pull up at the edge in front of the player, from the ground, from another obstacle or out of a jump.
 function Climbing.start(world, player, radius)
     local state = player.state
@@ -65,7 +77,7 @@ function Climbing.start(world, player, radius)
     local top, distance = Climbing.edge(layer, player.x, player.z, player.yaw, foot)
     if not top then return false end
     local x, z = landing(layer, player, top, distance, radius)
-    if not x then return false end
+    if not x or not open(world, player, foot, top, x, z) then return false end
     local near = max(0, distance - close)
     player.climbing = {
         time = 0, x = player.x, z = player.z, nearX = -sin(player.yaw) * near, nearZ = -cos(player.yaw) * near,

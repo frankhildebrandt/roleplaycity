@@ -76,7 +76,8 @@ function Gravity.step(world, player, lastY, dt, radius)
     if height <= rest then
         state.lift, player.vertical = nil, nil
         if rest > 0 then
-            state.lift, player.perched, player.raised = rest, true, floor + rest
+            state.lift, player.perched = rest, true
+            Footing.raise(player, floor + rest, true)
             Footing.settle(layer, player, box, dt, radius)
         end
         if speed <= -hard and not (player.admin and player.admin.immortal) then

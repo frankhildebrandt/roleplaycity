@@ -1,12 +1,19 @@
 local Collision = require("engine.world.collision")
 local Levels = require("games.linden.levels")
 local Footing = {height = 1.8}
+-- In a jump the body draws up and fits below every lintel it fits below on foot.
+local drawn = 1.3
 local edge, slip = 0.1, 1.5
 local max, min, sqrt = math.max, math.min, math.sqrt
 
 -- The upper storeys on the mainland have railings that only know their own floor, so nobody leaves the floor there.
 function Footing.open(player)
     return (player.state.floor or 0) == 0 or player.z > 10000
+end
+
+-- Tell the world between which heights a body in the air collides.
+function Footing.raise(player, foot, standing)
+    player.raised, player.crown = foot, foot and foot + (standing and Footing.height or drawn)
 end
 
 -- Find the highest solid top below this height that a circle around the point touches.
@@ -44,16 +51,41 @@ function Footing.descend(world, player, foot)
     state.floor = Levels.below(player.x, player.z, foot)
 end
 
--- Nobody balances on a rim. Push the body off an edge that only its outline touches.
-function Footing.settle(world, player, box, dt, radius)
-    local u, v = player.x - box.x, player.z - box.z
+-- The direction away from the nearest face of a box and the distance to it.
+local function outward(box, x, z)
+    local u, v = x - box.x, z - box.z
     local c, s = box.cos or 1, box.sin or 0
     u, v = c*u - s*v, s*u + c*v
     local du, dv = u - max(-box.w/2, min(box.w/2, u)), v - max(-box.d/2, min(box.d/2, v))
     local away = sqrt(du*du + dv*dv)
-    if away < edge then return end
-    du, dv = du / away * slip * dt, dv / away * slip * dt
-    world:move(player, c*du + s*dv, c*dv - s*du, radius)
+    if away == 0 then return 0, 0, 0 end
+    du, dv = du / away, dv / away
+    return c*du + s*dv, c*dv - s*du, away
+end
+
+-- Nobody balances on a rim. Push the body off an edge that only its outline touches.
+function Footing.settle(world, player, box, dt, radius)
+    local dx, dz, away = outward(box, player.x, player.z)
+    if away >= edge then world:move(player, dx * slip * dt, dz * slip * dt, radius) end
+end
+
+-- A wall can be thicker on the next storey than beside the stair that leads there. Move whoever stands inside its
+-- outline to the free side, if there is room. Every other step would be refused.
+function Footing.release(world, player, radius)
+    local x, z, body = player.x, player.z, player.raised or world:height(player.x, player.z)
+    for _ = 1, 4 do
+        local pushX, pushZ
+        world:solids(x - radius, z - radius, x + radius, z + radius, function(box)
+            if not Collision.overlaps(box, x, z, radius) then return end
+            if box.volume and (box.y >= body + Footing.height or box.y + box.h <= body + (box.step or 0.04)) then return end
+            local dx, dz, away = outward(box, x, z)
+            pushX, pushZ = dx * (radius - away + 0.001), dz * (radius - away + 0.001)
+            return true
+        end)
+        if not pushX then break end
+        x, z = x + pushX, z + pushZ
+    end
+    if not world:blocked(x, z, radius, player) then player.x, player.z = x, z end
 end
 
 return Footing
