@@ -1,7 +1,7 @@
 -- The tall wagon of the cliff works: upright tail, level roof, straight shoulders and tough plastic all around the
 -- lower edge. docs/karosserie.md explains every field.
 return {
-    width = 0.95, front = -2.2, rear = 2.21, corner = 0.12, low = 0.335, electric = true, plain = true,
+    width = 0.95, front = -2.2, rear = 2.21, corner = 0.12, low = 0.335, electric = true,
     bow = {front = 0.07, rear = 0.026},
     flank = {{0.335,0.032}, {0.43,0.012}, {0.56,0.001}, {0.66,0}, {0.85,0.002}, {1.0,0.008}},
     nose = {{0.335,0.07}, {0.45,0.02}, {0.62,0}, {0.85,0.004}, {1.0,0.022}},
@@ -21,7 +21,7 @@ return {
     camber = {{-0.56,0.028}, {-0.25,0.006}, {0.2,0}, {1.5,0.002}, {1.96,0.022}},
     inner = {0.83, 0.827, 0.752}, lining = 0.84,
     mirror = {1.01, 1.215, -0.75, width = 0.17, height = 0.135}, flap = {1.97, 0.87, 0.058},
-    seats = {leather = 0x283642, cloth = 0x9a6249, bench = 0.66, row = 0.758},
+    seats = {leather = 0x283642, cloth = 0x9a6249, bench = {0.33, 0.17, 0.758}},
     sill = 0.44, belt = 1.131, lintel = 1.682,
     doors = {{front = {-0.875,-0.895}, rear = {0.15,0.165}, pane = {-0.895,-0.53,0.165,0.165},
               glass = {0.014,0.04,0.034,0.036}, round = 0.035},

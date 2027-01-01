@@ -1,7 +1,7 @@
 -- The cheeky three-door of the thatcher's yard: short ends, wide hips, a black band around the whole car and four
 -- round lamps in one mask. docs/karosserie.md explains every field.
 return {
-    width = 0.858, front = -1.81, rear = 1.815, corner = 0.14, low = 0.18, plain = true,
+    width = 0.858, front = -1.81, rear = 1.815, corner = 0.14, low = 0.18,
     bow = {front = 0.085, rear = 0.045},
     flank = {{0.18,0.045}, {0.28,0.018}, {0.4,0.003}, {0.5,0}, {0.62,0.002}, {0.76,0.012}},
     nose = {{0.18,0.06}, {0.3,0.02}, {0.45,0}, {0.6,0.002}, {0.72,0.014}, {0.77,0.026}},
@@ -21,7 +21,7 @@ return {
     camber = {{-0.23,0.036}, {0.08,0.008}, {0.45,0}, {0.8,0.012}, {1.07,0.044}},
     inner = {0.735, 0.732, 0.634}, lining = 0.745,
     mirror = {0.925, 1.04, -0.5, width = 0.15, height = 0.095}, flap = {1.42, 0.84, 0.055},
-    seats = {leather = 0x222b33, cloth = 0x4e5e68, bench = 0.595, row = 0.564},
+    seats = {leather = 0x222b33, cloth = 0x4e5e68, bench = {0.2975, -0.025, 0.564}},
     sill = 0.25, belt = 0.965, lintel = 1.418,
     doors = {{front = {-0.68,-0.68}, rear = {0.5,0.5}, pane = {-0.68,-0.215,0.5,0.47},
               glass = {0.012,0.036,0.03,0.034}, round = 0.03}},
@@ -35,7 +35,7 @@ return {
             {0.855,0.56}, {0.895,0.635}, {0.92,0.665}, {0.93,0.67}}},
     taillamp = {frame = {0.478,0.592,0.702,0.772}, red = {0.489,0.681,0.691,0.761},
                 white = {0.489,0.603,0.585,0.676}, amber = {0.59,0.603,0.691,0.676}},
-    bumper = {low = 0.18, high = 0.478, out = 0.07, side = 0.022, front = -1.63, rear = 1.63, tuck = 0.02, skid = 0.46,
+    bumper = {low = 0.18, high = 0.478, out = 0.07, side = 0.022, front = -1.63, rear = 1.63, tuck = 0.02, skid = 0.46, painted = true,
               face = {{0.18,0.12,"paint"}, {0.18,0.035,"paint",far=true}, {0.205,0.022,"paint",skid="rubber"}, {0.285,0.006,"paint"},
                       {0.31,0.003,"paint"}, {0.377,0.002,"paint"}, {0.38,-0.005,"rubber",far=true}, {0.41,-0.007,"paint"},
                       {0.42,-0.007,"rubber"}, {0.452,-0.005,"rubber"}, {0.468,0.006,"rubber"}, {0.478,0.12,far=true}},

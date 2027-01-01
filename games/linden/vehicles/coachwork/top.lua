@@ -27,7 +27,7 @@ end
 
 -- The level part has square corners, so plain rows across the car meet the rounded edge everywhere.
 local function lid(body)
-    local across, along, hull = body:steps(5, 1), body:steps(9, 3), body.hull
+    local across, along, hull = body:steps(4, 1), body:steps(8, 3), body.hull
     local rows, inner = {}, {}
     for i = 0, across do
         rows[i+1], inner[i+1] = {}, {}
@@ -44,8 +44,9 @@ end
 local function headliner(body, list)
     local rows = {}
     for i, v in ipairs(list) do
-        local edge = body.hull:lid(v)
-        rows[i] = {body.hull:at("house", v, 1, 0.034), {edge[1], edge[2]-0.045, edge[3]}}
+        local edge, _, nx, nz = body.hull:lid(v), body.hull:head(v)
+        rows[i] = {body.hull:at("house", v, 0.96, 0.036), {edge[1], edge[2]-0.045, edge[3]},
+                   {edge[1]-0.03*nx, edge[2]-0.044, edge[3]-0.03*nz}}
     end
     body:grid(rows, lining, true)
 end
