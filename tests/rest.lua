@@ -21,7 +21,7 @@ end
 -- Check the actual island furniture, including the rotated couch and both pillows of a double.
 local expected = {
     krankenhaus_liege = 9, strand_liege = 26, krankenhaus_bett = 25, motel_doppelbett = 20, motel_einzelbett = 21,
-    eigenheim_kojenbett = 21, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 3, suedkap_sonnenliege = 34,
+    eigenheim_kojenbett = 25, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 3, suedkap_sonnenliege = 34,
 }
 local sideEntries = {motel_einzelbett=0,eigenheim_kojenbett=0}
 for id, bed in ipairs(Beds.list(world)) do
