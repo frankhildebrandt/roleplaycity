@@ -1,3 +1,4 @@
+local sielwerk = require("games.linden.vehicles.sielwerk")
 local coachwork = require("games.linden.vehicles.coachwork.mounts")
 -- Where the parts of the workshop meet each body, in garage order without the cycles. All sizes are in metres, +X is
 -- the right side and -Z the nose.
@@ -15,16 +16,8 @@ local coachwork = require("games.linden.vehicles.coachwork.mounts")
 return {
     [1] = coachwork(require("games.linden.vehicles.chassis")),
     [2] = coachwork(require("games.linden.vehicles.luv")),
-    [3] = coachwork(require("games.linden.vehicles.sielwerk").vesper),
-    [4] = {
-        edge = {{0, 1.588, 2.03}, {0.4, 1.586, 2.03}, {0.64, 1.579, 2.025}, {0.74, 1.566, 2.01}},
-        skirt = {{0, 0.226, -2.469}, {0.55, 0.218, -2.464}, {0.7, 0.224, -2.463}, {0.807, 0.23, -2.46},
-            {0.88, 0.236, -2.41}, {0.919, 0.24, -2.344}, {0.938, 0.222, -2.166}, {0.926, 0.217, -1.92, gap = true},
-            {0.959, 0.214, -1.02}, {0.959, 0.214, 0}, {0.959, 0.214, 1.02, gap = true}, {0.926, 0.217, 1.92},
-            {0.938, 0.222, 2.166}, {0.919, 0.24, 2.344}, {0.88, 0.236, 2.41}, {0.807, 0.23, 2.46},
-            {0.7, 0.224, 2.463}, {0.55, 0.218, 2.464}, {0, 0.226, 2.469}},
-        arch = {0.955, 0.955}, ends = 2.463, pipe = {0.62, 0.29},
-    },
+    [3] = coachwork(sielwerk.vesper),
+    [4] = coachwork(sielwerk.foerde),
     [5] = coachwork(require("games.linden.vehicles.utility").suv),
     [6] = coachwork(require("games.linden.vehicles.utility").pickup),
     [7] = coachwork(require("games.linden.vehicles.utility").minivan),

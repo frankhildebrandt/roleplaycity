@@ -19,13 +19,15 @@ local function bulkhead(s)
     return s.seats.bench and s.seats.bench[3] + 0.315 or s.boot.heel
 end
 
--- The shelf behind the bench reaches back to the foot of the rear window and closes the slit
--- below it.
+-- The shelf behind the bench or the cover of a load bay reaches back to the foot of the rear
+-- window and closes the slit below it.
 local function shelf(body)
-    local s, rows = body.shape, {}
+    local s, hull, rows = body.shape, body.hull, {}
     local y, z, count = s.belt - 0.03, bulkhead(s) - 0.025, body:steps(8, 3)
+    local from = s.cabin.cowl + s.cabin.post
+    local start = 2 + (z-from) / (hull.heel-from)
     for i = 0, count do
-        local p = body.hull:at("house", 3 + 2*i/count, 0, 0.02)
+        local p = hull:at("house", start + (5-start)*i/count, 0, 0.02)
         rows[i+1] = {{p[1], p[2] + 0.015, p[3]}, {p[1], y, p[3]}, {p[1], y, z}}
     end
     body:grid(rows, dark)
@@ -47,8 +49,8 @@ local function walls(body)
         end
     end
     body:grid(rows, function(_, k) return colors[k] end, true)
-    if s.boot then return shelf(body) end
-    if s.shelf then shelf(body) end
+    if s.trim then shelf(body) end
+    if s.boot then return end
     local edge = {}
     for i = 0, 4 do
         local v = 5 - i/4*1.4
@@ -73,7 +75,7 @@ function Inside.build(body)
     walls(body)
     if body.near then pillar(body) end
     local low = floor + 0.026
-    local high = s.boot and s.belt - 0.03 or low + 0.62
+    local high = s.trim and s.belt - 0.03 or low + 0.62
     local wide = s.bed and s.lining or s.arch.rear
     g:box(0, (low+high)/2, bulkhead(s), 2*wide - 0.03, high-low, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03

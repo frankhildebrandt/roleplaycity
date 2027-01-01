@@ -1,6 +1,6 @@
 # Karosseriebau
 
-Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen und der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche.
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Förde](../games/linden/vehicles/coachwork/models/foerde.lua) den Kombi dazu, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen und der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche.
 
 ## Wie die Form entsteht
 
@@ -51,7 +51,7 @@ Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittl
 | `gate.reach` | Wie weit das Heckblech um die Ecke reicht. So passt ein Rücklicht hinein, das sich bis auf die Flanke zieht |
 | `nosepiece` | Unterkante der Frontmaske, Grenze zwischen Grill und Lampe. `grille` nennt Höhen, obere und untere halbe Breite und Querlamellen `slats` oder Stäbe `posts` mit einer hellen Linie `line` |
 
-Reichen Lampen um die Ecke, müssen `top` und `hood` dort bis zur Fuge von Haube oder Kofferraumdeckel waagerecht verlaufen. Sonst bleibt zwischen Wand und Deckel ein Schlitz.
+Reichen Lampen um die Ecke, müssen `top` und `hood` dort bis zur Fuge von Haube, Kofferraumdeckel oder Heckklappe waagerecht verlaufen. Sonst bleibt zwischen Wand und Deckel ein Schlitz.
 
 ## Bausteine zur Auswahl
 
@@ -64,9 +64,8 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `gear` | [Ausrüstung](../games/linden/vehicles/coachwork/gear.lua) für schlechte Wege: Überrollbügel `hoop`, Ansaugschnorchel `snorkel` und Trittbretter `steps` |
 | `doors[2].slide`, `track` | Die zweite Tür gleitet um diesen Weg nach hinten statt aufzuschwenken. `track` zeichnet ihre Schiene: Höhe und beide Enden |
 | `quarter.blind` | Blech statt des kleinen Fensters hinter der letzten Tür |
-| `shelf` | Ablage hinter der letzten Sitzreihe, auch ohne Kofferraum |
 | `plastic` | Farbe für Stoßstangen und Anbauteile aus Kunststoff |
-| `trim` | [Armaturenbrett](../games/linden/vehicles/coachwork/cockpit.lua), Mittelkonsole und Innenspiegel, dazu Türverkleidungen in diesen Farben für Leder und Holz |
+| `trim` | [Armaturenbrett](../games/linden/vehicles/coachwork/cockpit.lua), Mittelkonsole und Innenspiegel, dazu Hutablage oder Laderaumabdeckung und Türverkleidungen in diesen Farben für Leder und Holz |
 | `bright` | Helle Fensterrahmen und schwarze Türsäulen |
 | `stripe` | Zierleiste auf der Flanke: `below` folgt dem Falz, `height` und `color` legen sie gerade an den Schweller |
 | `mirror.painted` | Spiegelgehäuse in Wagenfarbe |
@@ -78,13 +77,13 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `bumper.face` | Eigener Querschnitt der Stoßstange: Höhe, Abstand hinter der Vorderkante und Farbe bis zur nächsten Zeile. Zeilen mit `far` bleiben in der mittleren Stufe, `skid` gibt dem Mittelstück eine andere Farbe, etwa für einen Unterfahrschutz oder einen Lufteinlass. Reicht sie bis zur Unterkante, sagt `tuck`, wie weit sie dort zurückweicht, damit Anbausätze davor ansetzen |
 | `bumper.fog` | Nebelleuchten in der Stoßstange |
 | `cladding` | [Kunststoff](../games/linden/vehicles/coachwork/cladding.lua) um Radläufe und Schweller, dazu ein Band über die Türen von Radlauf zu Radlauf |
-| `rails`, `visor` | [Dachreling](../games/linden/vehicles/coachwork/rails.lua) und [Blende](../games/linden/vehicles/coachwork/visor.lua) über der Heckscheibe |
+| `rails`, `visor` | [Dachreling](../games/linden/vehicles/coachwork/rails.lua) und [Blende](../games/linden/vehicles/coachwork/visor.lua) über der Heckscheibe. Mit `rails.color` bekommt die Reling eine eigene Farbe |
 | `frames`, `roof.color` | Eigene Farbe für Türrahmen und Dach, die Akzentfarbe bleibt dann für die Reling |
 | `electric`, `twin` | Kein Auspuff, ein Endrohr auf jeder Seite. Der dritte Wert von `pipe` ist das Ende der Rohre, wenn sie unter der Stoßstange hervorschauen |
 
 ## Andere Bauformen
 
-Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der Van und der Pick-up mit kurzer Kabine.
+Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der lange Kombi, der Van und der Pick-up mit kurzer Kabine.
 
 - **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. Die Ausstellung ist vorn und hinten noch gleich stark und reicht nicht über die Haube. Eine Front ohne Grill und Maske gibt es noch nicht.
 - **Runde Kotflügel und fallendes Dach:** `eaves` und `camber` tragen eine fallende Linie. Es fehlen Lampen, die oben im Kotflügel sitzen, eine Scheibe, die ins Heck ausläuft, und eine Motorklappe hinten.

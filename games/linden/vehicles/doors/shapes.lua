@@ -47,23 +47,6 @@ local function coach(s)
     return list
 end
 
-local function touring(s)
-    local span, bottom, top = s.axle - s.arch, s.radius + 0.004, s.roofY - 0.095
-    local inner, high = s.width - 0.148, s.width - (s.estate and 0.151 or 0.186) - 0.075
-    local function belt(z) return s.sill + (s.waist - s.sill) * (z - s.cowl) / (s.screen - s.cowl) + 0.003 end
-    local front = {-span + 0.031, math.max(-span + 0.024, s.cowl + 0.012)}
-    local rear = {s.pillar - 0.034, s.pillar}
-    local list = {hinged(front, rear, s.width - 0.04,
-        panel(front, rear, bottom, {belt(front[2]), belt(rear[2])}, inner),
-        pane({s.cowl + 0.135, s.header + 0.13}, {s.pillar - 0.05, s.pillar - 0.004}, {belt(s.cowl + 0.135), belt(s.pillar)},
-            top, inner - 0.004, high))}
-    local tail = {span - 0.063, span - 0.016}
-    local corner = s.estate and {1.205, 1.15} or {s.quarter - 0.04, s.hatch - 0.33}
-    list[2] = hinged(rear, tail, s.width - 0.04, panel(rear, tail, bottom, {belt(rear[2]), belt(tail[2])}, inner),
-        pane({s.pillar + 0.056, s.pillar + 0.1}, corner, {belt(s.pillar), belt(corner[1])}, top, inner - 0.004, high))
-    return list
-end
-
 -- Without a roof the panel ends in the open, above the edge of the body.
 local function open(s, inner)
     local front, rear = s.stripeZ - s.stripeLength/2 - 0.021, s.stripeZ + s.stripeLength/2 + 0.021
@@ -108,8 +91,7 @@ local function bus()
 end
 
 local builders = {
-    coach, coach, coach, touring, coach,
-    coach, coach,
+    coach, coach, coach, coach, coach, coach, coach,
     lorry, bus,
     function(s) return open(s, 0.708) end,
     function(s) return open(s, 0.708) end,

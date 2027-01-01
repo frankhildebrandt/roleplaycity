@@ -1,6 +1,5 @@
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Bed = require("games.linden.vehicles.coachwork.bed")
-local Ends = require("games.linden.vehicles.coachwork.ends")
 local boot = require("games.linden.vehicles.coachwork.boot")
 local lid = require("games.linden.vehicles.coachwork.lid")
 -- Everything that lies on top: the rounded edge all around, the bonnet with both wings, the cowl and the
@@ -41,10 +40,9 @@ end
 local function tail(body)
     local gate = body.shape.gate
     local columns = middle(body, 1, gate.side[#gate.side][2], body:steps(5, 2))
-    local from = columns[#columns].x
-    local pieces = Ends.pieces(body, gate.side[#gate.side][2])
-    for i = 1, pieces do
-        local x = from + (body.hull.reach-from)*i/pieces
+    local from, count = columns[#columns].x, body:steps(4, 2)
+    for i = 1, count do
+        local x = from + (body.hull.reach-from)*i/count
         local u = body.hull:across(1, x)
         columns[#columns+1] = {high = u, edge = u, sink = 0, x = x}
     end

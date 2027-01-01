@@ -10,10 +10,6 @@ local function deck(s)
         local z = s.coach.front + 0.05
         return z, hull:deck(0, z)[2] - 0.015, lid.rear - z, hull:deck(0, lid.rear + 0.01)[2] + 0.013
     end
-    if s.ridge then
-        local z = s.frontZ+0.086
-        return z, s.ridge+(s.estate and 0.047 or 0.012), s.cowl-z, s.sill
-    end
     if s.roof then
         return s.frontZ, s.lightY+(s == roadster and 0.056 or 0.114), 1.12, s.seatY+0.935
     end
