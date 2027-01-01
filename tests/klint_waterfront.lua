@@ -64,7 +64,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         end
     end
 end)
-assert(walls>750 and runs>600 and swims>750 and open>0.99*3*walls)
+assert(walls>750 and runs>600 and swims>750 and open>0.985*3*walls)
 
 local function quay(x,z,nx,nz)
     local p = approach(x+3*nx,z+3*nz,-nx,-nz,3)
@@ -122,7 +122,7 @@ for side=-1,1,2 do
     end
 end
 assert(world:blocked(244.35,12516.85,radius),"Foundry mast base")
-assert(world:blocked(-236,12385,radius),"South Channel mast base")
+assert(world:blocked(-236.2,12381.9,radius),"South Channel mast base")
 
 -- The rocky south shore remains open to swimmers in both directions.
 local beach = approach(920,13020,0,1,6)

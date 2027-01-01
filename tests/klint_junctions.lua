@@ -43,4 +43,5 @@ joins(approach[1],"Ballast Street")
 joins(approach[#approach],"Ballast Street")
 assert(approach[#approach].x-approach[1].x>30,"The two airport junctions need separate mouths")
 
+require("tests.klint_street_spacing")
 require("tests.klint_pavement")

@@ -6,8 +6,16 @@ local Old = require("games.linden.klint.oldtown")
 local Plan = require("games.linden.klint.plan")
 local Infill = {houses = {}, plots = Parcels.index()}
 local bins = Buckets.new(48)
+
+-- Keep the ground in front of a freight door on the quay free.
+local function forecourt(b)
+    local off = b.d/2+1.5
+    Parcels.reserve(Infill.plots,Parcels.box(b.x+off*b.sin,b.z+off*b.cos,b.w,3,b.cos,b.sin))
+end
+
 for _, b in ipairs(Old.houses) do
     Parcels.reserve(Infill.plots,b)
+    if b.berth then forecourt(b) end
     if b.path then
         b.path.y = b.y
         Parcels.reserve(Infill.plots,b.path)

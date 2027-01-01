@@ -66,4 +66,6 @@ return {
     ["70 Ballast Street Rear"] = {"foundry", "zinc", 4.3, "hoarding", 1},
     ["8 Ballast Street"] = {"warehouse", "port", 2.9, "duct", -1},
     ["8 Ballast Street Rear"] = {"warehouse", "smoke", 3.0, "duct", 1},
+    ["8 Derrick Street Rear"] = {"loft", "charcoal", 3.9, "planters", -1},
+    ["9 Dry Dock Lane Rear"] = {"warehouse", "charcoal", 3.2, "shades", 1},
 }
