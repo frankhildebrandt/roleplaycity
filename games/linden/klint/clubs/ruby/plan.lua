@@ -12,13 +12,17 @@ local stage,runway = Plan.stage,Plan.runway
 local front = stage.z+stage.d/2
 local neck = runway.z-math.sqrt(runway.tip^2-runway.half^2)
 Plan.front,Plan.neck,Plan.tread = front,neck,0.3
-Plan.poles = {{runway.x,runway.z},{stage.x,-15.6}}
+-- The pole on the runway reaches the canopy under the high ceiling. Each one gives its place and its upper end.
+Plan.poles = {{runway.x,runway.z,6.53},{stage.x,-15.6,3.75}}
 
 -- Each partition gives its centre, width, depth, height and lower edge.
 Plan.walls = {
     -- The lobby turns twice, so nobody sees the hall from the street.
-    {-2.33,-0.42,thick,0.5}, {-1.965,-0.68,0.73,0.1}, {-1.6,-2.42,thick,3.48}, {1,-2.75,2.6,thick}, {2.3,-3.42,thick,1.46}, {-0.325,-4.1,2.55,thick}, {4.65,-4.1,4.7,thick},
-    {-0.95,-2.75,1.3,thick,1.35,2.4}, {1.6,-4.1,1.36,thick,1.35,2.4}, {2.3,-1.65,thick,2.1,1.35,2.4},
+    {-2.33,-0.42,thick,0.5}, {-1.965,-0.68,0.73,0.1}, {-1.6,-2.42,thick,3.48}, {1,-2.75,2.6,thick}, {2.3,-2.8,thick,0.24}, {2.3,-4.04,thick,0.24}, {-0.325,-4.1,2.55,thick},
+    {-0.95,-2.75,1.3,thick,1.35,2.4}, {1.6,-4.1,1.36,thick,1.35,2.4}, {2.3,-1.65,thick,2.1,1.35,2.4}, {2.3,-3.42,thick,1,1.3,2.45},
+    -- The bar, the booth and the stairs beside the coats.
+    {-3.085,-1.46,2.97,thick}, {-4.785,-5.45,0.43,thick}, {-6.5,-5.45,1,thick}, {-5.5,-5.45,1,thick,1.3,2.45}, {4.65,-2.68,4.7,thick},
+    {2.625,-4.1,0.65,thick}, {5.475,-4.1,3.05,thick}, {3.45,-4.1,1,thick,1.35,2.4},
     -- The dressing room lies behind the stage. A screen in the wing keeps the audience from looking in.
     {-5.6,-14.06,2.8,thick}, {-4.31,-15.5,thick,2.9}, {-4.31,-17.8,thick,1.8,1.05,2.7}, {-5.65,-17.3,thick,3.1}, {-1.43,-18.86,8.56,thick}, {-2.015,-23.56,9.97,thick}, {-1.2,-24.28,thick,1.45},
     {2.91,-17,thick,6}, {2.91,-22.35,thick,2.3}, {2.91,-20.6,thick,1.2,1.33,2.42},

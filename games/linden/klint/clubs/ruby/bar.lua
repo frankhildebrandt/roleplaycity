@@ -29,7 +29,7 @@ function Bar.draw(k,p)
 end
 
 function Bar.lights(lamp)
-    lamp(-4.12,2.61,-3.2,4.2,0xff8c40,0.68)
+    lamp(-4.12,2.61,-3.2,5.4,0xffa060,1.15)
 end
 
 return Bar

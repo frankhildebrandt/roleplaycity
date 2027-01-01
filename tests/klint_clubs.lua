@@ -12,7 +12,7 @@ local Ruby = require("games.linden.klint.clubs.ruby.plan")
 
 -- The entrance and service paths join the main aisle of each club. The lobby of Ruby Rooms turns twice.
 local clubs = {
-    rubyrooms={aisle=2,seats=43,lamps=22,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
+    rubyrooms={aisle=2,seats=43,lamps=28,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
         service={{1.85,-13.5},{3.6,-13.5},{3.6,-24.4},{0,-24.4}}},
     aftercut={aisle=0,seats=12,lamps=10,entrance={},service={}},
     velvetfinch={aisle=0,seats=17,lamps=8,entrance={},service={}},
@@ -22,11 +22,11 @@ local clubs = {
 local routes = {
     rubyrooms={
         {{-2.2,-5.5},{-2.2,-3.2,"kneipe_barhocker"}},
-        {{-2.2,-5.5},{-2.2,-1.4},{-3,-0.95},{-5.45,-0.95},{-5.45,-3.2}},
-        {{2.2,-5.5},{2.2,-4.5},{5.4,-4.5}}, {{-3.6,-13.5},{-3.6,-6}},
+        {{-2.2,-5.5},{-2.2,-6.1},{-5.5,-6.1,"rubyrooms_personaltuer","open"},{-5.5,-3.2}},
+        {{1.6,-5.5},{1.6,-3.42,"rubyrooms_personaltuer","open"},{3.45,-3.42},{3.45,-4.55},{5.4,-4.55}}, {{-3.6,-13.5},{-3.6,-6}},
         {{3.6,-13.5},{3.6,-20.4},{5.3,-20.4}},
         solid={{-4.12,-3.2},{4.85,-5.43},{2.85,-8.55},{-6.57,-11.85},{Ruby.runway.x,Ruby.runway.z},
-            {2.3,-2.16},{5,-1.15},{5.65,-16.42},{-1.43,-18.86}},
+            {2.2,-2.06},{5.6,-3.72},{-5.5,-5.31},{2.3,-3.42},{5.65,-16.42},{-1.43,-18.86}},
     },
     aftercut={
         {{-2.72,-3,"kneipe_barhocker"}}, {{-5.74,-1.2},{-5.74,-4.8}},
@@ -241,7 +241,7 @@ local function visit(world,p)
         for _,v in ipairs(route) do
             walk(v[1],v[2])
             assert(Game.location(world,player)==p.name)
-            if v[3] then use("sit",v[3]) end
+            if v[3] then use(v[4] or "sit",v[3]) end
         end
         back(route)
         walk(plan.aisle,route[1][2])
