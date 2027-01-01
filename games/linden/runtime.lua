@@ -1,6 +1,7 @@
 local Brittle = require("games.linden.brittle")
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
+local Doors = require("games.linden.doors")
 local Fleet = require("games.linden.vehicles")
 local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
@@ -64,6 +65,7 @@ end
 function Runtime.beforeStep(world, players, tick, dt, environment)
     if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
+    if tick % 60 == 2 then Doors.hours(world, players, world.occupants.radius) end
     if tick % 60 == 0 then Dirt.rinse(world, 60 * dt) end
 end
 

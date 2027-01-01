@@ -6,9 +6,10 @@ liegt zwischen zwei Zitrusbäumen unter dem Erker mit der Kupferhaube.
 
 Mit **E** öffnest du die Türen und setzt dich auf die Bank, den Hocker oder den
 Bürostuhl. An der Theke vor der Schubladenwand öffnet **E** den
-[Einkauf](wirtschaft.md): Verband, Wundsalbe und Wasser. Beide Mittel
-[helfen beim Heilen](waffen.md#verletzungen-versorgen). Auf Klint verkauft
-sie [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten).
+[Einkauf](wirtschaft.md): Verband, Wundsalbe und Wasser, dazu vier Schmerzmittel
+und Antibiotikum auf [Rezept der Klinik](erste-hilfe.md#rezepte). Was sie
+bewirken, steht unter [Verletzungen versorgen](waffen.md#verletzungen-versorgen).
+Auf Klint verkauft sie [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten).
 
 | Raum | Nutzung |
 | --- | --- |
@@ -18,7 +19,21 @@ sie [Tansy Drugs](klint-orte.md#geschäfte-und-werkstätten).
 | Nachtdienst | Bett, Schreibtisch und ein Fenster zur Marktgasse |
 
 Alle Räume sind für das Rollenspiel offen. Die Obergeschosse gehören zur
-Stadtkulisse. Nachtklappe und Rezepte gibt es noch nicht.
+Stadtkulisse.
+
+## Nachtklappe
+
+![Nachtklappe der Lindwurm-Apotheke](lindwurm/nachtklappe.jpg)
+
+Von **22 bis 6 Uhr Inselzeit** ist die Apotheke abgeschlossen. Der Verkauf läuft
+dann über die beleuchtete Klappe in der Marktgasse, mit demselben Angebot wie an
+der Theke. Tags ist ihr Rollladen zu. Bei Tansy Drugs sitzt die Klappe links im
+Schaufenster, die Zeiten sind dieselben.
+
+Wer beim Abschließen noch im Laden ist, kommt jederzeit hinaus. Steht jemand in
+der Tür, wird erst danach abgeschlossen. Ein Job mit
+[Recht an der Tür](jobs.md#türen) kann auch nachts aufschließen. Ist die
+Eingangstür offen, bleibt die Klappe bis zum nächsten Abend zu.
 
 ## Einbau und Quellen
 
@@ -45,6 +60,11 @@ Die 18 Modelle sind einzeln im Objektkatalog verfügbar. Der
 | Rezeptur und Lager | `lindwurm_rezeptur`, `lindwurm_ziehschrank`, `lindwurm_waage`, `lindwurm_moerser`, `lindwurm_flaschen` |
 | Ware | `lindwurm_verband`, `lindwurm_salbe` |
 
+Die [Nachtzeiten](../games/linden/doors/night.lua) gelten für beide Apotheken. Der
+Server schließt ihre Türen mit dem vorhandenen [Türschloss](../games/linden/jobs/locks.lua)
+ab. Daran erkennen Server und Clients, ob die
+[Klappe](../games/linden/scenery/hatches.lua) offen ist.
+
 ## Bauen und prüfen
 
 Der Generator verwendet Python mit den
@@ -56,12 +76,15 @@ python3 examples/lindwurm/build.py
 ./build/roleplaycity test lindwurm
 ./build/roleplaycity test combat
 ./build/roleplaycity test economy
+./build/roleplaycity test night_hatch
 ./build/roleplaycity check3d lindwurm
 ```
 
 Der [Laufwegtest](../tests/lindwurm.lua) prüft die vier Räume im 10-cm-Raster,
 Pflaster, Türen, Sitzplätze, Kasse und Detailstufen. Der
 [Heilungstest](../tests/combat/care.lua) prüft Wirkung, Dauer, Abbruch durch
-einen Treffer und gescheitertes Speichern. Der
-[Grafiktest](../tests/lindwurm_graphics.lua) speichert 18 Spielansichten unter
+einen Treffer, Rezepte und gescheitertes Speichern. Der
+[Nachttest](../tests/night_hatch.lua) prüft Abschließen, Ausgang und Verkauf an
+beiden Klappen. Der
+[Grafiktest](../tests/lindwurm_graphics.lua) speichert 21 Spielansichten unter
 `build/lindwurm`.

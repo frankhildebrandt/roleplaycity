@@ -131,7 +131,7 @@ local function request(exchange, player, here, data)
     if verb == "give" then return transfer(exchange, player, draft, verb, number, amount) end
     local status = Actions.apply(draft, here, action)
     local remedy = status == "used" and Care.remedy(player, action)
-    local refusal = remedy and Care.refuse(player, Wounds.hurt)
+    local refusal = remedy and Care.refuse(player, remedy, Wounds.hurt)
     if refusal then return refusal end
     if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
     return remedy and Care.begin(player, remedy) or status

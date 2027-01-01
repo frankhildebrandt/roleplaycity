@@ -42,6 +42,7 @@ end
 local lowered = Game.state.encode({floor = 0, mode = 1, wave = 0, look = look, weapon = 1})
 assert(lowered == "000" .. look .. ":000000000010" and not Game.state.decode(lowered).aim)
 assert(Game.state.encode({floor = 0, mode = 1, wave = 0, look = look}) == "000" .. look)
-for _, tail in ipairs({":000000000000", ":000000000050", ":00000000001", ":0000000000100", ":00000000071_"}) do
+for _, tail in ipairs({":000000000000", ":000000000050", ":00000000001", ":0000000000100",
+    (":000000000%s1_"):format(require("games.linden.symbols")[#require("games.linden.influence.catalog") + 1])}) do
     assert(not Game.state.decode("000" .. look .. tail), "Accepted " .. tail)
 end

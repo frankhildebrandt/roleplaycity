@@ -53,6 +53,31 @@ for _, article in ipairs({
      care = {times = 2, seconds = 120}},
     {id = "defi", name = "Defibrillator", price = 39000, grams = 1400, w = 2, kind = "Medizingerät · Klinikdienst",
      use = "An Bewusstlosen mit F"},
+    -- "script" names the prescription that a pharmacy takes in for each package. The paper itself is worth nothing.
+    {id = "tablets", name = "Schmerztabletten", price = 850, grams = 20, stack = true, use = "Einnehmen · 1 Packung",
+     kind = "Leichtes Schmerzmittel", script = "painscript", care = {relief = 300, levels = 1}},
+    {id = "antibiotic", name = "Antibiotikum", price = 1650, grams = 30, stack = true, use = "Einnehmen · 1 Packung",
+     kind = "Auf Rezept · Statt Klinik", script = "germscript", care = {clears = true}},
+    {id = "painscript", name = "Rezept Tabletten", price = 0, grams = 5, stack = true, paper = true,
+     kind = "Für Schmerztabletten", use = "In der Apotheke einlösen"},
+    {id = "germscript", name = "Rezept Antibiotikum", price = 0, grams = 5, stack = true, paper = true,
+     kind = "Für ein Antibiotikum", use = "In der Apotheke einlösen"},
+    -- Strong painkillers are fictional and intoxicate like the street drugs, whether somebody is hurt or not.
+    {id = "seeruh", name = "Seeruh · Tropfen", price = 1450, grams = 40, stack = true, use = "Einnehmen · 1 Dosis",
+     kind = "Mittleres Schmerzmittel", seconds = 180, speed = 4.2, script = "seeruhscript",
+     care = {relief = 480, levels = 1, drug = true}},
+    {id = "windstille", name = "Windstille · Tabletten", price = 2600, grams = 20, stack = true, use = "Einnehmen · 1 Dosis",
+     kind = "Starkes Schmerzmittel", seconds = 240, speed = 3.25, script = "windstillescript",
+     care = {relief = 360, levels = 2, drug = true}},
+    {id = "tiefblau", name = "Tiefblau · Pflaster", price = 4200, grams = 10, stack = true, use = "Aufkleben · 1 Pflaster",
+     kind = "Sehr starkes Schmerzmittel", seconds = 300, speed = 2.4, script = "tiefblauscript",
+     care = {relief = 600, levels = 2, drug = true}},
+    {id = "seeruhscript", name = "Rezept Seeruh", price = 0, grams = 5, stack = true, paper = true,
+     kind = "Für Seeruh", use = "In der Apotheke einlösen"},
+    {id = "windstillescript", name = "Rezept Windstille", price = 0, grams = 5, stack = true, paper = true,
+     kind = "Für Windstille", use = "In der Apotheke einlösen"},
+    {id = "tiefblauscript", name = "Rezept Tiefblau", price = 0, grams = 5, stack = true, paper = true,
+     kind = "Für Tiefblau", use = "In der Apotheke einlösen"},
 }) do
     Goods[#Goods+1] = article
 end

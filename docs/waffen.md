@@ -46,7 +46,26 @@ Die **Wundsalbe** (11,50 €) benutzt du im Inventar oder über die Schnellleist
 
 Auf eine blutende Wunde kannst du keine Salbe auftragen. Jeder neue Treffer beendet ihre Wirkung, Stiche und Schüsse öffnen auch den Verband. Solange eine Salbe wirkt, lässt sich keine zweite auftragen. Den Teil einer Verletzung, den nur die Klinik heilen kann, heilt auch die Salbe nicht. Kann sie nicht wirken, behältst du sie. Beim Verlassen des Servers endet die Wirkung zusammen mit der Verletzung.
 
-Verband und Wundsalbe verkaufen die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint. Preis und Dauer der Salbe stehen in [goods.lua](../games/linden/economy/goods.lua), ihr Ablauf in [care.lua](../games/linden/combat/care.lua) und das Zusammenspiel in [wounds.lua](../games/linden/combat/wounds.lua).
+### Mittel auf Rezept
+
+| Schmerzmittel | Stärke | Preis | Lindert | Höchsttempo |
+| --- | --- | ---: | --- | --- |
+| Schmerztabletten | leicht | 8,50 € | 1 Stufe, 5 min | Keine Grenze |
+| Seeruh · Tropfen | mittel | 14,50 € | 1 Stufe, 8 min | 3 min lang 4,2 m/s |
+| Windstille · Tabletten | stark | 26 € | 2 Stufen, 6 min | 4 min lang 3,25 m/s |
+| Tiefblau · Pflaster | sehr stark | 42 € | 2 Stufen, 10 min | 5 min lang 2,4 m/s |
+
+Solange ein Schmerzmittel lindert, bewegst du dich, als wärst du ein oder zwei Stufen leichter verletzt. Die Wunde bleibt und heilt nicht schneller. Schmerzmittel wirken auch bei einer blutenden Wunde, ein neuer Treffer beendet die Linderung.
+
+Seeruh, Windstille und Tiefblau sind erfunden. Sie verändern für die angegebene Zeit auch [Gang und Sicht](rausch.md) und wirken ohne Verletzung genauso. Eine weitere Dosis, Alkohol oder Drogen in dieser Zeit führen zur Überdosis.
+
+Mit dem **Antibiotikum** (16,50 €) heilt die Verletzung ganz aus, auch der Teil, für den du sonst in die Klinik müsstest.
+
+Das [Rezept](erste-hilfe.md#rezepte) stellt die Klinik im Dienst aus.
+
+### Apotheken
+
+Alle Mittel verkaufen die [Lindwurm-Apotheke](lindwurm.md) am Nordwall und Tansy Drugs in 23 Civic Avenue auf Klint, [nachts durch die Klappe](lindwurm.md#nachtklappe). Preise und Dauer stehen in [goods.lua](../games/linden/economy/goods.lua), der Ablauf in [care.lua](../games/linden/combat/care.lua) und das Zusammenspiel in [wounds.lua](../games/linden/combat/wounds.lua).
 
 ## Regeln
 

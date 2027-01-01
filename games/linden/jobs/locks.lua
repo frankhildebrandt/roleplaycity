@@ -1,5 +1,6 @@
 -- Which job may lock which door. Every station owns the doors of its building, the server team hands out others. A door
 -- may ask for a lowest rank. Its own owner replaces the one it gets from the building.
+local Night = require("games.linden.doors.night")
 local Stations = require("games.linden.jobs.stations")
 local Locks = {offset = 100000000, most = 2000}
 Locks.__index = Locks
@@ -104,10 +105,10 @@ function Locks:purge(job)
     for key, entry in pairs(self.entries) do if entry.job == job.id then self.entries[key] = nil end end
 end
 
--- Nobody stays locked in or out when the last one who could open the door has left.
+-- Except for the doors that are shut for the night, nobody stays locked in or out when the last one who could open the door has left.
 function Locks:release(players)
     for _, item in ipairs(self.doors) do
-        if self.world.open[item.door.lockId] then
+        if self.world.open[item.door.lockId] and not Night.keeps(self.world, item.door) then
             local keeper = false
             for _, player in pairs(players) do keeper = keeper or self:may(player, item.door) end
             if not keeper then self.world.open[item.door.lockId] = nil end

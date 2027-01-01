@@ -290,7 +290,7 @@ end
 function Scene:contents(player, actors, camera, time, climate)
     local renderer = self.renderer
     self:draw(player, actors, camera, time, false)
-    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics) end
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics, self.world) end
     renderer:halos()
 end
 

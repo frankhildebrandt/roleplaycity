@@ -15,6 +15,10 @@ local function percent(n, bottle)
     return math.max(1, value)
 end
 
+-- The way of walking and the effect share one symbol.
+local walks = 6
+assert(walks*(#Influence + 1) <= 64)
+
 -- Two percentage gauges, a missing bottle and three vertical stroke states fit in three symbols.
 -- A swimmer replaces the ordinary pose. Dry gear and recovering breath can accompany any pose.
 function Codec.encode(state)
@@ -24,7 +28,7 @@ function Codec.encode(state)
     local value = ((state.stroke or 0) + 1)*128*128 + tank*128 + air
     local meters = ":" .. symbols[floor(value/4096)] .. pair(value%4096)
     if not state.depth then return meters end
-    local pose = (state.walk or 1) + 8*(state.influence or 0)
+    local pose = (state.walk or 1) - 1 + walks*(state.influence or 0)
     return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[pose] .. symbols[KCPD.pack(state)]
 end
 
@@ -45,8 +49,8 @@ function Codec.read(state, data)
     if wet then
         local depth = (n[4]*64 + n[5])/100
         if state.floor ~= 0 or state.sitting or state.wave ~= 0 or depth > 12 then return end
-        local walk, effect = n[6]%8, floor(n[6]/8)
-        if walk < 1 or walk > 6 or not KCPD.read(state, n[7]) then return end
+        local walk, effect = n[6]%walks + 1, floor(n[6]/walks)
+        if not KCPD.read(state, n[7]) then return end
         if effect > 0 and not Influence[effect] then return end
         state.depth, state.walk, state.air = depth, walk, air/100
         if effect > 0 then state.influence = effect end

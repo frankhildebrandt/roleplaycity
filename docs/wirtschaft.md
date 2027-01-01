@@ -24,12 +24,12 @@
 | Korn & Koje | Nach dem Eingang rechts an die Kasse | Wasser, Apfel, Käsebrot, Rucksack und Bankservice |
 | Kutter & Klee | Links am Empfang | Küsteneintopf, Wasser und Cappuccino |
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen |
-| [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand | Verband, Wundsalbe und Wasser |
+| [Lindwurm-Apotheke](lindwurm.md) | Theke vor der Schubladenwand, [nachts](lindwurm.md#nachtklappe) die Klappe in der Marktgasse | Verband, Wundsalbe, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole und Rucksack |
 | Hopper's gegenüber vom Terminal auf Klint | Geradeaus an den Tresen, linke Kasse | Hopper Classic, Pommes, Cola und Wasser |
-| Tansy Drugs, 23 Civic Avenue auf Klint | Geradeaus, dann rechts an die Rezepttheke | Verband, Wundsalbe, Cola und Wasser |
+| Tansy Drugs, 23 Civic Avenue auf Klint | Geradeaus, dann rechts an die Rezepttheke, [nachts](lindwurm.md#nachtklappe) die Klappe links im Schaufenster | Verband, Wundsalbe, Cola, Wasser, auf [Rezept](erste-hilfe.md#rezepte) vier Schmerzmittel und Antibiotikum |
 | Krankenhaus in Lindenholm und East Cut Medical Center auf Klint | Am Empfang | [Verband und Defibrillator](erste-hilfe.md) |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
@@ -48,7 +48,7 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 | 1 × 1 | Apfel, Croissant, Cappuccino, Pommes, Cola |
 | 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
 | 2 × 1 | Käsebrot, Küsteneintopf, Hopper Classic, Arbeitsmesser, Pistole, Defibrillator |
-| 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut, Verband, Wundsalbe |
+| 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut, Verband, Wundsalbe, Schmerztabletten, Seeruh, Windstille, Tiefblau, Antibiotikum, Rezepte |
 
 Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder oder auf einen anderen Artikel zum Tauschen. Grün zeigt ein passendes Ziel, Rot eine blockierte Fläche. Bei einem Tausch müssen beide Artikel an ihren neuen Platz passen. Beim Ziehen eines Stapels wandert der ganze Stapel. Gleichartige Stapel aus zwei Behältern lassen sich durch Ablegen aufeinander zusammenfassen. Über **Rechtsklick** kannst du ein einzelnes Stück umpacken. **Esc**, Rechtsklick während des Ziehens und Loslassen außerhalb eines gültigen Ziels brechen ab.
 
@@ -63,7 +63,7 @@ den Entwurf. Außerhalb des Inventars bleibt **V** die Sprechtaste.
 
 **Three Tides Pawn** in 45 East Cut Avenue auf Klint kauft einzelne Gegenstände aus Hosentaschen und Rucksack. Stell dich
 an die Kasse, öffne mit **Tab** das Inventar und wähle per Rechtsklick **Verkaufen**. Der Preis steht im Menü und beträgt
-rund 40 Prozent des Ladenpreises. Das Geld kommt bar in die Geldbörse. Zurückkaufen lässt sich nur, was ohnehin im
+rund 40 Prozent des Ladenpreises. Rezepte nimmt der Laden nicht an. Das Geld kommt bar in die Geldbörse. Zurückkaufen lässt sich nur, was ohnehin im
 Laden liegt: Baseballschläger, Brechstange und Rucksack.
 
 ## Schnellleiste

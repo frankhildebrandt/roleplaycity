@@ -48,9 +48,11 @@ function Items.use(ui, kind, id, slot)
 end
 
 function Items.risk(ui, item)
-    ui.title, ui.hint = "Aktiver Rausch", "Weiterer Konsum führt zur Bewusstlosigkeit."
+    local medicine = Goods[item.id].care ~= nil
+    ui.title = medicine and "Noch eine Dosis?" or "Aktiver Rausch"
+    ui.hint = medicine and "Zu viel davon führt zur Bewusstlosigkeit." or "Weiterer Konsum führt zur Bewusstlosigkeit."
     ui:add("Abbrechen", "Gegenstand behalten", nil, function() ui:back() end)
-    ui:add("Trotzdem konsumieren", Goods[item.id].name, nil, function()
+    ui:add(medicine and "Trotzdem anwenden" or "Trotzdem konsumieren", Goods[item.id].name, nil, function()
         ui:send("risk " .. item.action)
     end, item.id)
 end

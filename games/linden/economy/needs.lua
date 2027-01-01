@@ -19,6 +19,7 @@ function Needs.consume(e, bag, id, confirmed, slot)
     local good = Goods[id]
     if not good or not e[bag] or not e[bag][id] then return "missing" end
     if slot and Bags.row(e, bag)[slot] ~= id then return "missing" end
+    if good.paper then return "redeem" end
     if confirmed and (not good.seconds or not e.effect) then return "changed" end
     if good.seconds then
         if e.risk > 0 or e.effect and not confirmed then return "active" end

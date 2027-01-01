@@ -37,7 +37,7 @@ local function actions(ui, r, add)
         add(usage(Goods[id]), function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
     end
     if r.kind ~= "quick" then
-        if kind ~= "locker" and Pawn.open(ui.here) then
+        if kind ~= "locker" and Pawn.open(ui.here) and Pawn.price(id) > 0 then
             add("Verkaufen · " .. Money.format(Pawn.price(id)), function()
                 ui:send("pawn " .. kind .. " " .. id .. " " .. r.slot)
             end)

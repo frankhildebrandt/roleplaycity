@@ -18,17 +18,26 @@ local function product(fonts, l, r, selected)
     local edge = selected and 2 or 1
     overlay.rect(x, y, w, h, 11, selected and mint or 0x45646a)
     overlay.rect(x+edge, y+edge, w-2*edge, h-2*edge, 10, selected and 0x254a4c or 0x1e3942)
-    icon(r.id, r.cx, (y+top)/2+2, size)
     local good = Goods[r.id]
-    if good then
+    local price = r.owned and "Im Besitz" or (good and good.script and "Rezept · " or "") .. Money.format(r.price)
+    -- Many goods in a small window: the picture moves beside the price and the footprint is left out.
+    local compact = h < px*4.4
+    if compact then
+        local side = h*.46
+        icon(r.id, x+5+side/2, y+h-5-side/2, side)
+        label(fonts.bold, r.name, x+8, y+px*.9, px-2, paper, w-px*2-6)
+        label(fonts.bold, price, x+w-8, y+h-px*.95, px-2, r.owned and soft or mint, w-side-20, "right")
+    else
+        icon(r.id, r.cx, (y+top)/2+2, size)
+    end
+    if good and not compact then
         local width, height = px*2.45, px*1.35
         overlay.rect(x+px*.4, y+px*.34, width, height, 6, 0x112a32)
         label(fonts.bold, good.w .. " × " .. good.h, x+px*.4+width/2, y+px, px-2, soft, width-6, "center")
     end
-    label(fonts.bold, r.name, r.cx, top+px*.45, px, paper, w-12, "center")
+    if not compact then label(fonts.bold, r.name, r.cx, top+px*.45, px, paper, w-12, "center") end
     if detail then label(fonts.body, r.description, r.cx, top+px*1.52, px-3, soft, w-14, "center") end
-    local price = r.owned and "Im Besitz" or Money.format(r.price)
-    label(fonts.bold, price, r.cx, y+h-px, px, r.owned and soft or mint, w-10, "center")
+    if not compact then label(fonts.bold, price, r.cx, y+h-px, px, r.owned and soft or mint, w-10, "center") end
     if not r.owned then
         local cx, cy = x+w-px, y+px
         overlay.circle(cx, cy, px*.68, selected and mint or 0x335960)

@@ -12,6 +12,7 @@
 • Mit **F** untersuchst du Verletzte und Bewusstlose, stillst Blutungen und legst Verbände an. Die Klinik im Dienst kann auch wiederbeleben, Überdosen behandeln und Wunden versorgen.
 • Verband und Defibrillator gibt es am Empfang beider Krankenhäuser. Verbände und Wundsalbe verkaufen auch zwei neue Apotheken: die Lindwurm-Apotheke am Nordwall in Lindenholm und Tansy Drugs in der Civic Avenue in Klint.
 • Die Salbe lässt Wunden schneller heilen, sobald sie nicht mehr bluten. Ein angelegter Verband ist am Arm zu sehen.
+• Die Klinik stellt Rezepte für Antibiotikum und vier Schmerzmittel aus, beide Apotheken lösen sie ein. Die stärkeren verändern auch Gang und Sicht. Nachts von 22 bis 6 Uhr verkaufen sie durch eine Klappe an der Fassade.
 • An beiden Krankenhäusern steht ein Rettungswagen mit Blaulicht, Martinshorn und Trage. Fahren darf ihn die Klinik im Dienst, **E** am Heck holt die Trage heraus.
 • Ist die Klinik im Dienst, bleibst du bis zu zehn Minuten bewusstlos. Nach zwei Minuten kannst du mit **E** selbst aufstehen.
 
