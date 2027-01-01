@@ -54,8 +54,9 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     end
     local function mesh(name, shape)
         local key = Torso.key(body, name, shape, targets)
-        if not meshes[key] then meshes[key] = library():part(name, targets, animated) end
-        return meshes[key]
+        local mesh = meshes[key] or library():part(name, targets, animated)
+        meshes[key] = mesh
+        return mesh
     end
     local function wear(name, color, variant, cut)
         local shape = look.build .. look.fitness .. (cut or "")
