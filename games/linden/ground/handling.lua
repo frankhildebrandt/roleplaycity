@@ -43,11 +43,27 @@ function Handling.open(exchange, player, key)
     return (not key or Handling.opened(exchange, player)) and "ready" or "gone"
 end
 
--- Let a draft reach into the open bag.
+-- The entries in the register of firearms for a draft and a copy of a bag on the ground, before anything moves.
+local function registered(exchange, player, draft, bag)
+    local arms = exchange.police.firearms
+    local entries = arms:entries(player, draft)
+    if bag then arms:open(entries, bag) end
+    return entries
+end
+
+-- Book a draft together with a bag on the ground. Only then the numbers of the weapons follow.
+local function book(exchange, player, draft, entries, key, spot, bag)
+    local failure = exchange.ground:book(player, draft, key, spot, bag)
+    if not failure then exchange.police.firearms:hand(player, entries, bag) end
+    return failure
+end
+
+-- Let a draft reach into the open bag. Returns that bag and the registered weapons in both.
 function Handling.attach(exchange, player, draft)
     local entry = Handling.opened(exchange, player)
-    if entry then draft.ground = Bags.copy(entry.bag) end
-    return entry
+    if not entry then return end
+    draft.ground = Bags.copy(entry.bag)
+    return entry, registered(exchange, player, draft, draft.ground)
 end
 
 -- Whether a request rests on an older view of the open bag.
@@ -55,15 +71,18 @@ function Handling.stale(entry, revision)
     return entry and revision ~= "" and revision ~= tostring(entry.revision)
 end
 
--- Book a draft that may have changed the open bag. Two people with the same bag open cannot take the same thing.
-function Handling.settle(exchange, player, draft, entry, revision, commit)
+-- Book a draft that may have changed the open bag. Two people with the same bag open cannot take the same thing. Two
+-- pistols that change places leave the same content behind, and only the register knows the difference.
+function Handling.settle(exchange, player, draft, entry, revision, commit, arms)
     local bag = draft.ground
     draft.ground = nil
     if not bag or Codec.encode(bag) == Codec.encode(entry.bag) then
-        return not commit(exchange.sim, player, draft) and "error" or nil
+        if not commit(exchange.sim, player, draft) then return "error" end
+        if bag then exchange.police.firearms:hand(player, arms, bag) end
+        return
     end
     if revision ~= tostring(entry.revision) then return "changed" end
-    local failure = exchange.ground:book(player, draft, bag.key, entry.spot, bag)
+    local failure = book(exchange, player, draft, arms, bag.key, entry.spot, bag)
     if not failure then tell(exchange, player, bag.key) end
     return failure
 end
@@ -75,11 +94,12 @@ local function lay(exchange, player, draft, here, key, slot)
     local thing = bag.slots[slot]
     if not thing then return "missing" end
     if not thing.slots then return "loose" end
+    local arms = registered(exchange, player, draft)
     Bags.take(bag, slot)
     local spot = place(exchange.sim.world, player, exchange.ground:spots(player.x, player.z))
     if not spot then return "tight" end
     exchange.ground:distinguish(thing, spot, Stream.radius)
-    local failure = exchange.ground:book(player, draft, thing.key, spot, thing)
+    local failure = book(exchange, player, draft, arms, thing.key, spot, thing)
     if not failure then tell(exchange, player, thing.key, spot) end
     return failure or "laid"
 end
@@ -92,9 +112,11 @@ function Handling.lift(exchange, player, draft, here, key, to, slot)
     draft.ground = nil
     local target, status = Actions.container(draft, here, to)
     if not target then return status end
-    status = Moves.lift(draft, Bags.copy(entry.bag), target, slot)
+    local bag = Bags.copy(entry.bag)
+    local arms = registered(exchange, player, draft, bag)
+    status = Moves.lift(draft, bag, target, slot)
     if status ~= "lifted" then return status end
-    local failure = exchange.ground:book(player, draft, key, entry.spot)
+    local failure = book(exchange, player, draft, arms, key, entry.spot)
     if not failure then tell(exchange, player, key, entry.spot) end
     return failure or status
 end

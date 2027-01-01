@@ -9,9 +9,12 @@ Fixture.__index = Fixture
 function Fixture.new(store, database)
     if not store then
         store = Profiles.temporary(Game.capacity)
-        local write = store.write
+        local write, writePair = store.write, store.writePair
         function store:write(name, data)
             return not self.failed and write(self, name, data)
+        end
+        function store:writePair(...)
+            return not self.failed and writePair(self, ...)
         end
     end
     local sim = Simulation.new(Game, store)

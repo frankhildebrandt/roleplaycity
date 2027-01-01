@@ -135,7 +135,7 @@ end
 -- Everything that moves, uses up, buys or sells things, including those in an open bag on the ground. A remedy only
 -- counts once the article is booked as used.
 local function handle(exchange, player, draft, here, action, revision)
-    local entry = Handling.attach(exchange, player, draft)
+    local entry, arms = Handling.attach(exchange, player, draft)
     local status = Handling.request(exchange, player, draft, here, action)
     if status then return status end
     local used
@@ -144,7 +144,7 @@ local function handle(exchange, player, draft, here, action, revision)
     local refusal = remedy and Care.refuse(player, Wounds.hurt)
     if refusal then return refusal end
     if changed[status] then
-        local failure = Handling.settle(exchange, player, draft, entry, revision, commit)
+        local failure = Handling.settle(exchange, player, draft, entry, revision, commit, arms)
         return failure or remedy and Care.begin(player, remedy) or status
     end
     return Handling.stale(entry, revision) and "changed" or status
