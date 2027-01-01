@@ -63,6 +63,15 @@ function Quays.clear(x,z,radius)
     return true
 end
 
+-- The top of the concrete at this point, or nothing beside it.
+function Quays.cap(x,z)
+    local top
+    for _,box in ipairs(faces:at(x+24,z+24) or {}) do
+        if Collision.overlaps(box,x,z,0.01) then top = math.max(top or -math.huge,box.y+box.h) end
+    end
+    return top
+end
+
 -- A two-metre terrain triangle can turn the vertical face into a ramp up to three metres wide.
 function Quays.height(x,z,y)
     local list = faces:at(x+24,z+24)
