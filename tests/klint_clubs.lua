@@ -251,7 +251,7 @@ local function visit(world,p)
     follow(plan.service)
     walk(0,z)
     for s=-1,1,2 do
-        local door = s<0 and "shop_buerotuer" or "shop_wctuer"
+        local door = p.id..(s<0 and "_buerotuer" or "_wctuer")
         walk(s*0.67,z)
         use("open",door)
         walk(s*2.11,z)

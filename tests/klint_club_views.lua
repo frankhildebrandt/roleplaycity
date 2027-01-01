@@ -4,7 +4,6 @@ local Motion = require("games.linden.doors.motion")
 local day = {hour=15.4,weather={0.29,0,0.045,0}}
 local night = {hour=22.25,weather={0.38,0,0.06,0}}
 local rain = {hour=22.3,weather={0.96,0.71,0.26,1}}
-local office,wc = "shop_buerotuer","shop_wctuer"
 
 -- Use the walker's culling and mirror pass. Measure the eye above the actual pavement.
 local function prepare(scene,camera,open)
@@ -60,7 +59,7 @@ return function(view)
     ruby("rubydressing",1.9,-19.5,-4,1.15,-22.6,70)
     ruby("rubylockers",1.6,-21.4,-6.2,1.0,-20.2,72)
     ruby("rubywings",-5.2,-18.2,-1.6,1.4,-15.4,72)
-    ruby("rubyoffice",-0.74,-26.75,-3.64,1.16,-28.5,67,nil,office)
+    ruby("rubyoffice",-0.74,-26.75,-3.64,1.16,-28.5,67,nil,"rubyrooms_buerotuer")
     ruby("rubyrear",3.16,-36.32,0,1.84,-30.79,54)
     ruby("rubyqueue",5.6,2.3,0.2,1.5,0.4,68)
     ruby("rubyback",-4.2,-12.9,0.9,1.5,-4.1,74)
@@ -87,8 +86,8 @@ return function(view)
     cut("aftercutstack",1.6,-13.4,5.6,1.5,-13.6,66)
     cut("aftercutwest",1.2,-11.3,-7,1.45,-11.6,74)
     cut("aftercutpass",0.3,-15.6,0.1,1.45,-20.4,66)
-    cut("aftercutoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,office)
-    cut("aftercutwc",0.6,-19.77,4.65,1.31,-20.95,68,nil,wc)
+    cut("aftercutoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,"aftercut_buerotuer")
+    cut("aftercutwc",0.6,-19.77,4.65,1.31,-20.95,68,nil,"aftercut_wctuer")
 
     local finch = club(view,"9 Crown Street",14.34)
     finch("finchday",6.72,3.08,-0.18,2.04,0.5,67,day)
@@ -105,7 +104,7 @@ return function(view)
     finch("finchwest",1.4,-8.2,-7,1.4,-10.2,74)
     finch("finchcloak",-1.3,-3.4,-5.4,1.2,-0.9,64)
     finch("finchpass",0.3,-15.4,0.1,1.45,-20.4,66)
-    finch("finchoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,office)
-    finch("finchwc",2.04,-19.64,3.89,1.22,-21.14,68,nil,wc)
+    finch("finchoffice",-0.74,-20.0,-3.64,1.16,-21.5,67,nil,"velvetfinch_buerotuer")
+    finch("finchwc",2.04,-19.64,3.89,1.22,-21.14,68,nil,"velvetfinch_wctuer")
     finch("finchstop",8.92,12.4,6.6,1.9,1.45,60,day)
 end

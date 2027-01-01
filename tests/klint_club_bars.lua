@@ -164,7 +164,7 @@ local function visit(site, route)
     walk(0, wc)
     walk(0.67, wc)
     local action, door = Game.interaction(world, p, sim.players)
-    assert(action == "open" and door.object.shape.id == "shop_wctuer" and sim:action(p, "use"))
+    assert(action == "open" and door.object.shape.id == site.id.."_wctuer" and sim:action(p, "use"))
     for _ = 1, 60 do sim:step() end
     walk(2.2, wc)
     assert(sim:action(p, "use") and not world.open[door.id])

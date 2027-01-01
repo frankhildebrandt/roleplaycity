@@ -43,7 +43,7 @@ local function backstage(world)
     local guest = Game.spawn(1,"Nora")
     guest.x,guest.z = o.x+3.6,o.z-20.6
     local action,item = Game.interaction(world,guest,{guest})
-    assert(action=="open" and item.object.shape.id=="shop_buerotuer","No door to the dressing room")
+    assert(action=="open" and item.object.shape.id=="rubyrooms_buerotuer","No door to the dressing room")
     assert(Game.action(world,guest,{guest},"use"))
     Game.updateDoors(world,{guest},1,Game.radius)
     world:move(guest,-2.2,0,Game.radius)

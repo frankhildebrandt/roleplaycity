@@ -4,6 +4,7 @@ local Shell = require("games.linden.klint.clubs.shell")
 local Front = require("games.linden.klint.clubs.front")
 local Threshold = require("games.linden.klint.clubs.threshold")
 local Backrooms = require("games.linden.klint.clubs.backrooms")
+local Leaves = require("games.linden.klint.clubs.leaves")
 local Frame = require("games.linden.scenery.city.frame")
 local Structure = require("games.linden.klint.hospitality.structure")
 local Interior = require("games.linden.klint.hospitality.interior")
@@ -33,7 +34,7 @@ function Clubs.install(objects)
         local site = objects:group(p.origin)
         designs[p.id].furnish(site)
         require("games.linden.klint.clubs.crew").stand(objects,p)
-        rooms(site,nil,Shell.seam(p),true,true)
+        rooms(site,nil,Shell.seam(p),true,Leaves.of(objects,p.id))
     end
 end
 
