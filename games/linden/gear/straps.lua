@@ -28,16 +28,19 @@ local function back(bed, body)
     return {0, floor, math.max(upper - 0.35 * math.tan(pitch), lower - 0.11 * math.tan(pitch)) + 0.006, pitch = pitch}
 end
 
--- Hang the holster on the belt behind the seam of the right leg, clear of the widest cloth below it.
-local function hip(bed, body)
+-- Hang the holster straight down from the finished belt behind the seam of the right leg. Its loop rests on the belt and
+-- its pouch on the cloth 0.1 m below, which gives way by 15 mm as the legs come together.
+local function hip(bed, body, mesh)
     local y = belt[body]
-    local upper, lower = bed:reach(1, 0, y - 0.03, y + 0.03, 0.05), bed:reach(1, 0, y - 0.13, y - 0.04, 0.05)
-    return {math.max(upper, lower - 0.02) + 0.028, y, 0.012, cant = math.max(0, math.min(0.35, (lower - upper) / 0.12))}
+    bed:add(mesh)
+    local belted, cloth = bed:reach(1, 0, y - 0.02, y + 0.02, 0.04), bed:reach(1, 0, y - 0.13, y - 0.07, 0.04)
+    return {math.max(belted + 0.025, cloth + 0.020 - 0.015), y, 0.012}
 end
 
 local function strap(add, look, name, color, finish, keys)
     local part = add(name, Fabrics.texture, 18, color, keys, library(look.body))
     part.accent, part.variant, part.gear = 0x8f9492, finish, name
+    return part
 end
 
 function Straps.fit(look, add, parts, targets)
@@ -56,8 +59,7 @@ function Straps.fit(look, add, parts, targets)
         parts.seats.back = back(bed, look.body)
     end
     if needs:find("h") then
-        strap(add, look, "strapsBelt", leather, hide, keys)
-        parts.seats.hip = hip(bed, look.body)
+        parts.seats.hip = hip(bed, look.body, strap(add, look, "strapsBelt", leather, hide, keys).mesh)
     end
     targets.strapBed = nil
 end

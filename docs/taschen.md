@@ -32,7 +32,7 @@ Ausgeblendete Dinge bleiben im Zustand. [slots.lua](../games/linden/gear/slots.l
 
 ## Sitz und Bewegung
 
-- Die Gurte des Rucksacks und der Gürtel des Holsters sind Teile der Figur. Sie legen sich wie das [Geschirr von Thornbuckle](thornbuckle.md) über Haut, Hemd oder Jacke. [straps.lua](../games/linden/gear/straps.lua) misst dabei Rücken und Hüfte aus und setzt Rucksack und Holster darauf.
+- Die Gurte des Rucksacks und der Gürtel des Holsters sind Teile der Figur. Sie legen sich wie das [Geschirr von Thornbuckle](thornbuckle.md) über Haut, Hemd oder Jacke. [straps.lua](../games/linden/gear/straps.lua) misst dabei Rücken und Hüfte aus und setzt Rucksack und Holster darauf. Das Holster hängt gerade herunter und liegt mit der Schlaufe am fertigen Gürtel an.
 - Jeder Arm hält für sich. Mit Last hängt er fast gestreckt und schwingt schwächer. Flaschen und Becher umschließt die Hand vor dem Bauch, Burger und Kartons liegen auf der Handfläche. Die Vorbilder stehen in den [Gangreferenzen](gangreferenzen.md#tragen).
 - Ein gedämpftes Pendel lässt Taschen nachschwingen. An weiten Röcken lehnen sie außen an.
 - Auf Treppen beugt sich der Arm und hebt große Taschen über die Stufen. Koffer und Aktentasche neigen sich dabei mit der Steigung, Tüten hängen senkrecht.

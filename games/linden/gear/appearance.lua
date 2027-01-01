@@ -45,7 +45,7 @@ local function holster(renderer, motion, id, distance, weapon)
     local seat = motion.arms.gear.seats.hip
     if not seat or (distance or 0) > tiny then return end
     local x, y, z = unpack(seat)
-    Rotation.euler(local_, 0, pi, -seat.cant)
+    Rotation.euler(local_, 0, pi, 0)
     fixed(renderer, motion, Bags[id].model, "pelvis", x, y, z, local_, origin, 1, distance)
     if weapon == "pistol" and (distance or 0) < small then
         local u, v, w = Rotation.apply(local_, 0, -0.022, -0.058)
