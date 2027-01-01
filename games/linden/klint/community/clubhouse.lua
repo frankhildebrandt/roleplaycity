@@ -28,7 +28,8 @@ local function bottles(b)
     for i=0,79 do
         local row,column = math.floor(i/20),i%20
         if (i*7+row)%10<7 then
-            b:prop(sorts[(math.floor(column/4)+row)%3+1],3.38+column*0.15+(column>9 and 0.25 or 0),-7.3,i*37%360,0.98+row*0.48)
+            local x = 4+math.floor(column/10)*1.8+(column%10-4.5)*0.135
+            b:prop(sorts[(math.floor(column/4)+row)%3+1],x,-7.3,i*37%360,0.98+row*0.48)
         end
     end
 end
