@@ -88,7 +88,7 @@ local function wall(self,e)
     local barred = top+Masonry.sill
     local at,barrier = e.from,e.from
     for _,o in ipairs(openings(self,e)) do
-        local framed = Frames.around(o.door)
+        local framed = Frames.around(self,o)
         local edge = framed and Frames.lining or 0
         masonry(self,e,at,o.from-edge,self.y,top,true)
         masonry(self,e,o.from-edge,o.to+edge,o.high+edge,top)

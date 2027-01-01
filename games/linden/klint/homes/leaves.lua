@@ -24,11 +24,13 @@ function Leaves.tint(b,spec)
     elseif style=="terrace" then return M.lacquer+(class=="arm" and 0xd9d6cb or 0x3a4244) end
 end
 
--- Frames are matt like the skirting. Room doors are nearly as light as the walls, so their frame is a shade darker.
+-- Frames are matt like the skirting. Flat doors share their tone with it, doors of steel their paint. All others stand
+-- in the light joinery of the rooms, a shade darker than the leaves because the walls are nearly as light.
 function Leaves.frame(b,spec)
-    local tint = Leaves.tint(b,spec)
-    if spec.style=="service" then return tint end
-    return tint%0x1000000-(spec.style=="room" and 0x26282a or 0)
+    local style = spec.style
+    if style=="service" then return Leaves.tint(b,spec) end
+    if style=="flat" then return Leaves.tint(b,spec)%0x1000000 end
+    return rooms[spec.unit and spec.unit.category or b.category]-0x26282a
 end
 
 local function handle(g,x,h)
