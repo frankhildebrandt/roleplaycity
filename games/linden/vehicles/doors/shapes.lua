@@ -27,7 +27,7 @@ local function hinged(front, rear, x, panel, pane)
 end
 
 -- Cars with coachwork name their joints themselves, see coachwork/models. A narrow post stays between two doors. A
--- door with "slide" moves this far back.
+-- door with "slide" moves this far back, one with "wing" turns upwards by this angle.
 local function coach(s)
     local c, hull, list = s.coach, Body.hull(s), {}
     local belt = {c.belt, c.belt}
@@ -43,6 +43,7 @@ local function coach(s)
         list[i] = hinged(front, rear, s.stripeX - 0.05, panel(front, rear, c.sill, belt, c.inner[1]),
             pane({p[1] + from, p[2] + from}, {p[3] + to, p[4] + to}, belt, c.rail and top or c.lintel, c.inner[2], c.inner[3], true))
         if d.slide then list[i].way, list[i].turn = "slide", d.slide end
+        if d.wing then list[i].way, list[i].turn = "wing", d.wing end
     end
     return list
 end
@@ -53,14 +54,6 @@ local function open(s, inner)
     local cut = panel({front, front}, {rear, rear}, 0.318, {1.06, 1.06}, inner)
     cut.top = s.stripeY + 0.33
     return {hinged({front}, {rear}, s.stripeX - 0.05, cut)}
-end
-
-local function wing(s)
-    local front, rear, belt = {-0.74, -0.74}, {0.39, 0.39}, {0.806, 0.886}
-    local list = {hinged(front, rear, s.stripeX - 0.05, panel(front, rear, 0.19, belt, 0.72),
-        pane({-0.74, -0.15}, {0.35, 0.35}, belt, 1.25, 0.715, 0.64))}
-    list[1].way, list[1].turn = "wing", rad(58)
-    return list
 end
 
 local function lorry()
@@ -95,7 +88,7 @@ local builders = {
     lorry, bus,
     function(s) return open(s, 0.708) end,
     function(s) return open(s, 0.708) end,
-    [16] = wing, [17] = ambulance,
+    [16] = coach, [17] = ambulance,
 }
 
 -- The doors of every model: those on the left from front to rear, then the same ones on the right. The bus has only

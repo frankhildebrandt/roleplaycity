@@ -16,14 +16,14 @@ local function seam(shape, line, offset, sink)
     return {low = {at(shape.low), shape.low}, high = at(shape.belt - 0.02), edge = at(shape.belt), sink = sink}
 end
 
--- The rim of a wheel arch is round above the hub. Below it drops straight down, or away from the wheel where the
--- column above leans over it.
 -- A column halfway between a corner and the nearest arch follows the swelling of the wing.
 local function halfway(hull, sign, corner)
     local s = hull.shape
     return {low = {(corner + sign*(hull.axle + s.arch.radius)) / 2, s.low}, high = corner - sign*0.045, edge = corner - sign*0.045, sink = 0}
 end
 
+-- The rim of a wheel arch is round above the hub. Below it drops straight down, or away from the wheel where the
+-- column above leans over it.
 local function arch(list, hull, sign, from, to, pieces)
     local s = hull.shape
     local dip = math.asin((hull.hub - s.low) / s.arch.radius)
@@ -56,9 +56,16 @@ local function gap(list, s, near, from)
     return s.boot.front + 0.03
 end
 
+-- Two columns at the mouth of a channel lie behind each other. Between them one looks into the dark.
+local function mouth(list, s, from)
+    for _, z in ipairs({from, s.scoop.mouth, s.scoop.mouth + 1e-7}) do list[#list+1] = seam(s, {z, z}, 0, 0) end
+    list[#list-1].mouth = true
+    return s.scoop.mouth + 0.02
+end
+
 function Flank.columns(body)
     local hull, s, near, list = body.hull, body.shape, body.near, {}
-    Joint.insert(list, hull:across(-1, s.bonnet.front), near, function(u, sink) return upright(s, u, sink) end)
+    Joint.insert(list, hull:across(-1, s.bonnet.front), near and not s.bonnet.plain, function(u, sink) return upright(s, u, sink) end)
     local first, pieces = list[#list].high, body:steps(5, 2)
     for i = 1, pieces do list[#list+1] = upright(s, first + (hull.fore-first)*i/pieces) end
     list[#list+1] = halfway(hull, -1, hull.fore)
@@ -69,7 +76,7 @@ function Flank.columns(body)
         if i == 1 then
             Joint.insert(list, 0, near, function(x, sink) return seam(s, door.front, x, sink) end)
         end
-        local count = body:steps(4, 2)
+        local count = body:fine(4, 2)
         for k = 1, count-1 do
             local t = k/count
             list[#list+1] = seam(s, {door.front[1] + (door.rear[1]-door.front[1])*t,
@@ -82,6 +89,7 @@ function Flank.columns(body)
     end
     local from = s.doors[#s.doors].rear[2] + 0.03
     if s.bed then from = gap(list, s, near, from) end
+    if s.scoop then from = mouth(list, s, from) end
     arch(list, hull, 1, from, hull.aft - 0.1, body:steps(15, 8))
     if s.boot and not s.bed then
         snap(list, s.boot.heel)
@@ -91,6 +99,17 @@ function Flank.columns(body)
     local last = hull:across(1, hull.reach)
     for i = 0, pieces do list[#list+1] = upright(s, hull.aft + (last-hull.aft)*i/pieces) end
     return list
+end
+
+-- The rows of all columns follow both edges of the channel, so those stay sharp. From afar its upper edge stands for
+-- the crease as well.
+local function banks(body, z, fold, add, from)
+    local hull, s = body.hull, body.shape
+    local low, high = hull:banks(z)
+    low, high = (low-s.low) / (fold-s.low), (high-s.low) / (fold-s.low)
+    if body.near then add((from+low)/2) end
+    for _, v in ipairs(body.near and {0, 0.3*s.scoop.bed, 0.6*s.scoop.bed, s.scoop.bed, 1-s.scoop.lip, 1-0.5*s.scoop.lip, 1}
+        or {0, s.scoop.bed, 1}) do add(low + (high-low)*v) end
 end
 
 -- The heights at which a column crosses the joint below the doors, the crease and the top. Neighbours keep the same
@@ -109,10 +128,16 @@ local function heights(body, column)
             add(from + step[1]/(fold-s.low), column.door and step[2] or 0)
         end
     end
-    local count, last = body:steps(3, 1), 1 - 0.006/(fold-s.low)
-    for i = 1, count do add(from + (last-from)*i/count) end
+    local last = 1 - 0.006/(fold-s.low)
+    if s.scoop then banks(body, z, fold, add, from)
+    else
+        local count = body:steps(3, 1)
+        for i = 1, count-1 do add(from + (last-from)*i/count) end
+    end
+    if near or not s.scoop then add(last) end
     if near then rows[#rows+1] = {fold + 0.006} end
-    from, count = rows[#rows][1], body:steps(2, 1)
+    local count = body:fine(2, 1)
+    from = rows[#rows][1]
     for i = 1, count do rows[#rows+1] = {from + (high-from)*i/count} end
     return rows, high
 end
@@ -122,7 +147,12 @@ function Flank.lines(body)
     local s, hull, half = body.shape, body.hull, 0.008
     local function upright(z, x)
         local path = {}
-        for i, y in ipairs({s.sill, hull.crease(z[2]), s.belt - 0.02}) do
+        local places = {s.sill, hull.crease(z[2]), s.belt - 0.02}
+        if s.scoop then
+            local low, high = hull:banks(z[2])
+            places = {s.sill, low, low + (high-low)*s.scoop.bed, high, unpack(places, 2)}
+        end
+        for i, y in ipairs(places) do
             path[i] = {z[1] + (z[2]-z[1])*(y-s.sill)/(s.belt-s.sill), y}
         end
         Joint.ribbon(body, "wall", path, {-half, 0})
@@ -165,7 +195,11 @@ function Flank.build(body, columns)
         end
         rows[i] = row
     end
-    body:skin("wall", rows, function(_, k) return k < fold and liner or body.paint end)
+    local foot = body.shape.rocker and 3 + body:steps(#Joint.full, 0) or fold
+    body:skin("wall", rows, function(i, k)
+        if columns[i].mouth then return Joint.color end
+        return k < fold and liner or k < foot and body.plastic or body.paint
+    end)
 end
 
 -- The wells behind the arches keep daylight and mud out. They begin at the folded rim, and one sees them from the

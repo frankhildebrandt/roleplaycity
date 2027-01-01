@@ -76,15 +76,16 @@ end
 -- the outer end and one clear cover over everything.
 local function band(body, field)
     local s, floor = body.shape.headlamp, 0.05
-    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round})
+    local at = Ends.opening(body, -1, field, {corners = s.corners, radius = s.round, pieces = s.pieces})
+    local rim = s.dark and rubber or chrome
     local function fill(corners, depth, color) Ends.patch(body, -1, corners, depth, color) end
     if not body.near then
-        Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, chrome)
+        Ends.ring(body, -1, {at(0,0), at(0.01,0.004)}, rim)
         fill(inset(s.corners, 0.01), 0.004, black)
         for _, u in ipairs(s.units) do fill(Ends.box(u[1]-0.8*u[3], u[2]-0.8*u[3], u[1]+0.8*u[3], u[2]+0.8*u[3]), 0.001, tints.white) end
         return fill(s.amber, 0.001, tints.clear)
     end
-    Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, chrome)
+    Ends.ring(body, -1, {at(0,0), at(0.002,-0.003), at(0.006,-0.003), at(0.008,0.003)}, rim)
     Ends.ring(body, -1, {at(0.008,0.003), at(0.012,floor)}, black)
     fill(inset(s.corners, 0.008), floor, black)
     for _, unit in ipairs(s.units) do bowl(body, unit, floor) end

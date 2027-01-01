@@ -145,7 +145,7 @@ function Fittings.build(body, flank)
     handles(body)
     flap(body)
     vents(body)
-    if not body.shape.electric then exhaust(body) end
+    if not (body.shape.electric or body.shape.stern) then exhaust(body) end
 end
 
 return Fittings

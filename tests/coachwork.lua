@@ -66,6 +66,17 @@ local function closed(mesh, slack, axis, sign, u, v, place)
     assert(out > place - slack, ("The skin is %.3f m too deep at axis %d, %.3f %.3f"):format(place-out, axis, u, v))
 end
 
+local function within(field, x, y)
+    local a, b, c, d = unpack(field.corners)
+    return x < math.max(b[1], c[1]) + 0.01 and y > math.min(a[2], b[2]) - 0.01 and y < math.max(c[2], d[2]) + 0.01
+end
+
+-- The dark fields of an open tail and the diffuser below them.
+local function open(shape, x, y)
+    local s = shape.stern
+    return s and (x < s.diffuser.half + 0.01 and y < s.low + 0.01 or within(s.recess, x, y) or within(s.panel, x, y))
+end
+
 -- The lamps and the grille lie behind the metal around them.
 local function sunk(shape, x, y)
     local m = shape.mask
@@ -73,8 +84,9 @@ local function sunk(shape, x, y)
     local lamp, grille = shape.headlamp, shape.nosepiece.grille
     if lamp.radius then
         if (x-lamp.x)^2 + (y-lamp.y)^2 < (lamp.radius+0.01)^2 then return true end
+    elseif shape.snout and within(shape.snout.mouth, x, y) then return true
     elseif x > lamp.corners[1][1]-0.03 and y > lamp.corners[1][2]-0.01 and y < lamp.corners[3][2]+0.01 then return true end
-    return x < math.max(grille.half, grille.foot)+0.01 and y > grille.low-0.01 and y < grille.high+0.01
+    return grille and x < math.max(grille.half, grille.foot)+0.01 and y > grille.low-0.01 and y < grille.high+0.01
 end
 
 -- Uneven steps keep the rays off the corners of the mesh.
@@ -94,7 +106,7 @@ local function skin(mesh, slack, car)
             if y < hull.top(shape.front) and not sunk(shape, x, y) then
                 closed(mesh, slack, 3, -1, x, y, -hull:wall(hull:across(-1, x), y)[3])
             end
-            closed(mesh, slack, 3, 1, x, y, hull:wall(hull:across(1, x), y)[3])
+            if not open(shape, x, y) then closed(mesh, slack, 3, 1, x, y, hull:wall(hull:across(1, x), y)[3]) end
         end
         local function above(from, to, step, surface, deep)
             for z = from, to, step do closed(mesh, slack + (deep or 0), 2, 1, z, x, hull[surface](hull, x, z)[2]) end
@@ -168,7 +180,7 @@ local function fittings(mesh, car, mount)
         assert(p[2] == shape.low)
         if abs(p[3]) < car.axle - shape.arch.radius - 0.01 then
             near(1, 1, p[2] + 0.045, p[3], p[1], 0.01, "skirt")
-        elseif p[1] > 0.3 and p[1] < hull.flat - 0.05 then
+        elseif p[1] > 0.3 and p[1] < hull.flat - 0.05 and not (mount.diffuser and p[3] > 0) then
             near(3, p[3] < 0 and -1 or 1, p[1] + 0.001, p[2] + 0.045, p[3], 0.01, "skirt")
         end
     end

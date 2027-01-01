@@ -15,10 +15,10 @@ local function section(body)
             {-0.66,0.872, metal}, {-0.663,0.865, leather}, {-0.672,0.79, dark}, {-0.73,0.69, dark}, {-0.85,0.62}}
 end
 
--- Half the width of the cabin. Above the belt the pillars of the windscreen lean in.
+-- Half the width of the cabin. Above the belt or a low cowl the pillars of the windscreen lean in.
 local function room(body, y, z)
     local s, hull = body.shape, body.hull
-    if y < s.belt then return s.lining end
+    if y < math.min(s.belt, s.cabin.base) then return s.lining end
     local v, t = hull:locate(z, y)
     return math.min(s.lining, hull:at("house", v, t, 0.04)[1])
 end
@@ -91,7 +91,7 @@ end
 -- it steps forward in the middle and leaves low housings for them below the dashboard.
 local function footwell(body)
     local spec, s = body.spec, body.shape
-    local x, z, low, high = s.lining, 0.03 - spec.axle + spec.radius, spec.seatY + 0.2, s.belt - 0.03
+    local x, z, low, high = s.lining, 0.03 - spec.axle + spec.radius, spec.seatY + 0.2, math.min(s.belt, s.cabin.base) - 0.03
     local back = math.max(z, s.cabin.cowl + s.cabin.post)
     local ahead, rows = math.min(z, math.max(s.cabin.cowl + 0.03, spec.seatZ - 1.05)), {}
     local top = z > spec.seatZ - 0.73 and spec.seatY + 0.7 or high

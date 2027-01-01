@@ -30,7 +30,7 @@ local function skirt(hull)
     local s, points = hull.shape, {}
     local function add(u, gap)
         local b, y = s.bumper, s.low + close
-        local deep = b.face and b.low <= y and (u < b.front or u > b.rear)
+        local deep = b.face and b.low <= y and y <= b.high and (u < b.front or u > b.rear)
         local plastic = s.cladding and math.abs(u) < hull.axle - s.arch.radius + 1e-6 and -s.cladding.out
         local p = deep and Bumper.at(hull, u, y, b.tuck) or hull:at("wall", u, y, plastic)
         points[#points+1] = {p[1], s.low, p[3], gap = gap}
@@ -52,10 +52,11 @@ end
 return function(spec)
     local hull, s = Body.hull(spec), spec.coach
     local bumper = (s.bumper.low + s.bumper.high) / 2
-    local face = Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
+    local face = s.stern and hull:wall(hull:across(1, s.pipe[1]), s.pipe[2])[3] or Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
     local function arch(sign) return hull:wall(sign*hull.axle, hull.hub + s.arch.radius)[1] end
     return {
         edge = edge(hull), skirt = skirt(hull), arch = {arch(-1), arch(1)},
         bed = s.bed and hull:deck(0, s.bed.rear)[2] - s.bed.floor, ends = face + beyond - Tailpipe.reach, pipe = s.pipe,
+        diffuser = s.stern and hull:wall(hull:across(1, s.stern.diffuser.half), s.low)[1],
     }
 end

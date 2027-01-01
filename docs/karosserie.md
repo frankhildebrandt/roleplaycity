@@ -1,6 +1,6 @@
 # Karosseriebau
 
-Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Förde](../games/linden/vehicles/coachwork/models/foerde.lua) den Kombi dazu, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen und der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche.
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Förde](../games/linden/vehicles/coachwork/models/foerde.lua) den Kombi dazu, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen, der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche und der [Kliffwerk Orkan](../games/linden/vehicles/coachwork/models/orkan.lua) einen Supersportwagen mit Mittelmotor.
 
 ## Wie die Form entsteht
 
@@ -35,10 +35,11 @@ Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittl
 
 | Feld | Bedeutung |
 | --- | --- |
-| `arch` | Radius des Radausschnitts, Höhe und Breite der Ausstellung, Abstand der inneren Radhauswand vorn und hinten |
+| `arch` | Radius des Radausschnitts, Höhe und Breite der Ausstellung, Abstand der inneren Radhauswand vorn und hinten. `haunch` stellt die hinteren Kotflügel stärker aus als `flare` die vorderen |
 | `shoulder` | Wie stark das Blech über dem Falz zur Scheibe hin einzieht |
 | `ledge` | Breite der runden Kante zwischen Wand und Haube |
-| `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung |
+| `bonnet` | Vordere und hintere Breite der Haube, ihr Ende und ihre Wölbung. Mit `plain` reicht sie ohne Fuge bis an den Bug |
+| `dense` | Mehr Stützpunkte für stark geschwungene Flanken und Kotflügel. Die runde Kante folgt dann der Neigung der Haube |
 | `cabin.heel` | Wie weit der Bogen unter der hinteren Säule auf die Flanke und auf das Heck reicht |
 | `inner` | Ebene, bis zu der Türen ausgeschnitten werden: unter dem Gürtel, am Gürtel, am Dach |
 | `cabin.bend`, `roof.rim` | Eckradius der Kabine und Breite der runden Dachkante. Beide müssen gleich sein, sonst klafft innen ein Spalt am Dachhimmel |
@@ -80,13 +81,21 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | `rails`, `visor` | [Dachreling](../games/linden/vehicles/coachwork/rails.lua) und [Blende](../games/linden/vehicles/coachwork/visor.lua) über der Heckscheibe. Mit `rails.color` bekommt die Reling eine eigene Farbe |
 | `frames`, `roof.color` | Eigene Farbe für Türrahmen und Dach, die Akzentfarbe bleibt dann für die Reling |
 | `electric`, `twin` | Kein Auspuff, ein Endrohr auf jeder Seite. Der dritte Wert von `pipe` ist das Ende der Rohre, wenn sie unter der Stoßstange hervorschauen |
+| `snout` | Niedriger [Bug](../games/linden/vehicles/coachwork/snout.lua) ohne Grill: ein breiter Lufteinlass `mouth` mit Rippen und lackierten Stegen `strakes`, darüber die Lampen im Blech. `cut` ist die Höhe zwischen beiden, `split` der Beginn des Lampenfelds |
+| `stern` | Offenes [Heck](../games/linden/vehicles/coachwork/stern.lua) statt der Stoßstange: dunkles Band `recess` mit Leuchten, lackierte Leiste ab `bar`, Blende `panel` für Kennzeichen und Endrohre und unter `low` ein Diffusor. Seine Finnen stehen bei `fins` und enden vor den Ecken |
+| `scoop` | Kanal in der Flanke, der sich zum Lufteinlass hinter der Tür weitet: Beginn `from` mit Höhen `start`, Öffnung `mouth` von `low` bis `high`, Lage des Grunds `bed`, Breite der oberen Kante `lip` und Tiefe |
+| `vents` | Dunkle [Luftauslässe](../games/linden/vehicles/coachwork/vents.lua) mit Lamellen auf einer Fläche, je vier Ecken. Auf `deck` stehen die Ecken mit dem größeren Z am Schluss |
+| `engine` | [Motor](../games/linden/vehicles/coachwork/engine.lua) unter der Heckscheibe: Bodenhöhe, Mitte und Farbe |
+| `canopy`, `rocker` | Dunkle Farbe für Windlauf, Säulen und Dachholm der Kanzel. `rocker` färbt den Streifen unter den Türen wie `plastic` |
+| `doors[1].wing` | Die Tür schwingt um diesen Winkel nach oben |
+| `headlamp.dark`, `headlamp.pieces` | Schwarzer Lampengrund und Zahl der Stützpunkte je Kante. Felder nebeneinander brauchen an der Ecke dieselben |
 
 ## Andere Bauformen
 
-Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der lange Kombi, der Van und der Pick-up mit kurzer Kabine.
+Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der lange Kombi, der Van, der Pick-up mit kurzer Kabine und der flache Zweisitzer mit Mittelmotor.
 
-- **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. Die Ausstellung ist vorn und hinten noch gleich stark und reicht nicht über die Haube. Eine Front ohne Grill und Maske gibt es noch nicht.
-- **Runde Kotflügel und fallendes Dach:** `eaves` und `camber` tragen eine fallende Linie. Es fehlen Lampen, die oben im Kotflügel sitzen, eine Scheibe, die ins Heck ausläuft, und eine Motorklappe hinten.
+- **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. `arch.haunch` stellt die hinteren Kotflügel stärker aus, `snout` ersetzt Grill und Maske. Die Ausstellung reicht noch nicht über die Haube.
+- **Runde Kotflügel und fallendes Dach:** `eaves` und `camber` tragen eine fallende Linie. Es fehlen Lampen, die oben im Kotflügel sitzen, und eine Scheibe, die ins Heck ausläuft. Der Motor unter der Heckscheibe kommt aus `engine`.
 
 ### Vorbilder für die nächsten Modelle
 
@@ -95,6 +104,6 @@ Geplant sind Wagen mit eigener erfundener Marke und eigenem Logo, angelehnt an d
 | Gruppe | Vorbilder | Was dem Karosseriebau dafür noch fehlt |
 | --- | --- | --- |
 | Limousine | Audi A8 | nichts, siehe Sielwerk Vesper |
-| Frontmotor, langes Coupé | BMW M4, ältere Corvette | abwählbarer Grill, stärkere Ausstellung hinten |
+| Frontmotor, langes Coupé | BMW M4, ältere Corvette | Ausstellung über die Haube hinaus |
 | Heck- und Mittelmotor | Porsche 911, Porsche Cayman GTS | siehe runde Kotflügel und fallendes Dach |
-| Supersportwagen | McLaren F1, McLaren Senna, Ferrari 488 Pista, Noble M600, Bugatti Chiron, Koenigsegg Agera RS, Pagani Huayra Roadster, neue Corvette | Kabine weit vorn, Lufteinlässe in der Flanke, getrennte Kotflügel, offenes Heck mit Diffusor |
+| Supersportwagen | McLaren F1, McLaren Senna, Ferrari 488 Pista, Noble M600, Bugatti Chiron, Koenigsegg Agera RS, Pagani Huayra Roadster, neue Corvette | nichts, siehe Kliffwerk Orkan. Vom Blech getrennte Kotflügel gibt es nicht |

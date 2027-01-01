@@ -28,6 +28,12 @@ function Body:steps(near, far)
     return self.near and near or far
 end
 
+-- The same for a place where a body with "dense" curves needs more pieces.
+function Body:fine(near, far)
+    if not self.shape.dense then return self:steps(near, far) end
+    return self:steps(math.ceil(1.5*near), far)
+end
+
 -- Draw a surface over rows of places {a, b, sink, tint}. Joints turn dark by themselves.
 function Body:skin(surface, rows, color, back)
     local places = {}

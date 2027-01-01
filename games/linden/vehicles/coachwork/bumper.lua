@@ -68,7 +68,7 @@ end
 
 function Bumper.build(body)
     local profile, hull = section(body), body.hull
-    for sign = -1, 1, 2 do
+    for sign = -1, body.shape.stern and -1 or 1, 2 do
         local rows, list, skid = {}, stations(body, sign)
         for i, u in ipairs(list) do
             rows[i] = {}
