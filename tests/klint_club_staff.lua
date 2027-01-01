@@ -533,7 +533,7 @@ local function hospitality(post)
 end
 
 local bartenders,djs,outfits = Bartenders.new(),DJs.new(),{}
-assert(#bartenders==3 and #Fixtures.new().bartenders==3)
+assert(#bartenders==4 and #Fixtures.new().bartenders==4)
 for i,site in ipairs(Sites) do
     local set = bartenders[i]
     local code = set.actor.state.look

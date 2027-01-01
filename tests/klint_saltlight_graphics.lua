@@ -26,6 +26,8 @@ local function view(name,eye,aim,fov,hour)
     time = time+20
     scene:update(focus,{},time,true)
     for _=1,60 do
+        time = time+1/60
+        world.environment.seconds = time
         scene:render(focus,{},camera,time)
         window.finish()
     end
@@ -53,7 +55,7 @@ for _,light in ipairs({{"tag",13},{"abend",18},{"nacht",22}}) do
     operator("auftrag-"..label,{1141.17,31.72,12751.57},62,-12.1,hour)
     operator("auftrag-zwei-"..label,{1143.69,32.29,12749.62},120.4,-22,hour)
     club("ankunft-"..label,{-26,1.9,-3},{0,2.6,0.5},66,hour)
-    club("pool-"..label,{13.6,2.5,-3.2},{34,0.6,1.5},70,hour)
+    club("pool-"..label,{16,2.5,-7.2},{30,0.2,1.5},70,hour)
     club("bar-"..label,{10.9,2.4,-4.6},{3.5,1.6,-15},72,hour)
     club("buehne-"..label,{24,2.5,13.6},{25.2,2.4,31},68,hour)
     club("meer-"..label,{58,0.6,9},{20,2.4,-2},62,hour)
@@ -70,5 +72,5 @@ club("strand",{44,1.7,-24},{38,0.9,6},66,15)
 club("durchblick",{-4.6,2.3,0},{34,1,0},60,10)
 club("parken",{-49,2,-34.5},{-30,0.8,-66},70,15)
 club("pfad",{-22,1.9,-42},{-10,1.4,-18},66,15)
-club("nachbar",{-58,1.9,60},{20,3,36},66,15)
+club("nachbar",{-40,2,62},{20,3,34},66,15)
 club("dj",{27.8,3.2,33.6},{24.4,2.2,26},72,21)
