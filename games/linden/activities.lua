@@ -14,7 +14,7 @@ end
 
 function Acts.door(player, door)
     local state = player.state
-    if state.sitting or state.device or state.bed or state.ragdoll or state.carry or state.activity then return end
+    if state.sitting or state.device or state.bed or state.ragdoll or state.carry or state.activity or state.consume then return end
     local x, z = Interactions.handle(door)
     local yaw = player.yaw or math.atan2(player.x-x, player.z-z)
     local side = (x - player.x) * math.cos(yaw) - (z - player.z) * math.sin(yaw)

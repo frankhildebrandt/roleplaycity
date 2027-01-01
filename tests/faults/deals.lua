@@ -1,6 +1,7 @@
 local Aid = require("games.linden.aid")
 local Cells = require("games.linden.ground.cells")
 local Condition = require("games.linden.replication.condition")
+local Consume = require("games.linden.consume")
 local Damage = require("games.linden.vehicles.damage")
 local Dealers = require("games.linden.ownership.dealers")
 local Exhibits = require("games.linden.police.exhibits")
@@ -76,6 +77,7 @@ local function reset()
     for id, name in ipairs({"Mira", "Emil", "Ben", "Ida", "Nora"}) do
         local player = sim.players[id] or f:join(id, name)
         player.state.cuffs, player.opened, player.care, player.closet = nil, nil, nil, closets[id]
+        Consume.stop(sim.service, player)
         Wounds.cure(player)
         player.state.activity, player.state.influence = nil, nil
         if player.state.car then world.vehicles:leave(player) end
@@ -181,6 +183,13 @@ function deals.giveback()
     s:accepted(s.officer, "seize " .. s.ben.id .. " pocket pistol")
     local entry = sim.service.police.exhibits.list[1]
     return s.officer, "file giveback " .. entry.id
+end
+
+-- A meal that is nearly over. Its end belongs to the step of the simulation.
+function deals.drink()
+    s:change(s.ben, function(e) e.thirst = 3000 end)
+    f:action(s.ben, "use " .. Kit.at(s.ben.economy.pocket, "water"), "started")
+    return s.ben, nil, function() Consume.step(sim.service, s.ben, 60) end
 end
 
 require("tests.faults.services")(deals, s, trade)

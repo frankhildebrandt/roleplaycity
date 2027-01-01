@@ -2,6 +2,7 @@
 local Bags = require("games.linden.gear.bags")
 local Climbing = require("games.linden.climbing")
 local Goods = require("games.linden.gear.goods")
+local Servings = require("games.linden.consume.servings")
 local Slots = {}
 
 -- Positions in which neither a bag on the back nor one in the hand finds room.
@@ -17,8 +18,11 @@ function Slots.worn(state)
 end
 
 -- Devices, crates, weapons, cuffs and somebody who is being treated need the hand first, and so does a pole, which counts as
--- "raised". Bags that hang below the knee and long weapons have no room on a chair.
+-- "raised". Bags that hang below the knee and long weapons have no room on a chair. What somebody eats or drinks replaces
+-- the article in that hand.
 function Slots.held(state, side, raised)
+    local serving = state.consume and Servings.held(state, side)
+    if serving then return serving end
     local gear = state.gear
     local id = gear and gear[side]
     if not id or stowed(state) or state.depth or state.carry or state.tend or state.cuffs then return end

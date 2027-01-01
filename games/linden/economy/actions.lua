@@ -8,14 +8,16 @@ local Places = require("games.linden.economy.places")
 local Slots = require("games.linden.economy.slots")
 local Actions = {}
 
-function Actions.busy(player)
+-- With "riding" a seat beside the driver leaves the hands free.
+function Actions.busy(player, riding)
     local s = player.state
-    return s.car or s.carry or s.bed or s.ragdoll or s.activity or s.climb or s.lift or s.tend or s.cuffs
+    return s.car and not (riding and (s.seat or 1) > 1) or s.carry or s.bed or s.ragdoll or s.activity or s.climb
+        or s.lift or s.tend or s.cuffs
 end
 
-function Actions.handsBusy(player)
+function Actions.handsBusy(player, riding)
     local s = player.state
-    return Actions.busy(player) or s.device or player.call or (s.wave or 0) > 0
+    return Actions.busy(player, riding) or s.device or player.call or (s.wave or 0) > 0
 end
 
 -- The locker opens at the motel only.
@@ -60,7 +62,7 @@ local function handle(e, here, method, key, slot)
     return Needs.consume(e, bag, slot, method == "risk")
 end
 
--- Carry out one request on a draft. Returns the result, and the article as well if one was used up.
+-- Carry out one request on a draft. Returns the result, and the article with its bag and slot as well if one was used up.
 function Actions.apply(e, here, data)
     local counter, payment, quote, counts = data:match("^cart (%a+) (%a+) (%d+) (%d+)$")
     if counter then return Cart.checkout(e, here, counter, payment, quote, counts) end

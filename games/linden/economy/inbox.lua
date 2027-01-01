@@ -27,6 +27,11 @@ return function(inbox, data)
         inbox.keyRevision = tonumber(revision)
         return
     end
+    local ended = texts[data:match("^meal (%a+)$")]
+    if ended then
+        inbox.aidNote = {text = ended, untilTime = clock.now() + 3}
+        return
+    end
     local index, reply = data:match("^key ([0-8]) (.+)$")
     index = tonumber(index)
     local pending = inbox.shortcut
