@@ -117,6 +117,18 @@ function Shell.build(b,n)
     end
 end
 
+-- Painted lining on the room side of the piers and sills. The stone outside stays as it is.
+local function lining(k,a,c,sill,n,pitch)
+    local x,w = (a+c)/2,c-a
+    k:box(x,sill/2,-0.123,w,sill,0.02,0xdbd6c9)
+    k:box(x,0.088,-0.138,w,0.176,0.02,navy)
+    k:box(x,3.985,-0.146,w,0.47,0.02,0xdbd6c9)
+    for i=0,n do
+        k:box(a+i*pitch,2.1,-0.132,0.372,4.2,0.24,0xdbd6c9)
+        k:box(a+i*pitch,0.088,-0.134,0.388,0.176,0.256,navy)
+    end
+end
+
 -- Construct each bay around the glass. The main entry and intake are cut out of the bay grid.
 local function bays(k,a,c,high)
     local n = math.ceil((c-a)/4.3)
@@ -130,6 +142,7 @@ local function bays(k,a,c,high)
     if k.detail>1 then
         k:box((a+c)/2,(sill+3.75)/2,0,c-a,3.75-sill,0.09,M.glass+(lower and 0x30414a or 0x52636c))
     end
+    if k.detail<=1 then lining(k,a,c,sill,n,pitch) end
     for i=0,n do
         local x = a+i*pitch
         k:box(x,2.14,0,0.36,4.28,0.48,stone)

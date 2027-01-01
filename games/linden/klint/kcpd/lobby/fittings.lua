@@ -2,9 +2,11 @@ local M = require("games.linden.scenery.materials")
 local F = {
     smoked = M.pane+0x82949d,
     navy = 0x182d3e, brass = 0xb59961, oak = M.planks + 0x75513c,
-    chalk = M.plaster + 0xd5cfbe, steel = M.iron + 0x415159, light = 0x01ffebcc,
+    chalk = 0xdbd6c9, steel = 0x415159, light = 0x01ffebcc,
 }
 local height = 4.25
+-- Underside of the slab and of the panels hung below it.
+F.slab, F.ceiling = 4.222, 4.18
 local standard = {wall = F.chalk, trim = F.brass, panel = 0x455b62, base = F.navy}
 
 -- Skirting, panel, crash rail and plaster in the colours of the building.

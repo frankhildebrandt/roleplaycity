@@ -1,4 +1,7 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local E = require("games.linden.klint.kcpd.equipment")
+local Boards = require("games.linden.klint.fitout.boards")
+local Safety = require("games.linden.klint.fitout.safety")
 
 local function camera(b, x, z)
     b:post(x, 4.09, z, 0.39, 0.16, 0xd7d3c7, nil, 12)
@@ -74,8 +77,19 @@ local function desk(b)
     b:light(0,2.94,41,4.8,0xffdeb6,1.04)
 end
 
+-- Opposite the cells hang the cell list, the telephone and the bar that prisoners are fastened to.
+local function gallery(b)
+    b:part(E.bar,-15.4,0,40.11,0,3.6)
+    b:part(E.phone,-12.5,0,40.11,0)
+    b:part(Boards.status,-9.9,0,40.11,0,{w=2.3,h=1.1,color=F.navy,seed=7})
+    b:part(Safety.cabinet,-7.4,0,40.11,0)
+    b:part(Safety.callPoint,-6.9,0,40.11,0)
+    b:box(0,0.004,43.05,35.4,0.008,0.07,0xd9a441)
+end
+
 return function(b)
     require("games.linden.klint.kcpd.lobby.intake")(b)
     holding(b)
     desk(b)
+    gallery(b)
 end

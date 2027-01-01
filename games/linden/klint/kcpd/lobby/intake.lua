@@ -1,4 +1,8 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local E = require("games.linden.klint.kcpd.equipment")
+local Boards = require("games.linden.klint.fitout.boards")
+local Safety = require("games.linden.klint.fitout.safety")
+local Finish = require("games.linden.klint.kcpd.finish")
 local Acoustics = require("games.linden.klint.kcpd.lobby.acoustics")
 
 -- Counsel arrives from the interview corridor. Clients arrive from the cell gallery.
@@ -39,6 +43,43 @@ local function photograph(b)
     b:box(14.55,1.62,24.2,0.13,0.13,0.017,0x15354758)
     b:box(14.55,1.63,24.74,0.32,0.19,0.04,0x375364)
     F.lamp(b,14.55,22.64)
+    b:part(E.footprints,14.55,0.002,20.85,0)
+    for s=-1,1,2 do
+        b:part(E.softbox,14.7+s*1.2,0,24.3,180-s*18)
+        b:solid(14.7+s*1.2,1.1,24.3,0.3,2.2,0.3)
+    end
+    b:part(E.scanner,11.42,0,22.3,90)
+    b:solid(11.42,0.9,22.3,0.6,1.8,0.84)
+    b:part(Safety.gloves,11.09,0,23.3,90)
+    b:part(Boards.chart,11.09,0,24.1,90,{color=F.navy,seed=3})
+    b:part(Boards.chart,11.09,0,24.9,90,{color=0x7a3b32,seed=4})
+end
+
+-- Property is counted, bagged and shelved in front of its owner.
+local function property(b)
+    for i=0,8 do b:prop("polizei_schliessfach",5.2+i*0.59,20.52,0) end
+    b:part(Boards.cork,4.11,0,22,90,{w=1.4,h=0.9,seed=4})
+    b:prop("polizei_wartebank",4.66,23.86,90)
+    b:part(E.bar,4.1,0,23.86,90,1.7)
+    b:prop("polizei_schreibtisch",9.6,24,-90)
+    b:prop("kcpd_files",9.61,24.5,-90,0.77)
+    b:part(E.tray,9.56,0.77,23.95,-90)
+    b:part(E.tray,9.56,0.77,23.5,-84)
+    b:part(E.belongings,10.66,0,26.45,-90)
+    b:solid(10.66,1,26.45,0.46,2,2.2)
+    b:part(Safety.gloves,10.9,0,22.1,-90)
+    F.lamp(b,7.5,23.55)
+end
+
+-- Weapons stay outside custody. The crew finds its orders on the way in.
+local function corridor(b)
+    b:part(E.lockboxes,9.3,0,27.87,0)
+    b:part(Boards.cork,7.9,0,31.89,180,{w=1.8,h=1,seed=6})
+    b:part(Safety.cabinet,12.6,0,31.89,180)
+    for _,x in ipairs({7.5,14.5}) do F.lamp(b,x,29.88) end
+    F.lamp(b,16,36.4)
+    for _,r in ipairs({{4.1,20.1,10.9,27.66},{11.1,20.1,17.76,27.66},{4.1,27.86,17.76,31.9},{14.1,32.1,17.76,39.9}}) do Finish.ceiling(b,unpack(r)) end
+    for i=0,1 do Finish.ceiling(b,4.1+i*5,32.1,8.9+i*5,38.9) end
 end
 
 return function(b)
@@ -50,18 +91,11 @@ return function(b)
     F.partition(b,0,27.76,11,18,12.65,1.76,"steel","IDENTIFICATION")
     b:sign("PROPERTY",6.11,2.93,27.9,0.185,0)
     b:sign("IDENTIFICATION",12.65,2.93,27.9,0.171,0)
-    for i=0,8 do b:prop("polizei_schliessfach",5.2+i*0.59,20.52,0) end
-    b:prop("kcpd_notices",4.14,23.8,90,1.26)
-    b:prop("polizei_wartebank",4.66,23.86,90)
-    b:prop("polizei_schreibtisch",9.6,24,-90)
-    b:prop("kcpd_files",9.61,24.36,-90,0.77)
-    b:prop("kcpd_report",9.6,23.8,-90,0.77)
-    F.lamp(b,7.5,23.55)
+    property(b)
     photograph(b)
     counsel(b,4,1)
     counsel(b,9,2)
     F.partition(b,0,32,14,18,16,2.1,"bars","CUSTODY")
     b:prop("polizei_wartebank",17.25,36,-90)
-    for _,x in ipairs({7.5,14.5}) do F.lamp(b,x,29.88) end
-    F.lamp(b,16,36.4)
+    corridor(b)
 end
