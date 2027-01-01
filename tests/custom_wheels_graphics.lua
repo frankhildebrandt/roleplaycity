@@ -36,9 +36,23 @@ local function sheet(name, count, columns, build)
     window.finish()
 end
 
+-- Show the outer face, with the caliper in its place behind the arms.
+local function wheel(g, rim, colour)
+    Custom.wheel(g, rim, 0.325, 0, colour)
+    if not rim.solid then Custom.caliper(g, 0.325, rim.bore, rim.caliper) end
+    return 6.2, 0, 1.2, -0.059
+end
+
 sheet("felgen", #Custom.rims, 5, function(g, i, colour)
-    Custom.wheel(g, 0.325, 0, i, colour)
-    return i .. "  " .. Custom.rims[i], 7.46, 0, i%2 == 0 and -1.32 or 1.48, -0.059
+    return i .. "  " .. Custom.rims[i], wheel(g, Custom.rim(1, i), i > 1 and arg[3] and colour or nil)
+end)
+
+local models, kinds = require("games.linden.vehicles.catalog"), {}
+for kind, spec in ipairs(models) do
+    if not spec.cycle then kinds[#kinds+1] = kind end
+end
+sheet("serie", #kinds, 5, function(g, i)
+    return models[kinds[i]].name, wheel(g, Custom.rim(kinds[i], 1))
 end)
 
 local spec = {
