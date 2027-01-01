@@ -5,6 +5,9 @@ local Form = require("games.linden.klint.breakers.form")
 local elevation = require("games.linden.klint.breakers.elevation")
 local dwelling = require("games.linden.klint.breakers.dwelling")
 local Cladding = require("games.linden.klint.breakers.cladding")
+local Chimney = require("games.linden.klint.breakers.chimney")
+local Garage = require("games.linden.klint.breakers.garage")
+local flank = require("games.linden.klint.breakers.flank")
 local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
 
 -- A continuous reveal and slim vertical frames link the windows around both corners. A wooden field starts a new row of rooms.
@@ -93,13 +96,13 @@ local function masses(k,b,form)
 end
 
 -- Each composition has a different silhouette, structural spine and position of the sun deck.
--- The foundation ends below the floor of real rooms.
+-- The foundation ends below the floor of real rooms. On the cliff it is a tall wall of natural stone.
 return function(k,b)
     local w,d,p,form = b.w,b.d,b.palette,Form.of(b)
     local x,wing = form.wing.x,form.wing.w
     local lived = b.residents and k.detail<2
     local base = lived and 0.04 or 0.15
-    k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,p.stone)
+    k:box(0,(base-b.y-0.45)/2,0,w,b.y+base+0.45,d,b.y>0 and Chimney.masonry or p.stone)
     if lived then dwelling(k,b,form)
     elseif b.residents then elevation(k,b,form,x,wing,base)
     else masses(k,b,form) end
@@ -107,14 +110,15 @@ return function(k,b)
         local m = form[1]
         Kit.gable(k:at(m.x,Form.pitch,m.z),0,0,m.w+0.7,d-0.46,3.35,5.08,p.wood,M.roof+0x31363a)
     end
-    if form.pergola then pergola(k:at(0,Form.pitch,0),p,w,d/2) end
+    if form.pergola then
+        pergola(k:at(0,Form.pitch,0),p,w,d/2)
+        flank(k,b)
+    end
+    Chimney.draw(k,b)
     for _,m in ipairs(form.screens) do screen(k:at(m.x,m.level*Form.pitch,m.z),p,m.w,m.h) end
     if k.detail>1 then return end
     if not lived then entry(k:at(0,0,d/2-0.245),p,Form.entry) end
-    if b.garage then
-        k:box(x,1.52,d/2-0.19,wing,3,0.38,p.stone)
-        k:box(x,1.35,d/2+0.01,wing-0.34,2.53,0.046,p.metal)
-        for i=0,8 do k:box(x,0.25+i*0.272,d/2+0.05,wing-0.45,0.246,0.045,p.metal) end
+    if b.garage then Garage.draw(k,b,x,wing)
     else
         screen(k:at(x,0,d/2-0.18),p,wing*0.69,3.02)
     end
