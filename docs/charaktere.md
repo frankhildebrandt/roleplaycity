@@ -78,7 +78,7 @@ Der [Zustand](../engine/protocol.lua) einer Figur und die Anfrage zum Anlegen d�
 
 ## Lokale Profile
 
-Über **I → B** erreichst du [Geld und Inventar](wirtschaft.md). Der Server speichert beide Salden, die bisherige Gehaltszeit, deine Gegenstände, Taschen und Schlüssel sowie Hunger, Durst, Rausch und Erholung im selben Profil wie die Figur.
+Über **Tab** erreichst du [Geld und Inventar](wirtschaft.md). Der Server speichert beide Salden, die bisherige Gehaltszeit, deine Gegenstände, Taschen und Schlüssel sowie Hunger, Durst, Rausch und Erholung im selben Profil wie die Figur.
 
 Im [Online-Betrieb](betrieb.md) stellt der Server anhand des stabilen Discord-Pseudonyms den [Spielstand](../games/linden/character/save.lua) wieder her, auch nach einem Gerätewechsel. Er umfasst Name, Alter, Aussehen, Garderobe, angelegte Teile, Sprachreichweite, Blickrichtung, Position, Etage, Sitzplatz, Gehstil, [Tätowierungen](tattoo-studios.md), [Geld und Inventar](wirtschaft.md) und [Dienstkleidung](dienst.md). Wer im Auto oder Bett ausloggt, kehrt zu Fuß zurück. Der [Job](jobs.md) entscheidet beim erneuten Anmelden über das Recht auf die Uniform. Ist der Platz belegt oder nach einem Umbau verschwunden, sucht er eine freie Position. Blockiert eine neue Straßenfassade den letzten Standort, sucht der Server zuerst einen freien Platz vor dem Haus. Telefonnummer, Kontakte und Job liegen in der [Datenbank](betrieb.md#datenbank), Gespräche gelten für die Sitzung. Der Spielserver schreibt regelmäßig und bei regulärem Verlassen. Bei einem Absturz können einige Sekunden fehlen.
 
@@ -92,7 +92,7 @@ Die Antwort gehört zum Konto und gilt auch nach einem Neuanfang. Ohne [Datenban
 
 ### Einmaliger Neuanfang
 
-Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **I → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Kontakte und Gespräche enden. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.
+Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **P → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Kontakte und Gespräche enden. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.
 
 ## Darstellung und Bewegung
 

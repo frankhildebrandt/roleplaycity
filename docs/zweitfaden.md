@@ -1,6 +1,6 @@
 # Zweitfaden am Kanalweg
 
-Auf der [Inselkarte](insel.md#gebäude-auf-lindenholm) führt **Tab → Gebäude → Zweitfaden**
+Auf der [Inselkarte](insel.md#gebäude-auf-lindenholm) führt **M → Gebäude → Zweitfaden**
 vor die grüne Doppeltür. Zu Fuß geht es vom Lindenkai über die westliche Kanalbrücke.
 Folge der Klinkergasse am Schild mit der Garnrolle vorbei. Hinter den gestreiften
 Markisen stehen Schaufensterpuppen auf alten Schubladenpodesten.

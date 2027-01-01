@@ -14,7 +14,7 @@ Nach dem [Spielbuild](../README.md#aus-dem-quellcode-starten) im Projektordner s
 
 Die [Demo](../games/autohaus/init.lua) öffnet zwei lokale Fenster. Auf **B06 Ostend** schaut ihr zum Eingang. Mit **WASD** gehen, mit der rechten Maustaste umsehen, mit **C** die Perspektive wechseln. **E** setzt euch neben einem freien Platz hin und lässt euch wieder aufstehen. **Esc** schließt das aktive Fenster.
 
-Im normalen Spiel steht das Autohaus am **Osttor**. Du erreichst es über **Tab → Gebäude → Autohaus**. B06 bleibt frei. Die Demo ergänzt elf Kiefern. Beide Standorte nutzen [warmes Licht](../games/linden/placements/lamps.lua) an acht Ringleuchten.
+Im normalen Spiel steht das Autohaus am **Osttor**. Du erreichst es über **M → Gebäude → Autohaus**. B06 bleibt frei. Die Demo ergänzt elf Kiefern. Beide Standorte nutzen [warmes Licht](../games/linden/placements/lamps.lua) an acht Ringleuchten.
 
 ## Büro und WC
 

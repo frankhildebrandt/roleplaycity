@@ -99,7 +99,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "SELECT department, person FROM persons WHERE notes LIKE '%NAME%'"
 ```
 
-Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **I → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
+Für einen einmaligen Neuanfang eine normale Discord-Rolle `characterzurücksetzung` ohne Serverrechte anlegen. Ihre ID als `RPC_DISCORD_RESET_ROLE` in `/etc/roleplaycity/discord.env` hinterlegen. Ohne ID bleibt der Neuanfang aus. Nach Zuweisung ist die Rolle beim nächsten Beitritt oder nach der nächsten Mitgliedsprüfung sichtbar. Im Spiel **P → N → Neu erstellen** wählen. Nur **Figur ersetzen** verbraucht die Freigabe. Die Rolle kann danach entfernt werden. Die Verbrauchsmarke bleibt auch bei erneuter Vergabe im Profil.
 
 Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domain von RoleplayCity weiter. HTTPS und WebSocket verwenden Port 443. Nur `/deploy` landet beim Auslieferungsdienst auf `127.0.0.1:27781`. Die anderen Pfade gehen zum Zugangsdienst auf `127.0.0.1:27780`. UDP 27180 bleibt auf dem Server lokal. Ein direkt gestarteter LAN-Server bietet diese Zugangskontrolle nicht. Weitere Details zur Sprache stehen in der [Architektur](architektur.md#öffentlicher-zugang).
 

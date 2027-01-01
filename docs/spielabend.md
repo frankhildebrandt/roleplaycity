@@ -22,7 +22,7 @@ bleiben unverändert.
    Türmitte ausrichten, mit **W** folgen und den freien Stuhl nehmen.
    Türen öffnen automatisch oder mit **E**. Mit **E** wieder aufstehen.
    An der Kasse gibt es Croissant und Cappuccino.
-3. **Tab → Orte → Südhafen → Enter**. Zur Schranke laufen, landseitig mit
+3. **M → Orte → Südhafen → Enter**. Zur Schranke laufen, landseitig mit
    **E** nach **Mist Wharf** übersetzen. Am Halteschild öffnet **N** oder
    **Steuerkreuz rechts** den Busplan. Mit **← →** die Linie und **↑ ↓**
    das Ziel wählen. **Enter** oder **A** bestätigt, **Esc** oder **B** schließt.

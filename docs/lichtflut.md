@@ -1,6 +1,6 @@
 # Lichtflut am Oststrand
 
-Das Musik- und Filmstudio liegt an der Seestraße gegenüber dem Motel. Wähle **Tab → Gebäude → Lichtflut** und geh auf die Doppeltür unter dem Wellenschild zu. Sie öffnet sich automatisch. Die Raumübersicht hängt links am Empfang. Mit **E** bedienst du die elf Schiebetüren von beiden Seiten, setzt dich auf einen der 25 Plätze oder stehst wieder auf.
+Das Musik- und Filmstudio liegt an der Seestraße gegenüber dem Motel. Wähle **M → Gebäude → Lichtflut** und geh auf die Doppeltür unter dem Wellenschild zu. Sie öffnet sich automatisch. Die Raumübersicht hängt links am Empfang. Mit **E** bedienst du die elf Schiebetüren von beiden Seiten, setzt dich auf einen der 25 Plätze oder stehst wieder auf.
 
 | Weg vom Empfang | Räume |
 | --- | --- |
