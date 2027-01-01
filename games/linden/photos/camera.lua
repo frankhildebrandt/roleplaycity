@@ -1,3 +1,4 @@
+local Optics = require("games.linden.photos.optics")
 local Water = require("games.linden.island.water")
 local Camera = {}
 Camera.__index = Camera
@@ -29,7 +30,8 @@ function Camera:aim()
     self.target = {x=eye.x + sin(yaw)*cos(pitch), y=eye.y - sin(pitch), z=eye.z - cos(yaw)*cos(pitch)}
 end
 
-function Camera:control(source, dt)
+-- Every step of the wheel changes the focal length by the same factor. A busy wheel belongs to something else.
+function Camera:control(source, dt, busy)
     dt = min(dt, 0.1)
     local fine = input.down(string.byte("C"))
     local drag = source:drag()
@@ -43,7 +45,12 @@ function Camera:control(source, dt)
     self.roll = self.roll + math.rad(fine and 8 or 48)*bank*dt
     if input.pressed(string.byte("X")) then self.roll = 0 end
     if math.abs(self.roll) > math.pi then self.roll = (self.roll+math.pi) % (2*math.pi)-math.pi end
-    self.fov = clamp(self.fov - input.wheel()*(fine and 0.5 or 3), 10, 100)
+    local turned = busy and 0 or input.wheel()
+    if turned ~= 0 then
+        local share = Optics.crop(window.size())
+        local focal = Optics.focal(self.fov, share) * (fine and 1.01 or 1.07)^turned
+        self.fov = Optics.fov(clamp(focal, 10, 200), share)
+    end
 
     local forward = axis(string.byte("W"),string.byte("S"))
     local right = axis(string.byte("D"),string.byte("A"))

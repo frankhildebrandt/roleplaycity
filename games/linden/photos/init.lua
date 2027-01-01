@@ -1,13 +1,18 @@
 local Camera = require("games.linden.photos.camera")
+local Controls = require("games.linden.photos.controls")
 local Draw = require("games.linden.photos.draw")
 local Exposure = require("games.linden.photos.exposure")
+local Focus = require("games.linden.photos.focus")
 local Layout = require("games.linden.photos.layout")
+local Print = require("games.linden.photos.print")
+local Settings = require("games.linden.photos.settings")
 local quality = require("games.linden.photos.quality")
 local Photo = {}
 Photo.__index = Photo
 
 function Photo.new(fonts)
-    return setmetatable({fonts=fonts, size=3, ultra=true, factor=4, hide=false}, Photo)
+    return setmetatable({fonts=fonts, size=3, ultra=true, factor=4, hide=false,
+                         settings=Settings.new(), field=Settings.fields.stop.index}, Photo)
 end
 
 function Photo:shareable(session)
@@ -37,6 +42,7 @@ end
 function Photo:close(client)
     restore(self, client)
     self.mode, self.shot, self.message, self.reviewed, self.camera = nil, nil, nil, nil, nil
+    self.print, self.aim = nil, nil
 end
 
 local function notify(self, text)
@@ -139,9 +145,12 @@ function Photo:control(client, dt)
     if pressed(key.escape) or pressed(key.f6) then
         self:act(client,self.mode=="confirm" and "back" or "close")
     elseif not self.shot and not self.pending then
-        if input.clicked(0) then self:act(client,Layout.click(self.mode,input.position()))
+        local x, y = input.position()
+        local ready = self.mode=="finder" and self.camera and self.print
+        if input.clicked(0) then
+            if not ready or not Controls.click(self, x, y) then self:act(client,Layout.click(self.mode,x,y)) end
         elseif self.mode=="finder" then
-            if self.camera then self.camera:control(client.camera, dt) end
+            if ready then self.camera:control(client.camera, dt, Controls.update(self)) end
             if pressed(key.enter) or pressed(key.f12) then self:act(client,"shutter")
             elseif pressed(string.byte("H")) then self:act(client,"hide")
             elseif pressed(string.byte("U")) then self:act(client,"ultra")
@@ -176,15 +185,36 @@ function Photo:prepare(client, player)
         end
         client.scene.photoCamera = self.camera
         client.scene.hidden = self.hide and player.id or nil
+        if not client.scene.still then
+            self.print = Print.new(self.settings, client.scene, self.camera, player.id)
+            self.print:frame(client.scene.renderer, self.camera, self.settings.peaking and not self.shot)
+            if self.aim then client.scene.renderer:aimRange(self.aim.x, self.aim.y) end
+        end
     end
     if self.shot then
-        Exposure.prepare(self.shot, client)
-        return not self.shot.quick
+        Exposure.prepare(self.shot, client, self.camera and self.print and self.print.developed and self.print or nil)
+        return not self.shot.quick and not self.shot.ready
     end
 end
 
-function Photo:expose()
-    if self.shot then Exposure.expose(self.shot) end
+-- Whether the picture collects many frames, which only the graphics card of Ultra can do.
+function Photo:sampled()
+    return self.ultra and window.photoTarget ~= nil
+end
+
+-- The frame is drawn, so the camera learns what lies below the chosen point.
+local function aimed(self, client)
+    if self.aim then
+        local own = client.session.id
+        self.settings.focus, self.aim = Focus.pick(client.scene, self.camera, self.aim, own), nil
+        self.field = Settings.fields.focus.index
+    end
+    self.print:mark(client.scene.renderer)
+end
+
+function Photo:expose(client)
+    if self.shot then Exposure.expose(self.shot)
+    elseif self.mode=="finder" and self.print then aimed(self, client) end
 end
 
 function Photo:finish(client)
