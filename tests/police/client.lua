@@ -129,6 +129,13 @@ hud:launch("police", look(officer))
 press(string.byte("Y"))
 assert(not hud.counter and not hud.device)
 
+-- A notice without an app of its own leads to the home screen of the phone.
+local reader = setmetatable({dispatch = function() end, map = hud.map, notifications = true}, Hud)
+reader.alert = {title = "Werkstatt", body = "Halte zuerst an.", at = clock.now()}
+reader:launch("phone", look(officer))
+assert(reader.device == "phone" and reader.app == "home")
+reader:dismiss(true)
+
 -- Every sentence of the server has an answer on the screen.
 local Police = require("games.linden.police.inbox")
 for _, reason in ipairs({"far", "person", "running", "armed", "invalid", "rights", "cuffs", "gone", "room", "error", "car", "moving",
