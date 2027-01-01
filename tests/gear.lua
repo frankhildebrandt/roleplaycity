@@ -21,7 +21,8 @@ for _, id in ipairs(kinds) do
     assert(not Bags[id].slack or exists(Bags[id].slack), "Missing loose straps of " .. id)
 end
 for _, good in ipairs(Catalogue) do
-    local shown = Goods(good.id)
+    local shown = Bags[good.id] or Goods(good.id)
+    assert((good.rank ~= nil) == (Bags[good.id] ~= nil), good.id .. " is a bag on one side only")
     assert(shown ~= Goods("unknown"), good.id .. " has no shape of its own")
     assert(shown.weapon or shown.form or exists(shown.model), good.id .. " cannot be drawn")
 end
@@ -105,6 +106,29 @@ for i = -2, 2 do
     local x, y = placed(edge, i * 0.11, 0, 0)
     assert(y > (x > 0.05 and 0.15 or 0) - 0.02, "A bag does not sink into a step")
 end
+
+-- On a flight a small bag moves to the middle of a tread and stands there. Where only a slope is known, a bag lies on
+-- the edges of the treads.
+local function step(_, z) return 0.17 * math.ceil(-z / 0.29) end
+for _, z in ipairs({-1, -1.1, -1.2, -1.3}) do
+    local row = Ground.place(Bags.food, {id = "food", x = 0, y = 0, z = z, yaw = 0}, step)
+    for _, half in ipairs({-0.05, 0.05}) do
+        local _, y, depth = placed(row, 0, 0, half)
+        assert(math.abs(y - step(0, depth)) < 1e-6 and math.abs(depth - z) < 0.25, "A small bag stands on one tread")
+    end
+end
+for turn = 0, 1.5, 0.25 do
+    local function across(x, z) return step(0, x * math.sin(turn) + z * math.cos(turn)) end
+    local row = Ground.place(Bags.suitcase, {id = "suitcase", x = 0, y = 0, z = 0, yaw = turn + 0.6}, across)
+    local _, low = placed(row, -0.35, 0.14, -0.28)
+    local _, other = placed(row, 0.35, 0.14, -0.28)
+    assert(math.abs(low - other) < 1e-6, "A suitcase stands across the flight")
+end
+local smooth = Ground.place(Bags.suitcase, {id = "suitcase", x = 0, y = 0, z = 0, yaw = 0, floor = 3}, function(_, z)
+    return -0.58 * z
+end)
+local _, lowest = placed(smooth, 0, 0, 0)
+assert(lowest > 0.05 and lowest < 0.1, "A suitcase lies on the edges of a stair")
 local empty = Ground.place(Bags.food, {id = "food", x = 0, y = 7, z = 0, yaw = 0}, function() end)
 assert(math.abs(empty[2] - 7) < 1e-6, "Without ground a bag keeps its own height")
 

@@ -193,6 +193,7 @@ if arg[2] == "packages" then return require("tests.packages.graphics")(client, G
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
+if arg[2] == "ground" then return require("tests.ground_graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end
 if arg[2] == "hems" then return require("tests.hems_graphics")(client.scene.renderer) end
@@ -227,6 +228,7 @@ if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
+if arg[2] == "taschenorte" then return require("tests.gear_places")(client, Game) end
 if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

@@ -9,7 +9,7 @@ Klicke einen Reiter an oder wechsle mit **Tab** oder **← / →**. Wähle eine 
 | Reiter | Wirkung auf die eigene Figur |
 | --- | --- |
 | Sitzung | Unsterblichkeit, Fliegen, Noclip und Debuganzeige umschalten oder Position und Kamera kopieren |
-| Inventar | Einen Katalogartikel hinzufügen. Die regulären Gewichts-, Platz- und Besitzgrenzen gelten auch hier. Rucksack und Fachschlüssel gibt es jeweils einmal. |
+| Inventar | Einen Katalogartikel hinzufügen. Die regulären Gewichts-, Platz- und Besitzgrenzen gelten auch hier. Den Fachschlüssel gibt es einmal. Taschen landen an ihrem Trageort oder in einer freien Hand. |
 | Geld | Betrag in EUR ohne Tausenderpunkte tippen oder eine Vorgabe wählen. Ein Klick ins Eingabefeld leert es. Den neuen Bargeldbestand prüfen und **Gutschreiben** drücken. Pro Buchung sind 0,01 bis 10.000,00 EUR erlaubt. |
 | Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. Am Steuer erscheint stattdessen die **Drosselung bei 280 km/h** für diesen Wagen. |
 | Lua | In der [Werkstatt](lua-pakete.md) mit **M** den lokalen MCP verbinden. Mit **R** eine Vorschau verwerfen oder die getestete Fassung in zwei Schritten für alle freigeben. |

@@ -1,4 +1,6 @@
+local Bags = require("games.linden.economy.bags")
 local Fixture = require("tests.economy.fixture")
+local Kit = require("tests.luggage")
 local Inventory = require("games.linden.economy.ui")
 local Needs = require("games.linden.economy.needs")
 local Record = require("games.linden.economy.record")
@@ -31,7 +33,7 @@ return function(client, game)
     me.x, me.z, peer.x, peer.z = 0, 5, 1, 5
     f:send(me, "offer 2")
     f:send(peer, "agree " .. me.number)
-    local session = {game = game, managed = true, id = 1, count = 1, players = {me}, inbox = inbox}
+    local session = {game = game, managed = true, id = 1, count = 1, players = {me}, inbox = inbox, world = f.sim.world}
     session.profile = game.characters.parse(game.characters.packet(me, "ready"))
     function session:action(action) f:send(me, action:sub(5)) end
     client.session = session
@@ -98,16 +100,19 @@ return function(client, game)
         assert(not ui.page.full)
         draw("checkout")
         ui:select(4)
-        ui.cart = {apple = 8}
+        ui.cart = {apple = 8, water = 8, bread = 8}
         Shop.press(ui, ui:layout().review)
         assert(ui.page.full)
         draw("full")
         ui.cart = {}
         ui:select(1)
         draw("start")
-        e.pocket = {water = 1, apple = 2, bread = 1, pastry = 1}
-        e.pack = {coffee = 1, stew = 1, beer = 1, spirit = 1, spark = 1, tide = 3}
-        e.locker = {apple = 3, beer = 4, haze = 2}
+        e.pocket = Kit.fill("pocket", {water = 1, apple = 2, bread = 1, pastry = 1, smokespindle = 1})
+        local pack = Kit.pack(e, {coffee = 1, stew = 1, beer = 1, spirit = 1, spark = 1, tide = 3, moewenrot = 1, shopping = 1})
+        Kit.wear(e, "hip", Kit.fill("holster", {pistol = 1}))
+        Kit.wear(e, "left", Kit.fill("suitcase", {bread = 2, knife = 1}))
+        Kit.wear(e, "right", Bags.article("coffee"))
+        e.locker = Kit.fill("locker", {apple = 3, beer = 4, haze = 2, sports = 1})
         e.quick = {"water", "bread", "apple", [5] = "coffee", [6] = "pastry", [8] = "stew"}
         view()
         draw("bag")
@@ -121,28 +126,40 @@ return function(client, game)
         draw("warning")
         inbox.warning = nil
         l = ui:layout()
-        drag(l.pack[1], l.quick[4], "bind")
-        drag(l.pocket[1], l.pack[6], "fit")
-        drag(l.pocket[1], l.pocket[8], "blocked")
-        mouse, button = l.pocket[4], 1
+        drag(l.slots[1], l.quick[4], "bind")
+        drag(l.slots[1], l.places.back, "stow")
+        drag(l.slots[1], l.places.hip, "blocked")
+        mouse, button = l.slots[1], 1
         ui:control()
         assert(ui.menu)
         draw("menu")
         mouse, button, ui.menu = nil, nil, nil
+        ui:look({key = pack.key})
+        draw("pack")
+        ui:select(1)
+        ui:look({key = Kit.worn(e, "left").key})
+        draw("suitcase")
+        local function lie(id, x, z, goods)
+            local bag = Kit.fill(id, goods)
+            assert(not f.sim.service.ground:book(me, e, bag.key, {x = x, z = z, yaw = .4, floor = 0}, bag))
+            return bag.key
+        end
+        local found = lie("sports", me.x - .6, me.z + .5, {water = 2, bat = 1, apple = 8})
+        lie("food", me.x + .5, me.z + .6, {burger = 1, cola = 1})
+        f.sim.service:look()
+        view()
+        ui:look({key = found, kind = "ground"})
+        editor:sync(session)
+        assert(ui.container == found)
+        draw("ground")
+        drag(ui:layout().slots[1], ui:layout().places.pocket, "take")
         f:visit(me, "motel")
         view()
-        ui:select(1)
+        ui.container = "locker"
         draw("locker")
-        e.pocket = {apple = 7, pastry = 3}
-        view()
-        draw("legacy")
-        e.pocket = {apple = 8}
-        e.pack = {water = 6}
-        e.quick = {"water", [3] = "apple"}
         f:visit(me, "shop")
         view()
         ui:select(1)
-        draw("capacity")
         ui:select(2)
         ui.recipient, ui.verb, ui.amount = inbox.contacts[peer.number], "wire", "28,45"
         ui:open("review")

@@ -13,7 +13,7 @@ local function scatter(client, list)
         local eye = client.camera
         for _, item in ipairs(list) do
             local distance = math.sqrt((item.x - (eye.lastX or 0))^2 + (item.z - (eye.lastZ or 0))^2)
-            Appearance.dropped(renderer, item, item.height, distance)
+            if renderer:visible(item.x, item.y + 0.3, item.z, 0.6) then Appearance.lying(renderer, item, item.height, distance) end
         end
         return people(self, renderer, ...)
     end

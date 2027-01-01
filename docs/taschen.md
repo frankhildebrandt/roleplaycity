@@ -4,24 +4,17 @@ Die Dateien unter [games/linden/gear](../games/linden/gear) zeichnen getragene, 
 
 ## Aufruf
 
-Der Zustand einer Figur enthält `gear = {back = id, hip = id, left = id, right = id}`. Leere Plätze fehlen.
-
-| Kennung | Gegenstand | Platz |
-| --- | --- | --- |
-| `pack` | Rucksack | `back` |
-| `holster` | Waffenholster | `hip` |
-| `suitcase`, `briefcase`, `sports`, `shopping`, `food` | Koffer, Aktentasche, Sporttasche, Einkaufstüte, Lebensmitteltüte | `left` oder `right` |
-| Artikel aus [goods.lua](../games/linden/economy/goods.lua) | Flasche, Becher, Burger und so weiter | `left` oder `right` |
+[gear/init.lua](../games/linden/gear/init.lua) trägt in `state.gear = {back = id, hip = id, left = id, right = id}` ein, was eine Figur an den vier Plätzen trägt. Leere Plätze fehlen. Die Maße und Preise der Taschen stehen in [luggage.lua](../games/linden/economy/luggage.lua), ihre Modelle und Griffe in [bags.lua](../games/linden/gear/bags.lua).
 
 [appearance.lua](../games/linden/gear/appearance.lua) hat zwei Funktionen:
 
 ```lua
-Appearance.worn(renderer, avatar, state, distance, weapon)
-Appearance.dropped(renderer, item, height, distance)
+Appearance.wear(renderer, pose, motion, look, state, distance)
+Appearance.lying(renderer, spot, height, distance)
 ```
 
-- `worn` läuft schon in `Avatar:draw`. Es liest `player.state.gear` und für das Holster `player.state.holstered`. Nur bei `"pistol"` steckt eine Waffe darin.
-- `dropped` zeichnet `item = {id, x, y, z, yaw}`. `height(x, z)` liefert den Boden derselben Etage, etwa aus `Levels.view(world, floor)`. Gib in jedem Bild dieselbe Tabelle weiter, solange die Tasche liegt. An ihr hängt die berechnete Lage.
+- `wear` läuft in `Avatar:draw`. Nennt `state.holstered` die Pistole, steckt sie im Holster. Der Server überträgt dieses Feld noch nicht, das Holster ist deshalb im Spiel leer.
+- `lying` ruft [belongings.lua](../games/linden/ground/belongings.lua) für jede Tasche am Boden auf. `spot` ist `{id, x, z, yaw, floor}` und bleibt dieselbe Tabelle, solange die Tasche liegt, denn an ihr hängt die berechnete Lage. `height(x, z)` liefert den gezeichneten Boden derselben Etage.
 
 ## Was wann zu sehen ist
 
@@ -43,7 +36,7 @@ Ausgeblendete Dinge bleiben im Zustand. [slots.lua](../games/linden/gear/slots.l
 - Jeder Arm hält für sich. Mit Last hängt er fast gestreckt und schwingt schwächer. Flaschen und Becher umschließt die Hand vor dem Bauch, Burger und Kartons liegen auf der Handfläche. Die Vorbilder stehen in den [Gangreferenzen](gangreferenzen.md#tragen).
 - Ein gedämpftes Pendel lässt Taschen nachschwingen. An weiten Röcken lehnen sie außen an.
 - Auf Treppen beugt sich der Arm und hebt große Taschen über die Stufen. Koffer und Aktentasche neigen sich dabei mit der Steigung, Tüten hängen senkrecht.
-- Auf dem Boden richtet sich eine Tasche nach 25 Höhenpunkten unter ihr. Ab rund 12 Grad Gefälle kippen schmale Taschen auf die Seite.
+- Auf dem Boden richtet sich eine Tasche nach 25 Höhenpunkten unter ihr. Auf einer Treppe rückt sie auf die nächste Stufe und dreht sich quer, wenn sie sonst nicht darauf passt. An anderen Stellen kippen schmale Taschen ab rund 12 Grad Gefälle auf die Seite.
 
 ## Modelle bauen
 
@@ -64,7 +57,8 @@ python -B scripts/characters/gear/build.py        # Gurte beider Körper
 ./build/roleplaycity check3d taschen gang 11 0.9 "1 back=pack left=suitcase;2 right=shopping" "1.57" film1.4
 ./build/roleplaycity check3d taschenwelt bilder
 ./build/roleplaycity check3d taschenwelt zeit
+./build/roleplaycity check3d taschenorte
 ```
 
-Die Bilder landen unter `build/`. `zeit` vergleicht in einem Lauf dieselbe Szene ohne Taschen, mit 48 beladenen Figuren und mit 140 zusätzlichen Taschen am Boden.
+Die Bilder landen unter `build/`. `taschenorte` legt alle Taschen über das echte Inventar auf Gehweg, Gras, Straße und Treppe ab. `zeit` vergleicht in einem Lauf dieselbe Szene ohne Taschen, mit 48 beladenen Figuren und mit 140 zusätzlichen Taschen am Boden.
 

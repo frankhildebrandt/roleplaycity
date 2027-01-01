@@ -1,5 +1,5 @@
 local Goods = require("games.linden.economy.goods")
-local Bags = require("games.linden.economy.bags")
+local Luggage = require("games.linden.economy.luggage")
 local Items = require("games.linden.economy.ui.items")
 local vehicles = require("games.linden.vehicles.catalog")
 local Catalog = {
@@ -13,14 +13,10 @@ for _, good in ipairs(Goods) do
         id = good.id, title = good.name, detail = Items.describe(good), value = good.grams .. " g",
     }
 end
-for _, id in ipairs({"pack", "locker"}) do
-    local bag = Bags[id]
-    Catalog.goods[#Catalog.goods+1] = {
-        id = id, title = id == "pack" and bag.name or "Fachschlüssel",
-        detail = id == "pack" and "Zusätzlicher Stauraum" or "Schließfach am Motel",
-        value = (bag.columns * 2) .. " Felder",
-    }
-end
+Catalog.goods[#Catalog.goods+1] = {
+    id = "locker", title = "Fachschlüssel", detail = "Schließfach am Motel",
+    value = Luggage.locker.columns * Luggage.locker.rows .. " Felder",
+}
 for i, spec in ipairs(vehicles) do
     Catalog.cars[i] = {
         id = i, title = spec.name, detail = spec.category,

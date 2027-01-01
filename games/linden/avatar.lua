@@ -87,8 +87,9 @@ local function dress(self, player, look)
     local skirt = self.parts[self.parts.skirt]
     self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
                              skirt and skirt.mesh:short())
-    self.motion.arms.gear.skirt = skirt and skirt.mesh:flare() or 0
-    self.motion.flex = Hair.flex(look) * (self.parts.seats and self.parts.seats.back and packed or 1)
+    local hold = self.motion.arms.gear
+    hold.skirt, hold.seats = skirt and skirt.mesh:flare() or 0, self.parts.seats or {}
+    self.motion.flex = Hair.flex(look) * (hold.seats.back and packed or 1)
     self.straps = {}
     for i, part in ipairs(self.parts) do self.straps[part.gear or ""] = i end
     local slot = self.parts.skirt and self.motion.skirt
@@ -235,7 +236,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
     motion.arms.armed:draw(renderer)
-    Appearance.worn(renderer, self, player.state, distance, player.state.holstered)
+    if player.state.gear then Appearance.wear(renderer, self.pose, motion, self.look, player.state, distance) end
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.

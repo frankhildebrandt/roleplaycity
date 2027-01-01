@@ -2,6 +2,7 @@ if not ... then
     package.path = "./?.lua;./?/init.lua;" .. package.path
     clock = clock or {now = os.clock, unix = os.time}
 end
+local Kit = require("tests.luggage")
 local Cart = require("games.linden.economy.cart")
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
@@ -82,7 +83,7 @@ local function visit(site, route)
         local e = f:action(p, order, "bought")
         assert(inbox.economy.here == site.id and Record.encode(e) == Record.encode(p.economy))
         assert(f.store:read(p.name) == Game.profile.encode(p))
-        assert(e.revision == old.revision+1 and e.pocket[id] == (old.pocket[id] or 0)+1)
+        assert(e.revision == old.revision+1 and Kit.count(e.pocket, id) == Kit.count(old.pocket, id)+1)
         assert(e[payment] == old[payment]-Goods[id].price)
         assert(e.cash+e.bank == old.cash+old.bank-Goods[id].price)
     end
@@ -126,9 +127,12 @@ local function visit(site, route)
     reject(water:gsub(" %d+ ", " 0 "), "price")
     reject(Cart.order("kneipe", {water = 1}, "cash"), "far")
     buy("water", "cash")
+    local before = p.economy.pocket
+    p.economy.pocket = Kit.fill("pocket", {water = 15})
     reject(water, "full")
-    f:action(p, "use pocket water", "used")
-    assert(p.economy.pocket.water == 1 and p.economy.thirst == 0)
+    p.economy.pocket = before
+    f:action(p, "use " .. Kit.at(p.economy.pocket, "water"), "used")
+    assert(Kit.count(p.economy.pocket, "water") == 1 and p.economy.thirst == 0)
 
     local seen = {}
     for i, spot in ipairs(route.stools) do

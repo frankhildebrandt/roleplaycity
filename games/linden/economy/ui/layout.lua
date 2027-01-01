@@ -7,7 +7,7 @@ function Layout.box(x, y, w, h)
 end
 
 -- The toolbar and all hit targets share logical window coordinates on both renderers.
-function Layout.new(tabs, market)
+function Layout.new(tabs, market, wide)
     local w, h = window.size()
     local small = w < 890 or h < 620
     local pad, gap, bar = small and 12 or 32, small and 6 or 12, small and 33 or 46
@@ -27,8 +27,8 @@ function Layout.new(tabs, market)
     l.note = y + height - (small and 9 or 14)
     local top = l.titleY + (small and 21 or 39)
     local bottom = l.note - (small and 19 or 31)
-    local side = market and width*.456 or width*(small and .32 or .30)
-    local main = width - side - 2*gap
+    local side = market and width*.456 or wide and small and 0 or width*(small and .32 or .30)
+    local main = width - side - (side > 0 and 2*gap or 0)
     l.main = Layout.box(x, top, main, bottom-top)
     l.side = Layout.box(x + width-side, top, side, bottom-top)
     l.back = Layout.box(x, bottom-bar, main*.42, bar)
@@ -58,12 +58,26 @@ function Layout:hit(x, y)
     end
 end
 
--- Horizontal movement walks every control. Vertical movement keeps the closest column.
+-- The next control in one direction. Anything aside from the way counts against it.
+function Layout:beside(row, sign)
+    local current, best, found = self.cells[row], math.huge, row
+    for i, cell in ipairs(self.cells) do
+        local dx = (cell.cx - current.cx)*sign
+        local score = dx + 4*math.abs(cell.cy - current.cy)
+        if dx > 1 and score < best then best, found = score, i end
+    end
+    return found
+end
+
+-- Horizontal movement walks every control, next to a grid it stays in the line. Vertical movement keeps the closest
+-- column.
 function Layout:focus(page)
     local cells, wheel, pressed = self.cells, input.wheel(), input.pressed
     page.row = math.min(page.row, #cells)
     local previous = page.row
-    if pressed(key.right) or wheel < 0 then page.row = page.row % #cells + 1
+    if self.group and (pressed(key.right) or pressed(key.left)) then
+        page.row = self:beside(page.row, pressed(key.right) and 1 or -1)
+    elseif pressed(key.right) or wheel < 0 then page.row = page.row % #cells + 1
     elseif pressed(key.left) or wheel > 0 then page.row = (page.row-2) % #cells + 1
     elseif pressed(key.down) or pressed(key.up) then
         local current = cells[page.row]

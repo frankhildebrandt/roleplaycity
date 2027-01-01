@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local controls = require("games.linden.controls")
 local Input = require("tests.admin.input")
 require("tests.packages.panel")(Input.new())
@@ -47,14 +48,15 @@ assert(ui.menu.index == 6)
 ui:click(ui.layout.previous)
 ui:step({wheel=-1})
 ui:click(ui.layout.next)
-assert(me.economy.pocket.apple == 1 and inbox.admin.status == "added")
+assert(Kit.count(me.economy.pocket, "apple") == 1 and inbox.admin.status == "added")
 ui:click(ui.layout.previous)
 assert(ui.layout.page == ui.layout.pages and ui.labels["Fachschlüssel"])
-local backpack = #ui.menu.list - 1
+local backpack = #ui.menu.list - #require("games.linden.economy.luggage")
 assert(ui.menu.list[backpack].id == "pack")
+while ui.menu.index > backpack do ui:click(ui.layout.previous) end
 ui:row(backpack - ui.menu.index + 1)
 ui:key(key.enter)
-assert(me.economy.pack)
+assert(Kit.worn(me.economy, "back").id == "pack")
 ui:tab(3)
 local balance, sent = me.economy.cash, ui.sent
 ui:type("10000,01")

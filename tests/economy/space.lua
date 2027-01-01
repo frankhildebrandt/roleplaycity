@@ -1,134 +1,132 @@
 local Actions = require("games.linden.economy.actions")
 local Bags = require("games.linden.economy.bags")
+local Carried = require("games.linden.economy.carried")
 local Cart = require("games.linden.economy.cart")
 local Goods = require("games.linden.economy.goods")
+local Kit = require("tests.luggage")
+local Luggage = require("games.linden.economy.luggage")
 local Record = require("games.linden.economy.record")
 local Space = require("games.linden.economy.space")
 
+local changed = {bought = true, used = true, moved = true}
 local function apply(e, here, data, expected)
-    local before = assert(Record.encode(e))
-    local status = Actions.apply(e, here, data)
+    local draft = assert(Record.decode(assert(Record.encode(e))))
+    local status = Actions.apply(draft, here, data)
     assert(status == expected, data .. " returned " .. status .. " instead of " .. expected)
-    local code = assert(Record.encode(e))
+    if not changed[status] then return e end
+    local code = assert(Record.encode(draft))
     assert(Record.encode(assert(Record.decode(code))) == code)
-    if status ~= "bought" and status ~= "used" and status ~= "moved" then assert(code == before) end
+    return draft
 end
 
--- Two adjacent spaces in the lower row fit a sandwich but cannot hold a bottle.
+local function units(e)
+    local total = 0
+    for _, root in ipairs({"pocket", "worn", "locker"}) do
+        if e[root] then Bags.each(e[root], function(thing) total = total + (thing.count or 1) end) end
+    end
+    return total
+end
+
+-- Frank asked for four times the pockets and eight times the backpack.
+assert(Space.count(Bags.new("pocket")) == 4*8 and Space.count(Bags.new("pack")) == 8*12)
+assert(Luggage.pocket.load == 4*2000 and Luggage.pack.load == 8*6000)
+assert(Space.count(Bags.new("locker")) > Luggage.pack.w*Luggage.pack.h and Luggage.locker.load > Luggage.pack.load*1.5)
+
+-- An article pays for its entire footprint, even with ample weight left.
+for id, count in pairs({apple = 96, water = 48, bread = 48, bat = 48}) do
+    local bag = Kit.fill("pack", {[id] = count})
+    assert(Bags.stow(bag, Bags.article(id)) == "full" and Space.used(bag) == 96, id)
+end
 local e = Record.new()
-e.pocket = {apple = 6}
-apply(e, "shop", "buy water cash", "full")
-apply(e, "shop", "drop pocket 6 pocket 8", "moved")
-apply(e, "shop", "buy bread cash", "bought")
-apply(e, "shop", "use pocket apple 6", "missing")
-e.hunger = 1000
-apply(e, "shop", "use pocket apple 2", "used")
-assert(not Bags.row(e, "pocket")[2] and Bags.row(e, "pocket")[8] == "apple")
-apply(e, "shop", "drop pocket 6 pocket 4", "full")
-apply(e, "shop", "drop pocket 6 pocket 3", "full")
-apply(e, "shop", "drop pocket 7 pocket 2", "missing")
+e.pocket = Kit.fill("pocket", {apple = 31})
+e = apply(e, "shop", "buy bread cash", "full")
+e.pocket = Kit.fill("pocket", {apple = 30})
+e = apply(e, "shop", "buy water cash", "full")
+e = apply(e, "shop", "buy bread cash", "bought")
 
--- A flask and an apple pay for their entire footprint, even with ample weight left.
-for _, case in ipairs({{"water", 6}, {"apple", 8}}) do
-    local id, count = unpack(case)
-    e = Record.new()
-    e.pocket, e.pack = {apple = 8}, {}
-    local order = Cart.order("shop", {[id] = count}, "bank")
-    apply(e, "shop", order, "bought")
-    assert(e.pack[id] == count and Bags.load(e.pack) < Bags.pack.grams)
-    apply(e, "shop", "buy " .. id .. " bank", "full")
+-- Small goods travel as stacks. A single move, swap, rejection and merge preserve totals.
+e.pocket = Kit.fill("pocket", {haze = 6, apple = 1})
+Kit.pack(e, {haze = 3, spark = 2})
+local key, total = Kit.worn(e, "back").key, units(e)
+local apple, haze = Kit.at(e.pocket, "apple"), Kit.at(e.pocket, "haze")
+e = apply(e, "-", "drop " .. haze .. " " .. key .. " 1", "moved")
+assert(Kit.worn(e, "back").slots[1].count == 8 and Kit.count(e.pocket, "haze") == 1)
+e = apply(e, "-", "drop " .. haze .. " " .. key .. " 1", "full")
+e = apply(e, "-", "drop " .. haze .. " " .. key .. " 2", "moved")
+assert(Kit.count(e.pocket, "spark") == 2)
+e = apply(e, "-", "drop " .. key .. " 1 pocket 0 one", "moved")
+assert(Kit.worn(e, "back").slots[1].count == 7 and Kit.count(e.pocket, "haze") == 1)
+e = apply(e, "-", "drop " .. key .. " 1 " .. apple .. " one", "full")
+assert(units(e) == total)
+
+-- Bags nest from the large to the small and never the other way round, so there are neither cycles nor endless depths.
+for _, outer in ipairs(Luggage) do
+    for _, inner in ipairs(Luggage) do
+        assert(Bags.accepts(Bags.new(outer.id), inner.id) == (outer.rank > inner.rank and not outer.takes))
+    end
+    assert(not Bags.accepts(Bags.new("pocket"), outer.id) and Bags.accepts(Bags.new("locker"), outer.id))
 end
-e = Record.new()
-e.pocket = {}
-apply(e, "kneipe", Cart.order("kneipe", {spirit = 4}, "cash"), "bought")
-assert(Bags.load(e.pocket) == 960 and Space.area(e.pocket) == 8)
-apply(e, "kneipe", "buy spirit cash", "full")
+for _, large in ipairs({"pack", "suitcase", "sports"}) do
+    for _, small in ipairs({"shopping", "food", "holster"}) do assert(Bags.accepts(Bags.new(large), small)) end
+    for _, other in ipairs({"pack", "suitcase", "sports"}) do assert(not Bags.accepts(Bags.new(large), other)) end
+end
 
--- Small goods travel as stacks. A single move, swap, capacity rejection and merge preserve totals.
-e = Record.new()
-e.pocket, e.pack = {haze = 6, apple = 1}, {haze = 3, spark = 2}
-apply(e, "-", "drop pocket 2 pack 1", "full")
-apply(e, "-", "drop pocket 2 pack 3", "duplicate")
-apply(e, "-", "drop pocket 2 pack 2", "duplicate")
-apply(e, "-", "move pocket pack haze 1", "missing")
-e.pack.haze = 2
-apply(e, "-", "drop pocket 2 pack 1", "moved")
-assert(not e.pocket.haze and e.pack.haze == 8)
-apply(e, "-", "drop pocket 1 pack 2", "moved")
-assert(e.pack.apple == 1 and e.pocket.spark == 2)
-apply(e, "-", "move pack pocket haze 1", "moved")
-assert(e.pack.haze == 7 and e.pocket.haze == 1)
-
--- Granular placement resumes automatically after removing surplus legacy units.
-local old = "83:12345:22345:3000:430:-:0:0:0:808:15:08020000000:00000000000:-"
-e = assert(Record.decode(old))
-assert(Record.encode(e) == old and select(2, Bags.row(e, "pocket")))
-apply(e, "-", "drop pocket 1 pack 1", "legacy")
-apply(e, "-", "move pocket pack apple", "moved")
-assert(e.pack.apple == 1 and e.pocket.apple == 7 and select(2, Bags.row(e, "pocket")))
-apply(e, "-", "use pocket pastry", "used")
-assert(e.pocket.pastry == 1 and not select(2, Bags.row(e, "pocket")))
-assert(Space.area(e.pocket) == 8 and Space.matches(4, Bags.row(e, "pocket"), e.pocket))
-
--- Every previously allowed mix can be displayed, even if its old counts exceed the new grid. Articles of the same
--- shape are interchangeable, so one choice per shape and number covers all mixes.
-local shapes = {}
+-- Food bags only take meals and holsters only weapons that fit.
 for _, good in ipairs(Goods) do
-    local key = good.w .. "x" .. good.h .. (good.stack and "s" or "")
-    if not shapes[key] then
-        shapes[key] = {}
-        shapes[#shapes+1] = shapes[key]
-    end
-    table.insert(shapes[key], good.id)
+    local meal = good.food or good.drink or good.kind == "Alkohol"
+    assert(Bags.accepts(Bags.new("food"), good.id) == (meal and true or false), good.id)
+    assert(Bags.accepts(Bags.new("holster"), good.id) == (good.id == "pistol" or good.id == "knife"), good.id)
 end
 
-local function display(bag, types)
-    for _, columns in ipairs({4, 6, 8}) do
-        if types > 0 and types <= columns then
-            local row, legacy = Space.initial(columns, bag)
-            if legacy then assert(#row == types) else assert(Space.matches(columns, row, bag)) end
-            local present = {}
-            for _, id in pairs(row) do present[id] = true end
-            for id in pairs(bag) do assert(present[id]) end
-        end
-    end
-end
+-- The weight of everything inside counts for each bag around it.
+e = Record.new()
+local pack = Kit.pack(e)
+local shopping, food = Bags.new("shopping"), Kit.fill("food", {burger = 2})
+assert(not Bags.stow(shopping, food) and not Bags.stow(pack, shopping))
+assert(Bags.weight(pack) == 900 + 40 + 30 + 2*260 and Carried.container(e, food.key) == food)
+food.slots[1].count = 9
+assert(Carried.fault(e) == "full")
+food.slots[1].count = 1
+pack.slots = {}
+for slot = 1, 11, 2 do pack.slots[slot] = Bags.article("crowbar") end
+assert(not Carried.fault(e))
+shopping.slots = {}
+assert(not Bags.stow(pack, shopping) and not Bags.fault(pack))
+for slot = 1, 6 do shopping.slots[slot] = Bags.article("crowbar") end
+assert(Bags.fault(shopping) == "heavy" and Bags.fault(pack) == "heavy" and not Record.encode(e))
 
-local function mix(index, bag, types)
-    local shape = shapes[index]
-    if not shape then return display(bag, types) end
-    for count = 0, math.min(#shape, 8 - types) do
-        if count > 0 then bag[shape[count]] = 8 end
-        mix(index+1, bag, types+count)
-    end
-    for _, id in ipairs(shape) do bag[id] = nil end
-end
-mix(1, {}, 0)
+-- Moving a bag moves all it holds. It never ends up inside itself or a bag of its own size.
+e = Record.new()
+pack = Kit.pack(e, {apple = 3, shopping = 1})
+shopping = pack.slots[tonumber(Kit.at(pack, "shopping"):match("%d+$"))]
+e = apply(e, "-", "drop pocket 1 " .. shopping.key .. " 0", "moved")
+total = units(e)
+e = apply(e, "-", "drop worn 1 " .. shopping.key .. " 1", "unfit")
+e = apply(e, "-", "drop worn 1 " .. pack.key .. " 1", "unfit")
+e = apply(e, "-", "drop worn 1 pocket 0", "unfit")
+e = apply(e, "-", "drop worn 1 worn 2", "unfit")
+e = apply(e, "-", "drop worn 1 worn 3", "moved")
+assert(Kit.worn(e, "left").key == pack.key and not Kit.worn(e, "back") and units(e) == total)
+e = apply(e, "-", "drop " .. Kit.at(Kit.worn(e, "left"), "shopping") .. " worn 4", "moved")
+assert(Kit.count(Kit.worn(e, "right"), "water") == 1)
 
--- Compare the planner with all legal placements of one horizontal and one vertical article.
-local function possible(row)
-    for x = 1, 4 do
-        if not row[x] and not row[x+4] then
-            for _, i in ipairs({1, 2, 3, 5, 6, 7}) do
-                local col = (i-1)%4+1
-                if x ~= col and x ~= col+1 and not row[i] and not row[i+1] then return true end
-            end
-        end
-    end
-    return false
-end
+-- Dropping something on a bag stows it inside. A hand takes any article.
+e = apply(e, "-", "drop " .. Kit.at(e.pocket, "bread") .. " worn 4", "moved")
+assert(Kit.count(Kit.worn(e, "right"), "bread") == 1 and units(e) == total)
+e = apply(e, "-", "drop worn 4 worn 2", "unfit")
+e = apply(e, "-", "drop " .. Kit.at(Kit.worn(e, "right"), "bread") .. " worn 1", "unfit")
+e = apply(e, "-", "drop worn 3 worn 1", "moved")
+e = apply(e, "-", "drop " .. Kit.at(Kit.worn(e, "right"), "bread") .. " worn 3", "moved")
+assert(Kit.worn(e, "left").id == "bread" and units(e) == total)
+e.hunger = 3000
+e = apply(e, "-", "use worn 3", "used")
+e = apply(e, "-", "use worn 1", "invalid")
 
-for mask = 0, 255 do
-    local row, bag = {}, {water = 1, bread = 1}
-    for i = 1, 8 do
-        if bit.band(mask, bit.lshift(1, i-1)) ~= 0 then
-            row[i], bag.apple = "apple", (bag.apple or 0)+1
-        end
-    end
-    local result = Space.fill(4, row, bag)
-    assert((result ~= nil) == possible(row), mask)
-    if result then
-        assert(Space.matches(4, result, bag))
-        for i, id in pairs(row) do assert(result[i] == id) end
-    end
-end
+-- A backpack filled to its limits still fits into an empty locker with the same things in it.
+e = Record.new()
+e.locker = Bags.new("locker")
+Kit.pack(e, {crowbar = 28, smokeslate = 8})
+assert(Bags.load(Kit.worn(e, "back")) > 0.99 * Luggage.pack.load)
+e = apply(e, "motel", "drop worn 1 locker 0", "moved")
+assert(Kit.count(e.locker, "pack") == 1 and not Kit.worn(e, "back"))
+e = apply(e, "motel", Cart.order("motel", {locker = 1}, "cash"), "owned")

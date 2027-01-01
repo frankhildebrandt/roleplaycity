@@ -25,44 +25,43 @@ local function world(motion, x, y, z)
 end
 
 -- Draw a model that is fixed to a joint. "q" turns it in the bind pose, where its "pin" rests at x, y, z.
-local function fixed(renderer, avatar, path, joint, x, y, z, q, pin, size, distance)
-    local motion = avatar.motion
-    local px, py, pz, qx, qy, qz, qw = avatar.pose:frame(joint, x, y, z)
+local function fixed(renderer, motion, path, joint, x, y, z, q, pin, size, distance)
+    local px, py, pz, qx, qy, qz, qw = motion.pose:frame(joint, x, y, z)
     turn[1], turn[2], turn[3], turn[4] = qw, qx, qy, qz
     Rotation.multiply(turn, Turns.yaw(yaw, motion.yaw), Rotation.multiply(turn, turn, q))
     px, py, pz = world(motion, px, py, pz)
     Models.draw(renderer, path, Turns.place(row, px, py, pz, size * motion.scale, turn, pin), distance)
 end
 
-local function pack(renderer, avatar, id, distance)
-    local seat = avatar.parts.seats and avatar.parts.seats.back
+local function pack(renderer, motion, id, distance)
+    local seat = motion.arms.gear.seats.back
     if not seat then return end
     Rotation.euler(local_, seat.pitch, 0, 0)
-    fixed(renderer, avatar, Bags[id].model, "spine_03", seat[1], seat[2], seat[3], local_, origin, 1, distance)
+    fixed(renderer, motion, Bags[id].model, "spine_03", seat[1], seat[2], seat[3], local_, origin, 1, distance)
 end
 
 -- The barrel of a holstered pistol points down and its grip to the back.
-local function holster(renderer, avatar, id, distance, weapon)
-    local seat = avatar.parts.seats and avatar.parts.seats.hip
+local function holster(renderer, motion, id, distance, weapon)
+    local seat = motion.arms.gear.seats.hip
     if not seat or (distance or 0) > tiny then return end
     local x, y, z = unpack(seat)
     Rotation.euler(local_, 0, pi, -seat.cant)
-    fixed(renderer, avatar, Bags[id].model, "pelvis", x, y, z, local_, origin, 1, distance)
+    fixed(renderer, motion, Bags[id].model, "pelvis", x, y, z, local_, origin, 1, distance)
     if weapon == "pistol" and (distance or 0) < small then
         local u, v, w = Rotation.apply(local_, 0, -0.022, -0.058)
         local pitch, turned, roll = Rotation.angles(Rotation.multiply(lean, local_, Turns.axes(lean, back, down)))
-        renderer:attach(Weapons.mesh(weapon), avatar.pose, "pelvis", x + u, y + v, z + w, turned, pitch, roll)
+        renderer:attach(Weapons.mesh(weapon), motion.pose, "pelvis", x + u, y + v, z + w, turned, pitch, roll)
     end
 end
 
 -- Hang a bag from the fist. Gravity and its swing set the lean, the knuckles only its heading.
-local function hanging(renderer, avatar, hand, side, distance)
-    local motion, hold, bag = avatar.motion, avatar.motion.arms.gear, hand.bag
+local function hanging(renderer, motion, hand, side, distance)
+    local hold, bag = motion.arms.gear, hand.bag
     local measured = hold.keys.hand
     local x, y, z = hold:hand(side.sign)
-    local px, py, pz = avatar.pose:point(side.joint, x, y, z)
+    local px, py, pz = motion.pose:point(side.joint, x, y, z)
     local t = measured.thumb
-    local ax, _, az = avatar.pose:point(side.joint, x + side.sign * 0.1 * t[1], y + 0.1 * t[2], z + 0.1 * t[3])
+    local ax, _, az = motion.pose:point(side.joint, x + side.sign * 0.1 * t[1], y + 0.1 * t[2], z + 0.1 * t[3])
     local heading = atan(px - ax, pz - az)
     heading = motion.yaw + math.max(-0.5, math.min(0.5, heading)) + side.sign * pi / 2
     Turns.hang(lean, hand.x, hand.z)
@@ -89,48 +88,46 @@ local function seat(hold, good, sign)
     return x + sign * n[1] * away, y + n[2] * away, z + n[3] * away
 end
 
-local function weapon(renderer, avatar, hold, good, side)
+local function weapon(renderer, motion, hold, good, side)
     local x, y, z, turned, pitch, roll = Grasp.mount(hold.keys.hand, stance[good.weapon])
-    renderer:attach(Weapons.mesh(good.weapon), avatar.pose, side.joint, side.sign * x, y, z, side.sign * turned, pitch,
+    renderer:attach(Weapons.mesh(good.weapon), motion.pose, side.joint, side.sign * x, y, z, side.sign * turned, pitch,
                     side.sign * roll)
 end
 
-local function held(renderer, avatar, name, distance)
-    local hold, side = avatar.motion.arms.gear, hands[name]
+local function held(renderer, motion, name, distance)
+    local hold, side = motion.arms.gear, hands[name]
     local hand = hold[name]
     if not hand.shown then return end
-    if hand.bag then return hanging(renderer, avatar, hand, side, distance) end
+    if hand.bag then return hanging(renderer, motion, hand, side, distance) end
     if (distance or 0) > small then return end
     local good = hand.good
-    if good.weapon then return weapon(renderer, avatar, hold, good, side) end
+    if good.weapon then return weapon(renderer, motion, hold, good, side) end
     local x, y, z = seat(hold, good, side.sign)
     if good.model then
-        return fixed(renderer, avatar, good.model, side.joint, x, y, z, local_, good.at, good.scale or 1, distance)
+        return fixed(renderer, motion, good.model, side.joint, x, y, z, local_, good.at, good.scale or 1, distance)
     end
     local px, py, pz = Rotation.apply(local_, unpack(good.at))
     local pitch, turned, roll = Rotation.angles(local_)
-    renderer:attach(Forms.mesh(good.form, good.color), avatar.pose, side.joint, x - px, y - py, z - pz,
+    renderer:attach(Forms.mesh(good.form, good.color), motion.pose, side.joint, x - px, y - py, z - pz,
                     turned, pitch, roll)
 end
 
--- Draw everything a figure wears and holds right after the figure itself. "state" is the state of its player with the
--- field gear = {back, hip, left, right}. "weapon" names the good in the holster, if there is one.
-function Appearance.worn(renderer, avatar, state, distance, weapon)
+-- Draw everything a person wears and holds. "state.gear" names one article for each of back, hip, left and right.
+-- "state.holstered" names the weapon in the holster, if there is one.
+function Appearance.wear(renderer, pose, motion, look, state, distance)
     if not state.gear then return end
     local back, hip = Slots.worn(state)
-    if back then pack(renderer, avatar, back, distance) end
-    if hip then holster(renderer, avatar, hip, distance, weapon) end
-    held(renderer, avatar, "left", distance)
-    held(renderer, avatar, "right", distance)
+    if back then pack(renderer, motion, back, distance) end
+    if hip then holster(renderer, motion, hip, distance, state.holstered) end
+    held(renderer, motion, "left", distance)
+    held(renderer, motion, "right", distance)
 end
 
--- Draw a bag that was put down. "item" is {id, x, y, z, yaw} and should stay the same table while the bag lies there.
--- "height" is a function(x, z) that returns the ground of its floor, so the bag follows slopes and steps. "distance" is
--- the way to the camera in metres.
-function Appearance.dropped(renderer, item, height, distance)
-    local bag = Bags[item.id]
-    if not bag or not renderer:visible(item.x, item.y + 0.2, item.z, 0.5) then return end
-    local place = Ground.place(bag, item, height)
+-- Draw a bag that lies on the floor. "height" is a function(x, z) that returns the ground around it, so the bag follows
+-- slopes and steps. "spot" is {id, x, z, yaw} and should stay the same table while the bag lies there.
+function Appearance.lying(renderer, spot, height, distance)
+    local bag = Bags[spot.id]
+    local place = Ground.place(bag, spot, height)
     Models.draw(renderer, bag.model, place, distance)
     if bag.slack and (distance or 0) < small then Models.draw(renderer, bag.slack, place, distance) end
 end

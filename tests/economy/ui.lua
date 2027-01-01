@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Client = require("engine.client")
 local Editor = require("games.linden.editor")
 local Fixture = require("tests.economy.fixture")
+local Kit = require("tests.luggage")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Protocol = require("engine.protocol")
@@ -35,7 +36,7 @@ function font:draw(text, x, y, px)
     assert(x >= -1 and x+self:width(text, px) <= width+1 and y >= 0 and y+px <= height+1, text)
 end
 local editor = Editor.new({name = "Nora", hidden = true}, {serif = font, body = font, bold = font})
-local session = {game = Game, id = 1, managed = true, inbox = inbox, host = {flush = noop}}
+local session = {game = Game, id = 1, managed = true, inbox = inbox, host = {flush = noop}, world = f.sim.world}
 session.players = Protocol.readSnapshot(Protocol.snapshot(f.sim, me), Game).players
 session.profile = Game.characters.parse(Game.characters.packet(me, "ready"))
 function session:action(data)
@@ -62,9 +63,21 @@ local function enter() press(key.tab) step() end
 local function click(area) step({x = area.cx, y = area.cy}) end
 local function right(area) step({x = area.cx, y = area.cy, button = 1}) end
 local function layout() return editor.inventory:layout() end
-local function command(index)
+-- Choose an entry of the open menu by the beginning of its name.
+local function command(name)
+    local index
+    for i, choice in ipairs(editor.inventory.menu.choices) do
+        if choice.name:sub(1, #name) == name then index = index or i end
+    end
+    assert(index, name)
     local menu = require("games.linden.economy.ui.menu")
-    click(menu.layout(assert(editor.inventory.menu), layout()).rows[index])
+    click(menu.layout(editor.inventory.menu, layout()).rows[index])
+end
+-- The field of the open container that shows this article.
+local function field(id)
+    for _, cell in ipairs(layout().group.cells) do
+        if cell.id == id then return cell end
+    end
 end
 local function drag(source, target)
     step({x = source.cx, y = source.cy, hold = true})
@@ -110,16 +123,17 @@ press("P")
 assert(editor.rack == sheet and sheet.slot == Slots.of(3) and not editor.inventory and editor.draft == draft)
 -- Without a pack the bags show the pockets and the quick keys, nothing to buy and no price.
 press(key.tab)
-assert(not me.economy.pack and not layout().pack and not labels["Rucksack"])
+assert(not next(me.economy.worn.slots) and not labels["Rucksack"] and labels["Rücken"] and labels["Linke Hand"])
 for _, size in ipairs({{1280, 800}, {560, 420}}) do
     width, height = size[1], size[2]
     for i, cell in ipairs(layout().cells) do
-        assert(cell.kind == "pocket" or cell.kind == "quick")
+        assert(cell.kind == "pocket" or cell.kind == "quick" or cell.row)
         editor.inventory.page.row = i
         step()
         for text in pairs(labels) do assert(not text:find("Korn & Koje") and text ~= "25,00 EUR", text) end
     end
 end
+assert(#layout().group.cells == 31 - 1)
 press(key.right)
 press(key.enter)
 assert(editor.inventory.page.kind == "bags")
@@ -169,12 +183,12 @@ enter()
 assert(labels["Bankservice"] and labels["Einkaufskorb"])
 require("tests.economy.drag")(editor.inventory, session, me, step)
 drag(layout().stock[4], layout().basket)
-assert(not me.economy.pack and labels["25,00 EUR"])
+assert(not Kit.worn(me.economy, "back") and labels["25,00 EUR"])
 click(layout().review)
 session.hold = true
 click(layout().bank)
 local order = session.sent
-assert(order:match(" cart shop bank 2500 0001$") and not me.economy.pack)
+assert(order:match(" cart shop bank 2500 00010$") and not Kit.worn(me.economy, "back"))
 session.sent = nil
 click(layout().bank)
 press(key.enter)
@@ -182,17 +196,51 @@ assert(not session.sent)
 session.hold = nil
 f:send(me, order:sub(5))
 step()
-assert(me.economy.pack and labels["Gekauft und verstaut."])
+assert(Kit.worn(me.economy, "back") and labels["Gekauft und verstaut."])
 tab(1)
 assert(labels["Gehalt"])
-local water = layout().pocket[1]
-drag({cx = water.cx, cy = water.y+water.h*.8}, layout().pack[12])
-local pack = layout().pack
-assert(session.sent:match(" drop pocket 1 pack 6$") and pack[6] == pack[12])
-drag(layout().pack[6], layout().pocket[1])
-right(layout().pocket[1])
-command(2)
-assert(me.economy.pack.water == 1 and not me.economy.pocket.water)
+
+-- A click on the back opens the pack with all its fields, a bag in the list takes what is dropped on it.
+local pack = Kit.worn(me.economy, "back")
+drag(field("water"), layout().places.back)
+assert(session.sent:match(" drop pocket 1 worn 1$"))
+pack = Kit.worn(me.economy, "back")
+assert(Kit.count(pack, "water") == 1 and not field("water"))
+click(layout().places.back)
+assert(#layout().group.cells == 96 - 1 and field("water"))
+local water = field("water")
+drag({cx = water.cx, cy = water.y + water.h*.8}, layout().slots[96])
+assert(Kit.at(Kit.worn(me.economy, "back"), "water"):match(" 84$"))
+right(field("water"))
+command("Umpacken")
+command("Linke Hand")
+assert(Kit.worn(me.economy, "left").id == "water" and not field("water"))
+right(layout().places.left)
+command("Umpacken")
+command("Hosentaschen")
+assert(Kit.count(me.economy.pocket, "water") == 1 and not Kit.worn(me.economy, "left"))
+
+-- A bag changes its place as a whole. On the ground it stays within reach and opens like any other.
+drag(layout().places.back, layout().places.right)
+assert(Kit.worn(me.economy, "right").id == "pack" and not Kit.worn(me.economy, "back"))
+drag(layout().places.right, layout().places.floor)
+assert(not Kit.worn(me.economy, "right") and labels["Tasche abgelegt."])
+session.players[1].x, session.players[1].z = me.x, me.z
+step()
+local ground = assert(layout().places[pack.key])
+assert(ground.kind == "ground" and editor.inventory.container == "pocket")
+click(ground)
+step()
+assert(layout().group.bag.key == pack.key)
+click(layout().places.pocket)
+drag(field("water"), layout().places[pack.key])
+assert(not field("water") and not f.sim.players[1].economy.pocket.slots[1])
+right(layout().places[pack.key])
+command("Aufheben")
+pack = Kit.worn(me.economy, "back")
+assert(pack and Kit.count(pack, "water") == 1)
+step()
+assert(not layout().places[pack.key])
 
 -- A delayed answer must not submit another request, including when Enter is hit twice.
 tab(2)
@@ -239,11 +287,13 @@ click(layout().review)
 click(layout().cash)
 assert(me.economy.locker)
 row(1)
-assert(labels["Schließfach"] and not layout().locker[1].id)
-drag(layout().pocket[2], layout().locker[15])
-assert(me.economy.locker.bread == 1)
+assert(labels["Schließfach"] and layout().group.bag.key == "locker" and not layout().slots[1].id)
+click(layout().places.pocket)
+drag(field("bread"), layout().places.locker)
+assert(Kit.count(me.economy.locker, "bread") == 1)
+click(layout().places.locker)
 session.sent = nil
-drag(layout().locker[15], layout().quick[2])
+drag(field("bread"), layout().quick[2])
 assert(not session.sent and layout().quick[1].count == 0)
 press("P")
 assert(not editor.inventory and editor.rack)
@@ -263,8 +313,8 @@ local cash = me.economy.cash
 click(layout().stock[6])
 click(layout().review)
 click(layout().cash)
-assert(me.economy.cash == cash - 800 and me.economy.pocket.smokespindle == 1)
-f:action(me, "use pocket smokespindle", "used")
+assert(me.economy.cash == cash - 800 and Kit.count(me.economy.pocket, "smokespindle") == 1)
+f:action(me, "use " .. Kit.at(me.economy.pocket, "smokespindle"), "used")
 press(key.tab)
 
 -- A second intoxicant warns and defaults to cancelling. After recovery the wardrobe draft still exists.
@@ -275,20 +325,20 @@ click(layout().stock[1])
 click(layout().stock[1])
 click(layout().review)
 click(layout().cash)
-assert(me.economy.pocket.beer == 2)
+assert(Kit.count(me.economy.pocket, "beer") == 2)
 tab(1)
-right(layout().pocket[1])
-command(1)
-assert(me.economy.effect == "beer" and me.economy.pocket.beer == 1)
-right(layout().pocket[2])
-command(1)
+right(field("beer"))
+command("Trinken")
+assert(me.economy.effect == "beer" and Kit.count(me.economy.pocket, "beer") == 1)
+right(field("beer"))
+command("Trinken")
 assert(labels["Aktiver Rausch"] and labels["Trotzdem konsumieren"])
 press(key.enter)
-assert(me.economy.pocket.beer == 1 and not labels["Aktiver Rausch"])
-right(layout().pocket[2])
-command(1)
+assert(Kit.count(me.economy.pocket, "beer") == 1 and not labels["Aktiver Rausch"])
+right(field("beer"))
+command("Trinken")
 row(2)
-assert(me.economy.risk == Needs.delay and not me.economy.pocket.beer)
+assert(me.economy.risk == Needs.delay and not field("beer"))
 local hud = require("games.linden.hud").new(editor.fonts, noop)
 assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
 labels = {}

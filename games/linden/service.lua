@@ -2,17 +2,29 @@ local Game = require("games.linden")
 local Places = require("games.linden.economy.places")
 local Studios = require("games.linden.tattoos.studios")
 local lockers = require("games.linden.duty.rooms")
+local front = require("games.linden.ground.front")
 local venue = require("games.linden.character.venues")
 local Service = {}
 
+-- A door or a seat that is closer than the bag keeps the key.
+local function bag(world, player, inbox, target)
+    local item = front(world, player, inbox)
+    if not item then return end
+    local nearer = target and target.x and (target.x-player.x)^2 + (target.z-player.z)^2 < item.distance^2
+    return not nearer and item.key
+end
+
 -- What E opens at a counter, in a shop or at a locker: the order panel "pockets", the "editor", or nothing. A door or a
--- seat within reach comes first. Whoever already sits at a bar orders from there.
+-- seat within reach comes first. Whoever already sits at a bar orders from there. A bag on the ground in front opens
+-- in the pockets too, its name follows as the second value.
 function Service.at(world, player, session)
     if not player.state or player.state.car then return end
     if Studios.clinic(player) and Studios.ready(player) then return "editor" end
-    local busy = Game.interaction(world, player, session.players)
-    if busy and busy ~= "stand" then return end
-    if session.managed and Places.at(world, player) then return "pockets" end
+    local busy, target = Game.interaction(world, player, session.players)
+    local counter = (not busy or busy == "stand") and session.managed and Places.at(world, player)
+    if counter then return "pockets" end
+    local key = busy ~= "stand" and session.managed and bag(world, player, session.inbox, target)
+    if key then return "pockets", key end
     if busy then return end
     if lockers.at(player) or Studios.at(player) or session.managed and venue(player) then return "editor" end
 end
