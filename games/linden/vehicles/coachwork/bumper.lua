@@ -30,11 +30,12 @@ local function stations(body, sign)
     return list, body:steps(2, 1)
 end
 
--- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance.
+-- A model may shape its bumper with a "face" of its own. Rows marked "far" remain in the middle distance, "skid"
+-- names another colour for the middle of the car.
 local function shaped(body, face)
-    local rows, colors = {}, {paint = body.paint, rubber = rubber, accent = body.accent}
+    local rows, colors = {}, {paint = body.paint, rubber = rubber, steel = steel}
     for _, p in ipairs(face) do
-        if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = p.skid} end
+        if body.near or p.far then rows[#rows+1] = {p[1], p[2], colors[p[3]], skid = colors[p.skid]} end
     end
     return rows
 end
@@ -60,7 +61,7 @@ function Bumper.build(body)
                 rows[i][k] = Bumper.at(hull, u, p[1], i == #list and math.max(p[2], 0.012) or p[2])
             end
         end
-        body:grid(rows, function(i, k) return profile[k].skid and i <= skid and steel or profile[k][3] end, sign > 0)
+        body:grid(rows, function(i, k) return i <= skid and profile[k].skid or profile[k][3] end, sign > 0)
         body:fill(rows[#rows], profile[1][3], sign < 0)
     end
     if not body.near then return end

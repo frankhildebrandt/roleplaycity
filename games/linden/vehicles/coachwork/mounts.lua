@@ -1,15 +1,16 @@
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
+local Visor = require("games.linden.vehicles.coachwork.visor")
 local Tailpipe = require("games.linden.vehicles.custom.tailpipe")
 -- The sheet metal height at which the skin of a kit closes, above the lower edge of the body.
 local close = 0.045
 -- How far tailpipes look out behind the bumper.
 local beyond = 0.02
 
--- The rear edge of the roof on the crest of its curve, from the middle to the right corner.
+-- The rear edge of the roof from the middle to the right corner, on the crest of its curve or where a visor starts.
 local function edge(hull)
-    local points = {}
-    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, 0.5) end
+    local points, crest = {}, hull.shape.visor and Visor.root or 0.5
+    for i, v in ipairs({5, 4.4, 4, 3.75, 3.5}) do points[i] = hull:brow(v, crest) end
     return points
 end
 
@@ -29,7 +30,7 @@ local function skirt(hull)
     for _, x in ipairs({0, 0.4, 0.6}) do add(hull:across(-1, x)) end
     for _, t in ipairs({1, 0.67, 0.33, 0}) do add(corner(-1, t)) end
     add(-hull.axle - s.arch.radius, true)
-    for _, t in ipairs({0, 0.1, 0.5, 0.9}) do add(front + (rear-front)*t) end
+    for _, z in ipairs({front, s.doors[1].front[1], 0, s.doors[#s.doors].rear[1]}) do add(z) end
     add(rear, true)
     add(hull.axle + s.arch.radius)
     for _, t in ipairs({0, 0.33, 0.67, 1}) do add(corner(1, t)) end

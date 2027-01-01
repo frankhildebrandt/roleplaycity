@@ -4,7 +4,7 @@ local rubber = 0x22292d
 -- The band follows the rim of the opening and ends at the lower edge of the body.
 local function arch(body, axle, s)
     local hull, shape, rows = body.hull, body.shape, {}
-    local r, pieces = shape.arch.radius, body:steps(20, 8)
+    local r, pieces = shape.arch.radius, body:steps(20, 7)
     local dip = math.asin((hull.hub - shape.low) / r)
     for i = 0, pieces do
         local a = -dip + (math.pi + 2*dip)*i/pieces
@@ -12,17 +12,17 @@ local function arch(body, axle, s)
         local function at(reach, sink)
             return hull:at("wall", axle - math.cos(a)*(r+reach), math.max(shape.low, hull.hub + math.sin(a)*(r+reach)), sink)
         end
-        rows[i+1] = body.near and {at(-0.002,0.012), at(-0.002,-0.7*s.out), at(0.006,-s.out), at(lip-0.012,-s.out), at(lip,0.002)}
+        rows[i+1] = body.near and {at(-0.011,0.018), at(-0.006,-0.7*s.out), at(0.004,-s.out), at(lip-0.012,-s.out), at(lip,-0.003)}
             or {at(-0.002,-0.5*s.out), at(lip,-0.5*s.out)}
     end
     body:grid(rows, rubber)
 end
 
--- A level strip between two places along the side.
-local function strip(body, from, to, low, high, out)
-    local rows, count = {}, body:steps(5, 1)
-    for i = 0, count do
-        local function at(y, sink) return body.hull:at("wall", from(y) + (to(y)-from(y))*i/count, y, sink) end
+-- A level strip between two places along the side, in as many pieces as the metal below it.
+local function strip(body, from, to, band, pieces)
+    local rows, low, high, out = {}, band[1], band[2], body.shape.cladding.out
+    for i = 0, pieces do
+        local function at(y, sink) return body.hull:at("wall", from(y) + (to(y)-from(y))*i/pieces, y, sink) end
         rows[i+1] = body.near and {at(low,0.002), at(low+0.004,-out), at(high-0.008,-out), at(high,0.002)}
             or {at(low,-out), at(high,-out)}
     end
@@ -30,18 +30,27 @@ local function strip(body, from, to, low, high, out)
 end
 
 -- Tough plastic around the wheel arches, along the sill and across the foot of the doors, as on a car for bad roads.
--- "lip" is the width around the arch, "square" how much wider it gets halfway up, "out" how far it stands up from the metal. "sill" is the upper edge below the
--- doors, "door" the lower and the upper edge of the strip on them.
+-- "lip" is the width around the arch, "square" how much wider it gets halfway up, "out" how far it stands up from the
+-- metal. "sill" is the upper edge below the doors, "door" the lower and the upper edge of the strip that runs over
+-- them from arch to arch.
 return function(body)
-    local shape = body.shape
-    local s = shape.cladding
-    for axle = -body.hull.axle, body.hull.axle, 2*body.hull.axle do arch(body, axle, s) end
-    local reach = body.hull.axle - shape.arch.radius - 0.5*s.lip
-    strip(body, function() return -reach end, function() return reach end, shape.low, s.sill, s.out)
-    for _, door in ipairs(shape.doors) do
-        local function edge(line, gap)
-            return function(y) return line[1] + (line[2]-line[1])*(y-shape.sill)/(shape.belt-shape.sill) + gap end
-        end
-        strip(body, edge(door.front, Joint.edge), edge(door.rear, -Joint.edge), s.door[1], s.door[2], 0.7*s.out)
+    local shape, hull = body.shape, body.hull
+    local s, doors, sill = shape.cladding, shape.doors, {shape.low, shape.cladding.sill}
+    local function edge(line, gap)
+        return function(y) return line[1] + (line[2]-line[1])*(y-shape.sill)/(shape.belt-shape.sill) + gap end
+    end
+    local function rim(sign)
+        return function(y) return sign*(hull.axle - math.sqrt((shape.arch.radius + 0.9*s.lip)^2 - (y-hull.hub)^2)) end
+    end
+    local function wings(band, gap)
+        strip(body, rim(-1), edge(doors[1].front, -gap), band, 1)
+        strip(body, edge(doors[#doors].rear, gap), rim(1), band, 1)
+    end
+    for sign = -1, 1, 2 do arch(body, sign*hull.axle, s) end
+    wings(sill, 0)
+    wings(s.door, Joint.edge)
+    for _, door in ipairs(doors) do
+        strip(body, edge(door.front, 0), edge(door.rear, 0), sill, body:steps(4, 1))
+        strip(body, edge(door.front, Joint.edge), edge(door.rear, -Joint.edge), s.door, body:steps(4, 1))
     end
 end

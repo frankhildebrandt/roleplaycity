@@ -123,8 +123,10 @@ function Fittings.build(body, flank)
     if body.shape.electric then return end
     local x, y = unpack(body.shape.pipe)
     local z = body.shape.pipe[3] or body.shape.rear
-    body.g:tube(x,y,z-0.6, x,y,z, 0.023,0.023,10,steel)
-    body.g:tube(x,y,z-0.001, x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    for side = body.shape.twin and -1 or 1, 1, 2 do
+        body.g:tube(side*x,y,z-0.6, side*x,y,z, 0.023,0.023,10,steel)
+        body.g:tube(side*x,y,z-0.001, side*x,y,z+0.001, 0.019,0.019,10,0x0c1013)
+    end
 end
 
 return Fittings
