@@ -7,7 +7,7 @@ local function near(a,b) return math.abs(a-b)<1e-6 end
 
 -- The two sides of each entrance belong to different cells. Horizon meshes use world coordinates.
 local function check(wall,detail)
-    local mesh = {triangle=ignore,tube=ignore,oval=ignore,joint=ignore,plant=ignore,grass=ignore,still=ignore}
+    local mesh = {triangle=ignore,tube=ignore,oval=ignore,joint=ignore,vertexCount=ignore,wallUV=ignore,plant=ignore,grass=ignore,still=ignore}
     local spans,posts = {},{}
     local lintel,header,roof
     function mesh:box(x,y,z,w,h,d,color,yaw)

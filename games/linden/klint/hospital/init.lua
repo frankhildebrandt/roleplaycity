@@ -35,11 +35,13 @@ end
 function Hospital.draw(g,cell,detail)
     if not Site.lot(cell.x,cell.z) then return end
     local k = Frame.new(g,detail==3 and horizon or cell,origin,detail)
+    local first = g:vertexCount()
     for _,p in ipairs(tile(cell.x,cell.z).parts) do
         if detail<=p.detail then
             if p.rod then k:rod(unpack(p)) else k:box(unpack(p)) end
         end
     end
+    if detail<2 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end
 end
 
 -- Tell the renderer which lamps the floors hide from a crowded cell.

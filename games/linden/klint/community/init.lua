@@ -71,11 +71,13 @@ function Community.draw(g,cell,detail)
     if not site then return end
     local origin = detail==3 and horizon or cell
     local k = Frame.new(g,origin,site,detail)
-    Shell.draw(k,cell.communityBlock,site)
+    local b,first = cell.communityBlock,g:vertexCount()
+    Shell.draw(k,b,site)
     if detail>1 then return end
     for _,box in ipairs(site.boxes) do k:box(unpack(box)) end
     for _,pane in ipairs(site.panes) do glaze(k,unpack(pane)) end
     site.design.draw(k,site)
+    g:wallUV(first,k.x,k.y,k.z-b.d/2,b.w,b.d)
 end
 
 function Community.label(fonts,cell)

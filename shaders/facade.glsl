@@ -50,6 +50,7 @@ float wallMoisture(float shade) {
     return mix(retained, weather.w, rainfall()) * (1.0 - cold());
 }
 
+// Moss covers roofs and loose stone in clumps. On the concrete walls of a house it only lives in pores that stay damp.
 // Shelter keeps fresh rain off the old streaks without erasing them. Across town a wall is one even colour, where the
 // clouds of its tile would look like blotches as large as a storey.
 void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color, inout Finish finish) {
@@ -67,7 +68,7 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     if (near <= 0.0) return;
     vec4 fleck = noiseOn(face, 0.69);
     float island = 0.68 * stain.a + 0.32 * fleck.r;
-    if (layer == ROOF || layer == CONCRETE) {
+    if (layer == ROOF || (layer == CONCRETE && !wall)) {
         float shadeMoss = smoothstep(0.56, 0.78, island + 0.16 * shade);
         float recess = 1.0 - 0.41 * surface.height;
         float moss = near * shadeMoss * recess;
@@ -80,7 +81,10 @@ void patina(int tag, bool bent, float dist, float rainExposure, inout vec3 color
     float recess = 1.0 - smoothstep(0.23, 0.87, surface.height);
     Damp wet = wetWall(stain, fleck, streak.a, 0.14 * shade + 0.08 * recess);
     color *= 1.0 - near * (runoff * vec3(0.23, 0.23, 0.19) + drip * vec3(0.20, 0.26, 0.31));
-    if (layer == BRICK) {
+    if (layer == CONCRETE && wall) {
+        float moss = max(wet.base, 0.7 * wet.leak) * (0.35 + 0.65 * shade) * smoothstep(0.42, 0.66, 0.6 * fleck.r + 0.4 * recess);
+        color = mix(color, vec3(0.20, 0.23, 0.14), 0.42 * near * moss);
+    } else if (layer == BRICK) {
         float bloom = max(smoothstep(0.53, 0.745, island), 0.38 * wet.base + 0.60 * wet.rim + 0.42 * wet.leak);
         masonry(salt, recess, fleck, min(1.0, bloom), near, color, finish);
     } else if (layer == PLASTER) {

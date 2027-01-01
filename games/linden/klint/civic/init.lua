@@ -42,7 +42,8 @@ end
 function Civic.draw(g,cell,detail)
     local s = tiles[key(cell.x,cell.z)]
     if not s then return end
-    local k = Frame.new(g,detail==3 and horizon or cell,s,detail)
+    local origin,first = detail==3 and horizon or cell,g:vertexCount()
+    local k = Frame.new(g,origin,s,detail)
     Shell.draw(k,s)
     Skyline[s.rooms](k,s)
     if detail>1 then return end
@@ -51,6 +52,7 @@ function Civic.draw(g,cell,detail)
         for _,part in ipairs(b.parts) do floor:box(unpack(part)) end
         Stairs.draw(floor,b)
     end
+    g:wallUV(first,s.x-origin.x,s.y,s.z-origin.z,s.w,s.d)
 end
 
 function Civic.label(fonts,cell)
