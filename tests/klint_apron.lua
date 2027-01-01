@@ -2,67 +2,100 @@ local Street = require("games.linden.klint.streets")
 local Walk = require("games.linden.klint.sidewalk")
 local Profile = require("games.linden.klint.lanes.profile")
 local M = require("games.linden.scenery.materials")
+local Terrain = require("games.linden.island.terrain")
+local Sound = require("games.linden.sound.ground")
 local world = require("engine.world").new(require("games.linden").layout)
 local bounds = require("games.linden.klint.plan").bounds
 local slab,wall,past = Profile.slab,Profile.wall,Profile.past
 local function ignore() end
-local mesh = {box=ignore,tube=ignore,joint=ignore,oval=ignore}
-local target = world.grid:at(227,11869)
-local corners,joins = 0,0
+local mesh = {tube=ignore,joint=ignore,oval=ignore}
+local min,max,abs = math.min,math.max,math.abs
+local dry = {snow=0,moisture=0}
 
--- Each apron ends in a vertical triangle. Its normal must point back into the low corner.
-function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
-    local cell = self.cell
+-- Collect everything a foot could rest on around the corner, seen from the two street centrelines.
+function mesh:triangle(x,y,z,u,v,w,a,b,c)
     local ny = (w-z)*(a-x)-(u-x)*(c-z)
-    local endcap = color==M.concrete+0x9b9587 and math.abs(v-Walk.slope(wall))<1e-8
-    if not endcap and color~=M.concrete+0x777368 and color~=M.iron+0x484742 then return end
-    assert(self.detail<2)
-    self.faces[#self.faces+1] = {x,y,z,u,v,w,a,b,c,color}
-    if endcap then
-        local nx = (v-y)*(c-z)-(w-z)*(b-y)
-        local nz = (u-x)*(b-y)-(v-y)*(a-x)
-        assert(math.abs(ny)<1e-7 and nx*cell.sx+nz*cell.sz>0)
-        self.ends = self.ends+1
-        return
-    end
-    assert(ny>0 and math.min(y,v,b)>0 and math.max(y,v,b)<=Walk.slope(wall))
-    local function point(px,pz)
-        local i,j = 24-px*cell.sx,24-pz*cell.sz
-        assert(math.min(i,j)>=slab-1e-7 and math.min(i,j)<=wall+1e-7 and math.max(i,j)<=past+1e-7)
-    end
-    point(x,z)
-    point(u,w)
-    point(a,c)
-    assert(Walk.lift(cell.x+(x+u+a)/3,cell.z+(z+w+c)/3)==0)
-    self.area = self.area+ny/2
+    if ny>1e-9 then self.faces[#self.faces+1] = {x,y,z,u-x,w-z,a-x,c-z,ny,v-y,b-y} end
 end
 
--- Both orientations meet on the diagonal, filling the L between the two walks and the threshold.
-local area = (past-slab)^2-(past-wall)^2
+function mesh:box(x,y,z,w,h,d,_,yaw)
+    if h>0.2 then return end
+    if yaw and abs(math.sin(yaw))>0.5 then w,d=d,w end
+    self.boxes[#self.boxes+1] = {x-w/2,x+w/2,z-d/2,z+d/2,y+h/2}
+end
+
+-- Highest visible face below knee height, in the coordinates of the tile.
+function mesh:top(x,z)
+    local top
+    for _,f in ipairs(self.faces) do
+        local dx,dz = x-f[1],z-f[3]
+        local s,t = (dz*f[6]-dx*f[7])/f[8],(dx*f[5]-dz*f[4])/f[8]
+        if s>=-1e-7 and t>=-1e-7 and s+t<=1+1e-7 then
+            local y = f[2]+s*f[9]+t*f[10]
+            if y<0.4 then top = max(top or y,y) end
+        end
+    end
+    for _,b in ipairs(self.boxes) do
+        if x>=b[1] and x<=b[2] and z>=b[3] and z<=b[4] and b[5]<0.4 then top = max(top or b[5],b[5]) end
+    end
+    return top
+end
+
+local corners,strips,set = 0,0,0
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
     local walk = Walk.at(cell.x,cell.z)
     if not walk or not walk.apron then return end
-    local near
-    for detail=0,3 do
-        mesh.cell,mesh.detail,mesh.area,mesh.ends,mesh.faces = cell,detail,0,0,{}
+    local function at(u,v) return (24-u)*cell.sx,(24-v)*cell.sz end
+    for detail=0,2 do
+        mesh.faces,mesh.boxes = {},{}
         Street.draw(mesh,cell,detail)
-        if detail<2 then
-            assert(math.abs(mesh.area-area)<1e-7 and mesh.ends==2)
-            if detail==0 then
-                near = mesh.faces
-            else
-                -- Swapping meshes must not move either lip, the drain or the end of the ramp.
-                assert(#mesh.faces==#near)
-                for i,face in ipairs(mesh.faces) do
-                    for j,v in ipairs(face) do assert(v==near[i][j]) end
-                end
-                corners = corners+1
-                if cell==target then joins = mesh.ends end
+        local function check(u,v)
+            local x,z = at(u,v)
+            local gx,gz = cell.x+x,cell.z+z
+            local lift,material = Walk.surface(gx,gz)
+            -- The mouth of an expressway ramp crosses the walk and is drawn with the ramp.
+            if material==M.road then return lift end
+            local top = mesh:top(x,z)
+            local where = ("LOD %d at %.2f, %.2f"):format(detail,gx,gz)
+            assert(top,"Open ground, "..where)
+            assert(lift>0 and abs(top-lift)<0.006,("Step of %.3f m, %s"):format(top-lift,where))
+            -- Doorways in the wall already stand on the floor of the house.
+            if detail==0 and not world:blocked(gx,gz,0.01) and not Terrain.floor(gx,gz) then
+                assert(Terrain.height(gx,gz)>=lift and Sound(world,gx,gz,lift,0,true,dry)=="paving",where)
             end
-        else
-            assert(mesh.area==0 and mesh.ends==0)
+            return lift
+        end
+        -- The L between both walks and the house corner belongs to one continuous slope.
+        for i=0,20 do
+            local d = slab+0.05+(past-slab)*i/20
+            for _,e in ipairs({slab+0.05,slab+0.5,slab+1,wall-0.05}) do
+                local a,b = check(d,e),check(e,d)
+                assert(abs(a-b)<1e-7 and abs(a-Walk.slope(min(d,e)))<1e-7)
+            end
+        end
+        for _,p in ipairs(walk.flanks) do
+            for i=1,19 do
+                local along = p.from+(p.finish-p.from)*i/20
+                for _,t in ipairs({0.1,0.5,0.9}) do
+                    local depth = wall+(p.depth-wall)*t
+                    if p.axis=="row" then check(along,depth) else check(depth,along) end
+                end
+            end
         end
     end
+    -- No sliver of ground stays open between the apron and a house standing just behind it.
+    for _,b in ipairs(cell.houses) do
+        local u = 24-(b.x-cell.x)*cell.sx-b.w/2
+        if u<=wall+2 and 24-(b.z-cell.z)*cell.sz-b.d/2==wall then
+            local x,z = at(u+0.15,wall+3)
+            if u>wall and world:blocked(cell.x+x,cell.z+z,0.01) then
+                x,z = at((wall+u)/2,wall+3)
+                assert(Walk.lift(cell.x+x,cell.z+z)>0,("Gravel beside %s"):format(b.address or cell.x))
+                set = set+1
+            end
+        end
+    end
+    corners,strips = corners+1,strips+#walk.flanks
 end)
-assert(joins==2 and corners==228)
-print(("Klint · %d matching LOD 0/1 corners, %.2f m² each at ground level"):format(corners,area))
+assert(corners==228 and strips>150 and set>100)
+print(("Klint · %d corners on one slope, %d strips up to the walls, %d houses set back"):format(corners,strips,set))

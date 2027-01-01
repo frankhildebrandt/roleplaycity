@@ -42,6 +42,13 @@ local function pour(list,i,a,b)
     return a,b,i
 end
 
+-- Paving runs up to some of these walls and may end right at a joint. Take the higher side.
+local function pavement(x,z,turned)
+    local lift = require("games.linden.klint.sidewalk").lift
+    if turned then return math.max(lift(-z-0.1,x),lift(-z+0.1,x)) end
+    return math.max(lift(x,z-0.1),lift(x,z+0.1))
+end
+
 -- The old cap box shared its last ten centimetres with both side faces.
 -- Carry the two sides to the outside of the cap and close just the open end.
 return function(k,list,i)
@@ -50,7 +57,8 @@ return function(k,list,i)
     if math.min(a.y,b.y)<1 then return i end
     if k.detail>=2 then a,b,i=pour(list,i,a,b) end
     local street = a.z==b.z and a.dz or a.dx
-    if a.z==b.z then
+    local turned = a.z==b.z
+    if turned then
         k = k:at(0,0,0,-90)
         a,b = {x=a.z,y=a.y,z=-a.x},{x=b.z,y=b.y,z=-b.x}
     end
@@ -65,12 +73,13 @@ return function(k,list,i)
         local r = cap==right and 0.1 or 0
         local seed = a.x*19
         panel(face,l,r,left.y-0.94,right.y-0.94,s==street and seed+left.z,seed+right.z)
+        local ground = k.detail<2 and pavement(a.x+s*(half+0.05),right.z,turned)
         if k.detail<2 and p.reflect then
-            Wash.joint(face,right.y-Width.web(p.a),a.x,right.z,s==street)
+            Wash.joint(face,right.y-Width.web(p.a),a.x,right.z,s==street,ground)
         end
         if a.x==1001 and right.z==11862 and s==street then
             mackerel(face)
-            if k.detail==0 then Wash.pour(face) end
+            if k.detail==0 then Wash.pour(face,ground) end
         end
     end
     if cap then
@@ -79,7 +88,7 @@ return function(k,list,i)
         local seed = high.x*19+high.z
         panel(endWall,-half,half,high.y-0.86,high.y-0.86,seed,seed)
         if k.detail<2 and high.x==1001 and high.z==11868 then
-            Wash.cap(endWall:at(-half,0,0),high.y-Width.web(p.a))
+            Wash.cap(endWall:at(-half,0,0),high.y-Width.web(p.a),pavement(high.x-half,high.z+0.15*dir,turned))
         end
     end
     return i

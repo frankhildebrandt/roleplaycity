@@ -83,9 +83,10 @@ local function record(key,d,x,y,u,v,a,b)
 end
 
 local function leaf(x,y,z)
-    assert(mesh.detail==0 and y>=0 and y<0.2 and Terrain.height(x,z)==0)
+    y = y-Terrain.height(x,z)
+    assert(mesh.detail==0 and y>-1e-9 and y<0.2)
     assert(not Feeds.height(x,z) and not Wharf.height(x,z),"Leaf in the ramp")
-    if y==0 then mesh.roots[("%.3f/%.3f"):format(x,z)] = {x=x,z=z} end
+    if y<1e-9 then mesh.roots[("%.3f/%.3f"):format(x,z)] = {x=x,z=z} end
 end
 
 -- The coloured strokes stay in the last six-metre pour and left of the signal
@@ -129,7 +130,13 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
         for _,value in ipairs(color) do assert(value~=M.concrete+0x64978c,"Duplicate mural") end
     end
     if abs(y-v)+abs(y-b)<1e-7 then
-        assert(y>=0.003 and y<0.01 and Terrain.height(x,z)==0 and Terrain.height(u,w)==0 and Terrain.height(a,c)==0)
+        for _,p in ipairs({{x,z},{u,w},{a,c}}) do
+            local ground = Terrain.height(p[1],p[2])
+            local gap = y-ground
+            -- Where the paving ends at a joint, half of the silt reaches past its edge.
+            local edge = ground==0 and 0.012 or 0
+            assert(gap>0.0029 and gap<0.01+edge,("Silt %.4f m off the ground at %.3f, %.3f"):format(gap,p[1],p[2]))
+        end
         return record("ground",y,x,-z,u,-w,a,-c)
     end
     if y<0 then

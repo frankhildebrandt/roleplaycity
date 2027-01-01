@@ -10,6 +10,7 @@ local Infill = require("games.linden.klint.infill")
 local Waterfront = require("games.linden.klint.waterfront")
 local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
+local Walk = require("games.linden.klint.sidewalk")
 local Addresses = require("games.linden.klint.houses.addresses")
 local Houses = require("games.linden.klint.houses")
 local Blades = require("games.linden.klint.houses.blades")
@@ -204,6 +205,7 @@ function City.populate(cell)
     if not cell.rebuilt and not cell.clubHouse then Trees.populate(cell) end
     Projects.populate(cell)
     if not cell.rebuilt and cell.clubHouse then Trees.populate(cell) end
+    Walk.pave(cell)
 end
 
 function City.draw(g, cell, detail)

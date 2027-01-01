@@ -8,6 +8,7 @@ local Lane = require("games.linden.klint.expressway.auxiliary")
 local Profile = require("games.linden.klint.lanes.profile")
 local Plan = require("games.linden.klint.plan")
 local Forecourt = require("games.linden.klint.transit.forecourt")
+local Flanks = require("games.linden.klint.flanks")
 local stations = require("games.linden.klint.rental.stations")
 local Walk = {road=0.03, asphalt=M.road+0x38393a}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
@@ -78,6 +79,7 @@ for _,block in ipairs(Plan.blocks) do
             elseif cell.column and not cell.row then
                 cell.gate = {width=z+24*sz==11976 and 3.5 or 2.5, border=0.22, top=0.018, trim=M.concrete+0x635f55}
             end
+            cell.flanks = {}
             cells[x+z*2048]=cell
             if style~="park" then
                 local function mark(u,v,axis)
@@ -116,13 +118,29 @@ local function surface(u,v,sections,apron)
     if v<road or v>wall or not sections then return 0 end
     for _,segment in ipairs(sections) do
         if u>=segment[1] and u<=segment[2] then
-            if v>slab then return apron and u>=past and Walk.slope(v) or 0 end
+            if v>slab then return apron and Walk.slope(v) or 0 end
             local dip = math.max(0,math.min(1,(1.5-math.abs(u-crossing))/0.66))
             local height = 0.15-0.119*dip*math.max(0,math.min(1,(corner-v)/0.88))
             return height+0.031*math.max(0,1-(v-road)/0.32)
         end
     end
     return 0
+end
+
+-- Level paving between the foot of the apron and a wall set back behind it.
+local function flank(cell,u,v)
+    for _,p in ipairs(cell.flanks) do
+        local depth,along = u,v
+        if p.axis=="row" then depth,along=v,u end
+        if depth>wall and depth<=p.depth and along>=p.from and along<=p.finish then return Walk.slope(wall) end
+    end
+    return 0
+end
+
+-- Walls are known once a tile is built, which always happens before anybody can stand on it.
+function Walk.pave(cell)
+    local walk = Walk.at(cell.x,cell.z)
+    if walk and walk.apron then walk.flanks = Flanks.find(cell) end
 end
 
 function Walk.surface(x,z)
@@ -149,7 +167,7 @@ function Walk.surface(x,z)
     local row,a = surface(u,v,cell.row,cell.apron)
     local column,b = surface(v,u,cell.column,cell.apron)
     if row>column then return row,a end
-    return column,b
+    return column>0 and column or flank(cell,u,v),b
 end
 
 function Walk.lift(x,z)
@@ -265,30 +283,28 @@ local function path(k,s,t,start,finish,seed,style)
     end
 end
 
-local inner = {x=slab,z=slab,dx=1,dz=1,drop=0.004}
-local edge = {x=slab+0.064,z=slab,dx=1,dz=1,drop=0}
-local endcap = {x=past,z=slab,dx=0,dz=1,drop=0}
-
--- The two aprons stop short of the house corner. Mitre their low infill along a narrow iron drain.
-local function returnSlab(k,s,t)
-    local depth,low,high = wall-slab,0.008,Walk.slope(wall)
-    strip(k,inner,edge,s,t,0,low,depth,high,M.iron+0x484742)
-    strip(k,edge,endcap,s,t,0,low,depth,high,M.concrete+0x777368)
-    -- Close the exposed triangular end of the ramp without raising the walking surface.
-    local top = 0.15
-    if s~=t then low,top=top,low end
-    k:tri(past*s,low,slab*t, past*s,high,wall*t, past*s,top,slab*t,face)
-end
-
+-- The aprons of both streets share a mitre, so the slope turns the house corner without a step.
 function Walk.draw(k,s,t,seed,sections,apron,style)
     for _,span in ipairs(sections) do
         path(k,s,t,span[1],span[2],seed,style)
         if apron and k.detail<3 then
-            if k.detail<2 and span[1]==corner then returnSlab(k,s,t) end
-            local a={x=math.max(past,span[1]),z=slab,dx=0,dz=1,drop=0}
+            local mitre = span[1]==corner
+            local a={x=mitre and slab or span[1],z=slab,dx=mitre and 1 or 0,dz=1,drop=0}
             local b={x=span[2],z=slab,dx=0,dz=1,drop=0}
             strip(k,a,b,s,t,0,0.15,wall-slab,Walk.slope(wall),apron)
         end
+    end
+end
+
+-- Carry the lowest edge of the apron on to the walls that stand back from it.
+function Walk.flanks(k,s,t,flanks,color)
+    local y = Walk.slope(wall)
+    for _,p in ipairs(flanks) do
+        local a,b = {x=p.from,z=wall,dx=0,dz=1,drop=0},{x=p.finish,z=wall,dx=0,dz=1,drop=0}
+        if p.axis=="column" then
+            a,b = {x=wall,z=p.finish,dx=1,dz=0,drop=0},{x=wall,z=p.from,dx=1,dz=0,drop=0}
+        end
+        strip(k,a,b,s,t,0,y,p.depth-wall,y,color)
     end
 end
 

@@ -131,6 +131,7 @@ function Street.draw(g, cell, detail)
     end
     if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron,cell,cell.rowPaint) end
     if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron,cell,cell.columnPaint) end
+    if apron and detail<3 then Walk.flanks(k,-s,-t,walk.flanks,apron) end
     if not cell.lamp or detail >= 3 then return end
     local turn = cell.signal and math.deg(cell.signal.yaw) or t==1 and 0 or 180
     lamp(k:at(-kerb*s,0,-kerb*t,turn),cell.signal)
