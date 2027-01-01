@@ -1,5 +1,8 @@
--- The register of firearms. Every one carries a serial number and belongs to whoever bought it. Bags only count their
--- goods, so the register follows the bags of everybody who is online.
+-- The register of firearms. Every one carries a serial number and belongs to whoever has it on them or in
+-- their locker. Things know no number, so the register follows what everybody online has. A bag that is laid down takes
+-- its weapons out of the register, and whoever picks it up gets new numbers for them.
+local Bags = require("games.linden.economy.bags")
+local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
 local Weapons = require("games.linden.combat.weapons")
 local Firearms = {held = 1, gone = 2, seized = 3, destroyed = 4, prefix = "TV",
@@ -57,21 +60,46 @@ local function register(self, player, weapon)
     save(self, entry)
 end
 
--- Register what was bought since, and close the entry of what was sold.
+-- Visit every firearm of a person: pockets first, then hands and worn bags down to the innermost one, then the locker.
+local function visit(e, found)
+    local function look(thing) if Firearms.is(thing.id) then found(thing) end end
+    Carried.each(e, look)
+    if e.locker then Bags.each(e.locker, look) end
+end
+
+-- Register what was added since, and close the entry of what is gone. Every booking replaces the economy of a player, so
+-- the same one has no news.
 function Firearms:follow(player)
-    local e = player.economy
+    if player.registered == player.economy then return end
+    player.registered = player.economy
+    local counts = {}
+    visit(player.economy, function(thing) counts[thing.id] = (counts[thing.id] or 0) + 1 end)
     for _, weapon in ipairs(Weapons) do
         if weapon.range then
-            local count = 0
-            for _, bag in ipairs({"pocket", "pack", "locker"}) do count = count + (e[bag] and e[bag][weapon.id] or 0) end
-            player.armoury = player.armoury or {}
-            if player.armoury[weapon.id] ~= count then
-                player.armoury[weapon.id] = count
-                local known = self:of(player.number, weapon.id)
-                for i = #known, count + 1, -1 do self:set(known[i], Firearms.gone) end
-                for _ = #known + 1, count do register(self, player, weapon) end
-            end
+            local known, count = self:of(player.number, weapon.id), counts[weapon.id] or 0
+            for i = #known, count + 1, -1 do self:set(known[i], Firearms.gone) end
+            for _ = #known + 1, count do register(self, player, weapon) end
         end
+    end
+end
+
+-- The serial number of each firearm in a copy of what the player has, by the thing itself.
+function Firearms:serials(player, e)
+    self:follow(player)
+    local known, passed, serials = {}, {}, {}
+    visit(e, function(thing)
+        local id = thing.id
+        known[id], passed[id] = known[id] or self:of(player.number, id), (passed[id] or 0) + 1
+        local entry = known[id][passed[id]]
+        serials[thing] = entry and entry.serial
+    end)
+    return serials
+end
+
+-- Change the state of all weapons an exhibit names.
+function Firearms:mark(exhibit, state)
+    for code in exhibit.serial:gmatch("%S+") do
+        if self.bySerial[code] then self:set(self.bySerial[code], state) end
     end
 end
 

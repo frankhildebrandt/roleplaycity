@@ -1,4 +1,6 @@
 -- Registers, licences and the evidence room in the files.
+local Bags = require("games.linden.economy.bags")
+local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Wire = require("games.linden.records.wire")
 local s = Scene.new()
@@ -35,13 +37,13 @@ page = ask(officer, "person " .. ben.number)
 assert(page[4]:match("^licence\tdrive\t0\t%d+\t.+") and page[5]:match("^licence\tarms\t1\t%d+\t.+"))
 
 -- Every pistol gets its own number when it is bought, and the number stays until it is sold.
-ben.economy.pocket = {pistol = 2}
+s:pocket(ben, {pistol = 2})
 s:run(0.6)
 local list = police.firearms:of(ben.number)
 assert(#list == 2 and list[1].serial ~= list[2].serial)
 local arms = ask(officer, "arms " .. list[1].serial:lower())
 assert(#arms == 3 and arms[3]:match("^" .. list[1].serial:gsub("%-", "%%-") .. "\t" .. ben.number .. "\t1\t%d+\t1\tPistole\t"))
-ben.economy.pocket = {pistol = 1}
+s:pocket(ben, {pistol = 1})
 s:run(0.6)
 assert(#police.firearms:of(ben.number) == 1 and #police.firearms.list == 2)
 assert(#ask(officer, "person " .. ben.number) == 6)
@@ -60,7 +62,7 @@ assert(#ask(officer, "cars lh-03") == 3)
 s:face(officer, ben)
 s:accepted(officer, "cuff " .. ben.id .. " 1")
 s:accepted(officer, "seize " .. ben.id .. " pocket pistol")
-ben.economy.pocket = {water = 3}
+s:pocket(ben, {water = 3})
 s:accepted(officer, "seize " .. ben.id .. " pocket water")
 ask(officer, "label 1 Fundort Hosentasche links")
 refused(officer, "label 9 x", "gone")
@@ -71,15 +73,18 @@ refused(officer, "destroy 1", "rights")
 s:put(ben, ben.x + 40, ben.z)
 refused(officer, "giveback 1", "owner")
 s:face(officer, ben)
-ben.economy.pocket = {}
+s:pocket(ben, {})
 ask(officer, "giveback 2")
-assert(ben.economy.pocket.water == 3 and #police.exhibits.list == 1)
-ben.economy.pocket = {water = 1, apple = 1, bread = 1, coffee = 1}
+assert(Kit.count(ben.economy.pocket, "water") == 3 and #police.exhibits.list == 1)
+s:change(ben, function(e)
+    e.pocket = Kit.fill("pocket", {water = 15})
+    Kit.wear(e, "left", Bags.article("bat"))
+    Kit.wear(e, "right", Bags.article("coffee"))
+end)
 refused(officer, "giveback 1", "full")
-ben.economy.pocket = {}
-ben.armoury = nil
+s:change(ben, function(e) e.pocket, e.worn = Bags.new("pocket"), Bags.new("worn") end)
 ask(officer, "giveback 1")
-assert(ben.economy.pocket.pistol == 1 and #police.exhibits.list == 0 and #police.firearms:of(ben.number) == 1)
+assert(Kit.count(ben.economy.pocket, "pistol") == 1 and #police.exhibits.list == 0 and #police.firearms:of(ben.number) == 1)
 s:accepted(officer, "seize " .. ben.id .. " pocket pistol")
 ask(chief, "destroy 3")
 assert(#police.exhibits.list == 0 and #police.firearms:of(ben.number) == 0)

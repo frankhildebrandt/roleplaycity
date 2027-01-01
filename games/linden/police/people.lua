@@ -1,17 +1,16 @@
 -- What an officer does with a person in front of them: cuffs, monitor, papers, bags, the way into a car and first aid.
 -- Every function gets the service, the officer and the person, and returns the reason if it is refused.
 local Acts = require("games.linden.activities")
-local Bags = require("games.linden.economy.bags")
 local Bonds = require("games.linden.police.bonds")
 local Desk = require("games.linden.records.desk")
 local Economy = require("games.linden.economy.service")
 local Exhibits = require("games.linden.police.exhibits")
 local Firearms = require("games.linden.police.firearms")
-local Goods = require("games.linden.economy.goods")
 local Locks = require("games.linden.vehicles.locks")
 local Reach = require("games.linden.garage.reach")
 local Record = require("games.linden.economy.record")
 local Restraint = require("games.linden.police.restraint")
+local Seizure = require("games.linden.police.seizure")
 local Shift = require("games.linden.jobs.shift")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
@@ -85,19 +84,10 @@ local function searchable(self, officer, person)
 end
 
 local function inventory(self, officer, person)
-    self.firearms:follow(person)
-    local e, rows = person.economy, {}
-    for _, bag in ipairs({"pocket", "pack"}) do
-        for _, good in ipairs(Goods) do
-            local count = e[bag] and e[bag][good.id]
-            if count then
-                local serials = {}
-                for i, entry in ipairs(self.firearms:of(person.number, good.id)) do serials[i] = entry.serial end
-                rows[#rows + 1] = Wire.row(bag, good.id, count, table.concat(serials, " "))
-            end
-        end
-    end
-    self.send(officer.id, "police bags\n" .. Wire.row(person.id, e.cash) .. (#rows > 0 and "\n" or "") .. table.concat(rows, "\n"))
+    local e = person.economy
+    local rows = Seizure.rows(e, self.firearms:serials(person, e))
+    table.insert(rows, 1, Wire.row(person.id, e.cash))
+    self.send(officer.id, "police bags\n" .. table.concat(rows, "\n"))
 end
 
 function People.search(self, officer, person)
@@ -108,43 +98,24 @@ function People.search(self, officer, person)
     inventory(self, officer, person)
 end
 
--- Everything of one kind in one bag goes into the evidence room, never into the pocket of the officer.
+-- Cash, a whole bag or everything of one sort in one container goes into the evidence room, never to the officer.
 function People.seize(self, officer, person, data)
-    local bag, id = data:match("^(%l+) (%l+)$")
+    local key, good = data:match("^([%w_%-]+) ?([%a%-]*)$")
     local reason = searchable(self, officer, person)
     if reason then return reason end
     if self.exhibits:full() then return "room" end
-    local e = person.economy
-    local draft = Record.decode(Record.encode(e))
-    local origin, by = self:called(person), self:called(officer)
-    local entries = {}
-    if bag == "cash" then
-        if e.cash == 0 then return "gone" end
-        draft.cash = 0
-        entries[1] = {kind = "cash", amount = e.cash}
-    else
-        local count = (bag == "pocket" or bag == "pack") and e[bag] and e[bag][id]
-        if not count then return "gone" end
-        for _ = 1, count do Bags.take(draft, bag, id) end
-        if Firearms.is(id) then
-            self.firearms:follow(person)
-            local known = self.firearms:of(person.number, id)
-            for i = 1, count do entries[i] = {kind = "item", good = id, serial = known[i] and known[i].serial} end
-        else
-            entries[1] = {kind = "item", good = id, amount = count}
-        end
-    end
-    if not Economy.commit(self.sim, person, draft) then return "error" end
+    if self.exhibits:offline() then return "error" end
+    local draft = Record.decode(Record.encode(person.economy))
+    local entries = key and Seizure.take(draft, self.firearms:serials(person, draft), key, good)
+    if not entries then return "gone" end
+    if not Economy.book(self.exchange, person, draft) then return "error" end
     for _, entry in ipairs(entries) do
-        local weapon = entry.serial and self.firearms.bySerial[entry.serial]
-        if weapon then self.firearms:set(weapon, Firearms.seized) end
-        entry.person, entry.origin, entry.officer = person.number, origin, by
+        entry.person, entry.origin, entry.officer = person.number, self:called(person), self:called(officer)
         self.exhibits:add(entry)
-        self:note(officer, "sichergestellt", Exhibits.title(entry) .. " · " .. origin)
+        self.firearms:mark(entry, Firearms.seized)
+        self:note(officer, "sichergestellt", Exhibits.title(entry) .. " · " .. entry.origin)
     end
-    self.firearms:follow(person)
     self:refresh()
-    self.send(person.id, "econ state ready - " .. Record.encode(person.economy))
     told(self, person, "seize")
     inventory(self, officer, person)
 end

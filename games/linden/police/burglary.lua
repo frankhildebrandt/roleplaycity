@@ -86,10 +86,7 @@ function Burglary.pick(self, player)
     return self:begin(player, "pick", Locksmith.seconds, possible, function()
         local draft = Record.decode(Record.encode(player.economy))
         draft.cash = math.max(0, draft.cash - Locksmith.price)
-        if draft.cash ~= player.economy.cash then
-            if not Economy.commit(self.sim, player, draft) then return "error" end
-            self.send(player.id, "econ state ready - " .. Record.encode(player.economy))
-        end
+        if draft.cash ~= player.economy.cash and not Economy.book(self.exchange, player, draft) then return "error" end
         self.bonds:cuff(player)
         self:tell(player, "picked")
     end)

@@ -1,4 +1,5 @@
 -- Breaking doors open, closing them behind the burglar, the locksmith in the backyard and the alarm of a monitor.
+local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Locks = require("games.linden.jobs.locks")
 local Breach = require("games.linden.doors.breach")
@@ -41,10 +42,10 @@ for _, base in ipairs({false, 1}) do
     s:put(officer, Scene.field.x, Scene.field.z)
 
     -- Only the crowbar in both hands opens it, and only for somebody who stays.
-    ben.economy.pocket = {crowbar = 1}
+    s:pocket(ben, {crowbar = 1})
     use(ben)
     assert(open[door.lockId] and not police.tasks[ben])
-    f:action(ben, "use pocket crowbar", "drawn")
+    f:action(ben, "use " .. Kit.at(ben.economy.pocket, "crowbar"), "drawn")
     f.sent = {}
     assert(use(ben) and s:answer(ben, "task")[1] == "task pry 12")
     s:run(3)
@@ -63,7 +64,7 @@ for _, base in ipairs({false, 1}) do
     assert(not Breach.sealed(world, door) and world.breakable[door.brokenId] == door)
 
     -- A broken door opens for everybody and locks for nobody without repair.
-    f:action(ben, "use pocket crowbar", "holstered")
+    f:action(ben, "use " .. Kit.at(ben.economy.pocket, "crowbar"), "holstered")
     s:ask(ben, "mend")
     assert(open[door.brokenId] and not police.tasks[ben])
 

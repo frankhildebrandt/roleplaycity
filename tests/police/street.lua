@@ -1,4 +1,5 @@
 -- Traces, towed cars, barriers and the positions of the crew.
+local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Impound = require("games.linden.police.impound")
 local Fleet = require("games.linden.admin.fleet")
@@ -8,10 +9,10 @@ local police, world = s.police, sim.world
 local field = Scene.field
 
 -- Three shots from one place are one find. Only the police nearby hears about it.
-ben.economy.pocket = {pistol = 1}
+s:pocket(ben, {pistol = 1})
 s:put(ben, field.x, field.z)
 s:put(ida, field.x, field.z - 6)
-f:action(ben, "use pocket pistol", "drawn")
+f:action(ben, "use " .. Kit.at(ben.economy.pocket, "pistol"), "drawn")
 f:send(ben, "arm aim 0 0")
 f.sent = {}
 for _ = 1, 3 do

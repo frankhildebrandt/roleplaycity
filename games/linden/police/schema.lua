@@ -18,7 +18,8 @@ CREATE TABLE exhibits (
     origin text NOT NULL,
     label text NOT NULL,
     officer text NOT NULL,
-    at timestamptz NOT NULL
+    at timestamptz NOT NULL,
+    content text NOT NULL
 );
 CREATE TABLE firearms (
     serial text PRIMARY KEY,

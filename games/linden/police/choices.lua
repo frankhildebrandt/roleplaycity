@@ -1,6 +1,7 @@
 -- The rows of the police menu. Each one has a text and either a message for the server, a page to open or a name of a
 -- file to show. Rows without any of them are captions.
 local Barriers = require("games.linden.police.barriers")
+local Goods = require("games.linden.economy.goods")
 local Impound = require("games.linden.police.impound")
 local Money = require("games.linden.economy.money")
 local Own = require("games.linden.jobs.own")
@@ -70,7 +71,17 @@ function Choices.main(view, person)
     return list
 end
 
-local names = {pocket = "Tasche", pack = "Rucksack"}
+local places = {pocket = "Hosentaschen", back = "Am Rücken", hip = "An der Hüfte", hand = "In der Hand"}
+
+-- A whole bag goes with everything that follows one step deeper. Loose things go by the sort.
+local function found(rows, i, id)
+    local row, inner = rows[i], rows[i + 1]
+    local whole = Goods[row.good].rank
+    local full = whole and inner and inner.depth > row.depth
+    return {text = ("    "):rep(row.depth) .. (row.count > 1 and row.count .. " × " or "") .. row.name .. (full and " samt Inhalt" or ""),
+            note = row.serials ~= "" and row.serials or places[row.place] or "",
+            send = ("seize %d %s%s"):format(id, row.bag, whole and "" or " " .. row.good)}
+end
 
 -- What the person carries. Choosing a row takes it away from them.
 function Choices.bags(view, person)
@@ -80,12 +91,9 @@ function Choices.bags(view, person)
         list[1].text = "Durchsuchung"
     else
         if bags.cash > 0 then
-            list[2] = {text = "Bargeld", note = Money.format(bags.cash), send = "seize " .. person.id .. " cash all"}
+            list[2] = {text = "Bargeld", note = Money.format(bags.cash), send = "seize " .. person.id .. " cash"}
         end
-        for _, row in ipairs(bags.rows) do
-            list[#list + 1] = {text = (row.count > 1 and row.count .. " × " or "") .. row.name,
-                note = row.serials ~= "" and row.serials or names[row.bag], send = ("seize %d %s %s"):format(person.id, row.bag, row.good)}
-        end
+        for i = 1, #bags.rows do list[#list + 1] = found(bags.rows, i, person.id) end
         if #list == 1 then list[2] = {text = "Nichts dabei", caption = true} end
     end
     list[#list + 1] = {text = "Zurück", page = "main"}

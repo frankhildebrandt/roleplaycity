@@ -1,5 +1,4 @@
 -- The registers and the evidence room as pages of the files. Only the police asks for them.
-local Bags = require("games.linden.economy.bags")
 local Desk = require("games.linden.records.desk")
 local Economy = require("games.linden.economy.service")
 local Exhibits = require("games.linden.police.exhibits")
@@ -7,9 +6,9 @@ local Firearms = require("games.linden.police.firearms")
 local Impound = require("games.linden.police.impound")
 local Kinds = require("games.linden.records.kinds")
 local Licences = require("games.linden.police.licences")
-local Money = require("games.linden.economy.money")
 local Record = require("games.linden.economy.record")
 local Restraint = require("games.linden.police.restraint")
+local Seizure = require("games.linden.police.seizure")
 local Text = require("games.linden.social.text")
 local Wire = require("games.linden.records.wire")
 local nearby = require("games.linden.social.nearby")
@@ -58,44 +57,21 @@ function Archive.label(self, player, data)
     self.police:refresh()
 end
 
--- Put an exhibit back into the first bag with room for all of it.
-local function refill(draft, entry)
-    if entry.kind == "cash" then
-        draft.cash = draft.cash + entry.amount
-        return Money.valid(draft.cash)
-    end
-    for _, kind in ipairs({"pocket", "pack"}) do
-        if draft[kind] and Bags.room(draft[kind], kind, entry.good) >= entry.amount then
-            local target = Bags.copy(draft[kind])
-            target[entry.good] = (target[entry.good] or 0) + entry.amount
-            local row = Bags.fit(draft, kind, target)
-            if row then
-                draft[kind] = target
-                Bags.arrange(draft, kind, row)
-                return true
-            end
-        end
-    end
-    return false
-end
-
 -- An owner gets their things back in person.
 function Archive.giveback(self, player, id)
     local entry = self.police.exhibits.byID[tonumber(id)]
     if not entry then return "gone" end
-    if entry.kind ~= "item" and entry.kind ~= "cash" then return "invalid" end
+    if not Exhibits.owned[entry.kind] then return "invalid" end
     if not Desk.may(player, "arrest") then return "rights" end
     local owner
     for _, other in pairs(self.sim.players) do if other.number and other.number == entry.person then owner = other end end
     if not owner or owner.economy.rest > 0 or owner == player or not nearby(self.sim.world, player, owner) then return "owner" end
     local draft = Record.decode(Record.encode(owner.economy))
-    if not refill(draft, entry) then return "full" end
-    if not Economy.commit(self.sim, owner, draft) then return "error" end
+    if not Seizure.restore(draft, entry) then return "full" end
+    if self.police.exhibits:offline() or not Economy.book(self.police.exchange, owner, draft) then return "error" end
     self.police.exhibits:remove(entry)
-    local weapon = self.police.firearms.bySerial[entry.serial]
-    if weapon then self.police.firearms:set(weapon, Firearms.held) end
+    self.police.firearms:mark(entry, Firearms.held)
     self.police.firearms:follow(owner)
-    self.send(owner.id, "econ state ready - " .. Record.encode(owner.economy))
     self.police:tell(owner, "giveback")
     Desk.note(self, player, "zurückgegeben", Exhibits.title(entry) .. " · " .. self.directory:called(entry.person))
     self.police:refresh()
@@ -106,8 +82,7 @@ function Archive.destroy(self, player, id)
     if not entry then return "gone" end
     if not Desk.may(player, "delete") then return "rights" end
     self.police.exhibits:remove(entry)
-    local weapon = entry.kind == "item" and self.police.firearms.bySerial[entry.serial]
-    if weapon then self.police.firearms:set(weapon, Firearms.destroyed) end
+    if Exhibits.owned[entry.kind] then self.police.firearms:mark(entry, Firearms.destroyed) end
     Desk.note(self, player, "vernichtet", "Asservat " .. id .. " · " .. Exhibits.title(entry))
     self.police:refresh()
 end

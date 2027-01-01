@@ -28,7 +28,7 @@ function Exhibit.draw(ui, a, c)
     ui:text("Nr. " .. item.id, a.x + a.w, a.y + 14, 17, ui.theme.accent, 90, "right", "bold")
     local y = a.y + 52
     if item.serial ~= "" then y = fact(ui, "Seriennummer", item.serial, a.x, y, a.w) end
-    y = fact(ui, (item.kind == "item" or item.kind == "cash") and "Abgenommen von" or "Fundort", item.origin, a.x, y, a.w)
+    y = fact(ui, Evidence.owned[item.kind] and "Abgenommen von" or "Fundort", item.origin, a.x, y, a.w)
     if item.kind == "blood" then y = fact(ui, "Gehört zu", item.name, a.x, y, a.w) end
     y = fact(ui, "Gesichert", item.officer .. "  ·  " .. Widgets.age(item.at), a.x, y, a.w) + 4
     Parts.title(ui, "Beschriftung", a.x, y, a.w)
@@ -39,7 +39,7 @@ function Exhibit.draw(ui, a, c)
     y = y + 52
     local list = {}
     if item.person then list[1] = {"Person öffnen", "person " .. item.person} end
-    if item.person and (item.kind == "item" or item.kind == "cash") and c:may("arrest") then
+    if item.person and Evidence.owned[item.kind] and c:may("arrest") then
         list[#list + 1] = {"Zurückgeben", "giveback"}
     end
     if c:may("delete") then list[#list + 1] = {"Vernichten", "destroy", true} end

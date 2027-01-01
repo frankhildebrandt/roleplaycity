@@ -11,6 +11,7 @@ Police.reasons = {
     error = "Speichern fehlgeschlagen. Nichts geändert.", car = "Hier steht kein offenes Auto mit freiem Platz.",
     moving = "Das Fahrzeug steht noch nicht.", medic = "Die Klinik ist im Dienst. Ruf sie über den Notruf.",
     awake = "Die Person ist bei Bewusstsein.", busy = "Du hast die Hände nicht frei.", left = "Abgebrochen. Bleib dabei stehen.",
+    stopped = "Abgebrochen.",
     ground = "Das geht nur zu Fuß auf der Straße.", barriers = "Es stehen schon zu viele Absperrungen.",
     nothing = "Hier liegt keine Spur.", impounded = "Das Fahrzeug steht schon im Hof.",
     free = "Das Fahrzeug ist nicht beschlagnahmt.", occupied = "Im Fahrzeug sitzt noch jemand.",
@@ -114,9 +115,10 @@ function actions.bags(inbox, lines)
     local id, cash = unpack(Wire.split(lines[2] or "", "\t"))
     local bags = {id = tonumber(id), cash = tonumber(cash) or 0, rows = {}}
     for i = 3, #lines do
-        local bag, good, count, serials = unpack(Wire.split(lines[i], "\t"))
-        if serials and Goods[good] then
-            bags.rows[#bags.rows + 1] = {bag = bag, good = good, name = Goods[good].name, count = tonumber(count), serials = serials}
+        local bag, good, count, serials, place, depth = unpack(Wire.split(lines[i], "\t"))
+        if depth and Goods[good] then
+            bags.rows[#bags.rows + 1] = {bag = bag, good = good, name = Goods[good].name, count = tonumber(count), serials = serials,
+                                         place = place, depth = tonumber(depth)}
         end
     end
     inbox.police.bags = bags

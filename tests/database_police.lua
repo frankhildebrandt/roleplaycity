@@ -1,13 +1,17 @@
 -- Exhibits, weapons and licences survive a restart, and the ranks of an older server get the new rights once.
+local Bags = require("games.linden.economy.bags")
 local Breach = require("games.linden.doors.breach")
 local Fixture = require("tests.economy.fixture")
 local Fleet = require("games.linden.admin.fleet")
+local Kit = require("tests.luggage")
 local Locks = require("games.linden.jobs.locks")
 local Directory = require("games.linden.social.directory")
 local Exhibits = require("games.linden.police.exhibits")
 local Firearms = require("games.linden.police.firearms")
 local Licences = require("games.linden.police.licences")
+local Record = require("games.linden.economy.record")
 local Rights = require("games.linden.jobs.rights")
+local Scene = require("tests.police.scene")
 local Schema = require("games.linden.social.schema")
 local Police = {}
 
@@ -16,7 +20,8 @@ function Police.keep(database)
     local owner = directory:claim({name = "Jule", characterName = "Jule O'Neil"})
     assert(database:flush(5))
     local arms, papers, bags = Firearms.new(database), Licences.new(database), Exhibits.new(database)
-    local buyer = {number = owner.number, economy = {pocket = {pistol = 1}, locker = {pistol = 1}}}
+    local buyer = {number = owner.number, economy = {pocket = Kit.fill("pocket", {pistol = 1}),
+                                                     worn = Bags.new("worn"), locker = Kit.fill("locker", {pistol = 1})}}
     arms:follow(buyer)
     local first, second = unpack(arms:of(owner.number))
     arms:set(second, Firearms.seized)
@@ -142,6 +147,55 @@ function Police.restart(connect)
     world, police = f.sim.world, f.sim.service.police
     assert(not next(police.bonds.kept) and not world.vehicles.list[1].impound and not world.vehicles.list[id])
     assert(not Breach.broken(world, same(doors.sealed)) and Breach.broken(world, same(doors.broken)))
+end
+
+-- An arrest over two runs of the server: a pistol in the holster and a knife in the suitcase are found, seized with their
+-- bags, still there after a restart and handed back unchanged.
+function Police.arrest(connect)
+    local database = connect()
+    local s = Scene.new(nil, database)
+    local store, ben, officer = s.f.store, s.ben, s.officer
+    s:change(ben, function(e)
+        e.pocket, e.worn = Kit.fill("pocket", {water = 1}), Bags.new("worn")
+        Kit.wear(e, "hip", Kit.fill("holster", {pistol = 1}))
+        Kit.wear(e, "right", Kit.fill("suitcase", {knife = 1}))
+    end)
+    s.police:observe(ben)
+    local serial = s.police.firearms:of(ben.number)[1].serial
+    local holster, suitcase = Kit.worn(ben.economy, "hip").key, Kit.worn(ben.economy, "right").key
+    local before = Record.encode(ben.economy):match(":B(%S+)$")
+    s:face(officer, ben)
+    s:accepted(officer, "cuff " .. ben.id .. " 2")
+    s:accepted(officer, "search " .. ben.id)
+    local bags = table.concat(s:answer(officer, "bags"), "\n")
+    assert(bags:find(holster .. "\tpistol\t1\t" .. serial, 1, true) and bags:find(suitcase .. "\tknife\t1\t", 1, true))
+    for _, key in ipairs({holster, suitcase}) do s:accepted(officer, "seize " .. ben.id .. " " .. key) end
+    s:accepted(officer, "seize " .. ben.id .. " pocket water")
+    assert(not next(ben.economy.worn.slots) and not next(ben.economy.pocket.slots) and #s.police.exhibits.list == 3)
+    s.sim:flush()
+    assert(database:flush(5) and database:waiting() == 0)
+
+    database = connect()
+    s = Scene.new(store, database)
+    ben, officer = s.ben, s.officer
+    assert(ben.state.cuffs == 2 and not next(ben.economy.worn.slots) and #s.police.exhibits.list == 3)
+    assert(s.police.firearms.bySerial[serial].state == Firearms.seized and #s.police.firearms:of(ben.number) == 0)
+    s:face(officer, ben)
+    s:accepted(officer, "cuff " .. ben.id .. " 0")
+    for _, id in ipairs({3, 1, 2}) do s.f:send(officer, "file giveback " .. id) end
+    local worn = ben.economy.worn.slots
+    assert(#s.police.exhibits.list == 0 and worn[2].key == holster and worn[3].key == suitcase)
+    Kit.wear(ben.economy, "right", worn[3])
+    Kit.wear(ben.economy, "left", nil)
+    assert(Record.encode(ben.economy):match(":B(%S+)$") == before, "Everything came back unchanged")
+    assert(#s.police.firearms:of(ben.number) == 1 and s.police.firearms:of(ben.number)[1].serial == serial)
+    s.sim:flush()
+    assert(database:flush(5))
+
+    database = connect()
+    s = Scene.new(store, database)
+    assert(#s.police.exhibits.list == 0 and s.police.firearms.bySerial[serial].state == Firearms.held)
+    assert(Record.encode(s.ben.economy):match(":B(%S+)$") == before and not s.ben.state.cuffs)
 end
 
 return Police

@@ -1,4 +1,5 @@
 -- Cuffs, ankle monitors, papers, bags, cars and first aid.
+local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Game = require("games.linden")
 local s = Scene.new()
@@ -16,11 +17,11 @@ s:face(officer, ben)
 ben.speed = 5
 s:refused(officer, "cuff " .. ben.id .. " 1", "running")
 ben.speed = 0
-ben.economy.pocket = {pistol = 1, water = 2}
-f:action(ben, "use pocket pistol", "drawn")
+s:pocket(ben, {pistol = 1, water = 2})
+f:action(ben, "use " .. Kit.at(ben.economy.pocket, "pistol"), "drawn")
 s:refused(officer, "cuff " .. ben.id .. " 1", "armed")
 s:refused(officer, "search " .. ben.id, "cuffs")
-f:action(ben, "use pocket pistol", "holstered")
+f:action(ben, "use " .. Kit.at(ben.economy.pocket, "pistol"), "holstered")
 s:refused(officer, "cuff " .. ben.id .. " 3", "invalid")
 s:refused(officer, "cuff 99 1", "far")
 s:refused(officer, "cuff " .. officer.id .. " 1", "far")
@@ -29,7 +30,7 @@ s:accepted(officer, "cuff " .. ben.id .. " 2")
 assert(ben.state.cuffs == 2 and not ben.state.device and s:answer(ben, "told")[1] == "told cuff2")
 
 -- Cuffed hands neither draw, nor phone, nor drive, nor change clothes. A fine can still be paid.
-f:action(ben, "use pocket pistol", "busy")
+f:action(ben, "use " .. Kit.at(ben.economy.pocket, "pistol"), "busy")
 f:send(ben, "device 1")
 assert(not ben.state.device)
 f:send(ben, "text " .. ida.number .. " Hilfe")
@@ -77,29 +78,29 @@ assert(s:answer(ben, "told")[1] == "told papers")
 -- A search lists the bags with the number of the weapon. What is taken away lands in the evidence room.
 s:accepted(officer, "search " .. ben.id)
 local bags = s:answer(officer, "bags")
-local serial = assert(table.concat(bags, "\n"):match("pocket\tpistol\t1\t(TV%-%d%d%d%d%d)"))
+local serial = assert(table.concat(bags, "\n"):match("pocket\tpistol\t1\t(TV%-%d%d%d%d%d)\tpocket\t0"))
 assert(bags[2] == ben.id .. "\t" .. ben.economy.cash)
-s:refused(officer, "seize " .. ben.id .. " pack pistol", "gone")
+s:refused(officer, "seize " .. ben.id .. " worn pistol", "gone")
 s:refused(officer, "seize " .. ben.id .. " wallet pistol", "gone")
 local revision = ben.economy.revision
 s:accepted(officer, "seize " .. ben.id .. " pocket pistol")
-assert(not ben.economy.pocket.pistol and ben.economy.pocket.water == 2 and ben.economy.revision > revision)
+assert(Kit.count(ben.economy.pocket, "pistol") == 0 and Kit.count(ben.economy.pocket, "water") == 2 and ben.economy.revision > revision)
 assert(f.inbox[ben.id].economy.state.revision == ben.economy.revision)
 local exhibit = s.police.exhibits.list[1]
 assert(exhibit.serial == serial and exhibit.person == ben.number and s.police.firearms.bySerial[serial].state == 3)
 s:accepted(officer, "seize " .. ben.id .. " pocket water")
-assert(s.police.exhibits.list[2].amount == 2 and not next(ben.economy.pocket))
+assert(s.police.exhibits.list[2].amount == 2 and not next(ben.economy.pocket.slots))
 ben.economy.cash = 1234
-s:accepted(officer, "seize " .. ben.id .. " cash all")
+s:accepted(officer, "seize " .. ben.id .. " cash")
 assert(ben.economy.cash == 0 and s.police.exhibits.list[3].amount == 1234)
-s:refused(officer, "seize " .. ben.id .. " cash all", "gone")
+s:refused(officer, "seize " .. ben.id .. " cash", "gone")
 
 -- A failed save changes neither the bag nor the evidence room.
-ben.economy.pocket = {water = 1}
+s:pocket(ben, {water = 1})
 f.store.failed = true
 s:refused(officer, "seize " .. ben.id .. " pocket water", "error")
 f.store.failed = nil
-assert(ben.economy.pocket.water == 1 and #s.police.exhibits.list == 3)
+assert(Kit.count(ben.economy.pocket, "water") == 1 and #s.police.exhibits.list == 3)
 
 -- Cuffs are still there after a disconnect, and nobody loses them because the police is away.
 sim:leave(ben.id)

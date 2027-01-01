@@ -148,5 +148,7 @@ last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_tes
 Police.migrate(connect())
 last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
 Police.restart(connect)
+last:read("DROP SCHEMA roleplaycity_test CASCADE; CREATE SCHEMA roleplaycity_test")
+Police.arrest(connect)
 last:read("DROP SCHEMA roleplaycity_test CASCADE")
 print("PostgreSQL: restart, contacts, posts, files, workshop, jobs, police, reset, migration and lost connection passed")

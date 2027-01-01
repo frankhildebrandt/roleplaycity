@@ -1,7 +1,10 @@
 -- Who wears cuffs or an ankle monitor. Both belong to the figure: they stay on across a disconnect and a restart, whether
 -- or not the police is around. The monitor knows a place and a radius and raises the alarm outside of it.
 local Combat = require("games.linden.combat")
+local Economy = require("games.linden.economy.service")
+local Record = require("games.linden.economy.record")
 local Shift = require("games.linden.jobs.shift")
+local empty = require("games.linden.police.hands")
 local Bonds = {guard = 15, slack = 0.95, pause = 60 * 60}
 Bonds.__index = Bonds
 
@@ -41,7 +44,16 @@ function Bonds.officer(player)
     return Shift.may(player, "arrest") and not player.state.cuffs and player.economy.rest == 0
 end
 
--- Cuffed hands let go of everything: weapon, load, phone and the running call.
+-- Put away what the hands hold. If it cannot be saved, everything stays where it is.
+local function clear(self, player)
+    local before = Record.encode(player.economy)
+    local draft = Record.decode(before)
+    empty(draft)
+    if Record.encode(draft) ~= before then Economy.book(self.exchange, player, draft) end
+end
+
+-- Cuffed hands let go of everything: weapon, load, goods, phone, the running call and an open bag on the ground. This runs
+-- again whenever the person returns, and then finds nothing left to do.
 local function disarm(self, player)
     local state = player.state
     Combat.holster(player)
@@ -49,7 +61,8 @@ local function disarm(self, player)
     if state.activity ~= 3 and state.activity ~= 4 then state.activity, state.remaining = nil, nil end
     state.wave, state.emote, player.dance = 0, nil, nil
     self.exchange.calls:finish(player, "offline")
-    state.device, player.device = nil, nil
+    state.device, player.device, player.opened = nil, nil, nil
+    clear(self, player)
 end
 
 function Bonds:cuff(player, kind)

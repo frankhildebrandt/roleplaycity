@@ -27,13 +27,14 @@ end
 
 -- What cuffed hands still do. Everything else needs at least one of them free.
 local cuffed = {voice = true, cancel = true, fall = true, use = true, ride = true}
+local changes = {walk = true, seat = true, pose = true, lift = true}
 local moving = {open = true, close = true}
 local seated = {sit = true, stand = true, rest = true, pick = true}
 
 -- Whether the cuffs leave room for the action of a key.
 function Restraint.allows(state, action)
     if not state.cuffs then return true end
-    return cuffed[action] or action:match("^walk:") ~= nil or action:match("^seat:") ~= nil or action:match("^lift:") ~= nil
+    return cuffed[action] or changes[action:match("^(%l+):")] or false
 end
 
 -- The same for what the key does in this very place. Hands in front still push a door handle.

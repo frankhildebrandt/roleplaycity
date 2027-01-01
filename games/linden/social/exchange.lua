@@ -375,6 +375,7 @@ end
 local function linden(self, player, data)
     if data:sub(1, 5) == "econ " then
         Economy.receive(self, player, data:sub(6))
+        self.police:observe(player)
     elseif data:sub(1, 4) == "arm " then
         Combat.receive(self, player, data:sub(5))
     elseif data == "roof" then

@@ -1,12 +1,15 @@
 -- Two officers, somebody of the clinic and two civilians on a long, level street.
+local Economy = require("games.linden.economy.service")
 local Fixture = require("tests.economy.fixture")
+local Kit = require("tests.luggage")
+local Record = require("games.linden.economy.record")
 local Wire = require("games.linden.records.wire")
 local shift = require("tests.shift")
 local Scene = {field = {x = -108, z = 80}, shift = shift}
 Scene.__index = Scene
 
-function Scene.new()
-    local f = Fixture.new()
+function Scene.new(store, database)
+    local f = Fixture.new(store, database)
     local self = setmetatable({f = f, sim = f.sim, police = f.sim.service.police}, Scene)
     self.chief, self.officer = f:join(1, "Mira"), f:join(2, "Emil")
     self.ben, self.ida, self.doctor = f:join(3, "Ben"), f:join(4, "Ida"), f:join(5, "Nora")
@@ -28,6 +31,18 @@ end
 -- Stand in front of somebody, face to face.
 function Scene:face(officer, person)
     self:put(officer, person.x, person.z + 1.2, 0)
+end
+
+-- Change what somebody has the way every booking does.
+function Scene:change(player, change)
+    local draft = Record.decode(Record.encode(player.economy))
+    change(draft)
+    assert(Economy.commit(self.sim, player, draft))
+end
+
+-- Fill the pockets with nothing but these goods.
+function Scene:pocket(player, goods)
+    self:change(player, function(e) e.pocket = Kit.fill("pocket", goods) end)
 end
 
 function Scene:run(seconds)
