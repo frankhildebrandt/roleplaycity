@@ -46,29 +46,17 @@ board(Ferry[2])
 
 -- Exercise the ordinary use packet and the large position jump in both directions.
 if not net then return end
-local host = "127.0.0.1"
-local server = require("engine.server").new(Game, {host = host, port = 0})
-local Session = require("engine.client.session")
-local function join(name)
-    return Session.new(Game, {host = host, port = server.host:port(), name = name})
-end
+local server, join, listen = require("tests.loopback")()
 local clients = {join("Nora"),join("Tom")}
 
 local function await(check)
-    local deadline = clock.now() + 5
-    repeat
-        server:poll(1)
-        server:update()
-        local ready = true
+    listen(function()
         for _, client in ipairs(clients) do
-            client:poll()
-            assert(not client.closed,client.status)
             local me = client.players[client.id]
-            if not me or not check(me,client) then ready = false end
+            if not me or not check(me,client) then return false end
         end
-        if ready then return end
-    until clock.now() > deadline
-    error("Ferry transfer timed out")
+        return true
+    end, "the ferry", 5)
 end
 
 await(function() return true end)

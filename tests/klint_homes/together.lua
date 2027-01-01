@@ -1,31 +1,18 @@
 -- Two neighbours share one house over the network: a flat door, a storey and a lift ride reach both of them.
 if not net then return end
-local Game = require("games.linden")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
-local Session = require("engine.client.session")
-local host = "127.0.0.1"
-local server = require("engine.server").new(Game,{host=host,port=0})
+local server,join,listen = require("tests.loopback")()
 local sim = server.sim
-local clients = {}
-for i,name in ipairs({"Nora","Tom"}) do
-    clients[i] = Session.new(Game,{host=host,port=server.host:port(),name=name})
-end
+local clients = {join("Nora"),join("Tom")}
 
 local function await(what,check)
-    local deadline = clock.now()+5
-    repeat
-        server:poll(1)
-        server:update()
-        local ready = true
+    listen(function()
         for _,client in ipairs(clients) do
-            client:poll()
-            assert(not client.closed,client.status)
-            if not client.players[client.id] or not check(client) then ready = false end
+            if not client.players[client.id] or not check(client) then return false end
         end
-        if ready then return end
-    until clock.now()>deadline
-    error(what)
+        return true
+    end,what,5)
 end
 
 local function floor(client,id)

@@ -67,6 +67,13 @@ function Mesh:tube(x,y,z,u,v,w,r,tip,sides,color)
     end
 end
 
+-- Only the gear knob of the tug is an oval. Its box holds as many triangles.
+function Mesh:oval(x,y,z,a,b,c,sides,color)
+    assert(sides==6)
+    self:box(x,y,z,2*a,2*b,2*c,color,0)
+    self:box(x,y,z,2*a,2*b,2*c,color,0)
+end
+
 function Mesh.bounds(list)
     local lo,hi = {math.huge,math.huge,math.huge},{-math.huge,-math.huge,-math.huge}
     for _,t in ipairs(list) do

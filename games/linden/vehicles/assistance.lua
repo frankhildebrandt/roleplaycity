@@ -71,7 +71,8 @@ function Assistance.prompt(car)
     return "E   " .. (offer.action and offer.title or offer.desc)
 end
 
--- The client confirms an exact amount. Change the shared vehicle only after the debit is durable.
+-- The client confirms an exact amount. Change the shared vehicle only after the debit is durable. The state of a private
+-- car lives in the database, so nobody pays for it while that cannot remember it.
 function Assistance.buy(sim, player, action, draft, commit)
     local id, kind, price, payment = action:match("^service (%d+) (%a+) (%d+) (%a+)$")
     if payment ~= "cash" and payment ~= "bank" and payment ~= "card" then return "invalid" end
@@ -90,7 +91,7 @@ function Assistance.buy(sim, player, action, draft, commit)
         if draft[payment] < offer.price then return "funds" end
         draft[payment] = draft[payment] - offer.price
     end
-    if not commit(sim, player, draft) then return "error" end
+    if car.plate and sim.world.deeds:offline() or not commit(sim, player, draft) then return "error" end
     if kind == "repair" or kind == "help" and car.damage == 1 then Damage.repair(car) end
     if offer.refill then car.energy = offer.refill end
     return "serviced"

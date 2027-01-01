@@ -1,4 +1,5 @@
 local Aid = require("games.linden.aid")
+local Bonds = require("games.linden.police.bonds")
 local Cells = require("games.linden.ground.cells")
 local Condition = require("games.linden.replication.condition")
 local Consume = require("games.linden.consume")
@@ -32,6 +33,7 @@ local field = Scene.field
 local solid = {
     [Register.issue] = true, [Register.move] = true, [Register.impound] = true,
     [Damage.repair] = true, [Aid.effects.bandage] = true, [Exhibits.add] = true, [Exhibits.remove] = true, [Tickets.pay] = true,
+    [Bonds.cuff] = true,
 }
 
 local loops = {[pairs] = true, [ipairs] = true, [next] = true, [ipairs({})] = true}
@@ -76,7 +78,8 @@ for id, player in pairs(sim.players) do closets[id] = player.closet end
 local function reset()
     for id, name in ipairs({"Mira", "Emil", "Ben", "Ida", "Nora"}) do
         local player = sim.players[id] or f:join(id, name)
-        player.state.cuffs, player.opened, player.care, player.closet = nil, nil, nil, closets[id]
+        sim.service.police.bonds:cuff(player)
+        player.opened, player.care, player.closet = nil, nil, closets[id]
         Consume.stop(sim.service, player)
         Wounds.cure(player)
         player.state.activity, player.state.influence = nil, nil
@@ -96,7 +99,7 @@ local function reset()
     world.deeds.plates, world.deeds.road, world.deeds.hauls = {}, {}, {}
     sim.service.records.tickets.list, sim.service.records.tickets.byID = {}, {}
     local police = sim.service.police
-    police.exhibits.list, police.exhibits.byID = {}, {}
+    police.tasks, police.exhibits.list, police.exhibits.byID = {}, {}, {}
     police.firearms.list, police.firearms.bySerial = {}, {}
     server.faults, host.closed = require("engine.faults").new(), {}
     Scene.shift(s.chief, 5)
@@ -198,7 +201,8 @@ require("tests.faults.services")(deals, s, trade)
 local function manned(deal)
     for _, car in pairs(world.vehicles.list) do
         local tenant = car.keeper
-        assert(not car.temporary or car.plate or tenant and sim.players[tenant.id] == tenant and tenant.rental == car, ("%s: car %d is left behind at "..tostring(NUM)):format(deal, car.id))
+        assert(not car.temporary or car.plate or tenant and sim.players[tenant.id] == tenant and tenant.rental == car,
+            ("%s: car %d is left behind"):format(deal, car.id))
     end
 end
 
@@ -213,7 +217,7 @@ end
 -- Send the request of a deal over the connection and read what the server would know after a restart. A deal that
 -- the simulation closes brings its step instead. An error in there ends the server after everything is saved.
 local function play(name, number)
-    reset() NUM=number
+    reset()
     local player, message, step = deals[name]()
     for _, other in pairs(sim.players) do assert(sim.profiles:save(other)) end
     sim.tick = sim.tick + 60

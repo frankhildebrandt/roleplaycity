@@ -75,19 +75,22 @@ function Burglary.unseal(self, player)
     self:note(player, "Siegel entfernt", self.sim.game.location(world, player))
 end
 
--- The locksmith only works while no officer can see it.
+-- The locksmith only works while no officer can see it and the database can remember it. The cuffs come off right after
+-- the payment, before anything else can fail.
 function Burglary.pick(self, player)
     local function possible()
         if not player.state.cuffs then return "free" end
         if not Locksmith.near(player) then return "left" end
         if self.bonds:guarded(player) then return "watched" end
+        if self.exhibits:offline() then return "error" end
     end
     if self.tasks[player] then return end
     return self:begin(player, "pick", Locksmith.seconds, possible, function()
         local draft = Record.copy(player.economy)
         draft.cash = math.max(0, draft.cash - Locksmith.price)
-        if draft.cash ~= player.economy.cash and not Economy.book(self.exchange, player, draft) then return "error" end
+        if draft.cash ~= player.economy.cash and not Economy.commit(self.sim, player, draft) then return "error" end
         self.bonds:cuff(player)
+        Economy.show(self.exchange, player)
         self:tell(player, "picked")
     end)
 end

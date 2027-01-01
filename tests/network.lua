@@ -1,15 +1,9 @@
-local Server = require("engine.server")
-local Session = require("engine.client.session")
 local Game = require("games.linden")
 local shift = require("tests.shift")
 local Signal = require("tests.signal")
 local Look = require("games.linden.character.look")
 
-local address = "127.0.0.1"
-local server = Server.new(Game, {host = address, port = 0})
-local function connect(name)
-    return Session.new(Game, {host = address, port = server.host:port(), name = name})
-end
+local server, connect = require("tests.loopback")()
 local a, b = connect("Anna"), connect("Ben")
 local encoder = opus.Encoder.new()
 local pending, seed = {}, 24
