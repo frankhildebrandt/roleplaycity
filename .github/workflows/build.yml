@@ -132,7 +132,7 @@ jobs:
       - name: Build client, launcher UI and server
         if: runner.os != 'Windows'
         run: cmake --build build --config Release --parallel 3
-      - run: ccache --show-stats
+      - run: ccache --show-stats --verbose --verbose
       - name: Keep compiled objects for the next run
         if: matrix.part == 'package'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -153,7 +153,7 @@ jobs:
       # Linux deals the suites out to its shards by their number.
       - name: Run the suites
         if: matrix.part == 'tests'
-        run: ctest --test-dir build -C Release --parallel 3 --output-on-failure -I ${{ matrix.shard }},,${{ matrix.shards }} ${{ (github.event_name == 'pull_request' || runner.os != 'Linux') && '-L "core|native"' || '' }}
+        run: ctest --test-dir build -C Release --parallel 3 --output-on-failure -I "${{ matrix.shard }},,${{ matrix.shards }}" ${{ (github.event_name == 'pull_request' || runner.os != 'Linux') && '-L "core|native"' || '' }}
       - name: Test Discord simulation, ENet over WSS, voice and updater
         if: runner.os != 'Windows' && matrix.shard == 1
         run: RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...
