@@ -1,6 +1,6 @@
 # Karosseriebau
 
-Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum.
+Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest baut [coachwork](../games/linden/vehicles/coachwork/init.lua): Haut, Fugen, Scheiben, Lampen, Stoßstangen, Radhäuser, Sitze und die zwei einfacheren Stufen für die Ferne. Das erste Modell ist der [Lindenkai 4](../games/linden/vehicles/coachwork/models/lindenkai.lua), der [Kliffwerk Skar](../games/linden/vehicles/coachwork/models/skar.lua) zeigt die Bausteine für einen hohen Wagen, der [Reetwerft Luv S](../games/linden/vehicles/coachwork/models/luv.lua) einen kurzen Zweitürer mit lackierten Stoßstangen, die [Sielwerk Vesper](../games/linden/vehicles/coachwork/models/vesper.lua) eine lange Limousine mit Kofferraum, der [Sielwerk Tide](../games/linden/vehicles/coachwork/models/tide.lua) einen Van mit Schiebetüren und drei Sitzreihen und der [Riffwerft Kapp](../games/linden/vehicles/coachwork/models/kapp.lua) einen Pick-up mit offener Ladefläche.
 
 ## Wie die Form entsteht
 
@@ -45,7 +45,7 @@ Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittl
 | `lining` | Abstand der Innenverkleidung von der Mitte, knapp außerhalb von `inner` |
 | `sill`, `belt`, `lintel` | Höhe der Fuge am Schweller, der Gürtellinie und der Türoberkante |
 | `glass`, `round` | Breite des Fensterrahmens je Kante und Radius der Ecken |
-| `seats` | Farben und mit `bench` die halbe Breite der Rückbank und ihr Bodenpunkt `{Y, Z}` wie in [seating.lua](../games/linden/vehicles/seating.lua), dazu `headrests` für Kopfstützen hinten |
+| `seats` | Farben und mit `bench` die halbe Breite der Rückbank und ihr Bodenpunkt `{Y, Z}` wie in [seating.lua](../games/linden/vehicles/seating.lua), dazu `headrests` für niedrige Kopfstützen hinten oder mit `rests` die Plätze freistehender. `pair` stellt zwei Einzelsitze in die Wagenmitte. Ohne `bench` schließt die Kabine am Ende des Bogens `boot.heel` mit einer Wand |
 | `rail` | Abstand der Fensteroberkante zur Dachkante. Die Seitenfenster folgen damit dem Dachbogen. Ohne dieses Feld liegt ihre Oberkante waagerecht auf `lintel` |
 | `gate`, `hatch` | Fuge der Heckklappe neben den Leuchten und um die Scheibe |
 | `gate.reach` | Wie weit das Heckblech um die Ecke reicht. So passt ein Rücklicht hinein, das sich bis auf die Flanke zieht |
@@ -60,14 +60,20 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 | Feld | Baustein |
 | --- | --- |
 | `boot` | Stufenheck: Vorderkante, Breiten und Wölbung des [Kofferraumdeckels](../games/linden/vehicles/coachwork/boot.lua), Ende des Bogens unter der hinteren Säule und mit `window` der Fußpunkt der Heckscheibe. Ohne dieses Feld bekommt der Wagen eine Heckklappe |
+| `bed` | Offene [Ladefläche](../games/linden/vehicles/coachwork/bed.lua) statt des Kofferraumdeckels: Vorder- und Hinterkante, halbe Breite `side`, Bodenhöhe, Abstand der Radkästen `wheel` und Höhe des Klappengriffs `grip`. Die Fugen der Klappe kommen aus `gate`. `boot` nennt weiter den Fuß der Rückwand, `boot.front` ist der Spalt zwischen Kabine und Ladefläche |
+| `gear` | [Ausrüstung](../games/linden/vehicles/coachwork/gear.lua) für schlechte Wege: Überrollbügel `hoop`, Ansaugschnorchel `snorkel` und Trittbretter `steps` |
+| `doors[2].slide`, `track` | Die zweite Tür gleitet um diesen Weg nach hinten statt aufzuschwenken. `track` zeichnet ihre Schiene: Höhe und beide Enden |
+| `quarter.blind` | Blech statt des kleinen Fensters hinter der letzten Tür |
+| `shelf` | Ablage hinter der letzten Sitzreihe, auch ohne Kofferraum |
+| `plastic` | Farbe für Stoßstangen und Anbauteile aus Kunststoff |
 | `trim` | [Armaturenbrett](../games/linden/vehicles/coachwork/cockpit.lua), Mittelkonsole und Innenspiegel, dazu Türverkleidungen in diesen Farben für Leder und Holz |
 | `bright` | Helle Fensterrahmen und schwarze Türsäulen |
 | `stripe` | Zierleiste auf der Flanke: `below` folgt dem Falz, `height` und `color` legen sie gerade an den Schweller |
 | `mirror.painted` | Spiegelgehäuse in Wagenfarbe |
-| `headlamp.corners` | Breite Lampe zwischen vier Ecken, die um die Ecke des Wagens reichen darf: Spiegelschalen `units`, helle Linie `line` und Blinker `amber` |
+| `headlamp.corners` | Breite Lampe zwischen vier Ecken, die um die Ecke des Wagens reichen darf: Spiegelschalen `units`, helle Linie `line` und Blinker `amber`, mit `orange` aus gefärbtem Glas |
 | `taillamp.lid` | Setzt das rote Band über den Deckel fort, `panel` ist der dunkle Grund. `smoked` tönt den Blinker |
 | `bumper.painted` | Stoßfänger in Wagenfarbe mit Kantenradius `round`, auf Wunsch mit heller Leiste `strip` und aufgesetzten Feldern `fields` für Lufteinlässe und Rückstrahler |
-| `mask` | Versenkte dunkle [Maske](../games/linden/vehicles/coachwork/mask.lua) über die ganze Front statt Grill und einzelner Lampe: Unterkante, Oberkante, Seite, Tiefe, Rippen und mit `lamps` weitere Lampen innen neben `headlamp`, mit `glass` auch in einer anderen Glasfarbe |
+| `mask` | Versenkte dunkle [Maske](../games/linden/vehicles/coachwork/mask.lua) über die ganze Front statt Grill und einzelner Lampe: Unterkante, Oberkante, Seite, Tiefe, Rippen mit eigener Farbe als drittem Wert und mit `lamps` weitere Lampen innen neben `headlamp`, mit `glass` auch in einer anderen Glasfarbe |
 | `headlamp.width` | Halbe Breite einer eckigen Lampe mit Projektor. Ohne dieses Feld ist die Lampe rund |
 | `bumper.face` | Eigener Querschnitt der Stoßstange: Höhe, Abstand hinter der Vorderkante und Farbe bis zur nächsten Zeile. Zeilen mit `far` bleiben in der mittleren Stufe, `skid` gibt dem Mittelstück eine andere Farbe, etwa für einen Unterfahrschutz oder einen Lufteinlass. Reicht sie bis zur Unterkante, sagt `tuck`, wie weit sie dort zurückweicht, damit Anbausätze davor ansetzen |
 | `bumper.fog` | Nebelleuchten in der Stoßstange |
@@ -78,7 +84,7 @@ Ein Modell bekommt diese Teile nur, wenn es ihr Feld nennt.
 
 ## Andere Bauformen
 
-Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer und die lange Limousine.
+Geprüft sind das viertürige Fließheck, der hohe Viertürer mit steilem Heck, der kurze Zweitürer, die lange Limousine, der Van und der Pick-up mit kurzer Kabine.
 
 - **Lange Haube mit kräftigen Kotflügeln:** Haubenlänge, zurückgesetzte Kabine, spitzer Grundriss und knappes Heck gehen über Kurven. Die Ausstellung ist vorn und hinten noch gleich stark und reicht nicht über die Haube. Eine Front ohne Grill und Maske gibt es noch nicht.
 - **Runde Kotflügel und fallendes Dach:** `eaves` und `camber` tragen eine fallende Linie. Es fehlen Lampen, die oben im Kotflügel sitzen, eine Scheibe, die ins Heck ausläuft, und eine Motorklappe hinten.
