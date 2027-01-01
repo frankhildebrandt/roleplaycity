@@ -3,6 +3,12 @@ local rubber, chrome, steel, amber, clear = 0x1d2427, 0x3dd9dedd, 0x8f9a9d, 0xe5
 -- Bumpers follow the plan around the corners and taper off towards the wheels.
 local Bumper = {}
 
+-- The colour that most of a bumper shows, for its loose pieces and from far away.
+function Bumper.color(shape, paint)
+    local face = shape.bumper.face
+    return face and face[1][3] == "paint" and paint or rubber
+end
+
 -- A place on the face of a bumper: the way around the plan, the height and the distance behind its face.
 function Bumper.at(hull, u, y, behind)
     local s = hull.shape.bumper

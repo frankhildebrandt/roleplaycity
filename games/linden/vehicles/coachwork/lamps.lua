@@ -43,7 +43,7 @@ function Lamps.head(body, field, lamp, depth, color)
     end
     if not body.near then
         rings({{0,0}, {0.12,0}}, chrome)
-        return rings({{0.12,0}, {0.999,0.01}}, mirror)
+        return rings({{0.12,0}, {0.999,0.01}}, s.glass or mirror)
     end
     rings({{0,0}, {0.03,-0.011}, {0.09,-0.012}, {0.13,0.004}}, chrome)
     rings({{0.13,0.004}, {0.2,0.03}, {0.4,0.054}, {0.7,0.068}, {0.999,0.072}}, mirror)

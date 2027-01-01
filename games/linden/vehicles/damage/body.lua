@@ -1,3 +1,4 @@
+local Bumper = require("games.linden.vehicles.coachwork.bumper")
 local Marks = require("games.linden.vehicles.damage.marks")
 local Zones = require("games.linden.vehicles.damage.zones")
 local bonnet = require("games.linden.vehicles.damage.bonnet")
@@ -75,7 +76,7 @@ local function endPanel(g, s, sign, stage, paint, detail)
         return {sign*x, (s.coach and (s.coach.bumper.low + s.coach.bumper.high)/2 or s.plateY)+y, z+sign*d}
     end
     local w = s.stripeX
-    if stage == 3 then bumper(g, point, w, paint) end
+    if stage == 3 then bumper(g, point, w, s.coach and Bumper.color(s.coach, paint) or paint) end
     if detail then
         local function corner(x, y, d)
             return point(x+w*0.51, y, d)

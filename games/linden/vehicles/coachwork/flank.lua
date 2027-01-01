@@ -116,9 +116,10 @@ local function hem(body, column)
     return {inner, {outer[1], outer[2], sink = 0.01}, outer}
 end
 
--- Columns above a wheel leave its rim upright and lean later, so they never cross.
+-- Columns above a wheel leave its rim upright and lean later, so they never cross. Below cladding the folded edge is
+-- dark as well.
 function Flank.build(body, columns)
-    local rows = {}
+    local rows, fold = {}, body.shape.cladding and body:steps(3, 2) or 0
     for i, column in ipairs(columns) do
         local row = hem(body, column)
         local list, high = heights(body, column)
@@ -130,7 +131,7 @@ function Flank.build(body, columns)
         end
         rows[i] = row
     end
-    body:skin("wall", rows, body.paint)
+    body:skin("wall", rows, function(_, k) return k < fold and liner or body.paint end)
 end
 
 -- The wells behind the arches keep daylight and mud out. They begin at the folded rim, and one sees them from the

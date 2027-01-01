@@ -13,6 +13,11 @@ local function record(spec, level)
     local mesh = {faces = {}, spots = {}}
     function mesh:triangle(...) self.faces[#self.faces+1] = {...} end
     function mesh:tube(x, y, z, a, b, c) self.spots[#self.spots+1] = {{x,y,z}, {a,b,c}} end
+    function mesh:vertexColors(a, b, c)
+        local material = math.floor(a/2^24)
+        assert(math.floor(b/2^24) == material and math.floor(c/2^24) == material, "Triangle corners must share one material")
+        return a
+    end
     function mesh:oval(x, y, z) self.spots[#self.spots+1] = {{x,y,z}, {x,y,z}} end
     function mesh:box(x, y, z, w, h, d, color)
         local p = {}
@@ -26,7 +31,7 @@ local function record(spec, level)
             end
         end
     end
-    coachwork(mesh, spec, level, 1, 2)
+    coachwork(mesh, spec, level, 0x3d000001, 0x3d000002)
     return mesh
 end
 
