@@ -58,7 +58,7 @@ Eine vergessene Trage steht nach zehn Minuten wieder in ihrem Wagen.
 
 ![Rettungswagen vor der Klinik Lindenholm](erste-hilfe/rettungswagen.jpg)
 
-**BP 128** steht neben der Klinik Lindenholm, **RX 657** vor dem East Cut Medical Center auf Klint. Ans Steuer darf nur die Klinik im Dienst. [Abschleppen](polizeiarbeit.md#abschleppen-und-absperren) kann ihn die Polizei nur, wenn die Trage leer im Wagen liegt. Andere fahren mit, sobald jemand am Steuer sitzt.
+**EP 341** steht neben der Klinik Lindenholm, **VX 870** vor dem East Cut Medical Center auf Klint. Ans Steuer darf nur die Klinik im Dienst. [Abschleppen](polizeiarbeit.md#abschleppen-und-absperren) kann ihn die Polizei nur, wenn die Trage leer im Wagen liegt. Andere fahren mit, sobald jemand am Steuer sitzt.
 
 Neben dem Beifahrersitz gibt es zwei Plätze im Krankenraum hinter der Schiebetür rechts. Wer dort sitzt, behandelt die Person auf der Trage auch während der Fahrt. **E** untersucht sie, **F** bricht ab. Zum Versorgen der Wunden müsst ihr in die Klinik.
 

@@ -51,8 +51,8 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | WM 224 | Autohaus | Kliffwerk Orkan, der Supersportwagen |
 | 20 Wagen | Klint | Wagen am Flughafen und auf den Höfen der acht Kfz-Betriebe |
 | XN 815 und GF 286 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
-| RX 657 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
-| BP 128 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
+| VX 870 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
+| EP 341 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
