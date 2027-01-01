@@ -66,6 +66,17 @@ local function shoot(client, me, name, yaw, pitch, first)
     end
 end
 
+-- Show the prompt at the last bag that was laid down, with a free hand and with two full ones.
+local function prompt(client, me)
+    local focused = window.focused
+    window.focused = function() return true end
+    for name, gear in pairs({frei = {right = "coffee"}, voll = {left = "suitcase", right = "coffee"}}) do
+        wear(me, gear)
+        shoot(client, me, "hinweis-" .. name, -me.yaw, 0.85, true)
+    end
+    window.focused = focused
+end
+
 return function(client, game)
     Scenes.resize(1600, 900)
     local f = Fixture.new()
@@ -74,11 +85,13 @@ return function(client, game)
     session.profile = game.characters.parse(game.characters.packet(me, "ready"))
     client.session, client.world.belongings = session, inbox.ground
     client.editor:sync(session)
-    client.hud.present = function() end
     client.world.environment = Scenes.climate(game, {hour = 12, sky = "sun"})
     dress(me, 2, {hair = 8, coat = 51})
-    for _, place in ipairs(places) do
-        lay(f, me, place)
+    lay(f, me, places[1])
+    prompt(client, me)
+    client.hud.present = function() end
+    for i, place in ipairs(places) do
+        if i > 1 then lay(f, me, place) end
         me.x, me.z, me.yaw = place.x, place.z, -place.yaw
         wear(me, {back = "pack", left = "suitcase", right = "coffee", hip = "holster"})
         shoot(client, me, "ort-" .. place.name, place.yaw, place.pitch, true)
