@@ -8,7 +8,6 @@ local Bags = require("games.linden.economy.bags")
 local Luggage = require("games.linden.economy.luggage")
 local Ink = require("games.linden.tattoos.codec")
 local Record = require("games.linden.economy.record")
-local Goods = require("games.linden.economy.goods")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 

@@ -15,20 +15,22 @@ local function merge(source, a, other, part)
     source.slots[a] = Bags.article(part.id, part.count - added + (rest and rest.count or 0))
 end
 
--- Put the part on top of something: on its own stack, into a bag that takes it, or in exchange for it.
+-- Put the part on top of something, on its own stack or in exchange for it.
 local function meet(source, a, target, b, part)
     local other = target.slots[b]
     if other.id == part.id and Goods[part.id].stack then return merge(source, a, other, part) end
-    if other.slots and Bags.accepts(other, part.id) then return Bags.stow(other, part) end
     if source.slots[a] then return "full" end
     if not Bags.accepts(source, other.id, a) then return "unfit" end
     source.slots[a], target.slots[b] = other, part
 end
 
+-- A bag in the chosen slot takes what it can hold.
 local function place(source, a, target, b, part)
     if b == 0 then return Bags.stow(target, part) end
+    local other = target.slots[b]
+    if other and other.slots and Bags.accepts(other, part.id) then return Bags.stow(other, part) end
     if not Bags.accepts(target, part.id, b) then return "unfit" end
-    if target.slots[b] then return meet(source, a, target, b, part) end
+    if other then return meet(source, a, target, b, part) end
     if not Space.fits(target, b, part.id, Space.map(target)) then return "full" end
     target.slots[b] = part
 end

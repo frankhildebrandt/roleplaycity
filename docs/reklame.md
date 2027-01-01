@@ -268,7 +268,7 @@ die durchgehende Öffnung des Ladens.
 
 Sechs weitere Rook Markets tragen denselben Schachturm und das orange
 24/7-Zeichen. In Slate Row stehen Brot und Frühstück im Mittelpunkt,
-in Mist Wharf Reiseproviant und Rucksäcke. Press Lane hat eine Pizzatheke,
+in Mist Wharf Reiseproviant, Rucksäcke, Sporttaschen und Koffer. Press Lane hat eine Pizzatheke,
 Crown Point ein Café, Ashbank Obst und Küsteneintopf und Spindle Yard
 ein Getränkesortiment. Jede Filiale hat hinter dem Verkaufsraum ein Büro
 und ein WC.

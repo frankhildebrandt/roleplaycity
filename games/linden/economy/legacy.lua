@@ -5,7 +5,7 @@ local Space = require("games.linden.economy.space")
 -- Bags saved up to 2027.01.2: one digit per article, and optional positions in two rows per bag as one letter per field.
 -- The former backpack becomes a bag on the back. All numbers in here describe those old profiles and stay as they are.
 local Legacy = {}
-local articles, shortest, stack, keys = 34, 11, 8, 8
+local articles, shortest, stack, keys = 28, 11, 8, 8
 local former = {
     {id = "pocket", columns = 4, load = 2000},
     {id = "pack", columns = 6, load = 6000},

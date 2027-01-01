@@ -4,7 +4,14 @@ local Menu = require("games.linden.economy.ui.menu")
 local Panel = require("games.linden.ui.panel")
 local Shop = require("games.linden.economy.ui.shop")
 local icon = require("games.linden.economy.ui.icons")
-local Pointer = {}
+-- Resting on a bag for this long while dragging something opens it.
+local Pointer = {rest = 0.55}
+
+local function shortcut(r, dst)
+    if r.kind == "quick" then return r.slot ~= dst.slot and dst, dst.id and "Tauschen" or "Verschieben" end
+    if r.key or r.foreign then return end
+    return dst, "Taste " .. dst.slot .. " belegen"
+end
 
 local function target(ui, l, r, x, y)
     if r.kind == "stock" then
@@ -13,12 +20,13 @@ local function target(ui, l, r, x, y)
     end
     local dst = l:hit(x, y)
     if not dst then return end
-    if dst.kind == "quick" then
-        if r.kind == "locker" or r.index == dst.index then return end
-        if r.kind == "quick" then return dst, dst.id and "Tauschen" or "Verschieben" end
-        return dst, "Taste " .. dst.slot .. " belegen"
-    end
+    if dst.kind == "quick" then return shortcut(r, dst) end
     if r.kind == "quick" then return end
+    if dst.kind == "floor" then
+        if r.kind == "ground" then return end
+        if not r.key or r.foreign then return {row = dst, invalid = true}, "Nur eigene Taschen ablegen" end
+        return dst, "Auf den Boden legen"
+    end
     return Grid.target(ui, l, r, dst, x, y)
 end
 
@@ -30,11 +38,14 @@ local function drop(ui, r, dst)
         if dst.id ~= r.id then return ui:send(("bind %d %s"):format(dst.slot, r.id)) end
         return
     end
-    ui:send(("drop %s %d %s %d"):format(r.kind, r.slot, dst.kind, dst.slot))
+    if dst.kind == "floor" then return ui:send(("lay %s %d"):format(r.kind, r.slot)) end
+    if r.kind == "ground" then return ui:send(("lift %s %s %d"):format(r.key, dst.to, dst.at)) end
+    ui:send(("drop %s %d %s %d"):format(r.kind, r.slot, dst.to, dst.at))
 end
 
 function Pointer.choose(ui, l, r)
     if l.market then return Shop.press(ui, r) end
+    if r.row and not r.id then return ui:look(r) end
     Menu.open(ui, r, r.cx, r.cy)
 end
 
@@ -49,12 +60,24 @@ function Pointer.press(ui, l, x, y)
         return
     end
     if l.market and r.kind ~= "stock" then return Pointer.choose(ui, l, r) end
-    if not r.id or r.owned then return end
+    if r.owned then return end
+    if not r.id then return ui:look(r) end
     if input.mouse(0) then
+        r.foreign = l.group and ui:foreign(r)
         ui.drag = {source = r, x = x, y = y, w = l.w, h = l.h}
     elseif r.kind == "stock" then
         Shop.add(ui, r.id)
+    else
+        ui:look(r)
     end
+end
+
+-- Open a bag of the list below a resting cursor, so the article can go to a certain field.
+local function spring(ui, l, drag, x, y)
+    local over = l:hit(x, y)
+    local key = over and over.row and over.kind ~= "ground" and over.key ~= drag.source.key and over.key
+    if key ~= drag.over then drag.over, drag.since = key, clock.now() end
+    if key and key ~= ui.container and clock.now() - drag.since > Pointer.rest then ui.container = key end
 end
 
 -- A release after a resize, focus loss or cancellation must never use the new target.
@@ -65,14 +88,19 @@ function Pointer.drag(ui, l, x, y)
         return
     end
     drag.moved = drag.moved or (x-drag.x)^2 + (y-drag.y)^2 >= 16
-    if input.mouse(0) then return end
     local r = drag.source
+    if input.mouse(0) then
+        if drag.moved and l.group and r.kind ~= "quick" then spring(ui, l, drag, x, y) end
+        return
+    end
     local dst = drag.moved and target(ui, l, r, x, y)
     ui.drag = nil
     if drag.moved then
         return drop(ui, r, dst)
     elseif r.kind == "stock" and Panel.hit(r, x, y) then
         Shop.add(ui, r.id)
+    elseif r.key then
+        ui:look(r)
     end
 end
 

@@ -192,6 +192,7 @@ if arg[2] == "packages" then return require("tests.packages.graphics")(client, G
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
+if arg[2] == "ground" then return require("tests.ground_graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end
 if arg[2] == "hems" then return require("tests.hems_graphics")(client.scene.renderer) end

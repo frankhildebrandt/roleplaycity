@@ -17,14 +17,14 @@ end
 
 local cart = {pack = 1, apple = 3, water = 4, bread = 2}
 local order = Cart.order("shop", cart, "bank")
-assert(order == "cart shop bank 3905 4321")
+assert(order == "cart shop bank 3905 43210")
 reject(order, "far")
 f:visit(p, "shop")
-for _, command in ipairs({"cart shop cash 0 0000", "cart shop cash 125 100", "cart shop cash 125 10000",
-    "cart shop cash 125 100x", "cart shop cash 1125 9000", "cart shop debt 125 1000",
-    "cart shop cash -125 1000", "cart shop cash 125 1000 ", "cart shop cash 125 1000\n"}) do reject(command) end
-reject("cart shop cash 0 1000", "price")
-reject("cart shop cash 0125 1000", "price")
+for _, command in ipairs({"cart shop cash 0 00000", "cart shop cash 125 1000", "cart shop cash 125 100000",
+    "cart shop cash 125 1000x", "cart shop cash 1125 90000", "cart shop debt 125 10000",
+    "cart shop cash -125 10000", "cart shop cash 125 10000 ", "cart shop cash 125 10000\n"}) do reject(command) end
+reject("cart shop cash 0 10000", "price")
+reject("cart shop cash 0125 10000", "price")
 reject("cart cafe cash 125 001", "far")
 p.economy.bank = 3904
 reject(order, "funds")
@@ -55,12 +55,12 @@ assert(Record.encode(p.economy) == saved)
 p.economy = Record.new()
 p.economy.pocket = Kit.fill("pocket", {apple = 32})
 f:visit(p, "shop")
-reject("cart shop cash 85 0100", "full")
+reject("cart shop cash 85 01000", "full")
 p.economy.cash = 20000
 e = f:action(p, Cart.order("shop", {pack = 3, water = 2}, "cash"), "bought")
 assert(Kit.worn(e, "left").id == "pack" and Kit.worn(e, "right").id == "pack")
 assert(Kit.count(Kit.worn(e, "back"), "water") == 2 and not next(Kit.worn(e, "left").slots))
-reject("cart shop cash 2500 0001", "full")
+reject("cart shop cash 2500 00010", "full")
 f:visit(p, "gaengeviertel")
 reject("cart gaengeviertel bank 1400 100", "invalid")
 f:action(p, "cart gaengeviertel cash 1400 100", "bought")
@@ -74,10 +74,10 @@ p.economy = Record.new()
 p.economy.hunger, p.economy.pocket = 6000, Bags.new("pocket")
 local pizzas = {moewenrot = 1, sturmflut = 1, deichgruen = 1, leuchtfeuer = 1}
 local takeout = Cart.order("pizzeria", pizzas, "cash")
-assert(takeout == "cart pizzeria cash 4600 1111")
+assert(takeout == "cart pizzeria cash 4600 11110")
 reject(takeout, "far")
 f:visit(p, "pizzeria")
-reject("cart pizzeria cash 950 0001", "price")
+reject("cart pizzeria cash 950 00010", "price")
 e = f:action(p, takeout, "bought")
 assert(e.cash == Money.cash-4600 and Bags.load(e.pocket) == 1885)
 for id in pairs(pizzas) do assert(Kit.count(e.pocket, id) == 1) end

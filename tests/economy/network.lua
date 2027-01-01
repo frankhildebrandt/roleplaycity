@@ -134,7 +134,7 @@ local owner = server.sim.players[a.id]
 owner.x, owner.z, owner.economy.hunger = Places.shop.x, Places.shop.z+1, 2000
 local observer = server.sim.players[stranger.id]
 observer.x, observer.z = owner.x-1, owner.z
-local order = restored.revision .. " cart shop cash 410 0110"
+local order = restored.revision .. " cart shop cash 410 01100"
 local bought = ask(a, order, "bought")
 assert(ask(a, order, "changed").cash == restored.cash - 410)
 local bound = ask(a, bought.revision .. " bind 8 bread", "bound")

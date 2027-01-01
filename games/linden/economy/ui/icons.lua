@@ -258,6 +258,67 @@ function art.pack()
     overlay.rect(3, 7, 3, 5, 1, lemon)
 end
 
+function art.suitcase()
+    overlay.rect(-7, -20, 14, 8, 3, 0x6b4a2e)
+    overlay.rect(-4, -17, 8, 5, 1, 0x1e3942)
+    overlay.rect(-21, -14, 42, 32, 5, 0x6e3b2c)
+    overlay.rect(-21, -14, 38, 29, 5, 0xa75a3e)
+    for _, x in ipairs({-14, 9}) do
+        overlay.rect(x, -14, 5, 32, 1, 0xd8a365)
+        overlay.rect(x-1, -2, 7, 5, 1, lemon)
+    end
+    overlay.rect(-4, -9, 8, 4, 1, lemon)
+    for _, x in ipairs({-16, 11}) do overlay.rect(x, 17, 5, 4, 2, 0x26343a) end
+end
+
+function art.briefcase()
+    overlay.arc(0, -12, 7, 3, 180, 360, 0x54372a)
+    overlay.rect(-20, -12, 40, 29, 3, 0x3c2a25)
+    overlay.rect(-20, -12, 37, 26, 3, 0x6a4535)
+    quad(-20, -11, 17, -11, 12, 4, -15, 4, 0x84583f)
+    overlay.rect(-3, 0, 6, 8, 1, lemon)
+    overlay.rect(-1, 3, 2, 3, 1, 0x54372a)
+end
+
+function art.sports()
+    overlay.arc(0, -4, 12, 3, 180, 360, 0x24364e)
+    overlay.rect(-22, -8, 44, 25, 10, 0x274a79)
+    overlay.rect(-21, -8, 39, 22, 9, 0x3f74b0)
+    overlay.rect(-22, 1, 44, 5, 1, milk)
+    for _, x in ipairs({-11, 8}) do overlay.rect(x, -9, 4, 26, 1, 0x24364e) end
+    overlay.line(-15, -5, 15, -5, 1.5, 0xc7d9ea)
+end
+
+function art.shopping()
+    for _, x in ipairs({-7, 5}) do overlay.rect(x, -20, 2, 9, 1, 0xa97c45) end
+    overlay.rect(-7, -21, 14, 2, 1, 0xa97c45)
+    quad(-14, -12, 14, -12, 12, 21, -12, 21, 0xb98a50)
+    quad(-14, -12, 8, -12, 7, 21, -12, 21, 0xdab077)
+    overlay.rect(-9, -3, 14, 14, 3, 0x2f6f5e)
+    overlay.line(-5, 4, -2, 7, 2, lemon)
+    overlay.line(-2, 7, 2, 0, 2, lemon)
+end
+
+function art.holster()
+    overlay.rect(-19, -18, 38, 8, 2, 0x3a2b25)
+    overlay.rect(-3, -19, 9, 10, 1, lemon)
+    overlay.rect(0, -16, 3, 4, 1, 0x3a2b25)
+    quad(-11, -11, 11, -11, 6, 20, -4, 20, 0x54372a)
+    quad(-11, -11, 6, -11, 3, 17, -4, 17, 0x80553c)
+    overlay.rect(-10, -4, 19, 4, 1, 0xa67350)
+    overlay.circle(4, -2, 1.6, lemon)
+end
+
+function art.food()
+    quad(-13, -13, 13, -13, 11, 21, -11, 21, 0xbf9257)
+    quad(-13, -13, 7, -13, 6, 21, -11, 21, 0xe4bd82)
+    for i = 0, 3 do overlay.triangle(-13+i*6.5, -13, -6.5+i*6.5, -13, -9.75+i*6.5, -18, 0xe4bd82) end
+    overlay.rect(-8, 0, 12, 4, 2, 0xd98f3a)
+    overlay.rect(-9, 4, 14, 2, 1, leaf)
+    overlay.rect(-8, 6, 12, 3, 1, 0x6b2f1d)
+    overlay.rect(-8, 9, 12, 3, 1, 0xd98f3a)
+end
+
 function art.locker()
     overlay.arc(8, -8, 11, 5, 0, 360, amber)
     overlay.arc(8, -9, 11, 4, 0, 360, lemon)

@@ -10,6 +10,7 @@ function Menu.new(ui)
     local self = setmetatable({
         fonts = ui.fonts, me = ui.me, sim = ui.sim, inbox = ui.sim.game.inbox.new(),
         profile = {name = ui.me.name}, ground = ui.sim.ground or Ground.new(),
+        world = ui.sim.world, id = ui.me.id, players = {[ui.me.id] = ui.me},
     }, Menu)
     ui.sim.ground, ui.me.spotted = self.ground, nil
     ui.sim.world.belongings = self.inbox.ground
