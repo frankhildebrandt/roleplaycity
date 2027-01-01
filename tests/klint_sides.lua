@@ -6,7 +6,7 @@ local bounds = require("games.linden.klint.plan").bounds
 local world = require("engine.world").new(Game.layout)
 local mesh = {}
 local function ignore() end
-for _,name in ipairs({"box","tube","oval","joint","hem","sheet","flag","plant","still"}) do mesh[name] = ignore end
+for _,name in ipairs({"box","tube","oval","joint","hem","sheet","flag","plant","still","wallUV"}) do mesh[name] = ignore end
 function mesh:vertexCount() return 0 end
 
 -- Collect the glass that lies within 30 cm of the side wall and below the flats.
