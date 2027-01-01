@@ -55,10 +55,13 @@ function Seats.nearest(world, player, players)
     return nearest
 end
 
+-- Furniture may name its heading after any number of turns. A player's heading stays within half a turn to both sides, as
+-- the network and the profile expect it.
 function Seats.sit(player, seat)
     player.standing = {x = player.x, z = player.z, yaw = player.yaw}
     player.state.sitting, player.state.pose, player.seatObject = true, nil, seat.object
-    player.x, player.z, player.yaw, player.speed = seat.x, seat.z, seat.yaw, 0
+    player.x, player.z, player.speed = seat.x, seat.z, 0
+    player.yaw = (seat.yaw + math.pi) % (2*math.pi) - math.pi
 end
 
 local function near(point, x, z, radius)
