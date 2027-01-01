@@ -206,9 +206,13 @@ local function complete(exchange, player, care)
     report(exchange, player, patient, measure.id == "look")
 end
 
+-- Everybody sees the bandage, also on somebody unconscious.
+function Aid.show(player)
+    player.state.dressed = player.injury and player.injury.dressed or nil
+end
+
 -- Any step, blow or phone ends the work, and so does a patient who leaves.
 function Aid.step(exchange, player, move, dt)
-    player.state.dressed = player.injury and player.injury.dressed or nil
     local care = player.care
     if not care then return end
     local patient = care.patient

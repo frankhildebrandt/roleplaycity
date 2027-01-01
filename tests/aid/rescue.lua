@@ -77,6 +77,13 @@ p.state.duty = 8
 s:treat("look")
 assert(s:last(p) == "patient 2 0 3 1 0 0 wound 2 0 0 stanch:ok,bandage:item,defi:ok,treat:ward", s:last(p))
 s:treat("stanch")
+-- Everybody sees a bandage on somebody unconscious, too.
+q.injury.dressed = true
+s:run(0.1)
+assert(q.economy.rest > 0 and q.state.dressed)
+q.injury.dressed = nil
+s:run(0.1)
+assert(not q.state.dressed)
 s:send(p, "do defi 2")
 assert(p.state.tend == 1)
 s:run(8.1)

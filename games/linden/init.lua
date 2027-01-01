@@ -67,6 +67,7 @@ end
 function Game.step(world, player, move, dt)
     if world.exchange and player.created then
         local transition = Service.step(world.exchange, player)
+        Aid.show(player)
         if player.economy.rest > 0 or transition then
             player.move, player.speed = nil, 0
             return
