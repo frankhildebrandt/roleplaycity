@@ -34,7 +34,7 @@ function Expressway.lights(renderer,cell,power)
     Links.lights(cell,lamps)
     for _,p in ipairs(Belt.at(cell) or {}) do
         if p.lamp then lamps(p.x,9,p.z,p.yaw) end
-        if Soffit.lit(p) then renderer:light(p.x,7.1,p.z,12,0xffc07e,power*2.6,true) end
+        if Soffit.lit(p) then renderer:light(p.x,7.1,p.z,10,0xffc07e,power*3.5,true) end
     end
 end
 
