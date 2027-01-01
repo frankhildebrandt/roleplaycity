@@ -14,6 +14,7 @@ struct Pose {
 
 // A walking step takes one slot byte and a pair of signed 12-bit displacements in millimetres.
 class Delta {
+    static constexpr size_t spliced = 255;
     int count = 0;
     std::string bytes;
 
@@ -41,6 +42,7 @@ class Delta {
     bool append(unsigned slot, const Pose& now, const Pose& old) {
         const int x = now.x - old.x, z = now.z - old.z, yaw = now.yaw - old.yaw;
         const int range = std::max(std::abs(x), std::abs(z));
+        if (now.extra != old.extra && std::max(now.extra.size(), old.extra.size()) > spliced) return false;
         if (range > 32767 || now.speed > 65535 || slot > 128 || now.name != old.name) return false;
         int flags = range > 2047 ? 2 : range > 0;
         if (yaw) flags |= std::abs(yaw) > 127 ? 8 : 4;

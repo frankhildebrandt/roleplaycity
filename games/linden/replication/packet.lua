@@ -1,4 +1,4 @@
-local profiles = require("games.linden.vehicles.power.profiles")
+local Bounds = require("games.linden.replication.bounds")
 local Packet = {}
 local Fleet = require("games.linden.admin.fleet")
 local floor, abs, char = math.floor, math.abs, string.char
@@ -90,38 +90,37 @@ local function read(data, i, receiver)
         return
     end
     local car = head >= vehicle
-    if owner > 128 or not (car or kind == "A" or kind == "S") then return end
+    if not (car or kind == "A" or kind == "S") then return end
     if car then id = floor(head % vehicle / upper) * 256 + data:byte(i + 2) end
     local object = (car and receiver.cars or receiver.bodies)[id]
     if car and Fleet.extra(id) then object = id end
     if not object then return end
     local x, z = metres(data, i + 4), metres(data, i + 12)
     local y = car and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
-    if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
     local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
     local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
     if owner == 0 then owner = nil end
     if car then
         local tumbling = flag(head, tumbles)
-        local speed, steer = b / pace, tumbling and 0 or c / 10000
-        if abs(a) > 32767 or abs(d) > 32767 or abs(speed) > 105 or abs(steer) > 0.62 then return end
         local engine = data:byte(i+1) * 256 + data:byte(i+11)
         local boosted = engine >= burning
         engine = engine % burning
-        local gear, rpm = floor(engine / 4096) - 1, (engine % 4096) * 5
-        local model = Fleet.extra(id) and Fleet.kind(id) or object.kind
-        local spec = profiles[model or 1]
-        if gear > spec.gears or rpm > spec.redline + 2.5 then return end
         local lamps = floor(data:byte(i+8) / 32)
-        return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
+        local pose = {x = x, y = y, z = z, driver = owner, gear = floor(engine / 4096) - 1, rpm = (engine % 4096) * 5,
             braking = lamps % 2 == 1, signal = floor(lamps / 2), off = flag(head, silent), locked = flag(head, shut),
-            burning = boosted, yaw = a / angle, speed = speed, steer = steer, wheel = not tumbling and d / angle or nil,
+            burning = boosted, yaw = a / angle, speed = b / pace, steer = tumbling and 0 or c / 10000,
+            wheel = not tumbling and d / angle or nil,
             tumbling = tumbling or nil, pitch = tumbling and c / angle or nil, roll = tumbling and d / angle or nil}
+        local spec = Bounds.engine(id, object ~= id and object.kind)
+        if not Bounds.car(pose, spec, receiver.edge, 2.5) then return end
+        return object, pose
     end
     local norm = math.sqrt(a*a + b*b + c*c + d*d)
     if abs(norm - 32767) > 1 or math.min(a, b, c, d) < -32767 then return end
-    return object, {x = x, y = y, z = z, held = owner, asleep = kind == "S",
+    local pose = {x = x, y = y, z = z, held = owner, asleep = kind == "S",
         qx = a / norm, qy = b / norm, qz = c / norm, qw = d / norm}
+    if not Bounds.body(pose, receiver.edge) then return end
+    return object, pose
 end
 
 -- Validate the entire packet before publishing even the first row.
