@@ -11,8 +11,8 @@ local boards = M.exterior(M.planks)
 local iron = M.iron+0x394142
 
 local skins = {
-    slab={{wall=stone+0x8f8b80,trim=stone+0xb6b0a0,roof=M.roof+0x43494a}},
-    render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,roof=M.roof+0x4a4c49}},
+    slab={{wall=stone+0x8f8b80,trim=stone+0xb6b0a0,base=brick+0x6b4136,roof=M.roof+0x43494a}},
+    render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,base=brick+0x7d4a38,roof=M.roof+0x4a4c49}},
     motel={{wall=render+0xd9cdb4,trim=M.iron+0x2f6f70,roof=M.roof+0x3f4a4c}},
     terrace={
         {wall=brick+0x8a4a38,trim=stone+0xc3b69b,roof=M.roof+0x3e4648},
@@ -41,6 +41,14 @@ local function flat(k,b,y,colors)
     k:box(0,y+0.3,(front+rear)/2,b.w+0.4,0.1,front-rear-0.3,colors.roof)
     if k.detail>1 then return end
     for i=1,3 do k:box(b.w*(i/4-0.5),y+0.75,0,1.4,0.8,1.1,iron) end
+end
+
+-- A brick ground floor, a course below every storey and corner piers divide the long plain walls of the gallery houses.
+local function divide(k,b,top,colors)
+    for n=1,b.top do k:box(0,b.heights[n]-0.14,0,b.w+0.14,0.2,b.d+0.14,colors.trim) end
+    for s=-1,1,2 do
+        k:box(s*(b.w/2-0.28),(top+b.heights[0])/2,b.d/2,0.6,top-b.heights[0],0.16,colors.trim)
+    end
 end
 
 local function pitched(k,b,y,colors)
@@ -87,9 +95,11 @@ return function(g,origin,b,detail)
     local colors = list[(b.seed+b.number)%#list+1]
     local trailer = b.layout=="trailer"
     local top = b.heights[b.top]+(trailer and 2.5 or b.pitch)
+    local ground = colors.base and setmetatable({wall=colors.base},{__index=colors})
+    if ground and detail<3 then divide(k,b,top,colors) end
     for n=0,b.top do
         local low = n==0 and -0.4 or b.heights[n]
-        Skin.storey(k,b,n,low,b.heights[n+1] or top,colors)
+        Skin.storey(k,b,n,low,b.heights[n+1] or top,n==0 and ground or colors)
         if detail<3 then Deck.draw(k,b,n) end
     end
     if trailer then chassis(k,b,colors)

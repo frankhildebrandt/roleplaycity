@@ -19,8 +19,10 @@ local function room(b,s,y,h,side)
     local color = side<0 and ivory or tile
     local function panel(a,c)
         b:wall(side*(a+c)/2,y+h/2,z,c-a,h,0.2,color)
+        b:box(side*(a+c)/2,y+0.1,z+0.113,c-a,0.2,0.026,s.paint)
     end
     b:wall(side*inner,y+h/2,z-1.75,0.16,h,3.5,color)
+    b:box(side*(inner-0.093),y+0.1,z-1.75,0.026,0.2,3.5,s.paint)
     panel(inner,math.abs(x)-0.66)
     panel(math.abs(x)+0.66,s.half)
     b:wall(x,y+(h+2.1)/2,z,1.32,h-2.1,0.2,color)
@@ -48,6 +50,7 @@ local function main(b,s,y,h)
     lamp(b,0,y+h,-10-d,0xffedc9)
     if s.number then
         b:wall(0,y+h/2,rear+3.5,2.12,h,0.14,wall)
+        b:box(0,y+0.1,rear+3.583,2.03,0.2,0.026,s.paint)
         for side=-1,1,2 do
             b:box(side*1.05,y+1.02,rear+3.5,0.074,2.04,0.17,s.paint)
         end

@@ -83,8 +83,9 @@ function Details.roof(k,b,color,p)
         end
     end
     k:box(w/4,h+0.96,-d/4,0.89,3.22,1.13,color)
-    if k.detail > 1 then return end
+    if k.detail > 2 then return end
     k:box(0,h-0.15,0,w+0.69,0.32,d+0.69,p.trim)
+    if k.detail > 1 then return end
     k:box(w/4,h+2.63,-d/4,1.07,0.19,1.32,iron)
 end
 

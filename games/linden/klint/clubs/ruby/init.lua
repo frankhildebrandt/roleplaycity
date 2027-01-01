@@ -3,7 +3,7 @@ local Plan = require("games.linden.klint.clubs.ruby.plan")
 local Ruby = {stage=Plan.stage,ground=Plan.ground}
 local wall,base = M.wear+0x4a1a27,M.planks+0x471920
 local parts = {}
-for i,name in ipairs({"lobby","bar","decks","stage","runway","lounge","cabins","dressing"}) do
+for i,name in ipairs({"lobby","bar","decks","stage","runway","lounge","cabins","dressing","backstage","ceiling","panels","door"}) do
     parts[i] = require("games.linden.klint.clubs.ruby."..name)
 end
 

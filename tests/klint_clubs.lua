@@ -14,7 +14,7 @@ local Ruby = require("games.linden.klint.clubs.ruby.plan")
 local clubs = {
     rubyrooms={aisle=2,seats=43,lamps=22,entrance={{0,-1.5},{-0.92,-1.9},{-0.92,-3.42},{1.6,-3.42},{1.6,-5.5}},
         service={{1.85,-13.5},{3.6,-13.5},{3.6,-24.4},{0,-24.4}}},
-    aftercut={aisle=0,seats=12,lamps=8,entrance={},service={}},
+    aftercut={aisle=0,seats=12,lamps=10,entrance={},service={}},
     velvetfinch={aisle=0,seats=17,lamps=8,entrance={},service={}},
 }
 
@@ -34,7 +34,7 @@ local routes = {
         solid={{-4.6,-4.8},{4.8,-10},{4.2,-7.3},{4.2,-12.7}},
     },
     velvetfinch={
-        {{2.3,-2.3,"klint_wohn_sessel"}}, {{-4.05,-12.88,"kneipe_barhocker"}},
+        {{2.3,-2.3,"ironhook_armchair_chestnut"}}, {{-4.05,-12.88,"kneipe_barhocker"}},
         {{-4.05,-16.1}}, {{3.36,-9}}, {{5.6,-11.5},{5.6,-9}},
         solid={{-4.05,-14.8},{-4.05,-17.63},{4.4,-9}},
     },

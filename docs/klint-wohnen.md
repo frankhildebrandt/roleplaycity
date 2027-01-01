@@ -67,7 +67,7 @@ Jede Residenz hat einen offenen Wohnraum mit Kamin, Tafel und Kücheninsel hinte
 
 Eine Wohnung heißt intern `<Haus>/<Wohnung>`, zum Beispiel `slate-chain-8/3d`. Die Hauskennung steht fest im Bauplan unter [`homes/sites`](../games/linden/klint/homes/sites). Die Wohnung ergibt sich aus Etage und Platz auf dem Flur. Reihenfolge beim Laden und Neustarts haben keinen Einfluss.
 
-Hausnummern hängen klein am Eingang, passende Schilder neben jeder Wohnungstür. Sie dürfen sich ändern, die Kennung nicht.
+Hausnummern hängen klein am Eingang, passende Schilder neben jeder Wohnungstür. Sie dürfen sich ändern, die Kennung nicht. Reicht die Wand neben der Klinke nicht, wechselt das Schild auf die Seite der Bänder. `klint_homes.plates` prüft, dass jede Nummer frei auf einer Wand liegt.
 
 Wer eine Wohnung **vor** einer anderen auf demselben Flur einfügt, verschiebt die Buchstaben dahinter. Der Test `klint_homes.stock` vergleicht deshalb den Bauplan mit der eingecheckten Liste. Weicht er ab, liegt die neue Fassung unter `build/klint-wohnungen.json`. Erst vergleichen, dann bewusst übernehmen.
 

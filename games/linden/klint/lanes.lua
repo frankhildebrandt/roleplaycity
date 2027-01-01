@@ -17,6 +17,7 @@ local Star = require("games.linden.klint.lanes.star")
 local Landing = require("games.linden.klint.lanes.landing")
 local Span = require("games.linden.klint.lanes.span")
 local Lanes = {lift=Height.lift}
+local Gates = require("games.linden.klint.breakers.gates")
 local abs = math.abs
 local houses = require("games.linden.klint.oldtown").houses
 local free = require("games.linden.klint.oldtown.thresholds")
@@ -74,6 +75,15 @@ local function clear(p, street)
     return true
 end
 
+-- Slide along the kerb until no gate stands behind the post.
+local function beside(p,offset,along)
+    for _,step in ipairs({0,4,-4,8,-8}) do
+        local u = along+step
+        if Gates.clear(p.x+offset*p.s+u*p.c,p.z+offset*p.c-u*p.s) then return u end
+    end
+    return along
+end
+
 -- Alternate verges, keeping the foot clear of driveways, street doors and the ends of the broad avenues.
 local function lamp(p,style)
     local side = p.index%4 == 0 and 1 or -1
@@ -84,8 +94,9 @@ local function lamp(p,style)
         local x,z = p.x+offset*p.s,p.z+offset*p.c
         if not free(x,z,0.18) then
             along = 1.4
-            x,z = x+along*p.c,z-along*p.s
         end
+        along = beside(p,offset,along)
+        x,z = x+along*p.c,z-along*p.s
         local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
         if not Entries.clear(x,z) then return end
         if (dx<avenue or dz<avenue) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then return end

@@ -18,10 +18,15 @@ function Plan:joint(x,y,z,w,d,darkness)
     self.parts[#self.parts+1] = {x,y,z,w,d,darkness,kind="joint"}
 end
 
+-- Furniture drawn by a room design needs only its obstacle. Y is the bottom.
+function Plan:solid(x,y,z,w,h,d,step)
+    local o = self.site.origin
+    self.solids[#self.solids+1] = {x=o.x+x,y=y,z=o.z+z,w=w,h=h,d=d,volume=true,step=step}
+end
+
 function Plan:wall(x,y,z,w,h,d,color,step)
     self:box(x,y,z,w,h,d,color)
-    local o = self.site.origin
-    self.solids[#self.solids+1] = {x=o.x+x,y=y-h/2,z=o.z+z,w=w,h=h,d=d,volume=true,step=step}
+    self:solid(x,y-h/2,z,w,h,d,step)
 end
 
 function Plan:light(x,y,z,r,color,power)

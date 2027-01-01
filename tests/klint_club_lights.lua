@@ -51,7 +51,7 @@ local function sample(lamps,reach,x,y,z,nx,nz,surface)
     return sum
 end
 
--- Keep the mean within five percent of the original room on a half-metre grid.
+-- Keep the mean within five percent of the room with both column spotlights on a half-metre grid.
 local function exposure(lamps,reach,target)
     local o,sum = lamps.origin,0
     for i=-13,13 do
@@ -144,7 +144,7 @@ end
 
 for power=0,1 do
     local ruby = room("7 East Cut Avenue",power,22)
-    local cut = room("21 Civic Avenue",power,8)
+    local cut = room("21 Civic Avenue",power,10)
     lens(cut,0x89dbf5,-0.7135,-12.45,1)
     lens(cut,0xff7855,2.1405,-7.55,-1)
     for _,reach in ipairs({1,1.9}) do
@@ -158,7 +158,7 @@ for power=0,1 do
         local fader = sample(cut,reach,4.882,1.13,-9.802,nil,nil,"teal")
         assert(fader>(reach==1 and 0.216 or 0.308),"Teal fader")
         westBenches(cut,reach)
-        exposure(cut,reach,reach==1 and 0.220 or 0.393)
+        exposure(cut,reach,reach==1 and 0.240 or 0.418)
     end
 end
 print("Klint · day and night club lighting with and without the shadow atlas")

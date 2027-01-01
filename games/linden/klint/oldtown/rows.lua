@@ -27,6 +27,7 @@ local function path(points)
 end
 
 local Homes = require("games.linden.klint.breakers.homes")
+local Lots = require("games.linden.klint.breakers.lots")
 
 -- Keep the loading door on the street and extend the seaward end of the shed.
 local function parcel(index,lane,seed,x,z,w,c,s)
@@ -127,6 +128,7 @@ return function()
         local rear = courtyard(index,houses[i])
         if rear then houses[#houses+1] = rear end
     end
+    Lots.assign(index,houses)
     for _,b in ipairs(houses) do address(b) end
     return houses
 end
