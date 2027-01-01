@@ -100,13 +100,22 @@ function Sides.wall(face,b,length,site,s,entered)
     end
 end
 
--- Give the closed side walls of a converted ground floor the windows and the base its front already has.
+-- The hall of the flats upstairs keeps its own stretch of the rear wall, and its pictures do not fit the rooms here.
+local function rear(k,b,site)
+    local left = b.homes and -b.homes.above or -b.w/2
+    local face = k:at((left+b.w/2)/2,0,-b.d,180)
+    face.panel,face.b = Kit.panel,b
+    Sides.wall(face,setmetatable({pictures=false},{__index=b}),b.w/2-left,site,2)
+end
+
+-- Give the closed walls of a converted ground floor the windows and the base its front already has.
 function Sides.draw(k,cell,b,site)
     for s=b.homes and 1 or -1,1,2 do
         local face = k:at(s*b.w/2,0,-b.d/2,s*90)
         face.panel,face.b = Kit.panel,b
         Sides.wall(face,b,b.d,site,s,towardsStreet(cell,s))
     end
+    rear(k,b,site)
 end
 
 -- Every other window on the street side, counted away from the door, as its place along the wall.

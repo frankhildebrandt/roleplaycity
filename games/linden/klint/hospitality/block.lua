@@ -34,11 +34,16 @@ local function window(face,x,scheme)
     face:box(x,1.68,0.097,2.92,0.09,0.19,scheme.trim)
 end
 
--- Goods come in through the middle of the rear wall.
+-- Goods come in through the middle of the rear wall, between the windows of the kitchen and the stores.
 local function rear(k,b,scheme)
     local back = k:at(0,0,-b.d/2,180)
     back:box(0,1.61,0.036,4.25,3.22,0.089,scheme.frame)
     for i=1,12 do back:box(0,i*0.25,0.093,4.16,0.033,0.034,scheme.trim) end
+    local wing = b.w/2-2.3
+    local count = math.floor(wing/3.3)
+    for s=-1,1,2 do
+        for i=1,count do window(back,s*(2.3+(i-0.5)*wing/count),scheme) end
+    end
 end
 
 local function base(k,b,center,scheme)
