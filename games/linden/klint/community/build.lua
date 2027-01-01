@@ -30,6 +30,15 @@ function Build:wall(x,y,z,w,h,d,color)
     self:box(x,y,z,w,h,d,color)
 end
 
+-- The street front alone, before a dark wall that stands for the room behind it.
+function Build:facade(k)
+    for _,box in ipairs(self.boxes) do
+        local z,d = box[3],box[6]
+        if z>-0.6 and z+d/2>-0.3 then k:box(unpack(box)) end
+    end
+    k:box(0,self.height/2,-0.7,2*self.half,self.height,0.1,0x37342f)
+end
+
 function Build:prop(id,x,z,yaw,lift)
     self.props[#self.props+1] = {id=id,x=self.x+x,z=self.z+z,yaw=yaw or 0,y=self.y+(lift or 0)}
 end

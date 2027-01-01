@@ -58,8 +58,21 @@ local function rosette(k,x,y,z,r)
     k:cord(0.048*r,gold,points)
 end
 
-function Mosque.draw(k)
+-- What the street shows of the mosque. From afar the screens are too fine to draw.
+function Mosque.relief(k)
     rosette(k,0,5.29,0.31,1.62)
+    for s=-1,1,2 do
+        for i=0,2 do
+            local x = s*(7.36+i*2.08)
+            Hall.arch(k,x,4.38,0.22,1,1.73,0.129,jade)
+            for t=-1,1,2 do k:post(x+t,0,0.22,0.13,4.38,jade) end
+            for j=0,k.detail<2 and 4 or -1 do rosette(k,s*(3.46+i*0.94),1.46+j*1.12,0.13,0.54) end
+        end
+    end
+end
+
+function Mosque.draw(k)
+    Mosque.relief(k)
     Hall.arch(k,0,3.42,-24.13,1.72,2.45,0.18,jade)
     Hall.arch(k,0,3.42,-24.05,1.49,2.13,0.07,gold)
     rosette(k,0,4.14,-24.3,0.87)
@@ -88,14 +101,6 @@ function Mosque.draw(k)
             k:bevel(x,0.44,-8.32,0.54,0.06,0.47,0x8caa9c,0.047,0.014,true)
             k:cord(0.037,0xb1bab9,{x,0.86,-9.71,x,0.86,-9.39,x,0.76,-9.39})
             k:post(x,0.86,-9.59,0.051,0.1,gold)
-        end
-        for i=0,2 do
-            for j=0,4 do rosette(k,s*(3.46+i*0.94),1.46+j*1.12,0.13,0.54) end
-        end
-        for i=0,2 do
-            local x = s*(7.36+i*2.08)
-            Hall.arch(k,x,4.38,0.22,1,1.73,0.129,jade)
-            for t=-1,1,2 do k:post(x+t,0,0.22,0.13,4.38,jade) end
         end
         k:rod(4.29+s*0.61,1.13,-21.7,4.29+s*0.61,2.25,-23.5,0.045,gold,8)
         for i=1,4 do k:post(4.29+s*0.61,i*0.28,-21.45-i*0.47,0.03,0.96,cedar) end

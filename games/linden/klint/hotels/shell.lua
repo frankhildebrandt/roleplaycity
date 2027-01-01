@@ -89,7 +89,7 @@ end
 return function(g,cell,s,detail,fine)
     local k = Kit.new(g,{x=s.x-cell.x,y=0,z=s.z-cell.z,facing=1,kind="block",seed=s.x,style="finance",
         frontage={kind="hotel"},fine=fine},detail)
-    if detail>=2 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
+    if detail==3 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
     if s.podium>5 then
         Facade.plan(k,Plan.edges(Plan.rect(s.w,s.d)),4.12,s.podium-0.31,
             dressed(s,{head=0.6}))
@@ -99,7 +99,7 @@ return function(g,cell,s,detail,fine)
     tower(k,s,roof)
     if detail<2 then crown(k,s,roof) end
     base(Frame.new(g,cell,s,detail),s)
-    if detail>=2 then return end
+    if detail==3 then return end
     local z = -s.d/2
     k:box(0,3.4,z-0.93,9.82,0.85,2.09,s.tint)
     k:box(0,3.01,z-0.95,9.93,0.063,2.16,s.trim)

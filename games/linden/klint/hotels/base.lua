@@ -12,7 +12,7 @@ return function(k,s)
         local along,out = i==0 and s.w or s.d,i==0 and s.d/2 or s.w/2
         local face = k:at(i*out,0,i==0 and out or 0,i*90)
         face.panel,face.b = Kit.panel,b
-        if k.detail<2 then Paint.face(face,0,2.06,0.01,along,4.12,M.iron+s.tint) end
+        if k.detail<3 then Paint.face(face,0,2.06,0.01,along,4.12,M.iron+s.tint) end
         Sides.wall(face,b,along,site,i)
     end
 end
