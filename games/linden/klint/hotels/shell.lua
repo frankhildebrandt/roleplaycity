@@ -1,51 +1,69 @@
 local Kit = require("games.linden.scenery.buildings.kit")
-local Wall = require("games.linden.scenery.buildings.wall")
 local M = require("games.linden.scenery.materials")
-local Rooms = require("games.linden.klint.window_rooms")
-local suites = Rooms.plan({frontage={kind="hotel"}})
+local Crowns = require("games.linden.klint.towers.crowns")
+local Facade = require("games.linden.klint.towers.facade")
+local Plan = require("games.linden.klint.towers.plan")
 local steel = M.iron+0x303436
 
-local function curtain(k,s,w,d,low,top,rows)
-    local rise = (top-low)/rows
-    for side=-1,1,2 do
-        for axis=1,2 do
-            local width,z = axis==1 and w or d,side*(axis==1 and d or w)/2
-            local wall = Wall.new(k,width,z,M.exterior(M.concrete)+s.face,axis==2)
-            wall.bottom=low
-            local count = math.floor(width/(k.detail<2 and 2.85 or 4.1))
-            local spacing = width/count
-            for i=1,rows do
-                local seed,guests = 113*i+s.x+axis*11+19*side,{}
-                wall:row(low+(i-0.5)*rise,rise*(s.index==1 and 0.63 or 0.8),count,spacing,
-                    spacing*(s.index==3 and 0.93 or 0.79),function(_,j)
-                        return Rooms.tint(suites,seed+math.floor(j*7),guests)
-                    end)
-            end
-            wall:fill(top)
-        end
-    end
+-- The facade stands this far in front of the walls of the guest rooms.
+local skin = 0.46
+local core = 4.62
+
+-- The colour of the house, deeper than on its canopy because it covers whole floors.
+local function deep(color)
+    local function half(shift) return math.floor(math.floor(color/shift)%256*0.55)*shift end
+    return half(65536)+half(256)+half(1)
+end
+
+local function dressed(s,order,more)
+    local dark = deep(s.tint)
+    return setmetatable(more,{__index={order=order,wall=M.exterior(M.plaster)+s.face,spandrel=dark,bars=dark,
+trim=M.exterior(M.plaster)+s.face,rise=s.pitch,deep=0.3,plant=false}})
+end
+
+local function corner(k,x,z,low,high,color)
+    k:box(x,(low+high)/2,z,0.7,high-low,0.7,color)
+end
+
+-- Guest rooms lie behind a frame with one pier per window. The lift and the closed ends carry slim windows between piers.
+local function tower(k,s,roof)
+    local w,d,low = s.width,s.depth,s.podium
+    local rooms = dressed(s,"grid",{sill=0.4,pier=0.45,pitch=(w-core)/s.rooms})
+    local ends = dressed(s,"piers",{sill=0.4,pier=0.9,pitch=3,corner=1.2,head=0.9})
+    local painted = k.detail<2 and low+(s.rows-6)*s.pitch or low+s.rows*s.pitch
+    local u,v,left = w/2+skin,d/2+skin,core-w/2-0.22
+    Facade.plan(k,{
+        {a={left-0.23,d/2+0.23},b={w/2,d/2+0.23},first=0,last=0},
+        {a={w/2,-d/2-0.23},b={left-0.23,-d/2-0.23},first=0,last=0},
+    },low,painted,rooms)
+    Facade.plan(k,{
+        {a={-u,v},b={left,v},first=0,last=0},{a={left,-v},b={-u,-v},first=0,last=0},
+        {a={u,v},b={u,-v},first=0,last=0},{a={-u,-v},b={-u,v},first=0,last=0},
+    },low,roof,ends)
+    for side=-1,1,2 do corner(k,w/2+0.12,side*(d/2+0.12),low,roof,ends.wall) end
+    for side=-1,1,2 do k:box(left,(low+roof)/2,side*(d/2+0.2),0.5,roof-low,0.54,ends.wall) end
+    Crowns.parapet(k,Plan.rect(2*u,2*v),s.h,ends.trim)
+    Crowns[({"temple","louvres","lantern"})[s.index]](k,{plan=Plan.rect(w,d),high=s.h,w=w,d=d},ends)
 end
 
 -- Real, clear windows wrap the guest stack. The opaque bands hide the slab edges.
 local function crown(k,s,roof)
     local w,d,low = s.width,s.depth,s.heights[1]
     local h,count = roof-low,s.rooms/2
-    local span = (w-4.62)/count
+    local span,face = (w-core)/count,M.exterior(M.plaster)+s.face
     for side=-1,1,2 do
         local z = side*d/2
         k:box(side*(w/2+0.07),low+h/2,0,0.15,h,d,s.face)
-        k:box(2.09-w/2,low+h/2,z,4.62,h,0.28,s.face)
+        k:box(2.09-w/2,low+h/2,z,core,h,0.28,s.face)
         for i=0,count do
             local x = 4.4-w/2+i*span
-            k:box(x,low+h/2,z,0.53,h,0.45,s.face)
-            k:box(x,low+h/2,z+side*0.24,0.074,h,0.07,s.trim)
-            if i<count then k:box(x+span/2,low+h/2,z,0.082,h,0.18,steel) end
+            k:box(x,low+h/2,z,0.45,h,0.45,face)
+            if i<count then k:box(x+span/2,low+h/2,z+side*0.1,0.45,h,0.25,face) end
         end
         for _,y in ipairs(s.heights) do
-            k:box(0,y+0.36,z,w,0.9,0.33,s.face)
-            k:box(0,y+0.84,z,w,0.075,0.43,s.trim)
-            k:box(0,y+2.99,z,w,0.42,0.34,s.tint)
-            k:box(2.09,y+1.82,z,w-4.62,1.98,0.02,M.pane+0xbcced2)
+            k:box(0,y+0.36,z,w,0.9,0.33,face)
+            k:box(0,y+2.99,z,w,0.42,0.34,face)
+            k:box(2.09,y+1.82,z,w-core,1.98,0.02,M.pane+0xbcced2)
         end
     end
 end
@@ -61,32 +79,18 @@ local function signet(k,s,x,z)
     end
 end
 
-return function(g,cell,s,detail)
-    local k = Kit.new(g,{x=s.x-cell.x,y=0,z=s.z-cell.z,facing=1,kind="block"},detail)
-    local w,d,h = s.width,s.depth,s.h
+return function(g,cell,s,detail,fine)
+    local k = Kit.new(g,{x=s.x-cell.x,y=0,z=s.z-cell.z,facing=1,kind="block",seed=s.x,style="finance",
+        frontage={kind="hotel"},fine=fine},detail)
     if detail>=2 then k:box(0,1.91,0,s.w,4.42,s.d,s.tint) end
     if s.podium>5 then
-        curtain(k,s,s.w,s.d,4.12,s.podium-0.31,s.first-s.rows+5)
-        k:box(0,s.podium-0.155,0,s.w+0.38,0.31,s.d+0.38,s.tint)
+        Facade.plan(k,Plan.edges(Plan.rect(s.w,s.d)),4.12,s.podium-0.31,
+            dressed(s,"piers",{sill=0.38,pier=0.9,pitch=3,corner=1.2,head=0.6}))
+        Crowns.parapet(k,Plan.rect(s.w,s.d),s.podium,M.exterior(M.plaster)+s.face)
     end
-    local roof = h-0.39
-    local rows = detail<2 and s.rows-6 or s.rows
-    curtain(k,s,w,d,s.podium,s.podium+rows*s.pitch,rows)
+    local roof = s.h-0.39
+    tower(k,s,roof)
     if detail<2 then crown(k,s,roof) end
-    k:box(0,h-0.195,0,w+0.52,0.39,d+0.52,steel)
-    k:box(0,h+1.61,0,w*0.63,3.22,d*0.53,s.tint)
-    k:box(0,h+3.26,0,w*0.65,0.18,d*0.54,s.trim)
-    for side=-1,1,2 do
-        for i=0,s.index+1 do
-            local offset=i/(s.index+1)-0.5
-            k:box(side*w/2,(s.podium+roof)/2,offset*(d-0.45),0.48,roof-s.podium,0.53,s.tint)
-        end
-        if s.index>1 then
-            local x = side*0.27*w
-            k:tube(x,h+3.31,0,x,h+14,0,0.26,0.083,7,steel)
-            k:box(x,h+14.09,0,0.19,0.19,0.19,0x01ff5835)
-        end
-    end
     if detail>=2 then return end
     local z = -s.d/2
     k:box(0,3.4,z-0.93,9.82,0.85,2.09,s.tint)

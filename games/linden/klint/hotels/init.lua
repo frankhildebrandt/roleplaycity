@@ -30,7 +30,7 @@ end
 function Hotels.draw(g,cell,detail)
     local s = cell.hotel
     if not s then return end
-    shell(g,detail==3 and horizon or cell,s,detail)
+    shell(g,detail==3 and horizon or cell,s,detail,cell.fine)
     if detail<2 then s.lobby:draw(Frame.new(g,cell,s,detail)) end
 end
 

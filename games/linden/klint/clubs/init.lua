@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Sites = require("games.linden.klint.clubs.sites")
 local Shell = require("games.linden.klint.clubs.shell")
 local Front = require("games.linden.klint.clubs.front")
@@ -51,7 +52,7 @@ function Clubs.ground(x,z) return designs.rubyrooms.ground(x-ruby.x,z-ruby.z) en
 function Clubs.draw(g,cell,detail)
     local b = cell.clubHouse
     if not b then return end
-    local first = Shell.block(g,cell,b,detail)
+    local first = Shell.block(g,cell,Fine(cell,b),detail)
     if detail>1 then return end
     local p = b.club
     local k = Frame.new(g,cell,p.origin,detail)

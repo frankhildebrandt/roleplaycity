@@ -125,7 +125,7 @@ function Avenue.draw(k, b, p)
         marquee(k,b,p,color,w,b.d/2)
         bays(k,b,p,color,b.d/2)
     end
-    upper(k,b,p,color)
+    if b.style ~= "finance" then upper(k,b,p,color) end
 end
 
 return Avenue

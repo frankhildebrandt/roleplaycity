@@ -1,3 +1,4 @@
+local Fine = require("games.linden.klint.fine")
 local Frame = require("games.linden.scenery.city.frame")
 local Stoop = require("games.linden.klint.oldtown.stoop")
 local Sites = require("games.linden.klint.hospitality.sites")
@@ -51,7 +52,7 @@ function Hospitality.draw(g,cell,detail)
     if not p then return end
     local k = Frame.new(g,detail==3 and horizon or cell,p,detail)
     local first = g:vertexCount()
-    block(k,p.house,p)
+    block(k,Fine(cell,p.house),p)
     if detail>1 then return end
     Front.draw(k,p)
     Interior.draw(k,p)
