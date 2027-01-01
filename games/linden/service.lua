@@ -6,9 +6,12 @@ local front = require("games.linden.ground.front")
 local venue = require("games.linden.character.venues")
 local Service = {}
 
--- A door or a seat that is closer than the bag keeps the key.
-local function bag(world, player, inbox, target)
-    local item = front(world, player, inbox)
+-- A door or a seat that is closer than the bag keeps the key. Whoever gets up or breaks a door open does not look into a
+-- bag.
+local kept = {stand = true, pry = true}
+
+local function bag(world, player, inbox, busy, target)
+    local item = not kept[busy] and front(world, player, inbox)
     if not item then return end
     local nearer = target and target.x and (target.x-player.x)^2 + (target.z-player.z)^2 < item.distance^2
     return not nearer and item.key
@@ -23,7 +26,7 @@ function Service.at(world, player, session)
     local busy, target = Game.interaction(world, player, session.players)
     local counter = (not busy or busy == "stand") and session.managed and Places.at(world, player)
     if counter then return "pockets" end
-    local key = busy ~= "stand" and session.managed and bag(world, player, session.inbox, target)
+    local key = session.managed and bag(world, player, session.inbox, busy, target)
     if key then return "pockets", key end
     if busy then return end
     if lockers.at(player) or Studios.at(player) or session.managed and venue(player) then return "editor" end

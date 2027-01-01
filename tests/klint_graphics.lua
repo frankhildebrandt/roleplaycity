@@ -458,7 +458,7 @@ for _,desk in ipairs(require("games.linden.klint.kcpd.lobby.loudspeaker").desks)
 end
 view("klistenon",615.4,2.75,12016.2,612.6,2.72,12012.1,60,15,function(fonts)
     local me = {x=616.5,z=12014,state={floor=0}}
-    assert(require("games.linden.klint.kcpd.menu").prompt(me,fonts,world))
+    assert(require("games.linden.klint.kcpd.menu").prompt({me=me,world=world},fonts))
 end)
 view("kintercom",614.5,2.75,12006.8,612.9,2.72,12011.6,66,15)
 world.open = {}

@@ -17,7 +17,7 @@ Police.__index = Police
 function Police.new(exchange, database)
     local sim, send = exchange.sim, exchange.send
     return setmetatable({
-        sim = sim, send = send, records = exchange.records, tasks = {}, hotline = exchange.hotline,
+        exchange = exchange, sim = sim, send = send, records = exchange.records, tasks = {}, hotline = exchange.hotline,
         firearms = Firearms.new(database), licences = Licences.new(database), exhibits = Exhibits.new(database),
         bonds = Bonds.new(exchange, database), traces = Traces.new(sim, send, database), impound = Impound.new(sim, database),
         cordon = Cordon.new(sim, send, database),
@@ -70,6 +70,13 @@ local function advance(self)
             if here then self.send(player.id, reason and "police refused " .. reason or "police done") end
         end
     end
+end
+
+-- Whoever works at something may stop at any time.
+function Police:stop(player)
+    if not self.tasks[player] then return end
+    self.tasks[player] = nil
+    self.send(player.id, "police refused stopped")
 end
 
 -- What anybody starts with a key of the game. Returns whether it began.
@@ -146,6 +153,7 @@ local handled = {cuff = true, tag = true, papers = true, search = true, seize = 
 
 function Police:receive(player, data)
     local verb, detail = data:match("^(%l+) ?(.*)$")
+    if verb == "stop" then return self:stop(player) end
     if not player.state.duty or player.state.cuffs then return end
     local reason
     if handled[verb] then reason = person(self, player, verb, detail)
@@ -159,6 +167,11 @@ function Police:shot(player, weapon)
     self.firearms:follow(player)
     local entry = self.firearms:of(player.number, weapon.id)[1]
     self.traces:casing(player, entry and entry.serial or "")
+end
+
+-- Whatever somebody buys, sells, lays down or picks up shows in the register of weapons at once.
+function Police:observe(player)
+    if player.created and player.number then self.firearms:follow(player) end
 end
 
 -- Colleagues see each other on the map, wherever they are on the two islands.
@@ -210,9 +223,7 @@ function Police:update()
     advance(self)
     self.cordon:run()
     if self.sim.tick % 30 ~= 0 then return end
-    for _, player in pairs(self.sim.players) do
-        if player.created and player.number then self.firearms:follow(player) end
-    end
+    for _, player in pairs(self.sim.players) do self:observe(player) end
     self.traces:update()
     if self.sim.tick % Police.watch == 0 then watch(self) end
     if self.sim.tick % Police.crew == 0 then crew(self) end

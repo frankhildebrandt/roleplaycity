@@ -1,9 +1,10 @@
+local Handle = require("games.linden.handle")
 local Panel = require("games.linden.ui.panel")
 
--- What F does at a car or in one. The driver of an upright car reads the instruments instead.
+-- What F does at a car or in one, unless it does something else here. The driver of an upright car reads the instruments instead.
 local function guidance(view)
     local me, fleet = view.me, view.world and view.world.vehicles
-    if not me or not me.state or not fleet then return end
+    if not me or not me.state or not fleet or Handle.at(view) ~= "ride" then return end
     local car = me.state.car and fleet.list[me.state.car]
     if car then
         local idle = car.speed == 0 and (car.driver ~= me.id or car.tumbling)

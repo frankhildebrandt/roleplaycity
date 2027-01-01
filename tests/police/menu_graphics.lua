@@ -1,5 +1,6 @@
 -- check3d polizeimenue. An officer works through the menu on a street. The pictures go to build/polizeiarbeit.
 os.ensureDirectory("build/polizeiarbeit")
+local Kit = require("tests.luggage")
 local test = require("tests.device_client")
 local client, me, guest, sim = test.client, test.me, test.guest, test.sim
 local hud, inbox = client.hud, client.session.inbox
@@ -31,7 +32,9 @@ guest.characterAge, guest.created, me.created = 29, true, true
 guest.x, guest.z, guest.yaw = me.x - 1.0 * math.sin(me.yaw), me.z - 1.0 * math.cos(me.yaw), me.yaw + math.pi
 guest.x = guest.x + 0.5
 guest.economy = require("games.linden.economy.record").new()
-guest.economy.pocket, guest.economy.cash = {pistol = 1, water = 2}, 12550
+guest.economy.pocket, guest.economy.cash = Kit.fill("pocket", {apple = 1, water = 2}), 12550
+Kit.wear(guest.economy, "hip", Kit.fill("holster", {pistol = 1}))
+Kit.wear(guest.economy, "left", Kit.fill("suitcase", {knife = 1, haze = 6}))
 client.camera.yaw = -me.yaw
 police.records.units:update()
 police.traces:blood(guest)
@@ -44,8 +47,8 @@ step(nil, "menue-person")
 choose("Handschellen, Hände auf dem Rücken")
 choose("Ausweis prüfen", "menue-ausweis")
 choose("Durchsuchen", "menue-taschen")
-choose("Pistole")
-assert(#police.exhibits.list == 1 and not guest.economy.pocket.pistol)
+choose("Koffer samt Inhalt")
+assert(#police.exhibits.list == 1 and not Kit.worn(guest.economy, "left"))
 choose("Zurück")
 choose("Elektronische Fußfessel", "menue-fussfessel")
 choose("250 m")

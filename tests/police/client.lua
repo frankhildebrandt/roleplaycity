@@ -1,4 +1,5 @@
 -- The client of an officer: the menu, the keys, what the inbox keeps and what the map shows.
+local Kit = require("tests.luggage")
 local Scene = require("tests.police.scene")
 local Barriers = require("games.linden.police.barriers")
 local Chart = require("games.linden.police.chart")
@@ -69,7 +70,8 @@ hud:launch("police", look(officer))
 assert(hud.counter and hud.counter.person == ben and not offers("Absperrung") and not offers("Durchsuchen"))
 
 -- Cuffs, papers and bags, all without leaving the menu.
-ben.economy.pocket, ben.economy.cash = {pistol = 1, water = 2}, 4500
+s:pocket(ben, {pistol = 1, water = 2})
+ben.economy.cash = 4500
 choose("Handschellen, Hände auf dem Rücken")
 assert(ben.state.cuffs == 2 and inboxes[ben.id].alert.detail:find("Rücken"))
 assert(offers("Handschellen abnehmen") and offers("Durchsuchen") and offers("Ins Auto setzen"))
@@ -80,7 +82,7 @@ assert(not offers("Bescheid ausstellen"))
 choose("Durchsuchen")
 assert(hud.counter.page == "bags" and offers("Bargeld") and offers("2 × Mineralwasser") and offers("Pistole"))
 choose("Pistole")
-assert(not ben.economy.pocket.pistol and not offers("Pistole") and #s.police.exhibits.list == 1)
+assert(Kit.count(ben.economy.pocket, "pistol") == 0 and not offers("Pistole") and #s.police.exhibits.list == 1)
 choose("Zurück")
 assert(hud.counter.page == "main")
 
@@ -130,7 +132,7 @@ assert(not hud.counter and not hud.device)
 -- Every sentence of the server has an answer on the screen.
 local Police = require("games.linden.police.inbox")
 for _, reason in ipairs({"far", "person", "running", "armed", "invalid", "rights", "cuffs", "gone", "room", "error", "car", "moving",
-    "medic", "awake", "busy", "left", "ground", "barriers", "nothing", "impounded", "free", "occupied", "yard",
+    "medic", "awake", "busy", "left", "stopped", "ground", "barriers", "nothing", "impounded", "free", "occupied", "yard",
     "doorway", "watched"}) do
     assert(Police.reasons[reason], reason)
 end

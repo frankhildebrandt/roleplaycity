@@ -1,5 +1,6 @@
 -- The menu for the work on the street. It opens with the Z of a German keyboard and shows what is possible right here.
 local Choices = require("games.linden.police.choices")
+local Gamepad = require("games.linden.gamepad")
 local Marks = require("games.linden.police.marks")
 local Panel = require("games.linden.ui.panel")
 local Surroundings = require("games.linden.police.surroundings")
@@ -62,6 +63,7 @@ function Menu:control(view)
     self:look(view)
     if not window.focused() then return end
     if input.pressed(string.byte("Y")) then return self.hud:dismiss() end
+    if input.pressed(string.byte("F")) and view.inbox.police.task then return self.hud:send("police stop") end
     if input.pressed(key.escape) then
         if self.page == "main" then return self.hud:dismiss() end
         self.page, self.at = "main", 1
@@ -83,10 +85,11 @@ function Menu:control(view)
     end
 end
 
--- The bar of the work that is going on.
+-- The bar of the work that is going on, and the key that ends it.
 function Menu.progress(font, task, x, y, w)
     local share = math.min(1, (clock.now() - task.at) / task.seconds)
-    Panel.label(font, titles[task.title] or "Einen Moment", x, y, 15, gold, w)
+    Panel.label(font, titles[task.title] or "Einen Moment", x, y, 15, gold, w - 110)
+    Panel.label(font, (Gamepad.used() and "B" or "F") .. "   Abbrechen", x + w, y, 13, soft, 110, "right")
     overlay.rect(x, y + 14, w, 6, 3, 0xff263c4a)
     overlay.rect(x, y + 14, math.max(6, w * share), 6, 3, mint)
 end

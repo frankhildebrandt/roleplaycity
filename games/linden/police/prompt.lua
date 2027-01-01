@@ -32,8 +32,8 @@ return function(view, fonts)
     if not police or not view.me or not view.me.state then return end
     local w, h = window.size()
     if police.task then
-        overlay.rect(w / 2 - 150, h - 164, 300, 50, 10, 0xf0132735)
-        return Menu.progress(fonts.bold, police.task, w / 2 - 134, h - 150, 268)
+        overlay.rect(w / 2 - 170, h - 164, 340, 50, 10, 0xf0132735)
+        return Menu.progress(fonts.bold, police.task, w / 2 - 154, h - 150, 308)
     end
     local note = police:current()
     local text = note or deed(view) or guidance(view)
