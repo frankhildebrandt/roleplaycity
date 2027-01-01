@@ -3,7 +3,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local Ruby = require("games.linden.klint.clubs.ruby")
 local Sites = require("games.linden.klint.clubs.sites")
 local drape = require("games.linden.klint.clubs.velvet")
-local budgets = {[0]={sheet=4200,total=60000},{sheet=760,total=16000}}
+local budgets = {[0]={sheet=4200,total=84000},{sheet=760,total=16000}}
 local stage = Ruby.stage
 
 -- Record both sheets on the stage frame, apart from everything else the club draws around them.

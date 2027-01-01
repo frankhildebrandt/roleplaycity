@@ -3,7 +3,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Marks = require("games.linden.klint.clubs.marks")
 local Threshold = require("games.linden.klint.clubs.threshold")
 local Front = {}
-local iron,brass = M.iron+0x2b2c33,M.iron+0xb08a58
+local iron,brass,gilt = M.iron+0x2b2c33,M.iron+0xb08a58,M.lacquer+0xa67f45
 
 -- A narrow strip of glass between the slats reveals the coloured floor through the factory wall.
 local function louvers(k,s,b)
@@ -27,22 +27,22 @@ local function fanlights(k,s,b)
     local lamp = 0x18000000+b.ink
     for i=1,3 do
         local x = s*(1.46+i*1.57)
-        k:post(x,0.68,0.042,0.041,2.08,brass,nil,8)
+        k:post(x,0.68,0.042,0.041,2.08,gilt,nil,8)
         for side=-1,1,2 do
-            k:rod(x,1.73,0.08,x+side*0.72,2.52,0.08,0.027,brass,8)
+            k:rod(x,1.73,0.08,x+side*0.72,2.52,0.08,0.027,gilt,8)
         end
         k:post(x,1.61,0.148,0.078,0.39,lamp,0.116,k.detail==0 and 16 or 8)
-        k:post(x,1.565,0.124,0.132,0.047,brass,0.12,k.detail==0 and 16 or 8)
-        if k.detail==0 then k:post(x,1.986,0.148,0.12,0.023,brass,0.114,16) end
+        k:post(x,1.565,0.124,0.132,0.047,gilt,0.12,k.detail==0 and 16 or 8)
+        if k.detail==0 then k:post(x,1.986,0.148,0.12,0.023,gilt,0.114,16) end
     end
-    k:bevel(s*4.57,0.72,0.118,4.78,0.073,0.32,brass,0.056,0.012,true)
-    k:box(s*4.57,2.54,0.084,4.78,0.044,0.087,brass)
+    k:bevel(s*4.57,0.72,0.118,4.78,0.073,0.32,gilt,0.056,0.012,true)
+    k:box(s*4.57,2.54,0.084,4.78,0.044,0.087,gilt)
 end
 
 -- The salon's lacquered panels and polished mullions match the brass around the parquet.
 local function bay(k,s,b,lining)
     local record = b.mark=="record"
-    local metal = record and iron or M.lacquer+0xc59b5d
+    local metal = record and iron or gilt
     local x = s*4.57
     k:box(s*1.67,1.36,0,1.14,2.72,0.22,lining)
     k:box(x,0.34,0,4.76,0.68,0.29,lining)
@@ -55,7 +55,7 @@ end
 local function canopy(k,b)
     local record = b.mark=="record"
     local width = record and 6.4 or 8.3
-    local metal = record and iron or brass
+    local metal = record and iron or gilt
     local glow = 0x18000000+b.ink
     k:bevel(0,3.22,0.88,width,0.93,1.55,M.iron+b.color,record and 0.048 or 0.19,0.044,true)
     k:bevel(0,3.65,0.88,width+0.07,0.072,1.59,metal,record and 0.06 or 0.21,0.013,true)

@@ -61,8 +61,8 @@ end
 
 function Cabins.lights(lamp)
     each(function(x,z) lamp(x+0.1,3.1,z,2.9,0xff5640,0.85) end)
-    for _,z in ipairs({-15.6,-20.4}) do lamp(3.6,2.7,z,4.4,0xff5046,0.3) end
-    lamp(2.2,2.7,-24.3,3.6,0xff8a5c,0.2)
+    for _,z in ipairs({-15.6,-20.4}) do lamp(3.6,2.7,z,4.4,0xff6a4c,0.44) end
+    lamp(2.2,2.7,-24.3,4.4,0xff8a5c,0.62)
 end
 
 return Cabins

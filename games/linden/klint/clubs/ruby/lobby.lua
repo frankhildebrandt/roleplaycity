@@ -87,7 +87,7 @@ end
 
 function Lobby.lights(lamp)
     lamp(0.3,2.7,-1.5,3.6,0xff6c44,0.32)
-    lamp(4.4,2.6,-2.1,4.2,0xffa05c,0.4)
+    lamp(4.4,2.6,-2.1,4.4,0xffa05c,0.72)
     lamp(0.6,2.8,-3.45,3.4,0xff4444,0.28)
 end
 

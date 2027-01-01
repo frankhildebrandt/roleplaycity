@@ -89,7 +89,7 @@ end
 local shelves,ids = {},{}
 local group = {}
 function group:place(id,p)
-    if p.z> -17 then return end
+    if p.z> -17 or p.lift<1 then return end
     local b = dofile("assets/objects/"..id.."/manifest.lua").bounds
     local a = math.rad(p.yaw or 0)
     local item = {id=id,x=p.x+b.x*math.cos(a)+b.z*math.sin(a),z=p.z+b.z*math.cos(a)-b.x*math.sin(a),
