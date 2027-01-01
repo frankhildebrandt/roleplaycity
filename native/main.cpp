@@ -103,6 +103,7 @@ int run(int argc, char** argv) {
     rpc::bindAudio(lua);
     rpc::bindEffects(lua);
     rpc::bindWindow(lua);
+    rpc::bindLinks(lua, argc > 1 ? argv[1] : "play");
     rpc::bindOverlay(lua);
     rpc::bindGeometry(lua);
     rpc::bindRig(lua);

@@ -192,6 +192,7 @@ add_test(NAME photo-develop COMMAND photo-develop-test)
 
 add_executable(roleplaycity
     native/main.cpp
+    native/links.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
@@ -284,7 +285,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics brittle parked_cycles cycle_stands vehicle_chase vehicle_rollover passengers car_doors gamepad pause tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()

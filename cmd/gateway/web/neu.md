@@ -40,6 +40,7 @@
 • **Highside Cycles** in Klint hat eine richtige Werkstatt. Die Hebebühnen bedienst du mit **E**.
 
 **Außerdem**
+• **Esc** beendet das Spiel nicht mehr. Die Kamera fährt vor deine Figur und zeigt das Pausenmenü mit Einstellungen, Karte, Links und **Spiel beenden**. Auf dem Gamepad öffnet es **Start**. Die Welt läuft weiter.
 • An steilen Hängen und Klippen rutschst du jetzt ab. Aus dem Wasser helfen in Klint neue Ufertreppen.
 • Ohne Whitelist kommst du am Flughafen auch wieder zurück aufs Flugfeld.
 • Absätze klingen auf Asphalt, Beton und Gras verschieden.

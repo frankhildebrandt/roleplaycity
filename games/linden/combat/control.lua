@@ -29,6 +29,12 @@ local function strike(camera, dispatch)
     dispatch(("app arm strike %s %d %d"):format(angles(yaw, pitch), math.floor(side * 100 + 0.5), math.floor(rise * 100 + 0.5)))
 end
 
+function Control.lower(camera, dispatch)
+    if not camera.aim then return end
+    camera.aim = nil
+    dispatch("app arm lower")
+end
+
 -- Hold the right mouse button to raise the drawn weapon and press the left one to attack.
 function Control.update(camera, me, dispatch)
     local weapon = me and me.state and Weapons[me.state.weapon]
@@ -36,9 +42,8 @@ function Control.update(camera, me, dispatch)
     if input.mouse(1) then
         camera.aim = camera.aim or {}
         raise(camera.aim, camera, clock.now(), dispatch)
-    elseif camera.aim then
-        camera.aim = nil
-        dispatch("app arm lower")
+    else
+        Control.lower(camera, dispatch)
     end
     if input.clicked(0) and (me.state.aim or not weapon.range) then strike(camera, dispatch) end
 end

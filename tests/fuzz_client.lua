@@ -25,6 +25,6 @@ for _ = 1, tonumber(arg[4]) or 6000 do
     seen[screen:open() or "street"] = true
 end
 collector:finish()
-for _, name in ipairs({"street", "home", "contacts", "thread", "call", "map", "pockets", "sheet", "settings", "gestures"}) do
+for _, name in ipairs({"street", "home", "contacts", "thread", "call", "map", "pockets", "sheet", "settings", "gestures", "menu"}) do
     assert(seen[name], "Nobody ever opened " .. name)
 end

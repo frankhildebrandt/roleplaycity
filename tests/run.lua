@@ -26,7 +26,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "spatial", "muffling", "radio", "intercom",
                 "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "labor",
-                "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",
+                "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "pause", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
                 "tattoos",
