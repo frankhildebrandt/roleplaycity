@@ -22,7 +22,8 @@ local function piece(k,i,seed,x,y,z,a,t)
     local kind = (i*5+seed)%7
     local tilt = 0.25+0.5*t
     if kind < 3 then
-        k.g:box(k.x+x*k.c+z*k.s,k.y+y,k.z+z*k.c-x*k.s,0.7+i%5*0.28,0.05+i%3*0.03,0.5+i%4*0.22,color,a+i,tilt*math.sin(i),tilt*math.cos(i))
+        k.g:box(k.x+x*k.c+z*k.s,k.y+y,k.z+z*k.c-x*k.s,0.7+i%5*0.28,0.05+i%3*0.03,0.5+i%4*0.22,
+            color,a+i,tilt*math.sin(i),tilt*math.cos(i))
     elseif kind < 5 then
         local l = 0.7+i%4*0.35
         k:rod(x-l*math.cos(i),y-0.15,z-l*math.sin(i),x+l*math.cos(i),y+0.3,z+l*math.sin(i),0.05+i%3*0.045,color,5)

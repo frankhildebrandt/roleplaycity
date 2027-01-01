@@ -33,7 +33,7 @@ function Fence.draw(k,site)
         end
     end
     if k.detail > 2 then return end
-    local gap = k.detail == 0 and 0.16 or 0.32
+    local gap = 0.16*2^k.detail
     for i = 1,math.floor(site.length/gap) do
         local x,y,z = foot(site,i*gap)
         local sway,h = (i*5)%7*0.02-0.06,1.05+(i*3)%5*0.035

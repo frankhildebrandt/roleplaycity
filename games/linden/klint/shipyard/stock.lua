@@ -10,7 +10,8 @@ function Stock.draw(k,seed)
     if k.detail > 1 then return k:box(0,0.48,0,6.1,0.6,2.4,sheets[seed%4+1]) end
     for i = 0,5 do
         local slip = i > 3 and i*0.03 or 0
-        k:box(((seed+i*5)%7-3)*0.02+slip,0.23+i*0.1,((seed+i*3)%5-2)*0.02-slip,6.1,0.085,2.4,sheets[(seed+i)%4+1],i > 3 and (i-3)*0.8 or 0)
+        local x,z = ((seed+i*5)%7-3)*0.02+slip,((seed+i*3)%5-2)*0.02-slip
+        k:box(x,0.23+i*0.1,z,6.1,0.085,2.4,sheets[(seed+i)%4+1],i > 3 and (i-3)*0.8 or 0)
     end
     if k.detail > 0 then return end
     Paint.sheet(k,1.6,0.777,0.3,0.9,0.05,chalk,24)

@@ -35,7 +35,8 @@ function Groyne.draw(k,site)
         if stride == 1 then
             k:post(x,ground-0.5-site.y,z,0.16,y-ground+0.5,color,0.14+(i*3)%4*0.01,k.detail == 0 and 7 or 5)
         else
-            k:box(x+step*site.u,(ground+y)/2-site.y,z+step*site.v,3*step*math.abs(site.u)+0.22,y-ground,3*step*math.abs(site.v)+0.22,color)
+            local w,d = 3*step*math.abs(site.u)+0.22,3*step*math.abs(site.v)+0.22
+            k:box(x+step*site.u,(ground+y)/2-site.y,z+step*site.v,w,y-ground,d,color)
         end
     end
     if k.detail > 1 then return end
