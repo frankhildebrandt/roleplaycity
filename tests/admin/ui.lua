@@ -57,7 +57,7 @@ ui:click(ui.layout.next)
 assert(Kit.count(me.economy.pocket, "apple") == 1 and inbox.admin.status == "added")
 ui:click(ui.layout.previous)
 assert(ui.layout.page == ui.layout.pages and ui.labels["Fachschlüssel"])
-local backpack = #ui.menu.list - #require("games.linden.economy.luggage")
+local backpack = require("games.linden.economy.goods").pack.index
 assert(ui.menu.list[backpack].id == "pack")
 while ui.menu.index > backpack do ui:click(ui.layout.previous) end
 ui:row(backpack - ui.menu.index + 1)

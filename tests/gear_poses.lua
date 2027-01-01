@@ -5,6 +5,7 @@ local Emotes = require("games.linden.character.animation.emotes")
 local Figure = require("tests.animation_figure")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
+local Numbers = require("games.linden.aid.litter.numbers")
 local Poles = require("games.linden.poles")
 local Postures = require("games.linden.postures")
 local Slots = require("games.linden.gear.slots")
@@ -20,7 +21,7 @@ local function code()
     local look = Look.encode(Look.neutral())
     for _, fields in ipairs({{}, {sitting = true}, {sitting = true, pose = 4}, {sitting = true, pose = 4, device = 1},
                              {sitting = true, pose = 12, influence = 2}, {sitting = true, pose = 5, weapon = 1},
-                             {bed = 1984, pose = 34}, {bed = 3, pose = 40, influence = 1, weapon = 1},
+                             {bed = Numbers.beds, pose = 34}, {bed = Numbers.beds + 1, influence = 1}, {bed = 3, pose = 40, influence = 1, weapon = 1},
                              {emote = 13, wave = 1.9}, {emote = 29, wave = 0.5, influence = 1},
                              {emote = 40, wave = 1.2, legPose = 3}}) do
         local state = {look = look, mode = 2, wave = 0, gear = gear, holstered = "pistol"}
