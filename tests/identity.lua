@@ -108,11 +108,11 @@ end
 
 me.state.look = original
 for _, data in ipairs({"", original .. "3", original .. "7", original:sub(1, -2), "../skin", "1\n" .. original, "1113121165566222"}) do
-    assert(not Game.action(nil, me, nil, "ch:" .. data))
+    assert(not Game.action({}, me, nil, "ch:" .. data))
 end
 for i = 1, #original do
     local broken = original:sub(1, i - 1) .. "!" .. original:sub(i + 1)
-    assert(not Look.valid(broken) and not Game.action(nil, me, nil, "ch:" .. broken))
+    assert(not Look.valid(broken) and not Game.action({}, me, nil, "ch:" .. broken))
 end
 assert(me.state.look == original)
 assert(#original == (Look.decode(original).hair <= 11 and 29 or 30))
