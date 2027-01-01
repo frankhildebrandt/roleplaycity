@@ -38,9 +38,9 @@ end
 local function tail(body)
     local gate = body.shape.gate
     local columns = middle(body, 1, gate.side[#gate.side][2], body:steps(5, 2))
-    local from = columns[#columns].x
-    for i = 1, 2 do
-        local x = from + (body.hull.reach-from)*i/2
+    local from, count = columns[#columns].x, body:steps(4, 2)
+    for i = 1, count do
+        local x = from + (body.hull.reach-from)*i/count
         local u = body.hull:across(1, x)
         columns[#columns+1] = {high = u, edge = u, sink = 0, x = x}
     end
