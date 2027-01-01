@@ -107,8 +107,11 @@ steht er in [floors.lua](../games/linden/sound/floors.lua), je Haus mit einem Be
 einzelne Räume mit anderem Belag werden dort nicht unterschieden.
 
 Der erste Kontakt fällt mit dem sichtbaren Aufsetzen zusammen. Der Ballen folgt im Gehen nach
-rund 90 ms, im Lauf schneller. Fünf Fassungen je Klang sowie kleine Unterschiede in Tonhöhe und
-Lautstärke verhindern Wiederholungen. Der rechte Fuß klingt etwas tiefer als der linke.
+rund 90 ms, im Lauf schneller. Das Spiel mischt die fünf Aufnahmen je Klang nach jeder
+Runde neu. Bei Absätzen zieht es Absatz und Ballen unabhängig voneinander. Bei Stiefeln
+und Sandalen kommen beide Kontakte aus derselben Auswahl. Dazwischen liegen immer
+mindestens zwei andere Aufnahmen, bevor dieselbe wieder zu hören ist.
+Tonhöhe und Lautstärke schwanken leicht. Der rechte Fuß klingt etwas tiefer als der linke.
 
 Die 220 Kontakte stammen aus 44 Takes, die für dieses Spiel mit OpenAI Sound (gpt-audiogen)
 erzeugt wurden. Sie decken sieben Schuharten und den Ballen einer harten Sohle auf fünf Böden

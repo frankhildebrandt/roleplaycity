@@ -104,12 +104,37 @@ end
 assert(select(2, ground(world, 0, 0, Terrain.height(0, 0), 0, true, {snow = 0, moisture = 0.9})) == true)
 assert(ground(world, 0, 0, Terrain.height(0, 0), 0, true, {snow = 1, moisture = 0}) == "snow")
 
--- Count the contacts of a walk: hard soles set down heel and ball, soft ones only once, and no sound repeats at once.
 local events = {}
 local mixer = {
     load = function(_, path) return path:match("(%w+).wav$") end, clear = function() end, loop = function() end,
     play = function(_, name, gain) events[#events + 1] = {name = name, gain = gain} end,
 }
+
+-- Each round uses every recording. Even a sole with two contacts must not repeat the preceding step.
+local function variations(bank, name, count)
+    local last, before, previous
+    for _ = 1, 10 do
+        local seen, order = {}, {}
+        for i = 1, count do
+            bank:play("steps", name, 1)
+            local clip = events[#events].name
+            assert(not seen[clip] and clip ~= last and clip ~= before, "Repeated " .. clip)
+            seen[clip], order[i] = true, clip
+            before, last = last, clip
+        end
+        local sequence = table.concat(order, ",")
+        assert(sequence ~= previous, "Fixed step order for " .. name)
+        previous = sequence
+    end
+end
+local bank = require("games.linden.sound.bank").new(mixer)
+bank.steps = 1
+for name, clips in pairs(bank.sounds) do
+    if type(clips) == "table" then variations(bank, name, #clips) end
+end
+
+-- Count the contacts of a walk: hard soles set down heel and ball, soft ones only once.
+events = {}
 local _, _, figure, step = setup(mixer)
 local me = figure.player
 local gains = {}
