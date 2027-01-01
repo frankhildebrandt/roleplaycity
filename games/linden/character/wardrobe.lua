@@ -323,10 +323,13 @@ function Wardrobe.fit(look, ink)
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask, rig)
     if not suit then
         if not look.studio then dress(look, add, targets, parts.worn, skin, tone[2], bodyShape, upper, lower) end
-        targets.cinch, targets.gathered = nil, nil
+        Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
+    end
+    Sheer.skin(look, parts, add, lowerSkin, tone[2], targets, animated, photoOwner)
+    targets.cinch, targets.gathered = nil, nil
+    if not suit then
         if harness then Harness.fit(look, add, parts, targets, upper, layer) end
         if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
-        Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)
         if (look.stockingsPrint or 1) > 16 then
             for _, part in ipairs(parts) do
@@ -334,7 +337,6 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
-    Sheer.skin(look, parts, add, lowerSkin, tone[2], targets, animated, photoOwner)
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
     targets.outfitLod = nil

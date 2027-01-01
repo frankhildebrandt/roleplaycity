@@ -41,6 +41,7 @@ local function footfall(bus, world, actor, avatar, volume, pan, track, side)
         roll(bus, kind, floor, force * (puddle and 0.7 or 1), pan, pitch, track, landed, actor.speed)
         if puddle then bus.bank:play("steps", "wet", force * 0.6, pan, pitch) end
     else
+        if floor == "grass" then force = force * 0.14 end
         bus.bank:play("steps", floor, force * (0.5 + 0.5 * kinds[kind].gain), pan, pitch)
     end
 end

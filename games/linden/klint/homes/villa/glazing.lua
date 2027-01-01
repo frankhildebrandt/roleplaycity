@@ -2,7 +2,7 @@ local Kinds = require("games.linden.klint.homes.kinds")
 local Walls = require("games.linden.klint.homes.walls")
 local Glazing = {}
 local bay,post = 2.2,0.06
-local full = {living=true,bed=true,hall=true,stair=true,kitchen=true,study=true}
+local full = {living=true,bed=true,hall=true,stair=true,kitchen=true,study=true,spa=true}
 
 -- Every piece of outer wall belongs to one room. The recessed storeys have more than four faces.
 function Glazing.outline(b,level)

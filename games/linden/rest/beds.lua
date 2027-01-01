@@ -15,6 +15,7 @@ local surfaces = {
     eigenheim_kojenbett = mattress(0.55, 0, 1.04, 0.17),
     eigenheim_sprossenbett = mattress(0.55, 0.43, 1.04, 0.17),
     eigenheim_polsterbett = mattress(0.55, 0.43, 0.96, 0.17),
+    suedkap_sonnenliege = {top = 0.455, head = 0.778, lumbar = 0.10, back = 0.48, neck = 0.12},
 }
 
 -- Repeated floors reserve independent occupancy IDs without duplicating render instances.

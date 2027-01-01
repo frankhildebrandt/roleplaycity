@@ -1,3 +1,4 @@
+local M = require("games.linden.scenery.materials")
 local Plan = require("games.linden.klint.plan")
 local half = require("games.linden.klint.lanes.profile").road
 
@@ -8,9 +9,9 @@ return function(height)
     end
     local reach = 192-2*half
     for _,b in ipairs(Plan.bridges) do
-        height.deck(b,reach,2*half,0.03)
-        height.deck(b,160,2*half,0.034)
-        for side=-1,1,2 do slab(b.x,b.z+(half+1)*side,reach,2,0.11) end
+        height.deck(b,reach,2*half,0.03,M.road)
+        height.deck(b,160,2*half,0.034,M.road)
+        for side=-1,1,2 do height.deck({x=b.x,z=b.z+(half+1)*side},reach,2,0.11,M.flags) end
     end
     for _,station in ipairs(require("games.linden.klint.rental.stations")) do
         local a = station.apron

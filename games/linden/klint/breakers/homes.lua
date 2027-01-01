@@ -3,6 +3,7 @@ local Parcels = require("games.linden.klint.oldtown.parcels")
 local M = require("games.linden.scenery.materials")
 local Crown = require("games.linden.klint.breakers.crown.site")
 local Flint = require("games.linden.klint.breakers.flint.site")
+local estate = require("games.linden.klint.breakers.estate")
 local Homes = {}
 
 local function finish(stone,trim,wood,metal,glass)
@@ -62,6 +63,12 @@ function Homes.ridge(index,houses)
     villa(8,758,12595,10,18,15,0.18,4,pearl,5.1)
     villa(10,782,12588,8.44,19,14,0.4,1,sand,4.9)
     villa(12,806,12578,6.45,18,14,0.4,2,chalk,5.1)
+end
+
+-- The newest villa takes the last free corner above the southern shore. Its steel is freshly lacquered.
+function Homes.estate(index,houses)
+    local fresh = {metal=M.lacquer+0x24282a}
+    estate(index,houses,setmetatable(fresh,{__index=chalk}))
 end
 
 return Homes

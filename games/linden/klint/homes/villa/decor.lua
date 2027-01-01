@@ -1,5 +1,6 @@
 local Furnish = require("games.linden.klint.homes.furnish")
 local dining = require("games.linden.klint.homes.dining")
+local estate = require("games.linden.klint.homes.villa.estate_decor")
 local arrangements = {}
 local wall = 0.26
 local rugs = {"klint_teppich_crown","klint_teppich_flint"}
@@ -82,10 +83,13 @@ end
 return function(level,objects,space)
     local b = level.building
     local arrange,s = arrangements[space.kind],b.form.side
-    if not arrange then return false end
+    local own = b.form.name=="estate"
+    if not arrange and not own then return false end
     local room = {plan=level.plan,clear=level.clear,z1=space.z1,z2=space.z2,
         u1=math.min(s*space.x1,s*space.x2),u2=math.max(s*space.x1,s*space.x2)}
-    return arrange(function(id,u,z,yaw,lift,scale)
+    local function place(id,u,z,yaw,lift,scale)
         Furnish.put(level,objects,id,s*u,z,math.rad(s*(yaw or 0)),lift,scale,space)
-    end,b,room)
+    end
+    if own then return estate(place,level.number,space.kind,room) end
+    return arrange(place,b,room)
 end

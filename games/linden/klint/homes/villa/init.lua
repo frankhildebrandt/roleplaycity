@@ -1,4 +1,5 @@
 local Draft = require("games.linden.klint.homes.villa.draft")
+local estate = require("games.linden.klint.homes.villa.estate")
 local Form = require("games.linden.klint.breakers.form")
 local glazing = require("games.linden.klint.homes.villa.glazing")
 local ground = require("games.linden.klint.homes.villa.ground")
@@ -34,7 +35,9 @@ local function storey(b,level)
 end
 
 -- One stairwell fits into every storey. It stays near the front door unless a pavilion ends beside it.
+-- The estate brings a stair of its own that lands towards the street.
 local function stairwell(b)
+    if b.form.stair then return b.form.stair end
     local low,high,rear = -math.huge,math.huge,-math.huge
     for level=1,#b.form do
         local m = b.form[level]
@@ -49,9 +52,13 @@ end
 function Villa.storey(b,plan,_,above)
     local d = Draft.new(b,plan)
     local stair,level = b.stairwell,plan.level
-    if level==0 then ground(b,d,stair) else upper(b,d,stair,storey(b,level)) end
+    if b.form.name=="estate" then estate[level](b,d,stair)
+    elseif level==0 then ground(b,d,stair)
+    else upper(b,d,stair,storey(b,level)) end
     if above then
-        plan:flight(d.side*(stair.u1+stair.u2)/2,stair.z,1,well/2-0.14,stair.z-b.form[above].z1,above,d.unit)
+        local side = stair.side or 1
+        local length = side==1 and stair.z-b.form[above].z1 or b.form[above].z2-stair.z
+        plan:flight(d.side*(stair.u1+stair.u2)/2,stair.z,side,well/2-0.14,length,above,d.unit)
     end
 end
 

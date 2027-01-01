@@ -1,3 +1,4 @@
+local Plan = require("games.linden.klint.homes.plan")
 local Deck = require("games.linden.klint.homes.facade.deck")
 local Gutters = require("games.linden.klint.homes.facade.gutters")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -71,7 +72,8 @@ local function fence(k,b,color)
                 k:box(x,0.62,(s.z1+s.z2)/2,0.05,1.24,s.z2-s.z1,color)
             end
             k:box((s.x1+s.x2)/2,0.012,(s.z1+s.z2)/2,s.x2-s.x1,0.02,s.z2-s.z1,M.grass+0x5f7244)
-            k:box((s.x1+s.x2)/2,0.03,s.z2-0.8,s.x2-s.x1-0.3,0.05,1.5,M.pavers+0x9b9486)
+            local x,z,w,d = Plan.terrace(s)
+            k:box(x,0.03,z,w,0.05,d,M.pavers+0x9b9486)
         end
     end
 end

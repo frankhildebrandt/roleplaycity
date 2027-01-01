@@ -10,7 +10,7 @@ local Models = require("games.linden.klint.homes.models")
 local Plan = require("games.linden.klint.homes.plan")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
-local Interior = {near=13,open=34,far=170}
+local Interior = {near=13,open=85,far=170}
 Interior.__index = Interior
 
 function Interior.new()

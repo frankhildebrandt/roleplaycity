@@ -62,7 +62,7 @@ function Tailoring.vest(look, add, parts, targets, skin, tone)
     local rib = index == 3 and 16384 or index == 4 and 24576 or 0
     vest.variant = rib + look.vestPrint
     parts.worn.vest = vest
-    if skin then add("vestTrim" .. index, skin, 1, tone, fit, rig) end
+    if skin then parts.trim = add("vestTrim" .. index, skin, 1, tone, fit, rig) end
     targets.underShirt, targets.backEase, targets.underPoint = before, back, point
 end
 

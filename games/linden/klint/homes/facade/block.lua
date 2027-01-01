@@ -3,6 +3,7 @@ local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Houses = require("games.linden.klint.houses")
 local Kit = require("games.linden.scenery.buildings.kit")
 local M = require("games.linden.scenery.materials")
+local Pictures = require("games.linden.klint.homes.pictures")
 local Masonry = require("games.linden.klint.houses.masonry")
 local Portal = require("games.linden.klint.homes.facade.portal")
 local Shops = require("games.linden.klint.houses.shops")
@@ -18,7 +19,7 @@ local slate = M.iron+0x303638
 -- The street wall as the city draws it, with the measures of this home.
 local function house(origin,b)
     return {kind="block",style=b.style,seed=b.seed,x=b.x-origin.x,y=b.y,z=b.z-origin.z,facing=b.facing,
-        w=b.w+0.24,d=b.d+0.24,h=b.h,residents=true,rhythm=b.rhythm,cuts=b.cuts,shop=b.shop and Shops.list[b.shop[1]][b.shop[2]]}
+        w=b.w+0.24,d=b.d+0.24,h=b.h,residents=true,rhythm=b.rhythm,cuts=b.cuts,pictures=Pictures.wall(b),shop=b.shop and Shops.list[b.shop[1]][b.shop[2]]}
 end
 
 local function shopfront(k,b)

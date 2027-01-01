@@ -4,6 +4,7 @@ if arg[2] == "clipping" then return require("tests.clipping_graphics") end
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
 if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "underboob" then return require("tests.underboob_graphics") end
+if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
@@ -17,9 +18,11 @@ if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "join" then return require("tests.join_graphics") end
 if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
+if arg[2] == "highside" then return require("tests.highside_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
 if arg[2] == "klint" then return require("tests.klint_graphics") end
+if arg[2] == "estate" then return require("tests.estate_graphics") end
 if arg[2] == "driver" then
     print("SDL3 GPU driver: " .. window.compiledBackend())
     return

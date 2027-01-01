@@ -1,6 +1,6 @@
 # Wohnen auf Klint
 
-Klint hat **927 abgeschlossene Wohnungen in 95 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
+Klint hat **928 abgeschlossene Wohnungen in 96 Häusern**. Jede hat eine Küche mit Spüle und Herd, ein Bad mit WC, Waschbecken und Dusche oder Wanne, einen bis acht Wohn- und Schlafräume und genau eine Wohnungstür. Alle Räume liegen an ihrem tatsächlichen Platz im Haus und sind von der Straße aus zu Fuß erreichbar. Die Häuser gehören der Stadt, gemietet oder gekauft wird noch nichts.
 
 Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenlesbar in [klint-wohnungen.json](klint-wohnungen.json).
 
@@ -12,7 +12,7 @@ Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenl
 | Ashbank | 28 | 200 | Etagenhäuser mit Aufzug, Reihenhäuser, Doppelhäuser und freistehende Häuser |
 | Press Lane | 4 | 129 | Fabriklofts und ein Apartmenthotel |
 | Gilt Terrace | 4 | 104 | gehobene Etagenhäuser, zwei davon über Läden |
-| The Breakers | 23 | 39 | 16 Villen am Wasser, dazu 23 Etagenresidenzen in sieben vorhandenen Häusern |
+| The Breakers | 24 | 40 | 17 Villen am Wasser, dazu 23 Etagenresidenzen in sieben vorhandenen Häusern |
 | Mist Wharf | 2 | 70 | Kaihaus und Tidewater Motor Lodge |
 | Spindle Yard | 3 | 60 | umgebaute Fabriken |
 | Cinder Works | 2 | 38 | Laubenganghäuser |
@@ -21,7 +21,7 @@ Die vollständige Liste mit allen Kennungen, Räumen und Türen steht maschinenl
 
 | Kategorie | Plan | Bestand | Anteil |
 | --- | ---: | ---: | ---: |
-| Reich | 6 % | 46 | 5,0 % |
+| Reich | 6 % | 47 | 5,1 % |
 | Gehobener Mittelstand | 19 % | 206 | 22,2 % |
 | Mittelstand | 50 % | 448 | 48,3 % |
 | Arm | 21 % | 191 | 20,6 % |
@@ -31,7 +31,7 @@ Der Plan gilt für die Stadt ohne The Layover, dessen 33 Suiten alle zum gehoben
 
 | Wohn- und Schlafräume | 1 | 2 | 3 | 4 | 5 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Wohnungen | 199 | 520 | 156 | 39 | 4 | 7 | 2 |
+| Wohnungen | 199 | 520 | 156 | 39 | 4 | 8 | 2 |
 
 | Gebäudetyp | Häuser | Wohnungen |
 | --- | ---: | ---: |
@@ -44,18 +44,20 @@ Der Plan gilt für die Stadt ohne The Layover, dessen 33 Suiten alle zum gehoben
 | Motel (`motel`) | 1 | 38 |
 | Wohnturm (`tower`) | 1 | 26 |
 | Reihenhaus (`row`) | 19 | 19 |
-| Villa (`mansion`) | 16 | 16 |
+| Villa (`mansion`) | 17 | 17 |
 | Doppelhaushälfte (`semi`) | 5 Paare | 10 |
 | Mobilheim (`trailer`) | 10 | 10 |
 | Freistehendes Haus (`detached`) | 6 | 6 |
 
-20 Häuser haben einen fahrenden Aufzug, 24 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 17 Waschküchen, 24 Räume für Müll und Fahrräder und 26 Gemeinschaftsräume. 810 Wohnungen sind möbliert, 117 stehen bis auf Küche und Bad leer.
+20 Häuser haben einen fahrenden Aufzug, 25 eine begehbare Dachterrasse und zwei einen Keller. Fünf Wohnungen liegen im Souterrain, 59 gehen über mehrere Ebenen. Dazu kommen 293 begehbare Balkone, 17 Waschküchen, 24 Räume für Müll und Fahrräder und 26 Gemeinschaftsräume. 810 Wohnungen sind möbliert, 117 stehen bis auf Küche und Bad leer.
 
 **The Breakers** ist nicht dichter geworden. In den sieben Apartmenthäusern, die dort schon standen, gehört jede Etage einer einzigen Residenz mit 190 bis 246 m². Gärten, Grundstücke und Abstände sind unverändert.
 
 Jede Residenz hat einen offenen Wohnraum mit Kamin, Tafel und Kücheninsel hinter der Terrasse, eine Eigentümersuite mit Ankleide und Bad sowie einen eigenen Bereich für Gäste. In den vier tiefen Häusern kommt ein Eckzimmer dazu, abwechselnd Arbeits- und Gästezimmer. Aufzug und Treppe enden vor einer einzigen Wohnungstür. Im Erdgeschoss wohnt niemand, dort liegen Lobby, Salons und Nebenräume. Der Grundriss steht in [`residence`](../games/linden/klint/homes/residence), `suite` im Bauplan zählt die Fensterachsen links vom Treppenhaus.
 
 **Die Villen am Crown Walk** in erster und zweiter Reihe zum Wasser gehören je einer Familie: 4, 8, 10 und 12 Crown Walk, alle sieben Häuser am Beacon Point und die ungeraden Nummern 1 bis 9 am Belmont Drive. Garage, Eingangshalle und Kamin liegen unten, oben öffnen sich die Zimmer auf die Sonnendecks. Form und Glasfronten der Häuser sind geblieben. 2 und 6 Crown Walk waren schon vorher begehbar und zählen hier nicht mit.
+
+**15 Net Loft Road** ist das größte Grundstück von The Breakers und schließt die Reihe im Südosten ab. Unten liegen Halle, Kino, Wellnessbad, Garage und der offene Wohnraum mit Küche, oben die Schlafzimmer, darüber die Dachterrasse. Im Garten stehen Pool, Whirlpool, Sauna, Feuerstelle und eine überdachte Fanlounge mit Leinwand. Jeder Raum ist begehbar, jeder Sitz und jeder Liegeplatz lässt sich benutzen. Grundriss und Möbel stehen in [`villa/estate.lua`](../games/linden/klint/homes/villa/estate.lua) und [`villa/estate_decor.lua`](../games/linden/klint/homes/villa/estate_decor.lua), der Garten in [`breakers/estate`](../games/linden/klint/breakers/estate), die Modelle entstehen in [`examples/suedkap`](../examples/suedkap).
 
 **The Layover** in 5 Approach Road liegt gegenüber vom Terminal. Über der Lobby mit Rezeption, Sitzgruppen und Frühstücksräumen folgen fünf Etagen mit zusammen 33 Suiten von 74 bis 111 m², darüber eine Dachterrasse mit zwei beschatteten Lounges, Tischen und Liegestühlen. Der Aufzug hält auf allen Ebenen. Im [Bauplan](../games/linden/klint/homes/sites/gateway.lua) setzt `glazed` die Breite und Höhe der Scheiben und verglast auch das Erdgeschoss, `form` nennt die Wohnungen Suite.
 
@@ -98,7 +100,7 @@ Mit `spacious=true` bekommt ein Haus breite Fensterachsen von gut vier Metern, e
 
 Ein Möbel bleibt nur stehen, wenn danach noch jede Tür des Raums und jedes andere benutzte Stück erreichbar ist: eine Bettseite, die Front von Schrank, Küche, WC, Waschbecken, Dusche und Wanne. Offene Türblätter zählen dabei als Hindernis. Passt die gewünschte Küche oder das gewünschte Bad nicht, kommt die nächstkleinere Ausstattung. Passt auch die kleinste nicht, bricht der Aufbau mit einer Fehlermeldung ab.
 
-Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
+Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses entstehen mit der Stadtzelle, obere Etagen erst, wenn jemand sie betritt. Der Client zeichnet Innenräume nur in der Nähe, in Häusern mit Glasfronten ab 85 m. [`ahead.lua`](../games/linden/klint/homes/ahead.lua) richtet Erdgeschosse auf dem Weg dorthin ein, höchstens eines pro Bild.
 
 ## Vorbereitet, noch nicht angeschlossen
 
@@ -108,18 +110,20 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 
 ## Bekannte Grenzen
 
-- Betten sind Möbel. Hinlegen geht dort nicht, weil im Netzprotokoll keine Bettplätze mehr frei sind. Sitzen funktioniert.
+- Hinlegen geht nur in 15 Net Loft Road. In allen anderen Wohnungen sind Betten Möbel, weil die freien Bettnummern im Netzprotokoll nur für ein Haus reichen. `rest=true` im Bauplan vergibt sie. Sitzen funktioniert überall.
 - Eine Figur kann höchstens sechs Ebenen über oder unter dem Erdgeschoss stehen. Im Wohnturm hält der Aufzug deshalb nur an ausgewählten Etagen, die übrigen sind von außen sichtbar und zählen nicht mit.
 - In den sieben Mehrfamilienhäusern in The Breakers bleibt das oberste Geschoss geschlossen.
 - Feuerleitern sind Fassade und nicht begehbar.
 - Fenster lassen sich nicht öffnen. Balkontüren schon.
-- Hinter den Fenstern nicht betretener Etagen zeigt die Fassade nur angedeutete Zimmer.
+- Hinter den Fenstern nicht betretener Etagen malt die Fassade die Art des Zimmers, das dort wirklich liegt, aber nicht dessen Möbel ([`pictures.lua`](../games/linden/klint/homes/pictures.lua)). Häuser mit Glasfronten zeigen ihre echten Räume, weiter als 85 m entfernt nur schlichtes Glas.
 
 ## Prüfen
 
 | Befehl | Prüft |
 | --- | --- |
 | `./build/roleplaycity test klint_homes.stock` | Anzahl, Kennungen, Küche und Bad, Überlappungen, Fenster, Treppen, Aufzugschächte, Verteilung, The Breakers, eingecheckte Liste |
+| `./build/roleplaycity test klint_homes.estate` | geht 15 Net Loft Road samt Garten ab, setzt sich auf jeden Platz, legt sich auf jede Liege und steht wieder auf |
+| `./build/roleplaycity test klint_homes.pictures` | jedes gemalte Fenster zeigt die Art des Zimmers dahinter |
 | `./build/roleplaycity test klint_homes.spacious` | Mindestbreiten und offene Schlafbereiche in den breiten Häusern |
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |

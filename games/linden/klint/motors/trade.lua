@@ -1,5 +1,6 @@
 local Vehicles = require("games.linden.klint.motors.vehicles")
 local Workshop = require("games.linden.klint.motors.workshop")
+local Highside = require("games.linden.klint.motors.highside")
 local M = require("games.linden.scenery.materials")
 local Trade = {}
 local iron = M.iron+0x303a3e
@@ -130,20 +131,9 @@ function Trade.tuner(b,p)
     reception(b,-6.85,p.front-4.1)
 end
 
--- A workshop with helmets and tyres. The machines on offer stand in front of the door.
 function Trade.cycles(b,p)
-    local z = p.front
-    for s=-1,1,2 do
-        b:prop("ganghof_werkbank",s*8.4,z-19.96)
-    end
-    b:prop("asphalt_werkzeugwagen",-10.2,z-12.6,26)
-    b:prop("story_reifen",-11.2,z-17.6)
-    b:prop("asphalt_plakate",0,z-20.6,0,3.9)
-    Workshop.rack(b,8.6,z-12.8)
-    reception(b,5.4,z-8.4)
-    b:part(Workshop.helmets,11.6,z-8.6)
-    b:solid(11.6,1.1,z-8.6,3.2,2.2,0.5)
     stock(b,1,3)
+    Highside(b,p)
 end
 
 -- Much room for talks. The few cars wait in the yard.

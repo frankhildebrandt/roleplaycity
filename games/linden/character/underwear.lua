@@ -108,15 +108,33 @@ Underwear.openings = {
 }
 Corvane.extend("bra", "opening", Underwear.openings)
 
--- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs. A one-piece has no
--- elastic there and stays in line with its upper half.
-local recess = {[4] = 0.6, [50] = 0.25}
-local function fitBriefs(look, elastic, targets)
-    if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
+-- Tell whether the belly shows, below a short hem or through open cloth.
+function Underwear.bellyShows(look)
+    local function open(slot)
+        return (look[slot] or 1) == 1 or Materials.seeThrough(look, slot)
+    end
+    return open("vest") and (open("top") or Pieces.midriff(look.top))
+end
+
+-- Hems below this height above the pelvis touch the elastic of high briefs, in metres.
+local reach = 0.12
+
+-- Tell whether the hips roll in like a recessed waist, so that high briefs fit below a low hem or a long open shirt.
+function Underwear.rolls(look, top)
+    if (look.briefs or 1) < 22 or (look.swimBottom or 1) > 1 or Underwear.body(look) or Stockings.tights(look) then
+        return false
+    end
+    if not Underwear.bellyShows(look) then return false end
+    return (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) or top.mesh:hem() < reach
+end
+
+-- A long closed hem covers the whole elastic. Below every other hem briefs keep the shape they have without a top, or
+-- roll in together with the skin of the upper body.
+local function fitBriefs(look, top, targets)
+    if Underwear.rolls(look, top) then
+        targets.rolledWaist, targets.underShirt, targets.backEase = true, 0, 1
+    elseif (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
-    elseif elastic then
-        if look.top == 4 then targets.underPoint = 1 end
-        targets.underShirt = recess[look.top] or 0.4
     end
 end
 
@@ -240,19 +258,20 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     elseif bottom then
         local slot = onePiece and "bra" or "briefs"
         local cut, family = look[slot], (onePiece and braPacks or briefPacks)[look[slot]]
-        local point = targets.underPoint
         if separate then
-            fitBriefs(look, not onePiece and cut >= 22, targets)
-            fit = shape .. targets.underShirt .. targets.backEase .. (targets.underPoint or "")
+            fitBriefs(look, parts.worn.top, targets)
+            fit = shape .. targets.underShirt .. targets.backEase .. (targets.rolledWaist and "rolled" or "")
         end
         -- Bodies and briefs count separately, so the key tells two lower halves with one number apart.
         fit = fit .. slot
         if not onePiece or library(body, family):has("waist" .. cut) then exposed("waist" .. cut, fit, mask, family) end
         wear("briefs", fit, family, slot)
         legs = exposed("legs" .. cut, fit, nil, family)
-        targets.underPoint = point
     end
-    targets.underShirt, targets.backEase = shirt, back
+    if bottom then
+        parts.hips = {underShirt = targets.underShirt, backEase = targets.backEase, rolled = targets.rolledWaist}
+    end
+    targets.underShirt, targets.backEase, targets.rolledWaist = shirt, back, nil
     return legs
 end
 

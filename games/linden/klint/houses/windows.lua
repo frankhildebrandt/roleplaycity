@@ -5,7 +5,7 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Bays = require("games.linden.klint.houses.bays")
 local shades = {0x344656, 0x3e4e53, 0x42545b, 0x26373e, 0x495658, 0x373f42}
 
--- Keep a separate key per floor, bay and elevation so offices light up in small groups.
+-- Keep a separate key per floor, bay and elevation so offices light up in small groups. Walkable homes name their own pictures.
 return function(face, b, low, top, side)
     local k, width = face.kit, face.half*2
     local tower = b.style == "finance"
@@ -35,6 +35,7 @@ return function(face, b, low, top, side)
         face:row(y, h, count, gap, w, function(_, col)
             if open and open[math.floor(col+(count+1)/2+0.5)] then return false end
             local key = math.floor(col*11 + seed + floor*7)
+            if plan and b.pictures then return b.pictures(face.offset, side, floor, col*gap) end
             if plan then return Rooms.tint(plan, key + (side and 43 or 0), rooms) end
             local lit = (key*3+floor*floor)%13 < 3
             return (lit and M.lit or M.glass) + shades[key%#shades+1]

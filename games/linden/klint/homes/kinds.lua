@@ -9,6 +9,8 @@ local Kinds = {
     store = {name="Abstellraum"},
     study = {name="Arbeitszimmer", glazed=true},
     garage = {name="Garage"},
+    spa = {name="Wellness", glazed=true},
+    cinema = {name="Heimkino"},
     corridor = {name="Flur", common=true, glazed=true},
     entrance = {name="Hauseingang", common=true},
     lobby = {name="Lobby", common=true, glazed=true},

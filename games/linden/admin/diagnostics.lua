@@ -1,23 +1,22 @@
 local Activity = require("games.linden.admin.activity")
+local Connection = require("games.linden.admin.connection")
 local Protocol = require("engine.protocol")
 local Levels = require("games.linden.levels")
 local Lanes = require("games.linden.island.lanes")
-local Surface = require("games.linden.island.streets.surface")
+local Wind = require("games.linden.environment.wind")
+local ground = require("games.linden.sound.ground")
 local aim = require("games.linden.admin.aim")
 local Diagnostics = {}
 local compass = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"}
 local materials = {
-    sand = "Sand", town = "Pflaster", garden = "Garten", forest = "Waldboden",
-    rock = "Fels", field = "Acker", grass = "Gras", sea = "Wasser",
+    asphalt = "Asphalt", paving = "Pflaster/Beton", tile = "Fliesen", wood = "Holz", metal = "Metall",
+    grass = "Gras", sand = "Sand", gravel = "Kies", snow = "Schnee", wet = "Wasser",
 }
 
-local function ground(world, x, z, gap, lane)
-    local _, biome = world.terrain.sample(x, z)
-    local lift = Surface.lift(x, z)
-    if lift == Surface.setts then return "Pflaster" end
-    if lift > 0 then return "Gehweg" end
-    if gap <= 0 then return lane.road.kind == "trail" and "Weg" or "Asphalt" end
-    return materials[biome] or biome
+-- Name what the footsteps hear at this place. An adult of average height decides about a roof, also in a vehicle.
+local function material(world, p, floor)
+    local snow = world.environment and world.environment.snow or 0
+    return materials[ground(world, p.x, p.z, p.y, floor, Wind.open(world, p.x, p.z, 1.8), {snow = snow, moisture = 0})]
 end
 
 local function duration(seconds)
@@ -42,22 +41,23 @@ function Diagnostics.read(view)
     local heading = compass[math.floor(yaw/45 + 0.5)%8+1]
     local env = world.environment
     local date = env and os.date(env.stamp > 86400 and "!%d.%m.%Y  %H:%M:%S" or "!%H:%M:%S", math.floor(env.stamp))
-    local material = ground(world, x, z, gap, lane)
     local site = view.location or cell.name or "Lindenholm"
     if street and street ~= site then site = site .. " · " .. street end
-    return {
+    local rows = {
         {"Ort", site},
         {"Karte", ("Zelle #%d · %d / %d · Ebene %d"):format(cell.id, cell.i, cell.j, me.state.floor)},
         {"Figur XYZ", xyz(position)},
         {"Kamera XYZ", xyz(camera.eye)},
         {"Blick", ("%s  %.1f° · Neigung %+.1f°"):format(heading, yaw, -math.deg(camera.pitch))},
-        {"Boden", ("%s · Y %.2f m"):format(material, terrain)},
+        {"Boden", ("%s · Y %.2f m"):format(material(world, position, me.state.floor or 0), terrain)},
         {"Höhe", ("%.2f m über Grund"):format(position.y-terrain)},
         {"Ziel", target .. (distance and (" · %.2f m"):format(distance) or "")},
         {"Spielzeit", date or "Warte auf Weltzeit"},
         {"Welt", (env and duration(env.seconds) or "–") .. " · Lokal " .. os.date("%H:%M:%S")},
         {"Version", view.inbox.admin.version .. " · Protokoll " .. Protocol.version},
     }
+    for _, row in ipairs(Connection(view)) do rows[#rows+1] = row end
+    return rows
 end
 
 -- Capture the exact camera that was visible at the click, not a later pose after the reply.

@@ -8,7 +8,7 @@ local tailored = {coat = true, jacket = true, bottom = true}
 -- Capture the weights before the next garment reuses the same target table.
 local function rig(path)
     local function part(_, name, targets)
-        return {hangs = function() end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
+        return {hangs = function() end, hem = function() return name == "top2" and 0.07 or 0.2 end, name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
                 ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
     return {part = part, has = function() return false end, pose = function() return path end}
@@ -28,7 +28,8 @@ local function fixture()
         end
         return surface(texture, mask)
     end
-    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface, lined = lined}}, {__index = _G})
+    local bed = {new = function() return {add = function() end} end}
+    local env = setmetatable({Rig = {new = rig}, StrapBed = bed, Surface = {new = surface, lined = lined}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
     for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
         loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end
@@ -119,18 +120,18 @@ local function combinations(look)
     assert(not renderer.masks and look.glasses == 3 and look.mask == 2)
     look.costume = 1
     Accessories.draw(renderer, {}, look)
-    worn = fit(look, "dress4 danceShorts dressTrim4 dressLegs openCoat6 footwear ankles gloves")
+    worn = fit(look, "dress4 danceShorts dressTrim4 dressLegs footwear ankles gloves openCoat6")
     assert(renderer.masks and worn.reader and worn.parted and not worn.goatee)
     assert(worn.dressLegs.kind == 16 and worn.dressTrim4.kind == 1)
     look.hair = 8
     local collar = Wardrobe.collar(look)
     look.dress = 1
     assert(Wardrobe.collar(look) == collar)
-    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 openCoat6 footwear ankles gloves briefs5")
+    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles gloves briefs5 openCoat6")
     assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0)
     assert(worn.bottomLegs2.kind == 16 and worn.ankles.mesh.ankle == 0)
     look.coat, look.gloves = 1, 1
-    fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 jacket4 footwear ankles briefs5")
+    fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles briefs5 jacket4")
     look.jacket = 1
     worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles briefs5")
     assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0 and worn.ankles.kind == 16)
@@ -148,10 +149,10 @@ local function combinations(look)
     worn = fit(look, "top2 topTrim2 bra3 waist5 briefs5 legs5 feet")
     assert(worn.briefs5.mesh.back == 1 and worn.briefs5.mesh.tuck == 0)
     look.coat = 6
-    worn = fit(look, "top2 topTrim2 bra3 waist5 briefs5 legs5 openCoat6 feet")
+    worn = fit(look, "top2 topTrim2 bra3 waist5 briefs5 legs5 feet openCoat6")
     assert(worn.briefs5.mesh.back == 1 and worn.briefs5.mesh.tuck == 0)
     look.coat = 4
-    worn = fit(look, "waist5 briefs5 legs5 coat4 coatTrim4 feet")
+    worn = fit(look, "waist5 briefs5 legs5 feet coat4 coatTrim4")
     assert(worn.briefs5.mesh.back == 0 and worn.briefs5.mesh.tuck == 1)
     look.coat, look.top, look.outfit = 1, 1, 1
     fit(look, "waist5 briefs5 legs5 trim1 upper1 feet")
@@ -178,17 +179,17 @@ local function necklines(body)
     local look = Look.neutral()
     look.body, look.outfit, look.bottom = body, 8, 2
     look.swim, look.dress, look.coat, look.top, look.bra = 5, 23, 6, 22, 15
-    local function check(opening, garment, legs)
-        local worn = fit(look, garment .. " " .. (legs or "bottom2 bottomLegs2") .. " footwear anklesSock")
+    local function check(opening, garment, legs, coat)
+        local worn = fit(look, garment .. " " .. (legs or "bottom2 bottomLegs2") .. " footwear anklesSock" .. (coat or ""))
         for name in garment:gmatch("%S+") do assert(worn[name].mesh.opening == opening, name) end
     end
     check(1, "swim5 swimEdge5 swimTrim5", "swimLegs5")
     look.swim = 1
-    check(0.107, "dress23 danceShorts dressTrim23", "dressLegs openCoat6")
+    check(0.107, "dress23 danceShorts dressTrim23", "dressLegs", " openCoat6")
     look.dress = 1
-    check(0.112, "top22 topTrim22 bra15", "bottom2 bottomLegs2 openCoat6")
+    check(0.112, "top22 topTrim22 bra15", nil, " openCoat6")
     look.coat = 4
-    check(nil, "bottom2 bottomLegs2", "coat4 coatTrim4")
+    check(nil, "bottom2", "bottomLegs2", " coat4 coatTrim4")
     look.coat = 1
     check(0.112, "top22 topTrim22 bra15")
     look.top = 20
@@ -370,11 +371,11 @@ local function trade(body)
         assert(alone[label].mesh.tuck == 0)
         for top = 63, 64 do
             look.top, look.coat = top, 113
-            local layered = ("top%d topTrim%d %s bottom5 openCoat113"):format(top, top, label)
-            assert(fit(look, layered .. boots)[label].mesh.tuck == 1)
+            local layered = ("top%d topTrim%d %s bottom5%s openCoat113"):format(top, top, label, boots)
+            assert(fit(look, layered)[label].mesh.tuck == 1)
             for coat = 111, 112 do
                 look.coat = coat
-                fit(look, ("bottom5 coat%d coatTrim%d"):format(coat, coat) .. boots)
+                fit(look, ("bottom5%s coat%d coatTrim%d"):format(boots, coat, coat))
                 look = Look.decode(Look.encode(look))
                 assert(look.top == top and look.vest == vest and look.coat == coat)
             end
@@ -384,7 +385,7 @@ local function trade(body)
     look.dress, look.coat = 56, 112
     fit(look, apron .. boots)
     look.coat = 113
-    fit(look, apron .. " openCoat113" .. boots)
+    fit(look, apron .. boots .. " openCoat113")
     look.costume = 24
     fit(look, "costume24 costumeAccent24 costumeTrim24" .. boots)
     look.costume, look.coat = 1, 1
@@ -395,7 +396,7 @@ local function trade(body)
         fit(look, dress .. " dressOrnament" .. cut .. boots)
         for _, coat in ipairs({6, 163}) do
             look.coat = coat
-            fit(look, dress .. " openCoat" .. coat .. boots)
+            fit(look, dress .. boots .. " openCoat" .. coat)
         end
     end
 end

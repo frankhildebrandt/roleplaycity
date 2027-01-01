@@ -29,12 +29,19 @@ local function mural(k, x, z, seed)
     end
 end
 
-local function grille(k, x, z, width, grand, shallow)
+-- The rear wall is drawn turned around, so its place counts the other way. Walkable homes name their own pictures.
+local function room(b, x, z, side)
+    if not b.pictures then return Rooms.tint(Rooms.plan(b,true),b.seed+math.floor(x*7+z*13)) end
+    if side then return b.pictures(z,true,0,x) end
+    return b.pictures(-z,false,0,-x)
+end
+
+local function grille(k, x, z, width, grand, side, shallow)
     local s = z > 0 and 1 or -1
     local h = grand and 2.9 or 1.65
     k:panel(x, 1.97, z, width, h, iron)
     local b = k.b
-    local tint = b.store and M.glass+0x39464d or Rooms.tint(Rooms.plan(b,true),b.seed+math.floor(x*7+z*13))
+    local tint = b.store and M.glass+0x39464d or room(b,x,z,side)
     k:panel(x, 1.97, z+s*0.024, width-0.18, h-0.21, tint)
     k:panel(x, 1.97, z+s*0.046, 0.085, h, iron)
     k:panel(x, 2.35, z+s*0.052, width, 0.078, iron)
@@ -87,7 +94,7 @@ return function(k, b)
                     canopy(s==1 and side or Frame.turn(back),s*x,3.57,math.abs(z)+0.21,step+0.27,b.seed+3)
                 end
             elseif (not art or math.abs(x)>6.3) and (grand or (i+b.seed)%5 ~= 0) then
-                grille(side, x, z, step*(grand and 0.82 or 0.64), grand, shallow)
+                grille(side, x, z, step*(grand and 0.82 or 0.64), grand, true, shallow)
             end
         end
     end
