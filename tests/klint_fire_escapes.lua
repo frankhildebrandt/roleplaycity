@@ -64,9 +64,9 @@ local function checkUnits(cell,level)
     landings,devices = landings+#decks,devices+#units
 end
 
--- Every twelve near treads become one inclined slab without losing a landing.
+-- Every twelve near treads become one inclined slab, and no distance loses a landing.
 local nearDecks,treads
-for level=0,1 do
+for level=0,2 do
     lowell,rook,clear,pieces,landings,devices = 0,0,0,0,0,0
     world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
         if not (cell.houses and #cell.houses>0 or cell.homes or cell.hospitality) then return end
@@ -81,7 +81,7 @@ for level=0,1 do
         checkBraces(cell,level)
         checkUnits(cell,level)
     end)
-    assert(lowell==2 and rook==2 and clear==1,"Lowell and Rook braces and the clear Rook unit")
+    assert(level==2 or lowell==2 and rook==2 and clear==1,"Lowell and Rook braces and the clear Rook unit")
     if level==0 then
         nearDecks,treads = landings,pieces
         assert(nearDecks>0 and treads>0)
