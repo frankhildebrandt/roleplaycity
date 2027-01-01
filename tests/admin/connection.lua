@@ -1,7 +1,5 @@
 local Connection = require("games.linden.admin.connection")
 local Game = require("games.linden")
-local Server = require("engine.server")
-local Session = require("engine.client.session")
 local Traffic = require("engine.client.traffic")
 
 local function read(traffic, players, online)
@@ -41,12 +39,8 @@ values = read(older)
 assert(not values.Netzwerk and not values.Ping and values.Spieler == "0 andere · 1 online · 0 Snapshots/s")
 assert(#Connection({me = {id = 1}}) == 0)
 
-local address = "127.0.0.1"
-local server = Server.new(Game, {host = address, port = 0})
+local server, connect = require("tests.loopback")()
 local clients = {}
-local function connect(name)
-    return Session.new(Game, {host = address, port = server.host:port(), name = name})
-end
 
 local function await(condition)
     local deadline = clock.now() + 4

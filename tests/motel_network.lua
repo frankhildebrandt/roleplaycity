@@ -1,31 +1,10 @@
 -- Two real loopback clients steer exclusively from the positions received in snapshots.
-local Server = require("engine.server")
-local Session = require("engine.client.session")
-local Game = require("games.linden")
 local origin = require("games.linden.island.atlas").targets.motel.origin
-local host = "127.0.0.1"
-local server = Server.new(Game, {host = host, port = 0})
-
-local function connect(name)
-    return Session.new(Game, {host = host, port = server.host:port(), name = name})
-end
-
+local server, connect, listen = require("tests.loopback")()
 local a, b = connect("Alma"), connect("Ben")
 local both = {a, b}
 
-local function await(label, done)
-    local deadline = clock.now() + 6
-    repeat
-        server:poll(1)
-        server:update()
-        for _, client in ipairs(both) do
-            client:poll()
-            assert(not client.closed, client.status)
-        end
-        if done() then return end
-    until clock.now() > deadline
-    error("Network timeout at " .. label)
-end
+local function await(label, done) listen(done, label, 6) end
 
 local function walk(clients, x, z)
     await(("walk to %.2f/%.2f"):format(x, z), function()

@@ -1,12 +1,6 @@
-local Server = require("engine.server")
-local Session = require("engine.client.session")
 local Game = require("games.linden")
 
-local host = "127.0.0.1"
-local server = Server.new(Game, {host = host, port = 0})
-local function join(name)
-    return Session.new(Game, {host = host, port = server.host:port(), name = name})
-end
+local server, join = require("tests.loopback")()
 local actor, witness = join("Jo"), join("Ben")
 
 -- Only the actor stops polling, as during the first upload of a new neighbourhood.
