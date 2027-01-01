@@ -55,7 +55,7 @@ end
 local function shell(g, car, level, fit, paint, accent, trim, separate)
     local spec = car.spec
     if spec == Chassis then
-        body(g, car.model, level, paint, accent, true)
+        body(g, car.model, level, paint, accent)
     else
         spec.build(g, level, paint, accent, car.display)
     end

@@ -4,24 +4,6 @@ local backlit = require("games.linden.scenery.materials").backlit
 local Interior = {}
 local cabin, leather, fabric, piping = 0x273337, 0x704338, 0xb7784d, 0xe7be82
 
-local function seat(g, x, near)
-    local z = Chassis.seatZ
-    g:box(x, 0.776, z+0.172, 0.522, 0.64, 0.144, leather, 0, 0.12)
-    g:box(x, 1.215, z+0.217, 0.348, 0.186, 0.136, leather, 0, 0.08)
-    if not near then return end
-    g:box(x, 0.364, z-0.085, 0.528, 0.21, 0.518, leather)
-    g:box(x, 0.785, z+0.099, 0.39, 0.543, 0.024, fabric, 0, 0.12)
-    g:box(x, 1.214, z+0.15, 0.293, 0.141, 0.025, fabric, 0, 0.08)
-    for sign = -1, 1, 2 do
-        local side = x + sign*0.087
-        g:box(side, 1.11, z+0.202, 0.019, 0.1, 0.019, 0xb4bbb5)
-        g:box(x+sign*0.196, 0.778, z+0.085, 0.009, 0.55, 0.013, piping, 0, 0.12)
-    end
-    for i = 0, 4 do
-        g:box(x, 0.64+i*0.08, z+0.066+i*0.0096, 0.35, 0.007, 0.011, leather, 0, 0.12)
-    end
-end
-
 function Interior.dials(g, spec)
     local y, z = spec.seatY + 0.927, spec.seatZ - 0.612
     for sign = -1, 1, 2 do
@@ -36,9 +18,11 @@ function Interior.dials(g, spec)
 end
 
 local function dashboard(g)
-    g:box(0, 0.474, -0.944, 1.636, 0.592, 0.049, cabin)
-    g:box(0, 0.199, -0.825, 1.541, 0.048, 0.398, cabin)
-    g:box(0, 0.795, -0.859, 1.6, 0.246, 0.25, cabin)
+    g:box(0, 0.375, -0.944, 0.94, 0.394, 0.049, cabin)
+    g:box(0, 0.671, -0.944, 1.636, 0.198, 0.049, cabin)
+    g:box(0, 0.205, -0.825, 0.94, 0.048, 0.398, cabin)
+    g:box(0, 0.205, -0.735, 1.52, 0.048, 0.218, cabin)
+    g:box(0, 0.795, -0.859, 1.52, 0.246, 0.25, cabin)
     g:box(0, 0.916, -0.926, 1.635, 0.052, 0.123, cabin)
     g:box(0, 0.862, -0.717, 1.515, 0.053, 0.042, fabric)
     g:box(0, 0.823, -0.71, 0.268, 0.136, 0.062, 0x152226)
@@ -77,14 +61,10 @@ function Interior.gauges(renderer, cache, car, pitch, roll, stamp)
     renderer:draw(cache.hour, x, y, z, car.yaw, pitch, roll + hour)
 end
 
+-- The dashboard and the shelf behind the bench of the island hatchback. Its seats belong to the coachwork.
 function Interior.build(g, near)
-    for side = -1, 1, 2 do seat(g, side*Chassis.seatX, near) end
-    g:box(0, 0.815, 1.057, 1.416, 0.58, 0.167, leather, 0, 0.16)
-    if not near then return end
-    g:box(0, 0.421, 0.852, 1.386, 0.124, 0.485, fabric)
-    g:box(0, 0.788, 0.968, 1.308, 0.449, 0.026, fabric, 0, 0.16)
-    g:box(0, 0.877, 1.473, 1.5, 0.078, 0.702, cabin)
-    dashboard(g)
+    g:box(0, 0.877, 1.44, 1.52, 0.05, 0.64, cabin)
+    if near then dashboard(g) end
 end
 
 function Interior.steering(g)

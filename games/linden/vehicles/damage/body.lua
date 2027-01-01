@@ -72,7 +72,7 @@ local function endPanel(g, s, sign, stage, paint, detail)
     local front = sign < 0
     local z = front and s.frontZ or s.rearZ
     local function point(x, y, d)
-        return {sign*x, (s.plateY or 0.356)+y, (z or sign*2.001)+sign*d}
+        return {sign*x, (s.coach and (s.coach.bumper.low + s.coach.bumper.high)/2 or s.plateY)+y, z+sign*d}
     end
     local w = s.stripeX
     if stage == 3 then bumper(g, point, w, paint) end
@@ -90,7 +90,7 @@ local function endPanel(g, s, sign, stage, paint, detail)
         local function lamp(u, v, d)
             return {sign*side*(x+u), y+side*v, lens+sign*d}
         end
-        local h = not s.plateY and front and 0.118 or 0.061
+        local h = s.coach and front and s.coach.headlamp.radius or 0.061
         Marks.lamp(g, lamp, 0.12, h, not front, detail)
     end
     if front and s.height < 2.5 then

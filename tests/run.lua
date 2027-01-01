@@ -13,7 +13,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "characters", "settings", "crash_report", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
                 "hair_motion", "wetness", "prop_catalog", "gestures", "dances", "pole_dance",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs",
-                "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
+                "vehicle_power", "suspension", "coachwork", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
                 "grime", "brittle", "parked_cycles", "cycle_stands",
