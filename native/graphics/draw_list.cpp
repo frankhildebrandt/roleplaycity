@@ -103,6 +103,13 @@ void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& 
     items.push_back(item);
 }
 
+std::vector<Sphere> DrawList::larger(float radius) const {
+    std::vector<Sphere> found;
+    for (const auto& item : items)
+        if (item.mesh && item.bounds.radius >= radius) found.push_back(item.bounds);
+    return found;
+}
+
 // Skinned and transparent surfaces blend over the finished scenery, so call this before drawing them.
 void DrawList::submit(const SceneryProgram& program) {
     if (items.empty()) return;

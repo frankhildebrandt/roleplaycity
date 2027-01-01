@@ -35,6 +35,7 @@ local levels = {
     billows     = {1, 2, 2, 2},
     sunrays     = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},
+    casts       = {1, 2, 2, 2},
     shadow      = {1, 2, 3, 4},
     hdr         = {1, 2, 2, 2},
     glow        = {2, 3, 3, 4},

@@ -1,3 +1,4 @@
+#define RPC_FIGURE
 in vec3 offset;
 in vec3 normal;
 in vec4 tint;

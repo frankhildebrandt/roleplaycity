@@ -4,6 +4,7 @@
 #include "color.hpp"
 #include "lamp_grid.hpp"
 #include "lamp_shadows.hpp"
+#include "mover_lamps.hpp"
 #include "spots.hpp"
 
 #ifdef RPC_GPU
@@ -35,7 +36,8 @@ class Lamps {
     // The moving lamps have places of their own, so a passing car leaves the lists of all others alone.
     static constexpr int limit = 255, mobile = 32;
     // Bytes before the first lamp in shaders/lamp_block.glsl.
-    static constexpr size_t head = 2 * sizeof(Vector4) + Spots::limit * sizeof(Spots::Entry);
+    static constexpr size_t head = 2 * sizeof(Vector4) + Spots::limit * sizeof(Spots::Entry) +
+                                   sizeof(MoverLamps::Cells);
 
     Lamps();
     Lamps(const Lamps&) = delete;
@@ -58,8 +60,9 @@ class Lamps {
     void saveFixtures() { fixtures = submitted, fixedSlabs = slabs; }
     void useFixtures() { submitted = fixtures, slabs = fixedSlabs; }
 
-    // Take over all lamps since the last call, as seen by a player at this point.
-    void publish(Vector3 viewer);
+    // Take over all lamps since the last call, as seen by a player at this point. The movers are the people and
+    // vehicles around.
+    void publish(Vector3 viewer, const Movers& movers = {});
     // Street lamps shine down through moist air.
     void castBeams(Beams& beams) const;
     int count() const { return static_cast<int>(order.size()); }
@@ -73,6 +76,7 @@ class Lamps {
     float reach(int place) const;
     LampShadows& shadows() { return cubes; }
     Spots& spots() { return cones; }
+    MoverLamps& movers() { return stage; }
 
   private:
     // Mirrors the structure in shaders/lamp_block.glsl.
@@ -81,11 +85,12 @@ class Lamps {
         float core;
         Vector3 light;
         float edge;
-        float place, shade, halo, spare;
+        float place, shade, halo, mover;
     };
     struct Block {
         std::array<Vector4, 2> grid;
         std::array<Spots::Entry, Spots::limit> spots;
+        MoverLamps::Cells movers;
         std::array<Entry, limit> lamps;
     };
     static_assert(sizeof(Entry) == 48 && offsetof(Block, lamps) == head);
@@ -95,11 +100,13 @@ class Lamps {
     void arrange(Vector3 viewer);
     std::vector<LampSphere> choose(size_t from, size_t to, size_t count, Vector3 viewer);
     void aim(Vector3 viewer);
+    void cast(const Movers& movers, Vector3 viewer);
     Entry entry(const Lamp& lamp, int place, Vector3 viewer) const;
 
     LampGrid grid;
     LampShadows cubes;
     Spots cones;
+    MoverLamps stage;
     Block block{};
     std::vector<Lamp> submitted, known, fixtures;
     std::vector<Slab> slabs, fixedSlabs;

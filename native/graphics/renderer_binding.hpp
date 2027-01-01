@@ -224,6 +224,9 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("grain", &Renderer::grain);
     renderer.set_function("beginLamp", &Renderer::beginLamp);
     renderer.set_function("endLamp", &Renderer::endLamp);
+    renderer.set_function("beginMovers", &Renderer::beginMovers);
+    renderer.set_function("endMovers", &Renderer::endMovers);
+    renderer.set_function("castMovers", &Renderer::castMovers);
     renderer.set_function("halos", &Renderer::halos);
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);

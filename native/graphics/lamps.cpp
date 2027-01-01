@@ -69,7 +69,7 @@ Lamps::Lamps() {
 }
 #endif
 
-void Lamps::publish(Vector3 viewer) {
+void Lamps::publish(Vector3 viewer, const Movers& movers) {
     if (submitted.empty() && known.empty()) return slabs.clear();
     const auto first = std::stable_partition(submitted.begin(), submitted.end(),
                                              [](const Lamp& lamp) { return lamp.mount != Mount::moving; });
@@ -84,6 +84,7 @@ void Lamps::publish(Vector3 viewer) {
     for (size_t i = 0; i < order.size(); ++i)
         block.lamps[i] = entry(submitted[order[i]], i < assigned.size() ? assigned[i] : -1, viewer);
     aim(viewer);
+    cast(movers, viewer);
     const auto size = offsetof(Block, lamps) + order.size() * sizeof(Entry);
     const bool uploadGrid = changed || moved;
 #ifdef RPC_GPU
@@ -190,6 +191,21 @@ Lamps::Entry Lamps::entry(const Lamp& lamp, int place, Vector3 viewer) const {
             static_cast<float>(place),
             shade,
             open(lamp) ? 1.0f : 0.0f,
-            0};
+            -1};
+}
+
+// Moving lamps have no place, and a strong shadow never reaches the next whole number.
+void Lamps::cast(const Movers& movers, Vector3 viewer) {
+    if (!stage.enabled()) return;
+    std::vector<MoverLamps::Candidate> candidates;
+    for (size_t i = 0; i < assigned.size(); ++i) {
+        const auto& lamp = block.lamps[i];
+        candidates.push_back({lamp.position, 1 / std::sqrt(lamp.edge), Vector3Length(lamp.light), lamp.core});
+    }
+    stage.choose(candidates, movers, viewer);
+    block.movers = stage.cells();
+    for (size_t i = 0; i < assigned.size(); ++i)
+        if (const auto place = stage.find(block.lamps[i].position))
+            block.lamps[i].mover = float(*place) + std::min(stage.all()[*place].strength, 0.999f);
 }
 } // namespace rpc

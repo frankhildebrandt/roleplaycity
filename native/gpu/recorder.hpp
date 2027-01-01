@@ -27,6 +27,10 @@ class Recorder {
                    bool fading);
     void glass(const StaticModel::Part& part, std::span<const Placement> placements);
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
+    // A figure whose depth alone matters.
+    void pose(const Palette& palette);
+    // Look another way within the same pass.
+    void look(const Matrix& clip);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {},
               const SkinZones& zones = {}, float lodFade = 0, float backing = 0, bool solidShadow = false);

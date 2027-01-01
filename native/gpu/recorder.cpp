@@ -200,6 +200,16 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
     former = last.model;
 }
 
+void Recorder::pose(const Palette& palette) {
+    blend = palette.blend;
+    vertex(3, palette);
+}
+
+void Recorder::look(const Matrix& clip) {
+    frame.viewProjection = MatrixToFloatV(clip);
+    vertex(0, frame);
+}
+
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
                     Vector4 detail, bool translucent, SDL_GPUTexture* patterns, const Fabric& fabric,
                     const SkinZones& zones, float lodFade, float backing, bool solidShadow) {

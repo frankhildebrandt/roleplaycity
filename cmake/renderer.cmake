@@ -67,6 +67,7 @@ else()
         native/gpu/smaa.cpp
         native/gpu/temporal.cpp
         native/gpu/trails.cpp
+        native/gpu/troupe.cpp
         native/gpu/samplers.cpp
         native/gpu/renderer.cpp
     )

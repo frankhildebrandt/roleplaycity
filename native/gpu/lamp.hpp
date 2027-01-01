@@ -46,10 +46,14 @@ class LampAtlas {
     static constexpr auto format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
     LampAtlas(Uint32 extent, Uint32 layers);
     SDL_GPUTexture* texture() const { return depth.get(); }
-    SDL_GPURenderPass* begin(int face, const SDL_Rect& tile) const;
+    // Draw into one tile of a layer and keep the others.
+    SDL_GPURenderPass* begin(int layer, const SDL_Rect& tile) const;
+    // Start a layer anew and aim at one of its tiles after the other.
+    SDL_GPURenderPass* clear(int layer) const;
+    void aim(SDL_GPURenderPass* pass, const SDL_Rect& tile) const;
 
   private:
     LampHandle<SDL_GPUTexture, SDL_ReleaseGPUTexture> depth;
-    LampHandle<SDL_GPUGraphicsPipeline, SDL_ReleaseGPUGraphicsPipeline> clear;
+    LampHandle<SDL_GPUGraphicsPipeline, SDL_ReleaseGPUGraphicsPipeline> wipe;
 };
 } // namespace rpc::gpu

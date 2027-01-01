@@ -25,6 +25,8 @@ void LampBuffers::upload(SDL_GPUCommandBuffer*, Bytes entries, Bytes cells) cons
 }
 LampAtlas::LampAtlas(Uint32, Uint32) {}
 SDL_GPURenderPass* LampAtlas::begin(int, const SDL_Rect&) const { return nullptr; }
+SDL_GPURenderPass* LampAtlas::clear(int) const { return nullptr; }
+void LampAtlas::aim(SDL_GPURenderPass*, const SDL_Rect&) const {}
 } // namespace rpc::gpu
 
 namespace {
@@ -109,6 +111,63 @@ void savedFixturesKeepTheirFloors() {
     lamps.publish(room);
     check(lists == first && own() == 8, "Saved lamps come back with the floors of their building");
 }
+
+// A street lamp as the block for the shaders describes it.
+rpc::MoverLamps::Candidate street(float x, float y = 4) { return {{x, y, 0}, 20, 1, 0.15f}; }
+
+rpc::Movers person(float x, int count = 1) {
+    const std::vector<rpc::Sphere> body(count, {{x, 0.9f, 0}, 1.2f});
+    return {body, body};
+}
+
+void peopleTakeTheLampsAroundThem() {
+    rpc::MoverLamps stage;
+    const std::vector row{street(0), street(8), street(16), street(24), street(32), street(40), street(4, -3)};
+    const auto walk = [&](float x, int frames, int count = 1) {
+        for (int i = 0; i < frames; ++i) stage.choose(row, person(x, count), {x, 1.7f, 2});
+    };
+    const auto strength = [&](float x, float y = 4) {
+        const auto place = stage.find({x, y, 0});
+        return place ? stage.all()[*place].strength : 0.0f;
+    };
+    walk(1, 40);
+    check(strength(0) == 0, "Without the option no lamp draws people");
+    stage.enable(true);
+    walk(1, 1);
+    check(strength(0) > 0 && strength(0) < 0.1f, "A shadow fades in");
+    walk(1, 40);
+    check(strength(0) == 1 && strength(8) == 1 && strength(40) == 0, "The lamps nearby throw the shadow");
+    check(strength(4, -3) == 0, "Light from the storey below takes no place");
+
+    float last[6]{1, 1, strength(16), 0, 0, 0};
+    for (float x = 1; x < 39; x += 0.1f) {
+        walk(x, 1);
+        for (int i = 0; i < 6; ++i) {
+            const float now = strength(8.0f * i);
+            check(std::abs(now - last[i]) < 0.05f, "A shadow jumps on the way to the next lamp");
+            last[i] = now;
+        }
+    }
+    check(strength(40) == 1 && strength(0) == 0, "The lamps follow the walk");
+
+    walk(1, 80, 40);
+    int taken = 0;
+    for (const auto& place : stage.all()) taken += place.taken;
+    check(taken == 1 && strength(0) == 1, "In a crowd only the best lamp is worth its price");
+}
+
+// Whoever stands below a lamp is found straight down, never above it.
+void marksCoverTheFigure() {
+    rpc::MoverLamps stage;
+    stage.enable(true);
+    stage.choose(std::array{street(0)}, person(0), {0, 1.7f, 2});
+    const auto marked = [&](int face, int x, int y) {
+        const int bit = face * 256 + y * 16 + x;
+        return (stage.cells()[bit / 32] >> (bit % 32) & 1) != 0;
+    };
+    check(marked(3, 8, 8) && marked(3, 7, 7) && !marked(3, 0, 0), "The cells below the lamp hold the figure");
+    for (int i = 0; i < 256; ++i) check(!marked(2, i % 16, i / 16), "Nobody stands above the lamp");
+}
 } // namespace
 
 int main() {
@@ -116,6 +175,8 @@ int main() {
         switchingShadowsWhileStanding();
         stepsAndDaylight();
         savedFixturesKeepTheirFloors();
+        peopleTakeTheLampsAroundThem();
+        marksCoverTheFigure();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

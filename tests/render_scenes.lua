@@ -38,6 +38,12 @@ Scenes.list = {
     {name = "baudi-halle", x = -243, z = -30, yaw = 0.15, pitch = 0.05, hour = 22, sky = "sun", first = true},
     {name = "wache-nacht", x = 143, z = -41, yaw = 0, pitch = 0.03, hour = 22, sky = "sun"},
     {name = "personen-nacht", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 22, sky = "sun", guests = 6},
+    {name = "cafe-abend", x = -2.1, z = -2.6, yaw = 0.5, pitch = 0.1, hour = 21, sky = "sun", first = true, guests = 4},
+    {name = "salon-gaeste", x = -24, z = 33.4, yaw = math.pi, pitch = 0.08, hour = 22, sky = "sun", first = true, guests = 4},
+    {name = "laterne-gaeste", x = -114.6, z = 39.5, yaw = 0, pitch = 0.12, hour = 22, sky = "sun", guests = 6,
+     car = {x = -110.9, z = 31, yaw = 0}},
+    {name = "laterne-menge", x = -114.6, z = 42, yaw = 0, pitch = 0.12, hour = 22, sky = "sun", guests = 127, crowd = true},
+    {name = "klint-gaeste", x = 405, z = 11779.5, yaw = 4.7, pitch = 0.12, hour = 22, sky = "sun", guests = 6},
     {name = "stadt-fern", x = 330, z = 330, yaw = -0.78, pitch = 0.02, hour = 22, sky = "sun"},
     {name = "himmel-mittag", x = -914, z = -4001, yaw = 2.2, pitch = -0.42, hour = 13, sky = "sun", first = true},
     {name = "himmel-abend", x = -914, z = -4001, yaw = -1.3, pitch = -0.30, hour = 17.7, sky = "sun", first = true},
@@ -95,13 +101,14 @@ function Scenes.climate(game, scene, hour)
     return climate
 end
 
--- Place other people in two rows ahead of the player, facing the camera at different angles.
+-- Place other people in rows ahead of the player, facing the camera at different angles. A crowd stands closer.
 local function invite(client, game, scene)
     local players = client.session.players
     for i = #players, 2, -1 do players[i] = nil end
     for i = 1, scene.guests or 0 do
         local guest = game.spawn(i + 1, "Gast" .. i)
         local ahead, side = 2.6 + 1.9 * math.floor((i - 1) / 2), i % 2 == 0 and 1.1 or -1.2
+        if scene.crowd then ahead, side = 2.6 + math.floor((i - 1) / 12), (i - 1) % 12 - 5.5 end
         guest.x = scene.x + math.sin(scene.yaw) * ahead + math.cos(scene.yaw) * side
         guest.z = scene.z - math.cos(scene.yaw) * ahead + math.sin(scene.yaw) * side
         guest.yaw = math.pi - scene.yaw + 0.5 * side

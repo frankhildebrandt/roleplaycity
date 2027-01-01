@@ -106,6 +106,30 @@ Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argumen
 - Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
 - Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand. `faint` kennzeichnet schwache Lichter wie Rückleuchten. Sie bekommen nie ein Tiefenbild und nur Plätze, die Scheinwerfer frei lassen.
 
+### Menschen und Autos im Lampenlicht
+
+Mit **O → Licht → Menschen im Lampenlicht** werfen Personen, ihre Kleidung und alles in ihren Händen sowie Fahrzeuge unter Laternen und in Räumen einen Schatten. Er beginnt an den Schuhen und wird mit der Höhe weicher. Ab Mittel ist das an, auf Niedrig aus. Wie die übrigen Lampenschatten braucht es Detailstufe 2.
+
+Die Tiefenwürfel der Lampen entstehen nur alle paar Sekunden und zeigen deshalb nur feste Dinge. Für alles Bewegte wählt [mover_lamps.cpp](../native/graphics/mover_lamps.cpp) in jedem Bild bis zu vier Lampen aus, deren Licht in der Nähe auf jemanden trifft. Jede behält ihren Platz, bis eine andere deutlich wichtiger ist, und blendet dann in 24 Bildern aus. `Shadows:movers` sammelt dafür einmal pro Bild alle Figuren und Fahrzeuge im Umkreis von 30 m. `renderer:castMovers()` zeichnet sie danach ohne weiteren Aufruf aus Lua um jede gewählte Lampe. Die Würfel liegen in einer eigenen Lage des vorhandenen Tiefenbilds und brauchen 9 MB, ab Detailstufe 3 36 MB. Ein Raster aus 16 × 16 Feldern je Würfelseite hält fest, wo etwas steht. An allen übrigen Stellen entfällt der Zugriff auf die Textur.
+
+Am teuersten ist das Zeichnen der Figuren. Deshalb nehmen sie dafür ihre grobe Form, und in dichten Gruppen werfen nur die 32 nächsten einen Schatten. Alle Werte stammen aus `laterne-menge` auf Mittel mit 1280 × 800 Pixeln, Metal und einem M5 Pro, auf dem nebenher andere Arbeit lief:
+
+| Figuren unter der Laterne | Bildzeit ohne | mit | Unterschied |
+| ---: | ---: | ---: | ---: |
+| 1 | 5,30 ms | 5,37 ms | 0,07 ms |
+| 10 | 7,55 ms | 8,04 ms | 0,5 ms |
+| 128 | 34,20 ms | 37,16 ms | 3,0 ms |
+
+Im Café und im Salon mit vier Gästen sind es 1,0 bis 1,2 ms, auf einer Straße in Klint mit sechs Gästen 0,5 ms. Als Alternative lief ein Versuch mit Kapseln, die der Shader je Bildpunkt prüft. Er kostete im Café 0,5 bis 1,5 ms. Röcke, Haare, Dinge in der Hand und Autos fehlten dabei, und die Kosten wuchsen mit jeder Person im Lampenlicht.
+
+[`casts`](../tests/casts.lua) prüft Beginn, Weichheit, Wände und den Weg von Lampe zu Lampe, auch mit TAA. [`switch`](../tests/render_switch.lua) misst eine beliebige Option im ständigen Wechsel und setzt auf Wunsch eine feste Zahl anderer Personen in die Szene.
+
+```sh
+./build/roleplaycity check3d casts
+./build/roleplaycity check3d switch casts laterne-menge 2 klein 9
+RPC_OFF=casts ./build/roleplaycity check3d scenes laterne-gaeste 2
+```
+
 ### Licht aus Fenstern
 
 Mit **O → Licht → Licht aus Fenstern** leuchten erhellte Fenster ab der Dämmerung auf Gehweg, Autos und Personen davor. Der Fleck ist so breit wie das Fenster, hat die Farbe der Lampe im Zimmer und endet nach 7,5 m. Obere Stockwerke werfen einen schwachen Schimmer an Bäume und die Wand gegenüber. In Pfützen steht das Fenster zusätzlich als Spiegelbild.
@@ -691,7 +715,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/confusion.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser, ablaufenden Regen sowie Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, die Schatten von Menschen im Lampenlicht, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser, ablaufenden Regen sowie Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 

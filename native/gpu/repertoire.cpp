@@ -48,6 +48,10 @@ PipelineStyles sceneStyles(const Target& color) {
     return styles;
 }
 
+PipelineStyles figureDepths(const Target& target) {
+    return {{Program::personDepth, target, twoSided}, {Program::solidSkinDepth, target, twoSided}, {Program::rigidDepth, target}};
+}
+
 PipelineStyles depthStyles(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
     const Target sky{SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, cover};
     const Target lamp{SDL_GPU_TEXTUREFORMAT_INVALID, LampShadows::format()};
@@ -56,13 +60,12 @@ PipelineStyles depthStyles(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover)
         styles.push_back({Program::cover, sky, cull});
         styles.push_back({Program::depth, lamp, cull});
     }
+    for (const auto& style : figureDepths(lamp)) styles.push_back(style);
     for (const bool clamp : {false, true}) {
         const Target depth{SDL_GPU_TEXTUREFORMAT_INVALID, sun, SDL_GPU_SAMPLECOUNT_1, clamp};
         for (const auto cull : {oneSided, twoSided})
             styles.push_back({Program::depth, depth, cull});
-        styles.push_back({Program::personDepth, depth, twoSided});
-        styles.push_back({Program::solidSkinDepth, depth, twoSided});
-        styles.push_back({Program::rigidDepth, depth});
+        for (const auto& style : figureDepths(depth)) styles.push_back(style);
     }
     return styles;
 }

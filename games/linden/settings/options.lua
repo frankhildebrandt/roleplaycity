@@ -45,6 +45,7 @@ Options.pages = {
         {"penumbra", "Weiche Sonnenschatten", switch, 2, "Schatten werden mit dem Abstand zu Baum, Mast und Dach weicher"},
         {"windows", "Licht aus Fenstern", switch, 2, "Beleuchtete Fenster werfen abends Licht auf Gehweg, Autos und Personen"},
         {"daylight", "Tageslicht in Räumen", switch, 2, "Fenster erhellen den Raum mit Himmel und Sonne, Lampen treten dabei zurück"},
+        {"casts", "Menschen im Lampenlicht", switch, 2, "Personen und Autos werfen auch unter Laternen und in Räumen Schatten"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
@@ -94,7 +95,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff", "driving", "rumble",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff", "driving", "rumble", "casts",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -179,7 +180,7 @@ function Options.graphics(values)
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
         fronts = values.fronts == 2, moods = values.moods == 2, rainbow = values.rainbow == 2,
         grime = values.grime == 2, milkyway = values.milkyway == 2, drift = values.drift == 2,
-        heat = values.heat == 2, wakes = values.wakes == 2, runoff = values.runoff == 2,
+        heat = values.heat == 2, wakes = values.wakes == 2, runoff = values.runoff == 2, casts = values.casts == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

@@ -180,6 +180,10 @@ class Renderer {
     // The reference ends their light at the first wall instead of drawing shadows.
     std::tuple<float, float, float, float, float> beginSpot(int) { return {}; }
     int endSpot() { return 0; }
+    // Here lamps throw the shadows of their surroundings only.
+    bool beginMovers(float, float, float, float) { return false; }
+    void endMovers() {}
+    void castMovers() {}
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
@@ -187,7 +191,7 @@ class Renderer {
     void saveFixtures() { lamps.saveFixtures(); }
     void useFixtures() { lamps.useFixtures(); }
     void shadowSize(int size) { shadows.resize(size); }
-    void lampShadows(bool enabled, sol::optional<int>) { lamps.shadows().enable(enabled); }
+    void lampShadows(bool enabled, sol::optional<int>, sol::optional<bool>) { lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.
     void grain(int texels) { materials.bake(texels); }

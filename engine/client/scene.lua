@@ -52,7 +52,7 @@ function Scene:configure(graphics)
     end
     self.shadows:renewSky()
     self.renderer:showLawn(graphics.grass or false)
-    self.renderer:lampShadows(self.detail > 1, self.detail > 2 and 256 or 128)
+    self.renderer:lampShadows(self.detail > 1, self.detail > 2 and 256 or 128, graphics.casts)
     self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])
 end
 
@@ -194,9 +194,9 @@ function Scene:scenery(player, camera, reach)
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 
-function Scene:draw(player, actors, camera, time, shadow)
+-- Vehicles, people and what they carry.
+function Scene:movers(player, actors, camera, time, shadow)
     local renderer = self.renderer
-    self:scenery(player, camera, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod, self.graphics and self.graphics.grime) end
     -- No snow stays on what somebody carries.
     renderer:weathered(-1, 0, 0)
@@ -205,6 +205,7 @@ function Scene:draw(player, actors, camera, time, shadow)
             and (not self.interior or self.interior:visible(actors[id])) then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
+            distance = math.max(distance, camera.coarse or 0)
             local owner = id == player.id and not shadow and not camera.reflected and not camera.overview
             avatar:draw(renderer, actor, time, distance / (self.lod or 1), owner)
         end
@@ -214,6 +215,11 @@ function Scene:draw(player, actors, camera, time, shadow)
         self.fixtures:people(renderer, camera, climate, self.avatars)
     end
     renderer:weathered(0, 0, 0)
+end
+
+function Scene:draw(player, actors, camera, time, shadow)
+    self:scenery(player, camera, shadow)
+    self:movers(player, actors, camera, time, shadow)
 end
 
 -- The mirrored camera also sees the local player's body in first person.
@@ -380,6 +386,7 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
+    self.shadows:movers(self, player, actors, camera, time)
     renderer:illuminate(point.x, camera.eye.y, point.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
     self:reflections(player, actors, camera, time, climate)

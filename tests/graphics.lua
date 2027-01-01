@@ -87,6 +87,7 @@ if arg[2] == "joints" then return require("tests.joints") end
 if arg[2] == "panes" then return require("tests.panes") end
 if arg[2] == "looking_glass" then return require("tests.looking_glass") end
 if arg[2] == "spots" then return require("tests.spots") end
+if arg[2] == "casts" then return require("tests.casts") end
 if arg[2] == "lit_signs" then return require("tests.lit_signs") end
 if arg[2] == "lamp_glass" then return require("tests.lamp_glass") end
 if arg[2] == "thin_glass" then return require("tests.thin_glass_graphics") end
@@ -220,6 +221,7 @@ if arg[2] == "chase" then return require("tests.chase_graphics")(client, Game) e
 if arg[2] == "profiles" then return require("tests.graphics_profiles")(client, Game) end
 if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
+if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end

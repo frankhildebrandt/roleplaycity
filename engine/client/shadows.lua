@@ -4,6 +4,7 @@ local near = {span = 40, lead = 11}
 local wide = {{span = 150, step = 7}, {span = 620, step = 28}}
 local tallest, maxAge = 15, 3
 local skyStep, skyAge = 9, 6
+local stage = 30
 
 function Shadows.new(resolution)
     return setmetatable({layers = {{}, {}}, resolution = resolution or 2048}, Shadows)
@@ -84,6 +85,16 @@ function Shadows:spots(scene, player, actors, now)
     end
 end
 
+-- Keep the people and vehicles around for the lamps before the renderer chooses among these. Every lamp draws them, and a
+-- soft shadow hides details, so they all count as far away.
+function Shadows:movers(scene, player, actors, camera, now)
+    local point = camera.free and camera.eye or player
+    if scene.renderer:beginMovers(point.x, camera.eye.y, point.z, stage) then
+        scene:movers(player, actors, {eye = camera.eye, yaw = camera.yaw, lamp = true, coarse = 40}, now, stage)
+        scene.renderer:endMovers()
+    end
+end
+
 -- The near layer also shows people and moving doors. Place it ahead of the camera.
 function Shadows:draw(scene, player, actors, camera, sun, now)
     self:spots(scene, player, actors, now)
@@ -91,6 +102,7 @@ function Shadows:draw(scene, player, actors, camera, sun, now)
     local focus = {x = point.x, y = camera.floor or scene.world:height(point.x, point.z), z = point.z}
     self:sky(scene, focus, camera, now)
     self:lamp(scene)
+    scene.renderer:castMovers()
     self:wide(scene, focus, camera, sun, now)
     local x, z = focus.x + math.sin(camera.yaw) * near.lead, focus.z - math.cos(camera.yaw) * near.lead
     scene.renderer:beginLayer(0, x, focus.y, z, sun[1], sun[2], sun[3], near.span)

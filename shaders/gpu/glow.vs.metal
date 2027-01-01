@@ -76,7 +76,7 @@ struct Lamp
     float place;
     float shade;
     float halo;
-    float distant;
+    float mover;
 };
 
 struct Spot
@@ -101,13 +101,14 @@ struct Lamp_1
     float place;
     float shade;
     float halo;
-    float distant;
+    float mover;
 };
 
 struct Lamps
 {
     float4 lampGrid[2];
     Spot spots[24];
+    uint4 moverCells[48];
     Lamp_1 lamp[1];
 };
 
@@ -419,7 +420,7 @@ float mirrorDistance(thread const float3& point, constant Frame& _109)
     return ((point.y + _109.origin[1u]) - 0.02500000037252902984619140625) - _109.reflectionPlane.x;
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device Lamps& _1113 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device Lamps& _1116 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
     float4 weather = _109.weatherHere;
@@ -429,14 +430,14 @@ vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device La
     out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
     out.gl_ClipDistance[0] = 1.0;
     Lamp source;
-    source.position = float3(_1113.lamp[int(gl_InstanceIndex)].position);
-    source.core = _1113.lamp[int(gl_InstanceIndex)].core;
-    source.light = float3(_1113.lamp[int(gl_InstanceIndex)].light);
-    source.edge = _1113.lamp[int(gl_InstanceIndex)].edge;
-    source.place = _1113.lamp[int(gl_InstanceIndex)].place;
-    source.shade = _1113.lamp[int(gl_InstanceIndex)].shade;
-    source.halo = _1113.lamp[int(gl_InstanceIndex)].halo;
-    source.distant = _1113.lamp[int(gl_InstanceIndex)].distant;
+    source.position = float3(_1116.lamp[int(gl_InstanceIndex)].position);
+    source.core = _1116.lamp[int(gl_InstanceIndex)].core;
+    source.light = float3(_1116.lamp[int(gl_InstanceIndex)].light);
+    source.edge = _1116.lamp[int(gl_InstanceIndex)].edge;
+    source.place = _1116.lamp[int(gl_InstanceIndex)].place;
+    source.shade = _1116.lamp[int(gl_InstanceIndex)].shade;
+    source.halo = _1116.lamp[int(gl_InstanceIndex)].halo;
+    source.mover = _1116.lamp[int(gl_InstanceIndex)].mover;
     float3 position = source.position;
     float3 ray = position - float3(_109.eye);
     float dist = length(ray);
@@ -457,13 +458,13 @@ vertex rpc_main_out rpc_main(constant Frame& _109 [[buffer(0)]], const device La
         out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
         return out;
     }
-    float power = (mix(1.0, _109.skySun.w, source.distant) * fast::min(1.0, 1100.0 / dist)) * (1.0 - _109.haloFade);
+    float power = (mix(1.0, _109.skySun.w, fast::max(source.halo - 1.0, 0.0)) * fast::min(1.0, 1100.0 / dist)) * (1.0 - _109.haloFade);
     float param = dist;
-    float3 _1212 = hazeAt(param, _109, veil, veilLight, position);
-    out.glow = (source.light * (power * visibility)) * (float3(1.0) - _1212);
+    float3 _1217 = hazeAt(param, _109, veil, veilLight, position);
+    out.glow = (source.light * (power * visibility)) * (float3(1.0) - _1217);
     float param_1 = dist;
-    float _1219 = shapeHalo(param_1, weather, _109, thunder, position, out.core, out.halo);
-    float size = _1219;
+    float _1224 = shapeHalo(param_1, weather, _109, thunder, position, out.core, out.halo);
+    float size = _1224;
     out.corner = (float2(float(int(gl_VertexIndex) & 1), float(int(gl_VertexIndex) >> 1)) * 2.0) - float2(1.0);
     float2 focal = float2(length(float3(_109.viewProjection[0].x, _109.viewProjection[1].x, _109.viewProjection[2].x)), length(float3(_109.viewProjection[0].y, _109.viewProjection[1].y, _109.viewProjection[2].y)));
     out.gl_Position = center + float4((out.corner * size) * focal, 0.0, 0.0);

@@ -11,6 +11,9 @@ struct Sphere {
     Vector3 center{};
     float radius = 0;
 
+    bool touches(const Sphere& other) const {
+        return Vector3DistanceSqr(center, other.center) < (radius + other.radius) * (radius + other.radius);
+    }
     static Sphere around(const BoundingBox& box) {
         return {(box.min + box.max) * 0.5f, Vector3Distance(box.min, box.max) * 0.5f};
     }

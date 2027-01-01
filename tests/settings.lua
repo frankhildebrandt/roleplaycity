@@ -79,19 +79,19 @@ local function click(area)
 end
 click(first.sections[2])
 local second = settings:layout()
-assert(second.offset == 8 and #second.rows == 5 and settings.row == 9)
-click(second.rows[5])
-assert(settings.row == 13 and settings.draft.shadow == 3 and settings.draft.glow == 3)
+assert(second.offset == 8 and #second.rows == 6 and settings.row == 9)
+click(second.rows[6])
+assert(settings.row == 14 and settings.draft.shadow == 3 and settings.draft.glow == 3)
 width, height = 1440, 900
 local full = settings:layout()
-assert(full.offset == 0 and #full.rows == 13 and not full.sections)
-click(full.rows[13])
-assert(settings.row == 13 and settings.draft.shadow == 4)
+assert(full.offset == 0 and #full.rows == 14 and not full.sections)
+click(full.rows[14])
+assert(settings.row == 14 and settings.draft.shadow == 4)
 width, height = 560, 420
 assert(settings:layout().offset == 8)
 click(settings:layout().sections[1])
 step(key.up)
-assert(settings.row == 13 and settings:layout().offset == 8)
+assert(settings.row == 14 and settings:layout().offset == 8)
 step(key.down)
 assert(settings.row == 1 and settings:layout().offset == 0)
 step(key.tab)
@@ -250,7 +250,7 @@ assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial
 -- Its light cones at full size now simply stay on.
 assert(migrated.shafts == 2 and Options.graphics(migrated).film.shafts)
 local code = ultra45:sub(1, 17) .. "2" .. ultra45:sub(19)
-assert(Options.pack(migrated) == code .. "222222222219922222222222222222")
+assert(Options.pack(migrated) == code .. "2222222222199222222222222222222")
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
     assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)
@@ -399,6 +399,10 @@ local beforeDriving = Options.read(Options.pack(beforeRunoff):sub(1, 64))
 assert(beforeDriving.runoff == 1 and beforeDriving.driving == 2)
 local beforeRumble = Options.read(Options.pack(beforeDriving):sub(1, 65))
 assert(beforeRumble.runoff == 1 and beforeRumble.driving == 2 and beforeRumble.rumble == 2)
+local beforeCasts = Options.read(Options.pack(beforeRumble):sub(1, 66))
+assert(beforeCasts.rumble == 2 and Options.graphics(beforeCasts).casts)
+beforeCasts.casts = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeCasts))).casts and low50.casts == 1)
 local full = Options.graphics(settings.values)
 for level, scale in ipairs({full.scale, 0.77, 0.67}) do
     settings.values.driving, settings.graphics = level, nil

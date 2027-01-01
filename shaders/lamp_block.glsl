@@ -6,8 +6,8 @@ struct Lamp {
     float edge;     // one over the squared reach
     float place;    // in the atlas of depth cubes, -1 for none, below that one of the spots
     float shade;    // strength of that shadow
-    float halo;
-    float distant;  // one for the lamps of a skyline, which burn whenever the street lamps do
+    float halo;     // one for lamps in the open, two for those of a skyline, which burn whenever the street lamps do
+    float mover;    // row of its cube of people and vehicles plus the strength of their shadow, -1 for none
 };
 // The direction of a lamp that shines only one way. Keep the structure in step with native/graphics/spots.hpp.
 struct Spot {
@@ -28,6 +28,7 @@ layout(std140) uniform Lamps {
 #endif
     vec4 lampGrid[2];   // corner and cell size per grid, first size zero when no lights reach the view
     Spot spots[24];
+    uvec4 moverCells[48];   // where the cubes of people and vehicles hold anything, a bit per cell
 #ifdef RPC_GPU
     Lamp lamp[];
 #else

@@ -14,7 +14,7 @@ struct Entry {
     float core;
     Vector3 light;
     float edge;
-    float place, shade, halo, distant;
+    float place, shade, halo, mover;
 };
 static_assert(sizeof(Entry) == 48);
 constexpr auto head = Uint32(Lamps::head);
@@ -39,7 +39,7 @@ void Skyline::publish() {
     std::vector<std::byte> bytes(head + waiting.size() * sizeof(Entry));
     auto* entry = reinterpret_cast<Entry*>(bytes.data() + head);
     for (const auto& lamp : waiting)
-        *entry++ = {lamp.position, 0, lamp.light, 0, 0, 0, 1, 1};
+        *entry++ = {lamp.position, 0, lamp.light, 0, 0, 0, 2, -1};
     const auto size = Uint32(bytes.size());
     buffer.emplace(size);
     buffer->stage(bytes);

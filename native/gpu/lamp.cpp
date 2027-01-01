@@ -20,6 +20,12 @@ template <class Record> void submit(Record record) {
     checked(SDL_SubmitGPUCommandBuffer(command.release()), "submit lamp commands");
 }
 
+SDL_GPUCommandBuffer* frameCommands() {
+    auto* command = commands();
+    if (!command) throw std::logic_error("Lamp shadows require an active frame");
+    return command;
+}
+
 SDL_GPUGraphicsPipeline* clearPipeline() {
     using Shader = LampHandle<SDL_GPUShader, SDL_ReleaseGPUShader>;
     const Shader vertex(loadShader("screen.vs")), fragment(loadShader("depth.fs"));
@@ -90,7 +96,7 @@ void LampBuffers::upload(SDL_GPUCommandBuffer* frame, Bytes block, Bytes lists) 
         submit(copy);
 }
 
-LampAtlas::LampAtlas(Uint32 extent, Uint32 layers) : clear(clearPipeline()) {
+LampAtlas::LampAtlas(Uint32 extent, Uint32 layers) : wipe(clearPipeline()) {
     SDL_GPUTextureCreateInfo info{};
     info.type = SDL_GPU_TEXTURETYPE_2D_ARRAY;
     info.format = format;
@@ -106,15 +112,21 @@ LampAtlas::LampAtlas(Uint32 extent, Uint32 layers) : clear(clearPipeline()) {
 }
 
 // LOAD preserves all other lamps on this face. The triangle resets just the selected tile to far depth.
-SDL_GPURenderPass* LampAtlas::begin(int face, const SDL_Rect& tile) const {
-    auto* command = commands();
-    if (!command) throw std::logic_error("Lamp shadows require an active frame");
-    auto* pass = start(command, depth.get(), face, SDL_GPU_LOADOP_LOAD);
+SDL_GPURenderPass* LampAtlas::begin(int layer, const SDL_Rect& tile) const {
+    auto* pass = start(frameCommands(), depth.get(), layer, SDL_GPU_LOADOP_LOAD);
+    aim(pass, tile);
+    SDL_BindGPUGraphicsPipeline(pass, wipe.get());
+    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+    return pass;
+}
+
+SDL_GPURenderPass* LampAtlas::clear(int layer) const {
+    return start(frameCommands(), depth.get(), layer, SDL_GPU_LOADOP_CLEAR);
+}
+
+void LampAtlas::aim(SDL_GPURenderPass* pass, const SDL_Rect& tile) const {
     const SDL_GPUViewport viewport{float(tile.x), float(tile.y), float(tile.w), float(tile.h), 0, 1};
     SDL_SetGPUViewport(pass, &viewport);
     SDL_SetGPUScissor(pass, &tile);
-    SDL_BindGPUGraphicsPipeline(pass, clear.get());
-    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
-    return pass;
 }
 } // namespace rpc::gpu

@@ -55,6 +55,9 @@ class LampShadows {
     SDL_GPURenderPass* begin(int place, int face) const;
     // Cones share one more layer behind the faces of the cubes.
     SDL_GPURenderPass* beginSpot(int place) const;
+    // One pass for the cubes of everything that moves, a row per lamp and a column per face of its cube.
+    SDL_GPURenderPass* beginMovers() const { return atlas.clear(Spots::layer + 1); }
+    void aimMover(SDL_GPURenderPass* pass, int row, int face) const;
     SDL_GPUTexture* texture() const { return atlas.texture(); }
     static constexpr SDL_GPUTextureFormat format() { return gpu::LampAtlas::format; }
 #else

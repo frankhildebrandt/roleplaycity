@@ -137,7 +137,7 @@ target_link_libraries(lamp-grid-test PRIVATE raylib)
 add_test(NAME lamp_grid COMMAND lamp-grid-test)
 
 add_executable(lamps-test tests/lamps.cpp native/graphics/lamps.cpp
-    native/graphics/lamp_grid.cpp native/graphics/lamp_shadows.cpp)
+    native/graphics/lamp_grid.cpp native/graphics/lamp_shadows.cpp native/graphics/mover_lamps.cpp)
 target_compile_features(lamps-test PRIVATE cxx_std_20)
 target_include_directories(lamps-test PRIVATE native)
 target_compile_definitions(lamps-test PRIVATE RPC_GPU)
@@ -205,6 +205,7 @@ add_executable(roleplaycity
     native/graphics/lamp_grid.cpp
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
+    native/graphics/mover_lamps.cpp
     native/graphics/cloth/binding.cpp
     native/graphics/rig.cpp
     native/graphics/rig_file.cpp

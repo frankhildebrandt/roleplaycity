@@ -54,6 +54,9 @@ class DrawList {
     void draw(const SceneryProgram& program, const Frustum& view) const;
     void clear();
 
+    // Where everything of at least this size stands that was added as geometry, relative to the origin.
+    std::vector<Sphere> larger(float radius) const;
+
     // Visit everything that was added as geometry since the last submit, with its place relative to the origin.
     template <class Visit> void meshes(Visit visit) const {
         for (const auto& item : items)

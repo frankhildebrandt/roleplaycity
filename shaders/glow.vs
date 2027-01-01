@@ -47,7 +47,7 @@ void main() {
     vec4 center = viewProjection * vec4(position - origin - ray / dist * depthBias, 1.0);
     float visibility = smoothstep(0.13, 0.8, center.w);
     if (visibility <= 0.0) return;
-    float power = mix(1.0, skySun.w, source.distant) * min(1.0, fading / dist) * (1.0 - haloFade);
+    float power = mix(1.0, skySun.w, max(source.halo - 1.0, 0.0)) * min(1.0, fading / dist) * (1.0 - haloFade);
     glow = source.light * (power * visibility) * (1.0 - hazeAt(dist));
     float size = shapeHalo(dist);
     corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;

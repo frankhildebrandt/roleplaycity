@@ -10,6 +10,7 @@
 #include "steam.hpp"
 #include "chipped.hpp"
 #include "tracks.hpp"
+#include "troupe.hpp"
 #include "sunrays.hpp"
 #include "swapchain.hpp"
 #include "window_light.hpp"
@@ -269,7 +270,7 @@ class Renderer {
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) {
-        scene().lamps.publish({x, y, z});
+        scene().lamps.publish({x, y, z}, movers);
         scene().skyline.publish();
         if (scene().post.wantsBeams()) scene().lamps.castBeams(scene().beams);
     }
@@ -320,9 +321,10 @@ class Renderer {
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
-    void lampShadows(bool enabled, sol::optional<int> texels) {
+    void lampShadows(bool enabled, sol::optional<int> texels, sol::optional<bool> moving) {
         scene().lamps.shadows().enable(enabled, texels.value_or(LampShadows::coarse));
         scene().lamps.spots().enable(enabled);
+        scene().lamps.movers().enable(enabled && moving.value_or(false));
     }
 
     // Texels per side of the generated materials.
@@ -377,6 +379,53 @@ class Renderer {
         submit();
         pass.reset();
         return *std::exchange(spot, std::nullopt) + 1;
+    }
+
+    // Keep all people and vehicles within reach until the lamps of this frame are chosen. False if no lamp needs them.
+    bool beginMovers(float x, float y, float z, float reach) {
+        troupe.clear();
+        props.clear();
+        movers = {};
+        gathering = scene().lamps.movers().enabled();
+        if (!gathering) return false;
+        scene().frame.pass = 1;
+        scene().frame.origin = stage = {x, y, z};
+        list.begin(MatrixOrtho(-reach, reach, -reach, reach, -reach, reach), stage);
+        return true;
+    }
+
+    void endMovers() {
+        gathering = false;
+        std::swap(props, list);
+        list.clear();
+        movers = {props.larger(0.8f), props.larger(0)};
+        troupe.gather(movers);
+        for (auto* spheres : {&movers.whole, &movers.parts})
+            for (auto& sphere : *spheres) sphere.center += stage;
+    }
+
+    // Draw them around each of the chosen lamps.
+    void castMovers() {
+        const auto& places = scene().lamps.movers().all();
+        if (std::ranges::none_of(places, &MoverLamps::Place::taken)) return;
+        start(1, MatrixIdentity(), stage);
+        const auto& atlas = scene().lamps.shadows();
+        auto& recorder = scene().recorder;
+        PassHandle cubes(atlas.beginMovers());
+        recorder.begin(cubes.get(), {SDL_GPU_TEXTUREFORMAT_INVALID, atlas.format()}, Program::depth, scene().frame);
+        for (int place = 0; place < MoverLamps::limit; ++place) {
+            if (!places[place].taken) continue;
+            const auto lit = scene().lamps.movers().stage(place);
+            const auto away = stage - lit.center;
+            for (int face = 0; face < LampShadows::faces; ++face) {
+                const auto clip = MatrixMultiply(MatrixTranslate(away.x, away.y, away.z), LampShadows::clip(face));
+                const Frustum view(clip);
+                atlas.aimMover(cubes.get(), place, face);
+                recorder.look(clip);
+                props.draw({recorder}, view);
+                troupe.draw(recorder, view, {away * -1, lit.radius});
+            }
+        }
     }
 
     // Panes cover the finished scenery and figures. Light in the air lies in front of both.
@@ -435,15 +484,19 @@ class Renderer {
         transform.m12 = offset.x;
         transform.m13 = offset.y;
         transform.m14 = offset.z;
+        if (gathering) return troupe.enter(pose, transform, {first, second, third, fourth});
         scene().recorder.pose(pose, transform, {first, second, third, fourth}, wetness.value_or(0.0f),
                               owner.value_or(false));
     }
 
-    bool shadowPass() { return scene().recorder.shadowPass(); }
+    bool shadowPass() { return gathering || scene().recorder.shadowPass(); }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
               Vector4 detail, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& zones = {},
               bool distant = false, float lodFade = 0, float backing = 0, bool solidShadow = false) {
+        if (gathering)
+            return troupe.wear({&mesh.mesh(distant), transform, texture.texture(), kind, ColorNormalize(color(tint)), detail,
+                                translucent, fabric, zones, lodFade, backing, solidShadow});
         scene().recorder.part(mesh.mesh(distant), transform, texture.texture(), kind, ColorNormalize(color(tint)),
                               detail, translucent, texture.patternMap(), fabric, zones, lodFade, backing, solidShadow);
     }
@@ -468,8 +521,9 @@ class Renderer {
                 float z, float yaw, float pitch, float roll) {
         if (!geometry.mesh()) return;
         const auto local = MatrixMultiply(placement(x, y, z, yaw, pitch, roll), pose.matrix(joint));
-        scene().recorder.part(geometry.mesh(), MatrixMultiply(local, transform), nullptr, 0, {1, 1, 1, 1}, {},
-                              false);
+        const auto placed = MatrixMultiply(local, transform);
+        if (gathering) return troupe.wear({&geometry.mesh(), placed, nullptr, 0, {1, 1, 1, 1}, {}, false});
+        scene().recorder.part(geometry.mesh(), placed, nullptr, 0, {1, 1, 1, 1}, {}, false);
     }
 
     void particles(const Geometry& geometry) {
@@ -493,7 +547,9 @@ class Renderer {
         list.add(asset, level, placements, scene().frame.pass != 1);
     }
 
-    void submit() { list.submit({scene().recorder}); }
+    void submit() {
+        if (!gathering) list.submit({scene().recorder});
+    }
     void finish() {
         submit();
         list.glaze({scene().recorder});
@@ -638,7 +694,11 @@ class Renderer {
     static inline std::set<Renderer*> live;
     Scene& scene() { return resources.value(); }
     std::optional<Scene> resources;
-    DrawList list;
+    DrawList list, props;
+    Troupe troupe;
+    Movers movers;
+    Vector3 stage{};
+    bool gathering{};
     int segments{};
     bool nearLayer{};
     std::optional<int> cube, spot;

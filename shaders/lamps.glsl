@@ -33,6 +33,7 @@ int lampAt(uvec4 list, int i) {
 }
 
 #include "lamp_shadow.glsl"
+#include "mover_shadow.glsl"
 #include "spots.glsl"
 
 struct LampRay {
@@ -60,17 +61,19 @@ void lampPair(int a, int b, vec3 n, LampView view, out LampRay first, out LampRa
     vec2 edge = d2 * vec2(lamp[a].edge, lamp[b].edge);
     bvec2 valid = bvec2(edge.x < 1.0, paired && edge.y < 1.0);
     vec2 shade = vec2(lamp[a].shade, lamp[b].shade);
+    vec2 falloff = 1.0 - edge * edge;
+    vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
     vec2 open = vec2(1.0);
     for (int j = 0; j < 2; ++j) {
-        if (valid[j] && shade[j] > 0.0) open[j] = lampOpen(j == 0 ? a : b, n, d2[j], view);
+        if (!valid[j]) continue;
+        int i = j == 0 ? a : b;
+        if (shade[j] > 0.0) open[j] = mix(1.0, lampOpen(i, n, d2[j], view), shade[j]);
+        if (lamp[i].mover >= 0.0 && open[j] > 0.0) open[j] *= moverOpen(i, n, energy[j], view);
     }
     vec2 inverseLength = inversesqrt(max(d2, vec2(0.0001)));
     u *= inverseLength.x;
     w *= inverseLength.y;
-    vec2 falloff = 1.0 - edge * edge;
-    vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
-    energy *= mix(vec2(1.0), open, shade);
-    energy = mix(vec2(0.0), 2.0 * energy, valid);
+    energy = mix(vec2(0.0), 2.0 * energy * open, valid);
     vec3 p = vec3(0.0), q = vec3(0.0);
     aimed(a, n, energy.x, p);
     aimed(b, n, energy.y, q);
