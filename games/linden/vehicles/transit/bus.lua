@@ -18,6 +18,7 @@ local bus = {
     paint = 0x07828a, accent = 0xfaecd3,
     roofY = 2.827, roofZ = -2.539,
     stripeX = 1.165, stripeY = 0.73, stripeZ = -0.75, stripeLength = 1.62,
+    signs = {{0, 0.77, -4.215, 0.15}, {0.45, 1.182, 4.229, 0.11}},
 }
 local trim, grey, red = 0x152832, 0x43575d, 0xc5382d
 local white = 0xd9f0e9
@@ -61,12 +62,10 @@ local function nose(g, paint, accent, level)
             Frames.lens(g, s*0.735,0.83,-4.251, 0.31,0.03,0.014,white,nil,s*0.114)
             Frames.lens(g, s*0.594,0.747,-4.25, 0.03,0.162,0.014,white)
             Frames.lens(g, s*0.743,0.386,-4.247, 0.162,0.054,0.026,trim)
-            g:box(s*0.067,0.718,-4.218, 0.161,0.05,0.031,paint, 0,0,-s*0.477)
         end
     end
     if level ~= 0 then return end
     g:box(0,2.265,-4.008, 2.083,0.164,0.023,0x395969, 0,0.034)
-    g:tube(0,0.797,-4.195, 0,0.797,-4.22, 0.047,0.044,16,0xf1a536)
 end
 
 local function rear(g, paint, accent, near)

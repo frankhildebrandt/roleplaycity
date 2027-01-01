@@ -4,8 +4,7 @@ local bar, face = Panels.bar, Panels.face
 local black, silver, lens = 0x15212a, 0xa2b4ba, 0xdef4f6
 local red, glow = 0x8e1927, 0xf03b3a
 
--- The two climbing strokes of the badge repeat in the daytime lights.
-local function front(g, car, s, accent)
+local function front(g, car, s)
     local f, z = -car.bodyZ-0.006, car.lightZ
     face(g,s,f, black, 0,0.583, 0.348,0.583, 0.493,0.882, 0,0.882)
     face(g,s,f, black, 0.369,0.595, 0.834,0.555, 0.837,0.883, 0.511,0.883)
@@ -14,7 +13,6 @@ local function front(g, car, s, accent)
         face(g,s,f-0.004, 0x45535d, 0.086,y, 0.352+i*0.028,y+0.009,
              0.361+i*0.028,y+0.024, 0.086,y+0.015)
     end
-    face(g,s,f-0.009, accent, 0,0.698, 0.078,0.774, 0.078,0.811, 0,0.735)
     face(g,s,z, lens, 0.513,0.826, 0.817,0.85, 0.835,0.88, 0.535,0.858)
     face(g,s,z, lens, 0.777,0.729, 0.799,0.729, 0.817,0.85, 0.792,0.848)
     bar(g,s,z, 0xe59a48, 0.562,0.684, 0.746,0.7)
@@ -22,12 +20,11 @@ local function front(g, car, s, accent)
     bar(g,s,car.frontZ-0.005, silver, 0.61,0.48, 0.774,0.501)
 end
 
-local function rear(g, car, s, accent)
+local function rear(g, car, s)
     local z = car.tailZ
     face(g,s,z-0.009, red, 0.311,0.845, 0.833,0.732, 0.833,0.893, 0.367,0.893)
     face(g,s,z, glow, 0.756,0.75, 0.79,0.75, 0.822,0.851, 0.787,0.851)
     bar(g,s,z, silver, 0.581,0.721, 0.71,0.748)
-    face(g,s,z, accent, 0,0.813, 0.067,0.875, 0.067,0.899, 0,0.841)
     bar(g,s,car.rearZ+0.003, red, 0.609,0.472, 0.792,0.502)
     bar(g,s,car.rearZ+0.003, silver, 0.542,0.382, 0.772,0.446)
     bar(g,s,car.rearZ+0.005, black, 0.556,0.39, 0.758,0.438)
@@ -53,8 +50,8 @@ return function(g, car, level, accent)
             face(g,s,z, glow, 0.116,0.864, 0.822,0.851, 0.822,0.885, 0.131,0.887)
         end
         if level == 0 then
-            front(g, car, s, accent)
-            rear(g, car, s, accent)
+            front(g, car, s)
+            rear(g, car, s)
         end
     end
     if level ~= 0 then return end

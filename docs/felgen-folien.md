@@ -27,6 +27,8 @@ Neue Einträge hinten anfügen, damit die bisherige Auswahl erhalten bleibt.
 | 11–15 | Stahlrad, Rallyekranz, Schwerlast, Geländering, Tiefbett |
 | 16–20 | Blitz, Dreiflügel, Krone, Vierblatt, Farbfächer |
 
+Nur das Serienrad trägt auf der Nabe das [Zeichen des Herstellers](reklame.md#autohersteller).
+
 | Nummern | Türfolie |
 | --- | --- |
 | 1–4 | Ohne, Doppelspur, Startflagge, Fischgrät |
@@ -65,9 +67,9 @@ beispielsweise `0x146970` für Petrol.
 
 | Stufe | Dreiecke pro Rad | Sichtbare Details |
 | --- | ---: | --- |
-| 0 nah | 1.008–1.444 | Reifenprofil, Felgenbett, Speichen oder geformte Scheibe, Nabe und bei offenen Rädern Bremsscheibe |
-| 1 mittel und Schatten | 84–100 | zwölf Reifenseiten, Felge, Nabe und vereinfachte Öffnungen |
-| 2 fern | 48 | acht Reifenseiten und farbige Felgenfläche |
+| 0 nah | bis 3.104 | Reifenprofil, Felgenbett, Speichen oder geformte Scheibe, Nabe und bei offenen Rädern Bremsscheibe |
+| 1 mittel und Schatten | bis 67 | zwölf Reifenseiten, Felge, Nabe und vereinfachte Öffnungen |
+| 2 fern | bis 36 | acht Reifenseiten und farbige Felgenfläche |
 
 Ab Stufe 1 ersetzen breite Farbbänder die kleinen Muster und die Schrift.
 Ein einzelner aktiver Blaulichteinsatz hat 24 Dreiecke.

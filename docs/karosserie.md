@@ -25,8 +25,9 @@ Ein Pkw beschreibt seine Form in einer Datei aus Kurven und Maßen. Den Rest bau
 4. Setze Kabine und Türen: `cabin` mit Fußpunkt und Neigung der Frontscheibe, `doors` mit den Fugen an Schweller und Gürtellinie und den Fensterrändern, dazu `quarter` und `hatch`.
 5. Setze Lampen, Grill, Stoßstangen, Spiegel, Griffe, Tankklappe, Auspuff und Sitze. Das Armaturenbrett baut das Fahrzeug selbst, siehe [interior.lua](../games/linden/vehicles/interior.lua).
 6. Trage die Datei im Fahrzeug als `coach` ein. Gleiche `lightX` bis `lightZ`, `tailX` bis `tailZ`, `indicators`, `third`, `plateY`, `plateRear`, `frontZ` und `rearZ` an.
-7. Ersetze den Eintrag in [mounts.lua](../games/linden/vehicles/custom/mounts.lua) durch `coachwork(spec)`. Spoilerkante, Unterkante, Radläufe, Stoßstangen und Auspuff kommen dann aus der Karosserie. Lass in [shapes.lua](../games/linden/vehicles/doors/shapes.lua) den Bauer `coach` die Türen schneiden.
-8. Starte `test coachwork` und die [Wagenschau](autos.md#wagenschau). Vergleiche jede Runde mit echten Fotos.
+7. Nenne unter `signs` die Stellen für das [Herstellerzeichen](reklame.md#autohersteller) an Bug und Heck. Der Renderer setzt die Plaketten in der Nahstufe auf das Blech.
+8. Ersetze den Eintrag in [mounts.lua](../games/linden/vehicles/custom/mounts.lua) durch `coachwork(spec)`. Spoilerkante, Unterkante, Radläufe, Stoßstangen und Auspuff kommen dann aus der Karosserie. Lass in [shapes.lua](../games/linden/vehicles/doors/shapes.lua) den Bauer `coach` die Türen schneiden.
+9. Starte `test coachwork` und die [Wagenschau](autos.md#wagenschau). Vergleiche jede Runde mit echten Fotos.
 
 Der Test erlaubt je Karosserie 20.000 Dreiecke aus der Nähe, 2.500 in der mittleren Stufe und 260 in der Ferne. [cast.lua](../games/linden/vehicles/coachwork/cast.lua) behält die fertige Form je Stufe, ein neuer Lack tauscht nur die Farben.
 

@@ -13,6 +13,7 @@ local spec = {
     tailX = 0.565, tailY = 0.655, tailZ = 2.04, third = {0.822,2.01,0.46,0.023},
     indicators = {{0.679,0.541,-2.039,0.03,0.06}, {0.672,0.65,2.043,0.045,0.06}},
     stripeX = 0.896, stripeY = 0.485, stripeZ = -0.064, stripeLength = 1.176,
+    signs = {{0, 0.515, -2.028, 0.075}, {0, 0.645, 2.033, 0.07}},
     paint = 0xe94e27, accent = 0x263346,
 }
 
@@ -55,7 +56,6 @@ local function nose(g, level, accent)
         face(g, -2.038, {0,y, 0.423-i*0.026,y, 0.415-i*0.026,y+0.013, 0,y+0.013}, satin)
     end
     face(g, -2.036, {0.275,0.324, 0.36,0.357, 0.326,0.43, 0.275,0.431}, ink)
-    face(g, -2.034, {0,0.472, 0.086,0.52, 0,0.507}, accent)
     bumper(g, level, -1, true, ink)
 end
 
@@ -109,7 +109,6 @@ local function stern(g, level, accent)
     if level ~= 0 then return end
     face(g, 2.042, {0.206,0.662, 0.693,0.691, 0.699,0.699}, 0xff7350)
     face(g, 2.04, {0.517,0.601, 0.646,0.586, 0.65,0.604}, white)
-    face(g, 2.038, {0.006,0.609, 0.069,0.65, 0.006,0.637}, accent)
     g:box(0,0.822,1.995, 0.46,0.023,0.026,red)
     for sign = -1, 1, 2 do
         local x = sign*0.574
