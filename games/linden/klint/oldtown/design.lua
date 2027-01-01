@@ -20,7 +20,7 @@ local profiles = {
     walkup = {
         walls={brick+0x66392e, brick+0x8e5839, M.salt+0x704c3f}, roof="flat", entrance="lobby", fixture="stairs",
         trim=stone+0x877761, pier=brick+0x6a483d, base=M.salt+0x694134, frame=iron+0x3e3933,
-        width=0.5, height=2.04, pitch=2.7, sash="double",
+        width=0.5, height=2.04, pitch=2.7, sash="double", cornice=true,
     },
     terrace = {
         walls={plaster+0x817c70, plaster+0x968363, brick+0x7b4b42}, roof="steps", entrance="side", fixture="bay",

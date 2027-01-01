@@ -24,15 +24,15 @@ local finishes = {
 local Masonry = require("games.linden.klint.houses.masonry")
 local slate = M.iron+0x303638
 
--- Windows and shutters remain in the wall at distance, without overlapping trim.
-local function ground(face, b)
+-- Windows and shutters remain in the wall at distance, without overlapping trim. The side keeps its small barred windows.
+local function ground(face, b, side)
     local upper = face.color
     face.bottom, face.color = -0.5, Masonry.scheme(b).base
     if face.kit.detail >= 2 then
         local w = face.half*2
-        local count = math.max(3, math.floor(w/5))
+        local count = side and math.floor(b.d/3.2) or math.max(3, math.floor(w/5))
         local glass = b.shop and M.lit+0x3e4e53 or M.glass+0x354047
-        face:row(1.97, 2.26, count, w/count, w/count*0.72, glass)
+        face:row(1.97, side and 1.65 or 2.26, count, w/count, w/count*(side and 0.64 or 0.72), glass)
     end
     face:fill(4.12)
     face.color = upper
@@ -50,7 +50,7 @@ local function tier(k, b, scale, low, high, color)
             if b.club and s == 1 and k.detail < 2 then front.bottom = 4.12
             elseif b.store and s == 1 and k.detail < 2 then Retail.opening(front)
             else ground(front, b) end
-            ground(side, b)
+            ground(side, b, true)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
         windows(side, b, low == 0 and 4.12 or low, high-cap, true)

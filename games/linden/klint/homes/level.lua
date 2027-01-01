@@ -9,6 +9,7 @@ local inset = require("games.linden.klint.homes.inset")
 local Kinds = require("games.linden.klint.homes.kinds")
 local M = require("games.linden.scenery.materials")
 local Masonry = require("games.linden.klint.homes.masonry")
+local Plates = require("games.linden.klint.homes.plates")
 local Understair = require("games.linden.klint.homes.understair")
 local Walls = require("games.linden.klint.homes.walls")
 local Level = {Doors=Doors}
@@ -59,7 +60,7 @@ local function openings(self,e)
         local inside,along = Walls.holds(e,d)
         if inside then
             local half = (d.wide or d.width)/2
-            d.near,d.far = e.near,e.far
+            d.wall,d.near,d.far = e,e.near,e.far
             d.outer = not (Walls.indoor(e.a) and Walls.indoor(e.b))
             d.corner = d.hinge or (along-e.from<e.to-along and -1 or 1)
             list[#list+1] = {from=along-half,to=along+half,low=self.y,high=self.y+(d.height or Doors.height),door=d}
@@ -201,8 +202,8 @@ end
 function Level.shape(b,number)
     local self = construct(b,number,{})
     for _,d in ipairs(self.plan.doors) do
-        local x,z = Doors.plate(d)
-        if x then self:part(x,self.y+1.56,z,0.2,0.13,0.018,enamel) end
+        local x,z = Plates.place(self.plan,d)
+        if x then self:part(x,self.y+Plates.above,z,Plates.width,Plates.height,0.018,enamel) end
     end
     inset(self.parts,self.plan.walls)
     return self.parts,self.coats
