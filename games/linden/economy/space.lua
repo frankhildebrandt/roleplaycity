@@ -1,87 +1,67 @@
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Space = {}
 
--- Saved positions are top-left anchors. Both cells of a large article point to the same anchor.
-function Space.map(columns, row)
+-- A worn place carries one thing of any size.
+local function size(bag, good)
+    if bag.id == "worn" then return 1, 1 end
+    return good.w, good.h
+end
+
+function Space.count(bag)
+    return Luggage[bag.id].columns * Luggage[bag.id].rows
+end
+
+-- The fields below a thing whose upper left corner lies in this slot, or nothing if it would stick out.
+local function cells(bag, slot, good)
+    local kind, w, h = Luggage[bag.id], size(bag, good)
+    local x, y = (slot-1) % kind.columns, math.floor((slot-1) / kind.columns)
+    if x + w > kind.columns or y + h > kind.rows then return end
+    local list = {}
+    for row = 0, h-1 do
+        for column = 0, w-1 do list[#list+1] = slot + row*kind.columns + column end
+    end
+    return list
+end
+
+-- Name the slot that owns each occupied field. Things that overlap or stick out have no map.
+function Space.map(bag)
     local map = {}
-    for i, id in pairs(row) do
-        local good = type(id) == "string" and Goods[id]
-        if not good or type(i) ~= "number" or i % 1 ~= 0 or i < 1 or i > 2*columns
-            or (i-1)%columns + good.w > columns or i + (good.h-1)*columns > 2*columns then return end
-        local last = i + good.w-1 + (good.h-1)*columns
-        if map[i] or map[last] then return end
-        map[i], map[last] = i, i
+    for slot, thing in pairs(bag.slots) do
+        local list = cells(bag, slot, Goods[thing.id])
+        if not list then return end
+        for _, cell in ipairs(list) do
+            if map[cell] then return end
+            map[cell] = slot
+        end
     end
     return map
 end
 
-local function units(good, count)
-    if not count then return 0 end
-    return good.stack and 1 or count
-end
-
-function Space.area(bag)
-    local area = 0
-    for id, count in pairs(bag) do
-        local good = Goods[id]
-        area = area + units(good, count)*good.w*good.h
-    end
-    return area
-end
-
-function Space.matches(columns, row, bag)
-    if type(row) ~= "table" or not Space.map(columns, row) then return false end
-    local placed = {}
-    for _, id in pairs(row) do placed[id] = (placed[id] or 0)+1 end
-    for _, good in ipairs(Goods) do
-        if (placed[good.id] or 0) ~= units(good, bag[good.id]) then return false end
+function Space.fits(bag, slot, id, map)
+    local list = cells(bag, slot, Goods[id])
+    if not list then return false end
+    for _, cell in ipairs(list) do
+        if map[cell] then return false end
     end
     return true
 end
 
--- All bags are two cells high. Try each set of free bottle columns at most once.
--- In the remaining horizontal runs, left-aligned pairs leave the most room for singles.
-local function place(columns, row, map, tall, wide, small)
-    local function fit(items, step, start, n, nextShape)
-        if n > #items then return nextShape() end
-        for i = start, 2*columns-step do
-            if not map[i] and not map[i+step] and (step ~= 1 or i%columns ~= 0) then
-                row[i], map[i], map[i+step] = items[n], i, i
-                if fit(items, step, i+1, n+1, nextShape) then return true end
-                row[i], map[i], map[i+step] = nil, nil, nil
-                if step ~= columns then return end
-            end
-        end
+-- The first suitable slot with room, row by row. What already lies there stays in its place.
+function Space.find(bag, id, suits)
+    local map = Space.map(bag)
+    for slot = 1, Space.count(bag) do
+        if suits(slot) and Space.fits(bag, slot, id, map) then return slot end
     end
-    local function singles() return fit(small, 0, 1, 1, function() return true end) end
-    local function pairsInRows() return fit(wide, 1, 1, 1, singles) end
-    if fit(tall, columns, 1, 1, pairsInRows) then return row end
 end
 
--- Fill only vacancies. A purchase must leave manually placed articles where the owner put them.
-function Space.fill(columns, current, bag)
-    if Space.area(bag) > columns*2 then return end
-    local row, placed = {}, {}
-    for i, id in pairs(current) do
-        row[i], placed[id] = id, (placed[id] or 0)+1
+function Space.used(bag)
+    local used = 0
+    for _, thing in pairs(bag.slots) do
+        local w, h = size(bag, Goods[thing.id])
+        used = used + w*h
     end
-    local tall, wide, small = {}, {}, {}
-    for _, good in ipairs(Goods) do
-        local items = good.h == 2 and tall or good.w == 2 and wide or small
-        for _ = 1, units(good, bag[good.id]) - (placed[good.id] or 0) do items[#items+1] = good.id end
-    end
-    return place(columns, row, Space.map(columns, row), tall, wide, small)
-end
-
--- A pre-grid bag can be too large. Show one original stack per type until it fits again.
-function Space.initial(columns, bag)
-    local row = Space.fill(columns, {}, bag)
-    if row then return row, false end
-    local legacy = {}
-    for _, good in ipairs(Goods) do
-        if bag[good.id] then legacy[#legacy+1] = good.id end
-    end
-    return legacy, true
+    return used
 end
 
 return Space

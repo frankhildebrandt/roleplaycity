@@ -14,24 +14,25 @@ function Needs.speed(e)
     return limit
 end
 
-function Needs.consume(e, bag, id, confirmed, slot)
-    if bag ~= "pocket" and bag ~= "pack" then return "invalid" end
-    local good = Goods[id]
-    if not good or not e[bag] or not e[bag][id] then return "missing" end
-    if slot and Bags.row(e, bag)[slot] ~= id then return "missing" end
+-- Use up one unit. Returns the result, and the article as well once it is used.
+function Needs.consume(e, bag, slot, confirmed)
+    local thing = bag.slots[slot]
+    if not thing then return "missing" end
+    if thing.slots then return "invalid" end
+    local good = Goods[thing.id]
     if confirmed and (not good.seconds or not e.effect) then return "changed" end
     if good.seconds then
         if e.risk > 0 or e.effect and not confirmed then return "active" end
         if confirmed then e.risk = Needs.delay end
-        e.effect, e.remaining = id, good.seconds
+        e.effect, e.remaining = thing.id, good.seconds
     elseif good.food or good.drink then
         local hunger = math.max(0, e.hunger - (good.food or 0) * Needs.hunger / 100)
         local thirst = math.max(0, e.thirst - (good.drink or 0) * Needs.thirst / 100)
         if hunger == e.hunger and thirst == e.thirst then return "satisfied" end
         e.hunger, e.thirst = hunger, thirst
     end
-    Bags.take(e, bag, id, slot)
-    return confirmed and "danger" or "used"
+    Bags.take(bag, slot, true)
+    return confirmed and "danger" or "used", good
 end
 
 -- Only threshold crossings deserve a private event. No changing counters enter the public pose.

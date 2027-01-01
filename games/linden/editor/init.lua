@@ -57,7 +57,8 @@ function Editor.new(config, fonts)
 end
 
 -- The own clothes open as a "sheet", on request with the pockets on top.
-function Editor:open(player, sheet, ink, pockets)
+-- The pockets can open with a look into a bag on the ground.
+function Editor:open(player, sheet, ink, pockets, bag)
     local profile = self.profile
     self:prepare(profile and profile.code or self.desired or player.state.look)
     self.preview.player.ink = ink
@@ -80,7 +81,7 @@ function Editor:open(player, sheet, ink, pockets)
     end
     self:hang()
     self:select(self.mode == "salon" and 4 or 5)
-    if pockets then self.inventory = Inventory.new(self) end
+    if pockets then self.inventory = Inventory.new(self, bag) end
 end
 
 -- The closet, a shop and the first outfit offer finished pieces. Only the tailor opens the drawing board.

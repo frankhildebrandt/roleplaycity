@@ -44,6 +44,15 @@ function Plan.rise(site, v)
     return (first + second) * site.height / (2 * site.run)
 end
 
+-- The height of the drawn tread below a point, for things that lie on the stairs.
+function Plan.step(site, v)
+    local distance = v + site.length
+    local start = distance > site.run + Plan.landing/2 and site.run + Plan.landing or 0
+    local way = distance - start
+    if way > 0 and way < site.run then v = v - way + (math.floor(way/Plan.tread) + 0.5)*Plan.tread end
+    return Plan.rise(site, v)
+end
+
 function Plan.supports(site, u, v)
     return math.abs(u) < site.half and v >= -site.length - Plan.approach and v <= 0
 end

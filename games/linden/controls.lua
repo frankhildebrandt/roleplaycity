@@ -2,6 +2,9 @@ local KCPD = require("games.linden.duty.kcpd")
 local Gamepad = require("games.linden.gamepad")
 local Shortcuts = require("games.linden.economy.shortcuts")
 local Combat = require("games.linden.combat.control")
+local Postures = require("games.linden.postures")
+local Choice = require("games.linden.postures.choice")
+local front = require("games.linden.ground.front")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -23,16 +26,21 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
--- At the loudspeaker F listens, with shift it talks. Without anything to operate it gets into a car within reach or out
--- of the own one, and otherwise picks up or puts down a thing.
+-- At the loudspeaker F listens, with shift it talks. Without anything to operate it picks up the bag in front, gets
+-- into a car within reach or out of the own one, and otherwise picks up or puts down a thing. Without a free hand the
+-- car comes before the bag.
 local function handle(me, view)
     local state = me and me.state
     if state and state.car then return "ride" end
     local deed = view and view.world and view.me and require("games.linden.jobs.hands").at(view.world, view.me, view.inbox)
     if deed == "speaker" then return input.down(key.shift) and "talk" or "listen" end
     if deed then return deed end
+    local bag, room
+    if state and view then bag, room = front(view.world, me, view.inbox) end
+    local lift = bag and "app econ lift " .. bag.key
+    if room then return lift end
     local fleet = state and view and view.world and view.world.vehicles
-    return fleet and fleet:nearest(me) and "ride" or "take"
+    return fleet and fleet:nearest(me) and "ride" or lift or "take"
 end
 
 -- E takes the lift and opens the service of the own car at a standstill. Anywhere else it uses what is there.
@@ -40,6 +48,12 @@ local function serve(me, view)
     if require("games.linden.klint.kcpd.lift").inside(me) then return "elevator" end
     local car = me and me.state and me.state.car and view and view.world.vehicles.list[me.state.car]
     return car and car.driver == me.id and "service"
+end
+
+-- Jump on foot. Whoever sits or lies changes to the next pose, with shift to the one before.
+local function leap(me, view)
+    if not (me and me.state and view and view.world and Postures.kind(me.state)) then return "jump" end
+    return Choice.step(view.world, me, input.down(key.shift) and -1 or 1)
 end
 
 local function read(camera, dt, dispatch, me, inbox, view)
@@ -75,7 +89,7 @@ local function read(camera, dt, dispatch, me, inbox, view)
     if pressed("L") then dispatch("latch") end
     local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
     local swimming, driving = me and me.state and me.state.depth, me and me.state and me.state.car
-    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch("jump") end
+    if not flying and not swimming and not driving and input.pressed(key.space) then dispatch(leap(me, view)) end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if input.pressed(key.f8) then dispatch("mute") end

@@ -1,5 +1,6 @@
 local Fixture = require("tests.economy.fixture")
 local Game = require("games.linden")
+local Kit = require("tests.luggage")
 local Pace = require("tests.pace")
 local Places = require("games.linden.economy.places")
 local targets = require("games.linden.island.atlas").targets
@@ -43,8 +44,8 @@ visit("kneipe", "buy beer bank", {0, -4.15}, {-.75, -5.14})
 visit("gaengeviertel", "buy haze cash", {0, 2}, {0, -8.67}, {-5.42, -8.67}, {-5.42, -18.52},
     {-14.5, -18.52}, {-14.5, -19.75}, {-14.5, -23.76})
 visit("motel", "buy locker bank", {0, -8.1})
-f:action(p, "move pocket locker bread", "moved")
-assert(p.economy.locker.bread == 1)
+f:action(p, "drop " .. Kit.at(p.economy.pocket, "bread") .. " locker 0", "moved")
+assert(Kit.count(p.economy.locker, "bread") == 1)
 
 -- Reach all outdoor terminals from the advertised destinations and use the same server actions as the till.
 for _, box in ipairs(require("games.linden.island.terminals")) do

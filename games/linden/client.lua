@@ -38,13 +38,12 @@ local function approach(camera, motion)
     if t >= 1 then camera.approach = nil end
 end
 
--- Stay above the feet while a waiting figure moves its hips from one leg to the other, and on the straight path while
--- a drunk one strays from it.
+-- Stay above the feet while a waiting or dancing figure moves its hips, and on the straight path while a drunk one
+-- strays from it.
 local function steady(motion)
-    local sway, x, z = motion.sway or 0, motion.strayX or 0, motion.strayZ or 0
-    if sway == 0 and x == 0 and z == 0 then return motion end
-    return {x = motion.x - math.cos(motion.yaw) * sway - x, z = motion.z + math.sin(motion.yaw) * sway - z,
-            ground = motion.ground}
+    local x, z = motion.strayX or 0, motion.strayZ or 0
+    if x == 0 and z == 0 then return motion end
+    return {x = motion.x - x, z = motion.z - z, ground = motion.ground}
 end
 
 -- Follow a sliding car on its way and give speed more room. Only the change of the swing turns the camera, so the mouse
@@ -138,6 +137,7 @@ local function viewpoint(camera, player, avatar)
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
     if motion.swimming then return WaterView.anchor(camera, motion, player) end
+    if camera.first and motion.eyeX then return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ} end
     return steady(motion)
 end
 

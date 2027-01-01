@@ -1,0 +1,68 @@
+-- Plain shapes for goods without a model of their own. Each stands on its floor and measures metres.
+local Frame = require("games.linden.scenery.city.frame")
+local Meal = require("games.linden.klint.gateway.hoppers.meal")
+local Forms = {}
+local glass, cork, paper, crust = 0x4d6b4a, 0xd8c49a, 0xf0e9da, 0xb97a3a
+
+function Forms.bottle(k, label)
+    k:post(0, 0, 0, 0.033, 0.135, glass, 0.033, 14)
+    k:post(0, 0.135, 0, 0.033, 0.035, glass, 0.012, 14)
+    k:post(0, 0.170, 0, 0.012, 0.050, glass, 0.012, 10)
+    k:post(0, 0.214, 0, 0.0135, 0.014, cork, 0.0135, 10)
+    k:post(0, 0.040, 0, 0.0336, 0.060, label, 0.0336, 14)
+end
+
+-- A lidded paper cup with a sleeve for hot or cold contents.
+function Forms.cup(k, color)
+    k:post(0, 0, 0, 0.029, 0.110, paper, 0.039, 14)
+    k:post(0, 0.034, 0, 0.0335, 0.042, color, 0.0374, 14)
+    k:post(0, 0.110, 0, 0.041, 0.009, 0x3a3532, 0.038, 14)
+end
+
+function Forms.packet(k, color)
+    k:box(0, 0.044, 0, 0.057, 0.088, 0.024, color)
+    k:box(0, 0.073, 0, 0.0574, 0.004, 0.0244, paper)
+end
+
+-- A rolled bandage with its paper band.
+function Forms.roll(k)
+    k:post(0, 0, 0, 0.030, 0.070, 0xfffaf0, 0.030, 16)
+    k:post(0, 0.024, 0, 0.0306, 0.022, 0x6a3b1d, 0.0306, 16)
+    k:post(0, 0.0695, 0, 0.011, 0.001, 0xc9c2ae, 0.011, 10)
+end
+
+-- A flat tin whose lid carries a wide ring.
+function Forms.tin(k)
+    k:post(0, 0, 0, 0.040, 0.016, 0xd3a24a, 0.040, 20)
+    k:post(0, 0.016, 0, 0.041, 0.010, 0xa8cfc0, 0.041, 20)
+    k:post(0, 0.026, 0, 0.030, 0.0006, 0xfffaf0, 0.030, 20)
+end
+
+-- Two slices with their filling in a paper wrap.
+function Forms.bread(k)
+    k:bevel(0, 0.012, 0, 0.130, 0.024, 0.085, crust, 0.016, 0.005)
+    k:box(0, 0.027, 0, 0.126, 0.007, 0.088, 0xf0c04a)
+    k:box(0, 0.032, 0, 0.130, 0.004, 0.090, 0x7ca348)
+    k:bevel(0, 0.045, 0, 0.130, 0.022, 0.085, crust, 0.016, 0.005)
+    k:box(0.030, 0.029, 0, 0.074, 0.060, 0.094, paper)
+end
+
+for _, dish in ipairs({"burger", "fries", "cola"}) do
+    Forms[dish] = dish == "cola" and Meal.cup or Meal[dish]
+end
+
+local built = {}
+
+-- Build each shape once per colour and share it between all hands.
+function Forms.mesh(name, color)
+    local key = name .. (color or "")
+    if not built[key] then
+        local g = Geometry.new()
+        Forms[name](Frame.new(g, {x = 0, z = 0}, {x = 0, y = 0, z = 0, yaw = 0}, 0), color)
+        g:upload()
+        built[key] = g
+    end
+    return built[key]
+end
+
+return Forms

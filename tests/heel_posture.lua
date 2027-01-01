@@ -69,6 +69,9 @@ local function standing(body, height)
     assert(last(body, 38).gain > 0.04 and last(body, 38).pitch < 0.05)
 end
 
+-- Both feet leave the ground only in these dances.
+local jumps = {Pogo = true, Shuffle = true}
+
 -- Follow the same chair, camera and hand gesture with and without a pitched foot.
 local function chair(body, height, cut)
     local sole = last(body, cut)
@@ -97,7 +100,7 @@ local function chair(body, height, cut)
                 assert(low > -0.0001 and (not down or low < 0.0001 and slip < 0.0001))
                 supported = supported or down
             end
-            assert(supported and not sitting)
+            assert(not sitting and (supported or jumps[high.motion.act.emote.label]), "Lost the ground")
         else
             planted(high)
         end

@@ -1,3 +1,4 @@
+if arg[2] == "postures" then return require("tests.postures_graphics") end
 if arg[2] == "gait_sheet" then return require("tests.gait_sheet") end
 if arg[2] == "clipping" then return require("tests.clipping_graphics") end
 if arg[2] == "boarding" then return require("tests.boarding_graphics") end
@@ -5,6 +6,9 @@ if arg[2] == "doors" then return require("tests.doors_graphics") end
 if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
+if arg[2] == "taschen" then return require("tests.gear_graphics") end
+if arg[2] == "taschensitz" then return require("tests.gear_fit") end
+if arg[2] == "taschenkosten" then return require("tests.gear_cost") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
 if arg[2] == "sheer" then return require("tests.sheer_graphics") end
@@ -154,6 +158,7 @@ if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
+if arg[2] == "dances" then return require("tests.dance_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end
@@ -198,6 +203,7 @@ if arg[2] == "packages" then return require("tests.packages.graphics")(client, G
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
+if arg[2] == "ground" then return require("tests.ground_graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end
 if arg[2] == "hems" then return require("tests.hems_graphics")(client.scene.renderer) end
@@ -232,6 +238,8 @@ if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "switch" then return require("tests.render_switch")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
+if arg[2] == "taschenorte" then return require("tests.gear_places")(client, Game) end
+if arg[2] == "taschenwelt" then return require("tests.gear_world")(client, Game) end
 if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "meadows" then return require("tests.meadows_graphics")(client, Game) end

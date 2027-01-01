@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local Game = require("games.linden")
 local venue = require("games.linden.character.venues")
 local Places = require("games.linden.economy.places")
@@ -157,9 +158,9 @@ for _,p in ipairs({{67.22,9.5,"smokehall"},{91.4,41.56,"smokeduty"},{94.35,-0.59
     local cash=e.cash
     local order=Cart.order(p[3],{smokeslate=2},"cash")
     assert(Actions.apply(e,p[3],order)=="bought")
-    assert(e.pocket.smokeslate==2 and e.cash==cash-1600)
-    assert(Actions.apply(e,p[3],"use pocket smokeslate")=="used")
-    assert(e.pocket.smokeslate==1 and not e.effect)
+    assert(Kit.count(e.pocket,"smokeslate")==2 and e.cash==cash-1600)
+    assert(Actions.apply(e,p[3],"use "..Kit.at(e.pocket,"smokeslate"))=="used")
+    assert(Kit.count(e.pocket,"smokeslate")==1 and not e.effect)
     stand(p[1],p[2]-3)
     assert(Places.at(world,guest)~=p[3])
 end

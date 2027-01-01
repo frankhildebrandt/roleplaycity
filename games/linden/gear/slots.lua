@@ -1,0 +1,30 @@
+-- Decides which things a figure can show in its current position. Everything else stays in the inventory unseen.
+local Bags = require("games.linden.gear.bags")
+local Climbing = require("games.linden.climbing")
+local Goods = require("games.linden.gear.goods")
+local Slots = {}
+
+-- Positions in which neither a bag on the back nor one in the hand finds room.
+local function stowed(state)
+    return state.car or state.climb or state.bed or state.ragdoll or state.activity == Climbing.activity
+end
+
+-- A backrest, a diving tank or a mattress takes the place of the pack. The holster only makes way for lying down.
+function Slots.worn(state)
+    local gear = state.gear
+    if not gear or stowed(state) or state.depth then return nil, nil end
+    return not (state.sitting or state.tank) and gear.back or nil, gear.hip
+end
+
+-- Devices, crates and weapons need the hand first, and so does a pole, which counts as "raised". Bags that hang below the
+-- knee and long weapons have no room on a chair.
+function Slots.held(state, side, raised)
+    local gear = state.gear
+    local id = gear and gear[side]
+    if not id or stowed(state) or state.depth or state.carry then return end
+    if state.sitting and (Bags[id] or Goods(id).long) then return end
+    if state.device == 2 or side == "right" and (state.device or state.weapon) or raised then return end
+    return id
+end
+
+return Slots

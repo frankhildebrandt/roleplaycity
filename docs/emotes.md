@@ -2,7 +2,7 @@
 
 Mit **J** oder **RB** am Controller öffnest du die Auswahl. Die ersten zwölf Gesten dauern jeweils zwei Sekunden, einschließlich Anlauf und Ausklang. Erneutes Winken und Klatschen verlängert die laufende Bewegung im selben Takt. Bei einem Wechsel nehmen Arme, Kopf und Oberkörper ihren Schwung kurz mit und gehen in die nächste Geste über.
 
-Für **Tanzen** bleibst du mit freien Händen stehen. Wähle die breite Zeile unter den anderen Gesten mit der Maus oder drücke viermal nach unten und bestätige mit **Enter** oder **A**. Die Figur tanzt auf der Stelle, bis du losgehst, eine andere Aktion beginnst oder im selben Menü **Tanz beenden** bestätigst. Das geht auf jeder Tanzfläche und auch außerhalb der Clubs.
+**Tanzen** öffnet eine eigene Seite. Links stehen die Stile, rechts ihre Tänze. **↑ ↓** wählt aus, **← →** wechselt die Spalte, **Enter** oder **A** startet. **Esc**, **B** oder der Pfeil oben führen zurück zu den Gesten, **J** oder **RB** schließt das Menü. Bleib zum Tanzen mit freien Händen stehen. Die Figur tanzt auf der Stelle, bis du losgehst, **X** drückst oder eine andere Aktion beginnst. Während des Tanzens öffnet **J** direkt den laufenden Tanz. **Enter** beendet ihn, jeder andere Eintrag löst ihn ab.
 
 | ID | Geste | Ablauf |
 | --- | --- | --- |
@@ -18,7 +18,41 @@ Für **Tanzen** bleibst du mit freien Händen stehen. Wähle die breite Zeile un
 | 10 | Hände hoch | Die Finger spreizen sich. Die Arme steigen leicht versetzt über den Kopf, federn nach und sinken seitlich ab. |
 | 11 | Augen abschirmen | Die flache Hand steigt zur Stirn. Die Figur kneift die Augen zusammen, sucht den Horizont ab und senkt die Hand. |
 | 12 | Herz | Die Figur blickt kurz auf die Hände. Zeigefinger und Daumen bilden ein Herz, das sich nach vorn bewegt und dann öffnet. |
-| 13 | Tanzen | Ein Schritt nach rechts, links antippen, ein Schritt nach links, rechts antippen. Die Knie federn bei jedem Aufsetzen, die Arme schwingen abwechselnd hoch. |
+
+## Tänze
+
+Jeder Stil hat eine eigene Datei mit seinem Tempo und seinen Bewegungen. Das Tempo steht in Schlägen pro Minute in `tempo` und lässt sich später an Musik angleichen. Die Länge ist die Schleife in Schlägen.
+
+| Stil | Tempo | ID | Tanz | Länge | Ablauf |
+| --- | --- | --- | --- | --- | --- |
+| [Rock](../games/linden/character/animation/dances/rock.lua) | 126 | 14 | Headbangen | 4 | Kopf und Oberkörper fliegen auf jeden Schlag nach vorn. Eine Hand hält die Hörner hoch. |
+| | | 15 | Luftgitarre | 8 | Die rechte Hand schlägt an, die linke greift am Hals. Auf das Solo folgt die Rücklage. |
+| | | 16 | Pogo | 4 | Springen auf der Stelle, mit beiden Füßen auf jeden Schlag. Die Fäuste gehen mit. |
+| [Klassik](../games/linden/character/animation/dances/klassik.lua) | 90 | 17 | Walzer | 6 | Grundschritt im Dreivierteltakt, allein und in Tanzhaltung. |
+| | | 18 | Port de bras | 12 | Die Arme steigen rund vor dem Körper auf und öffnen sich über die Seite. |
+| | | 19 | Menuett | 12 | Zierliche Schritte zur Seite mit erhobener Hand, danach eine Verbeugung. |
+| [Hip-Hop](../games/linden/character/animation/dances/hiphop.lua) | 96 | 20 | Two-Step | 4 | Tief in den Knien, raus und ran. Die Unterarme schwingen vor dem Körper. |
+| | | 21 | Armwelle | 8 | Eine Welle läuft durch beide Arme und wieder zurück. |
+| | | 22 | Rocking | 4 | Schritt über Kreuz und zurück. Die Arme öffnen und kreuzen sich. |
+| [Techno](../games/linden/character/animation/dances/techno.lua) | 132 | 23 | Stampfen | 2 | Knie hoch und flach aufsetzen, auf jeden Schlag ein Fuß. Die Fäuste arbeiten gegen. |
+| | | 24 | Shuffle | 2 | Laufen auf der Stelle. Ein Knie kommt hoch, der andere Fuß huscht nach hinten. |
+| | | 25 | Hände in der Luft | 8 | Beide Arme oben, erst wiegend, dann im Takt pumpend. |
+| [Schlager](../games/linden/character/animation/dances/schlager.lua) | 120 | 13 | Wechselschritt | 4 | Seitschritt, antippen, zurück. Die Arme schwingen mit. |
+| | | 26 | Discofox | 6 | Zwei Schritte vor, antippen, zwei zurück, antippen. Die Hände führen vor dem Körper. |
+| | | 27 | Schunkeln | 8 | Wiegen wie eingehakt auf der Bank, danach viermal klatschen. |
+| | | 28 | Polonaise | 8 | Im Gleichschritt, die Hände auf den Schultern vor dir. Zum Schluss winkt ein Arm. |
+| [Poledance](../games/linden/character/animation/dances/pole.lua) | 90 | 38 | Umrunden | 12 | Mit langem Arm um die Stange gehen und sich nach außen lehnen. |
+| | | 39 | Drehschwung | 12 | Anlauf, das Schienbein an die Stange legen und im Schwung um sie kreisen. |
+| | | 40 | Klettern | 12 | In drei Zügen hinauf, oben einen Arm öffnen und wieder hinuntergleiten. |
+| [Gogo](../games/linden/character/animation/dances/gogo.lua) | 128 | 29 | Hüftschwung | 4 | Breiter Stand, die Hüfte weit zur Seite. Der Arm gegenüber zieht in die Länge. |
+| | | 30 | Kickschritt | 4 | Schritt und Kick im Wechsel, die Arme weit offen. |
+| | | 31 | Große Kreise | 8 | Ausfallschritte zur Seite mit großen Armkreisen, dann zweimal nach oben strecken. |
+| [Unbeholfen](../games/linden/character/animation/dances/awkward.lua) | 112 | 32 | Papa-Tanz | 4 | Daumen hoch, Ellenbogen raus, und der Kopf nickt etwas zu spät. |
+| | | 33 | Neben dem Takt | 8 | Klatscht daneben, schaut auf die Füße, verbessert sich und strahlt. |
+| | | 34 | Rasensprenger | 8 | Eine Hand am Hinterkopf, der andere Arm ruckt nach außen und schnurrt zurück. |
+| [Wippen](../games/linden/character/animation/dances/groove.lua) | 104 | 35 | Fußwippen | 8 | Die Fußspitze tippt mit, sonst bleibt alles ruhig. |
+| | | 36 | Kopfnicken | 8 | Der Kopf nickt im Takt, die Knie geben leicht nach. |
+| | | 37 | Schulterwippen | 4 | Die Schultern heben sich abwechselnd, das Gewicht wandert mit. |
 
 ## Beine im Sitzen
 
@@ -32,20 +66,82 @@ Unter **Sitzen** gibt es im selben Menü drei Haltungen. Die Wahl gilt sofort un
 
 Die Regel gilt für beide Körpertypen gleich. Im Auto, bei Tätigkeiten und ohne freien Platz vor dem Stuhl, etwa dicht am Tisch, sitzt die Figur aufrecht. [Crossing](../games/linden/character/animation/crossing.lua) entscheidet das und führt den Übergang. [Gait](../games/linden/character/gait.lua) stellt die Beine, [LapFit](../native/graphics/lap_fit.hpp) legt den [Rock](kleider.md) darüber.
 
+## Haltungen im Sitzen
+
+Setz dich zuerst mit **E**. Danach wechselst du die Haltung, ohne aufzustehen:
+
+- **Leertaste** oder **A** am Controller nimmt die nächste Haltung, die hier passt. Mit der **Umschalttaste** oder **RT** geht es zurück.
+- **J** oder **RB** und dann **Haltung** zeigt alle zur Auswahl. Gesperrte Einträge sind blass und nennen den Grund.
+
+Mit **E** oder **X** stehst du aus jeder Haltung auf. Beim nächsten Hinsetzen beginnst du wieder normal. Im Bett bietet dieselbe Seite die [Haltungen im Liegen](liegen.md#haltungen-im-liegen).
+
+| ID | Haltung | Braucht | Sonst |
+| --- | --- | --- | --- |
+| 4 | Zurückgelehnt, Beine ausgestreckt | Lehne und viel Platz nach vorn | 7 |
+| 5 | Vorgebeugt, Unterarme auf den Knien | Platz nach vorn | 13 |
+| 6 | Breitbeinig | Hose | 7 |
+| 7 | Knöchel überkreuzt | nichts | |
+| 8 | Fuß auf dem Knie | Platz nach vorn, Hose | 7 |
+| 9 | Beine zur Seite | Platz nach vorn | 7 |
+| 10 | Arm über der Lehne | freie Lehne neben dem Platz | 4 |
+| 11 | Schneidersitz | tiefe, breite Sitzfläche, Hose | 7 |
+| 12 | Knie angezogen | sehr tiefe Sitzfläche, Hose, freie Hände | 11 |
+| 13 | Zusammengesunken | nichts | |
+| 14 | Auf der Kante | nichts | |
+
+„Sonst“ nennt die Haltung, die die Figur zeigt, wenn etwas fehlt. So bleibt der Rock über den Beinen, auch wenn du dich im Sitzen umziehst. Kurze Röcke halten die Knie in allen übrigen Haltungen zusammen. Im Auto, an Arbeitsplätzen und bei Tätigkeiten gilt die vorhandene Haltung.
+
+Der [Katalog](../games/linden/postures/catalog.lua) beschreibt Namen und Bedarf. Die [Möbelmaße](../games/linden/postures/furniture.lua) und der freie Raum um den Platz ergeben, [was ein Sitz trägt](../games/linden/postures/support.lua). Die [Ziele für Rumpf, Beine und Hände](../games/linden/character/animation/settled/seats.lua) sind Daten. Eine [gemeinsame Überblendung](../games/linden/character/animation/settled/init.lua) führt von jeder Haltung in jede andere. Die Hände lösen sich zuerst und kommen zuletzt an, die Füße folgen nacheinander. Ein neuer Sitz braucht einen Eintrag in den Möbelmaßen, sonst schlägt `test postures` fehl.
+
+Die Nummer der Haltung reist im letzten Zeichen der [Übertragung](../games/linden/posture.lua), neben den drei gespeicherten Vorlieben 1 bis 3. Sitze verwenden 4 bis 31, Betten 32 bis 63. Im Spielstand steht sie nicht.
+
+Diese Aufnahmen dienten als Bewegungsreferenz. Im Spiel werden daraus keine Bilder oder Animationsdaten verwendet.
+
+- [Vorbeugen auf der Parkbank](https://mixkit.co/free-stock-video/a-man-sitting-in-a-park-bench-16087/): Kopf und Rumpf gehen ab etwa 12 s voraus, der Rücken rundet sich, die Unterarme landen auf den Oberschenkeln.
+- [Arm über die Lehne](https://mixkit.co/free-stock-video/man-sitting-alone-on-a-bench-25896/): Bei 6,1 s steigt zuerst der Ellbogen. Die Hand führt bei 6,5 s über die Lehne und liegt ab 7,6 s.
+- [Zurückfallen auf dem Sofa](https://mixkit.co/free-stock-video/man-sitting-on-the-sofa-and-looking-at-the-camera-41328/): Die Hände lösen sich bei 3,2 s, der Rumpf erreicht die Lehne bei 4,7 s, zuletzt landen die Hände.
+- [Knöchel auf dem Knie](https://mixkit.co/free-stock-video/exhausted-young-woman-sitting-in-the-subway-listening-music-46712/): Die Hand liegt auf dem Schienbein.
+- [Ausgestreckte Beine im Sessel](https://mixkit.co/free-stock-video/elderly-woman-sitting-in-a-chair-staring-out-the-window-48751/): Die Knöchel liegen übereinander, der Rumpf ruht an der Lehne.
+- [Schneidersitz](https://mixkit.co/free-stock-video/young-man-does-yoga-stretches-sitting-on-his-bed-48400/) und [Beine zur Seite](https://mixkit.co/free-stock-video/two-young-women-gossip-in-pajamas-on-sofa-12822/): Die Hände liegen auf Knien und Schienbeinen, rechts auf dem Sofa neigen sich beide Unterschenkel gemeinsam.
+- [Angezogene Knie](https://mixkit.co/free-stock-video/upset-woman-sitting-on-the-floor-4500/): Beide Arme umfassen die Schienbeine, der Rücken ist rund.
+- [Zusammengesunken](https://mixkit.co/free-stock-video/upset-girl-sitting-on-her-bed-11645/) und [auf der Kante](https://mixkit.co/free-stock-video/nervous-man-sits-on-park-bench-waiting-12837/): Der Kopf hängt vor den Schultern. Auf der Kante bleibt der Rücken frei, die Hände liegen zusammen.
+
+Für die Wechsel in den Schneidersitz, zu angezogenen Knien und zu seitlich geneigten Beinen fand sich keine Aufnahme mit ganzem Körper. Diese Wege sind aus den Endhaltungen abgeleitet.
+
+## Bereiche im Menü
+
+Ein [Bereich](../games/linden/gestures/area/init.lua) ist eine Seite hinter einer Schaltfläche der Gesten. Er trägt bis zu neun Gruppen mit je sieben Einträgen. Mehrere Bereiche teilen sich eine Zeile. Ein neuer Bereich ist eine Tabelle wie [Tanzen](../games/linden/gestures/dances.lua) und ein Eintrag in `areas` im [Katalog](../games/linden/gestures/catalog.lua), dazu ein Symbol am Ende von [icons.lua](../games/linden/gestures/icons.lua). Der Kopf von `Area` beschreibt alle Felder. Mit `current` markiert ein Bereich, was gerade gilt, mit `refuse` nennt er den Grund, warum etwas hier nicht geht. Mit `view` zeigt er je nach Lage der Figur eine andere Seite, wie bei den [Haltungen](../games/linden/gestures/poses.lua).
+
 ## Zusammenspiel
 
 Ein Handy belegt die rechte Hand. Einhändige Gesten wechseln nach links. Beim Schulterzucken und bei „Hände hoch“ bewegt sich nur der freie Arm. Für Herz und Klatschen müssen beide Hände frei sein. Beim Tablet oder beim Tragen bleiben Kopf und Mimik aktiv. Im Sitzen und beim Gehen fällt die Verbeugung kleiner aus.
 
 Die [Gesten](../games/linden/character/animation/emotes.lua) verwenden die Restzeit in `state.wave`. Die [lokale Uhr](../games/linden/character/animation/performance.lua) läuft zwischen den Nachrichten weiter. Ein neu sichtbarer Spieler zeigt sofort die aktuelle Phase. Trifft eine kurze Geste bei einer bereits sichtbaren Figur spät ein, überlappen sich Anheben und Absenken.
 
-Der [Step-Touch](../games/linden/character/animation/step_touch.lua) wiederholt vier Schläge in zwei Sekunden, also 120 BPM. Ein Fuß bleibt immer am Boden. Beim Beenden im Stand kehren die Füße nacheinander an ihre Ausgangspunkte zurück. Die [Übertragung](../games/linden/posture.lua) verwendet eine bisher ungenutzte Kombination von Geste und Handzeit. Ältere Clients zeigen Klatschen. Die IDs 1 bis 12 bleiben unverändert. Der Tanz wird beim Ausloggen nicht gespeichert.
+Jeder Tanz ist eine Beschreibung aus Schritten, Armzielen und einer Funktion für den Körper. [Routine](../games/linden/character/animation/dances/routine.lua) macht daraus eine Schleife im Tempo des Stils. [Footwork](../games/linden/character/animation/footwork.lua) setzt die Füße für alle Tänze. Ein belasteter Ballen bleibt auf seiner Stelle, auch wenn sich der Fuß darüber dreht oder die Ferse hebt. Beim Einstieg, beim Wechsel und beim Beenden gehen die Füße nacheinander aus ihrem letzten Abdruck weiter. An Kanten tanzt die Figur auf den alten Abdrücken und hebt immer nur einen Fuß knapp an. Unter Rock oder Kleid geht ein hoher Fuß nach hinten, damit das Knie den Stoff nicht durchstößt. Die IDs 1 bis 12 gehören den kurzen Gesten, 13 bis 96 den Tänzen. Die [Übertragung](../games/linden/posture.lua) nutzt dafür Handzeiten, die während einer Geste nie vorkommen. Ältere Clients lesen sie als kurze Geste. Der Tanz wird beim Ausloggen nicht gespeichert.
+
+Alle Tänze folgen der Uhr der Welt. `state.wave` zählt bei ihnen nicht die Restzeit einer Geste, sondern von 2 bis 0 einen Durchlauf der Schleife. Wer denselben Tanz später beginnt, steigt im selben Takt ein.
+
+Ein neuer Tanz ist ein Eintrag in der Datei seines Stils mit der nächsten freien ID. Eine vergebene ID ändert sich nie. `Routine.new` beschreibt die Felder. Gemeinsame Armziele stehen in [arms.lua](../games/linden/character/animation/dances/arms.lua).
+
+## An der Stange
+
+Poledance geht nur an einer Stange in Reichweite, derzeit an den beiden auf der Bühne der Ruby Rooms. [Poles](../games/linden/poles.lua) kennt ihre Plätze. Jede Stange trägt eine Person. Das Menü nennt den Weg dorthin oder sagt, dass die Stange besetzt ist. Der Server prüft beides noch einmal.
+
+Auf dem Server bleibt die Figur auf ihrem Platz neben der Stange stehen. Nur das sichtbare Skelett geht, kreist und klettert. Kollision und Position ändern sich nicht, und nach dem Tanz kehrt die Figur an ihren Platz zurück. In der Ich-Ansicht bleibt auch der Blick dort und steigt beim Klettern mit. Die Schleife beginnt mit dem nächstgelegenen Schlag der Weltuhr statt mitten im Ablauf. Zwei Personen an zwei Stangen tanzen deshalb auf demselben Schlag, aber nicht unbedingt an derselben Stelle der Schleife.
+
+[Path](../games/linden/character/animation/pole/path.lua) beschreibt Weg, Griffe und Tritte. [Pole](../games/linden/character/animation/pole/init.lua) legt sie über die stehende Figur und führt den Hin- und Rückweg. [Hand](../games/linden/character/animation/pole/hand.lua) schließt die Hand um die Stange.
 
 Für jede Armbewegung gibt es [eigene Ziele](../games/linden/character/animation/emote_poses.lua) für Anlauf, Hauptbewegung und Rückweg. Der [Armverlauf](../games/linden/character/animation/emote_path.lua) berücksichtigt die Handlänge und den zusätzlichen Bauchüberstand `frame.belly` in Metern. Die Ziele werden für beide Skelette vorberechnet. Die Anpassung an die Figur ersetzt keine Kollisionserkennung für einzelne Kleidungsstücke.
 
 ## Prüfen
 
 - `test crossing` prüft Regel, Übergang und Speicherung der Sitzhaltung. `check3d skirts` misst den Rock über den gekreuzten Beinen.
+- `test postures` prüft Möbel, Ausweichhaltungen, Übertragung und Aufstehen. `test postures_motion` und `test postures_lying` messen auf beiden Skeletten Wege, Sohlen, Spätbeitritt und Röcke. `test postures_dance` wechselt aus jeder Haltung in einen Tanz und zurück, ohne Ruck an Gelenken oder Kamera. `check3d gestures` rendert auch die Seite **Haltung**.
 - `test gestures` prüft die Auswahl, die [Netzwerkzeit](../tests/emote_clock.lua), [Gelenkwege und Fingerkontakt](../tests/emote_motion.lua) und [Abbrüche und Wechsel](../tests/emote_transitions.lua). Der [Posentest](../tests/dance_pose.lua) misst den Tanz auf beiden Skeletten bei 30, 60 und 120 Bildern pro Sekunde.
+- `test dances` misst jeden Tanz auf beiden Körpern, in drei Größen, flach und auf Absätzen: rutschende Füße, Bodenkontakt, Gleichgewicht, Hände im Körper, Sprünge, Wechsel, später Einstieg, Kanten und Weggehen.
+- `test pole_dance` prüft Belegung, Takt, Griff, Abstand zur Stange und alle Übergänge.
+- `check3d dances` zeichnet für jeden Tanz einen Bogen unter `build/dances/`, `check3d dances rock` oder `check3d dances 20` nur einen Teil davon. Mit `back=pack left=suitcase right=coffee` tragen die Figuren diese Dinge.
 - `luajit tests/dance.lua` prüft Gesten-IDs, Übertragung, Sperren und die Spielstände der Versionen 1 bis 8.
 - `check3d gestures emotes` rendert ohne sichtbares Fenster unter `build/emotes/` für jede Geste zwölf Zeitpunkte aus vier Perspektiven und Körperformen. `check3d gestures emotes 7` beschränkt die Ausgabe auf die Verbeugung.
 - `check3d gestures emotes wechsel` zeigt nach dem fünften Bild von oben nach unten den Wechsel vom Winken zum Zeigen, den Abbruch von „Hände hoch“, den Wechsel vom Klatschen zum Herz und den Griff zum Telefon beim Abschirmen der Augen.

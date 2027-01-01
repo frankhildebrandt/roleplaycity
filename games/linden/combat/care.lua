@@ -1,14 +1,5 @@
-local Goods = require("games.linden.economy.goods")
 -- Bandages and salve from the pharmacy. Like the wounds themselves, a treatment ends with the connection.
 local Care = {}
-
--- The remedy an inventory action would use up, or nil for every other article.
-function Care.remedy(player, action)
-    local key = action:match("^quick ([1-8])$")
-    local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
-    local good = id and Goods[id]
-    return good and good.care
-end
 
 -- Nobody wastes a remedy on healthy skin or on top of another one.
 function Care.refuse(player)

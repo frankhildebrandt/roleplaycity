@@ -1,4 +1,5 @@
 local Actions = require("games.linden.economy.actions")
+local Carried = require("games.linden.economy.carried")
 local Gamepad = require("games.linden.gamepad")
 local Goods = require("games.linden.economy.goods")
 local Slots = require("games.linden.economy.slots")
@@ -9,6 +10,7 @@ local mint, soft, amber = 0x98e7c9, 0xacc5c8, 0xffc288
 local notes = {
     empty = "Freie Taste · Mit I und B belegen", missing = "Nicht in den Taschen",
     active = "Wirkung aktiv · Im Inventar prüfen", busy = "Gerade nicht möglich",
+    hands = "Hände voll · Erst etwas ablegen",
     satisfied = "Kein Bedarf · Artikel behalten", error = "Speichern fehlgeschlagen",
     changed = "Bestand aktualisiert · Erneut wählen", used = "Benutzt",
     drawn = "In der Hand · Rechte Maustaste heben, linke angreifen", holstered = "Weggesteckt",
@@ -26,11 +28,17 @@ function Hotbar.row(state, x, y, width, height, gap)
         local id = state and state.quick[i]
         local left = x + (i-1)*step
         cells[i] = {
-            kind = "quick", slot = i, id = id, count = id and Slots.count(state, id),
+            kind = "quick", slot = i, id = id, count = id and Carried.count(state, id),
             x = left, y = y, w = step-gap, h = height, cx = left+(step-gap)/2, cy = y+height/2,
         }
     end
     return cells
+end
+
+-- Whether this is the thing the cursor is carrying away.
+function Hotbar.source(ui, r)
+    local source = ui.drag and ui.drag.moved and ui.drag.source
+    return source and source.kind == r.kind and source.slot == r.slot and source.key == r.key
 end
 
 function Hotbar.draw(fonts, r, selected)

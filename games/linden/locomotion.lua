@@ -22,7 +22,7 @@ end
 -- One authoritative speed for movement, contacts, footsteps and remote animation alike.
 return function(world, player, move, dt, radius)
     local state = player.state
-    Acts.tick(player, dt, move)
+    Acts.tick(player, dt, move, world.time)
     if state.depth then return Dive.swim(world, player, move, dt, radius) end
     if state.air then Breath.recover(state, dt) end
     if player.climbing then return Climbing.step(world, player, dt) end

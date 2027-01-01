@@ -14,13 +14,15 @@ function Pawn.open(here)
     return Places[here] ~= nil and Places[here].pawn == true
 end
 
-function Pawn.sell(e, here, bag, id, slot)
+-- Nobody sells the content of a bag by accident.
+function Pawn.sell(e, here, bag, slot)
     if not Pawn.open(here) then return "far" end
-    if bag ~= "pocket" and bag ~= "pack" or not Goods[id] then return "invalid" end
-    if not e[bag] or not e[bag][id] then return "missing" end
-    local price = Pawn.price(id)
+    local thing = bag.slots[slot]
+    if not thing then return "missing" end
+    if thing.slots and next(thing.slots) then return "filled" end
+    local price = Pawn.price(thing.id)
     if e.cash + price > Money.limit then return "limit" end
-    if not Bags.take(e, bag, id, slot) then return "missing" end
+    Bags.take(bag, slot, true)
     e.cash = e.cash + price
     return "sold"
 end

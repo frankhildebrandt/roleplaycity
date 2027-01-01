@@ -1,3 +1,4 @@
+local Kit = require("tests.luggage")
 local Closet = require("games.linden.closet")
 local Economy = require("games.linden.economy.record")
 local Game = require("games.linden")
@@ -30,8 +31,8 @@ local function upgrade(look, duty)
     local player = Game.spawn(1, "Mika")
     player.created, player.characterName, player.characterAge = true, "Mika West", 33
     player.state.look, player.state.duty, player.state.walk = Look.encode(look), duty, 4
-    player.economy.cash, player.economy.bank, player.economy.pocket = 1234, 56789, {apple = 2}
-    player.economy.pack = {water = 1}
+    player.economy.cash, player.economy.bank, player.economy.pocket = 1234, 56789, Kit.fill("pocket", {apple = 2})
+    Kit.pack(player.economy, {water = 1})
     player.ink = Ink.encode({Ink.default()})
     local current = assert(Game.profile.encode(player))
     for version = 1, 6 do

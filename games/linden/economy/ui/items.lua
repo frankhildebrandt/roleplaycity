@@ -1,9 +1,15 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
+local Luggage = require("games.linden.economy.luggage")
 local Space = require("games.linden.economy.space")
 local Items = {}
 
+local function kilos(grams)
+    return (("%.1f"):format(grams / 1000):gsub("%.0$", ""):gsub("%.", ","))
+end
+
 function Items.describe(good)
+    if good.rank then return ("%d Felder · trägt %s kg"):format(good.columns * good.rows, kilos(good.load)) end
     if good.seconds then
         local speed = ("%.2f"):format(good.speed):gsub("%.", ",")
         return ("%s · %d s · bis %s m/s"):format(good.kind, good.seconds, speed)
@@ -16,10 +22,17 @@ function Items.describe(good)
     return table.concat(text, " · ")
 end
 
-function Items.capacity(kind, bag)
-    local grams = Bags.load(bag)
-    local limit = Bags[kind]
-    return ("%d/%d Felder · %d/%d g"):format(Space.area(bag), 2*limit.columns, grams, limit.grams)
+function Items.capacity(bag)
+    return ("%d / %d Felder · %s / %s kg"):format(Space.used(bag), Space.count(bag), kilos(Bags.load(bag)),
+        kilos(Luggage[bag.id].load))
+end
+
+-- Size and weight of a thing with everything inside.
+function Items.measure(r)
+    local good = Goods[r.id]
+    local grams = r.thing and Bags.weight(r.thing) or r.count * good.grams
+    local text = ("%d × %d · %s"):format(good.w, good.h, grams < 1000 and grams .. " g" or kilos(grams) .. " kg")
+    return r.count > 1 and r.count .. " Stück · " .. text or text
 end
 
 function Items.keys(ui)
@@ -27,10 +40,11 @@ function Items.keys(ui)
     if not ui.state.locker then
         ui:add("Keine Schlüssel", "Dein Schlüsselbund ist leer.")
     elseif ui.here == "motel" then
-        ui:add("Fachschlüssel", Items.capacity("locker", ui.state.locker), "Aufschließen", function()
+        ui:add("Fachschlüssel", Items.capacity(ui.state.locker), "Aufschließen", function()
             ui:select(1)
+            ui.container = "locker"
         end, "locker")
-        ui.hint = "Ziehe Stapel zwischen deinen Taschen und dem Schließfach."
+        ui.hint = "Ziehe Gegenstände und ganze Taschen zwischen dir und dem Schließfach."
     else
         ui:add("Fachschlüssel", "Motel Strandläufer · Rezeption", "Am Bund", function()
             ui:open("guide", "motel")
@@ -39,8 +53,8 @@ function Items.keys(ui)
     end
 end
 
-function Items.use(ui, kind, id, slot)
-    local action = kind .. " " .. id .. (slot and " " .. slot or "")
+function Items.use(ui, kind, slot, id)
+    local action = kind .. " " .. slot
     if Goods[id].seconds and ui.state.remaining > ui.elapsed then
         return ui:open("risk", {action = action, id = id})
     end

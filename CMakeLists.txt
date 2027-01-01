@@ -243,12 +243,12 @@ foreach(suite world seating streaming island klint klint_beach klint_tides klint
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures
+              hair_motion wetness prop_catalog gestures dances pole_dance
               avenue_crowns sea swell gardens alleys influence combat summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit skin_photos workwear
               stege swimwear diving
-              mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
+              mascots skirts crossing postures postures_motion postures_lying postures_dance belts harness gear gear_poses armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces vertex_paint inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden lindwurm

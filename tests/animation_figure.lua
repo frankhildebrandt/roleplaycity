@@ -1,3 +1,4 @@
+local Emotes = require("games.linden.character.animation.emotes")
 local Motion = require("games.linden.character.motion")
 local Figure = {}
 Figure.__index = Figure
@@ -23,13 +24,20 @@ function Figure:apply(dt)
     self.ground = self.motion.root.ground + (self.player.lift or 0)
 end
 
+-- A dance counts down two seconds over every pass of its loop.
+local function countdown(state, dt)
+    local emote = Emotes[state.emote or 1]
+    if state.wave == 0 or not emote.sustain then return math.max(0, state.wave - dt) end
+    return 2 - (2 - state.wave + 2 * dt / emote.period) % 2
+end
+
 -- Walk along the heading at the current speed. The countdown of a gesture runs as on the server.
 function Figure:step(dt)
     local player = self.player
     local travel, state = player.speed * dt, player.state
     player.distance = player.distance + travel
     player.x, player.z = player.x - sin(player.yaw) * travel, player.z - cos(player.yaw) * travel
-    state.wave = math.max(0, state.wave - dt)
+    state.wave = countdown(state, dt)
     self:apply(dt)
 end
 

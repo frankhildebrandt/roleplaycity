@@ -31,6 +31,21 @@ function Sessions:savePair(a, b)
     return true
 end
 
+-- Something moved between a character and the world. Both sides reach the disk together or not at all.
+function Sessions:saveWith(player, name, data)
+    local record = self.codec.encode(player)
+    if not record or not self.saved[player.name] or not self.store.writePair
+        or not self.store:writePair(player.name, record, name, data) then return false end
+    self.saved[player.name] = record
+    return true
+end
+
+-- The first save turns an older record into the current format. A server of that version can only read the copy.
+local function secured(self, name, data)
+    local label = data and self.codec.former and self.codec.former(data)
+    return not label or not self.store.keep or self.store:keep(name, label, data)
+end
+
 -- Reserve one session per exact pseudonym, including on an explicitly enabled local server.
 function Sessions:join(sim, player)
     local name = player.name
@@ -38,7 +53,7 @@ function Sessions:join(sim, player)
     local data, err = self.pending[name]
     if not data then data, err = self.store:read(name) end
     if err or (data and not self.codec.restore(sim.world, player, sim.players, data, sim.game.radius))
-        or (self.codec.attach and not self.codec.attach(player, self.store)) then
+        or (self.codec.attach and not self.codec.attach(player, self.store)) or not secured(self, name, data) then
         io.stderr:write("Could not load character profile\n")
         return false
     end

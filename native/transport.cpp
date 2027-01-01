@@ -16,7 +16,7 @@ constexpr int channels = 3;
 // Movement expires independently after 15 simulation ticks.
 constexpr enet_uint32 retryMinimumMs = 8000;
 constexpr enet_uint32 retryMaximumMs = 12000;
-constexpr size_t maxPacketBytes = 16 * 1024;
+constexpr size_t maxPacketBytes = 64 * 1024;
 using Event = std::tuple<std::string, int, int, std::string>;
 // Bytes and datagrams sent, the same received, then round trip and its mean deviation in milliseconds.
 using Traffic = std::tuple<uint32_t, uint32_t, uint32_t, uint32_t, std::optional<uint32_t>, std::optional<uint32_t>>;

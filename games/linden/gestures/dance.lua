@@ -1,5 +1,16 @@
 local hurt = require("games.linden.influence.catalog").hurt.index
-local Dance = {id = 13}
+
+-- A dance is a gesture that loops. The gestures end at twelve, the dances may fill the range up to the last ID.
+local Dance = {first = 13, last = 96}
+
+function Dance.is(emote)
+    return emote ~= nil and emote >= Dance.first
+end
+
+-- The dance a player performs at the moment.
+function Dance.current(state)
+    return Dance.is(state.emote) and (state.wave or 0) > 0 and state.emote or nil
+end
 
 -- A step needs both hands and both feet. Check the same conditions at selection and throughout the dance.
 function Dance.available(player, move)

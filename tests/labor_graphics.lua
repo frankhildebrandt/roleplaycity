@@ -145,7 +145,7 @@ run(2,"vending")
 shop.press(inventory, inventory:layout().review)
 shop.press(inventory, inventory:layout().cash)
 inventory:sync(menu)
-assert(ui.me.economy.cash == cash - 800 and inventory.state.pocket.smokespindle == 1)
+assert(ui.me.economy.cash == cash - 800 and require("tests.luggage").count(inventory.state.pocket, "smokespindle") == 1)
 inventory:select(1)
 run(2,"purchase")
 ui.admin.menu = nil

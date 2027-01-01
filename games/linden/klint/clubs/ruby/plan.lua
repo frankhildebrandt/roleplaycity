@@ -12,6 +12,7 @@ local stage,runway = Plan.stage,Plan.runway
 local front = stage.z+stage.d/2
 local neck = runway.z-math.sqrt(runway.tip^2-runway.half^2)
 Plan.front,Plan.neck,Plan.tread = front,neck,0.3
+Plan.poles = {{runway.x,runway.z},{stage.x,-15.6}}
 
 -- Each partition gives its centre, width, depth, height and lower edge.
 Plan.walls = {

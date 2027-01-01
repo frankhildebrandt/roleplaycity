@@ -15,14 +15,14 @@ local function counter(id, x, z, label, stock)
 end
 
 counter("cafe", .88, -7.52, "Kasse am Lindenkai", {"pastry", "coffee", "water"})
-counter("shop", 3.94, -1.886, "Kasse rechts · Bankservice", {"water", "apple", "bread", "pack"})
+counter("shop", 3.94, -1.886, "Kasse rechts · Bankservice", {"water", "apple", "bread", "pack", "shopping"})
 counter("restaurant", -2.52, -2.04, "Empfang links", {"stew", "water", "coffee"})
-counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer"})
+counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer", "food"})
 counter("lindwurm", -4.35, -4.35, "Theke vor der Schubladenwand", {"bandage", "salve", "water"})
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
-counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
+counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack", "shopping"})
 counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
 for _, file in ipairs({"stores", "community.stores", "gateway.stores"}) do
     for _, site in ipairs(require("games.linden.klint." .. file)) do

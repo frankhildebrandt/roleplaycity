@@ -15,7 +15,7 @@
 #include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
-#include "strap_bed.hpp"
+#include "strap_job.hpp"
 #include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
@@ -69,6 +69,16 @@ bool endsAtKnee(const std::vector<float>& positions, const std::vector<float>& u
     for (size_t i = 0; i < uv.size(); i += 2)
         if (uv[i] < -0.75f && positions[i / 2 * 3 + 1] < -uv[i + 1] - 0.04f) return false;
     return true;
+}
+
+// Half the width of a skirt where a bag hangs beside it, from the lowered hand down to below the knee.
+float besideThigh(const std::vector<float>& positions, float hip) {
+    float width = 0;
+    for (size_t i = 0; i < positions.size(); i += 3) {
+        const float drop = hip - positions[i + 1];
+        if (drop > 0.14f && drop < 0.46f && std::abs(positions[i + 2]) < 0.16f) width = std::max(width, std::abs(positions[i]));
+    }
+    return width;
 }
 
 // The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh. The next two
@@ -237,6 +247,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
             if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
                                                           indices);
             aboveKnee = endsAtKnee(positions, uv);
+            skirtWidth = besideThigh(positions, hip);
             layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
         }
     }
@@ -267,7 +278,12 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
-    if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
+    if (fit.straps && !fit.straps->started()) {
+        fit.straps->start(fit.bed->shared_from_this(), {std::move(positions), std::move(normals)}, std::move(neutral), std::move(uv));
+        return;
+    }
+    if (fit.straps) std::tie(positions, normals) = fit.straps->points();
+    else if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
     // A lining only projects its silhouette. A harness needs the silhouette and the drawable mesh.
     if (fit.projectionOnly || fit.silhouette) {
         outer.arm.reserve(weights.size() / 4);

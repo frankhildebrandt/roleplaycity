@@ -1,3 +1,4 @@
+local Carried = require("games.linden.economy.carried")
 local Codec = require("games.linden.combat.codec")
 local Slots = require("games.linden.economy.slots")
 local Target = require("games.linden.combat.target")
@@ -6,8 +7,14 @@ local Wounds = require("games.linden.combat.wounds")
 local Combat = {strike = 6, patience = 1}
 local max, min, pi = math.max, math.min, math.pi
 
-local function carried(e, id)
-    return e.pocket[id] or e.pack and e.pack[id]
+-- Look for the weapon and for free hands again only after something has changed hands.
+local function held(player, weapon)
+    local e = player.economy
+    if player.armedWith ~= e or player.armed ~= weapon then
+        player.armedWith, player.armed = e, weapon
+        player.held = Carried.find(e, weapon.id) and Carried.free(e, weapon.id)
+    end
+    return player.held
 end
 
 -- Both hands and a firm stand are needed. Attacks and flinching do not take the weapon away.
@@ -30,11 +37,12 @@ end
 function Combat.toggle(player, id)
     local weapon = Weapons[id]
     if not weapon then return end
-    if not carried(player.economy, id) then return "missing" end
+    if not Carried.find(player.economy, id) then return "missing" end
     if not ready(player) then return "busy" end
+    if not Carried.free(player.economy, id) then return "hands" end
     local drawn = player.state.weapon ~= weapon.index
     holster(player)
-    if drawn then player.state.weapon = weapon.index end
+    if drawn then player.state.weapon, player.armed = weapon.index, nil end
     return drawn and "drawn" or "holstered"
 end
 
@@ -44,7 +52,7 @@ function Combat.following(player)
     local passed = not drawn
     for key = 1, Slots.keys do
         local weapon = Weapons[e.quick[key]]
-        if passed and weapon and carried(e, weapon.id) then return key end
+        if passed and weapon and Carried.find(e, weapon.id) then return key end
         passed = passed or weapon ~= nil and weapon.index == drawn
     end
 end
@@ -123,7 +131,7 @@ end
 function Combat.step(exchange, player, dt)
     local weapon = Weapons[player.state.weapon]
     if not weapon then return end
-    if not ready(player) or not carried(player.economy, weapon.id) then return holster(player) end
+    if not ready(player) or not held(player, weapon) then return holster(player) end
     if player.aimed and exchange.sim.tick - player.aimed > 60 * Combat.patience then lower(player) end
     if player.attack then advance(exchange, player, dt) end
     if player.facing then face(player, dt) end

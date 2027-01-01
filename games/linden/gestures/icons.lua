@@ -148,4 +148,17 @@ local function dance(c, accent)
     stroke(9, 6, 13, 6, 1.8, accent)
 end
 
-return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart, dance}
+local function seat(c, accent)
+    circle(-1, -10.5, 3.2, c)
+    stroke(-3, -4, -4, 3.5, 5.3, c)
+    stroke(-4, 4, 5, 3, 4, c)
+    stroke(5, 3, 7, 11.5, 3.4, c)
+    stroke(7, 11.5, 10, 11.5, 2.8, c)
+    stroke(-1, -4, 4, -0.5, 2.8, c)
+    stroke(-9.5, -6, -8.5, 8.5, 2.2, accent)
+    stroke(-8.5, 8.5, 2, 8.5, 2.2, accent)
+    stroke(-8, 9, -8, 13, 2.2, accent)
+    stroke(1.5, 9, 1.5, 13, 2.2, accent)
+end
+
+return {wave, nod, shake, like, point, shrug, bow, salute, clap, handsUp, shade, heart, dance, seat}
