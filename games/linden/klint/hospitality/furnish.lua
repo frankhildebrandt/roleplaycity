@@ -9,7 +9,7 @@ function layouts.pier(site)
     Seats.bistro(site,-3.54,-2.33)
     for _,z in ipairs({-2,-5.42,-8.71}) do Seats.bistro(site,3.8,z) end
     site:place("klint_bild_reede",{x=-6.93,z=-3.37,lift=1.59,yaw=90})
-    site:place("speisekarte",{x=3.96,z=-11.94,lift=1.37})
+    site:place("klint_bild_horizont",{x=3.96,z=-11.97,lift=1.5})
     site:place("kneipe_rettungsring",{x=6.93,z=-5.37,lift=1.52,yaw=-90})
 end
 
@@ -20,7 +20,7 @@ function layouts.lowell(site)
         Seats.booth(site,4.78,z)
         site:place("kneipe_teppich",{x=4.78,z=z,lift=0.019,yaw=90})
     end
-    site:place("kneipe_getraenkekarte",{x=-6.93,z=-5.12,lift=1.69,yaw=90})
+    site:place("klint_bild_nacht",{x=-6.96,z=-5.25,lift=1.27,yaw=90,scale=0.95})
 end
 
 function layouts.sideb(site)

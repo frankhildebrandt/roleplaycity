@@ -40,6 +40,8 @@ function Interior.draw(k,p)
         k:box(side*7.02,1.87,-6,0.054,3.76,12,wall)
         k:box(side*6.974,0.55,-6,0.074,1.1,12,M.planks+p.brand.color)
         k:box(side*6.948,1.1,-6,0.09,0.047,12,p.brand.ink)
+        k:box(side*3.98,0.55,-11.975,5.94,1.1,0.05,M.planks+p.brand.color)
+        k:box(side*3.98,1.1,-11.966,5.94,0.047,0.068,p.brand.ink)
     end
     for i=1,4 do k:box(0,3.67,1-i*3,14,0.16,0.15,M.planks+p.brand.color) end
     if k.detail==0 then details(k,p) end
