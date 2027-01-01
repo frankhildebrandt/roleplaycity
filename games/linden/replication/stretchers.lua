@@ -1,4 +1,4 @@
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 -- Stretchers change rarely, so every change travels as one reliable line. Where a moving one is follows from its pusher or
 -- its ambulance, see aid/litter/track.lua.
 local Stretchers = {}
@@ -30,7 +30,7 @@ end
 -- A line the receivers would refuse stays out, since it would take all others along.
 local function add(rows, id, litter)
     local text = row(id, litter)
-    if read(text) then rows[#rows+1] = text else Faults.tell(litter or rows, "stretcher " .. id, "place") end
+    if read(text) then rows[#rows+1] = text else Corrections.tell(litter or rows, "stretcher " .. id, "place") end
 end
 
 local function packets(rows)

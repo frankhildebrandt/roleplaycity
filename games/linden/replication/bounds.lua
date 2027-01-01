@@ -1,5 +1,5 @@
 local Fleet = require("games.linden.admin.fleet")
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 local heading = require("engine.bounds").heading
 local Pose = require("games.linden.replication.pose")
 local profiles = require("games.linden.vehicles.power.profiles")
@@ -80,7 +80,7 @@ local function mend(object, last, edge)
     if not owned(copy.held) then copy.held = nil end
     if object.yaw then car(copy, last, Bounds.engine(object.id, object.kind)) else body(copy, last) end
     for key, value in pairs(before) do
-        if copy[key] ~= value then Faults.tell(object, (object.yaw and "car " or "object ") .. object.id, key, value) end
+        if copy[key] ~= value then Corrections.tell(object, (object.yaw and "car " or "object ") .. object.id, key, value) end
     end
     copy.id = object.id
     return copy

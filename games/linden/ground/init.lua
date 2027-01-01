@@ -1,4 +1,4 @@
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 local Bags = require("games.linden.economy.bags")
 local Cells = require("games.linden.ground.cells")
 local Keys = require("games.linden.economy.keys")
@@ -92,7 +92,7 @@ function Ground:book(player, draft, key, spot, bag)
     if bag and not cell[key] and Cells.full(cell) then return "crowded" end
     local line = bag and Cells.line(spot, bag)
     if line and not Cells.readable(line) then
-        Faults.tell(player, "player " .. player.id, "the place of a bag", spot.yaw)
+        Corrections.tell(player, "player " .. player.id, "the place of a bag", spot.yaw)
         return "error"
     end
     local data = Cells.encode(cell, key, line)

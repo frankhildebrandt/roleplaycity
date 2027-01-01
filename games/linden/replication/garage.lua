@@ -1,4 +1,4 @@
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 local symbols = require("games.linden.symbols")
 local Tuning = require("games.linden.vehicles.tuning")
 local Condition = require("games.linden.replication.condition")
@@ -30,7 +30,7 @@ end
 -- Use the value only if the receivers accept it, since one refused car takes its whole packet along.
 local function checked(car, field, value, valid, otherwise)
     if valid then return value end
-    Faults.tell(car, "car " .. car.id, field, value)
+    Corrections.tell(car, "car " .. car.id, field, value)
     return otherwise
 end
 

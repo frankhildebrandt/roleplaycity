@@ -1,13 +1,13 @@
 local Bounds = require("engine.bounds")
 local Delta = require("engine.delta")
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 -- The last check before a person goes out to everybody in sight. One bad value would otherwise cost all of them the
 -- whole snapshot and after five seconds the connection.
 local Outgoing = {}
 local round = Delta.quantize
 
 local function tell(p, field, value)
-    Faults.tell(p, "player " .. p.id, field, value)
+    Corrections.tell(p, "player " .. p.id, field, value)
 end
 
 local function clamp(value, low, high)

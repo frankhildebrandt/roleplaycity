@@ -1,12 +1,12 @@
-local Faults = require("engine.faults")
+local Corrections = require("engine.corrections")
 local Game = require("games.linden")
 local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 local Snapshots = require("engine.snapshots")
 
 local nan, endless = 0 / 0, math.huge
-local lines, write = {}, Faults.write
-Faults.write = function(text) lines[#lines + 1] = text end
+local lines, write = {}, Corrections.write
+Corrections.write = function(text) lines[#lines + 1] = text end
 
 -- A witness watches somebody whose values go wrong between two snapshots. Enough ticks pass for an idle one as well.
 local function scene()
@@ -197,4 +197,4 @@ objects()
 helm()
 stretchers()
 bags()
-Faults.write = write
+Corrections.write = write
