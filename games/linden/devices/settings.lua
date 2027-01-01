@@ -3,7 +3,7 @@ local Icons = require("games.linden.devices.icons")
 local Settings = {}
 local rows = {
     {"W A S D", "Gehen / Auto steuern"}, {"Strg / Shift", "Joggen / Rennen"},
-    {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen / Abbrechen, aufstehen"},
+    {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen, klettern / Abbrechen, aufstehen"},
     {"E", "Tür, Sitz, Bett, Laden, Schalter"}, {"F / Q", "Einsteigen, heben, ablegen / Drehen"},
     {"J", "Gesten, Tanzen, Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
@@ -30,7 +30,7 @@ local rows = {
 -- The handbook follows the device in the hands of the reader.
 local buttons = {
     {"Linker Stick", "Gehen / Lenken / Zeiger im Menü"}, {"Rechter Stick", "Umsehen / Blättern"},
-    {"RT / LT", "Rennen / Joggen, abtauchen"}, {"A", "Springen, auftauchen / Bestätigen"},
+    {"RT / LT", "Rennen / Joggen, abtauchen"}, {"A", "Springen, klettern, auftauchen / Bestätigen"},
     {"X", "Tür, Sitz, Bett, Laden, Schalter"}, {"B", "Einsteigen, heben, ablegen / Zurück"},
     {"Y", "Ansicht wechseln"}, {"LB halten", "Sprechen"},
     {"RB", "Gesten, Tanzen, Gehstil"}, {"Rechten Stick drücken", "Abbrechen, aufstehen"},

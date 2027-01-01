@@ -156,8 +156,9 @@ function Game.action(world, player, players, action)
             return false
         end
     end
+    if player.climbing and action ~= "voice" and not destination then return false end
     if state.climb and action ~= "use" and action ~= "voice" and not destination then return false end
-    if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
+    if action == "fall" or action == "jump" then return Gravity.action(world, player, action, Game.radius) end
     if action == "cancel" then return cancel(world, player, players) end
     if state.ragdoll then return false end
     if vehicles[action] then return world.vehicles ~= nil and vehicles[action](world, player, players) end

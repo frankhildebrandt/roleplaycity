@@ -11,7 +11,7 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 | **Rechter Stick** | Umsehen | Umsehen. Losgelassen kehrt der Blick hinter den Wagen zurück. |
 | **RT** | Rennen, mit gehobener Waffe angreifen | Gas, stufenlos |
 | **LT** | Joggen, im Wasser abtauchen, mit Waffe in der Hand heben | Bremse, im Stand rückwärts |
-| **A** | Springen | Handbremse |
+| **A** | Springen, klettern | Handbremse |
 | **B** | Einsteigen, mitfahren, aufheben, abstellen | Aussteigen |
 | **X** | Tür, Sitz, Laden, Schalter | Tanken, laden, reparieren, Pannenhilfe |
 | **Y** | Perspektive | Perspektive |

@@ -48,6 +48,7 @@ function Client.new(game, config, devices)
     }, Client)
     if loading then loading:pulse() end
     self.dispatch = function(action) self:action(action) end
+    self.ground = style.storey and function(player, x, z) return style.storey(world, player):height(x, z) end
     self.hud = style.hud.new(fonts, self.dispatch, config)
     if style.sound and not config.hidden then self.sound = style.sound.new() end
     if style.settings then
@@ -141,7 +142,7 @@ function Client:poll(dt)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
-    self.actors:update(session.players, dt, session.tick)
+    self.actors:update(session.players, dt, session.tick, self.ground)
     if self.style.avatar and self.style.avatar.prepare then
         local visible = self.actors.visible
         if visible[session.id] then self.style.avatar.prepare(visible[session.id], true) end

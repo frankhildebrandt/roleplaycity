@@ -9,7 +9,7 @@ local abs = math.abs
 -- Pin the bytes of gestures, duty, objects and appearance. Changing them requires a new protocol version.
 assert(Posture.encode({}) == "")
 assert(Posture.encode({walk = 6, emote = 12}) == ":017000000")
-assert(Posture.encode({walk = 6, emote = 12, activity = 5, remaining = 2, lift = 1.27, duty = 10}) == ":EAl001_0A")
+assert(Posture.encode({walk = 6, emote = 12, activity = 5, remaining = 2, lift = 1.27, duty = 10}) == ":FxF001_0A")
 assert(Posture.encode({walk = 3, sitting = true, car = 5}) == ":002050000")
 
 local function packet(site)

@@ -6,10 +6,12 @@ local Openings = require("games.linden.klint.homes.openings")
 local Rooms = require("games.linden.klint.window_rooms")
 local Skin = require("games.linden.klint.homes.facade.skin")
 local Slab = require("games.linden.klint.homes.facade.slab")
+local lounges = require("games.linden.klint.homes.hotel.terrace").lounges
 local signet = require("games.linden.klint.homes.hotel.signet")
 local Layover = {}
 local stone,shade = M.plaster+0xd8cdb9,M.plaster+0xa79a86
 local bronze,dark = M.lacquer+0x5e4c3b,M.lacquer+0x23282b
+local joint = M.lacquer+0x6f695f
 local petrol,coral,warm = M.lacquer+0x17474e,0xea7a5c,0x01ffdcae
 local guests = Rooms.plan({frontage={kind="hotel"}})
 local pier,mark = 0.36,1.05
@@ -99,15 +101,29 @@ local function canopy(k,b)
     signet(c,0,3.53,3.56,0.25,0xf3e3c6)
 end
 
--- The name stands once, in letters on the edge of the roof.
+-- The name stands once, on a petrol board at the edge of the roof. Short struts hold it on the parapet, so the terrace
+-- behind stays free.
 local function skyline(k,b,top)
-    local c = k:at(0,top,b.d/2-0.35)
-    for i=-5,5 do
-        c:box(i*1.5,0.95,-0.1,0.06,1.9,0.06,dark)
-        c:rod(i*1.5,1.35,-0.12,i*1.5,0.02,-1.3,0.03,dark,6)
+    local c = k:at(0,top,b.d/2+0.42)
+    for i=-6,6 do
+        local x = i*1.5-0.85
+        c:box(x,0.62,-0.11,0.06,2.6,0.06,dark)
+        if k.detail<2 then c:rod(x,0.95,-0.1,x,0.06,-0.42,0.025,dark,6) end
     end
-    for _,y in ipairs({1.02,1.8}) do c:box(0,y,-0.07,15.6,0.07,0.07,dark) end
+    c:box(-0.85,1.57,-0.06,20,2.04,0.05,petrol)
+    for _,y in ipairs({0.53,2.61}) do c:box(-0.85,y,-0.04,20.1,0.05,0.14,bronze) end
     if k.detail<3 then signet(c,-9.3,1.35,0,2.1,0x18000000+coral) end
+end
+
+-- Large pale slabs with narrow joints cover the terrace. Timber decks carry the two lounges.
+local function terrace(k,b,y)
+    if k.detail==0 then
+        for i=-math.floor(b.w/2.4),math.floor(b.w/2.4) do k:box(i*1.2,y+0.002,0,0.012,0.004,b.d,joint) end
+        for i=-math.floor(b.d/2.4),math.floor(b.d/2.4) do k:box(0,y+0.002,i*1.2,b.w,0.004,0.012,joint) end
+    end
+    for _,x in ipairs({-lounges.x,lounges.x}) do
+        k:box(x,y+0.01,lounges.z,lounges.w,0.02,lounges.d,M.planks+0x8a6a4a)
+    end
 end
 
 local function crown(k,b,top)
@@ -130,10 +146,11 @@ function Layover.draw(g,origin,b,detail)
         plinth(k,face,low)
         relief(k,b,face,low,top)
     end
-    Slab.draw(k,b,deck,0,top+0.18,0,b.w,0.39,b.d,M.roof+0x4b4d4b)
+    Slab.draw(k,b,deck,0,top+0.18,0,b.w,0.39,b.d,M.concrete+0xbdb4a4)
     crown(k,b,top)
     if detail<3 then
-        Deck.draw(k,b,deck,shade)
+        Deck.draw(k,b,deck,shade,bronze)
+        terrace(k,b,b.heights[deck])
         Deck.heads(k,b,deck,shade)
     end
     skyline(k,b,b.heights[deck]+mark)
@@ -144,7 +161,7 @@ end
 function Layover.label(fonts,b)
     local y = b.y+b.heights[b.top]+mark+1.65
     for i=0,2 do
-        local x,z = b:point(0.9,b.d/2-0.33+i*0.035)
+        local x,z = b:point(0.9,b.d/2+0.42-0.08+i*0.035)
         fonts.serif:sign("The Layover",x,y,z,2.5,b.yaw,i==2 and 0xffe9cf or 0xb9573f,0.06,i==2 and 2 or nil)
     end
 end

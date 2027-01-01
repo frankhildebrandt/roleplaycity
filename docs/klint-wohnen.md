@@ -57,7 +57,7 @@ Jede Residenz hat einen offenen Wohnraum mit Kamin, Tafel und Kücheninsel hinte
 
 **Die Villen am Crown Walk** in erster und zweiter Reihe zum Wasser gehören je einer Familie: 4, 8, 10 und 12 Crown Walk, alle sieben Häuser am Beacon Point und die ungeraden Nummern 1 bis 9 am Belmont Drive. Garage, Eingangshalle und Kamin liegen unten, oben öffnen sich die Zimmer auf die Sonnendecks. Form und Glasfronten der Häuser sind geblieben. 2 und 6 Crown Walk waren schon vorher begehbar und zählen hier nicht mit.
 
-**The Layover** in 5 Approach Road liegt gegenüber vom Terminal. Über der Lobby mit Rezeption, Sitzgruppen und Frühstücksräumen folgen fünf Etagen mit zusammen 33 Suiten von 74 bis 111 m², darüber eine Dachterrasse. Der Aufzug hält auf allen Ebenen. Im [Bauplan](../games/linden/klint/homes/sites/gateway.lua) setzt `glazed` die Breite und Höhe der Scheiben und verglast auch das Erdgeschoss, `form` nennt die Wohnungen Suite.
+**The Layover** in 5 Approach Road liegt gegenüber vom Terminal. Über der Lobby mit Rezeption, Sitzgruppen und Frühstücksräumen folgen fünf Etagen mit zusammen 33 Suiten von 74 bis 111 m², darüber eine Dachterrasse mit zwei beschatteten Lounges, Tischen und Liegestühlen. Der Aufzug hält auf allen Ebenen. Im [Bauplan](../games/linden/klint/homes/sites/gateway.lua) setzt `glazed` die Breite und Höhe der Scheiben und verglast auch das Erdgeschoss, `form` nennt die Wohnungen Suite.
 
 **Über Läden** wohnt man in 27 Chain Street über Seradine und in 29 Civic Avenue über Thimble & Tweed. Beide Geschäfte behalten ihre Räume und ihren eigenen Eingang. Die Ladenfronten in 4 und 14 Chain Street sowie 6 East Cut Lane sind ebenfalls geblieben, das Treppenhaus hat dort eine eigene Haustür.
 

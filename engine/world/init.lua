@@ -38,6 +38,7 @@ function World:solids(left, back, right, front, visit)
     return false
 end
 
+-- Obstacles below the feet of a player in the air do not count, whose height is then in "raised".
 function World:blocked(x, z, radius, player)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
     if self.terrain and self.terrain.blocked(x, z, radius) then return true end
@@ -45,7 +46,7 @@ function World:blocked(x, z, radius, player)
     return self:solids(x - radius, z - radius, x + radius, z + radius, function(box)
         if not Collision.overlaps(box, x, z, radius) then return end
         if not box.volume then return true end
-        floor = floor or self:height(x, z)
+        floor = floor or math.max(self:height(x, z), player and player.raised or -math.huge)
         if box.y >= floor + self.clearance or box.y + box.h <= floor + (box.step or 0.04) then return end
         if player and self.props and self.props:contact(player, box, x, z) then return end
         return true

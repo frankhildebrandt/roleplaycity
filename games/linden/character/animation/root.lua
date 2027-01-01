@@ -4,7 +4,7 @@ local sin, cos, pi, sqrt, abs, exp = math.sin, math.cos, math.pi, math.sqrt, mat
 -- The body sees a flight of stairs as the slope over this many metres on both sides. Anything between both heights is a
 -- step, anything above them a wall or a drop.
 local reach, fine = 0.32, 12
-local low, high = 0.08, 0.3
+local low, high, storey = 0.08, 0.3, 1
 
 function Root.new(scale)
     return setmetatable({scale = scale, x = 0, z = 0, yaw = 0, tread = 0, ride = 0, ground = 0, courseX = 0, courseZ = 0, cos = 1, sin = 0,
@@ -52,7 +52,7 @@ end
 
 -- Measure the last movement in units of the rig. Without matching travel the body was carried, so its feet
 -- come along. A figure that only covers distance walks on the spot towards its heading. In the air the height above the
--- treads counts, so the body lets go of the slope.
+-- treads counts, so the body lets go of the slope. Beyond the edge of a roof the ground drops away without the feet.
 function Root:follow(x, z, yaw, travel, terrain, dt, air)
     local shift, scale = self.shift, self.scale
     local dx, dz, c, s = x - self.x, z - self.z, cos(yaw), sin(yaw)
@@ -70,7 +70,8 @@ function Root:follow(x, z, yaw, travel, terrain, dt, air)
         if not rests then self.ride = ride(self, terrain) end
         ground = tread + self.ride * (1 - air)
     end
-    shift.y = snap and 0 or (ground - self.ground) / scale
+    local rise = ground - self.ground
+    shift.y = (snap or abs(rise) > storey) and 0 or rise / scale
     shift.turn, shift.cos, shift.sin, shift.travel = turn, cos(turn), sin(turn), travel / scale
     self.ground = ground
 end

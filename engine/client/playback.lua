@@ -57,14 +57,23 @@ local function around(self, id, since)
     return before, before
 end
 
--- Read position, heading, speed and height above the ground between two confirmed places.
-function Playback:sample(id, since)
+-- The ground may drop away between two places, as beyond the edge of a roof. Blend the true height then.
+local function hover(a, b, t, state, x, z, ground)
+    local from, to = lift(a), lift(b)
+    if not ground or from + to == 0 then return from + (to - from) * t end
+    from, to = from + ground(a, a.x, a.z), to + ground(b, b.x, b.z)
+    return max(0, from + (to - from) * t - ground(state, x, z))
+end
+
+-- Read position, heading, speed and height above the ground between two confirmed places. The height belongs to the
+-- ground under the given state.
+function Playback:sample(id, since, state, ground)
     local before, after = around(self, id, since)
     local a, b = before.states[id], after.states[id]
     local t = after == before and 0 or max(0, (self.clock - before.tick) / (after.tick - before.tick))
     local turn = (b.yaw - a.yaw + pi) % (2 * pi) - pi
-    return a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.yaw + turn * t, a.speed + (b.speed - a.speed) * t,
-           lift(a) + (lift(b) - lift(a)) * t
+    local x, z = a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t
+    return x, z, a.yaw + turn * t, a.speed + (b.speed - a.speed) * t, hover(a, b, t, state or b, x, z, ground)
 end
 
 return Playback

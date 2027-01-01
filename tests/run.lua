@@ -1,6 +1,6 @@
 local found = false
 local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos",
-                "klint_apron", "klint_truss", "klint_detail_budget", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.gutters", "klint_homes.corners", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "glide", "street_lights", "klint_entrances", "klint_gateway",
+                "klint_apron", "klint_truss", "klint_detail_budget", "klint_downpipes", "klint_fire_escapes", "klint_loading", "klint_homes.fronts", "klint_homes.gutters", "klint_homes.corners", "klint_homes.spacious", "klint_homes.skin", "klint_homes.yielding", "klint_homes.flanks", "glide", "climbing", "street_lights", "klint_entrances", "klint_gateway",
                 "venues", "environment", "winter", "fronts", "moods", "night", "station", "autohaus", "kneipe", "kneipe_tresen", "kneipe_pils",
                 "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",

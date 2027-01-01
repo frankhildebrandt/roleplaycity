@@ -1,5 +1,6 @@
 local Furnish = require("games.linden.klint.homes.furnish")
 local dining = require("games.linden.klint.homes.dining")
+local Terrace = require("games.linden.klint.homes.hotel.terrace")
 local rooms = {}
 local views = {"klint_bild_horizont","klint_bild_viadukt","klint_bild_reede","klint_bild_gezeiten"}
 
@@ -59,9 +60,9 @@ function rooms.lounge(place,r,seed)
     place("krankenhaus_gruenpflanze",r.x2-0.75,r.z1+0.85)
 end
 
--- Arrange a room of the hotel's ground floor. Suites keep the furniture of every other home.
+-- Arrange a room of the hotel's ground floor or its terrace. Suites keep the furniture of every other home.
 return function(level,objects,space)
-    local arrange = level.number==0 and rooms[space.kind]
+    local arrange = level.number==0 and rooms[space.kind] or space.kind=="terrace" and Terrace.furnish
     if not arrange then return false end
     arrange(function(id,x,z,yaw,lift,scale)
         Furnish.put(level,objects,id,x,z,math.rad(yaw or 0),lift,scale,space)

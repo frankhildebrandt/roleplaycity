@@ -17,6 +17,21 @@ Keine dieser Bewegungen öffnet ein Menü.
 | 3 | 1,50 s | In die Hocke gehen, von 0,64 bis 0,80 s zugreifen, mit der Last aufstehen |
 | 4 | 1,50 s | Langsamer absenken, von 0,74 bis 0,90 s loslassen, mit freien Händen aufstehen |
 | 5 | 1,85 s | Auf das Handgelenk blicken, Ärmel freimachen, Unterarm eindrehen, ab 1,22 s wieder aufblicken |
+| 8 | 1,20 s | An die Kante treten, beide Hände auflegen, hochziehen, mit einem Knie voran darübersteigen |
+
+## Klettern
+
+Die Sprungtaste zieht die Figur an allem hoch, was vor ihr steht und 0,6 bis
+2,25 m über die Füße reicht. Niedrigere Hindernisse nimmt ein Sprung. Auf
+tiefen Flächen bleibt sie stehen, kann dort gehen und weiterspringen. Über
+Geländer und schmale Mauern führt der Weg auf die andere Seite, auch von einer
+Dachkante in die Tiefe. Türen, höhere Wände und Autos lassen sich nicht
+erklettern, ebenso Stellen ohne Platz zum Stehen. Auf den oberen Stockwerken
+Lindenholms bleibt das Klettern aus. [Climbing](../games/linden/climbing.lua)
+sucht Kante und Ziel auf dem Server, [Footing](../games/linden/footing.lua)
+bestimmt, was eine Figur trägt. Die Haltung ist ohne eigene Videoreferenz
+entstanden. `./build/roleplaycity check3d climbing` legt eine Bildfolge unter
+`build/climbing` ab.
 
 ## Beobachtungen aus den Aufnahmen
 
