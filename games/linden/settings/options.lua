@@ -65,7 +65,7 @@ Options.pages = {
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
-        {"capture", "Maus einfangen", switch, 1, "Mit F7 umschalten, mit Esc freigeben"},
+        {"capture", "Maus einfangen", switch, 1, "Mit F7 umschalten, im Pausenmenü immer frei"},
         {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen mit Maus und Gamepad"},
         {"invert", "Y-Achse umkehren", switch, 1, "Beim Umsehen mit Maus und Gamepad"},
         {"rumble", "Gamepad-Vibration", switch, 2, "Rutschende Reifen, NOS und Aufprall spüren"},

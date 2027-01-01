@@ -42,6 +42,12 @@ local function leave(ui)
     end
 end
 
+function Panels.settings(ui)
+    ui.settings:open()
+    local owner = ui.admin or ui
+    owner.menu = ui.settings
+end
+
 -- Share the modal slot with the map and inventory so Escape closes just the foreground menu.
 function Panels.control(ui, dt)
     local owner = ui.admin or ui
@@ -60,8 +66,7 @@ function Panels.control(ui, dt)
     elseif owner.menu or not window.focused() then
         return false
     elseif input.pressed(key.f3) or input.pressed(string.byte("O")) then
-        settings:open()
-        owner.menu = settings
+        Panels.settings(ui)
     elseif input.pressed(string.byte("K")) or input.pressed(string.byte("P"))
         or ui.admin and input.pressed(string.byte("E")) and Counter.at(ui) == "editor" then
         dress(ui, input.pressed(string.byte("P")))
