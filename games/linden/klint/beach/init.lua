@@ -60,6 +60,13 @@ function Beach.ground(x,z)
     return Props.ground(x,z)
 end
 
+-- Steps on the walk, the sun deck and the ramp sound like wood. The sand around them belongs to the terrain.
+function Beach.surface(x,z)
+    if not Path.near(x,z) then return end
+    if Path.nearest(x,z)<=0 then return "wood" end
+    return Props.ground(x,z) and "paving"
+end
+
 function Beach.draw(g,cell,detail)
     if not near(cell) then return end
     local function inside(x,z) return within(cell,x,z) end

@@ -99,7 +99,8 @@ Auf Lindenholm zählen die gebauten Gehwege und Pflasterstreifen vor der Entfern
 Straßenmitte. In Klint liefern unter anderem die Dreiecke der Nebenstraßen und Parkwege
 ihren Belag. So klingt die Allee im Ravenmere Park anders als der Rasen daneben. Am
 KCPD-Denkmal liegen zwei Betonwege im Rasen, in Ashbank gepflasterte Terrassen im Garten.
-Am Flugplatz unterscheiden sich Asphaltbahn, Betonvorfeld und Rasen.
+Am Flugplatz unterscheiden sich Asphaltbahn, Betonvorfeld und Rasen. Am Strand von
+The Breakers klingen Steg, Rampe und Sonnendeck nach Holz, daneben liegt Sand.
 Die Absatzhöhe und das Anheben des Körpers an einer Kante ändern den Belag nicht.
 
 Klinter Wohnungen nennen ihren Bodenbelag selbst. Für die Häuser auf Lindenholm
@@ -157,7 +158,7 @@ die messbaren Unterschiede zwischen den Schuharten und die Aussteuerung. Mit ein
 schreibt der Test acht Schritte je Schuhart auf Asphalt, Stein und Holz als PCM und nennt die Zeiten.
 
 Mit `heels` läuft Körper 2 mit „Silberwelle unter Petrol“ (251) und Pumps (28) an
-[39 festen Stellen](../tests/heel_walk.lua) auf Lindenholm und in Klint. Die Ausgabe nennt
+[50 festen Stellen](../tests/heel_walk.lua) auf Lindenholm und in Klint. Die Ausgabe nennt
 Zeit, Ort, X, Z, sichtbaren und erkannten Boden, Schuhart und abgespielte Klänge.
 Jeder Abschnitt enthält acht Schritte. Über je fünf Kontakte muss die effektive Frequenz
 auf Beton mindestens 60 % über der auf Asphalt liegen. Auf Gras muss es mindestens

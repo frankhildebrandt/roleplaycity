@@ -41,6 +41,17 @@ local places = {
     {"Frachtstraße", -235, 13134, "asphalt"},
     {"Frachthof", -240, 13148, "paving"},
     {"Flugplatzrasen", 0, 13200, "grass"},
+    {"South Sands", 870, 13008, "sand"},
+    {"Strand West", 690, 12990, "sand"},
+    {"Strand Ost", 1186, 12872, "sand"},
+    {"Strand Nordost", 1262, 12780, "sand"},
+    {"Strandsteg", 862, 12965, "wood"},
+    {"Strandrampe", 882, 12998, "wood"},
+    {"Sonnendeck", 876, 12992, "wood"},
+    {"Strandbar", 876.4, 12990.2, "wood"},
+    {"Stranddusche", 890.2, 12999.6, "paving"},
+    {"South Reach", 861.5, 12946, "paving"},
+    {"Dünengras", 845, 12962, "grass"},
 }
 
 -- Walk in place so every contact lands on the same material, even on a narrow pavement.
