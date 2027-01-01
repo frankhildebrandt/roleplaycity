@@ -1,12 +1,16 @@
 local M = require("games.linden.scenery.materials")
-local Refinery = {}
+local Bund = require("games.linden.klint.freight.bund")
+local Loading = require("games.linden.klint.freight.loading")
+local Refinery = {platform={x=-5.4,z=12.4}}
 local iron, tin = M.iron+0x4a4b45, M.iron+0xa19b88
 local rust, accent = M.iron+0x813e2e, M.iron+0xba7926
 local sin, cos, pi = math.sin, math.cos, math.pi
 
 -- Overlap two diagonal and two straight boxes for each octagonal foundation.
 function Refinery.populate(cell, x, z, height)
+    Loading.populate(cell,x+Refinery.platform.x,z+Refinery.platform.z)
     for _, dx in ipairs({-10,6}) do
+        Bund.populate(cell,x+dx,z,dx < 0 and -1 or 1)
         for i = 0, 3 do
             local a = i*pi/4
             cell.solids[#cell.solids+1] = {
@@ -45,7 +49,7 @@ local function tank(k, h, color)
         local a = i*pi/12
         k:post(5.85*sin(a),h,5.85*cos(a), 0.042,1,iron)
     end
-    k:cord(0.216,iron,{-3,1,5.21, -3,4.52,5.26, -3,5.13,5.84, -3,5.13,10.03})
+    k:cord(0.216,iron,{-3,1,4.6, -3,1,5.75, -3,4.52,5.75, -3,5.13,6.36, -3,5.13,10.03})
     if k.detail == 0 then ladder(k,h) end
 end
 
@@ -53,6 +57,9 @@ end
 function Refinery.draw(k,h)
     tank(k:at(-10,0,0),h, tin)
     tank(k:at(6,0,0),h-3, M.iron+0x74776c)
+    Loading.draw(k:at(Refinery.platform.x,0,Refinery.platform.z))
+    Bund.draw(k:at(-10,0,0),-1)
+    Bund.draw(k:at(6,0,0),1)
     for s = -1, 1, 2 do
         local rack = k:at(0,0,s*11)
         for _, x in ipairs({-14,0,10}) do

@@ -3,6 +3,9 @@ local Quays = require("games.linden.klint.quays")
 local Grounds = require("games.linden.klint.grounds")
 local Grade = require("games.linden.klint.breakers.grade")
 local taken = require("games.linden.klint.beach.clearing")
+local apron = require("games.linden.klint.waterfront.apron")
+local Moorage = require("games.linden.klint.waterfront.moorage")
+local Vessels = require("games.linden.klint.waterfront.vessels")
 local pilings = require("games.linden.klint.waterfront.pilings")
 local Stairs = require("games.linden.klint.waterfront.stairs")
 local flight = require("games.linden.klint.waterfront.stairs.draw")
@@ -33,13 +36,15 @@ for _,coast in ipairs(Plan.coasts) do
 end
 
 local function clear(x,z,r)
-    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r) and Stairs.clear(x,z,r)
+    return Grounds.clear(x,z,r) and Grade.clear(x,z,r) and Quays.clear(x,z,r) and not Quays.paved(x,z,r) and Stairs.clear(x,z,r)
         and not taken(x,z,r)
 end
 
 function Waterfront.populate(cell)
     Quays.populate(cell)
     Stairs.populate(cell)
+    Moorage.populate(cell)
+    Vessels.populate(cell)
     if Plan.shore(cell.x,cell.z) < -35 then return end
     cell.i,cell.j = cell.x/48,cell.z/48
     Nature.populate(cell,Grounds,clear)
@@ -51,14 +56,20 @@ local function highWater(k,p,x)
     return Grounds.sea-p.y+0.61+0.09*math.sin(u*1.37+v*0.93)
 end
 
+-- Tangent of half the turn from this section into the next one.
+local function bend(k,p,side)
+    local x = side*p.w/2
+    return bends[key(p.x+x*k.c,p.z-x*k.s)] or 0
+end
+
 -- Follow the exposed end of the concrete back to the bisector. Inside bends meet on the face.
 local function endFace(k,p,side,bottom)
     local x = side*p.w/2
     local y = highWater(k,p,x)
-    local bend = bends[key(p.x+x*k.c,p.z-x*k.s)] or 0
-    if depth*bend<=lip then return x+side*depth*bend,y,false end
+    local turn = bend(k,p,side)
+    if depth*turn<=lip then return x+side*depth*turn,y,false end
     x = x+side*lip
-    local a,b = -depth,-lip/bend
+    local a,b = -depth,-lip/turn
     if side<0 then a,b = b,a end
     k:tri(x,y,a,x,y,b,x,bottom,b,salt)
     k:tri(x,y,a,x,bottom,b,x,bottom,a,salt)
@@ -85,6 +96,7 @@ end
 
 local function edge(k,p)
     local seed
+    if p.paved then apron(k,p,bend(k,p,-1),bend(k,p,1)) end
     k:box(0,-2.36,0,p.w+0.05,4.78,1.42,M.concrete+0x514f49)
     if k.detail==0 then
         seed = math.floor(p.x*71+p.z*53)%997
@@ -98,9 +110,12 @@ end
 
 function Waterfront.draw(g,cell,detail)
     for _, p in ipairs(cell.walls or {}) do
-        edge(Frame.new(g,detail == 3 and horizon or cell,p,detail),p)
+        local k = Frame.new(g,detail == 3 and horizon or cell,p,detail)
+        edge(k,p)
+        if p.moorage and detail < 3 then p.moorage.draw(k,p) end
     end
     for _, p in ipairs(cell.stairs or {}) do flight(Frame.new(g,detail == 3 and horizon or cell,p,detail)) end
+    Vessels.draw(g,cell,detail)
     if not cell.nature then return end
     if detail < 3 then return Nature.draw(g,cell,detail) end
     Waterfront.canopy(g,cell.nature)
