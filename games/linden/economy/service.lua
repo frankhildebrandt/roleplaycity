@@ -115,6 +115,9 @@ local function request(exchange, player, here, data)
     if verb == "wire" then return transfer(exchange, player, draft, verb, number, amount) end
     local bill = action:match("^fine (%d+)$")
     if bill then return fine(exchange, player, draft, bill) end
+    if action:sub(1, 5) == "haul " then
+        return require("games.linden.ownership.service").haul(exchange, player, action, draft, commit)
+    end
     if Actions.busy(player) then return "busy" end
     if action:sub(1,5) == "rent " then
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)

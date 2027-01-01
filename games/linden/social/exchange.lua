@@ -402,6 +402,7 @@ function Exchange:update()
         self.garage:update()
         self.hotline:update()
         self.jobs:update()
+        if self.sim.world.deeds then Ownership.update(self) end
     end
     if self.sim.tick % 600 == 0 and self.sim.world.deeds then Road.watch(self.sim.world) end
     for _, player in pairs(self.sim.players) do

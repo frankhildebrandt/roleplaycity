@@ -1,4 +1,6 @@
--- Buying a car, fetching it and passing keys on. The server decides everything, the phone and the dealer only ask.
+-- Buying a car, fetching it, having it brought elsewhere and passing keys on. The server decides everything, the phone and the dealer only ask.
+local Lots = require("games.linden.berth.lots")
+local Transfer = require("games.linden.berth.transfer")
 local Dealers = require("games.linden.ownership.dealers")
 local Garages = require("games.linden.ownership.garages")
 local Register = require("games.linden.ownership.register")
@@ -23,21 +25,24 @@ end
 
 -- Only the owner learns who else has a key.
 function Ownership.tell(exchange, player)
-    local figure, rows = Roster.figure(player), {}
+    local figure, rows, now = Roster.figure(player), {}, clock.unix()
     player.keys = {}
     for i, deed in ipairs(exchange.sim.world.deeds:of(figure)) do
         local mine = deed.owner == figure
         player.keys[deed.plate] = true
         rows[i] = Wire.row(deed.plate, deed.kind, mine and 1 or 0, deed.car and deed.car.id or 0, deed.garage,
-            unpack(mine and holders(exchange, deed) or {}))
+            deed.arrives and math.max(1, math.ceil(deed.arrives - now)) or 0, unpack(mine and holders(exchange, deed) or {}))
     end
     exchange.send(player.id, "cars list\n" .. table.concat(Wire.fit(rows), "\n"))
 end
 
--- Everybody with a key sees where the car is.
-local function share(exchange, deed)
+-- Everybody with a key sees where the car is, and a note can tell them why that changed.
+local function share(exchange, deed, note)
     for _, player in pairs(exchange.sim.players) do
-        if player.phone and Register.opens(deed, Roster.figure(player)) then Ownership.tell(exchange, player) end
+        if player.phone and Register.opens(deed, Roster.figure(player)) then
+            Ownership.tell(exchange, player)
+            if note then exchange.send(player.id, ("cars %s %s"):format(note, deed.plate)) end
+        end
     end
 end
 
@@ -80,12 +85,41 @@ function Ownership.buy(exchange, player, action, draft, commit)
     return "delivered"
 end
 
+local function destination(id)
+    for _, lot in ipairs(Lots) do if lot.id == id then return lot end end
+end
+
+-- Berth brings a parked car to another car park, from any place through the phone. The fee leaves the account first.
+function Ownership.haul(exchange, player, action, draft, commit)
+    local id, quote, plate = action:match("^haul (%l+) (%d+) (.+)$")
+    local deeds, lot = exchange.sim.world.deeds, destination(id)
+    local deed = deeds.plates[plate]
+    if not deed or not lot or deed.garage == id and not deed.car then return "invalid" end
+    if not Register.opens(deed, Roster.figure(player)) then return "rights" end
+    if deed.car then return "out" end
+    if deed.arrives then return "transit" end
+    local cents, minutes = Transfer.quote(Garages[deed.garage], lot)
+    if quote ~= tostring(cents) then return "changed" end
+    if draft.bank < cents then return "funds" end
+    draft.bank = draft.bank - cents
+    if not commit(exchange.sim, player, draft) then return "error" end
+    deeds:move(deed, id, math.floor(clock.unix()) + minutes * 60)
+    share(exchange, deed)
+    return "paid"
+end
+
+-- Tell everybody with a key about the cars that have just been brought.
+function Ownership.update(exchange)
+    for _, deed in ipairs(exchange.sim.world.deeds:land(clock.unix())) do share(exchange, deed, "arrived") end
+end
+
 local verbs = {}
 
 function verbs.fetch(exchange, player, deed)
     local place = Garages.at(player)
     if not place or place.id ~= deed.garage then return "far" end
     if deed.car then return "out" end
+    if deed.arrives then return "transit" end
     local found, reason = room(exchange, place, deed.kind)
     if not found then return reason end
     deliver(exchange, player, deed, found)

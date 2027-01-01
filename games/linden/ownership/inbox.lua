@@ -1,5 +1,5 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
--- car that was just brought to the door.
+-- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time.
 local Garages = require("games.linden.ownership.garages")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
@@ -8,6 +8,7 @@ Cars.__index = Cars
 
 Cars.reasons = {
     far = "Dafür musst du vor Ort sein.", out = "Der Wagen ist schon unterwegs.",
+    transit = "Der Wagen ist noch auf dem Weg hierher.",
     sold = "Gerade ist kein Kennzeichen dieser Bauart frei.", full = "Alle Übergabeplätze sind belegt.",
     rights = "Der Wagen gehört dir nicht.", contact = "Dieser Kontakt ist nicht erreichbar.",
     near = "Ihr müsst euch sehen und nah beieinander stehen.", gone = "Der Schlüssel ist schon zurück.",
@@ -29,6 +30,11 @@ function Cars.located(entry, fleet)
     return car and car.plate == entry.plate and car or nil
 end
 
+-- How long the driver of Berth still needs.
+function Cars.minutes(entry)
+    return math.max(1, math.ceil((entry.arrives - clock.now()) / 60))
+end
+
 -- The car that waits outside, until somebody gets in.
 function Cars:awaited(fleet)
     local car = Cars.located(self:find(self.handover), fleet)
@@ -42,7 +48,8 @@ local function read(line)
                    garage = parts[5], holders = {}}
     entry.spec = models[entry.kind]
     if entry.car == 0 then entry.car = nil end
-    for i = 6, #parts do
+    if parts[6] ~= "0" then entry.arrives = clock.now() + tonumber(parts[6]) end
+    for i = 7, #parts do
         local number, name = parts[i]:match("^(%d+) (.+)$")
         entry.holders[#entry.holders + 1] = {number = number, name = name}
     end
@@ -77,6 +84,10 @@ end
 function actions.parked(cars, plate, inbox)
     cars.parking = nil
     inbox:notify("Eingeparkt", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
+end
+
+function actions.arrived(cars, plate, inbox)
+    inbox:notify("Wagen angekommen", plate .. " · " .. Garages[cars:find(plate).garage].name, "cars")
 end
 
 function actions.given(_, plate, inbox)

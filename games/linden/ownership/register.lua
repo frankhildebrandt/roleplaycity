@@ -1,5 +1,6 @@
 -- Which figure owns which car and who else has a key. The plate names a car for good. While it is on the road, `car` is
--- its place in the fleet, otherwise it waits in its garage.
+-- its place in the fleet, otherwise it waits in its garage. `arrives` is the Unix time at which a driver of Berth brings it
+-- there, and `hauls` holds these cars.
 local Dealers = require("games.linden.ownership.dealers")
 local Garages = require("games.linden.ownership.garages")
 local Registration = require("games.linden.vehicles.registration")
@@ -11,20 +12,22 @@ local Register = {}
 Register.__index = Register
 
 function Register.new()
-    return setmetatable({plates = {}, road = {}}, Register)
+    return setmetatable({plates = {}, road = {}, hauls = {}}, Register)
 end
 
 -- An update can withdraw a part or close a garage. Such a car leaves its garage as the factory built it or waits at the
 -- first dealer.
 function Register:load(database)
     self.database = database
-    for _, row in ipairs(database:read("SELECT plate, owner, kind, code, condition, doors, garage FROM cars")) do
-        local plate, owner, kind, code, condition, doors, garage = unpack(row)
+    for _, row in ipairs(database:read("SELECT plate, owner, kind, code, condition, doors, garage, arrives FROM cars")) do
+        local plate, owner, kind, code, condition, doors, garage, arrives = unpack(row)
         kind, garage = tonumber(kind), (Garages[garage] or Dealers[1]).id
-        self.plates[plate] = {
+        local deed = {
             plate = plate, owner = owner, kind = kind, condition = condition, doors = tonumber(doors), garage = garage,
             code = Tuning.decode(models[kind], code) and code or Tuning.stock, keys = {},
         }
+        self.plates[plate] = deed
+        if tonumber(arrives) > 0 then deed.arrives, self.hauls[deed] = tonumber(arrives), true end
     end
     for _, row in ipairs(database:read("SELECT plate, figure FROM car_keys")) do self.plates[row[1]].keys[row[2]] = true end
 end
@@ -58,10 +61,19 @@ function Register:note(deed)
     write(self, "UPDATE cars SET code = $2, condition = $3, doors = $4 WHERE plate = $1", deed.plate, deed.code, condition, doors)
 end
 
-function Register:move(deed, garage)
-    if deed.garage == garage then return end
-    deed.garage = garage
-    write(self, "UPDATE cars SET garage = $2 WHERE plate = $1", deed.plate, garage)
+-- Give a car another garage. With a time, a driver is on the way there.
+function Register:move(deed, garage, arrives)
+    if deed.garage == garage and deed.arrives == arrives then return end
+    deed.garage, deed.arrives, self.hauls[deed] = garage, arrives, arrives and true
+    write(self, "UPDATE cars SET garage = $2, arrives = $3 WHERE plate = $1", deed.plate, garage, arrives or 0)
+end
+
+-- The ordered cars that have reached their garage by now.
+function Register:land(now)
+    local list = {}
+    for deed in pairs(self.hauls) do if deed.arrives <= now then list[#list + 1] = deed end end
+    for _, deed in ipairs(list) do self:move(deed, deed.garage) end
+    return list
 end
 
 function Register:grant(deed, figure)

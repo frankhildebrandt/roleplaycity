@@ -41,6 +41,16 @@ return function(database)
     Road.bring(world, kept, assert(Road.room(world, Lots.suedhafen, 2)))
     assert(kept.car.plate == deed.plate and kept.car.fit.paint == 24 and math.abs(kept.car.energy - energy) < 0.01)
 
+    -- A driver of Berth keeps to the time over a restart.
+    Road.store(world, kept, "suedhafen")
+    again:move(kept, "civic", 2000)
+    again = restart()
+    kept = again.plates[deed.plate]
+    assert(kept.garage == "civic" and kept.arrives == 2000 and #again:land(1999) == 0)
+    assert(again:land(2000)[1] == kept and not kept.arrives and #again:land(3000) == 0)
+    assert(not restart().plates[deed.plate].arrives)
+    again = world.deeds
+
     -- A new figure keeps the cars. An update can withdraw a part or close a garage.
     again:inherit("Mira:0", "Mira:1")
     again:inherit("Emil O'Neil:0", "Emil O'Neil:1")

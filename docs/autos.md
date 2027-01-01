@@ -85,7 +85,7 @@ Stell deinen Wagen gerade in eine gemalte Bucht, halte an und drücke **E**. All
 
 ![Einparken am Südhafen](autohaus/einparken.png)
 
-Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** stellt einen, der hier wartet, in eine freie Bucht auf Straßenhöhe. Der Hinweis unten führt dich hin. Geliehene Autos kannst du genauso parken und holen.
+Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** stellt einen, der hier wartet, in eine freie Bucht auf Straßenhöhe. Der Hinweis unten führt dich hin. Steht dein Wagen woanders, lässt du ihn mit **Bestellen** [herbringen](#überführung). Geliehene Autos kannst du genauso parken und holen.
 
 | Insel | Parkplatz | Buchten |
 | --- | --- | ---: |
@@ -101,6 +101,25 @@ Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** 
 - **Verlassene Wagen:** Sind alle Buchten auf Straßenhöhe belegt, kommen eigene Autos in die Garage dieses Platzes, wenn niemand mit Schlüssel in der Nähe ist. Das gilt auch für die Übergabeplätze der Händler.
 
 Plätze und Automaten stehen in [lots.lua](../games/linden/berth/lots.lua), die Buchten auf Klint in [bays.lua](../games/linden/klint/parking/bays.lua).
+
+### Überführung
+
+Berth bringt einen geparkten Wagen auf einen anderen Parkplatz, auch auf die andere Insel. Bestell ihn am Automaten zu dir oder schick ihn in der App **Berth** über **Überführen** an einen beliebigen Platz. Vor dem Bezahlen siehst du Preis, Dauer und den Rest auf dem Konto.
+
+| Strecke | Kosten | Dauer |
+| --- | ---: | ---: |
+| Grundpreis | 15 € | 2 min |
+| Je Kilometer Luftlinie | 5 € | 30 s |
+| Fähre zwischen Lindenholm und Klint | 30 € | 3 min |
+
+Der Preis wird auf volle 5 € aufgerundet, die Dauer auf volle Minuten. Vom Südhafen zum Nordkap sind es 70 € und 8 Minuten, vom Südhafen zur Civic Avenue 90 € und 10 Minuten.
+
+- **Unterwegs:** Bis zur Ankunft kann niemand den Wagen holen oder umleiten. App und Automat zeigen die Restzeit.
+- **Ankunft:** Alle mit Schlüssel bekommen eine Nachricht. Die Zeit läuft auch weiter, wenn niemand online ist oder der Server neu startet.
+- **Nicht möglich:** Ein Wagen auf der Straße muss zuerst in eine Garage.
+- **Geliehene Autos:** Auch mit einem geliehenen Schlüssel kannst du überführen. Du bezahlst dann selbst.
+
+Die Preise stehen in [transfer.lua](../games/linden/berth/transfer.lua).
 
 ## Mitfahren
 
@@ -193,6 +212,7 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
 - `./roleplaycity test berth` prüft alle Parkplätze, Ein- und Ausfahrt, Einparken, Abholen und das Räumen voller Plätze. `./roleplaycity check3d berth` bedient Automat und App und schreibt `build/berth-*.png`.
+- `./roleplaycity test transfer` prüft Preise, Fehlerfälle, Wartezeit und Ankunft der Überführung.
 - `./roleplaycity test garage` prüft Speicherformate, die Zeichnung samt gleichzeitigem Umbau und Dachbewegungen. `./roleplaycity test tuning_shop` prüft Rechte, Abstand, Tank, Reparatur, Verlauf, Suche und die Grenzen des Protokolls, `./roleplaycity test tuning_setting` die Regler.
 - `./roleplaycity check3d garage` überprüft die Vorschauen und die Klickbereiche bei zwei Fenstergrößen, `./roleplaycity check3d tiefgang` die App auf dem Tablet. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 

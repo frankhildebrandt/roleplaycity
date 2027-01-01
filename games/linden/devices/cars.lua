@@ -1,8 +1,10 @@
 -- Berth lists the own and the borrowed cars with the place where they stand, and all car parks of the island. The owner
--- passes keys on and takes them back.
+-- passes keys on and takes them back. Whoever has a key can have a parked car brought to another car park.
 local Cars = require("games.linden.ownership.inbox")
 local Garages = require("games.linden.ownership.garages")
-local Lots = require("games.linden.berth.lots")
+local Haul = require("games.linden.devices.haul")
+local Order = require("games.linden.ownership.order")
+local Transfer = require("games.linden.berth.transfer")
 local People = require("games.linden.devices.people")
 local Phonebook = require("games.linden.social.phonebook")
 local Widgets = require("games.linden.devices.widgets")
@@ -15,7 +17,7 @@ end
 
 function Berth.open(_, hud)
     local state = sheet(hud)
-    if state.mode then state.mode = nil else state.plate = nil end
+    if state.order then state.order = nil elseif state.mode then state.mode = nil else state.plate = nil end
     state.asked = nil
 end
 
@@ -31,6 +33,7 @@ end
 local function place(entry, view)
     if not entry.car then
         local garage = Garages[entry.garage]
+        if entry.arrives then return ("Kommt nach %s  ·  %d min"):format(garage.name, Cars.minutes(entry)) end
         return garage.name .. "  ·  " .. garage.place
     end
     local car = Cars.located(entry, view.world.vehicles)
@@ -48,9 +51,8 @@ end
 
 -- The car parks of this island, the nearest one first.
 local function lots(ui, view, hud, top)
-    local list, me = {}, view.me
-    for _, lot in ipairs(Lots) do if (lot.z > 10000) == (me.z > 10000) then list[#list + 1] = lot end end
-    table.sort(list, function(a, b) return (a.x - me.x)^2 + (a.z - me.z)^2 < (b.x - me.x)^2 + (b.z - me.z)^2 end)
+    local me = view.me
+    local list = Haul.lots(me, function(lot) return lot.place == Transfer.island(me) end)
     Widgets.list(ui, hud, list, top, ui.h - 40, 58, function(lot, x, y, w)
         Widgets.row(ui, "@lot " .. lot.id, x, y, w, 58)
         ui:text(lot.name, x + 8, y + 20, 18, ui.theme.ink, w - 90, nil, "bold")
@@ -99,7 +101,10 @@ local function detail(ui, view, hud, entry, state)
     plate(ui, entry.plate, ui.w / 2 - 92, 104, 184, 52)
     ui:text(entry.spec.name, ui.w / 2, 180, 22, ui.theme.ink, w, "center", "bold")
     ui:text(place(entry, view), ui.w / 2, 205, 16, ui.theme.soft, w, "center")
-    ui:button("@map", "Auf der Karte zeigen", x, 226, w, 42)
+    local parked = not entry.car and not entry.arrives
+    local half = (w - 10) / 2
+    ui:button("@map", parked and "Karte" or "Auf der Karte zeigen", x, 226, parked and half or w, 42)
+    if parked then ui:button("@haul", "Überführen", x + half + 10, 226, half, 42) end
     if not entry.mine then
         return ui:text("Dir wurde ein Schlüssel geliehen.", ui.w / 2, 292, 16, ui.theme.soft, w, "center")
     end
@@ -134,6 +139,12 @@ function Berth.draw(ui, view, hud)
     local state = sheet(hud)
     local entry = view.inbox.cars:find(state.plate)
     if not entry then return overview(ui, view, hud, state) end
+    if state.order then
+        state.order:sync()
+        if not state.order.done then return Haul.review(ui, state.order) end
+        state.order, state.mode = nil, nil
+    end
+    if state.mode == "haul" then return Haul.choose(ui, view, hud, entry) end
     if state.mode then return lending(ui, view, hud, entry) end
     detail(ui, view, hud, entry, state)
 end
@@ -162,7 +173,9 @@ function Berth.press(action, view, hud)
     if verb == "map" then
         return locate(view, hud, Cars.located(entry, view.world.vehicles) or Garages[entry.garage], entry.plate)
     end
-    if verb == "lend" then state.mode, hud.scroll = "lend", 0
+    if verb == "lend" or verb == "haul" then state.mode, hud.scroll = verb, 0
+    elseif verb == "bring" then state.order = Order.new(hud, view.inbox, entry, Garages[rest])
+    elseif verb == "pay" and state.order then state.order:pay()
     elseif verb == "to" then
         state.mode, hud.scroll = nil, 0
         request(view, hud, "lend", rest)
