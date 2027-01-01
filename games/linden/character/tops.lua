@@ -225,9 +225,10 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin, base)
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
     targets.underShirt, targets.outerSleeve, targets.backEase = previous, outer, back
-    parts[#parts + 1] = {
+    parts.trim = {
         mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,
     }
+    parts[#parts + 1] = parts.trim
 end
 
 return Tops

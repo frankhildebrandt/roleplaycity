@@ -37,7 +37,8 @@ def strew(g, sheet, share, cut, *, chest=0., locks=13, wisps=26):
 def sprout(g, sheet, count=44):
     """Grow fine hair out of the forehead into the front edge of a cover, so that no hard line separates skin and hair.
 
-    It ends at the temple, or earlier where the edge leaves the skin and falls free."""
+    It ends at the temple, or earlier where the edge leaves the skin and falls free. It takes the light like the cover,
+    or it would shine as a seam."""
     size = lengths(sheet.paths[:, 0])[-1]
 
     def over(along, u, lift):
@@ -51,7 +52,8 @@ def sprout(g, sheet, count=44):
     skin = g.skull.surface(unit(edge - 5. * unit(over(along, .04, 0.) - edge)), .2)
     knots = [skin, over(along + 7, .025, .5), over(along + 17, .045, .3), over(along + 30, .06, -2.)]
     paths = strands(np.stack(knots), 14)
-    fine = Sheet(paths, normals=g.skull.normal(unit(paths)))
+    shade = sheet.at(along / size, np.full(len(along), .06))[1]
+    fine = Sheet(paths, normals=np.broadcast_to(shade, paths.shape))
     options = dict(start=(.0, .15), drift=1.)
     g.locks(fine, count, 6, columns=3, size=(4., 9.), depth=.2, lift=(0., .6), reach=(.75, 1.), tip=20, span=.6, **options)
     g.wisps(fine, count, 6, size=(2., 5.), lift=(.1, .8), reach=(.6, 1.), **options)

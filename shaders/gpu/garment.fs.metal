@@ -9493,25 +9493,35 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
     clothSurface(param_15, param_16, threads, in.offset, _3073, in.rest, in.secondary);
     base = param_15;
     n = param_16;
-    bool _26514;
+    bool _26522;
     if (false)
     {
-        _26514 = _3073.detail.w == (-64.0);
+        bool _26513 = _3073.detail.w == (-64.0);
+        bool _26521;
+        if (!_26513)
+        {
+            _26521 = _3073.detail.w == (-128.0);
+        }
+        else
+        {
+            _26521 = _26513;
+        }
+        _26522 = _26521;
     }
     else
     {
-        _26514 = false;
+        _26522 = false;
     }
-    bool _26520;
-    if (!_26514)
+    bool _26528;
+    if (!_26522)
     {
-        _26520 = clothCode(_3073) >= 192;
+        _26528 = clothCode(_3073) >= 192;
     }
     else
     {
-        _26520 = _26514;
+        _26528 = _26522;
     }
-    if (_26520)
+    if (_26528)
     {
         float3 param_17 = base;
         float3 param_18 = n;
@@ -9525,24 +9535,24 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
         if (holed(_3073, in.secondary))
         {
             float3 param_20 = base;
-            float _26538 = openStitches(param_20, threads, _3073);
+            float _26546 = openStitches(param_20, threads, _3073);
             base = param_20;
-            opacity = _26538;
+            opacity = _26546;
         }
         else
         {
-            bool _26541 = sheer(_3073);
-            bool _26548;
-            if (_26541)
+            bool _26549 = sheer(_3073);
+            bool _26556;
+            if (_26549)
             {
                 int param_21 = material(_3073);
-                _26548 = !openwork(param_21);
+                _26556 = !openwork(param_21);
             }
             else
             {
-                _26548 = _26541;
+                _26556 = _26549;
             }
-            if (_26548)
+            if (_26556)
             {
                 float3 param_22 = base;
                 float3 param_23 = n;
@@ -9558,12 +9568,12 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
         float3 param_25 = base;
         float3 param_26 = n;
         float3 param_27 = v;
-        float3 _26568 = mannequin(param_25, param_26, param_27, weather, _1324, veil, veilLight, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, _3073, sunLight, domeLight, airLight, emberLight, skyVolume, skyVolumeSmplr);
-        float3 param_28 = _26568;
+        float3 _26576 = mannequin(param_25, param_26, param_27, weather, _1324, veil, veilLight, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr, _3073, sunLight, domeLight, airLight, emberLight, skyVolume, skyVolumeSmplr);
+        float3 param_28 = _26576;
         float param_29 = 1.0;
         float3 param_30 = airLight;
-        float4 _26573 = developed(param_28, param_29, param_30, _1324);
-        out.finalColor = _26573;
+        float4 _26581 = developed(param_28, param_29, param_30, _1324);
+        out.finalColor = _26581;
         return out;
     }
     if (_1324.pass >= 2)
@@ -9595,38 +9605,38 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
     float3 key = sunLight * besideShade(param_41, _1324, stockingCover);
     float3 param_42 = n;
     float3 glow = sunLight * sunThrough(param_42, weather, _1324, stockingCover, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr, shadowDepth, shadowDepthSmplr);
-    bool _26635 = skinSurface(stockingCover);
-    bool _26640;
-    if (!_26635)
+    bool _26643 = skinSurface(stockingCover);
+    bool _26648;
+    if (!_26643)
     {
-        _26640 = cloth(stockingCover, _3073, in.secondary);
+        _26648 = cloth(stockingCover, _3073, in.secondary);
     }
     else
     {
-        _26640 = _26635;
+        _26648 = _26643;
     }
-    float _26641;
-    if (_26640)
+    float _26649;
+    if (_26648)
     {
-        _26641 = pores(in.rest);
+        _26649 = pores(in.rest);
     }
     else
     {
-        _26641 = 0.0;
+        _26649 = 0.0;
     }
-    float grain_1 = _26641;
+    float grain_1 = _26649;
     float pore = skinSurface(stockingCover) ? grain_1 : 0.0;
-    bool _26652 = !hair();
-    bool _26660;
-    if (_26652)
+    bool _26660 = !hair();
+    bool _26668;
+    if (_26660)
     {
-        _26660 = fast::max(_1324.polish, wetness) > 0.0;
+        _26668 = fast::max(_1324.polish, wetness) > 0.0;
     }
     else
     {
-        _26660 = _26652;
+        _26668 = _26660;
     }
-    if (_26660)
+    if (_26668)
     {
         float3 param_43 = n;
         float param_44 = ((9.0000001364387571811676025390625e-05 * _1324.polish) * grain_1) + (0.000349999987520277500152587890625 * beads(wetness, stockingCover, _3073, in.rest, in.secondary));
@@ -9744,17 +9754,17 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
     {
         rgb = in.tint.xyz;
     }
-    bool _26914 = skinSurface(stockingCover);
-    bool _26919;
-    if (!_26914)
+    bool _26922 = skinSurface(stockingCover);
+    bool _26927;
+    if (!_26922)
     {
-        _26919 = hair();
+        _26927 = hair();
     }
     else
     {
-        _26919 = _26914;
+        _26927 = _26922;
     }
-    if (_26919)
+    if (_26927)
     {
         float3 param_108 = rgb;
         rgb = softHighlights(param_108);
@@ -9768,8 +9778,8 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
         rgb = eyeLight(param_110, param_111, param_112, in.uv);
     }
     float param_113 = length(in.offset);
-    float3 _26946 = hazeAt(param_113, _1324, veil, veilLight, position);
-    float3 haze = _26946;
+    float3 _26954 = hazeAt(param_113, _1324, veil, veilLight, position);
+    float3 haze = _26954;
     if (!unlit(in.tint))
     {
         float3 param_114 = ((base * 0.800000011920928955078125) * base) * (float3(1.0) - haze);
@@ -9781,7 +9791,7 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _132
     float3 param_118 = mix(rgb, display(param_117), haze);
     float param_119 = opacity;
     float3 param_120 = airLight;
-    float4 _26977 = developed(param_118, param_119, param_120, _1324);
-    out.finalColor = _26977;
+    float4 _26985 = developed(param_118, param_119, param_120, _1324);
+    out.finalColor = _26985;
     return out;
 }

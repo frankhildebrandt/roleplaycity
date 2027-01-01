@@ -40,6 +40,7 @@ struct ShirtFit {
     bool snug{};
     const HeadField* head{};
     bool projectionOnly{};
+    bool rolled{};
 };
 
 namespace shirt {

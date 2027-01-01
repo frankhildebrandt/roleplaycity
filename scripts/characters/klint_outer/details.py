@@ -108,10 +108,6 @@ def mirror(front, back, design, feature, s):
             snap(front, s * (110 - 11 * i), 222 + 51 * i, 8)
         snap(back, s * 54, 314, 9)
         piping(back, [(s * 54, 314), (s * 93, 564)], 4, BAND)
-    elif feature == "petals":
-        for i in range(3):
-            piping(back, [(s * 5, 168), (s * (21 + i * 19), 121 + i * 8),
-                          (s * (26 + i * 36), 57 + i * 20)], 6, BUTTON, 2 + i)
     elif feature == "fan":
         for i in range(5):
             piping(front, [(s * 91, 169), (s * (84 + i * 14), 53 + i * i * 4)], 5, BUTTON, 2.4)

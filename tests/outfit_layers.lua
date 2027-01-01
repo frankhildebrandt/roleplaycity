@@ -126,19 +126,19 @@ local function combinations(look)
     local collar = Wardrobe.collar(look)
     look.dress = 1
     assert(Wardrobe.collar(look) == collar)
-    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 openCoat6 footwear ankles gloves")
+    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 openCoat6 footwear ankles gloves briefs5")
     assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0)
     assert(worn.bottomLegs2.kind == 16 and worn.ankles.mesh.ankle == 0)
     look.coat, look.gloves = 1, 1
-    fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 jacket4 footwear ankles")
+    fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 jacket4 footwear ankles briefs5")
     look.jacket = 1
-    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles")
+    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles briefs5")
     assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0 and worn.ankles.kind == 16)
     look.bottom, look.shoes = 5, 4
-    worn = fit(look, "top2 topTrim2 bra3 bottom5 feet")
+    worn = fit(look, "top2 topTrim2 bra3 bottom5 feet briefs5")
     assert(worn.feet.kind == 16 and worn.feet.mesh.ankle == 1)
     look.top = 1
-    worn = fit(look, "bra3 torso3 arms waist bottom5 feet")
+    worn = fit(look, "bra3 torso3 arms waist bottom5 feet briefs5")
     assert(worn.waist.mesh.back == 1 and worn.bottom5.mesh.back == 1)
     look.bottom = 1
     worn = fit(look, "bra3 torso3 arms waist5 briefs5 legs5 feet")

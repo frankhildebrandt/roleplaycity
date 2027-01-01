@@ -242,7 +242,7 @@ void main() {
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     clothSurface(base, n);
-    if ((surface == 1 && detail.w == -64.0) || clothCode() >= 192) showBelow(base, n, v);
+    if ((surface == 1 && (detail.w == -64.0 || detail.w == -128.0)) || clothCode() >= 192) showBelow(base, n, v);
     else if (holed()) opacity = openStitches(base);
     else if (sheer() && !openwork(material())) showBelow(base, n, v);
     if (surface == 17) {

@@ -21,7 +21,7 @@ return function(wardrobe)
                 assert(skin and i < parts.skirt)
                 underwear = true
             end
-            if piece.variant == -64 then
+            if piece.variant and piece.variant < 0 then
                 assert(not underwear and i < parts.skirt)
                 skin = skin or piece.texture
                 assert(piece.kind == 1 and piece.texture == skin and skin.ink == ink)
@@ -50,10 +50,11 @@ return function(wardrobe)
     assert(look.dress == 5 and upper.swimTop9.shape == "half" and upper.swimBottom19.shape == "crotch")
     Dressing.set(look, "briefs", 17)
     look.briefsCloth = 1
-    assert(fitted("first").briefs17)
+    local painted, closed = fitted("first")
+    assert(not painted.briefs17 and closed.briefs.mesh.name == "briefs17" and not closed.briefs.transparent)
     look.body, look.bra = 1, 17
     local male = fitted("first")
-    assert(not male.swimTop9 and male.briefs17)
+    assert(not male.swimTop9 and not male.briefs17)
     look.dressSheer = 2
     assert(not fitted("first"))
 
@@ -64,8 +65,33 @@ return function(wardrobe)
     local _, layers = wardrobe.fit(open)
     local restored
     for _, piece in ipairs(layers) do
-        if piece.variant == -64 and piece.mesh.name == "torso17" then restored = piece end
+        if piece.variant == -128 and piece.mesh.name == "torso17" then restored = piece end
     end
+    -- Below an open skirt the whole waist replaces the one rolled in for a closed waistband.
+    open.skirt, open.skirtCloth, open.skirtSheer, open.briefs, open.braCloth = 34, 13, 7, 28, 1
+    local _, skirted = wardrobe.fit(open)
+    local waists = 0
+    for _, piece in ipairs(skirted) do
+        if piece.mesh.name:match("^waist") then
+            waists = waists + 1
+            assert(piece == skirted.waist and piece.mesh.name == "waist5" and piece.variant == -128)
+        end
+    end
+    assert(waists == 1 and skirted.worn.briefs.mesh.name == "briefs28" and not skirted.worn.briefs.transparent)
+
+    -- A closed skirt still shows the waistband of briefs that reach above it, in front of the bare waist.
+    open.skirtSheer, open.skirtCloth = 2, 1
+    for _, top in ipairs({1, 4}) do
+        open.top = top
+        local _, closed = wardrobe.fit(open)
+        local belly = top == 1 and closed.waist or closed.trim
+        assert(not closed.worn.skirt.transparent and closed.worn.briefs.mesh.name == "briefs28")
+        assert(belly.accent == 0x830000 and belly.variant >= 0)
+    end
+    open.top = 20
+    local _, tucked = wardrobe.fit(open)
+    assert(not tucked.worn.briefs)
+
     local function neckline(key) return key:match("^[^:]*:[^:]*:[^:]*:[^:]*:([^:]*)") end
     assert(restored and neckline(restored.key) == "1" and neckline(layers.worn.bra.key) == "1")
 

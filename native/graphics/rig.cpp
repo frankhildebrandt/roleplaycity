@@ -186,7 +186,8 @@ class Rig {
                                 weights.get_or("silhouette", false) || cinch,
                                 bed && *bed ? *bed : nullptr, arms(),
                                 cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness"),
-                                weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly};
+                                weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly,
+                                weights.get_or("rolledWaist", false)};
         const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
         rpc::BodyLod* lod = nullptr;
 #ifdef RPC_GPU

@@ -220,7 +220,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
                 exposed("arms", shape, mask)
             end
         end
-        if top and not bottom and not onePiece then exposed(Underwear.waist(look), fit, mask) end
+        if top and not bottom and not onePiece then parts.waist = exposed(Underwear.waist(look), fit, mask) end
         if onePiece and not bottom then
             local bridge = add("body" .. Underwear.waist(look), Fabrics.texture, 15,
                 Fabrics.palette[look.braColor or 1], fit, library(body, "corvane-waist"))
