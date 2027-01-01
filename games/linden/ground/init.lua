@@ -1,4 +1,6 @@
+local Bags = require("games.linden.economy.bags")
 local Cells = require("games.linden.ground.cells")
+local Keys = require("games.linden.economy.keys")
 local Reach = require("games.linden.ground.reach")
 local Record = require("games.linden.economy.record")
 -- Bags that lie in the world with everything in them. They stay until somebody picks them up. Each square of the
@@ -63,11 +65,29 @@ function Ground:reach(world, player, key)
     return found and Reach.to(world, player, found.spot) and found
 end
 
+-- Rename a bag and those inside it as long as another one around the spot has the same name. That only happens after the
+-- clock of the server was set back.
+function Ground:distinguish(bag, spot, radius)
+    local names = {}
+    local function taken(key)
+        local found = names[key]
+        self:squares(spot.x, spot.z, radius, function(cell) found = found or cell[key] end)
+        return found
+    end
+    local function rename(thing)
+        if not thing.slots then return end
+        while taken(thing.key) do thing.key = Keys.next() end
+        names[thing.key] = true
+    end
+    rename(bag)
+    Bags.each(bag, rename)
+end
+
 -- Save the person and the square as one. Only after that the new state counts, so a bag can neither get lost between
--- the two nor end up in both. Without a bag the entry disappears.
+-- the two nor end up in both. Without a bag the entry disappears. A bag never replaces another one of the same name.
 function Ground:book(player, draft, key, spot, bag)
     local cell, name = self:cell(Cells.index(spot.x, spot.z))
-    if not cell then return "error" end
+    if not cell or bag and cell[key] and cell[key].spot ~= spot then return "error" end
     if bag and not cell[key] and Cells.full(cell) then return "crowded" end
     local line = bag and Cells.line(spot, bag)
     local data = Cells.encode(cell, key, line)
@@ -78,7 +98,7 @@ function Ground:book(player, draft, key, spot, bag)
         player.economy = before
         return "error"
     end
-    if not bag or not cell[key] or cell[key].spot ~= spot then self.versions[name] = self:version(name) + 1 end
+    if not bag or not cell[key] then self.versions[name] = self:version(name) + 1 end
     local revision = cell[key] and cell[key].revision + 1 or 1
     cell[key] = bag and {spot = spot, bag = bag, line = line, revision = revision} or nil
 end

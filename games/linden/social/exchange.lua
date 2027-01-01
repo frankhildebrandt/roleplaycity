@@ -18,7 +18,7 @@ local Duty = require("games.linden.duty")
 local Ground = require("games.linden.ground")
 local Stream = require("games.linden.ground.stream")
 -- Only the files send more than a short line.
-local Exchange = {short = 416}
+local Exchange = {short = 416, shares = 5}
 Exchange.__index = Exchange
 
 function Exchange.new(sim, send, database)
@@ -35,7 +35,7 @@ function Exchange.new(sim, send, database)
         sim = sim, send = send, history = history, consent = Consent.new(database), calls = Calls.new(send, ended), online = {},
         records = Records.new(sim, send, directory, history, database), garage = Garage.new(sim, send, database),
         jobs = Jobs.new(sim, send, directory),
-        directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send),
+        directory = directory, board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
     }, Exchange)
     if sim.game.id == "linden" then
         sim.world.exchange, self.ground = self, Ground.new(sim.profiles)
@@ -394,10 +394,11 @@ function Exchange:public(player)
     return Calls.public(player)
 end
 
--- Bags appear and disappear as people walk past them. With a turn from 0 to 29 only its share of the players looks.
+-- Bags appear and disappear as people walk past them. With a turn, counted from zero, only one of the equal shares of
+-- the players looks. Each update takes the next turn, no matter on which ticks the simulation calls it.
 function Exchange:look(turn)
     for id, player in pairs(self.sim.players) do
-        if not turn or id % 30 == turn then Stream.update(self, player) end
+        if not turn or id % Exchange.shares == turn then Stream.update(self, player) end
     end
 end
 
@@ -409,7 +410,8 @@ function Exchange:update()
         self.hotline:update()
         self.jobs:update()
     end
-    if self.ground then self:look(self.sim.tick % 30) end
+    self.turn = (self.turn + 1) % Exchange.shares
+    if self.ground then self:look(self.turn) end
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
