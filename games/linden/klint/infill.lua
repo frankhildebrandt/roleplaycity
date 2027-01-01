@@ -20,6 +20,7 @@ for _, b in ipairs(Old.houses) do
         b.path.y = b.y
         Parcels.reserve(Infill.plots,b.path)
     end
+    if b.garden then Parcels.reserve(Infill.plots,b.garden) end
 end
 
 local function register(b)

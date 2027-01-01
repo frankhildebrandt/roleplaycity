@@ -169,7 +169,7 @@ int roomStyle(thread float4& tint)
     {
         return -1;
     }
-    return ((style >= 0) && (style <= 11)) ? style : (-1);
+    return ((style >= 0) && (style <= 12)) ? style : (-1);
 }
 
 static inline __attribute__((always_inline))

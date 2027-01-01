@@ -38,6 +38,7 @@ end
 -- The same faces must reappear in the nearest mesh and disappear from all coarser ones.
 local function check(b)
     local probe,seen,faces = {},{},{}
+    local own = b.palette.metal-b.palette.metal%0x1000000
     function probe:triangle(x,y,z,u,v,w,a,c,d,color)
         local on,bed = support(b,x,y,z)
         assert(support(b,u,v,w)==on and support(b,a,c,d)==on,b.address)
@@ -45,14 +46,14 @@ local function check(b)
         local flat = on=="path" or on=="soil"
         assert((flat and ny>0) or (not flat and nz>0),b.address)
         local material = color-color%0x1000000
-        if on=="balcony" and material==M.iron then
+        if on=="balcony" and (material==M.iron or material==own) then
             local depth = math.max(z,w,d)-math.min(z,w,d)
             if depth>0.014 then
                 local front = b.d/2+(b.interior and 0 or 0.025)
                 assert(math.abs(math.min(z,w,d)-front)<1e-6,b.address)
                 seen.bevel=true
             elseif depth>0.007 then seen.reveal=true end
-        elseif on=="stone" and material==M.iron then
+        elseif on=="stone" and (material==M.iron or material==own) then
             if math.abs(math.min(z,w,d)-bed.z-0.425)<1e-6 then seen.hood=true end
         elseif on=="soil" then
             assert(material==M.rock,b.address)

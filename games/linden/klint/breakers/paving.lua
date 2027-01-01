@@ -55,7 +55,9 @@ function Paving.landing(edges,p,sign)
     p.y = a.y-0.125
 end
 
+-- A drive may bring a stone of its own.
 local function surface(k,p)
+    local stone = p.stone or stone
     local l,r = p.center-p.w/2,p.center+p.w/2
     local z = p.flat
     k:tri(l,0.105,p.start,l,0.105,z,r,0.105,z,stone)
@@ -85,7 +87,8 @@ function Paving.install(edges,height,houses)
     end
 end
 
-local function side(k,a,start,flat,left)
+local function side(k,p,a,left)
+    local start,flat,stone = p.start,p.flat,p.stone or stone
     local x = a.x
     local function face(u,y,v,h)
         if left then u,v,y,h = v,u,h,y end
@@ -98,8 +101,8 @@ end
 
 function Paving.draw(k,p,metal)
     surface(k,p)
-    side(k,p.seam[1],p.start,p.flat,true)
-    side(k,p.seam[#p.seam],p.start,p.flat,false)
+    side(k,p,p.seam[1],true)
+    side(k,p,p.seam[#p.seam],false)
     if k.detail>0 then return end
     for z=p.flat,p.start+0.4,-1.32 do
         k:box(p.center,0.108,z,p.w,0.006,0.019,metal)

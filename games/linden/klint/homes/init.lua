@@ -1,4 +1,5 @@
 local Facade = require("games.linden.klint.homes.facade")
+local Pictures = require("games.linden.klint.homes.pictures")
 local Plan = require("games.linden.klint.homes.plan")
 local Stairs = require("games.linden.klint.homes.stairs")
 local Stock = require("games.linden.klint.homes.stock")
@@ -35,7 +36,7 @@ function Homes.fit(b)
     local home = b.address and Stock.above(b.address)
     if not home or b.homes then return end
     local front = b.z+b.facing*b.d/2
-    b.homes,b.residents,b.cuts,b.bays = home,true,home.cuts,home.bays
+    b.homes,b.residents,b.cuts,b.bays,b.pictures = home,true,home.cuts,home.bays,Pictures.wall(home)
     b.w,b.d,b.h,b.style,b.seed = home.w+0.24,home.d+0.24,home.y+home.h,home.style,home.seed
     b.x,b.z = home.x,front-b.facing*b.d/2
 end

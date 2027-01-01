@@ -3,8 +3,8 @@ local Rooms = {}
 
 -- The first four motifs also furnish unmarked panes in rooms.glsl.
 local lounge, kitchen, easel, desk, bed = 0, 1, 2, 3, 4
-local meeting, workshop, crates, library, hotel, records = 5, 6, 7, 8, 9, 10
-Rooms.stairs, Rooms.dispatch = {11}, {desk}
+local meeting, workshop, crates, library, hotel, records, stairs, bare = 5, 6, 7, 8, 9, 10, 11, 12
+Rooms.stairs, Rooms.dispatch = {stairs}, {desk}
 local flats = {lounge,kitchen,bed,library,lounge,bed,kitchen,desk}
 local villas = {lounge,library,kitchen,lounge,bed,desk,bed}
 local offices = {desk,meeting,desk,library,desk,meeting,desk}
@@ -60,14 +60,31 @@ local function extend(row, plan, pick)
     return row[n]
 end
 
+-- Motifs for the rooms of walkable homes. All others show their bare walls.
+local motifs = {living=lounge, kitchen=kitchen, bed=bed, study=desk, lounge=library, stair=stairs}
+
+local function shade(key, lit, style)
+    return (lit and M.lit or M.glass) + 0x283840 + math.floor(key/257)%5*0x080808 + style
+end
+
+local function scatter(key)
+    return (key*key*47 + key*101)%65521
+end
+
+-- The pane in front of a real room. Equal keys give equal light, so all windows of one room belong together.
+function Rooms.before(kind, key)
+    local pick = scatter(key)
+    return shade(pick, math.floor(pick/13)%17 < 6, motifs[kind] or bare)
+end
+
 -- Five blue-grey tints carry a room number in the blue channel. Keep the existing glass tags.
 -- An optional list collects the rooms of one row from left to right and keeps them varied. The key alone decides the light.
 function Rooms.tint(plan, key, row)
-    local pick = (key*key*47 + key*101)%65521
+    local pick = scatter(key)
     local style = plan[pick%#plan+1]
     local lit = math.floor(pick/13)%17 < (lights[plan] or 6) or style == records
     if row then style = extend(row, plan, pick) end
-    return (lit and M.lit or M.glass) + 0x283840 + math.floor(pick/257)%5*0x080808 + style
+    return shade(pick, lit, style)
 end
 
 return Rooms
