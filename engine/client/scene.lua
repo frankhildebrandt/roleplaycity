@@ -148,7 +148,9 @@ function Scene:update(player, actors, time, warmup, defer)
         if avatar or not deferFit then
             avatar = avatar or self.style.avatar.new(id)
             self.avatars[id] = avatar
-            if avatar.animate then avatar:animate(actor, time, actors, self.world, immediate, deferFit) end
+            if avatar.animate then
+                avatar:animate(actor, time, actors, self.world, immediate, deferFit, not loading and not warmup)
+            end
         end
         if loading then loading:pulse() end
     end

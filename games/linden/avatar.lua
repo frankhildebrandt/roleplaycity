@@ -23,6 +23,8 @@ local Appearance = require("games.linden.gear.appearance")
 local Slots = require("games.linden.gear.slots")
 local Straps = require("games.linden.gear.straps")
 local pilot = require("games.linden.character.tops").procedural
+local Fitting = require("games.linden.character.fitting")
+local Outfit = require("games.linden.character.outfit")
 local Avatar = {}
 Avatar.__index = Avatar
 local hairRange = 14 -- metres, where the shader has faded the last body hair
@@ -30,7 +32,7 @@ local packed = 0.3 -- share of its swing that long hair keeps between the back a
 
 -- Keep the same transition distances across outfits, cameras and shadow passes.
 function Avatar.new(id)
-    return setmetatable({lodId = id}, Avatar)
+    return setmetatable({lodId = id, want = {}}, Avatar)
 end
 
 -- A fastening changes neither the fitted meshes nor the current step, grip or seat.
@@ -68,43 +70,58 @@ local function sprout(self)
     for i = Wardrobe.grow(self.look, self.pose, self.parts) or math.huge, #self.parts do attach(self, i) end
 end
 
-local function dress(self, player, look)
-    self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
-    look.picking = player.region ~= nil
-    local previous = self.parts
-    self.pose, self.parts = Wardrobe.fit(look, self.ink)
-    Photos.release(previous)
-    self.batch, self.shaved = SkinBatch.new(), not BodyHair.any(look)
+-- Start a figure in a new body or in clothes that move differently. "width" is that of a loose hem.
+local function embody(self, look, pose, loose, width)
+    self.pose = pose
+    local skirt = self.parts[self.parts.skirt]
+    self.motion = Motion.new(pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
+                             skirt and skirt.mesh:short())
+    local slot = self.parts.skirt and self.motion.skirt
+    self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
+    self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
+    self.interactions = Interactions.new(pose, look)
+    self.ragdoll, self.rest = Ragdoll.new(pose, look), Rest.new()
+end
+
+-- Put on the finished clothes. Bags change neither the body nor the cut, so with "bagged" the figure keeps its stride
+-- and its grown body hair.
+local function dress(self, fitting, bagged)
+    local look, parts = fitting.look, fitting.parts
+    for _, part in ipairs(bagged and self.parts or {}) do
+        if part.kind == 19 then parts[#parts + 1] = part end
+    end
+    Photos.release(self.parts)
+    self.parts, self.batch = parts, SkinBatch.new()
+    self.shaved = bagged and self.shaved or not BodyHair.any(look)
     local loose, width = nil, 0
-    for i in ipairs(self.parts) do
+    for i in ipairs(parts) do
         local span = attach(self, i)
-        if span and i ~= self.parts.skirt and i ~= self.parts.border then
+        if span and i ~= parts.skirt and i ~= parts.border then
             loose = loose or {}
             loose[#loose + 1] = i
             width = math.max(width, span)
         end
     end
-    local skirt = self.parts[self.parts.skirt]
-    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
-                             skirt and skirt.mesh:short())
-    local hold = self.motion.arms.gear
-    hold.skirt, hold.seats = skirt and skirt.mesh:flare() or 0, self.parts.seats or {}
+    if not bagged then embody(self, look, fitting.pose, loose, width) end
+    local hold, skirt = self.motion.arms.gear, parts[parts.skirt]
+    hold.skirt, hold.seats = skirt and skirt.mesh:flare() or 0, parts.seats or {}
     self.motion.flex = Hair.flex(look) * (hold.seats.back and packed or 1)
     self.straps = {}
-    for i, part in ipairs(self.parts) do self.straps[part.gear or ""] = i end
-    local slot = self.parts.skirt and self.motion.skirt
-    self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
-    self.motion.lapRest = slot and Hem.armRest(look, self.motion) or self.parts.lapRest
-    self.interactions = Interactions.new(self.pose, look)
-    self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
+    for i, part in ipairs(parts) do self.straps[part.gear or ""] = i end
+end
+
+-- Stop fitting clothes that the figure no longer needs.
+local function abandon(self)
+    if self.fitting then self.fitting:drop() end
+    self.fitting = nil
 end
 
 -- Start CPU work as soon as the network look arrives, before terrain streaming and GPU submission.
 if pilot then
-    local Outfit = require("games.linden.character.outfit")
     Avatar.warm = Wardrobe.warm
 
     function Avatar:release(time)
+        abandon(self)
         Photos.release(self.parts, time)
     end
 
@@ -154,31 +171,78 @@ local function ready(jobs)
     return true
 end
 
-function Avatar:animate(player, time, actors, world, immediate, deferFit)
-    local code, duty, gear = player.state.look, Ranks.uniform(player.state.duty), player.state.tank ~= nil
-    local kit, straps = player.kcpd or KCPD.kit(player), Straps.needed(player.state.gear)
-    local replace = self.strapped ~= straps or self.duty ~= duty or self.kit ~= kit or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
-    local jobs = player.cropCode == code and player.cropJobs
+-- Everything besides the bags that decides about the clothes of a figure.
+local reasons = {"code", "duty", "kit", "gear", "ink", "studio"}
+
+local function same(want, worn, except)
+    for _, key in ipairs(reasons) do
+        if key ~= except and want[key] ~= worn[key] then return false end
+    end
+    return true
+end
+
+local function note(worn, want, straps)
+    for _, key in ipairs(reasons) do worn[key] = want[key] end
+    worn.strapped = straps
+end
+
+local function resolve(player, want, straps, covered)
+    local look = Look.decode(want.code)
+    if covered then
+        -- A new arrival always has a covered torso. Existing actors keep their last complete outfit.
+        look.top, look.outfit, look.vest = 1, 4, 1
+        look.shirtColor, look.shirtPrint = look.topColor, look.topPrint
+    end
+    if want.duty then look = require("games.linden.duty.appearance").dress(look, want.duty, want.kit) end
+    if want.gear then Gear.fit(look) end
+    look.straps, look.studio, look.picking = straps, want.studio, player.region ~= nil
+    return look
+end
+
+-- Change the clothes at once. Straps take many times as long as everything else, so a "patient" figure with bags keeps
+-- its current clothes until the new ones are ready. A patient arrival shows up without straps and puts them on next.
+local function change(self, player, straps, jobs, covered, time, urgent, patient)
+    local want, known = self.want, self.look and not self.provisional
+    local later = patient and known and (straps ~= "" or self.strapped ~= "")
+    if patient and not later then straps = "" end
+    if self.fitting and not (self.fitting.strapped == straps and same(want, self.fitting)) then abandon(self) end
+    local fitting = self.fitting
+    if not fitting then
+        local look = resolve(player, want, straps, covered)
+        if known and self.coat and self.strapped == straps and same(want, self, "code") and closureOnly(self.look, look) then
+            self.coat, self.look = Coat.new(self.parts, look, self.coat, time), look
+            return note(self, want, straps)
+        end
+        look.cropJobs = not covered and (jobs or later and Outfit.prepare(look, true)) or nil
+        fitting = Fitting.new(look, want.ink)
+        note(fitting, want, straps)
+    end
+    if later then
+        self.fitting = fitting
+        if not fitting:step(time, urgent) then return end
+        self.fitting = nil
+    else
+        fitting:finish()
+    end
+    fitting.look.cropJobs = nil
+    dress(self, fitting, known and same(want, self))
+    self.provisional = covered
+    self.coat, self.look = Coat.new(self.parts, fitting.look, self.coat, time), fitting.look
+    note(self, want, straps)
+end
+
+function Avatar:animate(player, time, actors, world, immediate, deferFit, patient)
+    local want, straps = self.want, Straps.needed(player.state.gear)
+    want.code, want.duty, want.kit = player.state.look, Ranks.uniform(player.state.duty), player.kcpd or KCPD.kit(player)
+    want.gear, want.ink, want.studio = player.state.tank ~= nil, player.ink, player.studio
+    local jobs = player.cropCode == want.code and player.cropJobs
     local waiting = jobs and not immediate and (deferFit or not ready(jobs)
         or player.cropSkin and not Wardrobe.available(player.cropSkin, player.ink, true))
     local applied = jobs and not waiting
-    if (self.code ~= code or replace or self.provisional) and (not waiting or not self.look) then
-        local look = Look.decode(code)
-        if waiting then
-            -- A new arrival always has a covered torso. Existing actors keep their last complete outfit.
-            look.top, look.outfit, look.vest = 1, 4, 1
-            look.shirtColor, look.shirtPrint = look.topColor, look.topPrint
-        else
-            look.cropJobs = jobs
-        end
-        if duty then look = require("games.linden.duty.appearance").dress(look, duty, kit) end
-        if gear then Gear.fit(look) end
-        look.straps = straps
-        if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
-        look.cropJobs = nil
-        self.provisional = waiting
-        self.coat = Coat.new(self.parts, look, self.coat, time)
-        self.look, self.code, self.duty, self.gear, self.kit, self.strapped = look, code, duty, gear, kit, straps
+    if self.look and not self.provisional and self.strapped == straps and same(want, self) then
+        abandon(self)
+    elseif not waiting or not self.look then
+        change(self, player, straps, jobs, waiting, time, immediate, patient)
     end
     if applied then player.cropJobs, player.cropSkin = nil, nil end
     Influence.advance(player, time)

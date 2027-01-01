@@ -31,9 +31,9 @@ end
 -- Hang the holster straight down from the finished belt behind the seam of the right leg. Its loop rests on the belt and
 -- its pouch on the cloth 0.1 m below, which gives way by 15 mm as the legs come together.
 local function hip(bed, body, mesh)
-    local y = belt[body]
-    bed:add(mesh)
-    local belted, cloth = bed:reach(1, 0, y - 0.02, y + 0.02, 0.04), bed:reach(1, 0, y - 0.13, y - 0.07, 0.04)
+    local y, band = belt[body], StrapBed.new(body, true)
+    band:add(mesh)
+    local belted, cloth = band:reach(1, 0, y - 0.02, y + 0.02, 0.04), bed:reach(1, 0, y - 0.13, y - 0.07, 0.04)
     return {math.max(belted + 0.025, cloth + 0.020 - 0.015), y, 0.012}
 end
 

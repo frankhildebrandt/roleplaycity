@@ -15,7 +15,7 @@
 #include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
-#include "strap_bed.hpp"
+#include "strap_job.hpp"
 #include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
@@ -278,7 +278,12 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
-    if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
+    if (fit.straps && !fit.straps->started()) {
+        fit.straps->start(fit.bed->shared_from_this(), {std::move(positions), std::move(normals)}, std::move(neutral), std::move(uv));
+        return;
+    }
+    if (fit.straps) std::tie(positions, normals) = fit.straps->points();
+    else if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
     // A lining only projects its silhouette. A harness needs the silhouette and the drawable mesh.
     if (fit.projectionOnly || fit.silhouette) {
         outer.arm.reserve(weights.size() / 4);

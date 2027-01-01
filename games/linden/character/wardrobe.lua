@@ -225,7 +225,17 @@ function Wardrobe.available(photos, ink, layers)
     return surface(layers and photos.layers or photos.face, photos.body, ink, nil, nil, true)
 end
 
-function Wardrobe.fit(look, ink)
+-- Lay straps in the background if the caller can wait. Another figure may finish the same ones first.
+local function lay(rig, name, key, targets, animated, parts, pause)
+    targets.straps = rig:lay(name, targets, animated)
+    while not meshes[key] and not targets.straps:ready() do pause(parts, true) end
+    local mesh = meshes[key] or rig:part(name, targets, animated)
+    targets.straps = nil
+    return mesh
+end
+
+-- "pause" is called after every part and may yield, so the work can spread over several frames. See Fitting.
+function Wardrobe.fit(look, ink, pause)
     if not look.duty and not look.studio and (look.swim or 1) == 1 then look = Pieces.view(look) end
     if not streetPrints and (look.dress == 120 and look.dressGraphic == 2 or look.top == 226 or look.bottom == 176) then
         streetPrints = surface("street-prints.png")
@@ -265,7 +275,8 @@ function Wardrobe.fit(look, ink)
         if tag then key = key .. ":" .. tag end
         -- Borders and ornaments follow the skirt they are sewn to.
         targets.skirt = skirt
-        local mesh = meshes[key] or (library or rig):part(name, targets, animated)
+        local mesh = meshes[key] or targets.strapBed and pause and lay(library, name, key, targets, animated, parts, pause)
+            or (library or rig):part(name, targets, animated)
         skirt = skirt or mesh:hangs() and mesh or nil
         targets.appliques = nil
         if targets.outerSleeve and not inside then
@@ -281,8 +292,10 @@ function Wardrobe.fit(look, ink)
             look.studio and 1, file == skin and photoOwner) or file
         parts[#parts + 1] = {mesh = mesh, key = key, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8, folds = {folds(name)}}
-        if kind == 15 then Zoning.apply(parts[#parts], look, name) end
-        return parts[#parts]
+        local part = parts[#parts]
+        if kind == 15 then Zoning.apply(part, look, name) end
+        if pause then pause(parts) end
+        return part
     end
     -- Drawn hair consists of closed surfaces and soft tips, which blend with everything behind them.
     local function drawn(kind, name, pack, dye, shape, tips)

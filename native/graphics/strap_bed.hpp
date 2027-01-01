@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <numbers>
 #include <unordered_map>
 #include <utility>
@@ -16,7 +17,7 @@
 namespace rpc {
 // Collects the finished clothes of one figure and lays straps, corsets and their fittings on top of them.
 // All coordinates are metres in the bind pose.
-class StrapBed {
+class StrapBed : public std::enable_shared_from_this<StrapBed> {
     static constexpr float cell = .03f, inward = .025f, outward = .075f, clearance = .0022f, flat = .004f;
     using Face = std::array<Offset, 3>;
     using Cells = std::unordered_map<long, std::vector<int>>;

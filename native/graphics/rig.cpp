@@ -11,7 +11,7 @@
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
 #include "shirt_fit.hpp"
-#include "strap_bed.hpp"
+#include "strap_job.hpp"
 #include "tattoos.hpp"
 #include "ink_mesh.hpp"
 #include "ink_canvas.hpp"
@@ -81,6 +81,14 @@ class Rig {
         return fit(named(name), name, weights, animated);
     }
 
+    // Start laying straps in the background. part() takes the result once the weights name it as "straps".
+    std::unique_ptr<rpc::StrapJob> lay(const std::string& name, const sol::table& weights,
+                                       const sol::table& animated) const {
+        auto job = std::make_unique<rpc::StrapJob>();
+        fit(named(name), name, weights, animated, false, job.get());
+        return job;
+    }
+
     // Fit one lining layer, rasterize it and free its geometry before fitting the next.
     void project(rpc::SheerMap& map, const sol::table& layer, const sol::table& weights,
                  const sol::table& animated) const {
@@ -134,7 +142,7 @@ class Rig {
 
     std::unique_ptr<rpc::SkinMesh> fit(const cgltf_mesh& mesh, const std::string& name,
                                        const sol::table& weights, const sol::table& animated,
-                                       bool projectionOnly = false) const {
+                                       bool projectionOnly = false, rpc::StrapJob* laying = nullptr) const {
         const auto& primitive = mesh.primitives[0];
         if (mesh.target_names_count != primitive.targets_count)
             throw std::runtime_error("Expected named morph targets for " + name);
@@ -168,6 +176,7 @@ class Rig {
         const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
         const sol::optional<rpc::SkinMesh*> cinch = weights["cinch"];
         const sol::optional<rpc::StrapBed*> bed = weights["strapBed"];
+        const sol::optional<rpc::StrapJob*> laid = weights["straps"];
         const sol::optional<rpc::HeadField*> head = weights["headField"];
         const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                 name.starts_with("upper") || name.starts_with("top"),
@@ -187,7 +196,7 @@ class Rig {
                                 bed && *bed ? *bed : nullptr, arms(),
                                 cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness"),
                                 weights.get_or("snugWaist", false), head && *head ? *head : nullptr, projectionOnly,
-                                weights.get_or("rolledWaist", false)};
+                                weights.get_or("rolledWaist", false), laying ? laying : laid.value_or(nullptr)};
         const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
         rpc::BodyLod* lod = nullptr;
 #ifdef RPC_GPU
@@ -518,7 +527,10 @@ void bindRig(sol::state& lua) {
                                   sol::optional<std::string> shape) {
                                    map.add(layer.silhouette(), color, cloth, front, shape ? shape->c_str() : nullptr);
                                });
-    lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
+    lua.new_usertype<StrapJob>("StrapJob", sol::no_constructor, "ready", &StrapJob::ready);
+    lua.new_usertype<StrapBed>("StrapBed", sol::factories([](int body, bool covered) {
+                                   return std::make_shared<StrapBed>(body, covered);
+                               }), "add",
                                [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); }, "reach",
                                &StrapBed::reach);
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
@@ -537,6 +549,6 @@ void bindRig(sol::state& lua) {
                                     return std::make_tuple(move.x, move.y, move.z);
                                 });
     lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has,
-                          "part", &Rig::part, "sew", &Rig::sew, "pose", &Rig::pose, "field", &Rig::field);
+                          "part", &Rig::part, "lay", &Rig::lay, "sew", &Rig::sew, "pose", &Rig::pose, "field", &Rig::field);
 }
 } // namespace rpc
