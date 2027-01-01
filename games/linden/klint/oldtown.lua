@@ -38,7 +38,7 @@ function Old.draw(g,cell,detail)
             local first = g:vertexCount()
             draw(k,b)
             if b.plaque and detail<2 then Stoop.draw(k,b) end
-            if detail < 2 then g:wallUV(first,k.x,k.y,k.z,b.w,b.d) end
+            if detail < 3 then g:wallUV(first,k.x,k.y,k.z,b.w,b.d) end
         end
     end
 end

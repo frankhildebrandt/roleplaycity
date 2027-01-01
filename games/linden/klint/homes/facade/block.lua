@@ -76,10 +76,11 @@ function Block.draw(g,origin,b,detail)
         for n=1,b.top do Deck.draw(k,b,n,n==deck and scheme.base) end
         if deck then Deck.heads(k,b,deck,color) end
     end
-    if detail>1 then return end
-    Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
-    Portal.steps(k,b)
-    g:wallUV(first,h.x,h.y,h.z,h.w,h.d)
+    if detail<2 then
+        Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
+        Portal.steps(k,b)
+    end
+    if detail<3 then g:wallUV(first,h.x,h.y,h.z,h.w,h.d) end
 end
 
 return Block
