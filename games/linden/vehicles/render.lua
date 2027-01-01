@@ -235,7 +235,7 @@ end
 local function detail(meshes, car, camera, distance2)
     if camera.reflected then return distance2 > 53^2 and 2 or 1 end
     local previous = not camera.overview and meshes.levels[car.id]
-    local close = previous == 0 and 28 or 25
+    local close = previous == 0 and 18 or 16
     local middle = previous and previous <= 1 and 58 or 53
     local level = distance2 > middle^2 and 2 or distance2 > close^2 and 1 or 0
     if not camera.overview then meshes.levels[car.id] = level end
