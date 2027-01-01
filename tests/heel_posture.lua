@@ -162,7 +162,10 @@ end
 
 local checks = {29, 46}
 for cut = 149, #Footwear.names do checks[#checks + 1] = cut end
-for body = 1, 2 do
+-- "footwear heels 1" and "footwear heels 2" check one body each, so that CTest can run both at the same time.
+local bodies = arg and arg[3] == "heels" and arg[4] and {tonumber(arg[4]) or 0} or {1, 2}
+for _, body in ipairs(bodies) do
+    assert(body == 1 or body == 2, "Expected body 1 or 2")
     for height = 1, 9 do standing(body, height) end
     for _, cut in ipairs({19, 29, 30, 42, 46, 162, 164, 170, 174, 182}) do
         for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
@@ -174,5 +177,5 @@ for body = 1, 2 do
         end
     end
 end
-local fits = 2 * 9 * #Footwear.names
+local fits = #bodies * 9 * #Footwear.names
 print("PASS heels | " .. fits .. " standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")

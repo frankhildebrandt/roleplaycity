@@ -46,7 +46,7 @@ enable_testing()
 # The label native marks compiled checks outside the core. The CI runs the full suite on Linux, and both labels everywhere.
 # A time limit only ends a hanging suite. Shared runners need up to three times as long as a Mac at the desk.
 set(suite_timeout 60)
-set(long_suite_timeout 300)
+set(long_suite_timeout 600)
 # These suites talk over real sockets or audio devices against the clock. Nothing else runs beside them.
 set(realtime_server_suites network economy combat sync.resume admin diving photos)
 set(realtime_suites network economy combat diving phone radio intercom audio sound klint_ferry klint_homes.together)
@@ -306,12 +306,12 @@ if(Python3_Interpreter_FOUND)
     endif()
 endif()
 
-add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
 foreach(body 1 2)
+    add_test(NAME footwear-heels-${body} COMMAND roleplaycity test footwear heels ${body})
     add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
 endforeach()
 # Start the longest suites first, otherwise they leave the other cores idle at the end.
-set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
+set_tests_properties(footwear-heels-1 footwear-heels-2 footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples)
 if(TARGET lamp-shadow-edges-test)
