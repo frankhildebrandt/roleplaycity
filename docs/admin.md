@@ -38,7 +38,7 @@ Schalte den aktiven Modus wieder aus, um auf einer sicheren Fläche zu landen. F
 
 Aktiviere **Debuganzeige** und schließe das Menü. Links oben stehen Ort und Straße in der Nähe, Kartenkennung und Ebene, XYZ für Figur und Kamera in Metern, Blickrichtung und Neigung, Bodenart, Geländehöhe und Höhenabstand. Dazu kommen Spielzeit, Laufzeit der Welt, lokale Uhrzeit, FPS, mittlere Framezeit und die Serverversion mit Protokollstand. Ohne Release-Metadaten steht dort *lokal*.
 
-**Ziel** folgt der Bildmitte bis 96 m ab Kamera. Es zeigt den ersten Treffer auf Kollisionsflächen, zum Beispiel die Tür-, Haus- oder Fahrzeugkennung, und die Entfernung. Dekoration ohne Kollision wird übersprungen. Die Bodenart stammt aus Gelände- und Straßendaten.
+**Ziel** folgt der Bildmitte bis 96 m ab Kamera. Es zeigt den ersten Treffer auf Kollisionsflächen, zum Beispiel die Tür-, Haus- oder Fahrzeugkennung, und die Entfernung. Dekoration ohne Kollision wird übersprungen. **Boden** nennt denselben Belag, den die [Schritte](klang.md) hören lassen. Gehwege, Pflaster und Beton heißen dort gemeinsam *Pflaster/Beton*.
 
 Nach der Version folgt die Verbindung zum Server. Die Werte stammen aus Zählern des Clients, sie verursachen keinen Netzverkehr und beginnen mit jeder Verbindung neu. Die Raten sind Mittelwerte der letzten Sekunde und erneuern sich viermal pro Sekunde.
 

@@ -1,5 +1,7 @@
 local setup = require("tests.sound_scene")
 local ground = require("games.linden.sound.ground")
+local Camera = require("engine.client.camera")
+local Diagnostics = require("games.linden.admin.diagnostics")
 local dry = {snow = 0, moisture = 0}
 local places = {
     {"Stadtring West", -108, 100, "asphalt"},
@@ -41,7 +43,21 @@ local places = {
     {"Frachtstraße", -235, 13134, "asphalt"},
     {"Frachthof", -240, 13148, "paving"},
     {"Flugplatzrasen", 0, 13200, "grass"},
+    {"Flugfeldweg Anfang", 84, 13110, "paving"},
+    {"Flugfeldweg Mitte", 93.5, 13123.5, "paving"},
+    {"Flugfeldweg Ende", 103, 13132, "paving"},
 }
+local labels = {asphalt = "Asphalt", paving = "Pflaster/Beton", tile = "Fliesen", wood = "Holz", metal = "Metall",
+    grass = "Gras", sand = "Sand", gravel = "Kies"}
+
+-- The debug display names the same ground that the steps were just heard on.
+local function displayed(world, player)
+    local camera = Camera.new()
+    camera:place(world, player)
+    for _, row in ipairs(Diagnostics.read({me = player, world = world, camera = camera, inbox = {admin = {version = "Test"}}})) do
+        if row[1] == "Boden" then return row[2]:match("^(.-) · ") end
+    end
+end
 
 -- Walk in place so every contact lands on the same material, even on a narrow pavement.
 return function(file)
@@ -83,6 +99,8 @@ return function(file)
             local expected = loose and floor or shoe[2] .. floor .. ",ball" .. floor
             assert(table.concat(events, ",") == (expected .. ","):rep(count-1) .. expected,
                    name .. " expected " .. expected .. ", played " .. table.concat(events, ","))
+            local shown = displayed(client.world, player)
+            assert(shown == labels[floor], ("%s displays %s instead of %s"):format(name, tostring(shown), labels[floor]))
             if output then
                 local found = ground(client.world, x, z, motion.ground, level or 0, motion.openAir, dry)
                 print(("%02d:%04.1f %-18s %8.2f %9.2f %-8s %-8s %-6s %s"):format(

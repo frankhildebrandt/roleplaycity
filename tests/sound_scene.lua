@@ -10,7 +10,7 @@ local Levels = require("games.linden.levels")
 -- A real island grid and walking skeleton. Only the device and network inputs are substituted.
 return function(mixer, body, cut)
     local world = Simulation.new(Game).world
-    world.environment = {seconds = 200, weather = {0.25, 0, 0.02, 0}}
+    world.environment = {seconds = 200, stamp = 200, weather = {0.25, 0, 0.02, 0}}
     body = body or 2
     local figure = Figure.new(body, {walk = 1}, world, 5, cut and sole(body, cut))
     figure.look = {shoeCut = cut or 1, shoes = 1}
