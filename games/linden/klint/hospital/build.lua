@@ -1,5 +1,5 @@
 local Site = require("games.linden.klint.hospital.site")
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Buckets = require("engine.world.buckets")
 local Build = {}
 Build.__index = Build
@@ -41,12 +41,6 @@ function Build:door(x,z,width,degrees,style)
     self.doors[#self.doors+1] = {x=x,z=z,w=width,yaw=math.rad(degrees),style=style}
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==d.floor and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.3
-end
-
 -- The animated leaves and their collision poses are private to each world.
 function Build:install(objects)
     local n,half = self.floor,objects.size/2
@@ -63,17 +57,8 @@ function Build:install(objects)
         objects.solids:add(s,x-s.w/2,z-s.d/2,x+s.w/2,z+s.d/2)
     end
     for i,p in ipairs(self.doors) do
-        local d = {x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,d=0.14,floor=n,
-            id=16100000+n*100+i,yaw=p.yaw,cos=math.cos(p.yaw),sin=math.sin(p.yaw),
-            style=p.style,automatic=p.style=="clinic",swing=0,depth=0,leaves={},reachable=reachable}
-        local x,z,r = d.x+half,d.z+half,d.w+0.25
-        objects.klintDoors[#objects.klintDoors+1] = d
-        objects.doors:add(d,x,z,x,z)
-        for side=-1,1,2 do
-            local box = Leaf.add(d,side)
-            Leaf.pose(d.leaves[#d.leaves],0,box)
-            objects.solids:add(box,x-r,z-r,x+r,z+r)
-        end
+        Sliding.install(objects,Sliding.new({x=Site.x+p.x,y=self.y+0.01,z=Site.z+p.z,w=p.w,h=2.45,floor=n,
+            id=16100000+n*100+i,yaw=p.yaw,style=p.style,automatic=p.style=="clinic"}))
     end
 end
 

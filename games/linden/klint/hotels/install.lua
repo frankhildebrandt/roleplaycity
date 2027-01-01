@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Objects = require("engine.world.objects")
 local Beds = require("games.linden.rest.beds")
 local Buckets = require("engine.world.buckets")
@@ -8,25 +8,11 @@ local function index(bucket,b,rx,rz)
     bucket:add(b,x-rx,z-rz,x+rx,z+rz)
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==d.floor and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.24
-end
-
 local function door(objects,s,spec,n,id)
-    local yaw = spec.side and math.pi/2 or 0
-    local d = {x=s.x+spec.x,z=s.z+spec.z,y=s.heights[n]+0.016,floor=n,
-        w=spec.w,h=2.34,d=0.124,swing=0,depth=0,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),
-        automatic=spec.style=="entry" or spec.style=="lift",style=spec.style,reachable=reachable,
-        hotel=n>0 and s or nil,framed=true,id=16170000+s.index*1000+n*100+id,leaves={}}
-    for side=-1,1,2 do
-        local box = Leaf.add(d,side)
-        Leaf.pose(d.leaves[#d.leaves],0,box)
-        index(objects.solids,box,d.w+1,d.w+1)
-    end
-    objects.klintDoors[#objects.klintDoors+1]=d
-    index(objects.doors,d,0,0)
+    Sliding.install(objects,Sliding.new({x=s.x+spec.x,z=s.z+spec.z,y=s.heights[n]+0.016,floor=n,
+        w=spec.w,h=2.34,d=0.124,yaw=spec.side and math.pi/2 or 0,reach=1.24,
+        automatic=spec.style=="entry" or spec.style=="lift",style=spec.style,
+        hotel=n>0 and s or nil,framed=true,id=16170000+s.index*1000+n*100+id}))
 end
 
 local function structure(objects,b,n)

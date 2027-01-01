@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Sites = require("games.linden.klint.civic.sites")
 local F = require("games.linden.klint.kcpd.lobby.fittings")
 local Floor = {install=require("games.linden.klint.kcpd.build").install}
@@ -35,22 +35,10 @@ function Floor:light(x,y,z,range,tint,power)
     self.lights[#self.lights+1] = {self.site.x+x,self.y+y,self.site.z+z,range,tint,power,true}
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==d.floor and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.3
-end
-
 function Floor:door(x,z,width,degrees,style)
-    local yaw = math.rad(degrees)
-    local d = {id=self.site.id+self.floor*100+#self.doors+1,floor=self.floor,
-        x=self.site.x+x,y=self.y+0.012,z=self.site.z+z,w=width,h=2.45,d=0.14,
-        yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=style,leaves={},depth=0,
-        swing=0,reachable=reachable,automatic=style=="entry"}
-    for side=-1,1,2 do
-        local box = Leaf.add(d,side)
-        Leaf.pose(d.leaves[#d.leaves],0,box)
-    end
+    local d = Sliding.new({id=self.site.id+self.floor*100+#self.doors+1,floor=self.floor,
+        x=self.site.x+x,y=self.y+0.012,z=self.site.z+z,w=width,h=2.45,yaw=math.rad(degrees),
+        style=style,automatic=style=="entry"})
     self.doors[#self.doors+1] = d
     return d
 end

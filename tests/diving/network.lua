@@ -1,25 +1,13 @@
-local Game = require("games.linden")
-local Server = require("engine.server")
-local Session = require("engine.client.session")
 local rack = require("games.linden.diving.stations")[1]
-local host = "127.0.0.1"
-local server = Server.new(Game, {host = host, port = 0})
-local function connect(name)
-    return Session.new(Game, {host = host, port = server.host:port(), name = name})
-end
+local server, connect, both = require("tests.loopback")()
 local a, b = connect("Nora"), connect("Max")
+
+-- Wait for what both connections see of the first diver, who keeps swimming on a command.
 local function await(check, command)
-    local deadline = clock.now() + 4
-    repeat
+    both(function()
         if command then a:move(unpack(command)) end
-        server:poll(1)
-        server:update()
-        a:poll()
-        b:poll()
-        assert(not a.closed and not b.closed)
-        if check(a.players[a.id], b.players[a.id]) then return end
-    until clock.now() > deadline
-    error("Timed out waiting for the two dive sessions")
+        return check(a.players[a.id], b.players[a.id])
+    end, "the two dive sessions")
 end
 
 await(function(p, q) return p and q and a.count == 2 and b.count == 2 end)

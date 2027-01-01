@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Sites = require("games.linden.klint.motors.sites")
 local rooms = require("games.linden.placements.shop_rooms")
 local Build = {}
@@ -54,12 +54,6 @@ function Build:door(x,z,width,height,style)
     self.doors[#self.doors+1] = {x=u,z=v,w=width,h=height,style=style}
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==0 and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.3
-end
-
 -- The two moving leaves and their collision poses are private to each world.
 function Build:install(objects)
     local p,half = self.site,objects.size/2
@@ -71,17 +65,8 @@ function Build:install(objects)
         objects.solids:add(b,x-b.rx,z-b.rz,x+b.rx,z+b.rz)
     end
     for i,a in ipairs(self.doors) do
-        local d = {x=a.x,y=0.012,z=a.z,w=a.w,h=a.h,d=0.14,floor=0,id=p.id+i,
-            yaw=p.yaw,cos=p.c,sin=p.s,style=a.style,swing=0,depth=0,
-            automatic=true,leaves={},reachable=reachable}
-        local x,z,r = a.x+half,a.z+half,a.w+0.25
-        objects.klintDoors[#objects.klintDoors+1] = d
-        objects.doors:add(d,x,z,x,z)
-        for side=-1,1,2 do
-            local leaf = Leaf.add(d,side)
-            Leaf.pose(d.leaves[#d.leaves],0,leaf)
-            objects.solids:add(leaf,x-r,z-r,x+r,z+r)
-        end
+        Sliding.install(objects,Sliding.new({x=a.x,y=0.012,z=a.z,w=a.w,h=a.h,floor=0,id=p.id+i,
+            yaw=p.yaw,style=a.style,automatic=true}))
     end
 end
 

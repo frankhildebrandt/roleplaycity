@@ -3,11 +3,12 @@ local Assistance = require("games.linden.vehicles.assistance")
 local Catalog = require("games.linden.closet.catalog")
 local Chassis = require("games.linden.vehicles.chassis")
 local Kit = require("tests.luggage")
+local Locksmith = require("games.linden.police.locksmith")
 local Stations = require("games.linden.island.stations")
 local Tariff = require("games.linden.klint.rental.tariff")
 local Weapons = require("games.linden.combat.weapons")
 local Wounds = require("games.linden.combat.wounds")
--- Deals about clothes, a car at a service station, a rented car and first aid.
+-- Deals about clothes, a car at a service station, a rented car, first aid and the locksmith.
 return function(deals, s, trade)
     local sim, fleet = s.sim, s.sim.world.vehicles
 
@@ -59,5 +60,15 @@ return function(deals, s, trade)
         s.f:send(s.ida, "aid do bandage " .. s.ben.id)
         assert(s.ida.care).left = 0
         return s.ida, nil, function() Aid.step(sim.service, s.ida, nil, 1) end
+    end
+
+    -- The cuffs come off in the step in which the work of the locksmith is over.
+    function deals.locksmith()
+        local post, police = Locksmith.list[2], sim.service.police
+        s:put(s.ben, post.x, post.z + 1.2)
+        police.bonds:cuff(s.ben, 1)
+        assert(police:try(s.ben, "pick"))
+        police.tasks[s.ben].left = 0
+        return s.ben, nil, function() police:update() end
     end
 end

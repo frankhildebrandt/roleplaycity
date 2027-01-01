@@ -1,4 +1,4 @@
-local Leaf = require("games.linden.doors.leaf")
+local Sliding = require("games.linden.klint.sliding")
 local Build = {}
 Build.__index = Build
 
@@ -47,23 +47,10 @@ function Build:sign(name,x,y,z,size,yaw,ink,serif)
     self.labels[#self.labels+1] = {name,self.x+x,self.y+y,self.z+z,size,math.rad(yaw),ink,0.036,serif=serif}
 end
 
-local function reachable(d,p)
-    local x,z = p.x-d.x,p.z-d.z
-    return (p.state.floor or 0)==0 and math.abs(x*d.cos-z*d.sin)<d.w/2+0.18
-        and math.abs(x*d.sin+z*d.cos)<1.3
-end
-
 -- Door numbers are stable across content changes elsewhere on the island.
 function Build:door(index,x,z,width,degrees,style)
-    local yaw = math.rad(degrees)
-    local d = {id=16130000+self.id*100+index,x=self.x+x,y=self.y,z=self.z+z,w=width,h=2.45,d=0.14,
-        floor=0,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),swing=0,depth=0,
-        style=style,automatic=style=="entry",leaves={},reachable=reachable}
-    for side=-1,1,2 do
-        local box = Leaf.add(d,side)
-        Leaf.pose(d.leaves[#d.leaves],0,box)
-    end
-    self.doors[#self.doors+1] = d
+    self.doors[#self.doors+1] = Sliding.new({id=16130000+self.id*100+index,x=self.x+x,y=self.y,z=self.z+z,
+        w=width,h=2.45,floor=0,yaw=math.rad(degrees),style=style,automatic=style=="entry"})
 end
 
 function Build:install(objects)
@@ -71,12 +58,7 @@ function Build:install(objects)
         local lift = p.y-objects.height(p.x,p.z)
         objects:place(p.id,{x=p.x,z=p.z,yaw=p.yaw,lift=lift}).fixed = true
     end
-    for _,d in ipairs(self.doors) do
-        objects.klintDoors[#objects.klintDoors+1] = d
-        local x,z,r = d.x+24,d.z+24,d.w+1
-        objects.doors:add(d,x,z,x,z)
-        for _,leaf in ipairs(d.leaves) do objects.solids:add(leaf.box,x-r,z-r,x+r,z+r) end
-    end
+    for _,d in ipairs(self.doors) do Sliding.install(objects,d) end
 end
 
 return Build
