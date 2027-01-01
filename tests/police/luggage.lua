@@ -157,7 +157,7 @@ for _, entry in ipairs(f.sent) do answered = answered or entry[1] == ben.id and 
 assert(answered and inventory(ben) == before and not ben.opened and not ben.state.weapon)
 s:face(officer, ben)
 list = found("search " .. ben.id)
-assert(list:find("worn\tpistol\t1\tTV%-%d+\thand\t0") and list:find(key .. "\tsuitcase\t1\t\thand\t0") and list:find(key .. "\tknife\t1\t\tsuitcase\t1"))
+assert(list:find("worn\tpistol\t1\tTV%-%d+\thand\t0") and list:find(key .. "\tsuitcase\t1\t\thand\t0", 1, true) and list:find(key .. "\tknife\t1\t\tsuitcase\t1", 1, true))
 
 -- The next time the cuffs find room. A failed save leaves everything in the hand, and the cuffs close anyway.
 police.bonds:cuff(ben)
