@@ -34,6 +34,14 @@ Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.serv
 
 Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilverzeichnis zusammen sichern. Zu einer Figur kann eine gleichnamige Datei mit dem Zusatz `.ink` gehören. Darin liegen die neuen [Tattoo-Schichten](tattoo-studios.md). Im Profil stehen Länge und Prüfsumme. Beim Wiederherstellen müssen beide Dateien aus demselben Stand stammen. Der Server lehnt die Anmeldung bei fehlenden oder beschädigten Schichten ab. Ältere Builds, die den Profilverweis noch nicht lesen können, benötigen eine passende Sicherung.
 
+Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
+
+- `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
+- `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
+- `profile-pair.txn`: eine noch offene Buchung zwischen zwei Dateien. Der Server schreibt sie beim nächsten Zugriff zu Ende.
+
+2027.01.2 und ältere Versionen können die neuen Stände nicht lesen. Ein Rollback des Builds reicht deshalb nicht. Der [Rückweg auf 2027.01.2](wirtschaft.md#server-und-spielstände) steht Schritt für Schritt beim Inventar. Er kostet jede Figur alles seit ihrer ersten Anmeldung mit der neuen Version.
+
 ### Datenbank
 
 Nummern, Kontaktbücher, Anruflisten, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
