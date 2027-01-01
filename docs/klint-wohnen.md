@@ -98,6 +98,7 @@ ground={"R2 H1 R3 F2 F3","F3 S1 E1 H1 W1 F2 F2"}, floors=5, roof=true
 | Bilder an freier Wand | [`hanging.lua`](../games/linden/klint/homes/hanging.lua) |
 | Platz zum Gehen | [`placing.lua`](../games/linden/klint/homes/placing.lua), [`room.lua`](../games/linden/klint/homes/room.lua), [`walkable.lua`](../games/linden/klint/homes/walkable.lua) |
 | Fassade, Eingang, Dach | [`facade`](../games/linden/klint/homes/facade) |
+| Aufbauten und Möbel auf den Dächern | [Dächer](klint-daecher.md) |
 | Türen und Aufzug | [`access.lua`](../games/linden/klint/homes/access.lua), [`lift.lua`](../games/linden/klint/homes/lift.lua), Kabine und Portal in [`cabin.lua`](../games/linden/klint/homes/cabin.lua) |
 
 Mit `spacious=true` bekommt ein Haus breite Fensterachsen von gut vier Metern, einen 2,2 m breiten Hausflur und größere Dielen. Wohn- und Schlafräume sind dann mindestens 4,2 m breit. Kleine Wohnungen haben einen offenen Schlafbereich am Wohnzimmer, in Einzimmerwohnungen liegt er 2,5 m breit neben der Küche. `d` gibt die Tiefe des Hauses an, die Straßenfront bleibt stehen. Musterhaus ist 2 Mason Street mit 24 statt 18 m Tiefe.
