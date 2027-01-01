@@ -60,11 +60,18 @@ function Tides.ground(x,z)
     return paving>0 and math.max(y,paving) or y
 end
 
+local function rim(deck,u,v)
+    local distance = math.sqrt(u*u+(v-deck.v)^2)
+    return distance>deck.r-Site.rim and distance<=deck.r
+end
+
+-- The stage, the dance floor and the rims of both decks are stone, everything else is boards.
 function Tides.surface(x,z)
     if not Plan.height(x,z) then return end
     local u,v = Site.locate(x,z)
     local stage,floor = Site.stage,Site.floor
     local paved = u*u+(v-stage.v)^2<stage.r^2 or u*u+(v-Site.feast.v)^2<floor.r^2
+        or rim(Site.vows,u,v) or rim(Site.feast,u,v)
     return paved and "paving" or "wood"
 end
 

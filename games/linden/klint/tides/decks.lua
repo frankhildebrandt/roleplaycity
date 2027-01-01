@@ -44,7 +44,7 @@ local function floor(k,deck)
             if k.detail==0 then k:joint(seam,deck.y+Planks.lift,deck.v+z,Planks.gap,depth,Planks.shade) end
         end
     end
-    ring(k,0,deck.v,deck.r-0.42,deck.r,deck.y+0.012,stone,0.3)
+    ring(k,0,deck.v,deck.r-Site.rim,deck.r,deck.y+0.012,stone,0.3)
 end
 
 -- Piles carry the ceremony above the surf and the ramp above the sand.

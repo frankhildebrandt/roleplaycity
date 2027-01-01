@@ -102,7 +102,7 @@ p.x,p.z = Site.point(0,0)
 assert(Game.location(world,p)==Site.name)
 
 -- Steps sound like the visible floor.
-for _,spot in ipairs({{"wood",0,-4},{"paving",0,4.9},{"wood",0,-14},{"paving",0,-29},{"wood",0,-36.5},{"wood",0,-45}}) do
+for _,spot in ipairs({{"wood",0,-4},{"paving",0,4.9},{"wood",0,-14},{"paving",0,-29},{"wood",0,-36.5},{"paving",9.3,-29},{"wood",0,-45}}) do
     local a,b = Site.point(spot[2],spot[3])
     local kind = ground(world,a,b,world:height(a,b),0,true,{snow=0,moisture=0})
     assert(kind==spot[1],("%.1f / %.1f sounds like %s"):format(spot[2],spot[3],kind))

@@ -8,6 +8,8 @@ Site.origin = {x=627,z=12990}
 Site.turn = turn
 Site.vows = {v=0,r=8.5,y=-1}
 Site.feast = {v=-29,r=9.5,y=0.36}
+-- A stone ring closes the boards of both decks.
+Site.rim = 0.42
 Site.ramp = {v1=-19.9,v2=-8.35,half=1.5}
 -- The couple stands on a low round stage in the middle of all rows.
 Site.stage = {v=4.9,r=3,h=0.16}
