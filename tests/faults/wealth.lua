@@ -31,7 +31,9 @@ end
 function Wealth.saved(f, spot, car)
     local lines = {}
     for _, player in pairs(f.sim.players) do
+        local bonds = f.sim.service.police.bonds.kept[player.number]
         lines[#lines + 1] = person(f.store, player.name) .. (player.injury and player.injury.dressed and " dressed" or "")
+            .. (bonds and bonds.cuffs and " cuffed" or "")
     end
     table.sort(lines)
     if car then lines[#lines + 1] = ("serviced car %.3f %.3f %d"):format(car.energy, car.damage, car.dents) end
