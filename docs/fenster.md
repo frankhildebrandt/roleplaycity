@@ -78,7 +78,8 @@ Die Häuser der übrigen Viertel teilen sich drei Mittel:
   Mittelfeld ab. Hohe Wohnhäuser enden in ein oder zwei zurückgesetzten Geschossen. Die Dachkante ist auf jeder
   Detailstufe gleich.
 
-`klint_eaves` prüft die Dachkanten.
+Der Wohnturm 24 Ravenmere Drive trägt auch auf den geschlossenen Etagen Balkone
+([stacks.lua](../games/linden/klint/houses/stacks.lua)). `klint_eaves` prüft Dachkanten und Balkone.
 
 ## Rahmen, Sprossen und Gardinen
 

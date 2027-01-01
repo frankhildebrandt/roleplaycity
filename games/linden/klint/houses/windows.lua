@@ -5,6 +5,7 @@ local Masonry = require("games.linden.klint.houses.masonry")
 local Bays = require("games.linden.klint.houses.bays")
 local Openings = require("games.linden.klint.houses.openings")
 local Facade = require("games.linden.klint.towers.facade")
+local Stacks = require("games.linden.klint.houses.stacks")
 local shades = {0x344656, 0x3e4e53, 0x42545b, 0x26373e, 0x495658, 0x373f42}
 
 local function sills(face, bays, y, scheme)
@@ -43,5 +44,6 @@ return function(face, b, low, top, side)
             levels(face,b,floor,bays.floors,y,bays.step,bays.count,bays.gap,bays.width,bays.height,side,scheme,cuts and cuts[floor])
         elseif k.detail==2 and y<29 then sills(face,bays,y,scheme) end
     end
+    if b.residents and b.cuts and not side and bays.floors>10 then Stacks.draw(face,b,bays,low) end
     if not scheme.ribbon then face:fill(top) end
 end

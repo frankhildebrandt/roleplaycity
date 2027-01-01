@@ -1,4 +1,6 @@
 -- The roof line of the lower houses is the same from every distance and keeps clear of a neighbour 34 centimetres away.
+-- The residential tower has a balcony on every floor of its columns, on the far level as well as close by.
+local Block = require("games.linden.klint.homes.facade.block")
 local Eaves = require("games.linden.klint.houses.eaves")
 local Kit = require("games.linden.scenery.buildings.kit")
 
@@ -33,4 +35,28 @@ for _,style in ipairs({"tenement","estate","loft","quay","luxury"}) do
 end
 assert(kinds==14,kinds.." roof lines")
 
+local checked
+local world = require("engine.world").new(require("games.linden").layout)
+world.grid:visit(620,12150,700,12230,function(cell)
+    for _,b in ipairs(cell.homes or {}) do
+        if b.type=="tower" then
+            local balconies = {}
+            for _,detail in ipairs({0,3}) do
+                local list,floors = {},{}
+                Block.draw(recorder(list),{x=b.x,z=b.z},b,detail)
+                for _,p in ipairs(list) do
+                    if math.abs(p.h-0.2)<1e-6 and p.w>4 and p.w<b.w/3 and math.abs(p.z)>b.d/2 then
+                        floors[math.floor(p.y+0.5)] = true
+                    end
+                end
+                local count = 0
+                for _ in pairs(floors) do count = count+1 end
+                balconies[#balconies+1] = count
+            end
+            assert(balconies[1]>=19 and balconies[1]==balconies[2],"Balconies on "..table.concat(balconies," and ").." floors")
+            checked = true
+        end
+    end
+end)
+assert(checked)
 print(("PASS Klint eaves · %d roof lines"):format(kinds))
