@@ -33,10 +33,14 @@ local function ground(k,b,h,scheme)
     local low = b.heights[0]
     if b.storeys[b.top].below then
         Skin.storey(k,b,b.top,-0.5,low-0.12,colors)
+        colors.blind = Masonry.infill
         Skin.storey(k,b,0,low-0.12,4.12,colors,h.shop)
         k:box(0,-0.02,-b.d/2-2.1,b.w+7.9,0.07,4.2,M.pavers+0x8c877c)
         for side=-1,1,2 do k:box(side*(b.w/2+1.975),-0.02,0,3.95,0.07,b.d,M.pavers+0x8c877c) end
-    else Skin.storey(k,b,0,-0.5,4.12,colors,h.shop) end
+    else
+        colors.blind = Masonry.infill
+        Skin.storey(k,b,0,-0.5,4.12,colors,h.shop)
+    end
     if h.shop then shopfront(k,b) end
     for _,d in ipairs(b.plans[0].doors) do
         if d.street then Portal.draw(k,b,d,b.d/2,scheme.trim) end
