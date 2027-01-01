@@ -73,11 +73,11 @@ local function backRooms(b)
     b:prop("motel_strauss",11.62,9.12,0,1.022)
 end
 
-local function lounge(b,x,z)
-    local s = b.site
-    b:box(x,0.024,z,5.91,0.015,5.3,s.tint)
+local function lounge(b,rug)
+    local s,x,z = b.site,rug.x,rug.z
+    b:box(x,0.024,z,rug.w,0.015,rug.d,s.tint)
     b:box(x,0.034,z,5.66,0.009,5.07,s.trim)
-    b:box(x,0.041,z,5.53,0.009,4.94,s.tint)
+    b:box(x,rug.top-0.0045,z,5.53,0.009,4.94,s.tint)
     b:prop(s.index==1 and "motel_bank" or "moewenhof_sofa",x,z-1.74,0,0.046)
     for side=-1,1,2 do
         b:prop("klint_wohn_sessel",x+side*1.18,z+1.48,-side*151,0.046)
@@ -111,7 +111,6 @@ return function(s)
         b:box(side*2.33,0.033,-7.3,0.043,0.01,12.61,s.trim)
         b:prop("motel_kuebel",side*2.84,-d/2+1.09)
         b:prop("motel_strandrose",side*2.84,-d/2+1.09,0,0.455)
-        lounge(b,side*9.52,-8.49)
         b:light(side*9.32,3.43,0.53,7.8,1.26)
         b:prop("moewenhof_druck",side*(w/2-0.25),-7.72,-side*90,1.41)
         if s.index>1 then
@@ -127,6 +126,7 @@ return function(s)
             end
         end
     end
+    for _,rug in ipairs(s.rugs) do lounge(b,rug) end
     b:box(0,0.024,-7.3,4.96,0.01,12.66,s.tint)
     b:prop("moewenhof_sofa",w/2-0.78,0,-90)
     b:prop("moewenhof_druck",w/2-0.25,0,-90,1.38)

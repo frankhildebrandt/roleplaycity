@@ -1,4 +1,3 @@
-local M = require("games.linden.scenery.materials")
 local Nature = require("games.linden.scenery.nature")
 local Species = require("games.linden.scenery.nature.species")
 local Frame = require("games.linden.scenery.city.frame")
@@ -11,23 +10,10 @@ local Court = require("games.linden.klint.park.court")
 local Planting = require("games.linden.klint.planting")
 local Park = {}
 local abs = math.abs
-local origin = {x = 408, y = 0, z = 11976, yaw = 0}
--- Index the actual path triangles once, including the clipped curves and gravel shortcuts.
-local paths = require("games.linden.klint.lanes.height").new()
-paths.detail = 0
-for cx = -72, 72, 48 do
-    for cz = -168, 168, 48 do Paths.draw(paths,cx,cz) end
-end
+local origin = Paths.origin
 
 function Park.surface(x,z)
-    local u,v = x-origin.x,z-origin.z
-    if abs(u)>88 or abs(v)>184 then return end
-    if abs(u-28)<=10 and abs(v-120)<=17 then return "asphalt" end
-    if u*u+(v+96)^2<=43.5^2 then return "gravel" end
-    if u*u+v*v<=17.5^2 then return "paving" end
-    local _,material = paths:surface(u,v)
-    if not material then return "grass" end
-    return material==M.gravel and "gravel" or "paving"
+    if abs(x-origin.x)<=88 and abs(z-origin.z)<=184 then return "grass" end
 end
 
 local horizon = {x = 0, z = 0}

@@ -47,8 +47,8 @@ return function(k,a,b,s,t,seed,face,lip,top)
     local at = 0.23+seed%9*0.06
     local rub = math.floor(seed/11)%3==0 and 0 or 0.018+seed%4*0.004
     span(at-0.14,0.149,0.042,lip,rub*0.42)
-    span(at,0.083+seed%4*0.009,0.116+seed%5*0.016,core,rub)
-    span(at+0.07,0.104,0.091,scar,rub*0.71)
+    span(at,0.12+seed%4*0.005,0.116+seed%5*0.016,core,rub)
+    span(at+0.07,0.126,0.091,scar,rub*0.71)
     span(at+0.19,0.149,0.042,core,0)
     span(1,0.149,0.042,lip,0)
 end

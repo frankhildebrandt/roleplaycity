@@ -1,3 +1,4 @@
+local Aprons = require("games.linden.klint.homes.aprons")
 local Deck = require("games.linden.klint.homes.facade.deck")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Houses = require("games.linden.klint.houses")
@@ -34,8 +35,7 @@ local function ground(k,b,h,scheme)
     if b.storeys[b.top].below then
         Skin.storey(k,b,b.top,-0.5,low-0.12,colors)
         Skin.storey(k,b,0,low-0.12,4.12,colors,h.shop)
-        k:box(0,-0.02,-b.d/2-2.1,b.w+7.9,0.07,4.2,M.pavers+0x8c877c)
-        for side=-1,1,2 do k:box(side*(b.w/2+1.975),-0.02,0,3.95,0.07,b.d,M.pavers+0x8c877c) end
+        for _,a in ipairs(Aprons.block(b)) do k:box(a.x,a.top-0.035,a.z,a.w,0.07,a.d,M.pavers+0x8c877c) end
     else Skin.storey(k,b,0,-0.5,4.12,colors,h.shop) end
     if h.shop then shopfront(k,b) end
     for _,d in ipairs(b.plans[0].doors) do

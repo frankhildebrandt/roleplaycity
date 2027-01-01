@@ -1,6 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
-local Court = {}
+local Court = {width = 20, depth = 34, top = 0.022}
 local iron, rust = M.iron+0x343e3b, M.iron+0x823822
 local chalk, key = M.chalk+0xe2dabc, M.asphalt+0x864939
 local rubber = M.wear+0x383735
@@ -73,7 +73,7 @@ local function backstop(k)
 end
 
 function Court.draw(k)
-    k:box(0,0,0, 20,0.044,34,M.asphalt+0x425754)
+    k:box(0,0,0, Court.width,2*Court.top,Court.depth,M.asphalt+0x425754)
     k:box(0,0.017,0, 15,0.016,28,M.asphalt+0x416363)
     if k.detail == 3 then return end
     marking(k,0,0.03,0, 15,0.008,0.08,chalk)

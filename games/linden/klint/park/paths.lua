@@ -1,5 +1,5 @@
 local M = require("games.linden.scenery.materials")
-local Paths = {}
+local Paths = {origin = {x = 408, y = 0, z = 11976, yaw = 0}}
 local abs, sin, cos, min = math.abs, math.sin, math.cos, math.min
 local gravel, curb = M.gravel + 0x9e9179, M.concrete + 0x635f55
 local paving, border = M.flags + 0xa39a8b, M.pavers + 0x635a51
