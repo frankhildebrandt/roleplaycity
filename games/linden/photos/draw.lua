@@ -1,4 +1,6 @@
 local Layout = require("games.linden.photos.layout")
+local Tray = require("games.linden.photos.tray")
+local drawTray = require("games.linden.photos.tray_draw")
 local Panel = require("games.linden.ui.panel")
 local paper, mint, amber = 0xfff9ee, 0x91e2c6, 0xffc971
 local night, quiet, glass = 0x0d1d23, 0xaac0c2, 0xee0d1d23
@@ -128,8 +130,10 @@ function Draw.review(photo, session)
     local info = confirm and "Lindenbote  ·  #bilder-aus-dem-spiel" or
         ("PNG    %d × %d    ·    Bilder / RoleplayCity"):format(last.w,last.h)
     label(fonts.bold, info, l.close.x-12-w/2, l.title.cy, l.small and 13 or 16, confirm and amber or mint,w,"center")
-    local r = l.review
-    photo.reviewed = last.share and pictures.review(r.x, r.y, r.w, r.h)
+    local darkroom = not confirm and photo.darkroom
+    local tray = darkroom and Tray.new(l)
+    local r = tray and tray.photo or l.review
+    photo.reviewed = last.share and pictures.review(r.x, r.y, r.w, r.h, darkroom and darkroom.compare or false)
     if not photo.reviewed then
         label(fonts.bold,"Das Original ist gespeichert. Keine Vorschau verfügbar.",r.cx,r.cy,16,paper,r.w,"center")
     end
@@ -140,12 +144,18 @@ function Draw.review(photo, session)
         button(fonts.bold,l.back,"Abbrechen")
     else
         local share = photo:shareable(session)
-        text = photo.message or (photo.sent and Draw.status(photo.sent)) or
-               (share and "Discord-Vorschau   ·   1920 × 1080" or "Auf diesem Gerät gespeichert")
+        local name = tray and drawTray(fonts, tray, darkroom)
+        text = photo.toast or photo.message or (photo.sent and Draw.status(photo.sent)) or
+               name and name.."   ·   Leertaste oder Maus auf dem Foto halten zeigt das Original" or "Auf diesem Gerät gespeichert"
+        if darkroom and (darkroom.saving or darkroom:changed()) then
+            local savable = darkroom:savable()
+            button(fonts.bold,l.save,darkroom.saving and "Fassung wird gespeichert …" or savable and "S   Fassung speichern"
+                   or "Fassung gespeichert",savable and not share)
+        end
         if share then button(fonts.bold,l.share,"Über Lindenbote teilen",true) end
         button(fonts.bold,l.redo,"Neues Foto",not share)
     end
-    label(fonts.body,text,r.cx,r.y+r.h+l.gap+l.close.h/2,l.small and 13 or 16,quiet,l.w-2*l.pad,"center")
+    label(fonts.body,text,l.w/2,tray and tray.text.cy or r.y+r.h+l.gap+l.close.h/2,l.small and 13 or 16,quiet,l.w-2*l.pad,"center")
 end
 
 return Draw

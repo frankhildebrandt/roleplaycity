@@ -7,6 +7,7 @@
 #include <rlgl.h>
 #include <sol/sol.hpp>
 
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <tuple>
@@ -126,7 +127,7 @@ void rpc::bindWindow(sol::state& lua) {
 
 namespace rpc::photo {
 namespace {
-Texture2D preview{};
+std::array<Texture2D, size_t(Slot::count)> textures{};
 }
 
 Frame read() {
@@ -140,19 +141,28 @@ Frame read() {
     return frame;
 }
 
-bool prepare(const unsigned char* pixels, int width, int height) {
-    preview = LoadTextureFromImage({const_cast<unsigned char*>(pixels), width, height, 1,
+bool prepare(Slot slot, const Frame& image) {
+    clear(slot);
+    auto& texture = textures[size_t(slot)];
+    texture = LoadTextureFromImage({const_cast<uint8_t*>(image.pixels.data()), image.width, image.height, 1,
                                     PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
-    if (IsTextureValid(preview)) SetTextureFilter(preview, TEXTURE_FILTER_BILINEAR);
-    return IsTextureValid(preview);
+    if (prepared(slot)) SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
+    return prepared(slot);
 }
 
-void draw(float x, float y, float w, float h) {
-    DrawTexturePro(preview, {0, 0, float(preview.width), float(preview.height)}, {x, y, w, h}, {}, 0, WHITE);
+bool prepared(Slot slot) {
+    return IsTextureValid(textures[size_t(slot)]);
 }
 
-void clear() {
-    if (IsTextureValid(preview)) UnloadTexture(preview);
-    preview = {};
+void draw(Slot slot, float x, float y, float w, float h, float top, float bottom) {
+    const auto& texture = textures[size_t(slot)];
+    const float height = float(texture.height);
+    DrawTexturePro(texture, {0, top * height, float(texture.width), (bottom - top) * height}, {x, y, w, h}, {}, 0,
+                   WHITE);
+}
+
+void clear(Slot slot) {
+    if (prepared(slot)) UnloadTexture(textures[size_t(slot)]);
+    textures[size_t(slot)] = {};
 }
 } // namespace rpc::photo
