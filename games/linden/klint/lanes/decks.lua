@@ -4,8 +4,8 @@ local half = require("games.linden.klint.lanes.profile").road
 
 -- Static surfaces that also support feet and wheels outside the streamed street tiles.
 return function(height)
-    local function slab(x,z,w,d,y)
-        height.deck({x=x,z=z},w,d,y)
+    local function slab(x,z,w,d,y,color)
+        height.deck({x=x,z=z},w,d,y,color)
     end
     local reach = 192-2*half
     for _,b in ipairs(Plan.bridges) do
@@ -24,6 +24,10 @@ return function(height)
         end
         slab(x,12024,8,38,0.11)
     end
+    for s=-1,1,2 do slab(264+31*s,12024,14,76,0.095) end
+    slab(1032,12120,76,76,0.034,M.asphalt)
+    slab(1032,12080.75,12,2.5,0.032,M.asphalt)
+    slab(1007,12120,23,48,0.045)
     slab(177,13043,30,16,0.021)
     slab(1006,12149,16,10,0.034)
     slab(84,13080,72,48,0.026)
