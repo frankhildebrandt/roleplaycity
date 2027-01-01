@@ -34,7 +34,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "plant_cache", "planter", "flower_boxes", "rooted_beds", "window_boxes", "street_beds", "textile",
                 "lichtflut", "speicher", "waescherei", "pizzeria", "zweitfaden", "lindwurm",
                 "stories", "fishery", "marsh", "asphalt", "woodland", "docks",
-                "windows", "coastline", "traces", "vertex_paint", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
+                "windows", "blocks", "coastline", "traces", "vertex_paint", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
                 "mascots", "skirts", "crossing", "postures", "postures_motion", "postures_lying", "postures_dance", "belts", "harness", "gear", "gear_poses", "armwear", "headwear", "masks", "eyewear", "nightlife", "tops_night", "bottoms_night",
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "coat_closure",

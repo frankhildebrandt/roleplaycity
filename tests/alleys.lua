@@ -38,7 +38,7 @@ doors(function(d)
     end
     check(d.x, d.z, d.dx, d.dz, 0.49)
 end)
-local counts = {crane = 0, lookout = 0, depot = 3, hall = 5, captain = 2, frontage = 2, terrace = 2}
+local counts = {block = 2, crane = 0, lookout = 0, depot = 3, hall = 5, captain = 2, frontage = 2, terrace = 2}
 for _, b in ipairs(require("games.linden.island.buildings")) do
     assert((seen[b] or 0) == (counts[b.kind] or 1), b.kind .. " entrance count")
 end
