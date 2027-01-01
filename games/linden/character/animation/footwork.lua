@@ -82,7 +82,7 @@ local function shorten(gait, foot, leg, snap, limit)
     if inset ~= 0 and support(from.x - inset) == y then from.inset = inset end
 end
 
-local now = {out = 0, ahead = 0, turn = 0, heel = 0, up = 0}
+local now = {out = 0, ahead = 0, turn = 0, heel = 0, up = 0, axis = 0}
 
 -- Sample one foot of the dance. "up" counts the arc of a step and the height of a foot held in the air. In a skirt the
 -- knee stays below the hem, so the lower leg swings up behind it instead.
@@ -90,7 +90,7 @@ local function sample(gait, i, time)
     local routine = gait.dancing.routine
     local key, t = Track.find(routine.feet[i], time * routine.rate)
     local last = key.previous
-    for _, name in ipairs({"out", "ahead", "turn", "heel", "up"}) do
+    for name in pairs(now) do
         now[name] = last[name] + (key[name] - last[name]) * t
     end
     now.up = now.up + 4 * t * (1 - t) * key.lift
@@ -106,6 +106,10 @@ local function aim(gait, i, time, spot)
     local s, c = sin(yaw), cos(yaw)
     spot.x = foot.sign * (step.out + gait.dancing.wide) * scale + side - c * side + s * foot.front
     spot.z = foot.rest - step.ahead * scale + s * side + (c - 1) * foot.front
+    if step.axis > 0 then
+        spot.x = spot.x + (s * foot.front - c * side - spot.x) * step.axis
+        spot.z = spot.z + (s * side + c * foot.front - spot.z) * step.axis
+    end
     spot.yaw = yaw
     spot.y, spot.tilt = gait:ground(spot.x, spot.z, yaw, foot)
     spot.y = spot.y + step.up * scale
@@ -134,7 +138,10 @@ local function enter(gait, time)
     local second, start = 3 - first, time
     dancing.enter[first] = {start = time, span = span(first)}
     local need = span(second)
-    if feet[second].planted then
+    if routine.pivot then
+        -- The whole body turns soon, so nobody may still stand on an old footprint.
+        start = time + 0.08
+    elseif feet[second].planted then
         start = time + dancing.enter[first].span
         for at = start, start + period, 1 / 30 do
             local stands = true
@@ -161,7 +168,11 @@ local function begin(gait, routine, time, snap)
     }
     local dancing = gait.dancing
     for i, foot in ipairs(gait.feet) do
-        if not before then dancing.home[i] = snap and stance(gait, foot) or copy({}, foot.at, foot.pitch) end
+        -- After a walk the feet are still apart. Do not return to that stride at the end of the dance.
+        if not before then
+            local near = not snap and foot:strayed(gait) < 1.6
+            dancing.home[i] = near and copy({}, foot.at, foot.pitch) or stance(gait, foot)
+        end
         if snap then copy(foot.from, dancing.home[i])
         elseif not (before and before.edge) then copy(foot.from, foot.at, foot.pitch) end
     end
@@ -265,11 +276,11 @@ local function restrain(gait)
 end
 
 -- Returns whether the feet belong to a dance. Gives the ordinary gait control again once the stance has settled or
--- the player moves.
-function Footwork.update(gait, act, dt, seated)
+-- the player moves. Somebody roaming across the floor dances with the upper body and walks below it.
+function Footwork.update(gait, act, dt, seated, roaming)
     local left, right = gait.feet[1], gait.feet[2]
     local dancing, snap = gait.dancing, dt >= 0.25
-    local routine = seated == 0 and act.emote.feet and act.emote
+    local routine = seated == 0 and not roaming and act.emote.feet and act.emote
     if routine then
         if snap or not dancing or dancing.settling or dancing.routine ~= routine then
             if not snap and not dancing and (not left.planted or not right.planted or left.tread) then return false end
@@ -286,7 +297,7 @@ function Footwork.update(gait, act, dt, seated)
     end
     if not dancing then return false end
     local first = (not left.planted or right.planted and abs(left.at.x) < abs(right.at.x)) and 1 or 2
-    if snap or gait.move > 0 then
+    if snap or roaming or gait.move > 0 then
         walk(gait, first)
         return false
     end

@@ -26,11 +26,18 @@ local foot = with(common, {
     leftstick = key.ctrl, rightstick = letter("X"), dpdown = letter("T"), dpleft = key.tab, dpright = letter("0"),
 })
 
+-- A dancer picks moves and styles with the directional pad and builds a choreography with its lower end, see
+-- dancing/control.lua.
+local dance = with(foot, {
+    dpleft = letter("8"), dpright = letter("9"), dpup = letter("Q"), dpdown = key.enter, leftstick = letter("G"),
+})
+
 -- A drawn weapon is raised with the left trigger. Only then does the right one attack instead of running.
 local armed = with(foot, {lefttrigger = pad and pad.aim})
 
 return {
     foot = foot,
+    dance = dance,
     stop = with(foot, {dpright = letter("N")}),
     armed = armed,
     aim = with(armed, {righttrigger = pad and pad.click}),

@@ -163,6 +163,7 @@ if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "dances" then return require("tests.dance_graphics") end
+if arg[2] == "dancing" then return require("tests.dancing_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "apps" then return require("tests.apps_graphics") end

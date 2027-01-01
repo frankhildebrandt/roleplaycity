@@ -141,7 +141,8 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F, Q | Gegenstand oder Tasche aufheben, Gegenstand abstellen, beim Tragen drehen |
 | F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |
 | E im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
-| J | [Gesten und Tanzen](docs/emotes.md), Gehstil oder Sitzhaltung wählen. Losgehen beendet den Tanz. |
+| J | [Gesten](docs/emotes.md) und [Tanzen](docs/tanzen.md), Gehstil oder Sitzhaltung wählen |
+| Beim Tanzen: 1 bis 9, Q, Leertaste, F, G, Eingabe | [Tanz und Stil wechseln, Akzent setzen, antanzen, mittanzen, Choreografie bauen](docs/tanzen.md#tasten-beim-tanzen). Umschalttaste + G steigt zu Fuß bei jemandem ein. |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |

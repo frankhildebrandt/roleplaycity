@@ -13,6 +13,7 @@ local function routine(data)
     local dance = Routine.new(data)
     dance.pole, Poles.dances[data.id] = Path.new(data.pole, beats), true
     function dance.available(player, move) return Dance.available(player, move) and Poles.near(player) ~= nil end
+    dance.lasts, dance.form = dance.available, "pole"
     return dance
 end
 

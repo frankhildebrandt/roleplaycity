@@ -1,3 +1,4 @@
+local Dance = require("games.linden.gestures.dance")
 local Layouts = require("games.linden.gamepad.layouts")
 local Rumble = require("games.linden.gamepad.rumble")
 local Signals = require("games.linden.gamepad.signals")
@@ -69,8 +70,10 @@ local function menu(dt)
     if scroll ~= 0 then input.scroll(-scroll * abs(scroll) * 14 * dt) end
 end
 
--- What somebody on foot can do with the pad. A drawn weapon comes before the bus stop, so it can always be put away.
+-- What somebody on foot can do with the pad. Whoever dances has no weapon in the hands. A drawn one comes before the
+-- bus stop, so it can always be put away.
 function Gamepad.stance(player)
+    if Dance.current(player.state) then return "dance" end
     if player.state.aim then return "aim" end
     if player.state.weapon then return "armed" end
     return Routes.near(player) and "stop" or "foot"

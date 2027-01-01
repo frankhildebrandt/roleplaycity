@@ -245,7 +245,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
-              hair_motion wetness prop_catalog gestures dances pole_dance
+              hair_motion wetness prop_catalog gestures dances dancing pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid litter police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit skin_photos workwear
@@ -287,7 +287,7 @@ set_tests_properties(textile_lua PROPERTIES TIMEOUT ${suite_timeout} WORKING_DIR
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur tops
                      klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
                      klint klint_downpipes doors coastline traces stege inselgut gardens alleys motel
-                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion
+                     headwear skirts belts bottoms dresses stockings costumes underwear coats tattoos motion dances
                      PROPERTIES TIMEOUT ${long_suite_timeout})
 set_tests_properties(${realtime_suites} PROPERTIES RUN_SERIAL ON)
 # Isolate the club probes that replace the native rigs or input globals.

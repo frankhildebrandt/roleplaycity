@@ -6,6 +6,7 @@ local Emotes = require("games.linden.character.animation.emotes")
 local Shape = require("games.linden.character.figure")
 local Look = require("games.linden.character.look")
 local Styles = require("games.linden.character.animation.dances")
+local Travel = require("games.linden.dancing.travel")
 local Last = require("games.linden.character.animation.soles")
 local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
 local dt = 1 / 60
@@ -18,7 +19,8 @@ for _, style in ipairs(Styles) do
     end
 end
 
--- Nine styles with at least three dances each. The gesture IDs follow one another without a gap.
+-- Nine styles with at least three dances each. Together with the links their gesture IDs follow one another without a
+-- gap.
 local function catalogue()
     local names, seen, count = {}, {}, 0
     assert(#Styles == 9)
@@ -29,6 +31,10 @@ local function catalogue()
             assert(abs(dance.period * style.tempo / 60 - dance.beats) < 1e-9 and dance.period <= 8)
             names[dance.label], seen[dance.id], count = true, true, count + 1
         end
+    end
+    for _, link in ipairs(Styles.links) do
+        assert(not names[link.label] and not seen[link.id] and Emotes[link.id] == link and link.once)
+        names[link.label], seen[link.id], count = true, true, count + 1
     end
     for id = Dance.first, Dance.first + count - 1 do assert(seen[id]) end
     assert(#Emotes == Dance.first + count - 1)
@@ -65,8 +71,9 @@ local function steps(f, label, before)
 end
 
 -- Watch two full loops. Only jumps leave the ground, and a figure on one leg carries its hips above that foot.
-local function perform(body, size, cut, dance)
+local function perform(body, size, cut, dance, tempo)
     local f, before, last = start(dancer(body, size, cut), dance.id), {}, nil
+    f.player.state.tempo = tempo
     local label, lean, single = ("%s, body %d, size %d"):format(dance.label, body, size), 0, 0
     for frame = 1, math.ceil(2 * dance.period / dt) do
         f:step(dt)
@@ -151,7 +158,53 @@ local function leave(body, dance)
     assert(f.motion.act.fade == 0 and f.motion.act.transfer == 0 and f.motion.act.push == 0)
 end
 
--- The server starts every dance on the beat of the world and replaces it without a pause.
+-- Every link between two dances of the right form, as the server plays them. Nothing may slide, jump or pass through
+-- the body on the way in or out.
+local function connect(body, size, cut, link, first, second, tempo)
+    local f, before, last = dancer(body, size, cut), {}, nil
+    local label = ("%s, %s, %s at %d, body %d, size %d"):format(first.label, link.label, second.label, tempo, body, size)
+    local state = f.player.state
+    for k, part in ipairs({{first, first.cue}, {link, link.beats}, {second, 4}}) do
+        local move, length = part[1], part[2] * 60 / tempo
+        state.emote, state.tempo = move.id, tempo ~= move.tempo and tempo or nil
+        for frame = 1, math.floor(length / dt + 0.5) do
+            -- Hold the very end of a link, as the next state needs a moment to arrive.
+            local beat = frame * dt * tempo / 60
+            state.wave = 2 - 2 * (move.once and math.min(0.998, beat / move.beats) or beat / move.beats % 1)
+            f:apply(dt)
+            steps(f, label, before)
+            if k > 1 or frame * dt > 0.6 then
+                Body.clear(f, label)
+                last = Body.smooth(f, last, dt, label)
+            end
+        end
+    end
+end
+
+-- Cross the floor in every direction while the figure keeps looking ahead, then dance on the spot again. Backwards a
+-- short leg may give way by a few millimetres at the end of its stride.
+local function cross(body, dance, angle)
+    local f, before, last = start(dancer(body, 5), dance.id):run(1.5), {}, nil
+    local player, pace = f.player, Travel.pace(dance.tempo)
+    local label, walked = ("%s on the way, %d degrees"):format(dance.label, math.deg(angle)), 0
+    for frame = 1, 270 do
+        player.speed = frame <= 180 and min(pace, 9 * frame * dt) or 0
+        local way = player.speed * dt
+        player.x, player.z = player.x - math.sin(angle) * way, player.z - math.cos(angle) * way
+        player.distance, player.state.wave = player.distance + way, 2 - (2 - player.state.wave + 2 * dt / dance.period) % 2
+        f:apply(dt)
+        for i, side in ipairs({"l", "r"}) do
+            local low, slip, down = f:contact(i)
+            assert(low > -0.001 and slip < 0.007, label .. ": foot slides")
+            if down and before[side] == false and frame <= 180 then walked = walked + 1 end
+            before[side] = down
+        end
+        last = Body.smooth(f, last, dt, label)
+    end
+    assert(walked >= 4 and f.motion.gait.dancing and f.motion.act.weight > 0.99, label .. ": no steps")
+end
+
+-- The server starts every dance on the beat of the world.
 local function serve()
     local player = {state = {look = Look.encode(Look.neutral()), mode = 1}}
     for _, dance in ipairs(ground) do
@@ -159,22 +212,49 @@ local function serve()
         assert(Acts.play(player, "emote:" .. id, clock) and Dance.current(player.state) == id)
         assert(abs(player.state.wave - 2 + 2 * (clock / Emotes[id].period % 1)) < 1e-6, "Started off the beat")
         assert(not Acts.play(player, "emote:" .. id, clock))
+        assert(Acts.play(player, "dance:stop") and not Dance.current(player.state))
     end
-    assert(Acts.play(player, "dance:stop") and not Dance.current(player.state))
+end
+
+-- Each link with every dance in front of it, at its usual tempo and both ends of the range.
+local function links()
+    local turn = 0
+    for _, link in ipairs(Styles.links) do
+        for _, first in ipairs(ground) do
+            local after = {}
+            for _, second in ipairs(ground) do
+                local fits = link.from == "any" and first == second or first.form == link.from and second.form == link.to
+                if fits then after[#after + 1] = second end
+            end
+            for shift = 0, after[1] and 2 or -1 do
+                turn = turn + 1
+                local second, kind = after[turn % #after + 1], turn % 4
+                local low, high = max(first.range[1], second.range[1]), min(first.range[2], second.range[2])
+                local tempo = shift == 0 and low or shift == 1 and high or first.tempo
+                if low <= tempo and tempo <= high then
+                    connect(kind % 2 + 1, kind == 2 and 9 or kind == 3 and 1 or 5, kind == 2 and 19 or kind == 3 and 29 or nil,
+                        link, first, second, tempo)
+                end
+            end
+        end
+    end
 end
 
 catalogue()
 serve()
+links()
 for body = 1, 2 do
     change(body)
     for _, dance in ipairs(ground) do
         perform(body, 5, nil, dance)
         perform(body, 9, 19, dance)
         perform(body, 1, 29, dance)
+        for _, tempo in ipairs(dance.range) do perform(body, 5, nil, dance, tempo) end
         together(body, dance)
         edge(body, dance, -0.01, 0)
         edge(body, dance, 0.05, math.rad(270))
         leave(body, dance)
+        cross(body, dance, (dance.id + body) % 8 * math.pi / 4)
     end
 end
 change(2, 19)

@@ -179,6 +179,16 @@ function Motion:look(weight)
     self.eyeY = self.eyeY + (self.offset + (ay + by) * scale / 2 - self.eyeY) * weight
 end
 
+-- A full turn of a dance belongs to the visible figure only. At an edge the feet stay on their prints, and nobody spins
+-- across the floor.
+function Motion:pirouette()
+    local dancing = self.gait.dancing
+    local spin = dancing and not dancing.edge and self.act.spin or 0
+    self.whirl = (spin - (self.spin or 0) + pi) % (2 * pi) - pi
+    self.spin = spin
+    return spin
+end
+
 -- Update once before rendering. Snaps between seats do not add walking distance, and a body that is moved without
 -- speed of its own takes its feet along. Loads and interactions are fitted to the neutral posture, so they suspend
 -- the style.
@@ -192,6 +202,7 @@ function Motion:apply(player, time, actors, world)
     stagger:update(player, dt)
     self.strayX, self.strayZ = stagger.x, stagger.z
     self.x, self.z = self.x + stagger.x, self.z + stagger.z
+    self.yaw = self.yaw + self:pirouette()
     self.leap:update(airborne(player, world), dt)
     local walking = speed > 0 and self.leap.height < 0.03
     local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
@@ -210,7 +221,7 @@ function Motion:apply(player, time, actors, world)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
-    gait:walk(now, speed, self.root, world, seated, dt, act)
+    gait:walk(now, speed, self.root, world, seated, dt, act, (self.root.shift.turn - self.whirl) / dt)
     if seated == 0 and not gait.dancing and not gait.ledge then self.idle:tread(gait.feet) end
     gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)

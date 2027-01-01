@@ -46,6 +46,13 @@ local function reach(self)
     return 1 - 0.42 * min(1, self.x^2) - 0.18 * max(0, self.z)
 end
 
+-- Put a foot down on every beat of a dance, whichever foot is closer. Returns the cycles of this frame.
+local function march(self, dt)
+    local steps = self.cadence * dt
+    local gap = (self.beat / 2 - self.phase + 0.25) % 0.5 - 0.25
+    return max(0.55 * steps, min(1.6 * steps, gap))
+end
+
 -- Advance the cycle by the distance covered, so the stride length follows the speed. Course and pace of the next
 -- footprints change smoothly. On stairs, adapt to the slope early enough to pick a tread before landing.
 return function(self, speed, shift, dt, snap)
@@ -68,6 +75,10 @@ return function(self, speed, shift, dt, snap)
     self.pace = self.pace + (covered - self.pace) * (stopped and 1 - exp(-13 * dt) or slope)
     if snap and speed < 0.3 then self.phase = 0 end
     local adjust = snap and 1 or adapt(self, speed)
-    local steps = shift.travel / pace * (adjust + (1 - adjust) * pivot)
-    self.phase = (self.phase + steps + extra * dt) % 1
+    local steps = shift.travel / pace * (adjust + (1 - adjust) * pivot) + extra * dt
+    if self.beat and not snap then
+        steps = march(self, dt)
+        self.pace = self.pace + (speed / self.cadence - self.pace) * slope
+    end
+    self.phase = (self.phase + steps) % 1
 end

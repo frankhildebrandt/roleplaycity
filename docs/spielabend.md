@@ -41,7 +41,8 @@ bleiben unverändert.
    Für eine Flasche zwei Felder übereinander freihalten.
 6. Inventar schließen, mit **E** aufstehen und mit freien Händen stillstehen.
    In **beiden** Fenstern **J** oder **RB**, viermal **↓** zu [**Tanzen**](emotes.md),
-   dann **Enter** oder **A**. Losgehen beendet den Tanz.
+   dann **Enter** oder **A**. Mit **F** oder **B** tanzt ihr [aufeinander zu](tanzen.md#zu-zweit-und-in-der-gruppe),
+   **X** oder der gedrückte rechte Stick beendet den Tanz.
 
 Ein Spieltag dauert 120 echte Minuten. Die Clubs sind innen schon zum Start
 um 17 Uhr beleuchtet. Um 19 Uhr, nach rund zehn echten Minuten, leuchten

@@ -1,4 +1,4 @@
-# Inventar, eigene Autos, Polizeiarbeit, Erste Hilfe und 28 Tänze
+# Inventar, eigene Autos, Polizeiarbeit, Erste Hilfe und Tanzmodus
 
 **Inventar**
 • **Tab** zeigt alles, was du bei dir hast: Hosentaschen, Rücken, Hüfte und beide Hände. Überall passt viel mehr hinein.
@@ -25,6 +25,8 @@
 
 **Tanzen, Sitzen, Liegen**
 • **J** und dann **Tanzen** öffnet 28 Tänze von Techno bis Walzer. In den Ruby Rooms in Klint stehen zwei Stangen für Poledance.
+• Beim Tanzen kannst du jetzt gehen und mit **1** bis **9** den Tanz wechseln. **Q** nimmt einen anderen Stil, die **Leertaste** dreht, klatscht oder springt.
+• **F** tanzt jemanden in der Nähe an, **G** tanzt dieselben Schritte mit. **Eingabe** beginnt deine eigene Choreografie.
 • Setz dich mit **E** und drück die **Leertaste** für die nächste Haltung. Elf gibt es im Sitzen, acht im Liegen.
 
 **Neue Orte**

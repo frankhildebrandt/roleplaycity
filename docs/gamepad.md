@@ -31,6 +31,9 @@ Die Namen folgen Xbox. Auf einem PlayStation-Gamepad liegt Kreuz auf A, Kreis au
 durch. Nach der letzten sind die Hände wieder leer. An der Haltestelle öffnet der Knopf die Buslinien, solange du keine
 Waffe in der Hand hältst. Mit gehobener Waffe schaust du dich langsamer um, damit du genauer zielst.
 
+Beim [Tanzen](tanzen.md#tasten-beim-tanzen) wechselt das Steuerkreuz Tanz und Stil. **A** setzt einen Akzent, **B** tanzt jemanden an, der
+gedrückte linke Stick tanzt mit.
+
 In Menüs wandert die Auswahl mit dem Steuerkreuz, **A** bestätigt und **B** schließt. Der linke Stick bewegt den
 Mauszeiger, dann klickt **A**. Der rechte Stick blättert.
 

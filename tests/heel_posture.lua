@@ -69,8 +69,9 @@ local function standing(body, height)
     assert(last(body, 38).gain > 0.04 and last(body, 38).pitch < 0.05)
 end
 
--- Both feet leave the ground only in these dances.
-local jumps = {Pogo = true, Shuffle = true}
+-- Both feet leave the ground only in these dances. A turn begins with a short hop onto the ball of one foot.
+local jumps = {Pogo = true, Shuffle = true, Sprung = true, Drehung = true}
+local hop = 0.25
 
 -- Follow the same chair, camera and hand gesture with and without a pitched foot.
 local function chair(body, height, cut)
@@ -78,6 +79,7 @@ local function chair(body, height, cut)
     local bare, high = Figure.new(body, {}, nil, height), Figure.new(body, {}, nil, height, sole)
     local camera = Camera.new()
     camera.first = true
+    local aloft = 0
     local function step(sitting)
         for _, f in ipairs({bare, high}) do
             f.player.state.sitting = sitting
@@ -100,6 +102,8 @@ local function chair(body, height, cut)
                 assert(low > -0.0001 and (not down or low < 0.0001 and slip < 0.0001))
                 supported = supported or down
             end
+            aloft = supported and 0 or aloft + 1 / 60
+            assert(high.motion.act.emote.label ~= "Drehung" or aloft < hop, "The turn flies")
             assert(not sitting and (supported or jumps[high.motion.act.emote.label]), "Lost the ground")
         else
             planted(high)

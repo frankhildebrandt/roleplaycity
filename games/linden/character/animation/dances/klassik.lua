@@ -14,7 +14,7 @@ local holdWide = {"upperarm_r", 0.05, -0.04, 0.37, fingers = {-0.74, 0.12, 0.66}
 local across = Rhythm.curve(6, {0.5, -0.78, 1.5, 0.66, 2.5, 0.38, 3.5, 0.78, 4.5, -0.66, 5.5, -0.38})
 local ahead = Rhythm.curve(6, {0, 0.02, 0.7, 0.075, 2.3, 0.085, 3, -0.02, 3.7, -0.075, 5.3, -0.085})
 local waltz = Routine.new{
-    id = 17, label = "Walzer", note = "Grundschritt im Dreivierteltakt, allein und in Tanzhaltung.",
+    id = 17, form = "hold", label = "Walzer", note = "Grundschritt im Dreivierteltakt, allein und in Tanzhaltung.",
     beats = 6, flow = 1, shape = "soft",
     steps = {
         {1, 0.17, 0.12, heel = 0.24, span = 0.62}, {1.95, 0.17, 0.12, heel = 0.30, span = 0.5}, {2.45, 0.17, 0.12, span = 0.4},
@@ -105,4 +105,4 @@ local minuet = Routine.new{
     end,
 }
 
-return {label = "Klassik", tempo = 90, waltz, carriage, minuet}
+return {label = "Klassik", tempo = 90, range = {80, 104}, accents = {41, 42}, waltz, carriage, minuet}

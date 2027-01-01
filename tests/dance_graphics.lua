@@ -7,7 +7,7 @@ local Styles = require("games.linden.character.animation.dances")
 local Studio = require("tests.studio")
 
 -- check3d dances [id or style] [back=pack left=suitcase right=coffee] draws one loop of each dance from the front and the
--- side, on flat shoes and heels, with these things on the back and in the hands.
+-- side, on flat shoes and heels, with these things on the back and in the hands. A link appears between two dances.
 local columns, tile, tall = 12, 150, 232
 local gear = {}
 for i = 3, #arg do
@@ -80,6 +80,39 @@ local function sheet(dance)
     window.finish()
 end
 
+-- One beat of a dance before the link and two of the one after it.
+local function passage(link)
+    local first, second
+    for _, style in ipairs(Styles) do
+        for _, dance in ipairs(style) do
+            if not dance.pole and (link.from == "any" or dance.form == link.from) then first = first or dance end
+            if not dance.pole and (link.from == "any" or dance.form == link.to) then second = second or dance end
+        end
+    end
+    Studio.resize(tile * columns, tall * #views)
+    window.begin()
+    overlay.clear(0x446268)
+    local tempo, whole = first.tempo, 1 + link.beats + 2
+    local frames = math.floor(whole * 3600 / tempo + 0.5)
+    for row, view in ipairs(views) do
+        local avatar, player = Avatar.new(), dancer(view)
+        for frame = -120, frames - 1 do
+            local beat = frame / 3600 * tempo - 1
+            local move, at = first, beat + 1 + first.cue - 1
+            if beat >= link.beats then move, at = second, beat - link.beats elseif beat >= 0 then move, at = link, beat end
+            player.state.emote, player.state.tempo = move.id, tempo
+            player.state.wave = 2 - 2 * (at / move.beats % 1)
+            avatar:animate(player, frame / 60 + 20)
+            local column = math.floor(frame * columns / frames)
+            if frame >= 0 and column > math.floor((frame - 1) * columns / frames) then
+                draw(avatar, player, column * tile, (row - 1) * tall, tile, tall, ("%.1f"):format(beat), 1)
+            end
+        end
+    end
+    assert(window.screenshot(("build/dances/%02d.png"):format(link.id)))
+    window.finish()
+end
+
 local wanted, found = arg[3] and not arg[3]:find("=") and arg[3] or nil, false
 for _, style in ipairs(Styles) do
     for _, dance in ipairs(style) do
@@ -88,6 +121,13 @@ for _, style in ipairs(Styles) do
             sheet(dance)
             print(("PASS %d %s"):format(dance.id, dance.label))
         end
+    end
+end
+for _, link in ipairs(Styles.links) do
+    if not wanted or tonumber(wanted) == link.id or wanted:lower() == Styles.links.label:lower() then
+        found = true
+        passage(link)
+        print(("PASS %d %s"):format(link.id, link.label))
     end
 end
 assert(found, "Erwartet wird eine Tanznummer oder ein Stil")
