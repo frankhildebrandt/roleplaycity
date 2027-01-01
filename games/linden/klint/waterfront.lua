@@ -5,6 +5,7 @@ local Grade = require("games.linden.klint.breakers.grade")
 local taken = require("games.linden.klint.beach.clearing")
 local apron = require("games.linden.klint.waterfront.apron")
 local Moorage = require("games.linden.klint.waterfront.moorage")
+local Vessels = require("games.linden.klint.waterfront.vessels")
 local pilings = require("games.linden.klint.waterfront.pilings")
 local Stairs = require("games.linden.klint.waterfront.stairs")
 local flight = require("games.linden.klint.waterfront.stairs.draw")
@@ -43,6 +44,7 @@ function Waterfront.populate(cell)
     Quays.populate(cell)
     Stairs.populate(cell)
     Moorage.populate(cell)
+    Vessels.populate(cell)
     if Plan.shore(cell.x,cell.z) < -35 then return end
     cell.i,cell.j = cell.x/48,cell.z/48
     Nature.populate(cell,Grounds,clear)
@@ -113,6 +115,7 @@ function Waterfront.draw(g,cell,detail)
         if p.moorage and detail < 3 then p.moorage.draw(k,p) end
     end
     for _, p in ipairs(cell.stairs or {}) do flight(Frame.new(g,detail == 3 and horizon or cell,p,detail)) end
+    Vessels.draw(g,cell,detail)
     if not cell.nature then return end
     if detail < 3 then return Nature.draw(g,cell,detail) end
     Waterfront.canopy(g,cell.nature)
