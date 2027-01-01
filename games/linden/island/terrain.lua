@@ -325,7 +325,8 @@ function Terrain.blocked(x, z)
     local y = Terrain.interpolate(x, z, contact)
     if z>10000 and y<0 then
         if Backstreets.lift(x,z)>0 then return false end
-        y = Projects.ground(x,z) or max(Quays.height(x,z,y),Stairs.height(x,z) or y)
+        y = Projects.ground(x,z) or Quays.height(x,z,y)
+        y = max(y,Stairs.height(x,z) or y)
     end
     return y < Water.level(x, z) + 0.18
 end
