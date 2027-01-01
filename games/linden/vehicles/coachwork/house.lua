@@ -8,7 +8,7 @@ local rubber, lining = 0x171d20, 0x3c4549
 local House = {}
 
 -- Steps of the rubber seal from the metal to the glass: the way inwards and the depth.
-local seal = {{0,0}, {0.002,-0.003}, {0.012,-0.003}, {0.014,0.004}}
+local seal = {{0,0.001}, {0.004,-0.004}, {0.02,0.003}}
 local pane = seal[#seal]
 
 local function locator(body, sign)
@@ -31,7 +31,6 @@ local function glaze(body, loop, flat)
     local middle = {}
     for i = 1, n do middle[i] = {flat or a, b} end
     local loops = {loop}
-    if body.near and not flat then loops[2] = body.blend(loop, middle, 2)[1] end
     loops[#loops+1] = middle
     for i, l in ipairs(loops) do loops[i] = body.sink(l, pane[2]) end
     body:ring("house", loops, Glass.clear)
@@ -54,7 +53,6 @@ local function window(body, outer, glass, place, flat)
     local inner = at(pane[1])
     glaze(body, inner, flat)
     local frame = {body.sink(inner, pane[2]), body.sink(outer[1], 0.034)}
-    if body.near then table.insert(frame, 2, body.sink(inner, 0.03)) end
     body:ring("house", frame, lining)
 end
 
@@ -75,12 +73,26 @@ local function jointed(body, shape, edges, pieces, place, open, outward)
     return loops
 end
 
--- The edge of a pane around its margins. An open way keeps both ends on the middle line of the car.
+-- A panel beside a door shares the corners of the door's upright edge, or daylight would show in the joint. "line"
+-- gives that edge at the belt and at the lintel, "upward" whether the loop climbs along it.
+local function share(body, loop, edge, line, offset, upward)
+    local s, k, pieces = body.shape, 0, body:steps(3, 1)
+    for _, p in ipairs(loop) do
+        if p.edge == edge then
+            k = k + 1
+            local t = (upward and k or pieces+1-k) / pieces
+            p[1], p[2] = body.hull:locate(line[1] + (line[2]-line[1])*t + offset, s.belt + (s.lintel-s.belt)*t)
+        end
+    end
+end
+
+-- The edge of a pane around its margins, with square corners from afar. An open way keeps both ends on the
+-- middle line of the car.
 local function smaller(body, shape, margins, radius, pieces, open)
     return function(margin)
         local all = {}
         for i, m in ipairs(margins) do all[i] = open and i == #margins and 0 or m + margin end
-        return Outline.round(shape, all, math.max(0.001, radius - margin), body.bends, pieces, open)
+        return Outline.round(shape, all, body:steps(math.max(0.001, radius - margin), 0), body.bends, pieces, open)
     end
 end
 
@@ -91,7 +103,7 @@ local function doors(body)
     for _, door in ipairs(s.doors) do
         local p = door.pane
         local shape = {{p[1],s.belt}, {p[3],s.belt}, {p[4],s.lintel}, {p[2],s.lintel}}
-        local pieces = body.near and {4,3,4,3} or {2,1,2,1}
+        local pieces = body.near and {4,3,4,3} or {1,1,2,1}
         window(body, jointed(body, shape, {false,true,true,true}, pieces, place),
             smaller(body, shape, door.glass, door.round, pieces), place)
     end
@@ -102,7 +114,7 @@ local function windscreen(body)
     local s, hull = body.shape, body.hull
     local line = s.doors[1].pane
     local lean = (line[2]-line[1]) / (s.lintel-s.belt)
-    local pieces = body.near and {5,4,5} or {2,1,2}
+    local pieces = body.near and {5,4,5} or {2,2,2}
     local function corner(y, offset, t)
         return {hull:locate(line[1] + lean*(y-s.belt) - offset, y), t}
     end
@@ -110,6 +122,7 @@ local function windscreen(body)
     for k, step in ipairs(body.near and Joint.half or {{0,0}}) do
         local low, high = corner(s.belt, step[1], 0), corner(s.lintel+0.01, step[1], 1)
         local loop = Outline.round({{0,0}, low, high, {0,1}}, 0, 0, body.bends, pieces, true)
+        share(body, loop, 2, line, -step[1], true)
         for _, p in ipairs(loop) do p.sink = (p.edge == 2 or p.corner) and p[1] > 1 and step[2] or 0 end
         loops[k] = loop
     end
@@ -129,10 +142,28 @@ end
 local function quarter(body)
     local s, hull = body.shape, body.hull
     local q = s.quarter
-    local place, pieces = locator(body), body.near and {3,3,3,3} or {1,1,1,1}
+    local place, pieces = locator(body), body.near and {3,3,3,4} or {1,1,1,2}
     local shape = {{q[1],s.belt}, {q[4],s.belt}, {q[3],hull.eaves(q[3])}, {q[2]-0.005,hull.eaves(q[2])}}
-    window(body, jointed(body, shape, {false,false,false,true}, pieces, place),
+    local loops, line = jointed(body, shape, {false,false,false,true}, pieces, place), s.doors[#s.doors].pane
+    for k, loop in ipairs(loops) do share(body, loop, 4, {line[3],line[4]}, Joint.half[k][1]) end
+    window(body, loops,
         smaller(body, shape, s.rearlight.margins, s.rearlight.round, pieces), place)
+end
+
+-- Loops between both edges of the rear pillar. Most of them lie on the bend between the side and the tail, evenly
+-- turned, so no facet stands out.
+local function around(from, to, pieces)
+    local loops = {}
+    for k = 0, pieces do
+        loops[k+1] = {}
+        for i, a in ipairs(from) do
+            local b = to[i]
+            local turn = math.max(a[1], math.min(b[1], 3 + k/pieces))
+            local t = a.level and (k+1)/(pieces+2) or (turn-a[1]) / (b[1]-a[1])
+            loops[k+1][i] = {a.level and a[1] + (b[1]-a[1])*t or turn, a[2] + (b[2]-a[2])*t}
+        end
+    end
+    return loops
 end
 
 -- The rear pillar reaches around the corner to the tailgate, which carries the window.
@@ -155,14 +186,14 @@ local function tail(body)
     local height = hull.eaves(q[3])
     local top = side({{q[3],height}})[1][1]
     for i, p in ipairs(two(joint[1])) do
-        if p.edge == 1 or p.corner == 1 then outer[i] = {5 + (top-5)*(i-1)/pieces[1], 1}
+        if p.edge == 1 or p.corner == 1 then outer[i] = {5 + (top-5)*(i-1)/pieces[1], 1, level = true}
         elseif p.edge == 2 then
             local t = (i - pieces[1] - body.bends - 1) / pieces[2]
             outer[i] = side({{q[3] + (q[4]-q[3])*t, height + (s.belt-height)*t}})[1]
         else outer[i] = side({p.corner == 2 and {q[3],height} or {q[4],s.belt}})[1] end
     end
     local loops = {outer}
-    for _, loop in ipairs(body.blend(outer, two(outside[#outside]), body:steps(5, 2))) do loops[#loops+1] = loop end
+    for _, loop in ipairs(around(outer, two(outside[#outside]), body:steps(6, 2))) do loops[#loops+1] = loop end
     for k = #outside, 1, -1 do loops[#loops+1] = two(outside[k]) end
     body:ring("house", loops, body.paint)
     body:ring("house", {body.sink(outer, 0.034), body.sink(loops[#loops], 0.034)}, lining, true)
@@ -172,9 +203,11 @@ end
 -- The metal between the doors and the gutter.
 local function cantrail(body)
     local s, hull, rows, inner = body.shape, body.hull, {}, {}
-    local from, to, count = s.doors[1].pane[2], s.quarter[2], body:steps(12, 3)
-    for i = 0, count do
-        local z = from + (to-from)*i/count
+    local pieces = body:steps(4, 2)
+    for i = 0, #s.doors*pieces do
+        local pane = s.doors[math.max(1, math.ceil(i/pieces))].pane
+        local z = pane[4] + (pane[2]-pane[4]) * (-i % pieces) / pieces
+        if i == 0 then z = pane[2] end
         local row = {}
         for _, step in ipairs(body.near and Joint.half or {{0,0}}) do
             local v, t = hull:locate(z, s.lintel + step[1])

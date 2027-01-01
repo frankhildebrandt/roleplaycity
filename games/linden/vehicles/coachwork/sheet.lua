@@ -10,12 +10,18 @@ local function same(a, b)
     return (a[1]-b[1])^2 + (a[2]-b[2])^2 + (a[3]-b[3])^2 < 1e-12
 end
 
--- "only" limits a part to the right side.
+-- One colour, or one for each corner where the colours run into each other.
+local function blend(a, b, c)
+    return a == b and b == c and a or {a, b, c}
+end
+
+-- A place may have a "tint" of its own. "only" limits a part to the right side.
 function Sheet:triangle(a, b, c, color, only)
     if same(a, b) or same(b, c) or same(c, a) then return end
-    self.g:triangle(a[1],a[2],a[3], b[1],b[2],b[3], c[1],c[2],c[3], color)
+    local u, v, w = a.tint or color, b.tint or color, c.tint or color
+    self.g:triangle(a[1],a[2],a[3], b[1],b[2],b[3], c[1],c[2],c[3], blend(u, v, w))
     if only then return end
-    self.g:triangle(-a[1],a[2],a[3], -c[1],c[2],c[3], -b[1],b[2],b[3], color)
+    self.g:triangle(-a[1],a[2],a[3], -c[1],c[2],c[3], -b[1],b[2],b[3], blend(u, w, v))
 end
 
 function Sheet:quad(a, b, c, d, color, only)

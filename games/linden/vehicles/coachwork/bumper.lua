@@ -1,5 +1,5 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
-local rubber, chrome, amber = 0x1d2427, 0xc9ced0, 0xe58420
+local rubber, chrome, amber = 0x1d2427, 0x3dd9dedd, 0xe58420
 -- Bumpers follow the plan around the corners and taper off towards the wheels.
 local Bumper = {}
 

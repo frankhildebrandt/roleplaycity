@@ -1,9 +1,9 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
-local dark, bar, chrome = 0x0e1214, 0x2a3236, 0xc9ced0
+local dark, bar, chrome = 0x0e1214, 0x2a3236, 0x3dd9dedd
 
 -- A strip across the opening that follows the bow of the nose: its height, its thickness and its depth.
 local function strip(body, from, to, y, half, front, back, color)
-    local rows, count = {}, body:steps(3, 1)
+    local rows, count = {}, body:steps(2, 1)
     for i = 0, count do
         local u = body.hull:across(-1, from + (to-from)*i/count)
         local function at(h, depth) return body.hull:at("wall", u, y+h, depth) end

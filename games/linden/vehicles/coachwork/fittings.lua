@@ -1,6 +1,6 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Outline = require("games.linden.vehicles.coachwork.outline")
-local black, chrome, mirror, steel = 0x1a2023, 0xc9ced0, 0x93a9ae, 0x6f7679
+local black, chrome, mirror, steel = 0x1a2023, 0x3dd9dedd, 0x93a9ae, 0x6f7679
 -- Everything that is screwed on: mirrors, handles, strips, the tank flap, the vents and the exhaust.
 local Fittings = {}
 
@@ -12,7 +12,7 @@ local function looking(body)
     local steps = {{0.10,0.5}, {0.095,0.72}, {0.075,0.93}, {0.045,1}, {0,1}, {0.002,0.88}}
     for k, step in ipairs(steps) do
         local w, h = m.width/2*step[2], m.height/2*step[2]
-        local loop = Outline.round(Ends.box(x-w, y-h, x+w, y+h), 0, math.min(w,h)*0.55, 3, {1,1,1,1})
+        local loop = Outline.round(Ends.box(x-w, y-h, x+w, y+h), 0, math.min(w,h)*0.55, 2, {1,1,1,1})
         for i, p in ipairs(loop) do
             rows[i] = rows[i] or {}
             rows[i][k] = {p[1], p[2], z - step[1]}
@@ -25,7 +25,7 @@ local function looking(body)
     for i, row in ipairs(rows) do glass[i] = row[#row] end
     body:fill(glass, mirror, true)
     for side = -1, 1, 2 do
-        g:tube(side*(x-0.13),y-0.055,z-0.06, side*(x-0.04),y-0.02,z-0.05, 0.016,0.013,8,black)
+        g:tube(side*(x-0.13),y-0.055,z-0.06, side*(x-0.04),y-0.02,z-0.05, 0.016,0.013,6,black)
     end
 end
 
@@ -51,7 +51,8 @@ local function stripe(body, flank)
             local u = column.low[1] + (column.edge-column.low[1])*0.72
             local y = hull.crease(select(2, hull:plan(u))) - 0.032
             local function at(h, depth) return hull:at("wall", u, y+h, depth) end
-            rows[#rows+1] = {at(-0.0085,0.003), at(-0.0065,-0.006), at(0.0065,-0.006), at(0.0085,0.003)}
+            rows[#rows+1] = body.near and {at(-0.0085,0.003), at(-0.0065,-0.006), at(0.0065,-0.006), at(0.0085,0.003)}
+                or {at(-0.0085,-0.008), at(0.0085,-0.008)}
         end
     end
     flush()
@@ -59,13 +60,14 @@ end
 
 -- The rubber that wipes the windows at the belt.
 local function belt(body)
-    local s, hull, rows, count = body.shape, body.hull, {}, body:steps(16, 4)
+    local s, hull, rows, count = body.shape, body.hull, {}, body:steps(12, 4)
     local from, to = s.doors[1].front[2] + 0.004, s.quarter[4] - s.rearlight.margins[2]
     for i = 0, count do
         local z = from + (to-from)*i/count
         local v = hull:locate(z, s.belt)
-        rows[i+1] = {hull:at("crown", z, 0.62, 0.001), hull:at("crown", z, 0.72, -0.004),
-                     hull:at("house", v, 0.014, -0.004), hull:at("house", v, 0.02, 0.001)}
+        local lower, upper = hull:at("crown", z, 0.72, -0.004), hull:at("house", v, 0.02, -0.004)
+        rows[i+1] = body.near and {hull:at("crown", z, 0.62, 0.001), lower, upper, hull:at("house", v, 0.028, 0.001)}
+            or {lower, upper}
     end
     body:grid(rows, black)
 end
@@ -95,9 +97,11 @@ end
 -- Plates hang on brackets, and stay light when the letters are too far away to be drawn.
 local function plates(body)
     local s, g = body.spec, body.g
-    g:box(0, s.plateY, s.frontZ+0.012, 0.53, 0.122, 0.02, black)
-    g:box(0, s.plateRear, s.rearZ-0.008, 0.53, 0.122, 0.014, black)
-    g:box(0, s.plateRear+0.08, s.rearZ+0.006, 0.3, 0.02, 0.03, chrome)
+    if body.near then
+        g:box(0, s.plateY, s.frontZ+0.012, 0.53, 0.122, 0.02, black)
+        g:box(0, s.plateRear, s.rearZ-0.008, 0.53, 0.122, 0.014, black)
+        g:box(0, s.plateRear+0.08, s.rearZ+0.006, 0.3, 0.02, 0.03, chrome)
+    end
     g:box(0, s.plateY, s.frontZ+0.002, 0.52, 0.116, 0.004, 0xfff8de)
     g:box(0, s.plateRear, s.rearZ-0.001, 0.52, 0.116, 0.004, 0xfff8de)
 end

@@ -28,7 +28,7 @@ local function walls(body)
     body:grid(edge, cloth)
 end
 
--- The pillar between the doors stays when both are open.
+-- The pillar between the doors stays when both are open. It hides behind the windows from afar.
 local function pillar(body)
     local s, g = body.shape, body.g
     local z = s.doors[1].rear[1]
@@ -41,7 +41,7 @@ end
 function Inside.build(body)
     local s, g = body.shape, body.g
     walls(body)
-    pillar(body)
+    if body.near then pillar(body) end
     g:box(0, 0.55, 1.175, 2*s.arch.rear - 0.03, 0.62, 0.02, dark)
     local sill = 2*(body.spec.axle - s.arch.radius) - 0.03
     g:box(0, 0.235, 0, 0.94, 0.11, -2*s.front - 0.28, dark)

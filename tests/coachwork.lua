@@ -6,7 +6,7 @@ local coachwork = require("games.linden.vehicles.coachwork")
 local mounts = require("games.linden.vehicles.custom.mounts")[1]
 local abs, cos, sin = math.abs, math.cos, math.sin
 local hull, shape = Body.hull(Chassis), Chassis.coach
-local budget = {[0] = 24000, 3600, 260}
+local budget = {[0] = 20000, 2500, 260}
 
 -- Record a body as plain triangles. Boxes become their twelve faces, round parts only their place.
 local function record(level)

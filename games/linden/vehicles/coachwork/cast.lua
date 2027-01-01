@@ -21,12 +21,19 @@ for name, place in pairs({box = 7, tube = 10, oval = 8}) do
     end
 end
 
+-- A mesh that only measures accepts no blended triangles and gets their first colour.
+local function mixed(g, coats, colors)
+    local a, b, c = unpack(colors)
+    a, b, c = coats[a] or a, coats[b] or b, coats[c] or c
+    return g.vertexColors and g:vertexColors(a, b, c) or a
+end
+
 function Cast:pour(g, paint, roof)
     local coats, list = {[Cast.paint] = paint, [Cast.roof] = roof}, self.faces
     for i = 1, #list, 10 do
         local color = list[i+9]
         g:triangle(list[i],list[i+1],list[i+2], list[i+3],list[i+4],list[i+5], list[i+6],list[i+7],list[i+8],
-                   coats[color] or color)
+                   type(color) == "table" and mixed(g, coats, color) or coats[color] or color)
     end
     for _, part in ipairs(self.parts) do
         local color = part[part.place]

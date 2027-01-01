@@ -1,7 +1,10 @@
 local Body = require("games.linden.vehicles.coachwork.body")
 local Bumper = require("games.linden.vehicles.coachwork.bumper")
+local Tailpipe = require("games.linden.vehicles.custom.tailpipe")
 -- The sheet metal height at which the skin of a kit closes, above the lower edge of the body.
 local close = 0.045
+-- How far tailpipes look out behind the bumper.
+local beyond = 0.02
 
 -- The rear edge of the roof on the crest of its curve, from the middle to the right corner.
 local function edge(hull)
@@ -35,10 +38,10 @@ end
 return function(spec)
     local hull, s = Body.hull(spec), spec.coach
     local bumper = (s.bumper.low + s.bumper.high) / 2
-    local function face(sign) return math.abs(Bumper.at(hull, hull:across(sign, 0), bumper, 0)[3]) end
+    local face = Bumper.at(hull, hull:across(1, 0), bumper, 0)[3]
     local function arch(sign) return hull:wall(sign*hull.axle, hull.hub + s.arch.radius)[1] end
     return {
         edge = edge(hull), skirt = skirt(hull), arch = {arch(-1), arch(1)},
-        ends = math.max(face(-1), face(1)), pipe = s.pipe,
+        ends = face + beyond - Tailpipe.reach, pipe = s.pipe,
     }
 end

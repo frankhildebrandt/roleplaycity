@@ -1,34 +1,45 @@
 local Ends = require("games.linden.vehicles.coachwork.ends")
 local Glass = require("games.linden.vehicles.glass")
-local chrome, mirror, rubber = 0xc9ced0, 0xe3e7e8, 0x14191c
+local chrome, mirror, rubber = 0x3dd9dedd, 0x3deef2f4, 0x14191c
 local tints = {red = 0xa81f19, amber = 0xe58420, white = 0xdcdad2}
 local Lamps = {}
 
--- A round headlamp: a chrome ring, the bowl of the reflector with its bulb, and a domed glass with upright ribs.
+-- What a mirrored bowl shows: the sky in its lower half, the road in its upper half and a dark ground around the bulb.
+local function mirrored(loop, x, y, r)
+    for _, p in ipairs(loop) do
+        local across, up = (p[1]-x)/r, (p[2]-y)/r
+        local out = math.sqrt(across*across + up*up)
+        local sky = 0.5 - 0.5*math.sin(math.max(-1, math.min(1, 2.4*up/math.max(out, 0.2))) * math.pi/2)
+        local light = math.floor(60 + (40 + 150*sky) * math.min(1, 0.25 + out))
+        p.tint = 0x3d000000 + light*0x10000 + light*0x100 + math.min(255, light+5)
+    end
+    return loop
+end
+
+-- A round headlamp: a chrome ring, a deep mirrored bowl with its bulb, and a domed clear glass in front.
 function Lamps.head(body, field)
     local s = body.shape.headlamp
     local x, y, r = s.x, s.y, s.radius
-    local at = Ends.opening(body, -1, field, {corners = Ends.box(x-r, y-r, x+r, y+r), radius = r, steps = 6})
-    local function rings(steps)
+    local at = Ends.opening(body, -1, field, {corners = Ends.box(x-r, y-r, x+r, y+r), radius = r, steps = 5})
+    local function rings(steps, color)
         local loops = {}
-        for i, step in ipairs(steps) do loops[i] = at(step[1], step[2]) end
-        return loops
+        for i, step in ipairs(steps) do
+            loops[i] = at(step[1]*r, step[2])
+            if color == mirror then mirrored(loops[i], x, y, r) end
+        end
+        Ends.ring(body, -1, loops, color)
     end
     if not body.near then
-        Ends.ring(body, -1, rings({{0,0}, {0.014,0}}), chrome)
-        return Ends.ring(body, -1, rings({{0.014,0}, {0.999*r,-0.012}}), mirror)
+        rings({{0,0}, {0.12,0}}, chrome)
+        return rings({{0.12,0}, {0.999,0.01}}, mirror)
     end
-    Ends.ring(body, -1, rings({{0,0}, {0.002,-0.008}, {0.011,-0.008}, {0.014,0.003}}), chrome)
-    Ends.ring(body, -1, rings({{0.014,0.003}, {0.035,0.018}, {0.07,0.03}, {0.999*r,0.034}}), mirror)
-    Ends.ring(body, -1, rings({{0.014,0.002}, {0.045,-0.007}, {0.078,-0.011}, {0.999*r,-0.013}}), Glass.clear)
+    rings({{0,0}, {0.03,-0.011}, {0.09,-0.012}, {0.13,0.004}}, chrome)
+    rings({{0.13,0.004}, {0.2,0.03}, {0.4,0.054}, {0.7,0.068}, {0.999,0.072}}, mirror)
+    rings({{0.13,0.003}, {0.45,-0.007}, {0.999,-0.012}}, Glass.clear)
     local u = body.hull:across(-1, x)
-    local p = body.hull:at("wall", u, y, 0.014)
-    for side = -1, 1, 2 do body.g:oval(side*p[1], p[2], p[3], 0.016, 0.016, 0.022, 8, 0xf6efd8) end
-    for i = -3, 3 do
-        local across = i*0.025
-        local reach = math.sqrt((r-0.018)^2 - across^2)
-        local low = body.hull:at("wall", u+across, y, 0.001 - 0.01*(1 - (i/4)^2))
-        for side = -1, 1, 2 do body.g:box(side*low[1], y, low[3], 0.0022, 2*reach*0.93, 0.002, 0xb9c4c8) end
+    local foot, tip = body.hull:at("wall", u, y, 0.07), body.hull:at("wall", u, y, 0.03)
+    for side = -1, 1, 2 do
+        body.g:tube(side*foot[1],foot[2],foot[3], side*tip[1],tip[2],tip[3], 0.017,0.012,8,0xfff3cf)
     end
 end
 
@@ -38,7 +49,7 @@ function Lamps.tail(body, field)
     local function box(b) return Ends.box(b[1], b[2], b[3], b[4]) end
     local at = Ends.opening(body, 1, field, {corners = box(s.frame), radius = 0.016})
     local loops = {at(0,0), at(0.003,-0.004), at(0.009,-0.004), at(0.011,0.003), at(0.08,0.003)}
-    if not body.near then loops = {at(0,0), at(0.011,0.002), at(0.08,0.002)} end
+    if not body.near then loops = {at(0,0), at(0.08,0.002)} end
     Ends.ring(body, 1, loops, rubber)
     local function carry(places)
         local result = {}
