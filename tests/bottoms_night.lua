@@ -11,7 +11,7 @@ local function rig(path)
     return rigs[path]
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(rig)}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
 assert(Bottoms.names[50] == "Puddle-Jeans" and Bottoms.names[51] == "Fransen-Hotpants")
 assert(Bottoms.names[60] == "Volant-Schlaghose" and Look.limits.bottom == #Bottoms.names)

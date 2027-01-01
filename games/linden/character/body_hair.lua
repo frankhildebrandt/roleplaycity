@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local BodyHair = {fields = {}, labels = {}, areas = {}}
 
 -- All positions in these lists are saved with the character. Append new entries at the end.
@@ -109,7 +110,7 @@ function BodyHair.fit(look, pose, parts, natural)
             covers[#covers + 1] = part.mesh
         end
     end
-    local meshes = growHair(pose, skins, covers, growth(look, natural))
+    local meshes = Backstage.hair(pose, skins, covers, growth(look, natural))
     for i, mesh in ipairs(meshes) do
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = 19, color = 0xffffff,
             variant = (look.bodyHairCurl - 1) / (#BodyHair.curls - 1), transparent = true,

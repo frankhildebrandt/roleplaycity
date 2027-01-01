@@ -16,6 +16,8 @@ if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
 if arg[2] == "appliques" then return require("tests.applique_graphics") end
 if arg[2] == "sets" then return require("tests.sets_graphics") end
+if arg[2] == "auftauchen" then return require("tests.arrival_cost") end
+if arg[2] == "ankunftsbilder" then return require("tests.arrival_pictures") end
 if arg[2] == "activity" then return require("tests.activity_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "ohnmacht" then return require("tests.police.fallen_graphics") end
@@ -208,6 +210,7 @@ local Templates = require("games.linden.editor.templates")
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "photos" then return require("tests.photo_graphics")(client, Game) end
 if arg[2] == "objektiv" then return require("tests.photo_lens_graphics")(client, Game) end
+if arg[2] == "photo_filters" then return require("tests.photo_filters_graphics")(client, Game) end
 if arg[2] == "packages" then return require("tests.packages.graphics")(client, Game) end
 if arg[2] == "admin" then return require("tests.admin.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end

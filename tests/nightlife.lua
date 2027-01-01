@@ -4,9 +4,9 @@ local function loadRig(path)
     return {path = path}
 end
 
--- Replace Rig only in this module so the test also runs inside the client.
+-- Replace the garment files only in this module so the test also runs inside the client.
 local read = assert(loadfile("games/linden/character/nightlife.lua"))
-setfenv(read, setmetatable({Rig = {new = loadRig}}, {__index = _G}))
+setfenv(read, setmetatable({require = require("tests.rig_double")(loadRig)}, {__index = _G}))
 local Nightlife = read()
 for _, body in ipairs({"", "other", 1, 2}) do
     assert(Nightlife.rig(body, 25) == nil)

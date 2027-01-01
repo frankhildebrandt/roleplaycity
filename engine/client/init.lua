@@ -323,6 +323,7 @@ function Client:render(time, capture)
             anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
         end
         local storey = self.style.storey
+        self.scene:fit(self.camera)
         self.camera:place(storey and storey(self.world, player) or self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
         if self.photos then self.photos:expose(self) end

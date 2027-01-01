@@ -186,11 +186,17 @@ add_executable(photo-samples-test tests/photo_samples.cpp native/photo/samples.c
 target_link_libraries(photo-samples-test PRIVATE rpc-runtime)
 add_test(NAME photo-samples COMMAND photo-samples-test)
 
+add_executable(photo-develop-test tests/photo_develop.cpp native/photo/develop.cpp)
+target_link_libraries(photo-develop-test PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME photo-develop COMMAND photo-develop-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
     native/storage.cpp
     native/photo/album.cpp
+    native/photo/darkroom.cpp
+    native/photo/develop.cpp
     native/photo/encode.cpp
     native/photo/samples.cpp
     native/audio/device.cpp
@@ -238,8 +244,8 @@ endif()
 include(cmake/launcher.cmake)
 
 foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_homes.flanks klint_homes.landings stairs_walk
-              world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls
-              klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.spacious klint_homes.skin klint_homes.yielding glide slopes street_lights
+              world seating streaming island klint klint_beach klint_tides klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
+              klint_apron klint_truss klint_detail_budget klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
               protocol controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network database contacts boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
@@ -248,7 +254,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               hair_motion wetness prop_catalog gestures dances pole_dance
               avenue_crowns sea swell gardens alleys influence combat aid litter police summer
               neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
-              outfit_layers separates wardrobe_fit skin_photos workwear
+              outfit_layers separates wardrobe_fit arrivals skin_photos workwear
               stege swimwear diving
               mascots skirts crossing postures postures_motion postures_lying postures_dance belts harness gear gear_poses armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
@@ -257,7 +263,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_gateway klint_ho
               stories fishery asphalt woodland docks
               plant_cache planter flower_boxes rooted_beds window_boxes street_beds
               marsh
-              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures
+              klint_homes.stock klint_homes.living klint_homes.together klint_homes.fitted klint_homes.estate klint_homes.pictures klint_homes.hangings klint_homes.understair
               klint_homes.walk_slate klint_homes.walk_ashbank klint_homes.walk_mills klint_homes.walk_uptown
               tattoo_studios
               tattoos
@@ -317,7 +323,7 @@ endforeach()
 # Start the longest suites first, otherwise they leave the other cores idle at the end.
 set_tests_properties(footwear-heels-1 footwear-heels-2 footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES COST 100 TIMEOUT ${long_suite_timeout} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples)
+set(native_suites torso-shape figure-shape shirt-fit clipping head-field textile lamp_grid lamps body-lod crop photo-samples photo-develop)
 if(TARGET lamp-shadow-edges-test)
     list(APPEND native_suites lamp_shadow_edges)
 endif()

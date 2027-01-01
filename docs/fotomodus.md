@@ -64,6 +64,29 @@ Mit Ultra sammelt der Client viele Bilder durch verschiedene Punkte der Blende u
 - Mit der Spielgrafik bleibt die Unschärfe aus der Vorschau, Bewegtes steht. Der OpenGL-Referenzmodus kann Unschärfe nur andeuten. Der Sucher weist darauf hin.
 - F12 im Spiel nutzt diese Einstellungen nicht.
 
+## Filter und Lichtstimmungen nach der Aufnahme
+
+Die Vorschau zeigt unter dem Foto eine Leiste mit kleinen Proben des eigenen Bildes. Das gilt auch für ein Bild mit F12, sobald du es mit **F6** öffnest. Jeder Wechsel rechnet das Original neu. Die Datei des Originals bleibt unverändert.
+
+| Gruppe | Auswahl |
+| --- | --- |
+| Filme | Sommerrolle (warmes Negativ), Fördeblau (kühles Negativ), Leuchttisch (Dia), Dachboden (verblichen), Hafengrau (weiches Schwarzweiß), Tusche (hartes Schwarzweiß) |
+| Lichtstimmungen | Goldene Stunde, Blaue Stunde, Mittagslicht, Gewitter, Mondnacht, Neonnacht, Nebelmorgen, Kerzenlicht |
+| Regler | Helligkeit, Kontrast, Wärme, Sättigung |
+
+| In der Vorschau | Wirkung |
+| --- | --- |
+| Pfeil links, rechts | Filter wechseln |
+| Pfeil hoch, runter | Stärke ändern |
+| Q, E | Richtung des Lichts drehen, sofern die Stimmung eine hat |
+| Leertaste oder Maus auf dem Foto halten | Original zeigen |
+| S | Fassung speichern |
+| R | Filter und Regler zurücksetzen |
+
+**Fassung speichern** legt neben das Original eine zweite PNG in voller Größe, zum Beispiel `…-7680-goldene-stunde.png`. Ein schon vergebener Name bekommt eine Nummer. Ohne Filter endet der Name auf `-bearbeitet`. Du kannst dabei weiter fotografieren und spielen. Geteilt wird die Fassung aus der Bestätigung. Ob sie gespeichert ist, spielt dafür keine Rolle.
+
+Die Werte der Filter stehen in [filters.lua](../games/linden/photos/filters.lua). Die Rechnung in [develop.cpp](../native/photo/develop.cpp) läuft auf der CPU und ist für Vorschau, Datei und alle Grafikschnittstellen dieselbe. Glühen und Lichtverlauf messen in Anteilen des Bildes, deshalb sehen 1080p und 8K gleich aus. Der Dunst liegt gleichmäßig über dem Bild, weil eine Aufnahme keine Tiefe speichert.
+
 ## Über den Lindenboten teilen
 
 Nur die Discord-Rolle **Serverleitung** sieht nach der Aufnahme **Über Lindenbote teilen**. Die Vorschau zeigt die auf 1920 × 1080 angepasste JPEG-Kopie. Schmale oder breite F12-Aufnahmen behalten ihren gesamten Bildinhalt, einschließlich der Balken. Erst der zweite, getrennte Klick auf **Auf Discord veröffentlichen** übermittelt diese Kopie an den Spielserver. Die Eingabetaste gibt kein Foto frei. Die Kopie enthält keine Pfade, Standortdaten oder Nutzernamen aus dem Dateisystem. Prüfe den sichtbaren Bildinhalt vor dem Posten.
@@ -73,17 +96,19 @@ Der Spielserver prüft die Rolle vor und nach der Übertragung. Der Lindenbote p
 ## Lokale Prüfung
 
 ```sh
-ctest --test-dir build-gpu -R 'photos|photo_optics|photo_controls|photo-samples|projection|permissions|admissions' --output-on-failure
+ctest --test-dir build-gpu -R 'photos|photo_optics|photo_controls|photo_filters|photo-develop|photo-samples|projection|permissions|admissions' --output-on-failure
 RPC_PHOTO_DIRECTORY=build-gpu/fototest build-gpu/roleplaycity check3d photos
 python3 tests/photo_framing.py build-gpu/fototest
 RPC_PHOTO_DIRECTORY=build-gpu/fotopixel build-gpu/roleplaycity check3d photo_pixels
 python3 tests/photo_pixels.py build-gpu/fotopixel
 RPC_PHOTO_DIRECTORY=build-gpu/objektiv build-gpu/roleplaycity check3d objektiv portraet
+RPC_PHOTO_DIRECTORY=build-gpu/fotofilter build-gpu/roleplaycity check3d photo_filters portrait
+python3 tests/photo_filters.py build-gpu/fotofilter
 python3 tests/photo_pipe.py build-gpu/roleplaycity-server
 go test -race -count=1 ./cmd/lindenbote
 ```
 
-Der Grafiktest speichert das 8K-Original und die bestätigte Full-HD-Kopie `bildkopie.jpg` im Prüfverzeichnis. Der Bildvergleich prüft den Ausschnitt im Sucher, in der Vorschau und im JPEG gegen das Original. Anschließend nimmt der Test ein anderes Motiv auf und prüft, dass die zweite Freigabe die neue Kopie verwendet. `objektiv` nimmt Beispielbilder mit eigenen Werten auf. Statt `portraet` gibt es `standard`, `nachtportraet`, `weitwinkel`, `iso`, `langzeit`, `wasser`, `gross`, `sucher` und `abbruch`. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
+Der Grafiktest speichert das 8K-Original und die bestätigte Full-HD-Kopie `bildkopie.jpg` im Prüfverzeichnis. Der Bildvergleich prüft den Ausschnitt im Sucher, in der Vorschau und im JPEG gegen das Original. Anschließend nimmt der Test ein anderes Motiv auf und prüft, dass die zweite Freigabe die neue Kopie verwendet. Der Filtertest speichert jede Fassung, vergleicht sie mit der Vorschau und baut eine Übersicht. Statt `portrait` gibt es `strasse`, `nacht`, `ansicht` für die Bedienung und `messung` für Zeiten bei 8K. `objektiv` nimmt Beispielbilder mit eigenen Werten auf. Statt `portraet` gibt es `standard`, `nachtportraet`, `weitwinkel`, `iso`, `langzeit`, `wasser`, `gross`, `sucher` und `abbruch`. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
 
 ## Betrieb
 

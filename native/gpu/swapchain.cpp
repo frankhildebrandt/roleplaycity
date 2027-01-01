@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include <raylib.h>
 
+#include <array>
 #include <limits>
 #include <memory>
 #include <stdexcept>
@@ -264,26 +265,31 @@ void releaseTargets() {
 
 namespace rpc::photo {
 namespace {
-gpu::Atlas preview{};
+std::array<gpu::Atlas, size_t(Slot::count)> textures{};
 }
 
 Frame read() {
     return gpu::copyFrame();
 }
 
-bool prepare(const unsigned char* pixels, int width, int height) {
-    preview = gpu::makeAtlas(width, height, pixels);
-    return preview != 0;
+bool prepare(Slot slot, const Frame& image) {
+    clear(slot);
+    textures[size_t(slot)] = gpu::makeAtlas(image.width, image.height, image.pixels.data());
+    return prepared(slot);
 }
 
-void draw(float x, float y, float w, float h) {
-    const gpu::Ink a{{x, y, 0}, {0, 0}, WHITE}, b{{x + w, y, 0}, {1, 0}, WHITE},
-        c{{x + w, y + h, 0}, {1, 1}, WHITE}, d{{x, y + h, 0}, {0, 1}, WHITE};
+bool prepared(Slot slot) {
+    return textures[size_t(slot)] != 0;
+}
+
+void draw(Slot slot, float x, float y, float w, float h, float top, float bottom) {
+    const gpu::Ink a{{x, y, 0}, {0, top}, WHITE}, b{{x + w, y, 0}, {1, top}, WHITE},
+        c{{x + w, y + h, 0}, {1, bottom}, WHITE}, d{{x, y + h, 0}, {0, bottom}, WHITE};
     const gpu::Ink triangles[]{a, b, c, a, c, d};
-    gpu::paint(triangles, preview, false, false);
+    gpu::paint(triangles, textures[size_t(slot)], false, false);
 }
 
-void clear() {
-    gpu::freeAtlas(std::exchange(preview, 0));
+void clear(Slot slot) {
+    gpu::freeAtlas(std::exchange(textures[size_t(slot)], 0));
 }
 } // namespace rpc::photo

@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local brands = require("games.linden.brands.optics")
 local Fabrics = require("games.linden.character.fabrics")
 local Eyewear = {names = {"Klassisch"}, brand = {}}
@@ -87,7 +88,7 @@ function Eyewear.fit(look, add, parts, targets, animated)
     local cut = look.eyewear
     if not rims[cut] then return end
     local pack = cut >= 52 and "klint" or "catalog"
-    rigs[pack] = rigs[pack] or Rig.new("assets/characters/eyewear-" .. pack .. ".glb")
+    rigs[pack] = rigs[pack] or Backstage.open("assets/characters/eyewear-" .. pack .. ".glb")
     local rig = rigs[pack]
     local texture = "eyewear-finishes.png"
     local shape = fitHead(look, targets)

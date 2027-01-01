@@ -21,18 +21,18 @@ glide:advance(9, 30, 0, 0.5)
 assert(glide.cut and glide.height == 0.5)
 
 -- Obstacles pull the view in at once and release it slowly.
-assert(glide:reach(1) == 1)
+assert(glide:reach("free", 1) == 1)
 glide:advance(9.02, 30, 0, 0.5)
-assert(glide:reach(0.4) == 0.4)
+assert(glide:reach("free", 0.4) == 0.4)
 glide:advance(9.04, 30, 0, 0.5)
-local free = glide:reach(1)
+local free = glide:reach("free", 1)
 assert(free > 0.4 and free < 0.5)
 
 -- A view that is zoomed in close leaves the head again once the wall behind it is gone.
 local Camera = require("engine.client.camera")
 local realClock, now, free = clock, 0, 1
 clock = {now = function() return now end}
-local world = {height = function() return 0 end, trace = function() return free end}
+local world = {height = function() return 0 end, trace = function() return free end, solids = function() end}
 local function watch(camera, seconds)
     for _ = 1, seconds * 60 do
         now = now + 1 / 60

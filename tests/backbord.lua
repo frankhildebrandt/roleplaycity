@@ -59,7 +59,7 @@ local function library(path)
     loaded[path] = true
     return path
 end
-local env = setmetatable({Rig = {new = library}}, {__index = _G})
+local env = setmetatable({require = require("tests.rig_double")(library)}, {__index = _G})
 local Stockings = setfenv(assert(loadfile("games/linden/character/stockings.lua")), env)()
 
 local function layer(look, lower, visible)

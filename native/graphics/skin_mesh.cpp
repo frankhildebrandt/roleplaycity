@@ -15,7 +15,7 @@
 #include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
-#include "strap_job.hpp"
+#include "strap_bed.hpp"
 #include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
@@ -24,6 +24,7 @@
 #endif
 
 #include <algorithm>
+#include <mutex>
 #include <stdexcept>
 #include <string_view>
 
@@ -181,6 +182,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         throw std::runtime_error("Invalid triangle indices");
 #ifdef RPC_GPU
     if (lod && appliques.empty()) {
+        static std::mutex guard;
+        const std::lock_guard lock(guard);
         if (!lod->valid()) *lod = std::async(std::launch::async, bodyLod, positions, normals, indices, std::span<const unsigned>{}).share();
         topology = *lod;
     }
@@ -244,19 +247,19 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         else
             fitField(positions, normals, field);
         if (hip > 0) {
-            if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
+            if (!fit.lap) seat = std::make_shared<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
                                                           indices);
             aboveKnee = endsAtKnee(positions, uv);
             skirtWidth = besideThigh(positions, hip);
             layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
         }
     }
-    if (fit.harness && !fit.bed) grip = std::make_unique<Cinch>(shape.body, positions, indices);
+    if (fit.harness && !fit.bed) grip = std::make_shared<Cinch>(shape.body, positions, indices);
     if (fit.cinch) gather(positions, normals, joints, weights, fit);
-    if (lining) panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
+    if (lining) panel = std::make_shared<JacketPanel>(shape.body, positions, indices);
     if (fit.jacket && fit.allowance > 0) {
         JacketPanel drape(shape.body, positions, indices, true);
-        drape.settle(fit.under, fit.allowance);
+        drape.settle(fit.under.get(), fit.allowance);
         // Keep the original zipped endpoint. Closing the jacket gradually spends the extra room.
         for (size_t i = 0; i < positions.size() / 3; ++i) {
             const float* p = &positions[3 * i];
@@ -264,13 +267,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         }
         fitField(positions, normals, drape);
     }
-    if (fit.shirt && fit.sleeve < 0) shoulder = std::make_unique<ArmRoom>(shape.body, positions, indices);
+    if (fit.shirt && fit.sleeve < 0) shoulder = std::make_shared<ArmRoom>(shape.body, positions, indices);
     if (fit.jacket && fit.shoulders) {
         ArmRoom room(shape.body, positions, indices, true);
         room.settle(*fit.shoulders);
         fitField(positions, normals, room);
     }
-    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices, false, uv[0] < -0.75f);
+    if (fit.trousers) outline = std::make_shared<HipRoom>(shape.body, positions, indices, false, uv[0] < -0.75f);
     if (fit.jacket && fit.over) {
         HipRoom room(shape.body, positions, indices, true);
         room.settle(*fit.over);
@@ -278,12 +281,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
     }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
-    if (fit.straps && !fit.straps->started()) {
-        fit.straps->start(fit.bed->shared_from_this(), {std::move(positions), std::move(normals)}, std::move(neutral), std::move(uv));
-        return;
-    }
-    if (fit.straps) std::tie(positions, normals) = fit.straps->points();
-    else if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
+    if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
     // A lining only projects its silhouette. A harness needs the silhouette and the drawable mesh.
     if (fit.projectionOnly || fit.silhouette) {
         outer.arm.reserve(weights.size() / 4);
@@ -310,51 +308,50 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices,
                                    loosePoints(uv, looseWidth ? mask : std::vector<float>{})});
 
-#ifdef RPC_GPU
-    Mesh gpu{};
-#endif
-    gpu.vertexCount = static_cast<int>(positions.size() / 3);
-    gpu.triangleCount = static_cast<int>(indices.size() / 3);
-    gpu.vertices = positions.data();
-    gpu.normals = normals.data();
-    gpu.texcoords = uv.data();
-    gpu.texcoords2 = secondary.empty() ? nullptr : secondary.data();
-    gpu.colors = colors.empty() ? nullptr : &colors.front().r;
-    gpu.boneWeights = weights.data();
-    upload(gpu, joints, indices, deltas);
-#ifdef RPC_GPU
-    originalTriangles = gpu.triangleCount;
-    if (simplify && !lod && pickPart < 0 && appliques.empty() && originalTriangles >= 256) {
-        topology = outfitLod(std::move(positions), std::move(normals), std::move(indices),
-                             std::move(secondary), std::move(mask), std::move(joints), std::move(weights));
-    }
-#endif
-    if (pickPart >= 0) {
-        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
-                                   std::move(joints), std::move(weights), std::move(indices)});
-    }
+    if (pickPart >= 0) pickData.reset(new Picking{shape.body, pickPart, positions, uv, joints, weights, indices});
+    const bool simple = simplify && !lod && pickPart < 0 && appliques.empty() && indices.size() >= 3 * 256;
+    draft.reset(new Draft{std::move(positions), std::move(normals), std::move(uv), std::move(secondary), std::move(mask),
+                          std::move(joints), std::move(weights), std::move(colors), std::move(indices), std::move(deltas),
+                          simple});
 }
 
 // Tufts have no targets of their own. Their roots already sit on the finished figure.
-rpc::SkinMesh::SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices) {
+rpc::SkinMesh::SkinMesh(hair::Tufts tufts, std::vector<unsigned short> indices) {
     if (tufts.positions.empty() || tufts.size() > 65535) throw std::runtime_error("Unsupported number of hairs");
+    draft.reset(new Draft{std::move(tufts.positions), std::move(tufts.normals), std::move(tufts.uv),
+                          std::move(tufts.tangents), {}, std::move(tufts.joints), std::move(tufts.weights),
+                          std::move(tufts.colors), std::move(indices), {}, false});
+}
+
+void rpc::SkinMesh::finish() {
+    const auto from = std::move(draft);
+    if (!from) return;
 #ifdef RPC_GPU
     Mesh gpu{};
 #endif
-    gpu.vertexCount = static_cast<int>(tufts.size());
-    gpu.triangleCount = static_cast<int>(indices.size() / 3);
-    gpu.vertices = tufts.positions.data();
-    gpu.normals = tufts.normals.data();
-    gpu.texcoords = tufts.uv.data();
-    gpu.texcoords2 = tufts.tangents.data();
-    gpu.colors = &tufts.colors.front().r;
-    gpu.boneWeights = tufts.weights.data();
-    upload(gpu, tufts.joints, indices, {});
+    gpu.vertexCount = static_cast<int>(from->positions.size() / 3);
+    gpu.triangleCount = static_cast<int>(from->indices.size() / 3);
+    gpu.vertices = from->positions.data();
+    gpu.normals = from->normals.data();
+    gpu.texcoords = from->uv.data();
+    gpu.texcoords2 = from->secondary.empty() ? nullptr : from->secondary.data();
+    gpu.colors = from->colors.empty() ? nullptr : &from->colors.front().r;
+    gpu.boneWeights = from->weights.data();
+    upload(gpu, *from);
+#ifdef RPC_GPU
+    originalTriangles = gpu.triangleCount;
+    if (from->simplify)
+        topology = outfitLod(std::move(from->positions), std::move(from->normals), std::move(from->indices),
+                             std::move(from->secondary), std::move(from->drape), std::move(from->joints),
+                             std::move(from->weights));
+#endif
 }
 
 // Borrow the arrays only until the buffers are filled.
-void rpc::SkinMesh::upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
-                           const std::array<std::vector<float>, 2 * morphCount>& deltas) {
+void rpc::SkinMesh::upload(Mesh& data, Draft& from) {
+    auto& joints = from.joints;
+    auto& indices = from.indices;
+    const auto& deltas = from.deltas;
 #ifdef RPC_GPU
     data.indices = indices.data();
     buffer = rpc::gpu::MeshBuffer(data, joints, deltas);

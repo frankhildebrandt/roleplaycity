@@ -35,9 +35,11 @@ def check(root):
         return read(root / name, size, tuple(n * scale for n in box))
 
     finder = screen("sucher.png", (0, 40, 1280, 760))
-    review = screen("vorschau.png", (100, 72, 1180, 679))
+    review = screen("vorschau.png", (205, 70, 1075, 559))
+    confirmed = screen("freigabe.png", (100, 72, 1180, 679))
     compare("Finder to PNG", finder, original)
     compare("Review to PNG", review, original)
+    compare("Confirmation to PNG", confirmed, original)
     attachment = root / "bildkopie.jpg"
     assert attachment.stat().st_size <= 1536 * 1024
     compare("Confirmed JPEG to PNG", read(attachment, (1920, 1080)), original)

@@ -5,7 +5,7 @@ local outer,inner = 0.27,0.12
 local rugs = {"klint_teppich_crown","klint_teppich_flint"}
 local fires = {"klint_kamin_crown","klint_kamin_flint"}
 local views = {"klint_bild_horizont","klint_bild_reede","klint_bild_gezeiten","klint_bild_viadukt"}
-local prints = {"klint_bild_nacht","klint_bild_pylon","klint_bild_kupfer","klint_bild_kaskade"}
+local prints = require("games.linden.klint.homes.hanging").prints
 
 local function pick(list,seed) return list[seed%#list+1] end
 

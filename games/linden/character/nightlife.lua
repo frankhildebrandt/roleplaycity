@@ -1,3 +1,4 @@
+local Backstage = require("games.linden.character.backstage")
 local Nightlife = {}
 local rigs = {}
 
@@ -25,7 +26,7 @@ Nightlife.openings = {
 -- Only the dress and upper skin belong to this library. Legs and shorts stay shared.
 function Nightlife.rig(body, cut)
     if not Nightlife.names[cut] or (body ~= "male" and body ~= "female") then return nil end
-    rigs[body] = rigs[body] or Rig.new("assets/characters/nightlife-" .. body .. ".glb")
+    rigs[body] = rigs[body] or Backstage.open("assets/characters/nightlife-" .. body .. ".glb")
     return rigs[body]
 end
 

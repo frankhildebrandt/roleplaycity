@@ -1,4 +1,6 @@
--- Fits the clothes of one figure, at once or over several frames while the figure keeps wearing what it has on.
+-- Fits the clothes of one figure, at once or over several frames. Until then the figure keeps what it has on, and somebody
+-- who has just arrived stays out of sight.
+local Backstage = require("games.linden.character.backstage")
 local Photos = require("games.linden.character.skin_photos")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Fitting = {}
@@ -8,36 +10,45 @@ local budget = 0.002
 local frame, spent = nil, 0
 
 -- "pose" and "parts" hold the result. "look.cropJobs" are garments that the workshop may still be sewing.
-function Fitting.new(look, ink)
-    return setmetatable({look = look, ink = ink}, Fitting)
+-- A "hairy" fitting includes the body hair.
+function Fitting.new(look, ink, hairy)
+    return setmetatable({look = look, ink = ink, hairy = hairy, parts = {}, work = Fitting.sew}, Fitting)
 end
 
-local function work(self)
-    for _, job in pairs(self.look.cropJobs or {}) do
-        while not job:ready() do coroutine.yield() end
-    end
-    self.pose, self.parts = Wardrobe.fit(self.look, self.ink, function(parts, waiting)
-        self.parts = parts
-        if waiting or clock.now() >= self.deadline then coroutine.yield() end
-    end)
+-- Only let hair grow on finished clothes.
+function Fitting.growth(look, pose, parts)
+    return setmetatable({look = look, pose = pose, parts = parts, work = Fitting.grow}, Fitting)
 end
 
+function Fitting:sew()
+    self.pose = Wardrobe.fit(self.look, self.ink, self.parts)
+    if self.hairy then self:grow() end
+end
+
+function Fitting:grow()
+    Wardrobe.grow(self.look, self.pose, self.parts)
+end
+
+-- Do everything now, even if a part of it is under way.
 function Fitting:finish()
-    self.pose, self.parts = Wardrobe.fit(self.look, self.ink)
+    self:drop()
+    self.parts = {}
+    self:sew()
 end
 
 -- Continue within the budget of the frame at "time" and return true as soon as the clothes are ready. An "urgent"
--- figure does not queue behind the others.
+-- figure does not queue behind the others. Ask for outstanding work in every frame, even without any time left.
 function Fitting:step(time, urgent)
     if frame ~= time then frame, spent = time, 0 end
+    local now = clock.now()
+    local from = now - spent
+    if self.awaited and not Backstage.ready(self.awaited, from) then return false end
     if spent >= budget and not urgent then return false end
-    self.run = self.run or coroutine.create(work)
-    local start = clock.now()
-    self.deadline = start + (urgent and budget or budget - spent)
-    local success, reason = coroutine.resume(self.run, self)
-    spent = spent + clock.now() - start
-    if not success then error(debug.traceback(self.run, reason), 0) end
-    return coroutine.status(self.run) == "dead"
+    self.run = self.run or coroutine.create(function() self:work() end)
+    local done
+    done, self.awaited = Backstage.resume(self.run, from, (urgent and now or from) + budget)
+    spent = clock.now() - from
+    return done
 end
 
 -- Give the photographs back when the figure needs something else in the meantime.

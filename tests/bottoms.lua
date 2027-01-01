@@ -30,11 +30,12 @@ local function rig(path)
     return rigs[path]
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
+local library = require("tests.rig_double")(rig)
+local env = setmetatable({require = library}, {__index = _G})
 local Tailoring = setfenv(assert(loadfile("games/linden/character/tailoring.lua")), env)()
 function env.require(name)
     if name == "games.linden.character.tailoring" then return Tailoring end
-    return require(name)
+    return library(name)
 end
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
 assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 199)

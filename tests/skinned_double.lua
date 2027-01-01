@@ -128,6 +128,15 @@ function Rig:part(name)
     return setmetatable({name = name, path = self.path}, part)
 end
 
+-- The work of other threads is done as soon as somebody asks for it.
+local function job(result)
+    return {ready = function() return true end, take = function() return result end}
+end
+
+function Rig:start(...)
+    return job(self:part(...))
+end
+
 function Rig:field()
     return {at = function() return 0, 0, 0 end}
 end
@@ -170,9 +179,15 @@ end
 function Double.stage()
     local silent = {__index = function() return function() end end}
     _G.Rig = Rig
-    for _, name in ipairs({"Surface", "SkinBatch", "Geometry", "SheerMap", "StrapBed"}) do
+    for _, name in ipairs({"Surface", "SkinBatch", "Geometry", "StrapBed"}) do
         _G[name] = {new = function() return setmetatable({}, silent) end}
     end
+    _G.Surface.prepare = function() return true end
+    for _, name in ipairs({"HairJob", "LiningJob"}) do
+        _G[name] = {new = function() return job(setmetatable({}, silent)) end}
+    end
+    _G.RigJob = {new = function(path) return job(Rig.new(path)) end}
+    _G.clock = {now = function() return 0 end}
     return function(calls)
         calls = calls or {}
         calls.visible = calls.visible or function() return true end

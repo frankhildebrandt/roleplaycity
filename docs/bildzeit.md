@@ -79,6 +79,41 @@ Gemessen auf dem M5 Pro mit Metal bei 2.560 × 1.600 Pixeln und Grafikstufe 3. D
 
 In acht Blickrichtungen wichen höchstens 0,006 % der Bildpunkte um mehr als 2 von 255 Stufen ab. Von der übrigen Zeit entfallen rund 2 ms auf die 18 kleinen Lampen der Einrichtung. Die Dreiecke der Möbel fallen kaum ins Gewicht.
 
+## Fremde Figuren kommen in Sicht
+
+Bis 2027.01.3 entstand eine neue Figur in einem einzigen Bild. Modelle lesen, Schnitte
+anpassen, Texturen entpacken und Haare wachsen lassen hielten das Spiel so lange an.
+Diese Arbeit erledigen jetzt andere Threads. [backstage.lua](../games/linden/character/backstage.lua)
+gibt sie ab und macht in einem späteren Bild weiter. Alle fremden Figuren zusammen
+bekommen dafür 2 ms pro Bild, dazu höchstens eine Textur, die gerade zur Grafikkarte geht.
+Eine neue Figur bleibt unsichtbar, bis alles sitzt. Körperhaar wächst erst ab 14 m
+Entfernung, dort blendet der Shader es ein.
+
+Gemessen mit [24 bunt angezogenen Fremden](../tests/arrival_cast.lua): die längste zusätzliche
+CPU-Zeit des Hauptfadens in einem Bild, in ms. Median und Spanne aus vier alten und
+fünf neuen Läufen im Wechsel auf einem M5 Pro. Der Rechner war nicht ruhig, die Last
+lag zwischen 8 und 42.
+
+| Phase | vorher | nachher |
+| --- | ---: | ---: |
+| Kalt, einzeln nacheinander | 61,6 (59,3 bis 77,6) | 3,6 (2,4 bis 4,6) |
+| Kalt, zwölf gleichzeitig | 520,6 (477,9 bis 539,5) | 4,1 (2,5 bis 7,4) |
+| Warm, zwölf gleichzeitig | 25,7 (22,1 bis 43,9) | 2,9 (2,0 bis 4,0) |
+| Warm, einzeln nacheinander | 32,1 (29,8 bis 35,2) | 4,3 (3,0 bis 7,5) |
+
+Dafür dauert es länger, bis jemand vollständig ist und erscheint: einzeln bis zu 31 Bilder statt 12,
+bei zwölf gleichzeitig bis zu 69 statt 22.
+
+```sh
+./build/roleplaycity check3d auftauchen build/auftauchen.csv
+./build/roleplaycity check3d ankunftsbilder
+./build/roleplaycity test arrivals
+```
+
+`auftauchen` misst und nennt die teuersten Schritte. `ankunftsbilder` vergleicht sofort und
+nach und nach angezogene Figuren im Bild. `arrivals` zählt Schritte ohne echte Uhr und
+schlägt an, sobald wieder schwere Arbeit im Bild landet.
+
 ## Nachmessen
 
 Die [Fahrt](../tests/stream_drive.lua) folgt festen Punkten in Stadt und Forst, jeweils beim ersten Besuch und auf der Wiederholung. Für jede Fahrt setzt sie Auto, Gang, Federung und seitliche Drift zurück und vergleicht in jedem Schritt die Strecke und die Kameraposition. Die [Figurenprobe](../tests/crowd_drive.lua) bewegt die Kamera bei Baudi 08 um lokal simulierte Personen auf acht Ringen. Sie öffnet keine Netzwerkverbindungen. Mit `roles` tragen die Gäste abwechselnd die komplette Rollengalerie auf beiden Körpermodellen. Die Bildfolge mit `capture` dient der Sichtprüfung und geht nie in die Zeitmessung ein. Der [Ortsvergleich](../tests/render_timing.lua) deckt auch Regen am Kai, die Straße bei Nacht und die Halle ab. Für einen direkten Vergleich die gleichen Messskripte in beiden Ständen verwenden und Hintergrundlast niedrig halten.

@@ -53,11 +53,11 @@ local function lane(f,side,put,y,h,color)
     put(x,y+h/2,z,f.half-spine/2,h,0.08,color)
 end
 
--- Close the lane that leads nowhere on the first and on the last storey.
+-- Close the lane that leads nowhere on the last storey and below outer stairs. Inner stairs have storage there.
 function Flight.ends(put,b,plan)
     local y = b.heights[plan.level]
     for _,f in ipairs(plan.flights) do
-        if not Stairs.paired(b.arrivals[plan.level],f) then lane(f,-1,put,y,2.1,f.unit and M.plaster+0xd9d0bd or steel) end
+        if b.exterior[f] and not Stairs.paired(b.arrivals[plan.level],f) then lane(f,-1,put,y,2.1,steel) end
     end
     for _,f in ipairs(b.arrivals[plan.level]) do
         if not Stairs.paired(plan.flights,f) then lane(f,1,put,y,1.05,f.unit and wood or steel) end

@@ -1,5 +1,6 @@
 local Camera = require("games.linden.photos.camera")
 local Controls = require("games.linden.photos.controls")
+local Darkroom = require("games.linden.photos.darkroom")
 local Draw = require("games.linden.photos.draw")
 local Exposure = require("games.linden.photos.exposure")
 local Focus = require("games.linden.photos.focus")
@@ -58,7 +59,7 @@ function Photo:update(client)
     local session = client.session
     if self.session and self.session ~= session then
         self:close(client)
-        self.last, self.sent, self.toast = nil, nil, nil
+        self.last, self.sent, self.toast, self.darkroom = nil, nil, nil, nil
     end
     self.session = session
     if (self.mode or self.shot) and not live(client) then self:close(client) end
@@ -74,6 +75,8 @@ function Photo:update(client)
         self.status = self.sent.status
         if not self.sent.key and self.mode~="review" then notify(self, Draw.status(self.sent)) end
     end
+    local saved = self.darkroom and self.darkroom:update(self.mode=="review" or self.mode=="confirm")
+    if saved then notify(self, saved) end
     if not self.pending then return end
     local path,w,h,share = pictures.result()
     if pictures.busy() then return end
@@ -86,6 +89,7 @@ function Photo:update(client)
         return
     end
     self.last = {path=path,w=w,h=h,share=share}
+    self.darkroom = share and Darkroom.new() or nil
     if self.mode=="saving" then self.mode = "review"
     else notify(self, ("Gespeichert   ·   %d × %d   ·   F6 Vorschau"):format(w,h)) end
 end
@@ -95,7 +99,7 @@ function Photo:act(client, action)
     if action=="close" then self:close(client) return end
     if self.mode=="confirm" then
         if action=="back" then self.mode = "review"
-        elseif action=="post" and self:shareable(session) and clock.now() >= self.armed then
+        elseif action=="post" and self:shareable(session) and self.darkroom:settled() and clock.now() >= self.armed then
             self.mode = "review"
             if session.photos:start(session, pictures.attachment(), clock.now()) then
                 self.sent, self.status = session.photos, nil
@@ -104,15 +108,16 @@ function Photo:act(client, action)
         return
     end
     if self.mode=="review" then
-        if action=="share" and self:shareable(session) then
+        if action=="share" and self:shareable(session) and self.darkroom:settled() then
             self.mode, self.armed = "confirm", clock.now()+0.4
+        elseif action=="save" and self.darkroom then self.darkroom:save()
         elseif action=="redo" then self.mode, self.message, self.toast = "finder", nil, nil end
         return
     end
     if self.pending or self.shot then return end
     if action=="last" and self.last then
         restore(self, client)
-        self.mode, self.message, self.reviewed = "review", nil, false
+        self.mode, self.message, self.reviewed, self.toast = "review", nil, false, nil
     elseif action=="finder" then self.mode, self.toast = "finder", nil
     elseif action=="shutter" or action=="quick" then
         if session.photos and session.photos.key then
@@ -145,6 +150,7 @@ function Photo:control(client, dt)
     if pressed(key.escape) or pressed(key.f6) then
         self:act(client,self.mode=="confirm" and "back" or "close")
     elseif not self.shot and not self.pending then
+        if self.mode=="review" and self.darkroom and self.darkroom:control(Layout.new()) then return true end
         local x, y = input.position()
         local ready = self.mode=="finder" and self.camera and self.print
         if input.clicked(0) then
