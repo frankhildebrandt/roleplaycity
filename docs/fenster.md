@@ -35,9 +35,25 @@ beleuchtetes Glas. `klint_homes.pictures` vergleicht jede gemalte Scheibe mit de
 
 Scheiben ab 2,30 Metern Höhe bekommen schlanke Metallrahmen, ab 2,60 Metern Breite zusätzlich einen Mittelstoß wie
 bei einer Schiebetür (`slimShare` in [sashes.glsl](../shaders/sashes.glsl)). Bei Tag ist der Raum dahinter deutlich
-dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten zeigt
-das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
-zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
+dunkler als die Straße. Geschosshohes Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten
+zeigt das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
+zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)).
+
+## Fenster am Tag
+
+Jedes Zimmer bekommt aus seiner Nummer eigene Vorhänge, Rollos oder Jalousien
+([blinds.glsl](../shaders/blinds.glsl)). Sie hängen verschieden tief, sind meist weiß oder creme, seltener grau, aus Holz
+oder farbig, und ein Teil hängt schief. Einige Fenster bleiben ohne Behang, wenige sind unten mit Papier beklebt. Die
+Sonne trifft den Behang fast ungeschwächt, das Zimmer dahinter wird mit der Tiefe schnell dunkel.
+
+Auf einer Büroetage hängen die Jalousien auf einer Höhe, nur etwa jedes fünfte Büro weicht ab. Die Höhe steht in den fünf
+Farbstufen aus [window_rooms.lua](../games/linden/klint/window_rooms.lua): Alle Büros einer Reihe übernehmen die Stufe
+des ersten. Schlichtes Glas in der Ferne hat keine Zimmer. Dort stehen ab 90 Metern die helleren Glasfarben für
+geschlossene Rollos, damit eine Wand so ungleichmäßig bleibt wie aus der Nähe.
+
+Niedrigere Fenster spiegeln je nach Zimmer 9 bis 17 Prozent, manche Scheiben sind leicht wellig oder haben Staub am Rand.
+In Klint steht im Spiegelbild eine gedachte Häuserreihe 22 Meter gegenüber (`streetOutlook`). Untere Fenster zeigen
+deshalb deren dunkle Front, obere den Himmel. Was die Kamera wirklich sieht, ersetzt sie bis 60 Meter Entfernung.
 
 ## Mittlere Entfernung
 
@@ -62,19 +78,27 @@ Bürotürme, Hotels und die Türme über den Läden kommen aus einem gemeinsamen
 [klint/towers](../games/linden/klint/towers). Er gilt für jede Entfernung, damit sich der Umriss beim Näherkommen nicht
 ändert.
 
-- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest.
+- `designs.lua` legt zehn Bauarten mit Stoffen, Achsmaß und Geschosshöhe fest. Jede hat ein bis drei Wandtöne. `guests` enthält
+  die Maße vor echten Hotelzimmern.
 - `district.lua` verteilt sie in Crown Point auf die Grundstücke: Nachbarn unterscheiden sich in Bauart und Farbton, und am Wasser stehen
   dunkle und gläserne Schäfte zwischen den hellen. Anderswo entscheidet der Startwert des Hauses. Hotels tragen die Bauart
   ihres Grundstücks in eigenen Farben (`coat` in [sites.lua](../games/linden/klint/hotels/sites.lua)). Auch der Büroturm über
   dem Parkhaus 11 Pilot Avenue folgt seinem Grundstück.
-- `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme.
+- `masses.lua` stapelt die Baukörper: Rücksprünge, eingezogene oder abgeschrägte Ecken, Scheiben und Doppeltürme. Breite Türme mit
+  schrägen Ecken falten sie in der oberen Hälfte weiter zurück.
 - `orders.lua` gliedert die Wände in Pfeiler, Fensterbänder, Vorhangfassade oder Raster. Jede Seite bekommt ganze Achsen.
+  Zwischen breiten Pfeilern stehen ein bis drei schmale Fenster über einer gemeinsamen Brüstung. Ecken und schmale Seiten bleiben
+  geschlossen, alle paar Geschosse läuft ein helles Zierband durch. Hohe Türme haben ein Technikgeschoss mit Lamellen.
+- `facade.lua` setzt hohe Hallenfenster in den Sockel über den Läden und lässt an Glastürmen einige Rollos herunter.
+- `tones.lua` tönt Pfeiler und Brüstungen leicht unterschiedlich, immer aus festen Zahlen.
+- `upkeep.lua` hängt an einige Glastürme eine Fensterputzgondel und stellt einzelne alte Fenster schräg.
 - `crowns.lua` setzt Attika, Technikgeschoss, Wassertanks, Laternen, Pyramiden und Lamellen aufs Dach.
 - `lights.lua` verteilt das Licht nach Einbruch der Dunkelheit: ganze Etagen und Gruppen von vier Achsen, dazwischen
   dunkle Geschosse. Einzelne hohe Kronen sind angestrahlt.
 
 Sprossen gehören in den Shader, nicht in die Geometrie. Auf 300 bis 500 Metern ist ein Bildpunkt etwa 30 Zentimeter
 breit, und schmalere Teile flimmern. Der Shader geht deshalb in der Ferne zum mittleren Glasanteil der Scheibe über.
+Brüstungen und Rippen liegen im Ton nah an Wand und Glas, denn ein starker Kontrast auf weniger als einem Bildpunkt ergibt Moiré.
 Aus demselben Grund geht das Muster von Putz und Beton zwischen 80 und 240 Metern in seinen Mittelwert über.
 `klint_skyline` prüft Fenster, Umriss, Nachbarschaft und die Zahl der Dreiecke.
 
@@ -119,8 +143,7 @@ Aufgabe.
   auch in [casing.glsl](../shaders/casing.glsl) und [lit_windows.cpp](../native/graphics/lit_windows.cpp).
 - Jeder Bildpunkt bekommt genau den Anteil Holz, den er überdeckt. Dünne Sprossen werden in der Ferne
   blasser und flimmern nicht.
-- Jede sechste Wohnung hat ein halb geschlossenes Rollo, einige haben zugezogene Gardinen. Das entscheidet
-  die Zimmernummer, alle Spieler sehen dasselbe. Jede Scheibe hängt außerdem ein wenig schief und spiegelt
+- Rollos und Gardinen entscheidet die Zimmernummer, alle Spieler sehen dasselbe. Jede Scheibe hängt außerdem ein wenig schief und spiegelt
   dadurch einen anderen Teil des Himmels.
 - Häuser mit eigenen Rahmen, etwa in Klint und an Kontoren, lassen `Materials.framed` weg. Gardinen, Rollos
   und die verschiedenen Spiegelungen bekommen sie trotzdem.

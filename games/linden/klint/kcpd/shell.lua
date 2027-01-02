@@ -9,6 +9,7 @@ local stone,navy,gold = M.concrete+0xb6aea0,0x182d3e,0xb59961
 local window,iron,light = M.pane+0xe1ecf0,M.iron+0x293740,0x18ffe3b9
 local smoked, mist = require("games.linden.klint.kcpd.lobby.fittings").smoked, M.pane+0xbccbd1
 local obsidian = M.glass+0x101920
+local brick,concrete,burnt = M.exterior(M.brick)+0x5d473b,M.exterior(M.concrete)+0xa39b8c,M.exterior(M.brick)+0x4a372e
 local cut = Site.setback
 local storeys = {0,1,2,5,6}
 local deck = M.concrete+0x99978c
@@ -136,17 +137,18 @@ local function bays(k,a,c,sill)
     local n = math.ceil((c-a)/4.3)
     local pitch = (c-a)/n
     local lower = k.y < Site.heights[2]
-    k:box((a+c)/2,sill/2,0,c-a,sill,0.23,stone)
-    k:box((a+c)/2,4.01,0,c-a,0.52,0.28,stone)
-    k:box((a+c)/2,4.01,0.158,c-a,0.49,0.029,obsidian)
-    if sill<1 then k:box((a+c)/2,0.31,0.14,c-a,0.54,0.045,obsidian) end
+    local barred = k.y == Site.heights[0] and k.detail<2 and math.abs(k.s)>0.5
+    k:box((a+c)/2,sill/2,0,c-a,sill,0.23,brick)
+    k:box((a+c)/2,4.01,0,c-a,0.52,0.28,concrete)
+    k:box((a+c)/2,4.01,0.158,c-a,0.49,0.029,brick)
+    if sill<1 then k:box((a+c)/2,0.31,0.14,c-a,0.54,0.045,burnt) end
     if k.detail>1 then
         k:box((a+c)/2,(sill+3.75)/2,0,c-a,3.75-sill,0.09,M.glass+(lower and 0x30414a or 0x52636c))
     end
     if k.detail<=1 then lining(k,a,c,sill,n,pitch) end
     for i=0,n do
         local x = a+i*pitch
-        k:box(x,2.14,0,0.36,4.28,0.48,stone)
+        k:box(x,2.14,0,0.36,4.28,0.48,brick)
         k:box(x,2.1,0.24,0.15,3.91,0.075,iron)
         if i<n and k.detail<=1 then
             x = x+pitch/2
@@ -154,6 +156,7 @@ local function bays(k,a,c,sill)
             k:box(x,sill,0,pitch-0.28,0.12,0.45,iron)
             k:box(x,3.21,0,pitch-0.36,0.085,0.18,navy)
             k:box(x,3.72,0,pitch-0.36,0.12,0.18,iron)
+            if barred then Facade.grille(k,x,sill,3.75,pitch-0.36) end
             for t=-1,1 do
                 k:box(x+t*(pitch-0.4)/2,(sill+3.75)/2,0,0.081,3.75-sill,0.17,navy)
             end
@@ -261,7 +264,7 @@ function Shell.draw(k)
         -- Stack ceiling, fascia and floor finish edge to edge around the stair opening.
         local top = Site.heights[Site.above[n]]-Site.heights[n]-finish
         local bottom = 4.25+ceiling/2
-        Stairs.slab(plate,0,(bottom+top)/2,25-trim/2,w*2+0.67,top-bottom,d*2+0.67-trim,navy)
+        Stairs.slab(plate,0,(bottom+top)/2,25-trim/2,w*2+0.67,top-bottom,d*2+0.67-trim,concrete)
         Stairs.slab(plate,0,4.25,25-trim/2,w*2+0.72,ceiling,d*2+0.72-trim,0xded7c7)
         walls(f,n,face)
         if k.detail<=1 then

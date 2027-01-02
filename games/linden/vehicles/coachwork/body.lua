@@ -2,6 +2,7 @@ local Hull = require("games.linden.vehicles.coachwork.hull")
 local Joint = require("games.linden.vehicles.coachwork.joint")
 local Outline = require("games.linden.vehicles.coachwork.outline")
 local Sheet = require("games.linden.vehicles.coachwork.sheet")
+local Stencil = require("games.linden.vehicles.coachwork.stencil")
 local hulls = setmetatable({}, {__mode = "k"})
 -- What all parts of one body share: its hull, its sheet, its colours and how finely it is drawn. "bends" counts the
 -- pieces of a rounded window corner.
@@ -20,6 +21,9 @@ function Body.new(g, spec, level, paint, roof)
     body.paint, body.top, body.near = paint, spec.coach.roof.color or roof, level == 0
     body.accent, body.plastic = roof, spec.coach.plastic or 0x22292d
     body.bends = body:steps(3, 1)
+    if body.shape.sealed and body.near then body.brim = {} end
+    local lamp = body.shape.headlamp
+    if lamp and lamp.wing then body.stencil = Stencil.new(body.hull, lamp) end
     return body
 end
 
@@ -34,9 +38,27 @@ function Body:fine(near, far)
     return self:steps(math.ceil(1.5*near), far)
 end
 
+-- The colour of each field that the lamp on the wing leaves over.
+function Body:spare(surface, rows, color)
+    return function(i, k)
+        if self.stencil:takes(surface, rows[i][k], rows[i][k+1], rows[i+1][k+1], rows[i+1][k]) then return nil end
+        return type(color) == "function" and color(i, k) or type(color) ~= "function" and color
+    end
+end
+
+-- Remember where the cabin of a "sealed" body has its corners below the roof, so that both share them.
+function Body:note(rows)
+    for _, row in ipairs(rows) do
+        for _, p in ipairs(row) do
+            if p[2] >= 1 and (p.sink or 0) < 0.01 then self.brim[#self.brim+1] = p[1] end
+        end
+    end
+end
+
 -- Draw a surface over rows of places {a, b, sink, tint}. Joints turn dark by themselves.
 function Body:skin(surface, rows, color, back)
-    local places = {}
+    if self.brim and surface == "house" then self:note(rows) end
+    local places = {convex = self.brim and (surface == "house" or surface == "brow") and not back}
     for i, row in ipairs(rows) do
         places[i] = {}
         for k, p in ipairs(row) do
@@ -44,7 +66,7 @@ function Body:skin(surface, rows, color, back)
             places[i][k].tint = p.tint or Joint.tint(p)
         end
     end
-    self:grid(places, color, back)
+    self:grid(places, self.stencil and not back and self:spare(surface, rows, color) or color, back)
     return places
 end
 

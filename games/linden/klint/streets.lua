@@ -12,7 +12,7 @@ local signalBase = require("games.linden.klint.signal_base")
 local Stop = require("games.linden.klint.lanes.stop")
 local Profile = require("games.linden.klint.lanes.profile")
 local Street = {}
-local iron, asphalt = M.iron+0x343936, Walk.asphalt
+local iron, asphalt, fresh = M.iron+0x343936, Walk.asphalt, M.road+0x3f3e3c
 local Markings = require("games.linden.klint.markings")
 local doorstep = require("games.linden.klint.homes.doorstep")
 local midblock = require("games.linden.klint.streets.midblock")
@@ -104,6 +104,7 @@ local function lane(k, s, t, seed, arcade, cuts, apron, cell, spans)
     Markings.draw(k,s,t,cuts,arcade,spans,cell.signal or cell.stopSign)
     if k.detail > 1 or arcade or not cuts or #cuts>1 then return end
     local u = 16+seed%26
+    Paint.sheet(k,u*s,0.041,3.4*t,1.24,1.18,fresh)
     k:post(u*s,0.03,3.4*t,0.42,0.012,iron,nil,12)
     if k.detail > 0 then return end
     Paint.spot(k,u*s,0.046,3.4*t,0.34,0.34,0x50504a,disc)
