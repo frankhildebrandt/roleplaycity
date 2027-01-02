@@ -112,7 +112,7 @@ function SideB.draw(k)
     Paint.sheet(k,bins[1],0.014,bins[2],3.1,2,M.wear+0x3a2545)
     Ceiling.track(k:at(4.72,3.3,-3.95,180),3.2,4,0.45)
     Live.plattenkiste(k:at(5.15,1.09,-7.94))
-    Live.verstaerker(k:at(5.92,0.01,-8.19))
+    Live.verstaerker(k:at(6.58,0.01,-8.19))
     for i=-4,4 do
         k:box(3.88+i*0.56,2,-11.963,0.39,1+(i*i+2)%6*0.24,0.058,i%2==0 and 0x18f48c5e or 0x18b969c7)
     end
