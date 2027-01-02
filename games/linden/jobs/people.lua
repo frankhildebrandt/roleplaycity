@@ -8,7 +8,7 @@ local People = {requests = {}, changes = {}}
 local requests, changes = People.requests, People.changes
 
 -- The account behind a figure. An account may have several.
-local function account(jobs, figure) return jobs.sim.service.cast:owner(figure:match("^[^:]+")) end
+local function account(jobs, figure) return jobs.sim.service.cast:owner(figure) end
 
 -- Whether this person may read about a job.
 local function reads(who, job)

@@ -33,11 +33,15 @@ function Admin.sync(server, player)
     end
 end
 
--- Somebody hidden may look, but changes nothing around them.
+-- Somebody hidden may look and edit the list of articles, but changes nothing around them.
 function Admin.execute(sim, player, data)
     if player.economy.rest > 0 then return "busy" end
     if data == "view" then return "ready" end
     if data == "copy" then return "copy" end
+    if data:sub(1, 6) == "goods " then
+        if not sim.service then return "offline" end
+        return sim.service.creations:receive(player, data:sub(7))
+    end
     if player.hidden then return "busy" end
     local toggle, value = data:match("^(%a+) ([01])$")
     if toggle == "immortal" or toggle == "debug" then
@@ -49,10 +53,6 @@ function Admin.execute(sim, player, data)
     if mode then return Flight.set(sim, player, mode) end
     local model = data:match("^vehicle ([1-9]%d?)$")
     if model then return Vehicles.spawn(sim, player, tonumber(model)) end
-    if data:sub(1, 6) == "goods " then
-        if not sim.service then return "offline" end
-        return sim.service.creations:receive(player, data:sub(7))
-    end
     return Grants.apply(sim, player, data)
 end
 

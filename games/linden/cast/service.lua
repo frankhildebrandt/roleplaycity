@@ -30,8 +30,9 @@ function Cast:lead(account)
     return list and list.main.key or account
 end
 
--- The account behind a profile.
-function Cast:owner(key)
+-- The account behind a profile or a figure.
+function Cast:owner(figure)
+    local key = figure:match("^[^:]+")
     return self.owners[key] or key
 end
 

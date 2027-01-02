@@ -50,9 +50,9 @@ local function firm(jobs, companies, name)
     end
 end
 
--- Money from a business to the own figure needs the right to pay out, whichever way it takes.
-local function withheld(who, job, phone)
-    return phone.figure == who.player.phone.figure and not Shift.rank(who.player, job):may("withdraw")
+-- Money from a business to a figure of the own account needs the right to pay out, whichever way it takes.
+local function withheld(jobs, who, job, phone)
+    return jobs.sim.service.cast:owner(phone.figure) == who.player.account and not Shift.rank(who.player, job):may("withdraw")
 end
 
 local function person(jobs, job, by, phone, cents, purpose)
@@ -77,7 +77,7 @@ function changes.transfer(jobs, who, data)
     if not job then return account end
     if not cents or not purpose then return "invalid" end
     local by, phone = companies.person(who.player.phone), jobs.directory.numbers[target]
-    if phone and withheld(who, job, phone) then return "rights" end
+    if phone and withheld(jobs, who, job, phone) then return "rights" end
     if phone then return person(jobs, job, by, phone, cents, purpose) end
     local other = firm(jobs, companies, target)
     if not other then return "target" end
@@ -96,7 +96,7 @@ function changes.reward(jobs, who, data)
     if not job then return account end
     local worker = jobs.directory.numbers[number]
     if not worker or not jobs.roster:rank(worker.figure, job) then return "member" end
-    if withheld(who, job, worker) then return "rights" end
+    if withheld(jobs, who, job, worker) then return "rights" end
     if not cents or not purpose then return "invalid" end
     local reason, paid = Wages.promise(jobs.world.exchange, job, companies.person(who.player.phone), worker, cents, purpose)
     if paid then show(jobs, paid) end

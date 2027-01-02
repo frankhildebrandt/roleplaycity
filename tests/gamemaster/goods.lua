@@ -24,12 +24,10 @@ local function refused()
     local revision, issued = item.revision, item.issued
     for _, request in ipairs({"goods new " .. form, "goods edit 2048 1 " .. form, "goods retire 2048 1", "goods restore 2048 1",
         "goods list 1 0 ", "goods log 1 0 0", ("item %d neuaaa"):format(s:player(1).economy.revision)}) do
-        admin(request)
-        s:ask(1, request)
-        s:ask(1, "admin " .. request)
-        s:ask(1, "direct " .. request)
-        s:ask(1, "direct run " .. request)
-        assert(#s:heard(1, "^admin") == 0 and #s:heard(1, "^creations") == 0, request)
+        for _, way in ipairs({"", "admin ", "direct ", "direct run "}) do
+            s:ask(1, way .. request)
+            assert(#s:heard(1, "^admin") == 0 and #s:heard(1, "^creations") == 0, way .. request)
+        end
     end
     assert(#register.list == 1 and item.revision == revision and item.issued == issued and #shelf.jobs == jobs)
     assert(not s:player(1).admin)
@@ -37,6 +35,14 @@ end
 
 s:grant(1, {gamemaster = true, leadership = true})
 admin("goods new " .. form, "created")
+
+-- Somebody hidden with both rights still reads the list, but takes no piece.
+s:direct("run hide", "started")
+s:ask(1, "admin goods list 1 0 ")
+assert(#s:heard(1, "^creations list") == 1)
+admin(("item %d neuaaa"):format(s:player(1).economy.revision), "busy")
+s:direct("stop hide", "ended")
+
 s:grant(1, {gamemaster = true})
 assert(s:inbox(1).direction)
 refused()

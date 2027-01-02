@@ -22,7 +22,7 @@ Jeder Rang bekommt diese Rechte einzeln. Verlierst du eines, schließt sich die 
 | Firmenkonto und Kassenbuch einsehen | Kontostand, offene Löhne und alle Buchungen |
 | Auf das Firmenkonto einzahlen | Vom eigenen Bankkonto |
 | Vom Firmenkonto auszahlen | Auf das eigene Bankkonto |
-| Überweisen und Aufträge bezahlen | An jemanden, der gerade online ist, an einen anderen Betrieb mit seinem Namen oder als Lohn an die eigenen Leute. An deine eigene Nummer geht das nur, wenn du auch auszahlen darfst. |
+| Überweisen und Aufträge bezahlen | An jemanden, der gerade online ist, an einen anderen Betrieb mit seinem Namen oder als Lohn an die eigenen Leute. An dich selbst geht das nur, wenn du auch auszahlen darfst, auch bei einer [weiteren Figur](figuren.md) deines Kontos. |
 | Lager führen | Bestand sehen, bestellen und zurückgeben |
 | Rechnungen stellen | Offene Rechnungen sehen, neue schreiben und zurücknehmen |
 

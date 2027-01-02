@@ -10,7 +10,7 @@ local function state(entry)
 end
 
 -- The account behind a figure. An account may have several.
-local function account(self, phone) return self.exchange.cast:owner(phone.figure:match("^[^:]+")) end
+local function account(self, phone) return self.exchange.cast:owner(phone.figure) end
 
 -- One row per figure: the phone number, the account, the state, whether it is here, and the last entry about it.
 local function row(self, phone)
