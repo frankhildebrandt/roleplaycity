@@ -1,4 +1,5 @@
 #include "avenue.glsl"
+#include "highway.glsl"
 
 // Water levels the grain of a road. Dry chips stand out, and the pits between them swallow most of the shine.
 Grain dryGrain(Grain grain) {
@@ -22,12 +23,13 @@ void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
 
 // Decades of sun have bleached the streets of Klint. Water brings back the dark binder.
 // The chips come back for the paint on top.
-Grain cityAsphalt(bool avenue, inout vec3 color, inout Finish finish) {
+Grain cityAsphalt(bool avenue, bool bridge, inout vec3 color, inout Finish finish) {
     vec4 bends = noiseOn(level, 0.041);
     float ragged = 2.0 * noiseOn(level, 0.43).a - 1.0, gloss = 0.0;
     color *= 1.0 + 0.16 * (bends.a - 0.5) + 0.05 * ragged;
     color *= 1.0 - 0.34 * smoothstep(0.0, 0.35, reliefWater);
-    if (avenue) avenueWear(bends, ragged, color, gloss);
+    if (avenue || bridge) avenueWear(avenueHere(bridge), bends, ragged, color, gloss);
+    else if (isHighway()) highwayWear(bends, color, gloss);
     Grain chips = dryGrain(material(ASPHALT, level, vec2(0.0)));
     apply(chips, level, color, finish);
     finish.gloss = clamp(finish.gloss + gloss, 0.0, 1.0);

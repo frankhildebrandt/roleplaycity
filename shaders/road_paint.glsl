@@ -4,10 +4,12 @@
 const vec3 LINE_WHITE = vec3(0xbf, 0xb9, 0xa6) / 255.0, LINE_YELLOW = vec3(0xbf, 0x91, 0x3b) / 255.0;
 const float LINE_REACH = 0.512;
 
-bool tagged(int value);
-
 bool isLine() {
     return tagged(0x1f) && tint.r < 0.1;
+}
+
+bool lineOnBridge() {
+    return tint.g > 0.02 && tint.g < 0.05;
 }
 
 // Thick paint splits into plates. Tyres grind it off the tallest chips first, until only the pits stay filled.
@@ -25,13 +27,13 @@ float paintLeft(float tread, Grain chips) {
 // Tyres cross the bars of a zebra where the lanes of an avenue run. Elsewhere the wear is even.
 float paintTread() {
     if (!isLine() && !painted(LINE_WHITE)) return 0.3;
-    float across = avenueHere().across;
-    return across < KERB ? wheelPath(across) : 0.3;
+    float across = avenueHere(isLine() && lineOnBridge()).across;
+    return across < KERB ? wheelPath(laneMiddle(across)) : 0.3;
 }
 
 // The road under a line has the colour of the mesh around it.
 vec3 lineBed() {
-    return tint.g < 0.03 ? AVENUE : tint.g < 0.1 ? STREET : HIGHWAY;
+    return tint.g < 0.02 ? AVENUE : lineOnBridge() ? BRIDGE : tint.g < 0.1 ? STREET : HIGHWAY;
 }
 
 void roadPaint(vec3 paint, float cover, Grain chips, inout vec3 color, inout Finish finish) {
@@ -51,7 +53,9 @@ void markings(inout vec3 color, inout Finish finish) {
 
 void paintedLine(Grain chips, inout vec3 color, inout Finish finish) {
     float pixel = max(length(vec2(dFdx(tint.b), dFdy(tint.b))) * LINE_REACH, 0.001);
-    float cover = hairline((tint.b - 0.5) * LINE_REACH, tint.g > 0.1 ? 0.07 : 0.05, pixel) * (1.0 - smoothstep(0.24, 0.60, pixel));
+    bool yellow = tint.r > 0.03;
+    float cover = hairline((tint.b - 0.5) * LINE_REACH, tint.g > 0.1 ? 0.07 : 0.05, pixel);
+    cover = (yellow ? sqrt(cover) : cover) * (1.0 - smoothstep(0.24, yellow ? 1.20 : 0.60, pixel));
     if (cover <= 0.0) return;
-    roadPaint(tint.r < 0.03 ? LINE_WHITE : LINE_YELLOW, cover, chips, color, finish);
+    roadPaint(yellow ? LINE_YELLOW : LINE_WHITE, cover, chips, color, finish);
 }
