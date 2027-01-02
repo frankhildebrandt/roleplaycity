@@ -1,5 +1,6 @@
 -- Pictures of the economy page with a month of invented trade, in a large and a small window.
 local Book = require("games.linden.treasury.book")
+local Catalog = require("games.linden.admin.catalog")
 local Fixture = require("tests.admin.fixture")
 local Menu = require("games.linden.admin.menu")
 local Protocol = require("engine.protocol")
@@ -71,9 +72,11 @@ return function(client, game)
             for _, page in ipairs({"view", "log", "book"}) do f:admin(me, "money " .. page) end
             if prepare then prepare(hud.admin.economy) end
             draw(name .. "-" .. size[1])
+            assert(hud.admin.economy.section == number and inbox.money.pages.view)
         end
         draw()
-        hud.admin:select(6)
+        for i, title in ipairs(Catalog.tabs) do if title == "Wirtschaft" then hud.admin:select(i) end end
+        assert(Catalog.tabs[hud.admin.tab] == "Wirtschaft")
         section(1, "uebersicht")
         input.position = function() return size[1] * 0.6, size[2] * 0.62 end
         section(1, "tag")
