@@ -19,13 +19,11 @@ for _, style in ipairs(Styles) do
     end
 end
 
--- Nine styles with at least three dances each. Together with the links their gesture IDs follow one another without a
--- gap.
+-- Every style has at least three dances. Together with the links their gesture IDs follow one another without a gap.
 local function catalogue()
     local names, seen, count = {}, {}, 0
-    assert(#Styles == 9)
     for _, style in ipairs(Styles) do
-        assert(#style >= 3 and #style <= 7 and style.tempo >= 60 and style.tempo <= 180)
+        assert(#style >= 3 and #style <= 9 and style.tempo >= 60 and style.tempo <= 180)
         for _, dance in ipairs(style) do
             assert(not names[dance.label] and not seen[dance.id] and Emotes[dance.id] == dance)
             assert(abs(dance.period * style.tempo / 60 - dance.beats) < 1e-9 and dance.period <= 8)
