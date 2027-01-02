@@ -2,49 +2,35 @@ local Materials = require("games.linden.scenery.materials")
 local Wood = require("games.linden.scenery.nature.wood")
 local sin, cos = math.sin, math.cos
 local needles = Materials.palette(Materials.needles, {
-    {0x263f36, 0x315343, 0x3e674f, 0x4b7b5b, 0x648c64},
-    {0x2a4334, 0x39553d, 0x4c6c47, 0x607f50, 0x7d985d},
-    {0x213f3c, 0x2c524e, 0x3d655d, 0x517d6b, 0x6d9580},
-    {0x2e463d, 0x3e604c, 0x527656, 0x668a61, 0x8ca673},
+    {0x2f4234, 0x3f5541, 0x51694e, 0x637d5b, 0x819970},
+    {0x364531, 0x4a5b3d, 0x5f724a, 0x758856, 0x94a46c},
+    {0x2d423a, 0x3d574b, 0x4f6d5c, 0x63836b, 0x839f82},
+    {0x354838, 0x485e45, 0x5d7653, 0x738c63, 0x92a777},
 })
 
--- Fold two drooping side sprays around a raised spine. Silver fir tips turn back upwards.
-local function bough(g, x, y, z, u, v, drop, spread, colors, tone, up)
-    local ax, ay, az = x + u * 0.50, y - drop * 0.39, z + v * 0.50
-    local bx, by, bz = x + u, y - drop * (up and 0.58 or 0.91), z + v
-    for side = -1, 1, 2 do
-        local k = side * spread
-        local cx, cy, cz = ax - v*k, y - drop * (0.71 + k*0.25), az + u*k
-        local dx, dy, dz = cx + u*0.25, y - drop*0.91, cz + v*0.25
-        if side > 0 then
-            g:triangle(x,y,z, cx,cy,cz, ax,ay,az, colors[tone])
-            g:triangle(ax,ay,az, cx,cy,cz, dx,dy,dz, colors[tone])
-            g:triangle(ax,ay,az, dx,dy,dz, bx,by,bz, colors[tone+1])
-            g:triangle(x,y,z, bx,by,bz, dx,dy,dz, colors[tone-1])
-            g:triangle(x,y,z, dx,dy,dz, cx,cy,cz, colors[tone-1])
-        else
-            g:triangle(x,y,z, ax,ay,az, cx,cy,cz, colors[tone])
-            g:triangle(ax,ay,az, dx,dy,dz, cx,cy,cz, colors[tone])
-            g:triangle(ax,ay,az, bx,by,bz, dx,dy,dz, colors[tone+1])
-            g:triangle(x,y,z, dx,dy,dz, bx,by,bz, colors[tone-1])
-            g:triangle(x,y,z, cx,cy,cz, dx,dy,dz, colors[tone-1])
-        end
-        if side * u * v > 0 then
-            local mx, my, mz = ax - v*k*0.69, ay - drop*0.22, az + u*k*0.69
-            local tx, ty, tz = dx + u*0.12, y - drop*(up and 0.86 or 1.07), dz + v*0.12
-            Wood.branch(g, mx,my,mz, tx,ty,tz, drop*0.052, colors[tone])
-        end
-    end
+-- One spray of needles, seen from above and from below. Its first corner sits on the wood.
+local function fan(g, x, y, z, ax, ay, az, bx, by, bz, upper, lower)
+    g:triangle(x,y,z, ax,ay,az, bx,by,bz, upper)
+    g:triangle(x,y-0.004,z, bx,by,bz, ax,ay,az, lower)
 end
 
--- The same bough from three triangles for the middle distance.
-local function frond(g, x, y, z, u, v, drop, spread, colors, tone, up)
-    local bx, by, bz = x + u, y - drop * (up and 0.58 or 0.91), z + v
-    local cx, cy, cz = x + u*0.68 + v*spread, y - drop*0.91, z + v*0.68 - u*spread
-    local dx, dy, dz = x + u*0.68 - v*spread, cy, z + v*0.68 + u*spread
-    g:triangle(x,y,z, dx,dy,dz, bx,by,bz, colors[tone])
-    g:triangle(x,y,z, bx,by,bz, cx,cy,cz, colors[tone+1])
-    g:triangle(x,y-drop*0.2,z, cx,cy,cz, dx,dy,dz, colors[tone-1])
+-- Three sprays spread along a drooping bough and shorter twigs hang below it. Silver fir tips turn back upwards.
+-- The middle distance keeps the broad upper side and the hanging twigs.
+local function bough(g, x, y, z, u, v, drop, spread, colors, tone, up, detail)
+    local tip = y - drop * (up and 0.50 or 0.80)
+    local cx, cy, cz = x + u*0.50, y - drop*0.40, z + v*0.50
+    local lx, lz, rx, rz = x + u*0.70 + v*spread, z + v*0.70 - u*spread, x + u*0.70 - v*spread, z + v*0.70 + u*spread
+    local low = y - drop * (up and 0.62 or 0.86)
+    local ex, ez = x + u*0.66, z + v*0.66
+    if detail == 0 then
+        fan(g, x,y,z, rx,low,rz, lx,low,lz, colors[tone], colors[tone-1])
+        fan(g, cx,cy,cz, x+u-v*spread*0.55,tip,z+v+u*spread*0.55, x+u+v*spread*0.55,tip,z+v-u*spread*0.55, colors[tone+1], colors[tone])
+        fan(g, x+u*0.22,y-drop*0.14,z+v*0.22, x+u*0.80-v*spread*1.25,low-drop*0.10,z+v*0.80+u*spread*1.25,
+            x+u*0.86,tip,z+v*0.86, colors[tone], colors[tone-1])
+    else
+        g:triangle(x,y,z, x+u-v*spread,tip,z+v+u*spread, x+u+v*spread,tip,z+v-u*spread, colors[tone+1])
+    end
+    fan(g, x+u*0.12,y-drop*0.05,z+v*0.12, x+u*0.94,tip,z+v*0.94, ex,y-drop*1.25,ez, colors[tone], colors[tone])
 end
 
 -- The dark core of a tier with an uneven rim fills the gaps between its boughs.
@@ -70,7 +56,6 @@ return function(g, form, seed, detail)
     local radius = form.radius * (0.94 + 0.06 * sin(seed * 15))
     local levels = form.limbs
     local step = (1 - start) / levels
-    local build = detail == 0 and bough or frond
     if detail == 0 then
         for i = 1, 3 do
             local a = seed * 1.7 + i * 2.4
@@ -88,22 +73,21 @@ return function(g, form, seed, detail)
         local x, z = Wood.axis(form, seed, peak)
         local taper = form.name == "fir" and t^1.3 or t
         local r = radius * (1 - taper * (0.81 + seed % 4 * 0.03))
-        local tone = 2 + math.floor(t * 3)
+        local tone = 2 + math.floor(t * 2.6)
         local n = 7 - math.floor(t * 3)
         local depth = peak - base
         local angle = seed + i * 2.4
         local cap = math.min(1, peak + step*0.31)
-        local core = i == 1 and 0.48 or 0.78
-        skirt(g, x, cap, z, angle, r*core, cap-base-depth*(i == 1 and 0.38 or 0), 4, colors, tone)
+        skirt(g, x, cap, z, angle, r*0.50, (cap-base)*0.80, 4, colors, 2)
         for j = 1, n do
-            local a = angle + j * 2 * math.pi / n
-            local length = r * (0.86 + 0.14 * sin(a * 31 + i))
+            local a = angle + (j + 0.16 * sin(j * 9.1 + seed)) * 2 * math.pi / n
+            local length = r * (0.83 + 0.17 * sin(a * 31 + i))
             local u, v = cos(a) * length, sin(a) * length
-            local drop = depth * (0.78 + 0.20 * cos(a * 17 + j))
-            local y = peak - 0.062 * depth * (1 + sin(a * 11))
-            build(g, x, y, z, u, v, drop, 0.29 + sin(a * 13) * 0.06, colors, tone, form.name == "fir")
+            local drop = depth * (0.70 + 0.20 * cos(a * 17 + j)) * (i == 1 and 0.75 or 1)
+            local y = peak - depth * (0.16 + 0.16 * sin(a * 11 + i * 3))
+            bough(g, x, y, z, u, v, drop, 0.34 + sin(a * 13) * 0.08, colors, tone, form.name == "fir", detail)
             if detail == 0 and i < 3 then
-                Wood.branch(g, x,peak-drop*0.21,z, x+u*0.72,peak-drop*0.81,z+v*0.72, form.width*0.145, bark)
+                Wood.branch(g, x,y-drop*0.05,z, x+u*0.72,y-drop*0.55,z+v*0.72, form.width*0.145, bark)
             end
         end
     end

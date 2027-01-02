@@ -7,7 +7,7 @@ am Fährkai Erlen.
 
 Die [Laubbäume](../games/linden/scenery/nature/trees.lua) haben je nach Art fünf
 bis sieben Hauptäste. In der Nähe verzweigt sich jeder Ast in drei Zweige mit
-eigenen Blattgruppen. Versetzt angeordnete Flächen lassen zwischen den Gruppen
+eigenen Blattgruppen. Die Blattbüschel liegen locker um die Zweigenden und lassen
 Licht durch. Bei Birken hängen die äußeren Blattspitzen weiter herab.
 
 Die mittlere Detailstufe behält die Hauptäste und alle Blattgruppen an ihrem Platz,
@@ -26,7 +26,7 @@ Tischpflanzen in Innenräumen ebenfalls.
 
 ## Kronen und Wind
 
-Stamm und starke Äste bleiben geschlossen. Ein eigener Fragmentshader für Kacheln mit Bewuchs schneidet kleine Öffnungen in die Blatt- und Nadelgruppen. Zwischen 24 und 89 Metern schließen sie sich allmählich. Damit flimmern die kleinen Lücken in der Entfernung weniger. Unbepflanzte Flächen nutzen auf Metal und Vulkan die Version ohne Ausschnitte. Der Wind bewegt die verankerten Gruppen im Vertexshader.
+Stamm und starke Äste bleiben geschlossen. Ein eigener Fragmentshader für Kacheln mit Bewuchs löst die Blatt- und Nadelgruppen vom Rand her in einzelne Blätter auf. Mit der Entfernung wird das Laub etwas dichter, damit die kleinen Lücken weniger flimmern. Unbepflanzte Flächen nutzen auf Metal und Vulkan die Version ohne Ausschnitte. Der Wind bewegt die verankerten Gruppen im Vertexshader.
 
 ## Geometriekosten
 
