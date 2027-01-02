@@ -1,4 +1,4 @@
-# Klint ausgebaut, neue Autos, Essen mit Zeit und ein Fotomodus
+# Klint ausgebaut, neue Autos, 112 Tänze und ein Fotomodus
 
 **Neue Autos**
 • Zehn Modelle haben eine komplett neue Karosserie, vom Lindenkai 4 bis zum Orkan. Dazu kommen neue Felgen, Spoiler und Anbauteile.
@@ -18,6 +18,11 @@
 **Apotheken**
 • Die Klinik stellt Rezepte für Antibiotikum und vier Schmerzmittel aus. Lindwurm und Tansy Drugs lösen sie ein.
 • Nachts von 22 bis 6 Uhr verkaufen beide durch eine Klappe an der Fassade.
+
+**Tanzen**
+• **112 Tänze in 19 Stilen** findest du unter **J → Tanzen**, darunter Showtänze für Bühne und Laufsteg und neun Tänze an der Stange.
+• Beim Tanzen kannst du gehen. Mit **1 bis 9** wechselst du den Tanz, mit **Q** den Stil. Jeder Wechsel passt zum Takt.
+• Mit **F** tanzt du jemanden an, mit **G** tanzt du dieselben Schritte mit. Mit **Enter** baust du dir eine eigene Choreografie.
 
 **Fotomodus**
 • **F6** öffnet eine richtige Kamera: Brennweite, Blende mit Tiefenunschärfe, Belichtungszeit, ISO, Körnung und Weißabgleich.
