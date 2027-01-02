@@ -19,7 +19,7 @@ return function(k,run,r)
     local depth=run+2*r+2.32
     k:box(-2,3.15,0,3.68,6.3,depth,M.iron+0x485153)
     k:box(-0.09,2.21,0,0.23,4.42,2*half-1.92,M.iron+0x596364)
-    k:box(-0.09,3.25,0,0.23,2.39,depth,M.iron+0x596364)
+    k:box(-0.09,3.25,0,0.23,2.39,depth-0.01,M.iron+0x596364)
     k:box(0.06,2.32,0,0.12,0.12,depth,amber)
     k:box(0.48,3.73,0,1.26,0.16,depth,iron)
     k:box(0.92,3.63,0,0.23,0.045,depth-0.65,0x01fff2c8)
