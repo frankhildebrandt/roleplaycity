@@ -5,10 +5,12 @@ local Slab = require("games.linden.klint.homes.facade.slab")
 local rail,warm = M.pane+0x9db8bc,0x18ffdda4
 local skin = 0.05
 
--- One thin slab of facade on the outer side of a wall.
-local function clad(k,f,from,to,low,high,thick,color)
+-- One thin slab of facade on the outer side of a wall. It reaches from "back" to "front", both measured from the wall.
+local function clad(k,f,from,to,low,high,front,color,back)
     if to-from<0.01 or high-low<0.01 then return end
-    local across,middle = f.at+f.out*thick/2,(from+to)/2
+    back = back or 0
+    local thick = front-back
+    local across,middle = f.at+f.out*(front+back)/2,(from+to)/2
     if f.upright then k:box(across,(low+high)/2,middle,thick,high-low,to-from,color)
     else k:box(middle,(low+high)/2,across,to-from,high-low,thick,color) end
 end
@@ -22,7 +24,8 @@ local function holes(home,n,f)
     return list
 end
 
--- Closed walls are stone, narrow gaps between two panes disappear behind a metal post.
+-- Closed walls are stone, narrow gaps between two panes disappear behind a metal post. The posts reach a
+-- little beyond the skin on every side, so the two never share a plane.
 local function wall(k,home,n,f,p,color,top)
     local y,at = home.heights[n],f.from
     local function fill(to,low,high)
@@ -32,8 +35,7 @@ local function wall(k,home,n,f,p,color,top)
         fill(o.from,y,top)
         clad(k,f,o.from,o.to,y,o.low,skin,o.low-y<0.1 and p.metal or color)
         clad(k,f,o.from,o.to,o.high,top,skin,top-o.high<0.4 and p.metal or color)
-        clad(k,f,o.from-0.04,o.from+0.04,y,top,0.085,p.metal)
-        clad(k,f,o.to-0.04,o.to+0.04,y,top,0.085,p.metal)
+        for _,u in ipairs({o.from,o.to}) do clad(k,f,u-0.04,u+0.04,y-0.005,top+0.005,0.085,p.metal,0.005) end
         at = o.to
     end
     fill(f.to,y,top)
@@ -81,21 +83,23 @@ local function balustrade(k,home,n,p)
     end
 end
 
+-- A metal base lies on the cornice of the storey below, only the lowest one sinks into the foundation.
 local function plates(k,home,n,m,pitch,p)
-    Slab.draw(k,home,n,m.x,n*pitch+0.045,m.z,m.w,0.13,m.d,p.metal)
+    local low,high = n==0 and -0.02 or 0,0.11
+    Slab.draw(k,home,n,m.x,n*pitch+(low+high)/2,m.z,m.w,high-low,m.d,p.metal)
     local w,d,y = m.w+0.74,m.d+0.76,n*pitch+3.18
     if n==home.top then k:at(m.x,0,m.z):bevel(0,y,0,w,0.34,d,p.trim,0.075,0.026,true)
     else Slab.draw(k,home,n+1,m.x,y,m.z,w,0.34,d,p.trim) end
 end
 
 -- Solid masses stay on the roof of the ground floor. The hollow tower gets a lid above its rooms.
--- The frame is slimmer downstairs, where the rooms reach further out.
+-- The frame is slimmer downstairs, where the rooms reach further out. Frame and pier stand in front of the skin.
 local function blocks(k,form,home)
     for _,m in ipairs(form.blocks) do
         local low = form.name=="pier" and 2*3.35 or 3.35
         if form.name=="frame" then
             local out = m.x<0 and -1 or 1
-            k:box(m.x+out*0.16,1.67,m.z,m.w-0.32,3.35,m.d,m.color)
+            k:box(m.x+out*(0.32+skin)/2,1.67,m.z,m.w-0.32-skin,3.35,m.d,m.color)
             low = 3.35
         end
         if m.hollow then k:box(m.x,m.high-0.17,m.z,m.w,0.34,m.d,m.color)
@@ -108,7 +112,7 @@ local function blocks(k,form,home)
         if form.name=="pier" then
             for s=-1,1,2 do
                 local z = s>0 and form[1].z2 or form[1].z1
-                k:box(m.x,3.35*1.5,z+s*0.1,m.w,3.35,0.2,m.color)
+                k:box(m.x,3.35*1.5,z+s*(0.2+skin)/2,m.w,3.35,0.2-skin,m.color)
             end
         end
     end
