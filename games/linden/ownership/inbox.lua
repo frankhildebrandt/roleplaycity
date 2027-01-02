@@ -1,6 +1,6 @@
 -- What the server told about the own cars and the borrowed ones. `keys` lists the plates, `handover` is the plate of the
 -- car that was just brought to the door. A car with `arrives` is on the way to its garage until that time,
--- and `impound` tells why a car was towed.
+-- and `impound` tells why a car was towed. `holders` are the phone numbers of everybody with a borrowed key.
 local Deal = require("games.linden.ownership.sale.inbox")
 local Garages = require("games.linden.ownership.garages")
 local Impound = require("games.linden.ownership.impound")
@@ -57,10 +57,7 @@ local function read(line)
     if parts[6] ~= "0" then entry.arrives = clock.now() + tonumber(parts[6]) end
     local reason = Impound.reasons[parts[7]]
     if reason then entry.impound = {name = reason.name, fee = reason.fee, locked = parts[8] == "1"} end
-    for i = 9, #parts do
-        local number, name = parts[i]:match("^(%d+) (.+)$")
-        entry.holders[#entry.holders + 1] = {number = number, name = name}
-    end
+    for i = 9, #parts do entry.holders[#entry.holders + 1] = parts[i] end
     return entry
 end
 

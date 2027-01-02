@@ -100,16 +100,17 @@ local function overview(ui, view, hud, state)
     end)
 end
 
-local function holders(ui, hud, entry, asked, top)
+local function holders(ui, view, hud, entry, asked, top)
     if #entry.holders == 0 then
         local x, w = Widgets.column(ui, 420)
         return ui:text("Nur du hast einen Schlüssel.", x + w / 2, top + 18, 16, ui.theme.soft, w, "center")
     end
-    Widgets.list(ui, hud, entry.holders, top, ui.h - 40, 52, function(person, x, y, w)
+    Widgets.list(ui, hud, entry.holders, top, ui.h - 40, 52, function(number, x, y, w)
+        local person = Phonebook.person(view.inbox, number)
         Widgets.row(ui, nil, x, y, w, 52)
         People.face(ui, person, x + 24, y + 25, 17)
         ui:text(person.name, x + 50, y + 25, 17, ui.theme.ink, w - 170, nil, "bold")
-        ui:button("@recall " .. person.number, asked == person.number and "Sicher?" or "Zurückholen", x + w - 110, y + 9, 106, 34,
+        ui:button("@recall " .. number, asked == number and "Sicher?" or "Zurückholen", x + w - 110, y + 9, 106, 34,
             ui.theme.quiet, ui.theme.ink)
     end)
 end
@@ -139,13 +140,13 @@ local function detail(ui, view, hud, entry, state)
     Widgets.quiet(ui, "@sell", "Verkaufen", x + half + 10, 276, half, 42)
     local failed = answer(view, state)
     if failed then ui:text(failed, ui.w / 2, 334, 15, ui.theme.warn, w, "center") end
-    holders(ui, hud, entry, state.asked, 346)
+    holders(ui, view, hud, entry, state.asked, 346)
 end
 
 -- The contacts within reach. A second key for the same person makes no sense, a sale does.
 local function recipients(view, entry, selling)
     local list, known = {}, {}
-    for _, person in ipairs(selling and {} or entry.holders) do known[person.number] = true end
+    for _, number in ipairs(selling and {} or entry.holders) do known[number] = true end
     for _, person in ipairs(Phonebook.sorted(view.inbox)) do
         local peer = person.slot and not person.stranger and not known[person.number] and view.players[person.slot]
         if peer and nearby(view.world, view.me, peer) then list[#list + 1] = person end

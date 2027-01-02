@@ -2,6 +2,7 @@
 -- everything the buyer should know about the car.
 local Condition = require("games.linden.replication.condition")
 local Money = require("games.linden.economy.money")
+local Phonebook = require("games.linden.social.phonebook")
 local Wire = require("games.linden.records.wire")
 local models = require("games.linden.vehicles.catalog")
 local actions = {}
@@ -15,10 +16,8 @@ local function price(cents)
     return cents == 0 and "geschenkt" or Money.format(cents)
 end
 
--- The server only tells the number. The name comes from the own contacts.
 local function called(inbox, number)
-    local contact = inbox.contacts[number]
-    return contact and contact.name or number
+    return Phonebook.person(inbox, number).name
 end
 
 function actions.open(cars, detail, inbox)

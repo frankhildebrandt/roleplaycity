@@ -74,7 +74,7 @@ Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E
 Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
 
 - **Kennzeichen:** Jedes eigene Auto behält seins für immer.
-- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
+- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück. Die Liste zeigt den Namen aus deinem Kontaktbuch, sonst die Nummer.
 - **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
 - **Abholen:** Ein Wagen wartet beim Händler, bis du ihn zum ersten Mal einparkst. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
 - **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
