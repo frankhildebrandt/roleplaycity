@@ -79,7 +79,8 @@ return function()
     for label in pairs(ui.labels) do length = length + #(label:match("^%d+$") or "") end
     assert(length == 180, "Only " .. length .. " letters of a long announcement are there")
 
-    -- The book shows the name of the figure, not the account behind it.
+    -- The book shows the name from the phone profile, not the account behind it.
+    hud.dispatch("app profile Özlem Brandt")
     press("home")
     press("contacts")
     ui:step()
