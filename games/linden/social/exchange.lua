@@ -15,6 +15,7 @@ local History = require("games.linden.social.history")
 local Schema = require("games.linden.social.schema")
 local Profile = require("games.linden.social.profile")
 local Messages = require("games.linden.social.messages")
+local Mail = require("games.linden.social.mail")
 local Records = require("games.linden.records.service")
 local Garage = require("games.linden.garage.service")
 local Jobs = require("games.linden.jobs.service")
@@ -48,7 +49,7 @@ function Exchange.new(sim, send, database)
         jobs = Jobs.new(sim, send, directory),
         directory = directory, profile = Profile.new(send, database), board = Board.new(send, database), hotline = Hotline.new(sim, send), turn = 0,
     }, Exchange)
-    self.messages = Messages.new(self, database)
+    self.messages, self.mail = Messages.new(self, database), Mail.new(self, database)
     self.police = Police.new(self, database)
     self.records.police = self.police
     if sim.game.id == "linden" then
@@ -82,6 +83,7 @@ local function connect(self, player)
         self.history:purge(retired)
         self.profile:purge(retired)
         self.messages:purge(retired)
+        self.mail:purge(retired)
         self.police:purge(retired)
         self.jobs:retire(player)
     end
@@ -96,6 +98,7 @@ local function connect(self, player)
     table.sort(book, function(a, b) return a.name < b.name end)
     for _, entry in ipairs(book) do contact(self, player, entry) end
     self.messages:join(player)
+    self.mail:tell(player)
     for _, other in pairs(self.sim.players) do
         if other ~= player and knows(other, player.number) then
             self.send(other.id, ("here %s %d"):format(player.number, player.id))
@@ -289,6 +292,7 @@ end
 
 function verbs.talk(self, player, number) self.messages:open(player, number) end
 function verbs.wipe(self, player, number) self.messages:wipe(player, number) end
+function verbs.mail(self, player, data) return self.mail:receive(player, data) end
 
 function verbs.call(self, player, number)
     local peer, reason = reachable(self, player, number)
@@ -375,6 +379,7 @@ end
 -- Failed texts name their recipient, so the draft stays in the right conversation. The files show their own notes.
 local function refuse(self, player, verb, detail, reason)
     if verb == "file" then return self.send(player.id, "file refused\n" .. reason) end
+    if verb == "mail" then return self.send(player.id, ("mail refused %s %s"):format(detail:match("^%l*"), reason)) end
     if verb == "garage" or verb == "jobs" or verb == "police" or verb == "cars" or verb == "deal" or verb == "errand" then
         return self.send(player.id, verb .. " refused " .. reason)
     end
@@ -421,7 +426,8 @@ local function linden(self, player, data)
 end
 
 function Exchange:receive(player, data)
-    if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
+    local long = data:sub(1, 5) == "file " or data:sub(1, 5) == "mail "
+    if #data > (long and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 and data ~= "aid rise" then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
@@ -464,6 +470,7 @@ function Exchange:update()
     if self.ground then self:look(self.turn) end
     self.police:update()
     self.messages:update()
+    self.mail:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

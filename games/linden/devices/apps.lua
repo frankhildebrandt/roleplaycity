@@ -16,10 +16,10 @@ local Settings = require("games.linden.devices.settings")
 -- Services carry the name and the colours of their company, `kind` says below it what they do.
 local Apps = {
     dock = {phone = 4, tablet = 6},
-    phone = {"calls", "messages", "contacts", "map", "airshare", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
+    phone = {"calls", "messages", "contacts", "map", "mail", "airshare", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes",
              "calculator", "audio", "look"},
     tablet = {"map", "messages", "contacts", "editor", "files", "tuning", "jobs", "audio", "help",
-              "airshare", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
+              "mail", "airshare", "bank", "cars", "camera", "clock", "weather", "news", "ads", "rescue", "notes", "calculator", "look"},
     screens = {
         calls = require("games.linden.devices.calls"),
         contacts = {title = "Kontakte", color = 0x6d5788, draw = People.draw},
@@ -54,6 +54,7 @@ local Apps = {
         help = {title = "Handbuch", color = 0x976748, device = "tablet", draw = Settings.help},
         contact = require("games.linden.devices.contact"),
         notices = require("games.linden.devices.notices"),
+        mail = require("games.linden.devices.mail"),
         airshare = require("games.linden.devices.airshare"),
         profile = require("games.linden.devices.profile"),
         package = {title = "Vor Ort", draw = Package.draw},

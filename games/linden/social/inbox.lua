@@ -10,6 +10,7 @@ local Feed = require("games.linden.social.feed")
 local Cases = require("games.linden.social.cases")
 local Log = require("games.linden.social.log")
 local Messages = require("games.linden.social.messages.inbox")
+local Mail = require("games.linden.social.mail.inbox")
 local Files = require("games.linden.records.inbox")
 local Garage = require("games.linden.garage.inbox")
 local Jobs = require("games.linden.jobs.inbox")
@@ -25,7 +26,7 @@ Inbox.flush = require("games.linden.tattoos.painting").flush
 
 function Inbox.new()
     return setmetatable({contacts = {}, order = {}, calls = {}, missed = 0, notices = {}, fresh = 0, ledger = {},
-                         boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(),
+                         boards = Feed.new(), cases = {}, files = Files.new(), garage = Garage.new(), jobs = Jobs.new(), mail = Mail.new(),
                          police = Police.new(), dance = Stage.new(), cars = Cars.new(), errands = Errands.new(), bills = {}, ground = {}, ink = {}, streams = {}}, Inbox)
 end
 
@@ -38,8 +39,9 @@ end
 -- A reset figure starts with an empty phone. What the server already sent for the new figure stays.
 function Inbox:inherit(previous)
     self.number, self.closet, self.calls, self.world = previous.number, previous.closet, previous.calls, previous.world
-    self.profile = previous.profile
+    self.profile, self.mail = previous.profile, previous.mail
     self.contacts, self.order, self.lines = previous.contacts, previous.order, previous.lines
+    self.mail.pending = nil
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -133,7 +135,7 @@ end
 
 actions.board = Feed.receive
 actions.case = Cases.receive
-for _, part in ipairs({Phonebook, Log, Messages, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands}) do
+for _, part in ipairs({Phonebook, Log, Messages, Mail, Files, Garage, Jobs, Nearby, Police, Cars, Stage, Errands}) do
     for name, action in pairs(part.actions) do actions[name] = action end
 end
 

@@ -19,6 +19,14 @@ function shapes.airshare(c)
     for r = 8, 20, 6 do arc(0, 5, r, 2.6, 215, 325, c) end
 end
 
+-- The bow of a packet boat under sail, with the fold of an envelope.
+function shapes.mail(c)
+    tri(-2, -14, -2, 3, -12, 3, c)
+    tri(1, -14, 12, 3, 1, 3, c)
+    tri(-15, 6, 15, 6, -9, 13, c)
+    tri(15, 6, 9, 13, -9, 13, c)
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

@@ -158,6 +158,7 @@ Kontakte, Karte, AirShare oder Rechner. Auch der Notruf bleibt ohne Marke, damit
 | --- | --- | --- | --- | --- |
 | Langford Pay, Zahlungsdienst von Langford Trust für das Konto bei der Inselbank | Stufengiebel | #18272b | #d7b67f | Grotesk |
 | Berth, Parkplätze und Schlüssel für eigene Autos | Wagen in einer Parkbucht | #1f4b57 | #f3c969 | Grotesk |
+| Packet Row, E-Mail aus der gleichnamigen Gasse in Mist Wharf, in der früher die Postboote anlegten | Segel über dem gefalteten Umschlag als Rumpf | #8f2f2a | #f4e1c4 | Grotesk |
 | Nash Lens, Kamera von Nash Opticians | Kamera mit runder Linse | #263e40 | #d6c6ab | Grotesk |
 | Novak Time, Uhr von Novak Watch | Zifferblatt | #d9c38b | #213a39 | Grotesk |
 | Marlow Notes, Notizen von Marlow Books | Buchrücken | #e8c5a1 | #493436 | Grotesk |
@@ -167,7 +168,8 @@ Kontakte, Karte, AirShare oder Rechner. Auch der Notruf bleibt ohne Marke, damit
 | Rooftalk, Neuigkeiten aus der Stadt und von der Insel | Wassertank auf dem Dach | #3d2c5e | #ffb454 | Grotesk |
 | Mistcast, Wetter aus Mist Wharf | Wolke über zwei Nebelstreifen | #4c6c8c | #eef3f6 | Grotesk |
 
-Rooftalk und Mistcast gibt es nur auf den Geräten. Berth betreibt außerdem die
+Rooftalk, Mistcast und Packet Row gibt es nur auf den Geräten. Adressen enden auf `@packetrow.klint`. Eine Websuche
+am 2. Januar 2027 fand keine Firma und keinen Maildienst mit dem Namen Packet Row. Die Markenregister sind nicht abgefragt. Berth betreibt außerdem die
 [Parkplätze](autos.md#parken-bei-berth) auf beiden Inseln. Dort steht je ein
 [Automat](../games/linden/berth/machine.lua) in Petrol mit goldener Kante. Oben leuchtet das
 [Signet](../games/linden/berth/signet.lua), der Name erscheint erst auf dem Bildschirm. Die übrigen

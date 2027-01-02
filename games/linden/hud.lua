@@ -41,11 +41,13 @@ local function leave(self)
     if screen and screen.leave then screen.leave(self) end
 end
 
+-- A new connection starts over. The timer keeps running and unsent mails stay, as long as the address is the same.
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
-    self.sheets = {clock = self.sheets.clock}
+    local mail = self.sheets.mail
+    self.sheets = {clock = self.sheets.clock, mail = mail and {owner = mail.owner, drafts = mail.drafts}}
 end
 
 function Hud:dismiss(disconnected)

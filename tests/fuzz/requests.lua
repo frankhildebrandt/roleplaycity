@@ -16,6 +16,8 @@ local services = {
     board news|board ads|write news {word}|write ads {word}|like {small} {small}|delete {small}|cases|desk {small}|take {small}
     talk {number}|wipe {number}|read {number}|profile {word}|profile
     solve {small}|alarm {small} {word}|roof|signal {small}|ink 1 {small} {small} {word}|ink studio {small} {word}]],
+    [[mail claim {mail}|mail send {mail}	{word}{line}{word}|mail send {mail}	{word}{line}Hallo{line}{word}|mail list in|mail list out
+    mail open {small}|mail delete {small}|mail block {small} {mail}|mail block 1 {mail}|mail blocks]],
     [[econ view|econ view {bag}|econ lift {bag}|econ conway|econ {rev} use {bag} {small}|econ {rev} drop {bag} {small} {bag} {small}
     econ {rev} drop {bag} {small} {bag} {small} {small}|econ {rev} bind {small} {good}|econ {rev} quick {small}|econ {rev} draw
     econ {rev} buy {good} {pay}|econ {rev} cart shop {pay} 3905 43210|econ {rev} deposit {cents}|econ {rev} withdraw {cents}
@@ -66,6 +68,8 @@ local values = {
     good = function() return pick({"water", "bread", "apple", "bandage", "pistol", "knife", "pack", "haze", "beer", "defi", "crowbar", "locker"}) end,
     word = function() return pick({"ben", "Anker", "ä", "%", "x y", "XX 1", "0", "-", ("z"):rep(70)}) end,
     place = function() return pick(places) end,
+    mail = function() return pick({"kutter", "moewe", "gewitter", "anker@packetrow.klint"}) end,
+    line = function() return "\n" end,
     id = function(crowd) return tostring(random(4) > 1 and random(#crowd) or random(200)) end,
     number = function(crowd) return pick(crowd).number or "100000" end,
     rev = function(_, player) return tostring(player.economy.revision) end,

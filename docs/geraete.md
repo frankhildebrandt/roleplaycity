@@ -38,6 +38,18 @@ Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
 
+## E-Mail mit Packet Row
+
+**Packet Row** auf Telefon und Tablet ist für alles, was nicht in eine Kurznachricht passt. Beim ersten Öffnen wählst du eine Adresse mit 3 bis 20 Zeichen, zum Beispiel `kutter.7@packetrow.klint`. Jede gibt es nur einmal. Ändern lässt sie sich später nicht. Andere sehen nur die Adresse, weder Namen noch Nummer. Wer dir schreiben soll, muss sie von dir erfahren.
+
+**Neue Mail** braucht Adresse, Betreff und Text. `@packetrow.klint` darfst du weglassen. **Tab** wechselt das Feld, **Eingabe** beginnt im Text eine neue Zeile. Der Betreff fasst 60 Zeichen, der Text 2.000. Zwischen zwei Mails liegen 20 Sekunden. Ein Entwurf bleibt bis zum Senden, Verwerfen oder Beenden des Spiels stehen, für jede Antwort ein eigener.
+
+Mails erreichen auch jemanden, der nicht auf der Insel ist. Für sie gelten dieselben Regeln wie für [Nachrichten](#nachrichten-und-treffpunkte): Kann der Server nicht speichern, bleibt der Entwurf. Beide Seiten haben eine eigene Kopie und löschen nur diese. Der [Server](../games/linden/social/mail/init.lua) behält für jede Figur die neuesten 50 Mails im **Eingang** und 50 unter **Gesendet**.
+
+**Blockieren** in einer geöffneten Mail sperrt die Adresse. Unter **Konto** hebst du das wieder auf. Auch wer in deinem Kontaktbuch blockiert ist, kann dir nicht mailen. Die andere Seite erfährt davon nichts, ihre Mail liegt wie gewohnt unter **Gesendet**. Ein Neuanfang löscht das Postfach. Die alte Adresse bleibt vergeben, damit sich niemand damit als deine Figur ausgibt.
+
+Die Mails bleiben im Spiel. Nach draußen verschickt Packet Row nichts.
+
 ## Handyprofil und AirShare
 
 Unter **Kontakte** führt ein Klick auf deinen Namen zu **Mein Profil**. Dort legst du fest, unter welchem Namen andere Handys dich kennenlernen. Am Anfang steht dort der Rollenspielname deiner Figur. Du kannst ihn ändern oder leeren. Der [Server](../games/linden/social/profile/init.lua) speichert den Namen zur Figur, bis sie neu anfängt.
@@ -70,6 +82,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | --- | --- |
 | Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
 | Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. Einen eigenen Wagen [verkaufen oder verschenken](autos.md#an-andere-spieler-verkaufen). |
+| Packet Row | [E-Mails](#e-mail-mit-packet-row) schreiben und lesen, auch an Figuren, die gerade nicht da sind. |
 | AirShare | [Nummer und Profilname](#handyprofil-und-airshare) mit einer Person in der Nähe tauschen. |
 | Nash Lens | Kamera. Steckt das Telefon ein und öffnet den Fotomodus wie **F6**. |
 | Novak Time | Wecker nach der Inselzeit, Timer und Stoppuhr. Alle drei laufen weiter, wenn das Telefon in der Tasche steckt. |

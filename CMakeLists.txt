@@ -248,7 +248,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               world seating streaming island klint klint_beach klint_tides klint_saltlight klint_saltlight_rest klint_saltlight_login klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos photo_optics photo_controls photo_filters
               klint_apron klint_truss klint_detail_budget klint_cladding klint_skyline klint_eaves klint_roofs klint_downpipes klint_fire_escapes klint_loading klint_homes.fronts klint_homes.plates klint_homes.gutters klint_homes.corners klint_homes.frames klint_collision klint_homes.spacious klint_homes.skin klint_homes.yielding glide camera_room slopes street_lights
               venues environment winter fronts moods night station autohaus kneipe kneipe_tresen kneipe_pils krankenhaus motel polizei restaurant shop
-              protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts airshare messages boards records loudspeaker phone capacity
+              protocol outgoing numbers controls identity face editor motion steering animation_turns gait_shoes idle playback audio sound footsteps network link database contacts airshare messages mail boards records loudspeaker phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles faults fuzz_client economy
               cape
               baudi_haus baudi_hof baudi_markt baudi_fracht baudi_loescher mode_haus mode_salon friseur characters settings crash_report hair hair_picker beards body_hair
@@ -340,7 +340,7 @@ set_tests_properties(
     # World and arrivals
     world seating streaming island island_map objects venues klint_airport klint_homes.stock doors environment
     # Controls, voice and interface
-    controls steering playback audio activation spatial muffling radio intercom contacts airshare messages boards records loudspeaker phone settings editor admin.ui
+    controls steering playback audio activation spatial muffling radio intercom contacts airshare messages mail boards records loudspeaker phone settings editor admin.ui
     # Characters, saved outfits and permissions
     characters identity collection hair jewellery separates outfit_layers permissions duty
     # Vehicles

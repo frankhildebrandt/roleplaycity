@@ -51,4 +51,5 @@ ALTER TABLE job_members ADD COLUMN shift_desk integer NOT NULL DEFAULT 0
 ALTER TABLE firearms ADD COLUMN bag text NOT NULL DEFAULT ''
 ]], require("games.linden.ownership.sale.schema"),
 require("games.linden.social.profile.schema"),
-require("games.linden.social.messages.schema")}
+require("games.linden.social.messages.schema"),
+require("games.linden.social.mail.schema")}
