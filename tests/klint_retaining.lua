@@ -106,9 +106,15 @@ local function edge(x,y,z,axis,tone)
     if mesh.edges[key] then mesh.edges[key]=nil else mesh.edges[key]=true end
 end
 
+-- Asphalt and its lines carry vertex colours as well, but belong to the road and not to the wall.
+local function roadway(color)
+    local layer = type(color)=="table" and color[1]-color[1]%0x1000000
+    return layer==M.chalk or layer==M.road
+end
+
 function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
     self.count = self.count+1
-    if type(color)~="table" and not flat[color] then return end
+    if type(color)~="table" and not flat[color] or roadway(color) then return end
     x,u,a = x+self.x,u+self.x,a+self.x
     z,w,c = z+self.z,w+self.z,c+self.z
     if type(color)=="table" then
@@ -156,16 +162,12 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
     end
 end
 
-local function roadLine(color)
-    return color[1]>=M.chalk and color[1]<M.chalk+0x1000000
-end
-
 -- Measure the complete junction, including the two exposed bevel flats of the support.
 local function corner(detail)
     local g = {box=mesh.box,tube=mesh.tube,vertexColors=mesh.vertexColors,count=0,marks=0}
     function g:triangle(x,y,z,u,v,w,a,b,c,color)
         self.count = self.count+1
-        if type(color)~="table" or roadLine(color) or x+1008>994 or min(y,v,b)>0.5 then return end
+        if type(color)~="table" or roadway(color) or x+1008>994 or min(y,v,b)>0.5 then return end
         self.marks = self.marks+1
         local function point(x,y,z)
             local side = abs(x-991.7105)<1e-6 and abs(z-11856)<0.54

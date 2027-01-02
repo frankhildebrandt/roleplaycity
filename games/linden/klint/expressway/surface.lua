@@ -4,23 +4,25 @@ local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local iron, concrete = M.iron+0x3e4444, M.concrete+0x79776d
 local Line = require("games.linden.klint.lanes.line")
-local road, stripe, yellow = M.road+0x4f4e4c, Line.white, Line.yellow
+local Asphalt = require("games.linden.klint.expressway.asphalt")
+local stripe, yellow = Line.white, Line.yellow
 local rim = Line.rim
 
--- Extrude a trapezoid between vertical end faces. All ramp joints meet on the same station.
-local function cast(k,height,a,b,z,base,top,w,d,color,wall)
+-- Extrude a trapezoid between vertical end faces. All ramp joints meet on the same station. Asphalt on top may have
+-- its own colour for either triangle.
+local function cast(k,height,a,b,z,base,top,w,d,color,wall,one,two)
     local ya,yb = height(a),height(b)
     local p,q = ya+base,yb+base
     if wall then p,q = -0.4,-0.4 end
     local u,v = ya+top,yb+top
     local l,r = z-w/2,z+w/2
     local m,n = z-d/2,z+d/2
-    local function face(y1,z1,y2,z2,y3,y4)
-        k:tri(a,y1,z1, a,y2,z2, b,y3,z2, color)
-        k:tri(a,y1,z1, b,y3,z2, b,y4,z1, color)
+    local function face(y1,z1,y2,z2,y3,y4,first,second)
+        k:tri(a,y1,z1, a,y2,z2, b,y3,z2, first or color)
+        k:tri(a,y1,z1, b,y3,z2, b,y4,z1, second or color)
     end
     face(p,l,u,m,v,q)
-    face(u,m,u,n,v,v)
+    face(u,m,u,n,v,v,one,two)
     face(u,n,p,r,q,v)
     if not wall then face(p,r,p,l,q,q) end
     k:tri(a,p,l, a,u,n, a,u,m, color)
@@ -83,7 +85,7 @@ return function(k,a,b,height,junction,rail)
     local ramp = height(a) ~= height(b)
     local width = Deck.width
     cast(k,height,a,b,0,-0.55,-0.049,width-0.02,width-0.02,concrete,ramp)
-    cast(k,height,a,b,0,-0.05,0.049,width,width,road)
+    cast(k,height,a,b,0,-0.05,0.049,width,width,Asphalt.plain,false,Asphalt.tints(k,"deck",-width/2,width/2))
     barrier(k,height,a,b,0)
     for s = -1,1,2 do
         if not junction then rail(k,a,height(a),s*Deck.rail,b,height(b),s*Deck.rail,s,true) end
