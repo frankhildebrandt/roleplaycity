@@ -1,5 +1,6 @@
 local Aprons = require("games.linden.klint.homes.aprons")
 local Deck = require("games.linden.klint.homes.facade.deck")
+local Eaves = require("games.linden.klint.houses.eaves")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Houses = require("games.linden.klint.houses")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -76,9 +77,12 @@ function Block.draw(g,origin,b,detail)
     local deck = b.storeys[b.top].open and b.top
     if deck then Slab.draw(k,b,deck,0,top+0.18,0,w+0.46,0.39,d+0.46,slate)
     else k:box(0,top+0.195,0,w+0.46,0.39,d+0.46,slate) end
-    if deck then Terrace.draw(k,b,color) else roof(k,h,color) end
+    if deck then
+        Terrace.draw(k,b,color)
+        Eaves.front(k,h,color)
+    else roof(k,h,color) end
     if detail<3 then
-        for n=1,b.top do Deck.draw(k,b,n,n==deck and scheme.base) end
+        for n=1,b.top do Deck.draw(k,b,n,n==deck and (scheme.walls and color or scheme.base)) end
         if deck then Deck.heads(k,b,deck,color) end
         Slab.draw(k,b,1,0,4,0,w+0.24,0.2,d+0.24,scheme.trim)
         Portal.steps(k,b)

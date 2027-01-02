@@ -27,7 +27,7 @@ function Wharf.build(emit)
         local path,last = {}
         local function point(x,y,z,dx,dz,bank)
             local half = Width.taper(Lane.wharf-x)
-            local p = {x=408+s*x,y=y,z=z,dx=-s*dx,dz=dz,half=half}
+            local p = {x=408+s*x,y=y,z=z,dx=-s*dx,dz=dz,half=half,run=z-11604,bank=44}
             if last then
                 local a,b = last,p
                 if s>0 then a,b = b,a end

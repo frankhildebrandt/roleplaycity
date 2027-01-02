@@ -4,7 +4,7 @@ local iron = M.iron
 local cream,sand = stone+0xcdbf9f,stone+0xb5a88c
 
 -- Colours and masonry of the quarters. Houses of the old town take any field of oldtown/design.lua, the houses of the
--- grid those of a scheme in houses/masonry.lua. Bands and piers match the building, so windows keep their places.
+-- grid the fields of houses/schemes.lua. Bands and piers match the building, so windows keep their places.
 return {
     -- Glazed brick, green fire escapes and two tiled eaves along Pier Road.
     ["33 Pier Road"]={wall=brick+0xa88c56, trim=cream, base=stone+0x7d7460, frame=iron+0x26574b, paint=iron+0x2a5f51,

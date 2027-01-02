@@ -2,7 +2,9 @@ local Cushion = require("games.linden.klint.expressway.cushion")
 local M = require("games.linden.scenery.materials")
 local Width = require("games.linden.klint.expressway.width")
 local Mesh = require("games.linden.klint.expressway.mesh")
-local iron, oxide = M.iron+0x353d40,M.iron+0x763e31
+local Steel = require("games.linden.klint.expressway.steel")
+local Aged = require("games.linden.klint.expressway.retaining.paint")
+local oxide = M.iron+0x763e31
 local stone, base = M.concrete+0x79776d,M.concrete+0x555753
 local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4,M.chalk+0xc08d41
 local point = Width.point
@@ -68,9 +70,11 @@ return function(k,p)
         face(-w,0.049,w,0.049,road)
     end
     local l,r = -Width.web(a),-Width.web(b)
-    face(-w,l,-w,-0.55,iron,r,-0.55)
-    face(w,-0.55,w,l,iron,-0.55,r)
-    face(w,l,-w,l,base,r,r)
+    local web = Steel.coat.plate
+    local tone = Aged.pick(Aged.soffits,Aged.chance(math.floor(x/6),math.floor(z/6),20))
+    face(-w,l,-w,-0.55,web,r,-0.55)
+    face(w,-0.55,w,l,web,-0.55,r)
+    face(w,l,-w,l,tone,r,r)
     face(-w,-0.55,-w,0.049,stone)
     face(w,0.049,w,-0.55,stone)
     if p.cushion then Cushion.draw(k,p.cushion) end
@@ -82,7 +86,7 @@ return function(k,p)
         column:bevel(0,(y-17)/2,0,2.52,y+15,2.74,base,0.112)
         column:bevel(0,y-1.27,0,2.82,0.76,4.27,stone,0.092)
         if k.detail < 2 then
-            column:bevel(0,-2.78,0,2.63,1.6,2.86,iron,0.104)
+            column:bevel(0,-2.78,0,2.63,1.6,2.86,web,0.104)
             column:bevel(0,y-1.68,0,2.66,0.18,3.54,oxide,0.04)
         end
     end

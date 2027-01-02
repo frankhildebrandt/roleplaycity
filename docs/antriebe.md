@@ -31,6 +31,9 @@ und 1.600 kg Ladung angesetzt. Füllstand und Umbauten ändern die Masse im Spie
 | 15 | Wattfalke 72 | 272 | Benzin | 16 l | 6 | 5,32 |
 | 16 | Kliffwerk Orkan | 1.420 | Benzin | 72 l | 6 | 3,44 |
 | 17 | Boddengut 72 R | 5.150 | Diesel | 120 l | 6 | 3,91 |
+| 18 | Tordalk Säbler | 1.610 | Benzin | 70 l | 6 | 3,31 |
+| 19 | Tordalk Sterntaucher | 1.365 | Benzin | 62 l | 6 | 3,72 |
+| 20 | Tordalk Skua | 1.290 | Benzin | 74 l | 6 | 3,38 |
 
 Bei den Zweirädern fasst die letzte Spalte die festen Antriebsstufen zusammen. Beim
 Fahrrad dreht sich das Rad pro Kurbelumdrehung 2,5-mal. Der E-Scooter hat einen Radnabenmotor.

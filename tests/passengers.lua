@@ -34,7 +34,7 @@ for _, key in ipairs({"build", "fullness", "belly", "hipWidth", "glutes", "thigh
 end
 
 -- Seats per model, all inside the body and on both sides of it.
-local counts = {4, 4, 4, 4, 5, 2, 7, 2, 19, 2, 2, 1, 1, 1, 1, 2, 4}
+local counts = {4, 4, 4, 4, 5, 2, 7, 2, 19, 2, 2, 1, 1, 1, 1, 2, 4, 2, 2, 2}
 for kind, spec in ipairs(models) do
     local seats = Seating.of(spec)
     assert(#seats == counts[kind], spec.name)
