@@ -173,9 +173,9 @@ end
 
 -- A dancer who crosses the floor or turns to somebody walks on the beat. Anything slower happens in the dance itself.
 local function roams(self, act, speed, turn, dt)
+    if not act.emote.feet then return false end
     if dt >= 0.25 then return speed >= 0.05 end
-    local calm = self.beat and 0.15 or 0.5
-    return act.emote.feet ~= nil and (speed >= 0.05 or abs(turn) > calm)
+    return speed >= 0.05 or abs(turn) > (self.beat and 0.15 or 0.5)
 end
 
 -- Advance the cycle and move both feet, before the hips are turned for the new phase. "turn" is how fast the body turns
