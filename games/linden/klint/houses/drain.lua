@@ -9,12 +9,12 @@ function Drain.position(b,inset)
     return side*(b.w/2-(inset or (b.residents and 0.228 or 0.28)))
 end
 
--- Only the facets change at the first LOD boundary. Flush wings carry the pipe further out.
-function Drain.outlet(k,b,stop)
+-- Only the facets change at the first LOD boundary. Flush wings carry the pipe further out. Without a color it is dark iron.
+function Drain.outlet(k,b,stop,color)
     local x = Drain.position(b,k.drainInset)
     local z = b.d/2+(k.drainInset and 0.10 or 0.045)
     local floor = k.drainFloor or 0
-    k:tube(x,floor+0.14,z,x,stop or 3.722,z,0.059,0.059,k.detail==0 and 8 or 6,steel)
+    k:tube(x,floor+0.14,z,x,stop or 3.722,z,0.059,0.059,k.detail==0 and 8 or 6,color or steel)
     return x,z,floor
 end
 
@@ -26,13 +26,15 @@ end
 
 -- Piers and projecting service bays take the leader behind the trim. Plain elevations
 -- carry it over the belt course, with a swept connection to the same outlet below.
+-- A scheme with a drain color keeps pipe and sockets in it.
 function Drain.draw(k,wall,top,scheme)
     local b = k.b
     local hidden = scheme.piers or b.frontage and (b.style=="tenement" or b.style=="quay" or b.style=="mill")
     local lowBend = not hidden and (k.drainInset~=nil or k.drainFloor~=nil)
-    local x,z,floor = Drain.outlet(k,b,lowBend and 3.39)
+    local x,z,floor = Drain.outlet(k,b,lowBend and 3.39,scheme.drain)
     local backing = k.drainInset and b.d/2 or wall
-    local metal = bands[math.floor(b.seed/17)%#bands+1]
+    local pipe = scheme.drain or steel
+    local metal = scheme.drain or bands[math.floor(b.seed/17)%#bands+1]
     socket(k,x,floor+0.34,z,backing,metal)
     socket(k,x,floor+2.93,z,backing,metal)
     if floor < -3 then socket(k,x,2.93,z,backing,metal) end
@@ -41,12 +43,12 @@ function Drain.draw(k,wall,top,scheme)
     local upper = wall+(lowBend and 0.404 or 0.374)
     if lowBend then
         local u = Drain.position(b)
-        k:tube(x,3.36,z,u,3.65,upper,0.059,0.059,8,steel)
+        k:tube(x,3.36,z,u,3.65,upper,0.059,0.059,8,pipe)
         x = u
     else
-        k:tube(x,3.808,z,x,4.147,upper,0.059,0.059,8,steel)
+        k:tube(x,3.808,z,x,4.147,upper,0.059,0.059,8,pipe)
     end
-    k:tube(x,lowBend and 3.62 or 4.135,upper,x,top-0.29,upper,0.059,0.059,8,steel)
+    k:tube(x,lowBend and 3.62 or 4.135,upper,x,top-0.29,upper,0.059,0.059,8,pipe)
     socket(k,x,lowBend and 4.21 or 4.148,upper,wall,metal)
     -- Anchor the upper fixings at floor lines, below the boarded shutters.
     local rise = top-4.12

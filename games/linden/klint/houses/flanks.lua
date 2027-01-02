@@ -29,6 +29,13 @@ function Flanks.assign(cell)
     end
 end
 
+-- The house for a venue that opens to the rear of its plot: there left and right, front and rear change places.
+function Flanks.reversed(b)
+    local flanks = {}
+    for s,p in pairs(b.flanks or {}) do flanks[-s] = {from=p.to and -p.to,to=p.from and -p.from,high=p.high} end
+    return setmetatable({facing=-b.facing,flanks=flanks},{__index=b})
+end
+
 -- The former neighbour, somewhere along the part that can be seen.
 local function trace(b,key,party,half)
     if key%4==0 or half<7 then return end

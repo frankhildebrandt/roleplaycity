@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Weather = require("games.linden.klint.civic.weather")
 local iron, zinc = M.iron+0x293333, M.iron+0x777c75
-local brick, stone = M.exterior(M.brick)+0x804734, M.concrete+0x88816f
+local brick, stone = M.exterior(M.brick)+0x6b4d45, M.concrete+0x88816f
 local soot,salt = M.exterior(M.brick)+0x3f2c28, M.exterior(M.brick)+0xa58d7c
 local glass, lit = M.glass+0x384546, M.lit+0xa99670
 

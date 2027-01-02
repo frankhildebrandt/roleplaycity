@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Shop = require("games.linden.klint.community.shop")
 local petrol,gold,velvet = 0x163f43,0xdec18a,M.wear+0x163236
-local Jewel = {shop=true,safe=true,skin=M.exterior(M.concrete)+0x927c65,trim=petrol,floor=M.concrete+0xb8a78c}
+local Jewel = {shop=true,safe=true,skin=M.exterior(M.concrete)+0xd8c6a2,stone=M.concrete+0xe2d8c2,trim=petrol,floor=M.concrete+0xb8a78c}
 
 local function counter(b,x,z)
     b:solid(x,0.61,z,4.21,1.22,1.12)

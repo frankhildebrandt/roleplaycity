@@ -12,7 +12,6 @@ local trades = {
     loft = {"shop","shop","shop","shop","window","window","service","bricked","louvre"},
     mill = {"window","window","curtain","curtain","bricked","glassblock","glassblock","service","louvre"},
     quay = {"window","window","curtain","curtain","bricked","glassblock","service","louvre","shop"},
-    luxury = {"tall","tall","window","window","hall","window"},
     finance = {"tall","tall","tall","window","louvre","hall"},
 }
 -- Along the side street stand the back rooms: more closed bays, and no door but the service door.
@@ -22,19 +21,20 @@ local backs = {
     loft = {"window","window","curtain","bricked","glassblock"},
     mill = {"window","curtain","bricked","glassblock","louvre"},
     quay = {"window","curtain","bricked","glassblock","louvre"},
-    luxury = {"window","window","window","tall","service","bricked"},
     finance = {"window","window","window","tall","tall","louvre","service","dock"},
 }
 local states = {"half","half","shut","shut","shut","down","down","papered"}
 local once = {hall=true,service=true,dock=true}
 
-function Plan.grand(b) return b.style=="finance" or b.style=="luxury" end
+function Plan.grand(b) return b.style=="finance" end
+-- Houses with a shop or a decoration of their own keep all their windows. Gilt Terrace has walls of its own.
+local function plain(b) return b.shop or b.store or decorated[b.address] or not trades[b.style] end
 local function rough(b) return b.style=="tenement" or b.style=="estate" end
 
 -- The bays on either side of the entrance, as far apart as the windows upstairs.
 function Plan.rhythm(b)
     local loading = b.style=="mill" or b.style=="loft" or b.style=="quay"
-    local gap = b.store and 7.3 or b.shop and 7 or b.style=="finance" and 4.5 or b.style=="luxury" and 3.4 or loading and 3.25 or 2
+    local gap = b.store and 7.3 or b.shop and 7 or b.style=="finance" and 4.5 or loading and 3.25 or 2
     local span = b.w/2-gap-0.32
     return gap,span,math.floor(span/2.63),loading
 end
@@ -80,10 +80,10 @@ local function shop(roll,b,x,pitch,s,outer)
 end
 
 local function row(roll,b,s,gap,pitch,count,seen)
-    local units,i,last,plain = {},1,nil,b.shop or b.store or decorated[b.address]
+    local units,i,last,whole = {},1,nil,plain(b)
     while i<=count do
         local x = s*(gap+(i-0.5)*pitch)
-        local kind = reserved(b,s,i) or plain and "window" or pick(roll,trades[b.style],last,seen)
+        local kind = reserved(b,s,i) or whole and "window" or pick(roll,trades[b.style],last,seen)
         local wide = kind=="shop" and i<count and not reserved(b,s,i+1) and not braced(b,x+s*pitch/2,2*pitch)
         if wide then
             units[#units+1] = shop(roll,b,x+s*pitch/2-(i+1==count and s*0.07 or 0),pitch,s,i+1==count)
@@ -99,11 +99,10 @@ local function row(roll,b,s,gap,pitch,count,seen)
 end
 
 -- Closed bays along the side street, by their number in houses/ends.lua. The second one keeps its steel door there.
--- Houses with a shop or a decoration of their own keep all their windows.
 local function flank(roll,b,units)
     local art = b.style=="loft" and (b.seed+b.flank)%3~=0
-    if art or b.store then return end
-    if b.shop or decorated[b.address] then return {} end
+    if art or b.store or not backs[b.style] then return end
+    if plain(b) then return {} end
     local bays,last,list,seen = {},nil,backs[b.style],{}
     for i=1,math.floor(b.d/3.2) do
         local kind = (Plan.grand(b) or i~=2) and pick(roll,list,last,seen) or "window"
@@ -143,8 +142,7 @@ end
 function Plan.of(b)
     local roll = dice(b.seed)
     local plan,walls = {},Paints.walls[b.style]
-    local plain = b.shop or b.store or decorated[b.address]
-    if walls and not plain and roll(9)<4 then plan.paint = walls[roll(#walls)+1] end
+    if walls and not plain(b) and roll(9)<4 then plan.paint = walls[roll(#walls)+1] end
     plan.dado = walls and not b.shop and not b.store and dado(roll,b)
     local gap,span,count,loading = Plan.rhythm(b)
     plan.gap,plan.count,plan.pitch,plan.loading = gap,count,count>0 and span/count or 0,loading

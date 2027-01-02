@@ -77,7 +77,7 @@ end
 return function(k, b, taken)
     if Gilt.clad(b) then return Ground.yard(k, b) end
     local side = Frame.turn(k)
-    local grand = b.style == "luxury" or b.style == "finance"
+    local grand = b.style == "finance"
     local back = Frame.turn(Frame.turn(k))
     local rear = b.d/2-0.066
     local bays = 2*math.floor(b.w/6.4)+1

@@ -21,9 +21,11 @@ local function streaks(k,top,width,tone,roll,street)
     end
 end
 
--- A city crew rolls a grey from the nearest bucket over each tag. None of them matches the wall.
+-- A city crew rolls a grey from the nearest bucket over each tag. None of them matches the wall. Tells how many it took.
+local function covers(roll) return roll(40)<0.34 and 1 or roll(40)<0.55 and 2 or 0 end
+
 local function cover(k,low,width,roll)
-    local count = roll(40)<0.34 and 1 or roll(40)<0.55 and 2 or 0
+    local count = covers(roll)
     local x = -width*(0.34+0.32*roll(41))
     for i=1,count do
         local w,h,y = 0.85+0.8*roll(42+i),0.9+0.9*roll(45+i),0.45+0.45*roll(48+i)
@@ -45,7 +47,7 @@ local function bills(k,width,roll)
 end
 
 -- Dress one pour between two joints. X runs from -width to zero, left and right are the heights of its top edge.
--- The lift lines stop short of a joint that leaks.
+-- The lift lines stop short of a joint that leaks. New tags and bills keep to bare concrete, a fresh coat would cut them off.
 return function(k,left,right,width,tone,x,z,street,leakLeft,leakRight)
     local function roll(key) return Paint.chance(x,z,key) end
     local function top(u) return right+(right-left)*u/width end
@@ -69,7 +71,7 @@ return function(k,left,right,width,tone,x,z,street,leakLeft,leakRight)
     end
     streaks(k,top,width,tone,roll,street)
     if low<2.4 then return end
-    if roll(40)>=0.34 and roll(40)<0.55 then return end
+    if covers(roll)>0 then return end
     if roll(70)<(street and 0.3 or 0.16) then
         tag(k,-width*0.78+roll(71)*width*0.2,0.95+0.45*roll(72),0.45+0.55*roll(73)*roll(76),pick(inks,roll(74)),roll(75),ink)
     elseif street and roll(70)>0.86 then

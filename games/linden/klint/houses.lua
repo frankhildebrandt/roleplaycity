@@ -41,6 +41,13 @@ local function ground(face, b, side, street)
     face.color = upper
 end
 
+-- Beside a shop front stands the limestone of Gilt Terrace, the painted iron of a loft or else the wall of the house.
+local function surround(b, color)
+    local scheme = Masonry.scheme(b)
+    if Gilt.clad(b) then return scheme.base end
+    return scheme.works and scheme.works.front.pier or color
+end
+
 -- Keep the same setbacks and parapets in the horizon mesh as on the street.
 local function tier(k, b, scale, low, high, color)
     local w, d = (b.w-0.24)*scale, (b.d-0.24)*scale
@@ -51,7 +58,7 @@ local function tier(k, b, scale, low, high, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
             if b.club and s == 1 and k.detail < 3 then front.bottom = 4.12
-            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front)
+            elseif b.store and s == 1 and k.detail < 3 then Retail.opening(front, surround(b, color))
             else ground(front, b, false, s == 1 and not b.club) end
             ground(side, b, true, s == b.flank)
         end

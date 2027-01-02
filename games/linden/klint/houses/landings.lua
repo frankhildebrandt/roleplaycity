@@ -4,7 +4,6 @@ local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Landings = {width=4.4}
 local iron, zinc = M.iron+0x2d3132, M.iron+0x666456
 local stone = M.exterior(M.concrete)+0xa49a86
-local limestone = M.concrete+0xc6b79f
 
 -- Reserve the same strip for the flights and rails on every window mesh.
 function Landings.axis(face, b, floor, side, scheme)
@@ -60,17 +59,11 @@ local function escape(k, x, y, z, step, floor, floors, sill)
     end
 end
 
-local function balcony(k, x, y, z, w, grand)
-    k:box(x,y,z+0.58, w,0.21,1.42, grand and limestone or stone)
+local function balcony(k, x, y, z, w)
+    k:box(x,y,z+0.58, w,0.21,1.42, stone)
     k:box(x,y+1.04,z+1.21, w,0.064,0.11, iron)
-    if not grand then
-        k:box(x,y+0.505,z+1.21, w,0.8,0.13, zinc)
-    elseif k.detail < 2 then
-        for i = -5, 5 do k:box(x+i*w/10.25,y+0.56,z+1.21, 0.047,0.96,0.047, iron) end
-    end
-    for s = -1, 1, 2 do
-        k:box(x+s*w/2,y+0.52,z+0.56, 0.105,1.02,1.31, grand and limestone or zinc)
-    end
+    k:box(x,y+0.505,z+1.21, w,0.8,0.13, zinc)
+    for s = -1, 1, 2 do k:box(x+s*w/2,y+0.52,z+0.56, 0.105,1.02,1.31, zinc) end
 end
 
 -- One storey of one elevation, with the middle of its windows at height y.
@@ -79,10 +72,8 @@ function Landings.draw(face, b, floor, bays, y, side, scheme)
     local stairs = Landings.axis(face,b,floor,side,scheme)
     if stairs then
         escape(k,stairs,landing,z,bays.step,floor,bays.floors,(bays.step-bays.height)/2)
-    elseif not side and z>0 and not b.residents and (b.style=="estate" or b.style=="luxury") then
-        local grand = b.style == "luxury"
-        if grand and (floor+b.seed)%3 ~= 0 then return end
-        for s = -1, 1, 2 do balcony(k,s*face.half*0.6,landing,z,face.half*0.51,grand) end
+    elseif not side and z>0 and not b.residents and b.style=="estate" then
+        for s = -1, 1, 2 do balcony(k,s*face.half*0.6,landing,z,face.half*0.51) end
     end
 end
 

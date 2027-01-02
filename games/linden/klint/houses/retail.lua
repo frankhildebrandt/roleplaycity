@@ -47,11 +47,11 @@ function Retail.fit(cell, b)
     end
 end
 
--- Keep the surrounding masonry flush with the neighbouring apartment bays.
-function Retail.opening(face)
+-- Keep the surrounding masonry flush with the neighbouring apartment bays. The color is the one of the storey above.
+function Retail.opening(face, color)
     for s = -1,1,2 do
         local width = face.half-7
-        face.kit:panel(s*(7+width/2),1.81,face.offset,width,4.62,face.color)
+        face.kit:panel(s*(7+width/2),1.81,face.offset,width,4.62,color)
     end
     face.bottom = 4.12
 end

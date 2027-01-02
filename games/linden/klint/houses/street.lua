@@ -31,15 +31,14 @@ local function shutter(k, x, z, w, c)
 end
 
 local function portico(k, b, z)
-    local grand = b.style == "finance"
-    local w = grand and 6.4 or 4.1
+    local w = 6.4
     k:box(0, 1.68, z, w, 3.36, 0.34, iron)
     k:panel(0, 1.77, z+0.19, w-0.56, 2.99, Rooms.tint(Rooms.plan(b,true),b.seed))
     for i = -2, 2 do
         k:box(i*(w-0.56)/4, 1.68, z+0.215, 0.076, 3.36, 0.09, bronze)
     end
     k:box(0, 2.61, z+0.2, w-0.08, 0.092, 0.14, bronze)
-    k:box(0, 3.49, z+0.86, w+1.2, 0.28, 2.18, grand and iron or 0x243b36)
+    k:box(0, 3.49, z+0.86, w+1.2, 0.28, 2.18, iron)
     k:box(0, 3.56, z+1.94, w+1.22, 0.062, 0.06, bronze)
     for s = -1, 1, 2 do
         k:box(s*0.18, 1.2, z+0.32, 0.053, 0.64, 0.09, bronze)
@@ -106,6 +105,12 @@ local function entrance(k,b,z,plan)
     else residential(k,z,plan.rough) end
 end
 
+-- The corner posts stand beside the downpipe and share its color.
+local function posts(k,b,z)
+    local color = Masonry.scheme(b).drain or iron
+    for s = -1, 1, 2 do k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, color) end
+end
+
 return function(k, b)
     local z = b.d/2
     local plan = Plan.of(b)
@@ -115,7 +120,7 @@ return function(k, b)
     patches(k,b,plan.count,plan.rough,Plan.covers(plan,b))
     entrance(k,b,z,plan)
     for _,u in ipairs(plan.units) do bay(k,b,u,z,plan) end
-    for s = -1, 1, 2 do k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, iron) end
+    posts(k,b,z)
     Flank.draw(k,b,plan,bay)
     if b.store then return end
     Walls.base(k,b,plan)

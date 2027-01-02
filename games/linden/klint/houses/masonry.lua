@@ -94,9 +94,9 @@ function Masonry.relief(face, top, bays, scheme, side, blind)
     if not side and z>0 then return Drain.draw(k,z,top,scheme) end
     local pipe = face.half-0.69
     local drain = z+s*(shallow and 0.07 or 0.16)
-    k:box(pipe,top/2,drain,0.113,top-0.5,0.135,iron)
+    k:box(pipe,top/2,drain,0.113,top-0.5,0.135,scheme.drain or iron)
     for y=0.76,math.min(19,top-0.5),3 do
-        k:box(pipe,y,drain,0.176,0.077,0.19,bronze)
+        k:box(pipe,y,drain,0.176,0.077,0.19,scheme.drain or bronze)
     end
 end
 
