@@ -42,12 +42,13 @@ local function add(flows, source, cents)
     flow[side], flows[source] = flow[side] + math.abs(cents), flow
 end
 
--- A clock that ran far ahead leaves days that are still to come. Their sums belong to today. If all days are still to
--- come, it is rather the clock now that is behind, and they stay.
+-- A clock that ran far ahead leaves days that are still to come. Their sums belong to today. If several days are all
+-- still to come, it is rather the clock now that is behind, and they stay.
 local function correct(book, today, tomorrow)
-    if not book.days[1] or book.days[1].day > tomorrow then return end
+    local first = book.days[1]
+    if not first or first.day > tomorrow and #book.days > 1 then return end
     local ahead = {}
-    while book.days[#book.days].day > tomorrow do ahead[#ahead + 1] = table.remove(book.days) end
+    while book.days[1] and book.days[#book.days].day > tomorrow do ahead[#ahead + 1] = table.remove(book.days) end
     if #ahead == 0 then return end
     local last = book.days[#book.days]
     local entry = {day = today, flows = {}}

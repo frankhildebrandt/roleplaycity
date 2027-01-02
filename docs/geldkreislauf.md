@@ -29,7 +29,7 @@ Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und 
 2. **Ändern** oder **Enter** drücken. Ist der neue Wert mehr als doppelt oder weniger als halb so groß wie der alte, fragt die Seite nach. Erst **Ja, wirklich** sendet ihn.
 3. Der Wert gilt sofort für alle und übersteht einen Neustart. Was schon verdient, verhängt oder bezahlt ist, bleibt unverändert. Ein Bußgeld behält den Betrag, mit dem es ausgestellt wurde.
 
-Zum **Zurücknehmen** unter **Protokoll** die Änderung wählen. Das geht für die letzte noch gültige Änderung dieses Betrags, danach für die davor. Eine Rücknahme selbst lässt sich nicht zurücknehmen, dafür den Betrag neu eingeben. Auch Rücknahmen stehen im Protokoll.
+Zum **Zurücknehmen** unter **Protokoll** die Änderung wählen und die Rückfrage bestätigen. Das geht für die letzte noch gültige Änderung dieses Betrags, danach für die davor. Eine Rücknahme selbst lässt sich nicht zurücknehmen, dafür den Betrag neu eingeben. Auch Rücknahmen stehen im Protokoll.
 
 Den Lohn eines Rangs stellst du weiterhin in der App [Jobs](jobs.md#gehalt) ein. Die Abgabe auf Verkäufe von Betrieben ist vorbereitet und wirkt, sobald es Betriebe von Spielern gibt.
 

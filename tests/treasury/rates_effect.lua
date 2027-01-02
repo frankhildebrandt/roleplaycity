@@ -62,6 +62,17 @@ s:ask("set tow.parken 8000 9500", "done")
 press(order)
 assert(not order.done and order.note:find("Preis") and order.fee == 9500)
 local bank = cem.economy.bank
+
+-- A price that was too high and falls is there with the next press.
+cem.economy.bank = 9000
+press(order)
+assert(order.note:find("reicht nicht") and order.fee == 9500)
+s:ask("set tow.parken 9500 8500", "done")
+press(order)
+assert(not order.done and order.note:find("Preis") and order.fee == 8500 and deed.impound)
+cem.economy.bank = bank
+s:ask("set tow.parken 8500 9500", "done")
+press(order)
 press(order)
 assert(order.done and cem.economy.bank == bank - 9500 and not deed.impound)
 

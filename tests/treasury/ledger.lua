@@ -379,6 +379,12 @@ do
     days = books:books().days
     assert(#days == count and days[1].day == 20270321 and told(days[count].flows) == ("admin +%d -0"):format(ahead + 7))
     now = noon
+
+    -- If the clock ran ahead on the very first day, the books come back to today.
+    local book = Book.new()
+    Book.add(book, "opening", 500, now + 400 * 86400)
+    Book.add(book, "pawn", 5, now)
+    assert(#book.days == 1 and book.days[1].day == 20270310 and told(book.days[1].flows) == "opening +500 -0, pawn +5 -0")
     -- Each day of the calendar comes before the other, also where the clocks change.
     local calendar = Book.calendar(os.time({year = 2028, month = 3, day = 1, hour = 0}), 400)
     assert(calendar[1] == 20280301 and calendar[2] == 20280229 and calendar[61] == 20280101 and calendar[62] == 20271231)

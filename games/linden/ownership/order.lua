@@ -91,7 +91,7 @@ function Order:sync()
         if looking then return end
         self.done, self.note = answer.status == "paid", self.words[answer.status] or notes[answer.status]
             or "Das geht gerade nicht."
-        if answer.status == "changed" and self.quote then self.fee, self.request = self.quote() end
+        if answer.status == "changed" then self:requote() end
         if not self.done then self:send("view") end
     elseif clock.now() - waiting.since > 3 then
         if not looking then self.note = self.words.lost or "Keine Antwort. Prüfe, wo der Wagen steht." end
@@ -99,10 +99,19 @@ function Order:sync()
     end
 end
 
+-- Take over the present price. It counts with the next press, when it has been on the screen.
+function Order:requote()
+    if self.quote then self.fee, self.request = self.quote() end
+end
+
 function Order:pay()
     local money = self:account()
     if self.waiting or self.done or not money then return end
-    if money.bank < self.fee then self.note = notes.funds return end
+    if money.bank < self.fee then
+        self:requote()
+        self.note = money.bank < self.fee and notes.funds or notes.changed
+        return
+    end
     self.note = nil
     self:send(money.revision .. " " .. self.request)
 end

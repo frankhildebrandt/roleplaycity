@@ -71,6 +71,8 @@ local function page(width, height)
     assert(ui.labels["Protokoll"] and ui.labels["vorher 500,00 EUR"])
     step({key = key.down})
     confirm()
+    assert(Money.salary == 55000 and ui.labels["Ja, wirklich"])
+    confirm()
     assert(Money.salary == 50000 and ui.labels["Zurückgenommen."])
 
     -- Older entries come below the ones before, also with the keyboard, twice at once or after another answer.
