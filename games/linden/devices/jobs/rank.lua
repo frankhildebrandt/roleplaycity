@@ -32,7 +32,7 @@ end
 
 local function toggles(ui, page, job, x, y, w)
     for _, right in ipairs(Rights) do
-        if Rights.fits(right.key, job.base) then
+        if Rights.shown(right, job) then
             local on = page.rights[right.key]
             local hot = ui:area("@right " .. right.key, x, y, w, 32)
             if hot then overlay.rect(x, y, w, 32, 9, ui.theme.hover) end

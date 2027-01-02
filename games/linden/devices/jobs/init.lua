@@ -2,27 +2,37 @@
 -- team sets up every job. A page draws itself with draw(ui, area, c) and may offer press(verb, value, c) and submit(c).
 -- The context c holds what Stack needs, `jobs` from the inbox and `job`, the own one that the figure looks at.
 local Own = require("games.linden.jobs.own")
+local Rights = require("games.linden.jobs.rights")
+local Rows = require("games.linden.devices.jobs.rows")
 local Stack = require("games.linden.devices.stack")
 local Widgets = require("games.linden.devices.widgets")
 local Screen = {title = "Jobs", kind = "Dienst und Personal", icon = "jobs", color = 0x3b4a3f, ink = 0xe9dcb4, device = "tablet"}
 
 local pages = {}
-for _, name in ipairs({"mine", "list", "form", "job", "rank", "people", "person", "find", "doors", "cars", "log"}) do
+for _, name in ipairs({"mine", "list", "form", "job", "rank", "people", "person", "find", "doors", "cars", "log", "company", "stock",
+                        "bills", "book", "shops", "money"}) do
     pages[name] = require("games.linden.devices.jobs." .. name)
+end
+
+-- Whether the rank in the own job on screen has a part in running a business.
+local function runs(c)
+    for _, right in ipairs(Rights) do if right.business and c.job and Rows.may(c, c.job.id, right.key) then return true end end
+    return false
 end
 
 -- The first pages of each role. A leader manages the own job on screen, whose number belongs to the pages it opens.
 local function tabs(c)
     local list = {}
     if c.job then list[1] = {name = "mine", title = #c.view.inbox.others > 0 and "Meine Jobs" or "Mein Job"} end
+    if runs(c) then list[2] = {name = "company", job = c.job.id, title = "Betrieb"} end
     if c.jobs.role == "admin" then
         list[#list + 1] = {name = "list", title = "Alle Jobs"}
         list[#list + 1] = {name = "find", title = "Personen"}
         list[#list + 1] = {name = "log", job = 0, title = "Protokoll"}
     elseif c.job and c.job.rights.lead then
-        list[2] = {name = "people", job = c.job.id, title = "Leute"}
-        list[3] = {name = "find", job = c.job.id, title = "Einstellen"}
-        list[4] = {name = "log", job = c.job.id, title = "Protokoll"}
+        list[#list + 1] = {name = "people", job = c.job.id, title = "Leute"}
+        list[#list + 1] = {name = "find", job = c.job.id, title = "Einstellen"}
+        list[#list + 1] = {name = "log", job = c.job.id, title = "Protokoll"}
     end
     return list
 end
@@ -39,6 +49,12 @@ local function open(c, tab)
     Stack.open(c, {name = tab.name, job = tab.job})
 end
 
+-- A page that names a right closes as soon as the rank loses it. Money only moves with the own rank, everything else the
+-- server team may look at.
+local function allowed(c, page)
+    return not page.right or Rows.may(c, page.job, page.right) or c.jobs.role == "admin" and page.name ~= "money"
+end
+
 local function context(view, hud, time)
     local c = hud:sheet("jobs")
     c.view, c.hud, c.time, c.jobs = view, hud, time, view.inbox.jobs
@@ -47,6 +63,7 @@ local function context(view, hud, time)
     c.tabs = tabs(c)
     c.tab = active(c, c.tabs)
     if not c.tab and c.tabs[1] then open(c, c.tabs[1]) c.tab = 1 end
+    while c.pages and not allowed(c, c.pages[#c.pages]) and Stack.back(c) do end
     c.page = c.pages and c.pages[#c.pages]
     return c
 end
