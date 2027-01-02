@@ -18,24 +18,12 @@ local function recess(body, m, lower, upper, side, steps)
     for _, y in ipairs(m.ribs or {}) do Ends.rib(body, 1, m.reach, y, 0.0035, m.depth, rib) end
 end
 
--- A raised glass in pieces that follow the bend of the tail.
-local function band(body, corners, color, depth)
-    local a, b, c, d = unpack(corners)
-    local function along(p, q, t) return {p[1] + (q[1]-p[1])*t, p[2] + (q[2]-p[2])*t} end
-    local count = body:steps(math.ceil((b[1]-a[1])/0.1), 2)
-    for i = 1, count do
-        local t, u = (i-1)/count, i/count
-        Ends.lens(body, 1, {along(a, b, t), along(a, b, u), along(d, c, u), along(d, c, t)}, 0.006, color, depth)
-    end
-end
-
 -- A "lid" carries the red light on to the middle of the car.
 local function lamps(body, depth)
     local s = body.shape.taillamp
-    for _, lens in ipairs({{s.red, red}, {s.amber, s.smoked and smoke or amber}, {s.white, white}}) do
-        Ends.lens(body, 1, lens[1], 0.006, lens[2], depth)
+    for _, lens in ipairs({{s.red, red}, {s.amber, s.smoked and smoke or amber}, {s.white, white}, s.lid and {s.lid, red}}) do
+        Ends.lens(body, 1, lens[1], 0.006, lens[2], depth, s.lid and 0.08)
     end
-    if s.lid then band(body, s.lid, red, depth) end
 end
 
 -- The roof of the diffuser at a part of its length, as Y and Z.

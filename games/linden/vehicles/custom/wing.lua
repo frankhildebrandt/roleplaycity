@@ -106,4 +106,7 @@ function Wing.race(g, mount, level, tint, hatch, swan)
     hold(g, 0.42*half, y, z, high + sag(0.42), back, mount.bed or 0.05, chord)
 end
 
+-- The factory wing of a model is made of the same pieces, see factorywing.lua.
+Wing.ring, Wing.span, Wing.raced, Wing.plain = ring, span, raced, plain
+
 return Wing
