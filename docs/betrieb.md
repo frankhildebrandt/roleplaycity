@@ -101,7 +101,7 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM mail_accounts WHERE number IN (SELECT number FROM phones WHERE figure ~ '^PSEUDONYM:')"
 ```
 
-Nach einem Neuanfang ordnet die Datenbank die alte Nummer und Mailadresse niemandem mehr zu. Wer dann noch Kopien bei anderen löschen lassen möchte, muss beides nennen:
+Nach einem Neuanfang ordnet die Datenbank die alte Nummer und Mailadresse niemandem mehr zu. Wer dann noch Kopien bei anderen löschen lassen möchte, muss beides nennen. Die Adresse steht in der Datenbank ohne `@packetrow.klint`:
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM messages WHERE peer = ALTE_NUMMER"
