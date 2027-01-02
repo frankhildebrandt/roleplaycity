@@ -35,9 +35,25 @@ beleuchtetes Glas. `klint_homes.pictures` vergleicht jede gemalte Scheibe mit de
 
 Scheiben ab 2,30 Metern Höhe bekommen schlanke Metallrahmen, ab 2,60 Metern Breite zusätzlich einen Mittelstoß wie
 bei einer Schiebetür (`slimShare` in [sashes.glsl](../shaders/sashes.glsl)). Bei Tag ist der Raum dahinter deutlich
-dunkler als die Straße. Das Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten zeigt
-das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
-zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)). Gut ein Viertel der Wohnungen hat durchscheinende Vorhänge.
+dunkler als die Straße. Geschosshohes Glas spiegelt schon bei geradem Blick ein Fünftel, flach gesehen fast alles. Unten
+zeigt das Spiegelbild eine ausgefranste Reihe aus Bäumen und Häusern, darüber den Himmel. Über 25 Metern Höhe tritt sie
+zurück (`outlook` in [glass.glsl](../shaders/glass.glsl)).
+
+## Fenster am Tag
+
+Jedes Zimmer bekommt aus seiner Nummer eigene Vorhänge, Rollos oder Jalousien
+([blinds.glsl](../shaders/blinds.glsl)). Sie hängen verschieden tief, sind meist weiß oder creme, seltener grau, aus Holz
+oder farbig, und ein Teil hängt schief. Einige Fenster bleiben ohne Behang, wenige sind unten mit Papier beklebt. Die
+Sonne trifft den Behang fast ungeschwächt, das Zimmer dahinter wird mit der Tiefe schnell dunkel.
+
+Auf einer Büroetage hängen die Jalousien auf einer Höhe, nur etwa jedes fünfte Büro weicht ab. Die Höhe steht in den fünf
+Farbstufen aus [window_rooms.lua](../games/linden/klint/window_rooms.lua): Alle Büros einer Reihe übernehmen die Stufe
+des ersten. Schlichtes Glas in der Ferne hat keine Zimmer. Dort stehen ab 90 Metern die helleren Glasfarben für
+geschlossene Rollos, damit eine Wand so ungleichmäßig bleibt wie aus der Nähe.
+
+Niedrigere Fenster spiegeln je nach Zimmer 9 bis 17 Prozent, manche Scheiben sind leicht wellig oder haben Staub am Rand.
+In Klint steht im Spiegelbild eine gedachte Häuserreihe 22 Meter gegenüber (`streetOutlook`). Untere Fenster zeigen
+deshalb deren dunkle Front, obere den Himmel. Was die Kamera wirklich sieht, ersetzt sie bis 60 Meter Entfernung.
 
 ## Mittlere Entfernung
 
@@ -105,8 +121,7 @@ Aufgabe.
   auch in [casing.glsl](../shaders/casing.glsl) und [lit_windows.cpp](../native/graphics/lit_windows.cpp).
 - Jeder Bildpunkt bekommt genau den Anteil Holz, den er überdeckt. Dünne Sprossen werden in der Ferne
   blasser und flimmern nicht.
-- Jede sechste Wohnung hat ein halb geschlossenes Rollo, einige haben zugezogene Gardinen. Das entscheidet
-  die Zimmernummer, alle Spieler sehen dasselbe. Jede Scheibe hängt außerdem ein wenig schief und spiegelt
+- Rollos und Gardinen entscheidet die Zimmernummer, alle Spieler sehen dasselbe. Jede Scheibe hängt außerdem ein wenig schief und spiegelt
   dadurch einen anderen Teil des Himmels.
 - Häuser mit eigenen Rahmen, etwa in Klint und an Kontoren, lassen `Materials.framed` weg. Gardinen, Rollos
   und die verschiedenen Spiegelungen bekommen sie trotzdem.
