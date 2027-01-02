@@ -1,14 +1,14 @@
 local Plan = require("games.linden.klint.plan")
 local Frame = require("games.linden.scenery.city.frame")
 local Markings = require("games.linden.klint.markings")
-local Paint = require("games.linden.scenery.traces.paint")
+local Line = require("games.linden.klint.lanes.line")
 local M = require("games.linden.scenery.materials")
 local Truss = require("games.linden.klint.truss")
 local Aged = require("games.linden.klint.expressway.retaining.paint")
 local half = require("games.linden.klint.lanes.profile").road
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
-local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
+local road = require("games.linden.klint.sidewalk").asphalt
 local horizon = {x=0, z=0}
 local footing = {w=6,d=4.2}
 local path,rail,tower = half+1,half+1.64,half+2.6
@@ -133,8 +133,8 @@ function Bridges.draw(g, cell, detail)
         end
         if detail < 3 then
             local a,b = math.max(-82,offset-24),math.min(82,offset+24)
-            Paint.sheet(k,(a+b)/2,0.045,0.16*s,b-a,0.1,paint)
-            Paint.sheet(k,(a+b)/2,0.045,(half-0.52)*s,b-a,0.1,M.chalk+0xbdb9ad)
+            Line.draw(k,a,b,0.045,0.16*s,Line.yellow,"avenue",s==1 and -0.16 or -Line.rim,s==1 and Line.rim or 0.16)
+            Line.draw(k,a,b,0.045,(half-0.52)*s,Line.white,"avenue",-Line.rim,Line.rim)
         end
     end
 end

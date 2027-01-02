@@ -261,9 +261,8 @@ void main() {
         // Keep the bond continuous across the different slopes of adjoining terrain triangles.
         coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
         paving = 1.0;
-    } else if (tagged(0x1f)) {
-        float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
-        base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
+    } else if (tagged(0x1f) && !isLine()) {
+        markings(base, finish);
         paving = 1.0;
     } else if (tagged(WOOL) || tagged(VELVET)) {
         Woven cloth = woven(tag(), base, n, v);
@@ -275,7 +274,7 @@ void main() {
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     vec2 around = surroundings(facet);
     float rainExposure = 1.0 - around.y;
-    bool road = tagged(0x10) || tagged(0x14);
+    bool road = tagged(0x10) || tagged(0x14) || isLine();
     if (road) {
         float wet = weather.w * (1.0 - cold()) * rainExposure;
         if (!submerged() && n.y > 0.72) reliefWater = wet;
