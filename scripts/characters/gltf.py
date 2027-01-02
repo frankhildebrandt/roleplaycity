@@ -18,7 +18,10 @@ def normals(positions, triangles):
 
 
 class Wardrobe:
+    """Collect skinned parts. With "compact", a target that moves most vertices is stored whole, without an index list."""
+
     def __init__(self, joints):
+        self.compact = False
         self.binary = bytearray()
         self.document = {
             "asset": {"version": "2.0", "generator": "RoleplayCity", "copyright": "CC0 MakeHuman"},
@@ -56,7 +59,9 @@ class Wardrobe:
         if sparse:
             active = np.where(np.max(np.abs(data), axis=1) > 1e-7)[0]
             data[np.max(np.abs(data), axis=1) <= 1e-7] = 0
-            if len(active):
+            if self.compact and data[active].nbytes + 2 * len(active) > data.nbytes:
+                item["bufferView"] = self.view(data)
+            elif len(active):
                 item["sparse"] = {"count": len(active),
                                   "indices": {"bufferView": self.view(active.astype("<u2")), "componentType": 5123},
                                   "values": {"bufferView": self.view(data[active])}}

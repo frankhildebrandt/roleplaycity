@@ -183,4 +183,5 @@ def generate(folder):
                 paint.putpixel((left + x, top + y), tuple(round(min(255, max(0, c))) for c in colour))
                 finish.putpixel((left + x, top + y), (255, round(min(255, max(0, rough))), 0))
     for name, sheet, colours in ((NAME, paint, 192), (NAME + "_glanz", finish.reduce(2), 24)):
-        sheet.quantize(colours, kmeans=2, dither=Image.Dither.NONE).save(folder / (name + ".png"))
+        reduced = sheet.quantize(colours, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE)
+        reduced.save(folder / (name + ".png"))

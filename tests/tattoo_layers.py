@@ -34,8 +34,8 @@ class Part:
         assert np.allclose(weights.sum(axis=1), 1) and joints.max() < len(library.joints)
         targets = dict(zip(mesh["extras"]["targetNames"], part["targets"], strict=True))
         names = ("build-decr", "build-incr", "fitness-decr", "fitness-incr")
-        self.offsets = [library.read(targets[key]["POSITION"]) if key in targets else np.zeros_like(self.points)
-                        for key in names]
+        self.offsets = [library.read(targets[key]["POSITION"]).reshape(-1, 3) if key in targets
+                        else np.zeros_like(self.points) for key in names]
         self.keys = np.column_stack((self.points, joints, weights, *self.offsets))
 
     def corners(self):

@@ -29,7 +29,8 @@ def zinc(rng):
     matt = 6*clouds + 7*bloom + 3*streaks - 10*(bloom < -.84)
     tone = values + np.where(v < 64, turn+3*clouds, matt)
     rgb = tone[..., None] + [-7, 6, 8]
-    outside = Image.fromarray(rgb.clip(0, 255).astype("uint8")).quantize(32, dither=Image.Dither.NONE)
+    outside = Image.fromarray(rgb.clip(0, 255).astype("uint8")).quantize(
+        32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     sheet = outside.convert("RGB")
     inside = values[:40]+np.rint(.86*clouds[:40])
     sheet.paste(Image.fromarray((inside[..., None]+[-7, 6, 8]).astype("uint8")))
@@ -44,7 +45,7 @@ def hickory(rng):
     tone -= 35*np.exp(-((u-331)/29)**2) + 22*np.exp(-((u-9)/22)**2)
     tone += 12*np.exp(-((u-96)/43)**2)
     rgb = [174, 108, 57]+tone[..., None]*[1, .84, .64]
-    return Image.fromarray(rgb.astype("uint8")).quantize(32, dither=Image.Dither.NONE)
+    return Image.fromarray(rgb.astype("uint8")).quantize(32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
 
 
 @lru_cache
@@ -62,7 +63,7 @@ def sheets():
     coat.rectangle((46, 208, 145, 279), Finish(.39).packed)
     scale = 9*grain(rng, (60, 384), 4) + 4*grain(rng, (60, 384), 2)
     forged = [92, 106, 111] + scale[..., None]
-    image.paste(Image.fromarray(forged.astype("uint8")).quantize(16), (0, 280))
+    image.paste(Image.fromarray(forged.astype("uint8")).quantize(16, method=Image.Quantize.MEDIANCUT), (0, 280))
     for lo, hi, count in ((43, 66, 81), (71, 201, 75), (284, 335, 92)):
         for _ in range(count):
             u, v = rng.integers(0, 372), rng.integers(lo, hi)
@@ -81,7 +82,7 @@ def sheets():
     patina = grain(rng, (24, 144), 4)
     copper = [183, 97, 54]+patina[..., None]*[12, 8, 5]
     copper[patina < -1.61] = (87, 119, 105)
-    image.paste(Image.fromarray(copper.astype("uint8")).quantize(24), (240, 376))
+    image.paste(Image.fromarray(copper.astype("uint8")).quantize(24, method=Image.Quantize.MEDIANCUT), (240, 376))
     coat.rectangle((240, 376, 383, 399), PAINT[COPPER].packed)
     return image, orm
 

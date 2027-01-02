@@ -18,6 +18,7 @@ LIBRARIES = {"tops": shirts, "coats": uniforms, "coveralls": overall, "dresses":
 def bake(body, height, output, family):
     """Keep the original bind pose in each independently loaded library."""
     model = Model(body, height)
+    model.library.compact = True
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     LIBRARIES[family].bake(model)
     pack(model.library)

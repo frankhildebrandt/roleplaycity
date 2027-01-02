@@ -29,7 +29,7 @@ def weather(image):
     for _ in range(w):
         x, y = rng.randrange(w), rng.randrange(h)
         draw.line((x, y, x+rng.randrange(1, 13), y+rng.randrange(-1, 2)), (207, 183, 142, 65))
-    return image.quantize(64)
+    return image.quantize(64, method=Image.Quantize.MEDIANCUT)
 
 
 def fish(d, x, y):
@@ -123,7 +123,7 @@ def dial():
     lettering(d, 128, 183, "kg", 27, TEAL)
     d.line((128, 128, 158, 33), RED, 5)
     d.ellipse((118, 118, 138, 138), INK)
-    return image.quantize(32)
+    return image.quantize(32, method=Image.Quantize.MEDIANCUT)
 
 
 @lru_cache

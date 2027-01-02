@@ -15,3 +15,6 @@
 • Die Häuser haben neue Fassaden mit Naturstein, Ziegeln, Simsen und Balkonen. Hinter den Fenstern seht ihr Zimmer mit Jalousien und Vorhängen.
 • Straßen zeigen Fahrspuren, Risse und Flicken. Bei Regen läuft das Wasser am Bordstein zu den Gullys.
 • Bäume haben lockere Kronen und mehr Arten, darunter Platanen und Ginkgos.
+
+**Technik**
+• Das Spiel läuft stabiler.

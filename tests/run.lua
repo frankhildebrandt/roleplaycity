@@ -11,7 +11,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "doors", "profiles", "faults", "fuzz_client", "fuzz_server", "fuzz_spots", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "baudi_fracht", "baudi_loescher",
                 "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "crash_report", "hair", "hair_rest", "hair_picker", "beards", "body_hair",
-                "hair_motion", "wetness", "prop_catalog", "gestures", "gesture_switches", "dances", "dancing", "dancing_network", "pole_dance",
+                "hair_motion", "wetness", "prop_catalog", "gestures", "gesture_switches", "gesture_hitch", "dances", "dancing", "dancing_network", "pole_dance",
                 "utility", "transit", "transit_hull", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage", "tuning_setting", "tuning_shop", "jobs",
                 "vehicle_power", "suspension", "coachwork", "makers", "vehicle_damage", "instruments", "stations",
                 "maintenance",
