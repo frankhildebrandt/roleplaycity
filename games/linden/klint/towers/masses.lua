@@ -51,8 +51,12 @@ function Masses.twin(w,d,low,top,turn)
     }
 end
 
-function Masses.chamfered(w,d,low,top)
-    return {{plan=Plan.chamfer(w-math.min(4,w*0.12),d-math.min(3,d*0.1),math.min(5,w*0.2)),low=low,high=top}}
+-- Wide towers fold their corners further back in the upper half. Slim ones keep one shape.
+function Masses.chamfered(w,d,low,top,turn)
+    local u,v,cut = w-math.min(4,w*0.12),d-math.min(3,d*0.1),math.min(4,w*0.2)
+    if w<20 then return {{plan=Plan.chamfer(u,v,cut),low=low,high=top}} end
+    local middle = low+(top-low)*(0.45+0.2*turn)
+    return {{plan=Plan.chamfer(u,v,cut),low=low,high=middle},{plan=Plan.chamfer(u,v,2.1*cut),low=middle,high=top}}
 end
 
 function Masses.round(w,d,low,top)

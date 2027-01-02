@@ -5,8 +5,9 @@ float lane() {
         float road = smoothstep(-1.85, -1.23, secondary.y);
         return mix(0.25, mix(0.50, 1.0, wheel), road) * (1.0 - smoothstep(-0.35, 0.0, uv.x));
     }
-    if (tagged(0x1f)) return 0.55;
+    if (tagged(0x1f)) return isLine() ? 0.5 : 0.55;
     if (!tagged(0x14) || tint.r >= 0.6) return 0.0;
+    if (cityRoad()) return 0.5;
     float track = abs(abs(mod(position.z + 11.5, 48.0) - 24.0) - 1.56);
     return mix(0.50, 1.0, smoothstep(0.27, 0.36, tint.r) * (1.0 - smoothstep(0.20, 0.62, abs(track - 0.76))));
 }

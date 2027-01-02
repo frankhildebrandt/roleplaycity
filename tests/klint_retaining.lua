@@ -156,12 +156,16 @@ function mesh:triangle(x,y,z,u,v,w,a,b,c,color)
     end
 end
 
+local function roadLine(color)
+    return color[1]>=M.chalk and color[1]<M.chalk+0x1000000
+end
+
 -- Measure the complete junction, including the two exposed bevel flats of the support.
 local function corner(detail)
     local g = {box=mesh.box,tube=mesh.tube,vertexColors=mesh.vertexColors,count=0,marks=0}
     function g:triangle(x,y,z,u,v,w,a,b,c,color)
         self.count = self.count+1
-        if type(color)~="table" or x+1008>994 or min(y,v,b)>0.5 then return end
+        if type(color)~="table" or roadLine(color) or x+1008>994 or min(y,v,b)>0.5 then return end
         self.marks = self.marks+1
         local function point(x,y,z)
             local side = abs(x-991.7105)<1e-6 and abs(z-11856)<0.54

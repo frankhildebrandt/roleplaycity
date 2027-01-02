@@ -2,15 +2,16 @@
 
 float rainfall();
 bool tagged(int value);
+bool isLine();
 
 struct WetPatch {
     float darkening, film, pool;
 };
 
 // Street markings have their own tag. On terrain the pale paint is part of the asphalt.
-float roadPaint(vec3 color, float road) {
-    if (tagged(0x1f)) return 1.0;
-    return tagged(0x10) ? road * smoothstep(0.18, 0.42, luma(color)) : 0.0;
+float paleMarking(vec3 color, float road) {
+    if (tagged(0x1f) && !isLine()) return 1.0;
+    return tagged(0x10) || tagged(0x1f) ? road * smoothstep(0.18, 0.42, luma(color)) : 0.0;
 }
 
 // The geometric grade and the same wheel paths as the snow determine drainage.
@@ -31,7 +32,7 @@ WetPatch wetPatch(vec3 color, float soak, float pixel, float path) {
     float rim = smoothstep(-0.11 - water.edge, water.edge, water.line + 0.13 * pores) * damp;
     float pool = water.pool * flatness;
 
-    float absorb = 1.0 - 0.60 * roadPaint(color, road);
+    float absorb = 1.0 - 0.60 * paleMarking(color, road);
     float darkening = 0.14 * soak + (0.23 + 0.07 * road) * damp + 0.13 * rim;
     float rain = rainfall() * (1.0 - cold()) * smoothstep(0.30, 0.50, path);
     float film = mix(0.11 * damp * damp + 0.17 * rim * flatness, 0.96, pool);

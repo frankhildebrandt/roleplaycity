@@ -204,7 +204,7 @@ Mit **O → Effekte → Bestoßene Kanten** sind Kanten aus Stein, Ziegel und Pu
 
 [chipped.fs](../shaders/chipped.fs) sucht im Tiefenbild die nächste Kante, an der sich eine Fläche vom Betrachter wegdreht oder endet. An einer Ecke übernimmt der Shader Licht von der Nachbarfläche nur bei ähnlicher Farbe und Bruchneigung. Das Muster bleibt beim Vorbeigehen am selben Ort. Ab 16 m läuft der Effekt aus, nach 26 m endet er. [Kanten und Bodenkontakt](kantenkontakte.md) erklärt auch, wie der Kontaktschatten auf schrägen Flächen bleibt.
 
-Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
+Wie leicht ein Material bricht, steht in [brittle.glsl](../shaders/brittle.glsl): Beton und Fels am leichtesten, dann Ziegel, Putz, Dachziegel und Holz. Werkstein an Außenwänden (`Materials.exterior`) bricht nur ein Drittel so stark wie Gehwegplatten. Lack, Glas, Blätter und GLB-Modelle bleiben heil. Ein Bauteil aus Stein braucht deshalb ein Material und nicht nur eine Farbe:
 
 ```lua
 g:box(0, 2, 0, 0.5, 4, 0.5, Materials.concrete + 0xf1dfbc)
@@ -240,7 +240,7 @@ Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es besc
 
 ## Glanz und Materialkarten
 
-Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Im Asphalt liegt Splitt in drei Größen verstreut im Bindemittel ([recipes_street.glsl](../shaders/recipes_street.glsl)). Lückenlos aneinanderstoßende Körner sähen aus wie Pflaster. Trocken tritt das Korn etwas stärker hervor und glänzt nur schwach im flachen Gegenlicht ([landscape.glsl](../shaders/landscape.glsl), `dryGrain`), Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
+Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Im Asphalt liegt Splitt in drei Größen verstreut im Bindemittel ([recipes_street.glsl](../shaders/recipes_street.glsl)). Lückenlos aneinanderstoßende Körner sähen aus wie Pflaster, Wolken im Farbton wie Teppich. Große Unterschiede kommen deshalb aus dem [Querschnitt der Straße](strassen.md#fahrbahnen-in-klint). Trocken tritt das Korn etwas stärker hervor und glänzt nur schwach im flachen Gegenlicht ([asphalt.glsl](../shaders/asphalt.glsl), `dryGrain`), Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
 
 Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. Mit **O → Licht → Oberflächenglanz** zeigen polierte Metalle den Glanz der Umgebung. Mit HDR und **Glas und Lack spiegeln** können auch Gegenstände im sichtbaren Bild erscheinen. Außerhalb des Bilds nähert der Shader die Umgebung anhand von Licht und Blickrichtung an. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
 

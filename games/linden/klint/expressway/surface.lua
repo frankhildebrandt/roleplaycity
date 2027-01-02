@@ -3,7 +3,9 @@ local M = require("games.linden.scenery.materials")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local iron, concrete = M.iron+0x3e4444, M.concrete+0x79776d
-local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+local Line = require("games.linden.klint.lanes.line")
+local road, stripe, yellow = M.road+0x4f4e4c, Line.white, Line.yellow
+local rim = Line.rim
 
 -- Extrude a trapezoid between vertical end faces. All ramp joints meet on the same station.
 local function cast(k,height,a,b,z,base,top,w,d,color,wall)
@@ -27,11 +29,12 @@ local function cast(k,height,a,b,z,base,top,w,d,color,wall)
     k:tri(b,q,l, b,v,n, b,q,r, color)
 end
 
-local function mark(k,height,a,b,z,d,color)
+local function mark(k,height,a,b,z,paint)
     local p,q = height(a)+0.061,height(b)+0.061
-    local l,r = z-d/2,z+d/2
-    k:tri(a,p,l, a,p,r, b,q,r, color)
-    k:tri(a,p,l, b,q,r, b,q,l, color)
+    local l,r = z-rim,z+rim
+    local one,two = Line.tints(k,paint,"highway",-rim,rim)
+    k:tri(a,p,l, a,p,r, b,q,r, one)
+    k:tri(a,p,l, b,q,r, b,q,l, two)
 end
 
 local function barrier(k,height,a,b,z)
@@ -51,16 +54,16 @@ local function barrier(k,height,a,b,z)
 end
 
 local function lane(k,height,a,b,s,junction)
-    mark(k,height,a,b,s*0.49,0.125,yellow)
+    mark(k,height,a,b,s*0.49,yellow)
     if junction then
         for x=math.floor(a/4)*4,b,4 do
-            if x+2>a and x<b then mark(k,height,math.max(a,x),math.min(b,x+2),s*Deck.stripe,0.19,stripe) end
+            if x+2>a and x<b then mark(k,height,math.max(a,x),math.min(b,x+2),s*Deck.stripe,stripe) end
         end
     else
-        mark(k,height,a,b,s*Deck.stripe,0.138,stripe)
+        mark(k,height,a,b,s*Deck.stripe,stripe)
     end
     for x = math.floor(a/12)*12,b-1,12 do
-        if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*Deck.lane,0.147,stripe) end
+        if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*Deck.lane,stripe) end
     end
     if k.detail > 0 or height(a) ~= height(b) then return end
     local x = (a+b)/2

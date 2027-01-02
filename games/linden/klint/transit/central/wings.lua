@@ -1,11 +1,14 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Weather = require("games.linden.klint.civic.weather")
 local top = require("games.linden.klint.rooftops")
 local iron, zinc = M.iron+0x303636, M.iron+0x797970
 local stone, sill = M.exterior(M.concrete)+0x70695e, M.concrete+0x998e7a
 local pane, room = M.glass+0x364448, M.lit+0x64584a
 local slate, green = M.roof+0x444541, M.iron+0x31524d
-local walls = {M.salt+0x674137,M.exterior(M.brick)+0x74493c,stone}
+-- The middle house wears steel panels that were enamelled once. Rust follows their joints.
+local enamel,rust = M.iron+0x8b968a,M.iron+0x7b4b30
+local walls = {M.salt+0x674137,enamel,stone}
 
 local function tank(k)
     local sides = k.detail == 0 and 24 or 12
@@ -55,9 +58,19 @@ local function shopfront(k,w,step,count)
     k:box(0,0.44,0.07,w-0.28,0.72,0.22,stone)
 end
 
+local function panels(k,w,n,step,count)
+    for i=0,count do Paint.face(k,(i-count/2)*step,4.2+1.6*n,0.012,0.07,3.2*n-0.3,iron) end
+    for i=1,n do
+        local y = 4.34+i*3.2-0.45
+        Paint.face(k,0,y,0.014,w,0.05,iron)
+        Weather.runs(k,0,y-0.02,0.018,w-0.3,count*2,1.5,i*3+math.floor(w),rust,enamel)
+    end
+end
+
 local function facade(k,w,n,seed)
     local count = math.floor(w/2.63)
     local step = (w-1.42)/count
+    if seed==2 and k.detail<2 then panels(k,w,n,step,count) end
     for i = 1,n do
         local y = 5.94+(i-1)*3.2
         for j = 1,count do
@@ -67,7 +80,7 @@ local function facade(k,w,n,seed)
             Paint.face(k,x,y,0.064,1.31,1.86,color)
             if k.detail < 2 then k:box(x,y-1.08,0.09,1.79,0.128,0.26,sill)
             else Paint.face(k,x,y-1.08,0.1,1.79,0.128,sill) end
-            Paint.face(k,x,y+0.14,0.076,1.42,0.096,iron)
+            if k.detail<2 then Paint.face(k,x,y+0.14,0.076,1.42,0.096,iron) end
             if seed == 2 then Paint.face(k,x,y,0.078,0.069,1.94,iron) end
         end
     end

@@ -10,7 +10,7 @@ local Plan = require("games.linden.klint.plan")
 local Forecourt = require("games.linden.klint.transit.forecourt")
 local Flanks = require("games.linden.klint.flanks")
 local stations = require("games.linden.klint.rental.stations")
-local Walk = {road=0.03, asphalt=M.road+0x38393a}
+local Walk = {road=0.03, asphalt=M.road+0x5f5d5a}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
 local gutter = M.asphalt+0x26292a
 local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
