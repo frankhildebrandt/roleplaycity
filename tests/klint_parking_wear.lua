@@ -99,5 +99,5 @@ for _,site in ipairs(Sites) do
     assert(ends==8*((site.floors or 1)-1))
     worn,total,lips = worn+count,total+#mesh.stops,lips+ends
 end
-assert(total==174)
+assert(total==191)
 print(("Klint parking · %d tyre paths across ramp lips, %d of %d stops worn"):format(lips,worn,total))

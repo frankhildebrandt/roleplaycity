@@ -55,6 +55,8 @@ Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notau
 
 Die oberste Ebene des Krankenhauses gehört dem Personal: Medikamentenlager, Labor, Besprechung, Büros, Umkleide, Pausenraum und Bereitschaftszimmer mit vier Betten. Treppen und Aufzug enden dort in Vorräumen. Die roten Türen dahinter öffnen in beide Richtungen nur Leute aus einem Klinikberuf mit dem Recht `doors`, auch außer Dienst, und das Serverteam. Wer mitgenommen wird, geht durch die offene Tür, danach fällt sie zu. Ist niemand online, der öffnen darf, lassen sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/hospital/clearance.lua).
 
+Die **Old Town Hall** in 26 Blackwater Boulevard ist das Rathaus für den Support und die Projektleitung. Auf der Karte steht sie unter Gebäude. Im Erdgeschoss ist alles öffentlich: Empfang, Wartebereich mit zwölf Plätzen, fünf Gesprächsräume, zwei WCs und der Versammlungssaal mit Bühne und 40 Plätzen. Neben der Treppe zum Eingang führt eine Rampe hinauf, drinnen fährt ein Aufzug. Das Obergeschoss gehört dem Team: Großraumbüro, Besprechung, zwei Büros der Projektleitung, Aktenraum und Küche. Die Tür im oberen Vorraum öffnet nur das Serverteam, auch hier gehen Mitgenommene durch die offene Tür. Ist niemand vom Team online, lässt sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/townhall/clearance.lua). Westlich am Haus liegen 17 Stellplätze, zwei breite am Fußweg zum Eingang.
+
 St. Ansgar steht in 35 East Cut Avenue, die Ashbank Mosque in 31 Civic Avenue und die Blackwater Synagogue in 15 Blackwater Boulevard.
 
 ## Hotels und Parken
@@ -67,4 +69,4 @@ Der Aufzug verbindet jede Lobby mit sechs begehbaren Gästeetagen. Der Client ze
 | The Ravel | 18 Ravenmere Drive | 29 bis 34 | 10 |
 | Hotel Vesper | 10 Pilot Avenue | 36 bis 41 | 8 |
 
-In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Der Beach Club Saltlight hat 20 eigene. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.
+In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sieben offenen Parkplätzen sind es zusammen 191 Stellplätze. Der Beach Club Saltlight hat 20 eigene. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.

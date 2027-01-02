@@ -7,12 +7,14 @@ local garages = require("games.linden.klint.parking.sites")
 local bounds = require("games.linden.klint.plan").bounds
 local police = require("games.linden.klint.kcpd.site")
 local hospital = require("games.linden.klint.hospital.site")
+local townhall = require("games.linden.klint.townhall.site")
 local abs = math.abs
 
--- Yards, car parks and the hospital took the place of these houses.
+-- Yards, car parks, the hospital and the Old Town Hall took the place of these houses.
 local yards = {Motors,Parking,hospital}
 local function cleared(b)
     for _,plot in ipairs(yards) do if plot.replace(b) then return true end end
+    return b.address==townhall.house.address
 end
 
 local function box(name,x1,x2,z1,z2)
@@ -24,7 +26,8 @@ end
 local function rooms(houses)
     local list = {
         {name="KCPD",inside=function(x,z,y) return police.inside(x,z) and z>police.z+3 and y<police.heights[2] end},
-        {name="hospital",inside=hospital.inside}, box("airport",48,120,13056,13104), box("bus workshop",996,1018,12096,12144),
+        {name="hospital",inside=hospital.inside}, {name="Old Town Hall",inside=townhall.inside},
+        box("airport",48,120,13056,13104), box("bus workshop",996,1018,12096,12144),
     }
     for _,b in ipairs(houses) do
         if not cleared(b) then list[#list+1] = box(b.address,b.x-b.w/2+1.1,b.x+b.w/2-1.1,b.z-b.d/2+1.1,b.z+b.d/2-1.1) end

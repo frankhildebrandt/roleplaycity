@@ -83,6 +83,8 @@ for _, site in ipairs(require("games.linden.klint.clubs.venues")) do
     add(Plan.leisure, site)
 end
 
+stop(Plan.buildings, "klintoldhall", "Old Town Hall", "Support und Projektleitung", 667, 12081.6, math.pi)
+
 function Plan.district(x, z)
     if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end
     if z > 12500 then
