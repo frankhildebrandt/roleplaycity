@@ -168,10 +168,12 @@ q.resetGranted = true
 q.economy.bank = 987654321
 sim.tick = sim.tick + 10
 f.inbox[2] = sim.game.inbox.new()
+local bookings = q.economy.revision
 assert(Characters.request(sim, q, "depart") == "departed")
 q = sim.players[2]
 assert(not q.created and not q.dead and not q.phone and Lineage.figure(q) == "Emil:1" and not q.resetUsed)
 assert(not Characters.packet(q, "ready"):find("West"))
+assert(q.economy.revision > bookings, "A sale before the death must still count as paid")
 sim.tick = sim.tick + 10
 assert(Characters.request(sim, q, "depart") == "denied")
 sim.tick = sim.tick + 10

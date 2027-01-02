@@ -82,6 +82,11 @@ function Save.former(data)
     return not (economy and economy:find(":B", 1, true)) and "2027.01.2" or nil
 end
 
+-- How often the economy in a record was booked, to compare it with a booking that a crash may have cut off.
+function Save.revision(data)
+    return tonumber((data:gsub("^linden8 %d ", ""):match("^linden7 %d (%d+):")))
+end
+
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 local function restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end

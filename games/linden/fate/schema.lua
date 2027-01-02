@@ -1,5 +1,5 @@
--- The ninth step of the database: who decided that a figure may die, who took that back, and who has died. An entry stays,
--- also when the figure or its number is gone.
+-- Who decided that a figure may die, who took that back, and who has died. An entry stays, also when the figure or its number
+-- is gone. An older server ignores this table.
 return [[
 CREATE TABLE fates (
     id bigint PRIMARY KEY,
