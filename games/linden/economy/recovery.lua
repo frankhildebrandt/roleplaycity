@@ -65,7 +65,7 @@ function Recovery.countdown(player)
     return ("econ sleep %d %d"):format(rest, math.max(0, Needs.recovery - faint.lying))
 end
 
--- Somebody who left while unconscious comes back to the same countdown. What caused it is forgotten.
+-- Somebody who left while unconscious comes back to the same countdown. An older profile does not tell what caused it.
 function Recovery.resume(player)
     local rest = player.economy.rest
     local served = rest > Needs.recovery

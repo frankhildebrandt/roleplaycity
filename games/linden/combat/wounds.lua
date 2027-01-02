@@ -33,8 +33,8 @@ function Wounds.cure(player)
     player.wounds, player.injury, player.remedy, player.relief = nil, nil, nil, nil
 end
 
--- Wounds live as long as the connection. Only the unconsciousness itself is part of the profile. Nothing heals while it
--- bleeds, a bandage and salve each add to the pace, and after a collapse the last part waits for the clinic for a while.
+-- Counts one second online, since nothing heals or bleeds while somebody is away. Nothing heals while it bleeds, a bandage
+-- and salve each add to the pace, and after a collapse the last part waits for the clinic for a while.
 function Wounds.heal(player)
     local wounds, injury = player.wounds, player.injury
     if not wounds then return end

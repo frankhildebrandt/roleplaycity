@@ -49,6 +49,7 @@ function Service.join(exchange, player)
     if not player.created then return end
     if player.closet then hang(exchange, player) end
     local e = player.economy
+    player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.rest > 0 then
         Recovery.resume(player)
         return exchange.send(player.id, Recovery.countdown(player))
@@ -147,7 +148,10 @@ local function consume(exchange, player, draft, good, status)
     local refusal = refuse(player, good)
     if refusal then return refusal end
     if not commit(exchange.sim, player, draft) then return "error" end
-    return good.care and status == "used" and Care.begin(player, good.care) or status
+    if not good.care or status ~= "used" then return status end
+    status = Care.begin(player, good.care)
+    if exchange.sim.profiles then exchange.sim.profiles:save(player) end
+    return status
 end
 
 -- Somebody has just finished an article. Only now it takes effect. If that fails they still have it.
@@ -289,11 +293,9 @@ function Service.step(exchange, player)
             exchange.send(player.id, "econ note " .. note)
         end)
     end
+    if transition == "awake" then Wounds.wake(player) end
     if transition then Recovery[transition](exchange, player, cause) end
-    if transition == "awake" then
-        Wounds.wake(player)
-        keys(exchange, player)
-    end
+    if transition == "awake" then keys(exchange, player) end
     Wounds.heal(player)
     player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.online >= Money.interval then salary(exchange, player) end

@@ -48,6 +48,8 @@ Ist jemand im Dienst, bleibst du bis zu **zehn Minuten** liegen, damit Hilfe kom
 
 Warst du durch Verletzungen bewusstlos, bist du danach noch **schwer verletzt** und kannst nur gehen. Ein Teil der Verletzung bleibt, bis die Klinik dich versorgt oder du ein verschriebenes [Antibiotikum](waffen.md#mittel-auf-rezept) nimmst, längstens 15 Minuten. Nach einer Überdosis oder Erschöpfung bleibt nichts zurück.
 
+Ausloggen hilft nicht und schadet nicht. Wunden, Blutung, Verband, Salbe, Schmerzmittel und die Ursache einer Bewusstlosigkeit bleiben, wie sie waren, auch nach einem Verbindungsabbruch oder Neustart des Servers. Die Zeit läuft erst weiter, wenn du wieder da bist.
+
 Hilfe holt ihr im Spiel selbst: Wer jemanden findet, ruft die [Hotline](jobs.md#hotline) an. Eine automatische Meldung an die Klinik gibt es bewusst nicht.
 
 ## Trage
@@ -83,7 +85,7 @@ Rollstuhl, Blutproben und entnommene Kugeln gibt es noch nicht. Die Klinik bezah
 
 - [measures.lua](../games/linden/aid/measures.lua) enthält Dauer, Material und Berechtigung jeder Maßnahme.
 - [Der Server](../games/linden/aid/init.lua) prüft bei Beginn und am Ende, ob die Maßnahme möglich ist, und währenddessen Abstand, Etage und Sichtlinie. Die Ursache und die Art der Wunden schickt er nur an die Klinik. Der [Hinweis auf dem Bildschirm](../games/linden/aid/prompt.lua) nutzt dieselbe [Reichweitenprüfung](../games/linden/aid/reach.lua).
-- Blutung, Verband und bleibende Verletzung stehen in [wounds.lua](../games/linden/combat/wounds.lua). Sie gelten wie der [Schaden](waffen.md#was-ein-treffer-bewirkt) bis zum Verlassen des Servers.
+- Blutung, Verband und bleibende Verletzung stehen in [wounds.lua](../games/linden/combat/wounds.lua). Zusammen mit dem [Schaden](waffen.md#was-ein-treffer-bewirkt), den Mitteln und der Ursache einer Bewusstlosigkeit schreibt [injuries.lua](../games/linden/combat/injuries.lua) sie ins Profil. Gesunde Figuren haben dort keine zusätzliche Zeile. Ältere Server können ein Profil mit dieser Zeile nicht laden.
 - Die Haltung beim Helfen nutzt im [Figurenzustand](../games/linden/posture.lua) zwei bisher freie Werte des Felds für Betten und Lasten. Ein Verband teilt sich dort das Zeichen mit dem [Rausch](rausch.md).
 - Die [Trage](../games/linden/aid/litter/init.lua) ist ein Bett auf Rädern. Liegen und Schieben belegen eigene [Nummern](../games/linden/aid/litter/numbers.lua) der vorhandenen Felder für Betten und Lasten, deshalb gelten alle Regeln dafür weiter. Ein [Datensatz](../games/linden/replication/stretchers.lua) geht nur bei Änderungen an die Clients. Wo die Trage gerade rollt, [berechnet](../games/linden/aid/litter/track.lua) jeder selbst.
 - Karosserie, Krankenraum und Lichter stehen unter [transit/ambulance](../games/linden/vehicles/transit/ambulance/init.lua). Fahrgestell und Fahrerhaus teilt sich der Wagen mit dem [Boddengut 72](fahrzeuge-gewerbe.md).

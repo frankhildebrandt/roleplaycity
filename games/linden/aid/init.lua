@@ -159,8 +159,8 @@ end
 local function wake(exchange, patient)
     patient.economy.rest = 0
     Needs.refresh(patient.economy)
-    Recovery.awake(exchange, patient)
     Wounds.wake(patient)
+    Recovery.awake(exchange, patient)
     service().keys(exchange, patient)
 end
 
@@ -180,7 +180,6 @@ function effects.detox(exchange, patient)
     e.effect, e.remaining, e.risk = nil, 0, 0
     if unconscious(patient) then return wake(exchange, patient) end
     e.revision = Record.next(e)
-    if exchange.sim.profiles then exchange.sim.profiles:save(patient) end
     service().keys(exchange, patient)
 end
 
@@ -231,6 +230,7 @@ local function complete(exchange, player, care)
     if effect then
         local Influence = require("games.linden.influence")
         patient.state.influence = Wounds.visible(patient) or Influence.visible(patient.economy)
+        if exchange.sim.profiles then exchange.sim.profiles:save(patient) end
     end
     exchange.send(player.id, "aid done " .. measure.id)
     if patient == player then return end

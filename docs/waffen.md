@@ -31,7 +31,7 @@ Die Figur zuckt zusammen und ein eigener Schlag bricht ab, solange er noch nicht
 | ab 60 | Schwer verletzt. Sie kann nur noch gehen. |
 | 100 | Bewusstlos, meist für **zwei Minuten Onlinezeit**. Ist die Klinik im Dienst, [länger](erste-hilfe.md#bewusstlos). |
 
-Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen gelten bis zum Verlassen des Servers. Die Bewusstlosigkeit steht im Profil und läuft nach dem Wiederbeitritt weiter.
+Niemand stirbt, und Geld, Kleidung und Gegenstände bleiben bei der Figur, solange die Polizei sie nicht sicherstellt. Wer bewusstlos am Boden liegt, taucht oder im Auto sitzt, wird nicht getroffen. Verletzungen und Bewusstlosigkeit stehen im Profil und gehen nach dem Wiederbeitritt genau dort weiter, wo sie aufgehört haben.
 
 ## Verletzungen versorgen
 
@@ -46,7 +46,7 @@ Die **Wundsalbe** (11,50 €) benutzt du im Inventar oder über die Schnellleist
 | Verband oder Wundsalbe | 1 Punkt |
 | Verband und Wundsalbe | 1,5 Punkte |
 
-Auf eine blutende Wunde kannst du keine Salbe auftragen. Jeder neue Treffer beendet ihre Wirkung, Stiche und Schüsse öffnen auch den Verband. Solange eine Salbe wirkt, lässt sich keine zweite auftragen. Den Teil einer Verletzung, den nur die Klinik heilen kann, heilt auch die Salbe nicht. Kann sie nicht wirken, behältst du sie. Beim Verlassen des Servers endet die Wirkung zusammen mit der Verletzung.
+Auf eine blutende Wunde kannst du keine Salbe auftragen. Jeder neue Treffer beendet ihre Wirkung, Stiche und Schüsse öffnen auch den Verband. Solange eine Salbe wirkt, lässt sich keine zweite auftragen. Den Teil einer Verletzung, den nur die Klinik heilen kann, heilt auch die Salbe nicht. Kann sie nicht wirken, behältst du sie. Verlässt du den Server, wartet die Wirkung zusammen mit der Verletzung auf dich.
 
 ### Mittel auf Rezept
 
