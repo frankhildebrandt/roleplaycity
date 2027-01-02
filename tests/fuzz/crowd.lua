@@ -7,8 +7,9 @@ local Crowd = {size = 10}
 Crowd.__index = Crowd
 
 function Crowd.new(collector)
-    local self = setmetatable({collector = collector, inboxes = {}, profiles = {}, answers = 0}, Crowd)
-    local listen, host = net.listen, {disconnect = function() end, flush = function() end, poll = function() return "" end}
+    local self = setmetatable({collector = collector, inboxes = {}, profiles = {}, knocks = {}, answers = 0}, Crowd)
+    local listen, host = net.listen, {disconnect = function() end, flush = function() end}
+    function host.poll() return unpack(table.remove(self.knocks, 1) or {""}) end
     function host.send(_, id, _, _, data) self:answer(id, data) end
     net.listen = function() return host end
     self.server = Server.new(Game, {host = "127.0.0.1", port = 0, characters = true})
@@ -30,7 +31,8 @@ end
 -- Join and register like a new client.
 function Crowd:admit(id)
     self.inboxes[id] = Game.inbox.new()
-    self.server.pending[id] = {deadline = math.huge}
+    self.knocks[1] = {"connect", id}
+    self.server:poll(0)
     self.server:receive(id, Protocol.events, Protocol.join(Game, "Figur" .. id))
     local player = self.players[id]
     if player.created then return end

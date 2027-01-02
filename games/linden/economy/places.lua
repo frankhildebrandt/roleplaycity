@@ -21,7 +21,7 @@ counter("restaurant", -2.52, -2.04, "Empfang links", {"stew", "water", "coffee"}
 counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut", "deichgruen", "leuchtfeuer", "food"})
 counter("lindwurm", -4.35, -4.35, "Theke vor der Schubladenwand", {"bandage", "salve", "tablets", "antibiotic", "seeruh", "windstille", "tiefblau", "water"})
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
-counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
+counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide", "rope"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
 counter("krankenhaus", 0, -2.89, "Empfang · Sanitätsbedarf", {"bandage", "defi"})
 counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack", "shopping"})

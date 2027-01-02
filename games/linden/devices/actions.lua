@@ -6,6 +6,7 @@ local Field = require("games.linden.devices.field")
 local Garages = require("games.linden.ownership.garages")
 local Board = require("games.linden.errands.board")
 local Package = require("games.linden.packages.menu")
+local Request = require("games.linden.trade.prompt")
 local Actions = require("games.linden.devices.alerts")
 
 function Actions:send(message)
@@ -133,6 +134,7 @@ function Actions:control(view, dt)
     self:sync(view)
     if not window.focused() then return true end
     if not self.device then
+        if Request.control(view.inbox, self.dispatch) then return true end
         local station = require("games.linden.klint.rental.locations").pressed(view.me)
         if station then
             self.device,self.app = "conway","conway"

@@ -1,40 +1,56 @@
--- The menu for the work on the street. It opens with the Z of a German keyboard and shows what is possible right here.
+-- The menu for the work on the street and for robberies. It opens with the Z of a German keyboard and shows what is
+-- possible right here.
 local Choices = require("games.linden.police.choices")
 local Gamepad = require("games.linden.gamepad")
 local Marks = require("games.linden.police.marks")
+local Own = require("games.linden.jobs.own")
 local Panel = require("games.linden.ui.panel")
+local Raid = require("games.linden.robbery.inbox")
+local Robbery = require("games.linden.robbery.choices")
 local Surroundings = require("games.linden.police.surroundings")
-local Menu = {row = 36}
+local Words = require("games.linden.robbery.words")
+local Menu = {row = 36, idle = "Hier ist gerade nichts zu tun."}
 Menu.__index = Menu
 local paper, soft, gold, mint, danger = 0xf3f2eb, 0xaac0c2, 0xffce79, 0x91e2c6, 0xff9a86
 local titles = {tow = "Abschleppwagen ist unterwegs", aid = "Erste Hilfe", pry = "Tür aufbrechen", mend = "Schloss richten",
                 pick = "Handschellen knacken"}
+for title, text in pairs(Words.titles) do titles[title] = text end
 
+-- Somebody tied up or unable to work still has a way out of a robbery.
+function Menu.ready(view)
+    return Surroundings.free(view) or view.me ~= nil and Raid.concerns(view.inbox, view.me.state)
+end
+
+-- Robbers see what they have for it, which only the server knows.
 function Menu.open(hud, view)
     local self = setmetatable({hud = hud, page = "main", at = 1, buttons = {}}, Menu)
     self:look(view)
+    if self.person and not Own.may(view, "arrest") then hud:send("econ view") end
     return self
 end
 
 -- Keep the person while they stay within reach, and the chosen row while it exists.
 function Menu:look(view)
     self.view = view
-    self.people = Surroundings.people(view)
+    self.people = Surroundings.free(view) and Surroundings.people(view) or {}
     local person
     for _, other in ipairs(self.people) do if other.id == self.id then person = other end end
-    person = person or self.people[1]
+    person = person or Robbery.first(view, self.people) or self.people[1]
     local id = person and person.id
     if id ~= self.id then self.page = "main" end
     self.person, self.id = person, id
     self.rows = Choices[self.page](view, person, self)
+    if #self.rows == 0 then self.rows[1] = {text = Menu.idle, caption = true} end
     local list = {}
     for _, row in ipairs(self.rows) do if not row.caption then list[#list + 1] = row end end
     self.list = list
     self.at = math.max(1, math.min(#list, self.at))
 end
 
+-- A new search shows nothing until its own result arrives.
 function Menu:choose(row)
-    if not row or self.view.inbox.police.task then return end
+    local police = self.view.inbox.police
+    if not row or police.task and not row.urgent then return end
     if row.file then
         local files = self.view.inbox.files
         files.pages = {{name = "overview"}, row.file}
@@ -44,9 +60,11 @@ function Menu:choose(row)
     end
     if row.switch then self[row.switch] = not self[row.switch] end
     if row.send then
-        self.view.inbox.police.note = nil
-        self.hud:send("police " .. row.send)
+        police.note = nil
+        if row.page == "loot" then police.bags = nil end
+        self.hud:send((row.app or "police") .. " " .. row.send)
     end
+    if row.close then return self.hud:dismiss() end
     if row.page then self.page, self.at = row.page, 1 end
 end
 
@@ -61,7 +79,7 @@ function Menu:turn()
 end
 
 function Menu:control(view)
-    if not Surroundings.ready(view) then return self.hud:dismiss() end
+    if not Menu.ready(view) then return self.hud:dismiss() end
     self:look(view)
     if not window.focused() then return end
     if input.pressed(string.byte("Y")) then return self.hud:dismiss() end
@@ -135,7 +153,8 @@ function Menu:draw()
     local height = 46 + total + foot
     local x, y = w - width - 20, (h - height) / 2
     overlay.rect(x, y, width, height, 11, 0xf1112230)
-    Panel.label(font, "POLIZEIARBEIT", x + 20, y + 24, 16, 0xecc285, width - 40)
+    local title = Surroundings.ready(view) and "POLIZEIARBEIT" or "SZENE"
+    Panel.label(font, title, x + 20, y + 24, 16, 0xecc285, width - 40)
     if #self.people > 1 then Panel.label(font, "Tab   Andere Person", x + width - 20, y + 24, 13, soft, 150, "right") end
     self.buttons = {}
     local v = y + 46
@@ -150,7 +169,7 @@ function Menu:draw()
             box.hot = Panel.hit(box, input.position())
             overlay.rect(box.x, box.y, box.w, box.h, 5, row.at == self.at and 0xff36566a or box.hot and 0xff284457 or 0xff192f40)
             local right = row.note and math.min(150, font:width(row.note, 14, 0)) or 0
-            Panel.label(font, row.text, box.x + 14, v + 16, 16, police.task and soft or paper, box.w - 36 - right)
+            Panel.label(font, row.text, box.x + 14, v + 16, 16, police.task and not row.urgent and soft or paper, box.w - 36 - right)
             if row.note then Panel.label(font, row.note, box.x + box.w - 12, v + 16, 14, soft, 150, "right") end
         end
         v = v + heights[i]

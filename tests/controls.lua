@@ -65,6 +65,14 @@ down = {[string.byte("X")] = true, [key.shift] = true}
 read()
 assert(table.remove(actions) == "fall")
 -- At the wheel E serves the car, F leaves it and the Z of a German keyboard turns the ignition. Beside a car F gets in.
+-- At the wheel Z belongs to the engine. Passengers and somebody tied up keep the way to "Stopp".
+for _, sample in ipairs({{"ignition"}, {"police", 2}, {"police", nil, 1}}) do
+    local action, place, tie = sample[1], sample[2], sample[3]
+    down, actions = {[string.byte("Y")] = true}, {}
+    controls(camera, 1 / 60, dispatch, {x = 0, z = 0, state = {car = 1, seat = place, tie = tie, cuffs = tie and 2}})
+    assert(#actions == 1 and actions[1] == action, action)
+end
+down, actions = {}, {}
 local driver = {id = 1, x = 0, z = 0, state = {car = 1}}
 local parked = {vehicles = {list = {{driver = 1}}, nearest = function() return true end}}
 for letter, action in pairs({E = "service", F = "ride", Y = "ignition"}) do

@@ -385,6 +385,32 @@ function art.crowbar()
     overlay.line(-19, 21, -13, 17, 6, 0xc7d3d6)
 end
 
+-- A closed loop that runs through its lock. The rest of the band shows its teeth.
+function art.ziptie()
+    for i, color in ipairs({0x4b5a62, 0x93a5ad}) do
+        local x, y = -5, -9 - i
+        for _, step in ipairs({{-15, -5}, {-20, 4}, {-17, 14}, {-7, 20}, {4, 18}, {10, 9}, {9, -2}, {5, -8}}) do
+            overlay.line(x, y, step[1], step[2] - i, i == 1 and 4.6 or 1.2, color)
+            x, y = step[1], step[2] - i
+        end
+    end
+    overlay.line(4, -12, 21, -19, 4.6, 0x4b5a62)
+    for i = 0, 4 do overlay.line(8 + 2.8 * i, -15.6 - 1.1 * i, 9 + 2.8 * i, -12.6 - 1.1 * i, 1.2, 0x93a5ad) end
+    overlay.rect(-7, -17, 13, 11, 2, 0x2b363c)
+    overlay.rect(-4.5, -14.5, 8, 6, 1, 0x7f929b)
+end
+
+-- A hank with turns around its middle.
+function art.rope()
+    for i, color in ipairs({0xb8935c, 0x85633a, 0xc9a56b, 0x85633a, 0xb8935c, 0x5f4628}) do
+        local inset = 2.2 * (i - 1)
+        overlay.rect(-22 + inset, -14 + inset, 44 - 2 * inset, 28 - 2 * inset, 14 - inset, color)
+    end
+    overlay.line(4, 10, 10, 19, 4, 0xb8935c)
+    overlay.line(9.5, 18, 11, 21, 5, 0xe6cfa0)
+    for i = 0, 3 do overlay.rect(-7.5 + 3.8 * i, -16, 3.8, 32, 1.6, i % 2 == 0 and 0xdcba80 or 0xa98450) end
+end
+
 function art.pistol()
     quad(-15, -3, -3, -3, -8, 19, -19, 17, 0x4b5d66)
     quad(-13, -1, -8, -1, -12, 16, -17, 15, 0x647a85)

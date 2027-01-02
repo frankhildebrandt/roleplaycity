@@ -90,7 +90,7 @@ Später öffnet **E** bei **Küstenschnitt** den Friseureditor. Kaufe bei **[Zwe
 
 **P** öffnet die eigene [Kleiderschrank mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts eines deiner Stücke. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
-Mit **Tab** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen und abheben. Überweisungen an deine Kontakte gehen von überall. Ohne Job kannst du auf Klint [Pakete ausliefern](docs/auslieferung.md). Nach einem Kampf helfen Verband und Wundsalbe aus der [Lindwurm-Apotheke](docs/lindwurm.md). Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
+Mit **Tab** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen und abheben. Überweisungen an deine Kontakte gehen von überall. Was du bei dir trägst, kannst du mit anderen [handeln oder ihnen zustecken](docs/handeln.md). Ohne Job kannst du auf Klint [Pakete ausliefern](docs/auslieferung.md). Nach einem Kampf helfen Verband und Wundsalbe aus der [Lindwurm-Apotheke](docs/lindwurm.md). Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
 [Spielstand und einmaliger Neuanfang](docs/charaktere.md#lokale-profile) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 
@@ -136,7 +136,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz oder Bett benutzen, am Tresen und im Laden einkaufen, beim Friseur, im Studio und in der Umkleide bedienen lassen |
 | F am Auto | Ein- und aussteigen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
-| Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten, zu Fuß im Polizeidienst das Menü für die [Polizeiarbeit](docs/polizeiarbeit.md) |
+| Z (US-Tastatur: Y) | Zündung am Steuer aus- und einschalten, zu Fuß im Polizeidienst das Menü für die [Polizeiarbeit](docs/polizeiarbeit.md), sonst bei einem [Überfall](docs/ueberfaelle.md) |
 | L | Auto mit eigenem Schlüssel auf- oder zuschließen |
 | F, Q | Gegenstand oder Tasche aufheben, Gegenstand abstellen, beim Tragen drehen |
 | F an Verletzten | [Erste Hilfe](docs/erste-hilfe.md) leisten, nochmals F bricht ab |

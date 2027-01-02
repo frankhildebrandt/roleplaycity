@@ -16,7 +16,7 @@ Errands.reasons = {
     limit = "Schaffe erst Platz in deinem Geldbeutel.",
     travel = "Leg es ab oder gib es am Brett zurück.",
     gone = "Das hängt hier nicht mehr. Wähle ein anderes.",
-    wait = "Bitte kurz warten.", cuffed = "Mit Handschellen geht das nicht.",
+    wait = "Bitte kurz warten.", cuffed = "Dafür brauchst du freie Hände.",
     error = "Das hat nicht geklappt. Versuch es noch einmal.", invalid = "Das geht gerade nicht.",
 }
 

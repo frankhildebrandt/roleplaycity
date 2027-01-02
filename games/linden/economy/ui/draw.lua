@@ -83,8 +83,7 @@ return function(ui)
         if ui.state then summary(ui, l, focus) end
         if l.group then Grid.draw(ui, l, focus, target) else list(ui, l, fonts, pending) end
     end
-    local warning = ui.inbox and ui.inbox.warning
-    local urgent = warning and warning.untilTime > clock.now() and warning.text
+    local urgent = ui:alert()
     local note = urgent or pending and "Warte auf den Server ..." or ui.note or detail(ui, l, focus) or ui.hint
     if note then
         label(fonts.bold, note, l.w/2, l.note, l.small and 13 or 17, (urgent or ui.note) and amber or soft,

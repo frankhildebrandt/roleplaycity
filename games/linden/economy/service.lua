@@ -303,11 +303,12 @@ local function salary(exchange, player)
 end
 
 -- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin. Time has stopped
--- for the dead.
+-- for the dead, and it waits for somebody whose connection broke in the middle of a robbery.
 function Service.step(exchange, player)
     if player.dead then return end
     local e = player.economy
     Gear.update(player)
+    if player.absent then return end
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)

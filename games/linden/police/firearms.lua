@@ -1,7 +1,8 @@
 -- The register of firearms. Every one carries a serial number and belongs to whoever has it on them or in
 -- their locker. Things know no number, so the register follows what everybody online has. A weapon in a bag on the ground
 -- goes by the name of the outermost bag and by the person who had it last. If that figure starts over it has no owner until
--- somebody takes it out. The cupboard of a flat counts as such a bag.
+-- somebody takes it out. The cupboard of a flat counts as such a bag. A weapon that somebody was slipped without
+-- knowing stays registered to its former owner, and its "bag" names the person who really has it behind a "@".
 local Bags = require("games.linden.economy.bags")
 local Carried = require("games.linden.economy.carried")
 local Goods = require("games.linden.economy.goods")
@@ -43,11 +44,25 @@ local function serial(self)
     return code
 end
 
--- The weapons somebody has right now, the oldest first.
+-- Who has a weapon on them or in their locker.
+local function holder(entry)
+    return entry.state == Firearms.held and (entry.bag:match("^@(.+)$") or entry.owner) or nil
+end
+
+-- The weapons registered to somebody, the oldest first, including those they slipped somebody else.
+function Firearms:owned(number)
+    local list = {}
+    for _, entry in ipairs(self.list) do
+        if entry.owner == number and entry.state == Firearms.held then list[#list + 1] = entry end
+    end
+    return list
+end
+
+-- The weapons somebody has right now, the oldest first, no matter who they are registered to.
 function Firearms:of(number, good)
     local list = {}
     for _, entry in ipairs(self.list) do
-        if entry.owner == number and entry.state == Firearms.held and (not good or entry.good == good) then
+        if holder(entry) == number and (not good or entry.good == good) then
             list[#list + 1] = entry
         end
     end
@@ -136,13 +151,30 @@ function Firearms:open(entries, bag)
     end
 end
 
--- After a booking every known weapon is either in the bag on the ground or belongs to the player.
+-- After a booking every known weapon is either in the bag on the ground or belongs to the player. Whoever lays down a
+-- slipped weapon leaves the register as it is.
 function Firearms:hand(player, entries, bag)
     local laid = {}
     if bag then Bags.each(bag, function(thing) laid[thing] = true end) end
     for thing, entry in pairs(entries) do
-        if not laid[thing] then update(self, entry, Firearms.held, player.number, "")
-        elseif entry.bag ~= bag.key then update(self, entry, Firearms.laid, player.number, bag.key) end
+        if laid[thing] then
+            if entry.bag ~= bag.key then update(self, entry, Firearms.laid, entry.owner, bag.key) end
+        elseif holder(entry) ~= player.number then update(self, entry, Firearms.held, player.number, "") end
+    end
+end
+
+-- The weapons in a package keep their numbers and belong to somebody else from now on.
+function Firearms:pass(package, player)
+    for code in package.serial:gmatch("%S+") do
+        if self.bySerial[code] then update(self, self.bySerial[code], Firearms.held, player.number, "") end
+    end
+end
+
+-- The same without the knowledge of that person. The register does not change, unless the weapon returns to its owner.
+function Firearms:slip(package, player)
+    for code in package.serial:gmatch("%S+") do
+        local entry = self.bySerial[code]
+        if entry then update(self, entry, Firearms.held, entry.owner, entry.owner == player.number and "" or "@" .. player.number) end
     end
 end
 
@@ -154,13 +186,19 @@ function Firearms:mark(exhibit, state)
 end
 
 -- A figure that starts over takes its weapons along, except for those in a bag on the ground or in a cupboard. The
--- database learns this together with the end of the number.
+-- database learns this together with the end of the number. What others slipped the figure is gone, and what it slipped
+-- others belongs to those from now on.
 function Firearms:purge(number)
     for i = #self.list, 1, -1 do
         local entry = self.list[i]
-        if entry.owner == number and entry.bag ~= "" then
+        local who = holder(entry)
+        if entry.owner ~= number then
+            if who == number then self:set(entry, Firearms.gone) end
+        elseif who and who ~= number then
+            update(self, entry, Firearms.held, who, "")
+        elseif entry.bag ~= "" then
             entry.owner = nil
-        elseif entry.owner == number then
+        else
             self.bySerial[entry.serial] = nil
             table.remove(self.list, i)
         end

@@ -7,7 +7,7 @@ Mail.reasons = {
     taken = "Diese Adresse ist schon vergeben", invalid = "Eingabe ungültig", gone = "Die Mail gibt es nicht mehr",
     unknown = "Diese Adresse nimmt keine Post an", blocked = "Du hast diese Adresse blockiert",
     self = "Das ist deine eigene Adresse", pause = "Zwischen zwei Mails liegen 20 Sekunden", wait = "Bitte kurz warten",
-    storage = "Der Server kann gerade nichts speichern", cuffed = "Mit Handschellen geht das nicht",
+    storage = "Der Server kann gerade nichts speichern", cuffed = "Dafür brauchst du freie Hände",
 }
 
 -- Without an address yet the server sends a dash. `pending` is the draft on its way. A server that refuses a mail does so

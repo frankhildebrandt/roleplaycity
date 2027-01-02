@@ -1,10 +1,11 @@
 -- Usage: check3d taschen NAME DISTANCE TARGET "body field=value back=pack left=food weapon=1 ...;..." [yaws] [action]
--- Actions: stand, sit, film (one stride in six moments). "holstered=pistol" shows the weapon in the holster.
+-- Actions: stand, sit, film (one stride in six moments). "holstered=pistol" shows the weapon in the holster,
+-- "cuffs=2 tie=1" a tied person.
 local Look = require("games.linden.character.look")
 local Studio = require("tests.studio")
 local name, distance, target = arg[3], tonumber(arg[4]), tonumber(arg[5])
 local slots = {back = true, hip = true, left = true, right = true}
-local flags = {device = true, weapon = true, aim = true, wave = true}
+local flags = {cuffs = true, tie = true, device = true, weapon = true, aim = true, wave = true}
 local spec = {}
 
 local function each(text, pattern)

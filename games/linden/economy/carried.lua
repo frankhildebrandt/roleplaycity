@@ -26,6 +26,11 @@ function Carried.each(e, visit)
     end
 end
 
+-- Whether everybody sees what lies in this container: in a hand, on the body or in the open holster at the hip.
+function Carried.shown(e, bag)
+    return bag == e.worn or bag == e.worn.slots[Luggage.places.hip]
+end
+
 -- The bag and the slot of the first article of this kind.
 function Carried.find(e, id)
     local place
@@ -82,12 +87,13 @@ function Carried.wear(e, bag)
     return false
 end
 
--- Put one unit or a bag away where there is room: into the pockets first, then into the worn bags.
-function Carried.store(e, thing)
+-- Put one unit or a bag away where there is room: into the pockets first, then into the worn bags. "hidden" keeps it out of
+-- the holster, whose content everybody sees.
+function Carried.store(e, thing, hidden)
     local targets = {e.pocket}
     for slot = 1, #Luggage.places do
         local bag = e.worn.slots[slot]
-        if bag and bag.slots then targets[#targets+1] = bag end
+        if bag and bag.slots and not (hidden and slot == Luggage.places.hip) then targets[#targets+1] = bag end
     end
     for _, bag in ipairs(targets) do
         if Bags.load(bag) + Bags.weight(thing) <= Luggage[bag.id].load and not Bags.stow(bag, thing) then return true end

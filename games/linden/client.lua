@@ -7,6 +7,8 @@ local Gamepad = require("games.linden.gamepad")
 local Levels = require("games.linden.levels")
 local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
+local Raid = require("games.linden.robbery.inbox")
+local watch = require("games.linden.trade.watch")
 
 local function arrive(camera, player)
     camera.yaw, camera.pitch = -player.yaw, 0.095
@@ -140,10 +142,20 @@ local function viewpoint(camera, player, avatar)
     return steady(motion)
 end
 
--- Tell the gamepad what its buttons mean right now.
+-- What the buttons mean on foot also depends on what others want: the way out of a robbery and the answer to somebody who
+-- asks for a trade.
+local function standing(me, inbox)
+    local stance = Gamepad.stance(me)
+    if not inbox then return stance end
+    if (stance == "foot" or stance == "stop") and Raid.concerns(inbox, me.state) then stance = "bound" end
+    return (inbox.trade and not inbox.trade.open and "asked " or "") .. stance
+end
+
+-- Called at the start of every frame. Show or close the table of a trade and tell the gamepad what its buttons mean right now.
 local function handheld(client, dt)
     local session = client.session
     local me = session.players[session.id]
+    watch(client)
     local pause = client.pause and client.pause.page
     if session.inbox and session.inbox.paused and not pause then return Gamepad.update("asleep", nil, dt) end
     local modal = not me or not me.state or session.closed or pause or client.hud and client.hud.device
@@ -151,7 +163,7 @@ local function handheld(client, dt)
     if modal or client.photos and client.photos.mode then return Gamepad.update("menu", nil, dt) end
     local car = me.state.car and client.world.vehicles and client.world.vehicles.list[me.state.car]
     if car and car.driver == me.id then return Gamepad.update("wheel", car, dt) end
-    Gamepad.update(Gamepad.stance(me), nil, dt)
+    Gamepad.update(standing(me, session.inbox), nil, dt)
 end
 
 return {

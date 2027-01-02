@@ -14,6 +14,12 @@ function shapes.blood()
     overlay.triangle(0, -7, -3.9, 0.8, 3.9, 0.8, dark)
 end
 
+-- A cut loop with both ends bent apart.
+function shapes.tie()
+    overlay.arc(0, 2.6, 6.2, 2.7, -62, 242, dark)
+    for side = -1, 1, 2 do overlay.line(side * 2.2, -1.8, side * 6.4, -7.4, 2.7, dark) end
+end
+
 local function sign(kind, x, y, r)
     overlay.push(x, y, r / 16)
     overlay.triangle(0, 24, -7, 11, 7, 11, dark)

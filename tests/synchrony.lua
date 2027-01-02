@@ -11,7 +11,7 @@ local frame, frames = 0, 60 * 32
 local function probe(group, loss, visible)
     local down, up = Wire.new(13037, loss), Wire.new(901, loss)
     local sim = Crowd.new(group)
-    local server = setmetatable({sim = sim}, Server)
+    local server = setmetatable({sim = sim, pending = {}}, Server)
     local me, actors = sim.players[1], Actors.new()
     local inbox = {}
     local host = {}

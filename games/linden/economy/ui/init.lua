@@ -8,6 +8,7 @@ local Items = require("games.linden.economy.ui.items")
 local Layout = require("games.linden.economy.ui.layout")
 local Market = require("games.linden.economy.ui.market")
 local Menu = require("games.linden.economy.ui.menu")
+local Offer = require("games.linden.trade.offer")
 local Pointer = require("games.linden.economy.ui.pointer")
 local Shop = require("games.linden.economy.ui.shop")
 local Inventory = require("games.linden.economy.ui.session")
@@ -116,6 +117,7 @@ end
 
 -- A menu or a drag still names the old field once somebody else has changed the open bag, so both end.
 local function follow(ui)
+    if ui.menu and ui.menu.valid and not ui.menu.valid() then ui.menu = nil end
     local ground = ui.state and ui.state.ground
     local seen = ground and ground.key .. "." .. tostring(ui.state.groundRevision)
     if seen ~= ui.seen then ui.drag, ui.menu, ui.seen = nil, nil, seen end
@@ -149,6 +151,10 @@ function Inventory:control()
         Closure.toggle(self.editor)
         self.note = "Jacke geändert · P zur Garderobe, Eingabe zum Anziehen"
         return
+    end
+    if l.deal and (pressed(string.byte("H")) or click and Panel.hit(l.deal, x, y)) then
+        self.menuX, self.menuY, self.note = l.deal.x, l.deal.y, nil
+        return Offer.ask(self, self.partners)
     end
     if #l.cells == 0 then return list(self, l, x, y) end
     local cell = l:focus(self.page)

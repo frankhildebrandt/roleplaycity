@@ -182,7 +182,7 @@ function Hold:reach(arm, mix, now, frame, free)
     if weight == 0 then return end
     local key = arm.shown
     if hand.grip == "hang" then key = hanging(self, hand, arm, now, frame)
-    elseif not loose[hand.grip] then key = carrying(self, hand, arm, now, frame) end
+    elseif not (loose[hand.grip] or hand.good.loose) then key = carrying(self, hand, arm, now, frame) end
     mix(arm.shown, key, hand.shape, weight)
 end
 
