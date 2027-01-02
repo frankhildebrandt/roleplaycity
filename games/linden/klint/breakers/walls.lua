@@ -27,12 +27,12 @@ local function openings(b,w)
     return list,corner,pier
 end
 
--- Wide sliding doors in deep reveals, upstairs as on the terrace.
+-- Wide sliding doors in deep reveals, upstairs as on the terrace. The masonry begins at the line of the glass.
 local function garden(k,b,w,z,seed)
-    local p,low,high = b.palette,0.1,2.68
+    local p,low,high = b.palette,0.085,2.68
     local list,corner,pier = openings(b,w)
     local middle,rooms,number = (low+high)/2,{},0
-    local function masonry(x,wide,from,to) k:box(x,(from+to)/2,z+proud/2-0.03,wide,to-from,proud+0.06,p.stone) end
+    local function masonry(x,wide,from,to) k:box(x,(from+to)/2,z+proud/2,wide,to-from,proud,p.stone) end
     masonry(0,w,high,3.035)
     for s=-1,1,2 do masonry(s*(w-corner)/2,corner,0.06,high) end
     for i,o in ipairs(list) do
@@ -64,7 +64,7 @@ local function near(k,b,list,z,step,seed,corner)
     local p,n,rooms = b.palette,#list,{}
     local function edge(i) return (i-n/2)*step end
     local function solid(i) return edge(i)+(i==0 and -corner or i==n and corner or 0) end
-    local function masonry(x,y,w,h) k:box(x,y,z+proud/2-0.03,w,h,proud+0.06,p.stone) end
+    local function masonry(x,y,w,h) k:box(x,y,z+proud/2,w,h,proud,p.stone) end
     runs(list,function(kind,from,to)
         local left,right = solid(from-1),solid(to)
         local x,w = (left+right)/2,right-left
@@ -132,7 +132,7 @@ function Walls.draw(k,b,w,d,seed,flanked)
     local p = b.palette
     local glazed = not (p.window or p.mixed)
     local close = k.detail<2
-    if close then k:box(0,0.065,0,w,0.14,d,p.metal)
+    if close then k:box(0,0.04,0,w,0.09,d,p.metal)
     elseif glazed then
         k:box(0,0.065,0,w,0.14,d,p.metal)
         return k:box(0,1.5925,0,w,2.915,d,p.glass)

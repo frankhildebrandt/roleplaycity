@@ -50,7 +50,7 @@ function Relief.draw(k,b,x,w,z,low,high,side)
     if p.bond and w>3 then Cladding.bond(k,x,(low+high)/2,z,w,high-low,p.bond)
     else
         for y=math.ceil((low+0.1)/pitch)*pitch-0.3,high-0.2,pitch do
-            if y>low+0.2 then k:box(x,y,z,w,0.14,0.09,p.trim) end
+            if y>low+0.2 then k:box(x,y,z,w-0.01,0.14,0.09,p.trim) end
         end
     end
     if w<4 or high-low<pitch then return end

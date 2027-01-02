@@ -11,10 +11,10 @@ function Masonry.wall(k,w,h,d,color)
     if k.detail<2 then k:box(0,0.1,0,w+0.05,0.3,d+0.06,Masonry.plinth) end
 end
 
--- Low garden wall with a square pier at each end.
+-- Low garden wall with a pier at each end, a little deeper than the coping between them.
 function Masonry.fence(k,w,h,color)
     Masonry.wall(k,w,h-0.16,0.3,color)
-    for s=-1,1,2 do Masonry.wall(k:at(s*(w/2-0.22),0,0),0.44,h+0.14,0.44,color) end
+    for s=-1,1,2 do Masonry.wall(k:at(s*(w/2-0.22),0,0),0.44,h+0.14,0.45,color) end
 end
 
 local function lantern(k,y,z)
