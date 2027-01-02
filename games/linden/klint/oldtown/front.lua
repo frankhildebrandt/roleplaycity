@@ -34,7 +34,7 @@ return function(k,b)
     elseif p.fixture=="stairs" then Details.escape(k,b,b.d/2,p.metal)
     elseif p.fixture=="hoist" and not b.shop then Details.hoist(k,b)
     elseif p.fixture=="bay" then Bay.draw(k,b,p) end
-    if p.ivy then ivy(k,b) end
+    if p.ivy then ivy(k,b,p) end
     if k.detail > 1 then return end
     planting(k,b,p)
     if p.accent and k.detail==0 then dressing(k,b,p) end

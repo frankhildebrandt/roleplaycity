@@ -1,4 +1,5 @@
 local Aprons = require("games.linden.klint.homes.aprons")
+local Clapboard = require("games.linden.klint.homes.facade.clapboard")
 local Deck = require("games.linden.klint.homes.facade.deck")
 local Gutters = require("games.linden.klint.homes.facade.gutters")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -14,23 +15,23 @@ local white,cream,black = M.iron+0xd2ccbc,M.iron+0xbcae90,M.iron+0x23282a
 
 local skins = {
     slab={{wall=stone+0x8f8b80,trim=stone+0xb6b0a0,base=brick+0x6b4136,roof=M.roof+0x43494a}},
-    render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,base=brick+0x7d4a38,roof=M.roof+0x4a4c49}},
+    render={{wall=render+0xb39d78,trim=stone+0xd0c5ae,base=brick+0x775245,roof=M.roof+0x4a4c49}},
     motel={{wall=render+0xd9cdb4,trim=M.iron+0x2f6f70,roof=M.roof+0x3f4a4c}},
     terrace={
-        {wall=brick+0x7d4f40,trim=stone+0xa89c84,roof=M.roof+0x3e4648,frame=white,shutter=M.iron+0x2b3a35},
+        {wall=brick+0x70524a,trim=stone+0xa89c84,roof=M.roof+0x3e4648,frame=white,shutter=0x2b3a35},
         {wall=brick+0xbdb39d,trim=stone+0x8f8674,roof=M.roof+0x503f38,frame=black,cap=true},
         {wall=brick+0x5e4138,trim=stone+0x7a6250,roof=M.roof+0x3b4244,frame=cream,cap=true},
         {wall=brick+0x7c8c88,trim=stone+0xc4bfb0,roof=M.roof+0x474a4b,frame=white},
-        {wall=brick+0x96705a,trim=stone+0xb7ab92,roof=M.roof+0x43474a,frame=black,shutter=M.iron+0x2e3d50},
+        {wall=brick+0x84736a,trim=stone+0xb7ab92,roof=M.roof+0x43474a,frame=black,shutter=0x2e3d50},
         {wall=render+0xb59f76,trim=stone+0xcfc4aa,roof=M.roof+0x54443c,frame=M.iron+0x5a2f29,cap=true},
-        {wall=brick+0x8b5b4c,trim=brick+0x5b3c33,roof=M.roof+0x3e4648,frame=cream},
+        {wall=brick+0x785c53,trim=brick+0x5b3c33,roof=M.roof+0x3e4648,frame=cream},
     },
     clapboard={
-        {wall=boards+0xa9b2ab,trim=render+0xe9e4d6,roof=M.roof+0x474d50,timber=true,shutter=M.iron+0x2f443c},
-        {wall=boards+0xb9a77e,trim=render+0xefe6d0,roof=M.roof+0x54443c,timber=true,cap=true},
-        {wall=boards+0x7f949c,trim=render+0xe6e4dc,roof=M.roof+0x3d4547,timber=true,shutter=M.iron+0x2d3b47},
-        {wall=boards+0x7c5449,trim=render+0xe0d6c3,roof=M.roof+0x43474a,timber=true,cap=true},
-        {wall=boards+0xcdc8ba,trim=boards+0x4c5d58,roof=M.roof+0x4b4f50,timber=true,shutter=M.iron+0x3a4a45},
+        {wall=0x9ba79f,trim=0xd6d1c3,roof=M.roof+0x474d50,timber=true,shutter=0x2f443c},
+        {wall=0xbcae8a,trim=0xdcd3bd,roof=M.roof+0x54443c,timber=true,cap=true},
+        {wall=0x6f8088,trim=0xd3d1c8,roof=M.roof+0x3d4547,timber=true,shutter=0x2d3b47},
+        {wall=0x6c4a43,trim=0xd0c6b2,roof=M.roof+0x43474a,timber=true,cap=true},
+        {wall=0xc4bfb0,trim=0x4f5e59,roof=M.roof+0x4b4f50,timber=true,shutter=0x3a4a45},
     },
     trailer={
         {wall=M.iron+0xcfd2cb,trim=M.iron+0x4e7480,roof=M.iron+0xa9aeaa},
@@ -59,11 +60,12 @@ end
 local function pitched(k,b,y,colors)
     local rise = b.d*(b.type=="row" and 0.27 or 0.34)
     local length,overhang = b.w+(b.shared and 0 or 0.5),0.3
-    k:gable(0,0,length,b.d+2*overhang,y,y+rise,colors.wall,colors.roof,true)
+    k:gable(0,0,length,b.d+2*overhang,y,y+rise,colors.timber and Clapboard.tone(colors.wall,k.detail) or colors.wall,colors.roof,true)
+    if colors.timber then Clapboard.gable(k,length,b.d+2*overhang,y,y+rise,colors.wall) end
     Gutters.draw(k,b,y,length,overhang)
     if k.detail>1 then return end
     local x = (b.seed%2-0.5)*(b.w-1.4)
-    k:box(x,y+rise*0.75,-b.d*0.16,0.62,rise+1.1,0.62,M.exterior(M.brick)+0x74463a)
+    k:box(x,y+rise*0.75,-b.d*0.16,0.62,rise+1.1,0.62,M.exterior(M.brick)+0x704b41)
 end
 
 -- A mobile home stands on blocks behind a skirt, with an aluminium roof and a drawbar.
