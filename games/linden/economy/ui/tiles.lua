@@ -12,7 +12,7 @@ local mint, paper, soft, amber = 0x98e7c9, 0xfff9ee, 0xb5cdd0, 0xffc288
 local function caption(ui, l, group)
     local fonts, size = ui.editor.fonts, l.small and 14 or 19
     local full = Bags.load(group.bag) > .9 * group.kind.load
-    label(fonts.bold, group.kind.name, group.captionX, group.captionY, size, paper, group.width*.4)
+    label(fonts.bold, group.name, group.captionX, group.captionY, size, paper, group.width*.4)
     label(fonts.body, Items.capacity(group.bag), group.captionX+group.width, group.captionY, size-1,
         full and amber or soft, group.width*.58, "right")
 end

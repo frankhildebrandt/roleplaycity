@@ -42,6 +42,7 @@ return function(plan)
         local site = plan:add("garage", row.x, row.z, row.angle)
         local width, mid = row.roofed*pitch, (row.roofed-1)*pitch/2
         local height = Terrain.sampler(true)
+        site.doors = {}
         site.row, site.edge, site.y = row, edge, foundation(site, width, height)
         local reach = 0
         for i = 0, #row.bays*4 do reach = math.max(reach, edge(site, (i/4-0.5)*pitch)) end
@@ -59,6 +60,13 @@ return function(plan)
             if row.bays[i] == "shut" then
                 site:solid((i-1)*pitch, -0.18, pitch-0.2, 0.1, 2.94, -0.55)
             elseif i > 0 then
+                -- The door of a garage for rent only stands in the way while it is down.
+                local id = row.doors and row.doors[i]
+                if id then
+                    site:solid((i-1)*pitch, -0.18, pitch-0.2, 0.1, 2.94, -0.55).id = id
+                    local x, z = site:point((i-1)*pitch, 0)
+                    site.doors[#site.doors+1] = {id = id, bay = i, x = x, z = z}
+                end
                 site:solid((i-1)*pitch, -1.47, pitch-0.34, 2.49, 0.13, 2.39)
             end
         end

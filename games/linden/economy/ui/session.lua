@@ -29,7 +29,13 @@ function Session:alert()
     end
 end
 
-local function apply(ui, answer)
+-- The store in front with this value in one of its fields, like the "key" it was asked for by.
+local function shelf(ui, field, value)
+    for _, row in ipairs(ui.stores or {}) do if row[field] == value then return row end end
+end
+
+-- Take over an answer. "wanted" is the store that its request asked for, and nothing if it came without one.
+local function apply(ui, answer, wanted)
     local status = answer.status
     ui.drag, ui.menu = nil, nil
     if answer.state then
@@ -40,9 +46,10 @@ local function apply(ui, answer)
         end
         ui.state, ui.here, ui.at = answer.state, answer.here, answer.at
         local ground = answer.state.ground
-        if ui.wanted and ground then ui.container = ground.key
+        if ground and not ui.shelves[ground.key] then ui.shelves[ground.key] = shelf(ui, "key", wanted) end
+        ui.shelf = ground and ui.shelves[ground.key]
+        if wanted and ground then ui.container = ground.key
         elseif first and ui.here ~= "-" then ui:select(4) end
-        ui.wanted = nil
     end
     if status == "bought" then ui.cart = {} end
     if status == "bought" or status == "paid" or status == "danger" or status == "changed" then
@@ -58,14 +65,15 @@ function Session:refresh()
     self.request = "view" .. (self.state and self.state.ground and " " .. self.state.ground.key or "")
 end
 
--- The bags at the feet, the cupboard in front and the people in reach, as far as the client knows the world around it.
+-- The bags at the feet, the cupboards in front and the people in reach, as far as the client knows the world around it. An
+-- open cupboard closes as soon as somebody stands at another one.
 local function surroundings(ui, session)
     local world, player = session.world, session.players[session.id]
     ui.near = world and player and Reach.all(world, player, session.inbox.ground) or {}
     ui.partners, ui.targets = People.near(session, Handover.to), People.near(session, Handover.slip)
-    ui.cupboard = world and player and session.inbox.homes:cupboard(world, player) ~= nil
+    ui.stores = world and player and session.inbox.homes:stores(world, player) or {}
     local open = ui.state and ui.state.ground
-    if not open or ui.cupboard and open.id == "cupboard" then return end
+    if not open or open.id == "cupboard" and ui.shelf and shelf(ui, "id", ui.shelf.id) then return end
     for _, item in ipairs(ui.near) do
         if item.key == open.key then return end
     end
@@ -95,10 +103,11 @@ function Session:sync(session)
         if inbox.economy and inbox.economy ~= self.reply and not inbox.economy.key
             and (not self.reading or inbox.economy.status == "ready"
             or inbox.economy.status == "busy" or inbox.economy.status == "gone") then
-            self.pending, self.reply = nil, inbox.economy
-            apply(self, inbox.economy)
+            local wanted = self.wanted
+            self.pending, self.wanted, self.reply = nil, nil, inbox.economy
+            apply(self, inbox.economy, wanted)
         elseif clock.now() - self.pending > 3 then
-            self.pending, self.state, self.cart = nil, nil, {}
+            self.pending, self.wanted, self.state, self.cart = nil, nil, nil, {}
             self:select(1)
             self.note = "Keine Antwort. Bestand neu laden."
         end

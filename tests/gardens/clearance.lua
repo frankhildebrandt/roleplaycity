@@ -101,6 +101,7 @@ return function(world, site)
             for _, box in ipairs(cell.solids) do if b == box then found = found+1 end end
             assert(found == 1, "Missing or duplicate collision at a tile seam")
         end)
-        if b.y <= site.y + 0.5 then assert(world:blocked(b.x,b.z,0.05), "Missing collision") end
+        -- The open door of a garage for rent is out of the way.
+        if b.y <= site.y + 0.5 then assert(world:blocked(b.x,b.z,0.05) == not world.open[b.id], "Missing collision") end
     end
 end

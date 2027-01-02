@@ -1,7 +1,7 @@
 local Buckets = require("engine.world.buckets")
 local plan = require("games.linden.island.gardens.plan").new()
 local Gardens = {sites = plan}
-local tiles, solids, plots = Buckets.new(48), Buckets.new(48), Buckets.new(16)
+local tiles, solids, doors, plots = Buckets.new(48), Buckets.new(48), Buckets.new(48), Buckets.new(16)
 local abs = math.abs
 
 require("games.linden.island.gardens.town")(plan)
@@ -18,6 +18,7 @@ for _, site in ipairs(plan) do
         local u, v = box.x+24, box.z+24
         solids:add(box, u-box.w/2, v-box.d/2, u+box.w/2, v+box.d/2)
     end
+    for _, door in ipairs(site.doors or {}) do doors:add(door, door.x+24, door.z+24, door.x+24, door.z+24) end
     local p = site.plot
     local w, d = p.w/2 + 6, p.d/2 + 6
     plots:add(p, p.x-w, p.z-d, p.x+w, p.z+d)
@@ -34,11 +35,16 @@ function Gardens.clear(x, z, radius)
     return true
 end
 
+-- The doors of the garages for rent are replicated switches.
 function Gardens.populate(cell)
     cell.gardens = tiles:at(cell.x, cell.z)
-    local list = solids:at(cell.x, cell.z)
+    local list, switches = solids:at(cell.x, cell.z), doors:at(cell.x, cell.z)
     if list then
         for _, box in ipairs(list) do cell.solids[#cell.solids+1] = box end
+    end
+    if switches then
+        cell.switches = cell.switches or {}
+        for _, door in ipairs(switches) do cell.switches[#cell.switches+1] = door end
     end
 end
 

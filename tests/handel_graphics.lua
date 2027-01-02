@@ -87,7 +87,7 @@ for _, size in ipairs({{1280, 800}, {900, 640}, {560, 420}}) do
     step(nil, shot("menue"))
     local Menu = require("games.linden.economy.ui.menu")
     for i, choice in ipairs(editor.inventory.menu.choices) do
-        if choice.name:find("Zustecken") then click(Menu.layout(editor.inventory.menu, layout()).rows[i]) break end
+        if choice.name:find("Zustecken") then click(Menu.layout(editor.inventory, layout()).rows[i]) break end
     end
     step(nil, shot("menge"))
     editor.inventory.partners = {{id = 2, name = "Vor dir · 1,2 m"}, {id = 3, name = "Ida Nord · Links von dir · 1,8 m"}}

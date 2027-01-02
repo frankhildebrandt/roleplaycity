@@ -104,7 +104,7 @@ end
 function Desk:choose(name)
     local Menu, menu = require("games.linden.economy.ui.menu"), self:ui().menu
     for i, choice in ipairs(menu.choices) do
-        if choice.name:sub(1, #name) == name then return self:click(Menu.layout(menu, self:layout()).rows[i]) end
+        if choice.name:sub(1, #name) == name then return self:click(Menu.layout(self:ui(), self:layout()).rows[i]) end
     end
     error("No entry " .. name)
 end

@@ -37,7 +37,7 @@ Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilv
 Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzeichnis:
 
 - `ground-….txt`: [abgelegte Taschen](wirtschaft.md#server-und-spielstände), eine Datei je 50 × 50 Meter.
-- `cupboard-….txt`: der [Schrank einer Mietwohnung](wirtschaft.md#schrank-in-der-wohnung), eine Datei je Konto. Den Schrank einer [toten Figur](charaktertod.md) legt der Server mit dem Zusatz `.dead-` beiseite.
+- `cupboard-….txt`: alle [Schränke und Regale](wirtschaft.md#schränke-und-regale) in Wohnungen, Garagen und Containern, eine Datei je Konto. Die Schränke einer [toten Figur](charaktertod.md) legt der Server mit dem Zusatz `.dead-` beiseite.
 - `profile-….txt.2027.01.2`: der unveränderte Stand einer Figur vor ihrer ersten Anmeldung mit dem neuen Inventar.
 - `account-….txt`: das Konto einer Organisation. `account-city.txt` ist die [Stadtkasse](geldkreislauf.md#stadtkasse) mit Kassenbuch und dem verdienten, noch nicht ausgezahlten [Lohn](jobs.md#gehalt).
 - `account-flows.txt`: die [Bücher](geldkreislauf.md#technik) über entstandenes und verschwundenes Geld. Fehlt oder zerbricht die Datei, beginnen sie mit dem vorhandenen Bestand neu.
@@ -48,7 +48,7 @@ Zum Bestand gehören seit dem neuen Inventar auch diese Dateien im selben Verzei
 
 ### Datenbank
 
-Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) in `homes` und die Wohnungsschlüssel in `home_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
+Nummern, Namen aus den Handyprofilen, Kontaktbücher, Anruflisten, Nachrichten, Mails, Rooftalk, Kleinanzeigen und die [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) mit Bescheiden und Protokoll liegen in PostgreSQL. Dort stehen auch die [Umbauten der Autos](autos.md#umbauten-durch-die-werkstatt) in `car_fits` und deren Protokoll in `car_log`, die [eigenen Autos](autos.md#eigenes-auto) in `cars`, ihre verliehenen Schlüssel in `car_keys` und ihre Halterwechsel in `car_sales`, die [Mietverträge](klint-wohnen.md#wohnung-mieten) für Wohnungen, [Garagen und Container](lager.md) in `rentals` und deren Schlüssel in `rental_keys`, die [Jobs](jobs.md) mit Rängen, Leuten, Türen, Wagen und Protokoll in den Tabellen mit `job` am Anfang, [Permadeath-Flags und Todesfälle](charaktertod.md) in `fates`, die [eigenen Gegenstände der Projektleitung](gegenstaende.md) in `created_goods` und deren Protokoll in `created_goods_log`. Die [Beträge der Wirtschaft](geldkreislauf.md#technik) stehen in `economy_rates`, ihr Protokoll in `economy_log`. Dazu kommt, welches Konto den [Regeln zugestimmt](charaktere.md#zustimmung-zu-den-regeln) hat. Ohne die Einrichtung läuft der Server ebenfalls, vergisst diese Daten aber bei jedem Neustart. Die Anmeldung geschieht über den lokalen Socket mit dem Systemkonto, ein Kennwort gibt es nicht.
 
 ```sh
 sudo apt install postgresql
@@ -75,9 +75,9 @@ pg_restore --list roleplaycity.dump
 
 Profile, Schränke und Taschen am Boden nennen eigene Gegenstände nur mit ihrer Nummer. Sichere Datenbank und Profilverzeichnis deshalb zum selben Zeitpunkt und spiele beide zusammen zurück. Fehlen die Zeilen in `created_goods`, bleiben die Stücke als **Unbekannter Gegenstand** erhalten. Die nächste freie Nummer leitet der Server aus `created_goods` und `created_goods_log` ab. Lösche deshalb in beiden Tabellen nie eine Zeile von Hand, sonst bekommt womöglich ein anderer Gegenstand ihre Nummer.
 
-Nach einem [Tod](charaktertod.md) hat ein Konto weitere Figuren mit höheren Nummern. Die folgenden Befehle erfassen deshalb alle. Ersetze in `'^PSEUDONYM:'` nur den Namen. Das Profilverzeichnis enthält für jede tote Figur eigene Dateien mit den Zusätzen `.dead-` und `.ink.dead-`, auch für ihren Schrank. Sie müssen bei einer Löschung ebenfalls weg.
+Nach einem [Tod](charaktertod.md) hat ein Konto weitere Figuren mit höheren Nummern. Die folgenden Befehle erfassen deshalb alle. Ersetze in `'^PSEUDONYM:'` nur den Namen. Das Profilverzeichnis enthält für jede tote Figur eigene Dateien mit den Zusätzen `.dead-` und `.ink.dead-`, auch für ihre Schränke. Sie müssen bei einer Löschung ebenfalls weg.
 
-Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, den Mietvertrag, die geliehenen Schlüssel, die Schrankdatei, die Flags und Todesfälle und die Nummer entfernen. Ein alter Todesfall würde sonst für die nächste Figur gelten. An der Nummer hängen Handyprofil, Kontaktbuch, Nachrichten, Mails, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
+Beim Löschen eines Spielstands auch die Jobzuordnung, die eigenen Autos samt Halterwechseln, die Mietverträge, die geliehenen Schlüssel, die Schrankdatei, die Flags und Todesfälle und die Nummer entfernen. Ein alter Todesfall würde sonst für die nächste Figur gelten. An der Nummer hängen Handyprofil, Kontaktbuch, Nachrichten, Mails, Anrufliste, Beiträge, Herzen, Bescheide und alle Akten, die diese Figur betreffen. Den Spielserver vorher beenden, sonst schreibt er aus dem Arbeitsspeicher weiter.
 
 ```sh
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM job_members WHERE figure ~ '^PSEUDONYM:'"
@@ -85,8 +85,8 @@ sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DEL
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_sales USING cars WHERE cars.plate = car_sales.plate AND owner ~ '^PSEUDONYM:'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM cars WHERE owner ~ '^PSEUDONYM:'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM car_keys WHERE figure ~ '^PSEUDONYM:'"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM homes WHERE tenant ~ '^PSEUDONYM:'"
-sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM home_keys WHERE figure ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM rentals WHERE tenant ~ '^PSEUDONYM:'"
+sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM rental_keys WHERE figure ~ '^PSEUDONYM:'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM phones WHERE figure ~ '^PSEUDONYM:'"
 sudo -u postgres psql -X -h /run/postgresql -p "$pgport" -d roleplaycity -c "DELETE FROM fates WHERE figure ~ '^PSEUDONYM:'"
 ```

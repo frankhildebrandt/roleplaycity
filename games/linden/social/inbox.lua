@@ -43,7 +43,7 @@ end
 
 -- A new connection starts without the barriers and the created articles of the last one.
 function Inbox:enter(world)
-    self.world = world
+    self.world, world.homes = world, self.homes
     Created.forget()
     if world.barriers then world.barriers:clear() end
 end

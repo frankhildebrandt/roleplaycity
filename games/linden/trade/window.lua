@@ -16,7 +16,7 @@ Window.__index = Window
 function Window.enter(editor, trade, alone)
     local before = editor.inventory
     editor.inventory = setmetatable({
-        editor = editor, trade = trade, before = before, alone = alone, cart = {}, near = {}, container = "pocket",
+        editor = editor, trade = trade, before = before, alone = alone, cart = {}, near = {}, shelves = {}, container = "pocket",
         page = {kind = "trade", row = 4},
     }, Window)
 end

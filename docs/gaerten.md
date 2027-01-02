@@ -37,8 +37,8 @@ haben 5,02 m lichte Weite. Alle Flügel bleiben offen.
 
 An 29 Standorten stehen 21 Einzelgaragen und acht Garagenzeilen. Die 32 offenen
 Boxen und acht markierten Außenplätze sind befahrbar. Acht weitere Boxen haben
-dauerhaft geschlossene Tore. Eigentum, Fahrzeugbestand und Startplätze bleiben
-unverändert.
+dauerhaft geschlossene Tore. 20 der offenen Boxen [vermietet die Stadt](lager.md).
+Ihre Tore bewegen sich.
 
 Der [Garagenplan](../games/linden/island/gardens/garages.lua) beginnt jede
 Zeile in der Mitte der ersten Schwelle. Die lokale Z-Achse zeigt zur Straße.

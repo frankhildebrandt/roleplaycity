@@ -112,9 +112,9 @@ Grundrisse stehen beim Start fest. Kollision und Möbel eines Erdgeschosses ents
 
 ## Wohnung mieten
 
-Eine freie Wohnung steht allen offen. Geh hinein und sieh sie dir an. Vor der Tür nennt ein Hinweis Größe und Miete. Die App **Wohnen** auf Telefon und Tablet zeigt unter **Frei** alle Häuser mit freien Wohnungen, das nächste zuerst.
+Eine freie Wohnung steht allen offen. Geh hinein und sieh sie dir an. Vor der Tür nennt ein Hinweis Größe und Miete. Die App **Wohnen** auf Telefon und Tablet zeigt unter **Wohnungen** alle Häuser mit freien Wohnungen, das nächste zuerst. Unter **Lager** stehen [Garagen und Container](lager.md).
 
-**Mieten.** Stell dich vor die Wohnungstür oder in die Wohnung und öffne **Wohnen**. Prüfe Miete, Enddatum und Kontostand und bestätige. Die Miete geht einmalig vom Bankkonto ab, Bargeld nimmt die Stadt nicht. Sie fließt in die [Stadtkasse](geldkreislauf.md#stadtkasse). Jede Figur kann eine Wohnung mieten. Bestätigen zwei gleichzeitig, bekommt sie die erste Person. Die zweite zahlt nichts.
+**Mieten.** Stell dich vor die Wohnungstür oder in die Wohnung und öffne **Wohnen**. Prüfe Miete, Enddatum und Kontostand und bestätige. Die Miete geht einmalig vom Bankkonto ab, Bargeld nimmt die Stadt nicht. Sie fließt in die [Stadtkasse](geldkreislauf.md#stadtkasse). Jede Figur kann bis zu sechs Verträge gleichzeitig haben, zum Beispiel eine zweite Wohnung als Lager. **Gemietet** zeigt sie alle, der nächste Ablauf steht oben. Bestätigen zwei gleichzeitig, bekommt sie die erste Person. Die zweite zahlt nichts.
 
 **Preis.** Die Projektleitung kann die Preise [ändern](geldkreislauf.md#einen-betrag-ändern). Zu Beginn besteht die Miete aus 60 EUR Grundbetrag und einem Preis je Quadratmeter, gerundet auf 5 EUR.
 
@@ -130,25 +130,26 @@ Die günstigste Wohnung kostet 155 EUR, die größte Villa 11.565 EUR.
 
 **Abschließen.** Nach dem Vertrag ist die Tür abgeschlossen. **E** öffnet sie mit Schlüssel, **F** schließt auf oder ab. Die Tür fällt von selbst zu und bleibt dann verschlossen. Von innen öffnet sie jeder, auch ohne Schlüssel. Niemand ist eingesperrt. Liegt vor dir eine verletzte Person oder eine Tasche, gilt **F** zuerst ihr.
 
-**Schlüssel.** In der App gibst du Kontakten, die neben dir stehen, einen Schlüssel, höchstens acht. Zurückholen geht von überall, auch wenn die Person nicht da ist. Die Liste zeigt die Namen aus deinem Kontaktbuch. Ist die Datenbank des Servers gerade gestört, lehnt die App Schlüssel und Auszug ab. Abschließen geht weiter. Wer einen Schlüssel hat, darf die Tür auf- und abschließen, Besuch einlassen und den Schrank benutzen.
+**Schlüssel.** In der App gibst du Kontakten, die neben dir stehen, einen Schlüssel, höchstens acht. Zurückholen geht von überall, auch wenn die Person nicht da ist. Die Liste zeigt die Namen aus deinem Kontaktbuch. Ist die Datenbank des Servers gerade gestört, lehnt die App Schlüssel und Auszug ab. Abschließen geht weiter. Wer einen Schlüssel hat, darf die Tür auf- und abschließen, Besuch einlassen und die Schränke benutzen.
 
 **Klingel.** An einer verschlossenen fremden Tür klingelst du mit **E**. Alle mit Schlüssel bekommen eine Meldung und können dich 30 Sekunden lang von überall einlassen oder ablehnen. Sie sehen deinen Namen aus ihrem Kontaktbuch, sonst „Unbekannt“. Bleib so lange an der Tür. Ob gerade jemand erreichbar ist, erfährst du nicht.
 
-**Schrank.** Jeder Kleiderschrank und die Küchenzeile öffnen mit **E** denselben [Schrank](wirtschaft.md#schrank-in-der-wohnung) mit 128 Feldern und 96 kg.
+**Schränke.** Jeder Kleiderschrank und die Küchenzeile sind eigene [Schränke](wirtschaft.md#schränke-und-regale) mit je 128 Feldern und 96 kg. **E** öffnet den, vor dem du stehst. Sie gehören zur Wohnung: Was im Schlafzimmer liegt, findest du nur dort.
 
 **Verlängern und Ende.** 72 Stunden, 24 Stunden und eine Stunde vor Ablauf kommt eine Erinnerung, sonst bei der nächsten Anmeldung. Verlängern geht von überall um weitere 30 Tage, höchstens einmal im Voraus. Von selbst wird nie etwas abgebucht. Ohne Verlängerung fällt die Wohnung an die Stadt zurück, und alle Schlüssel verlieren ihre Gültigkeit. Dasselbe passiert bei **Ausziehen**. Geld zurück gibt es dafür nicht.
 
-Deine Sachen bleiben erhalten. Mietest du eine andere Wohnung, liegen sie dort im Schrank. Ohne Wohnung holst du sie am Schalter der **Klint City Hall** ab, 14 Civic Avenue im Erdgeschoss. Die App zeigt den Weg. Die Stadt gibt dort nur heraus.
+Deine Sachen bleiben erhalten. Du holst sie am Schalter der **Klint City Hall** ab, 14 Civic Avenue im Erdgeschoss. Dort stehen sie noch nach Schränken getrennt in der Liste, höchstens fünf auf einmal. Die App zeigt den Weg. Die Stadt gibt dort nur heraus. Wer die Wohnung als Nächstes mietet, findet leere Schränke vor. Mietest du sie selbst wieder, liegt alles, was du nicht abgeholt hast, an seinem alten Platz.
 
-Stirbt eine Figur, [endet auch ihr Mietvertrag](charaktertod.md#was-bleibt-und-wie-es-weitergeht). Ihre Sachen bekommt dann niemand mehr.
+Stirbt eine Figur, [enden auch ihre Mietverträge](charaktertod.md#was-bleibt-und-wie-es-weitergeht). Ihre Sachen bekommt dann niemand mehr.
 
 Wer sich in einer Wohnung abmeldet, die inzwischen jemand anderes gemietet hat, steht beim nächsten Mal vor ihrer Tür.
 
 ### Regeln im Code
 
-- [`leases.lua`](../games/linden/klint/homes/leases.lua) führt die Verträge und schreibt sie in die Tabellen `homes` und `home_keys`. Ein Vertrag nennt die Wohnung mit ihrer Kennung aus Haus und Lage, etwa `slate-mason-6/2a`. Neue Häuser und andere Hausnummern ändern daran nichts. Die Kennung eines Hauses darf deshalb nie wechseln.
+- [`leases.lua`](../games/linden/klint/homes/leases.lua) führt die Verträge und schreibt sie in die Tabellen `rentals` und `rental_keys`. Ein Vertrag nennt die Wohnung mit ihrer Kennung aus Haus und Lage, etwa `slate-mason-6/2a`. Neue Häuser und andere Hausnummern ändern daran nichts. Die Kennung eines Hauses darf deshalb nie wechseln.
 - [`rent.lua`](../games/linden/tenancy/rent.lua) rechnet die Miete aus Kategorie und Fläche. Neue Wohnungen sind ohne weiteren Eintrag mietbar. Eine unbekannte Kategorie kostet so viel wie Mittelstand.
-- [`access.lua`](../games/linden/klint/homes/access.lua) entscheidet über jede Wohnungstür, [`service.lua`](../games/linden/tenancy/service.lua) über Miete, Schlüssel und Ablauf, [`bell.lua`](../games/linden/tenancy/bell.lua) über die Klingel. In `charge` steht die Stelle, an der später die Stadtkasse die Miete bekommt.
+- [`access.lua`](../games/linden/klint/homes/access.lua) entscheidet über jede Wohnungstür, [`service.lua`](../games/linden/tenancy/service.lua) über Miete, Schlüssel und Ablauf, [`bell.lua`](../games/linden/tenancy/bell.lua) über die Klingel. `charge` bucht die Miete vom Konto der Figur in die [Stadtkasse](geldkreislauf.md#stadtkasse).
+- [`cupboard.lua`](../games/linden/tenancy/cupboard.lua) benennt jeden Schrank nach Raumart und laufender Nummer im Grundriss, etwa `bed2`. Neue Möbel ändern daran nichts. Wird ein Raum umgewidmet, wartet sein Inhalt an der City Hall. [`cupboards.lua`](../games/linden/tenancy/cupboards.lua) bewahrt den Inhalt auf.
 - Polizei und Brecheisen öffnen keine Wohnungstür. Der Einbruch folgt später.
 
 ## Vorbereitet, noch nicht angeschlossen
@@ -177,6 +178,7 @@ Wer sich in einer Wohnung abmeldet, die inzwischen jemand anderes gemietet hat, 
 | `./build/roleplaycity test klint_homes.flanks` | Wände neben jeder Treppe halten bis zur letzten Stufe |
 | `./build/roleplaycity test klint_homes.living` | Wohnungstüren, Mietrechte, alle Aufzüge, jedes Geländer, Möbel speichern und laden |
 | `./build/roleplaycity test tenancy` | Miete, gleichzeitige Zusagen, Speicherfehler, Schlüssel, Klingel, Schrank, Ablauf und Abholung |
+| `./build/roleplaycity test storage` | jeder Schrank jeder Wohnung für sich, mehrere Verträge, [Garagen und Container](lager.md) |
 | `./build/roleplaycity test tenancy_flats` | jede Wohnung: Mieten an der Tür, erreichbarer Schrank, Rückkehr vor die Tür |
 | `./build/roleplaycity-server test database` | mit `RPC_TEST_DATABASE`: Vertrag, Schlüssel und Restzeit über Neustart und Abwesenheit |
 | `./build/roleplaycity check3d tenancy` | Bilder der App, der Hinweise und des Schranks unter `build/wohnen-*.png` |

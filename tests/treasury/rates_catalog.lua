@@ -5,12 +5,14 @@ local Money = require("games.linden.economy.money")
 local Offences = require("games.linden.records.offences")
 local Protocol = require("engine.protocol")
 local Rates = require("games.linden.treasury.rates")
+local Record = require("games.linden.accounts.record")
 local Rent = require("games.linden.tenancy.rent")
 local Scene = require("tests.treasury.rates_scene")
 local Stock = require("games.linden.klint.homes.stock")
 local Tax = require("games.linden.treasury.tax")
 local Terms = require("games.linden.errands.terms")
 local Transfer = require("games.linden.berth.transfer")
+local Units = require("games.linden.tenancy.units")
 
 -- What the game works out with an amount. Ten metres of a flat, and ways without and with the ferry.
 local here, far, over = {x = 0, z = 0}, {x = 2000, z = 0}, {x = 0, z = 20000}
@@ -29,7 +31,7 @@ local reads = {
     ["haul.ferry"] = function() return haul(over) - haul(here) - 20 * Rates.value(Rates.byID["haul.far"]) end,
     ["rent.basic"] = function() return Rent.quote({area = 0}) end,
 }
-for _, category in ipairs({"slum", "arm", "mittel", "gehoben", "reich"}) do
+for _, category in ipairs({"slum", "arm", "mittel", "gehoben", "reich", "garage", "container"}) do
     reads["rent." .. category] = function() return flat(category) / 10 end
 end
 for _, reason in ipairs(Impound.reasons) do
@@ -61,9 +63,13 @@ for id in pairs(reads) do
 end
 assert(number == 0)
 
--- No flat falls back on the price of another category.
-for _, building in ipairs(Stock.all()) do
-    for _, unit in ipairs(building.units) do assert(Rates.byID["rent." .. unit.category], unit.category) end
+-- No flat, garage or container falls back on the price of another category, and the cash book has room for its name.
+for _, houses in ipairs({Stock.all(), Units.stores}) do
+    for _, building in ipairs(houses) do
+        for _, unit in ipairs(building.units) do
+            assert(Rates.byID["rent." .. unit.category] and #("Miete " .. unit.id) <= Record.text, unit.id)
+        end
+    end
 end
 
 -- Both bounds count, and nothing beyond them or in between two cents.
