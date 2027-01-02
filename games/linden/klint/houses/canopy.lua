@@ -20,5 +20,5 @@ return function(k,x,y,z,w,seed)
         k:tri(u,y-0.53,z+depth/2+s*depth/2,u,y-0.53,z+depth/2-s*depth/2,u,y,z,color)
         k:tube(u,y-1.09,z,u,y-0.54,z+depth,0.036,0.036,4,iron)
     end
-    k:box(x,y-0.54,z+depth-0.048,w,0.064,0.067,iron)
+    k:box(x,y-0.54,z+depth-0.048,w-0.02,0.064,0.067,iron)
 end

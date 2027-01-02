@@ -48,7 +48,7 @@ function Walls.side(face,b,street)
     if plan.dado and face.kit.detail<3 then face:fill(plan.dado.top,plan.dado.color) end
 end
 
--- The stone base stands 4 cm proud of the wall and breaks off at every recess.
+-- The stone base stands 4 cm proud of the wall and breaks off at every recess, just behind its jambs.
 function Walls.base(k,b,plan)
     local holes = k.detail<2 and openings(plan) or {}
     local w,d = b.w-0.16,b.d-0.16
@@ -57,8 +57,8 @@ function Walls.base(k,b,plan)
     local at = -w/2
     local function piece(left,right) k:box((left+right)/2,0.22,d/2-0.5,right-left,0.57,1,stone) end
     for _,o in ipairs(holes) do
-        piece(at,o[1])
-        at = o[2]
+        piece(at,o[1]-0.01)
+        at = o[2]+0.01
     end
     piece(at,w/2)
 end
