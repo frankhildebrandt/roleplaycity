@@ -44,7 +44,7 @@ function Ownership.tell(exchange, player)
 end
 
 -- Everybody with a key sees where the car is, and a note can tell them why that changed.
-local function share(exchange, deed, note)
+function Ownership.share(exchange, deed, note)
     for _, player in pairs(exchange.sim.players) do
         if player.phone and Register.opens(deed, Roster.figure(player)) then
             Ownership.tell(exchange, player)
@@ -52,6 +52,8 @@ local function share(exchange, deed, note)
         end
     end
 end
+
+local share = Ownership.share
 
 local function room(exchange, place, kind)
     local found, reason, stored = Road.room(exchange.sim.world, place, kind)

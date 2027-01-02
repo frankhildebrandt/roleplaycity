@@ -32,20 +32,20 @@ return function(connect, lose)
         database:flush(5)
         f:admin(p, ("item %d %s"):format(p.economy.revision, id), status or "added")
     end
-    local function cupboard() return service.tenancy.cupboards:of("Test").bag end
+    local function cupboard() return service.tenancy.cupboards:of("Test", "cinder-yard/nw1", "container1") end
     local function counted()
         local bag
         service.ground:around(p.x, p.z, 5, function(_, entry) bag = entry.bag end)
-        return Carried.count(p.economy, "neuaaa"), Kit.count(cupboard(), "neuaaa"), Kit.count(bag, "neuaab")
+        return Carried.count(p.economy, "neuaaa"), Kit.count(cupboard().bag, "neuaaa"), Kit.count(bag, "neuaab")
     end
 
-    -- Two articles: in a pocket, in the cupboard and in a bag on the ground.
+    -- Two articles: in a pocket, in a container for rent and in a bag on the ground.
     start()
     f:admin(p, "goods new " .. form(), "created")
     f:admin(p, "goods new " .. form({name = "Flugblatt", text = "", grams = 5, w = 1, h = 1, stack = true, sign = "paper", note = ""}), "created")
     p.economy.pocket.slots = {}
     issue("neuaaa")
-    local draft, entry = Record.copy(p.economy), service.tenancy.cupboards:of("Test")
+    local draft, entry = Record.copy(p.economy), cupboard()
     local bag = Bags.copy(entry.bag)
     assert(not Bags.stow(bag, Bags.article("neuaaa")) and not service.tenancy.cupboards:book(p, draft, entry, bag))
     Kit.pack(p.economy, {})

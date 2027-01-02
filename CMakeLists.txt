@@ -277,7 +277,7 @@ foreach(suite car_keys climbing hair_rest klint_entrances klint_hospital_staff k
               grime
               wipers
               blinkers
-              errands ownership car_sale tenancy tenancy_flats berth transfer impound
+              errands ownership car_sale tenancy tenancy_flats storage berth transfer impound
               roles
               kaje
               creations

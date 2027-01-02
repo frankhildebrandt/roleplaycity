@@ -4,9 +4,11 @@ local AdminFixture = require("tests.admin.fixture")
 local Access = require("games.linden.klint.homes.access")
 local Accounts = require("games.linden.accounts.record")
 local Book = require("games.linden.treasury.book")
+local Boxes = require("games.linden.tenancy.boxes")
 local Characters = require("games.linden.character.service")
 local City = require("games.linden.treasury.city")
 local Condition = require("games.linden.replication.condition")
+local Containers = require("games.linden.tenancy.containers")
 local Dealers = require("games.linden.ownership.dealers")
 local Delivery = require("tests.errands.scene")
 local Flows = require("games.linden.treasury.flows")
@@ -508,7 +510,14 @@ local function doorstep()
 end
 local unit = assert(doorstep())
 ask(ben, ("home %d rent %s"):format(rent(unit), unit.id), {}, rent(unit), "Miete " .. unit.id)
-ask(ben, ("home %d extend"):format(rent(unit)), {}, rent(unit), "Miete " .. unit.id)
+ask(ben, ("home %d extend %s"):format(rent(unit), unit.id), {}, rent(unit), "Miete " .. unit.id)
+-- Garages and containers pay into the same till.
+for _, store in ipairs({Boxes[1].units[1], Containers[1].units[1]}) do
+    ben.z, ben.state.floor = store.z, 0
+    if store.nx then ben.x = store.x + store.nx else ben.x, ben.z = Boxes.point(store, 0, 1) end
+    ask(ben, ("home %d rent %s"):format(rent(store), store.id), {}, rent(store), "Miete " .. store.id)
+    ask(ben, ("home %d extend %s"):format(rent(store), store.id), {}, rent(store), "Miete " .. store.id)
+end
 ben.state.floor = 0
 
 -- A business of players. Only the wholesaler makes money appear and disappear, and the city gets its share of each sale.

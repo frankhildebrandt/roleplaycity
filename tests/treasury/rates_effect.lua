@@ -136,10 +136,10 @@ world.leases:sign("Cem:0", flat, Scene.now)
 before = Rent.quote(flat)
 s:ask("set rent.basic 6000 9000", "done")
 s:ask("set rent.mittel 800 1200", "done")
-f:action(cem, ("home %d extend"):format(before), "changed")
+f:action(cem, ("home %d extend %s"):format(before, flat.id), "changed")
 local cents = Rent.quote(flat)
 assert(math.abs(cents - 9000 - flat.area * 1200) <= Rent.step / 2 and cents > before)
-pays(("home %d extend"):format(cents), cents)
+pays(("home %d extend %s"):format(cents, flat.id), cents)
 
 -- Only figures that come into being from now on get the new welcome, and the books know where it came from.
 local welcome = s:balanced().welcome[1]

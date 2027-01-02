@@ -18,7 +18,8 @@ local function bag(world, player, inbox, busy, target)
     if item and Goods[item.spot.id].sealed then item = nil end
     local distance, key = item and item.distance, item and item.key
     if not item and inbox and inbox.homes and not Actions.handsBusy(player) then
-        distance, key = inbox.homes:cupboard(world, player), "cupboard"
+        local stores, away = inbox.homes:stores(world, player)
+        if stores[1] then distance, key = away, stores[1].key end
     end
     if not distance then return end
     local nearer = target and target.x and (target.x-player.x)^2 + (target.z-player.z)^2 < distance^2
@@ -27,7 +28,7 @@ end
 
 -- What E opens at a counter, in a shop or at a locker: the order panel "pockets", the "editor", or nothing. A door or a
 -- seat within reach comes first. Whoever already sits at a bar orders from there. A bag on the ground in front opens
--- in the pockets too, its name follows as the second value. So does the cupboard of a flat.
+-- in the pockets too, its name follows as the second value. So does the first cupboard or shelf of something rented.
 function Service.at(world, player, session)
     if not player.state or player.state.car then return end
     if Studios.clinic(player) and Studios.ready(player) then return "editor" end

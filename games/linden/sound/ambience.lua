@@ -37,34 +37,41 @@ local function thunder(bus, climate, seconds, x, z, cover)
     end)
 end
 
+-- One door that somebody could hear. "pitch" is lower for a big one.
+local function door(bus, world, item, pitch)
+    local gain, pan = bus:locate(item, 15)
+    if gain <= 0 then return end
+    local id = item.id
+    local state = world.doorState and world.doorState[id]
+    local opened = world.open[id] or (state and state.phase > 0) or false
+    local last = bus.doors[id]
+    if not last then
+        last = {}
+        bus.doors[id] = last
+    elseif last.opened ~= opened then
+        bus.bank:play("action", opened and "open" or "close", gain * 0.81, pan, pitch)
+    end
+    local switched = item.switchId and world.open[item.switchId] or false
+    if last.seen and last.switched ~= switched then
+        bus.bank:play("action", "tap", gain * 0.6, pan, switched and 1.1 or 0.95)
+    end
+    last.opened, last.switched, last.seen = opened, switched, bus.now
+end
+
 local function doors(bus, world, player)
     local x, z = player.x, player.z
     local floor = player.state.floor or 0
     world.grid:visit(x-15, z-15, x+15, z+15, function(cell)
-        for _, door in ipairs(cell.doors) do
-            local gain, pan = bus:locate(door, 15)
-            if gain > 0 and (door.floor or 0) == floor then
-                local id = door.id
-                local state = world.doorState and world.doorState[id]
-                local opened = world.open[id] or (state and state.phase > 0) or false
-                local last = bus.doors[id]
-                if not last then
-                    last = {}
-                    bus.doors[id] = last
-                elseif last.opened ~= opened then
-                    bus.bank:play("action", opened and "open" or "close", gain * 0.81, pan,
-                                  door.automatic and 1.15 or 1)
-                end
-                local switched = door.switchId and world.open[door.switchId] or false
-                if last.seen and last.switched ~= switched then
-                    bus.bank:play("action", "tap", gain * 0.6, pan, switched and 1.1 or 0.95)
-                end
-                last.opened, last.switched, last.seen = opened, switched, bus.now
-            end
+        for _, item in ipairs(cell.doors) do
+            if (item.floor or 0) == floor then door(bus, world, item, item.automatic and 1.15 or 1) end
+        end
+        -- Among the switches only a garage has a bay.
+        for _, item in ipairs(cell.switches or {}) do
+            if item.bay and floor == 0 then door(bus, world, item, 0.6) end
         end
     end)
-    for id, door in pairs(bus.doors) do
-        if door.seen ~= bus.now then bus.doors[id] = nil end
+    for id, last in pairs(bus.doors) do
+        if last.seen ~= bus.now then bus.doors[id] = nil end
     end
 end
 

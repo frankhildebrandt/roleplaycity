@@ -17,7 +17,7 @@ Geld kommt über Gehalt, Aufträge und Verkäufe beim Pfandleiher ins Spiel und 
 | --- | --- |
 | Übersicht | Geld im Umlauf, die Bewegung des Tages, der Abgleich, Hinweise und ein Diagramm der letzten 30 Tage. Die Maus auf einem Tag zeigt die genauen Zahlen. |
 | Quellen | Was je Quelle entstanden und verschwunden ist: heute, in 7 oder 30 Tagen oder seit Beginn |
-| Beträge | Grundgehalt, Startgeld, Auslieferungen, Mindestlohn, Abgabe, Überführung, Mieten, Abschlepphof und Bußgelder |
+| Beträge | Grundgehalt, Startgeld, Auslieferungen, Mindestlohn, Abgabe, Überführung, Mieten für Wohnungen, Garagen und Container, Abschlepphof und Bußgelder |
 | Stadtkasse | Guthaben, offene Löhne, Fehlbetrag und Kassenbuch, dazu Zuschuss und Entnahme |
 | Protokoll | Jede Änderung eines Betrags mit Person, Zeit, altem und neuem Wert |
 

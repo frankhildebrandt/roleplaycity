@@ -48,9 +48,9 @@ local function collect(ui)
     add({kind = "place", key = "pocket", name = Luggage.pocket.name})
     for slot = 1, #Luggage.places do add(worn(e, slot)) end
     if ui.here == "motel" and e.locker then add({kind = "place", key = "locker", name = Luggage.locker.name}) end
-    if ui.cupboard then
-        local open = e.ground and e.ground.id == "cupboard" and e.ground.key
-        add({kind = "ground", key = open or "cupboard", name = Luggage.cupboard.name})
+    local open = e.ground and e.ground.id == "cupboard" and ui.shelf
+    for _, store in ipairs(ui.stores or {}) do
+        add({kind = "ground", key = open and open.id == store.id and e.ground.key or store.key, name = store.name})
     end
     add({kind = "floor", name = "Boden"})
     for i = 1, math.min(nearby, #ui.near) do
