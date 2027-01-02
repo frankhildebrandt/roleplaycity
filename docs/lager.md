@@ -15,7 +15,7 @@ Jedes Regal und jeder Schrank hat 128 Felder und trägt 96 kg.
 
 ## Garage
 
-**Tor.** Freie Garagen stehen offen. Nach dem Mieten bewegst du das Tor mit **E**, von draußen und von drinnen. Ein geschlossenes Tor ist abgeschlossen. Nur wer einen Schlüssel hat, kann es schließen oder von außen öffnen. Von innen öffnet es jeder, auch mit Handschellen. Niemand ist eingesperrt. Solange jemand oder etwas im Tor steht, bleibt es offen.
+**Tor.** Freie Garagen stehen offen. Nach dem Mieten bewegst du das Tor mit **E**, von draußen und von drinnen. Ein geschlossenes Tor ist abgeschlossen. Nur wer einen Schlüssel hat, kann es schließen oder von außen öffnen. Von innen öffnet es jeder, auch mit Handschellen. Nur wer hinter dem Rücken gefesselt ist, kann es nicht, solange eine Polizeikraft im Dienst daneben steht. Sonst ist niemand eingesperrt. Solange jemand oder etwas im Tor steht, bleibt es offen.
 
 **Regale.** Weiter hinten in der Garage öffnet **E** die Regale. Alle mit einem Schlüssel benutzen sie.
 
@@ -26,7 +26,7 @@ Jedes Regal und jeder Schrank hat 128 Felder und trägt 96 kg.
 - Leihwagen, Dienstwagen und andere Autos der Stadt bleiben draußen. Solange eines in der Garage steht, schließt das Tor nicht.
 - Für den Wagen brauchst du wie immer auch den Autoschlüssel.
 - Die App **Berth** zeigt den Wagen mit der Adresse der Garage und holt ihn dort für den [normalen Preis](autos.md#überführung) ab. Zurück in die Garage fährst du ihn selbst.
-- Hat niemand mehr Schlüssel für Garage und Wagen zugleich, stellt Berth ihn kostenlos auf seinen nächsten Parkplatz. Das passiert nach dem Ende des Vertrags, nach einem Verkauf oder wenn ein Schlüssel zurückgegeben wird. Du bekommst eine Nachricht.
+- Hat niemand mehr Schlüssel für Garage und Wagen zugleich, stellt Berth ihn kostenlos auf seinen nächsten Parkplatz. Das gilt auch für fremde Autos hinter einem geschlossenen Tor. Sitzt noch jemand darin, wartet Berth, bis der Wagen leer ist. Das passiert nach dem Ende des Vertrags, nach einem Verkauf oder wenn ein Schlüssel zurückgegeben wird. Du bekommst eine Nachricht.
 
 ## Container
 

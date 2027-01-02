@@ -33,7 +33,7 @@ assert(Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
 b.x = 200
 sim:step()
 assert(not Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
-assert(not next(Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open))
+assert(not Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open[door.id])
 local prefix = "S 1 4\nP 2 A 0 0 0 0 "
 local code = a.state.look
 assert(Protocol.readSnapshot(prefix .. "008" .. code, Game))

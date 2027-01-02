@@ -131,25 +131,8 @@ function Cupboards:reach(world, player, key)
     for _, entry in ipairs(list) do if entry.bag.key == key then return entry end end
 end
 
--- How many things of each kind lie in a container and in the bags inside it.
-local function tally(bag, counts)
-    for _, thing in pairs(bag.slots) do
-        counts[thing.id] = (counts[thing.id] or 0) + (thing.count or 1)
-        if thing.slots then tally(thing, counts) end
-    end
-    return counts
-end
-
-local function gains(before, after)
-    local had = tally(before, {})
-    for id, count in pairs(tally(after, {})) do if count > (had[id] or 0) then return true end end
-    return false
-end
-
--- Save the person and the stores of the account as one. Only after that the new state counts. The City Hall only hands
--- things out.
+-- Save the person and the stores of the account as one. Only after that the new state counts.
 function Cupboards:book(player, draft, entry, bag)
-    if Cupboard.collects(player) and gains(entry.bag, bag) then return "counter" end
     draft.ground = nil
     local booked = book({[player] = draft}, function()
         return not self.sessions

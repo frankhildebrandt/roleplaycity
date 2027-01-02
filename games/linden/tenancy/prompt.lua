@@ -25,6 +25,17 @@ local function offer(homes, unit)
         or unit.shelves and "Freier Container" or "Freie Wohnung", unit.area, Money.format(rent(unit)))
 end
 
+-- Why the door of a garage would not close. The server decides, so a look at all the cars a few times per second is enough.
+local seen = {}
+local function obstacle(view, unit)
+    local now = clock.now()
+    if seen.unit ~= unit or now >= seen.till then
+        seen = {unit = unit, till = now + 0.25, text = Shutters.public(view.world, unit) and "Das Tor schließt nur hinter eigenen Autos"
+            or not Shutters.clear(view.world, unit, view.players or {view.me}) and "Das Tor ist blockiert"}
+    end
+    return seen.text
+end
+
 -- The door of a rented garage. From inside everybody can open it. A bag in front takes the key first.
 local function shutter(view, button)
     local me, world, homes = view.me, view.world, view.inbox.homes
@@ -33,11 +44,7 @@ local function shutter(view, button)
     if not state or not homes.keys[unit.id] and not (inside and state == "locked") then return end
     if Service.at(world, me, {managed = true, players = view.players, inbox = view.inbox}) then return end
     if state == "locked" then return button .. "   ·   Tor öffnen" end
-    if not me.state.cuffs then
-        if Shutters.public(world, unit) then return "Das Tor schließt nur hinter eigenen Autos" end
-        if not Shutters.clear(world, unit, view.players or {me}) then return "Das Tor ist blockiert" end
-        return button .. "   ·   Tor schließen"
-    end
+    return not me.state.cuffs and (obstacle(view, unit) or button .. "   ·   Tor schließen")
 end
 
 local function entrance(view, button)

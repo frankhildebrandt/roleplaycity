@@ -36,14 +36,20 @@ local function own(e, here, key)
     return bag
 end
 
+-- Move a thing between two containers. Nothing gets into a sealed bag on the ground, also not in exchange for something.
 local function arrange(e, here, data)
     local from, a, to, b, one = data:match("^drop ([%w_%-]+) ([1-9]%d?%d?) ([%w_%-]+) (%d%d?%d?)( ?o?n?e?)$")
     if not from or one ~= "" and one ~= " one" then return "invalid" end
-    for _, key in ipairs({from, to}) do
-        local bag, status = Actions.container(e, here, key)
-        if not bag then return status end
-    end
-    return Moves.drop(e, from, tonumber(a), to, tonumber(b), one ~= "")
+    local source, origin = Actions.container(e, here, from)
+    if not source then return origin end
+    local target, goal = Actions.container(e, here, to)
+    if not target then return goal end
+    local sealed = e.ground and e.ground.sealed
+    if sealed and goal == "ground" then return "counter" end
+    a, b = tonumber(a), tonumber(b)
+    local other = target.slots[b]
+    local status = Moves.drop(e, from, a, to, b, one ~= "")
+    return sealed and origin == "ground" and other and source.slots[a] == other and "counter" or status
 end
 
 -- A shortcut can consume one carried item. Only the explicit risk action can confirm a second effect.

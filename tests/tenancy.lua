@@ -337,6 +337,11 @@ anna.economy = unarmed
 world.leases:revoke(lease, "Ben:0")
 state = game:action(ben, "view", "ready")
 game:action(ben, "view " .. key, "gone")
+stock(anna, "pistol")
+state = game:action(anna, "view cupboard-1", "ready")
+game:action(anna, ("drop pocket %d %s 0"):format(slotOf(anna.economy.pocket, "pistol"), key), "moved", full(state))
+weapon = arms.list[#arms.list]
+assert(weapon.bag == key and weapon.owner == anna.number)
 
 -- A contract that runs out warns three times and never takes money by itself.
 local bank = anna.economy.bank
@@ -384,6 +389,22 @@ state = game:action(anna, "view cupboard-1", "ready")
 game:action(anna, ("drop pocket %d %s 0"):format(slotOf(anna.economy.pocket, "antibiotic"), key), "counter", full(state))
 game:action(anna, ("drop pocket %d %s %d"):format(slotOf(anna.economy.pocket, "antibiotic"), key, slotOf(state.ground, "salve")),
     "counter", full(state))
+-- Two pistols look the same, but only the register tells them apart. So they cannot change places here either.
+stock(anna, "pistol")
+state = game:action(anna, "view cupboard-1", "ready")
+local mine, theirs = slotOf(anna.economy.pocket, "pistol"), slotOf(state.ground, "pistol")
+local other = arms:of(anna.number)[1]
+assert(other.serial ~= weapon.serial)
+game:action(anna, ("drop pocket %d %s %d"):format(mine, key, theirs), "counter", full(state))
+game:action(anna, ("drop %s %d pocket %d"):format(key, theirs, mine), "counter", full(state))
+assert(weapon.bag == key and arms:of(anna.number)[1] == other and #arms:of(anna.number) == 1)
+unarmed = Record.copy(anna.economy)
+unarmed.pocket.slots[mine] = nil
+anna.economy = unarmed
+state = game:action(anna, "view cupboard-1", "ready")
+game:action(anna, ("drop %s %d pocket 0"):format(key, theirs), "moved", full(state))
+assert(weapon.bag == "" and arms:of(anna.number)[1] == weapon)
+state = game:action(anna, "view cupboard-1", "ready")
 counter(ben)
 game:action(ben, "view cupboard-1", "gone")
 game:action(anna, ("drop %s %d pocket 0"):format(key, slotOf(state.ground, "salve")), "moved", full(state))

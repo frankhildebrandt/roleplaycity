@@ -225,6 +225,10 @@ assert(use(ben) == false and world.open[garage.door])
 at(anna, 0, 1.2)
 at(ben, .5, -.2)
 assert(use(anna) == false and world.open[garage.door], "The door closes onto somebody")
+at(ben, .5, .6)
+ben.state.ragdoll = true
+assert(use(anna) == false and world.open[garage.door], "The door closes onto somebody on the ground")
+ben.state.ragdoll = nil
 at(ben, 1.4, -1)
 assert(use(anna) and lease.locked and not world.open[garage.door] and bens.homes.city[garage.id] == "locked")
 local x, z = Boxes.point(garage, 0, -.18)
@@ -283,6 +287,18 @@ end
 park(-.5)
 at(anna, 1.8, 1.4)
 assert(use(anna) == false and world.open[garage.door], "The door closes onto a car")
+-- Only the corner of a car that stands askew reaches the threshold.
+car.yaw = garage.bay.yaw + math.pi/4
+local corner
+for side = -1, 1, 2 do
+    for fore = -1, 1, 2 do
+        local u, v = Boxes.locate(garage, Chassis.point(car, side*car.spec.halfWidth, fore*car.spec.halfLength))
+        if not corner or v > corner.v then corner = {u = u, v = v} end
+    end
+end
+local cu, cv = Boxes.locate(garage, car.x, car.z)
+car.x, car.z = Boxes.point(garage, cu + .15 - corner.u, cv - .17 - corner.v)
+assert(use(anna) == false and world.open[garage.door], "The door closes onto the corner of a car")
 park(-3.25)
 assert(use(anna) and lease.locked and not deed.car and deed.garage == garage.id and annas.cars.list[1].garage == garage.id)
 second()
@@ -327,6 +343,7 @@ local function scrap(item)
 end
 local his, hers = bike("AA-111", "Ben:0"), bike("ZZ-999", "Anna:0")
 world.deeds:move(deed, Dealers.osttor.id)
+world.leases:grant(lease, "Ben:0")
 assert(use(anna) and hers.car and not his.car, "Somebody else's vehicle comes first")
 local function place(item, u)
     local px, pz = Boxes.point(garage, u, -3.5)
@@ -346,6 +363,7 @@ scrap(his)
 scrap(hers)
 assert(use(anna) and lease.locked)
 world.deeds:move(deed, garage.id)
+world.leases:revoke(lease, "Ben:0")
 
 -- Whoever left the game in a garage that is shut by now comes back in front of it.
 at(ben, 0, -3)
@@ -399,6 +417,37 @@ at(ben, 1.4, -3)
 pay(ben, "rent", garage)
 assert(not next(look(ben, 1).slots) and not next(look(ben, 2).slots))
 put(ben, 2, "antibiotic")
+-- The contract ends while the own car stands in the open garage. Whoever rents it next gets the garage without that car.
+local left = bike("BB-222", "Ben:0")
+local function drive(unit)
+    Road.bring(world, left, {id = assert(Fleet.available(world.vehicles, nil, left.kind)), pose = unit.bay})
+    left.car.speed = 0
+end
+drive(garage)
+left.car.riders = {ben.id}
+game:send(ben, "homes quit " .. garage.id)
+second()
+assert(left.car and not world.leases.units[garage.id], "The car disappears under somebody")
+left.car.riders, bens.alert = nil, nil
+second()
+assert(not left.car and Garages[left.garage].place == "Lindenholm" and left.garage ~= garage.id, "The car stays in the garage")
+assert(bens.alert.title == "Berth hat deinen Wagen umgestellt")
+-- A free garage is no trap for cars, and nobody else's car ends up behind the door of a new tenant.
+drive(garage)
+second()
+assert(left.car)
+at(ben, 1.5, -3)
+at(anna, 1.8, 1.4)
+pay(anna, "rent", garage)
+second()
+assert(left.car and use(anna) and world.leases.units[garage.id].locked)
+second()
+assert(not left.car and left.garage ~= garage.id, "Somebody else's car is locked in")
+assert(use(anna) and not left.car)
+scrap(left)
+game:send(anna, "homes quit " .. garage.id)
+at(ben, 1.4, -3)
+pay(ben, "rent", garage)
 local function counter(player) stand(player, Cupboard.counter.x, Cupboard.counter.z + 1.4) end
 
 -- Everything that runs out waits at the City Hall, each store for itself.

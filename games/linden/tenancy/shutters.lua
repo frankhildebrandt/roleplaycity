@@ -39,13 +39,16 @@ function Shutters.public(world, unit)
     return false
 end
 
--- Whether nobody and nothing stands on the threshold.
+-- Whether nobody and nothing stands or lies on the threshold.
 function Shutters.clear(world, unit, players)
     for _, player in pairs(players) do
         local u, v = Boxes.locate(unit, player.x, player.z)
-        if (player.state.floor or 0) == 0 and math.abs(u) < 2.3 and math.abs(v + 0.18) < 0.42 then return false end
+        local reach = (player.state.ragdoll or player.state.bed) and 0.95 or 0.42
+        if (player.state.floor or 0) == 0 and math.abs(u) < 1.9 + reach and math.abs(v + 0.18) < reach then return false end
     end
-    for u = -1.8, 1.8, 0.3 do
+    -- The circles overlap, so nothing narrow fits between them.
+    for i = -12, 12 do
+        local u = i*0.15
         local x, z = Boxes.point(unit, u, -0.18)
         if world:blocked(x, z, 0.1) or world.vehicles and world.vehicles:blocked(x, z, 0.1) then return false end
     end

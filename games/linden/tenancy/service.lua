@@ -113,8 +113,10 @@ end
 -- The unit falls back to the city and its door opens to everybody. Nobody inside has to leave.
 local function vacate(self, lease)
     local keys = lease.keys
+    local box = Boxes.byId[lease.unit]
     self.bell:silence(lease)
     self.leases:finish(lease)
+    if box then Shelter.clear(self.exchange.sim.world, box) end
     follow(self, lease.unit)
     for figure in pairs(keys) do
         local peer = online(self, figure)

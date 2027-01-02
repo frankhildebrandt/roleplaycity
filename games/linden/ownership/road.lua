@@ -4,7 +4,7 @@ local Condition = require("games.linden.replication.condition")
 local Tuning = require("games.linden.vehicles.tuning")
 local Road = {near = 45}                                -- farther than any bay is from its counter
 
-local function occupied(car)
+function Road.occupied(car)
     return car.riders ~= nil and next(car.riders) ~= nil
 end
 
@@ -31,7 +31,7 @@ local function sweep(world, place)
     local stored = {}
     for car, deed in pairs(world.deeds.road) do
         for _, bay in ipairs(place.bays) do
-            if (car.x - bay.x)^2 + (car.z - bay.z)^2 < 3^2 and car.speed == 0 and not occupied(car) and not attended(world, car) then
+            if (car.x - bay.x)^2 + (car.z - bay.z)^2 < 3^2 and car.speed == 0 and not Road.occupied(car) and not attended(world, car) then
                 stored[#stored + 1] = deed
                 break
             end
