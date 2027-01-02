@@ -1,10 +1,11 @@
 local Routine = require("games.linden.character.animation.dances.routine")
 
--- All dance styles in the order of the menu. Every file gives a label, its usual tempo in beats per minute, the range
--- of tempos it also fits, the accents it likes and its dances. The IDs of the dances are their gesture IDs on the wire
--- and never change. "links" holds the short moves that lead from one dance to another.
+-- All dance styles in the order of the menu: first what fits any floor, then the pole and the shows. Every file gives a
+-- label, its usual tempo in beats per minute, the range of tempos it also fits, the accents it likes and its dances.
+-- The IDs of the dances are their gesture IDs on the wire and never change. "links" holds the short moves that lead
+-- from one dance to another.
 local order = {"rock", "klassik", "hiphop", "techno", "schlager", "gogo", "awkward", "groove",
-    "pole", "stripclub", "rotlicht", "privat", "couch"}
+    "pole", "stripclub", "buehne", "laufsteg", "schein", "rotlicht", "samt", "nische", "privat", "couch", "kabine"}
 local Styles = {}
 
 local function load(name)

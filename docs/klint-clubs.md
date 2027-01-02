@@ -17,10 +17,13 @@ Linie, mit **↑ ↓** das Ziel. Bestätige mit **Enter**.
 - **Ruby Rooms**, 7 East Cut Avenue, Ruby Alley (**03 → Slate Row**).
   Der Stripclub ist von außen abgedunkelt. Durch die Lobby mit Garderobe
   gehst du links am Samtvorhang vorbei in die Halle. An den beiden Stangen auf der Bühne
-  kannst du über **J → Tanzen → Poledance** tanzen, an jeder eine Person. Rund um den Laufsteg stehen
+  kannst du über **J → Tanzen → Poledance** tanzen, an jeder eine Person. Überall auf der Bühne und
+  am Laufsteg gibt es unter **Tanzen** die Stile **Bühne**, **Laufsteg**, **Samt**, **Nische** und
+  **Schein**, dreißig Showtänze ohne Stange. Rund um den Laufsteg stehen
   Hocker, an den Wänden Samtbänke in Nischen. Links vorn an der Bar gibt es
   Kaigold, Roten Priel und Mineralwasser. Rechts neben der Bühne führt ein Gang
-  zu vier Kabinen mit Eckcouch, zur Umkleide und zum WC.
+  zu vier Kabinen mit Eckcouch, zur Umkleide und zum WC. Unter **Tanzen → Kabine**
+  gibt es sieben enge Tänze, in den Kabinen und überall sonst zum Üben, ohne Partner.
 
   Gleich rechts hinter dem Eingang führt eine Treppe auf die Galerie. Von den
   Bänken am Geländer siehst du Laufsteg und Bühne von oben. Hinter der Kordel

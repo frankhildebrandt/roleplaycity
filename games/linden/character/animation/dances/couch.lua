@@ -129,7 +129,7 @@ local shoulderTilt = Routine.new{
 -- Lingering low-mid hold with subtle breathing sway, one hand raised softly near shoulder level and the other low.
 local holdMoment = Routine.new{
     id = 94, label = "Haltemoment", note = "Ruhiges Innehalten in halbtiefer Position mit leisem Atemwiegen und gehobenem Arm.",
-    form = "hold", cue = 4, beats = 8, flow = 0.9, shape = "soft", trail = 0.08,
+    form = "open", cue = 4, beats = 8, flow = 0.9, shape = "soft", trail = 0.08,
     steps = {
         {0.5, 0.22, 0.02, turn = 0.28, heel = 0.18, span = 1.1},
         {4.5, 0.22, 0.02, turn = 0.28, heel = 0.18, span = 1.1},

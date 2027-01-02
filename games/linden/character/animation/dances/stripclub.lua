@@ -136,7 +136,7 @@ local lowBounce = Routine.new{
 
 -- Confident catwalk strut on the spot: forward-and-back runway steps with sharp hip pops and a spotlight pose hold.
 local catwalk = Routine.new{
-    id = 58, label = "Laufsteg", note = "Selbstbewusste Schritte auf der Stelle mit markantem Hüftknick und kurzem Posenhalt.",
+    id = 58, label = "Catwalk", note = "Selbstbewusste Schritte auf der Stelle mit markantem Hüftknick und kurzem Posenhalt.",
     form = "open", cue = 4, beats = 8, flow = 0.75, shape = "flat", trail = 0.05,
     steps = {
         {0.5, 0.14, 0.14, turn = 0.24, heel = 0.10, lift = 0.05, span = 0.7},
