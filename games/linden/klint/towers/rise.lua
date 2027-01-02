@@ -5,6 +5,7 @@ local Facade = require("games.linden.klint.towers.facade")
 local Lights = require("games.linden.klint.towers.lights")
 local Masses = require("games.linden.klint.towers.masses")
 local Plan = require("games.linden.klint.towers.plan")
+local Upkeep = require("games.linden.klint.towers.upkeep")
 local Tiers = require("games.linden.klint.rooftops.tiers")
 
 local function highest(tiers)
@@ -21,6 +22,8 @@ return function(k,design,podium,w,d,low,high)
     end
     local top = highest(tiers)
     Tiers.tower(k,podium,low,tiers,top,design.crown,k.b.seed,style)
+    if style.belt then Facade.finials(k,Plan.edges(top.plan),top.high,style) end
+    if style.order=="curtain" then Upkeep.cradle(k,top.plan,top.high) end
     top.w,top.d = Plan.size(top.plan)
     Crowns[design.crown](k,top,design.flood and Lights.crown(style) or style)
 end
