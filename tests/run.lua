@@ -41,11 +41,11 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_beach
                 "stege", "swimwear", "diving",
                 "outfit_layers", "separates", "wardrobe_fit", "arrivals", "skin_photos", "workwear",
                 "neighbours", "closet", "closet_shops", "zones", "collection", "footwear", "klint_outer", "klint_fashion", "cloth_choice",
-                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "summer",
+                "avenue_crowns", "sea", "swell", "gardens", "alleys", "influence", "combat", "aid", "fate", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "summer",
                 "klint_homes.stock", "klint_homes.living", "klint_homes.together", "klint_homes.fitted", "klint_homes.walk_slate", "klint_homes.walk_ashbank",
                 "klint_homes.walk_mills", "klint_homes.walk_uptown", "klint_homes.estate", "klint_homes.pictures", "klint_homes.hangings",
                 "klint_homes.understair", "klint_homes.dressing"}
-if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "tenancy", "errands", "diving", "packages", "photos", "closet", "closet_shops"} end
+if dedicated then suites = {"protocol", "outgoing", "links", "database", "network", "capacity", "profiles", "faults", "fuzz_server", "fuzz_spots", "economy", "records", "rigid", "tattoos", "influence", "combat", "aid", "fate", "consume", "handover", "trade", "slip", "robbery", "litter", "night_hatch", "police", "tenancy", "errands", "diving", "packages", "photos", "closet", "closet_shops"} end
 local screens = {["economy.ui"] = true, ["admin.ui"] = true, ["trade.client"] = true, ["slip.client"] = true, ["robbery.client"] = true}
 if not dedicated and screens[arg[2]] then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"

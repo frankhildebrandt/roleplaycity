@@ -8,7 +8,8 @@ Words.reasons = {
     duty = "Im Dienst gehen keine Überfälle.", calm = "Hier wurde Stopp gesagt. Lass die Person in Ruhe.",
     goods = "Du hast nichts zum Fesseln dabei.", bound = "Die Person trägt Handschellen.",
     free = "Die Fesseln sind schon ab.", search = "Durchsuche die Person zuerst.",
-    cap = "Mehr als 500 EUR Bargeld gehen bei einem Überfall nicht.", full = "Das passt nicht mehr in deine Taschen.",
+    cap = "Mehr als 500 EUR Bargeld gehen bei einem Überfall nicht.", dead = "Die Person ist tot. Ihre Sachen bleiben bei ihr.",
+    full = "Das passt nicht mehr in deine Taschen.",
 }
 
 -- All of them go to the person it happens to, except for "stopped".

@@ -43,6 +43,12 @@ function Cupboards:of(name)
     return entry
 end
 
+-- Put the things of a dead figure aside under a label. The next one of the account starts with an empty cupboard.
+function Cupboards:archive(name, label)
+    self.entries[name], self.unreadable[name] = nil, nil
+    if self.sessions then self.sessions.store:archive("&" .. name, label) end
+end
+
 -- Whether things wait at the City Hall because their owner has no flat.
 function Cupboards:stored(player)
     if self.leases:of(Roster.figure(player)) then return false end

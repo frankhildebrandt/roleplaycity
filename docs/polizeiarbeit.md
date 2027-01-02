@@ -41,7 +41,7 @@ Die Polizei bekommt eine Meldung mit dem Ort, die Hotline zusätzlich eine offen
 
 ## Erste Hilfe
 
-Die Klinik belebt Bewusstlose mit dem [Defibrillator](erste-hilfe.md) wieder. Solange dort niemand im Dienst ist, weckt die Polizei sie über dieses Menü in acht Sekunden, ohne Material. Wer sich dabei bewegt oder **F** drückt, bricht ab. Blutungen stillen und Verbände anlegen dürfen alle.
+Die Klinik belebt Bewusstlose mit dem [Defibrillator](erste-hilfe.md) wieder. Solange dort niemand im Dienst und bei Bewusstsein ist, weckt die Polizei sie über dieses Menü in acht Sekunden, ohne Material. Wer sich dabei bewegt oder **F** drückt, bricht ab. Blutungen stillen und Verbände anlegen dürfen alle.
 
 ## Spuren und Asservate
 

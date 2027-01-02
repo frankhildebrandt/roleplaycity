@@ -104,12 +104,17 @@ function Leases:inherit(from, to)
         self.tenants[from], self.tenants[to], own.tenant = nil, own, to
         write(self, "UPDATE homes SET tenant = $2 WHERE tenant = $1", from, to)
     end
-    for _, lease in pairs(self.units) do if lease.keys[from] then self:revoke(lease, from) end end
+    self:surrender(from)
+end
+
+-- A figure loses every key it has borrowed.
+function Leases:surrender(figure)
+    for _, lease in pairs(self.units) do if lease.keys[figure] then self:revoke(lease, figure) end end
 end
 
 -- The account behind a figure.
 function Leases.account(figure)
-    return figure:sub(1, -3)
+    return figure:match("^[^:]+")
 end
 
 -- Whether a figure has a key of its own.

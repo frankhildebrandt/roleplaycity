@@ -7,6 +7,7 @@ if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "waist_layers" then return require("tests.waist_layers_graphics") end
 if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "taschen" then return require("tests.gear_graphics") end
+if arg[2] == "charaktertod" then return require("tests.fate.graphics") end
 if arg[2] == "konsum" then return require("tests.consume_graphics") end
 if arg[2] == "uebergabe" then return require("tests.handover_graphics") end
 if arg[2] == "handel" then return require("tests.handel_graphics") end

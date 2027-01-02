@@ -58,9 +58,11 @@ local function barred(self, player, person)
     if self.ledger:calms(person.number) or self.ledger:calms(player.number) then return "calm" end
 end
 
+-- Money and things of a dead figure stay with it.
 local function within(self, player, person)
     if self.sim.players[person.id] ~= person or self.sim.players[player.id] ~= player then return "far" end
     if hindered(player) then return "busy" end
+    if person.dead then return "dead" end
     if person.state.bed then return "person" end
     return People.held(self.police, player, person)
 end

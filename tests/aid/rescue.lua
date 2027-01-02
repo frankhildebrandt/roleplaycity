@@ -59,7 +59,7 @@ q, inbox = f:join(2, "Emil")
 assert(q.economy.rest == Needs.rescue - 50 and inbox.rise and q.faint.lying == 50)
 f:advance(70)
 s:send(q, "rise")
-assert(q.economy.rest == 0 and not q.wounds)
+assert(q.economy.rest == 0 and q.wounds == Wounds.severe and q.injury.shot == 2)
 s.patient = q
 shoot()
 f:advance(Needs.rescue)

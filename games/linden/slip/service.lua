@@ -18,7 +18,7 @@ end
 -- Why nothing can be slipped right now. What keeps the other one busy does not matter, except for a table on which every
 -- thing counts.
 local function hindered(self, player, peer)
-    if not peer or not peer.created or not peer.number then return "offline" end
+    if not peer or not peer.created or not peer.number or peer.dead then return "offline" end
     if not Reach.free(player) or player.trade or self.exchange.police:working(player) then return "busy" end
     if not Reach.slip(self.sim.world, player, peer) then return "far" end
     if peer.trade then return "busy" end

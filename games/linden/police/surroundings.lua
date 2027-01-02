@@ -22,7 +22,7 @@ end
 function Surroundings.people(view)
     local me, world, list = view.me, view.world, {}
     local ahead, side = -math.sin(me.yaw), -math.cos(me.yaw)
-    for _, other in pairs(view.players) do
+    for _, other in pairs(view.players or {}) do
         local close = other ~= me and (other.x - me.x)^2 + (other.z - me.z)^2 < Surroundings.most^2
         local car = close and other.state.car and world.vehicles.list[other.state.car]
         local distance

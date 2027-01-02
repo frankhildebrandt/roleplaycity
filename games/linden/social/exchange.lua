@@ -27,6 +27,7 @@ local Robbery = require("games.linden.robbery.service")
 local Slip = require("games.linden.slip.service")
 local Trade = require("games.linden.trade.service")
 local Road = require("games.linden.ownership.road")
+local Fate = require("games.linden.fate.service")
 local Errands = require("games.linden.errands.service")
 local Parcels = require("games.linden.errands.parcels")
 local Sale = require("games.linden.ownership.sale")
@@ -62,10 +63,12 @@ function Exchange.new(sim, send, database)
         sim.world.exchange, self.accounts, self.ground = self, Accounts.new(sim.profiles), Ground.new(sim.profiles, function(entries)
             return Parcels.sift(entries, self.errands.void)
         end)
+        self.fates = Fate.new(self, database)
         self.tenancy = Tenancy.new(self)
     end
     if database then sim.world.roster:adopt() end
     Sale.start(self, database)
+    if self.fates then self.fates:reconcile() end
     return self
 end
 
@@ -82,7 +85,7 @@ end
 -- A number belongs to a figure, not to a connection or an ENet slot. It comes with the first registration.
 local function connect(self, player)
     local retired
-    if player.resetUsed then self.jobs:retire(player) end
+    self.jobs:retire(player)
     player.phone, retired = self.directory:claim(player)
     if retired then
         self.board:purge(retired)
@@ -118,7 +121,10 @@ function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
     if not player.managed or player.created then connect(self, player) end
     Ink.join(self, player)
-    if self.sim.game.id == "linden" then Economy.join(self, player) end
+    if self.fates then
+        self.fates:join(player)
+        Economy.join(self, player)
+    end
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -174,7 +180,7 @@ end
 -- Whoever knows a number can reach it, unless its owner blocked the caller.
 function Exchange:reach(player, number)
     local peer = self.online[number]
-    if not peer or peer == player then return end
+    if not peer or peer == player or peer.dead then return end
     local entry = peer.phone.contacts[player.number]
     if not (entry and entry.blocked) then return peer end
 end
@@ -448,6 +454,8 @@ local function linden(self, player, data)
         self.trade:receive(player, data:sub(7))
     elseif data:sub(1, 5) == "raid " then
         self.robbery:receive(player, data:sub(6))
+    elseif data:sub(1, 5) == "fate " then
+        self.fates:receive(player, data:sub(6))
     elseif data == "roof" then
         require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     else
@@ -458,10 +466,15 @@ local function linden(self, player, data)
     return true
 end
 
+-- What somebody unconscious can still decide.
+local function inner(data)
+    return data == "aid rise" or data == "raid stop" or data:sub(1, 9) == "fate end "
+end
+
 function Exchange:receive(player, data)
     if #data > (data:sub(1, 5) == "file " and Records.limit or Exchange.short) then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
-    if player.economy and player.economy.rest > 0 and data ~= "aid rise" and data ~= "raid stop" then return end
+    if player.economy and player.economy.rest > 0 and not inner(data) then return end
     if self.sim.game.id == "linden" and linden(self, player, data) then return end
     if player.phone then phone(self, player, data) end
 end

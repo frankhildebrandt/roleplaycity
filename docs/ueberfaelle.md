@@ -5,7 +5,7 @@ Zivilpersonen können sich gegenseitig fesseln, durchsuchen und bestehlen. Das g
 ## Wenn du überfallen wirst
 
 - **Ergeben:** Öffne mit **J** die Gesten und wähle **Hände hoch**. Die Arme bleiben oben, bis du **X** drückst, rennst oder etwas in die Hand nimmst. Erst damit erlaubst du anderen, dich zu fesseln und zu durchsuchen. Ohne diese Geste kann dir bei Bewusstsein niemand etwas nehmen.
-- **Stopp:** **Z** und dann **Stopp, Szene beenden** ist sofort wirksam. Die Fesseln fallen ab, alle lassen von dir ab, und 30 Minuten lang kann dich niemand überfallen. So lange überfällst auch du niemanden. Das geht mit erhobenen Händen, gefesselt und bis zwei Minuten nach dem letzten Schritt. Am Steuer schaltet **Z** die Zündung, steig dafür also zuerst aus. Auch bewusstlos reichen **Z** und **Enter**.
+- **Stopp:** **Z** und dann **Stopp, Szene beenden** ist sofort wirksam. Die Fesseln fallen ab, alle lassen von dir ab, und 30 Minuten lang kann dich niemand überfallen. So lange überfällst auch du niemanden. Das geht mit erhobenen Händen, gefesselt und bis zwei Minuten nach dem letzten Schritt. Am Steuer schaltet **Z** die Zündung, steig dafür also zuerst aus. Auch bewusstlos reichen **Z** und **Enter**, am Gamepad **X** und **A**.
 - **Losmachen:** Gefesselt drückst du **F** und brauchst 30 Sekunden. Andere befreien dich in vier. Spätestens nach zehn Minuten lösen sich die Fesseln von selbst, auch wenn du nicht online bist.
 - **Hilfe rufen:** Mit gefesselten Händen erreichst du kein Telefon. Andere können den Notruf für dich wählen, und nach dem Befreien geht es auch selbst.
 - **Was verloren geht:** Jeder Gegenstand, der dir genommen wird, steht auf dem Bildschirm und danach im Telefon unter **Überfall**.
@@ -25,6 +25,8 @@ Stell dich zu Fuß und mit freien Händen direkt vor die Person. Steht dort **Z 
 | Nehmen | 3 s | **Enter** in der Liste nimmt Bargeld, alles von einer Sorte aus einer Tasche oder eine ganze Tasche. Es landet direkt bei dir. |
 | Fesseln lösen | 4 s | Befreit die Person. Das darf jeder. |
 
+Eine [tote Figur](charaktertod.md) kann niemand ausrauben. Ihre Sachen bleiben bei ihr.
+
 **F** bricht ab, ebenso Weggehen. Haben deine Taschen keinen Platz, bleibt alles bei der Person. Pistolen behalten ihre Seriennummer, das [Register](polizeiarbeit.md#register-und-erlaubnisse) nennt danach dich.
 
 Kabelbinder und Seil verkauft [Thornvane](waffen.md) auf Klint. Das Seil gibt es auch in der alten Seilerei im [Gängeviertel](gaengeviertel.md).
@@ -33,7 +35,7 @@ Gelöste Fesseln hinterlassen einen Rest am Boden, den die Polizei als [Spur](po
 
 ## Verbindung verloren
 
-Wer mitten in einem Überfall die Verbindung verliert, bleibt bis zu zwei Minuten in der Welt stehen, solange jemand im Umkreis von 25 Metern ist. Das gilt für beide Seiten. Die Szene läuft weiter. Wer zurückkommt, übernimmt die Figur so, wie sie gerade ist, auch mit Fesseln. Nach einem **Stopp** dürfen alle sofort gehen.
+Wer mitten in einem Überfall die Verbindung verliert, bleibt bis zu zwei Minuten in der Welt stehen, solange jemand im Umkreis von 25 Metern ist. Das gilt für beide Seiten. Die Szene läuft weiter. Nur die Zeit der Figur steht still: Sie wird nicht hungriger, und wer bewusstlos ist, wacht weder auf noch stirbt er. Wer zurückkommt, übernimmt die Figur so, wie sie gerade ist, auch mit Fesseln. Nach einem **Stopp** dürfen alle sofort gehen.
 
 Jede genommene Sache wechselt in einem einzigen Schritt von einer Figur zur anderen. Sie ist danach auf genau einer Seite, auch bei einem Abbruch oder Neustart.
 

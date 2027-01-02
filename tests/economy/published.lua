@@ -14,7 +14,7 @@ local published = {
     "sturmflut", "deichgruen", "leuchtfeuer", "smokeslate", "smokeruby", "smokemist", "smokecrown", "smokecut",
     "smokespindle", "knife", "bat", "crowbar", "pistol", "burger", "fries", "cola", "bandage", "salve", "pack", "suitcase",
     "briefcase", "sports", "shopping", "holster", "food", "defi", "tablets", "antibiotic", "painscript", "germscript",
-    "seeruh", "windstille", "tiefblau", "seeruhscript", "windstillescript", "tiefblauscript", "ziptie", "rope",
+    "seeruh", "windstille", "tiefblau", "seeruhscript", "windstillescript", "tiefblauscript", "parcel", "ziptie", "rope",
 }
 for index, id in ipairs(published) do
     assert(Goods[index].id == id and Goods[id].index == index, ("Article %d is %s instead of %s"):format(index, Goods[index].id, id))

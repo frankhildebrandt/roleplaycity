@@ -25,7 +25,7 @@ local function strip(font, text, y, color)
     Panel.label(font, text, w / 2, y, 16, color, width - 20, "center")
 end
 
--- Above and below the line in the middle that tells how long it takes to wake up.
+-- Above and below the two lines in the middle: how long it takes to wake up, and the way to let the figure die.
 function Halt.draw(inbox, font, state)
     inbox.halt = Raid.concerns(inbox, state) and (inbox.halt or {}) or nil
     local _, h = window.size()
@@ -33,9 +33,9 @@ function Halt.draw(inbox, font, state)
     if note then strip(font, note, h / 2 - 56, 0xffc399) end
     if not inbox.halt then return end
     local ask, yes = "Z", "Enter"
-    if Gamepad.used() then ask, yes = "Y", "A" end
+    if Gamepad.used() then ask, yes = "X", "A" end
     strip(font, inbox.halt.asked and ("%s   ·   Stopp, Szene beenden          %s   ·   Zurück"):format(yes, ask)
-        or ask .. "   ·   Stopp", h / 2 + 56, 0xffdc92)
+        or ask .. "   ·   Stopp", h / 2 + 88, 0xffdc92)
 end
 
 return Halt

@@ -21,9 +21,10 @@ local menu = {
     dpup = key.up, dpdown = key.down, dpleft = key.left, dpright = key.right,
 }
 
--- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game, and Y ends a robbery.
+-- Somebody unconscious presses buttons in a hurry. Only Start asks whether to leave the game. X ends a robbery,
+-- and Y stays the question about the death of the figure.
 local asleep = with(menu, {})
-asleep.b, asleep.back, asleep.y = nil, nil, letter("Y")
+asleep.b, asleep.back, asleep.x = nil, nil, letter("Y")
 
 local foot = with(common, {
     a = key.space, b = letter("F"), rightshoulder = letter("J"), righttrigger = key.shift, lefttrigger = key.ctrl,
