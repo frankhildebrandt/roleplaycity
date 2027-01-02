@@ -100,10 +100,12 @@ function Accounts:flush()
     return ok
 end
 
--- Strike what an account still owes somebody. If the disk fails, the next save makes up for it.
-function Accounts:forfeit(key, owner)
+-- Strike what an account still owes somebody, with a line in the cash book if there is a purpose. If the disk fails, the
+-- next save makes up for it.
+function Accounts:forfeit(key, owner, by, purpose)
     local account = self:open(key)
     if not account or not account.wages[owner] then return end
+    if purpose then Record.post(account, 0, by, purpose) end
     account.wages[owner], self.earned[key] = nil, true
     self:flush()
 end
