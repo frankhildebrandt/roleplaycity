@@ -4,6 +4,7 @@ local Catalog = require("games.linden.jobs.catalog")
 local Duty = require("games.linden.duty")
 local Roster = require("games.linden.jobs.roster")
 local Schema = require("games.linden.social.schema")
+local own = require("games.linden.jobs.extras_schema")
 local by = {name = "Ada", account = "Ada"}
 
 local function start(database)
@@ -41,7 +42,9 @@ end
 
 -- Everything from before the step is still there afterwards, and the previous server goes on working with the result.
 local function migrate(database)
-    database:migrate({unpack(Schema, 1, 8)})
+    local step
+    for i, sql in ipairs(Schema) do if sql == own then step = i end end
+    database:migrate({unpack(Schema, 1, step - 1)})
     previous.keep(database, "Mira:0", 3)
     previous.keep(database, "Emil:0", 15)
     previous.job(database, 4, "Klint Cabs")

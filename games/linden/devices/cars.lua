@@ -1,6 +1,7 @@
 -- Berth lists the own and the borrowed cars with the place where they stand, and all car parks of the island. The owner
--- passes keys on and takes them back. Whoever has a key can have a parked car brought to another car park.
+-- passes keys on and takes them back, or sells the car. Whoever has a key can have a parked car brought to another car park.
 local Cars = require("games.linden.ownership.inbox")
+local Deal = require("games.linden.devices.deal")
 local Garages = require("games.linden.ownership.garages")
 local Haul = require("games.linden.devices.haul")
 local Money = require("games.linden.economy.money")
@@ -16,14 +17,29 @@ local function sheet(hud)
     return hud:sheet("cars")
 end
 
-function Berth.open(_, hud)
-    local state = sheet(hud)
-    if state.order then state.order = nil elseif state.mode then state.mode = nil else state.plate = nil end
-    state.asked = nil
+-- Somebody else's offer comes first, unless this is only the way back to the page before.
+function Berth.open(view, hud)
+    local state, bid = sheet(hud), view.inbox.cars.bid
+    if bid and not state.leaving then
+        local seen = state.order and state.order.bid == bid
+        state.order, state.mode, state.plate = seen and state.order or Order.deal(hud, view.inbox, bid), nil, nil
+    elseif state.order then state.order = nil elseif state.mode then state.mode = nil else state.plate = nil end
+    state.asked, state.leaving = nil, nil
 end
 
 function Berth.back(hud)
-    return sheet(hud).plate and "cars" or "home"
+    local state = sheet(hud)
+    state.leaving = (state.plate or state.order) and true
+    return state.leaving and "cars" or "home"
+end
+
+function Berth.badge(inbox)
+    return inbox.cars.bid and 1 or 0
+end
+
+function Berth.field(hud)
+    local state = sheet(hud)
+    return state.mode == "price" and state.price
 end
 
 local function distance(from, to)
@@ -70,6 +86,7 @@ end
 
 local function overview(ui, view, hud, state)
     local top = Widgets.tabs(ui, {"Wagen", "Parkplätze"}, state.tab or 1, 97)
+    if view.inbox.cars.bid then top = Deal.banner(ui, view.inbox.cars.bid, top) end
     if state.tab == 2 then return lots(ui, view, hud, top) end
     local list = view.inbox.cars.list
     if #list == 0 then
@@ -83,16 +100,17 @@ local function overview(ui, view, hud, state)
     end)
 end
 
-local function holders(ui, hud, entry, asked, top)
+local function holders(ui, view, hud, entry, asked, top)
     if #entry.holders == 0 then
         local x, w = Widgets.column(ui, 420)
         return ui:text("Nur du hast einen Schlüssel.", x + w / 2, top + 18, 16, ui.theme.soft, w, "center")
     end
-    Widgets.list(ui, hud, entry.holders, top, ui.h - 40, 52, function(person, x, y, w)
+    Widgets.list(ui, hud, entry.holders, top, ui.h - 40, 52, function(number, x, y, w)
+        local person = Phonebook.person(view.inbox, number)
         Widgets.row(ui, nil, x, y, w, 52)
         People.face(ui, person, x + 24, y + 25, 17)
         ui:text(person.name, x + 50, y + 25, 17, ui.theme.ink, w - 170, nil, "bold")
-        ui:button("@recall " .. person.number, asked == person.number and "Sicher?" or "Zurückholen", x + w - 110, y + 9, 106, 34,
+        ui:button("@recall " .. number, asked == number and "Sicher?" or "Zurückholen", x + w - 110, y + 9, 106, 34,
             ui.theme.quiet, ui.theme.ink)
     end)
 end
@@ -116,15 +134,19 @@ local function detail(ui, view, hud, entry, state)
     if not entry.mine then
         return ui:text("Dir wurde ein Schlüssel geliehen.", ui.w / 2, 292, 16, ui.theme.soft, w, "center")
     end
-    Widgets.quiet(ui, "@lend", "Schlüssel weitergeben", x, 276, w, 42)
+    local sale = view.inbox.cars.sale
+    if sale and sale.plate == entry.plate then return Deal.waiting(ui, sale, x, 276, w) end
+    Widgets.quiet(ui, "@lend", "Schlüssel geben", x, 276, half, 42)
+    Widgets.quiet(ui, "@sell", "Verkaufen", x + half + 10, 276, half, 42)
     local failed = answer(view, state)
     if failed then ui:text(failed, ui.w / 2, 334, 15, ui.theme.warn, w, "center") end
-    holders(ui, hud, entry, state.asked, 346)
+    holders(ui, view, hud, entry, state.asked, 346)
 end
 
-local function recipients(view, entry)
+-- The contacts within reach. A second key for the same person makes no sense, a sale does.
+local function recipients(view, entry, selling)
     local list, known = {}, {}
-    for _, person in ipairs(entry.holders) do known[person.number] = true end
+    for _, number in ipairs(selling and {} or entry.holders) do known[number] = true end
     for _, person in ipairs(Phonebook.sorted(view.inbox)) do
         local peer = person.slot and not person.stranger and not known[person.number] and view.players[person.slot]
         if peer and nearby(view.world, view.me, peer) then list[#list + 1] = person end
@@ -132,9 +154,10 @@ local function recipients(view, entry)
     return list
 end
 
-local function lending(ui, view, hud, entry)
-    ui:text("Wer darf " .. entry.plate .. " fahren?", ui.w / 2, 106, 17, ui.theme.soft, ui.w - 30, "center")
-    local list = recipients(view, entry)
+local function choose(ui, view, hud, entry, selling)
+    local question = selling and "Wer soll %s bekommen?" or "Wer darf %s fahren?"
+    ui:text(question:format(entry.plate), ui.w / 2, 106, 17, ui.theme.soft, ui.w - 30, "center")
+    local list = recipients(view, entry, selling)
     if #list == 0 then return Widgets.empty(ui, "Kein Kontakt in der Nähe", "Ihr müsst nah beieinander stehen.", 170) end
     Widgets.list(ui, hud, list, 124, ui.h - 40, 58, function(person, x, y, w)
         Widgets.row(ui, "@to " .. person.number, x, y, w, 58)
@@ -143,17 +166,26 @@ local function lending(ui, view, hud, entry)
     end)
 end
 
-function Berth.draw(ui, view, hud)
+function Berth.draw(ui, view, hud, time)
     local state = sheet(hud)
+    if state.order and state.order.bid then
+        state.order:sync()
+        if state.order.bid == view.inbox.cars.bid then return Deal.review(ui, hud, state.order) end
+        state.order = nil
+    end
     local entry = view.inbox.cars:find(state.plate)
-    if not entry then return overview(ui, view, hud, state) end
+    if not entry then
+        state.plate, state.mode = nil, nil
+        return overview(ui, view, hud, state)
+    end
     if state.order then
         state.order:sync()
         if not state.order.done then return Haul.review(ui, state.order) end
         state.order, state.mode = nil, nil
     end
     if state.mode == "haul" then return Haul.choose(ui, view, hud, entry) end
-    if state.mode then return lending(ui, view, hud, entry) end
+    if state.mode == "price" then return Deal.price(ui, state, entry, time) end
+    if state.mode then return choose(ui, view, hud, entry, state.mode == "sell") end
     detail(ui, view, hud, entry, state)
 end
 
@@ -161,6 +193,13 @@ local function request(view, hud, verb, number)
     local state = sheet(hud)
     state.sent, state.last = true, view.inbox.cars.reply
     hud:send(("cars %s %s %s"):format(verb, number, state.plate))
+end
+
+local function offer(view, hud, state)
+    local cents = Deal.cents(state.price.value)
+    if not cents then return end
+    state.mode, state.sent, state.last = nil, true, view.inbox.cars.reply
+    hud:send(("deal offer %s %d %s"):format(state.buyer.number, cents, state.plate))
 end
 
 local function locate(view, hud, spot, name)
@@ -176,14 +215,21 @@ function Berth.press(action, view, hud)
     end
     if verb == "tab" then state.tab, hud.scroll = tonumber(rest), 0 return end
     if verb == "lot" then return locate(view, hud, Garages[rest], Garages[rest].name) end
+    local bid = view.inbox.cars.bid
+    if verb == "bid" and bid then state.order, hud.scroll = Order.deal(hud, view.inbox, bid), 0 return end
+    if verb == "pay" and state.order then return state.order:pay() end
+    if verb == "decline" then return hud:send("deal decline") end
     local entry = view.inbox.cars:find(state.plate)
     if not entry then return end
     if verb == "map" then
         return locate(view, hud, Cars.located(entry, view.world.vehicles) or Garages[entry.garage], entry.plate)
     end
-    if verb == "lend" or verb == "haul" then state.mode, hud.scroll = verb, 0
+    if verb == "lend" or verb == "haul" or verb == "sell" then state.mode, hud.scroll = verb, 0
     elseif verb == "bring" then state.order = Order.haul(hud, view.inbox, entry, Garages[rest])
-    elseif verb == "pay" and state.order then state.order:pay()
+    elseif verb == "to" and state.mode == "sell" then
+        state.mode, state.buyer, state.price = "price", view.inbox.contacts[rest], Deal.field()
+    elseif verb == "offer" then offer(view, hud, state)
+    elseif verb == "withdraw" then hud:send("deal cancel")
     elseif verb == "to" then
         state.mode, hud.scroll = nil, 0
         request(view, hud, "lend", rest)
@@ -191,6 +237,10 @@ function Berth.press(action, view, hud)
         state.asked = nil
         request(view, hud, "recall", rest)
     elseif verb == "recall" then state.asked = rest end
+end
+
+function Berth.submit(view, hud)
+    Berth.press("offer", view, hud)
 end
 
 return Berth

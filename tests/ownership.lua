@@ -100,7 +100,19 @@ refused(ben, "cars lend " .. anna.phone.number .. " " .. car.plate, "rights")
 refused(ben, "cars fetch " .. car.plate, "rights")
 refused(anna, "cars lend " .. number .. " " .. car.plate)
 assert(Locks.holds(car, ben) and bens.cars.keys[car.plate] and not bens.cars.list[1].mine and #bens.cars.list[1].holders == 0)
-assert(annas.cars.list[1].holders[1].number == number and bens.alert.app == "cars")
+assert(annas.cars.list[1].holders[1] == number and bens.alert.app == "cars")
+
+-- The owner hears the number of whoever has a key, never the real name. What the phone shows comes from the own contacts.
+local Phonebook = require("games.linden.social.phonebook")
+game:send(anna, ("save %s Nachbar"):format(number))
+assert(Phonebook.person(annas, annas.cars.list[1].holders[1]).name == "Nachbar")
+game:send(anna, "forget " .. number)
+game.sent = {}
+require("games.linden.ownership.service").tell(sim.service, anna)
+assert(#game.sent == 1 and game.sent[1][2]:find("\t" .. number, 1, true))
+for _, name in ipairs({ben.characterName, ben.name}) do assert(not game.sent[1][2]:find(name, 1, true), game.sent[1][2]) end
+assert(Phonebook.person(annas, number).name == number and Phonebook.person({contacts = {}}, number).name == number)
+game:send(anna, ("save %s Nachbar"):format(number))
 refused(ben, "cars fetch " .. car.plate, "out")
 refused(anna, "cars recall " .. number .. " " .. car.plate)
 assert(not Locks.holds(car, ben) and #bens.cars.list == 0 and #annas.cars.list[1].holders == 0)

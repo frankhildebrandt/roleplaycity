@@ -74,12 +74,35 @@ Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E
 Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
 
 - **Kennzeichen:** Jedes eigene Auto behält seins für immer.
-- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück.
+- **Schlüssel:** Nur mit Schlüssel lässt sich der Wagen öffnen und fahren. In der App **Berth** auf [Telefon und Tablet](geraete.md#die-übrigen-apps) gibst du Kontakten in deiner Nähe einen Schlüssel und holst ihn von überall zurück. Die Liste zeigt den Namen aus deinem Kontaktbuch, sonst die Nummer.
 - **Zustand:** Umbauten, Tank, Schaden, Schmutz und abgeschlossene Türen bleiben gespeichert, auch über einen Neustart des Servers.
 - **Abholen:** Ein Wagen wartet beim Händler, bis du ihn zum ersten Mal einparkst. Am Tresen bringt **Abholen** ihn kostenlos vor die Tür.
 - **Neuanfang:** Eigene Autos gehen wie das Geld auf die neue Figur über, geliehene Schlüssel nicht.
+- **Verkaufen:** Du kannst den Wagen [einem Kontakt verkaufen oder schenken](#an-andere-spieler-verkaufen).
 
 Preise, Tresen und Übergabeplätze stehen in [dealers.lua](../games/linden/ownership/dealers.lua).
+
+### An andere Spieler verkaufen
+
+Dein eigenes Auto kannst du an einen Kontakt in deiner Nähe verkaufen oder verschenken. Tauscht vorher eure Nummern aus. Ihr braucht Sichtkontakt und höchstens 3,25 Meter Abstand. Der Wagen selbst darf woanders stehen, auch in einer Garage.
+
+1. Tippe in der App **Berth** auf den Wagen und dann auf **Verkaufen**.
+2. Wähle die Person und gib den Preis ein. Mit **0** wird es ein Geschenk.
+3. Die andere Person bekommt das Angebot auf Telefon und Tablet. Sie sieht Modell, Kennzeichen, Standort, Tank, Schaden, alle Umbauten, den Preis und den Rest auf dem Konto.
+4. **Kaufen** oder **Annehmen** schließt den Handel ab. Das Geld geht von Bankkonto zu Bankkonto, der Wagen gehört sofort der anderen Person.
+
+![Ein Angebot prüfen](autohaus/verkauf.png)
+
+- **Name:** Ihr seht voneinander nur den Namen aus dem eigenen Kontaktbuch, sonst die Nummer.
+- **Schlüssel:** Alle bisherigen Schlüssel werden ungültig, auch deiner und die verliehenen.
+- **Was bleibt:** Kennzeichen, Umbauten, Tank, Schaden und der Verlauf der Werkstatt gehören zum Wagen.
+- **Frist:** Das Angebot gilt eine Minute. Bis dahin kannst du es zurückziehen. Es endet auch, wenn jemand von euch geht, Handschellen bekommt oder den Kontakt blockiert, oder wenn sich der Wagen verändert oder woanders steht.
+- **Ein Angebot auf einmal:** Jede Person kann nur ein Auto gleichzeitig anbieten und nur ein Angebot bekommen.
+- **Nicht möglich:** Abgeschleppte Autos, Wagen in der Überführung und Autos, in denen jemand sitzt, lassen sich nicht verkaufen.
+- **Kein Geld verloren:** Reicht das Konto nicht oder passt der Betrag nicht auf das andere Konto, ändert sich nichts.
+- **Polizei:** Das [Register](polizeiarbeit.md#register-und-erlaubnisse) zeigt den neuen Halter und behält jeden Wechsel mit Datum und Uhrzeit.
+
+Die Regeln stehen in [sale/init.lua](../games/linden/ownership/sale/init.lua). Wie ein Verkauf einen Absturz übersteht, steht unter [Betrieb](betrieb.md#anmeldung-und-spielbetrieb).
 
 ### Parken bei Berth
 
@@ -234,6 +257,7 @@ Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremse
 ## Prüfen
 
 - `./roleplaycity test ownership` prüft Kauf, Fehlerfälle, Schlüssel, Abholen, Neuanfang und die Übertragung der Kennzeichen. `./roleplaycity check3d ownership` bedient Händler und App und schreibt `build/autokauf-*.png` und weitere `build/berth-*.png`.
+- `./roleplaycity test car_sale` prüft Angebot, Ablehnungen, Zusagen, Geschenk, Speicherfehler, Verbindungsabbruch und einen Absturz nach jedem Schreibschritt. `./roleplaycity-server test database` wiederholt die Abstürze mit PostgreSQL. `./roleplaycity check3d car_sale` bedient beide Seiten und schreibt `build/verkauf-*.png`, `build/kauf-*.png` und `build/register-*.png`.
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
 - `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
