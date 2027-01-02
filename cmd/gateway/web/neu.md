@@ -1,14 +1,8 @@
-# Neuer Bus, neuer Rettungswagen und bewohnte Häuser in Klint
+# Sechs überarbeitete Tänze und besser sitzende Kleidung
 
-**Fahrzeuge**
-• Bus, Lkw und Rettungswagen haben eine komplett neue Karosserie und einen neuen Innenraum. Steuert nachts jemand den Bus, ist er innen beleuchtet.
+**Tänze**
+• Sechs Tänze sind neu ausgearbeitet: **Tresenblick**, **Samtschritt**, **Laufschritt**, **Drehstand**, **Bodenwelle** und **Bogenlauf**.
 
-**Klint**
-• Schlafzimmer, Hauseingänge und Treppenhäuser wirken bewohnt: mit Briefkästen, Wäsche, Kinderwagen und Aushängen, je nach Viertel gepflegt oder heruntergekommen.
-• **The Layover**, das Hotel am Flughafen, hat eine eigene Einrichtung mit Uhren, Streckenkarte und Gepäckwagen.
-• Läden, Autohäuser, Wohnungen und Krankenhaus sind jetzt englisch beschriftet. Lindenholm bleibt deutsch.
-• Krankenhaus und Polizeiwache leuchten nachts auch aus der Ferne.
-• Am **Saltlight** gibt es mehr Parkplätze.
-
-**Technik**
-• Das Spiel läuft stabiler.
+**Kleidung**
+• Bei vielen Kombinationen kommt keine Haut mehr durch den Stoff.
+• Das gestreifte Shirt sitzt sauber.
