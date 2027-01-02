@@ -7,7 +7,7 @@ local lime,pearl,honey,grey = stone+0xe2d8c2,stone+0xd6d2c6,stone+0xd8c6a2,stone
 -- A pattern names the groups of windows from the middle of a wall outwards: P a pair, S a single one, T a wide one
 -- between two slim ones. Lower is the number of storeys that belong to the base. Fill colours the panels between the
 -- storeys of the groups named in accent, corner the stones at the edges of the house. Hood crowns the first storey
--- above the base. Frame and piers serve the homes, which keep the windows of their rooms. Metal is the stone of the cornice.
+-- above the base. Frame and piers serve the homes, which keep the windows of their rooms. Metal is the stone of the cornice. The downpipes are weathered zinc.
 local list = {
     {walls={lime,stone+0xd9cfba},base=honey,trim=lime,pitch=4.9,pattern="PSP",lower=2,hood="cap",balconies="stone",joint=0.62},
     {walls={brick+0x965e49,brick+0x8a5140},base=lime,trim=lime,pitch=4.8,pattern="TPS",lower=1,corner=lime,accent="T",fill=lime,hood="gable",
@@ -19,6 +19,7 @@ local list = {
     {walls={stone+0xe6e0d0,stone+0xddd3bd},base=grey,trim=pearl,pitch=5,pattern="TSP",lower=1,accent="T",fill=stone+0x6f8077,balconies="iron",joint=0.7},
     {walls={brick+0xb7825c,brick+0xa97a5e},base=lime,trim=lime,pitch=4.5,pattern="PSS",lower=2,hood="cap",balconies="stone",joint=0.55,lintel=true},
 }
-for _,p in ipairs(list) do p.frame,p.piers,p.metal = p.corner or p.trim,99,p.trim end
+local zinc = M.iron+0xa39d90
+for _,p in ipairs(list) do p.frame,p.piers,p.metal,p.drain = p.corner or p.trim,99,p.trim,zinc end
 
 return list

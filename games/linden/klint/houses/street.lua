@@ -105,6 +105,12 @@ local function entrance(k,b,z,plan)
     else residential(k,z,plan.rough) end
 end
 
+-- The corner posts stand beside the downpipe and share its color.
+local function posts(k,b,z)
+    local color = Masonry.scheme(b).drain or iron
+    for s = -1, 1, 2 do k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, color) end
+end
+
 return function(k, b)
     local z = b.d/2
     local plan = Plan.of(b)
@@ -114,7 +120,7 @@ return function(k, b)
     patches(k,b,plan.count,plan.rough,Plan.covers(plan,b))
     entrance(k,b,z,plan)
     for _,u in ipairs(plan.units) do bay(k,b,u,z,plan) end
-    for s = -1, 1, 2 do k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, iron) end
+    posts(k,b,z)
     Flank.draw(k,b,plan,bay)
     if b.store then return end
     Walls.base(k,b,plan)

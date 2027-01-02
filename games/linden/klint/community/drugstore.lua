@@ -3,7 +3,7 @@ local Shop = require("games.linden.klint.community.shop")
 local Goods = require("games.linden.klint.community.drugstore_goods")
 local plum,tansy,cream = 0x472443,0xf5cb45,0xf3e9d8
 local marble,steel,oak = M.concrete+0xe8e2d8,M.lacquer+0xaeb6b8,M.planks+0x7a5238
-local Drugstore = {shop=true,skin=M.exterior(M.concrete)+0xa9977f,trim=plum,floor=M.concrete+0xd8ccb6}
+local Drugstore = {shop=true,skin=M.exterior(M.concrete)+0xbdb8ab,stone=M.concrete+0xd6d2c6,trim=plum,floor=M.concrete+0xd8ccb6}
 local gondolas = {2,4.6}
 local bar,back = {x=-4.7,z=-5.4,w=0.62,h=0.8,d=5.2},{x=-7.08,z=-5.4,w=0.6,h=0.94,d=5.2}
 local till = {x=5,z=-8.3,w=4.8,h=1.02,d=0.7}
