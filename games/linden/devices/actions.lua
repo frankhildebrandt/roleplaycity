@@ -14,8 +14,8 @@ end
 
 local function submit(self, contact)
     local value = Text.trim(contact.draft or "")
-    if Phonebook.reachable(contact) and not contact.pending and Text.valid(value) then
-        contact.pending, self.scroll = value, 0
+    if Phonebook.writable(contact) and not contact.pending and Text.valid(value) then
+        contact.pending, contact.sentAt, self.scroll = value, clock.now(), 0
         if self.banner and self.banner.failed then self.banner = nil end
         self:send("text " .. contact.number .. " " .. value)
     end
@@ -79,6 +79,9 @@ function Actions:press(keyName, view)
             self:show("map", view, nil, pin)
         end
     elseif keyName:match("^offer ") then
+        self:send(keyName)
+        self:show("airshare", view)
+    elseif keyName:match("^agree ") then
         self:send(keyName)
         self:show("contacts", view)
     elseif keyName == "cancel" or keyName:find(" ", 1, true) then

@@ -16,11 +16,11 @@ function Logbook:of(car, before)
     return self:page(before, function(entry) return entry.kind == car.kind and Logbook.plate(entry) == plate end)
 end
 
--- Search the names of the people, the pseudonym of the account and the plate.
-function Logbook:search(text, before)
+-- Search the names of the people, the plate and, for the server team, the pseudonym of the account.
+function Logbook:search(text, before, accounts)
     text = Wire.fold(text)
     return self:page(before, function(entry)
-        local words = table.concat({entry.name, entry.account, entry.driver, Logbook.plate(entry)}, "\n")
+        local words = table.concat({entry.name, entry.driver, Logbook.plate(entry), accounts and entry.account or nil}, "\n")
         return Wire.fold(words):find(text, 1, true) ~= nil
     end)
 end

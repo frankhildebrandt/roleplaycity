@@ -89,9 +89,12 @@ function work.repair(self, player, car)
     note(self, player, car, "repair", before, 0)
 end
 
+-- The workshop reads the log without the accounts. They would tell which figures belong to the same person.
 local function log(self, player, place, entries, more)
-    local rows = {}
-    for i, entry in ipairs(entries) do rows[i] = self.logbook:row(entry) end
+    local rows, blind = {}, self:role(player) == "tuner"
+    for i, entry in ipairs(entries) do
+        rows[i] = self.logbook:row(blind and setmetatable({account = ""}, {__index = entry}) or entry)
+    end
     self.send(player.id, "garage log " .. place .. " " .. (more and 1 or 0) .. (#rows > 0 and "\n" .. table.concat(Wire.fit(rows), "\n") or ""))
 end
 
@@ -108,7 +111,7 @@ function reading.all(self, player, data)
     local before, text = data:match("^(%d+) ?(.*)$")
     if not self:reads(player) then return "rights" end
     if not before or text ~= "" and not Text.valid(text, 32) then return "invalid" end
-    log(self, player, "all " .. data, self.logbook:search(text, tonumber(before)))
+    log(self, player, "all " .. data, self.logbook:search(text, tonumber(before), self:role(player) ~= "tuner"))
 end
 
 local function change(self, player, verb, data)

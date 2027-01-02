@@ -1,14 +1,20 @@
 local Delta = require("engine.delta")
 local Views = {}
 
+-- The profile key of a figure is nobody's business. It would tell which figures belong to the team or to a guest role.
+-- Clients only need to notice that another figure took over a slot, so the number of its arrival is enough.
+local function label(p)
+    return p.managed and "Figur-" .. p.arrival or p.name
+end
+
 local function frame(sim, players, extra)
     local poses = net and net.Audience and net.Audience.new()
     local lines = not poses and {}
     for id, p in pairs(players) do
         local state, x, z, yaw, speed = extra(p, sim.game)
-        local full = ("P %d %s %d %d %d %d %s"):format(id, p.name, x, z, yaw, speed, state)
+        local full = ("P %d %s %d %d %d %d %s"):format(id, label(p), x, z, yaw, speed, state)
         if poses then
-            poses:add(id, p.x, p.z, x, z, yaw, speed, p.name, state, full)
+            poses:add(id, p.x, p.z, x, z, yaw, speed, label(p), state, full)
         else
             lines[id] = full
         end

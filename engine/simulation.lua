@@ -10,7 +10,7 @@ function Simulation.new(game, profiles)
     local self = setmetatable({
         game = game, world = World.new(game.layout), interest = Interest.new(game.layout.size),
         profiles = ProfileSessions.new(game, profiles, Simulation.dt),
-        players = {}, present = {}, count = 0, tick = 0,
+        players = {}, present = {}, count = 0, tick = 0, arrivals = 0,
     }, Simulation)
     if game.prepare then game.prepare(self.world, self.present, game.radius) end
     return self
@@ -19,6 +19,12 @@ end
 -- The figure an account starts with. Without a service that knows several it has the name of the account.
 local function lead(self, account)
     return self.service and self.service.lead and self.service:lead(account) or account
+end
+
+-- Every figure that enters gets the next number, also the same one when it comes back.
+local function number(self, player)
+    self.arrivals = self.arrivals + 1
+    player.arrival = self.arrivals
 end
 
 -- "players" holds a figure for each connection, "present" only those who stand in the world. Doors, vehicles and everybody
@@ -33,6 +39,7 @@ function Simulation:join(id, name)
     if self.profiles and not self.profiles:join(self, player) then return end
     if self.game.arrive then self.game.arrive(self.world, player, self.present) end
     player.voiceBudget = 6
+    number(self, player)
     self.players[id], self.present[id] = player, player
     self.interest:update(player)
     self.count = self.count + 1
@@ -47,6 +54,7 @@ function Simulation:replace(player, fresh, status)
         fresh[key] = player[key]
     end
     if self.service then self.service:leave(player) end
+    number(self, fresh)
     self.interest:remove(player)
     self.players[player.id], self.present[player.id] = fresh, fresh
     self.interest:update(fresh)

@@ -14,9 +14,18 @@ return function(server, client, name, path, write, await, connect)
         client:action("app direct " .. request)
         await(client, condition)
     end
-    local function away() return client.profile.status == "guest" and client.players[client.id].name ~= name end
+    -- Nobody sees the account in the snapshots, only that the slot has another figure.
+    local seen
+    local function changed()
+        local label = client.players[client.id].name
+        assert(label ~= name and label:match("^Figur%-%d+$"), label)
+        if label == seen then return false end
+        seen = label
+        return true
+    end
+    local function away() return client.profile.status == "guest" and changed() end
     local function back()
-        return not figure().guest and client.profile.name == "Nova Ludwig" and client.players[client.id].name == name
+        return not figure().guest and client.profile.name == "Nova Ludwig" and changed()
     end
     local own = client.inbox
     local look = Holdings.basic(client.profile.code)
@@ -43,7 +52,7 @@ return function(server, client, name, path, write, await, connect)
     await(client, function() return not client.inbox.direction end)
     assert(server.sim.profiles.saved[name] == before)
     refresh(name .. "\nleadership\ngamemaster", function() return client.inbox.direction and client.inbox.admin end)
-    direct("run role 52 " .. look .. " Jonte Ahlers", function() return away() and not client.inbox.admin end)
+    direct("run role 52 " .. look .. " Jonte Ahlers", function() return not client.inbox.admin and away() end)
     direct("stop role", back)
     refresh(name .. "\nleadership\ngamemaster", function() return client.inbox.admin end)
     refresh(name .. "\nleadership", function() return not client.inbox.direction end)

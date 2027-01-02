@@ -50,5 +50,9 @@ ALTER TABLE job_members ADD COLUMN shift_desk integer NOT NULL DEFAULT 0
 ]], require("games.linden.police.schema"), require("games.linden.ownership.schema"), [[
 ALTER TABLE firearms ADD COLUMN bag text NOT NULL DEFAULT ''
 ]], require("games.linden.ownership.sale.schema"), require("games.linden.tenancy.schema"),
-    require("games.linden.jobs.extras_schema"), require("games.linden.fate.schema"),
-    require("games.linden.gamemaster.schema"), require("games.linden.cast.schema")}
+require("games.linden.jobs.extras_schema"), require("games.linden.fate.schema"),
+require("games.linden.social.profile.schema"),
+require("games.linden.social.messages.schema"),
+require("games.linden.social.mail.schema"),
+require("games.linden.social.numbers.schema"),
+require("games.linden.gamemaster.schema"), require("games.linden.cast.schema")}

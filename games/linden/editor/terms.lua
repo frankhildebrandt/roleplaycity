@@ -7,6 +7,7 @@ Terms.__index = Terms
 local points = {
     {"Du spielst eine Rolle", "Im Spiel spricht und schreibt nur deine Figur. Angaben über echte Menschen gehören nicht hinein."},
     {"Andere streamen", "Jeder darf jederzeit streamen und aufnehmen. Deine Figur und deine Stimme können dabei öffentlich werden."},
+    {"Geschriebenes bleibt", "Nachrichten und E-Mails speichert der Server. Was du löschst, behält die andere Seite."},
     {"Alle Regeln", "roleplaycity.hildebrandt.io/terms"},
 }
 

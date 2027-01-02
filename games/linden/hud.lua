@@ -41,12 +41,15 @@ local function leave(self)
     if screen and screen.leave then screen.leave(self) end
 end
 
--- A timer and the drafts of a game master outlast a new connection and a change of the figure.
+-- A new connection or another figure starts over. The timer keeps running, and the drafts of a game master stay. So do
+-- unsent mails, as long as the address is the same.
 function Hud:reset()
     self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
-    self.sheets = {clock = self.sheets.clock, gamemaster = self.sheets.gamemaster}
+    local mail = self.sheets.mail
+    self.sheets = {clock = self.sheets.clock, gamemaster = self.sheets.gamemaster,
+                   mail = mail and {owner = mail.owner, drafts = mail.drafts}}
 end
 
 function Hud:dismiss(disconnected)
@@ -72,7 +75,6 @@ function Hud:show(app, view, number, pin)
     if app == "call" and not inbox.call then app = "messages" end
     if app == "thread" and not Phonebook.open(inbox, number) then app = "messages" end
     if app == "call" then number = inbox.call.contact.number end
-    if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
     if screen and screen.device then device = screen.device end
     if app == "call" then device = "phone" end
@@ -150,7 +152,7 @@ function Hud:launch(action, view)
     if action == "phone" then
         local alert = self:current()
         if inbox.call then app = "call"
-        elseif inbox.invite then app = "contacts"
+        elseif inbox.invite then app = "airshare"
         elseif alert then app, number = alert.app or app, alert.number end
     elseif action ~= "tablet" then
         app = action

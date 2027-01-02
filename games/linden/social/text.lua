@@ -60,7 +60,17 @@ function Text.short(value, most)
 end
 
 -- Keep words intact where possible and split a long unbroken word at glyph boundaries.
+-- Only mails have line breaks, and an empty line stays one.
 function Text.wrap(value, font, size, width)
+    if value:find("\n", 1, true) then
+        local all = {}
+        for part in (value .. "\n"):gmatch("([^\n]*)\n") do
+            local some = Text.wrap(part, font, size, width)
+            if #some == 0 then some[1] = "" end
+            for _, line in ipairs(some) do all[#all + 1] = line end
+        end
+        return all
+    end
     local lines, line = {}, ""
     local function append(segment)
         local together = line .. segment

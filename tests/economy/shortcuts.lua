@@ -85,7 +85,7 @@ step({key = eight})
 client.gestures:close()
 local hud = client.hud
 hud.device, hud.app, hud.number = "phone", "thread", "1000"
-inbox.contacts["1000"] = {slot = 2}
+inbox.contacts["1000"] = {slot = 2, unread = 0}
 step({key = eight, text = eight})
 assert(inbox.contacts["1000"].draft == "8")
 hud:dismiss(true)

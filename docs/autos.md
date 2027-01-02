@@ -223,7 +223,7 @@ Jeder Umbau, jede Tankfüllung und jede Reparatur über die App steht mit Rollen
 | Wer | Darf lesen |
 | --- | --- |
 | Mechaniker aller Stufen | Verlauf der Wagen in der Nähe |
-| Werkstatt ab Stufe 4 und Serverleitung | Alle Einträge, mit Suche nach Name, Konto oder Kennzeichen |
+| Werkstatt ab Stufe 4 und Serverleitung | Alle Einträge, mit Suche nach Name oder Kennzeichen. Das Konto sieht und sucht nur die Serverleitung |
 
 Der Server behält die neuesten 10.000 Einträge. Käufe an den [Fjordfunke-Stationen](tankstellen.md) gehören nicht dazu.
 

@@ -2,7 +2,7 @@
 
 Wer die bestätigte Discord-Rolle [Team](teamrechte.md#zuordnung-im-gateway) hat, kann neben dem Hauptcharakter beliebig viele weitere Figuren anlegen und zwischen ihnen wechseln. Das Menü **Team** öffnet sich mit **F5**. Wer auch das [Adminmenü](admin.md) hat, nimmt **Umschalt + F5**. Mit der Rolle Spielleitung steht der Reiter **Figuren** im Menü [Spielleitung](spielleitung.md).
 
-Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventar, Papiere, Wohnung, Autos, Job, Telefonnummer, Kontakte, Akten und Position in der Welt. Nichts davon gilt für eine andere Figur desselben Kontos. Andere Spieler sehen nicht, dass zwei Figuren zum selben Konto gehören. Zwei Dinge gelten für alle Figuren gemeinsam: Die [drei Pakete je halbe Stunde](auslieferung.md#was-du-wissen-solltest) zählen für das Konto, und Notizen, Wecker und Aussehen des Telefons liegen auf deinem Rechner.
+Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventar, Papiere, Wohnung, Autos, Job, Telefonnummer, Kontakte, Akten und Position in der Welt. Nichts davon gilt für eine andere Figur desselben Kontos. Andere Spieler sehen nicht, dass zwei Figuren zum selben Konto gehören, auch nicht in Protokollen der Jobs und der Werkstatt. Wechsle trotzdem, wo dir niemand zusieht: Wer beide Nummern kennt, sieht im selben Moment die eine Figur gehen und die andere kommen. Zwei Dinge gelten für alle Figuren gemeinsam: Die [drei Pakete je halbe Stunde](auslieferung.md#was-du-wissen-solltest) zählen für das Konto, und Notizen, Wecker und Aussehen des Telefons liegen auf deinem Rechner.
 
 | Knopf | Wirkung |
 | --- | --- |
@@ -10,7 +10,7 @@ Jede Figur hat ein eigenes Leben: Name, Alter, Aussehen, Kleidung, Geld, Inventa
 | Wechseln | Meldet die jetzige Figur ab und die gewählte an ihrem letzten Ort an |
 | Als Hauptcharakter | Mit dieser Figur beginnt ab jetzt jede Anmeldung. Die bisherige wird zur Nebenrolle |
 
-Ein Wechsel ist wie eine Ab- und Anmeldung. Kurznachrichten der Sitzung sind danach weg, Kontakte und Anrufliste bleiben. Der Server lehnt ab, wenn die jetzige Figur verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Während einer [Gastrolle](spielleitung.md#gastrolle) oder [unsichtbar](spielleitung.md#unsichtbar) geht es ebenfalls nicht.
+Ein Wechsel ist wie eine Ab- und Anmeldung. Nummer, Handyprofil, Kontakte, Nachrichten, Mailadresse und Anrufliste gehören zur jeweiligen Figur. Was ihr andere schreiben, während du eine andere spielst, liest sie bei der Rückkehr. Der Server lehnt ab, wenn die jetzige Figur verletzt ist, sitzt, fährt, etwas trägt, Handschellen hat oder noch einen Miet-, Dienst- oder Adminwagen nutzt. Während einer [Gastrolle](spielleitung.md#gastrolle) oder [unsichtbar](spielleitung.md#unsichtbar) geht es ebenfalls nicht.
 
 Keine Figur braucht eine andere. [Stirbt](charaktertod.md) der Hauptcharakter oder beginnt er neu, bleiben alle anderen bestehen. Nach einem Tod führt **Neue Figur anlegen** in die Registrierung, und dort geht es mit **Andere Figur** zu einer der übrigen. Bis zur neuen Registrierung steht in der Liste noch der alte Name. Ebenso verlässt man eine angefangene neue Figur.
 

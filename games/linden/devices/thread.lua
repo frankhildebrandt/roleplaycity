@@ -1,6 +1,7 @@
 local Icons = require("games.linden.devices.icons")
 local Phonebook = require("games.linden.social.phonebook")
 local Text = require("games.linden.social.text")
+local Widgets = require("games.linden.devices.widgets")
 local Thread = {}
 
 local function attachment(message, index)
@@ -20,7 +21,7 @@ local function measure(ui, message, w, size)
     end
     local font = ui.fonts.body
     message.lines = Text.wrap(message.text, font, size, maxWidth - 26)
-    local width = 64
+    local width = 92
     for _, text in ipairs(message.lines) do width = math.max(width, 26 + font:width(text, size, 0)) end
     message.bubble, message.height = width, (size + 3) * #message.lines + 32
 end
@@ -43,13 +44,13 @@ local function bubble(ui, message, index, bottom, x, w, size, limit)
             ui:text(text, left+13, top+size+(i-1)*(size+3), size, color, width-24)
         end
     end
-    ui:text(message.time, left+width-11, bottom-13, 13, mine and ui.theme.faint or ui.theme.soft, width-16, "right")
+    ui:text(Widgets.age(message.at), left+width-11, bottom-13, 13, mine and ui.theme.faint or ui.theme.soft, width-16, "right")
 end
 
 local function composer(ui, contact, x, w, time)
     local h, value = ui.h, contact.draft or ""
-    if not Phonebook.reachable(contact) then
-        ui:text(contact.blocked and "Nummer blockiert" or "Kontakt nicht erreichbar", ui.w/2, h-53, 17, ui.theme.soft, w, "center")
+    if not Phonebook.writable(contact) then
+        ui:text("Nummer blockiert", ui.w/2, h-53, 17, ui.theme.soft, w, "center")
         return h-82
     end
     local field = w - 98
@@ -105,7 +106,7 @@ function Thread.draw(ui, contact, hud, time)
         if y <= 90 then break end
         if y - post.height < limit then
             if post.status then
-                ui:text(post.status .. "   ·   " .. post.time, ui.w/2, y-17, 15, ui.theme.soft, w-10, "center")
+                ui:text(post.status .. "   ·   " .. Widgets.age(post.at), ui.w/2, y-17, 15, ui.theme.soft, w-10, "center")
             else
                 bubble(ui, post, index, y, x, w, size, limit)
             end
@@ -120,7 +121,7 @@ function Thread.draw(ui, contact, hud, time)
 end
 
 function Thread.type(contact)
-    if not Phonebook.reachable(contact) or contact.pending then return end
+    if not Phonebook.writable(contact) or contact.pending then return end
     local value = contact.draft or ""
     if input.pressed(key.backspace) or input.repeated(key.backspace) then value = Text.erase(value) end
     while true do
