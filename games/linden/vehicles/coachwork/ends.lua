@@ -70,7 +70,7 @@ function Ends.patch(body, sign, corners, depth, color, length)
     local hull = body.hull
     local function place(x, y) return hull:at("wall", hull:across(sign, x), y, depth) end
     local wide = math.abs(corners[2][1]-corners[1][1])
-    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/(length or 0.05))), 1), 1, place), color, sign > 0)
+    body:grid(patch(corners, body:steps(math.max(1, math.ceil(wide/(length or 0.05))), length and math.ceil(wide/0.3) or 1), 1, place), color, sign > 0)
 end
 
 -- A rib across a dark ground at some depth, with its ends open.

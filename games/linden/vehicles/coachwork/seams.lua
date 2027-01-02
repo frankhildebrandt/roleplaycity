@@ -20,8 +20,9 @@ return function(body)
         body:skin(surface, rows, color, back)
     end
     local top = hull.top(s.rear)
+    local foot = s.stern and s.stern.apron or s.low + 0.02
     strip("wall", body:steps(9, 3), function(t, side)
-        return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, s.low + 0.02 + (top-s.low-0.02)*t
+        return hull:across(1, hull.reach) - (body.near and 0.014 or 0.04)*side, foot + (top-foot)*t
     end, body.paint, false, body.near and depth or 0.012)
     if s.stern then
         local joint = body:steps(Joint.edge, 0)
