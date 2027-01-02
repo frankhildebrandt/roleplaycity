@@ -5,6 +5,7 @@ local Display = require("games.linden.vehicles.transit.bus.display")
 local Doors = require("games.linden.vehicles.transit.bus.doors")
 local Flank = require("games.linden.vehicles.transit.bus.flank")
 local Half = require("games.linden.vehicles.transit.bus.half")
+local Light = require("games.linden.vehicles.transit.bus.light")
 local Nose = require("games.linden.vehicles.transit.bus.nose")
 local Rails = require("games.linden.vehicles.transit.bus.rails")
 local Roof = require("games.linden.vehicles.transit.bus.roof")
@@ -21,12 +22,12 @@ local bus = {
     seatX = -0.63, seatY = 0.49, seatZ = -3.15,
     plateY = 0.4, plateRear = 0.43, third = {2.405,4.137,0.5,0.03},
     paint = 0x07828a, accent = 0xfaecd3,
-    roofZ = -2.539,
+    roofZ = -2.539, saloon = {{0,2.4,-0.7}, {0,2.45,2.5}},
     stripeX = 1.165, stripeY = 0.73, stripeZ = -0.75, stripeLength = 1.62,
     signs = {{0, 0.79, -4.212, 0.13}, {0.0, 1.345, 4.2, 0.075}},
     coach = require("games.linden.vehicles.transit.bus.shape"),
 }
-local casts = {}
+local casts, lit = {}, {}
 
 -- Mounts of the lamps, the plates and the light bar follow the hull.
 local function mount(s)
@@ -49,13 +50,9 @@ end
 
 local function sides(body)
     local s = body.shape
-    Flank.build(Half.new(body, -1), bus.axle, {
-        {-3.93, -2.662, joints = {}}, {-1.698, 1.698, joints = {-0.85, 0, 0.85}, dunes = true}, {2.662, 3.93, joints = {3.3}, dunes = true},
-    }, s.left)
+    Flank.build(Half.new(body, -1), bus.axle, s.panels.left, s.left)
     local right = Half.new(body, 1)
-    Flank.build(right, bus.axle, {
-        {-2.732, -2.662}, {-1.698, 0.171, joints = {-0.85}, dunes = "open"}, {1.617, 1.698}, {2.662, 3.93, joints = {3.3}, dunes = true},
-    }, s.right)
+    Flank.build(right, bus.axle, s.panels.right, s.right)
     Doors.build(right)
 end
 
@@ -78,10 +75,13 @@ local function shape(level)
     return cast
 end
 
--- The finished shape is kept, a new line or coat of paint changes only the boards and the colours.
-function bus.build(g, level, paint, accent, display)
+-- The finished shape is kept, a new line or coat of paint changes only the boards and the colours. "saloon" switches the
+-- lamps of the saloon on.
+function bus.build(g, level, paint, accent, display, saloon)
     casts[level] = casts[level] or shape(level)
-    casts[level]:pour(g, paint or bus.paint, accent or bus.accent)
+    if saloon then lit[level] = lit[level] or Light.on(casts[level]) end
+    local cast = saloon and lit[level] or casts[level]
+    cast:pour(g, paint or bus.paint, accent or bus.accent)
     Display.build(g, {hull = Body.hull(bus), shape = bus.coach}, level, display)
 end
 
