@@ -98,7 +98,7 @@ local function overview(self)
     local difference = sum.cash + sum.bank + sum.till - Book.net(book.all)
     local rows = {Wire.row("now", calendar[1], whole(sum.cash), whole(sum.bank), whole(sum.till),
         complete and whole(difference) or "open")}
-    if account then rows[2] = Wire.row("city", account.revision, whole(account.balance), whole(owed)) end
+    if account then rows[2] = Wire.row("city", City.mark(account), whole(account.balance), whole(owed)) end
     for _, alert in ipairs(Alerts.list(book, now, account and math.max(0, owed - account.balance) or 0)) do
         if alert.kind == "unknown" then rows[#rows + 1] = Wire.row("alert", "unknown", alert.day, whole(alert.came), whole(alert.went))
         else rows[#rows + 1] = Wire.row("alert", alert.kind, alert.source or "", whole(alert.cents), whole(alert.usual or 0)) end
@@ -171,13 +171,13 @@ function requests.undo(self, player, number)
     return "done"
 end
 
--- Nobody adds the same sum twice, as each booking changes the revision of the account.
+-- Nobody adds the same sum twice, as each grant changes the mark of the till.
 function requests.grant(self, player, data)
-    local revision, text = data:match("^(%d+) (%-?%d+)$")
+    local mark, text = data:match("^(%d+) (%-?%d+)$")
     local cents, account = tonumber(text), city(self)
     if not cents or cents == 0 or math.abs(cents) > City.grant then return "invalid" end
     if not account then return "error" end
-    if account.revision ~= tonumber(revision) then return "changed" end
+    if City.mark(account) ~= tonumber(mark) then return "changed" end
     return City.change(self.exchange, player, cents) or "done"
 end
 

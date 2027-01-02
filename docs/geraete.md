@@ -80,7 +80,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 
 | App | Das kannst du damit tun |
 | --- | --- |
-| Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
+| Langford Pay | Zeigt dein Konto bei der Inselbank: Kontostand und Bewegungen seit der Anmeldung ansehen, von überall an erreichbare Kontakte überweisen, Bußgelder der Polizei und [Rechnungen von Betrieben](betriebe.md#rechnungen) bezahlen. Bargeld gibt es weiter nur am [Automaten](wirtschaft.md). |
 | Berth | Zeigt deine [eigenen und geliehenen Autos](autos.md#eigenes-auto) mit Kennzeichen und Standort sowie alle [Parkplätze](autos.md#parken-bei-berth) der Insel, auch auf der Karte. Geparkte Autos gegen Gebühr [überführen](autos.md#überführung). Nach dem [Abschleppen](autos.md#abschlepphof) Grund und Gebühr sehen. Schlüssel an Kontakte in der Nähe geben und zurückholen. Einen eigenen Wagen [verkaufen oder verschenken](autos.md#an-andere-spieler-verkaufen). |
 | Packet Row | [E-Mails](#e-mail-mit-packet-row) schreiben und lesen, auch an Figuren, die gerade nicht da sind. |
 | AirShare | [Nummer und Profilname](#handyprofil-und-airshare) mit einer Person in der Nähe tauschen. |
@@ -91,7 +91,7 @@ Auf der ersten Seite liegen die vier wichtigsten Apps, auf dem Tablet sechs. Das
 | Rooftalk | Kurze öffentliche Beiträge mit Herzen und Antworten. Die neuesten 200 bleiben stehen. |
 | Ledger | Kleinanzeigen mit deiner Nummer, höchstens fünf pro Figur, jeweils für 14 Tage. |
 | Rookfold Files | [Dienstakten](dienst.md#dienstakten-auf-dem-tablet) von Polizei und Klinik. Nur auf dem Tablet und nur im Dienst. |
-| Jobs | [Dienst, Hotline, Fuhrpark und Personal](jobs.md). Nur auf dem Tablet, für Figuren mit Job und die Serverleitung. |
+| Jobs | [Dienst, Hotline, Fuhrpark und Personal](jobs.md), dazu Konto, Lager und Rechnungen eines [Betriebs](betriebe.md). Nur auf dem Tablet, für Figuren mit Job und die Serverleitung. |
 | Tiefgang 12 | [Umbau, Tank, Reparatur und Protokoll](autos.md#umbauten-durch-die-werkstatt) für Autos in der Nähe. Nur auf dem Tablet, für Mechaniker im Dienst und die Serverleitung. |
 | Notruf | Die [Hotlines](jobs.md#hotline) von Polizei, Klinik und allen anderen Jobs. Du rufst an oder schickst eine Nachricht mit deinem Standort. Vorher siehst du, wie viele Leute gerade erreichbar sind. |
 | Marlow Notes | 20 Notizen mit je 1.000 Zeichen. Sie bleiben auf deinem Computer. |

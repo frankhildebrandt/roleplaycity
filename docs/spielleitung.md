@@ -35,7 +35,7 @@ Der Gast besitzt nichts:
 
 - Er kann kein Geld und keine Gegenstände annehmen, weitergeben, kaufen oder aufheben.
 - Er bekommt keine Schlüssel für Autos oder Wohnungen, keinen Job, kein Gehalt, keine Tattoos und keine anderen Teamrechte. Hunger und Durst ruhen.
-- Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter.
+- Er bekommt keine Pakete von Bulkhead Freight und keine Angebote für Autos. Für [Pakete](auslieferung.md), die deine eigene Figur gerade austrägt, läuft die Frist weiter. Ihre offenen [Rechnungen und Löhne](betriebe.md#rechnungen) siehst du erst wieder nach der Rolle.
 - Er kann nicht sterben und bekommt kein [Permadeath-Flag](charaktertod.md).
 - Seine Kontakte, Nachrichten und Mails siehst du nur während der Rolle. Sie gehören zu ihr und sind beim nächsten Mal wieder da, auch wenn jemand anderes aus der Spielleitung sie spielt.
 

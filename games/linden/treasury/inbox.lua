@@ -40,8 +40,8 @@ function kinds.now(view, row)
 end
 
 function kinds.city(view, row)
-    local revision, balance, owed = unpack(numbers(row, 2))
-    view.city = {revision = revision, balance = balance, owed = owed, missing = math.max(0, owed - balance)}
+    local mark, balance, owed = unpack(numbers(row, 2))
+    view.city = {mark = mark, balance = balance, owed = owed, missing = math.max(0, owed - balance)}
 end
 
 function kinds.alert(view, row)

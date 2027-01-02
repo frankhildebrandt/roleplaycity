@@ -1,5 +1,6 @@
 -- What the pages of the jobs share: words, the ranks of a job and the entries of the log.
 local Money = require("games.linden.economy.money")
+local Own = require("games.linden.jobs.own")
 local Rights = require("games.linden.jobs.rights")
 local Register = require("games.linden.jobs.register")
 local Parts = require("games.linden.devices.files.parts")
@@ -13,12 +14,31 @@ function Rows.pay(cents) return cents > 0 and "+ " .. Money.format(cents) or "Ke
 
 function Rows.count(count, one, many) return count == 1 and one or count .. " " .. many end
 
+-- Whether the own rank in a business has a right.
+function Rows.may(c, id, right)
+    local job = Own.find(c.view.inbox, id)
+    return job ~= nil and job.business and job.rights[right] == true
+end
+
+-- The buttons below a list that the server sends in parts. Returns their height.
+function Rows.foot(ui, a, page, answer, more)
+    local y = a.y + a.h - 36
+    if page.before then Widgets.quiet(ui, "@newest", "Neueste", a.x, y, 130, 32) end
+    if more then Widgets.quiet(ui, "@older " .. answer.rows[#answer.rows][1], "Ältere", a.x + a.w - 130, y, 130, 32) end
+    return (more or page.before) and 44 or 0
+end
+
+function Rows.turn(verb, value, c)
+    if verb == "older" then c.page.before, c.hud.scroll = tonumber(value), 0
+    elseif verb == "newest" then c.page.before, c.hud.scroll = nil, 0 end
+end
+
 -- A job as the server describes it, with the ranks from the highest to the lowest.
 function Rows.job(c, id)
     local answer = Stack.fetch(c, "job " .. id)
     if not answer or answer.job then return answer and answer.job end
     local job = {id = id, revision = tonumber(answer.head[2]), base = tonumber(answer.head[3]), name = answer.head[4],
-                                 ranks = {}, byID = {}}
+                 business = answer.head[5] == "1", ranks = {}, byID = {}}
     for i, row in ipairs(answer.rows) do
         local rank = {id = tonumber(row[1]), pay = tonumber(row[2]), grade = tonumber(row[3]),
                       rights = Rights.read(row[4], job.base) or {}, title = row[5], place = #answer.rows - i + 1}

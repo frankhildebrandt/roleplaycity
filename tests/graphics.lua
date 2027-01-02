@@ -191,6 +191,7 @@ if arg[2] == "impound" then return require("tests.impound_graphics") end
 if arg[2] == "files" then return require("tests.files_graphics") end
 if arg[2] == "tiefgang" then return require("tests.tiefgang_graphics") end
 if arg[2] == "jobs" then return require("tests.jobs_graphics") end
+if arg[2] == "business" then return require("tests.business_graphics") end
 if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end
@@ -235,6 +236,7 @@ if arg[2] == "gamemaster" then return require("tests.gamemaster.graphics")(clien
 if arg[2] == "wirtschaft" then return require("tests.treasury.graphics")(client, Game) end
 if arg[2] == "klint_security" then return require("tests.klint_security_graphics")(client, Game) end
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
+if arg[2] == "counter" then return require("tests.counter_graphics")(client, Game) end
 if arg[2] == "auftragsbrett" then return require("tests.errands_places")(client, Game) end
 if arg[2] == "ground" then return require("tests.ground_graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end

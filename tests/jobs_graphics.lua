@@ -1,6 +1,7 @@
 -- check3d jobs. The server team sets up a job on the tablet, its leader hires somebody, who works with the app.
 local test = require("tests.device_client")
 local client, me, guest, step, click = test.client, test.me, test.guest, test.step, test.button
+local Rights = require("games.linden.jobs.rights")
 local hud, inbox, jobs = client.hud, client.session.inbox, client.world.exchange.jobs
 local t = string.byte("T")
 local now, real = clock.now(), clock.now
@@ -54,6 +55,31 @@ press("@save")
 local member, chief = unpack(cabs.ranks)
 assert(chief.pay == 5000 and chief:may("lead") and chief:may("hotline"))
 settle("jobs-raenge")
+
+-- The server team takes a right away while somebody else has the form open. The old form does not bring it back.
+press("@rank " .. chief.id)
+client.world.jobs:saveRank(cabs, chief, {title = chief.title, pay = 5000, grade = 1,
+    rights = Rights.read("duty,doors,cars,hotline", 0)}, {name = "Mira", account = "Mira"})
+jobs:renew(cabs)
+inbox:receive("jobs stale")
+settle()
+press("@save", "jobs-rang-veraltet")
+assert(not chief:may("lead") and inbox.jobs.reply.reason == inbox.jobs.reasons.changed)
+press("@rank " .. chief.id)
+press("@right lead")
+press("@save")
+assert(chief:may("lead") and chief:may("hotline"))
+
+-- The same goes for name and station.
+press("@go form")
+client.world.jobs:rename(cabs, "Kaicabs", 0, {name = "Mira", account = "Mira"})
+inbox:receive("jobs stale")
+settle()
+press("@save")
+assert(cabs.name == "Kaicabs" and inbox.jobs.reply.reason == inbox.jobs.reasons.changed)
+client.world.jobs:rename(cabs, "Klint Cabs", 0, {name = "Mira", account = "Mira"})
+inbox:receive("jobs stale")
+settle()
 
 -- Doors, cars and bays.
 press("@go doors")

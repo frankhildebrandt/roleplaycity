@@ -63,9 +63,10 @@ local function handle(e, here, method, key, slot)
 end
 
 -- Carry out one request on a draft. Returns the result, and the article with its bag and slot as well if one was used up.
-function Actions.apply(e, here, data)
+-- `till` belongs to a counter that a business runs.
+function Actions.apply(e, here, data, till)
     local counter, payment, quote, counts = data:match("^cart (%a+) (%a+) (%d+) (%d+)$")
-    if counter then return Cart.checkout(e, here, counter, payment, quote, counts) end
+    if counter then return Cart.checkout(e, here, counter, payment, quote, counts, till) end
     local key, id = data:match("^bind ([1-8]) ([%a%-]+)$")
     if key then return Slots.bind(e, tonumber(key), id) end
     local a, b = data:match("^swap ([1-8]) ([1-8])$")
@@ -75,7 +76,7 @@ function Actions.apply(e, here, data)
     local method, bag, slot = data:match("^(%a+) ([%w_%-]+) ([1-9]%d?%d?)$")
     if method == "use" or method == "risk" or method == "pawn" then return handle(e, here, method, bag, tonumber(slot)) end
     local good, source = data:match("^buy (%a+) (%a+)$")
-    if good then return Cart.buy(e, here, good, source) end
+    if good then return Cart.buy(e, here, good, source, till) end
     local verb, amount = data:match("^(%a+) (%d+)$")
     if verb == "deposit" or verb == "withdraw" then
         if not Places.bank(here) then return "far" end

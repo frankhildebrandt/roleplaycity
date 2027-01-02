@@ -70,9 +70,9 @@ end
 
 -- A server with players keeps the pay of each rank, and the previous version finds its tables as it left them.
 local function grown(database)
-    local previous, present
+    local previous, following
     for i, sql in ipairs(Schema) do
-        if sql == own then previous, present = {unpack(Schema, 1, i - 1)}, {unpack(Schema, 1, i)} end
+        if sql == own then previous, following = {unpack(Schema, 1, i - 1)}, {unpack(Schema, 1, i)} end
     end
     database:migrate(previous)
     assert(single(database, "SELECT sum(pay) FROM job_ranks") == "0")
@@ -82,7 +82,7 @@ local function grown(database)
         UPDATE job_ranks SET pay = 5000 WHERE id = 2]])
     local pay, tables = "SELECT * FROM job_ranks ORDER BY id", layout(database)
     local before = rows(database, pay)
-    database:migrate(present)
+    database:migrate(following)
     assert(rows(database, pay) == before, "An existing rank got another pay")
     database:migrate(previous)
     assert(rows(database, pay) == before and layout(database) == tables)
