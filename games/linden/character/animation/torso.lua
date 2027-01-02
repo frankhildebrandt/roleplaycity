@@ -55,9 +55,9 @@ function Torso:apply(now, frame, face, act, ease)
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
     local turn = yaw - self.yaw
     pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch - self.tilt, 0.36 * turn, 0.7 * (waist - self.roll))
-    pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch, 0.26 * turn, 0.3 * (waist - self.roll))
-    pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath, 0.38 * turn + 0.16 * frame.gaze, roll - waist)
-    local level = (0.1 * act.bow - lean) * ease
+    pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch + 0.45 * act.arch, 0.26 * turn, 0.3 * (waist - self.roll))
+    pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath + 0.55 * act.arch, 0.38 * turn + 0.16 * frame.gaze, roll - waist)
+    local level = (0.1 * act.bow - act.arch - lean) * ease
     local speech = face.speech * (0.048 * sin(6.4 * frame.beat) - 0.025)
     pose:rotate("neck_01", 0.30 * level - 0.10 * slouch + 0.37 * speech + 0.35 * act.pitch,
                 0.27 * frame.gaze - 0.38 * yaw * ease + 0.38 * act.yaw, 0.4 * (act.roll - roll * ease))

@@ -4,10 +4,6 @@ local Routine = require("games.linden.character.animation.dances.routine")
 local sway, rock, hit, between, awake = Rhythm.sway, Rhythm.rock, Rhythm.hit, Rhythm.between, Rhythm.awake
 
 -- Shared sensual hand goals kept clear of the torso and head on both rigs and all builds.
-local hipFrame = {"upperarm_r", 0.30, -0.34, 0.14, fingers = {0.32, -0.88, 0.34}, palm = {-0.88, -0.18, 0.42}, elbow = {0.5, 0.1, -0.9},
-                  wide = {0.36, -0.32, 0.18, 0.8}}
-local lowSweep = {"upperarm_r", 0.38, -0.36, 0.18, fingers = {0.65, -0.68, 0.32}, palm = {-0.55, -0.55, 0.62}, elbow = {0.4, 0.1, -0.9},
-                  wide = {0.42, -0.34, 0.20, 0.8}}
 local chestSweep = {"upperarm_r", 0.24, -0.06, 0.32, fingers = {-0.18, 0.32, 0.92}, palm = {-0.86, -0.25, -0.44}, elbow = {0.65, -0.85, -0.2},
                     wide = {0.28, -0.04, 0.36, 0.9}}
 local crown = {"upperarm_r", 0.22, 0.44, 0.14, fingers = {-0.32, 0.92, 0.22}, palm = {-0.45, -0.28, 0.85}, elbow = {0.9, -0.25, 0.1}, raise = 0.26}
@@ -18,11 +14,8 @@ local tease = {"upperarm_r", 0.18, 0.08, 0.34, fingers = {-0.28, 0.56, 0.78}, pa
 local hipRoll = Routine.new{
     id = 54, label = "Hüftrolle", note = "Breiter Stand, langsame runde Hüftkreise und weiche Armbögen seitlich am Körper.",
     form = "open", cue = 4, beats = 4, flow = 0.85, shape = "soft", trail = 0.07,
-    steps = {
-        {0.5, 0.26, 0.02, turn = 0.32, span = 0.9},
-        {2.0, 0.26, 0.02, turn = 0.30, heel = 0.32, span = 1.0},
-    },
-    arms = {{0, hipFrame}, {1.2, Arms.sideLow}, {2.4, Arms.side}, {3.4, lowSweep}},
+    carry = {out = 0.162, turn = 0.32},
+    arms = {{0, Arms.waist}, {1.2, Arms.drift}, {2.4, Arms.open}, {3.4, Arms.drift}},
     move = function(p, beat)
         local side = rock(beat, 4, 0.1)
         local roll = sway(beat, 4, 1.1)
@@ -30,7 +23,7 @@ local hipRoll = Routine.new{
         p.push, p.tilt = 0.045 * roll, -0.05 * roll
         p.twist, p.chest = 0.16 * roll, -0.20 * sway(beat, 4, 0.3)
         p.dip, p.bow = 0.055 + 0.022 * hit(beat, 0.2), 0.02 - 0.06 * roll
-        p.lean = 0.12 * side
+        p.lean = -0.12 * side
         p.pitch, p.yaw, p.roll = 0.04 - 0.05 * roll, 0.18 * side, 0.06 * side
         p.smile, p.brow, p.squint = 0.34, 0.14 - 0.06 * hit(beat, 0.1), 0.14
     end,
@@ -51,7 +44,7 @@ local silkWave = Routine.new{
         },
     },
     arms = {
-        {0.5, lowSweep}, {2.4, chestSweep}, {4.4, Arms.sideHigh}, {6.4, Arms.side},
+        {0.5, Arms.drift}, {2.4, chestSweep}, {4.4, Arms.rise}, {6.4, Arms.open},
         shift = 0,
     },
     move = function(p, beat)
@@ -64,7 +57,7 @@ local silkWave = Routine.new{
         p.tilt = -0.08 * sink + 0.07 * arch
         p.bow = 0.11 * sink - 0.16 * arch
         p.chest = -0.14 * side - 0.10 * arch
-        p.twist, p.lean = 0.12 * side, 0.08 * side
+        p.twist, p.lean = 0.12 * side, -0.08 * side
         p.pitch = -0.08 * sink + 0.16 * arch
         p.yaw, p.roll = 0.18 * side, 0.06 * side - 0.06 * arch
         p.smile, p.brow, p.squint = 0.36 + 0.12 * arch, 0.16 + 0.10 * arch + awake(beat), 0.10
@@ -75,14 +68,9 @@ local silkWave = Routine.new{
 local hairToss = Routine.new{
     id = 56, label = "Nackenwurf", note = "Beide Hände hoch über die Schultern, Kopf im Takt zurückwerfen und Gewicht auf die Ballen verlagern.",
     form = "high", cue = 4, beats = 8, flow = 0.85, shape = "open", trail = 0.07,
-    steps = {
-        {0.5, 0.24, 0.02, turn = 0.28, span = 0.9},
-        {2.5, 0.24, 0.02, turn = 0.28, heel = 0.36, span = 1.0},
-        {4.5, 0.24, 0.02, turn = 0.28, span = 0.9},
-        {6.5, 0.24, 0.02, turn = 0.28, heel = 0.36, span = 1.0},
-    },
+    carry = {out = 0.154, turn = 0.28},
     arms = {
-        {0.5, Arms.sideHigh}, {2.2, crown}, {4.2, Arms.sideHigh}, {6.2, Arms.high},
+        {0.5, Arms.rise}, {2.2, crown}, {4.2, Arms.rise}, {6.2, Arms.high},
         shift = 2,
     },
     move = function(p, beat)
@@ -92,7 +80,7 @@ local hairToss = Routine.new{
         p.dip = 0.048 + 0.022 * hit(beat, 0.2) - 0.018 * toss
         p.bow = -0.04 - 0.14 * toss
         p.chest, p.twist = -0.18 * side, 0.14 * side
-        p.lean = 0.10 * side
+        p.lean = -0.10 * side
         p.pitch = 0.04 + 0.20 * toss
         p.yaw, p.roll = 0.22 * side, 0.10 * side + 0.08 * toss * side
         p.smile, p.brow = 0.40 + 0.14 * toss, 0.18 + 0.12 * toss
@@ -116,7 +104,7 @@ local lowBounce = Routine.new{
         },
     },
     arms = {
-        {0.6, Arms.sideLow}, {2.6, hipFrame}, {4.6, lowSweep}, {6.8, Arms.side},
+        {0.6, Arms.drift}, {2.6, Arms.waist}, {4.6, Arms.drift}, {6.8, Arms.open},
         shift = 0,
     },
     move = function(p, beat)
@@ -128,7 +116,7 @@ local lowBounce = Routine.new{
         p.bow = 0.10 * drop + 0.03 * pulse
         p.tilt = -0.08 * drop
         p.chest, p.twist = -0.16 * side, 0.14 * side
-        p.lean = 0.08 * side
+        p.lean = -0.08 * side
         p.pitch, p.yaw, p.roll = -0.04 * drop + 0.06 * (1 - drop), 0.14 * side, 0.05 * side
         p.smile, p.brow, p.squint = 0.32, 0.12 + 0.08 * pulse + awake(beat), 0.14
     end,
@@ -144,7 +132,7 @@ local catwalk = Routine.new{
         {3.5, 0.20, 0.02, turn = 0.26, lift = 0.05, span = 0.7},
     },
     arms = {
-        {0.5, hipFrame}, {2.2, Arms.side}, {4.0, Arms.sideHigh}, {6.2, Arms.sideLow},
+        {0.5, Arms.waist}, {2.2, Arms.open}, {4.0, Arms.rise}, {6.2, Arms.drift},
     },
     move = function(p, beat)
         local side = rock(beat, 8, 6.0)
@@ -153,7 +141,7 @@ local catwalk = Routine.new{
         p.dip = 0.044 + 0.018 * hit(beat, 0.1) - 0.014 * hold
         p.bow = -0.02 - 0.08 * hold
         p.chest, p.twist = -0.22 * side, 0.18 * side
-        p.lean = 0.11 * side
+        p.lean = -0.11 * side
         p.pitch, p.yaw, p.roll = 0.06 + 0.06 * hold, 0.22 * side, 0.07 * side
         p.smile, p.brow = 0.42 + 0.12 * hold, 0.16 + 0.08 * hold + awake(beat)
     end,
@@ -163,12 +151,9 @@ local catwalk = Routine.new{
 local shoulderTease = Routine.new{
     id = 59, label = "Schulterspiel", note = "Abwechselndes Schulterrollen und lockende Handbewegung vor dem Oberkörper.",
     form = "open", cue = 2, beats = 4, flow = 0.85, shape = "soft", trail = 0.07,
-    steps = {
-        {0.5, 0.20, 0.02, turn = 0.24, span = 0.8},
-        {2.0, 0.20, 0.02, turn = 0.24, heel = 0.26, span = 0.9},
-    },
+    carry = {out = 0.138, turn = 0.24},
     arms = {
-        {0.2, tease}, {1.2, chestSweep}, {2.2, Arms.side}, {3.2, lowSweep},
+        {0.2, tease}, {1.2, chestSweep}, {2.2, Arms.open}, {3.2, Arms.drift},
     },
     move = function(p, beat)
         local side = sway(beat, 4, 0.15)
@@ -201,7 +186,7 @@ local stagePose = Routine.new{
         },
     },
     arms = {
-        {0.5, Arms.side}, {2.2, Arms.sideHigh}, {3.8, Arms.high}, {5.8, crown}, {7.2, Arms.side},
+        {0.5, Arms.open}, {2.2, Arms.rise}, {3.8, Arms.high}, {5.8, crown}, {7.2, Arms.open},
         shift = 0,
     },
     move = function(p, beat)
@@ -211,7 +196,7 @@ local stagePose = Routine.new{
         p.dip = 0.052 + 0.018 * math.abs(side) - 0.036 * pose
         p.bow = 0.04 - 0.18 * pose
         p.chest, p.twist = -0.16 * side, 0.10 * side
-        p.lean = 0.08 * side
+        p.lean = -0.08 * side
         p.pitch = 0.02 + 0.18 * pose
         p.yaw, p.roll = 0.16 * side, 0.05 * side
         p.smile, p.brow = 0.44 + 0.18 * pose, 0.18 + 0.14 * pose + awake(beat)
@@ -227,7 +212,7 @@ local mirrorPose = Routine.new{
         {2.5, 0.16, -0.04, turn = 0.24, heel = 0.28, span = 0.9},
     },
     arms = {
-        {0.5, crown}, {2.5, Arms.side}, {4.5, hipFrame}, {6.5, Arms.sideHigh},
+        {0.5, crown}, {2.5, Arms.open}, {4.5, Arms.waist}, {6.5, Arms.rise},
     },
     move = function(p, beat)
         local side = rock(beat, 8, 6.0)
@@ -236,7 +221,7 @@ local mirrorPose = Routine.new{
         p.dip = 0.046 + 0.018 * hit(beat, 0.15)
         p.bow = -0.04 - 0.06 * math.abs(turn)
         p.chest, p.twist = -0.22 * turn, 0.16 * side
-        p.lean = 0.10 * side
+        p.lean = -0.10 * side
         p.pitch, p.yaw, p.roll = 0.06, 0.24 * turn, 0.08 * side
         p.smile, p.brow = 0.40, 0.16 + 0.08 * hit(beat, 0.1)
     end,
@@ -259,7 +244,7 @@ local kneeArch = Routine.new{
         },
     },
     arms = {
-        {0.5, lowSweep}, {2.8, hipFrame}, {5.4, Arms.sideHigh}, {7.2, Arms.sideLow},
+        {0.5, Arms.drift}, {2.8, Arms.waist}, {5.4, Arms.rise}, {7.2, Arms.drift},
         shift = 0,
     },
     move = function(p, beat)
@@ -271,7 +256,7 @@ local kneeArch = Routine.new{
         p.bow = 0.09 * low - 0.16 * lift
         p.tilt = -0.07 * low + 0.06 * lift
         p.chest, p.twist = -0.14 * side, 0.12 * side
-        p.lean = 0.08 * side
+        p.lean = -0.08 * side
         p.pitch = -0.06 * low + 0.16 * lift
         p.yaw, p.roll = 0.16 * side, 0.06 * side
         p.smile, p.brow = 0.36 + 0.12 * lift, 0.14 + 0.10 * lift + awake(beat)
