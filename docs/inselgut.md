@@ -56,7 +56,7 @@ objects:define("inselgut_bank_weiss", {seats = seats})
 
 ## Offline bauen und prüfen
 
-Vom Projektstamm aus werden Python ab 3.11 mit den [Shop-Abhängigkeiten](../examples/shop/requirements.txt) und LuaJIT im Suchpfad benötigt. Der [Generator](../examples/inselleben/build.py) verwendet Greenware 0.1.7, NumPy, Pillow 13.0.0 und den vorhandenen Objektimport. [Die Kartenquelle](../examples/inselleben/atlas.lua) liest die lokalen Inselmodule. Schriftzüge verwenden die [Schriftauswahl des Cafés](../examples/cafe/schrift.py). Für einen bytegleichen Neuaufbau müssen auch Schriftdateien und Kartendaten gleich sein. Die ausgelieferten Beschriftungen verwenden Georgia und Arial Bold unter macOS.
+Vom Projektstamm aus werden Python ab 3.11 mit den [Shop-Abhängigkeiten](../examples/shop/requirements.txt) und LuaJIT im Suchpfad benötigt. Der [Generator](../examples/inselleben/build.py) verwendet Greenware 0.1.7, NumPy, Pillow und den vorhandenen Objektimport. [Die Kartenquelle](../examples/inselleben/atlas.lua) liest die lokalen Inselmodule. Schriftzüge verwenden die [Schriftauswahl des Cafés](../examples/cafe/schrift.py). Für einen bytegleichen Neuaufbau sind Pillow 13.0.0 und dieselben Schriftdateien und Kartendaten nötig. Die ausgelieferten Beschriftungen verwenden Georgia und Arial Bold unter macOS.
 
 ```sh
 python3 examples/inselleben/build.py

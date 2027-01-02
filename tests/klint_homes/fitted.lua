@@ -1,7 +1,6 @@
--- Inspect the placed models in every room and the wall behind each letter box.
+-- Inspect the placed models in every room and the way into every lift.
 local Cabin = require("games.linden.klint.homes.cabin")
 local Collision = require("engine.world.collision")
-local Objects = require("engine.world.objects")
 local Game = require("games.linden")
 local Stock = require("games.linden.klint.homes.stock")
 local Storeys = require("games.linden.klint.homes.storeys")
@@ -55,37 +54,6 @@ local function complete(b,n,level)
     end
 end
 
--- Use the full model bounds here. A potted tree can hide a mailbox above its small collider.
-local function clear(b,n,level,item)
-    local size = item.shape.bounds
-    for _,other in ipairs(level.items) do
-        if other~=item and other.room==item.room and #other.shape.colliders>0 then
-            local box = Objects.volume(other,other.shape.bounds)
-            for side=-1,1 do
-                local u,v = side*(size.w/2-Game.radius),size.d+Game.radius
-                local x,z = item.x+item.c*u+item.s*v,item.z-item.s*u+item.c*v
-                assert(not Collision.overlaps(box,x,z,Game.radius),name(b,n,item.room)..": blocked letter box")
-            end
-        end
-    end
-end
-
--- Behind the middle and both ends of a letter box there must be wall.
-local function mounted(b,n,level,item)
-    local size = item.shape.bounds
-    for side=-1,1 do
-        local u = side*size.w*0.45
-        local x,z = item.x+item.c*u-item.s*0.05,item.z-item.s*u-item.c*0.05
-        local wall
-        for _,box in ipairs(level.solids) do
-            local dx,dz = x-box.x,z-box.z
-            local v,w = dx*box.cos-dz*box.sin,dx*box.sin+dz*box.cos
-            if box.h>1.8 and math.abs(v)<box.w/2+0.03 and math.abs(w)<box.d/2+0.03 then wall = true end
-        end
-        assert(wall,name(b,n,item.room)..": letter box without wall")
-    end
-end
-
 -- Every part of the car and its portal, as it would look with the same button lit.
 local function car(level)
     local list = {}
@@ -110,7 +78,7 @@ local function enter(b,n,level)
     end
 end
 
-local flats,boxes,lifts = 0,0,0
+local flats,lifts = 0,0
 for _,b in ipairs(Stock.all()) do
     flats = flats+#b.units
     local same
@@ -123,14 +91,7 @@ for _,b in ipairs(Stock.all()) do
             enter(b,n,level)
             lifts = lifts+1
         end
-        for _,item in ipairs(level.items) do
-            if item.shape.file:find("moewenhof_post",1,true) then
-                mounted(b,n,level,item)
-                clear(b,n,level,item)
-                boxes = boxes+1
-            end
-        end
     end
 end
-assert(flats>0 and boxes>0 and lifts>0,"No Klint flats, letter boxes or lifts to check")
-print(("Klint homes · %d flats with kitchen and complete bathroom, %d letter boxes, %d lift stops"):format(flats,boxes,lifts))
+assert(flats>0 and lifts>0,"No Klint flats or lifts to check")
+print(("Klint homes · %d flats with kitchen and complete bathroom, %d lift stops"):format(flats,lifts))

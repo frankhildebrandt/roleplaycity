@@ -21,8 +21,8 @@ local function check(world)
             names[name] = (names[name] or 0)+1
         end
     end
-    assert(names.buerotuer==3 and names.wctuer==3 and names.personaltuer==1)
-    print("Club doors · office, washroom and staff leaves drawn with their plates")
+    assert(names.buerotuer==4 and names.wctuer==4 and names.personaltuer==1)
+    print("Clubs and shops · office, washroom and staff leaves drawn with their plates")
 end
 
 if ... then return check end

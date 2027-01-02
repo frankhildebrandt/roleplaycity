@@ -11,7 +11,8 @@ local Stairs = require("games.linden.klint.waterfront.stairs")
 local Wharf = {}
 local shelter = {x = 394.5, z = 11532}
 local steps = {x = 418.6, half = 0.98}
-local lamps = {{401.9, 11526.2}, {414.1, 11526.2}, {401.9, 11539}, {414.1, 11539}}
+-- The fifth lights the gate. The last stands in the water beside the gangway and brings the height of its pile.
+local lamps = {{401.9, 11526.2}, {414.1, 11526.2}, {401.9, 11539}, {414.1, 11539}, {411.2, 11522.2}, {405.2, 11511, -0.3}}
 local bollards = {389.6, 396, 402.4, 413.6, 423.4, 427.4}
 
 -- The benches are objects, so passengers can sit down on them.
@@ -58,9 +59,14 @@ function Wharf.install(site)
         site.solid(x, 11519.75, 0.4, 0.4, 0.55)
     end
     for i, p in ipairs(lamps) do
-        stand(site, lantern, p[1], p[2], 0, 5 * i)
-        site.solid(p[1], p[2], 0.32, 0.32, 4.6)
-        site.light(p[1], 4.02, p[2], 9, 0xffbf79, 1.5)
+        local x, z, pile = unpack(p)
+        stand(site, lantern, x, z, 0, 5 * i, pile)
+        site.solid(x, z, 0.32, 0.32, 4.6, pile)
+        site.light(x, 4.02 + (pile or 0), z, 9, 0xffbf79, 1.5)
+        if pile then
+            stand(site, Quayside.pile, x, z, 0, nil, pile)
+            site.solid(x, z, 0.5, 0.5, Quayside.depth, pile - Quayside.depth)
+        end
     end
     site.part(Pavilion.draw, shelter.x, shelter.z, 0).y = Site.level(shelter.z)
     for s = -1, 1, 2 do

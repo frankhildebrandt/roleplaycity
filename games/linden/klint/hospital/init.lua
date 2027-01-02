@@ -6,6 +6,7 @@ local shell = require("games.linden.klint.hospital.shell")
 local floor = require("games.linden.klint.hospital.floor")
 local finish = require("games.linden.klint.hospital.finish")
 local slabs = require("games.linden.klint.hospital.slabs")
+local report = require("games.linden.klint.lamp")
 local Hospital = {replace=Site.replace,ground=Site.ground,height=Site.height,advance=Site.advance}
 local origin = {x=Site.x,y=0,z=Site.z,yaw=0}
 local horizon = {x=0,z=0}
@@ -47,6 +48,13 @@ function Hospital.draw(g,cell,detail)
     if detail<3 then g:wallUV(first,k.x+24,Site.base(0),k.z+22.5,48,45) end
 end
 
+-- The runs of glass around every storey, for the lights of the house from afar.
+function Hospital.glass()
+    local house = {x=Site.x+24,z=Site.z+22.5,runs={}}
+    for n=0,Site.top do for _,run in ipairs(floors[n].glass) do table.insert(house.runs,run) end end
+    return house
+end
+
 -- Tell the renderer which lamps the floors hide from a crowded cell.
 function Hospital.slabs(renderer,cell)
     if cell.x~=672 or cell.z~=11808 then return end
@@ -55,7 +63,7 @@ end
 
 function Hospital.lights(renderer,cell,power)
     if power<=0 or not Site.lot(cell.x,cell.z) then return end
-    for _,l in ipairs(tile(cell.x,cell.z).lights) do renderer:light(unpack(l)) end
+    for _,l in ipairs(tile(cell.x,cell.z).lights) do report(renderer,unpack(l)) end
 end
 
 function Hospital.label(fonts,cell)

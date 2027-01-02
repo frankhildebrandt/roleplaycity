@@ -63,6 +63,11 @@ local tubs = {
 }
 local plants = {"krankenhaus_gruenpflanze","zitrusbaum","-","pflanzkuebel","-"}
 local pictures = {"klint_bild_beton","klint_bild_kupfer","klint_bild_regen","klint_bild_nacht","klint_bild_pylon","klint_bild_werft","klint_bild_fassade","klint_bild_kaskade","-"}
+-- Nobody in the poorest flats owns a framed print or a tree in a pot.
+local function framed(class) return class=="slum" and {"-"} or pictures end
+local function potted(class) return class=="slum" and {"-"} or plants end
+
+local bicycles = {reich={"-"},gehoben={"-"},mittel={"moewenhof_fahrrad","ganghof_fahrrad","-"},arm={"ganghof_fahrrad","-"},slum={"-"}}
 
 Pieces.lamps = {
     reich={"klint_wohn_korbleuchte","eigenheim_deckenlicht"},gehoben={"eigenheim_deckenlicht","klint_wohn_korbleuchte"},
@@ -98,9 +103,9 @@ Pieces.loose = {
         list[#list+1] = {dining[class],"free",group="dining"}
         list[#list+1] = {shelves[class],"wall",use="front"}
         list[#list+1] = {chairs[class],"corner"}
-        list[#list+1] = {plants,"corner"}
+        list[#list+1] = {potted(class),"corner"}
         list[#list+1] = {{"moewenhof_stehlampe","-"},"corner"}
-        list[#list+1] = {pictures,"picture"}
+        list[#list+1] = {framed(class),"picture"}
         if area>38 then
             for _,entry in ipairs({{sofas[class],"wall",group="lounge"},{chairs[class],"corner"},{{"zitrusbaum","pflanzkuebel"},"corner"},
                 {shelves[class],"wall",use="front"},{dining[class],"free",group="dining"}}) do list[#list+1] = entry end
@@ -109,13 +114,13 @@ Pieces.loose = {
     end,
     bed=function(class,_,area,alcove)
         return {{(area>10 or alcove) and double[class] or single[class],"corner",group="bed",use="bed",fallback="motel_einzelbett"},{wardrobes[class],"wall",use="front"},
-            {{"eigenheim_schreibtisch","-","moewenhof_kommode"},"wall",group="desk"},{plants,"corner"},{pictures,"picture"}}
+            {{"eigenheim_schreibtisch","-","moewenhof_kommode"},"wall",group="desk"},{potted(class),"corner"},{framed(class),"picture"}}
     end,
     kitchen=function(class)
         return {{dining[class],"free",group="dining"}}
     end,
     hall=function(class)
-        return {{class=="slum" and {"-"} or {"moewenhof_kommode","-","-"},"wall"},{pictures,"picture"}}
+        return {{class=="slum" and {"-"} or {"moewenhof_kommode","-","-"},"wall"},{framed(class),"picture"}}
     end,
     study=function(class)
         return {{{"eigenheim_schreibtisch"},"wall",group="desk"},{shelves[class],"wall",use="front"},{chairs[class],"corner"},{plants,"corner"},{pictures,"picture"}}
@@ -130,7 +135,7 @@ Pieces.loose = {
         return {{{"polizei_regal","moewenhof_regal"},"wall"},{{"baudi_haus_kartons","motel_kofferablage","-"},"corner"}}
     end,
     laundry=function()
-        return {{{"waescherei_waschmaschine"},"wall"},{{"waescherei_waschmaschine"},"wall"},{{"waescherei_trockner"},"wall"},
+        return {{{"waescherei_waschmaschine_en"},"wall"},{{"waescherei_waschmaschine_en"},"wall"},{{"waescherei_trockner_en"},"wall"},
             {{"waescherei_buegeltisch","waescherei_wagen"},"free"}}
     end,
     bins=function()
@@ -146,8 +151,8 @@ Pieces.loose = {
     lobby=function()
         return {{plants,"corner"},{plants,"corner"}}
     end,
-    entrance=function()
-        return {{{"moewenhof_post"},"mailbox"},{plants,"corner"}}
+    entrance=function(class)
+        return {{potted(class),"corner"},{bicycles[class],"wall"}}
     end,
     balcony=function()
         return {{{"eigenheim_terrassensessel","lotsen_deckstuhl","-","eigenheim_flechtstuhl"},"corner"},{{"motel_kuebel","pflanzkuebel","-"},"corner"}}

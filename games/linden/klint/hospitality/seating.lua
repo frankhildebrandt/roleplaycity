@@ -29,7 +29,7 @@ function Seating.booth(site,x,z,diner)
             site:place("kneipe_pils",{x=x+s*0.54,z=z+s*0.22,lift=0.79})
         end
     end
-    site:place(diner and "restaurant_menue" or "kneipe_windlicht",{x=x,z=z,lift=diner and 0.781 or 0.786})
+    site:place("kneipe_windlicht",{x=x,z=z,lift=diner and 0.781 or 0.786})
 end
 
 function Seating.barrel(site,x,z)

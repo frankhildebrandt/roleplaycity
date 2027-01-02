@@ -123,7 +123,7 @@ end
 
 function Waterfront.canopy(g,trees)
     for _, t in ipairs(trees) do
-        local x,y,z,h = t.x,t.y,t.z,t.h
+        local x,y,z,h = t.x,t.y,t.z,t.tall or t.h
         if t.species then
             g:tube(x,y-0.5,z,x,y+h*0.6,z,0.22,0.13,3,0x423e38)
             g:tube(x,y+h*0.34,z,x,y+h*0.72,z,h*0.11,h*0.22,5,0x324636)

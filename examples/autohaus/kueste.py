@@ -74,12 +74,12 @@ def panorama():
 
 
 @lru_cache
-def brochure():
+def brochure(title="KÜSTENWEGE", line="UNTERWEGS AM MEER"):
     image = Image.new("RGB", (240, 344), INK)
     d = ImageDraw.Draw(image)
-    text(d, 120, 35, "KÜSTENWEGE", 27, CREAM, 216)
+    text(d, 120, 35, title, 27, CREAM, 216)
     image.paste(panorama().resize((240, 86), Image.Resampling.LANCZOS), (0, 67))
     d.rectangle((0, 154, 240, 287), fill="#e1ead6")
     car(d, 120, 239, .62)
-    text(d, 120, 316, "UNTERWEGS AM MEER", 16, GOLD)
+    text(d, 120, 316, line, 16, GOLD)
     return image

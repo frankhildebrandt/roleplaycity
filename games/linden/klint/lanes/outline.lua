@@ -2,7 +2,14 @@ local Roads = require("games.linden.klint.lanes.roads")
 local Divider = require("games.linden.klint.lanes.divider")
 local Driveways = require("games.linden.klint.lanes.driveways")
 local corners = require("games.linden.klint.lanes.corners")
+local hotel = require("games.linden.klint.homes.sites.gateway")[1]
 local abs,ceil,min = math.abs,math.ceil,math.min
+
+-- The pavement beside the airport hotel ends at its wall.
+local function room(x,z)
+    local gap = abs(x-hotel.x)-hotel.w/2
+    return gap>0 and z<hotel.front and z>hotel.front-hotel.d and gap or math.huge
+end
 
 -- Miter the inside of a bend. On tight reversals let the overlapping road cut off the excess.
 local function endpoint(a,b,side)
@@ -31,7 +38,7 @@ local function span(edges,r,side,nearby)
         local h,w,depth = Roads.clearance(nearby,x,z,previous,following)
         local urban = not r.path.quay and r.path[2] and z<13014 and (x<408 or z<12500)
         return {x=x,z=z,nx=nx*w,nz=nz*w,h=h,quay=r.path.quay,
-                depth=urban and math.max(1.5,depth or 0) or 1.5}
+                depth=urban and math.max(1.5,min(depth or 0,room(x,z))) or 1.5}
     end
     local function emit(a,b)
         if a.h+b.h==0 then return end

@@ -1,5 +1,4 @@
 local quad = require("games.linden.vehicles.surfaces").quad
-local Frames = require("games.linden.vehicles.transit.frames")
 local Body = {}
 local trim, liner = 0x202e34, 0x121c22
 
@@ -54,14 +53,6 @@ function Body.arch(g, spec, side, z, width, sill, top, paint, level)
         last, lip, inside, high = edge, rim, back, cap
         shoulder, roll = outer, innerLip
     end
-end
-
-function Body.mirror(g, side, x, y, z, anchorX, anchorZ, color, near)
-    local u = side*x
-    g:tube(side*anchorX,y-0.21,anchorZ, u,y-0.145,z, 0.026,0.021,near and 6 or 5,trim)
-    if not near then return g:box(u,y,z, 0.182,0.404,0.095,trim, -side*0.24) end
-    g:tube(side*anchorX,y+0.26,anchorZ+0.087, u,y+0.165,z, 0.019,0.017,6,trim)
-    Frames.mirror(g, u,y,z,-side*0.24,color,trim)
 end
 
 return Body

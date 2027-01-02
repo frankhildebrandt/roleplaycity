@@ -50,13 +50,13 @@ end
 return function(b,x,z,wall)
     for i=-2,2 do
         b:prop("polizei_kuechenblock",x+i*1.22,z-2.36)
-        b:prop(i%2==0 and "krankenhaus_schale" or "krankenhaus_monitor",x+i*1.22,z-2.36,0,0.92)
+        b:prop(i%2==0 and "krankenhaus_schale" or "krankenhaus_monitor_en",x+i*1.22,z-2.36,0,0.92)
     end
     b:part(island,x,0,z,0,b.floor)
     b:solid(x,0.73,z,4.54,1.46,1.24)
     for i=-1,1 do
         b:prop("krankenhaus_hocker",x+i*1.54,z+1.24)
-        b:prop("krankenhaus_klemmbrett",x+i*1.54+0.3,z+0.42,9,0.946)
+        b:prop("krankenhaus_klemmbrett_en",x+i*1.54+0.3,z+0.42,9,0.946)
         b:part(i==0 and centrifuge or microscope,x+i*1.54-0.16,0.946,z+0.34)
     end
     wall:part(Boards.chart,3.9,{color=b.color,seed=b.floor+1})

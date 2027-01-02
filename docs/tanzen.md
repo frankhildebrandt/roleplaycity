@@ -107,6 +107,10 @@ Routine.new{id = 135, from = "low", to = "high", label = "Aufspringen", beats = 
 
 `from = "any", to = "any"` ergibt einen Akzent. Eine neue Form entsteht, sobald ein Übergang hinein- und einer hinausführt. Die Suche nimmt sie sofort auf. Eine direkte Verbindung ersetzt den Umweg über `open`.
 
+`carry = {out = 0.15, turn = 0.25}` ersetzt `steps` bei einem Tanz auf der Stelle. [Carry](../games/linden/character/animation/dances/carry.lua) leitet die Füße aus `p.transfer` ab: Die Hüfte kommt ganz über dem Standbein an, erst dann löst sich der freie Fuß. Rumpf und Kopf folgen der Hüfte etwas später.
+
+`p.chest` dreht die Schultern, `p.arch` hebt das Brustbein. `p.lean` mit umgekehrtem Vorzeichen zu `p.transfer` hält die Schultern gegen die Hüfte.
+
 `axis = 1` in einem Schritt stellt den Ballen unter die Körperachse. Dann darf `p.spin` die ganze Figur darauf drehen.
 
 ## Aus anderem Code tanzen lassen

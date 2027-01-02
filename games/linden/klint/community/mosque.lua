@@ -3,6 +3,8 @@ local Hall = require("games.linden.klint.community.hall")
 local Fittings = require("games.linden.klint.community.mosque_fittings")
 local jade,gold,cedar = 0x166666,0xd7b16e,M.planks+0x905738
 local lime = M.exterior(M.plaster)+0xe9d8b8
+local Weather = require("games.linden.klint.civic.weather")
+local terra,stain = M.exterior(M.plaster)+0xb5714c,M.exterior(M.plaster)+0x8f7d62
 local Mosque = {skin=lime,trim=jade,floor=M.concrete+0xdacdb6}
 
 -- Shoe racks face the vestibule. The washing places are screened from the carpet on both sides.
@@ -58,15 +60,30 @@ local function rosette(k,x,y,z,r)
     k:cord(0.048*r,gold,points)
 end
 
--- What the street shows of the mosque. From afar the screens are too fine to draw.
+-- What the street shows of the mosque: courses of two stones, pointed niches and a tall gate between two slender turrets.
+-- From afar the screens are too fine to draw.
 function Mosque.relief(k)
     rosette(k,0,5.29,0.31,1.62)
+    Hall.courses(k,13,0.95,6.6,0.94,0.4,terra)
     for s=-1,1,2 do
+        k:post(s*2.95,3.44,0.3,0.24,4.3,lime,0.2,8)
+        k:post(s*2.95,7.74,0.3,0.3,0.7,jade,0.04,8)
         for i=0,2 do
             local x = s*(7.36+i*2.08)
+            Hall.blind(k,x,0.1,4.38,0.18,1,1.73,lime)
+            Hall.blind(k,x,0.5,4.38,0.19,0.78,1.44,0x12403f)
             Hall.arch(k,x,4.38,0.22,1,1.73,0.129,jade)
             for t=-1,1,2 do k:post(x+t,0,0.22,0.13,4.38,jade) end
+            if k.detail<2 then
+                for j=0,2 do rosette(k,x,1.35+j*1.4,0.21,0.58) end
+                Weather.streak(k,x+0.3,0.48,0.192,0.9,0.36,stain,lime)
+            end
             for j=0,k.detail<2 and 4 or -1 do rosette(k,s*(3.46+i*0.94),1.46+j*1.12,0.13,0.54) end
+        end
+        if k.detail<2 then Weather.runs(k,s*9.6,7.2,0.158,6.4,5,0.5,7+s,stain,lime) end
+        for i=0,10 do
+            local x = s*(6.5+i*0.6)
+            k:tri(x-0.28,6.86,0.2,x+0.28,6.86,0.2,x,7.4,0.2,i%2==0 and jade or gold)
         end
     end
 end

@@ -9,7 +9,7 @@ local seats = {
     moon={-1.93,-2.23,"kneipe_barhocker"},
 }
 
--- Lowell shares its lighting cells with Ruby Rooms. Keep the other six circuits unchanged.
+-- Only the lamp under the canopy counts as a street lamp.
 local function lighting(p)
     for power=0,1 do
         local lamps,inside,outside = {},0,0
@@ -19,7 +19,7 @@ local function lighting(p)
                 assert(open and color==p.light and level==1.5,p.name)
                 outside=outside+1
             else
-                assert(open==(p.id~="lowell"),p.name)
+                assert(not open,p.name)
                 inside=inside+1
             end
         end
@@ -28,9 +28,19 @@ local function lighting(p)
     end
 end
 
+-- The leaves end just above the pavement, whatever its height at the house.
+local function threshold(world,p)
+    local pavement = world:height(Sites.point(p,0,0.17))
+    for _,door in ipairs(world.objects.klintDoors) do
+        if door.id==p.door then return assert(math.abs(door.y-pavement)<0.02,p.name.." threshold") end
+    end
+    error(p.name.." has no entrance")
+end
+
 -- Approach from the street, sit down and operate the two service rooms from both sides.
 local function visit(world,p)
     lighting(p)
+    threshold(world,p)
     local player = Game.spawn(1,"Nora")
     local players = {player}
     local function blocked(u,v)
@@ -79,7 +89,7 @@ local function visit(world,p)
     walk(0,z)
     assert(Game.location(world,player)==p.name,p.name)
     for s=-1,1,2 do
-        local door = s<0 and "shop_buerotuer" or "shop_wctuer"
+        local door = s<0 and "klintshop_buerotuer" or "klintshop_wctuer"
         walk(s*0.67,z)
         use("open",door)
         walk(s*2.11,z)

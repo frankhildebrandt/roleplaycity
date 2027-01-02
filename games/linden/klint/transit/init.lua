@@ -1,6 +1,7 @@
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
+local report = require("games.linden.klint.lamp")
 local Transit = {}
 local site = {}
 local horizon, bins, solids = {x=0,z=0}, {}, Buckets.new(48)
@@ -37,8 +38,9 @@ function site.post(draw,x,z,degrees,w,h,mass)
     return part
 end
 
-function site.light(x,y,z,r,color,power)
-    table.insert(bucket(x,z,true).lights,{x=x,y=y,z=z,r=r,color=color,power=power})
+-- A lamp counts as a street lamp unless it hangs in a room.
+function site.light(x,y,z,r,color,power,room)
+    table.insert(bucket(x,z,true).lights,{x=x,y=y,z=z,r=r,color=color,power=power,open=not room})
 end
 
 function site.sign(text,x,y,z,degrees,size,ink,owner)
@@ -94,7 +96,7 @@ end
 function Transit.lights(renderer,cell,power)
     if not cell.transit or power <= 0 then return end
     for _,p in ipairs(cell.transit.lights) do
-        renderer:light(p.x,p.y,p.z,p.r,p.color,power*p.power,true)
+        report(renderer,p.x,p.y,p.z,p.r,p.color,power*p.power,p.open,1.4)
     end
 end
 

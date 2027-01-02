@@ -1,6 +1,7 @@
 local Plan = require("games.linden.klint.plan")
 local M = require("games.linden.scenery.materials")
-local kerb = require("games.linden.klint.lanes.profile").road
+local Profile = require("games.linden.klint.lanes.profile")
+local kerb = Profile.road
 local gutter = require("games.linden.klint.wear.gutter")
 local Paint = require("games.linden.scenery.traces.paint")
 local Coffee = require("games.linden.scenery.traces.models.coffee")
@@ -59,7 +60,7 @@ function Grime.street(k,s,t,seed,style,finish)
     if k.detail~=0 or finish<22 then return end
     if style=="freight" then style="mill" end
     local yaw = t==1 and 0 or 180
-    gutter(k:at(16*s,0.035,kerb*t,yaw),s*t,seed,style)
+    gutter(k:at(Profile.drain*s,0.035,kerb*t,yaw),s*t,seed,style)
     local track = tracks[math.floor(seed/19)%#tracks+1]
     track(k:at((26+seed%18)*s,0.031,(kerb-1.03)*t,yaw+seed%35-17))
     local x = 19+seed%math.floor(finish-20)

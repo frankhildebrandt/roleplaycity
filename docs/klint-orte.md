@@ -35,7 +35,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Wohnungen
 
-In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
+In 98 Häusern sind 938 Wohnungen begehbar, vom Mobilheim in Ironhook über den Wohnturm in 24 Ravenmere Drive bis zu den Villen am Crown Walk. Haustüren und Wohnungen sind nicht abgeschlossen, kleine Schilder neben den Türen zeigen die Nummer. Eine Übersicht nach Vierteln steht unter [Wohnen auf Klint](klint-wohnen.md).
 
 ## Geschäfte und Werkstätten
 
@@ -49,11 +49,21 @@ In 96 Häusern sind 928 Wohnungen begehbar, vom Mobilheim in Ironhook über den 
 - Zwei **Motorradclubs** haben ihr Klubhaus am Blackwater Boulevard: die Rustjaws MC in Haus 5 und die Night Herons MC in Haus 19.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.
 
+## Tonstudios
+
+**Foghorn Sound** in 10 Ravenmere Drive steht auf der Karte unter Gebäude. Hinter dem Empfang wählst du im Aufzug zwischen Studio, Ateliers und Penthouse. Die drei Studioetagen verbindet eine eigene Treppe. Unten liegt der große, zwei Etagen hohe Aufnahmeraum mit Flügel, Schlagzeug und Orchesterstühlen, daneben Regie, Gesangskabine und Lounge. Darüber folgen Produktionsräume, Mastering und Sprecherstudio, ganz oben Proberaum und Büros. Alle Sitzplätze lassen sich benutzen. Instrumente und Technik sind Einrichtung, Aufnahmen macht hier niemand.
+
+**Dredgeline** in 26 East Cut Avenue liegt auf der Ostinsel neben und über Malik Foods, der Kartenpunkt steht ebenfalls unter Gebäude. Hier entstehen Beats, Synthesizer-Musik und Videos zwischen Sichtbeton und Wandbildern. Die erste Studioetage hat den hohen Aufnahmeraum, die Regie, zwei Kabinen, einen Podcastraum und die Lounge mit Bar. Darüber liegen drei Produktionsräume, das zweite Studio, Mastering, Synthesizerraum und Videostudio. Auf der dritten Etage findest du Probebühne, Plattenarchiv, Übungsraum für DJs und die Büros.
+
 ## Öffentliche Gebäude
 
 Das **East Cut Medical Center** in 41 East Cut Avenue hat sechs Ebenen mit Notaufnahme, OP, Intensivstation, Pflege und Personaletage. Ein Bettenaufzug verbindet alle Ebenen. Am Haus liegen 24 Stellplätze. Das dreigeschossige Rathaus liegt in 14 Civic Avenue und das dreigeschossige Gericht mit seinem Säulenportal in Haus 27. Im ersten Stock liegt der große Saal, im zweiten Courtroom 2 mit Bibliothek und Richterzimmer. Aus dem Zellentrakt führt eine eigene Treppe bis an beide Anklagebänke, die Türen dort öffnet nur die Polizei im Dienst. In 1 Chain Street hat die Unterkunft Casa del Sol 16 Betten.
 
 Die oberste Ebene des Krankenhauses gehört dem Personal: Medikamentenlager, Labor, Besprechung, Büros, Umkleide, Pausenraum und Bereitschaftszimmer mit vier Betten. Treppen und Aufzug enden dort in Vorräumen. Die roten Türen dahinter öffnen in beide Richtungen nur Leute aus einem Klinikberuf mit dem Recht `doors`, auch außer Dienst, und das Serverteam. Wer mitgenommen wird, geht durch die offene Tür, danach fällt sie zu. Ist niemand online, der öffnen darf, lassen sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/hospital/clearance.lua).
+
+Von der Straße erkennst du die Häuser an ihrer Hülle: Gericht und Rathaus tragen eine Säulenordnung über einem Sockel aus Quadern, die KCPD-Zentrale ein Raster aus dunklem Ziegel und Sichtbeton. Das Krankenhaus besteht aus einem Backsteinbau mit Schornstein und einem hellen Flügel. Über Klint Central spannen sich zwei Stahlfachwerke, Ironhook Field hat ein Faltdach. Säulen und Giebel zeichnet [order.lua](../games/linden/klint/civic/order.lua), Ruß und Ablaufspuren [weather.lua](../games/linden/klint/civic/weather.lua). Die Spuren sind deckend und gehören nur auf geschlossene Wände.
+
+Die **Old Town Hall** in 26 Blackwater Boulevard ist das Rathaus für den Support und die Projektleitung. Auf der Karte steht sie unter Gebäude. Im Erdgeschoss ist alles öffentlich: Empfang, Wartebereich mit zwölf Plätzen, fünf Gesprächsräume, zwei WCs und der Versammlungssaal mit Bühne und 40 Plätzen. Neben der Treppe zum Eingang führt eine Rampe hinauf, drinnen fährt ein Aufzug. Das Obergeschoss gehört dem Team: Großraumbüro, Besprechung, zwei Büros der Projektleitung, Aktenraum und Küche. Die Tür im oberen Vorraum öffnet nur das Serverteam, auch hier gehen Mitgenommene durch die offene Tür. Ist niemand vom Team online, lässt sie jeden hinaus, aber niemanden hinein. Die Regel steht in [clearance.lua](../games/linden/klint/townhall/clearance.lua). Westlich am Haus liegen 17 Stellplätze, zwei breite am Fußweg zum Eingang.
 
 St. Ansgar steht in 35 East Cut Avenue, die Ashbank Mosque in 31 Civic Avenue und die Blackwater Synagogue in 15 Blackwater Boulevard.
 
@@ -67,4 +77,4 @@ Der Aufzug verbindet jede Lobby mit sechs begehbaren Gästeetagen. Der Client ze
 | The Ravel | 18 Ravenmere Drive | 29 bis 34 | 10 |
 | Hotel Vesper | 10 Pilot Avenue | 36 bis 41 | 8 |
 
-In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sechs offenen Parkplätzen sind es zusammen 174 Stellplätze. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.
+In **11 Pilot Avenue** gibt es vier Parkdecks, in **17 Civic Avenue** drei. Mit den sieben offenen Parkplätzen sind es zusammen 191 Stellplätze. Der Beach Club Saltlight hat 20 eigene. Auf allen kannst du [eigene Autos bei Berth parken](autos.md#parken-bei-berth). Die Krankenhausplätze kommen hinzu.

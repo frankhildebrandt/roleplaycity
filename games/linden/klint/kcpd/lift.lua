@@ -17,6 +17,7 @@ function Lift.at(p)
     return Hotels.cabin(p) or require("games.linden.klint.parking.lift").cabin(p)
         or require("games.linden.klint.homes.lift").cabin(p)
         or require("games.linden.klint.hospital.lift").cabin(p)
+        or require("games.linden.klint.townhall.lift").cabin(p)
 end
 
 function Lift.inside(p)

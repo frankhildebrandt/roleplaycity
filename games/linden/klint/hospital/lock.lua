@@ -14,6 +14,8 @@ local function reader(k)
     k:box(0,1.085,0.032,0.07,0.006,0.008,white)
 end
 
+Lock.reader = reader
+
 -- A lobby around the exit of a stairwell or the lift. Its only way on is a staff door with a reader on both sides.
 local function lobby(b,x,near,far,half,yaw)
     local middle,dir = (near+far)/2,far>near and 1 or -1

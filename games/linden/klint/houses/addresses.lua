@@ -4,6 +4,7 @@ local industrial = require("games.linden.klint.houses.industrial")
 local studios = require("games.linden.klint.houses.studios")
 local styles = {finance=avenue,luxury=avenue,tenement=residential,estate=residential,
     quay=industrial,mill=industrial,loft=studios}
+local Site = require("games.linden.klint.houses.front.site")
 local Addresses, plots = {}, {}
 
 -- Grid parcels have integer eastings and half-metre northings.
@@ -19,6 +20,7 @@ for _,band in ipairs({11496,11784,12120,12408,12792}) do
 end
 
 function Addresses.assign(b)
+    Site.mark(b)
     if b.levels or b.shop or b.store then return end
     local lot = plots[b.x+b.z*4096]
     if not lot then return end

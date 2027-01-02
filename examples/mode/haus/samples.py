@@ -6,13 +6,13 @@ from finishes import BRASS, BRONZE, INK, MILK, WALNUT
 from lettering import text
 
 
-def draft():
+def draft(title="S C H N I T T   /   0 7"):
     img = Image.new("RGB", (432, 512), MILK)
     draw = ImageDraw.Draw(img)
     for i in range(0, 512, 16):
         draw.line((i, 0, i, 512), "#efe1c7")
         draw.line((0, i, 432, i), "#efe1c7")
-    text(draw, (216, 39), "S C H N I T T   /   0 7", "sans", 22, INK, 344)
+    text(draw, (216, 39), title, "sans", 22, INK, 344)
     draw.line((30, 72, 402, 72), BRONZE, 2)
     for side in (-1, 1):
         def line(points, width=3, colour=INK):
@@ -46,10 +46,10 @@ def swatches():
 SAMPLES = ("#a7bcad", "#25575b", "#da9744", "#e7bbab", "#964c48", "#434152")
 
 
-def board(m):
+def board(m, artwork=draft):
     m.box(WALNUT, (0, -0.024, 0.544), (1.922, 0.048, 1.088))
     m.box("#bd946e", (0, -0.046, 0.544), (1.844, 0.028, 1.014))
-    m.panel(draft, (-0.46, -0.067, 0.545), 0.76, 0.91)
+    m.panel(artwork, (-0.46, -0.067, 0.545), 0.76, 0.91)
     for i, colour in enumerate(SAMPLES):
         x, z = 0.114 + i % 3 * 0.29, 0.724 - i // 3 * 0.416
         m.box(colour, (x, -0.068, z), (0.25, 0.02, 0.304))

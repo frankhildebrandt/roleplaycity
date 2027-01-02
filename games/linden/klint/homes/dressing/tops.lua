@@ -1,3 +1,4 @@
+local Buffet = require("games.linden.klint.homes.dressing.things.buffet")
 local Shelves = require("games.linden.klint.homes.dressing.things.shelves")
 local Table = require("games.linden.klint.homes.dressing.things.table")
 local Tops = {}
@@ -18,11 +19,20 @@ local groups = {
     basin={"toothbrush","soap"},
     cistern={"roll","plant","roll","-"},
     wardrobe={"luggage","-"},
+    sideboard={"flowers","candle","photo","-"},
 }
--- The poorest flats hold other things.
-local poor = {
-    centre={"bottles","cans","pizza"},coffee={"pizza","cans","ashtray"},counter={"cans","bottles","pizza"},corner={"bottles","cans"},
-    dresser={"medicine","bottles","radio","cans"},night={"medicine","ashtray","cans"},seat={"cans","mug","-","-"},
+-- The poorest flats and the hotel hold other things.
+local taste = {
+    slum={
+        centre={"bottles","cans","pizza"},coffee={"pizza","cans","ashtray"},counter={"cans","bottles","pizza"},corner={"bottles","cans"},
+        dresser={"medicine","bottles","radio","cans"},night={"medicine","ashtray","cans"},seat={"cans","mug","-","-"},
+    },
+    hotel={
+        centre={"fruit","flowers"},seat={"setting"},coffee={"magazines","flowers","fruit"},beside={"remote","glass","candle","-"},
+        counter={"kettle","coffee"},corner={"-"},stove={"-"},night={"clock","glass","letters"},dresser={"flowers","magazines"},
+        small={"candle","plant"},desk={"papers","letters"},tray={"pens"},basin={"soap"},cistern={"roll","towels"},
+        sideboard={"bread","juice","plates","cake"},
+    },
 }
 -- Places in the frame of the model: across, depth, purpose and a turn in degrees.
 local tops = {
@@ -43,6 +53,9 @@ local tops = {
     eigenheim_schreibtisch={0.76,{-0.42,0.03,"desk"},{0.5,-0.14,"tray"},{0.45,0.16,"papers"}},
     restaurant_tisch={0.77,{0,0,"centre"},{-0.5,0.34,"seat"},{0.5,0.34,"seat"},{-0.5,-0.34,"seat",180},{0.5,-0.34,"seat",180}},
     restaurant_rundtisch={0.77,{0,0,"centre"},{0,0.42,"seat"},{0,-0.42,"seat",180}},
+    eigenheim_tafel={0.766,{-0.84,0.36,"seat"},{0,0.38,"seat"},{0.84,0.36,"seat"},
+        {-0.84,-0.36,"seat",180},{0,-0.38,"seat",180},{0.84,-0.36,"seat",180}},
+    eigenheim_konsole={0.932,mirror=true,{-0.62,0.2,"sideboard"},{-0.25,0.2,"sideboard"},{0.1,0.2,"sideboard"}},
     bistrotisch={0.78,{0,0,"centre"},{0,0.36,"seat"},{0,-0.36,"seat",180}},
     kneipe_fasstisch={0.78,{0,-0.05,"centre"},{0.05,0.32,"seat"}},
     motel_waschtisch={0.8,{-0.28,-0.1,"basin"}},
@@ -59,15 +72,9 @@ local shelves = {
     polizei_regal={0.6,-0.16,0.34,{0.19,0.61,1.03,1.45}},
 }
 
--- Nothing is set where a lamp or a screen stands already.
-local function bare(places,k,x,z,y)
-    return places:open({x=k.x+x*k.c+z*k.s,z=k.z+z*k.c-x*k.s,w=0.2,d=0.2,low=y+0.03,high=y+0.2})
-end
-
-local function frame(places,item)
-    local b = places.level.building
-    local x,z = b:locate(item.x,item.z)
-    return places:frame(x,z,item.yaw-b.yaw,item.y-b.y-places.level.y),item.scale or 1
+-- Nothing is set where a lamp or a screen stands already. The mirror above a console belongs to the console.
+local function bare(places,k,x,z,y,item)
+    return places:open({x=k.x+x*k.c+z*k.s,z=k.z+z*k.c-x*k.s,w=0.2,d=0.2,low=y+0.03,high=y+0.2,item=item})
 end
 
 -- Every board holds something else, the one that the dice leave out stays empty.
@@ -83,14 +90,14 @@ function Tops.draw(places,item,class,dice)
     local id = item.shape.id
     local top,shelf = tops[id],shelves[id]
     if not top and not shelf then return end
-    local k,scale = frame(places,item)
+    local k,scale = places:model(item),item.scale or 1
     if shelf then return fill(k,shelf,places.space,dice) end
     local height = top[1]*scale
     for i=2,#top do
         local across,deep,group,turn = top[i][1]*scale,top[i][2]*scale,top[i][3],top[i][4]
-        local thing = dice:pick(class=="slum" and poor[group] or groups[group] or {group})
-        if thing~="-" and height+0.55<places.level.clear and bare(places,k,across,deep,height) then
-            Table[thing](k:at(across,height,deep,turn),dice)
+        local thing = dice:pick(taste[class] and taste[class][group] or groups[group] or {group})
+        if thing~="-" and height+0.55<places.level.clear and bare(places,k,across,deep,height,top.mirror and item) then
+            (Table[thing] or Buffet[thing])(k:at(across,height,deep,turn),dice)
         end
     end
 end

@@ -1,5 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local abs,min,max = math.abs,math.min,math.max
+-- Dark iron, and the weathered zinc of Gilt Terrace.
+local pipes = {[M.iron+0x363b3e]=true,[M.iron+0xa39d90]=true}
 local function ignore() end
 local Mesh = {oval=ignore,wallUV=ignore,hem=ignore,sheet=ignore,flag=ignore,joint=ignore,
     plant=ignore,still=ignore,grass=ignore,smooth=ignore,triangles=ignore,card=ignore,vertexCount=function() return 0 end}
@@ -15,7 +17,7 @@ end
 -- Identify the outlet, the bend and the flared sockets by the emitted metalwork.
 function Mesh:tube(x,y,z,u,v,w,r,tip,sides,color)
     local socket = sides==8 and r==0.078 and tip==0.073
-    if not socket and not (color==M.iron+0x363b3e and (r==0.059 or r==0.066)) then return end
+    if not socket and not (pipes[color] and (r==0.059 or r==0.066)) then return end
     self.pipes[#self.pipes+1] = {x=x,z=z,u=u,w=w,low=y,high=v,r=max(r,tip),sides=sides,
         socket=socket,bend=x~=u or z~=w}
 end

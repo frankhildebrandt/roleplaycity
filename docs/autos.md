@@ -53,6 +53,7 @@ Die Karte bringt dich mit **M** an die folgenden Orte. Die [Startplätze](../gam
 | XN 815 und GF 286 | Hopper's | Zwei Lkw vor den Toren von Bulkhead Freight, östlich vom Hotel |
 | VX 870 | East Cut Medical Center | [Rettungswagen](erste-hilfe.md#rettungswagen), nur für die Klinik im Dienst |
 | EP 341 | Klinik Lindenholm | Rettungswagen links neben dem Gebäude |
+| PF 712, YY 183, HP 554 | Halcyon Motors | Tordalk Säbler, Sterntaucher und Skua |
 
 Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). Drei parken an der Vorfahrt von Ironhook Field, fünf an den Inselsteigen von Klint Central und sieben im Eastbank Depot. Steige mit **F** ein, zum Fahren an der vorderen Tür rechts. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
 
@@ -69,7 +70,7 @@ Fünf Händler verkaufen Autos und Zweiräder. Geh an den Tresen und drücke **E
 | Autohaus Lindenholm | Osttor und 20 Blackwater Boulevard | Sechs Alltagswagen von 2.400 € bis 7.900 € |
 | Chain Street Motors | 11 Chain Street | Gebrauchte für 60 Prozent des Neupreises, mit Viertel Tank und kleinen Schäden |
 | Highside Cycles | 5 Ravenmere Drive | Fahrrad, E-Scooter, Roller und Motorrad von 150 € bis 3.400 € |
-| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio und Supersportwagen von 7.400 € bis 24.900 € |
+| Halcyon Motors | 17 Ravenmere Drive | Roadster, Cabrio, Supersportwagen und die drei [Tordalks](reklame.md#tordalk-sportwagen-aus-dem-westhafen) von 7.400 € bis 64.900 € |
 
 Der Wagen steht danach draußen bereit. Der Hinweis unten nennt Kennzeichen und Entfernung, bis jemand einsteigt. Sind alle drei Übergabeplätze belegt, kostet der Versuch nichts.
 
@@ -120,6 +121,8 @@ Am petrolfarbenen Automaten des Platzes zeigt **E** alle deine Autos. **Holen** 
 | Klint | 4 Beacon Drive und 2 East Cut Avenue | je 16 |
 | Klint | 30 East Cut Avenue und 28 Blackwater Boulevard | je 14 |
 | Klint | 22 Terminal Avenue und Belmont Drive | 12 und 8 |
+| Klint | 24 Blackwater Boulevard an der Old Town Hall | 17 |
+| Klint | Saltlight am Net Loft Road | 20 |
 
 - **App:** **Berth** zeigt unter **Wagen**, wo deine Autos stehen, und unter **Parkplätze** alle Plätze der Insel nach Entfernung. Ein Tipp auf den Platz öffnet die Karte.
 - **Eigene Garage:** Auf Lindenholm kannst du [eine Garage mieten](lager.md#garage) und den Wagen hinter dem Tor abstellen.
@@ -251,7 +254,7 @@ Server und Client legen mit `require("games.linden.vehicles").new(world)` je ein
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts `move.run` zieht die Handbremse und `move.control` öffnet das Lachgas. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 
-Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Lindenkai 4, Reetwerft Luv S, Sielwerk Vesper und Förde, Kliffwerk Skar, Riffwerft Kapp, Sielwerk Tide und Kliffwerk Orkan entstehen im [Karosseriebau](karosserie.md) aus wenigen Kurven, die übrigen Pkw folgen. Jedes Modell hat ein eigenes [Serienrad](../games/linden/vehicles/custom/factory.lua). Der Bremssattel lenkt mit, dreht sich aber nicht. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
+Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Lindenkai 4, Reetwerft Luv S, Sielwerk Vesper und Förde, Kliffwerk Skar, Riffwerft Kapp, Sielwerk Tide und Kliffwerk Orkan entstehen im [Karosseriebau](karosserie.md) aus wenigen Kurven, ebenso der [Linienbus](fahrzeuge-gewerbe.md#aufbau-des-busses). Die übrigen Pkw folgen. Jedes Modell hat ein eigenes [Serienrad](../games/linden/vehicles/custom/factory.lua). Der Bremssattel lenkt mit, dreht sich aber nicht. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
 
 Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremsen nicht von einer Steigung oder dem Tempolimit unterscheiden. `car.signal` ist 0 oder eine Auswahl aus [blinkers.lua](../games/linden/vehicles/blinkers.lua). Beides füllt drei freie Bits der Fahrzeugzeile, sie bleibt bei 24 Byte. Dafür ist [Protokoll 35](../engine/protocol.lua) nötig. Der Takt von 0,7 Sekunden folgt der gemeinsamen Uhr, deshalb blinken alle Autos bei allen gleichzeitig. Bei **O → Effekte → Blitzlicht: Gedämpft** leuchten die Blinker dauerhaft. [lenses.lua](../games/linden/vehicles/lenses.lua) baut die Gläser. Ein Modell nennt ihre Plätze in `turn` und die dritte Bremsleuchte in `third`.
 

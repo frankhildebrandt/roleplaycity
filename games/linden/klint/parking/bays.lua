@@ -8,8 +8,15 @@ local function row(level, turn, centre, z, count, width, nearest, accessible)
             accessible = accessible}
 end
 
--- The nearest space to the entrance or the lift sees the most arrivals.
+-- The nearest space to the entrance or the lift sees the most arrivals. A site with wide bays has two of them in place of
+-- three ordinary ones, next to its gate.
 function Bays.rows(p)
+    if p.wide then
+        local count,middle = p.pairs-3,(p.pairs-3)*1.52
+        local list = {row(0, 90, 0, 6.16, p.pairs, 3.04, 1), row(0, -90, middle-p.pairs*1.52, 6.16, count, 3.04, count)}
+        for i = 1, 2 do list[i+2] = row(0, -90, 2*middle-p.pairs*1.52+(i-0.5)*p.wide, 6.16, 1, p.wide, 1, true) end
+        return list
+    end
     if not p.floors then
         return {row(0, -90, 0, 6.16, p.pairs, 3.04, p.pairs, true), row(0, 90, 0, 6.16, p.pairs, 3.04, 1, true)}
     end

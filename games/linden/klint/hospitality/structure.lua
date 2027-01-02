@@ -30,10 +30,11 @@ function Structure.walls(p,b)
     return boxes
 end
 
--- A tint darkens the panes.
+-- A tint darkens the panes. The door stands on the pavement and always ends below the same lintel.
 function Structure.entrance(objects,p,depth,base,tint)
     local x,z = Sites.point(p,0,depth or 0.17)
-    Sliding.install(objects,Sliding.new({id=p.door,x=x,y=base or 0.018,z=z,w=2.2,h=2.65,floor=0,
+    local step = p.step or 0
+    Sliding.install(objects,Sliding.new({id=p.door,x=x,y=(base or 0.018)+step,z=z,w=2.2,h=2.65-step,floor=0,
         yaw=p.yaw,style="entry",automatic=true,tint=tint,reachable=Doors.reachable}))
 end
 

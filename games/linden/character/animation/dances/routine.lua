@@ -1,4 +1,5 @@
 local Dance = require("games.linden.gestures.dance")
+local Carry = require("games.linden.character.animation.dances.carry")
 local Poses = require("games.linden.character.animation.emote_poses")
 local Track = require("games.linden.character.animation.dances.track")
 local Routine = {}
@@ -56,7 +57,7 @@ end
 -- unless it has steps or keys of its own. "steps" and "arms" can name another "shift". Without keys the arms hang as
 -- they do in a standing figure. "move" sets the body at a beat within the loop. Lifting the arms takes "span" seconds and lowering them "release" seconds.
 -- "form" names the posture of the dance, see dancing/forms.lua. A link between two dances has "from" and "to" instead
--- and plays its beats a single time.
+-- and plays its beats a single time. "carry" replaces the steps of a dance on the spot, see carry.lua.
 function Routine.new(data)
     local beats, shift, arms = data.beats, data.shift or data.beats / 2, data.arms
     local routine = {
@@ -67,14 +68,19 @@ function Routine.new(data)
         arm = data.arm or arms and hand(arms, 0, beats, data.flow), beat = data.beat,
     }
     if arms then routine.left = hand(arms.left or arms, arms.left and 0 or arms.shift or shift, beats, data.flow) end
-    local steps = data.steps
+    local steps, move = data.steps, data.move
+    if data.carry then
+        local scale
+        steps, scale = Carry.steps(move, beats, data.carry)
+        move = Carry.move(move, scale)
+    end
     if steps then
         routine.feet = {feet(steps.left or steps, steps.left and 0 or steps.shift or shift, beats), feet(steps, 0, beats)}
         routine.reach = reach(routine.feet)
         for _, step in ipairs(steps) do routine.pivot = routine.pivot or step.axis ~= nil end
     end
     function routine.move(p, time)
-        return data.move(p, time * routine.rate % beats, routine)
+        return move(p, time * routine.rate % beats, routine)
     end
     return routine
 end

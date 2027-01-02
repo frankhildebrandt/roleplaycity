@@ -16,7 +16,7 @@ local Paving = require("games.linden.klint.breakers.paving")
 local Star = require("games.linden.klint.lanes.star")
 local Landing = require("games.linden.klint.lanes.landing")
 local Span = require("games.linden.klint.lanes.span")
-local Lanes = {lift=Height.lift}
+local Lanes = {lift=Height.lift,kerbs={}}
 local Gates = require("games.linden.klint.breakers.gates")
 local abs = math.abs
 local houses = require("games.linden.klint.oldtown").houses
@@ -33,6 +33,7 @@ local function own(p)
         Height.deck(p,p.apron,7.36,Surface.apronTop)
     elseif p.edge then
         if p.corner then corners[#corners+1] = p end
+        Lanes.kerbs[#Lanes.kerbs+1] = p
         Curb.top(Height,p.a,p.b)
         Paving.record(edges,p)
     elseif p.walk then

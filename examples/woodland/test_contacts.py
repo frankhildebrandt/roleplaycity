@@ -174,7 +174,7 @@ class Woodland(unittest.TestCase):
         """Check the contrast of the cut after a fourfold reduction to player scale."""
         xyz, _, texels = next(levels("gatter"))
         end = texels[np.isclose(xyz[:, :, 2], 3.59).all(axis=1)].reshape(-1, 2)
-        x, y = np.rint((end.min(axis=0)+end.max(axis=0))/2).astype(int)
+        x, y = np.rint((end.min(axis=0)+end.max(axis=0))/2).astype(int).tolist()
         model = asset("gatter")
         colour = model.doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]
         with image(model, colour) as atlas:

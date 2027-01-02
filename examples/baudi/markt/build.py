@@ -18,6 +18,7 @@ from brot import brotregal
 from duschen import duschen
 from eisen import beschlag, schrauben
 from elektro import kabel, leuchten
+from english import RECIPES as ENGLISH
 from export import assemble
 from farben import lack, pinsel
 from holz import balken, fliesen, platten, rollen
@@ -44,6 +45,7 @@ RECIPES = (
     arbeitsschutz, duschen, tapeten,
 )
 ASSETS = {PREFIX + recipe.__name__: recipe for recipe in RECIPES}
+ASSETS |= {PREFIX + name: recipe for name, recipe in ENGLISH.items()}
 for i in range(1, 5):
     ASSETS[f"{PREFIX}kasse_{i}"] = partial(lichtwuerfel, index=i)
 for i, (name, *_) in enumerate(DEPARTMENTS):

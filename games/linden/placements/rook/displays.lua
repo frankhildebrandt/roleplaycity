@@ -2,7 +2,7 @@ local Seats = require("games.linden.seats")
 local Display = {}
 
 function Display.cooler(site,x,beer)
-    site:place("shop_kuehlregal",{x=x,z=-11.43,lift=0.01})
+    site:place("shop_kuehlregal_en",{x=x,z=-11.43,lift=0.01})
     for i=0,3 do
         local product = beer and i>1 and "kneipe_kaigold" or "shop_wasser"
         site:row(product,{x=x-0.6,z=-11.18,lift=0.37+i*0.38,count=11,dx=0.12})
@@ -18,7 +18,7 @@ function Display.spirits(site,x)
 end
 
 function Display.coffee(site,x)
-    site:place("baudi_markt_kaffeebar",{x=x,z=-11.36,lift=0.01})
+    site:place("baudi_markt_kaffeebar_en",{x=x,z=-11.36,lift=0.01})
     site:place("baudi_markt_siebtraeger",{x=x+0.12,z=-11.334,lift=1.03})
     site:place("kaffeemuehle",{x=x-0.63,z=-11.309,lift=1.03})
 end

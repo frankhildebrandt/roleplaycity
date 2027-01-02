@@ -1,42 +1,25 @@
-local M = require("games.linden.scenery.materials")
-local brick, plaster = M.exterior(M.brick), M.exterior(M.plaster)
-local stone, iron = M.exterior(M.concrete), M.iron
+local Paints = require("games.linden.klint.oldtown.paints")
+local iron = require("games.linden.scenery.materials").iron+0x303739
+local floor = math.floor
+
+-- Proportions of each kind of building and the forms its stonecutters, joiners and tinsmiths had to offer. A width is the
+-- share of a bay taken by its window. Tall houses have a raised main floor and low rooms under the roof.
 local profiles = {
-    warehouse = {
-        walls={M.salt+0x794634, brick+0x7d4637, M.salt+0x59483c}, roof="gable", entrance="freight", fixture="hoist",
-        trim=stone+0xa99a83, pier=brick+0x744132, base=M.salt+0x594638, frame=iron+0x293133,
-        width=0.56, height=1.79, pitch=3, sash="cross",
-    },
-    foundry = {
-        walls={brick+0x95583a, brick+0x65443c, M.salt+0x6a483d}, roof="steps", entrance="workshop",
-        trim=stone+0xb5a284, pier=brick+0x844733, base=brick+0x59362b, frame=iron+0x28312e,
-        width=0.79, height=2.19, pitch=4, sash="factory",
-    },
-    loft = {
-        walls={stone+0x938e7d, plaster+0x63736c, brick+0x65443c}, roof="flat", entrance="side", fixture="tank",
-        trim=iron+0x485752, pier=iron+0x364442, base=iron+0x38413f, frame=iron+0x2d3536,
-        width=0.78, height=2, pitch=3.7, sash="factory",
-    },
-    walkup = {
-        walls={brick+0x66392e, brick+0x8e5839, M.salt+0x704c3f}, roof="flat", entrance="lobby", fixture="stairs",
-        trim=stone+0x877761, pier=brick+0x6a483d, base=M.salt+0x694134, frame=iron+0x3e3933,
-        width=0.5, height=2.04, pitch=2.7, sash="double", cornice=true,
-    },
-    terrace = {
-        walls={plaster+0x817c70, plaster+0x968363, brick+0x7b4b42}, roof="steps", entrance="side", fixture="bay",
-        trim=stone+0xb5a88f, pier=stone+0xa49177, base=brick+0x4d392f, frame=iron+0x958974,
-        width=0.57, height=1.77, pitch=3.1, sash="double",
-    },
-    workshop = {
-        walls={M.exterior(M.planks)+0x555850, plaster+0x817565, M.salt+0x604138}, roof="ridge", entrance="freight",
-        trim=iron+0x404a4a, pier=iron+0x4f5651, base=iron+0x353c3d, frame=iron+0x726857,
-        width=0.68, height=1.56, pitch=3.6, sash="factory",
-    },
-    villa = {
-        walls={brick+0x745143, plaster+0xaca08d, plaster+0xb8a38b}, roof="hip", entrance="lobby", fixture="balcony",
-        trim=stone+0xb3a58e, pier=stone+0xada08a, base=iron+0x393e3d, frame=iron+0x293133,
-        width=0.71, height=2.14, pitch=3.6, sash="cross",
-    },
+    warehouse = {roof="gable", entrance="freight", fixture="hoist", width=0.56, height=1.79, pitch=3, sash="cross",
+        lintels={"arch","soldier","flat"}, grounds={"strip"}},
+    foundry = {roof="steps", entrance="workshop", width=0.79, height=2.19, pitch=4, sash="factory",
+        lintels={"flat"}, crowns={"stepped","cornice","pediment"}, grounds={"strip"}},
+    loft = {roof="flat", entrance="side", fixture="tank", width=0.78, height=2, pitch=3.7, sash="factory", iron=true,
+        lintels={"flat"}, grounds={"strip","timber"}, cornice=true},
+    walkup = {roof="flat", entrance="lobby", fixture="stairs", width=0.5, height=2.04, pitch=2.7, sash="double",
+        lintels={"hood","arch","keystone","pediment"}, grounds={"timber","punched","timber"}, cornice=true, tall=true},
+    terrace = {roof="steps", entrance="side", fixture="bay", width=0.57, height=1.77, pitch=3.1, sash="double",
+        lintels={"flat","keystone","hood","arch"}, crowns={"cornice","pediment","cornice","stepped"},
+        grounds={"punched","punched","timber"}, tall=true},
+    workshop = {roof="ridge", entrance="freight", width=0.68, height=1.56, pitch=3.6, sash="factory",
+        lintels={"soldier"}, grounds={"strip"}},
+    villa = {roof="hip", entrance="lobby", fixture="balcony", width=0.71, height=2.14, pitch=3.6, sash="cross",
+        lintels={"flat"}, grounds={"punched"}},
 }
 local types = {
     quay={"warehouse","loft","walkup","foundry","terrace","workshop"},
@@ -56,13 +39,43 @@ local function kindFor(b)
     return choices[2*pair+math.floor(number/2)%2+1]
 end
 
+local finishes = {"clay","port","chalk","oxide","smoke"}
+-- One window in so many keeps an air conditioner. The first number stands for a house without any.
+local cooling = {1e9,17,9,6}
+local looks = setmetatable({},{__mode="k"})
+
+local function pick(list,number)
+    return list[floor(number)%#list+1]
+end
+
+-- One seed settles the whole house, so it looks the same from every distance and after every start.
+local function compose(b)
+    local spec,seed = b.design or {},b.seed
+    local p = {}
+    for key,value in pairs(profiles[spec.kind or kindFor(b)]) do p[key] = value end
+    for key,value in pairs(pick(Paints.finishes[spec.finish or pick(finishes,seed/17)],seed/29)) do p[key] = value end
+    p.party = p.party or floor(seed/31)%4==0 and p.wall or pick(Paints.party,seed/5)
+    p.closed = floor(seed/83)%3==0 and floor(seed/13)%3+1
+    p.lintel,p.ground = pick(p.lintels,seed/7),pick(p.grounds,seed/11)
+    p.crown = p.crowns and pick(p.crowns,seed/19)
+    p.belt = pick({p.trim,p.base,p.wall},seed/43)
+    p.tall = p.tall and floor(seed/3)%3>0
+    p.shutters = p.sash=="double" and floor(seed/61)%5==0
+    p.ivy = p.sash=="double" and floor(seed/53)%11==0
+    p.fixture = p.fixture~="bay" and p.fixture or floor(seed/23)%3>0 and "bay" or nil
+    p.boarded = p.sash=="double" and floor(seed/71)%9==0
+    p.cooling = pick(cooling,seed/67)
+    p.metal = pick({p.paint,iron,iron},seed/47)
+    for key,value in pairs(spec) do p[key] = value end
+    p.pier = p.pier or p.iron and p.trim or p.wall
+    return p
+end
+
 return function(b)
-    local spec = b.design
-    local kind = spec and spec.kind or kindFor(b)
-    local p = profiles[kind]
-    if spec then
-        if not getmetatable(spec) then setmetatable(spec,{__index=p}) end
-        p = spec
+    local p = looks[b]
+    if not p then
+        p = compose(b)
+        looks[b] = p
     end
-    return p.wall or p.walls[math.floor(b.seed/17)%#p.walls+1],p
+    return p.wall,p
 end

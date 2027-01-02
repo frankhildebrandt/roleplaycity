@@ -40,14 +40,19 @@ Dreher.
 
 | Modell | 0–100 km/h | Spitze | 100–0 km/h | Kurve bei 80 km/h |
 | --- | ---: | ---: | ---: | ---: |
-| Lindenkai 4 | 8,4 s | 198 km/h | 24 m | 1,00 g |
+| Lindenkai 4 | 8,4 s | 200 km/h | 24 m | 1,00 g |
 | Reetwerft Luv S | 6,7 s | 222 km/h | 24 m | 1,04 g |
 | Sielwerk Vesper | 5,8 s | 214 km/h | 24 m | 1,10 g |
+| Sielwerk Förde | 8,2 s | 219 km/h | 24 m | 1,02 g |
+| Sielwerk Tide | 8,9 s | 203 km/h | 27 m | 0,96 g |
 | Kliffwerk Skar | 6,8 s | 217 km/h | 25 m | 0,99 g |
-| Riffwerft Kapp | 9,3 s | 191 km/h | 27 m | 0,95 g |
+| Riffwerft Kapp | 9,3 s | 195 km/h | 27 m | 0,95 g |
 | Sielbrand | 4,8 s | 236 km/h | 22 m | 1,15 g |
 | Strandhafer | 6,5 s | 232 km/h | 24 m | 1,07 g |
-| Kliffwerk Orkan | 2,6 s | 280 km/h, gedrosselt | 21 m | 1,24 g |
+| Kliffwerk Orkan | 2,5 s | 280 km/h, gedrosselt | 21 m | 1,24 g |
+| Tordalk Säbler | 4,5 s | 280 km/h, gedrosselt | 22 m | 1,20 g |
+| Tordalk Sterntaucher | 3,6 s | 280 km/h, gedrosselt | 21 m | 1,18 g |
+| Tordalk Skua | 3,2 s | 280 km/h, gedrosselt | 19 m | 1,32 g |
 
 Gemessen auf ebener, trockener Straße in der Werksausstattung. Lkw und Bus enden bei 95 km/h und stehen aus 90 km/h
 nach gut 26 m. Der Rettungswagen braucht 13 Sekunden auf 100 km/h, fährt 135 km/h und steht aus 100 km/h nach 28 m.

@@ -5,6 +5,15 @@ local M = require("games.linden.scenery.materials")
 local Shops = require("games.linden.klint.houses.shops")
 local Rooms = require("games.linden.klint.window_rooms")
 local slats = require("games.linden.klint.slats")
+local Masonry = require("games.linden.klint.houses.masonry")
+local Plan = require("games.linden.klint.houses.front.plan")
+local Walls = require("games.linden.klint.houses.front.walls")
+local Bays = require("games.linden.klint.houses.front.bays")
+local Hall = require("games.linden.klint.houses.front.hall")
+local Flank = require("games.linden.klint.houses.front.flank")
+local Storefront = require("games.linden.klint.houses.front.storefront")
+local spray = require("games.linden.klint.houses.front.spray")
+local dress = require("games.linden.klint.houses.front.dress")
 local iron, bronze = M.iron+0x383c3c, 0xb99660
 local stone = M.exterior(M.concrete)+0x877b6b
 local shutters = M.palette(M.iron,{0x67665a,0x505350,0x43504f,0x634438,0x797265})
@@ -22,15 +31,14 @@ local function shutter(k, x, z, w, c)
 end
 
 local function portico(k, b, z)
-    local grand = b.style == "finance"
-    local w = grand and 6.4 or 4.1
+    local w = 6.4
     k:box(0, 1.68, z, w, 3.36, 0.34, iron)
     k:panel(0, 1.77, z+0.19, w-0.56, 2.99, Rooms.tint(Rooms.plan(b,true),b.seed))
     for i = -2, 2 do
         k:box(i*(w-0.56)/4, 1.68, z+0.215, 0.076, 3.36, 0.09, bronze)
     end
     k:box(0, 2.61, z+0.2, w-0.08, 0.092, 0.14, bronze)
-    k:box(0, 3.49, z+0.86, w+1.2, 0.28, 2.18, grand and iron or 0x243b36)
+    k:box(0, 3.49, z+0.86, w+1.2, 0.28, 2.18, iron)
     k:box(0, 3.56, z+1.94, w+1.22, 0.062, 0.06, bronze)
     for s = -1, 1, 2 do
         k:box(s*0.18, 1.2, z+0.32, 0.053, 0.64, 0.09, bronze)
@@ -67,40 +75,54 @@ local function streetBay(k, x, z, w, rough, tint)
     k:box(x, 2.81, z+0.17, w, 0.058, 0.068, iron)
 end
 
+-- A window of the old row. Houses with many of them differ in their grilles.
+local function window(k,b,u,z,plan)
+    local tint = plan.rooms and Rooms.tint(plan.rooms,b.seed+u.side*u.index) or glass
+    streetBay(k,u.x,z,u.w-0.71,plan.rough,tint)
+end
+
+local function bay(k,b,u,z,plan)
+    if u.kind=="shop" then return Storefront.draw(k,u,z) end
+    if u.kind=="window" then return window(k,b,u,z,plan) end
+    if u.kind=="garage" then return shutter(k,u.x,z,u.w-0.53,M.iron+0x574b3e) end
+    if u.kind=="hall" then return Hall.draw(k,u,z,plan.trim,plan.grand) end
+    u.rooms,u.key = plan.rooms,b.seed+(u.side or 1)*(u.index or 1)
+    Bays[u.kind](k,u.x,z,u.w-(plan.grand and 0.44 or 0.71),u,plan.trim)
+end
+
+-- The goods door in the middle. The studios paint theirs themselves.
+local function loading(k,b,z)
+    local color = shutters[b.seed%#shutters+1]
+    shutter(k,0,z,5.6,color)
+    if k.detail<2 and b.style~="loft" then spray(k,0,z+0.108,0,2.3,5,color,b.seed) end
+end
+
+local function entrance(k,b,z,plan)
+    if b.store then Retail.draw(k,b)
+    elseif b.shop then Shops.draw(k,b)
+    elseif plan.grand then portico(k,b,z)
+    elseif plan.loading then loading(k,b,z)
+    else residential(k,z,plan.rough) end
+end
+
+-- The corner posts stand beside the downpipe and share its color.
+local function posts(k,b,z)
+    local color = Masonry.scheme(b).drain or iron
+    for s = -1, 1, 2 do k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, color) end
+end
+
 return function(k, b)
     local z = b.d/2
-    ends(k, b)
-    local rough = b.style == "tenement" or b.style == "estate"
-    local plan = not b.store and Rooms.plan(b,true)
-    local loading = b.style == "mill" or b.style == "loft" or b.style == "quay"
-    local gap = b.store and 7.3 or b.shop and 7 or b.style=="finance" and 4.5
-        or b.style=="luxury" and 3.4 or loading and 3.25 or 2
-    local span = b.w/2-gap-0.32
-    local count = math.floor(span/2.63)
-    patches(k,b,count,rough)
-    if b.store then
-        Retail.draw(k,b)
-    elseif b.shop then
-        Shops.draw(k, b)
-    elseif b.style == "finance" or b.style == "luxury" then
-        portico(k, b, z)
-    elseif loading then
-        shutter(k, 0, z, 5.6, shutters[b.seed%#shutters+1])
-    else
-        residential(k, z, rough)
-    end
-    for s = -1, 1, 2 do
-        for i = 1, count do
-            local x = s*(gap+(i-0.5)*span/count)
-            if rough and (b.seed+i+s)%7 == 0 then
-                shutter(k, x, z, span/count-0.53, M.iron+0x574b3e)
-            else
-                local tint = plan and Rooms.tint(plan,b.seed+s*i) or glass
-                streetBay(k, x, z, span/count-0.71, rough, tint)
-            end
-        end
-        k:box(s*(b.w/2-0.54), 2.04, z-0.05, 0.13, 4.12, 0.13, iron)
-    end
+    local plan = Plan.of(b)
+    plan.rough,plan.grand = b.style=="tenement" or b.style=="estate",Plan.grand(b)
+    plan.rooms,plan.trim = not b.store and Rooms.plan(b,true) or nil,Masonry.scheme(b).trim
+    ends(k,b,plan.bays)
+    patches(k,b,plan.count,plan.rough,Plan.covers(plan,b))
+    entrance(k,b,z,plan)
+    for _,u in ipairs(plan.units) do bay(k,b,u,z,plan) end
+    posts(k,b,z)
+    Flank.draw(k,b,plan,bay)
     if b.store then return end
-    k:box(0, 0.22, 0, b.w-0.16, 0.57, b.d-0.16, stone)
+    Walls.base(k,b,plan)
+    dress(k,b,plan)
 end

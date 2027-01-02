@@ -89,19 +89,20 @@ def car(d, x, y, scale):
 
 
 @lru_cache
-def offer():
+def offer(model="KÜSTENWAGEN", price="24.800 €", finish="KORALLE   /   ELFENBEIN",
+          facts=("2 Türen", "4 Sitze", "82 kW"), footer="A U S S T E L L U N G"):
     image = Image.new("RGB", (448, 576), CREAM)
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 448, 95), fill=INK)
-    text(d, 224, 50, "KÜSTENWAGEN", 43, width=395)
+    text(d, 224, 50, model, 43, width=395)
     d.rectangle((0, 96, 448, 297), fill="#a3d8d1")
     d.ellipse((231, 112, 374, 255), fill=GOLD)
     car(d, 224, 247, 1.08)
-    text(d, 224, 346, "24.800 €", 74, INK)
-    text(d, 224, 413, "KORALLE   /   ELFENBEIN", 24, SEA)
+    text(d, 224, 346, price, 74, INK, 395)
+    text(d, 224, 413, finish, 24, SEA)
     d.line((38, 447, 410, 447), fill=GOLD, width=4)
-    for i, words in enumerate(("2 Türen", "4 Sitze", "82 kW")):
+    for i, words in enumerate(facts):
         text(d, 87+137*i, 485, words, 25, INK)
     d.rectangle((0, 528, 448, 576), fill=SEA)
-    text(d, 224, 552, "A U S S T E L L U N G", 18)
+    text(d, 224, 552, footer, 18)
     return image

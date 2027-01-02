@@ -113,6 +113,38 @@ def roster(notice=False):
 
 
 @lru_cache
+def week():
+    """A plain calendar for offices outside the police."""
+    image = Image.new("RGB", (512, 300), "#eef1ee")
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 511, 53), "#3d4a50")
+    label(d, (20, 27), "This week", 30, PAPER, "lm")
+    for day, name in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri")):
+        x = 8+day*100
+        d.rectangle((x, 60, x+95, 292), "#dbe2de")
+        label(d, (x+48, 77), name, 22, INK)
+    for day, start, hours, colour in ((0, 0, 2, "#5b8f8a"), (0, 3, 1, GOLD), (1, 1, 3, "#8a6f9c"), (2, 0, 1, GOLD),
+                                      (2, 2, 2, "#5b8f8a"), (3, 1, 2, "#b9694f"), (4, 0, 3, "#5b8f8a")):
+        x, y = 8+day*100, 96+start*48
+        d.rounded_rectangle((x+5, y, x+90, y+hours*48-6), 6, colour)
+    return image
+
+
+@lru_cache
+def sheet(title):
+    """A typed page with a heading, two columns and a signature."""
+    image = Image.new("RGB", (256, 352), PAPER)
+    d = ImageDraw.Draw(image)
+    label(d, (20, 36), title, 28, INK, "lm", width=216)
+    d.line((20, 62, 235, 62), INK, 3)
+    for y in range(92, 284, 24):
+        d.line((20, y, 148, y), "#8f9697", 2)
+        d.line((184, y, 235, y), "#8f9697", 2)
+    d.line([(150+i*4, 318-9*sin(i*1.3)) for i in range(21)], BLUE, 3)
+    return image
+
+
+@lru_cache
 def chart():
     root = Path(__file__).resolve().parents[2]
     data = subprocess.check_output(["luajit", "examples/ironhook/plan.lua"], cwd=root, text=True)
@@ -164,7 +196,7 @@ RECIPES = {
     "kcpd_watch": officer,
     "kcpd_mirror": mirror,
     "kcpd_mat": mat,
-    "kcpd_clock": partial(signs.wanduhr, artwork=partial(dial, "KLINT")),
+    "kcpd_clock": partial(signs.wanduhr, artwork=partial(dial, "")),
     "kcpd_counter": partial(joinery.schalter, artwork=badge),
     "kcpd_safe": partial(equipment.waffenschrank, artwork=partial(plate, "KCPD  /  ARMORY"), badge=badge),
     "kcpd_board": partial(equipment.lagebild, artwork=chart),
@@ -175,4 +207,7 @@ RECIPES = {
     "kcpd_laptop": partial(office.notebook, artwork=roster),
     "kcpd_files": partial(office.akten, artwork=report),
     "kcpd_report": partial(office.formular, artwork=report),
+    "klint_laptop": partial(office.notebook, artwork=week),
+    "klint_files": partial(office.akten, artwork=partial(sheet, "Accounts")),
+    "klint_form": partial(office.formular, artwork=partial(sheet, "Application")),
 }

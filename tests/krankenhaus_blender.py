@@ -33,7 +33,8 @@ def verify(project, folder):
 def main():
     work = ROOT / "build/krankenhaus"
     work.mkdir(parents=True, exist_ok=True)
-    folders = sorted((ROOT / "assets/objects").glob("krankenhaus_*"))
+    folders = sorted(folder for folder in (ROOT / "assets/objects").glob("krankenhaus_*")
+                     if not folder.name.endswith("_en"))
     assert folders
     with tempfile.TemporaryDirectory(dir=work) as directory:
         project = Path(directory)

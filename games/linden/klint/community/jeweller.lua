@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local Shop = require("games.linden.klint.community.shop")
 local petrol,gold,velvet = 0x163f43,0xdec18a,M.wear+0x163236
-local Jewel = {shop=true,safe=true,skin=M.exterior(M.concrete)+0x927c65,trim=petrol,floor=M.concrete+0xb8a78c}
+local Jewel = {shop=true,safe=true,skin=M.exterior(M.concrete)+0xd8c6a2,stone=M.concrete+0xe2d8c2,trim=petrol,floor=M.concrete+0xb8a78c}
 
 local function counter(b,x,z)
     b:solid(x,0.61,z,4.21,1.22,1.12)
@@ -29,10 +29,10 @@ function Jewel.fit(b)
         end
     end
     b:prop("kcpd_safe",0,-15.38)
-    b:prop("mode_salon_havn_tisch",4.29,-7.95)
+    b:prop("zweitfaden_tisch",4.29,-7.95)
     b:prop("polizei_stuhl",4.29,-6.86,180)
     b:prop("polizei_stuhl",4.29,-9.16,0)
-    b:prop("mode_salon_kartenleser",4.78,-7.86,-15,0.82)
+    b:prop("mode_salon_kartenleser",4.78,-7.86,-15,0.84)
     b:prop("polizei_schreibtisch",-4.19,-8.01)
     b:prop("polizei_drehstuhl",-4.19,-9.12)
     b:prop("polizei_schreibtischlampe",-4.87,-8.16,35,0.761)

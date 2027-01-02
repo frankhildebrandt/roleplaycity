@@ -65,7 +65,7 @@ def oak():
     pores = (.5 + .5*np.cos(2.27*fibre + .73*np.sin(.14*x)))**6
     tone = 4*np.sin(.63*fibre) + 3*np.cos(.21*line) - 7*pores - 29*np.exp(-knot*.47)
     rgb = [237, 180, 118] + np.rint(tone)[..., None]*[1, .91, .73]
-    return Image.fromarray(rgb.astype("uint8")).quantize(32, dither=Image.Dither.NONE)
+    return Image.fromarray(rgb.astype("uint8")).quantize(32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
 
 
 def worktop(m):

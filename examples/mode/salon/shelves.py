@@ -36,7 +36,7 @@ def goods(m, shop, row, height):
                 shirt(m, colour if row == 1 else shop.cloth[i])
 
 
-def shelf(m, shop):
+def shelf(m, shop, offer=None, sign=brand):
     """Place the price on the fascia, below the clerestory and above the stock."""
     m.solid("regal", (0, 0, 1.181), (2.496, .598, 2.362))
     m.box(shop.ink, (0, .23, 1.177), (2.457, .088, 2.352))
@@ -58,8 +58,8 @@ def shelf(m, shop):
         goods(m, shop, row, height)
     m.box(shop.ink, (0, -.009, 2.183), (2.501, .608, .358), .017)
     if m.near:
-        m.panel(brand(shop), (-.432, -.316, 2.183), 1.094, .328)
+        m.panel(sign(shop), (-.432, -.316, 2.183), 1.094, .328)
         m.box(shop.accent, (.248, -.317, 2.183), (.012, .012, .24))
-        card(m, shop, shop.shelves, (.745, -.327, 2.052), .469)
+        card(m, shop, offer or shop.shelves, (.745, -.327, 2.052), .469)
     if m.fine:
         m.box(CREAM, (0, -.222, 1.996), (2.312, .068, .02))

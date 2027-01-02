@@ -1,20 +1,11 @@
 local Faces = require("games.linden.klint.homes.dressing.faces")
 local Finish = require("games.linden.klint.homes.finish")
+local M = require("games.linden.scenery.materials")
+local shade = require("games.linden.klint.homes.dressing.shade")
 local Walls = {}
 local strip,upright = Faces.strip,Faces.upright
 local treatments = {}
-
--- Move a colour without touching its material.
-local function shade(color,amount)
-    local result,place = color-color%0x1000000,1
-    for _=1,3 do
-        local part = math.floor(color/place)%256
-        result = result+math.max(0,math.min(255,math.floor(part*(1+amount))))*place
-        place = place*256
-    end
-    return result
-end
-Walls.shade = shade
+local bronze = M.lacquer+0x8c6a48
 
 function treatments.plain() end
 
@@ -46,6 +37,13 @@ function treatments.panels(mesh,f,y,wall,trim)
     upright(mesh,f,y+0.2,y+0.79,0.014,shade(trim,-0.01),0.62,0.46)
     upright(mesh,f,y+0.245,y+0.745,0.017,shade(trim,-0.06),0.62,0.37)
     strip(mesh,f,y+0.9,y+0.945,0.026,trim)
+end
+
+-- Two slim lines of bronze run around the room, one at the height of a hand and one above the doors.
+function treatments.lines(mesh,f,y,wall)
+    strip(mesh,f,y+0.09,y+0.98,0.005,shade(wall,-0.1))
+    strip(mesh,f,y+0.98,y+1.0,0.013,bronze)
+    strip(mesh,f,y+2.25,y+2.265,0.013,bronze)
 end
 
 function treatments.worn(mesh,f,y,wall)

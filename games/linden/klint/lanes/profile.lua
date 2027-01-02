@@ -9,5 +9,6 @@ Profile.furniture = Profile.road+0.84
 Profile.crossing = Profile.corner+1.5
 Profile.past = Profile.corner+3
 Profile.stop = Profile.past+0.9
+Profile.drain = 16
 
 return Profile

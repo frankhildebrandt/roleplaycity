@@ -5,7 +5,7 @@ local fund,wind = "mode_salon_fundstueck_","mode_salon_wind_"
 local Klangbeton = {
     shop=true, curtained=true, name="Klangbeton", trim=night, ink=cyan,
     skin=M.exterior(M.concrete)+0x8a8c92, floor=M.concrete+0x7d7f86, lines={fund,wind},
-    racks={{fund.."staender_shirts",wind.."staender_fleece"},{wind.."staender_parka",fund.."staender_denim"}},
+    racks={{fund.."staender_shirts_en",wind.."staender_fleece_en"},{wind.."staender_parka_en",fund.."staender_denim_en"}},
 }
 
 -- The signet is a loudspeaker cast in a square block.

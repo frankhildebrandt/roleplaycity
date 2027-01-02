@@ -1,12 +1,12 @@
-// Deep, winding furrows between the scales of an old trunk.
+// Narrow ridges between winding furrows, a few centimetres wide.
 Sample bark(vec2 uv) {
-    float x = uv.x + 0.041 * field(uv, ivec2(7, 4), 0) + 0.012 * noise(uv, 25, 1);
-    float rough = fbm(uv, 30, 11, 4, 0.7), grain = field(vec2(x, uv.y), ivec2(150, 17), 3);
-    Cell scale = cells(vec2(x + 0.010 * rough, uv.y + 0.03 * rough), ivec2(16, 4), 2);
-    float plate = smoothstep(0.0, 0.34, scale.boundary);
-    float tone = 0.16 + 0.10 * scale.id + 0.34 * plate + 0.26 * grain + 0.40 * (rough - 0.4);
-    return Sample(mix(vec3(0.15, 0.10, 0.08), vec3(0.78, 0.66, 0.54), clamp(tone, 0.0, 1.0)),
-                  0.20 * grain + 0.25 * rough + plate * (0.35 + 0.26 * scale.id), 0.95, 0.35 + 0.65 * plate, 0.030);
+    float x = uv.x + 0.030 * field(uv, ivec2(9, 5), 0) + 0.010 * noise(uv, 25, 1);
+    float rough = fbm(uv, 30, 11, 4, 0.7), grain = field(vec2(x, uv.y), ivec2(190, 23), 3);
+    Cell scale = cells(vec2(x + 0.010 * rough, uv.y + 0.05 * rough + 0.22 * field(uv, ivec2(29, 3), 4)), ivec2(34, 6), 2);
+    float plate = smoothstep(0.0, 0.42, scale.boundary);
+    float tone = 0.26 + 0.12 * scale.id + 0.20 * plate + 0.24 * grain + 0.50 * (rough - 0.4);
+    return Sample(mix(vec3(0.20, 0.16, 0.13), vec3(0.74, 0.66, 0.56), clamp(tone, 0.0, 1.0)),
+                  0.20 * grain + 0.25 * rough + plate * (0.35 + 0.26 * scale.id), 0.95, 0.50 + 0.50 * plate, 0.016);
 }
 
 // Leaves overlap in four depths. The lower ones lie in the shade of the upper ones.

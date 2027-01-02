@@ -1,6 +1,5 @@
 local M = require("games.linden.scenery.materials")
-local Masonry = require("games.linden.klint.oldtown.masonry")
-local Rooms = require("games.linden.klint.window_rooms")
+local Crowns = require("games.linden.klint.oldtown.crowns")
 local Paint = require("games.linden.scenery.traces.paint")
 local Yard = require("games.linden.scenery.traces.models.yard")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -42,23 +41,6 @@ local function tank(k,w,h,d)
     for i=0,3 do k:post(x,h+1.78+i*0.88,z,1.56,0.083,iron,1.56,12) end
 end
 
-function Details.bay(k,b,p)
-    local z = b.d/2
-    local x,w = Masonry.bay(b)
-    for i=2,b.floors do
-        local y = 5.5+(i-2)*3.1
-        k:box(x,y,z+0.37,w,3.1,0.81,p.pier)
-        k:box(x,y-1.42,z+0.45,w+0.28,0.21,1,p.trim)
-        for j=-1,1 do
-            local u = x+w*j*0.3
-            Paint.face(k,u,y,z+0.79,w*0.27,2.18,iron)
-            k:panel(u,y,z+0.808,w*0.27-0.13,2.02,Rooms.tint(Rooms.plan(b),b.seed+i*3+j))
-            Paint.face(k,u,y+0.28,z+0.83,w*0.27,0.087,p.frame)
-        end
-    end
-    k:box(x,b.h,z+0.45,w+0.36,0.37,1.14,slate)
-end
-
 function Details.roof(k,b,color,p)
     local w,h,d = b.w,b.h,b.d
     if p.roof=="hip" then
@@ -68,9 +50,7 @@ function Details.roof(k,b,color,p)
         Paint.sheet(k,0,h,0,w,d,slate)
         if k.detail<3 then
             k:box(0,h+0.21,0,w+0.52,0.47,d+0.52,p.trim)
-            k:box(0,h+0.88,d/2-0.18,w*0.65,0.89,0.62,color)
-            k:box(0,h+1.36,d/2-0.2,w*0.68,0.18,0.91,p.trim)
-            k:box(0,h+1.28,d/2-0.16,w*0.31,1.16,0.72,color)
+            Crowns[p.crown or "stepped"](k,b,color,p)
         end
         Oldtown.stepped(k,b,color,p)
     elseif p.roof=="gable" or p.roof=="ridge" then
@@ -92,42 +72,42 @@ end
 
 -- Alternating stair flights face the open yard. Folded rails keep the ground passage clear. From afar the posts are left
 -- out.
-function Details.escape(k,b,z)
+function Details.escape(k,b,z,metal)
     local depth = 0.94
     local face = k:at(0,0,z+depth)
     for i=2,b.floors do
         local y = 4.24+(i-2)*3.1
         local s = i%2==0 and 1 or -1
-        face:box(0,y,-depth/2,4.52,0.12,depth,iron)
-        Paint.face(face,0,y+1,0,4.5,0.091,iron)
-        for j=-4,k.detail<2 and 4 or -5 do Paint.face(face,j*0.55,y+0.49,0,0.067,1,iron) end
+        face:box(0,y,-depth/2,4.52,0.12,depth,metal)
+        Paint.face(face,0,y+1,0,4.5,0.091,metal)
+        for j=-4,k.detail<2 and 4 or -5 do Paint.face(face,j*0.55,y+0.49,0,0.067,1,metal) end
         if i<b.floors then
             Paint.face(face,0,y+1.55,-0.21,4.49,0.18,iron,44*s)
             Paint.face(face,0,y+2.48,-0.21,4.49,0.071,iron,44*s)
             if k.detail==0 then
-                for j=-6,6 do Paint.face(face,s*j*0.24,y+1.55+j*0.233,-0.13,0.31,0.081,iron) end
+                for j=-6,6 do Paint.face(face,s*j*0.24,y+1.55+j*0.233,-0.13,0.31,0.081,metal) end
             end
         end
     end
 end
 
 -- Platforms over the front door leave the full pavement clear below them.
-function Details.balcony(k,b)
+function Details.balcony(k,b,p)
     local z = b.d/2
     for i = 1, b.floors-1 do
         if b.style == "estate" or (i+b.seed)%2 == 0 then
             local y, w = 4.51+(i-1)*3.1,b.w*0.48
             k:box(0,y,z+0.48,w+0.22,0.14,1.16,stone)
-            k:box(0,y+1,z+0.96,w,0.075,0.065,iron)
+            k:box(0,y+1,z+0.96,w,0.075,0.065,p.metal)
             for s = -1, 1, 2 do
-                k:box(s*w/2,y+0.51,z+0.48,0.085,0.97,0.96,iron)
+                k:box(s*w/2,y+0.51,z+0.48,0.085,0.97,0.96,p.metal)
             end
             if b.style == "estate" then
                 k:box(0,y+0.49,z+0.9,w,0.81,0.12,M.iron+0x5d645e)
             elseif k.detail==0 then
-                for j = -6,6 do k:box(j*w/12,y+0.52,z+0.96,0.04,0.96,0.04,iron) end
+                for j = -6,6 do k:box(j*w/12,y+0.52,z+0.96,0.04,0.96,0.04,p.metal) end
             else
-                for j=-3,3 do Paint.face(k,j*w/6,y+0.52,z+0.96,0.069,0.96,iron) end
+                for j=-3,3 do Paint.face(k,j*w/6,y+0.52,z+0.96,0.069,0.96,p.metal) end
             end
         end
     end

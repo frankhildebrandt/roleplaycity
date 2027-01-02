@@ -7,6 +7,7 @@ local Paths = require("games.linden.klint.park.paths")
 local Sound = require("games.linden.sound.ground")
 local Stock = require("games.linden.klint.homes.stock")
 local Terrain = require("games.linden.island.terrain")
+local Walk = require("games.linden.klint.sidewalk")
 local world = require("engine.world").new(require("games.linden").layout)
 local park,dry = Paths.origin,{snow=0,moisture=0}
 
@@ -39,7 +40,14 @@ for _,b in ipairs(Stock.all()) do
         assert(Terrain.floor(x,z) or Terrain.height(x,z)>=b.y+a.top-0.001,("Sunken feet beside %s"):format(b.address or b.id))
     end
     if b.layout=="block" then
-        for _,a in ipairs(Aprons.block(b)) do check(a) blocks = blocks+1 end
+        for i,a in ipairs(Aprons.block(b)) do
+            check(a)
+            blocks = blocks+1
+            if i>1 then
+                local x,z = b:point(a.x,a.z+a.d/2)
+                assert(math.abs(Walk.lift(x,z)-b.y-a.top)<0.001,"Step between the pavement and the strip beside "..b.address)
+            end
+        end
     elseif b.layout=="cottage" then
         for _,s in ipairs(b.plans[0].spaces) do
             if s.kind=="garden" then

@@ -95,7 +95,7 @@ def thornvane():
         d.circle((x, 296), 10, cream)
     type_at(d, (303, 196), "Thornvane", 107, cream, SERIF)
     d.line((94, 274, 512, 274), ember, 4)
-    type_at(d, (303, 327), "Bei jedem Wetter.", 43, cream, ITALIC)
+    type_at(d, (303, 327), "Whatever blows in.", 43, cream, ITALIC)
     type_at(d, (303, 418), "17   C H A I N   S T R E E T", 21, "#dcc58d")
     return image
 
@@ -125,7 +125,7 @@ def tansy():
     d.rounded_rectangle((790, 456, 932, 472), 8, cream)
     type_at(d, (316, 148), "Tansy Drugs", 92, yellow)
     d.line((70, 222, 562, 222), yellow, 4)
-    type_at(d, (316, 284), "Erste Hilfe.", 56, cream)
-    type_at(d, (316, 352), "Zweite Kugel.", 56, cream)
+    type_at(d, (316, 284), "First aid.", 56, cream)
+    type_at(d, (316, 352), "Second scoop.", 56, cream)
     type_at(d, (316, 436), "23   C I V I C   A V E N U E", 22, yellow)
     return image

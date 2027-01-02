@@ -105,11 +105,11 @@ def becher(m):
         m.disc("lagoon", (0, 0, .117), .038, .006, n)
 
 
-def zeitschrift(m):
+def zeitschrift(m, artwork="inselpost"):
     m.smooth_rounds = True
     m.box("marine", (0, 0, .005), (.224, .29, .01))
     if m.lod < 2:
-        m.print("inselpost", (0, 0, .012), .219, .285, pitch=-pi / 2)
+        m.print(artwork, (0, 0, .012), .219, .285, pitch=-pi / 2)
     if not m.lod:
         m.box("snow", (0, 0, .005), (.225, .291, .006))
         m.rounded("petrol", (-.111, 0, .007), (.008, .294, .013), .003, .002, steps=2)

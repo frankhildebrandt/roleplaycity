@@ -5,7 +5,7 @@ local Build = {}
 Build.__index = Build
 
 function Build.new(n)
-    return setmetatable({floor=n,y=Site.base(n),parts={},solids={},labels={},lights={},props={},doors={},detail=1},Build)
+    return setmetatable({floor=n,y=Site.base(n),parts={},solids={},labels={},lights={},props={},doors={},glass={},detail=1},Build)
 end
 
 function Build:box(x,y,z,w,h,d,color,angle)
@@ -38,8 +38,9 @@ function Build:sign(text,x,y,z,height,yaw,color)
     self.labels[#self.labels+1] = {text,Site.x+x,self.y+y,Site.z+z,height,math.rad(yaw),color or 0xfaffed,0.036}
 end
 
+-- Only the lamps before the entrance and above the ambulance bay count as street lamps.
 function Build:light(x,y,z,r,color,power)
-    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,r,color,power,true}
+    self.lights[#self.lights+1] = {Site.x+x,self.y+y,Site.z+z,r,color,power,not Site.inside(Site.x+x,Site.z+z)}
 end
 
 function Build:door(x,z,width,degrees,style)

@@ -38,4 +38,4 @@ def weather(image, seed):
     ink[rng.random((h, w)) < .003] += 51
     rgb = np.asarray(image) + ink[:, :, None]
     paper = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
-    return paper.quantize(128, dither=Image.Dither.NONE)
+    return paper.quantize(128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

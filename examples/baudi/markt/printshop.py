@@ -85,11 +85,11 @@ def pegboard(color=ICE):
 
 
 @lru_cache
-def price(name, amount, promo=False):
+def price(name, amount, promo=False, currency="{} €"):
     """White shelf-edge ticket with a GTIN-style bar strip and a large decimal price."""
     image, draw = canvas(176, 76, GOLD if promo else WHITE)
     text(draw, (88, 14), name, 18, INK, 161)
-    text(draw, (113, 48), amount + " €", 34, INK, 116, 8)
+    text(draw, (113, 48), currency.format(amount), 34, INK, 116, 8)
     for x in (8, 12, 14, 17, 22, 24, 28, 33, 37, 39, 43):
         draw.line((x, 35, x, 58), INK, 1 + x % 2)
     return image

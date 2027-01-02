@@ -1,13 +1,12 @@
 -- The night hatches of the pharmacies: a small counter in the facade. By day a shutter covers it, at night it is rolled
 -- up and the lit opening with its drawer shows.
 local Frame = require("games.linden.scenery.traces.kit")
-local M = require("games.linden.scenery.materials")
 local Night = require("games.linden.doors.night")
 local Hatches = {}
 Hatches.__index = Hatches
 local styles = {
-    glass = {case = 0x5b3413, slat = 0x7c9f93, metal = 0xb98a3c, stone = 0xd9cfb8, room = 0x01ffdca6, wide = 0.75},
-    plum = {case = 0x472443, slat = 0x6b4766, metal = 0xf5cb45, stone = 0xe8e2d8, room = 0x01ffe3c0, skirt = true},
+    glass = {case = 0x5b3413, slat = 0x7c9f93, metal = 0xb98a3c, stone = 0xd9cfb8, room = 0x01ffdca6, wide = 0.75, lip = 0.04},
+    plum = {case = 0x472443, slat = 0x6b4766, metal = 0xf5cb45, stone = 0xe8e2d8, room = 0x01ffe3c0, skirt = true, lip = 0},
 }
 local low, high, half, deep, reach = 1.0, 1.72, 0.43, 0.22, 70
 
@@ -31,16 +30,18 @@ local function build(style, open)
         k:box(side*(half-0.035), middle, deep/2, 0.07, high-low, deep, s.case)
         k:rod(side*0.3, low-0.17, 0.02, side*0.3, low-0.04, deep+0.02, 0.014, s.metal, 6)
     end
-    -- The housing of the shutter with the sign of the night duty, and the stone shelf for coins and packages.
+    -- The housing of the shutter with the sign of the night duty, and the polished shelf for coins and packages. Both end
+    -- flush where a pier stands beside them.
     k:box(0, high+0.11, deep/2, 2*half, 0.22, deep, s.case)
-    k:box(0, high+0.225, deep/2+0.02, 2*half+0.06, 0.02, deep+0.08, s.metal)
+    k:box(0, high+0.225, deep/2+0.02, 2*(half+s.lip), 0.02, deep+0.08, s.metal)
     moon(k, high+0.11, s.metal, s.case)
-    k:box(0, low-0.02, deep/2+0.05, 2*half+0.08, 0.04, deep+0.14, M.concrete+s.stone)
+    k:box(0, low-0.02, deep/2+0.05, 2*(half+s.lip), 0.04, deep+0.14, s.stone)
     -- The bell push beside the opening.
     k:rod(half-0.035, middle, deep, half-0.035, middle, deep+0.012, 0.026, s.metal, 14)
     k:rod(half-0.035, middle, deep+0.01, half-0.035, middle, deep+0.022, 0.013, 0xfff6e2, 12)
     local inner = half - 0.07
     if not open then
+        k:box(0, middle, deep-0.075, 2*inner, high-low, 0.012, s.case)
         for i = 0, 11 do
             k:box(0, low+0.03+i*0.06, deep-0.05, 2*inner, 0.054, 0.018, s.slat)
         end
